@@ -1,0 +1,818 @@
+{
+  "id": "macarthur",
+  "featured": false,
+  "camp": "allies",
+  "born": "1880-01-26",
+  "died": "1964-04-05",
+  "months": [
+    "prologue",
+    "1941-07",
+    "1941-12",
+    "1942-01",
+    "1942-02",
+    "1942-03",
+    "1942-04",
+    "1942-11",
+    "1943-03",
+    "1943-06",
+    "1943-09",
+    "1944-04",
+    "1944-07",
+    "1944-10",
+    "1944-12",
+    "1945-01",
+    "1945-02",
+    "1945-07",
+    "1945-08",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "macarthur-01",
+      "type": "book",
+      "author": "William Manchester",
+      "title": "American Caesar: Douglas MacArthur 1880–1964",
+      "publisher": "Little, Brown",
+      "year": "1978",
+      "url": "",
+      "note": "Best-selling life; Corregidor, the escape, the Terowie statement, Japan and Korea.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-02",
+      "type": "book",
+      "author": "D. Clayton James",
+      "title": "The Years of MacArthur (3 vols.)",
+      "publisher": "Houghton Mifflin",
+      "year": "1970–1985",
+      "url": "",
+      "note": "The standard scholarly biography.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-03",
+      "type": "book",
+      "author": "Arthur Herman",
+      "title": "Douglas MacArthur: American Warrior",
+      "publisher": "Random House",
+      "year": "2016",
+      "url": "",
+      "note": "Modern one-volume life.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-04",
+      "type": "memoir",
+      "author": "Douglas MacArthur",
+      "title": "Reminiscences",
+      "publisher": "McGraw-Hill",
+      "year": "1964",
+      "url": "",
+      "note": "His own account, including the Terowie statement and the Leyte broadcast. Not re-checked online in this session (search budget exhausted).",
+      "checked": false
+    },
+    {
+      "id": "macarthur-05",
+      "type": "book",
+      "author": "Louis Morton",
+      "title": "The Fall of the Philippines (United States Army in World War II: The War in the Pacific)",
+      "publisher": "Office of the Chief of Military History, Department of the Army",
+      "year": "1953",
+      "url": "",
+      "note": "Official history: Clark Field, Bataan, the message of 15 January 1942, Corregidor.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-06",
+      "type": "book",
+      "author": "M. Hamlin Cannon",
+      "title": "Leyte: The Return to the Philippines (United States Army in World War II: The War in the Pacific)",
+      "publisher": "Office of the Chief of Military History, Department of the Army",
+      "year": "1954",
+      "url": "",
+      "note": "Official history of the Leyte landing and campaign.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-07",
+      "type": "document",
+      "author": "General Staff of General MacArthur",
+      "title": "Reports of General MacArthur (4 vols., including MacArthur in Japan: The Occupation, Military Phase)",
+      "publisher": "U.S. Government Printing Office / U.S. Army Center of Military History",
+      "year": "1966",
+      "url": "",
+      "note": "Campaigns in the South-West Pacific, the surrender and the early occupation.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-08",
+      "type": "speech",
+      "author": "Douglas MacArthur",
+      "title": "Address to a joint meeting of Congress, 19 April 1951 ('Old soldiers never die')",
+      "publisher": "Congressional Record, 82nd Congress",
+      "year": "1951",
+      "url": "",
+      "note": "Not re-checked online in this session (search budget exhausted).",
+      "checked": false
+    },
+    {
+      "id": "macarthur-09",
+      "type": "speech",
+      "author": "Douglas MacArthur",
+      "title": "Remarks at the surrender ceremony aboard USS Missouri, Tokyo Bay, 2 September 1945",
+      "publisher": "",
+      "year": "1945",
+      "url": "",
+      "note": "Opening and closing remarks at the signing. Not re-checked online in this session (search budget exhausted).",
+      "checked": false
+    },
+    {
+      "id": "macarthur-10",
+      "type": "book",
+      "author": "John W. Dower",
+      "title": "Embracing Defeat: Japan in the Wake of World War II",
+      "publisher": "W. W. Norton / The New Press",
+      "year": "1999",
+      "url": "",
+      "note": "The occupation, the constitution, censorship and the protection of the Emperor.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-11",
+      "type": "book",
+      "author": "Herbert P. Bix",
+      "title": "Hirohito and the Making of Modern Japan",
+      "publisher": "HarperCollins",
+      "year": "2000",
+      "url": "",
+      "note": "Hirohito's wartime role and how the occupation shielded him.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-12",
+      "type": "article",
+      "author": "Carol M. Petillo",
+      "title": "Douglas MacArthur and Manuel Quezon: A Note on an Imperial Bond",
+      "publisher": "Pacific Historical Review, vol. 48",
+      "year": "1979",
+      "url": "",
+      "note": "Documents Quezon's payment of $500,000 to MacArthur in early 1942.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-13",
+      "type": "memoir",
+      "author": "Robert L. Eichelberger",
+      "title": "Our Jungle Road to Tokyo",
+      "publisher": "Viking",
+      "year": "1950",
+      "url": "",
+      "note": "MacArthur's charge to Eichelberger at Buna, 30 November 1942.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-14",
+      "type": "book",
+      "author": "William H. Bartsch",
+      "title": "December 8, 1941: MacArthur's Pearl Harbor",
+      "publisher": "Texas A&M University Press",
+      "year": "2003",
+      "url": "",
+      "note": "Detailed reconstruction of the destruction of the Far East Air Force.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-15",
+      "type": "memoir",
+      "author": "Lewis H. Brereton",
+      "title": "The Brereton Diaries",
+      "publisher": "William Morrow",
+      "year": "1946",
+      "url": "",
+      "note": "The air commander's account of 8 December 1941.",
+      "checked": false
+    },
+    {
+      "id": "macarthur-16",
+      "type": "document",
+      "author": "Harry S. Truman",
+      "title": "Statement by the President Relieving General MacArthur of His Commands, 11 April 1951",
+      "publisher": "Public Papers of the Presidents of the United States: Harry S. Truman, 1951",
+      "year": "1951",
+      "url": "",
+      "note": "The dismissal.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Douglas MacArthur",
+    "fullName": "Douglas MacArthur",
+    "role": "Supreme Commander, South-West Pacific Area, 1942–1945; Supreme Commander for the Allied Powers in Japan, 1945–1951",
+    "nation": "United States",
+    "bornPlace": "Little Rock, Arkansas, United States",
+    "diedPlace": "Washington, D.C., United States",
+    "deathNote": "",
+    "summary": "Douglas MacArthur was the most celebrated and the most controversial American general of his time. The son of a Civil War hero, he was first in his class at West Point, a much-decorated brigade commander in the First World War and Army Chief of Staff in the early 1930s. Caught unprepared in the Philippines in December 1941, he lost much of his air force on the ground and his army on Bataan, escaped to Australia vowing 'I shall return', and then led the Allied advance through New Guinea back to the Philippines. He accepted Japan's surrender on 2 September 1945, ruled occupied Japan for more than five years, and was dismissed by President Truman in April 1951 after defying him over the Korean War.",
+    "facts": [
+      [
+        "Rank",
+        "General of the Army (five stars), from December 1944; field marshal of the Philippine Army from 1936"
+      ],
+      [
+        "Key commands",
+        "US Army Chief of Staff, 1930–1935; Commander, US Army Forces in the Far East, 1941–1942; Supreme Commander, South-West Pacific Area, 1942–1945"
+      ],
+      [
+        "After the war",
+        "Supreme Commander for the Allied Powers in Japan, 1945–1951; commander of United Nations forces in Korea, 1950–1951"
+      ],
+      [
+        "Education",
+        "US Military Academy, West Point, first in the class of 1903"
+      ],
+      [
+        "Married",
+        "Louise Cromwell Brooks, 1922 (divorced 1929); Jean Faircloth, 1937; one son, Arthur (born 1938)"
+      ],
+      [
+        "Honours",
+        "Medal of Honor, 1942, for the defence of the Philippines"
+      ],
+      [
+        "Buried",
+        "MacArthur Memorial, Norfolk, Virginia"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A soldier's son",
+        "paragraphs": [
+          "Douglas MacArthur was born on 26 January 1880 at the army barracks in Little Rock, Arkansas, the youngest of three sons of Captain Arthur MacArthur Jr. and Mary Pinkney Hardy, known as 'Pinky'. His father had won the Medal of Honor as an 18-year-old Union officer at Missionary Ridge in 1863 and later rose to be a lieutenant general and military governor of the Philippines. Douglas grew up on frontier army posts in the American West, and later said that he had learned to ride and shoot before he could read or write.",
+          "His ambitious mother shaped him as much as his father did. When he entered the US Military Academy at West Point in 1899, she moved into a hotel nearby to watch over him. He graduated in 1903 first in his class, with one of the best academic records in the academy's history. As a young engineer officer he served in the Philippines, travelled through Asia with his father, worked as an aide at President Theodore Roosevelt's White House, and in 1914, during the American occupation of Veracruz in Mexico, led a daring scouting mission behind the lines."
+        ]
+      },
+      {
+        "heading": "The Rainbow Division",
+        "paragraphs": [
+          "When America entered the First World War in 1917, MacArthur helped to form the 42nd Division from National Guard units of many states; he said it would stretch across the country like a rainbow, and the name stuck. He went to France as its chief of staff and later commanded one of its brigades. Refusing to wear a helmet or carry a weapon, and dressed in a turtleneck sweater, a long scarf and a crushed cap, he led from the front line, was gassed, and collected two Distinguished Service Crosses and seven Silver Stars. At 38 he was one of the youngest generals in the army.",
+          "The war made him famous and gave him a lasting belief in his own luck and destiny. It also showed the traits that would mark his whole career: great physical courage, real concern for his soldiers' lives, a flair for publicity and an inability to share credit."
+        ]
+      },
+      {
+        "heading": "Superintendent and Chief of Staff",
+        "paragraphs": [
+          "In 1919 MacArthur became superintendent of West Point and tried to modernise its old-fashioned teaching, adding social sciences and compulsory sport. In 1922 he married a wealthy divorcee, Louise Cromwell Brooks; they divorced in 1929. He served twice more in the Philippines, where he made many Filipino friends.",
+          "In November 1930 President Herbert Hoover appointed him Army Chief of Staff, and he fought to protect a small, poorly funded army from the cuts of the Great Depression. His most notorious moment came in July 1932. Thousands of unemployed First World War veterans, the 'Bonus Army', had camped in Washington to demand early payment of a promised bonus. After a clash in which police shot two veterans dead, Hoover ordered the army to clear the area near the Capitol. MacArthur took personal command, in full uniform, with cavalry, tanks and tear gas. According to most accounts he then went beyond his orders and drove the veterans out of their main camp across the Anacostia River, which went up in flames. He claimed that the marchers were led by communists; most were simply desperate men and their families. The scenes shocked the country and helped Franklin Roosevelt to defeat Hoover that autumn. Roosevelt kept MacArthur on as Chief of Staff until 1935, and the two men used and mistrusted each other for the rest of Roosevelt's life."
+        ]
+      },
+      {
+        "heading": "Field marshal in Manila",
+        "paragraphs": [
+          "In 1935 the Philippines, an American colony since 1898, became a self-governing Commonwealth, with full independence promised for 1946. Its president, Manuel Quezon, an old friend of the MacArthur family, invited Douglas to build a Philippine army and in 1936 made him a field marshal. With Eisenhower as his chief assistant until 1939, MacArthur planned a large citizen army trained by a small regular force. In 1937 he married Jean Faircloth, from Tennessee, who stayed devoted to him for the rest of his life; their son Arthur was born in Manila the next year. At the end of 1937 he retired from the US Army but stayed on in Manila.",
+          "The plan was too ambitious for the money and time available. When Japan moved into southern French Indochina in July 1941, Roosevelt recalled MacArthur to active duty on 26 July as commander of US Army Forces in the Far East and placed the Philippine army under his command. Washington began to send reinforcements, including the new B-17 heavy bombers, and MacArthur persuaded his superiors to replace the old plan of falling back to the Bataan peninsula with a defence of the islands at the beaches. He was confident that Japan would not attack before the spring of 1942."
+        ]
+      },
+      {
+        "heading": "Disaster in the Philippines",
+        "paragraphs": [
+          "News of the attack on Pearl Harbor reached Manila before dawn on 8 December 1941. For hours MacArthur's headquarters did nothing decisive. His air commander, General Lewis Brereton, asked to bomb the Japanese airfields on Formosa (Taiwan) and was put off; the bombers were sent up for safety and then brought back to land. Shortly after noon Japanese bombers and fighters from Formosa caught most of the aircraft on the ground at Clark Field. In a single day the Far East Air Force lost about half of its aircraft, among them most of the heavy bombers at Clark Field. Who was to blame, MacArthur, his chief of staff Richard Sutherland or Brereton, has been argued ever since; what is certain is that a commander who had some nine hours' warning lost much of his air force on the ground.",
+          "The Japanese landed in strength on Luzon on 22 December. MacArthur's beach defence collapsed, and on 23 December he ordered a retreat into the Bataan peninsula; the next day he moved his headquarters to the island fortress of Corregidor, and on 26 December he declared Manila an open city. Because much of the food and supplies needed for a long siege had been sent forward to the beaches, the roughly 80,000 American and Filipino soldiers and 26,000 civilian refugees on Bataan were soon on half rations. MacArthur visited Bataan only once, and his hungry, sick soldiers called him 'Dugout Doug'. On 15 January 1942 he promised them that help was on the way. None came: Washington had already concluded that the Philippines could not be relieved.",
+          "Roosevelt would not let the country's most famous general fall into Japanese hands. On 22 February he ordered MacArthur to Australia. On the night of 11 March MacArthur, his wife, their four-year-old son, the boy's Chinese nanny and members of his staff left Corregidor in four PT boats under Lieutenant John Bulkeley, crossed rough seas patrolled by the Japanese to Mindanao, and flew on to northern Australia, landing on 17 March. Shortly before, President Quezon had paid him $500,000 from the Philippine treasury for his past services; the payment, which MacArthur accepted while commanding American troops, became public only in 1979, when the historian Carol Petillo published the documents.",
+          "Behind him, the army on Bataan surrendered on 9 April 1942: about 76,000 men, the largest surrender in American history. On the Bataan Death March that followed, Japanese guards beat, starved and killed their prisoners; between 5,000 and 18,000 Filipinos and some 500 to 650 Americans died on the march, and many more in the camps. Corregidor fell on 6 May."
+        ]
+      },
+      {
+        "heading": "'I shall return'",
+        "paragraphs": [
+          "MacArthur expected to find an army in Australia; there was almost none. On 20 March 1942, at the small railway junction of Terowie in South Australia, he told reporters that the President had ordered him to break through the Japanese lines to organise the American offensive against Japan, 'a primary object of which is the relief of the Philippines. I came through and I shall return.' The phrase became a promise to millions of Filipinos. To counter Japanese propaganda about his flight, Washington awarded him the Medal of Honor, and on 18 April he became Supreme Commander of the Allied forces in the South-West Pacific Area, which covered Australia, New Guinea, the Philippines and most of the Dutch East Indies.",
+          "In 1942 Australian troops under his overall command halted the Japanese advance on Port Moresby on the Kokoda Track and at Milne Bay. At Buna and Gona, on the north coast of New Guinea, American and Australian soldiers fought in swamps and jungle from November 1942 to January 1943 and lost more men to disease than to enemy fire. MacArthur, who never visited the front, told General Robert Eichelberger to take Buna or not come back alive. His communiqués announced victories before they were won and seldom gave the Australians the credit they deserved.",
+          "From 1943, with growing American strength in ships and aircraft, his forces moved west along the New Guinea coast in a series of amphibious hops. Instead of attacking strong Japanese bases head-on, they increasingly bypassed them and left them to wither: the great base at Rabaul was isolated rather than stormed, and at Hollandia in April 1944 a landing far behind the Japanese lines cut off tens of thousands of enemy troops. This 'leapfrogging' saved many lives. MacArthur competed fiercely for ships and priority with Admiral Chester Nimitz's drive across the central Pacific, and at a meeting with Roosevelt and Nimitz at Pearl Harbor in July 1944 he argued that America had a moral duty to free the Philippines before moving on towards Japan."
+        ]
+      },
+      {
+        "heading": "The return",
+        "paragraphs": [
+          "On 20 October 1944 American troops landed on Leyte, in the central Philippines. A few hours later MacArthur waded ashore from a landing craft and broadcast: 'People of the Philippines, I have returned.' Days later the Japanese navy's attempt to destroy the landing fleet ended in its crushing defeat in the Battle of Leyte Gulf. In December MacArthur was promoted to the new five-star rank of General of the Army.",
+          "In January 1945 his armies landed at Lingayen Gulf on Luzon and drove on Manila. The Japanese naval troops defending the city fought street by street for a month, from 3 February to 3 March, and massacred thousands of civilians, while American artillery levelled whole districts. About 100,000 Filipino civilians were killed, and Manila became one of the most devastated cities of the war. MacArthur, who had planned a victory parade, cancelled it. He then used his forces to free the southern Philippine islands and sent Australian troops to Borneo, operations that some historians consider of little value at that stage of the war."
+        ]
+      },
+      {
+        "heading": "Supreme Commander in Tokyo",
+        "paragraphs": [
+          "On 14 August 1945 Truman named MacArthur Supreme Commander for the Allied Powers (SCAP) in Japan. On 30 August he landed at Atsugi airfield near Tokyo with a small escort and his famous corncob pipe. On 2 September he presided over the surrender ceremony on the battleship USS Missouri in Tokyo Bay; standing behind him were General Jonathan Wainwright, who had surrendered Corregidor and survived three years of captivity, and the British general Arthur Percival, who had surrendered Singapore.",
+          "For more than five years MacArthur ruled Japan almost like a monarch, from an office in the Dai-ichi insurance building facing the Imperial Palace. Under his authority the occupation disarmed the country, gave women the vote, broke up the great industrial combines, carried out a land reform that made millions of tenant farmers the owners of their land, legalised trade unions and purged militarists from public life. In February 1946 his staff drafted, in about a week, the core of a new constitution, which came into force in May 1947: it made the Emperor a 'symbol' of the nation, guaranteed civil rights and, in Article 9, renounced war.",
+          "He also made the decision that most shaped Japan's memory of the war: Emperor Hirohito would not be put on trial. When Hirohito called on him on 27 September 1945, MacArthur was impressed, and he concluded that the Emperor could help to keep the country calm. His staff worked to keep Hirohito out of the war crimes trials; the Tokyo tribunal (1946–48) tried 28 leaders, seven of whom were hanged. MacArthur also confirmed the death sentences passed on Generals Tomoyuki Yamashita and Masaharu Homma by American military commissions in Manila, after hasty trials that two justices of the US Supreme Court sharply criticised. The occupation imposed its own censorship as well, banning criticism of the Allies and limiting reports on the effects of the atomic bombs."
+        ]
+      },
+      {
+        "heading": "Korea and the last parade",
+        "paragraphs": [
+          "When North Korea invaded the South on 25 June 1950, MacArthur, now 70, was given command of the United Nations forces. After weeks of retreat to a perimeter around the port of Pusan, he carried out the boldest operation of his career: on 15 September 1950, against the doubts of the Joint Chiefs of Staff, he landed troops at Inchon, near Seoul, where huge tides and high sea walls made a landing hazardous. The gamble worked. Seoul was retaken and the North Korean army collapsed.",
+          "Then came his greatest blunder. With Washington's approval, his forces crossed the 38th parallel to unite Korea by force. When he met Truman on Wake Island on 15 October, MacArthur said there was very little chance that China would intervene. Chinese troops were already crossing the Yalu River. In late November, as his armies advanced towards the Chinese border in what was meant to be a final offensive, hundreds of thousands of Chinese soldiers struck and drove them back; by January 1951 Seoul had fallen again. Among the units that fought costly rearguard actions in that retreat was the Turkish brigade, at Kunu-ri.",
+          "MacArthur now called for bombing China, blockading its coast and using Chiang Kai-shek's Nationalist troops from Taiwan, and complained publicly about the limits placed on him. Truman, America's allies and the Joint Chiefs feared that this would start a third world war with China and the Soviet Union. In March 1951 MacArthur undercut a planned peace initiative with an ultimatum of his own to the Chinese commanders, and on 5 April a Republican congressman read out a letter in which he wrote that there was 'no substitute for victory'. On 11 April 1951 Truman relieved him of all his commands.",
+          "MacArthur came home to a hero's welcome, and huge crowds cheered him in San Francisco, Washington and New York. On 19 April he addressed Congress and ended with a line from an old army ballad: 'old soldiers never die; they just fade away.' At the Senate hearings that followed, however, the Joint Chiefs backed the President, and their chairman, General Omar Bradley, said that MacArthur's wider war would be the wrong war, in the wrong place, at the wrong time, against the wrong enemy. MacArthur's hopes of the presidency faded in 1952, when the Republicans chose his former aide Eisenhower. He became chairman of the Remington Rand company, gave a famous farewell speech at West Point in 1962, and died at Walter Reed Army Hospital in Washington on 5 April 1964. He is buried in Norfolk, Virginia, his mother's home town."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1937-12-31",
+        "month": "prologue",
+        "text": "Retires from the US Army but stays in Manila as field marshal of the Philippine Army, building its defences."
+      },
+      {
+        "date": "1941-07-26",
+        "month": "1941-07",
+        "text": "Recalled to active duty to command the new US Army Forces in the Far East; the Philippine Army is placed under his command."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Hours after the news from Pearl Harbor, Japanese bombers catch much of his air force on the ground at Clark Field."
+      },
+      {
+        "date": "1941-12-23",
+        "month": "1941-12",
+        "text": "Orders his forces on Luzon to withdraw into the Bataan peninsula; the next day he moves his headquarters to Corregidor."
+      },
+      {
+        "date": "1942-03-11",
+        "month": "1942-03",
+        "text": "On Roosevelt's orders he leaves Corregidor with his family and staff in PT boats, bound for Mindanao and Australia."
+      },
+      {
+        "date": "1942-03-20",
+        "month": "1942-03",
+        "text": "At Terowie in South Australia he tells reporters: 'I came through and I shall return.'"
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "Nine days after the surrender on Bataan, he becomes Supreme Commander of the Allied forces in the South-West Pacific Area."
+      },
+      {
+        "date": "1942-11-30",
+        "month": "1942-11",
+        "text": "Sends General Robert Eichelberger to take Buna, on the north coast of New Guinea, where Allied troops are bogged down in swamp and jungle."
+      },
+      {
+        "date": "1944-04-22",
+        "month": "1944-04",
+        "text": "His forces land at Hollandia, far behind the Japanese lines, cutting off tens of thousands of enemy troops."
+      },
+      {
+        "date": "1944-10-20",
+        "month": "1944-10",
+        "text": "American troops land on Leyte; MacArthur wades ashore and broadcasts: 'People of the Philippines, I have returned.'"
+      },
+      {
+        "date": "1945-02-03",
+        "month": "1945-02",
+        "text": "The battle for Manila begins; by 3 March about 100,000 Filipino civilians have died, many murdered by Japanese troops, others killed in the shelling."
+      },
+      {
+        "date": "1945-08-30",
+        "month": "1945-08",
+        "text": "Lands at Atsugi airfield near Tokyo to begin the occupation of Japan."
+      },
+      {
+        "date": "1945-09-02",
+        "month": "1945-09",
+        "text": "Presides over Japan's formal surrender aboard USS Missouri in Tokyo Bay and signs for the Allied Powers."
+      },
+      {
+        "date": "1945-09-27",
+        "month": "1945-09",
+        "text": "Emperor Hirohito calls on him at the US Embassy in Tokyo."
+      },
+      {
+        "date": "1950-09-15",
+        "month": "epilogue",
+        "text": "As commander of the United Nations forces in Korea, he lands troops at Inchon, far behind the North Korean lines."
+      },
+      {
+        "date": "1951-04-11",
+        "month": "epilogue",
+        "text": "President Truman relieves him of all his commands."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Help is on the way from the United States. Thousands of troops and hundreds of planes are being dispatched.",
+        "original": "",
+        "date": "1942-01-15",
+        "context": "Message read to the troops on Bataan. No relief force was on its way, and none came.",
+        "sourceIds": [
+          "macarthur-05",
+          "macarthur-01"
+        ]
+      },
+      {
+        "text": "The President of the United States ordered me to break through the Japanese lines and proceed from Corregidor to Australia for the purpose, as I understand it, of organizing the American offensive against Japan, a primary object of which is the relief of the Philippines. I came through and I shall return.",
+        "original": "",
+        "date": "1942-03-20",
+        "context": "Statement to reporters at Terowie railway station, South Australia, three days after he reached Australia.",
+        "sourceIds": [
+          "macarthur-04",
+          "macarthur-01"
+        ]
+      },
+      {
+        "text": "People of the Philippines, I have returned. By the grace of Almighty God our forces stand again on Philippine soil — soil consecrated in the blood of our two peoples.",
+        "original": "",
+        "date": "1944-10-20",
+        "context": "Radio broadcast from the beach on Leyte, a few hours after the first landings.",
+        "sourceIds": [
+          "macarthur-04",
+          "macarthur-06"
+        ]
+      },
+      {
+        "text": "It is my earnest hope — indeed the hope of all mankind — that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
+        "original": "",
+        "date": "1945-09-02",
+        "context": "Opening remarks at the surrender ceremony on the deck of USS Missouri in Tokyo Bay.",
+        "sourceIds": [
+          "macarthur-09",
+          "macarthur-07"
+        ]
+      },
+      {
+        "text": "I still remember the refrain of one of the most popular barrack ballads of that day which proclaimed most proudly that 'old soldiers never die; they just fade away.' And like the old soldier of that ballad, I now close my military career and just fade away, an old soldier who tried to do his duty as God gave him the light to see that duty. Good-bye.",
+        "original": "",
+        "date": "1951-04-19",
+        "context": "Closing words of his address to a joint meeting of Congress, eight days after Truman dismissed him.",
+        "sourceIds": [
+          "macarthur-08"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Who was to blame for the loss of the air force at Clark Field?",
+        "positions": [
+          "Brereton, in his diary published in 1946, and many historians since have held MacArthur responsible: he had some nine hours' warning, did not approve an early raid on Formosa, and never gave a full explanation of what he did that morning.",
+          "MacArthur denied that Brereton had ever proposed the raid to him. His defenders blame Sutherland, who controlled access to him, and the air commanders who left their planes on the ground, and they add that a raid on Formosa by a handful of unescorted bombers, without proper target information, might have achieved little. Most historians conclude that the failure was shared across the command, but that final responsibility lay with its commander."
+        ]
+      },
+      {
+        "question": "Was Truman right to dismiss MacArthur?",
+        "positions": [
+          "MacArthur and his many supporters in 1951 argued that a war, once begun, must be fought to win; by forbidding attacks on China's bases, Washington condemned its soldiers to a bloody stalemate. Many Americans saw the dismissal of a national hero by an unpopular president as a political act.",
+          "Most historians side with Truman, as did the Joint Chiefs at the Senate hearings of 1951: MacArthur had misjudged China, publicly undermined his government's policy and challenged civilian control of the military; widening the war risked Soviet intervention and nuclear conflict, and America's allies opposed it. Even many of MacArthur's admirers accept that Truman had the right, and probably the duty, to remove him."
+        ]
+      },
+      {
+        "question": "Was it right to shield Emperor Hirohito from trial?",
+        "positions": [
+          "MacArthur and his defenders argued that keeping the Emperor on the throne, and out of the dock, ensured that millions of Japanese soldiers laid down their arms peacefully and that the occupation met almost no resistance; without his cooperation the reforms might have failed.",
+          "Historians such as John Dower (Embracing Defeat, 1999) and Herbert Bix (Hirohito and the Making of Modern Japan, 2000) argue that the Emperor bore real responsibility for the war, that the occupation went out of its way to clear his name, even shaping testimony at the Tokyo trial, and that this made it easier for many Japanese to see themselves as victims rather than as participants in aggression."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "William Manchester",
+        "work": "American Caesar: Douglas MacArthur 1880–1964 (1978)",
+        "point": "A vivid, best-selling portrait of a man of genius and contradictions. Manchester admires MacArthur's courage, his campaigns in the South-West Pacific and his rule in Japan, but does not hide his vanity, his self-pity and his failures in 1941 and 1950."
+      },
+      {
+        "historian": "D. Clayton James",
+        "work": "The Years of MacArthur (3 vols., 1970–1985)",
+        "point": "The most thorough scholarly biography, based on wide archival research and interviews. James reaches a balanced verdict: a commander of real strategic gifts and an enlightened ruler of Japan, but also a man whose egotism and isolation contributed to his worst defeats."
+      },
+      {
+        "historian": "Arthur Herman",
+        "work": "Douglas MacArthur: American Warrior (2016)",
+        "point": "A modern one-volume life that stresses MacArthur's deep bond with the Philippines and treats the occupation of Japan as perhaps his greatest achievement, while showing frankly how his self-regard and refusal to admit mistakes undermined him in 1941 and in Korea."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "A Pulitzer Prize-winning history of the occupation seen largely from the Japanese side. Dower shows how ordinary Japanese embraced many of the reforms, but describes MacArthur's regime as a benevolent yet authoritarian revolution from above that censored the press and protected the Emperor."
+      },
+      {
+        "historian": "Herbert P. Bix",
+        "work": "Hirohito and the Making of Modern Japan (2000)",
+        "point": "Bix argues that Hirohito was an active wartime leader, not a powerless figurehead, and that MacArthur's headquarters deliberately reshaped the Emperor's image after 1945 to keep him on the throne and out of the courtroom."
+      }
+    ],
+    "legacy": [
+      "MacArthur's reputation has swung between hero-worship and contempt. To admirers he was a strategic genius who won the war in the South-West Pacific at a relatively low cost in lives, kept his promise to the Philippines and rebuilt Japan as a democracy. To critics he was a vain showman who lost the Philippines through negligence, exaggerated his own victories, slighted his Australian allies and nearly dragged the United States into a war with China.",
+      "In the Philippines he remains a revered figure, and a memorial at Palo marks the beach on Leyte where he waded ashore. In Japan memories are more mixed: many older Japanese remembered him as a fair and even generous ruler, while others resented the foreign general who stood over their Emperor. Japan's post-war constitution, with its Article 9 renouncing war, is his most lasting legacy there and remains a subject of political debate.",
+      "In South Korea his landing at Inchon is celebrated, and a statue of him stands in Incheon's Freedom Park, although some activists have campaigned to remove it as a symbol of foreign domination. For Turkish readers he is part of the Korean story too: the Turkish brigade fought under his command, and its stand at Kunu-ri came during the retreat from his failed offensive of November 1950. In the United States his dismissal is remembered above all as proof that generals answer to elected leaders."
+    ],
+    "didYouKnow": [
+      "MacArthur and his father, Arthur MacArthur Jr., were the first father and son both to receive the Medal of Honor.",
+      "In 1928 he led the American team at the Olympic Games in Amsterdam.",
+      "When Hirohito called on him on 27 September 1945, the photograph of the tall general in open-necked khaki beside the small Emperor in formal morning dress so shocked the Japanese government that it tried to stop its publication; MacArthur's headquarters ordered the newspapers to print it.",
+      "A story often repeated in Turkey holds that in 1932 Atatürk foretold the coming world war to the visiting General MacArthur, then US Army Chief of Staff. Its documentation is disputed, and it should be treated with caution."
+    ]
+  },
+  "tr": {
+    "name": "Douglas MacArthur",
+    "fullName": "Douglas MacArthur",
+    "role": "Güneybatı Pasifik Bölgesi Başkomutanı, 1942–1945; Japonya'da Müttefik Devletler Başkomutanı, 1945–1951",
+    "nation": "Amerika Birleşik Devletleri",
+    "bornPlace": "Little Rock, Arkansas, ABD",
+    "diedPlace": "Washington, ABD",
+    "deathNote": "",
+    "summary": "Douglas MacArthur, döneminin en çok övülen ve en çok tartışılan Amerikan generaliydi. İç Savaş kahramanı bir babanın oğluydu; West Point'i sınıf birincisi olarak bitirdi, Birinci Dünya Savaşı'nda çok sayıda nişan almış bir tugay komutanıydı ve 1930'ların başında Kara Kuvvetleri Kurmay Başkanlığı yaptı. Aralık 1941'de Filipinler'de hazırlıksız yakalandı; hava kuvvetlerinin büyük kısmını yerde, ordusunu da Bataan'da kaybetti, 'Geri döneceğim' diye ant içerek Avustralya'ya kaçtı, ardından Müttefiklerin Yeni Gine üzerinden Filipinler'e dönüşüne önderlik etti. 2 Eylül 1945'te Japonya'nın teslimiyetini kabul etti, işgal altındaki Japonya'yı beş yılı aşkın bir süre yönetti ve Kore Savaşı'nda Başkan Truman'a kafa tuttuğu için Nisan 1951'de görevden alındı.",
+    "facts": [
+      [
+        "Rütbe",
+        "Ordu Generali (beş yıldızlı), Aralık 1944'ten itibaren; 1936'dan itibaren Filipin Ordusu mareşali"
+      ],
+      [
+        "Başlıca komutaları",
+        "ABD Kara Kuvvetleri Kurmay Başkanı, 1930–1935; ABD Uzak Doğu Kara Kuvvetleri Komutanı, 1941–1942; Güneybatı Pasifik Bölgesi Başkomutanı, 1942–1945"
+      ],
+      [
+        "Savaştan sonra",
+        "Japonya'da Müttefik Devletler Başkomutanı, 1945–1951; Kore'de Birleşmiş Milletler kuvvetleri komutanı, 1950–1951"
+      ],
+      [
+        "Eğitim",
+        "ABD Askerî Akademisi, West Point, 1903 sınıfının birincisi"
+      ],
+      [
+        "Evlilik",
+        "Louise Cromwell Brooks, 1922 (1929'da boşandılar); Jean Faircloth, 1937; bir oğlu oldu: Arthur (1938 doğumlu)"
+      ],
+      [
+        "Nişanlar",
+        "Filipinler'in savunması için Onur Madalyası, 1942"
+      ],
+      [
+        "Mezarı",
+        "MacArthur Anıtı, Norfolk, Virginia"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir askerin oğlu",
+        "paragraphs": [
+          "Douglas MacArthur, 26 Ocak 1880'de Arkansas'ın Little Rock kentindeki ordu kışlasında, Yüzbaşı Arthur MacArthur Jr. ile 'Pinky' diye bilinen Mary Pinkney Hardy'nin üç oğlunun en küçüğü olarak doğdu. Babası, İç Savaş'ta 1863'te Missionary Ridge'de 18 yaşında bir Kuzey (Birlik) ordusu subayıyken Onur Madalyası kazanmış, sonra korgeneralliğe yükselmiş ve Filipinler'in askerî valisi olmuştu. Douglas, Amerikan Batısı'nın sınır bölgelerindeki ordu karakollarında büyüdü; sonradan, okuma yazmayı öğrenmeden önce ata binmeyi ve ateş etmeyi öğrendiğini anlatacaktı.",
+          "Hırslı annesi onu en az babası kadar biçimlendirdi. 1899'da West Point'teki ABD Askerî Akademisi'ne girdiğinde annesi, oğlunu yakından izlemek için yakındaki bir otele taşındı. 1903'te sınıfının birincisi olarak, akademi tarihinin en parlak akademik derecelerinden biriyle mezun oldu. Genç bir istihkâm subayı olarak Filipinler'de görev yaptı, babasıyla birlikte Asya'yı dolaştı, Başkan Theodore Roosevelt'in Beyaz Saray'ında yaverlik yaptı ve 1914'te ABD'nin Meksika'daki Veracruz'u işgali sırasında düşman hatlarının gerisinde cüretli bir keşif görevi yürüttü."
+        ]
+      },
+      {
+        "heading": "Gökkuşağı Tümeni",
+        "paragraphs": [
+          "ABD 1917'de Birinci Dünya Savaşı'na girince MacArthur, pek çok eyaletin Ulusal Muhafız birliklerinden oluşan 42. Tümen'in kurulmasına yardım etti; tümenin ülkeyi bir gökkuşağı gibi boydan boya kaplayacağını söyledi ve 'Gökkuşağı Tümeni' adı tutundu. Fransa'ya tümenin kurmay başkanı olarak gitti, sonra tümenin tugaylarından birine komuta etti. Miğfer takmayı ve silah taşımayı reddederek, balıkçı yaka bir kazak, uzun bir atkı ve buruşuk bir kasketle cephenin en önünde birliklerine önderlik etti; gaza maruz kaldı, iki Seçkin Hizmet Haçı ve yedi Gümüş Yıldız kazandı. 38 yaşında ordunun en genç generallerinden biriydi.",
+          "Savaş onu ünlü yaptı ve ona kendi talihine ve kaderine kalıcı bir inanç kazandırdı. Aynı zamanda bütün kariyerine damgasını vuracak özelliklerini de gösterdi: büyük bir fiziksel cesaret, askerlerinin hayatı için gerçek bir kaygı, reklam yeteneği ve başarıyı paylaşamama."
+        ]
+      },
+      {
+        "heading": "Akademi komutanı ve Kurmay Başkanı",
+        "paragraphs": [
+          "MacArthur 1919'da West Point'in komutanı oldu ve akademinin eski usul eğitimini çağdaşlaştırmaya çalışarak sosyal bilimleri ve zorunlu sporu programa ekledi. 1922'de varlıklı ve boşanmış bir kadın olan Louise Cromwell Brooks'la evlendi; 1929'da boşandılar. Filipinler'de iki kez daha görev yaptı ve orada pek çok Filipinli dost edindi.",
+          "Kasım 1930'da Başkan Herbert Hoover onu Kara Kuvvetleri Kurmay Başkanı yaptı; küçük ve yetersiz bütçeli orduyu Büyük Buhran'ın kesintilerinden korumak için mücadele etti. En kötü şöhretli anı Temmuz 1932'de yaşandı. Binlerce işsiz Birinci Dünya Savaşı gazisi, kendilerine vaat edilen ikramiyenin erken ödenmesini istemek için Washington'da kamp kurmuştu: 'İkramiye Ordusu' (Bonus Army). Polisin iki gaziyi vurarak öldürdüğü bir çatışmanın ardından Hoover, ordudan Kongre binası çevresini boşaltmasını istedi. MacArthur tam üniformasıyla, süvari, tank ve göz yaşartıcı gazla harekâtın komutasını bizzat üstlendi. Anlatımların çoğuna göre aldığı emirlerin ötesine geçti ve gazileri Anacostia Nehri'nin karşı yakasındaki ana kamplarından da çıkardı; kamp alevler içinde kaldı. Göstericilerin komünistlerin yönetiminde olduğunu iddia etti; oysa çoğu yalnızca çaresiz insanlar ve aileleriydi. Görüntüler ülkeyi şoke etti ve o sonbahar Franklin Roosevelt'in Hoover'ı yenmesine katkıda bulundu. Roosevelt MacArthur'u 1935'e kadar Kurmay Başkanı olarak tuttu; iki adam Roosevelt'in ölümüne kadar birbirini kullandı ve birbirine güvenmedi."
+        ]
+      },
+      {
+        "heading": "Manila'da bir mareşal",
+        "paragraphs": [
+          "1898'den beri ABD sömürgesi olan Filipinler, 1935'te kendi kendini yöneten bir Commonwealth (Topluluk) hâline geldi ve 1946'da tam bağımsızlık sözü aldı. Filipin Cumhurbaşkanı Manuel Quezon, MacArthur ailesinin eski bir dostu olarak Douglas'ı bir Filipin ordusu kurmaya davet etti ve 1936'da onu mareşal yaptı. 1939'a kadar Eisenhower'ı baş yardımcısı olarak yanında tutan MacArthur, küçük bir profesyonel kadronun eğiteceği büyük bir yurttaş ordusu planladı. 1937'de Tennessee'li Jean Faircloth'la evlendi; Jean ömrünün sonuna kadar ona bağlı kaldı. Oğulları Arthur ertesi yıl Manila'da doğdu. 1937 sonunda ABD ordusundan emekliye ayrıldı, ama Manila'da kaldı.",
+          "Plan, eldeki para ve zaman için fazla iddialıydı. Japonya Temmuz 1941'de Fransız Çinhindi'nin güneyine girince Roosevelt, 26 Temmuz'da MacArthur'u ABD Uzak Doğu Kara Kuvvetleri komutanı olarak yeniden göreve çağırdı ve Filipin ordusunu onun emrine verdi. Washington, yeni B-17 ağır bombardıman uçakları da dahil olmak üzere takviye göndermeye başladı; MacArthur da üstlerini, Bataan Yarımadası'na çekilmeyi öngören eski planın yerine adaların sahillerde savunulmasını kabul etmeye ikna etti. Japonya'nın 1942 baharından önce saldırmayacağından emindi."
+        ]
+      },
+      {
+        "heading": "Filipinler'de felaket",
+        "paragraphs": [
+          "Pearl Harbor saldırısının haberi 8 Aralık 1941'de şafaktan önce Manila'ya ulaştı. MacArthur'un karargâhı saatlerce kararlı hiçbir adım atmadı. Hava kuvvetleri komutanı General Lewis Brereton, Formoza'daki (Tayvan) Japon hava üslerini bombalamak için izin istedi, ama isteği geçiştirildi; bombardıman uçakları güvenlik için havalandırıldı, sonra yeniden yere indirildi. Öğleden kısa süre sonra Formoza'dan gelen Japon bombardıman ve avcı uçakları, uçakların çoğunu Clark Field'da yerde yakaladı. Uzak Doğu Hava Kuvvetleri tek günde uçaklarının yaklaşık yarısını, bu arada Clark Field'daki ağır bombardıman uçaklarının çoğunu kaybetti. Suçun kimde olduğu, MacArthur'da mı, kurmay başkanı Richard Sutherland'da mı, yoksa Brereton'da mı, o günden beri tartışılıyor; kesin olan, dokuz saate yakın bir uyarı süresi bulunan bir komutanın hava kuvvetlerinin büyük bölümünü yerde kaybettiğidir.",
+          "Japonlar 22 Aralık'ta Luzon'a büyük kuvvetlerle çıktı. MacArthur'un sahil savunması çöktü; 23 Aralık'ta Bataan Yarımadası'na çekilme emri verdi, ertesi gün karargâhını Corregidor ada kalesine taşıdı, 26 Aralık'ta da Manila'yı açık şehir ilan etti. Uzun bir kuşatma için gereken yiyecek ve malzemenin önemli bir kısmı sahillere gönderilmiş olduğundan, Bataan'daki yaklaşık 80 bin Amerikalı ve Filipinli asker ile 26 bin sivil mülteci kısa sürede yarım tayına düştü. MacArthur Bataan'ı yalnızca bir kez ziyaret etti; aç ve hasta askerleri ona 'Sığınak Doug' (Dugout Doug) adını taktı. 15 Ocak 1942'de onlara yardımın yolda olduğunu vaat etti. Hiçbir yardım gelmedi: Washington, Filipinler'e yardım ulaştırılamayacağı sonucuna çoktan varmıştı.",
+          "Roosevelt, ülkenin en ünlü generalinin Japonların eline düşmesine izin vermeyecekti. 22 Şubat'ta MacArthur'a Avustralya'ya geçmesini emretti. 11 Mart gecesi MacArthur, eşi, dört yaşındaki oğulları, çocuğun Çinli dadısı ve kurmaylarından bazıları, Teğmen John Bulkeley komutasındaki dört torpido botuyla Corregidor'dan ayrıldı; Japonların devriye gezdiği dalgalı denizleri aşarak Mindanao'ya ulaştılar, oradan uçakla kuzey Avustralya'ya geçip 17 Mart'ta indiler. Bundan kısa süre önce Cumhurbaşkanı Quezon, geçmiş hizmetleri karşılığında Filipin hazinesinden MacArthur'a 500 bin dolar ödemişti; MacArthur'un Amerikan birliklerine komuta ederken kabul ettiği bu ödeme, ancak 1979'da tarihçi Carol Petillo belgeleri yayımlayınca kamuoyunca öğrenildi.",
+          "Arkasında bıraktığı Bataan ordusu 9 Nisan 1942'de teslim oldu: Yaklaşık 76 bin askerle bu, Amerikan tarihinin en büyük teslimiyetiydi. Ardından gelen Bataan Ölüm Yürüyüşü'nde Japon muhafızlar esirleri dövdü, aç bıraktı ve öldürdü; yürüyüş sırasında 5 bin ila 18 bin Filipinli ile 500 ila 650 kadar Amerikalı öldü, kamplarda ölenler ise çok daha fazlaydı. Corregidor 6 Mayıs'ta düştü."
+        ]
+      },
+      {
+        "heading": "'Geri döneceğim'",
+        "paragraphs": [
+          "MacArthur Avustralya'da kendisini bir ordunun beklediğini sanıyordu; oysa neredeyse hiç asker yoktu. 20 Mart 1942'de Güney Avustralya'daki küçük Terowie demiryolu kavşağında gazetecilere, Başkan'ın kendisine Japonya'ya karşı Amerikan taarruzunu örgütlemek için Japon hatlarını yarıp geçmesini emrettiğini, bu taarruzun 'başlıca hedeflerinden birinin Filipinler'in kurtarılması' olduğunu söyledi ve ekledi: 'Geçip geldim ve geri döneceğim.' Bu söz milyonlarca Filipinli için bir vaade dönüştü. Washington, kaçışıyla ilgili Japon propagandasına karşılık vermek için ona Onur Madalyası verdi; 18 Nisan'da da Avustralya'yı, Yeni Gine'yi, Filipinler'i ve Hollanda Doğu Hint Adaları'nın büyük kısmını kapsayan Güneybatı Pasifik Bölgesi'ndeki Müttefik kuvvetlerin başkomutanı oldu.",
+          "1942'de onun genel komutası altındaki Avustralya birlikleri, Japonların Port Moresby'ye doğru ilerleyişini Kokoda Yolu'nda ve Milne Körfezi'nde durdurdu. Yeni Gine'nin kuzey kıyısındaki Buna ve Gona'da Amerikalı ve Avustralyalı askerler Kasım 1942'den Ocak 1943'e kadar bataklıklarda ve ormanda savaştı; hastalıktan kaybettikleri asker, düşman ateşinden kaybettiklerinden fazlaydı. Cepheyi hiç ziyaret etmeyen MacArthur, General Robert Eichelberger'e Buna'yı almasını ya da sağ dönmemesini söyledi. Bildirileri zaferleri kazanılmadan ilan ediyor, Avustralyalıların hakkını nadiren veriyordu.",
+          "1943'ten itibaren, artan Amerikan deniz ve hava gücüyle, kuvvetleri bir dizi amfibi sıçrayışla Yeni Gine kıyısı boyunca batıya ilerledi. Güçlü Japon üslerine cepheden saldırmak yerine giderek daha sık onları atlayıp kendi hâllerine bıraktılar: Rabaul'daki büyük üs fethedilmek yerine yalıtıldı; Nisan 1944'te Hollandia'da Japon hatlarının çok gerisine yapılan bir çıkarma on binlerce düşman askerini kuşatmada bıraktı. Bu 'birdirbir' stratejisi pek çok hayat kurtardı. MacArthur, gemi ve öncelik konusunda Amiral Chester Nimitz'in Orta Pasifik'teki ilerleyişiyle kıyasıya yarıştı; Temmuz 1944'te Pearl Harbor'da Roosevelt ve Nimitz'le yaptığı toplantıda, Japonya'ya yönelmeden önce Filipinler'i kurtarmanın Amerika için ahlaki bir görev olduğunu savundu."
+        ]
+      },
+      {
+        "heading": "Dönüş",
+        "paragraphs": [
+          "20 Ekim 1944'te Amerikan birlikleri Filipinler'in ortasındaki Leyte adasına çıktı. Birkaç saat sonra MacArthur bir çıkarma gemisinden suya inip kıyıya yürüdü ve radyodan seslendi: 'Filipin halkı, geri döndüm.' Birkaç gün sonra Japon donanmasının çıkarma filosunu yok etme girişimi, Leyte Körfezi Muharebesi'nde ağır bir yenilgiyle sonuçlandı. MacArthur aralıkta yeni oluşturulan beş yıldızlı Ordu Generalliği rütbesine terfi etti.",
+          "Ocak 1945'te orduları Luzon'daki Lingayen Körfezi'ne çıktı ve Manila üzerine yürüdü. Şehri savunan Japon donanma birlikleri 3 Şubat'tan 3 Mart'a kadar bir ay boyunca sokak sokak savaştı ve binlerce sivili katletti; Amerikan topçusu ise koca mahalleleri yerle bir etti. Yaklaşık 100 bin Filipinli sivil öldü ve Manila savaşın en çok yıkılan şehirlerinden biri oldu. Bir zafer geçidi planlamış olan MacArthur geçidi iptal etti. Ardından kuvvetlerini Filipinler'in güney adalarını kurtarmak için kullandı ve Avustralya birliklerini Borneo'ya gönderdi; bazı tarihçiler bu harekâtların savaşın o aşamasında pek bir değeri olmadığını düşünür."
+        ]
+      },
+      {
+        "heading": "Tokyo'da Başkomutan",
+        "paragraphs": [
+          "14 Ağustos 1945'te Truman, MacArthur'u Japonya'da Müttefik Devletler Başkomutanı (SCAP) olarak atadı. MacArthur 30 Ağustos'ta küçük bir maiyet ve ünlü mısır koçanı piposuyla Tokyo yakınlarındaki Atsugi havaalanına indi. 2 Eylül'de Tokyo Körfezi'nde USS Missouri zırhlısındaki teslim törenine başkanlık etti; arkasında, Corregidor'u teslim etmek zorunda kalıp üç yıllık esaretten sağ çıkan General Jonathan Wainwright ile Singapur'u teslim etmiş olan İngiliz General Arthur Percival duruyordu.",
+          "MacArthur beş yılı aşkın bir süre, İmparatorluk Sarayı'na bakan Dai-ichi sigorta binasındaki makamından Japonya'yı neredeyse bir hükümdar gibi yönetti. Onun yetkisi altında işgal yönetimi ülkeyi silahsızlandırdı, kadınlara oy hakkı verdi, büyük sanayi tekellerini dağıttı, milyonlarca kiracı çiftçiyi işlediği toprağın sahibi yapan bir toprak reformu gerçekleştirdi, sendikaları yasallaştırdı ve militaristleri kamu hayatından tasfiye etti. Şubat 1946'da kurmayları yaklaşık bir haftada yeni bir anayasanın özünü kaleme aldı; Mayıs 1947'de yürürlüğe giren bu anayasa İmparator'u ulusun bir 'simgesi' yaptı, yurttaş haklarını güvence altına aldı ve 9. maddesiyle savaştan vazgeçti.",
+          "Japonya'nın savaş belleğini en çok biçimlendiren kararı da o verdi: İmparator Hirohito yargılanmayacaktı. Hirohito 27 Eylül 1945'te onu ziyaret ettiğinde MacArthur etkilendi ve İmparator'un ülkeyi sakin tutmaya yardım edebileceği sonucuna vardı. Kurmayları Hirohito'yu savaş suçları davalarının dışında tutmak için çalıştı; Tokyo mahkemesi (1946–48) 28 lideri yargıladı, bunlardan yedisi idam edildi. MacArthur ayrıca, Manila'daki Amerikan askerî komisyonlarının General Tomoyuki Yamashita ile General Masaharu Homma hakkında verdiği idam kararlarını onayladı; bu aceleci yargılamaları ABD Yüksek Mahkemesi'nin iki yargıcı sert biçimde eleştirmişti. İşgal yönetimi kendi sansürünü de uyguladı: Müttefiklerin eleştirilmesini yasakladı ve atom bombalarının etkileri hakkındaki haberleri sınırladı."
+        ]
+      },
+      {
+        "heading": "Kore ve son geçit töreni",
+        "paragraphs": [
+          "Kuzey Kore 25 Haziran 1950'de Güney'i işgal edince, 70 yaşındaki MacArthur Birleşmiş Milletler kuvvetlerinin komutasına getirildi. Pusan limanı çevresindeki bir savunma hattına kadar süren haftalarca geri çekilmenin ardından kariyerinin en cüretli harekâtını gerçekleştirdi: 15 Eylül 1950'de, Genelkurmay Başkanları Kurulu'nun kuşkularına rağmen, büyük gelgitlerin ve yüksek dalgakıranların çıkarmayı tehlikeli kıldığı, Seul yakınlarındaki İnçon'a (Inchon) asker çıkardı. Bu riskli hamle başarılı oldu: Seul geri alındı ve Kuzey Kore ordusu çöktü.",
+          "Ardından en büyük hatası geldi. Washington'ın onayıyla kuvvetleri, Kore'yi zorla birleştirmek için 38. paraleli geçti. 15 Ekim'de Wake Adası'nda Truman'la görüştüğünde MacArthur, Çin'in müdahale etmesi ihtimalinin çok düşük olduğunu söyledi. Çin birlikleri o sırada Yalu Nehri'ni çoktan geçmeye başlamıştı. Kasım sonunda, orduları son taarruz olması beklenen bir harekâtla Çin sınırına doğru ilerlerken yüz binlerce Çinli asker saldırıya geçti ve onları geri püskürttü; Ocak 1951'de Seul yeniden düşmüştü. Bu geri çekilme sırasında ağır kayıplar pahasına geciktirme muharebeleri veren birlikler arasında Kunuri'deki Türk Tugayı da vardı.",
+          "MacArthur artık Çin'in bombalanmasını, kıyılarının ablukaya alınmasını ve Çan Kay-şek'in Tayvan'daki Milliyetçi birliklerinin kullanılmasını istiyor, kendisine getirilen sınırlamalardan açıkça yakınıyordu. Truman, ABD'nin müttefikleri ve Genelkurmay Başkanları, bunun Çin ve Sovyetler Birliği ile üçüncü bir dünya savaşı başlatacağından korkuyordu. Mart 1951'de MacArthur, Çinli komutanlara kendi başına bir ültimatom vererek planlanan bir barış girişimini baltaladı; 5 Nisan'da Cumhuriyetçi bir Kongre üyesi, 'zaferin yerini hiçbir şeyin tutamayacağını' yazdığı bir mektubunu Temsilciler Meclisi'nde okudu. 11 Nisan 1951'de Truman onu bütün görevlerinden aldı.",
+          "MacArthur ülkesinde bir kahraman gibi karşılandı; San Francisco'da, Washington'da ve New York'ta dev kalabalıklar onu alkışladı. 19 Nisan'da Kongre'ye hitap etti ve konuşmasını eski bir asker türküsünden bir dizeyle bitirdi: 'Yaşlı askerler asla ölmez; yalnızca solup giderler.' Ardından yapılan Senato oturumlarında ise Genelkurmay Başkanları Başkan'ın yanında yer aldı; kurulun başkanı General Omar Bradley, MacArthur'un istediği genişletilmiş savaşın yanlış yerde, yanlış zamanda, yanlış düşmana karşı yapılmış yanlış bir savaş olacağını söyledi. MacArthur'un başkanlık umutları, Cumhuriyetçilerin 1952'de onun eski yaveri Eisenhower'ı aday seçmesiyle söndü. Remington Rand şirketinin yönetim kurulu başkanı oldu, 1962'de West Point'te ünlü bir veda konuşması yaptı ve 5 Nisan 1964'te Washington'daki Walter Reed Askerî Hastanesi'nde öldü. Annesinin memleketi olan Virginia'daki Norfolk'ta gömülüdür."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1937-12-31",
+        "month": "prologue",
+        "text": "ABD ordusundan emekliye ayrılır, ama Filipin Ordusu'nun mareşali olarak Manila'da kalır ve ülkenin savunmasını kurmaya çalışır."
+      },
+      {
+        "date": "1941-07-26",
+        "month": "1941-07",
+        "text": "Yeni kurulan ABD Uzak Doğu Kara Kuvvetleri'nin komutanı olarak yeniden göreve çağrılır; Filipin Ordusu da onun emrine verilir."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Pearl Harbor'dan gelen haberden saatler sonra Japon bombardıman uçakları, hava kuvvetlerinin büyük bölümünü Clark Field'da yerde yakalar."
+      },
+      {
+        "date": "1941-12-23",
+        "month": "1941-12",
+        "text": "Luzon'daki kuvvetlerine Bataan Yarımadası'na çekilme emri verir; ertesi gün karargâhını Corregidor'a taşır."
+      },
+      {
+        "date": "1942-03-11",
+        "month": "1942-03",
+        "text": "Roosevelt'in emriyle ailesi ve kurmaylarıyla birlikte torpido botlarıyla Corregidor'dan ayrılır; hedef Mindanao ve Avustralya'dır."
+      },
+      {
+        "date": "1942-03-20",
+        "month": "1942-03",
+        "text": "Güney Avustralya'daki Terowie'de gazetecilere 'Geçip geldim ve geri döneceğim' der."
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "Bataan'daki teslimiyetten dokuz gün sonra Güneybatı Pasifik Bölgesi'ndeki Müttefik kuvvetlerin başkomutanı olur."
+      },
+      {
+        "date": "1942-11-30",
+        "month": "1942-11",
+        "text": "Müttefik birliklerinin bataklık ve ormanda saplanıp kaldığı Yeni Gine'nin kuzey kıyısındaki Buna'yı alması için General Robert Eichelberger'i gönderir."
+      },
+      {
+        "date": "1944-04-22",
+        "month": "1944-04",
+        "text": "Kuvvetleri Japon hatlarının çok gerisindeki Hollandia'ya çıkar ve on binlerce düşman askerini kuşatmada bırakır."
+      },
+      {
+        "date": "1944-10-20",
+        "month": "1944-10",
+        "text": "Amerikan birlikleri Leyte'ye çıkar; MacArthur suda yürüyerek kıyıya ulaşır ve radyodan seslenir: 'Filipin halkı, geri döndüm.'"
+      },
+      {
+        "date": "1945-02-03",
+        "month": "1945-02",
+        "text": "Manila muharebesi başlar; 3 Mart'a kadar yaklaşık 100 bin Filipinli sivil hayatını kaybeder; birçoğu Japon askerlerince katledilir, başkaları top ateşinde ölür."
+      },
+      {
+        "date": "1945-08-30",
+        "month": "1945-08",
+        "text": "Japonya'nın işgalini başlatmak üzere Tokyo yakınlarındaki Atsugi havaalanına iner."
+      },
+      {
+        "date": "1945-09-02",
+        "month": "1945-09",
+        "text": "Tokyo Körfezi'nde USS Missouri'de Japonya'nın resmî teslim törenine başkanlık eder ve belgeyi Müttefik Devletler adına imzalar."
+      },
+      {
+        "date": "1945-09-27",
+        "month": "1945-09",
+        "text": "İmparator Hirohito, Tokyo'daki ABD Büyükelçiliği'nde onu ziyaret eder."
+      },
+      {
+        "date": "1950-09-15",
+        "month": "epilogue",
+        "text": "Kore'deki Birleşmiş Milletler kuvvetlerinin komutanı olarak Kuzey Kore hatlarının çok gerisindeki İnçon'a asker çıkarır."
+      },
+      {
+        "date": "1951-04-11",
+        "month": "epilogue",
+        "text": "Başkan Truman onu bütün görevlerinden alır."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Amerika Birleşik Devletleri'nden yardım yolda. Binlerce asker ve yüzlerce uçak gönderiliyor.",
+        "original": "Help is on the way from the United States. Thousands of troops and hundreds of planes are being dispatched.",
+        "date": "1942-01-15",
+        "context": "Bataan'daki birliklere okunan mesaj. Yolda hiçbir yardım kuvveti yoktu ve hiçbiri gelmedi.",
+        "sourceIds": [
+          "macarthur-05",
+          "macarthur-01"
+        ]
+      },
+      {
+        "text": "Birleşik Devletler Başkanı bana Japon hatlarını yarıp Corregidor'dan Avustralya'ya geçmemi emretti; anladığım kadarıyla amaç, başlıca hedeflerinden biri Filipinler'in kurtarılması olan Amerikan taarruzunu Japonya'ya karşı örgütlemekti. Geçip geldim ve geri döneceğim.",
+        "original": "The President of the United States ordered me to break through the Japanese lines and proceed from Corregidor to Australia for the purpose, as I understand it, of organizing the American offensive against Japan, a primary object of which is the relief of the Philippines. I came through and I shall return.",
+        "date": "1942-03-20",
+        "context": "Avustralya'ya ulaşmasından üç gün sonra, Güney Avustralya'daki Terowie tren istasyonunda gazetecilere yaptığı açıklama.",
+        "sourceIds": [
+          "macarthur-04",
+          "macarthur-01"
+        ]
+      },
+      {
+        "text": "Filipin halkı, geri döndüm. Yüce Tanrı'nın inayetiyle kuvvetlerimiz yeniden Filipin topraklarında duruyor; iki halkımızın kanıyla kutsanmış topraklarda.",
+        "original": "People of the Philippines, I have returned. By the grace of Almighty God our forces stand again on Philippine soil — soil consecrated in the blood of our two peoples.",
+        "date": "1944-10-20",
+        "context": "İlk çıkarmalardan birkaç saat sonra Leyte'deki sahilden yaptığı radyo konuşması.",
+        "sourceIds": [
+          "macarthur-04",
+          "macarthur-06"
+        ]
+      },
+      {
+        "text": "İçten umudum, hatta bütün insanlığın umudu, bu ciddi törenden, geçmişin kanından ve kıyımından daha iyi bir dünyanın doğmasıdır.",
+        "original": "It is my earnest hope — indeed the hope of all mankind — that from this solemn occasion a better world shall emerge out of the blood and carnage of the past.",
+        "date": "1945-09-02",
+        "context": "Tokyo Körfezi'nde USS Missouri'nin güvertesindeki teslim töreninin açılış konuşması.",
+        "sourceIds": [
+          "macarthur-09",
+          "macarthur-07"
+        ]
+      },
+      {
+        "text": "O günlerin en sevilen kışla türkülerinden birinin, büyük bir gururla 'yaşlı askerler asla ölmez; yalnızca solup giderler' diyen nakaratını hâlâ hatırlıyorum. Ve o türküdeki yaşlı asker gibi ben de askerlik hayatımı kapatıyor ve solup gidiyorum: Tanrı'nın görevini görmesi için ona verdiği ışık ölçüsünde görevini yapmaya çalışmış yaşlı bir asker olarak. Hoşça kalın.",
+        "original": "I still remember the refrain of one of the most popular barrack ballads of that day which proclaimed most proudly that 'old soldiers never die; they just fade away.' And like the old soldier of that ballad, I now close my military career and just fade away, an old soldier who tried to do his duty as God gave him the light to see that duty. Good-bye.",
+        "date": "1951-04-19",
+        "context": "Truman'ın onu görevden almasından sekiz gün sonra Kongre'nin ortak toplantısında yaptığı konuşmanın kapanış sözleri.",
+        "sourceIds": [
+          "macarthur-08"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Clark Field'da hava kuvvetlerinin kaybından kim sorumluydu?",
+        "positions": [
+          "Brereton 1946'da yayımlanan günlüğünde, pek çok tarihçi de o günden beri MacArthur'u sorumlu tutar: MacArthur'un dokuz saate yakın bir uyarı süresi vardı, Formoza'ya erken bir hava saldırısını onaylamadı ve o sabah ne yaptığını hiçbir zaman tam olarak açıklamadı.",
+          "MacArthur, Brereton'ın böyle bir saldırıyı kendisine hiç önermediğini söyledi. Savunucuları, ona kimin ulaşabileceğini denetleyen Sutherland'ı ve uçaklarını yerde bırakan hava komutanlarını suçlar; ayrıca birkaç eskortsuz bombardıman uçağının, doğru hedef bilgisi olmadan Formoza'ya yapacağı bir saldırının pek bir şey kazandırmayacağını ekler. Tarihçilerin çoğu başarısızlığın bütün komuta zincirine yayıldığı, ama nihai sorumluluğun komutanda olduğu sonucuna varır."
+        ]
+      },
+      {
+        "question": "Truman, MacArthur'u görevden almakta haklı mıydı?",
+        "positions": [
+          "MacArthur ve 1951'deki pek çok destekçisi, bir kez başlayan savaşın kazanmak için yapılması gerektiğini savundu; Washington, Çin'deki üslere saldırıyı yasaklayarak kendi askerlerini kanlı bir çıkmaza mahkûm etmişti. Pek çok Amerikalı, bir ulusal kahramanın sevilmeyen bir başkan tarafından görevden alınmasını siyasi bir hamle olarak gördü.",
+          "Tarihçilerin çoğu, 1951 Senato oturumlarında Genelkurmay Başkanlarının yaptığı gibi, Truman'ın yanında yer alır: MacArthur Çin'i yanlış değerlendirmiş, hükûmetinin politikasını açıkça baltalamış ve ordunun sivil denetimine meydan okumuştu; savaşı genişletmek Sovyet müdahalesi ve nükleer bir çatışma riski taşıyordu ve ABD'nin müttefikleri buna karşıydı. MacArthur'a hayranlık duyanların çoğu bile Truman'ın onu görevden alma hakkına, belki de yükümlülüğüne sahip olduğunu kabul eder."
+        ]
+      },
+      {
+        "question": "İmparator Hirohito'yu yargılanmaktan korumak doğru muydu?",
+        "positions": [
+          "MacArthur ve savunucuları, İmparator'u tahtta ve sanık sandalyesinin dışında tutmanın milyonlarca Japon askerinin silahlarını barışçı biçimde bırakmasını ve işgalin neredeyse hiç direnişle karşılaşmamasını sağladığını savundu; onun iş birliği olmasa reformlar başarısız olabilirdi.",
+          "John Dower (Embracing Defeat, 1999) ve Herbert Bix (Hirohito and the Making of Modern Japan, 2000) gibi tarihçiler ise İmparator'un savaşta gerçek bir sorumluluğu olduğunu, işgal yönetiminin onun adını temize çıkarmak için büyük çaba harcadığını, hatta Tokyo davasındaki tanıklıkları bu amaçla biçimlendirdiğini, bunun da pek çok Japonun kendini saldırganlığın bir parçası olarak değil, kurban olarak görmesini kolaylaştırdığını savunur."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "William Manchester",
+        "work": "American Caesar: Douglas MacArthur 1880–1964 (1978)",
+        "point": "Dâhice yetenekleri ve çelişkileri olan bir adamın canlı, çok satan portresi. Manchester, MacArthur'un cesaretine, Güneybatı Pasifik'teki seferlerine ve Japonya'daki yönetimine hayrandır; ama kibrini, kendine acıma eğilimini ve 1941 ile 1950'deki başarısızlıklarını da gizlemez."
+      },
+      {
+        "historian": "D. Clayton James",
+        "work": "The Years of MacArthur (3 vols., 1970–1985)",
+        "point": "Geniş arşiv araştırmasına ve söyleşilere dayanan en kapsamlı akademik biyografi. James dengeli bir yargıya varır: Gerçek stratejik yetenekleri olan bir komutan ve Japonya'nın aydın bir yöneticisi; ama bencilliği ve yalnızlığı en ağır yenilgilerine katkıda bulunan bir adam."
+      },
+      {
+        "historian": "Arthur Herman",
+        "work": "Douglas MacArthur: American Warrior (2016)",
+        "point": "MacArthur'un Filipinler'le derin bağını vurgulayan ve Japonya'nın işgalini belki de en büyük başarısı olarak ele alan çağdaş, tek ciltlik bir biyografi; kendini beğenmişliğinin ve hatalarını kabul etmemesinin onu 1941'de ve Kore'de nasıl zor durumda bıraktığını da açıkça gösterir."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "İşgali büyük ölçüde Japonların gözünden anlatan, Pulitzer Ödülü sahibi bir tarih. Dower sıradan Japonların reformların çoğunu nasıl benimsediğini gösterir, ama MacArthur'un yönetimini basını sansürleyen ve İmparator'u koruyan, iyi niyetli fakat otoriter, yukarıdan bir devrim olarak tanımlar."
+      },
+      {
+        "historian": "Herbert P. Bix",
+        "work": "Hirohito and the Making of Modern Japan (2000)",
+        "point": "Bix, Hirohito'nun güçsüz bir simge değil, savaşta etkin bir lider olduğunu ve MacArthur'un karargâhının onu tahtta ve mahkeme salonunun dışında tutmak için 1945'ten sonra İmparator'un imajını bilinçli olarak yeniden biçimlendirdiğini savunur."
+      }
+    ],
+    "legacy": [
+      "MacArthur'un itibarı kahramanlaştırma ile küçümseme arasında gidip geldi. Hayranlarına göre Güneybatı Pasifik'teki savaşı görece az can kaybıyla kazanan, Filipinler'e verdiği sözü tutan ve Japonya'yı bir demokrasi olarak yeniden kuran bir strateji dehasıydı. Eleştirmenlerine göre ise Filipinler'i ihmalkârlığıyla kaybeden, zaferlerini abartan, Avustralyalı müttefiklerini küçümseyen ve ABD'yi neredeyse Çin'le bir savaşa sürükleyen kibirli bir gösteriş meraklısıydı.",
+      "Filipinler'de hâlâ saygıyla anılan bir figürdür; Palo'daki bir anıt, Leyte'de suda yürüyerek kıyıya çıktığı sahili işaret eder. Japonya'da anılar daha karışıktır: Pek çok yaşlı Japon onu adil, hatta cömert bir yönetici olarak hatırlarken, başkaları ise İmparator'un üstünde duran yabancı bir generale içerledi. Savaştan vazgeçen 9. maddesiyle Japonya'nın savaş sonrası anayasası, onun orada bıraktığı en kalıcı miras olarak siyasi tartışmaların konusu olmayı sürdürüyor.",
+      "Güney Kore'de İnçon çıkarması kutlanır ve İnçon'daki Özgürlük Parkı'nda bir heykeli durur; ancak bazı eylemciler heykeli yabancı tahakkümünün simgesi olarak kaldırmak için kampanya yürüttü. Türk okurlar için de Kore hikâyesinin bir parçasıdır: Türk Tugayı onun komutası altında savaştı ve Kunuri'deki direnişi, MacArthur'un Kasım 1950'deki başarısız taarruzundan geri çekilme sırasında yaşandı. ABD'de ise görevden alınması, her şeyden önce generallerin seçilmiş liderlere hesap verdiğinin kanıtı olarak hatırlanır."
+    ],
+    "didYouKnow": [
+      "MacArthur ile babası Arthur MacArthur Jr., Onur Madalyası alan ilk baba-oğuldur.",
+      "1928'de Amsterdam Olimpiyat Oyunları'nda ABD takımına başkanlık etti.",
+      "Hirohito 27 Eylül 1945'te onu ziyaret ettiğinde, yakası açık haki gömlekli uzun boylu generalin yanında resmî redingotuyla küçük kalan İmparator'u gösteren fotoğraf Japon hükûmetini öylesine sarstı ki hükûmet yayımlanmasını engellemeye çalıştı; MacArthur'un karargâhı ise gazetelere fotoğrafı basmalarını emretti.",
+      "Türkiye'de sık sık anlatılan bir hikâyeye göre Atatürk 1932'de, ülkeyi ziyaret eden ve o sırada ABD Kara Kuvvetleri Kurmay Başkanı olan General MacArthur'a yaklaşan dünya savaşını önceden haber vermiştir. Bu hikâyenin belgelere dayanıp dayanmadığı tartışmalıdır; temkinle yaklaşılmalıdır."
+    ]
+  }
+}

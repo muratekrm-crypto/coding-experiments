@@ -1,0 +1,748 @@
+{
+  "id": "chamberlain",
+  "featured": false,
+  "camp": "allies",
+  "born": "1869-03-18",
+  "died": "1940-11-09",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1940-04",
+    "1940-05",
+    "1940-10",
+    "1940-11"
+  ],
+  "sources": [
+    {
+      "id": "chamberlain-01",
+      "type": "web",
+      "author": "RAF Museum",
+      "title": "Munich (History of the Battle of Britain online exhibition)",
+      "publisher": "Royal Air Force Museum",
+      "year": "",
+      "url": "https://www.rafmuseum.org.uk/research/online-exhibitions/history-of-the-battle-of-britain/munich",
+      "note": "Gives Chamberlain's broadcast of 27 September 1938: ‘How horrible, fantastic, incredible … a quarrel in a far-away country between people of whom we know nothing.’",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-02",
+      "type": "article",
+      "author": "History Today",
+      "title": "Appeasement & the Cold War: the Munich Effect",
+      "publisher": "History Today",
+      "year": "",
+      "url": "https://www.historytoday.com/archive/appeasement-cold-war-munich-effect",
+      "note": "Places Chamberlain at the first-floor window of 10 Downing Street on 30 September 1938 and quotes the ‘peace with honour … peace for our time’ words; the later political use of the ‘Munich analogy’.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-03",
+      "type": "document",
+      "author": "Neville Chamberlain",
+      "title": "The Western Guarantee of Polish Independence, March 31, 1939 (statement in the House of Commons, from Cmd. 6106)",
+      "publisher": "ibiblio.org (Pearl Harbor History Associates document collection)",
+      "year": "1939",
+      "url": "https://www.ibiblio.org/pha/policy/pre-war/390331a.html",
+      "note": "Full text of the guarantee: ‘…would feel themselves bound at once to lend the Polish Government all support in their power.’",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-04",
+      "type": "web",
+      "author": "FCO Historians",
+      "title": "What's the context? 31 March 1939: the British guarantee to Poland",
+      "publisher": "GOV.UK History blog",
+      "year": "2019",
+      "url": "https://history.blog.gov.uk/2019/03/28/whats-the-context-31-march-1939-the-british-guarantee-to-poland/",
+      "note": "Background to the guarantee and its wording; France's endorsement.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-05",
+      "type": "speech",
+      "author": "Neville Chamberlain",
+      "title": "Radio broadcast announcing the declaration of war, 3 September 1939 (transcript from the recording)",
+      "publisher": "American Rhetoric",
+      "year": "1939",
+      "url": "https://www.americanrhetoric.com/speeches/nevillechamberlainradioaddresswardeclaration.htm",
+      "note": "‘…no such undertaking has been received, and that consequently this country is at war with Germany.’",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-06",
+      "type": "speech",
+      "author": "Neville Chamberlain",
+      "title": "Statement in the House of Commons, 3 September 1939",
+      "publisher": "American Rhetoric",
+      "year": "1939",
+      "url": "https://www.americanrhetoric.com/speeches/nevillechamberlainhouseofcommonswaragainstgermany.htm",
+      "note": "‘Everything that I have worked for … has crashed into ruins.’ (Some 1939 press reports printed ‘crashed in ruins’.)",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-07",
+      "type": "article",
+      "author": "Auckland Star (United Press Association report from London)",
+      "title": "Report of Chamberlain's speech to the Conservative Central Council, London, 4 April 1940",
+      "publisher": "Papers Past, National Library of New Zealand",
+      "year": "1940",
+      "url": "https://paperspast.natlib.govt.nz/newspapers/AS19400405.2.68",
+      "note": "Contemporary report of the speech in which Chamberlain said that Hitler had ‘missed the bus’.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-08",
+      "type": "web",
+      "author": "Hansard Society",
+      "title": "Two days in the Commons Chamber that took Churchill to No.10: the Norway Debate of May 1940",
+      "publisher": "Hansard Society",
+      "year": "",
+      "url": "https://www.hansardsociety.org.uk/blog/two-days-in-the-commons-chamber-that-took-churchill-to-no-10-the-norway",
+      "note": "Amery's speech of 7 May 1940 ending with Cromwell's words ‘In the name of God, go’; the adjournment division; Hansard references.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-09",
+      "type": "speech",
+      "author": "Winston Churchill",
+      "title": "Tribute to Neville Chamberlain, House of Commons, 12 November 1940",
+      "publisher": "Teaching American History",
+      "year": "1940",
+      "url": "https://teachingamericanhistory.org/document/neville-chamberlain/",
+      "note": "‘The only guide to a man is his conscience; the only shield to his memory is the rectitude and sincerity of his actions.’",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-10",
+      "type": "web",
+      "author": "Deutsches Historisches Museum (LeMO)",
+      "title": "Arthur Neville Chamberlain 1869-1940",
+      "publisher": "Lebendiges Museum Online, DHM",
+      "year": "",
+      "url": "https://www.dhm.de/lemo/biografie/arthur-neville-chamberlain",
+      "note": "Biographical outline: Andros 1890–1897, Birmingham city council, Lord Mayor 1915/16, offices and dates.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-11",
+      "type": "web",
+      "author": "Richard J. Evans",
+      "title": "Chamberlain and Appeasement: the Differing Views of Historians",
+      "publisher": "richardjevans.com",
+      "year": "",
+      "url": "https://richardjevans.com/?p=536",
+      "note": "Outline of the historiography from Guilty Men to the revisionists and counter-revisionists.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-12",
+      "type": "article",
+      "author": "Reviews in History (Institute of Historical Research)",
+      "title": "Review of Robert Self, Neville Chamberlain: A Biography",
+      "publisher": "Reviews in History",
+      "year": "",
+      "url": "https://reviews.history.ac.uk/node/4132",
+      "note": "Describes Self's book as the first attempt at a full scholarly life and discusses his argument that Chamberlain has been judged unfairly by his short premiership.",
+      "checked": true
+    },
+    {
+      "id": "chamberlain-13",
+      "type": "book",
+      "author": "‘Cato’ (Michael Foot, Frank Owen and Peter Howard)",
+      "title": "Guilty Men",
+      "publisher": "Victor Gollancz",
+      "year": "1940",
+      "url": "",
+      "note": "The polemic that fixed the image of the ‘men of Munich’ for a generation.",
+      "checked": false
+    },
+    {
+      "id": "chamberlain-14",
+      "type": "book",
+      "author": "John Charmley",
+      "title": "Chamberlain and the Lost Peace",
+      "publisher": "Hodder & Stoughton",
+      "year": "1989",
+      "url": "",
+      "note": "Revisionist defence of Chamberlain's foreign policy.",
+      "checked": false
+    },
+    {
+      "id": "chamberlain-15",
+      "type": "book",
+      "author": "R. A. C. Parker",
+      "title": "Chamberlain and Appeasement: British Policy and the Coming of the Second World War",
+      "publisher": "Macmillan",
+      "year": "1993",
+      "url": "",
+      "note": "Counter-revisionist study: Chamberlain had alternatives and closed them off.",
+      "checked": false
+    },
+    {
+      "id": "chamberlain-16",
+      "type": "book",
+      "author": "David Dutton",
+      "title": "Neville Chamberlain",
+      "publisher": "Arnold",
+      "year": "2001",
+      "url": "",
+      "note": "Study of how Chamberlain's reputation was made and remade, from Guilty Men to the revisionists.",
+      "checked": false
+    },
+    {
+      "id": "chamberlain-17",
+      "type": "book",
+      "author": "Robert Self",
+      "title": "Neville Chamberlain: A Biography",
+      "publisher": "Ashgate",
+      "year": "2006",
+      "url": "",
+      "note": "Full scholarly biography; Chamberlain's domestic record, appeasement and his role in May 1940.",
+      "checked": false
+    },
+    {
+      "id": "chamberlain-18",
+      "type": "book",
+      "author": "Tim Bouverie",
+      "title": "Appeasing Hitler: Chamberlain, Churchill and the Road to War",
+      "publisher": "The Bodley Head",
+      "year": "2019",
+      "url": "",
+      "note": "Narrative history of appeasement from 1933 to 1940; Berchtesgaden, Godesberg, Munich and the Polish guarantee.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Neville Chamberlain",
+    "fullName": "Arthur Neville Chamberlain",
+    "role": "Prime Minister of the United Kingdom, 1937–1940",
+    "nation": "United Kingdom",
+    "bornPlace": "Edgbaston, Birmingham, England",
+    "diedPlace": "Heckfield, Hampshire, England",
+    "deathNote": "Died of bowel cancer six months after leaving the premiership.",
+    "summary": "Neville Chamberlain was Prime Minister of the United Kingdom from May 1937 to May 1940. A successful businessman, Lord Mayor of Birmingham and a reforming Minister of Health, he is remembered above all for ‘appeasement’ — the attempt to satisfy Hitler through negotiation and concessions — and for the Munich Agreement of September 1938, after which he spoke of ‘peace for our time’. When Hitler broke his word, Chamberlain guaranteed Poland's independence and led Britain into war in September 1939. He resigned in May 1940 after the Norway debate, served loyally under Churchill and died of cancer that November. Historians still argue whether he was a naive appeaser or a realist with few good choices.",
+    "facts": [
+      [
+        "Prime Minister",
+        "28 May 1937 – 10 May 1940"
+      ],
+      [
+        "Party",
+        "Conservative"
+      ],
+      [
+        "Other offices",
+        "Lord Mayor of Birmingham (1915–1916); Minister of Health (1923, 1924–1929, 1931); Chancellor of the Exchequer (1923–1924, 1931–1937); Lord President of the Council (May–October 1940)"
+      ],
+      [
+        "Member of Parliament",
+        "Birmingham Ladywood (1918–1929); Birmingham Edgbaston (1929–1940)"
+      ],
+      [
+        "Married",
+        "Anne de Vere Cole, 1911; one daughter, one son"
+      ],
+      [
+        "Family",
+        "Son of Joseph Chamberlain; half-brother of Sir Austen Chamberlain"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A Birmingham dynasty",
+        "paragraphs": [
+          "Arthur Neville Chamberlain was born on 18 March 1869 at Edgbaston in Birmingham, the industrial city his family dominated. His father, Joseph Chamberlain, a screw manufacturer who became a radical mayor of Birmingham, then a leading national politician and Colonial Secretary, was one of the most famous men in Britain. Neville's half-brother Austen, five years older, was prepared for politics from his youth; Neville was meant for business. His mother, Florence Kenrick, died in childbirth when he was a small boy. A shy, reserved boy, he went to Rugby School and studied science and metallurgy at Mason College in Birmingham.",
+          "In 1890, when he was twenty-one, his father sent him to the island of Andros in the Bahamas to run a sisal plantation that was meant to restore the family's fortune. He worked there for about six years in hard, lonely conditions, but the plantation failed and a large sum was lost; he came home in 1897 feeling that he had let his father down. Back in Birmingham he became a successful manufacturer and a leading figure in the city's civic life, working for its hospitals, its university and better town planning. In 1911 he married Anne de Vere Cole; they had a daughter and a son. All his life he loved fishing, birdwatching, gardening, music and Shakespeare. Almost every week he wrote long letters to his unmarried sisters, Ida and Hilda; published in four volumes, they are one of the best sources for his thinking."
+        ]
+      },
+      {
+        "heading": "A late start in national politics",
+        "paragraphs": [
+          "In 1915–1916 Chamberlain was Lord Mayor of Birmingham, where he founded a municipal savings bank. In December 1916 the new Prime Minister, David Lloyd George, made him Director of National Service, to organise the country's manpower for the war. He was given little real power, clashed with ministers and resigned after eight months, and the episode left a lasting contempt between the two men. In 1918, aged forty-nine, he was elected to Parliament as a Conservative for the Birmingham seat of Ladywood.",
+          "From then on his rise was fast. He was Minister of Health in 1923 and again from 1924 to 1929, and briefly Chancellor of the Exchequer — the finance minister — in 1923–1924. At the Ministry of Health he was one of the most effective reformers of the years between the wars: he pushed through laws on housing, on pensions for widows, orphans and the elderly, and on local government, which abolished the old Poor Law boards of guardians. As Chancellor again from 1931 to 1937, in the National Government formed during the world economic crisis, he balanced the budget, introduced a general tariff on imports — the policy his father had fought for — and presided over a slow recovery. He was hard-working, efficient and sure of his own judgement, but he could be cold and sarcastic towards opponents, and many in the Labour Party came to detest him."
+        ]
+      },
+      {
+        "heading": "Prime Minister",
+        "paragraphs": [
+          "On 28 May 1937 Chamberlain succeeded Stanley Baldwin as Prime Minister, at the age of sixty-eight. He meant to be an active leader in foreign policy, and he took it largely into his own hands. Britain faced three possible enemies at once — Germany in Europe, Italy in the Mediterranean and Japan in the Far East — and its military chiefs warned that it could not fight all three. Its economy was only just recovering, rearmament was expensive, and the Dominions and much of the British public had no wish for another war. Chamberlain's answer was ‘appeasement’: to remove the causes of conflict through negotiation and reasonable concessions, while rearming, above all in the air, so that Britain could defend itself if talks failed. As Chancellor he had already shaped rearmament since 1934, giving priority to the air force and the navy over the army, which he wanted to keep small, and he believed that a sound economy was itself part of Britain's defence.",
+          "He was convinced that he could deal with the dictators man to man, and he had little patience with doubters. In November 1937 he encouraged Lord Halifax to visit Hitler, and in January 1938 he coolly turned aside a proposal from President Roosevelt for an international conference, without consulting his Foreign Secretary, Anthony Eden. Eden, who also disagreed with his approach to Mussolini, resigned in February 1938. A month later Hitler annexed Austria."
+        ]
+      },
+      {
+        "heading": "Berchtesgaden, Godesberg and Munich",
+        "paragraphs": [
+          "In the summer of 1938 Hitler turned on Czechoslovakia, demanding the Sudetenland, its border regions with a large German-speaking population. France was bound by treaty to defend Czechoslovakia, and Britain would be drawn in. On 15 September the sixty-nine-year-old Chamberlain flew to Germany and met Hitler at Berchtesgaden, where he accepted in principle that the areas with a German majority should be handed over; Britain and France then pressed the Czechoslovak government to agree. When he returned to Hitler at Bad Godesberg on 22–23 September, Hitler raised his demands and insisted on immediate military occupation. Europe prepared for war: trenches were dug in London's parks and gas masks were handed out. On 27 September Chamberlain told the nation by radio how ‘horrible, fantastic, incredible’ it was to be preparing for war ‘because of a quarrel in a far-away country between people of whom we know nothing’.",
+          "The next day, while he was speaking in the House of Commons, he was handed Hitler's invitation to a conference in Munich. There, on 29–30 September, Chamberlain, the French Prime Minister Édouard Daladier, Hitler and Mussolini agreed that Germany would occupy the Sudetenland between 1 and 10 October. Czechoslovakia was not invited. Later that morning Chamberlain had Hitler sign a short declaration in which the two men stated their peoples' wish never to go to war with each other again. He waved the paper at Heston aerodrome, and that evening, from a window of 10 Downing Street, he told the cheering crowd that he had brought back ‘peace with honour’ — ‘peace for our time’.",
+          "The relief in Britain was immense, and thousands of letters of thanks poured into Downing Street. But critics — Winston Churchill, Duff Cooper, who resigned from the Cabinet, and others — called the agreement a defeat. Czechoslovakia lost its frontier fortifications, much of its industry and its ability to defend itself. Chamberlain hoped that Munich would open the way to a wider settlement in Europe, but he also speeded up rearmament. After the Kristallnacht pogrom of 9–10 November 1938, when Nazi mobs burned synagogues and attacked Jews across Germany, British opinion hardened against Hitler. Chamberlain's government agreed to admit Jewish children without their parents — the Kindertransport brought about 10,000 to Britain — but it kept strict controls on other refugees, and its White Paper of May 1939 sharply restricted Jewish immigration to Palestine."
+        ]
+      },
+      {
+        "heading": "From Prague to war",
+        "paragraphs": [
+          "On 15 March 1939 German troops occupied Prague and the rest of the Czech lands. Hitler had broken his word and seized a people who were not German, and the basis of appeasement collapsed. Two days later, in a speech in Birmingham, Chamberlain asked publicly whether this was a step towards an attempt to dominate the world by force. On 31 March he told the House of Commons that if Poland's independence were clearly threatened, Britain — and France — would lend Poland ‘all support in their power’. Guarantees to Romania and Greece followed in April, and Britain introduced conscription in peacetime for the first time in its history.",
+          "The guarantee could only be made good with Soviet help, but Chamberlain deeply distrusted Stalin, and the talks with Moscow moved slowly. On 23 August 1939 Germany and the Soviet Union signed their non-aggression pact. On 1 September Germany invaded Poland. For two days the government hesitated while France asked for more time; on the evening of 2 September the House of Commons was in uproar, and ministers insisted on an ultimatum. At 11.15 on Sunday 3 September Chamberlain told the nation by radio that Britain was at war with Germany. In the Commons that day he said that everything he had worked for had ‘crashed into ruins’."
+        ]
+      },
+      {
+        "heading": "War leader, 1939–1940",
+        "paragraphs": [
+          "Chamberlain brought Churchill back into the government as First Lord of the Admiralty and into the small War Cabinet. During the ‘Phoney War’, the quiet months on the Western Front, he hoped that a naval blockade would bring Germany down without a great land battle, and on 12 October he rejected Hitler's peace offer. On 4 April 1940 he told a Conservative audience that Hitler had ‘missed the bus’. Five days later Germany invaded Denmark and Norway, and the hastily organised British campaign in Norway ended in retreat.",
+          "The debate on the Norway campaign on 7–8 May 1940 turned into a judgement on Chamberlain's leadership. Leo Amery, a fellow Birmingham Conservative and an old friend, ended his speech with Oliver Cromwell's words: ‘In the name of God, go!’ Chamberlain made the vote a test of loyalty to himself, which angered many members. The government's usual majority of more than 200 fell to 81, with 281 votes to 200: about forty government supporters voted against it and many more abstained. The Labour Party refused to serve under him. Chamberlain, the King and much of the Conservative Party would have preferred Lord Halifax as his successor, but at a meeting on 9 May Halifax, a peer who sat in the House of Lords, ruled himself out. On 10 May, the day Germany attacked in the West, he resigned, and the King asked Churchill to form a government.",
+          "Chamberlain stayed in the War Cabinet as Lord President of the Council, remained leader of the Conservative Party and served Churchill loyally. In the War Cabinet's discussions at the end of May 1940, when the Foreign Secretary, Lord Halifax, wanted to explore whether Mussolini might help to obtain acceptable peace terms, Chamberlain came down on Churchill's side, and Britain fought on."
+        ]
+      },
+      {
+        "heading": "Illness and death",
+        "paragraphs": [
+          "In July 1940 an operation showed that he had bowel cancer. He left the government at the beginning of October and died on 9 November 1940 at Heckfield in Hampshire, aged seventy-one; his ashes were placed in Westminster Abbey. Three days later Churchill paid him a generous tribute in the House of Commons: ‘The only guide to a man is his conscience; the only shield to his memory is the rectitude and sincerity of his actions.’ Chamberlain, he said, had been ‘deceived and cheated by a wicked man’."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1937-05-28",
+        "month": "prologue",
+        "text": "Succeeds Stanley Baldwin as Prime Minister."
+      },
+      {
+        "date": "1938-09-15",
+        "month": "prologue",
+        "text": "Flies to Germany and meets Hitler at Berchtesgaden over the Sudeten crisis."
+      },
+      {
+        "date": "1938-09-22",
+        "month": "prologue",
+        "text": "At Bad Godesberg Hitler raises his demands; Europe prepares for war."
+      },
+      {
+        "date": "1938-09-30",
+        "month": "prologue",
+        "text": "Signs the Munich Agreement with Hitler, Mussolini and Daladier; in London he speaks of ‘peace for our time’."
+      },
+      {
+        "date": "1939-03-31",
+        "month": "prologue",
+        "text": "Tells the House of Commons that Britain and France will support Poland if its independence is clearly threatened."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "Announces by radio at 11.15 that Britain is at war with Germany."
+      },
+      {
+        "date": "1939-10-12",
+        "month": "1939-10",
+        "text": "Rejects Hitler's peace proposals in the House of Commons."
+      },
+      {
+        "date": "1940-04-04",
+        "month": "1940-04",
+        "text": "Says that Hitler has ‘missed the bus’; five days later Germany invades Denmark and Norway."
+      },
+      {
+        "date": "1940-05-08",
+        "month": "1940-05",
+        "text": "At the end of the Norway debate his majority falls to 81 (281 votes to 200)."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "Resigns; Churchill becomes Prime Minister and Chamberlain joins his War Cabinet as Lord President of the Council."
+      },
+      {
+        "date": "1940-05-28",
+        "month": "1940-05",
+        "text": "In the War Cabinet debates of 26–28 May on whether to explore peace terms through Mussolini, he backs Churchill's decision to fight on."
+      },
+      {
+        "date": "1940-10",
+        "month": "1940-10",
+        "text": "Leaves the government because of cancer and gives up the leadership of the Conservative Party."
+      },
+      {
+        "date": "1940-11-09",
+        "month": "1940-11",
+        "text": "Dies at Heckfield, Hampshire; on 12 November Churchill pays tribute to him in the House of Commons."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "How horrible, fantastic, incredible it is that we should be digging trenches and trying on gas-masks here because of a quarrel in a far-away country between people of whom we know nothing.",
+        "original": "",
+        "date": "1938-09-27",
+        "context": "BBC radio broadcast at the height of the Sudeten crisis, the day before Hitler agreed to a conference at Munich.",
+        "sourceIds": [
+          "chamberlain-01"
+        ]
+      },
+      {
+        "text": "My good friends, this is the second time in our history that there has come back from Germany to Downing Street peace with honour. I believe it is peace for our time.",
+        "original": "",
+        "date": "1938-09-30",
+        "context": "Spoken from a first-floor window of 10 Downing Street on his return from Munich, echoing Disraeli's ‘peace with honour’ of 1878; contemporary reports record the words in slightly different forms.",
+        "sourceIds": [
+          "chamberlain-02"
+        ]
+      },
+      {
+        "text": "…in the event of any action which clearly threatened Polish independence, and which the Polish Government accordingly considered it vital to resist with their national forces, His Majesty's Government would feel themselves bound at once to lend the Polish Government all support in their power.",
+        "original": "",
+        "date": "1939-03-31",
+        "context": "Statement to the House of Commons announcing the guarantee to Poland; he added that the French government took the same position.",
+        "sourceIds": [
+          "chamberlain-03",
+          "chamberlain-04"
+        ]
+      },
+      {
+        "text": "This morning the British Ambassador in Berlin handed the German Government a final Note stating that, unless we heard from them by 11 o'clock that they were prepared at once to withdraw their troops from Poland, a state of war would exist between us. I have to tell you now that no such undertaking has been received, and that consequently this country is at war with Germany.",
+        "original": "",
+        "date": "1939-09-03",
+        "context": "Radio broadcast from the Cabinet Room at 10 Downing Street, 11.15 a.m.",
+        "sourceIds": [
+          "chamberlain-05"
+        ]
+      },
+      {
+        "text": "Everything that I have worked for, everything that I have hoped for, everything that I have believed in during my public life, has crashed into ruins.",
+        "original": "",
+        "date": "1939-09-03",
+        "context": "House of Commons, shortly after noon on the day Britain declared war; some contemporary press reports printed ‘crashed in ruins’.",
+        "sourceIds": [
+          "chamberlain-06"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was appeasement a sensible policy or a disastrous mistake?",
+        "positions": [
+          "The prosecution: ‘Cato's’ Guilty Men (1940) and Churchill's war memoirs blamed Chamberlain and his colleagues for leaving Britain weak and for trusting Hitler. On this view firm resistance in 1938, with France and perhaps the Soviet Union, might have deterred Hitler or beaten him at a far smaller cost.",
+          "The revisionists, writing after the government archives were opened in the late 1960s, stressed the limits Chamberlain faced: military weakness, an overstretched empire, unwilling Dominions, a fragile economy and a public that dreaded war. John Charmley (1989) went furthest, presenting appeasement as a rational defence of British interests and the war that followed as the ruin of British power.",
+          "Counter-revisionists such as R. A. C. Parker (1993) accept the constraints but argue that Chamberlain had real alternatives — above all a firm alliance with France and the Soviet Union — and that his stubborn certainty that he was right closed them off, while he sidelined critics and managed the press."
+        ]
+      },
+      {
+        "question": "Did Munich buy time for Britain to rearm?",
+        "positions": [
+          "Yes: between September 1938 and September 1939 Britain's air defences improved greatly, with many more modern fighters and the chain of radar stations, and this mattered in the Battle of Britain; Robert Self is among those who see this as a real gain.",
+          "No: Germany gained more — the Czechoslovak army and its fortifications, and the Škoda arms works — so that the balance of power arguably shifted in Hitler's favour. Moreover, Chamberlain did not present Munich at the time as a way of buying time, but as the basis of a lasting peace."
+        ]
+      },
+      {
+        "question": "Could Britain have made an alliance with the Soviet Union in 1939?",
+        "positions": [
+          "Critics, then and since, argue that Chamberlain's distrust of Stalin and the slow, low-level talks in Moscow threw away the chance of a ‘grand alliance’ that might have deterred Hitler.",
+          "Others reply that Poland and Romania refused to let Soviet troops onto their soil, that Stalin was negotiating with both sides, and that Hitler could offer him territory in eastern Europe that Britain never could; on this view an alliance may never have been possible."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "John Charmley",
+        "work": "Chamberlain and the Lost Peace (1989)",
+        "point": "Defends Chamberlain's policy as a rational attempt to protect Britain's interests and empire, and argues that the alternative, the war Churchill wanted, ended in the ruin of British power. His revisionism goes further than most historians accept."
+      },
+      {
+        "historian": "R. A. C. Parker",
+        "work": "Chamberlain and Appeasement: British Policy and the Coming of the Second World War (1993)",
+        "point": "The most influential counter-revisionist account: Chamberlain faced real constraints, but he also had alternatives, above all a close alliance with France and the Soviet Union. His obstinate certainty closed them off, and he stifled dissent and managed the press to keep his policy on course."
+      },
+      {
+        "historian": "David Dutton",
+        "work": "Neville Chamberlain (2001)",
+        "point": "Traces how Chamberlain's reputation was made and remade — by Guilty Men, whose impact Dutton calls profound, by Churchill's memoirs and by the opening of the archives — and shows how each generation's verdict reflected its own concerns."
+      },
+      {
+        "historian": "Robert Self",
+        "work": "Neville Chamberlain: A Biography (2006)",
+        "point": "A full scholarly life which argues that Chamberlain has been judged unfairly by the failure of his short premiership. Self stresses his achievements as a social reformer and Chancellor and presents appeasement as a rational, if flawed, response to Britain's weakness."
+      },
+      {
+        "historian": "Tim Bouverie",
+        "work": "Appeasing Hitler: Chamberlain, Churchill and the Road to War (2019)",
+        "point": "A vivid and critical narrative: Chamberlain appears as a self-confident leader who believed he could manage Hitler personally, ignored warnings from diplomats and critics, and held to appeasement long after its failure was plain."
+      }
+    ],
+    "legacy": [
+      "For a generation after 1940, ‘Munich’ and ‘appeasement’ were words of shame. The polemic Guilty Men, published in July 1940, and Churchill's war memoirs fixed the image of a vain, naive old man with an umbrella who had trusted Hitler and left Britain unprepared. Politicians since — from Anthony Eden at the time of Suez in 1956 to American presidents — have invoked Munich as a warning against giving in to aggressors.",
+      "Historians have been more generous. Chamberlain's record as a social reformer is widely recognised, and his foreign policy is now seen as rooted in real weaknesses: an overstretched empire, an economy just recovering from depression, reluctant Dominions and a public that dreaded another war. But most historians still judge that he misread Hitler, put too much faith in his own judgement, brushed aside warnings and alternatives, and held to his course too long.",
+      "Memory and history part company in both directions. The cartoon of the foolish old man forgets that he speeded up rearmament — radar stations and modern fighters among it — and that it was his government that took Britain to war in September 1939 to defend Poland. The image of the clear-sighted realist forgets how firmly he believed in Munich and how little room he left for critics. In Czechoslovakia, Munich is remembered simply as betrayal: ‘about us, without us’."
+    ],
+    "didYouKnow": [
+      "Chamberlain was forty-nine when he entered Parliament and sixty-eight when he became Prime Minister.",
+      "As a young man he spent about six years trying to grow sisal on the island of Andros in the Bahamas; the venture failed.",
+      "His half-brother, Sir Austen Chamberlain, won the Nobel Peace Prize in 1925 for the Locarno treaties.",
+      "His famous phrase is often misquoted as ‘peace in our time’. He said ‘peace for our time’, just after echoing Disraeli, who had returned from the Congress of Berlin in 1878 claiming ‘peace with honour’.",
+      "Guilty Men (1940), the book that fixed his reputation for a generation, was written under the pen name ‘Cato’ by three journalists, among them the future Labour leader Michael Foot."
+    ]
+  },
+  "tr": {
+    "name": "Neville Chamberlain",
+    "fullName": "Arthur Neville Chamberlain",
+    "role": "Birleşik Krallık Başbakanı, 1937–1940",
+    "nation": "Birleşik Krallık",
+    "bornPlace": "Edgbaston, Birmingham, İngiltere",
+    "diedPlace": "Heckfield, Hampshire, İngiltere",
+    "deathNote": "Başbakanlıktan ayrılmasından altı ay sonra bağırsak kanserinden öldü.",
+    "summary": "Neville Chamberlain, Mayıs 1937'den Mayıs 1940'a kadar Birleşik Krallık Başbakanıydı. Başarılı bir iş insanı, Birmingham Belediye Başkanı ve reformcu bir Sağlık Bakanı olan Chamberlain, her şeyden önce “yatıştırma” politikasıyla — Hitler'i müzakere ve tavizlerle tatmin etme çabasıyla — ve ardından “çağımız için barış”tan söz ettiği Eylül 1938 tarihli Münih Anlaşması'yla hatırlanır. Hitler sözünü çiğneyince Polonya'nın bağımsızlığına güvence verdi ve Eylül 1939'da İngiltere'yi savaşa soktu. Norveç tartışmasından sonra Mayıs 1940'ta istifa etti, Churchill'in emrinde sadakatle görev yaptı ve aynı yılın kasım ayında kanserden öldü. Tarihçiler onun saf bir yatıştırıcı mı, yoksa iyi seçenekleri pek az olan gerçekçi bir devlet adamı mı olduğunu hâlâ tartışıyor.",
+    "facts": [
+      [
+        "Başbakanlık",
+        "28 Mayıs 1937 – 10 Mayıs 1940"
+      ],
+      [
+        "Parti",
+        "Muhafazakâr Parti"
+      ],
+      [
+        "Diğer görevleri",
+        "Birmingham Belediye Başkanı (1915–1916); Sağlık Bakanı (1923, 1924–1929, 1931); Maliye Bakanı (1923–1924, 1931–1937); Kraliyet Danışma Meclisi Başkanı (Lord President of the Council, Mayıs–Ekim 1940)"
+      ],
+      [
+        "Milletvekilliği",
+        "Birmingham Ladywood (1918–1929); Birmingham Edgbaston (1929–1940)"
+      ],
+      [
+        "Evlilik",
+        "Anne de Vere Cole, 1911; bir kız, bir oğul"
+      ],
+      [
+        "Ailesi",
+        "Joseph Chamberlain'in oğlu; Sir Austen Chamberlain'in üvey kardeşi"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Birminghamlı bir hanedan",
+        "paragraphs": [
+          "Arthur Neville Chamberlain, 18 Mart 1869'da ailesinin hâkim olduğu sanayi kenti Birmingham'ın Edgbaston semtinde doğdu. Babası Joseph Chamberlain İngiltere'nin en ünlü adamlarından biriydi: Vida üreticiliğinden radikal bir Birmingham belediye başkanlığına, oradan da ülke siyasetinin önde gelen isimleri arasına ve Sömürgeler Bakanlığına yükselmişti. Neville'den beş yaş büyük üvey kardeşi Austen gençliğinden itibaren siyasete hazırlandı; Neville ise iş hayatı için yetiştirildi. Annesi Florence Kenrick, o küçük bir çocukken doğum sırasında öldü. Utangaç ve içine kapanık bir çocuk olan Neville, Rugby School'da okudu ve Birmingham'daki Mason College'da fen bilimleri ile metalürji eğitimi aldı.",
+          "1890'da, yirmi bir yaşındayken babası onu, ailenin servetini yeniden yükseltmesi umulan bir sisal plantasyonunu yönetmesi için Bahama Adaları'ndaki Andros adasına gönderdi. Orada zor ve yalnız koşullarda yaklaşık altı yıl çalıştı; ama plantasyon battı ve büyük bir para kaybedildi. 1897'de babasını hayal kırıklığına uğrattığı duygusuyla eve döndü. Birmingham'da başarılı bir sanayici ve kentin hastaneleri, üniversitesi ve daha iyi bir kent planlaması için çalışan, kent yaşamının önde gelen bir siması oldu. 1911'de Anne de Vere Cole ile evlendi; bir kızları ve bir oğulları oldu. Ömrü boyunca balık tutmayı, kuş gözlemeyi, bahçeyle uğraşmayı, müziği ve Shakespeare'i sevdi. Neredeyse her hafta bekâr kız kardeşleri Ida ve Hilda'ya uzun mektuplar yazdı; dört cilt olarak yayımlanan bu mektuplar, düşüncelerini anlamak için en iyi kaynaklardan biridir."
+        ]
+      },
+      {
+        "heading": "Ülke siyasetine geç bir başlangıç",
+        "paragraphs": [
+          "1915–1916'da Birmingham Belediye Başkanı olan Chamberlain, kentte bir belediye tasarruf bankası kurdu. Aralık 1916'da yeni Başbakan David Lloyd George onu, ülkenin insan gücünü savaş için örgütlemek üzere Ulusal Hizmet Direktörü yaptı. Elinde pek az gerçek yetki vardı; bakanlarla çatıştı ve sekiz ay sonra istifa etti. Bu olay iki adam arasında kalıcı, karşılıklı bir küçümsemeye yol açtı. 1918'de, kırk dokuz yaşında, Birmingham'ın Ladywood seçim bölgesinden Muhafazakâr milletvekili seçildi.",
+          "Bundan sonra yükselişi hızlı oldu. 1923'te ve yeniden 1924–1929'da Sağlık Bakanı, 1923–1924'te de kısa bir süre Maliye Bakanı oldu. Sağlık Bakanlığı'nda iki savaş arası dönemin en etkili reformcularından biriydi: konut konusunda, dullara, yetimlere ve yaşlılara aylık bağlanması konusunda ve eski Yoksullar Yasası'nın yardım kurullarını kaldıran yerel yönetim reformu konusunda yasalar çıkardı. Dünya ekonomik bunalımı sırasında kurulan Ulusal Hükûmet'te 1931'den 1937'ye kadar yeniden Maliye Bakanı olarak bütçeyi denkleştirdi, babasının uğruna mücadele ettiği politika olan ithalata genel bir gümrük vergisi getirdi ve yavaş bir toparlanmayı yönetti. Çalışkan, verimli ve kendi yargısından emin bir adamdı; ama muhaliflerine karşı soğuk ve iğneleyici olabiliyordu ve İşçi Partisi'nden pek çok kişi ondan nefret eder hâle geldi."
+        ]
+      },
+      {
+        "heading": "Başbakan",
+        "paragraphs": [
+          "28 Mayıs 1937'de, altmış sekiz yaşındayken, Stanley Baldwin'in yerine Başbakan oldu. Dış politikada etkin bir lider olmak istiyordu ve dış politikayı büyük ölçüde kendi eline aldı. İngiltere aynı anda üç olası düşmanla karşı karşıyaydı — Avrupa'da Almanya, Akdeniz'de İtalya, Uzak Doğu'da Japonya — ve askerî şefler üçüyle birden savaşamayacağı uyarısında bulunuyordu. Ekonomi yeni yeni toparlanıyordu, silahlanma pahalıydı; dominyonların ve İngiliz kamuoyunun büyük kısmının da yeni bir savaşa hiç niyeti yoktu. Chamberlain'in cevabı “yatıştırma” oldu: Çatışmanın nedenlerini müzakere ve makul tavizlerle ortadan kaldırmak, bu arada da, görüşmeler başarısız olursa İngiltere kendini savunabilsin diye, başta hava kuvvetleri olmak üzere yeniden silahlanmak. Maliye Bakanı olarak 1934'ten beri yeniden silahlanmayı zaten biçimlendirmişti: Hava kuvvetlerine ve donanmaya, küçük tutmak istediği kara ordusundan daha fazla öncelik vermişti ve sağlam bir ekonominin de İngiltere'nin savunmasının bir parçası olduğuna inanıyordu.",
+          "Diktatörlerle yüz yüze anlaşabileceğine inanıyordu ve kuşku duyanlara karşı pek sabırlı değildi. Kasım 1937'de Lord Halifax'ı Hitler'i ziyaret etmeye özendirdi; Ocak 1938'de ise Başkan Roosevelt'in uluslararası bir konferans önerisini, Dışişleri Bakanı Anthony Eden'e danışmadan soğuk bir tavırla geri çevirdi. Mussolini'ye yaklaşımına da karşı çıkan Eden, Şubat 1938'de istifa etti. Bir ay sonra Hitler Avusturya'yı ilhak etti."
+        ]
+      },
+      {
+        "heading": "Berchtesgaden, Godesberg ve Münih",
+        "paragraphs": [
+          "1938 yazında Hitler, Almanca konuşan kalabalık bir nüfusun yaşadığı sınır bölgesi Südetler'i talep ederek Çekoslovakya'ya yöneldi. Fransa antlaşmayla Çekoslovakya'yı savunmakla yükümlüydü ve İngiltere de işe karışmak zorunda kalacaktı. 15 Eylül'de altmış dokuz yaşındaki Chamberlain uçakla Almanya'ya gitti ve Berchtesgaden'de Hitler'le görüştü; Alman nüfusun çoğunlukta olduğu bölgelerin devredilmesini ilke olarak kabul etti. İngiltere ve Fransa ardından Çekoslovak hükûmetine bunu kabul etmesi için baskı yaptı. Chamberlain 22–23 Eylül'de Bad Godesberg'de Hitler'le yeniden görüştüğünde Hitler taleplerini yükseltti ve derhâl askerî işgalde ısrar etti. Avrupa savaşa hazırlandı: Londra'nın parklarında siperler kazıldı, gaz maskeleri dağıtıldı. 27 Eylül'de Chamberlain radyodan ulusa, “uzak bir ülkede, hakkında hiçbir şey bilmediğimiz insanlar arasındaki bir anlaşmazlık yüzünden” savaşa hazırlanmanın ne “korkunç, akıl almaz, inanılmaz” bir şey olduğunu söyledi.",
+          "Ertesi gün Avam Kamarası'nda konuşurken eline Hitler'in Münih'te bir konferansa davetini bildiren mesaj tutuşturuldu. 29–30 Eylül'de Münih'te Chamberlain, Fransa Başbakanı Édouard Daladier, Hitler ve Mussolini, Almanya'nın Südetler'i 1–10 Ekim arasında işgal etmesini kararlaştırdı. Çekoslovakya davet edilmemişti. Aynı sabah Chamberlain, Hitler'e iki halkın bir daha asla birbiriyle savaşmama dileğini dile getiren kısa bir bildiri imzalattı. Bu kâğıdı Heston havaalanında sallayarak gösterdi; o akşam da Downing Street 10 numaranın penceresinden coşkulu kalabalığa “onurlu bir barış” — “çağımız için barış” — getirdiğini söyledi.",
+          "İngiltere'de rahatlama muazzamdı; Downing Street'e binlerce teşekkür mektubu yağdı. Ama Winston Churchill, kabineden istifa eden Duff Cooper ve başkaları gibi eleştirmenler anlaşmayı bir yenilgi olarak gördü. Çekoslovakya sınır tahkimatlarını, sanayisinin büyük bölümünü ve kendini savunma imkânını kaybetti. Chamberlain, Münih'in Avrupa'da daha geniş bir uzlaşmanın yolunu açacağını umuyordu; ama yeniden silahlanmayı da hızlandırdı. Nazi güruhlarının Almanya'nın dört bir yanında sinagogları yaktığı ve Yahudilere saldırdığı 9–10 Kasım 1938 Kristal Gece pogromundan sonra İngiliz kamuoyu Hitler'e karşı sertleşti. Chamberlain hükûmeti Yahudi çocukların ailelerinden ayrı olarak ülkeye kabulünü onayladı — Kindertransport (Çocuk Nakli) yaklaşık 10.000 çocuğu İngiltere'ye getirdi — ama öteki mültecilere sıkı denetim uygulamayı sürdürdü ve Mayıs 1939 tarihli Beyaz Kitap'la Filistin'e Yahudi göçünü büyük ölçüde kısıtladı."
+        ]
+      },
+      {
+        "heading": "Prag'dan savaşa",
+        "paragraphs": [
+          "15 Mart 1939'da Alman birlikleri Prag'ı ve Çek topraklarının geri kalanını işgal etti. Hitler sözünü çiğnemiş ve Alman olmayan bir halkı boyunduruk altına almıştı; yatıştırma politikasının temeli çöktü. İki gün sonra Chamberlain Birmingham'da yaptığı bir konuşmada bunun dünyaya zorla hâkim olma girişimine doğru atılmış bir adım olup olmadığını açıkça sordu. 31 Mart'ta Avam Kamarası'na, Polonya'nın bağımsızlığı açıkça tehdit edilirse İngiltere'nin — ve Fransa'nın — Polonya'ya “ellerindeki bütün desteği” vereceğini bildirdi. Nisanda Romanya'ya ve Yunanistan'a da güvenceler verildi; İngiltere tarihinde ilk kez barış zamanında zorunlu askerlik getirdi.",
+          "Bu güvence ancak Sovyet yardımıyla yerine getirilebilirdi; ama Chamberlain Stalin'e derinden güvenmiyordu ve Moskova'yla görüşmeler ağır ilerledi. 23 Ağustos 1939'da Almanya ile Sovyetler Birliği saldırmazlık paktını imzaladı. 1 Eylül'de Almanya Polonya'yı işgal etti. Fransa daha fazla zaman isterken hükûmet iki gün tereddüt etti; 2 Eylül akşamı Avam Kamarası karıştı ve bakanlar bir ültimatom verilmesinde ısrar etti. 3 Eylül Pazar günü saat 11.15'te Chamberlain radyodan ulusa İngiltere'nin Almanya ile savaşta olduğunu bildirdi. Aynı gün Avam Kamarası'nda, uğruna çalıştığı her şeyin “yıkılıp gittiğini” söyledi."
+        ]
+      },
+      {
+        "heading": "Savaşta Başbakan, 1939–1940",
+        "paragraphs": [
+          "Chamberlain, Churchill'i Bahriye Bakanı olarak yeniden hükûmete ve küçük Savaş Kabinesi'ne aldı. Batı Cephesi'ndeki sessiz aylar olan “Garip Savaş” sırasında deniz ablukasının büyük bir kara muharebesine gerek kalmadan Almanya'yı çökerteceğini umdu ve 12 Ekim'de Hitler'in barış önerisini reddetti. 4 Nisan 1940'ta Muhafazakâr bir dinleyici topluluğuna Hitler'in “otobüsü kaçırdığını” söyledi. Beş gün sonra Almanya Danimarka'yı ve Norveç'i işgal etti; aceleyle örgütlenen İngiliz Norveç seferi geri çekilmeyle sona erdi.",
+          "7–8 Mayıs 1940'taki Norveç seferi tartışması, Chamberlain'in liderliği hakkında bir hükme dönüştü. Birminghamlı Muhafazakâr meslektaşı ve eski dostu Leo Amery konuşmasını Oliver Cromwell'in sözleriyle bitirdi: “Tanrı aşkına, gidin!” Chamberlain oylamayı kendisine sadakat sınavına çevirdi; bu da pek çok milletvekilini kızdırdı. Hükûmetin olağan 200'ü aşkın çoğunluğu, 200'e karşı 281 oyla 81'e düştü: Hükûmet destekçisi kırk kadar milletvekili aleyhte oy verdi, çok daha fazlası çekimser kaldı. İşçi Partisi onun başkanlığındaki bir hükûmette yer almayı reddetti. Chamberlain, Kral ve Muhafazakâr Parti'nin büyük kısmı halefi olarak Lord Halifax'ı tercih ederdi; ama Lordlar Kamarası üyesi olan Halifax, 9 Mayıs'taki bir toplantıda kendini aday dışı bıraktı. Almanya'nın Batı'da saldırıya geçtiği 10 Mayıs'ta istifa etti ve Kral, hükûmeti kurma görevini Churchill'e verdi.",
+          "Chamberlain Kraliyet Danışma Meclisi Başkanı (Lord President of the Council) olarak Savaş Kabinesi'nde kaldı, Muhafazakâr Parti'nin liderliğini sürdürdü ve Churchill'e sadakatle hizmet etti. Mayıs 1940'ın sonunda Savaş Kabinesi'ndeki görüşmelerde Dışişleri Bakanı Lord Halifax, Mussolini'nin kabul edilebilir barış koşulları elde etmeye yardım edip edemeyeceğini araştırmak isteyince Chamberlain Churchill'den yana tavır aldı ve İngiltere savaşı sürdürdü."
+        ]
+      },
+      {
+        "heading": "Hastalık ve ölüm",
+        "paragraphs": [
+          "Temmuz 1940'ta yapılan bir ameliyat, bağırsak kanseri olduğunu ortaya koydu. Ekim başında hükûmetten ayrıldı ve 9 Kasım 1940'ta, yetmiş bir yaşında, Hampshire'daki Heckfield'de öldü; külleri Westminster Abbey'e konuldu. Üç gün sonra Churchill, Avam Kamarası'nda onu cömert bir dille andı: “Bir insanın tek rehberi vicdanıdır; hatırasının tek kalkanı ise eylemlerinin doğruluğu ve içtenliğidir.” Churchill'e göre Chamberlain “kötü bir adam tarafından aldatılmış ve oyuna getirilmişti”."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1937-05-28",
+        "month": "prologue",
+        "text": "Stanley Baldwin'in yerine Başbakan olur."
+      },
+      {
+        "date": "1938-09-15",
+        "month": "prologue",
+        "text": "Südet bunalımı yüzünden uçakla Almanya'ya gider ve Berchtesgaden'de Hitler'le görüşür."
+      },
+      {
+        "date": "1938-09-22",
+        "month": "prologue",
+        "text": "Bad Godesberg'de Hitler taleplerini yükseltir; Avrupa savaşa hazırlanır."
+      },
+      {
+        "date": "1938-09-30",
+        "month": "prologue",
+        "text": "Hitler, Mussolini ve Daladier ile Münih Anlaşması'nı imzalar; Londra'da “çağımız için barış”tan söz eder."
+      },
+      {
+        "date": "1939-03-31",
+        "month": "prologue",
+        "text": "Avam Kamarası'na, Polonya'nın bağımsızlığı açıkça tehdit edilirse İngiltere ile Fransa'nın Polonya'yı destekleyeceğini bildirir."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "Saat 11.15'te radyodan İngiltere'nin Almanya ile savaşta olduğunu duyurur."
+      },
+      {
+        "date": "1939-10-12",
+        "month": "1939-10",
+        "text": "Avam Kamarası'nda Hitler'in barış önerilerini reddeder."
+      },
+      {
+        "date": "1940-04-04",
+        "month": "1940-04",
+        "text": "Hitler'in “otobüsü kaçırdığını” söyler; beş gün sonra Almanya Danimarka'yı ve Norveç'i işgal eder."
+      },
+      {
+        "date": "1940-05-08",
+        "month": "1940-05",
+        "text": "Norveç tartışmasının sonunda hükûmetin çoğunluğu 81'e düşer (200'e karşı 281 oy)."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "İstifa eder; Churchill Başbakan olur, Chamberlain de Kraliyet Danışma Meclisi Başkanı olarak onun Savaş Kabinesi'ne girer."
+      },
+      {
+        "date": "1940-05-28",
+        "month": "1940-05",
+        "text": "Savaş Kabinesi'nde 26–28 Mayıs'ta Mussolini aracılığıyla barış koşullarının araştırılıp araştırılmayacağı tartışılırken Churchill'in savaşı sürdürme kararını destekler."
+      },
+      {
+        "date": "1940-10",
+        "month": "1940-10",
+        "text": "Kanser nedeniyle hükûmetten ayrılır ve Muhafazakâr Parti liderliğini bırakır."
+      },
+      {
+        "date": "1940-11-09",
+        "month": "1940-11",
+        "text": "Hampshire'daki Heckfield'de ölür; 12 Kasım'da Churchill Avam Kamarası'nda onu anar."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Uzak bir ülkede, hakkında hiçbir şey bilmediğimiz insanlar arasındaki bir anlaşmazlık yüzünden burada siper kazıyor, gaz maskesi deniyor olmamız ne korkunç, ne akıl almaz, ne inanılmaz bir şey.",
+        "original": "How horrible, fantastic, incredible it is that we should be digging trenches and trying on gas-masks here because of a quarrel in a far-away country between people of whom we know nothing.",
+        "date": "1938-09-27",
+        "context": "Südet bunalımının doruğunda, Hitler'in Münih'te bir konferansı kabul etmesinden bir gün önce yapılan BBC radyo konuşması (çeviri).",
+        "sourceIds": [
+          "chamberlain-01"
+        ]
+      },
+      {
+        "text": "Sevgili dostlarım, tarihimizde Almanya'dan Downing Street'e onurlu bir barışın geri gelişi bu ikinci kezdir. İnanıyorum ki bu, çağımız için barıştır.",
+        "original": "My good friends, this is the second time in our history that there has come back from Germany to Downing Street peace with honour. I believe it is peace for our time.",
+        "date": "1938-09-30",
+        "context": "Münih'ten dönüşünde Downing Street 10 numaranın birinci kat penceresinden söylediği sözler; Disraeli'nin 1878'deki “onurlu barış”ını yankılar. Dönemin haberleri sözleri biraz farklı biçimlerde aktarır (çeviri).",
+        "sourceIds": [
+          "chamberlain-02"
+        ]
+      },
+      {
+        "text": "…Polonya'nın bağımsızlığını açıkça tehdit eden ve Polonya hükûmetinin bu nedenle ulusal kuvvetleriyle karşı koymayı hayati saydığı herhangi bir eylem durumunda, Majestelerinin Hükûmeti Polonya hükûmetine ellerindeki bütün desteği derhâl vermekle kendini yükümlü sayacaktır.",
+        "original": "…in the event of any action which clearly threatened Polish independence, and which the Polish Government accordingly considered it vital to resist with their national forces, His Majesty's Government would feel themselves bound at once to lend the Polish Government all support in their power.",
+        "date": "1939-03-31",
+        "context": "Polonya'ya verilen güvenceyi duyurduğu Avam Kamarası açıklaması; Fransız hükûmetinin de aynı tutumda olduğunu ekledi (çeviri).",
+        "sourceIds": [
+          "chamberlain-03",
+          "chamberlain-04"
+        ]
+      },
+      {
+        "text": "Bu sabah İngiltere'nin Berlin Büyükelçisi Alman hükûmetine son bir nota verdi: Saat 11'e kadar birliklerini Polonya'dan derhâl çekmeye hazır olduklarını bildirmezlerse aramızda savaş hâli olacaktı. Şimdi size böyle bir taahhüdün gelmediğini ve dolayısıyla bu ülkenin Almanya ile savaşta olduğunu söylemek zorundayım.",
+        "original": "This morning the British Ambassador in Berlin handed the German Government a final Note stating that, unless we heard from them by 11 o'clock that they were prepared at once to withdraw their troops from Poland, a state of war would exist between us. I have to tell you now that no such undertaking has been received, and that consequently this country is at war with Germany.",
+        "date": "1939-09-03",
+        "context": "Downing Street 10 numaradaki Kabine Odası'ndan saat 11.15'te yapılan radyo konuşması (çeviri).",
+        "sourceIds": [
+          "chamberlain-05"
+        ]
+      },
+      {
+        "text": "Kamu hayatım boyunca uğruna çalıştığım, umduğum, inandığım her şey yıkılıp gitti.",
+        "original": "Everything that I have worked for, everything that I have hoped for, everything that I have believed in during my public life, has crashed into ruins.",
+        "date": "1939-09-03",
+        "context": "İngiltere'nin savaş ilan ettiği gün öğleden hemen sonra Avam Kamarası'nda; dönemin bazı gazete haberleri cümleyi küçük bir farkla aktarır (çeviri).",
+        "sourceIds": [
+          "chamberlain-06"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Yatıştırma akıllıca bir politika mıydı, yoksa felaket getiren bir hata mı?",
+        "positions": [
+          "İddia makamı: “Cato” imzalı Guilty Men (Suçlu Adamlar, 1940) ve Churchill'in savaş anıları, İngiltere'yi zayıf bırakan ve Hitler'e güvenen Chamberlain ile arkadaşlarını suçladı. Bu görüşe göre 1938'de Fransa ve belki Sovyetler Birliği ile birlikte gösterilecek kararlı bir direniş Hitler'i caydırabilir ya da onu çok daha düşük bir bedelle yenebilirdi.",
+          "Hükûmet arşivlerinin 1960'ların sonunda açılmasından sonra yazan revizyonistler, Chamberlain'in karşılaştığı sınırları vurguladı: askerî zayıflık, aşırı yayılmış bir imparatorluk, gönülsüz dominyonlar, kırılgan bir ekonomi ve savaştan korkan bir kamuoyu. En ileri giden John Charmley (1989), yatıştırmayı İngiliz çıkarlarının akılcı bir savunusu, ardından gelen savaşı ise İngiliz gücünün yıkımı olarak sundu.",
+          "R. A. C. Parker (1993) gibi karşı-revizyonistler bu kısıtları kabul eder, ama Chamberlain'in gerçek seçenekleri olduğunu — her şeyden önce Fransa ve Sovyetler Birliği ile sağlam bir ittifak — ve haklı olduğundan inatla emin oluşunun bu seçenekleri kapattığını savunur; bu arada eleştirmenleri kenara itmiş ve basını yönlendirmişti."
+        ]
+      },
+      {
+        "question": "Münih, İngiltere'ye silahlanmak için zaman kazandırdı mı?",
+        "positions": [
+          "Evet: Eylül 1938 ile Eylül 1939 arasında İngiltere'nin hava savunması, çok daha fazla modern avcı uçağı ve radar istasyonları zinciriyle büyük ölçüde güçlendi; bu da İngiltere Muharebesi'nde önemli oldu. Robert Self bunu gerçek bir kazanç olarak görenler arasındadır.",
+          "Hayır: Almanya daha fazlasını kazandı — Çekoslovak ordusunu ve tahkimatlarını, Škoda silah fabrikalarını — ve güç dengesi tartışmalı biçimde Hitler'in lehine döndü. Üstelik Chamberlain o dönemde Münih'i zaman kazanmanın bir yolu olarak değil, kalıcı bir barışın temeli olarak sunmuştu."
+        ]
+      },
+      {
+        "question": "İngiltere 1939'da Sovyetler Birliği ile ittifak kurabilir miydi?",
+        "positions": [
+          "O dönemde ve sonrasında eleştirmenler, Chamberlain'in Stalin'e güvensizliğinin ve Moskova'daki ağır aksak, düşük düzeyli görüşmelerin Hitler'i caydırabilecek “büyük bir ittifak” fırsatını heba ettiğini öne sürer.",
+          "Başkaları ise Polonya'nın ve Romanya'nın Sovyet birliklerinin topraklarına girmesine izin vermediğini, Stalin'in her iki tarafla da pazarlık ettiğini ve Hitler'in ona Doğu Avrupa'da İngiltere'nin asla veremeyeceği topraklar önerebildiğini hatırlatır; bu görüşe göre böyle bir ittifak hiçbir zaman mümkün olmayabilirdi."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "John Charmley",
+        "work": "Chamberlain and the Lost Peace (1989)",
+        "point": "Chamberlain'in politikasını İngiltere'nin çıkarlarını ve imparatorluğunu korumaya yönelik akılcı bir çaba olarak savunur; alternatifin, yani Churchill'in istediği savaşın, İngiliz gücünün yıkımıyla sonuçlandığını öne sürer. Revizyonizmi tarihçilerin çoğunun kabul ettiğinden daha ileri gider."
+      },
+      {
+        "historian": "R. A. C. Parker",
+        "work": "Chamberlain and Appeasement: British Policy and the Coming of the Second World War (1993)",
+        "point": "Karşı-revizyonist yorumların en etkilisi: Chamberlain gerçek kısıtlarla karşı karşıyaydı, ama başta Fransa ve Sovyetler Birliği ile yakın bir ittifak olmak üzere seçenekleri de vardı. İnatçı kesinliği bu seçenekleri kapattı; politikasını rotasında tutmak için muhalefeti bastırdı ve basını yönlendirdi."
+      },
+      {
+        "historian": "David Dutton",
+        "work": "Neville Chamberlain (2001)",
+        "point": "Chamberlain'in itibarının nasıl kurulup yeniden biçimlendiğini izler — etkisini “gerçekten derin” diye nitelediği Guilty Men'le, Churchill'in anılarıyla ve arşivlerin açılmasıyla — ve her kuşağın hükmünün kendi kaygılarını yansıttığını gösterir."
+      },
+      {
+        "historian": "Robert Self",
+        "work": "Neville Chamberlain: A Biography (2006)",
+        "point": "Chamberlain'in kısa başbakanlığının başarısızlığı yüzünden haksız yere yargılandığını savunan kapsamlı, akademik bir biyografi. Self, onun sosyal reformcu ve Maliye Bakanı olarak başarılarını vurgular ve yatıştırmayı İngiltere'nin zayıflığına verilmiş, kusurlu da olsa akılcı bir cevap olarak sunar."
+      },
+      {
+        "historian": "Tim Bouverie",
+        "work": "Appeasing Hitler: Chamberlain, Churchill and the Road to War (2019)",
+        "point": "Canlı ve eleştirel bir anlatı: Chamberlain, Hitler'i şahsen idare edebileceğine inanan, diplomatların ve eleştirmenlerin uyarılarını görmezden gelen ve başarısızlığı açıkça ortaya çıktıktan çok sonra bile yatıştırmaya sarılan, kendinden emin bir lider olarak görünür."
+      }
+    ],
+    "legacy": [
+      "1940'tan sonraki bir kuşak boyunca “Münih” ve “yatıştırma” utanç verici kelimeler oldu. Temmuz 1940'ta yayımlanan Guilty Men adlı polemik kitap ve Churchill'in savaş anıları, Hitler'e güvenip İngiltere'yi hazırlıksız bırakan, şemsiyeli, kibirli ve saf bir yaşlı adam imgesini yerleştirdi. O günden beri politikacılar — 1956 Süveyş bunalımındaki Anthony Eden'den Amerikan başkanlarına kadar — saldırganlara boyun eğmeye karşı bir uyarı olarak Münih'i hatırlattı.",
+      "Tarihçiler daha anlayışlı davrandı. Chamberlain'in sosyal reformcu olarak sicili genellikle takdir edilir; dış politikası da bugün gerçek zaaflardan kaynaklanan bir politika olarak görülür: aşırı yayılmış bir imparatorluk, bunalımdan yeni çıkan bir ekonomi, gönülsüz dominyonlar ve yeni bir savaştan korkan bir kamuoyu. Ama tarihçilerin çoğu, onun Hitler'i yanlış okuduğu, kendi yargısına fazla güvendiği, uyarıları ve seçenekleri hiçe saydığı ve rotasında fazla uzun süre direttiği kanısında.",
+      "Hafıza ile tarih iki yönde de ayrılır. Ahmak yaşlı adam karikatürü, onun — radar istasyonları ve modern avcı uçakları dahil — yeniden silahlanmayı hızlandırdığını ve İngiltere'yi Eylül 1939'da Polonya'yı savunmak için savaşa sokanın onun hükûmeti olduğunu unutur. Basiretli gerçekçi imgesi ise onun Münih'e ne kadar sıkı inandığını ve eleştirmenlere ne kadar az alan bıraktığını unutur. Çekoslovakya'da ise Münih yalnızca bir ihanet olarak hatırlanır: “Bizim hakkımızda, bizsiz.”"
+    ],
+    "didYouKnow": [
+      "Chamberlain parlamentoya girdiğinde kırk dokuz, Başbakan olduğunda altmış sekiz yaşındaydı.",
+      "Gençliğinde Bahama Adaları'ndaki Andros adasında altı yıl kadar sisal yetiştirmeye çalıştı; girişim başarısız oldu.",
+      "Üvey kardeşi Sir Austen Chamberlain, Locarno antlaşmaları nedeniyle 1925'te Nobel Barış Ödülü'nü kazandı.",
+      "Ünlü sözü sık sık “peace in our time” (çağımızda barış) diye yanlış aktarılır. Oysa o, 1878'de Berlin Kongresi'nden “onurlu bir barış”la döndüğünü söyleyen Disraeli'yi andıktan hemen sonra “peace for our time” (çağımız için barış) demişti.",
+      "Onun itibarını bir kuşak boyunca belirleyen Guilty Men (1940), “Cato” takma adıyla, aralarında İşçi Partisi'nin gelecekteki lideri Michael Foot'un da bulunduğu üç gazeteci tarafından yazıldı."
+    ]
+  }
+}

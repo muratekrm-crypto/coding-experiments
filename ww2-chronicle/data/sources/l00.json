@@ -1,0 +1,83 @@
+[
+ {
+  "id": "l00-001",
+  "type": "document",
+  "author": "V. I. Lenin",
+  "title": "Letter to the Congress (24–25 December 1922; addendum, 4 January 1923), Collected Works, vol. 36",
+  "publisher": "Progress Publishers, Moscow (1966); Marxists Internet Archive",
+  "year": "1922–1923",
+  "url": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+  "months": [
+   "prologue"
+  ],
+  "note": "English text of the dictation known as Lenin's testament; the lines in the prologue film are taken from it word for word.",
+  "verified": true
+ },
+ {
+  "id": "l00-002",
+  "type": "document",
+  "author": "В. И. Ленин",
+  "title": "Письмо к съезду (Polnoe sobranie sochinenii, 5th ed., vol. 45)",
+  "publisher": "100(0) Schlüsseldokumente zur russischen und sowjetischen Geschichte",
+  "year": "1922–1923",
+  "url": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+  "months": [
+   "prologue"
+  ],
+  "note": "Russian original of the letter.",
+  "verified": true
+ },
+ {
+  "id": "l00-003",
+  "type": "web",
+  "author": "",
+  "title": "Excerpts from Lenin's political testament",
+  "publisher": "Alpha History",
+  "year": "1922",
+  "url": "https://alphahistory.com/russianrevolution/lenins-political-testament-1922/",
+  "months": [
+   "prologue"
+  ],
+  "note": "Search results confirmed: the leadership voted 30 to 10 not to read the document to the full congress; Lenin's advice was not acted on.",
+  "verified": true
+ },
+ {
+  "id": "l00-004",
+  "type": "speech",
+  "author": "Nikita Khrushchev",
+  "title": "Speech to the 20th Congress of the C.P.S.U. (25 February 1956)",
+  "publisher": "Marxists Internet Archive",
+  "year": "",
+  "url": "https://www.marxists.org/archive/khrushchev/1956/02/24.htm",
+  "months": [
+   "prologue"
+  ],
+  "note": "States that the testament was made known to the 13th Congress delegates, who kept Stalin as General Secretary."
+ },
+ {
+  "id": "l00-005",
+  "type": "book",
+  "author": "Stephen Kotkin",
+  "title": "Stalin, Vol. I: Paradoxes of Power, 1878–1928",
+  "publisher": "Penguin Press",
+  "year": "2014",
+  "url": "",
+  "months": [
+   "prologue"
+  ],
+  "note": "The reading to delegations in May 1924; Stalin's offer to resign, declined."
+ },
+ {
+  "id": "l00-006",
+  "type": "book",
+  "author": "Robert Service",
+  "title": "Lenin: A Biography",
+  "publisher": "Macmillan",
+  "year": "2000",
+  "url": "",
+  "months": [
+   "prologue"
+  ],
+  "note": "The fate of the testament after Lenin's death."
+ }
+]

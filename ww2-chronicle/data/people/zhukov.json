@@ -1,0 +1,258 @@
+{
+  "id": "zhukov",
+  "featured": false,
+  "camp": "allies",
+  "born": "1896-12-01",
+  "died": "1974-06-18",
+  "months": ["prologue", "1941-06", "1941-07", "1941-09", "1941-10", "1941-11", "1941-12", "1942-01", "1942-08", "1942-09", "1942-11", "1943-01", "1943-04", "1943-07", "1944-03", "1944-06", "1945-01", "1945-04", "1945-05", "1945-06", "epilogue"],
+  "sources": [
+    {"id": "zhukov-01", "type": "book", "author": "Geoffrey Roberts", "title": "Stalin's General: The Life of Georgy Zhukov", "publisher": "Random House", "year": "2012", "url": "", "note": "Standard modern biography; checks Zhukov's memoirs against the archives, including the origins of Operation Uranus.", "checked": false},
+    {"id": "zhukov-02", "type": "book", "author": "Otto Preston Chaney", "title": "Zhukov", "publisher": "University of Oklahoma Press", "year": "1971 (revised edition 1996)", "url": "", "note": "The first full Western biography.", "checked": false},
+    {"id": "zhukov-03", "type": "book", "author": "David M. Glantz", "title": "Zhukov's Greatest Defeat: The Red Army's Epic Disaster in Operation Mars, 1942", "publisher": "University Press of Kansas", "year": "1999", "url": "", "note": "Operation Mars reconstructed from Soviet and German records; Glantz's estimate of Soviet losses.", "checked": false},
+    {"id": "zhukov-04", "type": "book", "author": "David M. Glantz and Jonathan M. House", "title": "The Battle of Kursk", "publisher": "University Press of Kansas", "year": "1999", "url": "", "note": "Soviet planning for Kursk, including Zhukov's report to Stalin of 8 April 1943.", "checked": false},
+    {"id": "zhukov-05", "type": "memoir", "author": "Georgy K. Zhukov", "title": "Vospominaniya i razmyshleniya (Reminiscences and Reflections); English edition: The Memoirs of Marshal Zhukov (Jonathan Cape, 1971)", "publisher": "Novosti (APN)", "year": "1969", "url": "", "note": "His own account, published after heavy censorship; restored editions from 1990.", "checked": false},
+    {"id": "zhukov-06", "type": "memoir", "author": "Dwight D. Eisenhower", "title": "Crusade in Europe", "publisher": "Doubleday", "year": "1948", "url": "", "note": "Eisenhower's account of his meetings with Zhukov in 1945, including Zhukov's description of attacking through minefields.", "checked": false},
+    {"id": "zhukov-07", "type": "book", "author": "David M. Glantz and Jonathan M. House", "title": "When Titans Clashed: How the Red Army Stopped Hitler", "publisher": "University Press of Kansas", "year": "1995", "url": "", "note": "Operational history of the Eastern Front.", "checked": false},
+    {"id": "zhukov-08", "type": "book", "author": "G. F. Krivosheev (ed.)", "title": "Soviet Casualties and Combat Losses in the Twentieth Century", "publisher": "Greenhill Books", "year": "1997", "url": "", "note": "Official Russian loss figures for Soviet operations.", "checked": false},
+    {"id": "zhukov-09", "type": "book", "author": "Alvin D. Coox", "title": "Nomonhan: Japan Against Russia, 1939", "publisher": "Stanford University Press", "year": "1985", "url": "", "note": "The battle of Khalkhin Gol (Nomonhan) and its consequences for Japan.", "checked": false},
+    {"id": "zhukov-10", "type": "book", "author": "Antony Beevor", "title": "Berlin: The Downfall 1945", "publisher": "Viking", "year": "2002", "url": "", "note": "The race for Berlin, the Seelow Heights and the mass rapes.", "checked": false},
+    {"id": "zhukov-11", "type": "book", "author": "Rodric Braithwaite", "title": "Moscow 1941: A City and Its People at War", "publisher": "Profile Books", "year": "2006", "url": "", "note": "The defence of Moscow and the December counter-offensive.", "checked": false},
+    {"id": "zhukov-12", "type": "book", "author": "Anna Reid", "title": "Leningrad: Tragedy of a City under Siege, 1941–44", "publisher": "Bloomsbury", "year": "2011", "url": "", "note": "Zhukov's weeks in Leningrad and the human cost of the siege.", "checked": false},
+    {"id": "zhukov-13", "type": "memoir", "author": "Pavel Sudoplatov and Anatoli Sudoplatov", "title": "Special Tasks: The Memoirs of an Unwanted Witness – A Soviet Spymaster", "publisher": "Little, Brown", "year": "1994", "url": "", "note": "Source of the unproven claim that Operation Mars was deliberately betrayed to the Germans.", "checked": false},
+    {"id": "zhukov-14", "type": "book", "author": "Evan Mawdsley", "title": "Thunder in the East: The Nazi-Soviet War 1941–1945", "publisher": "Hodder Arnold", "year": "2005", "url": "", "note": "Overview of the Soviet-German war and the Soviet high command.", "checked": false}
+  ],
+  "en": {
+    "name": "Georgy Zhukov",
+    "fullName": "Georgy Konstantinovich Zhukov",
+    "role": "Marshal of the Soviet Union; Deputy Supreme Commander-in-Chief of the Red Army (1942–1945); Soviet Minister of Defence (1955–1957)",
+    "nation": "Soviet Union",
+    "bornPlace": "Strelkovka, Kaluga province, Russian Empire",
+    "diedPlace": "Moscow, Soviet Union",
+    "deathNote": "Died in Moscow after a long illness; he had suffered a stroke in 1968. He was given a state funeral, and his ashes were placed in the Kremlin Wall.",
+    "summary": "Georgy Zhukov was the best-known Soviet commander of the Second World War. A peasant's son who rose from the tsar's cavalry, he defeated the Japanese at Khalkhin Gol in 1939, organised the defence of Leningrad and Moscow in 1941 and, as Stalin's Deputy Supreme Commander, helped to plan the great offensives from Stalingrad to Berlin, where he accepted Germany's final surrender in May 1945. Tough, ambitious and often brutal with his subordinates, he won victories whose price in Soviet lives was enormous. Stalin, jealous of his fame, sent him into virtual exile after the war; Khrushchev made use of him and then dismissed him.",
+    "facts": [
+      ["Military rank", "Marshal of the Soviet Union (January 1943)"],
+      ["Chief of the General Staff", "January–July 1941"],
+      ["Deputy Supreme Commander-in-Chief", "August 1942 – 1945"],
+      ["In Germany", "Commander of Soviet forces and head of the Soviet Military Administration, 1945–1946"],
+      ["Minister of Defence", "February 1955 – October 1957"],
+      ["Honours", "Four times Hero of the Soviet Union; twice awarded the Order of Victory"],
+      ["Party", "Communist Party from 1919; full member of its Presidium in 1957"],
+      ["Memoirs", "Reminiscences and Reflections (1969)"]
+    ],
+    "sections": [
+      {"heading": "From furrier's boy to cavalryman", "paragraphs": [
+        "Georgy Konstantinovich Zhukov was born on 1 December 1896 in Strelkovka, a village in Kaluga province south-west of Moscow, into a poor peasant family. At eleven he was sent to Moscow to learn the fur trade in his uncle's workshop. Conscripted in 1915, he served in a dragoon regiment in the First World War, won two St George's Crosses for bravery and was badly concussed by an exploding mine.",
+        "In 1918 he joined the Red Army and in 1919 the Communist Party. He fought the Whites in the Civil War and in 1921 took part in crushing the peasant revolt in Tambov province, a campaign in which the Red Army took hostages, deported villagers and used poison gas; he was decorated for his part in it. In the 1920s and 1930s he rose steadily as a cavalry commander, studied the new theory of ‘deep operations’, which combined tanks, aircraft, artillery and infantry to strike far behind the enemy front, and won a reputation as a demanding and harsh commander.",
+        "He survived the Great Terror of 1937–38, when Stalin had thousands of officers shot, including several of Zhukov's own superiors. He came under suspicion himself but was not arrested. The purge cleared the way for younger commanders like him."
+      ]},
+      {"heading": "Khalkhin Gol, 1939", "paragraphs": [
+        "In June 1939 Stalin sent him to Mongolia, where Soviet and Mongolian troops were fighting Japanese forces along the Khalkhin Gol river, on the border with Manchukuo, Japan's puppet state in Manchuria. On 20 August Zhukov launched a surprise attack with tanks, artillery and aircraft that encircled and destroyed the Japanese force within days. A ceasefire followed in mid-September.",
+        "Khalkhin Gol made his name. He was made a Hero of the Soviet Union, and the defeat helped to convince Japan's leaders to turn south against the Western powers rather than attack the Soviet Union again, a choice of enormous importance in 1941. In 1940 Stalin gave him command of the Kiev Special Military District, the most important in the country, and promoted him to General of the Army."
+      ]},
+      {"heading": "Chief of the General Staff", "paragraphs": [
+        "In January 1941, after war games in which he commanded the ‘German’ side and beat the Soviet defenders, Stalin made him Chief of the General Staff. Zhukov knew the Red Army was not ready. In mid-May the General Staff even drafted a proposal for a pre-emptive strike against the German forces gathering on the border, but there is no evidence that Stalin approved it, and most historians reject the claim that the Soviet Union was preparing to attack Germany. Stalin refused to believe that Hitler would invade in 1941 and forbade anything that might look like a provocation.",
+        "When the Germans attacked on 22 June, Zhukov was sent to the south-western front to organise counter-attacks, which failed with heavy losses. At the end of July he advised Stalin to abandon Kiev to save the armies defending it. According to Zhukov, Stalin dismissed the idea as nonsense, and on 29 July he was removed from his post. Weeks later the Kiev encirclement cost the Red Army hundreds of thousands of men; the Germans claimed more than 600,000 prisoners."
+      ]},
+      {"heading": "Yelnya and Leningrad, 1941", "paragraphs": [
+        "Given command of the Reserve Front, he attacked the German salient at Yelnya, east of Smolensk, at the end of August. On 6 September his troops retook the town, one of the first Soviet successes of the war. The cost was high, but the victory was celebrated, and several of the divisions that fought there became the first ‘Guards’ divisions, an honour title for units that had distinguished themselves.",
+        "In September Stalin sent him to Leningrad, where German and Finnish forces had closed the ring around the city. Replacing Marshal Kliment Voroshilov, Zhukov restored order with threats and constant counter-attacks. Commanders who retreated without orders faced execution, and an order issued under his authority at the end of September warned that the families of soldiers who surrendered would be shot. The front held, partly because of the defenders' stubbornness and partly because Hitler had decided to starve Leningrad rather than storm it and was moving his tanks towards Moscow. Between 700,000 and a million civilians would die in the siege, most of them of hunger."
+      ]},
+      {"heading": "Moscow, 1941–1942", "paragraphs": [
+        "On 10 October, after the Germans had encircled huge Soviet forces at Vyazma and Bryansk, Stalin put Zhukov in command of the Western Front, which now stood between the Germans and Moscow. With the remnants of shattered armies, militia volunteers, cadets and fresh divisions brought from Siberia and the Far East, he built a defence on the approaches to the capital. In November the Germans came within about 30 kilometres of the city, but they were exhausted, frozen and short of supplies.",
+        "On 5–6 December the Red Army counter-attacked on both sides of Moscow and drove the Germans back between 100 and 250 kilometres. It was Hitler's first great defeat on land. Stalin then ordered a general offensive along the whole front, against Zhukov's advice to concentrate against Army Group Centre. The over-ambitious attacks around Rzhev and Vyazma in early 1942 cost hundreds of thousands of Soviet casualties for little gain."
+      ]},
+      {"heading": "Stalingrad and Operation Mars", "paragraphs": [
+        "In late August 1942 Stalin made Zhukov his Deputy Supreme Commander, the only man to hold that title, and sent him to Stalingrad. His first attacks north of the city in September failed at great cost. The counter-offensive that trapped the German Sixth Army, Operation Uranus, launched on 19 November, was prepared in the autumn by the General Staff under Aleksandr Vasilevsky together with Zhukov and the front commanders.",
+        "Who first had the idea is disputed. In his memoirs Zhukov says that he and Vasilevsky proposed a different solution to Stalin on 12–13 September. But Stalin's appointment diary records no meeting with Zhukov on those days, and historians such as Geoffrey Roberts think that the plan took shape more gradually in late September and October, with contributions from several commanders. Other generals, including Andrei Yeremenko, also claimed the credit.",
+        "While Vasilevsky oversaw Uranus, Zhukov directed Operation Mars, a great offensive against the German salient at Rzhev, west of Moscow, launched on 25 November. It failed. For decades Soviet histories hardly mentioned it or called it a diversion. The American historian David Glantz, using Russian archives, argued in 1999 that it was a major offensive meant to destroy the German Ninth Army, and that it cost the Red Army about 335,000 killed, wounded and missing; official Russian figures admit some 215,000. Zhukov's memoirs pass over it in a few lines.",
+        "In January 1943 Zhukov helped to coordinate Operation Iskra, which broke the land blockade of Leningrad, and on 18 January he became the first commander of the war to be made Marshal of the Soviet Union."
+      ]},
+      {"heading": "From Kursk to Berlin", "paragraphs": [
+        "In April 1943 Zhukov advised Stalin not to strike first in the Kursk salient but to wait for the German attack on deep defences and then counter-attack. Stalin agreed, and in July the German offensive broke on the Soviet lines. Over the next two years Zhukov coordinated or commanded many of the Red Army's largest operations: the drive to the Dnieper in 1943, the battles in western Ukraine in early 1944, and Operation Bagration in June 1944, which destroyed the German Army Group Centre in Belorussia.",
+        "In the summer of 1944, while the Red Army stood on the Vistula, the Germans crushed the Warsaw Uprising; whether the Soviets could have done more to help, and whether Stalin chose not to, is still debated. In November Stalin gave Zhukov command of the 1st Belorussian Front, the force aimed at Berlin. In January 1945 it broke out across the Vistula and in less than three weeks reached the Oder, about 70 kilometres from the German capital.",
+        "The final offensive began on 16 April. Zhukov attacked the Seelow Heights head-on and switched on searchlights to dazzle the defenders, but the light, reflected by smoke and dust, helped the German gunners instead. Stalin meanwhile let his rival, Marshal Ivan Konev, race him to the city from the south. Berlin surrendered on 2 May. The Soviet forces lost about 80,000 dead in the operation. Soviet soldiers raped very large numbers of German women in Berlin and across eastern Germany, and the Soviet command did little at first to stop it.",
+        "Late on 8 May 1945, in a former military engineering school at Karlshorst in Berlin, Zhukov presided as Field Marshal Wilhelm Keitel signed Germany's unconditional surrender before him and the representatives of the Western Allies. On 24 June, in heavy rain, he rode a white horse out of the Kremlin's Spassky Gate to take the salute at the Victory Parade in Red Square."
+      ]},
+      {"heading": "Disgrace, return and fall", "paragraphs": [
+        "For a year after the war Zhukov governed the Soviet zone of Germany as head of the Soviet Military Administration and sat on the Allied Control Council with Eisenhower, Montgomery and the French commander. He got on well with Eisenhower, who visited Moscow in August 1945 and stood beside Stalin on Lenin's Mausoleum to watch a sports parade; an invitation for Zhukov to visit the United States came to nothing.",
+        "He was a stocky, physically tough man with a loud voice and a violent temper. Subordinates feared his outbursts and threats, and his rivalry with fellow marshals such as Ivan Konev was bitter; Konstantin Rokossovsky, whom he replaced at the head of the 1st Belorussian Front in November 1944, was deeply hurt. Yet Zhukov was also one of the few men who argued with Stalin to his face, and Stalin, who needed him, often listened.",
+        "Stalin did not want a rival for the glory of victory. In 1946 Zhukov was accused before the Main Military Council of disloyalty, boasting and claiming credit for victories, on the basis of statements extracted from arrested officers. He was sent to command the Odessa Military District and later the Urals. His homes were searched and found full of furniture, paintings and other goods brought back from Germany, and several of his friends were arrested.",
+        "After Stalin's death in 1953, Zhukov returned as deputy defence minister and helped to arrest the secret police chief Lavrentiy Beria. As defence minister from 1955 he oversaw the crushing of the Hungarian uprising in November 1956, in which some 2,500 Hungarians and about 700 Soviet soldiers died. In June 1957 his support saved Nikita Khrushchev from an attempt by his rivals to remove him. Four months later Khrushchev, fearing his power, dismissed him for ‘Bonapartism’, the charge of setting the army above the Party.",
+        "In retirement he wrote his memoirs, which appeared in 1969 after heavy censorship. He died in Moscow on 18 June 1974, and his ashes were placed in the Kremlin Wall."
+      ]}
+    ],
+    "war": [
+      {"date": "1939-08-20", "month": "prologue", "text": "At Khalkhin Gol, on the Mongolian border, launches the offensive that encircles and destroys the Japanese force."},
+      {"date": "1941-07-29", "month": "1941-07", "text": "Is removed as Chief of the General Staff after advising Stalin to abandon Kiev."},
+      {"date": "1941-09-06", "month": "1941-09", "text": "His troops retake Yelnya, one of the first Soviet successes of the war."},
+      {"date": "1941-09-10", "month": "1941-09", "text": "Flies into besieged Leningrad and within days takes over the front from Marshal Voroshilov."},
+      {"date": "1941-12-06", "month": "1941-12", "text": "Having commanded the Western Front since 10 October, joins the great counter-offensive that drives the Germans back from Moscow."},
+      {"date": "1942-08-26", "month": "1942-08", "text": "Becomes Stalin's Deputy Supreme Commander and is sent to Stalingrad."},
+      {"date": "1942-11-19", "month": "1942-11", "text": "Operation Uranus, prepared by the General Staff with Zhukov and Vasilevsky, begins the encirclement of the German Sixth Army at Stalingrad."},
+      {"date": "1942-11-25", "month": "1942-11", "text": "Launches Operation Mars against the German salient at Rzhev; it fails with enormous losses."},
+      {"date": "1943-01-18", "month": "1943-01", "text": "The land blockade of Leningrad is broken; Zhukov is promoted to Marshal of the Soviet Union."},
+      {"date": "1943-04-08", "month": "1943-04", "text": "Advises Stalin to meet the coming German offensive at Kursk on prepared defences before counter-attacking."},
+      {"date": "1944-06-23", "month": "1944-06", "text": "Operation Bagration opens in Belorussia; Zhukov coordinates two of the four attacking fronts."},
+      {"date": "1945-01-14", "month": "1945-01", "text": "His 1st Belorussian Front breaks out of its bridgeheads on the Vistula and races towards the Oder."},
+      {"date": "1945-04-16", "month": "1945-04", "text": "Opens the final offensive on Berlin with a frontal assault on the Seelow Heights."},
+      {"date": "1945-05-08", "month": "1945-05", "text": "Late in the evening, presides over Germany's unconditional surrender at Karlshorst in Berlin."},
+      {"date": "1945-06-24", "month": "1945-06", "text": "Takes the salute at the Victory Parade in Red Square."},
+      {"date": "1946-06", "month": "epilogue", "text": "Accused of disloyalty and boasting before the Main Military Council, he is sent to command the Odessa Military District."}
+    ],
+    "quotes": [
+      {"text": "I consider it inadvisable for our troops to go over to the offensive in the next few days in order to forestall the enemy. It would be better for us to wear the enemy down on our defences, knock out his tanks, and then, bringing in fresh reserves, go over to a general offensive and finish off his main grouping once and for all.", "original": "Переход наших войск в наступление в ближайшие дни с целью упреждения противника считаю нецелесообразным. Лучше будет, если мы измотаем противника на нашей обороне, выбьем его танки, а затем, введя свежие резервы, переходом в общее наступление окончательно добьем основную группировку противника.", "date": "1943-04-08", "context": "Report to Stalin on the coming summer campaign, sent from the Kursk salient (translation from Russian).", "sourceIds": ["zhukov-05", "zhukov-04"]},
+      {"text": "When people ask me what I remember most from the last war, I always answer: the battle for Moscow.", "original": "Когда меня спрашивают, что больше всего запомнилось из минувшей войны, я всегда отвечаю: битва за Москву.", "date": "1969", "context": "From his memoirs, Reminiscences and Reflections (translation from Russian).", "sourceIds": ["zhukov-05"]},
+      {"text": "When we come to a mine field our infantry attacks exactly as if it were not there.", "original": "", "date": "1945", "context": "Zhukov explaining Soviet methods to General Eisenhower in 1945, as Eisenhower recorded it in his memoir Crusade in Europe (1948). Zhukov spoke through an interpreter, so the words are Eisenhower's English version.", "sourceIds": ["zhukov-06"]}
+    ],
+    "debates": [
+      {"question": "Who conceived the Stalingrad counter-offensive?", "positions": [
+        "Under Stalin, the victory was credited to Stalin's genius. Under Khrushchev, who had been a political commissar at Stalingrad, much of the credit went to the front commander Andrei Yeremenko and to Khrushchev himself. Zhukov's memoirs (1969), like those of Vasilevsky, describe the two men proposing the plan to Stalin on 12–13 September 1942.",
+        "Historians who have checked these memoirs against Stalin's appointment diary, Geoffrey Roberts among them, note that it shows no meeting with Zhukov on those dates. Most now see Uranus as the work of many hands, shaped in late September and October by the General Staff under Vasilevsky, by Zhukov and by front commanders such as Nikolai Vatutin and Yeremenko, with Stalin taking the final decisions."
+      ]},
+      {"question": "Operation Mars: a diversion or a failed main offensive?", "positions": [
+        "The Soviet version was that the Rzhev offensive of November–December 1942 was meant to pin down German reserves so that they could not be sent to Stalingrad. The former intelligence officer Pavel Sudoplatov even claimed that its plans were deliberately leaked to the Germans through a double agent, so that they would concentrate their forces there.",
+        "David Glantz argues from Soviet documents that Mars was planned as an offensive of the same rank as Uranus, aimed at destroying the German Ninth Army, and that its failure was hidden because it did not fit the story of steady victory and damaged Zhukov's reputation. Not every historian accepts every part of his argument, and the claim of a deliberate leak remains unproven."
+      ]},
+      {"question": "Were Zhukov's victories bought at too high a price?", "positions": [
+        "Critics point to the frontal attacks at Rzhev and the Seelow Heights, to the threats against soldiers' families in Leningrad and to his remark to Eisenhower about sending infantry across minefields. They argue that he relied on overwhelming numbers, spent soldiers' lives freely, and owed part of his reputation to Soviet propaganda and to his own memoirs.",
+        "His defenders, Geoffrey Roberts among them, reply that the Red Army's losses reflected the nature of the war, the weaknesses of a hastily expanded army and constant pressure from Stalin, and that Zhukov was often more careful than Stalin wanted: at Kursk, for example, and in his objection to the scattered offensives of early 1942. Soviet military deaths in the war are estimated at 8.7 million or more."
+      ]}
+    ],
+    "historians": [
+      {"historian": "Geoffrey Roberts", "work": "Stalin's General: The Life of Georgy Zhukov (2012)", "point": "Roberts presents Zhukov as the outstanding Soviet commander of the war: ruthless, ambitious and loyal to Stalin and the Soviet system. He also shows that Zhukov's memoirs are unreliable on key points, such as the origins of the Stalingrad counter-offensive, and that his reputation was shaped by political battles after the war."},
+      {"historian": "Otto Preston Chaney", "work": "Zhukov (1971; revised 1996)", "point": "The first full Western biography portrays him as the greatest soldier of the war: a blunt, tough professional whose talent Stalin needed and whose popularity Stalin feared."},
+      {"historian": "David M. Glantz", "work": "Zhukov's Greatest Defeat: The Red Army's Epic Disaster in Operation Mars, 1942 (1999)", "point": "Glantz recovered from the archives the story of Operation Mars, a costly failure that Soviet historians had hidden. He argues that a fair judgement of Zhukov must include his defeats, and that Soviet accounts long concealed whole battles that did not fit the story of steady victory."},
+      {"historian": "Antony Beevor", "work": "Berlin: The Downfall 1945 (2002)", "point": "Beevor describes how Stalin set Zhukov and Konev against each other in the race for Berlin and how Zhukov's frontal assault on the Seelow Heights cost tens of thousands of lives. He also documents the mass rapes committed by Soviet soldiers in Germany."}
+    ],
+    "legacy": [
+      "In Russia Zhukov is honoured as the ‘Marshal of Victory’. An equestrian statue of him was unveiled beside Red Square in 1995 for the 50th anniversary of victory, and an order and a medal bear his name. His memoirs, first published in 1969 and printed without the censors' cuts only in 1990, have been reissued many times.",
+      "Abroad he is often called the greatest general of the Second World War, sometimes the man who never lost a battle, a claim that Rzhev and other defeats disprove. In countries that lived under Soviet power after 1945 he is also remembered differently: in Hungary, for instance, as the defence minister who sent the tanks into Budapest in 1956.",
+      "Historians now see a more complex figure: a gifted organiser of vast operations who learned from his mistakes, but also a hard man who threatened and bullied subordinates and accepted enormous losses, in an army and a system that valued soldiers' lives cheaply. His memoirs, written to defend his place in history, must be read with care."
+    ],
+    "didYouKnow": [
+      "Before the First World War Zhukov was a furrier's apprentice in Moscow.",
+      "He was one of only two people to be made Hero of the Soviet Union four times. The other was Leonid Brezhnev.",
+      "In the summer of 1945 he presented the Soviet Union's highest military decoration, the Order of Victory, to both Eisenhower and Montgomery.",
+      "The surrender at Karlshorst was signed so late on 8 May that it was already 9 May in Moscow, which is why Russia celebrates Victory Day a day later than Western Europe.",
+      "In Japan the battle of Khalkhin Gol is known as the Nomonhan Incident."
+    ]
+  },
+  "tr": {
+    "name": "Georgi Jukov",
+    "fullName": "Georgi Konstantinoviç Jukov",
+    "role": "Sovyetler Birliği Mareşali; Kızıl Ordu Başkomutan Yardımcısı (1942–1945); Sovyetler Birliği Savunma Bakanı (1955–1957)",
+    "nation": "Sovyetler Birliği",
+    "bornPlace": "Strelkovka, Kaluga ili, Rus İmparatorluğu",
+    "diedPlace": "Moskova, Sovyetler Birliği",
+    "deathNote": "Uzun bir hastalığın ardından Moskova'da öldü; 1968'de felç geçirmişti. Devlet töreniyle uğurlandı ve külleri Kremlin Duvarı'na konuldu.",
+    "summary": "Georgi Jukov, İkinci Dünya Savaşı'nın en tanınmış Sovyet komutanıydı. Çarın süvari birliklerinden yetişmiş bu köylü çocuğu 1939'da Halhin Gol'de Japonları yendi, 1941'de Leningrad'ın ve Moskova'nın savunmasını örgütledi; Stalin'in Başkomutan Yardımcısı olarak Stalingrad'dan Berlin'e uzanan büyük taarruzların planlanmasına katıldı ve Mayıs 1945'te Berlin'de Almanya'nın son teslimiyetini kabul etti. Sert, hırslı ve astlarına karşı çoğu zaman acımasız biriydi; kazandığı zaferlerin Sovyet insanlarının hayatı cinsinden bedeli muazzamdı. Şöhretini kıskanan Stalin onu savaştan sonra fiilen sürgüne gönderdi; Kruşçev ise önce ondan yararlandı, sonra görevden aldı.",
+    "facts": [
+      ["Askerî rütbe", "Sovyetler Birliği Mareşali (Ocak 1943)"],
+      ["Genelkurmay Başkanı", "Ocak–Temmuz 1941"],
+      ["Başkomutan Yardımcısı", "Ağustos 1942 – 1945"],
+      ["Almanya'da", "Sovyet kuvvetleri komutanı ve Almanya Sovyet Askerî Yönetimi'nin başı, 1945–1946"],
+      ["Savunma Bakanı", "Şubat 1955 – Ekim 1957"],
+      ["Nişanları", "Dört kez Sovyetler Birliği Kahramanı; iki kez Zafer Nişanı"],
+      ["Parti", "1919'dan itibaren Komünist Parti üyesi; 1957'de Parti Prezidyumu'nun tam üyesi"],
+      ["Anıları", "Anılar ve Düşünceler (1969)"]
+    ],
+    "sections": [
+      {"heading": "Kürkçü çırağından süvariye", "paragraphs": [
+        "Georgi Konstantinoviç Jukov 1 Aralık 1896'da Moskova'nın güneybatısındaki Kaluga iline bağlı Strelkovka köyünde, yoksul bir köylü ailesinin çocuğu olarak doğdu. On bir yaşındayken kürkçülük öğrenmesi için Moskova'ya, amcasının atölyesine gönderildi. 1915'te askere alındı; Birinci Dünya Savaşı'nda bir dragon süvari alayında savaştı, cesaretiyle iki Aziz Georgi Haçı kazandı ve patlayan bir mayın yüzünden ağır bir beyin sarsıntısı geçirdi.",
+        "1918'de Kızıl Ordu'ya, 1919'da Komünist Parti'ye katıldı. İç Savaş'ta Beyazlara karşı savaştı ve 1921'de Tambov ilindeki köylü isyanının bastırılmasına katıldı; bu harekâtta Kızıl Ordu rehineler aldı, köylüleri sürgün etti ve zehirli gaz kullandı. Jukov buradaki rolü için nişan aldı. 1920'lerde ve 1930'larda bir süvari komutanı olarak düzenli biçimde yükseldi; düşman cephesinin çok gerisine darbe indirmek için tankları, uçakları, topçuyu ve piyadeyi birleştiren yeni “derin harekât” kuramını inceledi ve titiz ama sert bir komutan olarak ün kazandı.",
+        "Stalin'in binlerce subayı kurşuna dizdirdiği, aralarında Jukov'un kendi amirlerinden birkaçının da bulunduğu 1937–1938 Büyük Terörü'nden sağ çıktı. Kendisi de şüphe altında kaldı ama tutuklanmadı. Tasfiyeler onun gibi genç komutanların önünü açtı."
+      ]},
+      {"heading": "Halhin Gol, 1939", "paragraphs": [
+        "Haziran 1939'da Stalin onu Moğolistan'a gönderdi. Orada Sovyet ve Moğol birlikleri, Japonya'nın Mançurya'daki kukla devleti Mançukuo ile sınırı oluşturan Halhin Gol Nehri boyunca Japon kuvvetleriyle çarpışıyordu. 20 Ağustos'ta Jukov tanklar, topçu ve uçaklarla ani bir saldırı başlattı ve birkaç gün içinde Japon kuvvetini kuşatıp yok etti. Eylül ortasında ateşkes imzalandı.",
+        "Halhin Gol onun adını duyurdu. Sovyetler Birliği Kahramanı unvanını aldı; bu yenilgi de Japon liderlerinin Sovyetler Birliği'ne yeniden saldırmak yerine güneye, Batılı güçlere yönelmesine katkıda bulundu. Bu, 1941'de muazzam önem taşıyacak bir tercihti. 1940'ta Stalin ona ülkenin en önemli askerî bölgesi olan Kiev Özel Askerî Bölgesi'nin komutasını verdi ve onu ordu generalliğine yükseltti."
+      ]},
+      {"heading": "Genelkurmay Başkanı", "paragraphs": [
+        "Ocak 1941'de, “Alman” tarafını yönettiği ve Sovyet savunmacıları yendiği savaş oyunlarının ardından Stalin onu Genelkurmay Başkanı yaptı. Jukov Kızıl Ordu'nun hazır olmadığını biliyordu. Mayıs ortasında Genelkurmay, sınırda toplanan Alman kuvvetlerine karşı önleyici bir saldırı önerisi bile hazırladı; ama Stalin'in bunu onayladığına dair hiçbir kanıt yoktur ve tarihçilerin çoğu, Sovyetler Birliği'nin Almanya'ya saldırmaya hazırlandığı iddiasını reddeder. Stalin, Hitler'in 1941'de saldıracağına inanmıyor ve kışkırtma gibi görünebilecek her şeyi yasaklıyordu.",
+        "Almanlar 22 Haziran'da saldırınca Jukov karşı taarruzları örgütlemek üzere güneybatı cephesine gönderildi; bu taarruzlar ağır kayıplarla başarısız oldu. Temmuz sonunda Stalin'e, savunan orduları kurtarmak için Kiev'in terk edilmesini önerdi. Jukov'un anlattığına göre Stalin bu fikri saçma bularak reddetti ve 29 Temmuz'da Jukov görevinden alındı. Birkaç hafta sonra Kiev kuşatması Kızıl Ordu'ya yüz binlerce askere mal oldu; Almanlar 600.000'den fazla esir aldıklarını açıkladı."
+      ]},
+      {"heading": "Yelnya ve Leningrad, 1941", "paragraphs": [
+        "Yedek Cephe'nin komutasına getirilen Jukov, ağustos sonunda Smolensk'in doğusundaki Yelnya'da Alman çıkıntısına saldırdı. 6 Eylül'de birlikleri kasabayı geri aldı; bu, savaşın ilk Sovyet başarılarından biriydi. Bedeli ağırdı, ama zafer kutlandı ve orada savaşan tümenlerin birkaçı, kendini kanıtlamış birliklere verilen bir şeref unvanıyla ilk “Muhafız” tümenleri oldu.",
+        "Eylülde Stalin onu, Alman ve Fin kuvvetlerinin kentin çevresindeki çemberi kapattığı Leningrad'a gönderdi. Mareşal Kliment Voroşilov'un yerini alan Jukov, tehditlerle ve aralıksız karşı saldırılarla düzeni yeniden sağladı. Emirsiz geri çekilen komutanları kurşuna dizilmek bekliyordu; eylül sonunda onun yetkisiyle çıkarılan bir emir, düşmana teslim olan askerlerin ailelerinin de kurşuna dizileceğini bildiriyordu. Cephe dayandı; bunda savunmacıların inadı kadar, Hitler'in Leningrad'ı saldırıyla almak yerine açlıkla teslim almaya karar vermesinin ve tanklarını Moskova'ya kaydırmasının da payı vardı. Kuşatmada 700.000 ile bir milyon arasında sivil hayatını kaybedecekti; çoğu açlıktan öldü."
+      ]},
+      {"heading": "Moskova, 1941–1942", "paragraphs": [
+        "10 Ekim'de, Almanlar Vyazma ve Bryansk'ta büyük Sovyet kuvvetlerini kuşattıktan sonra Stalin Jukov'u, artık Almanlarla Moskova arasında duran Batı Cephesi'nin komutasına getirdi. Jukov dağılmış orduların kalıntılarıyla, gönüllü milislerle, askerî öğrencilerle ve Sibirya ile Uzak Doğu'dan getirilen taze tümenlerle başkentin yaklaşma yollarında bir savunma kurdu. Kasımda Almanlar kente 30 kilometre kadar yaklaştı; ama bitkin düşmüş, donmuş ve ikmal sıkıntısına girmişlerdi.",
+        "5–6 Aralık'ta Kızıl Ordu Moskova'nın iki yanında karşı taarruza geçti ve Almanları 100 ile 250 kilometre arasında geri püskürttü. Bu, Hitler'in karada uğradığı ilk büyük yenilgiydi. Stalin ardından, Jukov'un Merkez Ordular Grubu'na karşı yoğunlaşma önerisine rağmen bütün cephe boyunca genel bir taarruz emretti. 1942 başında Rjev ve Vyazma çevresindeki aşırı iddialı saldırılar, çok az kazanç karşılığında yüz binlerce Sovyet askerinin ölmesine ya da yaralanmasına yol açtı."
+      ]},
+      {"heading": "Stalingrad ve Mars Harekâtı", "paragraphs": [
+        "Ağustos 1942'nin sonlarında Stalin, Jukov'u bu unvanı taşıyan tek kişi olarak Başkomutan Yardımcısı yaptı ve Stalingrad'a gönderdi. Eylülde kentin kuzeyinde başlattığı ilk saldırılar ağır kayıplarla başarısız oldu. Alman 6. Ordusu'nu kapana kıstıran ve 19 Kasım'da başlayan karşı taarruz, Uranüs Harekâtı, sonbaharda Aleksandr Vasilevski yönetimindeki Genelkurmay tarafından Jukov ve cephe komutanlarıyla birlikte hazırlandı.",
+        "Fikrin ilk kimden çıktığı tartışmalıdır. Jukov anılarında Vasilevski ile birlikte 12–13 Eylül'de Stalin'e farklı bir çözüm önerdiklerini anlatır. Ama Stalin'in görüşme defterinde o günlerde Jukov'la bir görüşme kaydı yoktur; Geoffrey Roberts gibi tarihçiler planın eylül sonu ve ekim boyunca, birçok komutanın katkısıyla adım adım şekillendiğini düşünür. Andrey Yeryomenko da dahil başka generaller de başarıyı kendilerine mal etti.",
+        "Vasilevski Uranüs'ü yönetirken Jukov, Moskova'nın batısındaki Rjev çıkıntısına karşı 25 Kasım'da başlatılan büyük bir taarruzu, Mars Harekâtı'nı yönetti. Harekât başarısız oldu. Sovyet tarih yazımı onlarca yıl ondan neredeyse hiç söz etmedi ya da onu bir oyalama harekâtı olarak sundu. Amerikalı tarihçi David Glantz 1999'da Rus arşivlerine dayanarak bunun Alman 9. Ordusu'nu yok etmeyi amaçlayan büyük bir taarruz olduğunu ve Kızıl Ordu'ya ölü, yaralı ve kayıp olarak yaklaşık 335.000 kişiye mal olduğunu ileri sürdü; resmî Rus rakamları 215.000 kadarını kabul eder. Jukov'un anıları harekâtı birkaç satırla geçiştirir.",
+        "Ocak 1943'te Jukov, Leningrad'ın kara ablukasını kıran İskra Harekâtı'nın eşgüdümüne katıldı ve 18 Ocak'ta savaş sırasında Sovyetler Birliği Mareşali rütbesine yükseltilen ilk komutan oldu."
+      ]},
+      {"heading": "Kursk'tan Berlin'e", "paragraphs": [
+        "Nisan 1943'te Jukov Stalin'e, Kursk çıkıntısında ilk saldıran taraf olmamayı, Alman saldırısını derin savunma hatlarında karşılayıp ardından karşı taarruza geçmeyi önerdi. Stalin kabul etti ve temmuzda Alman taarruzu Sovyet hatlarına çarpıp dağıldı. Sonraki iki yıl boyunca Jukov, Kızıl Ordu'nun en büyük harekâtlarının birçoğunun eşgüdümünü ya da komutasını üstlendi: 1943'te Dinyeper'e doğru ilerleyiş, 1944 başında batı Ukrayna'daki muharebeler ve Haziran 1944'te Beyaz Rusya'da Alman Merkez Ordular Grubu'nu yok eden Bagration Harekâtı.",
+        "1944 yazında Kızıl Ordu Vistül kıyısında beklerken Almanlar Varşova Ayaklanması'nı ezdi; Sovyetlerin daha fazla yardım edip edemeyeceği ve Stalin'in bilerek yardım etmemeyi seçip seçmediği hâlâ tartışılıyor. Kasımda Stalin, Berlin'e yönelen kuvvet olan 1. Beyaz Rusya Cephesi'nin komutasını Jukov'a verdi. Ocak 1945'te bu cephe Vistül'den taarruza geçti ve üç haftadan kısa bir sürede Alman başkentine 70 kilometre kadar uzaklıktaki Oder'e ulaştı.",
+        "Son taarruz 16 Nisan'da başladı. Jukov Seelow Tepeleri'ne cepheden saldırdı ve savunmacıların gözünü kamaştırmak için projektörler yaktırdı; ama duman ve tozdan yansıyan ışık daha çok Alman topçularının işine yaradı. Stalin bu arada Jukov'un rakibi Mareşal İvan Konev'in güneyden kente doğru onunla yarışmasına izin verdi. Berlin 2 Mayıs'ta teslim oldu. Sovyet kuvvetleri bu harekâtta yaklaşık 80.000 ölü verdi. Sovyet askerleri Berlin'de ve bütün doğu Almanya'da çok sayıda Alman kadına tecavüz etti; Sovyet komutanlığı başlangıçta bunu durdurmak için pek az şey yaptı.",
+        "8 Mayıs 1945 gecesi geç saatte, Berlin'in Karlshorst semtindeki eski bir askerî mühendislik okulunda Mareşal Wilhelm Keitel Almanya'nın kayıtsız şartsız teslimiyetini Jukov'un ve Batılı Müttefiklerin temsilcilerinin önünde imzaladı; törene Jukov başkanlık etti. 24 Haziran'da sağanak yağmur altında beyaz bir ata binerek Kremlin'in Spasski Kapısı'ndan çıktı ve Kızıl Meydan'daki Zafer Geçidi'nde selamı aldı."
+      ]},
+      {"heading": "Gözden düşüş, dönüş ve son", "paragraphs": [
+        "Savaştan sonra bir yıl boyunca Jukov, Almanya Sovyet Askerî Yönetimi'nin başı olarak Almanya'nın Sovyet bölgesini yönetti ve Müttefik Denetim Konseyi'nde Eisenhower, Montgomery ve Fransız komutanla birlikte oturdu. Eisenhower'la iyi anlaşıyordu; Eisenhower Ağustos 1945'te Moskova'yı ziyaret etti ve bir spor geçidini izlemek için Lenin'in Mozolesi'nde Stalin'in yanında durdu. Jukov'a ABD'yi ziyaret etmesi için yapılan davet ise sonuçsuz kaldı.",
+        "Tıknaz, bedence dayanıklı, gür sesli ve çabuk öfkelenen bir adamdı. Astları öfke patlamalarından ve tehditlerinden korkardı; İvan Konev gibi öteki mareşallerle rekabeti çok sertti. Kasım 1944'te 1. Beyaz Rusya Cephesi'nin başında yerini aldığı Konstantin Rokossovski derinden incinmişti. Yine de Jukov, Stalin'e yüzüne karşı itiraz edebilen az sayıdaki insandan biriydi; ona muhtaç olan Stalin de çoğu zaman onu dinledi.",
+        "Stalin zaferin şanını paylaşacak bir rakip istemiyordu. 1946'da Jukov, tutuklanan subaylardan zorla alınmış ifadelere dayanılarak Ana Askerî Konsey önünde sadakatsizlikle, böbürlenmekle ve zaferleri kendine mal etmekle suçlandı. Önce Odessa Askerî Bölgesi'nin, sonra Urallar'ın komutasına gönderildi. Evleri arandı ve Almanya'dan getirilmiş mobilyalar, tablolar ve başka eşyalarla dolu bulundu; birkaç arkadaşı tutuklandı.",
+        "1953'te Stalin'in ölümünden sonra Jukov savunma bakan yardımcısı olarak geri döndü ve gizli polis şefi Lavrenti Beriya'nın tutuklanmasına yardım etti. 1955'ten itibaren savunma bakanı olarak Kasım 1956'da, yaklaşık 2.500 Macarın ve 700 kadar Sovyet askerinin öldüğü Macar ayaklanmasının bastırılmasını yönetti. Haziran 1957'de verdiği destek Nikita Kruşçev'i, rakiplerinin onu görevden uzaklaştırma girişiminden kurtardı. Dört ay sonra gücünden korkan Kruşçev onu, orduyu partinin üstüne çıkarmak anlamına gelen “Bonapartçılık” suçlamasıyla görevden aldı.",
+        "Emekliliğinde anılarını yazdı; anılar ağır bir sansürün ardından 1969'da yayımlandı. 18 Haziran 1974'te Moskova'da öldü; külleri Kremlin Duvarı'na konuldu."
+      ]}
+    ],
+    "war": [
+      {"date": "1939-08-20", "month": "prologue", "text": "Moğolistan sınırındaki Halhin Gol'de Japon kuvvetini kuşatıp yok eden taarruzu başlatır."},
+      {"date": "1941-07-29", "month": "1941-07", "text": "Stalin'e Kiev'in terk edilmesini önerdikten sonra Genelkurmay Başkanlığı'ndan alınır."},
+      {"date": "1941-09-06", "month": "1941-09", "text": "Birlikleri Yelnya'yı geri alır; bu, savaşın ilk Sovyet başarılarından biridir."},
+      {"date": "1941-09-10", "month": "1941-09", "text": "Kuşatma altındaki Leningrad'a uçar ve birkaç gün içinde cephenin komutasını Mareşal Voroşilov'dan devralır."},
+      {"date": "1941-12-06", "month": "1941-12", "text": "10 Ekim'den beri komuta ettiği Batı Cephesi'yle, Almanları Moskova önünden geri püskürten büyük karşı taarruza katılır."},
+      {"date": "1942-08-26", "month": "1942-08", "text": "Stalin'in Başkomutan Yardımcısı olur ve Stalingrad'a gönderilir."},
+      {"date": "1942-11-19", "month": "1942-11", "text": "Genelkurmay'ın Jukov ve Vasilevski ile birlikte hazırladığı Uranüs Harekâtı, Stalingrad'daki Alman 6. Ordusu'nun kuşatılmasını başlatır."},
+      {"date": "1942-11-25", "month": "1942-11", "text": "Rjev'deki Alman çıkıntısına karşı Mars Harekâtı'nı başlatır; harekât muazzam kayıplarla başarısız olur."},
+      {"date": "1943-01-18", "month": "1943-01", "text": "Leningrad'ın kara ablukası kırılır; Jukov Sovyetler Birliği Mareşali rütbesine yükseltilir."},
+      {"date": "1943-04-08", "month": "1943-04", "text": "Stalin'e, Kursk'ta beklenen Alman taarruzunu karşı saldırıya geçmeden önce hazırlanmış savunma hatlarında karşılamayı önerir."},
+      {"date": "1944-06-23", "month": "1944-06", "text": "Beyaz Rusya'da Bagration Harekâtı başlar; Jukov saldıran dört cepheden ikisinin eşgüdümünü üstlenir."},
+      {"date": "1945-01-14", "month": "1945-01", "text": "1. Beyaz Rusya Cephesi Vistül'deki köprübaşlarından taarruza geçer ve Oder'e doğru hızla ilerler."},
+      {"date": "1945-04-16", "month": "1945-04", "text": "Seelow Tepeleri'ne cepheden saldırarak Berlin'e son taarruzu başlatır."},
+      {"date": "1945-05-08", "month": "1945-05", "text": "Gece geç saatte Berlin-Karlshorst'ta Almanya'nın kayıtsız şartsız teslimiyet törenine başkanlık eder."},
+      {"date": "1945-06-24", "month": "1945-06", "text": "Kızıl Meydan'daki Zafer Geçidi'nde selamı alır."},
+      {"date": "1946-06", "month": "epilogue", "text": "Ana Askerî Konsey önünde sadakatsizlik ve böbürlenmekle suçlanır ve Odessa Askerî Bölgesi'nin komutasına gönderilir."}
+    ],
+    "quotes": [
+      {"text": "Düşmanın önüne geçmek amacıyla birliklerimizin önümüzdeki günlerde taarruza geçmesini uygun bulmuyorum. Düşmanı savunmamızda yıpratmamız, tanklarını yok etmemiz, ardından taze yedekleri savaşa sokarak genel bir taarruzla düşmanın ana kuvvetini kesin olarak bitirmemiz daha iyi olacaktır.", "original": "Переход наших войск в наступление в ближайшие дни с целью упреждения противника считаю нецелесообразным. Лучше будет, если мы измотаем противника на нашей обороне, выбьем его танки, а затем, введя свежие резервы, переходом в общее наступление окончательно добьем основную группировку противника.", "date": "1943-04-08", "context": "Yaklaşan yaz harekâtı üzerine Kursk çıkıntısından Stalin'e gönderdiği rapor (Rusçadan çeviri).", "sourceIds": ["zhukov-05", "zhukov-04"]},
+      {"text": "Bana geçen savaştan en çok neyi hatırladığımı sorduklarında hep aynı cevabı veririm: Moskova Muharebesi'ni.", "original": "Когда меня спрашивают, что больше всего запомнилось из минувшей войны, я всегда отвечаю: битва за Москву.", "date": "1969", "context": "Anılar ve Düşünceler adlı anılarından (Rusçadan çeviri).", "sourceIds": ["zhukov-05"]},
+      {"text": "Bir mayın tarlasına geldiğimizde piyademiz, tarla hiç yokmuş gibi saldırır.", "original": "When we come to a mine field our infantry attacks exactly as if it were not there.", "date": "1945", "context": "Jukov'un 1945'te General Eisenhower'a Sovyet yöntemlerini anlatırken söyledikleri; Eisenhower bunları Crusade in Europe (Avrupa'da Haçlı Seferi, 1948) adlı anılarında aktardı. Jukov tercüman aracılığıyla konuştuğu için sözler Eisenhower'ın İngilizce aktarımıdır.", "sourceIds": ["zhukov-06"]}
+    ],
+    "debates": [
+      {"question": "Stalingrad karşı taarruzunu kim tasarladı?", "positions": [
+        "Stalin döneminde zafer Stalin'in dehasına bağlandı. Stalingrad'da siyasi komiserlik yapmış olan Kruşçev döneminde ise başarının büyük kısmı cephe komutanı Andrey Yeryomenko'ya ve Kruşçev'in kendisine mal edildi. Jukov'un anıları (1969), Vasilevski'ninkiler gibi, iki komutanın planı 12–13 Eylül 1942'de Stalin'e önerdiğini anlatır.",
+        "Bu anıları Stalin'in görüşme defteriyle karşılaştıran tarihçiler, aralarında Geoffrey Roberts da olmak üzere, defterde o tarihlerde Jukov'la bir görüşme bulunmadığını belirtir. Bugün çoğu tarihçi Uranüs'ü, eylül sonu ve ekimde Vasilevski yönetimindeki Genelkurmay, Jukov ve Nikolay Vatutin ile Yeryomenko gibi cephe komutanları tarafından şekillendirilen, son kararları Stalin'in verdiği ortak bir eser olarak görür."
+      ]},
+      {"question": "Mars Harekâtı: Bir oyalama mı, başarısız bir ana taarruz mu?", "positions": [
+        "Sovyet versiyonuna göre Kasım–Aralık 1942'deki Rjev taarruzu, Alman yedeklerini orada tutup Stalingrad'a gönderilmelerini önlemek amacını taşıyordu. Eski istihbarat subayı Pavel Sudoplatov, Almanların kuvvetlerini oraya yığması için harekât planlarının bir çift taraflı ajan aracılığıyla bilerek Almanlara sızdırıldığını bile ileri sürdü.",
+        "David Glantz ise Sovyet belgelerine dayanarak Mars'ın Uranüs ile aynı düzeyde, Alman 9. Ordusu'nu yok etmeyi amaçlayan bir taarruz olarak planlandığını, başarısızlığının da kesintisiz zafer anlatısına uymadığı ve Jukov'un itibarını zedelediği için gizlendiğini savunur. Her tarihçi onun görüşlerinin tamamını kabul etmez; planların bilerek sızdırıldığı iddiası ise kanıtlanmamıştır."
+      ]},
+      {"question": "Jukov'un zaferleri çok ağır bir bedelle mi kazanıldı?", "positions": [
+        "Eleştirmenler Rjev'deki ve Seelow Tepeleri'ndeki cepheden saldırılara, Leningrad'da askerlerin ailelerine yöneltilen tehditlere ve piyadeyi mayın tarlalarından geçirmeye ilişkin Eisenhower'a söylediği sözlere dikkat çeker. Ona göre Jukov ezici sayısal üstünlüğe dayanmış, askerlerin hayatını hoyratça harcamış; ününün bir kısmını da Sovyet propagandasına ve kendi anılarına borçludur.",
+        "Aralarında Geoffrey Roberts'ın da bulunduğu savunucuları ise Kızıl Ordu'nun kayıplarının savaşın niteliğini, aceleyle büyütülmüş bir ordunun zaafını ve Stalin'in sürekli baskısını yansıttığını, Jukov'un çoğu zaman Stalin'in istediğinden daha temkinli davrandığını söyler: örneğin Kursk'ta ve 1942 başındaki dağınık taarruzlara itiraz ettiğinde. Sovyetlerin savaştaki askerî kayıplarının 8,7 milyon ya da daha fazla olduğu tahmin edilmektedir."
+      ]}
+    ],
+    "historians": [
+      {"historian": "Geoffrey Roberts", "work": "Stalin's General: The Life of Georgy Zhukov (2012)", "point": "Roberts Jukov'u savaşın en seçkin Sovyet komutanı olarak sunar: acımasız, hırslı, Stalin'e ve Sovyet sistemine sadık. Öte yandan Jukov'un anılarının Stalingrad karşı taarruzunun kökeni gibi kilit noktalarda güvenilmez olduğunu ve itibarının savaş sonrasındaki siyasi kavgalarla biçimlendiğini de gösterir."},
+      {"historian": "Otto Preston Chaney", "work": "Zhukov (1971; revised 1996)", "point": "Batı'daki ilk kapsamlı biyografi, onu savaşın en büyük askeri olarak resmeder: Stalin'in yeteneğine muhtaç olduğu ama popülerliğinden korktuğu, dobra ve sert bir profesyonel."},
+      {"historian": "David M. Glantz", "work": "Zhukov's Greatest Defeat: The Red Army's Epic Disaster in Operation Mars, 1942 (1999)", "point": "Glantz, Sovyet tarihçilerinin gizlediği pahalı bir başarısızlık olan Mars Harekâtı'nın öyküsünü arşivlerden gün ışığına çıkardı. Jukov hakkında adil bir yargının yenilgilerini de hesaba katması gerektiğini ve Sovyet anlatılarının kesintisiz zafer öyküsüne uymayan muharebeleri uzun süre tümüyle gizlediğini savunur."},
+      {"historian": "Antony Beevor", "work": "Berlin: The Downfall 1945 (2002)", "point": "Beevor, Stalin'in Berlin yarışında Jukov ile Konev'i nasıl birbirine karşı kışkırttığını ve Jukov'un Seelow Tepeleri'ne cepheden saldırısının on binlerce cana nasıl mal olduğunu anlatır. Sovyet askerlerinin Almanya'da işlediği kitlesel tecavüzleri de belgeler."}
+    ],
+    "legacy": [
+      "Rusya'da Jukov “Zaferin Mareşali” olarak onurlandırılır. Zaferin 50. yıl dönümü için 1995'te Kızıl Meydan'ın yanında atlı bir heykeli açıldı; bir nişan ve bir madalya onun adını taşır. İlk kez 1969'da yayımlanan ve sansürcülerin kestiği bölümleriyle ancak 1990'da basılabilen anıları defalarca yeniden basıldı.",
+      "Yurt dışında çoğu zaman İkinci Dünya Savaşı'nın en büyük generali, hatta hiç muharebe kaybetmemiş adam diye anılır; Rjev ve öteki yenilgiler bu iddiayı çürütür. 1945'ten sonra Sovyet egemenliği altında yaşamış ülkelerde ise farklı hatırlanır: Örneğin Macaristan'da, 1956'da Budapeşte'ye tankları gönderen savunma bakanı olarak.",
+      "Tarihçiler bugün daha karmaşık bir figür görüyor: Hatalarından ders çıkaran, devasa harekâtların yetenekli bir düzenleyicisi; ama aynı zamanda astlarını tehdit eden ve sindiren, askerlerin hayatına pek değer vermeyen bir ordu ve sistem içinde muazzam kayıpları göze alan sert bir adam. Tarihteki yerini savunmak için yazdığı anıları dikkatle okunmalıdır."
+    ],
+    "didYouKnow": [
+      "Jukov, Birinci Dünya Savaşı'ndan önce Moskova'da kürkçü çırağıydı.",
+      "Dört kez Sovyetler Birliği Kahramanı unvanı alan yalnızca iki kişiden biriydi. Diğeri Leonid Brejnev'di.",
+      "1945 yazında Sovyetler Birliği'nin en yüksek askerî nişanı olan Zafer Nişanı'nı hem Eisenhower'a hem de Montgomery'ye bizzat taktı.",
+      "Karlshorst'taki teslimiyet 8 Mayıs'ta öyle geç bir saatte imzalandı ki Moskova'da tarih çoktan 9 Mayıs'a dönmüştü; Rusya'nın Zafer Günü'nü Batı Avrupa'dan bir gün sonra kutlamasının nedeni budur.",
+      "Japonya'da Halhin Gol Muharebesi “Nomonhan Olayı” olarak bilinir."
+    ]
+  }
+}

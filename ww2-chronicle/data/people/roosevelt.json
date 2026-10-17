@@ -1,0 +1,1566 @@
+{
+  "id": "roosevelt",
+  "featured": true,
+  "camp": "allies",
+  "born": "1882-01-30",
+  "died": "1945-04-12",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1939-11",
+    "1940-06",
+    "1940-07",
+    "1940-09",
+    "1940-10",
+    "1940-11",
+    "1940-12",
+    "1941-01",
+    "1941-03",
+    "1941-05",
+    "1941-07",
+    "1941-08",
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-02",
+    "1942-07",
+    "1942-11",
+    "1942-12",
+    "1943-01",
+    "1943-08",
+    "1943-11",
+    "1943-12",
+    "1944-01",
+    "1944-03",
+    "1944-06",
+    "1944-09",
+    "1944-11",
+    "1945-01",
+    "1945-02",
+    "1945-03",
+    "1945-04",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "roosevelt-01",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Inaugural Address, 4 March 1933",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1933",
+      "url": "https://www.presidency.ucsb.edu/node/208712",
+      "note": "Full text; confirms the sentence beginning ‘So, first of all’ with ‘the only thing we have to fear is fear itself’ and ‘nameless, unreasoning, unjustified terror’.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-02",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Address at Chautauqua, N.Y., 14 August 1936",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1936",
+      "url": "https://www.presidency.ucsb.edu/documents/address-chautauqua-ny",
+      "note": "Full text; the ‘I have seen war … I hate war’ passage.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-03",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Quarantine Speech, Chicago, 5 October 1937",
+      "publisher": "Miller Center, University of Virginia",
+      "year": "1937",
+      "url": "https://millercenter.org/the-presidency/presidential-speeches/october-5-1937-quarantine-speech",
+      "note": "Full text; ‘the epidemic of world lawlessness is spreading’ and the quarantine image. Same text at the American Presidency Project (‘Address at Chicago’).",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-04",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Campaign Address at Boston, Massachusetts, 30 October 1940",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1940",
+      "url": "https://www.presidency.ucsb.edu/documents/campaign-address-boston-massachusetts",
+      "note": "Full text; the pledge that ‘your boys are not going to be sent into any foreign wars’.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-05",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Fireside Chat on National Security (‘The Arsenal of Democracy’), 29 December 1940",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1940",
+      "url": "https://www.presidency.ucsb.edu/documents/fireside-chat-9",
+      "note": "Full text, checked against the FDR Library transcript; ‘We must be the great arsenal of democracy.’",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-06",
+      "type": "document",
+      "author": "Franklin D. Roosevelt",
+      "title": "Annual Message to Congress (the ‘Four Freedoms’ speech), 6 January 1941",
+      "publisher": "National Archives, Milestone Documents",
+      "year": "1941",
+      "url": "https://www.archives.gov/milestone-documents/president-franklin-roosevelts-annual-message-to-congress",
+      "note": "Text and background of the four freedoms passage.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-07",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Joint Address to Congress Leading to a Declaration of War Against Japan, 8 December 1941",
+      "publisher": "National Archives, Milestone Documents",
+      "year": "1941",
+      "url": "https://www.archives.gov/milestone-documents/joint-address-to-congress-declaration-of-war-against-japan",
+      "note": "Final text of the ‘infamy’ speech.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-08",
+      "type": "article",
+      "author": "National Archives",
+      "title": "FDR’s ‘Day of Infamy’ Speech: Crafting a Call to Arms",
+      "publisher": "Prologue Magazine (National Archives), Winter 2001",
+      "year": "2001",
+      "url": "https://www.archives.gov/publications/prologue/2001/winter/crafting-day-of-infamy-speech.html",
+      "note": "The drafts: ‘a date which will live in world history’ changed by Roosevelt to ‘infamy’, ‘simultaneously’ to ‘suddenly’.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-09",
+      "type": "document",
+      "author": "U.S. Department of State",
+      "title": "Transcript of the Roosevelt–Churchill press conference at Casablanca, 24 January 1943 (Foreign Relations of the United States: The Conferences at Washington, 1941–1942, and Casablanca, 1943, document 395)",
+      "publisher": "Office of the Historian, U.S. Department of State",
+      "year": "1943",
+      "url": "https://history.state.gov/historicaldocuments/frus1941-43/d395",
+      "note": "Official transcript, including the ‘Unconditional Surrender’ Grant story.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-10",
+      "type": "web",
+      "author": "‘The World and Japan’ database (ed. Tanaka Akihiko)",
+      "title": "Press conference of President Roosevelt and Prime Minister Churchill at Casablanca, 24 January 1943 (text)",
+      "publisher": "worldjpn.net",
+      "year": "1943",
+      "url": "https://worldjpn.net/documents/texts/pw/19430124.D1E.html",
+      "note": "Reproduces the exact wording of the unconditional surrender passage.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-11",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "D-Day Prayer, radio broadcast, 6 June 1944",
+      "publisher": "FDR Presidential Library & Museum (‘A Mighty Endeavor: D-Day’)",
+      "year": "1944",
+      "url": "https://www.fdrlibrary.org/d-day",
+      "note": "Full text and background: written with his daughter Anna and John Boettiger, published in advance. Same opening at the American Presidency Project (‘Prayer on D-Day’).",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-12",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Address to Congress on the Yalta Conference, 1 March 1945",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1945",
+      "url": "https://www.presidency.ucsb.edu/documents/address-congress-the-yalta-conference",
+      "note": "Full text; the opening apology for speaking seated and the ‘ten pounds of steel’ of his braces.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-13",
+      "type": "speech",
+      "author": "Franklin D. Roosevelt",
+      "title": "Undelivered Address Prepared for Jefferson Day, 13 April 1945",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1945",
+      "url": "https://www.presidency.ucsb.edu/documents/undelivered-address-prepared-for-jefferson-day",
+      "note": "Full text; the closing lines on ‘our doubts of today’.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-14",
+      "type": "web",
+      "author": "FDR Presidential Library & Museum",
+      "title": "FDR Biography",
+      "publisher": "FDR Presidential Library & Museum, Hyde Park",
+      "year": "",
+      "url": "https://www.fdrlibrary.org/fdr-biography",
+      "note": "Birth at Hyde Park, Groton 1896–1900, Harvard BA in three years, Columbia Law School, marriage on 17 March 1905 (the Library’s FAQ adds that Theodore Roosevelt gave the bride away).",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-15",
+      "type": "article",
+      "author": "Scientific American",
+      "title": "Study Questions Cause of FDR’s Paralysis",
+      "publisher": "Scientific American",
+      "year": "2003",
+      "url": "https://www.scientificamerican.com/article/study-questions-cause-of",
+      "note": "Report on Armond S. Goldman et al., Journal of Medical Biography 11 (2003): Guillain–Barré syndrome judged more probable (51%) than polio (39%); sceptical reactions from polio experts.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-16",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Voyage of the St. Louis",
+      "publisher": "Holocaust Encyclopedia",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/en/article/voyage-of-the-st-louis",
+      "note": "937 passengers; 28 allowed to land in Havana; cables to the White House unanswered; 254 passengers later murdered in the Holocaust.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-17",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "The Evian Conference, July 1938",
+      "publisher": "Holocaust Encyclopedia",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/en/article/the-evian-conference",
+      "note": "32 countries, 6–15 July 1938; Myron C. Taylor; only the Dominican Republic offered to take more refugees.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-18",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "War Refugee Board: Background and Establishment",
+      "publisher": "Holocaust Encyclopedia",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/en/article/war-refugee-board-background-and-establishment",
+      "note": "Treasury report of 13 January 1944, Morgenthau’s meeting with Roosevelt on 16 January, Executive Order of 22 January 1944; the Board’s own estimate of ‘tens of thousands’ of lives saved.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-19",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "The United States and the Holocaust: Why Auschwitz was not Bombed",
+      "publisher": "Holocaust Encyclopedia",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/en/article/the-united-states-and-the-holocaust-why-auschwitz-was-not-bombed",
+      "note": "Requests of summer and autumn 1944; McCloy’s refusals of 14 August and 18 November 1944 and the reasons given.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-20",
+      "type": "document",
+      "author": "Franklin D. Roosevelt",
+      "title": "Executive Order 9066, 19 February 1942",
+      "publisher": "National Archives, Milestone Documents",
+      "year": "1942",
+      "url": "https://www.archives.gov/milestone-documents/executive-order-9066",
+      "note": "Text of the order and figures for the removal (about 120,000 people, nearly 70,000 of them US citizens).",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-21",
+      "type": "web",
+      "author": "Densho Encyclopedia",
+      "title": "Personal Justice Denied (book)",
+      "publisher": "Densho",
+      "year": "",
+      "url": "https://encyclopedia.densho.org/Personal_Justice_Denied_(book)/",
+      "note": "The 1983 report of the Commission on Wartime Relocation and Internment of Civilians: removal ‘not justified by military necessity’, caused by ‘race prejudice, war hysteria, and a failure of political leadership’.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-22",
+      "type": "document",
+      "author": "Franklin D. Roosevelt, Winston S. Churchill and İsmet İnönü",
+      "title": "Communiqué on a Meeting with Churchill and the President of Turkey, Cairo, December 1943",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1943",
+      "url": "https://www.presidency.ucsb.edu/documents/communique-meeting-with-churchill-and-the-president-turkey",
+      "note": "The three leaders met in Cairo on 4, 5 and 6 December 1943.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-23",
+      "type": "document",
+      "author": "The White House",
+      "title": "Announcement of Lend-Lease for Turkey, 3 December 1941",
+      "publisher": "The American Presidency Project, University of California, Santa Barbara",
+      "year": "1941",
+      "url": "https://presidency.ucsb.edu/documents/announcement-lend-lease-for-turkey",
+      "note": "The President had found ‘the defense of Turkey vital to the defense of the United States’ (his letter to Stettinius of 7 November 1941 is in FRUS 1941, vol. III; an earlier finding dates from 23 March 1941).",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-24",
+      "type": "article",
+      "author": "Yuluğ Tekin Kurat",
+      "title": "Kahire Konferansı Tutanakları (4–7 Aralık 1943) ve Türkiye’yi Savaşa Sokma Girişimleri",
+      "publisher": "Belleten (Türk Tarih Kurumu)",
+      "year": "",
+      "url": "https://www.belleten.gov.tr/ozet/1784/tur",
+      "note": "Turkish study of the Cairo minutes, based on British archives; the Allied pressure on İnönü at its height.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-25",
+      "type": "web",
+      "author": "Atomic Heritage Foundation / National Museum of Nuclear Science & History",
+      "title": "The Einstein-Szilard Letter – 1939",
+      "publisher": "Nuclear Museum (ahf.nuclearmuseum.org)",
+      "year": "",
+      "url": "https://ahf.nuclearmuseum.org/ahf/history/einstein-szilard-letter-1939/",
+      "note": "Letter dated 2 August 1939; delivered by Alexander Sachs on 11 October 1939; Roosevelt’s reply to Sachs; first meeting of the Advisory Committee on Uranium on 21 October.",
+      "checked": true
+    },
+    {
+      "id": "roosevelt-26",
+      "type": "book",
+      "author": "James MacGregor Burns",
+      "title": "Roosevelt: The Soldier of Freedom",
+      "publisher": "Harcourt Brace Jovanovich",
+      "year": "1970",
+      "url": "",
+      "note": "Second volume of Burns’s life (after Roosevelt: The Lion and the Fox, 1956); Pulitzer Prize.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-27",
+      "type": "book",
+      "author": "Doris Kearns Goodwin",
+      "title": "No Ordinary Time: Franklin and Eleanor Roosevelt: The Home Front in World War II",
+      "publisher": "Simon & Schuster",
+      "year": "1994",
+      "url": "",
+      "note": "The Roosevelts and the American home front; Pulitzer Prize for History.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-28",
+      "type": "book",
+      "author": "David M. Kennedy",
+      "title": "Freedom from Fear: The American People in Depression and War, 1929–1945",
+      "publisher": "Oxford University Press",
+      "year": "1999",
+      "url": "",
+      "note": "Standard history of the New Deal and the war years; Pulitzer Prize for History.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-29",
+      "type": "book",
+      "author": "Warren F. Kimball",
+      "title": "The Juggler: Franklin Roosevelt as Wartime Statesman",
+      "publisher": "Princeton University Press",
+      "year": "1991",
+      "url": "",
+      "note": "Essays on Roosevelt’s war aims and diplomacy.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-30",
+      "type": "book",
+      "author": "Robert Dallek",
+      "title": "Franklin D. Roosevelt and American Foreign Policy, 1932–1945",
+      "publisher": "Oxford University Press",
+      "year": "1979",
+      "url": "",
+      "note": "Standard study of his foreign policy; Bancroft Prize.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-31",
+      "type": "book",
+      "author": "Richard Breitman and Allan J. Lichtman",
+      "title": "FDR and the Jews",
+      "publisher": "Belknap Press of Harvard University Press",
+      "year": "2013",
+      "url": "",
+      "note": "Roosevelt’s record on refugees and rescue, phase by phase.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-32",
+      "type": "book",
+      "author": "David S. Wyman",
+      "title": "The Abandonment of the Jews: America and the Holocaust, 1941–1945",
+      "publisher": "Pantheon Books",
+      "year": "1984",
+      "url": "",
+      "note": "The classic critical account of American policy.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-33",
+      "type": "book",
+      "author": "Jean Edward Smith",
+      "title": "FDR",
+      "publisher": "Random House",
+      "year": "2007",
+      "url": "",
+      "note": "Full one-volume life.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-34",
+      "type": "book",
+      "author": "Greg Robinson",
+      "title": "By Order of the President: FDR and the Internment of Japanese Americans",
+      "publisher": "Harvard University Press",
+      "year": "2001",
+      "url": "",
+      "note": "Roosevelt’s personal role in the removal and confinement of Japanese Americans.",
+      "checked": false
+    },
+    {
+      "id": "roosevelt-35",
+      "type": "book",
+      "author": "Roberta Wohlstetter",
+      "title": "Pearl Harbor: Warning and Decision",
+      "publisher": "Stanford University Press",
+      "year": "1962",
+      "url": "",
+      "note": "Classic study of why the warnings were missed: signals lost in ‘noise’.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Franklin D. Roosevelt",
+    "fullName": "Franklin Delano Roosevelt",
+    "role": "32nd President of the United States, 1933–1945",
+    "nation": "United States",
+    "bornPlace": "Hyde Park, New York, United States",
+    "diedPlace": "Warm Springs, Georgia, United States",
+    "deathNote": "Died of a massive cerebral haemorrhage (a stroke) at his cottage in Warm Springs, the ‘Little White House’, less than four weeks before Germany surrendered.",
+    "summary": "Franklin D. Roosevelt led the United States through the two great crises of his century: the Great Depression and the Second World War. Elected four times, more often than any other president, he answered mass unemployment with the New Deal and then turned American industry into what he called the ‘arsenal of democracy’ for Britain, the Soviet Union and the other Allies. With Churchill and Stalin he shaped the strategy of the war and the plans for the peace, from the Atlantic Charter to the United Nations. His record also includes the internment of about 120,000 Japanese Americans and a refugee policy that, for most of the war, did little to save Europe’s Jews. Unable to walk unaided since an illness in 1921, he hid his disability, and later his failing heart, from the public, and died on 12 April 1945, weeks before victory in Europe.",
+    "facts": [
+      [
+        "Office",
+        "32nd President of the United States, 4 March 1933 – 12 April 1945"
+      ],
+      [
+        "Earlier offices",
+        "New York State Senator, 1911–1913; Assistant Secretary of the Navy, 1913–1920; Governor of New York, 1929–1932"
+      ],
+      [
+        "Party",
+        "Democratic"
+      ],
+      [
+        "Elections won",
+        "1932, 1936, 1940 and 1944 – the only president elected four times"
+      ],
+      [
+        "Married",
+        "Eleanor Roosevelt, 17 March 1905; six children, five of whom survived infancy"
+      ],
+      [
+        "Education",
+        "Groton School; Harvard (BA, 1903); Columbia Law School (passed the bar in 1907, no degree)"
+      ],
+      [
+        "Health",
+        "Paralytic illness from August 1921, diagnosed as polio; never walked unaided again. Heart failure diagnosed in March 1944"
+      ],
+      [
+        "Vice presidents",
+        "John Nance Garner (1933–1941), Henry A. Wallace (1941–1945), Harry S. Truman (1945)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "An only son at Hyde Park",
+        "paragraphs": [
+          "Franklin Delano Roosevelt was born on 30 January 1882 at Springwood, the family estate at Hyde Park on the Hudson River, about 130 kilometres north of New York City. His father, James Roosevelt, was a wealthy landowner and railway investor of 53. His mother, Sara Delano, was 27, and Franklin was her only child. She adored and guarded him all her life and kept a strong hold on the family money. He also had a much older half-brother, James, from his father’s first marriage.",
+          "He grew up among horses, boats and books, taught at home by governesses and tutors. Almost every year the family travelled to Europe, where the boy picked up German and French. He began collecting stamps as a child and kept the hobby as president.",
+          "At 14 he went to Groton School in Massachusetts (1896–1900). Its headmaster, Endicott Peabody, taught the sons of rich families that privilege brought a duty to serve. At Harvard Roosevelt finished his degree in three years and stayed a fourth to run the student newspaper, The Harvard Crimson. His father died in December 1900, during his first year.",
+          "His model was his distant cousin Theodore Roosevelt, who became President in 1901. Franklin would later climb the same ladder: state legislature, Assistant Secretary of the Navy, Governor of New York, White House. He studied at Columbia Law School from 1904, passed the New York bar examination in 1907, left without taking a degree and joined a Wall Street law firm. He found the law dull. His real ambition was politics."
+        ]
+      },
+      {
+        "heading": "Franklin and Eleanor",
+        "paragraphs": [
+          "On 17 March 1905, in New York City, Franklin married Anna Eleanor Roosevelt, his fifth cousin once removed. Her uncle, President Theodore Roosevelt, gave the bride away. Eleanor had lost both parents as a child and grew up shy and serious; before her marriage she had taught poor immigrant children at a settlement house on the Lower East Side. They had six children between 1906 and 1916. One son, the first Franklin Jr., died in infancy in 1909.",
+          "In September 1918 Eleanor found letters showing that her husband was having an affair with her social secretary, Lucy Mercer. She offered him a divorce. He refused: a divorce would have ended his political career, and, according to family accounts, his mother threatened to cut off his money. He promised not to see Lucy again. From then on Franklin and Eleanor were partners in public life more than husband and wife.",
+          "Eleanor built a career of her own. In the 1920s she worked in the League of Women Voters, the Women’s Trade Union League and the Democratic Party, partly to keep her husband’s name alive after his illness. As First Lady (1933–1945) she held press conferences for women reporters only, wrote a daily newspaper column called ‘My Day’ and travelled the country as his eyes and ears. She pressed him, often harder than he liked, on civil rights, refugees and the place of women in the war economy. In 1939, when the Daughters of the American Revolution refused to let the Black singer Marian Anderson perform in their hall in Washington, she resigned from the organisation, and Anderson sang at the Lincoln Memorial instead."
+        ]
+      },
+      {
+        "heading": "Albany, the Navy and a lost election",
+        "paragraphs": [
+          "In 1910 Roosevelt won a seat in the New York State Senate for a rural district that usually voted Republican, touring it in an open car. In Albany, the state capital, he made his name by leading a revolt against Tammany Hall, the Democratic machine that ran New York City. There he also met Louis Howe, a small, chain-smoking journalist who became his political adviser for the next twenty-five years.",
+          "In March 1913 President Woodrow Wilson appointed him Assistant Secretary of the Navy, the post Theodore Roosevelt had once held. For seven years, under Secretary Josephus Daniels, he dealt with the navy yards, contracts and labour relations, and pressed for a bigger fleet. In the summer of 1918 he toured the battlefields of France; he caught influenza on the voyage home and arrived with double pneumonia. These years taught him how the armed forces worked and gave him a lifelong love of the navy.",
+          "In 1920 the Democrats chose the 38-year-old Roosevelt as running mate for James M. Cox. He campaigned across the country, but Americans were tired of Wilson, of war and of arguments about the League of Nations, and the Republicans Warren G. Harding and Calvin Coolidge won a landslide. The defeat did him little harm. He was young, well known and well connected."
+        ]
+      },
+      {
+        "heading": "August 1921: paralysis",
+        "paragraphs": [
+          "In August 1921, on holiday at the family’s summer house on Campobello Island in New Brunswick, Canada, Roosevelt fell ill after a day of sailing and swimming. Within days he could not stand. Doctors diagnosed poliomyelitis, or polio, a virus that attacks the nerves that control the muscles; it was then called infantile paralysis. He was 39, and he never again walked without help.",
+          "In 2003 a team of medical researchers led by Armond Goldman re-examined the record and suggested that Guillain–Barré syndrome, a disorder in which the body’s immune system attacks the nerves, fitted his symptoms better. They pointed to his age, the paralysis that spread evenly on both sides of the body, weakness in the face and problems with bladder and bowels. They judged Guillain–Barré more likely than polio, by about 51 to 39 per cent, but said that without laboratory tests no one can be sure, and some polio experts rejected the idea. It remains a hypothesis. For Roosevelt the result was the same.",
+          "For seven years he worked to recover. He exercised for hours and learned to ‘walk’ short distances in heavy steel braces, gripping a cane and the arm of a son or an aide, so that audiences would not see him as an invalid. In 1926 he bought a run-down spa at Warm Springs, Georgia, whose warm mineral water eased his legs, and turned it into a treatment centre for polio patients. From this grew the National Foundation for Infantile Paralysis (1938), better known as the March of Dimes, which later paid for the research that produced the Salk vaccine. Many who knew him believed that illness deepened him: a privileged young man learned patience and came to understand people who suffered.",
+          "Eleanor and Louis Howe kept his name alive in politics. In 1924 he returned to the national stage, moving on crutches to the podium of the Democratic convention to nominate Al Smith, whom he called the ‘Happy Warrior’. In 1928, at Smith’s urging, he ran for Governor of New York and won narrowly, even as Smith lost the presidential election. As governor (1929–1932) he faced the start of the Great Depression after the stock-market crash of October 1929. In 1931 he created the first state agency in the country to give relief to the unemployed, run by a social worker, Harry Hopkins, who would become his closest wartime adviser. In 1930 he was re-elected by a record margin."
+        ]
+      },
+      {
+        "heading": "The Depression and the New Deal (1932–1938)",
+        "paragraphs": [
+          "By 1932 about a quarter of American workers had no job, thousands of banks had failed and farm prices had collapsed. Roosevelt won the Democratic nomination in Chicago and broke with tradition by flying there to accept it in person, promising the American people a new deal – the phrase that gave his programme its name. In November he defeated President Herbert Hoover by 472 electoral votes to 59. In the four months before he took office the banking system fell apart, and in February 1933 he narrowly escaped an assassin in Miami whose bullets killed the mayor of Chicago, Anton Cermak.",
+          "On 4 March 1933 he told a frightened nation that ‘the only thing we have to fear is fear itself’. He closed all the banks, had Congress pass an emergency banking law within days, and on 12 March explained the crisis on the radio in the first of about thirty ‘fireside chats’: calm, plain talks that millions of families heard at home. When the sound banks reopened, people brought their savings back.",
+          "In the ‘Hundred Days’ that followed, and in a second wave of laws in 1935, the New Deal took shape. The Civilian Conservation Corps put some three million young men to work in forests and parks over its lifetime. The Tennessee Valley Authority built dams that brought electricity to one of the poorest regions of the country. Bank deposits were insured and the stock market was regulated. The Works Progress Administration employed about 8.5 million people over eight years, building roads, schools and airports. The Social Security Act of 1935 created old-age pensions and unemployment insurance, and the Wagner Act protected the right of workers to join trade unions.",
+          "The New Deal did not end the Depression. Unemployment fell from about 25 per cent in 1933 to around 14 per cent in 1937, rose again in the recession of 1937–38 and disappeared only with war production. Many programmes treated Black Americans unfairly, and Roosevelt would not back a federal law against lynching for fear of losing the Southern Democrats in Congress. His 1937 plan to add up to six judges to the Supreme Court, which had struck down several New Deal laws, was condemned as ‘court-packing’ and failed. Yet he had restored confidence in American democracy, built a welfare state in American form and, in 1936, won re-election by 523 electoral votes to 8."
+        ]
+      },
+      {
+        "heading": "Good neighbour, reluctant neutral",
+        "paragraphs": [
+          "Abroad, Roosevelt began with the Americas. Under his Good Neighbor policy the United States promised at the Montevideo conference of 1933 not to intervene in the affairs of other American states. It withdrew its marines from Haiti in 1934, gave up its treaty right to intervene in Cuba and did not use force when Mexico nationalised foreign oil companies in 1938. The policy won friends and, as the danger grew, helped to keep the Western Hemisphere united against Germany, Italy and Japan.",
+          "Elsewhere he was boxed in. Most Americans believed that entering the First World War had been a mistake, and Congress passed a series of Neutrality Acts (1935, 1936, 1937) that banned the sale of arms, and then loans, to every country at war, whether aggressor or victim. Roosevelt signed them, sometimes with misgivings. At Chautauqua, New York, in August 1936 he described what he had seen in France in 1918 and said simply: ‘I hate war.’",
+          "As Japan invaded China in 1937 and Germany and Italy intervened in the Spanish Civil War, he tested the public mood. In Chicago on 5 October 1937 he compared the spread of lawlessness to an epidemic and suggested that peaceful nations should ‘quarantine’ the aggressors. Isolationist newspapers and politicians attacked the speech, and he quickly backed away without offering a plan. When Japanese aircraft sank the American gunboat Panay on the Yangtze River in December 1937, he accepted Tokyo’s apology. In January 1938 the House of Representatives only narrowly blocked the Ludlow Amendment, which would have required a national referendum before Congress could declare war, except in case of invasion."
+        ]
+      },
+      {
+        "heading": "Refugees: Évian and the St. Louis",
+        "paragraphs": [
+          "After Germany annexed Austria in March 1938, Roosevelt called an international conference on refugees from Nazi persecution. Delegates from 32 countries met at Évian-les-Bains in France from 6 to 15 July 1938. He sent Myron C. Taylor, a businessman and friend, rather than a member of his cabinet. One delegation after another explained why it could not take more refugees. The United States agreed only to fill its existing quota for Germany and Austria, and only the Dominican Republic offered to accept more.",
+          "After the Kristallnacht pogrom of November 1938, Roosevelt recalled the American ambassador from Berlin and allowed some 12,000 to 15,000 Germans and Austrians already in the United States on visitors’ visas to stay. But he did not ask Congress to change the immigration laws, which set strict national quotas and which most Americans, in the hard years of the Depression, wanted to keep. He gave no public support to the Wagner–Rogers bill of 1939, which would have admitted 20,000 refugee children outside the quota; it died in Congress.",
+          "In May 1939 the German liner St. Louis sailed from Hamburg for Havana with 937 passengers, almost all of them Jews fleeing the Reich. Cuba let only 28 of them land. Passengers cabled the White House for help but received no answer, and the United States made no exception to its quotas. The ship returned to Europe, where Britain, France, Belgium and the Netherlands took the passengers in. When Germany overran Western Europe in 1940, many were trapped again: the United States Holocaust Memorial Museum counts 254 of the St. Louis passengers among those murdered in the Holocaust.",
+          "American consuls also applied the visa rules harshly. Between 1933 and 1937 most places in the German quota went unused; only in the year to June 1939, after Kristallnacht, was it filled for the first time. From 1940 Assistant Secretary of State Breckinridge Long deliberately slowed the issue of visas, citing the danger of spies among the refugees. How much of this was Roosevelt’s own responsibility is one of the sharpest debates about him (see below)."
+        ]
+      },
+      {
+        "heading": "Neutral, but not neutral in thought (1939–1940)",
+        "paragraphs": [
+          "When Germany invaded Poland, Roosevelt told Americans by radio on 3 September 1939 that the nation would remain neutral, but that he could not ask every American to remain neutral in thought as well. He called Congress back into session, and on 4 November he signed a new Neutrality Act that lifted the arms embargo: Britain and France could now buy weapons, provided that they paid cash and carried them away in their own ships.",
+          "Meanwhile a letter had been waiting for him. Dated 2 August 1939 and signed by Albert Einstein, it had been drafted with the Hungarian-born physicist Leo Szilárd. It warned that a chain reaction in uranium could make possible bombs of enormous power, and that Germany might already be working on such a weapon. The economist Alexander Sachs brought it to the President on 11 October. According to Sachs, Roosevelt summed it up: ‘Alex, what you are after is to see that the Nazis don’t blow us up.’ He set up an Advisory Committee on Uranium, which first met on 21 October. It was a small, slow start.",
+          "The fall of France in June 1940 changed American opinion. Roosevelt asked Congress for 50,000 military aircraft a year, brought two leading Republicans, Henry Stimson and Frank Knox, into his cabinet as Secretaries of War and of the Navy, and signed the Two-Ocean Navy Act. In July the Democrats nominated him for a third term, breaking the tradition, set by George Washington, that presidents served no more than two. On 2 September he agreed to give Britain 50 old destroyers in exchange for long leases on bases from Newfoundland to British Guiana. He did it by executive agreement, without a vote in Congress. Two weeks later he signed the first peacetime draft in American history.",
+          "The Republican candidate, Wendell Willkie, also favoured aid to Britain, but as the race tightened he accused Roosevelt of leading the country towards war. In Boston on 30 October Roosevelt promised American parents that their sons were ‘not going to be sent into any foreign wars’, leaving out the reservation in his party’s platform for the case of an attack. On 5 November he won by 449 electoral votes to 82."
+        ]
+      },
+      {
+        "heading": "1941: the arsenal of democracy",
+        "paragraphs": [
+          "In December 1940 Churchill told him that Britain could no longer pay for American weapons. Roosevelt’s answer was Lend-Lease. He explained it to reporters as lending a neighbour a garden hose when his house is on fire, and on 29 December 1940, in a fireside chat, he told Americans: ‘We must be the great arsenal of democracy.’ On 6 January 1941 he set out his aims in his message to Congress: a world founded on four freedoms – freedom of speech and expression, freedom of worship, freedom from want and freedom from fear.",
+          "After two months of debate Congress passed the Lend-Lease Act, and he signed it on 11 March 1941. It allowed the President to lend, lease or give weapons and supplies to any country whose defence he found vital to the defence of the United States. By the end of the war about 50 billion dollars’ worth of aid had been sent, most of it to Britain and, from late 1941, to the Soviet Union. Turkey was included too: Roosevelt first found its defence vital in March 1941, and in November he ordered that its needs be met directly under Lend-Lease, a decision announced on 3 December.",
+          "Secret talks between American and British staff officers in early 1941 agreed that if the United States had to fight both Germany and Japan, Germany would be defeated first, because it was the stronger and more dangerous enemy. Through 1941 Roosevelt moved step by step towards war in the Atlantic. American forces took over the defence of Greenland and, in July, of Iceland, and American warships began to escort convoys part of the way across the ocean. In August he met Churchill aboard warships in Placentia Bay, Newfoundland. Their joint declaration of 14 August, the Atlantic Charter, promised a post-war world without conquests, with self-government restored to peoples who had lost it, and with freedom from fear and want.",
+          "After a U-boat fired torpedoes at the destroyer Greer on 4 September, Roosevelt ordered the navy to attack German and Italian submarines on sight in the waters he declared vital to American defence. He did not tell the public that the Greer had been tracking the U-boat and reporting its position to a British aircraft. In October a torpedo killed eleven sailors on the destroyer Kearny, and the Reuben James was sunk with about a hundred of her crew. It was an undeclared naval war. Historians still argue about how far he misled the country in order to lead it; most agree that he wanted Britain and the Soviet Union to survive at almost any cost, and doubted that Congress would vote for war.",
+          "Towards Japan he used economic pressure. After Japanese troops moved into southern Indochina in July 1941, he froze Japanese assets in the United States; together with British and Dutch measures, this cut Japan off from oil. Talks in Washington continued through the autumn, but neither side would give way over China."
+        ]
+      },
+      {
+        "heading": "Pearl Harbor and a global war",
+        "paragraphs": [
+          "On Sunday 7 December 1941 Japanese carrier aircraft attacked the American Pacific Fleet at Pearl Harbor in Hawaii, killing some 2,400 Americans. The next day Roosevelt went before Congress: ‘Yesterday, December 7th, 1941 – a date which will live in infamy – the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.’ Congress declared war that afternoon, with a single vote against. On 11 December Germany and Italy declared war on the United States. Hitler had solved Roosevelt’s greatest political problem: America was now at war with Germany too.",
+          "Churchill hurried to Washington for the Arcadia Conference (December 1941 – January 1942). The two leaders confirmed the principle of ‘Germany First’, created the Combined Chiefs of Staff to direct the Anglo-American war, and on 1 January 1942 signed, with the Soviet Union, China and 22 other nations, the Declaration by United Nations – a name Roosevelt had chosen. He then set production targets that his own officials thought impossible, such as 60,000 aircraft in 1942. In 1944 American factories built about 96,000 aircraft.",
+          "As commander-in-chief Roosevelt relied on General George C. Marshall, Admiral Ernest King and Harry Hopkins, his personal envoy, who lived in the White House. He left operations to the generals but made the great political and strategic choices himself. In July 1942, against the advice of Marshall and King, who wanted to concentrate on a landing in France, he decided that American troops must fight the Germans that year, and chose the invasion of French North Africa, Operation Torch, which began on 8 November.",
+          "He also set the atomic bomb in motion. In October 1941 he approved a full investigation, in 1942 the work was handed to the army under General Leslie Groves, and at the end of that year he approved the building of full-scale plants: the Manhattan Project. It cost about two billion dollars and at its peak employed some 130,000 people, yet it was hidden from almost all of Congress. In the Quebec Agreement of August 1943 he and Churchill agreed to pool their work and never to use the weapon against each other; at Hyde Park in September 1944 they agreed in secret that it might be used against Japan. Harry Truman learned of the project only after Roosevelt’s death."
+        ]
+      },
+      {
+        "heading": "Executive Order 9066",
+        "paragraphs": [
+          "After Pearl Harbor, fear and old racial prejudice turned against the roughly 120,000 people of Japanese descent who lived on the West Coast. Newspapers, politicians and farm groups demanded their removal, and the army commander on the coast, General John L. DeWitt, claimed that their loyalty could not be judged. The FBI and Attorney General Francis Biddle saw no need for mass removal. Roosevelt sided with the War Department.",
+          "On 19 February 1942 he signed Executive Order 9066, which allowed military commanders to exclude anyone they chose from areas they declared military zones. The order named no group, but it was used against one. Families were given days to sell or abandon their homes, farms and businesses, held first in racetracks and fairgrounds and then sent to ten camps, surrounded by barbed wire and guard towers, in deserts and remote areas of the interior. More than half of them, by some counts two-thirds, were American citizens born in the United States. In Hawaii, where people of Japanese descent made up more than a third of the population, there was no mass removal.",
+          "By the spring of 1944 members of his own cabinet advised that the exclusion was no longer needed. Documents studied by the historian Greg Robinson show that Roosevelt put off a decision until after the November election. The exclusion was lifted in December 1944, the day before the Supreme Court ruled, in the Endo case, that loyal citizens could not be held; the same day the Court upheld the original removal in Korematsu v. United States. Meanwhile thousands of young Japanese Americans served in the army, and the 442nd Regimental Combat Team became one of the most decorated American units for its size.",
+          "In 1983 a federal commission concluded that the removal had not been justified by military necessity and had been caused by ‘race prejudice, war hysteria, and a failure of political leadership’. In 1988 Congress apologised and paid 20,000 dollars to each surviving internee. Historians of every school now regard the order that bore Roosevelt’s signature as one of the worst violations of civil liberties in American history."
+        ]
+      },
+      {
+        "heading": "Casablanca, Tehran and Cairo (1943)",
+        "paragraphs": [
+          "In January 1943 Roosevelt flew across the Atlantic to meet Churchill at Casablanca in Morocco – the first American president to travel by air while in office. They agreed to invade Sicily once North Africa was won and to step up the bombing of Germany. At the closing press conference on 24 January Roosevelt announced that the Allies would demand the ‘unconditional surrender’ of Germany, Italy and Japan, recalling the nickname of the Civil War general Ulysses S. Grant. This, he said, did not mean the destruction of their peoples, but of the philosophies of conquest that ruled them.",
+          "The formula reassured Stalin, whose armies were then destroying the Germans at Stalingrad, that the Western Allies would not make a separate peace. It was also meant to avoid a repeat of 1918, after which many Germans claimed that their army had never really been defeated. Critics then and later argued that it stiffened enemy resistance and handed Goebbels a propaganda gift; many historians doubt that it lengthened the war much.",
+          "In November 1943 he travelled again: first to Cairo, where he and Churchill met the Chinese leader Chiang Kai-shek and promised that Japan would be stripped of the lands it had seized; then to Tehran, where he met Stalin for the first time (28 November – 1 December). He stayed in the Soviet embassy compound, tried hard to win Stalin’s trust and sometimes sided with him against Churchill. The three agreed that the Anglo-American landing in France would take place in May 1944, and Stalin promised to join the war against Japan once Germany was beaten. Privately, Roosevelt told Stalin that he could not take part in decisions on Poland’s borders before the 1944 election, because of the millions of Polish-American voters.",
+          "On the way home Roosevelt and Churchill met the Turkish President, İsmet İnönü, in Cairo on 4–6 December 1943. The Allies wanted Turkey to enter the war early in 1944, or at least to open its airfields to Allied aircraft. Churchill did most of the pressing; Roosevelt took a gentler line, and his generals were wary of any operation in the Aegean that might take resources from the landing in France. İnönü did not refuse, but asked first for large deliveries of modern weapons and for protection against German air attack, and no date was fixed. Turkey broke off relations with Germany only in August 1944 and declared war in February 1945, in time to join the founding conference of the United Nations. On 7 December, in Tunis, Roosevelt told General Eisenhower that he would command the invasion of Europe."
+        ]
+      },
+      {
+        "heading": "The Holocaust and the War Refugee Board",
+        "paragraphs": [
+          "By the end of 1942 the American government knew that Germany was systematically murdering the Jews of Europe. In August 1942 a message from Gerhart Riegner of the World Jewish Congress in Geneva reported the plan, and on 17 December the United States, Britain, the Soviet Union and other Allies publicly condemned the extermination and promised punishment. In July 1943 Roosevelt received Jan Karski, a courier of the Polish underground who had been inside the Warsaw Ghetto and a camp, and heard his eyewitness account.",
+          "Yet for more than a year rescue was not a priority. The official line was that the best way to save the Jews was to win the war quickly. An Anglo-American conference on refugees in Bermuda in April 1943 achieved almost nothing, and officials in the State Department delayed and even suppressed reports of the killings. In January 1944 lawyers at the Treasury, under Secretary Henry Morgenthau Jr., gave him a report accusing the government of acquiescing in the murder of the Jews. Morgenthau took the case to Roosevelt on 16 January, and on 22 January the President created the War Refugee Board by Executive Order 9417.",
+          "The Board worked with neutral governments, Jewish organisations and the Red Cross, paid for rescue operations and supported the mission of the Swedish diplomat Raoul Wallenberg in Budapest. In March 1944, as Germany occupied Hungary, Roosevelt issued his strongest public warning that all who took part in deporting Jews would be punished. That summer 982 refugees were brought from Italy to a shelter at Fort Ontario, in Oswego, New York, outside the quotas. The Board’s own final report estimated that it had helped to save tens of thousands of lives, while admitting that exact numbers were impossible.",
+          "In the summer and autumn of 1944 Jewish organisations and the Board itself passed on requests to bomb the gas chambers at Auschwitz-Birkenau or the railways leading to them. The War Department, through Assistant Secretary John J. McCloy, refused: it said the aircraft were needed elsewhere and the effect would be doubtful. Yet in those same months American bombers attacked the synthetic-fuel works at Monowitz, part of the Auschwitz complex, a few kilometres away. Whether Roosevelt ever saw these requests, and whether bombing could have saved lives, is still debated."
+        ]
+      },
+      {
+        "heading": "1944: D-Day and a fourth term",
+        "paragraphs": [
+          "On the evening of 6 June 1944, as Allied troops fought their way ashore in Normandy, Roosevelt led the nation in a prayer he had written with his daughter Anna and her husband, John Boettiger. It began: ‘Almighty God: Our sons, pride of our Nation, this day have set upon a mighty endeavor…’. The text had been published in advance so that families could pray with him.",
+          "The man reading the prayer was seriously ill. In late March 1944, after Anna insisted, a young navy cardiologist, Dr Howard Bruenn, examined him and found very high blood pressure and heart failure: his heart was enlarged and no longer pumping properly. Bruenn prescribed digitalis, rest and less smoking. The President’s own physician, Admiral Ross McIntire, told the public that he was in good health for a man of his age. Roosevelt asked few questions about his condition. In April and May he rested for a month on a friend’s estate in South Carolina.",
+          "In July the Democrats nominated him for a fourth term. Party leaders, aware of his health and wary of the left-wing Vice President, Henry Wallace, made Senator Harry S. Truman of Missouri his running mate. Against the Republican candidate, Governor Thomas E. Dewey of New York, Roosevelt campaigned with vigour in the autumn. He mocked Republican attacks on his dog Fala, and in October he rode through New York City for four hours in an open car in cold rain to show that he was fit. On 7 November he won by 432 electoral votes to 99.",
+          "The cover-up raises questions that historians still argue about. Truman, who would succeed him, met him alone only a few times and was told nothing about the atomic bomb. The decision to run again was legal, and the voters chose him, but he did not tell them how ill he was."
+        ]
+      },
+      {
+        "heading": "Yalta and Warm Springs (1945)",
+        "paragraphs": [
+          "Roosevelt took the oath for the fourth time on 20 January 1945 in a short ceremony at the White House. Two days later he set off for the Crimea, and at Yalta, from 4 to 11 February, he met Churchill and Stalin for the last time.",
+          "He came with clear priorities. The first was the United Nations: Stalin accepted the voting rules for the Security Council and a founding conference in San Francisco in April. The second was Japan: in a secret agreement Stalin promised to enter the war against Japan two or three months after Germany’s defeat, in return for southern Sakhalin, the Kuril Islands and rights in Manchuria – concessions made at China’s expense without consulting Chiang Kai-shek. Germany would be divided into zones of occupation, with one for France. On Poland, the Allies accepted a new eastern border roughly along the Curzon Line, promised Poland German land in the west, and agreed that the communist-led government installed by Moscow would be enlarged with democratic leaders from inside Poland and abroad and would hold free elections. A Declaration on Liberated Europe promised free elections across the continent.",
+          "His physical decline was plain to everyone at Yalta. Churchill’s doctor, Lord Moran, wrote in his diary that the President looked a very sick man and gave him only a few months to live. Yet American officials at the table, including Bruenn and the Secretary of State, Edward Stettinius, later insisted that he followed the talks and argued his case. On 1 March he reported to Congress sitting down and, for once, spoke openly about the weight of the steel braces on his legs.",
+          "Within weeks Stalin was breaking the Yalta promises in Poland and Romania, and Roosevelt sent him sharp protests. At the end of March he went to Warm Springs to rest. On 12 April 1945, while sitting for a portrait by the painter Elizabeth Shoumatoff, he complained of a terrible headache and lost consciousness. He died at 3.35 p.m. of a massive cerebral haemorrhage, aged 63. Lucy Mercer Rutherfurd, whom he had continued to see, was in the room; Eleanor was in Washington. Harry Truman was sworn in that evening. Millions of Americans, many of whom had known no other president as adults, lined the railway as a train carried his body north. He was buried in the rose garden at Hyde Park on 15 April."
+        ]
+      },
+      {
+        "heading": "After Roosevelt",
+        "paragraphs": [
+          "The United Nations conference opened in San Francisco on 25 April 1945, thirteen days after his death, and the Charter was signed on 26 June. Germany’s surrender came into force on 8 May, less than a month after he died. Japan surrendered in August, after the atomic bombs whose development he had begun and the Soviet entry into the war that he had bargained for at Yalta. Eleanor Roosevelt became one of the first American delegates to the United Nations and chaired the commission that drafted the Universal Declaration of Human Rights, adopted in December 1948, whose language echoes the Four Freedoms.",
+          "His long presidency changed the rules of American politics. In 1947 Congress, now led by Republicans, proposed the 22nd Amendment to the Constitution, which limits a president to two elected terms; it was ratified in 1951. Many of his creations – Social Security, insured bank deposits, the minimum wage – are still in place. The wartime alliance he led became the core of the post-war Western order, and the arguments about his choices began almost at once: in the early Cold War, his opponents accused him of having handed Eastern Europe to Stalin at Yalta."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1933-03-04",
+        "month": "prologue",
+        "text": "Inaugurated as the 32nd President in the depths of the Depression; tells Americans that ‘the only thing we have to fear is fear itself’."
+      },
+      {
+        "date": "1935-08-31",
+        "month": "prologue",
+        "text": "Signs the first Neutrality Act, which bans the sale of arms to all countries at war, aggressors and victims alike."
+      },
+      {
+        "date": "1937-10-05",
+        "month": "prologue",
+        "text": "In the Quarantine speech in Chicago he suggests that peaceful nations should isolate aggressors; the hostile reaction makes him retreat."
+      },
+      {
+        "date": "1938-07-06",
+        "month": "prologue",
+        "text": "The refugee conference he called opens at Évian; of 32 countries, only the Dominican Republic offers to take in more refugees."
+      },
+      {
+        "date": "1939-06",
+        "month": "prologue",
+        "text": "The liner St. Louis, carrying 937 refugees from Germany, is refused entry by Cuba; appeals to the White House go unanswered and the ship returns to Europe."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "In a fireside chat after the outbreak of war in Europe, he declares that the United States will remain neutral."
+      },
+      {
+        "date": "1939-10-11",
+        "month": "1939-10",
+        "text": "Alexander Sachs gives him the Einstein–Szilárd letter on the danger of an atomic bomb; he sets up an Advisory Committee on Uranium."
+      },
+      {
+        "date": "1939-11-04",
+        "month": "1939-11",
+        "text": "Signs the Neutrality Act of 1939: the arms embargo ends, and Britain and France may buy weapons on ‘cash and carry’ terms."
+      },
+      {
+        "date": "1940-07-18",
+        "month": "1940-07",
+        "text": "The Democratic convention in Chicago nominates him for an unprecedented third term."
+      },
+      {
+        "date": "1940-09-02",
+        "month": "1940-09",
+        "text": "Agrees to transfer 50 old destroyers to Britain in exchange for long leases on British bases in the western Atlantic and the Caribbean."
+      },
+      {
+        "date": "1940-09-16",
+        "month": "1940-09",
+        "text": "Signs the Selective Training and Service Act, the first peacetime draft in American history."
+      },
+      {
+        "date": "1940-11-05",
+        "month": "1940-11",
+        "text": "Re-elected for a third term, defeating Wendell Willkie by 449 electoral votes to 82."
+      },
+      {
+        "date": "1940-12-29",
+        "month": "1940-12",
+        "text": "In a fireside chat he tells Americans that the United States must be ‘the great arsenal of democracy’."
+      },
+      {
+        "date": "1941-01-06",
+        "month": "1941-01",
+        "text": "His annual message to Congress asks for aid to the democracies and names the Four Freedoms."
+      },
+      {
+        "date": "1941-03-11",
+        "month": "1941-03",
+        "text": "Signs the Lend-Lease Act, allowing him to supply weapons to any country whose defence is vital to the United States."
+      },
+      {
+        "date": "1941-07-26",
+        "month": "1941-07",
+        "text": "Freezes Japanese assets in the United States after Japan’s move into southern Indochina; with British and Dutch measures, this cuts off Japan’s oil."
+      },
+      {
+        "date": "1941-08-14",
+        "month": "1941-08",
+        "text": "The Atlantic Charter, agreed with Churchill at Placentia Bay, Newfoundland (9–12 August), is published."
+      },
+      {
+        "date": "1941-09-11",
+        "month": "1941-09",
+        "text": "After the Greer incident, he orders the navy to attack Axis submarines on sight in waters vital to American defence."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Finds the defence of the Soviet Union, and in a separate letter that of Turkey, vital to the defence of the United States, opening the way to Lend-Lease aid."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Asks Congress to declare war on Japan, calling 7 December ‘a date which will live in infamy’; Congress votes for war the same day."
+      },
+      {
+        "date": "1941-12-22",
+        "month": "1941-12",
+        "text": "The Arcadia Conference with Churchill opens in Washington; the ‘Germany First’ strategy is confirmed."
+      },
+      {
+        "date": "1942-01-01",
+        "month": "1942-01",
+        "text": "With Churchill, the Soviet and Chinese representatives and 22 other nations, signs the Declaration by United Nations."
+      },
+      {
+        "date": "1942-02-19",
+        "month": "1942-02",
+        "text": "Signs Executive Order 9066, which leads to the forced removal and confinement of about 120,000 people of Japanese descent."
+      },
+      {
+        "date": "1942-07-25",
+        "month": "1942-07",
+        "text": "Decides, against the advice of his own military chiefs, on a landing in French North Africa in 1942: Operation Torch."
+      },
+      {
+        "date": "1942-12-28",
+        "month": "1942-12",
+        "text": "Approves the building of full-scale plants for the atomic bomb – the Manhattan Project moves from research to production."
+      },
+      {
+        "date": "1943-01-24",
+        "month": "1943-01",
+        "text": "At the end of the Casablanca Conference he announces that the Allies will demand the unconditional surrender of Germany, Italy and Japan."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "The Tehran Conference opens: Roosevelt meets Stalin for the first time; the landing in France is fixed for May 1944."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "With Churchill, meets the Turkish President İsmet İnönü in Cairo (4–6 December) and presses Turkey to enter the war; no date is agreed."
+      },
+      {
+        "date": "1944-01-22",
+        "month": "1944-01",
+        "text": "Creates the War Refugee Board by Executive Order 9417, after the Treasury exposes the State Department’s obstruction of rescue."
+      },
+      {
+        "date": "1944-03-28",
+        "month": "1944-03",
+        "text": "The cardiologist Howard Bruenn finds that the President has severe high blood pressure and heart failure; the diagnosis is kept from the public."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "On the evening of D-Day he leads the nation by radio in a prayer for the troops landing in Normandy."
+      },
+      {
+        "date": "1944-11-07",
+        "month": "1944-11",
+        "text": "Elected to a fourth term, defeating Thomas E. Dewey by 432 electoral votes to 99; Harry S. Truman becomes Vice President."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "The Yalta Conference opens (4–11 February): agreements on the United Nations, the occupation of Germany, Poland and Soviet entry into the war against Japan."
+      },
+      {
+        "date": "1945-03-01",
+        "month": "1945-03",
+        "text": "Reports to Congress on Yalta, speaking seated and referring openly to the steel braces on his legs."
+      },
+      {
+        "date": "1945-04-12",
+        "month": "1945-04",
+        "text": "Dies of a cerebral haemorrhage at Warm Springs, Georgia; Harry S. Truman is sworn in as President that evening."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself—nameless, unreasoning, unjustified terror which paralyzes needed efforts to convert retreat into advance.",
+        "original": "",
+        "date": "1933-03-04",
+        "context": "First inaugural address at the Capitol in Washington, with a quarter of the workforce unemployed and the banking system collapsing.",
+        "sourceIds": [
+          "roosevelt-01"
+        ]
+      },
+      {
+        "text": "I have seen war. I have seen war on land and sea. I have seen blood running from the wounded. … I have seen cities destroyed. … I have seen children starving. I have seen the agony of mothers and wives. I hate war.",
+        "original": "",
+        "date": "1936-08-14",
+        "context": "Address at Chautauqua, New York, during the 1936 campaign, recalling his visit to the Western Front in 1918.",
+        "sourceIds": [
+          "roosevelt-02"
+        ]
+      },
+      {
+        "text": "It seems to be unfortunately true that the epidemic of world lawlessness is spreading. When an epidemic of physical disease starts to spread, the community approves and joins in a quarantine of the patients in order to protect the health of the community against the spread of the disease.",
+        "original": "",
+        "date": "1937-10-05",
+        "context": "The ‘Quarantine speech’, given in Chicago at the dedication of a bridge, as Japan’s war in China spread.",
+        "sourceIds": [
+          "roosevelt-03"
+        ]
+      },
+      {
+        "text": "I have said this before, but I shall say it again and again and again: Your boys are not going to be sent into any foreign wars.",
+        "original": "",
+        "date": "1940-10-30",
+        "context": "Campaign address in Boston a week before the 1940 election, as his opponent accused him of leading the country into war.",
+        "sourceIds": [
+          "roosevelt-04"
+        ]
+      },
+      {
+        "text": "We must be the great arsenal of democracy. For us this is an emergency as serious as war itself.",
+        "original": "",
+        "date": "1940-12-29",
+        "context": "Fireside chat on national security, broadcast from the White House on the night German bombers set the City of London ablaze.",
+        "sourceIds": [
+          "roosevelt-05"
+        ]
+      },
+      {
+        "text": "In the future days, which we seek to make secure, we look forward to a world founded upon four essential human freedoms. The first is freedom of speech and expression—everywhere in the world. The second is freedom of every person to worship God in his own way—everywhere in the world. The third is freedom from want… The fourth is freedom from fear…",
+        "original": "",
+        "date": "1941-01-06",
+        "context": "Annual message to Congress, eleven months before the United States entered the war – the ‘Four Freedoms’ speech.",
+        "sourceIds": [
+          "roosevelt-06"
+        ]
+      },
+      {
+        "text": "Yesterday, December 7th, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.",
+        "original": "",
+        "date": "1941-12-08",
+        "context": "Opening words of his address to a joint session of Congress asking for a declaration of war on Japan.",
+        "sourceIds": [
+          "roosevelt-07",
+          "roosevelt-08"
+        ]
+      },
+      {
+        "text": "The elimination of German, Japanese and Italian war power means the unconditional surrender by Germany, Italy and Japan. That means a reasonable assurance of future world peace. It does not mean the destruction of the population of Germany, Italy, or Japan, but it does mean the destruction of the philosophies in those countries which are based on conquest and the subjugation of other people.",
+        "original": "",
+        "date": "1943-01-24",
+        "context": "Joint press conference with Churchill at the end of the Casablanca Conference.",
+        "sourceIds": [
+          "roosevelt-09",
+          "roosevelt-10"
+        ]
+      },
+      {
+        "text": "Almighty God: Our sons, pride of our Nation, this day have set upon a mighty endeavor, a struggle to preserve our Republic, our religion, and our civilization, and to set free a suffering humanity.",
+        "original": "",
+        "date": "1944-06-06",
+        "context": "Opening of the prayer he read to the nation by radio on the evening of D-Day.",
+        "sourceIds": [
+          "roosevelt-11"
+        ]
+      },
+      {
+        "text": "I hope that you will pardon me for this unusual posture of sitting down during the presentation of what I want to say, but I know that you will realize that it makes it a lot easier for me not to have to carry about ten pounds of steel around on the bottom of my legs…",
+        "original": "",
+        "date": "1945-03-01",
+        "context": "Opening of his report to Congress on the Yalta Conference – one of the very few times he spoke in public about his paralysis.",
+        "sourceIds": [
+          "roosevelt-12"
+        ]
+      },
+      {
+        "text": "The only limit to our realization of tomorrow will be our doubts of today. Let us move forward with strong and active faith.",
+        "original": "",
+        "date": "1945-04-13",
+        "context": "Closing lines of a radio address for the Jefferson Day dinners that he was preparing at Warm Springs; he died the day before it was due to be delivered.",
+        "sourceIds": [
+          "roosevelt-13"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Could Roosevelt have done more to save the Jews of Europe?",
+        "positions": [
+          "The critical view was set out by David S. Wyman in The Abandonment of the Jews (1984) and has been carried on by Rafael Medoff and others. They argue that the State Department kept refugees out with what Wyman, in an earlier book, called ‘paper walls’; that the Bermuda conference of 1943 was a deliberate show; that the War Refugee Board came only in 1944 and only because the Treasury forced the issue; and that the gas chambers at Auschwitz-Birkenau, or the railways leading to them, could have been bombed in 1944, when American bombers were already striking industrial targets a few kilometres away. Wyman judged Roosevelt’s indifference to the destruction of European Jewry the worst failure of his presidency.",
+          "Richard Breitman and Allan J. Lichtman, in FDR and the Jews (2013), argue that his record changed over time and was shaped by what Congress and public opinion would accept: restrictive immigration laws, an isolationist Congress and widespread antisemitism at home. Within those limits, they conclude, he did more for Jews than any other world leader of his time, and the War Refugee Board was a real, if late, achievement. They found no evidence that the requests to bomb Auschwitz ever reached him, and point out that most Jewish leaders did not press for bombing at the time. Some military historians also doubt that bombing would have stopped the killing.",
+          "Most historians today agree on a middle ground: rescue was not a priority in Washington until 1944, earlier and bolder action could have saved some thousands of lives, and Roosevelt himself rarely spent political capital on the issue – but the murders were planned and carried out by Germany and its helpers, and no Allied policy short of defeating Germany could have stopped them."
+        ]
+      },
+      {
+        "question": "Why were Japanese Americans removed and confined, and how responsible was Roosevelt?",
+        "positions": [
+          "At the time the government claimed military necessity: after Pearl Harbor and Japan’s rapid victories, officials feared sabotage and invasion on the West Coast. A few later writers revived this argument, citing intercepted Japanese diplomatic messages about recruiting spies. Most historians reject it. No Japanese American was convicted of espionage or sabotage during the war; the FBI and naval intelligence opposed mass removal; and in Hawaii, closer to Japan and with a far larger Japanese-American population, there was no mass removal.",
+          "In 1983 the federal Commission on Wartime Relocation and Internment of Civilians found that the removal was caused by ‘race prejudice, war hysteria, and a failure of political leadership’. Greg Robinson (By Order of the President, 2001) places Roosevelt himself at the centre: his long-held view that people of Japanese descent could not become fully American, his political calculation and his moral indifference, including his decision to delay their release until after the 1944 election. Others give more weight to pressure from West Coast politicians and newspapers and to officials in the War Department such as John J. McCloy and Karl Bendetsen, while agreeing that the final decision was the President’s."
+        ]
+      },
+      {
+        "question": "Did Roosevelt hand Eastern Europe to Stalin at Yalta?",
+        "positions": [
+          "In the Cold War many Republicans, and some historians, called Yalta a betrayal. In this view a sick and naive Roosevelt trusted his personal charm, believed he could manage Stalin personally, made secret concessions in the Far East at China’s expense and accepted vague promises about Poland that Stalin never meant to keep. Robert Nisbet’s Roosevelt and Stalin: The Failed Courtship (1988) argued that he courted Stalin in vain. In Poland and the Baltic states, ‘Yalta’ is still a byword for being abandoned by the West.",
+          "Most historians, including Warren F. Kimball and Serhii Plokhy (Yalta: The Price of Peace, 2010), reply that the Red Army already held Poland and most of Eastern Europe, and that the West could not have removed it without another war. Roosevelt achieved his priorities: Soviet entry into the war against Japan, which his generals expected to save many American lives, and Soviet membership of the United Nations. The written agreements promised free elections; it was Stalin who broke them. Many also argue that Roosevelt’s optimistic public account of Yalta raised hopes that later turned to bitterness."
+        ]
+      },
+      {
+        "question": "Did Roosevelt know in advance about the attack on Pearl Harbor?",
+        "positions": [
+          "Since the 1940s some writers – from the historian Charles Beard (President Roosevelt and the Coming of the War, 1941, published in 1948) to the journalist Robert Stinnett (Day of Deceit, 1999) – have claimed that Roosevelt knew the attack was coming and let it happen in order to bring the United States into the war.",
+          "Historians almost universally reject this theory. American codebreakers were reading Japan’s diplomatic messages (‘Magic’), which showed that Japan was about to break off talks but not where it would strike; the Japanese navy’s main operational code was barely being read in late 1941; and the carrier force sailed under strict radio silence. American leaders expected an attack in South-East Asia or the Philippines. Roberta Wohlstetter (Pearl Harbor: Warning and Decision, 1962) showed that the warning signs were lost in ‘noise’ – a mass of confusing information – rather than hidden. And Roosevelt’s real aim was war with Germany: he could not have known that Hitler would declare war on the United States four days later. Pearl Harbor was a failure of intelligence, coordination and imagination, not a plot."
+        ]
+      },
+      {
+        "question": "Should a dying man have run for a fourth term, and did his illness affect his decisions?",
+        "positions": [
+          "Critics such as Robert H. Ferrell (The Dying President, 1998) argue that Roosevelt and his doctors deliberately hid serious heart disease from the voters in 1944, that he should not have run, and that he left his successor dangerously unprepared: Truman knew nothing of the atomic bomb or of the tensions with Moscow. Some writers have gone further and argued that he also had cancer, a theory most doctors and historians regard as unproven.",
+          "Others reply that no one could know that he had only months to live, that wartime voters valued continuity, and that his decisions at Yalta followed priorities he had held for years, not the confusion of a sick man. His cardiologist, Howard Bruenn, later wrote that the President’s mind remained clear even as his strength failed. Even so, most historians agree that the public was not told the truth."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "James MacGregor Burns",
+        "work": "Roosevelt: The Soldier of Freedom (1970)",
+        "point": "In this Pulitzer Prize-winning sequel to Roosevelt: The Lion and the Fox (1956), Burns portrays a leader divided between lofty ideals, such as the Four Freedoms, and short-term expedients. He argues that Roosevelt’s habit of improvising and postponing hard choices left a gap between his war aims and his methods, above all in dealing with the Soviet Union and planning the peace."
+      },
+      {
+        "historian": "Doris Kearns Goodwin",
+        "work": "No Ordinary Time: Franklin and Eleanor Roosevelt: The Home Front in World War II (1994)",
+        "point": "A double portrait of the President and the First Lady in the wartime White House. Goodwin shows how the American economy and society were mobilised, and how Eleanor acted as the conscience of the administration on race, refugees and women’s work while Franklin weighed her demands against the needs of the war."
+      },
+      {
+        "historian": "David M. Kennedy",
+        "work": "Freedom from Fear: The American People in Depression and War, 1929–1945 (1999)",
+        "point": "Kennedy argues that the New Deal’s lasting achievement was security – for workers, farmers, the old and bank depositors – rather than recovery, which came only with war spending. In the war, Roosevelt’s strategy used America’s industrial power and its allies’ armies, so that the United States won a world war at comparatively low human cost."
+      },
+      {
+        "historian": "Warren F. Kimball",
+        "work": "The Juggler: Franklin Roosevelt as Wartime Statesman (1991)",
+        "point": "Kimball argues that behind Roosevelt’s juggling – his secrecy, improvisation and contradictory signals – lay consistent aims: keep the Grand Alliance together, draw the Soviet Union into a post-war system led by the great powers, end the old colonial empires and keep the United States engaged in the world."
+      },
+      {
+        "historian": "Robert Dallek",
+        "work": "Franklin D. Roosevelt and American Foreign Policy, 1932–1945 (1979)",
+        "point": "Dallek argues that Roosevelt’s hesitations and evasions in the 1930s and in 1941 were largely a realistic response to isolationist opinion and to Congress. But he warns that some of his deceptions, such as his account of the Greer incident, set a precedent that later presidents followed in less justifiable causes."
+      },
+      {
+        "historian": "Richard Breitman and Allan J. Lichtman",
+        "work": "FDR and the Jews (2013)",
+        "point": "They argue that Roosevelt was not a bystander but a pragmatic politician whose record changed over time: cautious in the 1930s and the first years of war, more active from 1944. Within the limits of the law and public opinion he did more for Jews than any other world leader, yet he let chances to save more go by."
+      },
+      {
+        "historian": "David S. Wyman",
+        "work": "The Abandonment of the Jews: America and the Holocaust, 1941–1945 (1984)",
+        "point": "The classic critical account. Wyman argues that the American government, including the President, knowingly failed Europe’s Jews: rescue was obstructed by the State Department, delayed until the War Refugee Board of 1944 and refused when Auschwitz could have been bombed."
+      },
+      {
+        "historian": "Jean Edward Smith",
+        "work": "FDR (2007)",
+        "point": "A full and admiring life that places Roosevelt in the first rank of American presidents for restoring Americans’ faith in democracy during the Depression and for leading the coalition that defeated Hitler. Smith sees the struggle with paralysis as central to his character, while not hiding failures such as the internment of Japanese Americans."
+      },
+      {
+        "historian": "Greg Robinson",
+        "work": "By Order of the President: FDR and the Internment of Japanese Americans (2001)",
+        "point": "Robinson argues that Roosevelt’s own long-held views of Japanese Americans, and his style of leadership, mattered as much as pressure from the army and from West Coast politicians. His personal decisions shaped the nature and the length of the confinement, including the delay in releasing the internees until after the 1944 election."
+      }
+    ],
+    "legacy": [
+      "In the United States, historians regularly rank Roosevelt among the three greatest presidents, with Washington and Lincoln. For admirers he is the leader who saved American democracy when it was threatened at home and abroad: he gave a frightened people hope in 1933, built Social Security and turned American industry into the weapon that, together with Soviet and British arms, defeated Nazi Germany and imperial Japan. Critics on the right say he expanded the power and debts of the federal government far beyond what the Constitution intended; critics on the left say he did too little for Black Americans and the poor.",
+      "Memory has softened some things and forgotten others. In his lifetime few Americans fully realised that he could not walk. The Franklin Delano Roosevelt Memorial in Washington, opened in 1997, at first showed him seated in a cloak that hid his wheelchair; after protests by disability groups a statue of him in a wheelchair was added in 2001. The internment of Japanese Americans, once barely mentioned in the story of the ‘good war’, is now part of every serious account, as is the debate about the refugees of the 1930s and the Holocaust.",
+      "Abroad, Roosevelt is remembered above all as the leader of the ‘arsenal of democracy’ and as one of the architects of the United Nations and of the post-war order of alliances and open trade. In Britain he is remembered alongside Churchill. Soviet histories long played down Lend-Lease, although Roosevelt himself usually appeared in them as a friendlier figure than Churchill. In Poland and the Baltic states Yalta remains a symbol of betrayal. In Turkey he is remembered mainly through the Cairo meeting with İnönü in December 1943, which Turkish historians see as the moment of greatest Allied pressure on Turkish neutrality."
+    ],
+    "didYouKnow": [
+      "The most famous line of his war message began differently: his draft called 7 December 1941 ‘a date which will live in world history’. Roosevelt crossed out ‘world history’ and wrote ‘infamy’ in his own hand.",
+      "In January 1943 he became the first American president to fly while in office, crossing the Atlantic by flying boat to the Casablanca Conference.",
+      "Eleanor did not have to change her surname when she married: she was already a Roosevelt, and her uncle, President Theodore Roosevelt, gave her away at the wedding.",
+      "At the opening of the New York World’s Fair in April 1939 he became the first president to appear on television.",
+      "His face has been on the American ten-cent coin, the dime, since 1946 – a tribute linked to the March of Dimes, the charity he founded to fight polio.",
+      "He was the first president to plan his own presidential library: the library at Hyde Park opened in 1941, while he was still in office, and was handed to the National Archives.",
+      "When he collapsed on 12 April 1945 he was sitting for a portrait. Elizabeth Shoumatoff’s ‘Unfinished Portrait’ still hangs in the Little White House at Warm Springs.",
+      "In November 1941, a month before Pearl Harbor, he formally found the defence of Turkey vital to the defence of the United States. On 3 December the White House announced that Turkey’s needs would be met directly under Lend-Lease."
+    ]
+  },
+  "tr": {
+    "name": "Franklin D. Roosevelt",
+    "fullName": "Franklin Delano Roosevelt",
+    "role": "ABD'nin 32. Başkanı, 1933–1945",
+    "nation": "Amerika Birleşik Devletleri",
+    "bornPlace": "Hyde Park, New York, ABD",
+    "diedPlace": "Warm Springs, Georgia, ABD",
+    "deathNote": "Warm Springs'teki “Küçük Beyaz Saray” adlı evinde ağır bir beyin kanamasından (inme) öldü; Almanya'nın teslim olmasına dört haftadan az kalmıştı.",
+    "summary": "Franklin D. Roosevelt, Amerika Birleşik Devletleri'ni yüzyılının iki büyük bunalımında yönetti: Büyük Buhran'da ve İkinci Dünya Savaşı'nda. Hiçbir başkanın ulaşamadığı biçimde dört kez seçildi; kitlesel işsizliğe New Deal (Yeni Düzen) programıyla karşılık verdi, sonra Amerikan sanayisini İngiltere, Sovyetler Birliği ve öteki Müttefikler için kendi deyişiyle “demokrasinin cephaneliği”ne dönüştürdü. Churchill ve Stalin ile birlikte hem savaşın stratejisini hem de barışın planlarını, Atlantik Bildirisi'nden Birleşmiş Milletler'e kadar biçimlendirdi. Sicilinde, Japon kökenli yaklaşık 120 bin Amerikalının kamplara kapatılması ve savaşın büyük bölümünde Avrupa Yahudilerini kurtarmak için çok az şey yapan bir mülteci politikası da vardır. 1921'deki bir hastalıktan beri yardımsız yürüyemeyen Roosevelt, engelini ve daha sonra zayıflayan kalbini kamuoyundan gizledi; 12 Nisan 1945'te, Avrupa'daki zaferden birkaç hafta önce öldü.",
+    "facts": [
+      [
+        "Görev",
+        "ABD'nin 32. Başkanı, 4 Mart 1933 – 12 Nisan 1945"
+      ],
+      [
+        "Önceki görevler",
+        "New York eyalet senatörü, 1911–1913; Deniz Kuvvetleri Bakan Yardımcısı, 1913–1920; New York Valisi, 1929–1932"
+      ],
+      [
+        "Parti",
+        "Demokrat Parti"
+      ],
+      [
+        "Kazandığı seçimler",
+        "1932, 1936, 1940 ve 1944 – dört kez seçilen tek ABD başkanı"
+      ],
+      [
+        "Evlilik",
+        "Eleanor Roosevelt, 17 Mart 1905; altı çocuk, beşi bebeklik çağını atlattı"
+      ],
+      [
+        "Eğitim",
+        "Groton Okulu; Harvard (lisans, 1903); Columbia Hukuk Fakültesi (1907'de baro sınavını geçti, diploma almadı)"
+      ],
+      [
+        "Sağlık",
+        "Ağustos 1921'den itibaren çocuk felci tanısı konan felçli bir hastalık; bir daha yardımsız yürüyemedi. Mart 1944'te kalp yetmezliği tanısı"
+      ],
+      [
+        "Başkan yardımcıları",
+        "John Nance Garner (1933–1941), Henry A. Wallace (1941–1945), Harry S. Truman (1945)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Hyde Park'ta tek çocuk",
+        "paragraphs": [
+          "Franklin Delano Roosevelt, 30 Ocak 1882'de, New York kentinin yaklaşık 130 kilometre kuzeyinde, Hudson Nehri kıyısındaki Hyde Park'ta, ailenin Springwood adlı malikânesinde doğdu. Babası James Roosevelt, 53 yaşında, varlıklı bir toprak sahibi ve demiryolu yatırımcısıydı. Annesi Sara Delano 27 yaşındaydı ve Franklin onun tek çocuğuydu. Sara ömrü boyunca oğluna hayran oldu, onu hep kolladı ve aile servetini de sıkı sıkıya elinde tuttu. Franklin'in ayrıca, babasının ilk evliliğinden olan ve kendisinden çok büyük bir ağabeyi, James, vardı.",
+          "Atlar, tekneler ve kitaplar arasında büyüdü; evde mürebbiyelerden ve özel öğretmenlerden ders aldı. Aile hemen her yıl Avrupa'ya gidiyor, çocuk da bu yolculuklarda Almanca ve Fransızca öğreniyordu. Pul biriktirmeye çocukken başladı ve bu merakını başkanlığı sırasında da sürdürdü.",
+          "14 yaşında Massachusetts'teki Groton Okulu'na gitti (1896–1900). Okulun müdürü Endicott Peabody, zengin ailelerin oğullarına ayrıcalığın beraberinde hizmet etme yükümlülüğü getirdiğini öğretiyordu. Roosevelt Harvard'daki öğrenimini üç yılda bitirdi ve öğrenci gazetesi The Harvard Crimson'ı yönetmek için bir yıl daha kaldı. Babası, onun üniversitedeki ilk yılında, Aralık 1900'de öldü.",
+          "Örnek aldığı kişi, 1901'de başkan olan uzak akrabası Theodore Roosevelt'ti. Franklin de daha sonra aynı basamakları tırmanacaktı: eyalet meclisi, Deniz Kuvvetleri Bakan Yardımcılığı, New York Valiliği ve Beyaz Saray. 1904'ten itibaren Columbia Hukuk Fakültesi'nde okudu, 1907'de New York baro sınavını geçti, diploma almadan okuldan ayrıldı ve Wall Street'te bir hukuk bürosuna girdi. Hukuku sıkıcı buluyordu; asıl tutkusu siyasetti."
+        ]
+      },
+      {
+        "heading": "Franklin ve Eleanor",
+        "paragraphs": [
+          "Franklin, 17 Mart 1905'te New York'ta, uzak bir akrabası (beşinci dereceden kuzeninin kızı) olan Anna Eleanor Roosevelt ile evlendi. Düğünde gelini, amcası Başkan Theodore Roosevelt teslim etti. Eleanor küçük yaşta annesini ve babasını kaybetmiş, utangaç ve ciddi bir genç kız olarak büyümüştü; evlenmeden önce New York'un Aşağı Doğu Yakası'ndaki bir sosyal yardım evinde yoksul göçmen çocuklarına ders vermişti. Çiftin 1906 ile 1916 arasında altı çocuğu oldu. Oğullarından ilk Franklin Jr. 1909'da bebekken öldü.",
+          "Eylül 1918'de Eleanor, kocasının kendi sosyal işler sekreteri Lucy Mercer ile ilişkisi olduğunu gösteren mektuplar buldu ve ona boşanmayı önerdi. Franklin kabul etmedi: Boşanma siyasi kariyerini bitirirdi; aile anlatımlarına göre annesi de ona parayı kesmekle tehdit etmişti. Lucy'yi bir daha görmeyeceğine söz verdi. O günden sonra Franklin ile Eleanor, karı kocadan çok kamusal hayatta iki ortak oldular.",
+          "Eleanor kendi yolunu çizdi. 1920'lerde Kadın Seçmenler Birliği'nde, Kadın Sendikalar Birliği'nde ve Demokrat Parti'de çalıştı; bunu biraz da hastalığından sonra kocasının adını siyasette yaşatmak için yaptı. Başkanın eşi olarak (1933–1945) yalnızca kadın gazetecilerin katılabildiği basın toplantıları düzenledi, “My Day” (Günüm) adlı günlük bir gazete köşesi yazdı ve ülkeyi dolaşarak kocasının gözü kulağı oldu. Onu sivil haklar, mülteciler ve savaş ekonomisinde kadınların yeri konularında, çoğu zaman Franklin'in hoşlanacağından daha sert biçimde zorladı. 1939'da Amerikan Devrimi Kızları derneği siyahi şarkıcı Marian Anderson'ın Washington'daki salonlarında konser vermesine izin vermeyince Eleanor dernekten istifa etti; Anderson da konserini Lincoln Anıtı'nın önünde verdi."
+        ]
+      },
+      {
+        "heading": "Albany, donanma ve kaybedilen bir seçim",
+        "paragraphs": [
+          "1910'da Roosevelt, genellikle Cumhuriyetçilere oy veren kırsal bir bölgeden New York Eyalet Senatosu'na seçildi; seçim bölgesini üstü açık bir otomobille dolaşmıştı. Eyaletin başkenti Albany'de, New York kentini yöneten Demokrat parti örgütü Tammany Hall'a karşı bir isyana öncülük ederek adını duyurdu. Burada, sonraki yirmi beş yıl boyunca siyasi danışmanı olacak ufak tefek, sigarayı sigaraya ekleyen gazeteci Louis Howe ile tanıştı.",
+          "Mart 1913'te Başkan Woodrow Wilson onu, bir zamanlar Theodore Roosevelt'in de üstlendiği Deniz Kuvvetleri Bakan Yardımcılığına atadı. Bakan Josephus Daniels'ın yanında yedi yıl boyunca tersanelerle, sözleşmelerle ve işçi ilişkileriyle uğraştı, daha büyük bir donanma için bastırdı. 1918 yazında Fransa'daki savaş alanlarını gezdi; dönüş yolculuğunda gribe yakalandı ve eve çift taraflı zatürreyle döndü. Bu yıllar ona silahlı kuvvetlerin nasıl işlediğini öğretti ve ömür boyu sürecek bir donanma sevgisi kazandırdı.",
+          "1920'de Demokratlar 38 yaşındaki Roosevelt'i James M. Cox'un yardımcı adayı yaptı. Ülkeyi baştan başa dolaşarak kampanya yürüttü; ama Amerikalılar Wilson'dan, savaştan ve Milletler Cemiyeti tartışmalarından bıkmıştı. Cumhuriyetçiler Warren G. Harding ile Calvin Coolidge ezici bir zafer kazandı. Yenilgi Roosevelt'e pek zarar vermedi: Gençti, tanınıyordu ve güçlü bağlantıları vardı."
+        ]
+      },
+      {
+        "heading": "Ağustos 1921: Felç",
+        "paragraphs": [
+          "Ağustos 1921'de, ailenin Kanada'nın New Brunswick eyaletindeki Campobello Adası'nda bulunan yazlık evinde tatildeyken, Roosevelt bütün gün yelken açıp yüzdükten sonra hastalandı. Birkaç gün içinde ayağa kalkamaz oldu. Doktorlar poliomiyelit, yani kasları yöneten sinirlere saldıran bir virüs hastalığı olan çocuk felci tanısı koydu. 39 yaşındaydı ve bir daha hiç yardımsız yürüyemedi.",
+          "2003'te Armond Goldman'ın yönettiği bir tıp araştırmacıları ekibi kayıtları yeniden inceledi ve belirtilerine, bağışıklık sisteminin sinirlere saldırdığı bir hastalık olan Guillain-Barré sendromunun daha iyi uyduğunu ileri sürdü. Hastanın yaşına, vücudun iki yanına eşit biçimde yayılan felce, yüzdeki güçsüzlüğe, mesane ve bağırsak sorunlarına dikkat çektiler. Guillain-Barré olasılığını yaklaşık yüzde 51, çocuk felci olasılığını yüzde 39 olarak hesapladılar; ama laboratuvar testleri olmadan kimsenin emin olamayacağını da eklediler. Bazı çocuk felci uzmanları bu görüşü reddetti. Bu hâlâ bir varsayımdır; Roosevelt için sonuç değişmiyordu.",
+          "Yedi yıl boyunca iyileşmek için çabaladı. Saatlerce egzersiz yaptı; ağır çelik bacak destekleriyle, bir bastona ve oğullarından birinin ya da bir yardımcısının koluna tutunarak kısa mesafeleri “yürümeyi” öğrendi; böylece dinleyiciler onu bir hasta olarak görmeyecekti. 1926'da Georgia'daki Warm Springs'te bakımsız bir kaplıca satın aldı; ılık maden suyu bacaklarına iyi geliyordu. Burayı çocuk felçlileri için bir tedavi merkezine dönüştürdü. Bu girişimden, daha çok “March of Dimes” (On Sentlikler Yürüyüşü) adıyla bilinen Ulusal Çocuk Felci Vakfı (1938) doğdu; vakıf daha sonra Salk aşısını ortaya çıkaran araştırmaları finanse etti. Onu tanıyanların çoğu hastalığın onu olgunlaştırdığına inanıyordu: Ayrıcalıklı bir genç adam sabretmeyi öğrenmiş, acı çeken insanları anlamaya başlamıştı.",
+          "Eleanor ve Louis Howe onun adını siyasette yaşattı. 1924'te ulusal sahneye döndü: Demokrat Parti kurultayında koltuk değnekleriyle kürsüye ilerledi ve “Mutlu Savaşçı” diye andığı Al Smith'i başkan adaylığına önerdi. 1928'de Smith'in ısrarıyla New York Valiliği'ne aday oldu; Smith başkanlık seçimini kaybederken o kıl payı kazandı. Vali olarak (1929–1932) Ekim 1929 borsa çöküşünün ardından başlayan Büyük Buhran'la yüz yüze geldi. 1931'de ülkede işsizlere yardım dağıtan ilk eyalet kurumunu kurdu; kurumun başında, savaş yıllarında en yakın danışmanı olacak sosyal hizmet uzmanı Harry Hopkins vardı. 1930'da rekor bir farkla yeniden seçildi."
+        ]
+      },
+      {
+        "heading": "Büyük Buhran ve New Deal (1932–1938)",
+        "paragraphs": [
+          "1932'ye gelindiğinde Amerikalı işçilerin yaklaşık dörtte biri işsizdi, binlerce banka batmış, tarım fiyatları çökmüştü. Roosevelt Demokrat Parti'nin adaylığını Chicago'da kazandı ve geleneği bozarak adaylığı bizzat kabul etmek için oraya uçakla gitti; Amerikan halkına yeni bir düzen (“new deal”) vaat etti ve bu ifade programının adı oldu. Kasımda Başkan Herbert Hoover'ı 59'a karşı 472 seçici delege oyuyla yendi. Göreve başlamasından önceki dört ayda bankacılık sistemi dağıldı; Şubat 1933'te de Miami'de bir suikastçıdan kıl payı kurtuldu. Suikastçının kurşunları Chicago Belediye Başkanı Anton Cermak'ı öldürdü.",
+          "4 Mart 1933'te korku içindeki ulusa “korkmamız gereken tek şey korkunun kendisidir” dedi. Bütün bankaları kapattı, birkaç gün içinde Kongre'den acil bir bankacılık yasası çıkarttı ve 12 Mart'ta krizi radyoda anlattı. Bu, milyonlarca ailenin evinde dinlediği sakin ve sade konuşmalardan, yaklaşık otuz “ocak başı sohbeti”nden ilkiydi. Sağlam bankalar yeniden açıldığında insanlar birikimlerini geri getirdi.",
+          "Bunu izleyen “Yüz Gün”de ve 1935'teki ikinci yasa dalgasında New Deal biçimlendi. Sivil Koruma Birliği (Civilian Conservation Corps), varlığı boyunca yaklaşık üç milyon genci ormanlarda ve parklarda çalıştırdı. Tennessee Vadisi İdaresi, ülkenin en yoksul bölgelerinden birine elektrik götüren barajlar kurdu. Banka mevduatları sigortalandı, borsa denetim altına alındı. İş Projeleri İdaresi (WPA) sekiz yıl boyunca yaklaşık 8,5 milyon kişiye iş verdi; bu insanlar yollar, okullar ve havaalanları yaptı. 1935 tarihli Sosyal Güvenlik Yasası yaşlılık aylığı ve işsizlik sigortası getirdi; Wagner Yasası da işçilerin sendikaya üye olma hakkını güvenceye aldı.",
+          "New Deal Büyük Buhran'ı bitirmedi. İşsizlik 1933'te yaklaşık yüzde 25'ten 1937'de yüzde 14 dolayına indi, 1937–38 durgunluğunda yeniden yükseldi ve ancak savaş üretimiyle ortadan kalktı. Pek çok program siyahi Amerikalılara haksızlık etti; Roosevelt de Kongre'deki Güneyli Demokratları kaybetmekten korktuğu için linçlere karşı federal bir yasayı desteklemedi. Birçok New Deal yasasını iptal eden Yüksek Mahkeme'ye altı yargıca kadar yeni üye ekleme planı (1937), “mahkemeyi doldurma” girişimi diye kınandı ve başarısız oldu. Yine de Amerikan demokrasisine güveni yeniden kurmuş, Amerika'ya özgü bir sosyal devlet inşa etmiş ve 1936'da 8'e karşı 523 seçici delege oyuyla yeniden seçilmişti."
+        ]
+      },
+      {
+        "heading": "İyi komşu, gönülsüz tarafsız",
+        "paragraphs": [
+          "Roosevelt dış politikada işe Amerika kıtasından başladı. İyi Komşu politikası çerçevesinde ABD, 1933'teki Montevideo konferansında öteki Amerikan devletlerinin işlerine karışmama sözü verdi. 1934'te Haiti'deki deniz piyadelerini geri çekti, Küba'ya müdahale etmesine imkân veren antlaşma hakkından vazgeçti ve 1938'de Meksika yabancı petrol şirketlerini millîleştirdiğinde güç kullanmadı. Bu politika dostlar kazandırdı ve tehlike büyüdükçe Batı Yarıküresi'ni Almanya, İtalya ve Japonya'ya karşı bir arada tutmaya yardım etti.",
+          "Başka yerlerde ise eli kolu bağlıydı. Amerikalıların çoğu Birinci Dünya Savaşı'na girmenin bir hata olduğuna inanıyordu; Kongre de savaşan bütün ülkelere, saldırgan ya da kurban ayırt etmeksizin, önce silah satışını, ardından kredi verilmesini yasaklayan bir dizi Tarafsızlık Yasası (1935, 1936, 1937) çıkardı. Roosevelt bunları, kimi zaman içi rahat etmeden imzaladı. Ağustos 1936'da New York eyaletindeki Chautauqua'da, 1918'de Fransa'da gördüklerini anlattı ve yalnızca şunu söyledi: “Savaştan nefret ediyorum.”",
+          "Japonya 1937'de Çin'i işgal ederken, Almanya ve İtalya da İspanya İç Savaşı'na karışırken kamuoyunun nabzını yokladı. 5 Ekim 1937'de Chicago'da hukuksuzluğun yayılmasını bir salgına benzetti ve barışçı ulusların saldırganları “karantinaya” alması gerektiğini ima etti. Yalnızcı gazeteler ve politikacılar konuşmaya saldırınca, hiçbir somut plan önermeden hızla geri adım attı. Aralık 1937'de Japon uçakları Yangtze Nehri'nde Amerikan gambotu Panay'ı batırdığında Tokyo'nun özrünü kabul etti. Ocak 1938'de Temsilciler Meclisi, işgal durumu dışında Kongre'nin savaş ilan edebilmesini ulusal referanduma bağlayacak olan Ludlow Değişikliği'ni ancak kıl payı engelleyebildi."
+        ]
+      },
+      {
+        "heading": "Mülteciler: Évian ve St. Louis",
+        "paragraphs": [
+          "Almanya Mart 1938'de Avusturya'yı ilhak edince Roosevelt, Nazi zulmünden kaçan mülteciler için uluslararası bir konferans çağrısı yaptı. 32 ülkenin delegeleri 6–15 Temmuz 1938'de Fransa'nın Évian-les-Bains kentinde toplandı. Roosevelt konferansa kabinesinden birini değil, iş insanı ve dostu Myron C. Taylor'ı gönderdi. Delegasyonlar birbiri ardına neden daha fazla mülteci alamayacaklarını anlattı. ABD yalnızca Almanya ve Avusturya için var olan kotasını tam olarak doldurmayı kabul etti; daha fazla mülteci almayı önerense yalnızca Dominik Cumhuriyeti oldu.",
+          "Kasım 1938'deki Kristallnacht (Kristal Gece) pogromundan sonra Roosevelt, Berlin'deki Amerikan büyükelçisini geri çağırdı ve ziyaretçi vizesiyle zaten ABD'de bulunan 12 ila 15 bin Alman ve Avusturyalının ülkede kalmasına izin verdi. Ama sıkı ulusal kotalar koyan ve Büyük Buhran'ın zor yıllarında Amerikalıların çoğunun korunmasını istediği göç yasalarının değiştirilmesini Kongre'den istemedi. Kota dışında 20 bin mülteci çocuğun kabulünü öngören 1939 tarihli Wagner–Rogers tasarısına kamuoyu önünde destek vermedi; tasarı Kongre'de can verdi.",
+          "Mayıs 1939'da Alman yolcu gemisi St. Louis, neredeyse tamamı Reich'tan kaçan Yahudiler olan 937 yolcuyla Hamburg'dan Havana'ya doğru yola çıktı. Küba yolculardan yalnızca 28'inin karaya çıkmasına izin verdi. Yolcular Beyaz Saray'a telgraf çekip yardım istedi ama yanıt alamadılar; ABD de kotalarında bir istisnaya gitmedi. Gemi Avrupa'ya döndü; yolcuları İngiltere, Fransa, Belçika ve Hollanda kabul etti. Almanya 1940'ta Batı Avrupa'yı ele geçirince birçoğu yeniden kapana kısıldı: ABD Holokost Anıt Müzesi'nin kayıtlarına göre St. Louis yolcularından 254'ü Holokost'ta öldürüldü.",
+          "Amerikan konsoloslukları da vize kurallarını katı biçimde uyguladı. 1933–1937 yıllarında Almanya kotasındaki yerlerin çoğu boş kaldı; kota ilk kez ancak Kristallnacht'tan sonra, Haziran 1939'da sona eren yılda doldu. 1940'tan itibaren Dışişleri Bakan Yardımcısı Breckinridge Long, mülteciler arasında casus bulunabileceğini öne sürerek vize verilmesini bilerek yavaşlattı. Bütün bunlarda Roosevelt'in kişisel sorumluluğunun ne kadar olduğu, onun hakkındaki en sert tartışmalardan biridir (aşağıya bakınız)."
+        ]
+      },
+      {
+        "heading": "Tarafsız, ama düşüncede değil (1939–1940)",
+        "paragraphs": [
+          "Almanya Polonya'yı işgal edince Roosevelt 3 Eylül 1939'da radyodan Amerikalılara ülkenin tarafsız kalacağını, ama her Amerikalıdan düşüncesinde de tarafsız kalmasını isteyemeyeceğini söyledi. Kongre'yi olağanüstü toplantıya çağırdı ve 4 Kasım'da silah ambargosunu kaldıran yeni bir Tarafsızlık Yasası'nı imzaladı: İngiltere ve Fransa artık bedelini peşin ödemek ve kendi gemileriyle taşımak koşuluyla silah satın alabilecekti.",
+          "Bu arada onu bir mektup bekliyordu. 2 Ağustos 1939 tarihli, Albert Einstein imzalı mektup Macar asıllı fizikçi Leo Szilárd ile birlikte kaleme alınmıştı. Uranyumda bir zincirleme tepkimenin çok büyük güçte bombaları mümkün kılabileceği, Almanya'nın da şimdiden böyle bir silah üzerinde çalışıyor olabileceği konusunda uyarıyordu. Ekonomist Alexander Sachs mektubu 11 Ekim'de Başkan'a götürdü. Sachs'ın anlattığına göre Roosevelt meseleyi şöyle özetledi: “Alex, senin istediğin, Nazilerin bizi havaya uçurmamasını sağlamak.” Roosevelt bir Uranyum Danışma Komitesi kurdu; komite ilk kez 21 Ekim'de toplandı. Küçük ve yavaş bir başlangıçtı.",
+          "Haziran 1940'ta Fransa'nın düşüşü Amerikan kamuoyunu değiştirdi. Roosevelt Kongre'den yılda 50 bin askerî uçak istedi, iki önde gelen Cumhuriyetçiyi, Henry Stimson ile Frank Knox'u, Savaş ve Donanma bakanları olarak kabinesine aldı ve İki Okyanus Donanması Yasası'nı imzaladı. Temmuzda Demokratlar onu üçüncü dönem için aday gösterdi; böylece George Washington'dan beri süren, başkanların ikiden fazla dönem görev yapmaması geleneği bozuldu. 2 Eylül'de, Newfoundland'den Britanya Guyanası'na uzanan üslerin uzun süreli kiralanması karşılığında İngiltere'ye 50 eski muhrip vermeyi kabul etti. Bunu, Kongre'de oylama gerektirmeyen bir yürütme anlaşmasıyla yaptı. İki hafta sonra da Amerikan tarihinin barış zamanındaki ilk zorunlu askerlik yasasını imzaladı.",
+          "Cumhuriyetçi aday Wendell Willkie de İngiltere'ye yardımdan yanaydı; ama yarış kızıştıkça Roosevelt'i ülkeyi savaşa sürüklemekle suçladı. Roosevelt 30 Ekim'de Boston'da Amerikalı anne babalara oğullarının “hiçbir yabancı savaşa gönderilmeyeceği” sözünü verdi; partisinin programında yer alan ve saldırıya uğrama durumunu ayrık tutan kaydı ise atladı. 5 Kasım'da 82'ye karşı 449 seçici delege oyuyla kazandı."
+        ]
+      },
+      {
+        "heading": "1941: Demokrasinin cephaneliği",
+        "paragraphs": [
+          "Aralık 1940'ta Churchill ona İngiltere'nin artık Amerikan silahlarının parasını ödeyemeyeceğini bildirdi. Roosevelt'in yanıtı Ödünç Verme ve Kiralama (Lend-Lease) oldu. Fikri gazetecilere, evi yanan komşuya bahçe hortumunu ödünç vermeye benzeterek anlattı; 29 Aralık 1940'taki bir ocak başı sohbetinde de Amerikalılara şöyle dedi: “Demokrasinin büyük cephaneliği olmalıyız.” 6 Ocak 1941'de Kongre'ye gönderdiği mesajda amaçlarını ortaya koydu: dört özgürlük üzerine kurulmuş bir dünya – söz ve ifade özgürlüğü, ibadet özgürlüğü, yoksunluktan kurtulma ve korkudan kurtulma.",
+          "İki aylık tartışmanın ardından Kongre Ödünç Verme ve Kiralama Yasası'nı kabul etti; Roosevelt yasayı 11 Mart 1941'de imzaladı. Yasa Başkan'a, savunmasını ABD'nin savunması için hayati gördüğü her ülkeye silah ve malzeme ödünç verme, kiralama ya da doğrudan verme yetkisi tanıyordu. Savaşın sonuna kadar yaklaşık 50 milyar dolar değerinde yardım gönderildi; bunun büyük kısmı İngiltere'ye ve 1941 sonlarından itibaren Sovyetler Birliği'ne gitti. Türkiye de kapsama alındı: Roosevelt Türkiye'nin savunmasını ilk kez Mart 1941'de hayati ilan etti, Kasımda ise Türkiye'nin ihtiyaçlarının doğrudan Lend-Lease kapsamında karşılanmasını emretti; karar 3 Aralık'ta açıklandı.",
+          "1941 başında Amerikan ve İngiliz kurmay subaylarının gizli görüşmelerinde, ABD aynı anda hem Almanya hem de Japonya ile savaşmak zorunda kalırsa önce Almanya'nın yenilmesi kararlaştırıldı; çünkü Almanya daha güçlü ve daha tehlikeli düşmandı. Roosevelt 1941 boyunca Atlantik'te adım adım savaşa doğru ilerledi. Amerikan kuvvetleri Grönland'ın, Temmuzda da İzlanda'nın savunmasını üstlendi; Amerikan savaş gemileri konvoylara okyanusun bir bölümünde eşlik etmeye başladı. Ağustosta Newfoundland'deki Placentia Körfezi'nde, savaş gemilerinde Churchill ile buluştu. İkisinin 14 Ağustos tarihli ortak bildirisi, Atlantik Bildirisi, fetihlerin olmadığı, kendi kendini yönetme hakkını yitirmiş halkların bu hakka yeniden kavuştuğu, korkudan ve yoksunluktan kurtulmuş bir savaş sonrası dünya vaat ediyordu.",
+          "4 Eylül'de bir U-botu (Alman denizaltısı) Greer muhribine torpido atınca Roosevelt donanmaya, Amerikan savunması için hayati ilan ettiği sularda Alman ve İtalyan denizaltılarına görüldükleri yerde saldırma emri verdi. Kamuoyuna, Greer'in denizaltıyı izleyip yerini bir İngiliz uçağına bildirdiğini söylemedi. Ekimde bir torpido Kearny muhribinde on bir denizciyi öldürdü; Reuben James ise mürettebatından yüz kadarıyla birlikte batırıldı. Bu, ilan edilmemiş bir deniz savaşıydı. Tarihçiler, Roosevelt'in ülkeyi yönlendirebilmek için onu ne ölçüde yanılttığını hâlâ tartışıyor; çoğu, onun İngiltere'nin ve Sovyetler Birliği'nin ayakta kalmasını neredeyse ne pahasına olursa olsun istediği ve Kongre'nin savaşa onay vereceğinden kuşku duyduğu konusunda hemfikir.",
+          "Japonya'ya karşı ise ekonomik baskı kullandı. Japon birlikleri Temmuz 1941'de Hindiçini'nin güneyine girince, Japonya'nın ABD'deki varlıklarını dondurdu; İngiliz ve Hollanda önlemleriyle birlikte bu adım Japonya'nın petrolünü kesti. Washington'daki görüşmeler sonbahar boyunca sürdü, ama iki taraf da Çin konusunda geri adım atmadı."
+        ]
+      },
+      {
+        "heading": "Pearl Harbor ve küresel bir savaş",
+        "paragraphs": [
+          "7 Aralık 1941 pazar günü Japon uçak gemilerinden kalkan uçaklar Hawaii'deki Pearl Harbor'da Amerikan Pasifik Filosu'na saldırdı ve yaklaşık 2.400 Amerikalıyı öldürdü. Ertesi gün Roosevelt Kongre'nin karşısına çıktı: “Dün, 7 Aralık 1941 – utançla anılacak bir tarih – Amerika Birleşik Devletleri, Japon İmparatorluğu'nun deniz ve hava kuvvetlerinin ani ve kasıtlı saldırısına uğradı.” Kongre aynı öğleden sonra, yalnızca bir karşı oyla savaş ilan etti. 11 Aralık'ta Almanya ve İtalya ABD'ye savaş ilan etti. Hitler, Roosevelt'in en büyük siyasi sorununu kendi eliyle çözmüştü: Amerika artık Almanya ile de savaştaydı.",
+          "Churchill, Arcadia Konferansı (Aralık 1941 – Ocak 1942) için hemen Washington'a geldi. İki lider “önce Almanya” ilkesini doğruladı, İngiliz-Amerikan savaşını yönetecek Birleşik Kurmay Başkanları Kurulu'nu oluşturdu ve 1 Ocak 1942'de Sovyetler Birliği, Çin ve 22 ülkeyle birlikte, adını Roosevelt'in koyduğu Birleşmiş Milletler Bildirisi'ni imzaladı. Roosevelt ardından kendi yetkililerinin bile imkânsız bulduğu üretim hedefleri koydu; örneğin 1942 için 60 bin uçak. 1944'te Amerikan fabrikaları yaklaşık 96 bin uçak üretti.",
+          "Başkomutan olarak Roosevelt, General George C. Marshall'a, Amiral Ernest King'e ve Beyaz Saray'da yaşayan kişisel elçisi Harry Hopkins'e dayanıyordu. Harekâtın yürütülmesini generallere bırakıyor, büyük siyasi ve stratejik kararları ise kendisi veriyordu. Temmuz 1942'de, Fransa'ya bir çıkarmaya yoğunlaşmak isteyen Marshall ile King'in görüşüne karşın, Amerikan askerlerinin Almanlarla o yıl savaşması gerektiğine karar verdi ve 8 Kasım'da başlayan Fransız Kuzey Afrikası çıkarmasını, Meşale Harekâtı'nı (Torch) seçti.",
+          "Atom bombası çalışmalarını da o başlattı. Ekim 1941'de kapsamlı bir araştırmayı onayladı; 1942'de çalışmalar General Leslie Groves yönetiminde orduya devredildi ve o yılın sonunda Roosevelt tam ölçekli tesislerin kurulmasını onayladı: Manhattan Projesi. Proje yaklaşık iki milyar dolara mal oldu ve en yoğun döneminde 130 bin kadar kişiyi çalıştırdı; buna karşın Kongre üyelerinin neredeyse tamamından gizlendi. Ağustos 1943'teki Quebec Anlaşması'nda Roosevelt ile Churchill çalışmalarını birleştirmeyi ve bu silahı asla birbirlerine karşı kullanmamayı kararlaştırdılar; Eylül 1944'te Hyde Park'ta da bombanın Japonya'ya karşı kullanılabileceği konusunda gizlice anlaştılar. Harry Truman projeden ancak Roosevelt'in ölümünden sonra haberdar oldu."
+        ]
+      },
+      {
+        "heading": "9066 sayılı Kararname",
+        "paragraphs": [
+          "Pearl Harbor'dan sonra korku ve eski ırkçı önyargılar, Batı Kıyısı'nda yaşayan yaklaşık 120 bin Japon kökenli insana yöneldi. Gazeteler, politikacılar ve çiftçi örgütleri onların bölgeden çıkarılmasını istedi; kıyıdaki ordu komutanı General John L. DeWitt de bu insanların sadakatinin ölçülemeyeceğini ileri sürdü. FBI ve Başsavcı Francis Biddle toplu bir sürgüne gerek görmüyordu. Roosevelt Savaş Bakanlığı'nın tarafını tuttu.",
+          "19 Şubat 1942'de, askerî komutanlara askerî bölge ilan ettikleri yerlerden diledikleri herkesi çıkarma yetkisi veren 9066 sayılı Başkanlık Kararnamesi'ni imzaladı. Kararname hiçbir grubun adını anmıyordu, ama tek bir gruba karşı kullanıldı. Ailelere evlerini, çiftliklerini ve işyerlerini satmak ya da geride bırakmak için birkaç gün tanındı; önce hipodromlarda ve panayır alanlarında tutuldular, sonra ülkenin içlerinde, çöllerde ve ıssız bölgelerde, dikenli tellerle ve gözetleme kuleleriyle çevrili on kampa gönderildiler. Bunların yarıdan fazlası, bazı hesaplara göre üçte ikisi, ABD'de doğmuş Amerikan vatandaşlarıydı. Nüfusun üçte birinden fazlasının Japon kökenli olduğu Hawaii'de ise toplu bir sürgün yapılmadı.",
+          "1944 baharında kendi kabinesinin üyeleri bile bölgeden çıkarma yasağına artık gerek kalmadığını bildiriyordu. Tarihçi Greg Robinson'ın incelediği belgeler, Roosevelt'in kararı kasımdaki seçimin sonrasına ertelediğini gösteriyor. Yasak Aralık 1944'te, Yüksek Mahkeme'nin Endo davasında sadakatinden kuşku olmayan vatandaşların tutulamayacağına hükmetmesinden bir gün önce kaldırıldı; Mahkeme aynı gün Korematsu - ABD davasında ilk sürgünü hukuka uygun buldu. Bu sırada binlerce genç Japon kökenli Amerikalı orduda savaşıyordu; 442. Alay Muharebe Takımı, büyüklüğüne oranla en çok nişan almış Amerikan birliklerinden biri oldu.",
+          "1983'te bir federal komisyon, sürgünün askerî zorunlulukla haklı gösterilemeyeceği ve nedeninin “ırkçı önyargı, savaş histerisi ve siyasi liderliğin başarısızlığı” olduğu sonucuna vardı. 1988'de Kongre özür diledi ve hayatta kalan her kamp mağduruna 20 bin dolar ödedi. Bugün her ekolden tarihçi, Roosevelt'in imzasını taşıyan bu kararnameyi Amerikan tarihindeki en ağır sivil özgürlük ihlallerinden biri sayıyor."
+        ]
+      },
+      {
+        "heading": "Kazablanka, Tahran ve Kahire (1943)",
+        "paragraphs": [
+          "Ocak 1943'te Roosevelt, Churchill ile buluşmak için Atlantik'i uçakla aşarak Fas'taki Kazablanka'ya gitti; görevdeyken uçakla yolculuk eden ilk Amerikan başkanı oldu. Kuzey Afrika kazanıldıktan sonra Sicilya'ya çıkarma yapmayı ve Almanya'nın bombalanmasını yoğunlaştırmayı kararlaştırdılar. 24 Ocak'taki kapanış basın toplantısında Roosevelt, İç Savaş generali Ulysses S. Grant'in lakabını hatırlatarak Müttefiklerin Almanya, İtalya ve Japonya'dan “kayıtsız şartsız teslimiyet” isteyeceğini açıkladı. Bunun bu ülkelerin halklarının değil, onları yöneten fetih felsefelerinin yok edilmesi anlamına geldiğini de ekledi.",
+          "Bu formül, orduları o sırada Stalingrad'da Almanları yok etmekte olan Stalin'e, Batılı Müttefiklerin ayrı bir barış yapmayacağı güvencesini veriyordu. Ayrıca, birçok Almanın ordularının aslında hiç yenilmediğini öne sürdüğü 1918 sonrasının tekrarlanmasını önlemeyi amaçlıyordu. Eleştirmenler o zaman da sonra da bunun düşman direnişini sertleştirdiğini ve Goebbels'e bir propaganda armağanı sunduğunu savundu; birçok tarihçi ise formülün savaşı pek uzattığından kuşkuludur.",
+          "Kasım 1943'te yeniden yola çıktı. Önce Kahire'de Churchill ile birlikte Çinli lider Çan Kay-şek ile görüştü ve Japonya'nın ele geçirdiği topraklardan çıkarılacağına söz verdiler; sonra Tahran'a geçti ve Stalin ile ilk kez yüz yüze görüştü (28 Kasım – 1 Aralık). Sovyet büyükelçiliğinin yerleşkesinde kaldı, Stalin'in güvenini kazanmak için çok çaba harcadı ve zaman zaman Churchill'e karşı onun tarafını tuttu. Üç lider İngiliz-Amerikan Fransa çıkarmasının Mayıs 1944'te yapılmasını kararlaştırdı; Stalin de Almanya yenildikten sonra Japonya'ya karşı savaşa katılma sözü verdi. Roosevelt, Stalin'e özel olarak, milyonlarca Polonya asıllı Amerikalı seçmen yüzünden 1944 seçiminden önce Polonya'nın sınırlarına ilişkin kararlarda yer alamayacağını söyledi.",
+          "Dönüş yolunda Roosevelt ile Churchill, 4–6 Aralık 1943'te Kahire'de Türkiye Cumhurbaşkanı İsmet İnönü ile görüştü. Müttefikler Türkiye'nin 1944 başında savaşa girmesini ya da en azından havaalanlarını Müttefik uçaklarına açmasını istiyordu. Baskının büyük bölümünü Churchill yaptı; Roosevelt daha yumuşak bir tutum takındı, generalleri de Fransa çıkarmasından kaynak çekebilecek her türlü Ege harekâtına kuşkuyla bakıyordu. İnönü reddetmedi, ama önce büyük miktarda modern silah ve Alman hava saldırılarına karşı koruma istedi; hiçbir tarih belirlenmedi. Türkiye Almanya ile ilişkilerini ancak Ağustos 1944'te kesti ve Şubat 1945'te savaş ilan ederek Birleşmiş Milletler'in kuruluş konferansına katılma hakkı kazandı. Roosevelt 7 Aralık'ta Tunus'ta General Eisenhower'a Avrupa çıkarmasına onun komuta edeceğini söyledi."
+        ]
+      },
+      {
+        "heading": "Holokost ve Savaş Mültecileri Kurulu",
+        "paragraphs": [
+          "1942 sonunda Amerikan hükümeti, Almanya'nın Avrupa Yahudilerini sistemli biçimde öldürdüğünü biliyordu. Ağustos 1942'de Dünya Yahudi Kongresi'nin Cenevre temsilcisi Gerhart Riegner'in gönderdiği bir mesaj bu planı haber verdi; 17 Aralık'ta ABD, İngiltere, Sovyetler Birliği ve öteki Müttefikler imha politikasını açıkça kınadı ve sorumluların cezalandırılacağını duyurdu. Temmuz 1943'te Roosevelt, Varşova Gettosu'na ve bir kampa girmiş olan Polonya yeraltı direnişinin kuryesi Jan Karski'yi kabul etti ve onun tanıklığını dinledi.",
+          "Yine de bir yılı aşkın bir süre kurtarma bir öncelik olmadı. Resmî görüşe göre Yahudileri kurtarmanın en iyi yolu savaşı bir an önce kazanmaktı. Nisan 1943'te Bermuda'da toplanan İngiliz-Amerikan mülteci konferansı neredeyse hiçbir sonuç vermedi; Dışişleri Bakanlığı'ndaki yetkililer cinayetlere ilişkin raporları geciktirdi, hatta örtbas etti. Ocak 1944'te Hazine Bakanı Henry Morgenthau Jr.'ın hukukçuları ona, hükümeti Yahudilerin öldürülmesine göz yummakla suçlayan bir rapor sundu. Morgenthau meseleyi 16 Ocak'ta Roosevelt'e götürdü; Başkan da 22 Ocak'ta 9417 sayılı Kararname ile Savaş Mültecileri Kurulu'nu kurdu.",
+          "Kurul tarafsız hükümetlerle, Yahudi örgütleriyle ve Kızılhaç'la birlikte çalıştı, kurtarma operasyonlarını finanse etti ve İsveçli diplomat Raoul Wallenberg'in Budapeşte'deki görevini destekledi. Mart 1944'te Almanya Macaristan'ı işgal ederken Roosevelt, Yahudilerin sürgününe katılan herkesin cezalandırılacağı yönündeki en sert uyarısını kamuoyu önünde yaptı. O yaz 982 mülteci, kota dışında, İtalya'dan New York eyaletinin Oswego kentindeki Fort Ontario sığınağına getirildi. Kurulun kendi son raporu, on binlerce kişinin hayatını kurtarmaya yardım ettiğini tahmin ediyor, ama kesin bir sayı vermenin imkânsız olduğunu da kabul ediyordu.",
+          "1944 yazında ve sonbaharında Yahudi örgütleri ve Kurul'un kendisi, Auschwitz-Birkenau'daki gaz odalarının ya da oraya giden demiryollarının bombalanması isteklerini iletti. Savaş Bakanlığı, Bakan Yardımcısı John J. McCloy aracılığıyla bunları reddetti: Uçaklara başka yerlerde ihtiyaç olduğunu ve sonucun kuşkulu olacağını söyledi. Oysa aynı aylarda Amerikan bombardıman uçakları, birkaç kilometre ötede, Auschwitz kompleksinin bir parçası olan Monowitz'teki sentetik yakıt tesislerine saldırıyordu. Roosevelt'in bu istekleri görüp görmediği ve bombalamanın hayat kurtarıp kurtaramayacağı hâlâ tartışılıyor."
+        ]
+      },
+      {
+        "heading": "1944: D-Günü ve dördüncü dönem",
+        "paragraphs": [
+          "6 Haziran 1944 akşamı, Müttefik askerleri Normandiya'da karaya çıkmak için savaşırken Roosevelt, kızı Anna ve damadı John Boettiger ile birlikte yazdığı bir duayı radyodan bütün ulusla birlikte okudu. Dua şöyle başlıyordu: “Yüce Tanrım: Milletimizin gururu olan oğullarımız bugün büyük bir işe giriştiler…” Metin, aileler onunla birlikte dua edebilsin diye önceden yayımlanmıştı.",
+          "Duayı okuyan adam ağır hastaydı. Mart 1944'ün sonlarında, Anna'nın ısrarı üzerine, genç bir deniz kuvvetleri kardiyoloğu olan Dr. Howard Bruenn onu muayene etti ve çok yüksek tansiyon ile kalp yetmezliği saptadı: Kalbi büyümüştü ve artık gerektiği gibi kan pompalayamıyordu. Bruenn digitalis, dinlenme ve daha az sigara önerdi. Başkan'ın kendi doktoru Amiral Ross McIntire ise kamuoyuna, Başkan'ın yaşına göre sağlığının yerinde olduğunu söyledi. Roosevelt durumu hakkında pek az soru sordu. Nisan ve mayıs aylarında Güney Carolina'da bir dostunun malikânesinde bir ay dinlendi.",
+          "Temmuzda Demokratlar onu dördüncü dönem için aday gösterdi. Sağlık durumunun farkında olan ve solcu Başkan Yardımcısı Henry Wallace'tan çekinen parti liderleri, Missouri senatörü Harry S. Truman'ı yardımcı aday yaptı. Roosevelt, Cumhuriyetçilerin adayı New York Valisi Thomas E. Dewey'e karşı sonbaharda canla başla kampanya yürüttü. Cumhuriyetçilerin köpeği Fala'yı hedef alan saldırılarıyla alay etti; ekimde de sağlıklı olduğunu göstermek için soğuk yağmur altında üstü açık bir otomobille New York sokaklarında dört saat dolaştı. 7 Kasım'da 99'a karşı 432 seçici delege oyuyla kazandı.",
+          "Bu gizleme, tarihçilerin hâlâ tartıştığı soruları gündeme getiriyor. Onun yerine geçecek olan Truman, Roosevelt ile yalnızca birkaç kez baş başa görüşmüştü ve kendisine atom bombası hakkında hiçbir şey söylenmemişti. Yeniden aday olmak yasaldı ve seçmenler onu seçti; ama Roosevelt onlara ne kadar hasta olduğunu söylemedi."
+        ]
+      },
+      {
+        "heading": "Yalta ve Warm Springs (1945)",
+        "paragraphs": [
+          "Roosevelt 20 Ocak 1945'te Beyaz Saray'da yapılan kısa bir törenle dördüncü kez yemin etti. İki gün sonra Kırım'a doğru yola çıktı ve 4–11 Şubat'ta Yalta'da Churchill ve Stalin ile son kez bir araya geldi.",
+          "Konferansa belirgin önceliklerle gelmişti. Birincisi Birleşmiş Milletler'di: Stalin, Güvenlik Konseyi'nin oylama kurallarını ve Nisan ayında San Francisco'da toplanacak kuruluş konferansını kabul etti. İkincisi Japonya'ydı: Gizli bir anlaşmayla Stalin, Almanya'nın yenilgisinden iki ya da üç ay sonra Japonya'ya karşı savaşa girme sözü verdi; karşılığında Güney Sahalin'i, Kuril Adaları'nı ve Mançurya'da bazı hakları alacaktı. Bu ödünler Çin'in aleyhine ve Çan Kay-şek'e danışılmadan verildi. Almanya, biri Fransa'ya ayrılmak üzere işgal bölgelerine bölünecekti. Polonya konusunda Müttefikler, kabaca Curzon Hattı boyunca uzanan yeni bir doğu sınırını kabul ettiler, Polonya'ya batıda Alman toprakları vaat ettiler ve Moskova'nın kurduğu komünist ağırlıklı hükümetin, Polonya içinden ve yurt dışından demokratik liderlerin katılımıyla genişletilmesini ve serbest seçimler yapmasını kararlaştırdılar. Kurtarılmış Avrupa Hakkında Bildiri de bütün kıtada serbest seçimler vaat ediyordu.",
+          "Yalta'da fiziksel çöküşü herkesin gözü önündeydi. Churchill'in doktoru Lord Moran günlüğüne, Başkan'ın çok hasta göründüğünü yazdı ve ona yalnızca birkaç ay ömür biçti. Yine de masada bulunan Amerikalı yetkililer, aralarında Bruenn ve Dışişleri Bakanı Edward Stettinius da olmak üzere, sonradan onun görüşmeleri izlediğini ve tezlerini savunduğunu ısrarla söylediler. 1 Mart'ta Kongre'ye oturarak rapor verdi ve bu kez bacaklarındaki çelik desteklerin ağırlığından açıkça söz etti.",
+          "Birkaç hafta içinde Stalin, Polonya'da ve Romanya'da Yalta'da verilen sözleri çiğnemeye başladı; Roosevelt de ona sert protestolar gönderdi. Mart sonunda dinlenmek için Warm Springs'e gitti. 12 Nisan 1945'te ressam Elizabeth Shoumatoff'a portresi için poz verirken korkunç bir baş ağrısından yakındı ve bilincini yitirdi. Saat 15.35'te, 63 yaşında, ağır bir beyin kanamasından öldü. Görüşmeyi sürdürdüğü Lucy Mercer Rutherfurd odadaydı; Eleanor ise Washington'daydı. Harry Truman aynı akşam yemin etti. Yetişkin hayatlarında başka bir başkan tanımamış pek çok kişi de dahil, milyonlarca Amerikalı, naaşını kuzeye taşıyan trenin geçtiği demiryolu boyunca dizildi. 15 Nisan'da Hyde Park'taki gül bahçesine gömüldü."
+        ]
+      },
+      {
+        "heading": "Roosevelt'ten sonra",
+        "paragraphs": [
+          "Birleşmiş Milletler konferansı, ölümünden on üç gün sonra, 25 Nisan 1945'te San Francisco'da açıldı; Birleşmiş Milletler Antlaşması 26 Haziran'da imzalandı. Almanya'nın teslimiyeti, ölümünden bir aydan kısa süre sonra, 8 Mayıs'ta yürürlüğe girdi. Japonya da ağustosta, geliştirilmesini başlattığı atom bombalarının ve Yalta'da pazarlığını yaptığı Sovyet savaş ilanının ardından teslim oldu. Eleanor Roosevelt Birleşmiş Milletler'deki ilk Amerikan delegelerinden biri oldu ve Aralık 1948'de kabul edilen, diliyle Dört Özgürlük'ü yankılayan İnsan Hakları Evrensel Beyannamesi'ni hazırlayan komisyona başkanlık etti.",
+          "Uzun başkanlığı Amerikan siyasetinin kurallarını değiştirdi. 1947'de, artık Cumhuriyetçilerin çoğunlukta olduğu Kongre, bir başkanın en fazla iki dönem seçilebilmesini öngören Anayasa'nın 22. Değişikliği'ni önerdi; değişiklik 1951'de onaylandı. Sosyal Güvenlik, banka mevduatı sigortası ve asgari ücret gibi pek çok kurumu bugün de yerinde duruyor. Yönettiği savaş ittifakı savaş sonrası Batı düzeninin çekirdeği oldu; onun tercihleri üzerine tartışmalar ise neredeyse hemen başladı: Soğuk Savaş'ın ilk yıllarında muhalifleri onu Yalta'da Doğu Avrupa'yı Stalin'e teslim etmekle suçladı."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1933-03-04",
+        "month": "prologue",
+        "text": "Büyük Buhran'ın en derin noktasında ABD'nin 32. Başkanı olarak göreve başlar; Amerikalılara “korkmamız gereken tek şey korkunun kendisidir” der."
+      },
+      {
+        "date": "1935-08-31",
+        "month": "prologue",
+        "text": "Saldırgan ya da kurban ayırt etmeksizin savaşan bütün ülkelere silah satışını yasaklayan ilk Tarafsızlık Yasası'nı imzalar."
+      },
+      {
+        "date": "1937-10-05",
+        "month": "prologue",
+        "text": "Chicago'daki “Karantina” konuşmasında barışçı ulusların saldırganları yalıtması gerektiğini ima eder; tepkiler üzerine geri adım atar."
+      },
+      {
+        "date": "1938-07-06",
+        "month": "prologue",
+        "text": "Çağrısıyla toplanan mülteci konferansı Évian'da açılır; 32 ülkeden yalnızca Dominik Cumhuriyeti daha fazla mülteci almayı önerir."
+      },
+      {
+        "date": "1939-06",
+        "month": "prologue",
+        "text": "Almanya'dan kaçan 937 mülteciyi taşıyan St. Louis gemisi Küba'dan geri çevrilir; Beyaz Saray'a yapılan çağrılar yanıtsız kalır ve gemi Avrupa'ya döner."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "Avrupa'da savaşın başlamasının ardından bir ocak başı sohbetinde ABD'nin tarafsız kalacağını açıklar."
+      },
+      {
+        "date": "1939-10-11",
+        "month": "1939-10",
+        "text": "Alexander Sachs, atom bombası tehlikesine dikkat çeken Einstein–Szilárd mektubunu ona ulaştırır; Roosevelt bir Uranyum Danışma Komitesi kurar."
+      },
+      {
+        "date": "1939-11-04",
+        "month": "1939-11",
+        "text": "1939 Tarafsızlık Yasası'nı imzalar: Silah ambargosu kalkar, İngiltere ve Fransa “peşin öde, kendin taşı” koşuluyla silah alabilir."
+      },
+      {
+        "date": "1940-07-18",
+        "month": "1940-07",
+        "text": "Demokrat Parti'nin Chicago kurultayı onu emsalsiz bir üçüncü dönem için aday gösterir."
+      },
+      {
+        "date": "1940-09-02",
+        "month": "1940-09",
+        "text": "Batı Atlantik'teki ve Karayipler'deki İngiliz üslerinin uzun süreli kiralanması karşılığında İngiltere'ye 50 eski muhrip vermeyi kabul eder."
+      },
+      {
+        "date": "1940-09-16",
+        "month": "1940-09",
+        "text": "Amerikan tarihinin barış zamanındaki ilk zorunlu askerlik yasası olan Seçmeli Eğitim ve Hizmet Yasası'nı imzalar."
+      },
+      {
+        "date": "1940-11-05",
+        "month": "1940-11",
+        "text": "Wendell Willkie'yi 82'ye karşı 449 seçici delege oyuyla yenerek üçüncü kez seçilir."
+      },
+      {
+        "date": "1940-12-29",
+        "month": "1940-12",
+        "text": "Bir ocak başı sohbetinde Amerikalılara ABD'nin “demokrasinin büyük cephaneliği” olması gerektiğini söyler."
+      },
+      {
+        "date": "1941-01-06",
+        "month": "1941-01",
+        "text": "Kongre'ye yıllık mesajında demokrasilere yardım ister ve Dört Özgürlük'ü sayar."
+      },
+      {
+        "date": "1941-03-11",
+        "month": "1941-03",
+        "text": "Savunması ABD için hayati olan her ülkeye silah sağlama yetkisi veren Ödünç Verme ve Kiralama (Lend-Lease) Yasası'nı imzalar."
+      },
+      {
+        "date": "1941-07-26",
+        "month": "1941-07",
+        "text": "Japonya'nın Hindiçini'nin güneyine girmesi üzerine Japonya'nın ABD'deki varlıklarını dondurur; İngiliz ve Hollanda önlemleriyle birlikte bu, Japonya'nın petrolünü keser."
+      },
+      {
+        "date": "1941-08-14",
+        "month": "1941-08",
+        "text": "Churchill ile Newfoundland'deki Placentia Körfezi'nde (9–12 Ağustos) üzerinde anlaşılan Atlantik Bildirisi yayımlanır."
+      },
+      {
+        "date": "1941-09-11",
+        "month": "1941-09",
+        "text": "Greer olayından sonra donanmaya, Amerikan savunması için hayati sularda Mihver denizaltılarına görüldükleri yerde saldırma emri verir."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Sovyetler Birliği'nin, ayrı bir mektupla da Türkiye'nin savunmasını ABD'nin savunması için hayati ilan eder; bu, Lend-Lease yardımının yolunu açar."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Kongre'den Japonya'ya savaş ilan etmesini ister ve 7 Aralık'ı “utançla anılacak bir tarih” diye niteler; Kongre aynı gün savaş kararı alır."
+      },
+      {
+        "date": "1941-12-22",
+        "month": "1941-12",
+        "text": "Churchill ile Arcadia Konferansı Washington'da başlar; “önce Almanya” stratejisi doğrulanır."
+      },
+      {
+        "date": "1942-01-01",
+        "month": "1942-01",
+        "text": "Churchill, Sovyet ve Çin temsilcileri ve 22 ülkeyle birlikte Birleşmiş Milletler Bildirisi'ni imzalar."
+      },
+      {
+        "date": "1942-02-19",
+        "month": "1942-02",
+        "text": "Japon kökenli yaklaşık 120 bin kişinin zorla yerinden edilmesine ve kamplara kapatılmasına yol açan 9066 sayılı Başkanlık Kararnamesi'ni imzalar."
+      },
+      {
+        "date": "1942-07-25",
+        "month": "1942-07",
+        "text": "Kendi askerî şeflerinin görüşüne karşın 1942'de Fransız Kuzey Afrikası'na çıkarma yapılmasına karar verir: Meşale Harekâtı (Torch)."
+      },
+      {
+        "date": "1942-12-28",
+        "month": "1942-12",
+        "text": "Atom bombası için tam ölçekli tesislerin kurulmasını onaylar; Manhattan Projesi araştırmadan üretime geçer."
+      },
+      {
+        "date": "1943-01-24",
+        "month": "1943-01",
+        "text": "Kazablanka Konferansı'nın sonunda Müttefiklerin Almanya, İtalya ve Japonya'nın kayıtsız şartsız teslimiyetini isteyeceğini açıklar."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "Tahran Konferansı açılır: Roosevelt Stalin ile ilk kez görüşür; Fransa çıkarması Mayıs 1944'e bağlanır."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "Churchill ile birlikte Kahire'de Türkiye Cumhurbaşkanı İsmet İnönü ile görüşür (4–6 Aralık) ve Türkiye'yi savaşa girmeye zorlar; bir tarih üzerinde anlaşılamaz."
+      },
+      {
+        "date": "1944-01-22",
+        "month": "1944-01",
+        "text": "Hazine Bakanlığı Dışişleri'nin kurtarma çabalarını engellediğini ortaya koyunca, 9417 sayılı Kararname ile Savaş Mültecileri Kurulu'nu kurar."
+      },
+      {
+        "date": "1944-03-28",
+        "month": "1944-03",
+        "text": "Kardiyolog Howard Bruenn, Başkan'da çok yüksek tansiyon ve kalp yetmezliği saptar; tanı kamuoyundan gizlenir."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "D-Günü akşamı Normandiya'ya çıkan askerler için radyodan ulusla birlikte dua eder."
+      },
+      {
+        "date": "1944-11-07",
+        "month": "1944-11",
+        "text": "Thomas E. Dewey'i 99'a karşı 432 seçici delege oyuyla yenerek dördüncü kez seçilir; Harry S. Truman Başkan Yardımcısı olur."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "Yalta Konferansı başlar (4–11 Şubat): Birleşmiş Milletler, Almanya'nın işgali, Polonya ve Sovyetlerin Japonya'ya karşı savaşa girmesi konusunda anlaşmalar yapılır."
+      },
+      {
+        "date": "1945-03-01",
+        "month": "1945-03",
+        "text": "Kongre'ye Yalta üzerine oturarak rapor verir ve bacaklarındaki çelik desteklerden açıkça söz eder."
+      },
+      {
+        "date": "1945-04-12",
+        "month": "1945-04",
+        "text": "Georgia'daki Warm Springs'te beyin kanamasından ölür; Harry S. Truman aynı akşam Başkan olarak yemin eder."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Bu yüzden her şeyden önce şu kesin inancımı belirteyim: Korkmamız gereken tek şey korkunun kendisidir; geri çekilmeyi ilerlemeye dönüştürmek için gereken çabaları felce uğratan, adı konmamış, akıl dışı, yersiz bir dehşet.",
+        "original": "So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself—nameless, unreasoning, unjustified terror which paralyzes needed efforts to convert retreat into advance.",
+        "date": "1933-03-04",
+        "context": "Washington'da, Kongre binasının önünde yaptığı ilk göreve başlama konuşması; işgücünün dörtte biri işsizdi ve bankacılık sistemi çöküyordu (çeviri).",
+        "sourceIds": [
+          "roosevelt-01"
+        ]
+      },
+      {
+        "text": "Savaşı gördüm. Karada ve denizde savaşı gördüm. Yaralılardan akan kanı gördüm. … Yerle bir edilmiş kentler gördüm. … Açlıktan kıvranan çocuklar gördüm. Annelerin ve eşlerin ıstırabını gördüm. Savaştan nefret ediyorum.",
+        "original": "I have seen war. I have seen war on land and sea. I have seen blood running from the wounded. … I have seen cities destroyed. … I have seen children starving. I have seen the agony of mothers and wives. I hate war.",
+        "date": "1936-08-14",
+        "context": "1936 seçim kampanyası sırasında New York eyaletindeki Chautauqua'da yaptığı konuşma; 1918'de Batı Cephesi'ne yaptığı ziyareti anıyordu (çeviri).",
+        "sourceIds": [
+          "roosevelt-02"
+        ]
+      },
+      {
+        "text": "Ne yazık ki dünyadaki hukuksuzluk salgınının yayıldığı doğru görünüyor. Bedensel bir hastalık salgını yayılmaya başladığında toplum, kendi sağlığını hastalığın yayılmasına karşı korumak için hastaların karantinaya alınmasını onaylar ve buna katılır.",
+        "original": "It seems to be unfortunately true that the epidemic of world lawlessness is spreading. When an epidemic of physical disease starts to spread, the community approves and joins in a quarantine of the patients in order to protect the health of the community against the spread of the disease.",
+        "date": "1937-10-05",
+        "context": "Japonya'nın Çin'deki savaşı genişlerken Chicago'da bir köprünün açılışında yaptığı “Karantina konuşması” (çeviri).",
+        "sourceIds": [
+          "roosevelt-03"
+        ]
+      },
+      {
+        "text": "Bunu daha önce de söyledim, ama tekrar tekrar ve tekrar söyleyeceğim: Oğullarınız hiçbir yabancı savaşa gönderilmeyecek.",
+        "original": "I have said this before, but I shall say it again and again and again: Your boys are not going to be sent into any foreign wars.",
+        "date": "1940-10-30",
+        "context": "1940 seçiminden bir hafta önce Boston'da yaptığı seçim konuşması; rakibi onu ülkeyi savaşa sürüklemekle suçluyordu (çeviri).",
+        "sourceIds": [
+          "roosevelt-04"
+        ]
+      },
+      {
+        "text": "Demokrasinin büyük cephaneliği olmalıyız. Bizim için bu, savaşın kendisi kadar ciddi bir olağanüstü durumdur.",
+        "original": "We must be the great arsenal of democracy. For us this is an emergency as serious as war itself.",
+        "date": "1940-12-29",
+        "context": "Alman bombardıman uçaklarının Londra City'sini ateşe verdiği gece Beyaz Saray'dan yayımlanan, ulusal güvenlik üzerine ocak başı sohbeti (çeviri).",
+        "sourceIds": [
+          "roosevelt-05"
+        ]
+      },
+      {
+        "text": "Güvence altına almaya çalıştığımız gelecek günlerde, dört temel insan özgürlüğü üzerine kurulmuş bir dünyayı umutla bekliyoruz. Birincisi söz ve ifade özgürlüğüdür – dünyanın her yerinde. İkincisi herkesin Tanrı'ya kendi bildiği gibi ibadet etme özgürlüğüdür – dünyanın her yerinde. Üçüncüsü yoksunluktan kurtulmaktır… Dördüncüsü korkudan kurtulmaktır…",
+        "original": "In the future days, which we seek to make secure, we look forward to a world founded upon four essential human freedoms. The first is freedom of speech and expression—everywhere in the world. The second is freedom of every person to worship God in his own way—everywhere in the world. The third is freedom from want… The fourth is freedom from fear…",
+        "date": "1941-01-06",
+        "context": "ABD savaşa girmeden on bir ay önce Kongre'ye gönderdiği yıllık mesaj – “Dört Özgürlük” konuşması (çeviri).",
+        "sourceIds": [
+          "roosevelt-06"
+        ]
+      },
+      {
+        "text": "Dün, 7 Aralık 1941 – utançla anılacak bir tarih – Amerika Birleşik Devletleri, Japon İmparatorluğu'nun deniz ve hava kuvvetlerinin ani ve kasıtlı saldırısına uğradı.",
+        "original": "Yesterday, December 7th, 1941—a date which will live in infamy—the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.",
+        "date": "1941-12-08",
+        "context": "Japonya'ya savaş ilan edilmesini istediği, Kongre'nin ortak oturumunda yaptığı konuşmanın açılış sözleri (çeviri).",
+        "sourceIds": [
+          "roosevelt-07",
+          "roosevelt-08"
+        ]
+      },
+      {
+        "text": "Alman, Japon ve İtalyan savaş gücünün ortadan kaldırılması, Almanya'nın, İtalya'nın ve Japonya'nın kayıtsız şartsız teslimiyeti demektir. Bu da gelecekte dünya barışının makul bir güvencesi demektir. Bu, Almanya'nın, İtalya'nın ya da Japonya'nın halkının yok edilmesi anlamına gelmez; ama bu ülkelerde fetih ve başka halkları boyunduruk altına alma üzerine kurulu felsefelerin yok edilmesi anlamına gelir.",
+        "original": "The elimination of German, Japanese and Italian war power means the unconditional surrender by Germany, Italy and Japan. That means a reasonable assurance of future world peace. It does not mean the destruction of the population of Germany, Italy, or Japan, but it does mean the destruction of the philosophies in those countries which are based on conquest and the subjugation of other people.",
+        "date": "1943-01-24",
+        "context": "Kazablanka Konferansı'nın sonunda Churchill ile birlikte düzenlediği basın toplantısı (çeviri).",
+        "sourceIds": [
+          "roosevelt-09",
+          "roosevelt-10"
+        ]
+      },
+      {
+        "text": "Yüce Tanrım: Milletimizin gururu olan oğullarımız bugün büyük bir işe, Cumhuriyetimizi, dinimizi ve medeniyetimizi korumak ve acı çeken insanlığı özgürlüğe kavuşturmak için bir mücadeleye giriştiler.",
+        "original": "Almighty God: Our sons, pride of our Nation, this day have set upon a mighty endeavor, a struggle to preserve our Republic, our religion, and our civilization, and to set free a suffering humanity.",
+        "date": "1944-06-06",
+        "context": "D-Günü akşamı radyodan ulusa okuduğu duanın girişi (çeviri).",
+        "sourceIds": [
+          "roosevelt-11"
+        ]
+      },
+      {
+        "text": "Söyleyeceklerimi sunarken alışılmadık biçimde oturduğum için beni bağışlayacağınızı umarım; ama bacaklarımın alt kısmında aşağı yukarı on pound (4,5 kilo kadar) çelik taşımak zorunda kalmamanın işimi çok kolaylaştırdığını anlayacağınızı biliyorum…",
+        "original": "I hope that you will pardon me for this unusual posture of sitting down during the presentation of what I want to say, but I know that you will realize that it makes it a lot easier for me not to have to carry about ten pounds of steel around on the bottom of my legs…",
+        "date": "1945-03-01",
+        "context": "Kongre'ye Yalta Konferansı üzerine sunduğu raporun açılışı – felcinden kamuoyu önünde söz ettiği çok ender anlardan biri (çeviri).",
+        "sourceIds": [
+          "roosevelt-12"
+        ]
+      },
+      {
+        "text": "Yarını gerçekleştirmemizin tek sınırı, bugünkü kuşkularımız olacaktır. Güçlü ve etkin bir inançla ileriye doğru yürüyelim.",
+        "original": "The only limit to our realization of tomorrow will be our doubts of today. Let us move forward with strong and active faith.",
+        "date": "1945-04-13",
+        "context": "Warm Springs'te hazırladığı ve Jefferson Günü yemekleri için radyodan okuyacağı konuşmanın son satırları; konuşmayı yapacağı günden bir gün önce öldü (çeviri).",
+        "sourceIds": [
+          "roosevelt-13"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Roosevelt Avrupa Yahudilerini kurtarmak için daha fazlasını yapabilir miydi?",
+        "positions": [
+          "Eleştirel görüşü David S. Wyman, The Abandonment of the Jews (1984) adlı kitabında ortaya koydu; Rafael Medoff ve başkaları da bu çizgiyi sürdürdü. Onlara göre Dışişleri Bakanlığı mültecileri, Wyman'ın daha önceki bir kitabında “kâğıttan duvarlar” dediği bürokratik engellerle dışarıda tuttu; 1943'teki Bermuda konferansı bilerek sahnelenmiş bir gösteriydi; Savaş Mültecileri Kurulu ancak 1944'te ve yalnızca Hazine Bakanlığı zorladığı için kuruldu; Auschwitz-Birkenau'daki gaz odaları ya da oraya giden demiryolları, Amerikan bombardıman uçaklarının zaten birkaç kilometre ötedeki sanayi hedeflerini vurduğu 1944'te bombalanabilirdi. Wyman, Roosevelt'in Avrupa Yahudilerinin yok edilmesine kayıtsız kalmasını başkanlığının en büyük başarısızlığı saydı.",
+          "Richard Breitman ve Allan J. Lichtman ise FDR and the Jews (2013) adlı kitaplarında, Roosevelt'in sicilinin zaman içinde değiştiğini ve Kongre ile kamuoyunun kabul edebileceği sınırlarca belirlendiğini savunur: kısıtlayıcı göç yasaları, yalnızcı bir Kongre ve ülkede yaygın antisemitizm. Onlara göre bu sınırlar içinde Roosevelt, Yahudiler için zamanının bütün dünya liderlerinden daha fazlasını yaptı; Savaş Mültecileri Kurulu da geç kalmış olsa bile gerçek bir başarıydı. Auschwitz'in bombalanması isteklerinin Roosevelt'e ulaştığına dair hiçbir kanıt bulamadıklarını, Yahudi liderlerin çoğunun da o dönemde bombalama için bastırmadığını belirtirler. Bazı askerî tarihçiler de bombalamanın öldürmeyi durduracağından kuşku duyar.",
+          "Bugün tarihçilerin çoğu orta bir noktada buluşuyor: Washington'da kurtarma 1944'e kadar bir öncelik olmadı; daha erken ve daha cesur adımlar birkaç bin kişinin hayatını kurtarabilirdi; Roosevelt de bu konuda nadiren siyasi sermayesini ortaya koydu. Ama cinayetleri Almanya ve onun yardımcıları planladı ve uyguladı; Almanya'yı yenmek dışında hiçbir Müttefik politika onları durduramazdı."
+        ]
+      },
+      {
+        "question": "Japon kökenli Amerikalılar neden yerlerinden edilip kamplara kapatıldı ve bunda Roosevelt'in sorumluluğu neydi?",
+        "positions": [
+          "Hükümet o dönemde askerî zorunluluk gerekçesini öne sürdü: Pearl Harbor'dan ve Japonya'nın hızlı zaferlerinden sonra yetkililer Batı Kıyısı'nda sabotajdan ve işgalden korkuyordu. Sonradan birkaç yazar, casus devşirmekten söz eden deşifre edilmiş Japon diplomatik mesajlarını kanıt göstererek bu görüşü yeniden canlandırdı. Tarihçilerin çoğu bu görüşü reddeder: Savaş boyunca tek bir Japon kökenli Amerikalı casusluk ya da sabotajdan mahkûm olmadı; FBI ve deniz istihbaratı toplu sürgüne karşı çıktı; Japonya'ya daha yakın olan ve çok daha kalabalık bir Japon kökenli nüfusa sahip Hawaii'de ise toplu sürgün yapılmadı.",
+          "1983'te federal Savaş Dönemi Yerinden Etme ve Sivil Gözaltı Komisyonu, sürgünün nedeninin “ırkçı önyargı, savaş histerisi ve siyasi liderliğin başarısızlığı” olduğunu saptadı. Greg Robinson (By Order of the President, 2001) Roosevelt'in kendisini merkeze koyar: Japon kökenli insanların hiçbir zaman tam anlamıyla Amerikalı olamayacağı yolundaki eski inancını, siyasi hesaplarını ve ahlaki kayıtsızlığını; kamptakilerin serbest bırakılmasını 1944 seçiminin sonrasına erteleme kararı da bunlara dahildir. Başkaları Batı Kıyısı politikacılarının ve gazetelerinin baskısına, John J. McCloy ve Karl Bendetsen gibi Savaş Bakanlığı yetkililerinin rolüne daha fazla ağırlık verir; ama son kararın Başkan'a ait olduğunu onlar da kabul eder."
+        ]
+      },
+      {
+        "question": "Roosevelt Yalta'da Doğu Avrupa'yı Stalin'e mi teslim etti?",
+        "positions": [
+          "Soğuk Savaş yıllarında pek çok Cumhuriyetçi ve bazı tarihçiler Yalta'yı bir ihanet olarak gördü. Bu görüşe göre hasta ve saf bir Roosevelt kişisel çekiciliğine güvendi, Stalin'i bizzat idare edebileceğine inandı, Uzak Doğu'da Çin'in aleyhine gizli ödünler verdi ve Stalin'in hiç tutmaya niyeti olmadığı belirsiz Polonya vaatlerini kabul etti. Robert Nisbet'in Roosevelt and Stalin: The Failed Courtship (1988) adlı kitabı, Roosevelt'in Stalin'in gönlünü boş yere kazanmaya çalıştığını savundu. Polonya'da ve Baltık ülkelerinde “Yalta” sözcüğü hâlâ Batı tarafından yüzüstü bırakılmanın simgesidir.",
+          "Warren F. Kimball ve Serhii Plokhy (Yalta: The Price of Peace, 2010) gibi tarihçilerin çoğu ise Kızıl Ordu'nun Polonya'yı ve Doğu Avrupa'nın büyük bölümünü zaten elinde tuttuğunu, Batı'nın onu yeni bir savaş olmadan oradan çıkaramayacağını hatırlatır. Roosevelt önceliklerine ulaştı: generallerinin pek çok Amerikalının hayatını kurtaracağını düşündüğü Sovyet savaş ilanı ve Sovyetler Birliği'nin Birleşmiş Milletler'e katılması. Yazılı anlaşmalar serbest seçim vaat ediyordu; onları çiğneyen Stalin'di. Birçok tarihçi, Roosevelt'in Yalta'yı kamuoyuna iyimser biçimde sunmasının, sonradan hayal kırıklığına dönüşen umutlar yarattığını da ekler."
+        ]
+      },
+      {
+        "question": "Roosevelt Pearl Harbor saldırısını önceden biliyor muydu?",
+        "positions": [
+          "1940'lardan bu yana bazı yazarlar – tarihçi Charles Beard'dan (President Roosevelt and the Coming of the War, 1941; 1948'de yayımlandı) gazeteci Robert Stinnett'e (Day of Deceit, 1999) kadar – Roosevelt'in saldırının geleceğini bildiğini ve ABD'yi savaşa sokmak için buna göz yumduğunu ileri sürdü.",
+          "Tarihçiler bu kuramı neredeyse oybirliğiyle reddeder. Amerikalı şifre çözücüler Japonya'nın diplomatik mesajlarını okuyabiliyordu (“Magic”); bu mesajlar Japonya'nın görüşmeleri kesmek üzere olduğunu gösteriyor, ama nereye saldıracağını söylemiyordu. Japon donanmasının ana harekât şifresi 1941 sonlarında ancak çok sınırlı biçimde okunabiliyordu; uçak gemisi filosu da sıkı bir telsiz sessizliği içinde yol aldı. Amerikalı liderler Güneydoğu Asya'da ya da Filipinler'de bir saldırı bekliyordu. Roberta Wohlstetter (Pearl Harbor: Warning and Decision, 1962), uyarı işaretlerinin gizlenmediğini, karmaşık bilgi yığınından oluşan bir “gürültü” içinde kaybolduğunu gösterdi. Üstelik Roosevelt'in asıl hedefi Almanya ile savaştı: Hitler'in dört gün sonra ABD'ye savaş ilan edeceğini bilemezdi. Pearl Harbor bir komplonun değil, istihbaratın, eşgüdümün ve hayal gücünün başarısızlığının ürünüydü."
+        ]
+      },
+      {
+        "question": "Ölmekte olan bir adam dördüncü dönem için aday olmalı mıydı ve hastalığı kararlarını etkiledi mi?",
+        "positions": [
+          "Robert H. Ferrell (The Dying President, 1998) gibi eleştirmenler, Roosevelt'in ve doktorlarının 1944'te ciddi bir kalp hastalığını seçmenlerden bilerek gizlediğini, onun aday olmaması gerektiğini ve halefini tehlikeli biçimde hazırlıksız bıraktığını savunur: Truman ne atom bombasından ne de Moskova ile yaşanan gerginliklerden haberdardı. Bazı yazarlar daha da ileri giderek Roosevelt'in kanser olduğunu da öne sürmüştür; doktorların ve tarihçilerin çoğu bu kuramı kanıtlanmamış sayar.",
+          "Başkaları ise kimsenin onun yalnızca birkaç aylık ömrü kaldığını bilemeyeceğini, savaş zamanında seçmenlerin sürekliliğe değer verdiğini ve Yalta'daki kararlarının hasta bir adamın şaşkınlığını değil, yıllardır savunduğu öncelikleri yansıttığını söyler. Kardiyoloğu Howard Bruenn da sonradan, gücü tükenirken bile Başkan'ın zihninin berrak kaldığını yazdı. Yine de tarihçilerin çoğu, kamuoyuna gerçeğin söylenmediği konusunda hemfikirdir."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "James MacGregor Burns",
+        "work": "Roosevelt: The Soldier of Freedom (1970)",
+        "point": "Pulitzer Ödülü kazanan ve Roosevelt: The Lion and the Fox'un (1956) devamı olan bu kitapta Burns, Dört Özgürlük gibi yüce idealler ile günü kurtaran çözümler arasında bölünmüş bir lider çizer. Roosevelt'in doğaçlama yapma ve zor kararları erteleme alışkanlığının, savaş amaçlarıyla yöntemleri arasında bir uçurum bıraktığını, bunun en çok Sovyetler Birliği ile ilişkilerde ve barışın planlanmasında görüldüğünü savunur."
+      },
+      {
+        "historian": "Doris Kearns Goodwin",
+        "work": "No Ordinary Time: Franklin and Eleanor Roosevelt: The Home Front in World War II (1994)",
+        "point": "Savaş yıllarındaki Beyaz Saray'da Başkan ile eşinin ikili bir portresi. Goodwin, Amerikan ekonomisinin ve toplumunun nasıl seferber edildiğini; Eleanor'un ırk, mülteciler ve kadınların çalışma hayatı konularında yönetimin vicdanı gibi davrandığını, Franklin'in ise onun isteklerini savaşın gerekleriyle tarttığını gösterir."
+      },
+      {
+        "historian": "David M. Kennedy",
+        "work": "Freedom from Fear: The American People in Depression and War, 1929–1945 (1999)",
+        "point": "Kennedy, New Deal'in kalıcı başarısının ekonomik canlanma değil – o ancak savaş harcamalarıyla geldi – işçiler, çiftçiler, yaşlılar ve mudiler için güvence olduğunu savunur. Savaşta ise Roosevelt'in stratejisi Amerika'nın sanayi gücünü ve müttefiklerinin ordularını kullandı; böylece ABD bir dünya savaşını görece düşük bir insan kaybıyla kazandı."
+      },
+      {
+        "historian": "Warren F. Kimball",
+        "work": "The Juggler: Franklin Roosevelt as Wartime Statesman (1991)",
+        "point": "Kimball, Roosevelt'in hokkabazlığının – gizliliğinin, doğaçlamalarının ve çelişkili işaretlerinin – ardında tutarlı amaçlar bulunduğunu savunur: Büyük İttifak'ı bir arada tutmak, Sovyetler Birliği'ni büyük güçlerin yöneteceği bir savaş sonrası düzene çekmek, eski sömürge imparatorluklarına son vermek ve ABD'yi dünya işlerinin içinde tutmak."
+      },
+      {
+        "historian": "Robert Dallek",
+        "work": "Franklin D. Roosevelt and American Foreign Policy, 1932–1945 (1979)",
+        "point": "Dallek, Roosevelt'in 1930'lardaki ve 1941'deki tereddütlerinin ve kaçamaklarının büyük ölçüde yalnızcı kamuoyuna ve Kongre'ye karşı gerçekçi bir tepki olduğunu savunur. Ama Greer olayını anlatış biçimi gibi bazı aldatmacalarının, daha sonraki başkanların çok daha az haklı davalarda izleyeceği bir emsal oluşturduğu uyarısında da bulunur."
+      },
+      {
+        "historian": "Richard Breitman and Allan J. Lichtman",
+        "work": "FDR and the Jews (2013)",
+        "point": "Yazarlara göre Roosevelt bir seyirci değil, sicili zaman içinde değişen pragmatik bir politikacıydı: 1930'larda ve savaşın ilk yıllarında temkinli, 1944'ten itibaren daha etkin. Yasaların ve kamuoyunun çizdiği sınırlar içinde Yahudiler için başka her dünya liderinden fazlasını yaptı; yine de daha fazla insanı kurtarma fırsatlarını kaçırdı."
+      },
+      {
+        "historian": "David S. Wyman",
+        "work": "The Abandonment of the Jews: America and the Holocaust, 1941–1945 (1984)",
+        "point": "Konunun klasik eleştirel incelemesi. Wyman, Başkan da dahil Amerikan hükümetinin Avrupa Yahudilerini bile bile yüzüstü bıraktığını savunur: Kurtarma Dışişleri Bakanlığı tarafından engellendi, 1944'teki Savaş Mültecileri Kurulu'na kadar geciktirildi ve Auschwitz bombalanabilecekken bu yapılmadı."
+      },
+      {
+        "historian": "Jean Edward Smith",
+        "work": "FDR (2007)",
+        "point": "Roosevelt'i, Büyük Buhran sırasında Amerikalıların demokrasiye inancını yeniden kurduğu ve Hitler'i yenen koalisyona önderlik ettiği için Amerikan başkanlarının ilk sırasına yerleştiren, kapsamlı ve hayranlık dolu bir biyografi. Smith, felçle mücadeleyi karakterinin merkezinde görür; Japon kökenli Amerikalıların kamplara kapatılması gibi başarısızlıkları da gizlemez."
+      },
+      {
+        "historian": "Greg Robinson",
+        "work": "By Order of the President: FDR and the Internment of Japanese Americans (2001)",
+        "point": "Robinson, Roosevelt'in Japon kökenli Amerikalılar hakkındaki eskiye dayanan kişisel görüşlerinin ve yönetim tarzının, ordunun ve Batı Kıyısı politikacılarının baskısı kadar belirleyici olduğunu savunur. Kamplara kapatmanın niteliğini ve süresini onun kişisel kararları belirledi; kamptakilerin serbest bırakılmasının 1944 seçiminin sonrasına ertelenmesi de bunlardan biriydi."
+      }
+    ],
+    "legacy": [
+      "ABD'de tarihçiler Roosevelt'i düzenli olarak Washington ve Lincoln ile birlikte en büyük üç başkan arasında sayar. Hayranlarına göre o, Amerikan demokrasisini hem içeride hem dışarıda tehdit altındayken kurtaran liderdir: 1933'te korkmuş bir halka umut verdi, Sosyal Güvenlik sistemini kurdu ve Amerikan sanayisini, Sovyet ve İngiliz silahlarıyla birlikte Nazi Almanyası'nı ve imparatorluk Japonyası'nı yenen bir silaha dönüştürdü. Sağdaki eleştirmenler onun federal hükümetin gücünü ve borcunu Anayasa'nın öngördüğünün çok ötesine taşıdığını, soldakiler ise siyahi Amerikalılar ve yoksullar için çok az şey yaptığını söyler.",
+      "Hafıza bazı şeyleri yumuşattı, bazılarını unuttu. Sağlığında Amerikalıların pek azı onun yürüyemediğini tam olarak biliyordu. Washington'da 1997'de açılan Franklin Delano Roosevelt Anıtı onu önce tekerlekli sandalyesini gizleyen bir pelerinle oturur hâlde gösteriyordu; engelli örgütlerinin itirazları üzerine 2001'de tekerlekli sandalyedeki bir heykeli eklendi. Bir zamanlar “iyi savaş” anlatısında pek anılmayan Japon kökenli Amerikalıların kamplara kapatılması bugün her ciddi anlatının parçasıdır; 1930'ların mültecileri ve Holokost üzerine tartışma da öyle.",
+      "Dünyada Roosevelt en çok “demokrasinin cephaneliği”nin lideri, Birleşmiş Milletler'in ve ittifaklarla serbest ticarete dayalı savaş sonrası düzenin mimarlarından biri olarak hatırlanır. İngiltere'de Churchill ile birlikte anılır. Sovyet tarih yazımı Lend-Lease'in önemini uzun süre küçümsedi; ama Roosevelt'in kendisi bu anlatılarda genellikle Churchill'den daha sıcak bir figür olarak yer aldı. Polonya'da ve Baltık ülkelerinde Yalta hâlâ ihanetin simgesidir. Türkiye'de ise en çok Aralık 1943'teki Kahire görüşmesiyle hatırlanır; Türk tarihçiler bu görüşmeyi, Türkiye'nin tarafsızlığı üzerindeki Müttefik baskısının doruğa çıktığı an olarak görür."
+    ],
+    "didYouKnow": [
+      "Savaş konuşmasının en ünlü cümlesi başta farklıydı: Taslakta 7 Aralık 1941 için “dünya tarihinde yaşayacak bir tarih” deniyordu. Roosevelt “dünya tarihi” sözcüklerini çizip yerine kendi eliyle “infamy” (utanç, rezalet) yazdı.",
+      "Ocak 1943'te Kazablanka Konferansı'na giderken Atlantik'i bir deniz uçağıyla aşarak, görevdeyken uçakla yolculuk eden ilk Amerikan başkanı oldu.",
+      "Eleanor evlenince soyadını değiştirmek zorunda kalmadı, çünkü zaten bir Roosevelt'ti; düğünde onu damada teslim eden de amcası, Başkan Theodore Roosevelt'ti.",
+      "Nisan 1939'da New York Dünya Fuarı'nın açılışında televizyon ekranına çıkan ilk ABD başkanı oldu.",
+      "Yüzü 1946'dan beri Amerikan on sentlik madenî parasının (dime) üzerinde yer alıyor; bu, çocuk felciyle mücadele için kurduğu March of Dimes vakfına bir göndermedir.",
+      "Kendi başkanlık kütüphanesini planlayan ilk başkandı: Hyde Park'taki kütüphane 1941'de, o henüz görevdeyken açıldı ve Ulusal Arşivler'e devredildi.",
+      "12 Nisan 1945'te yere yığıldığında portresi için poz veriyordu. Elizabeth Shoumatoff'un “Bitmemiş Portre”si bugün hâlâ Warm Springs'teki Küçük Beyaz Saray'da asılıdır.",
+      "Kasım 1941'de, Pearl Harbor'dan bir ay önce, Türkiye'nin savunmasını resmen ABD'nin savunması için hayati ilan etti. 3 Aralık'ta Beyaz Saray, Türkiye'nin ihtiyaçlarının doğrudan Lend-Lease kapsamında karşılanacağını duyurdu."
+    ]
+  }
+}

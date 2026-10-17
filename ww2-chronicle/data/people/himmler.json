@@ -1,0 +1,751 @@
+{
+  "id": "himmler",
+  "featured": false,
+  "camp": "axis",
+  "born": "1900-10-07",
+  "died": "1945-05-23",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1941-03",
+    "1941-06",
+    "1941-07",
+    "1941-08",
+    "1942-07",
+    "1942-12",
+    "1943-08",
+    "1943-10",
+    "1944-07",
+    "1944-08",
+    "1945-01",
+    "1945-04",
+    "1945-05"
+  ],
+  "sources": [
+    {
+      "id": "himmler-01",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Heinrich Himmler",
+      "publisher": "Oxford University Press",
+      "year": "2012",
+      "url": "",
+      "note": "The standard biography (German original: Heinrich Himmler. Biographie, Siedler, 2008): youth, the SS, the police, the Holocaust, the Posen speeches, 1945.",
+      "checked": false
+    },
+    {
+      "id": "himmler-02",
+      "type": "book",
+      "author": "Richard Breitman",
+      "title": "The Architect of Genocide: Himmler and the Final Solution",
+      "publisher": "Alfred A. Knopf",
+      "year": "1991",
+      "url": "",
+      "note": "Himmler as the chief planner of the Final Solution; argues for an early decision, by early 1941.",
+      "checked": false
+    },
+    {
+      "id": "himmler-03",
+      "type": "book",
+      "author": "Christopher R. Browning, with contributions by Jürgen Matthäus",
+      "title": "The Origins of the Final Solution: The Evolution of Nazi Jewish Policy, September 1939 – March 1942",
+      "publisher": "University of Nebraska Press / Yad Vashem",
+      "year": "2004",
+      "url": "",
+      "note": "The step-by-step evolution of the decision for genocide in 1941.",
+      "checked": false
+    },
+    {
+      "id": "himmler-04",
+      "type": "book",
+      "author": "Christopher R. Browning",
+      "title": "Ordinary Men: Reserve Police Battalion 101 and the Final Solution in Poland",
+      "publisher": "HarperCollins",
+      "year": "1992",
+      "url": "",
+      "note": "How men of Himmler's Order Police became killers.",
+      "checked": false
+    },
+    {
+      "id": "himmler-05",
+      "type": "book",
+      "author": "Heinz Höhne",
+      "title": "The Order of the Death's Head: The Story of Hitler's SS",
+      "publisher": "Secker & Warburg",
+      "year": "1969",
+      "url": "",
+      "note": "Classic history of the SS (German original: Der Orden unter dem Totenkopf, 1966).",
+      "checked": false
+    },
+    {
+      "id": "himmler-06",
+      "type": "book",
+      "author": "Yitzhak Arad",
+      "title": "Belzec, Sobibor, Treblinka: The Operation Reinhard Death Camps",
+      "publisher": "Indiana University Press",
+      "year": "1987",
+      "url": "",
+      "note": "Operation Reinhard, Himmler's order of 19 July 1942 and the number of victims.",
+      "checked": false
+    },
+    {
+      "id": "himmler-07",
+      "type": "book",
+      "author": "Alexandra Richie",
+      "title": "Warsaw 1944: Hitler, Himmler, and the Warsaw Uprising",
+      "publisher": "Farrar, Straus and Giroux",
+      "year": "2013",
+      "url": "",
+      "note": "Himmler's role in crushing the Warsaw Uprising; the Wola massacre.",
+      "checked": false
+    },
+    {
+      "id": "himmler-08",
+      "type": "book",
+      "author": "Katrin Himmler and Michael Wildt (eds)",
+      "title": "The Private Heinrich Himmler: Letters of a Mass Murderer",
+      "publisher": "St. Martin's Press",
+      "year": "2016",
+      "url": "",
+      "note": "Himmler's letters to his wife (German edition: Himmler privat, 2014).",
+      "checked": false
+    },
+    {
+      "id": "himmler-09",
+      "type": "memoir",
+      "author": "Folke Bernadotte",
+      "title": "The Curtain Falls: Last Days of the Third Reich",
+      "publisher": "Alfred A. Knopf",
+      "year": "1945",
+      "url": "",
+      "note": "Bernadotte's account of his meetings with Himmler in February–April 1945.",
+      "checked": false
+    },
+    {
+      "id": "himmler-10",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Heinrich Himmler (Holocaust Encyclopedia)",
+      "publisher": "USHMM",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/en/article/heinrich-himmler",
+      "note": "Describes the speech of 4 October 1943 to SS generals at Poznań as his most quoted, in which he explicitly justified the mass murder of the European Jews. Confirmed via search-engine extract (WebFetch unavailable).",
+      "checked": true
+    },
+    {
+      "id": "himmler-11",
+      "type": "document",
+      "author": "Heinrich Himmler",
+      "title": "Rede des Reichsführers SS bei der SS-Gruppenführertagung in Posen am 4. Oktober 1943 (full German text)",
+      "publisher": "Bayerische Staatsbibliothek, 100(0) Schlüsseldokumente zur deutschen Geschichte im 20. Jahrhundert",
+      "year": "1943",
+      "url": "https://www.1000dokumente.de/Dokumente/Rede_des_Reichsf%C3%BChrers_SS_bei_der_SS-Gruppenf%C3%BChrertagung_in_Posen",
+      "note": "Typed transcript of the speech (Nuremberg document 1919-PS), with the passage 'Ich meine jetzt die Judenevakuierung, die Ausrottung des jüdischen Volkes'. Confirmed via search-engine extract (WebFetch unavailable).",
+      "checked": true
+    },
+    {
+      "id": "himmler-12",
+      "type": "document",
+      "author": "Heinrich Himmler",
+      "title": "Excerpt from Himmler's Speech to the SS-Gruppenführer at Posen (October 4, 1943)",
+      "publisher": "German History in Documents and Images (German Historical Institute, Washington)",
+      "year": "1943",
+      "url": "https://germanhistorydocs.org/en/nazi-germany-1933-1945/excerpt-from-himmlers-speech-to-the-ss-gruppenfuehrer-at-posen-october-4-1943",
+      "note": "English translation of the passages on Soviet prisoners, forced labour and the treatment of other peoples, including the sentence on being 'honest, decent, loyal, and comradely to members of our own blood and to nobody else'. Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-13",
+      "type": "document",
+      "author": "Heinrich Himmler",
+      "title": "Auszug aus Himmlers Rede an die SS-Gruppenführer in Posen (4. Oktober 1943)",
+      "publisher": "German History in Documents and Images (German Historical Institute, Washington)",
+      "year": "1943",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/auszug-aus-himmlers-rede-an-die-ss-gruppenfuehrer-in-posen-4-oktober-1943.pdf",
+      "note": "German text of the excerpt, including 'Ob die anderen Völker in Wohlstand leben oder ob sie verrecken vor Hunger, das interessiert mich nur soweit, als wir sie als Sklaven für unsere Kultur brauchen'. Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-14",
+      "type": "document",
+      "author": "Office of U.S. Chief of Counsel for Prosecution of Axis Criminality",
+      "title": "Posen speech: translation of Nuremberg document 1919-PS (Nazi Conspiracy and Aggression, Vol. IV)",
+      "publisher": "Wikisource (transcription of the U.S. Government Printing Office edition, 1946)",
+      "year": "1946",
+      "url": "https://en.wikisource.org/wiki/Posen_speech",
+      "note": "The standard Nuremberg English translation, including 'Whether nations live in prosperity or starve to death interests me only in so far as we need them as slaves for our Kultur' and the 'page of glory' sentence. Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-15",
+      "type": "web",
+      "author": "U.S. National Archives",
+      "title": "American Originals: Himmler's Posen speech",
+      "publisher": "National Archives and Records Administration",
+      "year": "",
+      "url": "https://www.archives.gov/exhibits/american_originals/himm1.html",
+      "note": "Notes that 'Judenevakuierung' was a euphemism and that in the sound recording Himmler defined 'evacuation' as extermination. Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-16",
+      "type": "article",
+      "author": "The National WWII Museum",
+      "title": "The Exterminationist Mindset: Heinrich Himmler's October 1943 Speeches",
+      "publisher": "The National WWII Museum, New Orleans",
+      "year": "",
+      "url": "https://www.nationalww2museum.org/war/articles/exterminationist-mindset-heinrich-himmlers-october-1943-speeches",
+      "note": "The speech of 4 October 1943 to the SS-Gruppenführer at Posen and Himmler's dropping of the euphemism 'evacuation' for open talk of extermination. Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-17",
+      "type": "document",
+      "author": "Heinrich Himmler",
+      "title": "Order to Friedrich-Wilhelm Krüger for the completion of the 'Final Solution' in the General Government, 19 July 1942 (Nuremberg document NO-5574; Yad Vashem translation)",
+      "publisher": "EHRI (European Holocaust Research Infrastructure) training materials",
+      "year": "1942",
+      "url": "https://training.ehri-project.eu/sites/training.ehri-project.eu/files/Order%20by%20Himmler%20for%20the%20Completion%20of%20%20the%20Final%20Solution%20EN.pdf",
+      "note": "English text: 'I herewith order that the resettlement of the entire Jewish population of the Government-General be carried out and completed by December 31, 1942.' Confirmed via search-engine extract.",
+      "checked": true
+    },
+    {
+      "id": "himmler-18",
+      "type": "document",
+      "author": "Heinrich Himmler",
+      "title": "Some Thoughts on the Treatment of the Alien Population in the East, memorandum for Hitler, May 1940 (Nuremberg document NO-1880)",
+      "publisher": "Jewish Virtual Library",
+      "year": "1940",
+      "url": "https://www.jewishvirtuallibrary.org/himmler-on-the-treatment-of-ethnic-groups-and-jews-in-the-east-in-a-secret-memorandum-to-hitler-may-25-1940",
+      "note": "The memorandum's plan to split the peoples of the East into small groups, to deport the Jews to a colony in Africa, and its rejection of physical extermination as Bolshevik and un-German. Confirmed via search-engine extract; translations differ in wording.",
+      "checked": true
+    }
+  ],
+  "en": {
+    "name": "Heinrich Himmler",
+    "fullName": "Heinrich Luitpold Himmler",
+    "role": "Reichsführer-SS, 1929–1945; Chief of the German Police from 1936; Reich Minister of the Interior, 1943–1945",
+    "nation": "Germany",
+    "bornPlace": "Munich, Bavaria, Germany",
+    "diedPlace": "Lüneburg, Germany",
+    "deathNote": "Took his own life in British custody before he could be interrogated.",
+    "summary": "Heinrich Himmler was the head of the SS and of the German police, and after Hitler the man most responsible for the Holocaust. A former agriculture student and failed chicken farmer, he turned the SS from a small bodyguard into a vast empire that ran the concentration camps, the secret police and the killing units, and that planned the racial reordering of Eastern Europe. He organised the murder of Europe's Jews, in the occupied East and in the death camps, and the persecution and murder of Sinti and Roma, Poles, Soviet prisoners and many others. In the last weeks of the war he tried to negotiate secretly with the Western Allies; captured by British troops in May 1945, he took his own life before he could be tried.",
+    "facts": [
+      [
+        "Reichsführer-SS",
+        "6 January 1929 – April 1945"
+      ],
+      [
+        "Chief of the German Police",
+        "From 17 June 1936"
+      ],
+      [
+        "Reich Commissioner for the Strengthening of German Nationhood",
+        "From 7 October 1939"
+      ],
+      [
+        "Reich Minister of the Interior",
+        "August 1943 – April 1945"
+      ],
+      [
+        "Military commands",
+        "Replacement Army (1944–45); Army Groups Upper Rhine (1944–45) and Vistula (1945)"
+      ],
+      [
+        "Party",
+        "Nazi Party (NSDAP) from 1923"
+      ],
+      [
+        "Married",
+        "Margarete (Marga) Boden, 1928; a daughter, Gudrun, and a foster son"
+      ],
+      [
+        "Education",
+        "Agriculture diploma, Munich Technical University, 1922"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A schoolmaster's son",
+        "paragraphs": [
+          "Heinrich Himmler was born in Munich on 7 October 1900 into a respectable Catholic family. His father, Gebhard, was a secondary-school teacher who had once tutored a Bavarian prince, and Heinrich was named after the prince, his godfather. The boy was clever, pedantic and physically weak, and he kept a diary in which he noted his reading, his health and his efforts at self-improvement. He longed to be an officer; in 1918 he trained as an officer cadet, but the war ended before he saw action, a disappointment he never forgot.",
+          "After the war he studied agriculture at the Technical University in Munich and graduated in 1922. Like many young men of his generation, he was drawn into the world of paramilitary leagues and völkisch nationalism, a movement that saw the German people as a community of blood. He absorbed its antisemitism, its fascination with Germanic myths and racial 'breeding' and, later, its hostility to Christianity. In August 1923 he joined the Nazi Party, and on 9 November 1923, during Hitler's failed Beer Hall Putsch, he carried a flag for Ernst Röhm's paramilitary unit at the occupation of the Bavarian War Ministry.",
+          "In the years that followed he worked as a party organiser and propagandist in Bavaria. In 1928 he married Margarete Boden, a nurse seven years older than himself; they bought a small plot near Munich and tried to raise chickens, without success. Their daughter, Gudrun, was born in 1929, and they later took in a foster son. During the war Himmler had two more children with his secretary, Hedwig Potthast."
+        ]
+      },
+      {
+        "heading": "Building the SS",
+        "paragraphs": [
+          "On 6 January 1929 Hitler appointed Himmler Reichsführer-SS, leader of the Schutzstaffel ('protection squad'), a black-uniformed guard of fewer than 300 men inside the much larger SA stormtroopers. Himmler set out to turn it into an elite order bound by loyalty to Hitler and by 'racial' selection: members had to prove 'Aryan' ancestry, and from the end of 1931 SS men needed permission to marry. By the end of 1932 the SS had more than 50,000 members. In 1931 Himmler also recruited Reinhard Heydrich to build up the SS's own intelligence service, the SD; Heydrich became his closest and most ruthless associate.",
+          "When Hitler came to power in 1933, Himmler became police president of Munich and then commander of the political police in Bavaria. On 22 March 1933 a concentration camp for the regime's political opponents opened at Dachau, outside Munich; under the SS commandant Theodor Eicke it became the model for the whole camp system. Step by step Himmler took control of the political police in the other German states, including the Gestapo in Prussia in April 1934. On 30 June 1934, in the Night of the Long Knives, SS men murdered Röhm and other SA leaders on Hitler's orders; as a reward, the SS became an independent organisation.",
+          "On 17 June 1936 Hitler appointed Himmler Reichsführer-SS and Chief of the German Police. In theory he served under the interior minister; in practice he answered only to Hitler. The Gestapo and the criminal police were combined as the Security Police under Heydrich, and the police were turned not only against crime and political opposition but against whole groups that the regime branded as harmful to the 'national community': Jews, Sinti and Roma, homosexuals and people labelled 'asocial'. Himmler also founded institutions to serve his racial fantasies, such as the Lebensborn homes for unmarried mothers of 'racially valuable' children and the Ahnenerbe, a research institute meant to prove the greatness of the 'Aryan' past."
+        ]
+      },
+      {
+        "heading": "War and the racial reordering of the East",
+        "paragraphs": [
+          "The invasion of Poland in September 1939 opened a new field for the SS. Behind the German armies, Einsatzgruppen, mobile SS and police units, murdered Polish teachers, priests, landowners and Jews by the tens of thousands. On 27 September Himmler merged the Security Police and the SD into the Reich Security Main Office (RSHA) under Heydrich, and on 7 October Hitler made him Reich Commissioner for the Strengthening of German Nationhood. In this role Himmler organised the 'resettlement' of ethnic Germans from the Baltic states and from areas taken by the Soviet Union into western Poland, and the expulsion of hundreds of thousands of Poles and Jews to make room for them.",
+          "In a memorandum for Hitler in May 1940, Himmler set out how the peoples of the East were to be treated. They were to be split into as many small groups as possible, given only the most basic schooling and kept as a reservoir of labour, while 'racially valuable' children were to be taken from their families and raised as Germans. For the Jews he still spoke of mass emigration to a colony in Africa, and he rejected the physical extermination of a people as a Bolshevik method that was un-German. Little more than a year later he was organising exactly that.",
+          "From 1941 Himmler's planners also drew up a 'General Plan East' (Generalplan Ost). Its successive versions envisaged settling Germans across Poland, the Baltic states and the western Soviet Union over twenty-five to thirty years and removing tens of millions of Slavs, most of them by deportation further east; one draft reckoned that 31 million people would have to go. The plan was never fully carried out, but in the Zamość region of eastern Poland in 1942–43 the SS drove more than 100,000 Poles from their villages to make way for German settlers, and thousands of children were taken from their families."
+        ]
+      },
+      {
+        "heading": "The organiser of genocide",
+        "paragraphs": [
+          "The invasion of the Soviet Union in June 1941 turned persecution into genocide. Hitler had given Himmler 'special tasks' in the areas behind the front, and four Einsatzgruppen, about 3,000 men in all, followed the troops, together with battalions of the Order Police and, from late July, brigades of the Waffen-SS, the SS's own army, under Himmler's personal command. At first the killers mainly murdered Jewish men. From late July and August, as Himmler toured the occupied territories and urged his commanders on, they murdered women and children too, wiping out whole Jewish communities. On 15 August 1941 Himmler himself witnessed a mass killing near Minsk. By the end of the year SS and police units and their local helpers had murdered several hundred thousand Jews in the occupied Soviet territories.",
+          "Himmler and Heydrich then turned the killing into a programme for the whole of Europe. From December 1941 the SS murdered Jews at Chełmno in occupied Poland, and in 1942 it opened the death camps of Bełżec, Sobibór and Treblinka, camps that existed only to kill, while Auschwitz-Birkenau became the largest killing centre of all. In July 1942 Himmler visited Auschwitz and watched the murder of a transport of Jews; two days later he ordered that the entire Jewish population of the General Government be 'resettled', the regime's cover word for murder, by the end of the year. In the three camps of what came to be called Operation Reinhard about 1.7 million Jews were murdered in 1942–43. In a report to Hitler at the end of 1942 Himmler listed 363,211 Jews 'executed' in southern Russia, Ukraine and Białystok in just four months.",
+          "The SS camps also killed through labour. From 1942 the SS Economic and Administrative Main Office under Oswald Pohl hired out prisoners to industry, and by January 1945 more than 700,000 people were held in the camp system. Himmler authorised medical experiments on prisoners, ordered in December 1942 the deportation of Sinti and Roma from the Reich to Auschwitz, and oversaw the murder of Soviet prisoners of war singled out as Jews or communists, of Polish civilians and of many others. Around six million Jews were murdered in the Holocaust. Historians agree that, after Hitler, no one bore more responsibility for it than Himmler."
+        ]
+      },
+      {
+        "heading": "Posen, 1943",
+        "paragraphs": [
+          "On 4 October 1943, in the town hall of Posen (Poznań) in occupied Poland, Himmler spoke for some three hours to about fifty senior SS officers. Most of the speech dealt with the war, but in one passage he spoke openly about what he called the 'evacuation of the Jews' and at once explained what he meant: the extermination of the Jewish people. He praised his men for having seen it through while, as he put it, remaining decent, and called the killing a page of glory in German history that would never be written. Two days later he spoke in similar terms to the Nazi Party's regional leaders, telling them that the decision had been taken to kill women and children too, so that no avengers would grow up.",
+          "The speeches were secret, but a typed transcript, used as evidence at Nuremberg, and a sound recording of part of the speech of 4 October have survived. They are among the clearest proof that the leaders of the Nazi state knew of, ordered and justified the genocide. They also reveal how Himmler thought: he presented mass murder as a hard duty that demanded sacrifice from the killers, and in the same speech he told the SS that they owed honesty and decency only to people of their own blood, and that the fate of other peoples interested him only as far as Germany needed them as slaves.",
+          "In August 1943 Himmler also became Reich Minister of the Interior, and his power reached its peak after the attempt on Hitler's life on 20 July 1944, when Hitler made him commander of the Replacement Army, the training and reserve organisation inside Germany. The Gestapo hunted down the conspirators and their families. In August 1944, when the Polish Home Army rose in Warsaw, Hitler put Himmler in charge of crushing the uprising. In the district of Wola alone, SS and police units murdered some 40,000 to 50,000 civilians in a few days, and after the Poles surrendered the city was systematically destroyed."
+        ]
+      },
+      {
+        "heading": "Collapse and the end",
+        "paragraphs": [
+          "Himmler had no talent for military command. In December 1944 Hitler gave him Army Group Upper Rhine and, in January 1945, Army Group Vistula, charged with stopping the Red Army on the road to Berlin; his headquarters were chaotic, and in March he was replaced. Meanwhile, as the Allies closed in, the SS drove hundreds of thousands of camp prisoners away from the fronts on death marches, on which a great many of them died or were murdered.",
+          "At the same time Himmler tried to open a channel to the West. From February 1945 he met Count Folke Bernadotte of the Swedish Red Cross and allowed thousands of Scandinavian and other prisoners to be taken to Sweden in the 'White Buses'. On 21 April he met Norbert Masur of the World Jewish Congress and agreed to release a group of women from the Ravensbrück camp. On 23–24 April, in Lübeck, he asked Bernadotte to pass on an offer to surrender to the Western Allies, but not to the Soviet Union. Truman and Churchill rejected it. When the news broke on 28 April, Hitler, in his bunker in Berlin, called it treason, and in his political testament expelled Himmler from the party and from all his offices.",
+          "After Hitler's death Himmler hoped for a place in the government of Grand Admiral Karl Dönitz, but Dönitz dismissed him on 6 May. Himmler shaved off his moustache, put on an eye patch and, with false papers in the name of Heinrich Hitzinger, a sergeant of the Secret Field Police, tried to slip through the British lines. In the third week of May he was detained at a checkpoint near Bremervörde. On 23 May, in a British interrogation camp near Lüneburg, he revealed who he was; that evening, in Lüneburg, he took his own life during a medical examination, before he could be interrogated. He was buried in an unmarked grave whose location was never made public."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1929-01-06",
+        "month": "prologue",
+        "text": "Appointed Reichsführer-SS, at the head of a guard of fewer than 300 men."
+      },
+      {
+        "date": "1933-03-22",
+        "month": "prologue",
+        "text": "A concentration camp opens at Dachau near Munich; under the SS it becomes the model for the camp system."
+      },
+      {
+        "date": "1936-06-17",
+        "month": "prologue",
+        "text": "Becomes Chief of the German Police."
+      },
+      {
+        "date": "1939-09-27",
+        "month": "1939-09",
+        "text": "Creates the Reich Security Main Office (RSHA) under Heydrich, while the Einsatzgruppen murder Polish elites and Jews."
+      },
+      {
+        "date": "1939-10-07",
+        "month": "1939-10",
+        "text": "Appointed Reich Commissioner for the Strengthening of German Nationhood, in charge of resettlement and expulsions."
+      },
+      {
+        "date": "1941-03-01",
+        "month": "1941-03",
+        "text": "Visits Auschwitz and orders the camp's expansion."
+      },
+      {
+        "date": "1941-08-15",
+        "month": "1941-08",
+        "text": "Witnesses a mass killing of Jews near Minsk."
+      },
+      {
+        "date": "1942-07-19",
+        "month": "1942-07",
+        "text": "Orders that the Jews of the General Government be 'resettled', that is, murdered, by the end of the year."
+      },
+      {
+        "date": "1942-12-16",
+        "month": "1942-12",
+        "text": "Orders the deportation of Sinti and Roma from the Reich to Auschwitz."
+      },
+      {
+        "date": "1943-10-04",
+        "month": "1943-10",
+        "text": "Speaks openly to SS generals at Posen about the extermination of the Jews."
+      },
+      {
+        "date": "1944-07-20",
+        "month": "1944-07",
+        "text": "After the failed attempt on Hitler's life, becomes commander of the Replacement Army."
+      },
+      {
+        "date": "1944-08",
+        "month": "1944-08",
+        "text": "Is put in charge of crushing the Warsaw Uprising; SS and police units massacre civilians in Wola."
+      },
+      {
+        "date": "1945-01",
+        "month": "1945-01",
+        "text": "Takes command of Army Group Vistula, facing the Soviet advance on Berlin."
+      },
+      {
+        "date": "1945-04-23",
+        "month": "1945-04",
+        "text": "In Lübeck, asks Count Bernadotte to pass a surrender offer to the Western Allies; when it becomes public on 28 April, Hitler denounces him as a traitor."
+      },
+      {
+        "date": "1945-05-23",
+        "month": "1945-05",
+        "text": "Takes his own life in British custody at Lüneburg."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "I herewith order that the resettlement of the entire Jewish population of the Government-General be carried out and completed by December 31, 1942.",
+        "original": "",
+        "date": "1942-07-19",
+        "context": "Order to Friedrich-Wilhelm Krüger, Higher SS and Police Leader in the General Government, written two days after Himmler had watched the murder of a transport of Jews at Auschwitz (Nuremberg document NO-5574; Yad Vashem translation). 'Resettlement' was the regime's cover word for deportation to the death camps.",
+        "sourceIds": [
+          "himmler-17",
+          "himmler-06"
+        ]
+      },
+      {
+        "text": "One basic principle must hold absolutely true for the SS man: we must be honest, decent, loyal, and comradely to members of our own blood and to nobody else.",
+        "original": "",
+        "date": "1943-10-04",
+        "context": "Speech to SS generals at Posen (Poznań), from the passage on the treatment of other peoples (English translation by German History in Documents and Images).",
+        "sourceIds": [
+          "himmler-12"
+        ]
+      },
+      {
+        "text": "Whether the other peoples live in prosperity or starve to death interests me only in so far as we need them as slaves for our culture…",
+        "original": "Ob die anderen Völker in Wohlstand leben oder ob sie verrecken vor Hunger, das interessiert mich nur soweit, als wir sie als Sklaven für unsere Kultur brauchen …",
+        "date": "1943-10-04",
+        "context": "Speech to SS generals at Posen. Himmler's word for 'starve to death', verrecken, is normally used of animals. Translated from the German.",
+        "sourceIds": [
+          "himmler-13",
+          "himmler-14"
+        ]
+      },
+      {
+        "text": "I am now referring to the evacuation of the Jews, the extermination of the Jewish people. … This is a page of glory in our history which has never been written and is never to be written.",
+        "original": "Ich meine jetzt die Judenevakuierung, die Ausrottung des jüdischen Volkes. … Dies ist ein niemals geschriebenes und niemals zu schreibendes Ruhmesblatt unserer Geschichte.",
+        "date": "1943-10-04",
+        "context": "Speech to about fifty SS generals in the town hall of Posen (Poznań). The wording follows the typed transcript submitted at Nuremberg as document 1919-PS; a sound recording of part of the speech also survives. Translated from the German.",
+        "sourceIds": [
+          "himmler-11",
+          "himmler-14",
+          "himmler-15"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Architect or executor: what was Himmler's part in the decision for the 'Final Solution'?",
+        "positions": [
+          "Richard Breitman (1991) called Himmler the 'architect of genocide'. He argued that Himmler and Hitler had decided on the destruction of Europe's Jews by early 1941, before the invasion of the Soviet Union, and that Himmler designed the means.",
+          "Christopher Browning and Peter Longerich see a step-by-step process rather than one early decision. The killing in the East widened in the summer of 1941, when Himmler pushed his units to murder women and children, and the decision to murder all of Europe's Jews took shape in the autumn and winter of 1941–42. In this view Himmler was the driving organiser who kept radicalising policy, always in agreement with Hitler's wishes.",
+          "No written order from Hitler for the genocide has been found, but historians agree that Himmler would not have acted without Hitler's authority. Himmler himself wrote to an SS colleague in July 1942 that Hitler had placed this task on his shoulders."
+        ]
+      },
+      {
+        "question": "Why did Himmler negotiate with the West in 1945?",
+        "positions": [
+          "Himmler's contacts with Bernadotte, Masur and others led to the release of thousands of prisoners. His masseur, Felix Kersten, later claimed to have persuaded him to spare many lives.",
+          "Most historians, Longerich among them, see the talks as an attempt by Himmler to save himself and to pose as a partner for the Western powers, at the very time the SS was still driving prisoners on death marches. Kersten's postwar memoirs are regarded as unreliable on many points."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Longerich",
+        "work": "Heinrich Himmler (2012; German edition 2008)",
+        "point": "The standard biography. Longerich shows how Himmler's need for control, his ideological fantasies and his bureaucratic energy combined; he built the SS into a vast empire and, in close agreement with Hitler, drove the genocide forward step by step."
+      },
+      {
+        "historian": "Richard Breitman",
+        "work": "The Architect of Genocide: Himmler and the Final Solution (1991)",
+        "point": "Argues that Himmler was the chief designer of the Final Solution and that the decision for it was taken earlier than most historians think, by early 1941."
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Traces the evolution of Nazi Jewish policy from 1939 to March 1942 and shows how Himmler and Heydrich turned Hitler's wishes into an escalating programme. His earlier book Ordinary Men (1992) shows how the 'ordinary' policemen of a battalion of Himmler's Order Police became killers."
+      },
+      {
+        "historian": "Heinz Höhne",
+        "work": "The Order of the Death's Head: The Story of Hitler's SS (1969; German edition 1966)",
+        "point": "A classic history of the SS, which portrays it not as a perfectly run machine but as a sprawling organisation of rival offices, held together by Himmler's ambitions and his loyalty to Hitler."
+      }
+    ],
+    "legacy": [
+      "Himmler is remembered as the bureaucrat of genocide: a man who looked like a fussy schoolmaster, worried about his health and his diet, and organised the murder of millions. The contrast has made him a central figure in attempts to understand how unremarkable-seeming people become perpetrators. His speeches and letters, some published only in recent years, show a man convinced that he was carrying out a hard but necessary duty.",
+      "In Germany his name stands for the SS state and its crimes. The site of the Gestapo and SS headquarters in Berlin is now the Topography of Terror documentation centre, and the castle of Wewelsburg, which he planned as a ceremonial centre of the SS, houses a museum and memorial. Because he took his own life before he could be tried, his crimes were judged only through the trials of his subordinates, from Nuremberg to the Auschwitz trial in Frankfurt in the 1960s.",
+      "Within his own family, memory has taken opposite paths. His daughter Gudrun defended him and supported former SS men until her death in 2018, while his great-niece Katrin Himmler has researched the family's history and helped to publish his private letters, in order to confront that past rather than excuse it."
+    ],
+    "didYouKnow": [
+      "Before he made his career in the SS, Himmler, a trained agronomist, tried and failed to make a living as a chicken farmer near Munich.",
+      "From the end of 1931 an SS man needed permission to marry, granted only after his bride's ancestry had been checked by the SS's own Race and Settlement Office.",
+      "Part of Himmler's Posen speech of 4 October 1943 survives as a sound recording, one of the very few in which a Nazi leader can be heard speaking openly about the genocide.",
+      "Himmler's private letters to his wife, long thought lost, were published in 2014; they show him writing affectionate family letters while organising mass murder."
+    ]
+  },
+  "tr": {
+    "name": "Heinrich Himmler",
+    "fullName": "Heinrich Luitpold Himmler",
+    "role": "SS Reichsführer'i, 1929–1945; 1936'dan itibaren Alman Polisi Şefi; Reich İçişleri Bakanı, 1943–1945",
+    "nation": "Almanya",
+    "bornPlace": "Münih, Bavyera, Almanya",
+    "diedPlace": "Lüneburg, Almanya",
+    "deathNote": "İngilizlerin elindeyken, sorgulanamadan kendi canına kıydı.",
+    "summary": "Heinrich Himmler, SS'in ve Alman polisinin başıydı; Hitler'den sonra Holokost'tan en çok sorumlu olan kişiydi. Tarım öğrenimi görmüş, tavukçulukta başarısız olmuş bu adam SS'i küçük bir koruma birliğinden toplama kamplarını, gizli polisi ve ölüm mangalarını yöneten ve Doğu Avrupa'nın ırksal olarak yeniden düzenlenmesini planlayan devasa bir imparatorluğa dönüştürdü. Avrupa Yahudilerinin işgal altındaki Doğu'da ve ölüm kamplarında katledilmesini; Sinti ve Romanlara, Polonyalılara, Sovyet esirlerine ve daha birçoklarına yönelik zulmü ve katliamları örgütledi. Savaşın son haftalarında Batılı Müttefiklerle gizlice pazarlık etmeye çalıştı; Mayıs 1945'te İngiliz askerlerince yakalandı ve yargılanamadan kendi canına kıydı.",
+    "facts": [
+      [
+        "SS Reichsführer'i",
+        "6 Ocak 1929 – Nisan 1945"
+      ],
+      [
+        "Alman Polisi Şefi",
+        "17 Haziran 1936'dan itibaren"
+      ],
+      [
+        "Alman Ulusallığını Güçlendirme Reich Komiseri",
+        "7 Ekim 1939'dan itibaren"
+      ],
+      [
+        "Reich İçişleri Bakanı",
+        "Ağustos 1943 – Nisan 1945"
+      ],
+      [
+        "Askerî komutanlıkları",
+        "Yedek Ordu (1944–45); Yukarı Ren (1944–45) ve Vistül (1945) Ordular Grupları"
+      ],
+      [
+        "Partisi",
+        "1923'ten itibaren Nazi Partisi (NSDAP)"
+      ],
+      [
+        "Evliliği",
+        "Margarete (Marga) Boden, 1928; bir kızı (Gudrun) ve bir evlatlık oğlu"
+      ],
+      [
+        "Eğitimi",
+        "Tarım diploması, Münih Teknik Üniversitesi, 1922"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir öğretmenin oğlu",
+        "paragraphs": [
+          "Heinrich Himmler 7 Ekim 1900'de Münih'te, saygın bir Katolik ailenin çocuğu olarak doğdu. Babası Gebhard, bir zamanlar Bavyeralı bir prense özel ders vermiş bir lise öğretmeniydi; Heinrich adını, vaftiz babası olan bu prensten aldı. Zeki, titiz ve bedence zayıf bir çocuktu; okuduklarını, sağlığını ve kendini geliştirme çabalarını not ettiği bir günlük tutardı. Subay olmayı çok istiyordu; 1918'de subay adayı olarak eğitim gördü, ama cepheye gidemeden savaş bitti. Bu hayal kırıklığını hiç unutmadı.",
+          "Savaştan sonra Münih Teknik Üniversitesi'nde tarım okudu ve 1922'de mezun oldu. Kuşağının pek çok genci gibi o da paramiliter birliklerin ve Alman halkını bir kan topluluğu olarak gören völkisch (ırkçı-milliyetçi) hareketin dünyasına çekildi. Bu hareketin antisemitizmini, Germen mitlerine ve ırksal “ıslaha” duyduğu hayranlığı ve daha sonra Hristiyanlığa düşmanlığını benimsedi. Ağustos 1923'te Nazi Partisi'ne katıldı; 9 Kasım 1923'te Hitler'in başarısız Birahane Darbesi sırasında, Bavyera Savaş Bakanlığı'nın işgalinde Ernst Röhm'ün paramiliter birliğinin bayrağını taşıdı.",
+          "Sonraki yıllarda Bavyera'da parti örgütçüsü ve propagandacı olarak çalıştı. 1928'de kendisinden yedi yaş büyük bir hemşire olan Margarete Boden ile evlendi; Münih yakınlarında küçük bir arazi alıp tavuk yetiştirmeyi denediler, ama başaramadılar. Kızları Gudrun 1929'da doğdu; daha sonra bir de evlatlık oğul edindiler. Savaş yıllarında Himmler'in sekreteri Hedwig Potthast'tan iki çocuğu daha oldu."
+        ]
+      },
+      {
+        "heading": "SS'in kuruluşu",
+        "paragraphs": [
+          "6 Ocak 1929'da Hitler, Himmler'i SS Reichsführer'i, yani çok daha kalabalık SA fırtına birliklerinin içindeki, 300'den az adamdan oluşan siyah üniformalı muhafız birliği Schutzstaffel'in (“koruma birliği”) lideri yaptı. Himmler bu birliği, Hitler'e sadakat ve “ırksal” seçim ilkesiyle birbirine bağlı seçkin bir tarikata dönüştürmeye girişti: Üyeler “Aryan” soydan geldiklerini kanıtlamak zorundaydı; 1931 sonundan itibaren SS mensupları evlenmek için izin almak zorunda kaldı. 1932 sonunda SS'in 50.000'i aşkın üyesi vardı. Himmler 1931'de SS'in kendi istihbarat servisi SD'yi kurması için Reinhard Heydrich'i de yanına aldı; Heydrich onun en yakın ve en acımasız yardımcısı oldu.",
+          "Hitler 1933'te iktidara gelince Himmler önce Münih polis müdürü, ardından Bavyera siyasi polisinin komutanı oldu. 22 Mart 1933'te Münih yakınlarındaki Dachau'da rejimin siyasi muhalifleri için bir toplama kampı açıldı; SS'li komutan Theodor Eicke'nin yönetiminde bu kamp bütün kamp sisteminin modeli oldu. Himmler adım adım öteki Alman eyaletlerinin siyasi polisini de denetimine aldı; Nisan 1934'te Prusya'daki Gestapo da buna dahildi. 30 Haziran 1934'te, Uzun Bıçaklar Gecesi'nde SS'liler Hitler'in emriyle Röhm'ü ve başka SA liderlerini katletti; ödül olarak SS bağımsız bir örgüt hâline getirildi.",
+          "17 Haziran 1936'da Hitler, Himmler'i SS Reichsführer'i ve Alman Polisi Şefi olarak atadı. Teoride İçişleri Bakanı'na bağlıydı; uygulamada ise yalnızca Hitler'e hesap veriyordu. Gestapo ile kriminal polis Heydrich'in yönetiminde Güvenlik Polisi adıyla birleştirildi; polis yalnızca suça ve siyasi muhalefete karşı değil, rejimin “halk topluluğuna” zararlı ilan ettiği bütün gruplara karşı da kullanıldı: Yahudilere, Sinti ve Romanlara, eşcinsellere ve “asosyal” damgası vurulanlara. Himmler ırkçı fantezilerine hizmet edecek kurumlar da kurdu: “Irken değerli” çocukların evlilik dışı annelerine yönelik Lebensborn yurtları ve “Aryan” geçmişin büyüklüğünü kanıtlamaya yönelik bir araştırma enstitüsü olan Ahnenerbe bunlardandı."
+        ]
+      },
+      {
+        "heading": "Savaş ve Doğu'nun ırksal olarak yeniden düzenlenmesi",
+        "paragraphs": [
+          "Eylül 1939'da Polonya'nın işgali SS'e yeni bir alan açtı. Alman ordularının arkasından gelen seyyar SS ve polis birlikleri, yani Einsatzgruppen (SS ölüm mangaları), Polonyalı öğretmenleri, rahipleri, toprak sahiplerini ve Yahudileri on binlerce katletti. Himmler 27 Eylül'de Güvenlik Polisi ile SD'yi, Heydrich'in yönetiminde Reich Güvenlik Ana Dairesi (RSHA) çatısı altında birleştirdi; 7 Ekim'de de Hitler onu Alman Ulusallığını Güçlendirme Reich Komiseri yaptı. Himmler bu sıfatla Baltık ülkelerindeki ve Sovyetler Birliği'nin aldığı bölgelerdeki etnik Almanların batı Polonya'ya “yeniden iskânını” ve onlara yer açmak için yüz binlerce Polonyalının ve Yahudinin sürülmesini örgütledi.",
+          "Himmler Mayıs 1940'ta Hitler için yazdığı bir muhtırada Doğu halklarına nasıl davranılacağını anlattı. Bu halklar olabildiğince çok küçük gruplara bölünecek, yalnızca en temel eğitimi alacak ve bir işgücü deposu olarak tutulacaktı; “ırken değerli” çocuklar ise ailelerinden alınıp Alman olarak yetiştirilecekti. Yahudiler için hâlâ Afrika'daki bir sömürgeye toplu göçten söz ediyor, bir halkın fiziksel olarak yok edilmesini de Almanlara yakışmayan bir Bolşevik yöntemi diye reddediyordu. Bir yıldan biraz fazla bir süre sonra tam da bunu örgütlüyordu.",
+          "1941'den itibaren Himmler'in planlamacıları bir de “Doğu Genel Planı” (Generalplan Ost) hazırladı. Planın birbirini izleyen versiyonları, yirmi beş-otuz yıl içinde Polonya'ya, Baltık ülkelerine ve batı Sovyetler Birliği'ne Almanların yerleştirilmesini ve on milyonlarca Slavın, çoğu daha doğuya sürülerek, bu topraklardan uzaklaştırılmasını öngörüyordu; taslaklardan biri 31 milyon kişinin gitmesi gerekeceğini hesaplamıştı. Plan hiçbir zaman tam olarak uygulanmadı; ama 1942–43'te doğu Polonya'nın Zamość bölgesinde SS, Alman yerleşimcilere yer açmak için 100.000'i aşkın Polonyalıyı köylerinden sürdü ve binlerce çocuk ailesinden koparıldı."
+        ]
+      },
+      {
+        "heading": "Soykırımın örgütleyicisi",
+        "paragraphs": [
+          "Haziran 1941'de Sovyetler Birliği'nin işgaliyle zulüm soykırıma dönüştü. Hitler, cephe gerisindeki bölgelerde Himmler'e “özel görevler” vermişti; ordunun arkasından toplam 3.000 kadar kişiden oluşan dört Einsatzgruppen birliği, Düzen Polisi taburları ve temmuz sonundan itibaren de Himmler'in doğrudan komutasındaki Waffen-SS (SS'in kendi ordusu) tugayları ilerledi. Katiller başlangıçta çoğunlukla Yahudi erkekleri öldürdü. Temmuz sonundan ve ağustostan itibaren, Himmler işgal altındaki toprakları dolaşıp komutanlarını kışkırtırken kadınları ve çocukları da katletmeye başladılar ve koca Yahudi topluluklarını yok ettiler. 15 Ağustos 1941'de Himmler, Minsk yakınlarında bir toplu katliama bizzat tanık oldu. Yıl sonuna kadar SS ve polis birlikleri, yerel yardımcılarıyla birlikte işgal altındaki Sovyet topraklarında birkaç yüz bin Yahudiyi katletmişti.",
+          "Himmler ve Heydrich ardından katliamı bütün Avrupa'yı kapsayan bir programa dönüştürdü. Aralık 1941'den itibaren SS, işgal altındaki Polonya'da Chełmno'da Yahudileri öldürmeye başladı; 1942'de yalnızca öldürmek için var olan Bełżec, Sobibór ve Treblinka ölüm kamplarını açtı; Auschwitz-Birkenau ise hepsinin en büyük ölüm merkezi oldu. Temmuz 1942'de Auschwitz'i ziyaret eden Himmler, bir Yahudi kafilesinin katledilişini izledi; iki gün sonra da Genel Valilik'teki bütün Yahudi nüfusunun yıl sonuna kadar “yeniden iskân” edilmesini emretti; bu, rejimin cinayet için kullandığı örtmeceydi. Sonradan Reinhard Harekâtı adını alan üç kampta 1942–43'te yaklaşık 1,7 milyon Yahudi katledildi. Himmler 1942 sonunda Hitler'e sunduğu bir raporda güney Rusya'da, Ukrayna'da ve Białystok'ta yalnızca dört ayda “idam edilen” 363.211 Yahudiyi listeledi.",
+          "SS kampları çalıştırarak da öldürüyordu. 1942'den itibaren Oswald Pohl'un yönetimindeki SS Ekonomi ve Yönetim Ana Dairesi tutukluları sanayiye kiraladı; Ocak 1945'te kamp sisteminde 700.000'i aşkın insan tutuluyordu. Himmler tutuklular üzerinde tıbbi deneylere izin verdi, Aralık 1942'de Sinti ve Romanların Reich'tan Auschwitz'e sürülmesini emretti ve Yahudi ya da komünist oldukları gerekçesiyle ayrılan Sovyet savaş esirlerinin, Polonyalı sivillerin ve daha birçoklarının katledilmesine nezaret etti. Holokost'ta altı milyon kadar Yahudi katledildi. Tarihçiler, Hitler'den sonra bu suçta Himmler'den daha büyük sorumluluğu olan kimse bulunmadığı konusunda hemfikirdir."
+        ]
+      },
+      {
+        "heading": "Posen, 1943",
+        "paragraphs": [
+          "4 Ekim 1943'te, işgal altındaki Polonya'da Posen (Poznań) belediye binasında Himmler, elli kadar üst düzey SS subayına yaklaşık üç saat konuştu. Konuşmanın büyük bölümü savaşla ilgiliydi; ama bir pasajda “Yahudilerin tahliyesi” dediği şeyden açıkça söz etti ve hemen ne kastettiğini açıkladı: Yahudi halkının imhası. Adamlarını, kendi deyişiyle düzgün kalarak bu işi sonuna kadar götürdükleri için övdü ve katliamı Alman tarihinin hiçbir zaman yazılmayacak bir şan sayfası olarak nitelendirdi. İki gün sonra Nazi Partisi'nin bölge liderlerine benzer sözlerle seslendi ve onlara, ileride intikamcılar yetişmesin diye kadınların ve çocukların da öldürülmesi kararının alındığını söyledi.",
+          "Konuşmalar gizliydi; ama Nürnberg'de kanıt olarak kullanılan daktilo metni ve 4 Ekim konuşmasının bir bölümünün ses kaydı günümüze ulaştı. Bunlar, Nazi devletinin liderlerinin soykırımı bildiğinin, emrettiğinin ve haklı gösterdiğinin en açık kanıtları arasındadır. Himmler'in nasıl düşündüğünü de ortaya koyarlar: Toplu katliamı, katillerden fedakârlık isteyen zor bir görev olarak sunuyordu; aynı konuşmada SS'e dürüstlüğü ve düzgünlüğü yalnızca kendi kanlarından olanlara borçlu olduklarını, öteki halkların akıbetinin ise kendisini ancak Almanya'nın onlara köle olarak ihtiyacı olduğu ölçüde ilgilendirdiğini söyledi.",
+          "Himmler Ağustos 1943'te Reich İçişleri Bakanı da oldu. Gücü, 20 Temmuz 1944'teki suikast girişiminin ardından Hitler'in onu Almanya içindeki eğitim ve yedek teşkilatı olan Yedek Ordu'nun komutanı yapmasıyla doruğa ulaştı. Gestapo komplocuların ve ailelerinin peşine düştü. Ağustos 1944'te Polonya İç Ordusu Varşova'da ayaklanınca Hitler ayaklanmayı bastırma görevini Himmler'e verdi. Yalnızca Wola semtinde SS ve polis birlikleri birkaç gün içinde 40.000 ile 50.000 arasında sivili katletti; Polonyalılar teslim olduktan sonra da şehir sistemli biçimde yerle bir edildi."
+        ]
+      },
+      {
+        "heading": "Çöküş ve son",
+        "paragraphs": [
+          "Himmler'in askerî komuta yeteneği yoktu. Aralık 1944'te Hitler ona Yukarı Ren Ordular Grubu'nu, Ocak 1945'te de Kızıl Ordu'yu Berlin yolunda durdurmakla görevli Vistül Ordular Grubu'nu verdi; karargâhı kaos içindeydi ve martta görevden alındı. Bu arada Müttefikler yaklaştıkça SS, yüz binlerce kamp tutuklusunu cephelerden uzaklaştırmak için ölüm yürüyüşlerine sürdü; bu yürüyüşlerde tutukluların çok büyük bir kısmı öldü ya da katledildi.",
+          "Himmler aynı zamanda Batı'yla bir kanal açmaya çalıştı. Şubat 1945'ten itibaren İsveç Kızılhaçı'ndan Kont Folke Bernadotte ile görüştü ve binlerce İskandinav ve başka tutuklunun “Beyaz Otobüsler”le İsveç'e götürülmesine izin verdi. 21 Nisan'da Dünya Yahudi Kongresi'nden Norbert Masur ile görüştü ve Ravensbrück kampındaki bir grup kadının serbest bırakılmasını kabul etti. 23–24 Nisan'da Lübeck'te Bernadotte'tan, Sovyetler Birliği'ne değil, yalnızca Batılı Müttefiklere yönelik bir teslim olma önerisini iletmesini istedi. Truman ve Churchill öneriyi reddetti. Haber 28 Nisan'da duyulunca Hitler, Berlin'deki sığınağında bunu ihanet olarak nitelendirdi ve siyasi vasiyetinde Himmler'i partiden ve bütün görevlerinden ihraç etti.",
+          "Hitler'in ölümünden sonra Himmler, Büyükamiral Karl Dönitz'in hükümetinde bir yer umdu; ama Dönitz onu 6 Mayıs'ta görevden aldı. Himmler bıyığını kesti, gözüne bir bant taktı ve Gizli Sahra Polisi'nde çavuş olan Heinrich Hitzinger adına düzenlenmiş sahte belgelerle İngiliz hatlarından sıvışmaya çalıştı. Mayısın üçüncü haftasında Bremervörde yakınlarındaki bir kontrol noktasında gözaltına alındı. 23 Mayıs'ta Lüneburg yakınlarındaki bir İngiliz sorgu kampında kim olduğunu açıkladı; aynı akşam Lüneburg'da, bir sağlık muayenesi sırasında, sorgulanamadan kendi canına kıydı. Yeri hiçbir zaman açıklanmayan işaretsiz bir mezara gömüldü."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1929-01-06",
+        "month": "prologue",
+        "text": "300'den az adamdan oluşan bir muhafız birliğinin başına, SS Reichsführer'i olarak atanır."
+      },
+      {
+        "date": "1933-03-22",
+        "month": "prologue",
+        "text": "Münih yakınlarındaki Dachau'da bir toplama kampı açılır; SS yönetiminde kamp sisteminin modeli olur."
+      },
+      {
+        "date": "1936-06-17",
+        "month": "prologue",
+        "text": "Alman Polisi Şefi olur."
+      },
+      {
+        "date": "1939-09-27",
+        "month": "1939-09",
+        "text": "Heydrich'in yönetiminde Reich Güvenlik Ana Dairesi'ni (RSHA) kurar; bu sırada Einsatzgruppen Polonyalı seçkinleri ve Yahudileri katletmektedir."
+      },
+      {
+        "date": "1939-10-07",
+        "month": "1939-10",
+        "text": "Yeniden iskân ve sürgünlerden sorumlu Alman Ulusallığını Güçlendirme Reich Komiseri olur."
+      },
+      {
+        "date": "1941-03-01",
+        "month": "1941-03",
+        "text": "Auschwitz'i ziyaret eder ve kampın genişletilmesini emreder."
+      },
+      {
+        "date": "1941-08-15",
+        "month": "1941-08",
+        "text": "Minsk yakınlarında Yahudilerin toplu katline tanık olur."
+      },
+      {
+        "date": "1942-07-19",
+        "month": "1942-07",
+        "text": "Genel Valilik Yahudilerinin yıl sonuna kadar “yeniden iskân edilmesini”, yani katledilmesini emreder."
+      },
+      {
+        "date": "1942-12-16",
+        "month": "1942-12",
+        "text": "Sinti ve Romanların Reich'tan Auschwitz'e sürülmesini emreder."
+      },
+      {
+        "date": "1943-10-04",
+        "month": "1943-10",
+        "text": "Posen'de SS generallerine Yahudilerin imhasından açıkça söz eder."
+      },
+      {
+        "date": "1944-07-20",
+        "month": "1944-07",
+        "text": "Hitler'e yönelik başarısız suikast girişiminin ardından Yedek Ordu'nun komutanı olur."
+      },
+      {
+        "date": "1944-08",
+        "month": "1944-08",
+        "text": "Varşova Ayaklanması'nı bastırmakla görevlendirilir; SS ve polis birlikleri Wola'da sivilleri katleder."
+      },
+      {
+        "date": "1945-01",
+        "month": "1945-01",
+        "text": "Berlin'e ilerleyen Sovyet kuvvetlerinin karşısındaki Vistül Ordular Grubu'nun komutasını üstlenir."
+      },
+      {
+        "date": "1945-04-23",
+        "month": "1945-04",
+        "text": "Lübeck'te Kont Bernadotte'tan Batılı Müttefiklere bir teslim olma önerisi iletmesini ister; öneri 28 Nisan'da duyulunca Hitler onu hain ilan eder."
+      },
+      {
+        "date": "1945-05-23",
+        "month": "1945-05",
+        "text": "Lüneburg'da İngilizlerin elindeyken kendi canına kıyar."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Genel Valilik'teki bütün Yahudi nüfusunun yeniden iskânının 31 Aralık 1942'ye kadar gerçekleştirilip tamamlanmasını işbu yazıyla emrediyorum.",
+        "original": "",
+        "date": "1942-07-19",
+        "context": "Genel Valilik Yüksek SS ve Polis Komutanı Friedrich-Wilhelm Krüger'e verilen emir; Himmler'in Auschwitz'te bir Yahudi kafilesinin katledilişini izlemesinden iki gün sonra yazıldı (Nürnberg belgesi NO-5574; Yad Vashem'in İngilizce çevirisinden). “Yeniden iskân”, rejimin ölüm kamplarına sürgün için kullandığı örtmeceydi.",
+        "sourceIds": [
+          "himmler-17",
+          "himmler-06"
+        ]
+      },
+      {
+        "text": "SS mensubu için tek bir temel ilke mutlak olarak geçerli olmalıdır: Kendi kanımızdan olanlara karşı dürüst, düzgün, sadık ve yoldaşça olmalıyız; başka hiç kimseye karşı değil.",
+        "original": "",
+        "date": "1943-10-04",
+        "context": "Posen'de (Poznań) SS generallerine yaptığı konuşmanın öteki halklara yapılacak muameleyle ilgili bölümü (German History in Documents and Images'ın İngilizce çevirisinden aktarılmıştır).",
+        "sourceIds": [
+          "himmler-12"
+        ]
+      },
+      {
+        "text": "Öteki halkların refah içinde yaşaması ya da açlıktan gebermesi, beni ancak onlara kültürümüz için köle olarak ihtiyaç duyduğumuz ölçüde ilgilendirir…",
+        "original": "Ob die anderen Völker in Wohlstand leben oder ob sie verrecken vor Hunger, das interessiert mich nur soweit, als wir sie als Sklaven für unsere Kultur brauchen …",
+        "date": "1943-10-04",
+        "context": "Posen'de SS generallerine yaptığı konuşma. Himmler'in burada kullandığı verrecken fiili normalde hayvanlar için kullanılır; Türkçedeki “gebermek” buna denk düşer. Almanca aslından çeviri.",
+        "sourceIds": [
+          "himmler-13",
+          "himmler-14"
+        ]
+      },
+      {
+        "text": "Şimdi Yahudilerin tahliyesini, Yahudi halkının imhasını kastediyorum. … Bu, tarihimizin hiç yazılmamış ve asla yazılmayacak bir şan sayfasıdır.",
+        "original": "Ich meine jetzt die Judenevakuierung, die Ausrottung des jüdischen Volkes. … Dies ist ein niemals geschriebenes und niemals zu schreibendes Ruhmesblatt unserer Geschichte.",
+        "date": "1943-10-04",
+        "context": "Posen (Poznań) belediye binasında elli kadar SS generaline yaptığı konuşma. Sözler, Nürnberg'de 1919-PS numaralı belge olarak sunulan daktilo metnine göre verilmiştir; konuşmanın bir bölümünün ses kaydı da günümüze ulaşmıştır. Almanca aslından çeviri.",
+        "sourceIds": [
+          "himmler-11",
+          "himmler-14",
+          "himmler-15"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Mimar mı, uygulayıcı mı: Himmler'in “Nihai Çözüm” kararındaki payı neydi?",
+        "positions": [
+          "Richard Breitman (1991) Himmler'i “soykırımın mimarı” olarak adlandırdı. Ona göre Himmler ile Hitler, Avrupa Yahudilerinin yok edilmesine Sovyetler Birliği'nin işgalinden önce, 1941'in başlarında karar vermişti ve yöntemleri Himmler tasarlamıştı.",
+          "Christopher Browning ve Peter Longerich ise tek bir erken karar yerine adım adım ilerleyen bir süreç görür. Doğu'daki katliam, Himmler'in birliklerini kadınları ve çocukları da öldürmeye zorladığı 1941 yazında genişledi; bütün Avrupa Yahudilerini öldürme kararı ise 1941–42 sonbaharında ve kışında biçimlendi. Bu görüşe göre Himmler, politikayı sürekli radikalleştiren, ama her zaman Hitler'in istekleriyle uyum içinde hareket eden itici güç ve örgütleyiciydi.",
+          "Hitler'in soykırım için verdiği yazılı bir emir bulunamadı; ama tarihçiler Himmler'in Hitler'in onayı olmadan harekete geçmeyeceği konusunda hemfikir. Himmler'in kendisi de Temmuz 1942'de bir SS meslektaşına, Hitler'in bu görevi kendi omuzlarına yüklediğini yazmıştı."
+        ]
+      },
+      {
+        "question": "Himmler 1945'te Batı'yla neden pazarlık etti?",
+        "positions": [
+          "Himmler'in Bernadotte, Masur ve başkalarıyla temasları binlerce tutuklunun serbest bırakılmasını sağladı. Masörü Felix Kersten de sonradan onu pek çok hayatı bağışlamaya ikna ettiğini öne sürdü.",
+          "Longerich de dahil tarihçilerin çoğu bu görüşmeleri, Himmler'in kendini kurtarma ve Batılı güçlere bir muhatap olarak sunma girişimi olarak görür; üstelik SS tam da o sırada tutukluları ölüm yürüyüşlerine sürmeye devam ediyordu. Kersten'in savaş sonrası anıları pek çok noktada güvenilmez kabul edilir."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Longerich",
+        "work": "Heinrich Himmler (2012; German edition 2008)",
+        "point": "Standart biyografi. Longerich, Himmler'in denetim tutkusunun, ideolojik fantezilerinin ve bürokratik enerjisinin nasıl birleştiğini gösterir; Himmler SS'i devasa bir imparatorluğa dönüştürmüş ve Hitler'le sıkı bir uyum içinde soykırımı adım adım ilerletmiştir."
+      },
+      {
+        "historian": "Richard Breitman",
+        "work": "The Architect of Genocide: Himmler and the Final Solution (1991)",
+        "point": "Himmler'in “Nihai Çözüm”ün baş tasarımcısı olduğunu ve bu yöndeki kararın tarihçilerin çoğunun düşündüğünden daha erken, 1941'in başlarında alındığını savunur."
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Nazi Yahudi politikasının 1939'dan Mart 1942'ye kadarki evrimini izler ve Himmler ile Heydrich'in Hitler'in isteklerini nasıl tırmanan bir programa dönüştürdüğünü gösterir. Daha önceki kitabı Ordinary Men (1992) ise Himmler'in Düzen Polisi'ne bağlı bir taburun “sıradan” polislerinin nasıl katile dönüştüğünü anlatır."
+      },
+      {
+        "historian": "Heinz Höhne",
+        "work": "The Order of the Death's Head: The Story of Hitler's SS (1969; German edition 1966)",
+        "point": "SS'in klasik tarihi. SS'i kusursuz işleyen bir makine olarak değil, Himmler'in hırsları ve Hitler'e sadakatiyle bir arada tutulan, birbiriyle yarışan dairelerden oluşan dağınık bir örgüt olarak tasvir eder."
+      }
+    ],
+    "legacy": [
+      "Himmler soykırımın bürokratı olarak hatırlanır: Titiz bir okul öğretmenine benzeyen, sağlığına ve beslenmesine kafa yoran, ama milyonlarca insanın katledilmesini örgütleyen bir adam. Bu tezat, sıradan görünen insanların nasıl faile dönüştüğünü anlama çabalarında onu merkezî bir figür yaptı. Bazıları ancak son yıllarda yayımlanan konuşmaları ve mektupları, zor ama gerekli bir görevi yerine getirdiğine inanmış bir adamı gösterir.",
+      "Almanya'da adı SS devletini ve suçlarını temsil eder. Berlin'de Gestapo ve SS genel merkezinin bulunduğu alan bugün Terörün Topografyası belgeleme merkezidir; SS'in tören merkezi olarak tasarladığı Wewelsburg Şatosu'nda ise bir müze ve anıt yer alır. Yargılanamadan kendi canına kıydığı için suçları ancak astlarının, Nürnberg'den 1960'lardaki Frankfurt Auschwitz davasına kadar süren yargılamaları aracılığıyla yargılandı.",
+      "Ailesinin içinde ise hafıza birbirine zıt yollar izledi. Kızı Gudrun 2018'deki ölümüne kadar babasını savundu ve eski SS mensuplarını destekledi; kardeşinin torunu Katrin Himmler ise bu geçmişi mazur göstermek yerine onunla yüzleşmek için ailenin tarihini araştırdı ve Himmler'in özel mektuplarının yayımlanmasına katkıda bulundu."
+    ],
+    "didYouKnow": [
+      "SS'te kariyer yapmadan önce tarım eğitimi almış olan Himmler, Münih yakınlarında tavukçulukla geçinmeyi denedi ve başaramadı.",
+      "1931 sonundan itibaren bir SS mensubu ancak gelinin soyu SS'in kendi Irk ve Yerleşim Dairesi tarafından incelendikten sonra evlenme izni alabiliyordu.",
+      "Himmler'in 4 Ekim 1943 tarihli Posen konuşmasının bir bölümü ses kaydı olarak günümüze ulaştı; bu, bir Nazi liderinin soykırımdan açıkça söz ederken duyulabildiği çok az kayıttan biridir.",
+      "Himmler'in eşine yazdığı, uzun süre kayıp sanılan özel mektuplar 2014'te yayımlandı; bu mektuplar onu, bir yandan toplu katliamı örgütlerken bir yandan da şefkatli aile mektupları yazarken gösterir."
+    ]
+  }
+}

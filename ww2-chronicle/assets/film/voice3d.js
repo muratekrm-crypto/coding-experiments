@@ -8766,7 +8766,7 @@
     '1945-09#3': { v: 'badinh', time: 'day' },
     '1944-05#5': { v: 'ankara', time: 'day' },
     '1942-08#1': { v: 'bombay', time: 'night' },
-    'prologue#4': { v: 'heston', time: 'day', alt: { v: 'downing', time: 'night' }, altFrom: 99, altReact: true, altLine: 3 },
+    'prologue#5': { v: 'heston', time: 'day', alt: { v: 'downing', time: 'night' }, altFrom: 99, altReact: true, altLine: 3 },
   });
   RADIO['1941-06#3'] = { v: 'moscowNoon' };
   RADIO['1941-07#1'] = { v: 'moscowDawn' };

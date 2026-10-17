@@ -1,0 +1,1524 @@
+{
+  "id": "hitler",
+  "featured": true,
+  "camp": "axis",
+  "born": "1889-04-20",
+  "died": "1945-04-30",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1939-11",
+    "1940-01",
+    "1940-02",
+    "1940-03",
+    "1940-04",
+    "1940-05",
+    "1940-06",
+    "1940-07",
+    "1940-08",
+    "1940-09",
+    "1940-10",
+    "1940-11",
+    "1940-12",
+    "1941-01",
+    "1941-02",
+    "1941-03",
+    "1941-04",
+    "1941-05",
+    "1941-06",
+    "1941-07",
+    "1941-08",
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-02",
+    "1942-04",
+    "1942-06",
+    "1942-07",
+    "1942-09",
+    "1942-10",
+    "1942-11",
+    "1942-12",
+    "1943-01",
+    "1943-02",
+    "1943-03",
+    "1943-04",
+    "1943-05",
+    "1943-07",
+    "1943-09",
+    "1943-11",
+    "1944-03",
+    "1944-06",
+    "1944-07",
+    "1944-08",
+    "1944-09",
+    "1944-12",
+    "1945-01",
+    "1945-03",
+    "1945-04",
+    "1945-05",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "hitler-01",
+      "type": "speech",
+      "author": "Adolf Hitler",
+      "title": "Auszüge aus Hitlers Ansprache vor dem „Ersten Großdeutschen Reichstag“ (30. Januar 1939)",
+      "publisher": "German History in Documents and Images (GHDI), German Historical Institute Washington",
+      "year": "1939",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/auszuege-aus-hitlers-ansprache-vor-dem-ersten-grossdeutschen-reichstag-30-januar-1939",
+      "note": "German text of the 'prophecy' passage; its key wording was confirmed through search extracts during this research.",
+      "checked": true
+    },
+    {
+      "id": "hitler-02",
+      "type": "web",
+      "author": "Landeszentrale für politische Bildung Baden-Württemberg",
+      "title": "Online publication on the November pogrom of 1938: page quoting Hitler's Reichstag speech of 30 January 1939",
+      "publisher": "LpB Baden-Württemberg",
+      "year": "",
+      "url": "https://www.lpb-bw.de/publikationen/pogrom/pogrom4.htm",
+      "note": "German wording of the 'prophecy', cited from the stenographic record of the Reichstag (vol. 460, p. 16).",
+      "checked": true
+    },
+    {
+      "id": "hitler-03",
+      "type": "web",
+      "author": "Florida Center for Instructional Technology, University of South Florida",
+      "title": "Statements by Leading Nazis on the 'Jewish Question' (A Teacher's Guide to the Holocaust)",
+      "publisher": "University of South Florida",
+      "year": "",
+      "url": "https://fcit.coedu.usf.edu/Holocaust/people/DocJewQn.htm",
+      "note": "Nuremberg-era English translation of the 30 January 1939 'prophecy'; wording confirmed.",
+      "checked": true
+    },
+    {
+      "id": "hitler-04",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Hitler's Reichstag Speech (Timeline of Events, 1939–1941)",
+      "publisher": "USHMM",
+      "year": "",
+      "url": "https://www.ushmm.org/learn/timeline-of-events/1939-1941/hitler-speech-to-german-parliament",
+      "note": "Date, occasion and significance of the speech of 30 January 1939.",
+      "checked": true
+    },
+    {
+      "id": "hitler-05",
+      "type": "web",
+      "author": "Bundeszentrale für politische Bildung",
+      "title": "1. September 1939 – Beginn des Zweiten Weltkriegs",
+      "publisher": "bpb",
+      "year": "",
+      "url": "https://www.bpb.de/kurz-knapp/hintergrund-aktuell/168072/1-september-1939-beginn-des-zweiten-weltkriegs/",
+      "note": "Hitler's words in the Reichstag on 1 September 1939 ('Seit 5.45 Uhr wird jetzt zurückgeschossen!') and their context.",
+      "checked": true
+    },
+    {
+      "id": "hitler-06",
+      "type": "web",
+      "author": "Landeszentrale für politische Bildung Baden-Württemberg",
+      "title": "Beginn des Zweiten Weltkriegs",
+      "publisher": "LpB Baden-Württemberg",
+      "year": "",
+      "url": "https://www.lpb-bw.de/beginn-zweiter-weltkrieg",
+      "note": "The Reichstag statement of 1 September 1939 as propaganda; the Westerplatte shelled from 4.45 a.m.",
+      "checked": true
+    },
+    {
+      "id": "hitler-07",
+      "type": "document",
+      "author": "Adolf Hitler / Oberkommando der Wehrmacht",
+      "title": "Führerweisung Nr. 21: Fall Barbarossa (18. Dezember 1940)",
+      "publisher": "German History in Documents and Images (GHDI)",
+      "year": "1940",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/fuehrerweisung-nr-21-fall-barbarossa-18-dezember-1940",
+      "note": "German text of Directive No. 21; the opening sentence was confirmed verbatim (also reproduced at histdoc.net).",
+      "checked": true
+    },
+    {
+      "id": "hitler-08",
+      "type": "document",
+      "author": "German Government (Foreign Minister Joachim von Ribbentrop)",
+      "title": "The German Declaration of War with the United States; December 11, 1941",
+      "publisher": "The Avalon Project, Yale Law School",
+      "year": "1941",
+      "url": "https://avalon.law.yale.edu/wwii/gerdec41.asp",
+      "note": "Official English text of the note; closing sentence confirmed.",
+      "checked": true
+    },
+    {
+      "id": "hitler-09",
+      "type": "web",
+      "author": "The National WWII Museum",
+      "title": "Hitler's Declaration of War on the United States",
+      "publisher": "The National WWII Museum, New Orleans",
+      "year": "",
+      "url": "https://www.nationalww2museum.org/node/124770",
+      "note": "Ribbentrop's meeting with the American chargé d'affaires Leland B. Morris on 11 December 1941 and the Reichstag announcement.",
+      "checked": true
+    },
+    {
+      "id": "hitler-10",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "Hitler's Political Testament (April 1945)",
+      "publisher": "Jewish Virtual Library",
+      "year": "1945",
+      "url": "https://www.jewishvirtuallibrary.org/hitler-s-political-testament-april-1945",
+      "note": "English translation; closing sentence confirmed.",
+      "checked": true
+    },
+    {
+      "id": "hitler-11",
+      "type": "document",
+      "author": "Adolf Hitler",
+      "title": "The Private and Political Testaments of Hitler, April 29, 1945 (Nuremberg document 3569-PS)",
+      "publisher": "ibiblio.org",
+      "year": "1945",
+      "url": "https://www.ibiblio.org/pha/policy/1945/450429a.html",
+      "note": "Official English translation; dated Berlin, 29 April 1945, 4 a.m.; witnessed by Goebbels, Bormann, Burgdorf and Krebs.",
+      "checked": true
+    },
+    {
+      "id": "hitler-12",
+      "type": "archive",
+      "author": "Bundesarchiv",
+      "title": "Politisches Testament Adolf Hitlers",
+      "publisher": "Bundesarchiv (German Federal Archives)",
+      "year": "",
+      "url": "https://www.bundesarchiv.de/themen-entdecken/online-entdecken/dokumente-zur-zeitgeschichte/politisches-testament-adolf-hitlers/",
+      "note": "The original document: succession and the composition of the new cabinet.",
+      "checked": true
+    },
+    {
+      "id": "hitler-13",
+      "type": "book",
+      "author": "Ian Kershaw",
+      "title": "Hitler 1889–1936: Hubris; Hitler 1936–1945: Nemesis",
+      "publisher": "Allen Lane",
+      "year": "1998–2000",
+      "url": "",
+      "note": "Standard two-volume biography; charismatic authority and 'working towards the Führer'.",
+      "checked": false
+    },
+    {
+      "id": "hitler-14",
+      "type": "book",
+      "author": "Alan Bullock",
+      "title": "Hitler: A Study in Tyranny",
+      "publisher": "Odhams",
+      "year": "1952",
+      "url": "",
+      "note": "First major biography.",
+      "checked": false
+    },
+    {
+      "id": "hitler-15",
+      "type": "book",
+      "author": "Joachim C. Fest",
+      "title": "Hitler. Eine Biographie",
+      "publisher": "Propyläen",
+      "year": "1973",
+      "url": "",
+      "note": "Classic German biography (English edition 1974).",
+      "checked": false
+    },
+    {
+      "id": "hitler-16",
+      "type": "book",
+      "author": "Volker Ullrich",
+      "title": "Hitler: Ascent 1889–1939; Hitler: Downfall 1939–45",
+      "publisher": "The Bodley Head",
+      "year": "2016–2020",
+      "url": "",
+      "note": "Two-volume biography; German originals published by S. Fischer in 2013 and 2018.",
+      "checked": false
+    },
+    {
+      "id": "hitler-17",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Hitler: A Life",
+      "publisher": "Oxford University Press",
+      "year": "2019",
+      "url": "",
+      "note": "German original: Hitler. Biographie (Siedler, 2015).",
+      "checked": false
+    },
+    {
+      "id": "hitler-18",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Holocaust: The Nazi Persecution and Murder of the Jews",
+      "publisher": "Oxford University Press",
+      "year": "2010",
+      "url": "",
+      "note": "The step-by-step escalation of 1941–42.",
+      "checked": false
+    },
+    {
+      "id": "hitler-19",
+      "type": "book",
+      "author": "Brigitte Hamann",
+      "title": "Hitlers Wien. Lehrjahre eines Diktators",
+      "publisher": "Piper",
+      "year": "1996",
+      "url": "",
+      "note": "English: Hitler's Vienna: A Dictator's Apprenticeship (Oxford University Press, 1999). Vienna years, Jewish dealers, Dr Eduard Bloch.",
+      "checked": false
+    },
+    {
+      "id": "hitler-20",
+      "type": "book",
+      "author": "Thomas Weber",
+      "title": "Hitler's First War: Adolf Hitler, the Men of the List Regiment, and the First World War",
+      "publisher": "Oxford University Press",
+      "year": "2010",
+      "url": "",
+      "note": "Hitler as regimental runner; the Iron Cross and Hugo Gutmann.",
+      "checked": false
+    },
+    {
+      "id": "hitler-21",
+      "type": "book",
+      "author": "Thomas Weber",
+      "title": "Becoming Hitler: The Making of a Nazi",
+      "publisher": "Oxford University Press",
+      "year": "2017",
+      "url": "",
+      "note": "Hitler's radicalisation in Munich, 1918–1920.",
+      "checked": false
+    },
+    {
+      "id": "hitler-22",
+      "type": "book",
+      "author": "Richard J. Evans",
+      "title": "The Coming of the Third Reich; The Third Reich in Power; The Third Reich at War",
+      "publisher": "Allen Lane",
+      "year": "2003–2008",
+      "url": "",
+      "note": "Three-volume history of Nazi Germany.",
+      "checked": false
+    },
+    {
+      "id": "hitler-23",
+      "type": "book",
+      "author": "Saul Friedländer",
+      "title": "Nazi Germany and the Jews: The Years of Persecution, 1933–1939; The Years of Extermination, 1939–1945",
+      "publisher": "HarperCollins",
+      "year": "1997–2007",
+      "url": "",
+      "note": "'Redemptive antisemitism'; Hitler and the Holocaust.",
+      "checked": false
+    },
+    {
+      "id": "hitler-24",
+      "type": "article",
+      "author": "Christian Gerlach",
+      "title": "The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews",
+      "publisher": "Journal of Modern History, vol. 70, no. 4",
+      "year": "1998",
+      "url": "",
+      "note": "Dates Hitler's decision in principle to 12 December 1941.",
+      "checked": false
+    },
+    {
+      "id": "hitler-25",
+      "type": "book",
+      "author": "Christopher R. Browning (with Jürgen Matthäus)",
+      "title": "The Origins of the Final Solution: The Evolution of Nazi Jewish Policy, September 1939 – March 1942",
+      "publisher": "University of Nebraska Press / Yad Vashem",
+      "year": "2004",
+      "url": "",
+      "note": "Places the key decisions in the autumn of 1941.",
+      "checked": false
+    },
+    {
+      "id": "hitler-26",
+      "type": "book",
+      "author": "Henry Ashby Turner Jr.",
+      "title": "Hitler's Thirty Days to Power: January 1933",
+      "publisher": "Addison-Wesley",
+      "year": "1996",
+      "url": "",
+      "note": "The intrigues that brought Hitler to power.",
+      "checked": false
+    },
+    {
+      "id": "hitler-27",
+      "type": "book",
+      "author": "Jürgen W. Falter",
+      "title": "Hitlers Wähler",
+      "publisher": "C. H. Beck",
+      "year": "1991",
+      "url": "",
+      "note": "Social profile of the Nazi electorate.",
+      "checked": false
+    },
+    {
+      "id": "hitler-28",
+      "type": "article",
+      "author": "Winfried Baumgart",
+      "title": "Zur Ansprache Hitlers vor den Führern der Wehrmacht am 22. August 1939. Eine quellenkritische Untersuchung",
+      "publisher": "Vierteljahrshefte für Zeitgeschichte, vol. 16, no. 2",
+      "year": "1968",
+      "url": "",
+      "note": "Source-critical comparison of the records of the speech of 22 August 1939.",
+      "checked": false
+    },
+    {
+      "id": "hitler-29",
+      "type": "article",
+      "author": "Heath W. Lowry",
+      "title": "The U.S. Congress and Adolf Hitler on the Armenians",
+      "publisher": "Political Communication and Persuasion, vol. 3, no. 2",
+      "year": "1985",
+      "url": "",
+      "note": "Argues that the Armenian sentence in L-3 cannot be authenticated.",
+      "checked": false
+    },
+    {
+      "id": "hitler-30",
+      "type": "book",
+      "author": "Kevork B. Bardakjian",
+      "title": "Hitler and the Armenian Genocide",
+      "publisher": "Zoryan Institute",
+      "year": "1985",
+      "url": "",
+      "note": "Argues for the authenticity of the L-3 version.",
+      "checked": false
+    },
+    {
+      "id": "hitler-31",
+      "type": "book",
+      "author": "Stefan Ihrig",
+      "title": "Justifying Genocide: Germany and the Armenians from Bismarck to Hitler",
+      "publisher": "Harvard University Press",
+      "year": "2016",
+      "url": "",
+      "note": "German debates about the Armenians between the wars.",
+      "checked": false
+    },
+    {
+      "id": "hitler-32",
+      "type": "document",
+      "author": "Office of United States Chief of Counsel for Prosecution of Axis Criminality",
+      "title": "Nazi Conspiracy and Aggression (documents 798-PS, 1014-PS and L-3)",
+      "publisher": "US Government Printing Office",
+      "year": "1946",
+      "url": "",
+      "note": "English translations of the three Nuremberg texts on the speech of 22 August 1939.",
+      "checked": false
+    },
+    {
+      "id": "hitler-33",
+      "type": "book",
+      "author": "Hans-Joachim Neumann and Henrik Eberle",
+      "title": "War Hitler krank? Ein abschließender Befund",
+      "publisher": "Lübbe",
+      "year": "2009",
+      "url": "",
+      "note": "English: Was Hitler Ill? A Final Diagnosis (Polity, 2012). Medical records; Parkinson's disease; no mental illness.",
+      "checked": false
+    },
+    {
+      "id": "hitler-34",
+      "type": "book",
+      "author": "Norman Ohler",
+      "title": "Der totale Rausch. Drogen im Dritten Reich",
+      "publisher": "Kiepenheuer & Witsch",
+      "year": "2015",
+      "url": "",
+      "note": "English: Blitzed: Drugs in Nazi Germany (2016). The contested drug thesis.",
+      "checked": false
+    },
+    {
+      "id": "hitler-35",
+      "type": "article",
+      "author": "Philippe Charlier et al.",
+      "title": "The remains of Adolf Hitler: A biomedical analysis and definitive identification",
+      "publisher": "European Journal of Internal Medicine, vol. 54",
+      "year": "2018",
+      "url": "",
+      "note": "Examination in 2017 of the teeth fragments kept in Moscow.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Adolf Hitler",
+    "fullName": "Adolf Hitler",
+    "role": "Leader of the Nazi Party (1921–1945); Chancellor of Germany (1933–1945) and, as 'Führer', head of state (1934–1945)",
+    "nation": "Germany (born in Austria-Hungary)",
+    "bornPlace": "Braunau am Inn, Upper Austria, Austria-Hungary",
+    "diedPlace": "Führerbunker, Berlin, Germany",
+    "deathNote": "Suicide by gunshot on 30 April 1945, as Soviet troops fought their way into central Berlin; Eva Braun died with him.",
+    "summary": "Adolf Hitler (1889–1945), an Austrian-born failed artist and First World War soldier, led the Nazi Party from 1921 and ruled Germany as dictator from 1933 to 1945. Within eighteen months of becoming Chancellor he destroyed German democracy, and he persecuted the Jews and everyone else he declared an enemy. In September 1939 he started the war in Europe to win 'living space' in the East and build a racial new order. His regime waged a war of annihilation against the Soviet Union and murdered about six million Jews in the Holocaust, together with millions of other civilians and prisoners. He killed himself in his Berlin bunker on 30 April 1945, leaving Germany and much of Europe in ruins.",
+    "facts": [
+      [
+        "Leader of the Nazi Party (NSDAP)",
+        "1921–1945"
+      ],
+      [
+        "Chancellor of Germany",
+        "30 January 1933 – 30 April 1945"
+      ],
+      [
+        "Head of state",
+        "'Führer and Reich Chancellor' from 2 August 1934"
+      ],
+      [
+        "Supreme commander",
+        "Of the Wehrmacht as head of state from 1934; in direct command from February 1938; also head of the army from December 1941"
+      ],
+      [
+        "Military service",
+        "Bavarian Army, 1914–1920; Gefreiter (roughly lance corporal); Iron Cross First Class, 1918"
+      ],
+      [
+        "Citizenship",
+        "Austrian until 1925; stateless 1925–1932; German from 1932"
+      ],
+      [
+        "Married",
+        "Eva Braun, 29 April 1945, a day and a half before both died"
+      ],
+      [
+        "Book",
+        "Mein Kampf ('My Struggle'), 1925–1926"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A customs officer's son, 1889–1905",
+        "paragraphs": [
+          "Adolf Hitler was born on the evening of 20 April 1889 in Braunau am Inn, a small town on the river that marked the border between Austria-Hungary and Bavaria. His father, Alois, was a senior customs official who had risen from humble beginnings. Born illegitimate in 1837, Alois bore his mother's surname, Schicklgruber, until 1876, when he took the name Hitler; who his own father was is unknown. The later story that Hitler had a Jewish grandfather, spread by the Nazi lawyer Hans Frank as he awaited execution in 1946, has no basis in evidence. Hitler's mother, Klara Pölzl, was Alois's third wife, 23 years younger and so closely related to him that they needed a church dispensation to marry. Of her six children only Adolf and his younger sister Paula lived to adulthood.",
+          "Klara was a devoted, protective mother; Alois was stern and short-tempered, and he beat his son. In 1898 the family settled at Leonding, near Linz. Adolf did badly at secondary school and quarrelled with his father, who wanted him to become a civil servant while the boy dreamed of being an artist. Alois died suddenly in January 1903. In 1905, aged sixteen, Adolf left school without a leaving certificate and lived at home with his mother, drawing, reading and going to the opera."
+        ]
+      },
+      {
+        "heading": "Vienna: the failed artist, 1907–1913",
+        "paragraphs": [
+          "In 1907 Hitler moved to Vienna, the glittering capital of the Habsburg empire, hoping to study painting at the Academy of Fine Arts. In October he failed the entrance examination. In December his mother died of breast cancer; she had been treated by a Jewish doctor, Eduard Bloch, to whom Hitler expressed deep gratitude. A second application in 1908 was rejected before he was even allowed to sit the drawing test, and he hid his failure from family and friends.",
+          "By the autumn of 1909 his money had run out. For some weeks he slept rough or in a shelter for the homeless; from 1910 to 1913 he lived in a men's hostel, painting views of the city, mostly copied from postcards, which were sold to frame-makers and dealers, several of them Jewish.",
+          "Vienna's politics left a deep mark. The popular mayor Karl Lueger used hatred of Jews to win mass support, and the Pan-German leader Georg von Schönerer preached a racial nationalism hostile to the multi-ethnic Habsburg state. In Mein Kampf Hitler later claimed that Vienna had made him an antisemite. Historians are cautious. Brigitte Hamann, who reconstructed his Vienna years from the archives, found no reliable evidence of antisemitic remarks by him at the time and showed that Jewish acquaintances and dealers helped him to survive. Most historians now think that Vienna gave him ideas and prejudices, but that hatred of Jews became the fixed centre of his politics only after 1918.",
+          "In May 1913 he moved to Munich, partly to escape service in the Austrian army. Tracked down by the Austrian authorities, he was examined in Salzburg in February 1914 and declared unfit, too weak to bear arms."
+        ]
+      },
+      {
+        "heading": "A runner in the List Regiment, 1914–1918",
+        "paragraphs": [
+          "When war broke out in August 1914, Hitler volunteered for the Bavarian army, although he was an Austrian citizen. He served in the 16th Bavarian Reserve Infantry Regiment, the List Regiment, which lost a large part of its men in its first battle near Ypres in October 1914. From November he was a dispatch runner, carrying orders from regimental headquarters to the battalions: dangerous work at times, but he lived at headquarters, a few kilometres behind the front line. He was wounded at the Somme in October 1916, and in October 1918 he was temporarily blinded in a British mustard-gas attack.",
+          "He received the Iron Cross Second Class in December 1914 and, on 4 August 1918, the Iron Cross First Class, a rare honour for a soldier of his low rank. The officer who recommended him was the regiment's Jewish adjutant, Lieutenant Hugo Gutmann. Hitler was never promoted beyond Gefreiter, roughly a lance corporal.",
+          "Nazi propaganda later presented him as the model front-line fighter whose comrades had shared his ideals. Thomas Weber's study of the regiment's records (2010) undermined this legend. Front-line soldiers looked down on the men at headquarters as 'rear-area pigs'; medals came more easily to those whom officers knew personally; most of Hitler's comrades never became Nazis; and nothing in the records shows that the war had already made him a political radical. Not every historian accepts all of Weber's conclusions, but the heroic myth no longer stands.",
+          "Hitler learned of the revolution and of Germany's defeat in November 1918 in a military hospital at Pasewalk, in Pomerania. In Mein Kampf he presented this as the moment he decided to become a politician. Like millions of nationalists, he embraced the 'stab-in-the-back' myth: the lie that the undefeated army had been betrayed at home by socialists, democrats and Jews."
+        ]
+      },
+      {
+        "heading": "1919: from soldier to agitator",
+        "paragraphs": [
+          "Back in Munich, Hitler stayed in the army, which gave him food, pay and a roof. Bavaria was in turmoil: a revolution in November 1918 was followed in April 1919 by a Soviet Republic, which army and Freikorps troops crushed in early May at the cost of hundreds of lives. Hitler stayed with his unit throughout and was even elected one of its representatives under the revolutionary government; for Weber, his political path was still open in the spring of 1919.",
+          "Then the army's propaganda section under Captain Karl Mayr trained him to lecture the troops against Bolshevism, and in August 1919 Hitler discovered that he could hold an audience. On 16 September 1919, at Mayr's request, he wrote a letter to a former soldier, Adolf Gemlich, which is the earliest written record of his antisemitism. He rejected pogroms driven by emotion and called for an 'antisemitism of reason' that would take away the rights of Jews by law; its final aim, he wrote, must be the removal of the Jews altogether.",
+          "Mayr also sent him to observe small political groups. On 12 September 1919 Hitler attended a meeting of the tiny German Workers' Party (DAP) and soon joined it, quickly becoming its star speaker. On 24 February 1920, before some 2,000 people in Munich's Hofbräuhaus beer hall, he presented its 25-point programme: a Greater Germany uniting all Germans, the cancellation of the Treaty of Versailles, land and colonies, and no citizenship for Jews. The party took the name National Socialist German Workers' Party (NSDAP); its opponents called its members 'Nazis'.",
+          "In July 1921, after threatening to resign, Hitler became party chairman with almost unlimited powers. Around him grew the Sturmabteilung (SA), uniformed 'storm troopers' who guarded meetings and beat up opponents; the army captain Ernst Röhm helped to arm them. The swastika flag, mass rallies and the cult of the 'Führer' became the movement's trademarks."
+        ]
+      },
+      {
+        "heading": "Putsch, prison and Mein Kampf, 1923–1926",
+        "paragraphs": [
+          "1923 was Germany's year of crisis. French and Belgian troops occupied the Ruhr to force the payment of reparations, and inflation destroyed the currency: by November one US dollar cost 4.2 trillion marks. Inspired by Mussolini's March on Rome, Hitler planned to seize power in Munich and then march on Berlin. On the evening of 8 November he burst into the Bürgerbräukeller beer hall, where Bavaria's leaders were addressing a meeting, fired a pistol at the ceiling and proclaimed a 'national revolution'. The Bavarian leaders pretended to go along, then turned against him overnight.",
+          "On 9 November about 2,000 putschists, led by Hitler and the wartime general Erich Ludendorff, marched into the city centre. At the Feldherrnhalle the police opened fire; fourteen putschists and four policemen died there, and two more putschists elsewhere. Hitler fled and was arrested two days later. The Nazis later honoured their sixteen dead as martyrs.",
+          "At his trial for high treason in 1924, sympathetic judges let him turn the courtroom into a stage. On 1 April he was sentenced to five years of 'fortress confinement', a mild form of custody, and, although a foreigner, he was not deported. In Landsberg prison he wrote the first volume of Mein Kampf ('My Struggle'). He was released on 20 December 1924, after serving less than nine months.",
+          "Mein Kampf, published in two volumes in 1925 and 1926, mixed a self-glorifying life story with a worldview built on race struggle. It cast 'the Jew' as the eternal enemy behind both capitalism and Marxism and demanded 'living space' (Lebensraum) for the Germans in the East, above all at the expense of Russia. It was not a timetable, but its two core ideas, hatred of Jews and conquest in the East, stayed fixed until his death. By 1945 more than 12 million copies had been printed."
+        ]
+      },
+      {
+        "heading": "The road to power, 1925–1933",
+        "paragraphs": [
+          "After prison Hitler refounded the party in February 1925 and changed tactics: power would be won through elections, with the SA's street violence held in reserve. He built a nationwide organisation of regional leaders (Gauleiters), with Joseph Goebbels in Berlin and, from 1929, Heinrich Himmler at the head of the small SS. In 1925 he gave up his Austrian citizenship and remained stateless for seven years. In the Reichstag election of May 1928 the Nazis won only 2.6 per cent of the vote.",
+          "The Great Depression changed everything. After the Wall Street crash of October 1929, American loans dried up, German industry collapsed, and by early 1932 more than six million Germans were registered as unemployed. From 1930 governments ruled through the President's emergency decrees, and parliament lost its power. Hitler offered simple answers: national rebirth, work, the destruction of 'Marxism' and revenge on the 'November criminals' and the Jews, whom he blamed for Germany's misery. In September 1930 the Nazi vote jumped to 18.3 per cent; in July 1932 it reached 37.3 per cent, making the NSDAP the largest party in the Reichstag.",
+          "In the presidential election of spring 1932 Hitler lost to the 84-year-old Field Marshal Paul von Hindenburg, though he won 36.8 per cent in the second round. In August Hindenburg refused to make him Chancellor, and in November the Nazis lost two million votes. In the end Hitler came to power not on a rising tide of votes but through a backroom deal. The former Chancellor Franz von Papen, eager to bring down his successor, General Kurt von Schleicher, met Hitler on 4 January 1933 and persuaded Hindenburg that a cabinet headed by Hitler but filled with conservatives would keep him under control."
+        ]
+      },
+      {
+        "heading": "Chancellor and dictator, 1933–1934",
+        "paragraphs": [
+          "On 30 January 1933 Hindenburg appointed Hitler Chancellor. Only two other Nazis, Wilhelm Frick and Hermann Göring, sat in the cabinet, and the conservatives believed they had hired him. That evening SA men carrying torches marched through the Brandenburg Gate. Within eighteen months Hitler had destroyed German democracy.",
+          "On the night of 27 February the Reichstag building burned. A young Dutch communist, Marinus van der Lubbe, was arrested inside; whether he acted alone is still debated. The next day an emergency decree suspended basic rights such as freedom of speech, of the press and of assembly, and allowed arrest without trial. Thousands of communists and social democrats were beaten and imprisoned, many in improvised SA camps; in March the SS opened a concentration camp at Dachau. Even so, in the election of 5 March the Nazis won only 43.9 per cent.",
+          "On 23 March, with SA and SS men lining the hall, the Reichstag passed the Enabling Act by 444 votes to 94, allowing the government to make laws without parliament. Only the Social Democrats voted against; the Communist deputies had already been arrested or had fled. Then came Gleichschaltung, 'bringing into line': the federal states were taken over, the trade unions smashed and books burned, and by July the NSDAP was the only legal party.",
+          "The SA, now several million strong, demanded a 'second revolution' and wanted to absorb the army. Hitler chose the army. Between 30 June and 2 July 1934, in the 'Night of the Long Knives', SS squads murdered the SA chief Ernst Röhm and other SA leaders, together with old enemies and conservative critics, among them the former Chancellor Kurt von Schleicher and his wife: at least 85 people, and probably more. Hitler told the Reichstag that he had acted as the nation's supreme judge. When Hindenburg died on 2 August 1934, Hitler merged the offices of President and Chancellor as 'Führer and Reich Chancellor', and every soldier swore an oath of unconditional obedience to him personally."
+        ]
+      },
+      {
+        "heading": "The racial state and the road to war, 1935–1939",
+        "paragraphs": [
+          "Hitler's aims were war and racial 'purification', and he pursued them step by step. The Nuremberg Laws of 15 September 1935 deprived Jews of full citizenship and banned marriage and sexual relations between Jews and non-Jews. Roma and Sinti, gay men, Jehovah's Witnesses and people branded 'asocial' were persecuted, and about 400,000 people were forcibly sterilised. Jews were squeezed out of jobs and businesses, and many emigrated, if they could find a country to take them.",
+          "Abroad, Hitler tore up the Treaty of Versailles piece by piece, each time testing whether Britain and France would react. In March 1935 he announced conscription; on 7 March 1936 his troops entered the demilitarised Rhineland. Rearmament, financed largely by hidden debt, absorbed the unemployed. On 5 November 1937, at a meeting recorded by his adjutant Friedrich Hossbach, he told his military chiefs that Germany's 'living space' must be won by force, by 1943–45 at the latest. When some generals hesitated, he removed them, and in February 1938 he took personal command of the armed forces.",
+          "In March 1938 German troops marched into Austria, which was annexed to the Reich (the Anschluss); in Vienna Jews were beaten, robbed and forced to scrub the pavements. Hitler then provoked a crisis over the Sudetenland, the German-speaking border regions of Czechoslovakia. At Munich on 29–30 September 1938 Britain and France, desperate to avoid war, agreed to hand the region over; Hitler felt cheated of the war he had wanted. On the night of 9–10 November Goebbels, with Hitler's approval, unleashed the pogrom known as Kristallnacht: synagogues burned across Germany and Austria, some 7,500 Jewish shops were wrecked, at least 91 Jews were murdered and about 30,000 Jewish men were sent to concentration camps.",
+          "On 30 January 1939 Hitler warned in the Reichstag that a new world war would bring 'the annihilation of the Jewish race in Europe', a 'prophecy' he would recall again and again once the killing had begun. On 15 March he broke the Munich Agreement by occupying Prague and the rest of the Czech lands. Britain and France now promised to defend Poland. Hitler demanded the Free City of Danzig and a route across Polish territory, and secretly prepared for war."
+        ]
+      },
+      {
+        "heading": "The pact with Stalin and the war against Poland, 1939",
+        "paragraphs": [
+          "To avoid a war on two fronts, Hitler made a deal with his ideological arch-enemy. On 23 August 1939 Germany and the Soviet Union signed a non-aggression pact in Moscow; a secret protocol divided Eastern Europe into German and Soviet spheres. The day before, at the Berghof, his house on the Obersalzberg, Hitler had told his senior commanders that the time had come to destroy Poland. The surviving notes record him demanding a brutal war without pity (on the disputed versions of this speech, see the debates below).",
+          "On the evening of 31 August SS men disguised as Poles staged an attack on the German radio station at Gleiwitz. At 4.45 a.m. on 1 September German forces invaded Poland. Hours later Hitler told the Reichstag that Germany had been 'returning fire' since 5.45, a lie from start to finish. On 3 September Britain and France declared war. On 17 September the Red Army invaded eastern Poland, and within weeks the Polish state had been destroyed.",
+          "From the first days Hitler made occupied Poland a laboratory of terror. SS task forces (Einsatzgruppen), police and soldiers shot tens of thousands of Polish civilians, among them priests, teachers, officials and Jews, to wipe out the country's leadership. Western Poland was annexed and hundreds of thousands of Poles and Jews were driven out; the rest became the 'General Government' under Hans Frank. In October 1939 Hitler also signed an order, backdated to 1 September, that allowed doctors to kill patients judged 'incurable'. Under this programme, called T4, some 70,000 people with mental illnesses or disabilities were gassed by August 1941; in all, an estimated 200,000 to 300,000 people were murdered in the Nazi 'euthanasia' killings. T4's staff and gassing methods were later used in the death camps."
+        ]
+      },
+      {
+        "heading": "Lightning victories, 1939–1940",
+        "paragraphs": [
+          "On 8 November 1939 Hitler escaped death by chance: a bomb hidden by the carpenter Georg Elser in a pillar of the Bürgerbräukeller exploded thirteen minutes after he had left. On 9 April 1940 Germany invaded Denmark and Norway, securing the route of Swedish iron ore.",
+          "On 10 May 1940 the Wehrmacht attacked the Netherlands, Belgium, Luxembourg and France. Hitler had backed a daring plan by General Erich von Manstein to send the tanks through the wooded Ardennes. They broke through at Sedan and reached the Channel within ten days, trapping the British and French armies in the north. On 24 May Hitler confirmed an order halting the tanks before Dunkirk, a pause that helped some 338,000 Allied soldiers escape by sea. On 22 June France signed an armistice in the forest of Compiègne, in the same railway carriage in which Germany had signed the armistice of 1918. Soon afterwards Hitler toured a deserted Paris at dawn with his architect, Albert Speer.",
+          "This was the summit of his popularity; even generals who had doubted him now spoke of his genius. On 19 July he offered Britain peace in a Reichstag speech, but Winston Churchill's government refused to negotiate. An invasion, Operation Sea Lion, required control of the air. The Luftwaffe lost the Battle of Britain, and on 17 September Hitler postponed the invasion indefinitely. The bombing of British cities, the Blitz, went on until May 1941 and killed more than 40,000 civilians."
+        ]
+      },
+      {
+        "heading": "Barbarossa: the war of annihilation, 1940–1941",
+        "paragraphs": [
+          "Even before Britain was beaten, Hitler turned east. On 31 July 1940 he told his commanders that the Soviet Union must be destroyed in the spring of 1941: once Russia was gone, Britain's last hope on the continent would vanish. Strategy and ideology pointed the same way, for to Hitler the Soviet Union was the home of 'Jewish Bolshevism' and the 'living space' promised in Mein Kampf. On 18 December 1940 he signed Directive No. 21, 'Case Barbarossa'.",
+          "In the spring of 1941 he first had to rescue Mussolini, whose invasion of Greece had failed. When officers in Belgrade overthrew Yugoslavia's pro-Axis government, Hitler ordered the country crushed; on 6 April German bombers struck Belgrade, and within weeks Yugoslavia and Greece were conquered. On 18 June 1941, four days before the attack on the Soviet Union, Germany and Turkey signed a treaty of friendship and non-aggression in Ankara, securing Hitler's southern flank while Turkey stayed neutral.",
+          "Hitler planned the war against the USSR as a war of annihilation. On 30 March 1941 he told about 250 senior officers that it would be a struggle between two worldviews, a war of extermination in which the usual rules would not apply. The army leadership then issued orders that freed soldiers from prosecution for crimes against Soviet civilians and, on 6 June, the 'Commissar Order', which required captured Red Army political officers to be shot. Economic planners led by the state secretary Herbert Backe calculated that millions of Soviet citizens would starve if the German armies fed themselves from the occupied land: the so-called Hunger Plan. Hitler himself decided that Leningrad and Moscow should be razed rather than fed.",
+          "On 22 June 1941 more than three million German soldiers, joined by Romanian and Finnish troops, invaded the Soviet Union and won huge battles of encirclement. In August Hitler overruled his generals and turned strong forces south to take Ukraine; at Kiev alone Germany claimed some 665,000 prisoners. Of about 5.7 million Red Army soldiers captured during the war, some 3 million died in German hands, most from deliberate starvation, cold and disease. In the siege of Leningrad some 800,000 civilians or more died, most of them of hunger.",
+          "In early December the attack on Moscow stalled in snow and bitter cold, and on 5 December the Red Army counter-attacked. Hitler forbade any retreat, dismissed the army's commander-in-chief, Field Marshal Walther von Brauchitsch, and on 19 December took command of the army himself. His order to stand fast may have prevented a rout, but it convinced him that his will counted for more than his generals' judgement."
+        ]
+      },
+      {
+        "heading": "War with America, December 1941",
+        "paragraphs": [
+          "On 7 December 1941 Japan attacked the American fleet at Pearl Harbor. Germany's treaty with Japan did not oblige it to join a war that Japan had started, yet on 11 December Hitler declared war on the United States, announcing it to the Reichstag in a long speech that blamed President Franklin D. Roosevelt and, behind him, the Jews.",
+          "Historians still debate why he took this step. America was already supplying Britain and the Soviet Union through Lend-Lease, and its navy was fighting an undeclared war against German U-boats in the Atlantic. Hitler expected war with the United States sooner or later and hoped that Japan would tie down American power in the Pacific; he underestimated American industry and despised American society as racially mixed and decadent. Above all, the declaration fitted his conspiracy theory, in which Roosevelt was a tool of 'international Jewry'. The war had become a world war, and in Hitler's eyes the condition of his 1939 'prophecy' had been fulfilled."
+        ]
+      },
+      {
+        "heading": "The Holocaust and Hitler's responsibility",
+        "paragraphs": [
+          "The murder of Europe's Jews was the central crime of Hitler's regime. In the occupied Soviet territories from June 1941, four SS Einsatzgruppen, helped by police battalions, Waffen-SS and army units and local auxiliaries, shot Jewish men and, from August, women and children too. At the ravine of Babi Yar outside Kiev, 33,771 Jews were murdered in two days at the end of September 1941. By the spring of 1943 more than a million Jews had been shot in the occupied Soviet Union. In occupied Poland the Jews had been forced into ghettos, where hunger and disease killed hundreds of thousands.",
+          "In the autumn of 1941 persecution became a programme to murder every Jew within Germany's reach. In September Hitler agreed to deport the Jews of Germany, Austria and the Czech lands to the East. Killing centres with gas chambers began to operate: Chełmno in December 1941, then Bełżec, Sobibór and Treblinka, and the gas chambers of Auschwitz-Birkenau. On 20 January 1942, at a villa on Berlin's Wannsee lake, Himmler's deputy Reinhard Heydrich met senior officials to coordinate this 'Final Solution' for some eleven million Jews across Europe; Hitler did not attend. By 1945 about six million Jews had been murdered, roughly two of every three Jews in Europe. Hundreds of thousands of Roma and Sinti were also murdered.",
+          "No written order from Hitler for the Holocaust has been found, and probably none was ever written. Yet the evidence of his responsibility is overwhelming. As the killing went on, he reminded his audiences again and again of his 'prophecy'. On 12 December 1941, the day after declaring war on America, he spoke to the Nazi Party's leaders; Goebbels noted in his diary that Hitler was determined to make a clean sweep and that the annihilation of the Jews must be the consequence of the world war. After meeting Hitler on 18 December, Himmler noted that the Jews were to be exterminated 'as partisans'. In July 1942 Himmler wrote that the Führer had placed this very difficult order on his shoulders, and in December he sent Hitler a report, typed in extra-large letters for his poor eyesight, counting 363,211 Jews 'executed' in southern Russia, Ukraine and the Białystok region in four months.",
+          "Historians disagree about exactly when the decision fell and how it was made (see the debates below). Ian Kershaw has described how the regime worked: officials at every level tried to 'work towards the Führer', guessing what he wanted and competing to deliver it, so that policy grew ever more radical without detailed orders. Hitler set the goal, gave the decisive approvals and created the climate in which mass murder became state policy. He never visited a death camp and preferred veiled language, but the record shows that he knew of the murder of the Jews and wanted it."
+        ]
+      },
+      {
+        "heading": "Stalingrad and Kursk, 1942–1943",
+        "paragraphs": [
+          "In 1942 Hitler gambled on a summer offensive in southern Russia to seize the oil of the Caucasus. On 23 July he ordered his armies to take Stalingrad on the Volga and the Caucasus at the same time, splitting forces that were already too weak. The Sixth Army under General Friedrich Paulus fought its way into Stalingrad street by street. On 19 November the Red Army counter-attacked, and within four days it had encircled between 250,000 and 300,000 German and allied soldiers. Hitler forbade a breakout and trusted Göring's promise to supply the pocket from the air, which proved impossible.",
+          "On 30 January 1943 Hitler promoted Paulus to field marshal, expecting him to fight to the death or take his own life, since no German field marshal had ever surrendered. Paulus surrendered the next day, and the last troops gave up on 2 February. About 91,000 men went into Soviet captivity; only some 5,000–6,000 of them came home.",
+          "After Stalingrad Hitler withdrew from public view, avoided bombed cities and lived mostly at his remote headquarters, above all the Wolfsschanze ('Wolf's Lair') in East Prussia. In July 1943 he launched one more great offensive in the East, against the Kursk salient (Operation Citadel), after delaying it for months to wait for new tanks. It began on 5 July; on 13 July, after the Western Allies had landed in Sicily and the Red Army had begun its own counter-offensive, he called it off. From then on the initiative in the East belonged to the Red Army. On 25 July Mussolini was overthrown; Hitler occupied Italy and installed his rescued ally at the head of a puppet state in the north."
+        ]
+      },
+      {
+        "heading": "The private man and his health",
+        "paragraphs": [
+          "Hitler's private life was thin and guarded. He did not smoke, rarely drank alcohol and from the early 1930s ate no meat. He rose late, stayed up until the early morning and treated his entourage to long monologues about history, race and art. He loved Wagner's operas, and with Albert Speer he planned to rebuild Berlin and Linz on a monumental scale; as late as February 1945 he was studying a model of Linz in the bunker. His half-niece Geli Raubal, who lived in his Munich flat, was found shot dead with his pistol in September 1931, apparently a suicide. From the early 1930s his companion was Eva Braun, an assistant in the studio of his photographer, Heinrich Hoffmann. He kept her out of public view, and she twice attempted suicide.",
+          "From 1936 his personal physician was Dr Theodor Morell, who gave him a constant stream of injections and pills: glucose, vitamins, hormones, stimulants and, in the last years, opiate painkillers. Other doctors distrusted Morell, but Hitler kept him. He suffered from high blood pressure and heart disease, and from 1943 a tremor in his left arm and hand grew worse; by 1945 he walked bent over, dragging one leg. Most medical studies conclude that he had Parkinson's disease. Some writers have argued that drugs or illness explain his decisions. Most historians disagree: his fatal choices grew out of ideas and habits he had held for decades, and the doctors who have studied his records found no mental illness that would reduce his responsibility."
+        ]
+      },
+      {
+        "heading": "Defeat closes in, 1944–1945",
+        "paragraphs": [
+          "In 1944 the Reich came under attack from every side. On 6 June the Western Allies landed in Normandy; Hitler, convinced that the main landing would come near Calais, held back reserves for weeks. On 22 June the Red Army's Operation Bagration began to destroy Army Group Centre in Belarus, the worst defeat in German military history.",
+          "On 20 July 1944 Colonel Claus Schenk Graf von Stauffenberg placed a bomb in a briefcase under the map table in the briefing hut at the Wolfsschanze. It exploded at 12.42, but the heavy table shielded Hitler, who escaped with burns, splinters and damaged eardrums; four other men died. The coup in Berlin collapsed that evening, and Stauffenberg and three fellow officers were shot. Hitler's revenge was savage: thousands were arrested, the plotters' families were imprisoned, and the leading conspirators were humiliated in show trials before the 'People's Court' and hanged. Field Marshal Erwin Rommel, who had known of the plot, was forced to take poison. Hitler saw his survival as a sign that 'Providence' had chosen him.",
+          "He refused to consider surrender. In the autumn all men aged 16 to 60 not yet in uniform were called up into a militia, the Volkssturm. On 16 December 1944 he launched his last gamble in the West, an offensive through the Ardennes to recapture Antwerp and split the British and American armies. After early success in fog and snow it was halted within days and pushed back by January, at the cost of Germany's last reserves. On 12 January 1945 the Red Army attacked from the Vistula. Hitler returned to Berlin on 16 January and from then on lived and worked mostly in the bunker beneath the garden of the Reich Chancellery.",
+          "By the most careful estimate, about half of all German soldiers who died in the war were killed in its last ten months. On 19 March 1945 Hitler issued the 'Nero Decree', ordering the destruction of all transport, communication, industrial and supply installations that the enemy might use. Albert Speer, the armaments minister, later claimed that he had sabotaged the order, and many local officials ignored it. According to Speer, Hitler told him that if the war was lost, the German people had proved the weaker and did not deserve to survive."
+        ]
+      },
+      {
+        "heading": "The bunker, April 1945",
+        "paragraphs": [
+          "On 16 April the Red Army began its final offensive on Berlin. On 20 April, Hitler's 56th birthday, the Nazi leaders gathered in the bunker for the last time, and most of them then left the city. At the military conference on 22 April Hitler finally admitted that the war was lost, raged against the army's betrayal and announced that he would stay in Berlin to the end. When Göring asked by telegram whether he should take over the leadership, Hitler stripped him of his offices; when he learned on 28 April that Himmler had secretly offered to surrender to the Western Allies, he expelled him from the party and had Himmler's liaison officer, Hermann Fegelein, shot.",
+          "In the early hours of 29 April Hitler married Eva Braun in a brief civil ceremony, with Goebbels and Martin Bormann as witnesses. He then dictated his private and political testaments to his secretary, Traudl Junge. In the political testament he again blamed the Jews for the war, expelled Göring and Himmler from the party, named Grand Admiral Karl Dönitz head of state and Goebbels Chancellor, and closed with a call to fight on against 'international Jewry'. To the last he blamed others, his generals, the German people and the Jews, and accepted no responsibility.",
+          "On the afternoon of 30 April 1945, with Soviet troops a few hundred metres away, Hitler shot himself in his study in the bunker; Eva Braun took cyanide. Their bodies were carried into the Chancellery garden, doused with petrol and burned. The next day Joseph and Magda Goebbels murdered their six children and then took their own lives, and German radio announced that Hitler had fallen for Germany, fighting Bolshevism to his last breath, a final lie. On 7 and 8 May Germany surrendered unconditionally."
+        ]
+      },
+      {
+        "heading": "After 1945: remains and trials",
+        "paragraphs": [
+          "Soviet military counter-intelligence (SMERSH) found the charred remains in early May and identified Hitler through his dental work, with the help of his dentist's assistant. Stalin kept the find secret and let rumours spread that Hitler had escaped; such rumours live on today. The British intelligence officer and historian Hugh Trevor-Roper investigated in 1945 and confirmed the suicide in The Last Days of Hitler (1947). The Soviets secretly reburied the remains several times; in April 1970 the KGB dug them up in Magdeburg, burned them and scattered the ashes in a river. Fragments of the jaw and teeth kept in Moscow were examined by a French team in 2017, which confirmed that they were Hitler's.",
+          "Hitler escaped trial, but his regime did not. At the International Military Tribunal in Nuremberg in 1945–46 his surviving leaders were tried for crimes against peace, war crimes and crimes against humanity, and twelve were sentenced to death. Many defendants blamed the dead Führer and said they had only obeyed orders; the court ruled that superior orders did not free anyone from responsibility for crimes. The documents gathered at Nuremberg became the foundation of the history of the Third Reich, and later trials, of Adolf Eichmann in Jerusalem in 1961 and of Auschwitz staff in Frankfurt in 1963–65, moved the Holocaust to the centre of public memory."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "Germany and the Soviet Union sign a non-aggression pact in Moscow; a secret protocol divides Eastern Europe between Hitler and Stalin."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "Germany invades Poland without a declaration of war. In the Reichstag Hitler falsely claims that Germany is only 'returning fire'."
+      },
+      {
+        "date": "1939-10-06",
+        "month": "1939-10",
+        "text": "After Poland's defeat Hitler offers Britain and France peace on his own terms in a Reichstag speech; both refuse."
+      },
+      {
+        "date": "1939-10",
+        "month": "1939-10",
+        "text": "Hitler signs a secret authorisation, backdated to 1 September, for the killing of patients judged 'incurable': the basis of the T4 murder programme."
+      },
+      {
+        "date": "1939-11-08",
+        "month": "1939-11",
+        "text": "Georg Elser's bomb explodes in the Munich Bürgerbräukeller thirteen minutes after Hitler has left; eight people die."
+      },
+      {
+        "date": "1940-04-09",
+        "month": "1940-04",
+        "text": "Germany invades Denmark and Norway."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "The Wehrmacht attacks the Netherlands, Belgium, Luxembourg and France; the tanks break through in the Ardennes."
+      },
+      {
+        "date": "1940-06-22",
+        "month": "1940-06",
+        "text": "France signs an armistice at Compiègne, in the railway carriage in which Germany had signed in 1918."
+      },
+      {
+        "date": "1940-07-31",
+        "month": "1940-07",
+        "text": "At the Berghof Hitler tells his commanders that the Soviet Union must be destroyed, naming spring 1941 as the date."
+      },
+      {
+        "date": "1940-09-17",
+        "month": "1940-09",
+        "text": "With the Luftwaffe beaten in the Battle of Britain, Hitler postpones the invasion of Britain (Operation Sea Lion) indefinitely."
+      },
+      {
+        "date": "1940-12-18",
+        "month": "1940-12",
+        "text": "Hitler signs Directive No. 21, 'Case Barbarossa', for an attack on the Soviet Union."
+      },
+      {
+        "date": "1941-03-30",
+        "month": "1941-03",
+        "text": "Hitler tells about 250 senior officers that the war against the USSR will be a war of extermination."
+      },
+      {
+        "date": "1941-04-06",
+        "month": "1941-04",
+        "text": "Germany invades Yugoslavia and Greece; Belgrade is heavily bombed."
+      },
+      {
+        "date": "1941-06-06",
+        "month": "1941-06",
+        "text": "The 'Commissar Order' is issued: captured Soviet political commissars are to be shot."
+      },
+      {
+        "date": "1941-06-18",
+        "month": "1941-06",
+        "text": "Four days before Barbarossa, the Turkish-German Treaty of Friendship and Non-Aggression is signed in Ankara."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Operation Barbarossa: more than three million German soldiers invade the Soviet Union."
+      },
+      {
+        "date": "1941-08-21",
+        "month": "1941-08",
+        "text": "Hitler overrules his generals and orders the capture of Ukraine and the Crimea before any advance on Moscow."
+      },
+      {
+        "date": "1941-09",
+        "month": "1941-09",
+        "text": "Hitler agrees to deport the Jews of Germany, Austria and the Czech lands to the East; the first transports leave in October."
+      },
+      {
+        "date": "1941-12-11",
+        "month": "1941-12",
+        "text": "Four days after Pearl Harbor, Hitler declares war on the United States."
+      },
+      {
+        "date": "1941-12-12",
+        "month": "1941-12",
+        "text": "Speaking to Nazi Party leaders, Hitler links the world war to the annihilation of the Jews, as Goebbels records in his diary."
+      },
+      {
+        "date": "1941-12-19",
+        "month": "1941-12",
+        "text": "Hitler dismisses Field Marshal von Brauchitsch and takes personal command of the army."
+      },
+      {
+        "date": "1942-01-20",
+        "month": "1942-01",
+        "text": "The Wannsee Conference, chaired by Heydrich, coordinates the 'Final Solution'; Hitler is not present."
+      },
+      {
+        "date": "1942-07-23",
+        "month": "1942-07",
+        "text": "Directive No. 45 orders the capture of Stalingrad and the Caucasus at the same time, splitting the German forces."
+      },
+      {
+        "date": "1942-11-24",
+        "month": "1942-11",
+        "text": "Hitler forbids the encircled Sixth Army to break out of Stalingrad, trusting Göring's promise of an airlift."
+      },
+      {
+        "date": "1943-01-31",
+        "month": "1943-01",
+        "text": "Paulus, promoted to field marshal the day before, surrenders at Stalingrad; the last troops give up on 2 February."
+      },
+      {
+        "date": "1943-07-05",
+        "month": "1943-07",
+        "text": "Operation Citadel begins at Kursk; on 13 July Hitler calls it off."
+      },
+      {
+        "date": "1944-07-20",
+        "month": "1944-07",
+        "text": "Stauffenberg's bomb explodes at the Wolfsschanze; Hitler survives with light injuries and takes savage revenge."
+      },
+      {
+        "date": "1944-12-16",
+        "month": "1944-12",
+        "text": "Hitler's last offensive in the West begins in the Ardennes."
+      },
+      {
+        "date": "1945-01-16",
+        "month": "1945-01",
+        "text": "Hitler returns to Berlin; he will spend his last months in the bunker beneath the Reich Chancellery."
+      },
+      {
+        "date": "1945-03-19",
+        "month": "1945-03",
+        "text": "The 'Nero Decree' orders the destruction of everything in Germany that the enemy could use."
+      },
+      {
+        "date": "1945-04-22",
+        "month": "1945-04",
+        "text": "At a stormy conference Hitler admits that the war is lost and decides to stay in Berlin."
+      },
+      {
+        "date": "1945-04-29",
+        "month": "1945-04",
+        "text": "Hitler marries Eva Braun and dictates his private and political testaments."
+      },
+      {
+        "date": "1945-04-30",
+        "month": "1945-04",
+        "text": "Hitler shoots himself in the bunker; Eva Braun takes poison. Their bodies are burned in the Chancellery garden."
+      },
+      {
+        "date": "1946-10-01",
+        "month": "epilogue",
+        "text": "The Nuremberg tribunal sentences twelve of Hitler's leading men to death."
+      },
+      {
+        "date": "1970-04",
+        "month": "epilogue",
+        "text": "The KGB secretly digs up Hitler's remains in Magdeburg, burns them and scatters the ashes in a river."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "If the international Jewish financiers in and outside Europe should succeed in plunging the nations once more into a world war, then the result will not be the Bolshevization of the earth, and thus the victory of Jewry, but the annihilation of the Jewish race in Europe!",
+        "original": "Wenn es dem internationalen Finanzjudentum in- und außerhalb Europas gelingen sollte, die Völker noch einmal in einen Weltkrieg zu stürzen, dann wird das Ergebnis nicht die Bolschewisierung der Erde und damit der Sieg des Judentums sein, sondern die Vernichtung der jüdischen Rasse in Europa!",
+        "date": "1939-01-30",
+        "context": "Speech to the Reichstag in Berlin's Kroll Opera House on the sixth anniversary of his appointment as Chancellor (standard English translation). He would recall this 'prophecy' many times once the murder of the Jews was under way.",
+        "sourceIds": [
+          "hitler-01",
+          "hitler-02",
+          "hitler-03",
+          "hitler-04"
+        ]
+      },
+      {
+        "text": "Since 5.45 we have been returning fire! And from now on, bomb will be repaid with bomb!",
+        "original": "Seit 5.45 Uhr wird jetzt zurückgeschossen! Und von jetzt ab wird Bombe mit Bombe vergolten!",
+        "date": "1939-09-01",
+        "context": "Speech to the Reichstag in the Kroll Opera House on the morning of the invasion of Poland (translation). The claim was false: the 'Polish attacks' had been staged by the SS, and the German assault had begun at 4.45 a.m.",
+        "sourceIds": [
+          "hitler-05",
+          "hitler-06"
+        ]
+      },
+      {
+        "text": "The German Wehrmacht must be prepared, even before the end of the war against England, to crush Soviet Russia in a rapid campaign (Case Barbarossa).",
+        "original": "Die Deutsche Wehrmacht muß darauf vorbereitet sein, auch vor Beendigung des Krieges gegen England Sowjetrußland in einem schnellen Feldzug niederzuwerfen (Fall Barbarossa).",
+        "date": "1940-12-18",
+        "context": "Opening sentence of Führer Directive No. 21, signed by Hitler; preparations were to be completed by 15 May 1941 (translation).",
+        "sourceIds": [
+          "hitler-07"
+        ]
+      },
+      {
+        "text": "…Germany too, as from today, considers herself as being in a state of war with the United States of America.",
+        "original": "",
+        "date": "1941-12-11",
+        "context": "Closing words of the German government's note declaring war, delivered in Berlin by Foreign Minister Ribbentrop to the American chargé d'affaires and in Washington by the German chargé d'affaires, Hans Thomsen. The note blamed President Roosevelt; that afternoon Hitler announced the declaration in the Reichstag (official English text).",
+        "sourceIds": [
+          "hitler-08",
+          "hitler-09"
+        ]
+      },
+      {
+        "text": "Above all I charge the leaders of the nation and those under them to scrupulous observance of the laws of race and to merciless opposition to the universal poisoner of all peoples, international Jewry.",
+        "original": "",
+        "date": "1945-04-29",
+        "context": "Closing sentence of his political testament, dictated to his secretary Traudl Junge in the Führerbunker and dated 4 a.m. on 29 April 1945, the day before his suicide (Nuremberg document 3569-PS, official translation).",
+        "sourceIds": [
+          "hitler-10",
+          "hitler-11",
+          "hitler-12"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "When did Hitler become an antisemite: in Vienna, in the trenches, or in Munich in 1919?",
+        "positions": [
+          "Hitler's own version: in Mein Kampf he wrote that Vienna turned him into a convinced antisemite. Early biographers such as Alan Bullock and Joachim Fest largely followed this account and treated Vienna as the school of his worldview.",
+          "Brigitte Hamann (Hitlers Wien, 1996) found no reliable evidence from those years that he was hostile to Jews: Jewish dealers sold his paintings and Jewish acquaintances helped him. In her view Vienna supplied the ideas, but the story of an early conversion is a later myth.",
+          "Thomas Weber (Hitler's First War, 2010; Becoming Hitler, 2017) finds no sign of radical antisemitism during the war either and places the decisive turn in 1919, after the revolution and the Soviet Republic in Munich. The first written proof is the Gemlich letter of September 1919.",
+          "Ian Kershaw takes a middle position: the prejudices absorbed in Vienna formed a reservoir, but it was the shock of defeat and revolution in 1918–19 that turned them into the obsession at the centre of his politics."
+        ]
+      },
+      {
+        "question": "When and how was the decision taken to murder all of Europe's Jews, and what was Hitler's part in it?",
+        "positions": [
+          "'Intentionalists' such as Lucy Dawidowicz and Eberhard Jäckel argued that Hitler had intended genocide long in advance and that the Holocaust carried out his programme; they point to Mein Kampf and the 1939 'prophecy'.",
+          "'Functionalists' or 'structuralists' such as Martin Broszat and Hans Mommsen argued that there was no single plan or order: genocide grew out of the 'cumulative radicalisation' of a chaotic regime, the failure of deportation schemes and initiatives taken by officials on the spot.",
+          "Most historians now combine the two. Ian Kershaw's idea of 'working towards the Führer' explains how Hitler's goals drove his subordinates to radicalise policy. Christopher Browning dates the key decisions to the autumn of 1941; Christian Gerlach argues that Hitler announced a decision in principle to the party leaders on 12 December 1941; Peter Longerich sees a step-by-step process lasting into 1942.",
+          "On one point there is broad agreement: no written order has survived, but murder on this scale was impossible without Hitler's will and approval."
+        ]
+      },
+      {
+        "question": "Was Hitler's rise to power inevitable?",
+        "positions": [
+          "Some explanations stress long-term causes: the humiliation of Versailles, the Depression, weak democratic traditions and widespread antisemitism made a dictatorship likely.",
+          "Henry Ashby Turner Jr. (Hitler's Thirty Days to Power, 1996) argued that it was not inevitable: the Nazis were losing votes at the end of 1932, and a small circle around President Hindenburg handed Hitler power through intrigue in January 1933.",
+          "Electoral research, above all by Jürgen Falter (Hitlers Wähler, 1991), shows that the Nazis won support in every social class, a 'people's party of protest', though Protestants, farmers and the middle classes were over-represented. Yet they never won a majority in a free election.",
+          "Richard J. Evans stresses the role of violence, and the choice of conservative elites to destroy democracy rather than defend it."
+        ]
+      },
+      {
+        "question": "Did illness or drugs shape Hitler's decisions?",
+        "positions": [
+          "The medical record shows a tremor from 1943 and many other complaints. Hans-Joachim Neumann and Henrik Eberle (War Hitler krank?, 2009) concluded that he had Parkinson's disease but no mental illness, and that he remained fully responsible for his actions.",
+          "Norman Ohler (Der totale Rausch, 2015; in English Blitzed) argued that heavy drug use, especially of the opioid Eukodal given by Morell, warped Hitler's judgement in the last years of the war.",
+          "Most historians, among them Richard J. Evans, reject the strong form of this thesis: Hitler's fatal decisions followed from ideas he had held for decades and appeared long before his health declined; illness must not become an excuse."
+        ]
+      },
+      {
+        "question": "Did Hitler speak of the Armenians to his commanders on 22 August 1939?",
+        "positions": [
+          "What the documents show: no official transcript was made. Three texts presented as records of the speech became known through the Nuremberg trials. Two (798-PS and 1014-PS) are unsigned notes found among captured German military files; they record his call for a brutal war against Poland but do not mention the Armenians. The third (L-3) came from the Associated Press correspondent Louis P. Lochner, who had obtained it from a German opposition source and passed it to the British embassy in Berlin in late August 1939. Only L-3 contains the sentence 'Who, after all, speaks today of the annihilation of the Armenians?', a reference to the deportations and massacres of the Ottoman Armenians in 1915–16. The Nuremberg prosecutors did not submit L-3 as evidence, and other notes of the meeting, by Admiral Hermann Boehm and in General Franz Halder's diary, do not contain the sentence either. The German historian Winfried Baumgart compared all the versions in a classic source-critical study in 1968.",
+          "Sceptics such as Heath W. Lowry (1985) argue that a sentence found only in a document of uncertain origin, which also contains passages found in no other record, cannot be treated as Hitler's proven words.",
+          "Others, such as Kevork B. Bardakjian (1985), argue that L-3 came from well-informed opponents of the regime and matches the other records in substance. Stefan Ihrig (2016) has shown how widely Germans discussed the fate of the Armenians between the wars, which makes such a remark plausible, although plausibility is not proof.",
+          "Where things stand: the documents cannot settle the question, and careful historians quote the sentence only with this caveat. All versions agree on the main point: Hitler demanded a merciless war against Poland. Most historians and many states call the events of 1915–16 a genocide, a term the Turkish state rejects; that wider debate is separate from the question of what Hitler said on 22 August 1939."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Alan Bullock",
+        "work": "Hitler: A Study in Tyranny (1952)",
+        "point": "The first great biography, based on the Nuremberg documents. Bullock portrayed Hitler as an unprincipled opportunist driven by the will to power; in Hitler and Stalin: Parallel Lives (1991) he gave far more weight to Hitler's ideology."
+      },
+      {
+        "historian": "Joachim Fest",
+        "work": "Hitler. Eine Biographie (1973)",
+        "point": "A brilliantly written portrait of Hitler as the embodiment of the fears of his age, fear of revolution, of modernity and of decline, which asks why so many Germans saw a saviour in him. Critics later pointed to Fest's reliance on Albert Speer, whose memoirs he had helped to edit."
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1889–1936: Hubris (1998); Hitler 1936–1945: Nemesis (2000)",
+        "point": "The standard modern biography. Kershaw explains Hitler's power through 'charismatic authority', the hopes that millions projected onto him, and the readiness of officials to 'work towards the Führer', anticipating his wishes so that policy radicalised without detailed orders."
+      },
+      {
+        "historian": "Volker Ullrich",
+        "work": "Hitler: Ascent 1889–1939 (2016); Hitler: Downfall 1939–45 (2020)",
+        "point": "Puts the person back at the centre: a gifted performer and tactician who could charm and deceive, whose private side and political skill had been underrated. Ullrich stresses that Hitler was no 'weak dictator' but the driving force of the regime's policies, including the murder of the Jews."
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Hitler: A Life (2019); Holocaust: The Nazi Persecution and Murder of the Jews (2010)",
+        "point": "Sees Hitler as a hands-on dictator who intervened personally in many fields and steered the regime more directly than models of a 'polycratic' state suggest; describes the Holocaust as a process that escalated in stages in 1941–42, with Hitler setting the direction at each stage."
+      },
+      {
+        "historian": "Brigitte Hamann",
+        "work": "Hitlers Wien. Lehrjahre eines Diktators (1996); English: Hitler's Vienna (1999)",
+        "point": "Reconstructs Hitler's Vienna years from archives and the press. Vienna's politics supplied many of his later ideas, but Hamann found no reliable evidence that he was an antisemite then and showed that Jewish dealers and acquaintances helped him; his account in Mein Kampf is a later myth."
+      },
+      {
+        "historian": "Thomas Weber",
+        "work": "Hitler's First War (2010); Becoming Hitler: The Making of a Nazi (2017)",
+        "point": "Using the List Regiment's records, shows that Hitler was a runner at regimental headquarters, that his comrades were not proto-Nazis and that the war did not make him a Nazi; his radicalisation came in 1919–20 in revolutionary Munich, where his political path was still open."
+      },
+      {
+        "historian": "Richard J. Evans",
+        "work": "The Coming of the Third Reich (2003); The Third Reich in Power (2005); The Third Reich at War (2008)",
+        "point": "Places Hitler within German society, stressing the central role of violence and terror in winning and keeping power, the complicity of conservative elites and the regime's drive towards war and racial reconstruction."
+      },
+      {
+        "historian": "Saul Friedländer",
+        "work": "Nazi Germany and the Jews: The Years of Persecution, 1933–1939 (1997); The Years of Extermination, 1939–1945 (2007)",
+        "point": "Speaks of Hitler's 'redemptive antisemitism': a quasi-religious belief that Germany could be saved only by the removal of the Jews. Friedländer weaves the voices of the victims, from diaries and letters, into the history of the perpetrators; the second volume won the Pulitzer Prize."
+      }
+    ],
+    "legacy": [
+      "In Germany, remembering Hitler means remembering his crimes. After 1945 many Germans saw themselves as victims, blamed everything on Hitler and a small clique, and kept silent about their own part. From the late 1950s, trials, the questions of a younger generation and the work of historians forced a reckoning that Germans call Vergangenheitsbewältigung, 'coming to terms with the past'. In 1985 President Richard von Weizsäcker called 8 May 1945 a day of liberation, and in 2005 the Memorial to the Murdered Jews of Europe opened in the heart of Berlin. Nazi symbols such as the swastika and the Hitler salute are banned, and Holocaust denial is a crime. In 2016, when the copyright on Mein Kampf expired, historians in Munich published it in a critical edition that takes its lies apart.",
+      "Elsewhere Hitler has become the world's shorthand for absolute evil, but memories differ. Austria long presented itself as 'Hitler's first victim', a myth that collapsed in the 1980s; in 2016 it passed a law to take over the house in Braunau where he was born, so that it could not become a shrine. For Poles, Russians, Ukrainians and Belarusians his name stands for a war that aimed to enslave and destroy them; for Jews, for the Holocaust. In Turkey, which stayed neutral until it declared war on Germany in February 1945, his name is widely known; in 2005 cheap Turkish editions of Mein Kampf briefly became bestsellers, which caused concern.",
+      "Popular memory still carries myths that research has disproved. One is the lone madman who led an innocent nation astray: in fact Hitler depended on millions of willing helpers, from the elites who brought him to power to the officials, soldiers and neighbours who carried out his policies. Another is that he 'at least' ended unemployment and built the motorways: motorway plans existed before 1933, and the recovery rested on rearmament financed by debts that only war and plunder could pay. A third is the 'clean' Wehrmacht that fought apart from Nazi crimes; the war of annihilation in the East shows the opposite. Stories that Hitler escaped to South America have no basis.",
+      "Hitler still matters because he shows how quickly a democracy can be destroyed from within, by legal steps, propaganda and violence, when frightened citizens and ambitious elites let it happen, and how hatred of a minority, once it becomes state policy, can end in genocide. Careless comparisons with Hitler cheapen that lesson; serious study of how he thought, why so many followed him and where his ideas led remains one of the best defences against repeating it."
+    ],
+    "didYouKnow": [
+      "For seven years Hitler had no citizenship at all. He gave up his Austrian nationality in 1925 and became a German citizen only in February 1932, when the state of Brunswick, where the Nazis shared power, appointed him to a civil-service post; this allowed him to stand for President.",
+      "The officer who recommended Hitler for the Iron Cross First Class in 1918, Lieutenant Hugo Gutmann, was Jewish. Persecuted under Nazi rule, Gutmann escaped and settled in the United States in 1940.",
+      "Dr Eduard Bloch, the Jewish doctor who treated Hitler's dying mother, was placed under special protection after the Anschluss and allowed to emigrate in 1940; Hitler reportedly called him a 'noble Jew'.",
+      "Hitler repeatedly misdated his 'prophecy' about the annihilation of the Jews to 1 September 1939, the day the war began, instead of 30 January 1939: a slip that shows how closely he linked the war with the destruction of the Jews.",
+      "Georg Elser's bomb in Munich on 8 November 1939 missed Hitler by thirteen minutes and killed eight people. Elser, a carpenter who acted entirely alone, was murdered in Dachau in April 1945.",
+      "The Wannsee Conference protocol counted 55,500 Jews in 'European Turkey' among the eleven million Jews to be included in the 'Final Solution', a sign that the planners' ambitions reached even into neutral countries.",
+      "Nothing remains of Hitler's body: in 1970 the KGB burned what was left and scattered the ashes. Only fragments of his jaw and teeth survive in a Moscow archive; a French team confirmed their identity in 2017–18.",
+      "For seventy years Mein Kampf could not legally be reprinted in Germany, because Bavaria, which had inherited the copyright, refused. When the copyright expired, the Institute for Contemporary History in Munich published a critical edition in 2016 with some 3,500 notes exposing its falsehoods; it became a bestseller."
+    ]
+  },
+  "tr": {
+    "name": "Adolf Hitler",
+    "fullName": "Adolf Hitler",
+    "role": "Nazi Partisi lideri (1921-1945); Almanya Şansölyesi (1933-1945) ve “Führer” sıfatıyla devlet başkanı (1934-1945)",
+    "nation": "Almanya (Avusturya-Macaristan doğumlu)",
+    "bornPlace": "Braunau am Inn, Yukarı Avusturya, Avusturya-Macaristan",
+    "diedPlace": "Führerbunker, Berlin, Almanya",
+    "deathNote": "30 Nisan 1945'te, Sovyet birlikleri çarpışarak Berlin'in merkezine ilerlerken kendini vurarak intihar etti; Eva Braun da onunla birlikte öldü.",
+    "summary": "Adolf Hitler (1889-1945), Avusturya doğumlu, ressamlıkta başarısız olmuş bir Birinci Dünya Savaşı askeriydi; 1921'den itibaren Nazi Partisi'nin başında bulundu ve 1933-1945 arasında Almanya'yı diktatör olarak yönetti. Şansölye olmasından sonraki on sekiz ay içinde Alman demokrasisini yıktı; Yahudilere ve düşman ilan ettiği herkese zulmetti. Eylül 1939'da Doğu'da “hayat sahası” kazanmak ve ırkçı bir yeni düzen kurmak için Avrupa'da savaşı başlattı. Rejimi Sovyetler Birliği'ne karşı bir yok etme savaşı yürüttü ve Holokost'ta, milyonlarca başka sivil ve esirle birlikte, yaklaşık altı milyon Yahudiyi katletti. 30 Nisan 1945'te Berlin'deki sığınağında intihar etti; geride harabeye dönmüş bir Almanya ve Avrupa'nın büyük bir bölümü kaldı.",
+    "facts": [
+      [
+        "Nazi Partisi (NSDAP) lideri",
+        "1921-1945"
+      ],
+      [
+        "Almanya Şansölyesi (Başbakanı)",
+        "30 Ocak 1933 - 30 Nisan 1945"
+      ],
+      [
+        "Devlet başkanı",
+        "2 Ağustos 1934'ten itibaren “Führer ve Reich Şansölyesi”"
+      ],
+      [
+        "Başkomutanlık",
+        "Devlet başkanı olarak 1934'ten itibaren Wehrmacht'ın başkomutanı; Şubat 1938'den itibaren doğrudan komuta; Aralık 1941'den itibaren ayrıca Kara Kuvvetleri komutanı"
+      ],
+      [
+        "Askerlik",
+        "Bavyera Ordusu, 1914-1920; Gefreiter (kabaca onbaşı); Birinci Sınıf Demir Haç, 1918"
+      ],
+      [
+        "Vatandaşlık",
+        "1925'e kadar Avusturya; 1925-1932 arasında vatansız; 1932'den itibaren Alman"
+      ],
+      [
+        "Evlilik",
+        "Eva Braun, 29 Nisan 1945; ikisinin de ölümünden bir buçuk gün önce"
+      ],
+      [
+        "Kitabı",
+        "Kavgam (Mein Kampf), 1925-1926"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir gümrük memurunun oğlu, 1889-1905",
+        "paragraphs": [
+          "Adolf Hitler 20 Nisan 1889 akşamı, Avusturya-Macaristan ile Bavyera arasındaki sınırı çizen nehrin kıyısındaki küçük bir kasaba olan Braunau am Inn'de doğdu. Babası Alois, mütevazı bir geçmişten yükselmiş kıdemli bir gümrük memuruydu. 1837'de evlilik dışı doğan Alois, 1876'da Hitler adını alana kadar annesinin soyadı olan Schicklgruber'i taşıdı; kendi babasının kim olduğu bilinmiyor. Hitler'in Yahudi bir dedesi olduğu yolunda, Nazi hukukçu Hans Frank'ın 1946'da idamını beklerken ortaya attığı iddianın hiçbir kanıtı yoktur. Hitler'in annesi Klara Pölzl, Alois'in üçüncü eşiydi; kocasından 23 yaş küçüktü ve onunla öyle yakın akrabaydı ki evlenebilmek için kiliseden özel izin almaları gerekmişti. Altı çocuğundan yalnızca Adolf ile küçük kız kardeşi Paula yetişkinliğe ulaşabildi.",
+          "Klara özverili ve koruyucu bir anneydi; Alois ise sert ve öfkeli bir adamdı ve oğlunu döverdi. Aile 1898'de Linz yakınlarındaki Leonding'e yerleşti. Adolf ortaokulda başarısızdı ve kendisinin memur olmasını isteyen babasıyla sürekli çatışıyordu; oysa çocuk ressam olmayı hayal ediyordu. Alois Ocak 1903'te ansızın öldü. Adolf 1905'te, on altı yaşındayken okulu diploma almadan bıraktı ve annesiyle birlikte evde yaşayıp resim yaptı, kitap okudu, operaya gitti."
+        ]
+      },
+      {
+        "heading": "Viyana: başarısız ressam, 1907-1913",
+        "paragraphs": [
+          "Hitler 1907'de, Güzel Sanatlar Akademisi'nde resim eğitimi alma umuduyla Habsburg İmparatorluğu'nun göz kamaştırıcı başkenti Viyana'ya taşındı. Ekim ayında giriş sınavını geçemedi. Aralıkta annesi meme kanserinden öldü; onu Yahudi bir doktor olan Eduard Bloch tedavi etmişti ve Hitler ona derin bir minnet duyduğunu dile getirdi. 1908'deki ikinci başvurusu, daha resim sınavına girmesine bile izin verilmeden reddedildi; Hitler bu başarısızlığını ailesinden ve arkadaşlarından sakladı.",
+          "1909 sonbaharında parası tükenmişti. Birkaç hafta sokakta ya da bir evsizler barınağında yattı; 1910'dan 1913'e kadar bir erkekler yurdunda kaldı ve çoğunu kartpostallardan kopyaladığı kent manzaraları çizdi. Bu resimler çerçevecilere ve satıcılara satılıyordu; satıcıların birçoğu Yahudiydi.",
+          "Viyana'nın siyaseti onda derin bir iz bıraktı. Sevilen belediye başkanı Karl Lueger Yahudi düşmanlığını kitlelerin desteğini kazanmak için kullanıyor, Pan-Cermen lider Georg von Schönerer ise çok uluslu Habsburg devletine düşman, ırkçı bir milliyetçiliği vaaz ediyordu. Hitler sonradan Kavgam'da (Mein Kampf), kendisini antisemit yapanın Viyana olduğunu iddia etti. Tarihçiler bu anlatıya ihtiyatla yaklaşır. Hitler'in Viyana yıllarını arşivlerden yeniden kuran Brigitte Hamann, onun o dönemde antisemit sözler söylediğine dair güvenilir hiçbir kanıt bulamadı ve Yahudi tanıdıklarının ve satıcıların onun ayakta kalmasına yardım ettiğini gösterdi. Bugün tarihçilerin çoğu, Viyana'nın ona fikirler ve önyargılar kazandırdığını, ama Yahudi düşmanlığının ancak 1918'den sonra siyasetinin sabit merkezi hâline geldiğini düşünüyor.",
+          "Mayıs 1913'te, kısmen Avusturya ordusundaki askerlikten kaçmak için Münih'e taşındı. Avusturya makamları izini buldu; Şubat 1914'te Salzburg'da muayene edildi ve silah taşıyamayacak kadar zayıf bulunarak askerliğe elverişsiz sayıldı."
+        ]
+      },
+      {
+        "heading": "List Alayı'nda bir haberci, 1914-1918",
+        "paragraphs": [
+          "Ağustos 1914'te savaş çıktığında Hitler, Avusturya vatandaşı olmasına rağmen Bavyera ordusuna gönüllü yazıldı. List Alayı olarak bilinen 16. Bavyera Yedek Piyade Alayı'nda görev yaptı; alay, Ekim 1914'te Ypres yakınlarındaki ilk muharebesinde askerlerinin büyük bir bölümünü yitirdi. Kasımdan itibaren Hitler, alay karargâhından taburlara emir taşıyan bir haberciydi: Bu iş zaman zaman tehlikeliydi, ama o cephe hattının birkaç kilometre gerisindeki karargâhta yaşıyordu. Ekim 1916'da Somme'da yaralandı; Ekim 1918'de ise bir İngiliz hardal gazı saldırısında geçici olarak kör oldu.",
+          "Aralık 1914'te İkinci Sınıf Demir Haç'ı, 4 Ağustos 1918'de ise onun gibi düşük rütbeli bir asker için ender görülen bir onur olan Birinci Sınıf Demir Haç'ı aldı. Onu bu nişana öneren subay, alayın Yahudi yaveri Teğmen Hugo Gutmann'dı. Hitler hiçbir zaman Gefreiter (kabaca onbaşı) rütbesinin üzerine çıkamadı.",
+          "Nazi propagandası onu sonradan, silah arkadaşları da aynı ülküleri paylaşan örnek bir cephe savaşçısı olarak sundu. Thomas Weber'in alay kayıtları üzerine yaptığı çalışma (2010) bu efsaneyi sarstı. Cephedeki askerler karargâhtakileri “cephe gerisi domuzları” diye küçümsüyordu; nişanlar, subayların şahsen tanıdığı kişilere daha kolay veriliyordu; Hitler'in silah arkadaşlarının çoğu hiçbir zaman Nazi olmadı; kayıtlarda savaşın onu daha o zaman siyasi bir radikale dönüştürdüğünü gösteren hiçbir şey yok. Her tarihçi Weber'in bütün sonuçlarını kabul etmiyor, ama kahramanlık efsanesi artık ayakta değil.",
+          "Hitler, Kasım 1918'deki devrimi ve Almanya'nın yenilgisini Pomeranya'daki Pasewalk'ta bir askerî hastanede öğrendi. Kavgam'da bu anı, politikacı olmaya karar verdiği an olarak anlattı. Milyonlarca milliyetçi gibi o da “arkadan hançerlenme” efsanesine sarıldı: yenilmemiş ordunun cephe gerisinde sosyalistler, demokratlar ve Yahudiler tarafından ihanete uğradığı yalanına."
+        ]
+      },
+      {
+        "heading": "1919: askerlikten kışkırtıcılığa",
+        "paragraphs": [
+          "Münih'e dönen Hitler, ona yiyecek, maaş ve barınak sağlayan orduda kaldı. Bavyera çalkantı içindeydi: Kasım 1918'deki devrimi Nisan 1919'da bir Sovyet Cumhuriyeti izledi; bu cumhuriyet mayıs başında ordu ve Freikorps (gönüllü birlikler) tarafından yüzlerce kişinin canına mal olarak bastırıldı. Hitler bu süre boyunca birliğinde kaldı, hatta devrimci hükûmet döneminde birliğinin temsilcilerinden biri seçildi; Weber'e göre bu, 1919 baharında Hitler'in siyasi yolunun henüz belli olmadığını gösteriyor.",
+          "Ardından ordunun Yüzbaşı Karl Mayr yönetimindeki propaganda şubesi onu askerlere Bolşevizm karşıtı dersler vermek üzere yetiştirdi; Hitler Ağustos 1919'da bir dinleyici kitlesini etkisi altına alabildiğini keşfetti. 16 Eylül 1919'da Mayr'ın isteği üzerine eski bir asker olan Adolf Gemlich'e bir mektup yazdı; bu mektup, onun antisemitizminin bilinen en eski yazılı kaydıdır. Mektupta duygulara dayalı pogromları reddediyor, Yahudilerin haklarını yasayla ellerinden alacak “akla dayalı bir antisemitizm” istiyordu; yazdığına göre bunun nihai hedefi Yahudilerin topyekûn uzaklaştırılması olmalıydı.",
+          "Mayr onu küçük siyasi grupları gözlemlemeye de gönderdi. Hitler 12 Eylül 1919'da küçücük Alman İşçi Partisi'nin (DAP) bir toplantısına katıldı, kısa süre sonra partiye girdi ve hızla en etkili hatibi oldu. 24 Şubat 1920'de Münih'teki Hofbräuhaus birahanesinde yaklaşık 2.000 kişinin önünde partinin 25 maddelik programını açıkladı: bütün Almanları birleştiren bir Büyük Almanya, Versay Antlaşması'nın iptali, toprak ve sömürgeler, Yahudilere vatandaşlık hakkı tanınmaması. Parti Nasyonal Sosyalist Alman İşçi Partisi (NSDAP) adını aldı; muhalifleri üyelerine “Nazi” dedi.",
+          "Temmuz 1921'de istifa tehdidinde bulunduktan sonra Hitler neredeyse sınırsız yetkilerle parti başkanı oldu. Çevresinde, toplantıları koruyan ve muhalifleri döven üniformalı “hücum kıtaları”, yani Sturmabteilung (SA) büyüdü; ordudan Yüzbaşı Ernst Röhm onların silahlanmasına yardım etti. Gamalı haç bayrağı, kitle mitingleri ve “Führer” kültü hareketin alametifarikası oldu."
+        ]
+      },
+      {
+        "heading": "Darbe, hapis ve Kavgam, 1923-1926",
+        "paragraphs": [
+          "1923, Almanya için bir kriz yılıydı. Fransız ve Belçika birlikleri savaş tazminatlarının ödenmesini zorlamak için Ruhr bölgesini işgal etti, enflasyon da para birimini yok etti: Kasım ayına gelindiğinde bir ABD doları 4,2 trilyon mark ediyordu. Mussolini'nin Roma Yürüyüşü'nden esinlenen Hitler, Münih'te iktidarı ele geçirip ardından Berlin'e yürümeyi planladı. 8 Kasım akşamı, Bavyera'nın yöneticilerinin bir toplantıda konuştuğu Bürgerbräukeller birahanesine daldı, tavana tabancayla ateş etti ve bir “ulusal devrim” ilan etti. Bavyeralı yöneticiler ona uyar gibi göründüler, sonra bir gece içinde ona karşı döndüler.",
+          "9 Kasım'da Hitler ile savaş dönemi generali Erich Ludendorff'un önderliğindeki yaklaşık 2.000 darbeci kent merkezine yürüdü. Feldherrnhalle önünde polis ateş açtı; orada on dört darbeci ile dört polis öldü, kentin başka bir yerinde de iki darbeci hayatını kaybetti. Hitler kaçtı ve iki gün sonra yakalandı. Naziler sonradan on altı ölüsünü şehit olarak yücelttiler.",
+          "1924'te vatana ihanetten yargılandığı davada, ona sempati duyan yargıçlar mahkeme salonunu bir sahneye çevirmesine izin verdi. 1 Nisan'da hafif bir gözaltı biçimi olan beş yıl “kale hapsi”ne mahkûm edildi ve yabancı olmasına rağmen sınır dışı edilmedi. Landsberg Cezaevi'nde Kavgam'ın (Mein Kampf) ilk cildini yazdı. 20 Aralık 1924'te, cezasının dokuz ayından azını çekmiş olarak serbest bırakıldı.",
+          "1925 ve 1926'da iki cilt hâlinde yayımlanan Kavgam, kendini yücelten bir hayat hikâyesini ırklar savaşı üzerine kurulu bir dünya görüşüyle harmanlıyordu. Kitap “Yahudi”yi hem kapitalizmin hem de Marksizmin ardındaki ebedî düşman olarak gösteriyor ve Almanlar için Doğu'da, her şeyden önce Rusya'nın sırtından “hayat sahası” (Lebensraum) istiyordu. Kitap bir eylem takvimi değildi; ama iki temel fikri, Yahudi düşmanlığı ve Doğu'nun fethi, Hitler ölene kadar değişmedi. 1945'e kadar kitaptan 12 milyondan fazla nüsha basıldı."
+        ]
+      },
+      {
+        "heading": "İktidara giden yol, 1925-1933",
+        "paragraphs": [
+          "Cezaevinden çıkan Hitler, Şubat 1925'te partiyi yeniden kurdu ve taktik değiştirdi: İktidar seçimlerle kazanılacak, SA'nın sokak şiddeti ise yedekte tutulacaktı. Bölge liderlerinden (Gauleiter) oluşan ülke çapında bir örgüt kurdu; Berlin'de Joseph Goebbels görev yapıyordu, 1929'dan itibaren de o sıralar küçük bir örgüt olan SS'in başında Heinrich Himmler vardı. 1925'te Avusturya vatandaşlığından çıktı ve yedi yıl vatansız kaldı. Mayıs 1928 Reichstag seçimlerinde Naziler oyların yalnızca yüzde 2,6'sını alabildi.",
+          "Büyük Buhran her şeyi değiştirdi. Ekim 1929'daki Wall Street çöküşünden sonra Amerikan kredileri kesildi, Alman sanayisi çöktü ve 1932 başında altı milyondan fazla Alman kayıtlı işsizdi. 1930'dan itibaren hükûmetler Cumhurbaşkanı'nın olağanüstü hâl kararnameleriyle yönetti ve parlamento gücünü yitirdi. Hitler basit cevaplar sunuyordu: ulusal yeniden doğuş, iş, “Marksizm”in yok edilmesi ve Almanya'nın sefaletinden sorumlu tuttuğu “Kasım suçluları” ile Yahudilerden intikam. Eylül 1930'da Nazilerin oyu yüzde 18,3'e fırladı; Temmuz 1932'de ise yüzde 37,3'e ulaşarak NSDAP'yi Reichstag'daki en büyük parti yaptı.",
+          "1932 baharındaki cumhurbaşkanlığı seçiminde Hitler, ikinci turda yüzde 36,8 almasına rağmen 84 yaşındaki Mareşal Paul von Hindenburg'a yenildi. Ağustosta Hindenburg onu Şansölye yapmayı reddetti, kasımda ise Naziler iki milyon oy kaybetti. Sonunda Hitler iktidara yükselen bir oy dalgasıyla değil, kapalı kapılar ardında yapılan bir pazarlıkla geldi. Halefi General Kurt von Schleicher'i devirmeye hevesli eski Şansölye Franz von Papen, 4 Ocak 1933'te Hitler'le görüştü ve Hindenburg'u, başında Hitler'in bulunacağı ama muhafazakârlarla doldurulmuş bir kabinenin onu denetim altında tutacağına ikna etti."
+        ]
+      },
+      {
+        "heading": "Şansölye ve diktatör, 1933-1934",
+        "paragraphs": [
+          "Hindenburg 30 Ocak 1933'te Hitler'i Şansölye (Başbakan) atadı. Kabinede ondan başka yalnızca iki Nazi, Wilhelm Frick ile Hermann Göring vardı ve muhafazakârlar onu kendi hizmetlerine aldıklarına inanıyordu. O akşam meşale taşıyan SA'lılar Brandenburg Kapısı'ndan geçerek yürüdü. Hitler on sekiz ay içinde Alman demokrasisini yıktı.",
+          "27 Şubat gecesi Reichstag binası yandı. Genç bir Hollandalı komünist olan Marinus van der Lubbe binanın içinde yakalandı; tek başına hareket edip etmediği hâlâ tartışılıyor. Ertesi gün çıkarılan bir olağanüstü hâl kararnamesi ifade, basın ve toplanma özgürlüğü gibi temel hakları askıya aldı ve yargılamasız tutuklamaya izin verdi. Binlerce komünist ve sosyal demokrat dövüldü ve hapsedildi, birçoğu SA'nın derme çatma kamplarına kapatıldı; mart ayında SS Dachau'da bir toplama kampı açtı. Buna rağmen 5 Mart seçimlerinde Naziler ancak yüzde 43,9 oy alabildi.",
+          "23 Mart'ta, salonun kenarlarını SA ve SS'lilerin doldurduğu bir oturumda Reichstag, hükûmete parlamentoya danışmadan yasa çıkarma yetkisi veren Yetki Yasası'nı 94'e karşı 444 oyla kabul etti. Yalnızca Sosyal Demokratlar karşı oy verdi; Komünist milletvekilleri ya tutuklanmış ya da kaçmıştı. Ardından Gleichschaltung, yani “hizaya getirme” geldi: Eyaletler ele geçirildi, sendikalar dağıtıldı, kitaplar yakıldı ve temmuza gelindiğinde NSDAP tek yasal parti olmuştu.",
+          "Artık birkaç milyon üyeye ulaşan SA, “ikinci bir devrim” talep ediyor ve orduyu yutmak istiyordu. Hitler ordudan yana tavır aldı. 30 Haziran ile 2 Temmuz 1934 arasındaki “Uzun Bıçaklar Gecesi”nde SS timleri SA şefi Ernst Röhm'ü ve öteki SA liderlerini, eski düşmanlar ve muhafazakâr eleştirmenlerle birlikte öldürdü; aralarında eski Şansölye Kurt von Schleicher ve eşi de vardı: en az 85 kişi, büyük olasılıkla daha fazlası. Hitler Reichstag'da, ulusun en yüksek yargıcı sıfatıyla hareket ettiğini söyledi. Hindenburg 2 Ağustos 1934'te ölünce Hitler cumhurbaşkanlığı ile şansölyelik makamlarını “Führer ve Reich Şansölyesi” unvanı altında birleştirdi ve her asker ona şahsen kayıtsız şartsız itaat yemini etti."
+        ]
+      },
+      {
+        "heading": "Irkçı devlet ve savaşa giden yol, 1935-1939",
+        "paragraphs": [
+          "Hitler'in amaçları savaş ve ırksal “arınma”ydı ve bunların peşinden adım adım gitti. 15 Eylül 1935 tarihli Nürnberg Yasaları Yahudileri tam vatandaşlıktan yoksun bıraktı, Yahudilerle Yahudi olmayanlar arasında evliliği ve cinsel ilişkiyi yasakladı. Romanlar ve Sintiler, eşcinsel erkekler, Yehova Şahitleri ve “asosyal” damgası vurulan insanlar zulme uğradı; yaklaşık 400.000 kişi zorla kısırlaştırıldı. Yahudiler işlerinden ve şirketlerinden sıkıştırılarak çıkarıldı; birçoğu, kendilerini kabul edecek bir ülke bulabildiyse göç etti.",
+          "Hitler dışarıda Versay Antlaşması'nı parça parça yırttı ve her seferinde İngiltere ile Fransa'nın tepki gösterip göstermeyeceğini yokladı. Mart 1935'te zorunlu askerliği ilan etti; 7 Mart 1936'da birlikleri askerden arındırılmış Ren bölgesine girdi. Büyük ölçüde gizli borçlarla finanse edilen yeniden silahlanma işsizleri emdi. 5 Kasım 1937'de, yaveri Friedrich Hossbach'ın kayda geçirdiği bir toplantıda askerî şeflerine, Almanya'nın “hayat sahası”nın en geç 1943-45'e kadar zorla kazanılması gerektiğini söyledi. Bazı generaller duraksayınca onları görevden aldı ve Şubat 1938'de silahlı kuvvetlerin komutasını bizzat üstlendi.",
+          "Mart 1938'de Alman birlikleri Avusturya'ya girdi ve ülke Reich'a ilhak edildi (Anschluss); Viyana'da Yahudiler dövüldü, soyuldu ve kaldırımları fırçalamaya zorlandı. Hitler ardından Çekoslovakya'nın Almanca konuşulan sınır bölgeleri olan Südetler üzerinden bir kriz çıkardı. 29-30 Eylül 1938'de Münih'te, savaştan kaçınmak için çırpınan İngiltere ve Fransa bölgenin Almanya'ya bırakılmasını kabul etti; Hitler ise istediği savaştan mahrum bırakıldığını hissetti. 9'u 10 Kasım'a bağlayan gece Goebbels, Hitler'in onayıyla, Kristal Gece olarak bilinen pogromu başlattı: Almanya ve Avusturya'nın dört bir yanında sinagoglar yakıldı, yaklaşık 7.500 Yahudi dükkânı yerle bir edildi, en az 91 Yahudi öldürüldü ve yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderildi.",
+          "30 Ocak 1939'da Hitler Reichstag'da, yeni bir dünya savaşının “Avrupa'daki Yahudi ırkının yok edilmesi”ni getireceği uyarısında bulundu; katliam başladıktan sonra bu “kehanet”i tekrar tekrar hatırlatacaktı. 15 Mart'ta Prag'ı ve Çek topraklarının geri kalanını işgal ederek Münih Anlaşması'nı çiğnedi. İngiltere ve Fransa artık Polonya'yı savunma sözü verdi. Hitler Danzig Serbest Şehri'ni ve Polonya toprakları üzerinden bir geçiş yolunu talep etti ve gizlice savaşa hazırlandı."
+        ]
+      },
+      {
+        "heading": "Stalin'le pakt ve Polonya'ya karşı savaş, 1939",
+        "paragraphs": [
+          "İki cephede savaşmaktan kaçınmak için Hitler ideolojik baş düşmanıyla anlaştı. 23 Ağustos 1939'da Almanya ile Sovyetler Birliği Moskova'da bir saldırmazlık paktı imzaladı; gizli bir protokol Doğu Avrupa'yı Alman ve Sovyet nüfuz alanlarına böldü. Bir gün önce Hitler, Obersalzberg'deki evi Berghof'ta üst düzey komutanlarına Polonya'yı yok etme zamanının geldiğini söylemişti. Günümüze ulaşan notlar onun acımasız, merhametsiz bir savaş istediğini kaydeder (bu konuşmanın tartışmalı metinleri için aşağıdaki tartışmalara bakınız).",
+          "31 Ağustos akşamı Polonyalı kılığına girmiş SS'liler Gleiwitz'teki Alman radyo istasyonuna sahte bir saldırı düzenledi. 1 Eylül sabahı saat 4.45'te Alman kuvvetleri Polonya'yı işgal etti. Birkaç saat sonra Hitler Reichstag'da Almanya'nın 5.45'ten beri “karşılık ateşi açtığını” söyledi; bu baştan sona bir yalandı. 3 Eylül'de İngiltere ve Fransa savaş ilan etti. 17 Eylül'de Kızıl Ordu doğu Polonya'yı işgal etti ve birkaç hafta içinde Polonya devleti ortadan kaldırıldı.",
+          "Hitler işgal altındaki Polonya'yı ilk günlerden itibaren bir terör laboratuvarına çevirdi. Einsatzgruppen (SS ölüm mangaları), polis ve askerler ülkenin önderlerini yok etmek amacıyla, aralarında rahiplerin, öğretmenlerin, memurların ve Yahudilerin de bulunduğu on binlerce Polonyalı sivili kurşuna dizdi. Batı Polonya ilhak edildi ve yüz binlerce Polonyalı ile Yahudi yurtlarından sürüldü; geri kalan bölge Hans Frank yönetimindeki “Genel Valilik”e dönüştürüldü. Ekim 1939'da Hitler ayrıca, 1 Eylül tarihli gösterilen ve doktorlara “tedavi edilemez” sayılan hastaları öldürme yetkisi veren bir emir imzaladı. T4 adı verilen bu program kapsamında Ağustos 1941'e kadar ruhsal hastalığı ya da engeli olan yaklaşık 70.000 kişi gazla öldürüldü; Nazilerin “ötanazi” cinayetlerinde toplam 200.000 ile 300.000 arasında insanın öldürüldüğü tahmin ediliyor. T4'ün personeli ve gazla öldürme yöntemleri daha sonra imha kamplarında kullanıldı."
+        ]
+      },
+      {
+        "heading": "Yıldırım zaferler, 1939-1940",
+        "paragraphs": [
+          "8 Kasım 1939'da Hitler ölümden şans eseri kurtuldu: Marangoz Georg Elser'in Bürgerbräukeller'deki bir sütuna gizlediği bomba, Hitler salondan ayrıldıktan on üç dakika sonra patladı. 9 Nisan 1940'ta Almanya, İsveç demir cevherinin taşındığı yolu güvenceye almak için Danimarka ve Norveç'i işgal etti.",
+          "10 Mayıs 1940'ta Wehrmacht Hollanda, Belçika, Lüksemburg ve Fransa'ya saldırdı. Hitler, General Erich von Manstein'ın tankları ormanlık Ardenler'den geçirme yönündeki cüretkâr planını desteklemişti. Tanklar Sedan'da cepheyi yardı ve on gün içinde Manş Denizi'ne ulaşarak kuzeydeki İngiliz ve Fransız ordularını kıstırdı. 24 Mayıs'ta Hitler tankları Dunkirk önünde durduran bir emri onayladı; bu duraklama yaklaşık 338.000 Müttefik askerinin deniz yoluyla kaçmasına yardım etti. 22 Haziran'da Fransa, Compiègne Ormanı'nda, Almanya'nın 1918'de mütarekeyi imzaladığı aynı demiryolu vagonunda mütareke imzaladı. Kısa bir süre sonra Hitler, mimarı Albert Speer ile birlikte şafak vakti ıssız Paris'i gezdi.",
+          "Bu, popülerliğinin zirvesiydi; ondan kuşku duymuş generaller bile artık onun dehasından söz ediyordu. 19 Temmuz'da Reichstag'da yaptığı bir konuşmada İngiltere'ye barış önerdi, ama Winston Churchill hükûmeti pazarlığa girmeyi reddetti. Deniz Aslanı Harekâtı adlı bir çıkarma için hava hâkimiyeti gerekiyordu. Luftwaffe Britanya Muharebesi'ni kaybetti ve 17 Eylül'de Hitler çıkarmayı süresiz olarak erteledi. İngiliz kentlerinin bombalanması, yani Blitz, Mayıs 1941'e kadar sürdü ve 40.000'den fazla sivilin ölümüne yol açtı."
+        ]
+      },
+      {
+        "heading": "Barbarossa: yok etme savaşı, 1940-1941",
+        "paragraphs": [
+          "Hitler daha İngiltere'yi yenmeden yüzünü doğuya çevirdi. 31 Temmuz 1940'ta komutanlarına Sovyetler Birliği'nin 1941 baharında yok edilmesi gerektiğini söyledi: Rusya ortadan kalkınca İngiltere'nin kıtadaki son umudu da yok olacaktı. Strateji ile ideoloji aynı yönü gösteriyordu; çünkü Hitler'e göre Sovyetler Birliği “Yahudi Bolşevizmi”nin yurdu ve Kavgam'da vaat edilen “hayat sahası”ydı. 18 Aralık 1940'ta 21 Numaralı Direktifi, yani “Barbarossa Harekâtı”nı imzaladı.",
+          "1941 baharında önce, Yunanistan'ı işgal girişimi başarısız olan Mussolini'yi kurtarmak zorunda kaldı. Belgrad'da subaylar Yugoslavya'nın Mihver yanlısı hükûmetini devirince Hitler ülkenin ezilmesini emretti; 6 Nisan'da Alman bombardıman uçakları Belgrad'ı vurdu ve birkaç hafta içinde Yugoslavya ile Yunanistan fethedildi. Sovyetler Birliği'ne saldırıdan dört gün önce, 18 Haziran 1941'de Ankara'da Türk-Alman Dostluk ve Saldırmazlık Antlaşması imzalandı; Türkiye tarafsız kalırken bu antlaşma Hitler'in güney kanadını güvenceye aldı.",
+          "Hitler Sovyetler Birliği'ne karşı savaşı bir yok etme savaşı olarak planladı. 30 Mart 1941'de yaklaşık 250 üst düzey subaya, bunun iki dünya görüşü arasında bir mücadele, olağan kuralların geçerli olmayacağı bir imha savaşı olacağını söyledi. Ordu yönetimi ardından askerleri Sovyet sivillerine karşı işledikleri suçlardan ötürü kovuşturmadan muaf tutan emirler yayımladı; 6 Haziran'da da yakalanan Kızıl Ordu siyasi subaylarının kurşuna dizilmesini öngören “Komiser Emri”ni çıkardı. Devlet sekreteri Herbert Backe'nin başını çektiği ekonomi planlamacıları, Alman orduları işgal edilen topraklardan beslenirse milyonlarca Sovyet yurttaşının açlıktan öleceğini hesapladı: “Açlık Planı” denen şey buydu. Hitler de Leningrad ile Moskova'nın beslenmek yerine yerle bir edilmesine bizzat karar verdi.",
+          "22 Haziran 1941'de üç milyondan fazla Alman askeri, Romen ve Fin birlikleriyle birlikte Sovyetler Birliği'ni işgal etti ve büyük kuşatma muharebeleri kazandı. Ağustosta Hitler generallerinin itirazlarını hiçe sayarak güçlü birlikleri Ukrayna'yı almak üzere güneye çevirdi; yalnızca Kiev'de Almanya 665.000 kadar esir aldığını açıkladı. Savaş boyunca esir düşen yaklaşık 5,7 milyon Kızıl Ordu askerinden 3 milyon kadarı Alman elinde öldü; çoğu kasıtlı olarak aç bırakıldı, soğuktan ve hastalıktan kırıldı. Leningrad Kuşatması'nda 800.000 ya da daha fazla sivil hayatını kaybetti; çoğu açlıktan öldü.",
+          "Aralık başında Moskova'ya yönelik saldırı kar ve dondurucu soğukta tıkandı; 5 Aralık'ta Kızıl Ordu karşı taarruza geçti. Hitler her türlü geri çekilmeyi yasakladı, Kara Kuvvetleri Başkomutanı Mareşal Walther von Brauchitsch'i görevden aldı ve 19 Aralık'ta ordunun komutasını bizzat üstlendi. “Yerinde direnin” emri belki bir bozgunu önledi, ama Hitler'i kendi iradesinin generallerinin muhakemesinden daha ağır bastığına inandırdı."
+        ]
+      },
+      {
+        "heading": "Amerika ile savaş, Aralık 1941",
+        "paragraphs": [
+          "7 Aralık 1941'de Japonya Pearl Harbor'daki Amerikan donanmasına saldırdı. Almanya'nın Japonya ile antlaşması, onu Japonya'nın başlattığı bir savaşa katılmakla yükümlü kılmıyordu; buna rağmen Hitler 11 Aralık'ta Amerika Birleşik Devletleri'ne savaş ilan etti ve bunu Reichstag'da, Başkan Franklin D. Roosevelt'i ve onun arkasında gördüğü Yahudileri suçlayan uzun bir konuşmayla duyurdu.",
+          "Tarihçiler onun neden bu adımı attığını hâlâ tartışıyor. Amerika, Ödünç Verme ve Kiralama Yasası (Lend-Lease) aracılığıyla İngiltere'ye ve Sovyetler Birliği'ne zaten yardım gönderiyordu; donanması da Atlantik'te Alman U-botlarına karşı ilan edilmemiş bir savaş yürütüyordu. Hitler er ya da geç ABD ile savaşa gireceğini düşünüyor ve Japonya'nın Amerikan gücünü Pasifik'te bağlayacağını umuyordu; Amerikan sanayisini küçümsüyor, Amerikan toplumunu da ırken karışık ve yozlaşmış diye hor görüyordu. Her şeyden önce savaş ilanı, Roosevelt'i “uluslararası Yahudiliğin” bir aleti sayan komplo teorisine uyuyordu. Savaş artık bir dünya savaşına dönüşmüştü ve Hitler'in gözünde 1939 “kehanet”inin koşulu gerçekleşmişti."
+        ]
+      },
+      {
+        "heading": "Holokost ve Hitler'in sorumluluğu",
+        "paragraphs": [
+          "Avrupa Yahudilerinin katledilmesi Hitler rejiminin merkezî suçuydu. Haziran 1941'den itibaren işgal altındaki Sovyet topraklarında SS'in dört Einsatzgruppen birliği (ölüm mangaları), polis taburları, Waffen-SS ve ordu birlikleri ile yerel yardımcıların desteğiyle Yahudi erkekleri, ağustostan itibaren de kadınları ve çocukları kurşuna dizdi. Eylül 1941'in sonunda Kiev'in hemen dışındaki Babi Yar vadisinde iki günde 33.771 Yahudi öldürüldü. 1943 baharına gelindiğinde işgal altındaki Sovyetler Birliği'nde bir milyondan fazla Yahudi kurşuna dizilmişti. İşgal altındaki Polonya'da Yahudiler gettolara kapatılmıştı; açlık ve salgın hastalıklar oralarda yüz binlerce kişinin canını aldı.",
+          "1941 sonbaharında zulüm, Almanya'nın erişebildiği her Yahudiyi öldürmeyi hedefleyen bir programa dönüştü. Eylülde Hitler Almanya, Avusturya ve Çek topraklarındaki Yahudilerin Doğu'ya sürülmesini onayladı. Gaz odalı öldürme merkezleri çalışmaya başladı: Aralık 1941'de Chełmno, ardından Bełżec, Sobibór ve Treblinka, bir de Auschwitz-Birkenau'nun gaz odaları. 20 Ocak 1942'de Berlin'deki Wannsee gölü kıyısında bir villada Himmler'in yardımcısı Reinhard Heydrich, Avrupa'nın dört bir yanındaki yaklaşık on bir milyon Yahudiyi kapsayan bu “Nihai Çözüm”ü eşgüdümlemek için üst düzey yöneticilerle toplandı; Hitler toplantıya katılmadı. 1945'e kadar yaklaşık altı milyon Yahudi, yani Avrupa'daki her üç Yahudiden kabaca ikisi öldürüldü. Yüz binlerce Roman ve Sinti de katledildi.",
+          "Hitler'in Holokost için verdiği yazılı bir emir bulunamadı; büyük olasılıkla böyle bir emir hiç yazılmadı. Yine de sorumluluğunun kanıtları ezicidir. Katliam sürerken dinleyicilerine “kehanet”ini tekrar tekrar hatırlattı. ABD'ye savaş ilan etmesinin ertesi günü, 12 Aralık 1941'de Nazi Partisi'nin önderlerine konuştu; Goebbels günlüğüne, Hitler'in Yahudi meselesini kökten halletmeye kararlı olduğunu ve Yahudilerin yok edilmesinin dünya savaşının zorunlu sonucu olması gerektiğini not etti. 18 Aralık'ta Hitler'le görüştükten sonra Himmler, Yahudilerin “partizan olarak” yok edileceğini not etti. Temmuz 1942'de Himmler, Führer'in bu çok zor emrin yerine getirilmesini kendi omuzlarına yüklediğini yazdı; aralıkta da Hitler'e, zayıf gözleri için iri harflerle daktilo edilmiş bir rapor gönderdi. Rapor, yalnızca dört ayda Güney Rusya, Ukrayna ve Białystok bölgesinde 363.211 Yahudinin “idam edildiğini” sayıyordu.",
+          "Kararın tam olarak ne zaman ve nasıl alındığı konusunda tarihçiler farklı düşünüyor (aşağıdaki tartışmalara bakınız). Ian Kershaw rejimin nasıl işlediğini şöyle anlatır: Her kademedeki yetkililer “Führer'e doğru çalışıyor”, yani onun ne istediğini tahmin edip bunu gerçekleştirmek için birbirleriyle yarışıyordu; böylece ayrıntılı emirler olmadan da politika giderek radikalleşti. Hedefi Hitler koydu, belirleyici onayları o verdi ve toplu katliamın devlet politikası hâline geldiği ortamı o yarattı. Hiçbir imha kampını ziyaret etmedi ve üstü kapalı bir dil kullanmayı tercih etti; ama belgeler onun Yahudilerin katledilmesinden haberdar olduğunu ve bunu istediğini gösteriyor."
+        ]
+      },
+      {
+        "heading": "Stalingrad ve Kursk, 1942-1943",
+        "paragraphs": [
+          "1942'de Hitler, Kafkasya petrolünü ele geçirmek için Güney Rusya'da bir yaz taarruzuyla kumar oynadı. 23 Temmuz'da ordularına Volga üzerindeki Stalingrad'ı ve Kafkasya'yı aynı anda almalarını emretti ve zaten yetersiz olan kuvvetleri böylece ikiye böldü. General Friedrich Paulus komutasındaki 6. Ordu Stalingrad'a sokak sokak savaşarak girdi. 19 Kasım'da Kızıl Ordu karşı taarruza geçti ve dört gün içinde 250.000 ile 300.000 arasında Alman ve müttefik askerini kuşattı. Hitler kuşatmanın yarılmasını yasakladı ve Göring'in kuşatılan orduyu havadan besleme sözüne güvendi; bunun imkânsız olduğu anlaşıldı.",
+          "30 Ocak 1943'te Hitler, Paulus'u mareşalliğe terfi ettirdi; o güne dek hiçbir Alman mareşali teslim olmadığı için onun ölene kadar savaşmasını ya da canına kıymasını bekliyordu. Paulus ertesi gün teslim oldu; son birlikler de 2 Şubat'ta silah bıraktı. Yaklaşık 91.000 kişi Sovyet esaretine girdi; bunlardan yalnızca 5.000-6.000 kadarı yurduna dönebildi.",
+          "Stalingrad'dan sonra Hitler kamuoyunun gözünden çekildi, bombalanan kentlere gitmekten kaçındı ve zamanının çoğunu uzak karargâhlarında, özellikle Doğu Prusya'daki Wolfsschanze'de (“Kurt İni”) geçirdi. Temmuz 1943'te Doğu'da, Kursk çıkıntısına karşı büyük bir taarruz daha başlattı (Kale Harekâtı, Citadel); yeni tankları beklemek için harekâtı aylarca ertelemişti. Taarruz 5 Temmuz'da başladı; Batılı Müttefiklerin Sicilya'ya çıkması ve Kızıl Ordu'nun kendi karşı taarruzunu başlatması üzerine Hitler 13 Temmuz'da harekâtı durdurdu. O andan itibaren Doğu'da inisiyatif Kızıl Ordu'nun elindeydi. 25 Temmuz'da Mussolini devrildi; Hitler İtalya'yı işgal etti ve kurtardığı müttefikini kuzeydeki bir kukla devletin başına geçirdi."
+        ]
+      },
+      {
+        "heading": "Özel hayatı ve sağlığı",
+        "paragraphs": [
+          "Hitler'in özel hayatı sönük ve gizliydi. Sigara içmez, nadiren alkol alırdı ve 1930'ların başından itibaren et yemedi. Geç kalkar, sabahın erken saatlerine kadar oturur, çevresindekilere tarih, ırk ve sanat üzerine uzun monologlar dinletirdi. Wagner'in operalarını severdi; Albert Speer'le birlikte Berlin ile Linz'i anıtsal bir ölçekte yeniden inşa etmeyi planlıyordu ve Şubat 1945'te bile sığınakta bir Linz maketini inceliyordu. Münih'teki dairesinde yaşayan, üvey ablası Angela'nın kızı Geli Raubal, Eylül 1931'de onun tabancasıyla vurulmuş olarak ölü bulundu; görünüşe göre intihar etmişti. 1930'ların başından itibaren hayat arkadaşı, fotoğrafçısı Heinrich Hoffmann'ın stüdyosunda çalışan Eva Braun'du. Hitler onu kamuoyunun gözünden uzak tuttu; Eva Braun iki kez intihara teşebbüs etti.",
+          "1936'dan itibaren kişisel doktoru, ona durmaksızın iğne ve hap veren Dr. Theodor Morell'di: glikoz, vitaminler, hormonlar, uyarıcılar ve son yıllarda afyon türevi ağrı kesiciler. Başka doktorlar Morell'e güvenmiyordu, ama Hitler ondan vazgeçmedi. Yüksek tansiyonu ve kalp hastalığı vardı; 1943'ten itibaren sol kolundaki ve elindeki titreme kötüleşti, 1945'e gelindiğinde iki büklüm yürüyor, bir bacağını sürüklüyordu. Tıbbi incelemelerin çoğu onun Parkinson hastası olduğu sonucuna varıyor. Bazı yazarlar onun kararlarını uyuşturucuyla ya da hastalıkla açıklamaya çalıştı. Tarihçilerin çoğu buna katılmıyor: Ölümcül tercihleri onlarca yıldır taşıdığı fikirlerden ve alışkanlıklardan doğdu; kayıtlarını inceleyen doktorlar da sorumluluğunu azaltacak bir akıl hastalığı bulmadı."
+        ]
+      },
+      {
+        "heading": "Yenilgi yaklaşıyor, 1944-1945",
+        "paragraphs": [
+          "1944'te Reich her yönden saldırıya uğradı. 6 Haziran'da Batılı Müttefikler Normandiya'ya çıktı; asıl çıkarmanın Calais yakınlarında yapılacağına inanan Hitler yedekleri haftalarca geride tuttu. 22 Haziran'da Kızıl Ordu'nun Bagration Harekâtı Beyaz Rusya'daki Merkez Ordular Grubu'nu yok etmeye başladı; bu, Alman askerî tarihinin en ağır yenilgisiydi.",
+          "20 Temmuz 1944'te Albay Claus Schenk Graf von Stauffenberg, Wolfsschanze'deki brifing barakasında harita masasının altına evrak çantasına gizlenmiş bir bomba bıraktı. Bomba saat 12.42'de patladı, ama ağır masa Hitler'i korudu; Hitler yanıklar, kıymıklar ve hasar gören kulak zarlarıyla kurtuldu, dört kişi ise öldü. Berlin'deki darbe girişimi o akşam çöktü ve Stauffenberg ile üç subay arkadaşı kurşuna dizildi. Hitler'in intikamı vahşi oldu: Binlerce kişi tutuklandı, komplocuların aileleri hapsedildi, önde gelen komplocular “Halk Mahkemesi”nde göstermelik davalarda aşağılandı ve asıldı. Komployu bilen Mareşal Erwin Rommel zehir içmeye zorlandı. Hitler hayatta kalmasını, “İlahi Takdir”in kendisini seçtiğinin bir işareti saydı.",
+          "Teslim olmayı aklından bile geçirmedi. Sonbaharda henüz silah altında olmayan 16-60 yaş arasındaki bütün erkekler bir milis gücüne, Volkssturm'a çağrıldı. 16 Aralık 1944'te Batı'daki son kumarını oynadı: Anvers'i geri almak ve İngiliz ve Amerikan ordularını birbirinden ayırmak için Ardenler'den bir taarruz. Sis ve karda kazanılan ilk başarıların ardından taarruz birkaç gün içinde durduruldu ve ocak ayına kadar geri püskürtüldü; bunun bedeli Almanya'nın son yedekleri oldu. 12 Ocak 1945'te Kızıl Ordu Vistül'den saldırıya geçti. Hitler 16 Ocak'ta Berlin'e döndü ve o andan itibaren çoğunlukla Reich Başbakanlığı'nın bahçesinin altındaki sığınakta yaşayıp çalıştı.",
+          "En dikkatli tahmine göre, savaşta ölen bütün Alman askerlerinin yaklaşık yarısı savaşın son on ayında hayatını kaybetti. 19 Mart 1945'te Hitler, düşmanın kullanabileceği bütün ulaşım, haberleşme, sanayi ve ikmal tesislerinin yok edilmesini emreden “Neron Kararnamesi”ni yayımladı. Silahlanma Bakanı Albert Speer sonradan emri sabote ettiğini iddia etti; pek çok yerel yönetici de emre uymadı. Speer'in anlattığına göre Hitler ona, savaş kaybedilirse Alman halkının daha zayıf olduğunu kanıtlamış olacağını ve yaşamayı hak etmediğini söylemişti."
+        ]
+      },
+      {
+        "heading": "Sığınak, Nisan 1945",
+        "paragraphs": [
+          "16 Nisan'da Kızıl Ordu Berlin'e son taarruzunu başlattı. Hitler'in 56. doğum günü olan 20 Nisan'da Nazi önderleri son kez sığınakta toplandı; çoğu ardından kenti terk etti. 22 Nisan'daki askerî toplantıda Hitler sonunda savaşın kaybedildiğini kabul etti, ordunun ihanetine karşı öfkeyle veryansın etti ve sonuna kadar Berlin'de kalacağını açıkladı. Göring bir telgrafla liderliği devralıp almaması gerektiğini sorunca Hitler onu bütün görevlerinden aldı; 28 Nisan'da Himmler'in Batılı Müttefiklere gizlice teslim olmayı önerdiğini öğrenince de onu partiden ihraç etti ve Himmler'in sığınaktaki irtibat subayı Hermann Fegelein'i kurşuna dizdirdi.",
+          "29 Nisan'ın ilk saatlerinde Hitler, Goebbels ile Martin Bormann'ın tanıklığında kısa bir resmî nikâhla Eva Braun'la evlendi. Ardından özel ve siyasi vasiyetlerini sekreteri Traudl Junge'ye yazdırdı. Siyasi vasiyetinde savaşın suçunu yine Yahudilere yükledi, Göring ile Himmler'i partiden ihraç etti, Büyükamiral Karl Dönitz'i devlet başkanı, Goebbels'i de Şansölye olarak atadı ve metni “uluslararası Yahudiliğe” karşı mücadeleyi sürdürme çağrısıyla bitirdi. Son ana kadar suçu başkalarına, generallerine, Alman halkına ve Yahudilere attı; hiçbir sorumluluk kabul etmedi.",
+          "30 Nisan 1945 öğleden sonra, Sovyet askerleri birkaç yüz metre ötedeyken, Hitler sığınaktaki çalışma odasında kendini vurdu; Eva Braun siyanür içti. Cesetleri Başbakanlık bahçesine taşındı, üzerlerine benzin dökülüp yakıldı. Ertesi gün Joseph ve Magda Goebbels altı çocuklarını öldürüp kendi canlarına kıydı; Alman radyosu da Hitler'in son nefesine kadar Bolşevizmle savaşarak Almanya için düştüğünü duyurdu: son bir yalan. 7 ve 8 Mayıs'ta Almanya kayıtsız şartsız teslim oldu."
+        ]
+      },
+      {
+        "heading": "1945'ten sonra: kalıntılar ve yargılamalar",
+        "paragraphs": [
+          "Sovyet askerî karşı istihbaratı SMERŞ, yanmış kalıntıları mayıs başında buldu ve Hitler'i, dişçisinin asistanının yardımıyla diş protezlerinden teşhis etti. Stalin bu bulguyu gizli tuttu ve Hitler'in kaçtığı yolundaki söylentilerin yayılmasına göz yumdu; bu söylentiler bugün de yaşıyor. İngiliz istihbarat subayı ve tarihçi Hugh Trevor-Roper 1945'te konuyu araştırdı ve intiharı The Last Days of Hitler (Hitler'in Son Günleri, 1947) adlı kitabında doğruladı. Sovyetler kalıntıları gizlice birkaç kez yeniden gömdü; Nisan 1970'te KGB onları Magdeburg'da topraktan çıkardı, yaktı ve küllerini bir nehre savurdu. Moskova'da saklanan çene ve diş parçaları 2017'de bir Fransız ekip tarafından incelendi ve ekip bunların Hitler'e ait olduğunu doğruladı.",
+          "Hitler yargılanmaktan kurtuldu, ama rejimi kurtulamadı. 1945-46'da Nürnberg'deki Uluslararası Askerî Mahkeme'de hayatta kalan önde gelen yöneticileri barışa karşı suçlar, savaş suçları ve insanlığa karşı suçlardan yargılandı ve on ikisi ölüm cezasına çarptırıldı. Sanıkların çoğu suçu ölü Führer'e yükledi ve yalnızca emirlere uyduklarını söyledi; mahkeme ise üstten gelen emirlerin kimseyi suçların sorumluluğundan kurtarmadığına hükmetti. Nürnberg'de toplanan belgeler Üçüncü Reich tarihinin temeli oldu; Adolf Eichmann'ın 1961'de Kudüs'te, Auschwitz görevlilerinin 1963-65'te Frankfurt'ta yargılandığı sonraki davalar da Holokost'u toplumsal belleğin merkezine taşıdı."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "Almanya ile Sovyetler Birliği Moskova'da bir saldırmazlık paktı imzalar; gizli bir protokol Doğu Avrupa'yı Hitler ile Stalin arasında paylaştırır."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "Almanya savaş ilan etmeden Polonya'yı işgal eder. Hitler Reichstag'da, Almanya'nın yalnızca “karşılık ateşi açtığı” yalanını ortaya atar."
+      },
+      {
+        "date": "1939-10-06",
+        "month": "1939-10",
+        "text": "Polonya'nın yenilmesinden sonra Hitler Reichstag'da İngiltere ve Fransa'ya kendi şartlarıyla barış önerir; iki ülke de reddeder."
+      },
+      {
+        "date": "1939-10",
+        "month": "1939-10",
+        "text": "Hitler, 1 Eylül tarihli gösterilen ve “tedavi edilemez” sayılan hastaların öldürülmesine izin veren gizli bir yetki belgesi imzalar; T4 cinayet programının dayanağı budur."
+      },
+      {
+        "date": "1939-11-08",
+        "month": "1939-11",
+        "text": "Georg Elser'in bombası Münih'teki Bürgerbräukeller'de, Hitler salondan ayrıldıktan on üç dakika sonra patlar; sekiz kişi ölür."
+      },
+      {
+        "date": "1940-04-09",
+        "month": "1940-04",
+        "text": "Almanya Danimarka ve Norveç'i işgal eder."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "Wehrmacht Hollanda, Belçika, Lüksemburg ve Fransa'ya saldırır; tanklar Ardenler'de cepheyi yarar."
+      },
+      {
+        "date": "1940-06-22",
+        "month": "1940-06",
+        "text": "Fransa, Almanya'nın 1918'de mütarekeyi imzaladığı demiryolu vagonunda, Compiègne'de mütareke imzalar."
+      },
+      {
+        "date": "1940-07-31",
+        "month": "1940-07",
+        "text": "Hitler Berghof'ta komutanlarına Sovyetler Birliği'nin yok edilmesi gerektiğini söyler ve tarih olarak 1941 baharını gösterir."
+      },
+      {
+        "date": "1940-09-17",
+        "month": "1940-09",
+        "text": "Luftwaffe'nin Britanya Muharebesi'nde yenilmesi üzerine Hitler, İngiltere'ye çıkarmayı (Deniz Aslanı Harekâtı) süresiz erteler."
+      },
+      {
+        "date": "1940-12-18",
+        "month": "1940-12",
+        "text": "Hitler, Sovyetler Birliği'ne saldırı için 21 Numaralı Direktifi (“Barbarossa Harekâtı”) imzalar."
+      },
+      {
+        "date": "1941-03-30",
+        "month": "1941-03",
+        "text": "Hitler yaklaşık 250 üst düzey subaya, Sovyetler Birliği'ne karşı savaşın bir imha savaşı olacağını söyler."
+      },
+      {
+        "date": "1941-04-06",
+        "month": "1941-04",
+        "text": "Almanya Yugoslavya ve Yunanistan'ı işgal eder; Belgrad ağır biçimde bombalanır."
+      },
+      {
+        "date": "1941-06-06",
+        "month": "1941-06",
+        "text": "“Komiser Emri” yayımlanır: Esir alınan Sovyet siyasi komiserleri kurşuna dizilecektir."
+      },
+      {
+        "date": "1941-06-18",
+        "month": "1941-06",
+        "text": "Barbarossa'dan dört gün önce Ankara'da Türk-Alman Dostluk ve Saldırmazlık Antlaşması imzalanır."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Barbarossa Harekâtı: Üç milyondan fazla Alman askeri Sovyetler Birliği'ni işgal eder."
+      },
+      {
+        "date": "1941-08-21",
+        "month": "1941-08",
+        "text": "Hitler generallerinin itirazlarını hiçe sayar ve Moskova'ya ilerlemeden önce Ukrayna ile Kırım'ın ele geçirilmesini emreder."
+      },
+      {
+        "date": "1941-09",
+        "month": "1941-09",
+        "text": "Hitler Almanya, Avusturya ve Çek topraklarındaki Yahudilerin Doğu'ya sürülmesini onaylar; ilk sevkiyatlar ekimde yola çıkar."
+      },
+      {
+        "date": "1941-12-11",
+        "month": "1941-12",
+        "text": "Pearl Harbor'dan dört gün sonra Hitler ABD'ye savaş ilan eder."
+      },
+      {
+        "date": "1941-12-12",
+        "month": "1941-12",
+        "text": "Hitler Nazi Partisi önderlerine yaptığı konuşmada dünya savaşını Yahudilerin yok edilmesine bağlar; Goebbels bunu günlüğüne kaydeder."
+      },
+      {
+        "date": "1941-12-19",
+        "month": "1941-12",
+        "text": "Hitler Mareşal von Brauchitsch'i görevden alır ve ordunun komutasını bizzat üstlenir."
+      },
+      {
+        "date": "1942-01-20",
+        "month": "1942-01",
+        "text": "Heydrich'in başkanlık ettiği Wannsee Konferansı “Nihai Çözüm”ü eşgüdümler; Hitler toplantıda bulunmaz."
+      },
+      {
+        "date": "1942-07-23",
+        "month": "1942-07",
+        "text": "45 Numaralı Direktif Stalingrad'ın ve Kafkasya'nın aynı anda alınmasını emreder ve Alman kuvvetlerini böler."
+      },
+      {
+        "date": "1942-11-24",
+        "month": "1942-11",
+        "text": "Hitler, Göring'in hava köprüsü sözüne güvenerek kuşatılmış 6. Ordu'nun Stalingrad'dan yarıp çıkmasını yasaklar."
+      },
+      {
+        "date": "1943-01-31",
+        "month": "1943-01",
+        "text": "Bir gün önce mareşalliğe terfi ettirilen Paulus Stalingrad'da teslim olur; son birlikler 2 Şubat'ta silah bırakır."
+      },
+      {
+        "date": "1943-07-05",
+        "month": "1943-07",
+        "text": "Kursk'ta Kale Harekâtı (Citadel) başlar; Hitler 13 Temmuz'da harekâtı durdurur."
+      },
+      {
+        "date": "1944-07-20",
+        "month": "1944-07",
+        "text": "Stauffenberg'in bombası Wolfsschanze'de patlar; hafif yaralarla kurtulan Hitler acımasızca intikam alır."
+      },
+      {
+        "date": "1944-12-16",
+        "month": "1944-12",
+        "text": "Hitler'in Batı'daki son taarruzu Ardenler'de başlar."
+      },
+      {
+        "date": "1945-01-16",
+        "month": "1945-01",
+        "text": "Hitler Berlin'e döner; son aylarını Reich Başbakanlığı'nın altındaki sığınakta geçirecektir."
+      },
+      {
+        "date": "1945-03-19",
+        "month": "1945-03",
+        "text": "“Neron Kararnamesi”, Almanya'da düşmanın kullanabileceği her şeyin yok edilmesini emreder."
+      },
+      {
+        "date": "1945-04-22",
+        "month": "1945-04",
+        "text": "Fırtınalı bir toplantıda Hitler savaşın kaybedildiğini kabul eder ve Berlin'de kalmaya karar verir."
+      },
+      {
+        "date": "1945-04-29",
+        "month": "1945-04",
+        "text": "Hitler Eva Braun'la evlenir, özel ve siyasi vasiyetlerini yazdırır."
+      },
+      {
+        "date": "1945-04-30",
+        "month": "1945-04",
+        "text": "Hitler sığınakta kendini vurur; Eva Braun zehir içer. Cesetleri Başbakanlık bahçesinde yakılır."
+      },
+      {
+        "date": "1946-10-01",
+        "month": "epilogue",
+        "text": "Nürnberg mahkemesi Hitler'in önde gelen adamlarından on ikisini ölüm cezasına çarptırır."
+      },
+      {
+        "date": "1970-04",
+        "month": "epilogue",
+        "text": "KGB, Hitler'in kalıntılarını Magdeburg'da gizlice topraktan çıkarıp yakar ve küllerini bir nehre savurur."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Avrupa içinde ve dışındaki uluslararası Yahudi finans çevreleri ulusları bir kez daha bir dünya savaşına sürüklemeyi başarırsa, bunun sonucu dünyanın Bolşevikleşmesi ve dolayısıyla Yahudiliğin zaferi değil, Avrupa'daki Yahudi ırkının yok edilmesi olacaktır!",
+        "original": "Wenn es dem internationalen Finanzjudentum in- und außerhalb Europas gelingen sollte, die Völker noch einmal in einen Weltkrieg zu stürzen, dann wird das Ergebnis nicht die Bolschewisierung der Erde und damit der Sieg des Judentums sein, sondern die Vernichtung der jüdischen Rasse in Europa!",
+        "date": "1939-01-30",
+        "context": "Şansölyeliğe atanmasının altıncı yıl dönümünde Berlin'deki Kroll Operası'nda Reichstag'a yaptığı konuşma (çeviri). Yahudilerin katli başladıktan sonra bu “kehanet”i defalarca hatırlatacaktı.",
+        "sourceIds": [
+          "hitler-01",
+          "hitler-02",
+          "hitler-03",
+          "hitler-04"
+        ]
+      },
+      {
+        "text": "Saat 5.45'ten beri artık karşılık ateşi açılıyor! Ve bundan böyle bombaya bombayla karşılık verilecek!",
+        "original": "Seit 5.45 Uhr wird jetzt zurückgeschossen! Und von jetzt ab wird Bombe mit Bombe vergolten!",
+        "date": "1939-09-01",
+        "context": "Polonya'nın işgal edildiği sabah Kroll Operası'nda Reichstag'a yaptığı konuşma (çeviri). İddia yalandı: “Polonya saldırıları” SS tarafından sahnelenmişti ve Alman saldırısı sabah 4.45'te başlamıştı.",
+        "sourceIds": [
+          "hitler-05",
+          "hitler-06"
+        ]
+      },
+      {
+        "text": "Alman Wehrmacht'ı, İngiltere'ye karşı savaş sona ermeden önce bile Sovyet Rusya'yı hızlı bir seferle ezmeye hazır olmalıdır (Barbarossa Harekâtı).",
+        "original": "Die Deutsche Wehrmacht muß darauf vorbereitet sein, auch vor Beendigung des Krieges gegen England Sowjetrußland in einem schnellen Feldzug niederzuwerfen (Fall Barbarossa).",
+        "date": "1940-12-18",
+        "context": "Hitler'in imzaladığı 21 Numaralı Führer Direktifi'nin ilk cümlesi; hazırlıkların 15 Mayıs 1941'e kadar tamamlanması isteniyordu (çeviri).",
+        "sourceIds": [
+          "hitler-07"
+        ]
+      },
+      {
+        "text": "…Almanya da bugünden itibaren kendini Amerika Birleşik Devletleri ile savaş hâlinde saymaktadır.",
+        "original": "",
+        "date": "1941-12-11",
+        "context": "Alman hükûmetinin savaş ilanı notasının kapanış sözleri. Nota Berlin'de Dışişleri Bakanı Ribbentrop tarafından Amerikan maslahatgüzarına, Washington'da ise Alman maslahatgüzarı Hans Thomsen tarafından iletildi. Nota sorumluluğu Başkan Roosevelt'e yüklüyordu; Hitler savaş ilanını aynı öğleden sonra Reichstag'da duyurdu (resmî İngilizce metinden çeviri).",
+        "sourceIds": [
+          "hitler-08",
+          "hitler-09"
+        ]
+      },
+      {
+        "text": "Her şeyden önce ulusun önderlerini ve onların emrindekileri ırk yasalarına titizlikle uymaya ve bütün halkların evrensel zehirleyicisi olan uluslararası Yahudiliğe karşı acımasızca direnmeye çağırıyorum.",
+        "original": "",
+        "date": "1945-04-29",
+        "context": "Führerbunker'de sekreteri Traudl Junge'ye yazdırdığı ve 29 Nisan 1945 sabah saat 4 tarihini taşıyan siyasi vasiyetinin son cümlesi; ertesi gün intihar etti (Nürnberg belgesi 3569-PS, resmî İngilizce çeviriden).",
+        "sourceIds": [
+          "hitler-10",
+          "hitler-11",
+          "hitler-12"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Hitler ne zaman antisemit oldu: Viyana'da mı, siperlerde mi, yoksa 1919'da Münih'te mi?",
+        "positions": [
+          "Hitler'in kendi anlatısı: Kavgam'da Viyana'nın onu inançlı bir antisemite dönüştürdüğünü yazdı. Alan Bullock ve Joachim Fest gibi ilk biyografi yazarları büyük ölçüde bu anlatıyı izledi ve Viyana'yı onun dünya görüşünün okulu saydı.",
+          "Brigitte Hamann (Hitlers Wien, 1996), o yıllardan kalma ve onun Yahudilere düşmanlık beslediğini gösteren güvenilir hiçbir kanıt bulamadı: Resimlerini Yahudi satıcılar satıyor, Yahudi tanıdıkları ona yardım ediyordu. Hamann'a göre fikirleri Viyana sağladı, ama erken bir “uyanış” hikâyesi sonradan uydurulmuş bir efsanedir.",
+          "Thomas Weber (Hitler's First War, 2010; Becoming Hitler, 2017) savaş yıllarında da radikal bir antisemitizm belirtisi bulmaz ve belirleyici dönüşü, Münih'teki devrim ve Sovyet Cumhuriyeti'nin ardından 1919'a yerleştirir. İlk yazılı kanıt Eylül 1919 tarihli Gemlich mektubudur.",
+          "Ian Kershaw orta bir yol izler: Viyana'da edinilen önyargılar bir birikim oluşturmuştu, ama onları siyasetinin merkezindeki saplantıya dönüştüren 1918-19'daki yenilgi ve devrim şoku oldu."
+        ]
+      },
+      {
+        "question": "Avrupa Yahudilerinin tümünü öldürme kararı ne zaman ve nasıl alındı, Hitler'in bundaki payı neydi?",
+        "positions": [
+          "Lucy Dawidowicz ve Eberhard Jäckel gibi “niyetselci” (intentionalist) tarihçiler, Hitler'in soykırımı çok önceden tasarladığını ve Holokost'un onun programının uygulanması olduğunu savundu; Kavgam'ı ve 1939 “kehanet”ini kanıt olarak gösterdiler.",
+          "Martin Broszat ve Hans Mommsen gibi “işlevselci” ya da “yapısalcı” (functionalist/structuralist) tarihçiler tek bir plan ya da emir olmadığını savundu: Soykırım, kaotik bir rejimin “birikimli radikalleşmesi”nden, sürgün planlarının başarısızlığından ve sahadaki yetkililerin girişimlerinden doğdu.",
+          "Bugün tarihçilerin çoğu iki yaklaşımı birleştiriyor. Ian Kershaw'un “Führer'e doğru çalışmak” kavramı, Hitler'in hedeflerinin astlarını politikayı radikalleştirmeye nasıl ittiğini açıklar. Christopher Browning kilit kararları 1941 sonbaharına tarihler; Christian Gerlach, Hitler'in 12 Aralık 1941'de parti önderlerine bir ilke kararı açıkladığını savunur; Peter Longerich ise 1942'ye kadar süren adım adım bir süreç görür.",
+          "Bir noktada geniş bir uzlaşma var: Günümüze yazılı bir emir ulaşmadı, ama bu ölçekte bir katliam Hitler'in iradesi ve onayı olmadan mümkün değildi."
+        ]
+      },
+      {
+        "question": "Hitler'in iktidara gelişi kaçınılmaz mıydı?",
+        "positions": [
+          "Bazı açıklamalar uzun vadeli nedenlerin altını çizer: Versay'ın yarattığı aşağılanma duygusu, Büyük Buhran, zayıf demokratik gelenekler ve yaygın antisemitizm bir diktatörlüğü olası kılmıştı.",
+          "Henry Ashby Turner Jr. (Hitler's Thirty Days to Power, 1996) bunun kaçınılmaz olmadığını savundu: 1932 sonunda Naziler oy kaybediyordu ve iktidarı Ocak 1933'te entrikalarla Hitler'e teslim eden, Cumhurbaşkanı Hindenburg'un çevresindeki küçük bir gruptu.",
+          "Başta Jürgen Falter'in (Hitlers Wähler, 1991) çalışmaları olmak üzere seçim araştırmaları, Nazilerin her toplumsal sınıftan destek aldığını, bir “protesto halk partisi” olduğunu gösterir; ama Protestanlar, çiftçiler ve orta sınıflar seçmenleri arasında ağırlıklıydı. Yine de özgür bir seçimde hiçbir zaman çoğunluğu kazanamadılar.",
+          "Richard J. Evans şiddetin rolünü ve muhafazakâr seçkinlerin demokrasiyi savunmak yerine yıkmayı seçmesini vurgular."
+        ]
+      },
+      {
+        "question": "Hastalık ya da uyuşturucular Hitler'in kararlarını etkiledi mi?",
+        "positions": [
+          "Tıbbi kayıtlar 1943'ten itibaren bir titreme ve daha birçok rahatsızlık gösteriyor. Hans-Joachim Neumann ile Henrik Eberle (War Hitler krank?, 2009) onun Parkinson hastası olduğu, ama akıl hastalığı bulunmadığı ve eylemlerinden tamamen sorumlu olduğu sonucuna vardı.",
+          "Norman Ohler (Der totale Rausch, 2015; İngilizcesi Blitzed), başta Morell'in verdiği opioid Eukodal olmak üzere yoğun ilaç kullanımının savaşın son yıllarında Hitler'in muhakemesini çarpıttığını savundu.",
+          "Aralarında Richard J. Evans'ın da bulunduğu tarihçilerin çoğu bu tezin güçlü biçimini reddediyor: Hitler'in ölümcül kararları onlarca yıldır taşıdığı fikirlerden kaynaklandı ve sağlığı bozulmadan çok önce ortaya çıktı; hastalık bir mazerete dönüştürülmemeli."
+        ]
+      },
+      {
+        "question": "Hitler 22 Ağustos 1939'da komutanlarına yaptığı konuşmada Ermenilerden söz etti mi?",
+        "positions": [
+          "Belgeler ne gösteriyor: Konuşmanın resmî bir tutanağı tutulmadı. Konuşmanın kaydı olarak sunulan üç metin Nürnberg davaları sırasında bilinir hâle geldi. Bunlardan ikisi (798-PS ve 1014-PS), ele geçirilen Alman askerî dosyaları arasında bulunan imzasız notlardır; Hitler'in Polonya'ya karşı acımasız bir savaş çağrısını kaydederler, ama Ermenilerden söz etmezler. Üçüncüsü (L-3), Associated Press muhabiri Louis P. Lochner'den gelir: Lochner metni Alman muhalefetinden bir kaynaktan almış ve Ağustos 1939'un son günlerinde Berlin'deki İngiliz büyükelçiliğine iletmişti. “Ne de olsa bugün Ermenilerin yok edilmesinden kim söz ediyor?” cümlesi yalnızca L-3'te geçer; cümle, 1915-16'da Osmanlı Ermenilerinin tehcirine ve maruz kaldıkları katliamlara gönderme yapar. Nürnberg savcıları L-3'ü delil olarak sunmadı; toplantıya ilişkin öteki notlarda, Amiral Hermann Boehm'ün notlarında ve General Franz Halder'in günlüğünde de bu cümle yoktur. Alman tarihçi Winfried Baumgart bütün metinleri 1968'de, klasikleşmiş bir kaynak eleştirisi çalışmasında karşılaştırdı.",
+          "Heath W. Lowry (1985) gibi kuşkucular, yalnızca kökeni belirsiz ve başka hiçbir kayıtta bulunmayan pasajlar da içeren bir belgede geçen bir cümlenin Hitler'in kanıtlanmış sözü sayılamayacağını savunur.",
+          "Kevork B. Bardakjian (1985) gibi başka araştırmacılar ise L-3'ün rejimin iyi bilgilenmiş muhaliflerinden geldiğini ve özünde öteki kayıtlarla örtüştüğünü savunur. Stefan Ihrig (2016), iki savaş arası dönemde Almanların Ermenilerin akıbetini ne kadar yaygın biçimde tartıştığını göstermiştir; bu da böyle bir sözü akla yatkın kılar, ama akla yatkınlık kanıt değildir.",
+          "Bugünkü durum: Mevcut belgeler meseleyi çözmeye yetmiyor ve dikkatli tarihçiler bu cümleyi ancak bu çekinceyle aktarıyor. Bütün metinler asıl noktada birleşiyor: Hitler Polonya'ya karşı acımasız bir savaş istedi. Tarihçilerin çoğu ve birçok devlet 1915-16 olaylarını soykırım olarak nitelendiriyor, Türkiye devleti ise bu terimi reddediyor; bu daha geniş tartışma, Hitler'in 22 Ağustos 1939'da ne söylediği sorusundan ayrıdır."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Alan Bullock",
+        "work": "Hitler: A Study in Tyranny (1952)",
+        "point": "Nürnberg belgelerine dayanan ilk büyük biyografi. Bullock, Hitler'i iktidar hırsıyla hareket eden ilkesiz bir fırsatçı olarak çizdi; Hitler and Stalin: Parallel Lives (1991) adlı kitabında ise Hitler'in ideolojisine çok daha fazla ağırlık verdi."
+      },
+      {
+        "historian": "Joachim Fest",
+        "work": "Hitler. Eine Biographie (1973)",
+        "point": "Hitler'i çağının korkularının, yani devrim, modernlik ve çöküş korkusunun vücut bulmuş hâli olarak çizen, parlak bir dille yazılmış bir portre; pek çok Almanın onda neden bir kurtarıcı gördüğünü sorar. Eleştirmenler sonradan Fest'in, anılarının yayına hazırlanmasına yardım ettiği Albert Speer'e fazlasıyla dayandığına dikkat çekti."
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "Hitler 1889–1936: Hubris (1998); Hitler 1936–1945: Nemesis (2000)",
+        "point": "Standart modern biyografi. Kershaw, Hitler'in gücünü “karizmatik otorite” kavramıyla, milyonların ona yüklediği umutlarla ve yetkililerin onun isteklerini önceden tahmin ederek “Führer'e doğru çalışma” hevesiyle açıklar; böylece ayrıntılı emirler olmadan da politika radikalleşti."
+      },
+      {
+        "historian": "Volker Ullrich",
+        "work": "Hitler: Ascent 1889–1939 (2016); Hitler: Downfall 1939–45 (2020)",
+        "point": "Kişiyi yeniden merkeze koyar: Büyüleyebilen ve aldatabilen, yetenekli bir oyuncu ve taktisyen; özel yanı ve siyasi becerisi küçümsenmişti. Ullrich, Hitler'in “zayıf bir diktatör” değil, Yahudilerin katli de dâhil olmak üzere rejimin politikalarının itici gücü olduğunu vurgular."
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Hitler: A Life (2019); Holocaust: The Nazi Persecution and Murder of the Jews (2010)",
+        "point": "Hitler'i birçok alana bizzat müdahale eden ve rejimi “çok merkezli” (polikratik) devlet modellerinin öne sürdüğünden daha doğrudan yöneten bir diktatör olarak görür; Holokost'u 1941-42'de aşama aşama tırmanan ve her aşamada yönü Hitler'in belirlediği bir süreç olarak anlatır."
+      },
+      {
+        "historian": "Brigitte Hamann",
+        "work": "Hitlers Wien. Lehrjahre eines Diktators (1996); English: Hitler's Vienna (1999)",
+        "point": "Hitler'in Viyana yıllarını arşivlerden ve basından yeniden kurar. Viyana siyaseti sonraki fikirlerinin çoğunu sağladı; ama Hamann onun o dönemde antisemit olduğuna dair güvenilir bir kanıt bulamadı ve Yahudi satıcıların ve tanıdıkların ona yardım ettiğini gösterdi; Kavgam'daki anlatı sonradan uydurulmuş bir efsanedir."
+      },
+      {
+        "historian": "Thomas Weber",
+        "work": "Hitler's First War (2010); Becoming Hitler: The Making of a Nazi (2017)",
+        "point": "List Alayı'nın kayıtlarına dayanarak Hitler'in alay karargâhında bir haberci olduğunu, silah arkadaşlarının Nazi adayları olmadığını ve onu Nazi yapanın savaş olmadığını gösterir; radikalleşmesi, siyasi yolunun henüz açık olduğu devrimci Münih'te, 1919-20'de gerçekleşti."
+      },
+      {
+        "historian": "Richard J. Evans",
+        "work": "The Coming of the Third Reich (2003); The Third Reich in Power (2005); The Third Reich at War (2008)",
+        "point": "Hitler'i Alman toplumunun içine yerleştirir; iktidarın ele geçirilmesinde ve korunmasında şiddet ve terörün merkezî rolünü, muhafazakâr seçkinlerin suç ortaklığını ve rejimin savaşa ve ırksal yeniden yapılanmaya yönelik itkisini vurgular."
+      },
+      {
+        "historian": "Saul Friedländer",
+        "work": "Nazi Germany and the Jews: The Years of Persecution, 1933–1939 (1997); The Years of Extermination, 1939–1945 (2007)",
+        "point": "Hitler'in “kurtarıcı antisemitizm”inden söz eder: Almanya'nın ancak Yahudilerin ortadan kaldırılmasıyla kurtulabileceğine dair yarı dinsel bir inanç. Friedländer, kurbanların günlüklerden ve mektuplardan gelen seslerini faillerin tarihine örer; ikinci cilt Pulitzer Ödülü kazandı."
+      }
+    ],
+    "legacy": [
+      "Almanya'da Hitler'i hatırlamak, onun suçlarını hatırlamak demektir. 1945'ten sonra pek çok Alman kendini kurban olarak gördü, her şeyi Hitler'e ve küçük bir kliğe yükledi ve kendi payı hakkında sustu. 1950'lerin sonundan itibaren davalar, genç kuşağın soruları ve tarihçilerin çalışmaları, Almanların Vergangenheitsbewältigung, yani “geçmişle hesaplaşma” dediği bir yüzleşmeyi zorunlu kıldı. 1985'te Cumhurbaşkanı Richard von Weizsäcker 8 Mayıs 1945'i bir kurtuluş günü olarak niteledi; 2005'te Berlin'in göbeğinde Avrupa'nın Katledilen Yahudileri Anıtı açıldı. Gamalı haç ve Hitler selamı gibi Nazi sembolleri yasaktır, Holokost'u inkâr etmek suçtur. 2016'da, Kavgam'ın telif hakkının süresi dolunca, Münih'teki tarihçiler kitabı, yalanlarını tek tek çürüten eleştirel bir basımla yayımladı.",
+      "Başka yerlerde Hitler mutlak kötülüğün dünya çapındaki simgesi hâline geldi, ama bellekler farklıdır. Avusturya uzun süre kendini “Hitler'in ilk kurbanı” olarak sundu; bu efsane 1980'lerde çöktü. Avusturya 2016'da, Hitler'in Braunau'da doğduğu ev bir hac yerine dönüşmesin diye evi devralmak için bir yasa çıkardı. Polonyalılar, Ruslar, Ukraynalılar ve Beyaz Ruslar için onun adı, kendilerini köleleştirmeyi ve yok etmeyi amaçlayan bir savaşı; Yahudiler içinse Holokost'u temsil eder. Şubat 1945'te Almanya'ya savaş ilan edene kadar tarafsız kalan Türkiye'de de adı yaygın biçimde bilinir; 2005'te Kavgam'ın ucuz Türkçe baskıları bir süre çok satanlar arasına girmiş ve kaygı uyandırmıştı.",
+      "Halk belleği, araştırmaların çürüttüğü efsaneleri hâlâ taşıyor. Biri, masum bir ulusu yoldan çıkaran yalnız bir deli efsanesidir: Oysa Hitler, onu iktidara getiren seçkinlerden politikalarını uygulayan memurlara, askerlere ve komşulara kadar milyonlarca gönüllü yardımcıya dayanıyordu. Bir diğeri, onun “hiç değilse” işsizliği bitirdiği ve otoyolları yaptığı inancıdır: Otoyol planları 1933'ten önce de vardı ve ekonomik toparlanma, ancak savaş ve yağmayla ödenebilecek borçlarla finanse edilen yeniden silahlanmaya dayanıyordu. Üçüncüsü, Nazi suçlarından uzak duran “temiz” bir Wehrmacht efsanesidir; Doğu'daki yok etme savaşı bunun tam tersini gösterir. Hitler'in Güney Amerika'ya kaçtığına dair hikâyelerin de hiçbir dayanağı yoktur.",
+      "Hitler hâlâ önemlidir, çünkü korkmuş yurttaşlar ve hırslı seçkinler göz yumduğunda bir demokrasinin yasal adımlar, propaganda ve şiddetle içeriden ne kadar çabuk yıkılabileceğini; bir azınlığa duyulan nefret devlet politikası hâline geldiğinde nasıl soykırımla sonuçlanabileceğini gösterir. Hitler'le yapılan özensiz karşılaştırmalar bu dersi ucuzlatır; onun nasıl düşündüğünü, neden bu kadar çok insanın peşinden gittiğini ve fikirlerinin nereye vardığını ciddiyetle incelemek, bunun tekrarlanmasına karşı en iyi savunmalardan biri olmayı sürdürüyor."
+    ],
+    "didYouKnow": [
+      "Hitler yedi yıl boyunca hiçbir ülkenin vatandaşı değildi. 1925'te Avusturya vatandaşlığından çıktı ve ancak Şubat 1932'de, Nazilerin hükûmete ortak olduğu Braunschweig eyaleti onu bir memurluğa atayınca Alman vatandaşı oldu; bu sayede cumhurbaşkanlığına aday olabildi.",
+      "Hitler'i 1918'de Birinci Sınıf Demir Haç'a öneren subay Teğmen Hugo Gutmann Yahudiydi. Nazi döneminde zulme uğrayan Gutmann kaçmayı başardı ve 1940'ta Amerika Birleşik Devletleri'ne yerleşti.",
+      "Hitler'in ölmekte olan annesini tedavi eden Yahudi doktor Eduard Bloch, Anschluss'tan sonra özel koruma altına alındı ve 1940'ta göç etmesine izin verildi; Hitler'in ondan “soylu Yahudi” diye söz ettiği aktarılır.",
+      "Hitler, Yahudilerin yok edilmesine ilişkin “kehanet”inin tarihini defalarca 30 Ocak 1939 yerine savaşın başladığı gün olan 1 Eylül 1939 olarak andı: Bu dil sürçmesi, savaşı Yahudilerin yok edilmesine ne kadar sıkı bağladığını gösterir.",
+      "Georg Elser'in 8 Kasım 1939'da Münih'te patlayan bombası Hitler'i on üç dakikayla ıskaladı ve sekiz kişinin ölümüne yol açtı. Tamamen tek başına hareket eden marangoz Elser, Nisan 1945'te Dachau'da öldürüldü.",
+      "Wannsee Konferansı tutanağı, “Nihai Çözüm”e dâhil edilecek on bir milyon Yahudi arasında “Avrupa Türkiyesi”ndeki 55.500 Yahudiyi de sayıyordu; bu, planlamacıların hırsının tarafsız ülkelere kadar uzandığını gösterir.",
+      "Hitler'in cesedinden geriye bir şey kalmadı: 1970'te KGB kalıntıları yakıp küllerini savurdu. Moskova'daki bir arşivde yalnızca çenesinden ve dişlerinden parçalar saklanıyor; bunların kimliği 2017-18'de bir Fransız ekip tarafından doğrulandı.",
+      "Kavgam, telif hakkını devralan Bavyera izin vermediği için Almanya'da yetmiş yıl boyunca yasal olarak yeniden basılamadı. Telif süresi dolunca Münih'teki Çağdaş Tarih Enstitüsü 2016'da, kitabın yalanlarını açığa çıkaran yaklaşık 3.500 notla donatılmış eleştirel bir basım yayımladı; bu basım çok satanlar listesine girdi."
+    ]
+  }
+}
