@@ -93,6 +93,10 @@
     "width": 1.08,
     "jaw": 1.1,
     "age": 0.4
+   },
+   "role": {
+    "en": "Commander of the attack on Douaumont",
+    "tr": "Douaumont taarruzunun komutanı"
    }
   },
   "staff": {

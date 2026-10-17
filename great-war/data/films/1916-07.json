@@ -48,6 +48,10 @@
    "face": {
     "age": 0,
     "width": 0.94
+   },
+   "role": {
+    "en": "8th Battalion, East Surrey Regiment",
+    "tr": "8. East Surrey Taburu"
    }
   },
   "sassoon": {
@@ -72,6 +76,10 @@
     "width": 0.9,
     "nose": 1.1,
     "age": 0.1
+   },
+   "role": {
+    "en": "Officer, Royal Welch Fusiliers, and poet",
+    "tr": "Royal Welch Fusiliers subayı, şair"
    }
   },
   "orderly": {

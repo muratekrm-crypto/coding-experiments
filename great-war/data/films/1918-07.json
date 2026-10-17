@@ -32,6 +32,10 @@
     "long": 1.06,
     "brow": 1.08,
     "age": 0.45
+   },
+   "role": {
+    "en": "Commander, French Fourth Army",
+    "tr": "Fransız 4. Ordusu Komutanı"
    }
   },
   "lieutenant": {

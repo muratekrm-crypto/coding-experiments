@@ -37,6 +37,10 @@
     "width": 0.9,
     "nose": 1.08,
     "age": 0.3
+   },
+   "role": {
+    "en": "British intelligence officer and MP",
+    "tr": "İngiliz istihbarat subayı ve milletvekili"
    }
   },
   "envoy": {
@@ -92,6 +96,10 @@
     "long": 1.05,
     "width": 0.94,
     "age": 0.45
+   },
+   "role": {
+    "en": "Commander, Australian and New Zealand Army Corps",
+    "tr": "Avustralya ve Yeni Zelanda Kolordusu Komutanı"
    }
   },
   "officer": {

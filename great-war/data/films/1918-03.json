@@ -74,6 +74,10 @@
    "build": 0.95,
    "face": {
     "age": 0.6
+   },
+   "role": {
+    "en": "Member of the War Cabinet",
+    "tr": "İngiliz Savaş Kabinesi üyesi"
    }
   },
   "hwilson": {

@@ -36,6 +36,10 @@
     "width": 0.9,
     "nose": 1.08,
     "age": 0.35
+   },
+   "role": {
+    "en": "Foch’s Chief of Staff",
+    "tr": "Foch’un kurmay başkanı"
    }
   },
   "wemyss": {
@@ -58,6 +62,10 @@
    "face": {
     "long": 1.06,
     "age": 0.45
+   },
+   "role": {
+    "en": "First Sea Lord",
+    "tr": "İngiliz Birinci Deniz Lordu"
    }
   },
   "erzberger": {
@@ -84,6 +92,10 @@
     "cheek": 1.12,
     "jaw": 1.05,
     "age": 0.25
+   },
+   "role": {
+    "en": "Head of the German delegation",
+    "tr": "Alman heyetinin başkanı"
    }
   },
   "oberndorff": {
@@ -106,6 +118,10 @@
    "face": {
     "long": 1.08,
     "age": 0.5
+   },
+   "role": {
+    "en": "German diplomat, delegate",
+    "tr": "Alman diplomat, delege"
    }
   },
   "winterfeldt": {
@@ -125,7 +141,12 @@
    "hairColor": "#b8b4ac",
    "face": {
     "age": 0.55
-   }
+   },
+   "role": {
+    "en": "German general, delegate",
+    "tr": "Alman general, delege"
+   },
+   "card": false
   },
   "orderly": {
    "name": {

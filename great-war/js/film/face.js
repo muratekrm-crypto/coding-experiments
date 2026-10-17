@@ -78,11 +78,11 @@ export function faceTexture(look = {}) {
   };
   const deep = fem ? 0.6 : 1;
   for (const s of [1, -1]) {
-    soft(0.026 * s * W, 0.0175, 0.021, 0.0125, 0.34 * deep, -0.12 * s);        // orbit under the brow
-    soft(0.016 * s * W, 0.012, 0.009, 0.011, 0.28 * deep);                       // inner corner beside the bridge
-    soft(0.033 * s * W, 0.0015, 0.017, 0.007, 0.16 * deep);                      // under the eye
-    soft(0.047 * s * W, -0.031 * L, 0.014, 0.024, (0.2 + 0.16 * age) * deep, 0.35 * s);   // cheek hollow
-    soft(0.058 * s * W, 0.03, 0.012, 0.03, 0.18 * deep);                         // temple
+    soft(0.026 * s * W, 0.0175, 0.021, 0.0125, 0.28 * deep, -0.12 * s);        // orbit under the brow
+    soft(0.016 * s * W, 0.012, 0.009, 0.011, 0.24 * deep);                       // inner corner beside the bridge
+    soft(0.033 * s * W, 0.0015, 0.017, 0.007, 0.12 * deep);                      // under the eye
+    soft(0.047 * s * W, -0.031 * L, 0.014, 0.024, (0.13 + 0.16 * age) * deep, 0.35 * s);  // cheek hollow
+    soft(0.058 * s * W, 0.03, 0.012, 0.03, 0.11 * deep);                         // temple
   }
   soft(-0.0085, -0.006 * L, 0.006, 0.02, 0.26);                                  // shadow side of the nose
   soft(0, -0.033 * L, 0.013, 0.0055, 0.3);                                       // under the nose tip
@@ -101,12 +101,12 @@ export function faceTexture(look = {}) {
     for (const p of up) g.lineTo(X(p[0]), Y(p[1]));
     for (const p of lo) g.lineTo(X(p[0]), Y(p[1]));
     g.closePath();
-    g.fillStyle = "rgba(156,146,132,0.95)";
+    g.fillStyle = "rgba(188,180,166,0.96)";
     g.fill();
     g.clip();
     // iris, pupil, lid shadow, catchlight
     const ic = new THREE.Color(look.eyeColor ?? 0x3a2a1c);
-    const ir = 0.0053;
+    const ir = 0.0056;
     g.fillStyle = col(ic, 1); g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), ir * S, 0, Math.PI * 2); g.fill();
     g.strokeStyle = "rgba(8,6,6,0.9)"; g.lineWidth = 0.0009 * S; g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), ir * S, 0, Math.PI * 2); g.stroke();
     g.fillStyle = "rgba(6,5,5,1)"; g.beginPath(); g.arc(X(ex), Y(ey + 0.0008), 0.0025 * S, 0, Math.PI * 2); g.fill();
@@ -114,7 +114,7 @@ export function faceTexture(look = {}) {
     g.fillStyle = "rgba(255,255,255,1)"; g.beginPath(); g.arc(X(ex + 0.0022 * s * 0 + 0.0019), Y(ey + 0.0032), 0.0011 * S, 0, Math.PI * 2); g.fill();
     g.restore();
     // upper lid line (heavy toward the outer corner), lashes flick, crease
-    stroke(up, 0.9, 1.9, ink + "0.95)");
+    stroke(up, 0.8, 1.6, ink + "0.95)");
     stroke([[outer[0], outer[1]], [outer[0] + 0.0028 * s, outer[1] + 0.0016]], 1.6, 0.5, ink + "0.9)");
     stroke(curve([inner[0] + 0.001 * s, inner[1] + 0.006], [ex, ey + 0.0152], [outer[0] - 0.001 * s, outer[1] + 0.0058], 10), 0.5, 0.8, ink + "0.55)");
     // lower lid
@@ -124,7 +124,7 @@ export function faceTexture(look = {}) {
     if (age > 0.4) for (let k = 0; k < 3; k++) stroke([[outer[0] + 0.004 * s, outer[1] + 0.002 - k * 0.003], [outer[0] + 0.011 * s, outer[1] + 0.004 - k * 0.0048]], 0.45, 0.2, ink + `${0.2 + age * 0.25})`);
     // brows
     if (look.brows !== "none") {
-      const bw = (look.brows === "bushy" ? 3.4 : fem ? 1.6 : 2.6) * (0.85 + 0.3 * (f.brow - 1) + 0.15);
+      const bw = (look.brows === "bushy" ? 3.8 : fem ? 1.7 : 3.0) * (0.85 + 0.3 * (f.brow - 1) + 0.15);
       const b0 = [0.011 * s * W, 0.027], b1 = [0.03 * s * W, 0.0345 + (fem ? 0.002 : 0)], b2 = [0.049 * s * W, 0.0305];
       const pts = curve(b0, b1, b2, 12);
       stroke(pts, bw, bw * 0.45, col(browC, 0.92));
@@ -134,7 +134,7 @@ export function faceTexture(look = {}) {
       }
     }
     // cheekbone shadow hatching (comic style)
-    for (let k = 0; k < 4; k++) stroke([[0.046 * s * W - k * 0.002 * s, -0.026 - k * 0.004], [0.056 * s * W - k * 0.002 * s, -0.015 - k * 0.004]], 0.5, 0.25, ink + "0.2)");
+    for (let k = 0; k < 4; k++) stroke([[0.046 * s * W - k * 0.002 * s, -0.026 - k * 0.004], [0.056 * s * W - k * 0.002 * s, -0.015 - k * 0.004]], 0.5, 0.25, ink + `${0.06 + 0.12 * age})`);
   }
 
   // ---- nose

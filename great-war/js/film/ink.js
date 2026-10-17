@@ -137,10 +137,11 @@ vec2 inkPattern(vec2 uv) {
   // rough plaster / earth: tone only
   r.y = 0.85 + 0.3 * inkNoise(vec3(uv * 3.0, 1.0));
 #elif INK_PATTERN == 8
-  // hair / fur strands: fine wavy lines
-  float v = vInkObj.x * 260.0 + sin(vInkObj.z * 35.0 + vInkObj.y * 20.0) * 1.6 + inkNoise(vInkObj * 30.0) * 2.4;
-  r.x = lineAA(fract(v) - 0.5, 0.09) * (0.35 + 0.35 * inkNoise(vInkObj * 60.0));
-  r.y = 0.8 + 0.4 * inkNoise(vec3(uv * 45.0, 3.0));
+  // hair: strands combed back over the skull (lines of equal angle round the front-back axis)
+  float ha = atan(vInkObj.x, vInkObj.y + 0.03);
+  float v = ha * 34.0 + sin(vInkObj.z * 38.0 + ha * 3.0) * 0.45 + inkNoise(vInkObj * 40.0) * 1.1;
+  r.x = lineAA(fract(v) - 0.5, 0.08) * (0.22 + 0.3 * inkNoise(vInkObj * 70.0));
+  r.y = 0.82 + 0.3 * inkNoise(vec3(ha * 9.0, vInkObj.z * 30.0, 3.0));
 #elif INK_PATTERN == 9
   // astrakhan fur: tight curls
   vec2 cp = uv * 70.0;
@@ -152,8 +153,14 @@ vec2 inkPattern(vec2 uv) {
     float d = abs(length(cp - ci - c) - 0.32 - 0.08 * pHash(ci + o + 3.1));
     best = min(best, d);
   }
-  r.x = (1.0 - smoothstep(0.06, 0.16, best)) * 0.85;
-  r.y = 0.85 + 0.3 * inkNoise(vec3(uv * 40.0, 2.0));
+  r.x = (1.0 - smoothstep(0.05, 0.15, best)) * 0.5;
+  r.y = 0.86 + 0.24 * inkNoise(vec3(uv * 40.0, 2.0));
+#elif INK_PATTERN == 10
+  // beard and moustache: strands falling downward (lines of equal angle round the vertical)
+  float ba = atan(vInkObj.x, vInkObj.z + 0.02);
+  float v = ba * 46.0 + sin(vInkObj.y * 60.0) * 0.35 + inkNoise(vInkObj * 50.0) * 1.0;
+  r.x = lineAA(fract(v) - 0.5, 0.09) * (0.25 + 0.3 * inkNoise(vInkObj * 80.0));
+  r.y = 0.84 + 0.28 * inkNoise(vec3(ba * 12.0, vInkObj.y * 40.0, 5.0));
 #endif
   return r;
 }
@@ -251,7 +258,7 @@ export function inkMaterial(opts = {}) {
     opacity: opts.opacity ?? 1,
     vertexColors: opts.vertexColors ?? false,
   });
-  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8, curl: 9 }[opts.pattern] ?? 0;
+  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8, curl: 9, beard: 10 }[opts.pattern] ?? 0;
   m.defines = { INK_PATTERN: pat, INK_FACE: opts.faceMap ? 1 : 0 };
   const matU = {
     uPatScale: { value: opts.patScale ?? 1 },

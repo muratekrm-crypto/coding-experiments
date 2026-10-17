@@ -110,7 +110,9 @@ function sculpt(p) {
     for (const bs of bust) d = smin(d, bs(x, y, z), 0.03);
     return d;
   };
-  const neck = capsule([0, neckY - 0.03, -0.01], [0, neckY + 0.13, 0.012], 0.058 - 0.01 * fem);
+  // the neck tapers up to the skull base, set back under it: the jaw and the back of the skull
+  // stand clear of it (the head adds its own nape)
+  const neck = capsule([0, neckY - 0.03, -0.012], [0, neckY + 0.088, 0.002], 0.06 - 0.01 * fem, 0.051 - 0.008 * fem);
 
   // --- limbs (bone-local: the limb runs down -Y from its joint)
   const L = [0, 0, 0];

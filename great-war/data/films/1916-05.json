@@ -59,6 +59,10 @@
    "right": "hat",
    "face": {
     "age": 1
+   },
+   "role": {
+    "en": "French Ambassador in London",
+    "tr": "Fransa’nın Londra Büyükelçisi"
    }
   },
   "beatty": {

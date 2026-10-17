@@ -56,6 +56,14 @@
    "face": {
     "age": 0,
     "jaw": 1.05
+   },
+   "role": {
+    "en": "Lieutenant, Württemberg Mountain Battalion",
+    "tr": "Üsteğmen · Württemberg Dağ Taburu"
+   },
+   "aka": {
+    "en": "later Field Marshal",
+    "tr": "sonradan mareşal"
    }
   },
   "cadorna": {

@@ -27,7 +27,11 @@
     "width": 0.88,
     "age": 0.55
    },
-   "right": "paper"
+   "right": "paper",
+   "role": {
+    "en": "Pope",
+    "tr": "Papa"
+   }
   },
   "telegraphist": {
    "ref": "telegraphist"
@@ -88,6 +92,10 @@
    "hairColor": "#6a4a30",
    "face": {
     "age": 0.05
+   },
+   "role": {
+    "en": "2nd Battalion, Gordon Highlanders",
+    "tr": "2. Gordon Highlanders Taburu"
    }
   },
   "miles": {
@@ -107,7 +115,11 @@
    "mustache": "toothbrush",
    "hairColor": "#4a3a2a",
    "right": "pen",
-   "left": "paper"
+   "left": "paper",
+   "role": {
+    "en": "King’s Shropshire Light Infantry",
+    "tr": "King’s Shropshire Hafif Piyade Alayı"
+   }
   },
   "chaplain": {
    "name": {

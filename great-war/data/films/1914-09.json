@@ -30,6 +30,10 @@
     "age": 0.65,
     "width": 1.08,
     "jaw": 1.06
+   },
+   "role": {
+    "en": "Commander-in-Chief, British Expeditionary Force",
+    "tr": "İngiliz Seferî Kuvvetleri Başkomutanı"
    }
   },
   "spears": {
@@ -54,6 +58,10 @@
    "face": {
     "age": 0.1,
     "long": 1.04
+   },
+   "role": {
+    "en": "British liaison officer with the French",
+    "tr": "Fransızlar yanında İngiliz irtibat subayı"
    }
   },
   "hentsch": {
@@ -80,6 +88,10 @@
     "long": 1.08,
     "width": 0.92,
     "age": 0.35
+   },
+   "role": {
+    "en": "Staff officer sent by the Supreme Command",
+    "tr": "Başkomutanlığın gönderdiği kurmay subay"
    }
   },
   "bulow": {
@@ -106,6 +118,10 @@
     "width": 1.1,
     "jaw": 1.1,
     "age": 0.85
+   },
+   "role": {
+    "en": "Commander, German Second Army",
+    "tr": "Alman 2. Ordusu Komutanı"
    }
   },
   "staff": {

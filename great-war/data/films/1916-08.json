@@ -36,6 +36,10 @@
     "width": 0.9,
     "jaw": 0.95,
     "age": 0.45
+   },
+   "role": {
+    "en": "King of Romania",
+    "tr": "Romanya Kralı"
    }
   },
   "bratianu": {
@@ -60,6 +64,10 @@
    "face": {
     "width": 1.05,
     "age": 0.45
+   },
+   "role": {
+    "en": "Prime Minister of Romania",
+    "tr": "Romanya Başbakanı"
    }
   },
   "minister": {

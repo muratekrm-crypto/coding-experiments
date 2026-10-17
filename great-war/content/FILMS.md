@@ -105,7 +105,7 @@ cheek, nose, noseW, hook, lips, sock, long, width, age }` (1 = average; age 0–
 pickelhaube, stahlhelm, brodie, adrian, kepi, peaked, kalpak, papakha, fez, kabalak, top,
 bowler, homburg, boater, flatcap, slouch, lemonsqueezer (New Zealand), wolseley (sun helmet: Mesopotamia, Egypt, Palestine), sailor, turban, keffiyeh, nurse, womanhat, pilot
 (+ `hatColor`, `hatTilt`, `hatBadge`). Hands: `right` / `left`: rifle, pen, paper, document,
-cane, sword, binoculars, pistol, flag, hat, shell, lamp.
+cane, sword, binoculars, pistol, flag, hat, shell, lamp, cigar.
 
 **Casting directory** (`data/films/_casting.json`): use `{ "ref": "<key>" }` for recurring
 figures so they look the same in every film (enver, talat, cemal, kemal, liman, mehmed5,
@@ -121,6 +121,20 @@ soldier-german, soldier-french-1914, soldier-french, soldier-russian, soldier-au
 soldier-italian, soldier-american, soldier-serbian, arab-irregular, sailor-rn, sailor-ottoman,
 officer-navy, diplomat, clerk, telegraphist, nurse, woman, civilian, worker, imam). If a figure
 you need is missing, define the look in your film's cast (and mention it in your report).
+
+**Name cards.** A historical figure is named on screen (name, office or rank at the time, and
+for a few a "later" name: *later Atatürk*, *later İsmet İnönü*) the first time they act in a
+film. Directory figures carry dated `roles`, so the card is right for the film's month (Talat
+Bey until 1917, Talat Pasha after); the prologue and epilogue span years, so give those films'
+figures a `role` in the cast. A figure you define yourself gets a card only if you give it a
+`role: { "en": …, "tr": … }` (and optionally `aka`); generic people (a sentry, a clerk) get
+none. If you rename a directory figure in your cast (`"name"`), give it a `role` too. To choose
+where cards appear, list them on a shot: `"names": ["kemal"]` or
+`"names": [{ "id": "ismet", "t": 1.0, "d": 3.4, "role": { … } }]` (listing a figure anywhere
+turns their automatic card off; a listed figure may be named again with a new role, and a
+listed `"name"` makes a group card). `"card": false` on a cast entry keeps a figure unnamed.
+Put the card where the figure is visible and recognisable (not a distant speck), and check
+with `node tools/cards.mjs <id>` and `tools/qa/cards.sh <id> <out.png>`.
 
 ## 3. Sets, props, effects
 
@@ -219,6 +233,8 @@ and arrows as the history says — check coordinates.
 ## 5. Quality control (do not skip)
 
 1. `node tools/validate-film.mjs data/films/<id>.json` — fix every error and the warnings.
+   `node tools/check-subs.mjs <id>` — every subtitle must come from the chapter's storyboard.
+   `node tools/cards.mjs <id>` — the name cards and any figure left without one.
 2. Render contact sheets (the server is at http://localhost:8765/; restart it with
    `node tools/serve.mjs 8765 &` from `great-war/` if needed). The machine is shared and slow:
    render small. One frame per shot at 60% of each shot:

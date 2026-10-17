@@ -35,7 +35,8 @@
   "souchonw": {
    "ref": "souchon",
    "hat": "fez",
-   "right": "pen"
+   "right": "pen",
+   "card": false
   },
   "sailor": {
    "ref": "sailor-ottoman",
@@ -70,7 +71,11 @@
    "face": {
     "age": 0.25
    },
-   "left": "document"
+   "left": "document",
+   "role": {
+    "en": "Minister of Finance",
+    "tr": "Maliye Nazırı"
+   }
   },
   "minister": {
    "ref": "diplomat",

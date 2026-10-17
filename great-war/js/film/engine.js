@@ -8,6 +8,7 @@ import { figureShapeRequests } from "./figures.js";
 import { buildShot } from "./director.js";
 import { crowdLooks } from "./crowd.js";
 import { loadGeo, filmUsesMaps } from "./maps.js";
+import { applyCasting, nameCards } from "./cast.js";
 
 // ---------------------------------------------------------------- shape workers
 class ShapeService {
@@ -67,15 +68,7 @@ export async function resolveCast(film) {
   const cast = film.cast || {};
   if (!Object.values(cast).some((c) => c && c.ref)) return film;
   castingP ||= fetch(new URL("../../data/films/_casting.json", import.meta.url)).then((r) => r.json()).catch(() => ({}));
-  const dir = await castingP;
-  const out = {};
-  for (const [id, c] of Object.entries(cast)) {
-    if (!c || !c.ref) { out[id] = c; continue; }
-    const { ref, ...over } = c;
-    const base = dir[ref] || {};
-    out[id] = { ...base, ...over, face: { ...(base.face || {}), ...(over.face || {}) } };
-  }
-  return { ...film, cast: out };
+  return applyCasting(film, await castingP);
 }
 export const shapes = new ShapeService(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1)));
 
@@ -121,6 +114,7 @@ export class FilmEngine {
     if (typeof document !== "undefined" && document.fonts?.load) {
       try { await Promise.all(["30px 'IM Fell English'", "italic 30px 'IM Fell English'", "30px 'Special Elite'", "30px 'Bodoni Moda'", "30px 'Source Serif 4'", "italic 30px 'Source Serif 4'"].map((f) => document.fonts.load(f))); } catch { /* fall back to system fonts */ }
     }
+    this.cards = nameCards(film);
     // pre-build every sculpted character used by the film
     const reqs = [];
     const looks = [];
@@ -157,14 +151,17 @@ export class FilmEngine {
     return shot;
   }
 
-  // Current subtitle cues, title card, for the UI layer.
+  // Current subtitle cues, title card and name cards, for the UI layer.
   cuesAt(t) {
     const i = this.shotIndexAt(t);
     const spec = this.film.shots[i];
     const local = t - this.starts[i];
     const subs = (spec.subs || []).filter((s) => local >= s.t && local <= s.t + s.d);
     const title = spec.title && local >= (spec.title.t ?? 0) && local <= (spec.title.t ?? 0) + (spec.title.d ?? 4) ? spec.title : null;
-    return { index: i, local, subs, title, spec };
+    const cast = this.film.cast || {};
+    const names = (this.cards || []).filter((c) => c.shot === i && local >= c.t0 && local <= c.t1)
+      .map((c) => ({ id: c.id, name: c.name || cast[c.id].name, role: c.role || cast[c.id].role, aka: c.name ? null : cast[c.id].aka }));
+    return { index: i, local, subs, title, names, spec };
   }
 
   fallbackShot(i) {

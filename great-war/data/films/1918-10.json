@@ -35,7 +35,11 @@
     "width": 1.05,
     "age": 0.5
    },
-   "hatColor": "#7a1c1c"
+   "hatColor": "#7a1c1c",
+   "role": {
+    "en": "Undersecretary for Foreign Affairs",
+    "tr": "Hariciye Müsteşarı"
+   }
   },
   "sadullah": {
    "name": {
@@ -56,6 +60,10 @@
    "hairColor": "#2a2018",
    "face": {
     "age": 0.3
+   },
+   "role": {
+    "en": "General Staff officer",
+    "tr": "Erkân-ı Harbiye subayı"
    }
   },
   "calthorpe": {

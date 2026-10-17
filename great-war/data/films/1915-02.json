@@ -4,7 +4,7 @@
   "poster": 27.5,
   "cast": {
     "cemal": {"ref": "cemal", "skirt": "greatcoat", "coat": "#4e4a3e"},
-    "kress": {"name": {"en": "Kress von Kressenstein", "tr": "Kress von Kressenstein"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "strap": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#4a4844", "mustache": "toothbrush", "hair": "short", "hairColor": "#8a7a6a", "build": 0.9, "height": 1.8, "face": {"long": 1.08, "age": 0.3}},
+    "kress": {"role": {"en": "Chief of staff of the canal expedition", "tr": "Kanal Harekâtı’nın kurmay başkanı"}, "name": {"en": "Kress von Kressenstein", "tr": "Kress von Kressenstein"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "strap": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#4a4844", "mustache": "toothbrush", "hair": "short", "hairColor": "#8a7a6a", "build": 0.9, "height": 1.8, "face": {"long": 1.08, "age": 0.3}},
     "asker": {"ref": "soldier-ottoman"},
     "asker2": {"ref": "soldier-ottoman", "mustache": "chevron", "face": {"age": 0.1}},
     "hamal": {"ref": "soldier-ottoman", "right": null, "mustache": "none", "face": {"age": 0.05}},

@@ -8,15 +8,15 @@
     "asker2": {"ref": "soldier-ottoman", "mustache": "chevron", "boots": "#6a5238", "puttees": "#6e6656", "face": {"age": 0.1}},
     "asker3": {"ref": "soldier-ottoman", "skirt": "greatcoat", "coat": "#6a6048", "mustache": "walrus", "boots": "#5a4630", "puttees": "#6e6656", "face": {"age": 0.6}},
     "subay": {"ref": "officer-ottoman", "skirt": "greatcoat", "coat": "#5e5a4e", "right": "cane", "mustache": "full"},
-    "ihsan": {"name": {"en": "İhsan Pasha", "tr": "İhsan Paşa"}, "coat": "#6a6450", "skirt": "greatcoat", "belt": true, "collar": "high", "collarColor": "#6a2a22", "epaulettes": true, "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#5a5852", "mustache": "full", "hairColor": "#3a3430", "gloves": "#3a3026", "build": 1.05, "face": {"age": 0.45}},
-    "serif": {"name": {"en": "Şerif Bey", "tr": "Şerif Bey"}, "coat": "#665f4c", "skirt": "greatcoat", "belt": true, "strap": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#3a3834", "mustache": "upturned", "hairColor": "#1c1612", "gloves": "#3a3026", "left": "document", "face": {"age": 0.25, "long": 1.05}},
+    "ihsan": {"role": {"en": "Commander, IX Corps", "tr": "9. Kolordu Komutanı"}, "name": {"en": "İhsan Pasha", "tr": "İhsan Paşa"}, "coat": "#6a6450", "skirt": "greatcoat", "belt": true, "collar": "high", "collarColor": "#6a2a22", "epaulettes": true, "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#5a5852", "mustache": "full", "hairColor": "#3a3430", "gloves": "#3a3026", "build": 1.05, "face": {"age": 0.45}},
+    "serif": {"role": {"en": "Chief of Staff, IX Corps", "tr": "9. Kolordu Kurmay Başkanı"}, "aka": {"en": "later Şerif İlden", "tr": "sonradan Şerif İlden"}, "name": {"en": "Şerif Bey", "tr": "Şerif Bey"}, "coat": "#665f4c", "skirt": "greatcoat", "belt": true, "strap": true, "collar": "high", "breeches": true, "tallBoots": true, "hat": "kalpak", "hatColor": "#3a3834", "mustache": "upturned", "hairColor": "#1c1612", "gloves": "#3a3026", "left": "document", "face": {"age": 0.25, "long": 1.05}},
     "rus": {"ref": "soldier-russian"},
     "nurse": {"ref": "nurse", "coat": "#3e3a36", "skirtColor": "#3e3a36"},
     "doktor": {"ref": "officer-ottoman", "name": {"en": "Army doctor", "tr": "Ordu doktoru"}, "glasses": true, "mustache": "full", "hairColor": "#3a3026", "face": {"age": 0.4}},
     "asquith": {"ref": "asquith"},
     "churchill": {"ref": "churchill"},
     "kitchener": {"ref": "kitchener"},
-    "grey": {"ref": "grey"},
+    "grey": {"card": false, "ref": "grey"},
     "hankey": {"ref": "clerk", "name": {"en": "Secretary of the War Council", "tr": "Savaş Konseyi sekreteri"}, "mustache": "full"}
   },
   "sources": [

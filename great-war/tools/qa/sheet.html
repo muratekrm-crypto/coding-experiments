@@ -9,7 +9,13 @@ html,body{margin:0;background:#111;color:#ddd;font:11px monospace}
 .cap b{display:block;font:600 9px/1.4 'Source Serif 4',serif;letter-spacing:.18em;text-transform:uppercase;color:#c9a24e}
 .ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 6%;font:500 var(--ttlfs,30px)/1 'Bodoni Moda',serif;letter-spacing:.12em;text-transform:uppercase;color:#efe7d6;text-shadow:0 2px 12px #000}
 .ttl i{font:italic 13px 'Source Serif 4',serif;letter-spacing:0;color:#d8c9a4;margin-top:6px}
-.tag{position:absolute;left:4px;top:3px;color:#8f8;text-shadow:0 0 3px #000}
+.tag{position:absolute;right:4px;top:3px;color:#8f8;text-shadow:0 0 3px #000}
+.nms{position:absolute;left:4%;top:8%;max-width:46%;display:flex;flex-direction:column;gap:.8em}
+.nm{text-shadow:0 1px 2px #000,0 0 8px #000;padding:.7em 2.2em .8em 1em;margin:-.7em 0 0 -1em;background:radial-gradient(130% 120% at 0% 40%,rgba(4,4,3,.66) 0%,rgba(4,4,3,.42) 42%,rgba(4,4,3,0) 78%)}
+.nm::before{content:"";display:block;width:2.6em;height:1px;background:#d9b25c;margin-bottom:.6em}
+.nm b{display:block;font:500 var(--nmfs,14px)/1.1 'Bodoni Moda',serif;letter-spacing:.14em;text-transform:uppercase;color:#f4ecda}
+.nm i{display:block;font:italic var(--nrfs,11px)/1.35 'Source Serif 4',serif;color:#dccca6;margin-top:.4em}
+.nm u{display:block;text-decoration:none;font:600 var(--nafs,8px)/1.6 'Source Serif 4',serif;letter-spacing:.2em;text-transform:uppercase;color:#d9b25c;margin-top:.3em}
 </style>
 <div id="grid"></div>
 <canvas id="gl" style="display:none"></canvas>
@@ -23,6 +29,11 @@ grid.style.gridTemplateColumns = `repeat(${cols}, ${W}px)`;
 // subtitles at the size the player uses relative to the frame (about 2.6% of the width)
 document.documentElement.style.setProperty("--capfs", Math.max(9, Math.round(W * 0.026)) + "px");
 document.documentElement.style.setProperty("--ttlfs", Math.max(12, Math.round(W * 0.05)) + "px");
+// name cards at the player's sizes (about 1.7%, 1.2% and 0.85% of the frame's width)
+document.documentElement.style.setProperty("--nmfs", Math.max(9, Math.round(W * 0.017)) + "px");
+document.documentElement.style.setProperty("--nrfs", Math.max(8, Math.round(W * 0.012)) + "px");
+document.documentElement.style.setProperty("--nafs", Math.max(7, Math.round(W * 0.0085)) + "px");
+document.documentElement.lang = lang;
 const eng = new FilmEngine(document.getElementById("gl"), { lang, preserve: true });
 eng.setSize(W, H);
 const film = await (await fetch(`../../data/films/${id}.json?${Date.now()}`)).json();
@@ -45,6 +56,11 @@ for (const t of times) {
     const d = document.createElement("div"); d.className = "cap";
     d.innerHTML = cues.subs.map((s) => `${s.who && s.who !== "narrator" && s.who !== "caption" ? `<b>${(eng.film.cast?.[s.who]?.name?.[lang]) || s.who}</b>` : ""}${String(s[lang]).replace(/\*([^*]+)\*/g, "<em>$1</em>")}`).join("<br>");
     cell.appendChild(d);
+  }
+  if (cues.names?.length) {
+    const box = document.createElement("div"); box.className = "nms";
+    box.innerHTML = cues.names.map((n) => `<div class="nm"><b>${n.name?.[lang] ?? n.id}</b>${n.role ? `<i>${n.role[lang]}</i>` : ""}${n.aka ? `<u>${n.aka[lang]}</u>` : ""}</div>`).join("");
+    cell.appendChild(box);
   }
   if (cues.title) { const d = document.createElement("div"); d.className = "ttl"; d.innerHTML = `${cues.title[lang]}${cues.title.sub ? `<i>${cues.title.sub[lang]}</i>` : ""}`; cell.appendChild(d); }
   const tag = document.createElement("div"); tag.className = "tag"; tag.textContent = `t=${t} shot ${cues.index}`; cell.appendChild(tag);

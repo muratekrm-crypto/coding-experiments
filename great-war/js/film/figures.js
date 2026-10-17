@@ -20,8 +20,9 @@ const cloth = (c) => m("cloth" + c, { color: c, roughness: 0.95, side: THREE.Dou
 const clothF = (c, o = {}) => m("clothF" + c + JSON.stringify(o), { color: c, roughness: 0.95, poster: 1.6, ...o });
 const leather = (c) => m("leather" + c, { color: c, roughness: 0.5, metalness: 0.05 });
 const metal = (c) => m("metal" + c, { color: c, roughness: 0.3, metalness: 0.75 });
-const skinMat = (c) => m("skin" + c, { color: c, roughness: 0.8, hatch: 1.3, lineW: 0.28, poster: 2.2 });
+const skinMat = (c) => m("skin" + c, { color: c, roughness: 0.8, hatch: 1.3, lineW: 0.28, poster: 1.7 });
 const hairMat = (c) => m("hair" + c, { color: c, roughness: 0.55, hatch: 2.2, pattern: "hair", lineW: 0.5 });
+const beardMat = (c) => m("beard" + c, { color: c, roughness: 0.6, hatch: 2.2, pattern: "beard", lineW: 0.5 });
 
 // ---------------------------------------------------------------- geometry
 const geoCache = new Map();
@@ -355,7 +356,7 @@ export const POSES = {
 // ---------------------------------------------------------------- character presets
 // Colours
 export const C = {
-  skin: 0xb49a88, skinDark: 0x8e6a50, skinOlive: 0xb08a6c,
+  skin: 0xac8f7c, skinDark: 0x8e6a50, skinOlive: 0xb08a6c,
   fieldgrey: 0x5f6358, khaki: 0x6f6446, ottoman: 0x75694a, horizon: 0x6f8194, frenchblue: 0x2b3450, red: 0x7b1e1e,
   austria: 0x7d8790, russian: 0x6d6a4c, usod: 0x5d5a3c, navy: 0x1b2230, black: 0x141416, dark: 0x24252a, white: 0xd8d4c8,
   cream: 0xd8ceb6, brown: 0x4a3526, grey: 0x55575a, gold: 0xb08a3a, steel: 0x6a6e72,
@@ -542,12 +543,12 @@ export class Figure {
     const HO = [0, 0.07, 0.012];   // head-space origin (eye level) relative to the head bone
     const ftex = s.drawnFace === false ? null : faceTexture({ ...s, face });
     const skinC = s.skin ?? C.skin;
-    const faceMat = ftex ? m("face" + skinC + ftex.uuid, { color: skinC, roughness: 0.8, hatch: 1.3, lineW: 0.28, faceMap: ftex, poster: 2.2 }) : skin;
+    const faceMat = ftex ? m("face" + skinC + ftex.uuid, { color: skinC, roughness: 0.8, hatch: 1.3, lineW: 0.28, faceMap: ftex, poster: 1.7 }) : skin;
     this.headMesh = this.add("head", A.headGeometry(face), faceMat, HO);
-    const hg = A.hairGeometry(s.hair ?? "short", face);
+    const hg = A.hairGeometry(...hairArgs(s, face));
     if (hg) this.add("head", hg, hair, HO);
     const fh = A.facialHairGeometry(s.mustache ?? "none", s.beard ?? "none", face);
-    if (fh) this.add("head", fh, hairMat(s.beardColor ?? hairC), HO);
+    if (fh) this.add("head", fh, beardMat(s.beardColor ?? hairC), HO);
     const W = face.width ?? 1;
     if (!ftex) {
       const irisM = m("iris", { color: 0x141210, roughness: 0.15, hatch: 0, ink: 0 });
@@ -566,10 +567,9 @@ export class Figure {
         const hatDefaults = { pickelhaube: 0x121214, stahlhelm: 0x53574f, brodie: 0x575a4a, adrian: 0x6f7d8c, kepi: 0x7a1e22, peaked: coatC, kalpak: 0x3a3632, papakha: 0x3a3430, fez: 0x8a1f22, kabalak: 0x7d704f, top: 0x121214, bowler: 0x17161a, homburg: 0x24252a, boater: 0xc8b98e, flatcap: 0x3a3730, slouch: 0x6b5d45, lemonsqueezer: 0x6e6248, wolseley: 0xa89a78, sunhelmet: 0xa89a78, sailor: 0xdddad2, turban: 0xd9d2c0, keffiyeh: 0xd8d0bd, nurse: 0xe4e0d8, womanhat: 0xe0dccf, pilot: 0x3b2a1e };
         const hc = s.hatColor ?? hatDefaults[s.hat] ?? 0x333333;
         const hm = ["pickelhaube", "stahlhelm", "brodie", "adrian"].includes(s.hat) ? m("helm" + hc, { color: hc, roughness: 0.42, metalness: 0.45 })
-          : ["kalpak", "papakha"].includes(s.hat) ? m("hatfur2" + hc, { color: hc, roughness: 0.85, hatch: 2.0, pattern: "curl", patScale: 1, lineW: 0.6, poster: 1.6 })
+          : ["kalpak", "papakha"].includes(s.hat) ? m("hatfur3" + hc, { color: hc, roughness: 0.9, hatch: 2.0, pattern: "curl", patScale: 2.2, lineW: 0.6, poster: 1.4 })
           : s.hat === "top" ? m("silk" + hc, { color: hc, roughness: 0.35 }) : cloth(hc);
-        // y of the hat's base plane in head space
-        const seat = { pickelhaube: 0.046, stahlhelm: 0.058, brodie: 0.048, adrian: 0.056, kepi: 0.052, peaked: 0.052, kalpak: 0.05, papakha: 0.05, fez: 0.058, kabalak: 0.052, top: 0.064, bowler: 0.06, homburg: 0.06, boater: 0.07, flatcap: 0.06, slouch: 0.062, lemonsqueezer: 0.062, wolseley: 0.05, sunhelmet: 0.05, sailor: 0.075, turban: 0.05, keffiyeh: 0.056, nurse: 0.06, womanhat: 0.085, pilot: 0.025 }[s.hat] ?? 0.06;
+        const seat = hatSeat(s.hat);
         const sc = { pickelhaube: 0.9, stahlhelm: 0.93, brodie: 0.95, adrian: 0.92, kepi: 0.88, peaked: 0.9, kalpak: 0.9, papakha: 0.86, fez: 0.82, kabalak: 0.86, top: 0.86, bowler: 0.86, homburg: 0.86, boater: 0.86, flatcap: 0.86, slouch: 0.9, lemonsqueezer: 0.9, wolseley: 0.9, sunhelmet: 0.9, sailor: 0.82, turban: 0.86, keffiyeh: 0.84, nurse: 0.84, womanhat: 0.86, pilot: 0.88 }[s.hat] ?? 0.86;
         this.hat = this.add("head", hg2, hm, [HO[0], HO[1] + seat, HO[2] - 0.014], [s.hatTilt ?? -4, 0, 0], [sc, sc, sc]);
         if (s.hat === "pickelhaube" && s.hatColor == null) this.add("head", ellipsoid(0.026, 0.03, 0.007, 10, 8), metal(C.gold), [0, HO[1] + seat + 0.06, HO[2] + 0.078], [-24, 0, 0]);
@@ -633,6 +633,13 @@ function handProp(kind) {
       break;
     }
     case "pen": { const p = new THREE.CylinderGeometry(0.004, 0.003, 0.14, 8); p.rotateX(Math.PI / 2.4); g.add(new THREE.Mesh(p, m("pen", { color: 0x111111, roughness: 0.3 }))); break; }
+    case "cigar": {
+      // held between the fingers, pointing forward; the lit end glows faintly
+      const c = new THREE.CylinderGeometry(0.0085, 0.0075, 0.13, 10); c.rotateX(Math.PI / 2); c.translate(0.0, 0.02, 0.06);
+      const tip = new THREE.CylinderGeometry(0.0076, 0.0076, 0.008, 10); tip.rotateX(Math.PI / 2); tip.translate(0.0, 0.02, 0.129);
+      g.add(new THREE.Mesh(c, m("cigar", { color: 0x5a3a22, roughness: 0.8, hatch: 1.2 })), new THREE.Mesh(tip, m("ember", { color: 0x3a2a22, emissive: 0xff6a2a, emissiveIntensity: 0.9, hatch: 0, ink: 0 })));
+      break;
+    }
     case "paper": case "document": { const p = new THREE.PlaneGeometry(0.21, 0.29); p.translate(0, -0.1, 0.02); const mesh = new THREE.Mesh(p, m("paper2s", { color: 0xe6dfcc, roughness: 0.9, hatch: 0.6, side: THREE.DoubleSide })); mesh.rotation.x = -0.3; g.add(mesh); break; }
     case "cane": { const c = new THREE.CylinderGeometry(0.01, 0.01, 0.9, 8); c.translate(0, -0.45, 0); g.add(new THREE.Mesh(c, wood)); break; }
     case "sword": { const s = box(0.012, 0.8, 0.003); s.translate(0, 0.45, 0); g.add(new THREE.Mesh(s, steel)); break; }
@@ -648,6 +655,15 @@ function handProp(kind) {
 }
 export { handProp };
 
+// y of a hat's base plane in head space (eye level = 0)
+const HAT_SEAT = { pickelhaube: 0.046, stahlhelm: 0.058, brodie: 0.048, adrian: 0.056, kepi: 0.052, peaked: 0.052, kalpak: 0.05, papakha: 0.05, fez: 0.058, kabalak: 0.052, top: 0.064, bowler: 0.06, homburg: 0.06, boater: 0.07, flatcap: 0.06, slouch: 0.062, lemonsqueezer: 0.062, wolseley: 0.05, sunhelmet: 0.05, sailor: 0.075, turban: 0.05, keffiyeh: 0.056, nurse: 0.06, womanhat: 0.085, pilot: 0.025 };
+const hatSeat = (hat) => HAT_SEAT[hat] ?? 0.06;
+// hair under a hat is cut off above the hat's seat (no fringe or quiff poking through)
+function hairArgs(s, face) {
+  const hat = s.hat && s.hat !== "none" && s.hat !== "nurse" ? s.hat : null;
+  return [s.hair ?? "short", hat ? { ...face, under: hatSeat(hat) } : face];
+}
+
 // hand detail by figure level of detail: hero, crowd (lod 3-4), distant crowd (lod 5)
 function handLod(s) { const l = s.lod ?? 1; return l >= 5 ? 5 : l >= 3 ? 3 : 1; }
 
@@ -660,7 +676,7 @@ export function figureShapeRequests(s = {}) {
   return [
     ...body,
     ["headGeometry", [face]],
-    ["hairGeometry", [s.hair ?? "short", face]],
+    ["hairGeometry", hairArgs(s, face)],
     ["facialHairGeometry", [s.mustache ?? "none", s.beard ?? "none", face]],
     ["chestGeometry", [b, fem]],
     ["abdomenGeometry", [b, fem, s.belly ?? 0]],

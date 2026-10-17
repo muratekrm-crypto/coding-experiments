@@ -105,6 +105,10 @@
     "age": 0.7,
     "long": 1.08,
     "nose": 1.12
+   },
+   "role": {
+    "en": "US Ambassador in London",
+    "tr": "ABD’nin Londra Büyükelçisi"
    }
   },
   "wilson": {

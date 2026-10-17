@@ -30,6 +30,10 @@
    "face": {
     "age": 0.4,
     "width": 1.05
+   },
+   "role": {
+    "en": "Monarchist deputy in the Duma",
+    "tr": "Monarşist Duma milletvekili"
    }
   },
   "deputy": {
@@ -68,6 +72,10 @@
     "age": 0.05,
     "long": 1.08,
     "width": 0.9
+   },
+   "role": {
+    "en": "Prince, married to the Tsar’s niece",
+    "tr": "Çar’ın yeğeniyle evli prens"
    }
   },
   "rasputin": {
@@ -116,6 +124,10 @@
    "face": {
     "age": 0.45,
     "long": 1.06
+   },
+   "role": {
+    "en": "Empress of Russia",
+    "tr": "Rus İmparatoriçesi"
    }
   },
   "police": {

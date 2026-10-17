@@ -13,7 +13,7 @@ export class Player {
     this.subLang = this.lang;
     this.el = {
       title: $("#pTitle", root), sub: $("#pSub", root), close: $("#pClose", root), screen: $("#pScreen", root), canvas: $("#pCanvas", root),
-      card: $("#pCard", root), subs: $("#pSubs", root), loading: $("#pLoading", root), loadText: $("#pLoadText", root), meter: $("#pMeter", root),
+      card: $("#pCard", root), names: $("#pNames", root), subs: $("#pSubs", root), loading: $("#pLoading", root), loadText: $("#pLoadText", root), meter: $("#pMeter", root),
       end: $("#pEnd", root), play: $("#pPlay", root), restart: $("#pRestart", root), track: $("#pTrack", root), fill: $("#pFill", root),
       marks: $("#pMarks", root), time: $("#pTime", root), langBtn: $("#pLang", root), full: $("#pFull", root),
     };
@@ -105,6 +105,7 @@ export class Player {
     e.end.hidden = true;
     e.card.className = "p-title";
     e.card.innerHTML = "";
+    e.names.innerHTML = "";
     e.subs.innerHTML = "";
     e.loading.hidden = false;
     e.loading.innerHTML = `<div><span id="pLoadText">${esc(this.tt("pLoading"))}</span><div class="meter"><i id="pMeter"></i></div></div>`;
@@ -254,9 +255,10 @@ export class Player {
     if (!this.film) return;
     const c = this.engine.cuesAt(this.time);
     const L = this.subLang;
-    const key = `${L}|${c.index}|${c.subs.map((s) => s.t + s.who).join(",")}|${c.title ? "T" : ""}`;
+    const key = `${L}|${c.index}|${c.subs.map((s) => s.t + s.who).join(",")}|${c.title ? "T" : ""}|${c.names.map((n) => n.id).join(",")}`;
     if (key === this.subKey) return;
     this.subKey = key;
+    this.nameCards(c.names, L);
     const card = this.el.card;
     if (c.title) {
       card.innerHTML = `<h2>${esc(pick(c.title, L))}</h2>${c.title.sub ? `<p>${esc(pick(c.title.sub, L))}</p>` : ""}`;
@@ -271,6 +273,31 @@ export class Player {
       return `<span class="p-sub ${cls}">${name ? `<b>${esc(name)}</b>` : ""}${text}</span>`;
     }).join("<br>");
     requestAnimationFrame(() => { for (const el of this.el.subs.children) el.classList.add("on"); });
+  }
+
+  // Name cards fade in and out on their own, so a card leaving and the next arriving can overlap.
+  nameCards(list, L) {
+    const box = this.el.names;
+    box.lang = L;
+    const cur = new Map([...box.children].filter((el) => !el.dataset.out).map((el) => [el.dataset.id, el]));
+    for (const [id, el] of cur) {
+      if (list.some((n) => n.id === id)) continue;
+      el.dataset.out = "1";
+      el.classList.remove("on");
+      setTimeout(() => el.remove(), 900);
+    }
+    for (const n of list) {
+      let el = cur.get(n.id);
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "p-nm";
+        el.dataset.id = n.id;
+        box.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+      }
+      const h = `<span class="nm-n">${esc(pick(n.name, L))}</span>${n.role ? `<span class="nm-r">${esc(pick(n.role, L))}</span>` : ""}${n.aka ? `<span class="nm-a">${esc(pick(n.aka, L))}</span>` : ""}`;
+      if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+    }
   }
 
   showEnd() {

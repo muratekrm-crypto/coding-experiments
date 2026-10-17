@@ -7,7 +7,8 @@
  "poster": 12.8,
  "cast": {
   "petain": {
-   "ref": "petain"
+   "ref": "petain",
+   "card": false
   },
   "doumenc": {
    "name": {
@@ -29,6 +30,10 @@
    "face": {
     "age": 0.15,
     "long": 1.04
+   },
+   "role": {
+    "en": "Organiser of the motor convoys",
+    "tr": "Motorlu konvoyların düzenleyicisi"
    }
   },
   "driver": {
@@ -91,6 +96,10 @@
     "long": 1.08,
     "width": 0.9,
     "age": 0.45
+   },
+   "role": {
+    "en": "Writer, who named the ‘Sacred Way’",
+    "tr": "‘Kutsal Yol’ adını koyan yazar"
    }
   }
  },

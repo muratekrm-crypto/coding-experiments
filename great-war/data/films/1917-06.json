@@ -28,6 +28,10 @@
     "age": 0.4,
     "long": 1.05,
     "width": 0.94
+   },
+   "role": {
+    "en": "Chief of Staff, British Second Army",
+    "tr": "İngiliz 2. Ordusu Kurmay Başkanı"
    }
   },
   "gibbs": {
@@ -52,6 +56,10 @@
     "width": 0.9,
     "nose": 1.08,
     "age": 0.3
+   },
+   "role": {
+    "en": "War correspondent",
+    "tr": "Savaş muhabiri"
    }
   },
   "reporter": {

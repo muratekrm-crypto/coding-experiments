@@ -101,6 +101,10 @@
    "face": {
     "age": 0.45,
     "long": 1.04
+   },
+   "role": {
+    "en": "German Ambassador in Washington",
+    "tr": "Almanya’nın Washington Büyükelçisi"
    }
   },
   "lansing": {
@@ -121,6 +125,10 @@
    "face": {
     "age": 0.6,
     "width": 1.04
+   },
+   "role": {
+    "en": "US Secretary of State",
+    "tr": "ABD Dışişleri Bakanı"
    }
   }
  },

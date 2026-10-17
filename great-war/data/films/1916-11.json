@@ -32,6 +32,10 @@
    "face": {
     "age": 0,
     "long": 1.04
+   },
+   "role": {
+    "en": "Emperor at eighteen, December 1848",
+    "tr": "18 yaşında imparator, Aralık 1848"
    }
   },
   "dignitary": {
@@ -73,6 +77,10 @@
    "build": 0.85,
    "face": {
     "age": 0.1
+   },
+   "role": {
+    "en": "Wife of the heir, Archduke Karl",
+    "tr": "Veliaht Arşidük Karl’ın eşi"
    }
   },
   "otto": {
@@ -91,6 +99,10 @@
    "stubble": false,
    "face": {
     "age": 0
+   },
+   "role": {
+    "en": "Their son, aged four",
+    "tr": "Oğulları, dört yaşında"
    }
   },
   "doctor": {
@@ -131,7 +143,11 @@
    "face": {
     "age": 0.45
    },
-   "left": "lamp"
+   "left": "lamp",
+   "role": {
+    "en": "The Emperor’s valet",
+    "tr": "İmparatorun oda hizmetkârı"
+   }
   },
   "officer": {
    "name": {

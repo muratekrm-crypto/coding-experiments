@@ -1,0 +1,764 @@
+{
+ "id": "portraits",
+ "grade": "day",
+ "cast": {
+  "kemal": {
+   "ref": "kemal"
+  },
+  "ismet": {
+   "ref": "ismet"
+  },
+  "churchill": {
+   "ref": "churchill"
+  },
+  "lenin": {
+   "ref": "lenin"
+  },
+  "trotsky": {
+   "ref": "trotsky"
+  },
+  "enver": {
+   "ref": "enver"
+  },
+  "talat": {
+   "ref": "talat"
+  },
+  "cemal": {
+   "ref": "cemal"
+  },
+  "wilhelm": {
+   "ref": "wilhelm"
+  },
+  "clemenceau": {
+   "ref": "clemenceau"
+  },
+  "lloydgeorge": {
+   "ref": "lloydgeorge"
+  },
+  "wilson": {
+   "ref": "wilson"
+  },
+  "nicholas": {
+   "ref": "nicholas"
+  },
+  "rasputin": {
+   "ref": "rasputin"
+  },
+  "franzjoseph": {
+   "ref": "franzjoseph"
+  },
+  "foch": {
+   "ref": "foch"
+  },
+  "haig": {
+   "ref": "haig"
+  },
+  "hindenburg": {
+   "ref": "hindenburg"
+  },
+  "ludendorff": {
+   "ref": "ludendorff"
+  },
+  "lawrence": {
+   "ref": "lawrence"
+  },
+  "faisal": {
+   "ref": "faisal"
+  },
+  "kerensky": {
+   "ref": "kerensky"
+  },
+  "karabekir": {
+   "ref": "karabekir"
+  },
+  "vahdettin": {
+   "ref": "vahdettin"
+  },
+  "mehmed5": {
+   "ref": "mehmed5"
+  },
+  "allenby": {
+   "ref": "allenby"
+  },
+  "liman": {
+   "ref": "liman"
+  },
+  "fevzi": {
+   "ref": "fevzi"
+  }
+ },
+ "shots": [
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "kemal",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "ismet",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "churchill",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "lenin",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "trotsky",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "trotsky",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "enver",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "enver",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "talat",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "talat",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "cemal",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "cemal",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "wilhelm",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "wilhelm",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "clemenceau",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "clemenceau",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "lloydgeorge",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "lloydgeorge",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "wilson",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "wilson",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "nicholas",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "nicholas",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "rasputin",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "rasputin",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "franzjoseph",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "franzjoseph",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "foch",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "foch",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "haig",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "haig",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "hindenburg",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "hindenburg",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "ludendorff",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "ludendorff",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "lawrence",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "lawrence",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "faisal",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "faisal",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "kerensky",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "kerensky",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "karabekir",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "karabekir",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "vahdettin",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "vahdettin",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "mehmed5",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "mehmed5",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "allenby",
+    "angle": -25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "liman",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "liman",
+    "angle": 25,
+    "elev": 3
+   }
+  },
+  {
+   "dur": 2,
+   "set": {
+    "type": "studio"
+   },
+   "key": false,
+   "actors": [
+    {
+     "id": "fevzi",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "attention",
+     "lookAt": "camera"
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "fevzi",
+    "angle": -25,
+    "elev": 3
+   }
+  }
+ ]
+}

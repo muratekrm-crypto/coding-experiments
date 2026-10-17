@@ -32,6 +32,10 @@
    "face": {
     "age": 0.7,
     "width": 1.05
+   },
+   "role": {
+    "en": "Commander, Petrograd Military District",
+    "tr": "Petrograd Askerî Bölgesi Komutanı"
    }
   },
   "ruzsky": {
@@ -53,6 +57,10 @@
    "face": {
     "age": 0.75,
     "long": 1.06
+   },
+   "role": {
+    "en": "Commander, Northern Front",
+    "tr": "Kuzey Cephesi Komutanı"
    }
   },
   "guchkov": {
@@ -74,6 +82,10 @@
    "face": {
     "age": 0.5,
     "width": 1.06
+   },
+   "role": {
+    "en": "Duma leader sent to take the abdication",
+    "tr": "Feragatnameyi almaya gönderilen Duma üyesi"
    }
   },
   "shulgin": {
@@ -96,6 +108,10 @@
     "long": 1.12,
     "width": 0.9,
     "age": 0.3
+   },
+   "role": {
+    "en": "Duma deputy, sent with Guchkov",
+    "tr": "Guçkov’la gönderilen Duma milletvekili"
    }
   },
   "michael": {
@@ -117,6 +133,10 @@
    "face": {
     "age": 0.25,
     "long": 1.06
+   },
+   "role": {
+    "en": "Grand Duke, the Tsar’s brother",
+    "tr": "Çar’ın kardeşi, grandük"
    }
   },
   "rodzianko": {
@@ -139,6 +159,10 @@
    "face": {
     "width": 1.15,
     "age": 0.65
+   },
+   "role": {
+    "en": "President of the Duma",
+    "tr": "Duma Başkanı"
    }
   },
   "deputy": {

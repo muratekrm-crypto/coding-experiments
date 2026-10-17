@@ -42,6 +42,10 @@
     "long": 1.04,
     "brow": 1.1,
     "age": 0.5
+   },
+   "role": {
+    "en": "German Foreign Secretary",
+    "tr": "Alman Dışişleri Bakanı"
    }
   },
   "clerk": {
@@ -78,6 +82,10 @@
     "jaw": 1.15,
     "width": 1.08,
     "age": 0.6
+   },
+   "role": {
+    "en": "Allied commander at Salonika",
+    "tr": "Selanik’teki Müttefik komutanı"
    }
   },
   "frenchofficer": {
@@ -149,6 +157,10 @@
    "hairColor": "#6a6660",
    "face": {
     "age": 0.5
+   },
+   "role": {
+    "en": "Bulgarian army commander, armistice delegate",
+    "tr": "Bulgar ordu komutanı, ateşkes delegesi"
    }
   },
   "staffofficer": {

@@ -130,7 +130,12 @@
    "build": 0.95,
    "face": {
     "age": 1
-   }
+   },
+   "role": {
+    "en": "Chancellor of Germany",
+    "tr": "Alman Şansölyesi"
+   },
+   "card": false
   },
   "hintze": {
    "name": {
@@ -151,7 +156,12 @@
     "long": 1.04,
     "brow": 1.1,
     "age": 0.5
-   }
+   },
+   "role": {
+    "en": "German Foreign Secretary",
+    "tr": "Alman Dışişleri Bakanı"
+   },
+   "card": false
   }
  },
  "sources": [

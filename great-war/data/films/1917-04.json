@@ -30,6 +30,10 @@
    "face": {
     "age": 0.6,
     "width": 1.08
+   },
+   "role": {
+    "en": "Senator for Wisconsin",
+    "tr": "Wisconsin senatörü"
    }
   },
   "rankin": {
@@ -49,6 +53,10 @@
    "build": 0.88,
    "face": {
     "age": 0.2
+   },
+   "role": {
+    "en": "First woman elected to Congress",
+    "tr": "Kongre’ye seçilen ilk kadın"
    }
   },
   "member": {

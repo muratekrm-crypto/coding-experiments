@@ -29,6 +29,10 @@
     "long": 1.06,
     "width": 0.9,
     "nose": 1.1
+   },
+   "role": {
+    "en": "Pope",
+    "tr": "Papa"
    }
   },
   "gasparri": {
@@ -52,6 +56,10 @@
    "face": {
     "age": 0.7,
     "width": 1.15
+   },
+   "role": {
+    "en": "Cardinal Secretary of State",
+    "tr": "Kardinal, Vatikan Devlet Sekreteri"
    }
   },
   "diplomat": {
@@ -85,6 +93,10 @@
    "face": {
     "age": 0,
     "width": 0.93
+   },
+   "role": {
+    "en": "Second Lieutenant, 1/8th Royal Warwickshire Regiment",
+    "tr": "Teğmen · 1/8. Royal Warwickshire Alayı"
    }
   },
   "wilson": {

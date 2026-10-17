@@ -9,13 +9,27 @@
  "cast": {
   "clemenceau": {
    "ref": "clemenceau",
-   "hat": "none"
+   "hat": "none",
+   "role": {
+    "en": "Prime Minister of France",
+    "tr": "Fransa Başbakanı"
+   }
   },
   "wilson": {
-   "ref": "wilson"
+   "ref": "wilson",
+   "role": {
+    "en": "President of the United States",
+    "tr": "ABD Başkanı"
+   },
+   "card": false
   },
   "lloydgeorge": {
-   "ref": "lloydgeorge"
+   "ref": "lloydgeorge",
+   "role": {
+    "en": "Prime Minister of Britain",
+    "tr": "İngiltere Başbakanı"
+   },
+   "card": false
   },
   "nicolson": {
    "name": {
@@ -54,6 +68,10 @@
    "skin": "#d8c8b8",
    "face": {
     "age": 0.3
+   },
+   "role": {
+    "en": "German Foreign Minister",
+    "tr": "Alman Dışişleri Bakanı"
    }
   },
   "bell": {
@@ -75,6 +93,10 @@
    "build": 1.1,
    "face": {
     "age": 0.5
+   },
+   "role": {
+    "en": "German Minister of Transport",
+    "tr": "Alman Ulaştırma Bakanı"
    }
   },
   "frenchofficer": {
@@ -108,7 +130,15 @@
    "mustache": "full"
   },
   "kemal": {
-   "ref": "kemal"
+   "ref": "kemal",
+   "name": {
+    "en": "Mustafa Kemal Pasha",
+    "tr": "Mustafa Kemal Paşa"
+   },
+   "role": {
+    "en": "Inspector of the Ninth Army",
+    "tr": "9. Ordu Müfettişi"
+   }
   },
   "staff": {
    "ref": "officer-ottoman",
@@ -119,13 +149,25 @@
    "skirt": "greatcoat"
   },
   "fevzi": {
-   "ref": "fevzi"
+   "ref": "fevzi",
+   "role": {
+    "en": "Chief of the General Staff",
+    "tr": "Genelkurmay Başkanı"
+   }
   },
   "ismet": {
-   "ref": "ismet"
+   "ref": "ismet",
+   "role": {
+    "en": "Commander of the Western Front",
+    "tr": "Batı Cephesi Komutanı"
+   }
   },
   "venizelos": {
-   "ref": "venizelos"
+   "ref": "venizelos",
+   "role": {
+    "en": "Chief Greek delegate",
+    "tr": "Yunan heyetinin başkanı"
+   }
   },
   "rumbold": {
    "name": {
@@ -147,6 +189,10 @@
    "face": {
     "width": 1.08,
     "age": 0.5
+   },
+   "role": {
+    "en": "British delegate who signed for Britain",
+    "tr": "İngiltere adına imza atan delege"
    }
   },
   "delegate": {
@@ -416,6 +462,19 @@
      "who": "narrator",
      "en": "Five years to the day after Sarajevo, the victors gather in the hall where the German Empire was proclaimed in 1871.",
      "tr": "Saraybosna’dan tam beş yıl sonra galipler, 1871’de Alman İmparatorluğu’nun ilan edildiği salonda toplanıyor."
+    }
+   ],
+   "names": [
+    {
+     "id": "clemenceau",
+     "name": {
+      "en": "Clemenceau, Wilson, Lloyd George",
+      "tr": "Clemenceau, Wilson, Lloyd George"
+     },
+     "role": {
+      "en": "The leaders of France, the United States and Britain",
+      "tr": "Fransa, ABD ve İngiltere’nin liderleri"
+     }
     }
    ]
   },
@@ -1084,7 +1143,12 @@
     }
    ],
    "exposure": 0.6,
-   "fill": 0.1
+   "fill": 0.1,
+   "names": [
+    {
+     "id": "ismet"
+    }
+   ]
   },
   {
    "dur": 6.0,
@@ -1390,7 +1454,19 @@
     }
    ],
    "exposure": 1.2,
-   "fill": 0.35
+   "fill": 0.35,
+   "names": [
+    {
+     "id": "ismet",
+     "role": {
+      "en": "Chief Turkish delegate",
+      "tr": "Türk heyetinin başkanı"
+     }
+    },
+    {
+     "id": "venizelos"
+    }
+   ]
   },
   {
    "dur": 5.9,

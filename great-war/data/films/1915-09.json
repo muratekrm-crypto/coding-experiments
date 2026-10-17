@@ -30,6 +30,10 @@
     "long": 1.08,
     "jaw": 0.95,
     "age": 0.35
+   },
+   "role": {
+    "en": "Empress of Russia",
+    "tr": "Rus İmparatoriçesi"
    }
   },
   "nikolainik": {
@@ -61,6 +65,10 @@
    "face": {
     "age": 0.6,
     "width": 1.04
+   },
+   "role": {
+    "en": "Chief of Staff to the Tsar",
+    "tr": "Çar’ın kurmay başkanı"
    }
   },
   "boy": {

@@ -33,6 +33,10 @@
    "face": {
     "long": 1.05,
     "age": 0.75
+   },
+   "role": {
+    "en": "Commander, Wellington Battalion",
+    "tr": "Wellington Taburu Komutanı"
    }
   },
   "liman": {

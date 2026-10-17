@@ -24,6 +24,10 @@
    "hairColor": "#2a2018",
    "face": {
     "age": 0.45
+   },
+   "role": {
+    "en": "Ottoman governor of Jerusalem",
+    "tr": "Kudüs Mutasarrıfı"
    }
   },
   "husseini": {
@@ -43,6 +47,10 @@
    "face": {
     "age": 0.45,
     "width": 1.05
+   },
+   "role": {
+    "en": "Mayor of Jerusalem",
+    "tr": "Kudüs Belediye Başkanı"
    }
   },
   "police": {

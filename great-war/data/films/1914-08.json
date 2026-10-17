@@ -28,6 +28,10 @@
    "build": 1.05,
    "face": {
     "age": 0.45
+   },
+   "role": {
+    "en": "Editor of the Westminster Gazette, Grey’s friend",
+    "tr": "Westminster Gazette’nin editörü, Grey’in dostu"
    }
   },
   "souchon": {

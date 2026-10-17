@@ -36,8 +36,10 @@ load their data with `fetch`.)
 node tools/build.mjs                      # rebuild data/bundle after editing chapters or films
 node tools/validate-film.mjs data/films/1914-07.json   # check a film script
 node tools/check-subs.mjs                 # every film subtitle must come from its storyboard
+node tools/cards.mjs [id …]               # the name cards each film shows
 node tools/catalog.mjs                    # regenerate content/CATALOG.md
 node tools/posters.mjs [id …]             # render film posters (needs the server and Chromium)
 tools/qa/sheet.sh <id> <out.png>          # contact sheet of a film, one frame per shot
+tools/qa/cards.sh <id> <out.png>          # contact sheet of a film's name cards
 node tools/artifact.mjs                   # package the site for publishing (dist/)
 ```

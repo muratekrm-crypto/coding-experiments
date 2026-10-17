@@ -31,6 +31,10 @@
     "width": 1.06,
     "jaw": 1.05,
     "age": 0.35
+   },
+   "role": {
+    "en": "Minister of Justice, head of the Ottoman delegation",
+    "tr": "Adliye Nazırı, Osmanlı heyetinin başkanı"
    }
   },
   "chkhenkeli": {
@@ -52,6 +56,10 @@
    "face": {
     "long": 1.05,
     "age": 0.35
+   },
+   "role": {
+    "en": "Head of the Transcaucasian government",
+    "tr": "Maverayı Kafkasya hükümetinin başkanı"
    }
   },
   "lossow": {
@@ -74,6 +82,10 @@
    "face": {
     "jaw": 1.05,
     "age": 0.45
+   },
+   "role": {
+    "en": "German delegate at Batum",
+    "tr": "Batum’daki Alman delegesi"
    }
   },
   "ottdel": {
@@ -150,6 +162,10 @@
    "build": 1.05,
    "face": {
     "age": 0.6
+   },
+   "role": {
+    "en": "Armenian commander at Sardarabad",
+    "tr": "Serdarabad’da Ermeni komutan"
    }
   },
   "armsoldier": {
@@ -200,6 +216,10 @@
    "face": {
     "age": 0.55,
     "brow": 1.1
+   },
+   "role": {
+    "en": "Chairman of the Georgian National Council",
+    "tr": "Gürcü Millî Konseyi Başkanı"
    }
   },
   "member": {
@@ -236,6 +256,10 @@
    "face": {
     "brow": 1.1,
     "age": 0.1
+   },
+   "role": {
+    "en": "Chairman of the Azerbaijani National Council",
+    "tr": "Azerbaycan Millî Şurası Başkanı"
    }
   },
   "azmember": {
@@ -280,6 +304,14 @@
     "long": 1.05,
     "cheek": 1.1,
     "age": 0
+   },
+   "role": {
+    "en": "Commander, Army of Islam",
+    "tr": "Kafkas İslam Ordusu Komutanı"
+   },
+   "aka": {
+    "en": "later Nuri Killigil",
+    "tr": "sonradan Nuri Killigil"
    }
   },
   "volunteer": {

@@ -31,6 +31,10 @@
     "width": 1.06,
     "jaw": 1.05,
     "age": 0.35
+   },
+   "role": {
+    "en": "Minister of Justice, head of the Ottoman delegation",
+    "tr": "Adliye Nazırı, Osmanlı heyetinin başkanı"
    }
   },
   "vehib": {
@@ -59,6 +63,10 @@
     "long": 1.05,
     "jaw": 1.05,
     "age": 0.3
+   },
+   "role": {
+    "en": "Commander, Third Army",
+    "tr": "3. Ordu Komutanı"
    }
   },
   "chkhenkeli": {
@@ -79,7 +87,12 @@
    "face": {
     "long": 1.05,
     "age": 0.35
-   }
+   },
+   "role": {
+    "en": "Foreign Minister of Georgia",
+    "tr": "Gürcistan Dışişleri Bakanı"
+   },
+   "card": false
   },
   "delegate": {
    "name": {
@@ -193,6 +206,10 @@
    "face": {
     "long": 1.06,
     "age": 0.4
+   },
+   "role": {
+    "en": "Head of the German mission in Tiflis",
+    "tr": "Tiflis’teki Alman heyetinin başkanı"
    }
   },
   "nuri": {
@@ -221,6 +238,14 @@
     "long": 1.05,
     "cheek": 1.1,
     "age": 0
+   },
+   "role": {
+    "en": "Commander, Army of Islam",
+    "tr": "Kafkas İslam Ordusu Komutanı"
+   },
+   "aka": {
+    "en": "later Nuri Killigil",
+    "tr": "sonradan Nuri Killigil"
    }
   },
   "volunteer": {

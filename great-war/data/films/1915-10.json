@@ -34,6 +34,10 @@
     "cheek": 1.1,
     "jaw": 1.02,
     "age": 0.15
+   },
+   "role": {
+    "en": "Serbian battalion commander in Belgrade",
+    "tr": "Belgrad’da Sırp tabur komutanı"
    }
   },
   "serb": {
