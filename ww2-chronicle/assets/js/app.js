@@ -513,7 +513,9 @@
   // ------------------------------------------------------------------ CHARACTERS
   const peopleIndex = () => App.json('data/people/index.json');
   const lifeYears = (p) => `${(p.born || '').slice(0, 4)}–${(p.died || '').slice(0, 4)}`;
-  const portrait = (id, small) => `assets/img/people/${id}${small ? '_s' : ''}.jpg`;
+  // full plate (720 px), medium (432 px) for the large cards, small (288 px); the smaller ones are
+  // scaled down from the plate so the engraved lines do not shimmer in the browser's own scaling
+  const portrait = (id, size) => `assets/img/people/${id}${size === 'm' ? '_m' : size ? '_s' : ''}.jpg`;
   App.peopleIndex = peopleIndex;
   // films a person appears in: [{ch, scenes: [...]}] in chronicle order
   function filmGroups(p) {
@@ -528,7 +530,7 @@
   function personCard(p, L, big) {
     const c = p[L] || p.en;
     return `<a class="pcard${big ? ' big' : ''}" href="#p-${esc(p.id)}">
-      <img src="${portrait(p.id, !big)}" alt="${esc(t('portraitAlt')(c.name))}" loading="lazy" width="${big ? 720 : 288}" height="${big ? 900 : 360}">
+      <img src="${portrait(p.id, big ? 'm' : 's')}" alt="${esc(t('portraitAlt')(c.name))}" loading="lazy" width="${big ? 432 : 288}" height="${big ? 540 : 360}">
       <span class="pc-body"><span class="pc-name">${esc(c.name)}</span><span class="pc-dates mono">${lifeYears(p)}</span><span class="pc-role">${esc(c.role)}</span></span></a>`;
   }
   async function viewPeople() {
@@ -691,7 +693,7 @@
         'The Turkey page collects what could be documented of İlber Ortaylı’s public views on the war; no quotation is given unless its wording was found. For Celal Şengör, the geologist and public intellectual, his research on the North Anatolian Fault is used where the chronicle discusses the 1939–1944 earthquakes; his comments on the war itself could not be documented in this edition.',
       ]],
       ['The characters', [
-        'The Characters section was added in a later edition, when live web search was available again. Every quotation on a profile was checked against an online copy of the speech, letter, order or document it comes from; sources opened online during that research are marked “checked online”, and standard books cited from the historiography are marked “print”.',
+        'The Characters section was added in a later edition. Live web search was available again but rationed (about two hundred searches at a time, shared by all the researchers), and the tool for opening web pages did not work in this environment. The researchers therefore spent their searches above all on the exact wording of quotations. A source is marked “checked online” when a search showed the quoted words, or the fact it is cited for, on that specific page of an archive, library, museum, university or reputable newspaper. A second pass then went through every quotation that was still unconfirmed: those that could be traced were confirmed or corrected, and those that could not were removed or turned into plain narration, except for a few standard texts (famous speeches and orders) whose wording there is no reason to doubt, which keep the mark “print”. Standard books cited from the historiography are also marked “print”.',
         'The portraits are engravings made by the chronicle itself from the 3D models used in its films: likenesses built from proportions, hair, moustaches, glasses and hats, not photographs. The lists of film scenes on each profile are generated from the films, so a Play button opens the film at the moment that person appears.',
       ]],
     ],
@@ -714,7 +716,7 @@
         'Türkiye sayfası, İlber Ortaylı’nın savaş hakkındaki kamuya açık görüşlerinden belgelenebilenleri bir araya getirir; ifadesi bulunamayan hiçbir söz alıntı olarak verilmez. Jeolog ve kamusal aydın Celal Şengör’ün Kuzey Anadolu Fayı üzerine araştırmaları, kroniğin 1939–1944 depremlerini ele aldığı yerlerde kullanılmıştır; savaşın kendisine ilişkin yorumları bu baskıda belgelenemedi.',
       ]],
       ['Şahsiyetler', [
-        'Şahsiyetler bölümü, canlı web araması yeniden kullanılabildiğinde, daha sonraki bir baskıda eklendi. Profillerdeki her alıntı, geldiği konuşmanın, mektubun, emrin ya da belgenin çevrimiçi bir kopyasıyla karşılaştırıldı; bu araştırma sırasında çevrimiçi açılan kaynaklar “çevrimiçi doğrulandı”, tarih yazımından gösterilen standart kitaplar ise “basılı” olarak işaretlenmiştir.',
+        'Şahsiyetler bölümü daha sonraki bir baskıda eklendi. Canlı web araması yeniden kullanılabiliyordu ama sınırlıydı (bütün araştırmacıların paylaştığı, her seferinde iki yüz kadar arama) ve web sayfalarını açan araç bu ortamda çalışmadı. Bu yüzden araştırmacılar aramalarını her şeyden önce alıntıların tam ifadesine harcadı. Bir kaynak, bir arama alıntılanan sözleri ya da kaynak gösterildiği bilgiyi bir arşivin, kütüphanenin, müzenin, üniversitenin ya da saygın bir gazetenin o sayfasında gösterdiğinde “çevrimiçi doğrulandı” olarak işaretlenmiştir. Ardından ikinci bir tarama hâlâ doğrulanmamış her alıntıyı yeniden ele aldı: izi bulunabilenler doğrulandı ya da düzeltildi; bulunamayanlar çıkarıldı ya da düz anlatıma çevrildi. Yalnızca ifadesinden şüphe etmek için bir neden olmayan birkaç standart metin (ünlü konuşmalar ve emirler) “basılı” işaretiyle kaldı. Tarih yazımından gösterilen standart kitaplar da “basılı” olarak işaretlenmiştir.',
         'Portreler, kroniğin filmlerinde kullanılan 3B modellerden yine kroniğin kendisinin yaptığı gravürlerdir: oranlardan, saçtan, bıyıktan, gözlükten ve şapkadan kurulmuş benzetmelerdir, fotoğraf değildir. Her profildeki film sahneleri listesi doğrudan filmlerden üretilir; böylece Oynat düğmesi filmi o kişinin göründüğü anda açar.',
       ]],
     ],

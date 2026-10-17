@@ -1,0 +1,1584 @@
+{
+  "id": "stalin",
+  "featured": true,
+  "camp": "allies",
+  "born": "1878-12-18",
+  "died": "1953-03-05",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1939-11",
+    "1939-12",
+    "1940-03",
+    "1940-06",
+    "1940-08",
+    "1940-11",
+    "1941-04",
+    "1941-05",
+    "1941-06",
+    "1941-07",
+    "1941-08",
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-05",
+    "1942-07",
+    "1942-08",
+    "1942-11",
+    "1943-01",
+    "1943-02",
+    "1943-04",
+    "1943-07",
+    "1943-11",
+    "1943-12",
+    "1944-02",
+    "1944-05",
+    "1944-06",
+    "1944-08",
+    "1944-10",
+    "1944-11",
+    "1945-02",
+    "1945-03",
+    "1945-04",
+    "1945-05",
+    "1945-06",
+    "1945-07",
+    "1945-08",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "stalin-01",
+      "type": "speech",
+      "author": "J. V. Stalin",
+      "title": "The Tasks of Business Executives: Speech Delivered at the First All-Union Conference of Leading Personnel of Socialist Industry, 4 February 1931",
+      "publisher": "Marxists Internet Archive (from J. V. Stalin, Works, vol. 13)",
+      "year": "1931",
+      "url": "https://www.marxists.org/reference/archive/stalin/works/1931/02/04.htm",
+      "note": "Official English text; first published in Pravda, 5 February 1931. Confirms the occasion, the date and the passage on Russia being beaten by the Mongol khans and the Turkish beys.",
+      "checked": true
+    },
+    {
+      "id": "stalin-02",
+      "type": "speech",
+      "author": "I. V. Stalin (И. В. Сталин)",
+      "title": "О задачах хозяйственников (On the Tasks of Business Executives), Сочинения, т. 13",
+      "publisher": "Marxists Internet Archive (Russian section)",
+      "year": "1931",
+      "url": "https://www.marxists.org/russkij/stalin/t13/t13_06.htm",
+      "note": "Russian text of the 1931 speech: “Мы отстали от передовых стран на 50—100 лет… Либо мы сделаем это, либо нас сомнут.”",
+      "checked": true
+    },
+    {
+      "id": "stalin-03",
+      "type": "article",
+      "author": "Isaac Deutscher",
+      "title": "The Economic Policy of the Soviet",
+      "publisher": "Marxists Internet Archive",
+      "year": "1948",
+      "url": "https://www.marxists.org/archive/deutscher/1948/economic-policy.htm",
+      "note": "Quotes the 1931 passage in the standard English wording “Either we do it, or they crush us”.",
+      "checked": true
+    },
+    {
+      "id": "stalin-04",
+      "type": "speech",
+      "author": "J. V. Stalin",
+      "title": "Radio Broadcast, 3 July 1941",
+      "publisher": "Marxists Internet Archive (from On the Great Patriotic War of the Soviet Union)",
+      "year": "1941",
+      "url": "https://www.marxists.org/reference/archive/stalin/works/1941/07/03.htm",
+      "note": "Text of the broadcast: the danger to the country, partisan warfare and the scorched-earth order (“not a single pound of grain or gallon of fuel”).",
+      "checked": true
+    },
+    {
+      "id": "stalin-05",
+      "type": "speech",
+      "author": "J. V. Stalin",
+      "title": "Speech at the Red Army Parade on the Red Square, Moscow, 7 November 1941",
+      "publisher": "Marxists Internet Archive",
+      "year": "1941",
+      "url": "https://www.marxists.org/reference/archive/stalin/works/1941/11/07.htm",
+      "note": "The appeal to the “manly images of our great ancestors” Nevsky, Donskoy, Minin, Pozharsky, Suvorov and Kutuzov.",
+      "checked": true
+    },
+    {
+      "id": "stalin-06",
+      "type": "document",
+      "author": "J. V. Stalin (People's Commissar of Defence)",
+      "title": "Order No. 227, 28 July 1942 (“Not One Step Back”), English translation",
+      "publisher": "Seventeen Moments in Soviet History (University of Illinois / Michigan State University)",
+      "year": "1942",
+      "url": "https://seventeenmoments.web.illinois.edu/1943-2/the-nazi-tide-stops/no-one-steps-back/",
+      "note": "Translation of the order, with its references to Rostov and Novocherkassk and to “panic-mongers”; penal units and blocking detachments.",
+      "checked": true
+    },
+    {
+      "id": "stalin-07",
+      "type": "web",
+      "author": "The Dmitriev Affair (website on the historian Yury Dmitriev)",
+      "title": "The Great Terror, 1937–1938",
+      "publisher": "dmitrievaffair.com",
+      "year": "",
+      "url": "https://dmitrievaffair.com/the-great-terror-1937-1938/",
+      "note": "More than 1.5 million people arrested by the NKVD between August 1937 and November 1938 and about 690,000 sentenced to death, figures adjusted after Krivenko and Prudovsky (2021); based on the work of Nicolas Werth.",
+      "checked": true
+    },
+    {
+      "id": "stalin-08",
+      "type": "article",
+      "author": "Euromaidan Press",
+      "title": "So how many Ukrainians died in the Holodomor?",
+      "publisher": "Euromaidan Press",
+      "year": "2016",
+      "url": "https://euromaidanpress.com/2016/11/27/holodomor-victims-death-toll-stalin-famine-ukraine-estimates/",
+      "note": "Estimate of the Institute of Demography in Kyiv: about 3.9 million excess deaths in Ukraine (13.3% of the population) plus about 600,000 lost births; range of other estimates; Kazakhstan's higher proportional loss.",
+      "checked": true
+    },
+    {
+      "id": "stalin-09",
+      "type": "web",
+      "author": "Library of Congress, John W. Kluge Center",
+      "title": "The Kazakh Famine of the 1930s (interview with Sarah Cameron)",
+      "publisher": "Library of Congress blogs",
+      "year": "2016",
+      "url": "https://blogs.loc.gov/kluge/2016/08/the-kazakh-famine-of-the-1930s/",
+      "note": "More than a third of all Kazakhs died; no Soviet nationality lost a greater share of its people to the famine.",
+      "checked": true
+    },
+    {
+      "id": "stalin-10",
+      "type": "web",
+      "author": "Suspilne Crimea",
+      "title": "Deportation of the Crimean Tatar people. History of genocide",
+      "publisher": "Suspilne Crimea",
+      "year": "",
+      "url": "https://crimea.suspilne.media/en/articles/71",
+      "note": "NKVD figures (183,155 people reported deported by 20 May 1944; about 191,000 Crimean Tatars in all) and the activists' estimate that about 46% of the deportees died.",
+      "checked": true
+    },
+    {
+      "id": "stalin-11",
+      "type": "web",
+      "author": "Ukraine Crisis Media Center",
+      "title": "Deportation of Crimean Tatars: Q&A",
+      "publisher": "Ukraine Crisis Media Center",
+      "year": "",
+      "url": "https://uacrisis.org/en?p=68220",
+      "note": "Death-toll estimates ranging from 15–25% (various Soviet authorities) to 46% (Crimean Tatar activists).",
+      "checked": true
+    },
+    {
+      "id": "stalin-12",
+      "type": "book",
+      "author": "Stephen Kotkin",
+      "title": "Stalin: Paradoxes of Power, 1878–1928",
+      "publisher": "Penguin Press",
+      "year": "2014",
+      "url": "",
+      "note": "Volume 1: Georgia, the underground, 1917, the Civil War, the General Secretaryship, Lenin's Testament and the defeat of the opposition.",
+      "checked": false
+    },
+    {
+      "id": "stalin-13",
+      "type": "book",
+      "author": "Stephen Kotkin",
+      "title": "Stalin: Waiting for Hitler, 1929–1941",
+      "publisher": "Penguin Press",
+      "year": "2017",
+      "url": "",
+      "note": "Volume 2: collectivisation, the famine, the Terror, the Pact, Turkey and the road to 22 June 1941; the birthday exchange with Ribbentrop.",
+      "checked": false
+    },
+    {
+      "id": "stalin-14",
+      "type": "book",
+      "author": "Oleg V. Khlevniuk",
+      "title": "Stalin: New Biography of a Dictator (trans. Nora Seligman Favorov)",
+      "publisher": "Yale University Press",
+      "year": "2015",
+      "url": "",
+      "note": "Archive-based life; the Terror as a purge of a supposed “fifth column”; Stalin's death; the war years.",
+      "checked": false
+    },
+    {
+      "id": "stalin-15",
+      "type": "book",
+      "author": "Simon Sebag Montefiore",
+      "title": "Stalin: The Court of the Red Tsar",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "2003",
+      "url": "",
+      "note": "The inner circle, Nadezhda Alliluyeva's suicide, the dacha, the family, the war and the death.",
+      "checked": false
+    },
+    {
+      "id": "stalin-16",
+      "type": "book",
+      "author": "Simon Sebag Montefiore",
+      "title": "Young Stalin",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "2007",
+      "url": "",
+      "note": "Gori, the seminary, the poems, the 1907 Tiflis robbery, Baku, the exiles.",
+      "checked": false
+    },
+    {
+      "id": "stalin-17",
+      "type": "book",
+      "author": "Robert Service",
+      "title": "Stalin: A Biography",
+      "publisher": "Macmillan",
+      "year": "2004",
+      "url": "",
+      "note": "One-volume life; Stalin as an able, well-read politician and convinced Marxist.",
+      "checked": false
+    },
+    {
+      "id": "stalin-18",
+      "type": "book",
+      "author": "Robert Conquest",
+      "title": "The Great Terror: A Reassessment",
+      "publisher": "Oxford University Press",
+      "year": "1990",
+      "url": "",
+      "note": "Revised edition of The Great Terror (1968); show trials, the Yezhov period, the purge of the army; estimate of about 20 million dead.",
+      "checked": false
+    },
+    {
+      "id": "stalin-19",
+      "type": "book",
+      "author": "Robert Conquest",
+      "title": "The Harvest of Sorrow: Soviet Collectivization and the Terror-Famine",
+      "publisher": "Oxford University Press",
+      "year": "1986",
+      "url": "",
+      "note": "Collectivisation, dekulakisation and the famine as a “terror-famine”.",
+      "checked": false
+    },
+    {
+      "id": "stalin-20",
+      "type": "book",
+      "author": "Dmitri Volkogonov",
+      "title": "Stalin: Triumph and Tragedy (ed. and trans. Harold Shukman)",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "1991",
+      "url": "",
+      "note": "First Soviet biography written with access to the closed archives (Russian edition 1989); critical of Stalin's war leadership.",
+      "checked": false
+    },
+    {
+      "id": "stalin-21",
+      "type": "book",
+      "author": "Geoffrey Roberts",
+      "title": "Stalin's Wars: From World War to Cold War, 1939–1953",
+      "publisher": "Yale University Press",
+      "year": "2006",
+      "url": "",
+      "note": "Stalin as war leader and diplomat; the 3 July 1941 speech; Tehran, Yalta, Potsdam; the post-war years.",
+      "checked": false
+    },
+    {
+      "id": "stalin-22",
+      "type": "book",
+      "author": "Sheila Fitzpatrick",
+      "title": "On Stalin's Team: The Years of Living Dangerously in Soviet Politics",
+      "publisher": "Princeton University Press",
+      "year": "2015",
+      "url": "",
+      "note": "Stalin and his inner circle as a team, from the 1920s to 1953 and after.",
+      "checked": false
+    },
+    {
+      "id": "stalin-23",
+      "type": "book",
+      "author": "Ronald Grigor Suny",
+      "title": "Stalin: Passage to Revolution",
+      "publisher": "Princeton University Press",
+      "year": "2020",
+      "url": "",
+      "note": "Stalin's life to 1917: Georgia, the seminary, Marxism, the underground.",
+      "checked": false
+    },
+    {
+      "id": "stalin-24",
+      "type": "book",
+      "author": "Anne Applebaum",
+      "title": "Red Famine: Stalin's War on Ukraine",
+      "publisher": "Allen Lane",
+      "year": "2017",
+      "url": "",
+      "note": "The famine of 1932–33 in Ukraine; blacklists, the January 1933 directive, the attack on Ukrainian culture; the genocide debate.",
+      "checked": false
+    },
+    {
+      "id": "stalin-25",
+      "type": "book",
+      "author": "Anne Applebaum",
+      "title": "Gulag: A History",
+      "publisher": "Allen Lane",
+      "year": "2003",
+      "url": "",
+      "note": "The camp system; about 18 million people passed through the camps and colonies between 1930 and 1953.",
+      "checked": false
+    },
+    {
+      "id": "stalin-26",
+      "type": "book",
+      "author": "R. W. Davies and Stephen G. Wheatcroft",
+      "title": "The Years of Hunger: Soviet Agriculture, 1931–1933",
+      "publisher": "Palgrave Macmillan",
+      "year": "2004",
+      "url": "",
+      "note": "Grain procurements, exports and the famine; estimate of 5.5–6.5 million famine deaths; no evidence of an intention to exterminate Ukrainians.",
+      "checked": false
+    },
+    {
+      "id": "stalin-27",
+      "type": "book",
+      "author": "Sarah Cameron",
+      "title": "The Hungry Steppe: Famine, Violence, and the Making of Soviet Kazakhstan",
+      "publisher": "Cornell University Press",
+      "year": "2018",
+      "url": "",
+      "note": "The Kazakh famine of 1930–33: about 1.5 million dead, a quarter of the republic's population.",
+      "checked": false
+    },
+    {
+      "id": "stalin-28",
+      "type": "book",
+      "author": "Gabriel Gorodetsky",
+      "title": "Grand Delusion: Stalin and the German Invasion of Russia",
+      "publisher": "Yale University Press",
+      "year": "1999",
+      "url": "",
+      "note": "The warnings of 1941 and why Stalin discounted them; rejection of the “preventive war” thesis.",
+      "checked": false
+    },
+    {
+      "id": "stalin-29",
+      "type": "book",
+      "author": "Norman M. Naimark",
+      "title": "Stalin's Genocides",
+      "publisher": "Princeton University Press",
+      "year": "2010",
+      "url": "",
+      "note": "Dekulakisation, the famine, the national operations and the deportations of peoples discussed as genocide in a broad sense.",
+      "checked": false
+    },
+    {
+      "id": "stalin-30",
+      "type": "memoir",
+      "author": "Milovan Djilas",
+      "title": "Conversations with Stalin (trans. Michael B. Petrovich)",
+      "publisher": "Harcourt, Brace & World",
+      "year": "1962",
+      "url": "",
+      "note": "Djilas's record of his meetings with Stalin in 1944–48, including the remark that “everyone imposes his own system as far as his army can reach”.",
+      "checked": false
+    },
+    {
+      "id": "stalin-31",
+      "type": "memoir",
+      "author": "Winston S. Churchill",
+      "title": "The Second World War, Vol. IV: The Hinge of Fate",
+      "publisher": "Houghton Mifflin",
+      "year": "1950",
+      "url": "",
+      "note": "Churchill's visit to Moscow in August 1942 and Stalin's remarks on collectivisation (“Ten millions”).",
+      "checked": false
+    },
+    {
+      "id": "stalin-32",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "Letter to the Congress (December 1922 – January 1923), with the addition of 4 January 1923",
+      "publisher": "Lenin, Collected Works, vol. 36 (Progress Publishers, Moscow)",
+      "year": "1966",
+      "url": "",
+      "note": "“Lenin's Testament”: “Stalin is too rude…”",
+      "checked": false
+    },
+    {
+      "id": "stalin-33",
+      "type": "document",
+      "author": "U.S. Department of State (eds. Raymond J. Sontag and James S. Beddie)",
+      "title": "Nazi-Soviet Relations 1939–1941: Documents from the Archives of the German Foreign Office",
+      "publisher": "U.S. Government Printing Office",
+      "year": "1948",
+      "url": "",
+      "note": "The pact and secret protocol of 23 August 1939; the German memorandum of the Kremlin conversation with Stalin's toast to Hitler; the Soviet conditions of 25 November 1940 (a base on the Straits).",
+      "checked": false
+    },
+    {
+      "id": "stalin-34",
+      "type": "speech",
+      "author": "Nikita S. Khrushchev",
+      "title": "On the Cult of Personality and Its Consequences (“secret speech”), 20th Congress of the CPSU, 25 February 1956",
+      "publisher": "Text released by the U.S. Department of State, June 1956",
+      "year": "1956",
+      "url": "",
+      "note": "Lenin's Testament read out; 98 of the 139 Central Committee members of 1934 shot; Stalin's war leadership attacked.",
+      "checked": false
+    },
+    {
+      "id": "stalin-35",
+      "type": "book",
+      "author": "Bruce R. Kuniholm",
+      "title": "The Origins of the Cold War in the Near East: Great Power Conflict and Diplomacy in Iran, Turkey, and Greece",
+      "publisher": "Princeton University Press",
+      "year": "1980",
+      "url": "",
+      "note": "Soviet pressure on Turkey: Montreux at Yalta, the note of 19 March 1945, the demands of 7 June 1945, the Straits at Potsdam and the notes of 1946.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Joseph Stalin",
+    "fullName": "Joseph Vissarionovich Stalin (born Ioseb Besarionis dze Jughashvili)",
+    "role": "Leader of the Soviet Union (late 1920s–1953); head of government from 1941 and Supreme Commander-in-Chief in the war against Germany",
+    "nation": "Soviet Union (born in Georgia, then part of the Russian Empire)",
+    "bornPlace": "Gori, Tiflis Governorate, Russian Empire (today Georgia)",
+    "diedPlace": "Kuntsevo (the ‘Near Dacha’), outside Moscow, Soviet Union",
+    "deathNote": "Died four days after a stroke at his dacha; his embalmed body lay beside Lenin's in the Mausoleum until 1961, when it was buried by the Kremlin wall.",
+    "summary": "Joseph Stalin, born Ioseb Jughashvili in Georgia, rose from the revolutionary underground to rule the Soviet Union as a dictator from the late 1920s until his death in 1953. To build industry and force the peasants into collective farms he unleashed famine, mass terror and the Gulag, at a cost of millions of lives. In 1939 he made a pact with Hitler that divided Eastern Europe between them; after Germany invaded in 1941 he led the Soviet war effort that, at an immense price, did more than any other to destroy the German army. He ended the war as one of the ‘Big Three’, master of half of Europe and a direct threat to Turkey's eastern provinces and the Straits.",
+    "facts": [
+      [
+        "Born",
+        "Ioseb Jughashvili, Gori, Georgia, 18 December 1878 (official date: 21 December 1879)"
+      ],
+      [
+        "Party post",
+        "General Secretary of the Communist Party from 3 April 1922; party leader until 1953"
+      ],
+      [
+        "Head of government",
+        "Chairman of the Council of People's Commissars (Council of Ministers from 1946), 6 May 1941 – 5 March 1953"
+      ],
+      [
+        "Wartime posts",
+        "Chairman of the State Defence Committee (from 30 June 1941); People's Commissar of Defence (from 19 July 1941); Supreme Commander-in-Chief (from 8 August 1941)"
+      ],
+      [
+        "Military rank",
+        "Marshal of the Soviet Union (6 March 1943); Generalissimo of the Soviet Union (27 June 1945)"
+      ],
+      [
+        "Spouses",
+        "Ekaterine (Kato) Svanidze (married 1906, died 1907); Nadezhda Alliluyeva (married 1919, died 1932)"
+      ],
+      [
+        "Children",
+        "Yakov (1907–1943), Vasily (1921–1962), Svetlana (1926–2011)"
+      ],
+      [
+        "Pseudonyms",
+        "Soso, Koba; ‘Stalin’ (from stal, ‘steel’) from 1912–13"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A cobbler's son from Gori (1878–1894)",
+        "paragraphs": [
+          "Joseph Stalin was born Ioseb Jughashvili in Gori, a small market town in Georgia, then part of the Russian Empire. The register of Gori's cathedral records his birth on 6 December 1878 by the old Russian calendar — 18 December 1878 by the modern one. Yet for most of his life the official date was 21 December 1879, and the Soviet Union celebrated his birthday on that day. No document explains the change, and the discrepancy was made public only in 1990, when the Soviet archives began to open.",
+          "His father, Besarion (‘Beso’) Jughashvili, was a shoemaker who drank and beat his wife and son. His mother, Ekaterine (‘Keke’) Geladze, a devout washerwoman, worked tirelessly so that her only surviving child could study. The boy, called ‘Soso’, survived smallpox, which scarred his face, and a carriage accident that left his left arm stiff and slightly shorter. At the church school in Gori he was a top pupil and a fine choir singer, and his mother dreamed that he would become a priest."
+        ]
+      },
+      {
+        "heading": "From the seminary to the underground (1894–1905)",
+        "paragraphs": [
+          "In 1894 he won a place at the Orthodox seminary in Tiflis (today's Tbilisi), the main college for Georgia's priests. Its strict monks punished anyone caught with forbidden books, and it produced more rebels than priests. Jughashvili read Victor Hugo, Darwin and then Marx in secret, and wrote romantic poems in Georgian. In 1898 he joined a clandestine Marxist circle; in 1899 he left the seminary without graduating — expelled, officially, for missing his examinations.",
+          "After a spell as a clerk at the Tiflis Physical Observatory, in 1901 he went underground as a full-time revolutionary of the Russian Social Democratic Labour Party. He organised strikes among the oil workers of Batum, was arrested in 1902, sent to Siberia, and escaped in January 1904. When the party split in 1903 into Lenin's Bolsheviks (‘majority’) and the Mensheviks (‘minority’), most Georgian socialists chose the Mensheviks; he chose Lenin, whose idea of a disciplined party of professional revolutionaries suited him."
+        ]
+      },
+      {
+        "heading": "Koba: robbery, prison and exile (1906–1917)",
+        "paragraphs": [
+          "In the underground his comrades knew him as ‘Koba’, after an avenging outlaw in a Georgian novel. In 1906 he married Ekaterine (‘Kato’) Svanidze, a young seamstress. Their son Yakov was born in 1907, and later that year Kato died, probably of typhus. He left the baby with her family.",
+          "The Bolsheviks raised money through ‘expropriations’ — armed robberies. On 26 June 1907, on Erivan Square in central Tiflis, a gang led by Koba's friend Simon Ter-Petrosian (‘Kamo’) bombed a carriage carrying cash to the State Bank and escaped with 341,000 roubles. Dozens of people were killed or wounded. Koba's exact role is still debated, but historians agree that he helped organise the raid, and Lenin approved of such operations.",
+          "In Baku, the oil capital on the Caspian, he ran strikes and protection rackets. From 1908 he was arrested again and again and spent most of the next nine years in prison or in exile in northern Russia and Siberia. In 1912 Lenin had him co-opted onto the Bolshevik Central Committee, and he helped launch the newspaper Pravda. In early 1913, in Vienna, he wrote ‘Marxism and the National Question’, signed ‘K. Stalin’, from stal, Russian for ‘steel’: the man of steel. Weeks later, betrayed by a police spy in the Bolshevik leadership, he was arrested in St Petersburg and sent for four years to the Turukhansk region of Siberia, near the Arctic Circle."
+        ]
+      },
+      {
+        "heading": "1917 and the Civil War",
+        "paragraphs": [
+          "The February Revolution of 1917 set him free. Back in Petrograd in March, he and Lev Kamenev took over Pravda and at first gave conditional support to the Provisional Government, until Lenin, returning in April, imposed a harder line. His part in the October seizure of power was modest; one observer remembered him as ‘a grey blur’. But in Lenin's first government he became People's Commissar for Nationalities, responsible for the many non-Russian peoples of the former empire.",
+          "In the Civil War (1918–1921) he served as a political commissar on several fronts. Sent to Tsaritsyn on the Volga in 1918 to secure grain, he took over military affairs, had suspected traitors shot, distrusted the former Tsarist officers recruited by the war commissar Leon Trotsky, and quarrelled bitterly with Trotsky himself. (In 1925 the city was renamed Stalingrad.) In 1920 he was blamed for failing to support the drive on Warsaw, and in 1921 he backed the Red Army's invasion of independent Georgia, his homeland. In 1919 he married Nadezhda (‘Nadya’) Alliluyeva, the seventeen-year-old daughter of a Bolshevik worker in whose flat Lenin had hidden in 1917."
+        ]
+      },
+      {
+        "heading": "General Secretary — and Lenin's warning (1922–1924)",
+        "paragraphs": [
+          "On 3 April 1922 the Central Committee made Stalin General Secretary of the party. The post looked administrative, but it controlled appointments, personnel files and the agenda, and Stalin used it to place loyal men in party offices across the country. A month later Lenin suffered the first of a series of strokes. From his sickbed he watched Stalin's power grow and turned against him, angered by his brutal treatment of Georgian communists and his rudeness to Lenin's wife, Nadezhda Krupskaya.",
+          "In notes dictated in December 1922 and January 1923, later called ‘Lenin's Testament’, Lenin judged the party's leaders one by one. On 4 January 1923 he added: “Stalin is too rude and this defect, although quite tolerable in our midst and in dealings among us Communists, becomes intolerable in a Secretary-General. That is why I suggest that the comrades think about a way of removing Stalin from that post…” In March a third stroke left Lenin unable to speak, and he died on 21 January 1924. When the Testament was read to the delegations at the party congress in May 1924, Stalin offered to resign; Zinoviev and Kamenev, who feared Trotsky more, saved him. In the Soviet Union the document stayed secret until 1956."
+        ]
+      },
+      {
+        "heading": "Defeating the rivals (1924–1929)",
+        "paragraphs": [
+          "Stalin won the struggle for Lenin's succession through patience, organisation and shifting alliances. With Grigory Zinoviev and Lev Kamenev he isolated Trotsky, the brilliant but aloof creator of the Red Army, who lost the war commissariat in January 1925. When Zinoviev and Kamenev turned against him, Stalin allied himself with Nikolai Bukharin, the party's leading theorist and defender of the New Economic Policy (NEP), which let peasants sell their grain on the market. Against Trotsky's ‘permanent revolution’ he offered a more reassuring slogan: ‘socialism in one country’.",
+          "In 1926 Trotsky, Zinoviev and Kamenev joined forces, too late; at the end of 1927 they were expelled from the party. Trotsky was exiled to Kazakhstan and in February 1929 deported — to Turkey, where he lived for four years on Büyükada, off Istanbul. Stalin then turned on Bukharin and the ‘Right Deviation’, who opposed his new policy of forced grain requisitions; in November 1929 Bukharin lost his Politburo seat. A month later Stalin's official fiftieth birthday was celebrated with a flood of praise that marked the beginning of his cult of personality."
+        ]
+      },
+      {
+        "heading": "Revolution from above (1928–1933)",
+        "paragraphs": [
+          "In 1928, after a shortfall in grain deliveries, Stalin abandoned the NEP and ordered seizures of grain and arrests. In 1929 he announced a ‘great turn’: the peasants, four-fifths of the population, would be forced into collective farms (kolkhozes) that the state could control and squeeze. On 27 December 1929 he proclaimed the policy of ‘eliminating the kulaks as a class’. Kulaks (literally ‘fists’) were supposedly rich peasants; in practice anyone who resisted could be called one.",
+          "Dekulakisation was a war on the countryside. The ‘most dangerous’ were shot or sent to camps; whole families were packed into freight wagons and deported to the far north, the Urals, Siberia and Kazakhstan. In 1930–31 alone about 1.8 million people were deported as kulaks to ‘special settlements’, where hundreds of thousands died. The peasants resisted — the secret police counted more than 13,000 riots and uprisings in 1930 — and many slaughtered their animals rather than hand them over, so that the country's herds fell by about half. In March 1930 Stalin briefly retreated, blaming over-zealous officials in an article entitled ‘Dizzy with Success’, but the pressure soon resumed.",
+          "The aim was industrialisation at any cost. The Five-Year Plans, from 1928, built steel cities such as Magnitogorsk, dams, tractor factories and the Moscow Metro; steel output rose from about 4 million tonnes in 1928 to about 18 million in 1940, while living standards fell and prisoners dug canals and mines. On 4 February 1931 Stalin told a conference of industrial managers that old Russia had been ‘beaten’ again and again for her backwardness — by the Mongol khans, by the ‘Turkish beys’ and by many others. “We are fifty or a hundred years behind the advanced countries. We must make good this distance in ten years. Either we do it, or they crush us.” Ten years and four months later, Germany invaded."
+        ]
+      },
+      {
+        "heading": "The great famine (1931–1933)",
+        "paragraphs": [
+          "Collectivisation, impossible delivery quotas and the loss of draught animals led to one of the deadliest famines of modern times. It began in Kazakhstan, where officials forced nomadic herders to settle and seized their livestock; about nine-tenths of the animals perished. Around 1.5 million people died — a quarter of the republic's population and more than a third of all Kazakhs, the heaviest proportional loss of any Soviet nation (some Kazakh historians give higher figures).",
+          "In 1932–33 famine struck Ukraine, the Kuban region of the North Caucasus, where many Ukrainians lived, the Volga and other grain regions. As peasants starved, the regime took more. A law of 7 August 1932 made the theft of collective-farm property — even a handful of ears of grain — punishable by death or ten years in the camps. Villages that missed their quotas were ‘blacklisted’ and stripped of food. A directive signed by Stalin and Molotov on 22 January 1933 forbade peasants from Ukraine and the Kuban to leave in search of bread. The state refused foreign aid, denied the famine and kept exporting grain — more than a million tonnes a year.",
+          "Ukrainians call the famine the Holodomor, ‘killing by hunger’. Demographers in Kyiv estimate about 3.9 million excess deaths in Ukraine; most estimates range from 3.5 to 5 million. Across the Soviet Union the famines of 1931–33 killed between about 5.5 and 8 million people, depending on the method of counting. Stalin was well informed: in August 1932 he wrote privately that ‘we may lose Ukraine’. In December 1932 the Politburo blamed Ukrainian ‘nationalists’ for the failed deliveries, ended Ukrainian-language schooling in the Kuban and ordered a purge of the party in Ukraine. When the novelist Mikhail Sholokhov described to him the torture of starving villagers, Stalin replied that the grain growers had been waging a ‘quiet’ war against Soviet power. Whether the Holodomor was a genocide is still debated (see Debates)."
+        ]
+      },
+      {
+        "heading": "The Great Terror (1934–1938)",
+        "paragraphs": [
+          "On 1 December 1934 Sergei Kirov, the party chief of Leningrad, was shot dead by a disgruntled party member. Stalin's involvement has never been proved — many historians who have studied the archives think he was not behind it — but he exploited the murder at once: a decree of the same day ordered that ‘terrorist’ cases be tried within days and death sentences carried out immediately.",
+          "In three great show trials in Moscow, in August 1936, January 1937 and March 1938, Zinoviev, Kamenev, Bukharin and other founders of the Soviet state ‘confessed’, after threats, sleepless interrogations and beatings, to absurd charges of plotting with Trotsky, Germany and Japan, and were shot. The trials were only the visible tip. Under the NKVD chief Nikolai Yezhov, Order No. 00447 of 30 July 1937 launched a ‘mass operation’ against ‘former kulaks’, criminals and ‘anti-Soviet elements’, with regional quotas for shooting and for the camps. ‘National operations’ targeted Poles, Germans, Latvians, Greeks, Koreans and other minorities; the Polish operation alone cost about 111,000 lives.",
+          "NKVD records show that in 1937–38 about 1.5 million people were arrested and 681,692 were shot — nearly a thousand a day on average; recent recounts suggest that the true number of executions was somewhat higher. Stalin and his closest colleagues signed 383 lists with the names of some 44,000 people to be sentenced, most of them to death; his own signature is on most of them. Of the 139 full and candidate members of the Central Committee elected in 1934, 98 were shot. Late in 1938 Lavrentii Beria replaced Yezhov, who was shot in 1940.",
+          "The army was not spared. In June 1937 Marshal Mikhail Tukhachevsky and seven other senior commanders were tried in secret and shot. Three of the five marshals and most senior commanders perished; about 35,000 officers were dismissed in 1937–38, many of them arrested, though roughly a third were later reinstated. Why Stalin did it is still debated: many historians, Oleg Khlevniuk among them, think he meant to destroy a possible ‘fifth column’ before the war he expected; others stress his suspicion, his drive for absolute power and the logic of a regime that saw enemies everywhere.",
+          "Behind the terror stood the Gulag — the Main Administration of Camps — a network of labour camps and ‘colonies’ that grew from 1930 into an economic empire of mines, forests and building sites. Between 1930 and 1953 some 18 million people passed through it, and at least 1.5 million died there by the camps' own incomplete records; millions more lived in exile as ‘special settlers’."
+        ]
+      },
+      {
+        "heading": "The private man",
+        "paragraphs": [
+          "Stalin worked at night and slept late. From the mid-1930s he lived mostly at his ‘Near Dacha’ at Kuntsevo outside Moscow, where his inner circle gathered for long dinners, Georgian wine, films and heavy drinking that Stalin watched with sober attention. He read history voraciously and in public cultivated a modest image: a plain tunic, a pipe, a soft voice, few words.",
+          "His second marriage was unhappy. Nadya Alliluyeva, serious and idealistic, bore him two children, Vasily (1921) and Svetlana (1926). On the night of 8–9 November 1932, after a quarrel at a Kremlin dinner for the anniversary of the revolution, she shot herself. The public was told that she had died suddenly; Svetlana learned the truth ten years later, from a foreign magazine. Stalin took the death as a betrayal and grew harder and lonelier. The terror later reached his in-laws: relatives of both his wives were shot or imprisoned.",
+          "He treated his elder son Yakov with contempt and mocked him when, as a young man, he failed in an attempt to kill himself. In July 1941 Yakov, an artillery officer, was captured by the Germans near Vitebsk. According to Svetlana, her father told her that the Germans had offered to exchange Yakov and that he had refused. On 14 April 1943 Yakov was shot by a guard at the Sachsenhausen concentration camp after walking into the electrified fence — perhaps deliberately. Svetlana fled to the West in 1967."
+        ]
+      },
+      {
+        "heading": "The pact with Hitler (1939–1941)",
+        "paragraphs": [
+          "Stalin watched Hitler's rise with fear and calculation. After Munich in September 1938, when Britain and France abandoned Czechoslovakia without consulting Moscow, Stalin doubted that the Western democracies would ever fight beside him. On 3 May 1939 he replaced the pro-Western foreign commissar Maxim Litvinov with Vyacheslav Molotov. In August, while Anglo-French talks in Moscow stalled — Poland refused to let the Red Army cross its territory — Hitler offered what the West could not: peace and a share of territory.",
+          "On the night of 23–24 August 1939 Molotov and the German foreign minister, Joachim von Ribbentrop, signed a non-aggression pact in the Kremlin in Stalin's presence, and Stalin even toasted Hitler. A secret protocol placed Finland, Estonia, Latvia, eastern Poland and Romania's Bessarabia in the Soviet ‘sphere of interest’; a month later Lithuania was added. Moscow denied that the protocol existed until 1989. The pact freed Hitler to attack Poland on 1 September, and a week later Stalin told the Comintern chief Georgi Dimitrov that he saw nothing wrong in the capitalist powers ‘having a good hard fight and weakening each other’.",
+          "On 17 September the Red Army invaded eastern Poland, claiming that the Polish state had ceased to exist; some 13 million people came under Soviet rule. The NKVD made mass arrests and, in four waves in 1940–41, deported hundreds of thousands — at least 320,000 by NKVD records, more by Polish estimates — to Siberia and Kazakhstan. On 5 March 1940 Stalin and the Politburo approved Beria's proposal to shoot Polish prisoners. In April and May about 22,000 people — army officers, many of them reservists who were doctors, lawyers and teachers, policemen and officials — were shot at Katyn near Smolensk, at Kalinin (Tver), at Kharkiv and elsewhere. Moscow blamed the Germans until 1990.",
+          "In the autumn of 1939 Stalin forced Estonia, Latvia and Lithuania to accept Soviet bases. When Finland refused to cede territory near Leningrad, the Red Army attacked on 30 November. The Winter War humiliated the purged army: the Soviet Union, expelled from the League of Nations, lost well over 120,000 dead against Finland's 26,000 before Finland ceded about a tenth of its territory in March 1940. In June 1940, as France fell, Stalin occupied the Baltic states and took Bessarabia and northern Bukovina from Romania; in August the Baltic republics were annexed after rigged elections, and on 14 June 1941 tens of thousands of their people were deported. In August 1940, too, an NKVD agent killed Trotsky with an ice axe in Mexico.",
+          "Turkey felt the change at once. Foreign Minister Şükrü Saracoğlu spent more than three weeks in Moscow in the autumn of 1939 hoping for a pact; instead Stalin and Molotov pressed for a Soviet say over the Straits and for assurances that Turkey would not act against Germany. Saracoğlu left empty-handed, and on 19 October Turkey signed its alliance with Britain and France. In November 1940, in talks on joining the Axis, Stalin asked for Bulgaria as a Soviet zone and a Soviet base ‘within range of the Bosporus and the Dardanelles’. Hitler never replied; in December he ordered preparations to invade the Soviet Union, while Soviet trains went on delivering grain, oil and metals to Germany until the last night of peace."
+        ]
+      },
+      {
+        "heading": "Ignoring the warnings (1941)",
+        "paragraphs": [
+          "In the spring of 1941 warnings of a German attack reached Stalin from many sides: from his spy Richard Sorge in Tokyo, from agents inside German ministries in Berlin, from Churchill, from the Americans and from his own border troops, who watched some three million German soldiers gather. Yet he would not believe that Hitler would open a war in the east before finishing Britain; he suspected a British provocation and feared that Soviet mobilisation would hand Hitler a pretext. On 14 June the press published a TASS statement dismissing rumours of war, and on 17 June he scrawled an obscene reply on a report from a source in the German air ministry, calling the source a ‘disinformer’.",
+          "The attack came before dawn on 22 June 1941. At noon it was Molotov, not Stalin, who spoke to the nation on the radio. Within a week Minsk had fallen. On 29 June, after a furious scene with his generals, Stalin withdrew to his dacha; according to Anastas Mikoyan, he said that Lenin had left them a great state and they had ruined it. When Politburo members came the next day to propose a State Defence Committee under his chairmanship, Mikoyan thought he feared they had come to arrest him. Historians disagree whether this was a nervous collapse or a brief retreat to regroup. On 30 June the committee was formed, with Stalin at its head.",
+          "On 3 July Stalin finally spoke on the radio, slowly and flatly; listeners could hear him drinking water. But his opening words startled them: “Comrades! Citizens! Brothers and sisters! Men of our Army and Navy! I am addressing you, my friends!” No Soviet leader had called them brothers and sisters before. He called for a ‘patriotic war’ of the whole people, for partisan warfare behind German lines and for scorched earth: “the enemy must not be left a single engine, a single railway car, not a single pound of grain or gallon of fuel”."
+        ]
+      },
+      {
+        "heading": "The worst year (1941)",
+        "paragraphs": [
+          "Stalin made himself People's Commissar of Defence on 19 July and Supreme Commander-in-Chief on 8 August. His first answer to defeat was terror. General Dmitry Pavlov, commander of the Western Front, and several of his officers were shot for ‘cowardice’. Order No. 270 of 16 August declared that commanders and political officers who surrendered were ‘malicious deserters’ whose families could be arrested, and that the families of soldiers taken prisoner could lose state support; even Yakov's wife was arrested. Of the 5.7 million Soviet soldiers captured by the Germans during the war, about 3 million died in German captivity.",
+          "He also made costly military errors. Insisting on holding Kiev, he refused to let the South-Western Front withdraw until it was too late; after the city fell on 19 September the Germans claimed more than 600,000 prisoners. In October new encirclements at Vyazma and Bryansk opened the road to Moscow. On 15 October the State Defence Committee ordered the government to evacuate to Kuibyshev on the Volga, and the next day panic swept the capital. A special train stood ready for Stalin, but after hesitating he stayed. A state of siege restored order from 20 October, and Georgy Zhukov, now commanding the Western Front, built a new line before the city.",
+          "On 7 November, the anniversary of the revolution, Stalin held the traditional parade on Red Square with the front less than a hundred kilometres away; many units marched straight on to battle. Speaking from the Lenin Mausoleum, he appealed not only to communism but to Russia's past: “Let the manly images of our great ancestors — Alexander Nevsky, Dimitry Donskoy, Kuzma Minin, Dimitry Pozharsky, Alexander Suvorov and Mikhail Kutuzov — inspire you in this war!” On 5–6 December the Red Army, reinforced from Siberia and the Far East, counter-attacked and drove the Germans back from Moscow — the Wehrmacht's first great defeat. In January 1942 he over-reached, ordering a general offensive along the whole front that squandered the reserves."
+        ]
+      },
+      {
+        "heading": "From Kharkiv to Kursk (1942–1943)",
+        "paragraphs": [
+          "In May 1942 Stalin refused to halt a failing offensive near Kharkiv until the attacking armies had been encircled. Germany's summer offensive then swept towards the Volga and the oil of the Caucasus. On 28 July, after Rostov was abandoned with little resistance, Stalin issued Order No. 227: “It is time to finish retreating. Not one step back! Such should now be our main slogan.” Read out to every unit, it set up penal battalions for officers and penal companies for soldiers guilty of ‘cowardice’, and ‘blocking detachments’ behind unreliable divisions to stop unauthorised retreat — if necessary by shooting ‘panic-mongers and cowards’ on the spot.",
+          "In August 1942 Churchill flew to Moscow to tell Stalin that there would be no second front in Europe that year. At a late-night dinner Stalin spoke unusually frankly about collectivisation (see Quotations). That month the Germans reached the Volga at Stalingrad. Here came Stalin's most important change as a war leader: he began to trust his best professionals. Georgy Zhukov, now deputy Supreme Commander, and the chief of the General Staff, Aleksandr Vasilevsky, planned Operation Uranus, which on 19 November 1942 struck the Romanian armies on the flanks and four days later encircled the German Sixth Army. On 2 February 1943 the last Germans at Stalingrad surrendered; about 91,000 prisoners marched into captivity.",
+          "In March 1943 Stalin was named Marshal of the Soviet Union. He brought back the officers' shoulder boards of the Tsarist army, curbed the power of the political commissars, dissolved the Communist International in May 1943 to reassure his allies, and in September allowed the Orthodox Church, persecuted for two decades, to elect a patriarch. At Kursk in July 1943 he accepted his generals' advice to let the Germans attack first into deep defences and then counter-attack; the battle ended Germany's last great offensive in the East."
+        ]
+      },
+      {
+        "heading": "Punishing whole peoples (1941–1944)",
+        "paragraphs": [
+          "While the Red Army fought, Stalin's police waged another war — against whole nations accused of collective treason. In August 1941 the Volga German republic was abolished, and some 800,000 Soviet Germans were deported to Siberia and Kazakhstan. In 1943–44, as the Red Army recovered the North Caucasus and the Crimea, it was the turn of the Karachays, the Kalmyks, the Chechens, the Ingush, the Balkars and the Crimean Tatars. Old people, women and children were taken, and so were Red Army veterans. Several of these were Muslim, Turkic-speaking peoples with old ties to Turkey.",
+          "From 23 February 1944, Red Army Day, NKVD troops loaded almost the entire Chechen and Ingush nations — about 480,000 to 500,000 people — onto trains bound for Kazakhstan and Kyrgyzstan. Many died in the cattle wagons and many more of hunger, cold and typhus in their first years of exile; estimates of the dead range from about a fifth to more than a third of the deportees. On 18 May 1944, a week after Sevastopol was retaken, came the Crimean Tatars: about 191,000 people were deported in three days, most of them to Uzbekistan, although thousands of Crimean Tatar men were serving in the Red Army. Soviet documents suggest that around a fifth of the deportees died within a few years; surveys by Crimean Tatar activists put the figure close to half. Crimean Tatars remember it as the Sürgün, ‘the exile’; they were allowed back to Crimea only in 1989.",
+          "In mid-November 1944 more than 90,000 people — mostly Meskhetian Turks (Ahıska Turks), with Kurds and Hemshins — were deported from southern Georgia, near the Turkish border, to Uzbekistan, Kazakhstan and Kyrgyzstan. The Germans had never reached their villages; the regime spoke of border security, and many historians link the deportation to Stalin's designs on Turkey's eastern provinces. Estimates of their dead in the first years range from about 15,000 to 50,000, and they were never allowed to return home. In 1989 the Soviet parliament declared all these deportations illegal and criminal. In 2004 the European Parliament called the deportation of the Chechens an act of genocide, and in 2015 Ukraine recognised the deportation of the Crimean Tatars as genocide."
+        ]
+      },
+      {
+        "heading": "The Big Three (1943–1945)",
+        "paragraphs": [
+          "At Tehran (28 November – 1 December 1943), his first meeting with Roosevelt and Churchill, Stalin won a firm promise of an Anglo-American invasion of France in May 1944 and agreement in principle that Poland's borders would move west, the Soviet Union keeping the lands it had taken in 1939. In return he promised to join the war against Japan after Germany's defeat. He charmed Roosevelt and needled Churchill — at one dinner he proposed shooting 50,000 German officers, then claimed it was a joke — and in a toast he acknowledged how much American industry and Lend-Lease supplies meant to the Allied cause.",
+          "In 1944 the Red Army's offensives, above all Operation Bagration, launched on 22 June, the third anniversary of the invasion, destroyed Germany's Army Group Centre and reached the Vistula. When the Polish Home Army rose against the Germans in Warsaw on 1 August, the Red Army halted across the river. Stalin dismissed the rising as the work of ‘a handful of power-seeking criminals’ and for weeks refused to let Allied aircraft supplying the insurgents land on Soviet airfields. The rising was crushed by early October and the city razed. How far the exhausted Red Army could have helped is debated, but Stalin's interest in seeing the non-communist Polish underground destroyed is hard to deny. In October he and Churchill agreed in Moscow on ‘percentages’ of influence in the Balkans: Romania and Bulgaria mainly for Moscow, Greece for Britain.",
+          "At Yalta in the Crimea (4–11 February 1945) Stalin was at the height of his power. Roosevelt and Churchill accepted the Curzon Line as Poland's eastern border and a communist-led Polish government ‘reorganised on a broader democratic basis’, with free elections that were promised but never truly held. Stalin told them that for Russia Poland was a question not only of honour but of security, for twice in thirty years Germany had attacked through it. In secret he agreed to enter the war against Japan within three months of Germany's surrender, in return for southern Sakhalin, the Kuril Islands and rights in Manchuria. The Red Army took Berlin on 2 May, and Germany surrendered a week later.",
+          "At Potsdam (17 July – 2 August 1945) Stalin faced a new American president, Harry Truman, and a new British prime minister, Clement Attlee. When Truman mentioned on 24 July a new weapon of unusual destructive force, Stalin showed little interest: his spies had already told him of the atomic bomb, and he ordered his own programme speeded up. On 8 August, two days after Hiroshima, the Soviet Union declared war on Japan, and its armies overran Manchuria within days."
+        ]
+      },
+      {
+        "heading": "Pressure on Turkey (1945–1946)",
+        "paragraphs": [
+          "Victory brought Stalin's old ambitions towards Turkey into the open. At Yalta he complained that the Montreux Convention of 1936, which gave Turkey control of the Straits, let a small state hold Russia by the throat. On 19 March 1945 Molotov told Turkey's ambassador, Selim Sarper, that the Soviet Union would not renew the Treaty of Friendship and Neutrality of 1925, since it no longer suited ‘the new situation’. On 7 June he named the price of a new treaty: Soviet bases on the Straits, a revision of the Montreux regime, and the ‘correction’ of the eastern border fixed in 1921 — in other words, the return of the provinces of Kars and Ardahan, which Russia had held from 1878 to 1918.",
+          "Stalin raised the Straits again at Potsdam, and the Soviet press kept up the campaign; in December 1945 two Georgian academics claimed much of north-eastern Anatolia as historic Georgian land. On 7 August 1946 a Soviet note proposed that Turkey and the Soviet Union defend the Straits jointly. İsmet İnönü's government refused every demand, kept a large army under arms and turned to the West. The United States sent the battleship Missouri to Istanbul in April 1946 and backed Turkey with the Truman Doctrine in March 1947, and Turkey joined NATO in 1952. Stalin's pressure thus helped bind Turkey to the Western alliance for generations. Only after his death, on 30 May 1953, did Moscow declare that it had no territorial claims on Turkey."
+        ]
+      },
+      {
+        "heading": "Generalissimo (1945–1953)",
+        "paragraphs": [
+          "On 24 June 1945 Stalin watched the Victory Parade on Red Square; on 27 June he received the new rank of Generalissimo of the Soviet Union. At a Kremlin reception in May he had toasted the Russian people as the most outstanding of the Soviet nations, admitting that the government had made many mistakes in 1941–42. The war had cost about 27 million Soviet lives; Stalin admitted to 7 million, and in 1947 he made Victory Day an ordinary working day.",
+          "Victory brought no relaxation. Returning prisoners of war and forced labourers were screened by the NKVD, and many were sent to camps or labour battalions. A famine in 1946–47, worsened by continued grain procurements, killed perhaps a million people or more, and around 1950 the Gulag reached its peak of some 2.5 million prisoners. Stalin cut down anyone who had gained prestige in the war: Zhukov was sent to a provincial command; in the ‘Leningrad Affair’ of 1949–50 the city's wartime leaders were shot; an ‘anti-cosmopolitan’ campaign targeted Jews, and in January 1953 the press announced a ‘Doctors' Plot’ by mostly Jewish Kremlin physicians accused of murdering Soviet leaders.",
+          "Abroad, the wartime alliance gave way to the Cold War. Communist regimes were imposed across Eastern Europe: as Stalin had told Yugoslav communists in April 1945, “everyone imposes his own system as far as his army can reach”. Tito's Yugoslavia broke away in 1948; Stalin blockaded West Berlin in 1948–49; the first Soviet atomic bomb was tested in August 1949; and in 1950 he approved North Korea's invasion of the South."
+        ]
+      },
+      {
+        "heading": "Death and the secret speech (1953–1961)",
+        "paragraphs": [
+          "On the night of 28 February – 1 March 1953 Stalin dined at his dacha with Beria, Malenkov, Khrushchev and Nikolai Bulganin. The next day he did not come out of his rooms; his guards, afraid to disturb him, found him only that evening, lying on the floor after a stroke. Doctors were not called until the following morning. He died on 5 March 1953, aged seventy-four, and his embalmed body was placed in the Mausoleum beside Lenin's. At his funeral an unknown number of mourners — perhaps hundreds — were crushed to death in the crowds. Millions wept, many of them sincerely; in the camps, prisoners quietly rejoiced.",
+          "His heirs moved quickly. More than a million prisoners were amnestied in March; the Doctors' Plot was declared a fabrication; Beria was arrested in June and shot in December. On 25 February 1956, at a closed session of the 20th Party Congress, Nikita Khrushchev delivered his ‘secret speech’, ‘On the Cult of Personality and Its Consequences’. He read out Lenin's warnings, described the torture of loyal communists, revealed the scale of the purge of the party and ridiculed Stalin's war leadership. He said nothing of the victims of collectivisation and the famine, and he defended the system that had produced Stalin. In 1961 Stalin's body was removed from the Mausoleum and buried by the Kremlin wall, and Stalingrad was renamed Volgograd."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "In the Kremlin, in Stalin's presence, Molotov and Ribbentrop sign the German–Soviet non-aggression pact; a secret protocol divides Eastern Europe into German and Soviet spheres."
+      },
+      {
+        "date": "1939-09-17",
+        "month": "1939-09",
+        "text": "The Red Army invades eastern Poland while the Polish army is still fighting the Germans; on 28 September a German–Soviet treaty fixes the new border."
+      },
+      {
+        "date": "1939-10-17",
+        "month": "1939-10",
+        "text": "Turkish Foreign Minister Şükrü Saracoğlu leaves Moscow after more than three weeks of fruitless talks in which Stalin and Molotov pressed demands on the Straits; on 19 October Turkey signs its alliance with Britain and France."
+      },
+      {
+        "date": "1939-11-30",
+        "month": "1939-11",
+        "text": "The Red Army attacks Finland, starting the Winter War; on 14 December the Soviet Union is expelled from the League of Nations."
+      },
+      {
+        "date": "1940-03-05",
+        "month": "1940-03",
+        "text": "Stalin and the Politburo approve Beria's proposal to shoot Polish prisoners — the decision behind the Katyn massacre of about 22,000 people in April–May. A week later the Winter War ends with Finland ceding territory."
+      },
+      {
+        "date": "1940-06-15",
+        "month": "1940-06",
+        "text": "Soviet troops begin the occupation of Lithuania, followed by Latvia and Estonia on 17 June; on 28 June the Red Army takes Bessarabia and northern Bukovina from Romania."
+      },
+      {
+        "date": "1940-08-20",
+        "month": "1940-08",
+        "text": "In Mexico an NKVD agent strikes Trotsky with an ice axe; he dies the next day. The same month the three Baltic states are formally annexed to the Soviet Union."
+      },
+      {
+        "date": "1940-11-25",
+        "month": "1940-11",
+        "text": "Stalin's conditions for joining the Axis pact include Bulgaria as a Soviet zone and a Soviet base on the Turkish Straits; Hitler never replies."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Germany invades the Soviet Union. Stalin, who had dismissed every warning, leaves it to Molotov to speak to the nation; on 30 June he becomes chairman of the new State Defence Committee."
+      },
+      {
+        "date": "1941-07-03",
+        "month": "1941-07",
+        "text": "Breaks his silence with a radio address to ‘brothers and sisters’, calling for a patriotic war, partisan warfare and scorched earth."
+      },
+      {
+        "date": "1941-08-16",
+        "month": "1941-08",
+        "text": "Order No. 270 brands commanders who surrender as deserters and threatens their families; eight days earlier Stalin had made himself Supreme Commander-in-Chief."
+      },
+      {
+        "date": "1941-09-19",
+        "month": "1941-09",
+        "text": "Kiev falls. Stalin's refusal to allow a timely withdrawal has left the South-Western Front encircled, and the Germans claim more than 600,000 prisoners."
+      },
+      {
+        "date": "1941-10-19",
+        "month": "1941-10",
+        "text": "After the panic of 16 October Stalin decides to stay in Moscow; the State Defence Committee declares a state of siege from 20 October."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Reviews the anniversary parade on Red Square and invokes Russia's heroes of the past; many units march straight on to the front."
+      },
+      {
+        "date": "1941-12-05",
+        "month": "1941-12",
+        "text": "The Red Army's counter-offensive before Moscow begins, driving the Germans back — the Wehrmacht's first great defeat."
+      },
+      {
+        "date": "1942-05-12",
+        "month": "1942-05",
+        "text": "A Soviet offensive opens near Kharkiv; Stalin refuses to call it off until the attacking armies are encircled."
+      },
+      {
+        "date": "1942-07-28",
+        "month": "1942-07",
+        "text": "Issues Order No. 227, ‘Not one step back!’, which creates penal units and blocking detachments."
+      },
+      {
+        "date": "1942-11-19",
+        "month": "1942-11",
+        "text": "Operation Uranus, planned by Zhukov and Vasilevsky, opens at Stalingrad; four days later the German Sixth Army is encircled."
+      },
+      {
+        "date": "1943-02-02",
+        "month": "1943-02",
+        "text": "The last German troops at Stalingrad surrender; about 91,000 Germans have been taken prisoner in the final weeks of the battle."
+      },
+      {
+        "date": "1943-07-05",
+        "month": "1943-07",
+        "text": "The Battle of Kursk begins; Stalin has accepted his generals' advice to defend first and counter-attack later."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "The Tehran Conference opens — his first meeting with Roosevelt and Churchill (until 1 December)."
+      },
+      {
+        "date": "1944-02-23",
+        "month": "1944-02",
+        "text": "NKVD troops begin deporting the Chechen and Ingush nations — about half a million people — to Central Asia."
+      },
+      {
+        "date": "1944-05-18",
+        "month": "1944-05",
+        "text": "The deportation of the Crimean Tatars begins; about 191,000 people are sent into exile in three days."
+      },
+      {
+        "date": "1944-06-22",
+        "month": "1944-06",
+        "text": "Operation Bagration begins on the third anniversary of the invasion and destroys Germany's Army Group Centre."
+      },
+      {
+        "date": "1944-08-01",
+        "month": "1944-08",
+        "text": "The Warsaw Uprising begins; the Red Army halts on the Vistula, and for weeks Stalin refuses to let Allied supply aircraft use Soviet airfields."
+      },
+      {
+        "date": "1944-11",
+        "month": "1944-11",
+        "text": "Mid-November: more than 90,000 people, mostly Meskhetian Turks (Ahıska Turks), are deported from southern Georgia, near the Turkish border, to Central Asia."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "The Yalta Conference opens (until 11 February): Poland's future, the occupation of Germany and Soviet entry into the war against Japan are settled."
+      },
+      {
+        "date": "1945-03-19",
+        "month": "1945-03",
+        "text": "Moscow tells Turkey that it will not renew the 1925 Treaty of Friendship and Neutrality — the opening move of Soviet pressure on Turkey."
+      },
+      {
+        "date": "1945-05-09",
+        "month": "1945-05",
+        "text": "Victory Day: Germany's surrender, signed late on 8 May, takes effect, and Stalin addresses the Soviet people."
+      },
+      {
+        "date": "1945-06-07",
+        "month": "1945-06",
+        "text": "Molotov tells Ambassador Selim Sarper that a new treaty would require Soviet bases on the Straits and the return of Kars and Ardahan; Turkey refuses."
+      },
+      {
+        "date": "1945-06-24",
+        "month": "1945-06",
+        "text": "Victory Parade on Red Square; on 27 June Stalin receives the new rank of Generalissimo of the Soviet Union."
+      },
+      {
+        "date": "1945-07-17",
+        "month": "1945-07",
+        "text": "The Potsdam Conference opens; there Stalin raises the Straits again, and on 24 July Truman tells him of a powerful new weapon."
+      },
+      {
+        "date": "1945-08-08",
+        "month": "1945-08",
+        "text": "Two days after Hiroshima, the Soviet Union declares war on Japan; its armies invade Manchuria the next morning."
+      },
+      {
+        "date": "1953-03-05",
+        "month": "epilogue",
+        "text": "Dies at his dacha at Kuntsevo, four days after a stroke."
+      },
+      {
+        "date": "1956-02-25",
+        "month": "epilogue",
+        "text": "Khrushchev denounces Stalin's crimes against the party in his ‘secret speech’ to the 20th Party Congress."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "One feature of the history of old Russia was the continual beatings she suffered because of her backwardness. … She was beaten by the Turkish beys. …",
+        "original": "",
+        "date": "1931-02-04",
+        "context": "Speech to the First All-Union Conference of Leading Personnel of Socialist Industry, Moscow. Stalin lists the powers that had beaten Russia: the Mongol khans, the Turkish beys, Swedish feudal lords, the Polish and Lithuanian gentry, British and French capitalists and Japanese barons (official English translation).",
+        "sourceIds": [
+          "stalin-01"
+        ]
+      },
+      {
+        "text": "We are fifty or a hundred years behind the advanced countries. We must make good this distance in ten years. Either we do it, or they crush us.",
+        "original": "Мы отстали от передовых стран на 50—100 лет. Мы должны пробежать это расстояние в десять лет. Либо мы сделаем это, либо нас сомнут.",
+        "date": "1931-02-04",
+        "context": "The same speech, explaining the breakneck pace of the Five-Year Plan; published in Pravda on 5 February 1931 (official English translation).",
+        "sourceIds": [
+          "stalin-01",
+          "stalin-02",
+          "stalin-03"
+        ]
+      },
+      {
+        "text": "I know how much the German nation loves its Führer; I should therefore like to drink to his health.",
+        "original": "",
+        "date": "1939-08-23",
+        "context": "Toast during the Kremlin talks with Ribbentrop on the night of 23–24 August, as recorded in the German Foreign Office memorandum of the conversation (translation).",
+        "sourceIds": [
+          "stalin-33"
+        ]
+      },
+      {
+        "text": "The friendship of the peoples of Germany and the Soviet Union, cemented by blood, has every reason to be lasting and firm.",
+        "original": "",
+        "date": "1939-12",
+        "context": "Published reply to Ribbentrop's congratulations on Stalin's official sixtieth birthday, 21 December 1939 (translation).",
+        "sourceIds": [
+          "stalin-13"
+        ]
+      },
+      {
+        "text": "Comrades! Citizens! Brothers and sisters! Men of our Army and Navy! I am addressing you, my friends!",
+        "original": "Товарищи! Граждане! Братья и сестры! Бойцы нашей армии и флота! К вам обращаюсь я, друзья мои!",
+        "date": "1941-07-03",
+        "context": "Opening of his radio broadcast, his first public statement since the German invasion eleven days earlier (translation).",
+        "sourceIds": [
+          "stalin-04"
+        ]
+      },
+      {
+        "text": "In case of forced retreat of Red Army units, all rolling stock must be evacuated; the enemy must not be left a single engine, a single railway car, not a single pound of grain or gallon of fuel.",
+        "original": "",
+        "date": "1941-07-03",
+        "context": "The same broadcast, ordering a scorched-earth policy (standard English translation; the Russian speaks of a kilogram of grain and a litre of fuel).",
+        "sourceIds": [
+          "stalin-04"
+        ]
+      },
+      {
+        "text": "Let the manly images of our great ancestors — Alexander Nevsky, Dimitry Donskoy, Kuzma Minin, Dimitry Pozharsky, Alexander Suvorov and Mikhail Kutuzov — inspire you in this war!",
+        "original": "",
+        "date": "1941-11-07",
+        "context": "Speech from the tribune of the Lenin Mausoleum to the troops parading on Red Square, many of whom went on to the front (translation).",
+        "sourceIds": [
+          "stalin-05"
+        ]
+      },
+      {
+        "text": "It is time to finish retreating. Not one step back! Such should now be our main slogan.",
+        "original": "Пора кончить отступление. Ни шагу назад! Таким теперь должен быть наш главный призыв.",
+        "date": "1942-07-28",
+        "context": "Order No. 227 of the People's Commissar of Defence, read aloud to every unit of the Red Army but not published until 1988 (translation).",
+        "sourceIds": [
+          "stalin-06"
+        ]
+      },
+      {
+        "text": "Ten millions … It was fearful. Four years it lasted.",
+        "original": "",
+        "date": "1942-08-15",
+        "context": "Reply when Churchill, at a late-night dinner in Stalin's Kremlin apartment during his visit to Moscow, asked whether the war had been as hard as collectivisation; Churchill records that Stalin held up his hands as he spoke (The Hinge of Fate, 1950).",
+        "sourceIds": [
+          "stalin-31"
+        ]
+      },
+      {
+        "text": "This war is not as in the past; whoever occupies a territory also imposes on it his own social system. Everyone imposes his own system as far as his army can reach. It cannot be otherwise.",
+        "original": "",
+        "date": "1945-04",
+        "context": "Remark to a Yugoslav delegation led by Tito in Moscow, as recorded by Milovan Djilas in Conversations with Stalin (1962).",
+        "sourceIds": [
+          "stalin-30"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was the famine of 1932–33 in Ukraine (the Holodomor) a genocide?",
+        "positions": [
+          "Many historians — among them Robert Conquest and Andrea Graziosi — and the parliaments of Ukraine (2006), Germany and the European Union (both 2022), among others, regard the Holodomor as genocide. They point to measures aimed specifically at Ukraine and the largely Ukrainian Kuban from late 1932: blacklisted villages, the January 1933 ban on peasants leaving, and the simultaneous assault on Ukrainian culture and on the Ukrainian party, driven by Stalin's fear of ‘losing Ukraine’.",
+          "Others, including R. W. Davies and Stephen Wheatcroft and Stephen Kotkin, find no evidence of a plan to exterminate Ukrainians as a nation. They stress that the famine struck several regions and killed an even larger share of Kazakhs, and they see it as the result of ruthless grain procurement and ideological fanaticism — a crime for which Stalin bears responsibility, but not one aimed at destroying a people.",
+          "Anne Applebaum argues that, whatever label is used, the decisions of late 1932 turned the famine in Ukraine into a deliberate political assault on Ukrainian peasants and on Ukrainian national identity; Norman Naimark uses the word genocide in a broader sense for this and other mass crimes of Stalin's rule. The legal definition of 1948, which requires the intent to destroy a national group as such, keeps the debate open."
+        ]
+      },
+      {
+        "question": "How much did Stalin know before 22 June 1941, and why did he not act?",
+        "positions": [
+          "He knew a great deal. Historians such as Gabriel Gorodetsky have shown that dozens of warnings, some with accurate dates, reached him. He discounted them because he believed Hitler would not fight on two fronts, suspected British attempts to provoke a German–Soviet war, wanted to gain time until the Red Army was ready, and was misled by German deception.",
+          "A minority view, popularised by the former Soviet intelligence officer Viktor Suvorov in his book Icebreaker, holds that Stalin was preparing to attack Germany himself and that Hitler struck first. A General Staff draft of May 1941 proposing a pre-emptive strike does exist, but most historians — Gorodetsky, David Glantz and Geoffrey Roberts among them — reject the thesis: there is no evidence that Stalin approved the plan, and the Red Army was in no state to attack.",
+          "Many historians add that the terror itself was part of the problem: intelligence chiefs and generals had learned that contradicting Stalin could be fatal, so warnings were softened, and the army was forbidden to take measures that might ‘provoke’ Germany."
+        ]
+      },
+      {
+        "question": "Was Stalin an effective war leader?",
+        "positions": [
+          "Critics — from Khrushchev in 1956 to Dmitri Volkogonov and many Russian historians — stress that his purges had gutted the officer corps, that his blindness in 1941, his refusal to abandon Kiev and his over-ambitious offensives of 1942 cost millions of lives, and that his orders treated his own soldiers with terror.",
+          "Others, notably Geoffrey Roberts, argue that he learned from his mistakes, came from late 1942 to rely on able commanders such as Zhukov and Vasilevsky, mobilised the economy and the people for total war, and managed his alliance with Roosevelt and Churchill with great skill.",
+          "Most historians combine the two views: victory owed as much to Soviet soldiers and civilians, to Allied supplies and to German errors as to Stalin, and the Soviet Union paid a higher price than any other belligerent, partly because of the way he waged war."
+        ]
+      },
+      {
+        "question": "How many people died because of Stalin's policies?",
+        "positions": [
+          "Archival records opened after 1991 document about 800,000 executions for ‘political’ crimes between 1930 and 1953 (681,692 in 1937–38 alone), at least 1.5 million deaths in the Gulag, and hundreds of thousands of deaths among deported peasants and peoples. Adding the famines — about 5.5 to 8 million dead in 1930–33 and perhaps a million or more in 1946–47 — brings the total to roughly 9–12 million or more.",
+          "Estimates made before the archives opened were often higher: Robert Conquest suggested about 20 million. Some historians argue that the archives undercount — for example, prisoners released when they were close to death — while others warn against counting all famine deaths as intended killings.",
+          "There is also a debate about categories: whether famine deaths caused by policy should be counted alongside executions, and whether wartime losses caused by Stalin's decisions belong in the reckoning. Whatever the method, the victims number in the millions."
+        ]
+      },
+      {
+        "question": "Did Stalin betray Lenin's revolution or continue it?",
+        "positions": [
+          "Trotsky, and later Khrushchev and the reformers of the Gorbachev era, saw Stalin as a betrayer of Lenin, pointing to Lenin's Testament and to Stalin's murder of the Bolshevik old guard.",
+          "Many historians — among them Robert Service, Stephen Kotkin and Richard Pipes — stress continuity: Lenin created the one-party state, the Cheka secret police, the Red Terror and the ban on factions, and Stalin built on these foundations, though his terror against the party itself and against the peasantry went far beyond anything under Lenin.",
+          "Kotkin has even questioned whether every part of the Testament was dictated by Lenin, since it survives only in typed copies that passed through the hands of his secretaries and of Krupskaya; most historians accept it as genuine."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Stephen Kotkin",
+        "work": "Stalin: Paradoxes of Power, 1878–1928 (2014); Stalin: Waiting for Hitler, 1929–1941 (2017)",
+        "point": "Kotkin places Stalin within the geopolitics of the Russian state and the ideology of Bolshevism. He argues that Stalin was a convinced Marxist-Leninist and that collectivisation was not an economic necessity but an ideological choice that Stalin imposed and could have avoided. He portrays him as hard-working, cunning and capable as well as murderous, and stresses his sense of being encircled by a hostile capitalist world."
+      },
+      {
+        "historian": "Oleg Khlevniuk",
+        "work": "Stalin: New Biography of a Dictator (2015)",
+        "point": "Drawing on the Soviet archives, Khlevniuk argues that Stalin's rule was a personal dictatorship in which Stalin himself initiated and directed the great campaigns of repression. He interprets the Great Terror as a planned operation to eliminate a supposed ‘fifth column’ before war, and he is sharply critical of Stalin's economic policies and of his war leadership."
+      },
+      {
+        "historian": "Simon Sebag Montefiore",
+        "work": "Stalin: The Court of the Red Tsar (2003); Young Stalin (2007)",
+        "point": "Montefiore portrays Stalin's inner circle as a court of families and favourites held together by fear, privilege and ideology. Young Stalin shows the revolutionary of the Caucasus — seminarian, poet, organiser of robberies and protection rackets — and argues that the gangster methods of the underground shaped the later dictator."
+      },
+      {
+        "historian": "Robert Service",
+        "work": "Stalin: A Biography (2004)",
+        "point": "Service rejects Trotsky's picture of Stalin as a mediocrity. He presents an able, well-read and energetic politician and a sincere Marxist whose vindictive, suspicious personality turned ideology into mass murder, and he gives weight to Stalin's Georgian origins and to the Russian identity he adopted."
+      },
+      {
+        "historian": "Robert Conquest",
+        "work": "The Great Terror (1968; revised as The Great Terror: A Reassessment, 1990); The Harvest of Sorrow (1986)",
+        "point": "Written before the archives opened, Conquest's books described the terror on a vast scale and called the famine of 1932–33 a ‘terror-famine’ deliberately inflicted on Ukraine. Later archival research lowered some of his estimates but confirmed the essential picture of state-organised mass killing."
+      },
+      {
+        "historian": "Geoffrey Roberts",
+        "work": "Stalin's Wars: From World War to Cold War, 1939–1953 (2006)",
+        "point": "Roberts argues that Stalin, despite catastrophic errors in 1941–42, became an effective war leader who learned to rely on his generals, and that after the war he sought security through a sphere of influence and continued cooperation with the West rather than world revolution. Critics find his account too sympathetic."
+      },
+      {
+        "historian": "Sheila Fitzpatrick",
+        "work": "On Stalin's Team: The Years of Living Dangerously in Soviet Politics (2015)",
+        "point": "Fitzpatrick shows Stalin ruling with a small and remarkably durable team — Molotov, Kaganovich, Voroshilov, Mikoyan and later Beria, Malenkov and Khrushchev — whose members ran huge bureaucracies and feared him, yet worked together as a group; after his death the same team began to dismantle parts of his system."
+      },
+      {
+        "historian": "Ronald Grigor Suny",
+        "work": "Stalin: Passage to Revolution (2020)",
+        "point": "Suny reconstructs Stalin's formation in Georgia up to 1917, treating him as a committed Marxist intellectual of the Caucasian revolutionary movement and warning against legends and against simple psychological explanations drawn from his childhood."
+      },
+      {
+        "historian": "Anne Applebaum",
+        "work": "Red Famine: Stalin's War on Ukraine (2017)",
+        "point": "Applebaum argues that although the famine had Soviet-wide causes, the decisions of late 1932 and early 1933 — blacklists, house-to-house searches for food and the sealing of Ukraine's borders — together with an assault on Ukrainian culture and its political elite, made the famine in Ukraine a deliberate attack on Ukrainian peasants and on Ukrainian national identity."
+      }
+    ],
+    "legacy": [
+      "In the Soviet Union Stalin's reputation swung sharply. Until 1953 he was praised as a near-divine ‘father of the peoples’. Khrushchev's secret speech of 1956 broke the spell, and in 1961 his body was removed from the Mausoleum; under Brezhnev he was quietly restored as the leader who had won the war. Under Gorbachev the floodgates opened: in 1989 the general and historian Dmitri Volkogonov, who had worked in the closed archives, published the first Soviet biography to set out Stalin's crimes, and the Memorial society began to record the names of millions of victims.",
+      "In today's Russia memory and history pull apart. Polls by the independent Levada Center have repeatedly found Stalin among the most admired figures in Russian history, valued above all as the victor of 1945 and the builder of a superpower, and busts and monuments to him have reappeared. In 2021 Russian courts ordered Memorial to be dissolved. Historians in Russia and abroad nevertheless continue to document the terror, the famines and the deportations from the archives, and their work leaves no doubt about his responsibility.",
+      "Elsewhere he is remembered above all by his victims: in Ukraine through the Holodomor memorials; in Poland through Katyn; in the Baltic states through the deportations; in Kazakhstan, where 31 May is a day of remembrance for the victims of political repression and famine; and among Chechens, Crimean Tatars and Meskhetian Turks through the deportations of 1944. In Georgia his birthplace, Gori, still keeps a Soviet-era museum that treats him with more pride than criticism, although in 2010 his statue was removed from the town's main square.",
+      "For Turkey, Stalin is remembered above all for 1945–46. His demands for Kars, Ardahan and bases on the Straits ended two decades of friendship that had begun with Soviet help during the War of Independence, and pushed Turkey into the Western alliance and NATO — a choice that shaped Turkish foreign policy for the rest of the century. The Crimean Tatar and Ahıska Turkish communities in Turkey keep alive the memory of the deportations of 1944."
+    ],
+    "didYouKnow": [
+      "As a seminarian, the future dictator published romantic poems in Georgian in 1895, in the Tiflis newspaper Iveria, edited by the poet Ilia Chavchavadze.",
+      "Apart from revolution, the only regular job Stalin ever held was as a clerk at the Tiflis Physical Observatory, in 1899–1901.",
+      "In early 1913 Stalin, Hitler and Trotsky were all living in Vienna. There is no evidence that any of them met.",
+      "In his speech of 4 February 1931 Stalin listed the ‘Turkish beys’ among those who had ‘beaten’ old Russia for her backwardness.",
+      "Trotsky, deported by Stalin in 1929, spent four years on Büyükada, off Istanbul, where he wrote his History of the Russian Revolution.",
+      "Time magazine named Stalin its Man of the Year twice: for 1939, the year of his pact with Hitler, and for 1942.",
+      "The Soviet census of January 1937 counted about 162 million people — millions fewer than Stalin had claimed — partly because of the famine. Its results were suppressed and its leading statisticians arrested; several were shot.",
+      "The line ‘One death is a tragedy, a million deaths is a statistic’ has never been traced to Stalin. A very similar remark appears in a 1925 essay by the German satirist Kurt Tucholsky, who put it in the mouth of a French diplomat."
+    ]
+  },
+  "tr": {
+    "name": "Josef Stalin",
+    "fullName": "Josef Vissarionoviç Stalin (doğum adı İoseb Besarionis dze Cugaşvili)",
+    "role": "Sovyetler Birliği'nin lideri (1920'lerin sonu–1953); 1941'den itibaren hükümet başkanı ve Almanya'ya karşı savaşta Başkomutan",
+    "nation": "Sovyetler Birliği (o dönem Rus İmparatorluğu'na bağlı Gürcistan'da doğdu)",
+    "bornPlace": "Gori, Tiflis Guberniyası, Rus İmparatorluğu (bugün Gürcistan)",
+    "diedPlace": "Kuntsevo (‘Yakın Daça’), Moskova yakınları, Sovyetler Birliği",
+    "deathNote": "Daçasında geçirdiği beyin kanamasından dört gün sonra öldü; tahnit edilen cesedi 1961'e kadar Anıt Mezar'da Lenin'inkinin yanında kaldı, sonra Kremlin duvarının dibine gömüldü.",
+    "summary": "Gürcistan'da İoseb Cugaşvili adıyla doğan Josef Stalin, devrimci yeraltı örgütlerinden yükselerek 1920'lerin sonundan 1953'teki ölümüne kadar Sovyetler Birliği'ni bir diktatör olarak yönetti. Sanayiyi kurmak ve köylüleri kolektif çiftliklere zorlamak için kıtlığa, kitlesel teröre ve Gulag'a yol açtı; bunun bedeli milyonlarca insanın hayatı oldu. 1939'da Hitler'le Doğu Avrupa'yı aralarında paylaştıkları bir pakt imzaladı; 1941'de Almanya saldırınca, Alman ordusunun yok edilmesinde en büyük payı taşıyan Sovyet savaş çabasını muazzam bir bedel karşılığında yönetti. Savaşı ‘Üç Büyükler’den biri, Avrupa'nın yarısının efendisi ve Türkiye'nin doğu illeri ile Boğazlar için doğrudan bir tehdit olarak bitirdi.",
+    "facts": [
+      [
+        "Doğum",
+        "İoseb Cugaşvili, Gori, Gürcistan, 18 Aralık 1878 (resmî tarih: 21 Aralık 1879)"
+      ],
+      [
+        "Parti görevi",
+        "3 Nisan 1922'den itibaren Komünist Parti Genel Sekreteri; 1953'e kadar partinin lideri"
+      ],
+      [
+        "Hükümet başkanlığı",
+        "Halk Komiserleri Konseyi Başkanı (1946'dan itibaren Bakanlar Konseyi), 6 Mayıs 1941 – 5 Mart 1953"
+      ],
+      [
+        "Savaş dönemi görevleri",
+        "Devlet Savunma Komitesi Başkanı (30 Haziran 1941'den); Savunma Halk Komiseri (19 Temmuz 1941'den); Başkomutan (8 Ağustos 1941'den)"
+      ],
+      [
+        "Askerî rütbe",
+        "Sovyetler Birliği Mareşali (6 Mart 1943); Sovyetler Birliği Generalissimusu (27 Haziran 1945)"
+      ],
+      [
+        "Eşleri",
+        "Ekaterine (Kato) Svanidze (evlilik 1906, ölüm 1907); Nadejda Alliluyeva (evlilik 1919, ölüm 1932)"
+      ],
+      [
+        "Çocukları",
+        "Yakov (1907–1943), Vasili (1921–1962), Svetlana (1926–2011)"
+      ],
+      [
+        "Takma adları",
+        "Soso, Koba; 1912–13'ten itibaren ‘Stalin’ (Rusça stal, ‘çelik’ kelimesinden)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Gorili bir ayakkabıcının oğlu (1878–1894)",
+        "paragraphs": [
+          "Josef Stalin, o dönem Rus İmparatorluğu'na bağlı olan Gürcistan'ın küçük bir pazar kasabası Gori'de İoseb Cugaşvili adıyla doğdu. Gori katedralinin kayıt defteri doğumunu eski Rus takvimine göre 6 Aralık 1878, yani bugünkü takvimle 18 Aralık 1878 olarak gösterir. Ne var ki hayatının büyük bölümünde resmî doğum tarihi 21 Aralık 1879'du ve Sovyetler Birliği doğum gününü bu tarihte kutladı. Bu değişikliği açıklayan hiçbir belge yoktur; aradaki fark ancak 1990'da, Sovyet arşivleri açılmaya başladığında kamuoyuna duyuruldu.",
+          "Babası Besarion (‘Beso’) Cugaşvili, içki içen ve karısıyla oğlunu döven bir ayakkabıcıydı. Dindar bir çamaşırcı olan annesi Ekaterine (‘Keke’) Geladze, hayatta kalan tek çocuğu okuyabilsin diye durmadan çalıştı. ‘Soso’ diye çağrılan çocuk, yüzünde izler bırakan çiçek hastalığını ve sol kolunu kaskatı ve biraz kısa bırakan bir fayton kazasını atlattı. Gori'deki kilise okulunun en iyi öğrencilerindendi, koroda da güzel şarkı söylerdi; annesi onun papaz olacağını hayal ediyordu."
+        ]
+      },
+      {
+        "heading": "Ruhban okulundan yeraltına (1894–1905)",
+        "paragraphs": [
+          "1894'te Gürcistan'ın papazlarını yetiştiren başlıca okul olan Tiflis'teki (bugünkü Tbilisi) Ortodoks ruhban okuluna kabul edildi. Okulun sert keşişleri yasak kitapla yakalanan herkesi cezalandırıyordu ve okul papazdan çok asi yetiştiriyordu. Genç Cugaşvili gizlice Victor Hugo, Darwin ve ardından Marx okudu, Gürcüce romantik şiirler yazdı. 1898'de gizli bir Marksist gruba katıldı; 1899'da okulu bitirmeden ayrıldı. Resmî kayıtlara göre sınavlara girmediği için okuldan atılmıştı.",
+          "Tiflis Fizik Gözlemevi'nde bir süre kâtiplik yaptıktan sonra 1901'de yeraltına geçti ve Rusya Sosyal Demokrat İşçi Partisi'nin tam zamanlı bir devrimcisi oldu. Batum'daki petrol işçileri arasında grevler örgütledi; 1902'de tutuklandı, Sibirya'ya sürüldü ve Ocak 1904'te kaçtı. Parti 1903'te Lenin'in Bolşevikleri (‘çoğunluk’) ve Menşevikler (‘azınlık’) olarak ikiye bölündüğünde Gürcü sosyalistlerin çoğu Menşevikleri seçti; o ise profesyonel devrimcilerden oluşan disiplinli bir parti fikri kendisine uygun düşen Lenin'i seçti."
+        ]
+      },
+      {
+        "heading": "Koba: soygun, hapis ve sürgün (1906–1917)",
+        "paragraphs": [
+          "Yeraltında yoldaşları onu, bir Gürcü romanındaki intikamcı haydut kahramandan esinlenen ‘Koba’ adıyla tanıyordu. 1906'da genç bir terzi olan Ekaterine (‘Kato’) Svanidze ile evlendi. Oğulları Yakov 1907'de doğdu; aynı yıl Kato büyük olasılıkla tifüsten öldü. Stalin bebeği karısının ailesine bıraktı.",
+          "Bolşevikler parti kasasını kısmen ‘eksproprasyon’ (el koyma) adını verdikleri silahlı soygunlarla dolduruyordu. 26 Haziran 1907'de Tiflis'in merkezindeki Erivan Meydanı'nda Koba'nın arkadaşı Simon Ter-Petrosyan'ın (‘Kamo’) yönettiği bir çete, Devlet Bankası'na para taşıyan arabaya bombalar attı ve 341.000 rubleyle kaçtı. Onlarca kişi öldü ya da yaralandı. Koba'nın bu olaydaki rolü hâlâ tartışılır, ama tarihçiler soygunun örgütlenmesine yardım ettiği konusunda hemfikirdir; Lenin de bu tür eylemleri onaylıyordu.",
+          "Hazar kıyısındaki petrol başkenti Bakü'de grevler ve haraç işleri yürüttü. 1908'den itibaren defalarca tutuklandı ve sonraki dokuz yılın çoğunu cezaevlerinde ya da Kuzey Rusya ile Sibirya'da sürgünde geçirdi. 1912'de Lenin onu Bolşevik Merkez Komitesi'ne aldırdı; Pravda gazetesinin kuruluşunda da görev aldı. 1913'ün başında Viyana'da ‘K. Stalin’ imzasıyla ‘Marksizm ve Ulusal Sorun’ adlı yazısını kaleme aldı; yeni adı Rusçada ‘çelik’ anlamına gelen stal kelimesinden geliyordu: çelik adam. Birkaç hafta sonra Bolşevik yönetimindeki bir polis ajanının ihbarıyla St. Petersburg'da tutuklandı ve dört yıllığına Sibirya'nın Turuhansk bölgesine, Kuzey Kutup Dairesi yakınlarına sürüldü."
+        ]
+      },
+      {
+        "heading": "1917 ve İç Savaş",
+        "paragraphs": [
+          "1917 Şubat Devrimi onu özgürlüğüne kavuşturdu. Mart'ta Petrograd'a dönünce Lev Kamenev'le birlikte Pravda'nın yönetimini üstlendi ve başlangıçta Geçici Hükümet'e koşullu destek verdi; Nisan'da Rusya'ya dönen Lenin ise daha sert bir çizgi dayattı. Bolşeviklerin Ekim'de iktidarı ele geçirmesindeki rolü mütevazıydı; bir tanık onu ‘gri bir leke’ olarak hatırlayacaktı. Ama Lenin'in ilk hükümetinde, eski imparatorluğun Rus olmayan pek çok halkından sorumlu Milliyetler Halk Komiseri oldu.",
+          "İç Savaş'ta (1918–1921) çeşitli cephelerde siyasi komiser olarak görev yaptı. 1918'de tahıl sevkiyatını güvenceye almak için Volga kıyısındaki Çaritsin'e gönderildiğinde askerî işleri de eline aldı, hain saydığı kişileri kurşuna dizdirdi, Savaş Komiseri Lev Troçki'nin orduya aldığı eski Çarlık subaylarına güvenmedi ve Troçki'yle sert biçimde çatıştı. (Şehrin adı 1925'te Stalingrad oldu.) 1920'de Varşova'ya yönelik ilerleyişi desteklemediği için suçlandı; 1921'de ise kendi memleketi olan bağımsız Gürcistan'ın Kızıl Ordu tarafından işgalini destekledi. 1919'da, Lenin'in 1917'de evinde saklandığı Bolşevik bir işçinin 17 yaşındaki kızı Nadejda (‘Nadya’) Alliluyeva ile evlendi."
+        ]
+      },
+      {
+        "heading": "Genel Sekreter ve Lenin'in uyarısı (1922–1924)",
+        "paragraphs": [
+          "3 Nisan 1922'de Merkez Komitesi Stalin'i partinin Genel Sekreteri yaptı. Görev idari görünüyordu, ama atamaları, personel dosyalarını ve gündemi denetliyordu; Stalin bu konumu ülkenin dört bir yanındaki parti örgütlerine kendisine bağlı adamlar yerleştirmek için kullandı. Bir ay sonra Lenin bir dizi felç krizinin ilkini geçirdi. Hasta yatağından Stalin'in gücünün büyüdüğünü izleyen Lenin, onun Gürcü komünistlere yaptığı sert muameleye ve eşi Nadejda Krupskaya'ya karşı kabalığına öfkelenerek ona cephe aldı.",
+          "Aralık 1922 ve Ocak 1923'te yazdırdığı ve sonradan ‘Lenin'in Vasiyeti’ diye anılan notlarda Lenin, partinin önde gelenlerini tek tek değerlendirdi. 4 Ocak 1923'te şunu ekledi: “Stalin fazla kaba ve bu kusur, bizim aramızda ve biz komünistler arasındaki ilişkilerde pekâlâ katlanılabilir olsa da bir Genel Sekreterde katlanılmaz hâle gelir. Bu nedenle yoldaşlara, Stalin'i bu görevden almanın bir yolunu düşünmelerini öneriyorum…” Mart'ta geçirdiği üçüncü felç Lenin'i konuşamaz hâle getirdi; 21 Ocak 1924'te öldü. Vasiyet Mayıs 1924'teki parti kongresinde delegasyonlara okunduğunda Stalin istifasını sundu; Troçki'den daha çok korkan Zinovyev ve Kamenev onu kurtardı. Belge Sovyetler Birliği'nde 1956'ya kadar gizli kaldı."
+        ]
+      },
+      {
+        "heading": "Rakiplerin tasfiyesi (1924–1929)",
+        "paragraphs": [
+          "Stalin, Lenin'in yerine geçme mücadelesini sabır, örgütçülük ve değişen ittifaklar sayesinde kazandı. Grigori Zinovyev ve Lev Kamenev'le birlikte, Kızıl Ordu'nun parlak ama mesafeli kurucusu Troçki'yi yalnızlaştırdı; Troçki Ocak 1925'te Savaş Komiserliği'ni kaybetti. Zinovyev ve Kamenev kendisine karşı dönünce Stalin, partinin önde gelen kuramcısı ve köylülerin tahıllarını piyasada satmasına izin veren Yeni Ekonomik Politika'nın (NEP) savunucusu Nikolay Buharin'le ittifak kurdu. Troçki'nin ‘sürekli devrim’ fikrinin karşısına daha güven verici bir slogan koydu: ‘tek ülkede sosyalizm’.",
+          "1926'da Troçki, Zinovyev ve Kamenev güçlerini birleştirdiler, ama çok geç kalmışlardı; 1927'nin sonunda partiden ihraç edildiler. Troçki Kazakistan'a sürüldü ve Şubat 1929'da sınır dışı edildi: Türkiye'ye gönderildi ve dört yıl boyunca İstanbul açıklarındaki Büyükada'da yaşadı. Stalin ardından, yeni zorla tahıl toplama politikasına karşı çıkan Buharin'e ve ‘Sağ Sapma’ya yöneldi; Kasım 1929'da Buharin Politbüro'daki yerini kaybetti. Bir ay sonra Stalin'in resmî ellinci doğum günü, kişi kültünün başlangıcı sayılan bir övgü seliyle kutlandı."
+        ]
+      },
+      {
+        "heading": "Yukarıdan devrim (1928–1933)",
+        "paragraphs": [
+          "1928'de tahıl teslimatlarının düşmesi üzerine Stalin NEP'e son verdi; tahıla el konmasını ve tutuklamaları emretti. 1929'da bir ‘büyük dönüş’ ilan etti: nüfusun beşte dördünü oluşturan köylüler, devletin denetleyip sıkıştırabileceği kolektif çiftliklere (kolhozlara) zorla sokulacaktı. 27 Aralık 1929'da ‘kulakların bir sınıf olarak tasfiyesi’ politikasını açıkladı. Kulaklar (kelime anlamı ‘yumruklar’) güya zengin köylülerdi; uygulamada direnen herkes kulak ilan edilebiliyordu.",
+          "Kulaklara karşı yürütülen kampanya, köylere karşı açılmış bir savaştı. ‘En tehlikeli’ görülenler kurşuna dizildi ya da kamplara gönderildi; bütün aileler yük vagonlarına doldurularak uzak kuzeye, Urallar'a, Sibirya'ya ve Kazakistan'a sürüldü. Yalnızca 1930–31'de yaklaşık 1,8 milyon kişi kulak olarak ‘özel yerleşim yerlerine’ sürüldü ve buralarda yüz binlercesi öldü. Köylüler direndi —gizli polis yalnızca 1930'da 13.000'den fazla isyan ve ayaklanma saydı— ve birçoğu hayvanlarını teslim etmektense kesti; ülkedeki hayvan varlığı yaklaşık yarıya indi. Mart 1930'da Stalin kısa bir geri adım attı ve ‘Başarıdan Baş Dönmesi’ başlıklı makalesinde suçu aşırı hevesli yöneticilere yükledi; ama baskı kısa süre sonra yeniden başladı.",
+          "Amaç ne pahasına olursa olsun sanayileşmekti. 1928'de başlayan Beş Yıllık Planlar Magnitogorsk gibi çelik şehirleri, barajları, traktör fabrikalarını ve Moskova Metrosu'nu inşa etti; çelik üretimi 1928'de yaklaşık 4 milyon tondan 1940'ta yaklaşık 18 milyon tona çıktı. Bu arada yaşam koşulları kötüleşti, kanalları ve madenleri mahkûmlar kazdı. 4 Şubat 1931'de Stalin, sanayi yöneticilerinin bir konferansında eski Rusya'nın geri kalmışlığı yüzünden defalarca ‘dövüldüğünü’ söyledi: Moğol hanları, ‘Türk beyleri’ ve daha pek çokları tarafından. “İleri ülkelerin elli ya da yüz yıl gerisindeyiz. Bu mesafeyi on yılda kapatmalıyız. Ya bunu başarırız ya da bizi ezerler.” On yıl dört ay sonra Almanya saldırdı."
+        ]
+      },
+      {
+        "heading": "Büyük kıtlık (1931–1933)",
+        "paragraphs": [
+          "Kolektifleştirme, yerine getirilmesi imkânsız teslimat kotaları ve çeki hayvanlarının kaybı, modern zamanların en ölümcül kıtlıklarından birine yol açtı. Kıtlık, yetkililerin göçebe çobanları zorla yerleşik hayata geçirip hayvanlarına el koyduğu Kazakistan'da başladı; hayvanların yaklaşık onda dokuzu telef oldu. Yaklaşık 1,5 milyon insan öldü: bu, cumhuriyet nüfusunun dörtte biri, bütün Kazakların ise üçte birinden fazlasıydı ve oransal olarak hiçbir Sovyet halkı bu kadar ağır kayıp vermedi (bazı Kazak tarihçiler daha yüksek rakamlar verir).",
+          "1932–33'te kıtlık Ukrayna'yı, Ukraynalıların yoğun yaşadığı Kuzey Kafkasya'daki Kuban bölgesini, Volga'yı ve diğer tahıl bölgelerini vurdu. Köylüler açlıktan ölürken rejim daha fazlasını aldı. 7 Ağustos 1932 tarihli bir yasa, kolhoz malının çalınmasını —bir avuç başak bile olsa— ölüm ya da on yıl kamp cezasıyla cezalandırdı. Kotasını dolduramayan köyler ‘kara listeye’ alındı ve ellerindeki bütün yiyecek alındı. Stalin ve Molotov'un imzasını taşıyan 22 Ocak 1933 tarihli bir direktif, Ukrayna ve Kuban köylülerinin ekmek aramak için bölgelerinden çıkmasını yasakladı. Devlet dış yardımı reddetti, kıtlığı inkâr etti ve tahıl ihracatını sürdürdü: yılda bir milyon tondan fazla.",
+          "Ukraynalılar bu kıtlığa ‘açlıkla öldürme’ anlamına gelen Holodomor adını verir. Kiev'deki demograflar Ukrayna'daki fazla ölümleri yaklaşık 3,9 milyon olarak tahmin ediyor; tahminlerin çoğu 3,5 ile 5 milyon arasındadır. Bütün Sovyetler Birliği'nde 1931–33 kıtlıkları, hesaplama yöntemine göre yaklaşık 5,5 ile 8 milyon arasında insanın ölümüne yol açtı. Stalin olup biteni biliyordu: Ağustos 1932'de özel bir mektubunda ‘Ukrayna'yı kaybedebiliriz’ diye yazmıştı. Aralık 1932'de Politbüro teslimatlardaki başarısızlığı Ukraynalı ‘milliyetçilere’ yükledi, Kuban'da Ukraynaca eğitime son verdi ve Ukrayna'daki parti örgütünde bir temizlik başlattı. Romancı Mihail Şolohov ona açlıktan kıvranan köylülere yapılan işkenceleri anlattığında Stalin, tahıl üreticilerinin Sovyet iktidarına karşı ‘sessiz’ bir savaş yürüttüğünü söyleyerek karşılık verdi. Holodomor'un bir soykırım olup olmadığı hâlâ tartışılıyor (bkz. Tartışmalar)."
+        ]
+      },
+      {
+        "heading": "Büyük Terör (1934–1938)",
+        "paragraphs": [
+          "1 Aralık 1934'te Leningrad parti örgütünün başındaki Sergey Kirov, partiye kırgın bir üye tarafından vurularak öldürüldü. Stalin'in bu cinayette parmağı olduğu hiçbir zaman kanıtlanamadı —arşivleri inceleyen pek çok tarihçi onun cinayetin arkasında olmadığını düşünüyor— ama Stalin cinayeti hemen kullandı: aynı gün çıkan bir kararname, ‘terör’ davalarının birkaç gün içinde görülmesini ve idam cezalarının derhal infaz edilmesini emretti.",
+          "Moskova'da Ağustos 1936, Ocak 1937 ve Mart 1938'de görülen üç büyük göstermelik davada Zinovyev, Kamenev, Buharin ve Sovyet devletinin diğer kurucuları; tehdit, uykusuz sorgular ve dayak sonunda Troçki, Almanya ve Japonya ile komplo kurmak gibi saçma suçlamaları ‘itiraf ettiler’ ve kurşuna dizildiler. Davalar buzdağının yalnızca görünen kısmıydı. NKVD şefi Nikolay Yejov döneminde, 30 Temmuz 1937 tarihli 00447 sayılı emir ‘eski kulaklara’, suçlulara ve ‘Sovyet karşıtı unsurlara’ yönelik bir ‘kitlesel operasyon’ başlattı; her bölge için kurşuna dizilecekler ve kamplara gönderilecekler için kotalar belirlendi. ‘Ulusal operasyonlar’ Polonyalıları, Almanları, Letonyalıları, Rumları, Korelileri ve diğer azınlıkları hedef aldı; yalnızca Polonya operasyonu yaklaşık 111.000 kişinin canına mal oldu.",
+          "NKVD kayıtlarına göre 1937–38'de yaklaşık 1,5 milyon kişi tutuklandı ve 681.692 kişi kurşuna dizildi; bu, ortalama olarak günde bine yakın infaz demektir. Dosyaların son yıllarda yeniden sayılması, gerçek infaz sayısının biraz daha yüksek olduğunu gösteriyor. Stalin ve en yakın çalışma arkadaşları, çoğu ölüme mahkûm edilecek yaklaşık 44.000 kişinin adını taşıyan 383 listeyi imzaladı; listelerin çoğunda Stalin'in kendi imzası vardır. 1934'te seçilen 139 Merkez Komitesi asıl ve yedek üyesinden 98'i kurşuna dizildi. 1938'in sonunda Yejov'un yerine Lavrenti Beriya geçti; Yejov 1940'ta kurşuna dizildi.",
+          "Ordu da bundan nasibini aldı. Haziran 1937'de Mareşal Mihail Tuhaçevski ve yedi üst düzey komutan gizli bir duruşmada yargılanıp kurşuna dizildi. Beş mareşalden üçü ve üst düzey komutanların çoğu hayatını kaybetti; 1937–38'de yaklaşık 35.000 subay ordudan atıldı, birçoğu tutuklandı, ancak kabaca üçte biri sonradan göreve iade edildi. Stalin'in bunu neden yaptığı hâlâ tartışılıyor: Oleg Khlevniuk dahil pek çok tarihçi, beklediği savaştan önce olası bir ‘beşinci kol’u yok etmek istediğini düşünüyor; diğerleri onun kuşkuculuğunu, mutlak güç hırsını ve her yerde düşman gören bir rejimin mantığını vurguluyor.",
+          "Terörün arkasında Gulag —Kamplar Ana İdaresi— duruyordu: 1930'dan itibaren madenlerden, ormanlardan ve şantiyelerden oluşan bir ekonomik imparatorluğa dönüşen çalışma kampları ve ‘koloniler’ ağı. 1930–1953 arasında yaklaşık 18 milyon kişi bu sistemden geçti; kampların kendi eksik kayıtlarına göre en az 1,5 milyon kişi burada öldü. Milyonlarca kişi de ‘özel yerleşimci’ olarak sürgünde yaşadı."
+        ]
+      },
+      {
+        "heading": "Özel hayatı",
+        "paragraphs": [
+          "Stalin geceleri çalışır, geç uyurdu. 1930'ların ortasından itibaren çoğunlukla Moskova'nın dışındaki Kuntsevo'da bulunan ‘Yakın Daça’sında yaşadı; iç çevresi burada uzun akşam yemekleri, Gürcü şarapları, filmler ve Stalin'in ayık gözlerle izlediği ağır içki âlemleri için toplanırdı. Tarih kitaplarını doymak bilmeden okurdu; halkın önünde ise mütevazı bir imaj çizerdi: sade bir tunik, bir pipo, yumuşak bir ses, az söz.",
+          "İkinci evliliği mutsuzdu. Ciddi ve idealist bir kadın olan Nadya Alliluyeva ona iki çocuk doğurdu: Vasili (1921) ve Svetlana (1926). 8–9 Kasım 1932 gecesi, devrimin yıl dönümü için Kremlin'de verilen bir yemekte çıkan tartışmanın ardından kendini vurdu. Halka aniden öldüğü söylendi; Svetlana gerçeği on yıl sonra yabancı bir dergiden öğrendi. Stalin bu ölümü bir ihanet olarak gördü, daha da sertleşti ve yalnızlaştı. Terör daha sonra Stalin'in kendi akrabalarına da uzandı: iki eşinin ailelerinden de kurşuna dizilenler ve hapse atılanlar oldu.",
+          "Büyük oğlu Yakov'u küçümserdi; Yakov gençliğinde intihar girişiminde bulunup başaramadığında onunla alay etmişti. Temmuz 1941'de bir topçu subayı olan Yakov, Vitebsk yakınlarında Almanlara esir düştü. Svetlana'ya göre babası ona, Almanların Yakov'u bir esir değişimiyle geri vermeyi önerdiğini ve bunu reddettiğini söylemişti. 14 Nisan 1943'te Yakov, Sachsenhausen toplama kampında elektrikli tellere doğru yürüdükten sonra bir nöbetçi tarafından vurularak öldürüldü; belki de bunu bilerek yapmıştı. Svetlana 1967'de Batı'ya kaçtı."
+        ]
+      },
+      {
+        "heading": "Hitler'le pakt (1939–1941)",
+        "paragraphs": [
+          "Stalin, Hitler'in yükselişini korku ve hesap karışımı bir duyguyla izledi. Eylül 1938'de İngiltere ve Fransa Münih'te Moskova'ya danışmadan Çekoslovakya'yı yüzüstü bırakınca, Batılı demokrasilerin bir gün kendisiyle omuz omuza savaşacağından kuşku duymaya başladı. 3 Mayıs 1939'da Batı yanlısı Dışişleri Halk Komiseri Maksim Litvinov'un yerine Vyaçeslav Molotov'u getirdi. Ağustos'ta Moskova'daki İngiliz-Fransız görüşmeleri tıkanırken —Polonya, Kızıl Ordu'nun topraklarından geçmesine izin vermiyordu— Hitler Batı'nın veremeyeceği şeyi önerdi: barış ve topraktan pay.",
+          "23–24 Ağustos 1939 gecesi Molotov ve Alman Dışişleri Bakanı Joachim von Ribbentrop, Kremlin'de Stalin'in huzurunda bir saldırmazlık paktı imzaladı; Stalin Hitler'in şerefine kadeh bile kaldırdı. Gizli bir protokol Finlandiya'yı, Estonya'yı, Letonya'yı, Polonya'nın doğusunu ve Romanya'ya ait Besarabya'yı Sovyet ‘nüfuz alanı’na bıraktı; bir ay sonra Litvanya da eklendi. Moskova bu protokolün varlığını 1989'a kadar inkâr etti. Pakt, Hitler'in 1 Eylül'de Polonya'ya saldırmasının önünü açtı; bir hafta sonra Stalin, Komintern başkanı Georgi Dimitrov'a kapitalist devletlerin ‘iyice birbirine girip birbirini zayıflatmasında’ hiçbir sakınca görmediğini söyledi.",
+          "17 Eylül'de Kızıl Ordu, Polonya devletinin artık var olmadığını ileri sürerek Polonya'nın doğusunu işgal etti; yaklaşık 13 milyon insan Sovyet yönetimi altına girdi. NKVD toplu tutuklamalar yaptı ve 1940–41'de dört dalga hâlinde yüz binlerce kişiyi —NKVD kayıtlarına göre en az 320.000, Polonyalı tahminlere göre daha fazlasını— Sibirya'ya ve Kazakistan'a sürdü. 5 Mart 1940'ta Stalin ve Politbüro, Beriya'nın Polonyalı esirleri kurşuna dizme önerisini onayladı. Nisan ve Mayıs aylarında yaklaşık 22.000 kişi —çoğu sivil hayatta doktor, avukat ve öğretmen olan yedek subaylar dahil subaylar, polisler ve memurlar— Smolensk yakınlarındaki Katyn'de, Kalinin'de (Tver), Harkov'da ve başka yerlerde kurşuna dizildi. Moskova suçu 1990'a kadar Almanlara yükledi.",
+          "1939 sonbaharında Stalin Estonya, Letonya ve Litvanya'yı Sovyet üslerini kabul etmeye zorladı. Finlandiya Leningrad yakınlarındaki topraklarını vermeyi reddedince Kızıl Ordu 30 Kasım'da saldırdı. Kış Savaşı tasfiyelerle zayıflamış orduyu küçük düşürdü: Milletler Cemiyeti'nden ihraç edilen Sovyetler Birliği, Finlandiya'nın 26.000 ölüsüne karşılık 120.000'i çok aşan ölü verdi; Finlandiya ise Mart 1940'ta topraklarının yaklaşık onda birini bırakmak zorunda kaldı. Haziran 1940'ta, Fransa düşerken, Stalin Baltık devletlerini işgal etti, Besarabya ile Kuzey Bukovina'yı Romanya'dan aldı; Ağustos'ta Baltık cumhuriyetleri hileli seçimlerin ardından ilhak edildi ve 14 Haziran 1941'de halklarından on binlerce kişi sürgüne gönderildi. Yine Ağustos 1940'ta bir NKVD ajanı Meksika'da Troçki'yi buz kazmasıyla öldürdü.",
+          "Türkiye bu değişikliği hemen hissetti. Dışişleri Bakanı Şükrü Saracoğlu 1939 sonbaharında bir pakt umuduyla Moskova'da üç haftadan uzun süre kaldı; ama Stalin ve Molotov, Boğazlar konusunda Sovyetlere söz hakkı tanınmasını ve Türkiye'nin Almanya'ya karşı harekete geçmeyeceğine dair güvence verilmesini istediler. Saracoğlu eli boş döndü ve Türkiye 19 Ekim'de İngiltere ve Fransa ile ittifak antlaşmasını imzaladı. Kasım 1940'ta Mihver'e katılma görüşmelerinde Stalin, Bulgaristan'ın Sovyet bölgesi sayılmasını ve ‘İstanbul ve Çanakkale boğazlarına menzil uzaklığında’ bir Sovyet üssü istedi. Hitler hiç yanıt vermedi; Aralık'ta Sovyetler Birliği'nin işgali için hazırlık emri verdi. Sovyet trenleri ise barışın son gecesine kadar Almanya'ya tahıl, petrol ve maden taşımayı sürdürdü."
+        ]
+      },
+      {
+        "heading": "Uyarılara kulak tıkamak (1941)",
+        "paragraphs": [
+          "1941 baharında bir Alman saldırısına dair uyarılar Stalin'e her yönden ulaştı: Tokyo'daki casusu Richard Sorge'den, Berlin'de Alman bakanlıklarının içindeki ajanlardan, Churchill'den, Amerikalılardan ve yaklaşık üç milyon Alman askerinin yığıldığını gözleriyle gören kendi sınır birliklerinden. Yine de Hitler'in İngiltere'yi bitirmeden doğuda savaş açacağına inanmadı; bir İngiliz kışkırtmasından kuşkulanıyor, Sovyet seferberliğinin Hitler'e bahane vereceğinden korkuyordu. 14 Haziran'da basın savaş söylentilerini yalanlayan bir TASS açıklaması yayımladı; 17 Haziran'da ise Stalin, Alman Hava Bakanlığı'ndaki bir kaynaktan gelen raporun üzerine kaynağı ‘dezenformatör’ diye niteleyen müstehcen bir not düştü.",
+          "Saldırı 22 Haziran 1941'de şafaktan önce geldi. Öğle saatinde halka radyodan seslenen Stalin değil, Molotov oldu. Bir hafta içinde Minsk düştü. 29 Haziran'da generalleriyle sert bir tartışmanın ardından Stalin daçasına çekildi; Anastas Mikoyan'a göre Lenin'in onlara büyük bir devlet bıraktığını, kendilerinin ise onu mahvettiğini söyledi. Ertesi gün Politbüro üyeleri onun başkanlığında bir Devlet Savunma Komitesi kurulmasını önermeye geldiğinde Mikoyan, Stalin'in onların kendisini tutuklamaya geldiğinden korktuğunu düşündü. Tarihçiler bunun bir sinir krizi mi, yoksa toparlanmak için kısa bir geri çekilme mi olduğunu tartışıyor. 30 Haziran'da başında Stalin'in bulunduğu komite kuruldu.",
+          "3 Temmuz'da Stalin nihayet radyoda konuştu; sesi ağır ve tekdüzeydi, dinleyiciler su içtiğini duyabiliyordu. Ama açılış sözleri onları şaşırttı: “Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın savaşçıları! Size sesleniyorum, dostlarım!” Hiçbir Sovyet lideri onlara daha önce ‘kardeşlerim’ diye seslenmemişti. Bütün halkın katılacağı bir ‘vatan savaşı’, Alman hatlarının gerisinde partizan savaşı ve yakıp yıkma politikası çağrısında bulundu: “Düşmana tek bir lokomotif, tek bir vagon, ne bir kilo tahıl ne de bir litre yakıt bırakılmamalıdır.”"
+        ]
+      },
+      {
+        "heading": "En kötü yıl (1941)",
+        "paragraphs": [
+          "Stalin 19 Temmuz'da Savunma Halk Komiserliği'ni, 8 Ağustos'ta Başkomutanlığı üstlendi. Yenilgiye ilk cevabı terör oldu. Batı Cephesi komutanı General Dmitri Pavlov ve birkaç subayı ‘korkaklık’ gerekçesiyle kurşuna dizildi. 16 Ağustos tarihli 270 sayılı emir, teslim olan komutanların ve siyasi subayların ‘kötü niyetli asker kaçakları’ sayılacağını ve ailelerinin tutuklanabileceğini, esir düşen askerlerin ailelerinin ise devlet yardımından mahrum bırakılabileceğini ilan etti; Yakov'un eşi bile tutuklandı. Savaş boyunca Almanların esir aldığı 5,7 milyon Sovyet askerinden yaklaşık 3 milyonu Alman esaretinde öldü.",
+          "Stalin pahalıya mal olan askerî hatalar da yaptı. Kiev'i elde tutmakta diretti ve Güneybatı Cephesi'nin geri çekilmesine iş işten geçene kadar izin vermedi; şehir 19 Eylül'de düştükten sonra Almanlar 600.000'den fazla esir aldıklarını açıkladı. Ekim'de Vyazma ve Bryansk'taki yeni kuşatmalar Moskova yolunu açtı. 15 Ekim'de Devlet Savunma Komitesi hükümetin Volga kıyısındaki Kuybışev'e taşınmasını emretti; ertesi gün başkenti panik sardı. Stalin için özel bir tren hazır bekliyordu, ama bir süre tereddüt ettikten sonra kaldı. 20 Ekim'den itibaren ilan edilen sıkıyönetim düzeni yeniden sağladı; Batı Cephesi'nin başına geçen Georgi Jukov şehrin önünde yeni bir savunma hattı kurdu.",
+          "7 Kasım'da, devrimin yıl dönümünde, cephe yüz kilometreden daha yakındayken Stalin Kızıl Meydan'da geleneksel geçit törenini düzenledi; birliklerin çoğu törenden doğruca cepheye yürüdü. Lenin'in Anıt Mezarı'nın tribününden yaptığı konuşmada yalnızca komünizme değil, Rusya'nın geçmişine de seslendi: “Büyük atalarımızın —Aleksandr Nevski'nin, Dmitri Donskoy'un, Kuzma Minin'in, Dmitri Pojarski'nin, Aleksandr Suvorov'un ve Mihail Kutuzov'un— yiğit suretleri bu savaşta size ilham versin!” 5–6 Aralık'ta Sibirya'dan ve Uzak Doğu'dan gelen takviyelerle güçlenen Kızıl Ordu karşı taarruza geçti ve Almanları Moskova önlerinden geri püskürttü: bu, Wehrmacht'ın ilk büyük yenilgisiydi. Ocak 1942'de ise Stalin aşırıya kaçtı ve bütün cephe boyunca, yedekleri boşa harcayan bir genel taarruz emri verdi."
+        ]
+      },
+      {
+        "heading": "Harkov'dan Kursk'a (1942–1943)",
+        "paragraphs": [
+          "Mayıs 1942'de Stalin, Harkov yakınlarında başarısızlığa uğrayan bir taarruzu, saldıran ordular kuşatılana kadar durdurmayı reddetti. Ardından Almanya'nın yaz taarruzu Volga'ya ve Kafkasya petrollerine doğru ilerledi. 28 Temmuz'da, Rostov neredeyse direnişsiz bırakıldıktan sonra Stalin 227 sayılı emri yayımladı: “Geri çekilmeye son verme zamanı geldi. Geri adım yok! Bundan böyle ana şiarımız bu olmalıdır.” Her birliğe okunan emir, ‘korkaklık’ gösteren subaylar için ceza taburları, erler için ceza bölükleri ve izinsiz geri çekilmeyi önlemek üzere güvenilmez tümenlerin gerisinde ‘engelleme müfrezeleri’ kurdu; gerekirse ‘panik yayanlar ve korkaklar’ yerinde kurşuna dizilecekti.",
+          "Ağustos 1942'de Churchill, o yıl Avrupa'da ikinci bir cephe açılmayacağını bildirmek için Moskova'ya uçtu. Gece geç saatte yenen bir yemekte Stalin kolektifleştirme hakkında alışılmadık bir açıklıkla konuştu (bkz. Alıntılar). Aynı ay Almanlar Stalingrad'da Volga'ya ulaştı. Stalin'in savaş lideri olarak en önemli değişimi burada gerçekleşti: en iyi profesyonellerine güvenmeye başladı. Başkomutan yardımcılığına getirilen Georgi Jukov ve Genelkurmay Başkanı Aleksandr Vasilevski, 19 Kasım 1942'de kanatlardaki Romen ordularına yüklenen ve dört gün sonra Alman 6. Ordusu'nu kuşatan Uranüs Harekâtı'nı planladılar. 2 Şubat 1943'te Stalingrad'daki son Almanlar teslim oldu; yaklaşık 91.000 kişi esarete yürüdü.",
+          "Mart 1943'te Stalin Sovyetler Birliği Mareşali yapıldı. Çarlık ordusunun subay apoletlerini geri getirdi, siyasi komiserlerin yetkilerini kıstı, müttefiklerine güven vermek için Mayıs 1943'te Komintern'i dağıttı ve Eylül'de, yirmi yıldır baskı gören Ortodoks Kilisesi'nin bir patrik seçmesine izin verdi. Temmuz 1943'te Kursk'ta generallerinin önerisini kabul ederek Almanların önce derin savunma hatlarına saldırmasını bekledi, ardından karşı taarruza geçti; muharebe Almanya'nın Doğu'daki son büyük taarruzunu sona erdirdi."
+        ]
+      },
+      {
+        "heading": "Bütün halkları cezalandırmak (1941–1944)",
+        "paragraphs": [
+          "Kızıl Ordu savaşırken Stalin'in polisi başka bir savaş yürütüyordu: toplu ihanetle suçlanan bütün milletlere karşı. Ağustos 1941'de Volga Almanları Cumhuriyeti kaldırıldı ve yaklaşık 800.000 Sovyet Alman'ı Sibirya'ya ve Kazakistan'a sürüldü. 1943–44'te Kızıl Ordu Kuzey Kafkasya'yı ve Kırım'ı geri aldıkça sıra Karaçaylara, Kalmuklara, Çeçenlere, İnguşlara, Balkarlara ve Kırım Tatarlarına geldi. Yaşlılar, kadınlar ve çocuklar götürüldü; Kızıl Ordu gazileri de. Bu halkların birkaçı, Türkiye ile eski bağları olan Müslüman ve Türk dilli halklardı.",
+          "Kızıl Ordu Günü olan 23 Şubat 1944'ten itibaren NKVD birlikleri Çeçen ve İnguş halklarının neredeyse tamamını —yaklaşık 480.000 ile 500.000 kişiyi— Kazakistan ve Kırgızistan'a giden trenlere bindirdi. Pek çoğu hayvan vagonlarında, daha da fazlası sürgünün ilk yıllarında açlıktan, soğuktan ve tifüsten öldü; ölenlerin sayısına ilişkin tahminler sürgün edilenlerin beşte birinden üçte birinden fazlasına kadar uzanır. Sivastopol'ün geri alınmasından bir hafta sonra, 18 Mayıs 1944'te sıra Kırım Tatarlarına geldi: binlerce Kırım Tatarı erkek Kızıl Ordu'da savaşırken yaklaşık 191.000 kişi üç gün içinde, çoğu Özbekistan'a olmak üzere sürüldü. Sovyet belgeleri sürgünlerin yaklaşık beşte birinin birkaç yıl içinde öldüğünü gösteriyor; Kırım Tatar aktivistlerinin araştırmaları ise bu oranı yarıya yakın buluyor. Kırım Tatarları bu felaketi ‘Sürgün’ olarak anar; Kırım'a ancak 1989'da dönebildiler.",
+          "Kasım 1944'ün ortasında, çoğu Ahıska Türkü olan ve aralarında Kürtler ile Hemşinlilerin de bulunduğu 90.000'den fazla insan, Türkiye sınırına yakın güney Gürcistan'dan Özbekistan, Kazakistan ve Kırgızistan'a sürüldü. Almanlar onların köylerine hiç ulaşmamıştı; rejim sınır güvenliğinden söz etti, pek çok tarihçi ise sürgünü Stalin'in Türkiye'nin doğu illerine yönelik emelleriyle ilişkilendirir. İlk yıllarda ölenlerin sayısına ilişkin tahminler yaklaşık 15.000 ile 50.000 arasında değişir; Ahıska Türklerinin yurtlarına dönmesine hiçbir zaman izin verilmedi. 1989'da Sovyet parlamentosu bütün bu sürgünleri yasa dışı ve suç olarak ilan etti. 2004'te Avrupa Parlamentosu Çeçenlerin sürgününü bir soykırım eylemi olarak nitelendirdi; Ukrayna da 2015'te Kırım Tatarlarının sürgününü soykırım olarak tanıdı."
+        ]
+      },
+      {
+        "heading": "Üç Büyükler (1943–1945)",
+        "paragraphs": [
+          "Roosevelt ve Churchill'le ilk kez bir araya geldiği Tahran Konferansı'nda (28 Kasım – 1 Aralık 1943) Stalin, Mayıs 1944'te Fransa'ya bir İngiliz-Amerikan çıkarması yapılacağına dair kesin bir söz ve Polonya sınırlarının batıya kaydırılacağı, Sovyetler Birliği'nin de 1939'da aldığı toprakları elinde tutacağı konusunda ilke düzeyinde bir uzlaşma elde etti. Karşılığında Almanya yenildikten sonra Japonya'ya karşı savaşa gireceğine söz verdi. Roosevelt'i etkiledi, Churchill'i iğneledi —bir akşam yemeğinde 50.000 Alman subayının kurşuna dizilmesini önerip sonra şaka yaptığını söyledi— ve kaldırdığı bir kadehte Amerikan sanayisinin ve Lend-Lease yardımlarının Müttefik davası için ne kadar önemli olduğunu kabul etti.",
+          "1944'te Kızıl Ordu'nun taarruzları, özellikle de işgalin üçüncü yıl dönümü olan 22 Haziran'da başlayan Bagration Harekâtı, Almanya'nın Merkez Ordular Grubu'nu yok etti ve Vistül'e ulaştı. 1 Ağustos'ta Polonya İç Ordusu Varşova'da Almanlara karşı ayaklandığında Kızıl Ordu nehrin karşı yakasında durdu. Stalin ayaklanmayı ‘iktidar peşindeki bir avuç suçlunun’ işi diye küçümsedi ve haftalarca, ayaklanmacılara malzeme taşıyan Müttefik uçaklarının Sovyet havaalanlarına inmesine izin vermedi. Ayaklanma Ekim başında bastırıldı ve şehir yerle bir edildi. Yorgun Kızıl Ordu'nun ne kadar yardım edebileceği tartışmalıdır, ama Stalin'in komünist olmayan Polonya yeraltı hareketinin yok edilmesinden yana olduğunu inkâr etmek güçtür. Ekim'de Moskova'da Churchill'le Balkanlar'daki nüfuz ‘yüzdeleri’ üzerinde anlaştı: Romanya ve Bulgaristan büyük ölçüde Moskova'ya, Yunanistan İngiltere'ye.",
+          "Kırım'daki Yalta Konferansı'nda (4–11 Şubat 1945) Stalin gücünün doruğundaydı. Roosevelt ve Churchill, Curzon Hattı'nı Polonya'nın doğu sınırı olarak ve komünistlerin yönettiği, ‘daha geniş bir demokratik temelde yeniden düzenlenecek’ bir Polonya hükümetini kabul ettiler; söz verilen özgür seçimler hiçbir zaman gerçek anlamda yapılmadı. Stalin onlara, Polonya'nın Rusya için yalnızca bir onur değil, bir güvenlik meselesi olduğunu, çünkü Almanya'nın otuz yıl içinde iki kez oradan saldırdığını söyledi. Gizlice, Almanya'nın teslim olmasından sonraki üç ay içinde Japonya'ya karşı savaşa girmeyi kabul etti; karşılığında Güney Sahalin'i, Kuril Adaları'nı ve Mançurya'da çeşitli hakları alacaktı. Kızıl Ordu 2 Mayıs'ta Berlin'i aldı ve Almanya bir hafta sonra teslim oldu.",
+          "Potsdam Konferansı'nda (17 Temmuz – 2 Ağustos 1945) Stalin'in karşısında yeni ABD Başkanı Harry Truman ve yeni İngiltere Başbakanı Clement Attlee vardı. Truman 24 Temmuz'da olağanüstü yıkıcı güce sahip yeni bir silahtan söz ettiğinde Stalin pek ilgilenmiş görünmedi: casusları ona atom bombasını zaten haber vermişti ve kendi programının hızlandırılmasını emretti. Hiroşima'dan iki gün sonra, 8 Ağustos'ta, Sovyetler Birliği Japonya'ya savaş ilan etti ve orduları birkaç gün içinde Mançurya'yı ele geçirdi."
+        ]
+      },
+      {
+        "heading": "Türkiye'ye yönelik baskı (1945–1946)",
+        "paragraphs": [
+          "Zafer, Stalin'in Türkiye'ye yönelik eski emellerini açığa çıkardı. Yalta'da, Boğazların denetimini Türkiye'ye veren 1936 tarihli Montrö Boğazlar Sözleşmesi'nin küçük bir devletin Rusya'yı gırtlağından tutmasına imkân verdiğinden yakındı. 19 Mart 1945'te Molotov, Türkiye'nin Moskova Büyükelçisi Selim Sarper'e, Sovyetler Birliği'nin 1925 Dostluk ve Tarafsızlık Antlaşması'nı artık ‘yeni duruma’ uymadığı için yenilemeyeceğini bildirdi. 7 Haziran'da yeni bir antlaşmanın bedelini açıkladı: Boğazlarda Sovyet üsleri, Montrö rejiminin değiştirilmesi ve 1921'de çizilen doğu sınırının ‘düzeltilmesi’, yani Rusya'nın 1878'den 1918'e kadar elinde tuttuğu Kars ve Ardahan illerinin geri verilmesi.",
+          "Stalin Boğazlar meselesini Potsdam'da yeniden gündeme getirdi; Sovyet basını da kampanyayı sürdürdü. Aralık 1945'te iki Gürcü akademisyen Kuzeydoğu Anadolu'nun büyük bölümünün tarihî Gürcü toprağı olduğunu ileri sürdü. 7 Ağustos 1946'da bir Sovyet notası Boğazların Türkiye ve Sovyetler Birliği tarafından ortaklaşa savunulmasını önerdi. İsmet İnönü hükümeti bütün talepleri reddetti, büyük bir orduyu silah altında tuttu ve Batı'ya yöneldi. ABD Nisan 1946'da Missouri zırhlısını İstanbul'a gönderdi ve Mart 1947'de Truman Doktrini ile Türkiye'yi destekledi; Türkiye 1952'de NATO'ya katıldı. Böylece Stalin'in baskısı, Türkiye'yi kuşaklar boyunca Batı ittifakına bağlamaya yardım etti. Moskova ancak onun ölümünden sonra, 30 Mayıs 1953'te, Türkiye'den hiçbir toprak talebi olmadığını açıkladı."
+        ]
+      },
+      {
+        "heading": "Generalissimus (1945–1953)",
+        "paragraphs": [
+          "24 Haziran 1945'te Stalin Kızıl Meydan'daki Zafer Geçidi'ni izledi; 27 Haziran'da kendisine yeni oluşturulan Sovyetler Birliği Generalissimusu rütbesi verildi. Mayıs'ta Kremlin'deki bir resepsiyonda Rus halkının şerefine kadeh kaldırmış, onu Sovyet milletlerinin en seçkini diye övmüş ve hükümetin 1941–42'de pek çok hata yaptığını kabul etmişti. Savaş Sovyetler Birliği'ne yaklaşık 27 milyon cana mal olmuştu; Stalin yalnızca 7 milyonu kabul etti ve 1947'de Zafer Günü'nü sıradan bir iş günü yaptı.",
+          "Zafer bir rahatlama getirmedi. Yurda dönen savaş esirleri ve zorla çalıştırılmış işçiler NKVD'nin elemesinden geçirildi; birçoğu kamplara ya da çalışma taburlarına gönderildi. Tahıl toplamanın sürdürülmesiyle ağırlaşan 1946–47 kıtlığı belki bir milyon ya da daha fazla insanı öldürdü; 1950 civarında Gulag yaklaşık 2,5 milyon mahkûmla en kalabalık dönemine ulaştı. Stalin savaşta itibar kazanan herkesi budadı: Jukov taşradaki bir komutanlığa gönderildi; 1949–50'deki ‘Leningrad Davası’nda şehrin savaş dönemi yöneticileri kurşuna dizildi; ‘kozmopolitizm karşıtı’ bir kampanya Yahudileri hedef aldı ve Ocak 1953'te basın, çoğu Yahudi olan Kremlin doktorlarının Sovyet liderlerini öldürmekle suçlandığı bir ‘Doktorlar Komplosu’ duyurdu.",
+          "Dışarıda savaş dönemi ittifakının yerini Soğuk Savaş aldı. Doğu Avrupa'nın her yerinde komünist rejimler kuruldu; Stalin'in Nisan 1945'te Yugoslav komünistlere söylediği gibi, “herkes kendi sistemini ordusunun ulaşabildiği yere kadar kabul ettirir”. Tito'nun Yugoslavyası 1948'de koptu; Stalin 1948–49'da Batı Berlin'i abluka altına aldı; ilk Sovyet atom bombası Ağustos 1949'da denendi ve 1950'de Stalin, Kuzey Kore'nin Güney'i işgal etmesini onayladı."
+        ]
+      },
+      {
+        "heading": "Ölüm ve gizli konuşma (1953–1961)",
+        "paragraphs": [
+          "28 Şubat – 1 Mart 1953 gecesi Stalin daçasında Beriya, Malenkov, Kruşçev ve Nikolay Bulganin'le yemek yedi. Ertesi gün odalarından çıkmadı; onu rahatsız etmekten korkan muhafızları ancak akşam, bir beyin kanamasından sonra yerde yatarken buldu. Doktorlar ertesi sabaha kadar çağrılmadı. 5 Mart 1953'te, yetmiş dört yaşında öldü; tahnit edilen cesedi Anıt Mezar'da Lenin'inkinin yanına kondu. Cenazesinde, sayısı bilinmeyen —belki yüzlerce— yaslı kalabalıkta ezilerek öldü. Milyonlarca insan ağladı, birçoğu içtenlikle; kamplarda ise mahkûmlar sessizce sevindi.",
+          "Halefleri hızla harekete geçti. Mart'ta bir milyondan fazla mahkûm affedildi; Doktorlar Komplosu'nun uydurma olduğu açıklandı; Beriya Haziran'da tutuklandı, Aralık'ta kurşuna dizildi. 25 Şubat 1956'da 20. Parti Kongresi'nin kapalı oturumunda Nikita Kruşçev, ‘Kişi Kültü ve Sonuçları Hakkında’ başlıklı ‘gizli konuşmasını’ yaptı. Lenin'in uyarılarını okudu, sadık komünistlere yapılan işkenceleri anlattı, parti içindeki tasfiyenin boyutunu açıkladı ve Stalin'in savaş liderliğiyle alay etti. Kolektifleştirmenin ve kıtlığın kurbanlarından hiç söz etmedi ve Stalin'i doğuran sistemi savundu. 1961'de Stalin'in cesedi Anıt Mezar'dan çıkarılıp Kremlin duvarının dibine gömüldü; Stalingrad'ın adı da Volgograd olarak değiştirildi."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "Kremlin'de, Stalin'in huzurunda, Molotov ve Ribbentrop Alman-Sovyet Saldırmazlık Paktı'nı imzalar; gizli bir protokol Doğu Avrupa'yı Alman ve Sovyet nüfuz alanlarına böler."
+      },
+      {
+        "date": "1939-09-17",
+        "month": "1939-09",
+        "text": "Polonya ordusu hâlâ Almanlarla savaşırken Kızıl Ordu Polonya'nın doğusunu işgal eder; 28 Eylül'de bir Alman-Sovyet antlaşması yeni sınırı belirler."
+      },
+      {
+        "date": "1939-10-17",
+        "month": "1939-10",
+        "text": "Dışişleri Bakanı Şükrü Saracoğlu, Stalin ve Molotov'un Boğazlar konusundaki taleplerde direttiği üç haftayı aşkın sonuçsuz görüşmelerin ardından Moskova'dan ayrılır; 19 Ekim'de Türkiye İngiltere ve Fransa ile ittifak antlaşmasını imzalar."
+      },
+      {
+        "date": "1939-11-30",
+        "month": "1939-11",
+        "text": "Kızıl Ordu Finlandiya'ya saldırır ve Kış Savaşı başlar; 14 Aralık'ta Sovyetler Birliği Milletler Cemiyeti'nden ihraç edilir."
+      },
+      {
+        "date": "1940-03-05",
+        "month": "1940-03",
+        "text": "Stalin ve Politbüro, Beriya'nın Polonyalı esirleri kurşuna dizme önerisini onaylar: Nisan–Mayıs'ta yaklaşık 22.000 kişinin öldürüldüğü Katyn Katliamı'nın arkasındaki karar budur. Bir hafta sonra Kış Savaşı, Finlandiya'nın toprak bırakmasıyla sona erer."
+      },
+      {
+        "date": "1940-06-15",
+        "month": "1940-06",
+        "text": "Sovyet birlikleri Litvanya'yı işgal etmeye başlar; 17 Haziran'da Letonya ve Estonya da işgal edilir. 28 Haziran'da Kızıl Ordu Besarabya'yı ve Kuzey Bukovina'yı Romanya'dan alır."
+      },
+      {
+        "date": "1940-08-20",
+        "month": "1940-08",
+        "text": "Meksika'da bir NKVD ajanı Troçki'ye buz kazmasıyla saldırır; Troçki ertesi gün ölür. Aynı ay üç Baltık devleti resmen Sovyetler Birliği'ne ilhak edilir."
+      },
+      {
+        "date": "1940-11-25",
+        "month": "1940-11",
+        "text": "Stalin'in Mihver paktına katılma koşulları arasında Bulgaristan'ın Sovyet bölgesi sayılması ve Türk Boğazlarında bir Sovyet üssü de vardır; Hitler hiç yanıt vermez."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Almanya Sovyetler Birliği'ni işgal eder. Bütün uyarıları görmezden gelmiş olan Stalin halka seslenmeyi Molotov'a bırakır; 30 Haziran'da yeni kurulan Devlet Savunma Komitesi'nin başkanı olur."
+      },
+      {
+        "date": "1941-07-03",
+        "month": "1941-07",
+        "text": "‘Kardeşlerim’ diye seslendiği bir radyo konuşmasıyla sessizliğini bozar; vatan savaşı, partizan savaşı ve yakıp yıkma politikası çağrısında bulunur."
+      },
+      {
+        "date": "1941-08-16",
+        "month": "1941-08",
+        "text": "270 sayılı emir, teslim olan komutanları asker kaçağı ilan eder ve ailelerini tehdit eder; Stalin sekiz gün önce kendini Başkomutan yapmıştı."
+      },
+      {
+        "date": "1941-09-19",
+        "month": "1941-09",
+        "text": "Kiev düşer. Stalin'in zamanında geri çekilmeye izin vermemesi Güneybatı Cephesi'nin kuşatılmasına yol açmıştır; Almanlar 600.000'den fazla esir aldıklarını açıklar."
+      },
+      {
+        "date": "1941-10-19",
+        "month": "1941-10",
+        "text": "16 Ekim'deki panikten sonra Stalin Moskova'da kalmaya karar verir; Devlet Savunma Komitesi 20 Ekim'den itibaren sıkıyönetim ilan eder."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Kızıl Meydan'daki yıl dönümü geçit törenini izler ve Rusya'nın geçmişteki kahramanlarını anar; birliklerin çoğu doğruca cepheye yürür."
+      },
+      {
+        "date": "1941-12-05",
+        "month": "1941-12",
+        "text": "Kızıl Ordu'nun Moskova önlerindeki karşı taarruzu başlar ve Almanları geri püskürtür: Wehrmacht'ın ilk büyük yenilgisi."
+      },
+      {
+        "date": "1942-05-12",
+        "month": "1942-05",
+        "text": "Harkov yakınlarında bir Sovyet taarruzu başlar; Stalin, saldıran ordular kuşatılana kadar taarruzu durdurmayı reddeder."
+      },
+      {
+        "date": "1942-07-28",
+        "month": "1942-07",
+        "text": "‘Geri adım yok!’ diyen 227 sayılı emri yayımlar; emir ceza birlikleri ve engelleme müfrezeleri kurar."
+      },
+      {
+        "date": "1942-11-19",
+        "month": "1942-11",
+        "text": "Jukov ve Vasilevski'nin planladığı Uranüs Harekâtı Stalingrad'da başlar; dört gün sonra Alman 6. Ordusu kuşatılır."
+      },
+      {
+        "date": "1943-02-02",
+        "month": "1943-02",
+        "text": "Stalingrad'daki son Alman birlikleri teslim olur; muharebenin son haftalarında yaklaşık 91.000 Alman esir alınmıştır."
+      },
+      {
+        "date": "1943-07-05",
+        "month": "1943-07",
+        "text": "Kursk Muharebesi başlar; Stalin, generallerinin önce savunup sonra karşı taarruza geçme önerisini kabul etmiştir."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "Tahran Konferansı açılır: Roosevelt ve Churchill'le ilk buluşması (1 Aralık'a kadar)."
+      },
+      {
+        "date": "1944-02-23",
+        "month": "1944-02",
+        "text": "NKVD birlikleri Çeçen ve İnguş halklarını —yaklaşık yarım milyon insanı— Orta Asya'ya sürmeye başlar."
+      },
+      {
+        "date": "1944-05-18",
+        "month": "1944-05",
+        "text": "Kırım Tatarlarının sürgünü başlar; üç gün içinde yaklaşık 191.000 kişi sürgüne gönderilir."
+      },
+      {
+        "date": "1944-06-22",
+        "month": "1944-06",
+        "text": "Bagration Harekâtı işgalin üçüncü yıl dönümünde başlar ve Almanya'nın Merkez Ordular Grubu'nu yok eder."
+      },
+      {
+        "date": "1944-08-01",
+        "month": "1944-08",
+        "text": "Varşova Ayaklanması başlar; Kızıl Ordu Vistül kıyısında durur ve Stalin haftalarca Müttefik ikmal uçaklarının Sovyet havaalanlarını kullanmasına izin vermez."
+      },
+      {
+        "date": "1944-11",
+        "month": "1944-11",
+        "text": "Kasım ortası: çoğu Ahıska Türkü olan 90.000'den fazla insan, Türkiye sınırına yakın güney Gürcistan'dan Orta Asya'ya sürülür."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "Yalta Konferansı açılır (11 Şubat'a kadar): Polonya'nın geleceği, Almanya'nın işgali ve Sovyetler Birliği'nin Japonya'ya karşı savaşa girmesi karara bağlanır."
+      },
+      {
+        "date": "1945-03-19",
+        "month": "1945-03",
+        "text": "Moskova, 1925 Dostluk ve Tarafsızlık Antlaşması'nı yenilemeyeceğini Türkiye'ye bildirir: Türkiye'ye yönelik Sovyet baskısının ilk hamlesi."
+      },
+      {
+        "date": "1945-05-09",
+        "month": "1945-05",
+        "text": "Zafer Günü: 8 Mayıs gecesi imzalanan Alman teslimiyeti yürürlüğe girer ve Stalin Sovyet halkına seslenir."
+      },
+      {
+        "date": "1945-06-07",
+        "month": "1945-06",
+        "text": "Molotov, Büyükelçi Selim Sarper'e yeni bir antlaşma için Boğazlarda Sovyet üsleri kurulması ve Kars ile Ardahan'ın geri verilmesi gerektiğini söyler; Türkiye reddeder."
+      },
+      {
+        "date": "1945-06-24",
+        "month": "1945-06",
+        "text": "Kızıl Meydan'da Zafer Geçidi yapılır; 27 Haziran'da Stalin'e yeni Sovyetler Birliği Generalissimusu rütbesi verilir."
+      },
+      {
+        "date": "1945-07-17",
+        "month": "1945-07",
+        "text": "Potsdam Konferansı açılır; Stalin burada Boğazlar meselesini yeniden gündeme getirir, 24 Temmuz'da da Truman ona güçlü bir yeni silahtan söz eder."
+      },
+      {
+        "date": "1945-08-08",
+        "month": "1945-08",
+        "text": "Hiroşima'dan iki gün sonra Sovyetler Birliği Japonya'ya savaş ilan eder; orduları ertesi sabah Mançurya'ya girer."
+      },
+      {
+        "date": "1953-03-05",
+        "month": "epilogue",
+        "text": "Geçirdiği beyin kanamasından dört gün sonra Kuntsevo'daki daçasında ölür."
+      },
+      {
+        "date": "1956-02-25",
+        "month": "epilogue",
+        "text": "Kruşçev, 20. Parti Kongresi'ndeki ‘gizli konuşmasında’ Stalin'in partiye karşı işlediği suçları kınar."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Eski Rusya'nın tarihinin bir özelliği, geri kalmışlığı yüzünden durmadan dövülmesiydi. … Onu Türk beyleri dövdü. …",
+        "original": "",
+        "date": "1931-02-04",
+        "context": "Sosyalist Sanayi Yöneticilerinin Birinci Tüm Birlik Konferansı'nda yaptığı konuşma, Moskova. Stalin Rusya'yı yenen güçleri sıralar: Moğol hanları, Türk beyleri, İsveçli feodal beyler, Polonyalı ve Litvanyalı soylular, İngiliz ve Fransız kapitalistler ve Japon baronlar (resmî İngilizce çeviriden).",
+        "sourceIds": [
+          "stalin-01"
+        ]
+      },
+      {
+        "text": "İleri ülkelerin elli ya da yüz yıl gerisindeyiz. Bu mesafeyi on yılda kapatmalıyız. Ya bunu başarırız ya da bizi ezerler.",
+        "original": "Мы отстали от передовых стран на 50—100 лет. Мы должны пробежать это расстояние в десять лет. Либо мы сделаем это, либо нас сомнут.",
+        "date": "1931-02-04",
+        "context": "Aynı konuşma; Beş Yıllık Plan'ın baş döndürücü hızını açıklıyor. 5 Şubat 1931'de Pravda'da yayımlandı (çeviri).",
+        "sourceIds": [
+          "stalin-01",
+          "stalin-02",
+          "stalin-03"
+        ]
+      },
+      {
+        "text": "Alman milletinin Führer'ini ne kadar sevdiğini biliyorum; bu yüzden onun sağlığına kadeh kaldırmak isterim.",
+        "original": "",
+        "date": "1939-08-23",
+        "context": "23–24 Ağustos gecesi Kremlin'de Ribbentrop'la yapılan görüşmelerde kaldırdığı kadeh; Alman Dışişleri Bakanlığı'nın görüşme tutanağına göre (çeviri).",
+        "sourceIds": [
+          "stalin-33"
+        ]
+      },
+      {
+        "text": "Almanya ve Sovyetler Birliği halklarının kanla pekişmiş dostluğunun kalıcı ve sağlam olması için her türlü neden vardır.",
+        "original": "",
+        "date": "1939-12",
+        "context": "Ribbentrop'un, Stalin'in 21 Aralık 1939'daki resmî altmışıncı doğum günü için gönderdiği tebriğe yayımlanan cevap (çeviri).",
+        "sourceIds": [
+          "stalin-13"
+        ]
+      },
+      {
+        "text": "Yoldaşlar! Yurttaşlar! Kardeşlerim! Ordumuzun ve donanmamızın savaşçıları! Size sesleniyorum, dostlarım!",
+        "original": "Товарищи! Граждане! Братья и сестры! Бойцы нашей армии и флота! К вам обращаюсь я, друзья мои!",
+        "date": "1941-07-03",
+        "context": "Alman saldırısından on bir gün sonra, kamuoyu önündeki ilk konuşması olan radyo yayınının açılışı (çeviri).",
+        "sourceIds": [
+          "stalin-04"
+        ]
+      },
+      {
+        "text": "Kızıl Ordu birlikleri geri çekilmek zorunda kalırsa bütün demiryolu araçları götürülmeli; düşmana tek bir lokomotif, tek bir vagon, ne bir kilo tahıl ne de bir litre yakıt bırakılmamalıdır.",
+        "original": "",
+        "date": "1941-07-03",
+        "context": "Aynı yayın; yakıp yıkma politikasını emrediyor (çeviri; standart İngilizce çeviri ‘pound’ ve ‘gallon’ der, Rusça metin ise bir kilo tahıldan ve bir litre yakıttan söz eder).",
+        "sourceIds": [
+          "stalin-04"
+        ]
+      },
+      {
+        "text": "Büyük atalarımızın —Aleksandr Nevski'nin, Dmitri Donskoy'un, Kuzma Minin'in, Dmitri Pojarski'nin, Aleksandr Suvorov'un ve Mihail Kutuzov'un— yiğit suretleri bu savaşta size ilham versin!",
+        "original": "",
+        "date": "1941-11-07",
+        "context": "Kızıl Meydan'da geçit töreni yapan ve pek çoğu oradan cepheye giden birliklere Lenin'in Anıt Mezarı'nın tribününden yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "stalin-05"
+        ]
+      },
+      {
+        "text": "Geri çekilmeye son verme zamanı geldi. Geri adım yok! Bundan böyle ana şiarımız bu olmalıdır.",
+        "original": "Пора кончить отступление. Ни шагу назад! Таким теперь должен быть наш главный призыв.",
+        "date": "1942-07-28",
+        "context": "Savunma Halk Komiserliği'nin 227 sayılı emri; Kızıl Ordu'nun bütün birliklerine okundu, ama 1988'e kadar yayımlanmadı (çeviri).",
+        "sourceIds": [
+          "stalin-06"
+        ]
+      },
+      {
+        "text": "On milyon… Korkunçtu. Dört yıl sürdü.",
+        "original": "",
+        "date": "1942-08-15",
+        "context": "Churchill'in Moskova ziyareti sırasında Stalin'in Kremlin'deki dairesinde gece geç saatte yenen yemekte, savaşın kolektifleştirme kadar zor olup olmadığını soran Churchill'e verdiği yanıt; Churchill'in kaydına göre Stalin bunu söylerken ellerini kaldırmıştı (The Hinge of Fate, 1950).",
+        "sourceIds": [
+          "stalin-31"
+        ]
+      },
+      {
+        "text": "Bu savaş geçmiştekilere benzemiyor; bir toprağı kim işgal ederse kendi toplumsal sistemini de oraya kabul ettirir. Herkes kendi sistemini ordusunun ulaşabildiği yere kadar kabul ettirir. Başka türlüsü olamaz.",
+        "original": "",
+        "date": "1945-04",
+        "context": "Moskova'da Tito'nun başkanlığındaki Yugoslav heyetine söylediği söz; Milovan Cilas'ın Conversations with Stalin (Stalin'le Konuşmalar, 1962) kitabındaki kayda göre.",
+        "sourceIds": [
+          "stalin-30"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "1932–33'te Ukrayna'daki kıtlık (Holodomor) bir soykırım mıydı?",
+        "positions": [
+          "Aralarında Robert Conquest ve Andrea Graziosi'nin de bulunduğu pek çok tarihçi ile Ukrayna (2006), Almanya ve Avrupa Birliği (her ikisi 2022) başta olmak üzere birçok parlamento Holodomor'u soykırım olarak kabul eder. Bu görüş, 1932 sonundan itibaren özellikle Ukrayna'yı ve nüfusunun çoğu Ukraynalı olan Kuban'ı hedef alan önlemlere dikkat çeker: kara listeye alınan köyler, Ocak 1933'te köylülerin bölgeden çıkmasının yasaklanması ve Stalin'in ‘Ukrayna'yı kaybetme’ korkusuyla aynı anda Ukrayna kültürüne ve Ukrayna parti örgütüne yöneltilen saldırı.",
+          "R. W. Davies ve Stephen Wheatcroft ile Stephen Kotkin gibi diğer tarihçiler, Ukraynalıları bir millet olarak yok etmeye yönelik bir plan olduğuna dair kanıt bulunmadığını düşünür. Kıtlığın birçok bölgeyi vurduğunu ve oransal olarak Kazakları daha da ağır etkilediğini vurgularlar; kıtlığı acımasız tahıl toplama politikasının ve ideolojik fanatizmin sonucu olarak görürler. Onlara göre bu, sorumluluğu Stalin'e ait bir suçtur, ama bir halkı yok etmeyi amaçlamamıştır.",
+          "Anne Applebaum, hangi ad verilirse verilsin, 1932 sonunda alınan kararların Ukrayna'daki kıtlığı Ukraynalı köylülere ve Ukrayna'nın ulusal kimliğine karşı bilinçli bir siyasi saldırıya dönüştürdüğünü savunur; Norman Naimark ise bu ve Stalin dönemindeki diğer kitlesel suçlar için soykırım kavramını daha geniş bir anlamda kullanır. Bir milli grubu salt bu nedenle yok etme kastını şart koşan 1948 tarihli hukuki tanım, tartışmanın sürmesine yol açmaktadır."
+        ]
+      },
+      {
+        "question": "Stalin 22 Haziran 1941'den önce ne kadarını biliyordu ve neden harekete geçmedi?",
+        "positions": [
+          "Çok şey biliyordu. Gabriel Gorodetsky gibi tarihçiler, bazıları doğru tarih veren onlarca uyarının ona ulaştığını göstermiştir. Stalin bu uyarıları önemsemedi; çünkü Hitler'in iki cephede savaşmayacağına inanıyor, İngilizlerin bir Alman-Sovyet savaşını kışkırtmaya çalıştığından kuşkulanıyor, Kızıl Ordu hazır olana kadar zaman kazanmak istiyor ve Alman aldatmacasıyla yanıltılıyordu.",
+          "Eski Sovyet istihbarat subayı Viktor Suvorov'un Buzkıran (Icebreaker) adlı kitabıyla yaygınlaşan azınlık görüşüne göre Stalin Almanya'ya kendisi saldırmaya hazırlanıyordu ve Hitler önce davrandı. Mayıs 1941'de Genelkurmay'ın önleyici bir saldırı öneren bir taslak planı gerçekten vardır; ama Gorodetsky, David Glantz ve Geoffrey Roberts dahil tarihçilerin çoğu bu tezi reddeder: Stalin'in planı onayladığına dair kanıt yoktur ve Kızıl Ordu saldıracak durumda değildi.",
+          "Pek çok tarihçi, terörün kendisinin de sorunun bir parçası olduğunu ekler: istihbarat şefleri ve generaller Stalin'e karşı çıkmanın ölümcül olabileceğini öğrenmişti; bu yüzden uyarılar yumuşatıldı ve orduya Almanya'yı ‘kışkırtabilecek’ önlemleri almak yasaklandı."
+        ]
+      },
+      {
+        "question": "Stalin başarılı bir savaş lideri miydi?",
+        "positions": [
+          "1956'daki Kruşçev'den Dmitri Volkogonov'a ve birçok Rus tarihçiye kadar eleştirenler; tasfiyelerin subay kadrosunu çökerttiğini, 1941'deki körlüğünün, Kiev'i bırakmayı reddetmesinin ve 1942'deki aşırı iddialı taarruzlarının milyonlarca cana mal olduğunu ve emirlerinin kendi askerlerine karşı terör içerdiğini vurgular.",
+          "Başta Geoffrey Roberts olmak üzere diğerleri, onun hatalarından ders aldığını, 1942 sonundan itibaren Jukov ve Vasilevski gibi yetenekli komutanlara güvendiğini, ekonomiyi ve halkı topyekûn savaş için seferber ettiğini ve Roosevelt ve Churchill'le ittifakı büyük bir ustalıkla yönettiğini savunur.",
+          "Tarihçilerin çoğu iki görüşü birleştirir: zafer, Stalin kadar Sovyet askerlerine ve sivillerine, Müttefik yardımına ve Almanların hatalarına da borçludur; Sovyetler Birliği savaşa katılan bütün ülkelerden daha ağır bir bedel ödedi ve bunun bir nedeni de Stalin'in savaşı yürütme biçimiydi."
+        ]
+      },
+      {
+        "question": "Stalin'in politikaları yüzünden kaç kişi öldü?",
+        "positions": [
+          "1991'den sonra açılan arşiv kayıtları, 1930–1953 arasında ‘siyasi’ suçlardan yaklaşık 800.000 infazı (yalnızca 1937–38'de 681.692), Gulag'da en az 1,5 milyon ölümü ve sürgün edilen köylüler ile halklar arasında yüz binlerce ölümü belgeler. Bunlara kıtlıklar —1930–33'te yaklaşık 5,5 ila 8 milyon, 1946–47'de belki bir milyon ya da daha fazla ölü— eklendiğinde toplam kabaca 9–12 milyona ya da daha fazlasına ulaşır.",
+          "Arşivler açılmadan önce yapılan tahminler çoğu zaman daha yüksekti: Robert Conquest yaklaşık 20 milyon rakamını önermişti. Bazı tarihçiler arşivlerin eksik saydığını —örneğin ölmek üzereyken serbest bırakılan mahkûmları kayıtlara geçirmediğini— savunur; diğerleri ise kıtlıktan ölenlerin tamamını kasıtlı cinayet saymaya karşı uyarır.",
+          "Kategoriler konusunda da tartışma vardır: politikanın yol açtığı kıtlık ölümlerinin infazlarla birlikte sayılıp sayılmayacağı ve Stalin'in kararlarından kaynaklanan savaş kayıplarının hesaba katılıp katılmayacağı. Yöntem ne olursa olsun, kurbanların sayısı milyonlarla ifade edilir."
+        ]
+      },
+      {
+        "question": "Stalin, Lenin'in devrimine ihanet mi etti, yoksa onu sürdürdü mü?",
+        "positions": [
+          "Troçki, daha sonra da Kruşçev ve Gorbaçov dönemi reformcuları, Lenin'in Vasiyeti'ne ve Stalin'in Bolşevik eski kuşağını öldürtmesine dayanarak onu Lenin'e ihanet eden biri olarak gördüler.",
+          "Robert Service, Stephen Kotkin ve Richard Pipes gibi pek çok tarihçi ise sürekliliği vurgular: tek parti devletini, Çeka gizli polisini, Kızıl Terör'ü ve parti içinde hizip yasağını Lenin yarattı; Stalin bu temeller üzerine inşa etti. Yine de partinin kendisine ve köylülüğe karşı uyguladığı terör, Lenin dönemindeki her şeyi çok aştı.",
+          "Kotkin, yalnızca sekreterlerin ve Krupskaya'nın elinden geçen daktilo kopyalar hâlinde günümüze ulaştığı için Vasiyet'in her bölümünün gerçekten Lenin tarafından yazdırılıp yazdırılmadığını bile sorgulamıştır; tarihçilerin çoğu ise belgeyi gerçek kabul eder."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Stephen Kotkin",
+        "work": "Stalin: Paradoxes of Power, 1878–1928 (2014); Stalin: Waiting for Hitler, 1929–1941 (2017)",
+        "point": "Kotkin, Stalin'i Rus devletinin jeopolitiği ve Bolşevik ideolojisi içinde değerlendirir. Ona göre Stalin inançlı bir Marksist-Leninistti; kolektifleştirme ekonomik bir zorunluluk değil, Stalin'in dayattığı ve kaçınılabilecek ideolojik bir tercihti. Kotkin onu caniliğinin yanı sıra çalışkan, kurnaz ve yetenekli bir siyasetçi olarak çizer ve düşman kapitalist dünyayla kuşatılmışlık duygusunu vurgular."
+      },
+      {
+        "historian": "Oleg Khlevniuk",
+        "work": "Stalin: New Biography of a Dictator (2015)",
+        "point": "Sovyet arşivlerine dayanan Khlevniuk, Stalin yönetiminin büyük baskı kampanyalarını bizzat Stalin'in başlatıp yönettiği kişisel bir diktatörlük olduğunu savunur. Büyük Terör'ü savaştan önce sözde bir ‘beşinci kol’u ortadan kaldırmak için planlanmış bir operasyon olarak yorumlar ve Stalin'in ekonomi politikalarını da savaş liderliğini de sert biçimde eleştirir."
+      },
+      {
+        "historian": "Simon Sebag Montefiore",
+        "work": "Stalin: The Court of the Red Tsar (2003); Young Stalin (2007)",
+        "point": "Montefiore, Stalin'in iç çevresini korku, ayrıcalık ve ideolojiyle bir arada tutulan aileler ve gözdelerden oluşan bir saray olarak resmeder. Young Stalin ise Kafkasya'nın devrimcisini —ruhban okulu öğrencisini, şairi, soygunların ve haraç işlerinin örgütleyicisini— anlatır ve yeraltının gangster yöntemlerinin sonraki diktatörü biçimlendirdiğini savunur."
+      },
+      {
+        "historian": "Robert Service",
+        "work": "Stalin: A Biography (2004)",
+        "point": "Service, Troçki'nin Stalin'i vasat biri olarak gösteren tablosunu reddeder. Onu yetenekli, çok okuyan ve enerjik bir siyasetçi ve samimi bir Marksist olarak sunar; kinci ve kuşkucu kişiliğinin ideolojiyi kitlesel katliama dönüştürdüğünü söyler, Stalin'in Gürcü kökenine ve sonradan benimsediği Rus kimliğine de ağırlık verir."
+      },
+      {
+        "historian": "Robert Conquest",
+        "work": "The Great Terror (1968; revised as The Great Terror: A Reassessment, 1990); The Harvest of Sorrow (1986)",
+        "point": "Arşivler açılmadan önce yazılan Conquest'in kitapları terörü çok geniş boyutlarıyla anlattı ve 1932–33 kıtlığını Ukrayna'ya bilinçli olarak dayatılmış bir ‘terör kıtlığı’ olarak nitelendirdi. Sonraki arşiv araştırmaları tahminlerinin bir kısmını aşağı çekti, ama devlet eliyle örgütlenmiş kitlesel ölümlerin temel tablosunu doğruladı."
+      },
+      {
+        "historian": "Geoffrey Roberts",
+        "work": "Stalin's Wars: From World War to Cold War, 1939–1953 (2006)",
+        "point": "Roberts, 1941–42'deki felaket boyutundaki hatalarına rağmen Stalin'in generallerine güvenmeyi öğrenen etkili bir savaş lideri hâline geldiğini ve savaştan sonra dünya devrimi yerine bir nüfuz alanı ve Batı ile süren bir işbirliği yoluyla güvenlik aradığını savunur. Eleştirmenler bu yorumu fazla anlayışlı bulur."
+      },
+      {
+        "historian": "Sheila Fitzpatrick",
+        "work": "On Stalin's Team: The Years of Living Dangerously in Soviet Politics (2015)",
+        "point": "Fitzpatrick, Stalin'in küçük ve şaşırtıcı ölçüde kalıcı bir ekiple —Molotov, Kaganoviç, Voroşilov, Mikoyan ve sonraları Beriya, Malenkov ve Kruşçev— yönettiğini gösterir; bu ekibin üyeleri dev bürokrasileri yönetir ve ondan korkarlardı, ama bir grup olarak birlikte çalışırlardı. Stalin'in ölümünden sonra sisteminin bazı parçalarını sökmeye başlayan da aynı ekip oldu."
+      },
+      {
+        "historian": "Ronald Grigor Suny",
+        "work": "Stalin: Passage to Revolution (2020)",
+        "point": "Suny, Stalin'in 1917'ye kadar Gürcistan'daki oluşum yıllarını yeniden kurar; onu Kafkas devrimci hareketinin inançlı bir Marksist aydını olarak ele alır, efsanelere ve çocukluğundan türetilen basit psikolojik açıklamalara karşı uyarır."
+      },
+      {
+        "historian": "Anne Applebaum",
+        "work": "Red Famine: Stalin's War on Ukraine (2017)",
+        "point": "Applebaum, kıtlığın bütün Sovyetler Birliği'ni kapsayan nedenleri olsa da 1932 sonu ve 1933 başında alınan kararların —kara listeler, evlerde yiyecek aramaları ve Ukrayna sınırlarının kapatılması— Ukrayna kültürüne ve siyasi seçkinlerine yönelik saldırıyla birlikte Ukrayna'daki kıtlığı Ukraynalı köylülere ve Ukrayna'nın ulusal kimliğine karşı bilinçli bir saldırıya dönüştürdüğünü savunur."
+      }
+    ],
+    "legacy": [
+      "Sovyetler Birliği'nde Stalin'in itibarı keskin dönüşler yaşadı. 1953'e kadar neredeyse tanrısal bir ‘halkların babası’ olarak övüldü. Kruşçev'in 1956'daki gizli konuşması bu büyüyü bozdu ve 1961'de cesedi Anıt Mezar'dan çıkarıldı; Brejnev döneminde ise savaşı kazanan lider olarak sessizce itibarı iade edildi. Gorbaçov döneminde set yıkıldı: 1989'da kapalı arşivlerde çalışmış olan general ve tarihçi Dmitri Volkogonov, Stalin'in suçlarını ortaya koyan ilk Sovyet biyografisini yayımladı ve Memorial derneği milyonlarca kurbanın adını kayda geçirmeye başladı.",
+      "Bugünkü Rusya'da hafıza ile tarih birbirinden uzaklaşıyor. Bağımsız Levada Merkezi'nin anketleri Stalin'i defalarca Rus tarihinin en çok hayranlık duyulan isimleri arasında buldu; Stalin en çok 1945'in galibi ve bir süper gücün kurucusu olarak değer görüyor, büstleri ve anıtları yeniden ortaya çıkıyor. 2021'de Rus mahkemeleri Memorial'in kapatılmasına karar verdi. Yine de Rusya'daki ve dünyadaki tarihçiler terörü, kıtlıkları ve sürgünleri arşivlerden belgelemeyi sürdürüyor ve çalışmaları onun sorumluluğu konusunda hiçbir kuşku bırakmıyor.",
+      "Başka yerlerde ise Stalin en çok kurbanlarıyla hatırlanıyor: Ukrayna'da Holodomor anıtlarıyla; Polonya'da Katyn'le; Baltık ülkelerinde sürgünlerle; 31 Mayıs'ın siyasi baskı ve kıtlık kurbanlarını anma günü olduğu Kazakistan'da; Çeçenler, Kırım Tatarları ve Ahıska Türkleri arasında ise 1944 sürgünleriyle. Doğduğu Gürcistan kasabası Gori, onu eleştiriden çok gururla anlatan Sovyet döneminden kalma bir müzeyi hâlâ koruyor; ancak heykeli 2010'da kasabanın ana meydanından kaldırıldı.",
+      "Türkiye'de Stalin en çok 1945–46 yıllarıyla hatırlanır. Kars, Ardahan ve Boğazlarda üs talepleri, Kurtuluş Savaşı'ndaki Sovyet yardımıyla başlayan yirmi yıllık dostluğu sona erdirdi ve Türkiye'yi Batı ittifakına ve NATO'ya yöneltti; bu tercih yüzyılın geri kalanında Türk dış politikasını biçimlendirdi. Türkiye'deki Kırım Tatar ve Ahıska Türk toplulukları 1944 sürgünlerinin hatırasını yaşatıyor."
+    ],
+    "didYouKnow": [
+      "Geleceğin diktatörü, ruhban okulu öğrencisiyken 1895'te, şair İlia Çavçavadze'nin yönettiği Tiflis gazetesi Iveria'da Gürcüce romantik şiirler yayımladı.",
+      "Devrimcilik dışında Stalin'in hayatı boyunca yaptığı tek düzenli iş, 1899–1901'de Tiflis Fizik Gözlemevi'ndeki kâtiplikti.",
+      "1913'ün başında Stalin, Hitler ve Troçki aynı anda Viyana'da yaşıyordu. Aralarından herhangi ikisinin karşılaştığına dair hiçbir kanıt yoktur.",
+      "Stalin, 4 Şubat 1931'deki konuşmasında eski Rusya'yı geri kalmışlığı yüzünden ‘dövenler’ arasında ‘Türk beyleri’ni de saydı.",
+      "Stalin'in 1929'da sınır dışı ettiği Troçki, İstanbul açıklarındaki Büyükada'da dört yıl yaşadı ve Rus Devrimi Tarihi'ni orada yazdı.",
+      "Time dergisi Stalin'i iki kez ‘Yılın Adamı’ seçti: Hitler'le pakt imzaladığı 1939 için ve 1942 için.",
+      "Ocak 1937 Sovyet nüfus sayımı, kısmen kıtlık yüzünden, Stalin'in açıkladığından milyonlarca az, yaklaşık 162 milyon kişi saydı. Sonuçlar gizlendi, sayımı yöneten istatistikçiler tutuklandı ve birkaçı kurşuna dizildi.",
+      "‘Bir insanın ölümü trajedidir, bir milyon insanın ölümü istatistik’ sözünün Stalin'e ait olduğu hiçbir zaman kanıtlanamadı. Buna çok benzeyen bir söz, Alman hiciv yazarı Kurt Tucholsky'nin 1925 tarihli bir denemesinde bir Fransız diplomatın ağzından yer alır."
+    ]
+  }
+}

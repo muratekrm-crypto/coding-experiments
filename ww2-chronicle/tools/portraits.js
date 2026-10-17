@@ -65,8 +65,9 @@ const opts = (id, size) => {
   } else {
     fs.mkdirSync('assets/img/people', { recursive: true });
     for (const id of ids) {
-      // the small version is made from the large one (tools/thumbs in build): engraving lines
-      // drawn at thumbnail size break up into contour waves
+      // the medium (_m, 432 px) and small (_s, 288 px) versions are scaled down from this plate
+      // with a Lanczos filter (see docs/people-brief.md); engraving lines drawn at those sizes
+      // break up into contour waves
       for (const [size, suffix] of [[720, '']]) {
         const url = await page.evaluate((o) => window.portrait(Object.assign(o, { q: 0.84 })), opts(id, size));
         fs.writeFileSync(`assets/img/people/${id}${suffix}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
