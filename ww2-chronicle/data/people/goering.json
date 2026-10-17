@@ -1,0 +1,786 @@
+{
+  "id": "goering",
+  "featured": false,
+  "camp": "axis",
+  "born": "1893-01-12",
+  "died": "1946-10-15",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1940-05",
+    "1940-07",
+    "1940-08",
+    "1940-09",
+    "1941-07",
+    "1942-01",
+    "1942-08",
+    "1942-11",
+    "1942-12",
+    "1943-01",
+    "1945-04",
+    "1945-05",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "goering-01",
+      "type": "book",
+      "author": "Richard Overy",
+      "title": "Goering: The 'Iron Man'",
+      "publisher": "Routledge & Kegan Paul",
+      "year": "1984",
+      "url": "",
+      "note": "Standard biography; Göring's economic empire, the Four-Year Plan, the Luftwaffe and his decline.",
+      "checked": false
+    },
+    {
+      "id": "goering-02",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Holocaust: The Nazi Persecution and Murder of the Jews",
+      "publisher": "Oxford University Press",
+      "year": "2010",
+      "url": "",
+      "note": "Göring's role in anti-Jewish policy, the 12 November 1938 meeting and the letter of 31 July 1941.",
+      "checked": false
+    },
+    {
+      "id": "goering-03",
+      "type": "book",
+      "author": "Richard J. Evans",
+      "title": "The Third Reich in Power",
+      "publisher": "Allen Lane",
+      "year": "2005",
+      "url": "",
+      "note": "Terror in Prussia in 1933, the Four-Year Plan and the economic persecution of the Jews after Kristallnacht.",
+      "checked": false
+    },
+    {
+      "id": "goering-04",
+      "type": "book",
+      "author": "Richard J. Evans",
+      "title": "The Third Reich at War",
+      "publisher": "Allen Lane",
+      "year": "2008",
+      "url": "",
+      "note": "The air war, the bombing of Germany, Göring's decline and the end of the regime.",
+      "checked": false
+    },
+    {
+      "id": "goering-05",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Final Solution: Overview (German edition of the Holocaust Encyclopedia)",
+      "publisher": "Holocaust Encyclopedia",
+      "year": "",
+      "url": "https://encyclopedia.ushmm.org/content/de/article/final-solution-overview",
+      "note": "Quotes the German wording of Göring's request to Heydrich of 31 July 1941 for an overall plan for the 'Endlösung der Judenfrage'.",
+      "checked": true
+    },
+    {
+      "id": "goering-06",
+      "type": "article",
+      "author": "Jüdische Allgemeine",
+      "title": "Vor 80 Jahren: Heydrich erhält Auftrag zur Vernichtung der Juden",
+      "publisher": "Jüdische Allgemeine",
+      "year": "2021",
+      "url": "https://www.juedische-allgemeine.de/politik/vor-80-jahren-heydrich-erhaelt-auftrag-zur-vernichtung-der-juden/",
+      "note": "Quotes the phrase 'Gesamtlösung der Judenfrage im deutschen Einflussgebiet in Europa' and summarises the historians' debate on the letter.",
+      "checked": true
+    },
+    {
+      "id": "goering-07",
+      "type": "document",
+      "author": "Hermann Göring",
+      "title": "Letter to Reinhard Heydrich, 31 July 1941 (Nuremberg document 710-PS)",
+      "publisher": "Nazi Conspiracy and Aggression, US Government Printing Office",
+      "year": "1946",
+      "url": "",
+      "note": "Full text of the authorisation, in German and in the English translation used at Nuremberg.",
+      "checked": false
+    },
+    {
+      "id": "goering-08",
+      "type": "document",
+      "author": "German History in Documents and Images (German Historical Institute)",
+      "title": "Stenographische Niederschrift (Teilübertragung) der interministeriellen Konferenz im Reichsluftfahrtministerium (12. November 1938)",
+      "publisher": "German History in Documents and Images",
+      "year": "1938",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/stenographische-niederschrift-teiluebertragung-der-interministeriellen-konferenz-im-reichsluftfahrtministerium-12-november-1938",
+      "note": "Partial stenographic record of the meeting Göring chaired after the November pogrom; the one-billion-Reichsmark levy (later Nuremberg document 1816-PS).",
+      "checked": true
+    },
+    {
+      "id": "goering-09",
+      "type": "web",
+      "author": "The History Place",
+      "title": "Holocaust Timeline: The Night of Broken Glass",
+      "publisher": "The History Place",
+      "year": "",
+      "url": "https://historyplace.com/worldwar2/holocaust/h-knacht.htm",
+      "note": "Reproduces the trial translation of Göring's closing remark at the meeting of 12 November 1938.",
+      "checked": true
+    },
+    {
+      "id": "goering-10",
+      "type": "document",
+      "author": "International Military Tribunal",
+      "title": "Judgment: Goering (1 October 1946)",
+      "publisher": "Avalon Project, Yale Law School",
+      "year": "1946",
+      "url": "https://avalon.law.yale.edu/imt/judgoeri.asp",
+      "note": "The tribunal's findings on Göring: 'There is nothing to be said in mitigation.'",
+      "checked": true
+    },
+    {
+      "id": "goering-11",
+      "type": "document",
+      "author": "International Military Tribunal",
+      "title": "Nuremberg Trial Proceedings, Vol. 22: Tuesday, 1 October 1946",
+      "publisher": "Avalon Project, Yale Law School",
+      "year": "1946",
+      "url": "https://avalon.law.yale.edu/imt/10-01-46.asp",
+      "note": "Reading of the judgment: 'His guilt is unique in its enormity.'",
+      "checked": true
+    },
+    {
+      "id": "goering-12",
+      "type": "memoir",
+      "author": "G. M. Gilbert",
+      "title": "Nuremberg Diary",
+      "publisher": "Farrar, Straus",
+      "year": "1947",
+      "url": "https://archive.org/details/the-nuremberg-diary-1971-gustave-gilbert",
+      "note": "The prison psychologist's record of his conversations with the defendants, including Göring on 18 April 1946 (consulted in an online copy of a later edition).",
+      "checked": true
+    },
+    {
+      "id": "goering-13",
+      "type": "archive",
+      "author": "Yad Vashem Archives",
+      "title": "Protocol of Göring's meeting with the Reich commissioners and military commanders on the food supply of Germany, 6 August 1942",
+      "publisher": "Yad Vashem Collections",
+      "year": "1942",
+      "url": "https://collections.yadvashem.org/en/documents/3726753",
+      "note": "Archival record of the meeting, its subject and its participants.",
+      "checked": true
+    },
+    {
+      "id": "goering-14",
+      "type": "book",
+      "author": "Nancy H. Yeide",
+      "title": "Beyond the Dreams of Avarice: The Hermann Goering Collection",
+      "publisher": "Laurel Publishing",
+      "year": "2009",
+      "url": "",
+      "note": "Catalogue of Göring's art collection and the provenance of the looted works.",
+      "checked": false
+    },
+    {
+      "id": "goering-15",
+      "type": "book",
+      "author": "Joel S. A. Hayward",
+      "title": "Stopped at Stalingrad: The Luftwaffe and Hitler's Defeat in the East, 1942–1943",
+      "publisher": "University Press of Kansas",
+      "year": "1998",
+      "url": "",
+      "note": "The Stalingrad airlift: Göring's promise, the warnings of his commanders, tonnages and losses.",
+      "checked": false
+    },
+    {
+      "id": "goering-16",
+      "type": "book",
+      "author": "Christopher R. Browning",
+      "title": "The Origins of the Final Solution: The Evolution of Nazi Jewish Policy, September 1939 – March 1942",
+      "publisher": "University of Nebraska Press / Yad Vashem",
+      "year": "2004",
+      "url": "",
+      "note": "Reads the 31 July 1941 authorisation in the context of the 'euphoria of victory'.",
+      "checked": false
+    },
+    {
+      "id": "goering-17",
+      "type": "article",
+      "author": "Christian Gerlach",
+      "title": "The Wannsee Conference, the Fate of German Jews, and Hitler's Decision in Principle to Exterminate All European Jews",
+      "publisher": "Journal of Modern History 70:4",
+      "year": "1998",
+      "url": "",
+      "note": "Dates Hitler's decision in principle to December 1941.",
+      "checked": false
+    },
+    {
+      "id": "goering-18",
+      "type": "book",
+      "author": "Adam Tooze",
+      "title": "The Wages of Destruction: The Making and Breaking of the Nazi Economy",
+      "publisher": "Allen Lane",
+      "year": "2006",
+      "url": "",
+      "note": "The Four-Year Plan, the Reichswerke and the hunger planning for the war against the Soviet Union.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Hermann Göring",
+    "fullName": "Hermann Wilhelm Göring",
+    "role": "Commander-in-chief of the Luftwaffe, head of the Four-Year Plan and Hitler's designated successor; Reichsmarschall from 1940",
+    "nation": "Germany",
+    "bornPlace": "Rosenheim, Bavaria, Germany",
+    "diedPlace": "Nuremberg, Germany",
+    "deathNote": "Killed himself with a cyanide capsule in his prison cell about two hours before his scheduled execution.",
+    "summary": "Hermann Göring, a fighter ace of the First World War, became the second most powerful man in Nazi Germany. As Prussian interior minister in 1933 he founded the Gestapo and set up some of the first concentration camps; he then built the Luftwaffe and, through the Four-Year Plan, ran the economy's preparation for war and the plunder of Jewish property. In July 1941 he instructed Reinhard Heydrich to prepare a ‘complete solution of the Jewish question’ in Europe. His air force lost the Battle of Britain and failed to supply the army at Stalingrad, and his power faded. At Nuremberg he was the leading defendant and was sentenced to death.",
+    "facts": [
+      [
+        "Commander-in-chief of the Luftwaffe",
+        "1935 – April 1945"
+      ],
+      [
+        "Reich Minister of Aviation",
+        "1933–1945"
+      ],
+      [
+        "Prime Minister of Prussia",
+        "1933–1945"
+      ],
+      [
+        "Plenipotentiary for the Four-Year Plan",
+        "From October 1936"
+      ],
+      [
+        "Rank",
+        "Reichsmarschall from 19 July 1940, a rank held by no one else"
+      ],
+      [
+        "Party",
+        "NSDAP (Nazi Party), joined 1922"
+      ],
+      [
+        "Married",
+        "Carin von Kantzow (1923; she died in 1931); Emmy Sonnemann (1935)"
+      ],
+      [
+        "Child",
+        "Edda (born 1938)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A colonial governor's son and a fighter ace",
+        "paragraphs": [
+          "Hermann Göring was born on 12 January 1893 in Rosenheim, Bavaria. His father, Heinrich Göring, had been the colonial governor of German South West Africa (today's Namibia) and then a consul in Haiti. Much of Hermann's childhood was spent in castles owned by his godfather, Hermann von Epenstein, a wealthy doctor who was also his mother's lover. He was sent to cadet schools and in 1912 became an infantry officer.",
+          "In the First World War he moved from the trenches to the air, first as an observer and then as a fighter pilot. He was credited with 22 victories and received Prussia's highest award for bravery, the Pour le Mérite. In July 1918 he took command of the fighter wing once led by Manfred von Richthofen, the ‘Red Baron’. Germany's defeat and the revolution of 1918 left him angry and bitter. He worked as a pilot in Denmark and Sweden, where he met Carin von Kantzow, a Swedish aristocrat who left her husband for him; they married in 1923."
+        ]
+      },
+      {
+        "heading": "With Hitler: the putsch and the morphine years",
+        "paragraphs": [
+          "Göring joined the Nazi Party in 1922, and early in 1923 Hitler put him in charge of the SA, the party's brown-shirted street army. A decorated war hero with good social connections, he gave the small party respectability. In the failed Beer Hall Putsch in Munich on 9 November 1923 he was shot in the groin. He escaped to Austria and then lived in Italy and Sweden. The morphine he was given for the pain left him addicted, and in 1925 he was briefly committed to a psychiatric hospital in Sweden.",
+          "After an amnesty he returned to Germany in 1927. A year later he was elected to the Reichstag, and in August 1932, after the Nazis had become the largest party, he became its president. His charm and his ties to business leaders, aristocrats and senior officers made him Hitler's most useful link to the old elites."
+        ]
+      },
+      {
+        "heading": "Terror in Prussia, 1933–1934",
+        "paragraphs": [
+          "When Hitler became chancellor on 30 January 1933, Göring was one of only two Nazis in the cabinet besides Hitler himself. He also took charge of the interior ministry of Prussia, by far the largest German state, with the largest police force. He purged the police of democrats, ordered officers to use their guns against ‘enemies of the state’ without hesitation, and enrolled tens of thousands of SA and SS men as auxiliary police. After the Reichstag fire of 27 February 1933, thousands of Communists and Social Democrats were arrested. Many were beaten and tortured in police cellars and in the first concentration camps.",
+          "In April 1933 he created a new Secret State Police Office — the Gestapo — as Prussia's political police, and he became Prime Minister of Prussia. A year later he handed the Gestapo over to Heinrich Himmler. Together with Himmler and Reinhard Heydrich he organised the purge of 30 June 1934, the ‘Night of the Long Knives’, in which SA leaders and other real or imagined opponents of Hitler were murdered."
+        ]
+      },
+      {
+        "heading": "Air minister and master of the economy, 1935–1939",
+        "paragraphs": [
+          "As Reich Aviation Minister, Göring built a new air force in secret, in breach of the Treaty of Versailles. Its existence was announced in March 1935, and he became its commander-in-chief. He collected offices and titles, among them Reich Master of the Hunt and Reich Forest Master. In October 1936 Hitler made him plenipotentiary for the Four-Year Plan, which was meant to make the German economy ready for war within four years. Göring used the post to control foreign currency, raw materials and investment and to push the production of synthetic fuel and rubber, and in 1937 he founded a giant state-owned steel concern, the Reichswerke Hermann Göring.",
+          "He also took charge of the economic side of the persecution of the Jews. After the November pogrom of 1938, Kristallnacht, he chaired a meeting of ministers and senior officials at the Air Ministry on 12 November. It decided that Germany's Jews must pay a collective ‘atonement’ of one billion Reichsmarks, that the insurance payments due to them for the damage would go to the state, and that Jews would be shut out of economic life altogether. In January 1939 Göring ordered the creation of a central office under Heydrich to force Jews to emigrate.",
+          "Göring sometimes urged caution in foreign policy, fearing a war that Germany might not win, yet he played a central part in each act of aggression. In March 1938 he directed the takeover of Austria by telephone from Berlin. In March 1939, when the Czech president Emil Hácha hesitated to sign away his country, Göring threatened that his bombers would destroy Prague. In the last days of peace he sent messages to London through a Swedish friend, Birger Dahlerus, but he did not oppose the attack on Poland. On 1 September 1939 Hitler named him as his successor."
+        ]
+      },
+      {
+        "heading": "The air war, 1939–1941",
+        "paragraphs": [
+          "In Poland, Norway, the Low Countries and France the Luftwaffe was a decisive weapon; it bombed Warsaw in September 1939 and the centre of Rotterdam on 14 May 1940. When the British and French armies were trapped at Dunkirk, Göring assured Hitler that his aircraft alone could finish them off. They could not: more than 338,000 Allied soldiers were evacuated by sea. On 19 July 1940 Hitler made him Reichsmarschall, a rank created for him alone.",
+          "The Battle of Britain was his campaign. From August 1940 the Luftwaffe tried to destroy the Royal Air Force as a first step towards an invasion. It failed against a British air defence built on radar, on a system for directing fighters from the ground, and on the Spitfire and Hurricane fighters. In September Göring switched to bombing London and other cities. In the Blitz, which lasted until May 1941, more than 40,000 British civilians were killed. Göring's boasting and his long stays at Carinhall, his hunting estate north of Berlin, began to damage his standing with Hitler."
+        ]
+      },
+      {
+        "heading": "Plunder, hunger and genocide",
+        "paragraphs": [
+          "Göring's Four-Year Plan organisation played a central part in the war of annihilation against the Soviet Union. Its economic planners intended to feed the German army and Germany itself from the occupied East, knowing that this meant starvation for millions of Soviet citizens; their guidelines of May 1941 said openly that many millions of people would become ‘superfluous’ and die. According to the Italian foreign minister Ciano's record of a conversation in November 1941, Göring predicted that 20 to 30 million people would die of hunger in Russia that year. More than three million Soviet prisoners of war died in German captivity, most of them from deliberate starvation and neglect. On 6 August 1942 Göring told the heads of the occupied territories that they must send more food to Germany, whatever the cost to the people who lived there.",
+          "On 31 July 1941 Göring signed a short letter to Heydrich. It added to the task Heydrich had been given in January 1939 — to solve the ‘Jewish question’ by emigration or evacuation — by charging him to make all the necessary preparations for a ‘complete solution of the Jewish question in the German sphere of influence in Europe’ and to submit an overall plan for the ‘final solution’. The letter was probably drafted in Heydrich's own office, and historians disagree about what it reveals of the decision to murder Europe's Jews. But Heydrich used it as his authority: when he gathered senior officials at the Wannsee Conference in January 1942, he began by saying that the Reich Marshal had appointed him to prepare the final solution. At Nuremberg Göring claimed that he had not known that this meant mass murder; the judges did not believe him.",
+          "Göring was also one of the greatest looters of the war. Between late 1940 and late 1942 he visited the Jeu de Paume museum in Paris about twenty times. There the Nazi looting agency ERR (Einsatzstab Reichsleiter Rosenberg) stored art seized from Jewish families, and Göring chose works for himself. By 1945 his collection, displayed at Carinhall, held well over a thousand paintings, many of them stolen or bought from owners who were in no position to refuse."
+        ]
+      },
+      {
+        "heading": "Decline: Stalingrad and the bombing of Germany, 1942–1945",
+        "paragraphs": [
+          "From 1942 Göring's power waned. Albert Speer took over armaments production, and the Luftwaffe could not defend Germany's cities against British and American bombers. In November 1942, after the Red Army had encircled the German Sixth Army at Stalingrad, Göring assured Hitler that the Luftwaffe could keep it supplied from the air, although several of his own commanders warned that this was impossible. The trapped army needed several hundred tons of supplies a day, and at the very least 300; on average the Luftwaffe delivered about 100. The airlift cost hundreds of transport planes and bombers with their crews, and the army surrendered at the beginning of February 1943. On 30 January Göring gave a radio speech comparing its soldiers to the Spartans who died at Thermopylae, while they were still alive and starving.",
+          "Hitler blamed him for the destruction of Germany's cities, and his chief of staff, Hans Jeschonnek, killed himself in August 1943. Göring withdrew more and more into his estates, his art collection and his dependence on painkillers. He kept his titles because Hitler valued his old loyalty and his popularity, but he lost almost all his influence.",
+          "On 20 April 1945, Hitler's birthday, Göring left Berlin for Bavaria. On 23 April he sent a telegram asking whether, now that Hitler was cut off in Berlin, he should take over the leadership of the Reich under the 1941 decree that named him successor. Encouraged by Martin Bormann, Hitler treated this as treason, stripped him of all his offices and had him arrested by the SS. In his last testament Hitler also expelled him from the party. On 9 May Göring surrendered to American troops, apparently expecting to be treated as a statesman."
+        ]
+      },
+      {
+        "heading": "Nuremberg",
+        "paragraphs": [
+          "In captivity he was weaned off his painkillers, lost a great deal of weight and became sharper. At the International Military Tribunal in Nuremberg, which opened in November 1945, he was the leading defendant. He tried to dominate the other accused and to defend the record of the regime. In March 1946 he got the better of the American chief prosecutor, Robert Jackson, in cross-examination, but the British prosecutor, Sir David Maxwell Fyfe, pinned him down over the murder of fifty recaptured RAF officers after the ‘Great Escape’ of 1944. He denied knowing about the extermination of the Jews.",
+          "On 1 October 1946 the tribunal found him guilty on all four counts: conspiracy, crimes against peace, war crimes and crimes against humanity. ‘There is nothing to be said in mitigation,’ the judgment declared, and it called his guilt ‘unique in its enormity’. Sentenced to death by hanging, he asked to be shot as a soldier; the request was refused. On the night of 15 October 1946, about two hours before he was due to be hanged, he killed himself with a cyanide capsule. How he obtained it has never been fully established. His body was cremated with those of the executed men, and the ashes were scattered."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1933-04-26",
+        "month": "prologue",
+        "text": "A Prussian law creates the Secret State Police Office, the Gestapo, under Göring's control."
+      },
+      {
+        "date": "1936-10-18",
+        "month": "prologue",
+        "text": "Hitler appoints him plenipotentiary for the Four-Year Plan, which is to make the economy ready for war."
+      },
+      {
+        "date": "1938-11-12",
+        "month": "prologue",
+        "text": "After the November pogrom he chairs a meeting that imposes a collective fine of one billion Reichsmarks on Germany's Jews."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "As Germany invades Poland, Hitler names Göring as his successor in a speech to the Reichstag."
+      },
+      {
+        "date": "1940-05-24",
+        "month": "1940-05",
+        "text": "Hitler halts his tanks before Dunkirk; Göring has promised that the Luftwaffe alone can destroy the trapped Allied armies."
+      },
+      {
+        "date": "1940-07-19",
+        "month": "1940-07",
+        "text": "Hitler makes him Reichsmarschall, a rank above every other German officer."
+      },
+      {
+        "date": "1940-08-13",
+        "month": "1940-08",
+        "text": "‘Eagle Day’: the Luftwaffe opens its main offensive against the Royal Air Force."
+      },
+      {
+        "date": "1940-09-07",
+        "month": "1940-09",
+        "text": "The Luftwaffe begins the mass bombing of London; Göring watches his bombers set out from the French coast."
+      },
+      {
+        "date": "1941-07-31",
+        "month": "1941-07",
+        "text": "Signs the letter instructing Reinhard Heydrich to prepare a ‘complete solution of the Jewish question’ in Europe."
+      },
+      {
+        "date": "1942-01-20",
+        "month": "1942-01",
+        "text": "At the Wannsee Conference Heydrich cites Göring's commission as the basis of his authority over the ‘final solution’."
+      },
+      {
+        "date": "1942-08-06",
+        "month": "1942-08",
+        "text": "Tells the heads of the occupied territories that they must deliver more food to Germany, whatever the cost to the local people."
+      },
+      {
+        "date": "1942-11-24",
+        "month": "1942-11",
+        "text": "Relying on Göring's promise of an airlift, Hitler orders the encircled Sixth Army to hold Stalingrad."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "In a radio speech he compares the doomed Sixth Army to the Spartans at Thermopylae."
+      },
+      {
+        "date": "1945-04-23",
+        "month": "1945-04",
+        "text": "His telegram offering to take over the leadership leads Hitler to strip him of all his offices; the SS arrests him."
+      },
+      {
+        "date": "1945-05-09",
+        "month": "1945-05",
+        "text": "Surrenders to American troops in Bavaria."
+      },
+      {
+        "date": "1946-10-15",
+        "month": "epilogue",
+        "text": "Kills himself with cyanide in his cell at Nuremberg, about two hours before his scheduled execution."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Incidentally, I would like to say that I would not like to be a Jew in Germany.",
+        "original": "",
+        "date": "1938-11-12",
+        "context": "Remark near the end of the meeting he chaired at the Reich Air Ministry after the November pogrom, which made Germany's Jews pay a collective fine of one billion Reichsmarks; from the stenographic record (Nuremberg document 1816-PS), in the translation used at the trial.",
+        "sourceIds": [
+          "goering-09",
+          "goering-08"
+        ]
+      },
+      {
+        "text": "I further charge you to submit to me soon an overall plan of the organisational, practical and material preparatory measures for carrying out the intended final solution of the Jewish question.",
+        "original": "Ich beauftrage Sie weiter, mir in Bälde einen Gesamtentwurf über die organisatorischen, sachlichen und materiellen Vorausmaßnahmen zur Durchführung der angestrebten Endlösung der Judenfrage vorzulegen.",
+        "date": "1941-07-31",
+        "context": "Letter to Reinhard Heydrich, head of the Reich Security Main Office. The sentence follows the order to prepare a ‘complete solution of the Jewish question in the German sphere of influence in Europe’ (Nuremberg document 710-PS; translation).",
+        "sourceIds": [
+          "goering-05",
+          "goering-06",
+          "goering-07"
+        ]
+      },
+      {
+        "text": "Naturally, the common people don't want war; neither in Russia nor in England nor in America, nor for that matter in Germany. That is understood. But, after all, it is the leaders of the country who determine the policy and it is always a simple matter to drag the people along… Voice or no voice, the people can always be brought to the bidding of the leaders. That is easy. All you have to do is tell them they are being attacked and denounce the pacifists for lack of patriotism and exposing the country to danger.",
+        "original": "",
+        "date": "1946-04-18",
+        "context": "Conversation in his cell at Nuremberg with the American prison psychologist Gustave Gilbert, who recorded it in English in his Nuremberg Diary (1947); Göring spoke in German.",
+        "sourceIds": [
+          "goering-12"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "What did Göring's letter of 31 July 1941 mean?",
+        "positions": [
+          "Some historians, such as Christopher Browning, see in it a request from Hitler, passed on through Göring at the height of the victories in the East, for a plan to murder all of Europe's Jews — a step towards a decision taken in the autumn of 1941.",
+          "Others, such as Peter Longerich and Christian Gerlach, stress that it was drafted in Heydrich's office as an extension of his earlier emigration mandate and that ‘final solution’ still meant mass deportation to the East; Gerlach dates Hitler's decision in principle to murder all European Jews to December 1941.",
+          "All agree that the letter widened Heydrich's authority to the whole of German-dominated Europe and that he used it to claim control of the process."
+        ]
+      },
+      {
+        "question": "Clown or key figure?",
+        "positions": [
+          "Wartime jokes, Allied caricature and Göring's own love of uniforms, jewellery and hunting created the image of a vain, comic ‘fat Hermann’ who mattered little after 1941.",
+          "Historians since Richard Overy stress that this image hides a ruthless and capable politician who founded the Gestapo, ran the economic preparation for war, organised the plunder of Jewish property and lent his authority to the ‘final solution’. The Nuremberg tribunal saw him as the leading figure among the defendants."
+        ]
+      },
+      {
+        "question": "Did Göring's promise doom the Sixth Army at Stalingrad?",
+        "positions": [
+          "Many accounts hold that Göring's assurance gave Hitler the excuse he needed to forbid a breakout in November 1942, when it might still have succeeded.",
+          "Others argue that Hitler was already determined to hold the city for reasons of prestige and would have refused a retreat in any case; the Luftwaffe's chief of staff, Hans Jeschonnek, had also given a hasty and over-optimistic first estimate."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard Overy",
+        "work": "Goering: The 'Iron Man' (1984)",
+        "point": "Rejects the image of Göring as a jovial buffoon. Between 1936 and 1942 he was the most powerful man in Germany after Hitler, at the head of a vast economic empire that prepared the war and plundered occupied Europe; his decline came from the Luftwaffe's failures and from his own indolence and drug use."
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Holocaust: The Nazi Persecution and Murder of the Jews (2010)",
+        "point": "Treats the letter of 31 July 1941 as one step in a gradual radicalisation: drafted in Heydrich's office, it widened his mandate to the whole of Europe, but the systematic murder of all European Jews took shape only over the following months."
+      },
+      {
+        "historian": "Richard J. Evans",
+        "work": "The Third Reich in Power (2005)",
+        "point": "Shows Göring at the centre of the violence of 1933 and of the economic persecution of the Jews after Kristallnacht, when the regime turned a pogrom into systematic expropriation that also helped to pay for rearmament."
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Reads Göring's authorisation as a sign that, in the euphoria of victory in the summer of 1941, Hitler asked Heydrich through Göring to prepare a plan for the murder of all European Jews — a feasibility study that became a decision by the autumn."
+      },
+      {
+        "historian": "Joel S. A. Hayward",
+        "work": "Stopped at Stalingrad (1998)",
+        "point": "Shows that the Stalingrad airlift was undertaken against the warnings of senior Luftwaffe commanders such as Wolfram von Richthofen, and that its failure was foreseeable from the start."
+      }
+    ],
+    "legacy": [
+      "Göring's image after the war was shaped by Nuremberg. Many observers were struck by the alert, sarcastic defendant who fenced with the prosecutors, and some memoirs and films have turned him into a larger-than-life, even half-likeable figure. Historians warn against this: he built the instruments of terror in 1933, ran the economic plunder of the Jews and of occupied Europe, sent his air force against Warsaw, Rotterdam and London, and lent his name to the ‘final solution’.",
+      "In Germany he has no place of memory. Carinhall was blown up on his orders in April 1945, and the site is now overgrown woodland. His looted art has been the subject of restitution claims for decades: works from his collection are still being identified and returned to the heirs of their Jewish owners.",
+      "In Britain he is remembered above all as the commander of the air force that lost the Battle of Britain and bombed British cities in the Blitz. Germans were already blaming him during the war for failing to protect their cities from Allied bombing and for the broken promise of the Stalingrad airlift."
+    ],
+    "didYouKnow": [
+      "He was the only person to receive the Grand Cross of the Iron Cross during the Second World War; it was awarded on 19 July 1940, together with the rank of Reichsmarschall.",
+      "His younger brother Albert despised the Nazis and, according to many testimonies collected after the war, used the family name to help Jews and opponents of the regime escape persecution.",
+      "In the intelligence tests that the prison psychologist Gustave Gilbert gave the Nuremberg defendants, Göring scored 138, one of the highest results.",
+      "He named his hunting estate north of Berlin, Carinhall, after his first wife, Carin, and in 1934 had her body moved to a mausoleum there. In April 1945 he had the house blown up so that it would not fall into Soviet hands."
+    ]
+  },
+  "tr": {
+    "name": "Hermann Göring",
+    "fullName": "Hermann Wilhelm Göring",
+    "role": "Luftwaffe Başkomutanı, Dört Yıllık Plan'ın başı ve Hitler'in belirlenmiş halefi; 1940'tan itibaren Reichsmarschall",
+    "nation": "Almanya",
+    "bornPlace": "Rosenheim, Bavyera, Almanya",
+    "diedPlace": "Nürnberg, Almanya",
+    "deathNote": "Planlanan idamından yaklaşık iki saat önce cezaevi hücresinde bir siyanür kapsülüyle intihar etti.",
+    "summary": "Birinci Dünya Savaşı'nın ünlü avcı pilotlarından Hermann Göring, Nazi Almanyası'nın en güçlü ikinci adamı oldu. 1933'te Prusya İçişleri Bakanı olarak Gestapo'yu ve ilk toplama kamplarının bir kısmını kurdu; ardından Luftwaffe'yi (Alman Hava Kuvvetleri) inşa etti ve Dört Yıllık Plan aracılığıyla ekonominin savaşa hazırlanmasını ve Yahudi mallarının yağmalanmasını yönetti. Temmuz 1941'de Reinhard Heydrich'i Avrupa'da “Yahudi sorununun topyekûn çözümünü” hazırlamakla görevlendirdi. Hava kuvvetleri Britanya Muharebesi'ni kaybetti ve Stalingrad'daki orduyu havadan besleyemedi; gücü de eriyip gitti. Nürnberg'de baş sanıktı ve ölüm cezasına çarptırıldı.",
+    "facts": [
+      [
+        "Luftwaffe Başkomutanı",
+        "1935 – Nisan 1945"
+      ],
+      [
+        "Reich Havacılık Bakanı",
+        "1933–1945"
+      ],
+      [
+        "Prusya Başbakanı",
+        "1933–1945"
+      ],
+      [
+        "Dört Yıllık Plan Tam Yetkilisi",
+        "Ekim 1936'dan itibaren"
+      ],
+      [
+        "Rütbesi",
+        "19 Temmuz 1940'tan itibaren Reichsmarschall; bu rütbeyi taşıyan tek kişi"
+      ],
+      [
+        "Partisi",
+        "NSDAP (Nazi Partisi), 1922'de katıldı"
+      ],
+      [
+        "Eşleri",
+        "Carin von Kantzow (1923; 1931'de öldü); Emmy Sonnemann (1935)"
+      ],
+      [
+        "Çocuğu",
+        "Edda (1938 doğumlu)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir sömürge valisinin oğlu ve savaş pilotu",
+        "paragraphs": [
+          "Hermann Göring 12 Ocak 1893'te Bavyera'nın Rosenheim kentinde doğdu. Babası Heinrich Göring, Alman Güneybatı Afrikası'nın (bugünkü Namibya) sömürge valiliğini yapmış, ardından Haiti'de konsolosluk görevinde bulunmuştu. Hermann'ın çocukluğunun büyük kısmı, vaftiz babası Hermann von Epenstein'ın şatolarında geçti; varlıklı bir doktor olan Epenstein aynı zamanda annesinin sevgilisiydi. Hermann askerî okullara gönderildi ve 1912'de piyade subayı oldu.",
+          "Birinci Dünya Savaşı'nda siperlerden havaya geçti; önce gözlemci, sonra avcı pilotu oldu. Yirmi iki uçak düşürdüğü kabul edildi ve Prusya'nın en yüksek kahramanlık nişanı Pour le Mérite'i aldı. Temmuz 1918'de, “Kızıl Baron” Manfred von Richthofen'in bir zamanlar komuta ettiği avcı filosunun başına geçti. Almanya'nın yenilgisi ve 1918 devrimi onu öfkeli ve küskün bıraktı. Danimarka'da ve İsveç'te pilot olarak çalıştı; İsveç'te tanıştığı aristokrat Carin von Kantzow onun için kocasını bıraktı ve ikisi 1923'te evlendi."
+        ]
+      },
+      {
+        "heading": "Hitler'in yanında: darbe ve morfin yılları",
+        "paragraphs": [
+          "Göring 1922'de Nazi Partisi'ne katıldı; 1923 başında Hitler onu partinin kahverengi gömlekli sokak ordusu SA'nın başına getirdi. Madalyalı bir savaş kahramanı ve iyi sosyal ilişkileri olan biri olarak küçük partiye saygınlık kazandırdı. 9 Kasım 1923'te Münih'teki başarısız Birahane Darbesi'nde kasığından vuruldu. Avusturya'ya kaçtı, ardından İtalya'da ve İsveç'te yaşadı. Ağrıları için verilen morfine bağımlı hâle geldi ve 1925'te İsveç'te kısa bir süre bir psikiyatri hastanesine yatırıldı.",
+          "Bir af sayesinde 1927'de Almanya'ya döndü. Bir yıl sonra Reichstag'a seçildi; Ağustos 1932'de, Naziler en büyük parti olduktan sonra Reichstag başkanı oldu. Çekiciliği ve iş dünyası, aristokratlar ve üst düzey subaylarla kurduğu bağlar onu, Hitler'in eski seçkinlerle en işe yarar köprüsü hâline getirdi."
+        ]
+      },
+      {
+        "heading": "Prusya'da terör, 1933–1934",
+        "paragraphs": [
+          "Hitler 30 Ocak 1933'te şansölye olduğunda Göring, kabinede Hitler'in kendisi dışındaki yalnızca iki Naziden biriydi. Aynı zamanda Almanya'nın açık ara en büyük eyaleti olan ve en büyük polis gücüne sahip bulunan Prusya'nın İçişleri Bakanlığı'nı da üstlendi. Polisi demokratlardan temizledi, polislere “devlet düşmanlarına” karşı tereddüt etmeden silah kullanmalarını emretti ve on binlerce SA ve SS mensubunu yardımcı polis olarak görevlendirdi. 27 Şubat 1933'teki Reichstag yangınından sonra binlerce komünist ve sosyal demokrat tutuklandı. Bunların çoğu polis bodrumlarında ve ilk toplama kamplarında dövüldü ve işkenceden geçirildi.",
+          "Nisan 1933'te Prusya'nın siyasi polisi olarak yeni bir Gizli Devlet Polisi Dairesi, yani Gestapo'yu kurdu ve Prusya Başbakanı oldu. Bir yıl sonra Gestapo'yu Heinrich Himmler'e devretti. Himmler ve Reinhard Heydrich ile birlikte, SA liderlerinin ve Hitler'in gerçek ya da hayali başka muhaliflerinin öldürüldüğü 30 Haziran 1934 tasfiyesini, “Uzun Bıçaklar Gecesi”ni örgütledi."
+        ]
+      },
+      {
+        "heading": "Hava bakanı ve ekonominin efendisi, 1935–1939",
+        "paragraphs": [
+          "Reich Havacılık Bakanı olarak Göring, Versay Antlaşması'nı çiğneyerek gizlice yeni bir hava kuvveti kurdu. Luftwaffe'nin varlığı Mart 1935'te açıklandı ve Göring onun başkomutanı oldu. Reich Av Başkanlığı ve Reich Orman Başkanlığı gibi makam ve unvanlar biriktirdi. Ekim 1936'da Hitler onu, Alman ekonomisini dört yıl içinde savaşa hazır hâle getirmesi amaçlanan Dört Yıllık Plan'ın tam yetkilisi yaptı. Göring bu görevi döviz, hammadde ve yatırımları denetlemek, sentetik yakıt ve kauçuk üretimini zorlamak için kullandı; 1937'de de dev bir devlet çelik şirketi olan Reichswerke Hermann Göring'i kurdu.",
+          "Yahudilere yönelik zulmün ekonomik yönünü de üstlendi. 1938 Kasım pogromundan, yani Kristal Gece'den sonra, 12 Kasım'da Hava Bakanlığı'nda bakanların ve üst düzey yetkililerin katıldığı bir toplantıya başkanlık etti. Toplantıda Alman Yahudilerinin bir milyar Reichsmark tutarında toplu bir “kefaret” ödemesine, hasar için kendilerine ödenecek sigorta tazminatlarının devlete geçmesine ve Yahudilerin ekonomik hayattan tamamen dışlanmasına karar verildi. Ocak 1939'da Göring, Yahudileri göçe zorlamak için Heydrich'in yönetiminde merkezî bir daire kurulmasını emretti.",
+          "Göring dış politikada zaman zaman temkinli olunmasını istedi, çünkü Almanya'nın kazanamayacağı bir savaştan korkuyordu. Yine de her saldırı hamlesinde merkezî bir rol oynadı. Mart 1938'de Avusturya'nın ele geçirilmesini Berlin'den telefonla yönetti. Mart 1939'da Çekoslovakya Cumhurbaşkanı Emil Hácha ülkesini teslim eden belgeyi imzalamakta tereddüt edince Göring, bombardıman uçaklarının Prag'ı yerle bir edeceği tehdidinde bulundu. Barışın son günlerinde İsveçli dostu Birger Dahlerus aracılığıyla Londra'ya mesajlar gönderdi; ama Polonya'ya saldırıya karşı çıkmadı. 1 Eylül 1939'da Hitler onu halefi ilan etti."
+        ]
+      },
+      {
+        "heading": "Hava savaşı, 1939–1941",
+        "paragraphs": [
+          "Polonya'da, Norveç'te, Belçika ve Hollanda'da ve Fransa'da Luftwaffe belirleyici bir silahtı; Eylül 1939'da Varşova'yı, 14 Mayıs 1940'ta da Rotterdam'ın merkezini bombaladı. İngiliz ve Fransız orduları Dunkerque'de kıstırıldığında Göring, onları yalnızca uçaklarının bitirebileceği güvencesini Hitler'e verdi. Bu mümkün olmadı: 338.000'i aşkın Müttefik askeri denizden tahliye edildi. 19 Temmuz 1940'ta Hitler onu, yalnızca onun için yaratılmış bir rütbe olan Reichsmarschall'lığa yükseltti.",
+          "Britanya Muharebesi onun seferiydi. Ağustos 1940'tan itibaren Luftwaffe, bir istilaya ilk adım olarak Kraliyet Hava Kuvvetleri'ni (RAF) yok etmeye çalıştı. Radara, avcı uçaklarını yerden yönlendiren bir sisteme ve Spitfire ile Hurricane avcılarına dayanan İngiliz hava savunması karşısında başarısız oldu. Eylülde Göring Londra'yı ve diğer şehirleri bombalamaya geçti. Mayıs 1941'e kadar süren Blitz'de 40.000'den fazla İngiliz sivil öldü. Göring'in böbürlenmeleri ve Berlin'in kuzeyindeki av malikânesi Carinhall'da geçirdiği uzun dönemler, Hitler'in gözündeki itibarını zedelemeye başladı."
+        ]
+      },
+      {
+        "heading": "Yağma, açlık ve soykırım",
+        "paragraphs": [
+          "Göring'in Dört Yıllık Plan teşkilatı, Sovyetler Birliği'ne karşı yürütülen imha savaşında merkezî bir rol oynadı. Teşkilatın ekonomi planlamacıları Alman ordusunu ve Almanya'nın kendisini işgal edilen Doğu'dan beslemeyi amaçlıyor, bunun milyonlarca Sovyet yurttaşı için açlık anlamına geldiğini biliyorlardı; Mayıs 1941 tarihli yönergeleri, milyonlarca insanın “fazlalık” hâline gelip öleceğini açıkça söylüyordu. İtalyan Dışişleri Bakanı Ciano'nun Kasım 1941'deki bir görüşmeye ilişkin kaydına göre Göring, o yıl Rusya'da 20 ila 30 milyon insanın açlıktan öleceğini öngördü. Üç milyondan fazla Sovyet savaş esiri Alman esaretinde öldü; çoğu kasıtlı olarak aç bırakılmanın ve bakımsızlığın kurbanıydı. 6 Ağustos 1942'de Göring, işgal altındaki bölgelerin yöneticilerine, orada yaşayan halka maliyeti ne olursa olsun Almanya'ya daha fazla gıda göndermeleri gerektiğini söyledi.",
+          "31 Temmuz 1941'de Göring, Heydrich'e kısa bir mektup imzaladı. Mektup, Heydrich'e Ocak 1939'da verilen “Yahudi sorununu” göç ya da tahliye yoluyla çözme görevine ek olarak, onu “Avrupa'daki Alman nüfuz alanında Yahudi sorununun topyekûn çözümü” için gerekli bütün hazırlıkları yapmakla ve “nihai çözüm” için kapsamlı bir plan sunmakla görevlendiriyordu. Mektup büyük olasılıkla Heydrich'in kendi dairesinde kaleme alınmıştı ve tarihçiler, mektubun Avrupa Yahudilerini katletme kararı hakkında neyi ortaya koyduğu konusunda farklı düşünüyor. Ama Heydrich mektubu yetkisinin dayanağı olarak kullandı: Ocak 1942'de üst düzey yöneticileri Wannsee Konferansı'nda topladığında, söze Reichsmarschall'ın kendisini nihai çözümü hazırlamakla görevlendirdiğini söyleyerek başladı. Göring Nürnberg'de bunun toplu katliam anlamına geldiğini bilmediğini iddia etti; yargıçlar ona inanmadı.",
+          "Göring savaşın en büyük yağmacılarından biriydi. 1940'ın sonlarıyla 1942'nin sonları arasında Paris'teki Jeu de Paume müzesini yirmi kadar kez ziyaret etti. Nazilerin yağma örgütü ERR (Einsatzstab Reichsleiter Rosenberg) Yahudi ailelerden el konulan sanat eserlerini orada depoluyordu; Göring de kendisi için eser seçiyordu. 1945'e gelindiğinde Carinhall'da sergilenen koleksiyonunda binden fazla tablo vardı; bunların çoğu çalınmış ya da sahiplerinden, reddedecek durumda olmadıkları koşullarda satın alınmıştı."
+        ]
+      },
+      {
+        "heading": "Gerileme: Stalingrad ve Almanya'nın bombalanması, 1942–1945",
+        "paragraphs": [
+          "1942'den itibaren Göring'in gücü azaldı. Silah üretimini Albert Speer devraldı; Luftwaffe de Almanya'nın şehirlerini İngiliz ve Amerikan bombardıman uçaklarına karşı koruyamıyordu. Kasım 1942'de Kızıl Ordu Alman 6. Ordusu'nu Stalingrad'da kuşattıktan sonra Göring, kendi komutanlarından birkaçı bunun imkânsız olduğu uyarısında bulunmasına rağmen Luftwaffe'nin orduyu havadan besleyebileceği güvencesini Hitler'e verdi. Kuşatılan ordunun günde birkaç yüz ton, en azından 300 ton malzemeye ihtiyacı vardı; Luftwaffe ortalama yaklaşık 100 ton ulaştırabildi. Hava köprüsü yüzlerce nakliye ve bombardıman uçağına ve mürettebatına mal oldu; ordu Şubat 1943 başında teslim oldu. 30 Ocak'ta Göring bir radyo konuşmasında 6. Ordu'nun askerlerini Thermopylai'de ölen Spartalılara benzetti; oysa askerler o sırada hâlâ hayattaydı ve açlıkla boğuşuyordu.",
+          "Hitler Alman şehirlerinin yıkımından onu sorumlu tuttu; Göring'in kurmay başkanı Hans Jeschonnek Ağustos 1943'te intihar etti. Göring giderek kendini malikânelerine, sanat koleksiyonuna ve ağrı kesicilere olan bağımlılığına kaptırdı. Hitler eski sadakatine ve halk arasındaki popülerliğine değer verdiği için unvanlarını korudu, ama etkisini neredeyse tamamen yitirdi.",
+          "20 Nisan 1945'te, Hitler'in doğum gününde, Göring Berlin'den Bavyera'ya gitti. 23 Nisan'da bir telgraf göndererek, Hitler Berlin'de mahsur kaldığına göre, kendisini halef olarak belirleyen 1941 kararnamesi uyarınca Reich'ın yönetimini devralması gerekip gerekmediğini sordu. Martin Bormann'ın kışkırtmasıyla Hitler bunu ihanet saydı, onu bütün görevlerinden aldı ve SS'e tutuklattı. Hitler son vasiyetinde onu partiden de ihraç etti. 9 Mayıs'ta Göring, anlaşıldığı kadarıyla bir devlet adamı muamelesi görmeyi bekleyerek Amerikan birliklerine teslim oldu."
+        ]
+      },
+      {
+        "heading": "Nürnberg",
+        "paragraphs": [
+          "Esaret altında ağrı kesicilerden arındırıldı, çok kilo verdi ve zihni keskinleşti. Kasım 1945'te açılan Nürnberg'deki Uluslararası Askerî Mahkeme'de baş sanıktı. Diğer sanıklara hâkim olmaya ve rejimin icraatını savunmaya çalıştı. Mart 1946'da çapraz sorguda Amerikalı baş savcı Robert Jackson'a üstünlük kurdu; ama İngiliz savcı Sir David Maxwell Fyfe onu, 1944'teki “Büyük Firar”ın ardından yeniden yakalanan elli RAF subayının öldürülmesi konusunda köşeye sıkıştırdı. Yahudilerin imhasından haberi olmadığını iddia etti.",
+          "1 Ekim 1946'da mahkeme onu dört suçlamanın hepsinden suçlu buldu: komplo, barışa karşı suçlar, savaş suçları ve insanlığa karşı suçlar. Kararda “hafifletici olarak söylenebilecek hiçbir şey yok” denildi ve suçunun “büyüklüğü bakımından eşsiz” olduğu belirtildi. Asılarak idama mahkûm edilen Göring, bir asker olarak kurşuna dizilmeyi istedi; bu talep reddedildi. 15 Ekim 1946 gecesi, asılmasına yaklaşık iki saat kala bir siyanür kapsülüyle intihar etti. Kapsülü nasıl ele geçirdiği hiçbir zaman tam olarak aydınlatılamadı. Cesedi idam edilenlerinkiyle birlikte yakıldı ve külleri savruldu."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1933-04-26",
+        "month": "prologue",
+        "text": "Prusya'da çıkarılan bir yasayla, Göring'in denetiminde Gizli Devlet Polisi Dairesi, yani Gestapo kurulur."
+      },
+      {
+        "date": "1936-10-18",
+        "month": "prologue",
+        "text": "Hitler onu, ekonomiyi savaşa hazırlamakla görevli Dört Yıllık Plan'ın tam yetkilisi yapar."
+      },
+      {
+        "date": "1938-11-12",
+        "month": "prologue",
+        "text": "Kasım pogromunun ardından başkanlık ettiği toplantı, Alman Yahudilerine bir milyar Reichsmark'lık toplu bir ceza keser."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "Almanya Polonya'yı işgal ederken Hitler, Reichstag'daki konuşmasında Göring'i halefi ilan eder."
+      },
+      {
+        "date": "1940-05-24",
+        "month": "1940-05",
+        "text": "Hitler tanklarını Dunkerque önünde durdurur; Göring, kıstırılan Müttefik ordularını Luftwaffe'nin tek başına yok edebileceğine söz vermiştir."
+      },
+      {
+        "date": "1940-07-19",
+        "month": "1940-07",
+        "text": "Hitler onu, bütün öteki Alman subaylarının üstündeki Reichsmarschall rütbesine yükseltir."
+      },
+      {
+        "date": "1940-08-13",
+        "month": "1940-08",
+        "text": "“Kartal Günü”: Luftwaffe, Kraliyet Hava Kuvvetleri'ne karşı ana taarruzunu başlatır."
+      },
+      {
+        "date": "1940-09-07",
+        "month": "1940-09",
+        "text": "Luftwaffe Londra'yı yoğun biçimde bombalamaya başlar; Göring bombardıman uçaklarının yola çıkışını Fransız kıyısından izler."
+      },
+      {
+        "date": "1941-07-31",
+        "month": "1941-07",
+        "text": "Reinhard Heydrich'i Avrupa'da “Yahudi sorununun topyekûn çözümünü” hazırlamakla görevlendiren mektubu imzalar."
+      },
+      {
+        "date": "1942-01-20",
+        "month": "1942-01",
+        "text": "Wannsee Konferansı'nda Heydrich, “nihai çözüm” üzerindeki yetkisinin dayanağı olarak Göring'in verdiği görevi gösterir."
+      },
+      {
+        "date": "1942-08-06",
+        "month": "1942-08",
+        "text": "İşgal altındaki bölgelerin yöneticilerine, yerel halka maliyeti ne olursa olsun Almanya'ya daha fazla gıda göndermeleri gerektiğini söyler."
+      },
+      {
+        "date": "1942-11-24",
+        "month": "1942-11",
+        "text": "Göring'in hava köprüsü vaadine güvenen Hitler, kuşatılan 6. Ordu'ya Stalingrad'da tutunma emri verir."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "Bir radyo konuşmasında, kaderine terk edilen 6. Ordu'yu Thermopylai'deki Spartalılara benzetir."
+      },
+      {
+        "date": "1945-04-23",
+        "month": "1945-04",
+        "text": "Yönetimi devralmayı öneren telgrafı üzerine Hitler onu bütün görevlerinden alır; SS onu tutuklar."
+      },
+      {
+        "date": "1945-05-09",
+        "month": "1945-05",
+        "text": "Bavyera'da Amerikan birliklerine teslim olur."
+      },
+      {
+        "date": "1946-10-15",
+        "month": "epilogue",
+        "text": "Planlanan idamından yaklaşık iki saat önce Nürnberg'deki hücresinde siyanürle intihar eder."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Bu arada şunu da söylemek isterim: Almanya'da Yahudi olmak istemezdim.",
+        "original": "",
+        "date": "1938-11-12",
+        "context": "Kasım pogromunun ardından Reich Hava Bakanlığı'nda başkanlık ettiği ve Alman Yahudilerine bir milyar Reichsmark'lık toplu bir ceza kesen toplantının sonlarına doğru söyledikleri; toplantının stenografik kaydından (Nürnberg belgesi 1816-PS), mahkemede kullanılan İngilizce çeviriden aktarılmıştır.",
+        "sourceIds": [
+          "goering-09",
+          "goering-08"
+        ]
+      },
+      {
+        "text": "Ayrıca, amaçlanan Yahudi sorununun nihai çözümünün uygulanması için alınacak örgütsel, pratik ve maddi hazırlık önlemlerine ilişkin kapsamlı bir planı en kısa zamanda bana sunmakla sizi görevlendiriyorum.",
+        "original": "Ich beauftrage Sie weiter, mir in Bälde einen Gesamtentwurf über die organisatorischen, sachlichen und materiellen Vorausmaßnahmen zur Durchführung der angestrebten Endlösung der Judenfrage vorzulegen.",
+        "date": "1941-07-31",
+        "context": "Reich Güvenlik Ana Dairesi'nin şefi Reinhard Heydrich'e yazdığı mektup. Bu cümle, “Avrupa'daki Alman nüfuz alanında Yahudi sorununun topyekûn çözümü” için hazırlık yapılması emrinin ardından gelir (Nürnberg belgesi 710-PS; çeviri).",
+        "sourceIds": [
+          "goering-05",
+          "goering-06",
+          "goering-07"
+        ]
+      },
+      {
+        "text": "Halk elbette savaş istemez; ne Rusya'da, ne İngiltere'de, ne Amerika'da, ne de bu bakımdan Almanya'da. Bu anlaşılır bir şey. Ama ne de olsa politikayı belirleyen ülkenin liderleridir ve halkı peşinden sürüklemek her zaman basit bir iştir… Sesi olsun ya da olmasın, halk her zaman liderlerin istediğini yapmaya getirilebilir. Bu kolaydır. Tek yapmanız gereken, onlara saldırıya uğradıklarını söylemek ve barış yanlılarını vatanseverlikten yoksun olmakla ve ülkeyi tehlikeye atmakla suçlamaktır.",
+        "original": "",
+        "date": "1946-04-18",
+        "context": "Nürnberg'deki hücresinde Amerikalı cezaevi psikoloğu Gustave Gilbert ile yaptığı konuşma; Gilbert bunu Nuremberg Diary (1947) adlı kitabında İngilizce olarak kaydetti. Göring Almanca konuşuyordu (çeviri).",
+        "sourceIds": [
+          "goering-12"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Göring'in 31 Temmuz 1941 tarihli mektubu ne anlama geliyordu?",
+        "positions": [
+          "Christopher Browning gibi bazı tarihçiler mektupta, Doğu'daki zaferlerin doruğunda Hitler'in Göring aracılığıyla ilettiği bir isteği, yani Avrupa'nın bütün Yahudilerinin katledilmesi için bir plan hazırlanması isteğini görür; bu, 1941 sonbaharında alınacak karara giden bir adımdı.",
+          "Peter Longerich ve Christian Gerlach gibi başkaları ise mektubun Heydrich'in dairesinde, onun daha önceki göç görevinin bir uzantısı olarak kaleme alındığını ve “nihai çözüm”ün o sırada hâlâ Doğu'ya toplu sürgün anlamına geldiğini vurgular; Gerlach, Hitler'in Avrupa Yahudilerinin tümünü öldürme yönündeki ilke kararını Aralık 1941'e tarihlendirir.",
+          "Hepsi, mektubun Heydrich'in yetkisini Alman egemenliğindeki bütün Avrupa'ya genişlettiği ve Heydrich'in onu süreci denetimine almak için kullandığı konusunda hemfikirdir."
+        ]
+      },
+      {
+        "question": "Soytarı mı, kilit isim mi?",
+        "positions": [
+          "Savaş yıllarının fıkraları, Müttefiklerin karikatürleri ve Göring'in üniformalara, mücevherlere ve ava düşkünlüğü, 1941'den sonra pek önemi kalmamış, kendini beğenmiş ve gülünç bir “şişko Hermann” imajı yarattı.",
+          "Richard Overy'den bu yana tarihçiler, bu imajın Gestapo'yu kuran, ekonominin savaşa hazırlanmasını yöneten, Yahudi mallarının yağmasını örgütleyen ve “nihai çözüm”e otoritesini veren acımasız ve yetenekli bir politikacıyı gizlediğini vurgular. Nürnberg mahkemesi de onu sanıkların başındaki isim olarak gördü."
+        ]
+      },
+      {
+        "question": "Göring'in vaadi Stalingrad'da 6. Ordu'nun sonunu mu getirdi?",
+        "positions": [
+          "Pek çok anlatıya göre Göring'in güvencesi, Hitler'e Kasım 1942'de, henüz başarı şansı varken bir yarma harekâtını yasaklaması için ihtiyaç duyduğu bahaneyi verdi.",
+          "Başkaları ise Hitler'in prestij uğruna şehri tutmaya zaten kararlı olduğunu ve her durumda geri çekilmeyi reddedeceğini savunur; ayrıca Luftwaffe kurmay başkanı Hans Jeschonnek de ilk başta aceleyle aşırı iyimser bir tahminde bulunmuştu."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Richard Overy",
+        "work": "Goering: The 'Iron Man' (1984)",
+        "point": "Göring'in neşeli bir soytarı olduğu imajını reddeder. 1936-1942 arasında Göring, Hitler'den sonra Almanya'nın en güçlü adamıydı; savaşı hazırlayan ve işgal altındaki Avrupa'yı yağmalayan devasa bir ekonomik imparatorluğun başındaydı. Düşüşü, Luftwaffe'nin başarısızlıklarından, kendi tembelliğinden ve uyuşturucu bağımlılığından kaynaklandı."
+      },
+      {
+        "historian": "Peter Longerich",
+        "work": "Holocaust: The Nazi Persecution and Murder of the Jews (2010)",
+        "point": "31 Temmuz 1941 tarihli mektubu kademeli bir radikalleşmenin adımlarından biri olarak ele alır: Heydrich'in dairesinde kaleme alınan mektup onun yetkisini bütün Avrupa'ya genişletti; ama Avrupa Yahudilerinin tümünün sistematik olarak katledilmesi ancak sonraki aylarda biçimlendi."
+      },
+      {
+        "historian": "Richard J. Evans",
+        "work": "The Third Reich in Power (2005)",
+        "point": "Göring'i 1933 şiddetinin ve Kristal Gece'den sonra Yahudilere yönelik ekonomik zulmün merkezinde gösterir: Rejim bir pogromu, yeniden silahlanmanın finansmanına da katkıda bulunan sistematik bir mülksüzleştirmeye dönüştürmüştü."
+      },
+      {
+        "historian": "Christopher R. Browning",
+        "work": "The Origins of the Final Solution (2004)",
+        "point": "Göring'in verdiği yetkiyi, 1941 yazındaki zafer sarhoşluğu içinde Hitler'in Göring aracılığıyla Heydrich'ten Avrupa Yahudilerinin tümünün katledilmesi için bir plan istediğinin işareti olarak okur; bu fizibilite çalışması sonbaharda bir karara dönüştü."
+      },
+      {
+        "historian": "Joel S. A. Hayward",
+        "work": "Stopped at Stalingrad (1998)",
+        "point": "Stalingrad hava köprüsüne, Wolfram von Richthofen gibi üst düzey Luftwaffe komutanlarının uyarılarına rağmen girişildiğini ve başarısızlığının en başından öngörülebilir olduğunu gösterir."
+      }
+    ],
+    "legacy": [
+      "Göring'in savaş sonrasındaki imajını Nürnberg biçimlendirdi. Pek çok gözlemci, savcılarla düello eden uyanık ve alaycı sanıktan etkilendi; bazı anılar ve filmler onu hayattan büyük, hatta yarı sevimli bir figüre dönüştürdü. Tarihçiler buna karşı uyarır: Göring 1933'te terörün araçlarını kurdu, Yahudilerin ve işgal altındaki Avrupa'nın ekonomik yağmasını yönetti, hava kuvvetlerini Varşova'nın, Rotterdam'ın ve Londra'nın üzerine gönderdi ve “nihai çözüm”e adını verdi.",
+      "Almanya'da onun anısını taşıyan bir yer yok. Carinhall Nisan 1945'te onun emriyle havaya uçuruldu; arazisini bugün ağaçlar ve çalılar kaplıyor. Yağmaladığı sanat eserleri on yıllardır iade taleplerine konu oluyor: Koleksiyonundaki eserler hâlâ tespit ediliyor ve Yahudi sahiplerinin mirasçılarına geri veriliyor.",
+      "İngiltere'de en çok Britanya Muharebesi'ni kaybeden ve Blitz'de İngiliz şehirlerini bombalayan hava kuvvetlerinin komutanı olarak hatırlanır. Almanlar ise daha savaş sırasında, şehirlerini Müttefik bombardımanından koruyamadığı ve Stalingrad hava köprüsü vaadini tutamadığı için onu suçluyordu."
+    ],
+    "didYouKnow": [
+      "İkinci Dünya Savaşı boyunca Demir Haç Büyük Haçı'nı alan tek kişiydi; nişan ona 19 Temmuz 1940'ta Reichsmarschall rütbesiyle birlikte verildi.",
+      "Nazilerden nefret eden küçük kardeşi Albert, savaştan sonra toplanan pek çok tanıklığa göre aile adını kullanarak Yahudilerin ve rejim muhaliflerinin zulümden kurtulmasına yardım etti.",
+      "Cezaevi psikoloğu Gustave Gilbert'in Nürnberg sanıklarına uyguladığı zekâ testlerinde Göring 138 puanla en yüksek sonuçlardan birini aldı.",
+      "Berlin'in kuzeyindeki av malikânesine ilk eşi Carin'in adını verdi ve 1934'te onun naaşını oradaki bir anıt mezara taşıttı. Nisan 1945'te Sovyetlerin eline geçmesin diye malikâneyi havaya uçurttu."
+    ]
+  }
+}
