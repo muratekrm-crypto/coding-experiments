@@ -155,6 +155,14 @@ vec2 inkPattern(vec2 uv) {
   }
   r.x = (1.0 - smoothstep(0.05, 0.15, best)) * 0.5;
   r.y = 0.86 + 0.24 * inkNoise(vec3(uv * 40.0, 2.0));
+#elif INK_PATTERN == 11
+  // woven cloth: soft vertical fold streaks and a faint diagonal twill, so a tunic never reads
+  // as bare skin (the twill fades out with distance; the folds stay)
+  float fold = inkNoise(vec3(vInkObj.x * 22.0, vInkObj.y * 3.2, vInkObj.z * 22.0));
+  float fold2 = inkNoise(vec3(vInkObj.x * 55.0 + 3.0, vInkObj.y * 7.0, vInkObj.z * 55.0));
+  float tw = (vInkObj.x + vInkObj.z) * 260.0 + vInkObj.y * 260.0;
+  r.x = lineAA(fract(tw) - 0.5, 0.12) * 0.22;
+  r.y = 0.8 + 0.26 * fold + 0.12 * fold2;
 #elif INK_PATTERN == 10
   // beard and moustache: strands falling downward (lines of equal angle round the vertical)
   float ba = atan(vInkObj.x, vInkObj.z + 0.02);
@@ -258,7 +266,7 @@ export function inkMaterial(opts = {}) {
     opacity: opts.opacity ?? 1,
     vertexColors: opts.vertexColors ?? false,
   });
-  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8, curl: 9, beard: 10 }[opts.pattern] ?? 0;
+  const pat = { planks: 1, bricks: 2, stone: 3, panels: 4, wallpaper: 5, tiles: 6, plaster: 7, hair: 8, curl: 9, beard: 10, cloth: 11 }[opts.pattern] ?? 0;
   m.defines = { INK_PATTERN: pat, INK_FACE: opts.faceMap ? 1 : 0 };
   const matU = {
     uPatScale: { value: opts.patScale ?? 1 },

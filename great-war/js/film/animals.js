@@ -29,7 +29,7 @@ export const RIDERS = {
   russian: { coat: "#6d6a4c", skirt: "tunic", belt: true, hat: "peaked", hatColor: "#6d6a4c", tallBoots: true, mustache: "full" },
   french: { coat: "#2b3450", trousers: "#8a1e1e", skirt: "tunic", belt: true, hat: "adrian", hatColor: "#6a7078", tallBoots: true, mustache: "full" },
   austrian: { coat: "#3a4a6a", trousers: "#8a1e1e", skirt: "tunic", belt: true, hat: "kepi", hatColor: "#3a4a6a", tallBoots: true, mustache: "full" },
-  ottoman: { coat: "#75694a", skirt: "tunic", belt: true, hat: "kalpak", tallBoots: true, mustache: "full" },
+  ottoman: { coat: "#676548", skirt: "tunic", belt: true, hat: "kalpak", tallBoots: true, mustache: "full" },
   officer: { coat: "#5f6358", skirt: "tunic", belt: true, hat: "peaked", hatColor: "#5f6358", tallBoots: true, mustache: "full", epaulettes: true },
   arab: { coat: "#c8bea8", skirt: "tunic", trousers: "#b8ae98", hat: "keffiyeh", beard: "short", mustache: "full", skin: 0xb08a6c, bandolier: true, cape: "#4a3a2c" },
   bedouin: { coat: "#4a3a2c", skirt: "tunic", trousers: "#3a2e24", hat: "keffiyeh", hatColor: "#c8b8a0", beard: "full", skin: 0xb08a6c, bandolier: true, cape: "#2a221a" },

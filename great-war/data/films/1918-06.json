@@ -217,7 +217,7 @@
     "en": "Nuri Pasha",
     "tr": "Nuri Paşa"
    },
-   "coat": "#75694a",
+   "coat": "#676548",
    "skirt": "tunic",
    "belt": true,
    "strap": true,
@@ -2399,7 +2399,7 @@
      "speed": 1.2,
      "gait": "walk",
      "crew": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak"
@@ -2535,7 +2535,7 @@
      "speed": 1.2,
      "gait": "walk",
      "crew": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak"

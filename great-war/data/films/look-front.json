@@ -3,7 +3,7 @@
   "cast": {
     "tommy": {"name": {"en": "Tommy"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "brodie", "puttees": "#6a5e42", "right": "rifle", "pack": "#6a6048"},
     "fritz": {"name": {"en": "German"}, "coat": "#5f6358", "skirt": "tunic", "belt": true, "hat": "stahlhelm", "tallBoots": true, "right": "rifle"},
-    "mehmet": {"name": {"en": "Ottoman"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "right": "rifle"},
+    "mehmet": {"name": {"en": "Ottoman"}, "coat": "#676548", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "right": "rifle"},
     "poilu": {"name": {"en": "Poilu"}, "coat": "#6f8194", "skirt": "greatcoat", "belt": true, "hat": "adrian", "puttees": "#5a6a7a"}
   },
   "shots": [

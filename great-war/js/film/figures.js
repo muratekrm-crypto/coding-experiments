@@ -17,7 +17,7 @@ function m(key, opts) {
   return matCache.get(key);
 }
 const cloth = (c) => m("cloth" + c, { color: c, roughness: 0.95, side: THREE.DoubleSide });
-const clothF = (c, o = {}) => m("clothF" + c + JSON.stringify(o), { color: c, roughness: 0.95, poster: 1.6, ...o });
+const clothF = (c, o = {}) => m("clothF" + c + JSON.stringify(o), { color: c, roughness: 0.95, poster: 1.6, pattern: "cloth", ...o });
 const leather = (c) => m("leather" + c, { color: c, roughness: 0.5, metalness: 0.05 });
 const metal = (c) => m("metal" + c, { color: c, roughness: 0.3, metalness: 0.75 });
 const skinMat = (c) => m("skin" + c, { color: c, roughness: 0.8, hatch: 1.3, lineW: 0.28, poster: 1.7 });
@@ -357,7 +357,7 @@ export const POSES = {
 // Colours
 export const C = {
   skin: 0xac8f7c, skinDark: 0x8e6a50, skinOlive: 0xb08a6c,
-  fieldgrey: 0x5f6358, khaki: 0x6f6446, ottoman: 0x75694a, horizon: 0x6f8194, frenchblue: 0x2b3450, red: 0x7b1e1e,
+  fieldgrey: 0x5f6358, khaki: 0x6f6446, ottoman: 0x676548, horizon: 0x6f8194, frenchblue: 0x2b3450, red: 0x7b1e1e,
   austria: 0x7d8790, russian: 0x6d6a4c, usod: 0x5d5a3c, navy: 0x1b2230, black: 0x141416, dark: 0x24252a, white: 0xd8d4c8,
   cream: 0xd8ceb6, brown: 0x4a3526, grey: 0x55575a, gold: 0xb08a3a, steel: 0x6a6e72,
 };
@@ -444,7 +444,7 @@ export class Figure {
       apron: clothF(s.apron ?? 0xe2ded4, { hatch: 0.6 }),
       sash: clothF(s.sash ?? 0x7b1e1e),
       epaulette: metal(s.epaulettes === true || !s.epaulettes ? C.gold : s.epaulettes),
-      pocket: coatF,
+      pocket: clothF(dark(mt.coatC, 0.84)),
       lapel: clothF(s.lapelColor ?? dark(mt.coatC, 0.8)),
     };
     const mats = TAGS.map((t) => byTag[t] || coatF);

@@ -3,7 +3,7 @@
   "cast": {
     "sol": {"name": {"en": "Soldier", "tr": "Asker"}, "coat": "#6f6446", "skirt": "tunic", "belt": true, "hat": "brodie", "puttees": "#6a5e42", "right": "rifle", "pack": "#6a6048"},
     "ger": {"name": {"en": "German", "tr": "Alman"}, "coat": "#5f6358", "skirt": "greatcoat", "belt": true, "hat": "stahlhelm", "tallBoots": true, "right": "rifle"},
-    "ott": {"name": {"en": "Ottoman", "tr": "Osmanlı"}, "coat": "#75694a", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "mustache": "full", "right": "rifle"},
+    "ott": {"name": {"en": "Ottoman", "tr": "Osmanlı"}, "coat": "#676548", "skirt": "tunic", "belt": true, "hat": "kabalak", "puttees": "#6a5e42", "mustache": "full", "right": "rifle"},
     "rus": {"name": {"en": "Russian", "tr": "Rus"}, "coat": "#6d6a4c", "skirt": "greatcoat", "belt": true, "hat": "papakha", "tallBoots": true, "beard": "short", "mustache": "full"},
     "civ": {"name": {"en": "Civilian", "tr": "Sivil"}, "coat": "#2a2a30", "skirt": "frock", "hat": "top", "mustache": "full", "collar": "wing", "shirtFront": "#e0dcd0", "tie": "#101012"}
   },

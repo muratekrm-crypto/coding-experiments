@@ -1873,7 +1873,7 @@
      ],
      "face": 90,
      "rider": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak",
@@ -1901,7 +1901,7 @@
      ],
      "face": 90,
      "rider": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak",
@@ -1938,7 +1938,7 @@
      ],
      "speed": 0.8,
      "driver": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "hat": "kabalak",
       "mustache": "full"
@@ -2060,7 +2060,7 @@
      ],
      "face": 90,
      "rider": {
-      "coat": "#75694a",
+      "coat": "#676548",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak",
