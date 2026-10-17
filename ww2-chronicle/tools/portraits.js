@@ -20,7 +20,7 @@ const SPEC = {
   himmler: { who: { id: 'himmler', hat: 'none' }, face: 1 },
   truman: { who: { id: 'truman', hat: 'none' }, face: -1 },
   de_gaulle: { who: { id: 'de_gaulle', hat: 'kepi' }, face: 1 },
-  chiang: { who: { id: 'chiang', hat: 'none' }, face: -1, asian: true },
+  chiang: { who: { id: 'chiang', hat: 'none' }, face: -1, asian: true, extra: { tgtY: 7.28, dist: 10.5 } },
   eisenhower: { who: { id: 'eisenhower', hat: 'none' }, face: 1 },
   zhukov: { who: { id: 'zhukov', hat: 'peaked' }, face: 1 },
   montgomery: { who: { id: 'montgomery', hat: 'beret' }, face: -1 },
@@ -35,9 +35,13 @@ const SPEC = {
 };
 const opts = (id, size) => {
   const s = SPEC[id];
-  // the Asian macro model is smaller: frame a little lower and closer
-  const frame = s.asian ? { tgtY: 7.12, dist: 10.6 } : {};
-  return Object.assign({ who: s.who, face: s.face, yaw: 0.3, style: 'engrave', size }, frame, s.extra || {});
+  // head and shoulders inside the oval with a margin; the Asian macro model is smaller (frame
+  // it lower and closer), a cap or kepi needs a little more room above
+  const hat = s.who.hat && s.who.hat !== 'none';
+  const frame = s.asian ? { tgtY: 7.32 + (hat ? 0.1 : 0), dist: 11.3 + (hat ? 0.4 : 0) } : { tgtY: 7.65 + (hat ? 0.1 : 0), dist: 12.8 + (hat ? 0.4 : 0) };
+  // under a peak the key light comes in lower, so the eyes are not lost in the shadow
+  const key = hat ? { key: { dir: [-0.7 * s.face, 0.2, 0.68] } } : {};
+  return Object.assign({ who: s.who, face: s.face, yaw: 0.3, style: 'engrave', size }, frame, key, s.extra || {});
 };
 
 (async () => {
@@ -61,7 +65,9 @@ const opts = (id, size) => {
   } else {
     fs.mkdirSync('assets/img/people', { recursive: true });
     for (const id of ids) {
-      for (const [size, suffix] of [[720, ''], [288, '_s']]) {
+      // the small version is made from the large one (tools/thumbs in build): engraving lines
+      // drawn at thumbnail size break up into contour waves
+      for (const [size, suffix] of [[720, '']]) {
         const url = await page.evaluate((o) => window.portrait(Object.assign(o, { q: 0.84 })), opts(id, size));
         fs.writeFileSync(`assets/img/people/${id}${suffix}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
       }
