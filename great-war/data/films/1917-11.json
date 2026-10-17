@@ -70,7 +70,8 @@
    "hat": "none",
    "beard": "stubble",
    "mustache": "none",
-   "stubble": 0.85
+   "stubble": 0.7,
+   "beardColor": "#5a3e2c"
   },
   "printer": {
    "ref": "worker",
@@ -914,8 +915,10 @@
     "dress": "sparse",
     "desk": false,
     "table": false,
+    "chandelier": false,
     "override": {
-     "wall": 9077872
+     "wall": 11840402,
+     "wains": 5916210
     }
    },
    "actors": [
@@ -923,33 +926,28 @@
      "id": "trotsky",
      "at": [
       0.3,
-      -0.8
+      -0.85
      ],
      "face": -12,
-     "pose": "lean_table",
-     "lookAt": "map",
+     "pose": "point",
+     "lookAt": "courier",
      "acts": [
       {
-       "t": 2.4,
-       "pose": "point",
-       "dur": 0.8
+       "t": 3.6,
+       "look": "map",
+       "dur": 0.7
       },
       {
-       "t": 2.6,
-       "look": "mrc1",
-       "dur": 0.6
+       "t": 4,
+       "pose": "lean_table",
+       "dur": 1
       },
       {
-       "t": 5.6,
-       "pose": "stand",
-       "dur": 0.8
-      },
-      {
-       "t": 5.8,
+       "t": 6.4,
        "look": [
-        -1.4,
-        1.6,
-        2.6
+        -0.9,
+        1.5,
+        2.4
        ],
        "dur": 0.7
       }
@@ -959,10 +957,10 @@
      "id": "mrc1",
      "as": "mrcman",
      "at": [
-      -1.15,
-      -0.1
+      -1.35,
+      -0.35
      ],
-     "face": 95,
+     "face": 80,
      "pose": "sit_write",
      "look": {
       "right": "pen"
@@ -1001,7 +999,8 @@
       0
      ],
      "w": 2,
-     "d": 1.05
+     "d": 1.05,
+     "cloth": "#2f4a34"
     },
     {
      "type": "mapsheet",
@@ -1082,6 +1081,48 @@
       -2.9
      ],
      "kind": "ammo"
+    },
+    {
+     "type": "chandelier",
+     "kind": "gasolier",
+     "at": [
+      0.6,
+      -1.6
+     ],
+     "y": 3.2,
+     "power": 5,
+     "range": 12
+    },
+    {
+     "type": "sconce",
+     "kind": "gas",
+     "at": [
+      -1.6,
+      2,
+      -3.95
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "sconce",
+     "kind": "gas",
+     "at": [
+      1.9,
+      2,
+      -3.95
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "staffmap",
+     "at": [
+      0.2,
+      -3.95
+     ],
+     "y": 1.9,
+     "w": 1.6,
+     "h": 1.1,
+     "kind": "front"
     }
    ],
    "cam": {
@@ -1092,28 +1133,28 @@
      {
       "t": 0,
       "pos": [
-       -0.45,
-       1.3,
-       1.7
+       -0.5,
+       1.42,
+       1.85
       ],
       "look": [
-       0.28,
-       1.36,
-       -0.8
+       0.3,
+       1.33,
+       -0.85
       ],
       "fov": 36
      },
      {
       "t": 8.2,
       "pos": [
-       -0.32,
-       1.28,
-       1.4
+       -0.42,
+       1.42,
+       1.6
       ],
       "look": [
        0.3,
-       1.4,
-       -0.8
+       1.36,
+       -0.85
       ],
       "fov": 34
      }
@@ -1128,236 +1169,7 @@
     "color": "#ffe2b8"
    },
    "fill": 0.25,
-   "grade": "lamp",
-   "subs": [
-    {
-     "t": 0.4,
-     "d": 7.3,
-     "who": "narrator",
-     "en": "Petrograd, the same night: the Soviet's Military Revolutionary Committee takes the bridges, stations and telephone exchange.",
-     "tr": "Petrograd, aynı gece: Sovyet'in Askerî Devrim Komitesi köprüleri, garları ve telefon santralini ele geçiriyor."
-    }
-   ],
-   "in": "fade",
-   "meter": false,
-   "exposure": 2.5
-  },
-  {
-   "dur": 8.2,
-   "set": {
-    "type": "room",
-    "style": "hq",
-    "time": "night",
-    "weather": "overcast",
-    "dress": "sparse",
-    "desk": false,
-    "table": false,
-    "override": {
-     "wall": 9077872
-    }
-   },
-   "actors": [
-    {
-     "id": "trotsky",
-     "at": [
-      0.3,
-      -0.8
-     ],
-     "face": -12,
-     "pose": "lean_table",
-     "lookAt": "map",
-     "acts": [
-      {
-       "t": 2.4,
-       "pose": "point",
-       "dur": 0.8
-      },
-      {
-       "t": 2.6,
-       "look": "mrc1",
-       "dur": 0.6
-      },
-      {
-       "t": 5.6,
-       "pose": "stand",
-       "dur": 0.8
-      },
-      {
-       "t": 5.8,
-       "look": [
-        -1.4,
-        1.6,
-        2.6
-       ],
-       "dur": 0.7
-      }
-     ]
-    },
-    {
-     "id": "mrc1",
-     "as": "mrcman",
-     "at": [
-      -1.15,
-      -0.1
-     ],
-     "face": 95,
-     "pose": "sit_write",
-     "look": {
-      "right": "pen"
-     },
-     "lookAt": "papers"
-    },
-    {
-     "id": "courier",
-     "as": "sailor",
-     "at": [
-      -2.2,
-      1.6
-     ],
-     "face": 150,
-     "pose": "rifle_port",
-     "lookAt": "trotsky"
-    },
-    {
-     "id": "rg1",
-     "as": "redguard",
-     "at": [
-      2.1,
-      1.4
-     ],
-     "face": 220,
-     "pose": "shoulder_arms",
-     "lookAt": "trotsky"
-    }
-   ],
-   "props": [
-    {
-     "type": "table",
-     "id": "mt",
-     "at": [
-      0,
-      0
-     ],
-     "w": 2,
-     "d": 1.05
-    },
-    {
-     "type": "mapsheet",
-     "id": "map",
-     "on": "mt",
-     "at": [
-      0.25,
-      0.02
-     ],
-     "face": 0,
-     "w": 0.8,
-     "map": {
-      "region": [
-       29.6,
-       59.75,
-       30.75,
-       60.12
-      ],
-      "cities": [
-       "petrograd"
-      ]
-     }
-    },
-    {
-     "type": "papers",
-     "id": "papers",
-     "on": "mt",
-     "at": [
-      -0.62,
-      0.12
-     ],
-     "kind": "telegrams",
-     "n": 7
-    },
-    {
-     "type": "phone",
-     "kind": "field",
-     "on": "mt",
-     "at": [
-      -0.8,
-      -0.28
-     ]
-    },
-    {
-     "type": "phone",
-     "kind": "candlestick",
-     "on": "mt",
-     "at": [
-      0.82,
-      -0.3
-     ]
-    },
-    {
-     "type": "oillamp",
-     "kind": "table",
-     "on": "mt",
-     "at": [
-      -0.3,
-      0.28
-     ],
-     "power": 3
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      0.1,
-      -0.1
-     ],
-     "y": 2.25,
-     "power": 10,
-     "shadow": true
-    },
-    {
-     "type": "crate",
-     "at": [
-      2.9,
-      -2.9
-     ],
-     "kind": "ammo"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "trotsky",
-    "aperture": 0.45,
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -0.45,
-       1.3,
-       1.7
-      ],
-      "look": [
-       0.28,
-       1.36,
-       -0.8
-      ],
-      "fov": 36
-     },
-     {
-      "t": 8.2,
-      "pos": [
-       -0.32,
-       1.28,
-       1.4
-      ],
-      "look": [
-       0.3,
-       1.4,
-       -0.8
-      ],
-      "fov": 34
-     }
-    ]
-   },
-   "fill": 0.25,
+   "exposure": 1.3,
    "grade": "lamp",
    "subs": [
     {
@@ -1369,229 +1181,6 @@
     }
    ],
    "in": "fade"
-  },
-  {
-   "dur": 8.2,
-   "set": {
-    "type": "room",
-    "style": "hq",
-    "time": "night",
-    "weather": "overcast",
-    "dress": "sparse",
-    "desk": false,
-    "table": false,
-    "override": {
-     "wall": 9077872
-    }
-   },
-   "actors": [
-    {
-     "id": "trotsky",
-     "at": [
-      0.3,
-      -0.8
-     ],
-     "face": -12,
-     "pose": "lean_table",
-     "lookAt": "map",
-     "acts": [
-      {
-       "t": 2.4,
-       "pose": "point",
-       "dur": 0.8
-      },
-      {
-       "t": 2.6,
-       "look": "mrc1",
-       "dur": 0.6
-      },
-      {
-       "t": 5.6,
-       "pose": "stand",
-       "dur": 0.8
-      },
-      {
-       "t": 5.8,
-       "look": [
-        -1.4,
-        1.6,
-        2.6
-       ],
-       "dur": 0.7
-      }
-     ]
-    },
-    {
-     "id": "mrc1",
-     "as": "mrcman",
-     "at": [
-      -1.15,
-      -0.1
-     ],
-     "face": 95,
-     "pose": "sit_write",
-     "look": {
-      "right": "pen"
-     },
-     "lookAt": "papers"
-    },
-    {
-     "id": "courier",
-     "as": "sailor",
-     "at": [
-      -2.2,
-      1.6
-     ],
-     "face": 150,
-     "pose": "rifle_port",
-     "lookAt": "trotsky"
-    },
-    {
-     "id": "rg1",
-     "as": "redguard",
-     "at": [
-      2.1,
-      1.4
-     ],
-     "face": 220,
-     "pose": "shoulder_arms",
-     "lookAt": "trotsky"
-    }
-   ],
-   "props": [
-    {
-     "type": "table",
-     "id": "mt",
-     "at": [
-      0,
-      0
-     ],
-     "w": 2,
-     "d": 1.05
-    },
-    {
-     "type": "mapsheet",
-     "id": "map",
-     "on": "mt",
-     "at": [
-      0.25,
-      0.02
-     ],
-     "face": 0,
-     "w": 0.8,
-     "map": {
-      "region": [
-       29.6,
-       59.75,
-       30.75,
-       60.12
-      ],
-      "cities": [
-       "petrograd"
-      ]
-     }
-    },
-    {
-     "type": "papers",
-     "id": "papers",
-     "on": "mt",
-     "at": [
-      -0.62,
-      0.12
-     ],
-     "kind": "telegrams",
-     "n": 7
-    },
-    {
-     "type": "phone",
-     "kind": "field",
-     "on": "mt",
-     "at": [
-      -0.8,
-      -0.28
-     ]
-    },
-    {
-     "type": "phone",
-     "kind": "candlestick",
-     "on": "mt",
-     "at": [
-      0.82,
-      -0.3
-     ]
-    },
-    {
-     "type": "oillamp",
-     "kind": "table",
-     "on": "mt",
-     "at": [
-      -0.3,
-      0.28
-     ],
-     "power": 3
-    },
-    {
-     "type": "pendant",
-     "kind": "enamel",
-     "at": [
-      0.1,
-      -0.1
-     ],
-     "y": 2.25,
-     "power": 10,
-     "shadow": true
-    },
-    {
-     "type": "crate",
-     "at": [
-      2.9,
-      -2.9
-     ],
-     "kind": "ammo"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "trotsky",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -3,
-       3.2,
-       3.5
-      ],
-      "look": [
-       0,
-       0.8,
-       -0.5
-      ],
-      "fov": 50
-     }
-    ]
-   },
-   "key": {
-    "on": "trotsky",
-    "side": "right",
-    "angle": 38,
-    "elev": 30,
-    "power": 2.5,
-    "color": "#ffe2b8"
-   },
-   "fill": 0.25,
-   "grade": "lamp",
-   "subs": [
-    {
-     "t": 0.4,
-     "d": 7.3,
-     "who": "narrator",
-     "en": "Petrograd, the same night: the Soviet's Military Revolutionary Committee takes the bridges, stations and telephone exchange.",
-     "tr": "Petrograd, aynı gece: Sovyet'in Askerî Devrim Komitesi köprüleri, garları ve telefon santralini ele geçiriyor."
-    }
-   ],
-   "in": "fade",
-   "meter": false,
-   "exposure": 2
   },
   {
    "dur": 9.35,
@@ -1670,7 +1259,7 @@
      "style": "tourer",
      "hood": "down",
      "color": "#26302a",
-     "driver": "officer",
+     "driver": "chauffeur",
      "path": [
       [
        -60,
@@ -1747,30 +1336,30 @@
      {
       "t": 0,
       "pos": [
-       -22.4,
-       1.6,
-       -42.9
+       -22.5,
+       1.55,
+       -42.8
       ],
       "look": [
-       -24.8,
-       1.42,
+       -25.25,
+       1.45,
        -45.6
       ],
-      "fov": 27
+      "fov": 25
      },
      {
       "t": 9.35,
       "pos": [
-       38.4,
-       1.6,
-       -42.9
+       38.3,
+       1.55,
+       -42.8
       ],
       "look": [
-       36,
-       1.42,
+       35.55,
+       1.45,
        -45.6
       ],
-      "fov": 27
+      "fov": 25
      }
     ]
    },
@@ -2398,41 +1987,41 @@
     },
     {
      "type": "crowd",
-     "styles": [
-      "worker",
-      "russian"
-     ],
-     "n": 6,
-     "area": [
-      -2.2,
-      -5.9,
-      2.2,
-      -5.7
-     ],
-     "face": 0,
-     "mode": "idle",
-     "seed": 13,
-     "on": "stage",
-     "lift": 0
-    },
-    {
-     "type": "crowd",
+     "id": "hall",
      "styles": [
       "worker",
       "sailor",
       "russian",
       "worker"
      ],
-     "n": 80,
+     "n": 55,
      "area": [
       -5.6,
-      -2.4,
+      -2.2,
       5.6,
-      5.4
+      5.6
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 12
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "sailor",
+      "russian"
+     ],
+     "n": 35,
+     "area": [
+      -5.4,
+      -1.8,
+      5.4,
+      5.2
      ],
      "face": 180,
      "mode": "cheer",
-     "seed": 12
+     "seed": 15
     }
    ],
    "actors": [
@@ -2458,7 +2047,7 @@
      "at": [
       0,
       3.2,
-      0.5
+      1
      ],
      "n": 30,
      "life": 10,
@@ -2474,46 +2063,47 @@
    ],
    "cam": {
     "type": "keys",
-    "on": "lenin",
+    "on": "hall",
     "keys": [
      {
       "t": 0,
       "pos": [
-       1.9,
-       2.75,
-       5.6
+       -0.62,
+       2.32,
+       -5.25
       ],
       "look": [
-       0,
-       2,
-       -4
+       0.55,
+       1.65,
+       4.5
       ],
-      "fov": 34
+      "fov": 40
      },
      {
       "t": 4.2,
       "pos": [
-       1.6,
-       2.6,
-       4.7
+       -0.55,
+       2.3,
+       -5.05
       ],
       "look": [
-       0,
-       2.05,
-       -4
+       0.5,
+       1.7,
+       4.5
       ],
-      "fov": 32
+      "fov": 39
      }
     ]
    },
    "key": {
     "on": "lenin",
     "side": "right",
-    "angle": 40,
-    "elev": 35,
+    "angle": 150,
+    "elev": 25,
     "power": 3,
-    "color": "#fff0d8"
+    "color": "#ffe8c8"
    },
+   "rimAmt": 1.4,
    "exposure": 1.05,
    "subs": [
     {
@@ -2669,14 +2259,14 @@
    "cam": {
     "type": "keys",
     "on": "lenin",
-    "aperture": 0.6,
+    "aperture": 0.7,
     "keys": [
      {
       "t": 0,
       "pos": [
-       0.75,
-       1.55,
-       -1.6
+       1.15,
+       1.42,
+       -2.15
       ],
       "look": [
        0,
@@ -2688,9 +2278,9 @@
      {
       "t": 4.8,
       "pos": [
-       0.66,
-       1.55,
-       -1.8
+       1,
+       1.42,
+       -2.35
       ],
       "look": [
        0,
@@ -2703,13 +2293,13 @@
    },
    "key": {
     "on": "lenin",
-    "side": "right",
-    "angle": 45,
-    "elev": 30,
-    "power": 3,
-    "color": "#fff0d8"
+    "side": "left",
+    "angle": 50,
+    "elev": 32,
+    "power": 3.5,
+    "color": "#f2eadc"
    },
-   "rimAmt": 1.2,
+   "rimAmt": 1.3,
    "exposure": 1.05,
    "names": [
     {

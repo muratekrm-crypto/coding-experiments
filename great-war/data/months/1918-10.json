@@ -1043,7 +1043,7 @@
         "date": "1918-10-01/1918-10-03",
         "time": "day",
         "weather": "clear",
-        "visual": "Dawn on 1 October: a column of Australian Light Horse, in slouch hats with rifles slung, trots through a narrow Damascus street between shuttered shops and overhanging wooden balconies, while people watch from doorways. Later the street fills: Arab horsemen ride in beneath the black, white and green flag of the Arab Revolt hanging from the balconies, and crowds cheer and wave. On 3 October, afternoon sun outside the Hotel Victoria: a crowd presses round as Emir Faisal, tall in white robes and headdress, arrives with his escort. Inside, in a high shuttered room, General Allenby, big and grey-moustached in khaki, faces Faisal across a table; T. E. Lawrence, slight and fair in Arab robes, stands between them. Allenby speaks; Faisal listens, very still.",
+        "visual": "Dawn on 1 October: a column of Australian Light Horse, in slouch hats with rifles slung, trots through a narrow Damascus street between shuttered shops and overhanging wooden balconies, while people watch from doorways. Later the street fills: Arab horsemen ride in beneath the black, white and green flag of the Arab Revolt hanging from the balconies, and crowds cheer and wave. On 3 October, afternoon sun outside the Hotel Victoria: a grey staff car stands in the street and a crowd cheers as Emir Faisal, tall in white robes and headdress, arrives on foot with his escort. Inside, in a high shuttered room, General Allenby, big and grey-moustached in khaki, faces Faisal across a table; T. E. Lawrence, slight and fair in Arab robes, stands between them. Allenby speaks; Faisal listens, very still.",
         "cast": [
           {
             "id": "faisal",
@@ -1065,7 +1065,7 @@
           {
             "who": "narrator",
             "en": "At dawn the Australian Light Horse ride in and receive the city’s surrender.",
-            "tr": "Şafakta Avustralya hafif süvarisi şehre giriyor ve teslimi kabul ediyor."
+            "tr": "Şafakta Avustralya hafif süvarisi şehre giriyor ve şehrin teslimini kabul ediyor."
           },
           {
             "who": "narrator",

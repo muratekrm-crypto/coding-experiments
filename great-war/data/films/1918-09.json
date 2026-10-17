@@ -568,12 +568,27 @@
      "w": 1.6
     },
     {
+     "type": "document",
+     "id": "telegram",
+     "on": "desk",
+     "at": [
+      0.0,
+      -0.2
+     ],
+     "face": 0,
+     "doc": {
+      "font": "type",
+      "title": "",
+      "body": ""
+     }
+    },
+    {
      "type": "oillamp",
      "id": "lamp",
      "on": "desk",
      "at": [
-      0.5,
-      0.25
+      -0.55,
+      0.2
      ],
      "power": 30,
      "range": 10,
@@ -584,7 +599,7 @@
      "type": "papers",
      "on": "desk",
      "at": [
-      -0.45,
+      0.5,
       0.1
      ],
      "kind": "telegrams"
@@ -593,12 +608,12 @@
      "type": "wallmap",
      "id": "map",
      "at": [
-      -1.2,
+      -1.9,
       2.2,
       -3.95
      ],
      "y": 2.2,
-     "w": 2.4,
+     "w": 2.2,
      "face": 0,
      "map": {
       "region": [
@@ -750,10 +765,23 @@
       -0.72
      ],
      "face": 0,
-     "pose": "read",
-     "look": {
-      "right": "paper"
-     }
+     "pose": "lean_table",
+     "lookAt": "telegram",
+     "acts": [
+      {
+       "t": 3.4,
+       "pose": "stand",
+       "dur": 0.9
+      },
+      {
+       "t": 3.7,
+       "look": [
+        -2.5,
+        1.6,
+        1.5
+       ]
+      }
+     ]
     },
     {
      "id": "otel",
@@ -772,37 +800,37 @@
      {
       "t": 0,
       "pos": [
-       0.95,
-       1.25,
-       1.35
+       0.62,
+       1.02,
+       0.62
       ],
       "look": [
-       -0.05,
-       1.55,
-       -0.72
+       -0.02,
+       1.32,
+       -0.62
       ],
-      "fov": 38
+      "fov": 36
      },
      {
       "t": 5.6,
       "pos": [
-       0.82,
-       1.26,
-       1.17
+       0.56,
+       1.06,
+       0.52
       ],
       "look": [
-       -0.05,
-       1.57,
-       -0.72
+       -0.02,
+       1.45,
+       -0.62
       ],
-      "fov": 38
+      "fov": 36
      }
     ]
    },
    "key": {
     "on": "kemal",
-    "side": "right",
-    "elev": 10,
+    "side": "left",
+    "elev": -10,
     "power": 4,
     "color": "#ffc27a"
    },
@@ -821,37 +849,37 @@
   {
    "dur": 5.8,
    "set": {
-    "type": "desert",
-    "terrain": "hills",
+    "type": "room",
+    "style": "farmhouse",
     "time": "night",
     "weather": "clear",
-    "dust": false,
-    "meter": "subject"
+    "dress": "sparse",
+    "lamps": false
    },
    "props": [
     {
      "type": "table",
      "id": "ctab",
-     "kind": "trestle",
-     "w": 1.0,
-     "d": 0.6,
+     "kind": "kitchen",
+     "w": 1.3,
+     "d": 0.8,
      "at": [
-      0.6,
-      0.55
+      0,
+      -0.35
      ],
      "face": 0
     },
     {
      "type": "oillamp",
-     "id": "lantern",
-     "kind": "hurricane",
+     "id": "lamp",
+     "kind": "table",
      "on": "ctab",
      "at": [
-      0.4,
-      0.5
+      -0.4,
+      -0.3
      ],
-     "power": 14,
-     "range": 8,
+     "power": 22,
+     "range": 9,
      "flicker": true,
      "shadow": true
     },
@@ -860,65 +888,46 @@
      "kind": "field",
      "on": "ctab",
      "at": [
-      0.8,
-      0.6
+      0.42,
+      -0.45
      ]
     },
     {
-     "type": "crowd",
-     "id": "troops",
-     "styles": [
-      "ottoman"
+     "type": "papers",
+     "on": "ctab",
+     "at": [
+      0.05,
+      -0.2
      ],
-     "n": 40,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.45
-      ]
-     },
-     "face": 0,
-     "mode": "march",
-     "path": [
-      [
-       -14,
-       -14
-      ],
-      [
-       0,
-       -15
-      ],
-      [
-       14,
-       -16
-      ]
-     ],
-     "speed": 1.1,
-     "seed": 9
+     "kind": "loose"
     }
    ],
    "actors": [
     {
      "id": "ismet",
      "at": [
-      0,
-      0
+      -0.1,
+      0.3
      ],
-     "face": 15,
-     "pose": "read",
+     "face": 180,
+     "pose": "present",
      "look": {
       "right": "paper"
-     }
+     },
+     "lookAt": [
+      -0.05,
+      1.15,
+      -0.05
+     ]
     },
     {
      "id": "is1",
      "as": "ostaff",
      "at": [
-      -0.8,
-      0.3
+      0.75,
+      0.05
      ],
-     "face": 50,
+     "face": -125,
      "pose": "stand",
      "lookAt": "ismet"
     }
@@ -926,17 +935,16 @@
    "cam": {
     "type": "medium",
     "on": "ismet",
-    "angle": 28,
-    "elev": -8,
+    "angle": 25,
+    "elev": -6,
     "move": "push",
     "amount": 0.25
    },
    "key": {
     "on": "ismet",
-    "side": "right",
-    "angle": 55,
-    "elev": 10,
-    "power": 3,
+    "side": "left",
+    "elev": 5,
+    "power": 4,
     "color": "#ffc27a"
    },
    "subs": [
@@ -953,110 +961,126 @@
    "dur": 4.2,
    "set": {
     "type": "desert",
-    "terrain": "wadi",
+    "terrain": "flat",
     "time": "night",
     "weather": "clear",
-    "dust": false,
-    "meter": "subject"
+    "sand": "#6a6250",
+    "thorn": 0.6,
+    "seed": 7,
+    "sunDir": [
+     -0.8,
+     0.35,
+     0.3
+    ]
    },
    "props": [
     {
      "type": "crowd",
-     "id": "column",
+     "id": "col",
      "styles": [
       "ottoman"
      ],
-     "n": 54,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.45
-      ]
-     },
-     "face": 0,
+     "n": 70,
+     "area": [
+      -50,
+      -1,
+      0,
+      1
+     ],
+     "face": 90,
      "mode": "march",
      "path": [
       [
-       -32,
-       14
+       18,
+       0
       ],
       [
-       -26,
-       -12
-      ],
-      [
-       -20,
-       -50
+       60,
+       0
       ]
      ],
-     "speed": 1.15,
-     "seed": 3
+     "speed": 1.2,
+     "seed": 61
     },
     {
-     "type": "cart",
-     "id": "wagon",
-     "kind": "gs",
-     "load": "crates",
-     "horses": 2,
-     "driver": {
+     "type": "mule",
+     "id": "m1",
+     "tack": "pack",
+     "speed": 1.2,
+     "path": [
+      [
+       -12,
+       -2.6
+      ],
+      [
+       30,
+       -2.6
+      ]
+     ],
+     "coat": "darkbay"
+    },
+    {
+     "type": "limber",
+     "id": "gun1",
+     "path": [
+      [
+       -4,
+       -3.2
+      ],
+      [
+       40,
+       -3.2
+      ]
+     ],
+     "speed": 1.2,
+     "gait": "walk",
+     "crew": {
       "coat": "#75694a",
       "skirt": "tunic",
       "belt": true,
       "hat": "kabalak",
       "mustache": "full"
-     },
-     "path": [
-      [
-       -36,
-       46
-      ],
-      [
-       -33,
-       30
-      ],
-      [
-       -29,
-       10
-      ]
-     ],
-     "speed": 1.15
+     }
     }
    ],
    "actors": [],
    "cam": {
     "type": "keys",
-    "on": "column",
+    "on": "col",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -15,
-       1.0,
-       -26
+       4,
+       0.3,
+       4
       ],
       "look": [
-       -29,
+       14,
        2.6,
-       4
+       -2
       ],
       "fov": 42
      },
      {
       "t": 4.2,
       "pos": [
-       -15.3,
-       1.0,
-       -26.5
+       4.6,
+       0.3,
+       4
       ],
       "look": [
-       -28,
-       2.5,
-       0
+       14.6,
+       2.6,
+       -2
       ],
       "fov": 42
      }
     ]
+   },
+   "fill": 0.4,
+   "gradeOverride": {
+    "fogDensity": 0.0004
    },
    "subs": [
     {
@@ -1073,14 +1097,14 @@
    "set": {
     "type": "desert",
     "terrain": "wadi",
-    "time": "dawn",
+    "time": "day",
     "weather": "clear",
     "dust": false,
     "meter": "subject",
     "sunDir": [
-     0.6,
-     0.25,
-     -0.75
+     0.5,
+     0.35,
+     -0.8
     ]
    },
    "props": [
@@ -1104,19 +1128,19 @@
      "markings": "roundel",
      "path": [
       [
-       -60,
-       140,
-       -320
+       -90,
+       70,
+       -200
       ],
       [
-       40,
-       130,
-       -220
+       0,
+       66,
+       -150
       ],
       [
-       60,
-       125,
-       -120
+       90,
+       62,
+       -100
       ]
      ],
      "speed": 34
@@ -1128,19 +1152,19 @@
      "markings": "roundel",
      "path": [
       [
-       -140,
-       160,
-       -380
+       -180,
+       90,
+       -330
       ],
       [
-       -40,
-       150,
-       -300
+       -80,
+       84,
+       -280
       ],
       [
        20,
-       140,
-       -200
+       80,
+       -230
       ]
      ],
      "speed": 34
@@ -1149,15 +1173,15 @@
    "fx": [
     {
      "type": "smoke",
-     "n": 50,
-     "spread": 6,
-     "rise": 3.2,
+     "n": 60,
+     "spread": 12,
+     "rise": 4.5,
      "life": 14,
-     "opacity": 0.7,
+     "opacity": 0.85,
      "color0": 1841688,
      "color1": 5920336,
-     "size0": 900,
-     "size1": 5200,
+     "size0": 2500,
+     "size1": 14000,
      "at": [
       -12,
       1,
@@ -1166,15 +1190,15 @@
     },
     {
      "type": "smoke",
-     "n": 50,
-     "spread": 6,
-     "rise": 3.2,
+     "n": 60,
+     "spread": 12,
+     "rise": 4.5,
      "life": 14,
-     "opacity": 0.7,
+     "opacity": 0.85,
      "color0": 1841688,
      "color1": 5920336,
-     "size0": 900,
-     "size1": 5200,
+     "size0": 2500,
+     "size1": 14000,
      "at": [
       3,
       1,
@@ -1184,15 +1208,15 @@
     },
     {
      "type": "smoke",
-     "n": 50,
-     "spread": 6,
-     "rise": 3.2,
+     "n": 60,
+     "spread": 12,
+     "rise": 4.5,
      "life": 14,
-     "opacity": 0.7,
+     "opacity": 0.85,
      "color0": 1841688,
      "color1": 5920336,
-     "size0": 900,
-     "size1": 5200,
+     "size0": 2500,
+     "size1": 14000,
      "at": [
       18,
       1,
@@ -1207,7 +1231,7 @@
       0.5,
       -100
      ],
-     "size": 4
+     "size": 7
     },
     {
      "type": "fire",
@@ -1216,7 +1240,7 @@
       0.5,
       -180
      ],
-     "size": 3,
+     "size": 7,
      "seed": 2
     }
    ],
@@ -1233,10 +1257,10 @@
       ],
       "look": [
        0,
-       14,
+       34,
        -170
       ],
-      "fov": 34
+      "fov": 36
      },
      {
       "t": 6.4,
@@ -1247,13 +1271,14 @@
       ],
       "look": [
        0,
-       15,
+       35,
        -170
       ],
-      "fov": 34
+      "fov": 36
      }
     ]
    },
+   "grade": "day",
    "subs": [
     {
      "t": 0.4,
@@ -2626,390 +2651,6 @@
     }
    ],
    "out": "fade"
-  },
-  {
-   "dur": 5.8,
-   "set": {
-    "type": "room",
-    "style": "farmhouse",
-    "time": "night",
-    "weather": "clear",
-    "dress": "sparse",
-    "lamps": false
-   },
-   "props": [
-    {
-     "type": "table",
-     "id": "ctab",
-     "kind": "kitchen",
-     "w": 1.3,
-     "d": 0.8,
-     "at": [
-      0,
-      -0.35
-     ],
-     "face": 0
-    },
-    {
-     "type": "oillamp",
-     "id": "lamp",
-     "kind": "table",
-     "on": "ctab",
-     "at": [
-      -0.4,
-      -0.3
-     ],
-     "power": 22,
-     "range": 9,
-     "flicker": true,
-     "shadow": true
-    },
-    {
-     "type": "phone",
-     "kind": "field",
-     "on": "ctab",
-     "at": [
-      0.42,
-      -0.45
-     ]
-    },
-    {
-     "type": "papers",
-     "on": "ctab",
-     "at": [
-      0.05,
-      -0.2
-     ],
-     "kind": "loose"
-    }
-   ],
-   "actors": [
-    {
-     "id": "ismet",
-     "at": [
-      -0.1,
-      0.3
-     ],
-     "face": 180,
-     "pose": "present",
-     "look": {
-      "right": "paper"
-     },
-     "lookAt": [
-      -0.05,
-      1.15,
-      -0.05
-     ]
-    },
-    {
-     "id": "is1",
-     "as": "ostaff",
-     "at": [
-      0.75,
-      0.05
-     ],
-     "face": -125,
-     "pose": "stand",
-     "lookAt": "ismet"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "ismet",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -0.55,
-       1.2,
-       -1.45
-      ],
-      "look": [
-       -0.05,
-       1.52,
-       0.3
-      ],
-      "fov": 40
-     },
-     {
-      "t": 5.8,
-      "pos": [
-       -0.5,
-       1.22,
-       -1.32
-      ],
-      "look": [
-       -0.05,
-       1.54,
-       0.3
-      ],
-      "fov": 40
-     }
-    ]
-   },
-   "key": {
-    "on": "ismet",
-    "side": "left",
-    "elev": 5,
-    "power": 4,
-    "color": "#ffc27a"
-   }
-  },
-  {
-   "dur": 5.8,
-   "set": {
-    "type": "room",
-    "style": "farmhouse",
-    "time": "night",
-    "weather": "clear",
-    "dress": "sparse",
-    "lamps": false
-   },
-   "props": [
-    {
-     "type": "table",
-     "id": "ctab",
-     "kind": "kitchen",
-     "w": 1.3,
-     "d": 0.8,
-     "at": [
-      0,
-      -0.35
-     ],
-     "face": 0
-    },
-    {
-     "type": "oillamp",
-     "id": "lamp",
-     "kind": "table",
-     "on": "ctab",
-     "at": [
-      -0.4,
-      -0.3
-     ],
-     "power": 22,
-     "range": 9,
-     "flicker": true,
-     "shadow": true
-    },
-    {
-     "type": "phone",
-     "kind": "field",
-     "on": "ctab",
-     "at": [
-      0.42,
-      -0.45
-     ]
-    },
-    {
-     "type": "papers",
-     "on": "ctab",
-     "at": [
-      0.05,
-      -0.2
-     ],
-     "kind": "loose"
-    }
-   ],
-   "actors": [
-    {
-     "id": "ismet",
-     "at": [
-      -0.1,
-      0.3
-     ],
-     "face": 180,
-     "pose": "present",
-     "look": {
-      "right": "paper"
-     },
-     "lookAt": [
-      -0.05,
-      1.15,
-      -0.05
-     ]
-    },
-    {
-     "id": "is1",
-     "as": "ostaff",
-     "at": [
-      0.75,
-      0.05
-     ],
-     "face": -125,
-     "pose": "stand",
-     "lookAt": "ismet"
-    }
-   ],
-   "cam": {
-    "type": "medium",
-    "on": "ismet",
-    "angle": 25,
-    "elev": -6,
-    "move": "push",
-    "amount": 0.25
-   },
-   "key": {
-    "on": "ismet",
-    "side": "left",
-    "elev": 5,
-    "power": 4,
-    "color": "#ffc27a"
-   }
-  },
-  {
-   "dur": 4.2,
-   "set": {
-    "type": "desert",
-    "terrain": "hills",
-    "time": "night",
-    "weather": "clear",
-    "dust": false,
-    "olives": 60,
-    "sunDir": [
-     -0.8,
-     0.35,
-     0.3
-    ]
-   },
-   "props": [
-    {
-     "type": "crowd",
-     "id": "column",
-     "styles": [
-      "ottoman"
-     ],
-     "n": 60,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.45
-      ]
-     },
-     "face": 0,
-     "mode": "march",
-     "path": [
-      [
-       2,
-       -2
-      ],
-      [
-       12,
-       -2
-      ],
-      [
-       30,
-       -2
-      ]
-     ],
-     "speed": 1.15,
-     "seed": 61
-    },
-    {
-     "type": "mule",
-     "id": "m1",
-     "tack": "pack",
-     "speed": 1.15,
-     "path": [
-      [
-       -12,
-       -4.6
-      ],
-      [
-       8,
-       -4.6
-      ],
-      [
-       30,
-       -4.6
-      ]
-     ],
-     "coat": "darkbay"
-    },
-    {
-     "type": "limber",
-     "id": "gun1",
-     "path": [
-      [
-       -6,
-       -5.2
-      ],
-      [
-       14,
-       -5.2
-      ],
-      [
-       36,
-       -5.2
-      ]
-     ],
-     "speed": 1.15,
-     "gait": "walk",
-     "crew": {
-      "coat": "#75694a",
-      "skirt": "tunic",
-      "belt": true,
-      "hat": "kabalak",
-      "mustache": "full"
-     }
-    }
-   ],
-   "fx": [
-    {
-     "type": "smoke",
-     "at": [
-      480,
-      4,
-      -60
-     ],
-     "n": 24,
-     "life": 24,
-     "rise": 0.3,
-     "spread": 200,
-     "size0": 30000,
-     "size1": 80000,
-     "color0": "#b86a30",
-     "color1": "#4a2a1c",
-     "opacity": 0.18,
-     "wind": 0.1
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "column",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       4,
-       0.35,
-       4
-      ],
-      "look": [
-       14,
-       2.4,
-       -2
-      ],
-      "fov": 42
-     },
-     {
-      "t": 4.2,
-      "pos": [
-       4.6,
-       0.35,
-       4
-      ],
-      "look": [
-       14.6,
-       2.4,
-       -2
-      ],
-      "fov": 42
-     }
-    ]
-   },
-   "fill": 0.4
   }
  ]
 }

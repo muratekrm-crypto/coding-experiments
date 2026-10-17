@@ -5,7 +5,7 @@
   "tr": "İkinci Marne"
  },
  "grade": "lamp",
- "poster": 36.5,
+ "poster": 61.1,
  "cast": {
   "gouraud": {
    "name": {
@@ -138,12 +138,319 @@
    "mustache": "none",
    "hair": "crew",
    "hairColor": "#4a3a2a"
+  },
+  "mehmed5": {
+   "ref": "mehmed5"
+  },
+  "vahdettin": {
+   "ref": "vahdettin"
   }
  },
  "sources": [
   "Gouraud, order of the day to the French Fourth Army, 7 July 1918"
  ],
  "shots": [
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "city",
+    "city": "istanbul",
+    "time": "dusk",
+    "weather": "clear",
+    "smoke": true
+   },
+   "cam": {
+    "type": "keys",
+    "on": "suleymaniye",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -40,
+       6,
+       40
+      ],
+      "look": [
+       -80,
+       30,
+       -400
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       -38,
+       6,
+       28
+      ],
+      "look": [
+       -80,
+       30,
+       -400
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "title": {
+    "t": 0.3,
+    "d": 3.0,
+    "en": "Istanbul",
+    "tr": "İstanbul",
+    "sub": {
+     "en": "3 July 1918",
+     "tr": "3 Temmuz 1918"
+    }
+   },
+   "subs": [
+    {
+     "t": 3.2,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "Sultan Mehmed V Reşad dies, aged 73, after nine years on the throne.",
+     "tr": "Sultan V. Mehmed Reşad, dokuz yıllık saltanatın ardından 73 yaşında ölüyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.0,
+   "set": {
+    "type": "room",
+    "style": "palace_study",
+    "time": "dusk",
+    "weather": "clear",
+    "view": "minarets",
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "armchair",
+     "id": "chair",
+     "kind": "bergere",
+     "at": [
+      -2.6,
+      -1.2
+     ],
+     "face": 60
+    },
+    {
+     "type": "icon",
+     "kind": "levha",
+     "at": [
+      -1.0,
+      2.6,
+      -3.95
+     ],
+     "face": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "mehmed5",
+     "at": [
+      -2.6,
+      -1.2
+     ],
+     "face": 60,
+     "pose": "sit",
+     "lookAt": [
+      -6,
+      1.4,
+      0.5
+     ],
+     "acts": [
+      {
+       "t": 0.3,
+       "look": [
+        -2.1,
+        1.12,
+        1.6
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "mehmed5",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.22,
+       0.1
+      ],
+      "look": [
+       -2.55,
+       1.12,
+       -1.15
+      ],
+      "fov": 32
+     },
+     {
+      "t": 6.0,
+      "pos": [
+       -1.2,
+       1.2,
+       -0.15
+      ],
+      "look": [
+       -2.55,
+       1.13,
+       -1.17
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "key": {
+    "on": "mehmed5",
+    "side": "left",
+    "angle": 60,
+    "elev": 15,
+    "power": 6,
+    "color": "#ffc890"
+   },
+   "fill": 0.1,
+   "exposure": 0.75,
+   "names": [
+    {
+     "id": "mehmed5",
+     "t": 0.6,
+     "d": 3.2
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "He had reigned, while the Unionists ruled. The empire went to war in his name.",
+     "tr": "Hüküm sürmüştü, ama yöneten İttihatçılardı. İmparatorluk onun adıyla savaşa girdi."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 11.0,
+   "set": {
+    "type": "room",
+    "style": "salon",
+    "time": "day",
+    "weather": "clear",
+    "view": "minarets",
+    "chandelier": false
+   },
+   "props": [
+    {
+     "type": "icon",
+     "kind": "levha",
+     "at": [
+      -2.9,
+      2.6,
+      -3.95
+     ],
+     "face": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "vahdettin",
+     "at": [
+      -2.9,
+      -0.8
+     ],
+     "face": 55,
+     "pose": "behind",
+     "lookAt": [
+      -8,
+      1.75,
+      0.2
+     ],
+     "acts": [
+      {
+       "t": 4.9,
+       "look": [
+        0.2,
+        1.62,
+        2.4
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "vahdettin",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.9,
+       1.55,
+       1.25
+      ],
+      "look": [
+       -2.9,
+       1.64,
+       -0.85
+      ],
+      "fov": 30
+     },
+     {
+      "t": 11.0,
+      "pos": [
+       -1.3,
+       1.55,
+       0.8
+      ],
+      "look": [
+       -2.9,
+       1.65,
+       -0.85
+      ],
+      "fov": 28
+     }
+    ]
+   },
+   "key": {
+    "on": "vahdettin",
+    "side": "left",
+    "angle": 50,
+    "elev": 18,
+    "power": 7
+   },
+   "fill": 0.1,
+   "exposure": 0.7,
+   "names": [
+    {
+     "id": "vahdettin",
+     "t": 5.2,
+     "d": 3.4
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 4.0,
+     "who": "narrator",
+     "en": "His half-brother Vahdeddin, aged 57, becomes Sultan Mehmed VI.",
+     "tr": "Baba bir kardeşi, 57 yaşındaki Vahdeddin, VI. Mehmed olarak tahta çıkıyor."
+    },
+    {
+     "t": 4.8,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "On 31 August he will be girded with the sword of Osman at Eyüp, for the last time in Ottoman history.",
+     "tr": "31 Ağustos'ta Eyüp'te Osman Gazi'nin kılıcını kuşanacak; Osmanlı tarihinde bu tören son kez yapılacak."
+    }
+   ],
+   "in": "fade",
+   "out": "fade"
+  },
   {
    "dur": 5,
    "set": {
