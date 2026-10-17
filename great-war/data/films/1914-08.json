@@ -82,6 +82,60 @@
     "en": "Cipher clerk",
     "tr": "Şifre kâtibi"
    }
+  },
+  "churchill": {
+   "ref": "churchill",
+   "right": "cigar"
+  },
+  "secretary": {
+   "ref": "officer-navy",
+   "name": {
+    "en": "Naval secretary",
+    "tr": "Deniz yaveri"
+   },
+   "hat": "none",
+   "mustache": "thin",
+   "hair": "parted",
+   "hairColor": "#3a3028",
+   "right": "paper",
+   "face": {
+    "age": 0.25
+   }
+  },
+  "rauf": {
+   "ref": "rauf",
+   "role": {
+    "en": "Leading the Ottoman crew sent for the Sultan Osman I",
+    "tr": "Sultan Osman-ı Evvel'i teslim almaya gelen Osmanlı mürettebatının başında"
+   }
+  },
+  "bahriyeli": {
+   "ref": "sailor-ottoman"
+  },
+  "reader": {
+   "ref": "civilian",
+   "hat": "fez",
+   "right": "paper",
+   "name": {
+    "en": "Istanbul townsman",
+    "tr": "İstanbullu"
+   }
+  },
+  "boy": {
+   "ref": "worker",
+   "hat": "fez",
+   "mustache": "none",
+   "stubble": false,
+   "height": 1.45,
+   "build": 0.8,
+   "right": "paper",
+   "face": {
+    "age": 0
+   },
+   "name": {
+    "en": "Newspaper boy",
+    "tr": "Gazeteci çocuk"
+   }
   }
  },
  "sources": [
@@ -90,7 +144,7 @@
  ],
  "shots": [
   {
-   "dur": 4.6,
+   "dur": 4.4,
    "set": {
     "type": "street",
     "style": "whitehall",
@@ -155,7 +209,7 @@
    "grade": "dusk",
    "title": {
     "t": 0.4,
-    "d": 3.9,
+    "d": 3.7,
     "en": "The Lamps and the Straits",
     "tr": "Lambalar ve Boğaz",
     "sub": {
@@ -274,6 +328,559 @@
    ]
   },
   {
+   "dur": 7.4,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "clear",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "view": "city",
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "wood": "dark",
+     "at": [
+      0,
+      -1.0
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      -0.55,
+      0.79,
+      -0.85
+     ],
+     "power": 1.8
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      0.5,
+      0.79,
+      -0.95
+     ],
+     "n": 4
+    },
+    {
+     "type": "document",
+     "id": "order",
+     "at": [
+      0.05,
+      0.79,
+      -0.78
+     ],
+     "face": 0,
+     "doc": {
+      "letterhead": "ADMIRALTY",
+      "title": "",
+      "body": "",
+      "font": "type"
+     }
+    },
+    {
+     "type": "wallmap",
+     "id": "chart",
+     "at": [
+      0,
+      2.0,
+      -3.92
+     ],
+     "y": 2.0,
+     "w": 2.8,
+     "face": 0,
+     "map": {
+      "region": "north-sea",
+      "title": {
+       "en": "North Sea",
+       "tr": "Kuzey Denizi"
+      }
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0,
+      -1.62
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen",
+      "left": "cigar"
+     },
+     "acts": [
+      {
+       "t": 4.4,
+       "look": "secretary"
+      },
+      {
+       "t": 4.7,
+       "pose": "offer",
+       "dur": 0.9
+      }
+     ]
+    },
+    {
+     "id": "secretary",
+     "at": [
+      0.95,
+      -0.95
+     ],
+     "face": -110,
+     "pose": "stand",
+     "lookAt": "churchill",
+     "acts": [
+      {
+       "t": 5.2,
+       "pose": "offer",
+       "dur": 0.7
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -0.3,
+      1.0,
+      -1.3
+     ],
+     "n": 10,
+     "life": 6,
+     "rise": 0.12,
+     "spread": 0.15,
+     "size0": 30,
+     "size1": 160,
+     "wind": 0.02,
+     "color0": "#9a9690",
+     "color1": "#5a5854",
+     "opacity": 0.22
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "churchill",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.95,
+       1.18,
+       0.15
+      ],
+      "look": [
+       0.15,
+       1.08,
+       -1.62
+      ],
+      "fov": 34
+     },
+     {
+      "t": 7.4,
+      "pos": [
+       -0.8,
+       1.16,
+       -0.1
+      ],
+      "look": [
+       0.15,
+       1.08,
+       -1.62
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "churchill",
+    "side": "left",
+    "angle": 40,
+    "elev": 20,
+    "color": "#ffd29a",
+    "power": 6
+   },
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.7,
+     "who": "narrator",
+     "en": "On 31 July Churchill had forbidden the handing over of two battleships built in Britain for the Ottoman navy.",
+     "tr": "31 Temmuz'da Churchill, İngiltere'de Osmanlı donanması için yapılan iki zırhlının teslim edilmesini yasaklamıştı."
+    }
+   ]
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "deck",
+    "ship": "cargo",
+    "spot": "waist",
+    "time": "day",
+    "weather": "overcast",
+    "calm": true,
+    "coast": "both",
+    "width": 300,
+    "hillHeight": 26,
+    "scrub": 200,
+    "coastColor": "#46423a",
+    "fogDensity": 0.0032,
+    "others": [
+     {
+      "kind": "dreadnought",
+      "id": "osman",
+      "at": [
+       -105,
+       -60
+      ],
+      "face": 180,
+      "speed": 0,
+      "smoke": "light",
+      "ensign": false
+     }
+    ]
+   },
+   "actors": [
+    {
+     "id": "rauf",
+     "at": [
+      -2.6,
+      2.4
+     ],
+     "face": -120,
+     "pose": "behind",
+     "lookAt": [
+      -105,
+      6,
+      -60
+     ]
+    },
+    {
+     "id": "b1",
+     "as": "bahriyeli",
+     "at": [
+      -2.8,
+      0.9
+     ],
+     "face": -115,
+     "pose": "stand",
+     "lookAt": [
+      -105,
+      6,
+      -60
+     ]
+    },
+    {
+     "id": "b2",
+     "as": "bahriyeli",
+     "at": [
+      -2.7,
+      -0.4
+     ],
+     "face": -120,
+     "pose": "crossed",
+     "lookAt": [
+      -105,
+      6,
+      -60
+     ]
+    },
+    {
+     "id": "b3",
+     "as": "bahriyeli",
+     "at": [
+      -2.8,
+      -1.7
+     ],
+     "face": -110,
+     "pose": "stand",
+     "lookAt": [
+      -105,
+      6,
+      -60
+     ]
+    },
+    {
+     "id": "b4",
+     "as": "bahriyeli",
+     "at": [
+      -2.2,
+      -3.0
+     ],
+     "face": -125,
+     "pose": "stand",
+     "lookAt": [
+      -105,
+      6,
+      -60
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "funnel",
+     "at": [
+      -175,
+      18,
+      -150
+     ],
+     "n": 40,
+     "life": 16,
+     "rise": 3,
+     "spread": 5,
+     "wind": 1.4,
+     "opacity": 0.55
+    },
+    {
+     "type": "funnel",
+     "at": [
+      -180,
+      18,
+      -20
+     ],
+     "n": 40,
+     "life": 16,
+     "rise": 3,
+     "spread": 5,
+     "wind": 1.4,
+     "opacity": 0.55,
+     "seed": 4
+    },
+    {
+     "type": "funnel",
+     "at": [
+      -185,
+      18,
+      -260
+     ],
+     "n": 40,
+     "life": 16,
+     "rise": 3,
+     "spread": 5,
+     "wind": 1.4,
+     "opacity": 0.5,
+     "seed": 7
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "rauf",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.9,
+       1.72,
+       5.4
+      ],
+      "look": [
+       -5.2,
+       1.9,
+       -6.0
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       -1.9,
+       1.72,
+       4.9
+      ],
+      "look": [
+       -5.2,
+       1.9,
+       -6.0
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "rauf",
+    "side": "right",
+    "angle": 50,
+    "elev": 15,
+    "power": 2.5
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.5,
+     "who": "narrator",
+     "en": "Sultan Osman I lay almost ready on the Tyne, her Ottoman crew under Rauf Bey waiting to take her home.",
+     "tr": "Sultan Osman-ı Evvel Tyne Nehri'nde neredeyse hazırdı; Rauf Bey'in mürettebatı onu yurda götürmeyi bekliyordu."
+    }
+   ]
+  },
+  {
+   "dur": 7.6,
+   "set": {
+    "type": "street",
+    "style": "istanbul",
+    "time": "day",
+    "weather": "clear",
+    "roadW": 10,
+    "vista": "minarets",
+    "clutter": 0.5,
+    "shops": false,
+    "focusX": 0,
+    "sunSide": "south"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman-civilian"
+     ],
+     "n": 34,
+     "area": [
+      -14,
+      -3.4,
+      7,
+      3.0
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 7
+    }
+   ],
+   "actors": [
+    {
+     "id": "boy",
+     "at": [
+      -1.4,
+      1.1
+     ],
+     "face": 60,
+     "pose": "offer",
+     "lookAt": "reader"
+    },
+    {
+     "id": "reader",
+     "at": [
+      0.2,
+      0.4
+     ],
+     "face": 230,
+     "pose": "read"
+    },
+    {
+     "id": "r2",
+     "as": "reader",
+     "at": [
+      -0.6,
+      -0.5
+     ],
+     "face": 160,
+     "pose": "read",
+     "look": {
+      "mustache": "walrus",
+      "coat": "#2a2622"
+     }
+    },
+    {
+     "id": "r3",
+     "as": "reader",
+     "at": [
+      1.0,
+      -0.6
+     ],
+     "face": 250,
+     "pose": "fist",
+     "lookAt": "reader",
+     "look": {
+      "right": "none",
+      "hair": "short",
+      "mustache": "full",
+      "coat": "#3a3430"
+     }
+    },
+    {
+     "id": "r4",
+     "as": "reader",
+     "at": [
+      1.3,
+      0.9
+     ],
+     "face": 220,
+     "pose": "stand",
+     "lookAt": "r3",
+     "look": {
+      "right": "none",
+      "mustache": "chevron"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "reader",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.8,
+       1.55,
+       3.4
+      ],
+      "look": [
+       -1.5,
+       1.45,
+       -1.2
+      ],
+      "fov": 40
+     },
+     {
+      "t": 7.6,
+      "pos": [
+       3.4,
+       1.55,
+       3.0
+      ],
+      "look": [
+       -1.5,
+       1.45,
+       -1.2
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "reader",
+    "side": "right",
+    "angle": 45,
+    "elev": 25,
+    "power": 3
+   },
+   "fill": 0.35,
+   "grade": "day",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.9,
+     "who": "narrator",
+     "en": "The Royal Navy took both ships. Across the empire, people had given money for the fleet; anger turned on Britain.",
+     "tr": "Kraliyet Donanması iki gemiye de el koydu. Halk donanma için her yerde bağış yapmıştı; öfke İngiltere'ye yöneldi."
+    }
+   ]
+  },
+  {
    "dur": 5.8,
    "set": {
     "type": "sea",
@@ -353,7 +960,7 @@
    ]
   },
   {
-   "dur": 5.4,
+   "dur": 5.2,
    "set": {
     "type": "deck",
     "ship": "goeben",
@@ -781,7 +1388,7 @@
    ]
   },
   {
-   "dur": 5.2,
+   "dur": 5.0,
    "set": {
     "type": "room",
     "style": "telegraph",

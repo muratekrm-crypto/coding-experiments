@@ -5,8 +5,23 @@
   "tr": "Pless'teki Karar"
  },
  "grade": "lamp",
- "poster": 26.4,
+ "poster": 49.9,
  "cast": {
+  "kemal": {
+   "ref": "kemal"
+  },
+  "staff": {
+   "ref": "officer-ottoman",
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "mustache": "full",
+   "hairColor": "#2a2018"
+  },
+  "asker": {
+   "ref": "soldier-ottoman"
+  },
   "ferdinand": {
    "name": {
     "en": "King Ferdinand I",
@@ -195,7 +210,480 @@
  "sources": [],
  "shots": [
   {
-   "dur": 9.3,
+   "dur": 8.0,
+   "set": {
+    "type": "snow",
+    "place": "pass",
+    "snow": false,
+    "time": "dawn",
+    "weather": "clear",
+    "trees": 900,
+    "kinds": [
+     "oak",
+     "oak",
+     "scots"
+    ],
+    "treeline": 60,
+    "sunDir": [
+     0.35,
+     0.16,
+     -1.0
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 54,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.5
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       -4,
+       -0.16
+      ],
+      [
+       6,
+       0.24
+      ],
+      [
+       16,
+       0.64
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 5
+    },
+    {
+     "type": "cavalry",
+     "animal": "mule",
+     "rider": false,
+     "n": 6,
+     "formation": "column",
+     "files": 1,
+     "spacing": [
+      1.4,
+      3.6
+     ],
+     "path": [
+      [
+       -34,
+       -1.33
+      ],
+      [
+       -20,
+       -0.79
+      ],
+      [
+       -4,
+       -0.16
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 4
+    }
+   ],
+   "actors": [],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       17.5,
+       3.8,
+       4.2
+      ],
+      "look": [
+       -8,
+       3.3,
+       -0.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.0,
+      "pos": [
+       17.0,
+       3.7,
+       3.4
+      ],
+      "look": [
+       -8,
+       3.5,
+       -0.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "title": {
+    "t": 0.4,
+    "d": 3.8,
+    "en": "The Decision at Pless",
+    "tr": "Pless'teki Karar",
+    "sub": {
+     "en": "August 1916",
+     "tr": "Ağustos 1916"
+    }
+   },
+   "subs": [
+    {
+     "t": 3.0,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "Eastern Anatolia, early August 1916. The Ottoman Second Army attacks in the mountains.",
+     "tr": "Doğu Anadolu, Ağustos 1916 başı. Osmanlı 2. Ordusu dağlarda taarruza geçiyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "mountain",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.9,
+     0.2,
+     -0.4
+    ]
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "trestle",
+     "w": 1.1,
+     "d": 0.7,
+     "at": [
+      0.62,
+      -0.7
+     ],
+     "face": 0
+    },
+    {
+     "type": "mapsheet",
+     "id": "cmap",
+     "on": "ctab",
+     "at": [
+      0.62,
+      -0.7
+     ],
+     "w": 0.8,
+     "face": 0,
+     "map": {
+      "region": [
+       40.2,
+       37.75,
+       43.8,
+       39.35
+      ],
+      "cities": [
+       "bitlis",
+       "mus",
+       "van",
+       "diyarbakir"
+      ],
+      "title": {
+       "en": "Bitlis – Muş",
+       "tr": "Bitlis – Muş"
+      },
+      "pins": [
+       {
+        "at": "mus",
+        "color": "red",
+        "t": 1.5
+       },
+       {
+        "at": "bitlis",
+        "color": "red",
+        "t": 2.2
+       }
+      ]
+     }
+    },
+    {
+     "type": "tent",
+     "at": [
+      -6,
+      5
+     ],
+     "face": 160
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "face": 160,
+     "pose": "point",
+     "lookAt": "cmap",
+     "acts": [
+      {
+       "t": 3.6,
+       "pose": "stand",
+       "dur": 0.8
+      },
+      {
+       "t": 3.8,
+       "look": [
+        -30,
+        -60,
+        -400
+       ]
+      }
+     ]
+    },
+    {
+     "id": "st1",
+     "as": "staff",
+     "at": [
+      1.45,
+      -0.35
+     ],
+     "face": -115,
+     "pose": "lean_table",
+     "lookAt": "cmap"
+    },
+    {
+     "id": "st2",
+     "as": "staff",
+     "at": [
+      -0.95,
+      0.55
+     ],
+     "face": 170,
+     "pose": "stand",
+     "lookAt": "cmap",
+     "look": {
+      "right": "binoculars",
+      "mustache": "thin",
+      "hairColor": "#3a3028"
+     }
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "kemal",
+    "angle": -40,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.3
+   },
+   "key": {
+    "on": "kemal",
+    "side": "right",
+    "angle": 60,
+    "elev": 25,
+    "power": 2.5,
+    "color": "#ffd2a0"
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 4.9,
+     "who": "narrator",
+     "en": "Its XVI Corps is led by Mustafa Kemal Pasha, famous since Anafartalar.",
+     "tr": "Ordunun 16. Kolordusu'nun başında Anafartalar'dan beri ünlü Mustafa Kemal Paşa var."
+    }
+   ]
+  },
+  {
+   "dur": 5.0,
+   "set": {
+    "type": "mountain",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.9,
+     0.2,
+     -0.4
+    ]
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "trestle",
+     "w": 1.1,
+     "d": 0.7,
+     "at": [
+      0.62,
+      -0.7
+     ],
+     "face": 0
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0
+     ],
+     "face": 185,
+     "pose": "binoculars",
+     "look": {
+      "right": "binoculars"
+     }
+    },
+    {
+     "id": "st2",
+     "as": "staff",
+     "at": [
+      -0.95,
+      0.55
+     ],
+     "face": 175,
+     "pose": "stand",
+     "look": {
+      "mustache": "thin",
+      "hairColor": "#3a3028"
+     }
+    }
+   ],
+   "cam": {
+    "type": "closeup",
+    "on": "kemal",
+    "angle": 35,
+    "elev": -5,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": {
+    "on": "kemal",
+    "side": "left",
+    "angle": 65,
+    "elev": 20,
+    "power": 2.5,
+    "color": "#ffd2a0"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.3,
+     "who": "caption",
+     "en": "7–8 August 1916: the corps retakes Bitlis and Muş from the Russians.",
+     "tr": "7-8 Ağustos 1916: Kolordu Bitlis'i ve Muş'u Ruslardan geri alıyor."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "terraces": false,
+    "olives": 0,
+    "thorn": 0.7,
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.9,
+     0.14,
+     -0.3
+    ],
+    "town": {
+     "n": 70,
+     "x": 0,
+     "z": -45,
+     "spread": 70,
+     "minaret": true
+    }
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 24,
+     "area": [
+      -38,
+      52,
+      -22,
+      66
+     ],
+     "face": 160,
+     "mode": "march",
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       -6
+      ]
+     ],
+     "speed": 0.9,
+     "seed": 8
+    }
+   ],
+   "actors": [],
+   "cam": {
+    "type": "keys",
+    "on": "town",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -34,
+       64,
+       80
+      ],
+      "look": [
+       0,
+       12,
+       -50
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       -32,
+       63,
+       76
+      ],
+      "look": [
+       0,
+       12,
+       -52
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "A rare Ottoman success in a hard year, it raises Mustafa Kemal's standing in Istanbul.",
+     "tr": "Zor geçen bir yılda ender bir Osmanlı başarısı; Mustafa Kemal'in İstanbul'daki itibarını yükseltiyor."
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 7.2,
    "set": {
     "type": "room",
     "style": "palace",
@@ -415,7 +903,7 @@
       "fov": 38
      },
      {
-      "t": 9.3,
+      "t": 7.2,
       "pos": [
        -1.7,
        1.5,
@@ -430,20 +918,10 @@
      }
     ]
    },
-   "title": {
-    "t": 0.4,
-    "d": 3.8,
-    "en": "The Decision at Pless",
-    "tr": "Pless'teki Karar",
-    "sub": {
-     "en": "August 1916",
-     "tr": "Ağustos 1916"
-    }
-   },
    "subs": [
     {
-     "t": 3,
-     "d": 6.2,
+     "t": 0.5,
+     "d": 6.3,
      "who": "narrator",
      "en": "Bucharest, 27 August 1916. King Ferdinand, born a Hohenzollern prince, calls his Crown Council.",
      "tr": "Bükreş, 27 Ağustos 1916. Doğuştan bir Hohenzollern prensi olan Kral Ferdinand, Taç Konseyi'ni topluyor."
@@ -968,217 +1446,7 @@
     "elev": 25,
     "power": 4,
     "color": "#ffb070"
-   }
-  },
-  {
-   "dur": 4.4,
-   "set": {
-    "type": "snow",
-    "place": "carpathians",
-    "time": "night",
-    "weather": "clear",
-    "snow": false,
-    "barrier": {
-     "open": true
-    },
-    "moon": 2.6,
-    "sunDir": [
-     -1,
-     0.35,
-     -0.25
-    ],
-    "fogDensity": 0.03,
-    "fogColor": "#46526a"
    },
-   "props": [
-    {
-     "type": "brazier",
-     "id": "fire",
-     "at": [
-      6.2,
-      4.9
-     ],
-     "power": 12
-    }
-   ],
-   "actors": [
-    {
-     "id": "r7",
-     "as": "rom",
-     "at": [
-      2.5,
-      0.2
-     ],
-     "face": 80,
-     "pose": "shoulder_arms",
-     "acts": [
-      {
-       "t": 0,
-       "walk": [
-        [
-         9.5,
-         2.9
-        ]
-       ],
-       "speed": 1.4
-      }
-     ]
-    },
-    {
-     "id": "r8",
-     "as": "rom",
-     "at": [
-      1.2,
-      1.3
-     ],
-     "face": 80,
-     "pose": "shoulder_arms",
-     "look": {
-      "left": "lamp",
-      "mustache": "walrus"
-     },
-     "acts": [
-      {
-       "t": 0,
-       "walk": [
-        [
-         8.2,
-         4
-        ]
-       ],
-       "speed": 1.4
-      }
-     ]
-    },
-    {
-     "id": "r9",
-     "as": "rom",
-     "at": [
-      0,
-      -0.1
-     ],
-     "face": 80,
-     "pose": "shoulder_arms",
-     "look": {
-      "beard": "short"
-     },
-     "acts": [
-      {
-       "t": 0,
-       "walk": [
-        [
-         7,
-         2.6
-        ]
-       ],
-       "speed": 1.4
-      }
-     ]
-    },
-    {
-     "id": "r10",
-     "as": "rom",
-     "at": [
-      -1.3,
-      1
-     ],
-     "face": 80,
-     "pose": "shoulder_arms",
-     "acts": [
-      {
-       "t": 0,
-       "walk": [
-        [
-         5.7,
-         3.7
-        ]
-       ],
-       "speed": 1.4
-      }
-     ]
-    }
-   ],
-   "fx": [
-    {
-     "type": "embers",
-     "at": [
-      6.2,
-      1.2,
-      4.9
-     ],
-     "box": [
-      1.2,
-      2.5,
-      1.2
-     ],
-     "n": 40
-    },
-    {
-     "type": "smoke",
-     "at": [
-      6.2,
-      1.3,
-      4.9
-     ],
-     "n": 16,
-     "spread": 0.6,
-     "rise": 1.2,
-     "opacity": 0.3,
-     "life": 6
-    }
-   ],
-   "key": {
-    "on": "r8",
-    "side": "left",
-    "angle": 60,
-    "elev": 20,
-    "power": 5,
-    "color": "#ffb070"
-   },
-   "exposure": 1.4,
-   "cam": {
-    "type": "keys",
-    "on": "r8",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       6.6,
-       0.5,
-       6.2
-      ],
-      "look": [
-       4,
-       1.9,
-       0.5
-      ],
-      "fov": 40
-     },
-     {
-      "t": 4.4,
-      "pos": [
-       6.9,
-       0.5,
-       6.4
-      ],
-      "look": [
-       6,
-       1.9,
-       1
-      ],
-      "fov": 40
-     }
-    ]
-   },
-   "subs": [
-    {
-     "t": 0.5,
-     "d": 3.4,
-     "who": "caption",
-     "en": "Romania has mobilised about 800,000 men.",
-     "tr": "Romanya yaklaşık 800.000 kişiyi silah altına aldı."
-    }
-   ],
    "out": "fade"
   },
   {
@@ -2419,6 +2687,592 @@
     "power": 3,
     "color": "#ffd8a0"
    }
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "snow",
+    "place": "pass",
+    "snow": false,
+    "time": "dawn",
+    "weather": "clear",
+    "trees": 900,
+    "kinds": [
+     "oak",
+     "oak",
+     "scots"
+    ],
+    "treeline": 60,
+    "sunDir": [
+     0.35,
+     0.16,
+     -1.0
+    ],
+    "meter": "subject"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 54,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.5
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       -16,
+       -0.64
+      ],
+      [
+       -4,
+       -0.16
+      ],
+      [
+       6,
+       0.24
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 5
+    },
+    {
+     "type": "horse",
+     "id": "rider",
+     "rider": "ottoman",
+     "coat": "darkbay",
+     "path": [
+      [
+       -15,
+       1.8
+      ],
+      [
+       -3,
+       2.2
+      ],
+      [
+       6,
+       2.4
+      ]
+     ],
+     "speed": 1.15,
+     "gait": "walk"
+    },
+    {
+     "type": "cavalry",
+     "animal": "mule",
+     "rider": false,
+     "n": 5,
+     "formation": "column",
+     "files": 1,
+     "spacing": [
+      1.4,
+      3.6
+     ],
+     "path": [
+      [
+       -56,
+       -2.1
+      ],
+      [
+       -46,
+       -1.8
+      ],
+      [
+       -36,
+       -1.4
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "oak",
+     "at": [
+      -9,
+      7.5
+     ],
+     "seed": 3,
+     "scale": 0.9
+    },
+    {
+     "type": "tree",
+     "kind": "oak",
+     "at": [
+      -21,
+      -6
+     ],
+     "seed": 5,
+     "scale": 1.1
+    }
+   ],
+   "fx": [
+    {
+     "type": "dust",
+     "at": [
+      -8,
+      3.5,
+      1
+     ],
+     "box": [
+      12,
+      4,
+      8
+     ],
+     "n": 500,
+     "color": 16769216
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -5.5,
+       2.4,
+       3.6
+      ],
+      "look": [
+       -16,
+       3.6,
+       -0.6
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7,
+      "pos": [
+       -5.8,
+       2.4,
+       3.8
+      ],
+      "look": [
+       -14,
+       3.3,
+       -0.8
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 0.95
+  },
+  {
+   "dur": 7,
+   "set": {
+    "type": "mountain",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.6,
+     0.18,
+     0.8
+    ],
+    "meter": "subject"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 45,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.5
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       -4,
+       30
+      ],
+      [
+       -4,
+       18
+      ],
+      [
+       -3,
+       9
+      ]
+     ],
+     "speed": 1.0,
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -1.5,
+       -10.2,
+       26
+      ],
+      "look": [
+       -4,
+       -6,
+       14
+      ],
+      "fov": 42
+     },
+     {
+      "t": 7,
+      "pos": [
+       -1.8,
+       -10.3,
+       26.5
+      ],
+      "look": [
+       -4,
+       -4.5,
+       12
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "exposure": 0.9
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "mountain",
+    "time": "dawn",
+    "weather": "clear",
+    "sunDir": [
+     0.9,
+     0.2,
+     -0.4
+    ],
+    "meter": "subject"
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "trestle",
+     "w": 1.1,
+     "d": 0.7,
+     "at": [
+      0,
+      -0.55
+     ],
+     "face": 0
+    },
+    {
+     "type": "mapsheet",
+     "id": "cmap",
+     "on": "ctab",
+     "at": [
+      0,
+      -0.55
+     ],
+     "w": 0.8,
+     "face": 180,
+     "map": {
+      "region": [
+       40.2,
+       37.75,
+       43.8,
+       39.35
+      ],
+      "cities": [
+       "bitlis",
+       "mus",
+       "van",
+       "diyarbakir"
+      ],
+      "pins": [
+       {
+        "at": "mus",
+        "color": "red",
+        "t": 0.5
+       },
+       {
+        "at": "bitlis",
+        "color": "red",
+        "t": 1.0
+       }
+      ]
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      0.08
+     ],
+     "face": 180,
+     "pose": "lean_table",
+     "lookAt": "cmap",
+     "acts": [
+      {
+       "t": 3.0,
+       "pose": "stand",
+       "dur": 0.9
+      },
+      {
+       "t": 3.2,
+       "look": [
+        -40,
+        1.0,
+        -300
+       ]
+      }
+     ]
+    },
+    {
+     "id": "st1",
+     "as": "staff",
+     "at": [
+      0.95,
+      -0.12
+     ],
+     "face": -125,
+     "pose": "stand",
+     "lookAt": "cmap"
+    },
+    {
+     "id": "st2",
+     "as": "staff",
+     "at": [
+      -0.95,
+      0.35
+     ],
+     "face": 155,
+     "pose": "stand",
+     "lookAt": "cmap",
+     "look": {
+      "right": "binoculars",
+      "mustache": "thin",
+      "hairColor": "#3a3028"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.2,
+       -1.85
+      ],
+      "look": [
+       0.0,
+       1.3,
+       0.05
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6,
+      "pos": [
+       -0.45,
+       1.22,
+       -1.7
+      ],
+      "look": [
+       0.0,
+       1.38,
+       0.05
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "kemal",
+    "side": "right",
+    "angle": 55,
+    "elev": 30,
+    "power": 2.2,
+    "color": "#ffd2a0"
+   }
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "terraces": false,
+    "olives": 0,
+    "thorn": 0.5,
+    "clearing": 45,
+    "time": "day",
+    "weather": "clear",
+    "sunDir": [
+     -0.35,
+     0.42,
+     -0.85
+    ],
+    "meter": "subject",
+    "town": {
+     "n": 110,
+     "x": 0,
+     "z": -10,
+     "spread": 62,
+     "minaret": true
+    }
+   },
+   "props": [
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -48,
+      -40
+     ],
+     "scale": 1.1
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -44,
+      -48
+     ],
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -52,
+      -32
+     ],
+     "seed": 5
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      46,
+      -36
+     ],
+     "seed": 6
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      50,
+      -26
+     ],
+     "seed": 7
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -20,
+      -60
+     ],
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      18,
+      -62
+     ],
+     "seed": 9
+    }
+   ],
+   "actors": [
+    {
+     "id": "a1",
+     "as": "asker",
+     "at": [
+      -39.5,
+      -163.5
+     ],
+     "face": 15,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "a2",
+     "as": "asker",
+     "at": [
+      -41.5,
+      -162
+     ],
+     "face": 10,
+     "pose": "stand"
+    },
+    {
+     "id": "a3",
+     "as": "staff",
+     "at": [
+      -37.6,
+      -161.6
+     ],
+     "face": 20,
+     "pose": "binoculars",
+     "look": {
+      "right": "binoculars"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "town",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -42.5,
+       58.3,
+       -168.5
+      ],
+      "look": [
+       0,
+       6,
+       -10
+      ],
+      "fov": 32
+     },
+     {
+      "t": 6,
+      "pos": [
+       -42.2,
+       58.2,
+       -167.6
+      ],
+      "look": [
+       0,
+       6,
+       -10
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "grade": "dawn"
   }
  ]
 }
