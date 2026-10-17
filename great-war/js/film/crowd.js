@@ -226,7 +226,8 @@ const MODES = {
 // Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed,
 //   styles: civilian, worker, ottoman-civilian, arab-civilian, ottoman, german14, german16, french14, french16,
 //           british14, british16, anzac, indian, russian, austrian, italian, american, sailor, arab
-//               lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far" }
+//               lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far",
+//   y: height of the ground the crowd stands on where the set has no ground height (a station platform: 0.55) }
 PROPS.crowd = (p, ctx) => {
   const r = rng(p.seed ?? 21);
   const mode = MODES[p.mode || "idle"];
@@ -298,7 +299,7 @@ PROPS.crowd = (p, ctx) => {
   for (const b of batches) { fill(b.near, b, () => true); fill(b.far, b, () => !b.near); }
   const root = new THREE.Group(); root.add(g);
   const at = p.at || [0, 0];
-  root.position.set(at[0], 0, at[1]);
+  root.position.set(at[0], p.y ?? 0, at[1]);
   const cp = new THREE.Vector3(), wp = new THREE.Vector3();
   let lastSplit = "";
   let dirty = false;
@@ -320,7 +321,7 @@ PROPS.crowd = (p, ctx) => {
       uniforms.uCTime.value = t;
       if (p.path) {
         const q = pathAt(p, t);
-        if (q) { root.position.set(q.x, q.y, q.z); g.rotation.y = q.heading - baseFace; }
+        if (q) { root.position.set(q.x, q.y + (p.y ?? 0), q.z); g.rotation.y = q.heading - baseFace; }
         if (c?.groundY && p.ground !== false) {
           followGround(c.groundY);
           if (lodMode !== "auto") { for (const b of batches) { fill(b.near, b, () => true); fill(b.far, b, () => !b.near); } dirty = false; }

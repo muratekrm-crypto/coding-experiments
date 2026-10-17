@@ -24,7 +24,8 @@ export function lightRig(group, s, o = {}) {
   group.add(sun, sun.target);
   const hemi = new THREE.HemisphereLight(night ? 0x2a3656 : overcast ? 0x9aa0a8 : low ? 0x8a8480 : 0x9ab0c8, night ? 0x0a0a0c : 0x3a3024, night ? 0.35 : overcast ? 0.9 : 0.55);
   group.add(hemi);
-  const skyMesh = skyFor(time, weather, { sunDir: sunDir.toArray() });
+  // moonDisc: false — a moonless night (the moonlight still lights the scene, no disc in the sky)
+  const skyMesh = skyFor(time, weather, { sunDir: sunDir.toArray(), ...(s.moonDisc === false ? { moon: 0 } : {}) });
   group.add(skyMesh);
   const fogColor = new THREE.Color(night ? 0x0c1018 : low ? (time === "dusk" ? 0x4a403c : 0x6a6260) : overcast ? 0x8a8e92 : 0xa8aeb4);
   const density = s.fogDensity ?? (weather === "fog" ? 0.03 : overcast ? 0.012 : night ? 0.01 : 0.006);

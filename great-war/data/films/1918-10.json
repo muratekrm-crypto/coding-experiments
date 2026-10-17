@@ -64,7 +64,8 @@
    "role": {
     "en": "General Staff officer",
     "tr": "Erkân-ı Harbiye subayı"
-   }
+   },
+   "card": false
   },
   "calthorpe": {
    "ref": "calthorpe",
@@ -1675,7 +1676,20 @@
     "color": "#ffd8a8"
    },
    "exposure": 1.4,
-   "fill": 0.15
+   "fill": 0.15,
+   "names": [
+    {
+     "id": "reshat",
+     "name": {
+      "en": "Reşat Hikmet Bey · Sadullah Bey",
+      "tr": "Reşat Hikmet Bey · Sadullah Bey"
+     },
+     "role": {
+      "en": "The other Ottoman delegates, from the Foreign Ministry and the General Staff",
+      "tr": "Hariciye’den ve Erkân-ı Harbiye’den diğer Osmanlı delegeleri"
+     }
+    }
+   ]
   },
   {
    "dur": 10.7,
