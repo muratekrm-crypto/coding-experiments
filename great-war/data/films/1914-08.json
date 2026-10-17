@@ -338,7 +338,7 @@
     "lamps": false,
     "chandelier": false,
     "view": "city",
-    "fill": 0.22
+    "fill": 0.25
    },
    "props": [
     {
@@ -356,7 +356,7 @@
      "id": "lamp",
      "kind": "green",
      "at": [
-      -0.55,
+      0.55,
       0.79,
       -0.85
      ],
@@ -366,7 +366,7 @@
      "type": "papers",
      "kind": "files",
      "at": [
-      0.5,
+      -0.5,
       0.79,
       -0.95
      ],
@@ -376,9 +376,9 @@
      "type": "document",
      "id": "order",
      "at": [
-      0.05,
+      0.0,
       0.79,
-      -0.78
+      -0.8
      ],
      "face": 0,
      "doc": {
@@ -392,7 +392,7 @@
      "type": "wallmap",
      "id": "chart",
      "at": [
-      0,
+      0.2,
       2.0,
       -3.92
      ],
@@ -427,9 +427,8 @@
        "look": "secretary"
       },
       {
-       "t": 4.7,
-       "pose": "offer",
-       "dur": 0.9
+       "t": 5.0,
+       "gesture": "nod"
       }
      ]
     },
@@ -437,38 +436,31 @@
      "id": "secretary",
      "at": [
       0.95,
-      -0.95
+      -0.15
      ],
-     "face": -110,
+     "face": -125,
      "pose": "stand",
-     "lookAt": "churchill",
-     "acts": [
-      {
-       "t": 5.2,
-       "pose": "offer",
-       "dur": 0.7
-      }
-     ]
+     "lookAt": "churchill"
     }
    ],
    "fx": [
     {
      "type": "smoke",
      "at": [
-      -0.3,
-      1.0,
+      0.25,
+      0.95,
       -1.3
      ],
-     "n": 10,
-     "life": 6,
-     "rise": 0.12,
-     "spread": 0.15,
-     "size0": 30,
-     "size1": 160,
-     "wind": 0.02,
-     "color0": "#9a9690",
+     "n": 14,
+     "life": 7,
+     "rise": 0.1,
+     "spread": 0.25,
+     "size0": 120,
+     "size1": 900,
+     "wind": 0.03,
+     "color0": "#8a8680",
      "color1": "#5a5854",
-     "opacity": 0.22
+     "opacity": 0.1
     }
    ],
    "cam": {
@@ -478,37 +470,37 @@
      {
       "t": 0,
       "pos": [
-       -0.95,
-       1.18,
-       0.15
+       -0.55,
+       1.2,
+       0.2
       ],
       "look": [
        0.15,
-       1.08,
+       1.1,
        -1.62
       ],
-      "fov": 34
+      "fov": 36
      },
      {
       "t": 7.4,
       "pos": [
-       -0.8,
-       1.16,
-       -0.1
+       -0.45,
+       1.18,
+       -0.05
       ],
       "look": [
        0.15,
-       1.08,
+       1.1,
        -1.62
       ],
-      "fov": 34
+      "fov": 36
      }
     ]
    },
    "key": {
     "on": "churchill",
-    "side": "left",
-    "angle": 40,
+    "side": "right",
+    "angle": 45,
     "elev": 20,
     "color": "#ffd29a",
     "power": 6
@@ -525,108 +517,249 @@
    ]
   },
   {
-   "dur": 7.2,
+   "dur": 3.3,
+   "set": {
+    "type": "sea",
+    "time": "day",
+    "weather": "overcast",
+    "calm": true,
+    "coast": "both",
+    "width": 320,
+    "hillHeight": 24,
+    "scrub": 150,
+    "coastColor": "#46423a",
+    "fogDensity": 0.0034,
+    "fogBanks": true,
+    "fogOpacity": 0.35
+   },
+   "props": [
+    {
+     "type": "ship",
+     "id": "osman",
+     "kind": "dreadnought",
+     "at": [
+      -60,
+      -40
+     ],
+     "face": 0,
+     "speed": 0,
+     "smoke": "light",
+     "ensign": false
+    },
+    {
+     "type": "ship",
+     "kind": "launch",
+     "at": [
+      -38,
+      -10
+     ],
+     "face": 200,
+     "speed": 1.2,
+     "seed": 3
+    },
+    {
+     "type": "boat",
+     "at": [
+      -45,
+      30
+     ],
+     "face": 170,
+     "men": 4,
+     "hat": "cap",
+     "rowers": true,
+     "speed": 0.6,
+     "seed": 2
+    },
+    {
+     "type": "ship",
+     "id": "transport",
+     "kind": "cargo",
+     "at": [
+      62,
+      30
+     ],
+     "face": 180,
+     "speed": 0,
+     "smoke": "light"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -150,
+      14,
+      -170
+     ],
+     "n": 30,
+     "life": 22,
+     "rise": 2.2,
+     "spread": 8,
+     "size0": 3000,
+     "size1": 14000,
+     "wind": 1.2,
+     "color0": "#3a3836",
+     "color1": "#7a7672",
+     "opacity": 0.4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -160,
+      14,
+      -60
+     ],
+     "n": 30,
+     "life": 22,
+     "rise": 2.2,
+     "spread": 8,
+     "size0": 3000,
+     "size1": 14000,
+     "wind": 1.2,
+     "color0": "#3a3836",
+     "color1": "#7a7672",
+     "opacity": 0.4,
+     "seed": 4
+    },
+    {
+     "type": "smoke",
+     "at": [
+      -150,
+      14,
+      60
+     ],
+     "n": 30,
+     "life": 22,
+     "rise": 2.2,
+     "spread": 8,
+     "size0": 3000,
+     "size1": 14000,
+     "wind": 1.2,
+     "color0": "#3a3836",
+     "color1": "#7a7672",
+     "opacity": 0.35,
+     "seed": 7
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "osman",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       40,
+       2.6,
+       95
+      ],
+      "look": [
+       -60,
+       13,
+       -10
+      ],
+      "fov": 38
+     },
+     {
+      "t": 3.3,
+      "pos": [
+       38,
+       2.6,
+       88
+      ],
+      "look": [
+       -60,
+       13,
+       -12
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 2.8,
+     "who": "narrator",
+     "en": "Sultan Osman I lay almost ready on the Tyne,",
+     "tr": "Sultan Osman-ı Evvel Tyne'da neredeyse hazırdı;"
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
    "set": {
     "type": "deck",
-    "ship": "cargo",
+    "ship": "transport",
     "spot": "waist",
     "time": "day",
     "weather": "overcast",
     "calm": true,
     "coast": "both",
-    "width": 300,
-    "hillHeight": 26,
-    "scrub": 200,
+    "width": 320,
+    "hillHeight": 24,
+    "scrub": 150,
     "coastColor": "#46423a",
-    "fogDensity": 0.0032,
-    "others": [
-     {
-      "kind": "dreadnought",
-      "id": "osman",
-      "at": [
-       -105,
-       -60
-      ],
-      "face": 180,
-      "speed": 0,
-      "smoke": "light",
-      "ensign": false
-     }
-    ]
+    "fogDensity": 0.0034
    },
    "actors": [
     {
      "id": "rauf",
      "at": [
-      -2.6,
-      2.4
+      -5.1,
+      1.0
      ],
-     "face": -120,
+     "face": -60,
      "pose": "behind",
      "lookAt": [
-      -105,
-      6,
-      -60
+      -90,
+      8,
+      60
      ]
     },
     {
      "id": "b1",
      "as": "bahriyeli",
      "at": [
-      -2.8,
-      0.9
+      -4.6,
+      -0.2
      ],
-     "face": -115,
+     "face": -70,
      "pose": "stand",
      "lookAt": [
-      -105,
-      6,
-      -60
+      -90,
+      8,
+      60
      ]
     },
     {
      "id": "b2",
      "as": "bahriyeli",
      "at": [
-      -2.7,
-      -0.4
+      -4.9,
+      -1.3
      ],
-     "face": -120,
+     "face": -80,
      "pose": "crossed",
      "lookAt": [
-      -105,
-      6,
-      -60
+      -90,
+      8,
+      60
      ]
     },
     {
      "id": "b3",
      "as": "bahriyeli",
      "at": [
-      -2.8,
-      -1.7
+      -4.3,
+      -2.4
      ],
-     "face": -110,
+     "face": -65,
      "pose": "stand",
      "lookAt": [
-      -105,
-      6,
-      -60
-     ]
-    },
-    {
-     "id": "b4",
-     "as": "bahriyeli",
-     "at": [
-      -2.2,
-      -3.0
-     ],
-     "face": -125,
-     "pose": "stand",
-     "lookAt": [
-      -105,
-      6,
-      -60
+      -90,
+      8,
+      60
      ]
     }
    ],
@@ -634,38 +767,9 @@
     {
      "type": "funnel",
      "at": [
-      -175,
-      18,
-      -150
-     ],
-     "n": 40,
-     "life": 16,
-     "rise": 3,
-     "spread": 5,
-     "wind": 1.4,
-     "opacity": 0.55
-    },
-    {
-     "type": "funnel",
-     "at": [
-      -180,
-      18,
-      -20
-     ],
-     "n": 40,
-     "life": 16,
-     "rise": 3,
-     "spread": 5,
-     "wind": 1.4,
-     "opacity": 0.55,
-     "seed": 4
-    },
-    {
-     "type": "funnel",
-     "at": [
-      -185,
-      18,
-      -260
+      -200,
+      16,
+      -120
      ],
      "n": 40,
      "life": 16,
@@ -673,63 +777,43 @@
      "spread": 5,
      "wind": 1.4,
      "opacity": 0.5,
-     "seed": 7
+     "seed": 2
     }
    ],
    "cam": {
-    "type": "keys",
+    "type": "medium",
     "on": "rauf",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -1.9,
-       1.72,
-       5.4
-      ],
-      "look": [
-       -5.2,
-       1.9,
-       -6.0
-      ],
-      "fov": 40
-     },
-     {
-      "t": 7.2,
-      "pos": [
-       -1.9,
-       1.72,
-       4.9
-      ],
-      "look": [
-       -5.2,
-       1.9,
-       -6.0
-      ],
-      "fov": 40
-     }
-    ]
+    "angle": 70,
+    "elev": -3,
+    "dist": 2.9,
+    "lookOff": [
+     0.55,
+     0.05,
+     0
+    ],
+    "move": "push",
+    "amount": 0.2
    },
    "key": {
     "on": "rauf",
-    "side": "right",
-    "angle": 50,
+    "side": "left",
+    "angle": 40,
     "elev": 15,
     "power": 2.5
    },
    "grade": "overcast",
    "subs": [
     {
-     "t": 0.4,
-     "d": 6.5,
+     "t": 0.35,
+     "d": 3.6,
      "who": "narrator",
-     "en": "Sultan Osman I lay almost ready on the Tyne, her Ottoman crew under Rauf Bey waiting to take her home.",
-     "tr": "Sultan Osman-ı Evvel Tyne Nehri'nde neredeyse hazırdı; Rauf Bey'in mürettebatı onu yurda götürmeyi bekliyordu."
+     "en": "her Ottoman crew under Rauf Bey waiting to take her home.",
+     "tr": "Rauf Bey'in mürettebatı onu yurda götürmeyi bekliyordu."
     }
    ]
   },
   {
-   "dur": 7.6,
+   "dur": 7.4,
    "set": {
     "type": "street",
     "style": "istanbul",
@@ -748,46 +832,62 @@
      "styles": [
       "ottoman-civilian"
      ],
-     "n": 34,
+     "n": 22,
      "area": [
       -14,
-      -3.4,
-      7,
-      3.0
+      -3.6,
+      -2.8,
+      2.6
      ],
      "face": 90,
      "mode": "idle",
      "seed": 7
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "ottoman-civilian"
+     ],
+     "n": 10,
+     "area": [
+      3.0,
+      -3.6,
+      10,
+      -1.6
+     ],
+     "face": 250,
+     "mode": "idle",
+     "seed": 11
     }
    ],
    "actors": [
     {
      "id": "boy",
      "at": [
-      -1.4,
-      1.1
+      1.25,
+      0.75
      ],
-     "face": 60,
+     "face": -70,
      "pose": "offer",
-     "lookAt": "reader"
+     "lookAt": "r2"
     },
     {
      "id": "reader",
      "at": [
-      0.2,
-      0.4
+      0.0,
+      0.0
      ],
-     "face": 230,
+     "face": 40,
      "pose": "read"
     },
     {
      "id": "r2",
      "as": "reader",
      "at": [
-      -0.6,
-      -0.5
+      -0.85,
+      -0.55
      ],
-     "face": 160,
+     "face": 65,
      "pose": "read",
      "look": {
       "mustache": "walrus",
@@ -798,11 +898,11 @@
      "id": "r3",
      "as": "reader",
      "at": [
-      1.0,
-      -0.6
+      0.75,
+      -0.75
      ],
-     "face": 250,
-     "pose": "fist",
+     "face": 15,
+     "pose": "speak2",
      "lookAt": "reader",
      "look": {
       "right": "none",
@@ -815,10 +915,10 @@
      "id": "r4",
      "as": "reader",
      "at": [
-      1.3,
-      0.9
+      -0.25,
+      -1.45
      ],
-     "face": 220,
+     "face": 30,
      "pose": "stand",
      "lookAt": "r3",
      "look": {
@@ -834,30 +934,30 @@
      {
       "t": 0,
       "pos": [
-       3.8,
-       1.55,
-       3.4
+       1.95,
+       1.4,
+       1.8
       ],
       "look": [
-       -1.5,
-       1.45,
-       -1.2
+       -0.2,
+       1.48,
+       -0.45
       ],
-      "fov": 40
+      "fov": 42
      },
      {
-      "t": 7.6,
+      "t": 7.4,
       "pos": [
-       3.4,
-       1.55,
-       3.0
+       1.75,
+       1.4,
+       1.6
       ],
       "look": [
-       -1.5,
-       1.45,
-       -1.2
+       -0.2,
+       1.48,
+       -0.45
       ],
-      "fov": 40
+      "fov": 42
      }
     ]
    },
@@ -1936,7 +2036,7 @@
    ]
   },
   {
-   "dur": 7.6,
+   "dur": 7.2,
    "set": {
     "type": "map",
     "view": "table",

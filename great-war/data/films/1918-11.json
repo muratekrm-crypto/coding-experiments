@@ -286,273 +286,167 @@
  ],
  "shots": [
   {
-   "dur": 4.2,
+   "dur": 9.0,
    "set": {
-    "type": "city",
-    "city": "istanbul",
-    "time": "night",
-    "weather": "clear",
-    "moon": 0.7,
-    "smoke": false,
-    "sunDir": [
-     0.35,
-     0.4,
-     0.85
-    ]
+    "type": "station",
+    "kind": "halt",
+    "style": "village",
+    "time": "day",
+    "weather": "fog",
+    "name": "EYSDEN",
+    "clutter": 0.5,
+    "steam": false,
+    "focusX": 0,
+    "seed": 7,
+    "fogDensity": 0.022
    },
-   "props": [
-    {
-     "type": "ship",
-     "id": "tb",
-     "kind": "torpedoboat",
-     "at": [
-      -40,
-      -170
-     ],
-     "face": 95,
-     "speed": 2.2,
-     "lit": true,
-     "lights": false,
-     "smoke": "light",
-     "ensign": "kriegsflagge"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "tb",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       10,
-       3.0,
-       -70
-      ],
-      "look": [
-       -50,
-       14,
-       -300
-      ],
-      "fov": 40
-     },
-     {
-      "t": 4.2,
-      "pos": [
-       6,
-       3.0,
-       -74
-      ],
-      "look": [
-       -52,
-       14,
-       -300
-      ],
-      "fov": 40
-     }
-    ]
-   },
-   "grade": "night"
-  },
-  {
-   "dur": 8.4,
-   "set": {
-    "type": "city",
-    "city": "istanbul",
-    "time": "night",
-    "weather": "clear",
-    "moon": 0.5,
-    "smoke": false,
-    "sunDir": [
-     0.35,
-     0.4,
-     0.85
-    ]
-   },
-   "props": [
-    {
-     "type": "ship",
-     "id": "tb",
-     "kind": "torpedoboat",
-     "at": [
-      -40,
-      30
-     ],
-     "face": 90,
-     "lit": true,
-     "lights": false,
-     "smoke": "light",
-     "bob": 0.4,
-     "ensign": "kriegsflagge"
-    }
-   ],
    "actors": [
     {
-     "id": "talat",
-     "attach": {
-      "to": "tb",
-      "seat": [
-       2.6,
-       1.85,
-       -15.2
-      ],
-      "face": 262
-     },
+     "id": "wilhelm",
+     "at": [
+      0.2,
+      -9.1
+     ],
+     "face": 100,
      "pose": "behind",
-     "lookAt": [
-      -50,
-      3.4,
-      60
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         1.3,
+         -9.0
+        ]
+       ],
+       "speed": 0.5
+      },
+      {
+       "t": 3.8,
+       "turn": 35
+      },
+      {
+       "t": 4.2,
+       "look": [
+        60,
+        1.4,
+        -5.5
+       ]
+      }
      ]
     },
     {
-     "id": "enver",
-     "attach": {
-      "to": "tb",
-      "seat": [
-       2.4,
-       1.85,
-       -16.3
-      ],
-      "face": 275
-     },
+     "id": "suite1",
+     "as": "suite",
+     "at": [
+      -1.5,
+      -9.7
+     ],
+     "face": 80,
+     "pose": "behind",
+     "lookAt": "wilhelm"
+    },
+    {
+     "id": "suite2",
+     "as": "suite",
+     "at": [
+      -2.3,
+      -8.7
+     ],
+     "face": 95,
      "pose": "stand",
-     "lookAt": [
-      -64,
-      3.6,
-      50
-     ]
+     "lookAt": "wilhelm"
     },
     {
-     "id": "cemal",
-     "attach": {
-      "to": "tb",
-      "seat": [
-       2.6,
-       1.85,
-       -17.4
-      ],
-      "face": 285
-     },
-     "pose": "crossed",
-     "lookAt": [
-      -58,
-      1.9,
-      31
-     ]
+     "id": "suite3",
+     "as": "suite",
+     "at": [
+      -4.3,
+      -9.8
+     ],
+     "face": 70,
+     "pose": "behind"
+    },
+    {
+     "id": "dutch1",
+     "as": "dutch",
+     "at": [
+      5.6,
+      -9.9
+     ],
+     "face": 200,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "dutch2",
+     "as": "dutch",
+     "at": [
+      -8.0,
+      -9.9
+     ],
+     "face": 160,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "crowd",
+     "styles": [
+      "civilian"
+     ],
+     "n": 7,
+     "area": [
+      -22,
+      -10.8,
+      -14,
+      -8.6
+     ],
+     "face": 90,
+     "mode": "idle",
+     "seed": 11
     }
    ],
    "cam": {
     "type": "keys",
-    "on": "enver",
+    "on": "wilhelm",
     "keys": [
      {
       "t": 0,
       "pos": [
-       -55.2,
-       3.45,
-       31.6
+       7.5,
+       1.9,
+       -1.0
       ],
       "look": [
-       -55.9,
-       3.35,
-       27.4
+       0.6,
+       1.95,
+       -9.0
       ],
       "fov": 34
      },
      {
-      "t": 8.4,
+      "t": 9.0,
       "pos": [
-       -57.2,
-       3.45,
-       31.6
+       3.1,
+       1.95,
+       -6.2
       ],
       "look": [
-       -56.9,
-       3.35,
-       27.4
+       1.2,
+       2.05,
+       -9.0
       ],
-      "fov": 34
+      "fov": 30
      }
     ]
    },
    "key": {
-    "on": "enver",
-    "side": "right",
-    "angle": 50,
-    "elev": 12,
-    "power": 8,
-    "color": "#ffc888"
+    "on": "wilhelm",
+    "side": "left",
+    "angle": 45,
+    "elev": 20,
+    "power": 7
    },
-   "fill": 0.12,
-   "grade": "night"
-  },
-  {
-   "dur": 4.0,
-   "set": {
-    "type": "city",
-    "city": "istanbul",
-    "time": "night",
-    "weather": "clear",
-    "moon": 0.5,
-    "smoke": false,
-    "sunDir": [
-     0.35,
-     0.4,
-     0.85
-    ]
-   },
-   "props": [
-    {
-     "type": "ship",
-     "id": "tb",
-     "kind": "torpedoboat",
-     "at": [
-      -20,
-      -150
-     ],
-     "face": 100,
-     "speed": 3.0,
-     "lit": false,
-     "lights": false,
-     "smoke": "heavy",
-     "ensign": "kriegsflagge"
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "tb",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -70,
-       1.4,
-       -70
-      ],
-      "look": [
-       -10,
-       8,
-       -300
-      ],
-      "fov": 38
-     },
-     {
-      "t": 4.0,
-      "pos": [
-       -68,
-       1.4,
-       -72
-      ],
-      "look": [
-       -4,
-       8,
-       -300
-      ],
-      "fov": 38
-     }
-    ]
-   },
-   "grade": "night"
+   "subs": []
   }
  ]
 }

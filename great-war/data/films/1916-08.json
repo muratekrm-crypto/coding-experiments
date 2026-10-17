@@ -217,18 +217,18 @@
     "snow": false,
     "time": "dawn",
     "weather": "clear",
-    "trees": 900,
+    "trees": 120,
     "kinds": [
-     "oak",
      "oak",
      "scots"
     ],
-    "treeline": 60,
+    "treeline": 40,
     "sunDir": [
-     0.35,
-     0.16,
-     -1.0
-    ]
+     -1.0,
+     0.07,
+     0.15
+    ],
+    "meter": "subject"
    },
    "props": [
     {
@@ -237,38 +237,60 @@
      "styles": [
       "ottoman"
      ],
-     "n": 54,
+     "n": 60,
      "rows": {
       "cols": 3,
       "spacing": [
        0.95,
-       1.5
+       1.45
       ]
      },
      "face": 0,
      "mode": "march",
      "path": [
       [
+       -16,
+       -0.64
+      ],
+      [
+       -10,
+       -0.4
+      ],
+      [
        -4,
        -0.16
-      ],
-      [
-       6,
-       0.24
-      ],
-      [
-       16,
-       0.64
       ]
      ],
-     "speed": 1.15,
+     "speed": 1.1,
      "seed": 5
+    },
+    {
+     "type": "horse",
+     "id": "rider",
+     "rider": "ottoman",
+     "coat": "darkbay",
+     "path": [
+      [
+       -27,
+       1.7
+      ],
+      [
+       -19,
+       1.5
+      ],
+      [
+       -11,
+       1.3
+      ]
+     ],
+     "speed": 1.1,
+     "gait": "walk"
     },
     {
      "type": "cavalry",
      "animal": "mule",
      "rider": false,
-     "n": 6,
+     "n": 5,
      "formation": "column",
      "files": 1,
      "spacing": [
@@ -277,19 +299,19 @@
      ],
      "path": [
       [
-       -34,
-       -1.33
+       -60,
+       -2.2
       ],
       [
-       -20,
-       -0.79
+       -52,
+       -1.9
       ],
       [
-       -4,
-       -0.16
+       -44,
+       -1.7
       ]
      ],
-     "speed": 1.15,
+     "speed": 1.1,
      "seed": 4
     }
    ],
@@ -301,33 +323,34 @@
      {
       "t": 0,
       "pos": [
-       17.5,
-       3.8,
-       4.2
+       -7.5,
+       1.55,
+       3.0
       ],
       "look": [
-       -8,
-       3.3,
-       -0.5
+       -22,
+       5.6,
+       -0.6
       ],
-      "fov": 40
+      "fov": 42
      },
      {
       "t": 8.0,
       "pos": [
-       17.0,
-       3.7,
-       3.4
+       -7.3,
+       1.5,
+       3.35
       ],
       "look": [
-       -8,
-       3.5,
+       -20,
+       5.1,
        -0.6
       ],
-      "fov": 40
+      "fov": 42
      }
     ]
    },
+   "exposure": 0.85,
    "title": {
     "t": 0.4,
     "d": 3.8,
@@ -356,70 +379,27 @@
     "time": "dawn",
     "weather": "clear",
     "sunDir": [
-     0.9,
-     0.2,
-     -0.4
-    ]
+     -0.7,
+     0.12,
+     0.7
+    ],
+    "meter": "subject"
    },
    "props": [
     {
-     "type": "table",
-     "id": "ctab",
-     "kind": "trestle",
-     "w": 1.1,
-     "d": 0.7,
+     "type": "signalpost",
      "at": [
-      0.62,
-      -0.7
+      -3.4,
+      3.0
      ],
-     "face": 0
-    },
-    {
-     "type": "mapsheet",
-     "id": "cmap",
-     "on": "ctab",
-     "at": [
-      0.62,
-      -0.7
-     ],
-     "w": 0.8,
-     "face": 0,
-     "map": {
-      "region": [
-       40.2,
-       37.75,
-       43.8,
-       39.35
-      ],
-      "cities": [
-       "bitlis",
-       "mus",
-       "van",
-       "diyarbakir"
-      ],
-      "title": {
-       "en": "Bitlis – Muş",
-       "tr": "Bitlis – Muş"
-      },
-      "pins": [
-       {
-        "at": "mus",
-        "color": "red",
-        "t": 1.5
-       },
-       {
-        "at": "bitlis",
-        "color": "red",
-        "t": 2.2
-       }
-      ]
-     }
+     "face": 150,
+     "army": "ottoman"
     },
     {
      "type": "tent",
      "at": [
-      -6,
-      5
+      -6.8,
+      6.2
      ],
      "face": 160
     }
@@ -431,21 +411,20 @@
       0,
       0
      ],
-     "face": 160,
-     "pose": "point",
-     "lookAt": "cmap",
+     "face": 180,
+     "pose": "stand",
+     "lookAt": [
+      -0.45,
+      1.2,
+      -0.3
+     ],
      "acts": [
       {
-       "t": 3.6,
-       "pose": "stand",
-       "dur": 0.8
-      },
-      {
-       "t": 3.8,
+       "t": 4.0,
        "look": [
-        -30,
-        -60,
-        -400
+        40,
+        -20,
+        -300
        ]
       }
      ]
@@ -454,44 +433,76 @@
      "id": "st1",
      "as": "staff",
      "at": [
-      1.45,
+      -0.75,
       -0.35
      ],
-     "face": -115,
-     "pose": "lean_table",
-     "lookAt": "cmap"
+     "face": 115,
+     "pose": "present",
+     "look": {
+      "right": "paper"
+     },
+     "lookAt": "kemal"
     },
     {
      "id": "st2",
      "as": "staff",
      "at": [
-      -0.95,
-      0.55
+      -1.6,
+      1.3
      ],
-     "face": 170,
-     "pose": "stand",
-     "lookAt": "cmap",
+     "face": 160,
+     "pose": "behind",
      "look": {
-      "right": "binoculars",
       "mustache": "thin",
       "hairColor": "#3a3028"
-     }
+     },
+     "lookAt": [
+      -40,
+      -20,
+      -300
+     ]
     }
    ],
    "cam": {
-    "type": "medium",
+    "type": "keys",
     "on": "kemal",
-    "angle": -40,
-    "elev": -6,
-    "move": "push",
-    "amount": 0.3
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.45,
+       1.15,
+       -1.65
+      ],
+      "look": [
+       -0.2,
+       1.5,
+       0.05
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       1.3,
+       1.17,
+       -1.48
+      ],
+      "look": [
+       -0.2,
+       1.52,
+       0.05
+      ],
+      "fov": 38
+     }
+    ]
    },
    "key": {
     "on": "kemal",
     "side": "right",
-    "angle": 60,
+    "angle": 45,
     "elev": 25,
-    "power": 2.5,
+    "power": 2.6,
     "color": "#ffd2a0"
    },
    "subs": [
@@ -511,25 +522,12 @@
     "time": "dawn",
     "weather": "clear",
     "sunDir": [
-     0.9,
-     0.2,
-     -0.4
-    ]
+     1.0,
+     0.1,
+     -0.3
+    ],
+    "meter": "subject"
    },
-   "props": [
-    {
-     "type": "table",
-     "id": "ctab",
-     "kind": "trestle",
-     "w": 1.1,
-     "d": 0.7,
-     "at": [
-      0.62,
-      -0.7
-     ],
-     "face": 0
-    }
-   ],
    "actors": [
     {
      "id": "kemal",
@@ -542,36 +540,22 @@
      "look": {
       "right": "binoculars"
      }
-    },
-    {
-     "id": "st2",
-     "as": "staff",
-     "at": [
-      -0.95,
-      0.55
-     ],
-     "face": 175,
-     "pose": "stand",
-     "look": {
-      "mustache": "thin",
-      "hairColor": "#3a3028"
-     }
     }
    ],
    "cam": {
     "type": "closeup",
     "on": "kemal",
-    "angle": 35,
-    "elev": -5,
+    "angle": 80,
+    "elev": -6,
     "move": "push",
     "amount": 0.2
    },
    "key": {
     "on": "kemal",
-    "side": "left",
-    "angle": 65,
+    "side": "right",
+    "angle": 45,
     "elev": 20,
-    "power": 2.5,
+    "power": 2.4,
     "color": "#ffd2a0"
    },
    "subs": [
@@ -591,49 +575,121 @@
     "terrain": "hills",
     "terraces": false,
     "olives": 0,
-    "thorn": 0.7,
-    "time": "dawn",
+    "thorn": 0.6,
+    "clearing": 50,
+    "dust": false,
+    "time": "day",
     "weather": "clear",
     "sunDir": [
      0.9,
-     0.14,
+     0.35,
      -0.3
     ],
+    "meter": "subject",
     "town": {
-     "n": 70,
+     "n": 150,
      "x": 0,
-     "z": -45,
-     "spread": 70,
+     "z": -10,
+     "spread": 80,
      "minaret": true
     }
    },
    "props": [
     {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -48,
+      -40
+     ],
+     "scale": 1.1
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -44,
+      -48
+     ],
+     "seed": 4
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -52,
+      -32
+     ],
+     "seed": 5
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      46,
+      -36
+     ],
+     "seed": 6
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      50,
+      -26
+     ],
+     "seed": 7
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      12,
+      -72
+     ],
+     "seed": 8
+    },
+    {
+     "type": "tree",
+     "kind": "poplar",
+     "at": [
+      -14,
+      -74
+     ],
+     "seed": 9
+    },
+    {
      "type": "crowd",
+     "id": "column2",
      "styles": [
       "ottoman"
      ],
-     "n": 24,
-     "area": [
-      -38,
-      52,
-      -22,
-      66
-     ],
-     "face": 160,
+     "n": 45,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.45
+      ]
+     },
+     "face": 0,
      "mode": "march",
      "path": [
       [
-       0,
-       0
+       28,
+       -206
       ],
       [
-       3,
-       -6
+       32,
+       -186
+      ],
+      [
+       36,
+       -164
       ]
      ],
-     "speed": 0.9,
-     "seed": 8
+     "speed": 1.1,
+     "seed": 7
     }
    ],
    "actors": [],
@@ -644,33 +700,34 @@
      {
       "t": 0,
       "pos": [
-       -34,
-       64,
-       80
+       64.7,
+       86.7,
+       -251.5
       ],
       "look": [
        0,
-       12,
-       -50
+       10,
+       -10
       ],
-      "fov": 38
+      "fov": 26
      },
      {
       "t": 6.4,
       "pos": [
-       -32,
-       63,
-       76
+       63.7,
+       86.0,
+       -248.0
       ],
       "look": [
        0,
-       12,
-       -52
+       10,
+       -10
       ],
-      "fov": 38
+      "fov": 26
      }
     ]
    },
+   "grade": "day",
    "subs": [
     {
      "t": 0.5,
@@ -2687,592 +2744,6 @@
     "power": 3,
     "color": "#ffd8a0"
    }
-  },
-  {
-   "dur": 7,
-   "set": {
-    "type": "snow",
-    "place": "pass",
-    "snow": false,
-    "time": "dawn",
-    "weather": "clear",
-    "trees": 900,
-    "kinds": [
-     "oak",
-     "oak",
-     "scots"
-    ],
-    "treeline": 60,
-    "sunDir": [
-     0.35,
-     0.16,
-     -1.0
-    ],
-    "meter": "subject"
-   },
-   "props": [
-    {
-     "type": "crowd",
-     "id": "column",
-     "styles": [
-      "ottoman"
-     ],
-     "n": 54,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.5
-      ]
-     },
-     "face": 0,
-     "mode": "march",
-     "path": [
-      [
-       -16,
-       -0.64
-      ],
-      [
-       -4,
-       -0.16
-      ],
-      [
-       6,
-       0.24
-      ]
-     ],
-     "speed": 1.15,
-     "seed": 5
-    },
-    {
-     "type": "horse",
-     "id": "rider",
-     "rider": "ottoman",
-     "coat": "darkbay",
-     "path": [
-      [
-       -15,
-       1.8
-      ],
-      [
-       -3,
-       2.2
-      ],
-      [
-       6,
-       2.4
-      ]
-     ],
-     "speed": 1.15,
-     "gait": "walk"
-    },
-    {
-     "type": "cavalry",
-     "animal": "mule",
-     "rider": false,
-     "n": 5,
-     "formation": "column",
-     "files": 1,
-     "spacing": [
-      1.4,
-      3.6
-     ],
-     "path": [
-      [
-       -56,
-       -2.1
-      ],
-      [
-       -46,
-       -1.8
-      ],
-      [
-       -36,
-       -1.4
-      ]
-     ],
-     "speed": 1.15,
-     "seed": 4
-    },
-    {
-     "type": "tree",
-     "kind": "oak",
-     "at": [
-      -9,
-      7.5
-     ],
-     "seed": 3,
-     "scale": 0.9
-    },
-    {
-     "type": "tree",
-     "kind": "oak",
-     "at": [
-      -21,
-      -6
-     ],
-     "seed": 5,
-     "scale": 1.1
-    }
-   ],
-   "fx": [
-    {
-     "type": "dust",
-     "at": [
-      -8,
-      3.5,
-      1
-     ],
-     "box": [
-      12,
-      4,
-      8
-     ],
-     "n": 500,
-     "color": 16769216
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "column",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -5.5,
-       2.4,
-       3.6
-      ],
-      "look": [
-       -16,
-       3.6,
-       -0.6
-      ],
-      "fov": 42
-     },
-     {
-      "t": 7,
-      "pos": [
-       -5.8,
-       2.4,
-       3.8
-      ],
-      "look": [
-       -14,
-       3.3,
-       -0.8
-      ],
-      "fov": 42
-     }
-    ]
-   },
-   "exposure": 0.95
-  },
-  {
-   "dur": 7,
-   "set": {
-    "type": "mountain",
-    "time": "dawn",
-    "weather": "clear",
-    "sunDir": [
-     0.6,
-     0.18,
-     0.8
-    ],
-    "meter": "subject"
-   },
-   "props": [
-    {
-     "type": "crowd",
-     "id": "column",
-     "styles": [
-      "ottoman"
-     ],
-     "n": 45,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.5
-      ]
-     },
-     "face": 0,
-     "mode": "march",
-     "path": [
-      [
-       -4,
-       30
-      ],
-      [
-       -4,
-       18
-      ],
-      [
-       -3,
-       9
-      ]
-     ],
-     "speed": 1.0,
-     "seed": 5
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "column",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -1.5,
-       -10.2,
-       26
-      ],
-      "look": [
-       -4,
-       -6,
-       14
-      ],
-      "fov": 42
-     },
-     {
-      "t": 7,
-      "pos": [
-       -1.8,
-       -10.3,
-       26.5
-      ],
-      "look": [
-       -4,
-       -4.5,
-       12
-      ],
-      "fov": 42
-     }
-    ]
-   },
-   "exposure": 0.9
-  },
-  {
-   "dur": 6,
-   "set": {
-    "type": "mountain",
-    "time": "dawn",
-    "weather": "clear",
-    "sunDir": [
-     0.9,
-     0.2,
-     -0.4
-    ],
-    "meter": "subject"
-   },
-   "props": [
-    {
-     "type": "table",
-     "id": "ctab",
-     "kind": "trestle",
-     "w": 1.1,
-     "d": 0.7,
-     "at": [
-      0,
-      -0.55
-     ],
-     "face": 0
-    },
-    {
-     "type": "mapsheet",
-     "id": "cmap",
-     "on": "ctab",
-     "at": [
-      0,
-      -0.55
-     ],
-     "w": 0.8,
-     "face": 180,
-     "map": {
-      "region": [
-       40.2,
-       37.75,
-       43.8,
-       39.35
-      ],
-      "cities": [
-       "bitlis",
-       "mus",
-       "van",
-       "diyarbakir"
-      ],
-      "pins": [
-       {
-        "at": "mus",
-        "color": "red",
-        "t": 0.5
-       },
-       {
-        "at": "bitlis",
-        "color": "red",
-        "t": 1.0
-       }
-      ]
-     }
-    }
-   ],
-   "actors": [
-    {
-     "id": "kemal",
-     "at": [
-      0,
-      0.08
-     ],
-     "face": 180,
-     "pose": "lean_table",
-     "lookAt": "cmap",
-     "acts": [
-      {
-       "t": 3.0,
-       "pose": "stand",
-       "dur": 0.9
-      },
-      {
-       "t": 3.2,
-       "look": [
-        -40,
-        1.0,
-        -300
-       ]
-      }
-     ]
-    },
-    {
-     "id": "st1",
-     "as": "staff",
-     "at": [
-      0.95,
-      -0.12
-     ],
-     "face": -125,
-     "pose": "stand",
-     "lookAt": "cmap"
-    },
-    {
-     "id": "st2",
-     "as": "staff",
-     "at": [
-      -0.95,
-      0.35
-     ],
-     "face": 155,
-     "pose": "stand",
-     "lookAt": "cmap",
-     "look": {
-      "right": "binoculars",
-      "mustache": "thin",
-      "hairColor": "#3a3028"
-     }
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "kemal",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -0.5,
-       1.2,
-       -1.85
-      ],
-      "look": [
-       0.0,
-       1.3,
-       0.05
-      ],
-      "fov": 38
-     },
-     {
-      "t": 6,
-      "pos": [
-       -0.45,
-       1.22,
-       -1.7
-      ],
-      "look": [
-       0.0,
-       1.38,
-       0.05
-      ],
-      "fov": 38
-     }
-    ]
-   },
-   "key": {
-    "on": "kemal",
-    "side": "right",
-    "angle": 55,
-    "elev": 30,
-    "power": 2.2,
-    "color": "#ffd2a0"
-   }
-  },
-  {
-   "dur": 6,
-   "set": {
-    "type": "desert",
-    "terrain": "hills",
-    "terraces": false,
-    "olives": 0,
-    "thorn": 0.5,
-    "clearing": 45,
-    "time": "day",
-    "weather": "clear",
-    "sunDir": [
-     -0.35,
-     0.42,
-     -0.85
-    ],
-    "meter": "subject",
-    "town": {
-     "n": 110,
-     "x": 0,
-     "z": -10,
-     "spread": 62,
-     "minaret": true
-    }
-   },
-   "props": [
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -48,
-      -40
-     ],
-     "scale": 1.1
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -44,
-      -48
-     ],
-     "seed": 4
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -52,
-      -32
-     ],
-     "seed": 5
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      46,
-      -36
-     ],
-     "seed": 6
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      50,
-      -26
-     ],
-     "seed": 7
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      -20,
-      -60
-     ],
-     "seed": 8
-    },
-    {
-     "type": "tree",
-     "kind": "poplar",
-     "at": [
-      18,
-      -62
-     ],
-     "seed": 9
-    }
-   ],
-   "actors": [
-    {
-     "id": "a1",
-     "as": "asker",
-     "at": [
-      -39.5,
-      -163.5
-     ],
-     "face": 15,
-     "pose": "shoulder_arms"
-    },
-    {
-     "id": "a2",
-     "as": "asker",
-     "at": [
-      -41.5,
-      -162
-     ],
-     "face": 10,
-     "pose": "stand"
-    },
-    {
-     "id": "a3",
-     "as": "staff",
-     "at": [
-      -37.6,
-      -161.6
-     ],
-     "face": 20,
-     "pose": "binoculars",
-     "look": {
-      "right": "binoculars"
-     }
-    }
-   ],
-   "cam": {
-    "type": "keys",
-    "on": "town",
-    "keys": [
-     {
-      "t": 0,
-      "pos": [
-       -42.5,
-       58.3,
-       -168.5
-      ],
-      "look": [
-       0,
-       6,
-       -10
-      ],
-      "fov": 32
-     },
-     {
-      "t": 6,
-      "pos": [
-       -42.2,
-       58.2,
-       -167.6
-      ],
-      "look": [
-       0,
-       6,
-       -10
-      ],
-      "fov": 32
-     }
-    ]
-   },
-   "grade": "dawn"
   }
  ]
 }
