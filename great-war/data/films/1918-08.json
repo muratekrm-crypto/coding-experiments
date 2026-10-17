@@ -162,6 +162,37 @@
     "tr": "Alman Dışişleri Bakanı"
    },
    "card": false
+  },
+  "lenin": {
+   "ref": "lenin",
+   "coat": "#2c2c30",
+   "trousers": "#2a2a2e"
+  },
+  "mworker": {
+   "ref": "worker",
+   "name": {
+    "en": "Worker",
+    "tr": "İşçi"
+   }
+  },
+  "chauffeur": {
+   "ref": "civilian",
+   "hat": "flatcap",
+   "coat": "#2a2826",
+   "mustache": "full",
+   "name": {
+    "en": "Chauffeur",
+    "tr": "Şoför"
+   }
+  },
+  "guard": {
+   "ref": "worker",
+   "right": "rifle",
+   "coat": "#2e2c28",
+   "name": {
+    "en": "Red Guard",
+    "tr": "Kızıl Muhafız"
+   }
   }
  },
  "sources": [
@@ -2059,6 +2090,1042 @@
      "tr": "Barışı ‘uygun bir anda’ arayacaklardı. İtilaf'ın ‘Yüz Gün’ü onlara o anı hiç tanımadı."
     }
    ],
+   "out": "fade"
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "length": 64,
+    "roadW": 20,
+    "pavW": 3,
+    "shops": false,
+    "closed": true,
+    "tram": false,
+    "wires": false,
+    "trees": false,
+    "crossings": false,
+    "ends": true,
+    "vista": false,
+    "clutter": 0.25,
+    "floors": 3,
+    "time": "dusk",
+    "weather": "clear",
+    "lampsLit": true,
+    "lampStyle": "plain",
+    "litChance": 0.5,
+    "focusX": 4,
+    "seed": 14,
+    "moonDisc": false,
+    "sunDir": [
+     0.62,
+     0.68,
+     0.38
+    ]
+   },
+   "props": [
+    {
+     "type": "car",
+     "id": "lcar",
+     "style": "tourer",
+     "hood": "up",
+     "color": "#1e2220",
+     "lit": true,
+     "exhaust": true,
+     "at": [
+      6.5,
+      -1
+     ],
+     "face": 95
+    },
+    {
+     "type": "lorry",
+     "id": "lorry",
+     "tilt": false,
+     "load": "crates",
+     "color": "#3a3a32",
+     "at": [
+      -9.5,
+      6.5
+     ],
+     "face": 20,
+     "driver": false
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.5,
+      -1.5
+     ],
+     "size": 0.9,
+     "seed": 3
+    },
+    {
+     "type": "crate",
+     "at": [
+      13.3,
+      -0.8
+     ],
+     "size": 0.7,
+     "seed": 5
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.8,
+      -0.3
+     ],
+     "size": 0.6,
+     "seed": 7
+    },
+    {
+     "type": "barrels",
+     "at": [
+      13.2,
+      1.6
+     ],
+     "n": 4,
+     "seed": 2
+    },
+    {
+     "type": "barrels",
+     "at": [
+      -14.5,
+      -8.5
+     ],
+     "n": 3,
+     "seed": 6
+    },
+    {
+     "type": "handcart",
+     "at": [
+      -12.5,
+      -3
+     ],
+     "face": 70
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 34,
+     "area": [
+      -14,
+      -10.5,
+      0,
+      -5
+     ],
+     "face": 105,
+     "mode": "walk",
+     "jitter": 0.6,
+     "seed": 61,
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       8,
+       3
+      ]
+     ],
+     "speed": 0.9
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker"
+     ],
+     "n": 8,
+     "area": [
+      -1.5,
+      -3.6,
+      3,
+      -1.6
+     ],
+     "face": 100,
+     "mode": "idle",
+     "jitter": 0.6,
+     "seed": 62
+    }
+   ],
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      -3.6,
+      -2.6
+     ],
+     "face": 75,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         0.4,
+         -1
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "w1",
+     "as": "mworker",
+     "at": [
+      -4.4,
+      -1.6
+     ],
+     "face": 75,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -0.6,
+         0.2
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "w2",
+     "as": "mworker",
+     "at": [
+      -3.9,
+      -3.8
+     ],
+     "face": 80,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         0,
+         -2.6
+        ]
+       ],
+       "speed": 1
+      }
+     ]
+    },
+    {
+     "id": "drv",
+     "as": "chauffeur",
+     "at": [
+      7.6,
+      -2.3
+     ],
+     "face": 250,
+     "pose": "stand",
+     "lookAt": "lenin"
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -6,
+      26,
+      -32
+     ],
+     "n": 60,
+     "life": 14,
+     "rise": 2.4,
+     "spread": 3.5,
+     "size0": 1800,
+     "size1": 9000,
+     "color0": 1841688,
+     "color1": 5919824,
+     "opacity": 0.55,
+     "wind": 1.1
+    },
+    {
+     "type": "smoke",
+     "at": [
+      9,
+      24,
+      -34
+     ],
+     "n": 50,
+     "life": 12,
+     "rise": 2.2,
+     "spread": 3,
+     "size0": 1500,
+     "size1": 8000,
+     "color0": 1973274,
+     "color1": 5591116,
+     "opacity": 0.45,
+     "wind": 1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lenin",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -19,
+       5.6,
+       7.5
+      ],
+      "look": [
+       2.5,
+       1,
+       -2.5
+      ],
+      "fov": 40
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       -18,
+       5.2,
+       7
+      ],
+      "look": [
+       3,
+       1,
+       -2
+      ],
+      "fov": 39
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.7,
+     "who": "caption",
+     "en": "Moscow, the Michelson factory. 30 August 1918, evening.",
+     "tr": "Moskova, Mihelson fabrikası. 30 Ağustos 1918, akşam."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "length": 64,
+    "roadW": 20,
+    "pavW": 3,
+    "shops": false,
+    "closed": true,
+    "tram": false,
+    "wires": false,
+    "trees": false,
+    "crossings": false,
+    "ends": true,
+    "vista": false,
+    "clutter": 0.25,
+    "floors": 3,
+    "time": "dusk",
+    "weather": "clear",
+    "lampsLit": true,
+    "lampStyle": "plain",
+    "litChance": 0.5,
+    "focusX": 4,
+    "seed": 14,
+    "moonDisc": false,
+    "sunDir": [
+     0.62,
+     0.68,
+     0.38
+    ]
+   },
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -6,
+      26,
+      -32
+     ],
+     "n": 60,
+     "life": 14,
+     "rise": 2.4,
+     "spread": 3.5,
+     "size0": 1800,
+     "size1": 9000,
+     "color0": 1841688,
+     "color1": 5919824,
+     "opacity": 0.55,
+     "wind": 1.1
+    },
+    {
+     "type": "smoke",
+     "at": [
+      9,
+      24,
+      -34
+     ],
+     "n": 50,
+     "life": 12,
+     "rise": 2.2,
+     "spread": 3,
+     "size0": 1500,
+     "size1": 8000,
+     "color0": 1973274,
+     "color1": 5591116,
+     "opacity": 0.45,
+     "wind": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "lcar",
+     "style": "tourer",
+     "hood": "up",
+     "color": "#1e2220",
+     "lit": true,
+     "exhaust": true,
+     "at": [
+      6.5,
+      -1
+     ],
+     "face": 95
+    },
+    {
+     "type": "lorry",
+     "id": "lorry",
+     "tilt": false,
+     "load": "crates",
+     "color": "#3a3a32",
+     "at": [
+      -9.5,
+      6.5
+     ],
+     "face": 20,
+     "driver": false
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.5,
+      -1.5
+     ],
+     "size": 0.9,
+     "seed": 3
+    },
+    {
+     "type": "crate",
+     "at": [
+      13.3,
+      -0.8
+     ],
+     "size": 0.7,
+     "seed": 5
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.8,
+      -0.3
+     ],
+     "size": 0.6,
+     "seed": 7
+    },
+    {
+     "type": "barrels",
+     "at": [
+      13.2,
+      1.6
+     ],
+     "n": 4,
+     "seed": 2
+    },
+    {
+     "type": "barrels",
+     "at": [
+      -14.5,
+      -8.5
+     ],
+     "n": 3,
+     "seed": 6
+    },
+    {
+     "type": "handcart",
+     "at": [
+      -12.5,
+      -3
+     ],
+     "face": 70
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 16,
+     "area": [
+      -6,
+      -10,
+      2,
+      -6.8
+     ],
+     "face": 70,
+     "mode": "idle",
+     "jitter": 0.6,
+     "seed": 63
+    }
+   ],
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      1,
+      -4.6
+     ],
+     "face": 62,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0,
+       "walk": [
+        [
+         4.3,
+         -2.7
+        ]
+       ],
+       "speed": 0.95
+      },
+      {
+       "t": 3.9,
+       "look": [
+        2.4,
+        1.55,
+        -0.8
+       ],
+       "dur": 0.7
+      },
+      {
+       "t": 4.1,
+       "pose": "speak",
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "w1",
+     "as": "mworker",
+     "at": [
+      -0.6,
+      -5.6
+     ],
+     "face": 62,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         2.6,
+         -4
+        ]
+       ],
+       "speed": 0.95
+      }
+     ]
+    },
+    {
+     "id": "w3",
+     "as": "mworker",
+     "at": [
+      -0.4,
+      -2.6
+     ],
+     "face": 60,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.4,
+       "walk": [
+        [
+         2.3,
+         -1.2
+        ]
+       ],
+       "speed": 0.9
+      },
+      {
+       "t": 3.4,
+       "look": "lenin",
+       "dur": 0.6
+      }
+     ]
+    },
+    {
+     "id": "drv",
+     "as": "chauffeur",
+     "at": [
+      7.3,
+      -2.1
+     ],
+     "face": 250,
+     "pose": "stand",
+     "lookAt": "lenin"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lenin",
+    "aperture": 0.5,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4.6,
+       1.55,
+       3.6
+      ],
+      "look": [
+       1.8,
+       1.6,
+       -4.4
+      ],
+      "fov": 30
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       5.4,
+       1.55,
+       3.4
+      ],
+      "look": [
+       3.9,
+       1.62,
+       -2.9
+      ],
+      "fov": 28
+     }
+    ]
+   },
+   "key": {
+    "on": "lenin",
+    "side": "left",
+    "angle": 45,
+    "elev": 25,
+    "power": 6,
+    "color": "#ffc890"
+   },
+   "grade": "dusk",
+   "names": [
+    "lenin"
+   ],
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.85,
+     "who": "narrator",
+     "en": "Lenin had just spoken to the workers. As he walked back to his car, three shots were fired.",
+     "tr": "Lenin işçilere konuşmasını yeni bitirmişti. Otomobiline dönerken üç el ateş edildi."
+    }
+   ]
+  },
+  {
+   "dur": 1.8,
+   "set": {
+    "type": "void"
+   },
+   "cam": {
+    "type": "keys",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0,
+       1.6,
+       5
+      ],
+      "look": [
+       0,
+       1.6,
+       0
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "meter": false,
+   "exposure": 0,
+   "in": "flash"
+  },
+  {
+   "dur": 6,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "length": 64,
+    "roadW": 20,
+    "pavW": 3,
+    "shops": false,
+    "closed": true,
+    "tram": false,
+    "wires": false,
+    "trees": false,
+    "crossings": false,
+    "ends": true,
+    "vista": false,
+    "clutter": 0.25,
+    "floors": 3,
+    "time": "dusk",
+    "weather": "clear",
+    "lampsLit": true,
+    "lampStyle": "plain",
+    "litChance": 0.5,
+    "focusX": 4,
+    "seed": 14,
+    "moonDisc": false,
+    "sunDir": [
+     0.62,
+     0.68,
+     0.38
+    ]
+   },
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -6,
+      26,
+      -32
+     ],
+     "n": 60,
+     "life": 14,
+     "rise": 2.4,
+     "spread": 3.5,
+     "size0": 1800,
+     "size1": 9000,
+     "color0": 1841688,
+     "color1": 5919824,
+     "opacity": 0.55,
+     "wind": 1.1
+    },
+    {
+     "type": "smoke",
+     "at": [
+      9,
+      24,
+      -34
+     ],
+     "n": 50,
+     "life": 12,
+     "rise": 2.2,
+     "spread": 3,
+     "size0": 1500,
+     "size1": 8000,
+     "color0": 1973274,
+     "color1": 5591116,
+     "opacity": 0.45,
+     "wind": 1
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "lcar",
+     "style": "tourer",
+     "hood": "up",
+     "color": "#1e2220",
+     "lit": true,
+     "exhaust": true,
+     "at": [
+      6.5,
+      -1
+     ],
+     "face": 95
+    },
+    {
+     "type": "lorry",
+     "id": "lorry",
+     "tilt": false,
+     "load": "crates",
+     "color": "#3a3a32",
+     "at": [
+      -9.5,
+      6.5
+     ],
+     "face": 20,
+     "driver": false
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.5,
+      -1.5
+     ],
+     "size": 0.9,
+     "seed": 3
+    },
+    {
+     "type": "crate",
+     "at": [
+      13.3,
+      -0.8
+     ],
+     "size": 0.7,
+     "seed": 5
+    },
+    {
+     "type": "crate",
+     "at": [
+      12.8,
+      -0.3
+     ],
+     "size": 0.6,
+     "seed": 7
+    },
+    {
+     "type": "barrels",
+     "at": [
+      13.2,
+      1.6
+     ],
+     "n": 4,
+     "seed": 2
+    },
+    {
+     "type": "barrels",
+     "at": [
+      -14.5,
+      -8.5
+     ],
+     "n": 3,
+     "seed": 6
+    },
+    {
+     "type": "handcart",
+     "at": [
+      -12.5,
+      -3
+     ],
+     "face": 70
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 22,
+     "area": [
+      -2,
+      -8,
+      6,
+      -3.5
+     ],
+     "face": 290,
+     "mode": "run",
+     "pose": "stand",
+     "jitter": 0.5,
+     "seed": 64,
+     "path": [
+      [
+       0,
+       0
+      ],
+      [
+       -14,
+       -3
+      ]
+     ],
+     "speed": 3.2
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "civilian"
+     ],
+     "n": 10,
+     "area": [
+      -14,
+      -12,
+      -4,
+      -6
+     ],
+     "face": 250,
+     "mode": "run",
+     "pose": "stand",
+     "jitter": 0.5,
+     "seed": 65
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lcar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -6.5,
+       2.6,
+       4.3
+      ],
+      "look": [
+       5.5,
+       1,
+       -2.2
+      ],
+      "fov": 38
+     },
+     {
+      "t": 6,
+      "pos": [
+       -6.2,
+       2.5,
+       3.9
+      ],
+      "look": [
+       5.6,
+       1,
+       -2
+      ],
+      "fov": 37
+     }
+    ]
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.6,
+     "d": 3.9,
+     "who": "narrator",
+     "en": "Two bullets hit him, in the shoulder and the neck. He survived.",
+     "tr": "İki kurşun omzuna ve boynuna isabet etti. Lenin hayatta kaldı."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 10.4,
+   "set": {
+    "type": "street",
+    "style": "petrograd",
+    "length": 64,
+    "roadW": 20,
+    "pavW": 3,
+    "shops": false,
+    "closed": true,
+    "tram": false,
+    "wires": false,
+    "trees": false,
+    "crossings": false,
+    "ends": true,
+    "vista": false,
+    "clutter": 0.25,
+    "floors": 3,
+    "time": "night",
+    "weather": "clear",
+    "lampsLit": true,
+    "lampStyle": "plain",
+    "litChance": 0.15,
+    "focusX": 4,
+    "seed": 14,
+    "moonDisc": false
+   },
+   "props": [
+    {
+     "type": "lamppost",
+     "style": "plain",
+     "lit": true,
+     "at": [
+      11.8,
+      4.6
+     ],
+     "power": 2.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "g1",
+     "as": "guard",
+     "at": [
+      9.2,
+      5.4
+     ],
+     "face": 250,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "g2",
+     "as": "guard",
+     "at": [
+      10.4,
+      6.6
+     ],
+     "face": 230,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "g1",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       1.4,
+       9.8
+      ],
+      "look": [
+       9.6,
+       1.7,
+       5.8
+      ],
+      "fov": 32
+     },
+     {
+      "t": 10.4,
+      "pos": [
+       5,
+       1.4,
+       9.2
+      ],
+      "look": [
+       9.8,
+       1.7,
+       6
+      ],
+      "fov": 30
+     }
+    ]
+   },
+   "grade": "night",
+   "subs": [
+    {
+     "t": 0.5,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "Fanny Kaplan was arrested nearby and shot without trial four days later. Whether she fired is still disputed.",
+     "tr": "Yakınlarda yakalanan Fanny Kaplan dört gün sonra yargısız kurşuna dizildi. Ateş edenin o olduğu hâlâ tartışmalı."
+    },
+    {
+     "t": 7.3,
+     "d": 2.6,
+     "who": "narrator",
+     "en": "The Bolsheviks answered with the Red Terror.",
+     "tr": "Bolşevikler buna Kızıl Terör'le karşılık verdi."
+    }
+   ],
+   "in": "fade",
    "out": "fade"
   }
  ]
