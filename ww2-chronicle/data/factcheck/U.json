@@ -1,0 +1,53 @@
+{
+ "checked": "Three points in the month chapters that the character research showed to be inconsistent with the rest of the chronicle.",
+ "corrections": [
+  {
+   "chapter": "1942-12",
+   "file": "data/months/1942-12.json",
+   "field": "en.sections",
+   "before": "It was finally abolished in March 1944, when the remaining debts were cancelled; the men held in the labour camps were released around that time",
+   "after": "It was finally abolished in March 1944, when the remaining debts were cancelled; the men held in the labour camps had already been released in December 1943",
+   "reason": "The Aşkale men were released in December 1943; the law that cancelled the remaining debts followed in March 1944, as the Turkey page and the March 1944 chapter say.",
+   "reason_tr": "Aşkale'deki erkekler Aralık 1943'te serbest bırakıldı; kalan borçları silen kanun Mart 1944'te çıktı. Türkiye sayfası ve Mart 1944 bölümü de böyle söyler."
+  },
+  {
+   "chapter": "1942-12",
+   "file": "data/months/1942-12.json",
+   "field": "tr.sections",
+   "before": "Varlık Vergisi nihayet Mart 1944'te kaldırıldı ve kalan borçlar silindi; çalışma kamplarında tutulanlar da aşağı yukarı bu dönemde serbest bırakıldı",
+   "after": "Varlık Vergisi nihayet Mart 1944'te kaldırıldı ve kalan borçlar silindi; çalışma kamplarında tutulanlar ise Aralık 1943'te serbest bırakılmıştı",
+   "reason": "The Aşkale men were released in December 1943; the law that cancelled the remaining debts followed in March 1944, as the Turkey page and the March 1944 chapter say.",
+   "reason_tr": "Aşkale'deki erkekler Aralık 1943'te serbest bırakıldı; kalan borçları silen kanun Mart 1944'te çıktı. Türkiye sayfası ve Mart 1944 bölümü de böyle söyler."
+  },
+  {
+   "chapter": "1940-10",
+   "file": "data/months/1940-10.json",
+   "field": "tr.sections",
+   "before": "Franco'nun eniştesi olan",
+   "after": "Franco'nun bacanağı olan",
+   "reason": "Serrano Suñer was married to the sister of Franco's wife, which in Turkish makes him Franco's 'bacanak', not his 'enişte'.",
+   "reason_tr": "Serrano Suñer, Franco'nun eşinin kız kardeşiyle evliydi; bu yüzden Franco'nun eniştesi değil, bacanağıydı."
+  },
+  {
+   "chapter": "prologue",
+   "file": "data/months/prologue.json",
+   "field": "en.sections",
+   "before": "A popular story holds that in 1932 Atatürk foretold the coming war to the visiting American general Douglas MacArthur; it is often repeated in Turkey, but its documentation is disputed and it should be treated with caution.",
+   "after": "A popular story holds that in 1932 Atatürk foretold the coming war in detail to the visiting American general Douglas MacArthur. It is often repeated in Turkey, but the text first appeared in print only in 1951 and no record from 1932 supports it, so it is best treated as a legend.",
+   "reason": "The MacArthur story first appeared in print only in 1951 and no record from 1932 supports it; the profile of Atatürk sets out the evidence.",
+   "reason_tr": "MacArthur hikâyesi ilk kez ancak 1951'de yayımlandı ve 1932'den hiçbir kayıt onu desteklemiyor; Atatürk profili kanıtları ayrıntılı olarak verir."
+  },
+  {
+   "chapter": "prologue",
+   "file": "data/months/prologue.json",
+   "field": "tr.sections",
+   "before": "Yaygın bir anlatıya göre Atatürk 1932'de Türkiye'yi ziyaret eden Amerikalı general Douglas MacArthur'a yaklaşan savaşı önceden haber vermişti; bu hikâye Türkiye'de sık sık tekrarlanır, ancak belgelere dayanıp dayanmadığı tartışmalıdır ve temkinle ele alınmalıdır.",
+   "after": "Yaygın bir anlatıya göre Atatürk 1932'de Türkiye'yi ziyaret eden Amerikalı general Douglas MacArthur'a yaklaşan savaşı ayrıntılarıyla önceden haber vermişti. Bu hikâye Türkiye'de sık sık tekrarlanır; ancak metin ilk kez ancak 1951'de yayımlandı ve 1932'den hiçbir kayıt onu desteklemiyor, bu yüzden bir efsane olarak görülmesi daha doğrudur.",
+   "reason": "The MacArthur story first appeared in print only in 1951 and no record from 1932 supports it; the profile of Atatürk sets out the evidence.",
+   "reason_tr": "MacArthur hikâyesi ilk kez ancak 1951'de yayımlandı ve 1932'den hiçbir kayıt onu desteklemiyor; Atatürk profili kanıtları ayrıntılı olarak verir."
+  }
+ ],
+ "notes": [
+  "The December 1943 release of the Aşkale men follows the scholarship already used on the Turkey page and in the March 1944 chapter (Aktar, Bali); a deportee's published camp diary (Konstanti N. Kürkçüoğlu) runs from January to December 1943. The law of 15 March 1944 that cancelled the remaining debts, and the figures of about 1,229 men sent to Aşkale and 21 deaths, were confirmed online (bianet.org); the exact release date was not."
+ ]
+}
