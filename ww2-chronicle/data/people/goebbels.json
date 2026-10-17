@@ -1,0 +1,739 @@
+{
+  "id": "goebbels",
+  "featured": false,
+  "camp": "axis",
+  "born": "1897-10-29",
+  "died": "1945-05-01",
+  "months": [
+    "prologue",
+    "1941-06",
+    "1941-09",
+    "1941-10",
+    "1941-12",
+    "1942-03",
+    "1943-02",
+    "1943-04",
+    "1943-11",
+    "1944-07",
+    "1944-10",
+    "1945-04",
+    "1945-05"
+  ],
+  "sources": [
+    {
+      "id": "goebbels-01",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Goebbels: A Biography",
+      "publisher": "Random House",
+      "year": "2015",
+      "url": "",
+      "note": "Standard biography based on the complete diaries (German edition: Joseph Goebbels. Biographie, Siedler, 2010).",
+      "checked": false
+    },
+    {
+      "id": "goebbels-02",
+      "type": "book",
+      "author": "Ralf Georg Reuth",
+      "title": "Goebbels",
+      "publisher": "Harcourt Brace",
+      "year": "1993",
+      "url": "",
+      "note": "Biography (German edition: Piper, 1990); early life, the Berlin years, the propaganda ministry.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-03",
+      "type": "book",
+      "author": "Toby Thacker",
+      "title": "Joseph Goebbels: Life and Death",
+      "publisher": "Palgrave Macmillan",
+      "year": "2009",
+      "url": "",
+      "note": "Biography stressing Goebbels's ideological commitment and his antisemitism.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-04",
+      "type": "book",
+      "author": "Ian Kershaw",
+      "title": "The 'Hitler Myth': Image and Reality in the Third Reich",
+      "publisher": "Oxford University Press",
+      "year": "1987",
+      "url": "",
+      "note": "Propaganda, public opinion and the Führer cult.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-05",
+      "type": "document",
+      "author": "Joseph Goebbels (trans. Randall Bytwerk)",
+      "title": "Why Do We Want to Join the Reichstag? (‘Was wollen wir im Reichstag?’, 30 April 1928)",
+      "publisher": "German Propaganda Archive, Calvin University",
+      "year": "1928",
+      "url": "https://research.calvin.edu/german-propaganda-archive/angrif06.htm",
+      "note": "English translation of the article, from his collection Der Angriff. Aufsätze aus der Kampfzeit (1935).",
+      "checked": true
+    },
+    {
+      "id": "goebbels-06",
+      "type": "web",
+      "author": "Friedrich-Naumann-Stiftung für die Freiheit",
+      "title": "10. Mai 1933: Bücherverbrennungen in Deutschland",
+      "publisher": "freiheit.org",
+      "year": "",
+      "url": "https://www.freiheit.org/de/deutschland/10-mai-1933-buecherverbrennungen-deutschland",
+      "note": "Quotes Goebbels's words about the end of the 'Zeitalter eines überspitzten jüdischen Intellektualismus'; scale of the burnings.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-07",
+      "type": "document",
+      "author": "Louis P. Lochner (Associated Press)",
+      "title": "Die Bücherverbrennung: Berichterstattung von Louis P. Lochner, Leiter des Büros der Associated Press (10. Mai 1933)",
+      "publisher": "German History in Documents and Images",
+      "year": "1933",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/die-buecherverbrennung-berichterstattung-von-louis-p-lochner-leiter-des-bueros-der-associated-press-10-mai-1933.pdf",
+      "note": "Eyewitness report: about 20,000 books burned in Berlin, by authors including Heinrich Mann, Kästner, Tucholsky, Freud and Marx.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-08",
+      "type": "speech",
+      "author": "Joseph Goebbels",
+      "title": "„Totaler Krieg“ – Auszug aus Goebbels' Rede im Berliner Sportpalast (18. Februar 1943)",
+      "publisher": "German History in Documents and Images",
+      "year": "1943",
+      "url": "https://germanhistorydocs.org/de/deutschland-nationalsozialismus-1933-1945/totaler-krieg-auszug-aus-goebbels-rede-im-berliner-sportpalast-18-februar-1943.pdf",
+      "note": "German text of the passage with the questions to the audience, from the printed version of the speech.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-09",
+      "type": "web",
+      "author": "Deutsches Historisches Museum (LeMO)",
+      "title": "Totaler Krieg",
+      "publisher": "Lebendiges Museum Online",
+      "year": "",
+      "url": "https://www.dhm.de/lemo/kapitel/der-zweite-weltkrieg/kriegsverlauf/totaler-krieg",
+      "note": "Context of the Sportpalast speech after the defeat at Stalingrad; the hand-picked audience.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-10",
+      "type": "archive",
+      "author": "Deutsches Historisches Museum (LeMO)",
+      "title": "Broschüre: „Nun, Volk, steh auf und Sturm brich los“, 1943",
+      "publisher": "Lebendiges Museum Online",
+      "year": "1943",
+      "url": "https://www.dhm.de/lemo/bestand/objekt/broschuere-nun-volk-steh-auf-und-sturm-brich-los-1943",
+      "note": "Pamphlet edition of the speech, titled after its closing line adapted from Theodor Körner.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-11",
+      "type": "article",
+      "author": "Der Tagesspiegel",
+      "title": "Buch über Goebbels' Sportpalastrede: Aufstachelung zum Völkermord",
+      "publisher": "Der Tagesspiegel",
+      "year": "",
+      "url": "https://www.tagesspiegel.de/kultur/buch-uber-goebbels-sportpalastrede-aufstachelung-zum-volkermord-9671597.html",
+      "note": "Review of a study of the speech; the question 'Wollt ihr den totalen Krieg?' and the audience's response.",
+      "checked": true
+    },
+    {
+      "id": "goebbels-12",
+      "type": "memoir",
+      "author": "Joseph Goebbels (ed. and trans. Louis P. Lochner)",
+      "title": "The Goebbels Diaries, 1942–1943",
+      "publisher": "Doubleday",
+      "year": "1948",
+      "url": "",
+      "note": "First English edition of the surviving diary fragments; entry of 27 March 1942.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-13",
+      "type": "memoir",
+      "author": "Joseph Goebbels (ed. Elke Fröhlich)",
+      "title": "Die Tagebücher von Joseph Goebbels",
+      "publisher": "K. G. Saur",
+      "year": "1993–2008",
+      "url": "",
+      "note": "Complete scholarly edition by the Institute for Contemporary History, Munich, based on the glass plates found in Moscow.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-14",
+      "type": "book",
+      "author": "Peter Longerich",
+      "title": "Die Sportpalast-Rede 1943",
+      "publisher": "Siedler",
+      "year": "2023",
+      "url": "",
+      "note": "Annotated text of the 'total war' speech with commentary.",
+      "checked": false
+    },
+    {
+      "id": "goebbels-15",
+      "type": "web",
+      "author": "wissen.de",
+      "title": "Goebbels, Joseph (lexicon entry)",
+      "publisher": "wissen.de",
+      "year": "",
+      "url": "https://www.wissen.de/lexikon/goebbels-joseph",
+      "note": "Gives the German wording of the 30 April 1928 passage ('Wir kommen als Feinde…'); it places the article in the Völkischer Beobachter, whereas the Calvin edition places it in Der Angriff.",
+      "checked": true
+    }
+  ],
+  "en": {
+    "name": "Joseph Goebbels",
+    "fullName": "Paul Joseph Goebbels",
+    "role": "Reich Minister for Public Enlightenment and Propaganda, 1933–1945; Gauleiter of Berlin; Reich Chancellor for one day after Hitler's death",
+    "nation": "Germany",
+    "bornPlace": "Rheydt, Rhine Province, Germany",
+    "diedPlace": "Berlin, Germany",
+    "deathNote": "Took his own life with his wife, Magda, in Berlin after they had murdered their six children.",
+    "summary": "Joseph Goebbels was Hitler's propaganda minister from 1933 to the end and one of his most devoted followers. A failed writer with a doctorate in literature, he built up the Nazi party in Berlin and then controlled Germany's press, radio, film and culture, turning hatred of the Jews into an everyday message. He staged the book burnings of 1933, set off the November pogrom of 1938 and pressed for the deportation of Berlin's Jews. After Stalingrad he called for ‘total war’; in May 1945, in Hitler's bunker, he and his wife murdered their six children and then killed themselves.",
+    "facts": [
+      [
+        "Reich Minister for Public Enlightenment and Propaganda",
+        "March 1933 – April 1945"
+      ],
+      [
+        "Gauleiter of Berlin",
+        "1926–1945"
+      ],
+      [
+        "Reich Plenipotentiary for Total War",
+        "From 25 July 1944"
+      ],
+      [
+        "Reich Chancellor",
+        "30 April – 1 May 1945"
+      ],
+      [
+        "Education",
+        "Doctorate in German literature, University of Heidelberg, 1921"
+      ],
+      [
+        "Party",
+        "Joined the Nazi movement in 1924"
+      ],
+      [
+        "Married",
+        "Magda Quandt, 1931"
+      ],
+      [
+        "Children",
+        "Helga, Hilde, Helmut, Holde, Hedda and Heide"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A clever, lonely young man",
+        "paragraphs": [
+          "Paul Joseph Goebbels was born on 29 October 1897 in Rheydt, a textile town in the Rhineland, into a devout Catholic family of modest means; his father was a clerk in a factory. He had a deformed right foot and walked with a limp all his life. The army rejected him in the First World War, a humiliation for a young man of a generation that measured men by their war service. He was a gifted pupil, and with the help of Catholic scholarships he studied literature, history and philosophy at several universities. In 1921 the University of Heidelberg awarded him a doctorate for a thesis on a minor Romantic playwright.",
+          "He wanted to be a writer, but publishers turned down his novel and his plays, and newspapers turned down his articles. He worked briefly in a bank in Cologne and was often unemployed. From 1923 he kept a diary, which he continued almost to the day of his death. In it he recorded his despair, his longing for a faith and a leader, and a growing hatred of Jews, whom he blamed both for the modern world he disliked and for his own failures."
+        ]
+      },
+      {
+        "heading": "The battle for Berlin, 1924–1933",
+        "paragraphs": [
+          "In 1924 Goebbels joined the völkisch (racial-nationalist) movement and soon the re-founded Nazi Party. He first worked for Gregor Strasser, a leader of the party's more ‘socialist’ northern wing, and criticised Hitler. In 1926 Hitler won him over, and Goebbels turned his gift for devotion to the leader. In November 1926 Hitler made him Gauleiter, regional party leader, of Berlin, where the party was small and quarrelsome.",
+          "Goebbels set out to conquer the ‘Red’ capital by provocation. He sent marches into working-class districts, started brawls with Communists and turned them into headlines. In 1927 he founded his own paper, Der Angriff (‘The Attack’). When the young SA man Horst Wessel was shot by a Communist in 1930, Goebbels made him a martyr and his song the party's anthem. Elected to the Reichstag in 1928, he made no secret of his contempt for democracy. In 1930 Hitler put him in charge of party propaganda, and he ran the great election campaigns of 1932 with films, loudspeaker vans, mass rallies and Hitler's flights across Germany.",
+          "In December 1931 he married Magda Quandt, the divorced wife of a wealthy industrialist; Hitler was a witness at the wedding. Their home became one of the party leader's favourite haunts, and over the next nine years the couple had six children, all given names beginning with H."
+        ]
+      },
+      {
+        "heading": "Minister of propaganda, 1933–1939",
+        "paragraphs": [
+          "On 13 March 1933, six weeks after Hitler came to power, Goebbels became head of a new Reich Ministry for Public Enlightenment and Propaganda. Its task was to bring public life into line with the regime. Through the Reich Chamber of Culture, set up in September 1933, anyone who wanted to work as a writer, journalist, musician, actor or painter had to be a member, and Jews and political opponents were shut out. Newspapers received daily instructions from his ministry. He promoted a cheap radio set, the ‘people's receiver’, so that Hitler's speeches could reach every home, and he took control of the film industry, preferring entertainment with a message to crude propaganda.",
+          "He was also a driving force in the persecution of the Jews. He helped to organise the nationwide boycott of Jewish shops on 1 April 1933. On the night of 10 May 1933 he spoke on the Opernplatz in Berlin, where students burned some 20,000 books by Jewish, left-wing and liberal authors such as Heinrich Mann, Erich Kästner, Sigmund Freud and Karl Marx. As Gauleiter he pressed constantly for new measures against the Jews of the capital.",
+          "On the evening of 9 November 1938, at a gathering of party veterans in Munich, Goebbels learned that the German diplomat Ernst vom Rath had died. Vom Rath had been shot in Paris by Herschel Grynszpan, a seventeen-year-old Jew of Polish nationality. After talking with Hitler, Goebbels made an inflammatory speech, which party and SA leaders understood as an order to strike. His diary records that Hitler decided to let the ‘demonstrations’ go on and to hold back the police. In the pogrom that followed, later called Kristallnacht, the ‘Night of Broken Glass’, synagogues across Germany and Austria were burned, thousands of Jewish shops and homes were wrecked, at least 91 Jews were murdered and some 30,000 Jewish men were sent to concentration camps.",
+          "His private life caused scandal too. His affair with the Czech actress Lída Baarová brought his marriage close to divorce in 1938, until Hitler ordered him to end it. Some historians think that his zeal in November 1938 was partly an attempt to win back Hitler's favour."
+        ]
+      },
+      {
+        "heading": "Propaganda at war, 1939–1942",
+        "paragraphs": [
+          "During the war his ministry controlled what Germans heard and saw: newsreels of the victories of 1939–1941, radio bulletins announced with fanfares, and feature films. Some of the films were instruments of hatred, such as Jud Süß (1940), seen by millions, and the pseudo-documentary The Eternal Jew (1940), which compared Jews to rats. From 1940 Goebbels wrote a weekly leading article for the new paper Das Reich, which was also read out on the radio.",
+          "The invasion of the Soviet Union in June 1941 was presented as a crusade against ‘Jewish Bolshevism’. Goebbels pressed for the yellow star that Jews in the Reich were forced to wear from September 1941, and for the deportation of Berlin's Jews, which began in October 1941. In an article of November 1941 he wrote that the Jews were now undergoing a gradual process of annihilation and that pity was out of place. His diary entry of 27 March 1942, on the deportations from the Lublin district to the extermination camp of Bełżec, leaves no doubt about what he knew.",
+          "As the war turned, so did his tone. In December 1941, with the army freezing before Moscow, he launched a nationwide collection of furs and winter clothing for the soldiers — an admission that the army had not been prepared for a winter war."
+        ]
+      },
+      {
+        "heading": "Total war, 1943–1944",
+        "paragraphs": [
+          "The defeat at Stalingrad gave Goebbels his greatest stage. On 18 February 1943, in the Berlin Sportpalast, before a hand-picked audience, he spoke for nearly two hours under a banner reading ‘Total war — shortest war’. He blamed the Jews for the war, presented Germany as Europe's shield against Bolshevism and put ten questions to the crowd, each answered with roars of ‘Yes!’. The best known was ‘Do you want total war?’. At one point the recording catches him beginning the word ‘extermination’ when speaking of the Jews, then correcting himself to ‘elimination’. He ended with a line adapted from a patriotic poem of 1813 by Theodor Körner: ‘Now, people, rise up, and let the storm break loose!’",
+          "The speech was aimed at Hitler as much as at the public, for Goebbels hoped to take charge of the home front. Hitler gave him little at first, and the measures of early 1943 — closing luxury shops, bars and restaurants, and registering women for war work — fell short of what Goebbels wanted.",
+          "In Berlin, Goebbels the Gauleiter pressed for the last Jews to be removed. On 27 February 1943 the SS and the Gestapo seized thousands of Jews at their workplaces in the so-called Factory Action, and most were deported to Auschwitz within days. When non-Jewish wives gathered in the Rosenstrasse to demand the release of their husbands held there, the men were set free. By the summer Goebbels claimed that Berlin was ‘free of Jews’, although some thousands survived in hiding. More than 50,000 Berlin Jews were deported during the war, and most of them were murdered.",
+          "Goebbels also made propaganda out of the discovery of the Katyn graves in April 1943, using the Soviet massacre of Polish officers to try to split the Allies, and out of the Allied bombing of German cities, which he called ‘terror raids’. After the attempt on Hitler's life on 20 July 1944 he helped to crush the coup in Berlin: he put Major Otto Ernst Remer, the commander of the guard battalion, on the telephone to Hitler, and Remer turned his troops against the conspirators. Five days later Hitler appointed Goebbels Reich Plenipotentiary for Total War, with powers to comb the civilian economy for soldiers and workers."
+        ]
+      },
+      {
+        "heading": "The end in the bunker, 1945",
+        "paragraphs": [
+          "In the last months his propaganda promised miracle weapons and a turn of fortune, publicised Soviet atrocities to stiffen resistance, and poured scarce resources into Kolberg, a colour film about a Prussian town's stand against Napoleon. As defence commissioner for Berlin he prepared the city for a last battle. On 22 April 1945 he moved into Hitler's bunker with his wife and children.",
+          "In his political testament of 29 April, Hitler appointed Goebbels Reich Chancellor. After Hitler's suicide on 30 April, Goebbels sent General Hans Krebs to the Soviet commanders to seek a ceasefire; they demanded unconditional surrender, and he refused. On the evening of 1 May 1945 the six children — Helga, aged twelve, Hilde, Helmut, Holde, Hedda and Heide, aged four — were given morphine to make them sleep and then poisoned with cyanide. Magda Goebbels took part in the killing, helped by an SS dentist and probably by Hitler's surgeon; exactly who did what is disputed. Joseph and Magda Goebbels then killed themselves. Soviet troops found their partly burned bodies the next day."
+        ]
+      },
+      {
+        "heading": "The diaries",
+        "paragraphs": [
+          "Goebbels's diaries are one of the most important sources for the history of Nazi Germany. He wrote them for posterity: in 1936 he sold the rights to publish them after his death to the party's publishing house. From July 1941 he dictated them to a stenographer, and in 1944–1945 he had them copied onto glass plates for safekeeping. Parts were found in the ruins of Berlin and published in English in 1948; the plates turned up in a Moscow archive in 1992, and a complete scholarly edition of some thirty volumes was then published by Munich's Institute for Contemporary History. They must be read with care, for they show the world as Goebbels wanted to see it and as he wanted to be remembered."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1926-11",
+        "month": "prologue",
+        "text": "Hitler appoints him Gauleiter (regional party leader) of Berlin."
+      },
+      {
+        "date": "1933-03-13",
+        "month": "prologue",
+        "text": "Becomes Reich Minister for Public Enlightenment and Propaganda."
+      },
+      {
+        "date": "1933-05-10",
+        "month": "prologue",
+        "text": "Speaks on Berlin's Opernplatz at the burning of books by Jewish and other ‘un-German’ authors."
+      },
+      {
+        "date": "1938-11-09",
+        "month": "prologue",
+        "text": "His speech to party leaders in Munich sets off the nationwide pogrom later called Kristallnacht."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Reads out on German radio Hitler's proclamation announcing the invasion of the Soviet Union."
+      },
+      {
+        "date": "1941-09-19",
+        "month": "1941-09",
+        "text": "Jews in the Reich are forced to wear the yellow star, a measure Goebbels had pressed for."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "The first deportation train leaves Berlin for the Łódź ghetto, after Goebbels has pressed for the removal of the city's Jews."
+      },
+      {
+        "date": "1941-12-20",
+        "month": "1941-12",
+        "text": "Appeals to the public for furs and winter clothing for the soldiers on the Eastern Front."
+      },
+      {
+        "date": "1942-03-27",
+        "month": "1942-03",
+        "text": "Writes in his diary of the ‘barbaric’ procedure used against the Jews deported from the Lublin district."
+      },
+      {
+        "date": "1943-02-18",
+        "month": "1943-02",
+        "text": "Calls for ‘total war’ in the Berlin Sportpalast."
+      },
+      {
+        "date": "1943-02-27",
+        "month": "1943-02",
+        "text": "The ‘Factory Action’ in Berlin: thousands of Jews are seized at work and deported to Auschwitz."
+      },
+      {
+        "date": "1943-04-13",
+        "month": "1943-04",
+        "text": "German radio announces the discovery of the Katyn graves, opening a propaganda campaign run by Goebbels."
+      },
+      {
+        "date": "1944-07-25",
+        "month": "1944-07",
+        "text": "Appointed Reich Plenipotentiary for Total War, five days after helping to crush the 20 July coup in Berlin."
+      },
+      {
+        "date": "1945-04-30",
+        "month": "1945-04",
+        "text": "Becomes Reich Chancellor under Hitler's testament when Hitler kills himself."
+      },
+      {
+        "date": "1945-05-01",
+        "month": "1945-05",
+        "text": "The six Goebbels children are murdered in the bunker; Joseph and Magda Goebbels then kill themselves."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "We do not come as friends, nor as neutrals. We come as enemies! As the wolf breaks into the flock of sheep, so we come.",
+        "original": "Wir kommen nicht als Freunde, auch nicht als Neutrale. Wir kommen als Feinde! Wie der Wolf in die Schafherde einbricht, so kommen wir.",
+        "date": "1928-04-30",
+        "context": "Article ‘What do we want in the Reichstag?’, written before the Reichstag election of May 1928 and later reprinted in his collection of articles from Der Angriff, the Berlin party paper he edited (translation).",
+        "sourceIds": [
+          "goebbels-05",
+          "goebbels-15"
+        ]
+      },
+      {
+        "text": "The age of an extreme Jewish intellectualism is now at an end.",
+        "original": "Das Zeitalter eines überspitzten jüdischen Intellektualismus ist nun zu Ende.",
+        "date": "1933-05-10",
+        "context": "Speech at the burning of books on the Opernplatz in Berlin, on the night of 10 May 1933 (translation).",
+        "sourceIds": [
+          "goebbels-06"
+        ]
+      },
+      {
+        "text": "Beginning with Lublin, the Jews in the General Government are now being evacuated eastward. The procedure is a pretty barbaric one and not to be described here more definitely. Not much will remain of the Jews.",
+        "original": "",
+        "date": "1942-03-27",
+        "context": "Diary entry on the deportations from the Lublin district to the Bełżec extermination camp, where the deportees were murdered on arrival (translation by Louis P. Lochner, 1948).",
+        "sourceIds": [
+          "goebbels-12",
+          "goebbels-13"
+        ]
+      },
+      {
+        "text": "Do you want total war?",
+        "original": "Wollt ihr den totalen Krieg?",
+        "date": "1943-02-18",
+        "context": "One of ten questions he put to a hand-picked audience in the Berlin Sportpalast after the defeat at Stalingrad; the speech was broadcast across Germany (translation).",
+        "sourceIds": [
+          "goebbels-08",
+          "goebbels-11",
+          "goebbels-09"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "How effective was Goebbels's propaganda?",
+        "positions": [
+          "Goebbels himself, and many early post-war accounts, saw propaganda as an almost all-powerful tool that had turned Germans into followers of Hitler.",
+          "Historians such as Ian Kershaw, using the regime's secret reports on public opinion, argue that propaganda succeeded mainly when it reinforced existing beliefs — nationalism, anti-communism, faith in Hitler — and failed when it contradicted people's experience, as after Stalingrad or under the bombs. Terror, the regime's early successes and, later, fear of defeat and revenge mattered at least as much."
+        ]
+      },
+      {
+        "question": "Did Goebbels start the November pogrom of 1938 on his own?",
+        "positions": [
+          "Some accounts, drawing among other things on the post-war statements of other Nazi leaders, blamed Goebbels alone and described him as acting on his own initiative to win back Hitler's favour after the Baarová affair.",
+          "Most historians now conclude from Goebbels's own diary that he acted with Hitler's approval: Hitler decided that the ‘demonstrations’ should go on and the police be held back. Goebbels was the driving force; Hitler took the decision and kept his distance in public."
+        ]
+      },
+      {
+        "question": "How far can the diaries be trusted?",
+        "positions": [
+          "They are an unmatched source on the inner life of the regime and on what its leaders knew — for example about the murder of the Jews.",
+          "Goebbels wrote them for publication and for posterity. They inflate his own role, flatter Hitler and record what he wanted to believe, so historians use them alongside other sources rather than as a plain record of events."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Longerich",
+        "work": "Goebbels: A Biography (2015; German edition 2010)",
+        "point": "Drawing on the complete diaries, portrays a man with a narcissistic craving for recognition, above all from Hitler. Goebbels's real power was smaller than his reputation: Hitler took the key decisions, and rivals such as Himmler, Bormann and the Reich press chief, Otto Dietrich, limited his reach."
+      },
+      {
+        "historian": "Ralf Georg Reuth",
+        "work": "Goebbels (1990; English edition 1993)",
+        "point": "Traces how a frustrated Catholic intellectual found in Hitler a substitute for religious faith, and how radical antisemitism became the core of his politics and his propaganda."
+      },
+      {
+        "historian": "Toby Thacker",
+        "work": "Joseph Goebbels: Life and Death (2009)",
+        "point": "Argues that Goebbels was not a cynical manipulator who believed in nothing, but a convinced National Socialist whose hatred of the Jews was sincere and constant, and who played an active part in the escalation of anti-Jewish policy."
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The 'Hitler Myth': Image and Reality in the Third Reich (1987)",
+        "point": "Using secret reports on public opinion, shows that propaganda worked best when it built on existing attitudes. Goebbels himself regarded the creation of the ‘Führer myth’ as his greatest achievement, and the myth outlasted Germans' faith in the party and in the war."
+      }
+    ],
+    "legacy": [
+      "Goebbels became the model of the modern propagandist: in many languages his name is used for anyone who manipulates the public with lies. Historians stress that he was more than a manipulator. He was a fanatical antisemite and a perpetrator, who pushed for the persecution and deportation of the Jews and made hatred part of everyday life.",
+      "His methods — mass rallies, radio and film, the cult of the leader, slogans repeated endlessly and the invention of enemies — are studied in schools and universities as a warning. Several films made under his control, such as Jud Süß, may still be shown in Germany only with an educational introduction and discussion. The ‘total war’ speech is one of the most-studied documents of the Nazi era.",
+      "The image of the family in the bunker — six children killed by their own parents — has made the Goebbelses a symbol of a fanaticism that preferred death for everyone to life after defeat. In a farewell letter to her elder son, Harald Quandt, who survived the war as a prisoner, Magda Goebbels wrote that the world after Hitler and National Socialism would not be worth living in."
+    ],
+    "didYouKnow": [
+      "His doctoral supervisor at Heidelberg, Max von Waldberg, was a literary scholar of Jewish descent.",
+      "His autobiographical novel Michael, turned down by publishers in the 1920s, was printed in 1929 by the Nazi party's own publishing house.",
+      "The cheap ‘people's receiver’ radio, the VE 301, took its number from 30 January 1933 (30.1), the day Hitler became chancellor.",
+      "He was Reich Chancellor for a single day, from Hitler's death on 30 April 1945 to his own on 1 May."
+    ]
+  },
+  "tr": {
+    "name": "Joseph Goebbels",
+    "fullName": "Paul Joseph Goebbels",
+    "role": "Halkı Aydınlatma ve Propaganda Bakanı (1933–1945); Berlin Gauleiter'i; Hitler'in ölümünden sonra bir günlüğüne Reich Şansölyesi",
+    "nation": "Almanya",
+    "bornPlace": "Rheydt, Ren Eyaleti, Almanya",
+    "diedPlace": "Berlin, Almanya",
+    "deathNote": "Altı çocuklarını öldürdükten sonra eşi Magda ile birlikte Berlin'de canına kıydı.",
+    "summary": "Joseph Goebbels, 1933'ten sonuna kadar Hitler'in propaganda bakanı ve en sadık takipçilerinden biriydi. Edebiyat doktorası olan başarısız bir yazar olarak Nazi Partisi'ni Berlin'de büyüttü; ardından Almanya'nın basınını, radyosunu, sinemasını ve kültür hayatını denetimine alarak Yahudi düşmanlığını gündelik bir mesaja dönüştürdü. 1933 kitap yakmalarını sahneledi, 1938 Kasım pogromunu başlattı ve Berlin Yahudilerinin sürgün edilmesi için baskı yaptı. Stalingrad'dan sonra “topyekûn savaş” çağrısında bulundu; Mayıs 1945'te Hitler'in sığınağında eşiyle birlikte altı çocuğunu öldürdü, ardından ikisi de canına kıydı.",
+    "facts": [
+      [
+        "Halkı Aydınlatma ve Propaganda Bakanı",
+        "Mart 1933 – Nisan 1945"
+      ],
+      [
+        "Berlin Gauleiter'i",
+        "1926–1945"
+      ],
+      [
+        "Topyekûn Savaş İçin Reich Tam Yetkilisi",
+        "25 Temmuz 1944'ten itibaren"
+      ],
+      [
+        "Reich Şansölyesi",
+        "30 Nisan – 1 Mayıs 1945"
+      ],
+      [
+        "Eğitimi",
+        "Alman edebiyatı doktorası, Heidelberg Üniversitesi, 1921"
+      ],
+      [
+        "Partisi",
+        "1924'te Nazi hareketine katıldı"
+      ],
+      [
+        "Eşi",
+        "Magda Quandt, 1931"
+      ],
+      [
+        "Çocukları",
+        "Helga, Hilde, Helmut, Holde, Hedda ve Heide"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Zeki ve yalnız bir genç",
+        "paragraphs": [
+          "Paul Joseph Goebbels 29 Ekim 1897'de, Ren bölgesinde bir tekstil kasabası olan Rheydt'te, dindar ve mütevazı bir Katolik ailenin çocuğu olarak doğdu; babası bir fabrikada kâtipti. Sağ ayağı sakattı ve ömrü boyunca topalladı. Birinci Dünya Savaşı'nda ordu onu askere almadı; erkekleri savaştaki hizmetleriyle ölçen bir kuşağın genci için bu bir aşağılanmaydı. Parlak bir öğrenciydi; Katolik bursları sayesinde birçok üniversitede edebiyat, tarih ve felsefe okudu. 1921'de Heidelberg Üniversitesi, Romantik dönemin az tanınan bir oyun yazarı hakkındaki teziyle ona doktora unvanı verdi.",
+          "Yazar olmak istiyordu; ama yayınevleri romanını ve oyunlarını, gazeteler de yazılarını geri çevirdi. Kısa bir süre Köln'de bir bankada çalıştı ve sık sık işsiz kaldı. 1923'ten itibaren, neredeyse ölümüne kadar sürdüreceği bir günlük tuttu. Günlüğüne umutsuzluğunu, bir inanca ve bir öndere duyduğu özlemi ve hem hoşlanmadığı modern dünyadan hem de kendi başarısızlıklarından sorumlu tuttuğu Yahudilere karşı giderek büyüyen nefretini yazdı."
+        ]
+      },
+      {
+        "heading": "Berlin için mücadele, 1924–1933",
+        "paragraphs": [
+          "Goebbels 1924'te völkisch (ırkçı-milliyetçi) harekete, kısa süre sonra da yeniden kurulan Nazi Partisi'ne katıldı. Önce partinin daha “sosyalist” kuzey kanadının önderlerinden Gregor Strasser için çalıştı ve Hitler'i eleştirdi. 1926'da Hitler onu kendi tarafına çekti; Goebbels de bağlanma yeteneğini önderine yöneltti. Kasım 1926'da Hitler onu, partinin küçük ve iç çekişmelerle dolu olduğu Berlin'in Gauleiter'i, yani bölge parti lideri yaptı.",
+          "Goebbels “kızıl” başkenti kışkırtma yoluyla fethetmeye girişti. İşçi mahallelerine yürüyüşler düzenledi, komünistlerle kavgalar çıkardı ve bunları gazete manşetlerine taşıdı. 1927'de kendi gazetesi Der Angriff'i (“Saldırı”) kurdu. Genç SA üyesi Horst Wessel 1930'da bir komünist tarafından vurulunca Goebbels onu bir şehide, yazdığı şarkıyı da partinin marşına dönüştürdü. 1928'de Reichstag'a seçildi ve demokrasiyi küçümsediğini hiç gizlemedi. 1930'da Hitler onu parti propagandasının başına getirdi; Goebbels 1932'nin büyük seçim kampanyalarını filmlerle, hoparlörlü araçlarla, kitlesel mitinglerle ve Hitler'in Almanya'yı uçakla dolaştığı turlarla yönetti.",
+          "Aralık 1931'de zengin bir sanayicinin boşandığı eşi Magda Quandt ile evlendi; nikâh şahitlerinden biri Hitler'di. Evleri, parti liderinin en sevdiği uğrak yerlerinden biri oldu; çift sonraki dokuz yıl içinde, hepsinin adı H harfiyle başlayan altı çocuk sahibi oldu."
+        ]
+      },
+      {
+        "heading": "Propaganda bakanı, 1933–1939",
+        "paragraphs": [
+          "Hitler'in iktidara gelişinden altı hafta sonra, 13 Mart 1933'te Goebbels yeni kurulan Halkı Aydınlatma ve Propaganda Bakanlığı'nın başına geçti. Bakanlığın görevi, kamusal hayatı rejimle uyumlu hâle getirmekti. Eylül 1933'te kurulan Reich Kültür Odası'na yazar, gazeteci, müzisyen, oyuncu ya da ressam olarak çalışmak isteyen herkesin üye olması gerekiyordu; Yahudiler ve siyasi muhalifler dışarıda bırakıldı. Gazeteler her gün bakanlıktan talimat alıyordu. Goebbels, Hitler'in konuşmalarının her eve ulaşması için “halk radyosu” denen ucuz bir radyo alıcısını yaygınlaştırdı ve sinema endüstrisini denetimine aldı; kaba propaganda yerine mesaj taşıyan eğlence filmlerini tercih ediyordu.",
+          "Yahudilere yönelik zulmün de itici güçlerinden biriydi. 1 Nisan 1933'te Yahudi dükkânlarına karşı düzenlenen ülke çapındaki boykotun örgütlenmesine yardım etti. 10 Mayıs 1933 gecesi Berlin'deki Opernplatz'da konuştu; orada öğrenciler Heinrich Mann, Erich Kästner, Sigmund Freud ve Karl Marx gibi Yahudi, solcu ve liberal yazarların yaklaşık 20.000 kitabını yaktı. Gauleiter olarak başkentin Yahudilerine karşı durmadan yeni önlemler alınması için bastırdı.",
+          "9 Kasım 1938 akşamı Münih'te parti emektarlarının bir toplantısındayken Goebbels, Alman diplomat Ernst vom Rath'ın öldüğünü öğrendi. Vom Rath, Paris'te Polonya uyruklu on yedi yaşındaki Yahudi genç Herschel Grynszpan tarafından vurulmuştu. Goebbels Hitler'le konuştuktan sonra kışkırtıcı bir konuşma yaptı; parti ve SA liderleri bunu saldırı emri olarak anladı. Günlüğü, Hitler'in “gösterilerin” sürmesine ve polisin geri çekilmesine karar verdiğini kaydeder. Sonradan Kristal Gece (Kristallnacht) adı verilen pogromda Almanya'nın ve Avusturya'nın dört bir yanında sinagoglar yakıldı, binlerce Yahudi dükkânı ve evi tahrip edildi, en az 91 Yahudi öldürüldü ve yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderildi.",
+          "Özel hayatı da skandallara yol açtı. Çek aktris Lída Baarová ile yaşadığı ilişki 1938'de evliliğini boşanmanın eşiğine getirdi; sonunda Hitler ilişkiyi bitirmesini emretti. Bazı tarihçiler, Goebbels'in Kasım 1938'deki gayretinin kısmen Hitler'in gözüne yeniden girme çabası olduğunu düşünür."
+        ]
+      },
+      {
+        "heading": "Savaşta propaganda, 1939–1942",
+        "paragraphs": [
+          "Savaş sırasında bakanlığı, Almanların neyi duyup neyi göreceğini denetledi: 1939-1941 zaferlerini gösteren haber filmleri, fanfarlarla duyurulan radyo bültenleri ve uzun metrajlı filmler. Bu filmlerin bazıları birer nefret aracıydı: Milyonlarca kişinin izlediği Jud Süß (1940) ve Yahudileri farelere benzeten sahte belgesel Ebedî Yahudi (Der ewige Jude, 1940) bunların başında gelir. Goebbels 1940'tan itibaren yeni çıkan Das Reich gazetesine haftalık başyazılar yazdı; bu yazılar radyoda da okunuyordu.",
+          "Haziran 1941'deki Sovyetler Birliği işgali, “Yahudi Bolşevizmi”ne karşı bir haçlı seferi olarak sunuldu. Goebbels, Reich'taki Yahudilerin Eylül 1941'den itibaren takmaya zorlandığı sarı yıldız için ve Ekim 1941'de başlayan Berlin Yahudilerinin sürgünü için baskı yaptı. Kasım 1941'de yayımlanan bir makalesinde, Yahudilerin artık kademeli bir imha sürecinden geçtiğini ve acımanın yersiz olduğunu yazdı. Lublin bölgesinden Bełżec imha kampına yapılan sürgünlere ilişkin 27 Mart 1942 tarihli günlük notu, neyi bildiği konusunda hiçbir şüpheye yer bırakmaz.",
+          "Savaşın gidişatı değiştikçe Goebbels'in üslubu da değişti. Aralık 1941'de, ordu Moskova önlerinde donarken, askerler için ülke çapında bir kürk ve kışlık giysi toplama kampanyası başlattı; bu, ordunun bir kış savaşına hazırlıksız girdiğinin itirafıydı."
+        ]
+      },
+      {
+        "heading": "Topyekûn savaş, 1943–1944",
+        "paragraphs": [
+          "Stalingrad yenilgisi Goebbels'e en büyük sahnesini verdi. 18 Şubat 1943'te Berlin Sportpalast'ta, özenle seçilmiş bir dinleyici kitlesinin önünde, “Topyekûn savaş — en kısa savaş” yazılı bir pankartın altında yaklaşık iki saat konuştu. Savaşın sorumluluğunu Yahudilere yükledi, Almanya'yı Avrupa'nın Bolşevizme karşı kalkanı olarak gösterdi ve kalabalığa, her biri “Evet!” haykırışlarıyla karşılanan on soru sordu. En bilineni “Topyekûn savaş istiyor musunuz?” sorusuydu. Kayıtta bir yerde, Yahudilerden söz ederken “imha” sözcüğüne başlayıp sonra kendini “devre dışı bırakma” diye düzelttiği duyulur. Konuşmasını Theodor Körner'in 1813 tarihli yurtsever bir şiirinden uyarladığı bir dizeyle bitirdi: “Şimdi halk, ayağa kalk ve fırtına kopsun!”",
+          "Konuşma halka olduğu kadar Hitler'e de yönelikti, çünkü Goebbels iç cephenin yönetimini üstlenmeyi umuyordu. Hitler ona başta pek az yetki verdi; 1943 başındaki önlemler —lüks dükkânların, barların ve lokantaların kapatılması, kadınların savaş işleri için kayda alınması— Goebbels'in istediğinin gerisinde kaldı.",
+          "Berlin'de Gauleiter Goebbels, son Yahudilerin de şehirden çıkarılması için bastırdı. 27 Şubat 1943'te SS ve Gestapo, “Fabrika Harekâtı” denen baskında binlerce Yahudiyi işyerlerinde yakaladı; çoğu birkaç gün içinde Auschwitz'e sürüldü. Rosenstrasse'de tutulan Yahudi erkeklerin Yahudi olmayan eşleri, kocalarının serbest bırakılmasını istemek için sokakta toplanınca, oradaki erkekler serbest bırakıldı. Yaz geldiğinde Goebbels Berlin'in “Yahudilerden arındırıldığını” ilan etti; oysa birkaç bin kişi saklanarak hayatta kalmayı başarmıştı. Savaş boyunca 50.000'den fazla Berlinli Yahudi sürgün edildi ve bunların çoğu öldürüldü.",
+          "Goebbels Nisan 1943'te Katyn'deki toplu mezarların bulunmasını da propagandaya dönüştürdü ve Sovyetlerin Polonyalı subayları katletmesini Müttefikleri birbirinden koparmak için kullanmaya çalıştı. Müttefiklerin Alman şehirlerini bombalamasını da “terör saldırıları” diye nitelendirerek propaganda malzemesi yaptı. 20 Temmuz 1944'teki suikast girişiminden sonra Berlin'deki darbenin bastırılmasına yardım etti: Muhafız taburunun komutanı Binbaşı Otto Ernst Remer'i telefonda Hitler'le konuşturdu, Remer de birliklerini darbecilerin üzerine yöneltti. Beş gün sonra Hitler, Goebbels'i sivil ekonomiyi asker ve işçi bulmak için didik didik etme yetkisiyle donatılmış Topyekûn Savaş İçin Reich Tam Yetkilisi olarak atadı."
+        ]
+      },
+      {
+        "heading": "Sığınakta son, 1945",
+        "paragraphs": [
+          "Son aylarda Goebbels'in propagandası mucize silahlar ve talihin döneceğini vaat etti, direnişi körüklemek için Sovyet vahşetini duyurdu ve bir Prusya kasabasının Napolyon'a karşı direnişini anlatan renkli Kolberg filmine kıt kaynakları akıttı. Berlin'in savunma komiseri olarak şehri son bir savaşa hazırladı. 22 Nisan 1945'te eşi ve çocuklarıyla birlikte Hitler'in sığınağına taşındı.",
+          "Hitler 29 Nisan tarihli siyasi vasiyetinde Goebbels'i Reich Şansölyesi olarak atadı. Hitler'in 30 Nisan'daki intiharından sonra Goebbels, ateşkes istemek için General Hans Krebs'i Sovyet komutanlarına gönderdi; Sovyetler kayıtsız şartsız teslimiyet isteyince bunu reddetti. 1 Mayıs 1945 akşamı altı çocuğa —on iki yaşındaki Helga'ya, Hilde'ye, Helmut'a, Holde'ye, Hedda'ya ve dört yaşındaki Heide'ye— uyumaları için morfin verildi, ardından çocuklar siyanürle zehirlendi. Magda Goebbels bu cinayete bizzat katıldı; ona bir SS dişçisi ve büyük olasılıkla Hitler'in cerrahı yardım etti; kimin tam olarak ne yaptığı tartışmalıdır. Ardından Joseph ve Magda Goebbels canlarına kıydı. Sovyet askerleri kısmen yanmış cesetlerini ertesi gün buldu."
+        ]
+      },
+      {
+        "heading": "Günlükler",
+        "paragraphs": [
+          "Goebbels'in günlükleri, Nazi Almanyası tarihinin en önemli kaynaklarından biridir. Günlüklerini gelecek kuşaklar için yazdı: 1936'da onları ölümünden sonra yayımlama hakkını parti yayınevine satmıştı. Temmuz 1941'den itibaren günlüğünü bir stenografa yazdırdı; 1944-1945'te de güvenlik için cam levhalara kopyalattı. Bazı bölümler Berlin'in yıkıntıları arasında bulundu ve 1948'de İngilizce yayımlandı; cam levhalar 1992'de bir Moskova arşivinde ortaya çıktı ve ardından Münih'teki Çağdaş Tarih Enstitüsü otuz kadar ciltlik eksiksiz bir bilimsel edisyon yayımladı. Günlükler dikkatle okunmalıdır, çünkü dünyayı Goebbels'in görmek istediği ve hatırlanmak istediği biçimde gösterirler."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1926-11",
+        "month": "prologue",
+        "text": "Hitler onu Berlin'in Gauleiter'i (bölge parti lideri) olarak atar."
+      },
+      {
+        "date": "1933-03-13",
+        "month": "prologue",
+        "text": "Halkı Aydınlatma ve Propaganda Bakanı olur."
+      },
+      {
+        "date": "1933-05-10",
+        "month": "prologue",
+        "text": "Berlin'deki Opernplatz'da, Yahudi yazarların ve “Alman ruhuna aykırı” sayılan başka yazarların kitaplarının yakıldığı törende konuşur."
+      },
+      {
+        "date": "1938-11-09",
+        "month": "prologue",
+        "text": "Münih'te parti liderlerine yaptığı konuşma, sonradan Kristal Gece adı verilen ülke çapındaki pogromu başlatır."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Sovyetler Birliği'nin işgalini duyuran Hitler bildirisini Alman radyosunda okur."
+      },
+      {
+        "date": "1941-09-19",
+        "month": "1941-09",
+        "text": "Reich'taki Yahudiler, Goebbels'in ısrarla istediği sarı yıldızı takmaya zorlanır."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "Goebbels'in şehrin Yahudilerinin çıkarılması için yaptığı baskının ardından ilk sürgün treni Berlin'den Łódź gettosuna doğru yola çıkar."
+      },
+      {
+        "date": "1941-12-20",
+        "month": "1941-12",
+        "text": "Doğu Cephesi'ndeki askerler için halktan kürk ve kışlık giysi bağışı ister."
+      },
+      {
+        "date": "1942-03-27",
+        "month": "1942-03",
+        "text": "Günlüğüne, Lublin bölgesinden sürülen Yahudilere uygulanan “barbarca” yöntemi yazar."
+      },
+      {
+        "date": "1943-02-18",
+        "month": "1943-02",
+        "text": "Berlin Sportpalast'ta “topyekûn savaş” çağrısı yapar."
+      },
+      {
+        "date": "1943-02-27",
+        "month": "1943-02",
+        "text": "Berlin'de “Fabrika Harekâtı”: Binlerce Yahudi işyerinde yakalanır ve Auschwitz'e sürülür."
+      },
+      {
+        "date": "1943-04-13",
+        "month": "1943-04",
+        "text": "Alman radyosu Katyn'deki toplu mezarların bulunduğunu duyurur; Goebbels'in yönettiği bir propaganda kampanyası başlar."
+      },
+      {
+        "date": "1944-07-25",
+        "month": "1944-07",
+        "text": "20 Temmuz darbesinin Berlin'de bastırılmasına yardım etmesinden beş gün sonra Topyekûn Savaş İçin Reich Tam Yetkilisi olarak atanır."
+      },
+      {
+        "date": "1945-04-30",
+        "month": "1945-04",
+        "text": "Hitler'in intiharıyla birlikte, onun vasiyeti uyarınca Reich Şansölyesi olur."
+      },
+      {
+        "date": "1945-05-01",
+        "month": "1945-05",
+        "text": "Goebbels'in altı çocuğu sığınakta öldürülür; ardından Joseph ve Magda Goebbels canlarına kıyar."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Dost olarak gelmiyoruz, tarafsız olarak da gelmiyoruz. Düşman olarak geliyoruz! Kurt koyun sürüsüne nasıl dalarsa, biz de öyle geliyoruz.",
+        "original": "Wir kommen nicht als Freunde, auch nicht als Neutrale. Wir kommen als Feinde! Wie der Wolf in die Schafherde einbricht, so kommen wir.",
+        "date": "1928-04-30",
+        "context": "Mayıs 1928 Reichstag seçiminden önce yazdığı “Reichstag'da ne istiyoruz?” başlıklı makale; sonradan yayın yönetmenliğini yaptığı Berlin parti gazetesi Der Angriff'teki yazılarından derlenen kitapta yeniden yayımlandı (çeviri).",
+        "sourceIds": [
+          "goebbels-05",
+          "goebbels-15"
+        ]
+      },
+      {
+        "text": "Aşırılığa kaçmış bir Yahudi entelektüelizminin çağı artık sona ermiştir.",
+        "original": "Das Zeitalter eines überspitzten jüdischen Intellektualismus ist nun zu Ende.",
+        "date": "1933-05-10",
+        "context": "10 Mayıs 1933 gecesi Berlin'deki Opernplatz'da düzenlenen kitap yakma töreninde yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "goebbels-06"
+        ]
+      },
+      {
+        "text": "Lublin'den başlayarak Genel Valilik'teki Yahudiler şimdi doğuya tahliye ediliyor. Yöntem epeyce barbarca ve burada daha ayrıntılı anlatılmayacak. Yahudilerden geriye pek bir şey kalmayacak.",
+        "original": "",
+        "date": "1942-03-27",
+        "context": "Lublin bölgesinden, sürülenlerin varır varmaz öldürüldüğü Bełżec imha kampına yapılan sürgünler üzerine günlüğüne yazdığı not (Louis P. Lochner'in 1948 tarihli İngilizce çevirisinden).",
+        "sourceIds": [
+          "goebbels-12",
+          "goebbels-13"
+        ]
+      },
+      {
+        "text": "Topyekûn savaş istiyor musunuz?",
+        "original": "Wollt ihr den totalen Krieg?",
+        "date": "1943-02-18",
+        "context": "Stalingrad yenilgisinden sonra Berlin Sportpalast'ta özenle seçilmiş bir dinleyici kitlesine sorduğu on sorudan biri; konuşma bütün Almanya'da radyodan yayımlandı (çeviri).",
+        "sourceIds": [
+          "goebbels-08",
+          "goebbels-11",
+          "goebbels-09"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Goebbels'in propagandası ne kadar etkiliydi?",
+        "positions": [
+          "Goebbels'in kendisi ve savaş sonrasının ilk anlatılarının çoğu, propagandayı Almanları Hitler'in takipçilerine dönüştürmüş, neredeyse her şeye kadir bir araç olarak gördü.",
+          "Ian Kershaw gibi tarihçiler ise rejimin kamuoyu hakkındaki gizli raporlarına dayanarak, propagandanın asıl olarak mevcut inançları —milliyetçiliği, komünizm karşıtlığını, Hitler'e duyulan güveni— pekiştirdiğinde başarılı olduğunu; insanların deneyimiyle çeliştiğinde, örneğin Stalingrad'dan sonra ya da bombalar altında ise başarısız kaldığını savunur. Terör, rejimin ilk başarıları ve daha sonra yenilgi ve intikam korkusu en az propaganda kadar önemliydi."
+        ]
+      },
+      {
+        "question": "Goebbels 1938 Kasım pogromunu kendi başına mı başlattı?",
+        "positions": [
+          "Bazı anlatılar, başka Nazi liderlerinin savaş sonrasındaki ifadelerine de dayanarak suçu yalnızca Goebbels'e yükledi ve onu, Baarová ilişkisinden sonra Hitler'in gözüne yeniden girmek için kendi başına hareket eden biri olarak tasvir etti.",
+          "Tarihçilerin çoğu bugün Goebbels'in kendi günlüğünden yola çıkarak onun Hitler'in onayıyla hareket ettiği sonucuna varıyor: “Gösterilerin” sürmesine ve polisin geri çekilmesine Hitler karar vermişti. İtici güç Goebbels'ti; kararı ise Hitler verdi ve kamuoyu önünde mesafeli durdu."
+        ]
+      },
+      {
+        "question": "Günlüklere ne kadar güvenilebilir?",
+        "positions": [
+          "Günlükler, rejimin iç işleyişi ve liderlerinin neyi bildiği konusunda —örneğin Yahudilerin katledilmesi hakkında— eşsiz bir kaynaktır.",
+          "Goebbels onları yayımlanmak üzere ve gelecek kuşaklar için yazdı. Günlükler kendi rolünü şişirir, Hitler'i yüceltir ve onun inanmak istediklerini kaydeder; bu yüzden tarihçiler onları olayların düz bir kaydı olarak değil, başka kaynaklarla birlikte kullanır."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Longerich",
+        "work": "Goebbels: A Biography (2015; Almanca baskı 2010)",
+        "point": "Eksiksiz günlüklere dayanarak, başta Hitler olmak üzere başkalarından takdir görmeye narsisistçe bir açlık duyan bir adamın portresini çizer. Goebbels'in gerçek gücü ününden küçüktü: Kilit kararları Hitler veriyordu; Himmler, Bormann ve Reich Basın Şefi Otto Dietrich gibi rakipler de onun nüfuzunu sınırlıyordu."
+      },
+      {
+        "historian": "Ralf Georg Reuth",
+        "work": "Goebbels (1990; İngilizce baskı 1993)",
+        "point": "Hayal kırıklığına uğramış Katolik bir aydının Hitler'de dinî inancın yerini tutacak bir figür bulmasını ve radikal Yahudi düşmanlığının onun siyasetinin ve propagandasının özüne dönüşmesini izler."
+      },
+      {
+        "historian": "Toby Thacker",
+        "work": "Joseph Goebbels: Life and Death (2009)",
+        "point": "Goebbels'in hiçbir şeye inanmayan alaycı bir manipülatör değil, Yahudi nefreti içten ve değişmez olan, Yahudi karşıtı politikanın tırmanmasında etkin rol oynayan inançlı bir Nasyonal Sosyalist olduğunu savunur."
+      },
+      {
+        "historian": "Ian Kershaw",
+        "work": "The 'Hitler Myth': Image and Reality in the Third Reich (1987)",
+        "point": "Kamuoyu hakkındaki gizli raporlara dayanarak propagandanın en iyi, var olan tutumların üzerine inşa edildiğinde işe yaradığını gösterir. Goebbels'in kendisi “Führer miti”ni yaratmayı en büyük başarısı sayıyordu; bu mit, Almanların partiye ve savaşa olan inancından çok daha uzun süre dayandı."
+      }
+    ],
+    "legacy": [
+      "Goebbels modern propagandacının simgesi oldu: Adı pek çok dilde, halkı yalanlarla yönlendiren herkes için kullanılır. Tarihçiler onun bir manipülatörden fazlası olduğunu vurgular: Goebbels, Yahudilerin zulme uğraması ve sürülmesi için bastıran ve nefreti gündelik hayatın bir parçası hâline getiren fanatik bir Yahudi düşmanı ve bir suç failiydi.",
+      "Yöntemleri —kitlesel mitingler, radyo ve sinema, önder kültü, durmadan tekrarlanan sloganlar ve düşman yaratma— okullarda ve üniversitelerde bir uyarı olarak inceleniyor. Onun denetiminde çekilen Jud Süß gibi bazı filmler Almanya'da hâlâ ancak eğitici bir sunum ve tartışmayla gösterilebiliyor. “Topyekûn savaş” konuşması, Nazi döneminin en çok incelenen belgelerinden biri.",
+      "Sığınaktaki ailenin görüntüsü —kendi anne babaları tarafından öldürülen altı çocuk— Goebbels çiftini, yenilgiden sonraki hayata herkesin ölümünü yeğleyen bir fanatizmin simgesi hâline getirdi. Magda Goebbels, savaşı esir olarak atlatan büyük oğlu Harald Quandt'a yazdığı veda mektubunda, Hitler'den ve Nasyonal Sosyalizmden sonraki dünyanın yaşanmaya değmeyeceğini yazmıştı."
+    ],
+    "didYouKnow": [
+      "Heidelberg'deki doktora danışmanı Max von Waldberg, Yahudi kökenli bir edebiyat bilimciydi.",
+      "1920'lerde yayınevlerinin geri çevirdiği otobiyografik romanı Michael, 1929'da Nazi Partisi'nin kendi yayınevi tarafından basıldı.",
+      "Ucuz “halk radyosu” VE 301'in numarası, Hitler'in şansölye olduğu gün olan 30 Ocak 1933'ten (30.1) geliyordu.",
+      "Hitler'in 30 Nisan 1945'teki ölümünden kendi ölümüne, yani 1 Mayıs'a kadar yalnızca bir gün Reich Şansölyesi olarak kaldı."
+    ]
+  }
+}

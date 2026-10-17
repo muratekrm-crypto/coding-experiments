@@ -1,0 +1,1527 @@
+{
+  "id": "lenin",
+  "featured": true,
+  "camp": "prewar",
+  "born": "1870-04-22",
+  "died": "1924-01-21",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1941-07",
+    "1941-09",
+    "1941-11",
+    "1943-05",
+    "1944-01",
+    "1945-06",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "lenin-01",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "Letter to the Congress (dictated 23 December 1922 – 4 January 1923)",
+      "publisher": "Marxists Internet Archive (text of Lenin, Collected Works, vol. 36, Progress Publishers, Moscow, 1966)",
+      "year": "1922–1923",
+      "url": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "note": "English text of the dictated notes and of the addition of 4 January 1923. The wording of the passages on Stalin quoted here was confirmed by exact-phrase web searches that matched this page (the page itself could not be fetched in this environment).",
+      "checked": true
+    },
+    {
+      "id": "lenin-02",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "Письмо к съезду (Letter to the Congress), between 23 December 1922 and 4 January 1923: full Russian text",
+      "publisher": "Bayerische Staatsbibliothek, 100(0) Schlüsseldokumente zur russischen und sowjetischen Geschichte",
+      "year": "1922–1923",
+      "url": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+      "note": "Russian original (also in Lenin, Polnoe sobranie sochinenii, 5th ed., vol. 45). Search results confirmed the heading 'Продолжение записок. 24-го декабря 22 г.' and the sentence 'Сталин, сделавшись генсеком, сосредоточил в своих руках необъятную власть'; the sentence 'Сталин слишком груб, и этот недостаток, вполне терпимый в среде и в общениях между нами, коммунистами, становится нетерпимым в должности генсека' was confirmed in Russian publications of the text found by search.",
+      "checked": true
+    },
+    {
+      "id": "lenin-03",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "To Comrade Stalin (letter of 5 March 1923)",
+      "publisher": "Marxists Internet Archive (text of Lenin, Collected Works)",
+      "year": "1923",
+      "url": "https://www.marxists.org/archive/lenin/works/1923/mar/05.htm",
+      "note": "Lenin's protest against Stalin's insult to Krupskaya, with the demand for an apology; existence and subject confirmed by search.",
+      "checked": true
+    },
+    {
+      "id": "lenin-04",
+      "type": "web",
+      "author": "Alpha History",
+      "title": "Excerpts from Lenin's political testament (1922)",
+      "publisher": "Alpha History (Russian Revolution)",
+      "year": "",
+      "url": "https://alphahistory.com/russianrevolution/lenins-political-testament-1922/",
+      "note": "Educational site, used only for two points confirmed in search results: the party leadership voted (30 to 10) not to have the testament read to the full congress in May 1924, and Lenin's advice to remove Stalin was not acted on.",
+      "checked": true
+    },
+    {
+      "id": "lenin-05",
+      "type": "speech",
+      "author": "Nikita Khrushchev",
+      "title": "Speech to the 20th Congress of the C.P.S.U. (the 'secret speech', delivered on 25 February 1956)",
+      "publisher": "Marxists Internet Archive",
+      "year": "1956",
+      "url": "https://www.marxists.org/archive/khrushchev/1956/02/24.htm",
+      "note": "Khrushchev quotes Lenin's testament and the letter of 5 March 1923 and says the testament was made known to the delegates of the 13th Congress, who left Stalin in his post. URL from search results; text not re-read in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-06",
+      "type": "speech",
+      "author": "J. V. Stalin",
+      "title": "Троцкистская оппозиция прежде и теперь (The Trotskyist Opposition Before and Now), speech of 23 October 1927",
+      "publisher": "Marxists Internet Archive (Stalin, Sochineniya, vol. 10)",
+      "year": "1927",
+      "url": "https://www.marxists.org/russkij/stalin/t10/t10_08.htm",
+      "note": "Stalin publicly acknowledges that Lenin proposed his removal as General Secretary because of his rudeness. URL from search results; not re-read.",
+      "checked": false
+    },
+    {
+      "id": "lenin-07",
+      "type": "book",
+      "author": "V. I. Lenin",
+      "title": "What Is to Be Done? Burning Questions of Our Movement",
+      "publisher": "Collected Works, vol. 5 (Progress Publishers, Moscow)",
+      "year": "1902",
+      "url": "",
+      "note": "Chapter 4: the call for an organisation of professional revolutionaries. Wording from the standard translation; not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-08",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "The War and Russian Social-Democracy (manifesto of the Central Committee of the RSDLP, Sotsial-Demokrat No. 33, 1 November 1914)",
+      "publisher": "Collected Works, vol. 21 (Progress Publishers, Moscow)",
+      "year": "1914",
+      "url": "",
+      "note": "The slogan of turning the imperialist war into a civil war. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-09",
+      "type": "book",
+      "author": "V. I. Lenin",
+      "title": "Imperialism, the Highest Stage of Capitalism",
+      "publisher": "Collected Works, vol. 22 (Progress Publishers, Moscow)",
+      "year": "1917",
+      "url": "",
+      "note": "Written January–June 1916 in Zurich; chapter 7 gives the short definition of imperialism. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-10",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "The Tasks of the Proletariat in the Present Revolution (the April Theses), Pravda No. 26, 7 (20) April 1917",
+      "publisher": "Collected Works, vol. 24 (Progress Publishers, Moscow)",
+      "year": "1917",
+      "url": "",
+      "note": "Thesis 3: no support for the Provisional Government. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-11",
+      "type": "book",
+      "author": "V. I. Lenin",
+      "title": "The State and Revolution",
+      "publisher": "Collected Works, vol. 25 (Progress Publishers, Moscow)",
+      "year": "1918",
+      "url": "",
+      "note": "Written August–September 1917; chapter 5 on the withering away of the state. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-12",
+      "type": "book",
+      "author": "V. I. Lenin",
+      "title": "The Proletarian Revolution and the Renegade Kautsky",
+      "publisher": "Collected Works, vol. 28 (Progress Publishers, Moscow)",
+      "year": "1918",
+      "url": "",
+      "note": "Lenin's definition of the dictatorship of the proletariat as rule unrestricted by any laws. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-13",
+      "type": "speech",
+      "author": "V. I. Lenin",
+      "title": "Report on the Work of the Council of People's Commissars, Eighth All-Russia Congress of Soviets, 22 December 1920",
+      "publisher": "Collected Works, vol. 31 (Progress Publishers, Moscow)",
+      "year": "1920",
+      "url": "",
+      "note": "The electrification formula and the GOELRO plan. Not re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-14",
+      "type": "book",
+      "author": "Richard Pipes (ed.)",
+      "title": "The Unknown Lenin: From the Secret Archive",
+      "publisher": "Yale University Press",
+      "year": "1996",
+      "url": "",
+      "note": "Publishes formerly secret documents, including the telegram of 11 August 1918 to the Penza Bolsheviks and the letter of 19 March 1922 on the Church. The wording of the hanging order could not be re-confirmed online in this session.",
+      "checked": false
+    },
+    {
+      "id": "lenin-15",
+      "type": "book",
+      "author": "Richard Pipes",
+      "title": "The Russian Revolution",
+      "publisher": "Alfred A. Knopf",
+      "year": "1990",
+      "url": "",
+      "note": "October as a coup; German money; Red Terror; the murder of the Romanovs.",
+      "checked": false
+    },
+    {
+      "id": "lenin-16",
+      "type": "book",
+      "author": "Robert Service",
+      "title": "Lenin: A Biography",
+      "publisher": "Macmillan",
+      "year": "2000",
+      "url": "",
+      "note": "Standard one-volume life based on the opened archives: family, ancestry, illness, terror, testament.",
+      "checked": false
+    },
+    {
+      "id": "lenin-17",
+      "type": "book",
+      "author": "Orlando Figes",
+      "title": "A People's Tragedy: The Russian Revolution, 1891–1924",
+      "publisher": "Jonathan Cape",
+      "year": "1996",
+      "url": "",
+      "note": "Revolution, civil war, famine and the German-money question.",
+      "checked": false
+    },
+    {
+      "id": "lenin-18",
+      "type": "book",
+      "author": "Victor Sebestyen",
+      "title": "Lenin the Dictator: An Intimate Portrait",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "2017",
+      "url": "",
+      "note": "Private life, Inessa Armand, the sealed train, illness.",
+      "checked": false
+    },
+    {
+      "id": "lenin-19",
+      "type": "book",
+      "author": "Lars T. Lih",
+      "title": "Lenin",
+      "publisher": "Reaktion Books (Critical Lives)",
+      "year": "2011",
+      "url": "",
+      "note": "Lenin's 'heroic scenario'; critique of the textbook reading of What Is to Be Done? (see also Lih, Lenin Rediscovered, Brill, 2006).",
+      "checked": false
+    },
+    {
+      "id": "lenin-20",
+      "type": "book",
+      "author": "Dmitri Volkogonov",
+      "title": "Lenin: A New Biography (trans. Harold Shukman)",
+      "publisher": "Free Press",
+      "year": "1994",
+      "url": "",
+      "note": "Based on formerly secret party archives.",
+      "checked": false
+    },
+    {
+      "id": "lenin-21",
+      "type": "book",
+      "author": "Stephen Kotkin",
+      "title": "Stalin, Vol. I: Paradoxes of Power, 1878–1928",
+      "publisher": "Penguin Press",
+      "year": "2014",
+      "url": "",
+      "note": "Stalin's rise through Lenin's party apparatus; doubts about the authorship of the testament and Krupskaya's role.",
+      "checked": false
+    },
+    {
+      "id": "lenin-22",
+      "type": "book",
+      "author": "Sheila Fitzpatrick",
+      "title": "The Russian Revolution",
+      "publisher": "Oxford University Press",
+      "year": "1982 (4th ed. 2017)",
+      "url": "",
+      "note": "The revolution as a process from 1917 to the Great Purges.",
+      "checked": false
+    },
+    {
+      "id": "lenin-23",
+      "type": "book",
+      "author": "Moshe Lewin",
+      "title": "Lenin's Last Struggle",
+      "publisher": "Pantheon Books",
+      "year": "1968",
+      "url": "",
+      "note": "Lenin's final conflict with Stalin and the bureaucracy, 1922–1923.",
+      "checked": false
+    },
+    {
+      "id": "lenin-24",
+      "type": "book",
+      "author": "Stephen F. Cohen",
+      "title": "Bukharin and the Bolshevik Revolution: A Political Biography, 1888–1938",
+      "publisher": "Alfred A. Knopf",
+      "year": "1973",
+      "url": "",
+      "note": "NEP and Bukharin as a Leninist alternative to Stalinism.",
+      "checked": false
+    },
+    {
+      "id": "lenin-25",
+      "type": "book",
+      "author": "Valentin A. Sakharov",
+      "title": "«Политическое завещание» Ленина: реальность истории и мифы политики (Lenin's 'political testament': historical reality and political myths)",
+      "publisher": "Izdatel'stvo Moskovskogo universiteta",
+      "year": "2003",
+      "url": "",
+      "note": "Russian study questioning the provenance of the testament, used by Kotkin.",
+      "checked": false
+    },
+    {
+      "id": "lenin-26",
+      "type": "book",
+      "author": "Z. A. B. Zeman (ed.)",
+      "title": "Germany and the Revolution in Russia, 1915–1918: Documents from the Archives of the German Foreign Ministry",
+      "publisher": "Oxford University Press",
+      "year": "1958",
+      "url": "",
+      "note": "German documents on funding subversion in Russia, including Kühlmann's claim of December 1917.",
+      "checked": false
+    },
+    {
+      "id": "lenin-27",
+      "type": "book",
+      "author": "Semion Lyandres",
+      "title": "The Bolsheviks' 'German Gold' Revisited: An Inquiry into the 1917 Accusations",
+      "publisher": "Carl Beck Papers in Russian and East European Studies, No. 1106, University of Pittsburgh",
+      "year": "1995",
+      "url": "",
+      "note": "Critical re-examination of the Provisional Government's evidence.",
+      "checked": false
+    },
+    {
+      "id": "lenin-28",
+      "type": "book",
+      "author": "Catherine Merridale",
+      "title": "Lenin on the Train",
+      "publisher": "Allen Lane",
+      "year": "2016",
+      "url": "",
+      "note": "The journey of April 1917 and the German role.",
+      "checked": false
+    },
+    {
+      "id": "lenin-29",
+      "type": "book",
+      "author": "George Leggett",
+      "title": "The Cheka: Lenin's Political Police",
+      "publisher": "Clarendon Press",
+      "year": "1981",
+      "url": "",
+      "note": "History of the Cheka; high estimate of its executions.",
+      "checked": false
+    },
+    {
+      "id": "lenin-30",
+      "type": "book",
+      "author": "Alexander Rabinowitch",
+      "title": "The Bolsheviks in Power: The First Year of Soviet Rule in Petrograd",
+      "publisher": "Indiana University Press",
+      "year": "2007",
+      "url": "",
+      "note": "How circumstances of 1918 radicalised Bolshevik rule.",
+      "checked": false
+    },
+    {
+      "id": "lenin-31",
+      "type": "book",
+      "author": "Nina Tumarkin",
+      "title": "Lenin Lives! The Lenin Cult in Soviet Russia",
+      "publisher": "Harvard University Press",
+      "year": "1983 (enlarged ed. 1997)",
+      "url": "",
+      "note": "The funeral, the Mausoleum and the cult.",
+      "checked": false
+    },
+    {
+      "id": "lenin-32",
+      "type": "memoir",
+      "author": "Ilya Zbarsky and Samuel Hutchinson",
+      "title": "Lenin's Embalmers",
+      "publisher": "Harvill Press",
+      "year": "1998",
+      "url": "",
+      "note": "By the son of Boris Zbarsky, who preserved the body; describes the evacuation to Tyumen in 1941.",
+      "checked": false
+    },
+    {
+      "id": "lenin-33",
+      "type": "book",
+      "author": "Kamuran Gürün",
+      "title": "Türk-Sovyet İlişkileri (1920–1953)",
+      "publisher": "Türk Tarih Kurumu",
+      "year": "1991",
+      "url": "",
+      "note": "Ankara–Moscow relations, the Treaty of Moscow and Soviet aid during the War of Independence.",
+      "checked": false
+    },
+    {
+      "id": "lenin-34",
+      "type": "memoir",
+      "author": "Leon Trotsky",
+      "title": "Trotsky's Diary in Exile, 1935",
+      "publisher": "Harvard University Press",
+      "year": "1958",
+      "url": "",
+      "note": "Entry recalling Sverdlov's account of the decision to kill the Romanovs.",
+      "checked": false
+    },
+    {
+      "id": "lenin-35",
+      "type": "article",
+      "author": "George F. Kennan",
+      "title": "The Sisson Documents",
+      "publisher": "Journal of Modern History, vol. 28, no. 2",
+      "year": "1956",
+      "url": "",
+      "note": "Shows that the 1918 'Sisson documents' on German control of the Bolsheviks were forgeries.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Vladimir Ilyich Lenin",
+    "fullName": "Vladimir Ilyich Ulyanov (Lenin)",
+    "role": "Founder of the Bolshevik party and of the Soviet state; head of the Soviet government, 1917–1924",
+    "nation": "Russia / Soviet Union",
+    "bornPlace": "Simbirsk (now Ulyanovsk), Russian Empire",
+    "diedPlace": "Gorki, near Moscow, Soviet Union",
+    "deathNote": "Died after a series of strokes; his embalmed body has been displayed in the Mausoleum on Red Square since 1924, except during its wartime evacuation.",
+    "summary": "Vladimir Ilyich Lenin (1870–1924) founded the Bolshevik party, led the October Revolution of 1917 and built the Soviet state: the world's first communist one-party dictatorship, with a secret police and a policy of open terror. He died fifteen years before the Second World War, but the state that fought Hitler on the Eastern Front, and its methods, were his creation, inherited and vastly expanded by Stalin, against whom Lenin warned in his last writings. His separate peace with Germany at Brest-Litovsk in 1918 foreshadowed the Nazi–Soviet Pact of 1939, and his theory of imperialism shaped how Moscow understood the war. Even after death he was part of it: the city named after him endured the 872-day siege of Leningrad, and his embalmed body was evacuated to Siberia in 1941.",
+    "facts": [
+      [
+        "Real name",
+        "Vladimir Ilyich Ulyanov; 'Lenin' was a pen name, used from 1901"
+      ],
+      [
+        "Head of government",
+        "Chairman of the Council of People's Commissars, November 1917 – January 1924"
+      ],
+      [
+        "Party",
+        "Bolshevik wing of the Russian Social Democratic Labour Party from 1903; Russian Communist Party (Bolsheviks) from 1918"
+      ],
+      [
+        "Founded",
+        "The Cheka (1917), the Red Army (1918, built by Trotsky), the Communist International (1919), the USSR (1922)"
+      ],
+      [
+        "Married",
+        "Nadezhda Krupskaya, 1898; no children"
+      ],
+      [
+        "Main works",
+        "What Is to Be Done? (1902); Imperialism, the Highest Stage of Capitalism (1917); The State and Revolution (1918)"
+      ],
+      [
+        "Resting place",
+        "The Mausoleum on Red Square, Moscow (body evacuated to Tyumen, 1941–1945)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Why Lenin belongs in a history of the Second World War",
+        "paragraphs": [
+          "Vladimir Ilyich Lenin died in January 1924, more than fifteen years before the Second World War began. Yet the state that carried the heaviest burden of the war against Hitler, and that committed great crimes of its own before and during it, was his creation. Lenin founded the Bolshevik party, led it to power in the October Revolution of 1917 and built the Soviet state: a one-party dictatorship with a secret police, the Cheka, that answered to no court or parliament. Joseph Stalin inherited all of it. He made the party his personal instrument and turned the Cheka's successor, the NKVD, into the engine of the Great Terror and the Gulag, but he did so with tools Lenin had forged, and always in Lenin's name.",
+          "Lenin's legacy reached into the war in other ways too. In 1918 his government made a separate peace with Imperial Germany at Brest-Litovsk, giving up vast territories to save the revolution: a precedent for the deal with Germany that Stalin made in August 1939. Lenin's theory of imperialism taught Soviet leaders that wars between capitalist states were inevitable and that the Soviet state could profit from them. His last writings warned the party against Stalin. The city of the revolution, Petrograd, was renamed Leningrad in his honour, and as Leningrad it endured a siege of 872 days. Even his embalmed body went to war: in July 1941 it was secretly taken from the Mausoleum on Red Square to Tyumen in Siberia, and it came back only in 1945."
+        ]
+      },
+      {
+        "heading": "Simbirsk: a family on the rise (1870–1886)",
+        "paragraphs": [
+          "Vladimir Ilyich Ulyanov was born on 22 April 1870 (10 April in the Julian calendar then used in Russia) in Simbirsk, a provincial town on the Volga. His father, Ilya Nikolayevich Ulyanov, the son of a tailor from Astrakhan, had risen through education: a teacher of mathematics and physics, he became inspector and then director of the public schools of Simbirsk province, and his rank in the civil service made the family hereditary nobles. His mother, Maria Alexandrovna, born Blank, was the daughter of a doctor of Jewish origin who had converted to Christianity and of a mother of German and Swedish Lutheran descent. Soviet authorities later kept the Jewish branch of Lenin's family tree secret for decades.",
+          "The Ulyanovs were cultured, hard-working and loyal to the tsarist state. Six of their children survived infancy: Anna, Alexander, Vladimir, Olga, Dmitry and Maria. Vladimir was clever, combative and a brilliant pupil. The headmaster of his gymnasium (grammar school), Fyodor Kerensky, regarded him as a model student; by an odd twist of history, Kerensky's son Alexander would lead the government that Lenin overthrew in 1917. In January 1886 Ilya Ulyanov died suddenly of a brain haemorrhage, aged 54. Vladimir, then fifteen, gave up religion at about this time."
+        ]
+      },
+      {
+        "heading": "A brother on the gallows (1887–1892)",
+        "paragraphs": [
+          "The family's world collapsed in March 1887. Vladimir's elder brother Alexander, a gifted science student at St Petersburg University, was arrested as a member of a small group within the revolutionary movement known as the People's Will, which planned to kill Tsar Alexander III with bombs; the tsar's father, Alexander II, had been assassinated by the People's Will in 1881. Alexander Ulyanov had helped to make the explosives. At his trial he took full responsibility and made a defiant speech. On 20 May 1887 (8 May by the Russian calendar) he and four comrades were hanged in the fortress of Shlisselburg near St Petersburg. He was twenty-one.",
+          "Respectable Simbirsk society turned its back on the family, an experience that left Vladimir with a lasting contempt for liberals. That summer he finished school with a gold medal and, helped by a generous reference from Kerensky, entered the law faculty of Kazan University. In December 1887 he joined a student protest, was expelled and was sent to live under police watch on the family estate at Kokushkino. There he read everything he could find, above all Nikolai Chernyshevsky's novel What Is to Be Done? (1863), the bible of Russian radicals, which he later said had transformed him.",
+          "Then came Karl Marx. In Kazan and, from 1889, in Samara, Ulyanov studied Capital and the writings of Georgy Plekhanov, the father of Russian Marxism. Marxism offered what the bomb-throwers of the People's Will lacked: a theory that claimed to be scientific, according to which history moved through class struggle towards socialism, and the industrial working class, small in Russia but growing, would be the force that overthrew both tsarism and capitalism. Allowed to sit the law examinations at St Petersburg University as an external student, he graduated with top marks in 1891 and briefly practised as an assistant barrister in Samara."
+        ]
+      },
+      {
+        "heading": "Prison and Siberia (1893–1900)",
+        "paragraphs": [
+          "In 1893 he moved to St Petersburg, joined Marxist study circles and met Nadezhda Krupskaya, who taught in evening classes for workers. In 1895 he travelled to Switzerland to meet Plekhanov and his circle, and that autumn, with Julius Martov, he helped to found the St Petersburg Union of Struggle for the Emancipation of the Working Class, which spread leaflets among striking factory workers. In December 1895 the police arrested him. After more than a year in prison he was sentenced to three years of exile in eastern Siberia.",
+          "Exile under the tsars was a punishment, but a mild one compared with what the Soviet state would later inflict on its prisoners. In the village of Shushenskoye in southern Siberia, near the Yenisei River, Ulyanov received a small state allowance, went hunting and swimming, was sent books and wrote. His study The Development of Capitalism in Russia (1899) argued that capitalism was already transforming the Russian countryside. Krupskaya, also sentenced to exile, was allowed to join him, and they married there in July 1898. They had no children. Their marriage was a working partnership: she was his secretary and organiser and, at the end of his life, his protector."
+        ]
+      },
+      {
+        "heading": "What Is to Be Done? and the great split (1900–1904)",
+        "paragraphs": [
+          "Released in 1900, Ulyanov left Russia for Western Europe. With Martov, Plekhanov and others he founded Iskra (\"The Spark\"), a newspaper printed abroad and smuggled into Russia, and from 1901 he signed his writings \"N. Lenin\". In 1902 he published What Is to Be Done?, borrowing Chernyshevsky's title. Workers left to themselves, he argued, would fight only for better wages and conditions, which he called \"trade-union consciousness\"; socialist ideas had to be brought to them from outside, by educated revolutionaries. The party should therefore be a disciplined, centralised and secret organisation of professional revolutionaries. \"Give us an organisation of revolutionaries,\" he wrote, \"and we will overturn Russia!\"",
+          "These ideas split Russian Marxism. At the Second Congress of the Russian Social Democratic Labour Party, which met first in Brussels and then in London in July and August 1903, Lenin and Martov clashed over who should count as a party member: Lenin wanted only those who took part personally in one of its organisations, Martov anyone who regularly helped it. Lenin lost that vote, but after several delegates walked out his supporters won the elections to the party's leading bodies. They called themselves Bolsheviks (\"those of the majority\") and their opponents Mensheviks (\"those of the minority\"). The names stuck, even though the Mensheviks were often the larger group. The quarrel went deeper than rules: Lenin wanted a party of committed cadres obeying a centre, the Mensheviks a broader workers' party on the West European model."
+        ]
+      },
+      {
+        "heading": "1905, exile and the long wait (1905–1914)",
+        "paragraphs": [
+          "When revolution broke out in Russia in January 1905, after troops fired on a peaceful procession of workers in St Petersburg on \"Bloody Sunday\", Lenin was in Geneva. He returned only in November, after Tsar Nicholas II had promised a parliament, the Duma, and civil liberties, and he played a modest part in events. In December 1905, at a Bolshevik conference in Tammerfors (Tampere) in Finland, he met for the first time a young Georgian militant, Iosif Jughashvili, the future Stalin. The armed uprising in Moscow that month was crushed, and by 1907 the revolution had been defeated. Lenin later called 1905 the \"dress rehearsal\" for 1917.",
+          "The following decade was one of poverty, quarrels and frustration in exile, mostly in Geneva, Paris and, from 1912, Kraków in Austrian-ruled Poland. To fund the party, Bolshevik fighters carried out armed robberies which they called \"expropriations\"; in the most notorious, in Tiflis (Tbilisi) in June 1907, bombs were thrown into a crowded square, and the young Stalin was involved. At a conference in Prague in January 1912 Lenin's followers declared themselves a separate party, and soon afterwards Stalin was brought into the Bolshevik Central Committee. In a letter to the writer Maxim Gorky in early 1913 Lenin praised \"a wonderful Georgian\" who was writing a long article on the national question. Lenin's private life was austere but not without passion: from about 1910 he was close to the French-born Bolshevik Inessa Armand, very probably for a time his lover."
+        ]
+      },
+      {
+        "heading": "'Turn the imperialist war into a civil war' (1914–1916)",
+        "paragraphs": [
+          "The outbreak of the First World War in August 1914 was the great turning point of Lenin's life. Most of Europe's socialist parties, including the mighty German Social Democrats, voted for their governments' war budgets, abandoning their promises of international working-class solidarity. Lenin, briefly arrested in Austrian Galicia as a suspected Russian spy, moved to neutral Switzerland and broke with them for good. The war, he declared, was an imperialist war fought for markets and colonies, and socialists should work for the defeat of their own governments. \"The conversion of the present imperialist war into a civil war is the only correct proletarian slogan,\" he wrote in a manifesto published in November 1914. At the conferences of anti-war socialists in Zimmerwald (1915) and Kienthal (1916) he led a small radical minority.",
+          "In 1916, in Zurich, he wrote Imperialism, the Highest Stage of Capitalism. Building on earlier writers such as John A. Hobson and Rudolf Hilferding, he argued that capitalism had reached a final stage dominated by giant monopolies and banks. Their owners needed to export capital and conquer markets abroad, so the great powers had divided the world among themselves and must fight to divide it again. As long as capitalism lasted, wars between capitalist states were inevitable. This theory became dogma in the Soviet Union. It explains much of how Stalin and his circle saw the world in the 1930s: the democracies and the fascist states were in the end variants of the same capitalist system, and a war among them could weaken them all while the Soviet Union stood aside. In 1939 the Communist International would call the new war an \"imperialist war\" on both sides, just as Lenin had called the old one.",
+          "As late as January 1917 Lenin told an audience of young socialists in Zurich that his generation might not live to see the coming revolution. Seven weeks later the tsar fell."
+        ]
+      },
+      {
+        "heading": "The sealed train and German money (1917)",
+        "paragraphs": [
+          "The February Revolution, a wave of strikes, bread riots and mutiny in the Petrograd garrison in March 1917 (late February by the Russian calendar), brought down the monarchy. Power passed to a Provisional Government of liberals and moderate socialists, while the councils of workers' and soldiers' deputies, the soviets, claimed authority of their own. Lenin was desperate to return, but the Allies would not let a leading opponent of the war travel through their territory. The answer came from the enemy. The German government, eager to knock Russia out of the war, agreed to let Russian exiles cross Germany. A Swiss socialist, Fritz Platten, arranged the terms: the railway carriage would be treated as extraterritorial, with no passport checks and no contact with Germans.",
+          "On 9 April 1917 Lenin, Krupskaya and thirty other exiles, among them Grigory Zinoviev, Karl Radek and Inessa Armand, left Zurich. They crossed Germany to the Baltic coast, took a ferry to Sweden, travelled by train through Sweden and Finland and reached the Finland Station in Petrograd late on 16 April (3 April in Russia). Winston Churchill later wrote that the Germans had sent Lenin into Russia like a plague bacillus.",
+          "The train was only part of the German connection. From 1915 the German government had spent large sums on undermining Russia, using intermediaries such as Alexander Helphand, known as \"Parvus\", a Russian-born socialist turned businessman. Documents from the German Foreign Ministry archives, published after the Second World War, show that German officials believed they were funding the Bolsheviks: in December 1917 the foreign secretary, Richard von Kühlmann, claimed that the Bolsheviks could not have built up their newspaper Pravda and their propaganda without a steady flow of German money. In July 1917 the Provisional Government accused Lenin of being a German agent. He was not that: he used the Germans as they used him. But how much German money reached his party, and how much difference it made, is still debated."
+        ]
+      },
+      {
+        "heading": "From the April Theses to the October Revolution (1917)",
+        "paragraphs": [
+          "The day after his return Lenin presented his \"April Theses\". He demanded \"No support for the Provisional Government\", an end to the war, the confiscation of the landed estates and the transfer of \"all power to the soviets\". Even his own followers were stunned: in his absence the editors of Pravda, among them Lev Kamenev and Stalin, had offered the government conditional support. Within weeks Lenin had won the party over. His simple slogans, \"Peace, land and bread\" and \"All power to the soviets!\", spoke to soldiers tired of the war, peasants hungry for land and workers frightened by rising prices and unemployment.",
+          "In July armed demonstrations in Petrograd failed; the government published the accusations about German money and ordered Lenin's arrest. He shaved off his beard, put on a wig and fled, first to a hut by Lake Razliv outside Petrograd and then to Finland. There he wrote The State and Revolution, which promised that after the revolution the state would \"wither away\": \"So long as the state exists there is no freedom. When there is freedom, there will be no state.\" In the same book he insisted that the old state must first be smashed and replaced by a \"dictatorship of the proletariat\".",
+          "In September General Lavr Kornilov's failed move against Petrograd discredited both the government and the generals, and the Bolsheviks won majorities in the soviets of Petrograd and Moscow. From Finland, Lenin bombarded his comrades with letters demanding an armed rising. He returned in secret, and on 23 October (10 October in Russia) the Central Committee voted ten to two for an insurrection; Zinoviev and Kamenev were against. On 7 November (25 October) the Military Revolutionary Committee of the Petrograd Soviet, organised by Leon Trotsky, seized the bridges, railway stations and telegraph offices, and that night the Winter Palace, seat of the Provisional Government, was taken with little bloodshed. The Second Congress of Soviets approved decrees on peace and on land and a new government, the Council of People's Commissars, with Lenin as its chairman. Trotsky became commissar for foreign affairs and Stalin commissar for nationalities.",
+          "Historians still argue about what October was. For Richard Pipes it was a coup d'état by a small conspiratorial party; historians such as Alexander Rabinowitch and Sheila Fitzpatrick have shown that the Bolsheviks rode a real wave of radical support among the workers and soldiers of the capital. Both can be true: the rising was organised by a minority, but in the autumn of 1917 that minority's slogans were popular. What the Bolsheviks did with power was Lenin's choice."
+        ]
+      },
+      {
+        "heading": "A dictatorship from the first weeks (1917–1918)",
+        "paragraphs": [
+          "Lenin moved quickly against every rival to his party's power. Within two days of the revolution a decree allowed the closure of opposition newspapers. In December the liberal Constitutional Democrats (Kadets) were outlawed as \"enemies of the people\". On 20 December 1917 (7 December by the old calendar) the government created the All-Russian Extraordinary Commission for Combating Counter-Revolution and Sabotage, the Cheka, under Felix Dzerzhinsky, a revolutionary from a Polish noble family. It could arrest, imprison and soon shoot without any court. Under its later names (GPU, OGPU, NKVD and finally KGB) it remained the secret police of the whole Soviet era. The NKVD that carried out Stalin's Great Terror, ran the Gulag, murdered some 22,000 Polish prisoners at Katyn and elsewhere in 1940 and deported whole peoples during the war was the Cheka's direct heir.",
+          "The great test came with the Constituent Assembly, the parliament that Russians had been promised since February to decide the country's future. In elections held from late November 1917, the freest Russia had yet seen, the peasant-based Socialist Revolutionaries won the most votes, about 40 per cent together with their allies; the Bolsheviks won about a quarter. The Assembly met in Petrograd on 18 January 1918 (5 January). When its majority refused to accept the Bolshevik programme, Lenin's government closed it down the next day, after a single session; Red Guards had already fired on a peaceful demonstration in its support. The soviets, Lenin argued, were a higher form of democracy. In practice his party now ruled by force. Within a few years all other parties had been banned and their leaders imprisoned, exiled or shot."
+        ]
+      },
+      {
+        "heading": "Brest-Litovsk: peace at any price (1918)",
+        "paragraphs": [
+          "Lenin had promised peace, and on 15 December 1917 Soviet Russia signed an armistice with Germany and its allies. At the peace talks in Brest-Litovsk, a fortress town behind the German lines, Germany demanded vast territories. Trotsky, now commissar for foreign affairs, played for time in the hope of a revolution in Germany, and in February 1918 declared a policy of \"neither war nor peace\". The German army simply advanced, almost unopposed. Many Bolsheviks wanted a \"revolutionary war\"; Lenin insisted that the new regime could not survive without a breathing space and threatened to resign unless the party accepted the German terms. Stalin backed him.",
+          "The Treaty of Brest-Litovsk, signed on 3 March 1918, was the harshest peace Russia had ever accepted. It gave up Poland, the Baltic lands, Finland and Ukraine: by common estimates about a third of the old empire's population and farmland, around half of its industry and most of its coal mines. In the Caucasus, Russia had to withdraw from the districts of Kars, Ardahan and Batum, which it had taken from the Ottoman Empire in 1878; the Ottoman Empire, Germany's ally, was among the signatories. Fearing for Petrograd, the government moved the capital to Moscow. Lenin's gamble paid off: when Germany lost the war in November 1918, Moscow annulled the treaty.",
+          "Brest-Litovsk left a lasting lesson. Lenin had shown that the Soviet state would make a deal with the most hostile capitalist power, give up land and abandon former allies if that served its survival, and that ideology need not stand in the way. In April 1922 his government went further and signed the Treaty of Rapallo with Germany, the other outcast of post-war Europe, which opened the way to secret cooperation between the Red Army and the German army. When Stalin made his pact with Hitler in August 1939 he was following a path that Lenin had opened, though Lenin had signed from weakness, while Stalin bargained from strength and gained territory instead of losing it."
+        ]
+      },
+      {
+        "heading": "Civil war and the Red Terror (1918–1921)",
+        "paragraphs": [
+          "By the summer of 1918 Russia was sliding into civil war. Anti-Bolshevik \"White\" armies, a rebellious legion of Czechoslovak soldiers, peasant rebels, nationalists in the borderlands and, on a smaller scale, British, French, American and Japanese troops fought the new regime. Trotsky built a Red Army of millions, using conscription, former tsarist officers watched by political commissars, and the execution of deserters. Fighting, terror on all sides, hunger and epidemics such as typhus killed many millions between 1918 and 1922; estimates range from about seven million to more than ten million.",
+          "Terror was part of Lenin's method from the start, not merely a response to war. On 11 August 1918, faced with a peasant revolt in the Penza region, he telegraphed the local Bolsheviks: \"Hang (hang without fail, so the people see) no fewer than one hundred known kulaks, rich men, bloodsuckers.\" Days earlier he had demanded mass terror against kulaks (better-off peasants), priests and White Guards, and the confinement of suspects in a concentration camp. On 30 August the head of the Petrograd Cheka, Moisei Uritsky, was assassinated, and that evening Lenin was shot twice after a speech at a Moscow factory. A former anarchist, Fanny Kaplan, was arrested and shot without trial four days later; whether she really fired the shots is still doubted. The government answered with the \"Red Terror\": a decree of 5 September 1918 ordered class enemies to be isolated in concentration camps and people linked to White organisations to be shot. In Petrograd alone hundreds of hostages were executed within days. Estimates of the number of people executed by the Cheka during the Civil War run from about 50,000 to 140,000 or more. Lenin himself defined the dictatorship of the proletariat as rule \"unrestricted by any laws\".",
+          "In the night of 16–17 July 1918, in the Urals city of Yekaterinburg, a squad of local Bolsheviks and Chekists shot the former tsar Nicholas II, his wife Alexandra, their five children, their doctor and three servants in the cellar of the house where they were held. The order came from the Ural Regional Soviet as White and Czechoslovak forces approached; in Moscow the leadership approved the killing after the event and for a time concealed that the whole family had died. No written order from Lenin has been found. But Trotsky wrote in his diary in 1935 that Yakov Sverdlov, the Soviet head of state, had told him the decision was taken in Moscow, because Lenin believed that the Whites must not be left a living symbol to rally around.",
+          "\"War communism\", the forced requisitioning of grain from the peasants together with the nationalisation of industry and the ban on private trade, ruined the economy. Peasant risings spread. In Tambov province in 1920–21 the Red Army crushed a great rebellion with mass hostage-taking, deportations to camps and, on the orders of Mikhail Tukhachevsky, poison gas against rebels hiding in the forests. In 1920 Lenin also tried to carry the revolution westwards with the Red Army, but its march on Warsaw ended in defeat in August 1920. The Peace of Riga (March 1921) divided Belarus and Ukraine between Poland and Soviet Russia: the border that Stalin and Hitler erased in September 1939."
+        ]
+      },
+      {
+        "heading": "Kronstadt, the NEP and the famine (1921–1922)",
+        "paragraphs": [
+          "By early 1921 the revolution was in crisis. Industrial output had collapsed, the cities were hungry and strikes broke out in Petrograd. In March the sailors of the Kronstadt naval base, heroes of 1917, rose against the Bolsheviks, demanding freely elected soviets, free speech and freedom for the socialist parties. Red Army troops stormed the island fortress across the ice on 17–18 March; many of the captured rebels were shot or sent to camps.",
+          "Lenin drew a double conclusion. At the Tenth Party Congress, which met in Moscow while Kronstadt was in revolt, he replaced grain requisitioning with a fixed tax in kind and allowed peasants to sell their surplus. This was the start of the New Economic Policy (NEP), which also permitted small private businesses while the state kept heavy industry, banking and foreign trade. Economic retreat was matched by political tightening: the same congress banned \"factions\" inside the Communist Party, so that members who organised around a platform of their own could be expelled. Stalin would later use this rule against every rival.",
+          "The retreat came too late for the Volga region. Drought in 1921, on top of years of requisitioning, caused one of the worst famines in modern European history: perhaps five million people died, and there were reports of cannibalism. Lenin's government accepted help from abroad, above all from Herbert Hoover's American Relief Administration, which at its peak in 1922 fed about ten million people a day. The famine also gave Lenin an opportunity that he did not miss. Under cover of collecting church treasures for famine relief, he urged in a secret letter of March 1922 that the Orthodox clergy be crushed and that as many priests as possible be shot. Patriarch Tikhon was arrested and many clergy were executed, among them Metropolitan Veniamin of Petrograd. In 1922 Lenin also had leading non-Marxist intellectuals expelled from the country, pressed for a show trial of Socialist Revolutionary leaders and asked his justice commissar to give terror a legal basis in the new criminal code."
+        ]
+      },
+      {
+        "heading": "Lenin and Ankara (1920–1922)",
+        "paragraphs": [
+          "Lenin's revolution looked east as well as west. Seeing the British Empire as the main enemy, he argued at the second congress of the Communist International in 1920 that communists should support national liberation movements in the colonies and in countries such as Turkey and Persia, even when they were led by non-communist nationalists. In September 1920 the Bolsheviks gathered a Congress of the Peoples of the East in Baku. The Turkish national movement led by Mustafa Kemal (later Atatürk), which was resisting the Allied occupation and the partition of Anatolia laid down in the Treaty of Sèvres, was an obvious partner.",
+          "On 26 April 1920, three days after the Grand National Assembly opened in Ankara, Mustafa Kemal wrote to the Soviet government (the letter is often described as addressed to Lenin), proposing diplomatic relations and asking for help with money and arms. The people's commissar for foreign affairs, Georgy Chicherin, replied favourably in June, and a delegation from Ankara led by Bekir Sami (Kunduh) went to Moscow that summer. Soviet gold and weapons began to arrive in the second half of 1920. By then the Red Army had taken Azerbaijan, and in December Soviet power was established in Armenia, opening a land route across the Caucasus.",
+          "The Treaty of Friendship and Brotherhood, known as the Treaty of Moscow, was signed on 16 March 1921 by Yusuf Kemal (Tengirşenk), Rıza Nur and Ali Fuat (Cebesoy) for Ankara and by Chicherin and Jelal Korkmasov for Soviet Russia. Each side promised not to recognise any peace treaty imposed on the other by force, which meant that Moscow rejected Sèvres. The treaty left Kars and Ardahan to Turkey and Batum to Georgia, with free use of its port for Turkey; it made Nakhchivan an autonomous territory under Azerbaijan; Soviet Russia renounced the old tsarist treaties and the capitulations, the privileges that foreigners had enjoyed in the Ottoman Empire; and the future regime of the Straits was to be settled by a conference of the Black Sea states. The Treaty of Kars with the Soviet republics of the Caucasus confirmed the border in October 1921. On the same day as the Moscow treaty, Lenin's government also signed a trade agreement with Britain: it made peace with London and armed the Turkish nationalists on the same day.",
+          "The aid was real, and it came when Ankara needed it most, before the great battle on the Sakarya in 1921 and the final offensive of 1922. The sum most often cited for Soviet money is about ten million gold rubles; Turkish and Russian historians give somewhat different totals for what actually arrived. With it came rifles in the tens of thousands, hundreds of machine guns, dozens of artillery pieces and large stocks of ammunition, shipped across the Black Sea or brought over the Caucasus. In December 1921 Mikhail Frunze, a leading Red Army commander, came to Ankara as envoy of Soviet Ukraine. The friendship rested on common enemies rather than common beliefs. Ankara suppressed communism at home (the Turkish communist leader Mustafa Suphi and his companions were murdered off Trabzon in January 1921), and Moscow went on sending aid all the same. The ties of 1921 shaped Turkish–Soviet relations for two decades, until Stalin's demands over the Straits in 1939 and over Kars and Ardahan in 1945 turned old partners into wary neighbours."
+        ]
+      },
+      {
+        "heading": "Illness and the testament (1922–1923)",
+        "paragraphs": [
+          "Years of overwork, the after-effects of the 1918 shooting and, probably, an inherited disease of the arteries took their toll. In April 1922 Stalin, already a member of the Politburo, became the party's first General Secretary, with power over appointments throughout the party apparatus; Lenin supported the choice. In late May 1922 Lenin suffered his first stroke, which left him partly paralysed and for a time unable to speak. He recovered enough to return to work in the autumn, but he now quarrelled with Stalin: over how to build the union of Soviet republics, over the state monopoly of foreign trade and over the brutal treatment of Georgian communists by Stalin and his allies, which Lenin condemned as Great-Russian chauvinism.",
+          "In December 1922 new strokes paralysed his right side. The Central Committee made Stalin responsible for enforcing the doctors' orders: Lenin was to be kept away from politics and allowed to dictate for only a few minutes a day. When Krupskaya took down a letter from Lenin to Trotsky, Stalin telephoned her on 22 December and abused her in coarse language. In the last days of December Lenin dictated to his secretaries a series of notes for the next party congress, which became known as the \"Letter to the Congress\" or \"Lenin's testament\". He proposed enlarging the Central Committee and assessed the party's leaders one by one. Stalin and Trotsky, he said, were the two outstanding leaders of the present Central Committee, and the rivalry between them could split the party. \"Comrade Stalin, having become Secretary-General,\" he dictated on 24 December, \"has unlimited authority concentrated in his hands, and I am not sure whether he will always be capable of using that authority with sufficient caution.\" Trotsky was outstandingly able but too self-confident and too absorbed in administration; nor did Lenin spare Zinoviev, Kamenev, Nikolai Bukharin or Georgy Pyatakov.",
+          "On 4 January 1923 Lenin added a postscript: \"Stalin is too rude and this defect … becomes intolerable in a Secretary-General. That is why I suggest that the comrades think about a way of removing Stalin from that post…\" His replacement, Lenin said, should be \"more tolerant, more loyal, more polite and more considerate to the comrades\". On 5 March 1923, having learned of Stalin's insult to his wife, Lenin wrote to Stalin demanding an apology and threatening to break off relations. Five days later a third major stroke robbed him of speech. He never recovered.",
+          "Was the testament really Lenin's last word on Stalin? It shows that Lenin had come to fear Stalin's power and manners, but it did not condemn his politics, and it found fault with every possible successor. Some historians, notably Moshe Lewin, have seen in Lenin's last writings a \"last struggle\" against the bureaucratic state he had created; others point out that he proposed no change to the one-party system itself. Stephen Kotkin has even questioned how much of the text Lenin really dictated (see Debates)."
+        ]
+      },
+      {
+        "heading": "Death, the Mausoleum and the cult (1924)",
+        "paragraphs": [
+          "Lenin spent his last months at Gorki, an estate outside Moscow, unable to speak or write, cared for by Krupskaya and his sister Maria. He died there on the evening of 21 January 1924, aged 53. The autopsy found severe hardening of the arteries of the brain; later theories that he died of syphilis or was poisoned by Stalin are unproven. For four days his body lay in state in the Hall of Columns in Moscow, and hundreds of thousands of people queued in bitter frost to file past. Trotsky, convalescing in the Caucasus, did not come back for the funeral; he later claimed that Stalin had given him the wrong date.",
+          "Stalin, who had studied for the priesthood in his youth, seized the moment. On 26 January, at the Congress of Soviets, he delivered a solemn speech built like a litany, each section ending with a vow to fulfil Lenin's commandments. The same congress renamed Petrograd as Leningrad. On 27 January Lenin was placed in a temporary wooden mausoleum on Red Square. Against the wishes of Krupskaya, who asked people not to build monuments to him, the leadership decided to preserve his body permanently. The scientists Vladimir Vorobiov and Boris Zbarsky developed a method of embalming, and from the summer of 1924 the body was on public display. In 1930 a granite Mausoleum designed by the architect Alexei Shchusev replaced the wooden building. Lenin's brain was removed and studied at a special institute in Moscow.",
+          "The cult of Lenin became a state religion. Towns, factories and children were named after him, his portrait hung in every office, and the slogan \"Lenin lived, Lenin lives, Lenin will live!\", taken from a poem by Vladimir Mayakovsky, was everywhere. Stalin presented himself as Lenin's most faithful pupil and his own doctrine as \"Leninism\". In May 1924 Krupskaya handed the Letter to the Congress to the party leaders. They decided not to read it to the full Thirteenth Party Congress but to each delegation separately, with the explanation that Lenin had been ill. Zinoviev and Kamenev, then allied with Stalin against Trotsky, defended the General Secretary; Stalin offered to resign and was asked to stay. Between 1936 and 1940 Stalin had every other leader named in the testament killed: Zinoviev, Kamenev, Pyatakov and Bukharin after show trials, Trotsky by an assassin in Mexico."
+        ]
+      },
+      {
+        "heading": "Lenin's state at war (1939–1945)",
+        "paragraphs": [
+          "When war came in 1939, Lenin's heritage shaped Soviet conduct at every turn. Stalin's pact with Hitler on 23 August 1939 repeated the logic of Brest-Litovsk in reverse: this time the Soviet state stayed out of an \"imperialist war\" from the start and let the capitalist powers fight one another, while taking back much of what Lenin's Russia had lost in 1918–1921: eastern Poland, the Baltic states and Bessarabia. On 22 September 1939 German and Soviet troops even held a joint parade in Brest-Litovsk itself. Following Lenin's theory, Soviet spokesmen and the Communist International called the war an imperialist conflict on both sides, and communists in Britain and France were told to oppose it. Only after Germany attacked the Soviet Union on 22 June 1941 did it become, in Soviet language, a war of liberation against fascism. For Hitler, the war in the East was a crusade against \"Jewish Bolshevism\", the very regime that Lenin had founded.",
+          "In early July 1941, with German armies advancing fast, Lenin's body was secretly removed from the Mausoleum and taken by special train to Tyumen in western Siberia, together with the scientists who looked after it there for the rest of the war. The Mausoleum on Red Square was disguised with camouflage. On 7 November 1941, when Stalin addressed the troops parading through Red Square from the Mausoleum's tribune and invoked the great commanders of Russia's past, the tomb beneath him was empty. The city that bore Lenin's name suffered most. From 8 September 1941 Leningrad was cut off by German and Finnish forces; Hitler, who still called it Petersburg, wanted it wiped off the face of the earth. The siege lasted 872 days, until 27 January 1944, twenty years to the day after Lenin's funeral. Estimates of the number of civilians who died range from the official Soviet figure of about 632,000 to more than a million.",
+          "The war also changed the way Lenin's heirs used his legacy. To reassure his allies, Stalin dissolved Lenin's Communist International in May 1943. To rally the people he appealed to Russian patriotism and even to Orthodox Christianity: the Church that Lenin had persecuted was allowed to elect a patriarch in September 1943. But the core of Lenin's state, the single party, the secret police, the camps and the dictatorship, came out of the war stronger than ever. In the spring of 1945 Lenin's body returned to Moscow. On 24 June, at the Victory Parade, Soviet soldiers threw captured Nazi standards at the foot of the Mausoleum, and in September the Mausoleum reopened to visitors. That same June Molotov told Turkey that a new treaty would require the return of Kars and Ardahan, which Lenin's government had recognised as Turkish in 1921."
+        ]
+      },
+      {
+        "heading": "After the war",
+        "paragraphs": [
+          "After Stalin's death in March 1953 his embalmed body was laid beside Lenin's in the Mausoleum. Three years later, on 25 February 1956, Nikita Khrushchev read out Lenin's testament and the letter of 5 March 1923 in his \"secret speech\" to the Twentieth Party Congress, using Lenin to condemn Stalin's crimes against the party. That year the testament was published openly in the Soviet Union for the first time. In 1961 Stalin's body was removed from the Mausoleum and buried by the Kremlin wall. Lenin's remained, at the centre of the Soviet state's rituals until the end of the Soviet Union in 1991.",
+          "The opening of the archives around 1991 changed the picture of Lenin. Documents kept secret for decades, published by historians such as Richard Pipes and Dmitri Volkogonov, showed his personal role in ordering terror, hostage-taking and executions. In 1991 the people of Leningrad voted to restore the name Saint Petersburg. Lenin's body is still on display on Red Square, maintained by a laboratory of scientists, and Russians remain divided over whether it should be buried."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1870-04-22",
+        "month": "prologue",
+        "text": "Born Vladimir Ilyich Ulyanov in Simbirsk on the Volga (10 April by the Russian calendar of the time)."
+      },
+      {
+        "date": "1887-05-20",
+        "month": "prologue",
+        "text": "His elder brother Alexander is hanged at Shlisselburg for a plot to kill Tsar Alexander III."
+      },
+      {
+        "date": "1887-12",
+        "month": "prologue",
+        "text": "Expelled from Kazan University after a student protest and sent to live under police watch."
+      },
+      {
+        "date": "1902-03",
+        "month": "prologue",
+        "text": "Publishes What Is to Be Done?, calling for a disciplined party of professional revolutionaries."
+      },
+      {
+        "date": "1903-08",
+        "month": "prologue",
+        "text": "The Second Congress of the Russian Social Democrats, held in Brussels and London, splits into Bolsheviks and Mensheviks."
+      },
+      {
+        "date": "1905-12",
+        "month": "prologue",
+        "text": "Meets Stalin for the first time, at a Bolshevik conference in Tammerfors (Tampere), Finland."
+      },
+      {
+        "date": "1914-11-01",
+        "month": "prologue",
+        "text": "A Bolshevik manifesto written by Lenin calls for turning the 'imperialist war' into a civil war."
+      },
+      {
+        "date": "1917-04-16",
+        "month": "prologue",
+        "text": "Reaches Petrograd's Finland Station after crossing Germany with German permission; the next day he presents the April Theses."
+      },
+      {
+        "date": "1917-11-07",
+        "month": "prologue",
+        "text": "October Revolution (25 October by the Russian calendar): the Bolsheviks seize power in Petrograd and Lenin heads the new Council of People's Commissars."
+      },
+      {
+        "date": "1917-12-20",
+        "month": "prologue",
+        "text": "His government creates the Cheka, the secret police later known as the OGPU, the NKVD and the KGB."
+      },
+      {
+        "date": "1918-01-19",
+        "month": "prologue",
+        "text": "The freely elected Constituent Assembly, in which the Bolsheviks are a minority, is dispersed after a single session."
+      },
+      {
+        "date": "1918-03-03",
+        "month": "prologue",
+        "text": "Treaty of Brest-Litovsk: Soviet Russia makes a separate peace with Germany and its allies, giving up vast territories and withdrawing from Kars, Ardahan and Batum."
+      },
+      {
+        "date": "1918-07-17",
+        "month": "prologue",
+        "text": "The former tsar Nicholas II, his family and four retainers are shot in Yekaterinburg; Moscow approves after the event."
+      },
+      {
+        "date": "1918-08-11",
+        "month": "prologue",
+        "text": "Orders the Bolsheviks of Penza to hang 'no fewer than one hundred' kulaks in public to crush a peasant revolt."
+      },
+      {
+        "date": "1918-09-05",
+        "month": "prologue",
+        "text": "After Fanny Kaplan's attempt on Lenin's life on 30 August, a government decree launches the Red Terror."
+      },
+      {
+        "date": "1921-03",
+        "month": "prologue",
+        "text": "The Tenth Party Congress adopts the New Economic Policy (NEP) and bans factions inside the party."
+      },
+      {
+        "date": "1921-03-16",
+        "month": "prologue",
+        "text": "Treaty of Moscow (Friendship and Brotherhood) with the Ankara government of the Grand National Assembly; Soviet gold and arms support the Turkish War of Independence."
+      },
+      {
+        "date": "1921-03-18",
+        "month": "prologue",
+        "text": "The Kronstadt sailors' rising is crushed by the Red Army."
+      },
+      {
+        "date": "1922-04-03",
+        "month": "prologue",
+        "text": "Stalin becomes General Secretary of the Communist Party, with Lenin's support."
+      },
+      {
+        "date": "1922-04-16",
+        "month": "prologue",
+        "text": "Treaty of Rapallo: Lenin's government and Germany establish relations, opening the way to secret military cooperation."
+      },
+      {
+        "date": "1922-12-24",
+        "month": "prologue",
+        "text": "Dictates the part of his 'Letter to the Congress' warning that Stalin has 'unlimited authority concentrated in his hands'."
+      },
+      {
+        "date": "1923-01-04",
+        "month": "prologue",
+        "text": "Adds a postscript: Stalin is 'too rude' and the party should find a way of removing him as General Secretary."
+      },
+      {
+        "date": "1924-01-21",
+        "month": "prologue",
+        "text": "Dies at Gorki, near Moscow, aged 53."
+      },
+      {
+        "date": "1924-01-26",
+        "month": "prologue",
+        "text": "Petrograd is renamed Leningrad; Stalin vows loyalty to Lenin's legacy in a solemn speech."
+      },
+      {
+        "date": "1924-05",
+        "month": "prologue",
+        "text": "The testament is read to the delegations of the 13th Party Congress; Stalin keeps his post."
+      },
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "The Nazi–Soviet Pact: as Lenin did at Brest-Litovsk, the Soviet state makes a deal with Germany, this time to stay out of an 'imperialist war' and to gain territory."
+      },
+      {
+        "date": "1939-09-22",
+        "month": "1939-09",
+        "text": "German and Soviet troops hold a joint parade in Brest-Litovsk, where Lenin's government had made peace with Germany in 1918."
+      },
+      {
+        "date": "1939-10-31",
+        "month": "1939-10",
+        "text": "Molotov tells the Supreme Soviet that a war to destroy 'Hitlerism' is senseless and criminal; true to Lenin's theory, Moscow and the Comintern call the war 'imperialist'."
+      },
+      {
+        "date": "1941-07",
+        "month": "1941-07",
+        "text": "As the Germans advance, Lenin's embalmed body is secretly taken from the Mausoleum to Tyumen in Siberia."
+      },
+      {
+        "date": "1941-09-08",
+        "month": "1941-09",
+        "text": "German troops cut Leningrad off by land; the 872-day siege of the city named after Lenin begins."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Stalin reviews troops on Red Square from Lenin's Mausoleum, while Lenin's body is far away in Tyumen."
+      },
+      {
+        "date": "1943-05-15",
+        "month": "1943-05",
+        "text": "The Comintern, founded by Lenin in 1919, is dissolved to reassure Moscow's Western allies."
+      },
+      {
+        "date": "1944-01-27",
+        "month": "1944-01",
+        "text": "The siege of Leningrad is lifted after 872 days, twenty years to the day after Lenin's funeral."
+      },
+      {
+        "date": "1945-06-24",
+        "month": "1945-06",
+        "text": "Victory Parade in Moscow: captured Nazi standards are thrown at the foot of Lenin's Mausoleum."
+      },
+      {
+        "date": "1945-09",
+        "month": "1945-09",
+        "text": "Lenin's body, brought back from Tyumen, is on view again as the Mausoleum reopens to visitors."
+      },
+      {
+        "date": "1956-02-25",
+        "month": "epilogue",
+        "text": "Khrushchev reads Lenin's testament to the Twentieth Party Congress in his 'secret speech' against Stalin."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Give us an organisation of revolutionaries, and we will overturn Russia!",
+        "original": "",
+        "date": "1902-03",
+        "context": "What Is to Be Done? (Stuttgart, March 1902), the pamphlet in which Lenin called for a centralised party of professional revolutionaries (translation).",
+        "sourceIds": [
+          "lenin-07"
+        ]
+      },
+      {
+        "text": "The conversion of the present imperialist war into a civil war is the only correct proletarian slogan…",
+        "original": "",
+        "date": "1914-11-01",
+        "context": "'The War and Russian Social-Democracy', manifesto of the Bolshevik Central Committee written by Lenin, published in the party paper Sotsial-Demokrat in Geneva (translation).",
+        "sourceIds": [
+          "lenin-08"
+        ]
+      },
+      {
+        "text": "If it were necessary to give the briefest possible definition of imperialism we should have to say that imperialism is the monopoly stage of capitalism.",
+        "original": "",
+        "date": "1916",
+        "context": "Imperialism, the Highest Stage of Capitalism, chapter 7; written in Zurich in 1916 and published in Petrograd in 1917 (translation).",
+        "sourceIds": [
+          "lenin-09"
+        ]
+      },
+      {
+        "text": "No support for the Provisional Government; the utter falsity of all its promises should be made clear…",
+        "original": "",
+        "date": "1917-04-20",
+        "context": "The April Theses ('The Tasks of the Proletariat in the Present Revolution'), presented on his return to Petrograd and published in Pravda on 20 April (7 April by the Russian calendar) 1917 (translation).",
+        "sourceIds": [
+          "lenin-10"
+        ]
+      },
+      {
+        "text": "So long as the state exists there is no freedom. When there is freedom, there will be no state.",
+        "original": "",
+        "date": "1917-09",
+        "context": "The State and Revolution, chapter 5; written while in hiding in Finland in August–September 1917 and published in 1918 (translation).",
+        "sourceIds": [
+          "lenin-11"
+        ]
+      },
+      {
+        "text": "Hang (hang without fail, so the people see) no fewer than one hundred known kulaks, rich men, bloodsuckers.",
+        "original": "",
+        "date": "1918-08-11",
+        "context": "Telegram to the Bolshevik leaders of Penza province during a peasant revolt; kept secret in Soviet archives and published in Richard Pipes (ed.), The Unknown Lenin (1996) (translation).",
+        "sourceIds": [
+          "lenin-14"
+        ]
+      },
+      {
+        "text": "The revolutionary dictatorship of the proletariat is rule won and maintained by the use of violence by the proletariat against the bourgeoisie, rule that is unrestricted by any laws.",
+        "original": "",
+        "date": "1918-11",
+        "context": "The Proletarian Revolution and the Renegade Kautsky, a polemic against the German socialist Karl Kautsky, written in October–November 1918 (translation).",
+        "sourceIds": [
+          "lenin-12"
+        ]
+      },
+      {
+        "text": "Communism is Soviet power plus the electrification of the whole country.",
+        "original": "",
+        "date": "1920-12-22",
+        "context": "Report of the government to the Eighth All-Russia Congress of Soviets in Moscow, presenting the GOELRO plan to electrify the country (translation).",
+        "sourceIds": [
+          "lenin-13"
+        ]
+      },
+      {
+        "text": "Comrade Stalin, having become Secretary-General, has unlimited authority concentrated in his hands, and I am not sure whether he will always be capable of using that authority with sufficient caution.",
+        "original": "Тов. Сталин, сделавшись генсеком, сосредоточил в своих руках необъятную власть, и я не уверен, сумеет ли он всегда достаточно осторожно пользоваться этой властью.",
+        "date": "1922-12-24",
+        "context": "'Letter to the Congress', dictated to his secretaries after a series of strokes: from the notes of 24 December 1922 assessing the party's leaders (translation, Collected Works, vol. 36).",
+        "sourceIds": [
+          "lenin-01",
+          "lenin-02"
+        ]
+      },
+      {
+        "text": "Stalin is too rude and this defect … becomes intolerable in a Secretary-General. That is why I suggest that the comrades think about a way of removing Stalin from that post…",
+        "original": "Сталин слишком груб, и этот недостаток … становится нетерпимым в должности генсека. Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…",
+        "date": "1923-01-04",
+        "context": "Addition to the letter of 24 December 1922, dictated on 4 January 1923 and taken down by his secretary Lydia Fotieva ('Taken down by L.F.') (translation).",
+        "sourceIds": [
+          "lenin-01",
+          "lenin-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Lenin and Stalin: continuity or break?",
+        "positions": [
+          "Continuity. Richard Pipes, Robert Service, Dmitri Volkogonov and Stephen Kotkin, among others, argue that Stalin's dictatorship grew directly out of Lenin's. Lenin created the one-party state, the Cheka, the camps, hostage-taking, censorship and the ban on factions, and he chose Stalin as General Secretary. Stalin used these tools on a far larger scale, but he invented none of them; for Kotkin he was a convinced Leninist.",
+          "Break. Stephen F. Cohen and Moshe Lewin argued that Bolshevism contained real alternatives, above all the mixed economy of Lenin's NEP as defended by Nikolai Bukharin, and that Stalin's forced collectivisation, the famine of 1932–33 and the mass terror of 1937–38 were a radical break rather than a continuation. Lars T. Lih rejects the textbook image of Lenin as an elitist who distrusted the workers and whose ideas made Stalinism inevitable.",
+          "In between. Many historians, among them Sheila Fitzpatrick, see both: Lenin built the machine and set the precedents for terror, but the scale of Stalin's violence (millions dead in the famine of 1932–33, some 680,000 people shot in 1937–38 alone) and his turning of the terror against the party itself went far beyond anything Lenin did."
+        ]
+      },
+      {
+        "question": "Did Lenin really dictate the testament, and what did it mean?",
+        "positions": [
+          "Most historians accept the Letter to the Congress as genuine. It fits Lenin's quarrels with Stalin in late 1922 over Georgia and the structure of the Soviet Union and his angry letter to Stalin of 5 March 1923, and Stalin himself never denied it: in 1927 he publicly admitted that Lenin had called him rude and had proposed his removal.",
+          "Stephen Kotkin, drawing on the work of the Russian historian Valentin Sakharov, points to irregularities in how the dictations were recorded and kept, and to the fact that Krupskaya, who had her own grievance against Stalin, controlled access to the dying man. He suggests that she may have shaped, or even composed, parts of the text. Critics reply that this remains speculation: there is no proof of forgery, and Lenin's secretaries later confirmed taking down the dictations.",
+          "On its meaning, Moshe Lewin read Lenin's last writings as a 'last struggle' against the bureaucracy and against Stalin; others stress that the testament found fault with every leader, named no successor and left the one-party system untouched."
+        ]
+      },
+      {
+        "question": "How much did German money matter in 1917?",
+        "positions": [
+          "German Foreign Ministry documents published after the Second World War, notably by Z. A. B. Zeman in 1958, show that Berlin spent heavily on subverting Russia and that its officials believed money was reaching the Bolsheviks. Richard Pipes and others see German funds as important for the party's newspapers and organisation in 1917.",
+          "Others are more cautious. Semion Lyandres, re-examining the evidence collected by the Provisional Government in 1917, found little to prove the specific charges against Lenin, and documents published in the West in 1918 (the 'Sisson documents') were shown by George F. Kennan in 1956 to be forgeries. Most historians, including Orlando Figes, conclude that German money helped the Bolsheviks but did not make the revolution: war-weariness, hunger and the failures of the Provisional Government did."
+        ]
+      },
+      {
+        "question": "Was Lenin responsible for the murder of the Romanovs?",
+        "positions": [
+          "Richard Pipes and others hold that the Ural Bolsheviks would not have acted without Moscow's consent and that Lenin and Sverdlov authorised the killing, citing Trotsky's diary and the regime's cover-up of the children's deaths.",
+          "Others stress that no written order from Lenin has been found, that the Urals leaders had long pressed for the execution and acted as White forces approached, and that Moscow approved the deed afterwards. Lenin certainly approved the killing; the open question is whether he ordered it in advance."
+        ]
+      },
+      {
+        "question": "Was the Red Terror forced on Lenin by civil war, or built into his ideas?",
+        "positions": [
+          "Pipes, Service and George Leggett, the historian of the Cheka, stress ideology: Lenin admired the Jacobin terror of the French Revolution, founded the Cheka before the civil war began, and in his writings and secret orders treated mass violence against 'class enemies' as a normal instrument of power.",
+          "Historians such as Alexander Rabinowitch, without excusing the terror, show how civil war, foreign intervention, assassinations and the collapse of food supplies pushed the Bolsheviks step by step towards ever harsher methods. Most historians now see both forces at work: Lenin's readiness to use terror and the desperate circumstances in which he used it."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert Service",
+        "work": "Lenin: A Biography (2000)",
+        "point": "Drawing on archives opened after 1991, Service portrays a man of fierce will and dogmatic certainty whose contempt for 'bourgeois' morality and readiness to use terror laid the foundations of the Soviet dictatorship. He also restores the private Lenin: his family, his mixed ancestry, his love of the outdoors and his chronic ill health."
+      },
+      {
+        "historian": "Richard Pipes",
+        "work": "The Russian Revolution (1990); The Unknown Lenin (1996)",
+        "point": "Pipes saw October as a coup d'état by a conspiratorial party rather than a popular revolution, and Lenin as the architect of a regime built on terror. The once-secret documents he published in The Unknown Lenin, including the hanging order of August 1918, revealed a leader far more ruthless and calculating than the official Soviet image."
+      },
+      {
+        "historian": "Orlando Figes",
+        "work": "A People's Tragedy: The Russian Revolution, 1891–1924 (1996)",
+        "point": "Figes tells the revolution as a tragedy in which popular rebellion and Bolshevik dictatorship fed on each other. Lenin's will to power exploited a political culture shaped by centuries of autocracy and violence, and the hopes of 1917 were destroyed by the methods used to realise them."
+      },
+      {
+        "historian": "Victor Sebestyen",
+        "work": "Lenin the Dictator: An Intimate Portrait (2017)",
+        "point": "An intimate portrait of Lenin's relationships with Krupskaya and Inessa Armand, of his health and of his temperament. Sebestyen presents Lenin as the creator of a model of one-party rule, propaganda and terror that later dictators copied far beyond Russia."
+      },
+      {
+        "historian": "Lars T. Lih",
+        "work": "Lenin (2011)",
+        "point": "Lih reads Lenin as a passionate believer in a 'heroic scenario' in which an inspired working class leads the people to socialism, and places him firmly within the mainstream Marxism of his time. He rejects the textbook view, based on What Is to Be Done?, of an elitist who distrusted the workers (see also his Lenin Rediscovered, 2006)."
+      },
+      {
+        "historian": "Dmitri Volkogonov",
+        "work": "Lenin: A New Biography (1994)",
+        "point": "A Soviet general and former true believer who gained access to secret party archives, Volkogonov concluded that Lenin had founded a system of state terror and that Stalin was his true heir. His book made public many of Lenin's harshest secret orders."
+      },
+      {
+        "historian": "Stephen Kotkin",
+        "work": "Stalin, Vol. I: Paradoxes of Power, 1878–1928 (2014)",
+        "point": "Kotkin presents Stalin as a sincere Leninist whose power rested on the party apparatus that Lenin had built and on Lenin's own decision to make him General Secretary. He also raises doubts about how much of the 'testament' Lenin actually dictated."
+      },
+      {
+        "historian": "Sheila Fitzpatrick",
+        "work": "The Russian Revolution (1982; 4th ed. 2017)",
+        "point": "Fitzpatrick treats the years from 1917 to the Great Purges of the late 1930s as one revolutionary process, in which Stalin's 'revolution from above' of 1929–32 both continued and transformed Lenin's revolution. She also stresses the real support that the Bolsheviks won among workers and soldiers in 1917."
+      },
+      {
+        "historian": "Moshe Lewin",
+        "work": "Lenin's Last Struggle (1968)",
+        "point": "Lewin argued that the sick Lenin recognised the dangers of bureaucracy, of Great-Russian chauvinism and of Stalin himself, and that in his last months he tried, too late, to change course and to remove Stalin."
+      }
+    ],
+    "legacy": [
+      "In the Soviet Union Lenin was a secular saint. Every child learned about kind \"Grandfather Lenin\", and his image appeared on banknotes, badges and the walls of every school. Even de-Stalinisation kept the cult intact: Khrushchev's speech of 1956 set a good Lenin against a bad Stalin, a contrast that shaped how many people inside and outside the Soviet Union understood the communist past for decades.",
+      "The archives opened since 1991 make that contrast hard to sustain. Lenin created the one-party state, the secret police, the camps and the practice of mass terror against \"class enemies\"; Stalin inherited them and used them on a vastly greater scale. Historians still disagree about how far Stalinism was Lenin's work (see Debates), but few now see him as the democratic revolutionary of Soviet legend. In today's Russia memory is divided: his body still lies on Red Square and his statues still stand in many towns, while Vladimir Putin has blamed Lenin's nationality policy for the break-up of the Soviet Union and, on the eve of his full-scale invasion of Ukraine in February 2022, claimed that Ukraine had been created by Lenin. In Ukraine itself, hundreds of Lenin statues were pulled down from 2013 onwards.",
+      "Abroad, Lenin's model of a disciplined vanguard party that seizes power and keeps it was copied by communist movements from China and Vietnam to Cuba, and his theory of imperialism inspired generations of anti-colonial movements. In Turkey he is remembered above all for Soviet help during the War of Independence and for the Treaty of Moscow; the Republic Monument in Istanbul's Taksim Square (1928) includes, behind Atatürk, two Soviet figures usually identified as Mikhail Frunze and Kliment Voroshilov. Turkish historians also stress that the war was won by the Turkish nation itself and that Soviet friendship had its limits, as Stalin's demands of 1945 made clear."
+    ],
+    "didYouKnow": [
+      "Lenin's headmaster in Simbirsk, Fyodor Kerensky, was the father of Alexander Kerensky, the head of the Provisional Government that Lenin overthrew in 1917.",
+      "\"Lenin\" was a pen name, first used in 1901. Its origin is unknown, though some link it to the Siberian river Lena; over the years he also wrote under many other pseudonyms.",
+      "The famous \"sealed train\" of 1917 was not literally sealed: the carriage was declared extraterritorial, and the exiles and their German escorts agreed not to mix.",
+      "The Treaty of Moscow with Ankara and the Anglo-Soviet trade agreement were both signed on 16 March 1921: on the same day Lenin's government made peace with Britain and armed the Turkish nationalists.",
+      "On 7 November 1941, when Stalin addressed troops from Lenin's Mausoleum, the tomb was empty: the body had been evacuated to Tyumen in Siberia that July.",
+      "The siege of Leningrad was lifted on 27 January 1944, twenty years to the day after Lenin's funeral.",
+      "The saying that under Lenin \"any cook can run the state\" is a misquotation: in 1917 Lenin wrote that a cook could not immediately take on the work of government, and that ordinary people should be trained for it.",
+      "Lenin's brain was removed after his death and studied by the German neurologist Oskar Vogt, who had it cut into some 30,000 thin slices in search of the physical basis of genius."
+    ]
+  },
+  "tr": {
+    "name": "Vladimir İlyiç Lenin",
+    "fullName": "Vladimir İlyiç Ulyanov (Lenin)",
+    "role": "Bolşevik partisinin ve Sovyet devletinin kurucusu; Sovyet hükümetinin başkanı, 1917–1924",
+    "nation": "Rusya / Sovyetler Birliği",
+    "bornPlace": "Simbirsk (bugünkü Ulyanovsk), Rus İmparatorluğu",
+    "diedPlace": "Gorki, Moskova yakınları, Sovyetler Birliği",
+    "deathNote": "Bir dizi felçten sonra öldü; mumyalanmış cesedi, savaş sırasında taşındığı yıllar dışında, 1924'ten beri Kızıl Meydan'daki Anıt Mezar'da sergileniyor.",
+    "summary": "Vladimir İlyiç Lenin (1870–1924) Bolşevik partisini kurdu, 1917 Ekim Devrimi'ne önderlik etti ve Sovyet devletini inşa etti: gizli polise ve açık bir terör politikasına dayanan, dünyanın ilk komünist tek parti diktatörlüğü. İkinci Dünya Savaşı'ndan on beş yıl önce öldü; ama Doğu Cephesi'nde Hitler'e karşı savaşan devlet ve onun yöntemleri Lenin'in eseriydi. Bunları, Lenin'in son yazılarında partiyi kendisine karşı uyardığı Stalin miras aldı ve muazzam ölçüde genişletti. Lenin'in 1918'de Brest-Litovsk'ta Almanya ile yaptığı ayrı barış 1939'daki Nazi-Sovyet Paktı'nın habercisiydi; emperyalizm kuramı da Moskova'nın savaşı nasıl anladığını biçimlendirdi. Ölümünden sonra bile savaşın bir parçasıydı: Adını taşıyan kent 872 gün süren Leningrad Kuşatması'na dayandı, mumyalanmış cesedi de 1941'de Sibirya'ya taşındı.",
+    "facts": [
+      [
+        "Gerçek adı",
+        "Vladimir İlyiç Ulyanov; \"Lenin\" 1901'den itibaren kullandığı bir takma addı"
+      ],
+      [
+        "Hükümet başkanlığı",
+        "Halk Komiserleri Konseyi Başkanı, Kasım 1917 – Ocak 1924"
+      ],
+      [
+        "Partisi",
+        "1903'ten itibaren Rusya Sosyal Demokrat İşçi Partisi'nin Bolşevik kanadı; 1918'den itibaren Rusya Komünist Partisi (Bolşevik)"
+      ],
+      [
+        "Kurdukları",
+        "Çeka (1917), Kızıl Ordu (1918; asıl kurucusu Troçki), Komünist Enternasyonal (1919), SSCB (1922)"
+      ],
+      [
+        "Evliliği",
+        "Nadejda Krupskaya, 1898; çocukları olmadı"
+      ],
+      [
+        "Başlıca eserleri",
+        "Ne Yapmalı? (1902); Emperyalizm, Kapitalizmin En Yüksek Aşaması (1917); Devlet ve Devrim (1918)"
+      ],
+      [
+        "Mezarı",
+        "Moskova'da Kızıl Meydan'daki Anıt Mezar (ceset 1941–1945'te Tümen'e taşındı)"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Lenin'in İkinci Dünya Savaşı tarihindeki yeri",
+        "paragraphs": [
+          "Vladimir İlyiç Lenin, İkinci Dünya Savaşı başlamadan on beş yıldan uzun bir süre önce, Ocak 1924'te öldü. Yine de Hitler'e karşı savaşın en ağır yükünü taşıyan, savaştan önce ve savaş sırasında kendisi de büyük suçlar işleyen devlet onun eseriydi. Lenin Bolşevik partisini kurdu, onu 1917 Ekim Devrimi'yle iktidara taşıdı ve Sovyet devletini inşa etti: hiçbir mahkemeye ya da meclise hesap vermeyen bir gizli polise, Çeka'ya dayanan bir tek parti diktatörlüğü. Josef Stalin bunların hepsini miras aldı. Partiyi kişisel aracına, Çeka'nın ardılı NKVD'yi de Büyük Terör'ün ve Gulag'ın motoruna dönüştürdü; ama bunu Lenin'in dövdüğü aletlerle ve her zaman Lenin'in adına yaptı.",
+          "Lenin'in mirası savaşa başka yollardan da uzandı. 1918'de hükümeti, devrimi kurtarmak için geniş toprakları gözden çıkararak İmparatorluk Almanyası ile Brest-Litovsk'ta ayrı bir barış imzaladı: Bu, Stalin'in Ağustos 1939'da Almanya ile yaptığı anlaşmanın öncülüydü. Lenin'in emperyalizm kuramı Sovyet yöneticilerine kapitalist devletler arasındaki savaşların kaçınılmaz olduğunu ve Sovyet devletinin bunlardan kazançlı çıkabileceğini öğretti. Son yazıları partiyi Stalin'e karşı uyarıyordu. Devrimin kenti Petrograd onun onuruna Leningrad adını aldı ve Leningrad olarak 872 gün süren bir kuşatmaya dayandı. Mumyalanmış cesedi bile savaşa katıldı: Temmuz 1941'de Kızıl Meydan'daki Anıt Mezar'dan gizlice Sibirya'daki Tümen'e (Tyumen) götürüldü ve ancak 1945'te geri getirildi."
+        ]
+      },
+      {
+        "heading": "Simbirsk: yükselen bir aile (1870–1886)",
+        "paragraphs": [
+          "Vladimir İlyiç Ulyanov, 22 Nisan 1870'te (o sırada Rusya'da kullanılan Jülyen takvimine göre 10 Nisan) Volga kıyısında bir taşra kenti olan Simbirsk'te doğdu. Babası İlya Nikolayeviç Ulyanov, Astrahanlı bir terzinin oğluydu ve eğitim sayesinde yükselmişti: Matematik ve fizik öğretmeniyken önce müfettiş, sonra Simbirsk vilayeti devlet okullarının müdürü oldu; devlet hizmetindeki rütbesi aileye kalıtsal soyluluk kazandırdı. Annesi Mariya Aleksandrovna (kızlık soyadıyla Blank), Hristiyanlığa geçmiş Yahudi kökenli bir doktorla Alman ve İsveçli Lutheryen kökenli bir annenin kızıydı. Sovyet yetkilileri, Lenin'in soy ağacının Yahudi kolunu sonradan onlarca yıl gizli tuttu.",
+          "Ulyanovlar kültürlü, çalışkan ve çarlık devletine sadık bir aileydi. Çocuklarından altısı bebeklik çağını atlattı: Anna, Aleksandr, Vladimir, Olga, Dmitri ve Mariya. Vladimir zeki, kavgacı ve parlak bir öğrenciydi. Gimnazyumunun (liseye denk okul) müdürü Fyodor Kerenski onu örnek bir öğrenci olarak görüyordu; tarihin tuhaf bir cilvesiyle Kerenski'nin oğlu Aleksandr, Lenin'in 1917'de devireceği hükümetin başında olacaktı. Ocak 1886'da İlya Ulyanov 54 yaşında beyin kanamasından aniden öldü. O sırada on beş yaşında olan Vladimir aşağı yukarı bu dönemde dinden uzaklaştı."
+        ]
+      },
+      {
+        "heading": "Darağacında bir ağabey (1887–1892)",
+        "paragraphs": [
+          "Ailenin dünyası Mart 1887'de yıkıldı. Vladimir'in ağabeyi, Sankt Petersburg Üniversitesi'nin yetenekli fen öğrencisi Aleksandr, Narodnaya Volya (Halkın İradesi) adlı devrimci hareketin içindeki küçük bir grubun üyesi olarak tutuklandı; grup Çar III. Aleksandr'ı bombalarla öldürmeyi planlıyordu. Çarın babası II. Aleksandr 1881'de Narodnaya Volya tarafından öldürülmüştü. Aleksandr Ulyanov patlayıcıların hazırlanmasına yardım etmişti. Yargılandığında bütün sorumluluğu üstlendi ve meydan okuyan bir konuşma yaptı. 20 Mayıs 1887'de (Rus takvimine göre 8 Mayıs) dört arkadaşıyla birlikte Sankt Petersburg yakınındaki Şlisselburg kalesinde asıldı. Yirmi bir yaşındaydı.",
+          "Simbirsk'in saygın çevreleri aileye sırt çevirdi; bu deneyim Vladimir'de liberallere karşı kalıcı bir küçümseme bıraktı. O yaz okulu altın madalyayla bitirdi ve Kerenski'nin cömert tavsiye mektubunun da yardımıyla Kazan Üniversitesi Hukuk Fakültesi'ne girdi. Aralık 1887'de bir öğrenci protestosuna katıldı, okuldan atıldı ve polis gözetimi altında ailenin Kokuşkino'daki çiftliğinde yaşamaya gönderildi. Orada eline geçen her şeyi okudu; en çok da Rus radikallerinin kutsal kitabı sayılan, Nikolay Çernişevski'nin Ne Yapmalı? (1863) adlı romanını. Lenin daha sonra bu kitabın kendisini baştan sona değiştirdiğini söyleyecekti.",
+          "Ardından Karl Marx geldi. Ulyanov, Kazan'da ve 1889'dan itibaren Samara'da Kapital'i ve Rus Marksizminin babası Georgi Plehanov'un yazılarını inceledi. Marksizm, Narodnaya Volya'nın bomba atan militanlarında olmayan bir şey sunuyordu: bilimsel olduğunu ileri süren bir kuram. Bu kurama göre tarih sınıf mücadelesi yoluyla sosyalizme doğru ilerliyordu ve Rusya'da henüz küçük ama büyümekte olan sanayi işçi sınıfı hem çarlığı hem kapitalizmi yıkacak güç olacaktı. Hukuk sınavlarına Sankt Petersburg Üniversitesi'nde dışarıdan girmesine izin verilen Ulyanov, 1891'de en yüksek derecelerle mezun oldu ve kısa bir süre Samara'da avukat yardımcısı olarak çalıştı."
+        ]
+      },
+      {
+        "heading": "Hapis ve Sibirya (1893–1900)",
+        "paragraphs": [
+          "1893'te Sankt Petersburg'a taşındı, Marksist okuma gruplarına katıldı ve işçilere akşam dersleri veren Nadejda Krupskaya ile tanıştı. 1895'te Plehanov ve çevresiyle görüşmek için İsviçre'ye gitti; o sonbahar Yuli Martov ile birlikte, grevdeki fabrika işçileri arasında bildiri dağıtan Sankt Petersburg İşçi Sınıfının Kurtuluşu İçin Mücadele Birliği'nin kurulmasına yardım etti. Aralık 1895'te polis onu tutukladı. Bir yılı aşkın hapisten sonra Doğu Sibirya'da üç yıl sürgüne mahkûm edildi.",
+          "Çarlık döneminde sürgün bir cezaydı, ama Sovyet devletinin daha sonra mahkûmlarına reva göreceklerinin yanında hafif kalıyordu. Güney Sibirya'da, Yenisey Nehri yakınlarındaki Şuşenskoye köyünde Ulyanov küçük bir devlet harçlığı alıyor, avlanıyor, yüzüyor, kendisine gönderilen kitapları okuyor ve yazıyordu. Rusya'da Kapitalizmin Gelişmesi (1899) adlı incelemesinde kapitalizmin Rus kırsalını şimdiden dönüştürmekte olduğunu savundu. Kendisi de sürgüne mahkûm edilen Krupskaya'nın yanına gelmesine izin verildi ve Temmuz 1898'de orada evlendiler. Çocukları olmadı. Evlilikleri bir iş ortaklığıydı: Krupskaya onun sekreteri ve örgütçüsü, hayatının sonunda da koruyucusu oldu."
+        ]
+      },
+      {
+        "heading": "Ne Yapmalı? ve büyük bölünme (1900–1904)",
+        "paragraphs": [
+          "1900'de serbest kalan Ulyanov Rusya'dan ayrılıp Batı Avrupa'ya gitti. Martov, Plehanov ve başkalarıyla birlikte yurt dışında basılıp Rusya'ya kaçırılan İskra (Kıvılcım) gazetesini kurdu ve 1901'den itibaren yazılarını \"N. Lenin\" imzasıyla yayımladı. 1902'de Çernişevski'nin romanının adını ödünç alarak Ne Yapmalı?'yı yayımladı. Ona göre kendi hâline bırakılan işçiler yalnızca daha iyi ücret ve çalışma koşulları için mücadele ederdi; Lenin buna \"sendikal bilinç\" diyordu. Sosyalist düşünceler işçilere dışarıdan, eğitimli devrimciler tarafından götürülmeliydi. Bu nedenle parti, profesyonel devrimcilerden oluşan disiplinli, merkeziyetçi ve gizli bir örgüt olmalıydı. \"Bize bir devrimciler örgütü verin,\" diye yazdı, \"Rusya'yı altüst edelim!\"",
+          "Bu fikirler Rus Marksizmini böldü. Temmuz ve Ağustos 1903'te önce Brüksel'de, sonra Londra'da toplanan Rusya Sosyal Demokrat İşçi Partisi İkinci Kongresi'nde Lenin ile Martov, kimin parti üyesi sayılacağı konusunda çatıştı: Lenin yalnızca parti örgütlerinden birinde bizzat çalışanları, Martov ise partiye düzenli olarak yardım eden herkesi üye saymak istiyordu. Lenin bu oylamayı kaybetti, ama bazı delegeler kongreyi terk edince taraftarları partinin yönetim organlarına yapılan seçimleri kazandı. Kendilerine Bolşevik (\"çoğunluktakiler\"), rakiplerine Menşevik (\"azınlıktakiler\") dediler. Menşevikler çoğu zaman daha kalabalık olsa da bu adlar kalıcı oldu. Anlaşmazlık tüzüğün ötesine uzanıyordu: Lenin bir merkeze itaat eden adanmış kadrolardan oluşan bir parti istiyordu, Menşevikler ise Batı Avrupa örneğinde daha geniş tabanlı bir işçi partisi."
+        ]
+      },
+      {
+        "heading": "1905, sürgün ve uzun bekleyiş (1905–1914)",
+        "paragraphs": [
+          "Ocak 1905'te Sankt Petersburg'da askerlerin barışçı bir işçi yürüyüşüne ateş açtığı \"Kanlı Pazar\"ın ardından Rusya'da devrim patlak verdiğinde Lenin Cenevre'deydi. Ancak Çar II. Nikolay bir meclis (Duma) ve sivil özgürlükler vaat ettikten sonra, kasımda döndü ve olaylarda mütevazı bir rol oynadı. Aralık 1905'te Finlandiya'nın Tammerfors (Tampere) kentindeki bir Bolşevik konferansında genç bir Gürcü militanla, geleceğin Stalin'i İosif Cugaşvili ile ilk kez karşılaştı. O ay Moskova'daki silahlı ayaklanma ezildi ve 1907'ye gelindiğinde devrim yenilmişti. Lenin daha sonra 1905'i 1917'nin \"genel provası\" olarak adlandıracaktı.",
+          "Sonraki on yıl, çoğu Cenevre'de, Paris'te ve 1912'den itibaren Avusturya yönetimindeki Polonya'da, Krakov'da geçen yoksulluk, kavga ve hayal kırıklığı dolu bir sürgün dönemiydi. Partiye para bulmak için Bolşevik militanlar \"kamulaştırma\" adını verdikleri silahlı soygunlar düzenlediler; en kötü şöhretlisinde, Haziran 1907'de Tiflis'te kalabalık bir meydana bombalar atıldı ve genç Stalin de bu işin içindeydi. Ocak 1912'de Prag'daki bir konferansta Lenin'in taraftarları ayrı bir parti olduklarını ilan etti; kısa süre sonra Stalin Bolşevik Merkez Komitesi'ne alındı. Lenin 1913'ün başında yazar Maksim Gorki'ye yazdığı bir mektupta, ulusal sorun üzerine uzun bir makale yazmakta olan \"harika bir Gürcü\"yü övüyordu. Lenin'in özel hayatı sadeydi ama tutkusuz değildi: Yaklaşık 1910'dan itibaren Fransa doğumlu Bolşevik Inessa Armand ile yakındı; büyük olasılıkla bir süre sevgili oldular."
+        ]
+      },
+      {
+        "heading": "\"Emperyalist savaşı iç savaşa dönüştürün\" (1914–1916)",
+        "paragraphs": [
+          "Ağustos 1914'te Birinci Dünya Savaşı'nın patlaması Lenin'in hayatının büyük dönüm noktası oldu. Güçlü Alman Sosyal Demokratları da dahil Avrupa'daki sosyalist partilerin çoğu, uluslararası işçi dayanışması vaatlerini bir kenara bırakıp hükümetlerinin savaş bütçelerine onay verdi. Avusturya yönetimindeki Galiçya'da Rus casusu olduğu şüphesiyle kısa bir süre tutuklanan Lenin tarafsız İsviçre'ye geçti ve bu partilerle yollarını kesin olarak ayırdı. Ona göre bu savaş pazarlar ve sömürgeler için yapılan emperyalist bir savaştı ve sosyalistler kendi hükümetlerinin yenilgisi için çalışmalıydı. Kasım 1914'te yayımlanan bir bildiride \"Bugünkü emperyalist savaşı bir iç savaşa dönüştürmek tek doğru proleter şiardır\" diye yazdı. Savaş karşıtı sosyalistlerin Zimmerwald (1915) ve Kienthal (1916) konferanslarında küçük ve radikal bir azınlığa önderlik etti.",
+          "1916'da Zürih'te Emperyalizm, Kapitalizmin En Yüksek Aşaması'nı yazdı. John A. Hobson ve Rudolf Hilferding gibi önceki yazarlardan yola çıkarak kapitalizmin, dev tekellerin ve bankaların egemen olduğu son bir aşamaya ulaştığını savundu. Bunların sahipleri sermaye ihraç etmek ve yurt dışında pazar ele geçirmek zorundaydı; bu yüzden büyük güçler dünyayı aralarında paylaşmıştı ve onu yeniden paylaşmak için savaşmaları kaçınılmazdı. Kapitalizm sürdükçe kapitalist devletler arasındaki savaşlar da kaçınılmazdı. Bu kuram Sovyetler Birliği'nde dogmaya dönüştü ve Stalin ile çevresinin 1930'larda dünyayı nasıl gördüğünü büyük ölçüde açıklar: Demokrasiler de faşist devletler de sonuçta aynı kapitalist sistemin türleriydi ve aralarındaki bir savaş, Sovyetler Birliği kenarda dururken hepsini zayıflatabilirdi. 1939'da Komünist Enternasyonal yeni savaşı, tıpkı Lenin'in eskisi için yaptığı gibi, iki taraf açısından da bir \"emperyalist savaş\" olarak niteleyecekti.",
+          "Lenin daha Ocak 1917'de Zürih'te genç sosyalistlere, kendi kuşağının gelecek devrimi göremeyebileceğini söylüyordu. Yedi hafta sonra çar devrildi."
+        ]
+      },
+      {
+        "heading": "Mühürlü tren ve Alman parası (1917)",
+        "paragraphs": [
+          "Mart 1917'de (Rus takvimine göre şubat sonunda) grevler, ekmek ayaklanmaları ve Petrograd garnizonundaki isyan dalgasıyla gelen Şubat Devrimi monarşiyi yıktı. İktidar liberallerden ve ılımlı sosyalistlerden oluşan Geçici Hükümet'e geçti; işçi ve asker temsilcilerinin konseyleri olan sovyetler de kendi yetkilerini ilan etti. Lenin dönmek için can atıyordu, ama Müttefikler savaşın önde gelen bir karşıtının kendi topraklarından geçmesine izin vermiyordu. Çözüm düşmandan geldi. Rusya'yı savaş dışı bırakmak isteyen Alman hükümeti, Rus sürgünlerin Almanya'dan geçmesine razı oldu. İsviçreli sosyalist Fritz Platten koşulları ayarladı: Tren vagonu ülke dışı (ekstrateritoryal) sayılacak, pasaport kontrolü yapılmayacak ve Almanlarla temas olmayacaktı.",
+          "9 Nisan 1917'de Lenin, Krupskaya ve aralarında Grigori Zinovyev, Karl Radek ve Inessa Armand'ın da bulunduğu otuz sürgün daha Zürih'ten yola çıktı. Almanya'yı Baltık kıyısına kadar geçtiler, vapurla İsveç'e ulaştılar, İsveç ve Finlandiya'yı trenle aştılar ve 16 Nisan (Rusya'da 3 Nisan) gecesi Petrograd'daki Finlandiya Garı'na vardılar. Winston Churchill daha sonra Almanların Lenin'i Rusya'ya bir veba mikrobu gibi gönderdiğini yazacaktı.",
+          "Tren, Alman bağlantısının yalnızca bir parçasıydı. Alman hükümeti 1915'ten beri, Rusya doğumlu, sosyalistken işadamına dönüşmüş \"Parvus\" lakaplı Aleksandr Helphand gibi aracılar kullanarak Rusya'yı içten çökertmek için büyük paralar harcıyordu. Alman Dışişleri Bakanlığı arşivlerinden çıkan ve İkinci Dünya Savaşı'ndan sonra yayımlanan belgeler, Alman yetkililerin Bolşevikleri finanse ettiklerine inandıklarını gösterir: Dışişleri Bakanı Richard von Kühlmann Aralık 1917'de, Bolşeviklerin düzenli bir Alman para akışı olmadan Pravda gazetesini ve propagandalarını bu denli büyütemeyeceklerini ileri sürdü. Temmuz 1917'de Geçici Hükümet Lenin'i Alman ajanı olmakla suçladı. Lenin ajan değildi: Almanlar onu nasıl kullandıysa o da Almanları öyle kullandı. Ama partisine ne kadar Alman parası ulaştığı ve bunun ne kadar fark yarattığı hâlâ tartışılıyor."
+        ]
+      },
+      {
+        "heading": "Nisan Tezleri'nden Ekim Devrimi'ne (1917)",
+        "paragraphs": [
+          "Dönüşünün ertesi günü Lenin \"Nisan Tezleri\"ni açıkladı. \"Geçici Hükümet'e hiçbir destek verilmemesini\", savaşın sona erdirilmesini, büyük toprak mülklerine el konulmasını ve \"bütün iktidarın sovyetlere\" devredilmesini istiyordu. Kendi taraftarları bile şaşkına döndü: Onun yokluğunda, aralarında Lev Kamenev ve Stalin'in de bulunduğu Pravda editörleri hükümete koşullu destek vermişti. Lenin birkaç hafta içinde partiyi ikna etti. \"Barış, toprak ve ekmek\" ve \"Bütün iktidar sovyetlere!\" gibi basit şiarları, savaştan bıkmış askerlere, toprağa aç köylülere ve artan fiyatlarla işsizlikten korkan işçilere sesleniyordu.",
+          "Temmuzda Petrograd'daki silahlı gösteriler başarısız oldu; hükümet Alman parasıyla ilgili suçlamaları yayımladı ve Lenin'in tutuklanmasını emretti. Lenin sakalını kesti, peruk taktı ve önce Petrograd dışındaki Razliv Gölü kıyısında bir kulübeye, sonra Finlandiya'ya kaçtı. Orada, devrimden sonra devletin \"sönüp gideceğini\" vaat eden Devlet ve Devrim'i yazdı: \"Devlet var oldukça özgürlük yoktur. Özgürlük olduğunda devlet olmayacaktır.\" Aynı kitapta eski devletin önce parçalanması ve yerine bir \"proletarya diktatörlüğü\" kurulması gerektiğinde ısrar ediyordu.",
+          "Eylülde General Lavr Kornilov'un Petrograd'a yönelik başarısız girişimi hem hükümetin hem generallerin itibarını sarstı; Bolşevikler Petrograd ve Moskova sovyetlerinde çoğunluğu kazandı. Lenin Finlandiya'dan yoldaşlarını silahlı ayaklanma isteyen mektuplara boğdu. Gizlice döndü ve 23 Ekim'de (Rusya'da 10 Ekim) Merkez Komitesi ayaklanma kararını ikiye karşı on oyla aldı; Zinovyev ile Kamenev karşı çıkmıştı. 7 Kasım'da (25 Ekim) Petrograd Sovyeti'nin Lev Troçki tarafından örgütlenen Askerî Devrim Komitesi köprüleri, tren istasyonlarını ve telgrafhaneleri ele geçirdi; o gece Geçici Hükümet'in merkezi Kışlık Saray çok az kan dökülerek alındı. İkinci Sovyetler Kongresi barış ve toprak kararnamelerini ve başkanlığını Lenin'in yaptığı yeni hükümeti, Halk Komiserleri Konseyi'ni onayladı. Troçki Dışişleri Halk Komiseri, Stalin de Milliyetler Halk Komiseri oldu.",
+          "Tarihçiler Ekim'in ne olduğunu hâlâ tartışıyor. Richard Pipes'a göre bu, küçük ve komplocu bir partinin yaptığı bir darbeydi; Alexander Rabinowitch ve Sheila Fitzpatrick gibi tarihçiler ise Bolşeviklerin başkentin işçileri ve askerleri arasındaki gerçek bir radikal destek dalgasının üzerinde yükseldiğini göstermiştir. İkisi de doğru olabilir: Ayaklanmayı bir azınlık örgütledi, ama 1917 sonbaharında bu azınlığın şiarları halk arasında karşılık buluyordu. Bolşeviklerin iktidarla ne yapacağı ise Lenin'in tercihiydi."
+        ]
+      },
+      {
+        "heading": "İlk haftalardan itibaren bir diktatörlük (1917–1918)",
+        "paragraphs": [
+          "Lenin, partisinin iktidarına rakip olabilecek herkese karşı hızla harekete geçti. Devrimden iki gün sonra çıkan bir kararname muhalif gazetelerin kapatılmasına izin verdi. Aralıkta liberal Anayasal Demokratlar (Kadetler) \"halk düşmanı\" ilan edilerek yasaklandı. 20 Aralık 1917'de (eski takvime göre 7 Aralık) hükümet, Polonyalı soylu bir aileden gelen devrimci Feliks Dzerjinski'nin yönetiminde Karşıdevrim ve Sabotajla Mücadele Tüm Rusya Olağanüstü Komisyonu'nu, yani Çeka'yı kurdu. Çeka hiçbir mahkeme kararı olmadan tutuklayabiliyor, hapsedebiliyor ve çok geçmeden kurşuna dizebiliyordu. Sonraki adlarıyla (GPU, OGPU, NKVD ve nihayet KGB) Sovyet döneminin tamamı boyunca gizli polis olarak kaldı. Stalin'in Büyük Terör'ünü yürüten, Gulag'ı yöneten, 1940'ta Katyn'de ve başka yerlerde yaklaşık 22.000 Polonyalı esiri katleden ve savaş sırasında koca halkları sürgün eden NKVD, Çeka'nın doğrudan mirasçısıydı.",
+          "Büyük sınav, Rusların şubattan beri ülkenin geleceğini belirlemesi için kendilerine vaat edilen meclis, yani Kurucu Meclis oldu. Kasım 1917'nin sonlarından itibaren yapılan ve Rusya'nın o güne kadar gördüğü en özgür seçimlerde, köylü tabanlı Sosyalist Devrimciler müttefikleriyle birlikte oyların yaklaşık yüzde 40'ını alarak birinci oldu; Bolşevikler ise oyların yaklaşık dörtte birini aldı. Meclis 18 Ocak 1918'de (5 Ocak) Petrograd'da toplandı. Meclis çoğunluğu Bolşevik programını kabul etmeyince Lenin hükümeti onu tek bir oturumdan sonra, ertesi gün kapattı; Kızıl Muhafızlar daha önce meclisi destekleyen barışçı bir gösteriye ateş açmıştı. Lenin'e göre sovyetler demokrasinin daha yüksek bir biçimiydi. Uygulamada ise partisi artık zorla yönetiyordu. Birkaç yıl içinde diğer bütün partiler yasaklandı; liderleri hapsedildi, sürgün edildi ya da kurşuna dizildi."
+        ]
+      },
+      {
+        "heading": "Brest-Litovsk: ne pahasına olursa olsun barış (1918)",
+        "paragraphs": [
+          "Lenin barış vaat etmişti ve Sovyet Rusya 15 Aralık 1917'de Almanya ve müttefikleriyle ateşkes imzaladı. Alman cephesinin gerisindeki bir kale kenti olan Brest-Litovsk'taki barış görüşmelerinde Almanya geniş topraklar talep etti. Artık Dışişleri Halk Komiseri olan Troçki, Almanya'da bir devrim umuduyla zaman kazanmaya çalıştı ve Şubat 1918'de \"ne savaş ne barış\" politikasını ilan etti. Alman ordusu ise neredeyse hiçbir direnişle karşılaşmadan ilerledi. Pek çok Bolşevik \"devrimci savaş\" istiyordu; Lenin ise yeni rejimin bir nefes alma payı olmadan yaşayamayacağında ısrar etti ve parti Alman koşullarını kabul etmezse istifa etmekle tehdit etti. Stalin onu destekledi.",
+          "3 Mart 1918'de imzalanan Brest-Litovsk Antlaşması, Rusya'nın o güne kadar kabul ettiği en ağır barıştı. Rusya Polonya'dan, Baltık topraklarından, Finlandiya'dan ve Ukrayna'dan vazgeçti: Yaygın tahminlere göre bu, eski imparatorluğun nüfusunun ve tarım arazisinin yaklaşık üçte biri, sanayisinin aşağı yukarı yarısı ve kömür madenlerinin çoğu demekti. Kafkasya'da Rusya, 1878'de Osmanlı Devleti'nden aldığı Kars, Ardahan ve Batum sancaklarından (Elviye-i Selâse) çekilmek zorunda kaldı; Almanya'nın müttefiki Osmanlı Devleti de antlaşmayı imzalayanlar arasındaydı. Petrograd için endişelenen hükümet başkenti Moskova'ya taşıdı. Lenin'in kumarı tuttu: Almanya Kasım 1918'de savaşı kaybedince Moskova antlaşmayı geçersiz ilan etti.",
+          "Brest-Litovsk kalıcı bir ders bıraktı. Lenin, ayakta kalmasına yarayacaksa Sovyet devletinin en düşmanca kapitalist güçle bile anlaşacağını, toprak bırakacağını, eski müttefiklerini yüzüstü bırakacağını ve ideolojinin buna engel olmayacağını göstermişti. Nisan 1922'de hükümeti bir adım daha ileri giderek savaş sonrası Avrupa'nın öteki dışlanmışı Almanya ile Rapallo Antlaşması'nı imzaladı; bu antlaşma Kızıl Ordu ile Alman ordusu arasındaki gizli işbirliğinin yolunu açtı. Stalin Ağustos 1939'da Hitler'le paktını imzalarken Lenin'in açtığı bir yoldan yürüyordu; şu farkla ki Lenin zayıflıktan imza atmıştı, Stalin ise güçlü bir konumdan pazarlık etti ve toprak kaybetmek yerine toprak kazandı."
+        ]
+      },
+      {
+        "heading": "İç Savaş ve Kızıl Terör (1918–1921)",
+        "paragraphs": [
+          "1918 yazına gelindiğinde Rusya bir iç savaşa sürükleniyordu. Bolşevik karşıtı \"Beyaz\" ordular, ayaklanan Çekoslovak askerlerinden oluşan bir lejyon, köylü isyancılar, sınır bölgelerindeki milliyetçiler ve daha küçük ölçekte İngiliz, Fransız, Amerikan ve Japon birlikleri yeni rejime karşı savaştı. Troçki zorunlu askerlik, siyasi komiserlerin gözetimindeki eski çarlık subayları ve asker kaçaklarının idamıyla milyonlarca kişilik bir Kızıl Ordu kurdu. Çatışmalar, her tarafın uyguladığı terör, açlık ve tifüs gibi salgınlar 1918 ile 1922 arasında milyonlarca insanın ölümüne yol açtı; tahminler yaklaşık yedi milyondan on milyonun üzerine kadar uzanıyor.",
+          "Terör yalnızca savaşa verilmiş bir tepki değil, en baştan Lenin'in yönteminin bir parçasıydı. 11 Ağustos 1918'de Penza bölgesindeki bir köylü isyanı karşısında yerel Bolşeviklere şu telgrafı çekti: \"Asın (halk görsün diye mutlaka asın) bilinen kulaklardan, zenginlerden, kan emicilerden en az yüz kişiyi.\" Birkaç gün önce de kulaklara (varlıklı köylülere), papazlara ve Beyaz Muhafızlara karşı kitlesel terör uygulanmasını ve şüphelilerin bir toplama kampına kapatılmasını istemişti. 30 Ağustos'ta Petrograd Çeka'sının başkanı Moisey Uritski öldürüldü; aynı akşam Lenin, Moskova'da bir fabrikada yaptığı konuşmanın ardından iki kurşunla yaralandı. Eski bir anarşist olan Fanni Kaplan tutuklandı ve dört gün sonra yargılanmadan kurşuna dizildi; kurşunları gerçekten onun sıkıp sıkmadığı hâlâ kuşkulu. Hükümet \"Kızıl Terör\"le karşılık verdi: 5 Eylül 1918 tarihli bir kararname sınıf düşmanlarının toplama kamplarında tecrit edilmesini, Beyaz örgütlerle bağlantılı kişilerin kurşuna dizilmesini emretti. Yalnızca Petrograd'da birkaç gün içinde yüzlerce rehine idam edildi. İç Savaş boyunca Çeka'nın idam ettiği insanların sayısına ilişkin tahminler yaklaşık 50.000 ile 140.000 ya da daha fazlası arasında değişiyor. Lenin proletarya diktatörlüğünü bizzat \"hiçbir yasayla sınırlanmayan\" bir iktidar olarak tanımlamıştı.",
+          "16'yı 17 Temmuz'a bağlayan gece, Urallardaki Yekaterinburg kentinde yerel Bolşeviklerden ve Çeka mensuplarından oluşan bir tim, eski Çar II. Nikolay'ı, eşi Aleksandra'yı, beş çocuklarını, doktorlarını ve üç hizmetkârlarını tutuldukları evin bodrumunda kurşuna dizdi. Emir, Beyaz ve Çekoslovak kuvvetleri kente yaklaşırken Ural Bölge Sovyeti'nden gelmişti; Moskova'daki yönetim öldürmeyi olaydan sonra onayladı ve bir süre bütün ailenin öldüğünü gizledi. Lenin'in yazılı bir emri bulunamamıştır. Ama Troçki 1935'te günlüğüne, Sovyet devlet başkanı Yakov Sverdlov'un kendisine kararın Moskova'da alındığını, çünkü Lenin'in Beyazlara etrafında toplanabilecekleri canlı bir sembol bırakılmaması gerektiğine inandığını söylediğini yazmıştır.",
+          "Köylülerin tahılına zorla el konulması, sanayinin devletleştirilmesi ve özel ticaretin yasaklanmasından oluşan \"savaş komünizmi\" ekonomiyi çökertti. Köylü ayaklanmaları yayıldı. 1920–21'de Tambov vilayetinde Kızıl Ordu büyük bir isyanı toplu rehine alma, kamplara sürgün ve Mihail Tuhaçevski'nin emriyle ormanlarda saklanan isyancılara karşı zehirli gaz kullanarak bastırdı. Lenin 1920'de devrimi Kızıl Ordu eliyle batıya taşımayı da denedi, ama ordunun Varşova yürüyüşü Ağustos 1920'de yenilgiyle sonuçlandı. Riga Barışı (Mart 1921) Belarus ile Ukrayna'yı Polonya ve Sovyet Rusya arasında paylaştırdı: Stalin ile Hitler'in Eylül 1939'da sildiği sınır buydu."
+        ]
+      },
+      {
+        "heading": "Kronştadt, NEP ve kıtlık (1921–1922)",
+        "paragraphs": [
+          "1921'in başında devrim bunalımdaydı. Sanayi üretimi çökmüştü, kentler açtı ve Petrograd'da grevler patlak verdi. Martta, 1917'nin kahramanları olan Kronştadt deniz üssünün denizcileri; serbestçe seçilmiş sovyetler, ifade özgürlüğü ve sosyalist partilere özgürlük talebiyle Bolşeviklere karşı ayaklandı. Kızıl Ordu birlikleri 17–18 Mart'ta buzun üzerinden ada kalesine saldırarak onu ele geçirdi; esir alınan isyancıların çoğu kurşuna dizildi ya da kamplara gönderildi.",
+          "Lenin bundan iki sonuç çıkardı. Kronştadt isyan hâlindeyken Moskova'da toplanan Onuncu Parti Kongresi'nde tahıl müsaderesini sabit bir ayni vergiyle değiştirdi ve köylülerin artan ürünlerini satmalarına izin verdi. Bu, ağır sanayi, bankacılık ve dış ticaret devlette kalırken küçük özel işletmelere de izin veren Yeni Ekonomik Politika'nın (NEP) başlangıcıydı. Ekonomideki geri çekilmeye siyasette sıkılaşma eşlik etti: Aynı kongre Komünist Parti içinde \"hizipleri\" yasakladı; böylece kendi platformları etrafında örgütlenen üyeler partiden atılabilecekti. Stalin bu kuralı daha sonra bütün rakiplerine karşı kullanacaktı.",
+          "Geri çekilme Volga bölgesi için çok geç geldi. Yıllarca süren müsaderelerin üzerine gelen 1921 kuraklığı, modern Avrupa tarihinin en korkunç kıtlıklarından birine yol açtı: Belki beş milyon insan öldü ve yamyamlık haberleri geldi. Lenin hükümeti, başta Herbert Hoover'ın Amerikan Yardım İdaresi (ARA) olmak üzere yurt dışından gelen yardımı kabul etti; bu kuruluş 1922'deki en yoğun döneminde günde yaklaşık on milyon kişiyi doyuruyordu. Kıtlık Lenin'e kaçırmadığı bir fırsat da verdi. Kıtlık yardımı için kilise hazinelerinin toplanmasını bahane ederek Mart 1922'de yazdığı gizli bir mektupta Ortodoks din adamlarının ezilmesini ve mümkün olduğunca çok papazın kurşuna dizilmesini istedi. Patrik Tihon tutuklandı ve aralarında Petrograd Metropoliti Veniamin'in de bulunduğu çok sayıda din adamı idam edildi. Lenin 1922'de ayrıca Marksist olmayan önde gelen aydınları yurt dışına sürdürdü, Sosyalist Devrimci liderlerin göstermelik bir davada yargılanması için bastırdı ve adalet komiserinden terörün yeni ceza kanununda yasal bir dayanağa kavuşturulmasını istedi."
+        ]
+      },
+      {
+        "heading": "Lenin ve Ankara (1920–1922)",
+        "paragraphs": [
+          "Lenin'in devrimi batı kadar doğuya da bakıyordu. Britanya İmparatorluğu'nu baş düşman olarak gören Lenin, 1920'de Komünist Enternasyonal'in ikinci kongresinde komünistlerin, komünist olmayan milliyetçilerce yönetilseler bile sömürgelerdeki ve Türkiye ile İran gibi ülkelerdeki ulusal kurtuluş hareketlerini desteklemesi gerektiğini savundu. Eylül 1920'de Bolşevikler Bakü'de Doğu Halkları Kurultayı'nı topladı. Müttefik işgaline ve Sevr Antlaşması'nın öngördüğü Anadolu'nun paylaşılmasına direnen, Mustafa Kemal'in (sonradan Atatürk) önderliğindeki Türk ulusal hareketi doğal bir ortaktı.",
+          "Büyük Millet Meclisi'nin Ankara'da açılmasından üç gün sonra, 26 Nisan 1920'de Mustafa Kemal Sovyet hükümetine (çoğu zaman Lenin'e yazılmış olarak anılan) bir mektup göndererek diplomatik ilişki kurulmasını önerdi ve para ile silah yardımı istedi. Dışişleri Halk Komiseri Georgi Çiçerin haziranda olumlu yanıt verdi ve Bekir Sami (Kunduh) Bey başkanlığındaki bir Ankara heyeti o yaz Moskova'ya gitti. Sovyet altını ve silahları 1920'nin ikinci yarısında gelmeye başladı. Bu arada Kızıl Ordu Azerbaycan'ı almıştı; aralıkta Ermenistan'da da Sovyet yönetimi kurulunca Kafkasya üzerinden bir kara yolu açıldı.",
+          "Moskova Antlaşması olarak bilinen Dostluk ve Kardeşlik Antlaşması, 16 Mart 1921'de Ankara adına Yusuf Kemal (Tengirşenk), Rıza Nur ve Ali Fuat (Cebesoy), Sovyet Rusya adına Çiçerin ve Celal Korkmasov tarafından imzalandı. Taraflar, ötekine zorla dayatılan hiçbir barış antlaşmasını tanımamayı taahhüt etti; bu da Moskova'nın Sevr'i reddetmesi demekti. Antlaşma Kars ve Ardahan'ı Türkiye'ye, Batum'u ise limanından Türkiye'nin serbestçe yararlanması koşuluyla Gürcistan'a bıraktı; Nahçıvan'ı Azerbaycan'a bağlı özerk bir bölge yaptı; Sovyet Rusya eski çarlık antlaşmalarından ve yabancıların Osmanlı Devleti'nde sahip olduğu ayrıcalıklar olan kapitülasyonlardan vazgeçti; Boğazların gelecekteki rejimi ise Karadeniz'e kıyısı olan devletlerin bir konferansında belirlenecekti. Ekim 1921'de Kafkasya'daki Sovyet cumhuriyetleriyle imzalanan Kars Antlaşması bu sınırı doğruladı. Lenin hükümeti Moskova Antlaşması'yla aynı gün İngiltere ile de bir ticaret anlaşması imzaladı: Aynı gün hem Londra ile barıştı hem de Türk milliyetçilerini silahlandırdı.",
+          "Yardım gerçekti ve Ankara'nın en çok ihtiyaç duyduğu anda, 1921'deki büyük Sakarya Meydan Muharebesi'nden ve 1922'deki Büyük Taarruz'dan önce geldi. Sovyet para yardımı için en sık anılan rakam yaklaşık on milyon altın rubledir; Türk ve Rus tarihçiler fiilen ulaşan miktar için birbirinden biraz farklı toplamlar verir. Parayla birlikte on binlerce tüfek, yüzlerce makineli tüfek, onlarca top ve büyük miktarda cephane de Karadeniz üzerinden gemilerle ya da Kafkasya üzerinden karadan getirildi. Aralık 1921'de Kızıl Ordu'nun önde gelen komutanlarından Mihail Frunze, Sovyet Ukrayna'sının elçisi olarak Ankara'ya geldi. Dostluk ortak inançlara değil, ortak düşmanlara dayanıyordu. Ankara ülke içinde komünizmi bastırdı (Türk komünist lideri Mustafa Suphi ve arkadaşları Ocak 1921'de Trabzon açıklarında öldürüldü), Moskova ise yardım göndermeyi yine de sürdürdü. 1921'de kurulan bağlar Türk-Sovyet ilişkilerini yirmi yıl boyunca biçimlendirdi; ta ki Stalin'in 1939'da Boğazlar, 1945'te de Kars ve Ardahan üzerindeki talepleri eski ortakları birbirine kuşkuyla bakan komşulara dönüştürene kadar."
+        ]
+      },
+      {
+        "heading": "Hastalık ve vasiyet (1922–1923)",
+        "paragraphs": [
+          "Yıllarca süren aşırı çalışma, 1918'deki suikastın kalıcı etkileri ve muhtemelen kalıtsal bir damar hastalığı Lenin'i yıprattı. Nisan 1922'de zaten Politbüro üyesi olan Stalin, parti aygıtının her kademesindeki atamaları denetleme yetkisiyle partinin ilk Genel Sekreteri oldu; Lenin bu seçimi destekledi. Mayıs 1922'nin sonunda Lenin ilk felcini geçirdi; vücudu kısmen felç oldu ve bir süre konuşamadı. Sonbaharda işine dönecek kadar iyileşti, ama artık Stalin'le çatışıyordu: Sovyet cumhuriyetleri birliğinin nasıl kurulacağı, dış ticarette devlet tekeli ve Stalin ile müttefiklerinin Gürcü komünistlere yönelik sert davranışları konusunda. Lenin bu davranışları Büyük Rus şovenizmi olarak kınadı.",
+          "Aralık 1922'de geçirdiği yeni felçler sağ tarafını tutmaz hâle getirdi. Merkez Komitesi doktorların talimatlarının uygulanmasından Stalin'i sorumlu tuttu: Lenin siyasetten uzak tutulacak, günde yalnızca birkaç dakika dikte ettirmesine izin verilecekti. Krupskaya, Lenin'in Troçki'ye yazdırdığı bir mektubu kaleme alınca Stalin 22 Aralık'ta onu telefonla arayıp ağır sözlerle hakaret etti. Aralık ayının son günlerinde Lenin sekreterlerine bir sonraki parti kongresi için bir dizi not yazdırdı; bu notlar \"Kongreye Mektup\" ya da \"Lenin'in vasiyeti\" olarak bilinecekti. Merkez Komitesi'nin genişletilmesini önerdi ve parti liderlerini tek tek değerlendirdi. Ona göre Stalin ve Troçki mevcut Merkez Komitesi'nin en seçkin iki lideriydi ve aralarındaki rekabet partiyi bölebilirdi. 24 Aralık'ta şunu dikte ettirdi: \"Yoldaş Stalin, Genel Sekreter olduktan sonra ellerinde sınırsız bir güç topladı ve bu gücü her zaman yeterince dikkatli kullanmayı bilip bilmeyeceğinden emin değilim.\" Troçki son derece yetenekliydi ama fazla kendinden emindi ve yönetim işlerine fazlasıyla dalmıştı; Lenin Zinovyev'i, Kamenev'i, Nikolay Buharin'i ve Georgi Pyatakov'u da eleştiriden esirgemedi.",
+          "4 Ocak 1923'te Lenin mektuba bir ek yaptı: \"Stalin fazla kaba ve bu kusur … bir Genel Sekreterde katlanılmaz hâle geliyor. Bu yüzden yoldaşlara, Stalin'i bu görevden almanın bir yolunu düşünmelerini öneriyorum…\" Lenin'e göre onun yerine gelecek kişi \"daha hoşgörülü, daha sadık, daha nazik ve yoldaşlarına karşı daha özenli\" olmalıydı. 5 Mart 1923'te Stalin'in eşine hakaret ettiğini öğrenen Lenin, Stalin'e özür dilemesini isteyen ve aksi takdirde ilişkilerini keseceğini bildiren bir mektup yazdı. Beş gün sonra geçirdiği üçüncü büyük felç onu konuşma yetisinden yoksun bıraktı. Bir daha iyileşemedi.",
+          "Vasiyet gerçekten Lenin'in Stalin hakkındaki son sözü müydü? Metin, Lenin'in Stalin'in gücünden ve tavırlarından korkmaya başladığını gösterir; ama onun siyasetini mahkûm etmez ve olası her halefte bir kusur bulur. Başta Moshe Lewin olmak üzere bazı tarihçiler Lenin'in son yazılarında, kendi yarattığı bürokratik devlete karşı bir \"son mücadele\" görmüştür; başkaları ise Lenin'in tek parti sisteminin kendisine dokunmayı hiç önermediğini vurgular. Stephen Kotkin ise metnin ne kadarını gerçekten Lenin'in dikte ettirdiğini bile sorgulamıştır (bkz. Tartışmalar)."
+        ]
+      },
+      {
+        "heading": "Ölüm, Anıt Mezar ve kült (1924)",
+        "paragraphs": [
+          "Lenin son aylarını Moskova dışındaki Gorki malikânesinde, konuşamaz ve yazamaz hâlde, Krupskaya'nın ve kız kardeşi Mariya'nın bakımı altında geçirdi. 21 Ocak 1924 akşamı orada 53 yaşında öldü. Otopsi beyin damarlarında ileri derecede sertleşme saptadı; frengiden öldüğü ya da Stalin tarafından zehirlendiği yolundaki sonraki iddialar kanıtlanmamıştır. Cesedi dört gün boyunca Moskova'daki Sütunlu Salon'da halkın ziyaretine açıldı ve yüz binlerce kişi dondurucu soğukta önünden geçmek için kuyruğa girdi. Kafkasya'da hastalık sonrası dinlenen Troçki cenaze için geri dönmedi; daha sonra Stalin'in kendisine yanlış tarih verdiğini ileri sürdü.",
+          "Gençliğinde papaz olmak için eğitim görmüş olan Stalin fırsatı yakaladı. 26 Ocak'ta Sovyetler Kongresi'nde, her bölümü Lenin'in buyruklarını yerine getirme yeminiyle biten, bir dua gibi kurgulanmış törensel bir konuşma yaptı. Aynı kongre Petrograd'ın adını Leningrad olarak değiştirdi. 27 Ocak'ta Lenin Kızıl Meydan'daki geçici bir ahşap anıt mezara konuldu. Onun adına anıtlar dikilmemesini isteyen Krupskaya'ya rağmen yönetim cesedin kalıcı olarak korunmasına karar verdi. Bilim insanları Vladimir Vorobyov ve Boris Zbarski bir mumyalama yöntemi geliştirdi ve ceset 1924 yazından itibaren halka açık olarak sergilendi. 1930'da mimar Aleksey Şçusev'in tasarladığı granit Anıt Mezar ahşap yapının yerini aldı. Lenin'in beyni çıkarıldı ve Moskova'da bu amaçla kurulan bir enstitüde incelendi.",
+          "Lenin kültü bir devlet dinine dönüştü. Kentlere, fabrikalara ve çocuklara onun adı verildi, portresi her bürodaki duvara asıldı ve Vladimir Mayakovski'nin bir şiirinden alınan \"Lenin yaşadı, Lenin yaşıyor, Lenin yaşayacak!\" şiarı her yeri kapladı. Stalin kendini Lenin'in en sadık öğrencisi, kendi öğretisini de \"Leninizm\" olarak sundu. Mayıs 1924'te Krupskaya Kongreye Mektup'u parti liderlerine teslim etti. Liderler mektubu 13. Parti Kongresi'nin genel kurulunda değil, her delegasyona ayrı ayrı ve Lenin'in o sırada hasta olduğu açıklamasıyla okutmaya karar verdi. O sırada Troçki'ye karşı Stalin'le ittifak hâlinde olan Zinovyev ve Kamenev Genel Sekreter'i savundu; Stalin istifasını sundu ve görevde kalması istendi. 1936 ile 1940 arasında Stalin, vasiyette adı geçen diğer bütün liderleri öldürttü: Zinovyev'i, Kamenev'i, Pyatakov'u ve Buharin'i göstermelik davalardan sonra, Troçki'yi ise Meksika'da bir suikastçı eliyle."
+        ]
+      },
+      {
+        "heading": "Lenin'in devleti savaşta (1939–1945)",
+        "paragraphs": [
+          "1939'da savaş geldiğinde Lenin'in mirası Sovyet davranışını her adımda belirledi. Stalin'in 23 Ağustos 1939'da Hitler'le yaptığı pakt Brest-Litovsk'un mantığını tersinden tekrarladı: Bu kez Sovyet devleti bir \"emperyalist savaşın\" en baştan dışında kaldı ve kapitalist güçlerin birbiriyle savaşmasını izlerken Lenin'in Rusya'sının 1918–1921'de kaybettiklerinin büyük bölümünü geri aldı: Doğu Polonya'yı, Baltık devletlerini ve Besarabya'yı. 22 Eylül 1939'da Alman ve Sovyet birlikleri tam da Brest-Litovsk'ta ortak bir geçit töreni bile yaptı. Lenin'in kuramına uyan Sovyet sözcüleri ve Komünist Enternasyonal savaşı her iki taraf açısından da emperyalist bir çatışma olarak niteledi; İngiltere ve Fransa'daki komünistlere savaşa karşı çıkmaları söylendi. Savaş, Sovyet dilinde ancak Almanya'nın 22 Haziran 1941'de Sovyetler Birliği'ne saldırmasından sonra faşizme karşı bir kurtuluş savaşına dönüştü. Hitler için Doğu'daki savaş, tam da Lenin'in kurduğu rejime, \"Yahudi Bolşevizmi\"ne karşı bir haçlı seferiydi.",
+          "Temmuz 1941'in başında, Alman orduları hızla ilerlerken Lenin'in cesedi gizlice Anıt Mezar'dan çıkarıldı ve savaşın geri kalanında ona orada bakacak bilim insanlarıyla birlikte özel bir trenle Batı Sibirya'daki Tümen'e (Tyumen) götürüldü. Kızıl Meydan'daki Anıt Mezar kamuflajla gizlendi. 7 Kasım 1941'de Stalin, Kızıl Meydan'dan geçen birliklere Anıt Mezar'ın tribününden seslenip Rusya'nın geçmişteki büyük komutanlarını anarken altındaki mezar boştu. En çok acıyı Lenin'in adını taşıyan kent çekti. Leningrad'ın kara bağlantısı 8 Eylül 1941'den itibaren Alman ve Fin kuvvetlerince kesildi; kente hâlâ Petersburg diyen Hitler onun yeryüzünden silinmesini istiyordu. Kuşatma 872 gün, Lenin'in cenazesinden tam yirmi yıl sonrasına, 27 Ocak 1944'e kadar sürdü. Ölen sivillerin sayısına ilişkin tahminler, yaklaşık 632.000 olan resmî Sovyet rakamından bir milyonun üzerine kadar uzanıyor.",
+          "Savaş, Lenin'in mirasçılarının bu mirası kullanma biçimini de değiştirdi. Müttefiklerini yatıştırmak için Stalin, Lenin'in Komünist Enternasyonal'ini Mayıs 1943'te feshetti. Halkı seferber etmek için Rus yurtseverliğine, hatta Ortodoks Hristiyanlığa başvurdu: Lenin'in zulmettiği Kilise'nin Eylül 1943'te bir patrik seçmesine izin verildi. Ama Lenin'in devletinin çekirdeği, yani tek parti, gizli polis, kamplar ve diktatörlük, savaştan her zamankinden güçlü çıktı. 1945 baharında Lenin'in cesedi Moskova'ya döndü. 24 Haziran'daki Zafer Geçidi'nde Sovyet askerleri ele geçirilen Nazi sancaklarını Anıt Mezar'ın önüne attı; eylülde Anıt Mezar yeniden ziyarete açıldı. Aynı haziran ayında Molotov, Türkiye'ye yeni bir antlaşmanın, Lenin hükümetinin 1921'de Türk toprağı olarak tanıdığı Kars ve Ardahan'ın geri verilmesini gerektireceğini bildirdi."
+        ]
+      },
+      {
+        "heading": "Savaştan sonra",
+        "paragraphs": [
+          "Stalin'in Mart 1953'teki ölümünden sonra mumyalanmış cesedi Anıt Mezar'da Lenin'in yanına yatırıldı. Üç yıl sonra, 25 Şubat 1956'da Nikita Hruşçov 20. Parti Kongresi'ndeki \"gizli konuşma\"sında Lenin'in vasiyetini ve 5 Mart 1923 tarihli mektubunu okudu; Lenin'i, Stalin'in partiye karşı işlediği suçları mahkûm etmek için kullandı. Vasiyet aynı yıl Sovyetler Birliği'nde ilk kez açıkça yayımlandı. 1961'de Stalin'in cesedi Anıt Mezar'dan çıkarılarak Kremlin duvarının dibine gömüldü. Lenin'inki ise Sovyetler Birliği'nin 1991'deki sonuna kadar Sovyet devlet törenlerinin merkezinde kaldı.",
+          "1991 yılı civarında arşivlerin açılması Lenin'e bakışı değiştirdi. Onlarca yıl gizli tutulan ve Richard Pipes ile Dmitri Volkogonov gibi tarihçilerin yayımladığı belgeler, Lenin'in terör, rehine alma ve idam emirlerindeki kişisel rolünü ortaya koydu. 1991'de Leningrad halkı kente Sankt Petersburg adının geri verilmesi yönünde oy kullandı. Lenin'in cesedi bir bilim insanları laboratuvarının bakımıyla bugün hâlâ Kızıl Meydan'da sergileniyor ve Ruslar onun gömülüp gömülmemesi gerektiği konusunda bölünmüş durumda."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1870-04-22",
+        "month": "prologue",
+        "text": "Volga kıyısındaki Simbirsk'te Vladimir İlyiç Ulyanov olarak doğar (dönemin Rus takvimine göre 10 Nisan)."
+      },
+      {
+        "date": "1887-05-20",
+        "month": "prologue",
+        "text": "Ağabeyi Aleksandr, Çar III. Aleksandr'ı öldürme planına katıldığı için Şlisselburg'da asılır."
+      },
+      {
+        "date": "1887-12",
+        "month": "prologue",
+        "text": "Bir öğrenci protestosunun ardından Kazan Üniversitesi'nden atılır ve polis gözetiminde yaşamaya gönderilir."
+      },
+      {
+        "date": "1902-03",
+        "month": "prologue",
+        "text": "Disiplinli bir profesyonel devrimciler partisi çağrısı yapan Ne Yapmalı? kitabını yayımlar."
+      },
+      {
+        "date": "1903-08",
+        "month": "prologue",
+        "text": "Rus Sosyal Demokratlarının Brüksel ve Londra'da toplanan İkinci Kongresi Bolşevikler ve Menşevikler olarak ikiye bölünür."
+      },
+      {
+        "date": "1905-12",
+        "month": "prologue",
+        "text": "Finlandiya'nın Tammerfors (Tampere) kentindeki bir Bolşevik konferansında Stalin'le ilk kez karşılaşır."
+      },
+      {
+        "date": "1914-11-01",
+        "month": "prologue",
+        "text": "Lenin'in kaleme aldığı bir Bolşevik bildirisi \"emperyalist savaşın\" iç savaşa dönüştürülmesi çağrısında bulunur."
+      },
+      {
+        "date": "1917-04-16",
+        "month": "prologue",
+        "text": "Almanya'nın izniyle bu ülkeden geçtikten sonra Petrograd'daki Finlandiya Garı'na varır; ertesi gün Nisan Tezleri'ni açıklar."
+      },
+      {
+        "date": "1917-11-07",
+        "month": "prologue",
+        "text": "Ekim Devrimi (Rus takvimine göre 25 Ekim): Bolşevikler Petrograd'da iktidarı ele geçirir, Lenin yeni Halk Komiserleri Konseyi'nin başına geçer."
+      },
+      {
+        "date": "1917-12-20",
+        "month": "prologue",
+        "text": "Hükümeti, daha sonra OGPU, NKVD ve KGB adlarını alacak gizli polis Çeka'yı kurar."
+      },
+      {
+        "date": "1918-01-19",
+        "month": "prologue",
+        "text": "Bolşeviklerin azınlıkta kaldığı, serbest seçimle oluşmuş Kurucu Meclis tek bir oturumun ardından dağıtılır."
+      },
+      {
+        "date": "1918-03-03",
+        "month": "prologue",
+        "text": "Brest-Litovsk Antlaşması: Sovyet Rusya, Almanya ve müttefikleriyle ayrı bir barış imzalar; geniş toprakları bırakır ve Kars, Ardahan ve Batum'dan çekilir."
+      },
+      {
+        "date": "1918-07-17",
+        "month": "prologue",
+        "text": "Eski Çar II. Nikolay, ailesi ve dört hizmetlisi Yekaterinburg'da kurşuna dizilir; Moskova bunu olaydan sonra onaylar."
+      },
+      {
+        "date": "1918-08-11",
+        "month": "prologue",
+        "text": "Bir köylü isyanını bastırmak için Penza Bolşeviklerine \"en az yüz\" kulağın halkın gözü önünde asılmasını emreder."
+      },
+      {
+        "date": "1918-09-05",
+        "month": "prologue",
+        "text": "Fanni Kaplan'ın 30 Ağustos'ta Lenin'e yönelik suikast girişiminin ardından bir hükümet kararnamesi Kızıl Terör'ü başlatır."
+      },
+      {
+        "date": "1921-03",
+        "month": "prologue",
+        "text": "Onuncu Parti Kongresi Yeni Ekonomik Politika'yı (NEP) kabul eder ve parti içinde hizipleri yasaklar."
+      },
+      {
+        "date": "1921-03-16",
+        "month": "prologue",
+        "text": "Büyük Millet Meclisi'nin Ankara hükümetiyle Moskova Antlaşması (Dostluk ve Kardeşlik Antlaşması) imzalanır; Sovyet altını ve silahları Kurtuluş Savaşı'nı destekler."
+      },
+      {
+        "date": "1921-03-18",
+        "month": "prologue",
+        "text": "Kronştadt denizcilerinin ayaklanması Kızıl Ordu tarafından bastırılır."
+      },
+      {
+        "date": "1922-04-03",
+        "month": "prologue",
+        "text": "Stalin, Lenin'in desteğiyle Komünist Parti'nin Genel Sekreteri olur."
+      },
+      {
+        "date": "1922-04-16",
+        "month": "prologue",
+        "text": "Rapallo Antlaşması: Lenin hükümeti ile Almanya ilişki kurar; bu, gizli askerî işbirliğinin yolunu açar."
+      },
+      {
+        "date": "1922-12-24",
+        "month": "prologue",
+        "text": "\"Kongreye Mektup\"un, Stalin'in ellerinde \"sınırsız bir güç\" topladığı uyarısını içeren bölümünü dikte ettirir."
+      },
+      {
+        "date": "1923-01-04",
+        "month": "prologue",
+        "text": "Mektuba bir ek yapar: Stalin \"fazla kaba\"dır ve parti onu Genel Sekreterlikten almanın bir yolunu bulmalıdır."
+      },
+      {
+        "date": "1924-01-21",
+        "month": "prologue",
+        "text": "Moskova yakınındaki Gorki'de 53 yaşında ölür."
+      },
+      {
+        "date": "1924-01-26",
+        "month": "prologue",
+        "text": "Petrograd'ın adı Leningrad olarak değiştirilir; Stalin törensel bir konuşmayla Lenin'in mirasına bağlılık yemini eder."
+      },
+      {
+        "date": "1924-05",
+        "month": "prologue",
+        "text": "Vasiyet 13. Parti Kongresi'nin delegasyonlarına okunur; Stalin görevini korur."
+      },
+      {
+        "date": "1939-08-23",
+        "month": "prologue",
+        "text": "Nazi-Sovyet Paktı: Lenin'in Brest-Litovsk'ta yaptığı gibi Sovyet devleti Almanya ile anlaşır; bu kez amaç bir \"emperyalist savaşın\" dışında kalmak ve toprak kazanmaktır."
+      },
+      {
+        "date": "1939-09-22",
+        "month": "1939-09",
+        "text": "Alman ve Sovyet birlikleri, Lenin hükümetinin 1918'de Almanya ile barış imzaladığı Brest-Litovsk'ta ortak geçit töreni yapar."
+      },
+      {
+        "date": "1939-10-31",
+        "month": "1939-10",
+        "text": "Molotov Yüksek Sovyet'te \"Hitlerciliği\" yok etmek için savaşmanın anlamsız ve cürüm olduğunu söyler; Lenin'in kuramına sadık Moskova ve Komintern savaşı \"emperyalist\" diye niteler."
+      },
+      {
+        "date": "1941-07",
+        "month": "1941-07",
+        "text": "Almanlar ilerlerken Lenin'in mumyalanmış cesedi gizlice Anıt Mezar'dan Sibirya'daki Tümen'e (Tyumen) götürülür."
+      },
+      {
+        "date": "1941-09-08",
+        "month": "1941-09",
+        "text": "Alman birlikleri Leningrad'ın kara bağlantısını keser; Lenin'in adını taşıyan kentin 872 gün sürecek kuşatması başlar."
+      },
+      {
+        "date": "1941-11-07",
+        "month": "1941-11",
+        "text": "Stalin Kızıl Meydan'daki birlikleri Lenin'in Anıt Mezarı'nın üzerinden selamlar; Lenin'in cesedi ise o sırada uzaklarda, Tümen'dedir."
+      },
+      {
+        "date": "1943-05-15",
+        "month": "1943-05",
+        "text": "Lenin'in 1919'da kurduğu Komintern, Moskova'nın Batılı müttefiklerini yatıştırmak için feshedilir."
+      },
+      {
+        "date": "1944-01-27",
+        "month": "1944-01",
+        "text": "Leningrad Kuşatması 872 gün sonra, Lenin'in cenazesinden tam yirmi yıl sonra kaldırılır."
+      },
+      {
+        "date": "1945-06-24",
+        "month": "1945-06",
+        "text": "Moskova'da Zafer Geçidi: Ele geçirilen Nazi sancakları Lenin'in Anıt Mezarı'nın önüne atılır."
+      },
+      {
+        "date": "1945-09",
+        "month": "1945-09",
+        "text": "Tümen'den geri getirilen Lenin'in cesedi, Anıt Mezar yeniden ziyarete açılınca tekrar sergilenir."
+      },
+      {
+        "date": "1956-02-25",
+        "month": "epilogue",
+        "text": "Hruşçov, Stalin'e karşı yaptığı \"gizli konuşma\"da Lenin'in vasiyetini 20. Parti Kongresi'ne okur."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Bize bir devrimciler örgütü verin, Rusya'yı altüst edelim!",
+        "original": "",
+        "date": "1902-03",
+        "context": "Lenin'in profesyonel devrimcilerden oluşan merkeziyetçi bir parti çağrısı yaptığı Ne Yapmalı? (Stuttgart, Mart 1902) (çeviri).",
+        "sourceIds": [
+          "lenin-07"
+        ]
+      },
+      {
+        "text": "Bugünkü emperyalist savaşı bir iç savaşa dönüştürmek tek doğru proleter şiardır…",
+        "original": "",
+        "date": "1914-11-01",
+        "context": "Lenin'in kaleme aldığı, Bolşevik Merkez Komitesi'nin \"Savaş ve Rus Sosyal Demokrasisi\" başlıklı bildirisi; Cenevre'de parti gazetesi Sotsial-Demokrat'ta yayımlandı (çeviri).",
+        "sourceIds": [
+          "lenin-08"
+        ]
+      },
+      {
+        "text": "Emperyalizmin olabilecek en kısa tanımını vermek gerekseydi, emperyalizmin kapitalizmin tekelci aşaması olduğunu söylememiz gerekirdi.",
+        "original": "",
+        "date": "1916",
+        "context": "Emperyalizm, Kapitalizmin En Yüksek Aşaması, 7. bölüm; 1916'da Zürih'te yazıldı, 1917'de Petrograd'da yayımlandı (çeviri).",
+        "sourceIds": [
+          "lenin-09"
+        ]
+      },
+      {
+        "text": "Geçici Hükümet'e hiçbir destek yok; bütün vaatlerinin tamamen sahte olduğu açıkça gösterilmeli…",
+        "original": "",
+        "date": "1917-04-20",
+        "context": "Petrograd'a dönüşünde açıkladığı ve 20 Nisan 1917'de (Rus takvimine göre 7 Nisan) Pravda'da yayımlanan Nisan Tezleri (\"Proletaryanın Bugünkü Devrimdeki Görevleri\") (çeviri).",
+        "sourceIds": [
+          "lenin-10"
+        ]
+      },
+      {
+        "text": "Devlet var oldukça özgürlük yoktur. Özgürlük olduğunda devlet olmayacaktır.",
+        "original": "",
+        "date": "1917-09",
+        "context": "Devlet ve Devrim, 5. bölüm; Ağustos-Eylül 1917'de Finlandiya'da saklanırken yazıldı, 1918'de yayımlandı (çeviri).",
+        "sourceIds": [
+          "lenin-11"
+        ]
+      },
+      {
+        "text": "Asın (halk görsün diye mutlaka asın) bilinen kulaklardan, zenginlerden, kan emicilerden en az yüz kişiyi.",
+        "original": "",
+        "date": "1918-08-11",
+        "context": "Bir köylü isyanı sırasında Penza vilayetinin Bolşevik yöneticilerine çekilen telgraf; Sovyet arşivlerinde gizli tutuldu ve Richard Pipes'ın derlediği The Unknown Lenin'de (1996) yayımlandı (çeviri).",
+        "sourceIds": [
+          "lenin-14"
+        ]
+      },
+      {
+        "text": "Proletaryanın devrimci diktatörlüğü, proletaryanın burjuvaziye karşı zor kullanarak kazandığı ve sürdürdüğü, hiçbir yasayla sınırlanmayan bir iktidardır.",
+        "original": "",
+        "date": "1918-11",
+        "context": "Alman sosyalist Karl Kautsky'ye karşı Ekim-Kasım 1918'de yazılan Proleter Devrim ve Dönek Kautsky adlı polemik (çeviri).",
+        "sourceIds": [
+          "lenin-12"
+        ]
+      },
+      {
+        "text": "Komünizm, Sovyet iktidarı artı bütün ülkenin elektrifikasyonudur.",
+        "original": "",
+        "date": "1920-12-22",
+        "context": "Ülkenin elektrifikasyonunu öngören GOELRO planını sunduğu, Moskova'daki Sekizinci Tüm Rusya Sovyetler Kongresi'ne hükümet raporu (çeviri).",
+        "sourceIds": [
+          "lenin-13"
+        ]
+      },
+      {
+        "text": "Yoldaş Stalin, Genel Sekreter olduktan sonra ellerinde sınırsız bir güç topladı ve bu gücü her zaman yeterince dikkatli kullanmayı bilip bilmeyeceğinden emin değilim.",
+        "original": "Тов. Сталин, сделавшись генсеком, сосредоточил в своих руках необъятную власть, и я не уверен, сумеет ли он всегда достаточно осторожно пользоваться этой властью.",
+        "date": "1922-12-24",
+        "context": "Bir dizi felçten sonra sekreterlerine dikte ettirdiği \"Kongreye Mektup\"tan: parti liderlerini değerlendirdiği 24 Aralık 1922 tarihli notlar (çeviri; Toplu Eserler, 36. cilt).",
+        "sourceIds": [
+          "lenin-01",
+          "lenin-02"
+        ]
+      },
+      {
+        "text": "Stalin fazla kaba ve bu kusur … bir Genel Sekreterde katlanılmaz hâle geliyor. Bu yüzden yoldaşlara, Stalin'i bu görevden almanın bir yolunu düşünmelerini öneriyorum…",
+        "original": "Сталин слишком груб, и этот недостаток … становится нетерпимым в должности генсека. Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…",
+        "date": "1923-01-04",
+        "context": "24 Aralık 1922 tarihli mektuba ek; 4 Ocak 1923'te dikte ettirildi ve sekreteri Lidiya Fotiyeva tarafından yazıya geçirildi (çeviri).",
+        "sourceIds": [
+          "lenin-01",
+          "lenin-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Lenin ve Stalin: süreklilik mi, kopuş mu?",
+        "positions": [
+          "Süreklilik. Richard Pipes, Robert Service, Dmitri Volkogonov ve Stephen Kotkin gibi tarihçiler Stalin diktatörlüğünün doğrudan Lenin'inkinden doğduğunu savunur. Tek parti devletini, Çeka'yı, kampları, rehine almayı, sansürü ve hizip yasağını Lenin yarattı; Stalin'i Genel Sekreter olarak da o seçti. Stalin bu araçları çok daha büyük ölçekte kullandı ama hiçbirini kendisi icat etmedi; Kotkin'e göre o inançlı bir Leninistti.",
+          "Kopuş. Stephen F. Cohen ve Moshe Lewin, Bolşevizmin gerçek alternatifler barındırdığını, bunların başında Nikolay Buharin'in savunduğu biçimiyle Lenin'in NEP'inin karma ekonomisinin geldiğini, Stalin'in zorla kolektifleştirmesinin, 1932–33 kıtlığının ve 1937–38'deki kitlesel terörün bir devam değil, köklü bir kopuş olduğunu savundu. Lars T. Lih ise Lenin'i işçilere güvenmeyen ve fikirleri Stalinizmi kaçınılmaz kılan seçkinci bir lider olarak gösteren ders kitabı imajını reddeder.",
+          "Arada bir yer. Sheila Fitzpatrick de dahil birçok tarihçi her ikisini birden görür: Makineyi Lenin kurdu ve terörün örneklerini o verdi; ama Stalin'in şiddetinin boyutu (1932–33 kıtlığında milyonlarca ölü, yalnızca 1937–38'de kurşuna dizilen yaklaşık 680.000 kişi) ve terörü partinin kendisine çevirmesi, Lenin'in yaptığı her şeyin çok ötesine geçti."
+        ]
+      },
+      {
+        "question": "Vasiyeti gerçekten Lenin mi dikte ettirdi ve ne anlama geliyordu?",
+        "positions": [
+          "Tarihçilerin çoğu Kongreye Mektup'u gerçek kabul eder. Metin, Lenin'in 1922 sonunda Gürcistan ve Sovyetler Birliği'nin yapısı konusunda Stalin'le yaşadığı çatışmalara ve Stalin'e yazdığı 5 Mart 1923 tarihli öfkeli mektuba uyar; Stalin de onu hiçbir zaman inkâr etmedi: 1927'de Lenin'in kendisini kaba bulduğunu ve görevden alınmasını önerdiğini açıkça kabul etti.",
+          "Stephen Kotkin, Rus tarihçi Valentin Saharov'un çalışmalarına dayanarak dikte metinlerinin kaydedilme ve saklanma biçimindeki düzensizliklere ve Stalin'e karşı kendi kırgınlığı olan Krupskaya'nın ölmekte olan Lenin'e erişimi denetlediğine dikkat çeker. Ona göre metnin bazı bölümlerini Krupskaya biçimlendirmiş, hatta yazmış olabilir. Eleştirmenler bunun bir spekülasyon olarak kaldığını söyler: Sahtecilik yapıldığına dair kanıt yoktur ve Lenin'in sekreterleri dikte edilen metinleri yazıya geçirdiklerini sonradan doğrulamıştır.",
+          "Anlamına gelince, Moshe Lewin Lenin'in son yazılarını bürokrasiye ve Stalin'e karşı bir \"son mücadele\" olarak okudu; başkaları ise vasiyetin her lidere kusur bulduğunu, bir halef göstermediğini ve tek parti sistemine dokunmadığını vurgular."
+        ]
+      },
+      {
+        "question": "1917'de Alman parası ne kadar önemliydi?",
+        "positions": [
+          "İkinci Dünya Savaşı'ndan sonra, özellikle 1958'de Z. A. B. Zeman tarafından yayımlanan Alman Dışişleri Bakanlığı belgeleri, Berlin'in Rusya'yı içten çökertmek için büyük paralar harcadığını ve yetkililerinin bu paranın Bolşeviklere ulaştığına inandığını gösterir. Richard Pipes ve başkaları Alman fonlarını 1917'de partinin gazeteleri ve örgütlenmesi için önemli sayar.",
+          "Başkaları daha temkinlidir. Geçici Hükümet'in 1917'de topladığı kanıtları yeniden inceleyen Semion Lyandres, Lenin'e yöneltilen somut suçlamaları kanıtlayacak pek az şey buldu; 1918'de Batı'da yayımlanan belgelerin (\"Sisson belgeleri\") sahte olduğunu ise George F. Kennan 1956'da gösterdi. Orlando Figes de dahil tarihçilerin çoğu, Alman parasının Bolşeviklere yardım ettiği ama devrimi onun yapmadığı sonucuna varır: Devrimi savaş yorgunluğu, açlık ve Geçici Hükümet'in başarısızlıkları yaptı."
+        ]
+      },
+      {
+        "question": "Romanovların öldürülmesinden Lenin sorumlu muydu?",
+        "positions": [
+          "Richard Pipes ve başkaları, Ural Bolşeviklerinin Moskova'nın onayı olmadan harekete geçmeyeceklerini ve öldürme kararına Lenin ile Sverdlov'un izin verdiğini savunur; kanıt olarak Troçki'nin günlüğünü ve rejimin çocukların ölümünü gizlemesini gösterirler.",
+          "Başkaları Lenin'in yazılı bir emrinin bulunmadığını, Ural yöneticilerinin uzun süredir idam için bastırdığını ve Beyaz kuvvetler yaklaşırken harekete geçtiklerini, Moskova'nın ise işi olaydan sonra onayladığını vurgular. Lenin öldürmeyi kesinlikle onayladı; açık olan soru, emri önceden onun verip vermediğidir."
+        ]
+      },
+      {
+        "question": "Kızıl Terör'ü Lenin'e iç savaş mı dayattı, yoksa terör onun fikirlerinin bir parçası mıydı?",
+        "positions": [
+          "Pipes, Service ve Çeka'nın tarihçisi George Leggett ideolojiyi öne çıkarır: Lenin Fransız Devrimi'nin Jakoben terörüne hayrandı, Çeka'yı iç savaş başlamadan kurdu ve yazılarında ve gizli emirlerinde \"sınıf düşmanlarına\" karşı kitlesel şiddeti olağan bir iktidar aracı olarak gördü.",
+          "Alexander Rabinowitch gibi tarihçiler terörü mazur göstermeden, iç savaşın, yabancı müdahalenin, suikastların ve gıda arzının çöküşünün Bolşevikleri adım adım daha sert yöntemlere nasıl ittiğini gösterir. Bugün tarihçilerin çoğu iki etkenin birlikte işlediğini düşünüyor: Lenin'in terör kullanmaya hazır oluşu ve onu kullandığı çaresiz koşullar."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert Service",
+        "work": "Lenin: A Biography (2000)",
+        "point": "1991'den sonra açılan arşivlere dayanan Service, \"burjuva\" ahlakını küçümsemesi ve terör kullanmaya hazır oluşu Sovyet diktatörlüğünün temellerini atan, güçlü iradeli ve dogmatik bir adam çizer. Lenin'in özel hayatını da canlandırır: ailesini, karma soy kökenini, açık havaya düşkünlüğünü ve süregelen sağlık sorunlarını."
+      },
+      {
+        "historian": "Richard Pipes",
+        "work": "The Russian Revolution (1990); The Unknown Lenin (1996)",
+        "point": "Pipes Ekim'i bir halk devrimi değil, komplocu bir partinin darbesi olarak, Lenin'i de teröre dayalı bir rejimin mimarı olarak gördü. The Unknown Lenin'de yayımladığı, Ağustos 1918 tarihli asma emri de dahil bir zamanlar gizli olan belgeler, resmî Sovyet imajından çok daha acımasız ve hesapçı bir lider ortaya koydu."
+      },
+      {
+        "historian": "Orlando Figes",
+        "work": "A People's Tragedy: The Russian Revolution, 1891–1924 (1996)",
+        "point": "Figes devrimi, halk isyanının ve Bolşevik diktatörlüğünün birbirini beslediği bir trajedi olarak anlatır. Lenin'in iktidar hırsı, yüzyıllar süren otokrasi ve şiddetle biçimlenmiş bir siyasi kültürden yararlandı; 1917'nin umutları, onları gerçekleştirmek için kullanılan yöntemlerle yok oldu."
+      },
+      {
+        "historian": "Victor Sebestyen",
+        "work": "Lenin the Dictator: An Intimate Portrait (2017)",
+        "point": "Lenin'in Krupskaya ve Inessa Armand ile ilişkilerinin, sağlığının ve mizacının yakından bir portresi. Sebestyen Lenin'i, sonraki diktatörlerin Rusya'nın çok ötesinde kopyaladığı bir tek parti yönetimi, propaganda ve terör modelinin yaratıcısı olarak sunar."
+      },
+      {
+        "historian": "Lars T. Lih",
+        "work": "Lenin (2011)",
+        "point": "Lih Lenin'i, ilham almış bir işçi sınıfının halkı sosyalizme götürdüğü bir \"kahramanlık senaryosuna\" tutkuyla inanan biri olarak okur ve onu döneminin ana akım Marksizminin tam içine yerleştirir. Ne Yapmalı?'ya dayanan, işçilere güvenmeyen seçkinci bir Lenin imajını reddeder (ayrıca bkz. Lenin Rediscovered, 2006)."
+      },
+      {
+        "historian": "Dmitri Volkogonov",
+        "work": "Lenin: A New Biography (1994)",
+        "point": "Gizli parti arşivlerine erişim kazanan, bir zamanlar inançlı bir komünist olan Sovyet generali Volkogonov, Lenin'in bir devlet terörü sistemi kurduğu ve Stalin'in onun gerçek mirasçısı olduğu sonucuna vardı. Kitabı Lenin'in en sert gizli emirlerinin çoğunu kamuoyuna duyurdu."
+      },
+      {
+        "historian": "Stephen Kotkin",
+        "work": "Stalin, Vol. I: Paradoxes of Power, 1878–1928 (2014)",
+        "point": "Kotkin Stalin'i, gücünü Lenin'in kurduğu parti aygıtına ve onu Genel Sekreter yapan bizzat Lenin'in kararına borçlu olan samimi bir Leninist olarak sunar. \"Vasiyet\"in ne kadarını Lenin'in gerçekten dikte ettirdiği konusunda da kuşkular dile getirir."
+      },
+      {
+        "historian": "Sheila Fitzpatrick",
+        "work": "The Russian Revolution (1982; 4th ed. 2017)",
+        "point": "Fitzpatrick 1917'den 1930'ların sonundaki Büyük Tasfiyelere kadar olan dönemi, Stalin'in 1929–32'deki \"yukarıdan devrimi\"nin Lenin'in devrimini hem sürdürdüğü hem dönüştürdüğü tek bir devrimci süreç olarak ele alır. Bolşeviklerin 1917'de işçiler ve askerler arasında kazandığı gerçek desteği de vurgular."
+      },
+      {
+        "historian": "Moshe Lewin",
+        "work": "Lenin's Last Struggle (1968)",
+        "point": "Lewin'e göre hasta Lenin bürokrasinin, Büyük Rus şovenizminin ve bizzat Stalin'in tehlikelerini fark etti ve son aylarında, artık çok geç olsa da, rotayı değiştirmeye ve Stalin'i görevden almaya çalıştı."
+      }
+    ],
+    "legacy": [
+      "Sovyetler Birliği'nde Lenin laik bir aziz gibiydi. Her çocuk sevecen \"Lenin Dede\"yi öğrenir, onun resmi banknotlarda, rozetlerde ve bütün okulların duvarlarında yer alırdı. Destalinizasyon bile kültü korudu: Hruşçov'un 1956'daki konuşması iyi bir Lenin'i kötü bir Stalin'in karşısına koydu; bu karşıtlık, Sovyetler Birliği'nin içinde ve dışında pek çok insanın komünist geçmişi onlarca yıl boyunca nasıl anladığını belirledi.",
+      "1991'den bu yana açılan arşivler bu karşıtlığı savunmayı zorlaştırıyor. Tek parti devletini, gizli polisi, kampları ve \"sınıf düşmanlarına\" karşı kitlesel terör uygulamasını Lenin yarattı; Stalin bunları miras aldı ve çok daha büyük ölçekte kullandı. Tarihçiler Stalinizmin ne ölçüde Lenin'in eseri olduğu konusunda hâlâ anlaşamıyor (bkz. Tartışmalar), ama artık pek azı onu Sovyet efsanesindeki demokrat devrimci olarak görüyor. Bugünkü Rusya'da hafıza bölünmüş durumda: Cesedi hâlâ Kızıl Meydan'da yatıyor, heykelleri birçok kentte hâlâ ayakta; Vladimir Putin ise Sovyetler Birliği'nin dağılmasında Lenin'in milliyetler politikasını suçladı ve Şubat 2022'deki topyekûn Ukrayna işgalinin arifesinde Ukrayna'yı Lenin'in yarattığını ileri sürdü. Ukrayna'da ise 2013'ten itibaren yüzlerce Lenin heykeli yıkıldı.",
+      "Yurt dışında Lenin'in iktidarı ele geçirip elinde tutan disiplinli öncü parti modeli, Çin ve Vietnam'dan Küba'ya kadar komünist hareketlerce kopyalandı; emperyalizm kuramı da kuşaklar boyunca sömürgecilik karşıtı hareketlere ilham verdi. Türkiye'de Lenin her şeyden önce Kurtuluş Savaşı sırasındaki Sovyet yardımı ve Moskova Antlaşması'yla hatırlanır; İstanbul'un Taksim Meydanı'ndaki Cumhuriyet Anıtı'nda (1928) Atatürk'ün arkasında, genellikle Mihail Frunze ve Kliment Voroşilov olarak tanımlanan iki Sovyet figürü yer alır. Türk tarihçiler ise savaşı Türk milletinin kendisinin kazandığını ve Stalin'in 1945'teki taleplerinin açıkça gösterdiği gibi Sovyet dostluğunun sınırları olduğunu da vurgular."
+    ],
+    "didYouKnow": [
+      "Lenin'in Simbirsk'teki okul müdürü Fyodor Kerenski, Lenin'in 1917'de devirdiği Geçici Hükümet'in başkanı Aleksandr Kerenski'nin babasıydı.",
+      "\"Lenin\" ilk kez 1901'de kullanılan bir takma addı. Kökeni bilinmiyor, bazıları onu Sibirya'daki Lena Nehri ile ilişkilendiriyor; yıllar içinde başka birçok takma adla da yazdı.",
+      "1917'deki ünlü \"mühürlü tren\" gerçekte mühürlü değildi: Vagon ülke dışı (ekstrateritoryal) sayılmıştı; sürgünler ile onlara eşlik eden Alman subayları birbirine karışmamayı kabul etmişti.",
+      "Ankara ile Moskova Antlaşması ve İngiliz-Sovyet ticaret anlaşması aynı gün, 16 Mart 1921'de imzalandı: Lenin hükümeti aynı gün hem İngiltere ile barıştı hem de Türk milliyetçilerini silahlandırdı.",
+      "7 Kasım 1941'de Stalin birliklere Lenin'in Anıt Mezarı'ndan seslenirken mezar boştu: Ceset o temmuz Sibirya'daki Tümen'e (Tyumen) taşınmıştı.",
+      "Leningrad Kuşatması, Lenin'in cenazesinden tam yirmi yıl sonra, 27 Ocak 1944'te kaldırıldı.",
+      "Lenin'e atfedilen \"her aşçı devleti yönetebilir\" sözü yanlış bir alıntıdır: Lenin 1917'de bir aşçının devlet yönetimi işini hemen üstlenemeyeceğini, sıradan insanların bunun için eğitilmesi gerektiğini yazmıştı.",
+      "Lenin'in beyni ölümünden sonra çıkarıldı ve dehanın fiziksel temelini arayan Alman nörolog Oskar Vogt tarafından yaklaşık 30.000 ince kesite ayrılarak incelendi."
+    ]
+  }
+}

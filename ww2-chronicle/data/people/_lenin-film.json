@@ -1,0 +1,105 @@
+{
+  "id": "lenin-testament",
+  "film": "prologue",
+  "note": "New scene for the prologue film. Quote lines are word for word from the English translation of the 'Letter to the Congress' in Lenin's Collected Works, vol. 36 (Progress Publishers, Moscow), as published on marxists.org; '…' marks omitted words. Russian from Lenin, Polnoe sobranie sochinenii, 5th ed., vol. 45, via the full text on 1000dokumente.de. 'confirmed' says which wording was verified online in this session.",
+  "caption": {
+    "en": "MOSCOW, THE KREMLIN · 24 DECEMBER 1922 – 4 JANUARY 1923",
+    "tr": "MOSKOVA, KREMLİN · 24 ARALIK 1922 – 4 OCAK 1923"
+  },
+  "action": "Winter light in Lenin's small Kremlin flat. Lenin, his right side paralysed, sits propped up in an armchair and dictates in a low voice; a secretary bends over her notebook.",
+  "characters": [
+    "lenin"
+  ],
+  "lines": [
+    {
+      "speaker": "lenin",
+      "type": "quote",
+      "date": "1922-12-24",
+      "en": "Comrade Stalin, having become Secretary-General, has unlimited authority concentrated in his hands,",
+      "tr": "Yoldaş Stalin, Genel Sekreter olduktan sonra ellerinde sınırsız bir güç topladı,",
+      "ru": "Тов. Сталин, сделавшись генсеком, сосредоточил в своих руках необъятную власть,",
+      "sourceUrl": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "ruSourceUrl": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+      "confirmed": "English: exact phrase confirmed online (marxists.org). Russian: confirmed online (1000dokumente.de)."
+    },
+    {
+      "speaker": "lenin",
+      "type": "quote",
+      "date": "1922-12-24",
+      "en": "and I am not sure whether he will always be capable of using that authority with sufficient caution.",
+      "tr": "ve bu gücü her zaman yeterince dikkatli kullanmayı bilip bilmeyeceğinden emin değilim.",
+      "ru": "и я не уверен, сумеет ли он всегда достаточно осторожно пользоваться этой властью.",
+      "sourceUrl": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "ruSourceUrl": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+      "confirmed": "English: exact phrase confirmed online. Russian: standard text of PSS vol. 45; its sense was confirmed online but the exact Russian wording could not be re-checked in this session."
+    },
+    {
+      "speaker": "lenin",
+      "type": "quote",
+      "date": "1923-01-04",
+      "en": "Stalin is too rude and this defect … becomes intolerable in a Secretary-General.",
+      "tr": "Stalin fazla kaba ve bu kusur … bir Genel Sekreterde katlanılmaz hâle geliyor.",
+      "ru": "Сталин слишком груб, и этот недостаток … становится нетерпимым в должности генсека.",
+      "sourceUrl": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "ruSourceUrl": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+      "confirmed": "English: both fragments confirmed online. Russian: full sentence confirmed online."
+    },
+    {
+      "speaker": "lenin",
+      "type": "quote",
+      "date": "1923-01-04",
+      "en": "That is why I suggest that the comrades think about a way of removing Stalin from that post…",
+      "tr": "Bu yüzden yoldaşlara, Stalin'i bu görevden almanın bir yolunu düşünmelerini öneriyorum…",
+      "ru": "Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…",
+      "sourceUrl": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "ruSourceUrl": "https://www.1000dokumente.de/index.html?c=dokument_ru&dokument=0013_tes&object=translation&l=ru",
+      "confirmed": "English: 'think about a way of removing Stalin from that post' confirmed online; the opening words are the standard Collected Works text. Russian: standard text of PSS vol. 45, not re-checked word for word in this session."
+    }
+  ],
+  "narration": [
+    {
+      "speaker": "narrator",
+      "type": "narration",
+      "date": "1924-05",
+      "en": "May 1924, four months after Lenin's death: the letter is read out to the delegations of the 13th Party Congress, not to the full congress.",
+      "tr": "Mayıs 1924, Lenin'in ölümünden dört ay sonra: Mektup 13. Parti Kongresi'nin genel kuruluna değil, delegasyonlarına ayrı ayrı okunur."
+    },
+    {
+      "speaker": "narrator",
+      "type": "narration",
+      "date": "1924-05",
+      "en": "Nobody acts on it. Stalin stays General Secretary, and Lenin's warning is buried for decades.",
+      "tr": "Kimse gereğini yapmaz. Stalin Genel Sekreter olarak kalır ve Lenin'in uyarısı onlarca yıl gömülü kalır."
+    }
+  ],
+  "narrationSources": [
+    {
+      "title": "Excerpts from Lenin's political testament (1922)",
+      "publisher": "Alpha History",
+      "url": "https://alphahistory.com/russianrevolution/lenins-political-testament-1922/",
+      "checked": true,
+      "note": "Search results confirmed: the leadership voted 30 to 10 not to read the document to the full congress; Lenin's advice was not acted on."
+    },
+    {
+      "title": "Khrushchev, Speech to the 20th Congress of the C.P.S.U. (25 February 1956)",
+      "publisher": "Marxists Internet Archive",
+      "url": "https://www.marxists.org/archive/khrushchev/1956/02/24.htm",
+      "checked": false,
+      "note": "States that the testament was made known to the 13th Congress delegates, who kept Stalin as General Secretary."
+    },
+    {
+      "title": "Stephen Kotkin, Stalin, Vol. I: Paradoxes of Power, 1878–1928 (2014)",
+      "publisher": "Penguin Press",
+      "url": "",
+      "checked": false,
+      "note": "The reading to delegations in May 1924; Stalin's offer to resign, declined."
+    },
+    {
+      "title": "Robert Service, Lenin: A Biography (2000)",
+      "publisher": "Macmillan",
+      "url": "",
+      "checked": false,
+      "note": "The fate of the testament after Lenin's death."
+    }
+  ]
+}
