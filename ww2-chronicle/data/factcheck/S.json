@@ -1,0 +1,159 @@
+{
+ "checked": "Profiles of Lenin and Stalin: the eight unconfirmed Lenin quotations and four Stalin quotations, the Testament postscript quoted in Stalin's text, and the key facts and numbers of both profiles (births and deaths, offices, facts lists, war timelines, famines, terror, Katyn, the 1944 deportations, the Red Terror, Soviet aid to Ankara, the wartime evacuation of Lenin's body).",
+ "corrections": [
+  {
+   "chapter": "p-lenin",
+   "file": "data/people/lenin.json",
+   "field": "en.quotes[5].context",
+   "before": "Telegram to the Bolshevik leaders of Penza province during a peasant revolt; kept secret in Soviet archives and published in Richard Pipes (ed.), The Unknown Lenin (1996) (translation).",
+   "after": "Telegram to the Bolshevik leaders of Penza province during a peasant revolt, kept secret in Soviet archives. Quoted in the translation made for the Library of Congress exhibition 'Revelations from the Russian Archives' (1992); the telegram was also published in Richard Pipes (ed.), The Unknown Lenin (1996).",
+   "reason": "The quoted wording was confirmed in the Library of Congress translation reproduced on marxists.org, not in Pipes's edition, so the context now names the translation actually quoted.",
+   "reason_tr": "Alıntının sözleri Pipes'ın kitabında değil, marxists.org'da yer alan ABD Kongre Kütüphanesi çevirisinde doğrulandı; bu yüzden bağlam metni artık alıntılanan çeviriyi belirtiyor."
+  },
+  {
+   "chapter": "p-lenin",
+   "file": "data/people/lenin.json",
+   "field": "tr.quotes[5].context",
+   "before": "Bir köylü isyanı sırasında Penza vilayetinin Bolşevik yöneticilerine çekilen telgraf; Sovyet arşivlerinde gizli tutuldu ve Richard Pipes'ın derlediği The Unknown Lenin'de (1996) yayımlandı (çeviri).",
+   "after": "Bir köylü isyanı sırasında Penza vilayetinin Bolşevik yöneticilerine çekilen ve Sovyet arşivlerinde gizli tutulan telgraf. Alıntı, ABD Kongre Kütüphanesi'nin 1992'deki \"Revelations from the Russian Archives\" sergisi için yapılan çeviriye dayanır; telgraf Richard Pipes'ın derlediği The Unknown Lenin'de (1996) de yayımlandı.",
+   "reason": "The quoted wording was confirmed in the Library of Congress translation reproduced on marxists.org, not in Pipes's edition, so the context now names the translation actually quoted.",
+   "reason_tr": "Alıntının sözleri Pipes'ın kitabında değil, marxists.org'da yer alan ABD Kongre Kütüphanesi çevirisinde doğrulandı; bu yüzden bağlam metni artık alıntılanan çeviriyi belirtiyor."
+  },
+  {
+   "chapter": "p-lenin",
+   "file": "data/people/lenin.json",
+   "field": "en.sections[12].paragraphs[2]",
+   "before": "perhaps five million people died, and there were reports of cannibalism.",
+   "after": "estimates of the dead range from about three million to five million or more, and there were reports of cannibalism.",
+   "reason": "Estimates of the deaths in the 1921–22 famine differ, from about three to four million deaths from starvation in some accounts to five million or more in others, so the text now gives the range instead of a single figure.",
+   "reason_tr": "1921–22 kıtlığında ölenlerin sayısına ilişkin tahminler farklıdır: bazı kaynaklar açlıktan ölenleri üç-dört milyon olarak verirken başkaları beş milyon ve üzerinde bir sayı verir; bu yüzden metin artık tek bir rakam yerine aralığı veriyor."
+  },
+  {
+   "chapter": "p-lenin",
+   "file": "data/people/lenin.json",
+   "field": "tr.sections[12].paragraphs[2]",
+   "before": "Belki beş milyon insan öldü ve yamyamlık haberleri geldi.",
+   "after": "Ölenlerin sayısına ilişkin tahminler yaklaşık üç milyondan beş milyona, hatta daha fazlasına kadar uzanır; yamyamlık haberleri de geldi.",
+   "reason": "Estimates of the deaths in the 1921–22 famine differ, from about three to four million deaths from starvation in some accounts to five million or more in others, so the text now gives the range instead of a single figure.",
+   "reason_tr": "1921–22 kıtlığında ölenlerin sayısına ilişkin tahminler farklıdır: bazı kaynaklar açlıktan ölenleri üç-dört milyon olarak verirken başkaları beş milyon ve üzerinde bir sayı verir; bu yüzden metin artık tek bir rakam yerine aralığı veriyor."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.sections[12].paragraphs[0]",
+   "before": "about 3 million died in German captivity.",
+   "after": "between about 3 and 3.3 million died in German captivity.",
+   "reason": "Estimates of the Soviet prisoners who died in German captivity range from about 3 million to 3.3 million (the figure given by the US Holocaust Memorial Museum), so the text now gives the range.",
+   "reason_tr": "Alman esaretinde ölen Sovyet esirlerine ilişkin tahminler yaklaşık 3 milyon ile 3,3 milyon (ABD Holokost Anıt Müzesi'nin verdiği rakam) arasında değişir; bu yüzden metin artık aralığı veriyor."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.sections[12].paragraphs[0]",
+   "before": "yaklaşık 3 milyonu Alman esaretinde öldü.",
+   "after": "yaklaşık 3 ila 3,3 milyonu Alman esaretinde öldü.",
+   "reason": "Estimates of the Soviet prisoners who died in German captivity range from about 3 million to 3.3 million (the figure given by the US Holocaust Memorial Museum), so the text now gives the range.",
+   "reason_tr": "Alman esaretinde ölen Sovyet esirlerine ilişkin tahminler yaklaşık 3 milyon ile 3,3 milyon (ABD Holokost Anıt Müzesi'nin verdiği rakam) arasında değişir; bu yüzden metin artık aralığı veriyor."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.sections[14].paragraphs[1]",
+   "before": "On 18 May 1944, a week after Sevastopol was retaken, came the Crimean Tatars: about 191,000 people were deported in three days, most of them to Uzbekistan",
+   "after": "On 18 May 1944, nine days after Sevastopol was retaken, came the Crimean Tatars: more than 180,000 people were deported in three days and about 191,000 in all, most of them to Uzbekistan",
+   "reason": "Sevastopol was retaken on 9 May 1944, nine days before the deportation began, and by the NKVD's own figures about 183,000 people had been deported by 20 May; the total of about 191,000 was reached only later.",
+   "reason_tr": "Sivastopol 9 Mayıs 1944'te, yani sürgünden dokuz gün önce geri alındı; NKVD'nin kendi rakamlarına göre 20 Mayıs'a kadar yaklaşık 183.000 kişi sürülmüştü, yaklaşık 191.000'lik toplama ise daha sonra ulaşıldı."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.sections[14].paragraphs[1]",
+   "before": "Sivastopol'ün geri alınmasından bir hafta sonra, 18 Mayıs 1944'te sıra Kırım Tatarlarına geldi: binlerce Kırım Tatarı erkek Kızıl Ordu'da savaşırken yaklaşık 191.000 kişi üç gün içinde, çoğu Özbekistan'a olmak üzere sürüldü.",
+   "after": "Sivastopol'ün geri alınmasından dokuz gün sonra, 18 Mayıs 1944'te sıra Kırım Tatarlarına geldi: binlerce Kırım Tatarı erkek Kızıl Ordu'da savaşırken üç gün içinde 180.000'den fazla, toplamda ise yaklaşık 191.000 kişi, çoğu Özbekistan'a olmak üzere sürüldü.",
+   "reason": "Sevastopol was retaken on 9 May 1944, nine days before the deportation began, and by the NKVD's own figures about 183,000 people had been deported by 20 May; the total of about 191,000 was reached only later.",
+   "reason_tr": "Sivastopol 9 Mayıs 1944'te, yani sürgünden dokuz gün önce geri alındı; NKVD'nin kendi rakamlarına göre 20 Mayıs'a kadar yaklaşık 183.000 kişi sürülmüştü, yaklaşık 191.000'lik toplama ise daha sonra ulaşıldı."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.war[22].text",
+   "before": "about 191,000 people are sent into exile in three days.",
+   "after": "more than 180,000 people are sent into exile in three days, about 191,000 in all.",
+   "reason": "By the NKVD's own figures about 183,000 people were deported in the first three days; the total of about 191,000 was reached only later.",
+   "reason_tr": "NKVD'nin kendi rakamlarına göre ilk üç günde yaklaşık 183.000 kişi sürüldü; yaklaşık 191.000'lik toplama ise daha sonra ulaşıldı."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.war[22].text",
+   "before": "üç gün içinde yaklaşık 191.000 kişi sürgüne gönderilir.",
+   "after": "üç gün içinde 180.000'den fazla, toplamda yaklaşık 191.000 kişi sürgüne gönderilir.",
+   "reason": "By the NKVD's own figures about 183,000 people were deported in the first three days; the total of about 191,000 was reached only later.",
+   "reason_tr": "NKVD'nin kendi rakamlarına göre ilk üç günde yaklaşık 183.000 kişi sürüldü; yaklaşık 191.000'lik toplama ise daha sonra ulaşıldı."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.sections[14].paragraphs[2]",
+   "before": "In mid-November 1944 more than 90,000 people — mostly",
+   "after": "In mid-November 1944 more than 90,000 people by the NKVD's count, and about 115,000 by other estimates — mostly",
+   "reason": "Counts of the deportees differ: the NKVD recorded about 92,000, while other estimates based on Soviet sources reach about 115,000, so the text now gives both.",
+   "reason_tr": "Sürgün edilenlerin sayısına ilişkin rakamlar farklıdır: NKVD yaklaşık 92.000 kişi kaydetmiştir, Sovyet kaynaklarına dayanan başka tahminler ise yaklaşık 115.000'e ulaşır; bu yüzden metin artık her ikisini de veriyor."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.sections[14].paragraphs[2]",
+   "before": "Hemşinlilerin de bulunduğu 90.000'den fazla insan,",
+   "after": "Hemşinlilerin de bulunduğu, NKVD kayıtlarına göre 90.000'den fazla, başka tahminlere göre ise yaklaşık 115.000 insan,",
+   "reason": "Counts of the deportees differ: the NKVD recorded about 92,000, while other estimates based on Soviet sources reach about 115,000, so the text now gives both.",
+   "reason_tr": "Sürgün edilenlerin sayısına ilişkin rakamlar farklıdır: NKVD yaklaşık 92.000 kişi kaydetmiştir, Sovyet kaynaklarına dayanan başka tahminler ise yaklaşık 115.000'e ulaşır; bu yüzden metin artık her ikisini de veriyor."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.sections[14].paragraphs[2]",
+   "before": "range from about 15,000 to 50,000",
+   "after": "range from about 13,000 to 50,000",
+   "reason": "The lowest estimates of the deaths are about 13,000, not 15,000: RFE/RL reports that almost 13,000 deportees died on the journey alone, and other low estimates are about 12,600 and 14,900.",
+   "reason_tr": "Ölümlere ilişkin en düşük tahminler 15.000 değil, yaklaşık 13.000'dir: RFE/RL'ye göre yalnızca yolculuk sırasında 13.000'e yakın sürgün öldü; diğer düşük tahminler de yaklaşık 12.600 ve 14.900'dür."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.sections[14].paragraphs[2]",
+   "before": "yaklaşık 15.000 ile 50.000 arasında değişir",
+   "after": "yaklaşık 13.000 ile 50.000 arasında değişir",
+   "reason": "The lowest estimates of the deaths are about 13,000, not 15,000: RFE/RL reports that almost 13,000 deportees died on the journey alone, and other low estimates are about 12,600 and 14,900.",
+   "reason_tr": "Ölümlere ilişkin en düşük tahminler 15.000 değil, yaklaşık 13.000'dir: RFE/RL'ye göre yalnızca yolculuk sırasında 13.000'e yakın sürgün öldü; diğer düşük tahminler de yaklaşık 12.600 ve 14.900'dür."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "en.quotes[3].original",
+   "before": "",
+   "after": "Дружба народов Германии и Советского Союза, скрепленная кровью, имеет все основания быть длительной и прочной.",
+   "reason": "The Russian text of the telegram, printed in Pravda in December 1939, was confirmed in Russian publications found by search, so it is added as the original.",
+   "reason_tr": "Telgrafın Aralık 1939'da Pravda'da yayımlanan Rusça metni, aramada bulunan Rusça yayınlarda doğrulandı; bu yüzden özgün metin olarak eklendi."
+  },
+  {
+   "chapter": "p-stalin",
+   "file": "data/people/stalin.json",
+   "field": "tr.quotes[3].original",
+   "before": "",
+   "after": "Дружба народов Германии и Советского Союза, скрепленная кровью, имеет все основания быть длительной и прочной.",
+   "reason": "The Russian text of the telegram, printed in Pravda in December 1939, was confirmed in Russian publications found by search, so it is added as the original.",
+   "reason_tr": "Telgrafın Aralık 1939'da Pravda'da yayımlanan Rusça metni, aramada bulunan Rusça yayınlarda doğrulandı; bu yüzden özgün metin olarak eklendi."
+  }
+ ],
+ "notes": [
+  "Lenin's hanging order (11 August 1918): the quoted English wording ('Hang (hang without fail, so the people see) no fewer than one hundred known kulaks, rich men, bloodsuckers') is the Library of Congress translation reproduced on marxists.org (https://www.marxists.org/archive/lenin/works/1918/aug/11c.htm). Pipes's own translation in The Unknown Lenin was not seen online and may be worded differently, so the quotation now cites the marxists.org page first. The Russian original ('Повесить (непременно повесить, дабы народ видел) не меньше 100 заведомых кулаков, богатеев, кровопийц') was found only on wiki pages, so 'original' stays empty.",
+  "Russian originals of the eight Lenin quotations of 1902–1920 could not be confirmed on reliable pages within the search budget (searches for What Is to Be Done?, the 1914 slogan, the hanging order and the electrification formula found only social-media, wiki or secondary pages), so their 'original' fields stay empty. The German wording of Stalin's toast of 23–24 August 1939 was not confirmed either.",
+  "What Is to Be Done?: the profile's wording ('…and we will overturn Russia!') was confirmed in Robert C. Tucker's Wilson Center paper; Fordham's Modern History Sourcebook and a Macmillan textbook use an older translation ('…we shall overturn the whole of Russia!'). The Collected Works page on marxists.org did not appear in the searches.",
+  "Two Stalin quotations could not be confirmed online and were kept as standard, widely printed texts: Churchill's record of 'Ten millions … It was fearful. Four years it lasted' (The Hinge of Fate; searches found the passage described and dated to August 1942 but no extract with the exact words) and Djilas's 'Everyone imposes his own system as far as his army can reach' (Conversations with Stalin; only a shorter paraphrase surfaced, on the Wilson Center Digital Archive).",
+  "Soviet aid to Ankara: totals in the literature differ (10 million gold rubles is the figure most cited; 11 million and, in one Turkish source, 17.5 million are also given). The text already says that totals differ, and its description of the arms (tens of thousands of rifles, hundreds of machine guns, dozens of guns) matches the commonly cited 39,275 rifles, 327 machine guns and 54 guns. No change.",
+  "Lenin's body: Russian sources found by search date the NKGB evacuation order and the departure of the special train to 3 July 1941 (arrival in Tyumen given as 7 or 10 July) and the return to Moscow to the spring (April) of 1945; this matches the profile's 'early July 1941' and 'spring of 1945'. The reopening of the Mausoleum in September 1945 was not confirmed online but is consistent.",
+  "Checked and consistent, no change: the Red Terror range (about 50,000 to 140,000 or more Cheka executions; estimates found range from Zayats's roughly 50,000 to Conquest's and Leggett's 140,000); the Holodomor range (3.5 to 5 million, with about 3.9 million most often cited); the Chechen–Ingush deportation (about 480,000–500,000 deported; about 100,000 deaths, a fifth, is the low estimate, while some commemorative sources claim about half); the Great Terror and Katyn figures; Stalin's birth date (18 December 1878, officially 21 December 1879).",
+  "Noticed in passing, not changed: the Lenin legacy section says 'hundreds of Lenin statues' were pulled down in Ukraine from 2013; commonly reported totals are over a thousand, but this was not checked online."
+ ]
+}

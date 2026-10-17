@@ -1,0 +1,165 @@
+{
+  "checked": "Every quotation whose cited sources were all unchecked in the profiles of Atatürk (5), İnönü (3), Franco (3), Chiang Kai-shek (3), Zhukov (3) and Montgomery (3), plus de Gaulle's War Memoirs opening line (until now supported only by a retail page); also the date 20 April 1931 for 'Yurtta sulh, cihanda sulh', the year in which İnönü's portrait first appeared on banknotes, and the date 1 October 1943 for Franco's 'vigilant neutrality'. 42 web searches. Result: 16 quotation entries confirmed (the 'makûs talih' telegram counts once in each of the Atatürk and İnönü profiles), one of them with corrected wording (İnönü, 1 November 1945) and one with a corrected addressee (Atatürk, Gallipoli); none removed; 5 left in place unconfirmed as standard texts (Franco 1941 and 1975, Eisenhower's account of Zhukov, Montgomery's address of 13 August 1942 and his Arnhem line).",
+  "corrections": [
+    {
+      "chapter": "p-ataturk",
+      "file": "data/people/ataturk.json",
+      "field": "en.quotes[0].context",
+      "before": "To the men of the 57th Infantry Regiment",
+      "after": "To the commanders of the 57th Infantry Regiment",
+      "reason": "In Mustafa Kemal's own account (Ruşen Eşref's interview of 1918, reproduced by the Ministry of National Defence) and in press reproductions, the order was given to the commanders as he sent the 57th Regiment into the attack, not to the men.",
+      "reason_tr": "Mustafa Kemal'in kendi anlatımında (Millî Savunma Bakanlığı'nın yayımladığı, Ruşen Eşref'in 1918 tarihli mülakatı) ve basındaki aktarımlarda bu emir askerlere değil, 57. Alay'ı taarruza sürerken komutanlara verilmiştir."
+    },
+    {
+      "chapter": "p-ataturk",
+      "file": "data/people/ataturk.json",
+      "field": "tr.quotes[0].context",
+      "before": "57. Piyade Alayı'nın askerlerine",
+      "after": "57. Piyade Alayı'nın komutanlarına",
+      "reason": "In Mustafa Kemal's own account (Ruşen Eşref's interview of 1918, reproduced by the Ministry of National Defence) and in press reproductions, the order was given to the commanders as he sent the 57th Regiment into the attack, not to the men.",
+      "reason_tr": "Mustafa Kemal'in kendi anlatımında (Millî Savunma Bakanlığı'nın yayımladığı, Ruşen Eşref'in 1918 tarihli mülakatı) ve basındaki aktarımlarda bu emir askerlere değil, 57. Alay'ı taarruza sürerken komutanlara verilmiştir."
+    },
+    {
+      "chapter": "p-ataturk",
+      "file": "data/people/ataturk.json",
+      "field": "en.sections[2].paragraphs[0]",
+      "before": "he told its men that he was not ordering them to attack but to die",
+      "after": "he told its commanders that he was not ordering them to attack but to die",
+      "reason": "Brought into line with the corrected quotation: by his own account Mustafa Kemal said these words to the regiment's commanders.",
+      "reason_tr": "Düzeltilen alıntıyla uyumlu hâle getirildi: Mustafa Kemal kendi anlatımına göre bu sözleri alayın komutanlarına söylemiştir."
+    },
+    {
+      "chapter": "p-ataturk",
+      "file": "data/people/ataturk.json",
+      "field": "tr.sections[2].paragraphs[0]",
+      "before": "Kendi sonraki anlatımına göre askerlere taarruzu değil, ölmeyi emrettiğini söyledi.",
+      "after": "Kendi sonraki anlatımına göre alayın komutanlarına taarruzu değil, ölmeyi emrettiğini söyledi.",
+      "reason": "Brought into line with the corrected quotation: by his own account Mustafa Kemal said these words to the regiment's commanders.",
+      "reason_tr": "Düzeltilen alıntıyla uyumlu hâle getirildi: Mustafa Kemal kendi anlatımına göre bu sözleri alayın komutanlarına söylemiştir."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "en.quotes[2].original",
+      "before": "Bizim tek eksiğimiz, hükümet partisi karşısında bir partinin bulunmamasıdır.",
+      "after": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.",
+      "reason": "The Assembly's minutes of 1 November 1945 read 'Hükümet Partisinin karşısında bir parti bulunmamasıdır'; the profile had a commonly repeated variant of the sentence.",
+      "reason_tr": "1 Kasım 1945 tarihli Meclis tutanağında cümle 'Hükümet Partisinin karşısında bir parti bulunmamasıdır' biçimindedir; profilde cümlenin yaygın olarak tekrarlanan farklı bir söyleyişi vardı."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "tr.quotes[2].text",
+      "before": "Bizim tek eksiğimiz, hükümet partisi karşısında bir partinin bulunmamasıdır.",
+      "after": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.",
+      "reason": "The Assembly's minutes of 1 November 1945 read 'Hükümet Partisinin karşısında bir parti bulunmamasıdır'; the profile had a commonly repeated variant of the sentence.",
+      "reason_tr": "1 Kasım 1945 tarihli Meclis tutanağında cümle 'Hükümet Partisinin karşısında bir parti bulunmamasıdır' biçimindedir; profilde cümlenin yaygın olarak tekrarlanan farklı bir söyleyişi vardı."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "en.quotes[2].context",
+      "before": "in the wording usually quoted.",
+      "after": "as recorded in the Assembly's minutes.",
+      "reason": "The wording now follows the Assembly's record, so the caveat about the commonly quoted wording no longer applies.",
+      "reason_tr": "İfade artık Meclis tutanağına dayandığı için 'genellikle aktarıldığı biçimiyle' kaydına gerek kalmadı."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "tr.quotes[2].context",
+      "before": "genellikle aktarıldığı biçimiyle",
+      "after": "Meclis tutanağındaki biçimiyle",
+      "reason": "The wording now follows the Assembly's record, so the caveat about the commonly quoted wording no longer applies.",
+      "reason_tr": "İfade artık Meclis tutanağına dayandığı için 'genellikle aktarıldığı biçimiyle' kaydına gerek kalmadı."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "en.sections[4].paragraphs[0]",
+      "before": "From 1942 his portrait replaced Atatürk's on the country's banknotes",
+      "after": "From 1940 his portrait began to replace Atatürk's on the country's banknotes",
+      "reason": "According to the Central Bank of Türkiye, the first banknote with İnönü's portrait (1,000 lira) was put into circulation on 18 November 1940; the series bearing only his portrait followed from 1942.",
+      "reason_tr": "Türkiye Cumhuriyet Merkez Bankası'na göre İnönü portreli ilk banknot (1.000 lira) 18 Kasım 1940'ta tedavüle çıkarıldı; yalnızca onun portresini taşıyan seri 1942'den itibaren dolaşıma girdi."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "tr.sections[4].paragraphs[0]",
+      "before": "1942'den itibaren banknotlarda Atatürk'ün yerine onun portresi yer aldı",
+      "after": "1940'tan itibaren banknotlarda Atatürk'ün yerine onun portresi yer almaya başladı",
+      "reason": "According to the Central Bank of Türkiye, the first banknote with İnönü's portrait (1,000 lira) was put into circulation on 18 November 1940; the series bearing only his portrait followed from 1942.",
+      "reason_tr": "Türkiye Cumhuriyet Merkez Bankası'na göre İnönü portreli ilk banknot (1.000 lira) 18 Kasım 1940'ta tedavüle çıkarıldı; yalnızca onun portresini taşıyan seri 1942'den itibaren dolaşıma girdi."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "en.didYouKnow[2]",
+      "before": "From 1942 Turkish banknotes carried İnönü's portrait",
+      "after": "From 1940 new Turkish banknotes began to carry İnönü's portrait",
+      "reason": "According to the Central Bank of Türkiye, the first banknote with İnönü's portrait (1,000 lira) was put into circulation on 18 November 1940; the series bearing only his portrait followed from 1942.",
+      "reason_tr": "Türkiye Cumhuriyet Merkez Bankası'na göre İnönü portreli ilk banknot (1.000 lira) 18 Kasım 1940'ta tedavüle çıkarıldı; yalnızca onun portresini taşıyan seri 1942'den itibaren dolaşıma girdi."
+    },
+    {
+      "chapter": "p-inonu",
+      "file": "data/people/inonu.json",
+      "field": "tr.didYouKnow[2]",
+      "before": "1942'den itibaren Türk banknotlarında Atatürk'ün değil İnönü'nün portresi vardı",
+      "after": "1940'tan itibaren yeni Türk banknotlarında Atatürk'ün değil İnönü'nün portresi yer almaya başladı",
+      "reason": "According to the Central Bank of Türkiye, the first banknote with İnönü's portrait (1,000 lira) was put into circulation on 18 November 1940; the series bearing only his portrait followed from 1942.",
+      "reason_tr": "Türkiye Cumhuriyet Merkez Bankası'na göre İnönü portreli ilk banknot (1.000 lira) 18 Kasım 1940'ta tedavüle çıkarıldı; yalnızca onun portresini taşıyan seri 1942'den itibaren dolaşıma girdi."
+    },
+    {
+      "chapter": "p-de_gaulle",
+      "file": "data/people/de_gaulle.json",
+      "field": "sources[de_gaulle-10]",
+      "before": "L'Éclaireur Fnac, 'On lisait quoi en 1954 ?' (https://leclaireur.fnac.com/article/cp64745-on-lisait-quoi-en-1954/)",
+      "after": "(removed)",
+      "reason": "A bookseller's page is not a reliable source; the opening line of the War Memoirs is now confirmed by the Fondation Charles de Gaulle (new source de_gaulle-19).",
+      "reason_tr": "Bir kitapçının sayfası güvenilir kaynak sayılmaz; Savaş Anıları'nın açılış cümlesi artık Fondation Charles de Gaulle'ün sayfasıyla doğrulanıyor (yeni kaynak: de_gaulle-19)."
+    },
+    {
+      "chapter": "p-de_gaulle",
+      "file": "data/people/de_gaulle.json",
+      "field": "en.quotes[4].sourceIds",
+      "before": "de_gaulle-03, de_gaulle-10",
+      "after": "de_gaulle-03, de_gaulle-19",
+      "reason": "A bookseller's page is not a reliable source; the opening line of the War Memoirs is now confirmed by the Fondation Charles de Gaulle (new source de_gaulle-19).",
+      "reason_tr": "Bir kitapçının sayfası güvenilir kaynak sayılmaz; Savaş Anıları'nın açılış cümlesi artık Fondation Charles de Gaulle'ün sayfasıyla doğrulanıyor (yeni kaynak: de_gaulle-19)."
+    },
+    {
+      "chapter": "p-de_gaulle",
+      "file": "data/people/de_gaulle.json",
+      "field": "tr.quotes[4].sourceIds",
+      "before": "de_gaulle-03, de_gaulle-10",
+      "after": "de_gaulle-03, de_gaulle-19",
+      "reason": "A bookseller's page is not a reliable source; the opening line of the War Memoirs is now confirmed by the Fondation Charles de Gaulle (new source de_gaulle-19).",
+      "reason_tr": "Bir kitapçının sayfası güvenilir kaynak sayılmaz; Savaş Anıları'nın açılış cümlesi artık Fondation Charles de Gaulle'ün sayfasıyla doğrulanıyor (yeni kaynak: de_gaulle-19)."
+    }
+  ],
+  "notes": [
+    "Atatürk, Gallipoli order (25 April 1915): confirmed in its key phrases, not in one continuous extract. An exact-phrase search matched 'kumandanlar kaim olabilir' in the Ministry of National Defence's PDF of Ruşen Eşref's interview, in which Mustafa Kemal tells the story himself (new source ataturk-18), and a Sözcü extract gives the first sentence, 'Ben size taarruzu emretmiyorum, ölmeyi emrediyorum'. Versions differ slightly: the Atatürk Ansiklopedisi has 'Size ben taarruzu emretmiyorum; ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında başka kuvvetler ve kumandanlar kaim olacaktır', and school books have 'taarruz emretmiyorum'. The profile keeps the interview's version ('yerimize … kaim olabilir'). A column by a retired officer (istiklal.com.tr) calls the episode a legend but cites no evidence; the profile already presents the words as Mustafa Kemal's own later account.",
+    "Atatürk, Amasya Circular: Cumhuriyet prints a comma after 'istiklâlini'; the profile's text has none. Punctuation varies between editions, so it was left as it is. The date 22 June 1919 is confirmed (the circular was drafted in the night of 21–22 June).",
+    "Atatürk, 'Yurtta sulh, cihanda sulh': the date 20 April 1931 is confirmed. Milliyet dates the first public use of the motto to the party's election declaration of that day, signed by Mustafa Kemal, and Sözcü says it was printed in Hakimiyet-i Milliye on 21 April. English Wikipedia instead links the first use to his tours of Anatolia; the newspapers' dating was kept.",
+    "Atatürk, Tenth Anniversary Speech: confirmed through a TBMM plenary record in which a deputy reads out the passage; the text in Atatürk'ün Söylev ve Demeçleri was not opened.",
+    "The 'makûs talih' telegram (Atatürk and İnönü profiles): exact wording and the date 1 April 1921 confirmed in the heading of a Sözcü article (new sources ataturk-20 and inonu-19).",
+    "İnönü, Protocol No. 2: only the operative clause ('having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union') was seen, quoted in a US State Department document of 1951 (FRUS). The opening words ('The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action') were not shown in any extract, and an exact search for them found nothing. The quotation was kept as the standard treaty text. The UK Treaty Series print of the treaty (https://treaties.fcdo.gov.uk/data/Library2/pdf/1940-TS0004.pdf) came up in the results and could be used to check the full wording.",
+    "İnönü, 1 November 1945: the English translation ('Our only shortcoming is the absence of a party opposite the government party') fits the corrected Turkish and was not changed.",
+    "İnönü, banknotes: the Central Bank's pages say the second emission group carried both Atatürk and İnönü portraits (the 1,000-lira note with İnönü's portrait from 18 November 1940; İnönü 50-kuruş and 100-lira notes printed in England never circulated because the ship carrying them was attacked at Piraeus), and the third group, all with İnönü's portrait, circulated from 1942 to 1947. 'From 1942' was therefore two years late. 'Atatürk's image returned to the notes in the 1950s' was not re-checked.",
+    "Franco, last war communiqué (1 April 1939): no extract showed the whole sentence. The confirmation rests on an exact-phrase search that returned a digitised issue of El Faro de Ceuta of 2 April 1939 and several articles, whose extracts agreed on the text and the date.",
+    "Franco, 17 July 1941: left in place, unconfirmed. Two searches found no reliable page with the Spanish wording. A bulletin of 26 July 1941 held by La Contemporaine (Université Paris Nanterre, argonnaute.parisnanterre.fr) reports the speech to the National Council under the headline 'La guerra está perdida para los aliados', which supports the substance and the occasion; its OCR does not show clearly whether the day was the 17th or the 18th. The line is standard in the biographies (Preston, Payne).",
+    "Franco, political testament (20 November 1975): left in place, unconfirmed. The searches confirmed the occasion (Arias Navarro read it on television on the morning of 20 November 1975) and the substance (Franco asked everyone's forgiveness and forgave his enemies), but no extract showed the Spanish sentence. A Spanish government publication, 'Colección Informe 3: El Mensaje de la Corona' (mpr.gob.es), came up for the exact phrase and may hold the full text.",
+    "Franco, 'vigilant neutrality': the date 1 October 1943 is confirmed by Den Store Danske (lex.dk, new source franco-18), which also mentions the recall of the Blue Division. The phrase itself was seen only in a secondary encyclopedia (encyclopedia.pub); it is the usual term in the literature and nothing contradicts it, so the narrative was left unchanged.",
+    "Chiang, Lushan statement: the core sentence ('地無分南北，年無分老幼，無論何人，皆有守土抗戰之責任，皆應抱定犧牲一切之決心') matched exactly; the opening words '如果戰端一開，那就是' were not shown separately. An academic article from National Chengchi University notes that the statement was delivered on 17 July and published on 19 July 1937, and that the stenographic and published versions differ somewhat; the profile follows the usual published text.",
+    "Chiang, Cairo Declaration: exact wording confirmed; the National Diet Library of Japan prints 'The Pescadores' with a capital T, FRUS has the lower-case 'the' used in the profile.",
+    "Chiang, broadcast of 15 August 1945: the exact wording was seen only in a scholarly article reprinted on Aisixiang (in simplified characters). The Chiang Kai-shek Memorial Hall and World Journal confirm the broadcast and its message (no revenge; enemies were the militarists, not the Japanese people) but did not show the sentence. The new source's title is supplied in square brackets because the article's own title was not visible. A primary text (a published collection of Chiang's speeches) would be a stronger source.",
+    "Zhukov, report of 8 April 1943: the key phrases matched exactly on Russian Ministry of Defence pages and in Shtemenko's memoir on Militera, but the whole passage was not shown in one extract; the search summary said some books quote it with small differences of wording or punctuation.",
+    "Zhukov, Battle of Moscow line: exact wording on a university library page (Komsomolsk-on-Amur State University) that gives no reference; the attribution to the memoirs rests on the cited memoir.",
+    "Zhukov, Eisenhower's account of the minefield remark: left in place, unconfirmed. Two searches (one limited to archive.org, Google Books and similar) found the sentence only on quotation sites, a blog and Reddit. Scans of Crusade in Europe are on archive.org (for example https://archive.org/details/crusadeineurope0000eise_n5q7) and could be used to check it. The context already says the words are Eisenhower's English version of what Zhukov told him.",
+    "Montgomery, address of 13 August 1942: left in place, unconfirmed. Two searches found no reliable page with the text; it is a standard text, printed in Hamilton's Monty and in Montgomery's Memoirs (the profile's cited sources).",
+    "Montgomery, 'I remain Market Garden's unrepentant advocate' (Memoirs, 1958): left in place, unconfirmed. The sentence appears, with its context (properly backed, the operation would have succeeded in spite of his own mistakes, the weather and the 2nd SS Panzer Corps), on warhistory.org, which is not a reliable source; a search limited to archive.org, Google Books, IWM, the National Army Museum and Britannica found nothing.",
+    "Montgomery, Alamein message of 23 October 1942: confirmed; the 28th Māori Battalion website shows a copy of the printed message, and a Massey University Press book sample gives the same wording.",
+    "de Gaulle: the War Memoirs' opening line is now supported by the Fondation Charles de Gaulle page on the publication of the first volume (October 1954). The bookseller's page was removed from the sources. Note that data/sources/all.json, which is generated from the profiles, still lists de_gaulle-10 until the build is run again.",
+    "Several confirmations rest on exact-phrase matches plus a search summary rather than an extract showing the whole quotation: Atatürk's Gallipoli order, Protocol No. 2, Franco's last communiqué, the Lushan statement and Zhukov's report of 8 April 1943. Each source note says what exactly was seen."
+  ]
+}

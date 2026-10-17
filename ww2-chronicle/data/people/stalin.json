@@ -378,7 +378,7 @@
       "publisher": "Harcourt, Brace & World",
       "year": "1962",
       "url": "",
-      "note": "Djilas's record of his meetings with Stalin in 1944–48, including the remark that “everyone imposes his own system as far as his army can reach”.",
+      "note": "Djilas's record of his meetings with Stalin in 1944–48, including the remark that “everyone imposes his own system as far as his army can reach”. The exact wording could not be confirmed online during the fact-check (search extracts showed only a shorter paraphrase on the Wilson Center Digital Archive); it is kept as the standard, widely quoted translation.",
       "checked": false
     },
     {
@@ -389,7 +389,7 @@
       "publisher": "Houghton Mifflin",
       "year": "1950",
       "url": "",
-      "note": "Churchill's visit to Moscow in August 1942 and Stalin's remarks on collectivisation (“Ten millions”).",
+      "note": "Churchill's visit to Moscow in August 1942 and Stalin's remarks on collectivisation (“Ten millions”). The exact wording could not be confirmed online during the fact-check; it is kept as a widely printed passage of Churchill's memoirs.",
       "checked": false
     },
     {
@@ -399,9 +399,9 @@
       "title": "Letter to the Congress (December 1922 – January 1923), with the addition of 4 January 1923",
       "publisher": "Lenin, Collected Works, vol. 36 (Progress Publishers, Moscow)",
       "year": "1966",
-      "url": "",
-      "note": "“Lenin's Testament”: “Stalin is too rude…”",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1922/dec/testamnt/congress.htm",
+      "note": "“Lenin's Testament”: “Stalin is too rude…”. An exact-phrase search for the full sentence quoted in the text (“Stalin is too rude and this defect, although quite tolerable in our midst and in dealings among us Communists, becomes intolerable in a Secretary-General”) matched copies of this Collected Works translation, and Britannica's article on the Testament confirmed the dates of dictation (23–26 December 1922 and 4 January 1923); this page was confirmed for the Lenin profile (lenin-01).",
+      "checked": true
     },
     {
       "id": "stalin-33",
@@ -410,9 +410,9 @@
       "title": "Nazi-Soviet Relations 1939–1941: Documents from the Archives of the German Foreign Office",
       "publisher": "U.S. Government Printing Office",
       "year": "1948",
-      "url": "",
-      "note": "The pact and secret protocol of 23 August 1939; the German memorandum of the Kremlin conversation with Stalin's toast to Hitler; the Soviet conditions of 25 November 1940 (a base on the Straits).",
-      "checked": false
+      "url": "https://avalon.law.yale.edu/20th_century/ns053.asp",
+      "note": "The pact and secret protocol of 23 August 1939; the German memorandum of the Kremlin conversation with Stalin's toast to Hitler; the Soviet conditions of 25 November 1940 (a base on the Straits). The toast's wording was confirmed by an exact-phrase search that matched the Avalon Project's copy of the memorandum (this page); the German wording was not confirmed online.",
+      "checked": true
     },
     {
       "id": "stalin-34",
@@ -435,6 +435,39 @@
       "url": "",
       "note": "Soviet pressure on Turkey: Montreux at Yalta, the note of 19 March 1945, the demands of 7 June 1945, the Straits at Potsdam and the notes of 1946.",
       "checked": false
+    },
+    {
+      "id": "stalin-36",
+      "type": "article",
+      "author": "Auckland Star",
+      "title": "“Cemented by Blood, Lasting and Firm” (report from Moscow, 26 December 1939)",
+      "publisher": "Papers Past, National Library of New Zealand",
+      "year": "1939",
+      "url": "https://paperspast.natlib.govt.nz/newspapers/AS19391226.2.59",
+      "note": "Contemporary report of Stalin's reply to Ribbentrop's birthday congratulations, confirmed in a search extract of this page. The Russian text (“Дружба народов Германии и Советского Союза, скрепленная кровью, имеет все основания быть длительной и прочной”) was confirmed in search extracts of Russian publications, which cite Pravda of 23 and 25 December 1939.",
+      "checked": true
+    },
+    {
+      "id": "stalin-37",
+      "type": "web",
+      "author": "United States Holocaust Memorial Museum",
+      "title": "Nazi Ideology and Soviet Prisoners of War",
+      "publisher": "USHMM, Experiencing History: Holocaust Sources in Context",
+      "year": "",
+      "url": "https://perspectives.ushmm.org/collection/soviet-pows-in-german-captivity",
+      "note": "Roughly 3.3 million Soviet prisoners of war died as a result of Nazi policies; the museum's Holocaust Encyclopedia gives about 3.3 million of some 5.7 million captured (both confirmed in search extracts). Other estimates are about 3 million.",
+      "checked": true
+    },
+    {
+      "id": "stalin-38",
+      "type": "article",
+      "author": "Radio Free Europe/Radio Liberty",
+      "title": "Turkey Vows To Actively Support Meskhetian Turks",
+      "publisher": "RFE/RL (Gandhara)",
+      "year": "",
+      "url": "https://gandhara.rferl.mobi/a/turkey-vows-to-actively-support-meskehtian-turks/29600752.html",
+      "note": "Reports that almost 13,000 people, many of them children and old people, died on the journey to Central Asia (confirmed in a search extract). Other estimates of the deaths run to about 50,000, and counts of the deportees from about 92,000 (NKVD) to about 115,000.",
+      "checked": true
     }
   ],
   "en": {
@@ -579,7 +612,7 @@
       {
         "heading": "The worst year (1941)",
         "paragraphs": [
-          "Stalin made himself People's Commissar of Defence on 19 July and Supreme Commander-in-Chief on 8 August. His first answer to defeat was terror. General Dmitry Pavlov, commander of the Western Front, and several of his officers were shot for ‘cowardice’. Order No. 270 of 16 August declared that commanders and political officers who surrendered were ‘malicious deserters’ whose families could be arrested, and that the families of soldiers taken prisoner could lose state support; even Yakov's wife was arrested. Of the 5.7 million Soviet soldiers captured by the Germans during the war, about 3 million died in German captivity.",
+          "Stalin made himself People's Commissar of Defence on 19 July and Supreme Commander-in-Chief on 8 August. His first answer to defeat was terror. General Dmitry Pavlov, commander of the Western Front, and several of his officers were shot for ‘cowardice’. Order No. 270 of 16 August declared that commanders and political officers who surrendered were ‘malicious deserters’ whose families could be arrested, and that the families of soldiers taken prisoner could lose state support; even Yakov's wife was arrested. Of the 5.7 million Soviet soldiers captured by the Germans during the war, between about 3 and 3.3 million died in German captivity.",
           "He also made costly military errors. Insisting on holding Kiev, he refused to let the South-Western Front withdraw until it was too late; after the city fell on 19 September the Germans claimed more than 600,000 prisoners. In October new encirclements at Vyazma and Bryansk opened the road to Moscow. On 15 October the State Defence Committee ordered the government to evacuate to Kuibyshev on the Volga, and the next day panic swept the capital. A special train stood ready for Stalin, but after hesitating he stayed. A state of siege restored order from 20 October, and Georgy Zhukov, now commanding the Western Front, built a new line before the city.",
           "On 7 November, the anniversary of the revolution, Stalin held the traditional parade on Red Square with the front less than a hundred kilometres away; many units marched straight on to battle. Speaking from the Lenin Mausoleum, he appealed not only to communism but to Russia's past: “Let the manly images of our great ancestors — Alexander Nevsky, Dimitry Donskoy, Kuzma Minin, Dimitry Pozharsky, Alexander Suvorov and Mikhail Kutuzov — inspire you in this war!” On 5–6 December the Red Army, reinforced from Siberia and the Far East, counter-attacked and drove the Germans back from Moscow — the Wehrmacht's first great defeat. In January 1942 he over-reached, ordering a general offensive along the whole front that squandered the reserves."
         ]
@@ -596,8 +629,8 @@
         "heading": "Punishing whole peoples (1941–1944)",
         "paragraphs": [
           "While the Red Army fought, Stalin's police waged another war — against whole nations accused of collective treason. In August 1941 the Volga German republic was abolished, and some 800,000 Soviet Germans were deported to Siberia and Kazakhstan. In 1943–44, as the Red Army recovered the North Caucasus and the Crimea, it was the turn of the Karachays, the Kalmyks, the Chechens, the Ingush, the Balkars and the Crimean Tatars. Old people, women and children were taken, and so were Red Army veterans. Several of these were Muslim, Turkic-speaking peoples with old ties to Turkey.",
-          "From 23 February 1944, Red Army Day, NKVD troops loaded almost the entire Chechen and Ingush nations — about 480,000 to 500,000 people — onto trains bound for Kazakhstan and Kyrgyzstan. Many died in the cattle wagons and many more of hunger, cold and typhus in their first years of exile; estimates of the dead range from about a fifth to more than a third of the deportees. On 18 May 1944, a week after Sevastopol was retaken, came the Crimean Tatars: about 191,000 people were deported in three days, most of them to Uzbekistan, although thousands of Crimean Tatar men were serving in the Red Army. Soviet documents suggest that around a fifth of the deportees died within a few years; surveys by Crimean Tatar activists put the figure close to half. Crimean Tatars remember it as the Sürgün, ‘the exile’; they were allowed back to Crimea only in 1989.",
-          "In mid-November 1944 more than 90,000 people — mostly Meskhetian Turks (Ahıska Turks), with Kurds and Hemshins — were deported from southern Georgia, near the Turkish border, to Uzbekistan, Kazakhstan and Kyrgyzstan. The Germans had never reached their villages; the regime spoke of border security, and many historians link the deportation to Stalin's designs on Turkey's eastern provinces. Estimates of their dead in the first years range from about 15,000 to 50,000, and they were never allowed to return home. In 1989 the Soviet parliament declared all these deportations illegal and criminal. In 2004 the European Parliament called the deportation of the Chechens an act of genocide, and in 2015 Ukraine recognised the deportation of the Crimean Tatars as genocide."
+          "From 23 February 1944, Red Army Day, NKVD troops loaded almost the entire Chechen and Ingush nations — about 480,000 to 500,000 people — onto trains bound for Kazakhstan and Kyrgyzstan. Many died in the cattle wagons and many more of hunger, cold and typhus in their first years of exile; estimates of the dead range from about a fifth to more than a third of the deportees. On 18 May 1944, nine days after Sevastopol was retaken, came the Crimean Tatars: more than 180,000 people were deported in three days and about 191,000 in all, most of them to Uzbekistan, although thousands of Crimean Tatar men were serving in the Red Army. Soviet documents suggest that around a fifth of the deportees died within a few years; surveys by Crimean Tatar activists put the figure close to half. Crimean Tatars remember it as the Sürgün, ‘the exile’; they were allowed back to Crimea only in 1989.",
+          "In mid-November 1944 more than 90,000 people by the NKVD's count, and about 115,000 by other estimates — mostly Meskhetian Turks (Ahıska Turks), with Kurds and Hemshins — were deported from southern Georgia, near the Turkish border, to Uzbekistan, Kazakhstan and Kyrgyzstan. The Germans had never reached their villages; the regime spoke of border security, and many historians link the deportation to Stalin's designs on Turkey's eastern provinces. Estimates of their dead in the first years range from about 13,000 to 50,000, and they were never allowed to return home. In 1989 the Soviet parliament declared all these deportations illegal and criminal. In 2004 the European Parliament called the deportation of the Chechens an act of genocide, and in 2015 Ukraine recognised the deportation of the Crimean Tatars as genocide."
         ]
       },
       {
@@ -746,7 +779,7 @@
       {
         "date": "1944-05-18",
         "month": "1944-05",
-        "text": "The deportation of the Crimean Tatars begins; about 191,000 people are sent into exile in three days."
+        "text": "The deportation of the Crimean Tatars begins; more than 180,000 people are sent into exile in three days, about 191,000 in all."
       },
       {
         "date": "1944-06-22",
@@ -841,11 +874,12 @@
       },
       {
         "text": "The friendship of the peoples of Germany and the Soviet Union, cemented by blood, has every reason to be lasting and firm.",
-        "original": "",
+        "original": "Дружба народов Германии и Советского Союза, скрепленная кровью, имеет все основания быть длительной и прочной.",
         "date": "1939-12",
         "context": "Published reply to Ribbentrop's congratulations on Stalin's official sixtieth birthday, 21 December 1939 (translation).",
         "sourceIds": [
-          "stalin-13"
+          "stalin-13",
+          "stalin-36"
         ]
       },
       {
@@ -1151,7 +1185,7 @@
       {
         "heading": "En kötü yıl (1941)",
         "paragraphs": [
-          "Stalin 19 Temmuz'da Savunma Halk Komiserliği'ni, 8 Ağustos'ta Başkomutanlığı üstlendi. Yenilgiye ilk cevabı terör oldu. Batı Cephesi komutanı General Dmitri Pavlov ve birkaç subayı ‘korkaklık’ gerekçesiyle kurşuna dizildi. 16 Ağustos tarihli 270 sayılı emir, teslim olan komutanların ve siyasi subayların ‘kötü niyetli asker kaçakları’ sayılacağını ve ailelerinin tutuklanabileceğini, esir düşen askerlerin ailelerinin ise devlet yardımından mahrum bırakılabileceğini ilan etti; Yakov'un eşi bile tutuklandı. Savaş boyunca Almanların esir aldığı 5,7 milyon Sovyet askerinden yaklaşık 3 milyonu Alman esaretinde öldü.",
+          "Stalin 19 Temmuz'da Savunma Halk Komiserliği'ni, 8 Ağustos'ta Başkomutanlığı üstlendi. Yenilgiye ilk cevabı terör oldu. Batı Cephesi komutanı General Dmitri Pavlov ve birkaç subayı ‘korkaklık’ gerekçesiyle kurşuna dizildi. 16 Ağustos tarihli 270 sayılı emir, teslim olan komutanların ve siyasi subayların ‘kötü niyetli asker kaçakları’ sayılacağını ve ailelerinin tutuklanabileceğini, esir düşen askerlerin ailelerinin ise devlet yardımından mahrum bırakılabileceğini ilan etti; Yakov'un eşi bile tutuklandı. Savaş boyunca Almanların esir aldığı 5,7 milyon Sovyet askerinden yaklaşık 3 ila 3,3 milyonu Alman esaretinde öldü.",
           "Stalin pahalıya mal olan askerî hatalar da yaptı. Kiev'i elde tutmakta diretti ve Güneybatı Cephesi'nin geri çekilmesine iş işten geçene kadar izin vermedi; şehir 19 Eylül'de düştükten sonra Almanlar 600.000'den fazla esir aldıklarını açıkladı. Ekim'de Vyazma ve Bryansk'taki yeni kuşatmalar Moskova yolunu açtı. 15 Ekim'de Devlet Savunma Komitesi hükümetin Volga kıyısındaki Kuybışev'e taşınmasını emretti; ertesi gün başkenti panik sardı. Stalin için özel bir tren hazır bekliyordu, ama bir süre tereddüt ettikten sonra kaldı. 20 Ekim'den itibaren ilan edilen sıkıyönetim düzeni yeniden sağladı; Batı Cephesi'nin başına geçen Georgi Jukov şehrin önünde yeni bir savunma hattı kurdu.",
           "7 Kasım'da, devrimin yıl dönümünde, cephe yüz kilometreden daha yakındayken Stalin Kızıl Meydan'da geleneksel geçit törenini düzenledi; birliklerin çoğu törenden doğruca cepheye yürüdü. Lenin'in Anıt Mezarı'nın tribününden yaptığı konuşmada yalnızca komünizme değil, Rusya'nın geçmişine de seslendi: “Büyük atalarımızın —Aleksandr Nevski'nin, Dmitri Donskoy'un, Kuzma Minin'in, Dmitri Pojarski'nin, Aleksandr Suvorov'un ve Mihail Kutuzov'un— yiğit suretleri bu savaşta size ilham versin!” 5–6 Aralık'ta Sibirya'dan ve Uzak Doğu'dan gelen takviyelerle güçlenen Kızıl Ordu karşı taarruza geçti ve Almanları Moskova önlerinden geri püskürttü: bu, Wehrmacht'ın ilk büyük yenilgisiydi. Ocak 1942'de ise Stalin aşırıya kaçtı ve bütün cephe boyunca, yedekleri boşa harcayan bir genel taarruz emri verdi."
         ]
@@ -1168,8 +1202,8 @@
         "heading": "Bütün halkları cezalandırmak (1941–1944)",
         "paragraphs": [
           "Kızıl Ordu savaşırken Stalin'in polisi başka bir savaş yürütüyordu: toplu ihanetle suçlanan bütün milletlere karşı. Ağustos 1941'de Volga Almanları Cumhuriyeti kaldırıldı ve yaklaşık 800.000 Sovyet Alman'ı Sibirya'ya ve Kazakistan'a sürüldü. 1943–44'te Kızıl Ordu Kuzey Kafkasya'yı ve Kırım'ı geri aldıkça sıra Karaçaylara, Kalmuklara, Çeçenlere, İnguşlara, Balkarlara ve Kırım Tatarlarına geldi. Yaşlılar, kadınlar ve çocuklar götürüldü; Kızıl Ordu gazileri de. Bu halkların birkaçı, Türkiye ile eski bağları olan Müslüman ve Türk dilli halklardı.",
-          "Kızıl Ordu Günü olan 23 Şubat 1944'ten itibaren NKVD birlikleri Çeçen ve İnguş halklarının neredeyse tamamını —yaklaşık 480.000 ile 500.000 kişiyi— Kazakistan ve Kırgızistan'a giden trenlere bindirdi. Pek çoğu hayvan vagonlarında, daha da fazlası sürgünün ilk yıllarında açlıktan, soğuktan ve tifüsten öldü; ölenlerin sayısına ilişkin tahminler sürgün edilenlerin beşte birinden üçte birinden fazlasına kadar uzanır. Sivastopol'ün geri alınmasından bir hafta sonra, 18 Mayıs 1944'te sıra Kırım Tatarlarına geldi: binlerce Kırım Tatarı erkek Kızıl Ordu'da savaşırken yaklaşık 191.000 kişi üç gün içinde, çoğu Özbekistan'a olmak üzere sürüldü. Sovyet belgeleri sürgünlerin yaklaşık beşte birinin birkaç yıl içinde öldüğünü gösteriyor; Kırım Tatar aktivistlerinin araştırmaları ise bu oranı yarıya yakın buluyor. Kırım Tatarları bu felaketi ‘Sürgün’ olarak anar; Kırım'a ancak 1989'da dönebildiler.",
-          "Kasım 1944'ün ortasında, çoğu Ahıska Türkü olan ve aralarında Kürtler ile Hemşinlilerin de bulunduğu 90.000'den fazla insan, Türkiye sınırına yakın güney Gürcistan'dan Özbekistan, Kazakistan ve Kırgızistan'a sürüldü. Almanlar onların köylerine hiç ulaşmamıştı; rejim sınır güvenliğinden söz etti, pek çok tarihçi ise sürgünü Stalin'in Türkiye'nin doğu illerine yönelik emelleriyle ilişkilendirir. İlk yıllarda ölenlerin sayısına ilişkin tahminler yaklaşık 15.000 ile 50.000 arasında değişir; Ahıska Türklerinin yurtlarına dönmesine hiçbir zaman izin verilmedi. 1989'da Sovyet parlamentosu bütün bu sürgünleri yasa dışı ve suç olarak ilan etti. 2004'te Avrupa Parlamentosu Çeçenlerin sürgününü bir soykırım eylemi olarak nitelendirdi; Ukrayna da 2015'te Kırım Tatarlarının sürgününü soykırım olarak tanıdı."
+          "Kızıl Ordu Günü olan 23 Şubat 1944'ten itibaren NKVD birlikleri Çeçen ve İnguş halklarının neredeyse tamamını —yaklaşık 480.000 ile 500.000 kişiyi— Kazakistan ve Kırgızistan'a giden trenlere bindirdi. Pek çoğu hayvan vagonlarında, daha da fazlası sürgünün ilk yıllarında açlıktan, soğuktan ve tifüsten öldü; ölenlerin sayısına ilişkin tahminler sürgün edilenlerin beşte birinden üçte birinden fazlasına kadar uzanır. Sivastopol'ün geri alınmasından dokuz gün sonra, 18 Mayıs 1944'te sıra Kırım Tatarlarına geldi: binlerce Kırım Tatarı erkek Kızıl Ordu'da savaşırken üç gün içinde 180.000'den fazla, toplamda ise yaklaşık 191.000 kişi, çoğu Özbekistan'a olmak üzere sürüldü. Sovyet belgeleri sürgünlerin yaklaşık beşte birinin birkaç yıl içinde öldüğünü gösteriyor; Kırım Tatar aktivistlerinin araştırmaları ise bu oranı yarıya yakın buluyor. Kırım Tatarları bu felaketi ‘Sürgün’ olarak anar; Kırım'a ancak 1989'da dönebildiler.",
+          "Kasım 1944'ün ortasında, çoğu Ahıska Türkü olan ve aralarında Kürtler ile Hemşinlilerin de bulunduğu, NKVD kayıtlarına göre 90.000'den fazla, başka tahminlere göre ise yaklaşık 115.000 insan, Türkiye sınırına yakın güney Gürcistan'dan Özbekistan, Kazakistan ve Kırgızistan'a sürüldü. Almanlar onların köylerine hiç ulaşmamıştı; rejim sınır güvenliğinden söz etti, pek çok tarihçi ise sürgünü Stalin'in Türkiye'nin doğu illerine yönelik emelleriyle ilişkilendirir. İlk yıllarda ölenlerin sayısına ilişkin tahminler yaklaşık 13.000 ile 50.000 arasında değişir; Ahıska Türklerinin yurtlarına dönmesine hiçbir zaman izin verilmedi. 1989'da Sovyet parlamentosu bütün bu sürgünleri yasa dışı ve suç olarak ilan etti. 2004'te Avrupa Parlamentosu Çeçenlerin sürgününü bir soykırım eylemi olarak nitelendirdi; Ukrayna da 2015'te Kırım Tatarlarının sürgününü soykırım olarak tanıdı."
         ]
       },
       {
@@ -1318,7 +1352,7 @@
       {
         "date": "1944-05-18",
         "month": "1944-05",
-        "text": "Kırım Tatarlarının sürgünü başlar; üç gün içinde yaklaşık 191.000 kişi sürgüne gönderilir."
+        "text": "Kırım Tatarlarının sürgünü başlar; üç gün içinde 180.000'den fazla, toplamda yaklaşık 191.000 kişi sürgüne gönderilir."
       },
       {
         "date": "1944-06-22",
@@ -1413,11 +1447,12 @@
       },
       {
         "text": "Almanya ve Sovyetler Birliği halklarının kanla pekişmiş dostluğunun kalıcı ve sağlam olması için her türlü neden vardır.",
-        "original": "",
+        "original": "Дружба народов Германии и Советского Союза, скрепленная кровью, имеет все основания быть длительной и прочной.",
         "date": "1939-12",
         "context": "Ribbentrop'un, Stalin'in 21 Aralık 1939'daki resmî altmışıncı doğum günü için gönderdiği tebriğe yayımlanan cevap (çeviri).",
         "sourceIds": [
-          "stalin-13"
+          "stalin-13",
+          "stalin-36"
         ]
       },
       {

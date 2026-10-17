@@ -92,7 +92,7 @@
       "publisher": "Collected Works, vol. 5 (Progress Publishers, Moscow)",
       "year": "1902",
       "url": "",
-      "note": "Chapter 4: the call for an organisation of professional revolutionaries. Wording from the standard translation; not re-confirmed online in this session.",
+      "note": "Chapter 4: the call for an organisation of professional revolutionaries. The wording quoted ('…and we will overturn Russia!') was confirmed in Robert C. Tucker's paper (lenin-37); some older English editions render the end of the sentence as '…we shall overturn the whole of Russia!'. The Collected Works text itself was not re-read online.",
       "checked": false
     },
     {
@@ -102,9 +102,9 @@
       "title": "The War and Russian Social-Democracy (manifesto of the Central Committee of the RSDLP, Sotsial-Demokrat No. 33, 1 November 1914)",
       "publisher": "Collected Works, vol. 21 (Progress Publishers, Moscow)",
       "year": "1914",
-      "url": "",
-      "note": "The slogan of turning the imperialist war into a civil war. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1914/sep/28.htm",
+      "note": "Manifesto of the Central Committee, written before 28 September (11 October) 1914 and published on 1 November 1914 (Collected Works, vol. 21, pp. 25–34). Exact wording of the quoted sentence confirmed in a search extract of this page.",
+      "checked": true
     },
     {
       "id": "lenin-09",
@@ -113,9 +113,9 @@
       "title": "Imperialism, the Highest Stage of Capitalism",
       "publisher": "Collected Works, vol. 22 (Progress Publishers, Moscow)",
       "year": "1917",
-      "url": "",
-      "note": "Written January–June 1916 in Zurich; chapter 7 gives the short definition of imperialism. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1916/imp-hsc/ch07.htm",
+      "note": "Written January–June 1916 in Zurich; chapter 7 gives the short definition of imperialism. Exact wording confirmed in a search extract of this page.",
+      "checked": true
     },
     {
       "id": "lenin-10",
@@ -124,9 +124,9 @@
       "title": "The Tasks of the Proletariat in the Present Revolution (the April Theses), Pravda No. 26, 7 (20) April 1917",
       "publisher": "Collected Works, vol. 24 (Progress Publishers, Moscow)",
       "year": "1917",
-      "url": "",
-      "note": "Thesis 3: no support for the Provisional Government. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1917/apr/04.htm",
+      "note": "Thesis 3: no support for the Provisional Government. Exact wording confirmed in a search extract of this page.",
+      "checked": true
     },
     {
       "id": "lenin-11",
@@ -135,9 +135,9 @@
       "title": "The State and Revolution",
       "publisher": "Collected Works, vol. 25 (Progress Publishers, Moscow)",
       "year": "1918",
-      "url": "",
-      "note": "Written August–September 1917; chapter 5 on the withering away of the state. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1917/staterev/ch05.htm",
+      "note": "Written August–September 1917; chapter 5 on the withering away of the state. The wording of both sentences was confirmed in a search extract of the Marxists Internet Archive's page of Lenin quotations (https://www.marxists.org/archive/lenin/quotes.htm), which attributes them to this work; the chapter page was returned by the same search.",
+      "checked": true
     },
     {
       "id": "lenin-12",
@@ -146,9 +146,9 @@
       "title": "The Proletarian Revolution and the Renegade Kautsky",
       "publisher": "Collected Works, vol. 28 (Progress Publishers, Moscow)",
       "year": "1918",
-      "url": "",
-      "note": "Lenin's definition of the dictatorship of the proletariat as rule unrestricted by any laws. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1918/prrk/common_liberal.htm",
+      "note": "Chapter 'How Kautsky Turned Marx into a Common Liberal'. Exact wording confirmed by search extracts: the phrase 'unrestricted by any laws' on this page, and the full sentence, credited to this pamphlet, on another marxists.org page.",
+      "checked": true
     },
     {
       "id": "lenin-13",
@@ -157,9 +157,9 @@
       "title": "Report on the Work of the Council of People's Commissars, Eighth All-Russia Congress of Soviets, 22 December 1920",
       "publisher": "Collected Works, vol. 31 (Progress Publishers, Moscow)",
       "year": "1920",
-      "url": "",
-      "note": "The electrification formula and the GOELRO plan. Not re-confirmed online in this session.",
-      "checked": false
+      "url": "https://www.marxists.org/archive/lenin/works/1920/8thcong/ch02.htm",
+      "note": "The electrification formula and the GOELRO plan. Exact wording confirmed in a search extract of the marxists.org text of the report, headed 'Report on the Work of the Council of People's Commissars, December 22'. Lenin had used the same formula in a speech of 21 November 1920.",
+      "checked": true
     },
     {
       "id": "lenin-14",
@@ -169,7 +169,7 @@
       "publisher": "Yale University Press",
       "year": "1996",
       "url": "",
-      "note": "Publishes formerly secret documents, including the telegram of 11 August 1918 to the Penza Bolsheviks and the letter of 19 March 1922 on the Church. The wording of the hanging order could not be re-confirmed online in this session.",
+      "note": "Publishes formerly secret documents, including the telegram of 11 August 1918 to the Penza Bolsheviks and the letter of 19 March 1922 on the Church. The quotation of the hanging order in this profile follows the Library of Congress translation (lenin-36); Pipes's own English wording was not checked online.",
       "checked": false
     },
     {
@@ -402,6 +402,39 @@
       "url": "",
       "note": "Shows that the 1918 'Sisson documents' on German control of the Bolsheviks were forgeries.",
       "checked": false
+    },
+    {
+      "id": "lenin-36",
+      "type": "document",
+      "author": "V. I. Lenin",
+      "title": "Telegram to Comrades Kuraev, Bosh, Minkin and other Penza Communists, 11 August 1918 (the 'hanging order')",
+      "publisher": "Marxists Internet Archive (English translation from the Library of Congress exhibition Revelations from the Russian Archives)",
+      "year": "1918",
+      "url": "https://www.marxists.org/archive/lenin/works/1918/aug/11c.htm",
+      "note": "Exact wording of the quoted sentence confirmed by an exact-phrase search that matched this page, whose translation comes from the Library of Congress exhibition (which named the document the 'Hanging order'). English translations differ; the Russian original was not confirmed online.",
+      "checked": true
+    },
+    {
+      "id": "lenin-37",
+      "type": "article",
+      "author": "Robert C. Tucker",
+      "title": "Paper on Lenin's Bolshevism (Kennan Institute Occasional Paper No. 137)",
+      "publisher": "Woodrow Wilson International Center for Scholars, Kennan Institute for Advanced Russian Studies",
+      "year": "1981",
+      "url": "https://www.wilsoncenter.org/sites/default/files/media/documents/publication/op137_lenins_bolshevisim_Tucker_1981.pdf",
+      "note": "Quotes the line from What Is to Be Done? as 'Give us an organization of revolutionaries, and we will overturn Russia!' (American spelling), confirmed in a search extract of this PDF; Tucker calls it an 'Archimedean metaphor'.",
+      "checked": true
+    },
+    {
+      "id": "lenin-38",
+      "type": "web",
+      "author": "EBSCO Research Starters",
+      "title": "Famine in Russia Claims Millions of Lives",
+      "publisher": "EBSCO",
+      "year": "",
+      "url": "https://www.ebsco.com/research-starters/history/famine-russia-claims-millions-lives",
+      "note": "Reference article on the famine of 1921–22 giving a lower estimate (between three and four million deaths from starvation), confirmed in a search extract; most accounts give about five million, some more.",
+      "checked": true
     }
   ],
   "en": {
@@ -541,7 +574,7 @@
         "paragraphs": [
           "By early 1921 the revolution was in crisis. Industrial output had collapsed, the cities were hungry and strikes broke out in Petrograd. In March the sailors of the Kronstadt naval base, heroes of 1917, rose against the Bolsheviks, demanding freely elected soviets, free speech and freedom for the socialist parties. Red Army troops stormed the island fortress across the ice on 17–18 March; many of the captured rebels were shot or sent to camps.",
           "Lenin drew a double conclusion. At the Tenth Party Congress, which met while Kronstadt was in revolt, he replaced grain requisitioning with a fixed tax in kind and let peasants sell their surplus. This began the New Economic Policy (NEP), which also allowed small private businesses while the state kept heavy industry, banking and foreign trade. Economic retreat came with political tightening: the same congress banned \"factions\" in the Communist Party, so that members who organised around a platform of their own could be expelled. Stalin would later use this rule against every rival.",
-          "The retreat came too late for the Volga region. Drought in 1921, after years of requisitioning, caused one of the worst famines in modern European history: perhaps five million people died, and there were reports of cannibalism. Lenin's government accepted foreign help, above all from Herbert Hoover's American Relief Administration, which at its peak in 1922 fed about ten million people a day. Lenin also used the famine. Under cover of collecting church treasures for famine relief, he urged in a secret letter of March 1922 that the Orthodox clergy be crushed and as many priests as possible shot. Patriarch Tikhon was arrested and many clergy were executed, among them Metropolitan Veniamin of Petrograd. In 1922 Lenin also had leading non-Marxist intellectuals expelled from the country and pressed for a show trial of the Socialist Revolutionaries' leaders."
+          "The retreat came too late for the Volga region. Drought in 1921, after years of requisitioning, caused one of the worst famines in modern European history: estimates of the dead range from about three million to five million or more, and there were reports of cannibalism. Lenin's government accepted foreign help, above all from Herbert Hoover's American Relief Administration, which at its peak in 1922 fed about ten million people a day. Lenin also used the famine. Under cover of collecting church treasures for famine relief, he urged in a secret letter of March 1922 that the Orthodox clergy be crushed and as many priests as possible shot. Patriarch Tikhon was arrested and many clergy were executed, among them Metropolitan Veniamin of Petrograd. In 1922 Lenin also had leading non-Marxist intellectuals expelled from the country and pressed for a show trial of the Socialist Revolutionaries' leaders."
         ]
       },
       {
@@ -770,7 +803,8 @@
         "date": "1902-03",
         "context": "What Is to Be Done? (Stuttgart, March 1902), the pamphlet in which Lenin called for a centralised party of professional revolutionaries (translation).",
         "sourceIds": [
-          "lenin-07"
+          "lenin-07",
+          "lenin-37"
         ]
       },
       {
@@ -813,8 +847,9 @@
         "text": "Hang (hang without fail, so the people see) no fewer than one hundred known kulaks, rich men, bloodsuckers.",
         "original": "",
         "date": "1918-08-11",
-        "context": "Telegram to the Bolshevik leaders of Penza province during a peasant revolt; kept secret in Soviet archives and published in Richard Pipes (ed.), The Unknown Lenin (1996) (translation).",
+        "context": "Telegram to the Bolshevik leaders of Penza province during a peasant revolt, kept secret in Soviet archives. Quoted in the translation made for the Library of Congress exhibition 'Revelations from the Russian Archives' (1992); the telegram was also published in Richard Pipes (ed.), The Unknown Lenin (1996).",
         "sourceIds": [
+          "lenin-36",
           "lenin-14"
         ]
       },
@@ -1096,7 +1131,7 @@
         "paragraphs": [
           "1921'in başında devrim bunalımdaydı. Sanayi üretimi çökmüştü, kentler açtı ve Petrograd'da grevler patlak verdi. Martta, 1917'nin kahramanları olan Kronştadt deniz üssünün denizcileri serbestçe seçilmiş sovyetler, ifade özgürlüğü ve sosyalist partilere özgürlük talebiyle Bolşeviklere karşı ayaklandı. Kızıl Ordu birlikleri 17–18 Mart'ta buzun üzerinden ada kalesine saldırarak onu ele geçirdi; esir alınan isyancıların çoğu kurşuna dizildi ya da kamplara gönderildi.",
           "Lenin bundan iki sonuç çıkardı. Kronştadt isyan hâlindeyken toplanan Onuncu Parti Kongresi'nde tahıl müsaderesinin yerine sabit bir ayni vergi koydu ve köylülerin artan ürünlerini satmalarına izin verdi. Böylece ağır sanayi, bankacılık ve dış ticaret devlette kalırken küçük özel işletmelere de izin veren Yeni Ekonomik Politika (NEP) başladı. Ekonomideki geri çekilmeye siyasette sıkılaşma eşlik etti: Aynı kongre Komünist Parti içinde \"hizipleri\" yasakladı; böylece kendi platformları etrafında örgütlenen üyeler partiden atılabilecekti. Stalin bu kuralı daha sonra bütün rakiplerine karşı kullanacaktı.",
-          "Geri çekilme Volga bölgesi için çok geç geldi. Yıllarca süren müsaderelerden sonra gelen 1921 kuraklığı modern Avrupa tarihinin en korkunç kıtlıklarından birine yol açtı: Belki beş milyon insan öldü ve yamyamlık haberleri geldi. Lenin hükümeti, başta Herbert Hoover'ın Amerikan Yardım İdaresi (ARA) olmak üzere yabancı yardımı kabul etti; bu kuruluş 1922'deki en yoğun döneminde günde yaklaşık on milyon kişiyi doyuruyordu. Lenin kıtlığı başka bir amaçla da kullandı. Kıtlık yardımı için kilise hazinelerinin toplanmasını bahane ederek Mart 1922'de yazdığı gizli bir mektupta Ortodoks din adamlarının ezilmesini ve mümkün olduğunca çok papazın kurşuna dizilmesini istedi. Patrik Tihon tutuklandı ve aralarında Petrograd Metropoliti Veniamin'in de bulunduğu çok sayıda din adamı idam edildi. Lenin 1922'de ayrıca Marksist olmayan önde gelen aydınları yurt dışına sürdürdü ve Sosyalist Devrimci liderlerin göstermelik bir davada yargılanması için bastırdı."
+          "Geri çekilme Volga bölgesi için çok geç geldi. Yıllarca süren müsaderelerden sonra gelen 1921 kuraklığı modern Avrupa tarihinin en korkunç kıtlıklarından birine yol açtı: Ölenlerin sayısına ilişkin tahminler yaklaşık üç milyondan beş milyona, hatta daha fazlasına kadar uzanır; yamyamlık haberleri de geldi. Lenin hükümeti, başta Herbert Hoover'ın Amerikan Yardım İdaresi (ARA) olmak üzere yabancı yardımı kabul etti; bu kuruluş 1922'deki en yoğun döneminde günde yaklaşık on milyon kişiyi doyuruyordu. Lenin kıtlığı başka bir amaçla da kullandı. Kıtlık yardımı için kilise hazinelerinin toplanmasını bahane ederek Mart 1922'de yazdığı gizli bir mektupta Ortodoks din adamlarının ezilmesini ve mümkün olduğunca çok papazın kurşuna dizilmesini istedi. Patrik Tihon tutuklandı ve aralarında Petrograd Metropoliti Veniamin'in de bulunduğu çok sayıda din adamı idam edildi. Lenin 1922'de ayrıca Marksist olmayan önde gelen aydınları yurt dışına sürdürdü ve Sosyalist Devrimci liderlerin göstermelik bir davada yargılanması için bastırdı."
         ]
       },
       {
@@ -1325,7 +1360,8 @@
         "date": "1902-03",
         "context": "Lenin'in profesyonel devrimcilerden oluşan merkeziyetçi bir parti çağrısı yaptığı Ne Yapmalı? (Stuttgart, Mart 1902) (çeviri).",
         "sourceIds": [
-          "lenin-07"
+          "lenin-07",
+          "lenin-37"
         ]
       },
       {
@@ -1368,8 +1404,9 @@
         "text": "Tanınmış kulaklardan, zenginlerden, kan emicilerden en az yüz kişiyi asın (halk görsün diye mutlaka asın).",
         "original": "",
         "date": "1918-08-11",
-        "context": "Bir köylü isyanı sırasında Penza vilayetinin Bolşevik yöneticilerine çekilen telgraf; Sovyet arşivlerinde gizli tutuldu ve Richard Pipes'ın derlediği The Unknown Lenin'de (1996) yayımlandı (çeviri).",
+        "context": "Bir köylü isyanı sırasında Penza vilayetinin Bolşevik yöneticilerine çekilen ve Sovyet arşivlerinde gizli tutulan telgraf. Alıntı, ABD Kongre Kütüphanesi'nin 1992'deki \"Revelations from the Russian Archives\" sergisi için yapılan çeviriye dayanır; telgraf Richard Pipes'ın derlediği The Unknown Lenin'de (1996) de yayımlandı.",
         "sourceIds": [
+          "lenin-36",
           "lenin-14"
         ]
       },

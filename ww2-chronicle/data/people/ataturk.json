@@ -2,27 +2,254 @@
   "id": "ataturk",
   "featured": false,
   "camp": "prewar",
-  "born": "1881-05-19",
+  "born": "1881",
   "died": "1938-11-10",
-  "months": ["prologue"],
+  "months": [
+    "prologue"
+  ],
   "sources": [
-    {"id": "ataturk-01", "type": "book", "author": "Andrew Mango", "title": "Atatürk", "publisher": "John Murray", "year": "1999", "url": "", "note": "Detailed English-language biography (US edition: Atatürk: The Biography of the Founder of Modern Turkey, Overlook, 2000); gives Mustafa Kemal's own account of his order at Arıburnu. Cited from the historiography; not opened online in this session.", "checked": false},
-    {"id": "ataturk-02", "type": "book", "author": "M. Şükrü Hanioğlu", "title": "Atatürk: An Intellectual Biography", "publisher": "Princeton University Press", "year": "2011", "url": "http://assets.press.princeton.edu/chapters/i11006.pdf", "note": "Atatürk's intellectual roots in late-Ottoman scientism and Turkism. The introduction (a sample chapter on the publisher's site) discusses the 1932 meeting with MacArthur and cites the minutes recording Atatürk's view that a world war within ten years was virtually impossible. That passage was seen only through search-engine extracts in this session (direct access to the page failed), so the source is not marked as checked.", "checked": false},
-    {"id": "ataturk-03", "type": "book", "author": "Lord Kinross (Patrick Balfour)", "title": "Atatürk: The Rebirth of a Nation", "publisher": "Weidenfeld & Nicolson", "year": "1964", "url": "", "note": "The first major English-language biography. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-04", "type": "book", "author": "İlber Ortaylı", "title": "Gazi Mustafa Kemal Atatürk", "publisher": "Kronik Kitap", "year": "2018", "url": "", "note": "Biography for the general reader. Not opened online in this session; no quotation from it is used.", "checked": false},
-    {"id": "ataturk-05", "type": "speech", "author": "Mustafa Kemal Atatürk", "title": "Nutuk (speech to the Second Congress of the Republican People's Party, 15–20 October 1927)", "publisher": "First printed 1927; many later editions, including those of the Türk Tarih Kurumu and the Atatürk Araştırma Merkezi", "year": "1927", "url": "", "note": "Reproduces the Amasya Circular (June 1919) and the telegram to İsmet Paşa after the Second Battle of İnönü (April 1921). Wording as in standard editions; not checked online in this session.", "checked": false},
-    {"id": "ataturk-06", "type": "book", "author": "Mustafa Kemal Atatürk", "title": "Atatürk'ün Söylev ve Demeçleri (3 volumes)", "publisher": "Türk İnkılap Tarihi Enstitüsü (later editions Atatürk Araştırma Merkezi)", "year": "1945–1954", "url": "", "note": "Standard collection of his speeches and statements, including the Tenth Anniversary Speech of 29 October 1933 and his statement for the 1931 election. Not checked online in this session.", "checked": false},
-    {"id": "ataturk-07", "type": "document", "author": "Government of the Grand National Assembly of Turkey and the Russian Soviet Federative Socialist Republic", "title": "Treaty of Friendship (Treaty of Moscow), 16 March 1921", "publisher": "Official text", "year": "1921", "url": "", "note": "Fixed the north-eastern frontier, leaving Kars and Ardahan to Turkey. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-08", "type": "document", "author": "Governments of Greece, Romania, Turkey and Yugoslavia", "title": "Pact of Balkan Entente, Athens, 9 February 1934", "publisher": "League of Nations Treaty Series", "year": "1934", "url": "", "note": "Mutual guarantee of the members' Balkan frontiers. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-09", "type": "document", "author": "Signatory governments", "title": "Convention Regarding the Regime of the Straits (Montreux Convention), 20 July 1936", "publisher": "League of Nations Treaty Series", "year": "1936", "url": "", "note": "Articles 19–21 govern the passage of warships in wartime. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-10", "type": "document", "author": "Governments of Afghanistan, Iran, Iraq and Turkey", "title": "Treaty of Non-Aggression (Saadabad Pact), Tehran, 8 July 1937", "publisher": "League of Nations Treaty Series", "year": "1937", "url": "", "note": "Regional pact of non-aggression and non-interference. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-11", "type": "book", "author": "Cüneyt Akalın", "title": "Atatürk-Mac Arthur Görüşmesinin İçyüzü: Bir Soğuk Savaş Yalanı", "publisher": "Kaynak Yayınları", "year": "2006", "url": "https://www.kaynakyayinlari.com/ataturk-mac-arthur-gorusmesinin-icyuzu-p362480.html", "note": "Argues that the 'prophecy' text, first published in 1951, is a Cold War fabrication. Known in this session only from search-engine summaries of the book and of articles about it; not opened.", "checked": false},
-    {"id": "ataturk-12", "type": "article", "author": "Cüneyt Akalın", "title": "Atatürk-Mac Arthur Görüşmesi Hakkında", "publisher": "Mülkiye Dergisi, vol. XXVI, no. 236, pp. 113–129", "year": "2002", "url": "", "note": "Earlier article on the same question. Citation found through web search; not opened.", "checked": false},
-    {"id": "ataturk-13", "type": "article", "author": "BirGün", "title": "Bir Soğuk Savaş propagandası olarak Atatürk - MacArthur görüşmesi", "publisher": "BirGün", "year": "", "url": "https://www.birgun.net/haber/bir-soguk-savas-propagandasi-olarak-ataturk-macarthur-gorusmesi-266958", "note": "Newspaper article reporting Akalın's findings: the 'prophecy' first appeared in Turkey in Cumhuriyet on 8 November 1951, attributed to the émigré magazine The Caucasus (Kafkasya), which was printed in Munich in August 1951. Seen only through search-engine summaries; the page could not be opened.", "checked": false},
-    {"id": "ataturk-14", "type": "book", "author": "Erik-Jan Zürcher", "title": "Turkey: A Modern History", "publisher": "I.B. Tauris", "year": "1993", "url": "", "note": "Standard survey (later editions 2004, 2017): the single-party state, the reforms and their enforcement. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-15", "type": "book", "author": "Mark Mazower", "title": "Salonica, City of Ghosts: Christians, Muslims and Jews 1430–1950", "publisher": "HarperCollins", "year": "2004", "url": "", "note": "The city of Atatürk's birth and the destruction of its Jewish community in 1943. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-16", "type": "speech", "author": "Recep Tayyip Erdoğan", "title": "Statement on the Dersim operations of 1937–38, Ankara, 23 November 2011", "publisher": "Reported in the Turkish press", "year": "2011", "url": "", "note": "The Prime Minister cited official documents giving 13,806 dead and called the events a massacre. Not opened online in this session.", "checked": false},
-    {"id": "ataturk-17", "type": "book", "author": "Selim Deringil", "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality", "publisher": "Cambridge University Press", "year": "1989", "url": "", "note": "The Straits and the Montreux regime as Turkey's main bargaining card in 1939–45. Not opened online in this session.", "checked": false}
+    {
+      "id": "ataturk-01",
+      "type": "book",
+      "author": "Andrew Mango",
+      "title": "Atatürk",
+      "publisher": "John Murray",
+      "year": "1999",
+      "url": "",
+      "note": "Detailed English-language biography (US edition: Atatürk: The Biography of the Founder of Modern Turkey, Overlook, 2000); gives Mustafa Kemal's own account of his order at Arıburnu. Cited from the historiography; not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-02",
+      "type": "book",
+      "author": "M. Şükrü Hanioğlu",
+      "title": "Atatürk: An Intellectual Biography",
+      "publisher": "Princeton University Press",
+      "year": "2011",
+      "url": "http://assets.press.princeton.edu/chapters/i11006.pdf",
+      "note": "Atatürk's intellectual roots in late-Ottoman scientism and Turkism. The introduction (a sample chapter on the publisher's site) discusses the 1932 meeting with MacArthur and cites the minutes recording Atatürk's view that a world war within ten years was virtually impossible. That passage was seen only through search-engine extracts in this session (direct access to the page failed), so the source is not marked as checked.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-03",
+      "type": "book",
+      "author": "Lord Kinross (Patrick Balfour)",
+      "title": "Atatürk: The Rebirth of a Nation",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "1964",
+      "url": "",
+      "note": "The first major English-language biography. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-04",
+      "type": "book",
+      "author": "İlber Ortaylı",
+      "title": "Gazi Mustafa Kemal Atatürk",
+      "publisher": "Kronik Kitap",
+      "year": "2018",
+      "url": "",
+      "note": "Biography for the general reader. Not opened online in this session; no quotation from it is used.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-05",
+      "type": "speech",
+      "author": "Mustafa Kemal Atatürk",
+      "title": "Nutuk (speech to the Second Congress of the Republican People's Party, 15–20 October 1927)",
+      "publisher": "First printed 1927; many later editions, including those of the Türk Tarih Kurumu and the Atatürk Araştırma Merkezi",
+      "year": "1927",
+      "url": "",
+      "note": "Reproduces the Amasya Circular (June 1919) and the telegram to İsmet Paşa after the Second Battle of İnönü (April 1921). Wording as in standard editions; not checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-06",
+      "type": "book",
+      "author": "Mustafa Kemal Atatürk",
+      "title": "Atatürk'ün Söylev ve Demeçleri (3 volumes)",
+      "publisher": "Türk İnkılap Tarihi Enstitüsü (later editions Atatürk Araştırma Merkezi)",
+      "year": "1945–1954",
+      "url": "",
+      "note": "Standard collection of his speeches and statements, including the Tenth Anniversary Speech of 29 October 1933 and his statement for the 1931 election. Not checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-07",
+      "type": "document",
+      "author": "Government of the Grand National Assembly of Turkey and the Russian Soviet Federative Socialist Republic",
+      "title": "Treaty of Friendship (Treaty of Moscow), 16 March 1921",
+      "publisher": "Official text",
+      "year": "1921",
+      "url": "",
+      "note": "Fixed the north-eastern frontier, leaving Kars and Ardahan to Turkey. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-08",
+      "type": "document",
+      "author": "Governments of Greece, Romania, Turkey and Yugoslavia",
+      "title": "Pact of Balkan Entente, Athens, 9 February 1934",
+      "publisher": "League of Nations Treaty Series",
+      "year": "1934",
+      "url": "",
+      "note": "Mutual guarantee of the members' Balkan frontiers. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-09",
+      "type": "document",
+      "author": "Signatory governments",
+      "title": "Convention Regarding the Regime of the Straits (Montreux Convention), 20 July 1936",
+      "publisher": "League of Nations Treaty Series",
+      "year": "1936",
+      "url": "",
+      "note": "Articles 19–21 govern the passage of warships in wartime. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-10",
+      "type": "document",
+      "author": "Governments of Afghanistan, Iran, Iraq and Turkey",
+      "title": "Treaty of Non-Aggression (Saadabad Pact), Tehran, 8 July 1937",
+      "publisher": "League of Nations Treaty Series",
+      "year": "1937",
+      "url": "",
+      "note": "Regional pact of non-aggression and non-interference. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-11",
+      "type": "book",
+      "author": "Cüneyt Akalın",
+      "title": "Atatürk-Mac Arthur Görüşmesinin İçyüzü: Bir Soğuk Savaş Yalanı",
+      "publisher": "Kaynak Yayınları",
+      "year": "2006",
+      "url": "https://www.kaynakyayinlari.com/ataturk-mac-arthur-gorusmesinin-icyuzu-p362480.html",
+      "note": "Argues that the 'prophecy' text, first published in 1951, is a Cold War fabrication. Known in this session only from search-engine summaries of the book and of articles about it; not opened.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-12",
+      "type": "article",
+      "author": "Cüneyt Akalın",
+      "title": "Atatürk-Mac Arthur Görüşmesi Hakkında",
+      "publisher": "Mülkiye Dergisi, vol. XXVI, no. 236, pp. 113–129",
+      "year": "2002",
+      "url": "",
+      "note": "Earlier article on the same question. Citation found through web search; not opened.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-13",
+      "type": "article",
+      "author": "BirGün",
+      "title": "Bir Soğuk Savaş propagandası olarak Atatürk - MacArthur görüşmesi",
+      "publisher": "BirGün",
+      "year": "",
+      "url": "https://www.birgun.net/haber/bir-soguk-savas-propagandasi-olarak-ataturk-macarthur-gorusmesi-266958",
+      "note": "Newspaper article reporting Akalın's findings: the 'prophecy' first appeared in Turkey in Cumhuriyet on 8 November 1951, attributed to the émigré magazine The Caucasus (Kafkasya), which was printed in Munich in August 1951. Seen only through search-engine summaries; the page could not be opened.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-14",
+      "type": "book",
+      "author": "Erik-Jan Zürcher",
+      "title": "Turkey: A Modern History",
+      "publisher": "I.B. Tauris",
+      "year": "1993",
+      "url": "",
+      "note": "Standard survey (later editions 2004, 2017): the single-party state, the reforms and their enforcement. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-15",
+      "type": "book",
+      "author": "Mark Mazower",
+      "title": "Salonica, City of Ghosts: Christians, Muslims and Jews 1430–1950",
+      "publisher": "HarperCollins",
+      "year": "2004",
+      "url": "",
+      "note": "The city of Atatürk's birth and the destruction of its Jewish community in 1943. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-16",
+      "type": "speech",
+      "author": "Recep Tayyip Erdoğan",
+      "title": "Statement on the Dersim operations of 1937–38, Ankara, 23 November 2011",
+      "publisher": "Reported in the Turkish press",
+      "year": "2011",
+      "url": "",
+      "note": "The Prime Minister cited official documents giving 13,806 dead and called the events a massacre. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-17",
+      "type": "book",
+      "author": "Selim Deringil",
+      "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality",
+      "publisher": "Cambridge University Press",
+      "year": "1989",
+      "url": "",
+      "note": "The Straits and the Montreux regime as Turkey's main bargaining card in 1939–45. Not opened online in this session.",
+      "checked": false
+    },
+    {
+      "id": "ataturk-18",
+      "type": "article",
+      "author": "Ruşen Eşref (Ünaydın)",
+      "title": "Anafartalar Kumandanı Mustafa Kemal ile Mülakat",
+      "publisher": "Interview first published in 1918; text reproduced as a PDF on the Ministry of National Defence's Atatürk pages (ata.msb.gov.tr)",
+      "year": "1918",
+      "url": "https://ata.msb.gov.tr/Upload/Media/01/1.pdf",
+      "note": "Mustafa Kemal's own account of the order he gave his commanders at Arıburnu on 25 April 1915. An exact-phrase search matched 'kumandanlar kaim olabilir' in this text, and the search extract summarised the passage (he told his commanders he was ordering them not to attack but to die, and that other troops and commanders could take their places); the first sentence, 'Ben size taarruzu emretmiyorum, ölmeyi emrediyorum', was confirmed in a Sözcü extract. The Atatürk Ansiklopedisi gives a slightly different version ('Size ben taarruzu emretmiyorum; ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında başka kuvvetler ve kumandanlar kaim olacaktır').",
+      "checked": true
+    },
+    {
+      "id": "ataturk-19",
+      "type": "article",
+      "author": "Cumhuriyet",
+      "title": "Milli Mücadele'nin önemli eşiklerinden Amasya Genelgesi'nin 103. yıldönümü kutlandı",
+      "publisher": "Cumhuriyet",
+      "year": "2022",
+      "url": "https://www.cumhuriyet.com.tr/turkiye/milli-mucadelenin-onemli-esiklerinden-amasya-genelgesinin-103-yildonumu-kutlandi-1950246",
+      "note": "Lists the articles of the Amasya Circular of 22 June 1919; the wording of article 3 ('Milletin istiklâlini, yine milletin azim ve kararı kurtaracaktır', printed with a comma) was confirmed in a search extract of this page.",
+      "checked": true
+    },
+    {
+      "id": "ataturk-20",
+      "type": "article",
+      "author": "Sözcü",
+      "title": "“Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz” (Mustafa Kemal Paşa, 1 Nisan 1921)",
+      "publisher": "Sözcü",
+      "year": "2021",
+      "url": "https://www.sozcu.com.tr/100-yilinda-inonu-savaslari-wp6354023",
+      "note": "Article on the centenary of the İnönü battles; its heading gives the exact wording of the telegram and the date 1 April 1921, confirmed in a search extract.",
+      "checked": true
+    },
+    {
+      "id": "ataturk-21",
+      "type": "article",
+      "author": "Milliyet",
+      "title": "Mustafa Kemal tarihe geçen sözünü ilk kez sarf etti: Yurtta sulh cihanda sulh",
+      "publisher": "Milliyet",
+      "year": "",
+      "url": "https://www.milliyet.com.tr/gundem/mustafa-kemal-tarihe-gecen-sozunu-ilk-kez-sarf-etti-yurtta-sulh-cihanda-sulh-6192571",
+      "note": "Dates the first public use of the motto to the party's election declaration of 20 April 1931, signed by Gazi Mustafa Kemal; confirmed in a search extract. Sözcü adds that the declaration was printed in Hakimiyet-i Milliye on 21 April 1931.",
+      "checked": true
+    },
+    {
+      "id": "ataturk-22",
+      "type": "document",
+      "author": "Türkiye Büyük Millet Meclisi",
+      "title": "Genel Kurul konuşması (a deputy quoting the Tenth Anniversary Speech of 29 October 1933)",
+      "publisher": "TBMM",
+      "year": "",
+      "url": "https://tbmm.gov.tr/milletvekili/UyeGenelKurulKonusmalariDetay?eid=80145",
+      "note": "Assembly record in which a deputy reads out the passage of the Onuncu Yıl Nutku containing 'Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız'; exact wording confirmed in a search extract.",
+      "checked": true
+    }
   ],
   "en": {
     "name": "Mustafa Kemal Atatürk",
@@ -34,96 +261,278 @@
     "deathNote": "Died of cirrhosis of the liver at 09:05 on 10 November 1938, aged 57, ten months before the Second World War began. Since 1953 he has lain at Anıtkabir in Ankara.",
     "summary": "Mustafa Kemal Atatürk was an Ottoman officer who became a hero at Gallipoli in 1915, led the Turkish War of Independence (1919–1922) and founded the Republic of Turkey in 1923, serving as its first President until his death. Through a single-party state that crushed opposition and Kurdish revolts, he imposed sweeping secular and Westernising reforms. He died on 10 November 1938, ten months before the Second World War began, yet he belongs to its story: the state and army that İsmet İnönü led through the war were his creation, and so were the principles of its foreign policy — caution, 'peace at home, peace in the world', and the Montreux Convention of 1936, which gave Turkey control of the Straits throughout the war.",
     "facts": [
-      ["Born", "1881 in Selanik (Thessaloniki); the exact day is unknown, and 19 May is often given as a symbolic date"],
-      ["President of Turkey", "29 October 1923 – 10 November 1938"],
-      ["Names", "Mustafa; Mustafa Kemal from his school years; the surname Atatürk ('Father of the Turks') from 1934"],
-      ["Military rank", "Marshal (Mareşal), with the title Gazi, both given by the Grand National Assembly in 1921"],
-      ["Party", "Republican People's Party, which he founded in 1923 and led until his death"],
-      ["Married", "Latife Uşakizâde (Latife Hanım), 1923; divorced 1925"],
-      ["Adopted children", "Several, among them the historian Afet İnan and Sabiha Gökçen, Turkey's first woman military pilot"]
+      [
+        "Born",
+        "1881 in Selanik (Thessaloniki); the exact day is unknown, and 19 May is often given as a symbolic date"
+      ],
+      [
+        "President of Turkey",
+        "29 October 1923 – 10 November 1938"
+      ],
+      [
+        "Names",
+        "Mustafa; Mustafa Kemal from his school years; the surname Atatürk ('Father of the Turks') from 1934"
+      ],
+      [
+        "Military rank",
+        "Marshal (Mareşal), with the title Gazi, both given by the Grand National Assembly in 1921"
+      ],
+      [
+        "Party",
+        "Republican People's Party, which he founded in 1923 and led until his death"
+      ],
+      [
+        "Married",
+        "Latife Uşakizâde (Latife Hanım), 1923; divorced 1925"
+      ],
+      [
+        "Adopted children",
+        "Several, among them the historian Afet İnan and Sabiha Gökçen, Turkey's first woman military pilot"
+      ]
     ],
     "sections": [
-      {"heading": "A boy from Selanik", "paragraphs": [
-        "Mustafa was born in 1881 in Selanik (Thessaloniki), a busy Ottoman port where Muslims, Jews, Greeks, Bulgarians and others lived side by side; the exact day of his birth is unknown. His father, Ali Rıza Efendi, a former customs clerk turned timber merchant, died when the boy was about seven, and his mother, Zübeyde Hanım, a pious woman, brought up Mustafa and his sister Makbule. After a modern private primary school he entered, against his mother's wishes, the military middle school in Selanik, where, according to the usual account, a mathematics teacher gave him a second name, Kemal ('perfection').",
-        "For an ambitious Muslim boy without money or connections, the army's schools were the surest way up. Mustafa Kemal went on to the military high school in Manastır (today Bitola in North Macedonia), the War College in Istanbul and the Staff College, from which he graduated as a staff captain in January 1905. Like many cadets he read French and Ottoman writers on liberty and the nation. As the historian Şükrü Hanioğlu has shown, his later beliefs — faith in science, in a strong modern state and in Turkish nationalism — grew out of this late-Ottoman world."
-      ]},
-      {"heading": "An officer of a dying empire", "paragraphs": [
-        "Posted to Damascus and then back to Selanik, Mustafa Kemal joined the Committee of Union and Progress, the movement of officers and officials that forced the sultan to restore the constitution in 1908. He quarrelled with its leaders, above all Enver, and stayed on its margins. In 1909 he served as a staff officer with the 'Action Army' that crushed a counter-revolution in Istanbul. He fought the Italians in Libya in 1911–12, and in the Balkan Wars of 1912–13 he saw the empire lose almost all its European lands, including Selanik; his mother and sister became refugees. In 1913–14 he was military attaché in Sofia.",
-        "In November 1914 the Ottoman Empire entered the First World War on Germany's side. In 1915–16, while Mustafa Kemal fought at the front, the Unionist government deported and massacred the Ottoman Armenians; estimates of the dead range from about 600,000 to more than a million. Most historians call this a genocide, a term the Turkish state rejects. Mustafa Kemal was not among its organisers."
-      ]},
-      {"heading": "Gallipoli and the Great War", "paragraphs": [
-        "On 25 April 1915 British, Australian, New Zealand and French troops landed on the Gallipoli peninsula to force the Dardanelles and take Istanbul. Mustafa Kemal, a lieutenant colonel commanding the 19th Division in reserve, marched his men towards the heights above Arıburnu without waiting for orders and threw the 57th Regiment against the advancing Anzacs. By his own later account, he told its men that he was not ordering them to attack but to die. The regiment was almost wiped out, but the line held. In August, as commander of the Anafartalar group, he stopped new British offensives at Suvla and on the ridge of Conkbayırı. When the Allies withdrew in January 1916, he was the best-known Ottoman commander of a campaign in which well over 100,000 men died on both sides.",
-        "He went on to fight in eastern Anatolia, where he retook Muş and Bitlis from the Russians in 1916 and became a general, or paşa. In Syria in 1917 he clashed with the German general Erich von Falkenhayn, who commanded the Ottoman armies there, and resigned rather than serve under him. In 1918 he returned to command an army that retreated before the British. After the armistice of Mudros on 30 October 1918, Allied warships anchored off Istanbul."
-      ]},
-      {"heading": "The War of Independence (1919–1922)", "paragraphs": [
-        "The victors meant to partition what remained of the empire. Greek troops landed at İzmir in May 1919, and French, Italian and British forces held other regions. On 19 May 1919 Mustafa Kemal landed at Samsun on the Black Sea as an army inspector sent by the sultan's government, and at once began to organise resistance. In the Amasya Circular of June 1919 he declared that the nation's own determination would save its independence. Congresses at Erzurum and Sivas laid down the principles of the 'National Pact' (Misak-ı Millî), which the last Ottoman parliament adopted in January 1920 and which defined the frontiers the movement would fight for. When the Allies occupied Istanbul in March 1920, a new Grand National Assembly opened in Ankara on 23 April 1920 and elected him its president.",
-        "In August 1920 the sultan's government signed the Treaty of Sèvres, which would have left the Turks only a small state in central and northern Anatolia. Ankara rejected it and fought on several fronts: against the Armenian Republic in the east, against French forces in the south and, above all, against the Greek army in the west. Soviet Russia, also at odds with the Entente, became the movement's first important partner. By the Treaty of Moscow of 16 March 1921 the two governments fixed the north-eastern frontier, leaving Kars and Ardahan to Turkey, and the Soviets sent gold and weapons.",
-        "After İsmet's victories at İnönü, the Assembly made Mustafa Kemal commander-in-chief in August 1921. He stopped the Greek army on the Sakarya River in a battle that lasted 22 days, ordering his troops to defend not a line but the whole country, yard by yard; the Assembly then gave him the rank of marshal and the title Gazi, 'the victorious warrior'. In October 1921 an agreement signed in Ankara ended the fighting with France in the south. On 26 August 1922 he launched the Great Offensive; on 9 September Turkish cavalry rode into İzmir. Days later a fire destroyed the Armenian, Greek and European quarters of the city, and thousands of Christian civilians were killed; responsibility for the fire is still disputed. The armistice of Mudanya ended the fighting in October, and the Treaty of Lausanne of 24 July 1923 recognised an independent Turkey. Turkey and Greece also agreed on a compulsory exchange of populations: about 1.2 million Orthodox Christians had to leave Anatolia, and some 400,000 Muslims left Greece."
-      ]},
-      {"heading": "The Republic and its reforms", "paragraphs": [
-        "The Assembly abolished the sultanate in November 1922 and proclaimed the Republic on 29 October 1923, with Mustafa Kemal as President and Ankara as the capital. In a decade of reforms he set out to turn the heartland of a Muslim empire into a secular nation-state on the European model. The caliphate was abolished in 1924; religious courts, schools and orders were closed; the fez was banned in favour of the hat; a civil code based on Swiss law replaced Islamic law in 1926; and in 1928 the Latin alphabet replaced the Arabic script. Women gained the vote in local elections in 1930 and in national elections in 1934, and eighteen women entered the Assembly in 1935. In 1934 every citizen had to take a surname, and the Assembly gave him the name Atatürk, 'Father of the Turks'.",
-        "The reforms came from above, and a single-party state enforced them. After a Kurdish and religious rising led by Sheikh Said in 1925, the government ruled with emergency powers and banned the opposition party and its newspapers, and Independence Tribunals passed hundreds of death sentences. After a plot to kill him was uncovered in İzmir in 1926, leading former Unionists were tried and hanged. A second opposition party, permitted in 1930, was dissolved within months. Kurdish revolts were crushed with great force, most brutally in Dersim (today Tunceli) in 1937–38, where official documents made public in 2011 put the dead at 13,806; some historians give higher figures.",
-        "In 1931 his Republican People's Party adopted six principles — republicanism, nationalism, populism, statism, secularism and revolutionism — which entered the constitution in 1937. Nationalism also took harsher forms. Official historians promoted a 'Turkish History Thesis' that made the Turks the source of the world's great civilisations; a settlement law of 1934 gave the state sweeping powers to move populations in the name of Turkishness; and in the summer of that year mobs drove thousands of Jews from towns in Thrace. The state led industrialisation and launched a five-year industrial plan in 1934. In 1933, as Nazi Germany drove Jewish and dissenting professors from its universities, Turkey founded Istanbul University and hired dozens of them: they found a refuge from Hitler and helped to build modern Turkish science."
-      ]},
-      {"heading": "The private man", "paragraphs": [
-        "In private Atatürk was restless, sociable and tireless. In January 1923 he married Latife Uşakizâde, an educated woman from an İzmir merchant family; they divorced in 1925, and he did not marry again. He adopted several children, among them Afet İnan, who became a historian, and Sabiha Gökçen, Turkey's first woman military pilot. He read widely, above all history, and often governed late into the night at a dinner table where ministers, deputies and scholars argued about policy over rakı. Heavy drinking, smoking and overwork wore down his health. In October 1927 he gave his own account of the national struggle in a speech to his party congress that lasted some 36 hours over six days; known as Nutuk (the Speech), it became for decades the official history of those years."
-      ]},
-      {"heading": "'Peace at home, peace in the world'", "paragraphs": [
-        "Abroad Atatürk was a realist. He had seen the empire ruined by overreaching, so he set limited goals and avoided adventures; his motto was 'Yurtta sulh, cihanda sulh' — 'Peace at home, peace in the world'. Turkey signed a treaty of friendship and neutrality with the Soviet Union in 1925, accepted in 1926 that Mosul would belong to British-ruled Iraq, made peace with Greece in 1930 and joined the League of Nations in 1932.",
-        "From 1934 the rise of revisionist powers changed his priorities. Fascist Italy, which held the Dodecanese islands just off the Turkish coast, spoke openly of expansion in Asia and Africa, and in 1935–36 it conquered Ethiopia; Turkey joined the League of Nations' sanctions against Italy. Turkey answered the danger with defensive agreements. The Balkan Pact of 9 February 1934 with Greece, Romania and Yugoslavia guaranteed the members' Balkan frontiers, and the Saadabad Pact of 8 July 1937 with Iran, Iraq and Afghanistan calmed the eastern borders. Neither was a real military alliance, but both showed Ankara's preference for the status quo and, by the late 1930s, its slow turn towards Britain and France. In 1936 King Edward VIII visited Atatürk in Istanbul, and in 1938 Britain granted Turkey credits for trade and arms.",
-        "The one territorial gain Atatürk pursued was Hatay, the Sanjak of Alexandretta, with İskenderun and Antakya, which had been left in French-ruled Syria in 1921 although many of its people spoke Turkish. When France promised Syria independence in 1936, he made the Sanjak a personal priority. Through the League of Nations and steady pressure on Paris, Turkey won a special status for it in 1937. Turkish troops entered in July 1938, and a new assembly proclaimed the Hatay State in September. Its union with Turkey came in June 1939, after his death; Syria never accepted the loss."
-      ]},
-      {"heading": "Why Montreux mattered in the Second World War", "paragraphs": [
-        "Atatürk's most important legacy for the war years was signed in a Swiss lakeside town on 20 July 1936. The Lausanne treaty had demilitarised the Straits — the Bosphorus, the Sea of Marmara and the Dardanelles — and placed them under an international commission, leaving Istanbul almost defenceless. In April 1936, soon after Germany had reoccupied the Rhineland in breach of its treaties, Ankara asked the signatory powers to revise the Straits regime by negotiation rather than by force. The Montreux Convention restored full Turkish control and the right to fortify the Straits. Merchant ships could pass freely in peacetime, but warships of states outside the Black Sea were limited in size, number and length of stay. In wartime, if Turkey was neutral, warships of the belligerents could not pass at all; if Turkey was at war or felt directly threatened, it alone decided.",
-        "These rules shaped Turkey's war. From 1939 to 1945 neither the Royal Navy nor the Axis navies could send warships through the Straits, so the Black Sea stayed a closed sea. Germany had to bring small warships there overland and down the Danube; in 1942 six small U-boats reached Romania this way. Control of the Straits made neutral Turkey valuable to both camps and gave İnönü his strongest card. It also carried risks: in June 1944, after German auxiliary warships disguised as merchant vessels had passed through, British protests cost the Turkish foreign minister, Numan Menemencioğlu, his post. And it angered Moscow. At Yalta in February 1945 Stalin complained, according to the American record, that Turkey had 'a hand on Russia's throat', and in 1945–46 the Soviet Union demanded bases on the Straits. Turkey, backed by the United States, refused. The convention is still in force: in 2022 Turkey applied it to close the Straits to Russian and Ukrainian warships."
-      ]},
-      {"heading": "Death and succession", "paragraphs": [
-        "Atatürk's health broke down in 1938. Years of heavy drinking and overwork had given him cirrhosis of the liver. In a will written in September 1938 he left much of his fortune to the Turkish History and Language societies he had founded, and provided for his sister and his adopted children. He died at Dolmabahçe Palace in Istanbul at 09:05 on 10 November 1938, aged 57. His body lay in state in the palace; on 19 November the battlecruiser Yavuz carried it to İzmit, and a train took it on to Ankara, where after a state funeral on 21 November it was placed in a temporary tomb in the Ethnography Museum. In 1953 it was moved to the mausoleum of Anıtkabir. The day after his death the Grand National Assembly elected İsmet İnönü President. Despite their quarrel of 1937, the army and the ruling party stood behind İnönü, and the succession was smooth.",
-        "Atatürk did not live to see the war, but much of what Turkey brought to it was his: a centralised state with no legal opposition, able to decide quickly and in secret; an army led until 1944 by his long-serving chief of staff, Marshal Fevzi Çakmak, large but poorly equipped; a deep distrust of great-power adventures, born of the Ottoman disaster of 1914–1918; and treaties — Moscow, the Balkan Pact, Montreux and Saadabad — that defined Turkey's friends, fears and bargaining chips. When Stalin demanded Kars and Ardahan in 1945, he was asking Turkey to give up the frontier that Atatürk's movement had secured in 1921."
-      ]}
+      {
+        "heading": "A boy from Selanik",
+        "paragraphs": [
+          "Mustafa was born in 1881 in Selanik (Thessaloniki), a busy Ottoman port where Muslims, Jews, Greeks, Bulgarians and others lived side by side; the exact day of his birth is unknown. His father, Ali Rıza Efendi, a former customs clerk turned timber merchant, died when the boy was about seven, and his mother, Zübeyde Hanım, a pious woman, brought up Mustafa and his sister Makbule. After a modern private primary school he entered, against his mother's wishes, the military middle school in Selanik, where, according to the usual account, a mathematics teacher gave him a second name, Kemal ('perfection').",
+          "For an ambitious Muslim boy without money or connections, the army's schools were the surest way up. Mustafa Kemal went on to the military high school in Manastır (today Bitola in North Macedonia), the War College in Istanbul and the Staff College, from which he graduated as a staff captain in January 1905. Like many cadets he read French and Ottoman writers on liberty and the nation. As the historian Şükrü Hanioğlu has shown, his later beliefs — faith in science, in a strong modern state and in Turkish nationalism — grew out of this late-Ottoman world."
+        ]
+      },
+      {
+        "heading": "An officer of a dying empire",
+        "paragraphs": [
+          "Posted to Damascus and then back to Selanik, Mustafa Kemal joined the Committee of Union and Progress, the movement of officers and officials that forced the sultan to restore the constitution in 1908. He quarrelled with its leaders, above all Enver, and stayed on its margins. In 1909 he served as a staff officer with the 'Action Army' that crushed a counter-revolution in Istanbul. He fought the Italians in Libya in 1911–12, and in the Balkan Wars of 1912–13 he saw the empire lose almost all its European lands, including Selanik; his mother and sister became refugees. In 1913–14 he was military attaché in Sofia.",
+          "In November 1914 the Ottoman Empire entered the First World War on Germany's side. In 1915–16, while Mustafa Kemal fought at the front, the Unionist government deported and massacred the Ottoman Armenians; estimates of the dead range from about 600,000 to more than a million. Most historians call this a genocide, a term the Turkish state rejects. Mustafa Kemal was not among its organisers."
+        ]
+      },
+      {
+        "heading": "Gallipoli and the Great War",
+        "paragraphs": [
+          "On 25 April 1915 British, Australian, New Zealand and French troops landed on the Gallipoli peninsula to force the Dardanelles and take Istanbul. Mustafa Kemal, a lieutenant colonel commanding the 19th Division in reserve, marched his men towards the heights above Arıburnu without waiting for orders and threw the 57th Regiment against the advancing Anzacs. By his own later account, he told its commanders that he was not ordering them to attack but to die. The regiment was almost wiped out, but the line held. In August, as commander of the Anafartalar group, he stopped new British offensives at Suvla and on the ridge of Conkbayırı. When the Allies withdrew in January 1916, he was the best-known Ottoman commander of a campaign in which well over 100,000 men died on both sides.",
+          "He went on to fight in eastern Anatolia, where he retook Muş and Bitlis from the Russians in 1916 and became a general, or paşa. In Syria in 1917 he clashed with the German general Erich von Falkenhayn, who commanded the Ottoman armies there, and resigned rather than serve under him. In 1918 he returned to command an army that retreated before the British. After the armistice of Mudros on 30 October 1918, Allied warships anchored off Istanbul."
+        ]
+      },
+      {
+        "heading": "The War of Independence (1919–1922)",
+        "paragraphs": [
+          "The victors meant to partition what remained of the empire. Greek troops landed at İzmir in May 1919, and French, Italian and British forces held other regions. On 19 May 1919 Mustafa Kemal landed at Samsun on the Black Sea as an army inspector sent by the sultan's government, and at once began to organise resistance. In the Amasya Circular of June 1919 he declared that the nation's own determination would save its independence. Congresses at Erzurum and Sivas laid down the principles of the 'National Pact' (Misak-ı Millî), which the last Ottoman parliament adopted in January 1920 and which defined the frontiers the movement would fight for. When the Allies occupied Istanbul in March 1920, a new Grand National Assembly opened in Ankara on 23 April 1920 and elected him its president.",
+          "In August 1920 the sultan's government signed the Treaty of Sèvres, which would have left the Turks only a small state in central and northern Anatolia. Ankara rejected it and fought on several fronts: against the Armenian Republic in the east, against French forces in the south and, above all, against the Greek army in the west. Soviet Russia, also at odds with the Entente, became the movement's first important partner. By the Treaty of Moscow of 16 March 1921 the two governments fixed the north-eastern frontier, leaving Kars and Ardahan to Turkey, and the Soviets sent gold and weapons.",
+          "After İsmet's victories at İnönü, the Assembly made Mustafa Kemal commander-in-chief in August 1921. He stopped the Greek army on the Sakarya River in a battle that lasted 22 days, ordering his troops to defend not a line but the whole country, yard by yard; the Assembly then gave him the rank of marshal and the title Gazi, 'the victorious warrior'. In October 1921 an agreement signed in Ankara ended the fighting with France in the south. On 26 August 1922 he launched the Great Offensive; on 9 September Turkish cavalry rode into İzmir. Days later a fire destroyed the Armenian, Greek and European quarters of the city, and thousands of Christian civilians were killed; responsibility for the fire is still disputed. The armistice of Mudanya ended the fighting in October, and the Treaty of Lausanne of 24 July 1923 recognised an independent Turkey. Turkey and Greece also agreed on a compulsory exchange of populations: about 1.2 million Orthodox Christians had to leave Anatolia, and some 400,000 Muslims left Greece."
+        ]
+      },
+      {
+        "heading": "The Republic and its reforms",
+        "paragraphs": [
+          "The Assembly abolished the sultanate in November 1922 and proclaimed the Republic on 29 October 1923, with Mustafa Kemal as President and Ankara as the capital. In a decade of reforms he set out to turn the heartland of a Muslim empire into a secular nation-state on the European model. The caliphate was abolished in 1924; religious courts, schools and orders were closed; the fez was banned in favour of the hat; a civil code based on Swiss law replaced Islamic law in 1926; and in 1928 the Latin alphabet replaced the Arabic script. Women gained the vote in local elections in 1930 and in national elections in 1934, and eighteen women entered the Assembly in 1935. In 1934 every citizen had to take a surname, and the Assembly gave him the name Atatürk, 'Father of the Turks'.",
+          "The reforms came from above, and a single-party state enforced them. After a Kurdish and religious rising led by Sheikh Said in 1925, the government ruled with emergency powers and banned the opposition party and its newspapers, and Independence Tribunals passed hundreds of death sentences. After a plot to kill him was uncovered in İzmir in 1926, leading former Unionists were tried and hanged. A second opposition party, permitted in 1930, was dissolved within months. Kurdish revolts were crushed with great force, most brutally in Dersim (today Tunceli) in 1937–38, where official documents made public in 2011 put the dead at 13,806; some historians give higher figures.",
+          "In 1931 his Republican People's Party adopted six principles — republicanism, nationalism, populism, statism, secularism and revolutionism — which entered the constitution in 1937. Nationalism also took harsher forms. Official historians promoted a 'Turkish History Thesis' that made the Turks the source of the world's great civilisations; a settlement law of 1934 gave the state sweeping powers to move populations in the name of Turkishness; and in the summer of that year mobs drove thousands of Jews from towns in Thrace. The state led industrialisation and launched a five-year industrial plan in 1934. In 1933, as Nazi Germany drove Jewish and dissenting professors from its universities, Turkey founded Istanbul University and hired dozens of them: they found a refuge from Hitler and helped to build modern Turkish science."
+        ]
+      },
+      {
+        "heading": "The private man",
+        "paragraphs": [
+          "In private Atatürk was restless, sociable and tireless. In January 1923 he married Latife Uşakizâde, an educated woman from an İzmir merchant family; they divorced in 1925, and he did not marry again. He adopted several children, among them Afet İnan, who became a historian, and Sabiha Gökçen, Turkey's first woman military pilot. He read widely, above all history, and often governed late into the night at a dinner table where ministers, deputies and scholars argued about policy over rakı. Heavy drinking, smoking and overwork wore down his health. In October 1927 he gave his own account of the national struggle in a speech to his party congress that lasted some 36 hours over six days; known as Nutuk (the Speech), it became for decades the official history of those years."
+        ]
+      },
+      {
+        "heading": "'Peace at home, peace in the world'",
+        "paragraphs": [
+          "Abroad Atatürk was a realist. He had seen the empire ruined by overreaching, so he set limited goals and avoided adventures; his motto was 'Yurtta sulh, cihanda sulh' — 'Peace at home, peace in the world'. Turkey signed a treaty of friendship and neutrality with the Soviet Union in 1925, accepted in 1926 that Mosul would belong to British-ruled Iraq, made peace with Greece in 1930 and joined the League of Nations in 1932.",
+          "From 1934 the rise of revisionist powers changed his priorities. Fascist Italy, which held the Dodecanese islands just off the Turkish coast, spoke openly of expansion in Asia and Africa, and in 1935–36 it conquered Ethiopia; Turkey joined the League of Nations' sanctions against Italy. Turkey answered the danger with defensive agreements. The Balkan Pact of 9 February 1934 with Greece, Romania and Yugoslavia guaranteed the members' Balkan frontiers, and the Saadabad Pact of 8 July 1937 with Iran, Iraq and Afghanistan calmed the eastern borders. Neither was a real military alliance, but both showed Ankara's preference for the status quo and, by the late 1930s, its slow turn towards Britain and France. In 1936 King Edward VIII visited Atatürk in Istanbul, and in 1938 Britain granted Turkey credits for trade and arms.",
+          "The one territorial gain Atatürk pursued was Hatay, the Sanjak of Alexandretta, with İskenderun and Antakya, which had been left in French-ruled Syria in 1921 although many of its people spoke Turkish. When France promised Syria independence in 1936, he made the Sanjak a personal priority. Through the League of Nations and steady pressure on Paris, Turkey won a special status for it in 1937. Turkish troops entered in July 1938, and a new assembly proclaimed the Hatay State in September. Its union with Turkey came in June 1939, after his death; Syria never accepted the loss."
+        ]
+      },
+      {
+        "heading": "Why Montreux mattered in the Second World War",
+        "paragraphs": [
+          "Atatürk's most important legacy for the war years was signed in a Swiss lakeside town on 20 July 1936. The Lausanne treaty had demilitarised the Straits — the Bosphorus, the Sea of Marmara and the Dardanelles — and placed them under an international commission, leaving Istanbul almost defenceless. In April 1936, soon after Germany had reoccupied the Rhineland in breach of its treaties, Ankara asked the signatory powers to revise the Straits regime by negotiation rather than by force. The Montreux Convention restored full Turkish control and the right to fortify the Straits. Merchant ships could pass freely in peacetime, but warships of states outside the Black Sea were limited in size, number and length of stay. In wartime, if Turkey was neutral, warships of the belligerents could not pass at all; if Turkey was at war or felt directly threatened, it alone decided.",
+          "These rules shaped Turkey's war. From 1939 to 1945 neither the Royal Navy nor the Axis navies could send warships through the Straits, so the Black Sea stayed a closed sea. Germany had to bring small warships there overland and down the Danube; in 1942 six small U-boats reached Romania this way. Control of the Straits made neutral Turkey valuable to both camps and gave İnönü his strongest card. It also carried risks: in June 1944, after German auxiliary warships disguised as merchant vessels had passed through, British protests cost the Turkish foreign minister, Numan Menemencioğlu, his post. And it angered Moscow. At Yalta in February 1945 Stalin complained, according to the American record, that Turkey had 'a hand on Russia's throat', and in 1945–46 the Soviet Union demanded bases on the Straits. Turkey, backed by the United States, refused. The convention is still in force: in 2022 Turkey applied it to close the Straits to Russian and Ukrainian warships."
+        ]
+      },
+      {
+        "heading": "Death and succession",
+        "paragraphs": [
+          "Atatürk's health broke down in 1938. Years of heavy drinking and overwork had given him cirrhosis of the liver. In a will written in September 1938 he left much of his fortune to the Turkish History and Language societies he had founded, and provided for his sister and his adopted children. He died at Dolmabahçe Palace in Istanbul at 09:05 on 10 November 1938, aged 57. His body lay in state in the palace; on 19 November the battlecruiser Yavuz carried it to İzmit, and a train took it on to Ankara, where after a state funeral on 21 November it was placed in a temporary tomb in the Ethnography Museum. In 1953 it was moved to the mausoleum of Anıtkabir. The day after his death the Grand National Assembly elected İsmet İnönü President. Despite their quarrel of 1937, the army and the ruling party stood behind İnönü, and the succession was smooth.",
+          "Atatürk did not live to see the war, but much of what Turkey brought to it was his: a centralised state with no legal opposition, able to decide quickly and in secret; an army led until 1944 by his long-serving chief of staff, Marshal Fevzi Çakmak, large but poorly equipped; a deep distrust of great-power adventures, born of the Ottoman disaster of 1914–1918; and treaties — Moscow, the Balkan Pact, Montreux and Saadabad — that defined Turkey's friends, fears and bargaining chips. When Stalin demanded Kars and Ardahan in 1945, he was asking Turkey to give up the frontier that Atatürk's movement had secured in 1921."
+        ]
+      }
     ],
     "war": [
-      {"date": "1915-04-25", "month": "prologue", "text": "As the Allies land at Gallipoli, leads the 19th Division's counter-attack at Arıburnu."},
-      {"date": "1919-05-19", "month": "prologue", "text": "Lands at Samsun and begins organising national resistance."},
-      {"date": "1920-04-23", "month": "prologue", "text": "The Grand National Assembly opens in Ankara and elects him its president."},
-      {"date": "1921-03-16", "month": "prologue", "text": "The Ankara government and Soviet Russia sign the Treaty of Moscow, fixing the north-eastern frontier with Kars and Ardahan in Turkey."},
-      {"date": "1922-08-30", "month": "prologue", "text": "Defeats the Greek army at Dumlupınar, the decisive battle of the Great Offensive."},
-      {"date": "1923-07-24", "month": "prologue", "text": "The Treaty of Lausanne recognises an independent Turkey."},
-      {"date": "1923-10-29", "month": "prologue", "text": "The Republic is proclaimed; he is elected its first President."},
-      {"date": "1932-07-18", "month": "prologue", "text": "Turkey joins the League of Nations."},
-      {"date": "1932-09", "month": "prologue", "text": "Receives the US Army Chief of Staff, General Douglas MacArthur, in Istanbul; the 'prophecy' later attributed to this meeting first appeared only in 1951."},
-      {"date": "1934-02-09", "month": "prologue", "text": "Turkey, Greece, Romania and Yugoslavia sign the Balkan Pact in Athens."},
-      {"date": "1934-11-24", "month": "prologue", "text": "The Grand National Assembly gives him the surname Atatürk."},
-      {"date": "1936-07-20", "month": "prologue", "text": "The Montreux Convention restores Turkish control of the Straits."},
-      {"date": "1937-07-08", "month": "prologue", "text": "Turkey, Iran, Iraq and Afghanistan sign the Saadabad Pact in Tehran."},
-      {"date": "1938-07-05", "month": "prologue", "text": "Turkish troops enter the Sanjak of Alexandretta (Hatay) under an agreement with France."},
-      {"date": "1938-11-10", "month": "prologue", "text": "Dies at Dolmabahçe Palace in Istanbul; the next day İsmet İnönü is elected President."},
-      {"date": "1939-06-29", "month": "prologue", "text": "The Hatay Assembly votes to join Turkey, fulfilling the last foreign-policy aim Atatürk had set."}
+      {
+        "date": "1915-04-25",
+        "month": "prologue",
+        "text": "As the Allies land at Gallipoli, leads the 19th Division's counter-attack at Arıburnu."
+      },
+      {
+        "date": "1919-05-19",
+        "month": "prologue",
+        "text": "Lands at Samsun and begins organising national resistance."
+      },
+      {
+        "date": "1920-04-23",
+        "month": "prologue",
+        "text": "The Grand National Assembly opens in Ankara and elects him its president."
+      },
+      {
+        "date": "1921-03-16",
+        "month": "prologue",
+        "text": "The Ankara government and Soviet Russia sign the Treaty of Moscow, fixing the north-eastern frontier with Kars and Ardahan in Turkey."
+      },
+      {
+        "date": "1922-08-30",
+        "month": "prologue",
+        "text": "Defeats the Greek army at Dumlupınar, the decisive battle of the Great Offensive."
+      },
+      {
+        "date": "1923-07-24",
+        "month": "prologue",
+        "text": "The Treaty of Lausanne recognises an independent Turkey."
+      },
+      {
+        "date": "1923-10-29",
+        "month": "prologue",
+        "text": "The Republic is proclaimed; he is elected its first President."
+      },
+      {
+        "date": "1932-07-18",
+        "month": "prologue",
+        "text": "Turkey joins the League of Nations."
+      },
+      {
+        "date": "1932-09",
+        "month": "prologue",
+        "text": "Receives the US Army Chief of Staff, General Douglas MacArthur, in Istanbul; the 'prophecy' later attributed to this meeting first appeared only in 1951."
+      },
+      {
+        "date": "1934-02-09",
+        "month": "prologue",
+        "text": "Turkey, Greece, Romania and Yugoslavia sign the Balkan Pact in Athens."
+      },
+      {
+        "date": "1934-11-24",
+        "month": "prologue",
+        "text": "The Grand National Assembly gives him the surname Atatürk."
+      },
+      {
+        "date": "1936-07-20",
+        "month": "prologue",
+        "text": "The Montreux Convention restores Turkish control of the Straits."
+      },
+      {
+        "date": "1937-07-08",
+        "month": "prologue",
+        "text": "Turkey, Iran, Iraq and Afghanistan sign the Saadabad Pact in Tehran."
+      },
+      {
+        "date": "1938-07-05",
+        "month": "prologue",
+        "text": "Turkish troops enter the Sanjak of Alexandretta (Hatay) under an agreement with France."
+      },
+      {
+        "date": "1938-11-10",
+        "month": "prologue",
+        "text": "Dies at Dolmabahçe Palace in Istanbul; the next day İsmet İnönü is elected President."
+      },
+      {
+        "date": "1939-06-29",
+        "month": "prologue",
+        "text": "The Hatay Assembly votes to join Turkey, fulfilling the last foreign-policy aim Atatürk had set."
+      }
     ],
     "quotes": [
-      {"text": "I am not ordering you to attack; I am ordering you to die. In the time it takes us to die, other troops and commanders can come and take our places.", "original": "Ben size taarruzu emretmiyorum, ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında yerimize başka kuvvetler ve kumandanlar kaim olabilir.", "date": "1915-04-25", "context": "To the men of the 57th Infantry Regiment at Arıburnu (Gallipoli), on the morning of the Allied landings, as Mustafa Kemal himself later recorded his words (translation from Turkish).", "sourceIds": ["ataturk-01", "ataturk-03"]},
-      {"text": "The independence of the nation will be saved, once again, by the nation's own determination and resolve.", "original": "Milletin istiklâlini yine milletin azim ve kararı kurtaracaktır.", "date": "1919-06-22", "context": "From the Amasya Circular, issued with other commanders, which declared that the government in Istanbul could not do its duty and called for a national congress at Sivas. The text is reproduced in Nutuk (translation from Turkish).", "sourceIds": ["ataturk-05", "ataturk-01"]},
-      {"text": "There you defeated not only the enemy but also the adverse fate of the nation.", "original": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.", "date": "1921-04-01", "context": "Telegram to İsmet Paşa, commander of the Western Front, after the Second Battle of İnönü; reproduced in Nutuk (translation from Turkish).", "sourceIds": ["ataturk-05"]},
-      {"text": "Peace at home, peace in the world.", "original": "Yurtta sulh, cihanda sulh.", "date": "1931-04-20", "context": "The motto of his foreign policy, used in his statement to the nation before the general election of 1931 (translation from Turkish).", "sourceIds": ["ataturk-06", "ataturk-01"]},
-      {"text": "We shall raise our national culture above the level of contemporary civilisation.", "original": "Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız.", "date": "1933-10-29", "context": "From his speech in Ankara on the tenth anniversary of the Republic (translation from Turkish).", "sourceIds": ["ataturk-06"]}
+      {
+        "text": "I am not ordering you to attack; I am ordering you to die. In the time it takes us to die, other troops and commanders can come and take our places.",
+        "original": "Ben size taarruzu emretmiyorum, ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında yerimize başka kuvvetler ve kumandanlar kaim olabilir.",
+        "date": "1915-04-25",
+        "context": "To the commanders of the 57th Infantry Regiment at Arıburnu (Gallipoli), on the morning of the Allied landings, as Mustafa Kemal himself later recorded his words (translation from Turkish).",
+        "sourceIds": [
+          "ataturk-18",
+          "ataturk-01",
+          "ataturk-03"
+        ]
+      },
+      {
+        "text": "The independence of the nation will be saved, once again, by the nation's own determination and resolve.",
+        "original": "Milletin istiklâlini yine milletin azim ve kararı kurtaracaktır.",
+        "date": "1919-06-22",
+        "context": "From the Amasya Circular, issued with other commanders, which declared that the government in Istanbul could not do its duty and called for a national congress at Sivas. The text is reproduced in Nutuk (translation from Turkish).",
+        "sourceIds": [
+          "ataturk-19",
+          "ataturk-05",
+          "ataturk-01"
+        ]
+      },
+      {
+        "text": "There you defeated not only the enemy but also the adverse fate of the nation.",
+        "original": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.",
+        "date": "1921-04-01",
+        "context": "Telegram to İsmet Paşa, commander of the Western Front, after the Second Battle of İnönü; reproduced in Nutuk (translation from Turkish).",
+        "sourceIds": [
+          "ataturk-20",
+          "ataturk-05"
+        ]
+      },
+      {
+        "text": "Peace at home, peace in the world.",
+        "original": "Yurtta sulh, cihanda sulh.",
+        "date": "1931-04-20",
+        "context": "The motto of his foreign policy, used in his statement to the nation before the general election of 1931 (translation from Turkish).",
+        "sourceIds": [
+          "ataturk-21",
+          "ataturk-06",
+          "ataturk-01"
+        ]
+      },
+      {
+        "text": "We shall raise our national culture above the level of contemporary civilisation.",
+        "original": "Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız.",
+        "date": "1933-10-29",
+        "context": "From his speech in Ankara on the tenth anniversary of the Republic (translation from Turkish).",
+        "sourceIds": [
+          "ataturk-22",
+          "ataturk-06"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Did Atatürk predict the Second World War?", "positions": [
-        "The popular story: in a conversation in 1932 with General Douglas MacArthur, the US Army Chief of Staff, Atatürk is said to have foretold in detail that Germany would start a new war around 1940 and that the Soviet Union would emerge as its real winner. The text is repeated in Turkey in books, on television and on countless websites.",
-        "The record: MacArthur did visit Turkey in September 1932 and met Atatürk, but no source from 1932 contains the prophecy. The text first appeared in 1951, more than twelve years after Atatürk's death and at the height of the Cold War, when the newspaper Cumhuriyet printed it on 8 November 1951, attributing it to The Caucasus, an émigré magazine that turned out to have been printed in Munich. The historian Cüneyt Akalın calls it a Cold War fabrication, and Şükrü Hanioğlu notes that the official minutes of the meeting record Atatürk as saying that a world war within the next ten years was virtually impossible. The account is not supported by contemporary records.",
-        "What is documented is caution, not prophecy: from 1934 Atatürk watched Fascist Italy and Nazi Germany with growing concern, built defensive agreements in the Balkans and the Middle East, won back control of the Straits at Montreux and drew closer to Britain and France."
-      ]},
-      {"question": "Modernizer or autocrat?", "positions": [
-        "Admirers, and biographers such as Lord Kinross and, with more nuance, Andrew Mango, stress that he built a secular nation-state out of the ruins of an empire, gave women civil and political rights, spread literacy with the new alphabet and kept the country at peace with its neighbours.",
-        "Critics, and historians such as Erik-Jan Zürcher, point out that the reforms were imposed from above by a single-party regime that banned opposition, used Independence Tribunals against its opponents and crushed Kurdish revolts with great violence, above all in Dersim in 1937–38.",
-        "Şükrü Hanioğlu argues that both camps tend to share a myth of genius: Atatürk was a man of his time, whose ideas came from late-Ottoman scientism and Turkish nationalism, and he can be understood only in that context."
-      ]}
+      {
+        "question": "Did Atatürk predict the Second World War?",
+        "positions": [
+          "The popular story: in a conversation in 1932 with General Douglas MacArthur, the US Army Chief of Staff, Atatürk is said to have foretold in detail that Germany would start a new war around 1940 and that the Soviet Union would emerge as its real winner. The text is repeated in Turkey in books, on television and on countless websites.",
+          "The record: MacArthur did visit Turkey in September 1932 and met Atatürk, but no source from 1932 contains the prophecy. The text first appeared in 1951, more than twelve years after Atatürk's death and at the height of the Cold War, when the newspaper Cumhuriyet printed it on 8 November 1951, attributing it to The Caucasus, an émigré magazine that turned out to have been printed in Munich. The historian Cüneyt Akalın calls it a Cold War fabrication, and Şükrü Hanioğlu notes that the official minutes of the meeting record Atatürk as saying that a world war within the next ten years was virtually impossible. The account is not supported by contemporary records.",
+          "What is documented is caution, not prophecy: from 1934 Atatürk watched Fascist Italy and Nazi Germany with growing concern, built defensive agreements in the Balkans and the Middle East, won back control of the Straits at Montreux and drew closer to Britain and France."
+        ]
+      },
+      {
+        "question": "Modernizer or autocrat?",
+        "positions": [
+          "Admirers, and biographers such as Lord Kinross and, with more nuance, Andrew Mango, stress that he built a secular nation-state out of the ruins of an empire, gave women civil and political rights, spread literacy with the new alphabet and kept the country at peace with its neighbours.",
+          "Critics, and historians such as Erik-Jan Zürcher, point out that the reforms were imposed from above by a single-party regime that banned opposition, used Independence Tribunals against its opponents and crushed Kurdish revolts with great violence, above all in Dersim in 1937–38.",
+          "Şükrü Hanioğlu argues that both camps tend to share a myth of genius: Atatürk was a man of his time, whose ideas came from late-Ottoman scientism and Turkish nationalism, and he can be understood only in that context."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Andrew Mango", "work": "Atatürk (1999)", "point": "Mango's detailed biography presents Atatürk as a product of the late-Ottoman modernising elite: realistic, pragmatic and often ruthless, a statesman whose great strength was to attempt only what was attainable. He is frank about the authoritarian methods and the personal habits that shortened his life."},
-      {"historian": "M. Şükrü Hanioğlu", "work": "Atatürk: An Intellectual Biography (2011)", "point": "Hanioğlu traces Atatürk's ideas to late-Ottoman scientism — the belief that science, not religion, should guide society — and to Turkish nationalism, and shows how much of the Atatürk legend, including the famous MacArthur 'prophecy', rests on later inventions."},
-      {"historian": "Lord Kinross", "work": "Atatürk: The Rebirth of a Nation (1964)", "point": "Kinross wrote the first great English-language biography, a vivid and admiring story of a soldier who remade a nation. Based partly on interviews with people who had known Atatürk, it is still readable, though later research has corrected its romantic tone and many of its details."},
-      {"historian": "İlber Ortaylı", "work": "Gazi Mustafa Kemal Atatürk (2018)", "point": "Written for a general readership by one of Turkey's best-known historians, this biography follows Mustafa Kemal from Ottoman Selanik and the military schools through the wars to the Republic, presenting him as a man formed by the late Ottoman world that he went on to transform."}
+      {
+        "historian": "Andrew Mango",
+        "work": "Atatürk (1999)",
+        "point": "Mango's detailed biography presents Atatürk as a product of the late-Ottoman modernising elite: realistic, pragmatic and often ruthless, a statesman whose great strength was to attempt only what was attainable. He is frank about the authoritarian methods and the personal habits that shortened his life."
+      },
+      {
+        "historian": "M. Şükrü Hanioğlu",
+        "work": "Atatürk: An Intellectual Biography (2011)",
+        "point": "Hanioğlu traces Atatürk's ideas to late-Ottoman scientism — the belief that science, not religion, should guide society — and to Turkish nationalism, and shows how much of the Atatürk legend, including the famous MacArthur 'prophecy', rests on later inventions."
+      },
+      {
+        "historian": "Lord Kinross",
+        "work": "Atatürk: The Rebirth of a Nation (1964)",
+        "point": "Kinross wrote the first great English-language biography, a vivid and admiring story of a soldier who remade a nation. Based partly on interviews with people who had known Atatürk, it is still readable, though later research has corrected its romantic tone and many of its details."
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Gazi Mustafa Kemal Atatürk (2018)",
+        "point": "Written for a general readership by one of Turkey's best-known historians, this biography follows Mustafa Kemal from Ottoman Selanik and the military schools through the wars to the Republic, presenting him as a man formed by the late Ottoman world that he went on to transform."
+      }
     ],
     "legacy": [
       "In Turkey Atatürk is the founding father in the fullest sense. His portrait hangs in offices and classrooms, his mausoleum, Anıtkabir, is a place of pilgrimage, and every 10 November at 09:05 sirens sound and the country stands still. A law of 1951 makes insulting his memory a crime. His principles, known as Kemalism, remain the official foundation of the Republic, although Islamist and conservative politicians, many Kurds and others have challenged parts of his legacy, and the meaning of 'Atatürk's path' is argued over in almost every political debate.",
@@ -147,96 +556,278 @@
     "deathNote": "İkinci Dünya Savaşı'nın başlamasından on ay önce, 10 Kasım 1938 sabahı saat 09.05'te, 57 yaşında karaciğer sirozundan öldü. 1953'ten beri Ankara'da Anıtkabir'de yatıyor.",
     "summary": "Mustafa Kemal Atatürk, 1915'te Gelibolu'da kahramanlaşan, Kurtuluş Savaşı'na (1919–1922) önderlik eden ve 1923'te Türkiye Cumhuriyeti'ni kurarak ölümüne kadar ilk cumhurbaşkanı olarak görev yapan bir Osmanlı subayıydı. Muhalefeti ve Kürt isyanlarını ezen tek parti devleti eliyle köklü, laik ve Batılılaşmacı devrimler gerçekleştirdi. İkinci Dünya Savaşı'nın başlamasından on ay önce, 10 Kasım 1938'de öldü; yine de bu savaşın hikâyesine aittir: İsmet İnönü'nün savaş boyunca yönettiği devlet ve ordu onun eseriydi; dış politikanın ilkeleri — temkin, 'Yurtta sulh, cihanda sulh' ve savaş boyunca Boğazların denetimini Türkiye'ye veren 1936 Montrö Sözleşmesi — de öyle.",
     "facts": [
-      ["Doğumu", "1881, Selanik; doğduğu gün bilinmiyor, 19 Mayıs çoğu zaman sembolik bir tarih olarak verilir"],
-      ["Cumhurbaşkanı", "29 Ekim 1923 – 10 Kasım 1938"],
-      ["Adları", "Mustafa; okul yıllarından itibaren Mustafa Kemal; 1934'ten itibaren Atatürk soyadı"],
-      ["Askerî rütbesi", "Mareşal; Gazi unvanıyla birlikte 1921'de Türkiye Büyük Millet Meclisi tarafından verildi"],
-      ["Partisi", "1923'te kurduğu ve ölümüne kadar başında kaldığı Cumhuriyet Halk Partisi"],
-      ["Evliliği", "Latife Uşakizâde (Latife Hanım), 1923; 1925'te boşandılar"],
-      ["Manevi evlatları", "Aralarında tarihçi Afet İnan ve Türkiye'nin ilk kadın askerî pilotu Sabiha Gökçen'in de bulunduğu birçok manevi evlat"]
+      [
+        "Doğumu",
+        "1881, Selanik; doğduğu gün bilinmiyor, 19 Mayıs çoğu zaman sembolik bir tarih olarak verilir"
+      ],
+      [
+        "Cumhurbaşkanı",
+        "29 Ekim 1923 – 10 Kasım 1938"
+      ],
+      [
+        "Adları",
+        "Mustafa; okul yıllarından itibaren Mustafa Kemal; 1934'ten itibaren Atatürk soyadı"
+      ],
+      [
+        "Askerî rütbesi",
+        "Mareşal; Gazi unvanıyla birlikte 1921'de Türkiye Büyük Millet Meclisi tarafından verildi"
+      ],
+      [
+        "Partisi",
+        "1923'te kurduğu ve ölümüne kadar başında kaldığı Cumhuriyet Halk Partisi"
+      ],
+      [
+        "Evliliği",
+        "Latife Uşakizâde (Latife Hanım), 1923; 1925'te boşandılar"
+      ],
+      [
+        "Manevi evlatları",
+        "Aralarında tarihçi Afet İnan ve Türkiye'nin ilk kadın askerî pilotu Sabiha Gökçen'in de bulunduğu birçok manevi evlat"
+      ]
     ],
     "sections": [
-      {"heading": "Selanikli bir çocuk", "paragraphs": [
-        "Mustafa, 1881'de Müslümanların, Yahudilerin, Rumların, Bulgarların ve başka toplulukların yan yana yaşadığı hareketli bir Osmanlı limanı olan Selanik'te doğdu; doğduğu gün bilinmiyor. Gümrük memurluğundan kereste ticaretine geçmiş olan babası Ali Rıza Efendi, Mustafa yedi yaşlarındayken öldü; dindar bir kadın olan annesi Zübeyde Hanım, Mustafa'yı ve kız kardeşi Makbule'yi büyüttü. Mustafa modern bir özel ilkokulda okuduktan sonra, annesinin isteğine karşın Selanik Askerî Rüştiyesi'ne girdi. Yaygın anlatıya göre burada bir matematik öğretmeni ona 'olgunluk, mükemmellik' anlamına gelen Kemal adını verdi.",
-        "Parası ve tanıdığı olmayan hırslı bir Müslüman çocuk için yükselmenin en sağlam yolu ordunun okullarıydı. Mustafa Kemal, Manastır Askerî İdadisi'nde (Manastır bugün Kuzey Makedonya'daki Bitola'dır), İstanbul'daki Harbiye'de ve Harp Akademisi'nde okudu; Ocak 1905'te kurmay yüzbaşı olarak mezun oldu. Dönemin pek çok askerî öğrencisi gibi o da özgürlük ve millet üzerine yazan Fransız ve Osmanlı yazarlarını okudu. Tarihçi Şükrü Hanioğlu'nun gösterdiği gibi, sonraki inançları — bilime, güçlü ve modern bir devlete ve Türk milliyetçiliğine duyduğu inanç — bu geç Osmanlı dünyasının içinden doğdu."
-      ]},
-      {"heading": "Çöken bir imparatorluğun subayı", "paragraphs": [
-        "Önce Şam'a, sonra yeniden Selanik'e atanan Mustafa Kemal, 1908'de padişahı anayasayı yeniden yürürlüğe koymaya zorlayan subay ve memurların hareketi İttihat ve Terakki Cemiyeti'ne katıldı. Başta Enver olmak üzere cemiyetin liderleriyle anlaşamadı ve hep geri planda kaldı. 1909'da İstanbul'daki bir karşıdevrim girişimini bastıran Hareket Ordusu'nda kurmay subay olarak görev yaptı. 1911–12'de Libya'da İtalyanlara karşı savaştı; 1912–13 Balkan Savaşları'nda ise imparatorluğun Selanik dâhil Avrupa'daki topraklarının neredeyse tamamını yitirdiğini gördü; annesi ve kız kardeşi muhacir oldu. 1913–14'te Sofya'da askerî ataşeydi.",
-        "Osmanlı Devleti Kasım 1914'te Birinci Dünya Savaşı'na Almanya'nın yanında girdi. 1915–16'da, Mustafa Kemal cephede savaşırken, İttihatçı hükûmet Osmanlı Ermenilerini sürgün etti ve katletti; ölenlerin sayısına ilişkin tahminler 600.000 ile bir milyonun üzeri arasında değişir. Tarihçilerin çoğu bunu soykırım olarak tanımlar; Türk devleti ise bu nitelendirmeyi reddeder. Mustafa Kemal bu olayları düzenleyenler arasında değildi."
-      ]},
-      {"heading": "Gelibolu ve Büyük Savaş", "paragraphs": [
-        "25 Nisan 1915'te İngiliz, Avustralyalı, Yeni Zelandalı ve Fransız birlikleri Çanakkale Boğazı'nı zorlayıp İstanbul'u almak için Gelibolu Yarımadası'na çıktı. İhtiyattaki 19. Tümen'in komutanı Yarbay Mustafa Kemal, emir beklemeden birliklerini Arıburnu'na hâkim tepelere doğru yürüttü ve ilerleyen Anzaklara karşı 57. Alay'ı ileri sürdü. Kendi sonraki anlatımına göre askerlere taarruzu değil, ölmeyi emrettiğini söyledi. Alay neredeyse tamamen yok oldu, ama hat tutuldu. Ağustos'ta Anafartalar Grubu Komutanı olarak Suvla'da ve Conkbayırı sırtlarında yeni İngiliz taarruzlarını durdurdu. Müttefikler Ocak 1916'da çekildiğinde, iki taraftan 100.000'i çok aşkın askerin öldüğü bu harekâtın en tanınmış Osmanlı komutanıydı.",
-        "Ardından Doğu Anadolu'da savaştı; 1916'da Muş'u ve Bitlis'i Ruslardan geri aldı ve general, yani paşa oldu. 1917'de Suriye'de, oradaki Osmanlı ordularına komuta eden Alman general Erich von Falkenhayn ile çatıştı ve onun emrinde çalışmaktansa istifa etmeyi seçti. 1918'de, İngilizler karşısında geri çekilen bir orduya komuta etmek üzere döndü. 30 Ekim 1918'de Mondros Mütarekesi imzalandıktan sonra Müttefik savaş gemileri İstanbul önlerine demirledi."
-      ]},
-      {"heading": "Kurtuluş Savaşı (1919–1922)", "paragraphs": [
-        "Galipler imparatorluktan geriye kalanı paylaşmaya niyetliydi. Mayıs 1919'da Yunan birlikleri İzmir'e çıktı; Fransız, İtalyan ve İngiliz kuvvetleri başka bölgeleri tutuyordu. 19 Mayıs 1919'da Mustafa Kemal, padişah hükûmetinin gönderdiği bir ordu müfettişi olarak Karadeniz kıyısındaki Samsun'a çıktı ve hemen direnişi örgütlemeye koyuldu. Haziran 1919'da yayımlanan Amasya Genelgesi'nde milletin bağımsızlığını yine milletin azim ve kararının kurtaracağını ilan etti. Erzurum ve Sivas kongreleri, son Osmanlı Meclis-i Mebusanı'nın Ocak 1920'de kabul ettiği ve hareketin uğruna savaşacağı sınırları belirleyen Misak-ı Millî'nin ilkelerini ortaya koydu. Müttefikler Mart 1920'de İstanbul'u işgal edince 23 Nisan 1920'de Ankara'da yeni bir Büyük Millet Meclisi açıldı ve onu başkan seçti.",
-        "Ağustos 1920'de padişah hükûmeti, Türklere Orta ve Kuzey Anadolu'da küçük bir devlet bırakacak olan Sevr Antlaşması'nı imzaladı. Ankara antlaşmayı reddetti ve birkaç cephede savaştı: doğuda Ermeni Cumhuriyeti'ne, güneyde Fransız kuvvetlerine ve her şeyden önce batıda Yunan ordusuna karşı. İtilaf devletleriyle onun da arası açık olan Sovyet Rusya, hareketin ilk önemli ortağı oldu. 16 Mart 1921'de imzalanan Moskova Antlaşması'yla iki hükûmet kuzeydoğu sınırını belirledi; Kars ve Ardahan Türkiye'de kaldı, Sovyetler de altın ve silah yardımı gönderdi.",
-        "İsmet'in İnönü zaferlerinden sonra Meclis, Ağustos 1921'de Mustafa Kemal'i başkomutan yaptı. Mustafa Kemal, birliklerine bir hattı değil bütün yurdu karış karış savunmalarını emrederek Yunan ordusunu 22 gün süren bir muharebede Sakarya Nehri'nde durdurdu; Meclis de ona mareşal rütbesini ve Gazi unvanını verdi. Ekim 1921'de Ankara'da imzalanan bir anlaşma güneyde Fransa ile savaşa son verdi. 26 Ağustos 1922'de Büyük Taarruz'u başlattı; 9 Eylül'de Türk süvarileri İzmir'e girdi. Birkaç gün sonra çıkan büyük bir yangın kentin Ermeni, Rum ve Avrupalı mahallelerini yok etti ve binlerce Hristiyan sivil öldürüldü; yangının sorumluluğu hâlâ tartışmalıdır. Ekim'de Mudanya Mütarekesi çatışmalara son verdi; 24 Temmuz 1923'te imzalanan Lozan Antlaşması bağımsız Türkiye'yi tanıdı. Türkiye ile Yunanistan zorunlu bir nüfus mübadelesinde de anlaştı: Yaklaşık 1,2 milyon Ortodoks Hristiyan Anadolu'dan ayrılmak zorunda kaldı, 400.000 kadar Müslüman da Yunanistan'dan göç etti."
-      ]},
-      {"heading": "Cumhuriyet ve devrimler", "paragraphs": [
-        "Meclis Kasım 1922'de saltanatı kaldırdı ve 29 Ekim 1923'te Cumhuriyet'i ilan etti; Mustafa Kemal cumhurbaşkanı, Ankara başkent oldu. On yıl süren devrimlerle bir Müslüman imparatorluğunun kalbini Avrupa'yı örnek alan laik bir ulus devlete dönüştürmeye girişti. Halifelik 1924'te kaldırıldı; şer'iye mahkemeleri, medreseler, tekke ve zaviyeler kapatıldı; fes yasaklanıp yerine şapka getirildi; 1926'da İsviçre hukukuna dayanan bir medeni kanun İslam hukukunun yerini aldı; 1928'de Latin alfabesi Arap harflerinin yerine geçti. Kadınlar 1930'da yerel, 1934'te genel seçimlerde oy hakkı kazandı; 1935'te Meclis'e on sekiz kadın milletvekili girdi. 1934'te her yurttaşın bir soyadı alması zorunlu oldu ve Meclis ona 'Türklerin atası' anlamına gelen Atatürk soyadını verdi.",
-        "Devrimler yukarıdan geldi ve tek parti devleti tarafından uygulandı. Şeyh Said'in önderliğindeki 1925 Kürt ve dinî ayaklanmasından sonra hükûmet olağanüstü yetkilerle yönetti, muhalefet partisini ve gazetelerini kapattı; İstiklal Mahkemeleri yüzlerce idam kararı verdi. 1926'da İzmir'de ona yönelik bir suikast planı ortaya çıkınca eski İttihatçıların önde gelenleri yargılandı ve asıldı. 1930'da kurulmasına izin verilen ikinci bir muhalefet partisi birkaç ay içinde kapandı. Kürt isyanları büyük bir şiddetle bastırıldı; en acımasız harekât 1937–38'de Dersim'de (bugünkü Tunceli) yaşandı. 2011'de açıklanan resmî belgeler ölü sayısını 13.806 olarak verir; bazı tarihçiler daha yüksek rakamlar ileri sürer.",
-        "1931'de Cumhuriyet Halk Fırkası cumhuriyetçilik, milliyetçilik, halkçılık, devletçilik, laiklik ve inkılapçılıktan oluşan altı ilkeyi benimsedi; bu ilkeler 1937'de anayasaya girdi. Milliyetçilik daha sert biçimler de aldı. Resmî tarihçiler Türkleri dünyanın büyük uygarlıklarının kaynağı sayan 'Türk Tarih Tezi'ni yaydı; 1934'te çıkarılan İskân Kanunu devlete Türklük adına nüfusu yerinden oynatmak için geniş yetkiler verdi; aynı yılın yazında Trakya'daki kasabalardan binlerce Yahudi saldırılar sonucunda kaçmak zorunda kaldı. Devlet sanayileşmeye öncülük etti ve 1934'te ilk beş yıllık sanayi planını başlattı. 1933'te, Nazi Almanyası Yahudi ve muhalif profesörleri üniversitelerinden kovarken, Türkiye İstanbul Üniversitesi'ni kurdu ve onlardan onlarcasını işe aldı: Bu bilim insanları Hitler'den kaçarak sığınak buldu ve modern Türk biliminin kuruluşuna katkıda bulundu."
-      ]},
-      {"heading": "Özel hayatı", "paragraphs": [
-        "Atatürk özel hayatında yerinde duramayan, sohbeti seven ve yorulmak bilmeyen biriydi. Ocak 1923'te İzmirli bir tüccar ailesinin kızı olan, iyi eğitimli Latife Uşakizâde ile evlendi; 1925'te boşandılar ve bir daha evlenmedi. Aralarında sonradan tarihçi olacak Afet İnan ile Türkiye'nin ilk kadın askerî pilotu Sabiha Gökçen'in de bulunduğu birçok manevi evlat edindi. Çok okurdu, en çok da tarih. Çoğu zaman gece geç saatlere kadar, bakanların, milletvekillerinin ve bilim insanlarının rakı eşliğinde siyaseti tartıştığı sofrasında ülkeyi yönetirdi. Ağır içki, sigara ve aşırı çalışma sağlığını yıprattı. Ekim 1927'de partisinin kurultayında millî mücadeleye ilişkin kendi anlatısını, altı güne yayılan yaklaşık 36 saatlik bir konuşmayla sundu. Nutuk adıyla bilinen bu konuşma onlarca yıl o dönemin resmî tarihi oldu."
-      ]},
-      {"heading": "'Yurtta sulh, cihanda sulh'", "paragraphs": [
-        "Atatürk dış politikada gerçekçiydi. İmparatorluğun gücünü aşan hedefler peşinde nasıl yıkıldığını görmüştü; bu yüzden sınırlı hedefler koydu ve maceralardan kaçındı. Düsturu 'Yurtta sulh, cihanda sulh' idi. Türkiye 1925'te Sovyetler Birliği ile bir dostluk ve tarafsızlık antlaşması imzaladı, 1926'da Musul'un İngiliz yönetimindeki Irak'a bırakılmasını kabul etti, 1930'da Yunanistan'la barıştı ve 1932'de Milletler Cemiyeti'ne girdi.",
-        "1934'ten itibaren revizyonist güçlerin yükselişi önceliklerini değiştirdi. Türkiye kıyılarının hemen açığındaki On İki Ada'yı elinde tutan faşist İtalya, Asya'da ve Afrika'da yayılmaktan açıkça söz ediyor, 1935–36'da da Habeşistan'ı fethediyordu; Türkiye, Milletler Cemiyeti'nin İtalya'ya uyguladığı yaptırımlara katıldı. Ankara bu tehlikeye savunmaya dönük anlaşmalarla karşılık verdi. 9 Şubat 1934'te Yunanistan, Romanya ve Yugoslavya ile imzalanan Balkan Antantı üyelerin Balkanlar'daki sınırlarını güvence altına aldı; 8 Temmuz 1937'de İran, Irak ve Afganistan ile imzalanan Sadabat Paktı da doğu sınırlarındaki gerginliği azalttı. İkisi de gerçek bir askerî ittifak değildi, ama Ankara'nın statükodan yana olduğunu ve 1930'ların sonunda İngiltere ile Fransa'ya doğru yavaş yavaş yöneldiğini gösteriyordu. 1936'da İngiltere Kralı VIII. Edward İstanbul'da Atatürk'ü ziyaret etti; 1938'de İngiltere Türkiye'ye ticaret ve silah alımı için krediler açtı.",
-        "Atatürk'ün peşine düştüğü tek toprak kazanımı, İskenderun ve Antakya'yı kapsayan İskenderun Sancağı, yani Hatay'dı. Halkının önemli bir bölümü Türkçe konuşmasına rağmen Sancak 1921'de Fransız yönetimindeki Suriye'nin içinde bırakılmıştı. Fransa 1936'da Suriye'ye bağımsızlık sözü verince Atatürk Sancak meselesini kişisel önceliği hâline getirdi. Türkiye, Milletler Cemiyeti aracılığıyla ve Paris üzerinde sürekli baskıyla 1937'de Sancak için özel bir statü elde etti. Türk birlikleri Temmuz 1938'de bölgeye girdi, yeni seçilen meclis de Eylül'de Hatay Devleti'ni ilan etti. Hatay'ın Türkiye'ye katılması Haziran 1939'da, Atatürk'ün ölümünden sonra gerçekleşti; Suriye bu kaybı hiçbir zaman kabul etmedi."
-      ]},
-      {"heading": "Montrö, İkinci Dünya Savaşı'nda neden bu kadar önemliydi?", "paragraphs": [
-        "Atatürk'ün savaş yıllarına bıraktığı en önemli miras, 20 Temmuz 1936'da İsviçre'de bir göl kıyısı kasabasında imzalandı. Lozan Antlaşması Boğazları — İstanbul Boğazı'nı, Marmara Denizi'ni ve Çanakkale Boğazı'nı — askerden arındırmış ve uluslararası bir komisyonun denetimine bırakmıştı; İstanbul neredeyse savunmasızdı. Nisan 1936'da, Almanya antlaşmaları çiğneyerek Ren bölgesini yeniden işgal ettikten kısa süre sonra, Ankara antlaşmayı imzalayan devletlere Boğazlar rejiminin zor kullanılarak değil müzakereyle değiştirilmesini önerdi. Montrö Boğazlar Sözleşmesi Boğazlar üzerindeki tam Türk denetimini ve buraları tahkim etme hakkını geri verdi. Barış zamanında ticaret gemileri serbestçe geçebiliyordu; Karadeniz'e kıyısı olmayan devletlerin savaş gemileri ise büyüklük, sayı ve kalış süresi bakımından sınırlandı. Savaş zamanında Türkiye tarafsızsa savaşan devletlerin savaş gemileri Boğazlardan hiç geçemiyordu; Türkiye savaştaysa ya da kendini doğrudan tehdit altında hissediyorsa geçişe yalnızca o karar veriyordu.",
-        "Bu kurallar Türkiye'nin savaşını biçimlendirdi. 1939–1945 arasında ne İngiliz donanması ne de Mihver donanmaları Boğazlardan savaş gemisi geçirebildi; Karadeniz kapalı bir deniz olarak kaldı. Almanya küçük savaş gemilerini Karadeniz'e karayoluyla ve Tuna üzerinden taşımak zorunda kaldı; 1942'de altı küçük denizaltı Romanya'ya bu yolla ulaştı. Boğazların denetimi tarafsız Türkiye'yi iki taraf için de değerli kıldı ve İnönü'nün elindeki en güçlü koz oldu. Ama riskleri de vardı: Haziran 1944'te ticaret gemisi kılığındaki Alman yardımcı savaş gemileri Boğazlardan geçince, İngiliz protestoları Dışişleri Bakanı Numan Menemencioğlu'nun görevine mal oldu. Boğazların denetimi Moskova'yı da kızdırdı. Amerikan tutanağına göre Stalin Şubat 1945'te Yalta'da Türkiye'nin 'elinin Rusya'nın gırtlağında' olduğundan yakındı; 1945–46'da Sovyetler Birliği Boğazlarda üs istedi. ABD'nin desteğini alan Türkiye bu talepleri reddetti. Sözleşme bugün de yürürlüktedir: Türkiye 2022'de onu uygulayarak Boğazları Rus ve Ukrayna savaş gemilerine kapattı."
-      ]},
-      {"heading": "Ölüm ve halefi", "paragraphs": [
-        "Atatürk'ün sağlığı 1938'de çöktü. Yıllar süren ağır içki ve aşırı çalışma karaciğerinde siroza yol açmıştı. Eylül 1938'de yazdığı vasiyetnamede servetinin büyük bölümünü, kendi kurduğu Türk Tarih Kurumu ile Türk Dil Kurumu'na bıraktı; kız kardeşini ve manevi evlatlarını da güvenceye aldı. 10 Kasım 1938 sabahı saat 09.05'te, 57 yaşında, İstanbul'da Dolmabahçe Sarayı'nda öldü. Naaşı sarayda halkın ziyaretine açıldı; 19 Kasım'da Yavuz zırhlısıyla İzmit'e, oradan trenle Ankara'ya götürüldü ve 21 Kasım'daki devlet töreninden sonra Etnografya Müzesi'ndeki geçici kabrine konuldu. 1953'te Anıtkabir'e nakledildi. Ölümünün ertesi günü Türkiye Büyük Millet Meclisi İsmet İnönü'yü cumhurbaşkanı seçti. 1937'deki küskünlüklerine rağmen ordu ve iktidar partisi İnönü'nün arkasında durdu ve devir sarsıntısız gerçekleşti.",
-        "Atatürk savaşı göremedi, ama Türkiye'nin savaşa taşıdığı şeylerin büyük kısmı onun eseriydi: Hızlı ve gizli karar alabilen, yasal muhalefeti olmayan merkeziyetçi bir devlet; uzun yıllar onun genelkurmay başkanlığını yapmış Mareşal Fevzi Çakmak'ın 1944'e kadar komuta ettiği, kalabalık ama donanımı yetersiz bir ordu; 1914–1918 Osmanlı felaketinden doğan, büyük güçlerin maceralarına karşı derin bir güvensizlik; ve Türkiye'nin dostlarını, korkularını ve pazarlık kozlarını belirleyen antlaşmalar: Moskova, Balkan Antantı, Montrö ve Sadabat. Stalin 1945'te Kars'ı ve Ardahan'ı istediğinde, Türkiye'den Atatürk'ün hareketinin 1921'de güvence altına aldığı sınırdan vazgeçmesini istiyordu."
-      ]}
+      {
+        "heading": "Selanikli bir çocuk",
+        "paragraphs": [
+          "Mustafa, 1881'de Müslümanların, Yahudilerin, Rumların, Bulgarların ve başka toplulukların yan yana yaşadığı hareketli bir Osmanlı limanı olan Selanik'te doğdu; doğduğu gün bilinmiyor. Gümrük memurluğundan kereste ticaretine geçmiş olan babası Ali Rıza Efendi, Mustafa yedi yaşlarındayken öldü; dindar bir kadın olan annesi Zübeyde Hanım, Mustafa'yı ve kız kardeşi Makbule'yi büyüttü. Mustafa modern bir özel ilkokulda okuduktan sonra, annesinin isteğine karşın Selanik Askerî Rüştiyesi'ne girdi. Yaygın anlatıya göre burada bir matematik öğretmeni ona 'olgunluk, mükemmellik' anlamına gelen Kemal adını verdi.",
+          "Parası ve tanıdığı olmayan hırslı bir Müslüman çocuk için yükselmenin en sağlam yolu ordunun okullarıydı. Mustafa Kemal, Manastır Askerî İdadisi'nde (Manastır bugün Kuzey Makedonya'daki Bitola'dır), İstanbul'daki Harbiye'de ve Harp Akademisi'nde okudu; Ocak 1905'te kurmay yüzbaşı olarak mezun oldu. Dönemin pek çok askerî öğrencisi gibi o da özgürlük ve millet üzerine yazan Fransız ve Osmanlı yazarlarını okudu. Tarihçi Şükrü Hanioğlu'nun gösterdiği gibi, sonraki inançları — bilime, güçlü ve modern bir devlete ve Türk milliyetçiliğine duyduğu inanç — bu geç Osmanlı dünyasının içinden doğdu."
+        ]
+      },
+      {
+        "heading": "Çöken bir imparatorluğun subayı",
+        "paragraphs": [
+          "Önce Şam'a, sonra yeniden Selanik'e atanan Mustafa Kemal, 1908'de padişahı anayasayı yeniden yürürlüğe koymaya zorlayan subay ve memurların hareketi İttihat ve Terakki Cemiyeti'ne katıldı. Başta Enver olmak üzere cemiyetin liderleriyle anlaşamadı ve hep geri planda kaldı. 1909'da İstanbul'daki bir karşıdevrim girişimini bastıran Hareket Ordusu'nda kurmay subay olarak görev yaptı. 1911–12'de Libya'da İtalyanlara karşı savaştı; 1912–13 Balkan Savaşları'nda ise imparatorluğun Selanik dâhil Avrupa'daki topraklarının neredeyse tamamını yitirdiğini gördü; annesi ve kız kardeşi muhacir oldu. 1913–14'te Sofya'da askerî ataşeydi.",
+          "Osmanlı Devleti Kasım 1914'te Birinci Dünya Savaşı'na Almanya'nın yanında girdi. 1915–16'da, Mustafa Kemal cephede savaşırken, İttihatçı hükûmet Osmanlı Ermenilerini sürgün etti ve katletti; ölenlerin sayısına ilişkin tahminler 600.000 ile bir milyonun üzeri arasında değişir. Tarihçilerin çoğu bunu soykırım olarak tanımlar; Türk devleti ise bu nitelendirmeyi reddeder. Mustafa Kemal bu olayları düzenleyenler arasında değildi."
+        ]
+      },
+      {
+        "heading": "Gelibolu ve Büyük Savaş",
+        "paragraphs": [
+          "25 Nisan 1915'te İngiliz, Avustralyalı, Yeni Zelandalı ve Fransız birlikleri Çanakkale Boğazı'nı zorlayıp İstanbul'u almak için Gelibolu Yarımadası'na çıktı. İhtiyattaki 19. Tümen'in komutanı Yarbay Mustafa Kemal, emir beklemeden birliklerini Arıburnu'na hâkim tepelere doğru yürüttü ve ilerleyen Anzaklara karşı 57. Alay'ı ileri sürdü. Kendi sonraki anlatımına göre alayın komutanlarına taarruzu değil, ölmeyi emrettiğini söyledi. Alay neredeyse tamamen yok oldu, ama hat tutuldu. Ağustos'ta Anafartalar Grubu Komutanı olarak Suvla'da ve Conkbayırı sırtlarında yeni İngiliz taarruzlarını durdurdu. Müttefikler Ocak 1916'da çekildiğinde, iki taraftan 100.000'i çok aşkın askerin öldüğü bu harekâtın en tanınmış Osmanlı komutanıydı.",
+          "Ardından Doğu Anadolu'da savaştı; 1916'da Muş'u ve Bitlis'i Ruslardan geri aldı ve general, yani paşa oldu. 1917'de Suriye'de, oradaki Osmanlı ordularına komuta eden Alman general Erich von Falkenhayn ile çatıştı ve onun emrinde çalışmaktansa istifa etmeyi seçti. 1918'de, İngilizler karşısında geri çekilen bir orduya komuta etmek üzere döndü. 30 Ekim 1918'de Mondros Mütarekesi imzalandıktan sonra Müttefik savaş gemileri İstanbul önlerine demirledi."
+        ]
+      },
+      {
+        "heading": "Kurtuluş Savaşı (1919–1922)",
+        "paragraphs": [
+          "Galipler imparatorluktan geriye kalanı paylaşmaya niyetliydi. Mayıs 1919'da Yunan birlikleri İzmir'e çıktı; Fransız, İtalyan ve İngiliz kuvvetleri başka bölgeleri tutuyordu. 19 Mayıs 1919'da Mustafa Kemal, padişah hükûmetinin gönderdiği bir ordu müfettişi olarak Karadeniz kıyısındaki Samsun'a çıktı ve hemen direnişi örgütlemeye koyuldu. Haziran 1919'da yayımlanan Amasya Genelgesi'nde milletin bağımsızlığını yine milletin azim ve kararının kurtaracağını ilan etti. Erzurum ve Sivas kongreleri, son Osmanlı Meclis-i Mebusanı'nın Ocak 1920'de kabul ettiği ve hareketin uğruna savaşacağı sınırları belirleyen Misak-ı Millî'nin ilkelerini ortaya koydu. Müttefikler Mart 1920'de İstanbul'u işgal edince 23 Nisan 1920'de Ankara'da yeni bir Büyük Millet Meclisi açıldı ve onu başkan seçti.",
+          "Ağustos 1920'de padişah hükûmeti, Türklere Orta ve Kuzey Anadolu'da küçük bir devlet bırakacak olan Sevr Antlaşması'nı imzaladı. Ankara antlaşmayı reddetti ve birkaç cephede savaştı: doğuda Ermeni Cumhuriyeti'ne, güneyde Fransız kuvvetlerine ve her şeyden önce batıda Yunan ordusuna karşı. İtilaf devletleriyle onun da arası açık olan Sovyet Rusya, hareketin ilk önemli ortağı oldu. 16 Mart 1921'de imzalanan Moskova Antlaşması'yla iki hükûmet kuzeydoğu sınırını belirledi; Kars ve Ardahan Türkiye'de kaldı, Sovyetler de altın ve silah yardımı gönderdi.",
+          "İsmet'in İnönü zaferlerinden sonra Meclis, Ağustos 1921'de Mustafa Kemal'i başkomutan yaptı. Mustafa Kemal, birliklerine bir hattı değil bütün yurdu karış karış savunmalarını emrederek Yunan ordusunu 22 gün süren bir muharebede Sakarya Nehri'nde durdurdu; Meclis de ona mareşal rütbesini ve Gazi unvanını verdi. Ekim 1921'de Ankara'da imzalanan bir anlaşma güneyde Fransa ile savaşa son verdi. 26 Ağustos 1922'de Büyük Taarruz'u başlattı; 9 Eylül'de Türk süvarileri İzmir'e girdi. Birkaç gün sonra çıkan büyük bir yangın kentin Ermeni, Rum ve Avrupalı mahallelerini yok etti ve binlerce Hristiyan sivil öldürüldü; yangının sorumluluğu hâlâ tartışmalıdır. Ekim'de Mudanya Mütarekesi çatışmalara son verdi; 24 Temmuz 1923'te imzalanan Lozan Antlaşması bağımsız Türkiye'yi tanıdı. Türkiye ile Yunanistan zorunlu bir nüfus mübadelesinde de anlaştı: Yaklaşık 1,2 milyon Ortodoks Hristiyan Anadolu'dan ayrılmak zorunda kaldı, 400.000 kadar Müslüman da Yunanistan'dan göç etti."
+        ]
+      },
+      {
+        "heading": "Cumhuriyet ve devrimler",
+        "paragraphs": [
+          "Meclis Kasım 1922'de saltanatı kaldırdı ve 29 Ekim 1923'te Cumhuriyet'i ilan etti; Mustafa Kemal cumhurbaşkanı, Ankara başkent oldu. On yıl süren devrimlerle bir Müslüman imparatorluğunun kalbini Avrupa'yı örnek alan laik bir ulus devlete dönüştürmeye girişti. Halifelik 1924'te kaldırıldı; şer'iye mahkemeleri, medreseler, tekke ve zaviyeler kapatıldı; fes yasaklanıp yerine şapka getirildi; 1926'da İsviçre hukukuna dayanan bir medeni kanun İslam hukukunun yerini aldı; 1928'de Latin alfabesi Arap harflerinin yerine geçti. Kadınlar 1930'da yerel, 1934'te genel seçimlerde oy hakkı kazandı; 1935'te Meclis'e on sekiz kadın milletvekili girdi. 1934'te her yurttaşın bir soyadı alması zorunlu oldu ve Meclis ona 'Türklerin atası' anlamına gelen Atatürk soyadını verdi.",
+          "Devrimler yukarıdan geldi ve tek parti devleti tarafından uygulandı. Şeyh Said'in önderliğindeki 1925 Kürt ve dinî ayaklanmasından sonra hükûmet olağanüstü yetkilerle yönetti, muhalefet partisini ve gazetelerini kapattı; İstiklal Mahkemeleri yüzlerce idam kararı verdi. 1926'da İzmir'de ona yönelik bir suikast planı ortaya çıkınca eski İttihatçıların önde gelenleri yargılandı ve asıldı. 1930'da kurulmasına izin verilen ikinci bir muhalefet partisi birkaç ay içinde kapandı. Kürt isyanları büyük bir şiddetle bastırıldı; en acımasız harekât 1937–38'de Dersim'de (bugünkü Tunceli) yaşandı. 2011'de açıklanan resmî belgeler ölü sayısını 13.806 olarak verir; bazı tarihçiler daha yüksek rakamlar ileri sürer.",
+          "1931'de Cumhuriyet Halk Fırkası cumhuriyetçilik, milliyetçilik, halkçılık, devletçilik, laiklik ve inkılapçılıktan oluşan altı ilkeyi benimsedi; bu ilkeler 1937'de anayasaya girdi. Milliyetçilik daha sert biçimler de aldı. Resmî tarihçiler Türkleri dünyanın büyük uygarlıklarının kaynağı sayan 'Türk Tarih Tezi'ni yaydı; 1934'te çıkarılan İskân Kanunu devlete Türklük adına nüfusu yerinden oynatmak için geniş yetkiler verdi; aynı yılın yazında Trakya'daki kasabalardan binlerce Yahudi saldırılar sonucunda kaçmak zorunda kaldı. Devlet sanayileşmeye öncülük etti ve 1934'te ilk beş yıllık sanayi planını başlattı. 1933'te, Nazi Almanyası Yahudi ve muhalif profesörleri üniversitelerinden kovarken, Türkiye İstanbul Üniversitesi'ni kurdu ve onlardan onlarcasını işe aldı: Bu bilim insanları Hitler'den kaçarak sığınak buldu ve modern Türk biliminin kuruluşuna katkıda bulundu."
+        ]
+      },
+      {
+        "heading": "Özel hayatı",
+        "paragraphs": [
+          "Atatürk özel hayatında yerinde duramayan, sohbeti seven ve yorulmak bilmeyen biriydi. Ocak 1923'te İzmirli bir tüccar ailesinin kızı olan, iyi eğitimli Latife Uşakizâde ile evlendi; 1925'te boşandılar ve bir daha evlenmedi. Aralarında sonradan tarihçi olacak Afet İnan ile Türkiye'nin ilk kadın askerî pilotu Sabiha Gökçen'in de bulunduğu birçok manevi evlat edindi. Çok okurdu, en çok da tarih. Çoğu zaman gece geç saatlere kadar, bakanların, milletvekillerinin ve bilim insanlarının rakı eşliğinde siyaseti tartıştığı sofrasında ülkeyi yönetirdi. Ağır içki, sigara ve aşırı çalışma sağlığını yıprattı. Ekim 1927'de partisinin kurultayında millî mücadeleye ilişkin kendi anlatısını, altı güne yayılan yaklaşık 36 saatlik bir konuşmayla sundu. Nutuk adıyla bilinen bu konuşma onlarca yıl o dönemin resmî tarihi oldu."
+        ]
+      },
+      {
+        "heading": "'Yurtta sulh, cihanda sulh'",
+        "paragraphs": [
+          "Atatürk dış politikada gerçekçiydi. İmparatorluğun gücünü aşan hedefler peşinde nasıl yıkıldığını görmüştü; bu yüzden sınırlı hedefler koydu ve maceralardan kaçındı. Düsturu 'Yurtta sulh, cihanda sulh' idi. Türkiye 1925'te Sovyetler Birliği ile bir dostluk ve tarafsızlık antlaşması imzaladı, 1926'da Musul'un İngiliz yönetimindeki Irak'a bırakılmasını kabul etti, 1930'da Yunanistan'la barıştı ve 1932'de Milletler Cemiyeti'ne girdi.",
+          "1934'ten itibaren revizyonist güçlerin yükselişi önceliklerini değiştirdi. Türkiye kıyılarının hemen açığındaki On İki Ada'yı elinde tutan faşist İtalya, Asya'da ve Afrika'da yayılmaktan açıkça söz ediyor, 1935–36'da da Habeşistan'ı fethediyordu; Türkiye, Milletler Cemiyeti'nin İtalya'ya uyguladığı yaptırımlara katıldı. Ankara bu tehlikeye savunmaya dönük anlaşmalarla karşılık verdi. 9 Şubat 1934'te Yunanistan, Romanya ve Yugoslavya ile imzalanan Balkan Antantı üyelerin Balkanlar'daki sınırlarını güvence altına aldı; 8 Temmuz 1937'de İran, Irak ve Afganistan ile imzalanan Sadabat Paktı da doğu sınırlarındaki gerginliği azalttı. İkisi de gerçek bir askerî ittifak değildi, ama Ankara'nın statükodan yana olduğunu ve 1930'ların sonunda İngiltere ile Fransa'ya doğru yavaş yavaş yöneldiğini gösteriyordu. 1936'da İngiltere Kralı VIII. Edward İstanbul'da Atatürk'ü ziyaret etti; 1938'de İngiltere Türkiye'ye ticaret ve silah alımı için krediler açtı.",
+          "Atatürk'ün peşine düştüğü tek toprak kazanımı, İskenderun ve Antakya'yı kapsayan İskenderun Sancağı, yani Hatay'dı. Halkının önemli bir bölümü Türkçe konuşmasına rağmen Sancak 1921'de Fransız yönetimindeki Suriye'nin içinde bırakılmıştı. Fransa 1936'da Suriye'ye bağımsızlık sözü verince Atatürk Sancak meselesini kişisel önceliği hâline getirdi. Türkiye, Milletler Cemiyeti aracılığıyla ve Paris üzerinde sürekli baskıyla 1937'de Sancak için özel bir statü elde etti. Türk birlikleri Temmuz 1938'de bölgeye girdi, yeni seçilen meclis de Eylül'de Hatay Devleti'ni ilan etti. Hatay'ın Türkiye'ye katılması Haziran 1939'da, Atatürk'ün ölümünden sonra gerçekleşti; Suriye bu kaybı hiçbir zaman kabul etmedi."
+        ]
+      },
+      {
+        "heading": "Montrö, İkinci Dünya Savaşı'nda neden bu kadar önemliydi?",
+        "paragraphs": [
+          "Atatürk'ün savaş yıllarına bıraktığı en önemli miras, 20 Temmuz 1936'da İsviçre'de bir göl kıyısı kasabasında imzalandı. Lozan Antlaşması Boğazları — İstanbul Boğazı'nı, Marmara Denizi'ni ve Çanakkale Boğazı'nı — askerden arındırmış ve uluslararası bir komisyonun denetimine bırakmıştı; İstanbul neredeyse savunmasızdı. Nisan 1936'da, Almanya antlaşmaları çiğneyerek Ren bölgesini yeniden işgal ettikten kısa süre sonra, Ankara antlaşmayı imzalayan devletlere Boğazlar rejiminin zor kullanılarak değil müzakereyle değiştirilmesini önerdi. Montrö Boğazlar Sözleşmesi Boğazlar üzerindeki tam Türk denetimini ve buraları tahkim etme hakkını geri verdi. Barış zamanında ticaret gemileri serbestçe geçebiliyordu; Karadeniz'e kıyısı olmayan devletlerin savaş gemileri ise büyüklük, sayı ve kalış süresi bakımından sınırlandı. Savaş zamanında Türkiye tarafsızsa savaşan devletlerin savaş gemileri Boğazlardan hiç geçemiyordu; Türkiye savaştaysa ya da kendini doğrudan tehdit altında hissediyorsa geçişe yalnızca o karar veriyordu.",
+          "Bu kurallar Türkiye'nin savaşını biçimlendirdi. 1939–1945 arasında ne İngiliz donanması ne de Mihver donanmaları Boğazlardan savaş gemisi geçirebildi; Karadeniz kapalı bir deniz olarak kaldı. Almanya küçük savaş gemilerini Karadeniz'e karayoluyla ve Tuna üzerinden taşımak zorunda kaldı; 1942'de altı küçük denizaltı Romanya'ya bu yolla ulaştı. Boğazların denetimi tarafsız Türkiye'yi iki taraf için de değerli kıldı ve İnönü'nün elindeki en güçlü koz oldu. Ama riskleri de vardı: Haziran 1944'te ticaret gemisi kılığındaki Alman yardımcı savaş gemileri Boğazlardan geçince, İngiliz protestoları Dışişleri Bakanı Numan Menemencioğlu'nun görevine mal oldu. Boğazların denetimi Moskova'yı da kızdırdı. Amerikan tutanağına göre Stalin Şubat 1945'te Yalta'da Türkiye'nin 'elinin Rusya'nın gırtlağında' olduğundan yakındı; 1945–46'da Sovyetler Birliği Boğazlarda üs istedi. ABD'nin desteğini alan Türkiye bu talepleri reddetti. Sözleşme bugün de yürürlüktedir: Türkiye 2022'de onu uygulayarak Boğazları Rus ve Ukrayna savaş gemilerine kapattı."
+        ]
+      },
+      {
+        "heading": "Ölüm ve halefi",
+        "paragraphs": [
+          "Atatürk'ün sağlığı 1938'de çöktü. Yıllar süren ağır içki ve aşırı çalışma karaciğerinde siroza yol açmıştı. Eylül 1938'de yazdığı vasiyetnamede servetinin büyük bölümünü, kendi kurduğu Türk Tarih Kurumu ile Türk Dil Kurumu'na bıraktı; kız kardeşini ve manevi evlatlarını da güvenceye aldı. 10 Kasım 1938 sabahı saat 09.05'te, 57 yaşında, İstanbul'da Dolmabahçe Sarayı'nda öldü. Naaşı sarayda halkın ziyaretine açıldı; 19 Kasım'da Yavuz zırhlısıyla İzmit'e, oradan trenle Ankara'ya götürüldü ve 21 Kasım'daki devlet töreninden sonra Etnografya Müzesi'ndeki geçici kabrine konuldu. 1953'te Anıtkabir'e nakledildi. Ölümünün ertesi günü Türkiye Büyük Millet Meclisi İsmet İnönü'yü cumhurbaşkanı seçti. 1937'deki küskünlüklerine rağmen ordu ve iktidar partisi İnönü'nün arkasında durdu ve devir sarsıntısız gerçekleşti.",
+          "Atatürk savaşı göremedi, ama Türkiye'nin savaşa taşıdığı şeylerin büyük kısmı onun eseriydi: Hızlı ve gizli karar alabilen, yasal muhalefeti olmayan merkeziyetçi bir devlet; uzun yıllar onun genelkurmay başkanlığını yapmış Mareşal Fevzi Çakmak'ın 1944'e kadar komuta ettiği, kalabalık ama donanımı yetersiz bir ordu; 1914–1918 Osmanlı felaketinden doğan, büyük güçlerin maceralarına karşı derin bir güvensizlik; ve Türkiye'nin dostlarını, korkularını ve pazarlık kozlarını belirleyen antlaşmalar: Moskova, Balkan Antantı, Montrö ve Sadabat. Stalin 1945'te Kars'ı ve Ardahan'ı istediğinde, Türkiye'den Atatürk'ün hareketinin 1921'de güvence altına aldığı sınırdan vazgeçmesini istiyordu."
+        ]
+      }
     ],
     "war": [
-      {"date": "1915-04-25", "month": "prologue", "text": "Müttefikler Gelibolu'ya çıkarken 19. Tümen'in Arıburnu'ndaki karşı taarruzunu yönetir."},
-      {"date": "1919-05-19", "month": "prologue", "text": "Samsun'a çıkar ve millî direnişi örgütlemeye başlar."},
-      {"date": "1920-04-23", "month": "prologue", "text": "Türkiye Büyük Millet Meclisi Ankara'da açılır ve onu başkan seçer."},
-      {"date": "1921-03-16", "month": "prologue", "text": "Ankara hükûmeti ile Sovyet Rusya, Kars ve Ardahan'ı Türkiye'ye bırakarak kuzeydoğu sınırını belirleyen Moskova Antlaşması'nı imzalar."},
-      {"date": "1922-08-30", "month": "prologue", "text": "Büyük Taarruz'un belirleyici muharebesinde Yunan ordusunu Dumlupınar'da yener."},
-      {"date": "1923-07-24", "month": "prologue", "text": "Lozan Antlaşması bağımsız Türkiye'yi tanır."},
-      {"date": "1923-10-29", "month": "prologue", "text": "Cumhuriyet ilan edilir; ilk cumhurbaşkanı seçilir."},
-      {"date": "1932-07-18", "month": "prologue", "text": "Türkiye Milletler Cemiyeti'ne girer."},
-      {"date": "1932-09", "month": "prologue", "text": "ABD Ordusu Kurmay Başkanı General Douglas MacArthur'u İstanbul'da kabul eder; bu görüşmeye sonradan atfedilen 'kehanet' ilk kez ancak 1951'de ortaya çıktı."},
-      {"date": "1934-02-09", "month": "prologue", "text": "Türkiye, Yunanistan, Romanya ve Yugoslavya Atina'da Balkan Antantı'nı imzalar."},
-      {"date": "1934-11-24", "month": "prologue", "text": "Türkiye Büyük Millet Meclisi ona Atatürk soyadını verir."},
-      {"date": "1936-07-20", "month": "prologue", "text": "Montrö Boğazlar Sözleşmesi Boğazların denetimini Türkiye'ye geri verir."},
-      {"date": "1937-07-08", "month": "prologue", "text": "Türkiye, İran, Irak ve Afganistan Tahran'da Sadabat Paktı'nı imzalar."},
-      {"date": "1938-07-05", "month": "prologue", "text": "Türk birlikleri Fransa ile yapılan bir anlaşma uyarınca İskenderun Sancağı'na (Hatay) girer."},
-      {"date": "1938-11-10", "month": "prologue", "text": "İstanbul'da Dolmabahçe Sarayı'nda ölür; ertesi gün İsmet İnönü cumhurbaşkanı seçilir."},
-      {"date": "1939-06-29", "month": "prologue", "text": "Hatay Meclisi Türkiye'ye katılma kararı alır; Atatürk'ün koyduğu son dış politika hedefi böylece gerçekleşir."}
+      {
+        "date": "1915-04-25",
+        "month": "prologue",
+        "text": "Müttefikler Gelibolu'ya çıkarken 19. Tümen'in Arıburnu'ndaki karşı taarruzunu yönetir."
+      },
+      {
+        "date": "1919-05-19",
+        "month": "prologue",
+        "text": "Samsun'a çıkar ve millî direnişi örgütlemeye başlar."
+      },
+      {
+        "date": "1920-04-23",
+        "month": "prologue",
+        "text": "Türkiye Büyük Millet Meclisi Ankara'da açılır ve onu başkan seçer."
+      },
+      {
+        "date": "1921-03-16",
+        "month": "prologue",
+        "text": "Ankara hükûmeti ile Sovyet Rusya, Kars ve Ardahan'ı Türkiye'ye bırakarak kuzeydoğu sınırını belirleyen Moskova Antlaşması'nı imzalar."
+      },
+      {
+        "date": "1922-08-30",
+        "month": "prologue",
+        "text": "Büyük Taarruz'un belirleyici muharebesinde Yunan ordusunu Dumlupınar'da yener."
+      },
+      {
+        "date": "1923-07-24",
+        "month": "prologue",
+        "text": "Lozan Antlaşması bağımsız Türkiye'yi tanır."
+      },
+      {
+        "date": "1923-10-29",
+        "month": "prologue",
+        "text": "Cumhuriyet ilan edilir; ilk cumhurbaşkanı seçilir."
+      },
+      {
+        "date": "1932-07-18",
+        "month": "prologue",
+        "text": "Türkiye Milletler Cemiyeti'ne girer."
+      },
+      {
+        "date": "1932-09",
+        "month": "prologue",
+        "text": "ABD Ordusu Kurmay Başkanı General Douglas MacArthur'u İstanbul'da kabul eder; bu görüşmeye sonradan atfedilen 'kehanet' ilk kez ancak 1951'de ortaya çıktı."
+      },
+      {
+        "date": "1934-02-09",
+        "month": "prologue",
+        "text": "Türkiye, Yunanistan, Romanya ve Yugoslavya Atina'da Balkan Antantı'nı imzalar."
+      },
+      {
+        "date": "1934-11-24",
+        "month": "prologue",
+        "text": "Türkiye Büyük Millet Meclisi ona Atatürk soyadını verir."
+      },
+      {
+        "date": "1936-07-20",
+        "month": "prologue",
+        "text": "Montrö Boğazlar Sözleşmesi Boğazların denetimini Türkiye'ye geri verir."
+      },
+      {
+        "date": "1937-07-08",
+        "month": "prologue",
+        "text": "Türkiye, İran, Irak ve Afganistan Tahran'da Sadabat Paktı'nı imzalar."
+      },
+      {
+        "date": "1938-07-05",
+        "month": "prologue",
+        "text": "Türk birlikleri Fransa ile yapılan bir anlaşma uyarınca İskenderun Sancağı'na (Hatay) girer."
+      },
+      {
+        "date": "1938-11-10",
+        "month": "prologue",
+        "text": "İstanbul'da Dolmabahçe Sarayı'nda ölür; ertesi gün İsmet İnönü cumhurbaşkanı seçilir."
+      },
+      {
+        "date": "1939-06-29",
+        "month": "prologue",
+        "text": "Hatay Meclisi Türkiye'ye katılma kararı alır; Atatürk'ün koyduğu son dış politika hedefi böylece gerçekleşir."
+      }
     ],
     "quotes": [
-      {"text": "Ben size taarruzu emretmiyorum, ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında yerimize başka kuvvetler ve kumandanlar kaim olabilir.", "original": "", "date": "1915-04-25", "context": "Müttefik çıkarmasının sabahı Arıburnu'nda (Gelibolu) 57. Piyade Alayı'nın askerlerine; Mustafa Kemal'in sözlerini sonradan kendi kaydettiği biçimiyle. ('Kaim olabilir': yerimizi alabilir.)", "sourceIds": ["ataturk-01", "ataturk-03"]},
-      {"text": "Milletin istiklâlini yine milletin azim ve kararı kurtaracaktır.", "original": "", "date": "1919-06-22", "context": "Başka komutanlarla birlikte yayımladığı, İstanbul hükûmetinin görevini yapamadığını ilan eden ve Sivas'ta millî bir kongre toplanması çağrısında bulunan Amasya Genelgesi'nden. Metin Nutuk'ta yer alır.", "sourceIds": ["ataturk-05", "ataturk-01"]},
-      {"text": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.", "original": "", "date": "1921-04-01", "context": "İkinci İnönü Muharebesi'nden sonra Batı Cephesi Komutanı İsmet Paşa'ya çektiği telgraftan; metin Nutuk'ta yer alır. ('Makûs talih': kötü giden kader.)", "sourceIds": ["ataturk-05"]},
-      {"text": "Yurtta sulh, cihanda sulh.", "original": "", "date": "1931-04-20", "context": "Dış politikasının düsturu; 1931 genel seçimleri öncesinde millete yayımladığı beyannamede yer alır. ('Sulh': barış.)", "sourceIds": ["ataturk-06", "ataturk-01"]},
-      {"text": "Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız.", "original": "", "date": "1933-10-29", "context": "Cumhuriyet'in onuncu yıl dönümünde Ankara'da yaptığı Onuncu Yıl Nutku'ndan. ('Muasır medeniyet': çağdaş uygarlık.)", "sourceIds": ["ataturk-06"]}
+      {
+        "text": "Ben size taarruzu emretmiyorum, ölmeyi emrediyorum. Biz ölünceye kadar geçecek zaman zarfında yerimize başka kuvvetler ve kumandanlar kaim olabilir.",
+        "original": "",
+        "date": "1915-04-25",
+        "context": "Müttefik çıkarmasının sabahı Arıburnu'nda (Gelibolu) 57. Piyade Alayı'nın komutanlarına; Mustafa Kemal'in sözlerini sonradan kendi kaydettiği biçimiyle. ('Kaim olabilir': yerimizi alabilir.)",
+        "sourceIds": [
+          "ataturk-18",
+          "ataturk-01",
+          "ataturk-03"
+        ]
+      },
+      {
+        "text": "Milletin istiklâlini yine milletin azim ve kararı kurtaracaktır.",
+        "original": "",
+        "date": "1919-06-22",
+        "context": "Başka komutanlarla birlikte yayımladığı, İstanbul hükûmetinin görevini yapamadığını ilan eden ve Sivas'ta millî bir kongre toplanması çağrısında bulunan Amasya Genelgesi'nden. Metin Nutuk'ta yer alır.",
+        "sourceIds": [
+          "ataturk-19",
+          "ataturk-05",
+          "ataturk-01"
+        ]
+      },
+      {
+        "text": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.",
+        "original": "",
+        "date": "1921-04-01",
+        "context": "İkinci İnönü Muharebesi'nden sonra Batı Cephesi Komutanı İsmet Paşa'ya çektiği telgraftan; metin Nutuk'ta yer alır. ('Makûs talih': kötü giden kader.)",
+        "sourceIds": [
+          "ataturk-20",
+          "ataturk-05"
+        ]
+      },
+      {
+        "text": "Yurtta sulh, cihanda sulh.",
+        "original": "",
+        "date": "1931-04-20",
+        "context": "Dış politikasının düsturu; 1931 genel seçimleri öncesinde millete yayımladığı beyannamede yer alır. ('Sulh': barış.)",
+        "sourceIds": [
+          "ataturk-21",
+          "ataturk-06",
+          "ataturk-01"
+        ]
+      },
+      {
+        "text": "Millî kültürümüzü muasır medeniyet seviyesinin üstüne çıkaracağız.",
+        "original": "",
+        "date": "1933-10-29",
+        "context": "Cumhuriyet'in onuncu yıl dönümünde Ankara'da yaptığı Onuncu Yıl Nutku'ndan. ('Muasır medeniyet': çağdaş uygarlık.)",
+        "sourceIds": [
+          "ataturk-22",
+          "ataturk-06"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Atatürk İkinci Dünya Savaşı'nı önceden bildi mi?", "positions": [
-        "Yaygın anlatı: Atatürk'ün 1932'de ABD Ordusu Kurmay Başkanı General Douglas MacArthur ile yaptığı bir konuşmada, Almanya'nın 1940 dolaylarında yeni bir savaş başlatacağını ve bu savaşın asıl galibinin Sovyetler Birliği olacağını ayrıntılarıyla önceden haber verdiği söylenir. Metin Türkiye'de kitaplarda, televizyonda ve sayısız internet sitesinde tekrarlanır.",
-        "Belgeler: MacArthur Eylül 1932'de gerçekten Türkiye'yi ziyaret etti ve Atatürk'le görüştü; ama 1932 tarihli hiçbir kaynakta bu kehanet yer almaz. Metin ilk kez 1951'de, Atatürk'ün ölümünden on iki yılı aşkın bir süre sonra ve Soğuk Savaş'ın en sert döneminde ortaya çıktı: Cumhuriyet gazetesi metni 8 Kasım 1951'de, aslında Münih'te basıldığı anlaşılan göçmen dergisi The Caucasus'a (Kafkasya) dayandırarak yayımladı. Tarihçi Cüneyt Akalın metni bir Soğuk Savaş uydurması olarak niteler; Şükrü Hanioğlu da görüşmenin resmî tutanağına göre Atatürk'ün önümüzdeki on yıl içinde bir dünya savaşı çıkmasını neredeyse imkânsız gördüğünü kaydeder. Bu anlatı dönemin kayıtlarıyla desteklenmemektedir.",
-        "Belgelenen şey kehanet değil, temkindir: Atatürk 1934'ten itibaren faşist İtalya'yı ve Nazi Almanyası'nı artan bir kaygıyla izledi, Balkanlar'da ve Orta Doğu'da savunmaya dönük anlaşmalar kurdu, Montrö'de Boğazların denetimini geri aldı ve İngiltere ile Fransa'ya yaklaştı."
-      ]},
-      {"question": "Modernleştirici mi, otokrat mı?", "positions": [
-        "Hayranları ve Lord Kinross ile daha dengeli bir biçimde Andrew Mango gibi biyografi yazarları, onun bir imparatorluğun yıkıntıları üzerinde laik bir ulus devlet kurduğunu, kadınlara medeni ve siyasi haklar tanıdığını, yeni alfabeyle okuryazarlığı yaydığını ve ülkeyi komşularıyla barış içinde tuttuğunu vurgular.",
-        "Eleştirmenler ve Erik-Jan Zürcher gibi tarihçiler ise devrimlerin, muhalefeti yasaklayan, İstiklal Mahkemelerini muhaliflerine karşı kullanan ve Kürt isyanlarını, özellikle 1937–38'de Dersim'de, büyük bir şiddetle bastıran tek parti rejimi tarafından yukarıdan dayatıldığını hatırlatır.",
-        "Şükrü Hanioğlu'na göre iki kamp da çoğu zaman aynı deha efsanesini paylaşır: Atatürk kendi zamanının insanıydı; fikirleri geç Osmanlı bilimciliğinden ve Türk milliyetçiliğinden geliyordu ve ancak bu bağlamda anlaşılabilir."
-      ]}
+      {
+        "question": "Atatürk İkinci Dünya Savaşı'nı önceden bildi mi?",
+        "positions": [
+          "Yaygın anlatı: Atatürk'ün 1932'de ABD Ordusu Kurmay Başkanı General Douglas MacArthur ile yaptığı bir konuşmada, Almanya'nın 1940 dolaylarında yeni bir savaş başlatacağını ve bu savaşın asıl galibinin Sovyetler Birliği olacağını ayrıntılarıyla önceden haber verdiği söylenir. Metin Türkiye'de kitaplarda, televizyonda ve sayısız internet sitesinde tekrarlanır.",
+          "Belgeler: MacArthur Eylül 1932'de gerçekten Türkiye'yi ziyaret etti ve Atatürk'le görüştü; ama 1932 tarihli hiçbir kaynakta bu kehanet yer almaz. Metin ilk kez 1951'de, Atatürk'ün ölümünden on iki yılı aşkın bir süre sonra ve Soğuk Savaş'ın en sert döneminde ortaya çıktı: Cumhuriyet gazetesi metni 8 Kasım 1951'de, aslında Münih'te basıldığı anlaşılan göçmen dergisi The Caucasus'a (Kafkasya) dayandırarak yayımladı. Tarihçi Cüneyt Akalın metni bir Soğuk Savaş uydurması olarak niteler; Şükrü Hanioğlu da görüşmenin resmî tutanağına göre Atatürk'ün önümüzdeki on yıl içinde bir dünya savaşı çıkmasını neredeyse imkânsız gördüğünü kaydeder. Bu anlatı dönemin kayıtlarıyla desteklenmemektedir.",
+          "Belgelenen şey kehanet değil, temkindir: Atatürk 1934'ten itibaren faşist İtalya'yı ve Nazi Almanyası'nı artan bir kaygıyla izledi, Balkanlar'da ve Orta Doğu'da savunmaya dönük anlaşmalar kurdu, Montrö'de Boğazların denetimini geri aldı ve İngiltere ile Fransa'ya yaklaştı."
+        ]
+      },
+      {
+        "question": "Modernleştirici mi, otokrat mı?",
+        "positions": [
+          "Hayranları ve Lord Kinross ile daha dengeli bir biçimde Andrew Mango gibi biyografi yazarları, onun bir imparatorluğun yıkıntıları üzerinde laik bir ulus devlet kurduğunu, kadınlara medeni ve siyasi haklar tanıdığını, yeni alfabeyle okuryazarlığı yaydığını ve ülkeyi komşularıyla barış içinde tuttuğunu vurgular.",
+          "Eleştirmenler ve Erik-Jan Zürcher gibi tarihçiler ise devrimlerin, muhalefeti yasaklayan, İstiklal Mahkemelerini muhaliflerine karşı kullanan ve Kürt isyanlarını, özellikle 1937–38'de Dersim'de, büyük bir şiddetle bastıran tek parti rejimi tarafından yukarıdan dayatıldığını hatırlatır.",
+          "Şükrü Hanioğlu'na göre iki kamp da çoğu zaman aynı deha efsanesini paylaşır: Atatürk kendi zamanının insanıydı; fikirleri geç Osmanlı bilimciliğinden ve Türk milliyetçiliğinden geliyordu ve ancak bu bağlamda anlaşılabilir."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Andrew Mango", "work": "Atatürk (1999)", "point": "Mango'nun ayrıntılı biyografisi Atatürk'ü geç Osmanlı'nın modernleşmeci seçkinlerinin bir ürünü olarak sunar: gerçekçi, pragmatik ve çoğu zaman acımasız; en büyük gücü yalnızca ulaşılabilir olanı denemek olan bir devlet adamı. Otoriter yöntemleri ve ömrünü kısaltan kişisel alışkanlıkları konusunda açık sözlüdür."},
-      {"historian": "M. Şükrü Hanioğlu", "work": "Atatürk: An Intellectual Biography (2011)", "point": "Hanioğlu, Atatürk'ün fikirlerini geç Osmanlı bilimciliğine — toplumu dinin değil bilimin yönetmesi gerektiği inancına — ve Türk milliyetçiliğine dayandırır; ünlü MacArthur 'kehaneti' de dahil olmak üzere Atatürk efsanesinin ne kadarının sonradan uydurulmuş anlatılara dayandığını gösterir."},
-      {"historian": "Lord Kinross", "work": "Atatürk: The Rebirth of a Nation (1964)", "point": "Kinross, İngilizcedeki ilk büyük Atatürk biyografisini yazdı: bir milleti yeniden kuran bir askerin canlı ve hayranlık dolu hikâyesi. Kısmen Atatürk'ü tanımış kişilerle yapılan görüşmelere dayanan kitap hâlâ zevkle okunur, ama sonraki araştırmalar romantik üslubunu ve pek çok ayrıntısını düzeltmiştir."},
-      {"historian": "İlber Ortaylı", "work": "Gazi Mustafa Kemal Atatürk (2018)", "point": "Türkiye'nin en tanınmış tarihçilerinden birinin geniş okur kitlesi için yazdığı bu biyografi, Mustafa Kemal'i Osmanlı Selanik'inden ve askerî okullardan savaşlara ve Cumhuriyet'e kadar izler; onu, sonradan dönüştüreceği geç Osmanlı dünyasının yetiştirdiği bir insan olarak sunar."}
+      {
+        "historian": "Andrew Mango",
+        "work": "Atatürk (1999)",
+        "point": "Mango'nun ayrıntılı biyografisi Atatürk'ü geç Osmanlı'nın modernleşmeci seçkinlerinin bir ürünü olarak sunar: gerçekçi, pragmatik ve çoğu zaman acımasız; en büyük gücü yalnızca ulaşılabilir olanı denemek olan bir devlet adamı. Otoriter yöntemleri ve ömrünü kısaltan kişisel alışkanlıkları konusunda açık sözlüdür."
+      },
+      {
+        "historian": "M. Şükrü Hanioğlu",
+        "work": "Atatürk: An Intellectual Biography (2011)",
+        "point": "Hanioğlu, Atatürk'ün fikirlerini geç Osmanlı bilimciliğine — toplumu dinin değil bilimin yönetmesi gerektiği inancına — ve Türk milliyetçiliğine dayandırır; ünlü MacArthur 'kehaneti' de dahil olmak üzere Atatürk efsanesinin ne kadarının sonradan uydurulmuş anlatılara dayandığını gösterir."
+      },
+      {
+        "historian": "Lord Kinross",
+        "work": "Atatürk: The Rebirth of a Nation (1964)",
+        "point": "Kinross, İngilizcedeki ilk büyük Atatürk biyografisini yazdı: bir milleti yeniden kuran bir askerin canlı ve hayranlık dolu hikâyesi. Kısmen Atatürk'ü tanımış kişilerle yapılan görüşmelere dayanan kitap hâlâ zevkle okunur, ama sonraki araştırmalar romantik üslubunu ve pek çok ayrıntısını düzeltmiştir."
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Gazi Mustafa Kemal Atatürk (2018)",
+        "point": "Türkiye'nin en tanınmış tarihçilerinden birinin geniş okur kitlesi için yazdığı bu biyografi, Mustafa Kemal'i Osmanlı Selanik'inden ve askerî okullardan savaşlara ve Cumhuriyet'e kadar izler; onu, sonradan dönüştüreceği geç Osmanlı dünyasının yetiştirdiği bir insan olarak sunar."
+      }
     ],
     "legacy": [
       "Türkiye'de Atatürk kelimenin tam anlamıyla kurucu babadır. Portresi dairelerde ve sınıflarda asılıdır; anıt mezarı Anıtkabir bir ziyaret yeridir; her yıl 10 Kasım'da saat 09.05'te sirenler çalar ve ülke bir an durur. 1951'de çıkarılan bir kanun hatırasına hakaret etmeyi suç sayar. Kemalizm adı verilen ilkeleri Cumhuriyet'in resmî temeli olmayı sürdürür; ama İslamcı ve muhafazakâr politikacılar, pek çok Kürt ve başkaları mirasının bazı yönlerine itiraz etmiştir. 'Atatürk'ün yolu'nun ne anlama geldiği neredeyse her siyasi tartışmada yeniden tartışılır.",
