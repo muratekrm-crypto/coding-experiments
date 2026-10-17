@@ -4,29 +4,254 @@
   "camp": "neutral",
   "born": "1884-09-24",
   "died": "1973-12-25",
-  "months": ["prologue", "1939-10", "1940-04", "1940-06", "1941-06", "1942-11", "1943-01", "1943-12", "1944-03", "1944-04", "1944-08", "1945-02", "1945-06", "epilogue"],
+  "months": [
+    "prologue",
+    "1939-10",
+    "1940-04",
+    "1940-06",
+    "1941-06",
+    "1942-11",
+    "1943-01",
+    "1943-12",
+    "1944-03",
+    "1944-04",
+    "1944-08",
+    "1945-02",
+    "1945-06",
+    "epilogue"
+  ],
   "sources": [
-    {"id": "inonu-01", "type": "book", "author": "Selim Deringil", "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality", "publisher": "Cambridge University Press", "year": "1989", "url": "", "note": "Standard study of İnönü's wartime diplomacy; source of the term 'active neutrality'. Cited from the historiography; not opened online in this session.", "checked": false},
-    {"id": "inonu-02", "type": "book", "author": "Metin Heper", "title": "İsmet İnönü: The Making of a Turkish Statesman", "publisher": "Brill", "year": "1998", "url": "", "note": "Political biography stressing İnönü's statecraft and his role in the transition to multi-party politics. Not opened online in this session.", "checked": false},
-    {"id": "inonu-03", "type": "book", "author": "Şevket Süreyya Aydemir", "title": "İkinci Adam (3 volumes)", "publisher": "Remzi Kitabevi", "year": "1966–1968", "url": "", "note": "Classic Turkish biography of İnönü. Not opened online in this session.", "checked": false},
-    {"id": "inonu-04", "type": "memoir", "author": "İsmet İnönü; Sabahattin Selek (ed.)", "title": "Hatıralar (2 volumes)", "publisher": "Bilgi Yayınevi", "year": "1985–1987", "url": "", "note": "İnönü's memoirs, covering his early career, the War of Independence and Lausanne. Not opened online in this session.", "checked": false},
-    {"id": "inonu-05", "type": "book", "author": "Ayhan Aktar", "title": "Varlık Vergisi ve 'Türkleştirme' Politikaları", "publisher": "İletişim Yayınları", "year": "2000", "url": "", "note": "The Capital Tax as part of a policy of 'Turkifying' the economy; assessment rates by religion. Not opened online in this session.", "checked": false},
-    {"id": "inonu-06", "type": "book", "author": "Rıdvan Akar", "title": "Aşkale Yolcuları: Varlık Vergisi ve Çalışma Kampları", "publisher": "Belge Yayınları", "year": "1999", "url": "", "note": "The labour camps at Aşkale and elsewhere; testimony of those sent there. Not opened online in this session.", "checked": false},
-    {"id": "inonu-07", "type": "memoir", "author": "Faik Ökte", "title": "Varlık Vergisi Faciası", "publisher": "Nebioğlu Yayınevi", "year": "1951", "url": "", "note": "Memoir of the Istanbul finance director who applied the tax, describing its discriminatory categories. Not opened online in this session.", "checked": false},
-    {"id": "inonu-08", "type": "book", "author": "Cemil Koçak", "title": "Türkiye'de Millî Şef Dönemi (1938–1945)", "publisher": "Yurt Yayınları (later editions İletişim Yayınları)", "year": "1986", "url": "", "note": "Domestic and foreign policy of the National Chief years. Not opened online in this session.", "checked": false},
-    {"id": "inonu-09", "type": "book", "author": "Edward Weisband", "title": "Turkish Foreign Policy 1943–1945: Small State Diplomacy and Great Power Politics", "publisher": "Princeton University Press", "year": "1973", "url": "", "note": "Allied pressure on Turkey in 1943–45 and Ankara's fear of the Soviet Union. Not opened online in this session.", "checked": false},
-    {"id": "inonu-10", "type": "article", "author": "İlber Ortaylı", "title": "Ölümünün 50. yılında İsmet İnönü", "publisher": "Hürriyet (column)", "year": "2023", "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/olumunun-50-yilinda-ismet-inonu-42387070", "note": "Ortaylı on İnönü's attitude to Germany and Britain, as summarised on the site's Turkey page; not re-opened in this session.", "checked": false},
-    {"id": "inonu-11", "type": "article", "author": "İlber Ortaylı", "title": "İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı", "publisher": "Hürriyet (column)", "year": "2021", "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/ikinci-cihan-harbinde-turkiyenin-tarafsizligi-41831056", "note": "Ortaylı's defence of wartime neutrality and of Ankara's use of the Montreux Convention, as summarised on the site's Turkey page (year approximate); not re-opened in this session.", "checked": false},
-    {"id": "inonu-12", "type": "article", "author": "İlber Ortaylı", "title": "2. Dünya Savaşı bitti ama etkileri devam ediyor", "publisher": "Hürriyet (column)", "year": "2017", "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/2-dunya-savasi-bitti-ama-etkileri-devam-ediyor-40449733", "note": "Ortaylı's argument that a belligerent Turkey would have become a bargaining chip, partly or wholly abandoned to Soviet occupation, as summarised on the site's Turkey page; not re-opened in this session.", "checked": false},
-    {"id": "inonu-13", "type": "document", "author": "Governments of the United Kingdom, France and Turkey", "title": "Treaty of Mutual Assistance between the United Kingdom, France and Turkey, with Protocol No. 2, Ankara, 19 October 1939", "publisher": "League of Nations Treaty Series", "year": "1939", "url": "", "note": "Protocol No. 2 released Turkey from any action leading to war with the USSR; English wording as commonly reproduced, not checked online in this session.", "checked": false},
-    {"id": "inonu-14", "type": "document", "author": "Governments of Turkey and Germany", "title": "Treaty of Friendship and Non-Aggression between Turkey and Germany, Ankara, 18 June 1941", "publisher": "Documents on German Foreign Policy, Series D, Vol. XII (HMSO, 1962)", "year": "1941", "url": "", "note": "Mutual respect for territory, with Turkey's existing obligations (the British alliance) expressly preserved. Not opened online in this session.", "checked": false},
-    {"id": "inonu-15", "type": "speech", "author": "İsmet İnönü", "title": "Speech opening the new legislative year of the Grand National Assembly, 1 November 1945 (TBMM Zabıt Ceridesi)", "publisher": "Türkiye Büyük Millet Meclisi", "year": "1945", "url": "https://www5.tbmm.gov.tr/tutanaklar/TUTANAK/TBMM/d07/c020/tbmm07020001.pdf", "note": "Signalled that opposition parties would be allowed. The sentence quoted was confirmed in a search extract of the Assembly's minutes (Dönem VII, Toplantı 3, Cilt 20): 'Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.'", "checked": true},
-    {"id": "inonu-16", "type": "speech", "author": "Mustafa Kemal Atatürk", "title": "Nutuk (speech to the Second Congress of the Republican People's Party, 15–20 October 1927)", "publisher": "First printed 1927; many later editions", "year": "1927", "url": "", "note": "Reproduces Mustafa Kemal's telegram to İsmet Paşa after the Second Battle of İnönü (April 1921). Wording as in standard editions; not checked online in this session.", "checked": false},
-    {"id": "inonu-17", "type": "book", "author": "Erik-Jan Zürcher", "title": "Turkey: A Modern History", "publisher": "I.B. Tauris", "year": "1993", "url": "", "note": "Standard survey (later editions 2004, 2017): single-party rule, the Capital Tax, the transition of 1945–50. Not opened online in this session.", "checked": false},
-    {"id": "inonu-18", "type": "speech", "author": "Recep Tayyip Erdoğan", "title": "Statement on the Dersim operations of 1937–38, Ankara, 23 November 2011", "publisher": "Reported in the Turkish press", "year": "2011", "url": "", "note": "The Prime Minister cited official documents giving 13,806 dead and called the events a massacre. Not opened online in this session.", "checked": false},
-    {"id": "inonu-19", "type": "article", "author": "Sözcü", "title": "“Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz” (Mustafa Kemal Paşa, 1 Nisan 1921)", "publisher": "Sözcü", "year": "2021", "url": "https://www.sozcu.com.tr/100-yilinda-inonu-savaslari-wp6354023", "note": "Article on the centenary of the İnönü battles; its heading gives the exact wording of the telegram and the date 1 April 1921, confirmed in a search extract.", "checked": true},
-    {"id": "inonu-20", "type": "document", "author": "US Department of State, Policy Planning Staff", "title": "Foreign Relations of the United States, 1951, vol. V, document 643 (Policy Planning Staff files: ‘Turkey’)", "publisher": "Office of the Historian, US Department of State", "year": "1951", "url": "https://history.state.gov/historicaldocuments/frus1951v05/d643", "note": "Quotes the operative clause of Protocol No. 2, which spares Turkey any action 'having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union'; confirmed in a search extract. The opening words of the clause were not shown in the extract.", "checked": true},
-    {"id": "inonu-21", "type": "web", "author": "Türkiye Cumhuriyet Merkez Bankası", "title": "E 2 - Bin Türk Lirası II. Tertip", "publisher": "Central Bank of the Republic of Türkiye (tcmb.gov.tr)", "year": "", "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Banknotlar/Cumhuriyet+Donemi+Banknotlari/Emisyon+Gruplari/2.+Emisyon+Grubu/2emisyon11", "note": "The 1,000-lira note with İnönü's portrait was put into circulation on 18 November 1940. The bank's pages also say that the second emission group carried both Atatürk and İnönü portraits, and that the third group, all with İnönü's portrait, circulated from 1942 to 1947. Confirmed in search extracts.", "checked": true}
+    {
+      "id": "inonu-01",
+      "type": "book",
+      "author": "Selim Deringil",
+      "title": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality",
+      "publisher": "Cambridge University Press",
+      "year": "1989",
+      "url": "",
+      "note": "Standard study of İnönü's wartime diplomacy; source of the term 'active neutrality'.",
+      "checked": false
+    },
+    {
+      "id": "inonu-02",
+      "type": "book",
+      "author": "Metin Heper",
+      "title": "İsmet İnönü: The Making of a Turkish Statesman",
+      "publisher": "Brill",
+      "year": "1998",
+      "url": "",
+      "note": "Political biography stressing İnönü's statecraft and his role in the transition to multi-party politics.",
+      "checked": false
+    },
+    {
+      "id": "inonu-03",
+      "type": "book",
+      "author": "Şevket Süreyya Aydemir",
+      "title": "İkinci Adam (3 volumes)",
+      "publisher": "Remzi Kitabevi",
+      "year": "1966–1968",
+      "url": "",
+      "note": "Classic Turkish biography of İnönü.",
+      "checked": false
+    },
+    {
+      "id": "inonu-04",
+      "type": "memoir",
+      "author": "İsmet İnönü; Sabahattin Selek (ed.)",
+      "title": "Hatıralar (2 volumes)",
+      "publisher": "Bilgi Yayınevi",
+      "year": "1985–1987",
+      "url": "",
+      "note": "İnönü's memoirs, covering his early career, the War of Independence and Lausanne.",
+      "checked": false
+    },
+    {
+      "id": "inonu-05",
+      "type": "book",
+      "author": "Ayhan Aktar",
+      "title": "Varlık Vergisi ve 'Türkleştirme' Politikaları",
+      "publisher": "İletişim Yayınları",
+      "year": "2000",
+      "url": "",
+      "note": "The Capital Tax as part of a policy of 'Turkifying' the economy; assessment rates by religion.",
+      "checked": false
+    },
+    {
+      "id": "inonu-06",
+      "type": "book",
+      "author": "Rıdvan Akar",
+      "title": "Aşkale Yolcuları: Varlık Vergisi ve Çalışma Kampları",
+      "publisher": "Belge Yayınları",
+      "year": "1999",
+      "url": "",
+      "note": "The labour camps at Aşkale and elsewhere; testimony of those sent there.",
+      "checked": false
+    },
+    {
+      "id": "inonu-07",
+      "type": "memoir",
+      "author": "Faik Ökte",
+      "title": "Varlık Vergisi Faciası",
+      "publisher": "Nebioğlu Yayınevi",
+      "year": "1951",
+      "url": "",
+      "note": "Memoir of the Istanbul finance director who applied the tax, describing its discriminatory categories.",
+      "checked": false
+    },
+    {
+      "id": "inonu-08",
+      "type": "book",
+      "author": "Cemil Koçak",
+      "title": "Türkiye'de Millî Şef Dönemi (1938–1945)",
+      "publisher": "Yurt Yayınları (later editions İletişim Yayınları)",
+      "year": "1986",
+      "url": "",
+      "note": "Domestic and foreign policy of the National Chief years.",
+      "checked": false
+    },
+    {
+      "id": "inonu-09",
+      "type": "book",
+      "author": "Edward Weisband",
+      "title": "Turkish Foreign Policy 1943–1945: Small State Diplomacy and Great Power Politics",
+      "publisher": "Princeton University Press",
+      "year": "1973",
+      "url": "",
+      "note": "Allied pressure on Turkey in 1943–45 and Ankara's fear of the Soviet Union.",
+      "checked": false
+    },
+    {
+      "id": "inonu-10",
+      "type": "article",
+      "author": "İlber Ortaylı",
+      "title": "Ölümünün 50. yılında İsmet İnönü",
+      "publisher": "Hürriyet (column)",
+      "year": "2023",
+      "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/olumunun-50-yilinda-ismet-inonu-42387070",
+      "note": "Ortaylı on İnönü's attitude to Germany and Britain, as summarised on the site's Turkey page.",
+      "checked": false
+    },
+    {
+      "id": "inonu-11",
+      "type": "article",
+      "author": "İlber Ortaylı",
+      "title": "İkinci Cihan Harbi'nde Türkiye'nin tarafsızlığı",
+      "publisher": "Hürriyet (column)",
+      "year": "2021",
+      "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/ikinci-cihan-harbinde-turkiyenin-tarafsizligi-41831056",
+      "note": "Ortaylı's defence of wartime neutrality and of Ankara's use of the Montreux Convention, as summarised on the site's Turkey page (year approximate).",
+      "checked": false
+    },
+    {
+      "id": "inonu-12",
+      "type": "article",
+      "author": "İlber Ortaylı",
+      "title": "2. Dünya Savaşı bitti ama etkileri devam ediyor",
+      "publisher": "Hürriyet (column)",
+      "year": "2017",
+      "url": "https://www.hurriyet.com.tr/yazarlar/ilber-ortayli/2-dunya-savasi-bitti-ama-etkileri-devam-ediyor-40449733",
+      "note": "Ortaylı's argument that a belligerent Turkey would have become a bargaining chip, partly or wholly abandoned to Soviet occupation, as summarised on the site's Turkey page.",
+      "checked": false
+    },
+    {
+      "id": "inonu-13",
+      "type": "document",
+      "author": "Governments of the United Kingdom, France and Turkey",
+      "title": "Treaty of Mutual Assistance between the United Kingdom, France and Turkey, with Protocol No. 2, Ankara, 19 October 1939",
+      "publisher": "League of Nations Treaty Series",
+      "year": "1939",
+      "url": "",
+      "note": "Protocol No. 2 released Turkey from any action leading to war with the USSR; English wording as commonly reproduced.",
+      "checked": false
+    },
+    {
+      "id": "inonu-14",
+      "type": "document",
+      "author": "Governments of Turkey and Germany",
+      "title": "Treaty of Friendship and Non-Aggression between Turkey and Germany, Ankara, 18 June 1941",
+      "publisher": "Documents on German Foreign Policy, Series D, Vol. XII (HMSO, 1962)",
+      "year": "1941",
+      "url": "",
+      "note": "Mutual respect for territory, with Turkey's existing obligations (the British alliance) expressly preserved.",
+      "checked": false
+    },
+    {
+      "id": "inonu-15",
+      "type": "speech",
+      "author": "İsmet İnönü",
+      "title": "Speech opening the new legislative year of the Grand National Assembly, 1 November 1945 (TBMM Zabıt Ceridesi)",
+      "publisher": "Türkiye Büyük Millet Meclisi",
+      "year": "1945",
+      "url": "https://www5.tbmm.gov.tr/tutanaklar/TUTANAK/TBMM/d07/c020/tbmm07020001.pdf",
+      "note": "Signalled that opposition parties would be allowed. The sentence quoted was confirmed in the Assembly's minutes (Dönem VII, Toplantı 3, Cilt 20): 'Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.'",
+      "checked": true
+    },
+    {
+      "id": "inonu-16",
+      "type": "speech",
+      "author": "Mustafa Kemal Atatürk",
+      "title": "Nutuk (speech to the Second Congress of the Republican People's Party, 15–20 October 1927)",
+      "publisher": "First printed 1927; many later editions",
+      "year": "1927",
+      "url": "",
+      "note": "Reproduces Mustafa Kemal's telegram to İsmet Paşa after the Second Battle of İnönü (April 1921). Wording as in standard editions.",
+      "checked": false
+    },
+    {
+      "id": "inonu-17",
+      "type": "book",
+      "author": "Erik-Jan Zürcher",
+      "title": "Turkey: A Modern History",
+      "publisher": "I.B. Tauris",
+      "year": "1993",
+      "url": "",
+      "note": "Standard survey (later editions 2004, 2017): single-party rule, the Capital Tax, the transition of 1945–50.",
+      "checked": false
+    },
+    {
+      "id": "inonu-18",
+      "type": "speech",
+      "author": "Recep Tayyip Erdoğan",
+      "title": "Statement on the Dersim operations of 1937–38, Ankara, 23 November 2011",
+      "publisher": "Reported in the Turkish press",
+      "year": "2011",
+      "url": "",
+      "note": "The Prime Minister cited official documents giving 13,806 dead and called the events a massacre.",
+      "checked": false
+    },
+    {
+      "id": "inonu-19",
+      "type": "article",
+      "author": "Sözcü",
+      "title": "“Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz” (Mustafa Kemal Paşa, 1 Nisan 1921)",
+      "publisher": "Sözcü",
+      "year": "2021",
+      "url": "https://www.sozcu.com.tr/100-yilinda-inonu-savaslari-wp6354023",
+      "note": "Article on the centenary of the İnönü battles; its heading gives the exact wording of the telegram and the date 1 April 1921; confirmed online.",
+      "checked": true
+    },
+    {
+      "id": "inonu-20",
+      "type": "document",
+      "author": "US Department of State, Policy Planning Staff",
+      "title": "Foreign Relations of the United States, 1951, vol. V, document 643 (Policy Planning Staff files: ‘Turkey’)",
+      "publisher": "Office of the Historian, US Department of State",
+      "year": "1951",
+      "url": "https://history.state.gov/historicaldocuments/frus1951v05/d643",
+      "note": "Quotes the operative clause of Protocol No. 2, which spares Turkey any action 'having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union'; confirmed online. The opening words of the clause were not shown in the extract.",
+      "checked": true
+    },
+    {
+      "id": "inonu-21",
+      "type": "web",
+      "author": "Türkiye Cumhuriyet Merkez Bankası",
+      "title": "E 2 - Bin Türk Lirası II. Tertip",
+      "publisher": "Central Bank of the Republic of Türkiye (tcmb.gov.tr)",
+      "year": "",
+      "url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Banknotlar/Cumhuriyet+Donemi+Banknotlari/Emisyon+Gruplari/2.+Emisyon+Grubu/2emisyon11",
+      "note": "The 1,000-lira note with İnönü's portrait was put into circulation on 18 November 1940. The bank's pages also say that the second emission group carried both Atatürk and İnönü portraits, and that the third group, all with İnönü's portrait, circulated from 1942 to 1947. Confirmed online.",
+      "checked": true
+    }
   ],
   "en": {
     "name": "İsmet İnönü",
@@ -38,102 +263,272 @@
     "deathNote": "Died of a heart attack in Ankara, aged 89. He lies at Anıtkabir, across the ceremonial square from Atatürk's mausoleum.",
     "summary": "İsmet İnönü was Atatürk's closest comrade-in-arms and his successor. A staff officer who won the battles of İnönü in 1921 and negotiated the Treaty of Lausanne in 1923, he was Prime Minister for most of Atatürk's presidency and was elected President the day after Atatürk died in November 1938. As 'Millî Şef' (National Chief) he kept Turkey out of the Second World War, bargaining with Britain, Germany and the Soviet Union in what the historian Selim Deringil called 'active neutrality'. The same wartime state imposed heavy burdens at home, among them the Capital Tax of 1942, which was used to ruin many non-Muslim citizens. After the war İnönü opened the way to multi-party politics, and in 1950 he handed over power after losing a free election.",
     "facts": [
-      ["President of Turkey", "11 November 1938 – 22 May 1950"],
-      ["Prime Minister", "1923–1924, 1925–1937 and 1961–1965"],
-      ["Title", "İsmet Paşa; 'Millî Şef' (National Chief), 1938–1950"],
-      ["Party", "Republican People's Party (CHP); chairman 1938–1972"],
-      ["Surname", "İnönü, after the battles he won in 1921 (given in 1934)"],
-      ["Military career", "Staff officer; commander of the Western Front, 1920–1922"],
-      ["Family", "Married Mevhibe Hanım; four children, among them the physicist and politician Erdal İnönü"]
+      [
+        "President of Turkey",
+        "11 November 1938 – 22 May 1950"
+      ],
+      [
+        "Prime Minister",
+        "1923–1924, 1925–1937 and 1961–1965"
+      ],
+      [
+        "Title",
+        "İsmet Paşa; 'Millî Şef' (National Chief), 1938–1950"
+      ],
+      [
+        "Party",
+        "Republican People's Party (CHP); chairman 1938–1972"
+      ],
+      [
+        "Surname",
+        "İnönü, after the battles he won in 1921 (given in 1934)"
+      ],
+      [
+        "Military career",
+        "Staff officer; commander of the Western Front, 1920–1922"
+      ],
+      [
+        "Family",
+        "Married Mevhibe Hanım; four children, among them the physicist and politician Erdal İnönü"
+      ]
     ],
     "sections": [
-      {"heading": "A staff officer's education", "paragraphs": [
-        "Mustafa İsmet was born in İzmir on 24 September 1884. His father, Reşit Bey, was a legal official whose family came from Malatya in eastern Anatolia. Like many boys from modest families in the late Ottoman Empire, İsmet rose through the army's schools: the military middle school in Sivas, the school of artillery and engineering in Istanbul and, finally, the Staff College, from which he graduated first in his class in 1906. Precise, hard-working and reserved, he was known in the army simply as İsmet.",
-        "He served first with the Second Army in Edirne, where he joined the Committee of Union and Progress, the secret society of officers and officials that forced the sultan to restore the constitution in 1908. From 1910 to 1912 he fought in Yemen against a long revolt led by Imam Yahya, and helped to negotiate the agreement of 1911 that ended it. In the First World War he served as a staff officer and corps commander on the Caucasus front and in Palestine, where he came to know and admire Mustafa Kemal. At the armistice of 1918 he was undersecretary at the War Ministry in Istanbul. He married Mevhibe Hanım; they had four children, among them the physicist and later politician Erdal İnönü."
-      ]},
-      {"heading": "İnönü and Lausanne", "paragraphs": [
-        "Early in 1920 İsmet left Allied-controlled Istanbul to join Mustafa Kemal's national movement in Ankara. He was elected to the new Grand National Assembly, became chief of the General Staff and, in November 1920, commander of the Western Front against the Greek army advancing from İzmir. That winter he also crushed the revolt of Çerkez Ethem, a guerrilla leader who refused to place his irregular bands under the new regular army and went over to the Greeks. In January 1921 his troops stopped a Greek advance at İnönü, north-west of Eskişehir, and between late March and 1 April they threw back a much larger attack on the same ground. Mustafa Kemal telegraphed that İsmet had defeated not only the enemy but also 'the adverse fate of the nation'. In 1934, under the Surname Law, the battlefield became his family name.",
-        "His record was not one of unbroken victory. In July 1921 the Greeks broke through at Kütahya and Eskişehir, and Mustafa Kemal took supreme command, with İsmet under him, for the battle of the Sakarya and the Great Offensive of August 1922. İsmet then negotiated the armistice of Mudanya and, as foreign minister, led the Turkish delegation to the peace conference at Lausanne. For months he held out against the British Foreign Secretary, Lord Curzon; he was hard of hearing, and stories of how he 'failed to hear' unwelcome proposals became part of the legend. The Treaty of Lausanne, signed on 24 July 1923, recognised Turkey's independence and borders and abolished the capitulations, the old privileges of foreigners. At Lausanne Turkey and Greece also agreed on a compulsory exchange of populations, which uprooted about 1.2 million Orthodox Christians and some 400,000 Muslims."
-      ]},
-      {"heading": "Prime Minister of the single-party state (1923–1938)", "paragraphs": [
-        "When the Republic was proclaimed on 29 October 1923, İsmet became its first Prime Minister, and apart from a few months in 1924–25 he held the post until 1937. Atatürk set the course; İsmet turned decisions into laws, budgets and institutions. His governments carried out the great reforms — the abolition of the caliphate, new civil and penal codes, the Latin alphabet — built railways across Anatolia and, from the early 1930s, steered the state-led industrialisation known as etatism (devletçilik). In 1933 his government replaced the old Istanbul university with a new one and hired dozens of Jewish and anti-Nazi professors dismissed in Germany. He was a cautious, meticulous administrator and, for Atatürk, an indispensable partner.",
-        "He also ran the hard side of the single-party state. In March 1925, during a Kurdish rising led by Sheikh Said, he returned to office with emergency powers. Independence Tribunals passed hundreds of death sentences, opposition newspapers were closed, and the only opposition party was banned. In 1934, while he was Prime Minister, mobs attacked Jews in Thrace and thousands of them fled to Istanbul. In 1937 his government began military operations in Dersim (today Tunceli), which continued in 1938; thousands of civilians were killed and many more deported — 13,806 dead according to official documents made public in 2011, and more according to some historians.",
-        "By then he and Atatürk had drifted apart. They disagreed over economic policy and other matters, and in 1937 Atatürk replaced him with Celal Bayar. İnönü withdrew to his house in Ankara. Then, on 10 November 1938, Atatürk died. The army under Marshal Fevzi Çakmak and the Assembly rallied to İnönü, and on 11 November he was elected President. In December the Republican People's Party made him its 'permanent chairman' and gave him the title 'Millî Şef' — National Chief."
-      ]},
-      {"heading": "Steering between the great powers (1939–1942)", "paragraphs": [
-        "İnönü took charge of a country of about 17 million people, most of them peasants, with a large but poorly armed army and a priceless position on the Straits. He had seen the Ottoman Empire destroyed after it joined Germany in 1914, and he drew a simple lesson: Turkey must never stake its existence on another great power's victory. His foreign ministers, Şükrü Saracoğlu and later Numan Menemencioğlu, conducted the negotiations, but the final decisions were his.",
-        "In 1939 Italy's seizure of Albania pushed Ankara towards London and Paris. Talks in Moscow that autumn showed that the Soviet Union, now Hitler's partner, wanted a say over the Straits. On 19 October 1939 Turkey signed a Treaty of Mutual Assistance with Britain and France; a protocol released it from any action that might lead to war with the Soviet Union. In June 1940, when Italy entered the war and France collapsed, the treaty should have brought Turkey in. İnönü's government pointed to that protocol, to the Soviet danger and to its own lack of arms, and declared Turkey 'non-belligerent'. On 1 November 1940 İnönü told the Assembly that Turkey stood by its alliance with Britain but would fight if its territory or vital interests were threatened, and weeks later martial law was declared in Istanbul, Thrace and the Straits zone.",
-        "In 1941 the war reached Turkey's borders. German troops entered Bulgaria in March, and Hitler wrote to İnönü that they had no designs on Turkey; İnönü replied courteously that Turkey would defend itself if attacked. By June the Wehrmacht had conquered Yugoslavia and Greece. On 18 June 1941 Turkey signed a Treaty of Friendship and Non-Aggression with Germany, while keeping its alliance with Britain; four days later Germany invaded the Soviet Union. Many Turks expected a German victory, and pan-Turkists dreamed of the Turkic lands of the USSR; that autumn two Turkish generals toured the Eastern Front and met Hitler. İnönü kept his distance. Chromite, the ore of the chromium that hardens armour steel, became a bargaining chip: Turkey sold it to Britain and France until the end of 1942, and then to Germany in exchange for weapons."
-      ]},
-      {"heading": "The National Chief", "paragraphs": [
-        "As National Chief, İnönü ruled a state with no legal opposition and a tightly controlled press. From 1940 his portrait began to replace Atatürk's on the country's banknotes, and his speeches were presented as guidance for the nation. He tolerated no organised dissent. The communist poet Nâzım Hikmet, sentenced in 1938, spent the whole war in prison. The pan-Turkist right, which had looked hopefully to Germany in 1941–42, was crushed once Germany began to lose: in May 1944, with the Red Army on the Black Sea coast, police arrested leading Turanists, among them the writer Nihal Atsız and a young officer, Alparslan Türkeş, and on 19 May İnönü denounced racism and Turanism as harmful and dangerous currents — a message aimed as much at Moscow as at the nationalists. In January 1944 Marshal Fevzi Çakmak, chief of the General Staff since 1921, was retired."
-      ]},
-      {"heading": "Saying no to Churchill (1943–1945)", "paragraphs": [
-        "After the Allied victories at El Alamein and Stalingrad the pressure came from the other side. Winston Churchill wanted Turkish airfields for attacks on the Romanian oil fields and the Aegean. On 30–31 January 1943 he met İnönü in a railway carriage at Yenice station near Adana and promised modern weapons; İnönü listened, asked for arms and promised nothing. At Cairo on 4–6 December 1943, after the Tehran conference, Churchill and President Franklin D. Roosevelt pressed him again. İnönü agreed in principle but set conditions — huge deliveries of arms and a clear plan for the Balkans — that the Allies would not meet, and in early 1944 Britain suspended its arms deliveries.",
-        "His reasons were sober. The army lacked aircraft, tanks and anti-aircraft guns, and Istanbul, a city of wooden houses, lay within easy reach of German bombers. Above all he feared the Soviet Union: if Turkey went to war, the Red Army might come as a 'liberator' and never leave, as happened in Romania and Bulgaria in 1944. So Turkey moved to the winning side step by step. It stopped chromite sales to Germany on 20 April 1944. In June, after British protests that German warships disguised as merchant vessels had passed the Straits, İnönü let Menemencioğlu, the architect of the balancing policy, resign. Turkey broke off relations with Germany on 2 August 1944. After the Yalta Conference made a declaration of war the price of a seat at the founding conference of the United Nations, it declared war on Germany and Japan on 23 February 1945. No Turkish soldier fought. Turkey became a founding member of the UN — but in June 1945 Moscow demanded the provinces of Kars and Ardahan and bases on the Straits."
-      ]},
-      {"heading": "The home front: bread, the Capital Tax and Aşkale", "paragraphs": [
-        "Neutrality had a heavy price at home. Around a million men were kept under arms for years, taking labour and draught animals from the farms. The National Protection Law of January 1940 gave the government sweeping powers over prices, goods and labour. Prices rose several-fold, bread was rationed in the cities from 1942, and from 1943 peasants had to hand over part of their harvest as a tax in kind. Hoarders grew rich, and the word vurguncu — profiteer — entered everyday speech.",
-        "The government's answer to inflation was the Capital Tax (Varlık Vergisi), passed on 11 November 1942. Prime Minister Şükrü Saracoğlu presented it as a one-time levy on wartime wealth. In practice it was openly discriminatory. Local commissions, whose decisions could not be appealed, sorted taxpayers by religion: non-Muslim citizens — Greeks, Armenians and Jews — were assessed at five to ten times the rate of Muslims of similar wealth, and dönme (descendants of Jewish converts to Islam) and foreigners also paid more. Those who could not pay within a month lost their homes and businesses at forced auctions, mostly to Muslim buyers and at a fraction of their value.",
-        "From January 1943 defaulters, almost all of them non-Muslims, were sent to labour camps, above all at Aşkale near Erzurum, where they broke stones and cleared snow in bitter cold. Some 1,200 to 1,400 men were sent, and 21 died. Of about 465 million lira assessed, some 315 million was collected. The camps were emptied in December 1943, and in March 1944, as Ankara sought Allied goodwill, the remaining debts were cancelled. Historians such as Ayhan Aktar and Rıdvan Akar see the tax as a deliberate attempt to transfer economic life from non-Muslims to Muslim Turks. It was Saracoğlu's law, but in the state of the National Chief a measure of this weight could not have passed without İnönü's consent.",
-        "It was not an isolated measure. In 1941 non-Muslim men from twenty age classes were called up into unarmed labour battalions. In February 1942 the government refused to let the Jewish refugees aboard the stranded ship Struma land in Istanbul; towed into the Black Sea, the ship was sunk by a Soviet submarine, and about 770 people died.",
-        "The same years also saw the regime's boldest social experiment. The Village Institutes, founded on 17 April 1940 under the education minister Hasan Âli Yücel and the educator İsmail Hakkı Tonguç, trained bright village children as teachers and craftsmen and sent them home to change rural life, while a state Translation Bureau published Turkish editions of world classics. Conservatives attacked the institutes as nests of communism; they were reshaped after 1946 and closed in 1954."
-      ]},
-      {"heading": "From National Chief to democrat (1945–1950)", "paragraphs": [
-        "The end of the war changed Turkish politics. Hardship had turned merchants, landowners and peasants against the ruling party, and one-party rule sat badly with the alliance with the Western democracies that Turkey now needed against Stalin. In June 1945, during the debate on a land-reform bill that alarmed large landowners, four deputies of İnönü's own party, among them Celal Bayar and Adnan Menderes, called for democratic reforms. On 1 November 1945, opening the Assembly, İnönü said that the country's only shortcoming was the lack of an opposition party. The Democrat Party was founded on 7 January 1946.",
-        "The transition was not clean. The election of July 1946 was held with open voting and secret counting, and the ruling party won amid charges of fraud. But in his declaration of 12 July 1947 İnönü promised the opposition the same guarantees as the government, and a new electoral law of 1950 brought the secret ballot and open counting under judicial supervision. On 14 May 1950 the Democrats won a landslide, and İnönü handed over power peacefully.",
-        "Abroad, İnönü's last years in power set Turkey's course for the Cold War. With American backing his government rejected the Soviet demand of 1946 for a share in defending the Straits, received 100 million dollars of military aid under the Truman Doctrine in 1947 and joined the Marshall Plan in 1948. Membership of NATO, won by the Democrats in 1952, completed the turn to the West that his wartime diplomacy had begun."
-      ]},
-      {"heading": "Opposition, a second premiership and death (1950–1973)", "paragraphs": [
-        "For ten years İnönü led the opposition against the Democrat governments of Adnan Menderes, which grew increasingly authoritarian; in 1959 a hostile crowd stoned him in Uşak. He took no part in the military coup of 27 May 1960, but after it he became Prime Minister again and led three coalition governments from 1961 to 1965. In June 1964, during the Cyprus crisis, President Lyndon Johnson sent him a blunt letter warning Turkey not to invade the island, a shock that cooled Turkish–American relations for years.",
-        "He remained chairman of the Republican People's Party until 1972, when, at 87, he lost a struggle over the party's direction to the younger Bülent Ecevit and resigned. İsmet İnönü died in Ankara on 25 December 1973 and was buried at Anıtkabir, across the ceremonial square from Atatürk's mausoleum."
-      ]}
+      {
+        "heading": "A staff officer's education",
+        "paragraphs": [
+          "Mustafa İsmet was born in İzmir on 24 September 1884. His father, Reşit Bey, was a legal official whose family came from Malatya in eastern Anatolia. Like many boys from modest families in the late Ottoman Empire, İsmet rose through the army's schools: the military middle school in Sivas, the school of artillery and engineering in Istanbul and, finally, the Staff College, from which he graduated first in his class in 1906. Precise, hard-working and reserved, he was known in the army simply as İsmet.",
+          "He served first with the Second Army in Edirne, where he joined the Committee of Union and Progress, the secret society of officers and officials that forced the sultan to restore the constitution in 1908. From 1910 to 1912 he fought in Yemen against a long revolt led by Imam Yahya, and helped to negotiate the agreement of 1911 that ended it. In the First World War he served as a staff officer and corps commander on the Caucasus front and in Palestine, where he came to know and admire Mustafa Kemal. At the armistice of 1918 he was undersecretary at the War Ministry in Istanbul. He married Mevhibe Hanım; they had four children, among them the physicist and later politician Erdal İnönü."
+        ]
+      },
+      {
+        "heading": "İnönü and Lausanne",
+        "paragraphs": [
+          "Early in 1920 İsmet left Allied-controlled Istanbul to join Mustafa Kemal's national movement in Ankara. He was elected to the new Grand National Assembly, became chief of the General Staff and, in November 1920, commander of the Western Front against the Greek army advancing from İzmir. That winter he also crushed the revolt of Çerkez Ethem, a guerrilla leader who refused to place his irregular bands under the new regular army and went over to the Greeks. In January 1921 his troops stopped a Greek advance at İnönü, north-west of Eskişehir, and between late March and 1 April they threw back a much larger attack on the same ground. Mustafa Kemal telegraphed that İsmet had defeated not only the enemy but also 'the adverse fate of the nation'. In 1934, under the Surname Law, the battlefield became his family name.",
+          "His record was not one of unbroken victory. In July 1921 the Greeks broke through at Kütahya and Eskişehir, and Mustafa Kemal took supreme command, with İsmet under him, for the battle of the Sakarya and the Great Offensive of August 1922. İsmet then negotiated the armistice of Mudanya and, as foreign minister, led the Turkish delegation to the peace conference at Lausanne. For months he held out against the British Foreign Secretary, Lord Curzon; he was hard of hearing, and stories of how he 'failed to hear' unwelcome proposals became part of the legend. The Treaty of Lausanne, signed on 24 July 1923, recognised Turkey's independence and borders and abolished the capitulations, the old privileges of foreigners. At Lausanne Turkey and Greece also agreed on a compulsory exchange of populations, which uprooted about 1.2 million Orthodox Christians and some 400,000 Muslims."
+        ]
+      },
+      {
+        "heading": "Prime Minister of the single-party state (1923–1938)",
+        "paragraphs": [
+          "When the Republic was proclaimed on 29 October 1923, İsmet became its first Prime Minister, and apart from a few months in 1924–25 he held the post until 1937. Atatürk set the course; İsmet turned decisions into laws, budgets and institutions. His governments carried out the great reforms — the abolition of the caliphate, new civil and penal codes, the Latin alphabet — built railways across Anatolia and, from the early 1930s, steered the state-led industrialisation known as etatism (devletçilik). In 1933 his government replaced the old Istanbul university with a new one and hired dozens of Jewish and anti-Nazi professors dismissed in Germany. He was a cautious, meticulous administrator and, for Atatürk, an indispensable partner.",
+          "He also ran the hard side of the single-party state. In March 1925, during a Kurdish rising led by Sheikh Said, he returned to office with emergency powers. Independence Tribunals passed hundreds of death sentences, opposition newspapers were closed, and the only opposition party was banned. In 1934, while he was Prime Minister, mobs attacked Jews in Thrace and thousands of them fled to Istanbul. In 1937 his government began military operations in Dersim (today Tunceli), which continued in 1938; thousands of civilians were killed and many more deported — 13,806 dead according to official documents made public in 2011, and more according to some historians.",
+          "By then he and Atatürk had drifted apart. They disagreed over economic policy and other matters, and in 1937 Atatürk replaced him with Celal Bayar. İnönü withdrew to his house in Ankara. Then, on 10 November 1938, Atatürk died. The army under Marshal Fevzi Çakmak and the Assembly rallied to İnönü, and on 11 November he was elected President. In December the Republican People's Party made him its 'permanent chairman' and gave him the title 'Millî Şef' — National Chief."
+        ]
+      },
+      {
+        "heading": "Steering between the great powers (1939–1942)",
+        "paragraphs": [
+          "İnönü took charge of a country of about 17 million people, most of them peasants, with a large but poorly armed army and a priceless position on the Straits. He had seen the Ottoman Empire destroyed after it joined Germany in 1914, and he drew a simple lesson: Turkey must never stake its existence on another great power's victory. His foreign ministers, Şükrü Saracoğlu and later Numan Menemencioğlu, conducted the negotiations, but the final decisions were his.",
+          "In 1939 Italy's seizure of Albania pushed Ankara towards London and Paris. Talks in Moscow that autumn showed that the Soviet Union, now Hitler's partner, wanted a say over the Straits. On 19 October 1939 Turkey signed a Treaty of Mutual Assistance with Britain and France; a protocol released it from any action that might lead to war with the Soviet Union. In June 1940, when Italy entered the war and France collapsed, the treaty should have brought Turkey in. İnönü's government pointed to that protocol, to the Soviet danger and to its own lack of arms, and declared Turkey 'non-belligerent'. On 1 November 1940 İnönü told the Assembly that Turkey stood by its alliance with Britain but would fight if its territory or vital interests were threatened, and weeks later martial law was declared in Istanbul, Thrace and the Straits zone.",
+          "In 1941 the war reached Turkey's borders. German troops entered Bulgaria in March, and Hitler wrote to İnönü that they had no designs on Turkey; İnönü replied courteously that Turkey would defend itself if attacked. By June the Wehrmacht had conquered Yugoslavia and Greece. On 18 June 1941 Turkey signed a Treaty of Friendship and Non-Aggression with Germany, while keeping its alliance with Britain; four days later Germany invaded the Soviet Union. Many Turks expected a German victory, and pan-Turkists dreamed of the Turkic lands of the USSR; that autumn two Turkish generals toured the Eastern Front and met Hitler. İnönü kept his distance. Chromite, the ore of the chromium that hardens armour steel, became a bargaining chip: Turkey sold it to Britain and France until the end of 1942, and then to Germany in exchange for weapons."
+        ]
+      },
+      {
+        "heading": "The National Chief",
+        "paragraphs": [
+          "As National Chief, İnönü ruled a state with no legal opposition and a tightly controlled press. From 1940 his portrait began to replace Atatürk's on the country's banknotes, and his speeches were presented as guidance for the nation. He tolerated no organised dissent. The communist poet Nâzım Hikmet, sentenced in 1938, spent the whole war in prison. The pan-Turkist right, which had looked hopefully to Germany in 1941–42, was crushed once Germany began to lose: in May 1944, with the Red Army on the Black Sea coast, police arrested leading Turanists, among them the writer Nihal Atsız and a young officer, Alparslan Türkeş, and on 19 May İnönü denounced racism and Turanism as harmful and dangerous currents — a message aimed as much at Moscow as at the nationalists. In January 1944 Marshal Fevzi Çakmak, chief of the General Staff since 1921, was retired."
+        ]
+      },
+      {
+        "heading": "Saying no to Churchill (1943–1945)",
+        "paragraphs": [
+          "After the Allied victories at El Alamein and Stalingrad the pressure came from the other side. Winston Churchill wanted Turkish airfields for attacks on the Romanian oil fields and the Aegean. On 30–31 January 1943 he met İnönü in a railway carriage at Yenice station near Adana and promised modern weapons; İnönü listened, asked for arms and promised nothing. At Cairo on 4–6 December 1943, after the Tehran conference, Churchill and President Franklin D. Roosevelt pressed him again. İnönü agreed in principle but set conditions — huge deliveries of arms and a clear plan for the Balkans — that the Allies would not meet, and in early 1944 Britain suspended its arms deliveries.",
+          "His reasons were sober. The army lacked aircraft, tanks and anti-aircraft guns, and Istanbul, a city of wooden houses, lay within easy reach of German bombers. Above all he feared the Soviet Union: if Turkey went to war, the Red Army might come as a 'liberator' and never leave, as happened in Romania and Bulgaria in 1944. So Turkey moved to the winning side step by step. It stopped chromite sales to Germany on 20 April 1944. In June, after British protests that German warships disguised as merchant vessels had passed the Straits, İnönü let Menemencioğlu, the architect of the balancing policy, resign. Turkey broke off relations with Germany on 2 August 1944. After the Yalta Conference made a declaration of war the price of a seat at the founding conference of the United Nations, it declared war on Germany and Japan on 23 February 1945. No Turkish soldier fought. Turkey became a founding member of the UN — but in June 1945 Moscow demanded the provinces of Kars and Ardahan and bases on the Straits."
+        ]
+      },
+      {
+        "heading": "The home front: bread, the Capital Tax and Aşkale",
+        "paragraphs": [
+          "Neutrality had a heavy price at home. Around a million men were kept under arms for years, taking labour and draught animals from the farms. The National Protection Law of January 1940 gave the government sweeping powers over prices, goods and labour. Prices rose several-fold, bread was rationed in the cities from 1942, and from 1943 peasants had to hand over part of their harvest as a tax in kind. Hoarders grew rich, and the word vurguncu — profiteer — entered everyday speech.",
+          "The government's answer to inflation was the Capital Tax (Varlık Vergisi), passed on 11 November 1942. Prime Minister Şükrü Saracoğlu presented it as a one-time levy on wartime wealth. In practice it was openly discriminatory. Local commissions, whose decisions could not be appealed, sorted taxpayers by religion: non-Muslim citizens — Greeks, Armenians and Jews — were assessed at five to ten times the rate of Muslims of similar wealth, and dönme (descendants of Jewish converts to Islam) and foreigners also paid more. Those who could not pay within a month lost their homes and businesses at forced auctions, mostly to Muslim buyers and at a fraction of their value.",
+          "From January 1943 defaulters, almost all of them non-Muslims, were sent to labour camps, above all at Aşkale near Erzurum, where they broke stones and cleared snow in bitter cold. Some 1,200 to 1,400 men were sent, and 21 died. Of about 465 million lira assessed, some 315 million was collected. The camps were emptied in December 1943, and in March 1944, as Ankara sought Allied goodwill, the remaining debts were cancelled. Historians such as Ayhan Aktar and Rıdvan Akar see the tax as a deliberate attempt to transfer economic life from non-Muslims to Muslim Turks. It was Saracoğlu's law, but in the state of the National Chief a measure of this weight could not have passed without İnönü's consent.",
+          "It was not an isolated measure. In 1941 non-Muslim men from twenty age classes were called up into unarmed labour battalions. In February 1942 the government refused to let the Jewish refugees aboard the stranded ship Struma land in Istanbul; towed into the Black Sea, the ship was sunk by a Soviet submarine, and about 770 people died.",
+          "The same years also saw the regime's boldest social experiment. The Village Institutes, founded on 17 April 1940 under the education minister Hasan Âli Yücel and the educator İsmail Hakkı Tonguç, trained bright village children as teachers and craftsmen and sent them home to change rural life, while a state Translation Bureau published Turkish editions of world classics. Conservatives attacked the institutes as nests of communism; they were reshaped after 1946 and closed in 1954."
+        ]
+      },
+      {
+        "heading": "From National Chief to democrat (1945–1950)",
+        "paragraphs": [
+          "The end of the war changed Turkish politics. Hardship had turned merchants, landowners and peasants against the ruling party, and one-party rule sat badly with the alliance with the Western democracies that Turkey now needed against Stalin. In June 1945, during the debate on a land-reform bill that alarmed large landowners, four deputies of İnönü's own party, among them Celal Bayar and Adnan Menderes, called for democratic reforms. On 1 November 1945, opening the Assembly, İnönü said that the country's only shortcoming was the lack of an opposition party. The Democrat Party was founded on 7 January 1946.",
+          "The transition was not clean. The election of July 1946 was held with open voting and secret counting, and the ruling party won amid charges of fraud. But in his declaration of 12 July 1947 İnönü promised the opposition the same guarantees as the government, and a new electoral law of 1950 brought the secret ballot and open counting under judicial supervision. On 14 May 1950 the Democrats won a landslide, and İnönü handed over power peacefully.",
+          "Abroad, İnönü's last years in power set Turkey's course for the Cold War. With American backing his government rejected the Soviet demand of 1946 for a share in defending the Straits, received 100 million dollars of military aid under the Truman Doctrine in 1947 and joined the Marshall Plan in 1948. Membership of NATO, won by the Democrats in 1952, completed the turn to the West that his wartime diplomacy had begun."
+        ]
+      },
+      {
+        "heading": "Opposition, a second premiership and death (1950–1973)",
+        "paragraphs": [
+          "For ten years İnönü led the opposition against the Democrat governments of Adnan Menderes, which grew increasingly authoritarian; in 1959 a hostile crowd stoned him in Uşak. He took no part in the military coup of 27 May 1960, but after it he became Prime Minister again and led three coalition governments from 1961 to 1965. In June 1964, during the Cyprus crisis, President Lyndon Johnson sent him a blunt letter warning Turkey not to invade the island, a shock that cooled Turkish–American relations for years.",
+          "He remained chairman of the Republican People's Party until 1972, when, at 87, he lost a struggle over the party's direction to the younger Bülent Ecevit and resigned. İsmet İnönü died in Ankara on 25 December 1973 and was buried at Anıtkabir, across the ceremonial square from Atatürk's mausoleum."
+        ]
+      }
     ],
     "war": [
-      {"date": "1938-11-11", "month": "prologue", "text": "Elected second President of Turkey the day after Atatürk's death; in December his party names him 'Millî Şef' (National Chief)."},
-      {"date": "1939-10-19", "month": "1939-10", "text": "Turkey signs a Treaty of Mutual Assistance with Britain and France; Protocol No. 2 frees it from any war with the Soviet Union."},
-      {"date": "1940-04-17", "month": "1940-04", "text": "The law founding the Village Institutes is passed."},
-      {"date": "1940-06", "month": "1940-06", "text": "As Italy enters the war and France collapses, Ankara invokes Protocol No. 2 and its lack of arms and declares Turkey 'non-belligerent'."},
-      {"date": "1941-06-18", "month": "1941-06", "text": "Turkey signs a Treaty of Friendship and Non-Aggression with Germany, four days before the invasion of the Soviet Union."},
-      {"date": "1942-11-11", "month": "1942-11", "text": "The Assembly passes the Capital Tax (Varlık Vergisi); non-Muslims are assessed at many times the rate of Muslims."},
-      {"date": "1943-01-30", "month": "1943-01", "text": "Meets Churchill at Yenice station near Adana (30–31 January); welcomes arms but makes no promise to enter the war."},
-      {"date": "1943-12-04", "month": "1943-12", "text": "Meets Roosevelt and Churchill in Cairo (4–6 December); agrees to enter the war only in principle, on conditions the Allies will not meet."},
-      {"date": "1944-03-15", "month": "1944-03", "text": "The Capital Tax is abolished and the remaining debts are cancelled."},
-      {"date": "1944-04-20", "month": "1944-04", "text": "Under Allied pressure, Turkey stops chromite exports to Germany."},
-      {"date": "1944-08-02", "month": "1944-08", "text": "Turkey breaks off diplomatic and economic relations with Germany."},
-      {"date": "1945-02-23", "month": "1945-02", "text": "Turkey declares war on Germany and Japan, qualifying for the founding conference of the United Nations; no Turkish unit fights."},
-      {"date": "1945-06-07", "month": "1945-06", "text": "Molotov tells the Turkish ambassador that a new treaty would require Kars, Ardahan and Soviet bases on the Straits."},
-      {"date": "1945-11-01", "month": "epilogue", "text": "Opening the Assembly, says that the lack of an opposition party is the country's only shortcoming."},
-      {"date": "1950-05-14", "month": "epilogue", "text": "The Democrat Party wins the general election; İnönü hands over power peacefully."},
-      {"date": "1973-12-25", "month": "epilogue", "text": "Dies in Ankara, aged 89."}
+      {
+        "date": "1938-11-11",
+        "month": "prologue",
+        "text": "Elected second President of Turkey the day after Atatürk's death; in December his party names him 'Millî Şef' (National Chief)."
+      },
+      {
+        "date": "1939-10-19",
+        "month": "1939-10",
+        "text": "Turkey signs a Treaty of Mutual Assistance with Britain and France; Protocol No. 2 frees it from any war with the Soviet Union."
+      },
+      {
+        "date": "1940-04-17",
+        "month": "1940-04",
+        "text": "The law founding the Village Institutes is passed."
+      },
+      {
+        "date": "1940-06",
+        "month": "1940-06",
+        "text": "As Italy enters the war and France collapses, Ankara invokes Protocol No. 2 and its lack of arms and declares Turkey 'non-belligerent'."
+      },
+      {
+        "date": "1941-06-18",
+        "month": "1941-06",
+        "text": "Turkey signs a Treaty of Friendship and Non-Aggression with Germany, four days before the invasion of the Soviet Union."
+      },
+      {
+        "date": "1942-11-11",
+        "month": "1942-11",
+        "text": "The Assembly passes the Capital Tax (Varlık Vergisi); non-Muslims are assessed at many times the rate of Muslims."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "Meets Churchill at Yenice station near Adana (30–31 January); welcomes arms but makes no promise to enter the war."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "Meets Roosevelt and Churchill in Cairo (4–6 December); agrees to enter the war only in principle, on conditions the Allies will not meet."
+      },
+      {
+        "date": "1944-03-15",
+        "month": "1944-03",
+        "text": "The Capital Tax is abolished and the remaining debts are cancelled."
+      },
+      {
+        "date": "1944-04-20",
+        "month": "1944-04",
+        "text": "Under Allied pressure, Turkey stops chromite exports to Germany."
+      },
+      {
+        "date": "1944-08-02",
+        "month": "1944-08",
+        "text": "Turkey breaks off diplomatic and economic relations with Germany."
+      },
+      {
+        "date": "1945-02-23",
+        "month": "1945-02",
+        "text": "Turkey declares war on Germany and Japan, qualifying for the founding conference of the United Nations; no Turkish unit fights."
+      },
+      {
+        "date": "1945-06-07",
+        "month": "1945-06",
+        "text": "Molotov tells the Turkish ambassador that a new treaty would require Kars, Ardahan and Soviet bases on the Straits."
+      },
+      {
+        "date": "1945-11-01",
+        "month": "epilogue",
+        "text": "Opening the Assembly, says that the lack of an opposition party is the country's only shortcoming."
+      },
+      {
+        "date": "1950-05-14",
+        "month": "epilogue",
+        "text": "The Democrat Party wins the general election; İnönü hands over power peacefully."
+      },
+      {
+        "date": "1973-12-25",
+        "month": "epilogue",
+        "text": "Dies in Ankara, aged 89."
+      }
     ],
     "quotes": [
-      {"text": "There you defeated not only the enemy but also the adverse fate of the nation.", "original": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.", "date": "1921-04-01", "context": "From Mustafa Kemal's telegram to İsmet Paşa after the Second Battle of İnönü, reproduced in Mustafa Kemal's great speech of 1927 (Nutuk). The words are not İnönü's own, but they made his name (translation from Turkish).", "sourceIds": ["inonu-19", "inonu-16", "inonu-03"]},
-      {"text": "The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union.", "original": "", "date": "1939-10-19", "context": "Protocol No. 2 of the Anglo-French-Turkish Treaty of Mutual Assistance, signed in Ankara. Not İnönü's own words but the clause his government insisted on: it let Turkey ally with the West without risking war with the USSR, and in 1940 it became the legal basis of Turkish non-belligerence.", "sourceIds": ["inonu-20", "inonu-13", "inonu-01"]},
-      {"text": "Our only shortcoming is the absence of a party opposite the government party.", "original": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.", "date": "1945-11-01", "context": "Speech opening the new session of the Grand National Assembly, as recorded in the Assembly's minutes. It signalled that opposition parties would now be allowed (translation from Turkish).", "sourceIds": ["inonu-15", "inonu-02"]}
+      {
+        "text": "There you defeated not only the enemy but also the adverse fate of the nation.",
+        "original": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.",
+        "date": "1921-04-01",
+        "context": "From Mustafa Kemal's telegram to İsmet Paşa after the Second Battle of İnönü, reproduced in Mustafa Kemal's great speech of 1927 (Nutuk). The words are not İnönü's own, but they made his name (translation from Turkish).",
+        "sourceIds": [
+          "inonu-19",
+          "inonu-16",
+          "inonu-03"
+        ]
+      },
+      {
+        "text": "The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union.",
+        "original": "",
+        "date": "1939-10-19",
+        "context": "Protocol No. 2 of the Anglo-French-Turkish Treaty of Mutual Assistance, signed in Ankara. Not İnönü's own words but the clause his government insisted on: it let Turkey ally with the West without risking war with the USSR, and in 1940 it became the legal basis of Turkish non-belligerence.",
+        "sourceIds": [
+          "inonu-20",
+          "inonu-13",
+          "inonu-01"
+        ]
+      },
+      {
+        "text": "Our only shortcoming is the absence of a party opposite the government party.",
+        "original": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.",
+        "date": "1945-11-01",
+        "context": "Speech opening the new session of the Grand National Assembly, as recorded in the Assembly's minutes. It signalled that opposition parties would now be allowed (translation from Turkish).",
+        "sourceIds": [
+          "inonu-15",
+          "inonu-02"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Was İnönü's neutrality the right choice?", "positions": [
-        "Yes, say most historians. Selim Deringil and Edward Weisband argue that a poorly armed Turkey could not have defended Thrace and Istanbul, and that entering the war would probably have brought German bombing and, later, Soviet 'liberation'. İlber Ortaylı argued along the same lines that a belligerent Turkey would have become a bargaining chip, partly or wholly abandoned to Soviet occupation, like Romania, Bulgaria and Hungary.",
-        "Yes, but at a high price: economic and social historians stress that years of mobilisation, inflation and requisitions impoverished the people, and that the single-party state used the emergency to tighten its grip and to squeeze minorities.",
-        "Not entirely: Churchill and other Allied critics complained that Turkey took British arms and gave little in return. Some Turkish commentators still claim that İnönü 'missed' gains such as the Dodecanese islands — a view that Ortaylı and most historians reject as unrealistic."
-      ]},
-      {"question": "How much responsibility does İnönü bear for the Capital Tax?", "positions": [
-        "The government's case in 1942: inflation and hoarding were out of control, the army had to be paid for, and those who had grown rich from the war should contribute.",
-        "The historians' verdict: Ayhan Aktar, Rıdvan Akar, Rıfat Bali and others show that the tax was designed and applied to strike non-Muslims hardest and to transfer their property to Muslim Turks. It was Prime Minister Saracoğlu's law, but under the National Chief no measure of this weight passed without İnönü's consent, so he shares the responsibility; the tax was also ended under his presidency, in 1944."
-      ]},
-      {"question": "Authoritarian chief or founder of Turkish democracy?", "positions": [
-        "Admirers, and biographers such as Metin Heper, see a statesman who put the state and the rule of law first and who, in the end, chose democracy: he allowed opposition parties, guaranteed their rights in 1947 and handed over power after losing in 1950.",
-        "Critics point out that until 1945 he ruled as a 'National Chief' without any legal opposition and surrounded by a personality cult, that the 1946 election was rigged, and that the opening came under pressure from wartime discontent and from the Western alliance that Turkey needed against Stalin.",
-        "Many historians combine both views: circumstances forced the transition, but the decision to accept defeat in 1950 was İnönü's own, and it set a precedent."
-      ]}
+      {
+        "question": "Was İnönü's neutrality the right choice?",
+        "positions": [
+          "Yes, say most historians. Selim Deringil and Edward Weisband argue that a poorly armed Turkey could not have defended Thrace and Istanbul, and that entering the war would probably have brought German bombing and, later, Soviet 'liberation'. İlber Ortaylı argued along the same lines that a belligerent Turkey would have become a bargaining chip, partly or wholly abandoned to Soviet occupation, like Romania, Bulgaria and Hungary.",
+          "Yes, but at a high price: economic and social historians stress that years of mobilisation, inflation and requisitions impoverished the people, and that the single-party state used the emergency to tighten its grip and to squeeze minorities.",
+          "Not entirely: Churchill and other Allied critics complained that Turkey took British arms and gave little in return. Some Turkish commentators still claim that İnönü 'missed' gains such as the Dodecanese islands — a view that Ortaylı and most historians reject as unrealistic."
+        ]
+      },
+      {
+        "question": "How much responsibility does İnönü bear for the Capital Tax?",
+        "positions": [
+          "The government's case in 1942: inflation and hoarding were out of control, the army had to be paid for, and those who had grown rich from the war should contribute.",
+          "The historians' verdict: Ayhan Aktar, Rıdvan Akar, Rıfat Bali and others show that the tax was designed and applied to strike non-Muslims hardest and to transfer their property to Muslim Turks. It was Prime Minister Saracoğlu's law, but under the National Chief no measure of this weight passed without İnönü's consent, so he shares the responsibility; the tax was also ended under his presidency, in 1944."
+        ]
+      },
+      {
+        "question": "Authoritarian chief or founder of Turkish democracy?",
+        "positions": [
+          "Admirers, and biographers such as Metin Heper, see a statesman who put the state and the rule of law first and who, in the end, chose democracy: he allowed opposition parties, guaranteed their rights in 1947 and handed over power after losing in 1950.",
+          "Critics point out that until 1945 he ruled as a 'National Chief' without any legal opposition and surrounded by a personality cult, that the 1946 election was rigged, and that the opening came under pressure from wartime discontent and from the Western alliance that Turkey needed against Stalin.",
+          "Many historians combine both views: circumstances forced the transition, but the decision to accept defeat in 1950 was İnönü's own, and it set a precedent."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Selim Deringil", "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)", "point": "Deringil argues that İnönü's neutrality was not passive fence-sitting but constant, active manoeuvre between the great powers, rooted in a sober view of Turkey's military weakness and in the memory of the Ottoman disaster of 1914."},
-      {"historian": "Metin Heper", "work": "İsmet İnönü: The Making of a Turkish Statesman (1998)", "point": "Heper portrays İnönü as a statesman shaped by the Ottoman-Turkish state tradition, who valued order, reason and the rule of law and came to see a regulated multi-party democracy as the best guarantee of the Republic — hence his decisive role in the transition of 1945–1950."},
-      {"historian": "Şevket Süreyya Aydemir", "work": "İkinci Adam (3 volumes, 1966–1968)", "point": "Aydemir's classic Turkish biography presents İnönü as the 'second man' who stood beside Atatürk for two decades and then had to become the first. Written with sympathy and literary flair, it is not a critical study, but it remains a rich source of detail and anecdote."},
-      {"historian": "Ayhan Aktar and Rıdvan Akar", "work": "Varlık Vergisi ve 'Türkleştirme' Politikaları (Aktar, 2000); Aşkale Yolcuları (Akar, 1999)", "point": "Aktar shows that the Capital Tax was part of a long policy of 'Turkifying' the economy at the expense of non-Muslims; Akar reconstructs the labour camps at Aşkale from documents and from the testimony of those sent there."},
-      {"historian": "İlber Ortaylı", "work": "Columns in Hürriyet (2017, c. 2021 and 2023)", "point": "Ortaylı consistently defended İnönü's wartime policy. He argued that joining Britain as a fighting ally would have exposed Turkey's coasts to German occupation, followed by a Red Army 'liberation', and credited Ankara with using the Montreux Convention well. On the fiftieth anniversary of İnönü's death he portrayed him as a statesman who had learned from the First World War: İnönü disliked the Germans and avoided both a German alliance and German ideology, and, though no Anglophile, preferred Britain when he had to choose."}
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil argues that İnönü's neutrality was not passive fence-sitting but constant, active manoeuvre between the great powers, rooted in a sober view of Turkey's military weakness and in the memory of the Ottoman disaster of 1914."
+      },
+      {
+        "historian": "Metin Heper",
+        "work": "İsmet İnönü: The Making of a Turkish Statesman (1998)",
+        "point": "Heper portrays İnönü as a statesman shaped by the Ottoman-Turkish state tradition, who valued order, reason and the rule of law and came to see a regulated multi-party democracy as the best guarantee of the Republic — hence his decisive role in the transition of 1945–1950."
+      },
+      {
+        "historian": "Şevket Süreyya Aydemir",
+        "work": "İkinci Adam (3 volumes, 1966–1968)",
+        "point": "Aydemir's classic Turkish biography presents İnönü as the 'second man' who stood beside Atatürk for two decades and then had to become the first. Written with sympathy and literary flair, it is not a critical study, but it remains a rich source of detail and anecdote."
+      },
+      {
+        "historian": "Ayhan Aktar and Rıdvan Akar",
+        "work": "Varlık Vergisi ve 'Türkleştirme' Politikaları (Aktar, 2000); Aşkale Yolcuları (Akar, 1999)",
+        "point": "Aktar shows that the Capital Tax was part of a long policy of 'Turkifying' the economy at the expense of non-Muslims; Akar reconstructs the labour camps at Aşkale from documents and from the testimony of those sent there."
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Columns in Hürriyet (2017, c. 2021 and 2023)",
+        "point": "Ortaylı consistently defended İnönü's wartime policy. He argued that joining Britain as a fighting ally would have exposed Turkey's coasts to German occupation, followed by a Red Army 'liberation', and credited Ankara with using the Montreux Convention well. On the fiftieth anniversary of İnönü's death he portrayed him as a statesman who had learned from the First World War: İnönü disliked the Germans and avoided both a German alliance and German ideology, and, though no Anglophile, preferred Britain when he had to choose."
+      }
     ],
     "legacy": [
       "In Turkey İnönü is remembered in two ways at once. For many, above all supporters of his Republican People's Party, he is the National Chief who kept the country out of the Second World War and the democrat who handed over power in 1950; 'İnönü kept us out of the war' became a lasting theme of Republican memory. For his opponents, from the Democrats of the 1950s to later conservatives, the same years mean bread cards, gendarmes collecting taxes in the villages and the arrogance of a single-party state.",
@@ -157,102 +552,272 @@
     "deathNote": "89 yaşında Ankara'da kalp krizinden öldü. Anıtkabir'de, Tören Meydanı'nın öbür ucunda, Atatürk'ün mozolesine bakan kabrinde yatıyor.",
     "summary": "İsmet İnönü, Atatürk'ün en yakın silah arkadaşı ve halefiydi. 1921'de İnönü muharebelerini kazanan ve 1923'te Lozan Antlaşması'nı müzakere eden bu kurmay subay, Atatürk'ün cumhurbaşkanlığının büyük bölümünde başbakanlık yaptı ve Kasım 1938'de Atatürk'ün ölümünün ertesi günü cumhurbaşkanı seçildi. 'Millî Şef' olarak Türkiye'yi İkinci Dünya Savaşı'nın dışında tuttu; tarihçi Selim Deringil'in 'aktif tarafsızlık' diye adlandırdığı bir politikayla İngiltere, Almanya ve Sovyetler Birliği ile durmadan pazarlık etti. Aynı savaş dönemi devleti yurt içinde ağır yükler dayattı; bunların arasında pek çok gayrimüslim yurttaşı yıkıma sürüklemek için kullanılan 1942 Varlık Vergisi de vardı. Savaştan sonra İnönü çok partili hayatın önünü açtı ve 1950'de serbest bir seçimi kaybedince iktidarı devretti.",
     "facts": [
-      ["Cumhurbaşkanı", "11 Kasım 1938 – 22 Mayıs 1950"],
-      ["Başbakan", "1923–1924, 1925–1937 ve 1961–1965"],
-      ["Unvanı", "İsmet Paşa; 1938–1950 arasında 'Millî Şef'"],
-      ["Partisi", "Cumhuriyet Halk Partisi (CHP); 1938–1972 arasında genel başkan"],
-      ["Soyadı", "İnönü; 1921'de kazandığı muharebelerden (1934'te verildi)"],
-      ["Askerî kariyeri", "Kurmay subay; 1920–1922 arasında Batı Cephesi Komutanı"],
-      ["Ailesi", "Eşi Mevhibe Hanım; aralarında fizikçi ve siyasetçi Erdal İnönü'nün de bulunduğu dört çocuğu oldu"]
+      [
+        "Cumhurbaşkanı",
+        "11 Kasım 1938 – 22 Mayıs 1950"
+      ],
+      [
+        "Başbakan",
+        "1923–1924, 1925–1937 ve 1961–1965"
+      ],
+      [
+        "Unvanı",
+        "İsmet Paşa; 1938–1950 arasında 'Millî Şef'"
+      ],
+      [
+        "Partisi",
+        "Cumhuriyet Halk Partisi (CHP); 1938–1972 arasında genel başkan"
+      ],
+      [
+        "Soyadı",
+        "İnönü; 1921'de kazandığı muharebelerden (1934'te verildi)"
+      ],
+      [
+        "Askerî kariyeri",
+        "Kurmay subay; 1920–1922 arasında Batı Cephesi Komutanı"
+      ],
+      [
+        "Ailesi",
+        "Eşi Mevhibe Hanım; aralarında fizikçi ve siyasetçi Erdal İnönü'nün de bulunduğu dört çocuğu oldu"
+      ]
     ],
     "sections": [
-      {"heading": "Bir kurmay subayın yetişmesi", "paragraphs": [
-        "Mustafa İsmet, 24 Eylül 1884'te İzmir'de doğdu. Babası Reşit Bey, ailesi Doğu Anadolu'daki Malatya'dan gelen bir adliye memuruydu. Geç Osmanlı döneminde mütevazı ailelerden gelen pek çok çocuk gibi İsmet de ordunun okullarında yükseldi: Sivas Askerî Rüştiyesi'nde, İstanbul'daki topçu ve mühendis okulu Mühendishane-i Berrî-i Hümayun'da okudu ve son olarak 1906'da Harp Akademisi'ni birincilikle bitirdi. Titiz, çalışkan ve ketum bir subaydı; orduda kısaca İsmet diye tanınıyordu.",
-        "İlk görev yeri Edirne'deki 2. Ordu'ydu. Burada, 1908'de padişahı anayasayı yeniden yürürlüğe koymaya zorlayan subay ve memurların gizli örgütü İttihat ve Terakki Cemiyeti'ne katıldı. 1910–1912'de Yemen'de İmam Yahya'nın önderlik ettiği uzun isyana karşı savaştı ve isyanı sona erdiren 1911 anlaşmasının müzakeresinde görev aldı. Birinci Dünya Savaşı'nda Kafkas Cephesi'nde ve Filistin'de kurmay subay ve kolordu komutanı olarak bulundu; Mustafa Kemal'i orada yakından tanıdı ve ona hayranlık duydu. 1918'de Mondros Mütarekesi imzalandığında İstanbul'da Harbiye Nezareti müsteşarıydı. Mevhibe Hanım'la evlendi; aralarında fizikçi ve sonradan siyasetçi olan Erdal İnönü'nün de bulunduğu dört çocukları oldu."
-      ]},
-      {"heading": "İnönü ve Lozan", "paragraphs": [
-        "1920'nin başında İsmet, Müttefiklerin denetimindeki İstanbul'dan ayrılarak Ankara'daki Mustafa Kemal'in millî hareketine katıldı. Yeni kurulan Türkiye Büyük Millet Meclisi'ne milletvekili seçildi, Erkân-ı Harbiye-i Umumiye Reisi (Genelkurmay Başkanı) oldu ve Kasım 1920'de İzmir'den ilerleyen Yunan ordusuna karşı Batı Cephesi Komutanlığı'na getirildi. O kış, düzensiz birliklerini yeni düzenli ordunun emrine vermeyi reddeden ve sonunda Yunanlıların safına geçen çete lideri Çerkez Ethem'in isyanını da bastırdı. Ocak 1921'de birlikleri Eskişehir'in kuzeybatısındaki İnönü'de bir Yunan ilerleyişini durdurdu; Mart sonundan 1 Nisan'a kadar da aynı mevzilerde çok daha büyük bir saldırıyı püskürttü. Mustafa Kemal ona çektiği telgrafta, İsmet'in yalnız düşmanı değil 'milletin makûs talihini' de yendiğini yazdı. 1934'te Soyadı Kanunu çıkınca bu muharebe meydanının adı onun soyadı oldu.",
-        "Yine de sicili kesintisiz zaferlerden oluşmuyordu. Temmuz 1921'de Yunanlılar Kütahya ve Eskişehir'de cepheyi yardı; Sakarya Meydan Muharebesi ve Ağustos 1922'deki Büyük Taarruz için başkomutanlığı Mustafa Kemal üstlendi, İsmet onun emrinde savaştı. Ardından İsmet Mudanya Mütarekesi'ni müzakere etti ve Dışişleri Bakanı olarak Lozan Barış Konferansı'nda Türk heyetine başkanlık etti. Aylarca İngiltere Dışişleri Bakanı Lord Curzon'a direndi; ağır işitiyordu ve hoşuna gitmeyen önerileri nasıl 'duymadığına' dair hikâyeler efsanenin parçası oldu. 24 Temmuz 1923'te imzalanan Lozan Antlaşması Türkiye'nin bağımsızlığını ve sınırlarını tanıdı, yabancılara tanınmış eski ayrıcalıklar olan kapitülasyonları kaldırdı. Türkiye ile Yunanistan Lozan'da zorunlu bir nüfus mübadelesinde de anlaştı; bu mübadele yaklaşık 1,2 milyon Ortodoks Hristiyanı ve 400.000 kadar Müslümanı yurdundan kopardı."
-      ]},
-      {"heading": "Tek parti devletinin başbakanı (1923–1938)", "paragraphs": [
-        "Cumhuriyet 29 Ekim 1923'te ilan edildiğinde İsmet ilk başbakan oldu ve 1924–25'teki birkaç ay dışında bu görevi 1937'ye kadar sürdürdü. Yönü Atatürk çiziyor, İsmet kararları yasalara, bütçelere ve kurumlara dönüştürüyordu. Hükûmetleri büyük devrimleri — halifeliğin kaldırılmasını, yeni medeni ve ceza kanunlarını, Latin alfabesini — hayata geçirdi, Anadolu'yu demiryollarıyla ördü ve 1930'ların başından itibaren devletçilik adı verilen devlet eliyle sanayileşmeyi yönetti. 1933'te hükûmeti eski İstanbul Darülfünunu'nun yerine yeni bir üniversite kurdu ve Almanya'da işinden atılan onlarca Yahudi ve Nazi karşıtı profesörü işe aldı. Temkinli ve titiz bir yöneticiydi; Atatürk için de vazgeçilmez bir ortaktı.",
-        "Tek parti devletinin sert yüzünü de o yönetti. Mart 1925'te Şeyh Said'in önderlik ettiği Kürt ayaklanması sırasında olağanüstü yetkilerle yeniden başbakanlığa geldi. İstiklal Mahkemeleri yüzlerce idam kararı verdi, muhalif gazeteler kapatıldı, tek muhalefet partisi yasaklandı. 1934'te, o başbakanken, Trakya'da Yahudilere saldırılar oldu ve binlercesi İstanbul'a kaçtı. 1937'de hükûmeti, 1938'de de sürecek olan Dersim (bugünkü Tunceli) harekâtını başlattı; binlerce sivil öldürüldü, çok daha fazlası sürgün edildi. 2011'de açıklanan resmî belgelere göre ölü sayısı 13.806'ydı; bazı tarihçiler daha yüksek rakamlar verir.",
-        "Bu sırada Atatürk'le arası açılmıştı. İktisat politikası ve başka konularda anlaşamıyorlardı; 1937'de Atatürk onun yerine Celal Bayar'ı başbakan yaptı. İnönü Ankara'daki evine çekildi. Derken 10 Kasım 1938'de Atatürk öldü. Mareşal Fevzi Çakmak'ın başında bulunduğu ordu ve Meclis İnönü'nün arkasında birleşti; 11 Kasım'da cumhurbaşkanı seçildi. Aralık'ta Cumhuriyet Halk Partisi onu 'Değişmez Genel Başkan' ilan etti ve kendisine 'Millî Şef' unvanını verdi."
-      ]},
-      {"heading": "Büyük güçler arasında yol almak (1939–1942)", "paragraphs": [
-        "İnönü, nüfusu 17 milyon kadar olan ve çoğu köylülerden oluşan bir ülkeyi devralmıştı. Ordusu kalabalık ama silahları yetersizdi; Boğazlar üzerindeki konumu ise paha biçilmezdi. Osmanlı Devleti'nin 1914'te Almanya'nın yanında savaşa girdikten sonra nasıl yıkıldığını görmüş ve bundan basit bir ders çıkarmıştı: Türkiye varlığını asla başka bir büyük gücün zaferine bağlamamalıydı. Müzakereleri dışişleri bakanları Şükrü Saracoğlu ve daha sonra Numan Menemencioğlu yürüttü, ama son sözü o söyledi.",
-        "1939'da İtalya'nın Arnavutluk'u ele geçirmesi Ankara'yı Londra'ya ve Paris'e yaklaştırdı. O sonbahar Moskova'daki görüşmeler, artık Hitler'in ortağı olan Sovyetler Birliği'nin Boğazlar üzerinde söz hakkı istediğini gösterdi. 19 Ekim 1939'da Türkiye, İngiltere ve Fransa ile bir Karşılıklı Yardım Antlaşması imzaladı; ekli bir protokol Türkiye'yi Sovyetler Birliği ile savaşa yol açabilecek her türlü eylemden muaf tutuyordu. Haziran 1940'ta İtalya savaşa girip Fransa çökünce antlaşma gereği Türkiye'nin de savaşa girmesi gerekirdi. İnönü hükûmeti bu protokolü, Sovyet tehlikesini ve kendi silah eksikliğini gerekçe göstererek Türkiye'nin 'gayrimuharip' (savaş dışı) kaldığını ilan etti. 1 Kasım 1940'ta İnönü Meclis'te Türkiye'nin İngiltere ile ittifakına bağlı olduğunu, ama toprakları ya da hayati çıkarları tehdit edilirse savaşacağını söyledi; birkaç hafta sonra İstanbul'da, Trakya'da ve Boğazlar bölgesinde sıkıyönetim ilan edildi.",
-        "1941'de savaş Türkiye'nin sınırlarına dayandı. Alman birlikleri Mart'ta Bulgaristan'a girdi; Hitler İnönü'ye yazdığı mektupta bu birliklerin Türkiye'ye karşı bir amacı olmadığını bildirdi, İnönü de nazik bir dille Türkiye'nin saldırıya uğrarsa kendini savunacağını söyledi. Haziran'a gelindiğinde Wehrmacht Yugoslavya ile Yunanistan'ı ele geçirmişti. 18 Haziran 1941'de Türkiye, İngiltere ile ittifakını koruyarak Almanya ile bir Dostluk ve Saldırmazlık Antlaşması imzaladı; dört gün sonra Almanya Sovyetler Birliği'ne saldırdı. Pek çok kişi Almanya'nın kazanacağını düşünüyor, Turancılar SSCB'deki Türk yurtlarının hayalini kuruyordu; o sonbahar iki Türk generali Doğu Cephesi'ni gezip Hitler'le görüştü. İnönü ise mesafesini korudu. Zırh çeliğini sertleştiren kromun cevheri kromit bir pazarlık kozuna dönüştü: Türkiye bu cevheri 1942 sonuna kadar İngiltere ve Fransa'ya, ardından silah karşılığında Almanya'ya sattı."
-      ]},
-      {"heading": "Millî Şef", "paragraphs": [
-        "Millî Şef olarak İnönü, yasal muhalefetin bulunmadığı, basının sıkı denetim altında tutulduğu bir devleti yönetti. 1940'tan itibaren banknotlarda Atatürk'ün yerine onun portresi yer almaya başladı; konuşmaları millete yol gösteren direktifler olarak sunuldu. Örgütlü hiçbir muhalefete göz yummadı. 1938'de mahkûm edilen komünist şair Nâzım Hikmet bütün savaşı hapiste geçirdi. 1941–42'de umutla Almanya'ya bakan Turancı sağ ise Almanya kaybetmeye başlayınca ezildi: Mayıs 1944'te, Kızıl Ordu Karadeniz kıyısına ulaşmışken, polis aralarında yazar Nihal Atsız ve genç bir subay olan Alparslan Türkeş'in de bulunduğu önde gelen Turancıları tutukladı; 19 Mayıs'ta İnönü ırkçılığı ve Turancılığı zararlı ve tehlikeli akımlar olarak kınadı. Bu mesaj milliyetçiler kadar Moskova'ya da yönelikti. Ocak 1944'te, 1921'den beri Genelkurmay Başkanı olan Mareşal Fevzi Çakmak emekliye ayrıldı."
-      ]},
-      {"heading": "Churchill'e 'hayır' demek (1943–1945)", "paragraphs": [
-        "El Alamein'de ve Stalingrad'da kazanılan Müttefik zaferlerinden sonra baskı öbür taraftan gelmeye başladı. Winston Churchill, Romanya petrol sahalarına ve Ege'ye saldırmak için Türk hava alanlarını istiyordu. 30–31 Ocak 1943'te Adana yakınlarındaki Yenice istasyonunda bir tren vagonunda İnönü ile görüştü ve modern silahlar vaat etti; İnönü dinledi, silah istedi, ama hiçbir söz vermedi. Tahran Konferansı'ndan sonra, 4–6 Aralık 1943'te Kahire'de Churchill ve Başkan Franklin D. Roosevelt onu yeniden sıkıştırdı. İnönü savaşa girmeyi ilke olarak kabul etti, ama Müttefiklerin karşılamayacağı koşullar öne sürdü: çok büyük miktarda silah ve Balkanlar için açık bir plan. 1944 başında İngiltere silah sevkiyatını durdurdu.",
-        "Gerekçeleri gerçekçiydi. Ordunun uçağı, tankı ve uçaksavarı yok denecek kadar azdı; ahşap evlerle dolu İstanbul, Alman bombardıman uçaklarının kolayca ulaşabileceği bir yerdeydi. Hepsinden önemlisi, Sovyetler Birliği'nden korkuyordu: Türkiye savaşa girerse Kızıl Ordu 'kurtarıcı' olarak gelip bir daha gitmeyebilirdi; nitekim 1944'te Romanya'da ve Bulgaristan'da olan buydu. Bu yüzden Türkiye kazanan tarafa adım adım yaklaştı. 20 Nisan 1944'te Almanya'ya krom satışını durdurdu. Haziran'da, ticaret gemisi kılığındaki Alman savaş gemilerinin Boğazlardan geçtiğine dair İngiliz protestolarının ardından İnönü, denge politikasının mimarı Menemencioğlu'nun istifasına razı oldu. Türkiye 2 Ağustos 1944'te Almanya ile ilişkilerini kesti. Yalta Konferansı, Birleşmiş Milletler'in kuruluş konferansına katılmayı savaş ilanı şartına bağlayınca, 23 Şubat 1945'te Almanya'ya ve Japonya'ya savaş ilan etti. Hiçbir Türk askeri çarpışmadı. Türkiye BM'nin kurucu üyeleri arasında yer aldı; ama Haziran 1945'te Moskova, Kars ve Ardahan illerini ve Boğazlarda üs istedi."
-      ]},
-      {"heading": "Cephe gerisi: Ekmek, Varlık Vergisi ve Aşkale", "paragraphs": [
-        "Tarafsızlığın yurt içindeki bedeli ağır oldu. Bir milyon kadar erkek yıllarca silah altında tutuldu; tarlalar iş gücünü ve çift hayvanlarını kaybetti. Ocak 1940'ta çıkarılan Millî Korunma Kanunu hükûmete fiyatlar, mallar ve emek üzerinde geniş yetkiler verdi. Fiyatlar birkaç katına çıktı, 1942'den itibaren şehirlerde ekmek karneye bağlandı, 1943'ten itibaren de köylüler ürünlerinin bir kısmını ayni vergi olarak devlete vermek zorunda kaldı. Stokçular zenginleşti, 'vurguncu' sözcüğü gündelik dile yerleşti.",
-        "Hükûmetin enflasyona cevabı, 11 Kasım 1942'de kabul edilen Varlık Vergisi oldu. Başbakan Şükrü Saracoğlu vergiyi, savaş döneminde birikmiş servetten bir kereye mahsus alınacak bir pay olarak sundu. Uygulamada ise açıkça ayrımcıydı. Kararlarına itiraz edilemeyen yerel komisyonlar mükellefleri dinlerine göre ayırdı: Rum, Ermeni ve Yahudi gayrimüslim yurttaşlara, benzer servetteki Müslümanlara göre beş ila on kat fazla vergi biçildi; dönmeler (Müslümanlığa geçmiş Yahudilerin torunları) ve yabancılar da daha fazla ödedi. Bir ay içinde ödeyemeyenlerin evleri ve işyerleri cebrî açık artırmalarda, çoğu zaman Müslüman alıcılara ve değerinin çok altında satıldı.",
-        "Ocak 1943'ten itibaren borcunu ödeyemeyenler, neredeyse tamamı gayrimüslim olmak üzere, başta Erzurum yakınlarındaki Aşkale olmak üzere çalışma kamplarına gönderildi; dondurucu soğukta taş kırdılar, kar temizlediler. Gönderilenlerin sayısı 1.200 ile 1.400 arasındaydı; 21 kişi öldü. Tahakkuk ettirilen yaklaşık 465 milyon liranın 315 milyon kadarı tahsil edildi. Kamplar Aralık 1943'te boşaltıldı; Mart 1944'te, Ankara Müttefiklerin gönlünü kazanmaya çalışırken, kalan borçlar silindi. Ayhan Aktar ve Rıdvan Akar gibi tarihçiler vergiyi, ekonomik hayatı gayrimüslimlerden Müslüman Türklere aktarmaya yönelik bilinçli bir girişim olarak görür. Kanun Saracoğlu hükûmetinindi; ama Millî Şef'in devletinde bu ağırlıkta bir tedbir İnönü'nün onayı olmadan çıkamazdı.",
-        "Bu, tek başına bir uygulama değildi. 1941'de yirmi yaş grubundan gayrimüslim erkekler silahsız çalışma taburlarına alındı. Şubat 1942'de hükûmet, İstanbul'da mahsur kalan Struma gemisindeki Yahudi mültecilerin karaya çıkmasına izin vermedi; Karadeniz'e çekilen gemi bir Sovyet denizaltısı tarafından batırıldı ve 770 kadar kişi öldü.",
-        "Aynı yıllar rejimin en cesur toplumsal deneyine de sahne oldu. Maarif Vekili Hasan Âli Yücel ve eğitimci İsmail Hakkı Tonguç öncülüğünde 17 Nisan 1940'ta kurulan Köy Enstitüleri, yetenekli köy çocuklarını öğretmen ve usta olarak yetiştirip köy hayatını değiştirmeleri için köylerine geri gönderdi; devletin Tercüme Bürosu da dünya klasiklerini Türkçeye kazandırdı. Muhafazakârlar enstitüleri komünizm yuvası diye suçladı; 1946'dan sonra yapıları değiştirildi ve 1954'te kapatıldılar."
-      ]},
-      {"heading": "Millî Şef'ten demokrata (1945–1950)", "paragraphs": [
-        "Savaşın sonu Türk siyasetini değiştirdi. Yokluk yılları tüccarları, toprak sahiplerini ve köylüleri iktidar partisine küstürmüştü; tek parti yönetimi de Türkiye'nin Stalin'e karşı artık muhtaç olduğu Batılı demokrasilerle ittifaka pek uymuyordu. Haziran 1945'te, büyük toprak sahiplerini tedirgin eden toprak reformu tasarısı tartışılırken, aralarında Celal Bayar ve Adnan Menderes'in de bulunduğu dört CHP milletvekili demokratik reformlar istedi. 1 Kasım 1945'te Meclis'i açarken İnönü, ülkenin tek eksiğinin bir muhalefet partisinin bulunmaması olduğunu söyledi. Demokrat Parti 7 Ocak 1946'da kuruldu.",
-        "Geçiş pürüzsüz olmadı. Temmuz 1946 seçimleri açık oy, gizli sayım usulüyle yapıldı ve iktidar partisi hile suçlamaları arasında kazandı. Ama İnönü 12 Temmuz 1947 Beyannamesi'yle muhalefete iktidarla aynı güvenceleri vaat etti; 1950'de çıkarılan yeni seçim kanunu da yargı denetiminde gizli oy ve açık sayımı getirdi. 14 Mayıs 1950'de Demokratlar ezici bir zafer kazandı ve İnönü iktidarı barış içinde devretti.",
-        "Dışarıda ise İnönü'nün iktidardaki son yılları Türkiye'nin Soğuk Savaş'taki yönünü belirledi. Hükûmeti 1946'da, Amerikan desteğiyle, Sovyetlerin Boğazların savunmasına ortak olma talebini reddetti; 1947'de Truman Doktrini çerçevesinde 100 milyon dolarlık askerî yardım aldı ve 1948'de Marshall Planı'na katıldı. Demokratların 1952'de sağladığı NATO üyeliği, onun savaş dönemi diplomasisiyle başlayan Batı'ya yönelişi tamamladı."
-      ]},
-      {"heading": "Muhalefet, ikinci başbakanlık ve ölüm (1950–1973)", "paragraphs": [
-        "İnönü on yıl boyunca, giderek otoriterleşen Adnan Menderes'in Demokrat Parti hükûmetlerine karşı muhalefete önderlik etti; 1959'da Uşak'ta düşmanca bir kalabalık onu taşladı. 27 Mayıs 1960 askerî darbesinde hiçbir rol oynamadı; ama darbeden sonra yeniden başbakan oldu ve 1961–1965 arasında üç koalisyon hükûmetine başkanlık etti. Haziran 1964'te, Kıbrıs bunalımı sırasında, ABD Başkanı Lyndon Johnson ona Türkiye'yi adaya çıkarma yapmaması için uyaran sert bir mektup gönderdi; bu sarsıntı Türk-Amerikan ilişkilerini yıllarca soğuttu.",
-        "1972'ye kadar Cumhuriyet Halk Partisi'nin genel başkanı olarak kaldı; o yıl, 87 yaşındayken, partinin yönü konusundaki mücadeleyi kendisinden çok genç Bülent Ecevit'e kaybetti ve genel başkanlıktan çekildi. İsmet İnönü 25 Aralık 1973'te Ankara'da öldü ve Anıtkabir'e, Tören Meydanı'nın öbür ucunda Atatürk'ün mozolesine bakan bir kabre defnedildi."
-      ]}
+      {
+        "heading": "Bir kurmay subayın yetişmesi",
+        "paragraphs": [
+          "Mustafa İsmet, 24 Eylül 1884'te İzmir'de doğdu. Babası Reşit Bey, ailesi Doğu Anadolu'daki Malatya'dan gelen bir adliye memuruydu. Geç Osmanlı döneminde mütevazı ailelerden gelen pek çok çocuk gibi İsmet de ordunun okullarında yükseldi: Sivas Askerî Rüştiyesi'nde, İstanbul'daki topçu ve mühendis okulu Mühendishane-i Berrî-i Hümayun'da okudu ve son olarak 1906'da Harp Akademisi'ni birincilikle bitirdi. Titiz, çalışkan ve ketum bir subaydı; orduda kısaca İsmet diye tanınıyordu.",
+          "İlk görev yeri Edirne'deki 2. Ordu'ydu. Burada, 1908'de padişahı anayasayı yeniden yürürlüğe koymaya zorlayan subay ve memurların gizli örgütü İttihat ve Terakki Cemiyeti'ne katıldı. 1910–1912'de Yemen'de İmam Yahya'nın önderlik ettiği uzun isyana karşı savaştı ve isyanı sona erdiren 1911 anlaşmasının müzakeresinde görev aldı. Birinci Dünya Savaşı'nda Kafkas Cephesi'nde ve Filistin'de kurmay subay ve kolordu komutanı olarak bulundu; Mustafa Kemal'i orada yakından tanıdı ve ona hayranlık duydu. 1918'de Mondros Mütarekesi imzalandığında İstanbul'da Harbiye Nezareti müsteşarıydı. Mevhibe Hanım'la evlendi; aralarında fizikçi ve sonradan siyasetçi olan Erdal İnönü'nün de bulunduğu dört çocukları oldu."
+        ]
+      },
+      {
+        "heading": "İnönü ve Lozan",
+        "paragraphs": [
+          "1920'nin başında İsmet, Müttefiklerin denetimindeki İstanbul'dan ayrılarak Ankara'daki Mustafa Kemal'in millî hareketine katıldı. Yeni kurulan Türkiye Büyük Millet Meclisi'ne milletvekili seçildi, Erkân-ı Harbiye-i Umumiye Reisi (Genelkurmay Başkanı) oldu ve Kasım 1920'de İzmir'den ilerleyen Yunan ordusuna karşı Batı Cephesi Komutanlığı'na getirildi. O kış, düzensiz birliklerini yeni düzenli ordunun emrine vermeyi reddeden ve sonunda Yunanlıların safına geçen çete lideri Çerkez Ethem'in isyanını da bastırdı. Ocak 1921'de birlikleri Eskişehir'in kuzeybatısındaki İnönü'de bir Yunan ilerleyişini durdurdu; Mart sonundan 1 Nisan'a kadar da aynı mevzilerde çok daha büyük bir saldırıyı püskürttü. Mustafa Kemal ona çektiği telgrafta, İsmet'in yalnız düşmanı değil 'milletin makûs talihini' de yendiğini yazdı. 1934'te Soyadı Kanunu çıkınca bu muharebe meydanının adı onun soyadı oldu.",
+          "Yine de sicili kesintisiz zaferlerden oluşmuyordu. Temmuz 1921'de Yunanlılar Kütahya ve Eskişehir'de cepheyi yardı; Sakarya Meydan Muharebesi ve Ağustos 1922'deki Büyük Taarruz için başkomutanlığı Mustafa Kemal üstlendi, İsmet onun emrinde savaştı. Ardından İsmet Mudanya Mütarekesi'ni müzakere etti ve Dışişleri Bakanı olarak Lozan Barış Konferansı'nda Türk heyetine başkanlık etti. Aylarca İngiltere Dışişleri Bakanı Lord Curzon'a direndi; ağır işitiyordu ve hoşuna gitmeyen önerileri nasıl 'duymadığına' dair hikâyeler efsanenin parçası oldu. 24 Temmuz 1923'te imzalanan Lozan Antlaşması Türkiye'nin bağımsızlığını ve sınırlarını tanıdı, yabancılara tanınmış eski ayrıcalıklar olan kapitülasyonları kaldırdı. Türkiye ile Yunanistan Lozan'da zorunlu bir nüfus mübadelesinde de anlaştı; bu mübadele yaklaşık 1,2 milyon Ortodoks Hristiyanı ve 400.000 kadar Müslümanı yurdundan kopardı."
+        ]
+      },
+      {
+        "heading": "Tek parti devletinin başbakanı (1923–1938)",
+        "paragraphs": [
+          "Cumhuriyet 29 Ekim 1923'te ilan edildiğinde İsmet ilk başbakan oldu ve 1924–25'teki birkaç ay dışında bu görevi 1937'ye kadar sürdürdü. Yönü Atatürk çiziyor, İsmet kararları yasalara, bütçelere ve kurumlara dönüştürüyordu. Hükûmetleri büyük devrimleri — halifeliğin kaldırılmasını, yeni medeni ve ceza kanunlarını, Latin alfabesini — hayata geçirdi, Anadolu'yu demiryollarıyla ördü ve 1930'ların başından itibaren devletçilik adı verilen devlet eliyle sanayileşmeyi yönetti. 1933'te hükûmeti eski İstanbul Darülfünunu'nun yerine yeni bir üniversite kurdu ve Almanya'da işinden atılan onlarca Yahudi ve Nazi karşıtı profesörü işe aldı. Temkinli ve titiz bir yöneticiydi; Atatürk için de vazgeçilmez bir ortaktı.",
+          "Tek parti devletinin sert yüzünü de o yönetti. Mart 1925'te Şeyh Said'in önderlik ettiği Kürt ayaklanması sırasında olağanüstü yetkilerle yeniden başbakanlığa geldi. İstiklal Mahkemeleri yüzlerce idam kararı verdi, muhalif gazeteler kapatıldı, tek muhalefet partisi yasaklandı. 1934'te, o başbakanken, Trakya'da Yahudilere saldırılar oldu ve binlercesi İstanbul'a kaçtı. 1937'de hükûmeti, 1938'de de sürecek olan Dersim (bugünkü Tunceli) harekâtını başlattı; binlerce sivil öldürüldü, çok daha fazlası sürgün edildi. 2011'de açıklanan resmî belgelere göre ölü sayısı 13.806'ydı; bazı tarihçiler daha yüksek rakamlar verir.",
+          "Bu sırada Atatürk'le arası açılmıştı. İktisat politikası ve başka konularda anlaşamıyorlardı; 1937'de Atatürk onun yerine Celal Bayar'ı başbakan yaptı. İnönü Ankara'daki evine çekildi. Derken 10 Kasım 1938'de Atatürk öldü. Mareşal Fevzi Çakmak'ın başında bulunduğu ordu ve Meclis İnönü'nün arkasında birleşti; 11 Kasım'da cumhurbaşkanı seçildi. Aralık'ta Cumhuriyet Halk Partisi onu 'Değişmez Genel Başkan' ilan etti ve kendisine 'Millî Şef' unvanını verdi."
+        ]
+      },
+      {
+        "heading": "Büyük güçler arasında yol almak (1939–1942)",
+        "paragraphs": [
+          "İnönü, nüfusu 17 milyon kadar olan ve çoğu köylülerden oluşan bir ülkeyi devralmıştı. Ordusu kalabalık ama silahları yetersizdi; Boğazlar üzerindeki konumu ise paha biçilmezdi. Osmanlı Devleti'nin 1914'te Almanya'nın yanında savaşa girdikten sonra nasıl yıkıldığını görmüş ve bundan basit bir ders çıkarmıştı: Türkiye varlığını asla başka bir büyük gücün zaferine bağlamamalıydı. Müzakereleri dışişleri bakanları Şükrü Saracoğlu ve daha sonra Numan Menemencioğlu yürüttü, ama son sözü o söyledi.",
+          "1939'da İtalya'nın Arnavutluk'u ele geçirmesi Ankara'yı Londra'ya ve Paris'e yaklaştırdı. O sonbahar Moskova'daki görüşmeler, artık Hitler'in ortağı olan Sovyetler Birliği'nin Boğazlar üzerinde söz hakkı istediğini gösterdi. 19 Ekim 1939'da Türkiye, İngiltere ve Fransa ile bir Karşılıklı Yardım Antlaşması imzaladı; ekli bir protokol Türkiye'yi Sovyetler Birliği ile savaşa yol açabilecek her türlü eylemden muaf tutuyordu. Haziran 1940'ta İtalya savaşa girip Fransa çökünce antlaşma gereği Türkiye'nin de savaşa girmesi gerekirdi. İnönü hükûmeti bu protokolü, Sovyet tehlikesini ve kendi silah eksikliğini gerekçe göstererek Türkiye'nin 'gayrimuharip' (savaş dışı) kaldığını ilan etti. 1 Kasım 1940'ta İnönü Meclis'te Türkiye'nin İngiltere ile ittifakına bağlı olduğunu, ama toprakları ya da hayati çıkarları tehdit edilirse savaşacağını söyledi; birkaç hafta sonra İstanbul'da, Trakya'da ve Boğazlar bölgesinde sıkıyönetim ilan edildi.",
+          "1941'de savaş Türkiye'nin sınırlarına dayandı. Alman birlikleri Mart'ta Bulgaristan'a girdi; Hitler İnönü'ye yazdığı mektupta bu birliklerin Türkiye'ye karşı bir amacı olmadığını bildirdi, İnönü de nazik bir dille Türkiye'nin saldırıya uğrarsa kendini savunacağını söyledi. Haziran'a gelindiğinde Wehrmacht Yugoslavya ile Yunanistan'ı ele geçirmişti. 18 Haziran 1941'de Türkiye, İngiltere ile ittifakını koruyarak Almanya ile bir Dostluk ve Saldırmazlık Antlaşması imzaladı; dört gün sonra Almanya Sovyetler Birliği'ne saldırdı. Pek çok kişi Almanya'nın kazanacağını düşünüyor, Turancılar SSCB'deki Türk yurtlarının hayalini kuruyordu; o sonbahar iki Türk generali Doğu Cephesi'ni gezip Hitler'le görüştü. İnönü ise mesafesini korudu. Zırh çeliğini sertleştiren kromun cevheri kromit bir pazarlık kozuna dönüştü: Türkiye bu cevheri 1942 sonuna kadar İngiltere ve Fransa'ya, ardından silah karşılığında Almanya'ya sattı."
+        ]
+      },
+      {
+        "heading": "Millî Şef",
+        "paragraphs": [
+          "Millî Şef olarak İnönü, yasal muhalefetin bulunmadığı, basının sıkı denetim altında tutulduğu bir devleti yönetti. 1940'tan itibaren banknotlarda Atatürk'ün yerine onun portresi yer almaya başladı; konuşmaları millete yol gösteren direktifler olarak sunuldu. Örgütlü hiçbir muhalefete göz yummadı. 1938'de mahkûm edilen komünist şair Nâzım Hikmet bütün savaşı hapiste geçirdi. 1941–42'de umutla Almanya'ya bakan Turancı sağ ise Almanya kaybetmeye başlayınca ezildi: Mayıs 1944'te, Kızıl Ordu Karadeniz kıyısına ulaşmışken, polis aralarında yazar Nihal Atsız ve genç bir subay olan Alparslan Türkeş'in de bulunduğu önde gelen Turancıları tutukladı; 19 Mayıs'ta İnönü ırkçılığı ve Turancılığı zararlı ve tehlikeli akımlar olarak kınadı. Bu mesaj milliyetçiler kadar Moskova'ya da yönelikti. Ocak 1944'te, 1921'den beri Genelkurmay Başkanı olan Mareşal Fevzi Çakmak emekliye ayrıldı."
+        ]
+      },
+      {
+        "heading": "Churchill'e 'hayır' demek (1943–1945)",
+        "paragraphs": [
+          "El Alamein'de ve Stalingrad'da kazanılan Müttefik zaferlerinden sonra baskı öbür taraftan gelmeye başladı. Winston Churchill, Romanya petrol sahalarına ve Ege'ye saldırmak için Türk hava alanlarını istiyordu. 30–31 Ocak 1943'te Adana yakınlarındaki Yenice istasyonunda bir tren vagonunda İnönü ile görüştü ve modern silahlar vaat etti; İnönü dinledi, silah istedi, ama hiçbir söz vermedi. Tahran Konferansı'ndan sonra, 4–6 Aralık 1943'te Kahire'de Churchill ve Başkan Franklin D. Roosevelt onu yeniden sıkıştırdı. İnönü savaşa girmeyi ilke olarak kabul etti, ama Müttefiklerin karşılamayacağı koşullar öne sürdü: çok büyük miktarda silah ve Balkanlar için açık bir plan. 1944 başında İngiltere silah sevkiyatını durdurdu.",
+          "Gerekçeleri gerçekçiydi. Ordunun uçağı, tankı ve uçaksavarı yok denecek kadar azdı; ahşap evlerle dolu İstanbul, Alman bombardıman uçaklarının kolayca ulaşabileceği bir yerdeydi. Hepsinden önemlisi, Sovyetler Birliği'nden korkuyordu: Türkiye savaşa girerse Kızıl Ordu 'kurtarıcı' olarak gelip bir daha gitmeyebilirdi; nitekim 1944'te Romanya'da ve Bulgaristan'da olan buydu. Bu yüzden Türkiye kazanan tarafa adım adım yaklaştı. 20 Nisan 1944'te Almanya'ya krom satışını durdurdu. Haziran'da, ticaret gemisi kılığındaki Alman savaş gemilerinin Boğazlardan geçtiğine dair İngiliz protestolarının ardından İnönü, denge politikasının mimarı Menemencioğlu'nun istifasına razı oldu. Türkiye 2 Ağustos 1944'te Almanya ile ilişkilerini kesti. Yalta Konferansı, Birleşmiş Milletler'in kuruluş konferansına katılmayı savaş ilanı şartına bağlayınca, 23 Şubat 1945'te Almanya'ya ve Japonya'ya savaş ilan etti. Hiçbir Türk askeri çarpışmadı. Türkiye BM'nin kurucu üyeleri arasında yer aldı; ama Haziran 1945'te Moskova, Kars ve Ardahan illerini ve Boğazlarda üs istedi."
+        ]
+      },
+      {
+        "heading": "Cephe gerisi: Ekmek, Varlık Vergisi ve Aşkale",
+        "paragraphs": [
+          "Tarafsızlığın yurt içindeki bedeli ağır oldu. Bir milyon kadar erkek yıllarca silah altında tutuldu; tarlalar iş gücünü ve çift hayvanlarını kaybetti. Ocak 1940'ta çıkarılan Millî Korunma Kanunu hükûmete fiyatlar, mallar ve emek üzerinde geniş yetkiler verdi. Fiyatlar birkaç katına çıktı, 1942'den itibaren şehirlerde ekmek karneye bağlandı, 1943'ten itibaren de köylüler ürünlerinin bir kısmını ayni vergi olarak devlete vermek zorunda kaldı. Stokçular zenginleşti, 'vurguncu' sözcüğü gündelik dile yerleşti.",
+          "Hükûmetin enflasyona cevabı, 11 Kasım 1942'de kabul edilen Varlık Vergisi oldu. Başbakan Şükrü Saracoğlu vergiyi, savaş döneminde birikmiş servetten bir kereye mahsus alınacak bir pay olarak sundu. Uygulamada ise açıkça ayrımcıydı. Kararlarına itiraz edilemeyen yerel komisyonlar mükellefleri dinlerine göre ayırdı: Rum, Ermeni ve Yahudi gayrimüslim yurttaşlara, benzer servetteki Müslümanlara göre beş ila on kat fazla vergi biçildi; dönmeler (Müslümanlığa geçmiş Yahudilerin torunları) ve yabancılar da daha fazla ödedi. Bir ay içinde ödeyemeyenlerin evleri ve işyerleri cebrî açık artırmalarda, çoğu zaman Müslüman alıcılara ve değerinin çok altında satıldı.",
+          "Ocak 1943'ten itibaren borcunu ödeyemeyenler, neredeyse tamamı gayrimüslim olmak üzere, başta Erzurum yakınlarındaki Aşkale olmak üzere çalışma kamplarına gönderildi; dondurucu soğukta taş kırdılar, kar temizlediler. Gönderilenlerin sayısı 1.200 ile 1.400 arasındaydı; 21 kişi öldü. Tahakkuk ettirilen yaklaşık 465 milyon liranın 315 milyon kadarı tahsil edildi. Kamplar Aralık 1943'te boşaltıldı; Mart 1944'te, Ankara Müttefiklerin gönlünü kazanmaya çalışırken, kalan borçlar silindi. Ayhan Aktar ve Rıdvan Akar gibi tarihçiler vergiyi, ekonomik hayatı gayrimüslimlerden Müslüman Türklere aktarmaya yönelik bilinçli bir girişim olarak görür. Kanun Saracoğlu hükûmetinindi; ama Millî Şef'in devletinde bu ağırlıkta bir tedbir İnönü'nün onayı olmadan çıkamazdı.",
+          "Bu, tek başına bir uygulama değildi. 1941'de yirmi yaş grubundan gayrimüslim erkekler silahsız çalışma taburlarına alındı. Şubat 1942'de hükûmet, İstanbul'da mahsur kalan Struma gemisindeki Yahudi mültecilerin karaya çıkmasına izin vermedi; Karadeniz'e çekilen gemi bir Sovyet denizaltısı tarafından batırıldı ve 770 kadar kişi öldü.",
+          "Aynı yıllar rejimin en cesur toplumsal deneyine de sahne oldu. Maarif Vekili Hasan Âli Yücel ve eğitimci İsmail Hakkı Tonguç öncülüğünde 17 Nisan 1940'ta kurulan Köy Enstitüleri, yetenekli köy çocuklarını öğretmen ve usta olarak yetiştirip köy hayatını değiştirmeleri için köylerine geri gönderdi; devletin Tercüme Bürosu da dünya klasiklerini Türkçeye kazandırdı. Muhafazakârlar enstitüleri komünizm yuvası diye suçladı; 1946'dan sonra yapıları değiştirildi ve 1954'te kapatıldılar."
+        ]
+      },
+      {
+        "heading": "Millî Şef'ten demokrata (1945–1950)",
+        "paragraphs": [
+          "Savaşın sonu Türk siyasetini değiştirdi. Yokluk yılları tüccarları, toprak sahiplerini ve köylüleri iktidar partisine küstürmüştü; tek parti yönetimi de Türkiye'nin Stalin'e karşı artık muhtaç olduğu Batılı demokrasilerle ittifaka pek uymuyordu. Haziran 1945'te, büyük toprak sahiplerini tedirgin eden toprak reformu tasarısı tartışılırken, aralarında Celal Bayar ve Adnan Menderes'in de bulunduğu dört CHP milletvekili demokratik reformlar istedi. 1 Kasım 1945'te Meclis'i açarken İnönü, ülkenin tek eksiğinin bir muhalefet partisinin bulunmaması olduğunu söyledi. Demokrat Parti 7 Ocak 1946'da kuruldu.",
+          "Geçiş pürüzsüz olmadı. Temmuz 1946 seçimleri açık oy, gizli sayım usulüyle yapıldı ve iktidar partisi hile suçlamaları arasında kazandı. Ama İnönü 12 Temmuz 1947 Beyannamesi'yle muhalefete iktidarla aynı güvenceleri vaat etti; 1950'de çıkarılan yeni seçim kanunu da yargı denetiminde gizli oy ve açık sayımı getirdi. 14 Mayıs 1950'de Demokratlar ezici bir zafer kazandı ve İnönü iktidarı barış içinde devretti.",
+          "Dışarıda ise İnönü'nün iktidardaki son yılları Türkiye'nin Soğuk Savaş'taki yönünü belirledi. Hükûmeti 1946'da, Amerikan desteğiyle, Sovyetlerin Boğazların savunmasına ortak olma talebini reddetti; 1947'de Truman Doktrini çerçevesinde 100 milyon dolarlık askerî yardım aldı ve 1948'de Marshall Planı'na katıldı. Demokratların 1952'de sağladığı NATO üyeliği, onun savaş dönemi diplomasisiyle başlayan Batı'ya yönelişi tamamladı."
+        ]
+      },
+      {
+        "heading": "Muhalefet, ikinci başbakanlık ve ölüm (1950–1973)",
+        "paragraphs": [
+          "İnönü on yıl boyunca, giderek otoriterleşen Adnan Menderes'in Demokrat Parti hükûmetlerine karşı muhalefete önderlik etti; 1959'da Uşak'ta düşmanca bir kalabalık onu taşladı. 27 Mayıs 1960 askerî darbesinde hiçbir rol oynamadı; ama darbeden sonra yeniden başbakan oldu ve 1961–1965 arasında üç koalisyon hükûmetine başkanlık etti. Haziran 1964'te, Kıbrıs bunalımı sırasında, ABD Başkanı Lyndon Johnson ona Türkiye'yi adaya çıkarma yapmaması için uyaran sert bir mektup gönderdi; bu sarsıntı Türk-Amerikan ilişkilerini yıllarca soğuttu.",
+          "1972'ye kadar Cumhuriyet Halk Partisi'nin genel başkanı olarak kaldı; o yıl, 87 yaşındayken, partinin yönü konusundaki mücadeleyi kendisinden çok genç Bülent Ecevit'e kaybetti ve genel başkanlıktan çekildi. İsmet İnönü 25 Aralık 1973'te Ankara'da öldü ve Anıtkabir'e, Tören Meydanı'nın öbür ucunda Atatürk'ün mozolesine bakan bir kabre defnedildi."
+        ]
+      }
     ],
     "war": [
-      {"date": "1938-11-11", "month": "prologue", "text": "Atatürk'ün ölümünün ertesi günü Türkiye'nin ikinci cumhurbaşkanı seçilir; Aralık'ta partisi onu 'Millî Şef' ilan eder."},
-      {"date": "1939-10-19", "month": "1939-10", "text": "Türkiye, İngiltere ve Fransa ile Karşılıklı Yardım Antlaşması'nı imzalar; 2 numaralı Protokol onu Sovyetler Birliği ile her türlü savaştan muaf tutar."},
-      {"date": "1940-04-17", "month": "1940-04", "text": "Köy Enstitüleri'ni kuran kanun kabul edilir."},
-      {"date": "1940-06", "month": "1940-06", "text": "İtalya savaşa girip Fransa çökerken Ankara, 2 numaralı Protokol'ü ve silah eksikliğini gerekçe göstererek Türkiye'nin 'gayrimuharip' kaldığını ilan eder."},
-      {"date": "1941-06-18", "month": "1941-06", "text": "Türkiye, Sovyetler Birliği'nin işgalinden dört gün önce Almanya ile Dostluk ve Saldırmazlık Antlaşması'nı imzalar."},
-      {"date": "1942-11-11", "month": "1942-11", "text": "Meclis Varlık Vergisi'ni kabul eder; gayrimüslimlere Müslümanlardan kat kat fazla vergi biçilir."},
-      {"date": "1943-01-30", "month": "1943-01", "text": "Adana yakınlarındaki Yenice istasyonunda Churchill ile görüşür (30–31 Ocak); silah yardımını memnuniyetle karşılar ama savaşa girme sözü vermez."},
-      {"date": "1943-12-04", "month": "1943-12", "text": "Kahire'de Roosevelt ve Churchill ile görüşür (4–6 Aralık); savaşa girmeyi yalnızca ilke olarak ve Müttefiklerin karşılamayacağı koşullarla kabul eder."},
-      {"date": "1944-03-15", "month": "1944-03", "text": "Varlık Vergisi kaldırılır ve kalan borçlar silinir."},
-      {"date": "1944-04-20", "month": "1944-04", "text": "Müttefik baskısıyla Türkiye Almanya'ya krom ihracatını durdurur."},
-      {"date": "1944-08-02", "month": "1944-08", "text": "Türkiye Almanya ile diplomatik ve ekonomik ilişkilerini keser."},
-      {"date": "1945-02-23", "month": "1945-02", "text": "Türkiye Almanya'ya ve Japonya'ya savaş ilan ederek Birleşmiş Milletler'in kuruluş konferansına katılma hakkı kazanır; hiçbir Türk birliği çarpışmaz."},
-      {"date": "1945-06-07", "month": "1945-06", "text": "Molotov Türk büyükelçisine, yeni bir antlaşma için Kars, Ardahan ve Boğazlarda Sovyet üsleri istendiğini bildirir."},
-      {"date": "1945-11-01", "month": "epilogue", "text": "Meclis'i açarken ülkenin tek eksiğinin bir muhalefet partisinin bulunmaması olduğunu söyler."},
-      {"date": "1950-05-14", "month": "epilogue", "text": "Demokrat Parti genel seçimi kazanır; İnönü iktidarı barış içinde devreder."},
-      {"date": "1973-12-25", "month": "epilogue", "text": "89 yaşında Ankara'da ölür."}
+      {
+        "date": "1938-11-11",
+        "month": "prologue",
+        "text": "Atatürk'ün ölümünün ertesi günü Türkiye'nin ikinci cumhurbaşkanı seçilir; Aralık'ta partisi onu 'Millî Şef' ilan eder."
+      },
+      {
+        "date": "1939-10-19",
+        "month": "1939-10",
+        "text": "Türkiye, İngiltere ve Fransa ile Karşılıklı Yardım Antlaşması'nı imzalar; 2 numaralı Protokol onu Sovyetler Birliği ile her türlü savaştan muaf tutar."
+      },
+      {
+        "date": "1940-04-17",
+        "month": "1940-04",
+        "text": "Köy Enstitüleri'ni kuran kanun kabul edilir."
+      },
+      {
+        "date": "1940-06",
+        "month": "1940-06",
+        "text": "İtalya savaşa girip Fransa çökerken Ankara, 2 numaralı Protokol'ü ve silah eksikliğini gerekçe göstererek Türkiye'nin 'gayrimuharip' kaldığını ilan eder."
+      },
+      {
+        "date": "1941-06-18",
+        "month": "1941-06",
+        "text": "Türkiye, Sovyetler Birliği'nin işgalinden dört gün önce Almanya ile Dostluk ve Saldırmazlık Antlaşması'nı imzalar."
+      },
+      {
+        "date": "1942-11-11",
+        "month": "1942-11",
+        "text": "Meclis Varlık Vergisi'ni kabul eder; gayrimüslimlere Müslümanlardan kat kat fazla vergi biçilir."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "Adana yakınlarındaki Yenice istasyonunda Churchill ile görüşür (30–31 Ocak); silah yardımını memnuniyetle karşılar ama savaşa girme sözü vermez."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "Kahire'de Roosevelt ve Churchill ile görüşür (4–6 Aralık); savaşa girmeyi yalnızca ilke olarak ve Müttefiklerin karşılamayacağı koşullarla kabul eder."
+      },
+      {
+        "date": "1944-03-15",
+        "month": "1944-03",
+        "text": "Varlık Vergisi kaldırılır ve kalan borçlar silinir."
+      },
+      {
+        "date": "1944-04-20",
+        "month": "1944-04",
+        "text": "Müttefik baskısıyla Türkiye Almanya'ya krom ihracatını durdurur."
+      },
+      {
+        "date": "1944-08-02",
+        "month": "1944-08",
+        "text": "Türkiye Almanya ile diplomatik ve ekonomik ilişkilerini keser."
+      },
+      {
+        "date": "1945-02-23",
+        "month": "1945-02",
+        "text": "Türkiye Almanya'ya ve Japonya'ya savaş ilan ederek Birleşmiş Milletler'in kuruluş konferansına katılma hakkı kazanır; hiçbir Türk birliği çarpışmaz."
+      },
+      {
+        "date": "1945-06-07",
+        "month": "1945-06",
+        "text": "Molotov Türk büyükelçisine, yeni bir antlaşma için Kars, Ardahan ve Boğazlarda Sovyet üsleri istendiğini bildirir."
+      },
+      {
+        "date": "1945-11-01",
+        "month": "epilogue",
+        "text": "Meclis'i açarken ülkenin tek eksiğinin bir muhalefet partisinin bulunmaması olduğunu söyler."
+      },
+      {
+        "date": "1950-05-14",
+        "month": "epilogue",
+        "text": "Demokrat Parti genel seçimi kazanır; İnönü iktidarı barış içinde devreder."
+      },
+      {
+        "date": "1973-12-25",
+        "month": "epilogue",
+        "text": "89 yaşında Ankara'da ölür."
+      }
     ],
     "quotes": [
-      {"text": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.", "original": "", "date": "1921-04-01", "context": "İkinci İnönü Muharebesi'nden sonra Mustafa Kemal'in İsmet Paşa'ya çektiği telgraftan; metin Mustafa Kemal'in 1927 tarihli Nutuk'unda yer alır. Sözler İnönü'nün kendisine ait değildir, ama onun adını tarihe yazdırmıştır. ('Makûs talih': kötü giden kader.)", "sourceIds": ["inonu-19", "inonu-16", "inonu-03"]},
-      {"text": "Türkiye'nin yukarıda anılan Antlaşma gereğince üstlendiği yükümlülükler, bu ülkeyi Sovyetler Birliği ile silahlı bir çatışmaya girme sonucunu doğuracak ya da bunu gerektirecek bir eyleme girişmeye zorlayamaz.", "original": "The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union.", "date": "1939-10-19", "context": "Ankara'da imzalanan Türk-İngiliz-Fransız Karşılıklı Yardım Antlaşması'nın 2 numaralı Protokolü. İnönü'nün kendi sözleri değil, hükûmetinin ısrarla istediği bir hükümdür: Türkiye'nin SSCB ile savaşa sürüklenme riskine girmeden Batı ile ittifak kurmasını sağladı ve 1940'ta Türkiye'nin 'gayrimuhariplik' kararının hukuki dayanağı oldu (İngilizce metinden çeviri).", "sourceIds": ["inonu-20", "inonu-13", "inonu-01"]},
-      {"text": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.", "original": "", "date": "1945-11-01", "context": "TBMM'nin yeni yasama yılını açış konuşmasından, Meclis tutanağındaki biçimiyle. Muhalefet partilerine artık izin verileceğinin işaretiydi.", "sourceIds": ["inonu-15", "inonu-02"]}
+      {
+        "text": "Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.",
+        "original": "",
+        "date": "1921-04-01",
+        "context": "İkinci İnönü Muharebesi'nden sonra Mustafa Kemal'in İsmet Paşa'ya çektiği telgraftan; metin Mustafa Kemal'in 1927 tarihli Nutuk'unda yer alır. Sözler İnönü'nün kendisine ait değildir, ama onun adını tarihe yazdırmıştır. ('Makûs talih': kötü giden kader.)",
+        "sourceIds": [
+          "inonu-19",
+          "inonu-16",
+          "inonu-03"
+        ]
+      },
+      {
+        "text": "Türkiye'nin yukarıda anılan Antlaşma gereğince üstlendiği yükümlülükler, bu ülkeyi Sovyetler Birliği ile silahlı bir çatışmaya girme sonucunu doğuracak ya da bunu gerektirecek bir eyleme girişmeye zorlayamaz.",
+        "original": "The obligations undertaken by Turkey in virtue of the above-mentioned Treaty cannot compel that country to take action having as its effect, or involving as its consequence, entry into armed conflict with the Soviet Union.",
+        "date": "1939-10-19",
+        "context": "Ankara'da imzalanan Türk-İngiliz-Fransız Karşılıklı Yardım Antlaşması'nın 2 numaralı Protokolü. İnönü'nün kendi sözleri değil, hükûmetinin ısrarla istediği bir hükümdür: Türkiye'nin SSCB ile savaşa sürüklenme riskine girmeden Batı ile ittifak kurmasını sağladı ve 1940'ta Türkiye'nin 'gayrimuhariplik' kararının hukuki dayanağı oldu (İngilizce metinden çeviri).",
+        "sourceIds": [
+          "inonu-20",
+          "inonu-13",
+          "inonu-01"
+        ]
+      },
+      {
+        "text": "Bizim tek eksiğimiz, Hükümet Partisinin karşısında bir parti bulunmamasıdır.",
+        "original": "",
+        "date": "1945-11-01",
+        "context": "TBMM'nin yeni yasama yılını açış konuşmasından, Meclis tutanağındaki biçimiyle. Muhalefet partilerine artık izin verileceğinin işaretiydi.",
+        "sourceIds": [
+          "inonu-15",
+          "inonu-02"
+        ]
+      }
     ],
     "debates": [
-      {"question": "İnönü'nün tarafsızlık politikası doğru bir seçim miydi?", "positions": [
-        "Tarihçilerin çoğuna göre evet. Selim Deringil ve Edward Weisband, silahları yetersiz bir Türkiye'nin Trakya'yı ve İstanbul'u savunamayacağını, savaşa girmenin büyük olasılıkla Alman bombardımanı ve ardından bir Sovyet 'kurtuluşu' getireceğini savunur. İlber Ortaylı da benzer biçimde, savaşa giren bir Türkiye'nin Romanya, Bulgaristan ve Macaristan gibi bir pazarlık kozuna dönüşeceğini, kısmen ya da tamamen Sovyet işgaline terk edileceğini ileri sürmüştü.",
-        "Evet, ama ağır bir bedelle: İktisat ve sosyal tarihçiler, yıllarca süren seferberliğin, enflasyonun ve el koymaların halkı yoksullaştırdığını, tek parti devletinin de olağanüstü durumu iktidarını pekiştirmek ve azınlıkları ezmek için kullandığını vurgular.",
-        "Tam olarak değil: Churchill ve başka Müttefik eleştirmenler, Türkiye'nin İngiliz silahlarını alıp karşılığında çok az şey verdiğinden yakınıyordu. Bazı Türk yorumcular hâlâ İnönü'nün On İki Ada gibi kazanımları 'kaçırdığını' ileri sürer; Ortaylı ve tarihçilerin çoğu bu görüşü gerçekçi bulmaz."
-      ]},
-      {"question": "Varlık Vergisi'nden İnönü ne ölçüde sorumluydu?", "positions": [
-        "Hükûmetin 1942'deki gerekçesi: Enflasyon ve stokçuluk kontrolden çıkmıştı, ordunun masrafları karşılanmalıydı ve savaştan zenginleşenler katkıda bulunmalıydı.",
-        "Tarihçilerin hükmü: Ayhan Aktar, Rıdvan Akar, Rıfat Bali ve diğerleri, verginin en ağır biçimde gayrimüslimleri vuracak ve mallarını Müslüman Türklere aktaracak şekilde tasarlanıp uygulandığını gösterir. Kanun Başbakan Saracoğlu'nundu; ama Millî Şef döneminde bu ağırlıkta hiçbir tedbir İnönü'nün onayı olmadan çıkamazdı, bu yüzden sorumluluğu paylaşır. Vergi yine onun cumhurbaşkanlığı sırasında, 1944'te kaldırıldı."
-      ]},
-      {"question": "Otoriter bir şef mi, Türk demokrasisinin kurucusu mu?", "positions": [
-        "Hayranları ve Metin Heper gibi biyografi yazarları, devleti ve hukukun üstünlüğünü her şeyin önünde tutan ve sonunda demokrasiyi seçen bir devlet adamı görür: Muhalefet partilerine izin verdi, 1947'de haklarını güvenceye aldı ve 1950'de seçimi kaybedince iktidarı devretti.",
-        "Eleştirmenler ise 1945'e kadar hiçbir yasal muhalefetin bulunmadığı bir düzende, kişi kültüyle çevrili bir 'Millî Şef' olarak yönettiğini, 1946 seçimlerine hile karıştığını ve açılımın savaş dönemi hoşnutsuzluğunun ve Türkiye'nin Stalin'e karşı muhtaç olduğu Batı ittifakının baskısıyla geldiğini hatırlatır.",
-        "Pek çok tarihçi iki görüşü birleştirir: Geçişi koşullar zorladı, ama 1950'deki yenilgiyi kabul etme kararı İnönü'nün kendisine aitti ve bir teamül oluşturdu."
-      ]}
+      {
+        "question": "İnönü'nün tarafsızlık politikası doğru bir seçim miydi?",
+        "positions": [
+          "Tarihçilerin çoğuna göre evet. Selim Deringil ve Edward Weisband, silahları yetersiz bir Türkiye'nin Trakya'yı ve İstanbul'u savunamayacağını, savaşa girmenin büyük olasılıkla Alman bombardımanı ve ardından bir Sovyet 'kurtuluşu' getireceğini savunur. İlber Ortaylı da benzer biçimde, savaşa giren bir Türkiye'nin Romanya, Bulgaristan ve Macaristan gibi bir pazarlık kozuna dönüşeceğini, kısmen ya da tamamen Sovyet işgaline terk edileceğini ileri sürmüştü.",
+          "Evet, ama ağır bir bedelle: İktisat ve sosyal tarihçiler, yıllarca süren seferberliğin, enflasyonun ve el koymaların halkı yoksullaştırdığını, tek parti devletinin de olağanüstü durumu iktidarını pekiştirmek ve azınlıkları ezmek için kullandığını vurgular.",
+          "Tam olarak değil: Churchill ve başka Müttefik eleştirmenler, Türkiye'nin İngiliz silahlarını alıp karşılığında çok az şey verdiğinden yakınıyordu. Bazı Türk yorumcular hâlâ İnönü'nün On İki Ada gibi kazanımları 'kaçırdığını' ileri sürer; Ortaylı ve tarihçilerin çoğu bu görüşü gerçekçi bulmaz."
+        ]
+      },
+      {
+        "question": "Varlık Vergisi'nden İnönü ne ölçüde sorumluydu?",
+        "positions": [
+          "Hükûmetin 1942'deki gerekçesi: Enflasyon ve stokçuluk kontrolden çıkmıştı, ordunun masrafları karşılanmalıydı ve savaştan zenginleşenler katkıda bulunmalıydı.",
+          "Tarihçilerin hükmü: Ayhan Aktar, Rıdvan Akar, Rıfat Bali ve diğerleri, verginin en ağır biçimde gayrimüslimleri vuracak ve mallarını Müslüman Türklere aktaracak şekilde tasarlanıp uygulandığını gösterir. Kanun Başbakan Saracoğlu'nundu; ama Millî Şef döneminde bu ağırlıkta hiçbir tedbir İnönü'nün onayı olmadan çıkamazdı, bu yüzden sorumluluğu paylaşır. Vergi yine onun cumhurbaşkanlığı sırasında, 1944'te kaldırıldı."
+        ]
+      },
+      {
+        "question": "Otoriter bir şef mi, Türk demokrasisinin kurucusu mu?",
+        "positions": [
+          "Hayranları ve Metin Heper gibi biyografi yazarları, devleti ve hukukun üstünlüğünü her şeyin önünde tutan ve sonunda demokrasiyi seçen bir devlet adamı görür: Muhalefet partilerine izin verdi, 1947'de haklarını güvenceye aldı ve 1950'de seçimi kaybedince iktidarı devretti.",
+          "Eleştirmenler ise 1945'e kadar hiçbir yasal muhalefetin bulunmadığı bir düzende, kişi kültüyle çevrili bir 'Millî Şef' olarak yönettiğini, 1946 seçimlerine hile karıştığını ve açılımın savaş dönemi hoşnutsuzluğunun ve Türkiye'nin Stalin'e karşı muhtaç olduğu Batı ittifakının baskısıyla geldiğini hatırlatır.",
+          "Pek çok tarihçi iki görüşü birleştirir: Geçişi koşullar zorladı, ama 1950'deki yenilgiyi kabul etme kararı İnönü'nün kendisine aitti ve bir teamül oluşturdu."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Selim Deringil", "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)", "point": "Deringil, İnönü'nün tarafsızlığının edilgen bir bekleyiş değil, büyük güçler arasında sürekli ve etkin bir manevra olduğunu savunur. Bu politika, Türkiye'nin askerî zayıflığının gerçekçi bir değerlendirmesine ve 1914'teki Osmanlı felaketinin hatırasına dayanıyordu."},
-      {"historian": "Metin Heper", "work": "İsmet İnönü: The Making of a Turkish Statesman (1998)", "point": "Heper, İnönü'yü Osmanlı-Türk devlet geleneğiyle yoğrulmuş, düzene, akla ve hukukun üstünlüğüne değer veren ve sonunda kuralları belli çok partili bir demokrasiyi Cumhuriyet'in en iyi güvencesi olarak görmeye başlayan bir devlet adamı olarak anlatır; 1945–1950 geçişindeki belirleyici rolünü de buna bağlar."},
-      {"historian": "Şevket Süreyya Aydemir", "work": "İkinci Adam (3 cilt, 1966–1968)", "point": "Aydemir'in klasikleşmiş biyografisi İnönü'yü, yirmi yıl Atatürk'ün yanında durduktan sonra birinci adam olmak zorunda kalan 'ikinci adam' olarak sunar. Sempatiyle ve edebî bir üslupla yazılmış bu eser eleştirel bir inceleme değildir, ama ayrıntı ve anekdot bakımından hâlâ zengin bir kaynaktır."},
-      {"historian": "Ayhan Aktar ve Rıdvan Akar", "work": "Varlık Vergisi ve 'Türkleştirme' Politikaları (Aktar, 2000); Aşkale Yolcuları (Akar, 1999)", "point": "Aktar, Varlık Vergisi'nin ekonomiyi gayrimüslimler aleyhine 'Türkleştirme'yi amaçlayan uzun soluklu bir politikanın parçası olduğunu gösterir; Akar ise Aşkale'deki çalışma kamplarını belgelere ve oraya gönderilenlerin tanıklıklarına dayanarak yeniden kurar."},
-      {"historian": "İlber Ortaylı", "work": "Hürriyet köşe yazıları (2017, 2021 civarı ve 2023)", "point": "Ortaylı, İnönü'nün savaş dönemi politikasını hep savundu. İngiltere'nin yanında savaşa girmenin Türkiye kıyılarını önce Alman işgaline, ardından bir Kızıl Ordu 'kurtuluşuna' açık bırakacağını savundu ve Ankara'nın Montrö Sözleşmesi'ni iyi kullandığını teslim etti. İnönü'nün ölümünün ellinci yılında onu Birinci Dünya Savaşı'ndan ders almış bir devlet adamı olarak anlattı: İnönü Almanları sevmezdi; hem Alman ittifakından hem Alman ideolojisinden uzak durdu; İngiliz hayranı da değildi, ama seçmek zorunda kalınca İngiltere'yi tercih etti."}
+      {
+        "historian": "Selim Deringil",
+        "work": "Turkish Foreign Policy during the Second World War: An 'Active' Neutrality (1989)",
+        "point": "Deringil, İnönü'nün tarafsızlığının edilgen bir bekleyiş değil, büyük güçler arasında sürekli ve etkin bir manevra olduğunu savunur. Bu politika, Türkiye'nin askerî zayıflığının gerçekçi bir değerlendirmesine ve 1914'teki Osmanlı felaketinin hatırasına dayanıyordu."
+      },
+      {
+        "historian": "Metin Heper",
+        "work": "İsmet İnönü: The Making of a Turkish Statesman (1998)",
+        "point": "Heper, İnönü'yü Osmanlı-Türk devlet geleneğiyle yoğrulmuş, düzene, akla ve hukukun üstünlüğüne değer veren ve sonunda kuralları belli çok partili bir demokrasiyi Cumhuriyet'in en iyi güvencesi olarak görmeye başlayan bir devlet adamı olarak anlatır; 1945–1950 geçişindeki belirleyici rolünü de buna bağlar."
+      },
+      {
+        "historian": "Şevket Süreyya Aydemir",
+        "work": "İkinci Adam (3 cilt, 1966–1968)",
+        "point": "Aydemir'in klasikleşmiş biyografisi İnönü'yü, yirmi yıl Atatürk'ün yanında durduktan sonra birinci adam olmak zorunda kalan 'ikinci adam' olarak sunar. Sempatiyle ve edebî bir üslupla yazılmış bu eser eleştirel bir inceleme değildir, ama ayrıntı ve anekdot bakımından hâlâ zengin bir kaynaktır."
+      },
+      {
+        "historian": "Ayhan Aktar ve Rıdvan Akar",
+        "work": "Varlık Vergisi ve 'Türkleştirme' Politikaları (Aktar, 2000); Aşkale Yolcuları (Akar, 1999)",
+        "point": "Aktar, Varlık Vergisi'nin ekonomiyi gayrimüslimler aleyhine 'Türkleştirme'yi amaçlayan uzun soluklu bir politikanın parçası olduğunu gösterir; Akar ise Aşkale'deki çalışma kamplarını belgelere ve oraya gönderilenlerin tanıklıklarına dayanarak yeniden kurar."
+      },
+      {
+        "historian": "İlber Ortaylı",
+        "work": "Hürriyet köşe yazıları (2017, 2021 civarı ve 2023)",
+        "point": "Ortaylı, İnönü'nün savaş dönemi politikasını hep savundu. İngiltere'nin yanında savaşa girmenin Türkiye kıyılarını önce Alman işgaline, ardından bir Kızıl Ordu 'kurtuluşuna' açık bırakacağını savundu ve Ankara'nın Montrö Sözleşmesi'ni iyi kullandığını teslim etti. İnönü'nün ölümünün ellinci yılında onu Birinci Dünya Savaşı'ndan ders almış bir devlet adamı olarak anlattı: İnönü Almanları sevmezdi; hem Alman ittifakından hem Alman ideolojisinden uzak durdu; İngiliz hayranı da değildi, ama seçmek zorunda kalınca İngiltere'yi tercih etti."
+      }
     ],
     "legacy": [
       "Türkiye'de İnönü aynı anda iki biçimde hatırlanır. Başta Cumhuriyet Halk Partisi taraftarları olmak üzere pek çok kişi için o, ülkeyi İkinci Dünya Savaşı'nın dışında tutan Millî Şef ve 1950'de iktidarı devreden demokrattır; 'İnönü bizi savaşa sokmadı' sözü Cumhuriyet hafızasının kalıcı temalarından biri oldu. 1950'lerin Demokratlarından sonraki muhafazakârlara kadar muhalifleri için ise aynı yıllar ekmek karnesi, köylerde vergi toplayan jandarma ve tek parti devletinin kibri demektir.",

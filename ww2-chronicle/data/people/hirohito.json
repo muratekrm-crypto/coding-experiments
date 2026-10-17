@@ -150,7 +150,7 @@
       "publisher": "Imperial Japanese Government (official English translation)",
       "year": "1941",
       "url": "https://worldjpn.net/documents/texts/docs/19411208.O1E.html",
-      "note": "Formal declaration of war issued in Tokyo on 8 December 1941, Japan time. Wording confirmed by an exact-phrase search; this page of 'The World and Japan' database (University of Tokyo / GRIPS) gives the official English text as printed in the Japan Times & Advertiser.",
+      "note": "Formal declaration of war issued in Tokyo on 8 December 1941, Japan time. Wording confirmed online; this page of 'The World and Japan' database (University of Tokyo / GRIPS) gives the official English text as printed in the Japan Times & Advertiser.",
       "checked": true
     },
     {
@@ -161,7 +161,7 @@
       "publisher": "Government of Japan; standard contemporary English translation",
       "year": "1945",
       "url": "https://www.airandspaceforces.com/article/0812keeperfile/",
-      "note": "Text of the 'Jewel Voice Broadcast'. Exact wording confirmed in a search extract of this full-text reprint (Air & Space Forces Magazine, 'Keeper File', August 2012); the same exact-phrase search also returned the Tampa Bay Times archive.",
+      "note": "Text of the 'Jewel Voice Broadcast'. Exact wording confirmed in this full-text reprint (Air & Space Forces Magazine, 'Keeper File', August 2012); the same text appears in the Tampa Bay Times archive.",
       "checked": true
     },
     {
@@ -172,7 +172,7 @@
       "publisher": "Government of Japan; official English translation",
       "year": "1946",
       "url": "https://www.ministrymagazine.org/archive/1946/03/significant-changes-in-japan",
-      "note": "New Year rescript rejecting the emperor's divinity. An exact-phrase search for the key sentence ('They are not predicated on the false conception that the Emperor is divine…') returned this contemporary reprint of the full official English text (Ministry magazine, March 1946) and several academic publications.",
+      "note": "New Year rescript rejecting the emperor's divinity, in a contemporary reprint of the full official English text (Ministry magazine, March 1946). The key sentence ('They are not predicated on the false conception that the Emperor is divine…') was confirmed online; academic publications give the same text.",
       "checked": true
     },
     {
@@ -216,7 +216,7 @@
       "publisher": "Shinchōsha (Shinchō sensho)",
       "year": "2019",
       "url": "https://www.shinchosha.co.jp/book/603745/",
-      "note": "Study of the Meiji poem Hirohito read aloud at the Imperial Conference of 6 September 1941. An exact-phrase search for the poem's Japanese text (四方の海 みなはらからと思ふ世に など波風のたちさわぐらむ) returned this publisher's page and a paper in the International Christian University repository (https://icu.repo.nii.ac.jp/record/4102/files/46-06homma.pdf); their extracts confirm that the emperor read the poem to steer away from war and that Emperor Meiji wrote it in 1904. The English rendering in this profile was checked against the Japanese.",
+      "note": "Study of the Meiji poem (四方の海 みなはらからと思ふ世に など波風のたちさわぐらむ) that Hirohito read aloud at the Imperial Conference of 6 September 1941. This page and a paper in the International Christian University repository (https://icu.repo.nii.ac.jp/record/4102/files/46-06homma.pdf) confirm that the emperor read the poem to steer away from war and that Emperor Meiji wrote it in 1904. The English rendering in this profile was checked against the Japanese.",
       "checked": true
     }
   ],

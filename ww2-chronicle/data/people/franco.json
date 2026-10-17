@@ -4,26 +4,218 @@
   "camp": "neutral",
   "born": "1892-12-04",
   "died": "1975-11-20",
-  "months": ["prologue", "1939-09", "1940-06", "1940-10", "1941-02", "1941-06", "1941-07", "1943-02", "1943-10", "1944-05", "epilogue"],
+  "months": [
+    "prologue",
+    "1939-09",
+    "1940-06",
+    "1940-10",
+    "1941-02",
+    "1941-06",
+    "1941-07",
+    "1943-02",
+    "1943-10",
+    "1944-05",
+    "epilogue"
+  ],
   "sources": [
-    {"id": "franco-01", "type": "book", "author": "Paul Preston", "title": "Franco: A Biography", "publisher": "HarperCollins", "year": "1993", "url": "", "note": "Standard critical biography: Morocco, the civil war, Hendaye, the Blue Division and the turn to neutrality. Cited from the historiography; not opened online in this session.", "checked": false},
-    {"id": "franco-02", "type": "book", "author": "Paul Preston", "title": "The Spanish Holocaust: Inquisition and Extermination in Twentieth-Century Spain", "publisher": "HarperPress", "year": "2012", "url": "", "note": "Killings behind the lines in both zones, post-war executions, prisons and camps; estimates of the dead. Not opened online in this session.", "checked": false},
-    {"id": "franco-03", "type": "book", "author": "Stanley G. Payne", "title": "Franco and Hitler: Spain, Germany, and World War II", "publisher": "Yale University Press", "year": "2008", "url": "", "note": "Spain's path from neutrality to 'non-belligerence' and back; Hendaye; the Blue Division; Allied economic pressure. Not opened online in this session.", "checked": false},
-    {"id": "franco-04", "type": "book", "author": "Stanley G. Payne and Jesús Palacios", "title": "Franco: A Personal and Political Biography", "publisher": "University of Wisconsin Press", "year": "2014", "url": "", "note": "Detailed biography, more sympathetic to Franco's caution than Preston. Not opened online in this session.", "checked": false},
-    {"id": "franco-05", "type": "book", "author": "Santos Juliá (coord.), with Julián Casanova, Josep M. Solé i Sabaté, Joan Villarroya and Francisco Moreno", "title": "Víctimas de la guerra civil", "publisher": "Temas de Hoy", "year": "1999", "url": "", "note": "Regional studies of the repression in both zones and after the war. Not opened online in this session.", "checked": false},
-    {"id": "franco-06", "type": "book", "author": "Christian Leitz", "title": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945", "publisher": "Clarendon Press", "year": "1996", "url": "", "note": "Wolfram and other Spanish raw materials for Germany; the Allied 'pre-emptive purchasing' and the agreement of May 1944. Not opened online in this session.", "checked": false},
-    {"id": "franco-07", "type": "book", "author": "Xosé M. Núñez Seixas", "title": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945)", "publisher": "Crítica", "year": "2016", "url": "", "note": "The Blue Division's volunteers, their war and its memory. Not opened online in this session.", "checked": false},
-    {"id": "franco-08", "type": "document", "author": "US Department of State / British Foreign Office (eds.)", "title": "Documents on German Foreign Policy 1918–1945, Series D, Vols. X–XI", "publisher": "HMSO / US Government Printing Office", "year": "1957–1960", "url": "", "note": "German records of the Hendaye meeting of 23 October 1940 and the secret protocol on Spain's eventual entry into the war. Not opened online in this session.", "checked": false},
-    {"id": "franco-09", "type": "document", "author": "Francisco Franco", "title": "Último parte oficial de guerra, Burgos, 1 de abril de 1939", "publisher": "Cuartel General del Generalísimo", "year": "1939", "url": "", "note": "The final war communiqué, broadcast on 1 April 1939 and printed in the Spanish press. Wording as given in standard histories; it could not be checked online in this session (web access failed).", "checked": false},
-    {"id": "franco-10", "type": "speech", "author": "Francisco Franco", "title": "Speech to the National Council of FET y de las JONS, Madrid, 17 July 1941", "publisher": "Spanish press and official collections of Franco's speeches", "year": "1941", "url": "", "note": "Contains the claim that the Allies had lost the war; quoted in Preston (1993) and Payne (2008). Wording not checked online in this session.", "checked": false},
-    {"id": "franco-11", "type": "document", "author": "Francisco Franco", "title": "Political testament, read on Televisión Española by Prime Minister Carlos Arias Navarro, 20 November 1975", "publisher": "Presidencia del Gobierno / Televisión Española", "year": "1975", "url": "", "note": "Franco's farewell message to Spaniards. Only the opening of the sentence quoted here is given; the full wording could not be checked online in this session.", "checked": false},
-    {"id": "franco-12", "type": "document", "author": "United Nations General Assembly", "title": "Resolution 39 (I): Relations of Members of the United Nations with Spain, 12 December 1946", "publisher": "United Nations", "year": "1946", "url": "", "note": "Recommended the withdrawal of ambassadors from Madrid and Spain's exclusion from UN bodies. Not opened online in this session.", "checked": false},
-    {"id": "franco-13", "type": "document", "author": "Governments of the United States and Spain", "title": "Defense Agreement between the United States and Spain (Pact of Madrid), 26 September 1953", "publisher": "United States Treaties and Other International Agreements", "year": "1953", "url": "", "note": "American bases in Spain in return for economic and military aid. Not opened online in this session.", "checked": false},
-    {"id": "franco-14", "type": "document", "author": "Governments of the USA, UK and USSR", "title": "Report on the Tripartite Conference of Berlin (Potsdam), 2 August 1945: section on admission to the United Nations", "publisher": "Official communiqué", "year": "1945", "url": "", "note": "Declared that the Spanish government, founded with the support of the Axis powers, did not qualify for UN membership. Not opened online in this session.", "checked": false},
-    {"id": "franco-15", "type": "book", "author": "Antony Beevor", "title": "The Battle for Spain: The Spanish Civil War 1936–1939", "publisher": "Weidenfeld & Nicolson", "year": "2006", "url": "", "note": "Narrative history of the civil war, foreign intervention and repression. Not opened online in this session.", "checked": false},
-    {"id": "franco-16", "type": "document", "author": "Cortes Generales", "title": "Ley 20/2022, de 19 de octubre, de Memoria Democrática", "publisher": "Boletín Oficial del Estado", "year": "2022", "url": "", "note": "Law condemning the dictatorship and providing for exhumations and the removal of its symbols. Not opened online in this session.", "checked": false},
-    {"id": "franco-17", "type": "archive", "author": "El Faro de Ceuta", "title": "El Faro de Ceuta, 2 April 1939 (digitised issue)", "publisher": "Ciudad Autónoma de Ceuta, digitised newspaper collection", "year": "1939", "url": "https://ceuta.es/ceuta/el-faro-de-ceuta/finish/1671-abril/16022-el-faro-de-ceuta-19390402", "note": "The issue printed the day after the last war communiqué. It was returned for an exact-phrase search of the communiqué's wording ('cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares'); the search extracts (Diario de Tarragona, Vozpópuli) agreed on the text and on the date of 1 April 1939.", "checked": true},
-    {"id": "franco-18", "type": "web", "author": "Lex (Den Store Danske)", "title": "Spaniens historie 1939-1975", "publisher": "Lex.dk", "year": "", "url": "https://lex.dk/Spaniens_historie_1939-1975", "note": "Danish national encyclopedia; gives 1 October 1943 as the date on which Franco's Spain moved from its pro-German stance back to neutrality, and mentions the recall of the Blue Division. Confirmed in search extracts.", "checked": true}
+    {
+      "id": "franco-01",
+      "type": "book",
+      "author": "Paul Preston",
+      "title": "Franco: A Biography",
+      "publisher": "HarperCollins",
+      "year": "1993",
+      "url": "",
+      "note": "Standard critical biography: Morocco, the civil war, Hendaye, the Blue Division and the turn to neutrality.",
+      "checked": false
+    },
+    {
+      "id": "franco-02",
+      "type": "book",
+      "author": "Paul Preston",
+      "title": "The Spanish Holocaust: Inquisition and Extermination in Twentieth-Century Spain",
+      "publisher": "HarperPress",
+      "year": "2012",
+      "url": "",
+      "note": "Killings behind the lines in both zones, post-war executions, prisons and camps; estimates of the dead.",
+      "checked": false
+    },
+    {
+      "id": "franco-03",
+      "type": "book",
+      "author": "Stanley G. Payne",
+      "title": "Franco and Hitler: Spain, Germany, and World War II",
+      "publisher": "Yale University Press",
+      "year": "2008",
+      "url": "",
+      "note": "Spain's path from neutrality to 'non-belligerence' and back; Hendaye; the Blue Division; Allied economic pressure.",
+      "checked": false
+    },
+    {
+      "id": "franco-04",
+      "type": "book",
+      "author": "Stanley G. Payne and Jesús Palacios",
+      "title": "Franco: A Personal and Political Biography",
+      "publisher": "University of Wisconsin Press",
+      "year": "2014",
+      "url": "",
+      "note": "Detailed biography, more sympathetic to Franco's caution than Preston.",
+      "checked": false
+    },
+    {
+      "id": "franco-05",
+      "type": "book",
+      "author": "Santos Juliá (coord.), with Julián Casanova, Josep M. Solé i Sabaté, Joan Villarroya and Francisco Moreno",
+      "title": "Víctimas de la guerra civil",
+      "publisher": "Temas de Hoy",
+      "year": "1999",
+      "url": "",
+      "note": "Regional studies of the repression in both zones and after the war.",
+      "checked": false
+    },
+    {
+      "id": "franco-06",
+      "type": "book",
+      "author": "Christian Leitz",
+      "title": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945",
+      "publisher": "Clarendon Press",
+      "year": "1996",
+      "url": "",
+      "note": "Wolfram and other Spanish raw materials for Germany; the Allied 'pre-emptive purchasing' and the agreement of May 1944.",
+      "checked": false
+    },
+    {
+      "id": "franco-07",
+      "type": "book",
+      "author": "Xosé M. Núñez Seixas",
+      "title": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945)",
+      "publisher": "Crítica",
+      "year": "2016",
+      "url": "",
+      "note": "The Blue Division's volunteers, their war and its memory.",
+      "checked": false
+    },
+    {
+      "id": "franco-08",
+      "type": "document",
+      "author": "US Department of State / British Foreign Office (eds.)",
+      "title": "Documents on German Foreign Policy 1918–1945, Series D, Vols. X–XI",
+      "publisher": "HMSO / US Government Printing Office",
+      "year": "1957–1960",
+      "url": "",
+      "note": "German records of the Hendaye meeting of 23 October 1940 and the secret protocol on Spain's eventual entry into the war.",
+      "checked": false
+    },
+    {
+      "id": "franco-09",
+      "type": "document",
+      "author": "Francisco Franco",
+      "title": "Último parte oficial de guerra, Burgos, 1 de abril de 1939",
+      "publisher": "Cuartel General del Generalísimo",
+      "year": "1939",
+      "url": "",
+      "note": "The final war communiqué, broadcast on 1 April 1939 and printed in the Spanish press. Wording as given in standard histories; it could not be checked online.",
+      "checked": false
+    },
+    {
+      "id": "franco-10",
+      "type": "speech",
+      "author": "Francisco Franco",
+      "title": "Speech to the National Council of FET y de las JONS, Madrid, 17 July 1941",
+      "publisher": "Spanish press and official collections of Franco's speeches",
+      "year": "1941",
+      "url": "",
+      "note": "Contains the claim that the Allies had lost the war; quoted in Preston (1993) and Payne (2008). Wording not checked online.",
+      "checked": false
+    },
+    {
+      "id": "franco-11",
+      "type": "document",
+      "author": "Francisco Franco",
+      "title": "Political testament, read on Televisión Española by Prime Minister Carlos Arias Navarro, 20 November 1975",
+      "publisher": "Presidencia del Gobierno / Televisión Española",
+      "year": "1975",
+      "url": "",
+      "note": "Franco's farewell message to Spaniards. Only the opening of the sentence quoted here is given; the full wording could not be checked online.",
+      "checked": false
+    },
+    {
+      "id": "franco-12",
+      "type": "document",
+      "author": "United Nations General Assembly",
+      "title": "Resolution 39 (I): Relations of Members of the United Nations with Spain, 12 December 1946",
+      "publisher": "United Nations",
+      "year": "1946",
+      "url": "",
+      "note": "Recommended the withdrawal of ambassadors from Madrid and Spain's exclusion from UN bodies.",
+      "checked": false
+    },
+    {
+      "id": "franco-13",
+      "type": "document",
+      "author": "Governments of the United States and Spain",
+      "title": "Defense Agreement between the United States and Spain (Pact of Madrid), 26 September 1953",
+      "publisher": "United States Treaties and Other International Agreements",
+      "year": "1953",
+      "url": "",
+      "note": "American bases in Spain in return for economic and military aid.",
+      "checked": false
+    },
+    {
+      "id": "franco-14",
+      "type": "document",
+      "author": "Governments of the USA, UK and USSR",
+      "title": "Report on the Tripartite Conference of Berlin (Potsdam), 2 August 1945: section on admission to the United Nations",
+      "publisher": "Official communiqué",
+      "year": "1945",
+      "url": "",
+      "note": "Declared that the Spanish government, founded with the support of the Axis powers, did not qualify for UN membership.",
+      "checked": false
+    },
+    {
+      "id": "franco-15",
+      "type": "book",
+      "author": "Antony Beevor",
+      "title": "The Battle for Spain: The Spanish Civil War 1936–1939",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "2006",
+      "url": "",
+      "note": "Narrative history of the civil war, foreign intervention and repression.",
+      "checked": false
+    },
+    {
+      "id": "franco-16",
+      "type": "document",
+      "author": "Cortes Generales",
+      "title": "Ley 20/2022, de 19 de octubre, de Memoria Democrática",
+      "publisher": "Boletín Oficial del Estado",
+      "year": "2022",
+      "url": "",
+      "note": "Law condemning the dictatorship and providing for exhumations and the removal of its symbols.",
+      "checked": false
+    },
+    {
+      "id": "franco-17",
+      "type": "archive",
+      "author": "El Faro de Ceuta",
+      "title": "El Faro de Ceuta, 2 April 1939 (digitised issue)",
+      "publisher": "Ciudad Autónoma de Ceuta, digitised newspaper collection",
+      "year": "1939",
+      "url": "https://ceuta.es/ceuta/el-faro-de-ceuta/finish/1671-abril/16022-el-faro-de-ceuta-19390402",
+      "note": "The issue printed the day after the last war communiqué; its wording ('cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares') and the date of 1 April 1939 were confirmed online, and agree with the texts in Diario de Tarragona and Vozpópuli.",
+      "checked": true
+    },
+    {
+      "id": "franco-18",
+      "type": "web",
+      "author": "Lex (Den Store Danske)",
+      "title": "Spaniens historie 1939-1975",
+      "publisher": "Lex.dk",
+      "year": "",
+      "url": "https://lex.dk/Spaniens_historie_1939-1975",
+      "note": "Danish national encyclopedia; gives 1 October 1943 as the date on which Franco's Spain moved from its pro-German stance back to neutrality, and mentions the recall of the Blue Division. Confirmed online.",
+      "checked": true
+    }
   ],
   "en": {
     "name": "Francisco Franco",
@@ -35,103 +227,272 @@
     "deathNote": "Died in La Paz hospital after a long illness; he had Parkinson's disease. Buried in the Valley of the Fallen, his remains were moved in 2019 to the cemetery of Mingorrubio, near El Pardo.",
     "summary": "Francisco Franco was the general who led the military rising against Spain's Second Republic in 1936, won the civil war that followed with decisive help from Hitler and Mussolini, and ruled Spain as a dictator until his death in 1975. His regime killed and imprisoned its opponents on a vast scale, during the war and long after it. When the Second World War began he declared Spain neutral, but in June 1940, dazzled by German victories, he switched to 'non-belligerence' — open sympathy for the Axis without fighting — offered to enter the war at a price Hitler would not pay, and sent the volunteer Blue Division to fight the Soviet Union. As the Axis lost, he returned to neutrality in October 1943 and cut his wolfram (tungsten) sales to Germany in 1944; the Cold War then turned the outcast dictator into an American partner.",
     "facts": [
-      ["Head of State", "1 October 1936 – 20 November 1975"],
-      ["Head of government", "Until June 1973"],
-      ["Titles", "Caudillo (leader); Generalísimo"],
-      ["Military rank", "Brigadier general at 33 (1926)"],
-      ["Party", "FET y de las JONS, the single party he created in 1937"],
-      ["Spain in the war", "Neutral (September 1939), 'non-belligerent' (June 1940), neutral again (October 1943)"],
-      ["Married", "Carmen Polo, 1923; one daughter, Carmen (born 1926)"]
+      [
+        "Head of State",
+        "1 October 1936 – 20 November 1975"
+      ],
+      [
+        "Head of government",
+        "Until June 1973"
+      ],
+      [
+        "Titles",
+        "Caudillo (leader); Generalísimo"
+      ],
+      [
+        "Military rank",
+        "Brigadier general at 33 (1926)"
+      ],
+      [
+        "Party",
+        "FET y de las JONS, the single party he created in 1937"
+      ],
+      [
+        "Spain in the war",
+        "Neutral (September 1939), 'non-belligerent' (June 1940), neutral again (October 1943)"
+      ],
+      [
+        "Married",
+        "Carmen Polo, 1923; one daughter, Carmen (born 1926)"
+      ]
     ],
     "sections": [
-      {"heading": "A navy town and an army career", "paragraphs": [
-        "Francisco Franco Bahamonde was born on 4 December 1892 in Ferrol, a naval base on the Atlantic coast of Galicia, in north-western Spain. His father, Nicolás, a navy paymaster, was a free-living man who eventually left the family for Madrid; his mother, Pilar, was pious and reserved, and the boy took after her. Francisco meant to follow his father and grandfather into the navy. But after Spain lost Cuba, Puerto Rico and the Philippines to the United States in 1898, the shrunken fleet needed fewer officers, and its academy stopped taking new cadets.",
-        "So in 1907, aged fourteen, Franco entered the Infantry Academy in Toledo. Small, slight and high-voiced, he was mocked by older cadets and graduated in 1910 with an unremarkable record. What he lacked in brilliance he made up for with discipline, ambition and iron self-control. He did not drink, rarely showed emotion and learned early to keep his thoughts to himself."
-      ]},
-      {"heading": "The Africanista", "paragraphs": [
-        "In 1912 Franco volunteered for Morocco, where Spain was trying to subdue the mountain peoples of its protectorate. It was a savage colonial war, and he made his name in it. He was brave, cool under fire and lucky: in 1916 he survived a bullet wound to the abdomen of a kind that killed most men at the time. In 1920 he became second-in-command of the new Spanish Foreign Legion, and in 1923 its commander. In September 1925 he led legionaries ashore in the landing at Alhucemas Bay that helped to end the Rif War, and in 1926, aged 33, he became a brigadier general — then the youngest general in Europe.",
-        "Officers who built their careers in Morocco were called africanistas. They saw the army as the true guardian of Spain, despised politicians and grew used to extreme violence: villages were burned, prisoners killed and, in the 1920s, Spanish aircraft dropped poison gas on the Rif. The legionaries and the Moroccan troops known as Regulares would later be turned against Spaniards. In 1923 Franco married Carmen Polo, from a wealthy family in Oviedo; their only child, Carmen, was born in 1926.",
-        "From 1928 he ran the new General Military Academy at Zaragoza. The Second Republic, proclaimed in April 1931, closed it, and Franco never forgot the slight. Yet he stayed out of a failed right-wing coup in 1932 and served the Republic's conservative governments. In October 1934, when miners in Asturias rose in revolt, the war minister asked him to direct the repression from Madrid. He sent in legionaries and Regulares; more than a thousand people died and thousands were imprisoned. In 1935 he became chief of the General Staff."
-      ]},
-      {"heading": "The rising of 1936 and the Civil War", "paragraphs": [
-        "In February 1936 the left-wing Popular Front won the general election, and the new government sent Franco to command the Canary Islands, far from Madrid. Generals led by Emilio Mola were preparing a coup. Franco hesitated until the last moment, but on 18 July he declared martial law in the Canaries and flew to Spanish Morocco in a chartered British aeroplane, the Dragon Rapide, to take command of the Army of Africa, Spain's best troops. The rising failed in Madrid, Barcelona and much of the country, and the coup became a civil war.",
-        "Foreign help decided the first weeks. Most of the navy stayed loyal to the Republic and blocked the Strait of Gibraltar, so Franco appealed to Hitler and Mussolini, whose transport planes flew thousands of his soldiers to the mainland. As his columns marched on Madrid they carried out mass killings; at Badajoz, in August 1936, estimates of the prisoners and civilians shot range from several hundred to about 4,000. On 1 October 1936 the rebel generals made Franco Generalísimo and head of state. In April 1937 he merged the fascist Falange and the monarchist Carlists into a single party under his command. He now called himself Caudillo — the leader.",
-        "Germany sent the Condor Legion, an air force in miniature, and Italy tens of thousands of soldiers, while the Soviet Union sold arms to the Republic. On 26 April 1937 the Condor Legion, with Italian aircraft, bombed the Basque town of Guernica. Franco's headquarters denied it and claimed that retreating 'Reds' had burned the town themselves. The Basque government spoke at the time of more than 1,600 dead; modern research suggests roughly 150 to 300. Franco fought a slow war, conquering and 'cleansing' territory step by step. Madrid fell on 28 March 1939, and on 1 April he announced that the war was over. About half a million people had died, and nearly half a million Republicans had fled to France."
-      ]},
-      {"heading": "Repression: the war after the war", "paragraphs": [
-        "For Franco the enemy was not just an army but an 'anti-Spain' of liberals, socialists, communists, anarchists, freemasons and Basque and Catalan nationalists, which had to be rooted out. Historians' estimates of the people killed behind the lines in the Nationalist zone during the war range from about 100,000 to 150,000. After the war at least 20,000 more were executed, and some estimates are much higher; many thousands died of hunger and disease in prisons and camps, which in 1940 held some 270,000 people. Franco reviewed death sentences himself, often marking them with a single word: 'Enterado' (noted).",
-        "There was terror on the Republican side too. In the first months of the war, militias often beyond the government's control killed about 50,000 people, among them nearly 7,000 priests, monks and nuns. But the Republic gradually curbed these killings, whereas the Nationalist repression was organised from the top and lasted for years. A law of February 1939 punished 'political responsibilities' going back to 1934. Teachers were purged, the Catalan and Basque languages were pushed out of public life, and tens of thousands of prisoners were put to forced labour — some of them on Franco's great monument, the Valley of the Fallen.",
-        "Spanish Republicans also met the Second World War in its darkest places. Thousands who had fled to France fell into German hands in 1940 and were sent to the Mauthausen concentration camp in Austria — about 7,000 in all, of whom some 5,000 died. Franco's government, which regarded them as enemies, did nothing to protect them."
-      ]},
-      {"heading": "From neutrality to 'non-belligerence', 1939–1941", "paragraphs": [
-        "Victory tied Franco to the dictators who had helped him. In March 1939 Spain joined the Anti-Comintern Pact and signed a friendship treaty with Germany. Yet when Germany invaded Poland, Franco declared on 4 September 1939 that Spain would be strictly neutral. He had little choice: the country was ruined and hungry, and it depended on imports of grain and oil that Britain's navy could cut off.",
-        "Germany's victories in the spring of 1940 changed his mind. On 12 June, two days after Italy entered the war, Spain declared itself 'non-belligerent' — the term Mussolini had used for an open friend of the Axis that was not yet fighting. On 14 June, as the Germans entered Paris, Spanish troops occupied the international city of Tangier. Franco sent a general to tell Hitler that Spain was ready to enter the war in return for Gibraltar, French Morocco, the Oran region of Algeria and large supplies of food, fuel and arms. Hitler, expecting Britain to make peace, showed little interest.",
-        "By the autumn he wanted Spain's help to seize Gibraltar and close the Mediterranean. On 23 October 1940 the two dictators met in Hitler's train at Hendaye, on the French side of the border — the only time they met. Franco talked at length and repeated his demands. Hitler would not hand over French colonies, which might drive Vichy France and its empire into the arms of de Gaulle and Britain. The meeting produced only a secret protocol in which Spain agreed in principle to join the Axis, at a date it would choose itself. Hitler later told Mussolini, according to accounts of their talk, that he would rather have three or four teeth pulled than go through such a meeting again.",
-        "In December 1940 Franco told Admiral Wilhelm Canaris, the German intelligence chief, that Spain could not enter the war in time for the planned assault on Gibraltar, and Hitler dropped the plan. In February 1941 he told Mussolini at Bordighera that Spain was not ready. Spain stayed out — but as a friend of the Axis. German U-boats refuelled secretly in Spanish ports, German agents watched Gibraltar from Spanish soil, and the controlled press cheered Axis victories."
-      ]},
-      {"heading": "The Blue Division and the 'two wars', 1941–1943", "paragraphs": [
-        "When Germany invaded the Soviet Union on 22 June 1941, Franco saw a chance to repay Hitler and fight communism at little risk. Two days later his brother-in-law and foreign minister, Ramón Serrano Suñer, told a crowd in Madrid that Russia was guilty of Spain's civil war. Volunteers were enlisted at once, and in July about 18,000 men left for Germany. They became the Wehrmacht's 250th Infantry Division, called the Blue Division after the blue shirts of the Falange, and swore loyalty to Hitler in the struggle against communism.",
-        "The division fought on the northern front, on the Volkhov River and at the siege of Leningrad; at Krasny Bor, on 10 February 1943, it suffered very heavy losses in a single day while holding off a Soviet offensive. In all some 45,000 Spaniards served in it in rotation, and nearly 5,000 died. On 17 July 1941 Franco told his party's National Council that the Allies had lost the war. He described his policy as one of 'two wars': Spain was neutral in the struggle between Germany and the Western Allies, but in the war against Bolshevism it stood with Germany.",
-        "As the tide turned, Franco turned with it. In September 1942 he dismissed Serrano Suñer, the most pro-German of his ministers, and brought back the more cautious General Francisco Gómez-Jordana as foreign minister. When the Allies landed in North Africa in November, President Roosevelt assured him that Spain would not be attacked. After Stalingrad and the fall of Mussolini, Franco declared on 1 October 1943 that Spain's position was one of 'vigilant neutrality'. The Blue Division came home that autumn; a smaller Blue Legion stayed until early 1944, and a few hundred diehards fought on in German units until 1945."
-      ]},
-      {"heading": "Wolfram, refugees and the Allied squeeze", "paragraphs": [
-        "Spain's most valuable wartime export was wolfram, the ore of tungsten, a metal used to harden steel for armour-piercing shells and machine tools. Spain and Portugal were Germany's main sources in Europe, and Spain paid off part of its civil-war debt to Germany in ore. Britain and the United States answered with 'pre-emptive purchasing', buying up ore at inflated prices so that Germany could not have it. In early 1944 Washington halted oil shipments to Spain. On 2 May 1944 Franco gave way: Spain agreed to cut its wolfram exports to Germany to a trickle, close the German consulate in Tangier, expel German agents and withdraw its last troops from the Eastern Front, in return for oil.",
-        "Refugees tested the regime too. Tens of thousands of people fleeing occupied France, many of them Jews, crossed Spain on their way to Portugal and beyond, although the border was sometimes closed and some were sent back. A few Spanish diplomats, above all Ángel Sanz Briz in Budapest in 1944, saved thousands of Jews on their own initiative. Yet in 1941 the regime ordered provincial governors to draw up lists of the Jews living in Spain, and after the war it exaggerated its rescue record to win Allied favour."
-      ]},
-      {"heading": "Isolation, then rescue by the Cold War", "paragraphs": [
-        "As the Axis collapsed, Franco recast himself as the man who had kept Spain out of the war and as a Catholic anti-communist whom the West would need. In 1945 he issued a charter of rights, the Fuero de los Españoles, and dropped the fascist salute. The victors were not convinced. At Potsdam in August 1945 they declared that his regime, founded with Axis support, was unfit to join the United Nations. France closed its border in 1946, and in December the UN General Assembly recommended that its members withdraw their ambassadors from Madrid. Spaniards lived through the 'years of hunger', with ration cards until 1952.",
-        "Franco survived by waiting. A law of succession in 1947 made Spain a kingdom again, with Franco as head of state for life and the right to name the future king. The Cold War did the rest. In 1950 the UN lifted its recommendation. In 1953 Spain signed a concordat with the Vatican and, on 26 September, the Pact of Madrid with the United States, which gave the Americans air and naval bases in return for aid. Spain joined the United Nations in 1955."
-      ]},
-      {"heading": "The long dictatorship and its end", "paragraphs": [
-        "In the 1960s economic reforms, foreign investment, mass tourism and the emigration of workers to northern Europe brought rapid growth, and many Spaniards credited Franco with peace and prosperity. Repression went on: parties and strikes were banned, and the regime executed political prisoners until September 1975. In 1969 Franco named Prince Juan Carlos de Borbón as his successor and told Spaniards that everything had been left 'atado y bien atado' — tied up, and well tied up.",
-        "In his last years Franco suffered from Parkinson's disease. His closest collaborator, Admiral Luis Carrero Blanco, whom he had made prime minister in June 1973, was killed by the Basque separatist group ETA that December. Franco died in Madrid on 20 November 1975 after a long illness. Within three years his successor, King Juan Carlos, had helped to give Spain free elections and a democratic constitution — the opposite of what Franco had intended."
-      ]}
+      {
+        "heading": "A navy town and an army career",
+        "paragraphs": [
+          "Francisco Franco Bahamonde was born on 4 December 1892 in Ferrol, a naval base on the Atlantic coast of Galicia, in north-western Spain. His father, Nicolás, a navy paymaster, was a free-living man who eventually left the family for Madrid; his mother, Pilar, was pious and reserved, and the boy took after her. Francisco meant to follow his father and grandfather into the navy. But after Spain lost Cuba, Puerto Rico and the Philippines to the United States in 1898, the shrunken fleet needed fewer officers, and its academy stopped taking new cadets.",
+          "So in 1907, aged fourteen, Franco entered the Infantry Academy in Toledo. Small, slight and high-voiced, he was mocked by older cadets and graduated in 1910 with an unremarkable record. What he lacked in brilliance he made up for with discipline, ambition and iron self-control. He did not drink, rarely showed emotion and learned early to keep his thoughts to himself."
+        ]
+      },
+      {
+        "heading": "The Africanista",
+        "paragraphs": [
+          "In 1912 Franco volunteered for Morocco, where Spain was trying to subdue the mountain peoples of its protectorate. It was a savage colonial war, and he made his name in it. He was brave, cool under fire and lucky: in 1916 he survived a bullet wound to the abdomen of a kind that killed most men at the time. In 1920 he became second-in-command of the new Spanish Foreign Legion, and in 1923 its commander. In September 1925 he led legionaries ashore in the landing at Alhucemas Bay that helped to end the Rif War, and in 1926, aged 33, he became a brigadier general — then the youngest general in Europe.",
+          "Officers who built their careers in Morocco were called africanistas. They saw the army as the true guardian of Spain, despised politicians and grew used to extreme violence: villages were burned, prisoners killed and, in the 1920s, Spanish aircraft dropped poison gas on the Rif. The legionaries and the Moroccan troops known as Regulares would later be turned against Spaniards. In 1923 Franco married Carmen Polo, from a wealthy family in Oviedo; their only child, Carmen, was born in 1926.",
+          "From 1928 he ran the new General Military Academy at Zaragoza. The Second Republic, proclaimed in April 1931, closed it, and Franco never forgot the slight. Yet he stayed out of a failed right-wing coup in 1932 and served the Republic's conservative governments. In October 1934, when miners in Asturias rose in revolt, the war minister asked him to direct the repression from Madrid. He sent in legionaries and Regulares; more than a thousand people died and thousands were imprisoned. In 1935 he became chief of the General Staff."
+        ]
+      },
+      {
+        "heading": "The rising of 1936 and the Civil War",
+        "paragraphs": [
+          "In February 1936 the left-wing Popular Front won the general election, and the new government sent Franco to command the Canary Islands, far from Madrid. Generals led by Emilio Mola were preparing a coup. Franco hesitated until the last moment, but on 18 July he declared martial law in the Canaries and flew to Spanish Morocco in a chartered British aeroplane, the Dragon Rapide, to take command of the Army of Africa, Spain's best troops. The rising failed in Madrid, Barcelona and much of the country, and the coup became a civil war.",
+          "Foreign help decided the first weeks. Most of the navy stayed loyal to the Republic and blocked the Strait of Gibraltar, so Franco appealed to Hitler and Mussolini, whose transport planes flew thousands of his soldiers to the mainland. As his columns marched on Madrid they carried out mass killings; at Badajoz, in August 1936, estimates of the prisoners and civilians shot range from several hundred to about 4,000. On 1 October 1936 the rebel generals made Franco Generalísimo and head of state. In April 1937 he merged the fascist Falange and the monarchist Carlists into a single party under his command. He now called himself Caudillo — the leader.",
+          "Germany sent the Condor Legion, an air force in miniature, and Italy tens of thousands of soldiers, while the Soviet Union sold arms to the Republic. On 26 April 1937 the Condor Legion, with Italian aircraft, bombed the Basque town of Guernica. Franco's headquarters denied it and claimed that retreating 'Reds' had burned the town themselves. The Basque government spoke at the time of more than 1,600 dead; modern research suggests roughly 150 to 300. Franco fought a slow war, conquering and 'cleansing' territory step by step. Madrid fell on 28 March 1939, and on 1 April he announced that the war was over. About half a million people had died, and nearly half a million Republicans had fled to France."
+        ]
+      },
+      {
+        "heading": "Repression: the war after the war",
+        "paragraphs": [
+          "For Franco the enemy was not just an army but an 'anti-Spain' of liberals, socialists, communists, anarchists, freemasons and Basque and Catalan nationalists, which had to be rooted out. Historians' estimates of the people killed behind the lines in the Nationalist zone during the war range from about 100,000 to 150,000. After the war at least 20,000 more were executed, and some estimates are much higher; many thousands died of hunger and disease in prisons and camps, which in 1940 held some 270,000 people. Franco reviewed death sentences himself, often marking them with a single word: 'Enterado' (noted).",
+          "There was terror on the Republican side too. In the first months of the war, militias often beyond the government's control killed about 50,000 people, among them nearly 7,000 priests, monks and nuns. But the Republic gradually curbed these killings, whereas the Nationalist repression was organised from the top and lasted for years. A law of February 1939 punished 'political responsibilities' going back to 1934. Teachers were purged, the Catalan and Basque languages were pushed out of public life, and tens of thousands of prisoners were put to forced labour — some of them on Franco's great monument, the Valley of the Fallen.",
+          "Spanish Republicans also met the Second World War in its darkest places. Thousands who had fled to France fell into German hands in 1940 and were sent to the Mauthausen concentration camp in Austria — about 7,000 in all, of whom some 5,000 died. Franco's government, which regarded them as enemies, did nothing to protect them."
+        ]
+      },
+      {
+        "heading": "From neutrality to 'non-belligerence', 1939–1941",
+        "paragraphs": [
+          "Victory tied Franco to the dictators who had helped him. In March 1939 Spain joined the Anti-Comintern Pact and signed a friendship treaty with Germany. Yet when Germany invaded Poland, Franco declared on 4 September 1939 that Spain would be strictly neutral. He had little choice: the country was ruined and hungry, and it depended on imports of grain and oil that Britain's navy could cut off.",
+          "Germany's victories in the spring of 1940 changed his mind. On 12 June, two days after Italy entered the war, Spain declared itself 'non-belligerent' — the term Mussolini had used for an open friend of the Axis that was not yet fighting. On 14 June, as the Germans entered Paris, Spanish troops occupied the international city of Tangier. Franco sent a general to tell Hitler that Spain was ready to enter the war in return for Gibraltar, French Morocco, the Oran region of Algeria and large supplies of food, fuel and arms. Hitler, expecting Britain to make peace, showed little interest.",
+          "By the autumn he wanted Spain's help to seize Gibraltar and close the Mediterranean. On 23 October 1940 the two dictators met in Hitler's train at Hendaye, on the French side of the border — the only time they met. Franco talked at length and repeated his demands. Hitler would not hand over French colonies, which might drive Vichy France and its empire into the arms of de Gaulle and Britain. The meeting produced only a secret protocol in which Spain agreed in principle to join the Axis, at a date it would choose itself. Hitler later told Mussolini, according to accounts of their talk, that he would rather have three or four teeth pulled than go through such a meeting again.",
+          "In December 1940 Franco told Admiral Wilhelm Canaris, the German intelligence chief, that Spain could not enter the war in time for the planned assault on Gibraltar, and Hitler dropped the plan. In February 1941 he told Mussolini at Bordighera that Spain was not ready. Spain stayed out — but as a friend of the Axis. German U-boats refuelled secretly in Spanish ports, German agents watched Gibraltar from Spanish soil, and the controlled press cheered Axis victories."
+        ]
+      },
+      {
+        "heading": "The Blue Division and the 'two wars', 1941–1943",
+        "paragraphs": [
+          "When Germany invaded the Soviet Union on 22 June 1941, Franco saw a chance to repay Hitler and fight communism at little risk. Two days later his brother-in-law and foreign minister, Ramón Serrano Suñer, told a crowd in Madrid that Russia was guilty of Spain's civil war. Volunteers were enlisted at once, and in July about 18,000 men left for Germany. They became the Wehrmacht's 250th Infantry Division, called the Blue Division after the blue shirts of the Falange, and swore loyalty to Hitler in the struggle against communism.",
+          "The division fought on the northern front, on the Volkhov River and at the siege of Leningrad; at Krasny Bor, on 10 February 1943, it suffered very heavy losses in a single day while holding off a Soviet offensive. In all some 45,000 Spaniards served in it in rotation, and nearly 5,000 died. On 17 July 1941 Franco told his party's National Council that the Allies had lost the war. He described his policy as one of 'two wars': Spain was neutral in the struggle between Germany and the Western Allies, but in the war against Bolshevism it stood with Germany.",
+          "As the tide turned, Franco turned with it. In September 1942 he dismissed Serrano Suñer, the most pro-German of his ministers, and brought back the more cautious General Francisco Gómez-Jordana as foreign minister. When the Allies landed in North Africa in November, President Roosevelt assured him that Spain would not be attacked. After Stalingrad and the fall of Mussolini, Franco declared on 1 October 1943 that Spain's position was one of 'vigilant neutrality'. The Blue Division came home that autumn; a smaller Blue Legion stayed until early 1944, and a few hundred diehards fought on in German units until 1945."
+        ]
+      },
+      {
+        "heading": "Wolfram, refugees and the Allied squeeze",
+        "paragraphs": [
+          "Spain's most valuable wartime export was wolfram, the ore of tungsten, a metal used to harden steel for armour-piercing shells and machine tools. Spain and Portugal were Germany's main sources in Europe, and Spain paid off part of its civil-war debt to Germany in ore. Britain and the United States answered with 'pre-emptive purchasing', buying up ore at inflated prices so that Germany could not have it. In early 1944 Washington halted oil shipments to Spain. On 2 May 1944 Franco gave way: Spain agreed to cut its wolfram exports to Germany to a trickle, close the German consulate in Tangier, expel German agents and withdraw its last troops from the Eastern Front, in return for oil.",
+          "Refugees tested the regime too. Tens of thousands of people fleeing occupied France, many of them Jews, crossed Spain on their way to Portugal and beyond, although the border was sometimes closed and some were sent back. A few Spanish diplomats, above all Ángel Sanz Briz in Budapest in 1944, saved thousands of Jews on their own initiative. Yet in 1941 the regime ordered provincial governors to draw up lists of the Jews living in Spain, and after the war it exaggerated its rescue record to win Allied favour."
+        ]
+      },
+      {
+        "heading": "Isolation, then rescue by the Cold War",
+        "paragraphs": [
+          "As the Axis collapsed, Franco recast himself as the man who had kept Spain out of the war and as a Catholic anti-communist whom the West would need. In 1945 he issued a charter of rights, the Fuero de los Españoles, and dropped the fascist salute. The victors were not convinced. At Potsdam in August 1945 they declared that his regime, founded with Axis support, was unfit to join the United Nations. France closed its border in 1946, and in December the UN General Assembly recommended that its members withdraw their ambassadors from Madrid. Spaniards lived through the 'years of hunger', with ration cards until 1952.",
+          "Franco survived by waiting. A law of succession in 1947 made Spain a kingdom again, with Franco as head of state for life and the right to name the future king. The Cold War did the rest. In 1950 the UN lifted its recommendation. In 1953 Spain signed a concordat with the Vatican and, on 26 September, the Pact of Madrid with the United States, which gave the Americans air and naval bases in return for aid. Spain joined the United Nations in 1955."
+        ]
+      },
+      {
+        "heading": "The long dictatorship and its end",
+        "paragraphs": [
+          "In the 1960s economic reforms, foreign investment, mass tourism and the emigration of workers to northern Europe brought rapid growth, and many Spaniards credited Franco with peace and prosperity. Repression went on: parties and strikes were banned, and the regime executed political prisoners until September 1975. In 1969 Franco named Prince Juan Carlos de Borbón as his successor and told Spaniards that everything had been left 'atado y bien atado' — tied up, and well tied up.",
+          "In his last years Franco suffered from Parkinson's disease. His closest collaborator, Admiral Luis Carrero Blanco, whom he had made prime minister in June 1973, was killed by the Basque separatist group ETA that December. Franco died in Madrid on 20 November 1975 after a long illness. Within three years his successor, King Juan Carlos, had helped to give Spain free elections and a democratic constitution — the opposite of what Franco had intended."
+        ]
+      }
     ],
     "war": [
-      {"date": "1936-07-18", "month": "prologue", "text": "The military rising against the Spanish Republic spreads to the mainland; Franco declares martial law in the Canary Islands and flies to Morocco to lead the Army of Africa."},
-      {"date": "1936-10-01", "month": "prologue", "text": "Takes power in Burgos as Generalísimo and head of the rebel state."},
-      {"date": "1937-04-26", "month": "prologue", "text": "Aircraft of the German Condor Legion, with Italian support, bomb the Basque town of Guernica; Franco's headquarters denies the attack."},
-      {"date": "1939-04-01", "month": "prologue", "text": "Announces the end of the Civil War in his last war communiqué."},
-      {"date": "1939-09-04", "month": "1939-09", "text": "Declares Spain strictly neutral in the European war."},
-      {"date": "1940-06-12", "month": "1940-06", "text": "Changes Spain's status to 'non-belligerence'; two days later Spanish troops occupy Tangier."},
-      {"date": "1940-10-23", "month": "1940-10", "text": "Meets Hitler at Hendaye; his demands for French territory and supplies are too high, and only a vague secret protocol is signed."},
-      {"date": "1941-02-12", "month": "1941-02", "text": "Tells Mussolini at Bordighera that Spain is in no condition to enter the war."},
-      {"date": "1941-06-24", "month": "1941-06", "text": "Foreign Minister Serrano Suñer declares in Madrid that Russia is guilty; recruitment for the Blue Division begins."},
-      {"date": "1941-07-17", "month": "1941-07", "text": "Tells the National Council of his party that the Allies have lost the war."},
-      {"date": "1943-02-10", "month": "1943-02", "text": "The Blue Division suffers heavy losses at Krasny Bor, near Leningrad."},
-      {"date": "1943-10-01", "month": "1943-10", "text": "Describes Spain's position as 'vigilant neutrality'; the Blue Division is withdrawn that autumn."},
-      {"date": "1944-05-02", "month": "1944-05", "text": "Agrees with Britain and the United States to cut wolfram exports to Germany in return for oil."},
-      {"date": "1946-12-12", "month": "epilogue", "text": "The UN General Assembly recommends that member states withdraw their ambassadors from Madrid."},
-      {"date": "1953-09-26", "month": "epilogue", "text": "Signs the Pact of Madrid, giving the United States bases in Spain in return for aid."},
-      {"date": "1975-11-20", "month": "epilogue", "text": "Dies in Madrid; Juan Carlos becomes king two days later."}
+      {
+        "date": "1936-07-18",
+        "month": "prologue",
+        "text": "The military rising against the Spanish Republic spreads to the mainland; Franco declares martial law in the Canary Islands and flies to Morocco to lead the Army of Africa."
+      },
+      {
+        "date": "1936-10-01",
+        "month": "prologue",
+        "text": "Takes power in Burgos as Generalísimo and head of the rebel state."
+      },
+      {
+        "date": "1937-04-26",
+        "month": "prologue",
+        "text": "Aircraft of the German Condor Legion, with Italian support, bomb the Basque town of Guernica; Franco's headquarters denies the attack."
+      },
+      {
+        "date": "1939-04-01",
+        "month": "prologue",
+        "text": "Announces the end of the Civil War in his last war communiqué."
+      },
+      {
+        "date": "1939-09-04",
+        "month": "1939-09",
+        "text": "Declares Spain strictly neutral in the European war."
+      },
+      {
+        "date": "1940-06-12",
+        "month": "1940-06",
+        "text": "Changes Spain's status to 'non-belligerence'; two days later Spanish troops occupy Tangier."
+      },
+      {
+        "date": "1940-10-23",
+        "month": "1940-10",
+        "text": "Meets Hitler at Hendaye; his demands for French territory and supplies are too high, and only a vague secret protocol is signed."
+      },
+      {
+        "date": "1941-02-12",
+        "month": "1941-02",
+        "text": "Tells Mussolini at Bordighera that Spain is in no condition to enter the war."
+      },
+      {
+        "date": "1941-06-24",
+        "month": "1941-06",
+        "text": "Foreign Minister Serrano Suñer declares in Madrid that Russia is guilty; recruitment for the Blue Division begins."
+      },
+      {
+        "date": "1941-07-17",
+        "month": "1941-07",
+        "text": "Tells the National Council of his party that the Allies have lost the war."
+      },
+      {
+        "date": "1943-02-10",
+        "month": "1943-02",
+        "text": "The Blue Division suffers heavy losses at Krasny Bor, near Leningrad."
+      },
+      {
+        "date": "1943-10-01",
+        "month": "1943-10",
+        "text": "Describes Spain's position as 'vigilant neutrality'; the Blue Division is withdrawn that autumn."
+      },
+      {
+        "date": "1944-05-02",
+        "month": "1944-05",
+        "text": "Agrees with Britain and the United States to cut wolfram exports to Germany in return for oil."
+      },
+      {
+        "date": "1946-12-12",
+        "month": "epilogue",
+        "text": "The UN General Assembly recommends that member states withdraw their ambassadors from Madrid."
+      },
+      {
+        "date": "1953-09-26",
+        "month": "epilogue",
+        "text": "Signs the Pact of Madrid, giving the United States bases in Spain in return for aid."
+      },
+      {
+        "date": "1975-11-20",
+        "month": "epilogue",
+        "text": "Dies in Madrid; Juan Carlos becomes king two days later."
+      }
     ],
     "quotes": [
-      {"text": "Today, with the 'Red' army captive and disarmed, the Nationalist troops have reached their final military objectives. The war is over.", "original": "En el día de hoy, cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares. La guerra ha terminado.", "date": "1939-04-01", "context": "Franco's last war communiqué, issued from his headquarters at Burgos. By 'Red' he meant the army of the Republic (translation from Spanish).", "sourceIds": ["franco-17", "franco-09", "franco-01"]},
-      {"text": "The war was wrongly conceived, and the Allies have lost it.", "original": "Se ha planteado mal la guerra y los aliados la han perdido.", "date": "1941-07-17", "context": "Speech to the National Council of his single party in Madrid, on the fifth anniversary of the 1936 rising and weeks after the German invasion of the Soviet Union. It alarmed London and Washington (translation from Spanish).", "sourceIds": ["franco-10", "franco-01"]},
-      {"text": "I ask forgiveness of everyone, just as with all my heart I forgive those who declared themselves my enemies…", "original": "Pido perdón a todos, como de todo corazón perdono a cuantos se declararon mis enemigos…", "date": "1975-11-20", "context": "From his political testament, read on television by Prime Minister Carlos Arias Navarro on the day of his death (translation from Spanish).", "sourceIds": ["franco-11", "franco-01"]}
+      {
+        "text": "Today, with the 'Red' army captive and disarmed, the Nationalist troops have reached their final military objectives. The war is over.",
+        "original": "En el día de hoy, cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares. La guerra ha terminado.",
+        "date": "1939-04-01",
+        "context": "Franco's last war communiqué, issued from his headquarters at Burgos. By 'Red' he meant the army of the Republic (translation from Spanish).",
+        "sourceIds": [
+          "franco-17",
+          "franco-09",
+          "franco-01"
+        ]
+      },
+      {
+        "text": "The war was wrongly conceived, and the Allies have lost it.",
+        "original": "Se ha planteado mal la guerra y los aliados la han perdido.",
+        "date": "1941-07-17",
+        "context": "Speech to the National Council of his single party in Madrid, on the fifth anniversary of the 1936 rising and weeks after the German invasion of the Soviet Union. It alarmed London and Washington (translation from Spanish).",
+        "sourceIds": [
+          "franco-10",
+          "franco-01"
+        ]
+      },
+      {
+        "text": "I ask forgiveness of everyone, just as with all my heart I forgive those who declared themselves my enemies…",
+        "original": "Pido perdón a todos, como de todo corazón perdono a cuantos se declararon mis enemigos…",
+        "date": "1975-11-20",
+        "context": "From his political testament, read on television by Prime Minister Carlos Arias Navarro on the day of his death (translation from Spanish).",
+        "sourceIds": [
+          "franco-11",
+          "franco-01"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Why did Spain stay out of the Second World War?", "positions": [
-        "The Franco legend: from 1943 his propaganda claimed that his prudence, and his skill in resisting Hitler at Hendaye, had kept Spain out of the war. Many Spaniards still believe it.",
-        "Paul Preston: Franco wanted to join the Axis in 1940 and share in the spoils, but asked for French colonies and supplies that Hitler would not or could not give. Spain stayed out because of that price, its own exhaustion and its dependence on imports controlled by Britain — not because of Franco's foresight.",
-        "Stanley Payne: Franco was genuinely tempted in 1940–41, but he was also cautious and never willing to enter on Hitler's terms. Hitler's priorities, Spain's hunger and Allied economic pressure combined with Franco's own hesitation to keep the country out."
-      ]},
-      {"question": "How large was the repression, and what should it be called?", "positions": [
-        "Most historians, drawing on regional studies such as those coordinated by Santos Juliá, estimate that the Nationalists killed between about 100,000 and 150,000 people behind the lines during the war and executed at least 20,000 more afterwards, while about 50,000 were killed in the Republican zone. The opening of mass graves continues to add names.",
-        "Paul Preston calls the Nationalist repression a 'Spanish Holocaust', arguing that it was a planned attempt to exterminate the Republic's supporters. Critics, Stanley Payne among them, accept the scale of the killing but reject the term as misleading and stress that terror was committed on both sides."
-      ]},
-      {"question": "Was Franco a fascist?", "positions": [
-        "Franco borrowed the fascist party, salute, uniforms and propaganda in the years of Axis victories, and his regime came closest to fascism between 1937 and 1942.",
-        "Payne and others see him rather as a conservative Catholic general who used fascism without sharing its revolutionary aims: his regime was above all a military, Catholic and anti-communist dictatorship, and it shed most of its fascist trappings after 1945.",
-        "Preston stresses the brutality and continuity of the regime, whatever its label: the repression, the cult of the Caudillo and the absence of freedom lasted until his death."
-      ]}
+      {
+        "question": "Why did Spain stay out of the Second World War?",
+        "positions": [
+          "The Franco legend: from 1943 his propaganda claimed that his prudence, and his skill in resisting Hitler at Hendaye, had kept Spain out of the war. Many Spaniards still believe it.",
+          "Paul Preston: Franco wanted to join the Axis in 1940 and share in the spoils, but asked for French colonies and supplies that Hitler would not or could not give. Spain stayed out because of that price, its own exhaustion and its dependence on imports controlled by Britain — not because of Franco's foresight.",
+          "Stanley Payne: Franco was genuinely tempted in 1940–41, but he was also cautious and never willing to enter on Hitler's terms. Hitler's priorities, Spain's hunger and Allied economic pressure combined with Franco's own hesitation to keep the country out."
+        ]
+      },
+      {
+        "question": "How large was the repression, and what should it be called?",
+        "positions": [
+          "Most historians, drawing on regional studies such as those coordinated by Santos Juliá, estimate that the Nationalists killed between about 100,000 and 150,000 people behind the lines during the war and executed at least 20,000 more afterwards, while about 50,000 were killed in the Republican zone. The opening of mass graves continues to add names.",
+          "Paul Preston calls the Nationalist repression a 'Spanish Holocaust', arguing that it was a planned attempt to exterminate the Republic's supporters. Critics, Stanley Payne among them, accept the scale of the killing but reject the term as misleading and stress that terror was committed on both sides."
+        ]
+      },
+      {
+        "question": "Was Franco a fascist?",
+        "positions": [
+          "Franco borrowed the fascist party, salute, uniforms and propaganda in the years of Axis victories, and his regime came closest to fascism between 1937 and 1942.",
+          "Payne and others see him rather as a conservative Catholic general who used fascism without sharing its revolutionary aims: his regime was above all a military, Catholic and anti-communist dictatorship, and it shed most of its fascist trappings after 1945.",
+          "Preston stresses the brutality and continuity of the regime, whatever its label: the repression, the cult of the Caudillo and the absence of freedom lasted until his death."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Paul Preston", "work": "Franco: A Biography (1993); The Spanish Holocaust (2012)", "point": "Preston portrays Franco as a cautious, cunning and ruthless opportunist, not the far-sighted statesman of regime legend. He argues that Franco wanted to join Hitler's war in 1940, and that the repression was a deliberate policy to destroy the Republic's supporters, not an excess of war."},
-      {"historian": "Stanley G. Payne", "work": "Franco and Hitler: Spain, Germany, and World War II (2008)", "point": "Payne shows how close Spain came to joining the Axis in 1940–41 and how, under Allied pressure, it moved from 'non-belligerence' back to neutrality. He gives Franco more credit for caution than Preston does and sees the regime as evolving from semi-fascism into a more conventional authoritarian state."},
-      {"historian": "Santos Juliá (coordinator)", "work": "Víctimas de la guerra civil (1999)", "point": "This collective work, with Julián Casanova and others, brought together regional studies of the killings. It showed that the Nationalist repression was larger and more systematic than the Republican terror and went on for years after the war."},
-      {"historian": "Christian Leitz", "work": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945 (1996)", "point": "Leitz shows how Spanish raw materials, above all wolfram, flowed to Germany as payment for its civil-war help and as wartime trade, and how only Allied economic pressure in 1944 cut this flow."},
-      {"historian": "Xosé M. Núñez Seixas", "work": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945) (2016)", "point": "Núñez Seixas studies the Blue Division's volunteers — a mix of Falangist idealism, anti-communism, love of adventure and need — and how the regime used their memory after 1945."}
+      {
+        "historian": "Paul Preston",
+        "work": "Franco: A Biography (1993); The Spanish Holocaust (2012)",
+        "point": "Preston portrays Franco as a cautious, cunning and ruthless opportunist, not the far-sighted statesman of regime legend. He argues that Franco wanted to join Hitler's war in 1940, and that the repression was a deliberate policy to destroy the Republic's supporters, not an excess of war."
+      },
+      {
+        "historian": "Stanley G. Payne",
+        "work": "Franco and Hitler: Spain, Germany, and World War II (2008)",
+        "point": "Payne shows how close Spain came to joining the Axis in 1940–41 and how, under Allied pressure, it moved from 'non-belligerence' back to neutrality. He gives Franco more credit for caution than Preston does and sees the regime as evolving from semi-fascism into a more conventional authoritarian state."
+      },
+      {
+        "historian": "Santos Juliá (coordinator)",
+        "work": "Víctimas de la guerra civil (1999)",
+        "point": "This collective work, with Julián Casanova and others, brought together regional studies of the killings. It showed that the Nationalist repression was larger and more systematic than the Republican terror and went on for years after the war."
+      },
+      {
+        "historian": "Christian Leitz",
+        "work": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945 (1996)",
+        "point": "Leitz shows how Spanish raw materials, above all wolfram, flowed to Germany as payment for its civil-war help and as wartime trade, and how only Allied economic pressure in 1944 cut this flow."
+      },
+      {
+        "historian": "Xosé M. Núñez Seixas",
+        "work": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945) (2016)",
+        "point": "Núñez Seixas studies the Blue Division's volunteers — a mix of Falangist idealism, anti-communism, love of adventure and need — and how the regime used their memory after 1945."
+      }
     ],
     "legacy": [
       "In Spain Franco's memory is still divided. The transition to democracy after 1975 rested on an unwritten 'pact of forgetting' and on an amnesty law of 1977 that also protected the regime's officials. Only from the 2000s did families of the disappeared, with volunteers and archaeologists, begin to open the mass graves; more than 100,000 people killed in the war and the repression are still thought to lie in unmarked graves. Laws of 2007 and 2022 condemned the dictatorship and removed many of its symbols, and in 2019 Franco's remains were taken out of the Valley of the Fallen, which has since been renamed Cuelgamuros.",
@@ -155,103 +516,272 @@
     "deathNote": "Uzun bir hastalığın ardından La Paz Hastanesi'nde öldü; Parkinson hastasıydı. Düşenler Vadisi'ne gömülen naaşı 2019'da El Pardo yakınlarındaki Mingorrubio mezarlığına taşındı.",
     "summary": "Francisco Franco, 1936'da İspanya'nın İkinci Cumhuriyeti'ne karşı askerî ayaklanmaya önderlik eden, ardından gelen iç savaşı Hitler'in ve Mussolini'nin belirleyici yardımıyla kazanan ve 1975'teki ölümüne kadar İspanya'yı diktatör olarak yöneten generaldir. Rejimi, savaş sırasında ve savaştan çok sonra da muhaliflerini büyük bir ölçekte öldürdü ve hapsetti. İkinci Dünya Savaşı başladığında İspanya'nın tarafsız olduğunu ilan etti; ama Haziran 1940'ta Alman zaferlerinden gözü kamaşarak 'gayrimuhariplik'e, yani savaşmadan Mihver'e açıkça yakın durmaya geçti, Hitler'in ödemeye yanaşmadığı bir bedel karşılığında savaşa girmeyi önerdi ve Sovyetler Birliği'ne karşı savaşmak üzere gönüllü Mavi Tümen'i gönderdi. Mihver kaybetmeye başlayınca Ekim 1943'te yeniden tarafsızlığa döndü ve 1944'te Almanya'ya volfram (tungsten) satışını kıstı; ardından Soğuk Savaş, dışlanmış diktatörü Amerika'nın ortağına dönüştürdü.",
     "facts": [
-      ["Devlet başkanı", "1 Ekim 1936 – 20 Kasım 1975"],
-      ["Hükûmet başkanlığı", "Haziran 1973'e kadar"],
-      ["Unvanları", "Caudillo (önder); Generalísimo"],
-      ["Askerî rütbesi", "33 yaşında tuğgeneral (1926)"],
-      ["Partisi", "1937'de kurduğu tek parti FET y de las JONS"],
-      ["Savaşta İspanya", "Tarafsız (Eylül 1939), 'gayrimuharip' (Haziran 1940), yeniden tarafsız (Ekim 1943)"],
-      ["Eşi", "Carmen Polo (1923); tek çocukları Carmen (1926 doğumlu)"]
+      [
+        "Devlet başkanı",
+        "1 Ekim 1936 – 20 Kasım 1975"
+      ],
+      [
+        "Hükûmet başkanlığı",
+        "Haziran 1973'e kadar"
+      ],
+      [
+        "Unvanları",
+        "Caudillo (önder); Generalísimo"
+      ],
+      [
+        "Askerî rütbesi",
+        "33 yaşında tuğgeneral (1926)"
+      ],
+      [
+        "Partisi",
+        "1937'de kurduğu tek parti FET y de las JONS"
+      ],
+      [
+        "Savaşta İspanya",
+        "Tarafsız (Eylül 1939), 'gayrimuharip' (Haziran 1940), yeniden tarafsız (Ekim 1943)"
+      ],
+      [
+        "Eşi",
+        "Carmen Polo (1923); tek çocukları Carmen (1926 doğumlu)"
+      ]
     ],
     "sections": [
-      {"heading": "Bir donanma kentinden ordu kariyerine", "paragraphs": [
-        "Francisco Franco Bahamonde, 4 Aralık 1892'de İspanya'nın kuzeybatısında, Galiçya'nın Atlantik kıyısındaki deniz üssü Ferrol'de doğdu. Donanmada hesap memuru olan babası Nicolás, sonunda ailesini bırakıp Madrid'e yerleşen, eğlenceye düşkün, başına buyruk bir adamdı; annesi Pilar ise dindar ve içine kapanık bir kadındı ve oğlu ona çekmişti. Francisco babası ve dedesi gibi donanmada subay olmak istiyordu. Ama İspanya 1898'de Küba'yı, Porto Riko'yu ve Filipinler'i Amerika Birleşik Devletleri'ne kaptırınca küçülen donanmanın daha az subaya ihtiyacı kaldı ve deniz harp okulu yeni öğrenci almayı durdurdu.",
-        "Böylece Franco 1907'de, on dört yaşında, Toledo'daki Piyade Akademisi'ne girdi. Ufak tefek, zayıf ve ince sesli olduğu için büyük öğrenciler onunla alay ediyordu; 1910'da sıradan bir dereceyle mezun oldu. Parlak bir öğrenci değildi; ama bu eksiğini disiplin, hırs ve demir gibi bir öz denetimle kapattı. İçki içmez, duygularını pek belli etmezdi; düşüncelerini kendine saklamayı erkenden öğrendi."
-      ]},
-      {"heading": "Afrikacı subay", "paragraphs": [
-        "Franco 1912'de, İspanya'nın Fas'taki himaye bölgesinin dağlı halklarını boyun eğdirmeye çalıştığı savaşa gönüllü gitti. Bu vahşi bir sömürge savaşıydı ve Franco adını orada duyurdu. Cesur, ateş altında soğukkanlı ve şanslıydı: 1916'da karnından, o dönemde çoğu kişinin ölümüne yol açan türden bir kurşun yarası aldı, ama kurtuldu. 1920'de yeni kurulan İspanyol Yabancı Lejyonu'nun komutan yardımcısı, 1923'te de komutanı oldu. Eylül 1925'te Rif Savaşı'nın sona ermesine yardım eden Alhucemas Körfezi çıkarmasında lejyonerlerin başında karaya çıktı; 1926'da, 33 yaşında tuğgeneral oldu. O sırada Avrupa'nın en genç generaliydi.",
-        "Kariyerlerini Fas'ta yapan subaylara 'africanista' (Afrikacı) deniyordu. Orduyu İspanya'nın gerçek koruyucusu sayıyor, politikacıları küçümsüyor ve aşırı şiddete alışıyorlardı: Köyler yakılıyor, esirler öldürülüyor, 1920'lerde İspanyol uçakları Rif bölgesine zehirli gaz atıyordu. Lejyonerler ve 'Regulares' adı verilen Faslı birlikler ileride İspanyollara karşı kullanılacaktı. Franco 1923'te Oviedo'nun varlıklı bir ailesinden Carmen Polo ile evlendi; tek çocukları Carmen 1926'da doğdu.",
-        "Franco 1928'den itibaren Zaragoza'daki yeni Genel Askerî Akademi'yi yönetti. Nisan 1931'de ilan edilen İkinci Cumhuriyet akademiyi kapattı; Franco bu hakareti hiç unutmadı. Yine de 1932'deki başarısız sağcı darbe girişimine katılmadı ve Cumhuriyet'in muhafazakâr hükûmetlerine hizmet etti. Ekim 1934'te Asturias'taki madenciler ayaklandığında Savaş Bakanı, bastırma harekâtını Madrid'den yönetmesini ondan istedi. Franco bölgeye lejyonerleri ve Regulares birliklerini gönderdi; binden fazla kişi öldü, binlercesi hapsedildi. 1935'te Genelkurmay Başkanı oldu."
-      ]},
-      {"heading": "1936 ayaklanması ve İç Savaş", "paragraphs": [
-        "Şubat 1936'da sol eğilimli Halk Cephesi seçimleri kazandı ve yeni hükûmet Franco'yu Madrid'den uzağa, Kanarya Adaları komutanlığına gönderdi. Emilio Mola'nın önderliğindeki generaller darbe hazırlıyordu. Franco son ana kadar tereddüt etti; ama 18 Temmuz'da Kanarya Adaları'nda sıkıyönetim ilan etti ve Dragon Rapide adlı kiralık bir İngiliz uçağıyla İspanyol Fası'na uçarak ülkenin en iyi birlikleri olan Afrika Ordusu'nun komutasını aldı. Ayaklanma Madrid'de, Barselona'da ve ülkenin büyük bölümünde başarısız oldu; darbe bir iç savaşa dönüştü.",
-        "İlk haftaların kaderini dış yardım belirledi. Donanmanın büyük kısmı Cumhuriyet'e bağlı kalıp Cebelitarık Boğazı'nı kapatınca Franco, Hitler'den ve Mussolini'den yardım istedi; onların nakliye uçakları binlerce askerini anakaraya taşıdı. Madrid'e yürüyen kolları yol boyunca toplu katliamlar yaptı: Ağustos 1936'da Badajoz'da kurşuna dizilen esir ve sivillerin sayısına ilişkin tahminler birkaç yüz ile 4.000 kadar arasında değişir. 1 Ekim 1936'da asi generaller Franco'yu Generalísimo ve devlet başkanı yaptı. Nisan 1937'de Franco faşist Falanj'ı ve monarşist Karlistleri kendi komutasında tek bir partide birleştirdi. Artık kendine Caudillo, yani 'önder' diyordu.",
-        "Almanya küçük bir hava kuvveti sayılabilecek Condor Lejyonu'nu, İtalya on binlerce asker gönderdi; Sovyetler Birliği ise Cumhuriyet'e silah sattı. 26 Nisan 1937'de Condor Lejyonu, İtalyan uçaklarının desteğiyle Bask kasabası Guernica'yı bombaladı. Franco'nun karargâhı saldırıyı inkâr etti ve kasabayı geri çekilen 'kızılların' yaktığını iddia etti. O dönemki Bask hükûmeti 1.600'den fazla ölüden söz etmişti; günümüz araştırmaları ise ölü sayısının 150 ile 300 arasında olduğunu düşündürüyor. Franco savaşı ağır ağır yürüttü; toprakları adım adım ele geçirip 'temizledi'. Madrid 28 Mart 1939'da düştü; Franco 1 Nisan'da savaşın bittiğini ilan etti. Yaklaşık yarım milyon insan ölmüş, yarım milyona yakın Cumhuriyetçi de Fransa'ya kaçmıştı."
-      ]},
-      {"heading": "Baskı: Savaştan sonraki savaş", "paragraphs": [
-        "Franco'ya göre düşman yalnızca bir ordu değil, kökü kazınması gereken 'anti-İspanya'ydı: liberaller, sosyalistler, komünistler, anarşistler, masonlar, Bask ve Katalan milliyetçileri. Tarihçilerin tahminlerine göre savaş boyunca Milliyetçi bölgede cephe gerisinde öldürülenlerin sayısı 100.000 ile 150.000 arasındadır. Savaştan sonra en az 20.000 kişi daha idam edildi; bazı tahminler çok daha yüksektir. 1940'ta 270.000 kadar kişinin tutulduğu hapishanelerde ve kamplarda binlercesi açlıktan ve hastalıktan öldü. Franco idam kararlarını bizzat gözden geçiriyor, çoğu zaman tek bir kelimeyle işaretliyordu: 'Enterado' (görüldü).",
-        "Cumhuriyetçi tarafta da terör vardı. Savaşın ilk aylarında çoğu zaman hükûmetin denetiminden çıkmış milisler, aralarında 7.000'e yakın rahip, keşiş ve rahibenin de bulunduğu 50.000 kadar kişiyi öldürdü. Ama Cumhuriyet bu cinayetleri giderek dizginledi; Milliyetçi baskı ise yukarıdan örgütlendi ve yıllarca sürdü. Şubat 1939'da çıkarılan bir yasa, 1934'e kadar geriye giderek 'siyasi sorumlulukları' cezalandırdı. Öğretmenler tasfiye edildi, Katalanca ve Baskça kamusal hayattan dışlandı, on binlerce mahkûm zorla çalıştırıldı. Bunların bir kısmı Franco'nun görkemli anıtı Düşenler Vadisi'nin (Valle de los Caídos) yapımında çalıştı.",
-        "İspanyol Cumhuriyetçiler İkinci Dünya Savaşı'nın en karanlık yerleriyle de tanıştı. Fransa'ya kaçmış olan binlercesi 1940'ta Almanların eline düştü ve Avusturya'daki Mauthausen toplama kampına gönderildi; toplam 7.000 kadar kişiden yaklaşık 5.000'i orada öldü. Onları düşman sayan Franco hükûmeti korumak için hiçbir şey yapmadı."
-      ]},
-      {"heading": "Tarafsızlıktan 'gayrimuhariplik'e, 1939–1941", "paragraphs": [
-        "Zafer, Franco'yu kendisine yardım eden diktatörlere bağlamıştı. Mart 1939'da İspanya Anti-Komintern Paktı'na katıldı ve Almanya ile bir dostluk antlaşması imzaladı. Yine de Almanya Polonya'ya saldırınca Franco, 4 Eylül 1939'da İspanya'nın kesin bir tarafsızlık izleyeceğini ilan etti. Başka seçeneği de pek yoktu: Ülke yıkılmış ve açtı; İngiliz donanmasının istediği an kesebileceği tahıl ve petrol ithalatına bağımlıydı.",
-        "Almanya'nın 1940 baharındaki zaferleri fikrini değiştirdi. İtalya'nın savaşa girmesinden iki gün sonra, 12 Haziran'da İspanya kendini 'gayrimuharip' (savaş dışı) ilan etti. Mussolini'nin de kullandığı bu terim, henüz savaşmayan ama Mihver'in açık dostu olan bir devleti anlatıyordu. Almanların Paris'e girdiği 14 Haziran'da İspanyol birlikleri uluslararası statüdeki Tanca kentini işgal etti. Franco bir generalini Hitler'e göndererek İspanya'nın savaşa girmeye hazır olduğunu bildirdi; karşılığında Cebelitarık'ı, Fransız Fası'nı, Cezayir'in Oran bölgesini ve büyük miktarda yiyecek, yakıt ve silah istiyordu. İngiltere'nin barış isteyeceğini bekleyen Hitler pek ilgilenmedi.",
-        "Sonbaharda ise Cebelitarık'ı ele geçirip Akdeniz'i İngiltere'ye kapatmak için İspanya'nın yardımını istiyordu. 23 Ekim 1940'ta iki diktatör, sınırın Fransız tarafındaki Hendaye'de Hitler'in treninde buluştu; bu, ikisinin ilk ve tek görüşmesiydi. Franco uzun uzun konuştu ve taleplerini yineledi. Hitler ise Fransız sömürgelerini veremezdi; bu, Vichy Fransası'nı imparatorluğuyla birlikte de Gaulle'ün ve İngiltere'nin kucağına itebilirdi. Görüşmeden yalnızca, İspanya'nın Mihver'e katılmayı ilke olarak kabul ettiği, ama tarihini kendisinin belirleyeceği gizli bir protokol çıktı. Görüşmelerine ilişkin aktarımlara göre Hitler sonradan Mussolini'ye, böyle bir görüşmeyi bir daha yaşamaktansa üç dört dişini çektirmeyi yeğleyeceğini söyledi.",
-        "Aralık 1940'ta Franco, Alman askerî istihbaratının başı Amiral Wilhelm Canaris'e İspanya'nın Cebelitarık'a planlanan saldırıya zamanında katılamayacağını söyledi; Hitler de plandan vazgeçti. Şubat 1941'de Bordighera'da Mussolini'ye de İspanya'nın hazır olmadığını anlattı. İspanya savaşın dışında kaldı, ama Mihver'in dostu olarak. Alman denizaltıları İspanyol limanlarında gizlice yakıt aldı, Alman ajanları Cebelitarık'ı İspanyol topraklarından gözetledi, denetim altındaki basın da Mihver zaferlerini alkışladı."
-      ]},
-      {"heading": "Mavi Tümen ve 'iki savaş', 1941–1943", "paragraphs": [
-        "Almanya 22 Haziran 1941'de Sovyetler Birliği'ne saldırınca Franco, hem Hitler'e borcunu ödemek hem de pek risk almadan komünizmle savaşmak için bir fırsat gördü. İki gün sonra bacanağı ve Dışişleri Bakanı Ramón Serrano Suñer, Madrid'de toplanan kalabalığa İspanya İç Savaşı'nın suçlusunun Rusya olduğunu söyledi. Hemen gönüllü yazımına başlandı ve Temmuz'da 18.000 kadar kişi Almanya'ya doğru yola çıktı. Wehrmacht'ın 250. Piyade Tümeni olan bu birlik, Falanj'ın mavi gömleklerinden ötürü Mavi Tümen diye anıldı; askerleri komünizme karşı mücadelede Hitler'e bağlılık yemini etti.",
-        "Tümen cephenin kuzeyinde, Volhov Nehri boyunca ve Leningrad kuşatmasında savaştı; 10 Şubat 1943'te Krasny Bor'da bir Sovyet taarruzunu durdururken tek bir günde çok ağır kayıplar verdi. Tümende sırayla görev yapan toplam 45.000 kadar İspanyol'dan 5.000'e yakını öldü. Franco 17 Temmuz 1941'de partisinin Ulusal Konseyi'ne Müttefiklerin savaşı kaybettiğini söyledi. Politikasını 'iki savaş' diye açıklıyordu: İspanya, Almanya ile Batılı Müttefikler arasındaki savaşta tarafsızdı; ama Bolşevizme karşı savaşta Almanya'nın yanındaydı.",
-        "Savaşın yönü değiştikçe Franco da yön değiştirdi. Eylül 1942'de en Alman yanlısı bakanı Serrano Suñer'i görevden aldı ve daha temkinli General Francisco Gómez-Jordana'yı yeniden Dışişleri Bakanlığı'na getirdi. Müttefikler Kasım'da Kuzey Afrika'ya çıkarma yaptığında Başkan Roosevelt, İspanya'ya saldırılmayacağı güvencesini verdi. Stalingrad'dan ve Mussolini'nin düşüşünden sonra, 1 Ekim 1943'te Franco İspanya'nın tutumunu 'tetikte tarafsızlık' diye tanımladı. Mavi Tümen o sonbahar yurda döndü; daha küçük bir Mavi Lejyon 1944 başına kadar kaldı, birkaç yüz gözü kara gönüllü ise 1945'e kadar Alman birliklerinde savaşmayı sürdürdü."
-      ]},
-      {"heading": "Volfram, mülteciler ve Müttefik baskısı", "paragraphs": [
-        "İspanya'nın savaş yıllarındaki en değerli ihraç ürünü volframdı: zırh delici mermiler ve tezgâh aletleri için çeliği sertleştiren tungsten metalinin cevheri. İspanya ve Portekiz, Almanya'nın Avrupa'daki başlıca kaynaklarıydı; İspanya, İç Savaş'ta Almanya'ya borçlandığı paranın bir kısmını da cevherle ödedi. İngiltere ve ABD buna 'önleyici satın alma'yla karşılık verdi: Almanya'nın eline geçmesin diye cevheri şişirilmiş fiyatlarla kapattılar. 1944 başında Washington İspanya'ya petrol sevkiyatını durdurdu. 2 Mayıs 1944'te Franco boyun eğdi: İspanya, petrol karşılığında Almanya'ya volfram ihracatını neredeyse sıfıra indirmeyi, Tanca'daki Alman konsolosluğunu kapatmayı, Alman ajanlarını sınır dışı etmeyi ve Doğu Cephesi'ndeki son birliklerini geri çekmeyi kabul etti.",
-        "Mülteciler de rejimi sınadı. İşgal altındaki Fransa'dan kaçan, çoğu Yahudi on binlerce kişi İspanya'yı geçerek Portekiz'e ve daha uzaklara ulaştı; ama sınır zaman zaman kapatıldı, bazı mülteciler geri gönderildi. Başta 1944'te Budapeşte'de görev yapan Ángel Sanz Briz olmak üzere birkaç İspanyol diplomat, kendi inisiyatifleriyle binlerce Yahudiyi kurtardı. Öte yandan rejim 1941'de valilerden İspanya'da yaşayan Yahudilerin listelerini çıkarmalarını istemişti; savaştan sonra da Müttefiklerin gözüne girmek için kurtarma çabalarını abartarak anlattı."
-      ]},
-      {"heading": "Dışlanma ve Soğuk Savaş'ın getirdiği kurtuluş", "paragraphs": [
-        "Mihver çökerken Franco kendini, İspanya'yı savaşın dışında tutan adam ve Batı'nın ihtiyaç duyacağı Katolik bir komünizm karşıtı olarak yeniden tanıttı. 1945'te İspanyolların haklarını sayan bir belge, Fuero de los Españoles'i yayımladı ve faşist selamı kaldırdı. Galipler ikna olmadı. Ağustos 1945'te Potsdam'da, Mihver'in desteğiyle kurulan bu rejimin Birleşmiş Milletler'e katılmaya layık olmadığını ilan ettiler. Fransa 1946'da sınırını kapattı; Aralık'ta da BM Genel Kurulu üye devletlere büyükelçilerini Madrid'den çekmelerini tavsiye etti. İspanyollar 'açlık yılları'nı yaşadı; karne 1952'ye kadar sürdü.",
-        "Franco bekleyerek ayakta kaldı. 1947'de çıkarılan bir veraset yasası İspanya'yı yeniden krallık yaptı; Franco ömür boyu devlet başkanı olacak ve gelecekteki kralı kendisi seçecekti. Gerisini Soğuk Savaş halletti. BM 1950'de tavsiyesini geri aldı. İspanya 1953'te Vatikan ile bir konkordato, 26 Eylül'de de ABD ile Madrid Paktı'nı imzaladı; pakt, yardım karşılığında Amerikalılara hava ve deniz üsleri veriyordu. İspanya 1955'te Birleşmiş Milletler'e üye oldu."
-      ]},
-      {"heading": "Uzun diktatörlük ve sonu", "paragraphs": [
-        "1960'larda ekonomik reformlar, yabancı yatırım, kitle turizmi ve işçilerin kuzey Avrupa'ya göçü hızlı bir büyüme getirdi; pek çok İspanyol barışı ve refahı Franco'ya bağladı. Baskı ise sürdü: Partiler ve grevler yasaktı; rejim siyasi mahkûmları Eylül 1975'e kadar idam etti. Franco 1969'da Prens Juan Carlos de Borbón'u halefi olarak belirledi ve İspanyollara her şeyin 'atado y bien atado', yani 'bağlanmış, hem de sıkıca bağlanmış' olduğunu söyledi.",
-        "Franco son yıllarında Parkinson hastalığı çekti. Haziran 1973'te başbakan yaptığı en yakın çalışma arkadaşı Amiral Luis Carrero Blanco, aynı yılın Aralık ayında Bask ayrılıkçı örgütü ETA tarafından öldürüldü. Franco uzun bir hastalığın ardından 20 Kasım 1975'te Madrid'de öldü. Halefi Kral Juan Carlos, üç yıl içinde İspanya'nın serbest seçimlere ve demokratik bir anayasaya kavuşmasına yardım etti; bu, Franco'nun amaçladığının tam tersiydi."
-      ]}
+      {
+        "heading": "Bir donanma kentinden ordu kariyerine",
+        "paragraphs": [
+          "Francisco Franco Bahamonde, 4 Aralık 1892'de İspanya'nın kuzeybatısında, Galiçya'nın Atlantik kıyısındaki deniz üssü Ferrol'de doğdu. Donanmada hesap memuru olan babası Nicolás, sonunda ailesini bırakıp Madrid'e yerleşen, eğlenceye düşkün, başına buyruk bir adamdı; annesi Pilar ise dindar ve içine kapanık bir kadındı ve oğlu ona çekmişti. Francisco babası ve dedesi gibi donanmada subay olmak istiyordu. Ama İspanya 1898'de Küba'yı, Porto Riko'yu ve Filipinler'i Amerika Birleşik Devletleri'ne kaptırınca küçülen donanmanın daha az subaya ihtiyacı kaldı ve deniz harp okulu yeni öğrenci almayı durdurdu.",
+          "Böylece Franco 1907'de, on dört yaşında, Toledo'daki Piyade Akademisi'ne girdi. Ufak tefek, zayıf ve ince sesli olduğu için büyük öğrenciler onunla alay ediyordu; 1910'da sıradan bir dereceyle mezun oldu. Parlak bir öğrenci değildi; ama bu eksiğini disiplin, hırs ve demir gibi bir öz denetimle kapattı. İçki içmez, duygularını pek belli etmezdi; düşüncelerini kendine saklamayı erkenden öğrendi."
+        ]
+      },
+      {
+        "heading": "Afrikacı subay",
+        "paragraphs": [
+          "Franco 1912'de, İspanya'nın Fas'taki himaye bölgesinin dağlı halklarını boyun eğdirmeye çalıştığı savaşa gönüllü gitti. Bu vahşi bir sömürge savaşıydı ve Franco adını orada duyurdu. Cesur, ateş altında soğukkanlı ve şanslıydı: 1916'da karnından, o dönemde çoğu kişinin ölümüne yol açan türden bir kurşun yarası aldı, ama kurtuldu. 1920'de yeni kurulan İspanyol Yabancı Lejyonu'nun komutan yardımcısı, 1923'te de komutanı oldu. Eylül 1925'te Rif Savaşı'nın sona ermesine yardım eden Alhucemas Körfezi çıkarmasında lejyonerlerin başında karaya çıktı; 1926'da, 33 yaşında tuğgeneral oldu. O sırada Avrupa'nın en genç generaliydi.",
+          "Kariyerlerini Fas'ta yapan subaylara 'africanista' (Afrikacı) deniyordu. Orduyu İspanya'nın gerçek koruyucusu sayıyor, politikacıları küçümsüyor ve aşırı şiddete alışıyorlardı: Köyler yakılıyor, esirler öldürülüyor, 1920'lerde İspanyol uçakları Rif bölgesine zehirli gaz atıyordu. Lejyonerler ve 'Regulares' adı verilen Faslı birlikler ileride İspanyollara karşı kullanılacaktı. Franco 1923'te Oviedo'nun varlıklı bir ailesinden Carmen Polo ile evlendi; tek çocukları Carmen 1926'da doğdu.",
+          "Franco 1928'den itibaren Zaragoza'daki yeni Genel Askerî Akademi'yi yönetti. Nisan 1931'de ilan edilen İkinci Cumhuriyet akademiyi kapattı; Franco bu hakareti hiç unutmadı. Yine de 1932'deki başarısız sağcı darbe girişimine katılmadı ve Cumhuriyet'in muhafazakâr hükûmetlerine hizmet etti. Ekim 1934'te Asturias'taki madenciler ayaklandığında Savaş Bakanı, bastırma harekâtını Madrid'den yönetmesini ondan istedi. Franco bölgeye lejyonerleri ve Regulares birliklerini gönderdi; binden fazla kişi öldü, binlercesi hapsedildi. 1935'te Genelkurmay Başkanı oldu."
+        ]
+      },
+      {
+        "heading": "1936 ayaklanması ve İç Savaş",
+        "paragraphs": [
+          "Şubat 1936'da sol eğilimli Halk Cephesi seçimleri kazandı ve yeni hükûmet Franco'yu Madrid'den uzağa, Kanarya Adaları komutanlığına gönderdi. Emilio Mola'nın önderliğindeki generaller darbe hazırlıyordu. Franco son ana kadar tereddüt etti; ama 18 Temmuz'da Kanarya Adaları'nda sıkıyönetim ilan etti ve Dragon Rapide adlı kiralık bir İngiliz uçağıyla İspanyol Fası'na uçarak ülkenin en iyi birlikleri olan Afrika Ordusu'nun komutasını aldı. Ayaklanma Madrid'de, Barselona'da ve ülkenin büyük bölümünde başarısız oldu; darbe bir iç savaşa dönüştü.",
+          "İlk haftaların kaderini dış yardım belirledi. Donanmanın büyük kısmı Cumhuriyet'e bağlı kalıp Cebelitarık Boğazı'nı kapatınca Franco, Hitler'den ve Mussolini'den yardım istedi; onların nakliye uçakları binlerce askerini anakaraya taşıdı. Madrid'e yürüyen kolları yol boyunca toplu katliamlar yaptı: Ağustos 1936'da Badajoz'da kurşuna dizilen esir ve sivillerin sayısına ilişkin tahminler birkaç yüz ile 4.000 kadar arasında değişir. 1 Ekim 1936'da asi generaller Franco'yu Generalísimo ve devlet başkanı yaptı. Nisan 1937'de Franco faşist Falanj'ı ve monarşist Karlistleri kendi komutasında tek bir partide birleştirdi. Artık kendine Caudillo, yani 'önder' diyordu.",
+          "Almanya küçük bir hava kuvveti sayılabilecek Condor Lejyonu'nu, İtalya on binlerce asker gönderdi; Sovyetler Birliği ise Cumhuriyet'e silah sattı. 26 Nisan 1937'de Condor Lejyonu, İtalyan uçaklarının desteğiyle Bask kasabası Guernica'yı bombaladı. Franco'nun karargâhı saldırıyı inkâr etti ve kasabayı geri çekilen 'kızılların' yaktığını iddia etti. O dönemki Bask hükûmeti 1.600'den fazla ölüden söz etmişti; günümüz araştırmaları ise ölü sayısının 150 ile 300 arasında olduğunu düşündürüyor. Franco savaşı ağır ağır yürüttü; toprakları adım adım ele geçirip 'temizledi'. Madrid 28 Mart 1939'da düştü; Franco 1 Nisan'da savaşın bittiğini ilan etti. Yaklaşık yarım milyon insan ölmüş, yarım milyona yakın Cumhuriyetçi de Fransa'ya kaçmıştı."
+        ]
+      },
+      {
+        "heading": "Baskı: Savaştan sonraki savaş",
+        "paragraphs": [
+          "Franco'ya göre düşman yalnızca bir ordu değil, kökü kazınması gereken 'anti-İspanya'ydı: liberaller, sosyalistler, komünistler, anarşistler, masonlar, Bask ve Katalan milliyetçileri. Tarihçilerin tahminlerine göre savaş boyunca Milliyetçi bölgede cephe gerisinde öldürülenlerin sayısı 100.000 ile 150.000 arasındadır. Savaştan sonra en az 20.000 kişi daha idam edildi; bazı tahminler çok daha yüksektir. 1940'ta 270.000 kadar kişinin tutulduğu hapishanelerde ve kamplarda binlercesi açlıktan ve hastalıktan öldü. Franco idam kararlarını bizzat gözden geçiriyor, çoğu zaman tek bir kelimeyle işaretliyordu: 'Enterado' (görüldü).",
+          "Cumhuriyetçi tarafta da terör vardı. Savaşın ilk aylarında çoğu zaman hükûmetin denetiminden çıkmış milisler, aralarında 7.000'e yakın rahip, keşiş ve rahibenin de bulunduğu 50.000 kadar kişiyi öldürdü. Ama Cumhuriyet bu cinayetleri giderek dizginledi; Milliyetçi baskı ise yukarıdan örgütlendi ve yıllarca sürdü. Şubat 1939'da çıkarılan bir yasa, 1934'e kadar geriye giderek 'siyasi sorumlulukları' cezalandırdı. Öğretmenler tasfiye edildi, Katalanca ve Baskça kamusal hayattan dışlandı, on binlerce mahkûm zorla çalıştırıldı. Bunların bir kısmı Franco'nun görkemli anıtı Düşenler Vadisi'nin (Valle de los Caídos) yapımında çalıştı.",
+          "İspanyol Cumhuriyetçiler İkinci Dünya Savaşı'nın en karanlık yerleriyle de tanıştı. Fransa'ya kaçmış olan binlercesi 1940'ta Almanların eline düştü ve Avusturya'daki Mauthausen toplama kampına gönderildi; toplam 7.000 kadar kişiden yaklaşık 5.000'i orada öldü. Onları düşman sayan Franco hükûmeti korumak için hiçbir şey yapmadı."
+        ]
+      },
+      {
+        "heading": "Tarafsızlıktan 'gayrimuhariplik'e, 1939–1941",
+        "paragraphs": [
+          "Zafer, Franco'yu kendisine yardım eden diktatörlere bağlamıştı. Mart 1939'da İspanya Anti-Komintern Paktı'na katıldı ve Almanya ile bir dostluk antlaşması imzaladı. Yine de Almanya Polonya'ya saldırınca Franco, 4 Eylül 1939'da İspanya'nın kesin bir tarafsızlık izleyeceğini ilan etti. Başka seçeneği de pek yoktu: Ülke yıkılmış ve açtı; İngiliz donanmasının istediği an kesebileceği tahıl ve petrol ithalatına bağımlıydı.",
+          "Almanya'nın 1940 baharındaki zaferleri fikrini değiştirdi. İtalya'nın savaşa girmesinden iki gün sonra, 12 Haziran'da İspanya kendini 'gayrimuharip' (savaş dışı) ilan etti. Mussolini'nin de kullandığı bu terim, henüz savaşmayan ama Mihver'in açık dostu olan bir devleti anlatıyordu. Almanların Paris'e girdiği 14 Haziran'da İspanyol birlikleri uluslararası statüdeki Tanca kentini işgal etti. Franco bir generalini Hitler'e göndererek İspanya'nın savaşa girmeye hazır olduğunu bildirdi; karşılığında Cebelitarık'ı, Fransız Fası'nı, Cezayir'in Oran bölgesini ve büyük miktarda yiyecek, yakıt ve silah istiyordu. İngiltere'nin barış isteyeceğini bekleyen Hitler pek ilgilenmedi.",
+          "Sonbaharda ise Cebelitarık'ı ele geçirip Akdeniz'i İngiltere'ye kapatmak için İspanya'nın yardımını istiyordu. 23 Ekim 1940'ta iki diktatör, sınırın Fransız tarafındaki Hendaye'de Hitler'in treninde buluştu; bu, ikisinin ilk ve tek görüşmesiydi. Franco uzun uzun konuştu ve taleplerini yineledi. Hitler ise Fransız sömürgelerini veremezdi; bu, Vichy Fransası'nı imparatorluğuyla birlikte de Gaulle'ün ve İngiltere'nin kucağına itebilirdi. Görüşmeden yalnızca, İspanya'nın Mihver'e katılmayı ilke olarak kabul ettiği, ama tarihini kendisinin belirleyeceği gizli bir protokol çıktı. Görüşmelerine ilişkin aktarımlara göre Hitler sonradan Mussolini'ye, böyle bir görüşmeyi bir daha yaşamaktansa üç dört dişini çektirmeyi yeğleyeceğini söyledi.",
+          "Aralık 1940'ta Franco, Alman askerî istihbaratının başı Amiral Wilhelm Canaris'e İspanya'nın Cebelitarık'a planlanan saldırıya zamanında katılamayacağını söyledi; Hitler de plandan vazgeçti. Şubat 1941'de Bordighera'da Mussolini'ye de İspanya'nın hazır olmadığını anlattı. İspanya savaşın dışında kaldı, ama Mihver'in dostu olarak. Alman denizaltıları İspanyol limanlarında gizlice yakıt aldı, Alman ajanları Cebelitarık'ı İspanyol topraklarından gözetledi, denetim altındaki basın da Mihver zaferlerini alkışladı."
+        ]
+      },
+      {
+        "heading": "Mavi Tümen ve 'iki savaş', 1941–1943",
+        "paragraphs": [
+          "Almanya 22 Haziran 1941'de Sovyetler Birliği'ne saldırınca Franco, hem Hitler'e borcunu ödemek hem de pek risk almadan komünizmle savaşmak için bir fırsat gördü. İki gün sonra bacanağı ve Dışişleri Bakanı Ramón Serrano Suñer, Madrid'de toplanan kalabalığa İspanya İç Savaşı'nın suçlusunun Rusya olduğunu söyledi. Hemen gönüllü yazımına başlandı ve Temmuz'da 18.000 kadar kişi Almanya'ya doğru yola çıktı. Wehrmacht'ın 250. Piyade Tümeni olan bu birlik, Falanj'ın mavi gömleklerinden ötürü Mavi Tümen diye anıldı; askerleri komünizme karşı mücadelede Hitler'e bağlılık yemini etti.",
+          "Tümen cephenin kuzeyinde, Volhov Nehri boyunca ve Leningrad kuşatmasında savaştı; 10 Şubat 1943'te Krasny Bor'da bir Sovyet taarruzunu durdururken tek bir günde çok ağır kayıplar verdi. Tümende sırayla görev yapan toplam 45.000 kadar İspanyol'dan 5.000'e yakını öldü. Franco 17 Temmuz 1941'de partisinin Ulusal Konseyi'ne Müttefiklerin savaşı kaybettiğini söyledi. Politikasını 'iki savaş' diye açıklıyordu: İspanya, Almanya ile Batılı Müttefikler arasındaki savaşta tarafsızdı; ama Bolşevizme karşı savaşta Almanya'nın yanındaydı.",
+          "Savaşın yönü değiştikçe Franco da yön değiştirdi. Eylül 1942'de en Alman yanlısı bakanı Serrano Suñer'i görevden aldı ve daha temkinli General Francisco Gómez-Jordana'yı yeniden Dışişleri Bakanlığı'na getirdi. Müttefikler Kasım'da Kuzey Afrika'ya çıkarma yaptığında Başkan Roosevelt, İspanya'ya saldırılmayacağı güvencesini verdi. Stalingrad'dan ve Mussolini'nin düşüşünden sonra, 1 Ekim 1943'te Franco İspanya'nın tutumunu 'tetikte tarafsızlık' diye tanımladı. Mavi Tümen o sonbahar yurda döndü; daha küçük bir Mavi Lejyon 1944 başına kadar kaldı, birkaç yüz gözü kara gönüllü ise 1945'e kadar Alman birliklerinde savaşmayı sürdürdü."
+        ]
+      },
+      {
+        "heading": "Volfram, mülteciler ve Müttefik baskısı",
+        "paragraphs": [
+          "İspanya'nın savaş yıllarındaki en değerli ihraç ürünü volframdı: zırh delici mermiler ve tezgâh aletleri için çeliği sertleştiren tungsten metalinin cevheri. İspanya ve Portekiz, Almanya'nın Avrupa'daki başlıca kaynaklarıydı; İspanya, İç Savaş'ta Almanya'ya borçlandığı paranın bir kısmını da cevherle ödedi. İngiltere ve ABD buna 'önleyici satın alma'yla karşılık verdi: Almanya'nın eline geçmesin diye cevheri şişirilmiş fiyatlarla kapattılar. 1944 başında Washington İspanya'ya petrol sevkiyatını durdurdu. 2 Mayıs 1944'te Franco boyun eğdi: İspanya, petrol karşılığında Almanya'ya volfram ihracatını neredeyse sıfıra indirmeyi, Tanca'daki Alman konsolosluğunu kapatmayı, Alman ajanlarını sınır dışı etmeyi ve Doğu Cephesi'ndeki son birliklerini geri çekmeyi kabul etti.",
+          "Mülteciler de rejimi sınadı. İşgal altındaki Fransa'dan kaçan, çoğu Yahudi on binlerce kişi İspanya'yı geçerek Portekiz'e ve daha uzaklara ulaştı; ama sınır zaman zaman kapatıldı, bazı mülteciler geri gönderildi. Başta 1944'te Budapeşte'de görev yapan Ángel Sanz Briz olmak üzere birkaç İspanyol diplomat, kendi inisiyatifleriyle binlerce Yahudiyi kurtardı. Öte yandan rejim 1941'de valilerden İspanya'da yaşayan Yahudilerin listelerini çıkarmalarını istemişti; savaştan sonra da Müttefiklerin gözüne girmek için kurtarma çabalarını abartarak anlattı."
+        ]
+      },
+      {
+        "heading": "Dışlanma ve Soğuk Savaş'ın getirdiği kurtuluş",
+        "paragraphs": [
+          "Mihver çökerken Franco kendini, İspanya'yı savaşın dışında tutan adam ve Batı'nın ihtiyaç duyacağı Katolik bir komünizm karşıtı olarak yeniden tanıttı. 1945'te İspanyolların haklarını sayan bir belge, Fuero de los Españoles'i yayımladı ve faşist selamı kaldırdı. Galipler ikna olmadı. Ağustos 1945'te Potsdam'da, Mihver'in desteğiyle kurulan bu rejimin Birleşmiş Milletler'e katılmaya layık olmadığını ilan ettiler. Fransa 1946'da sınırını kapattı; Aralık'ta da BM Genel Kurulu üye devletlere büyükelçilerini Madrid'den çekmelerini tavsiye etti. İspanyollar 'açlık yılları'nı yaşadı; karne 1952'ye kadar sürdü.",
+          "Franco bekleyerek ayakta kaldı. 1947'de çıkarılan bir veraset yasası İspanya'yı yeniden krallık yaptı; Franco ömür boyu devlet başkanı olacak ve gelecekteki kralı kendisi seçecekti. Gerisini Soğuk Savaş halletti. BM 1950'de tavsiyesini geri aldı. İspanya 1953'te Vatikan ile bir konkordato, 26 Eylül'de de ABD ile Madrid Paktı'nı imzaladı; pakt, yardım karşılığında Amerikalılara hava ve deniz üsleri veriyordu. İspanya 1955'te Birleşmiş Milletler'e üye oldu."
+        ]
+      },
+      {
+        "heading": "Uzun diktatörlük ve sonu",
+        "paragraphs": [
+          "1960'larda ekonomik reformlar, yabancı yatırım, kitle turizmi ve işçilerin kuzey Avrupa'ya göçü hızlı bir büyüme getirdi; pek çok İspanyol barışı ve refahı Franco'ya bağladı. Baskı ise sürdü: Partiler ve grevler yasaktı; rejim siyasi mahkûmları Eylül 1975'e kadar idam etti. Franco 1969'da Prens Juan Carlos de Borbón'u halefi olarak belirledi ve İspanyollara her şeyin 'atado y bien atado', yani 'bağlanmış, hem de sıkıca bağlanmış' olduğunu söyledi.",
+          "Franco son yıllarında Parkinson hastalığı çekti. Haziran 1973'te başbakan yaptığı en yakın çalışma arkadaşı Amiral Luis Carrero Blanco, aynı yılın Aralık ayında Bask ayrılıkçı örgütü ETA tarafından öldürüldü. Franco uzun bir hastalığın ardından 20 Kasım 1975'te Madrid'de öldü. Halefi Kral Juan Carlos, üç yıl içinde İspanya'nın serbest seçimlere ve demokratik bir anayasaya kavuşmasına yardım etti; bu, Franco'nun amaçladığının tam tersiydi."
+        ]
+      }
     ],
     "war": [
-      {"date": "1936-07-18", "month": "prologue", "text": "İspanya Cumhuriyeti'ne karşı askerî ayaklanma anakaraya yayılır; Franco Kanarya Adaları'nda sıkıyönetim ilan eder ve Afrika Ordusu'nun başına geçmek üzere Fas'a uçar."},
-      {"date": "1936-10-01", "month": "prologue", "text": "Burgos'ta Generalísimo ve asilerin devletinin başkanı olarak iktidarı devralır."},
-      {"date": "1937-04-26", "month": "prologue", "text": "Alman Condor Lejyonu'nun uçakları, İtalyan desteğiyle Bask kasabası Guernica'yı bombalar; Franco'nun karargâhı saldırıyı inkâr eder."},
-      {"date": "1939-04-01", "month": "prologue", "text": "Son savaş bildirisiyle İç Savaş'ın sona erdiğini duyurur."},
-      {"date": "1939-09-04", "month": "1939-09", "text": "Avrupa'daki savaşta İspanya'nın kesin tarafsızlığını ilan eder."},
-      {"date": "1940-06-12", "month": "1940-06", "text": "İspanya'nın statüsünü 'gayrimuharip' olarak değiştirir; iki gün sonra İspanyol birlikleri Tanca'yı işgal eder."},
-      {"date": "1940-10-23", "month": "1940-10", "text": "Hendaye'de Hitler'le görüşür; Fransız toprakları ve malzeme talepleri fazla yüksektir, yalnızca belirsiz bir gizli protokol imzalanır."},
-      {"date": "1941-02-12", "month": "1941-02", "text": "Bordighera'da Mussolini'ye İspanya'nın savaşa girecek durumda olmadığını söyler."},
-      {"date": "1941-06-24", "month": "1941-06", "text": "Dışişleri Bakanı Serrano Suñer Madrid'de suçlunun Rusya olduğunu ilan eder; Mavi Tümen için gönüllü yazımı başlar."},
-      {"date": "1941-07-17", "month": "1941-07", "text": "Partisinin Ulusal Konseyi'ne Müttefiklerin savaşı kaybettiğini söyler."},
-      {"date": "1943-02-10", "month": "1943-02", "text": "Mavi Tümen, Leningrad yakınlarındaki Krasny Bor'da ağır kayıplar verir."},
-      {"date": "1943-10-01", "month": "1943-10", "text": "İspanya'nın tutumunu 'tetikte tarafsızlık' olarak tanımlar; Mavi Tümen o sonbahar geri çekilir."},
-      {"date": "1944-05-02", "month": "1944-05", "text": "Petrol karşılığında Almanya'ya volfram ihracatını kısmayı İngiltere ve ABD ile kararlaştırır."},
-      {"date": "1946-12-12", "month": "epilogue", "text": "BM Genel Kurulu üye devletlere büyükelçilerini Madrid'den çekmelerini tavsiye eder."},
-      {"date": "1953-09-26", "month": "epilogue", "text": "Yardım karşılığında ABD'ye İspanya'da üs veren Madrid Paktı'nı imzalar."},
-      {"date": "1975-11-20", "month": "epilogue", "text": "Madrid'de ölür; iki gün sonra Juan Carlos kral olur."}
+      {
+        "date": "1936-07-18",
+        "month": "prologue",
+        "text": "İspanya Cumhuriyeti'ne karşı askerî ayaklanma anakaraya yayılır; Franco Kanarya Adaları'nda sıkıyönetim ilan eder ve Afrika Ordusu'nun başına geçmek üzere Fas'a uçar."
+      },
+      {
+        "date": "1936-10-01",
+        "month": "prologue",
+        "text": "Burgos'ta Generalísimo ve asilerin devletinin başkanı olarak iktidarı devralır."
+      },
+      {
+        "date": "1937-04-26",
+        "month": "prologue",
+        "text": "Alman Condor Lejyonu'nun uçakları, İtalyan desteğiyle Bask kasabası Guernica'yı bombalar; Franco'nun karargâhı saldırıyı inkâr eder."
+      },
+      {
+        "date": "1939-04-01",
+        "month": "prologue",
+        "text": "Son savaş bildirisiyle İç Savaş'ın sona erdiğini duyurur."
+      },
+      {
+        "date": "1939-09-04",
+        "month": "1939-09",
+        "text": "Avrupa'daki savaşta İspanya'nın kesin tarafsızlığını ilan eder."
+      },
+      {
+        "date": "1940-06-12",
+        "month": "1940-06",
+        "text": "İspanya'nın statüsünü 'gayrimuharip' olarak değiştirir; iki gün sonra İspanyol birlikleri Tanca'yı işgal eder."
+      },
+      {
+        "date": "1940-10-23",
+        "month": "1940-10",
+        "text": "Hendaye'de Hitler'le görüşür; Fransız toprakları ve malzeme talepleri fazla yüksektir, yalnızca belirsiz bir gizli protokol imzalanır."
+      },
+      {
+        "date": "1941-02-12",
+        "month": "1941-02",
+        "text": "Bordighera'da Mussolini'ye İspanya'nın savaşa girecek durumda olmadığını söyler."
+      },
+      {
+        "date": "1941-06-24",
+        "month": "1941-06",
+        "text": "Dışişleri Bakanı Serrano Suñer Madrid'de suçlunun Rusya olduğunu ilan eder; Mavi Tümen için gönüllü yazımı başlar."
+      },
+      {
+        "date": "1941-07-17",
+        "month": "1941-07",
+        "text": "Partisinin Ulusal Konseyi'ne Müttefiklerin savaşı kaybettiğini söyler."
+      },
+      {
+        "date": "1943-02-10",
+        "month": "1943-02",
+        "text": "Mavi Tümen, Leningrad yakınlarındaki Krasny Bor'da ağır kayıplar verir."
+      },
+      {
+        "date": "1943-10-01",
+        "month": "1943-10",
+        "text": "İspanya'nın tutumunu 'tetikte tarafsızlık' olarak tanımlar; Mavi Tümen o sonbahar geri çekilir."
+      },
+      {
+        "date": "1944-05-02",
+        "month": "1944-05",
+        "text": "Petrol karşılığında Almanya'ya volfram ihracatını kısmayı İngiltere ve ABD ile kararlaştırır."
+      },
+      {
+        "date": "1946-12-12",
+        "month": "epilogue",
+        "text": "BM Genel Kurulu üye devletlere büyükelçilerini Madrid'den çekmelerini tavsiye eder."
+      },
+      {
+        "date": "1953-09-26",
+        "month": "epilogue",
+        "text": "Yardım karşılığında ABD'ye İspanya'da üs veren Madrid Paktı'nı imzalar."
+      },
+      {
+        "date": "1975-11-20",
+        "month": "epilogue",
+        "text": "Madrid'de ölür; iki gün sonra Juan Carlos kral olur."
+      }
     ],
     "quotes": [
-      {"text": "Bugün 'kızıl' ordu esir alınmış ve silahsızlandırılmışken, millî birlikler son askerî hedeflerine ulaşmıştır. Savaş sona ermiştir.", "original": "En el día de hoy, cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares. La guerra ha terminado.", "date": "1939-04-01", "context": "Franco'nun Burgos'taki karargâhından yayımlanan son savaş bildirisi. 'Kızıl' derken Cumhuriyet ordusunu kastediyordu (İspanyolcadan çeviri).", "sourceIds": ["franco-17", "franco-09", "franco-01"]},
-      {"text": "Savaş baştan yanlış kurgulandı ve Müttefikler onu kaybetti.", "original": "Se ha planteado mal la guerra y los aliados la han perdido.", "date": "1941-07-17", "context": "1936 ayaklanmasının beşinci yıl dönümünde, Almanya'nın Sovyetler Birliği'ne saldırısından birkaç hafta sonra, Madrid'de tek partinin Ulusal Konseyi'ne yaptığı konuşma. Konuşma Londra'yı ve Washington'ı tedirgin etti (İspanyolcadan çeviri).", "sourceIds": ["franco-10", "franco-01"]},
-      {"text": "Herkesten af dilerim; düşmanım olduğunu ilan eden herkesi de bütün kalbimle affediyorum…", "original": "Pido perdón a todos, como de todo corazón perdono a cuantos se declararon mis enemigos…", "date": "1975-11-20", "context": "Öldüğü gün Başbakan Carlos Arias Navarro'nun televizyonda okuduğu siyasi vasiyetinden (İspanyolcadan çeviri).", "sourceIds": ["franco-11", "franco-01"]}
+      {
+        "text": "Bugün 'kızıl' ordu esir alınmış ve silahsızlandırılmışken, millî birlikler son askerî hedeflerine ulaşmıştır. Savaş sona ermiştir.",
+        "original": "En el día de hoy, cautivo y desarmado el Ejército rojo, han alcanzado las tropas nacionales sus últimos objetivos militares. La guerra ha terminado.",
+        "date": "1939-04-01",
+        "context": "Franco'nun Burgos'taki karargâhından yayımlanan son savaş bildirisi. 'Kızıl' derken Cumhuriyet ordusunu kastediyordu (İspanyolcadan çeviri).",
+        "sourceIds": [
+          "franco-17",
+          "franco-09",
+          "franco-01"
+        ]
+      },
+      {
+        "text": "Savaş baştan yanlış kurgulandı ve Müttefikler onu kaybetti.",
+        "original": "Se ha planteado mal la guerra y los aliados la han perdido.",
+        "date": "1941-07-17",
+        "context": "1936 ayaklanmasının beşinci yıl dönümünde, Almanya'nın Sovyetler Birliği'ne saldırısından birkaç hafta sonra, Madrid'de tek partinin Ulusal Konseyi'ne yaptığı konuşma. Konuşma Londra'yı ve Washington'ı tedirgin etti (İspanyolcadan çeviri).",
+        "sourceIds": [
+          "franco-10",
+          "franco-01"
+        ]
+      },
+      {
+        "text": "Herkesten af dilerim; düşmanım olduğunu ilan eden herkesi de bütün kalbimle affediyorum…",
+        "original": "Pido perdón a todos, como de todo corazón perdono a cuantos se declararon mis enemigos…",
+        "date": "1975-11-20",
+        "context": "Öldüğü gün Başbakan Carlos Arias Navarro'nun televizyonda okuduğu siyasi vasiyetinden (İspanyolcadan çeviri).",
+        "sourceIds": [
+          "franco-11",
+          "franco-01"
+        ]
+      }
     ],
     "debates": [
-      {"question": "İspanya İkinci Dünya Savaşı'nın dışında neden kaldı?", "positions": [
-        "Franco efsanesi: 1943'ten itibaren rejim propagandası, İspanya'yı savaştan Franco'nun sağduyusunun ve Hendaye'de Hitler'e direnmekteki ustalığının uzak tuttuğunu ileri sürdü. Pek çok İspanyol hâlâ buna inanır.",
-        "Paul Preston: Franco 1940'ta Mihver'e katılıp ganimetten pay almak istiyordu; ama Hitler'in veremeyeceği ya da vermek istemediği Fransız sömürgelerini ve malzemeleri talep etti. İspanya, Franco'nun öngörüsü sayesinde değil; bu bedel, kendi bitkinliği ve İngiltere'nin denetlediği ithalata bağımlılığı yüzünden savaşın dışında kaldı.",
-        "Stanley Payne: Franco 1940–41'de gerçekten savaşa girmeye heveslendi, ama temkinliydi de ve Hitler'in koşullarıyla savaşa girmeye hiç razı olmadı. Hitler'in öncelikleri, İspanya'daki açlık ve Müttefiklerin ekonomik baskısı, Franco'nun kendi tereddüdüyle birleşerek ülkeyi savaşın dışında tuttu."
-      ]},
-      {"question": "Baskı ne kadar büyüktü ve nasıl adlandırılmalı?", "positions": [
-        "Tarihçilerin çoğu, Santos Juliá'nın koordine ettiği çalışmalar gibi bölgesel araştırmalara dayanarak, Milliyetçilerin savaş sırasında cephe gerisinde 100.000 ile 150.000 arasında insanı öldürdüğünü ve savaştan sonra en az 20.000 kişiyi daha idam ettiğini, Cumhuriyetçi bölgede ise 50.000 kadar kişinin öldürüldüğünü tahmin eder. Toplu mezarlar açıldıkça listeye yeni isimler eklenmeye devam ediyor.",
-        "Paul Preston, Milliyetçi baskıyı Cumhuriyet taraftarlarını yok etmeye yönelik planlı bir girişim olarak görür ve 'İspanyol Holokostu' diye adlandırır. Aralarında Stanley Payne'in de bulunduğu eleştirmenler öldürülenlerin sayısının büyüklüğünü kabul eder, ama terimi yanıltıcı bulur ve iki tarafın da terör uyguladığını vurgular."
-      ]},
-      {"question": "Franco faşist miydi?", "positions": [
-        "Franco, Mihver'in zafer yıllarında faşist partiyi, selamı, üniformaları ve propagandayı benimsedi; rejimi faşizme en çok 1937–1942 yıllarında yaklaştı.",
-        "Payne ve başkaları onu daha çok, faşizmin devrimci amaçlarını paylaşmadan ondan yararlanan muhafazakâr ve Katolik bir general olarak görür: Rejimi her şeyden önce askerî, Katolik ve komünizm karşıtı bir diktatörlüktü ve 1945'ten sonra faşist süslerinin çoğunu attı.",
-        "Preston, etiketi ne olursa olsun rejimin acımasızlığını ve sürekliliğini vurgular: Baskı, Caudillo kültü ve özgürlüklerin yokluğu Franco'nun ölümüne kadar sürdü."
-      ]}
+      {
+        "question": "İspanya İkinci Dünya Savaşı'nın dışında neden kaldı?",
+        "positions": [
+          "Franco efsanesi: 1943'ten itibaren rejim propagandası, İspanya'yı savaştan Franco'nun sağduyusunun ve Hendaye'de Hitler'e direnmekteki ustalığının uzak tuttuğunu ileri sürdü. Pek çok İspanyol hâlâ buna inanır.",
+          "Paul Preston: Franco 1940'ta Mihver'e katılıp ganimetten pay almak istiyordu; ama Hitler'in veremeyeceği ya da vermek istemediği Fransız sömürgelerini ve malzemeleri talep etti. İspanya, Franco'nun öngörüsü sayesinde değil; bu bedel, kendi bitkinliği ve İngiltere'nin denetlediği ithalata bağımlılığı yüzünden savaşın dışında kaldı.",
+          "Stanley Payne: Franco 1940–41'de gerçekten savaşa girmeye heveslendi, ama temkinliydi de ve Hitler'in koşullarıyla savaşa girmeye hiç razı olmadı. Hitler'in öncelikleri, İspanya'daki açlık ve Müttefiklerin ekonomik baskısı, Franco'nun kendi tereddüdüyle birleşerek ülkeyi savaşın dışında tuttu."
+        ]
+      },
+      {
+        "question": "Baskı ne kadar büyüktü ve nasıl adlandırılmalı?",
+        "positions": [
+          "Tarihçilerin çoğu, Santos Juliá'nın koordine ettiği çalışmalar gibi bölgesel araştırmalara dayanarak, Milliyetçilerin savaş sırasında cephe gerisinde 100.000 ile 150.000 arasında insanı öldürdüğünü ve savaştan sonra en az 20.000 kişiyi daha idam ettiğini, Cumhuriyetçi bölgede ise 50.000 kadar kişinin öldürüldüğünü tahmin eder. Toplu mezarlar açıldıkça listeye yeni isimler eklenmeye devam ediyor.",
+          "Paul Preston, Milliyetçi baskıyı Cumhuriyet taraftarlarını yok etmeye yönelik planlı bir girişim olarak görür ve 'İspanyol Holokostu' diye adlandırır. Aralarında Stanley Payne'in de bulunduğu eleştirmenler öldürülenlerin sayısının büyüklüğünü kabul eder, ama terimi yanıltıcı bulur ve iki tarafın da terör uyguladığını vurgular."
+        ]
+      },
+      {
+        "question": "Franco faşist miydi?",
+        "positions": [
+          "Franco, Mihver'in zafer yıllarında faşist partiyi, selamı, üniformaları ve propagandayı benimsedi; rejimi faşizme en çok 1937–1942 yıllarında yaklaştı.",
+          "Payne ve başkaları onu daha çok, faşizmin devrimci amaçlarını paylaşmadan ondan yararlanan muhafazakâr ve Katolik bir general olarak görür: Rejimi her şeyden önce askerî, Katolik ve komünizm karşıtı bir diktatörlüktü ve 1945'ten sonra faşist süslerinin çoğunu attı.",
+          "Preston, etiketi ne olursa olsun rejimin acımasızlığını ve sürekliliğini vurgular: Baskı, Caudillo kültü ve özgürlüklerin yokluğu Franco'nun ölümüne kadar sürdü."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Paul Preston", "work": "Franco: A Biography (1993); The Spanish Holocaust (2012)", "point": "Preston, Franco'yu rejim efsanesindeki ileri görüşlü devlet adamı olarak değil, temkinli, kurnaz ve acımasız bir fırsatçı olarak resmeder. Franco'nun 1940'ta Hitler'in savaşına katılmak istediğini, baskının da savaşın bir taşkınlığı değil, Cumhuriyet taraftarlarını yok etmeye yönelik bilinçli bir politika olduğunu savunur."},
-      {"historian": "Stanley G. Payne", "work": "Franco and Hitler: Spain, Germany, and World War II (2008)", "point": "Payne, İspanya'nın 1940–41'de Mihver'e katılmaya ne kadar yaklaştığını ve Müttefik baskısı altında 'gayrimuhariplik'ten yeniden tarafsızlığa nasıl döndüğünü gösterir. Franco'nun temkinliliğine Preston'dan daha fazla pay verir ve rejimin yarı faşist bir yapıdan daha olağan bir otoriter devlete evrildiğini düşünür."},
-      {"historian": "Santos Juliá (koordinatör)", "work": "Víctimas de la guerra civil (1999)", "point": "Julián Casanova'nın da yazarları arasında bulunduğu bu ortak çalışma, öldürmelere ilişkin bölgesel araştırmaları bir araya getirdi. Milliyetçi baskının Cumhuriyetçi terörden daha büyük ve daha sistemli olduğunu ve savaştan sonra da yıllarca sürdüğünü gösterdi."},
-      {"historian": "Christian Leitz", "work": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945 (1996)", "point": "Leitz, İspanyol hammaddelerinin, özellikle volframın, İç Savaş yardımının karşılığı ve savaş dönemi ticareti olarak Almanya'ya nasıl aktığını ve bu akışı ancak 1944'teki Müttefik ekonomik baskısının kestiğini gösterir."},
-      {"historian": "Xosé M. Núñez Seixas", "work": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945) (2016)", "point": "Núñez Seixas, Falanjist idealizmin, komünizm karşıtlığının, macera tutkusunun ve yoksulluğun bir karışımıyla yola çıkan Mavi Tümen gönüllülerini ve rejimin 1945'ten sonra onların hatırasını nasıl kullandığını inceler."}
+      {
+        "historian": "Paul Preston",
+        "work": "Franco: A Biography (1993); The Spanish Holocaust (2012)",
+        "point": "Preston, Franco'yu rejim efsanesindeki ileri görüşlü devlet adamı olarak değil, temkinli, kurnaz ve acımasız bir fırsatçı olarak resmeder. Franco'nun 1940'ta Hitler'in savaşına katılmak istediğini, baskının da savaşın bir taşkınlığı değil, Cumhuriyet taraftarlarını yok etmeye yönelik bilinçli bir politika olduğunu savunur."
+      },
+      {
+        "historian": "Stanley G. Payne",
+        "work": "Franco and Hitler: Spain, Germany, and World War II (2008)",
+        "point": "Payne, İspanya'nın 1940–41'de Mihver'e katılmaya ne kadar yaklaştığını ve Müttefik baskısı altında 'gayrimuhariplik'ten yeniden tarafsızlığa nasıl döndüğünü gösterir. Franco'nun temkinliliğine Preston'dan daha fazla pay verir ve rejimin yarı faşist bir yapıdan daha olağan bir otoriter devlete evrildiğini düşünür."
+      },
+      {
+        "historian": "Santos Juliá (koordinatör)",
+        "work": "Víctimas de la guerra civil (1999)",
+        "point": "Julián Casanova'nın da yazarları arasında bulunduğu bu ortak çalışma, öldürmelere ilişkin bölgesel araştırmaları bir araya getirdi. Milliyetçi baskının Cumhuriyetçi terörden daha büyük ve daha sistemli olduğunu ve savaştan sonra da yıllarca sürdüğünü gösterdi."
+      },
+      {
+        "historian": "Christian Leitz",
+        "work": "Economic Relations between Nazi Germany and Franco's Spain, 1936–1945 (1996)",
+        "point": "Leitz, İspanyol hammaddelerinin, özellikle volframın, İç Savaş yardımının karşılığı ve savaş dönemi ticareti olarak Almanya'ya nasıl aktığını ve bu akışı ancak 1944'teki Müttefik ekonomik baskısının kestiğini gösterir."
+      },
+      {
+        "historian": "Xosé M. Núñez Seixas",
+        "work": "Camarada invierno: Experiencia y memoria de la División Azul (1941–1945) (2016)",
+        "point": "Núñez Seixas, Falanjist idealizmin, komünizm karşıtlığının, macera tutkusunun ve yoksulluğun bir karışımıyla yola çıkan Mavi Tümen gönüllülerini ve rejimin 1945'ten sonra onların hatırasını nasıl kullandığını inceler."
+      }
     ],
     "legacy": [
       "İspanya'da Franco'nun hatırası hâlâ bölünmüş durumdadır. 1975'ten sonraki demokrasiye geçiş, yazılı olmayan bir 'unutma paktına' ve rejimin görevlilerini de koruyan 1977 af yasasına dayanıyordu. Kayıpların aileleri gönüllüler ve arkeologlarla birlikte toplu mezarları ancak 2000'lerden itibaren açmaya başlayabildi; savaşta ve baskı yıllarında öldürülen 100.000'den fazla kişinin hâlâ isimsiz mezarlarda yattığı düşünülüyor. 2007 ve 2022 yasaları diktatörlüğü kınadı ve sembollerinin çoğunu kaldırdı; 2019'da da Franco'nun naaşı, adı sonradan Cuelgamuros olarak değiştirilen Düşenler Vadisi'nden çıkarıldı.",

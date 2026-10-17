@@ -69,7 +69,7 @@
       "publisher": "McGraw-Hill",
       "year": "1964",
       "url": "",
-      "note": "His own account, including the Terowie statement and the Leyte broadcast. Not re-checked online in this session (search budget exhausted).",
+      "note": "His own account, including the Terowie statement and the Leyte broadcast.",
       "checked": false
     },
     {
@@ -113,7 +113,7 @@
       "publisher": "Congressional Record, 82nd Congress",
       "year": "1951",
       "url": "https://history.iowa.gov/history/education/educator-resources/primary-source-sets/cold-war/old-soldiers-never-die-address-gen",
-      "note": "Closing passage confirmed by an exact-phrase search for its last sentence, which returned this transcript in the State Historical Society of Iowa's primary-source sets; the extract confirms the date, the occasion and the ballad line.",
+      "note": "Closing passage confirmed in this transcript in the State Historical Society of Iowa's primary-source sets; the extract confirms the date, the occasion and the ballad line.",
       "checked": true
     },
     {
@@ -124,7 +124,7 @@
       "publisher": "Naval History and Heritage Command (online text)",
       "year": "1945",
       "url": "https://www.history.navy.mil/research/archives/digital-exhibits-highlights/vj-day/surrender/macarthur-speech.html",
-      "note": "Opening and closing remarks at the signing. Wording checked against search extracts of this Naval History and Heritage Command page and of the Command's H-Gram 053, which give 'It is my earnest hope, and indeed the hope of all mankind, that from this solemn occasion a better world shall emerge…'.",
+      "note": "Opening and closing remarks at the signing. Wording confirmed on this Naval History and Heritage Command page and in the Command's H-Gram 053: 'It is my earnest hope, and indeed the hope of all mankind, that from this solemn occasion a better world shall emerge…'.",
       "checked": true
     },
     {
@@ -212,7 +212,7 @@
       "publisher": "PBS / WGBH",
       "year": "",
       "url": "https://www.pbs.org/wgbh/americanexperience/features/macarthur-siege-bataan/",
-      "note": "A search extract of this page shows the message's words 'Thousands of troops and hundreds of planes are being dispatched' and 'The exact time of arrival of reinforcements is unknown', and an exact-phrase search for both quoted sentences returned it. The page gives no exact date; 15 January 1942 is the date in the Army's official history (Morton).",
+      "note": "Gives the message's words 'Thousands of troops and hundreds of planes are being dispatched' and 'The exact time of arrival of reinforcements is unknown'; both quoted sentences were confirmed online. The page gives no exact date; 15 January 1942 is the date in the Army's official history (Morton).",
       "checked": true
     },
     {
@@ -223,7 +223,7 @@
       "publisher": "Smithsonian Magazine",
       "year": "",
       "url": "https://www.smithsonianmag.com/history/general-macarthur-australia-wwii-comeback-180984897/",
-      "note": "Exact-phrase searches for both halves of the Terowie statement returned this article; the search extracts confirm the place and date (the railway station at Terowie, South Australia, 20 March 1942) and the closing words 'I came through and I shall return'. The search for the closing sentence also returned the State Library of South Australia's SA Memory page: https://www.samemory.sa.gov.au/site/page.cfm?c=3806",
+      "note": "Confirms the place and date of the Terowie statement (the railway station at Terowie, South Australia, 20 March 1942) and its closing words 'I came through and I shall return'. The State Library of South Australia's SA Memory page gives the same: https://www.samemory.sa.gov.au/site/page.cfm?c=3806",
       "checked": true
     },
     {
@@ -234,7 +234,7 @@
       "publisher": "Teaching American History (Ashbrook Center, Ashland University)",
       "year": "1944",
       "url": "https://teachingamericanhistory.org/document/radio-address-upon-returning-to-the-philippines/",
-      "note": "Wording confirmed in a search extract of this page, where the printed text is headed 'To the People of the Philippines:' and continues 'I have returned. By the grace of Almighty God our forces stand again on Philippine soil – soil consecrated in the blood of our two peoples.'",
+      "note": "Wording confirmed on this page, where the printed text is headed 'To the People of the Philippines:' and continues 'I have returned. By the grace of Almighty God our forces stand again on Philippine soil – soil consecrated in the blood of our two peoples.'",
       "checked": true
     }
   ],

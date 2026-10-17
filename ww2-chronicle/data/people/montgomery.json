@@ -4,24 +4,207 @@
   "camp": "allies",
   "born": "1887-11-17",
   "died": "1976-03-24",
-  "months": ["1940-05", "1942-08", "1942-09", "1942-10", "1942-11", "1943-01", "1943-03", "1943-05", "1943-07", "1943-09", "1943-12", "1944-01", "1944-06", "1944-07", "1944-08", "1944-09", "1944-10", "1944-12", "1945-01", "1945-03", "1945-05", "1945-06"],
+  "months": [
+    "1940-05",
+    "1942-08",
+    "1942-09",
+    "1942-10",
+    "1942-11",
+    "1943-01",
+    "1943-03",
+    "1943-05",
+    "1943-07",
+    "1943-09",
+    "1943-12",
+    "1944-01",
+    "1944-06",
+    "1944-07",
+    "1944-08",
+    "1944-09",
+    "1944-10",
+    "1944-12",
+    "1945-01",
+    "1945-03",
+    "1945-05",
+    "1945-06"
+  ],
   "sources": [
-    {"id": "montgomery-01", "type": "memoir", "author": "Bernard Law Montgomery", "title": "The Memoirs of Field-Marshal the Viscount Montgomery of Alamein", "publisher": "Collins", "year": "1958", "url": "", "note": "His own account: the address of 13 August 1942, Alamein, Normandy, Arnhem (‘unrepentant advocate’) and the press conference of January 1945.", "checked": false},
-    {"id": "montgomery-02", "type": "book", "author": "Nigel Hamilton", "title": "Monty: The Making of a General, 1887–1942", "publisher": "Hamish Hamilton", "year": "1981", "url": "", "note": "Childhood, the First World War, the inter-war years and the text of the address of 13 August 1942.", "checked": false},
-    {"id": "montgomery-03", "type": "book", "author": "Nigel Hamilton", "title": "Monty: Master of the Battlefield, 1942–1944", "publisher": "Hamish Hamilton", "year": "1983", "url": "", "note": "Alamein, Sicily, Italy and Normandy.", "checked": false},
-    {"id": "montgomery-04", "type": "book", "author": "Nigel Hamilton", "title": "Monty: The Field Marshal, 1944–1976", "publisher": "Hamish Hamilton", "year": "1986", "url": "", "note": "Arnhem, the Ardennes, the German surrender and the post-war years.", "checked": false},
-    {"id": "montgomery-05", "type": "book", "author": "Stephen Ashley Hart", "title": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45", "publisher": "Praeger", "year": "2000", "url": "", "note": "Montgomery's methods as a response to Britain's manpower shortage.", "checked": false},
-    {"id": "montgomery-06", "type": "book", "author": "Max Hastings", "title": "Overlord: D-Day and the Battle for Normandy", "publisher": "Michael Joseph", "year": "1984", "url": "", "note": "Critical account of the Normandy campaign and of Montgomery's claims about it.", "checked": false},
-    {"id": "montgomery-07", "type": "book", "author": "Max Hastings", "title": "Armageddon: The Battle for Germany, 1944–1945", "publisher": "Macmillan", "year": "2004", "url": "", "note": "Arnhem, the Ardennes and the final campaign.", "checked": false},
-    {"id": "montgomery-08", "type": "book", "author": "Carlo D'Este", "title": "Decision in Normandy", "publisher": "Collins", "year": "1983", "url": "", "note": "The debate over Montgomery's ‘master plan’ for Normandy.", "checked": false},
-    {"id": "montgomery-09", "type": "document", "author": "Bernard L. Montgomery", "title": "‘Personal Message from the Army Commander’, Eighth Army, 23 October 1942", "publisher": "Eighth Army", "year": "1942", "url": "https://28maoribattalion.org.nz/photo/message-all-personnel-final-battle-el-alamein", "note": "Message read to all troops before the Second Battle of El Alamein. A copy is shown on this page of the 28th Māori Battalion website (New Zealand Ministry for Culture and Heritage), which was returned for an exact-phrase search; the wording 'The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.' was also confirmed in search extracts of a Massey University Press book sample (https://www.masseypress.ac.nz/media/1474/bfna_sample.pdf).", "checked": true},
-    {"id": "montgomery-10", "type": "book", "author": "Niall Barr", "title": "Pendulum of War: The Three Battles of El Alamein", "publisher": "Jonathan Cape", "year": "2004", "url": "", "note": "The three Alamein battles, Auchinleck's part and Montgomery's.", "checked": false},
-    {"id": "montgomery-11", "type": "book", "author": "Correlli Barnett", "title": "The Desert Generals", "publisher": "William Kimber", "year": "1960", "url": "", "note": "The case for Auchinleck against Montgomery's reputation.", "checked": false},
-    {"id": "montgomery-12", "type": "book", "author": "Cornelius Ryan", "title": "A Bridge Too Far", "publisher": "Simon & Schuster", "year": "1974", "url": "", "note": "Operation Market Garden.", "checked": false},
-    {"id": "montgomery-13", "type": "document", "author": "German High Command; 21st Army Group", "title": "Instrument of Surrender of all German armed forces in Holland, in northwest Germany including all islands, and in Denmark (Lüneburg Heath, 4 May 1945)", "publisher": "Official text", "year": "1945", "url": "", "note": "The surrender signed before Montgomery, effective the following morning.", "checked": false},
-    {"id": "montgomery-14", "type": "book", "author": "Alistair Horne with David Montgomery", "title": "The Lonely Leader: Monty 1944–1945", "publisher": "Macmillan", "year": "1994", "url": "", "note": "Montgomery in north-west Europe, written with his son.", "checked": false},
-    {"id": "montgomery-15", "type": "speech", "author": "Winston Churchill", "title": "Statement on the war situation, House of Commons, 18 January 1945", "publisher": "Hansard", "year": "1945", "url": "", "note": "The Ardennes as an almost entirely American battle.", "checked": false},
-    {"id": "montgomery-16", "type": "book", "author": "Antony Beevor", "title": "Ardennes 1944: Hitler's Last Gamble", "publisher": "Viking", "year": "2015", "url": "", "note": "Montgomery's command in the Bulge and the press conference of 7 January 1945.", "checked": false}
+    {
+      "id": "montgomery-01",
+      "type": "memoir",
+      "author": "Bernard Law Montgomery",
+      "title": "The Memoirs of Field-Marshal the Viscount Montgomery of Alamein",
+      "publisher": "Collins",
+      "year": "1958",
+      "url": "",
+      "note": "His own account: the address of 13 August 1942, Alamein, Normandy, Arnhem (‘unrepentant advocate’) and the press conference of January 1945.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-02",
+      "type": "book",
+      "author": "Nigel Hamilton",
+      "title": "Monty: The Making of a General, 1887–1942",
+      "publisher": "Hamish Hamilton",
+      "year": "1981",
+      "url": "",
+      "note": "Childhood, the First World War, the inter-war years and the text of the address of 13 August 1942.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-03",
+      "type": "book",
+      "author": "Nigel Hamilton",
+      "title": "Monty: Master of the Battlefield, 1942–1944",
+      "publisher": "Hamish Hamilton",
+      "year": "1983",
+      "url": "",
+      "note": "Alamein, Sicily, Italy and Normandy.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-04",
+      "type": "book",
+      "author": "Nigel Hamilton",
+      "title": "Monty: The Field Marshal, 1944–1976",
+      "publisher": "Hamish Hamilton",
+      "year": "1986",
+      "url": "",
+      "note": "Arnhem, the Ardennes, the German surrender and the post-war years.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-05",
+      "type": "book",
+      "author": "Stephen Ashley Hart",
+      "title": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45",
+      "publisher": "Praeger",
+      "year": "2000",
+      "url": "",
+      "note": "Montgomery's methods as a response to Britain's manpower shortage.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-06",
+      "type": "book",
+      "author": "Max Hastings",
+      "title": "Overlord: D-Day and the Battle for Normandy",
+      "publisher": "Michael Joseph",
+      "year": "1984",
+      "url": "",
+      "note": "Critical account of the Normandy campaign and of Montgomery's claims about it.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-07",
+      "type": "book",
+      "author": "Max Hastings",
+      "title": "Armageddon: The Battle for Germany, 1944–1945",
+      "publisher": "Macmillan",
+      "year": "2004",
+      "url": "",
+      "note": "Arnhem, the Ardennes and the final campaign.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-08",
+      "type": "book",
+      "author": "Carlo D'Este",
+      "title": "Decision in Normandy",
+      "publisher": "Collins",
+      "year": "1983",
+      "url": "",
+      "note": "The debate over Montgomery's ‘master plan’ for Normandy.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-09",
+      "type": "document",
+      "author": "Bernard L. Montgomery",
+      "title": "‘Personal Message from the Army Commander’, Eighth Army, 23 October 1942",
+      "publisher": "Eighth Army",
+      "year": "1942",
+      "url": "https://28maoribattalion.org.nz/photo/message-all-personnel-final-battle-el-alamein",
+      "note": "Message read to all troops before the Second Battle of El Alamein. A copy is shown on this page of the 28th Māori Battalion website (New Zealand Ministry for Culture and Heritage); the wording 'The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.' was also confirmed in a Massey University Press book sample (https://www.masseypress.ac.nz/media/1474/bfna_sample.pdf).",
+      "checked": true
+    },
+    {
+      "id": "montgomery-10",
+      "type": "book",
+      "author": "Niall Barr",
+      "title": "Pendulum of War: The Three Battles of El Alamein",
+      "publisher": "Jonathan Cape",
+      "year": "2004",
+      "url": "",
+      "note": "The three Alamein battles, Auchinleck's part and Montgomery's.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-11",
+      "type": "book",
+      "author": "Correlli Barnett",
+      "title": "The Desert Generals",
+      "publisher": "William Kimber",
+      "year": "1960",
+      "url": "",
+      "note": "The case for Auchinleck against Montgomery's reputation.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-12",
+      "type": "book",
+      "author": "Cornelius Ryan",
+      "title": "A Bridge Too Far",
+      "publisher": "Simon & Schuster",
+      "year": "1974",
+      "url": "",
+      "note": "Operation Market Garden.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-13",
+      "type": "document",
+      "author": "German High Command; 21st Army Group",
+      "title": "Instrument of Surrender of all German armed forces in Holland, in northwest Germany including all islands, and in Denmark (Lüneburg Heath, 4 May 1945)",
+      "publisher": "Official text",
+      "year": "1945",
+      "url": "",
+      "note": "The surrender signed before Montgomery, effective the following morning.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-14",
+      "type": "book",
+      "author": "Alistair Horne with David Montgomery",
+      "title": "The Lonely Leader: Monty 1944–1945",
+      "publisher": "Macmillan",
+      "year": "1994",
+      "url": "",
+      "note": "Montgomery in north-west Europe, written with his son.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-15",
+      "type": "speech",
+      "author": "Winston Churchill",
+      "title": "Statement on the war situation, House of Commons, 18 January 1945",
+      "publisher": "Hansard",
+      "year": "1945",
+      "url": "",
+      "note": "The Ardennes as an almost entirely American battle.",
+      "checked": false
+    },
+    {
+      "id": "montgomery-16",
+      "type": "book",
+      "author": "Antony Beevor",
+      "title": "Ardennes 1944: Hitler's Last Gamble",
+      "publisher": "Viking",
+      "year": "2015",
+      "url": "",
+      "note": "Montgomery's command in the Bulge and the press conference of 7 January 1945.",
+      "checked": false
+    }
   ],
   "en": {
     "name": "Bernard Montgomery",
@@ -33,96 +216,255 @@
     "deathNote": "Died at his home at the age of 88. After a funeral at St George's Chapel, Windsor, he was buried in the churchyard at Binsted, near his house.",
     "summary": "Bernard Montgomery was the most famous British general of the Second World War. He took command of the Eighth Army in Egypt in August 1942 and won the Second Battle of El Alamein, Britain's first great victory on land over the Germans. He commanded all the Allied ground forces in the Normandy landings and the battle that followed, led the 21st Army Group across north-west Europe and took the surrender of the German forces in the north on Lüneburg Heath. A superb trainer of soldiers and builder of morale, he was also vain, tactless and cautious, and his quarrels with American commanders strained the alliance.",
     "facts": [
-      ["Military rank", "Field Marshal (1 September 1944)"],
-      ["Wartime commands", "3rd Division (1939–1940); Eighth Army (August 1942 – December 1943); 21st Army Group (1944–1945)"],
-      ["Post-war posts", "Chief of the Imperial General Staff (1946–1948); Deputy Supreme Allied Commander Europe, NATO (1951–1958)"],
-      ["Title", "Viscount Montgomery of Alamein (1946)"],
-      ["Married", "Elizabeth (Betty) Carver, 1927; she died in 1937"],
-      ["Son", "David, born 1928"],
-      ["Nickname", "‘Monty’"]
+      [
+        "Military rank",
+        "Field Marshal (1 September 1944)"
+      ],
+      [
+        "Wartime commands",
+        "3rd Division (1939–1940); Eighth Army (August 1942 – December 1943); 21st Army Group (1944–1945)"
+      ],
+      [
+        "Post-war posts",
+        "Chief of the Imperial General Staff (1946–1948); Deputy Supreme Allied Commander Europe, NATO (1951–1958)"
+      ],
+      [
+        "Title",
+        "Viscount Montgomery of Alamein (1946)"
+      ],
+      [
+        "Married",
+        "Elizabeth (Betty) Carver, 1927; she died in 1937"
+      ],
+      [
+        "Son",
+        "David, born 1928"
+      ],
+      [
+        "Nickname",
+        "‘Monty’"
+      ]
     ],
     "sections": [
-      {"heading": "A bishop's son", "paragraphs": [
-        "Bernard Law Montgomery was born in Kennington, London, on 17 November 1887, the fourth of nine children of an Anglican clergyman, Henry Montgomery. In 1889 his father became Bishop of Tasmania, and Bernard spent much of his childhood in Hobart. His mother, Maud, was cold and strict and beat her children; he grew up rebellious, lonely and determined to stand on his own. He went to St Paul's School in London and in 1907 to the Royal Military College at Sandhurst, where he was nearly thrown out after setting fire to another cadet's shirt-tails during a brawl. In 1908 he joined the Royal Warwickshire Regiment and served in India.",
-        "On 13 October 1914, near the village of Méteren in northern France, he led a charge and was shot through the right lung by a German sniper. A soldier who ran to help him was killed and fell across him; Montgomery was hit again, in the knee, and lay for hours under fire. He was so badly wounded that a grave was dug for him. He survived, won the Distinguished Service Order and spent the rest of the war as a staff officer. The slaughter of the Western Front convinced him that battles must be carefully planned, that soldiers must be well trained and told what they are asked to do, and that lives must not be wasted."
-      ]},
-      {"heading": "Between the wars", "paragraphs": [
-        "In the 1920s and 1930s Montgomery made his name as an instructor at the Staff Colleges of Camberley and Quetta and as a demanding, unconventional commander. He had served in Ireland during the War of Independence in 1921. In 1927 he married Betty Carver, a widow with two sons; their son David was born in 1928. The marriage made him happier and gentler than he had ever been. In 1937 Betty died of blood poisoning after an insect bite. Montgomery was devastated and threw himself even harder into his work.",
-        "In 1938–39 he commanded a division in Palestine during the Arab revolt against British rule and Jewish immigration, and took a hard line in suppressing it. When war came in 1939 he was given the 3rd Division in the British Expeditionary Force in France."
-      ]},
-      {"heading": "Dunkirk and the long wait", "paragraphs": [
-        "In May 1940 his division took part in the retreat to Dunkirk. Montgomery handled it calmly and skilfully, moving it by night behind the front to close a gap left by the collapse of the Belgian army, and at the end of the month his corps commander, General Alan Brooke, handed him command of II Corps for the evacuation. Brooke became his patron and protector.",
-        "For the next two years he commanded in southern England, preparing for a German invasion. He trained his troops hard, sent staff officers on cross-country runs, sacked those he thought unfit and gained a reputation for eccentricity: he neither drank nor smoked and would not allow coughing during his lectures. Many found him insufferable; few doubted his professional skill."
-      ]},
-      {"heading": "Eighth Army and El Alamein", "paragraphs": [
-        "In August 1942 Churchill removed General Claude Auchinleck from command in the Middle East. The man chosen to lead the Eighth Army, General William Gott, was killed when his aircraft was shot down, and Montgomery was sent instead. On 13 August, two days earlier than ordered, he took command. He told his officers that there would be no more retreats, ordered all plans for further withdrawal to be burned, and went round his units explaining his intentions. Within days the mood of a tired, defeated army began to change.",
-        "At the end of August Rommel attacked at Alam Halfa and was beaten off, in a defensive battle that used Auchinleck's positions and intelligence from decrypted German signals as well as Montgomery's own dispositions. Montgomery then resisted Churchill's demands for an early offensive until his army was ready. The Second Battle of El Alamein began on the night of 23 October with a barrage from about 900 guns. For ten days infantry and tanks fought their way through deep minefields in what Montgomery called a ‘dog-fight’. On 2 November Operation Supercharge broke the Axis line, and on 4 November Rommel began to retreat.",
-        "The Eighth Army lost about 13,500 men killed, wounded and missing; some 30,000 Axis soldiers, many of them Italians, were taken prisoner. Coming days before the Allied landings in North Africa and two weeks before the Soviet encirclement at Stalingrad, Alamein was Britain's first great victory on land over the Germans, and church bells were rung across the country. Critics noted that the pursuit was slow and that much of Rommel's army escaped."
-      ]},
-      {"heading": "Tunisia, Sicily and Italy", "paragraphs": [
-        "The Eighth Army reached Tripoli in January 1943, forced the Axis out of the Mareth Line in southern Tunisia in March and joined the Allied forces advancing from Algeria; the Axis armies in Tunisia surrendered in May. In July Montgomery's army landed in Sicily alongside General George Patton's Seventh Army. The two commanders became bitter rivals, and Patton reached Messina first. In September the Eighth Army crossed to the Italian mainland and fought its way slowly up the east coast through autumn mud and rain.",
-        "At the end of 1943 he was called home to command the 21st Army Group for the invasion of France. Working with General Dwight D. Eisenhower, the Supreme Commander, he insisted on a wider and stronger landing than first planned: five divisions from the sea and three from the air.",
-        "By then Montgomery had become a public figure, and he cultivated his fame. He fought ‘tidy’ set-piece battles, prepared in detail and backed by massive artillery fire, and refused to attack until he judged his army ready. He lived in a caravan at a small tactical headquarters near the front, kept a photograph of Rommel on its wall and went to bed early. He made a point of being seen: he stood on jeeps to talk informally to his soldiers and handed out cigarettes, though he did not smoke, and in early 1944 he toured units and factories across Britain to raise morale. Soldiers trusted him because he did not waste their lives; many superiors and allies found his conceit unbearable."
-      ]},
-      {"heading": "D-Day and the battle for Caen", "paragraphs": [
-        "On 6 June 1944 Montgomery commanded all the Allied ground forces in Normandy. The landings succeeded, but Caen, which he had hoped to take on the first day, held out for weeks. British and Canadian attacks gained ground slowly and at heavy cost: Epsom in late June; Charnwood in early July, when heavy bombers destroyed much of the city and killed many of its inhabitants; and Goodwood on 18–20 July, which cost some 400 tanks.",
-        "Yet these battles drew most of the German armoured divisions onto the British front, and on 25 July the Americans broke through in the west with Operation Cobra. By late August the German armies in Normandy had been shattered in the Falaise pocket. Montgomery always insisted that this was exactly what he had planned from the start. His critics, including senior Allied airmen at the time, said that he had promised a breakthrough near Caen and was rewriting history. The argument has continued ever since.",
-        "On 1 September Eisenhower took over direct command of the land battle, as had been planned, and Montgomery was promoted to field marshal. He argued that the Allies should put everything into one powerful thrust in the north towards the Ruhr and Berlin, under his command; Eisenhower preferred to advance on a broad front."
-      ]},
-      {"heading": "Arnhem and the Scheldt", "paragraphs": [
-        "His troops liberated Brussels on 3 September and took the great port of Antwerp intact the next day. But the approaches to Antwerp along the Scheldt estuary remained in German hands, so the port could not be used. Instead Montgomery launched Operation Market Garden on 17 September: airborne troops were to seize a chain of bridges in the Netherlands, ending with the Rhine bridge at Arnhem, so that his tanks could cross the Rhine and outflank Germany's frontier defences.",
-        "The plan brushed aside warnings that German panzer units were refitting near Arnhem. The British 1st Airborne Division held the northern end of the bridge for several days but was cut off; of about 10,000 British and Polish airborne troops who fought north of the Rhine, only some 2,400 were brought back. Montgomery called the operation largely successful and never admitted that it had been a mistake. Clearing the Scheldt took the First Canadian Army until November, and the first ships reached Antwerp only on 28 November."
-      ]},
-      {"heading": "The Bulge and the press conference", "paragraphs": [
-        "When the Germans attacked in the Ardennes on 16 December, Eisenhower gave Montgomery temporary command of the American First and Ninth Armies on the northern side of the bulge. He reorganised the defence calmly and well. But he again demanded overall command of the land battle, and Eisenhower prepared to tell the Allied chiefs of staff that one of them would have to go. Montgomery's chief of staff, General Francis de Guingand, persuaded him to apologise in time.",
-        "On 7 January 1945 Montgomery held a press conference. He praised the American soldiers, but he described the battle as if he had stepped in to save the situation and called it one of the most interesting and tricky battles he had ever handled. American commanders, above all Omar Bradley and Patton, were furious, and German radio broadcast a twisted version of his words to deepen the rift. On 18 January Churchill told the House of Commons that the Ardennes had been almost entirely an American battle. In his memoirs Montgomery admitted that he should never have held the press conference."
-      ]},
-      {"heading": "Victory and after", "paragraphs": [
-        "In March 1945 his armies crossed the Rhine in Operation Plunder, with Churchill watching. In April they drove into northern Germany, and on 2 May his troops reached the Baltic at Wismar just ahead of the Red Army, barring its way into Denmark. On 4 May, in a tent on Lüneburg Heath south of Hamburg, Admiral Hans-Georg von Friedeburg signed before him the surrender of all German forces in the Netherlands, north-west Germany and Denmark, to take effect the next morning.",
-        "After the war Montgomery governed the British zone of occupation in Germany, was made Viscount Montgomery of Alamein and served as Chief of the Imperial General Staff, then as deputy commander of NATO's forces in Europe until 1958. His Memoirs, published that year, gave offence to Eisenhower and others with their criticisms. He died at his home in Hampshire on 24 March 1976, aged 88."
-      ]}
+      {
+        "heading": "A bishop's son",
+        "paragraphs": [
+          "Bernard Law Montgomery was born in Kennington, London, on 17 November 1887, the fourth of nine children of an Anglican clergyman, Henry Montgomery. In 1889 his father became Bishop of Tasmania, and Bernard spent much of his childhood in Hobart. His mother, Maud, was cold and strict and beat her children; he grew up rebellious, lonely and determined to stand on his own. He went to St Paul's School in London and in 1907 to the Royal Military College at Sandhurst, where he was nearly thrown out after setting fire to another cadet's shirt-tails during a brawl. In 1908 he joined the Royal Warwickshire Regiment and served in India.",
+          "On 13 October 1914, near the village of Méteren in northern France, he led a charge and was shot through the right lung by a German sniper. A soldier who ran to help him was killed and fell across him; Montgomery was hit again, in the knee, and lay for hours under fire. He was so badly wounded that a grave was dug for him. He survived, won the Distinguished Service Order and spent the rest of the war as a staff officer. The slaughter of the Western Front convinced him that battles must be carefully planned, that soldiers must be well trained and told what they are asked to do, and that lives must not be wasted."
+        ]
+      },
+      {
+        "heading": "Between the wars",
+        "paragraphs": [
+          "In the 1920s and 1930s Montgomery made his name as an instructor at the Staff Colleges of Camberley and Quetta and as a demanding, unconventional commander. He had served in Ireland during the War of Independence in 1921. In 1927 he married Betty Carver, a widow with two sons; their son David was born in 1928. The marriage made him happier and gentler than he had ever been. In 1937 Betty died of blood poisoning after an insect bite. Montgomery was devastated and threw himself even harder into his work.",
+          "In 1938–39 he commanded a division in Palestine during the Arab revolt against British rule and Jewish immigration, and took a hard line in suppressing it. When war came in 1939 he was given the 3rd Division in the British Expeditionary Force in France."
+        ]
+      },
+      {
+        "heading": "Dunkirk and the long wait",
+        "paragraphs": [
+          "In May 1940 his division took part in the retreat to Dunkirk. Montgomery handled it calmly and skilfully, moving it by night behind the front to close a gap left by the collapse of the Belgian army, and at the end of the month his corps commander, General Alan Brooke, handed him command of II Corps for the evacuation. Brooke became his patron and protector.",
+          "For the next two years he commanded in southern England, preparing for a German invasion. He trained his troops hard, sent staff officers on cross-country runs, sacked those he thought unfit and gained a reputation for eccentricity: he neither drank nor smoked and would not allow coughing during his lectures. Many found him insufferable; few doubted his professional skill."
+        ]
+      },
+      {
+        "heading": "Eighth Army and El Alamein",
+        "paragraphs": [
+          "In August 1942 Churchill removed General Claude Auchinleck from command in the Middle East. The man chosen to lead the Eighth Army, General William Gott, was killed when his aircraft was shot down, and Montgomery was sent instead. On 13 August, two days earlier than ordered, he took command. He told his officers that there would be no more retreats, ordered all plans for further withdrawal to be burned, and went round his units explaining his intentions. Within days the mood of a tired, defeated army began to change.",
+          "At the end of August Rommel attacked at Alam Halfa and was beaten off, in a defensive battle that used Auchinleck's positions and intelligence from decrypted German signals as well as Montgomery's own dispositions. Montgomery then resisted Churchill's demands for an early offensive until his army was ready. The Second Battle of El Alamein began on the night of 23 October with a barrage from about 900 guns. For ten days infantry and tanks fought their way through deep minefields in what Montgomery called a ‘dog-fight’. On 2 November Operation Supercharge broke the Axis line, and on 4 November Rommel began to retreat.",
+          "The Eighth Army lost about 13,500 men killed, wounded and missing; some 30,000 Axis soldiers, many of them Italians, were taken prisoner. Coming days before the Allied landings in North Africa and two weeks before the Soviet encirclement at Stalingrad, Alamein was Britain's first great victory on land over the Germans, and church bells were rung across the country. Critics noted that the pursuit was slow and that much of Rommel's army escaped."
+        ]
+      },
+      {
+        "heading": "Tunisia, Sicily and Italy",
+        "paragraphs": [
+          "The Eighth Army reached Tripoli in January 1943, forced the Axis out of the Mareth Line in southern Tunisia in March and joined the Allied forces advancing from Algeria; the Axis armies in Tunisia surrendered in May. In July Montgomery's army landed in Sicily alongside General George Patton's Seventh Army. The two commanders became bitter rivals, and Patton reached Messina first. In September the Eighth Army crossed to the Italian mainland and fought its way slowly up the east coast through autumn mud and rain.",
+          "At the end of 1943 he was called home to command the 21st Army Group for the invasion of France. Working with General Dwight D. Eisenhower, the Supreme Commander, he insisted on a wider and stronger landing than first planned: five divisions from the sea and three from the air.",
+          "By then Montgomery had become a public figure, and he cultivated his fame. He fought ‘tidy’ set-piece battles, prepared in detail and backed by massive artillery fire, and refused to attack until he judged his army ready. He lived in a caravan at a small tactical headquarters near the front, kept a photograph of Rommel on its wall and went to bed early. He made a point of being seen: he stood on jeeps to talk informally to his soldiers and handed out cigarettes, though he did not smoke, and in early 1944 he toured units and factories across Britain to raise morale. Soldiers trusted him because he did not waste their lives; many superiors and allies found his conceit unbearable."
+        ]
+      },
+      {
+        "heading": "D-Day and the battle for Caen",
+        "paragraphs": [
+          "On 6 June 1944 Montgomery commanded all the Allied ground forces in Normandy. The landings succeeded, but Caen, which he had hoped to take on the first day, held out for weeks. British and Canadian attacks gained ground slowly and at heavy cost: Epsom in late June; Charnwood in early July, when heavy bombers destroyed much of the city and killed many of its inhabitants; and Goodwood on 18–20 July, which cost some 400 tanks.",
+          "Yet these battles drew most of the German armoured divisions onto the British front, and on 25 July the Americans broke through in the west with Operation Cobra. By late August the German armies in Normandy had been shattered in the Falaise pocket. Montgomery always insisted that this was exactly what he had planned from the start. His critics, including senior Allied airmen at the time, said that he had promised a breakthrough near Caen and was rewriting history. The argument has continued ever since.",
+          "On 1 September Eisenhower took over direct command of the land battle, as had been planned, and Montgomery was promoted to field marshal. He argued that the Allies should put everything into one powerful thrust in the north towards the Ruhr and Berlin, under his command; Eisenhower preferred to advance on a broad front."
+        ]
+      },
+      {
+        "heading": "Arnhem and the Scheldt",
+        "paragraphs": [
+          "His troops liberated Brussels on 3 September and took the great port of Antwerp intact the next day. But the approaches to Antwerp along the Scheldt estuary remained in German hands, so the port could not be used. Instead Montgomery launched Operation Market Garden on 17 September: airborne troops were to seize a chain of bridges in the Netherlands, ending with the Rhine bridge at Arnhem, so that his tanks could cross the Rhine and outflank Germany's frontier defences.",
+          "The plan brushed aside warnings that German panzer units were refitting near Arnhem. The British 1st Airborne Division held the northern end of the bridge for several days but was cut off; of about 10,000 British and Polish airborne troops who fought north of the Rhine, only some 2,400 were brought back. Montgomery called the operation largely successful and never admitted that it had been a mistake. Clearing the Scheldt took the First Canadian Army until November, and the first ships reached Antwerp only on 28 November."
+        ]
+      },
+      {
+        "heading": "The Bulge and the press conference",
+        "paragraphs": [
+          "When the Germans attacked in the Ardennes on 16 December, Eisenhower gave Montgomery temporary command of the American First and Ninth Armies on the northern side of the bulge. He reorganised the defence calmly and well. But he again demanded overall command of the land battle, and Eisenhower prepared to tell the Allied chiefs of staff that one of them would have to go. Montgomery's chief of staff, General Francis de Guingand, persuaded him to apologise in time.",
+          "On 7 January 1945 Montgomery held a press conference. He praised the American soldiers, but he described the battle as if he had stepped in to save the situation and called it one of the most interesting and tricky battles he had ever handled. American commanders, above all Omar Bradley and Patton, were furious, and German radio broadcast a twisted version of his words to deepen the rift. On 18 January Churchill told the House of Commons that the Ardennes had been almost entirely an American battle. In his memoirs Montgomery admitted that he should never have held the press conference."
+        ]
+      },
+      {
+        "heading": "Victory and after",
+        "paragraphs": [
+          "In March 1945 his armies crossed the Rhine in Operation Plunder, with Churchill watching. In April they drove into northern Germany, and on 2 May his troops reached the Baltic at Wismar just ahead of the Red Army, barring its way into Denmark. On 4 May, in a tent on Lüneburg Heath south of Hamburg, Admiral Hans-Georg von Friedeburg signed before him the surrender of all German forces in the Netherlands, north-west Germany and Denmark, to take effect the next morning.",
+          "After the war Montgomery governed the British zone of occupation in Germany, was made Viscount Montgomery of Alamein and served as Chief of the Imperial General Staff, then as deputy commander of NATO's forces in Europe until 1958. His Memoirs, published that year, gave offence to Eisenhower and others with their criticisms. He died at his home in Hampshire on 24 March 1976, aged 88."
+        ]
+      }
     ],
     "war": [
-      {"date": "1940-05", "month": "1940-05", "text": "His 3rd Division retreats to Dunkirk; at the end of the month he takes over II Corps for the evacuation."},
-      {"date": "1942-08-13", "month": "1942-08", "text": "Takes command of the Eighth Army in Egypt, two days earlier than ordered."},
-      {"date": "1942-08-30", "month": "1942-08", "text": "Rommel attacks at Alam Halfa (30 August – 5 September) and is beaten off."},
-      {"date": "1942-10-23", "month": "1942-10", "text": "The Second Battle of El Alamein opens with a barrage from about 900 guns."},
-      {"date": "1942-11-04", "month": "1942-11", "text": "After Operation Supercharge breaks the Axis line, Rommel begins his retreat from El Alamein."},
-      {"date": "1943-07-10", "month": "1943-07", "text": "The Eighth Army lands in south-eastern Sicily."},
-      {"date": "1943-09-03", "month": "1943-09", "text": "The Eighth Army crosses the Strait of Messina to the Italian mainland."},
-      {"date": "1944-06-06", "month": "1944-06", "text": "D-Day: commands all the Allied ground forces in the Normandy landings."},
-      {"date": "1944-07-18", "month": "1944-07", "text": "Launches Operation Goodwood east of Caen."},
-      {"date": "1944-09-01", "month": "1944-09", "text": "Eisenhower takes over command of the land battle; Montgomery is promoted to field marshal."},
-      {"date": "1944-09-17", "month": "1944-09", "text": "Launches Operation Market Garden; it fails at Arnhem."},
-      {"date": "1944-12-20", "month": "1944-12", "text": "Is given command of the American armies on the northern side of the Ardennes bulge."},
-      {"date": "1945-01-07", "month": "1945-01", "text": "His press conference on the Ardennes battle infuriates American commanders."},
-      {"date": "1945-03-23", "month": "1945-03", "text": "His 21st Army Group begins crossing the Rhine in Operation Plunder."},
-      {"date": "1945-05-04", "month": "1945-05", "text": "On Lüneburg Heath, accepts the surrender of the German forces in the Netherlands, north-west Germany and Denmark."}
+      {
+        "date": "1940-05",
+        "month": "1940-05",
+        "text": "His 3rd Division retreats to Dunkirk; at the end of the month he takes over II Corps for the evacuation."
+      },
+      {
+        "date": "1942-08-13",
+        "month": "1942-08",
+        "text": "Takes command of the Eighth Army in Egypt, two days earlier than ordered."
+      },
+      {
+        "date": "1942-08-30",
+        "month": "1942-08",
+        "text": "Rommel attacks at Alam Halfa (30 August – 5 September) and is beaten off."
+      },
+      {
+        "date": "1942-10-23",
+        "month": "1942-10",
+        "text": "The Second Battle of El Alamein opens with a barrage from about 900 guns."
+      },
+      {
+        "date": "1942-11-04",
+        "month": "1942-11",
+        "text": "After Operation Supercharge breaks the Axis line, Rommel begins his retreat from El Alamein."
+      },
+      {
+        "date": "1943-07-10",
+        "month": "1943-07",
+        "text": "The Eighth Army lands in south-eastern Sicily."
+      },
+      {
+        "date": "1943-09-03",
+        "month": "1943-09",
+        "text": "The Eighth Army crosses the Strait of Messina to the Italian mainland."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "D-Day: commands all the Allied ground forces in the Normandy landings."
+      },
+      {
+        "date": "1944-07-18",
+        "month": "1944-07",
+        "text": "Launches Operation Goodwood east of Caen."
+      },
+      {
+        "date": "1944-09-01",
+        "month": "1944-09",
+        "text": "Eisenhower takes over command of the land battle; Montgomery is promoted to field marshal."
+      },
+      {
+        "date": "1944-09-17",
+        "month": "1944-09",
+        "text": "Launches Operation Market Garden; it fails at Arnhem."
+      },
+      {
+        "date": "1944-12-20",
+        "month": "1944-12",
+        "text": "Is given command of the American armies on the northern side of the Ardennes bulge."
+      },
+      {
+        "date": "1945-01-07",
+        "month": "1945-01",
+        "text": "His press conference on the Ardennes battle infuriates American commanders."
+      },
+      {
+        "date": "1945-03-23",
+        "month": "1945-03",
+        "text": "His 21st Army Group begins crossing the Rhine in Operation Plunder."
+      },
+      {
+        "date": "1945-05-04",
+        "month": "1945-05",
+        "text": "On Lüneburg Heath, accepts the surrender of the German forces in the Netherlands, north-west Germany and Denmark."
+      }
     ],
     "quotes": [
-      {"text": "Here we will stand and fight; there will be no further withdrawal.", "original": "", "date": "1942-08-13", "context": "First address to the officers of Eighth Army headquarters, on the day he took command in the desert.", "sourceIds": ["montgomery-01", "montgomery-02"]},
-      {"text": "The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.", "original": "", "date": "1942-10-23", "context": "‘Personal Message from the Army Commander’, read to all troops of the Eighth Army before the Second Battle of El Alamein.", "sourceIds": ["montgomery-09", "montgomery-01"]},
-      {"text": "I remain Market Garden's unrepentant advocate.", "original": "", "date": "1958", "context": "His Memoirs, looking back on the Arnhem operation, whose failure he blamed mainly on a lack of support and resources.", "sourceIds": ["montgomery-01"]}
+      {
+        "text": "Here we will stand and fight; there will be no further withdrawal.",
+        "original": "",
+        "date": "1942-08-13",
+        "context": "First address to the officers of Eighth Army headquarters, on the day he took command in the desert.",
+        "sourceIds": [
+          "montgomery-01",
+          "montgomery-02"
+        ]
+      },
+      {
+        "text": "The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.",
+        "original": "",
+        "date": "1942-10-23",
+        "context": "‘Personal Message from the Army Commander’, read to all troops of the Eighth Army before the Second Battle of El Alamein.",
+        "sourceIds": [
+          "montgomery-09",
+          "montgomery-01"
+        ]
+      },
+      {
+        "text": "I remain Market Garden's unrepentant advocate.",
+        "original": "",
+        "date": "1958",
+        "context": "His Memoirs, looking back on the Arnhem operation, whose failure he blamed mainly on a lack of support and resources.",
+        "sourceIds": [
+          "montgomery-01"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Did Montgomery's Normandy ‘master plan’ really exist?", "positions": [
-        "Montgomery, and later his biographer Nigel Hamilton, argued that from the start his plan was to draw the German armour onto the British and Canadian front around Caen so that the Americans could break out in the west, and that this is exactly what happened.",
-        "Critics, from the Allied air commanders Arthur Tedder and Arthur Coningham at the time to historians such as Carlo D'Este and Max Hastings, point out that he had expected to take Caen on D-Day and had talked of breaking through towards Falaise, especially before Goodwood. In their view the ‘plan’ was partly reconstructed after the event. Stephen Hart takes a middle view: Montgomery's cautious methods were a sensible answer to Britain's shortage of infantry, even if his claim to have foreseen everything was exaggerated."
-      ]},
-      {"question": "Who deserves the credit for El Alamein?", "positions": [
-        "For Montgomery's admirers, Alamein was his victory: he restored the morale of a beaten army, made a clear plan and kept his nerve through the crisis of the battle.",
-        "Correlli Barnett and other critics argue that Auchinleck had already stopped Rommel at the First Battle of El Alamein in July 1942 and that Montgomery inherited his positions and plans. Others stress that by October the Eighth Army had far more men, tanks and guns than Rommel, that decrypted German signals revealed the enemy's intentions, and that the Axis supply lines across the Mediterranean were collapsing."
-      ]},
-      {"question": "Was Market Garden a gamble worth taking?", "positions": [
-        "Montgomery remained its ‘unrepentant advocate’. He argued that a bold stroke could have ended the war in 1944, and that it failed because it was not given enough support and resources.",
-        "Most historians judge it a serious error: everything depended on a single road, intelligence about German panzer units near Arnhem was discounted, the airborne troops landed too far from the bridge, and the operation diverted effort from opening the port of Antwerp, which the Allies badly needed."
-      ]}
+      {
+        "question": "Did Montgomery's Normandy ‘master plan’ really exist?",
+        "positions": [
+          "Montgomery, and later his biographer Nigel Hamilton, argued that from the start his plan was to draw the German armour onto the British and Canadian front around Caen so that the Americans could break out in the west, and that this is exactly what happened.",
+          "Critics, from the Allied air commanders Arthur Tedder and Arthur Coningham at the time to historians such as Carlo D'Este and Max Hastings, point out that he had expected to take Caen on D-Day and had talked of breaking through towards Falaise, especially before Goodwood. In their view the ‘plan’ was partly reconstructed after the event. Stephen Hart takes a middle view: Montgomery's cautious methods were a sensible answer to Britain's shortage of infantry, even if his claim to have foreseen everything was exaggerated."
+        ]
+      },
+      {
+        "question": "Who deserves the credit for El Alamein?",
+        "positions": [
+          "For Montgomery's admirers, Alamein was his victory: he restored the morale of a beaten army, made a clear plan and kept his nerve through the crisis of the battle.",
+          "Correlli Barnett and other critics argue that Auchinleck had already stopped Rommel at the First Battle of El Alamein in July 1942 and that Montgomery inherited his positions and plans. Others stress that by October the Eighth Army had far more men, tanks and guns than Rommel, that decrypted German signals revealed the enemy's intentions, and that the Axis supply lines across the Mediterranean were collapsing."
+        ]
+      },
+      {
+        "question": "Was Market Garden a gamble worth taking?",
+        "positions": [
+          "Montgomery remained its ‘unrepentant advocate’. He argued that a bold stroke could have ended the war in 1944, and that it failed because it was not given enough support and resources.",
+          "Most historians judge it a serious error: everything depended on a single road, intelligence about German panzer units near Arnhem was discounted, the airborne troops landed too far from the bridge, and the operation diverted effort from opening the port of Antwerp, which the Allies badly needed."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Nigel Hamilton", "work": "Monty (3 vols, 1981–1986)", "point": "Hamilton, who knew Montgomery personally, wrote a large three-volume life. He presents him as a great professional soldier and trainer of armies whose Normandy strategy was coherent and who was more often right than his American critics allowed, and he explores how the wounds of a harsh childhood shaped his personality."},
-      {"historian": "Stephen Ashley Hart", "work": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45 (2000)", "point": "Hart argues that Montgomery's cautious, set-piece methods, with massive artillery and air support, careful preparation and limited objectives, were a rational response to Britain's shortage of infantry and its need to keep up morale, not a sign of timidity, and that they worked better than critics admit."},
-      {"historian": "Max Hastings", "work": "Overlord: D-Day and the Battle for Normandy (1984)", "point": "Hastings criticises Montgomery's vanity and his claim that Normandy went exactly to plan, but stresses the weaknesses of the British army he had to work with and acknowledges his firm grip on the campaign."},
-      {"historian": "Correlli Barnett", "work": "The Desert Generals (1960)", "point": "Barnett's polemical book argued that Auchinleck, not Montgomery, had turned the tide in the desert in July 1942, and that Montgomery's fame owed much to his predecessor's work and to the overwhelming resources he received."}
+      {
+        "historian": "Nigel Hamilton",
+        "work": "Monty (3 vols, 1981–1986)",
+        "point": "Hamilton, who knew Montgomery personally, wrote a large three-volume life. He presents him as a great professional soldier and trainer of armies whose Normandy strategy was coherent and who was more often right than his American critics allowed, and he explores how the wounds of a harsh childhood shaped his personality."
+      },
+      {
+        "historian": "Stephen Ashley Hart",
+        "work": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45 (2000)",
+        "point": "Hart argues that Montgomery's cautious, set-piece methods, with massive artillery and air support, careful preparation and limited objectives, were a rational response to Britain's shortage of infantry and its need to keep up morale, not a sign of timidity, and that they worked better than critics admit."
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Overlord: D-Day and the Battle for Normandy (1984)",
+        "point": "Hastings criticises Montgomery's vanity and his claim that Normandy went exactly to plan, but stresses the weaknesses of the British army he had to work with and acknowledges his firm grip on the campaign."
+      },
+      {
+        "historian": "Correlli Barnett",
+        "work": "The Desert Generals (1960)",
+        "point": "Barnett's polemical book argued that Auchinleck, not Montgomery, had turned the tide in the desert in July 1942, and that Montgomery's fame owed much to his predecessor's work and to the overwhelming resources he received."
+      }
     ],
     "legacy": [
       "In Britain ‘Monty’ remains the best-known general of the war, the victor of Alamein who gave a weary nation its first great success on land. His statue stands in Whitehall, and his black beret with two badges is one of the most familiar images of the war.",
@@ -146,96 +488,255 @@
     "deathNote": "88 yaşında evinde öldü. Windsor'daki St George Şapeli'nde yapılan cenaze töreninin ardından evinin yakınındaki Binsted kilisesinin mezarlığına gömüldü.",
     "summary": "Bernard Montgomery, İkinci Dünya Savaşı'nın en ünlü İngiliz generaliydi. Ağustos 1942'de Mısır'da Sekizinci Ordu'nun komutasını aldı ve İngiltere'nin karada Almanlara karşı kazandığı ilk büyük zafer olan İkinci El Alamein Muharebesi'ni kazandı. Normandiya Çıkarması'nda ve ardından gelen muharebede bütün Müttefik kara kuvvetlerine komuta etti, 21. Ordular Grubu'nu kuzeybatı Avrupa boyunca ilerletti ve kuzeydeki Alman kuvvetlerinin teslimiyetini Lüneburg Fundalığı'nda kabul etti. Askerleri yetiştirmekte ve morallerini yükseltmekte üstüne yoktu; ama kibirli, patavatsız ve temkinli biriydi; Amerikalı komutanlarla kavgaları ittifakı zorladı.",
     "facts": [
-      ["Askerî rütbe", "Mareşal (1 Eylül 1944)"],
-      ["Savaştaki komutaları", "3. Tümen (1939–1940); Sekizinci Ordu (Ağustos 1942 – Aralık 1943); 21. Ordular Grubu (1944–1945)"],
-      ["Savaş sonrası görevleri", "İmparatorluk Genelkurmay Başkanı (1946–1948); NATO Avrupa Müttefik Yüksek Komutan Yardımcısı (1951–1958)"],
-      ["Unvanı", "Alamein Vikontu Montgomery (1946)"],
-      ["Eşi", "Elizabeth (Betty) Carver; 1927'de evlendiler, Betty 1937'de öldü"],
-      ["Oğlu", "David, 1928 doğumlu"],
-      ["Lakabı", "“Monty”"]
+      [
+        "Askerî rütbe",
+        "Mareşal (1 Eylül 1944)"
+      ],
+      [
+        "Savaştaki komutaları",
+        "3. Tümen (1939–1940); Sekizinci Ordu (Ağustos 1942 – Aralık 1943); 21. Ordular Grubu (1944–1945)"
+      ],
+      [
+        "Savaş sonrası görevleri",
+        "İmparatorluk Genelkurmay Başkanı (1946–1948); NATO Avrupa Müttefik Yüksek Komutan Yardımcısı (1951–1958)"
+      ],
+      [
+        "Unvanı",
+        "Alamein Vikontu Montgomery (1946)"
+      ],
+      [
+        "Eşi",
+        "Elizabeth (Betty) Carver; 1927'de evlendiler, Betty 1937'de öldü"
+      ],
+      [
+        "Oğlu",
+        "David, 1928 doğumlu"
+      ],
+      [
+        "Lakabı",
+        "“Monty”"
+      ]
     ],
     "sections": [
-      {"heading": "Bir piskoposun oğlu", "paragraphs": [
-        "Bernard Law Montgomery 17 Kasım 1887'de Londra'nın Kennington semtinde, Anglikan din adamı Henry Montgomery'nin dokuz çocuğunun dördüncüsü olarak doğdu. Babası 1889'da Tazmanya piskoposu oldu ve Bernard çocukluğunun büyük bölümünü Hobart'ta geçirdi. Annesi Maud soğuk ve sert bir kadındı, çocuklarını döverdi; Montgomery asi, yalnız ve kendi ayakları üzerinde durmaya kararlı bir çocuk olarak büyüdü. Londra'daki St Paul's Okulu'nda, 1907'den itibaren de Sandhurst Kraliyet Askerî Koleji'nde okudu; Sandhurst'te bir kavga sırasında başka bir öğrencinin gömleğinin eteğini ateşe verdiği için neredeyse okuldan atılıyordu. 1908'de Kraliyet Warwickshire Alayı'na katıldı ve Hindistan'da görev yaptı.",
-        "13 Ekim 1914'te kuzey Fransa'daki Méteren köyü yakınlarında bir hücumu yönetirken bir Alman keskin nişancının kurşunu sağ akciğerini deldi. Ona yardıma koşan bir asker vurularak üzerine düştü; Montgomery bu kez dizinden vuruldu ve ateş altında saatlerce yerde yattı. Öylesine ağır yaralanmıştı ki onun için bir mezar kazıldı. Hayatta kaldı, Üstün Hizmet Nişanı'nı (DSO) aldı ve savaşın geri kalanını kurmay subay olarak geçirdi. Batı Cephesi'ndeki kıyım onu muharebelerin dikkatle planlanması, askerlerin iyi eğitilip kendilerinden ne istendiğini bilmesi ve insan hayatının boşa harcanmaması gerektiğine inandırdı."
-      ]},
-      {"heading": "İki savaş arasında", "paragraphs": [
-        "1920'lerde ve 1930'larda Montgomery, Camberley ve Quetta kurmay kolejlerinde eğitmen olarak ve titiz, alışılmadık bir komutan olarak adını duyurdu. 1921'de İrlanda Bağımsızlık Savaşı sırasında İrlanda'da görev yapmıştı. 1927'de iki oğlu olan dul bir kadın, Betty Carver ile evlendi; oğulları David 1928'de doğdu. Evlilik onu hiç olmadığı kadar mutlu ve yumuşak biri yaptı. 1937'de Betty bir böcek ısırığının yol açtığı kan zehirlenmesinden öldü. Montgomery yıkıldı ve kendini işine daha da büyük bir hırsla verdi.",
-        "1938–1939'da İngiliz yönetimine ve Yahudi göçüne karşı başlayan Arap ayaklanması sırasında Filistin'de bir tümene komuta etti ve ayaklanmanın bastırılmasında sert bir tutum izledi. Savaş 1939'da başladığında Fransa'daki İngiliz Seferî Kuvvetleri'nde 3. Tümen'in komutası ona verildi."
-      ]},
-      {"heading": "Dunkirk ve uzun bekleyiş", "paragraphs": [
-        "Mayıs 1940'ta tümeni, Dunkirk'e doğru yapılan geri çekilmeye katıldı. Montgomery çekilmeyi soğukkanlılık ve ustalıkla yönetti; Belçika ordusunun çöküşüyle açılan bir gediği kapatmak için tümenini gece cephenin gerisinden kaydırdı. Ay sonunda kolordu komutanı General Alan Brooke tahliye için II. Kolordu'nun komutasını ona devretti. Brooke onun hamisi ve koruyucusu oldu.",
-        "Sonraki iki yıl boyunca güney İngiltere'de, olası bir Alman çıkarmasına karşı hazırlanan birliklere komuta etti. Birliklerini sıkı bir eğitimden geçirdi, kurmay subaylarını arazi koşularına gönderdi, yetersiz bulduklarını görevden aldı ve tuhaflıklarıyla ün saldı: İçki de sigara da içmezdi ve konuşmaları sırasında kimsenin öksürmesine izin vermezdi. Pek çok kişi ona katlanamıyordu; ama mesleki yeteneğinden kuşku duyan azdı."
-      ]},
-      {"heading": "Sekizinci Ordu ve El Alamein", "paragraphs": [
-        "Ağustos 1942'de Churchill, General Claude Auchinleck'i Orta Doğu'daki komutasından aldı. Sekizinci Ordu'nun başına seçilen General William Gott uçağı düşürülünce hayatını kaybetti ve onun yerine Montgomery gönderildi. 13 Ağustos'ta, kendisine emredilenden iki gün önce komutayı devraldı. Subaylarına artık geri çekilme olmayacağını söyledi, geri çekilmeye ilişkin bütün planların yakılmasını emretti ve niyetlerini anlatmak için birliklerini tek tek dolaştı. Birkaç gün içinde yorgun ve yenilgiye alışmış bir ordunun havası değişmeye başladı.",
-        "Ağustos sonunda Rommel Alam Halfa'da saldırdı ve geri püskürtüldü; bu savunma muharebesinde Montgomery'nin kendi düzenlemelerinin yanı sıra Auchinleck'in mevzileri ve çözülen Alman telsiz mesajlarından elde edilen istihbarat da kullanıldı. Montgomery ardından, ordusu hazır olana kadar Churchill'in erken bir taarruz için yaptığı baskıya direndi. İkinci El Alamein Muharebesi 23 Ekim gecesi 900 kadar topun açtığı yaylım ateşiyle başladı. On gün boyunca piyade ve tanklar, Montgomery'nin “it dalaşı” dediği çarpışmalarda derin mayın tarlalarını aşarak ilerlemeye çalıştı. 2 Kasım'da Supercharge Harekâtı Mihver hattını yardı ve 4 Kasım'da Rommel geri çekilmeye başladı.",
-        "Sekizinci Ordu ölü, yaralı ve kayıp olarak yaklaşık 13.500 kişi kaybetti; çoğu İtalyan yaklaşık 30.000 Mihver askeri esir alındı. Müttefiklerin Kuzey Afrika çıkarmasından birkaç gün, Sovyetlerin Stalingrad'daki kuşatmasından iki hafta önce gelen El Alamein, İngiltere'nin karada Almanlara karşı kazandığı ilk büyük zaferdi; ülkenin dört bir yanında kilise çanları çalındı. Eleştirmenler takibin yavaş olduğunu ve Rommel'in ordusunun büyük kısmının kaçtığını belirtti."
-      ]},
-      {"heading": "Tunus, Sicilya ve İtalya", "paragraphs": [
-        "Sekizinci Ordu Ocak 1943'te Trablusgarp'a ulaştı, martta Mihver kuvvetlerini güney Tunus'taki Mareth Hattı'ndan çıkardı ve Cezayir'den ilerleyen Müttefik kuvvetleriyle birleşti; Tunus'taki Mihver orduları mayısta teslim oldu. Temmuzda Montgomery'nin ordusu, General George Patton'ın Yedinci Ordusu ile birlikte Sicilya'ya çıktı. İki komutan sert rakiplere dönüştü ve Messina'ya önce Patton ulaştı. Eylülde Sekizinci Ordu İtalya anakarasına geçti ve sonbaharın çamuru ve yağmuru altında doğu kıyısı boyunca ağır ağır kuzeye ilerledi.",
-        "1943 sonunda Fransa'nın işgali için 21. Ordular Grubu'na komuta etmek üzere İngiltere'ye çağrıldı. Müttefik Başkomutanı General Dwight D. Eisenhower ile birlikte çalışarak ilk plandakinden daha geniş ve daha güçlü bir çıkarmada ısrar etti: Denizden beş, havadan üç tümen.",
-        "O sırada Montgomery tanınmış bir kamu figürüne dönüşmüştü ve şöhretini özenle besliyordu. Ayrıntılı biçimde hazırlanmış, yoğun topçu ateşiyle desteklenen “düzenli” planlı muharebeler yapar, ordusunun hazır olduğuna kanaat getirmeden saldırmazdı. Cepheye yakın küçük bir taktik karargâhta bir karavanda yaşar, karavanın duvarında Rommel'in bir fotoğrafını tutar ve erken yatardı. Askerlerinin onu görmesine özen gösterirdi: Cip üzerine çıkıp onlarla teklifsizce konuşur, kendisi içmediği hâlde sigara dağıtırdı; 1944 başında moralleri yükseltmek için İngiltere'nin dört bir yanında birlikleri ve fabrikaları dolaştı. Askerler hayatlarını boşa harcamadığı için ona güvenirdi; pek çok amiri ve müttefiki ise kendini beğenmişliğine katlanamıyordu."
-      ]},
-      {"heading": "D-Günü ve Caen muharebesi", "paragraphs": [
-        "6 Haziran 1944'te Montgomery Normandiya'daki bütün Müttefik kara kuvvetlerine komuta ediyordu. Çıkarmalar başarılı oldu, ama ilk gün almayı umduğu Caen haftalarca direndi. İngiliz ve Kanada saldırıları yavaş ve ağır kayıplarla ilerledi: Haziran sonunda Epsom; temmuz başında ağır bombardıman uçaklarının kentin büyük bölümünü yıkıp pek çok sakinini öldürdüğü Charnwood; ve 18–20 Temmuz'da 400 kadar tanka mal olan Goodwood.",
-        "Yine de bu muharebeler Alman zırhlı tümenlerinin çoğunu İngiliz cephesine çekti ve 25 Temmuz'da Amerikalılar batıda Cobra Harekâtı'yla cepheyi yardı. Ağustos sonuna gelindiğinde Normandiya'daki Alman orduları Falaise cebinde darmadağın olmuştu. Montgomery en başından beri tam olarak bunu planladığında hep ısrar etti. O dönemde Müttefiklerin kıdemli hava komutanlarının da aralarında bulunduğu eleştirmenleri ise onun Caen yakınlarında bir yarma vaat ettiğini ve tarihi yeniden yazdığını söyledi. Tartışma o günden beri sürüyor.",
-        "1 Eylül'de, önceden planlandığı gibi, Eisenhower kara muharebesinin doğrudan komutasını üstlendi ve Montgomery mareşalliğe yükseltildi. Montgomery, Müttefiklerin bütün güçlerini kuzeyde, Ruhr'a ve Berlin'e doğru, kendi komutasında tek bir güçlü darbeye yöneltmesini savundu; Eisenhower ise geniş bir cephede ilerlemeyi tercih etti."
-      ]},
-      {"heading": "Arnhem ve Scheldt", "paragraphs": [
-        "Birlikleri 3 Eylül'de Brüksel'i kurtardı, ertesi gün de büyük Anvers limanını hasarsız ele geçirdi. Ama Anvers'e Scheldt nehrinin ağzı boyunca uzanan yollar Almanların elinde kaldı ve liman kullanılamadı. Montgomery bunun yerine 17 Eylül'de Market Garden Harekâtı'nı başlattı: Hava indirme birlikleri Hollanda'da, Arnhem'deki Ren köprüsüyle biten bir köprüler zincirini ele geçirecek, böylece tankları Ren'i geçip Almanya'nın sınır savunmasının yanından dolaşacaktı.",
-        "Plan, Alman zırhlı birliklerinin Arnhem yakınlarında toparlandığına ilişkin uyarıları hiçe saydı. İngiliz 1. Hava İndirme Tümeni köprünün kuzey ucunu birkaç gün elde tuttu ama kuşatıldı; Ren'in kuzeyinde savaşan yaklaşık 10.000 İngiliz ve Polonyalı paraşütçüden ancak 2.400 kadarı geri getirilebildi. Montgomery harekâtı büyük ölçüde başarılı saydı ve bir hata olduğunu hiçbir zaman kabul etmedi. Scheldt'in temizlenmesi Birinci Kanada Ordusu'nun kasıma kadar sürdü ve ilk gemiler Anvers'e ancak 28 Kasım'da ulaştı."
-      ]},
-      {"heading": "Ardenler ve basın toplantısı", "paragraphs": [
-        "Almanlar 16 Aralık'ta Ardenler'de saldırınca Eisenhower, çıkıntının kuzey yanındaki Amerikan Birinci ve Dokuzuncu Ordularının geçici komutasını Montgomery'ye verdi. Montgomery savunmayı soğukkanlılıkla ve iyi bir biçimde yeniden düzenledi. Ama kara muharebesinin genel komutasını yeniden talep etti; Eisenhower da Müttefik genelkurmay başkanlarına ikisinden birinin gitmesi gerektiğini bildirmeye hazırlandı. Montgomery'nin kurmay başkanı General Francis de Guingand onu zamanında özür dilemeye ikna etti.",
-        "7 Ocak 1945'te Montgomery bir basın toplantısı düzenledi. Amerikan askerlerini övdü, ama muharebeyi durumu kurtarmak için kendisi devreye girmiş gibi anlattı ve onu yönettiği en ilginç ve en çetrefil muharebelerden biri diye niteledi. Başta Omar Bradley ve Patton olmak üzere Amerikalı komutanlar öfkeden kudurdu; Alman radyosu da aradaki gediği derinleştirmek için sözlerinin çarpıtılmış bir versiyonunu yayımladı. 18 Ocak'ta Churchill Avam Kamarası'nda Ardenler'in neredeyse tümüyle bir Amerikan muharebesi olduğunu söyledi. Montgomery anılarında o basın toplantısını hiç yapmaması gerektiğini kabul etti."
-      ]},
-      {"heading": "Zafer ve sonrası", "paragraphs": [
-        "Mart 1945'te orduları Churchill'in gözleri önünde Plunder Harekâtı'yla Ren'i geçti. Nisanda kuzey Almanya'ya girdiler ve 2 Mayıs'ta birlikleri Kızıl Ordu'dan hemen önce Wismar'da Baltık kıyısına ulaşarak onun Danimarka'ya giden yolunu kesti. 4 Mayıs'ta Hamburg'un güneyindeki Lüneburg Fundalığı'nda kurulan bir çadırda Amiral Hans-Georg von Friedeburg, Hollanda, kuzeybatı Almanya ve Danimarka'daki bütün Alman kuvvetlerinin ertesi sabahtan geçerli teslimiyetini onun önünde imzaladı.",
-        "Savaştan sonra Montgomery Almanya'daki İngiliz işgal bölgesini yönetti, Alamein Vikontu unvanını aldı ve önce İmparatorluk Genelkurmay Başkanı, ardından 1958'e kadar NATO'nun Avrupa'daki kuvvetlerinin komutan yardımcısı olarak görev yaptı. Aynı yıl yayımlanan Anılar'ı, içerdiği eleştirilerle Eisenhower'ı ve başkalarını kırdı. 24 Mart 1976'da Hampshire'daki evinde 88 yaşında öldü."
-      ]}
+      {
+        "heading": "Bir piskoposun oğlu",
+        "paragraphs": [
+          "Bernard Law Montgomery 17 Kasım 1887'de Londra'nın Kennington semtinde, Anglikan din adamı Henry Montgomery'nin dokuz çocuğunun dördüncüsü olarak doğdu. Babası 1889'da Tazmanya piskoposu oldu ve Bernard çocukluğunun büyük bölümünü Hobart'ta geçirdi. Annesi Maud soğuk ve sert bir kadındı, çocuklarını döverdi; Montgomery asi, yalnız ve kendi ayakları üzerinde durmaya kararlı bir çocuk olarak büyüdü. Londra'daki St Paul's Okulu'nda, 1907'den itibaren de Sandhurst Kraliyet Askerî Koleji'nde okudu; Sandhurst'te bir kavga sırasında başka bir öğrencinin gömleğinin eteğini ateşe verdiği için neredeyse okuldan atılıyordu. 1908'de Kraliyet Warwickshire Alayı'na katıldı ve Hindistan'da görev yaptı.",
+          "13 Ekim 1914'te kuzey Fransa'daki Méteren köyü yakınlarında bir hücumu yönetirken bir Alman keskin nişancının kurşunu sağ akciğerini deldi. Ona yardıma koşan bir asker vurularak üzerine düştü; Montgomery bu kez dizinden vuruldu ve ateş altında saatlerce yerde yattı. Öylesine ağır yaralanmıştı ki onun için bir mezar kazıldı. Hayatta kaldı, Üstün Hizmet Nişanı'nı (DSO) aldı ve savaşın geri kalanını kurmay subay olarak geçirdi. Batı Cephesi'ndeki kıyım onu muharebelerin dikkatle planlanması, askerlerin iyi eğitilip kendilerinden ne istendiğini bilmesi ve insan hayatının boşa harcanmaması gerektiğine inandırdı."
+        ]
+      },
+      {
+        "heading": "İki savaş arasında",
+        "paragraphs": [
+          "1920'lerde ve 1930'larda Montgomery, Camberley ve Quetta kurmay kolejlerinde eğitmen olarak ve titiz, alışılmadık bir komutan olarak adını duyurdu. 1921'de İrlanda Bağımsızlık Savaşı sırasında İrlanda'da görev yapmıştı. 1927'de iki oğlu olan dul bir kadın, Betty Carver ile evlendi; oğulları David 1928'de doğdu. Evlilik onu hiç olmadığı kadar mutlu ve yumuşak biri yaptı. 1937'de Betty bir böcek ısırığının yol açtığı kan zehirlenmesinden öldü. Montgomery yıkıldı ve kendini işine daha da büyük bir hırsla verdi.",
+          "1938–1939'da İngiliz yönetimine ve Yahudi göçüne karşı başlayan Arap ayaklanması sırasında Filistin'de bir tümene komuta etti ve ayaklanmanın bastırılmasında sert bir tutum izledi. Savaş 1939'da başladığında Fransa'daki İngiliz Seferî Kuvvetleri'nde 3. Tümen'in komutası ona verildi."
+        ]
+      },
+      {
+        "heading": "Dunkirk ve uzun bekleyiş",
+        "paragraphs": [
+          "Mayıs 1940'ta tümeni, Dunkirk'e doğru yapılan geri çekilmeye katıldı. Montgomery çekilmeyi soğukkanlılık ve ustalıkla yönetti; Belçika ordusunun çöküşüyle açılan bir gediği kapatmak için tümenini gece cephenin gerisinden kaydırdı. Ay sonunda kolordu komutanı General Alan Brooke tahliye için II. Kolordu'nun komutasını ona devretti. Brooke onun hamisi ve koruyucusu oldu.",
+          "Sonraki iki yıl boyunca güney İngiltere'de, olası bir Alman çıkarmasına karşı hazırlanan birliklere komuta etti. Birliklerini sıkı bir eğitimden geçirdi, kurmay subaylarını arazi koşularına gönderdi, yetersiz bulduklarını görevden aldı ve tuhaflıklarıyla ün saldı: İçki de sigara da içmezdi ve konuşmaları sırasında kimsenin öksürmesine izin vermezdi. Pek çok kişi ona katlanamıyordu; ama mesleki yeteneğinden kuşku duyan azdı."
+        ]
+      },
+      {
+        "heading": "Sekizinci Ordu ve El Alamein",
+        "paragraphs": [
+          "Ağustos 1942'de Churchill, General Claude Auchinleck'i Orta Doğu'daki komutasından aldı. Sekizinci Ordu'nun başına seçilen General William Gott uçağı düşürülünce hayatını kaybetti ve onun yerine Montgomery gönderildi. 13 Ağustos'ta, kendisine emredilenden iki gün önce komutayı devraldı. Subaylarına artık geri çekilme olmayacağını söyledi, geri çekilmeye ilişkin bütün planların yakılmasını emretti ve niyetlerini anlatmak için birliklerini tek tek dolaştı. Birkaç gün içinde yorgun ve yenilgiye alışmış bir ordunun havası değişmeye başladı.",
+          "Ağustos sonunda Rommel Alam Halfa'da saldırdı ve geri püskürtüldü; bu savunma muharebesinde Montgomery'nin kendi düzenlemelerinin yanı sıra Auchinleck'in mevzileri ve çözülen Alman telsiz mesajlarından elde edilen istihbarat da kullanıldı. Montgomery ardından, ordusu hazır olana kadar Churchill'in erken bir taarruz için yaptığı baskıya direndi. İkinci El Alamein Muharebesi 23 Ekim gecesi 900 kadar topun açtığı yaylım ateşiyle başladı. On gün boyunca piyade ve tanklar, Montgomery'nin “it dalaşı” dediği çarpışmalarda derin mayın tarlalarını aşarak ilerlemeye çalıştı. 2 Kasım'da Supercharge Harekâtı Mihver hattını yardı ve 4 Kasım'da Rommel geri çekilmeye başladı.",
+          "Sekizinci Ordu ölü, yaralı ve kayıp olarak yaklaşık 13.500 kişi kaybetti; çoğu İtalyan yaklaşık 30.000 Mihver askeri esir alındı. Müttefiklerin Kuzey Afrika çıkarmasından birkaç gün, Sovyetlerin Stalingrad'daki kuşatmasından iki hafta önce gelen El Alamein, İngiltere'nin karada Almanlara karşı kazandığı ilk büyük zaferdi; ülkenin dört bir yanında kilise çanları çalındı. Eleştirmenler takibin yavaş olduğunu ve Rommel'in ordusunun büyük kısmının kaçtığını belirtti."
+        ]
+      },
+      {
+        "heading": "Tunus, Sicilya ve İtalya",
+        "paragraphs": [
+          "Sekizinci Ordu Ocak 1943'te Trablusgarp'a ulaştı, martta Mihver kuvvetlerini güney Tunus'taki Mareth Hattı'ndan çıkardı ve Cezayir'den ilerleyen Müttefik kuvvetleriyle birleşti; Tunus'taki Mihver orduları mayısta teslim oldu. Temmuzda Montgomery'nin ordusu, General George Patton'ın Yedinci Ordusu ile birlikte Sicilya'ya çıktı. İki komutan sert rakiplere dönüştü ve Messina'ya önce Patton ulaştı. Eylülde Sekizinci Ordu İtalya anakarasına geçti ve sonbaharın çamuru ve yağmuru altında doğu kıyısı boyunca ağır ağır kuzeye ilerledi.",
+          "1943 sonunda Fransa'nın işgali için 21. Ordular Grubu'na komuta etmek üzere İngiltere'ye çağrıldı. Müttefik Başkomutanı General Dwight D. Eisenhower ile birlikte çalışarak ilk plandakinden daha geniş ve daha güçlü bir çıkarmada ısrar etti: Denizden beş, havadan üç tümen.",
+          "O sırada Montgomery tanınmış bir kamu figürüne dönüşmüştü ve şöhretini özenle besliyordu. Ayrıntılı biçimde hazırlanmış, yoğun topçu ateşiyle desteklenen “düzenli” planlı muharebeler yapar, ordusunun hazır olduğuna kanaat getirmeden saldırmazdı. Cepheye yakın küçük bir taktik karargâhta bir karavanda yaşar, karavanın duvarında Rommel'in bir fotoğrafını tutar ve erken yatardı. Askerlerinin onu görmesine özen gösterirdi: Cip üzerine çıkıp onlarla teklifsizce konuşur, kendisi içmediği hâlde sigara dağıtırdı; 1944 başında moralleri yükseltmek için İngiltere'nin dört bir yanında birlikleri ve fabrikaları dolaştı. Askerler hayatlarını boşa harcamadığı için ona güvenirdi; pek çok amiri ve müttefiki ise kendini beğenmişliğine katlanamıyordu."
+        ]
+      },
+      {
+        "heading": "D-Günü ve Caen muharebesi",
+        "paragraphs": [
+          "6 Haziran 1944'te Montgomery Normandiya'daki bütün Müttefik kara kuvvetlerine komuta ediyordu. Çıkarmalar başarılı oldu, ama ilk gün almayı umduğu Caen haftalarca direndi. İngiliz ve Kanada saldırıları yavaş ve ağır kayıplarla ilerledi: Haziran sonunda Epsom; temmuz başında ağır bombardıman uçaklarının kentin büyük bölümünü yıkıp pek çok sakinini öldürdüğü Charnwood; ve 18–20 Temmuz'da 400 kadar tanka mal olan Goodwood.",
+          "Yine de bu muharebeler Alman zırhlı tümenlerinin çoğunu İngiliz cephesine çekti ve 25 Temmuz'da Amerikalılar batıda Cobra Harekâtı'yla cepheyi yardı. Ağustos sonuna gelindiğinde Normandiya'daki Alman orduları Falaise cebinde darmadağın olmuştu. Montgomery en başından beri tam olarak bunu planladığında hep ısrar etti. O dönemde Müttefiklerin kıdemli hava komutanlarının da aralarında bulunduğu eleştirmenleri ise onun Caen yakınlarında bir yarma vaat ettiğini ve tarihi yeniden yazdığını söyledi. Tartışma o günden beri sürüyor.",
+          "1 Eylül'de, önceden planlandığı gibi, Eisenhower kara muharebesinin doğrudan komutasını üstlendi ve Montgomery mareşalliğe yükseltildi. Montgomery, Müttefiklerin bütün güçlerini kuzeyde, Ruhr'a ve Berlin'e doğru, kendi komutasında tek bir güçlü darbeye yöneltmesini savundu; Eisenhower ise geniş bir cephede ilerlemeyi tercih etti."
+        ]
+      },
+      {
+        "heading": "Arnhem ve Scheldt",
+        "paragraphs": [
+          "Birlikleri 3 Eylül'de Brüksel'i kurtardı, ertesi gün de büyük Anvers limanını hasarsız ele geçirdi. Ama Anvers'e Scheldt nehrinin ağzı boyunca uzanan yollar Almanların elinde kaldı ve liman kullanılamadı. Montgomery bunun yerine 17 Eylül'de Market Garden Harekâtı'nı başlattı: Hava indirme birlikleri Hollanda'da, Arnhem'deki Ren köprüsüyle biten bir köprüler zincirini ele geçirecek, böylece tankları Ren'i geçip Almanya'nın sınır savunmasının yanından dolaşacaktı.",
+          "Plan, Alman zırhlı birliklerinin Arnhem yakınlarında toparlandığına ilişkin uyarıları hiçe saydı. İngiliz 1. Hava İndirme Tümeni köprünün kuzey ucunu birkaç gün elde tuttu ama kuşatıldı; Ren'in kuzeyinde savaşan yaklaşık 10.000 İngiliz ve Polonyalı paraşütçüden ancak 2.400 kadarı geri getirilebildi. Montgomery harekâtı büyük ölçüde başarılı saydı ve bir hata olduğunu hiçbir zaman kabul etmedi. Scheldt'in temizlenmesi Birinci Kanada Ordusu'nun kasıma kadar sürdü ve ilk gemiler Anvers'e ancak 28 Kasım'da ulaştı."
+        ]
+      },
+      {
+        "heading": "Ardenler ve basın toplantısı",
+        "paragraphs": [
+          "Almanlar 16 Aralık'ta Ardenler'de saldırınca Eisenhower, çıkıntının kuzey yanındaki Amerikan Birinci ve Dokuzuncu Ordularının geçici komutasını Montgomery'ye verdi. Montgomery savunmayı soğukkanlılıkla ve iyi bir biçimde yeniden düzenledi. Ama kara muharebesinin genel komutasını yeniden talep etti; Eisenhower da Müttefik genelkurmay başkanlarına ikisinden birinin gitmesi gerektiğini bildirmeye hazırlandı. Montgomery'nin kurmay başkanı General Francis de Guingand onu zamanında özür dilemeye ikna etti.",
+          "7 Ocak 1945'te Montgomery bir basın toplantısı düzenledi. Amerikan askerlerini övdü, ama muharebeyi durumu kurtarmak için kendisi devreye girmiş gibi anlattı ve onu yönettiği en ilginç ve en çetrefil muharebelerden biri diye niteledi. Başta Omar Bradley ve Patton olmak üzere Amerikalı komutanlar öfkeden kudurdu; Alman radyosu da aradaki gediği derinleştirmek için sözlerinin çarpıtılmış bir versiyonunu yayımladı. 18 Ocak'ta Churchill Avam Kamarası'nda Ardenler'in neredeyse tümüyle bir Amerikan muharebesi olduğunu söyledi. Montgomery anılarında o basın toplantısını hiç yapmaması gerektiğini kabul etti."
+        ]
+      },
+      {
+        "heading": "Zafer ve sonrası",
+        "paragraphs": [
+          "Mart 1945'te orduları Churchill'in gözleri önünde Plunder Harekâtı'yla Ren'i geçti. Nisanda kuzey Almanya'ya girdiler ve 2 Mayıs'ta birlikleri Kızıl Ordu'dan hemen önce Wismar'da Baltık kıyısına ulaşarak onun Danimarka'ya giden yolunu kesti. 4 Mayıs'ta Hamburg'un güneyindeki Lüneburg Fundalığı'nda kurulan bir çadırda Amiral Hans-Georg von Friedeburg, Hollanda, kuzeybatı Almanya ve Danimarka'daki bütün Alman kuvvetlerinin ertesi sabahtan geçerli teslimiyetini onun önünde imzaladı.",
+          "Savaştan sonra Montgomery Almanya'daki İngiliz işgal bölgesini yönetti, Alamein Vikontu unvanını aldı ve önce İmparatorluk Genelkurmay Başkanı, ardından 1958'e kadar NATO'nun Avrupa'daki kuvvetlerinin komutan yardımcısı olarak görev yaptı. Aynı yıl yayımlanan Anılar'ı, içerdiği eleştirilerle Eisenhower'ı ve başkalarını kırdı. 24 Mart 1976'da Hampshire'daki evinde 88 yaşında öldü."
+        ]
+      }
     ],
     "war": [
-      {"date": "1940-05", "month": "1940-05", "text": "3. Tümeni Dunkirk'e doğru geri çekilir; ay sonunda tahliye için II. Kolordu'nun komutasını devralır."},
-      {"date": "1942-08-13", "month": "1942-08", "text": "Mısır'da, kendisine emredilenden iki gün önce Sekizinci Ordu'nun komutasını devralır."},
-      {"date": "1942-08-30", "month": "1942-08", "text": "Rommel Alam Halfa'da saldırır (30 Ağustos – 5 Eylül) ve geri püskürtülür."},
-      {"date": "1942-10-23", "month": "1942-10", "text": "İkinci El Alamein Muharebesi 900 kadar topun açtığı yaylım ateşiyle başlar."},
-      {"date": "1942-11-04", "month": "1942-11", "text": "Supercharge Harekâtı Mihver hattını yardıktan sonra Rommel El Alamein'den geri çekilmeye başlar."},
-      {"date": "1943-07-10", "month": "1943-07", "text": "Sekizinci Ordu Sicilya'nın güneydoğusuna çıkar."},
-      {"date": "1943-09-03", "month": "1943-09", "text": "Sekizinci Ordu Messina Boğazı'nı geçerek İtalya anakarasına çıkar."},
-      {"date": "1944-06-06", "month": "1944-06", "text": "D-Günü: Normandiya Çıkarması'nda bütün Müttefik kara kuvvetlerine komuta eder."},
-      {"date": "1944-07-18", "month": "1944-07", "text": "Caen'ın doğusunda Goodwood Harekâtı'nı başlatır."},
-      {"date": "1944-09-01", "month": "1944-09", "text": "Eisenhower kara muharebesinin komutasını üstlenir; Montgomery mareşalliğe yükseltilir."},
-      {"date": "1944-09-17", "month": "1944-09", "text": "Market Garden Harekâtı'nı başlatır; harekât Arnhem'de başarısız olur."},
-      {"date": "1944-12-20", "month": "1944-12", "text": "Ardenler çıkıntısının kuzey yanındaki Amerikan ordularının komutası kendisine verilir."},
-      {"date": "1945-01-07", "month": "1945-01", "text": "Ardenler Muharebesi üzerine düzenlediği basın toplantısı Amerikalı komutanları öfkelendirir."},
-      {"date": "1945-03-23", "month": "1945-03", "text": "21. Ordular Grubu Plunder Harekâtı'yla Ren'i geçmeye başlar."},
-      {"date": "1945-05-04", "month": "1945-05", "text": "Lüneburg Fundalığı'nda Hollanda, kuzeybatı Almanya ve Danimarka'daki Alman kuvvetlerinin teslimiyetini kabul eder."}
+      {
+        "date": "1940-05",
+        "month": "1940-05",
+        "text": "3. Tümeni Dunkirk'e doğru geri çekilir; ay sonunda tahliye için II. Kolordu'nun komutasını devralır."
+      },
+      {
+        "date": "1942-08-13",
+        "month": "1942-08",
+        "text": "Mısır'da, kendisine emredilenden iki gün önce Sekizinci Ordu'nun komutasını devralır."
+      },
+      {
+        "date": "1942-08-30",
+        "month": "1942-08",
+        "text": "Rommel Alam Halfa'da saldırır (30 Ağustos – 5 Eylül) ve geri püskürtülür."
+      },
+      {
+        "date": "1942-10-23",
+        "month": "1942-10",
+        "text": "İkinci El Alamein Muharebesi 900 kadar topun açtığı yaylım ateşiyle başlar."
+      },
+      {
+        "date": "1942-11-04",
+        "month": "1942-11",
+        "text": "Supercharge Harekâtı Mihver hattını yardıktan sonra Rommel El Alamein'den geri çekilmeye başlar."
+      },
+      {
+        "date": "1943-07-10",
+        "month": "1943-07",
+        "text": "Sekizinci Ordu Sicilya'nın güneydoğusuna çıkar."
+      },
+      {
+        "date": "1943-09-03",
+        "month": "1943-09",
+        "text": "Sekizinci Ordu Messina Boğazı'nı geçerek İtalya anakarasına çıkar."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "D-Günü: Normandiya Çıkarması'nda bütün Müttefik kara kuvvetlerine komuta eder."
+      },
+      {
+        "date": "1944-07-18",
+        "month": "1944-07",
+        "text": "Caen'ın doğusunda Goodwood Harekâtı'nı başlatır."
+      },
+      {
+        "date": "1944-09-01",
+        "month": "1944-09",
+        "text": "Eisenhower kara muharebesinin komutasını üstlenir; Montgomery mareşalliğe yükseltilir."
+      },
+      {
+        "date": "1944-09-17",
+        "month": "1944-09",
+        "text": "Market Garden Harekâtı'nı başlatır; harekât Arnhem'de başarısız olur."
+      },
+      {
+        "date": "1944-12-20",
+        "month": "1944-12",
+        "text": "Ardenler çıkıntısının kuzey yanındaki Amerikan ordularının komutası kendisine verilir."
+      },
+      {
+        "date": "1945-01-07",
+        "month": "1945-01",
+        "text": "Ardenler Muharebesi üzerine düzenlediği basın toplantısı Amerikalı komutanları öfkelendirir."
+      },
+      {
+        "date": "1945-03-23",
+        "month": "1945-03",
+        "text": "21. Ordular Grubu Plunder Harekâtı'yla Ren'i geçmeye başlar."
+      },
+      {
+        "date": "1945-05-04",
+        "month": "1945-05",
+        "text": "Lüneburg Fundalığı'nda Hollanda, kuzeybatı Almanya ve Danimarka'daki Alman kuvvetlerinin teslimiyetini kabul eder."
+      }
     ],
     "quotes": [
-      {"text": "Burada durup savaşacağız; artık geri çekilme olmayacak.", "original": "Here we will stand and fight; there will be no further withdrawal.", "date": "1942-08-13", "context": "Çöldeki komutayı devraldığı gün Sekizinci Ordu karargâhının subaylarına yaptığı ilk konuşma.", "sourceIds": ["montgomery-01", "montgomery-02"]},
-      {"text": "Şimdi başlamak üzere olan muharebe tarihin belirleyici muharebelerinden biri olacaktır. Savaşın dönüm noktası olacaktır.", "original": "The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.", "date": "1942-10-23", "context": "İkinci El Alamein Muharebesi'nden önce Sekizinci Ordu'nun bütün askerlerine okunan “Ordu Komutanından Kişisel Mesaj”.", "sourceIds": ["montgomery-09", "montgomery-01"]},
-      {"text": "Market Garden'ın pişmanlık duymayan savunucusu olmayı sürdürüyorum.", "original": "I remain Market Garden's unrepentant advocate.", "date": "1958", "context": "Anılar'ında Arnhem harekâtına dönüp bakarken; başarısızlığı esas olarak destek ve kaynak eksikliğine bağladı.", "sourceIds": ["montgomery-01"]}
+      {
+        "text": "Burada durup savaşacağız; artık geri çekilme olmayacak.",
+        "original": "Here we will stand and fight; there will be no further withdrawal.",
+        "date": "1942-08-13",
+        "context": "Çöldeki komutayı devraldığı gün Sekizinci Ordu karargâhının subaylarına yaptığı ilk konuşma.",
+        "sourceIds": [
+          "montgomery-01",
+          "montgomery-02"
+        ]
+      },
+      {
+        "text": "Şimdi başlamak üzere olan muharebe tarihin belirleyici muharebelerinden biri olacaktır. Savaşın dönüm noktası olacaktır.",
+        "original": "The battle which is now about to begin will be one of the decisive battles of history. It will be the turning point of the war.",
+        "date": "1942-10-23",
+        "context": "İkinci El Alamein Muharebesi'nden önce Sekizinci Ordu'nun bütün askerlerine okunan “Ordu Komutanından Kişisel Mesaj”.",
+        "sourceIds": [
+          "montgomery-09",
+          "montgomery-01"
+        ]
+      },
+      {
+        "text": "Market Garden'ın pişmanlık duymayan savunucusu olmayı sürdürüyorum.",
+        "original": "I remain Market Garden's unrepentant advocate.",
+        "date": "1958",
+        "context": "Anılar'ında Arnhem harekâtına dönüp bakarken; başarısızlığı esas olarak destek ve kaynak eksikliğine bağladı.",
+        "sourceIds": [
+          "montgomery-01"
+        ]
+      }
     ],
     "debates": [
-      {"question": "Montgomery'nin Normandiya “ana planı” gerçekten var mıydı?", "positions": [
-        "Montgomery ve daha sonra biyografi yazarı Nigel Hamilton, planının en başından beri Alman zırhlı birliklerini Caen çevresindeki İngiliz ve Kanada cephesine çekmek ve böylece Amerikalıların batıda yarma yapmasını sağlamak olduğunu, olanların da tam olarak bu olduğunu savundu.",
-        "O dönemde Müttefik hava komutanları Arthur Tedder ve Arthur Coningham'dan Carlo D'Este ve Max Hastings gibi tarihçilere kadar eleştirmenler ise onun Caen'ı D-Günü'nde almayı beklediğine ve özellikle Goodwood'dan önce Falaise'e doğru bir yarmadan söz ettiğine dikkat çeker. Onlara göre “plan” kısmen olaylardan sonra yeniden kurgulanmıştır. Stephen Hart ise orta bir görüşü savunur: Montgomery'nin temkinli yöntemleri İngiltere'nin piyade sıkıntısına akılcı bir cevaptı, ama her şeyi önceden gördüğü iddiası abartılıydı."
-      ]},
-      {"question": "El Alamein zaferinde asıl pay kimin?", "positions": [
-        "Montgomery'nin hayranlarına göre El Alamein onun zaferiydi: Yenilmiş bir ordunun moralini yeniden yükseltti, açık bir plan yaptı ve muharebenin bunalım anlarında soğukkanlılığını korudu.",
-        "Correlli Barnett ve başka eleştirmenler ise Auchinleck'in Rommel'i Temmuz 1942'deki Birinci El Alamein Muharebesi'nde zaten durdurduğunu ve Montgomery'nin onun mevzilerini ve planlarını devraldığını öne sürer. Başkaları da ekim ayına gelindiğinde Sekizinci Ordu'nun Rommel'den çok daha fazla askere, tanka ve topa sahip olduğunu, çözülen Alman mesajlarının düşmanın niyetlerini ortaya koyduğunu ve Mihver'in Akdeniz üzerindeki ikmal hatlarının çökmekte olduğunu vurgular."
-      ]},
-      {"question": "Market Garden göze alınmaya değer bir kumar mıydı?", "positions": [
-        "Montgomery harekâtın “pişmanlık duymayan savunucusu” olarak kaldı. Cesur bir darbenin savaşı 1944'te bitirebileceğini ve harekâtın yeterli destek ve kaynak verilmediği için başarısız olduğunu savundu.",
-        "Tarihçilerin çoğu ise bunu ciddi bir hata sayar: Her şey tek bir yola bağlıydı, Arnhem yakınlarındaki Alman zırhlı birliklerine ilişkin istihbarat önemsenmedi, hava indirme birlikleri köprüden çok uzağa indirildi ve harekât, Müttefiklerin şiddetle ihtiyaç duyduğu Anvers limanının açılması için gereken çabayı başka yöne çekti."
-      ]}
+      {
+        "question": "Montgomery'nin Normandiya “ana planı” gerçekten var mıydı?",
+        "positions": [
+          "Montgomery ve daha sonra biyografi yazarı Nigel Hamilton, planının en başından beri Alman zırhlı birliklerini Caen çevresindeki İngiliz ve Kanada cephesine çekmek ve böylece Amerikalıların batıda yarma yapmasını sağlamak olduğunu, olanların da tam olarak bu olduğunu savundu.",
+          "O dönemde Müttefik hava komutanları Arthur Tedder ve Arthur Coningham'dan Carlo D'Este ve Max Hastings gibi tarihçilere kadar eleştirmenler ise onun Caen'ı D-Günü'nde almayı beklediğine ve özellikle Goodwood'dan önce Falaise'e doğru bir yarmadan söz ettiğine dikkat çeker. Onlara göre “plan” kısmen olaylardan sonra yeniden kurgulanmıştır. Stephen Hart ise orta bir görüşü savunur: Montgomery'nin temkinli yöntemleri İngiltere'nin piyade sıkıntısına akılcı bir cevaptı, ama her şeyi önceden gördüğü iddiası abartılıydı."
+        ]
+      },
+      {
+        "question": "El Alamein zaferinde asıl pay kimin?",
+        "positions": [
+          "Montgomery'nin hayranlarına göre El Alamein onun zaferiydi: Yenilmiş bir ordunun moralini yeniden yükseltti, açık bir plan yaptı ve muharebenin bunalım anlarında soğukkanlılığını korudu.",
+          "Correlli Barnett ve başka eleştirmenler ise Auchinleck'in Rommel'i Temmuz 1942'deki Birinci El Alamein Muharebesi'nde zaten durdurduğunu ve Montgomery'nin onun mevzilerini ve planlarını devraldığını öne sürer. Başkaları da ekim ayına gelindiğinde Sekizinci Ordu'nun Rommel'den çok daha fazla askere, tanka ve topa sahip olduğunu, çözülen Alman mesajlarının düşmanın niyetlerini ortaya koyduğunu ve Mihver'in Akdeniz üzerindeki ikmal hatlarının çökmekte olduğunu vurgular."
+        ]
+      },
+      {
+        "question": "Market Garden göze alınmaya değer bir kumar mıydı?",
+        "positions": [
+          "Montgomery harekâtın “pişmanlık duymayan savunucusu” olarak kaldı. Cesur bir darbenin savaşı 1944'te bitirebileceğini ve harekâtın yeterli destek ve kaynak verilmediği için başarısız olduğunu savundu.",
+          "Tarihçilerin çoğu ise bunu ciddi bir hata sayar: Her şey tek bir yola bağlıydı, Arnhem yakınlarındaki Alman zırhlı birliklerine ilişkin istihbarat önemsenmedi, hava indirme birlikleri köprüden çok uzağa indirildi ve harekât, Müttefiklerin şiddetle ihtiyaç duyduğu Anvers limanının açılması için gereken çabayı başka yöne çekti."
+        ]
+      }
     ],
     "historians": [
-      {"historian": "Nigel Hamilton", "work": "Monty (3 vols, 1981–1986)", "point": "Montgomery'yi şahsen tanıyan Hamilton üç ciltlik kapsamlı bir biyografi yazdı. Onu Normandiya stratejisi tutarlı olan ve Amerikalı eleştirmenlerinin kabul ettiğinden daha sık haklı çıkan büyük bir profesyonel asker ve ordu yetiştiricisi olarak sunar; sert geçen bir çocukluğun yaralarının kişiliğini nasıl biçimlendirdiğini de inceler."},
-      {"historian": "Stephen Ashley Hart", "work": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45 (2000)", "point": "Hart, yoğun topçu ve hava desteğine, titiz hazırlığa ve sınırlı hedeflere dayanan temkinli, planlı muharebe yöntemlerinin bir ürkeklik belirtisi değil, İngiltere'nin piyade sıkıntısına ve moralini koruma ihtiyacına akılcı bir cevap olduğunu ve eleştirmenlerin kabul ettiğinden daha iyi sonuç verdiğini savunur."},
-      {"historian": "Max Hastings", "work": "Overlord: D-Day and the Battle for Normandy (1984)", "point": "Hastings, Montgomery'nin kibrini ve Normandiya'nın tam planlandığı gibi gittiği iddiasını eleştirir; ama elindeki İngiliz ordusunun zaaflarını vurgular ve harekâtı sıkı bir biçimde yönettiğini kabul eder."},
-      {"historian": "Correlli Barnett", "work": "The Desert Generals (1960)", "point": "Barnett'in polemik kitabı, çöldeki gidişatı Temmuz 1942'de Montgomery'nin değil Auchinleck'in tersine çevirdiğini ve Montgomery'nin şöhretinin büyük ölçüde selefinin emeğine ve kendisine verilen ezici kaynaklara dayandığını savundu."}
+      {
+        "historian": "Nigel Hamilton",
+        "work": "Monty (3 vols, 1981–1986)",
+        "point": "Montgomery'yi şahsen tanıyan Hamilton üç ciltlik kapsamlı bir biyografi yazdı. Onu Normandiya stratejisi tutarlı olan ve Amerikalı eleştirmenlerinin kabul ettiğinden daha sık haklı çıkan büyük bir profesyonel asker ve ordu yetiştiricisi olarak sunar; sert geçen bir çocukluğun yaralarının kişiliğini nasıl biçimlendirdiğini de inceler."
+      },
+      {
+        "historian": "Stephen Ashley Hart",
+        "work": "Montgomery and “Colossal Cracks”: The 21st Army Group in Northwest Europe, 1944–45 (2000)",
+        "point": "Hart, yoğun topçu ve hava desteğine, titiz hazırlığa ve sınırlı hedeflere dayanan temkinli, planlı muharebe yöntemlerinin bir ürkeklik belirtisi değil, İngiltere'nin piyade sıkıntısına ve moralini koruma ihtiyacına akılcı bir cevap olduğunu ve eleştirmenlerin kabul ettiğinden daha iyi sonuç verdiğini savunur."
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Overlord: D-Day and the Battle for Normandy (1984)",
+        "point": "Hastings, Montgomery'nin kibrini ve Normandiya'nın tam planlandığı gibi gittiği iddiasını eleştirir; ama elindeki İngiliz ordusunun zaaflarını vurgular ve harekâtı sıkı bir biçimde yönettiğini kabul eder."
+      },
+      {
+        "historian": "Correlli Barnett",
+        "work": "The Desert Generals (1960)",
+        "point": "Barnett'in polemik kitabı, çöldeki gidişatı Temmuz 1942'de Montgomery'nin değil Auchinleck'in tersine çevirdiğini ve Montgomery'nin şöhretinin büyük ölçüde selefinin emeğine ve kendisine verilen ezici kaynaklara dayandığını savundu."
+      }
     ],
     "legacy": [
       "İngiltere'de “Monty”, savaşın en tanınmış generali, yorgun bir ulusa karada ilk büyük başarısını kazandıran El Alamein galibi olarak kalmıştır. Heykeli Whitehall'da durur; iki rozetli siyah beresi savaşın en tanıdık imgelerinden biridir.",
