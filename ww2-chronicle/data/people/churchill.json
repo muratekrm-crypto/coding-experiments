@@ -1,0 +1,1526 @@
+{
+  "id": "churchill",
+  "featured": true,
+  "camp": "allies",
+  "born": "1874-11-30",
+  "died": "1965-01-24",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1939-10",
+    "1940-01",
+    "1940-02",
+    "1940-04",
+    "1940-05",
+    "1940-06",
+    "1940-07",
+    "1940-08",
+    "1940-09",
+    "1940-10",
+    "1940-12",
+    "1941-02",
+    "1941-03",
+    "1941-04",
+    "1941-06",
+    "1941-08",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-02",
+    "1942-06",
+    "1942-07",
+    "1942-08",
+    "1942-11",
+    "1943-01",
+    "1943-05",
+    "1943-08",
+    "1943-09",
+    "1943-10",
+    "1943-11",
+    "1943-12",
+    "1944-06",
+    "1944-09",
+    "1944-10",
+    "1944-12",
+    "1945-01",
+    "1945-02",
+    "1945-03",
+    "1945-05",
+    "1945-06",
+    "1945-07",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "churchill-01",
+      "type": "speech",
+      "author": "Winston S. Churchill",
+      "title": "Blood, Toil, Tears and Sweat (House of Commons, 13 May 1940)",
+      "publisher": "International Churchill Society",
+      "year": "1940",
+      "url": "https://winstonchurchill.org/resources/speeches/1940-the-finest-hour/blood-toil-tears-sweat/",
+      "note": "Text of his first speech as Prime Minister; wording of the quoted passages confirmed.",
+      "checked": true
+    },
+    {
+      "id": "churchill-02",
+      "type": "speech",
+      "author": "Winston S. Churchill",
+      "title": "War Situation, House of Commons, 4 June 1940",
+      "publisher": "Hansard, House of Commons Debates, vol. 361",
+      "year": "1940",
+      "url": "https://hansard.parliament.uk/commons/1940-06-04/debates/60ee1caa-abcf-48e5-8c55-c4e587b94de7/WarSituation",
+      "note": "Official record of the Dunkirk statement: 'Wars are not won by evacuations' and 'we shall fight on the beaches … we shall never surrender'.",
+      "checked": true
+    },
+    {
+      "id": "churchill-03",
+      "type": "speech",
+      "author": "Winston S. Churchill",
+      "title": "Their Finest Hour (House of Commons, 18 June 1940)",
+      "publisher": "International Churchill Society",
+      "year": "1940",
+      "url": "https://winstonchurchill.org/resources/speeches/1940-the-finest-hour/their-finest-hour/",
+      "note": "Text of the speech, which he repeated as a BBC broadcast that evening.",
+      "checked": true
+    },
+    {
+      "id": "churchill-04",
+      "type": "speech",
+      "author": "Winston S. Churchill",
+      "title": "War Situation, House of Commons, 18 June 1940",
+      "publisher": "Hansard, House of Commons Debates",
+      "year": "1940",
+      "url": "https://hansard.parliament.uk/Commons/1940-06-18/debates/34c56c70-b324-4525-8f05-37f1895c6596/WarSituation",
+      "note": "Official record; the clause just before 'This was their finest hour' differs slightly from later printed versions.",
+      "checked": true
+    },
+    {
+      "id": "churchill-05",
+      "type": "speech",
+      "author": "Winston S. Churchill",
+      "title": "War Situation, House of Commons, 20 August 1940",
+      "publisher": "Hansard, House of Commons Debates, vol. 364",
+      "year": "1940",
+      "url": "https://hansard.parliament.uk/commons/1940-08-20/debates/ebe6c652-0e92-46d7-978c-7a49003c589e/WarSituation",
+      "note": "Col. 1167: 'Never in the field of human conflict was so much owed by so many to so few.'",
+      "checked": true
+    },
+    {
+      "id": "churchill-06",
+      "type": "archive",
+      "author": "Imperial War Museums",
+      "title": "Winston Churchill's Speech at the Mansion House, 10 November 1942",
+      "publisher": "IWM collections",
+      "year": "1942",
+      "url": "https://www.iwm.org.uk/collections/item/object/1030031903",
+      "note": "Churchill's annotated speech notes; date and occasion of 'the end of the beginning'.",
+      "checked": true
+    },
+    {
+      "id": "churchill-07",
+      "type": "web",
+      "author": "International Churchill Society",
+      "title": "The end of the beginning",
+      "publisher": "International Churchill Society",
+      "year": "",
+      "url": "https://winstonchurchill.org/churchill-central/quote/the-end-of-the-beginning-2/",
+      "note": "The quotation and its occasion, the Lord Mayor's luncheon of 10 November 1942.",
+      "checked": true
+    },
+    {
+      "id": "churchill-08",
+      "type": "article",
+      "author": "Finest Hour",
+      "title": "Bombing Germany Again (Finest Hour 127)",
+      "publisher": "International Churchill Society",
+      "year": "",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-127/education-bombing-germany-again/",
+      "note": "Reproduces the minute of 28 March 1945 as printed in Gilbert's Road to Victory, and Portal's reply of 29 March.",
+      "checked": true
+    },
+    {
+      "id": "churchill-09",
+      "type": "web",
+      "author": "International Churchill Society",
+      "title": "The Iron Curtain",
+      "publisher": "International Churchill Society",
+      "year": "",
+      "url": "https://winstonchurchill.org/the-life-of-churchill/senior-statesman/the-iron-curtain/",
+      "note": "The Fulton speech, 'The Sinews of Peace', 5 March 1946.",
+      "checked": true
+    },
+    {
+      "id": "churchill-10",
+      "type": "article",
+      "author": "The Churchill Project, Hillsdale College",
+      "title": "Winston Churchill and the Etymology of 'Iron Curtain'",
+      "publisher": "Hillsdale College",
+      "year": "",
+      "url": "https://winstonchurchill.hillsdale.edu/iron-curtain-origins/",
+      "note": "Earlier uses of the phrase, including Schwerin von Krosigk's broadcast of 2 May 1945; Churchill used it at least six times before Fulton.",
+      "checked": true
+    },
+    {
+      "id": "churchill-11",
+      "type": "web",
+      "author": "The National Archives (UK)",
+      "title": "Turkey (The Middle East: guide to records)",
+      "publisher": "The National Archives",
+      "year": "",
+      "url": "https://www.nationalarchives.gov.uk/the-middle-east/turkey/",
+      "note": "Britain's seizure in 1914 of the two battleships built for the Ottoman navy; one had been paid for by popular subscription.",
+      "checked": true
+    },
+    {
+      "id": "churchill-12",
+      "type": "article",
+      "author": "",
+      "title": "Goeben, SMS and Breslau, SMS",
+      "publisher": "1914-1918-online: International Encyclopedia of the First World War",
+      "year": "",
+      "url": "https://encyclopedia.1914-1918-online.net/article/goeben-sms-and-breslau-sms/",
+      "note": "The German ships offered to the Ottomans in place of the seized battleships; the Black Sea raid that brought the empire into the war in late October 1914.",
+      "checked": true
+    },
+    {
+      "id": "churchill-13",
+      "type": "article",
+      "author": "Insight Turkey",
+      "title": "Review of Mustafa Aksakal, The Ottoman Road to War in 1914: The Ottoman Empire and the First World War (Cambridge University Press, 2008)",
+      "publisher": "Insight Turkey, vol. 11, no. 4",
+      "year": "2009",
+      "url": "https://www.insightturkey.com/reviews/the-ottoman-road-to-war-in-1914-the-ottoman-empire-and-the-first-world-war",
+      "note": "Summarises Aksakal's argument that Ottoman leaders sought the German alliance, signed on 2 August 1914, as the way out of the dangers facing the empire.",
+      "checked": true
+    },
+    {
+      "id": "churchill-14",
+      "type": "web",
+      "author": "Imperial War Museums",
+      "title": "A Short History of the Dardanelles Campaign",
+      "publisher": "IWM",
+      "year": "",
+      "url": "https://www.iwm.org.uk/history/first-world-war/gallipoli/dardanelles-campaign",
+      "note": "Naval attack from 19 February 1915, the setback of 18 March, evacuation by January 1916, total casualties of more than half a million.",
+      "checked": true
+    },
+    {
+      "id": "churchill-15",
+      "type": "article",
+      "author": "Finest Hour",
+      "title": "The Dardanelles and Gallipoli (Finest Hour 126)",
+      "publisher": "International Churchill Society",
+      "year": "",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-126/the-dardanelles-and-gallipoli/",
+      "note": "Casualty estimates: about 530,000 on both sides, with up to 150,000 dead or missing.",
+      "checked": true
+    },
+    {
+      "id": "churchill-16",
+      "type": "web",
+      "author": "Encyclopaedia Britannica",
+      "title": "Bengal famine of 1943",
+      "publisher": "Britannica",
+      "year": "",
+      "url": "https://www.britannica.com/topic/Bengal-famine-of-1943",
+      "note": "About three million deaths; the famine as an entitlement failure worsened by wartime measures such as the removal of boats and stockpiling.",
+      "checked": true
+    },
+    {
+      "id": "churchill-17",
+      "type": "book",
+      "author": "Benjamin Robert Siegel",
+      "title": "Hungry Nation: Food, Famine, and the Making of Modern India, ch. 1, 'The Bengal Famine and the Nationalist Case for Food'",
+      "publisher": "Cambridge University Press",
+      "year": "2018",
+      "url": "https://www.cambridge.org/core/books/hungry-nation/bengal-famine-and-the-nationalist-case-for-food/104D0A30A414AB32134F3488267AC25A",
+      "note": "The Famine Inquiry Commission's estimate of 1.5 million deaths, against the 3 to 4 million then in circulation.",
+      "checked": true
+    },
+    {
+      "id": "churchill-18",
+      "type": "article",
+      "author": "Tirthankar Roy",
+      "title": "Famines in India: Enduring Lessons",
+      "publisher": "LSE Research Online",
+      "year": "2021",
+      "url": "https://eprints.lse.ac.uk/121040/1/Famines_in_India_Enduring_Lessons.pdf",
+      "note": "An economic historian's account of Indian famines; gives 1.5 to 3 million deaths for Bengal in 1943.",
+      "checked": true
+    },
+    {
+      "id": "churchill-19",
+      "type": "book",
+      "author": "Randolph S. Churchill (vols I–II) and Martin Gilbert (vols III–VIII)",
+      "title": "Winston S. Churchill (the official biography, 8 vols, with companion volumes of documents)",
+      "publisher": "Heinemann",
+      "year": "1966–1988",
+      "url": "",
+      "note": "The documentary foundation for Churchill's life.",
+      "checked": false
+    },
+    {
+      "id": "churchill-20",
+      "type": "book",
+      "author": "Martin Gilbert",
+      "title": "Road to Victory: Winston S. Churchill 1941–1945",
+      "publisher": "Heinemann",
+      "year": "1986",
+      "url": "",
+      "note": "Prints the bombing minutes of 28 March and 1 April 1945; Churchill's 1944 request to Roosevelt for ships to carry grain to India.",
+      "checked": false
+    },
+    {
+      "id": "churchill-21",
+      "type": "book",
+      "author": "Andrew Roberts",
+      "title": "Churchill: Walking with Destiny",
+      "publisher": "Allen Lane",
+      "year": "2018",
+      "url": "",
+      "note": "Standard one-volume life.",
+      "checked": false
+    },
+    {
+      "id": "churchill-22",
+      "type": "book",
+      "author": "Roy Jenkins",
+      "title": "Churchill",
+      "publisher": "Macmillan",
+      "year": "2001",
+      "url": "",
+      "note": "A politician's biography of a politician.",
+      "checked": false
+    },
+    {
+      "id": "churchill-23",
+      "type": "book",
+      "author": "Max Hastings",
+      "title": "Finest Years: Churchill as Warlord 1940–45",
+      "publisher": "HarperPress",
+      "year": "2009",
+      "url": "",
+      "note": "Churchill's conduct of the war.",
+      "checked": false
+    },
+    {
+      "id": "churchill-24",
+      "type": "book",
+      "author": "David Reynolds",
+      "title": "In Command of History: Churchill Fighting and Writing the Second World War",
+      "publisher": "Allen Lane",
+      "year": "2004",
+      "url": "",
+      "note": "How the war memoirs were written.",
+      "checked": false
+    },
+    {
+      "id": "churchill-25",
+      "type": "book",
+      "author": "Richard Toye",
+      "title": "Churchill's Empire: The World That Made Him and the World He Made",
+      "publisher": "Macmillan",
+      "year": "2010",
+      "url": "",
+      "note": "Churchill and the British Empire.",
+      "checked": false
+    },
+    {
+      "id": "churchill-26",
+      "type": "book",
+      "author": "Madhusree Mukerjee",
+      "title": "Churchill's Secret War: The British Empire and the Ravaging of India during World War II",
+      "publisher": "Basic Books",
+      "year": "2010",
+      "url": "",
+      "note": "The case against London's handling of the Bengal famine.",
+      "checked": false
+    },
+    {
+      "id": "churchill-27",
+      "type": "book",
+      "author": "John Charmley",
+      "title": "Churchill: The End of Glory. A Political Biography",
+      "publisher": "Hodder & Stoughton",
+      "year": "1993",
+      "url": "",
+      "note": "Revisionist political biography.",
+      "checked": false
+    },
+    {
+      "id": "churchill-28",
+      "type": "book",
+      "author": "John Lukacs",
+      "title": "Five Days in London, May 1940",
+      "publisher": "Yale University Press",
+      "year": "1999",
+      "url": "",
+      "note": "The War Cabinet debate of 24–28 May 1940.",
+      "checked": false
+    },
+    {
+      "id": "churchill-29",
+      "type": "memoir",
+      "author": "Winston S. Churchill",
+      "title": "The Second World War (6 vols)",
+      "publisher": "Cassell",
+      "year": "1948–1954",
+      "url": "",
+      "note": "Churchill's own memoir-history of the war.",
+      "checked": false
+    },
+    {
+      "id": "churchill-30",
+      "type": "memoir",
+      "author": "Winston S. Churchill",
+      "title": "My Early Life",
+      "publisher": "Thornton Butterworth",
+      "year": "1930",
+      "url": "",
+      "note": "His own account of his youth, Cuba, India, the Sudan and the Boer War.",
+      "checked": false
+    },
+    {
+      "id": "churchill-31",
+      "type": "book",
+      "author": "Amartya Sen",
+      "title": "Poverty and Famines: An Essay on Entitlement and Deprivation",
+      "publisher": "Clarendon Press",
+      "year": "1981",
+      "url": "",
+      "note": "The entitlement explanation of the Bengal famine.",
+      "checked": false
+    },
+    {
+      "id": "churchill-32",
+      "type": "book",
+      "author": "Robin Prior",
+      "title": "Gallipoli: The End of the Myth",
+      "publisher": "Yale University Press",
+      "year": "2009",
+      "url": "",
+      "note": "A critical military history of the campaign.",
+      "checked": false
+    },
+    {
+      "id": "churchill-33",
+      "type": "book",
+      "author": "A. C. Grayling",
+      "title": "Among the Dead Cities",
+      "publisher": "Bloomsbury",
+      "year": "2006",
+      "url": "",
+      "note": "The moral case against area bombing.",
+      "checked": false
+    },
+    {
+      "id": "churchill-34",
+      "type": "memoir",
+      "author": "John Barnes and David Nicholson (eds.)",
+      "title": "The Empire at Bay: The Leo Amery Diaries, 1929–1945",
+      "publisher": "Hutchinson",
+      "year": "1988",
+      "url": "",
+      "note": "Amery's record of Cabinet discussions on India.",
+      "checked": false
+    },
+    {
+      "id": "churchill-35",
+      "type": "web",
+      "author": "Gündem Adana",
+      "title": "Ortaylı: Churchill paramızın üzerine yattı",
+      "publisher": "Gündem Adana",
+      "year": "",
+      "url": "https://www.gundemadana.com/ortayli-churchill-paramizin-uzerine-yatti/",
+      "note": "İlber Ortaylı's criticism of Churchill over the Ottoman battleships seized in 1914, as recorded on the site's Turkey page; not reopened during this research.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Winston Churchill",
+    "fullName": "Sir Winston Leonard Spencer Churchill",
+    "role": "Prime Minister of the United Kingdom, 1940–1945 and 1951–1955",
+    "nation": "United Kingdom",
+    "bornPlace": "Blenheim Palace, Oxfordshire, England",
+    "diedPlace": "London, England",
+    "deathNote": "Died at his London home after a stroke, aged 90, seventy years to the day after his father.",
+    "summary": "Winston Churchill was Britain's Prime Minister from May 1940 to July 1945, and again from 1951 to 1955. In 1940, when France fell and some senior ministers wanted to explore peace terms, he insisted that Britain fight on, and his speeches gave a frightened nation a sense of purpose. He then built, with Roosevelt and Stalin, the alliance that defeated Hitler. His long career also had grave failures and dark sides: the seizure of two Ottoman battleships in 1914, the Gallipoli campaign, his fierce opposition to Indian self-government, his government's response to the Bengal famine of 1943 and the area bombing of German cities. He remains one of the most admired, and most debated, figures of the twentieth century.",
+    "facts": [
+      [
+        "Prime Minister",
+        "10 May 1940 – 26 July 1945; 26 October 1951 – 5 April 1955"
+      ],
+      [
+        "Earlier offices",
+        "Home Secretary 1910–11; First Lord of the Admiralty 1911–15 and 1939–40; Chancellor of the Exchequer 1924–29"
+      ],
+      [
+        "Party",
+        "Conservative (Liberal 1904–1924)"
+      ],
+      [
+        "Married",
+        "Clementine Hozier, 1908; five children"
+      ],
+      [
+        "Military service",
+        "4th Hussars 1895–99; battalion commander on the Western Front, 1916"
+      ],
+      [
+        "In Parliament",
+        "1900–1922 and 1924–1964"
+      ],
+      [
+        "Honours",
+        "Knight of the Garter (1953); Nobel Prize in Literature (1953); honorary US citizen (1963)"
+      ],
+      [
+        "Buried",
+        "St Martin's Church, Bladon, Oxfordshire"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A duke's grandson (1874–1895)",
+        "paragraphs": [
+          "Winston Leonard Spencer Churchill was born on 30 November 1874 at Blenheim Palace in Oxfordshire, the great house the nation had given to his ancestor John Churchill, first Duke of Marlborough, for his victories over Louis XIV's France. His father, Lord Randolph Churchill, a younger son of the seventh Duke, was one of the most gifted Conservative politicians of his day. His mother, Jennie Jerome, was the daughter of a New York financier, so Winston was half American. Like most children of his class he saw little of his parents; the person who gave him daily affection was his nanny, Elizabeth Everest.",
+          "At Harrow (1888–1892) he was placed in the lowest form and did badly in Latin and mathematics, but he came to love the English language and history. He passed into the Royal Military College at Sandhurst only at the third attempt, in 1893, and there he finally did well. His father's career had collapsed after he resigned as Chancellor of the Exchequer in 1886, and on 24 January 1895 Lord Randolph died, aged 45, after a long illness. A few weeks later Winston was commissioned into the 4th Hussars, a cavalry regiment. He was twenty, short of money and in a hurry to make his name."
+        ]
+      },
+      {
+        "heading": "Soldier and war correspondent (1895–1900)",
+        "paragraphs": [
+          "Churchill used the army as a road to fame. In late 1895 he went to Cuba to watch the Spanish army fight Cuban rebels, and came under fire for the first time on his 21st birthday. In India, bored by garrison life in Bangalore, he educated himself by reading history and philosophy. In 1897 he fought against Pashtun tribesmen on the North-West Frontier and turned the campaign into his first book. In 1898 he rode with the 21st Lancers in their charge at the Battle of Omdurman in the Sudan, where British rifles, machine guns and artillery killed some 10,000 soldiers of the Khalifa's army for the loss of fewer than 50 men on the Anglo-Egyptian side. His book The River War criticised the victorious general, Kitchener, for desecrating the tomb of the Mahdi.",
+          "In 1899 he left the army, lost his first election at Oldham, and went to the war in South Africa as a correspondent of the Morning Post. On 15 November 1899 the Boers ambushed an armoured train near Chieveley in Natal; Churchill helped to clear the line so that the engine could escape with the wounded, but he was captured and taken to Pretoria. On the night of 12 December he climbed the wall of his prison and escaped. With a reward offered for his capture, he hid on a goods train and in a coal mine, and was finally smuggled to Lourenço Marques (today Maputo) in Portuguese East Africa. In a war full of British defeats, the escape made him a national hero. In October 1900 Oldham elected him to Parliament as a Conservative. He was 25."
+        ]
+      },
+      {
+        "heading": "Liberal minister (1904–1911)",
+        "paragraphs": [
+          "Churchill was soon at odds with his own party. When Joseph Chamberlain campaigned for tariffs (taxes on imports) to protect British industry and bind the Empire together, Churchill defended free trade, and on 31 May 1904 he crossed the floor of the House of Commons to sit with the Liberals. Many Conservatives never forgave him. In 1908, aged 33, he entered the Liberal Cabinet as President of the Board of Trade, and that September he married Clementine Hozier. Their marriage lasted 56 years; of their five children, one, Marigold, died in 1921 aged two.",
+          "Working with David Lloyd George, he helped to lay the foundations of the British welfare state: labour exchanges to help the unemployed find work, trade boards to fix minimum wages in the worst-paid trades, and the first state insurance against unemployment. Like many reformers of the time he was also drawn to eugenics, and in 1910 he urged compulsory measures, including sterilisation, against people then classed as 'feeble-minded'.",
+          "As Home Secretary from February 1910 he reformed the prisons, but he also faced fierce industrial unrest. In November 1910, during a miners' strike in South Wales, rioting broke out at Tonypandy. Churchill at first held back the troops the local authorities wanted and sent London police instead; soldiers were later posted in the valleys but did not fire on the miners. Even so, in Welsh and labour memory he long remained the minister who sent troops against strikers, and in the railway strike of August 1911 soldiers did shoot dead two men at Llanelli. In January 1911 he went in person to the 'Siege of Sidney Street' in London's East End, where armed Latvian revolutionaries were trapped in a house that caught fire; critics mocked him for seeking publicity."
+        ]
+      },
+      {
+        "heading": "The Admiralty, the Ottoman battleships and Gallipoli (1911–1915)",
+        "paragraphs": [
+          "In October 1911 Churchill became First Lord of the Admiralty, the minister in charge of the Royal Navy, at the height of the naval race with Germany. He switched the newest battleships from coal to oil, and in 1914 the government bought a controlling share in the Anglo-Persian Oil Company to secure supplies, an early step in Britain's long involvement with Middle Eastern oil. When war came in August 1914, the fleet was already at its war stations.",
+          "One of his first decisions struck Turkey directly. Two modern battleships were being completed in British yards for the Ottoman navy: the Reşadiye and the Sultan Osman I, which the Ottomans had bought, still unfinished, from Brazil at the end of 1913. Most of the price had already been paid, partly with money from a nationwide donation campaign to which ordinary Ottoman citizens contributed, and Ottoman sailors had arrived in England to take the ships home. At the end of July 1914 Churchill ordered that the ships must not leave, and in the first days of August Britain requisitioned them for the Royal Navy as HMS Agincourt and HMS Erin. To London this was a normal wartime precaution: the navy needed every battleship, and there were fears that the ships might end up in German hands. To the Ottoman public it was theft.",
+          "Germany exploited the anger at once. On 10 August the German battlecruiser Goeben and the light cruiser Breslau, escaping British pursuit in the Mediterranean, entered the Dardanelles. They were handed over to the Ottoman navy as replacements and renamed Yavuz Sultan Selim and Midilli, but kept their German crews and admiral. On 29 October 1914 they led an Ottoman raid on Russia's Black Sea ports, which brought the empire into the war. How much the seizure mattered is still debated. The Ottoman leaders signed a secret alliance with Germany on 2 August, in the same days, and the historian Mustafa Aksakal argues that they saw it as the only way out of the dangers surrounding the empire. In this view the ships did not cause the alliance, but they made it popular. In Turkey the episode is still remembered with bitterness: the historian İlber Ortaylı, for one, has condemned Churchill for seizing ships that ordinary Ottomans had helped to pay for and accused him of sitting on the Ottomans' money.",
+          "By the end of 1914 the Western Front was deadlocked, and Churchill championed a bold alternative: forcing the Dardanelles, the narrow strait leading to Istanbul. If the fleet reached the Ottoman capital, he argued, Turkey might be knocked out of the war, a sea route opened to Russia and the Balkan states won over. The War Council approved a naval attack in January 1915, although the First Sea Lord, Admiral John Fisher, grew ever more doubtful. On 18 March 1915 the great Anglo-French attack ran into a line of mines laid in secret by the small Ottoman minelayer Nusret: three battleships were sunk, others were badly damaged, and the fleet withdrew. Turks still remember 18 March as the day of the Çanakkale victory.",
+          "From 25 April British, Australian, New Zealand, French and Indian troops landed on the Gallipoli peninsula, but they never got far from the beaches. Ottoman soldiers held the heights; one of their commanders was Mustafa Kemal, the future Atatürk. After eight months of fighting, heat and disease the Allies withdrew, the last troops leaving in January 1916. Casualties on both sides came to about half a million killed, wounded, missing and sick, and well over 100,000 men died.",
+          "The failure brought Churchill down. Fisher resigned on 15 May 1915, and when Asquith formed a coalition with the Conservatives later that month, their price was Churchill's removal from the Admiralty. To fight his despair he took up painting, which became a lifelong passion. An official commission later spread the blame among several men, Churchill among them."
+        ]
+      },
+      {
+        "heading": "Trenches, ministries, Ireland and Chanak (1915–1922)",
+        "paragraphs": [
+          "In November 1915 Churchill left the government and went to the Western Front. From January to May 1916 he commanded a battalion of the Royal Scots Fusiliers in the line near Ploegsteert in Belgium. In July 1917 Lloyd George made him Minister of Munitions, and from 1919 to 1921 he was Secretary of State for War and Air. He was the Cabinet's loudest advocate of intervention against the Bolsheviks in the Russian Civil War, which failed. In Ireland, during the war of independence, he backed the recruitment of the Black and Tans and the Auxiliaries to reinforce the police; their reprisals against civilians became notorious. Yet in December 1921 he was also one of the British signatories of the treaty that created the Irish Free State. As Colonial Secretary he chaired the Cairo Conference of March 1921, which chose Emir Faisal as King of Iraq and his brother Abdullah as ruler of Transjordan.",
+          "In September 1922 he was at the centre of a crisis with the new Turkey. Mustafa Kemal's army had defeated the Greeks and retaken İzmir, and Turkish troops advanced towards the neutral zone on the Dardanelles held by British forces at Chanak (Çanakkale). Lloyd George and Churchill were ready to fight, and on 16 September the government published an appeal, largely drafted by Churchill, asking the Dominions to send troops. Canada and South Africa refused, and British opinion was alarmed. The British commander on the spot, General Sir Charles Harington, avoided a clash, and the Armistice of Mudanya (11 October 1922) opened the way to the Treaty of Lausanne of 1923, which recognised the new Turkey. The Chanak crisis helped to bring down Lloyd George's coalition. Churchill, recovering from an operation for appendicitis, lost his seat at Dundee in the election of November 1922 and was left without office, seat or party."
+        ]
+      },
+      {
+        "heading": "Chancellor of the Exchequer (1924–1929)",
+        "paragraphs": [
+          "Churchill drifted back to the Conservatives, whom he now saw as the strongest barrier against socialism. In 1924 he was elected for Epping, and Stanley Baldwin surprised everyone by making him Chancellor of the Exchequer, his father's old office. In April 1925 he returned Britain to the gold standard at the pre-war rate of 4.86 dollars to the pound. The Bank of England and the Treasury pressed for it, and Churchill accepted despite his own doubts. The economist John Maynard Keynes attacked the decision in a pamphlet, The Economic Consequences of Mr Churchill: the pound was overvalued, exports suffered and employers tried to cut wages. The crisis in the coal industry led to the General Strike of May 1926, during which Churchill edited the government's newspaper, the British Gazette, and took a hard line. He also introduced pensions for widows and orphans. Britain abandoned gold in 1931, and Churchill later came to regret the decision."
+        ]
+      },
+      {
+        "heading": "The wilderness years (1929–1939)",
+        "paragraphs": [
+          "After the Conservatives lost the 1929 election, Churchill spent ten years out of office, later called his 'wilderness years'. They began with a fight over India. Baldwin supported a cautious advance towards Indian self-government; Churchill resigned from the Conservative front bench in January 1931 and fought a long campaign against what became the Government of India Act of 1935. He spoke of Gandhi with open contempt and argued that Indians were unfit to rule themselves. The campaign made him look like a reactionary and cost him credibility just when he needed it.",
+          "At Chartwell, his house in Kent, he wrote to pay his bills: his memoir My Early Life (1930), the last volumes of The World Crisis and a four-volume life of his ancestor Marlborough. After Hitler took power in 1933 and Germany began to rearm, Churchill became the most persistent voice in Parliament warning that the German air force was overtaking Britain's. Officials worried about British weakness secretly passed him figures. Not all his claims were accurate, but his central argument, that Nazi Germany was a mortal danger and Britain must rearm, proved right.",
+          "His judgment was not always sound. In December 1936 he backed King Edward VIII, who wanted to marry the American divorcée Wallis Simpson, and was shouted down in the Commons. When Neville Chamberlain signed the Munich Agreement in September 1938, handing the Sudetenland to Hitler, Churchill told the Commons on 5 October that Britain and France had suffered a total defeat. He spoke for a small minority. His later account in The Gathering Storm (1948) made him a lone prophet. Historians such as David Reynolds and John Charmley have pointed to a more mixed record: he had praised Mussolini in the 1920s, and as Chancellor he had cut naval spending and helped to make the 'Ten Year Rule', the assumption that no major war would come within ten years, renew itself automatically."
+        ]
+      },
+      {
+        "heading": "Back at the Admiralty (September 1939 – May 1940)",
+        "paragraphs": [
+          "On 3 September 1939, the day Britain declared war on Germany, Chamberlain brought Churchill back as First Lord of the Admiralty, with a seat in the War Cabinet. A week later President Franklin D. Roosevelt wrote to invite a private correspondence; by 1945 the two men had exchanged nearly two thousand messages. Restless and full of ideas, good and bad, Churchill became the most popular minister in the government as the navy hunted down the Graf Spee off the River Plate in December 1939 and freed British prisoners from the German supply ship Altmark in February 1940.",
+          "He pressed hard to cut Germany's supply of Swedish iron ore, which in winter travelled through the Norwegian port of Narvik and along the Norwegian coast. On 8 April 1940 the Royal Navy began laying mines in Norwegian waters; the next day Germany invaded Denmark and Norway. The Allied campaign that followed was confused and badly planned, and Churchill bore much of the responsibility. Yet it was Chamberlain who paid the price. In the Commons debate on Norway on 7–8 May the government's majority fell from about 200 to 81. Lord Halifax, the Foreign Secretary, preferred by the King and many Conservatives, ruled himself out. On the evening of 10 May, as Germany attacked the Netherlands, Belgium and France, King George VI asked Churchill to form a government. He was 65."
+        ]
+      },
+      {
+        "heading": "Fighting on: May–June 1940",
+        "paragraphs": [
+          "Churchill formed a coalition with Labour and the Liberals and a War Cabinet of five: himself, Chamberlain, Halifax and the Labour leaders Clement Attlee and Arthur Greenwood. He also made himself Minister of Defence, which gave him direct control of the chiefs of staff. On 13 May he told the Commons that he had nothing to offer but 'blood, toil, tears and sweat', and that the aim was victory at all costs. Many Conservatives still distrusted him; that day they cheered Chamberlain louder than the new Prime Minister.",
+          "Within days the German armies broke through at Sedan and raced to the Channel, trapping the British army and much of the French army in Flanders. Between 26 and 28 May the War Cabinet argued over a proposal by Halifax to explore, through Mussolini, what terms Hitler might offer if Britain's independence were respected. Churchill resisted: he believed that once Britain began to bargain, it would never be able to fight again. He was careful not to break with Halifax and at moments did not rule out talks in principle, but he refused to take the first step. On 28 May he told the ministers outside the War Cabinet that Britain would fight on whatever happened, and they rallied to him with enthusiasm. The approach to Mussolini was dropped. The historian John Lukacs argues that in these days Hitler came closer than ever to winning the war.",
+          "In the same days Operation Dynamo rescued some 338,000 British and French soldiers from Dunkirk. On 4 June Churchill warned the Commons not to treat this deliverance as a victory, then promised that Britain would fight on the beaches, in the fields and in the streets, and never surrender. France fell all the same. On 16 June Churchill even offered a union of the two countries, but the next day Marshal Pétain asked for an armistice. On 18 June Churchill told the Commons that the Battle of Britain was about to begin and called on the nation to act so that, a thousand years on, men would still say that this was their finest hour. To show the world, and above all the United States, that Britain would fight without mercy, he then took one of his hardest decisions: on 3 July the Royal Navy attacked the French fleet at Mers-el-Kébir in Algeria to stop it falling into German hands, killing 1,297 French sailors."
+        ]
+      },
+      {
+        "heading": "The Battle of Britain, the Blitz and American aid (1940–1941)",
+        "paragraphs": [
+          "From July to October 1940 the Luftwaffe tried to destroy the Royal Air Force as the first step towards an invasion. The battle was won by the pilots and ground crews of Fighter Command, by radar and by the aircraft factories, but Churchill gave it its words. On 20 August he told the Commons: 'Never in the field of human conflict was so much owed by so many to so few.' In September Hitler postponed the invasion. From September 1940 to May 1941 German bombers attacked London and other cities in the Blitz, killing more than 40,000 civilians. Churchill toured the bombed streets and refused to leave London.",
+          "He drove everyone hard: his working day ended in the early hours, and he showered ministers and commanders with short minutes, some marked 'Action This Day', meddled in operations and dismissed generals who disappointed him. Britain could not win alone, and by the end of 1940 it was running out of dollars to pay for American weapons. Churchill explained the danger to Roosevelt in a long letter in December. Roosevelt's answer was Lend-Lease, signed on 11 March 1941, which allowed the United States to supply weapons, food and raw materials and leave the bill to be settled after the war. In the Mediterranean, Churchill's decision to send troops to Greece ended in defeat in Greece and Crete in the spring of 1941."
+        ]
+      },
+      {
+        "heading": "The Grand Alliance (1941)",
+        "paragraphs": [
+          "On 22 June 1941 Germany invaded the Soviet Union. That evening Churchill, an enemy of communism for more than twenty years, broadcast that Britain would give Russia whatever help it could: the destruction of Hitler came before everything else. In August he crossed the Atlantic in the battleship Prince of Wales to meet Roosevelt in Placentia Bay, Newfoundland. Their joint declaration of 14 August, the Atlantic Charter, set out shared aims for the post-war world, including the right of all peoples to choose their own government. Churchill soon told the Commons that this applied to the nations conquered by the Nazis, not to India or Burma, a distinction that colonial nationalists noted with bitterness.",
+          "On 7 December 1941 Japan attacked Pearl Harbor and British Malaya. Churchill later wrote that he knew that night the war would be won, because the United States was now in it. Britain declared war on Japan the next day. Two weeks later Churchill was in Washington, where he and Roosevelt confirmed that Germany would be defeated first and set up the joint machinery of the alliance."
+        ]
+      },
+      {
+        "heading": "From disaster to El Alamein (1942)",
+        "paragraphs": [
+          "The new year brought a run of disasters. On 15 February 1942 Singapore surrendered and about 80,000 British, Indian and Australian troops became prisoners; Churchill later counted it the greatest disaster in British history. Burma was lost by May. On 21 June, while Churchill was at the White House, Tobruk in Libya surrendered with some 33,000 men, and Roosevelt at once offered help, including new Sherman tanks. At home critics attacked his direction of the war, but on 2 July the Commons rejected a motion of censure by 475 votes to 25.",
+          "In August Churchill flew to Moscow for his first meeting with Stalin, to tell him there would be no second front in France that year, only landings in North Africa. He also changed the command in Egypt, giving the Eighth Army to General Bernard Montgomery. On 23 October Montgomery attacked at El Alamein; by 4 November Rommel's army was in retreat, and on 8 November Anglo-American forces landed in Morocco and Algeria. On 10 November, at the Mansion House in London, Churchill chose his words with care: this was not the end, nor even the beginning of the end, but perhaps the end of the beginning. On 15 November church bells, silent since 1940, rang out across Britain."
+        ]
+      },
+      {
+        "heading": "Turkey: Adana and Cairo (1943)",
+        "paragraphs": [
+          "In January 1943 Churchill and Roosevelt met at Casablanca, agreed to invade Sicily next, and announced that the Allies would accept nothing less than the unconditional surrender of Germany, Italy and Japan. Churchill then flew on to Turkey, despite doubts in his own War Cabinet. On 30–31 January he met President İsmet İnönü in a railway carriage at Yenice station near Adana; with İnönü were Prime Minister Şükrü Saracoğlu, Foreign Minister Numan Menemencioğlu and Marshal Fevzi Çakmak. Churchill wanted Turkey in the war, or at least willing to let Allied aircraft use its airfields to bomb the Romanian oil fields at Ploiești, and hoped to open a way into the Aegean and the Balkans. He promised modern weapons and spoke warmly of Turkey's security in the post-war world. The Turks were friendly, welcomed the arms and made no commitment.",
+          "Ankara had good reasons for caution. The army lacked modern equipment; Istanbul lay within easy reach of German bombers in the Balkans; and above all Turkish leaders feared that if they went to war, Soviet troops might arrive as 'liberators' and never leave. Churchill's failed attempt to seize the Dodecanese islands in the autumn of 1943, when the Germans captured Kos and Leros from British garrisons, deepened their doubts. At Tehran the Big Three agreed to press Turkey to enter the war, and from 4 to 6 December İnönü met Churchill and Roosevelt in Cairo. He accepted entry in principle, but on conditions, large arms deliveries and a clear Allied plan for the Balkans, that the Allies, now focused on the invasion of France, would not meet. Frustrated, Britain suspended its arms deliveries early in 1944. Turkey broke off relations with Germany in August 1944 and declared war only on 23 February 1945, to qualify for the founding conference of the United Nations.",
+          "Churchill was exasperated by Turkey's caution, but most historians, Turkish and foreign, judge that İnönü's neutrality served his country well: what happened to Bulgaria and Romania after 1944 showed what Soviet 'liberation' could mean. For Turkish readers the story holds an irony. The man who had seized the Ottoman battleships in 1914 and launched the Dardanelles campaign in 1915 spent much of 1943 trying to win Turkey as an ally."
+        ]
+      },
+      {
+        "heading": "India and the Bengal famine (1942–1944)",
+        "paragraphs": [
+          "India gave the Empire some 2.5 million volunteer soldiers, but Churchill's view of Indian self-government had not changed. In March 1942 Sir Stafford Cripps offered India full self-government after the war, with the right to leave the Commonwealth; the talks failed, and in August the Indian National Congress launched the Quit India movement. Its leaders, among them Gandhi and Nehru, were imprisoned and the protests were crushed by force. In November 1942 Churchill declared that he had not become Prime Minister to preside over the break-up of the British Empire.",
+          "In 1943 Bengal suffered one of the worst famines of the century. The Japanese conquest of Burma had cut off rice imports; a cyclone and crop disease had damaged the 1942 harvest; war spending drove up prices; fearing a Japanese invasion, the authorities had removed boats and rice from coastal districts; traders hoarded; provinces with surplus grain restricted its movement; and the provincial government of Bengal long denied that there was a shortage at all. Between about 1.5 million people (the figure of the official Famine Inquiry Commission of 1945) and some 3 million died of hunger and the diseases that followed, most of them poor labourers, fishermen and artisans.",
+          "London's part is fiercely debated. Ships were the scarcest resource of the war, and the War Cabinet repeatedly sent India less grain than the government in Delhi and the Secretary of State for India, Leo Amery, asked for, giving priority to military needs elsewhere. Churchill made contemptuous remarks about Indians in Cabinet; in 1944 Amery recorded in his diary that he had told Churchill he saw little difference between his outlook on India and Hitler's. The new Viceroy, Field Marshal Wavell, sworn in on 20 October 1943, used the army to move food and run relief camps and pressed London for imports, which were only partly granted. In April 1944 Churchill did ask Roosevelt for ships to carry wheat to India, but Roosevelt declined. How far Churchill's government made the famine worse, and how far his prejudices shaped its choices, remains one of the sharpest controversies of his life."
+        ]
+      },
+      {
+        "heading": "Tehran, D-Day and the 'percentages' (1943–1944)",
+        "paragraphs": [
+          "By 1943 Britain was the junior partner of two far stronger allies. Churchill favoured operations in the Mediterranean, which he saw as the enemy's weak flank; the Americans suspected that he wanted to delay the invasion of France. At Tehran (28 November – 1 December 1943), the first meeting of the Big Three, Stalin and Roosevelt won agreement that the cross-Channel invasion would come in May 1944. Churchill's favourite scheme, the landing at Anzio in January 1944, failed to break the deadlock in Italy.",
+          "When the Normandy landings began on 6 June 1944, Churchill wanted to watch from a warship; only the King's personal appeal stopped him. He crossed to the beachhead on 12 June. In July, when news of the deportation of Hungary's Jews to Auschwitz reached London, he told the Foreign Secretary, Anthony Eden, to get whatever the air force could do; the Air Ministry raised objections and no raid was made.",
+          "In October 1944 he flew to Moscow. On 9 October, anxious that the Red Army's advance would decide the fate of south-eastern Europe, he pushed a half-sheet of paper across the table proposing shares of influence: 90 per cent for the Soviet Union in Romania and 75 per cent in Bulgaria, 90 per cent for Britain in Greece, and an even split in Yugoslavia and Hungary. Stalin ticked it with a blue pencil. The bargain held for Greece: when fighting broke out in Athens in December between British troops and the communist-led resistance, Stalin did not intervene, and Churchill flew to Athens on Christmas Day to arrange a settlement. To critics, the 'percentages agreement' was a cynical carving-up of small nations; to defenders, a realistic attempt to save what could be saved from Soviet domination."
+        ]
+      },
+      {
+        "heading": "Yalta and the bombing of Germany (1945)",
+        "paragraphs": [
+          "At Yalta in the Crimea (4–11 February 1945) the Big Three agreed on the occupation of Germany, the founding of the United Nations and Soviet entry into the war against Japan. On Poland, Churchill fought hard but obtained only promises: the Soviet Union kept eastern Poland, Poland was to be compensated with German land in the west, and the Soviet-backed government was to be broadened and to hold free elections, which never came. The conference also agreed that Soviet citizens found in the West would be sent home; many were returned against their will, to labour camps or death. Churchill defended the agreements in the Commons, but privately his anxiety about Soviet intentions grew.",
+          "He had backed the bombing of Germany since 1940, when RAF Bomber Command was Britain's only means of striking at the German homeland. From 1942, under Air Marshal Arthur Harris, the RAF bombed whole cities by night, aiming at industry, housing and the morale of the workers. The raids on Hamburg in July 1943 killed some 34,000 to 46,000 people. In all, Allied bombing killed several hundred thousand German civilians; estimates range from roughly 350,000 to 600,000. Bomber Command itself lost some 55,000 aircrew. On the night of 13 February 1945 the RAF, followed by American bombers on the next two days, devastated Dresden; a historians' commission later put the death toll at up to 25,000.",
+          "On 28 March 1945 Churchill sent his chiefs of staff a minute saying that the bombing of German cities 'simply for the sake of increasing the terror' should be reviewed, and that the destruction of Dresden remained 'a serious query against the conduct of Allied bombing'. The Air Staff were angry: they had carried out a policy he had approved. Churchill withdrew the minute and on 1 April replaced it with a milder text that asked for a review of area bombing from the point of view of Britain's own interests. Critics see the first minute as an attempt to distance himself from a policy he had supported; others see genuine unease."
+        ]
+      },
+      {
+        "heading": "Victory and defeat (1945)",
+        "paragraphs": [
+          "On 8 May 1945 Churchill broadcast the news of Germany's surrender and was cheered by vast crowds in Whitehall. Four days later he warned President Truman that an iron curtain was coming down across Europe. The coalition broke up on 23 May, and Churchill led a Conservative caretaker government into a general election on 5 July. His campaign misfired: in his first radio broadcast he claimed that a socialist government would need some form of Gestapo, an insult to Labour ministers who had served loyally beside him for five years. On 26 July the results gave Labour a landslide, with 393 seats, and Churchill resigned that evening. Voters admired the war leader but wanted the social reforms promised by the Beveridge Report of 1942, and many remembered the hard years of the 1930s under Conservative-led governments. Shortly before, his government had given Britain's formal consent, required under the Quebec Agreement of 1943, to the American use of the atomic bomb against Japan."
+        ]
+      },
+      {
+        "heading": "The iron curtain and the war memoirs (1945–1951)",
+        "paragraphs": [
+          "As Leader of the Opposition Churchill remained a world figure. On 5 March 1946, at Westminster College in Fulton, Missouri, with President Truman beside him, he declared that an iron curtain had descended across the Continent from Stettin in the Baltic to Trieste in the Adriatic, and called for a special relationship between Britain and the United States. Stalin compared him to Hitler. The speech came to be seen as a founding text of the Cold War. In Zurich in September 1946 he urged a united Europe built on reconciliation between France and Germany, though he did not picture Britain inside it.",
+          "He also wrote the history of the war. The six volumes of The Second World War (1948–1954), produced with a team of researchers and based on official papers he had kept, sold in huge numbers and shaped how the world remembered the conflict for decades. As the historian David Reynolds has shown, they were also a political act: Churchill presented his record in the best light and left out or softened episodes that might embarrass him or harm relations with the Americans."
+        ]
+      },
+      {
+        "heading": "Prime Minister again (1951–1955)",
+        "paragraphs": [
+          "The Conservatives won the election of October 1951, and on 26 October Churchill, a month short of his 77th birthday, became Prime Minister again. His second government was moderate at home: it kept most of Labour's welfare state, built houses at a record rate and ended wartime rationing. On 23 June 1953 he suffered a serious stroke; the public was told only that he needed rest. In October that year he was awarded the Nobel Prize in Literature for his historical and biographical writing and his oratory.",
+          "After Stalin's death in March 1953 he hoped to meet the new Soviet leaders and ease the Cold War, but neither President Eisenhower nor his own Foreign Secretary, Anthony Eden, shared his hopes. Overseas his government fought to hold the Empire. In Kenya the suppression of the Mau Mau rising, which began under his government, involved mass detention without trial, torture and more than a thousand executions, and in 1953 Britain joined the United States in organising the coup that overthrew Iran's Prime Minister, Mohammad Mosaddegh. Churchill finally resigned on 5 April 1955, handing over to Eden."
+        ]
+      },
+      {
+        "heading": "Last years and funeral (1955–1965)",
+        "paragraphs": [
+          "Churchill stayed in the Commons until 1964 and completed his History of the English-Speaking Peoples. In 1963 President Kennedy proclaimed him an honorary citizen of the United States, the first person to receive that honour. After a severe stroke he died at his London home, 28 Hyde Park Gate, on 24 January 1965, aged 90, seventy years to the day after his father.",
+          "Some 300,000 people filed past his coffin as he lay in state in Westminster Hall. On 30 January 1965 he was given a state funeral at St Paul's Cathedral, attended by the Queen and by representatives of more than a hundred countries. His coffin was then carried up the Thames on the launch Havengore, and dock workers lowered their cranes in salute. At his own wish he was buried in the churchyard of St Martin's at Bladon, close to Blenheim Palace, where he had been born."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1938-10-05",
+        "month": "prologue",
+        "text": "In the Commons debate on the Munich Agreement, condemns it as a complete defeat for Britain and France."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "Britain declares war on Germany. Chamberlain brings Churchill back as First Lord of the Admiralty, with a seat in the War Cabinet."
+      },
+      {
+        "date": "1940-04-08",
+        "month": "1940-04",
+        "text": "The Royal Navy begins mining Norwegian waters, a plan Churchill had long pressed for; the next day Germany invades Denmark and Norway, and the Allied campaign that follows fails."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "Becomes Prime Minister on the evening of the day Germany attacks in the West."
+      },
+      {
+        "date": "1940-05-13",
+        "month": "1940-05",
+        "text": "In his first speech to the Commons as Prime Minister, offers nothing but 'blood, toil, tears and sweat'."
+      },
+      {
+        "date": "1940-05-28",
+        "month": "1940-05",
+        "text": "After three days of War Cabinet argument over Halifax's proposal to sound out Hitler's terms through Mussolini, tells his ministers that Britain will fight on."
+      },
+      {
+        "date": "1940-06-04",
+        "month": "1940-06",
+        "text": "As the Dunkirk evacuation ends, tells the Commons that Britain will fight on the beaches and never surrender."
+      },
+      {
+        "date": "1940-06-18",
+        "month": "1940-06",
+        "text": "Tells the Commons that the Battle of Britain is about to begin: 'This was their finest hour.'"
+      },
+      {
+        "date": "1940-07-03",
+        "month": "1940-07",
+        "text": "On his orders the Royal Navy attacks the French fleet at Mers-el-Kébir; 1,297 French sailors are killed."
+      },
+      {
+        "date": "1940-08-20",
+        "month": "1940-08",
+        "text": "Pays tribute to the RAF's airmen: 'Never in the field of human conflict was so much owed by so many to so few.'"
+      },
+      {
+        "date": "1940-09-07",
+        "month": "1940-09",
+        "text": "The Blitz begins with a great raid on London's docks; Churchill tours the bombed East End the next day."
+      },
+      {
+        "date": "1941-03-11",
+        "month": "1941-03",
+        "text": "Roosevelt signs the Lend-Lease Act, the answer to the appeal Churchill had made in his letter of December 1940."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "On the evening of the German invasion of the USSR, broadcasts that Britain will give Russia whatever help it can."
+      },
+      {
+        "date": "1941-08-14",
+        "month": "1941-08",
+        "text": "The Atlantic Charter is published after his meeting with Roosevelt in Placentia Bay, Newfoundland (9–12 August)."
+      },
+      {
+        "date": "1941-12-07",
+        "month": "1941-12",
+        "text": "Hears at Chequers of the Japanese attack on Pearl Harbor; Britain declares war on Japan the next day."
+      },
+      {
+        "date": "1942-02-15",
+        "month": "1942-02",
+        "text": "Singapore surrenders and about 80,000 British, Indian and Australian troops are taken prisoner; Churchill broadcasts to the nation that evening."
+      },
+      {
+        "date": "1942-06-21",
+        "month": "1942-06",
+        "text": "Learns at the White House that Tobruk has surrendered with some 33,000 men."
+      },
+      {
+        "date": "1942-07-02",
+        "month": "1942-07",
+        "text": "The House of Commons rejects a motion of censure on his direction of the war by 475 votes to 25."
+      },
+      {
+        "date": "1942-08-12",
+        "month": "1942-08",
+        "text": "Arrives in Moscow for his first meeting with Stalin, to explain that there will be no second front in France in 1942."
+      },
+      {
+        "date": "1942-11-10",
+        "month": "1942-11",
+        "text": "After El Alamein and the Torch landings, speaks at the Mansion House of 'the end of the beginning'."
+      },
+      {
+        "date": "1943-01-24",
+        "month": "1943-01",
+        "text": "The Casablanca Conference ends with Roosevelt, Churchill beside him, announcing the demand for unconditional surrender."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "Meets President İsmet İnönü in a railway carriage at Yenice station near Adana (30–31 January); Turkey welcomes British arms but does not commit itself to war."
+      },
+      {
+        "date": "1943-10-20",
+        "month": "1943-10",
+        "text": "Field Marshal Wavell is sworn in as Viceroy of India at the height of the Bengal famine; the War Cabinet meets his requests for grain imports only in part."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "The Tehran Conference opens: Churchill, Roosevelt and Stalin meet together for the first time (28 November – 1 December)."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "Meets İnönü and Roosevelt in Cairo (4–6 December); İnönü accepts entry into the war only in principle and on conditions the Allies will not meet."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "D-Day: the Allies land in Normandy. Kept at home by the King's appeal, Churchill visits the beachhead on 12 June."
+      },
+      {
+        "date": "1944-10-09",
+        "month": "1944-10",
+        "text": "In the Kremlin, proposes to Stalin his 'percentages' of influence in south-eastern Europe; Stalin ticks the paper."
+      },
+      {
+        "date": "1944-12-25",
+        "month": "1944-12",
+        "text": "Flies to Athens during the fighting between British troops and the communist-led ELAS, to broker a settlement."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "The Yalta Conference opens (4–11 February); agreements follow on Germany, Poland, the United Nations and Soviet entry into the war against Japan."
+      },
+      {
+        "date": "1945-03-28",
+        "month": "1945-03",
+        "text": "Sends his chiefs of staff a minute questioning the bombing of German cities and calling the destruction of Dresden a serious query; it is withdrawn and replaced on 1 April."
+      },
+      {
+        "date": "1945-05-08",
+        "month": "1945-05",
+        "text": "VE Day: broadcasts the news of Germany's surrender and is cheered by the crowds in Whitehall."
+      },
+      {
+        "date": "1945-07-26",
+        "month": "1945-07",
+        "text": "The election results give Labour a landslide; Churchill resigns and Clement Attlee becomes Prime Minister."
+      },
+      {
+        "date": "1946-03-05",
+        "month": "epilogue",
+        "text": "At Fulton, Missouri, declares that an iron curtain has descended across Europe from Stettin to Trieste."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "I have nothing to offer but blood, toil, tears and sweat. … victory at all costs, victory in spite of all terror, victory, however long and hard the road may be; for without victory, there is no survival.",
+        "original": "",
+        "date": "1940-05-13",
+        "context": "First speech to the House of Commons as Prime Minister, asking for a vote of confidence in his new coalition government. He had used the same words to his ministers earlier that day.",
+        "sourceIds": [
+          "churchill-01"
+        ]
+      },
+      {
+        "text": "We must be very careful not to assign to this deliverance the attributes of a victory. Wars are not won by evacuations.",
+        "original": "",
+        "date": "1940-06-04",
+        "context": "Statement to the House of Commons at the end of the Dunkirk evacuation, warning against treating the rescue of the army as a triumph.",
+        "sourceIds": [
+          "churchill-02"
+        ]
+      },
+      {
+        "text": "…we shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills; we shall never surrender…",
+        "original": "",
+        "date": "1940-06-04",
+        "context": "Closing passage of the same statement. Churchill was preparing the nation, and the United States, for the possibility that France would fall.",
+        "sourceIds": [
+          "churchill-02"
+        ]
+      },
+      {
+        "text": "What General Weygand called the Battle of France is over. I expect that the Battle of Britain is about to begin. … men will still say, 'This was their finest hour.'",
+        "original": "",
+        "date": "1940-06-18",
+        "context": "House of Commons, the day after France asked for an armistice; he read the speech again on the BBC that evening. Printed versions differ slightly from Hansard in the clause just before the last words.",
+        "sourceIds": [
+          "churchill-03",
+          "churchill-04"
+        ]
+      },
+      {
+        "text": "Never in the field of human conflict was so much owed by so many to so few.",
+        "original": "",
+        "date": "1940-08-20",
+        "context": "House of Commons review of the war, paying tribute to the RAF airmen of the Battle of Britain.",
+        "sourceIds": [
+          "churchill-05"
+        ]
+      },
+      {
+        "text": "Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.",
+        "original": "",
+        "date": "1942-11-10",
+        "context": "Speech at the Lord Mayor's luncheon at the Mansion House, London, after El Alamein and the Allied landings in North Africa.",
+        "sourceIds": [
+          "churchill-06",
+          "churchill-07"
+        ]
+      },
+      {
+        "text": "It seems to me that the moment has come when the question of bombing of German cities simply for the sake of increasing the terror, though under other pretexts, should be reviewed. … The destruction of Dresden remains a serious query against the conduct of Allied bombing.",
+        "original": "",
+        "date": "1945-03-28",
+        "context": "Minute addressed to General Ismay for the Chiefs of Staff Committee and to the Chief of the Air Staff, Sir Charles Portal. After protests from the Air Staff it was withdrawn and replaced on 1 April by a milder text.",
+        "sourceIds": [
+          "churchill-08",
+          "churchill-20"
+        ]
+      },
+      {
+        "text": "From Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent.",
+        "original": "",
+        "date": "1946-03-05",
+        "context": "'The Sinews of Peace', address at Westminster College, Fulton, Missouri, with President Truman on the platform.",
+        "sourceIds": [
+          "churchill-09",
+          "churchill-10"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Did Churchill's government make the Bengal famine of 1943 worse, and was he to blame?",
+        "positions": [
+          "Madhusree Mukerjee, in Churchill's Secret War (2010), argues that decisions taken in London turned scarcity into mass death: the War Cabinet repeatedly refused or cut India's requests for grain imports, India was still exporting some rice in the first months of 1943, and ships were kept for stockpiles elsewhere. Drawing on War Cabinet papers and the diaries of Leo Amery, she links these choices to Churchill's open contempt for Indians.",
+          "The economic historian Tirthankar Roy, and defenders of Churchill such as Arthur Herman, Andrew Roberts and the Churchill Project at Hillsdale College, put the main causes in India itself: the loss of Burmese rice, the 1942 cyclone and crop disease, wartime inflation, hoarding, restrictions on moving grain between provinces and, above all, the failures of the elected provincial government of Bengal, which long denied that there was a shortage. Roy has argued that there is little evidence that Churchill's personal views about Indians drove War Cabinet policy, and defenders point out that London did send some grain and that Churchill asked Roosevelt for ships in 1944.",
+          "Many historians take a middle view. The economist Amartya Sen, who saw the famine as a boy, showed that Bengal did not simply run out of food: war-driven inflation destroyed the purchasing power of the rural poor. On this reading officials at every level, in Calcutta, Delhi and London, failed; the needs of the war came first and India's poor came last; and earlier imports and relief could have saved many lives. Even the death toll is disputed, from about 1.5 million (the Famine Inquiry Commission of 1945) to 3 million or more."
+        ]
+      },
+      {
+        "question": "Gallipoli: a sound idea ruined by poor execution, or a reckless gamble?",
+        "positions": [
+          "Churchill himself, in The World Crisis, and sympathetic biographers argue that the strategy was sound: knocking Turkey out of the war, opening a route to Russia and winning over the Balkan states could have shortened the war. In their view it was ruined by delays, divided command, Fisher's hesitations and Kitchener's slowness in sending troops.",
+          "Critics, such as the Australian military historian Robin Prior in Gallipoli: The End of the Myth (2009), argue that the plan could never have achieved its aims: old battleships could not silence the forts and minefields, and even a fleet off Istanbul would not have forced the Ottomans to give up. On this view Churchill pushed a naval plan against expert doubts and must share the blame.",
+          "Turkish historians stress that the outcome was decided by Ottoman resistance, by soldiers and by commanders such as Mustafa Kemal, not simply by British mistakes. In Turkish memory Churchill, who had also seized the Ottoman battleships in 1914, became a symbol of British hostility; İlber Ortaylı's criticism of him over the battleships reflects this tradition."
+        ]
+      },
+      {
+        "question": "Could Britain have made peace with Hitler in 1940, and should it have tried?",
+        "positions": [
+          "In May 1940 Halifax argued that asking Mussolini what terms Hitler might offer was not surrender: if Britain's independence and fleet could be preserved, a negotiated peace might spare the country a hopeless war. The historian John Charmley, in Churchill: The End of Glory (1993), went further, suggesting that a compromise peace in 1940 or 1941 might have saved the British Empire, which instead was bankrupted and lost, and avoided dependence on the United States.",
+          "Most historians, including John Lukacs, Andrew Roberts and Max Hastings, reject this. Hitler had broken every agreement he had signed; any peace would have left a disarmed Britain at his mercy and freed him to attack the Soviet Union with his back secure. By refusing to negotiate, Churchill kept alive the chance of American entry into the war and of the liberation of Europe."
+        ]
+      },
+      {
+        "question": "Was the area bombing of German cities justified, and how far was Churchill responsible?",
+        "positions": [
+          "Defenders argue that for years bombing was Britain's only way to strike at Germany; that it forced Germany to keep huge numbers of guns, fighters and men at home; and that in the last year of the war it wrecked oil supplies and transport.",
+          "Critics, from Bishop George Bell of Chichester during the war to the philosopher A. C. Grayling in Among the Dead Cities (2006), argue that deliberately killing civilians to break their morale was a moral crime, and that raids such as Dresden came when victory was already certain.",
+          "On Churchill's own responsibility, historians agree that he approved and encouraged the policy. His minute of 28 March 1945 shows doubts, but to critics it also looks like an attempt to shift the blame onto Air Marshal Harris and the Air Staff."
+        ]
+      },
+      {
+        "question": "Were Churchill's views on race and empire simply 'of their time'?",
+        "positions": [
+          "Richard Toye, in Churchill's Empire (2010), argues that empire and a belief in racial hierarchy were central to Churchill's thinking, and that his views cannot be dismissed as merely 'of their time': many contemporaries, including some of his own colleagues, disagreed with him, especially over India.",
+          "Admirers such as Andrew Roberts accept that he held views now seen as racist, but stress his paternalist idea of empire, his long support for Zionism and, above all, that he led the fight against the most racist regime in history.",
+          "In Ireland his record is remembered as mixed: he backed the Black and Tans in 1920, yet signed the treaty of 1921 that created the Irish Free State. In India, Kenya and elsewhere, memories of his policies remain bitter."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Martin Gilbert",
+        "work": "Winston S. Churchill, official biography, vols III–VIII (1971–1988)",
+        "point": "Gilbert completed the official life begun by Churchill's son Randolph, together with many volumes of documents. His narrative is built almost day by day from Churchill's papers. It is admiring, but it rests on evidence rather than argument, and it remains the indispensable foundation for every later study."
+      },
+      {
+        "historian": "Andrew Roberts",
+        "work": "Churchill: Walking with Destiny (2018)",
+        "point": "Roberts, drawing on newly opened sources such as King George VI's wartime diaries, presents Churchill's whole life as a preparation for 1940. He is candid about the errors (Gallipoli, the gold standard, India, the abdication) but argues that his leadership in 1940 was indispensable, and he rejects the charge that Churchill deliberately let Bengal starve."
+      },
+      {
+        "historian": "Roy Jenkins",
+        "work": "Churchill (2001)",
+        "point": "Jenkins, a former Labour Chancellor of the Exchequer who had earlier written a life of Gladstone, wrote as a politician judging a politician. He found Churchill often erratic and self-indulgent, but concluded that he was the greatest person ever to occupy 10 Downing Street, greater even than Gladstone."
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Finest Years: Churchill as Warlord 1940–45 (2009)",
+        "point": "Hastings argues that Churchill's greatness rests above all on 1940, when he alone gave Britain the will to fight on. Later his strategic judgment was often poor (Greece, the Dodecanese, his fondness for operations on the edges of Europe), and his influence waned as American and Soviet power grew; the British Army, Hastings notes, rarely fought as well as he hoped."
+      },
+      {
+        "historian": "David Reynolds",
+        "work": "In Command of History: Churchill Fighting and Writing the Second World War (2004)",
+        "point": "Reynolds studied how Churchill wrote his six-volume war memoir with a team of assistants. He shows that Churchill shaped the record to suit his reputation and his Cold War politics: he played down his own misjudgments about the 1930s and about Japan, and softened his wartime quarrels with the Americans. The memoirs became the template for how the war was remembered."
+      },
+      {
+        "historian": "Richard Toye",
+        "work": "Churchill's Empire: The World That Made Him and the World He Made (2010)",
+        "point": "Toye argues that Churchill's imperialism was flexible and often pragmatic, but always rested on a belief in British and white superiority. His record in India, Ireland, Africa and the Middle East cannot be dismissed as merely a product of its time, because many of his contemporaries thought differently."
+      },
+      {
+        "historian": "Madhusree Mukerjee",
+        "work": "Churchill's Secret War: The British Empire and the Ravaging of India during World War II (2010)",
+        "point": "Mukerjee, a physicist turned writer, used War Cabinet records and survivors' testimony to argue that London's decisions on food exports, imports and shipping greatly worsened the Bengal famine, and that Churchill's hostility to Indians played a part. Her book revived the debate; critics say it underplays the constraints of war and the failures inside India."
+      },
+      {
+        "historian": "John Charmley",
+        "work": "Churchill: The End of Glory (1993)",
+        "point": "Charmley's revisionist political biography argues that Churchill's refusal to consider a compromise peace and his dependence on the United States led to the loss of the Empire, to Britain's subordination to America and to Soviet domination of Eastern Europe. Most historians reject his conclusions, but the book forced a debate about the costs of total victory."
+      },
+      {
+        "historian": "John Lukacs",
+        "work": "Five Days in London, May 1940 (1999)",
+        "point": "Lukacs reconstructs the War Cabinet debates of 24–28 May 1940 almost hour by hour. He argues that Hitler never came closer to winning the war, and that Churchill's victory over Halifax was a turning point not only for Britain but for Western civilisation."
+      }
+    ],
+    "legacy": [
+      "In Britain Churchill is remembered above all as the man of 1940, the leader who refused to make peace with Hitler when Britain had no great power at its side. In a BBC poll in 2002 he was voted the greatest Briton of all time; his face appears on the £5 note, and the underground rooms from which he directed the war are a museum. Yet he was also a party politician who was often distrusted, lost elections and made serious mistakes, and his statue in Parliament Square has become a target of protest for those who see in him chiefly the defender of empire.",
+      "Elsewhere memory is more divided. Americans have long admired him as the voice of the 'special relationship'. In India he is remembered for his opposition to independence and for the Bengal famine, in Ireland for the Black and Tans, in Kenya for the suppression of the Mau Mau. In Turkey his image is shaped by 1914 and 1915: the seizure of the Ottoman battleships and the Dardanelles campaign, defeated at Çanakkale, made him a symbol of British hostility, and İlber Ortaylı is among those who have criticised him sharply. The Adana meeting of 1943 is remembered rather as a test that İnönü passed by keeping Turkey out of the war.",
+      "Historians have long tried to separate the legend from the record, and the legend was partly Churchill's own work, written into his six-volume war memoir. The record shows a man of great courage, energy and eloquence who was also impulsive, often wrong on strategy and economics, and attached to a racial and imperial view of the world that many of his own contemporaries rejected. Both sides of the picture are true, and readers need both to understand how he could inspire so many people and be resented by so many others."
+    ],
+    "didYouKnow": [
+      "Churchill first came under fire on his 21st birthday, 30 November 1895, while watching the Spanish army fight Cuban rebels.",
+      "After his escape from a Boer prison in December 1899, the Boer authorities offered a reward of £25 for his capture, dead or alive.",
+      "HMS Agincourt, the former Ottoman Sultan Osman I, carried fourteen heavy guns in seven turrets, more turrets than any other dreadnought battleship ever built.",
+      "He took up painting in 1915, after his fall over the Dardanelles, and went on to paint more than 500 pictures.",
+      "The phrase 'iron curtain' was not his invention. Others had used it before him: Count Schwerin von Krosigk, foreign minister of the last German government, spoke of it in a broadcast on 2 May 1945, and Churchill himself used it at least six times before Fulton.",
+      "The line 'Success is not final, failure is not fatal: it is the courage to continue that counts', often credited to him, is not found in any of Churchill's speeches or writings; Churchill scholars, among them the International Churchill Society, treat it as a misattribution.",
+      "His Nobel Prize, in 1953, was for Literature, not Peace. Clementine and their daughter Mary accepted it for him in Stockholm, because he was at a conference with President Eisenhower in Bermuda.",
+      "He died on 24 January 1965, seventy years to the day after his father, Lord Randolph Churchill."
+    ]
+  },
+  "tr": {
+    "name": "Winston Churchill",
+    "fullName": "Sir Winston Leonard Spencer Churchill",
+    "role": "Birleşik Krallık Başbakanı, 1940–1945 ve 1951–1955",
+    "nation": "Birleşik Krallık",
+    "bornPlace": "Blenheim Sarayı, Oxfordshire, İngiltere",
+    "diedPlace": "Londra, İngiltere",
+    "deathNote": "Bir felcin ardından Londra'daki evinde, 90 yaşında öldü; o gün babasının ölümünün tam yetmişinci yıldönümüydü.",
+    "summary": "Winston Churchill, Mayıs 1940'tan Temmuz 1945'e kadar ve yeniden 1951–1955 yıllarında İngiltere'nin başbakanıydı. 1940'ta Fransa düştüğünde ve bazı kıdemli bakanlar barış şartlarını yoklamak istediğinde İngiltere'nin savaşmayı sürdürmesinde direndi; konuşmaları korkmuş bir ulusa amaç duygusu verdi. Ardından Roosevelt ve Stalin ile birlikte Hitler'i yenen ittifakı kurdu. Uzun kariyerinde ağır başarısızlıklar ve karanlık yanlar da vardı: 1914'te iki Osmanlı zırhlısına el konması, Çanakkale harekâtı, Hindistan'ın özyönetimine karşı sert muhalefeti, hükûmetinin 1943 Bengal kıtlığı karşısındaki tutumu ve Alman şehirlerinin alan bombardımanı. Yirminci yüzyılın en çok hayranlık duyulan ve en çok tartışılan isimlerinden biri olmayı sürdürüyor.",
+    "facts": [
+      [
+        "Başbakanlık",
+        "10 Mayıs 1940 – 26 Temmuz 1945; 26 Ekim 1951 – 5 Nisan 1955"
+      ],
+      [
+        "Önceki görevleri",
+        "İçişleri Bakanı 1910–11; Amirallik Birinci Lordu 1911–15 ve 1939–40; Maliye Bakanı 1924–29"
+      ],
+      [
+        "Parti",
+        "Muhafazakâr Parti (1904–1924 arasında Liberal)"
+      ],
+      [
+        "Eşi",
+        "Clementine Hozier (evlilik 1908); beş çocuk"
+      ],
+      [
+        "Askerlik",
+        "4. Hussar Alayı 1895–99; Batı Cephesi'nde tabur komutanı, 1916"
+      ],
+      [
+        "Parlamentoda",
+        "1900–1922 ve 1924–1964"
+      ],
+      [
+        "Onurlar",
+        "Dizbağı Nişanı (1953); Nobel Edebiyat Ödülü (1953); ABD fahri vatandaşlığı (1963)"
+      ],
+      [
+        "Mezarı",
+        "St Martin Kilisesi, Bladon, Oxfordshire"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir dükün torunu (1874–1895)",
+        "paragraphs": [
+          "Winston Leonard Spencer Churchill, 30 Kasım 1874'te Oxfordshire'daki Blenheim Sarayı'nda doğdu. Bu büyük konak, XIV. Louis'nin Fransası'na karşı kazandığı zaferler için ulusun, ailenin atası Marlborough'nun ilk dükü John Churchill'e armağan ettiği yapıydı. Babası Lord Randolph Churchill, yedinci dükün küçük oğullarından biriydi ve döneminin en yetenekli Muhafazakâr politikacılarından sayılıyordu. Annesi Jennie Jerome, New Yorklu bir finansçının kızıydı; yani Winston yarı Amerikalıydı. Sınıfının çoğu çocuğu gibi anne babasını pek az görürdü; ona her gün sevgi gösteren kişi dadısı Elizabeth Everest'ti.",
+          "Harrow okulunda (1888–1892) en alt sınıfa yerleştirildi; Latince ve matematikte başarısızdı, ama İngiliz dilini ve tarihi sevmeyi öğrendi. Sandhurst Kraliyet Askerî Koleji'ne ancak üçüncü denemesinde, 1893'te girebildi ve orada nihayet başarılı oldu. Babasının siyasi kariyeri, 1886'da Maliye Bakanlığından istifa etmesinin ardından çökmüştü; Lord Randolph 24 Ocak 1895'te, uzun bir hastalıktan sonra 45 yaşında öldü. Birkaç hafta sonra Winston, bir süvari alayı olan 4. Hussar Alayı'na subay olarak atandı. Yirmi yaşındaydı, parası azdı ve adını bir an önce duyurmak için sabırsızlanıyordu."
+        ]
+      },
+      {
+        "heading": "Asker ve savaş muhabiri (1895–1900)",
+        "paragraphs": [
+          "Churchill orduyu şöhrete giden bir yol olarak kullandı. 1895'in sonlarında İspanyol ordusunun Kübalı isyancılarla savaşını izlemek için Küba'ya gitti ve 21. doğum gününde ilk kez ateş altında kaldı. Hindistan'da, Bangalore'daki garnizon hayatından sıkılınca tarih ve felsefe okuyarak kendi kendini eğitti. 1897'de Kuzeybatı Sınır Bölgesi'nde Peştun aşiretlerine karşı savaştı ve bu seferi ilk kitabına dönüştürdü. 1898'de Sudan'daki Omdurman Muharebesi'nde 21. Mızraklı Süvari Alayı'nın hücumuna katıldı. Bu muharebede İngiliz tüfekleri, makineli tüfekleri ve topları Halife'nin ordusundan 10.000 kadar askeri öldürdü; İngiliz-Mısır tarafının kaybı ise 50 kişiden azdı. The River War (Nehir Savaşı) adlı kitabında zafer kazanan general Kitchener'ı, Mehdi'nin türbesine saygısızlık ettiği için eleştirdi.",
+          "1899'da ordudan ayrıldı, Oldham'da girdiği ilk seçimi kaybetti ve Morning Post gazetesinin muhabiri olarak Güney Afrika'daki savaşa gitti. 15 Kasım 1899'da Boerler, Natal'da Chieveley yakınlarında zırhlı bir treni pusuya düşürdü. Churchill lokomotifin yaralılarla birlikte kurtulabilmesi için hattın açılmasına yardım etti, ama kendisi esir düştü ve Pretoria'ya götürüldü. 12 Aralık gecesi tutulduğu binanın duvarına tırmanarak kaçtı. Başına ödül konmuşken bir yük treninde ve bir kömür madeninde saklandı; sonunda gizlice Portekiz Doğu Afrikası'ndaki Lourenço Marques'a (bugünkü Maputo) ulaştırıldı. İngiliz yenilgileriyle dolu bir savaşta bu kaçış onu bir anda ulusal kahraman yaptı. Ekim 1900'de Oldham seçmenleri onu Muhafazakâr milletvekili olarak Parlamento'ya gönderdi. 25 yaşındaydı."
+        ]
+      },
+      {
+        "heading": "Liberal bakan (1904–1911)",
+        "paragraphs": [
+          "Churchill kısa sürede kendi partisiyle ters düştü. Joseph Chamberlain İngiliz sanayisini korumak ve İmparatorluğu birbirine bağlamak için gümrük tarifeleri (ithalat vergileri) kampanyası başlatınca Churchill serbest ticareti savundu ve 31 Mayıs 1904'te Avam Kamarası'nda karşı sıralara geçerek Liberallere katıldı. Pek çok Muhafazakâr onu bunun için hiç affetmedi. 1908'de, 33 yaşında, Ticaret Bakanı olarak Liberal kabineye girdi ve aynı yılın eylülünde Clementine Hozier ile evlendi. Evlilikleri 56 yıl sürdü; beş çocuklarından biri, Marigold, 1921'de iki yaşındayken öldü.",
+          "David Lloyd George ile birlikte İngiliz refah devletinin temellerini atmaya yardım etti: işsizlerin iş bulmasına yardım eden iş bulma büroları, en düşük ücretli işkollarında asgari ücreti belirleyen kurullar ve devletin ilk işsizlik sigortası. Dönemin pek çok reformcusu gibi öjeniye de ilgi duydu ve 1910'da, o dönemin diliyle “zayıf akıllı” (feeble-minded) sayılan insanlara karşı kısırlaştırma da dahil zorunlu önlemler alınmasını istedi.",
+          "Şubat 1910'dan itibaren İçişleri Bakanı olarak cezaevlerinde reform yaptı, ama sert işçi huzursuzluklarıyla da karşılaştı. Kasım 1910'da Güney Galler'deki bir maden grevi sırasında Tonypandy'de ayaklanma çıktı. Churchill önce yerel yetkililerin istediği askerleri bekletti ve onların yerine Londra polisini gönderdi; askerler daha sonra vadilere konuşlandırıldı, ama madencilere ateş açmadılar. Yine de Galler'in ve işçi hareketinin belleğinde uzun süre grevcilerin üzerine asker gönderen bakan olarak kaldı; nitekim Ağustos 1911'deki demiryolu grevinde askerler Llanelli'de iki kişiyi vurarak öldürdü. Ocak 1911'de Londra'nın East End semtindeki “Sidney Street Kuşatması”na bizzat gitti; silahlı Letonyalı devrimciler orada sonradan alev alan bir evde kıstırılmıştı. Eleştirmenler onunla şöhret peşinde koştuğu için alay etti."
+        ]
+      },
+      {
+        "heading": "Amirallik, Osmanlı zırhlıları ve Çanakkale (1911–1915)",
+        "paragraphs": [
+          "Ekim 1911'de, Almanya ile deniz silahlanma yarışının en kızıştığı sırada Churchill, Kraliyet Donanması'ndan sorumlu bakan olan Amirallik Birinci Lordu (Deniz Bakanı) oldu. En yeni zırhlıları kömürden petrole geçirdi; 1914'te hükûmet, ikmali güvenceye almak için İngiliz-İran Petrol Şirketi'nin (Anglo-Persian Oil Company) kontrol hissesini satın aldı. Bu, İngiltere'nin Orta Doğu petrolüyle uzun sürecek ilişkisinin ilk adımlarından biriydi. Ağustos 1914'te savaş başladığında filo çoktan savaş mevzilerindeydi.",
+          "İlk kararlarından biri Türkiye'yi doğrudan vurdu. İngiliz tersanelerinde Osmanlı donanması için iki modern zırhlının yapımı tamamlanmak üzereydi: Reşadiye ve Osmanlıların 1913'ün sonunda, henüz bitmemişken Brezilya'dan satın aldığı Sultan Osman-ı Evvel. Bedelin büyük kısmı ödenmişti; bu paranın bir bölümü, sıradan Osmanlı vatandaşlarının da katkıda bulunduğu ülke çapında bir bağış kampanyasıyla toplanmıştı. Gemileri yurda götürecek Osmanlı denizcileri de İngiltere'ye gelmişti. Temmuz 1914'ün sonunda Churchill gemilerin ayrılmamasını emretti ve ağustosun ilk günlerinde İngiltere onlara Kraliyet Donanması adına el koyarak HMS Agincourt ve HMS Erin adlarını verdi. Londra'nın gözünde bu olağan bir savaş tedbiriydi: Donanmanın her zırhlıya ihtiyacı vardı ve gemilerin Almanların eline geçebileceğinden korkuluyordu. Osmanlı kamuoyunun gözünde ise bu düpedüz hırsızlıktı.",
+          "Almanya bu öfkeyi hemen kullandı. 10 Ağustos'ta Alman muharebe kruvazörü Goeben ve hafif kruvazör Breslau, Akdeniz'deki İngiliz takibinden kurtularak Çanakkale Boğazı'na girdi. Kaybedilen gemilerin yerine Osmanlı donanmasına devredildiler ve Yavuz Sultan Selim ile Midilli adlarını aldılar; ama Alman mürettebatlarını ve amirallerini korudular. 29 Ekim 1914'te Rusya'nın Karadeniz limanlarına yapılan Osmanlı baskınına öncülük ettiler ve bu baskın imparatorluğu savaşa soktu. El koymanın ne kadar etkili olduğu hâlâ tartışılıyor. Osmanlı yöneticileri aynı günlerde, 2 Ağustos'ta Almanya ile gizli bir ittifak antlaşması imzaladı; tarihçi Mustafa Aksakal, onların bu ittifakı imparatorluğu kuşatan tehlikelerden kurtulmanın tek yolu olarak gördüklerini savunur. Bu görüşe göre gemiler ittifaka yol açmadı, ama onu halkın gözünde benimsetti. Olay Türkiye'de hâlâ acıyla hatırlanıyor: Örneğin tarihçi İlber Ortaylı, sıradan Osmanlıların parasını ödemeye katkıda bulunduğu gemilere el koyduğu için Churchill'i kınamış ve onu Osmanlıların parasının üzerine yatmakla suçlamıştır.",
+          "1914'ün sonunda Batı Cephesi kilitlenmişti ve Churchill cesur bir seçeneği savundu: İstanbul'a açılan dar su yolunu, Çanakkale Boğazı'nı donanmayla zorlamak. Ona göre filo Osmanlı başkentine ulaşırsa Türkiye savaş dışı bırakılabilir, Rusya'ya bir deniz yolu açılabilir ve Balkan devletleri Müttefik tarafına çekilebilirdi. Savaş Konseyi Ocak 1915'te bir deniz harekâtını onayladı; oysa Birinci Deniz Lordu Amiral John Fisher giderek daha fazla kuşkuya kapılıyordu. 18 Mart 1915'teki büyük İngiliz-Fransız saldırısı, küçük Osmanlı mayın gemisi Nusret'in gizlice döşediği bir mayın hattına takıldı: Üç zırhlı battı, başkaları ağır hasar gördü ve filo geri çekildi. Türkler 18 Mart'ı bugün de Çanakkale Zaferi'nin günü olarak anar.",
+          "25 Nisan'dan itibaren İngiliz, Avustralyalı, Yeni Zelandalı, Fransız ve Hintli askerler Gelibolu Yarımadası'na çıktı, ama sahillerden pek uzaklaşamadılar. Tepeleri Osmanlı askerleri tutuyordu; komutanlarından biri, ileride Atatürk adını alacak olan Mustafa Kemal'di. Sekiz ay süren çarpışmalar, sıcak ve salgın hastalıklardan sonra Müttefikler çekildi; son birlikler Ocak 1916'da ayrıldı. İki tarafın ölü, yaralı, kayıp ve hasta toplam kaybı yarım milyon civarındaydı; ölenlerin sayısı 100.000'i fazlasıyla aştı.",
+          "Başarısızlık Churchill'i devirdi. Fisher 15 Mayıs 1915'te istifa etti; aynı ayın sonlarında Asquith Muhafazakârlarla koalisyon kurduğunda, onların şartı Churchill'in Amirallik'ten uzaklaştırılmasıydı. Churchill umutsuzlukla baş etmek için resim yapmaya başladı ve resim ömür boyu süren bir tutkuya dönüştü. Daha sonra kurulan resmî bir soruşturma komisyonu sorumluluğu, aralarında Churchill'in de bulunduğu birkaç kişi arasında paylaştırdı."
+        ]
+      },
+      {
+        "heading": "Siperler, bakanlıklar, İrlanda ve Çanak Krizi (1915–1922)",
+        "paragraphs": [
+          "Kasım 1915'te Churchill hükûmetten ayrıldı ve Batı Cephesi'ne gitti. Ocak–Mayıs 1916 arasında Belçika'da Ploegsteert yakınlarındaki cephe hattında Royal Scots Fusiliers alayına bağlı bir taburu komuta etti. Temmuz 1917'de Lloyd George onu Mühimmat Bakanı yaptı; 1919–1921 arasında da Savaş ve Hava Bakanı oldu. Rus İç Savaşı'nda Bolşeviklere karşı askerî müdahaleyi kabinede en yüksek sesle savunan oydu; müdahale başarısız oldu. İrlanda'da, bağımsızlık savaşı sırasında, polisi takviye etmek için Black and Tans ve Auxiliaries (Yardımcı Birlikler) adlı güçlerin toplanmasını destekledi; bu güçlerin sivillere yönelik misillemeleri kötü bir ün kazandı. Öte yandan Aralık 1921'de İrlanda Özgür Devleti'ni kuran antlaşmayı imzalayan İngilizlerden biri de oydu. Sömürgeler Bakanı olarak Mart 1921'deki Kahire Konferansı'na başkanlık etti; konferans Emir Faysal'ı Irak kralı, kardeşi Abdullah'ı da Ürdün'ün (Transjordan) yöneticisi olarak belirledi.",
+          "Eylül 1922'de yeni Türkiye ile yaşanan bir krizin merkezindeydi. Mustafa Kemal'in ordusu Yunanları yenmiş ve İzmir'i geri almıştı; Türk birlikleri, Çanakkale Boğazı'nda İngiliz kuvvetlerinin tuttuğu Çanak'taki (Çanakkale) tarafsız bölgeye doğru ilerliyordu. Lloyd George ve Churchill savaşmaya hazırdı; 16 Eylül'de hükûmet, büyük ölçüde Churchill'in kaleme aldığı ve dominyonlardan asker göndermelerini isteyen bir çağrı yayımladı. Kanada ve Güney Afrika bunu reddetti, İngiliz kamuoyu da kaygıya kapıldı. Bölgedeki İngiliz komutan General Sir Charles Harington bir çatışmadan kaçındı ve Mudanya Mütarekesi (11 Ekim 1922), yeni Türkiye'yi tanıyan 1923 tarihli Lozan Antlaşması'nın yolunu açtı. Çanak Krizi, Lloyd George'un koalisyon hükûmetinin düşmesinde rol oynadı. Apandisit ameliyatından yeni çıkmış olan Churchill, Kasım 1922 seçimlerinde Dundee'deki sandalyesini kaybetti; bakanlıksız, sandalyesiz ve partisiz kalmıştı."
+        ]
+      },
+      {
+        "heading": "Maliye Bakanı (1924–1929)",
+        "paragraphs": [
+          "Churchill, artık sosyalizme karşı en güçlü set olarak gördüğü Muhafazakârlara yeniden yaklaştı. 1924'te Epping'den milletvekili seçildi ve Stanley Baldwin onu, babasının bir zamanlar oturduğu Maliye Bakanlığı koltuğuna getirerek herkesi şaşırttı. Nisan 1925'te İngiltere'yi, savaş öncesi kur olan sterlin başına 4,86 dolardan altın standardına geri döndürdü. İngiltere Merkez Bankası ve Hazine bunu istiyordu; Churchill kendi kuşkularına rağmen kabul etti. İktisatçı John Maynard Keynes, The Economic Consequences of Mr Churchill (Bay Churchill'in Ekonomik Sonuçları) adlı broşüründe karara saldırdı: Sterlinin değeri olduğundan yüksekti, ihracat zarar görüyor, işverenler ücretleri düşürmeye çalışıyordu. Kömür sanayisindeki kriz Mayıs 1926 Genel Grevi'ne yol açtı; Churchill grev sırasında hükûmetin gazetesi British Gazette'i yönetti ve sert bir tutum aldı. Dul ve yetimlere emekli aylığı da getirdi. İngiltere 1931'de altın standardını terk etti; Churchill de sonradan bu karardan pişmanlık duydu."
+        ]
+      },
+      {
+        "heading": "“Çöl yılları” (1929–1939)",
+        "paragraphs": [
+          "Muhafazakârlar 1929 seçimini kaybettikten sonra Churchill on yıl iktidarın dışında kaldı; bu yıllar sonradan onun “çöl yılları” (wilderness years) diye anıldı. Bu dönem Hindistan üzerine bir kavgayla başladı. Baldwin, Hindistan'ın özyönetime doğru temkinli adımlarla ilerlemesini destekliyordu; Churchill ise Ocak 1931'de Muhafazakâr Parti'nin ön sıralarından istifa etti ve sonradan 1935 Hindistan Hükûmeti Yasası'na dönüşecek düzenlemeye karşı uzun bir kampanya yürüttü. Gandhi'den açık bir küçümsemeyle söz etti ve Hintlilerin kendilerini yönetmeye ehil olmadığını savundu. Bu kampanya onu gerici biri gibi gösterdi ve en çok ihtiyaç duyduğu anda itibarını zedeledi.",
+          "Kent'teki evi Chartwell'de faturalarını ödemek için yazdı: anıları My Early Life (İlk Yıllarım, 1930), The World Crisis'in (Dünya Bunalımı) son ciltleri ve atası Marlborough'nun dört ciltlik hayat hikâyesi. Hitler 1933'te iktidara gelip Almanya yeniden silahlanmaya başlayınca Churchill, Alman hava kuvvetlerinin İngiltere'ninkini geride bıraktığı uyarısını Parlamento'da en ısrarla dile getiren kişi oldu. İngiltere'nin zayıflığından kaygılanan bazı devlet görevlileri ona gizlice rakamlar iletiyordu. İddialarının hepsi doğru değildi, ama temel tezi, yani Nazi Almanyası'nın ölümcül bir tehlike olduğu ve İngiltere'nin yeniden silahlanması gerektiği, doğru çıktı.",
+          "Muhakemesi her zaman sağlam değildi. Aralık 1936'da, Amerikalı ve boşanmış bir kadın olan Wallis Simpson ile evlenmek isteyen Kral VIII. Edward'ı destekledi ve Avam Kamarası'nda yuhalanarak susturuldu. Neville Chamberlain Eylül 1938'de Südet bölgesini Hitler'e bırakan Münih Anlaşması'nı imzaladığında Churchill, 5 Ekim'de Avam Kamarası'nda İngiltere ile Fransa'nın tam bir yenilgiye uğradığını söyledi. Küçük bir azınlığın sesiydi. Sonradan yazdığı The Gathering Storm (Toplanan Fırtına, 1948) onu yalnız bir kâhin gibi gösterdi. David Reynolds ve John Charmley gibi tarihçiler ise daha karışık bir sicile dikkat çekti: 1920'lerde Mussolini'yi övmüştü; Maliye Bakanı olarak da donanma harcamalarını kısmış ve on yıl içinde büyük bir savaş çıkmayacağı varsayımı olan “On Yıl Kuralı”nın kendiliğinden yenilenmesine katkıda bulunmuştu."
+        ]
+      },
+      {
+        "heading": "Yeniden Amirallikte (Eylül 1939 – Mayıs 1940)",
+        "paragraphs": [
+          "İngiltere'nin Almanya'ya savaş ilan ettiği 3 Eylül 1939'da Chamberlain, Churchill'i Savaş Kabinesi'nde de yer alacak şekilde yeniden Amirallik Birinci Lordu yaptı. Bir hafta sonra Başkan Franklin D. Roosevelt ona yazarak özel bir yazışma önerdi; 1945'e kadar iki adam yaklaşık iki bin mesaj alışverişinde bulundu. Yerinde duramayan, iyisi kötüsüyle fikirlerle dolu Churchill, donanma Aralık 1939'da La Plata (River Plate) açıklarında Graf Spee'yi kıstırıp Şubat 1940'ta Alman ikmal gemisi Altmark'taki İngiliz esirleri kurtardıkça hükûmetin en popüler bakanı oldu.",
+          "Almanya'nın, kışın Norveç'in Narvik limanı üzerinden ve Norveç kıyısı boyunca taşınan İsveç demir cevheri ikmalini kesmek için yoğun baskı yaptı. 8 Nisan 1940'ta Kraliyet Donanması Norveç karasularına mayın döşemeye başladı; ertesi gün Almanya Danimarka'yı ve Norveç'i işgal etti. Ardından gelen Müttefik harekâtı karmakarışık ve kötü planlanmıştı; sorumluluğun büyük kısmı Churchill'e düşüyordu. Ama bedeli ödeyen Chamberlain oldu. 7–8 Mayıs'taki Norveç görüşmelerinde hükûmetin Avam Kamarası'ndaki çoğunluğu 200 kadardan 81'e düştü. Kralın ve pek çok Muhafazakârın tercih ettiği Dışişleri Bakanı Lord Halifax adaylıktan çekildi. Almanya'nın Hollanda'ya, Belçika'ya ve Fransa'ya saldırdığı 10 Mayıs akşamı Kral VI. George, Churchill'den hükûmeti kurmasını istedi. Churchill 65 yaşındaydı."
+        ]
+      },
+      {
+        "heading": "Savaşa devam: Mayıs–Haziran 1940",
+        "paragraphs": [
+          "Churchill İşçi Partisi ve Liberallerle bir koalisyon ve beş kişilik bir Savaş Kabinesi kurdu: kendisi, Chamberlain, Halifax ve İşçi Partisi liderleri Clement Attlee ile Arthur Greenwood. Kendini Savunma Bakanı da yaptı; böylece kurmay başkanları doğrudan onun denetimine girdi. 13 Mayıs'ta Avam Kamarası'na “kan, emek, gözyaşı ve ter”den başka sunabileceği bir şey olmadığını ve amacın ne pahasına olursa olsun zafer olduğunu söyledi. Pek çok Muhafazakâr ona hâlâ güvenmiyordu; o gün Chamberlain'i yeni başbakandan daha coşkuyla alkışladılar.",
+          "Birkaç gün içinde Alman orduları Sedan'da cepheyi yararak Manş'a ulaştı ve İngiliz ordusunu, Fransız ordusunun da büyük bölümünü Flandre'da kıstırdı. 26–28 Mayıs arasında Savaş Kabinesi, Halifax'ın bir önerisini tartıştı: İngiltere'nin bağımsızlığına dokunulmaması hâlinde Hitler'in hangi şartları önerebileceğinin Mussolini aracılığıyla yoklanması. Churchill karşı çıktı; ona göre İngiltere bir kez pazarlığa başlarsa bir daha asla savaşamazdı. Halifax'la bozuşmamaya özen gösterdi ve zaman zaman görüşmeleri ilke olarak dışlamadı, ama ilk adımı atmayı reddetti. 28 Mayıs'ta Savaş Kabinesi dışındaki bakanlara İngiltere'nin ne olursa olsun savaşmaya devam edeceğini söyledi; bakanlar coşkuyla onun etrafında birleşti. Mussolini'ye başvurma fikrinden vazgeçildi. Tarihçi John Lukacs, Hitler'in savaşı kazanmaya hiçbir zaman bu günlerdeki kadar yaklaşmadığını savunur.",
+          "Aynı günlerde Dinamo Harekâtı ile 338.000 kadar İngiliz ve Fransız askeri Dunkirk'ten kurtarıldı. 4 Haziran'da Churchill Avam Kamarası'nı bu kurtuluşu bir zafer gibi görmemesi konusunda uyardı, ardından İngiltere'nin sahillerde, tarlalarda ve sokaklarda savaşacağına ve asla teslim olmayacağına söz verdi. Fransa yine de düştü. Churchill 16 Haziran'da iki ülkenin birleşmesini bile önerdi, ama ertesi gün Mareşal Pétain mütareke istedi. 18 Haziran'da Churchill Avam Kamarası'na Britanya Muharebesi'nin başlamak üzere olduğunu söyledi ve ulusa, bin yıl sonra bile insanların bunun onların en şanlı saati olduğunu söyleyeceği biçimde davranma çağrısı yaptı. Dünyaya, özellikle de ABD'ye, İngiltere'nin acımasızca savaşacağını göstermek için ardından en zor kararlarından birini verdi: 3 Temmuz'da Kraliyet Donanması, Almanların eline geçmesini önlemek için Cezayir'deki Mers-el-Kebir'de Fransız filosuna saldırdı ve 1.297 Fransız denizci öldü."
+        ]
+      },
+      {
+        "heading": "Britanya Muharebesi, Blitz ve Amerikan yardımı (1940–1941)",
+        "paragraphs": [
+          "Temmuz–Ekim 1940 arasında Luftwaffe, bir istilanın ilk adımı olarak Kraliyet Hava Kuvvetleri'ni (RAF) yok etmeye çalıştı. Muharebeyi Avcı Komutanlığı'nın pilotları ve yer personeli, radar ve uçak fabrikaları kazandı; ama ona sözlerini veren Churchill oldu. 20 Ağustos'ta Avam Kamarası'nda şöyle dedi: “İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.” Eylülde Hitler istilayı erteledi. Eylül 1940'tan Mayıs 1941'e kadar Alman bombardıman uçakları Blitz adı verilen saldırılarda Londra'yı ve başka şehirleri vurdu; 40.000'den fazla sivil öldü. Churchill bombalanan sokakları dolaştı ve Londra'dan ayrılmayı reddetti.",
+          "Herkesi yorucu bir tempoda çalıştırırdı: Çalışma günü gecenin geç saatlerinde biter; bakanlara ve komutanlara bazılarının üzerinde “Bugün Yapılacak” (Action This Day) yazan kısa notlar yağdırır, harekâtlara karışır, onu hayal kırıklığına uğratan generalleri görevden alırdı. İngiltere tek başına kazanamazdı ve 1940'ın sonunda Amerikan silahlarını ödeyecek dolarları tükeniyordu. Churchill aralık ayında Roosevelt'e yazdığı uzun bir mektupla tehlikeyi anlattı. Roosevelt'in cevabı, 11 Mart 1941'de imzalanan Ödünç Verme ve Kiralama Yasası (Lend-Lease) oldu: ABD silah, gıda ve hammadde sağlayacak, hesap savaştan sonra görülecekti. Akdeniz'de ise Churchill'in Yunanistan'a asker gönderme kararı, 1941 baharında Yunanistan'da ve Girit'te yenilgiyle sonuçlandı."
+        ]
+      },
+      {
+        "heading": "Büyük İttifak (1941)",
+        "paragraphs": [
+          "22 Haziran 1941'de Almanya Sovyetler Birliği'ni işgal etti. O akşam yirmi yılı aşkın süredir komünizmin düşmanı olan Churchill, radyodan İngiltere'nin Rusya'ya elinden gelen her yardımı yapacağını duyurdu: Hitler'in yok edilmesi her şeyden önce geliyordu. Ağustosta Prince of Wales zırhlısıyla Atlantik'i geçerek Newfoundland'deki Placentia Körfezi'nde Roosevelt ile buluştu. 14 Ağustos'ta yayımlanan ortak bildiri, yani Atlantik Bildirisi, bütün halkların kendi yönetimlerini seçme hakkı da dahil, savaş sonrası dünya için ortak hedefler ortaya koydu. Churchill kısa süre sonra Avam Kamarası'nda bu ilkenin Hindistan ve Burma için değil, Nazilerin fethettiği ülkeler için geçerli olduğunu söyledi; sömürgelerdeki milliyetçiler bu ayrımı acıyla not etti.",
+          "7 Aralık 1941'de Japonya Pearl Harbor'a ve İngiliz Malaya'sına saldırdı. Churchill sonradan, ABD artık savaşta olduğu için o gece savaşın kazanılacağını anladığını yazdı. İngiltere ertesi gün Japonya'ya savaş ilan etti. İki hafta sonra Churchill Washington'daydı; orada Roosevelt ile birlikte önce Almanya'nın yenilmesi kararını teyit ettiler ve ittifakın ortak yönetim mekanizmasını kurdular."
+        ]
+      },
+      {
+        "heading": "Felaketten El Alameyn'e (1942)",
+        "paragraphs": [
+          "Yeni yıl bir dizi felaket getirdi. 15 Şubat 1942'de Singapur teslim oldu ve 80.000 kadar İngiliz, Hintli ve Avustralyalı asker esir düştü; Churchill sonradan bunu İngiliz tarihinin en büyük felaketi saydı. Burma mayısa kadar elden çıktı. 21 Haziran'da, Churchill Beyaz Saray'dayken, Libya'daki Tobruk 33.000 kadar askerle teslim oldu; Roosevelt hemen, yeni Sherman tankları da dahil yardım önerdi. Ülkede eleştirmenler onun savaşı yönetişine saldırıyordu, ama 2 Temmuz'da Avam Kamarası bir kınama önergesini 25'e karşı 475 oyla reddetti.",
+          "Ağustosta Churchill, o yıl Fransa'da ikinci bir cephe açılmayacağını, yalnızca Kuzey Afrika'ya çıkarma yapılacağını bildirmek için Stalin ile ilk görüşmesine Moskova'ya uçtu. Mısır'daki komuta yapısını da değiştirdi ve 8. Ordu'yu General Bernard Montgomery'ye verdi. 23 Ekim'de Montgomery El Alameyn'de saldırıya geçti; 4 Kasım'da Rommel'in ordusu geri çekiliyordu ve 8 Kasım'da İngiliz-Amerikan kuvvetleri Fas'a ve Cezayir'e çıktı. 10 Kasım'da Londra'daki Mansion House'da Churchill sözlerini özenle seçti: Bu son değildi, sonun başlangıcı bile değildi, ama belki de başlangıcın sonuydu. 15 Kasım'da, 1940'tan beri susan kilise çanları İngiltere'nin dört bir yanında çaldı."
+        ]
+      },
+      {
+        "heading": "Türkiye: Adana ve Kahire (1943)",
+        "paragraphs": [
+          "Ocak 1943'te Churchill ve Roosevelt Kazablanka'da buluştu, sıradaki hedefin Sicilya olmasına karar verdi ve Müttefiklerin Almanya, İtalya ve Japonya'dan kayıtsız şartsız teslimiyetten azını kabul etmeyeceğini açıkladı. Churchill ardından, kendi Savaş Kabinesi'nin kuşkularına rağmen Türkiye'ye uçtu. 30–31 Ocak'ta Adana yakınlarındaki Yenice istasyonunda, bir tren vagonunda Cumhurbaşkanı İsmet İnönü ile görüştü; İnönü'nün yanında Başbakan Şükrü Saracoğlu, Dışişleri Bakanı Numan Menemencioğlu ve Mareşal Fevzi Çakmak vardı. Churchill Türkiye'nin savaşa girmesini ya da hiç değilse Müttefik uçaklarının Romanya'daki Ploieşti petrol sahalarını bombalamak için Türk hava üslerini kullanmasına izin vermesini istiyor, Ege'ye ve Balkanlar'a bir kapı açmayı umuyordu. Modern silahlar vaat etti ve savaş sonrası dünyada Türkiye'nin güvenliğinden sıcak bir dille söz etti. Türkler dostça davrandı, silahları memnuniyetle karşıladı ve hiçbir taahhütte bulunmadı.",
+          "Ankara'nın temkinli olmak için sağlam nedenleri vardı. Ordu modern teçhizattan yoksundu; İstanbul, Balkanlar'daki Alman bombardıman uçaklarının kolayca ulaşabileceği mesafedeydi; hepsinden önemlisi Türk yöneticiler, savaşa girerlerse Sovyet askerlerinin “kurtarıcı” olarak gelip bir daha gitmeyeceğinden korkuyordu. Churchill'in 1943 sonbaharında Onikiadalar'ı ele geçirme girişiminin başarısızlığı, yani Almanların İstanköy'ü ve Leros'u İngiliz garnizonlarından alması, bu kuşkuları derinleştirdi. Tahran'da Üç Büyükler Türkiye'nin savaşa girmesi için bastırmayı kararlaştırdı ve 4–6 Aralık'ta İnönü Kahire'de Churchill ve Roosevelt ile görüştü. Savaşa girmeyi ilke olarak kabul etti, ama artık Fransa çıkarmasına odaklanmış olan Müttefiklerin karşılamayacağı şartlar koydu: büyük miktarda silah teslimatı ve Balkanlar için açık bir Müttefik planı. Hayal kırıklığına uğrayan İngiltere 1944 başında silah sevkiyatını askıya aldı. Türkiye Ağustos 1944'te Almanya ile ilişkilerini kesti ve Birleşmiş Milletler'in kuruluş konferansına katılma hakkı kazanmak için ancak 23 Şubat 1945'te savaş ilan etti.",
+          "Churchill Türkiye'nin temkinliliğine öfkeleniyordu, ama Türk ve yabancı tarihçilerin çoğu İnönü'nün tarafsızlık politikasının ülkesine iyi hizmet ettiği kanısındadır: 1944'ten sonra Bulgaristan'ın ve Romanya'nın başına gelenler, Sovyet “kurtuluşunun” ne anlama gelebileceğini gösterdi. Türk okurlar için bu hikâyede bir ironi de var: 1914'te Osmanlı zırhlılarına el koyan ve 1915'te Çanakkale harekâtını başlatan adam, 1943'ün büyük bölümünü Türkiye'yi müttefik olarak kazanmaya çalışarak geçirdi."
+        ]
+      },
+      {
+        "heading": "Hindistan ve Bengal kıtlığı (1942–1944)",
+        "paragraphs": [
+          "Hindistan İmparatorluğa 2,5 milyon kadar gönüllü asker verdi, ama Churchill'in Hindistan'ın özyönetimi konusundaki görüşleri değişmemişti. Mart 1942'de Sir Stafford Cripps, Hindistan'a savaştan sonra Milletler Topluluğu'ndan ayrılma hakkını da içeren tam özyönetim önerdi; görüşmeler başarısız oldu ve ağustosta Hindistan Ulusal Kongresi “Hindistan'dan Çekilin” (Quit India) hareketini başlattı. Aralarında Gandhi ve Nehru'nun da bulunduğu liderleri hapse atıldı, protestolar zorla bastırıldı. Kasım 1942'de Churchill, Britanya İmparatorluğu'nun dağılmasına başkanlık etmek için başbakan olmadığını ilan etti.",
+          "1943'te Bengal yüzyılın en ağır kıtlıklarından birini yaşadı. Japonların Burma'yı ele geçirmesi pirinç ithalatını kesmişti; bir kasırga ve bitki hastalığı 1942 hasadına zarar vermişti; savaş harcamaları fiyatları yükseltiyordu; bir Japon çıkarmasından korkan yetkililer kıyı bölgelerindeki tekneleri ve pirinci toplatmıştı; tüccarlar stok yapıyordu; tahıl fazlası olan eyaletler tahılın dışarı çıkmasını kısıtlıyordu; Bengal eyalet hükûmeti ise uzun süre kıtlık olduğunu bile kabul etmedi. Açlıktan ve ardından gelen salgın hastalıklardan ölenlerin sayısı yaklaşık 1,5 milyon (1945'te resmî Kıtlık Soruşturma Komisyonu'nun verdiği rakam) ile 3 milyon kadar arasındadır; ölenlerin çoğu yoksul tarım işçileri, balıkçılar ve zanaatkârlardı.",
+          "Londra'nın payı şiddetle tartışılıyor. Gemiler savaşın en kıt kaynağıydı ve Savaş Kabinesi, başka yerlerdeki askerî ihtiyaçlara öncelik vererek Hindistan'a defalarca Delhi'deki hükûmetin ve Hindistan Bakanı Leo Amery'nin istediğinden daha az tahıl gönderdi. Churchill kabinede Hintliler hakkında aşağılayıcı sözler söyledi; Amery 1944'te günlüğüne, Churchill'e onun Hindistan'a bakışıyla Hitler'inki arasında pek fark görmediğini söylediğini yazdı. 20 Ekim 1943'te göreve başlayan yeni Genel Vali Mareşal Wavell, yiyecek taşımak ve yardım kampları kurmak için orduyu kullandı ve Londra'dan ithalat için ısrarla talepte bulundu; talepleri ancak kısmen karşılandı. Nisan 1944'te Churchill, Hindistan'a buğday taşımak için Roosevelt'ten gemi de istedi, ama Roosevelt reddetti. Churchill hükûmetinin kıtlığı ne ölçüde ağırlaştırdığı ve önyargılarının kararlarını ne kadar etkilediği, hayatının en keskin tartışmalarından biri olmayı sürdürüyor."
+        ]
+      },
+      {
+        "heading": "Tahran, D-Günü ve “yüzdeler” (1943–1944)",
+        "paragraphs": [
+          "1943'e gelindiğinde İngiltere, kendisinden çok daha güçlü iki müttefikin küçük ortağıydı. Churchill düşmanın zayıf kanadı olarak gördüğü Akdeniz'deki harekâtları savunuyordu; Amerikalılar ise onun Fransa çıkarmasını geciktirmek istediğinden şüpheleniyordu. Üç Büyüklerin ilk buluşması olan Tahran Konferansı'nda (28 Kasım – 1 Aralık 1943) Stalin ve Roosevelt, Manş'ı aşan çıkarmanın Mayıs 1944'te yapılması kararını kabul ettirdi. Churchill'in gözde projesi olan Ocak 1944'teki Anzio çıkarması ise İtalya'daki tıkanıklığı aşamadı.",
+          "Normandiya Çıkarması 6 Haziran 1944'te başladığında Churchill çıkarmayı bir savaş gemisinden izlemek istedi; onu ancak Kral'ın kişisel ricası vazgeçirebildi. 12 Haziran'da çıkarma bölgesine geçti. Temmuzda Macaristan Yahudilerinin Auschwitz'e sürüldüğü haberi Londra'ya ulaşınca Dışişleri Bakanı Anthony Eden'e hava kuvvetlerinden ne yapılabilirse onu sağlamasını söyledi; Hava Bakanlığı itiraz etti ve hiçbir saldırı yapılmadı.",
+          "Ekim 1944'te Moskova'ya uçtu. 9 Ekim'de, Kızıl Ordu'nun ilerleyişinin Güneydoğu Avrupa'nın kaderini belirleyeceğinden kaygılanarak masanın öbür tarafına, nüfuz paylarını öneren yarım sayfalık bir kâğıt uzattı: Romanya'da yüzde 90 ve Bulgaristan'da yüzde 75 Sovyetler Birliği'ne, Yunanistan'da yüzde 90 İngiltere'ye; Yugoslavya'da ve Macaristan'da ise eşit paylaşım. Stalin kâğıdı mavi kalemle işaretledi. Pazarlık Yunanistan için geçerli oldu: Aralıkta Atina'da İngiliz askerleriyle komünistlerin yönettiği direniş hareketi arasında çatışma çıktığında Stalin karışmadı ve Churchill bir uzlaşma sağlamak için Noel günü Atina'ya uçtu. Eleştirmenlere göre “Yüzdeler Anlaşması” küçük ulusların alaycı bir biçimde paylaşılmasıydı; savunucularına göre ise Sovyet egemenliğinden kurtarılabilecek olanı kurtarmaya yönelik gerçekçi bir girişimdi."
+        ]
+      },
+      {
+        "heading": "Yalta ve Almanya'nın bombalanması (1945)",
+        "paragraphs": [
+          "Kırım'daki Yalta Konferansı'nda (4–11 Şubat 1945) Üç Büyükler Almanya'nın işgali, Birleşmiş Milletler'in kurulması ve Sovyetler Birliği'nin Japonya'ya karşı savaşa girmesi konularında anlaştı. Polonya konusunda Churchill çok uğraştı ama yalnızca vaatler alabildi: Sovyetler Birliği doğu Polonya'yı elinde tuttu, Polonya'nın kaybı batıda Alman topraklarıyla telafi edilecekti; Sovyet destekli hükûmet ise genişletilecek ve serbest seçimler yapacaktı, ama bu seçimler hiç yapılmadı. Konferansta Batı'da bulunan Sovyet vatandaşlarının ülkelerine geri gönderilmesi de kararlaştırıldı; bunların çoğu isteklerine karşın çalışma kamplarına ya da ölüme gönderildi. Churchill anlaşmaları Avam Kamarası'nda savundu, ama kendi içinde Sovyet niyetlerine ilişkin kaygısı giderek arttı.",
+          "Almanya'nın bombalanmasını, RAF Bombardıman Komutanlığı'nın Alman topraklarını vurmak için İngiltere'nin elindeki tek araç olduğu 1940'tan beri destekliyordu. 1942'den itibaren Hava Mareşali Arthur Harris'in yönetiminde RAF, sanayiyi, konutları ve işçilerin moralini hedef alarak koca şehirleri geceleri bombaladı. Temmuz 1943'teki Hamburg akınları 34.000 ile 46.000 arasında insanın ölümüne yol açtı. Müttefik bombardımanı toplamda yüz binlerce Alman sivilin ölümüne neden oldu; tahminler kabaca 350.000 ile 600.000 arasında değişiyor. Bombardıman Komutanlığı'nın kendisi de 55.000 kadar hava personeli kaybetti. 13 Şubat 1945 gecesi RAF, ardından sonraki iki gün Amerikan bombardıman uçakları Dresden'i harabeye çevirdi; bir tarihçiler komisyonu sonradan ölü sayısını en fazla 25.000 olarak belirledi.",
+          "28 Mart 1945'te Churchill kurmay başkanlarına gönderdiği bir notta, Alman şehirlerinin “salt terörü artırmak için” bombalanmasının gözden geçirilmesi gerektiğini ve Dresden'in yıkımının “Müttefik bombardımanının yürütülüşüne karşı ciddi bir soru işareti” olarak durduğunu yazdı. Hava Kurmaylığı öfkelendi: Onun onayladığı bir politikayı uygulamışlardı. Churchill notu geri çekti ve 1 Nisan'da, alan bombardımanının İngiltere'nin kendi çıkarları açısından gözden geçirilmesini isteyen daha yumuşak bir metinle değiştirdi. Eleştirmenler ilk notu, desteklediği bir politikayla arasına mesafe koyma girişimi olarak görür; başkaları ise bunda gerçek bir huzursuzluk görür."
+        ]
+      },
+      {
+        "heading": "Zafer ve yenilgi (1945)",
+        "paragraphs": [
+          "8 Mayıs 1945'te Churchill Almanya'nın teslim olduğu haberini radyodan duyurdu ve Whitehall'da büyük kalabalıklar tarafından alkışlandı. Dört gün sonra Başkan Truman'ı Avrupa'nın üzerine bir demir perdenin inmekte olduğu konusunda uyardı. Koalisyon 23 Mayıs'ta dağıldı ve Churchill bir Muhafazakâr geçici hükûmetin başında 5 Temmuz genel seçimine girdi. Kampanyası ters tepti: İlk radyo konuşmasında sosyalist bir hükûmetin bir tür Gestapo'ya ihtiyaç duyacağını iddia etti; bu, beş yıl boyunca yanında sadakatle görev yapmış İşçi Partili bakanlara bir hakaretti. 26 Temmuz'da açıklanan sonuçlar İşçi Partisi'ne 393 sandalyeyle ezici bir zafer kazandırdı ve Churchill aynı akşam istifa etti. Seçmenler savaş liderine hayrandı, ama 1942 tarihli Beveridge Raporu'nun vaat ettiği sosyal reformları istiyordu; pek çoğu da Muhafazakârların ağırlıkta olduğu hükûmetler altında geçen 1930'ların zor yıllarını unutmamıştı. Bundan kısa süre önce Churchill hükûmeti, 1943 tarihli Quebec Anlaşması'nın gerektirdiği resmî İngiliz onayını, atom bombasının Amerikalılarca Japonya'ya karşı kullanılması için vermişti."
+        ]
+      },
+      {
+        "heading": "Demir perde ve savaş anıları (1945–1951)",
+        "paragraphs": [
+          "Muhalefet lideri olarak da Churchill bir dünya figürü olmayı sürdürdü. 5 Mart 1946'da Missouri'nin Fulton kasabasındaki Westminster College'da, yanında Başkan Truman varken, Baltık'taki Stettin'den Adriyatik'teki Trieste'ye kadar kıtanın üzerine bir demir perdenin indiğini ilan etti ve İngiltere ile ABD arasında özel bir ilişki kurulması çağrısında bulundu. Stalin onu Hitler'e benzetti. Konuşma zamanla Soğuk Savaş'ın kurucu metinlerinden biri sayıldı. Eylül 1946'da Zürih'te Fransa ile Almanya'nın uzlaşmasına dayanan birleşik bir Avrupa çağrısı yaptı, ama İngiltere'yi bu Avrupa'nın içinde düşünmüyordu.",
+          "Savaşın tarihini de yazdı. Bir araştırmacı ekibiyle hazırlanan ve elinde tuttuğu resmî belgelere dayanan altı ciltlik The Second World War (İkinci Dünya Savaşı, 1948–1954) muazzam satış rakamlarına ulaştı ve dünyanın bu savaşı on yıllarca nasıl hatırlayacağını biçimlendirdi. Tarihçi David Reynolds'ın gösterdiği gibi bu ciltler aynı zamanda siyasi bir eylemdi: Churchill kendi sicilini en iyi biçimde sundu, onu utandırabilecek ya da Amerikalılarla ilişkilere zarar verebilecek olayları ya dışarıda bıraktı ya da yumuşattı."
+        ]
+      },
+      {
+        "heading": "Yeniden başbakan (1951–1955)",
+        "paragraphs": [
+          "Muhafazakârlar Ekim 1951 seçimini kazandı ve 77. doğum gününe bir ay kala Churchill, 26 Ekim'de yeniden başbakan oldu. İkinci hükûmeti iç politikada ılımlıydı: İşçi Partisi'nin kurduğu refah devletinin büyük bölümünü korudu, rekor sayıda konut inşa etti ve savaş dönemindeki karne uygulamasına son verdi. 23 Haziran 1953'te ağır bir felç geçirdi; kamuoyuna yalnızca dinlenmesi gerektiği söylendi. Aynı yılın ekim ayında tarih ve biyografi alanındaki yazıları ve hitabeti nedeniyle Nobel Edebiyat Ödülü'ne layık görüldü.",
+          "Mart 1953'te Stalin'in ölümünden sonra yeni Sovyet liderleriyle görüşüp Soğuk Savaş'ı yumuşatmayı umdu, ama ne Başkan Eisenhower ne de kendi Dışişleri Bakanı Anthony Eden bu umudu paylaştı. Denizaşırı topraklarda hükûmeti İmparatorluğu elde tutmak için savaştı. Kenya'da onun hükûmeti döneminde başlayan Mau Mau ayaklanmasının bastırılması yargılamasız toplu gözaltıları, işkenceyi ve binden fazla idamı içerdi; 1953'te İngiltere, İran Başbakanı Muhammed Musaddık'ı deviren darbenin örgütlenmesinde ABD ile birlikte hareket etti. Churchill nihayet 5 Nisan 1955'te istifa ederek yerini Eden'e bıraktı."
+        ]
+      },
+      {
+        "heading": "Son yıllar ve cenaze (1955–1965)",
+        "paragraphs": [
+          "Churchill 1964'e kadar Avam Kamarası'nda kaldı ve İngilizce Konuşan Halkların Tarihi adlı eserini tamamladı. 1963'te Başkan Kennedy onu ABD'nin fahri vatandaşı ilan etti; bu onuru alan ilk kişi oydu. Ağır bir felcin ardından 24 Ocak 1965'te Londra'daki evinde, 28 Hyde Park Gate'te, 90 yaşında öldü; o gün babasının ölümünün tam yetmişinci yıldönümüydü.",
+          "Naaşı Westminster Hall'da halkın ziyaretine açıldığında 300.000 kadar insan tabutunun önünden geçti. 30 Ocak 1965'te St Paul Katedrali'nde Kraliçe'nin ve yüzden fazla ülkenin temsilcilerinin katıldığı bir devlet töreniyle uğurlandı. Tabutu ardından Havengore adlı tekneyle Thames Nehri boyunca taşındı ve liman işçileri vinçlerini selam verircesine indirdi. Kendi isteği üzerine, doğduğu Blenheim Sarayı'na yakın Bladon'daki St Martin Kilisesi'nin mezarlığına gömüldü."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1938-10-05",
+        "month": "prologue",
+        "text": "Avam Kamarası'ndaki Münih Anlaşması görüşmelerinde anlaşmayı İngiltere ve Fransa için tam bir yenilgi olarak kınar."
+      },
+      {
+        "date": "1939-09-03",
+        "month": "1939-09",
+        "text": "İngiltere Almanya'ya savaş ilan eder. Chamberlain, Churchill'i Savaş Kabinesi'nde de yer alacak şekilde yeniden Amirallik Birinci Lordu yapar."
+      },
+      {
+        "date": "1940-04-08",
+        "month": "1940-04",
+        "text": "Kraliyet Donanması, Churchill'in uzun süredir savunduğu plan uyarınca Norveç karasularına mayın döşemeye başlar; ertesi gün Almanya Danimarka'yı ve Norveç'i işgal eder, ardından gelen Müttefik harekâtı başarısız olur."
+      },
+      {
+        "date": "1940-05-10",
+        "month": "1940-05",
+        "text": "Almanya'nın Batı'da saldırıya geçtiği günün akşamı başbakan olur."
+      },
+      {
+        "date": "1940-05-13",
+        "month": "1940-05",
+        "text": "Başbakan olarak Avam Kamarası'nda yaptığı ilk konuşmada “kan, emek, gözyaşı ve ter”den başka bir şey vaat edemeyeceğini söyler."
+      },
+      {
+        "date": "1940-05-28",
+        "month": "1940-05",
+        "text": "Halifax'ın Hitler'in şartlarını Mussolini aracılığıyla yoklama önerisi üzerine Savaş Kabinesi'nde üç gün süren tartışmanın ardından bakanlarına İngiltere'nin savaşmayı sürdüreceğini söyler."
+      },
+      {
+        "date": "1940-06-04",
+        "month": "1940-06",
+        "text": "Dunkirk tahliyesi sona ererken Avam Kamarası'na İngiltere'nin sahillerde savaşacağını ve asla teslim olmayacağını söyler."
+      },
+      {
+        "date": "1940-06-18",
+        "month": "1940-06",
+        "text": "Avam Kamarası'na Britanya Muharebesi'nin başlamak üzere olduğunu söyler: “Bu, onların en şanlı saatiydi.”"
+      },
+      {
+        "date": "1940-07-03",
+        "month": "1940-07",
+        "text": "Onun emriyle Kraliyet Donanması Mers-el-Kebir'deki Fransız filosuna saldırır; 1.297 Fransız denizci ölür."
+      },
+      {
+        "date": "1940-08-20",
+        "month": "1940-08",
+        "text": "RAF'ın havacılarına övgüde bulunur: “İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.”"
+      },
+      {
+        "date": "1940-09-07",
+        "month": "1940-09",
+        "text": "Blitz, Londra rıhtımlarına yapılan büyük bir akınla başlar; Churchill ertesi gün bombalanan East End'i dolaşır."
+      },
+      {
+        "date": "1941-03-11",
+        "month": "1941-03",
+        "text": "Roosevelt, Churchill'in Aralık 1940'taki mektubunda yaptığı çağrıya cevap olan Ödünç Verme ve Kiralama Yasası'nı (Lend-Lease) imzalar."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Almanya'nın SSCB'yi işgal ettiği günün akşamı radyodan İngiltere'nin Rusya'ya elinden gelen her yardımı yapacağını duyurur."
+      },
+      {
+        "date": "1941-08-14",
+        "month": "1941-08",
+        "text": "Newfoundland'deki Placentia Körfezi'nde Roosevelt ile yaptığı görüşmelerin (9–12 Ağustos) ardından Atlantik Bildirisi yayımlanır."
+      },
+      {
+        "date": "1941-12-07",
+        "month": "1941-12",
+        "text": "Japonların Pearl Harbor'a saldırdığı haberini Chequers'ta alır; İngiltere ertesi gün Japonya'ya savaş ilan eder."
+      },
+      {
+        "date": "1942-02-15",
+        "month": "1942-02",
+        "text": "Singapur teslim olur ve 80.000 kadar İngiliz, Hintli ve Avustralyalı asker esir düşer; Churchill o akşam radyodan ulusa seslenir."
+      },
+      {
+        "date": "1942-06-21",
+        "month": "1942-06",
+        "text": "Tobruk'un 33.000 kadar askerle teslim olduğunu Beyaz Saray'da öğrenir."
+      },
+      {
+        "date": "1942-07-02",
+        "month": "1942-07",
+        "text": "Avam Kamarası, savaşı yönetişine yönelik bir kınama önergesini 25'e karşı 475 oyla reddeder."
+      },
+      {
+        "date": "1942-08-12",
+        "month": "1942-08",
+        "text": "1942'de Fransa'da ikinci bir cephe açılmayacağını anlatmak üzere Stalin ile ilk görüşmesi için Moskova'ya gelir."
+      },
+      {
+        "date": "1942-11-10",
+        "month": "1942-11",
+        "text": "El Alameyn zaferi ve Torch çıkarmalarının ardından Mansion House'daki konuşmasında “başlangıcın sonu”ndan söz eder."
+      },
+      {
+        "date": "1943-01-24",
+        "month": "1943-01",
+        "text": "Kazablanka Konferansı, Roosevelt'in Churchill yanındayken kayıtsız şartsız teslimiyet talebini açıklamasıyla sona erer."
+      },
+      {
+        "date": "1943-01-30",
+        "month": "1943-01",
+        "text": "Adana yakınlarındaki Yenice istasyonunda bir tren vagonunda Cumhurbaşkanı İsmet İnönü ile görüşür (30–31 Ocak); Türkiye İngiliz silahlarını memnuniyetle karşılar, ama savaşa girme taahhüdünde bulunmaz."
+      },
+      {
+        "date": "1943-10-20",
+        "month": "1943-10",
+        "text": "Bengal kıtlığının en ağır döneminde Mareşal Wavell Hindistan Genel Valisi olarak göreve başlar; Savaş Kabinesi onun tahıl ithalatı taleplerini ancak kısmen karşılar."
+      },
+      {
+        "date": "1943-11-28",
+        "month": "1943-11",
+        "text": "Tahran Konferansı açılır: Churchill, Roosevelt ve Stalin ilk kez bir araya gelir (28 Kasım – 1 Aralık)."
+      },
+      {
+        "date": "1943-12-04",
+        "month": "1943-12",
+        "text": "Kahire'de İnönü ve Roosevelt ile görüşür (4–6 Aralık); İnönü savaşa girmeyi yalnızca ilke olarak ve Müttefiklerin karşılamayacağı şartlarla kabul eder."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "D-Günü: Müttefikler Normandiya'ya çıkar. Kral'ın ricası üzerine İngiltere'de kalan Churchill, 12 Haziran'da çıkarma bölgesini ziyaret eder."
+      },
+      {
+        "date": "1944-10-09",
+        "month": "1944-10",
+        "text": "Kremlin'de Stalin'e Güneydoğu Avrupa'daki nüfuz “yüzdeler”ini önerir; Stalin kâğıdı işaretler."
+      },
+      {
+        "date": "1944-12-25",
+        "month": "1944-12",
+        "text": "İngiliz askerleriyle komünistlerin yönettiği ELAS arasındaki çatışmalar sürerken bir uzlaşma sağlamak için Atina'ya uçar."
+      },
+      {
+        "date": "1945-02-04",
+        "month": "1945-02",
+        "text": "Yalta Konferansı açılır (4–11 Şubat); Almanya, Polonya, Birleşmiş Milletler ve Sovyetler Birliği'nin Japonya'ya karşı savaşa girmesi konularında anlaşmalar yapılır."
+      },
+      {
+        "date": "1945-03-28",
+        "month": "1945-03",
+        "text": "Kurmay başkanlarına, Alman şehirlerinin bombalanmasını sorgulayan ve Dresden'in yıkımını ciddi bir soru işareti olarak niteleyen bir not gönderir; not geri çekilir ve 1 Nisan'da başka bir metinle değiştirilir."
+      },
+      {
+        "date": "1945-05-08",
+        "month": "1945-05",
+        "text": "Avrupa'da Zafer Günü: Almanya'nın teslim olduğu haberini radyodan duyurur ve Whitehall'daki kalabalıklar tarafından alkışlanır."
+      },
+      {
+        "date": "1945-07-26",
+        "month": "1945-07",
+        "text": "Seçim sonuçları İşçi Partisi'ne ezici bir zafer getirir; Churchill istifa eder ve Clement Attlee başbakan olur."
+      },
+      {
+        "date": "1946-03-05",
+        "month": "epilogue",
+        "text": "Missouri'nin Fulton kasabasında, Stettin'den Trieste'ye kadar Avrupa'nın üzerine bir demir perdenin indiğini ilan eder."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Sunabileceğim hiçbir şey yok; kan, emek, gözyaşı ve terden başka. … Ne pahasına olursa olsun zafer, bütün teröre rağmen zafer, yol ne kadar uzun ve zorlu olursa olsun zafer; çünkü zafer olmadan var olmak da yoktur.",
+        "original": "I have nothing to offer but blood, toil, tears and sweat. … victory at all costs, victory in spite of all terror, victory, however long and hard the road may be; for without victory, there is no survival.",
+        "date": "1940-05-13",
+        "context": "Başbakan olarak Avam Kamarası'nda yaptığı ilk konuşma; yeni koalisyon hükûmeti için güvenoyu istiyordu. Aynı sözleri o gün daha önce bakanlarına da söylemişti (çeviri).",
+        "sourceIds": [
+          "churchill-01"
+        ]
+      },
+      {
+        "text": "Bu kurtuluşa bir zaferin niteliklerini yüklememeye çok dikkat etmeliyiz. Savaşlar tahliyelerle kazanılmaz.",
+        "original": "We must be very careful not to assign to this deliverance the attributes of a victory. Wars are not won by evacuations.",
+        "date": "1940-06-04",
+        "context": "Dunkirk tahliyesinin sonunda Avam Kamarası'nda yaptığı açıklama; ordunun kurtarılmasının bir zafer gibi kutlanmasına karşı uyarı (çeviri).",
+        "sourceIds": [
+          "churchill-02"
+        ]
+      },
+      {
+        "text": "…sahillerde savaşacağız, iniş alanlarında savaşacağız, tarlalarda ve sokaklarda savaşacağız, tepelerde savaşacağız; asla teslim olmayacağız…",
+        "original": "…we shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills; we shall never surrender…",
+        "date": "1940-06-04",
+        "context": "Aynı açıklamanın kapanış bölümü. Churchill ulusu ve ABD'yi Fransa'nın düşebileceği ihtimaline hazırlıyordu (çeviri).",
+        "sourceIds": [
+          "churchill-02"
+        ]
+      },
+      {
+        "text": "General Weygand'ın Fransa Muharebesi dediği muharebe sona erdi. Sanırım Britanya Muharebesi başlamak üzere. … insanlar yine “Bu, onların en şanlı saatiydi” diyecek.",
+        "original": "What General Weygand called the Battle of France is over. I expect that the Battle of Britain is about to begin. … men will still say, 'This was their finest hour.'",
+        "date": "1940-06-18",
+        "context": "Fransa'nın mütareke istemesinin ertesi günü Avam Kamarası'nda yaptığı konuşma; aynı akşam konuşmayı BBC'de yeniden okudu. Basılı metinler, son sözlerden hemen önceki cümlede Hansard'dakinden biraz farklıdır (çeviri).",
+        "sourceIds": [
+          "churchill-03",
+          "churchill-04"
+        ]
+      },
+      {
+        "text": "İnsanlık çatışmaları tarihinde hiçbir zaman bu kadar çok kişi, bu kadar az kişiye bu kadar çok şey borçlu olmamıştı.",
+        "original": "Never in the field of human conflict was so much owed by so many to so few.",
+        "date": "1940-08-20",
+        "context": "Avam Kamarası'nda savaşı değerlendirdiği konuşma; Britanya Muharebesi'ndeki RAF havacılarına övgü (çeviri).",
+        "sourceIds": [
+          "churchill-05"
+        ]
+      },
+      {
+        "text": "Bu son değil. Sonun başlangıcı bile değil. Ama belki de başlangıcın sonu.",
+        "original": "Now this is not the end. It is not even the beginning of the end. But it is, perhaps, the end of the beginning.",
+        "date": "1942-11-10",
+        "context": "El Alameyn ve Müttefiklerin Kuzey Afrika çıkarmalarından sonra Londra'daki Mansion House'da, Lord Mayor'un öğle yemeğinde yaptığı konuşma (çeviri).",
+        "sourceIds": [
+          "churchill-06",
+          "churchill-07"
+        ]
+      },
+      {
+        "text": "Bana öyle geliyor ki, Alman şehirlerinin başka bahanelerle de olsa salt terörü artırmak için bombalanması meselesinin gözden geçirilmesinin zamanı gelmiştir. … Dresden'in yıkımı, Müttefik bombardımanının yürütülüşüne karşı ciddi bir soru işareti olarak durmaktadır.",
+        "original": "It seems to me that the moment has come when the question of bombing of German cities simply for the sake of increasing the terror, though under other pretexts, should be reviewed. … The destruction of Dresden remains a serious query against the conduct of Allied bombing.",
+        "date": "1945-03-28",
+        "context": "General Ismay aracılığıyla Kurmay Başkanları Komitesi'ne ve Hava Kurmay Başkanı Sir Charles Portal'a gönderilen not. Hava Kurmaylığının itirazı üzerine geri çekildi ve 1 Nisan'da daha ılımlı bir metinle değiştirildi (çeviri).",
+        "sourceIds": [
+          "churchill-08",
+          "churchill-20"
+        ]
+      },
+      {
+        "text": "Baltık'taki Stettin'den Adriyatik'teki Trieste'ye kadar kıtanın üzerine bir demir perde indi.",
+        "original": "From Stettin in the Baltic to Trieste in the Adriatic, an iron curtain has descended across the Continent.",
+        "date": "1946-03-05",
+        "context": "Missouri'nin Fulton kasabasındaki Westminster College'da, kürsüde Başkan Truman da varken yaptığı “Barışın Dayanakları” (The Sinews of Peace) konuşması (çeviri).",
+        "sourceIds": [
+          "churchill-09",
+          "churchill-10"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Churchill hükûmeti 1943 Bengal kıtlığını ağırlaştırdı mı, Churchill suçlu muydu?",
+        "positions": [
+          "Madhusree Mukerjee, Churchill's Secret War (2010) adlı kitabında Londra'da alınan kararların kıtlığı kitlesel ölüme dönüştürdüğünü savunur: Savaş Kabinesi Hindistan'ın tahıl ithalatı taleplerini defalarca reddetmiş ya da kısmış, Hindistan 1943'ün ilk aylarında hâlâ bir miktar pirinç ihraç etmiş, gemiler başka yerlerdeki stoklar için ayrılmıştır. Savaş Kabinesi belgelerine ve Leo Amery'nin günlüklerine dayanan Mukerjee, bu tercihleri Churchill'in Hintlilere duyduğu açık küçümsemeyle ilişkilendirir.",
+          "İktisat tarihçisi Tirthankar Roy ile Arthur Herman, Andrew Roberts ve Hillsdale College'daki Churchill Projesi gibi Churchill savunucuları, ana nedenleri Hindistan'ın kendisinde arar: Burma pirincinin kaybı, 1942 kasırgası ve bitki hastalığı, savaş enflasyonu, stokçuluk, tahılın eyaletler arasında taşınmasına konan kısıtlamalar ve hepsinden önemlisi, uzun süre kıtlık olduğunu inkâr eden seçilmiş Bengal eyalet hükûmetinin başarısızlıkları. Roy, Churchill'in Hintliler hakkındaki kişisel görüşlerinin Savaş Kabinesi politikasını belirlediğine dair pek az kanıt bulunduğunu öne sürmüştür; savunucular da Londra'nın bir miktar tahıl gönderdiğini ve Churchill'in 1944'te Roosevelt'ten gemi istediğini hatırlatır.",
+          "Pek çok tarihçi orta bir yol izler. Kıtlığa çocukken tanık olan iktisatçı Amartya Sen, Bengal'de yiyeceğin öylece tükenmediğini, savaşın körüklediği enflasyonun kırsal yoksulların satın alma gücünü yok ettiğini gösterdi. Bu okumaya göre Kalküta'da, Delhi'de ve Londra'da her düzeydeki yetkililer başarısız oldu; savaşın ihtiyaçları önce, Hindistan'ın yoksulları en son geldi ve daha erken yapılacak ithalat ve yardım pek çok hayat kurtarabilirdi. Ölü sayısı bile tartışmalıdır: yaklaşık 1,5 milyondan (1945 Kıtlık Soruşturma Komisyonu) 3 milyona ya da daha fazlasına kadar."
+        ]
+      },
+      {
+        "question": "Çanakkale: kötü uygulanmış sağlam bir fikir mi, yoksa pervasız bir kumar mı?",
+        "positions": [
+          "Churchill'in kendisi The World Crisis'te, ona yakın biyografi yazarları da stratejinin sağlam olduğunu savunur: Türkiye'yi savaş dışı bırakmak, Rusya'ya bir yol açmak ve Balkan devletlerini kazanmak savaşı kısaltabilirdi. Onlara göre plan gecikmeler, dağınık komuta, Fisher'ın tereddütleri ve Kitchener'ın asker göndermekte ağır davranması yüzünden boşa gitti.",
+          "Avustralyalı askerî tarihçi Robin Prior'ın Gallipoli: The End of the Myth (2009) adlı kitabı gibi eleştirel çalışmalar, planın amaçlarına asla ulaşamayacağını savunur: Eski zırhlılar tabyaları ve mayın tarlalarını susturamazdı; İstanbul önlerine varan bir filo bile Osmanlıları savaştan vazgeçmeye zorlayamazdı. Bu görüşe göre Churchill uzmanların kuşkularına rağmen bir deniz planını dayattı ve suçun bir bölümünü paylaşmak zorundadır.",
+          "Türk tarihçiler sonucu yalnızca İngiliz hatalarının değil, Osmanlı direnişinin, yani askerlerin ve Mustafa Kemal gibi komutanların belirlediğini vurgular. Türk belleğinde, 1914'te Osmanlı zırhlılarına da el koymuş olan Churchill, İngiliz düşmanlığının simgesi hâline geldi; İlber Ortaylı'nın zırhlılar yüzünden ona yönelttiği eleştiri de bu geleneği yansıtır."
+        ]
+      },
+      {
+        "question": "İngiltere 1940'ta Hitler'le barış yapabilir miydi, bunu denemeli miydi?",
+        "positions": [
+          "Mayıs 1940'ta Halifax, Hitler'in hangi şartları önerebileceğini Mussolini'ye sormanın teslimiyet anlamına gelmediğini savundu: İngiltere'nin bağımsızlığı ve donanması korunabilirse, müzakereyle varılacak bir barış ülkeyi umutsuz bir savaştan kurtarabilirdi. Tarihçi John Charmley, Churchill: The End of Glory (1993) adlı kitabında daha da ileri giderek 1940'ta ya da 1941'de varılacak bir uzlaşma barışının, sonunda iflas edip elden çıkan Britanya İmparatorluğu'nu kurtarabileceğini ve ABD'ye bağımlılığı önleyebileceğini ileri sürdü.",
+          "John Lukacs, Andrew Roberts ve Max Hastings dahil tarihçilerin çoğu bunu reddeder. Hitler imzaladığı her anlaşmayı çiğnemişti; herhangi bir barış, silahsızlandırılmış bir İngiltere'yi onun insafına bırakır ve arkasını güvenceye almış olarak Sovyetler Birliği'ne saldırmasının yolunu açardı. Churchill müzakereyi reddederek ABD'nin savaşa girmesi ve Avrupa'nın kurtarılması ihtimalini canlı tuttu."
+        ]
+      },
+      {
+        "question": "Alman şehirlerinin alan bombardımanı haklı mıydı ve Churchill bundan ne ölçüde sorumluydu?",
+        "positions": [
+          "Savunucular, bombardımanın yıllarca İngiltere'nin Almanya'yı vurabileceği tek yol olduğunu, Almanya'yı çok sayıda topu, avcı uçağını ve askeri ülke içinde tutmaya zorladığını ve savaşın son yılında petrol ikmalini ve ulaşımı çökerttiğini savunur.",
+          "Savaş sırasında Chichester Piskoposu George Bell'den Among the Dead Cities (2006) adlı kitabıyla filozof A. C. Grayling'e kadar eleştirmenler, moral çökertmek için sivillerin bilerek öldürülmesinin ahlaki bir suç olduğunu ve Dresden gibi akınların zafer artık kesinleşmişken yapıldığını öne sürer.",
+          "Churchill'in kişisel sorumluluğu konusunda tarihçiler, onun bu politikayı onayladığı ve teşvik ettiği konusunda hemfikirdir. 28 Mart 1945 tarihli notu kuşkularını gösterir; ama eleştirmenlere göre bu not aynı zamanda suçu Hava Mareşali Harris'in ve Hava Kurmaylığının üzerine yıkma girişimi gibi görünür."
+        ]
+      },
+      {
+        "question": "Churchill'in ırk ve imparatorluk konusundaki görüşleri yalnızca “çağının görüşleri” miydi?",
+        "positions": [
+          "Richard Toye, Churchill's Empire (2010) adlı kitabında imparatorluğun ve ırksal hiyerarşi inancının Churchill'in düşüncesinin merkezinde yer aldığını ve görüşlerinin yalnızca “çağının görüşleri” diye geçiştirilemeyeceğini savunur: Kendi meslektaşlarından bazıları da dahil olmak üzere çağdaşlarından pek çoğu, özellikle Hindistan konusunda onunla aynı fikirde değildi.",
+          "Andrew Roberts gibi hayranları, bugün ırkçı sayılan görüşlere sahip olduğunu kabul eder; ama onun imparatorluğa babacan bakışını, Siyonizme uzun süreli desteğini ve her şeyden önce tarihin en ırkçı rejimine karşı mücadeleye önderlik etmesini vurgular.",
+          "İrlanda'da sicili karışık olarak hatırlanır: 1920'de Black and Tans birliklerini destekledi, ama 1921'de İrlanda Özgür Devleti'ni kuran antlaşmayı imzaladı. Hindistan'da, Kenya'da ve başka yerlerde ise politikalarının anısı hâlâ acıdır."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Martin Gilbert",
+        "work": "Winston S. Churchill, official biography, vols III–VIII (1971–1988)",
+        "point": "Gilbert, Churchill'in oğlu Randolph'un başlattığı resmî biyografiyi ve ona eşlik eden pek çok belge cildini tamamladı. Anlatısı Churchill'in belgelerine dayanarak neredeyse gün gün kurulmuştur. Hayranlık doludur, ama yorumdan çok kanıta dayanır ve sonraki bütün çalışmaların vazgeçilmez temeli olmayı sürdürür."
+      },
+      {
+        "historian": "Andrew Roberts",
+        "work": "Churchill: Walking with Destiny (2018)",
+        "point": "Roberts, Kral VI. George'un savaş günlükleri gibi yeni açılan kaynaklardan yararlanarak Churchill'in bütün hayatını 1940'a bir hazırlık olarak sunar. Hatalarını (Çanakkale, altın standardı, Hindistan, tahttan feragat krizi) açıkça kabul eder, ama 1940'taki liderliğinin vazgeçilmez olduğunu savunur ve Churchill'in Bengal'i bilerek açlığa terk ettiği suçlamasını reddeder."
+      },
+      {
+        "historian": "Roy Jenkins",
+        "work": "Churchill (2001)",
+        "point": "Eski bir İşçi Partili Maliye Bakanı olan ve daha önce Gladstone'un biyografisini yazan Jenkins, bir politikacıyı yargılayan bir politikacı gözüyle yazdı. Churchill'i çoğu zaman tutarsız ve kendine düşkün buldu, ama onun Gladstone'dan bile büyük, Downing Street 10 numarada oturmuş en büyük insan olduğu sonucuna vardı."
+      },
+      {
+        "historian": "Max Hastings",
+        "work": "Finest Years: Churchill as Warlord 1940–45 (2009)",
+        "point": "Hastings'e göre Churchill'in büyüklüğü her şeyden önce, İngiltere'ye savaşmayı sürdürme iradesini tek başına verdiği 1940'a dayanır. Sonraki yıllarda stratejik muhakemesi çoğu zaman zayıftı (Yunanistan, Onikiadalar, Avrupa'nın kenarlarındaki harekâtlara düşkünlüğü) ve Amerikan ve Sovyet gücü büyüdükçe etkisi azaldı; Hastings İngiliz ordusunun da nadiren onun umduğu kadar iyi savaştığını belirtir."
+      },
+      {
+        "historian": "David Reynolds",
+        "work": "In Command of History: Churchill Fighting and Writing the Second World War (2004)",
+        "point": "Reynolds, Churchill'in altı ciltlik savaş anılarını bir yardımcılar ekibiyle nasıl yazdığını inceledi. Churchill'in kaydı itibarına ve Soğuk Savaş'taki siyasetine uygun biçimde şekillendirdiğini gösterir: 1930'larla ve Japonya'yla ilgili yanlış hesaplarını küçümsedi, Amerikalılarla savaş dönemindeki tartışmalarını yumuşattı. Bu anılar savaşın nasıl hatırlanacağının kalıbı oldu."
+      },
+      {
+        "historian": "Richard Toye",
+        "work": "Churchill's Empire: The World That Made Him and the World He Made (2010)",
+        "point": "Toye'a göre Churchill'in emperyalizmi esnek ve çoğu zaman pragmatikti, ama her zaman İngiliz ve beyaz üstünlüğü inancına dayanıyordu. Hindistan'da, İrlanda'da, Afrika'da ve Orta Doğu'daki sicili yalnızca çağının bir ürünü diye geçiştirilemez, çünkü çağdaşlarından pek çoğu farklı düşünüyordu."
+      },
+      {
+        "historian": "Madhusree Mukerjee",
+        "work": "Churchill's Secret War: The British Empire and the Ravaging of India during World War II (2010)",
+        "point": "Fizikçilikten yazarlığa geçen Mukerjee, Savaş Kabinesi kayıtlarını ve hayatta kalanların tanıklıklarını kullanarak Londra'nın gıda ihracatı, ithalatı ve gemi tahsisi konusundaki kararlarının Bengal kıtlığını büyük ölçüde ağırlaştırdığını ve Churchill'in Hintlilere düşmanlığının bunda rol oynadığını savunur. Kitabı tartışmayı yeniden alevlendirdi; eleştirmenler savaşın dayattığı kısıtları ve Hindistan içindeki başarısızlıkları hafife aldığını söyler."
+      },
+      {
+        "historian": "John Charmley",
+        "work": "Churchill: The End of Glory (1993)",
+        "point": "Charmley'nin revizyonist siyasi biyografisi, Churchill'in bir uzlaşma barışını değerlendirmeyi reddetmesinin ve ABD'ye bağımlılığının imparatorluğun kaybına, İngiltere'nin Amerika'ya tabi hâle gelmesine ve Doğu Avrupa'nın Sovyet egemenliğine girmesine yol açtığını savunur. Tarihçilerin çoğu vardığı sonuçları reddeder, ama kitap topyekûn zaferin bedeli üzerine bir tartışma başlattı."
+      },
+      {
+        "historian": "John Lukacs",
+        "work": "Five Days in London, May 1940 (1999)",
+        "point": "Lukacs, 24–28 Mayıs 1940 tarihlerindeki Savaş Kabinesi tartışmalarını neredeyse saat saat yeniden kurar. Hitler'in savaşı kazanmaya hiçbir zaman bu kadar yaklaşmadığını ve Churchill'in Halifax'a karşı kazandığı zaferin yalnızca İngiltere için değil, Batı uygarlığı için de bir dönüm noktası olduğunu savunur."
+      }
+    ],
+    "legacy": [
+      "İngiltere'de Churchill her şeyden önce 1940'ın adamı olarak hatırlanır: İngiltere'nin yanında hiçbir büyük güç yokken Hitler'le barış yapmayı reddeden lider. 2002'de BBC'nin düzenlediği bir oylamada tüm zamanların en büyük Britanyalısı seçildi; portresi 5 sterlinlik banknotun üzerindedir ve savaşı yönettiği yeraltı odaları bugün müzedir. Oysa o aynı zamanda çoğu zaman güvenilmeyen, seçim kaybeden ve ciddi hatalar yapan bir parti politikacısıydı; Parlamento Meydanı'ndaki heykeli de onda her şeyden önce imparatorluğun savunucusunu görenlerin protesto hedefi olmuştur.",
+      "Başka yerlerde bellek daha da bölünmüştür. Amerikalılar ona uzun süredir “özel ilişki”nin sesi olarak hayranlık duyar. Hindistan'da bağımsızlığa karşı çıkışı ve Bengal kıtlığıyla, İrlanda'da Black and Tans ile, Kenya'da Mau Mau'nun bastırılmasıyla hatırlanır. Türkiye'de ise imajını 1914 ve 1915 belirler: Osmanlı zırhlılarına el konması ve Çanakkale'de yenilgiye uğrayan harekât onu İngiliz düşmanlığının simgesi yaptı; İlber Ortaylı da onu sert biçimde eleştirenler arasındadır. 1943'teki Adana Görüşmesi ise daha çok, İnönü'nün Türkiye'yi savaşın dışında tutarak başarıyla geçtiği bir sınav olarak hatırlanır.",
+      "Tarihçiler uzun süredir efsaneyi kayıtlardan ayırmaya çalışıyor; bu efsane kısmen Churchill'in kendi eseriydi ve altı ciltlik savaş anılarına işlenmişti. Kayıtlar büyük cesaret, enerji ve hitabet gücü sahibi bir adamı gösterir; ama aynı adam aceleci davranan, strateji ve ekonomi konusunda sık sık yanılan ve kendi çağdaşlarından pek çoğunun benimsemediği ırksal ve emperyal bir dünya görüşüne bağlı biriydi. Resmin iki yüzü de doğrudur ve okurun, onun nasıl bu kadar çok insana ilham verip bu kadar çok insanın da öfkesini kazandığını anlaması için ikisine de ihtiyacı vardır."
+    ],
+    "didYouKnow": [
+      "Churchill ilk kez 21. doğum gününde, 30 Kasım 1895'te, İspanyol ordusunun Kübalı isyancılarla savaşını izlerken ateş altında kaldı.",
+      "Aralık 1899'da bir Boer hapishanesinden kaçmasının ardından Boer yetkilileri, ölü ya da diri yakalanması için 25 sterlin ödül koydu.",
+      "Eski Osmanlı zırhlısı Sultan Osman-ı Evvel, yani HMS Agincourt, yedi taret üzerinde on dört ağır top taşıyordu; bu, inşa edilmiş bütün dretnot zırhlılar içinde en yüksek taret sayısıydı.",
+      "Çanakkale yüzünden görevden düştükten sonra, 1915'te resim yapmaya başladı ve ömrü boyunca 500'den fazla tablo yaptı.",
+      "“Demir perde” deyimini o icat etmedi. Ondan önce de kullanılmıştı: Son Alman hükûmetinin dışişleri bakanı Kont Schwerin von Krosigk 2 Mayıs 1945'teki bir radyo konuşmasında bu deyimi kullandı; Churchill'in kendisi de deyimi Fulton'dan önce en az altı kez kullanmıştı.",
+      "Sıkça ona mal edilen “Başarı son değildir, başarısızlık ölümcül değildir; önemli olan devam etme cesaretidir” sözü, Churchill'in hiçbir konuşmasında ya da yazısında geçmez; Uluslararası Churchill Derneği de dahil olmak üzere Churchill uzmanları bu sözün ona yanlışlıkla atfedildiğini kabul eder.",
+      "1953'te kazandığı Nobel ödülü Barış değil, Edebiyat ödülüydü. Ödülü Stockholm'de onun adına eşi Clementine ile kızı Mary aldı; Churchill o sırada Bermuda'da Başkan Eisenhower ile bir konferanstaydı.",
+      "24 Ocak 1965'te, babası Lord Randolph Churchill'in ölümünün tam yetmişinci yıldönümünde öldü."
+    ]
+  }
+}
