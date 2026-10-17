@@ -68,9 +68,17 @@
   "lenin": {
    "ref": "lenin",
    "hat": "none",
-   "beard": "none",
-   "mustache": "none",
-   "stubble": 0.45
+   "beard": "goatee",
+   "beardColor": "#7a5e4e",
+   "mustache": "thin",
+   "stubble": 0.55,
+   "face": {
+    "brow": 1.2,
+    "cheek": 1.25,
+    "age": 0.35,
+    "sock": 1.1,
+    "chin": 1.15
+   }
   },
   "printer": {
    "ref": "worker",
@@ -1941,6 +1949,8 @@
     "desk": false,
     "dress": "sparse",
     "chandelier": "crystal",
+    "moon": 0,
+    "shutters": 0.8,
     "override": {
      "wall": 14735814
     }
@@ -2103,7 +2113,9 @@
     "color": "#f2eadc"
    },
    "rimAmt": 1.4,
-   "exposure": 1.05,
+   "fill": 0,
+   "exposure": 1.4,
+   "grade": "lamp",
    "subs": [
     {
      "t": 0.4,
@@ -2126,6 +2138,8 @@
     "desk": false,
     "dress": "sparse",
     "chandelier": "crystal",
+    "moon": 0,
+    "shutters": 0.8,
     "override": {
      "wall": 14735814
     }
@@ -2172,19 +2186,19 @@
     {
      "type": "crowd",
      "styles": [
-      "worker",
-      "russian"
+      "civilian"
      ],
-     "n": 6,
+     "n": 5,
      "area": [
-      -2.2,
-      -5.9,
-      2.2,
-      -5.7
+      -2,
+      -5.95,
+      2,
+      -5.8
      ],
      "face": 0,
      "mode": "idle",
-     "seed": 13,
+     "pose": "sit",
+     "seed": 16,
      "on": "stage",
      "lift": 0
     },
@@ -2300,6 +2314,7 @@
    },
    "rimAmt": 1.3,
    "exposure": 1.05,
+   "grade": "lamp",
    "names": [
     {
      "id": "lenin",

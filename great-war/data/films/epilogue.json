@@ -5,7 +5,7 @@
   "tr": "Versay’dan Lozan’a"
  },
  "grade": "lamp",
- "poster": 59.0,
+ "poster": 78.9,
  "cast": {
   "clemenceau": {
    "ref": "clemenceau",
@@ -249,6 +249,19 @@
   },
   "imam": {
    "ref": "imam"
+  },
+  "telegraphist": {
+   "ref": "telegraphist",
+   "name": {
+    "en": "Telegraph clerk",
+    "tr": "Telgrafçı"
+   },
+   "coat": "#3a3630",
+   "skirt": "jacket",
+   "collar": "high",
+   "tie": null,
+   "hat": "fez",
+   "hatColor": "#7a1c1c"
   }
  },
  "sources": [
@@ -256,6 +269,7 @@
   "Harold Nicolson, diary for 28 June 1919, published in Peacemaking 1919 (1933)",
   "Treaty of Versailles, 28 June 1919, Article 231",
   "Nutuk (1927), opening sentence",
+  "Mustafa Kemal, telegram to İsmet Paşa at Metristepe, 1 April 1921; text in Nutuk (1927) and in Atatürk’ün Tamim, Telgraf ve Beyannameleri, vol. IV",
   "Mustafa Kemal’s order to the armies, 1 September 1922 (text in Nutuk)",
   "Treaty of Lausanne, 24 July 1923, Article 28",
   "Law No. 364 of 29 October 1923 amending the Constitution of 1921"
@@ -702,7 +716,7 @@
    }
   },
   {
-   "dur": 8.4,
+   "dur": 7.8,
    "set": {
     "type": "room",
     "style": "hall",
@@ -747,7 +761,7 @@
       "fov": 30
      },
      {
-      "t": 8.4,
+      "t": 7.8,
       "pos": [
        -1.5,
        1.0,
@@ -765,7 +779,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 7.6,
+     "d": 7.0,
      "who": "caption",
      "en": "Article 231: “Germany accepts the responsibility of Germany and her allies for causing all the loss and damage…”",
      "tr": "231. madde: “Almanya… bütün kayıp ve zararlara Almanya ve müttefiklerinin sebep olduğunu ve bunlardan sorumlu olduğunu kabul eder…”",
@@ -873,7 +887,7 @@
    ]
   },
   {
-   "dur": 8.0,
+   "dur": 7.8,
    "set": {
     "type": "sea",
     "time": "dawn",
@@ -921,7 +935,7 @@
       "fov": 40
      },
      {
-      "t": 8.0,
+      "t": 7.8,
       "pos": [
        140,
        5,
@@ -939,7 +953,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 7.3,
+     "d": 7.1,
      "who": "narrator",
      "en": "Four days after the Greek landing at Izmir, an Ottoman general arrives with orders to keep the peace. He will do the opposite.",
      "tr": "Yunanlıların İzmir’e çıkmasından dört gün sonra, asayişi sağlama emriyle bir Osmanlı generali geliyor. Tam tersini yapacak."
@@ -1021,7 +1035,397 @@
      "tr": "1919 senesi Mayısının 19’uncu günü Samsun’a çıktım.",
      "src": "Nutuk (1927), opening sentence"
     }
+   ],
+   "names": [
+    "kemal"
    ]
+  },
+  {
+   "dur": 6.2,
+   "set": {
+    "type": "map",
+    "view": "wall",
+    "time": "night",
+    "map": {
+     "region": [
+      27.9,
+      39.25,
+      31.3,
+      40.85
+     ],
+     "title": {
+      "en": "Western Anatolia, 1921",
+      "tr": "Batı Anadolu, 1921"
+     },
+     "cities": [
+      "bursa"
+     ],
+     "rivers": [
+      "sakarya"
+     ],
+     "labels": [
+      {
+       "at": [
+        30.52,
+        39.735
+       ],
+       "en": "Eskişehir",
+       "tr": "Eskişehir",
+       "size": 0.9
+      },
+      {
+       "at": [
+        29.51,
+        40.03
+       ],
+       "en": "İnegöl",
+       "tr": "İnegöl",
+       "size": 0.8
+      },
+      {
+       "at": [
+        29.98,
+        39.955
+       ],
+       "en": "Bozüyük",
+       "tr": "Bozüyük",
+       "size": 0.8
+      },
+      {
+       "at": [
+        30.27,
+        39.86
+       ],
+       "en": "İNÖNÜ",
+       "tr": "İNÖNÜ",
+       "size": 1.25,
+       "color": "red",
+       "t": 2.6
+      }
+     ],
+     "lines": [
+      {
+       "pts": [
+        [
+         30.18,
+         39.98
+        ],
+        [
+         30.16,
+         39.88
+        ],
+        [
+         30.17,
+         39.76
+        ],
+        [
+         30.2,
+         39.66
+        ]
+       ],
+       "style": "front",
+       "color": "red",
+       "t0": 0.0,
+       "t1": 0.5
+      },
+      {
+       "pts": [
+        [
+         29.06,
+         40.19
+        ],
+        [
+         29.51,
+         40.08
+        ],
+        [
+         29.8,
+         39.99
+        ],
+        [
+         30.04,
+         39.91
+        ],
+        [
+         30.11,
+         39.86
+        ]
+       ],
+       "style": "arrow",
+       "color": "blue",
+       "t0": 0.6,
+       "t1": 2.6
+      }
+     ],
+     "pins": [
+      {
+       "at": [
+        30.15,
+        39.82
+       ],
+       "color": "red",
+       "t": 2.6
+      }
+     ]
+    }
+   },
+   "cam": {
+    "type": "keys",
+    "on": "map",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.25,
+       1.72,
+       2.6
+      ],
+      "look": [
+       0.15,
+       1.7,
+       0
+      ],
+      "fov": 36
+     },
+     {
+      "t": 6.2,
+      "pos": [
+       0.32,
+       1.72,
+       2.3
+      ],
+      "look": [
+       0.2,
+       1.7,
+       0
+      ],
+      "fov": 36
+     }
+    ]
+   },
+   "exposure": 0.65,
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "January and March 1921: twice the Greek army attacks at İnönü, and twice it is stopped.",
+     "tr": "Ocak ve Mart 1921: Yunan ordusu iki kez İnönü’de saldırıyor, iki kez de durduruluyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 6.6,
+   "set": {
+    "type": "snow",
+    "place": "kocatepe",
+    "time": "dusk",
+    "weather": "clear",
+    "sunDir": [
+     1.0,
+     0.1,
+     -0.3
+    ]
+   },
+   "props": [
+    {
+     "type": "signalpost",
+     "at": [
+      -3.6,
+      3.2
+     ],
+     "face": 150,
+     "army": "ottoman"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      0,
+      0
+     ],
+     "face": 185,
+     "pose": "binoculars",
+     "look": {
+      "right": "binoculars"
+     },
+     "acts": [
+      {
+       "t": 3.0,
+       "pose": "stand",
+       "dur": 0.9
+      },
+      {
+       "t": 3.2,
+       "look": [
+        -40,
+        -30,
+        -300
+       ]
+      }
+     ]
+    },
+    {
+     "id": "staff",
+     "at": [
+      -1.2,
+      1.1
+     ],
+     "face": 170,
+     "pose": "stand"
+    }
+   ],
+   "fx": [
+    {
+     "type": "groundsmoke",
+     "area": [
+      -400,
+      -700,
+      400,
+      -260
+     ],
+     "opacity": 0.45
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "ismet",
+    "angle": 80,
+    "elev": -8,
+    "move": "push",
+    "amount": 0.25
+   },
+   "key": {
+    "on": "ismet",
+    "side": "right",
+    "angle": 45,
+    "elev": 20,
+    "power": 2.4,
+    "color": "#ffd2a0"
+   },
+   "names": [
+    "ismet"
+   ],
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.9,
+     "who": "narrator",
+     "en": "1 April 1921: from Metristepe, İsmet Pasha reports that the enemy has left the battlefield.",
+     "tr": "1 Nisan 1921: İsmet Paşa Metristepe’den düşmanın muharebe meydanını terk ettiğini bildiriyor."
+    }
+   ]
+  },
+  {
+   "dur": 7.9,
+   "set": {
+    "type": "room",
+    "style": "telegraph",
+    "time": "night",
+    "weather": "clear",
+    "lamps": false
+   },
+   "props": [
+    {
+     "type": "document",
+     "id": "telegram",
+     "at": [
+      0.05,
+      0.79,
+      -0.3
+     ],
+     "face": 0,
+     "doc": {
+      "font": "hand",
+      "title": "",
+      "body": "",
+      "tint": [
+       226,
+       216,
+       190
+      ],
+      "seed": 21
+     }
+    },
+    {
+     "type": "lamp",
+     "kind": "student",
+     "at": [
+      -0.45,
+      0.79,
+      -0.35
+     ],
+     "power": 2.2,
+     "shadow": true
+    },
+    {
+     "type": "telegraph",
+     "at": [
+      0.42,
+      0.79,
+      -0.38
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "telegraphist",
+     "at": [
+      0,
+      -0.75
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "lookAt": "telegram"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "telegram",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.34,
+       1.24,
+       0.24
+      ],
+      "look": [
+       0.08,
+       0.8,
+       -0.33
+      ],
+      "fov": 38
+     },
+     {
+      "t": 7.9,
+      "pos": [
+       0.28,
+       1.15,
+       0.13
+      ],
+      "look": [
+       0.08,
+       0.8,
+       -0.33
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.2,
+     "who": "caption",
+     "en": "1 April 1921, Mustafa Kemal to İsmet: “You have defeated there not only the enemy but also the nation’s ill fate.”",
+     "tr": "1 Nisan 1921, Mustafa Kemal’den İsmet’e: “Siz orada yalnız düşmanı değil, milletin makûs talihini de yendiniz.”",
+     "src": "Mustafa Kemal, telegram to İsmet Paşa at Metristepe, 1 April 1921; text in Nutuk (1927) and in Atatürk’ün Tamim, Telgraf ve Beyannameleri, vol. IV"
+    }
+   ],
+   "out": "fade"
   },
   {
    "dur": 8.0,
@@ -1146,9 +1550,14 @@
    "fill": 0.1,
    "names": [
     {
-     "id": "ismet"
+     "id": "kemal",
+     "role": {
+      "en": "Commander-in-Chief",
+      "tr": "Başkomutan"
+     }
     }
-   ]
+   ],
+   "in": "fade"
   },
   {
    "dur": 6.0,
@@ -1284,7 +1693,7 @@
    "exposure": 0.6
   },
   {
-   "dur": 9.9,
+   "dur": 9.6,
    "set": {
     "type": "room",
     "style": "legation",
@@ -1422,7 +1831,7 @@
       "fov": 46
      },
      {
-      "t": 9.9,
+      "t": 9.6,
       "pos": [
        0.25,
        2.15,
@@ -1447,26 +1856,14 @@
     },
     {
      "t": 1.6,
-     "d": 8.1,
+     "d": 7.8,
      "who": "narrator",
      "en": "After eight months of talks, broken off in February and resumed in April, the victors of 1918 sign a peace they had to negotiate.",
      "tr": "Şubat’ta kesilip Nisan’da yeniden başlayan sekiz aylık görüşmelerin ardından 1918’in galipleri, pazarlıkla varılmış bir barışı imzalıyor."
     }
    ],
    "exposure": 1.2,
-   "fill": 0.35,
-   "names": [
-    {
-     "id": "ismet",
-     "role": {
-      "en": "Chief Turkish delegate",
-      "tr": "Türk heyetinin başkanı"
-     }
-    },
-    {
-     "id": "venizelos"
-    }
-   ]
+   "fill": 0.35
   },
   {
    "dur": 5.9,
@@ -1581,7 +1978,16 @@
      "src": "Treaty of Lausanne, 24 July 1923, Article 28"
     }
    ],
-   "exposure": 1.35
+   "exposure": 1.35,
+   "names": [
+    {
+     "id": "ismet",
+     "role": {
+      "en": "Foreign Minister, chief Turkish delegate",
+      "tr": "Dışişleri Bakanı, Türk heyetinin başkanı"
+     }
+    }
+   ]
   },
   {
    "dur": 8.2,
@@ -1736,7 +2142,11 @@
     }
    ],
    "exposure": 1.2,
-   "fill": 0.35
+   "fill": 0.35,
+   "names": [
+    "venizelos",
+    "rumbold"
+   ]
   },
   {
    "dur": 5.6,
@@ -1945,7 +2355,7 @@
    ]
   },
   {
-   "dur": 8.8,
+   "dur": 8.6,
    "set": {
     "type": "square",
     "preset": "generic",
@@ -2102,7 +2512,7 @@
       "fov": 46
      },
      {
-      "t": 8.8,
+      "t": 8.6,
       "pos": [
        0,
        24,
