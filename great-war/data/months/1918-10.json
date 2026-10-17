@@ -47,8 +47,8 @@
         "tr": "Şam düşüyor"
       },
       "body": {
-        "en": "On 30 September the last Ottoman and German troops left Damascus, and local notables raised the flag of the Arab revolt. Early on 1 October the Australian 10th Light Horse Regiment, ordered to ride through the city and cut the road north to Homs, reached the town hall, where Major Arthur Olden accepted the city’s surrender from its new Arab administration. Hours later the Sharifian forces entered with Sherif Nasir and T. E. Lawrence, to cheering crowds. For political reasons, Allenby let the Arab movement take charge of the city. On 3 October he met Emir Faisal at the Hotel Victoria and told him that, under the agreements between the Allies, he would govern Syria under French guidance, but not Palestine or Lebanon. Faisal was bitterly disappointed. Ottoman rule over Damascus, which had begun in 1516, was over.",
-        "tr": "30 Eylül’de son Osmanlı ve Alman birlikleri Şam’dan çekildi; şehrin ileri gelenleri Arap İsyanı’nın bayrağını çekti. 1 Ekim sabahı erkenden, şehrin içinden geçip kuzeyde Humus yolunu kesmekle görevlendirilen Avustralya 10. Hafif Süvari Alayı hükümet konağına ulaştı; Binbaşı Arthur Olden burada şehrin teslimini yeni Arap yönetiminden kabul etti. Birkaç saat sonra Şerifî kuvvetler, Şerif Nasır ve T. E. Lawrence ile birlikte coşkulu kalabalıklar arasında şehre girdi. Allenby siyasi nedenlerle şehrin yönetimini Arap hareketine bıraktı. 3 Ekim’de Emir Faysal’la Hotel Victoria’da görüştü ve ona, Müttefikler arasındaki anlaşmalar gereği Suriye’yi Fransız rehberliği altında yöneteceğini, ama Filistin ile Lübnan’ın bu yönetimin dışında kalacağını bildirdi. Faysal derin bir hayal kırıklığına uğradı. 1516’da başlayan Osmanlı’nın Şam hâkimiyeti sona ermişti."
+        "en": "On 30 September the last Ottoman and German troops left Damascus, and local notables raised the flag of the Arab revolt. Early on 1 October the Australian 10th Light Horse Regiment, ordered to ride through the city and cut the road north to Homs, reached the town hall, where Major Arthur Olden accepted the city’s surrender from its new Arab administration. Hours later the Sharifian forces entered with Sherif Nasir and T. E. Lawrence, to cheering crowds. For political reasons, Allenby let the Arab movement take charge of the city. On 3 October, the day Faisal made his triumphal entry into the city, Allenby met him at the Hotel Victoria, with T. E. Lawrence present, and told him that, under the agreements between the Allies, he would govern Syria under French guidance, but not Palestine or Lebanon. Faisal was bitterly disappointed. Ottoman rule over Damascus, which had begun in 1516, was over.",
+        "tr": "30 Eylül’de son Osmanlı ve Alman birlikleri Şam’dan çekildi; şehrin ileri gelenleri Arap İsyanı’nın bayrağını çekti. 1 Ekim sabahı erkenden, şehrin içinden geçip kuzeyde Humus yolunu kesmekle görevlendirilen Avustralya 10. Hafif Süvari Alayı hükümet konağına ulaştı; Binbaşı Arthur Olden burada şehrin teslimini yeni Arap yönetiminden kabul etti. Birkaç saat sonra Şerifî kuvvetler, Şerif Nasır ve T. E. Lawrence ile birlikte coşkulu kalabalıklar arasında şehre girdi. Allenby siyasi nedenlerle şehrin yönetimini Arap hareketine bıraktı. 3 Ekim’de, Faysal’ın şehre görkemli bir törenle girdiği gün, Allenby onunla T. E. Lawrence’ın da hazır bulunduğu Hotel Victoria’da görüştü ve ona, Müttefikler arasındaki anlaşmalar gereği Suriye’yi Fransız rehberliği altında yöneteceğini, ama Filistin ile Lübnan’ın bu yönetimin dışında kalacağını bildirdi. Faysal derin bir hayal kırıklığına uğradı. 1516’da başlayan Osmanlı’nın Şam hâkimiyeti sona ermişti."
       }
     },
     {
@@ -689,6 +689,26 @@
     },
     {
       "name": {
+        "en": "Edmund Allenby",
+        "tr": "Edmund Allenby"
+      },
+      "role": {
+        "en": "British general commanding the Egyptian Expeditionary Force; met Faisal at the Hotel Victoria in Damascus on 3 October.",
+        "tr": "Mısır Seferî Kuvvetleri’nin İngiliz komutanı; 3 Ekim’de Şam’daki Hotel Victoria’da Faysal’la görüştü."
+      }
+    },
+    {
+      "name": {
+        "en": "T. E. Lawrence",
+        "tr": "T. E. Lawrence"
+      },
+      "role": {
+        "en": "British liaison officer with Faisal’s forces; entered Damascus with them and was present at the meeting with Allenby.",
+        "tr": "Faysal’ın kuvvetleri yanındaki İngiliz irtibat subayı; onlarla Şam’a girdi ve Allenby ile yapılan görüşmede hazır bulundu."
+      }
+    },
+    {
+      "name": {
         "en": "Prince Max of Baden",
         "tr": "Baden Prensi Max"
       },
@@ -981,6 +1001,25 @@
       "title": "Nablus Meydan Muharebesi’nde Mustafa Kemal (Cemal Kemal)",
       "site": "DergiPark",
       "url": "https://dergipark.org.tr/tr/download/article-file/20473"
+    },
+    {
+      "type": "book",
+      "author": "T. E. Lawrence",
+      "title": "Seven Pillars of Wisdom (memoir)",
+      "year": "1935",
+      "publisher": "Jonathan Cape"
+    },
+    {
+      "type": "document",
+      "author": "Henry Chauvel",
+      "title": "Account of the meeting between Allenby and Emir Feisal at the Hotel Victoria, Damascus, 3 October 1918 (typescript, 1929), Liddell Hart Centre for Military Archives, King’s College London, ALLENBY 2/5/17",
+      "year": "1929"
+    },
+    {
+      "type": "web",
+      "title": "Faysal I, King of Iraq",
+      "site": "1914-1918-online. International Encyclopedia of the First World War",
+      "url": "https://encyclopedia.1914-1918-online.net/article/faysal_i_king_of_iraq"
     }
   ],
   "film": {
@@ -992,10 +1031,66 @@
       "en": "In a battleship’s cabin off Lemnos, three Ottoman envoys sign the end of their empire’s war, trusting promises that the text does not contain.",
       "tr": "Limni açıklarında bir zırhlının kamarasında üç Osmanlı delegesi, metinde yer almayan vaatlere güvenerek imparatorluklarının savaşını bitiren belgeyi imzalıyor."
     },
-    "focus": "The negotiation and signing of the Armistice of Mudros, 27–30 October 1918, aboard HMS Agamemnon in Mudros harbour. It is the month’s defining development for the Ottoman Empire: it ended four years of war, opened the Straits and, through loosely worded clauses such as Articles VII and XXIV, prepared the ground for occupation and, in reaction, for the national struggle. No verbatim words spoken by Rauf Bey or Admiral Calthorpe during the talks could be verified for this chapter, so the characters do not speak: narration carries the story and captions quote the treaty text itself.",
+    "focus": "The negotiation and signing of the Armistice of Mudros, 27–30 October 1918, aboard HMS Agamemnon in Mudros harbour. It is the month’s defining development for the Ottoman Empire: it ended four years of war, opened the Straits and, through loosely worded clauses such as Articles VII and XXIV, prepared the ground for occupation and, in reaction, for the national struggle. No verbatim words spoken by Rauf Bey or Admiral Calthorpe during the talks could be verified for this chapter, so the characters do not speak: narration carries the story and captions quote the treaty text itself. The film opens in Damascus, the month’s other turning point for the Ottoman Empire: the Australian Light Horse ride through the city at dawn on 1 October, the Arab forces follow to cheering crowds, and on 3 October Emir Faisal meets General Allenby at the Hotel Victoria, with T. E. Lawrence present. No words spoken at that meeting are quoted: the only full record of it, by General Chauvel, was written up from notes eleven years later, and Lawrence’s account in Seven Pillars of Wisdom is a memoir, so the scene is told in narration from the chapter.",
     "scenes": [
       {
         "id": "s1",
+        "setting": "Damascus, 1–3 October 1918: the Australian Light Horse ride through the old city at dawn; the Arab forces enter to cheering crowds; Emir Faisal meets General Allenby at the Hotel Victoria",
+        "place": {
+          "en": "Damascus",
+          "tr": "Şam"
+        },
+        "date": "1918-10-01/1918-10-03",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Dawn on 1 October: a column of Australian Light Horse, in slouch hats with rifles slung, trots through a narrow Damascus street between shuttered shops and overhanging wooden balconies, while people watch from doorways. Later the street fills: Arab horsemen ride in beneath the black, white and green flag of the Arab Revolt hanging from the balconies, and crowds cheer and wave. On 3 October, afternoon sun outside the Hotel Victoria: a crowd presses round as Emir Faisal, tall in white robes and headdress, arrives with his escort. Inside, in a high shuttered room, General Allenby, big and grey-moustached in khaki, faces Faisal across a table; T. E. Lawrence, slight and fair in Arab robes, stands between them. Allenby speaks; Faisal listens, very still.",
+        "cast": [
+          {
+            "id": "faisal",
+            "name": "Emir Faisal",
+            "look": "Commander of the Arab Northern Army, 33: tall and slender, short black beard, white robes and headdress"
+          },
+          {
+            "id": "allenby",
+            "name": "General Sir Edmund Allenby",
+            "look": "Commander of the Egyptian Expeditionary Force, 57: big and heavy-set, grey moustache, khaki service dress and peaked cap"
+          },
+          {
+            "id": "lawrence",
+            "name": "T. E. Lawrence",
+            "look": "British liaison officer with the Arab forces, 30: slight, clean-shaven, fair, in white Arab robes and headdress"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "At dawn the Australian Light Horse ride in and receive the city’s surrender.",
+            "tr": "Şafakta Avustralya hafif süvarisi şehre giriyor ve teslimi kabul ediyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Hours later the Arab forces ride in with Sherif Nasir and Lawrence.",
+            "tr": "Birkaç saat sonra Arap kuvvetleri Şerif Nasır ve Lawrence ile şehre giriyor."
+          },
+          {
+            "who": "narrator",
+            "en": "On 3 October Emir Faisal makes his entry.",
+            "tr": "3 Ekim’de Emir Faysal şehre giriyor."
+          },
+          {
+            "who": "narrator",
+            "en": "At the Hotel Victoria, Allenby tells him he will govern Syria under French guidance, but not Palestine or Lebanon.",
+            "tr": "Allenby, Hotel Victoria’da ona Suriye’yi Fransız rehberliğinde yöneteceğini, ama Filistin’i ve Lübnan’ı yönetmeyeceğini söylüyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Faisal is bitterly disappointed.",
+            "tr": "Faysal derin bir hayal kırıklığına uğruyor."
+          }
+        ]
+      },
+      {
+        "id": "s2",
         "setting": "Port Mudros, Lemnos: a launch crossing the harbour to the battleship HMS Agamemnon",
         "place": {
           "en": "Mudros, Lemnos",
@@ -1041,7 +1136,7 @@
         ]
       },
       {
-        "id": "s2",
+        "id": "s3",
         "setting": "HMS Agamemnon: a wood-panelled cabin used for the talks",
         "place": {
           "en": "Mudros, Lemnos",
@@ -1094,7 +1189,7 @@
         ]
       },
       {
-        "id": "s3",
+        "id": "s4",
         "setting": "HMS Agamemnon: the same cabin at night, during the bargaining",
         "place": {
           "en": "Mudros, Lemnos",
@@ -1147,7 +1242,7 @@
         ]
       },
       {
-        "id": "s4",
+        "id": "s5",
         "setting": "HMS Agamemnon: the cabin, the signing of the armistice",
         "place": {
           "en": "Mudros, Lemnos",
@@ -1202,7 +1297,7 @@
         ]
       },
       {
-        "id": "s5",
+        "id": "s6",
         "setting": "A stony ridge north of Aleppo, near Katma, on the Ottoman armistice line",
         "place": {
           "en": "North of Aleppo",

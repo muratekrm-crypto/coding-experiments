@@ -5,7 +5,7 @@
   "tr": "Pless'teki Karar"
  },
  "grade": "lamp",
- "poster": 49.9,
+ "poster": 50.3,
  "cast": {
   "kemal": {
    "ref": "kemal"
@@ -16,11 +16,9 @@
     "en": "Staff officer",
     "tr": "Kurmay subay"
    },
+   "hat": "kabalak",
    "mustache": "full",
    "hairColor": "#2a2018"
-  },
-  "asker": {
-   "ref": "soldier-ottoman"
   },
   "ferdinand": {
    "name": {
@@ -379,9 +377,9 @@
     "time": "dawn",
     "weather": "clear",
     "sunDir": [
-     -0.7,
+     -1.0,
      0.12,
-     0.7
+     0.2
     ],
     "meter": "subject"
    },
@@ -411,18 +409,18 @@
       0,
       0
      ],
-     "face": 180,
+     "face": 150,
      "pose": "stand",
      "lookAt": [
-      -0.45,
+      0.45,
       1.2,
-      -0.3
+      -0.22
      ],
      "acts": [
       {
        "t": 4.0,
        "look": [
-        40,
+        60,
         -20,
         -300
        ]
@@ -433,10 +431,10 @@
      "id": "st1",
      "as": "staff",
      "at": [
-      -0.75,
-      -0.35
+      0.85,
+      -0.1
      ],
-     "face": 115,
+     "face": -95,
      "pose": "present",
      "look": {
       "right": "paper"
@@ -447,8 +445,8 @@
      "id": "st2",
      "as": "staff",
      "at": [
-      -1.6,
-      1.3
+      -1.3,
+      0.9
      ],
      "face": 160,
      "pose": "behind",
@@ -470,30 +468,30 @@
      {
       "t": 0,
       "pos": [
-       1.45,
-       1.15,
-       -1.65
+       0.55,
+       1.3,
+       -1.6
       ],
       "look": [
-       -0.2,
-       1.5,
-       0.05
+       0.15,
+       1.55,
+       0.0
       ],
-      "fov": 38
+      "fov": 34
      },
      {
       "t": 6.2,
       "pos": [
-       1.3,
-       1.17,
+       0.5,
+       1.31,
        -1.48
       ],
       "look": [
-       -0.2,
-       1.52,
-       0.05
+       0.15,
+       1.57,
+       0.0
       ],
-      "fov": 38
+      "fov": 34
      }
     ]
    },
@@ -511,7 +509,7 @@
      "d": 4.9,
      "who": "narrator",
      "en": "Its XVI Corps is led by Mustafa Kemal Pasha, famous since Anafartalar.",
-     "tr": "Ordunun 16. Kolordusu'nun başında Anafartalar'dan beri ünlü Mustafa Kemal Paşa var."
+     "tr": "16. Kolordu'ya, Anafartalar'dan beri ünlü Mustafa Kemal Paşa komuta ediyor."
     }
    ]
   },
@@ -564,12 +562,12 @@
      "d": 4.3,
      "who": "caption",
      "en": "7–8 August 1916: the corps retakes Bitlis and Muş from the Russians.",
-     "tr": "7-8 Ağustos 1916: Kolordu Bitlis'i ve Muş'u Ruslardan geri alıyor."
+     "tr": "7-8 Ağustos 1916: Kolordu, Bitlis'i ve Muş'u Ruslardan geri alıyor."
     }
    ]
   },
   {
-   "dur": 6.4,
+   "dur": 6.8,
    "set": {
     "type": "desert",
     "terrain": "hills",
@@ -657,39 +655,6 @@
       -74
      ],
      "seed": 9
-    },
-    {
-     "type": "crowd",
-     "id": "column2",
-     "styles": [
-      "ottoman"
-     ],
-     "n": 45,
-     "rows": {
-      "cols": 3,
-      "spacing": [
-       0.95,
-       1.45
-      ]
-     },
-     "face": 0,
-     "mode": "march",
-     "path": [
-      [
-       28,
-       -206
-      ],
-      [
-       32,
-       -186
-      ],
-      [
-       36,
-       -164
-      ]
-     ],
-     "speed": 1.1,
-     "seed": 7
     }
    ],
    "actors": [],
@@ -712,11 +677,11 @@
       "fov": 26
      },
      {
-      "t": 6.4,
+      "t": 6.8,
       "pos": [
-       63.7,
-       86.0,
-       -248.0
+       63.6,
+       85.95,
+       -247.8
       ],
       "look": [
        0,
@@ -731,10 +696,10 @@
    "subs": [
     {
      "t": 0.5,
-     "d": 5.6,
+     "d": 6.0,
      "who": "narrator",
-     "en": "A rare Ottoman success in a hard year, it raises Mustafa Kemal's standing in Istanbul.",
-     "tr": "Zor geçen bir yılda ender bir Osmanlı başarısı; Mustafa Kemal'in İstanbul'daki itibarını yükseltiyor."
+     "en": "Bitlis. A rare Ottoman success in a hard year, it raises Mustafa Kemal's standing in Istanbul.",
+     "tr": "Bitlis. Zor bir yılda ender bir Osmanlı başarısı: Mustafa Kemal'in İstanbul'daki itibarı artıyor."
     }
    ],
    "out": "fade"

@@ -67,7 +67,10 @@
   },
   "lenin": {
    "ref": "lenin",
-   "hat": "none"
+   "hat": "none",
+   "beard": "stubble",
+   "mustache": "none",
+   "stubble": 0.85
   },
   "printer": {
    "ref": "worker",
@@ -76,6 +79,48 @@
    "name": {
     "en": "Printer",
     "tr": "Matbaacı"
+   }
+  },
+  "trotsky": {
+   "ref": "trotsky",
+   "role": {
+    "en": "Chairman of the Petrograd Soviet, leading its Military Revolutionary Committee",
+    "tr": "Petrograd Sovyeti Başkanı, Askerî Devrim Komitesi'nin önderi"
+   }
+  },
+  "kerensky": {
+   "ref": "kerensky"
+  },
+  "mrcman": {
+   "ref": "clerk",
+   "name": {
+    "en": "Committee member",
+    "tr": "Komite üyesi"
+   },
+   "coat": "#2e2c2a",
+   "mustache": "full",
+   "glasses": false,
+   "hat": "none"
+  },
+  "cadet": {
+   "ref": "soldier-russian",
+   "hat": "peaked",
+   "hatColor": "#3a3a30",
+   "beard": "none",
+   "mustache": "none",
+   "name": {
+    "en": "Officer cadet",
+    "tr": "Harbiyeli"
+   }
+  },
+  "aide": {
+   "ref": "officer-navy",
+   "coat": "#5a5a48",
+   "hat": "peaked",
+   "hatColor": "#4a4a3c",
+   "name": {
+    "en": "Aide",
+    "tr": "Yaver"
    }
   }
  },
@@ -211,7 +256,7 @@
    "in": "fade"
   },
   {
-   "dur": 9.6,
+   "dur": 9,
    "set": {
     "type": "room",
     "style": "ministry",
@@ -318,7 +363,7 @@
    "subs": [
     {
      "t": 0.5,
-     "d": 8.8,
+     "d": 8.3,
      "who": "narrator",
      "en": "After months of drafts, the War Cabinet has approved one sentence. Arthur Balfour signs it as a letter to Lord Rothschild.",
      "tr": "Aylar süren taslaklardan sonra Savaş Kabinesi tek bir cümleyi onaylamıştır. Arthur Balfour onu Lord Rothschild'e yazılmış bir mektup olarak imzalıyor."
@@ -860,6 +905,902 @@
    "out": "fade"
   },
   {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "overcast",
+    "dress": "sparse",
+    "desk": false,
+    "table": false,
+    "override": {
+     "wall": 9077872
+    }
+   },
+   "actors": [
+    {
+     "id": "trotsky",
+     "at": [
+      0.3,
+      -0.8
+     ],
+     "face": -12,
+     "pose": "lean_table",
+     "lookAt": "map",
+     "acts": [
+      {
+       "t": 2.4,
+       "pose": "point",
+       "dur": 0.8
+      },
+      {
+       "t": 2.6,
+       "look": "mrc1",
+       "dur": 0.6
+      },
+      {
+       "t": 5.6,
+       "pose": "stand",
+       "dur": 0.8
+      },
+      {
+       "t": 5.8,
+       "look": [
+        -1.4,
+        1.6,
+        2.6
+       ],
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "mrc1",
+     "as": "mrcman",
+     "at": [
+      -1.15,
+      -0.1
+     ],
+     "face": 95,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "papers"
+    },
+    {
+     "id": "courier",
+     "as": "sailor",
+     "at": [
+      -2.2,
+      1.6
+     ],
+     "face": 150,
+     "pose": "rifle_port",
+     "lookAt": "trotsky"
+    },
+    {
+     "id": "rg1",
+     "as": "redguard",
+     "at": [
+      2.1,
+      1.4
+     ],
+     "face": 220,
+     "pose": "shoulder_arms",
+     "lookAt": "trotsky"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "mt",
+     "at": [
+      0,
+      0
+     ],
+     "w": 2,
+     "d": 1.05
+    },
+    {
+     "type": "mapsheet",
+     "id": "map",
+     "on": "mt",
+     "at": [
+      0.25,
+      0.02
+     ],
+     "face": 0,
+     "w": 0.8,
+     "map": {
+      "region": [
+       29.6,
+       59.75,
+       30.75,
+       60.12
+      ],
+      "cities": [
+       "petrograd"
+      ]
+     }
+    },
+    {
+     "type": "papers",
+     "id": "papers",
+     "on": "mt",
+     "at": [
+      -0.62,
+      0.12
+     ],
+     "kind": "telegrams",
+     "n": 7
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "mt",
+     "at": [
+      -0.8,
+      -0.28
+     ]
+    },
+    {
+     "type": "phone",
+     "kind": "candlestick",
+     "on": "mt",
+     "at": [
+      0.82,
+      -0.3
+     ]
+    },
+    {
+     "type": "oillamp",
+     "kind": "table",
+     "on": "mt",
+     "at": [
+      -0.3,
+      0.28
+     ],
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.1,
+      -0.1
+     ],
+     "y": 2.25,
+     "power": 10,
+     "shadow": true
+    },
+    {
+     "type": "crate",
+     "at": [
+      2.9,
+      -2.9
+     ],
+     "kind": "ammo"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trotsky",
+    "aperture": 0.45,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.45,
+       1.3,
+       1.7
+      ],
+      "look": [
+       0.28,
+       1.36,
+       -0.8
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -0.32,
+       1.28,
+       1.4
+      ],
+      "look": [
+       0.3,
+       1.4,
+       -0.8
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "key": {
+    "on": "trotsky",
+    "side": "right",
+    "angle": 38,
+    "elev": 30,
+    "power": 2.5,
+    "color": "#ffe2b8"
+   },
+   "fill": 0.25,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Petrograd, the same night: the Soviet's Military Revolutionary Committee takes the bridges, stations and telephone exchange.",
+     "tr": "Petrograd, aynı gece: Sovyet'in Askerî Devrim Komitesi köprüleri, garları ve telefon santralini ele geçiriyor."
+    }
+   ],
+   "in": "fade",
+   "meter": false,
+   "exposure": 2.5
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "overcast",
+    "dress": "sparse",
+    "desk": false,
+    "table": false,
+    "override": {
+     "wall": 9077872
+    }
+   },
+   "actors": [
+    {
+     "id": "trotsky",
+     "at": [
+      0.3,
+      -0.8
+     ],
+     "face": -12,
+     "pose": "lean_table",
+     "lookAt": "map",
+     "acts": [
+      {
+       "t": 2.4,
+       "pose": "point",
+       "dur": 0.8
+      },
+      {
+       "t": 2.6,
+       "look": "mrc1",
+       "dur": 0.6
+      },
+      {
+       "t": 5.6,
+       "pose": "stand",
+       "dur": 0.8
+      },
+      {
+       "t": 5.8,
+       "look": [
+        -1.4,
+        1.6,
+        2.6
+       ],
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "mrc1",
+     "as": "mrcman",
+     "at": [
+      -1.15,
+      -0.1
+     ],
+     "face": 95,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "papers"
+    },
+    {
+     "id": "courier",
+     "as": "sailor",
+     "at": [
+      -2.2,
+      1.6
+     ],
+     "face": 150,
+     "pose": "rifle_port",
+     "lookAt": "trotsky"
+    },
+    {
+     "id": "rg1",
+     "as": "redguard",
+     "at": [
+      2.1,
+      1.4
+     ],
+     "face": 220,
+     "pose": "shoulder_arms",
+     "lookAt": "trotsky"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "mt",
+     "at": [
+      0,
+      0
+     ],
+     "w": 2,
+     "d": 1.05
+    },
+    {
+     "type": "mapsheet",
+     "id": "map",
+     "on": "mt",
+     "at": [
+      0.25,
+      0.02
+     ],
+     "face": 0,
+     "w": 0.8,
+     "map": {
+      "region": [
+       29.6,
+       59.75,
+       30.75,
+       60.12
+      ],
+      "cities": [
+       "petrograd"
+      ]
+     }
+    },
+    {
+     "type": "papers",
+     "id": "papers",
+     "on": "mt",
+     "at": [
+      -0.62,
+      0.12
+     ],
+     "kind": "telegrams",
+     "n": 7
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "mt",
+     "at": [
+      -0.8,
+      -0.28
+     ]
+    },
+    {
+     "type": "phone",
+     "kind": "candlestick",
+     "on": "mt",
+     "at": [
+      0.82,
+      -0.3
+     ]
+    },
+    {
+     "type": "oillamp",
+     "kind": "table",
+     "on": "mt",
+     "at": [
+      -0.3,
+      0.28
+     ],
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.1,
+      -0.1
+     ],
+     "y": 2.25,
+     "power": 10,
+     "shadow": true
+    },
+    {
+     "type": "crate",
+     "at": [
+      2.9,
+      -2.9
+     ],
+     "kind": "ammo"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trotsky",
+    "aperture": 0.45,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.45,
+       1.3,
+       1.7
+      ],
+      "look": [
+       0.28,
+       1.36,
+       -0.8
+      ],
+      "fov": 36
+     },
+     {
+      "t": 8.2,
+      "pos": [
+       -0.32,
+       1.28,
+       1.4
+      ],
+      "look": [
+       0.3,
+       1.4,
+       -0.8
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "fill": 0.25,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Petrograd, the same night: the Soviet's Military Revolutionary Committee takes the bridges, stations and telephone exchange.",
+     "tr": "Petrograd, aynı gece: Sovyet'in Askerî Devrim Komitesi köprüleri, garları ve telefon santralini ele geçiriyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 8.2,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "overcast",
+    "dress": "sparse",
+    "desk": false,
+    "table": false,
+    "override": {
+     "wall": 9077872
+    }
+   },
+   "actors": [
+    {
+     "id": "trotsky",
+     "at": [
+      0.3,
+      -0.8
+     ],
+     "face": -12,
+     "pose": "lean_table",
+     "lookAt": "map",
+     "acts": [
+      {
+       "t": 2.4,
+       "pose": "point",
+       "dur": 0.8
+      },
+      {
+       "t": 2.6,
+       "look": "mrc1",
+       "dur": 0.6
+      },
+      {
+       "t": 5.6,
+       "pose": "stand",
+       "dur": 0.8
+      },
+      {
+       "t": 5.8,
+       "look": [
+        -1.4,
+        1.6,
+        2.6
+       ],
+       "dur": 0.7
+      }
+     ]
+    },
+    {
+     "id": "mrc1",
+     "as": "mrcman",
+     "at": [
+      -1.15,
+      -0.1
+     ],
+     "face": 95,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "lookAt": "papers"
+    },
+    {
+     "id": "courier",
+     "as": "sailor",
+     "at": [
+      -2.2,
+      1.6
+     ],
+     "face": 150,
+     "pose": "rifle_port",
+     "lookAt": "trotsky"
+    },
+    {
+     "id": "rg1",
+     "as": "redguard",
+     "at": [
+      2.1,
+      1.4
+     ],
+     "face": 220,
+     "pose": "shoulder_arms",
+     "lookAt": "trotsky"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "id": "mt",
+     "at": [
+      0,
+      0
+     ],
+     "w": 2,
+     "d": 1.05
+    },
+    {
+     "type": "mapsheet",
+     "id": "map",
+     "on": "mt",
+     "at": [
+      0.25,
+      0.02
+     ],
+     "face": 0,
+     "w": 0.8,
+     "map": {
+      "region": [
+       29.6,
+       59.75,
+       30.75,
+       60.12
+      ],
+      "cities": [
+       "petrograd"
+      ]
+     }
+    },
+    {
+     "type": "papers",
+     "id": "papers",
+     "on": "mt",
+     "at": [
+      -0.62,
+      0.12
+     ],
+     "kind": "telegrams",
+     "n": 7
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "mt",
+     "at": [
+      -0.8,
+      -0.28
+     ]
+    },
+    {
+     "type": "phone",
+     "kind": "candlestick",
+     "on": "mt",
+     "at": [
+      0.82,
+      -0.3
+     ]
+    },
+    {
+     "type": "oillamp",
+     "kind": "table",
+     "on": "mt",
+     "at": [
+      -0.3,
+      0.28
+     ],
+     "power": 3
+    },
+    {
+     "type": "pendant",
+     "kind": "enamel",
+     "at": [
+      0.1,
+      -0.1
+     ],
+     "y": 2.25,
+     "power": 10,
+     "shadow": true
+    },
+    {
+     "type": "crate",
+     "at": [
+      2.9,
+      -2.9
+     ],
+     "kind": "ammo"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "trotsky",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -3,
+       3.2,
+       3.5
+      ],
+      "look": [
+       0,
+       0.8,
+       -0.5
+      ],
+      "fov": 50
+     }
+    ]
+   },
+   "key": {
+    "on": "trotsky",
+    "side": "right",
+    "angle": 38,
+    "elev": 30,
+    "power": 2.5,
+    "color": "#ffe2b8"
+   },
+   "fill": 0.25,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 7.3,
+     "who": "narrator",
+     "en": "Petrograd, the same night: the Soviet's Military Revolutionary Committee takes the bridges, stations and telephone exchange.",
+     "tr": "Petrograd, aynı gece: Sovyet'in Askerî Devrim Komitesi köprüleri, garları ve telefon santralini ele geçiriyor."
+    }
+   ],
+   "in": "fade",
+   "meter": false,
+   "exposure": 2
+  },
+  {
+   "dur": 9.35,
+   "set": {
+    "type": "square",
+    "preset": "palace",
+    "time": "day",
+    "weather": "overcast",
+    "clutter": 0,
+    "seed": 4
+   },
+   "actors": [
+    {
+     "id": "kerensky",
+     "attach": {
+      "to": "kcar",
+      "seat": [
+       -0.36,
+       0.69,
+       -1.19
+      ],
+      "face": 0
+     },
+     "pose": "sit_car",
+     "lookAt": [
+      60,
+      1.6,
+      -44
+     ],
+     "acts": [
+      {
+       "t": 4.6,
+       "look": [
+        -10,
+        3,
+        -75
+       ],
+       "dur": 1.2
+      },
+      {
+       "t": 7.2,
+       "look": [
+        80,
+        1.6,
+        -44
+       ],
+       "dur": 1
+      }
+     ]
+    },
+    {
+     "id": "cadet1",
+     "as": "cadet",
+     "at": [
+      2,
+      -62
+     ],
+     "face": 170,
+     "pose": "shoulder_arms"
+    },
+    {
+     "id": "cadet2",
+     "as": "cadet",
+     "at": [
+      9,
+      -61.5
+     ],
+     "face": 190,
+     "pose": "shoulder_arms"
+    }
+   ],
+   "props": [
+    {
+     "type": "car",
+     "id": "kcar",
+     "style": "tourer",
+     "hood": "down",
+     "color": "#26302a",
+     "driver": "officer",
+     "path": [
+      [
+       -60,
+       -46
+      ],
+      [
+       80,
+       -46
+      ]
+     ],
+     "speed": 6.5,
+     "start": -5.6
+    },
+    {
+     "type": "car",
+     "id": "ucar",
+     "style": "limousine",
+     "color": "#1c1c20",
+     "driver": "chauffeur",
+     "pennant": "usa",
+     "path": [
+      [
+       -60,
+       -46
+      ],
+      [
+       80,
+       -46
+      ]
+     ],
+     "speed": 6.5,
+     "start": -5.6,
+     "offset": -9.5
+    },
+    {
+     "type": "barricade",
+     "at": [
+      -6,
+      -64
+     ],
+     "face": 0
+    },
+    {
+     "type": "barricade",
+     "at": [
+      16,
+      -64
+     ],
+     "face": 0
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "russian"
+     ],
+     "n": 14,
+     "area": [
+      -16,
+      -67,
+      26,
+      -65
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 21
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kerensky",
+    "ease": "linear",
+    "shake": 0.05,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -22.4,
+       1.6,
+       -42.9
+      ],
+      "look": [
+       -24.8,
+       1.42,
+       -45.6
+      ],
+      "fov": 27
+     },
+     {
+      "t": 9.35,
+      "pos": [
+       38.4,
+       1.6,
+       -42.9
+      ],
+      "look": [
+       36,
+       1.42,
+       -45.6
+      ],
+      "fov": 27
+     }
+    ]
+   },
+   "key": {
+    "on": "kerensky",
+    "side": "left",
+    "angle": 45,
+    "elev": 30,
+    "power": 5,
+    "color": "#e8ecf0"
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "narrator",
+     "en": "In the morning Kerensky leaves in his open car, in uniform, to find loyal troops.",
+     "tr": "Sabah Kerenski, üniformasıyla, açık otomobiliyle sadık birlikler bulmaya gidiyor."
+    },
+    {
+     "t": 5.25,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "He did not flee in a nurse's dress; that tale was Soviet mockery.",
+     "tr": "Hemşire kılığında kaçmadı; bu hikâye Sovyetlerin alayıydı."
+    }
+   ]
+  },
+  {
    "dur": 5,
    "set": {
     "type": "square",
@@ -962,10 +1903,10 @@
     }
    ],
    "grade": "night",
-   "in": "fade"
+   "in": "dissolve"
   },
   {
-   "dur": 9.4,
+   "dur": 8.9,
    "set": {
     "type": "city",
     "city": "petrograd",
@@ -1031,7 +1972,7 @@
       "fov": 40
      },
      {
-      "t": 9.4,
+      "t": 8.9,
       "pos": [
        38,
        2.2,
@@ -1050,7 +1991,7 @@
    "subs": [
     {
      "t": 0.5,
-     "d": 8.6,
+     "d": 8.2,
      "who": "narrator",
      "en": "The cruiser *Aurora* fires a single blank round: the signal to take the Winter Palace, where the last ministers of the Provisional Government sit.",
      "tr": "*Aurora* kruvazörü tek bir kuru sıkı atış yapıyor: Geçici Hükümet'in son bakanlarının oturduğu Kışlık Saray'ın alınması için işaret."
@@ -1402,7 +2343,7 @@
    "out": "fade"
   },
   {
-   "dur": 4.4,
+   "dur": 4.2,
    "set": {
     "type": "room",
     "style": "palace",
@@ -1411,18 +2352,68 @@
     "table": false,
     "desk": false,
     "dress": "sparse",
-    "chandelier": "crystal"
+    "chandelier": "crystal",
+    "override": {
+     "wall": 14735814
+    }
    },
    "props": [
+    {
+     "type": "table",
+     "id": "stage",
+     "kind": "plain",
+     "at": [
+      0,
+      -4.4
+     ],
+     "w": 7.5,
+     "d": 3,
+     "h": 0.6,
+     "cloth": "#4a1a16"
+    },
     {
      "type": "table",
      "id": "tribune",
      "at": [
       0,
-      -2
+      -3.55
      ],
-     "w": 1.4,
-     "d": 0.7
+     "w": 1.2,
+     "d": 0.6,
+     "h": 1.1,
+     "y": 0.6
+    },
+    {
+     "type": "table",
+     "id": "presidium",
+     "at": [
+      0,
+      -5.3
+     ],
+     "w": 4.4,
+     "d": 0.8,
+     "h": 0.78,
+     "y": 0.6,
+     "cloth": "#6a1a18"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "russian"
+     ],
+     "n": 6,
+     "area": [
+      -2.2,
+      -5.9,
+      2.2,
+      -5.7
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 13,
+     "on": "stage",
+     "lift": 0
     },
     {
      "type": "crowd",
@@ -1434,10 +2425,10 @@
      ],
      "n": 80,
      "area": [
-      -5,
-      -0.4,
-      5,
-      7
+      -5.6,
+      -2.4,
+      5.6,
+      5.4
      ],
      "face": 180,
      "mode": "cheer",
@@ -1449,10 +2440,16 @@
      "id": "lenin",
      "at": [
       0,
-      -2.6
+      -4.05
      ],
+     "y": 0.6,
      "face": 0,
-     "pose": "lean_table"
+     "pose": "lean_table",
+     "lookAt": [
+      0,
+      1.8,
+      4
+     ]
     }
    ],
    "fx": [
@@ -1460,8 +2457,8 @@
      "type": "smoke",
      "at": [
       0,
-      3,
-      2
+      3.2,
+      0.5
      ],
      "n": 30,
      "life": 10,
@@ -1476,32 +2473,263 @@
     }
    ],
    "cam": {
-    "type": "medium",
+    "type": "keys",
     "on": "lenin",
-    "angle": 28,
-    "elev": -8,
-    "fov": 34,
-    "move": "push",
-    "amount": 0.2
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       1.9,
+       2.75,
+       5.6
+      ],
+      "look": [
+       0,
+       2,
+       -4
+      ],
+      "fov": 34
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       1.6,
+       2.6,
+       4.7
+      ],
+      "look": [
+       0,
+       2.05,
+       -4
+      ],
+      "fov": 32
+     }
+    ]
    },
    "key": {
     "on": "lenin",
     "side": "right",
-    "power": 4,
+    "angle": 40,
+    "elev": 35,
+    "power": 3,
     "color": "#fff0d8"
    },
+   "exposure": 1.05,
    "subs": [
     {
      "t": 0.4,
+     "d": 3.4,
+     "who": "caption",
+     "en": "Congress of Soviets, Smolny, evening of 8 November.",
+     "tr": "Sovyetler Kongresi, Smolnıy, 8 Kasım akşamı."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 4.8,
+   "set": {
+    "type": "room",
+    "style": "palace",
+    "time": "night",
+    "weather": "overcast",
+    "table": false,
+    "desk": false,
+    "dress": "sparse",
+    "chandelier": "crystal",
+    "override": {
+     "wall": 14735814
+    }
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "stage",
+     "kind": "plain",
+     "at": [
+      0,
+      -4.4
+     ],
+     "w": 7.5,
+     "d": 3,
+     "h": 0.6,
+     "cloth": "#4a1a16"
+    },
+    {
+     "type": "table",
+     "id": "tribune",
+     "at": [
+      0,
+      -3.55
+     ],
+     "w": 1.2,
+     "d": 0.6,
+     "h": 1.1,
+     "y": 0.6
+    },
+    {
+     "type": "table",
+     "id": "presidium",
+     "at": [
+      0,
+      -5.3
+     ],
+     "w": 4.4,
+     "d": 0.8,
+     "h": 0.78,
+     "y": 0.6,
+     "cloth": "#6a1a18"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "russian"
+     ],
+     "n": 6,
+     "area": [
+      -2.2,
+      -5.9,
+      2.2,
+      -5.7
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 13,
+     "on": "stage",
+     "lift": 0
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "worker",
+      "sailor",
+      "russian"
+     ],
+     "n": 24,
+     "area": [
+      -5,
+      -1.8,
+      5,
+      4
+     ],
+     "face": 180,
+     "mode": "idle",
+     "seed": 14
+    }
+   ],
+   "actors": [
+    {
+     "id": "lenin",
+     "at": [
+      0,
+      -4.05
+     ],
+     "y": 0.6,
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": [
+      -1.4,
+      1.6,
+      3
+     ],
+     "acts": [
+      {
+       "t": 1,
+       "look": [
+        1,
+        1.6,
+        3
+       ],
+       "dur": 1.4
+      }
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      0,
+      3.2,
+      0.5
+     ],
+     "n": 30,
+     "life": 10,
+     "rise": 0.1,
+     "spread": 6,
+     "size0": 2000,
+     "size1": 6000,
+     "color0": 9080470,
+     "color1": 10133158,
+     "opacity": 0.1,
+     "wind": 0.2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lenin",
+    "aperture": 0.6,
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.75,
+       1.55,
+       -1.6
+      ],
+      "look": [
+       0,
+       2.1,
+       -4.05
+      ],
+      "fov": 30
+     },
+     {
+      "t": 4.8,
+      "pos": [
+       0.66,
+       1.55,
+       -1.8
+      ],
+      "look": [
+       0,
+       2.12,
+       -4.05
+      ],
+      "fov": 29
+     }
+    ]
+   },
+   "key": {
+    "on": "lenin",
+    "side": "right",
+    "angle": 45,
+    "elev": 30,
+    "power": 3,
+    "color": "#fff0d8"
+   },
+   "rimAmt": 1.2,
+   "exposure": 1.05,
+   "names": [
+    {
+     "id": "lenin",
+     "role": {
+      "en": "Leader of the Bolsheviks",
+      "tr": "Bolşeviklerin lideri"
+     }
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.6,
      "d": 3.6,
      "who": "lenin",
      "en": "We shall now proceed to construct the socialist order!",
      "tr": "Şimdi sosyalist düzeni kurmaya geçeceğiz!",
      "src": "John Reed, Ten Days That Shook the World (1919), ch. 5"
     }
-   ],
-   "exposure": 1.05,
-   "in": "fade"
+   ]
   },
   {
    "dur": 5.2,
@@ -1602,7 +2830,7 @@
    "out": "fade"
   },
   {
-   "dur": 9.7,
+   "dur": 9.2,
    "set": {
     "type": "room",
     "style": "hq",
@@ -1881,7 +3109,7 @@
       "fov": 40
      },
      {
-      "t": 9.7,
+      "t": 9.2,
       "pos": [
        0.4,
        1.22,
@@ -1899,14 +3127,14 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 6.9,
+     "d": 6.5,
      "who": "narrator",
      "en": "Within weeks the Bolsheviks publish the Allies' secret treaties, Sykes–Picot among them,",
      "tr": "Birkaç hafta içinde Bolşevikler, Sykes-Picot da dahil olmak üzere İtilaf Devletleri'nin gizli antlaşmalarını yayımlıyor"
     },
     {
-     "t": 7.4,
-     "d": 2.1,
+     "t": 6.95,
+     "d": 2,
      "who": "narrator",
      "en": "and ask Germany for an armistice.",
      "tr": "ve Almanya'dan ateşkes istiyor."

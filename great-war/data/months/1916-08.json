@@ -821,8 +821,54 @@
       "en": "When Romania joins the Allies at the end of August 1916, the Kaiser loses faith in Falkenhayn and hands Germany's army to Hindenburg and Ludendorff.",
       "tr": "Ağustos 1916'nın sonunda Romanya İtilaf Devletleri'ne katılınca Kayzer Falkenhayn'a güvenini yitirir ve Alman ordusunu Hindenburg ile Ludendorff'a teslim eder."
     },
-    "focus": "The fall of Falkenhayn and the rise of Hindenburg and Ludendorff, 27–29 August 1916: Romania's Crown Council and declaration of war, the night crossing of the Carpathians, the shock at German headquarters in Pless, and the appointment of the two generals who would dominate Germany until the autumn of 1918. Chosen because it changed who ran the Central Powers' war and opened the road to total mobilisation and, in 1917, unrestricted submarine warfare. No verbatim record of words spoken in these rooms is used; the film relies on narration and on-screen captions of documented facts.",
+    "focus": "August 1916 seen from two headquarters. The film opens on the Caucasus front, where Mustafa Kemal Pasha's XVI Corps retook Bitlis and Muş on 7–8 August, one of the few Ottoman successes of the year and a boost to his standing in Istanbul; he appears silent, studying a map and scanning the valley through field glasses. It then follows the fall of Falkenhayn and the rise of Hindenburg and Ludendorff, 27–29 August 1916: Romania's Crown Council and declaration of war, the night crossing of the Carpathians, the shock at German headquarters in Pless, and the appointment of the two generals who would dominate Germany until the autumn of 1918. Chosen because it changed who ran the Central Powers' war and opened the road to total mobilisation and, in 1917, unrestricted submarine warfare. No verbatim record of words spoken in these rooms or on the mountain is used; the film relies on narration and on-screen captions of documented facts.",
     "scenes": [
+      {
+        "id": "s0",
+        "setting": "The mountains of eastern Anatolia between Muş and Bitlis: a track over a pass, a rocky height used as the XVI Corps command post, and the town of Bitlis in its valley",
+        "place": {
+          "en": "Eastern Anatolia: Bitlis and Muş",
+          "tr": "Doğu Anadolu: Bitlis ve Muş"
+        },
+        "date": "1916-08",
+        "time": "dawn",
+        "weather": "clear",
+        "visual": "Dawn in bare summer mountains. A long column of Ottoman infantry in kabalaks, rifles shouldered, comes over a rise on a mountain track toward the camera, silhouetted against the glowing sky, pack mules and a mounted officer behind. On a rocky height, Mustafa Kemal Pasha in his kalpak stands with two staff officers; one holds out a map, and Kemal studies it, then looks out over the valley. Close-up in profile: he raises his field glasses against the rising sun. Final image: the flat-roofed town of Bitlis with its minaret and poplars, lying in its valley between the hills.",
+        "cast": [
+          {
+            "id": "kemal",
+            "name": "Mustafa Kemal Pasha",
+            "look": "Brigadier general (mirliva), 35, commanding the XVI Corps: slim, fair hair, light eyes, thin moustache, khaki tunic with Sam Browne belt, breeches and riding boots, grey kalpak; field glasses"
+          },
+          {
+            "id": "staff",
+            "name": "Staff officers of the XVI Corps",
+            "look": "Ottoman officers in khaki tunics and kabalaks, one holding a folded map"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "Eastern Anatolia, early August 1916. The Ottoman Second Army attacks in the mountains.",
+            "tr": "Doğu Anadolu, Ağustos 1916 başı. Osmanlı 2. Ordusu dağlarda taarruza geçiyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Its XVI Corps is led by Mustafa Kemal Pasha, famous since Anafartalar.",
+            "tr": "16. Kolordu'ya, Anafartalar'dan beri ünlü Mustafa Kemal Paşa komuta ediyor."
+          },
+          {
+            "who": "caption",
+            "en": "7–8 August 1916: the corps retakes Bitlis and Muş from the Russians.",
+            "tr": "7-8 Ağustos 1916: Kolordu, Bitlis'i ve Muş'u Ruslardan geri alıyor."
+          },
+          {
+            "who": "narrator",
+            "en": "Bitlis. A rare Ottoman success in a hard year, it raises Mustafa Kemal's standing in Istanbul.",
+            "tr": "Bitlis. Zor bir yılda ender bir Osmanlı başarısı: Mustafa Kemal'in İstanbul'daki itibarı artıyor."
+          }
+        ]
+      },
       {
         "id": "s1",
         "setting": "Bucharest, Cotroceni Palace, a council chamber with tall windows and a long table",

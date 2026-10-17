@@ -385,10 +385,10 @@
   "film": {
     "title": {"en": "Safe for Democracy", "tr": "Demokrasi İçin Güvenli"},
     "logline": {
-      "en": "On a rainy April night in Washington, a president elected to keep America out of the war stands before Congress and asks it to go to war.",
-      "tr": "Washington'da yağmurlu bir nisan gecesi, Amerika'yı savaştan uzak tutsun diye seçilmiş bir başkan Kongre'nin karşısına çıkıp savaş istiyor."
+      "en": "On a rainy April night in Washington, a president elected to keep America out of the war stands before Congress and asks it to go to war. Ten days later, Lenin comes home to Petrograd.",
+      "tr": "Washington'da yağmurlu bir nisan gecesi, Amerika'yı savaştan uzak tutsun diye seçilmiş bir başkan Kongre'nin karşısına çıkıp savaş istiyor. On gün sonra Lenin Petrograd'a dönüyor."
     },
-    "focus": "President Wilson's address to the joint session of Congress on the evening of 2 April 1917 and the votes that followed: the decision that brought the United States into the war and, in time, tipped the balance against Germany. The film frames the speech with the U-boat sinkings that forced it, the drive to the Capitol, the night vote in the House and the signature on Good Friday. Every Wilson line is taken from the published text of the address, Jeannette Rankin's line from the Congressional Record; everything else is narration or captions.",
+    "focus": "President Wilson's address to the joint session of Congress on the evening of 2 April 1917 and the votes that followed: the decision that brought the United States into the war and, in time, tipped the balance against Germany. The film frames the speech with the U-boat sinkings that forced it, the drive to the Capitol, the night vote in the House and the signature on Good Friday. As a counterpoint before the closing map, scene s8 follows Lenin's return ten days later: brought across Germany with German consent, he reaches Petrograd's Finland Station late on 16 April (3 April by the Russian calendar), speaks in the former imperial waiting room and then from an armoured car in the glare of a searchlight, the man who wanted Russia out of the war arriving just as America comes in. Every Wilson line is taken from the published text of the address, Jeannette Rankin's line from the Congressional Record, Lenin's words from the waiting room as recorded by Nikolai Sukhanov, who was there; everything else is narration or captions.",
     "scenes": [
       {
         "id": "s1",
@@ -492,17 +492,34 @@
       },
       {
         "id": "s7",
-        "setting": "The White House on Good Friday afternoon; then a map of the Atlantic",
+        "setting": "The White House on Good Friday afternoon",
         "place": {"en": "Washington", "tr": "Washington"},
         "date": "1917-04-06",
         "time": "day",
         "weather": "overcast",
-        "visual": "Grey afternoon light in a White House room. Wilson sits at a small table and signs the resolution with a steady hand while a few officials watch in silence. An aide gathers the paper and hurries out. The camera pulls back through the window into the overcast sky, and the shot dissolves into an inked map of the Atlantic, where a single thin line begins to creep from New York toward the coast of France.",
+        "visual": "Grey afternoon light in a White House room. Wilson sits at a small table and signs the resolution with a steady hand while a few officials watch in silence. An aide gathers the paper and hurries out. The light on the paper is flat and cold; nobody speaks.",
         "cast": [
           {"id": "wilson", "name": "President Woodrow Wilson", "look": "60, tall and lean, rimless pince-nez, dark suit, seated, pen in hand"}
         ],
         "lines": [
-          {"who": "narrator", "en": "That afternoon, Good Friday, Wilson signed the resolution. The United States was at war with Germany.", "tr": "O öğleden sonra, Kutsal Cuma günü, Wilson kararı imzaladı. Birleşik Devletler artık Almanya ile savaştaydı."},
+          {"who": "narrator", "en": "That afternoon, Good Friday, Wilson signed the resolution. The United States was at war with Germany.", "tr": "O öğleden sonra, Kutsal Cuma günü, Wilson kararı imzaladı. Birleşik Devletler artık Almanya ile savaştaydı."}
+        ]
+      },
+      {
+        "id": "s8",
+        "setting": "Petrograd, the Finland Station, late on the night of 16 April 1917 (3 April by the Russian calendar): the platform, the former imperial waiting room and the square outside; then a map of the Atlantic",
+        "place": {"en": "Petrograd, Finland Station", "tr": "Petrograd, Finlandiya Garı"},
+        "date": "1917-04-16",
+        "time": "night",
+        "weather": "clear",
+        "visual": "Night under the iron-and-glass shed of the Finland Station. A train rolls in through steam toward the buffers while workers, soldiers and Baltic Fleet sailors crowd both platforms under the hanging lamps, a line of sailors drawn up as a guard of honour and red banners above the heads. In the former imperial waiting room, a gilded hall with a dark double door, Lenin in his cap and dark overcoat turns away from the official welcome toward the people pressing round him and speaks, his right arm thrust out. Outside, the square is packed with people and red flags; a searchlight beam cuts through the dark, and Lenin stands on the turret of an armoured car, a small figure in profile with his arm outstretched, white in its glare against the black sky. Then an inked map of the Atlantic, where a single thin line begins to creep from New York toward the coast of France.",
+        "cast": [
+          {"id": "lenin", "name": "Vladimir Lenin", "look": "46, short and stocky, bald dome under a flat cap, reddish goatee and moustache, dark overcoat open over a dark suit, white collar and tie"}
+        ],
+        "lines": [
+          {"who": "narrator", "en": "Late on 16 April, Lenin, brought across Germany with German consent, reached Petrograd's Finland Station.", "tr": "16 Nisan gecesi, Almanya'nın izniyle bu ülkeyi trenle geçen Lenin, Petrograd'daki Finlandiya Garı'na ulaştı."},
+          {"who": "lenin", "en": "The piratical imperialist war is the beginning of civil war throughout Europe… Long live the worldwide Socialist revolution!", "tr": "Yağmacı emperyalist savaş, bütün Avrupa'da iç savaşın başlangıcıdır… Yaşasın dünya sosyalist devrimi!", "source": "N. N. Sukhanov, Zapiski o revoliutsii (1922); English: The Russian Revolution 1917: A Personal Record, ed. Joel Carmichael (1955)", "reliability": "reported"},
+          {"who": "narrator", "en": "Outside, standing on an armoured car in the glare of a searchlight, he spoke again.", "tr": "Dışarıda bir zırhlı otomobilin üstüne çıkıp projektör ışığı altında yeniden konuştu."},
           {"who": "narrator", "en": "America had money, factories and ships, but only about 130,000 regular soldiers. The question was whether the Allies could hold on until its army arrived.", "tr": "Amerika'nın parası, fabrikaları ve gemileri vardı, ama düzenli ordusu ancak 130.000 kişiydi. Soru, müttefiklerin bu ordu gelene kadar dayanıp dayanamayacağıydı."}
         ]
       }

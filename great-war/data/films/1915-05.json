@@ -4,7 +4,7 @@
   "en": "The Truce",
   "tr": "Ateşkes"
  },
- "poster": 86,
+ "poster": 104.9,
  "cast": {
   "anzac": {
    "ref": "anzac"
@@ -119,16 +119,21 @@
    "face": {
     "age": 0.3
    }
+  },
+  "churchill": {
+   "ref": "churchill",
+   "right": "cigar"
   }
  },
  "sources": [
   "Aubrey Herbert, Mons, Anzac and Kut (1919), diary entry for 24 May 1915",
   "Words of a Turkish soldier, pointing to the graves, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915",
-  "Words of a Turkish soldier, pointing to the unburied dead, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915"
+  "Words of a Turkish soldier, pointing to the unburied dead, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915",
+  "Winston S. Churchill, ‘Painting as a Pastime’, The Strand Magazine, December 1921–January 1922; reprinted in Thoughts and Adventures (1932)"
  ],
  "shots": [
   {
-   "dur": 4.6,
+   "dur": 4.3,
    "set": {
     "type": "coast",
     "place": "anzac",
@@ -198,7 +203,7 @@
    },
    "title": {
     "t": 0.4,
-    "d": 4,
+    "d": 3.7,
     "en": "The Truce",
     "tr": "Ateşkes",
     "sub": {
@@ -299,7 +304,7 @@
    ]
   },
   {
-   "dur": 4,
+   "dur": 3.9,
    "set": {
     "type": "trench",
     "army": "anzac",
@@ -790,7 +795,7 @@
    ]
   },
   {
-   "dur": 5.5,
+   "dur": 5.3,
    "set": {
     "type": "room",
     "style": "dugout",
@@ -1505,7 +1510,394 @@
    ]
   },
   {
-   "dur": 8.8,
+   "dur": 4.4,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "wood": "dark",
+     "at": [
+      0,
+      -1.0
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.79,
+      -0.85
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      -0.5,
+      0.79,
+      -0.95
+     ],
+     "n": 4
+    },
+    {
+     "type": "wallmap",
+     "id": "chart",
+     "at": [
+      0.2,
+      2.0,
+      -3.92
+     ],
+     "y": 2.0,
+     "w": 2.8,
+     "face": 0,
+     "map": {
+      "region": "north-sea",
+      "title": {
+       "en": "North Sea",
+       "tr": "Kuzey Denizi"
+      }
+     }
+    },
+    {
+     "type": "armchair",
+     "id": "chair",
+     "at": [
+      -3.1,
+      0.6
+     ],
+     "face": 60
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0.15,
+      -1.72
+     ],
+     "face": 15,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "churchill",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.5,
+       1.48,
+       -0.05
+      ],
+      "look": [
+       0.15,
+       1.45,
+       -1.72
+      ],
+      "fov": 38
+     },
+     {
+      "t": 4.4,
+      "pos": [
+       -0.44,
+       1.48,
+       -0.22
+      ],
+      "look": [
+       0.15,
+       1.45,
+       -1.72
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "churchill",
+    "side": "right",
+    "angle": 45,
+    "elev": 20,
+    "color": "#ffd29a",
+    "power": 5
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 3.8,
+     "who": "narrator",
+     "en": "In London, Admiral Fisher has resigned over the Dardanelles.",
+     "tr": "Londra'da Amiral Fisher Çanakkale yüzünden istifa etmiştir."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 5.9,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "wood": "dark",
+     "at": [
+      0,
+      -1.0
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.79,
+      -0.85
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      -0.5,
+      0.79,
+      -0.95
+     ],
+     "n": 4
+    },
+    {
+     "type": "wallmap",
+     "id": "chart",
+     "at": [
+      0.2,
+      2.0,
+      -3.92
+     ],
+     "y": 2.0,
+     "w": 2.8,
+     "face": 0,
+     "map": {
+      "region": "north-sea",
+      "title": {
+       "en": "North Sea",
+       "tr": "Kuzey Denizi"
+      }
+     }
+    },
+    {
+     "type": "armchair",
+     "id": "chair",
+     "at": [
+      -3.1,
+      0.6
+     ],
+     "face": 60
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      -3.85,
+      -1.3
+     ],
+     "face": -90,
+     "pose": "behind",
+     "look": {
+      "right": "none"
+     }
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "churchill",
+    "angle": 145,
+    "elev": 2,
+    "dist": 2.6,
+    "move": "push",
+    "amount": 0.2
+   },
+   "exposure": 0.65,
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.35,
+     "d": 5.3,
+     "who": "narrator",
+     "en": "Asquith forms a coalition with the Conservatives, and Churchill loses the Admiralty.",
+     "tr": "Asquith Muhafazakârlarla bir koalisyon kurar; Churchill Amirallik'teki görevini kaybeder."
+    }
+   ]
+  },
+  {
+   "dur": 9.2,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "day",
+    "weather": "rain",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "partners",
+     "wood": "dark",
+     "at": [
+      0,
+      -1.0
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.55,
+      0.79,
+      -0.85
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "papers",
+     "kind": "files",
+     "at": [
+      -0.5,
+      0.79,
+      -0.95
+     ],
+     "n": 4
+    },
+    {
+     "type": "wallmap",
+     "id": "chart",
+     "at": [
+      0.2,
+      2.0,
+      -3.92
+     ],
+     "y": 2.0,
+     "w": 2.8,
+     "face": 0,
+     "map": {
+      "region": "north-sea",
+      "title": {
+       "en": "North Sea",
+       "tr": "Kuzey Denizi"
+      }
+     }
+    },
+    {
+     "type": "armchair",
+     "id": "chair",
+     "at": [
+      -3.1,
+      0.6
+     ],
+     "face": 60
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      -2.8,
+      -0.6
+     ],
+     "face": 10,
+     "pose": "think",
+     "lookAt": [
+      -1.2,
+      1.5,
+      3.0
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      -2.75,
+      1.75,
+      -0.35
+     ],
+     "n": 12,
+     "life": 8,
+     "rise": 0.08,
+     "spread": 0.2,
+     "size0": 80,
+     "size1": 500,
+     "wind": 0.02,
+     "color0": "#8a8680",
+     "color1": "#5a5854",
+     "opacity": 0.07
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "churchill",
+    "angle": -25,
+    "elev": -3,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": {
+    "on": "churchill",
+    "side": "left",
+    "angle": 75,
+    "elev": 12,
+    "color": "#c8d4e0",
+    "power": 3.5
+   },
+   "grade": "overcast",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.5,
+     "who": "caption",
+     "en": "Churchill would later write: “Like a sea-beast fished up from the depths… my veins threatened to burst from the fall in pressure.”",
+     "tr": "Churchill yıllar sonra şöyle yazacaktı: “Derinliklerden avlanıp çıkarılmış bir deniz canavarı gibi… basınç düşünce damarlarım patlayacak gibiydi.”",
+     "src": "Winston S. Churchill, ‘Painting as a Pastime’, The Strand Magazine, December 1921–January 1922; reprinted in Thoughts and Adventures (1932)"
+    }
+   ],
+   "out": "fade"
+  },
+  {
+   "dur": 8.7,
    "set": {
     "type": "coast",
     "place": "ridge",

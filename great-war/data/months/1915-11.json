@@ -81,8 +81,8 @@
         "tr": "Churchill istifa edip siperlere gidiyor"
       },
       "body": {
-        "en": "On 11 November Winston Churchill resigned from Asquith's government. Blamed for the Dardanelles, he had been removed from the Admiralty in May and given the minor post of Chancellor of the Duchy of Lancaster. When the Dardanelles Committee was replaced by a smaller War Committee that left him out, he decided to go. “Nor do I feel able in times like these to remain in well-paid inactivity,” he wrote to the prime minister, adding that he was an officer and that his regiment was in France. On 15 November he defended his record in the House of Commons, and a few days later he crossed to France as a major of yeomanry, soon attached to the Grenadier Guards to learn trench warfare. Few careers seemed more finished. He would return to office in 1917.",
-        "tr": "11 Kasım'da Winston Churchill, Asquith hükümetinden istifa etti. Çanakkale'den sorumlu tutulan Churchill, Mayıs'ta Deniz Bakanlığı'ndan alınmış ve Lancaster Dükalığı Kançılarlığı gibi önemsiz bir göreve getirilmişti. Çanakkale Komitesi'nin yerini onu dışarıda bırakan daha küçük bir Savaş Komitesi alınca ayrılmaya karar verdi. Başbakana yazdığı mektupta “Böyle zamanlarda iyi maaşlı bir eylemsizlik içinde kalmayı da kendime yediremiyorum” dedi ve bir subay olduğunu, alayının Fransa'da bulunduğunu ekledi. 15 Kasım'da Avam Kamarası'nda icraatını savundu; birkaç gün sonra gönüllü süvari (yeomanry) binbaşısı olarak Fransa'ya geçti ve siper savaşını öğrenmek için kısa süre sonra Grenadier Muhafızları'nın yanına verildi. Bundan daha bitmiş görünen kariyer azdı. 1917'de yeniden bakan olacaktı."
+        "en": "On 11 November Winston Churchill resigned from Asquith's government. Blamed for the Dardanelles, he had been removed from the Admiralty in May and given the minor post of Chancellor of the Duchy of Lancaster. When the Dardanelles Committee was replaced by a smaller War Committee that left him out, he decided to go. “Nor do I feel able in times like these to remain in well-paid inactivity,” he wrote to the prime minister, adding that he was an officer and that his regiment was in France. On 15 November he defended his record in the House of Commons. On the 18th he crossed to France as a major of yeomanry, and two days later he was attached to the 2nd Battalion, Grenadier Guards, in the line near Neuve Chapelle in French Flanders, to learn trench warfare. “I have found happiness and content such as I have not known for many months,” he wrote to his wife from the trenches on 23 November. Few careers seemed more finished. He would return to office in 1917.",
+        "tr": "11 Kasım'da Winston Churchill, Asquith hükümetinden istifa etti. Çanakkale'den sorumlu tutulan Churchill, Mayıs'ta Deniz Bakanlığı'ndan alınmış ve Lancaster Dükalığı Kançılarlığı gibi önemsiz bir göreve getirilmişti. Çanakkale Komitesi'nin yerini onu dışarıda bırakan daha küçük bir Savaş Komitesi alınca ayrılmaya karar verdi. Başbakana yazdığı mektupta “Böyle zamanlarda iyi maaşlı bir eylemsizlik içinde kalmayı da kendime yediremiyorum” dedi ve bir subay olduğunu, alayının Fransa'da bulunduğunu ekledi. 15 Kasım'da Avam Kamarası'nda icraatını savundu. 18 Kasım'da gönüllü süvari (yeomanry) binbaşısı olarak Fransa'ya geçti; iki gün sonra siper savaşını öğrenmek için Fransız Flandrası'nda, Neuve Chapelle yakınlarında cephede bulunan Grenadier Muhafızları'nın 2. Taburu'nun yanına verildi. 23 Kasım'da siperlerden eşine “aylardır tatmadığım bir mutluluk ve huzur buldum” diye yazdı. Bundan daha bitmiş görünen kariyer azdı. 1917'de yeniden bakan olacaktı."
       }
     },
     {
@@ -412,6 +412,19 @@
       },
       "date": "1915-11-11",
       "source": "Churchill to H. H. Asquith, 11 November 1915; published in The Times and quoted in Martin Gilbert, Winston S. Churchill, vol. III (1971)",
+      "reliability": "documented"
+    },
+    {
+      "speaker": {
+        "en": "Winston Churchill, letter to his wife Clementine from the trenches",
+        "tr": "Winston Churchill, siperlerden eşi Clementine'e mektup"
+      },
+      "text": {
+        "en": "Amid these surroundings, aided by wet and cold, and every minor discomfort, I have found happiness and content such as I have not known for many months.",
+        "tr": "Bu ortamın ortasında, ıslaklığın, soğuğun ve her türlü küçük sıkıntının da yardımıyla, aylardır tatmadığım bir mutluluk ve huzur buldum."
+      },
+      "date": "1915-11-23",
+      "source": "Churchill to Clementine Churchill, letter from the trenches, 23 November 1915 (Churchill Archives Centre); printed in Letters for the Ages (2012) and in Mary Soames (ed.), Speaking for Themselves (1998)",
       "reliability": "documented"
     },
     {
@@ -819,6 +832,45 @@
       "title": "Ermeni Tehciri ve Gerçekler (1914–1918)",
       "year": "2001",
       "publisher": "Türk Tarih Kurumu"
+    },
+    {
+      "type": "web",
+      "title": "“On the Brink of the Abyss”: Winston Churchill in the Great War (Finest Hour 171)",
+      "site": "International Churchill Society",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-171/on-the-brink-of-the-abyss-winston-churchill-in-the-great-war/"
+    },
+    {
+      "type": "web",
+      "title": "Churchill on the Queen's Own Oxfordshire Hussars, 1906–1944 (Finest Hour 159)",
+      "site": "International Churchill Society",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-159/churchill-on-the-queens-own-oxfordshire-hussars-1906-1944/"
+    },
+    {
+      "type": "web",
+      "title": "On the Western Front (Churchill to Clementine, 23 November 1915)",
+      "site": "International Churchill Society",
+      "url": "https://winstonchurchill.org/the-life-of-churchill/life/man-of-action/on-the-western-front/"
+    },
+    {
+      "type": "book",
+      "author": "Allen Packwood (ed.), Churchill Archives Centre",
+      "title": "Letters for the Ages: Winston Churchill, the Personal Letters",
+      "year": "2012",
+      "publisher": "Bloomsbury"
+    },
+    {
+      "type": "book",
+      "author": "Mary Soames (ed.)",
+      "title": "Speaking for Themselves: The Personal Letters of Winston and Clementine Churchill",
+      "year": "1998",
+      "publisher": "Doubleday"
+    },
+    {
+      "type": "book",
+      "author": "Frederick Ponsonby",
+      "title": "The Grenadier Guards in the Great War of 1914–1918, 3 vols",
+      "year": "1920",
+      "publisher": "Macmillan"
     }
   ],
   "film": {
@@ -830,7 +882,7 @@
       "en": "On the plain below Baghdad, beneath a ruined Persian arch, an Ottoman army stops the British advance and turns it into retreat.",
       "tr": "Bağdat'ın güneyindeki ovada, yıkık bir Sasani kemerinin gölgesinde, bir Osmanlı ordusu İngiliz ilerleyişini durdurur ve onu geri çekilişe çevirir."
     },
-    "focus": "The Battle of Ctesiphon, Selman-ı Pak in Turkish, 22–25 November 1915: the month's defining development, the Ottoman victory that saved Baghdad, turned Townshend back and led directly to the siege of Kut. No words spoken on the battlefield have been reliably recorded for these moments, so the film uses narration and captions only. The Taq Kasra arch and the tomb of Salman the Persian frame the story visually.",
+    "focus": "The Battle of Ctesiphon, Selman-ı Pak in Turkish, 22–25 November 1915: the month's defining development, the Ottoman victory that saved Baghdad, turned Townshend back and led directly to the siege of Kut. No words spoken on the battlefield have been reliably recorded for these moments, so the film uses narration and captions only. The Taq Kasra arch and the tomb of Salman the Persian frame the story visually. Before the march into Kut, a short interlude (s5b, s5c) follows another man that November: Churchill, blamed for the Dardanelles, resigns in London and goes to the trenches of French Flanders. His letter of resignation appears as a caption; his only line is from his letter to his wife of 23 November.",
     "scenes": [
       {
         "id": "s1",
@@ -982,6 +1034,77 @@
             "who": "caption",
             "en": "The Ottomans remember it as the victory of Selman-ı Pak.",
             "tr": "Türkler bu muharebeyi Selman-ı Pak zaferi olarak anar."
+          }
+        ]
+      },
+      {
+        "id": "s5b",
+        "setting": "London, a lamp-lit study on the night of 11 November 1915: Churchill writes his letter of resignation to the Prime Minister",
+        "place": {
+          "en": "London",
+          "tr": "Londra"
+        },
+        "date": "1915-11-11",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Rain streaks a dark window. At a writing table under a single lamp, Winston Churchill, round-faced and grim, writes steadily, his pen scratching across the page. Insert: the letter on the blotter, the ink still wet, the words appearing line by line.",
+        "cast": [
+          {
+            "id": "churchill",
+            "name": "Winston Churchill",
+            "look": "Chancellor of the Duchy of Lancaster, 40, round clean-shaven face, receding reddish hair, dark frock coat, wing collar"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "That month in London, Winston Churchill, blamed for the Dardanelles, has resigned from the government.",
+            "tr": "O ay Londra'da, Çanakkale'den sorumlu tutulan Winston Churchill hükümetten istifa etmiştir."
+          },
+          {
+            "who": "caption",
+            "en": "Churchill to Asquith, 11 November: “Nor do I feel able in times like these to remain in well-paid inactivity.”",
+            "tr": "Churchill'den Asquith'e, 11 Kasım: “Böyle zamanlarda iyi maaşlı bir eylemsizlik içinde kalmayı da kendime yediremiyorum.”",
+            "source": "Churchill to H. H. Asquith, 11 November 1915; published in The Times and quoted in Martin Gilbert, Winston S. Churchill, vol. III (1971)",
+            "reliability": "documented"
+          }
+        ]
+      },
+      {
+        "id": "s5c",
+        "setting": "A flooded British front-line trench near Neuve Chapelle, French Flanders, on a rainy night in late November 1915, held by the 2nd Battalion, Grenadier Guards",
+        "place": {
+          "en": "Near Neuve Chapelle, French Flanders",
+          "tr": "Neuve Chapelle yakınları, Fransız Flandrası"
+        },
+        "date": "1915-11-23",
+        "time": "night",
+        "weather": "rain",
+        "visual": "Rain hisses on sandbagged breastworks; brown water stands over the duckboards. A flare climbs over no man's land and hangs there, throwing hard white light along the trench. Guardsmen in greatcoats stand on the fire step. Major Churchill, in a khaki greatcoat and peaked cap, wades along the duckboards, stops beside a sentry and looks out into the dark. Close-up: his round face, wet and lit by the falling flare.",
+        "cast": [
+          {
+            "id": "churchill",
+            "name": "Winston Churchill",
+            "look": "Major of yeomanry attached to the Grenadier Guards, 40, round clean-shaven face, khaki greatcoat, Sam Browne belt, peaked cap, high boots"
+          },
+          {
+            "id": "guardsman",
+            "name": "Grenadier Guardsman",
+            "look": "Private in a khaki greatcoat and peaked service cap, rifle, standing on the fire step"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "By 20 November he is in the trenches of French Flanders, a major attached to the Grenadier Guards.",
+            "tr": "20 Kasım'da, Grenadier Muhafızları'nın yanına verilmiş bir binbaşı olarak Fransız Flandrası'ndaki siperlerdedir."
+          },
+          {
+            "who": "churchill",
+            "en": "…I have found happiness and content such as I have not known for many months.",
+            "tr": "…aylardır tatmadığım bir mutluluk ve huzur buldum.",
+            "source": "Churchill to Clementine Churchill, letter from the trenches, 23 November 1915 (Churchill Archives Centre); printed in Letters for the Ages (2012) and in Mary Soames (ed.), Speaking for Themselves (1998)",
+            "reliability": "documented"
           }
         ]
       },

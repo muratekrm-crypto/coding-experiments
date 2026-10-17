@@ -1093,15 +1093,15 @@
     "scenes": [
       {
         "id": "s1",
-        "setting": "The Bosphorus at night: a darkened German vessel slips out past the lights of Istanbul towards the Black Sea",
+        "setting": "The Bosphorus at night: a darkened German vessel steams up the strait from Istanbul towards the Black Sea",
         "place": {
-          "en": "Istanbul",
-          "tr": "İstanbul"
+          "en": "The Bosphorus, Istanbul",
+          "tr": "İstanbul Boğazı"
         },
         "date": "1918-11-01/1918-11-02",
         "time": "night",
         "weather": "clear",
-        "visual": "A moonless night over the Bosphorus. The lights of Istanbul glitter on black water; domes and minarets stand as silhouettes against a faint sky. A low, darkened warship moves slowly up the strait towards the Black Sea, smoke trailing from its funnels. On the open deck aft, three men stand at the rail looking back at the city: Talat, heavy-set in a dark overcoat and fez; Enver, slim, with his upturned moustache, in a greatcoat and kalpak; Cemal, bearded, in a greatcoat and kalpak. A shaded lantern lights their faces from the side. Then the ship is only a black shape, swallowed by the dark.",
+        "visual": "A moonless night on the Bosphorus. Dark hills close in on both sides; on the shore a village and its minaret are asleep. A low, darkened warship slips up the strait towards the Black Sea, smoke trailing from its funnels. On the open deck aft, three men stand together in silence: Talat, heavy-set, in a black frock coat and fez; Enver, slim, with his upturned moustache and kalpak; Cemal, bearded, in a kalpak. A shaded lamp lights their faces from the side; behind them the funnels and the mast stand black against the sky. Then the ship is only a dark shape under its own smoke, swallowed by the night.",
         "cast": [
           {
             "id": "talat",

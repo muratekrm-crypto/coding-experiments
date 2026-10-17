@@ -76,9 +76,25 @@
    "ref": "soldier-ottoman",
    "right": "lamp",
    "pack": false
+  },
+  "churchill": {
+   "ref": "churchill"
+  },
+  "guardsman": {
+   "ref": "soldier-british-1914",
+   "skirt": "greatcoat",
+   "pack": false,
+   "mustache": "none",
+   "name": {
+    "en": "Grenadier Guardsman",
+    "tr": "Grenadier muhafız eri"
+   }
   }
  },
- "sources": [],
+ "sources": [
+  "Churchill to H. H. Asquith, 11 November 1915; published in The Times and quoted in Martin Gilbert, Winston S. Churchill, vol. III (1971)",
+  "Churchill to Clementine Churchill, letter from the trenches, 23 November 1915 (Churchill Archives Centre); printed in Letters for the Ages (2012) and in Mary Soames (ed.), Speaking for Themselves (1998)"
+ ],
  "shots": [
   {
    "dur": 5,
@@ -2201,6 +2217,407 @@
      "tr": "Türkler bu muharebeyi Selman-ı Pak zaferi olarak anar."
     }
    ]
+  },
+  {
+   "dur": 13.3,
+   "set": {
+    "type": "room",
+    "style": "study",
+    "time": "night",
+    "weather": "rain",
+    "lamps": false,
+    "chandelier": false,
+    "desk": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "kind": "writing",
+     "wood": "walnut",
+     "at": [
+      0.3,
+      -1.4
+     ]
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "student",
+     "at": [
+      0.78,
+      0.79,
+      -1.3
+     ],
+     "power": 1.6
+    },
+    {
+     "type": "papers",
+     "kind": "stack",
+     "at": [
+      -0.15,
+      0.79,
+      -1.3
+     ],
+     "n": 4
+    },
+    {
+     "type": "inkwell",
+     "at": [
+      0.55,
+      0.79,
+      -1.22
+     ]
+    },
+    {
+     "type": "document",
+     "id": "letter",
+     "at": [
+      0.28,
+      0.79,
+      -1.58
+     ],
+     "face": 0,
+     "w": 0.21,
+     "doc": {
+      "title": "11 November 1915",
+      "body": "… Nor do I feel able in times like these to remain in well-paid inactivity. … I am an officer, and I place myself unreservedly at the disposal of the military authorities, observing that my regiment is in France. …"
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0.3,
+      -2.05
+     ],
+     "face": 0,
+     "pose": "sit_write",
+     "look": {
+      "right": "pen"
+     },
+     "acts": [
+      {
+       "t": 1.2,
+       "look": [
+        -0.6,
+        1.25,
+        1.5
+       ]
+      },
+      {
+       "t": 5.2,
+       "look": "letter"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "churchill",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.75,
+       1.18,
+       -0.25
+      ],
+      "look": [
+       0.32,
+       1.1,
+       -2.0
+      ],
+      "fov": 38
+     },
+     {
+      "t": 13.3,
+      "pos": [
+       -0.45,
+       1.16,
+       -0.8
+      ],
+      "look": [
+       0.32,
+       1.05,
+       -1.9
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "churchill",
+    "side": "right",
+    "angle": 45,
+    "elev": 20,
+    "color": "#ffd29a",
+    "power": 5
+   },
+   "names": [
+    "churchill"
+   ],
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.1,
+     "who": "narrator",
+     "en": "That month in London, Winston Churchill, blamed for the Dardanelles, has resigned from the government.",
+     "tr": "O ay Londra'da, Çanakkale'den sorumlu tutulan Winston Churchill hükümetten istifa etmiştir."
+    },
+    {
+     "t": 6.7,
+     "d": 6.4,
+     "who": "caption",
+     "en": "Churchill to Asquith, 11 November: “Nor do I feel able in times like these to remain in well-paid inactivity.”",
+     "tr": "Churchill'den Asquith'e, 11 Kasım: “Böyle zamanlarda iyi maaşlı bir eylemsizlik içinde kalmayı da kendime yediremiyorum.”",
+     "src": "Churchill to H. H. Asquith, 11 November 1915; published in The Times and quoted in Martin Gilbert, Winston S. Churchill, vol. III (1971)"
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 7.2,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "layout": "straight",
+    "water": 0.5,
+    "time": "dusk",
+    "weather": "rain",
+    "gap": 40,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false,
+    "gunline": false
+   },
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      -1.1,
+      -0.1
+     ],
+     "face": 90,
+     "pose": "stand",
+     "look": {
+      "skirt": "greatcoat",
+      "coat": "#6a5f45",
+      "trousers": "#5c543e",
+      "belt": true,
+      "strap": true,
+      "collar": "low",
+      "shirtFront": "#857654",
+      "tie": "#5a4c34",
+      "buttons": "double",
+      "buttonColor": "#8a7a50",
+      "hat": "peaked",
+      "hatColor": "#5f563f",
+      "tallBoots": true,
+      "boots": "#3a2a1c",
+      "right": "none"
+     },
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         0.3,
+         -0.2
+        ]
+       ],
+       "speed": 0.42
+      },
+      {
+       "t": 4.0,
+       "look": [
+        -4,
+        0.9,
+        -30
+       ]
+      }
+     ]
+    },
+    {
+     "id": "g1",
+     "as": "guardsman",
+     "at": [
+      -1.3,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "rifle_port"
+    },
+    {
+     "id": "g2",
+     "as": "guardsman",
+     "at": [
+      -3.0,
+      -0.95
+     ],
+     "face": 175,
+     "pose": "stand",
+     "look": {
+      "right": "rifle"
+     }
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "churchill",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       2.1,
+       -0.55,
+       0.35
+      ],
+      "look": [
+       -0.2,
+       0.3,
+       -0.45
+      ],
+      "fov": 44
+     },
+     {
+      "t": 7.2,
+      "pos": [
+       1.9,
+       -0.55,
+       0.32
+      ],
+      "look": [
+       -0.3,
+       0.32,
+       -0.45
+      ],
+      "fov": 44
+     }
+    ]
+   },
+   "key": {
+    "on": "churchill",
+    "side": "right",
+    "angle": 45,
+    "elev": 25,
+    "color": "#d8dce4",
+    "power": 3
+   },
+   "names": [
+    {
+     "id": "churchill",
+     "t": 1.5,
+     "d": 3.4,
+     "role": {
+      "en": "Major, serving on the Western Front",
+      "tr": "Binbaşı · Batı Cephesi'nde"
+     }
+    }
+   ],
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.6,
+     "who": "narrator",
+     "en": "By 20 November he is in the trenches of French Flanders, a major attached to the Grenadier Guards.",
+     "tr": "20 Kasım'da, Grenadier Muhafızları'nın yanına verilmiş bir binbaşı olarak Fransız Flandrası'ndaki siperlerdedir."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "trench",
+    "army": "british",
+    "ground": "flanders",
+    "layout": "straight",
+    "water": 0.5,
+    "time": "dusk",
+    "weather": "rain",
+    "gap": 40,
+    "dugouts": false,
+    "brazier": false,
+    "periscopes": false,
+    "gunline": false,
+    "inside": true
+   },
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0.15,
+      -0.2
+     ],
+     "face": 60,
+     "pose": "stand",
+     "look": {
+      "skirt": "greatcoat",
+      "coat": "#6a5f45",
+      "trousers": "#5c543e",
+      "belt": true,
+      "strap": true,
+      "collar": "low",
+      "shirtFront": "#857654",
+      "tie": "#5a4c34",
+      "buttons": "double",
+      "buttonColor": "#8a7a50",
+      "hat": "peaked",
+      "hatColor": "#5f563f",
+      "tallBoots": true,
+      "boots": "#3a2a1c",
+      "right": "none"
+     },
+     "lookAt": [
+      -4,
+      0.9,
+      -30
+     ]
+    },
+    {
+     "id": "g1",
+     "as": "guardsman",
+     "at": [
+      -1.3,
+      -0.95
+     ],
+     "face": 180,
+     "pose": "rifle_port"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "churchill",
+    "angle": 30,
+    "elev": -8,
+    "move": "push",
+    "amount": 0.2
+   },
+   "key": {
+    "on": "churchill",
+    "side": "right",
+    "angle": 45,
+    "elev": 25,
+    "color": "#d8dce4",
+    "power": 3
+   },
+   "grade": "dusk",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.7,
+     "who": "churchill",
+     "en": "…I have found happiness and content such as I have not known for many months.",
+     "tr": "…aylardır tatmadığım bir mutluluk ve huzur buldum.",
+     "src": "Churchill to Clementine Churchill, letter from the trenches, 23 November 1915 (Churchill Archives Centre); printed in Letters for the Ages (2012) and in Mary Soames (ed.), Speaking for Themselves (1998)"
+    }
+   ],
+   "out": "fade"
   },
   {
    "dur": 5.6,

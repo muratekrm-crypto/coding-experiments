@@ -5,7 +5,7 @@
   "tr": "Lambalar ve Boğaz"
  },
  "grade": "lamp",
- "poster": 70,
+ "poster": 91.7,
  "cast": {
   "grey": {
    "ref": "grey"
@@ -105,8 +105,8 @@
   "rauf": {
    "ref": "rauf",
    "role": {
-    "en": "Leading the Ottoman crew sent for the Sultan Osman I",
-    "tr": "Sultan Osman-ı Evvel'i teslim almaya gelen Osmanlı mürettebatının başında"
+    "en": "Leading the crew sent for the Sultan Osman I",
+    "tr": "Sultan Osman-ı Evvel'i almaya gelen mürettebatın başında"
    }
   },
   "bahriyeli": {
@@ -423,12 +423,16 @@
      },
      "acts": [
       {
-       "t": 4.4,
+       "t": 0.8,
        "look": "secretary"
       },
       {
-       "t": 5.0,
+       "t": 2.4,
        "gesture": "nod"
+      },
+      {
+       "t": 4.3,
+       "look": "order"
       }
      ]
     },
@@ -976,7 +980,7 @@
      "d": 6.9,
      "who": "narrator",
      "en": "The Royal Navy took both ships. Across the empire, people had given money for the fleet; anger turned on Britain.",
-     "tr": "Kraliyet Donanması iki gemiye de el koydu. Halk donanma için her yerde bağış yapmıştı; öfke İngiltere'ye yöneldi."
+     "tr": "Kraliyet Donanması iki gemiye de el koydu. Halk dört bir yanda donanmaya bağış yapmıştı; öfke İngiltere'ye yöneldi."
     }
    ]
   },

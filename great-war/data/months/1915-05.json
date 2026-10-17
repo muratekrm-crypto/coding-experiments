@@ -636,6 +636,19 @@
       "date": "1915-05-24",
       "source": "Aubrey Herbert, Mons, Anzac and Kut (1919), diary entry for 24 May 1915",
       "reliability": "memoir"
+    },
+    {
+      "speaker": {
+        "en": "Winston Churchill, recalling his removal from the Admiralty in May 1915",
+        "tr": "Winston Churchill, Mayıs 1915'te Amirallik'ten uzaklaştırılmasını anlatırken"
+      },
+      "text": {
+        "en": "Like a sea-beast fished up from the depths, or a diver too suddenly hoisted, my veins threatened to burst from the fall in pressure.",
+        "tr": "Derinliklerden avlanıp çıkarılmış bir deniz canavarı ya da yukarı birdenbire çekilmiş bir dalgıç gibi, basınç düşünce damarlarım patlayacak gibiydi."
+      },
+      "date": "1921",
+      "source": "Winston S. Churchill, ‘Painting as a Pastime’, The Strand Magazine, December 1921–January 1922; reprinted in Thoughts and Adventures (1932)",
+      "reliability": "memoir"
     }
   ],
   "factcheck": [
@@ -1138,6 +1151,13 @@
     {
       "type": "document",
       "title": "Woodrow Wilson, address to newly naturalised citizens, Philadelphia, 10 May 1915, and the first Lusitania note, 13 May 1915"
+    },
+    {
+      "type": "article",
+      "author": "Winston S. Churchill",
+      "title": "Painting as a Pastime",
+      "site": "The Strand Magazine, December 1921 and January 1922; reprinted in Thoughts and Adventures (Thornton Butterworth, 1932)",
+      "year": "1921–1922"
     }
   ],
   "film": {
@@ -1149,7 +1169,7 @@
       "en": "Five days after a failed night attack left thousands of dead between the trenches at Anzac, the two armies agreed to stop shooting for nine hours to bury them.",
       "tr": "Arıburnu'nda başarısız bir gece taarruzu siperlerin arasında binlerce ölü bıraktıktan beş gün sonra, iki ordu onları gömmek için dokuz saat ateşi kesmeyi kabul eder."
     },
-    "focus": "The burial truce at Anzac (Arıburnu) on 24 May 1915: an agreement reached between enemies in the middle of a campaign. The film follows the chain from the failed Ottoman night attack of 19 May, through the stench, the white flags and the talks, to nine hours of peace and the return to war. It is the month's clearest example of a negotiated agreement, it happened on the Ottoman front, and the day is unusually well documented, above all in Aubrey Herbert's diary. Character lines come only from Herbert's published diary (Mons, Anzac and Kut, 1919), including the words of a Turkish soldier as Herbert recorded them; everything else is narration or caption, with no invented speech.",
+    "focus": "The burial truce at Anzac (Arıburnu) on 24 May 1915: an agreement reached between enemies in the middle of a campaign. The film follows the chain from the failed Ottoman night attack of 19 May, through the stench, the white flags and the talks, to nine hours of peace and the return to war. It is the month's clearest example of a negotiated agreement, it happened on the Ottoman front, and the day is unusually well documented, above all in Aubrey Herbert's diary. Character lines come only from Herbert's published diary (Mons, Anzac and Kut, 1919), including the words of a Turkish soldier as Herbert recorded them; everything else is narration or caption, with no invented speech. After the soldier's words about politics, the film cuts away to London (s4b), where the Dardanelles had just broken the government: Fisher's resignation, the coalition and Churchill's fall from the Admiralty. Churchill is silent on screen; his own later words (from ‘Painting as a Pastime’) appear as a caption.",
     "scenes": [
       {
         "id": "s1",
@@ -1335,6 +1355,44 @@
             "tr": "Bu da diplomasi. Allah hepimize, biz zavallı askerlere acısın.",
             "source": "Words of a Turkish soldier, pointing to the unburied dead, as recorded by Aubrey Herbert, Mons, Anzac and Kut (1919), entry for 24 May 1915",
             "reliability": "reported"
+          }
+        ]
+      },
+      {
+        "id": "s4b",
+        "setting": "London, the Admiralty: the First Lord's room in the second half of May 1915, grey light and rain at the tall windows",
+        "place": {
+          "en": "London, the Admiralty",
+          "tr": "Londra, Amirallik"
+        },
+        "date": "1915-05-15/1915-05-25",
+        "time": "day",
+        "weather": "rain",
+        "visual": "Rain streams down tall windows. In a panelled room lit by one green-shaded lamp, Churchill stands at his desk reading a short handwritten letter, Fisher's resignation. Then he stands alone at the window, a dark silhouette against the grey light, his hands clasped behind his back. Close-up: his round face half in shadow as he sits in the darkening room, cigar smoke drifting through the lamplight.",
+        "cast": [
+          {
+            "id": "churchill",
+            "name": "Winston Churchill",
+            "look": "First Lord of the Admiralty, 40, round clean-shaven face, receding reddish hair, dark frock coat, wing collar, a cigar"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In London, Admiral Fisher has resigned over the Dardanelles.",
+            "tr": "Londra'da Amiral Fisher Çanakkale yüzünden istifa etmiştir."
+          },
+          {
+            "who": "narrator",
+            "en": "Asquith forms a coalition with the Conservatives, and Churchill loses the Admiralty.",
+            "tr": "Asquith Muhafazakârlarla bir koalisyon kurar; Churchill Amirallik'teki görevini kaybeder."
+          },
+          {
+            "who": "caption",
+            "en": "Churchill would later write: “Like a sea-beast fished up from the depths… my veins threatened to burst from the fall in pressure.”",
+            "tr": "Churchill yıllar sonra şöyle yazacaktı: “Derinliklerden avlanıp çıkarılmış bir deniz canavarı gibi… basınç düşünce damarlarım patlayacak gibiydi.”",
+            "source": "Winston S. Churchill, ‘Painting as a Pastime’, The Strand Magazine, December 1921–January 1922; reprinted in Thoughts and Adventures (1932)",
+            "reliability": "memoir"
           }
         ]
       },

@@ -132,8 +132,8 @@
         "tr": "Mayın tarayıcılar başarısız, Carden çöküyor"
       },
       "body": {
-        "en": "Night after night in early March the trawler minesweepers tried to work up the Straits towards the Kepez minefields. Their civilian crews struggled against the current, and each time the Ottoman searchlights picked them out and the guns opened fire. On the night of 13–14 March a sweep supported by the cruiser *Amethyst* was shot to pieces; the cruiser was badly hit and lost many men. Few mines were cleared. On 11 March Churchill had urged Carden to press on even at the cost of losses in ships and men. Under this strain Carden’s health broke down, and on 16 March he handed command to his second-in-command, Rear-Admiral John de Robeck, promoted to acting vice-admiral. De Robeck decided to go ahead with a great daylight attack: the battleships would silence the forts at the Narrows so that the minesweepers could work.",
-        "tr": "Mart başında mayın tarama gemisine dönüştürülmüş balıkçı tekneleri her gece Boğaz’da Kepez mayın hatlarına doğru ilerlemeye çalıştı. Sivil mürettebat akıntıyla boğuştu; her seferinde Osmanlı ışıldakları onları buldu ve toplar ateş açtı. 13-14 Mart gecesi *Amethyst* kruvazörünün desteklediği tarama girişimi darmadağın edildi; kruvazör ağır isabetler aldı ve çok sayıda denizcisini kaybetti. Pek az mayın temizlenebildi. Churchill 11 Mart’ta Carden’ı gemi ve insan kaybı pahasına da olsa ilerlemeye zorlamıştı. Bu baskı altında Carden’ın sağlığı çöktü; 16 Mart’ta komutayı yardımcısı Tuğamiral John de Robeck’e bıraktı, de Robeck vekâleten koramiralliğe yükseltildi. De Robeck büyük bir gündüz saldırısına karar verdi: zırhlılar Boğaz’ın dar kesimindeki tabyaları susturacak, böylece mayın tarayıcılar çalışabilecekti."
+        "en": "Night after night in early March the trawler minesweepers tried to work up the Straits towards the Kepez minefields. Their civilian crews struggled against the current, and each time the Ottoman searchlights picked them out and the guns opened fire. On the night of 13–14 March a sweep supported by the cruiser *Amethyst* was shot to pieces; the cruiser was badly hit and lost many men. Few mines were cleared. On 11 March Churchill had urged Carden to press on even at the cost of losses in ships and men. Two days later he telegraphed: ‘Two or three hundred casualties would be a moderate price to pay for sweeping up as far as the Narrows.’ Under this strain Carden’s health broke down, and on 16 March he handed command to his second-in-command, Rear-Admiral John de Robeck, promoted to acting vice-admiral. De Robeck decided to go ahead with a great daylight attack: the battleships would silence the forts at the Narrows so that the minesweepers could work.",
+        "tr": "Mart başında mayın tarama gemisine dönüştürülmüş balıkçı tekneleri her gece Boğaz’da Kepez mayın hatlarına doğru ilerlemeye çalıştı. Sivil mürettebat akıntıyla boğuştu; her seferinde Osmanlı ışıldakları onları buldu ve toplar ateş açtı. 13-14 Mart gecesi *Amethyst* kruvazörünün desteklediği tarama girişimi darmadağın edildi; kruvazör ağır isabetler aldı ve çok sayıda denizcisini kaybetti. Pek az mayın temizlenebildi. Churchill 11 Mart’ta Carden’ı gemi ve insan kaybı pahasına da olsa ilerlemeye zorlamıştı. İki gün sonra çektiği telgrafta şöyle diyordu: “Boğaz’ın dar kesimine kadar mayın taramak için iki üç yüz kayıp makul bir bedel olur.” Bu baskı altında Carden’ın sağlığı çöktü; 16 Mart’ta komutayı yardımcısı Tuğamiral John de Robeck’e bıraktı, de Robeck vekâleten koramiralliğe yükseltildi. De Robeck büyük bir gündüz saldırısına karar verdi: zırhlılar Boğaz’ın dar kesimindeki tabyaları susturacak, böylece mayın tarayıcılar çalışabilecekti."
       }
     },
     {
@@ -407,6 +407,19 @@
     }
   ],
   "quotes": [
+    {
+      "speaker": {
+        "en": "Winston Churchill, First Lord of the Admiralty, telegram to Vice-Admiral Carden",
+        "tr": "Deniz Bakanı Winston Churchill, Koramiral Carden’a telgraf"
+      },
+      "text": {
+        "en": "Two or three hundred casualties would be a moderate price to pay for sweeping up as far as the Narrows.",
+        "tr": "Boğaz’ın dar kesimine kadar mayın taramak için iki üç yüz kayıp makul bir bedel olur."
+      },
+      "date": "1915-03-13",
+      "source": "Churchill to Vice-Admiral Carden, telegram of 13 March 1915, Churchill Archives Centre, CHAR 13/54/79-80 (original transcript on the Churchill Archive for Schools)",
+      "reliability": "documented"
+    },
     {
       "speaker": {
         "en": "Lord Kitchener to General Sir Ian Hamilton (as recorded by Hamilton)",
@@ -807,6 +820,19 @@
       "title": "Castles of Steel: Britain, Germany and the Winning of the Great War at Sea",
       "year": "2003",
       "publisher": "Random House"
+    },
+    {
+      "type": "document",
+      "title": "Orders from Churchill to Vice-Admiral Carden, 13 March 1915 (Churchill Archives Centre, CHAR 13/54/79-80)",
+      "site": "Churchill Archive for Schools, Churchill Archives Centre, Cambridge",
+      "url": "https://www.churchillarchiveforschools.com/themes/the-themes/key-events-and-developments-in-world-history/what-went-wrong-at-gallipoli-in-1915/the-sources/source-6"
+    },
+    {
+      "type": "book",
+      "author": "Martin Gilbert",
+      "title": "Winston S. Churchill, vol. III: The Challenge of War, 1914–1916",
+      "year": "1971",
+      "publisher": "Heinemann"
     }
   ],
   "film": {
@@ -818,7 +844,7 @@
       "en": "A small minelayer slips through the dark to lay 26 mines; ten days later the greatest fleet ever sent against the Dardanelles sails into them.",
       "tr": "Küçük bir mayın gemisi karanlıkta süzülerek 26 mayın döker; on gün sonra Çanakkale’ye gönderilmiş en büyük donanma bu mayınların üzerine gelir."
     },
-    "focus": "The naval battle of 18 March 1915, told through its two decisive moments, Nusret’s night run of 7–8 March and the battleships striking her mines on the 18th, and closing on the decision of 22 March to land an army. It is the month’s defining development and the founding moment of the Çanakkale victory in Turkish memory. Character lines are limited to documented memoir sources (Keyes, Hamilton). The crew of Nusret and the Ottoman gunners left no verified words for these moments, so their story is told in narration; the Seyit Onbaşı episode is presented explicitly as tradition.",
+    "focus": "The naval battle of 18 March 1915, told through its two decisive moments, Nusret’s night run of 7–8 March and the battleships striking her mines on the 18th, and closing on the decision of 22 March to land an army. It is the month’s defining development and the founding moment of the Çanakkale victory in Turkish memory. Character lines are limited to documented memoir sources (Keyes, Hamilton). The crew of Nusret and the Ottoman gunners left no verified words for these moments, so their story is told in narration; the Seyit Onbaşı episode is presented explicitly as tradition. Between the minelaying and the attack, a short Admiralty scene (s1b) shows the driving force in London: Churchill pressing Carden for speed; his own words appear only as a caption quoting his telegram of 13 March, from the original in the Churchill Archives.",
     "scenes": [
       {
         "id": "s1",
@@ -868,6 +894,39 @@
             "who": "narrator",
             "en": "The Allied minesweepers never found them.",
             "tr": "İtilaf mayın tarayıcıları bu mayınları hiç bulamadı."
+          }
+        ]
+      },
+      {
+        "id": "s1b",
+        "setting": "London, the Admiralty: the First Lord's room at night in mid-March 1915, a chart of the Dardanelles spread on a table",
+        "place": {
+          "en": "London, the Admiralty",
+          "tr": "Londra, Amirallik"
+        },
+        "date": "1915-03-13",
+        "time": "night",
+        "weather": "fog",
+        "visual": "Fog presses against tall windows; inside, a single green-shaded lamp. Churchill, First Lord of the Admiralty, round-faced, a cigar between his fingers, leans over a chart of the Dardanelles spread on a table and stabs a finger at the Narrows. Insert: a telegram form lies under the lamp beside the chart, its typed words legible, while cigar smoke curls through the light.",
+        "cast": [
+          {
+            "id": "churchill",
+            "name": "Winston Churchill",
+            "look": "First Lord of the Admiralty, 40, round clean-shaven face, receding reddish hair, dark frock coat, wing collar, a cigar"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "In London, Churchill pressed Vice-Admiral Carden to hurry.",
+            "tr": "Londra’da Churchill, Koramiral Carden’ı acele etmesi için sıkıştırıyordu."
+          },
+          {
+            "who": "caption",
+            "en": "Churchill to Carden, 13 March: “Two or three hundred casualties would be a moderate price to pay for sweeping up as far as the Narrows.”",
+            "tr": "Churchill’den Carden’a, 13 Mart: “Boğaz’ın dar kesimine kadar mayın taramak için iki üç yüz kayıp makul bir bedel olur.”",
+            "source": "Churchill to Vice-Admiral Carden, telegram of 13 March 1915, Churchill Archives Centre, CHAR 13/54/79-80 (original transcript on the Churchill Archive for Schools)",
+            "reliability": "documented"
           }
         ]
       },

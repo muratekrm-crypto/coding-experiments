@@ -4,7 +4,7 @@
   "en": "The Eighteenth of March",
   "tr": "18 Mart"
  },
- "poster": 60.5,
+ "poster": 74.9,
  "cast": {
   "hakki": {
    "ref": "officer-navy",
@@ -143,11 +143,16 @@
   "officer": {
    "ref": "officer-ottoman",
    "right": "binoculars"
+  },
+  "churchill": {
+   "ref": "churchill",
+   "right": "cigar"
   }
  },
  "sources": [
   "Roger Keyes, Naval Memoirs, vol. 1 (1934)",
-  "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915"
+  "Ian Hamilton, Gallipoli Diary (1920), vol. 1, 22 March 1915",
+  "Churchill to Vice-Admiral Carden, telegram of 13 March 1915, Churchill Archives Centre, CHAR 13/54/79-80 (original transcript on the Churchill Archive for Schools)"
  ],
  "shots": [
   {
@@ -593,6 +598,333 @@
      "who": "narrator",
      "en": "The Allied minesweepers never found them.",
      "tr": "İtilaf mayın tarayıcıları bu mayınları hiç bulamadı."
+    }
+   ]
+  },
+  {
+   "dur": 5.4,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "fog",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "at": [
+      0,
+      -0.55
+     ],
+     "w": 2.4,
+     "d": 1.15,
+     "cloth": "#2a3226"
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      -0.25,
+      0.77,
+      -0.62
+     ],
+     "w": 0.95,
+     "face": 0,
+     "map": {
+      "region": "dardanelles"
+     }
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.62,
+      0.77,
+      -0.78
+     ],
+     "power": 2.4
+    },
+    {
+     "type": "papers",
+     "kind": "telegrams",
+     "at": [
+      -0.9,
+      0.77,
+      -0.4
+     ],
+     "n": 5
+    },
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      0,
+      2.05,
+      -3.92
+     ],
+     "y": 2.05,
+     "w": 2.6,
+     "face": 0,
+     "map": {
+      "region": "dardanelles",
+      "title": {
+       "en": "The Dardanelles",
+       "tr": "Çanakkale Boğazı"
+      }
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0.0,
+      -1.32
+     ],
+     "face": 0,
+     "pose": "lean_table",
+     "lookAt": "chart",
+     "acts": [
+      {
+       "t": 2.6,
+       "pose": "think",
+       "dur": 0.9
+      },
+      {
+       "t": 3.0,
+       "look": [
+        0.2,
+        1.4,
+        1.5
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "churchill",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.55,
+       1.2,
+       0.6
+      ],
+      "look": [
+       0.0,
+       1.22,
+       -1.32
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.4,
+      "pos": [
+       -0.46,
+       1.18,
+       0.36
+      ],
+      "look": [
+       0.0,
+       1.22,
+       -1.32
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "churchill",
+    "side": "right",
+    "angle": 40,
+    "elev": 12,
+    "color": "#ffd29a",
+    "power": 7
+   },
+   "exposure": 1.15,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "In London, Churchill pressed Vice-Admiral Carden to hurry.",
+     "tr": "Londra’da Churchill, Koramiral Carden’ı acele etmesi için sıkıştırıyordu."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 9.0,
+   "set": {
+    "type": "room",
+    "style": "ministry",
+    "time": "night",
+    "weather": "fog",
+    "desk": false,
+    "lamps": false,
+    "chandelier": false,
+    "fill": 0.22
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "table",
+     "kind": "long",
+     "at": [
+      0,
+      -0.55
+     ],
+     "w": 2.4,
+     "d": 1.15,
+     "cloth": "#2a3226"
+    },
+    {
+     "type": "mapsheet",
+     "id": "chart",
+     "at": [
+      -0.25,
+      0.77,
+      -0.62
+     ],
+     "w": 0.95,
+     "face": 0,
+     "map": {
+      "region": "dardanelles"
+     }
+    },
+    {
+     "type": "lamp",
+     "id": "lamp",
+     "kind": "green",
+     "at": [
+      0.62,
+      0.77,
+      -0.78
+     ],
+     "power": 2.4
+    },
+    {
+     "type": "papers",
+     "kind": "telegrams",
+     "at": [
+      -0.9,
+      0.77,
+      -0.4
+     ],
+     "n": 5
+    },
+    {
+     "type": "wallmap",
+     "id": "wmap",
+     "at": [
+      0,
+      2.05,
+      -3.92
+     ],
+     "y": 2.05,
+     "w": 2.6,
+     "face": 0,
+     "map": {
+      "region": "dardanelles",
+      "title": {
+       "en": "The Dardanelles",
+       "tr": "Çanakkale Boğazı"
+      }
+     }
+    },
+    {
+     "type": "document",
+     "id": "telegram",
+     "at": [
+      0.4,
+      0.77,
+      -0.3
+     ],
+     "face": -8,
+     "w": 0.24,
+     "reveal": {
+      "t": 0.4,
+      "d": 3.2
+     },
+     "doc": {
+      "letterhead": "ADMIRALTY",
+      "title": "To Vice-Admiral Carden. 13 March 1915.",
+      "body": "… Two or three hundred casualties would be a moderate price to pay for sweeping up as far as the Narrows. …",
+      "font": "type",
+      "tint": [
+       222,
+       210,
+       182
+      ]
+     }
+    }
+   ],
+   "actors": [
+    {
+     "id": "churchill",
+     "at": [
+      0.05,
+      -1.42
+     ],
+     "face": 10,
+     "pose": "lean_table",
+     "lookAt": "telegram"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "telegram",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.5,
+       1.02,
+       -0.1
+      ],
+      "look": [
+       0.4,
+       0.765,
+       -0.37
+      ],
+      "fov": 32
+     },
+     {
+      "t": 9.0,
+      "pos": [
+       0.48,
+       0.98,
+       -0.15
+      ],
+      "look": [
+       0.4,
+       0.765,
+       -0.37
+      ],
+      "fov": 32
+     }
+    ]
+   },
+   "exposure": 0.75,
+   "grade": "lamp",
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 8.2,
+     "who": "caption",
+     "en": "Churchill to Carden, 13 March: “Two or three hundred casualties would be a moderate price to pay for sweeping up as far as the Narrows.”",
+     "tr": "Churchill’den Carden’a, 13 Mart: “Boğaz’ın dar kesimine kadar mayın taramak için iki üç yüz kayıp makul bir bedel olur.”",
+     "src": "Churchill to Vice-Admiral Carden, telegram of 13 March 1915, Churchill Archives Centre, CHAR 13/54/79-80 (original transcript on the Churchill Archive for Schools)"
     }
    ]
   },

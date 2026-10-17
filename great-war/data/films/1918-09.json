@@ -5,7 +5,7 @@
   "tr": "Spa, 29 Eylül"
  },
  "grade": "lamp",
- "poster": 27.8,
+ "poster": 49.3,
  "cast": {
   "ludendorff": {
    "ref": "ludendorff",
@@ -216,13 +216,43 @@
    "face": {
     "age": 0.6
    }
+  },
+  "kemal": {
+   "ref": "kemal"
+  },
+  "ismet": {
+   "ref": "ismet"
+  },
+  "ostaff": {
+   "ref": "officer-ottoman",
+   "name": {
+    "en": "Staff officer",
+    "tr": "Kurmay subay"
+   },
+   "hat": "kabalak",
+   "mustache": "full",
+   "hairColor": "#2a2018"
+  },
+  "otel": {
+   "ref": "soldier-ottoman",
+   "name": {
+    "en": "Telegraphist",
+    "tr": "Telgrafçı"
+   },
+   "right": null,
+   "pack": null,
+   "hat": "kabalak"
+  },
+  "asker": {
+   "ref": "soldier-ottoman"
   }
  },
  "sources": [
   "Erich Ludendorff, My War Memories, 1914–1918 (London, 1919), vol. II",
   "Ludendorff’s address to OHL staff officers, 1 October 1918, as recorded in indirect speech in the diary of Col. Albrecht von Thaer (published 1958)",
   "Diary of Col. Albrecht von Thaer, 1 October 1918, in Generalstabsdienst an der Front und in der O.H.L. (1958)",
-  "Imperial decree (Allerhöchster Erlass) of Wilhelm II, 30 September 1918"
+  "Imperial decree (Allerhöchster Erlass) of Wilhelm II, 30 September 1918",
+  "Mustafa Kemal’s own account of the loss of Syria, as published by Murat Bardakçı, “Suriye’yi kaybedişimizin öyküsünü Mustafa Kemal Paşa’dan dinleyin!”, Habertürk"
  ],
  "shots": [
   {
@@ -506,6 +536,736 @@
    "exposure": 0.65
   },
   {
+   "dur": 5.6,
+   "set": {
+    "type": "room",
+    "style": "hq",
+    "time": "night",
+    "weather": "clear",
+    "chandelier": false,
+    "lamps": false,
+    "desk": false,
+    "table": false,
+    "dress": "sparse",
+    "view": "minarets",
+    "override": {
+     "h": 4.6,
+     "wall": "#8a7c64",
+     "wallFinish": "stone",
+     "wains": null
+    }
+   },
+   "props": [
+    {
+     "type": "desk",
+     "id": "desk",
+     "at": [
+      0,
+      0
+     ],
+     "kind": "pedestal",
+     "wood": "dark",
+     "w": 1.6
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "on": "desk",
+     "at": [
+      0.5,
+      0.25
+     ],
+     "power": 30,
+     "range": 10,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "papers",
+     "on": "desk",
+     "at": [
+      -0.45,
+      0.1
+     ],
+     "kind": "telegrams"
+    },
+    {
+     "type": "wallmap",
+     "id": "map",
+     "at": [
+      -1.2,
+      2.2,
+      -3.95
+     ],
+     "y": 2.2,
+     "w": 2.4,
+     "face": 0,
+     "map": {
+      "region": [
+       31.8,
+       30.0,
+       38.6,
+       34.4
+      ],
+      "title": {
+       "en": "Palestine, September 1918",
+       "tr": "Filistin, Eylül 1918"
+      },
+      "cities": [
+       "jaffa",
+       "jerusalem",
+       "haifa",
+       "nazareth",
+       "amman",
+       "damascus",
+       "beirut",
+       "gaza"
+      ],
+      "lines": [
+       {
+        "pts": [
+         [
+          34.82,
+          32.22
+         ],
+         [
+          35.0,
+          32.12
+         ],
+         [
+          35.2,
+          32.03
+         ],
+         [
+          35.4,
+          31.98
+         ],
+         [
+          35.56,
+          32.06
+         ]
+        ],
+        "style": "front",
+        "color": "black",
+        "t0": 0,
+        "t1": 0.05
+       },
+       {
+        "pts": [
+         [
+          34.84,
+          32.18
+         ],
+         [
+          34.88,
+          32.45
+         ],
+         [
+          35.02,
+          32.6
+         ],
+         [
+          35.3,
+          32.7
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.05
+       },
+       {
+        "pts": [
+         [
+          35.1,
+          32.55
+         ],
+         [
+          35.5,
+          32.5
+         ],
+         [
+          35.95,
+          32.62
+         ],
+         [
+          36.3,
+          33.3
+         ]
+        ],
+        "style": "arrow",
+        "color": "red",
+        "t0": 0,
+        "t1": 0.05
+       }
+      ],
+      "labels": [
+       {
+        "at": [
+         35.26,
+         32.22
+        ],
+        "en": "Nablus",
+        "tr": "Nablus",
+        "size": 1.0
+       }
+      ],
+      "pins": [
+       {
+        "at": [
+         35.26,
+         32.22
+        ],
+        "color": "black",
+        "t": 0
+       }
+      ]
+     }
+    },
+    {
+     "type": "desk",
+     "id": "tdesk",
+     "at": [
+      2.6,
+      -1.6
+     ],
+     "kind": "plain",
+     "w": 1.1,
+     "face": -90
+    },
+    {
+     "type": "telegraph",
+     "on": "tdesk",
+     "at": [
+      2.55,
+      -1.6
+     ]
+    }
+   ],
+   "actors": [
+    {
+     "id": "kemal",
+     "at": [
+      0,
+      -0.72
+     ],
+     "face": 0,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "otel",
+     "at": [
+      3.05,
+      -1.6
+     ],
+     "face": -90,
+     "pose": "sit_write"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "kemal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.95,
+       1.25,
+       1.35
+      ],
+      "look": [
+       -0.05,
+       1.55,
+       -0.72
+      ],
+      "fov": 38
+     },
+     {
+      "t": 5.6,
+      "pos": [
+       0.82,
+       1.26,
+       1.17
+      ],
+      "look": [
+       -0.05,
+       1.57,
+       -0.72
+      ],
+      "fov": 38
+     }
+    ]
+   },
+   "key": {
+    "on": "kemal",
+    "side": "right",
+    "elev": 10,
+    "power": 4,
+    "color": "#ffc27a"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 4.9,
+     "who": "kemal",
+     "en": "…the Eighth Army… dissolved within a few hours before a short enemy attack.",
+     "tr": "…Sekizinci Ordu… kısa bir düşman taarruzu karşısında birkaç saat içinde dağıldı.",
+     "src": "Mustafa Kemal’s own account of the loss of Syria, as published by Murat Bardakçı, “Suriye’yi kaybedişimizin öyküsünü Mustafa Kemal Paşa’dan dinleyin!”, Habertürk"
+    }
+   ],
+   "in": "dissolve"
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "night",
+    "weather": "clear",
+    "dust": false,
+    "meter": "subject"
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "trestle",
+     "w": 1.0,
+     "d": 0.6,
+     "at": [
+      0.6,
+      0.55
+     ],
+     "face": 0
+    },
+    {
+     "type": "oillamp",
+     "id": "lantern",
+     "kind": "hurricane",
+     "on": "ctab",
+     "at": [
+      0.4,
+      0.5
+     ],
+     "power": 14,
+     "range": 8,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "ctab",
+     "at": [
+      0.8,
+      0.6
+     ]
+    },
+    {
+     "type": "crowd",
+     "id": "troops",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 40,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.45
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       -14,
+       -14
+      ],
+      [
+       0,
+       -15
+      ],
+      [
+       14,
+       -16
+      ]
+     ],
+     "speed": 1.1,
+     "seed": 9
+    }
+   ],
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      0,
+      0
+     ],
+     "face": 15,
+     "pose": "read",
+     "look": {
+      "right": "paper"
+     }
+    },
+    {
+     "id": "is1",
+     "as": "ostaff",
+     "at": [
+      -0.8,
+      0.3
+     ],
+     "face": 50,
+     "pose": "stand",
+     "lookAt": "ismet"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "ismet",
+    "angle": 28,
+    "elev": -8,
+    "move": "push",
+    "amount": 0.25
+   },
+   "key": {
+    "on": "ismet",
+    "side": "right",
+    "angle": 55,
+    "elev": 10,
+    "power": 3,
+    "color": "#ffc27a"
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.2,
+     "who": "narrator",
+     "en": "From Nablus, on 20 September, Mustafa Kemal orders the army back across the Jordan.",
+     "tr": "20 Eylül'de Mustafa Kemal, Nablus'tan orduya Şeria'nın doğusuna çekilme emri veriyor."
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "night",
+    "weather": "clear",
+    "dust": false,
+    "meter": "subject"
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 54,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.45
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       -32,
+       14
+      ],
+      [
+       -26,
+       -12
+      ],
+      [
+       -20,
+       -50
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 3
+    },
+    {
+     "type": "cart",
+     "id": "wagon",
+     "kind": "gs",
+     "load": "crates",
+     "horses": 2,
+     "driver": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full"
+     },
+     "path": [
+      [
+       -36,
+       46
+      ],
+      [
+       -33,
+       30
+      ],
+      [
+       -29,
+       10
+      ]
+     ],
+     "speed": 1.15
+    }
+   ],
+   "actors": [],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -15,
+       1.0,
+       -26
+      ],
+      "look": [
+       -29,
+       2.6,
+       4
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       -15.3,
+       1.0,
+       -26.5
+      ],
+      "look": [
+       -28,
+       2.5,
+       0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 3.6,
+     "who": "narrator",
+     "en": "That night the columns move east, down the Wadi Fara.",
+     "tr": "O gece kollar Vadi Fara boyunca doğuya iniyor."
+    }
+   ]
+  },
+  {
+   "dur": 6.4,
+   "set": {
+    "type": "desert",
+    "terrain": "wadi",
+    "time": "dawn",
+    "weather": "clear",
+    "dust": false,
+    "meter": "subject",
+    "sunDir": [
+     0.6,
+     0.25,
+     -0.75
+    ]
+   },
+   "props": [
+    {
+     "type": "cart",
+     "id": "wreck",
+     "kind": "gs",
+     "load": "crates",
+     "horses": 0,
+     "driver": false,
+     "at": [
+      -14,
+      -96
+     ],
+     "face": 150
+    },
+    {
+     "type": "aircraft",
+     "id": "plane1",
+     "model": "be2c",
+     "markings": "roundel",
+     "path": [
+      [
+       -60,
+       140,
+       -320
+      ],
+      [
+       40,
+       130,
+       -220
+      ],
+      [
+       60,
+       125,
+       -120
+      ]
+     ],
+     "speed": 34
+    },
+    {
+     "type": "aircraft",
+     "id": "plane2",
+     "model": "be2c",
+     "markings": "roundel",
+     "path": [
+      [
+       -140,
+       160,
+       -380
+      ],
+      [
+       -40,
+       150,
+       -300
+      ],
+      [
+       20,
+       140,
+       -200
+      ]
+     ],
+     "speed": 34
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "n": 50,
+     "spread": 6,
+     "rise": 3.2,
+     "life": 14,
+     "opacity": 0.7,
+     "color0": 1841688,
+     "color1": 5920336,
+     "size0": 900,
+     "size1": 5200,
+     "at": [
+      -12,
+      1,
+      -100
+     ]
+    },
+    {
+     "type": "smoke",
+     "n": 50,
+     "spread": 6,
+     "rise": 3.2,
+     "life": 14,
+     "opacity": 0.7,
+     "color0": 1841688,
+     "color1": 5920336,
+     "size0": 900,
+     "size1": 5200,
+     "at": [
+      3,
+      1,
+      -180
+     ],
+     "seed": 3
+    },
+    {
+     "type": "smoke",
+     "n": 50,
+     "spread": 6,
+     "rise": 3.2,
+     "life": 14,
+     "opacity": 0.7,
+     "color0": 1841688,
+     "color1": 5920336,
+     "size0": 900,
+     "size1": 5200,
+     "at": [
+      18,
+      1,
+      -260
+     ],
+     "seed": 5
+    },
+    {
+     "type": "fire",
+     "at": [
+      -12,
+      0.5,
+      -100
+     ],
+     "size": 4
+    },
+    {
+     "type": "fire",
+     "at": [
+      3,
+      0.5,
+      -180
+     ],
+     "size": 3,
+     "seed": 2
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "wreck",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       38.8,
+       47.5,
+       -5.1
+      ],
+      "look": [
+       0,
+       14,
+       -170
+      ],
+      "fov": 34
+     },
+     {
+      "t": 6.4,
+      "pos": [
+       37.5,
+       47.0,
+       -7.5
+      ],
+      "look": [
+       0,
+       15,
+       -170
+      ],
+      "fov": 34
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 5.6,
+     "who": "narrator",
+     "en": "In the morning aircraft catch the columns in the gorge. Most guns and transport are lost.",
+     "tr": "Sabah uçaklar kolları dar boğazda yakalıyor. Topların ve nakliyenin çoğu kayboluyor."
+    }
+   ],
+   "out": "dissolve"
+  },
+  {
    "dur": 6.2,
    "set": {
     "type": "room",
@@ -672,10 +1432,11 @@
      "en": "Now Bulgaria is asking for terms, and the Allies are attacking from the Argonne to Flanders.",
      "tr": "Şimdi Bulgaristan ateşkes istiyor; İtilaf kuvvetleri Argonne’dan Flandre’a kadar saldırıyor."
     }
-   ]
+   ],
+   "in": "dissolve"
   },
   {
-   "dur": 8.1,
+   "dur": 7.6,
    "set": {
     "type": "room",
     "style": "ministry",
@@ -733,7 +1494,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 7.3,
+     "d": 6.9,
      "who": "narrator",
      "en": "Ludendorff says Germany must ask for an armistice. Hindenburg answers that he had meant to say the same.",
      "tr": "Ludendorff, Almanya’nın ateşkes istemesi gerektiğini söylüyor. Hindenburg da aynı şeyi söylemeye niyetlendiğini belirtiyor."
@@ -1785,7 +2546,7 @@
    ]
   },
   {
-   "dur": 10.0,
+   "dur": 9.5,
    "set": {
     "type": "room",
     "style": "legation",
@@ -1830,7 +2591,7 @@
       "fov": 40
      },
      {
-      "t": 10.0,
+      "t": 9.5,
       "pos": [
        -1.4,
        1.35,
@@ -1857,7 +2618,7 @@
      "tr": "Savaşı generaller kaybetmişti. Yenilgiyi imzalamak, sonra da bunun suçunu taşımak sivillere kalacaktı."
     },
     {
-     "t": 6.6,
+     "t": 6.4,
      "d": 2.8,
      "who": "narrator",
      "en": "The ‘stab in the back’ legend begins here.",
@@ -1865,6 +2626,390 @@
     }
    ],
    "out": "fade"
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "room",
+    "style": "farmhouse",
+    "time": "night",
+    "weather": "clear",
+    "dress": "sparse",
+    "lamps": false
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "kitchen",
+     "w": 1.3,
+     "d": 0.8,
+     "at": [
+      0,
+      -0.35
+     ],
+     "face": 0
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "table",
+     "on": "ctab",
+     "at": [
+      -0.4,
+      -0.3
+     ],
+     "power": 22,
+     "range": 9,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "ctab",
+     "at": [
+      0.42,
+      -0.45
+     ]
+    },
+    {
+     "type": "papers",
+     "on": "ctab",
+     "at": [
+      0.05,
+      -0.2
+     ],
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      -0.1,
+      0.3
+     ],
+     "face": 180,
+     "pose": "present",
+     "look": {
+      "right": "paper"
+     },
+     "lookAt": [
+      -0.05,
+      1.15,
+      -0.05
+     ]
+    },
+    {
+     "id": "is1",
+     "as": "ostaff",
+     "at": [
+      0.75,
+      0.05
+     ],
+     "face": -125,
+     "pose": "stand",
+     "lookAt": "ismet"
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ismet",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       -0.55,
+       1.2,
+       -1.45
+      ],
+      "look": [
+       -0.05,
+       1.52,
+       0.3
+      ],
+      "fov": 40
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       -0.5,
+       1.22,
+       -1.32
+      ],
+      "look": [
+       -0.05,
+       1.54,
+       0.3
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "key": {
+    "on": "ismet",
+    "side": "left",
+    "elev": 5,
+    "power": 4,
+    "color": "#ffc27a"
+   }
+  },
+  {
+   "dur": 5.8,
+   "set": {
+    "type": "room",
+    "style": "farmhouse",
+    "time": "night",
+    "weather": "clear",
+    "dress": "sparse",
+    "lamps": false
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "ctab",
+     "kind": "kitchen",
+     "w": 1.3,
+     "d": 0.8,
+     "at": [
+      0,
+      -0.35
+     ],
+     "face": 0
+    },
+    {
+     "type": "oillamp",
+     "id": "lamp",
+     "kind": "table",
+     "on": "ctab",
+     "at": [
+      -0.4,
+      -0.3
+     ],
+     "power": 22,
+     "range": 9,
+     "flicker": true,
+     "shadow": true
+    },
+    {
+     "type": "phone",
+     "kind": "field",
+     "on": "ctab",
+     "at": [
+      0.42,
+      -0.45
+     ]
+    },
+    {
+     "type": "papers",
+     "on": "ctab",
+     "at": [
+      0.05,
+      -0.2
+     ],
+     "kind": "loose"
+    }
+   ],
+   "actors": [
+    {
+     "id": "ismet",
+     "at": [
+      -0.1,
+      0.3
+     ],
+     "face": 180,
+     "pose": "present",
+     "look": {
+      "right": "paper"
+     },
+     "lookAt": [
+      -0.05,
+      1.15,
+      -0.05
+     ]
+    },
+    {
+     "id": "is1",
+     "as": "ostaff",
+     "at": [
+      0.75,
+      0.05
+     ],
+     "face": -125,
+     "pose": "stand",
+     "lookAt": "ismet"
+    }
+   ],
+   "cam": {
+    "type": "medium",
+    "on": "ismet",
+    "angle": 25,
+    "elev": -6,
+    "move": "push",
+    "amount": 0.25
+   },
+   "key": {
+    "on": "ismet",
+    "side": "left",
+    "elev": 5,
+    "power": 4,
+    "color": "#ffc27a"
+   }
+  },
+  {
+   "dur": 4.2,
+   "set": {
+    "type": "desert",
+    "terrain": "hills",
+    "time": "night",
+    "weather": "clear",
+    "dust": false,
+    "olives": 60,
+    "sunDir": [
+     -0.8,
+     0.35,
+     0.3
+    ]
+   },
+   "props": [
+    {
+     "type": "crowd",
+     "id": "column",
+     "styles": [
+      "ottoman"
+     ],
+     "n": 60,
+     "rows": {
+      "cols": 3,
+      "spacing": [
+       0.95,
+       1.45
+      ]
+     },
+     "face": 0,
+     "mode": "march",
+     "path": [
+      [
+       2,
+       -2
+      ],
+      [
+       12,
+       -2
+      ],
+      [
+       30,
+       -2
+      ]
+     ],
+     "speed": 1.15,
+     "seed": 61
+    },
+    {
+     "type": "mule",
+     "id": "m1",
+     "tack": "pack",
+     "speed": 1.15,
+     "path": [
+      [
+       -12,
+       -4.6
+      ],
+      [
+       8,
+       -4.6
+      ],
+      [
+       30,
+       -4.6
+      ]
+     ],
+     "coat": "darkbay"
+    },
+    {
+     "type": "limber",
+     "id": "gun1",
+     "path": [
+      [
+       -6,
+       -5.2
+      ],
+      [
+       14,
+       -5.2
+      ],
+      [
+       36,
+       -5.2
+      ]
+     ],
+     "speed": 1.15,
+     "gait": "walk",
+     "crew": {
+      "coat": "#75694a",
+      "skirt": "tunic",
+      "belt": true,
+      "hat": "kabalak",
+      "mustache": "full"
+     }
+    }
+   ],
+   "fx": [
+    {
+     "type": "smoke",
+     "at": [
+      480,
+      4,
+      -60
+     ],
+     "n": 24,
+     "life": 24,
+     "rise": 0.3,
+     "spread": 200,
+     "size0": 30000,
+     "size1": 80000,
+     "color0": "#b86a30",
+     "color1": "#4a2a1c",
+     "opacity": 0.18,
+     "wind": 0.1
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "column",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       4,
+       0.35,
+       4
+      ],
+      "look": [
+       14,
+       2.4,
+       -2
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.2,
+      "pos": [
+       4.6,
+       0.35,
+       4
+      ],
+      "look": [
+       14.6,
+       2.4,
+       -2
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "fill": 0.4
   }
  ]
 }

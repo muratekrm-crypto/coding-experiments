@@ -5,7 +5,7 @@
   "tr": "Mondros"
  },
  "grade": "lamp",
- "poster": 13.4,
+ "poster": 40.2,
  "cast": {
   "rauf": {
    "ref": "rauf",
@@ -90,6 +90,18 @@
    "ref": "soldier-ottoman",
    "right": null,
    "pack": null
+  },
+  "faisal": {
+   "ref": "faisal"
+  },
+  "allenby": {
+   "ref": "allenby"
+  },
+  "lawrence": {
+   "ref": "lawrence"
+  },
+  "guard": {
+   "ref": "arab-irregular"
   }
  },
  "sources": [
@@ -99,7 +111,620 @@
  ],
  "shots": [
   {
-   "dur": 5.0,
+   "dur": 8.4,
+   "set": {
+    "type": "street",
+    "style": "damascus",
+    "weather": "clear",
+    "seed": 4,
+    "clutter": 0.6,
+    "time": "dawn",
+    "closed": true
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "lh",
+     "n": 8,
+     "rider": "anzac",
+     "weapon": "rifle",
+     "formation": "column",
+     "files": 2,
+     "spacing": [
+      1.7,
+      3.8
+     ],
+     "path": [
+      [
+       -22,
+       0.9
+      ],
+      [
+       26,
+       0.9
+      ]
+     ],
+     "speed": 4.0,
+     "gait": "trot",
+     "dust": true,
+     "jitter": 0.08,
+     "seed": 3,
+     "lod": "mid"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 5,
+     "area": [
+      -9,
+      3.9,
+      -2,
+      4.7
+     ],
+     "face": 0,
+     "mode": "idle",
+     "seed": 5
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lh",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       5,
+       1.05,
+       -2.4
+      ],
+      "look": [
+       -20,
+       2.0,
+       1.4
+      ],
+      "fov": 40
+     },
+     {
+      "t": 8.4,
+      "pos": [
+       4.6,
+       1.05,
+       -2.4
+      ],
+      "look": [
+       -6,
+       1.9,
+       1.6
+      ],
+      "fov": 40
+     }
+    ]
+   },
+   "title": {
+    "t": 0.3,
+    "d": 3.0,
+    "en": "Damascus",
+    "tr": "Şam",
+    "sub": {
+     "en": "1 October 1918",
+     "tr": "1 Ekim 1918"
+    }
+   },
+   "subs": [
+    {
+     "t": 3.5,
+     "d": 4.6,
+     "who": "narrator",
+     "en": "At dawn the Australian Light Horse ride in and receive the city’s surrender.",
+     "tr": "Şafakta Avustralya hafif süvarisi şehre giriyor ve teslimi kabul ediyor."
+    }
+   ],
+   "in": "fade"
+  },
+  {
+   "dur": 4.7,
+   "set": {
+    "type": "street",
+    "style": "damascus",
+    "weather": "clear",
+    "seed": 4,
+    "clutter": 0.6,
+    "time": "day"
+   },
+   "props": [
+    {
+     "type": "cavalry",
+     "id": "ar",
+     "n": 10,
+     "rider": [
+      "arab",
+      "bedouin"
+     ],
+     "weapon": "rifle",
+     "formation": "column",
+     "files": 2,
+     "spacing": [
+      1.8,
+      3.4
+     ],
+     "path": [
+      [
+       -7,
+       0.3
+      ],
+      [
+       30,
+       0.3
+      ]
+     ],
+     "speed": 2.4,
+     "gait": "walk",
+     "dust": true,
+     "seed": 7,
+     "lod": "mid"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 30,
+     "area": [
+      -16,
+      -4.7,
+      6,
+      -3.6
+     ],
+     "face": 180,
+     "mode": "cheer",
+     "seed": 6
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 30,
+     "area": [
+      -16,
+      3.6,
+      6,
+      4.7
+     ],
+     "face": 0,
+     "mode": "cheer",
+     "seed": 8
+    },
+    {
+     "type": "flag",
+     "flag": "hejaz",
+     "at": [
+      -10,
+      2.9,
+      -4.55
+     ],
+     "pole": 1.9,
+     "w": 1.4,
+     "h": 0.95
+    },
+    {
+     "type": "flag",
+     "flag": "hejaz",
+     "at": [
+      -3.5,
+      2.7,
+      4.55
+     ],
+     "pole": 1.9,
+     "w": 1.4,
+     "h": 0.95
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "ar",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       10,
+       2.0,
+       -2.4
+      ],
+      "look": [
+       -12,
+       2.4,
+       1.0
+      ],
+      "fov": 42
+     },
+     {
+      "t": 4.7,
+      "pos": [
+       9.4,
+       2.0,
+       -2.4
+      ],
+      "look": [
+       -10,
+       2.3,
+       1.0
+      ],
+      "fov": 42
+     }
+    ]
+   },
+   "subs": [
+    {
+     "t": 0.3,
+     "d": 4.1,
+     "who": "narrator",
+     "en": "Hours later the Arab forces ride in with Sherif Nasir and Lawrence.",
+     "tr": "Birkaç saat sonra Arap kuvvetleri Şerif Nasır ve Lawrence ile şehre giriyor."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
+   "set": {
+    "type": "street",
+    "style": "damascus",
+    "time": "day",
+    "weather": "clear",
+    "seed": 9,
+    "clutter": 0.5,
+    "roadW": 10,
+    "grand": true
+   },
+   "props": [
+    {
+     "type": "car",
+     "id": "rr",
+     "style": "tourer",
+     "color": "#6a6e70",
+     "hood": "up",
+     "radiator": "flat",
+     "at": [
+      -4.2,
+      -3.3
+     ],
+     "face": 90,
+     "engine": false,
+     "driver": "british"
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 34,
+     "area": [
+      -18,
+      3.4,
+      -2,
+      6.1
+     ],
+     "face": 0,
+     "mode": "cheer",
+     "seed": 12
+    },
+    {
+     "type": "crowd",
+     "styles": [
+      "arab-civilian",
+      "ottoman-civilian"
+     ],
+     "n": 30,
+     "area": [
+      -18,
+      -6.1,
+      2,
+      -4.4
+     ],
+     "face": 180,
+     "mode": "cheer",
+     "seed": 13
+    },
+    {
+     "type": "flag",
+     "flag": "hejaz",
+     "at": [
+      -7,
+      4.0,
+      -6.05
+     ],
+     "pole": 2.4,
+     "w": 1.5,
+     "h": 1.0
+    }
+   ],
+   "actors": [
+    {
+     "id": "faisal",
+     "at": [
+      -7.2,
+      -0.6
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.1,
+       "walk": [
+        [
+         -2.4,
+         -0.4
+        ]
+       ],
+       "speed": 1.3
+      },
+      {
+       "t": 3.9,
+       "look": [
+        6,
+        1.7,
+        -3
+       ]
+      }
+     ]
+    },
+    {
+     "id": "guard1",
+     "as": "guard",
+     "at": [
+      -8.6,
+      0.6
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -3.8,
+         0.7
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    },
+    {
+     "id": "guard2",
+     "as": "guard",
+     "at": [
+      -8.8,
+      -1.8
+     ],
+     "face": 90,
+     "pose": "stand",
+     "acts": [
+      {
+       "t": 0.2,
+       "walk": [
+        [
+         -4.0,
+         -1.8
+        ]
+       ],
+       "speed": 1.3
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "faisal",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       3.6,
+       1.25,
+       -1.2
+      ],
+      "look": [
+       -8,
+       1.9,
+       -0.4
+      ],
+      "fov": 32
+     },
+     {
+      "t": 4.6,
+      "pos": [
+       2.6,
+       1.3,
+       -1.1
+      ],
+      "look": [
+       -2.4,
+       1.85,
+       -0.4
+      ],
+      "fov": 26
+     }
+    ]
+   },
+   "names": [
+    {
+     "id": "faisal",
+     "t": 1.4,
+     "d": 2.9
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 2.6,
+     "who": "narrator",
+     "en": "On 3 October Emir Faisal makes his entry.",
+     "tr": "3 Ekim’de Emir Faysal şehre giriyor."
+    }
+   ]
+  },
+  {
+   "dur": 9.9,
+   "set": {
+    "type": "room",
+    "style": "legation",
+    "time": "day",
+    "weather": "clear",
+    "view": "minarets",
+    "shutters": 0.6
+   },
+   "props": [
+    {
+     "type": "table",
+     "id": "tbl",
+     "kind": "plain",
+     "at": [
+      0,
+      0.05
+     ],
+     "w": 1.2,
+     "d": 0.7
+    },
+    {
+     "type": "papers",
+     "at": [
+      0.15,
+      0.78,
+      0.1
+     ],
+     "kind": "loose",
+     "on": "tbl"
+    }
+   ],
+   "actors": [
+    {
+     "id": "allenby",
+     "at": [
+      1.05,
+      0.0
+     ],
+     "face": -75,
+     "pose": "behind",
+     "lookAt": "faisal"
+    },
+    {
+     "id": "faisal",
+     "at": [
+      -1.0,
+      0.05
+     ],
+     "face": 60,
+     "pose": "stand",
+     "lookAt": "allenby",
+     "acts": [
+      {
+       "t": 7.6,
+       "look": [
+        -0.6,
+        1.2,
+        1.6
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lawrence",
+     "at": [
+      0.0,
+      -0.8
+     ],
+     "face": 10,
+     "pose": "stand",
+     "lookAt": "allenby",
+     "acts": [
+      {
+       "t": 7.8,
+       "look": "faisal"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "type": "keys",
+    "on": "lawrence",
+    "keys": [
+     {
+      "t": 0,
+      "pos": [
+       0.12,
+       1.45,
+       3.7
+      ],
+      "look": [
+       0.0,
+       1.52,
+       -0.2
+      ],
+      "fov": 26
+     },
+     {
+      "t": 9.9,
+      "pos": [
+       0.02,
+       1.45,
+       3.2
+      ],
+      "look": [
+       -0.05,
+       1.52,
+       -0.2
+      ],
+      "fov": 26
+     }
+    ]
+   },
+   "key": {
+    "on": "lawrence",
+    "side": "left",
+    "angle": 55,
+    "elev": 18,
+    "power": 7
+   },
+   "fill": 0.14,
+   "exposure": 0.88,
+   "names": [
+    {
+     "id": "allenby",
+     "t": 0.6,
+     "d": 2.8
+    },
+    {
+     "id": "lawrence",
+     "t": 3.6,
+     "d": 2.8
+    }
+   ],
+   "subs": [
+    {
+     "t": 0.4,
+     "d": 6.8,
+     "who": "narrator",
+     "en": "At the Hotel Victoria, Allenby tells him he will govern Syria under French guidance, but not Palestine or Lebanon.",
+     "tr": "Allenby, Hotel Victoria’da ona Suriye’yi Fransız rehberliğinde yöneteceğini, ama Filistin’i ve Lübnan’ı yönetmeyeceğini söylüyor."
+    },
+    {
+     "t": 7.35,
+     "d": 2.3,
+     "who": "narrator",
+     "en": "Faisal is bitterly disappointed.",
+     "tr": "Faysal derin bir hayal kırıklığına uğruyor."
+    }
+   ]
+  },
+  {
+   "dur": 4.6,
    "set": {
     "type": "sea",
     "time": "day",
@@ -158,7 +783,7 @@
     "on": "ag",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        62,
        30,
@@ -172,7 +797,7 @@
       "fov": 42
      },
      {
-      "t": 5.0,
+      "t": 4.6,
       "pos": [
        54,
        28,
@@ -189,7 +814,7 @@
    },
    "title": {
     "t": 0.4,
-    "d": 4.2,
+    "d": 3.8,
     "en": "Mudros",
     "tr": "Mondros",
     "sub": {
@@ -200,7 +825,7 @@
    "in": "fade"
   },
   {
-   "dur": 4.6,
+   "dur": 4.2,
    "set": {
     "type": "sea",
     "time": "day",
@@ -288,7 +913,7 @@
     "on": "rauf",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        13,
        3.6,
@@ -302,7 +927,7 @@
       "fov": 40
      },
      {
-      "t": 4.6,
+      "t": 4.2,
       "pos": [
        10,
        3.5,
@@ -321,7 +946,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 3.8,
+     "d": 3.5,
      "who": "narrator",
      "en": "HMS Agamemnon once shelled the Dardanelles forts.",
      "tr": "HMS Agamemnon bir zamanlar Çanakkale tabyalarını bombalamıştı."
@@ -329,7 +954,7 @@
    ]
   },
   {
-   "dur": 6.3,
+   "dur": 5.9,
    "set": {
     "type": "sea",
     "time": "day",
@@ -407,7 +1032,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 5.6,
+     "d": 5.2,
      "who": "narrator",
      "en": "Aboard her, Navy Minister Rauf Bey will negotiate the end of the Ottoman war.",
      "tr": "Şimdi güvertesinde Bahriye Nazırı Rauf Bey, Osmanlı’nın savaşını bitirecek pazarlığı yapacak."
@@ -415,7 +1040,7 @@
    ]
   },
   {
-   "dur": 4.8,
+   "dur": 4.5,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -504,7 +1129,7 @@
     "on": "rauf",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        2.0,
        1.55,
@@ -518,7 +1143,7 @@
       "fov": 44
      },
      {
-      "t": 4.8,
+      "t": 4.5,
       "pos": [
        1.85,
        1.52,
@@ -536,7 +1161,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 4.1,
+     "d": 3.8,
      "who": "narrator",
      "en": "The British draft begins with what London wants most: the Straits.",
      "tr": "İngiliz taslağı Londra’nın en çok istediği şeyle başlıyor: Boğazlar."
@@ -550,7 +1175,7 @@
    "fill": 0.22
   },
   {
-   "dur": 10.3,
+   "dur": 9.5,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -602,7 +1227,7 @@
     "on": "draft",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        0.05,
        1.18,
@@ -616,7 +1241,7 @@
       "fov": 36
      },
      {
-      "t": 10.3,
+      "t": 9.5,
       "pos": [
        -0.05,
        1.08,
@@ -634,15 +1259,15 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 5.2,
+     "d": 4.8,
      "who": "caption",
      "en": "Article I: Opening of Dardanelles and Bosphorus, and secure access to the Black Sea.",
      "tr": "I. madde: Çanakkale ve İstanbul boğazlarının açılması ve Karadeniz’e güvenli geçiş.",
      "src": "Armistice of Mudros, Article I (signed text, 30 October 1918)"
     },
     {
-     "t": 5.7,
-     "d": 4.3,
+     "t": 5.4,
+     "d": 3.9,
      "who": "caption",
      "en": "Allied occupation of Dardanelles and Bosphorus forts.",
      "tr": "Çanakkale ve İstanbul Boğazı tabyalarının İtilaf Devletlerince işgali.",
@@ -651,7 +1276,7 @@
    ]
   },
   {
-   "dur": 6.0,
+   "dur": 5.6,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -721,7 +1346,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 5.2,
+     "d": 4.9,
      "who": "narrator",
      "en": "Rauf Bey’s chief concern is the capital: no occupation of Istanbul, and no Greek troops.",
      "tr": "Rauf Bey’in asıl kaygısı başkent: İstanbul işgal edilmesin, Yunan askeri gelmesin."
@@ -729,7 +1354,7 @@
    ]
   },
   {
-   "dur": 7.8,
+   "dur": 7.5,
    "set": {
     "type": "map",
     "view": "table",
@@ -847,7 +1472,7 @@
     "on": "map",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        0.8,
        1.8,
@@ -861,7 +1486,7 @@
       "fov": 36
      },
      {
-      "t": 7.8,
+      "t": 7.5,
       "pos": [
        0.64,
        1.64,
@@ -880,7 +1505,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 7.0,
+     "d": 6.8,
      "who": "narrator",
      "en": "For three days they argue over the railways, the Taurus tunnels and the garrisons in Syria, Mesopotamia and the Caucasus.",
      "tr": "Üç gün boyunca demiryolları, Toros tünelleri ve Suriye, Irak ve Kafkasya’daki garnizonlar üzerine tartışıyorlar."
@@ -888,7 +1513,7 @@
    ]
   },
   {
-   "dur": 6.7,
+   "dur": 6.3,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -1006,7 +1631,7 @@
     "on": "calthorpe",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        0.3,
        1.3,
@@ -1020,7 +1645,7 @@
       "fov": 46
      },
      {
-      "t": 6.7,
+      "t": 6.3,
       "pos": [
        0.28,
        1.28,
@@ -1038,7 +1663,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 5.9,
+     "d": 5.6,
      "who": "narrator",
      "en": "The Ottomans want peace quickly. Calthorpe has more room to give way than they know.",
      "tr": "Osmanlılar bir an önce barış istiyor. Calthorpe’un geri adım atma payı ise onların sandığından fazla."
@@ -1053,7 +1678,7 @@
    "fill": 0.15
   },
   {
-   "dur": 11.2,
+   "dur": 10.7,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -1132,15 +1757,15 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 5.4,
+     "d": 5.3,
      "who": "caption",
      "en": "Article VII: The Allies to have the right to occupy any strategic points…",
      "tr": "VII. madde: İtilaf Devletleri herhangi bir stratejik noktayı işgal etme hakkına sahip olacaktır…",
      "src": "Armistice of Mudros, Article VII (signed text, 30 October 1918)"
     },
     {
-     "t": 6.0,
-     "d": 4.9,
+     "t": 5.85,
+     "d": 4.6,
      "who": "caption",
      "en": "…in the event of any situation arising which threatens the security of the Allies.",
      "tr": "…güvenliklerini tehdit eden herhangi bir durum ortaya çıkması hâlinde.",
@@ -1149,7 +1774,7 @@
    ]
   },
   {
-   "dur": 10.2,
+   "dur": 9.2,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -1212,7 +1837,7 @@
     "on": "copy1",
     "keys": [
      {
-      "t": 0,
+      "t": 0.0,
       "pos": [
        0.05,
        1.22,
@@ -1226,7 +1851,7 @@
       "fov": 38
      },
      {
-      "t": 10.2,
+      "t": 9.2,
       "pos": [
        0.1,
        1.18,
@@ -1251,15 +1876,15 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 4.2,
+     "d": 3.7,
      "who": "caption",
      "en": "Article XXIV: In case of disorder in the six Armenian vilayets,",
      "tr": "XXIV. madde: Altı Ermeni vilayetinde karışıklık çıkması hâlinde,",
      "src": "Armistice of Mudros, Article XXIV (signed text, 30 October 1918)"
     },
     {
-     "t": 4.8,
-     "d": 5.1,
+     "t": 4.25,
+     "d": 4.7,
      "who": "caption",
      "en": "the Allies reserve to themselves the right to occupy any part of them.",
      "tr": "İtilaf Devletleri bu vilayetlerin herhangi bir kısmını işgal etme hakkını saklı tutar.",
@@ -1268,7 +1893,7 @@
    ]
   },
   {
-   "dur": 7.8,
+   "dur": 7.2,
    "set": {
     "type": "room",
     "style": "wardroom",
@@ -1356,7 +1981,7 @@
    "subs": [
     {
      "t": 0.4,
-     "d": 6.9,
+     "d": 6.5,
      "who": "narrator",
      "en": "Signed in duplicate on board HMS Agamemnon, 30 October 1918. Rauf Bey goes home believing Istanbul is safe.",
      "tr": "30 Ekim 1918’de HMS Agamemnon’da iki nüsha hâlinde imzalandı. Rauf Bey İstanbul’un güvende olduğuna inanarak dönüyor."
@@ -1371,7 +1996,7 @@
    "fill": 0.2
   },
   {
-   "dur": 7.6,
+   "dur": 7.3,
    "set": {
     "type": "desert",
     "terrain": "flat",
@@ -1522,7 +2147,7 @@
     },
     {
      "t": 2.1,
-     "d": 5.2,
+     "d": 4.9,
      "who": "narrator",
      "en": "Here, on the line held by Mustafa Kemal’s rearguard, the Ottoman war ends.",
      "tr": "Osmanlı’nın savaşı burada, Mustafa Kemal Paşa’nın artçılarının tuttuğu hatta sona eriyor."
@@ -1531,7 +2156,7 @@
    "exposure": 0.85
   },
   {
-   "dur": 9.2,
+   "dur": 8.4,
    "set": {
     "type": "desert",
     "terrain": "flat",
@@ -1595,7 +2220,7 @@
    "subs": [
     {
      "t": 0.5,
-     "d": 7.9,
+     "d": 7.5,
      "who": "narrator",
      "en": "Within two weeks an Allied fleet anchored off Istanbul. The clauses signed at Mudros opened the door to occupation, and to resistance.",
      "tr": "İki hafta içinde İtilaf donanması İstanbul önlerine demirledi. Mondros’ta imzalanan maddeler işgale, ardından da direnişe kapı araladı."
