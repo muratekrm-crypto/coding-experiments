@@ -3098,6 +3098,7 @@
      instead of a painted backdrop. One table entry per scene; `face` (+1: the subject
      faces screen-right) decides which side of the plate carries the window or lamp. */
   const PLATES = {
+    'prologue#1': { room: 'study', out: 'snow-trees', wall: '#5a4c3a' },
     '1939-09#6': { room: 'office', window: 'rain', out: 'day-overcast' },
     '1939-11#2': { room: 'cell' },
     '1939-12#2': { room: 'spartan' },

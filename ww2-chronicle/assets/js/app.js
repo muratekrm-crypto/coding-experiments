@@ -193,6 +193,7 @@
     atlantic: ['Atlantic', 'Atlantik'], 'air-war': ['Air war', 'Hava savaşı'], pacific: ['Pacific', 'Pasifik'], china: ['China', 'Çin'],
     'southeast-asia': ['Southeast Asia', 'Güneydoğu Asya'], diplomacy: ['Diplomacy', 'Diplomasi'], 'home-front': ['Home fronts', 'İç cepheler'],
     holocaust: ['The Holocaust', 'Holokost'], resistance: ['Resistance', 'Direniş'], 'science-tech': ['Science & technology', 'Bilim ve teknoloji'], turkey: ['Turkey', 'Türkiye'],
+    people: ['Characters', 'Şahsiyetler'],
   };
   const TYPES = { book: ['Books', 'Kitaplar'], memoir: ['Memoirs & diaries', 'Anılar ve günlükler'], document: ['Documents', 'Belgeler'], article: ['Articles', 'Makaleler'], speech: ['Speeches', 'Konuşmalar'], web: ['Web references', 'Web kaynakları'], archive: ['Archives', 'Arşivler'], video: ['Film & video', 'Film ve video'] };
 
@@ -721,7 +722,7 @@
   let srcState = { q: '', type: '', topic: '', n: 120 };
   async function viewSources() {
     view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
-    const [all, idx] = await Promise.all([App.json('data/sources/all.json'), App.index ? Promise.resolve(App.index) : App.json('data/index.json')]);
+    const [all, idx, pix] = await Promise.all([App.json('data/sources/all.json'), App.index ? Promise.resolve(App.index) : App.json('data/index.json'), peopleIndex().catch(() => ({ people: [] }))]);
     App.index = idx;
     const L = App.lang;
     const st = all.stats;
@@ -784,7 +785,9 @@
           seen[key].pairs.push(...g.pairs);
         });
         const chOf = (id) => (idx.chapters || []).find((c) => c.id === id);
-        const order = (idx.chapters || []).map((c) => c.id).concat(['turkey']);
+        // corrections to the character profiles are logged as 'p-<id>'
+        const personOf = (id) => /^p-/.test(id) && (pix.people || []).find((p) => p.id === id.slice(2));
+        const order = (idx.chapters || []).map((c) => c.id).concat(['turkey'], (pix.people || []).map((p) => 'p-' + p.id));
         const ids = Object.keys(byCh).sort((a, b) => order.indexOf(a) - order.indexOf(b));
         const n = ids.reduce((s, id) => s + byCh[id].length, 0);
         const removed = L === 'tr' ? '(çıkarıldı)' : '(removed)';
@@ -794,7 +797,8 @@
           ids
             .map((id) => {
               const ch = chOf(id);
-              const label = id === 'turkey' ? t('navTurkey') : ch ? App.chapterLabel(ch, L) : id;
+              const pp = personOf(id);
+              const label = id === 'turkey' ? t('navTurkey') : ch ? App.chapterLabel(ch, L) : pp ? `${t('navPeople')}: ${(pp[L] || pp.en).name}` : id;
               return `<details class="fc"><summary>${esc(label)} <span class="mono">· ${byCh[id].length}</span></summary><ul>${byCh[id]
                 .map((it) => `<li><p class="fc-why">${esc(it.why)}</p>${it.pairs.map(([b, a]) => `${b ? `<p class="fc-was"><s>${esc(b)}</s></p>` : ''}<p class="fc-now">${a ? esc(a) : `<i>${removed}</i>`}</p>`).join('')}</li>`)
                 .join('')}</ul></details>`;

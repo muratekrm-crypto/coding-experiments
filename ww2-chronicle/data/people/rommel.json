@@ -1,0 +1,778 @@
+{
+  "id": "rommel",
+  "featured": false,
+  "camp": "axis",
+  "born": "1891-11-15",
+  "died": "1944-10-14",
+  "months": [
+    "1940-05",
+    "1940-06",
+    "1941-02",
+    "1941-03",
+    "1941-04",
+    "1941-11",
+    "1941-12",
+    "1942-01",
+    "1942-05",
+    "1942-06",
+    "1942-07",
+    "1942-08",
+    "1942-09",
+    "1942-10",
+    "1942-11",
+    "1943-02",
+    "1943-03",
+    "1943-11",
+    "1944-06",
+    "1944-07",
+    "1944-10"
+  ],
+  "sources": [
+    {
+      "id": "rommel-01",
+      "type": "book",
+      "author": "Erwin Rommel",
+      "title": "Infanterie greift an: Erlebnis und Erfahrung",
+      "publisher": "Ludwig Voggenreiter Verlag, Potsdam",
+      "year": "1937",
+      "url": "",
+      "note": "His own account of his First World War fighting in France, Romania and Italy (Matajur, Longarone), written from his lectures as an instructor.",
+      "checked": false
+    },
+    {
+      "id": "rommel-02",
+      "type": "book",
+      "author": "B. H. Liddell Hart (ed.), with Lucie-Maria Rommel, Manfred Rommel and Fritz Bayerlein",
+      "title": "The Rommel Papers",
+      "publisher": "Collins",
+      "year": "1953",
+      "url": "",
+      "note": "Rommel's notes and letters on the campaigns of 1940-1944, with Manfred Rommel's account of his father's death on 14 October 1944.",
+      "checked": false
+    },
+    {
+      "id": "rommel-03",
+      "type": "book",
+      "author": "Cornelius Ryan",
+      "title": "The Longest Day: June 6, 1944",
+      "publisher": "Simon & Schuster",
+      "year": "1959",
+      "url": "",
+      "note": "Records, from interviews with his aide Hellmuth Lang, Rommel's remark of 22 April 1944 that gave the book its title.",
+      "checked": false
+    },
+    {
+      "id": "rommel-04",
+      "type": "web",
+      "author": "Back to Normandy",
+      "title": "1944-04-22 Preparing the landing: ‘Believe me, the first 24 hours will be decisive’",
+      "publisher": "backtonormandy.org (timeline of the Normandy campaign)",
+      "year": "",
+      "url": "https://www.backtonormandy.org/the-history/timeline/1944/213914-1944-04-21-paris-bombed/next-listing.html",
+      "note": "Dates Rommel's ‘first 24 hours … decisive’ remark to his aide Lang to 22 April 1944.",
+      "checked": true
+    },
+    {
+      "id": "rommel-05",
+      "type": "document",
+      "author": "Erwin Rommel",
+      "title": "Field Marshal Erwin Rommel's Report, July 1944 (‘Considerations of the Situation’, Army Group B, 15 July 1944)",
+      "publisher": "warhistory.org (English translation of the report)",
+      "year": "1944",
+      "url": "https://warhistory.org/@msw/article/field-marshal-erwin-rommels-report-july-1944",
+      "note": "English text of the report Rommel sent to Hitler through Field Marshal von Kluge: the Normandy front ‘approaching a severe crisis’, ‘the uneven struggle is nearing its end’.",
+      "checked": true
+    },
+    {
+      "id": "rommel-06",
+      "type": "web",
+      "author": "HistoryNet",
+      "title": "HistoryNet article on Rommel's last day and forced suicide, 14 October 1944",
+      "publisher": "HistoryNet",
+      "year": "",
+      "url": "https://historynet.com/?p=13755592",
+      "note": "Quotes Rommel's words to his son Manfred: ‘To die at the hands of one's own people is hard.’",
+      "checked": true
+    },
+    {
+      "id": "rommel-07",
+      "type": "web",
+      "author": "International Churchill Society",
+      "title": "Riddles, Mysteries, Enigmas (Finest Hour 120)",
+      "publisher": "International Churchill Society",
+      "year": "",
+      "url": "https://winstonchurchill.org/publications/finest-hour/finest-hour-120/riddles-mysteries-enigmas-26/",
+      "note": "Churchill's tribute in the House of Commons, January 1942: ‘a very daring and skilful opponent … a great general’, and his later defence of it.",
+      "checked": true
+    },
+    {
+      "id": "rommel-08",
+      "type": "article",
+      "author": "Peter Lieb",
+      "title": "Erwin Rommel. Widerstandskämpfer oder Nationalsozialist?",
+      "publisher": "Vierteljahrshefte für Zeitgeschichte, vol. 61",
+      "year": "2013",
+      "url": "",
+      "note": "Weighs the evidence on Rommel's relationship to National Socialism and to the 20 July conspiracy.",
+      "checked": false
+    },
+    {
+      "id": "rommel-09",
+      "type": "book",
+      "author": "Ralf Georg Reuth",
+      "title": "Rommel. Das Ende einer Legende (English: Rommel: The End of a Legend, 2005)",
+      "publisher": "Piper",
+      "year": "2004",
+      "url": "",
+      "note": "Argues that Rommel's fame was largely a product of Nazi propaganda and that his role in the resistance is a post-war legend.",
+      "checked": false
+    },
+    {
+      "id": "rommel-10",
+      "type": "web",
+      "author": "Perlentaucher",
+      "title": "Ralf Georg Reuth: Rommel. Das Ende einer Legende (review notes)",
+      "publisher": "perlentaucher.de",
+      "year": "",
+      "url": "https://perlentaucher.de/buch/ralf-georg-reuth/rommel.html",
+      "note": "Summaries of press reviews; the book presents Rommel's fame as partly owed to Nazi propaganda.",
+      "checked": true
+    },
+    {
+      "id": "rommel-11",
+      "type": "book",
+      "author": "Maurice Philip Remy",
+      "title": "Mythos Rommel",
+      "publisher": "List",
+      "year": "2002",
+      "url": "",
+      "note": "Companion book to a three-part television documentary; argues that Rommel was probably informed of the coup plans.",
+      "checked": false
+    },
+    {
+      "id": "rommel-12",
+      "type": "web",
+      "author": "Perlentaucher",
+      "title": "Maurice Philip Remy: Mythos Rommel (review notes)",
+      "publisher": "perlentaucher.de",
+      "year": "",
+      "url": "https://www.perlentaucher.de/buch/maurice-philip-remy/mythos-rommel.html",
+      "note": "FAZ review note: Remy thinks it probable that Rommel was briefed on the coup plans and knew of the assassination plan, while citing sources that cast doubt on it.",
+      "checked": true
+    },
+    {
+      "id": "rommel-13",
+      "type": "article",
+      "author": "Patrick Major",
+      "title": "‘Our Friend Rommel’: The Wehrmacht as ‘Worthy Enemy’ in Postwar British Popular Culture",
+      "publisher": "German History, vol. 26, no. 4, pp. 520-535",
+      "year": "2008",
+      "url": "https://centaur.reading.ac.uk/7768",
+      "note": "Argues that the film The Desert Fox (1951) had a ‘catalytic effect’ in creating an image of the German military acceptable to the British public.",
+      "checked": true
+    },
+    {
+      "id": "rommel-14",
+      "type": "web",
+      "author": "Patrick Major",
+      "title": "Our friend Rommel: how Hollywood invented the good German",
+      "publisher": "University of Reading, Department of History blog",
+      "year": "2018",
+      "url": "https://unireadinghistory.com/2018/09/07/our-friend-rommel-how-hollywood-invented-the-good-german/",
+      "note": "Rommel as the Western Allies' ‘good German’, although he was only on the fringes of the resistance and turned against the regime when it was losing the war.",
+      "checked": true
+    },
+    {
+      "id": "rommel-15",
+      "type": "book",
+      "author": "Martin van Creveld",
+      "title": "Supplying War: Logistics from Wallenstein to Patton",
+      "publisher": "Cambridge University Press",
+      "year": "1977",
+      "url": "",
+      "note": "Chapter on North Africa: Rommel's offensives outran what his supply system could deliver.",
+      "checked": false
+    },
+    {
+      "id": "rommel-16",
+      "type": "document",
+      "author": "Deutscher Bundestag, Wissenschaftliche Dienste",
+      "title": "Sachstand WD 2 - 005/19 on Bundeswehr barracks named after members of the Wehrmacht",
+      "publisher": "Deutscher Bundestag",
+      "year": "2019",
+      "url": "https://www.bundestag.de/resource/blob/645808/244e391b6318b5ab2635edbdcf538327/WD-2-005-19-pdf-data.pdf",
+      "note": "Lists the two Rommel barracks (Augustdorf, Dornstadt) and records the defence minister's statement of June 2017 that the name would stay.",
+      "checked": true
+    },
+    {
+      "id": "rommel-17",
+      "type": "web",
+      "author": "Stadt Heidenheim",
+      "title": "The Rommel Memorial in Heidenheim",
+      "publisher": "rommel-denkmal.de",
+      "year": "",
+      "url": "https://www.rommel-denkmal.de/en",
+      "note": "The memorial stone of 1961 given by the Afrika Korps veterans' association, and the counter-artwork by Rainer Jooß unveiled in 2020.",
+      "checked": true
+    },
+    {
+      "id": "rommel-18",
+      "type": "book",
+      "author": "Klaus-Michael Mallmann and Martin Cüppers",
+      "title": "Halbmond und Hakenkreuz: Das Dritte Reich, die Araber und Palästina (English: Nazi Palestine, 2010)",
+      "publisher": "Wissenschaftliche Buchgesellschaft",
+      "year": "2006",
+      "url": "",
+      "note": "Shows that an SS unit under Walther Rauff was formed in 1942 to follow the Axis army into Egypt and Palestine and murder the Jews there.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Erwin Rommel",
+    "fullName": "Erwin Johannes Eugen Rommel",
+    "role": "German field marshal; commander in North Africa (1941–1943) and of Army Group B in France (1944)",
+    "nation": "Germany",
+    "bornPlace": "Heidenheim an der Brenz, Württemberg, Germany",
+    "diedPlace": "Herrlingen, near Ulm, Germany",
+    "deathNote": "Forced by Hitler's regime to take poison after he was linked to the plot of 20 July 1944; the public was told he had died of his wounds.",
+    "summary": "Erwin Rommel was the most famous German general of the Second World War. A daring commander of tanks, he led the 7th Panzer Division across France in 1940 and the German forces in North Africa from 1941 to 1943, where friend and foe called him the ‘Desert Fox’. In 1944 he commanded the armies defending the French coast against the Allied invasion. Linked by the Gestapo to the plot of 20 July 1944 against Hitler, he was forced to take poison in October 1944. After the war he became the centre of a lasting myth of the ‘decent’ German soldier, which historians still debate.",
+    "facts": [
+      [
+        "Rank",
+        "Field marshal (Generalfeldmarschall) from 22 June 1942"
+      ],
+      [
+        "Main commands",
+        "7th Panzer Division (1940); German and Italian forces in North Africa (1941–1943); Army Group B (1943–1944)"
+      ],
+      [
+        "Nickname",
+        "The Desert Fox"
+      ],
+      [
+        "Party",
+        "Never a member of the Nazi Party"
+      ],
+      [
+        "Married",
+        "Lucie Mollin, 1916"
+      ],
+      [
+        "Children",
+        "Gertrud (born 1913); Manfred (1928–2013)"
+      ],
+      [
+        "Decorations",
+        "Pour le Mérite (1917); Knight's Cross with Oak Leaves, Swords and Diamonds"
+      ],
+      [
+        "Book",
+        "Infanterie greift an (Infantry Attacks), 1937"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A teacher's son from Württemberg",
+        "paragraphs": [
+          "Erwin Johannes Eugen Rommel was born on 15 November 1891 in Heidenheim an der Brenz, a small industrial town in the south German kingdom of Württemberg. His father was a schoolteacher who became a headmaster. The family was Protestant and middle-class, with no military tradition and no aristocratic ‘von’ in its name — something that set Rommel apart from much of the German officer corps all his life. In 1910 he joined the 124th Württemberg Infantry Regiment as an officer cadet. At the officer school in Danzig he met Lucie Mollin, whom he married in 1916. Before the marriage he had fathered a daughter, Gertrud, with a young woman named Walburga Stemmer; the family later presented Gertrud as a relative. His son, Manfred, was born in 1928.",
+          "The First World War showed what kind of soldier he was: fearless, quick-thinking and always at the front. Wounded in France in 1914 and decorated with the Iron Cross, he joined the Württemberg Mountain Battalion in 1915 and fought in the Vosges mountains, in Romania and in Italy. In the Battle of Caporetto in October 1917 his small detachment climbed through the Italian positions and took Monte Matajur. In November, during the pursuit to the River Piave, he forced the surrender of thousands of Italian soldiers at Longarone. In December 1917 he received the Pour le Mérite, Prussia's highest award for bravery.",
+          "After the war he stayed in the small army that the Treaty of Versailles allowed Germany, serving as a company commander and then as an instructor at the infantry schools in Dresden and Potsdam. His lectures became a book, Infanterie greift an (‘Infantry Attacks’, 1937), a vivid account of his own fighting that taught the value of surprise, speed and personal leadership. It sold very well and came to Hitler's attention. Rommel never joined the Nazi Party — serving soldiers were not allowed to — but like most officers he welcomed Hitler's rearmament of Germany, and he admired the Führer personally. In 1938 and 1939 he commanded the battalion that guarded Hitler during the occupation of the Sudetenland and of Prague, and during the invasion of Poland he was commandant of Hitler's field headquarters."
+        ]
+      },
+      {
+        "heading": "The ‘ghost division’: France, 1940",
+        "paragraphs": [
+          "Using his closeness to Hitler, Rommel asked for command of a panzer (armoured) division, although he had never served with tanks, and in February 1940 he received the 7th Panzer Division. When Germany attacked in the West on 10 May 1940, his division drove through the Belgian Ardennes and on 13 May crossed the River Meuse near Dinant, with Rommel himself at the crossing point under fire. He led from the front, often out of touch with his own headquarters, and his tanks moved so fast that both sides lost track of where they were. The 7th Panzer became known as the ‘ghost division’.",
+          "At Arras on 21 May a British counter-attack with heavily armoured Matilda tanks shook his division, and for a time Rommel believed he faced a much larger force. In June his troops reached the English Channel. On 12 June at Saint-Valery-en-Caux he took the surrender of the British 51st (Highland) Division and of the French troops trapped with it, and on 19 June the port of Cherbourg surrendered to him. At home, Joseph Goebbels's propaganda ministry made the energetic, photogenic general a hero of the newsreels. Rommel enjoyed the fame and cultivated it."
+        ]
+      },
+      {
+        "heading": "The Desert Fox, 1941–1942",
+        "paragraphs": [
+          "In February 1941 Hitler sent Rommel to Libya with a small German force to rescue Italy's North African colony, after the British had destroyed an Italian army there. He landed in Tripoli on 12 February, and a week later his troops were named the Deutsches Afrikakorps (German Africa Corps). His orders were to defend. Instead, at the end of March, he attacked. Within three weeks he had driven the British out of Cyrenaica, the eastern province of Libya, and reached the Egyptian border, leaving the port of Tobruk surrounded behind him. But Tobruk, held first by Australian troops and later by British, Polish and Czechoslovak soldiers, did not fall, and the siege lasted for most of the year.",
+          "The desert war was a war of movement across hundreds of kilometres of empty land, where fuel, water, ammunition and food all had to come by sea and then by truck. Rommel's supplies had to cross the Mediterranean, where British submarines, warships and aircraft, many of them based on Malta and helped by decoded Axis radio messages — the intelligence known as Ultra — sank many of his ships. In November 1941 the British Eighth Army's Operation Crusader relieved Tobruk and pushed him back to where he had started. In January 1942 he struck again, and on 26 May he attacked the British line at Gazala, west of Tobruk. After weeks of confused fighting he won his greatest victory: on 21 June Tobruk fell, with about 33,000 prisoners. The next day Hitler made him a field marshal. He was fifty years old.",
+          "Rommel now chased the British deep into Egypt, hoping to reach Alexandria, Cairo and the Suez Canal. At the beginning of July he was stopped at El Alamein, a railway halt about 100 kilometres from Alexandria, where the sea to the north and the impassable Qattara Depression to the south narrowed the front. General Claude Auchinleck held him there in the First Battle of El Alamein, and at the end of August Rommel's last offensive, at Alam Halfa, failed against the Eighth Army's new commander, Bernard Montgomery. Ill and exhausted, Rommel left for treatment in Germany in September.",
+          "Soldiers on both sides later remembered the desert campaign as a ‘war without hate’, fought far from great cities and, by the standards of this war, largely within the rules; Rommel is reported to have ignored Hitler's order of October 1942 to kill captured commandos. But that picture leaves much out. The war was fought over other people's land, and the Jews of Libya and Tunisia suffered persecution under Italian and German rule. As the historians Klaus-Michael Mallmann and Martin Cüppers have shown, in the summer of 1942 the SS formed a special unit under Walther Rauff, ready to follow Rommel's army into Egypt and Palestine and murder the Jews living there. There is no evidence that Rommel knew of its purpose, but his advance was opening the road for it, and only the defeat at El Alamein stopped it. In Tunisia, where the same unit did operate from November 1942, thousands of Jewish men were forced into labour camps."
+        ]
+      },
+      {
+        "heading": "El Alamein and the long retreat",
+        "paragraphs": [
+          "Montgomery's great offensive at El Alamein began on the night of 23 October 1942, and Rommel hurried back from Germany two days later. Outnumbered in men, tanks and aircraft, and short of fuel, his German and Italian army was slowly ground down. On 2 November he decided to retreat. On 3 November Hitler ordered him to stand fast and to show his troops ‘no other road than that to victory or death’. Rommel at first obeyed, but on 4 November, as his front broke, he began the retreat. It was a turning point for him: he saw for the first time how little the Führer cared for the lives of his soldiers, and his faith in Hitler began to crack.",
+          "On 8 November American and British forces landed in Morocco and Algeria. Rommel's retreat took him more than 2,000 kilometres back across Libya into Tunisia. In February 1943 he struck one last time, at inexperienced American troops in the Kasserine Pass, before he was stopped, and an attack on the British at Medenine on 6 March failed. On 9 March he left Africa for good, a sick man. He urged Hitler to bring the army home; Hitler refused, and in May 1943 about a quarter of a million German and Italian soldiers surrendered in Tunisia."
+        ]
+      },
+      {
+        "heading": "The Atlantic Wall",
+        "paragraphs": [
+          "Rommel spent the summer of 1943 in northern Italy. When Italy changed sides in September, his Army Group B disarmed the Italian army there, and many Italian soldiers were sent to Germany as forced labourers. In November 1943 he was given a new task: to inspect the defences on the coasts of western Europe, the ‘Atlantic Wall’ that propaganda called impregnable. From January 1944 his Army Group B held the coast from the Netherlands to the Loire, under the commander-in-chief in the West, Field Marshal Gerd von Rundstedt.",
+          "Rommel was convinced that, with the Allies in command of the air, German tanks would never reach the coast in time once an invasion had begun. The enemy had to be beaten on the beaches, in the first hours. He had millions of mines laid, covered the beaches with obstacles and the fields behind them with poles against gliders, and wanted the panzer divisions close to the shore. Rundstedt and the tank general Leo Geyr von Schweppenburg wanted them held back for a great counter-attack. Hitler split the difference and kept several divisions under his own control. In April 1944, as his aide later recalled, Rommel said that the first twenty-four hours of the invasion would decide everything.",
+          "When the Allies landed in Normandy on 6 June 1944, Rommel was at home in Herrlingen near Ulm for his wife's birthday; stormy weather had seemed to rule out a landing. He hurried back that evening. For six weeks he fought a battle he knew he could not win, and twice in June he told Hitler that the situation was hopeless. On 15 July he sent Hitler, through the new commander-in-chief in the West, Field Marshal Günther von Kluge, a report warning that the front was approaching a severe crisis and that the uneven struggle was nearing its end, and urging that the conclusions be drawn. Two days later, on 17 July, Allied fighter-bombers attacked his staff car on a road in Normandy. Rommel was thrown out and suffered a fractured skull."
+        ]
+      },
+      {
+        "heading": "20 July and a forced death",
+        "paragraphs": [
+          "Rommel was in hospital when Colonel Claus von Stauffenberg's bomb failed to kill Hitler on 20 July 1944. How much he knew of the conspiracy has been argued over ever since. His chief of staff, General Hans Speidel, and the military commander in France, General Carl-Heinrich von Stülpnagel, were part of it, and the conspirator Caesar von Hofacker had visited Rommel in early July. The plotters hoped that Rommel, the most popular soldier in Germany, would support a new government and an armistice in the West. After the coup failed, Hofacker and others named him under Gestapo interrogation.",
+          "On 14 October 1944 two generals, Wilhelm Burgdorf and Ernst Maisel, came from Hitler's headquarters to Rommel's house in Herrlingen. They offered him a choice: a trial for treason before the People's Court, with consequences for his family and staff, or poison, a state funeral and safety for his wife and son. Rommel told his wife and his fifteen-year-old son Manfred that he would be dead within a quarter of an hour, said goodbye, and drove off with the generals. Just outside the village he took the poison. The regime announced that he had died of his wounds and gave him a state funeral in Ulm on 18 October, at which Field Marshal von Rundstedt spoke on Hitler's behalf. The truth came out only after the war."
+        ]
+      },
+      {
+        "heading": "The making of a myth",
+        "paragraphs": [
+          "After 1945 Rommel became the one German general whom his former enemies could openly admire. Churchill had already called him ‘a great general’ in the House of Commons in January 1942. In Britain, Desmond Young's biography (1950), the Hollywood film The Desert Fox (1951) with James Mason, and The Rommel Papers (1953), edited by the military writer Basil Liddell Hart, presented him as a chivalrous professional who had turned against Hitler and died for it. In West Germany, Hans Speidel — later a general of the new Bundeswehr and a senior NATO commander — had described Rommel as a man of the resistance as early as 1949. The historian Patrick Major has shown how this image of the ‘worthy enemy’ made the German soldier acceptable to the British public in the early years of the Cold War.",
+          "The Bundeswehr named barracks after him — two still bear his name, at Augustdorf and Dornstadt — and a navy destroyer. In recent decades historians have taken much of the legend apart, and the question of whether Rommel can be a model for German soldiers keeps returning; in 2017 the defence minister decided that the barracks would keep his name. In his home town of Heidenheim, a memorial stone put up by Afrika Korps veterans in 1961 was answered in 2020 by a counter-artwork by Rainer Jooß, which recalls the victims of the mines laid in the North African desert — mines that still kill and maim people today."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1940-05-13",
+        "month": "1940-05",
+        "text": "His 7th Panzer Division crosses the River Meuse near Dinant on the fourth day of the German offensive in the West."
+      },
+      {
+        "date": "1940-06-12",
+        "month": "1940-06",
+        "text": "At Saint-Valery-en-Caux he takes the surrender of the British 51st (Highland) Division and French troops; on 19 June Cherbourg surrenders to him."
+      },
+      {
+        "date": "1941-02-12",
+        "month": "1941-02",
+        "text": "Lands in Tripoli to command the German force sent to help the Italians in Libya; on 19 February it is named the Deutsches Afrikakorps."
+      },
+      {
+        "date": "1941-04-13",
+        "month": "1941-04",
+        "text": "After driving the British out of Cyrenaica, he surrounds Tobruk; his first assaults on 13–14 April fail and a long siege begins."
+      },
+      {
+        "date": "1941-11-18",
+        "month": "1941-11",
+        "text": "The British Operation Crusader begins; by the end of the year it has relieved Tobruk and forced him back to El Agheila."
+      },
+      {
+        "date": "1942-01-21",
+        "month": "1942-01",
+        "text": "Launches a surprise counter-offensive in Libya and retakes Benghazi on 29 January."
+      },
+      {
+        "date": "1942-05-26",
+        "month": "1942-05",
+        "text": "Opens his attack on the British Gazala line west of Tobruk."
+      },
+      {
+        "date": "1942-06-21",
+        "month": "1942-06",
+        "text": "Takes Tobruk with about 33,000 prisoners; the next day Hitler promotes him to field marshal."
+      },
+      {
+        "date": "1942-07-01",
+        "month": "1942-07",
+        "text": "His drive into Egypt is halted in the First Battle of El Alamein."
+      },
+      {
+        "date": "1942-08-30",
+        "month": "1942-08",
+        "text": "His last offensive in Egypt, at Alam Halfa, fails against Montgomery's Eighth Army."
+      },
+      {
+        "date": "1942-11-04",
+        "month": "1942-11",
+        "text": "After Hitler's ‘victory or death’ order of 3 November, he orders the retreat from El Alamein."
+      },
+      {
+        "date": "1943-03-09",
+        "month": "1943-03",
+        "text": "Leaves Africa for good after his failed attacks at Kasserine (February) and Medenine (6 March)."
+      },
+      {
+        "date": "1943-11",
+        "month": "1943-11",
+        "text": "Hitler gives him the task of inspecting the Atlantic Wall; from January 1944 he commands Army Group B on the Channel coast."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "The Allies land in Normandy while he is at home in Germany; he returns to his headquarters that evening."
+      },
+      {
+        "date": "1944-07-17",
+        "month": "1944-07",
+        "text": "Badly wounded when Allied fighter-bombers strafe his staff car in Normandy."
+      },
+      {
+        "date": "1944-10-14",
+        "month": "1944-10",
+        "text": "Forced to take poison at Herrlingen; the regime gives him a state funeral in Ulm on 18 October."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "…the first twenty-four hours of the invasion will be decisive… the fate of Germany depends on the outcome… for the Allies, as well as Germany, it will be the longest day.",
+        "original": "",
+        "date": "1944-04-22",
+        "context": "Said to his aide, Captain Hellmuth Lang, while inspecting the coast defences, as Lang later recalled it to Cornelius Ryan; the words gave Ryan's book The Longest Day (1959) and the film its title. The original German wording was not recorded.",
+        "sourceIds": [
+          "rommel-03",
+          "rommel-04"
+        ]
+      },
+      {
+        "text": "The situation on the Normandy front grows more difficult daily and is approaching a severe crisis. […] the uneven struggle is nearing its end.",
+        "original": "",
+        "date": "1944-07-15",
+        "context": "From his report ‘Considerations of the Situation’, sent to Hitler through Field Marshal Günther von Kluge two days before he was wounded (English translation).",
+        "sourceIds": [
+          "rommel-05"
+        ]
+      },
+      {
+        "text": "To die at the hands of one's own people is hard.",
+        "original": "",
+        "date": "1944-10-14",
+        "context": "To his fifteen-year-old son Manfred at Herrlingen, minutes before he left the house with the two generals, as Manfred Rommel later recorded it (English translations differ slightly).",
+        "sourceIds": [
+          "rommel-06",
+          "rommel-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was Rommel part of the resistance against Hitler?",
+        "positions": [
+          "The resistance view: his chief of staff Hans Speidel (1949), his first biographer Desmond Young and The Rommel Papers presented Rommel as a man who had turned against Hitler and paid with his life. The film-maker and author Maurice Philip Remy (Mythos Rommel, 2002) argued that Rommel was probably informed of the coup plans and knew of the planned assassination, and that in July 1944 he was considering ending the war in the West on his own.",
+          "The sceptical view: Ralf Georg Reuth (2004) argues that Rommel's fame was largely made by Nazi propaganda, that he stayed loyal to Hitler for most of the war, and that his place in the resistance is a post-war legend. Patrick Major puts him at most on the fringes of the resistance, turning against the regime only when it was losing the war.",
+          "A middle view: Peter Lieb (2013) concludes that Rommel fits no single drawer. He supported the Führer cult and the idea of a ‘national community’, but he was neither an antisemite nor a war criminal nor a radical ideological warrior. By July 1944 he wanted the war ended; whether he would have acted can never be known, because he was wounded on 17 July."
+        ]
+      },
+      {
+        "question": "Was Rommel a great commander or an overrated one?",
+        "positions": [
+          "Admirers point to his mastery of mobile warfare, his speed of decision and his leadership from the front, which allowed him to defeat larger forces with few resources; even his enemies, Churchill among them, called him a great general.",
+          "Critics, led by Martin van Creveld (Supplying War, 1977), argue that he ignored the limits of supply: with his ports hundreds of kilometres behind him and too few trucks, his drives into Egypt could not be sustained, and pushing on after Tobruk instead of waiting for Malta to be taken was a strategic mistake. Others note that he was often out of touch with his own headquarters and quarrelled with his Italian allies and his superiors."
+        ]
+      },
+      {
+        "question": "Should the Bundeswehr still honour Rommel?",
+        "positions": [
+          "Supporters say that he was a brave and skilful soldier who did not commit war crimes, came to see that Hitler was leading Germany to ruin and was killed by the regime; in 2017 the defence ministry decided that the barracks would keep his name.",
+          "Critics, among them the historian Wolfram Wette, answer that he served Hitler's war of conquest loyally and profited from the dictator's favour, that there is no clear proof of resistance, and that honouring him keeps alive the myth of a ‘clean’ Wehrmacht."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Lieb",
+        "work": "‘Erwin Rommel. Widerstandskämpfer oder Nationalsozialist?’ (Vierteljahrshefte für Zeitgeschichte, 2013)",
+        "point": "Rommel was neither a resistance fighter in the sense of the 20 July conspirators nor a convinced National Socialist. He shared the Führer cult and the idea of the ‘national community’, but he was not an antisemite and committed no war crimes; he is best seen as a complex figure whom each reader must judge."
+      },
+      {
+        "historian": "Ralf Georg Reuth",
+        "work": "Rommel. Das Ende einer Legende (2004; English: Rommel: The End of a Legend, 2005)",
+        "point": "Rommel's fame was in large part the creation of Goebbels's propaganda, which he welcomed, and his role in the resistance was constructed after the war, above all by Hans Speidel."
+      },
+      {
+        "historian": "Maurice Philip Remy",
+        "work": "Mythos Rommel (2002)",
+        "point": "Drawing on interviews with former staff officers and opponents, Remy argues that Rommel was probably briefed on the coup plans and knew of the plan to kill Hitler, and that in July 1944 he considered opening the Western front on his own — a test that never came because he was wounded."
+      },
+      {
+        "historian": "Patrick Major",
+        "work": "‘Our Friend Rommel’: The Wehrmacht as ‘Worthy Enemy’ in Postwar British Popular Culture (German History, 2008)",
+        "point": "The British were central to the myth: books and above all the film The Desert Fox (1951) turned Rommel into the ‘good German’ and made the German military acceptable to the British public."
+      },
+      {
+        "historian": "Martin van Creveld",
+        "work": "Supplying War: Logistics from Wallenstein to Patton (1977)",
+        "point": "The decisive limit in North Africa was not the sinking of ships at sea but the distance from the ports to the front; Rommel repeatedly advanced further than his supply system could support."
+      }
+    ],
+    "legacy": [
+      "Few soldiers of the Second World War are as widely known as Rommel. In Britain and the United States the ‘Desert Fox’ remains a hero of popular military history, admired for his daring, his speed and his personal courage, and for a campaign that was, by the standards of the war, fought largely within the rules. His book on infantry tactics became a military textbook.",
+      "In Germany his memory is divided. For many he remains the decent professional who committed no crimes, came to see that Hitler was leading Germany to ruin, and was killed by the regime. For his critics he was Hitler's favourite general: a career officer who served the regime loyally while it was winning, whose fame was built by Goebbels's propaganda, and who turned against Hitler only when the war was lost. Arguments over barracks, streets and monuments named after him continue.",
+      "In North Africa the memory is different again. The desert war was fought on the land of Libyans and Egyptians, and the minefields left by both armies around El Alamein have killed and maimed many people since 1945. Memory and history part company above all over the resistance: the evidence shows a man who had lost faith in Hitler's leadership and wanted the war in the West ended, not a conspirator against Hitler's life."
+    ],
+    "didYouKnow": [
+      "When the Allies landed in Normandy on 6 June 1944, Rommel was at home in Germany for his wife Lucie's birthday.",
+      "The German edition of his war papers, compiled by his widow Lucie and his former chief of staff Fritz Bayerlein, appeared in 1950 under the title Krieg ohne Hass (‘War without Hate’).",
+      "His son Manfred Rommel became a respected politician: he was mayor of Stuttgart from 1974 to 1996.",
+      "Churchill later wrote that he did not regret calling Rommel ‘a great general’ in the House of Commons in January 1942, in the middle of the desert war."
+    ]
+  },
+  "tr": {
+    "name": "Erwin Rommel",
+    "fullName": "Erwin Johannes Eugen Rommel",
+    "role": "Alman mareşal; Kuzey Afrika'da (1941–1943) ve Fransa'da B Ordular Grubu'nun (1944) komutanı",
+    "nation": "Almanya",
+    "bornPlace": "Heidenheim an der Brenz, Württemberg, Almanya",
+    "diedPlace": "Herrlingen, Ulm yakınları, Almanya",
+    "deathNote": "20 Temmuz 1944 suikast girişimiyle ilişkilendirildikten sonra Hitler rejimi tarafından zehir içmeye zorlandı; kamuoyuna yaralarından öldüğü söylendi.",
+    "summary": "Erwin Rommel, İkinci Dünya Savaşı'nın en ünlü Alman generaliydi. Gözü pek bir tank komutanı olarak 1940'ta 7. Panzer Tümeni'ni Fransa'nın içlerine sürdü; 1941–1943 arasında Kuzey Afrika'daki Alman kuvvetlerine komuta etti ve dostu da düşmanı da ona “Çöl Tilkisi” dedi. 1944'te Fransa kıyılarını Müttefik çıkarmasına karşı savunan orduların başındaydı. Gestapo onu Hitler'e karşı 20 Temmuz 1944 suikast girişimiyle ilişkilendirince Ekim 1944'te zehir içmeye zorlandı. Savaştan sonra “namuslu” Alman askeri efsanesinin merkezine yerleşti; tarihçiler bu efsaneyi bugün de tartışıyor.",
+    "facts": [
+      [
+        "Rütbe",
+        "22 Haziran 1942'den itibaren mareşal (Generalfeldmarschall)"
+      ],
+      [
+        "Başlıca komutaları",
+        "7. Panzer Tümeni (1940); Kuzey Afrika'daki Alman ve İtalyan kuvvetleri (1941–1943); B Ordular Grubu (1943–1944)"
+      ],
+      [
+        "Lakabı",
+        "Çöl Tilkisi"
+      ],
+      [
+        "Parti",
+        "Nazi Partisi'ne hiç üye olmadı"
+      ],
+      [
+        "Evlilik",
+        "Lucie Mollin, 1916"
+      ],
+      [
+        "Çocukları",
+        "Gertrud (d. 1913); Manfred (1928–2013)"
+      ],
+      [
+        "Nişanları",
+        "Pour le Mérite (1917); Meşe Yaprakları, Kılıçlar ve Elmaslarla Şövalye Haçı"
+      ],
+      [
+        "Kitabı",
+        "Infanterie greift an (Piyade Saldırıyor), 1937"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Württembergli bir öğretmenin oğlu",
+        "paragraphs": [
+          "Erwin Johannes Eugen Rommel, 15 Kasım 1891'de Güney Almanya'daki Württemberg Krallığı'nın küçük bir sanayi kasabası olan Heidenheim an der Brenz'de doğdu. Babası öğretmendi, sonradan okul müdürü oldu. Aile Protestan ve orta sınıftandı; ne bir askerlik geleneği vardı ne de adında soyluluk belirten bir “von”. Bu durum Rommel'i ömrü boyunca Alman subay sınıfının büyük bölümünden ayırdı. 1910'da 124. Württemberg Piyade Alayı'na subay adayı olarak katıldı. Danzig'deki subay okulunda Lucie Mollin'le tanıştı ve 1916'da onunla evlendi. Evlilikten önce Walburga Stemmer adlı genç bir kadından Gertrud adında bir kızı olmuştu; aile Gertrud'u sonraları bir akraba olarak tanıttı. Oğlu Manfred 1928'de doğdu.",
+          "Birinci Dünya Savaşı onun nasıl bir asker olduğunu gösterdi: korkusuz, çabuk düşünen ve her zaman en önde. 1914'te Fransa'da yaralandı ve Demir Haç aldı; 1915'te Württemberg Dağ Taburu'na katıldı ve Vosges dağlarında, Romanya'da ve İtalya'da savaştı. Ekim 1917'deki Caporetto Muharebesi'nde küçük birliği İtalyan mevzilerinin arasından tırmanarak Matajur Dağı'nı aldı. Kasımda, Piave Nehri'ne doğru yapılan takip sırasında Longarone'de binlerce İtalyan askerini teslim olmaya zorladı. Aralık 1917'de Prusya'nın en yüksek kahramanlık nişanı olan Pour le Mérite'i aldı.",
+          "Savaştan sonra Versay Antlaşması'nın Almanya'ya izin verdiği küçük orduda kaldı; önce bölük komutanlığı, ardından Dresden ve Potsdam'daki piyade okullarında eğitmenlik yaptı. Derslerinden bir kitap doğdu: kendi çarpışmalarını canlı biçimde anlatan, baskının, hızın ve önden yönetmenin değerini öğreten Infanterie greift an (“Piyade Saldırıyor”, 1937). Kitap çok sattı ve Hitler'in dikkatini çekti. Rommel Nazi Partisi'ne hiç üye olmadı — muvazzaf askerlerin parti üyeliği yasaktı — ama subayların çoğu gibi Hitler'in Almanya'yı yeniden silahlandırmasını memnuniyetle karşıladı ve Führer'e kişisel olarak hayranlık duydu. 1938 ve 1939'da Südet bölgesinin ve Prag'ın işgali sırasında Hitler'i koruyan taburun komutanıydı; Polonya'nın işgali sırasında da Hitler'in sahra karargâhının komutanlığını yaptı."
+        ]
+      },
+      {
+        "heading": "“Hayalet tümen”: Fransa, 1940",
+        "paragraphs": [
+          "Rommel, Hitler'e yakınlığını kullanarak bir panzer (zırhlı) tümeninin komutasını istedi; oysa daha önce tank birliklerinde hiç görev yapmamıştı. Şubat 1940'ta 7. Panzer Tümeni'ni aldı. Almanya 10 Mayıs 1940'ta Batı'da saldırıya geçtiğinde tümeni Belçika Ardenleri'nden geçti ve 13 Mayıs'ta Dinant yakınlarında Meuse Nehri'ni aştı; Rommel ateş altındaki geçiş noktasında bizzat bulunuyordu. Her zaman önden yönetti, çoğu zaman kendi karargâhıyla bağlantısı koptu; tankları öyle hızlı ilerledi ki iki taraf da onların nerede olduğunu kestiremez oldu. 7. Panzer bu yüzden “hayalet tümen” diye anılmaya başladı.",
+          "21 Mayıs'ta Arras'ta ağır zırhlı Matilda tanklarıyla yapılan bir İngiliz karşı saldırısı tümenini sarstı; Rommel bir süre çok daha büyük bir kuvvetle karşı karşıya olduğunu sandı. Haziranda birlikleri Manş Denizi'ne ulaştı. 12 Haziran'da Saint-Valery-en-Caux'da İngiliz 51. (Highland) Tümeni'nin ve onunla birlikte kuşatılmış Fransız birliklerinin teslimini kabul etti; 19 Haziran'da da Cherbourg limanı ona teslim oldu. Almanya'da Joseph Goebbels'in propaganda bakanlığı bu enerjik ve fotojenik generali haber filmlerinin kahramanı yaptı. Rommel ünden hoşlandı ve onu özenle besledi."
+        ]
+      },
+      {
+        "heading": "Çöl Tilkisi, 1941–1942",
+        "paragraphs": [
+          "Şubat 1941'de, İngilizler Libya'daki bir İtalyan ordusunu yok ettikten sonra Hitler, İtalya'nın Kuzey Afrika sömürgesini kurtarmak için Rommel'i küçük bir Alman kuvvetiyle oraya gönderdi. Rommel 12 Şubat'ta Trablusgarp'a ayak bastı; bir hafta sonra birliklerine Deutsches Afrikakorps (Alman Afrika Kolordusu) adı verildi. Aldığı emir savunmada kalmaktı. O ise mart sonunda saldırıya geçti. Üç hafta içinde İngilizleri Libya'nın doğu eyaleti Sirenayka'dan çıkardı ve Mısır sınırına dayandı; Tobruk limanını ise arkasında kuşatılmış olarak bıraktı. Ama önce Avustralyalı, daha sonra İngiliz, Polonyalı ve Çekoslovak askerlerin savunduğu Tobruk düşmedi ve kuşatma yılın büyük bölümü boyunca sürdü.",
+          "Çöl savaşı, yüzlerce kilometrelik boş topraklarda yapılan bir hareket savaşıydı; yakıt, su, cephane ve yiyeceğin hepsi önce denizden, sonra kamyonlarla gelmek zorundaydı. Rommel'in ikmali Akdeniz'i geçmek zorundaydı. Orada, çoğu Malta'da konuşlanan ve Ultra adıyla bilinen istihbarattan, yani çözülmüş Mihver telsiz mesajlarından yararlanan İngiliz denizaltıları, savaş gemileri ve uçakları onun gemilerinin birçoğunu batırdı. Kasım 1941'de İngiliz 8. Ordusu'nun Crusader Harekâtı Tobruk'u kurtardı ve Rommel'i başladığı yere kadar geri itti. Ocak 1942'de yeniden saldırdı ve 26 Mayıs'ta Tobruk'un batısındaki Gazala'da İngiliz hattına yüklendi. Haftalarca süren karmaşık çarpışmalardan sonra en büyük zaferini kazandı: 21 Haziran'da Tobruk yaklaşık 33.000 esirle birlikte düştü. Ertesi gün Hitler onu mareşalliğe yükseltti. Elli yaşındaydı.",
+          "Rommel bu kez İskenderiye'ye, Kahire'ye ve Süveyş Kanalı'na ulaşmayı umarak İngilizleri Mısır'ın içlerine kadar kovaladı. Temmuz başında, İskenderiye'ye yaklaşık 100 kilometre uzaklıktaki küçük bir demiryolu durağı olan El Alameyn'de durduruldu; burada kuzeyde deniz, güneyde ise tankların geçemediği Kattara Çöküntüsü cepheyi daraltıyordu. General Claude Auchinleck onu Birinci El Alameyn Muharebesi'nde orada tuttu; ağustos sonunda Rommel'in Alam Halfa'daki son taarruzu da 8. Ordu'nun yeni komutanı Bernard Montgomery karşısında başarısız oldu. Hasta ve bitkin düşen Rommel eylülde tedavi için Almanya'ya gitti.",
+          "İki taraftan askerler de çöl seferini sonradan büyük şehirlerden uzakta ve bu savaşın ölçülerine göre büyük ölçüde kurallara uyularak yapılmış bir “nefretsiz savaş” olarak hatırladı; Rommel'in, esir düşen komandoların öldürülmesini isteyen Ekim 1942 tarihli Hitler emrini uygulamadığı da aktarılır. Ama bu tablo pek çok şeyi dışarıda bırakır. Savaş başka halkların topraklarında yapıldı; Libya ve Tunus Yahudileri İtalyan ve Alman yönetimi altında zulüm gördü. Tarihçiler Klaus-Michael Mallmann ile Martin Cüppers'in ortaya koyduğu gibi, 1942 yazında SS, Walther Rauff komutasında özel bir birlik kurdu; bu birlik Rommel'in ordusunu Mısır'a ve Filistin'e kadar izleyip oralarda yaşayan Yahudileri öldürmeye hazırdı. Rommel'in birliğin amacından haberdar olduğuna dair bir kanıt yoktur; ama onun ilerleyişi bu birliğin yolunu açıyordu ve onu ancak El Alameyn yenilgisi durdurdu. Aynı birliğin Kasım 1942'den itibaren gerçekten faaliyet gösterdiği Tunus'ta binlerce Yahudi erkek zorla çalışma kamplarına gönderildi."
+        ]
+      },
+      {
+        "heading": "El Alameyn ve uzun geri çekiliş",
+        "paragraphs": [
+          "Montgomery'nin El Alameyn'deki büyük taarruzu 23 Ekim 1942 gecesi başladı; Rommel iki gün sonra Almanya'dan apar topar döndü. İnsan, tank ve uçak sayısında geride kalan, yakıtı da kıt olan Alman-İtalyan ordusu yavaş yavaş eridi. Rommel 2 Kasım'da geri çekilmeye karar verdi. 3 Kasım'da Hitler ona yerinde direnmesini ve askerlerine “zafer ya da ölümden başka bir yol” göstermemesini emretti. Rommel önce itaat etti, ama 4 Kasım'da cephesi çökerken geri çekilmeyi başlattı. Bu onun için bir dönüm noktasıydı: Führer'in askerlerinin hayatını ne kadar az önemsediğini ilk kez gördü ve Hitler'e olan inancı çatlamaya başladı.",
+          "8 Kasım'da Amerikan ve İngiliz kuvvetleri Fas'a ve Cezayir'e çıktı. Rommel'in geri çekilişi onu Libya boyunca 2.000 kilometreden fazla geriye, Tunus'a kadar götürdü. Şubat 1943'te durdurulmadan önce son bir kez Kasserine Geçidi'nde deneyimsiz Amerikan birliklerine saldırdı; 6 Mart'ta Medenine'de İngilizlere yönelik saldırısı ise başarısız oldu. 9 Mart'ta hasta bir adam olarak Afrika'dan temelli ayrıldı. Hitler'e ordunun geri getirilmesini önerdi; Hitler reddetti ve Mayıs 1943'te Tunus'ta yaklaşık çeyrek milyon Alman ve İtalyan askeri teslim oldu."
+        ]
+      },
+      {
+        "heading": "Atlantik Duvarı",
+        "paragraphs": [
+          "Rommel 1943 yazını kuzey İtalya'da geçirdi. İtalya eylülde taraf değiştirince onun B Ordular Grubu oradaki İtalyan ordusunu silahsızlandırdı ve pek çok İtalyan askeri zorla çalıştırılmak üzere Almanya'ya gönderildi. Kasım 1943'te Rommel'e yeni bir görev verildi: Batı Avrupa kıyılarındaki savunmaları, propagandanın aşılmaz diye övdüğü “Atlantik Duvarı”nı denetlemek. Ocak 1944'ten itibaren onun B Ordular Grubu, Batı Başkomutanı Mareşal Gerd von Rundstedt'e bağlı olarak Hollanda'dan Loire'a kadar kıyıyı tutuyordu.",
+          "Rommel, hava hâkimiyeti Müttefiklerde olduğu için çıkarma başladığında Alman tanklarının kıyıya asla zamanında yetişemeyeceğine inanıyordu. Düşman kumsallarda, ilk saatlerde yenilmeliydi. Milyonlarca mayın döşetti, kumsalları engellerle, arkalarındaki tarlaları da planörlere karşı dikilen direklerle kaplattı ve panzer tümenlerinin kıyıya yakın tutulmasını istedi. Rundstedt ile tank generali Leo Geyr von Schweppenburg ise bu tümenleri büyük bir karşı saldırı için geride tutmak istiyordu. Hitler ortayı buldu ve birkaç tümeni kendi denetiminde tuttu. Yaverinin sonradan anlattığına göre Rommel, Nisan 1944'te çıkarmanın ilk yirmi dört saatinin her şeyi belirleyeceğini söylemişti.",
+          "Müttefikler 6 Haziran 1944'te Normandiya'ya çıktığında Rommel, karısının doğum günü için Ulm yakınlarındaki Herrlingen'de, evindeydi; fırtınalı hava bir çıkarma ihtimalini ortadan kaldırmış gibi görünüyordu. O akşam apar topar geri döndü. Altı hafta boyunca kazanamayacağını bildiği bir muharebeyi sürdürdü ve haziranda iki kez Hitler'e durumun umutsuz olduğunu söyledi. 15 Temmuz'da yeni Batı Başkomutanı Mareşal Günther von Kluge aracılığıyla Hitler'e bir rapor gönderdi: Cephe ağır bir krize yaklaşıyordu, eşit olmayan mücadele sonuna geliyordu ve bundan gereken sonuçlar çıkarılmalıydı. İki gün sonra, 17 Temmuz'da, Müttefik avcı-bombardıman uçakları Normandiya'da bir yolda onun makam aracını taradı. Rommel araçtan fırladı ve kafatası kırıldı."
+        ]
+      },
+      {
+        "heading": "20 Temmuz ve zorla gelen ölüm",
+        "paragraphs": [
+          "Albay Claus von Stauffenberg'in bombası 20 Temmuz 1944'te Hitler'i öldürmeyi başaramadığında Rommel hastanedeydi. Komplodan ne kadar haberdar olduğu o günden beri tartışılıyor. Kurmay başkanı General Hans Speidel ile Fransa'daki askerî komutan General Carl-Heinrich von Stülpnagel komplonun içindeydi; komploculardan Caesar von Hofacker da temmuz başında Rommel'i ziyaret etmişti. Komplocular, Almanya'nın en sevilen askeri olan Rommel'in yeni bir hükûmeti ve Batı'da bir ateşkesi destekleyeceğini umuyordu. Darbe başarısız olunca Hofacker ve başkaları Gestapo sorgusunda onun adını verdi.",
+          "14 Ekim 1944'te Hitler'in karargâhından iki general, Wilhelm Burgdorf ve Ernst Maisel, Rommel'in Herrlingen'deki evine geldi. Ona bir seçim sundular: ya Halk Mahkemesi'nde vatana ihanetten yargılanacak ve bunun bedelini ailesi ile kurmayları da ödeyecekti, ya da zehir içecek, devlet töreniyle gömülecek, karısı ve oğlu da güvende olacaktı. Rommel karısına ve on beş yaşındaki oğlu Manfred'e on beş dakika içinde öleceğini söyledi, vedalaştı ve generallerle birlikte arabaya binip gitti. Köyün hemen dışında zehri içti. Rejim onun yaralarından öldüğünü duyurdu ve 18 Ekim'de Ulm'da devlet töreni düzenledi; törende Hitler adına Mareşal von Rundstedt konuştu. Gerçek ancak savaştan sonra ortaya çıktı."
+        ]
+      },
+      {
+        "heading": "Bir efsanenin doğuşu",
+        "paragraphs": [
+          "1945'ten sonra Rommel, eski düşmanlarının açıkça hayranlık duyabildiği tek Alman generali oldu. Churchill daha Ocak 1942'de Avam Kamarası'nda ona “büyük bir general” demişti. İngiltere'de Desmond Young'ın biyografisi (1950), James Mason'ın oynadığı Hollywood filmi The Desert Fox (Çöl Tilkisi, 1951) ve askerî yazar Basil Liddell Hart'ın yayıma hazırladığı The Rommel Papers (Rommel'in Belgeleri, 1953), onu Hitler'e karşı dönen ve bunun bedelini canıyla ödeyen centilmen bir profesyonel olarak tanıttı. Batı Almanya'da ise sonradan yeni Bundeswehr'in generali ve NATO'nun üst düzey komutanlarından biri olacak Hans Speidel, Rommel'i daha 1949'da direnişin bir parçası olarak anlatmıştı. Tarihçi Patrick Major, bu “saygıdeğer düşman” imgesinin Soğuk Savaş'ın ilk yıllarında Alman askerini İngiliz kamuoyunun gözünde nasıl kabul edilebilir kıldığını göstermiştir.",
+          "Bundeswehr onun adını kışlalara — bugün hâlâ ikisi, Augustdorf ve Dornstadt'taki kışlalar, bu adı taşıyor — ve bir donanma muhribine verdi. Son on yıllarda tarihçiler efsanenin büyük bölümünü çözdü; Rommel'in Alman askerleri için örnek olup olamayacağı sorusu da tekrar tekrar gündeme geliyor. 2017'de savunma bakanı kışlaların adını korumaya karar verdi. Doğduğu kent Heidenheim'da, Afrika Kolordusu gazilerinin 1961'de diktiği anıt taşına 2020'de sanatçı Rainer Jooß'un bir karşı-eseriyle cevap verildi. Eser, Kuzey Afrika çölüne döşenen ve bugün de insanları öldürüp sakat bırakan mayınların kurbanlarını hatırlatıyor."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1940-05-13",
+        "month": "1940-05",
+        "text": "Alman taarruzunun dördüncü gününde 7. Panzer Tümeni Dinant yakınlarında Meuse Nehri'ni geçer."
+      },
+      {
+        "date": "1940-06-12",
+        "month": "1940-06",
+        "text": "Saint-Valery-en-Caux'da İngiliz 51. (Highland) Tümeni'nin ve Fransız birliklerinin teslimini kabul eder; 19 Haziran'da Cherbourg ona teslim olur."
+      },
+      {
+        "date": "1941-02-12",
+        "month": "1941-02",
+        "text": "Libya'da İtalyanlara yardıma gönderilen Alman kuvvetinin komutanı olarak Trablusgarp'a ayak basar; 19 Şubat'ta bu kuvvete Deutsches Afrikakorps adı verilir."
+      },
+      {
+        "date": "1941-04-13",
+        "month": "1941-04",
+        "text": "İngilizleri Sirenayka'dan çıkardıktan sonra Tobruk'u kuşatır; 13–14 Nisan'daki ilk saldırıları başarısız olur ve uzun bir kuşatma başlar."
+      },
+      {
+        "date": "1941-11-18",
+        "month": "1941-11",
+        "text": "İngilizlerin Crusader Harekâtı başlar; yıl sonuna kadar Tobruk kurtarılır ve Rommel El Agheila'ya geri çekilmek zorunda kalır."
+      },
+      {
+        "date": "1942-01-21",
+        "month": "1942-01",
+        "text": "Libya'da ani bir karşı taarruz başlatır ve 29 Ocak'ta Bingazi'yi geri alır."
+      },
+      {
+        "date": "1942-05-26",
+        "month": "1942-05",
+        "text": "Tobruk'un batısındaki İngiliz Gazala hattına saldırır."
+      },
+      {
+        "date": "1942-06-21",
+        "month": "1942-06",
+        "text": "Tobruk'u yaklaşık 33.000 esirle birlikte ele geçirir; ertesi gün Hitler onu mareşalliğe yükseltir."
+      },
+      {
+        "date": "1942-07-01",
+        "month": "1942-07",
+        "text": "Mısır'a doğru ilerleyişi Birinci El Alameyn Muharebesi'nde durdurulur."
+      },
+      {
+        "date": "1942-08-30",
+        "month": "1942-08",
+        "text": "Mısır'daki son taarruzu, Alam Halfa'da, Montgomery'nin 8. Ordusu karşısında başarısız olur."
+      },
+      {
+        "date": "1942-11-04",
+        "month": "1942-11",
+        "text": "Hitler'in 3 Kasım tarihli “zafer ya da ölüm” emrinin ardından El Alameyn'den geri çekilme emrini verir."
+      },
+      {
+        "date": "1943-03-09",
+        "month": "1943-03",
+        "text": "Kasserine (şubat) ve Medenine'deki (6 Mart) başarısız saldırılardan sonra Afrika'dan temelli ayrılır."
+      },
+      {
+        "date": "1943-11",
+        "month": "1943-11",
+        "text": "Hitler ona Atlantik Duvarı'nı denetleme görevini verir; Ocak 1944'ten itibaren Manş kıyısında B Ordular Grubu'na komuta eder."
+      },
+      {
+        "date": "1944-06-06",
+        "month": "1944-06",
+        "text": "Müttefikler Normandiya'ya çıktığında Almanya'daki evindedir; o akşam karargâhına döner."
+      },
+      {
+        "date": "1944-07-17",
+        "month": "1944-07",
+        "text": "Müttefik avcı-bombardıman uçakları Normandiya'da makam aracını tarar; Rommel ağır yaralanır."
+      },
+      {
+        "date": "1944-10-14",
+        "month": "1944-10",
+        "text": "Herrlingen'de zehir içmeye zorlanır; rejim 18 Ekim'de Ulm'da onun için devlet töreni düzenler."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "…çıkarmanın ilk yirmi dört saati belirleyici olacak… Almanya'nın kaderi bunun sonucuna bağlı… Müttefikler için de, Almanya için de en uzun gün olacak.",
+        "original": "",
+        "date": "1944-04-22",
+        "context": "Kıyı savunmalarını denetlerken yaveri Yüzbaşı Hellmuth Lang'a söylediği sözler; Lang bunları sonradan Cornelius Ryan'a aktardı. Ryan'ın Normandiya çıkarmasını anlatan The Longest Day (En Uzun Gün, 1959) adlı kitabı ve aynı adlı film adını bu sözlerden aldı. Almanca asıl ifade kayda geçmemiştir.",
+        "sourceIds": [
+          "rommel-03",
+          "rommel-04"
+        ]
+      },
+      {
+        "text": "Normandiya cephesindeki durum her gün daha da zorlaşıyor ve ağır bir krize yaklaşıyor. […] eşit olmayan mücadele sonuna yaklaşıyor.",
+        "original": "",
+        "date": "1944-07-15",
+        "context": "Yaralanmasından iki gün önce Mareşal Günther von Kluge aracılığıyla Hitler'e gönderdiği “Durum Değerlendirmesi” raporundan (İngilizce çeviriden aktarılmıştır).",
+        "sourceIds": [
+          "rommel-05"
+        ]
+      },
+      {
+        "text": "İnsanın kendi halkının elinden ölmesi zor.",
+        "original": "",
+        "date": "1944-10-14",
+        "context": "Herrlingen'de, iki generalle birlikte evden ayrılmasından birkaç dakika önce on beş yaşındaki oğlu Manfred'e söyledikleri; Manfred Rommel'in sonradan kaleme aldığı anlatıdan (İngilizce çeviriler küçük farklılıklar gösterir).",
+        "sourceIds": [
+          "rommel-06",
+          "rommel-02"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Rommel, Hitler'e karşı direnişin bir parçası mıydı?",
+        "positions": [
+          "Direniş görüşü: Kurmay başkanı Hans Speidel (1949), ilk biyografisini yazan Desmond Young ve The Rommel Papers, Rommel'i Hitler'e karşı dönen ve bunun bedelini canıyla ödeyen bir adam olarak sundu. Belgeselci ve yazar Maurice Philip Remy (Mythos Rommel, 2002), Rommel'in darbe planlarından büyük olasılıkla haberdar edildiğini ve tasarlanan suikastı bildiğini, Temmuz 1944'te de Batı'daki savaşı kendi başına bitirmeyi düşündüğünü savundu.",
+          "Şüpheci görüş: Ralf Georg Reuth (2004), Rommel'in ününün büyük ölçüde Nazi propagandasının eseri olduğunu, savaşın büyük bölümünde Hitler'e sadık kaldığını ve direnişteki yerinin savaş sonrasında üretilmiş bir efsane olduğunu öne sürer. Patrick Major ise onu en fazla direnişin kıyısında görür: Rejime ancak savaşı kaybetmeye başladığında karşı çıkmıştır.",
+          "Orta görüş: Peter Lieb (2013), Rommel'in tek bir kalıba sığmadığı sonucuna varır. Führer kültünü ve “halk topluluğu” fikrini desteklemişti; ama ne Yahudi düşmanıydı, ne savaş suçlusuydu, ne de radikal bir ideoloji savaşçısıydı. Temmuz 1944'e gelindiğinde savaşın bitmesini istiyordu; harekete geçip geçmeyeceği ise asla bilinemeyecek, çünkü 17 Temmuz'da yaralandı."
+        ]
+      },
+      {
+        "question": "Rommel büyük bir komutan mıydı, yoksa abartılmış mıydı?",
+        "positions": [
+          "Hayranları onun hareket savaşındaki ustalığını, karar hızını ve önden komuta etmesini öne çıkarır; bu sayede az kaynakla daha büyük kuvvetleri yenebilmişti. Churchill de dahil olmak üzere düşmanları bile ona büyük bir general dedi.",
+          "Martin van Creveld'in (Supplying War, 1977) başını çektiği eleştirmenler ise onun ikmalin sınırlarını hiçe saydığını savunur: Limanları yüzlerce kilometre geride kalmışken ve elinde yeterince kamyon yokken Mısır'a doğru ilerleyişlerini sürdüremezdi; Tobruk'tan sonra Malta'nın alınmasını beklemek yerine ilerlemeye devam etmesi stratejik bir hataydı. Başkaları da onun sık sık kendi karargâhıyla bağlantısını yitirdiğini, İtalyan müttefikleri ve üstleriyle çatıştığını hatırlatır."
+        ]
+      },
+      {
+        "question": "Bundeswehr, Rommel'i onurlandırmaya devam etmeli mi?",
+        "positions": [
+          "Destekleyenler onun savaş suçu işlemeyen, cesur ve yetenekli bir asker olduğunu, Hitler'in Almanya'yı felakete sürüklediğini sonunda gördüğünü ve rejim tarafından öldürüldüğünü söyler; savunma bakanlığı 2017'de kışlaların onun adını korumasına karar verdi.",
+          "Tarihçi Wolfram Wette gibi eleştirmenler ise onun Hitler'in fetih savaşına sadakatle hizmet ettiğini ve diktatörün gözdesi olmanın nimetlerinden yararlandığını, direnişe katıldığına dair açık bir kanıt bulunmadığını ve onu onurlandırmanın “temiz Wehrmacht” efsanesini yaşattığını söyler."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Peter Lieb",
+        "work": "‘Erwin Rommel. Widerstandskämpfer oder Nationalsozialist?’ (Vierteljahrshefte für Zeitgeschichte, 2013)",
+        "point": "Rommel ne 20 Temmuz komplocuları anlamında bir direniş savaşçısıydı ne de inanmış bir Nasyonal Sosyalist. Führer kültünü ve “halk topluluğu” fikrini paylaşıyordu, ama Yahudi düşmanı değildi ve savaş suçu işlemedi; onu her okurun kendisinin yargılaması gereken karmaşık bir figür olarak görmek en doğrusudur."
+      },
+      {
+        "historian": "Ralf Georg Reuth",
+        "work": "Rommel. Das Ende einer Legende (2004; İngilizcesi: Rommel: The End of a Legend, 2005)",
+        "point": "Rommel'in ünü büyük ölçüde onun da memnuniyetle karşıladığı Goebbels propagandasının eseriydi; direnişteki rolü ise savaştan sonra, başta Hans Speidel olmak üzere başkaları tarafından kurgulandı."
+      },
+      {
+        "historian": "Maurice Philip Remy",
+        "work": "Mythos Rommel (2002)",
+        "point": "Eski kurmay subaylarla ve muhaliflerle yapılan söyleşilere dayanan Remy'ye göre Rommel büyük olasılıkla darbe planları hakkında bilgilendirilmişti ve Hitler'i öldürme planını biliyordu; Temmuz 1944'te Batı cephesini kendi başına açmayı da düşünmüştü. Ancak yaralandığı için bu sınav hiç gerçekleşmedi."
+      },
+      {
+        "historian": "Patrick Major",
+        "work": "‘Our Friend Rommel’: The Wehrmacht as ‘Worthy Enemy’ in Postwar British Popular Culture (German History, 2008)",
+        "point": "Efsanenin merkezinde İngilizler vardı: Kitaplar ve özellikle The Desert Fox (1951) filmi Rommel'i “iyi Alman”a dönüştürdü ve Alman ordusunu İngiliz kamuoyu için kabul edilebilir kıldı."
+      },
+      {
+        "historian": "Martin van Creveld",
+        "work": "Supplying War: Logistics from Wallenstein to Patton (1977)",
+        "point": "Kuzey Afrika'daki asıl sınır denizde batırılan gemiler değil, limanlarla cephe arasındaki mesafeydi; Rommel defalarca ikmal sisteminin taşıyabileceğinden daha ileriye gitti."
+      }
+    ],
+    "legacy": [
+      "İkinci Dünya Savaşı askerleri arasında Rommel kadar tanınan pek az kişi vardır. İngiltere'de ve ABD'de “Çöl Tilkisi” popüler askerî tarihin bir kahramanı olmayı sürdürüyor; cesareti, hızı ve kişisel yürekliliği ile, savaşın ölçülerine göre büyük ölçüde kurallar içinde yürütülmüş bir sefer nedeniyle hayranlık topluyor. Piyade taktikleri üzerine yazdığı kitap bir askerî ders kitabı hâline geldi.",
+      "Almanya'da hatırası bölünmüş durumda. Pek çokları için o, suç işlemeyen, Hitler'in Almanya'yı felakete sürüklediğini sonunda gören ve rejim tarafından öldürülen namuslu bir profesyonel olmayı sürdürüyor. Eleştirmenlerine göre ise Hitler'in gözde generaliydi: Rejim kazanırken ona sadakatle hizmet eden, ünü Goebbels'in propagandasıyla inşa edilen ve Hitler'e ancak savaş kaybedildiğinde sırt çeviren bir kariyer subayı. Onun adını taşıyan kışlalar, sokaklar ve anıtlar üzerine tartışmalar sürüyor.",
+      "Kuzey Afrika'da ise hatıra yine farklıdır. Çöl savaşı Libyalıların ve Mısırlıların topraklarında yapıldı; iki ordunun El Alameyn çevresinde bıraktığı mayın tarlaları 1945'ten bu yana pek çok insanı öldürdü ve sakat bıraktı. Hafıza ile tarih en çok direniş konusunda birbirinden ayrılır: Belgeler, Hitler'in liderliğine inancını yitirmiş ve Batı'daki savaşın bitmesini isteyen bir adamı gösterir; Hitler'in hayatına kastetmiş bir komplocuyu değil."
+    ],
+    "didYouKnow": [
+      "Müttefikler 6 Haziran 1944'te Normandiya'ya çıktığında Rommel, karısı Lucie'nin doğum günü için Almanya'daki evindeydi.",
+      "Dul eşi Lucie ile eski kurmay başkanı Fritz Bayerlein'ın derlediği savaş notlarının Almanca baskısı 1950'de Krieg ohne Hass (“Nefretsiz Savaş”) adıyla yayımlandı.",
+      "Oğlu Manfred Rommel saygın bir politikacı oldu: 1974'ten 1996'ya kadar Stuttgart belediye başkanlığı yaptı.",
+      "Churchill, çöl savaşının ortasında, Ocak 1942'de Avam Kamarası'nda Rommel'e “büyük bir general” demekten pişmanlık duymadığını sonradan yazdı."
+    ]
+  }
+}

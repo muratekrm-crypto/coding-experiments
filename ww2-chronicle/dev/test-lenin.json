@@ -1,0 +1,62 @@
+{
+ "id": "prologue",
+ "title": {
+  "en": "Test",
+  "tr": "Test"
+ },
+ "scenes": [
+  {
+   "kit": "map",
+   "params": {
+    "region": "europe"
+   },
+   "caption": {
+    "en": "EUROPE",
+    "tr": "AVRUPA"
+   },
+   "characters": [],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Placeholder.",
+     "tr": "Yer tutucu."
+    }
+   ]
+  },
+  {
+   "kit": "portrait",
+   "params": {
+    "light": "window",
+    "background": "window"
+   },
+   "caption": {
+    "en": "GORKI, NEAR MOSCOW · DECEMBER 1922 – JANUARY 1923",
+    "tr": "GORKİ, MOSKOVA YAKINLARI · ARALIK 1922 – OCAK 1923"
+   },
+   "characters": [
+    "lenin"
+   ],
+   "lines": [
+    {
+     "speaker": "lenin",
+     "type": "document",
+     "en": "Comrade Stalin, having become Secretary-General, has unlimited authority concentrated in his hands…",
+     "tr": "Yoldaş Stalin, Genel Sekreter olunca elinde sınırsız bir yetki topladı…"
+    },
+    {
+     "speaker": "lenin",
+     "type": "document",
+     "en": "Stalin is too rude…",
+     "tr": "Stalin fazla kaba…"
+    },
+    {
+     "speaker": "narrator",
+     "type": "narration",
+     "en": "Placeholder narration.",
+     "tr": "Yer tutucu anlatım."
+    }
+   ]
+  }
+ ]
+}

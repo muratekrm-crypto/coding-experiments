@@ -1,0 +1,810 @@
+{
+  "id": "truman",
+  "featured": false,
+  "camp": "allies",
+  "born": "1884-05-08",
+  "died": "1972-12-26",
+  "months": [
+    "1941-03",
+    "1944-07",
+    "1944-11",
+    "1945-01",
+    "1945-04",
+    "1945-05",
+    "1945-06",
+    "1945-07",
+    "1945-08",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "truman-01",
+      "type": "book",
+      "author": "David McCullough",
+      "title": "Truman",
+      "publisher": "Simon & Schuster",
+      "year": "1992",
+      "url": "",
+      "note": "Pulitzer Prize-winning life; Missouri years, Battery D, the Pendergast years, the presidency.",
+      "checked": false
+    },
+    {
+      "id": "truman-02",
+      "type": "book",
+      "author": "Alonzo L. Hamby",
+      "title": "Man of the People: A Life of Harry S. Truman",
+      "publisher": "Oxford University Press",
+      "year": "1995",
+      "url": "",
+      "note": "Scholarly biography; Truman's background, politics and presidency.",
+      "checked": false
+    },
+    {
+      "id": "truman-03",
+      "type": "article",
+      "author": "U.S. National Archives",
+      "title": "Abrupt Transition (Prologue magazine, Winter 2000)",
+      "publisher": "U.S. National Archives and Records Administration",
+      "year": "2000",
+      "url": "https://www.archives.gov/publications/prologue/2000/winter/abrupt-transition",
+      "note": "Truman's first full day as President, 13 April 1945, and his remarks to reporters at the Capitol.",
+      "checked": true
+    },
+    {
+      "id": "truman-04",
+      "type": "document",
+      "author": "Harry S. Truman",
+      "title": "Diary entry, 25 July 1945 (Potsdam)",
+      "publisher": "U.S. National Archives, DocsTeach",
+      "year": "1945",
+      "url": "https://docsteach.org/document/diary-note-truman-7-25-1945/",
+      "note": "'We have discovered the most terrible bomb in the history of the world'; the bomb to be used so that 'military objectives and soldiers and sailors are the target and not women and children'.",
+      "checked": true
+    },
+    {
+      "id": "truman-05",
+      "type": "document",
+      "author": "National Security Archive",
+      "title": "Truman's Potsdam Diary (Document 47, The Atomic Bomb and the End of World War II)",
+      "publisher": "National Security Archive, George Washington University",
+      "year": "2020",
+      "url": "https://nsarchive.gwu.edu/document/28466-document-47-trumans-potsdam-diary",
+      "note": "Transcription and commentary on the diary entries of July 1945.",
+      "checked": true
+    },
+    {
+      "id": "truman-06",
+      "type": "document",
+      "author": "Harry S. Truman",
+      "title": "Statement by the President Announcing the Use of the A-Bomb at Hiroshima, 6 August 1945",
+      "publisher": "Harry S. Truman Presidential Library, Public Papers",
+      "year": "1945",
+      "url": "https://www.trumanlibrary.gov/library/public-papers/93/statement-president-announcing-use-bomb-hiroshima",
+      "note": "Contains the 'rain of ruin from the air' warning; the same text is at the American Presidency Project (presidency.ucsb.edu).",
+      "checked": true
+    },
+    {
+      "id": "truman-07",
+      "type": "article",
+      "author": "U.S. National Archives",
+      "title": "'Release When Ready' (Prologue magazine, Summer 2005)",
+      "publisher": "U.S. National Archives and Records Administration",
+      "year": "2005",
+      "url": "https://www.archives.gov/publications/prologue/2005/summer/truman-atomic-bomb-telegram",
+      "note": "Truman's handwritten approval at Potsdam for the release of the Hiroshima statement, which authorised the announcement, not the use of the bomb.",
+      "checked": true
+    },
+    {
+      "id": "truman-08",
+      "type": "speech",
+      "author": "Harry S. Truman",
+      "title": "Truman Doctrine (1947): Address to a joint session of Congress, 12 March 1947",
+      "publisher": "U.S. National Archives, Milestone Documents",
+      "year": "1947",
+      "url": "https://www.archives.gov/milestone-documents/truman-doctrine",
+      "note": "Request for $400 million in aid for Greece and Turkey; 'it must be the policy of the United States to support free peoples…'.",
+      "checked": true
+    },
+    {
+      "id": "truman-09",
+      "type": "web",
+      "author": "Office of the Historian, U.S. Department of State",
+      "title": "The Truman Doctrine, 1947",
+      "publisher": "Office of the Historian (Milestones)",
+      "year": "",
+      "url": "https://history.state.gov/milestones/1945-1952/truman-doctrine",
+      "note": "British withdrawal of aid to Greece and Turkey; Soviet pressure on the Straits; the aid request.",
+      "checked": true
+    },
+    {
+      "id": "truman-10",
+      "type": "document",
+      "author": "Harry S. Truman",
+      "title": "Statement by the President Upon Signing Bill Endorsing the Truman Doctrine, 22 May 1947",
+      "publisher": "Harry S. Truman Presidential Library, Public Papers",
+      "year": "1947",
+      "url": "https://www.trumanlibrary.gov/library/public-papers/100/statement-president-upon-signing-bill-endorsing-truman-doctrine",
+      "note": "Signing of the Greek-Turkish aid act (Public Law 75, 80th Congress).",
+      "checked": true
+    },
+    {
+      "id": "truman-11",
+      "type": "web",
+      "author": "Harry S. Truman Presidential Library",
+      "title": "Use of the Period After the 'S' in Harry S. Truman's Name",
+      "publisher": "Harry S. Truman Presidential Library",
+      "year": "",
+      "url": "https://www.trumanlibrary.gov/education/trivia/use-of-period-after-s-truman-name",
+      "note": "The 'S' honours both grandfathers and stands for no name; Truman's remark of 1962 about the full stop.",
+      "checked": true
+    },
+    {
+      "id": "truman-12",
+      "type": "web",
+      "author": "Radiation Effects Research Foundation",
+      "title": "Presentation on the atomic-bomb survivors: estimated deaths in Hiroshima and Nagasaki before 1946",
+      "publisher": "National Academies of Sciences, Engineering, and Medicine",
+      "year": "",
+      "url": "https://www.nationalacademies.org/cdn/materials/9fba0983-bb82-4f48-9086-8eb5c39c1c77",
+      "note": "Estimated deaths before 1946: Hiroshima 90,000–140,000; Nagasaki 60,000–80,000.",
+      "checked": true
+    },
+    {
+      "id": "truman-13",
+      "type": "memoir",
+      "author": "Harry S. Truman",
+      "title": "Memoirs, Volume One: Year of Decisions",
+      "publisher": "Doubleday",
+      "year": "1955",
+      "url": "",
+      "note": "Truman's account of 1945, including the claim that an invasion might have cost half a million American lives.",
+      "checked": false
+    },
+    {
+      "id": "truman-14",
+      "type": "book",
+      "author": "Gar Alperovitz",
+      "title": "The Decision to Use the Atomic Bomb and the Architecture of an American Myth",
+      "publisher": "Alfred A. Knopf",
+      "year": "1995",
+      "url": "",
+      "note": "The main revisionist case; builds on his Atomic Diplomacy: Hiroshima and Potsdam (1965).",
+      "checked": false
+    },
+    {
+      "id": "truman-15",
+      "type": "book",
+      "author": "Richard B. Frank",
+      "title": "Downfall: The End of the Imperial Japanese Empire",
+      "publisher": "Random House",
+      "year": "1999",
+      "url": "",
+      "note": "Decoded Japanese radio traffic, the Kyushu build-up and the case for the traditional view.",
+      "checked": false
+    },
+    {
+      "id": "truman-16",
+      "type": "book",
+      "author": "Robert James Maddox",
+      "title": "Weapons for Victory: The Hiroshima Decision Fifty Years Later",
+      "publisher": "University of Missouri Press",
+      "year": "1995",
+      "url": "",
+      "note": "Defence of the decision against the revisionist critique.",
+      "checked": false
+    },
+    {
+      "id": "truman-17",
+      "type": "book",
+      "author": "J. Samuel Walker",
+      "title": "Prompt and Utter Destruction: Truman and the Use of Atomic Bombs against Japan",
+      "publisher": "University of North Carolina Press",
+      "year": "1997",
+      "url": "",
+      "note": "Balanced short account; revised editions 2004 and 2016.",
+      "checked": false
+    },
+    {
+      "id": "truman-18",
+      "type": "book",
+      "author": "Tsuyoshi Hasegawa",
+      "title": "Racing the Enemy: Stalin, Truman, and the Surrender of Japan",
+      "publisher": "Belknap Press of Harvard University Press",
+      "year": "2005",
+      "url": "",
+      "note": "Argues that the Soviet entry into the war weighed at least as heavily as the bombs in Tokyo's decision.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Harry S. Truman",
+    "fullName": "Harry S. Truman",
+    "role": "33rd President of the United States, 1945–1953",
+    "nation": "United States",
+    "bornPlace": "Lamar, Missouri, United States",
+    "diedPlace": "Kansas City, Missouri, United States",
+    "deathNote": "",
+    "summary": "Harry S. Truman was a Missouri farmer, a First World War artillery captain and a county politician backed by a party machine, who became a respected senator and then, after only 82 days as Vice President, President of the United States on Roosevelt's death in April 1945. Within four months he saw Germany surrender, met Stalin and Churchill at Potsdam, approved the use of atomic bombs on Hiroshima and Nagasaki and accepted Japan's surrender. He went on to shape the early Cold War: the Truman Doctrine of 1947, which brought American aid to Greece and Turkey, the Marshall Plan, the Berlin airlift, NATO and the war in Korea. His decision to use the atomic bomb remains one of the most debated choices in modern history.",
+    "facts": [
+      [
+        "Office",
+        "33rd President of the United States, 12 April 1945 – 20 January 1953"
+      ],
+      [
+        "Earlier offices",
+        "Vice President (January–April 1945); US Senator for Missouri, 1935–1945; presiding judge of Jackson County, 1927–1935"
+      ],
+      [
+        "Party",
+        "Democratic"
+      ],
+      [
+        "Military service",
+        "Captain, commanding Battery D, 129th Field Artillery, in France, 1918"
+      ],
+      [
+        "Married",
+        "Elizabeth Virginia (Bess) Wallace, 1919; one daughter, Margaret (born 1924)"
+      ],
+      [
+        "Education",
+        "High school in Independence; evening classes at the Kansas City School of Law, 1923–1925; no university degree"
+      ],
+      [
+        "Buried",
+        "Truman Library, Independence, Missouri"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A farm boy from Missouri",
+        "paragraphs": [
+          "Harry S. Truman was born on 8 May 1884 in Lamar, a small town in south-western Missouri, the eldest child of John Truman, a farmer and mule trader, and Martha Ellen Young. The 'S' in his name did not stand for anything: his parents chose the single letter to honour both his grandfathers, Anderson Shipp Truman and Solomon Young. In 1890 the family settled in Independence, near Kansas City. Thick glasses corrected his poor eyesight but kept him out of rough games, so he read instead: history above all, and the lives of great generals and statesmen.",
+          "There was no money for college, and his eyesight ruled out West Point. After high school he worked as a timekeeper for a railway construction gang and then as a bank clerk in Kansas City, and from 1906 he spent eleven years running the family farm at Grandview. In 1905 he joined the Missouri National Guard. He also began a long courtship of Bess Wallace, whom he had first met at Sunday school when he was six; her socially ambitious mother never thought a farmer good enough for her daughter."
+        ]
+      },
+      {
+        "heading": "Captain Harry",
+        "paragraphs": [
+          "When the United States entered the First World War in April 1917, Truman, at 33, could have stayed on the farm. Instead he rejoined the Guard, and his fellow soldiers elected him a lieutenant in what became the 129th Field Artillery. In France, in July 1918, he was given command of the regiment's Battery D, a rowdy unit of mostly Irish-American Catholics from Kansas City that had already worn out several commanders.",
+          "He won the men over by being fair, firm and calm. His battery fought in the Vosges mountains and then in the great Meuse-Argonne offensive in the autumn of 1918, and did its job well under fire. The war gave Truman the confidence that he could lead men, and a circle of loyal comrades who later became voters, friends and political allies."
+        ]
+      },
+      {
+        "heading": "The shop and the machine",
+        "paragraphs": [
+          "Back home, Truman married Bess Wallace on 28 June 1919 and opened a men's clothing shop in Kansas City with an army friend, Eddie Jacobson. Truman & Jacobson did well at first but collapsed in the sharp post-war slump of 1921–22. Truman refused to declare bankruptcy and spent years paying off the debts. At 38 he seemed a failure. His only child, Margaret, was born in 1924.",
+          "Politics rescued him. Kansas City and the surrounding Jackson County were run by the Democratic 'machine' of Tom Pendergast, a political boss who traded jobs, contracts and favours for votes and whose men were not above stuffing ballot boxes. The Pendergasts knew Truman through Jim Pendergast, the boss's nephew, who had served with him in France. In 1922 they backed him for 'judge' of the county court, which in Missouri was an administrative post, not a court of law. He lost re-election in 1924, but in 1926 he won the senior post of presiding judge and held it for eight years.",
+          "Truman built good roads and a fine new courthouse and kept the machine's contractors away from his own projects, while depending on one of the most corrupt political organisations in America and keeping silent about its vote fraud. In private notes from these years he admitted his unease at the bargain. That mixture of personal honesty and political loyalty marked his whole career."
+        ]
+      },
+      {
+        "heading": "The senator and the Truman Committee",
+        "paragraphs": [
+          "In 1934 Pendergast needed a candidate for the US Senate, and after others declined he chose Truman, who won easily. In Washington some dismissed him as 'the senator from Pendergast'. He voted loyally for Roosevelt's New Deal and worked hard on transport laws, but he had little influence. In 1939 Pendergast went to prison for income-tax evasion, and in 1940 Truman only just survived a primary election against Missouri's governor, winning by about 8,000 votes.",
+          "His second term made his name. As America rearmed in 1940–41, Truman heard stories of waste in the building of army camps. He drove thousands of miles to see for himself and then persuaded the Senate, on 1 March 1941, to set up a Special Committee to Investigate the National Defense Program, with himself as chairman. The 'Truman Committee' held hundreds of hearings on wasteful contracts, faulty aircraft engines, poor steel and profiteering. It worked steadily, avoided cheap attacks on the administration and is credited with saving the country very large sums; estimates run into billions of dollars.",
+          "The committee came close to stumbling on the Manhattan Project, the secret programme to build an atomic bomb. When his investigators began asking about huge, unexplained spending at secret sites, Secretary of War Henry Stimson asked him in 1943 to stop, and Truman agreed. By then he was one of the most respected men in Congress."
+        ]
+      },
+      {
+        "heading": "Eighty-two days",
+        "paragraphs": [
+          "In 1944 Roosevelt ran for a fourth term. Party leaders, worried about his health and about the left-wing views of Vice President Henry Wallace, pressed him to take another running mate, and Truman, a loyal New Dealer from a border state with few enemies, was the compromise. On 21 July 1944 the party convention in Chicago nominated him on the second ballot, and in November Roosevelt and Truman won the election.",
+          "Truman was sworn in as Vice President on 20 January 1945. In the 82 days that followed he rarely saw Roosevelt alone, was told nothing about the atomic bomb and had no part in the Yalta Conference. On the afternoon of 12 April he was called to the White House, where Eleanor Roosevelt told him that the President had died at Warm Springs, Georgia. At 7:09 that evening, in the Cabinet Room, Chief Justice Harlan Stone swore him in as the 33rd President. He was 60 years old.",
+          "The next day he told reporters at the Capitol that he felt as though the moon, the stars and all the planets had fallen on him. Many Americans doubted that this plain-spoken man from Missouri could fill Roosevelt's place. On his first evening in office Stimson mentioned a vast secret project to build a new explosive; on 25 April Stimson and General Leslie Groves gave him the full story of the atomic bomb."
+        ]
+      },
+      {
+        "heading": "Victory in Europe and Potsdam",
+        "paragraphs": [
+          "Truman kept Roosevelt's cabinet and policies at first, but he was quicker to distrust the Soviet Union. On 23 April he bluntly told the Soviet Foreign Minister, Vyacheslav Molotov, that Moscow must keep its Yalta promises on Poland. On 8 May, his 61st birthday, he announced Germany's surrender. On 26 June he spoke at the closing session of the San Francisco Conference, where fifty nations had signed the Charter of the United Nations, an organisation Truman strongly supported.",
+          "In July he sailed to Europe for the Potsdam Conference (17 July–2 August) with Stalin and Churchill, who was replaced midway by Clement Attlee after the British election. The leaders agreed on the occupation of Germany and on reparations. They placed the German lands east of the Oder and Neisse rivers under Polish administration and approved the removal of German populations from Poland, Czechoslovakia and Hungary, which turned into the often brutal expulsion of millions of people. Their protocol also recorded that the 1936 Montreux Convention on the Turkish Straits should be revised through direct talks with Turkey, an early sign of the pressure Moscow was putting on Ankara.",
+          "On 16 July, the day before the conference opened, the first atomic bomb was tested in the New Mexico desert. Truman's diary shows awe and unease. On 25 July he wrote that 'we have discovered the most terrible bomb in the history of the world', and that he had told Stimson to use it against military targets 'and not women and children'. The day before, he had casually told Stalin that the United States had a new weapon of unusual destructive force; Stalin, whose spies had long reported on the project, showed little surprise. On 26 July the United States, Britain and China issued the Potsdam Declaration, calling on Japan to surrender unconditionally or face 'prompt and utter destruction'. It did not mention the bomb, and it made no promise that the Emperor could keep his throne."
+        ]
+      },
+      {
+        "heading": "Hiroshima, Nagasaki and the surrender of Japan",
+        "paragraphs": [
+          "As the historian J. Samuel Walker and others have pointed out, there was never a meeting at which Truman and his advisers debated whether to use the bomb. The decision grew out of an assumption shared by Roosevelt, the generals and the scientists who ran the project: a weapon built at enormous cost during a war would be used. On 25 July a directive approved by Stimson and General George Marshall at Potsdam ordered the Army Air Forces to drop the first bomb after about 3 August on one of four cities: Hiroshima, Kokura, Niigata or Nagasaki. Truman let it stand. Kyoto, the old imperial capital, had been removed from the list at Stimson's insistence.",
+          "On 6 August the B-29 bomber Enola Gay dropped a uranium bomb on Hiroshima. Some 70,000–80,000 people were killed at once, and by the end of 1945 the toll had reached an estimated 90,000–140,000, most of them civilians, many killed by burns and radiation sickness. A White House statement, released while Truman was at sea returning from Potsdam, warned Japan's leaders that if they did not accept the Allied terms they could expect 'a rain of ruin from the air'. On 8 August the Soviet Union declared war on Japan, and early the next morning its armies invaded Manchuria. On 9 August a plutonium bomb struck Nagasaki, killing about 40,000 people at once and an estimated 60,000–80,000 by the end of the year. Among the dead in both cities were thousands of Koreans, many of them forced labourers, and a small number of Allied prisoners of war.",
+          "Truman was shaken by the reports. On 10 August, after Japan offered to surrender on condition that the Emperor's position was preserved, he ordered that no further atomic bomb be used without his express authority; according to the diary of his Commerce Secretary, Henry Wallace, he said that the thought of wiping out another 100,000 people was too horrible. The American reply neither accepted nor rejected the Japanese condition: it stated that the Emperor's authority would be subject to the Allied Supreme Commander. On 14 August Japan accepted; that evening Truman announced the news at the White House while crowds celebrated outside. The formal surrender was signed on 2 September in Tokyo Bay aboard the battleship USS Missouri, named after his home state.",
+          "Truman always insisted that he had no regrets and that the bombs had spared the huge losses an invasion of Japan would have caused; in his memoirs he wrote that Marshall had spoken of half a million American lives. Historians have shown that such figures were inflated after the war. The planners' estimates in mid-1945 were much lower, although they rose as code-breakers revealed how strongly Japan was reinforcing Kyushu, the island where the first landings were planned for November. Whether the bombs were necessary, and whether other paths could have ended the war as quickly, remains the most debated question of his presidency."
+        ]
+      },
+      {
+        "heading": "The Truman Doctrine and the Cold War",
+        "paragraphs": [
+          "Within months the wartime alliance with the Soviet Union broke down over Poland, Germany, Iran and Turkey. In June 1945 Molotov had told the Turkish ambassador that a new treaty would require Soviet bases on the Straits and the return of the eastern provinces of Kars and Ardahan. Truman came to see such demands as part of a pattern of expansion. In April 1946 the USS Missouri sailed to Istanbul, bringing home the body of Turkey's ambassador in Washington, Münir Ertegün, as a visible sign of American support. In August 1946, when a Soviet note demanded joint Soviet–Turkish defence of the Straits, Washington backed Ankara's refusal and strengthened its naval forces in the Mediterranean.",
+          "In February 1947 Britain told Washington that it could no longer afford to support Greece, whose government was fighting a communist insurgency, or Turkey. On 12 March Truman asked a joint session of Congress for $400 million in aid for both countries and declared that the United States must 'support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures'. The Truman Doctrine became the founding statement of 'containment': resisting the spread of Soviet power without going to war. Congress agreed, and on 22 May Truman signed the aid law. Greece received $300 million; Turkey's $100 million went almost entirely on weapons, equipment and training, and the aid agreement with Turkey was signed in Ankara on 12 July 1947. For Turkey it was the beginning of a close alliance with the United States.",
+          "The Marshall Plan followed: between 1948 and 1952 the United States provided about $13 billion to rebuild the economies of Western Europe, Turkey's included. When the Soviet Union blockaded the western sectors of Berlin in June 1948, Truman refused either to abandon the city or to force a way through by land and ordered an airlift, which supplied some two million people by air until Stalin lifted the blockade in May 1949. In April 1949 twelve nations signed the North Atlantic Treaty in Washington, founding NATO. Turkey and Greece joined in February 1952, after Turkish soldiers had fought alongside the Americans in Korea.",
+          "At home Truman's record was mixed. In 1947 he ordered loyalty checks on all federal employees, a programme that ruined careers on thin evidence and helped prepare the ground for the anti-communist witch-hunts of Senator Joseph McCarthy, whom Truman opposed. He was also the first president to send Congress a special message on civil rights, and in July 1948 he ordered the desegregation of the armed forces. That November, written off by almost every newspaper and pollster, he defeated the Republican Thomas Dewey in one of the greatest upsets in American political history."
+        ]
+      },
+      {
+        "heading": "Korea and the last years",
+        "paragraphs": [
+          "On 25 June 1950 North Korea invaded the South. Truman decided at once to fight, without asking Congress to declare war. Under a United Nations mandate, American forces led a coalition in which sixteen nations sent combat troops, among them a Turkish brigade. When General Douglas MacArthur publicly challenged his policy of keeping the war limited, Truman dismissed him on 11 April 1951, upholding the principle that military commanders answer to the elected government. The decision was deeply unpopular at the time but is now widely regarded as right. The war dragged on in stalemate until an armistice in July 1953, after Truman had left office.",
+          "The bomb shaped the rest of his presidency. After the first Soviet atomic test in August 1949, he ordered in January 1950 the development of the far more powerful hydrogen bomb. Yet he insisted on civilian control of nuclear weapons and did not use them in Korea, although a careless answer at a press conference in November 1950 suggested that their use was under consideration and alarmed America's allies. By 1952 the war, rising prices and scandals among officials of his administration had made him one of the most unpopular presidents of modern times, and he did not stand again.",
+          "Truman left the White House in January 1953 and went home to Independence by train. Former presidents then received no pension; he lived at first on a small army pension and later on the income from his memoirs. He helped to build his presidential library, opened in 1957, and lived to see his reputation recover. He died in Kansas City on 26 December 1972, aged 88, and is buried in the courtyard of the Truman Library."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1941-03-01",
+        "month": "1941-03",
+        "text": "The Senate sets up the Special Committee to Investigate the National Defense Program, chaired by Truman; the 'Truman Committee' goes on to expose waste and fraud in war production."
+      },
+      {
+        "date": "1944-07-21",
+        "month": "1944-07",
+        "text": "The Democratic convention in Chicago nominates Truman for Vice President on the second ballot, in place of Henry Wallace."
+      },
+      {
+        "date": "1945-01-20",
+        "month": "1945-01",
+        "text": "Sworn in as Vice President at the start of Roosevelt's fourth term."
+      },
+      {
+        "date": "1945-04-12",
+        "month": "1945-04",
+        "text": "Roosevelt dies at Warm Springs; at 7:09 p.m. Truman is sworn in as the 33rd President in the White House Cabinet Room."
+      },
+      {
+        "date": "1945-05-08",
+        "month": "1945-05",
+        "text": "On his 61st birthday Truman announces Germany's surrender by radio."
+      },
+      {
+        "date": "1945-06-26",
+        "month": "1945-06",
+        "text": "Fifty nations sign the United Nations Charter in San Francisco; Truman addresses the closing session."
+      },
+      {
+        "date": "1945-07-17",
+        "month": "1945-07",
+        "text": "The Potsdam Conference opens; a day after the first atomic test in New Mexico, Truman meets Stalin for the first time."
+      },
+      {
+        "date": "1945-07-26",
+        "month": "1945-07",
+        "text": "The United States, Britain and China issue the Potsdam Declaration, calling on Japan to surrender unconditionally or face 'prompt and utter destruction'."
+      },
+      {
+        "date": "1945-08-06",
+        "month": "1945-08",
+        "text": "An atomic bomb destroys Hiroshima; the White House releases Truman's statement announcing the new weapon."
+      },
+      {
+        "date": "1945-08-10",
+        "month": "1945-08",
+        "text": "After the bombing of Nagasaki on 9 August and Japan's conditional offer to surrender, Truman orders that no further atomic bomb be used without his express authority."
+      },
+      {
+        "date": "1945-08-14",
+        "month": "1945-08",
+        "text": "Truman announces that Japan has accepted the Potsdam Declaration."
+      },
+      {
+        "date": "1945-09-01",
+        "month": "1945-09",
+        "text": "After the surrender is signed aboard USS Missouri (already 2 September in Tokyo), Truman broadcasts to the nation and proclaims V-J Day."
+      },
+      {
+        "date": "1947-03-12",
+        "month": "epilogue",
+        "text": "In the speech that becomes known as the Truman Doctrine, he asks Congress for $400 million in aid for Greece and Turkey."
+      },
+      {
+        "date": "1949-04-04",
+        "month": "epilogue",
+        "text": "The North Atlantic Treaty is signed in Washington, founding NATO."
+      },
+      {
+        "date": "1950-06-27",
+        "month": "epilogue",
+        "text": "Two days after North Korea invades the South, Truman orders American air and naval forces to support South Korea."
+      },
+      {
+        "date": "1952-02-18",
+        "month": "epilogue",
+        "text": "Turkey and Greece join NATO."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Boys, if you ever pray, pray for me now. I don't know whether you fellows ever had a load of hay fall on you, but when they told me yesterday what had happened, I felt like the moon, the stars, and all the planets had fallen on me.",
+        "original": "",
+        "date": "1945-04-13",
+        "context": "To reporters at the Capitol on his first full day as President, after lunch with friends from the Senate.",
+        "sourceIds": [
+          "truman-03",
+          "truman-01"
+        ]
+      },
+      {
+        "text": "We have discovered the most terrible bomb in the history of the world. … I have told the Sec. of War, Mr. Stimson, to use it so that military objectives and soldiers and sailors are the target and not women and children.",
+        "original": "",
+        "date": "1945-07-25",
+        "context": "Private diary, written at Potsdam after reading the full report on the first atomic test. Hiroshima, the first target, was a city of some 300,000 people.",
+        "sourceIds": [
+          "truman-04",
+          "truman-05"
+        ]
+      },
+      {
+        "text": "If they do not now accept our terms they may expect a rain of ruin from the air, the like of which has never been seen on this earth.",
+        "original": "",
+        "date": "1945-08-06",
+        "context": "White House statement announcing the bombing of Hiroshima, released in Washington while Truman was at sea returning from Potsdam.",
+        "sourceIds": [
+          "truman-06",
+          "truman-07"
+        ]
+      },
+      {
+        "text": "I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.",
+        "original": "",
+        "date": "1947-03-12",
+        "context": "Address to a joint session of Congress asking for $400 million in aid for Greece and Turkey: the Truman Doctrine.",
+        "sourceIds": [
+          "truman-08",
+          "truman-09"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was it necessary to drop the atomic bombs on Hiroshima and Nagasaki?",
+        "positions": [
+          "The traditional view, first set out by Henry Stimson in 1947 and defended by historians such as Robert James Maddox (Weapons for Victory, 1995) and Richard B. Frank (Downfall, 1999): Japan's military leaders were not ready to surrender on any terms the Allies could accept, and decoded Japanese messages showed them massing troops on Kyushu to make an invasion as bloody as possible. The bombs, together with the Soviet entry into the war, ended the fighting quickly and saved more lives than they took, Japanese and Asian as well as American; Frank stresses that every further month of war meant many thousands of deaths in occupied China and South-East Asia.",
+          "The revisionist view, led by Gar Alperovitz (Atomic Diplomacy, 1965; The Decision to Use the Atomic Bomb, 1995): American leaders knew from intercepted cables that Tokyo was seeking a way out through Soviet mediation; promising that the Emperor could stay, or waiting for the Soviet declaration of war, might well have ended the war without the bombs or an invasion; and impressing the Soviet Union weighed heavily in the decision. Critics reply that the evidence for the 'atomic diplomacy' motive is thin and that Japan's leaders were still divided after both bombs.",
+          "A middle position, set out by J. Samuel Walker (Prompt and Utter Destruction, 1997) and Barton Bernstein: Truman never faced a stark choice between the bomb and an invasion costing half a million American lives, a figure that was a post-war myth. He used the bomb above all to end the war as soon as possible and save American lives, and saw an advantage over Moscow as a welcome bonus; alternatives were never seriously weighed. Tsuyoshi Hasegawa (Racing the Enemy, 2005) adds that the Soviet declaration of war shocked Tokyo at least as much as the bombs."
+        ]
+      },
+      {
+        "question": "Did Truman's hard line help to cause the Cold War?",
+        "positions": [
+          "Orthodox historians of the 1950s and early 1960s, like Truman himself, saw his policies as a necessary answer to Soviet expansion in Eastern Europe, Iran and Turkey: without American aid, Greece might have fallen to the communists and Turkey might have been forced to accept Soviet bases on the Straits.",
+          "Revisionists from the 1960s, such as William Appleman Williams and Gar Alperovitz, argued that Truman's abrupt break with Roosevelt's approach, his 'atomic diplomacy' and America's economic ambitions alarmed Stalin and helped to divide the world; they also noted that the sweeping language of the Truman Doctrine was later used to justify interventions in very different places.",
+          "Post-revisionists such as John Lewis Gaddis and Melvyn Leffler (A Preponderance of Power, 1992) described a spiral of mutual fear in which American planners sought overwhelming security. After the Soviet archives opened in the 1990s, many historians, Gaddis among them, put more weight on Stalin's ambitions. Studies of Turkey, such as Bruce Kuniholm's The Origins of the Cold War in the Near East (1980), show that Soviet demands on Kars, Ardahan and the Straits were real and pushed Ankara towards Washington."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David McCullough",
+        "work": "Truman (1992)",
+        "point": "A Pulitzer Prize-winning and warmly admiring portrait of an ordinary man of character who rose to extraordinary responsibilities. McCullough is strongest on Truman's family, his Missouri roots and his first year in office, and gentler on the Pendergast years and the loyalty programme."
+      },
+      {
+        "historian": "Alonzo L. Hamby",
+        "work": "Man of the People: A Life of Harry S. Truman (1995)",
+        "point": "A more analytical scholarly life. Hamby traces Truman's insecurities and his roots in the small-town culture of the Missouri borderlands, and presents him as a New Deal liberal and firm anti-communist: a capable but often impulsive president whose foreign policy achievements outweighed his failures at home."
+      },
+      {
+        "historian": "Gar Alperovitz",
+        "work": "The Decision to Use the Atomic Bomb and the Architecture of an American Myth (1995)",
+        "point": "The leading critic of the decision. Building on his Atomic Diplomacy (1965), he argues that Japan was close to surrender, that Truman and Secretary of State James Byrnes knew alternatives existed, and that the wish to impress the Soviet Union weighed heavily."
+      },
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Using decoded Japanese radio traffic, Frank shows that Japan's leaders were preparing a fight to the finish on Kyushu and were far from surrender; in his view the bombs and the Soviet entry together ended a war that would otherwise have cost many more lives, above all in Asia."
+      },
+      {
+        "historian": "J. Samuel Walker",
+        "work": "Prompt and Utter Destruction: Truman and the Use of Atomic Bombs against Japan (1997)",
+        "point": "A short, balanced account that rejects both the myth of 'half a million lives saved' and the claim that the bombs were used mainly to intimidate Moscow: Truman used them to end the war as quickly as possible, and the alternatives were never seriously weighed."
+      }
+    ],
+    "legacy": [
+      "Truman left office deeply unpopular, but his reputation rose steadily. Most American historians now rank him among the better presidents, chiefly for the institutions he helped to build after 1945: the United Nations, the Marshall Plan, NATO and the policy of containment that shaped the Cold War until 1991. His plain speech and lack of pretension became part of American political folklore.",
+      "Elsewhere, and above all in Japan, he is remembered first as the man who ordered the atomic bombings. Hiroshima and Nagasaki remain the only cities ever destroyed by nuclear weapons, and the decision is a moral question as well as a historical one. The argument is still alive in the United States: in 1995 a planned Smithsonian exhibition on the Enola Gay was replaced by a much smaller display centred on the aircraft after veterans' groups and members of Congress objected that it questioned the decision.",
+      "In Turkey his name is tied to the Truman Doctrine, which made the country a partner of the United States, brought American weapons, advisers and money, and opened the way to NATO membership in 1952. Many Turks saw American support as a shield against Stalin's demands on Kars, Ardahan and the Straits; critics, especially from the 1960s onwards, argued that it also made Turkey dependent on Washington."
+    ],
+    "didYouKnow": [
+      "The 'S' in Harry S. Truman stands for no name. In 1962 he told reporters, perhaps in jest, that the full stop after it should be left out, which started a long argument about how his name should be written.",
+      "His daughter Margaret christened the battleship USS Missouri in January 1944. Less than two years later Japan signed its surrender on the ship's deck.",
+      "Truman is the most recent American president without a university degree.",
+      "On the morning after the 1948 election the Chicago Daily Tribune's front page read 'Dewey Defeats Truman'. A photograph of the grinning winner holding up the paper became one of the best-known images in American politics.",
+      "In 1965 President Lyndon Johnson signed the Medicare health-insurance law at the Truman Library and gave Truman the first Medicare card, honouring his failed effort to create national health insurance in the 1940s."
+    ]
+  },
+  "tr": {
+    "name": "Harry S. Truman",
+    "fullName": "Harry S. Truman",
+    "role": "ABD'nin 33. Başkanı, 1945–1953",
+    "nation": "Amerika Birleşik Devletleri",
+    "bornPlace": "Lamar, Missouri, ABD",
+    "diedPlace": "Kansas City, Missouri, ABD",
+    "deathNote": "",
+    "summary": "Harry S. Truman, Missouri'li bir çiftçi, Birinci Dünya Savaşı'nda bir topçu yüzbaşısı ve bir parti makinesinin desteğiyle yükselmiş bir yerel politikacıydı; sonra saygın bir senatör oldu ve yalnızca 82 gün Başkan Yardımcılığı yaptıktan sonra, Nisan 1945'te Roosevelt'in ölümü üzerine ABD Başkanı oldu. Dört ay içinde Almanya'nın teslim oluşunu gördü, Potsdam'da Stalin ve Churchill'le buluştu, Hiroşima ve Nagazaki'ye atom bombası atılmasını onayladı ve Japonya'nın teslimiyetini kabul etti. Ardından Soğuk Savaş'ın ilk yıllarına yön verdi: Yunanistan ve Türkiye'ye Amerikan yardımı getiren 1947 tarihli Truman Doktrini, Marshall Planı, Berlin hava köprüsü, NATO ve Kore Savaşı. Atom bombasını kullanma kararı, modern tarihin en çok tartışılan kararlarından biri olmayı sürdürüyor.",
+    "facts": [
+      [
+        "Görev",
+        "ABD'nin 33. Başkanı, 12 Nisan 1945 – 20 Ocak 1953"
+      ],
+      [
+        "Önceki görevler",
+        "Başkan Yardımcısı (Ocak–Nisan 1945); Missouri senatörü, 1935–1945; Jackson ilçesi başyargıcı (yönetici), 1927–1935"
+      ],
+      [
+        "Parti",
+        "Demokrat Parti"
+      ],
+      [
+        "Askerlik",
+        "Yüzbaşı; 129. Sahra Topçu Alayı D Bataryası komutanı, Fransa, 1918"
+      ],
+      [
+        "Evlilik",
+        "Elizabeth Virginia (Bess) Wallace, 1919; tek çocuğu Margaret (1924 doğumlu)"
+      ],
+      [
+        "Eğitim",
+        "Independence'ta lise; 1923–1925'te Kansas City Hukuk Okulu'nda akşam dersleri; üniversite diploması yok"
+      ],
+      [
+        "Mezarı",
+        "Truman Kütüphanesi, Independence, Missouri"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Missouri'li bir çiftçi çocuğu",
+        "paragraphs": [
+          "Harry S. Truman, 8 Mayıs 1884'te Missouri'nin güneybatısındaki küçük Lamar kasabasında doğdu. Çiftçilik ve katır ticaretiyle uğraşan John Truman ile Martha Ellen Young'ın en büyük çocuğuydu. Adındaki 'S' harfi hiçbir ismin kısaltması değildi: Ailesi, iki dedesini, Anderson Shipp Truman ile Solomon Young'ı birlikte onurlandırmak için bu tek harfi seçmişti. Aile 1890'da Kansas City yakınlarındaki Independence'a yerleşti. Kalın gözlükler zayıf gözlerini düzeltiyor ama onu sert oyunlardan uzak tutuyordu; o da okumaya yöneldi, en çok da tarihi, büyük komutanların ve devlet adamlarının hayatlarını okudu.",
+          "Üniversiteye gidecek para yoktu; zayıf gözleri de West Point Askerî Akademisi'nin kapısını kapatıyordu. Liseden sonra bir demiryolu inşaatında puantör, ardından Kansas City'de banka memuru olarak çalıştı; 1906'dan itibaren on bir yıl boyunca Grandview'daki aile çiftliğini işletti. 1905'te Missouri Ulusal Muhafızları'na katıldı. Altı yaşındayken pazar okulunda tanıştığı Bess Wallace'a uzun yıllar sürecek bir kur yapmaya da başladı; sosyal konumuna düşkün olan annesi, bir çiftçiyi kızına hiçbir zaman layık görmedi."
+        ]
+      },
+      {
+        "heading": "Yüzbaşı Harry",
+        "paragraphs": [
+          "ABD Nisan 1917'de Birinci Dünya Savaşı'na girdiğinde 33 yaşındaki Truman çiftlikte kalabilirdi. Bunun yerine Muhafızlar'a yeniden yazıldı; silah arkadaşları onu, daha sonra 129. Sahra Topçu Alayı adını alacak birlikte teğmen seçti. Temmuz 1918'de Fransa'da alayın D Bataryası'nın komutasına getirildi: Çoğu Kansas City'li, İrlanda kökenli Katoliklerden oluşan bu gürültücü birlik, daha önce birkaç komutanı yıpratmıştı.",
+          "Truman adil, kararlı ve sakin davranarak askerlerin gönlünü kazandı. Bataryası Vosges dağlarında, ardından 1918 sonbaharında büyük Meuse-Argonne taarruzunda savaştı ve ateş altında görevini iyi yaptı. Savaş, Truman'a insanlara önderlik edebileceği özgüvenini ve ileride seçmeni, dostu ve siyasi müttefiki olacak sadık bir arkadaş çevresini kazandırdı."
+        ]
+      },
+      {
+        "heading": "Dükkân ve makine",
+        "paragraphs": [
+          "Eve dönen Truman, 28 Haziran 1919'da Bess Wallace'la evlendi ve ordudan arkadaşı Eddie Jacobson'la birlikte Kansas City'de bir erkek giyim mağazası açtı. Truman & Jacobson başta iyi iş yaptı, ama 1921–22'nin sert savaş sonrası durgunluğunda battı. Truman iflas ilan etmeyi reddetti ve borçlarını ödemek için yıllarca uğraştı. 38 yaşında başarısız bir adam gibi görünüyordu. Tek çocuğu Margaret 1924'te doğdu.",
+          "Onu siyaset kurtardı. Kansas City ve çevresindeki Jackson ilçesi, siyasi patron Tom Pendergast'ın Demokrat 'makinesi'nin elindeydi: Pendergast iş, ihale ve iltimas karşılığında oy topluyor, adamları sandıklara sahte oy doldurmaktan da geri durmuyordu. Pendergast ailesi Truman'ı, patronun Fransa'da onunla birlikte savaşmış yeğeni Jim Pendergast aracılığıyla tanıyordu. 1922'de onu ilçe mahkemesinin 'yargıçlığı'na aday gösterdiler; Missouri'de bu, adliyeyle ilgisi olmayan bir yönetim göreviydi. Truman 1924'te yeniden seçilemedi, ama 1926'da daha üst bir görev olan başyargıçlığı kazandı ve sekiz yıl bu makamda kaldı.",
+          "İyi yollar ve yeni, gösterişli bir adliye binası yaptırdı; makinenin müteahhitlerini kendi projelerinden uzak tuttu. Öte yandan Amerika'nın en yozlaşmış siyasi örgütlerinden birine dayanıyor ve onun seçim hilelerine sessiz kalıyordu. Bu yıllarda tuttuğu özel notlarda bu pazarlıktan duyduğu rahatsızlığı itiraf etti. Kişisel dürüstlükle siyasi sadakatin bu karışımı bütün kariyerine damgasını vurdu."
+        ]
+      },
+      {
+        "heading": "Senatör ve Truman Komitesi",
+        "paragraphs": [
+          "1934'te Pendergast'ın ABD Senatosu için bir adaya ihtiyacı vardı; başkaları geri çekilince Truman'ı seçti, o da seçimi rahatça kazandı. Washington'da bazıları onu 'Pendergast'ın senatörü' diye küçümsedi. Roosevelt'in New Deal (Yeni Düzen) politikalarına sadakatle oy verdi, ulaştırma yasaları üzerinde çok çalıştı, ama pek etkili değildi. 1939'da Pendergast vergi kaçakçılığından hapse girdi; 1940'ta Truman, Missouri valisine karşı girdiği parti içi ön seçimi ancak 8 bin kadar oy farkla kazanarak güçlükle atlattı.",
+          "Onu tanınmış bir isim yapan ikinci dönemi oldu. ABD 1940–41'de yeniden silahlanırken Truman, ordu kamplarının inşasındaki israfla ilgili hikâyeler duydu. Durumu kendi gözüyle görmek için arabayla binlerce kilometre yol yaptı, ardından Senato'yu ikna ederek 1 Mart 1941'de başkanlığını kendisinin üstlendiği Ulusal Savunma Programını Soruşturma Özel Komitesi'ni kurdurdu. 'Truman Komitesi' savurgan sözleşmeler, kusurlu uçak motorları, kalitesiz çelik ve vurgunculuk üzerine yüzlerce oturum düzenledi. İstikrarlı çalıştı, hükûmete yönelik ucuz saldırılardan kaçındı ve ülkeye çok büyük paralar kazandırmış olmakla anılır; tahminler milyarlarca doları bulur.",
+          "Komite, atom bombası yapmaya yönelik gizli program olan Manhattan Projesi'nin de neredeyse izine düşüyordu. Komitenin müfettişleri gizli tesislerdeki devasa ve açıklanamayan harcamaları sorgulamaya başlayınca Savaş Bakanı Henry Stimson 1943'te Truman'dan bu işin peşini bırakmasını istedi; Truman da kabul etti. Artık Kongre'nin en saygın isimlerinden biriydi."
+        ]
+      },
+      {
+        "heading": "Seksen iki gün",
+        "paragraphs": [
+          "Roosevelt 1944'te dördüncü dönem için adaydı. Sağlığından ve Başkan Yardımcısı Henry Wallace'ın sol eğilimli görüşlerinden kaygılanan parti yöneticileri, ona başka bir yardımcı adayı seçmesi için baskı yaptı; sadık bir New Deal destekçisi olan, sınır eyaletlerinden birinden gelen ve pek düşmanı bulunmayan Truman uzlaşma adayıydı. 21 Temmuz 1944'te Chicago'daki parti kurultayı onu ikinci turda aday gösterdi; Kasım'da Roosevelt ile Truman seçimi kazandı.",
+          "Truman 20 Ocak 1945'te Başkan Yardımcısı olarak yemin etti. Bunu izleyen 82 günde Roosevelt'le baş başa nadiren görüştü, atom bombası hakkında hiçbir şey öğrenmedi ve Yalta Konferansı'nda hiçbir rol oynamadı. 12 Nisan öğleden sonra Beyaz Saray'a çağrıldı; Eleanor Roosevelt ona Başkan'ın Georgia'daki Warm Springs'te öldüğünü söyledi. O akşam saat 19.09'da Kabine Salonu'nda Yüksek Mahkeme Başkanı Harlan Stone, onu ABD'nin 33. Başkanı olarak yemin ettirdi. 60 yaşındaydı.",
+          "Ertesi gün Kongre binasında gazetecilere, ay, yıldızlar ve bütün gezegenler üzerine düşmüş gibi hissettiğini söyledi. Pek çok Amerikalı, bu dobra Missouri'linin Roosevelt'in yerini doldurabileceğinden kuşkuluydu. Görevdeki ilk akşamında Stimson ona yeni bir patlayıcı geliştirmeye yönelik dev ve gizli bir projeden söz etti; 25 Nisan'da Stimson ile General Leslie Groves atom bombasının bütün hikâyesini anlattı."
+        ]
+      },
+      {
+        "heading": "Avrupa'da zafer ve Potsdam",
+        "paragraphs": [
+          "Truman başlangıçta Roosevelt'in kabinesini ve politikalarını korudu, ama Sovyetler Birliği'ne güvenini yitirmekte daha çabuk davrandı. 23 Nisan'da Sovyet Dışişleri Bakanı Vyaçeslav Molotov'a, Moskova'nın Polonya konusunda Yalta'da verdiği sözleri tutması gerektiğini sert bir dille söyledi. 61. doğum günü olan 8 Mayıs'ta Almanya'nın teslim olduğunu duyurdu. 26 Haziran'da, elli ülkenin Birleşmiş Milletler Antlaşması'nı imzaladığı San Francisco Konferansı'nın kapanış oturumunda konuştu; Truman bu örgütü güçlü biçimde destekliyordu.",
+          "Temmuz'da Stalin ve Churchill'le buluşacağı Potsdam Konferansı (17 Temmuz–2 Ağustos) için gemiyle Avrupa'ya gitti; Churchill, İngiltere'deki seçimin ardından konferansın ortasında yerini Clement Attlee'ye bıraktı. Liderler Almanya'nın işgali ve tazminatlar konusunda anlaştı. Oder ve Neisse nehirlerinin doğusundaki Alman topraklarını Polonya yönetimine bıraktılar ve Alman nüfusunun Polonya, Çekoslovakya ve Macaristan'dan nakledilmesini onayladılar; bu, uygulamada milyonlarca insanın çoğu kez acımasızca sürülmesine dönüştü. Konferans tutanağına ayrıca, Türk Boğazları'na ilişkin 1936 Montrö Sözleşmesi'nin Türkiye ile doğrudan görüşmeler yoluyla değiştirilmesi gerektiği de yazıldı; bu, Moskova'nın Ankara üzerinde kurduğu baskının erken bir işaretiydi.",
+          "Konferansın açılışından bir gün önce, 16 Temmuz'da, New Mexico çölünde ilk atom bombası denendi. Truman'ın günlüğü hem hayranlık hem tedirginlik yansıtır. 25 Temmuz'da 'dünya tarihinin en korkunç bombasını keşfettik' diye yazdı ve Stimson'a bombayı askerî hedeflere karşı kullanmasını, 'kadınlara ve çocuklara karşı değil', söylediğini ekledi. Bir gün önce Stalin'e, ABD'nin olağanüstü yıkıcı güçte yeni bir silahı olduğunu laf arasında söylemişti; casusları projeyi çoktandır rapor eden Stalin pek şaşırmış görünmedi. 26 Temmuz'da ABD, İngiltere ve Çin, Japonya'yı kayıtsız şartsız teslim olmaya, aksi takdirde 'derhal ve tamamen yok edilme' ile yüz yüze gelmeye çağıran Potsdam Bildirisi'ni yayımladı. Bildiri bombadan söz etmiyor, İmparator'un tahtında kalabileceğine dair de hiçbir söz vermiyordu."
+        ]
+      },
+      {
+        "heading": "Hiroşima, Nagazaki ve Japonya'nın teslimiyeti",
+        "paragraphs": [
+          "Tarihçi J. Samuel Walker ve başkalarının belirttiği gibi, Truman ile danışmanlarının bombanın kullanılıp kullanılmayacağını tartıştığı bir toplantı hiç yapılmadı. Karar, Roosevelt'in, generallerin ve projeyi yöneten bilim insanlarının paylaştığı bir varsayımdan doğdu: Savaş sırasında muazzam bir maliyetle üretilen bir silah kullanılacaktı. 25 Temmuz'da Stimson ile General George Marshall'ın Potsdam'da onayladığı bir direktif, Ordu Hava Kuvvetleri'ne ilk bombayı 3 Ağustos civarından sonra dört şehirden birine atma emri verdi: Hiroşima, Kokura, Niigata ya da Nagazaki. Truman direktife dokunmadı. Eski imparatorluk başkenti Kyoto, Stimson'ın ısrarıyla listeden çıkarılmıştı.",
+          "6 Ağustos'ta B-29 bombardıman uçağı Enola Gay, Hiroşima'ya bir uranyum bombası attı. 70–80 bin kişi hemen öldü; 1945 sonuna gelindiğinde ölü sayısı tahminen 90 ila 140 bine ulaşmıştı. Ölenlerin çoğu sivildi; birçoğu yanıklardan ve radyasyon hastalığından hayatını kaybetti. Truman Potsdam'dan gemiyle dönerken Washington'da yayımlanan bir Beyaz Saray açıklaması, Japonya'nın liderlerini, Müttefiklerin koşullarını kabul etmezlerse 'gökten bir yıkım yağmuru' beklemeleri gerektiği konusunda uyarıyordu. 8 Ağustos'ta Sovyetler Birliği Japonya'ya savaş ilan etti; ertesi sabahın erken saatlerinde Sovyet orduları Mançurya'ya girdi. 9 Ağustos'ta bir plütonyum bombası Nagazaki'yi vurdu; yaklaşık 40 bin kişi hemen, yıl sonuna kadar ise tahminen 60 ila 80 bin kişi öldü. İki şehirdeki ölüler arasında çoğu zorla çalıştırılan işçiler olan binlerce Koreli ve az sayıda Müttefik savaş esiri de vardı.",
+          "Gelen raporlar Truman'ı sarstı. 10 Ağustos'ta, Japonya İmparator'un konumunun korunması şartıyla teslim olmayı önerdikten sonra, kendi açık izni olmadan başka hiçbir atom bombasının kullanılmamasını emretti; Ticaret Bakanı Henry Wallace'ın günlüğüne göre, 100 bin kişiyi daha yok etme düşüncesinin çok korkunç olduğunu söyledi. Amerikan yanıtı Japon şartını ne kabul ne de reddediyordu: İmparator'un yetkisinin Müttefik Başkomutan'a tabi olacağını bildiriyordu. Japonya 14 Ağustos'ta kabul etti; Truman o akşam haberi Beyaz Saray'da duyurdu, dışarıda kalabalıklar kutlama yapıyordu. Resmî teslim belgesi 2 Eylül'de Tokyo Körfezi'nde, adını Truman'ın memleketinden alan USS Missouri zırhlısının güvertesinde imzalandı.",
+          "Truman hiçbir pişmanlık duymadığını ve bombaların, Japonya'ya yapılacak bir çıkarmanın yol açacağı büyük kayıpları önlediğini her zaman savundu; anılarında Marshall'ın yarım milyon Amerikalının hayatından söz ettiğini yazdı. Tarihçiler bu tür rakamların savaştan sonra şişirildiğini gösterdi. 1945 ortasındaki planlama tahminleri çok daha düşüktü; ancak şifre çözücüler, Japonya'nın ilk çıkarmaların Kasım'da yapılacağı Kyuşu adasını ne kadar güçlü biçimde takviye ettiğini ortaya çıkardıkça bu tahminler yükseldi. Bombaların gerekli olup olmadığı ve başka yolların savaşı aynı hızla bitirip bitiremeyeceği, Truman'ın başkanlığının en çok tartışılan sorusu olmayı sürdürüyor."
+        ]
+      },
+      {
+        "heading": "Truman Doktrini ve Soğuk Savaş",
+        "paragraphs": [
+          "Birkaç ay içinde Sovyetler Birliği'yle savaş dönemi ittifakı Polonya, Almanya, İran ve Türkiye meseleleri yüzünden çöktü. Molotov Haziran 1945'te Türk büyükelçisine, yeni bir antlaşmanın Boğazlarda Sovyet üslerini ve doğudaki Kars ile Ardahan illerinin iadesini gerektireceğini söylemişti. Truman bu tür talepleri bir yayılma örüntüsünün parçası olarak görmeye başladı. Nisan 1946'da USS Missouri, Türkiye'nin Washington Büyükelçisi Münir Ertegün'ün naaşını yurduna getirmek üzere İstanbul'a geldi; bu, Amerikan desteğinin herkesin görebileceği bir işaretiydi. Ağustos 1946'da bir Sovyet notası Boğazların Türkiye ve SSCB tarafından ortaklaşa savunulmasını isteyince Washington, Ankara'nın ret yanıtını destekledi ve Akdeniz'deki deniz gücünü artırdı.",
+          "Şubat 1947'de İngiltere, Washington'a, komünist bir ayaklanmayla savaşan Yunan hükûmetini de, Türkiye'yi de artık destekleyemeyeceğini bildirdi. 12 Mart'ta Truman, Kongre'nin ortak oturumunda iki ülkeye 400 milyon dolarlık yardım istedi ve ABD'nin 'silahlı azınlıkların ya da dış baskıların boyunduruk altına alma girişimlerine direnen özgür halkları desteklemesi' gerektiğini ilan etti. Truman Doktrini, Sovyet gücünün yayılmasına savaşa girmeden direnmek anlamına gelen 'çevreleme' politikasının kurucu metni oldu. Kongre kabul etti ve Truman 22 Mayıs'ta yardım yasasını imzaladı. Yunanistan 300 milyon dolar aldı; Türkiye'nin payı olan 100 milyon doların neredeyse tamamı silah, teçhizat ve eğitime harcandı. Türkiye ile yardım anlaşması 12 Temmuz 1947'de Ankara'da imzalandı. Türkiye için bu, ABD ile yakın bir ittifakın başlangıcıydı.",
+          "Ardından Marshall Planı geldi: ABD 1948–1952 arasında Batı Avrupa ekonomilerini yeniden kurmak için yaklaşık 13 milyar dolar sağladı; Türkiye de bu yardımdan pay aldı. Sovyetler Birliği Haziran 1948'de Berlin'in batı kesimlerini abluka altına alınca Truman ne şehri bırakmayı ne de karadan zorla yol açmayı kabul etti; bir hava köprüsü kurulmasını emretti ve Stalin Mayıs 1949'da ablukayı kaldırana kadar yaklaşık iki milyon insan havadan beslendi. Nisan 1949'da on iki ülke Washington'da Kuzey Atlantik Antlaşması'nı imzalayarak NATO'yu kurdu. Türkiye ve Yunanistan, Türk askerlerinin Kore'de Amerikalılarla omuz omuza savaşmasının ardından, Şubat 1952'de ittifaka katıldı.",
+          "Truman'ın iç politikadaki sicili karışıktı. 1947'de bütün federal memurların sadakat soruşturmasından geçirilmesini emretti; zayıf kanıtlarla pek çok kariyeri mahveden bu program, Senatör Joseph McCarthy'nin komünist avına zemin hazırlamaya yardım etti; oysa Truman McCarthy'ye karşıydı. Öte yandan Kongre'ye medeni haklar üzerine özel bir mesaj gönderen ilk başkan oldu ve Temmuz 1948'de silahlı kuvvetlerdeki ırk ayrımına son verilmesini emretti. O yılın Kasım ayında, neredeyse bütün gazetelerin ve kamuoyu araştırmacılarının kaybedeceğini öngördüğü Truman, Cumhuriyetçi aday Thomas Dewey'i yenerek Amerikan siyasi tarihinin en büyük sürprizlerinden birine imza attı."
+        ]
+      },
+      {
+        "heading": "Kore ve son yıllar",
+        "paragraphs": [
+          "25 Haziran 1950'de Kuzey Kore Güney'i işgal etti. Truman, Kongre'den savaş ilanı istemeden hemen karşılık vermeye karar verdi. Birleşmiş Milletler kararıyla Amerikan kuvvetleri, on altı ülkenin muharip birlik gönderdiği bir koalisyona önderlik etti; bunlar arasında bir Türk tugayı da vardı. General Douglas MacArthur savaşı sınırlı tutma politikasına açıkça karşı çıkınca Truman onu 11 Nisan 1951'de görevden aldı ve askerî komutanların seçilmiş hükûmete hesap verdiği ilkesini korudu. Karar o dönem hiç sevilmedi, ama bugün genellikle doğru bir karar olarak görülüyor. Savaş, Truman görevden ayrıldıktan sonra Temmuz 1953'teki ateşkese kadar bir çıkmaz içinde sürdü.",
+          "Bomba, başkanlığının geri kalanına da damgasını vurdu. Ağustos 1949'daki ilk Sovyet atom denemesinin ardından Ocak 1950'de çok daha güçlü hidrojen bombasının geliştirilmesini emretti. Yine de nükleer silahların sivil denetimde kalmasında ısrar etti ve bunları Kore'de kullanmadı; ama Kasım 1950'deki bir basın toplantısında verdiği dikkatsiz bir yanıt, kullanımlarının düşünüldüğü izlenimini uyandırarak ABD'nin müttefiklerini telaşa düşürdü. 1952'ye gelindiğinde savaş, artan fiyatlar ve yönetimindeki bazı görevlilerin karıştığı skandallar onu modern dönemin en sevilmeyen başkanlarından biri yapmıştı; yeniden aday olmadı.",
+          "Truman Ocak 1953'te Beyaz Saray'dan ayrıldı ve trenle Independence'taki evine döndü. Eski başkanlar o dönemde emekli maaşı almıyordu; önce küçük bir ordu emekli maaşıyla, sonra da anılarından gelen gelirle geçindi. 1957'de açılan başkanlık kütüphanesinin kurulmasına katkıda bulundu ve itibarının yeniden yükseldiğini görecek kadar yaşadı. 26 Aralık 1972'de 88 yaşında Kansas City'de öldü; Truman Kütüphanesi'nin avlusunda gömülüdür."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1941-03-01",
+        "month": "1941-03",
+        "text": "Senato, başkanlığını Truman'ın yaptığı Ulusal Savunma Programını Soruşturma Özel Komitesi'ni kurar; 'Truman Komitesi' savaş üretimindeki israf ve yolsuzlukları ortaya çıkaracaktır."
+      },
+      {
+        "date": "1944-07-21",
+        "month": "1944-07",
+        "text": "Chicago'daki Demokrat Parti kurultayı, Henry Wallace'ın yerine Truman'ı ikinci turda başkan yardımcılığına aday gösterir."
+      },
+      {
+        "date": "1945-01-20",
+        "month": "1945-01",
+        "text": "Roosevelt'in dördüncü döneminin başında Başkan Yardımcısı olarak yemin eder."
+      },
+      {
+        "date": "1945-04-12",
+        "month": "1945-04",
+        "text": "Roosevelt Warm Springs'te ölür; Truman saat 19.09'da Beyaz Saray'ın Kabine Salonu'nda ABD'nin 33. Başkanı olarak yemin eder."
+      },
+      {
+        "date": "1945-05-08",
+        "month": "1945-05",
+        "text": "Truman 61. doğum gününde Almanya'nın teslim olduğunu radyodan duyurur."
+      },
+      {
+        "date": "1945-06-26",
+        "month": "1945-06",
+        "text": "Elli ülke San Francisco'da Birleşmiş Milletler Antlaşması'nı imzalar; Truman kapanış oturumunda konuşur."
+      },
+      {
+        "date": "1945-07-17",
+        "month": "1945-07",
+        "text": "Potsdam Konferansı açılır; New Mexico'daki ilk atom denemesinin ertesi günü Truman, Stalin'le ilk kez görüşür."
+      },
+      {
+        "date": "1945-07-26",
+        "month": "1945-07",
+        "text": "ABD, İngiltere ve Çin, Japonya'yı kayıtsız şartsız teslim olmaya, aksi takdirde 'derhal ve tamamen yok edilme' ile yüz yüze gelmeye çağıran Potsdam Bildirisi'ni yayımlar."
+      },
+      {
+        "date": "1945-08-06",
+        "month": "1945-08",
+        "text": "Bir atom bombası Hiroşima'yı yerle bir eder; Beyaz Saray, Truman'ın yeni silahı duyuran açıklamasını yayımlar."
+      },
+      {
+        "date": "1945-08-10",
+        "month": "1945-08",
+        "text": "9 Ağustos'taki Nagazaki bombalamasının ve Japonya'nın şartlı teslim önerisinin ardından Truman, kendi açık izni olmadan başka atom bombası kullanılmamasını emreder."
+      },
+      {
+        "date": "1945-08-14",
+        "month": "1945-08",
+        "text": "Truman, Japonya'nın Potsdam Bildirisi'ni kabul ettiğini duyurur."
+      },
+      {
+        "date": "1945-09-01",
+        "month": "1945-09",
+        "text": "Teslim belgesi USS Missouri'de imzalandıktan sonra (Tokyo'da tarih çoktan 2 Eylül'dür) Truman ulusa radyodan seslenir ve Japonya'ya karşı zafer gününü (V-J Day) ilan eder."
+      },
+      {
+        "date": "1947-03-12",
+        "month": "epilogue",
+        "text": "Truman Doktrini olarak anılacak konuşmasında Kongre'den Yunanistan ve Türkiye için 400 milyon dolarlık yardım ister."
+      },
+      {
+        "date": "1949-04-04",
+        "month": "epilogue",
+        "text": "Kuzey Atlantik Antlaşması Washington'da imzalanır ve NATO kurulur."
+      },
+      {
+        "date": "1950-06-27",
+        "month": "epilogue",
+        "text": "Kuzey Kore'nin Güney'i işgal etmesinden iki gün sonra Truman, Amerikan hava ve deniz kuvvetlerine Güney Kore'yi desteklemeleri emrini verir."
+      },
+      {
+        "date": "1952-02-18",
+        "month": "epilogue",
+        "text": "Türkiye ve Yunanistan NATO'ya katılır."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Çocuklar, eğer dua ediyorsanız şimdi benim için dua edin. Üzerinize hiç bir araba dolusu saman devrildi mi bilmiyorum; ama dün bana olanları söylediklerinde, ay, yıldızlar ve bütün gezegenler üzerime düşmüş gibi hissettim.",
+        "original": "Boys, if you ever pray, pray for me now. I don't know whether you fellows ever had a load of hay fall on you, but when they told me yesterday what had happened, I felt like the moon, the stars, and all the planets had fallen on me.",
+        "date": "1945-04-13",
+        "context": "Başkanlıktaki ilk tam gününde, Senato'daki dostlarıyla öğle yemeğinden sonra Kongre binasında gazetecilere söyledikleri.",
+        "sourceIds": [
+          "truman-03",
+          "truman-01"
+        ]
+      },
+      {
+        "text": "Dünya tarihinin en korkunç bombasını keşfettik. … Savaş Bakanı Bay Stimson'a, bombayı hedef kadınlar ve çocuklar değil, askerî hedefler ile askerler ve denizciler olacak biçimde kullanmasını söyledim.",
+        "original": "We have discovered the most terrible bomb in the history of the world. … I have told the Sec. of War, Mr. Stimson, to use it so that military objectives and soldiers and sailors are the target and not women and children.",
+        "date": "1945-07-25",
+        "context": "Potsdam'da, ilk atom denemesine ilişkin ayrıntılı raporu okuduktan sonra yazdığı özel günlük. İlk hedef olan Hiroşima, yaklaşık 300 bin nüfuslu bir şehirdi.",
+        "sourceIds": [
+          "truman-04",
+          "truman-05"
+        ]
+      },
+      {
+        "text": "Koşullarımızı şimdi kabul etmezlerse, gökten, bu dünyada benzeri hiç görülmemiş bir yıkım yağmuru beklesinler.",
+        "original": "If they do not now accept our terms they may expect a rain of ruin from the air, the like of which has never been seen on this earth.",
+        "date": "1945-08-06",
+        "context": "Hiroşima bombalamasını duyuran Beyaz Saray açıklaması; Truman Potsdam'dan gemiyle dönerken Washington'da yayımlandı.",
+        "sourceIds": [
+          "truman-06",
+          "truman-07"
+        ]
+      },
+      {
+        "text": "Silahlı azınlıkların ya da dış baskıların boyunduruk altına alma girişimlerine direnen özgür halkları desteklemenin ABD'nin politikası olması gerektiğine inanıyorum.",
+        "original": "I believe that it must be the policy of the United States to support free peoples who are resisting attempted subjugation by armed minorities or by outside pressures.",
+        "date": "1947-03-12",
+        "context": "Yunanistan ve Türkiye için 400 milyon dolarlık yardım istediği, Kongre'nin ortak oturumunda yaptığı konuşma: Truman Doktrini.",
+        "sourceIds": [
+          "truman-08",
+          "truman-09"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Hiroşima ve Nagazaki'ye atom bombası atmak gerekli miydi?",
+        "positions": [
+          "İlk kez 1947'de Henry Stimson'ın ortaya koyduğu ve Robert James Maddox (Weapons for Victory, 1995) ile Richard B. Frank (Downfall, 1999) gibi tarihçilerin savunduğu geleneksel görüşe göre, Japonya'nın askerî liderleri Müttefiklerin kabul edebileceği hiçbir koşulla teslim olmaya hazır değildi; çözülen Japon mesajları, bir çıkarmayı olabildiğince kanlı hâle getirmek için Kyuşu'da asker yığdıklarını gösteriyordu. Bombalar, Sovyetlerin savaşa girmesiyle birlikte çatışmaları hızla bitirdi ve aldıklarından çok daha fazla hayat kurtardı; bunlar yalnızca Amerikalıların değil, Japonların ve Asyalıların da hayatlarıydı. Frank, savaşın uzadığı her ayın işgal altındaki Çin'de ve Güneydoğu Asya'da on binlerce ölüm demek olduğunu vurgular.",
+          "Gar Alperovitz'in (Atomic Diplomacy, 1965; The Decision to Use the Atomic Bomb, 1995) öncülük ettiği revizyonist görüşe göre Amerikan liderleri, ele geçirilen telgraflardan Tokyo'nun Sovyet arabuluculuğuyla bir çıkış yolu aradığını biliyordu; İmparator'un tahtında kalacağına dair bir güvence vermek ya da Sovyetlerin savaş ilanını beklemek, savaşı bombalar ve çıkarma olmadan bitirebilirdi; Sovyetler Birliği'ni etkileme isteği de kararda ağır basmıştı. Eleştirmenler, 'atom diplomasisi' güdüsüne ilişkin kanıtların zayıf olduğunu ve Japon liderlerinin iki bombadan sonra bile bölünmüş kaldığını hatırlatır.",
+          "J. Samuel Walker (Prompt and Utter Destruction, 1997) ve Barton Bernstein'ın savunduğu orta yol görüşüne göre Truman hiçbir zaman bomba ile yarım milyon Amerikalının hayatına mal olacak bir çıkarma arasında keskin bir seçimle karşı karşıya kalmadı; bu rakam savaş sonrasının bir efsanesiydi. Bombayı her şeyden önce savaşı bir an önce bitirmek ve Amerikalıların hayatını kurtarmak için kullandı, Moskova karşısında sağlanacak üstünlüğü ise hoş bir ek kazanç olarak gördü; seçenekler hiçbir zaman ciddi biçimde tartılmadı. Tsuyoshi Hasegawa (Racing the Enemy, 2005) buna, Sovyetlerin savaş ilanının Tokyo'yu en az bombalar kadar sarstığını ekler."
+        ]
+      },
+      {
+        "question": "Truman'ın sert tutumu Soğuk Savaş'ın çıkmasına katkıda bulundu mu?",
+        "positions": [
+          "1950'lerin ve 1960'ların başının ortodoks tarihçileri, tıpkı Truman'ın kendisi gibi, onun politikalarını Sovyetlerin Doğu Avrupa'da, İran'da ve Türkiye'de yayılmasına verilmiş zorunlu bir yanıt olarak gördü: Amerikan yardımı olmasa Yunanistan komünistlerin eline geçebilir, Türkiye de Boğazlarda Sovyet üslerine razı olmak zorunda kalabilirdi.",
+          "William Appleman Williams ve Gar Alperovitz gibi 1960'ların revizyonistleri ise Truman'ın Roosevelt'in yaklaşımından ani kopuşunun, 'atom diplomasisinin' ve Amerika'nın ekonomik hedeflerinin Stalin'i kaygılandırdığını ve dünyanın bölünmesine katkıda bulunduğunu savundu; Truman Doktrini'nin geniş kapsamlı dilinin daha sonra çok farklı yerlerdeki müdahaleleri haklı göstermek için kullanıldığına da dikkat çektiler.",
+          "John Lewis Gaddis ve Melvyn Leffler (A Preponderance of Power, 1992) gibi post-revizyonistler, Amerikan planlamacılarının ezici bir güvenlik üstünlüğü peşinde koştuğu karşılıklı bir korku sarmalı tarif etti. 1990'larda Sovyet arşivleri açıldıktan sonra Gaddis de dahil pek çok tarihçi Stalin'in hırslarına daha fazla ağırlık verdi. Bruce Kuniholm'un The Origins of the Cold War in the Near East (1980) adlı kitabı gibi Türkiye üzerine yapılan çalışmalar, Sovyetlerin Kars, Ardahan ve Boğazlar üzerindeki taleplerinin gerçek olduğunu ve Ankara'yı Washington'a yönelttiğini gösterir."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "David McCullough",
+        "work": "Truman (1992)",
+        "point": "Pulitzer Ödülü kazanmış, hayranlıkla yazılmış bu portre, olağanüstü sorumluluklara yükselen karakter sahibi sıradan bir insanı anlatır. McCullough en güçlü olduğu yerde Truman'ın ailesini, Missouri'deki köklerini ve başkanlığının ilk yılını işler; Pendergast yıllarına ve sadakat programına ise daha hoşgörülü yaklaşır."
+      },
+      {
+        "historian": "Alonzo L. Hamby",
+        "work": "Man of the People: A Life of Harry S. Truman (1995)",
+        "point": "Daha çözümleyici, akademik bir biyografi. Hamby, Truman'ın güvensizliklerinin ve Missouri sınır bölgesinin taşra kültüründeki köklerinin izini sürer; onu bir New Deal liberali ve kararlı bir komünizm karşıtı olarak sunar: dış politikadaki başarıları iç politikadaki başarısızlıklarından ağır basan, yetenekli ama çoğu zaman aceleci bir başkan."
+      },
+      {
+        "historian": "Gar Alperovitz",
+        "work": "The Decision to Use the Atomic Bomb and the Architecture of an American Myth (1995)",
+        "point": "Kararın en önde gelen eleştirmeni. Atomic Diplomacy (1965) adlı kitabındaki görüşleri geliştirerek Japonya'nın teslim olmaya yakın olduğunu, Truman ile Dışişleri Bakanı James Byrnes'ın başka seçenekler bulunduğunu bildiğini ve Sovyetler Birliği'ni etkileme isteğinin kararda ağır bastığını savunur."
+      },
+      {
+        "historian": "Richard B. Frank",
+        "work": "Downfall: The End of the Imperial Japanese Empire (1999)",
+        "point": "Frank, çözülmüş Japon telsiz trafiğine dayanarak Japonya'nın liderlerinin Kyuşu'da sonuna kadar savaşmaya hazırlandığını ve teslim olmaktan çok uzak olduğunu gösterir; ona göre bombalar ve Sovyetlerin savaşa girmesi birlikte, aksi hâlde çok daha fazla cana, özellikle de Asya'da, mal olacak bir savaşı bitirdi."
+      },
+      {
+        "historian": "J. Samuel Walker",
+        "work": "Prompt and Utter Destruction: Truman and the Use of Atomic Bombs against Japan (1997)",
+        "point": "Hem 'yarım milyon hayat kurtarıldı' efsanesini hem de bombaların esas olarak Moskova'yı yıldırmak için kullanıldığı iddiasını reddeden kısa ve dengeli bir çalışma: Truman bombaları savaşı olabildiğince çabuk bitirmek için kullandı; seçenekler ise hiçbir zaman ciddi biçimde tartılmadı."
+      }
+    ],
+    "legacy": [
+      "Truman görevden çok sevilmeyen bir başkan olarak ayrıldı, ama itibarı giderek yükseldi. Bugün Amerikalı tarihçilerin çoğu onu iyi başkanlar arasında sayar; bunun başlıca nedeni 1945'ten sonra kurulmasına yardım ettiği kurumlardır: Birleşmiş Milletler, Marshall Planı, NATO ve 1991'e kadar Soğuk Savaş'a biçim veren çevreleme politikası. Dobra konuşması ve gösterişten uzak tavrı Amerikan siyasi folklorunun bir parçası oldu.",
+      "Başka yerlerde, özellikle de Japonya'da, her şeyden önce atom bombalarının atılmasını emreden adam olarak hatırlanır. Hiroşima ve Nagazaki, nükleer silahlarla yok edilmiş yegâne şehirler olarak kalıyor ve bu karar tarihsel olduğu kadar ahlaki bir sorun da. Tartışma ABD'de de canlılığını koruyor: 1995'te Smithsonian'da Enola Gay üzerine planlanan bir sergi, gazi dernekleri ve Kongre üyeleri kararın sorgulandığı gerekçesiyle itiraz edince uçağın çevresinde kurulmuş çok daha küçük bir sergiyle değiştirildi.",
+      "Türkiye'de adı, ülkeyi ABD'nin bir ortağı hâline getiren, Amerikan silahı, danışmanı ve parası getiren ve 1952'de NATO üyeliğinin yolunu açan Truman Doktrini'yle özdeşleşmiştir. Pek çok Türk, Amerikan desteğini Stalin'in Kars, Ardahan ve Boğazlar üzerindeki taleplerine karşı bir kalkan olarak gördü; özellikle 1960'lardan itibaren eleştirmenler ise bu desteğin Türkiye'yi Washington'a bağımlı kıldığını savundu."
+    ],
+    "didYouKnow": [
+      "Harry S. Truman'ın adındaki 'S' hiçbir ismin kısaltması değildir. Truman 1962'de, belki de şaka yollu, gazetecilere bu harften sonraki noktanın konmaması gerektiğini söyledi; bu söz, adının nasıl yazılması gerektiği konusunda uzun bir tartışma başlattı.",
+      "Kızı Margaret, Ocak 1944'te USS Missouri zırhlısının denize indirme töreninde geleneksel şişeyi kırarak gemiye adını verdi. İki yıl geçmeden Japonya teslim belgesini bu geminin güvertesinde imzaladı.",
+      "Truman, üniversite diploması olmayan son ABD başkanıdır.",
+      "1948 seçiminin ertesi sabahı Chicago Daily Tribune gazetesi 'Dewey Truman'ı Yendi' (Dewey Defeats Truman) manşetiyle çıktı. Seçimi kazanan Truman'ın bu gazeteyi gülerek havaya kaldırdığı fotoğraf, Amerikan siyasetinin en tanınmış görüntülerinden biri oldu.",
+      "1965'te Başkan Lyndon Johnson, Medicare sağlık sigortası yasasını Truman Kütüphanesi'nde imzaladı ve ilk Medicare kartını, 1940'larda ulusal sağlık sigortası kurma çabası başarısız olan Truman'a verdi."
+    ]
+  }
+}

@@ -1,0 +1,818 @@
+{
+  "id": "mussolini",
+  "featured": false,
+  "camp": "axis",
+  "born": "1883-07-29",
+  "died": "1945-04-28",
+  "months": [
+    "prologue",
+    "1939-09",
+    "1940-03",
+    "1940-06",
+    "1940-09",
+    "1940-10",
+    "1940-11",
+    "1940-12",
+    "1941-04",
+    "1941-06",
+    "1941-12",
+    "1943-07",
+    "1943-09",
+    "1944-01",
+    "1945-04"
+  ],
+  "sources": [
+    {
+      "id": "mussolini-01",
+      "type": "book",
+      "author": "R. J. B. Bosworth",
+      "title": "Mussolini",
+      "publisher": "Arnold",
+      "year": "2002",
+      "url": "",
+      "note": "Standard modern biography: early life, the regime's limits, the decision for war in 1940, Salò and death.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-02",
+      "type": "book",
+      "author": "Denis Mack Smith",
+      "title": "Mussolini",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "1981",
+      "url": "",
+      "note": "Classic biography; Mussolini as journalist and propagandist; foreign policy and the road to war.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-03",
+      "type": "book",
+      "author": "Christopher Duggan",
+      "title": "Fascist Voices: An Intimate History of Mussolini's Italy",
+      "publisher": "Bodley Head",
+      "year": "2012",
+      "url": "",
+      "note": "Letters and diaries of ordinary Italians; the emotional bond with the Duce.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-04",
+      "type": "book",
+      "author": "Renzo De Felice",
+      "title": "Mussolini (8 vols.)",
+      "publisher": "Einaudi",
+      "year": "1965–1997",
+      "url": "",
+      "note": "Multi-volume biography; the 'years of consent' thesis; view of the Matteotti murder.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-05",
+      "type": "book",
+      "author": "MacGregor Knox",
+      "title": "Mussolini Unleashed, 1939–1941: Politics and Strategy in Fascist Italy's Last War",
+      "publisher": "Cambridge University Press",
+      "year": "1982",
+      "url": "",
+      "note": "Ideological aims of Mussolini's war; the 'parallel war'; Greece and North Africa.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-06",
+      "type": "book",
+      "author": "Angelo Del Boca",
+      "title": "I gas di Mussolini: Il fascismo e la guerra d'Etiopia",
+      "publisher": "Editori Riuniti",
+      "year": "1996",
+      "url": "",
+      "note": "Documents Mussolini's authorisation and the use of poison gas in Ethiopia; Italy's official admission in 1996.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-07",
+      "type": "book",
+      "author": "Ian Campbell",
+      "title": "The Addis Ababa Massacre: Italy's National Shame",
+      "publisher": "Hurst",
+      "year": "2017",
+      "url": "",
+      "note": "The massacre of February 1937 and the range of estimates of its victims; Debre Libanos.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-08",
+      "type": "book",
+      "author": "Davide Rodogno",
+      "title": "Fascism's European Empire: Italian Occupation during the Second World War",
+      "publisher": "Cambridge University Press",
+      "year": "2006",
+      "url": "",
+      "note": "Italian occupation of the Balkans, Greece and France; camps and reprisals.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-09",
+      "type": "book",
+      "author": "Michele Sarfatti",
+      "title": "The Jews in Mussolini's Italy: From Equality to Persecution",
+      "publisher": "University of Wisconsin Press",
+      "year": "2006",
+      "url": "",
+      "note": "The racial laws of 1938 and the persecution of 1943–1945.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-10",
+      "type": "memoir",
+      "author": "Galeazzo Ciano (ed. Hugh Gibson)",
+      "title": "The Ciano Diaries, 1939–1943",
+      "publisher": "Doubleday",
+      "year": "1946",
+      "url": "",
+      "note": "Diary of the Italian foreign minister; entry of 12 October 1940 on the decision to attack Greece.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-11",
+      "type": "speech",
+      "author": "Benito Mussolini",
+      "title": "Speech to the Chamber of Deputies, Rome, 3 January 1925",
+      "publisher": "Atti parlamentari, Camera dei deputati",
+      "year": "1925",
+      "url": "",
+      "note": "Stenographic record of the speech taking responsibility for the Matteotti crisis.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-12",
+      "type": "speech",
+      "author": "Benito Mussolini",
+      "title": "Proclamation of the empire, balcony of the Palazzo Venezia, Rome, 9 May 1936",
+      "publisher": "Italian press and EIAR radio",
+      "year": "1936",
+      "url": "",
+      "note": "Standard Italian text of the speech announcing the annexation of Ethiopia.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-13",
+      "type": "speech",
+      "author": "Benito Mussolini",
+      "title": "Declaration of war, balcony of the Palazzo Venezia, Rome, 10 June 1940",
+      "publisher": "Italian press and EIAR radio",
+      "year": "1940",
+      "url": "",
+      "note": "Standard Italian text of the speech announcing war on Britain and France.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-14",
+      "type": "book",
+      "author": "F. W. Deakin",
+      "title": "The Brutal Friendship: Mussolini, Hitler and the Fall of Italian Fascism",
+      "publisher": "Weidenfeld & Nicolson",
+      "year": "1962",
+      "url": "",
+      "note": "Feltre, the Grand Council vote of 24–25 July 1943, the Salò Republic and the Verona trial.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-15",
+      "type": "book",
+      "author": "Liliana Picciotto",
+      "title": "Il libro della memoria: Gli ebrei deportati dall'Italia (1943–1945)",
+      "publisher": "Mursia",
+      "year": "1991",
+      "url": "",
+      "note": "Names and numbers of the Jews deported from Italy and the Dodecanese islands.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-16",
+      "type": "book",
+      "author": "Mauro Canali",
+      "title": "Il delitto Matteotti",
+      "publisher": "Il Mulino",
+      "year": "1997",
+      "url": "",
+      "note": "Argues from police and court records that the murder was ordered from Mussolini's inner circle.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-17",
+      "type": "book",
+      "author": "Jonathan Steinberg",
+      "title": "All or Nothing: The Axis and the Holocaust, 1941–1943",
+      "publisher": "Routledge",
+      "year": "1990",
+      "url": "",
+      "note": "Italian officers and diplomats who refused to hand Jews over to the Germans in occupied territories.",
+      "checked": false
+    },
+    {
+      "id": "mussolini-18",
+      "type": "book",
+      "author": "Paul Corner",
+      "title": "The Fascist Party and Popular Opinion in Mussolini's Italy",
+      "publisher": "Oxford University Press",
+      "year": "2012",
+      "url": "",
+      "note": "Critique of the 'consent' thesis; the limits of popular support for the regime.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Benito Mussolini",
+    "fullName": "Benito Amilcare Andrea Mussolini",
+    "role": "Prime Minister of Italy and Fascist dictator, 1922–1943; head of the Italian Social Republic, 1943–1945",
+    "nation": "Italy",
+    "bornPlace": "Dovia di Predappio, Forlì, Italy",
+    "diedPlace": "Giulino di Mezzegra, near Lake Como, Italy",
+    "deathNote": "Shot by Italian partisans the day after his capture; the next day his body was hung upside down in Piazzale Loreto, Milan.",
+    "summary": "Benito Mussolini, a former socialist journalist, founded the Fascist movement in 1919 and ruled Italy as its dictator from 1922 to 1943. He destroyed Italian democracy, conquered Ethiopia with the help of poison gas and, from 1936, tied Italy ever more closely to Hitler's Germany. In June 1940 he took an unprepared country into the war, expecting a quick and cheap victory; instead, defeats in Greece and Africa made Italy dependent on its ally. Deposed in July 1943, he was rescued by the Germans and headed a puppet state in northern Italy until partisans shot him in April 1945.",
+    "facts": [
+      [
+        "Prime Minister",
+        "October 1922 – 25 July 1943"
+      ],
+      [
+        "Title",
+        "Duce (‘leader’) of Fascism"
+      ],
+      [
+        "Party",
+        "Italian Socialist Party until 1914; National Fascist Party (founded 1921)"
+      ],
+      [
+        "Head of the Italian Social Republic",
+        "September 1943 – April 1945"
+      ],
+      [
+        "Married",
+        "Rachele Guidi (civil marriage, 1915)"
+      ],
+      [
+        "Children",
+        "Edda, Vittorio, Bruno, Romano and Anna Maria"
+      ],
+      [
+        "Military service",
+        "Bersaglieri (light infantry), 1915–1917; wounded, rose to corporal"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A blacksmith's son from the Romagna",
+        "paragraphs": [
+          "Benito Mussolini was born on 29 July 1883 at Dovia di Predappio, a village in the Romagna, a region of north-central Italy with a long tradition of rebellious politics. His father, Alessandro, was a blacksmith and a socialist; his mother, Rosa Maltoni, was the village schoolteacher. The boy was named after the Mexican revolutionary Benito Juárez. He was intelligent, restless and quick to fight, and he was expelled from a church boarding school for stabbing another pupil with a penknife. Even so, he qualified as an elementary-school teacher in 1901.",
+          "In 1902 he went to Switzerland, partly to escape military service. He worked as a labourer, read Marx, Nietzsche and Georges Sorel, the French theorist of revolutionary violence, and became known as a socialist agitator and journalist. Back in Italy he did his military service, taught for a while and wrote for socialist papers, including one in Trento, which was then ruled by Austria. In 1911 he helped to lead riots in Forlì against Italy's war with the Ottoman Empire over Libya, the war in which Italy also occupied the Dodecanese islands, and he spent about five months in prison. In 1912 he became editor of Avanti!, the Socialist Party's national daily, and one of the party's best-known speakers."
+        ]
+      },
+      {
+        "heading": "From socialism to Fascism, 1914–1922",
+        "paragraphs": [
+          "The First World War changed his course. At first he defended the Socialist line of strict neutrality, but in October 1914 he began to argue that Italy should join the war against Austria-Hungary, believing that war would bring revolution. The party expelled him. In November 1914 he launched his own newspaper, Il Popolo d'Italia, financed by Italian industrialists who wanted war and, historians have found, by French money. Italy entered the war in May 1915. Mussolini served in the Bersaglieri, the light infantry, until February 1917, when he was badly wounded by an exploding mortar during training.",
+          "In Milan on 23 March 1919 he founded the Fasci di combattimento, the ‘combat leagues’. The name came from the fasces, the bundle of rods carried before officials in ancient Rome as a symbol of power and unity. In the election of November 1919 the movement did not win a single seat. Its fortunes changed in 1920–1921, when Italy was shaken by strikes, factory occupations and unrest in the countryside. Armed Fascist squads, the squadristi, attacked socialists, trade unionists and peasant leagues: they beat and killed opponents, burned their offices and forced them to swallow castor oil. Landowners and industrialists paid them, and the police and the army often looked away.",
+          "In 1921 the movement became the National Fascist Party and won seats in parliament. At the end of October 1922 tens of thousands of Blackshirts set out for the capital in the ‘March on Rome’. The army could have stopped them, but King Victor Emmanuel III refused to sign a decree of martial law, and on 29 October he asked Mussolini, who had stayed in Milan, to form a government. Mussolini arrived by train the next day. At 39 he became Italy's youngest prime minister, at the head of a coalition."
+        ]
+      },
+      {
+        "heading": "Building a dictatorship, 1922–1929",
+        "paragraphs": [
+          "At first Mussolini governed within the old constitution while Fascist violence continued. A new electoral law gave two-thirds of the seats to the list that won the most votes, and in the election of April 1924, held amid intimidation, the government's list took about two-thirds of the vote. On 30 May the Socialist deputy Giacomo Matteotti denounced the fraud and violence in parliament. On 10 June he was kidnapped in Rome by a Fascist gang and murdered; his body was found in August. Most opposition deputies walked out of parliament in protest, the so-called Aventine Secession, and for some months the government seemed close to falling.",
+          "Mussolini survived because the king, the army, big business and the Church did not abandon him, and because the opposition had no plan beyond waiting. Pressed by Fascist hardliners, on 3 January 1925 he told the Chamber of Deputies that he alone took responsibility for everything that had happened. Over the next two years the regime abolished free elections, banned the opposition parties and silenced the free press. It created a Special Tribunal for political crimes and a secret police, later known as the OVRA, and sent thousands of opponents into internal exile (confino) on islands and in remote villages. The Communist leader Antonio Gramsci, arrested in 1926, died in 1937 after more than ten years in prison and prison clinics.",
+          "Mussolini called the result a ‘totalitarian’ state, in which nothing was to exist outside the State. In practice he shared power. The king remained head of state and, in law, commander of the armed forces. With the Catholic Church Mussolini made peace through the Lateran Pacts of 11 February 1929, which created the independent Vatican City and made Catholicism the state religion. Above all he built a cult of himself as the Duce, the ‘leader’. Photographs and newsreels showed him as athlete, pilot, farmer and father of the nation, and propaganda presented him as a man who was never wrong."
+        ]
+      },
+      {
+        "heading": "Empire in Africa",
+        "paragraphs": [
+          "Mussolini wanted Italy to be a great power and the Mediterranean to become, as in Roman times, an Italian sea. In Libya, which Italy had taken from the Ottoman Empire in 1911–1912, his generals crushed a long resistance led by Omar al-Mukhtar. In 1930–1931 about 100,000 people of Cyrenaica, in eastern Libya, were driven into concentration camps in the desert, where tens of thousands died. Al-Mukhtar was captured and hanged in September 1931.",
+          "On 3 October 1935 Italy invaded Ethiopia, one of the last independent states in Africa and, like Italy, a member of the League of Nations. The League imposed economic sanctions, but they did not include oil. Mussolini authorised the use of poison gas, which was banned by the Geneva Protocol of 1925 that Italy had ratified. Italian aircraft dropped and sprayed mustard gas on Ethiopian soldiers and villages, and they bombed Red Cross field hospitals. Addis Ababa fell on 5 May 1936. Four days later Mussolini proclaimed from his balcony in Rome that Italy at last had its empire, and King Victor Emmanuel took the title Emperor of Ethiopia.",
+          "At home the war was the most popular moment of his rule. In Ethiopia it was followed by a brutal occupation. After an attempt on the life of the viceroy, Marshal Rodolfo Graziani, in February 1937, Fascist militiamen, soldiers and settlers massacred residents of Addis Ababa for three days; estimates of the dead range from about 1,400 to 30,000. In May 1937 hundreds of monks and pilgrims were killed at the monastery of Debre Libanos. For decades Italy denied that it had used gas. The government admitted it only in 1996, after the historian Angelo Del Boca had documented it."
+        ]
+      },
+      {
+        "heading": "Hitler's partner, 1936–1939",
+        "paragraphs": [
+          "In the early 1930s Mussolini distrusted Hitler. When Austrian Nazis murdered the Austrian chancellor Engelbert Dollfuss in July 1934, he sent troops to the Brenner Pass as a warning to Germany. The Ethiopian war changed this: Britain and France had opposed him, Germany had not. In the Spanish Civil War of 1936–1939 both dictators supported Franco; Italy sent tens of thousands of soldiers, and Italian aircraft bombed Barcelona. On 1 November 1936 Mussolini announced that Rome and Berlin now formed an ‘axis’ around which Europe would turn. Italy joined the Anti-Comintern Pact in 1937 and accepted Germany's annexation of Austria in March 1938. At Munich in September 1938 Mussolini played the part of Europe's peacemaker.",
+          "In 1938 the regime turned openly antisemitic. A ‘Manifesto of Race’ published in July claimed that Italians belonged to an ‘Aryan’ race. Laws passed between September and November 1938 expelled Jews from schools, universities, the civil service, the armed forces and many professions, banned marriages between Jews and other Italians and ordered most foreign Jews to leave the country. Italy had about 47,000 Jews, most of them patriots and some of them early members of the Fascist party. The laws were Mussolini's own decision; Germany had not asked for them.",
+          "In April 1939 Italy occupied Albania. The move alarmed Turkey, which was already watching Italy fortify the Dodecanese islands, held since 1912, just off the coast of Anatolia. In March 1934 Mussolini had declared that Italy's historic objectives lay in Asia and Africa, words that Turkish leaders took as a threat. Fear of Italian ambitions in the eastern Mediterranean was one of the main reasons why Turkey made a declaration of mutual assistance with Britain in May 1939 and signed the Anglo-French-Turkish Treaty of Alliance in October.",
+          "On 22 May 1939 Italy and Germany signed the Pact of Steel, which bound each country to support the other in any war, even one that it had started itself. Mussolini had told the Germans that Italy needed several years of peace before a great war, and his generals knew that the army was short of modern weapons. When Hitler invaded Poland in September 1939, Mussolini kept out and declared Italy ‘non-belligerent’, a term chosen to sound less humble than ‘neutral’."
+        ]
+      },
+      {
+        "heading": "The ‘parallel war’, 1940–1942",
+        "paragraphs": [
+          "Germany's lightning victories in the spring of 1940 convinced Mussolini that the war would soon be over and that Italy would get nothing at the peace table unless it fought. At the Brenner Pass on 18 March he promised Hitler that Italy would enter the war. On 10 June 1940, with France already collapsing, he announced from the balcony of the Palazzo Venezia in Rome that Italy was at war with Britain and France. The Italian offensive in the Alps achieved almost nothing before France signed an armistice.",
+          "Mussolini called his strategy a ‘parallel war’: Italy would fight beside Germany but for its own aims, in the Mediterranean, the Balkans and Africa. It failed almost everywhere. In August 1940 Italian troops took British Somaliland, and in September Marshal Graziani advanced about 100 kilometres into Egypt and stopped. On 28 October 1940, without warning Hitler in advance, Mussolini invaded Greece from Albania. Within weeks the Greeks drove the Italians back deep into Albania. In November British torpedo bombers crippled the Italian battle fleet at Taranto. In December a much smaller British force attacked in Egypt; by February 1941 Italy's Tenth Army had been destroyed and about 130,000 Italians had been taken prisoner. The empire in East Africa was lost in 1941: Emperor Haile Selassie returned to Addis Ababa on 5 May 1941, five years to the day after the Italians had entered it.",
+          "Germany had to rescue its ally. Rommel's Afrika Korps landed in Libya in February 1941, and in April the Wehrmacht conquered Yugoslavia and Greece. From then on Italy fought what was in effect a subordinate war. It took a large share of the occupation of Greece and Yugoslavia. In occupied Greece, requisitioning and blockade brought famine, which killed tens of thousands in and around Athens in the winter of 1941–1942 alone. In Slovenia, Croatia and Montenegro the Italian army burned villages, shot hostages and interned tens of thousands of civilians in camps such as Rab, where well over a thousand people died.",
+          "Mussolini also sent troops to the Soviet Union in 1941, wanting a share of what he expected to be a German victory, and in 1942 an Italian army of about 230,000 men fought on the Don. It was shattered by the Soviet offensives of December 1942 and January 1943; tens of thousands of men died in the retreat or in Soviet captivity. At home food was rationed, the cities of the north were bombed, and with each defeat the regime lost more of its credit."
+        ]
+      },
+      {
+        "heading": "The fall, 1943",
+        "paragraphs": [
+          "In May 1943 the last Axis troops in Tunisia surrendered, and on 10 July the Allies landed in Sicily. Mussolini, ill with a stomach ulcer, met Hitler at Feltre on 19 July, intending to ask for Italy to be released from the war, but he did not dare to raise it. On the same day Allied bombers struck Rome for the first time.",
+          "Two plots now moved side by side. Leading Fascists around Dino Grandi wanted to save the regime by dropping its leader, while the king and his generals wanted to be rid of both. At a meeting of the Fascist Grand Council on the night of 24–25 July, 19 members voted for Grandi's motion asking the king to take back his full powers; 8 voted against and one abstained. Among those who voted against Mussolini was his son-in-law and former foreign minister, Galeazzo Ciano. On the afternoon of 25 July the king dismissed Mussolini and had him arrested as he left the royal villa. Marshal Pietro Badoglio became prime minister. Not a shot was fired to defend the dictator, and crowds pulled down Fascist symbols in the streets."
+        ]
+      },
+      {
+        "heading": "Hitler's puppet: the Salò Republic, 1943–1945",
+        "paragraphs": [
+          "Mussolini was held on the islands of Ponza and La Maddalena and then in a hotel at Campo Imperatore, high on the Gran Sasso in the Apennines. After Italy's armistice with the Allies was announced on 8 September 1943, German troops occupied most of the country. On 12 September German paratroopers and SS commandos landed in gliders beside the hotel and flew Mussolini out in a light aircraft. Hitler put him at the head of a new Fascist state in the German-occupied north, the Italian Social Republic, usually called the Salò Republic after the town on Lake Garda where several of its ministries were based.",
+          "Mussolini lived at Gargnano on Lake Garda under SS guard and had little real power. His republic fought a bitter civil war against the Resistance; its militias joined the Germans in hunting partisans and in reprisals against civilians. It declared Jews to be enemy aliens and in November 1943 ordered their arrest and the seizure of their property, which helped the Germans to deport them. In all, about 8,000 Jews were deported from Italy and from the Italian-ruled Dodecanese islands, most of them to Auschwitz, and only a small minority came back.",
+          "The republic also took revenge for 25 July. Six members of the Grand Council who had voted against Mussolini were in its hands. After a short show trial at Verona, five of them, including Ciano and the aged Marshal Emilio De Bono, were shot on 11 January 1944. Mussolini did nothing to save his son-in-law. His daughter Edda fled to Switzerland with Ciano's diaries, which became one of the main sources for the history of Fascist foreign policy.",
+          "In April 1945 the German front in Italy collapsed and partisans rose in the cities of the north. Mussolini left Milan on 25 April and tried to escape northwards along Lake Como with a German convoy. On 27 April partisans stopped the convoy at Dongo and found him in a German soldier's greatcoat and helmet. The next day, 28 April, he and his mistress Clara Petacci were shot near the village of Giulino di Mezzegra; the exact circumstances are still disputed. On 29 April their bodies and those of other executed Fascist leaders were hung upside down from the roof of a petrol station in Piazzale Loreto in Milan, the square where Fascist militiamen had shot fifteen partisans and left their bodies on display in August 1944."
+        ]
+      },
+      {
+        "heading": "After death",
+        "paragraphs": [
+          "Mussolini was buried in an unmarked grave in Milan. In April 1946 young neo-fascists dug up the body and hid it; after it was recovered, the authorities kept it hidden in a monastery for more than ten years. In 1957 it was handed back to his family and buried in the family crypt at Predappio. In June 1946 Italians voted in a referendum to abolish the monarchy, which had been compromised by more than twenty years of partnership with him."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1935-10-03",
+        "month": "prologue",
+        "text": "Italy invades Ethiopia; Italian aircraft later use poison gas against soldiers and civilians."
+      },
+      {
+        "date": "1939-04-07",
+        "month": "prologue",
+        "text": "Italian troops occupy Albania, alarming Greece, Yugoslavia and Turkey."
+      },
+      {
+        "date": "1939-05-22",
+        "month": "prologue",
+        "text": "Italy and Germany sign the Pact of Steel, a full military alliance."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "As Germany invades Poland, Mussolini declares Italy ‘non-belligerent’ and stays out of the war."
+      },
+      {
+        "date": "1940-03-18",
+        "month": "1940-03",
+        "text": "Meets Hitler at the Brenner Pass and promises that Italy will enter the war."
+      },
+      {
+        "date": "1940-06-10",
+        "month": "1940-06",
+        "text": "Declares war on Britain and France from the balcony of the Palazzo Venezia in Rome."
+      },
+      {
+        "date": "1940-09-13",
+        "month": "1940-09",
+        "text": "On his orders Marshal Graziani's army invades Egypt, advancing about 100 kilometres to Sidi Barrani before halting."
+      },
+      {
+        "date": "1940-10-28",
+        "month": "1940-10",
+        "text": "Invades Greece from Albania without telling Hitler beforehand; within weeks the Greeks drive the Italians back."
+      },
+      {
+        "date": "1940-12-09",
+        "month": "1940-12",
+        "text": "Britain's Operation Compass begins in Egypt; by February 1941 the Italian Tenth Army has been destroyed."
+      },
+      {
+        "date": "1941-04-06",
+        "month": "1941-04",
+        "text": "Germany invades Yugoslavia and Greece, rescuing Italy in the Balkans; Italy takes a large share of the occupation."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "Italy declares war on the Soviet Union and sends an expeditionary corps to the Eastern Front."
+      },
+      {
+        "date": "1941-12-11",
+        "month": "1941-12",
+        "text": "Italy declares war on the United States, alongside Germany."
+      },
+      {
+        "date": "1943-07-25",
+        "month": "1943-07",
+        "text": "After a vote against him in the Fascist Grand Council, the king dismisses Mussolini and has him arrested."
+      },
+      {
+        "date": "1943-09-12",
+        "month": "1943-09",
+        "text": "German paratroopers and SS commandos free him from the Gran Sasso; on 23 September he proclaims a new Fascist state in the north."
+      },
+      {
+        "date": "1944-01-11",
+        "month": "1944-01",
+        "text": "His son-in-law Galeazzo Ciano and four other members of the Grand Council are shot at Verona."
+      },
+      {
+        "date": "1945-04-28",
+        "month": "1945-04",
+        "text": "Shot by partisans near Lake Como, a day after his capture at Dongo; on 29 April his body is hung up in Piazzale Loreto, Milan."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "I declare here, before this Assembly and before the whole Italian people, that I alone assume the political, moral and historical responsibility for all that has happened… If Fascism has been a criminal association, then I am the head of this criminal association!",
+        "original": "Ebbene, io dichiaro qui, al cospetto di questa Assemblea e al cospetto di tutto il popolo italiano, che io assumo, io solo, la responsabilità politica, morale, storica di tutto quanto è avvenuto. […] Se il fascismo è stato un'associazione a delinquere, io sono il capo di questa associazione a delinquere!",
+        "date": "1925-01-03",
+        "context": "Speech to the Chamber of Deputies at the height of the crisis over the murder of Giacomo Matteotti; it opened the way to open dictatorship (translation).",
+        "sourceIds": [
+          "mussolini-11",
+          "mussolini-01"
+        ]
+      },
+      {
+        "text": "Italy finally has its empire.",
+        "original": "L'Italia ha finalmente il suo impero.",
+        "date": "1936-05-09",
+        "context": "Speech from the balcony of the Palazzo Venezia in Rome proclaiming the annexation of Ethiopia, four days after Italian troops entered Addis Ababa (translation).",
+        "sourceIds": [
+          "mussolini-12",
+          "mussolini-02"
+        ]
+      },
+      {
+        "text": "An hour appointed by destiny is striking in the sky of our fatherland. The hour of irrevocable decisions.",
+        "original": "Un'ora segnata dal destino batte nel cielo della nostra patria. L'ora delle decisioni irrevocabili.",
+        "date": "1940-06-10",
+        "context": "Announcing Italy's declaration of war on Britain and France to the crowd below the balcony of the Palazzo Venezia; the speech was broadcast across Italy (translation).",
+        "sourceIds": [
+          "mussolini-13",
+          "mussolini-01"
+        ]
+      },
+      {
+        "text": "Hitler always faces me with a fait accompli. This time I am going to pay him back in his own coin. He will find out from the papers that I have occupied Greece.",
+        "original": "",
+        "date": "1940-10-12",
+        "context": "Mussolini's words as recorded in the diary of his foreign minister, Galeazzo Ciano, after German troops had entered Romania without warning to Rome (English edition of the diary).",
+        "sourceIds": [
+          "mussolini-10"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Did Mussolini order the murder of Giacomo Matteotti?",
+        "positions": [
+          "Renzo De Felice and other historians held that no order from Mussolini has been proved. The killers came from his circle and acted in a climate he had created, but the murder harmed him politically. On this view his guilt was political rather than direct — the responsibility he himself claimed on 3 January 1925.",
+          "Mauro Canali, working from police and court records, argues that the gang was a secret squad run from Mussolini's own press office and that the killing was ordered from the top, possibly because Matteotti was preparing to expose bribes paid over an oil concession to the American Sinclair company."
+        ]
+      },
+      {
+        "question": "How popular was Fascism?",
+        "positions": [
+          "Renzo De Felice argued that between about 1929 and 1936 the regime enjoyed broad popular consent, which peaked with the conquest of Ethiopia. Christopher Duggan's study of letters and diaries shows how many Italians felt a real emotional bond with the Duce.",
+          "Critics, among them R. J. B. Bosworth and Paul Corner, stress the police state, the violence behind the regime and the passivity and private grumbling of much of the population. Consent, where it existed, was shallow and conditional, and it drained away quickly once the war went badly."
+        ]
+      },
+      {
+        "question": "‘Italiani, brava gente’ — did Fascist Italy behave better than Nazi Germany?",
+        "positions": [
+          "Between 1941 and 1943 Italian officers and diplomats often refused to hand Jews over to the Germans in Italian-occupied France, Croatia and Greece, saving thousands of lives, as Jonathan Steinberg has shown. This fed the post-war image of the ‘good Italians’.",
+          "Historians such as Davide Rodogno and Michele Sarfatti point out that the regime passed its own racial laws in 1938; that Mussolini himself approved German requests for the handover of Jews, which were blocked only by his officials' delays; that the army committed grave crimes against civilians in Libya, Ethiopia and the Balkans; and that the Salò Republic helped to deport Italy's Jews. The ‘good Italian’ myth helped Italy to avoid facing these crimes for decades."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "R. J. B. Bosworth",
+        "work": "Mussolini (2002)",
+        "point": "Presents Mussolini as a provincial intellectual and skilful opportunist whose power was always limited by the king, the Church, the army and big business. The ‘totalitarian’ state was more boast than reality — but the violence, racism and wars it produced were real."
+      },
+      {
+        "historian": "Denis Mack Smith",
+        "work": "Mussolini (1981)",
+        "point": "Portrays Mussolini as a gifted journalist and propagandist who cared more for appearances than for administration and whose foreign policy was driven by the pursuit of prestige; by 1940 he had come to believe his own propaganda about Italy's strength."
+      },
+      {
+        "historian": "Christopher Duggan",
+        "work": "Fascist Voices: An Intimate History of Mussolini's Italy (2012)",
+        "point": "Uses diaries and the letters ordinary Italians wrote to Mussolini to show that many felt a genuine, almost religious attachment to the Duce, which helps to explain why the regime lasted so long."
+      },
+      {
+        "historian": "Renzo De Felice",
+        "work": "Mussolini (8 vols., 1965–1997)",
+        "point": "The great multi-volume biography argued that the regime enjoyed real mass consent in the early 1930s and that Italian Fascism should be distinguished from Nazism. It transformed Italian research but was criticised for playing down the regime's violence and racism."
+      },
+      {
+        "historian": "MacGregor Knox",
+        "work": "Mussolini Unleashed, 1939–1941 (1982)",
+        "point": "Argues that Mussolini went to war not as a mere opportunist but to carry out long-held ideological aims: an empire in the Mediterranean and a Fascist revolution at home, to be won through victory abroad."
+      }
+    ],
+    "legacy": [
+      "In Italy, the Resistance and the fall of Fascism became the founding story of the Republic. The constitution of 1948 bans the reconstitution of the Fascist party, and a law of 1952 makes it a crime to glorify it. Yet a neo-fascist party, the Italian Social Movement, founded in 1946 by veterans of the Salò Republic, sat in parliament for decades, and its heirs entered national governments from the 1990s. How to judge that inheritance is still argued over in Italian politics.",
+      "In popular memory a softened image survives: Mussolini as a strongman who ‘also did good things’ — draining marshes, building towns and roads, making the trains run on time — and whose one great mistake was the alliance with Hitler. Historians reject this picture. Many of the public works were exaggerated by propaganda, and the dictatorship rested on violence, racist laws and wars of aggression that cost hundreds of thousands of lives in Africa, the Balkans and Italy itself. The crimes in Libya and Ethiopia entered Italian public debate late: the use of gas was admitted only in 1996, and in 2008 Italy apologised to Libya for colonial rule in a treaty of friendship.",
+      "Abroad, Mussolini is remembered as the inventor of fascism, the first dictator of the inter-war radical right, whom Hitler admired and copied — the Munich putsch of 1923 was meant to be a German March on Rome. His jutting chin and balcony speeches made him easy to caricature, from Charlie Chaplin's The Great Dictator onwards. That image can hide how much harm he did. His grave at Predappio is still a place of pilgrimage for neo-fascists, and shops in the town sell Fascist souvenirs."
+    ],
+    "didYouKnow": [
+      "As a young socialist, Mussolini was jailed in 1911–1912 for leading protests against Italy's war with the Ottoman Empire — the war in which Italy took Libya and occupied the Dodecanese islands off the Turkish coast.",
+      "The word ‘totalitarian’ was first used in 1923 by Italian opponents of Fascism, as a criticism. Mussolini later adopted it with pride.",
+      "Before he made his name in politics, Mussolini wrote a melodramatic anticlerical novel, The Cardinal's Mistress, published in instalments in 1910.",
+      "The black shirt and the stiff-armed ‘Roman salute’, later copied all over Europe, came to Fascism from the arditi, Italy's storm troops in the First World War, and from the poet Gabriele D'Annunzio's occupation of Fiume (today's Rijeka) in 1919–1920."
+    ]
+  },
+  "tr": {
+    "name": "Benito Mussolini",
+    "fullName": "Benito Amilcare Andrea Mussolini",
+    "role": "İtalya Başbakanı ve faşist diktatör (1922–1943); İtalyan Sosyal Cumhuriyeti'nin başı (1943–1945)",
+    "nation": "İtalya",
+    "bornPlace": "Dovia di Predappio, Forlì, İtalya",
+    "diedPlace": "Giulino di Mezzegra, Como Gölü yakınları, İtalya",
+    "deathNote": "Yakalanmasından bir gün sonra İtalyan partizanlar tarafından kurşuna dizildi; ertesi gün cesedi Milano'daki Piazzale Loreto'da baş aşağı asıldı.",
+    "summary": "Eski bir sosyalist gazeteci olan Benito Mussolini, 1919'da faşist hareketi kurdu ve 1922'den 1943'e kadar İtalya'yı diktatör olarak yönetti. İtalyan demokrasisini yıktı, Etiyopya'yı zehirli gaz da kullanarak fethetti ve 1936'dan itibaren İtalya'yı Hitler Almanyası'na giderek daha sıkı bağladı. Haziran 1940'ta hızlı ve ucuz bir zafer beklentisiyle hazırlıksız bir ülkeyi savaşa soktu; ama Yunanistan'da ve Afrika'da uğradığı yenilgiler İtalya'yı müttefikine muhtaç bıraktı. Temmuz 1943'te devrilen Mussolini, Almanlar tarafından kurtarıldı ve Nisan 1945'te partizanlar onu kurşuna dizene kadar Kuzey İtalya'da bir kukla devletin başında kaldı.",
+    "facts": [
+      [
+        "Başbakanlık",
+        "Ekim 1922 – 25 Temmuz 1943"
+      ],
+      [
+        "Unvanı",
+        "Faşizmin Duçe'si (“önder”)"
+      ],
+      [
+        "Partisi",
+        "1914'e kadar İtalyan Sosyalist Partisi; Ulusal Faşist Parti (1921'de kuruldu)"
+      ],
+      [
+        "İtalyan Sosyal Cumhuriyeti'nin başı",
+        "Eylül 1943 – Nisan 1945"
+      ],
+      [
+        "Eşi",
+        "Rachele Guidi (resmî nikâh, 1915)"
+      ],
+      [
+        "Çocukları",
+        "Edda, Vittorio, Bruno, Romano ve Anna Maria"
+      ],
+      [
+        "Askerliği",
+        "Bersaglieri (hafif piyade), 1915–1917; yaralandı, onbaşılığa yükseldi"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Romagna'dan bir demirci oğlu",
+        "paragraphs": [
+          "Benito Mussolini 29 Temmuz 1883'te, Orta-Kuzey İtalya'da isyankâr siyasetiyle tanınan Romagna bölgesindeki Dovia di Predappio köyünde doğdu. Babası Alessandro sosyalist bir demirciydi; annesi Rosa Maltoni ise köyün öğretmeniydi. Çocuğa Meksikalı devrimci Benito Juárez'in adı verildi. Zeki, yerinde duramayan ve kavgaya hazır bir çocuktu; bir kilise yatılı okulundan, bir arkadaşını çakıyla yaraladığı için kovuldu. Yine de 1901'de ilkokul öğretmeni olma hakkını kazandı.",
+          "1902'de, kısmen askerlikten kaçmak için İsviçre'ye gitti. Orada işçilik yaptı; Marx'ı, Nietzsche'yi ve devrimci şiddetin Fransız kuramcısı Georges Sorel'i okudu ve sosyalist bir ajitatör ve gazeteci olarak tanındı. İtalya'ya dönünce askerliğini yaptı, bir süre öğretmenlik etti ve o sırada Avusturya yönetimindeki Trento'da çıkan bir gazete de dahil olmak üzere sosyalist yayınlarda yazdı. 1911'de, İtalya'nın Libya'yı almak için Osmanlı Devleti'ne karşı açtığı Trablusgarp Savaşı'nı protesto eden Forlì ayaklanmasının önderlerinden biri oldu ve yaklaşık beş ay hapis yattı; İtalya Oniki Ada'yı da bu savaş sırasında işgal etmişti. 1912'de Sosyalist Parti'nin ulusal gazetesi Avanti!'nin başına geçti ve partinin en tanınmış hatiplerinden biri oldu."
+        ]
+      },
+      {
+        "heading": "Sosyalizmden faşizme, 1914–1922",
+        "paragraphs": [
+          "Birinci Dünya Savaşı onun yolunu değiştirdi. Başta Sosyalistlerin katı tarafsızlık çizgisini savundu; ama Ekim 1914'te, savaşın devrim getireceğine inanarak İtalya'nın Avusturya-Macaristan'a karşı savaşa girmesini istemeye başladı. Parti onu ihraç etti. Kasım 1914'te, savaş isteyen İtalyan sanayicilerin ve —tarihçilerin ortaya koyduğu üzere— Fransa'nın parasıyla kendi gazetesi Il Popolo d'Italia'yı çıkardı. İtalya Mayıs 1915'te savaşa girdi. Mussolini hafif piyade sınıfı Bersaglieri'de savaştı; Şubat 1917'de bir eğitim sırasında patlayan bir havan topuyla ağır yaralandı.",
+          "23 Mart 1919'da Milano'da Fasci di combattimento'yu (“savaş birlikleri”) kurdu. Ad, antik Roma'da yöneticilerin önünde taşınan ve gücü ve birliği simgeleyen değnek demeti fasces'ten geliyordu. Hareket Kasım 1919 seçimlerinde tek bir sandalye bile kazanamadı. Talihi 1920-1921'de, İtalya grevler, fabrika işgalleri ve kırsaldaki huzursuzlukla sarsılırken döndü. Silahlı faşist çeteler, yani squadristi, sosyalistlere, sendikacılara ve köylü birliklerine saldırdı: Muhaliflerini dövdüler, öldürdüler, bürolarını yaktılar ve onlara zorla hint yağı içirdiler. Toprak sahipleri ve sanayiciler bu çeteleri finanse ediyor, polis ve ordu çoğu zaman göz yumuyordu.",
+          "Hareket 1921'de Ulusal Faşist Parti'ye dönüştü ve parlamentoya girdi. Ekim 1922'nin sonunda on binlerce Kara Gömlekli, “Roma Yürüyüşü” ile başkente doğru yola çıktı. Ordu onları durdurabilirdi; ama Kral III. Vittorio Emanuele sıkıyönetim kararnamesini imzalamayı reddetti ve 29 Ekim'de, Milano'da bekleyen Mussolini'den hükûmeti kurmasını istedi. Mussolini ertesi gün trenle Roma'ya geldi. 39 yaşında, bir koalisyonun başında İtalya'nın en genç başbakanı oldu."
+        ]
+      },
+      {
+        "heading": "Diktatörlüğün kuruluşu, 1922–1929",
+        "paragraphs": [
+          "Mussolini başlangıçta eski anayasanın sınırları içinde yönetti; faşist şiddet ise sürüyordu. Yeni bir seçim yasası, en çok oyu alan listeye sandalyelerin üçte ikisini veriyordu. Nisan 1924'te yıldırma ortamında yapılan seçimde hükûmet listesi oyların yaklaşık üçte ikisini aldı. 30 Mayıs'ta Sosyalist milletvekili Giacomo Matteotti, Meclis'te hileyi ve şiddeti açıkça suçladı. 10 Haziran'da Roma'da bir faşist çete tarafından kaçırılıp öldürüldü; cesedi ağustosta bulundu. Muhalefet milletvekillerinin çoğu protesto için Meclis'i terk etti (“Aventino ayrılığı”) ve hükûmet birkaç ay boyunca düşmenin eşiğinde göründü.",
+          "Mussolini ayakta kaldı; çünkü kral, ordu, büyük sermaye ve Kilise ondan desteğini çekmedi, muhalefetin de beklemekten başka bir planı yoktu. Faşist sertlik yanlılarının baskısıyla 3 Ocak 1925'te Temsilciler Meclisi'nde, olup biten her şeyin sorumluluğunu yalnızca kendisinin üstlendiğini ilan etti. Sonraki iki yılda rejim serbest seçimleri kaldırdı, muhalefet partilerini yasakladı ve özgür basını susturdu. Siyasi suçlar için bir Özel Mahkeme ile sonradan OVRA adıyla bilinecek bir gizli polis kurdu; binlerce muhalifi adalara ve ücra köylere sürgüne (confino) gönderdi. 1926'da tutuklanan Komünist önder Antonio Gramsci, on yılı aşan hapis ve cezaevi kliniği yıllarının ardından 1937'de öldü.",
+          "Mussolini bu düzene, Devlet'in dışında hiçbir şeyin var olmaması gereken “totaliter” bir devlet adını verdi. Gerçekte ise iktidarı paylaşıyordu. Kral devletin başı ve kâğıt üzerinde silahlı kuvvetlerin başkomutanı olarak kaldı. Mussolini, Katolik Kilisesi'yle 11 Şubat 1929'da imzalanan Laterano Antlaşmaları sayesinde barıştı: Bu antlaşmalar bağımsız Vatikan Şehri'ni yarattı ve Katolikliği devlet dini yaptı. Hepsinden önemlisi, kendisi için “önder” anlamına gelen bir Duçe kültü inşa etti. Fotoğraflar ve haber filmleri onu sporcu, pilot, çiftçi ve ulusun babası olarak gösteriyor, propaganda da onu hiç yanılmayan bir adam olarak sunuyordu."
+        ]
+      },
+      {
+        "heading": "Afrika'da imparatorluk",
+        "paragraphs": [
+          "Mussolini, İtalya'nın büyük bir güç olmasını ve Akdeniz'in Roma çağındaki gibi bir İtalyan denizine dönüşmesini istiyordu. İtalya'nın 1911-1912'de Osmanlı Devleti'nden aldığı Libya'da generalleri, Ömer Muhtar'ın önderliğindeki uzun direnişi ezdi. 1930-1931'de doğu Libya'daki Sirenayka (Berka) bölgesinden yaklaşık 100.000 kişi çöldeki toplama kamplarına sürüldü; bunların on binlercesi öldü. Ömer Muhtar yakalanarak Eylül 1931'de idam edildi.",
+          "3 Ekim 1935'te İtalya, Afrika'nın son bağımsız devletlerinden biri olan ve tıpkı İtalya gibi Milletler Cemiyeti üyesi bulunan Etiyopya'yı (Habeşistan) işgal etti. Cemiyet ekonomik yaptırımlar uyguladı, ama yaptırımlar petrolü kapsamıyordu. Mussolini, İtalya'nın da onayladığı 1925 Cenevre Protokolü'nün yasakladığı zehirli gazın kullanılmasına izin verdi. İtalyan uçakları Etiyopyalı askerlerin ve köylerin üzerine hardal gazı bombaları attı, gaz püskürttü ve Kızılhaç sahra hastanelerini bombaladı. Addis Ababa 5 Mayıs 1936'da düştü. Dört gün sonra Mussolini, Roma'da balkonundan İtalya'nın sonunda imparatorluğuna kavuştuğunu ilan etti; Kral Vittorio Emanuele de Etiyopya İmparatoru unvanını aldı.",
+          "Bu savaş, Mussolini'nin yönetiminin ülke içindeki en popüler anıydı. Etiyopya'da ise ardından acımasız bir işgal geldi. Şubat 1937'de Genel Vali Mareşal Rodolfo Graziani'ye yönelik bir suikast girişiminin ardından faşist milisler, askerler ve İtalyan yerleşimciler üç gün boyunca Addis Ababa halkını katletti; ölü sayısına ilişkin tahminler yaklaşık 1.400 ile 30.000 arasında değişiyor. Mayıs 1937'de Debre Libanos manastırında yüzlerce keşiş ve hacı öldürüldü. İtalya on yıllar boyunca gaz kullandığını inkâr etti. Hükûmet bunu ancak 1996'da, tarihçi Angelo Del Boca kullanımı belgeledikten sonra kabul etti."
+        ]
+      },
+      {
+        "heading": "Hitler'in ortağı, 1936–1939",
+        "paragraphs": [
+          "1930'ların başında Mussolini Hitler'e güvenmiyordu. Temmuz 1934'te Avusturyalı Naziler Avusturya Başbakanı Engelbert Dollfuss'u öldürünce, Almanya'yı uyarmak için Brenner Geçidi'ne asker yığdı. Etiyopya savaşı bunu değiştirdi: İngiltere ve Fransa ona karşı çıkmıştı, Almanya ise çıkmamıştı. 1936-1939 İspanya İç Savaşı'nda iki diktatör de Franco'yu destekledi; İtalya on binlerce asker gönderdi, İtalyan uçakları Barselona'yı bombaladı. 1 Kasım 1936'da Mussolini, Roma ile Berlin'in artık Avrupa'nın etrafında döneceği bir “mihver” oluşturduğunu duyurdu. İtalya 1937'de Anti-Komintern Paktı'na katıldı ve Mart 1938'de Almanya'nın Avusturya'yı ilhakını kabullendi. Eylül 1938'de Münih'te Mussolini, Avrupa'nın barış elçisi rolüne büründü.",
+          "1938'de rejim açıkça Yahudi düşmanı bir yola girdi. Temmuzda yayımlanan “Irk Manifestosu”, İtalyanların “Aryan” bir ırka mensup olduğunu ileri sürdü. Eylül-Kasım 1938 arasında çıkarılan yasalar Yahudileri okullardan, üniversitelerden, devlet memurluğundan, silahlı kuvvetlerden ve pek çok meslekten uzaklaştırdı; Yahudilerle diğer İtalyanlar arasındaki evlilikleri yasakladı ve yabancı Yahudilerin çoğuna ülkeyi terk etmelerini emretti. İtalya'da çoğu yurtsever, bir kısmı da Faşist Parti'nin ilk üyelerinden olan yaklaşık 47.000 Yahudi yaşıyordu. Bu yasalar Mussolini'nin kendi kararıydı; Almanya böyle bir talepte bulunmamıştı.",
+          "Nisan 1939'da İtalya Arnavutluk'u işgal etti. Bu hamle, İtalya'nın 1912'den beri elinde tuttuğu ve Anadolu kıyısının hemen açığındaki Oniki Ada'yı tahkim etmesini zaten kaygıyla izleyen Türkiye'yi alarma geçirdi. Mussolini Mart 1934'te İtalya'nın tarihî hedeflerinin Asya'da ve Afrika'da olduğunu ilan etmişti; Türk yöneticiler bu sözleri bir tehdit olarak algılamıştı. İtalya'nın Doğu Akdeniz'deki emellerinden duyulan kaygı, Türkiye'nin Mayıs 1939'da İngiltere ile bir karşılıklı yardım bildirisi yayımlamasının ve ekimde Türk-İngiliz-Fransız Üçlü İttifak Antlaşması'nı imzalamasının başlıca nedenlerinden biriydi.",
+          "22 Mayıs 1939'da İtalya ile Almanya, iki ülkeyi kendi başlattıkları bir savaşta bile birbirini desteklemeye bağlayan Çelik Paktı'nı imzaladı. Mussolini, büyük bir savaştan önce İtalya'nın birkaç yıllık barışa ihtiyacı olduğunu Almanlara bildirmişti; generalleri de ordunun modern silahlardan yoksun olduğunu biliyordu. Hitler Eylül 1939'da Polonya'yı işgal ettiğinde Mussolini savaşın dışında kaldı ve İtalya'yı “savaş dışı” (non belligerante) ilan etti; bu terim “tarafsız” sözcüğünden daha az mütevazı görünsün diye seçilmişti."
+        ]
+      },
+      {
+        "heading": "“Paralel savaş”, 1940–1942",
+        "paragraphs": [
+          "Almanya'nın 1940 baharındaki yıldırım zaferleri, Mussolini'yi savaşın yakında biteceğine ve İtalya savaşmazsa barış masasında hiçbir şey alamayacağına inandırdı. 18 Mart'ta Brenner Geçidi'nde Hitler'e İtalya'nın savaşa gireceği sözünü verdi. 10 Haziran 1940'ta, Fransa çökmek üzereyken, Roma'daki Venedik Sarayı'nın (Palazzo Venezia) balkonundan İtalya'nın İngiltere ve Fransa ile savaşta olduğunu duyurdu. Alpler'deki İtalyan taarruzu, Fransa ateşkes imzalayana kadar neredeyse hiçbir sonuç vermedi.",
+          "Mussolini stratejisine “paralel savaş” adını verdi: İtalya, Almanya'nın yanında ama kendi hedefleri için Akdeniz'de, Balkanlar'da ve Afrika'da savaşacaktı. Bu strateji hemen her yerde iflas etti. Ağustos 1940'ta İtalyan birlikleri İngiliz Somalisi'ni aldı; eylülde Mareşal Graziani Mısır'a yaklaşık 100 kilometre girip durdu. 28 Ekim 1940'ta Mussolini, Hitler'e önceden haber vermeden Arnavutluk'tan Yunanistan'a saldırdı. Birkaç hafta içinde Yunanlar İtalyanları Arnavutluk'un içlerine kadar geri püskürttü. Kasımda İngiliz torpido uçakları Taranto'da İtalyan savaş filosunu ağır hasara uğrattı. Aralıkta çok daha küçük bir İngiliz kuvveti Mısır'da taarruza geçti; Şubat 1941'e gelindiğinde İtalyan 10. Ordusu yok edilmiş, yaklaşık 130.000 İtalyan esir düşmüştü. Doğu Afrika'daki imparatorluk 1941'de kaybedildi: İmparator Haile Selassie, İtalyanların şehre girişinden tam beş yıl sonra, 5 Mayıs 1941'de Addis Ababa'ya döndü.",
+          "Almanya müttefikini kurtarmak zorunda kaldı. Rommel'in Afrika Kolordusu Şubat 1941'de Libya'ya çıktı ve nisanda Wehrmacht Yugoslavya'yı ve Yunanistan'ı fethetti. O andan itibaren İtalya'nın savaşı, fiilen Almanya'ya bağımlı bir savaştı. İtalya, Yunanistan'ın ve Yugoslavya'nın işgalinde büyük pay aldı. İşgal altındaki Yunanistan'da el konulan erzak ve abluka kıtlığa yol açtı; yalnızca 1941-1942 kışında Atina ve çevresinde on binlerce kişi açlıktan öldü. Slovenya'da, Hırvatistan'da ve Karadağ'da İtalyan ordusu köyleri yaktı, rehineleri kurşuna dizdi ve on binlerce sivili Rab gibi kamplara kapattı; Rab kampında binden fazla kişi hayatını kaybetti.",
+          "Mussolini, bir Alman zaferi olarak gördüğü şeyden pay almak için 1941'de Sovyetler Birliği'ne de asker gönderdi; 1942'de yaklaşık 230.000 kişilik bir İtalyan ordusu Don cephesinde savaşıyordu. Bu ordu Aralık 1942 ve Ocak 1943'teki Sovyet taarruzlarında dağıldı; on binlerce asker geri çekilme sırasında ya da Sovyet esaretinde öldü. Ülke içinde gıda karneye bağlandı, kuzeyin şehirleri bombalandı ve rejim her yenilgiyle biraz daha itibar kaybetti."
+        ]
+      },
+      {
+        "heading": "Düşüş, 1943",
+        "paragraphs": [
+          "Mayıs 1943'te Tunus'taki son Mihver birlikleri teslim oldu; 10 Temmuz'da Müttefikler Sicilya'ya çıktı. Mide ülseriyle boğuşan Mussolini 19 Temmuz'da Feltre'de Hitler'le buluştu; İtalya'nın savaştan çekilmesine izin istemeye niyetliydi, ama konuyu açmaya cesaret edemedi. Aynı gün Müttefik uçakları Roma'yı ilk kez bombaladı.",
+          "Artık iki komplo yan yana ilerliyordu. Dino Grandi çevresindeki önde gelen faşistler rejimi liderinden kurtararak yaşatmak istiyor, kral ve generalleri ise ikisinden birden kurtulmayı amaçlıyordu. 24'ü 25 Temmuz'a bağlayan gece toplanan Faşist Büyük Konsey'de 19 üye, kraldan bütün yetkilerini geri almasını isteyen Grandi önergesine evet dedi; 8 üye hayır oyu verdi, biri çekimser kaldı. Mussolini'ye karşı oy verenler arasında damadı ve eski dışişleri bakanı Galeazzo Ciano da vardı. 25 Temmuz öğleden sonra kral Mussolini'yi görevden aldı ve kraliyet köşkünden çıkarken tutuklattı. Mareşal Pietro Badoglio başbakan oldu. Diktatörü savunmak için tek bir kurşun atılmadı; kalabalıklar sokaklarda faşist simgeleri yıktı."
+        ]
+      },
+      {
+        "heading": "Hitler'in kuklası: Salò Cumhuriyeti, 1943–1945",
+        "paragraphs": [
+          "Mussolini önce Ponza ve La Maddalena adalarında, ardından Apeninler'deki Gran Sasso dağının yükseklerinde, Campo Imperatore'deki bir otelde tutuldu. İtalya'nın Müttefiklerle yaptığı ateşkes 8 Eylül 1943'te duyurulunca Alman birlikleri ülkenin büyük bölümünü işgal etti. 12 Eylül'de Alman paraşütçüleri ve SS komandoları planörlerle otelin yanına indi ve Mussolini'yi küçük bir uçakla dağdan kaçırdı. Hitler onu, Alman işgalindeki kuzeyde kurulan yeni faşist devletin, İtalyan Sosyal Cumhuriyeti'nin başına getirdi. Bakanlıklarından bazıları Garda Gölü kıyısındaki Salò kasabasında bulunduğu için bu devlete genellikle Salò Cumhuriyeti denir.",
+          "Mussolini, Garda Gölü kıyısındaki Gargnano'da SS gözetiminde yaşadı ve gerçek bir gücü pek yoktu. Cumhuriyeti, direnişe karşı acı bir iç savaş yürüttü; milisleri partizan avında ve sivillere yönelik misillemelerde Almanlara katıldı. Yahudileri düşman yabancı ilan etti, Kasım 1943'te tutuklanmalarını ve mallarına el konulmasını emretti ve böylece Almanların onları sürgün etmesine yardım etti. İtalya'dan ve İtalyan yönetimindeki Oniki Ada'dan toplam yaklaşık 8.000 Yahudi, çoğu Auschwitz'e olmak üzere sürgün edildi; bunların yalnızca küçük bir bölümü geri dönebildi.",
+          "Cumhuriyet 25 Temmuz'un intikamını da aldı. Büyük Konsey'de Mussolini'ye karşı oy veren altı üye onun elindeydi. Verona'daki kısa bir göstermelik yargılamanın ardından bunlardan beşi, aralarında Ciano ve yaşlı Mareşal Emilio De Bono da olmak üzere, 11 Ocak 1944'te kurşuna dizildi. Mussolini damadını kurtarmak için hiçbir şey yapmadı. Kızı Edda, Ciano'nun günlükleriyle birlikte İsviçre'ye kaçtı; bu günlükler faşist dış politikanın tarihinin başlıca kaynaklarından biri oldu.",
+          "Nisan 1945'te İtalya'daki Alman cephesi çöktü ve kuzeydeki şehirlerde partizanlar ayaklandı. Mussolini 25 Nisan'da Milano'dan ayrıldı ve bir Alman konvoyuyla Como Gölü boyunca kuzeye kaçmaya çalıştı. 27 Nisan'da partizanlar konvoyu Dongo'da durdurdu ve onu bir Alman askerinin kaputu ve miğferi içinde buldu. Ertesi gün, 28 Nisan'da, Mussolini ve sevgilisi Clara Petacci Giulino di Mezzegra köyü yakınında kurşuna dizildi; olayların tam olarak nasıl geliştiği hâlâ tartışmalıdır. 29 Nisan'da onların ve idam edilen diğer faşist yöneticilerin cesetleri, Milano'daki Piazzale Loreto'da bir benzin istasyonunun çatısından baş aşağı asıldı. Faşist milisler Ağustos 1944'te aynı meydanda on beş partizanı kurşuna dizmiş ve cesetlerini teşhir etmişti."
+        ]
+      },
+      {
+        "heading": "Ölümünden sonra",
+        "paragraphs": [
+          "Mussolini Milano'da isimsiz bir mezara gömüldü. Nisan 1946'da genç neofaşistler cesedi mezardan çıkarıp sakladı; ceset bulunduktan sonra yetkililer onu on yıldan uzun bir süre bir manastırda gizli tuttu. 1957'de ceset ailesine teslim edildi ve Predappio'daki aile mezarlığına gömüldü. Haziran 1946'da İtalyanlar bir halk oylamasıyla, yirmi yılı aşkın süre onunla ortaklık etmiş olan monarşiyi kaldırdı."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1935-10-03",
+        "month": "prologue",
+        "text": "İtalya Etiyopya'yı işgal eder; İtalyan uçakları daha sonra askerlere ve sivillere karşı zehirli gaz kullanır."
+      },
+      {
+        "date": "1939-04-07",
+        "month": "prologue",
+        "text": "İtalyan birlikleri Arnavutluk'u işgal eder; Yunanistan, Yugoslavya ve Türkiye alarma geçer."
+      },
+      {
+        "date": "1939-05-22",
+        "month": "prologue",
+        "text": "İtalya ile Almanya, tam bir askerî ittifak olan Çelik Paktı'nı imzalar."
+      },
+      {
+        "date": "1939-09-01",
+        "month": "1939-09",
+        "text": "Almanya Polonya'yı işgal ederken Mussolini İtalya'yı “savaş dışı” ilan eder ve savaşın dışında kalır."
+      },
+      {
+        "date": "1940-03-18",
+        "month": "1940-03",
+        "text": "Brenner Geçidi'nde Hitler'le buluşur ve İtalya'nın savaşa gireceği sözünü verir."
+      },
+      {
+        "date": "1940-06-10",
+        "month": "1940-06",
+        "text": "Roma'daki Venedik Sarayı'nın balkonundan İngiltere ve Fransa'ya savaş ilan eder."
+      },
+      {
+        "date": "1940-09-13",
+        "month": "1940-09",
+        "text": "Emriyle Mareşal Graziani'nin ordusu Mısır'a girer; yaklaşık 100 kilometre ilerleyip Sidi Barrani'de durur."
+      },
+      {
+        "date": "1940-10-28",
+        "month": "1940-10",
+        "text": "Hitler'e önceden haber vermeden Arnavutluk'tan Yunanistan'a saldırır; birkaç hafta içinde Yunanlar İtalyanları geri püskürtür."
+      },
+      {
+        "date": "1940-12-09",
+        "month": "1940-12",
+        "text": "İngilizlerin Pusula Harekâtı (Operation Compass) Mısır'da başlar; Şubat 1941'e gelindiğinde İtalyan 10. Ordusu yok edilmiştir."
+      },
+      {
+        "date": "1941-04-06",
+        "month": "1941-04",
+        "text": "Almanya Yugoslavya'yı ve Yunanistan'ı işgal ederek İtalya'yı Balkanlar'da kurtarır; İtalya işgalde büyük pay alır."
+      },
+      {
+        "date": "1941-06-22",
+        "month": "1941-06",
+        "text": "İtalya Sovyetler Birliği'ne savaş ilan eder ve Doğu Cephesi'ne bir sefer kolordusu gönderir."
+      },
+      {
+        "date": "1941-12-11",
+        "month": "1941-12",
+        "text": "İtalya, Almanya'yla birlikte Amerika Birleşik Devletleri'ne savaş ilan eder."
+      },
+      {
+        "date": "1943-07-25",
+        "month": "1943-07",
+        "text": "Faşist Büyük Konsey'de aleyhine oy verilmesinin ardından kral Mussolini'yi görevden alır ve tutuklatır."
+      },
+      {
+        "date": "1943-09-12",
+        "month": "1943-09",
+        "text": "Alman paraşütçüleri ve SS komandoları onu Gran Sasso'dan kurtarır; 23 Eylül'de kuzeyde yeni bir faşist devlet ilan eder."
+      },
+      {
+        "date": "1944-01-11",
+        "month": "1944-01",
+        "text": "Damadı Galeazzo Ciano ve dört Büyük Konsey üyesi daha Verona'da kurşuna dizilir."
+      },
+      {
+        "date": "1945-04-28",
+        "month": "1945-04",
+        "text": "Dongo'da yakalanmasından bir gün sonra Como Gölü yakınında partizanlarca kurşuna dizilir; cesedi 29 Nisan'da Milano'daki Piazzale Loreto'da asılır."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Burada, bu Meclis'in ve bütün İtalyan halkının huzurunda ilan ediyorum ki olup biten her şeyin siyasi, ahlaki ve tarihî sorumluluğunu ben, yalnız ben üstleniyorum… Eğer faşizm bir suç örgütü olduysa, bu suç örgütünün başı da benim!",
+        "original": "Ebbene, io dichiaro qui, al cospetto di questa Assemblea e al cospetto di tutto il popolo italiano, che io assumo, io solo, la responsabilità politica, morale, storica di tutto quanto è avvenuto. […] Se il fascismo è stato un'associazione a delinquere, io sono il capo di questa associazione a delinquere!",
+        "date": "1925-01-03",
+        "context": "Giacomo Matteotti cinayetinin yol açtığı bunalımın doruğunda Temsilciler Meclisi'nde yaptığı konuşma; açık diktatörlüğün yolunu açtı (çeviri).",
+        "sourceIds": [
+          "mussolini-11",
+          "mussolini-01"
+        ]
+      },
+      {
+        "text": "İtalya sonunda imparatorluğuna kavuştu.",
+        "original": "L'Italia ha finalmente il suo impero.",
+        "date": "1936-05-09",
+        "context": "İtalyan birliklerinin Addis Ababa'ya girişinden dört gün sonra, Roma'daki Venedik Sarayı'nın balkonundan Etiyopya'nın ilhakını ilan ettiği konuşma (çeviri).",
+        "sourceIds": [
+          "mussolini-12",
+          "mussolini-02"
+        ]
+      },
+      {
+        "text": "Kaderin belirlediği bir saat vatanımızın göklerinde çalıyor. Geri dönülmez kararların saati.",
+        "original": "Un'ora segnata dal destino batte nel cielo della nostra patria. L'ora delle decisioni irrevocabili.",
+        "date": "1940-06-10",
+        "context": "Venedik Sarayı'nın balkonundan aşağıdaki kalabalığa İtalya'nın İngiltere ve Fransa'ya savaş ilan ettiğini duyururken; konuşma bütün İtalya'da radyodan yayımlandı (çeviri).",
+        "sourceIds": [
+          "mussolini-13",
+          "mussolini-01"
+        ]
+      },
+      {
+        "text": "Hitler beni hep oldubittilerle karşı karşıya bırakıyor. Bu kez ona aynı şekilde karşılık vereceğim. Yunanistan'ı işgal ettiğimi gazetelerden öğrenecek.",
+        "original": "",
+        "date": "1940-10-12",
+        "context": "Alman birliklerinin Roma'ya haber verilmeden Romanya'ya girmesinin ardından Mussolini'nin söyledikleri; Dışişleri Bakanı Galeazzo Ciano'nun günlüğüne kaydettiği biçimiyle (günlüğün İngilizce baskısından çeviri).",
+        "sourceIds": [
+          "mussolini-10"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Matteotti cinayetini Mussolini mi emretti?",
+        "positions": [
+          "Renzo De Felice ve başka tarihçiler, Mussolini'nin emir verdiğinin kanıtlanamadığını savundu. Katiller onun çevresinden geliyordu ve onun yarattığı ortamda hareket etmişlerdi; ama cinayet ona siyasi açıdan zarar verdi. Bu görüşe göre suçu doğrudan değil siyasiydi: Zaten 3 Ocak 1925'te bu sorumluluğu kendisi üstlenmişti.",
+          "Polis ve mahkeme kayıtlarına dayanan Mauro Canali ise çetenin, Mussolini'nin kendi basın bürosundan yönetilen gizli bir ekip olduğunu ve cinayetin en tepeden emredildiğini savunur. Canali'ye göre bunun bir nedeni, Matteotti'nin Amerikan Sinclair şirketine verilen bir petrol imtiyazındaki rüşvetleri ifşa etmeye hazırlanması olabilir."
+        ]
+      },
+      {
+        "question": "Faşizm ne kadar popülerdi?",
+        "positions": [
+          "Renzo De Felice, rejimin aşağı yukarı 1929-1936 arasında geniş bir halk rızasına dayandığını ve bu rızanın Etiyopya'nın fethiyle doruğa çıktığını ileri sürdü. Christopher Duggan'ın mektuplara ve günlüklere dayanan çalışması da pek çok İtalyanın Duçe'ye gerçek bir duygusal bağla bağlı olduğunu gösterir.",
+          "R. J. B. Bosworth ve Paul Corner gibi eleştirmenler ise polis devletini, rejimin ardındaki şiddeti, nüfusun büyük kısmının edilgenliğini ve kendi arasındaki homurdanmalarını vurgular. Onlara göre rıza, var olduğu yerde bile yüzeysel ve koşulluydu; savaş kötü gitmeye başlayınca da hızla eriyip gitti."
+        ]
+      },
+      {
+        "question": "“Italiani, brava gente” (“İtalyanlar iyi insanlardır”) mı? Faşist İtalya, Nazi Almanyası'ndan daha mı iyi davrandı?",
+        "positions": [
+          "1941-1943 arasında İtalyan subayları ve diplomatları, İtalyan işgalindeki Fransa'da, Hırvatistan'da ve Yunanistan'da Yahudileri Almanlara teslim etmeyi çoğu zaman reddetti ve binlerce hayat kurtardı; Jonathan Steinberg bunu ayrıntılı biçimde göstermiştir. Bu gerçek, savaş sonrasındaki “iyi İtalyan” imajını besledi.",
+          "Davide Rodogno ve Michele Sarfatti gibi tarihçiler ise şunları hatırlatır: Rejim 1938'de kendi ırk yasalarını çıkarmıştı; Mussolini Yahudilerin teslimine ilişkin Alman taleplerini bizzat onaylamış, bu talepler ancak memurlarının ayak sürümesiyle engellenmişti; ordu Libya'da, Etiyopya'da ve Balkanlar'da sivillere karşı ağır suçlar işlemişti; Salò Cumhuriyeti de İtalya Yahudilerinin sürgün edilmesine yardım etmişti. “İyi İtalyan” efsanesi, İtalya'nın bu suçlarla on yıllarca yüzleşmemesini kolaylaştırdı."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "R. J. B. Bosworth",
+        "work": "Mussolini (2002)",
+        "point": "Mussolini'yi, iktidarı her zaman kral, Kilise, ordu ve büyük sermaye tarafından sınırlanmış, taşralı bir aydın ve becerikli bir fırsatçı olarak resmeder. “Totaliter” devlet gerçeklikten çok bir övünmeydi; ama yol açtığı şiddet, ırkçılık ve savaşlar gerçekti."
+      },
+      {
+        "historian": "Denis Mack Smith",
+        "work": "Mussolini (1981)",
+        "point": "Mussolini'yi yönetimden çok görüntüye önem veren yetenekli bir gazeteci ve propagandacı, dış politikasını da prestij peşinde koşan bir lider olarak tasvir eder; 1940'a gelindiğinde İtalya'nın gücüne ilişkin kendi propagandasına inanmaya başlamıştı."
+      },
+      {
+        "historian": "Christopher Duggan",
+        "work": "Fascist Voices: An Intimate History of Mussolini's Italy (2012)",
+        "point": "Sıradan İtalyanların günlüklerini ve Mussolini'ye yazdıkları mektupları kullanarak pek çoğunun Duçe'ye içten, neredeyse dinsel bir bağlılık duyduğunu gösterir; bu da rejimin neden bu kadar uzun ayakta kaldığını açıklamaya yardım eder."
+      },
+      {
+        "historian": "Renzo De Felice",
+        "work": "Mussolini (8 cilt, 1965–1997)",
+        "point": "Bu büyük, çok ciltli biyografi, rejimin 1930'ların başında gerçek bir kitlesel rızaya dayandığını ve İtalyan faşizminin Nazizmden ayrı tutulması gerektiğini savundu. İtalyan araştırmalarını dönüştürdü; ama rejimin şiddetini ve ırkçılığını hafife aldığı gerekçesiyle eleştirildi."
+      },
+      {
+        "historian": "MacGregor Knox",
+        "work": "Mussolini Unleashed, 1939–1941 (1982)",
+        "point": "Mussolini'nin savaşa sıradan bir fırsatçı olarak değil, uzun süredir beslediği ideolojik hedefleri gerçekleştirmek için girdiğini savunur: Akdeniz'de bir imparatorluk ve dışarıda kazanılacak zaferle içeride gerçekleştirilecek bir faşist devrim."
+      }
+    ],
+    "legacy": [
+      "İtalya'da direniş ve faşizmin çöküşü, Cumhuriyet'in kuruluş hikâyesi hâline geldi. 1948 anayasası Faşist Parti'nin yeniden kurulmasını yasaklar; 1952'de çıkarılan bir yasa da faşizmi yüceltmeyi suç sayar. Yine de Salò Cumhuriyeti gazilerinin 1946'da kurduğu yeni faşist İtalyan Sosyal Hareketi (MSI) on yıllarca parlamentoda yer aldı ve mirasçıları 1990'lardan itibaren ulusal hükûmetlere girdi. Bu mirasın nasıl değerlendirileceği İtalyan siyasetinde hâlâ tartışılıyor.",
+      "Halk belleğinde yumuşatılmış bir imaj yaşamaya devam ediyor: bataklıkları kurutan, kasabalar ve yollar yapan, trenleri vaktinde işleten, “iyi şeyler de yapmış” güçlü bir adam olarak Mussolini; tek büyük hatası Hitler'le ittifak olan bir lider. Tarihçiler bu tabloyu reddeder. Bayındırlık işlerinin çoğu propagandayla abartılmıştı; diktatörlük ise Afrika'da, Balkanlar'da ve İtalya'nın kendisinde yüz binlerce insanın hayatına mal olan şiddete, ırkçı yasalara ve saldırı savaşlarına dayanıyordu. Libya'da ve Etiyopya'da işlenen suçlar İtalyan kamuoyunun gündemine geç girdi: Gaz kullanımı ancak 1996'da kabul edildi; İtalya 2008'de imzaladığı bir dostluk antlaşmasıyla sömürge yönetimi için Libya'dan özür diledi.",
+      "Yurt dışında Mussolini; faşizmin mucidi, iki savaş arası dönemin radikal sağının ilk diktatörü ve Hitler'in hayranlık duyup taklit ettiği adam olarak hatırlanır. 1923 Münih darbesi bir Alman “Roma Yürüyüşü” olarak tasarlanmıştı. Öne çıkık çenesi ve balkon konuşmaları, Charlie Chaplin'in Büyük Diktatör filminden bu yana onu kolay bir karikatür malzemesi yaptı. Ancak bu imaj, verdiği zararın büyüklüğünü gölgeleyebilir. Predappio'daki mezarı hâlâ neofaşistlerin ziyaret yeri; kasabadaki dükkânlarda faşist hatıra eşyaları satılıyor."
+    ],
+    "didYouKnow": [
+      "Genç bir sosyalist olarak Mussolini, 1911-1912'de İtalya'nın Osmanlı Devleti'ne karşı yürüttüğü Trablusgarp Savaşı'nı protesto eden gösterilere önderlik ettiği için hapis yattı. İtalya bu savaşta Libya'yı aldı ve Türkiye kıyısının açığındaki Oniki Ada'yı işgal etti.",
+      "“Totaliter” sözcüğü ilk kez 1923'te, faşizmin İtalyan muhalifleri tarafından bir eleştiri olarak kullanıldı. Mussolini daha sonra bu sözcüğü gururla sahiplendi.",
+      "Siyasette ün kazanmadan önce Mussolini, din adamlarını hedef alan melodramatik bir roman yazmıştı: 1910'da tefrika edilen Kardinalin Metresi.",
+      "Sonradan bütün Avrupa'da taklit edilen kara gömlek ve kolun dimdik uzatıldığı “Roma selamı” faşizme, Birinci Dünya Savaşı'ndaki İtalyan hücum birlikleri arditi'den ve şair Gabriele D'Annunzio'nun 1919-1920'de Fiume'yi (bugünkü Rijeka) işgalinden geçmişti."
+    ]
+  }
+}
