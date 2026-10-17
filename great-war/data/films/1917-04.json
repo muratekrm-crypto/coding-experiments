@@ -2425,17 +2425,6 @@
    },
    "props": [
     {
-     "type": "table",
-     "id": "pbase",
-     "at": [
-      0,
-      95
-     ],
-     "w": 0.4,
-     "d": 0.4,
-     "h": 0.55
-    },
-    {
      "type": "train",
      "id": "tr",
      "livery": "russian",
@@ -2482,8 +2471,7 @@
      "jitter": 0.04,
      "mode": "idle",
      "pose": "attention",
-     "on": "pbase",
-     "lift": 0,
+     "y": 0.55,
      "seed": 4
     },
     {
@@ -2504,8 +2492,7 @@
      "face": 175,
      "jitter": 0.7,
      "mode": "wave",
-     "on": "pbase",
-     "lift": 0,
+     "y": 0.55,
      "seed": 17
     },
     {
@@ -2525,8 +2512,7 @@
      "face": 0,
      "jitter": 0.7,
      "mode": "wave",
-     "on": "pbase",
-     "lift": 0,
+     "y": 0.55,
      "seed": 18
     },
     {
@@ -2905,7 +2891,8 @@
      0.65,
      0.12,
      -0.75
-    ]
+    ],
+    "moonDisc": false
    },
    "actors": [
     {

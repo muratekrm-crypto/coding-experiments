@@ -2199,8 +2199,7 @@
      "mode": "idle",
      "pose": "sit",
      "seed": 16,
-     "on": "stage",
-     "lift": 0
+     "y": 0.6
     },
     {
      "type": "crowd",
