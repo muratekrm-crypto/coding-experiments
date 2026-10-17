@@ -1,0 +1,690 @@
+{
+  "id": "tojo",
+  "featured": false,
+  "camp": "axis",
+  "born": "1884-12-30",
+  "died": "1948-12-23",
+  "months": [
+    "prologue",
+    "1940-07",
+    "1941-01",
+    "1941-07",
+    "1941-09",
+    "1941-10",
+    "1941-11",
+    "1941-12",
+    "1943-11",
+    "1944-02",
+    "1944-07",
+    "1945-09",
+    "epilogue"
+  ],
+  "sources": [
+    {
+      "id": "tojo-01",
+      "type": "book",
+      "author": "Robert J. C. Butow",
+      "title": "Tojo and the Coming of the War",
+      "publisher": "Princeton University Press",
+      "year": "1961",
+      "url": "",
+      "note": "The standard study of Tojo's career, his role in the decision for war and his trial.",
+      "checked": false
+    },
+    {
+      "id": "tojo-02",
+      "type": "book",
+      "author": "Eri Hotta",
+      "title": "Japan 1941: Countdown to Infamy",
+      "publisher": "Alfred A. Knopf",
+      "year": "2013",
+      "url": "",
+      "note": "Japanese decision-making in 1941: the Ogikubo meeting, Konoe's fall, Tojo's appointment and the imperial conferences.",
+      "checked": false
+    },
+    {
+      "id": "tojo-03",
+      "type": "book",
+      "author": "John W. Dower",
+      "title": "Embracing Defeat: Japan in the Wake of World War II",
+      "publisher": "W. W. Norton & Company / The New Press",
+      "year": "1999",
+      "url": "",
+      "note": "The Tokyo trial, Tojo's testimony of 31 December 1947 and its correction, the shielding of the emperor.",
+      "checked": false
+    },
+    {
+      "id": "tojo-04",
+      "type": "book",
+      "author": "John W. Dower",
+      "title": "War Without Mercy: Race and Power in the Pacific War",
+      "publisher": "Pantheon Books",
+      "year": "1986",
+      "url": "",
+      "note": "The culture of no surrender, the treatment of prisoners and the racial hatred on both sides.",
+      "checked": false
+    },
+    {
+      "id": "tojo-05",
+      "type": "book",
+      "author": "Herbert P. Bix",
+      "title": "Hirohito and the Making of Modern Japan",
+      "publisher": "HarperCollins",
+      "year": "2000",
+      "url": "",
+      "note": "Tojo's appointment and fall, and his testimony about the emperor's will.",
+      "checked": false
+    },
+    {
+      "id": "tojo-06",
+      "type": "book",
+      "author": "Yuma Totani",
+      "title": "The Tokyo War Crimes Trial: The Pursuit of Justice in the Wake of World War II",
+      "publisher": "Harvard University Asia Center",
+      "year": "2008",
+      "url": "",
+      "note": "The evidence, verdicts and dissents of the Tokyo tribunal; the 'victors' justice' debate.",
+      "checked": false
+    },
+    {
+      "id": "tojo-07",
+      "type": "document",
+      "author": "Army Ministry of Japan (Army Minister Tōjō Hideki)",
+      "title": "Senjinkun (Field Service Code), Army Instruction No. 1, 8 January 1941",
+      "publisher": "Imperial Japanese Army",
+      "year": "1941",
+      "url": "",
+      "note": "The code of conduct issued to every soldier. Wording not re-checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "tojo-08",
+      "type": "document",
+      "author": "International Military Tribunal for the Far East",
+      "title": "Record of proceedings: Tojo's affidavit and testimony, 26 December 1947 – 6 January 1948",
+      "publisher": "IMTFE, Tokyo (official English transcript)",
+      "year": "1947",
+      "url": "",
+      "note": "Tojo's defence of the war as self-defence, his acceptance of responsibility for defeat, and his remarks on the emperor's will. Wording not re-checked online in this session.",
+      "checked": false
+    },
+    {
+      "id": "tojo-09",
+      "type": "document",
+      "author": "International Military Tribunal for the Far East",
+      "title": "Judgment and sentences, 4–12 November 1948",
+      "publisher": "Reprinted in B. V. A. Röling and C. F. Rüter (eds), The Tokyo Judgment, APA–University Press Amsterdam",
+      "year": "1977",
+      "url": "",
+      "note": "The verdict on Tojo, including his responsibility as army minister for the treatment of prisoners of war.",
+      "checked": false
+    },
+    {
+      "id": "tojo-10",
+      "type": "book",
+      "author": "Gavan Daws",
+      "title": "Prisoners of the Japanese: POWs of World War II in the Pacific",
+      "publisher": "William Morrow",
+      "year": "1994",
+      "url": "",
+      "note": "Death rates of Allied prisoners in Japanese and in German hands; the Burma–Thailand railway.",
+      "checked": false
+    },
+    {
+      "id": "tojo-11",
+      "type": "book",
+      "author": "Yoshimi Yoshiaki",
+      "title": "Comfort Women: Sexual Slavery in the Japanese Military During World War II",
+      "publisher": "Columbia University Press",
+      "year": "2000",
+      "url": "",
+      "note": "The army's 'comfort station' system (English translation by Suzanne O'Brien).",
+      "checked": false
+    },
+    {
+      "id": "tojo-12",
+      "type": "book",
+      "author": "Ian W. Toll",
+      "title": "The Conquering Tide: War in the Pacific Islands, 1942–1944",
+      "publisher": "W. W. Norton & Company",
+      "year": "2015",
+      "url": "",
+      "note": "Saipan, the Battle of the Philippine Sea and the fall of Tojo's government.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Hideki Tojo",
+    "fullName": "Tōjō Hideki",
+    "role": "Prime Minister of Japan, 1941–1944; Army Minister, 1940–1944",
+    "nation": "Japan",
+    "bornPlace": "Tokyo, Japan",
+    "diedPlace": "Sugamo Prison, Tokyo, Japan",
+    "deathNote": "Executed after being sentenced to death by the International Military Tribunal for the Far East.",
+    "summary": "Hideki Tojo was the general who headed Japan's government when it went to war with the United States and the British Empire. A tireless, rigid army bureaucrat nicknamed 'the Razor', he rose through the Kwantung Army in Manchuria, became army minister in 1940 and prime minister in October 1941, and refused to withdraw Japanese troops from China, the condition for any agreement with Washington. His government launched the attack on Pearl Harbor and ruled a vast conquered empire in which prisoners of war and Asian labourers were starved and worked to death. After the war the Allies tried him as Japan's leading war criminal, and he was executed in December 1948.",
+    "facts": [
+      [
+        "Prime Minister",
+        "18 October 1941 – July 1944 (resigned 18 July)"
+      ],
+      [
+        "Army Minister",
+        "July 1940 – July 1944"
+      ],
+      [
+        "Other offices",
+        "Home Minister 1941–42; Munitions Minister 1943–44; Chief of the Army General Staff, February–July 1944"
+      ],
+      [
+        "Military rank",
+        "General (from October 1941)"
+      ],
+      [
+        "Nickname",
+        "Kamisori, 'the Razor'"
+      ],
+      [
+        "Married",
+        "Itō Katsuko, 1909; seven children"
+      ],
+      [
+        "Tokyo trial",
+        "Convicted of waging aggressive war and of war crimes; sentenced to death on 12 November 1948"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "An officer's son",
+        "paragraphs": [
+          "Tōjō Hideki was born in Tokyo on 30 December 1884, the son of Tōjō Hidenori, a career army officer who rose to the rank of lieutenant general. The family came from the former Morioka domain in northern Japan. Hideki followed his father into the army: he graduated from the Military Academy in 1905, at the end of the war against Russia, and in 1915 from the Army War College, the gateway to high command.",
+          "He was not considered brilliant, but he was tireless, methodical and ambitious. He was known for his memory, his punctuality and his habit of recording everything in notebooks, and for a sharp, decisive manner that later earned him the nickname Kamisori, 'the Razor'. In 1909 he married Itō Katsuko; they had seven children. Tojo was a strict, upright officer of the old school, devoted to the emperor and to the army, with little interest in anything beyond his profession."
+        ]
+      },
+      {
+        "heading": "Army politics and Manchuria",
+        "paragraphs": [
+          "After the First World War Tojo served as a military attaché in Switzerland and Germany. He belonged to a circle of ambitious officers around Nagata Tetsuzan who believed that the next war would be a 'total war' of whole nations, and that Japan must reorganise its economy and society to fight it. In the 1930s this group formed the core of the Control Faction (Tōseiha), which wanted a disciplined army to steer the state from above. Its rival, the Imperial Way Faction (Kōdōha), drew young officers who dreamed of a violent 'restoration' in the emperor's name.",
+          "In 1935 Tojo was sent to Manchuria, by then the Japanese puppet state of Manchukuo, to command the military police (Kempeitai) of the Kwantung Army. When rebels of the Imperial Way Faction rose in Tokyo in February 1936, he had their sympathisers in Manchuria arrested. In March 1937 he became the Kwantung Army's chief of staff, and after the war with China broke out in July he personally led troops into Chahar, in Inner Mongolia. In 1938 he returned to Tokyo as vice-minister of the army and then became head of army aviation."
+        ]
+      },
+      {
+        "heading": "Army minister: no retreat from China",
+        "paragraphs": [
+          "In July 1940 Prince Konoe Fumimaro formed his second government with Tojo as army minister, often called war minister. In September Japanese troops entered northern French Indochina and Japan signed the Tripartite Pact with Germany and Italy. Tojo stood for the army's core convictions: the war in China had to be won, gains bought with so many soldiers' lives could not be given up, and Japan had to secure the resources of South-East Asia.",
+          "In January 1941 he issued the Field Service Code, the Senjinkun, a booklet of moral instructions for every soldier. Its most famous line told soldiers never to live with the shame of being taken prisoner. The code reinforced a culture in which surrender was unthinkable. It contributed to fights to the last man on Pacific islands, to the contempt shown to Allied prisoners, and in the end to the deaths of Japanese civilians who took their own lives rather than be captured, often under pressure from soldiers, as on Saipan and Okinawa.",
+          "In 1941 the crisis with the United States came to a head. After Japan occupied southern Indochina in July, the Americans froze Japanese assets and stopped oil exports, and Washington's terms for a settlement included withdrawal from China. Konoe wanted to keep negotiating; Tojo refused to give way. At a meeting at Konoe's villa in Ogikubo on 12 October, and in cabinet two days later, he insisted that withdrawal would betray the soldiers who had died in China and endanger Manchukuo and Korea. According to Konoe's later account, Tojo told him that sometimes a man had to close his eyes and leap from the veranda of Kiyomizu Temple, a Japanese saying for taking a desperate gamble. On 16 October Konoe resigned."
+        ]
+      },
+      {
+        "heading": "Prime minister: the decision for war",
+        "paragraphs": [
+          "To general surprise, the Lord Keeper of the Privy Seal, Kido Kōichi, proposed Tojo as the next prime minister, and Emperor Hirohito appointed him on 18 October 1941. Kido's reasoning was that only a general trusted by the army could restrain it if the emperor wanted peace. Tojo was promoted to full general and kept the army ministry; for a time he was home minister as well. At the emperor's wish, his government re-examined the decision for war in a series of liaison conferences between ministers and military chiefs.",
+          "The review changed little. On 5 November an Imperial Conference agreed that Japan would go to war if negotiations had not succeeded by early December, while two final offers were made to Washington. The American reply of 26 November, the Hull note, demanded the withdrawal of all Japanese forces from China and Indochina, and Japan's leaders treated it as an ultimatum. On 1 December, with Tojo presenting the government's case, the Imperial Conference approved war against the United States, Britain and the Netherlands. A week later Japanese aircraft attacked the American fleet at Pearl Harbor, and Japanese forces struck Malaya, Hong Kong and the Philippines.",
+          "Tojo did not plan Pearl Harbor, which was a navy operation conceived by Admiral Yamamoto Isoroku, and he was not the sole author of the decision for war. That decision came out of months of meetings among ministers, generals and admirals in which almost nobody was willing to say openly that Japan could not win. But as army minister he had blocked every compromise over China, and as prime minister he led the government that chose war. The historian Eri Hotta describes Japan's leaders as men who talked themselves into a war that many of them privately doubted they could win."
+        ]
+      },
+      {
+        "heading": "Running Japan's war",
+        "paragraphs": [
+          "The first months of the war brought a string of victories that made Tojo a national hero: Hong Kong, Malaya, Singapore, the Philippines, the Dutch East Indies and Burma fell within half a year. In April 1942 his government held an election in which candidates officially recommended by the government won more than four-fifths of the seats. As the war turned against Japan, Tojo gathered more offices into his hands: in 1943 he took over the new Munitions Ministry, and in February 1944, to bring strategy under his control, he made himself chief of the Army General Staff while remaining prime minister and army minister.",
+          "Yet Tojo was never a dictator in the manner of Hitler or Stalin. He led no mass party, he had to bargain constantly with the navy, which kept its own strategy, and he governed with the consent of the emperor, the court and the senior statesmen, who could remove him. He was, however, intolerant of criticism. The military police watched his opponents and censorship tightened; in October 1943 the Diet member Nakano Seigō, who had attacked Tojo's leadership, took his own life after being arrested.",
+          "Tojo presented Japan's conquests as the liberation of Asia from Western rule. In 1943 Japan granted nominal independence to Burma and the Philippines, and in November Tojo hosted the Greater East Asia Conference in Tokyo, where the leaders of the governments Japan had created or backed proclaimed a new order of 'co-prosperity'. In reality Japan's needs came first: occupied lands were stripped of rice, oil and raw materials, and resistance was met with terror."
+        ]
+      },
+      {
+        "heading": "Prisoners and occupied peoples",
+        "paragraphs": [
+          "Under Tojo's government the treatment of prisoners of war and civilians in Japanese hands became one of the great crimes of the war. As army minister he was responsible for the administration of prisoner-of-war camps. Prisoners were made to work on railways, in mines and in factories, and were starved and beaten. About 60,000 Allied prisoners were sent to build the Burma–Thailand 'Death Railway' in 1942–43, and some 12,000 of them died; among the far larger numbers of Asian labourers on the same line, estimates of the dead run from 80,000 to 100,000 or more. Overall, about a quarter of the Western prisoners held by Japan died in captivity, compared with about 4 per cent of British and American prisoners held by Germany and Italy.",
+          "Civilians suffered on an even larger scale. Hundreds of thousands of Indonesians and other Asians were taken as rōmusha (forced labourers), and many never returned; Koreans and Chinese were brought to Japan to work in mines and factories; and the army's system of 'comfort stations' forced tens of thousands of women, by some estimates far more, into sexual slavery. Unit 731 continued its human experiments in Manchuria, and Japanese forces used biological and chemical weapons in China. At the Tokyo trial the judges found Tojo guilty of ordering, authorising and permitting the inhumane treatment of prisoners; in 1942 he had told new commandants of prisoner-of-war camps that prisoners must not be left idle."
+        ]
+      },
+      {
+        "heading": "Saipan and the fall",
+        "paragraphs": [
+          "From mid-1942 the tide turned: after Midway and Guadalcanal came defeats in New Guinea, the Solomon Islands and the central Pacific. In June 1944 American forces landed on Saipan in the Mariana Islands, part of the 'absolute national defence zone' that Imperial General Headquarters had declared Japan must hold. The Japanese fleet was crushed in the Battle of the Philippine Sea, and in early July the island fell. From the Marianas, American B-29 bombers could reach Tokyo.",
+          "The senior statesmen and Kido now turned against Tojo. He tried to save his government by reshuffling it, but ministers refused to cooperate, and on 18 July 1944 he and his entire cabinet resigned. He spent the last year of the war on the sidelines.",
+          "On 11 September 1945, as American military police arrived at his home in Tokyo to arrest him, Tojo tried to take his own life. American doctors saved him so that he could be put on trial. Many Japanese, who had been taught never to be taken alive, felt only contempt for the failed attempt."
+        ]
+      },
+      {
+        "heading": "Trial and execution",
+        "paragraphs": [
+          "Tojo was the best-known of the 28 defendants at the International Military Tribunal for the Far East, which opened in Tokyo on 3 May 1946. Judges from eleven countries heard evidence for two and a half years on Japan's wars of aggression and on atrocities from Nanjing to the Death Railway. In December 1947 Tojo took the stand. In a long written statement he defended the war as one of self-defence forced on Japan by Western encirclement, while accepting responsibility, as prime minister, for its defeat.",
+          "His testimony also served a second purpose: to protect the emperor. On 31 December 1947, answering a question from Kido's lawyer, he said that no Japanese subject would act against the emperor's will, which implied that Hirohito had approved the war. The American chief prosecutor, who had decided not to charge the emperor, arranged through intermediaries for Tojo to correct himself, and on 6 January 1948 he testified that the emperor had agreed to war only reluctantly.",
+          "On 12 November 1948 the tribunal found Tojo guilty of waging wars of aggression and of ordering, authorising and permitting the inhumane treatment of prisoners of war, and sentenced him to death. Shortly after midnight on 23 December 1948 he was executed at Sugamo Prison in Tokyo, together with six other defendants. In his last weeks he wrote farewell poems in the classical Japanese manner."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1935-09",
+        "month": "prologue",
+        "text": "Takes command of the Kwantung Army's military police (Kempeitai) in Manchuria."
+      },
+      {
+        "date": "1937-03",
+        "month": "prologue",
+        "text": "Becomes chief of staff of the Kwantung Army; in August he leads troops into Inner Mongolia."
+      },
+      {
+        "date": "1940-07-22",
+        "month": "1940-07",
+        "text": "Becomes army minister in Prince Konoe's second cabinet."
+      },
+      {
+        "date": "1941-01-08",
+        "month": "1941-01",
+        "text": "Issues the Field Service Code (Senjinkun), which tells soldiers never to be taken prisoner."
+      },
+      {
+        "date": "1941-07-02",
+        "month": "1941-07",
+        "text": "At an Imperial Conference he backs the decision to advance south into French Indochina."
+      },
+      {
+        "date": "1941-10-12",
+        "month": "1941-10",
+        "text": "At Konoe's villa in Ogikubo he refuses to withdraw troops from China."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "Becomes prime minister, keeping the army ministry."
+      },
+      {
+        "date": "1941-11-05",
+        "month": "1941-11",
+        "text": "An Imperial Conference decides on war if diplomacy has not succeeded by early December."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "His government takes Japan into war with the United States and the British Empire with the attacks on Pearl Harbor and Malaya."
+      },
+      {
+        "date": "1943-11-05",
+        "month": "1943-11",
+        "text": "Hosts the Greater East Asia Conference in Tokyo."
+      },
+      {
+        "date": "1944-02-21",
+        "month": "1944-02",
+        "text": "Makes himself chief of the Army General Staff while remaining prime minister and army minister."
+      },
+      {
+        "date": "1944-07-18",
+        "month": "1944-07",
+        "text": "Resigns with his entire cabinet after the fall of Saipan."
+      },
+      {
+        "date": "1945-09-11",
+        "month": "1945-09",
+        "text": "Tries to take his own life as American military police come to arrest him; he survives."
+      },
+      {
+        "date": "1947-12-31",
+        "month": "epilogue",
+        "text": "Tells the Tokyo tribunal that no Japanese subject would go against the emperor's will; he qualifies the words on 6 January 1948."
+      },
+      {
+        "date": "1948-11-12",
+        "month": "epilogue",
+        "text": "Sentenced to death by the Tokyo tribunal."
+      },
+      {
+        "date": "1948-12-23",
+        "month": "epilogue",
+        "text": "Executed at Sugamo Prison in Tokyo."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Do not live to bear the shame of being taken prisoner; do not die leaving behind a name stained by crime.",
+        "original": "",
+        "date": "1941-01-08",
+        "context": "Field Service Code (Senjinkun), issued to the whole army by Army Minister Tojo. The first half of the line, 'ikite ryoshū no hazukashime o ukezu', became notorious. Translation.",
+        "sourceIds": [
+          "tojo-07",
+          "tojo-04"
+        ]
+      },
+      {
+        "text": "As to the other question, the responsibility for defeat, I feel that it is mine as the Premier. The responsibility in that sense I am not only willing but sincerely desire to accept fully.",
+        "original": "",
+        "date": "1947-12-26",
+        "context": "Closing words of the long affidavit presented for Tojo at the Tokyo trial, in which he insisted that Japan had fought a war of self-defence (official court translation).",
+        "sourceIds": [
+          "tojo-08",
+          "tojo-01"
+        ]
+      },
+      {
+        "text": "There is no Japanese subject who would go against the will of His Majesty; more particularly, among high officials of the Japanese government.",
+        "original": "",
+        "date": "1947-12-31",
+        "context": "Answer at the Tokyo trial to a question from the lawyer for Kido Kōichi (official court translation). Because the words implied that the emperor had approved the war, Tojo was persuaded to qualify them on 6 January 1948.",
+        "sourceIds": [
+          "tojo-08",
+          "tojo-03",
+          "tojo-05"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was Tojo 'Japan's Hitler'?",
+        "positions": [
+          "Allied wartime propaganda made Tojo the face of Japanese militarism, Japan's counterpart to Hitler and Mussolini, and the prosecution at the Tokyo trial placed him at the centre of a long 'conspiracy' to wage aggressive war.",
+          "Most historians, beginning with Robert Butow (1961), reject the comparison. Tojo had no mass movement, no ideology of his own and no unlimited power; he rose as a capable army administrator, shared power with the navy, the court and the senior statesmen, and was removed in 1944 without a coup. Butow and, more recently, Eri Hotta portray him as a narrow, rigid but representative product of the army system: fully responsible for the decisions he made, but not the sole author of Japan's war."
+        ]
+      },
+      {
+        "question": "Was the Tokyo trial justice or 'victors' justice'?",
+        "positions": [
+          "Critics, starting with the Indian judge Radhabinod Pal, who dissented and would have acquitted all the defendants, argued that the charge of aggressive war was applied after the event and only to the defeated. Others point out that the emperor was not tried, that the leaders of Unit 731 escaped prosecution after handing their research to the Americans, and that Allied actions such as the bombing of cities were never examined. Japanese nationalists still use these arguments to defend Tojo.",
+          "Defenders of the trial, such as the historian Yuma Totani (2008), stress that it gathered a vast body of evidence on Japanese atrocities, gave the accused a defence and judged individuals rather than the nation. Pal himself did not deny that terrible crimes had been committed; his dissent concerned the law, not the facts."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert J. C. Butow",
+        "work": "Tojo and the Coming of the War (1961)",
+        "point": "The first scholarly study of Tojo, based on documents, trial records and interviews. Butow presents him as an efficient but narrow-minded staff officer who reflected the army's outlook more than he shaped events alone, and who bore heavy responsibility for the drift into war."
+      },
+      {
+        "historian": "Eri Hotta",
+        "work": "Japan 1941: Countdown to Infamy (2013)",
+        "point": "Shows a leadership in which nobody wanted to be the one to call off the war. Tojo's insistence on not wasting the sacrifices made in China closed the door to compromise, even though as prime minister he briefly carried out the emperor's wish to reconsider."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Shows how the Tokyo trial cast Tojo and a few others as the guilty men, which helped the Americans and Japanese conservatives keep the emperor out of the dock; Tojo cooperated by taking the responsibility on himself."
+      },
+      {
+        "historian": "Yuma Totani",
+        "work": "The Tokyo War Crimes Trial: The Pursuit of Justice in the Wake of World War II (2008)",
+        "point": "Challenges the view of the trial as mere victors' justice, arguing that the prosecution built a substantial case on Japanese atrocities and on the responsibility of leaders, Tojo among them, for the treatment of prisoners and civilians."
+      }
+    ],
+    "legacy": [
+      "In the West and across Asia, Tojo remains the best-known face of Japanese militarism: the general whose government attacked Pearl Harbor and presided over the Death Railway and the 'comfort stations'. Wartime cartoons turned him into a caricature with round glasses and a moustache; the historical record shows instead a diligent bureaucrat whose narrow vision helped lead his country to catastrophe.",
+      "In Japan his memory is divided. For most Japanese he is one of the leaders who took the nation into a hopeless war, and many blamed him personally for defeat. A nationalist minority sees him as a patriot sacrificed by the victors, who took the blame to protect the emperor. In 1978 Tojo and thirteen other men convicted or charged as Class A war criminals were secretly enshrined at Yasukuni Shrine in Tokyo, which honours Japan's war dead. Since then visits to the shrine by Japanese prime ministers have provoked angry protests in China and South Korea, and Emperor Hirohito never visited it again.",
+      "The Field Service Code he issued in 1941, with its demand that soldiers never be taken alive, is often cited in Japan as a symbol of the wartime army's disregard for the lives of its own soldiers and of civilians."
+    ],
+    "didYouKnow": [
+      "In 1944 Tojo was at the same time prime minister, army minister, munitions minister and chief of the Army General Staff, a concentration of offices without precedent in modern Japan.",
+      "On the first day of the Tokyo trial a fellow defendant, the ultranationalist writer Ōkawa Shūmei, slapped Tojo on the head from the row behind; Ōkawa was later found unfit to stand trial because of mental illness.",
+      "While making false teeth for Tojo in prison, an American navy dentist secretly engraved the words 'Remember Pearl Harbor' on them in Morse code.",
+      "In 2021 a Japanese historian found US Army documents stating that the ashes of Tojo and the six men executed with him had been scattered over the Pacific from an American military aircraft."
+    ]
+  },
+  "tr": {
+    "name": "Hideki Tojo",
+    "fullName": "Tōjō Hideki",
+    "role": "Japonya Başbakanı, 1941–1944; Savaş Bakanı, 1940–1944",
+    "nation": "Japonya",
+    "bornPlace": "Tokyo, Japonya",
+    "diedPlace": "Sugamo Hapishanesi, Tokyo, Japonya",
+    "deathNote": "Uzak Doğu Uluslararası Askerî Mahkemesi'nin verdiği ölüm cezasının ardından idam edildi.",
+    "summary": "Hideki Tojo, Japonya ABD'ye ve Britanya İmparatorluğu'na karşı savaşa girdiğinde hükümetin başında bulunan generaldi. “Ustura” lakaplı, yorulmak bilmez ve katı bir ordu bürokratı olan Tojo, Mançurya'daki Kwantung Ordusu'nda yükseldi; 1940'ta Savaş Bakanı, Ekim 1941'de başbakan oldu ve Washington'la her türlü anlaşmanın koşulu olan Japon birliklerinin Çin'den çekilmesini reddetti. Hükümeti Pearl Harbor Baskını'nı başlattı ve savaş esirlerinin ve Asyalı işçilerin aç bırakılıp ölene dek çalıştırıldığı geniş bir fetih imparatorluğunu yönetti. Savaştan sonra Müttefikler onu Japonya'nın baş savaş suçlusu olarak yargıladı; Aralık 1948'de idam edildi.",
+    "facts": [
+      [
+        "Başbakanlığı",
+        "18 Ekim 1941 – Temmuz 1944 (18 Temmuz'da istifa etti)"
+      ],
+      [
+        "Savaş Bakanlığı",
+        "Temmuz 1940 – Temmuz 1944"
+      ],
+      [
+        "Diğer görevleri",
+        "İçişleri Bakanı 1941–42; Mühimmat Bakanı 1943–44; Ordu Genelkurmay Başkanı, Şubat–Temmuz 1944"
+      ],
+      [
+        "Askerî rütbesi",
+        "Orgeneral (Ekim 1941'den itibaren)"
+      ],
+      [
+        "Lakabı",
+        "Kamisori, “Ustura”"
+      ],
+      [
+        "Evliliği",
+        "Itō Katsuko, 1909; yedi çocuk"
+      ],
+      [
+        "Tokyo davası",
+        "Saldırgan savaş açmaktan ve savaş suçlarından mahkûm edildi; 12 Kasım 1948'de ölüm cezasına çarptırıldı"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Bir subayın oğlu",
+        "paragraphs": [
+          "Tōjō Hideki 30 Aralık 1884'te Tokyo'da, korgeneralliğe kadar yükselmiş bir meslek subayı olan Tōjō Hidenori'nin oğlu olarak doğdu. Aile, kuzey Japonya'daki eski Morioka beyliğindendi. Hideki babasının izinden giderek orduya katıldı: Rusya'ya karşı savaşın sona erdiği 1905'te Kara Harp Okulu'ndan, 1915'te de yüksek komutanlığın kapısı sayılan Harp Akademisi'nden mezun oldu.",
+          "Parlak biri sayılmazdı, ama yorulmak bilmez, düzenli ve hırslıydı. Güçlü hafızası, dakikliği ve her şeyi not defterlerine kaydetme alışkanlığıyla tanınırdı; keskin ve kararlı tavrı ona sonradan Kamisori, yani “Ustura” lakabını kazandırdı. 1909'da Itō Katsuko ile evlendi; yedi çocukları oldu. Tojo imparatora ve orduya bağlı, eski usul, sert ve dürüst bir subaydı; mesleğinin dışındaki şeylere pek ilgi duymazdı."
+        ]
+      },
+      {
+        "heading": "Ordu içi çekişmeler ve Mançurya",
+        "paragraphs": [
+          "Birinci Dünya Savaşı'ndan sonra Tojo İsviçre'de ve Almanya'da askerî ataşe olarak görev yaptı. Bir sonraki savaşın bütün ulusların seferber olacağı bir “topyekûn savaş” olacağına ve Japonya'nın ekonomisini ve toplumunu buna göre yeniden örgütlemesi gerektiğine inanan, Nagata Tetsuzan çevresindeki hırslı subaylardan biriydi. 1930'larda bu grup, disiplinli bir ordunun devleti yukarıdan yönlendirmesini isteyen Denetim Hizbi'nin (Tōseiha) çekirdeğini oluşturdu. Rakibi İmparatorluk Yolu Hizbi (Kōdōha) ise imparator adına şiddet yoluyla bir “restorasyon” düşleyen genç subayları kendine çekiyordu.",
+          "1935'te Tojo, o sırada Japonya'nın kukla devleti Mançukuo'ya dönüşmüş olan Mançurya'ya, Kwantung Ordusu'nun askerî inzibatının (Kempeitai) komutanı olarak gönderildi. İmparatorluk Yolu Hizbi'nden isyancılar Şubat 1936'da Tokyo'da ayaklanınca Mançurya'daki taraftarlarını tutuklattı. Mart 1937'de Kwantung Ordusu'nun kurmay başkanı oldu; temmuzda Çin'le savaş çıkınca İç Moğolistan'daki Çahar bölgesine giren birliklere bizzat komuta etti. 1938'de Savaş Bakanlığı müsteşarı olarak Tokyo'ya döndü, ardından ordu havacılığının başına geçti."
+        ]
+      },
+      {
+        "heading": "Savaş Bakanı: Çin'den geri çekilme yok",
+        "paragraphs": [
+          "Temmuz 1940'ta Prens Konoe Fumimaro ikinci hükümetini kurdu ve Tojo'yu Savaş Bakanı (Ordu Bakanı) yaptı. Eylülde Japon birlikleri kuzey Fransız Hindiçini'sine girdi ve Japonya, Almanya ve İtalya ile Üçlü Pakt'ı imzaladı. Tojo ordunun temel inançlarını temsil ediyordu: Çin'deki savaş kazanılmalıydı, bunca askerin canı pahasına elde edilen kazançlardan vazgeçilemezdi ve Japonya Güneydoğu Asya'nın kaynaklarını güvence altına almalıydı.",
+          "Ocak 1941'de her askere yönelik ahlaki talimatlardan oluşan bir kitapçık olan Savaş Meydanı Talimatnamesi'ni (Senjinkun) yayımladı. Talimatnamenin en ünlü satırı, askerlere esir düşmenin utancıyla asla yaşamamalarını söylüyordu. Bu metin, teslim olmanın düşünülemez sayıldığı bir kültürü pekiştirdi. Pasifik adalarında son adama kadar süren çarpışmalarda, Müttefik esirlere gösterilen aşağılamada ve sonunda, Saipan'da ve Okinawa'da olduğu gibi, esir düşmektense çoğu zaman askerlerin baskısıyla kendi canına kıyan Japon sivillerin ölümlerinde payı oldu.",
+          "1941'de ABD ile kriz doruğa ulaştı. Japonya temmuzda güney Hindiçini'yi işgal edince Amerikalılar Japon varlıklarını dondurdu ve petrol ihracatını durdurdu; Washington'un uzlaşma koşulları arasında Çin'den çekilme de vardı. Konoe müzakereleri sürdürmek istiyordu; Tojo ise geri adım atmayı reddetti. 12 Ekim'de Konoe'nin Ogikubo'daki villasında yapılan toplantıda ve iki gün sonra kabinede, çekilmenin Çin'de ölen askerlere ihanet olacağını, Mançukuo'yu ve Kore'yi tehlikeye atacağını söyleyerek direndi. Konoe'nin sonraki anlatımına göre Tojo ona, insanın bazen gözlerini kapayıp Kiyomizu Tapınağı'nın terasından atlaması gerektiğini söylemişti; bu, Japoncada umutsuz bir kumara girişmek anlamına gelen bir deyimdir. Konoe 16 Ekim'de istifa etti."
+        ]
+      },
+      {
+        "heading": "Başbakan: savaş kararı",
+        "paragraphs": [
+          "Herkesi şaşırtarak İmparatorluk Mührü Muhafızı Kido Kōichi, Tojo'yu yeni başbakan olarak önerdi; İmparator Hirohito da onu 18 Ekim 1941'de atadı. Kido'nun düşüncesine göre imparator barış isterse orduyu ancak ordunun güvendiği bir general dizginleyebilirdi. Tojo orgeneralliğe yükseltildi ve Savaş Bakanlığı'nı elinde tuttu; bir süre İçişleri Bakanlığı'nı da üstlendi. İmparatorun isteği üzerine hükümeti, bakanlarla askerî şefler arasındaki bir dizi koordinasyon toplantısında savaş kararını yeniden ele aldı.",
+          "İnceleme pek bir şey değiştirmedi. 5 Kasım'da bir İmparatorluk Konferansı, Washington'a iki son öneri sunulurken müzakereler aralık başına kadar sonuç vermezse Japonya'nın savaşa gireceğini kararlaştırdı. ABD'nin 26 Kasım'daki yanıtı, yani Hull Notası, bütün Japon kuvvetlerinin Çin'den ve Hindiçini'den çekilmesini istiyordu; Japon liderler bunu bir ültimatom olarak gördü. 1 Aralık'ta, hükümetin görüşünü Tojo'nun sunduğu İmparatorluk Konferansı ABD, İngiltere ve Hollanda'ya karşı savaşı onayladı. Bir hafta sonra Japon uçakları Pearl Harbor'daki Amerikan filosuna saldırdı; Japon kuvvetleri Malaya'ya, Hong Kong'a ve Filipinler'e yüklendi.",
+          "Pearl Harbor'ı Tojo planlamadı; bu, Amiral Yamamoto Isoroku'nun tasarladığı bir donanma harekâtıydı. Savaş kararının tek mimarı da o değildi: Bu karar, bakanlar, generaller ve amiraller arasında aylarca süren ve neredeyse hiç kimsenin Japonya'nın kazanamayacağını açıkça söylemeye yanaşmadığı toplantılardan çıktı. Ama Tojo Savaş Bakanı olarak Çin konusundaki her uzlaşmayı engellemiş, başbakan olarak da savaşı seçen hükümetin başında bulunmuştu. Tarihçi Eri Hotta, Japon liderleri, çoğunun kazanabileceğinden içten içe kuşku duyduğu bir savaşa birbirlerini ikna ede ede sürüklenen adamlar olarak tanımlar."
+        ]
+      },
+      {
+        "heading": "Japonya'nın savaşını yönetmek",
+        "paragraphs": [
+          "Savaşın ilk ayları Tojo'yu ulusal bir kahramana dönüştüren bir zaferler zinciri getirdi: Hong Kong, Malaya, Singapur, Filipinler, Hollanda Doğu Hint Adaları ve Birmanya altı ay içinde düştü. Nisan 1942'de hükümeti, resmî olarak desteklenen adayların sandalyelerin beşte dördünden fazlasını kazandığı bir seçim düzenledi. Savaş Japonya'nın aleyhine dönmeye başlayınca Tojo daha fazla görevi elinde topladı: 1943'te yeni kurulan Mühimmat Bakanlığı'nı üstlendi; Şubat 1944'te de stratejiyi denetimi altına almak için başbakanlığı ve Savaş Bakanlığı'nı bırakmadan kendini Ordu Genelkurmay Başkanı yaptı.",
+          "Yine de Tojo hiçbir zaman Hitler ya da Stalin tarzı bir diktatör olmadı. Bir kitle partisine önderlik etmiyordu; kendi stratejisini izleyen donanmayla sürekli pazarlık etmek zorundaydı ve onu görevden alabilecek olan imparatorun, sarayın ve kıdemli devlet adamlarının onayıyla yönetiyordu. Ama eleştiriye tahammülü yoktu. Askerî inzibat muhaliflerini gözetledi, sansür sıkılaştırıldı; Tojo'nun yönetimini eleştiren milletvekili Nakano Seigō, Ekim 1943'te tutuklandıktan sonra kendi canına kıydı.",
+          "Tojo, Japonya'nın fetihlerini Asya'nın Batı egemenliğinden kurtuluşu olarak sundu. 1943'te Japonya Birmanya'ya ve Filipinler'e görünüşte bağımsızlık tanıdı; kasımda Tojo, Japonya'nın kurduğu ya da desteklediği hükümetlerin liderlerinin “ortak refah” üzerine kurulu yeni bir düzen ilan ettiği Büyük Doğu Asya Konferansı'na Tokyo'da ev sahipliği yaptı. Gerçekte ise önce Japonya'nın ihtiyaçları geliyordu: İşgal edilen ülkelerin pirinci, petrolü ve hammaddeleri sömürüldü, direniş terörle karşılandı."
+        ]
+      },
+      {
+        "heading": "Esirler ve işgal altındaki halklar",
+        "paragraphs": [
+          "Tojo hükümeti döneminde Japonların elindeki savaş esirlerine ve sivillere yapılan muamele, savaşın büyük suçlarından biri hâline geldi. Savaş Bakanı olarak esir kamplarının yönetiminden Tojo sorumluydu. Esirler demiryollarında, madenlerde ve fabrikalarda çalıştırıldı, aç bırakıldı ve dövüldü. 1942–43'te Birmanya–Tayland “Ölüm Demiryolu”nu inşa etmek için yaklaşık 60.000 Müttefik esir gönderildi ve bunlardan 12.000 kadarı öldü; aynı hatta çalıştırılan çok daha kalabalık Asyalı işçiler arasında ölü sayısına ilişkin tahminler 80.000 ile 100.000'i, hatta daha fazlasını bulur. Genel olarak Japonların elindeki Batılı esirlerin dörtte biri kadarı esarette öldü; Almanya ve İtalya'nın elindeki İngiliz ve Amerikalı esirlerde bu oran yüzde 4 dolayındaydı.",
+          "Siviller çok daha büyük ölçekte acı çekti. Yüz binlerce Endonezyalı ve başka Asyalı rōmusha (zorunlu işçi) olarak götürüldü ve birçoğu bir daha geri dönmedi; Koreliler ve Çinliler madenlerde ve fabrikalarda çalıştırılmak üzere Japonya'ya getirildi; ordunun “teselli istasyonları” sistemi on binlerce —bazı tahminlere göre çok daha fazla— kadını cinsel köleliğe zorladı. Birim 731 Mançurya'da insan deneylerini sürdürdü; Japon kuvvetleri Çin'de biyolojik ve kimyasal silahlar kullandı. Tokyo davasında yargıçlar Tojo'yu esirlere yapılan insanlık dışı muameleyi emretmekten, buna yetki vermekten ve izin vermekten suçlu buldu; Tojo 1942'de esir kamplarının yeni komutanlarına, esirlerin boş bırakılmaması gerektiğini söylemişti."
+        ]
+      },
+      {
+        "heading": "Saipan ve düşüş",
+        "paragraphs": [
+          "1942 ortasından itibaren rüzgâr tersine döndü: Midway ve Guadalcanal'ın ardından Yeni Gine'de, Solomon Adaları'nda ve orta Pasifik'te yenilgiler geldi. Haziran 1944'te Amerikan kuvvetleri, İmparatorluk Genel Karargâhı'nın Japonya'nın mutlaka elinde tutması gereken “mutlak ulusal savunma bölgesi” ilan ettiği alanın parçası olan Mariana Adaları'ndaki Saipan'a çıkarma yaptı. Japon donanması Filipin Denizi Muharebesi'nde ezildi ve ada temmuz başında düştü. Mariana Adaları'ndan kalkan Amerikan B-29 bombardıman uçakları artık Tokyo'ya ulaşabiliyordu.",
+          "Kıdemli devlet adamları ve Kido bu kez Tojo'ya karşı döndü. Tojo hükümetini bir kabine değişikliğiyle kurtarmaya çalıştı, ama bakanlar işbirliği yapmayı reddetti ve 18 Temmuz 1944'te bütün kabinesiyle birlikte istifa etti. Savaşın son yılını kenarda geçirdi.",
+          "11 Eylül 1945'te Amerikan askerî inzibatları onu tutuklamak için Tokyo'daki evine geldiğinde Tojo canına kıymaya çalıştı. Amerikalı doktorlar, yargılanabilmesi için onun hayatını kurtardı. Asla canlı ele geçmemeleri öğretilmiş olan pek çok Japon, bu başarısız girişime yalnızca küçümsemeyle baktı."
+        ]
+      },
+      {
+        "heading": "Yargılanma ve idam",
+        "paragraphs": [
+          "Tojo, 3 Mayıs 1946'da Tokyo'da çalışmaya başlayan Uzak Doğu Uluslararası Askerî Mahkemesi'nin 28 sanığı arasında en tanınanıydı. On bir ülkeden yargıçlar iki buçuk yıl boyunca Japonya'nın saldırgan savaşlarına ve Nankin'den Ölüm Demiryolu'na kadar uzanan vahşete ilişkin kanıtları dinledi. Aralık 1947'de Tojo kürsüye çıktı. Uzun bir yazılı ifadede savaşı, Batı'nın kuşatmasıyla Japonya'ya dayatılmış bir meşru müdafaa savaşı olarak savundu; öte yandan başbakan olarak yenilginin sorumluluğunu üstlendi.",
+          "İfadesinin ikinci bir amacı da vardı: imparatoru korumak. 31 Aralık 1947'de Kido'nun avukatının bir sorusunu yanıtlarken hiçbir Japon tebaasının imparatorun iradesine karşı hareket etmeyeceğini söyledi; bu, Hirohito'nun savaşı onayladığı anlamına geliyordu. İmparatoru suçlamamaya karar vermiş olan Amerikalı başsavcı, aracılar yoluyla Tojo'nun sözlerini düzeltmesini sağladı; Tojo 6 Ocak 1948'de imparatorun savaşa ancak isteksizce razı olduğunu söyledi.",
+          "12 Kasım 1948'de mahkeme Tojo'yu saldırgan savaşlar açmaktan ve savaş esirlerine yapılan insanlık dışı muameleyi emretmekten, buna yetki vermekten ve izin vermekten suçlu buldu ve ölüm cezasına çarptırdı. 23 Aralık 1948'de gece yarısından kısa süre sonra, altı sanıkla birlikte Tokyo'daki Sugamo Hapishanesi'nde idam edildi. Son haftalarında klasik Japon geleneğine uygun veda şiirleri yazdı."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1935-09",
+        "month": "prologue",
+        "text": "Mançurya'da Kwantung Ordusu'nun askerî inzibatının (Kempeitai) komutasını üstlenir."
+      },
+      {
+        "date": "1937-03",
+        "month": "prologue",
+        "text": "Kwantung Ordusu'nun kurmay başkanı olur; ağustosta İç Moğolistan'a giren birliklere komuta eder."
+      },
+      {
+        "date": "1940-07-22",
+        "month": "1940-07",
+        "text": "Prens Konoe'nin ikinci kabinesinde Savaş Bakanı olur."
+      },
+      {
+        "date": "1941-01-08",
+        "month": "1941-01",
+        "text": "Askerlere asla esir düşmemelerini söyleyen Savaş Meydanı Talimatnamesi'ni (Senjinkun) yayımlar."
+      },
+      {
+        "date": "1941-07-02",
+        "month": "1941-07",
+        "text": "İmparatorluk Konferansı'nda güneye, Fransız Hindiçini'sine ilerleme kararını destekler."
+      },
+      {
+        "date": "1941-10-12",
+        "month": "1941-10",
+        "text": "Konoe'nin Ogikubo'daki villasında Çin'den asker çekmeyi reddeder."
+      },
+      {
+        "date": "1941-10-18",
+        "month": "1941-10",
+        "text": "Savaş Bakanlığı'nı da elinde tutarak başbakan olur."
+      },
+      {
+        "date": "1941-11-05",
+        "month": "1941-11",
+        "text": "İmparatorluk Konferansı, diplomasi aralık başına kadar sonuç vermezse savaşa girme kararı alır."
+      },
+      {
+        "date": "1941-12-08",
+        "month": "1941-12",
+        "text": "Hükümeti, Pearl Harbor'a ve Malaya'ya yapılan saldırılarla Japonya'yı ABD ve Britanya İmparatorluğu ile savaşa sokar."
+      },
+      {
+        "date": "1943-11-05",
+        "month": "1943-11",
+        "text": "Tokyo'da Büyük Doğu Asya Konferansı'na ev sahipliği yapar."
+      },
+      {
+        "date": "1944-02-21",
+        "month": "1944-02",
+        "text": "Başbakanlığı ve Savaş Bakanlığı'nı bırakmadan Ordu Genelkurmay Başkanlığı'nı da üstlenir."
+      },
+      {
+        "date": "1944-07-18",
+        "month": "1944-07",
+        "text": "Saipan'ın düşmesinin ardından bütün kabinesiyle birlikte istifa eder."
+      },
+      {
+        "date": "1945-09-11",
+        "month": "1945-09",
+        "text": "Amerikan askerî inzibatları onu tutuklamaya geldiğinde canına kıymaya çalışır; hayatta kalır."
+      },
+      {
+        "date": "1947-12-31",
+        "month": "epilogue",
+        "text": "Tokyo mahkemesinde hiçbir Japon tebaasının imparatorun iradesine karşı gelmeyeceğini söyler; 6 Ocak 1948'de sözlerini yumuşatır."
+      },
+      {
+        "date": "1948-11-12",
+        "month": "epilogue",
+        "text": "Tokyo mahkemesi tarafından ölüm cezasına çarptırılır."
+      },
+      {
+        "date": "1948-12-23",
+        "month": "epilogue",
+        "text": "Tokyo'daki Sugamo Hapishanesi'nde idam edilir."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Esir düşmenin utancıyla yaşama; ardında suçla lekelenmiş bir ad bırakarak ölme.",
+        "original": "",
+        "date": "1941-01-08",
+        "context": "Savaş Bakanı Tojo'nun bütün orduya yayımladığı Savaş Meydanı Talimatnamesi (Senjinkun). Satırın ilk yarısı, “ikite ryoshū no hazukashime o ukezu”, kötü bir ün kazandı. Çeviri.",
+        "sourceIds": [
+          "tojo-07",
+          "tojo-04"
+        ]
+      },
+      {
+        "text": "Diğer soruya, yani yenilginin sorumluluğuna gelince, bu sorumluluğun başbakan olarak bana ait olduğunu düşünüyorum. Bu anlamdaki sorumluluğu tümüyle üstlenmeye yalnızca hazır değilim, bunu içtenlikle istiyorum.",
+        "original": "",
+        "date": "1947-12-26",
+        "context": "Tokyo davasında Tojo adına sunulan ve Japonya'nın bir meşru müdafaa savaşı verdiğini savunduğu uzun yazılı ifadenin son sözleri (mahkemenin resmî İngilizce çevirisinden).",
+        "sourceIds": [
+          "tojo-08",
+          "tojo-01"
+        ]
+      },
+      {
+        "text": "İmparator Hazretleri'nin iradesine karşı gelecek hiçbir Japon tebaası yoktur; hele Japon hükümetinin üst düzey yetkilileri arasında hiç yoktur.",
+        "original": "",
+        "date": "1947-12-31",
+        "context": "Tokyo davasında Kido Kōichi'nin avukatının bir sorusuna verilen yanıt (mahkemenin resmî İngilizce çevirisinden). Sözler imparatorun savaşı onayladığı anlamına geldiği için Tojo, 6 Ocak 1948'de bunları yumuşatmaya ikna edildi.",
+        "sourceIds": [
+          "tojo-08",
+          "tojo-03",
+          "tojo-05"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Tojo “Japonya'nın Hitler'i” miydi?",
+        "positions": [
+          "Müttefiklerin savaş propagandası Tojo'yu Japon militarizminin yüzü, Japonya'nın Hitler'i ve Mussolini'si yaptı; Tokyo davasındaki iddia makamı da onu, saldırgan savaş açmaya yönelik uzun soluklu bir “komplonun” merkezine yerleştirdi.",
+          "Robert Butow'dan (1961) başlayarak tarihçilerin çoğu bu karşılaştırmayı reddeder. Tojo'nun bir kitle hareketi, kendine özgü bir ideolojisi ya da sınırsız bir gücü yoktu; becerikli bir ordu yöneticisi olarak yükseldi, gücü donanmayla, sarayla ve kıdemli devlet adamlarıyla paylaştı ve 1944'te bir darbeye gerek kalmadan görevden uzaklaştırıldı. Butow ve daha yakın zamanda Eri Hotta onu, ordu sisteminin dar görüşlü, katı ama tipik bir ürünü olarak çizer: Aldığı kararlardan tümüyle sorumlu, ama Japonya'nın savaşının tek mimarı değil."
+        ]
+      },
+      {
+        "question": "Tokyo davası adalet miydi, yoksa “galiplerin adaleti” mi?",
+        "positions": [
+          "Muhalefet şerhi yazan ve bütün sanıkları beraat ettirecek olan Hintli yargıç Radhabinod Pal'den başlayarak eleştirmenler, saldırgan savaş suçlamasının olaydan sonra ve yalnızca yenilenlere uygulandığını savundu. Başkaları imparatorun yargılanmadığına, Birim 731'in yöneticilerinin araştırmalarını Amerikalılara teslim ettikten sonra kovuşturmadan kurtulduğuna ve şehirlerin bombalanması gibi Müttefik eylemlerinin hiç incelenmediğine dikkat çeker. Japon milliyetçiler bu argümanları bugün de Tojo'yu savunmak için kullanır.",
+          "Tarihçi Yuma Totani (2008) gibi davayı savunanlar, mahkemenin Japon vahşetine ilişkin muazzam bir kanıt birikimi topladığını, sanıklara savunma hakkı tanıdığını ve ulusu değil bireyleri yargıladığını vurgular. Pal de korkunç suçlar işlendiğini inkâr etmemişti; muhalefet şerhi olgularla değil, hukukla ilgiliydi."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert J. C. Butow",
+        "work": "Tojo and the Coming of the War (1961)",
+        "point": "Tojo üzerine belgelere, dava kayıtlarına ve görüşmelere dayanan ilk bilimsel çalışma. Butow onu, olaylara tek başına yön vermekten çok ordunun bakış açısını yansıtan, verimli ama dar görüşlü bir kurmay subay olarak sunar ve savaşa sürüklenişte ağır bir sorumluluk taşıdığını gösterir."
+      },
+      {
+        "historian": "Eri Hotta",
+        "work": "Japan 1941: Countdown to Infamy (2013)",
+        "point": "Kimsenin savaşı durduran kişi olmak istemediği bir liderlik tablosu çizer. Tojo'nun Çin'de verilen kayıpları boşa harcamama konusundaki ısrarı uzlaşmanın kapısını kapattı; oysa başbakan olarak imparatorun yeniden düşünme isteğini kısa bir süre için yerine getirmişti."
+      },
+      {
+        "historian": "John W. Dower",
+        "work": "Embracing Defeat: Japan in the Wake of World War II (1999)",
+        "point": "Tokyo davasının Tojo'yu ve birkaç kişiyi suçlu ilan ederek Amerikalıların ve Japon muhafazakârların imparatoru sanık sandalyesinden uzak tutmasına nasıl yardım ettiğini gösterir; Tojo da sorumluluğu üstlenerek buna katkıda bulundu."
+      },
+      {
+        "historian": "Yuma Totani",
+        "work": "The Tokyo War Crimes Trial: The Pursuit of Justice in the Wake of World War II (2008)",
+        "point": "Davanın salt bir galipler adaleti olduğu görüşüne karşı çıkar; iddia makamının Japon vahşeti ve aralarında Tojo'nun da bulunduğu liderlerin esirlere ve sivillere yapılan muameleden sorumluluğu konusunda sağlam bir dava kurduğunu savunur."
+      }
+    ],
+    "legacy": [
+      "Batı'da ve Asya'nın her yerinde Tojo, Japon militarizminin en tanınan yüzü olmayı sürdürüyor: Hükümeti Pearl Harbor'a saldıran, Ölüm Demiryolu'na ve “teselli istasyonları”na başkanlık eden general. Savaş dönemi karikatürleri onu yuvarlak gözlüklü ve bıyıklı bir karikatür figürüne dönüştürdü; tarihsel kayıtlar ise dar görüşlülüğüyle ülkesini felakete sürüklemeye yardım eden çalışkan bir bürokrat gösteriyor.",
+      "Japonya'da hatırası bölünmüş durumdadır. Japonların çoğu için o, ulusu umutsuz bir savaşa sokan liderlerden biridir ve birçokları yenilgiden onu kişisel olarak sorumlu tuttu. Milliyetçi bir azınlık ise onu, imparatoru korumak için suçu üstlenen ve galipler tarafından feda edilen bir vatansever olarak görür. 1978'de Tojo ile A sınıfı savaş suçlusu olarak mahkûm edilmiş ya da yargılanmış on üç kişi daha, Japonya'nın savaş ölülerini onurlandıran Tokyo'daki Yasukuni Tapınağı'nda gizlice anılanlar arasına katıldı. O zamandan beri Japon başbakanlarının tapınağı ziyaretleri Çin'de ve Güney Kore'de öfkeli protestolara yol açıyor; İmparator Hirohito ise tapınağı bir daha hiç ziyaret etmedi.",
+      "Tojo'nun 1941'de yayımladığı ve askerlerin asla canlı ele geçmemesini isteyen Savaş Meydanı Talimatnamesi, Japonya'da savaş dönemi ordusunun kendi askerlerinin ve sivillerin hayatını hiçe saymasının simgesi olarak sık sık anılır."
+    ],
+    "didYouKnow": [
+      "Tojo 1944'te aynı anda başbakan, Savaş Bakanı, Mühimmat Bakanı ve Ordu Genelkurmay Başkanı'ydı; bu, modern Japonya'da benzeri görülmemiş bir görev birikimiydi.",
+      "Tokyo davasının ilk gününde sanıklardan aşırı milliyetçi yazar Ōkawa Shūmei, arka sıradan Tojo'nun başına bir şaplak attı; Ōkawa daha sonra akıl hastalığı nedeniyle yargılanamaz bulundu.",
+      "Hapishanede Tojo için takma diş yapan Amerikalı bir donanma diş hekimi, dişlerin üzerine Mors alfabesiyle gizlice “Remember Pearl Harbor” (Pearl Harbor'ı unutma) sözlerini kazıdı.",
+      "2021'de bir Japon tarihçi, Tojo'nun ve onunla birlikte idam edilen altı kişinin küllerinin bir Amerikan askerî uçağından Pasifik Okyanusu'na serpildiğini bildiren ABD Ordusu belgeleri buldu."
+    ]
+  }
+}

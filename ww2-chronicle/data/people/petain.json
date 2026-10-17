@@ -1,0 +1,754 @@
+{
+  "id": "petain",
+  "featured": false,
+  "camp": "axis",
+  "born": "1856-04-24",
+  "died": "1951-07-23",
+  "months": [
+    "prologue",
+    "1940-05",
+    "1940-06",
+    "1940-07",
+    "1940-10",
+    "1940-12",
+    "1942-04",
+    "1942-07",
+    "1942-11",
+    "1944-08",
+    "1945-04",
+    "1945-07",
+    "1945-08"
+  ],
+  "sources": [
+    {
+      "id": "petain-01",
+      "type": "book",
+      "author": "Robert O. Paxton",
+      "title": "Vichy France: Old Guard and New Order, 1940–1944",
+      "publisher": "Alfred A. Knopf",
+      "year": "1972",
+      "url": "",
+      "note": "Classic study, based on captured German archives, showing that Vichy sought collaboration on its own initiative; Montoire, the National Revolution, Laval and Darlan.",
+      "checked": false
+    },
+    {
+      "id": "petain-02",
+      "type": "book",
+      "author": "Julian Jackson",
+      "title": "France: The Dark Years, 1940–1944",
+      "publisher": "Oxford University Press",
+      "year": "2001",
+      "url": "",
+      "note": "Standard history of France under the occupation: Vichy's ideology, collaboration, persecution, resistance and memory.",
+      "checked": false
+    },
+    {
+      "id": "petain-03",
+      "type": "book",
+      "author": "Michael R. Marrus and Robert O. Paxton",
+      "title": "Vichy France and the Jews",
+      "publisher": "Basic Books",
+      "year": "1981",
+      "url": "",
+      "note": "Vichy's antisemitic laws of 1940–1941, the Vel' d'Hiv round-up and the role of French police and officials in the deportations.",
+      "checked": false
+    },
+    {
+      "id": "petain-04",
+      "type": "book",
+      "author": "Julian Jackson",
+      "title": "France on Trial: The Case of Marshal Pétain",
+      "publisher": "Allen Lane",
+      "year": "2023",
+      "url": "",
+      "note": "The trial of July–August 1945 and Pétain's life, legend and afterlife in French memory.",
+      "checked": false
+    },
+    {
+      "id": "petain-05",
+      "type": "book",
+      "author": "Henry Rousso",
+      "title": "Le Syndrome de Vichy de 1944 à nos jours",
+      "publisher": "Éditions du Seuil",
+      "year": "1987",
+      "url": "",
+      "note": "How post-war France remembered, repressed and rediscovered Vichy.",
+      "checked": false
+    },
+    {
+      "id": "petain-06",
+      "type": "book",
+      "author": "Philippe Pétain (ed. Jean-Claude Barbas)",
+      "title": "Discours aux Français, 17 juin 1940 – 20 août 1944",
+      "publisher": "Albin Michel",
+      "year": "1989",
+      "url": "",
+      "note": "Critical edition of Pétain's broadcasts and messages as head of government and head of state.",
+      "checked": false
+    },
+    {
+      "id": "petain-07",
+      "type": "speech",
+      "author": "Philippe Pétain",
+      "title": "Radio broadcast of 17 June 1940 (‘il faut cesser le combat’)",
+      "publisher": "Radiodiffusion nationale",
+      "year": "1940",
+      "url": "",
+      "note": "His first broadcast as head of government, announcing that France must stop fighting.",
+      "checked": false
+    },
+    {
+      "id": "petain-08",
+      "type": "speech",
+      "author": "Philippe Pétain",
+      "title": "Radio broadcast of 25 June 1940 on the armistice terms",
+      "publisher": "Radiodiffusion nationale",
+      "year": "1940",
+      "url": "",
+      "note": "‘Je hais les mensonges qui vous ont fait tant de mal’; ‘La terre, elle, ne ment pas’.",
+      "checked": false
+    },
+    {
+      "id": "petain-09",
+      "type": "speech",
+      "author": "Philippe Pétain",
+      "title": "Radio message of 30 October 1940 on the meeting at Montoire",
+      "publisher": "Radiodiffusion nationale",
+      "year": "1940",
+      "url": "",
+      "note": "‘…j'entre aujourd'hui dans la voie de la collaboration’.",
+      "checked": false
+    },
+    {
+      "id": "petain-10",
+      "type": "document",
+      "author": "Philippe Pétain",
+      "title": "Ordre général no. 94, Second Army, Verdun, 10 April 1916 (‘Courage ! On les aura !’)",
+      "publisher": "IIe Armée (French Second Army)",
+      "year": "1916",
+      "url": "",
+      "note": "Order of the day after the repulse of the German attacks of 9 April 1916.",
+      "checked": false
+    },
+    {
+      "id": "petain-11",
+      "type": "book",
+      "author": "Guy Pedroncini",
+      "title": "Les Mutineries de 1917",
+      "publisher": "Presses universitaires de France",
+      "year": "1967",
+      "url": "",
+      "note": "First archival study of the 1917 mutinies, of Pétain's response and of the courts-martial and executions.",
+      "checked": false
+    },
+    {
+      "id": "petain-12",
+      "type": "book",
+      "author": "Serge Klarsfeld",
+      "title": "Vichy-Auschwitz: Le rôle de Vichy dans la solution finale de la question juive en France (2 vols)",
+      "publisher": "Fayard",
+      "year": "1983–1985",
+      "url": "",
+      "note": "Documents on the negotiations between Vichy and the SS and on the round-ups and deportations of 1942–1944.",
+      "checked": false
+    },
+    {
+      "id": "petain-13",
+      "type": "book",
+      "author": "Robert Aron",
+      "title": "Histoire de Vichy, 1940–1944",
+      "publisher": "Fayard",
+      "year": "1954",
+      "url": "",
+      "note": "First major history of Vichy, sympathetic to Pétain; the view of a regime that tried to shield the French.",
+      "checked": false
+    },
+    {
+      "id": "petain-14",
+      "type": "speech",
+      "author": "Jacques Chirac",
+      "title": "Speech at the commemoration of the Vel' d'Hiv round-up, Paris, 16 July 1995",
+      "publisher": "Présidence de la République",
+      "year": "1995",
+      "url": "",
+      "note": "First recognition by a French president of the responsibility of the French state in the deportation of the Jews.",
+      "checked": false
+    },
+    {
+      "id": "petain-15",
+      "type": "book",
+      "author": "Alistair Horne",
+      "title": "The Price of Glory: Verdun 1916",
+      "publisher": "Macmillan",
+      "year": "1962",
+      "url": "",
+      "note": "The battle of Verdun and Pétain's command there, including the Voie Sacrée and the rotation of divisions.",
+      "checked": false
+    },
+    {
+      "id": "petain-16",
+      "type": "book",
+      "author": "Marc Ferro",
+      "title": "Pétain",
+      "publisher": "Fayard",
+      "year": "1987",
+      "url": "",
+      "note": "Biography by a leading French historian, concentrating on 1940–1944.",
+      "checked": false
+    }
+  ],
+  "en": {
+    "name": "Philippe Pétain",
+    "fullName": "Henri Philippe Bénoni Omer Joseph Pétain",
+    "role": "Marshal of France; head of the Vichy regime (the ‘French State’), 1940–1944",
+    "nation": "France",
+    "bornPlace": "Cauchy-à-la-Tour, Pas-de-Calais, France",
+    "diedPlace": "Port-Joinville, Île d'Yeu, France",
+    "deathNote": "Died in captivity on the Île d'Yeu, where he was serving a life sentence for collusion with the enemy.",
+    "summary": "Philippe Pétain was the French general who held Verdun in 1916 and became a national hero of the First World War. In June 1940, aged eighty-four, he became head of government, asked Germany for an armistice and then made himself head of an authoritarian regime, the ‘French State’, based at Vichy. Vichy France was formally neutral, but it chose to collaborate with Nazi Germany, passed its own antisemitic laws and helped the Germans deport some 76,000 Jews from France, almost all of whom were murdered. Sentenced to death for treason in 1945, he had his sentence commuted to life imprisonment and died in captivity in 1951. He is placed with the Axis here because of that collaboration.",
+    "facts": [
+      [
+        "Rank",
+        "Marshal of France (1918)"
+      ],
+      [
+        "Known as",
+        "‘The victor of Verdun’"
+      ],
+      [
+        "Offices",
+        "Minister of War (1934); Ambassador to Spain (1939–1940); head of government (from 16 June 1940); Head of the French State (1940–1944)"
+      ],
+      [
+        "Married",
+        "Eugénie Hardon, 1920; no children"
+      ],
+      [
+        "Académie française",
+        "Elected 1929"
+      ],
+      [
+        "Sentence",
+        "Death, 15 August 1945; commuted to life imprisonment"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "A farmer's son in the army",
+        "paragraphs": [
+          "Henri Philippe Bénoni Omer Joseph Pétain was born on 24 April 1856 at Cauchy-à-la-Tour, a village in the Pas-de-Calais in northern France, into a family of farmers. His mother died when he was a baby, and he was brought up largely by relatives and educated by Catholic priests. In 1876 he entered Saint-Cyr, the army's officer school.",
+          "His career was slow. As an instructor at the École de guerre, the army's staff college, he taught that firepower kills, and that a well-prepared defence backed by artillery was stronger than the bold infantry charges in fashion before 1914. The idea made him unpopular with his superiors. In 1914 he was a fifty-eight-year-old colonel close to retirement, unmarried and little known."
+        ]
+      },
+      {
+        "heading": "Verdun",
+        "paragraphs": [
+          "The First World War transformed his life. Within a year he rose from brigade to army commander. When the Germans attacked Verdun on 21 February 1916, he was given command there four days later. He organised a defence in depth, kept a single road from Bar-le-Duc — later called the Voie Sacrée, the ‘Sacred Way’ — open day and night for thousands of lorries, and rotated divisions so that no unit stayed too long in the furnace; most of the French army passed through Verdun. His order of the day of 10 April 1916 ended with the words ‘Courage! On les aura!’ (‘Courage! We'll get them!’). Soldiers trusted him because he did not waste their lives.",
+          "In May he was promoted to command a group of armies, and General Robert Nivelle took over at Verdun. The battle lasted until December 1916 and killed some 300,000 French and German soldiers; estimates vary. The slogan ‘Ils ne passeront pas’ (‘They shall not pass’), often linked with Verdun and sometimes with Pétain, is usually attributed to Nivelle."
+        ]
+      },
+      {
+        "heading": "1917 and the marshal's baton",
+        "paragraphs": [
+          "In April 1917 Nivelle's great offensive on the Chemin des Dames failed with heavy losses, and in May and June mutinies broke out in many French divisions: soldiers refused to go on attacking, though most were still willing to hold the line. On 15 May Pétain replaced Nivelle as commander-in-chief. He restored order with a mixture of firmness and reform — regular home leave, better food and rest, and an end to hopeless attacks while France waited for tanks and for the Americans. Courts-martial passed more than 500 death sentences; most were commuted, and historians count about fifty executions, though the exact figure is disputed.",
+          "In 1918 he served under Marshal Ferdinand Foch, the Allied commander-in-chief, and in November 1918 he was made a Marshal of France. In 1920 he married Eugénie Hardon; they had no children. For the next decade he was the most powerful man in the French army, as vice-president of the Supreme War Council. He believed in fixed defences and supported the fortifications that became the Maginot Line. In 1925–1926 he led the French forces that, together with Spain, crushed Abd el-Krim's Rif rebellion in Morocco. He was elected to the Académie française in 1929 and served briefly as minister of war in 1934. Many on the French right came to see the old marshal as a possible saviour of the nation."
+        ]
+      },
+      {
+        "heading": "Ambassador to Franco, then head of government",
+        "paragraphs": [
+          "In March 1939 the government sent Pétain as ambassador to General Franco, who had just won the Spanish Civil War; his prestige was meant to help keep Spain neutral. On 18 May 1940, as German armour broke through in the Ardennes, Prime Minister Paul Reynaud brought the eighty-four-year-old hero of Verdun into the government as deputy prime minister, hoping to restore confidence. Pétain soon concluded that the war was lost. With the commander-in-chief, General Maxime Weygand, he argued for an armistice rather than continuing the war from North Africa, and for the government staying in France to share the nation's suffering.",
+          "On 16 June, in Bordeaux, Reynaud resigned and President Albert Lebrun asked Pétain to form a government. He at once asked Germany, through Spain, for armistice terms, and on 17 June he told the French by radio that the fighting must stop. Many soldiers took this as an order, and hundreds of thousands more were taken prisoner before any armistice existed. The armistice was signed on 22 June at Rethondes near Compiègne, in the same railway carriage in which Germany had signed in 1918. Germany occupied the north and the whole Atlantic coast, about three-fifths of France; the French had to pay the cost of the occupation, and some 1.5 million French prisoners of war remained in German camps.",
+          "On 10 July, in the spa town of Vichy, the deputies and senators, meeting as the National Assembly, voted Pétain full powers by 569 votes to 80. The next day he made himself ‘Head of the French State’, with almost unlimited power. The Third Republic was finished. The new regime replaced the motto ‘Liberty, Equality, Fraternity’ with ‘Work, Family, Fatherland’ (Travail, Famille, Patrie)."
+        ]
+      },
+      {
+        "heading": "The French State and collaboration",
+        "paragraphs": [
+          "Pétain's ‘National Revolution’ set out to remake France as a conservative, Catholic, rural and hierarchical nation. The regime suspended parliament, dissolved the trade union confederations, purged officials, censored the press and built a cult of the Marshal, whose portrait hung in schools and town halls. It blamed the defeat on the Republic and the Popular Front, on schoolteachers, Freemasons, communists and Jews. Formally, Vichy France was a neutral state, with its own government, an empire and a fleet that Germany did not control, and with diplomatic relations with the United States. In practice it chose to work with Germany.",
+          "On 24 October 1940 Pétain met Hitler in his train at Montoire-sur-le-Loir. No agreement was signed, but the photograph of the two men shaking hands became the symbol of collaboration, and on 30 October Pétain told the French by radio that he was entering ‘the path of collaboration’. Robert Paxton showed from German and French archives that collaboration was not forced on Vichy: Vichy itself sought it, hoping for easier terms and a place in Hitler's Europe, while Hitler offered little and meant only to exploit France.",
+          "In December 1940 Pétain dismissed and briefly arrested his deputy, Pierre Laval, but this was a palace struggle, not a change of course. Under Admiral François Darlan collaboration went on, and in April 1942 German pressure brought Laval back as head of government. Pétain, now eighty-six, kept the title of head of state and much of his authority, and continued to lend his immense prestige to the regime."
+        ]
+      },
+      {
+        "heading": "Vichy and the Jews",
+        "paragraphs": [
+          "Vichy's persecution of the Jews began on its own initiative, without any German demand. The first Statut des Juifs (Statute on the Jews) of 3 October 1940 defined Jews by ‘race’ and excluded them from the civil service, the officer corps, teaching, the press, radio and cinema. A law of 4 October allowed the prefects to intern foreign Jews in camps, and on 7 October the Jews of Algeria lost their French citizenship. A second statute in June 1941 went further, and Jewish businesses and property were taken from their owners. Pétain signed these laws as head of state.",
+          "From 1942 these measures fed directly into the Holocaust. In the summer of 1942 Laval's government agreed to hand over foreign and stateless Jews, and the French police, under René Bousquet, did the arresting. At dawn on 16 July thousands of Paris policemen began the round-up known as the Vel' d'Hiv, after the cycling stadium where families were held; by the next day 13,152 Jews, including 4,115 children, had been arrested. Laval proposed that children under sixteen be deported with their parents. In August Vichy handed over thousands of foreign Jews from its camps in the unoccupied zone. Altogether about 76,000 Jews were deported from France, about a third of them French citizens; only some 2,500 survived.",
+          "Pétain did not organise the round-ups; they were negotiated by Laval and Bousquet with the SS. But as head of state he never protested publicly, did not resign, and went on lending his authority to the government that carried them out."
+        ]
+      },
+      {
+        "heading": "Occupation, flight and trial",
+        "paragraphs": [
+          "When the Allies landed in French North Africa on 8 November 1942, Vichy ordered its troops to resist and broke off relations with the United States. On 11 November German and Italian troops occupied the southern zone. Pétain protested but stayed. Vichy lost its army, its empire and — when it was scuttled at Toulon on 27 November — its fleet. It kept its police, its laws and its propaganda. In 1943 it sent hundreds of thousands of young Frenchmen to work in Germany under the compulsory labour service (STO) and created the Milice, a paramilitary force that hunted members of the Resistance alongside the Gestapo.",
+          "On 20 August 1944, as the Allies advanced, the Germans took Pétain from Vichy, first to Belfort and then to Sigmaringen, a castle in south-western Germany, where a rump of ultra-collaborationists kept up the pretence of a French government. Pétain regarded himself as a prisoner and refused to take part. In April 1945 he asked to return to France to answer for his actions, crossed into Switzerland, and on 26 April gave himself up to the French authorities.",
+          "His trial before the High Court of Justice opened in Paris on 23 July 1945. Pétain read a statement claiming that he had protected the French from worse, and then refused to answer questions. On 15 August he was found guilty of plotting against the security of the state and of collusion with the enemy, and was sentenced to death, ‘national degradation’ and the confiscation of his property. Because of his age the court asked that the sentence not be carried out, and General Charles de Gaulle commuted it to life imprisonment.",
+          "He spent his last years in the fort of Pierre-Levée on the Île d'Yeu, a small island off the Atlantic coast, and died on the island on 23 July 1951, aged ninety-five. He was buried there, not among the soldiers of Verdun as he had wished."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-03",
+        "month": "prologue",
+        "text": "Appointed ambassador to General Franco's Spain."
+      },
+      {
+        "date": "1940-05-18",
+        "month": "1940-05",
+        "text": "Joins Paul Reynaud's government as deputy prime minister."
+      },
+      {
+        "date": "1940-06-16",
+        "month": "1940-06",
+        "text": "Becomes head of government and at once asks Germany, through Spain, for armistice terms."
+      },
+      {
+        "date": "1940-06-17",
+        "month": "1940-06",
+        "text": "Tells the French by radio that the fighting must stop."
+      },
+      {
+        "date": "1940-06-22",
+        "month": "1940-06",
+        "text": "France signs the armistice with Germany at Rethondes; it comes into force on 25 June."
+      },
+      {
+        "date": "1940-07-10",
+        "month": "1940-07",
+        "text": "The National Assembly votes him full powers by 569 votes to 80; the next day he becomes Head of the French State."
+      },
+      {
+        "date": "1940-10-03",
+        "month": "1940-10",
+        "text": "His government adopts the first Statut des Juifs, excluding Jews from public life."
+      },
+      {
+        "date": "1940-10-24",
+        "month": "1940-10",
+        "text": "Meets Hitler at Montoire-sur-le-Loir; on 30 October he announces a policy of ‘collaboration’."
+      },
+      {
+        "date": "1940-12-13",
+        "month": "1940-12",
+        "text": "Dismisses and briefly arrests his deputy, Pierre Laval."
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "Under German pressure, Laval returns as head of government."
+      },
+      {
+        "date": "1942-07-16",
+        "month": "1942-07",
+        "text": "French police carry out the Vel' d'Hiv round-up in Paris: 13,152 Jews are arrested in two days."
+      },
+      {
+        "date": "1942-11-11",
+        "month": "1942-11",
+        "text": "German and Italian troops occupy the southern zone; Pétain stays in Vichy."
+      },
+      {
+        "date": "1944-08-20",
+        "month": "1944-08",
+        "text": "The Germans remove him from Vichy; from September he is held at Sigmaringen in Germany."
+      },
+      {
+        "date": "1945-04-26",
+        "month": "1945-04",
+        "text": "Crosses from Switzerland and gives himself up to the French authorities."
+      },
+      {
+        "date": "1945-07-23",
+        "month": "1945-07",
+        "text": "His trial opens before the High Court of Justice in Paris."
+      },
+      {
+        "date": "1945-08-15",
+        "month": "1945-08",
+        "text": "Sentenced to death; General de Gaulle commutes the sentence to life imprisonment."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Courage! We'll get them!",
+        "original": "Courage ! On les aura !",
+        "date": "1916-04-10",
+        "context": "Closing words of his order of the day to the Second Army at Verdun, after the German attacks of 9 April 1916 had been beaten off (translation).",
+        "sourceIds": [
+          "petain-10",
+          "petain-15"
+        ]
+      },
+      {
+        "text": "…I give France the gift of my person to ease her misfortune. […] It is with a heavy heart that I tell you today that we must stop fighting.",
+        "original": "…je fais à la France le don de ma personne pour atténuer son malheur. […] C'est le cœur serré que je vous dis aujourd'hui qu'il faut cesser le combat.",
+        "date": "1940-06-17",
+        "context": "Radio broadcast on his first full day as head of government, announcing that he had asked for an armistice (translation).",
+        "sourceIds": [
+          "petain-07",
+          "petain-06"
+        ]
+      },
+      {
+        "text": "I hate the lies that have done you so much harm. […] The earth does not lie.",
+        "original": "Je hais les mensonges qui vous ont fait tant de mal. […] La terre, elle, ne ment pas.",
+        "date": "1940-06-25",
+        "context": "Radio broadcast on the terms of the armistice, the day it came into force; the speech was drafted with the help of the writer Emmanuel Berl (translation).",
+        "sourceIds": [
+          "petain-08",
+          "petain-06"
+        ]
+      },
+      {
+        "text": "It is with honour, and to maintain French unity — a unity ten centuries old — within the framework of a constructive activity of the new European order, that I enter today upon the path of collaboration. […] This policy is mine. […] It is I alone whom History will judge.",
+        "original": "C'est dans l'honneur et pour maintenir l'unité française, une unité de dix siècles, dans le cadre d'une activité constructive du nouvel ordre européen, que j'entre aujourd'hui dans la voie de la collaboration. […] Cette politique est la mienne. […] C'est moi seul que l'Histoire jugera.",
+        "date": "1940-10-30",
+        "context": "Radio message explaining his meeting with Hitler at Montoire on 24 October (translation).",
+        "sourceIds": [
+          "petain-09",
+          "petain-06"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Was Pétain a ‘shield’ who protected France, or a willing collaborator?",
+        "positions": [
+          "His defenders at the trial, and for years afterwards, argued that he stayed in France to shield the French from direct Nazi rule, playing a ‘double game’ with the Germans while de Gaulle, the ‘sword’, fought on abroad. Robert Aron's Histoire de Vichy (1954) gave a scholarly form to this view, contrasting a Pétain who tried to protect the French with a Laval who pursued collaboration.",
+          "Robert Paxton's Vichy France (1972), using German archives, showed that Vichy itself sought collaboration, pursued its own authoritarian ‘National Revolution’ and gained almost nothing in return. Julian Jackson (2001) and most historians since accept this, while describing the wide range of French experiences between collaboration and resistance."
+        ]
+      },
+      {
+        "question": "What was Vichy's responsibility for the deportation of the Jews?",
+        "positions": [
+          "Michael Marrus and Robert Paxton (1981) showed that Vichy's antisemitic laws were home-grown and came before any German demand, and that French officials and police were indispensable to the round-ups: the few thousand German police in France could not have carried out the deportations alone. Serge Klarsfeld documented the deportations train by train.",
+          "Apologists have argued that Vichy saved French Jews by giving up foreign ones. Historians reply that French Jews were deported too, that Vichy's laws and files made all Jews vulnerable, and that most of those who survived owed their lives to people who hid them and to the course of the war, not to Vichy's policy."
+        ]
+      },
+      {
+        "question": "Can the ‘victor of Verdun’ be honoured apart from the head of Vichy?",
+        "positions": [
+          "Some, including veterans' associations and at times French presidents, have argued that his First World War service deserves recognition on its own; in 2018 President Emmanuel Macron said that Pétain had also been a great soldier in the First World War, while making disastrous choices in the Second.",
+          "Critics answer that his Verdun prestige was exactly what made Vichy's authority possible, and that a man condemned for collusion with the enemy cannot be honoured by the Republic; Macron's remark caused an outcry and no official homage followed."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert O. Paxton",
+        "work": "Vichy France: Old Guard and New Order, 1940–1944 (1972)",
+        "point": "Using captured German archives, Paxton showed that collaboration was Vichy's own choice, not something forced on it: Pétain's regime sought partnership with Germany to secure France's place in a German Europe and to carry out its National Revolution at home. The book overturned the ‘shield’ theory and changed how the French saw their own past."
+      },
+      {
+        "historian": "Michael R. Marrus and Robert O. Paxton",
+        "work": "Vichy France and the Jews (1981)",
+        "point": "Vichy's antisemitic laws were home-grown and came before any German demand, and French administration and police were indispensable to the deportations of 1942–1944."
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "France: The Dark Years, 1940–1944 (2001)",
+        "point": "A broad history of France under occupation that places Vichy within the long conflicts of French politics and society. Jackson stresses the many shades of French experience between collaboration and resistance, and Pétain's central role in giving the regime its legitimacy."
+      },
+      {
+        "historian": "Henry Rousso",
+        "work": "Le Syndrome de Vichy (1987)",
+        "point": "Rousso traced how France remembered and forgot Vichy after 1944 — from the myth of a nation of resisters to an ‘obsession’ with collaboration from the 1970s onwards — and called this troubled memory the ‘Vichy syndrome’."
+      },
+      {
+        "historian": "Robert Aron",
+        "work": "Histoire de Vichy, 1940–1944 (1954)",
+        "point": "The first major history of Vichy, written before the German archives were open, presented Pétain as a patriot who tried to shield the French from the worst, and put the blame for collaboration chiefly on Laval. This view dominated for two decades, until Paxton's work."
+      }
+    ],
+    "legacy": [
+      "In France Pétain's memory has long been split between two men: the ‘victor of Verdun’, honoured by the veterans of the First World War, and the old man who led France into collaboration with Hitler. For decades after 1945 many French people preferred a comforting version of events, in which Pétain had been the ‘shield’ who protected the French at home while de Gaulle, the ‘sword’, fought on abroad.",
+      "From the 1970s that version collapsed. Paxton's work, Marrus and Paxton's study of Vichy and the Jews, and the lawyer and historian Serge Klarsfeld's documentation of every deportation train showed how much Vichy had done on its own initiative. Henry Rousso called France's long, painful struggle with this past the ‘Vichy syndrome’. In 1995 President Jacques Chirac recognised the responsibility of the French state for the deportation of the Jews, something his predecessors had refused to do. President François Mitterrand, who had himself served Vichy before joining the Resistance, had a wreath laid on Pétain's grave on 11 November in several years, honouring the soldier of 1914–1918, until protests led him to stop in the early 1990s.",
+      "Memory and history still collide. In 2014 the writer Éric Zemmour revived the claim that Vichy had protected French Jews by giving up foreign ones; historians, Paxton among them, rejected it, pointing out that French Jews were deported too and that Vichy's laws, files and police made the deportations possible."
+    ],
+    "didYouKnow": [
+      "Pétain married for the first time in 1920, at the age of sixty-four.",
+      "Two famous lines of his broadcast of 25 June 1940 — ‘I hate the lies that have done you so much harm’ and ‘The earth does not lie’ — were drafted by the writer Emmanuel Berl, who was Jewish.",
+      "In 1973 right-wing extremists stole his coffin from the cemetery on the Île d'Yeu, meaning to rebury him at Verdun; it was found a few days later and returned to the island.",
+      "In 2010 a draft of the first Statut des Juifs bearing Pétain's handwritten corrections came to light; according to Serge Klarsfeld, the corrections made the law harsher."
+    ]
+  },
+  "tr": {
+    "name": "Philippe Pétain",
+    "fullName": "Henri Philippe Bénoni Omer Joseph Pétain",
+    "role": "Fransa Mareşali; Vichy rejiminin (“Fransız Devleti”) başı, 1940–1944",
+    "nation": "Fransa",
+    "bornPlace": "Cauchy-à-la-Tour, Pas-de-Calais, Fransa",
+    "diedPlace": "Port-Joinville, Yeu Adası, Fransa",
+    "deathNote": "Düşmanla iş birliği suçundan ömür boyu hapis cezasını çektiği Yeu Adası'nda, tutukluyken öldü.",
+    "summary": "Philippe Pétain, 1916'da Verdun'u elde tutan ve Birinci Dünya Savaşı'nın ulusal kahramanlarından biri olan Fransız generaliydi. Haziran 1940'ta, seksen dört yaşında hükûmetin başına geçti, Almanya'dan mütareke istedi ve ardından kendini Vichy merkezli otoriter bir rejimin, “Fransız Devleti”nin başı yaptı. Vichy Fransası resmen tarafsızdı, ama Nazi Almanyası ile iş birliği yapmayı seçti, kendi Yahudi karşıtı yasalarını çıkardı ve Almanların Fransa'dan yaklaşık 76.000 Yahudiyi sürmesine yardım etti; bunların neredeyse hepsi öldürüldü. 1945'te vatana ihanetten ölüm cezasına çarptırıldı, cezası ömür boyu hapse çevrildi ve 1951'de tutukluyken öldü. Bu iş birliği nedeniyle burada Mihver tarafında yer alıyor.",
+    "facts": [
+      [
+        "Rütbe",
+        "Fransa Mareşali (1918)"
+      ],
+      [
+        "Lakabı",
+        "“Verdun'un galibi”"
+      ],
+      [
+        "Görevleri",
+        "Savaş Bakanı (1934); İspanya Büyükelçisi (1939–1940); hükûmet başkanı (16 Haziran 1940'tan itibaren); Fransız Devleti Başkanı (1940–1944)"
+      ],
+      [
+        "Evlilik",
+        "Eugénie Hardon, 1920; çocuğu olmadı"
+      ],
+      [
+        "Fransız Akademisi",
+        "1929'da üyeliğe seçildi"
+      ],
+      [
+        "Cezası",
+        "Ölüm, 15 Ağustos 1945; ömür boyu hapse çevrildi"
+      ]
+    ],
+    "sections": [
+      {
+        "heading": "Orduda bir çiftçi oğlu",
+        "paragraphs": [
+          "Henri Philippe Bénoni Omer Joseph Pétain, 24 Nisan 1856'da kuzey Fransa'daki Pas-de-Calais bölgesinin bir köyü olan Cauchy-à-la-Tour'da çiftçi bir ailenin çocuğu olarak doğdu. Annesi o bebekken öldü; büyük ölçüde akrabaları tarafından büyütüldü ve Katolik rahiplerden eğitim aldı. 1876'da ordunun subay okulu Saint-Cyr'e girdi.",
+          "Kariyeri yavaş ilerledi. Ordunun kurmay okulu École de guerre'de eğitmenken ateş gücünün öldürdüğünü, topçuyla desteklenmiş iyi hazırlanmış bir savunmanın 1914 öncesinde moda olan gözü kara piyade hücumlarından daha güçlü olduğunu öğretti. Bu fikir onu amirlerinin gözünden düşürdü. 1914'te emekliliğe yaklaşmış, bekâr ve pek tanınmayan elli sekiz yaşında bir albaydı."
+        ]
+      },
+      {
+        "heading": "Verdun",
+        "paragraphs": [
+          "Birinci Dünya Savaşı hayatını değiştirdi. Bir yıl içinde tugay komutanlığından ordu komutanlığına yükseldi. Almanlar 21 Şubat 1916'da Verdun'a saldırdığında, dört gün sonra oradaki komuta ona verildi. Derinlemesine bir savunma kurdu; sonradan Voie Sacrée (“Kutsal Yol”) adını alacak olan Bar-le-Duc'ten gelen tek yolu binlerce kamyon için gece gündüz açık tuttu ve hiçbir birlik bu cehennemde fazla uzun kalmasın diye tümenleri dönüşümlü olarak cepheye sürdü; Fransız ordusunun büyük kısmı Verdun'dan geçti. 10 Nisan 1916 tarihli günlük emri “Courage! On les aura!” (“Cesaret! Onların hakkından geleceğiz!”) sözleriyle bitiyordu. Askerler ona güveniyordu, çünkü onların hayatını boş yere harcamıyordu.",
+          "Mayısta bir ordular grubunun komutanlığına yükseltildi ve Verdun'daki komutayı General Robert Nivelle devraldı. Muharebe Aralık 1916'ya kadar sürdü ve yaklaşık 300.000 Fransız ve Alman askerinin ölümüne yol açtı; tahminler farklıdır. Verdun ile, bazen de Pétain ile özdeşleştirilen “Ils ne passeront pas” (“Geçemeyecekler”) sloganı genellikle Nivelle'e atfedilir."
+        ]
+      },
+      {
+        "heading": "1917 ve mareşallik asası",
+        "paragraphs": [
+          "Nisan 1917'de Nivelle'in Chemin des Dames'daki büyük taarruzu ağır kayıplarla başarısız oldu; mayıs ve haziranda pek çok Fransız tümeninde isyanlar çıktı. Askerler saldırmaya devam etmeyi reddediyordu, ama çoğu cepheyi tutmaya hâlâ razıydı. 15 Mayıs'ta Pétain, Nivelle'in yerine başkomutan oldu. Düzeni sertlikle reformu harmanlayarak yeniden kurdu: düzenli izinler, daha iyi yiyecek ve dinlenme, Fransa tankları ve Amerikalıları beklerken de umutsuz saldırılara son. Divan-ı harpler 500'den fazla ölüm cezası verdi; çoğu hafifletildi. Tarihçiler yaklaşık elli idam sayıyor, ancak kesin sayı tartışmalıdır.",
+          "1918'de Müttefik başkomutanı Mareşal Ferdinand Foch'un emrinde görev yaptı ve Kasım 1918'de Fransa Mareşali oldu. 1920'de Eugénie Hardon ile evlendi; çocukları olmadı. Sonraki on yıl boyunca Yüksek Savaş Konseyi başkan yardımcısı olarak Fransız ordusunun en güçlü adamıydı. Sabit savunmalara inanıyordu ve sonradan Maginot Hattı'na dönüşecek tahkimatları destekledi. 1925–1926'da, İspanya ile birlikte Fas'ta Abdülkerim'in Rif ayaklanmasını ezen Fransız kuvvetlerine komuta etti. 1929'da Fransız Akademisi'ne seçildi ve 1934'te kısa bir süre savaş bakanlığı yaptı. Fransız sağının pek çok mensubu yaşlı mareşali ulusun olası kurtarıcısı olarak görmeye başladı."
+        ]
+      },
+      {
+        "heading": "Franco nezdinde büyükelçi, sonra hükûmet başkanı",
+        "paragraphs": [
+          "Mart 1939'da hükûmet Pétain'i, İspanya İç Savaşı'nı yeni kazanmış olan General Franco nezdine büyükelçi olarak gönderdi; onun itibarının İspanya'nın tarafsız kalmasına yardım etmesi umuluyordu. 18 Mayıs 1940'ta, Alman zırhlı birlikleri Ardenler'de cepheyi yararken, Başbakan Paul Reynaud güveni yeniden sağlamak umuduyla seksen dört yaşındaki Verdun kahramanını başbakan yardımcısı olarak hükûmete aldı. Pétain çok geçmeden savaşın kaybedildiği sonucuna vardı. Başkomutan General Maxime Weygand ile birlikte, savaşı Kuzey Afrika'dan sürdürmek yerine mütareke istenmesini ve hükûmetin ulusun acılarını paylaşmak için Fransa'da kalmasını savundu.",
+          "16 Haziran'da Bordeaux'da Reynaud istifa etti ve Cumhurbaşkanı Albert Lebrun hükûmeti kurma görevini Pétain'e verdi. Pétain hemen İspanya aracılığıyla Almanya'dan mütareke koşullarını istedi ve 17 Haziran'da radyodan Fransızlara çarpışmanın durması gerektiğini söyledi. Pek çok asker bunu bir emir olarak algıladı ve henüz ortada bir mütareke yokken yüz binlercesi daha esir düştü. Mütareke 22 Haziran'da, Compiègne yakınlarındaki Rethondes'da, Almanya'nın 1918'de imza attığı aynı demiryolu vagonunda imzalandı. Almanya kuzeyi ve bütün Atlantik kıyısını, yani Fransa'nın aşağı yukarı beşte üçünü işgal etti; işgalin masraflarını Fransızlar ödeyecekti ve yaklaşık 1,5 milyon Fransız savaş esiri Alman kamplarında kaldı.",
+          "10 Temmuz'da kaplıca kenti Vichy'de Ulusal Meclis olarak toplanan milletvekilleri ve senatörler, 80'e karşı 569 oyla Pétain'e tam yetki verdi. Ertesi gün Pétain kendini neredeyse sınırsız yetkilerle donatılmış “Fransız Devleti Başkanı” ilan etti. Üçüncü Cumhuriyet sona ermişti. Yeni rejim “Özgürlük, Eşitlik, Kardeşlik” şiarının yerine “Çalışma, Aile, Vatan”ı (Travail, Famille, Patrie) koydu."
+        ]
+      },
+      {
+        "heading": "Fransız Devleti ve iş birliği",
+        "paragraphs": [
+          "Pétain'in “Ulusal Devrim”i Fransa'yı muhafazakâr, Katolik, kırsal ve hiyerarşik bir ulus olarak yeniden biçimlendirmeyi amaçlıyordu. Rejim parlamentoyu askıya aldı, sendika konfederasyonlarını dağıttı, memurları tasfiye etti, basına sansür koydu ve portresi okullarda ve belediye binalarında asılı duran Mareşal için bir kişi kültü yarattı. Yenilginin suçunu Cumhuriyet'e ve Halk Cephesi'ne, öğretmenlere, masonlara, komünistlere ve Yahudilere yükledi. Vichy Fransası resmen tarafsız bir devletti: kendi hükûmeti, bir sömürge imparatorluğu ve Almanya'nın denetiminde olmayan bir donanması vardı, ABD ile de diplomatik ilişkilerini sürdürüyordu. Ama uygulamada Almanya ile birlikte çalışmayı seçti.",
+          "24 Ekim 1940'ta Pétain, Montoire-sur-le-Loir'da Hitler'le onun trenindeki vagonda görüştü. Hiçbir anlaşma imzalanmadı, ama iki adamın el sıkışırken çekilen fotoğrafı iş birliğinin simgesi oldu; 30 Ekim'de Pétain radyoda Fransızlara “iş birliği yoluna” girdiğini söyledi. Robert Paxton, Alman ve Fransız arşivlerine dayanarak iş birliğinin Vichy'ye dayatılmadığını gösterdi: Daha hafif koşullar ve Hitler'in Avrupası'nda bir yer umut eden Vichy'nin kendisi bunu istemişti; Hitler ise pek az şey önerdi ve yalnızca Fransa'yı sömürmeyi amaçlıyordu.",
+          "Aralık 1940'ta Pétain yardımcısı Pierre Laval'i görevden aldı ve kısa bir süre tutuklattı; ama bu bir rota değişikliği değil, saray içi bir güç kavgasıydı. Amiral François Darlan döneminde de iş birliği sürdü ve Nisan 1942'de Alman baskısı Laval'i hükûmet başkanı olarak geri getirdi. Artık seksen altı yaşında olan Pétain devlet başkanı unvanını ve yetkisinin büyük kısmını korudu, muazzam itibarını da rejimin hizmetine vermeyi sürdürdü."
+        ]
+      },
+      {
+        "heading": "Vichy ve Yahudiler",
+        "paragraphs": [
+          "Vichy'nin Yahudilere zulmü hiçbir Alman talebi olmadan, kendi inisiyatifiyle başladı. 3 Ekim 1940 tarihli ilk Yahudiler Statüsü (Statut des Juifs), Yahudileri “ırk” üzerinden tanımladı ve onları devlet memurluğundan, subaylıktan, öğretmenlikten, basından, radyodan ve sinemadan dışladı. 4 Ekim tarihli bir yasa valilere yabancı Yahudileri kamplara kapatma yetkisi verdi; 7 Ekim'de de Cezayir Yahudileri Fransız vatandaşlığını kaybetti. Haziran 1941'deki ikinci statü daha da ileri gitti ve Yahudilere ait işletmelerle mülklere el konuldu. Pétain bu yasaları devlet başkanı olarak imzaladı.",
+          "1942'den itibaren bu önlemler doğrudan Holokost'a hizmet etti. 1942 yazında Laval hükûmeti yabancı ve vatansız Yahudileri teslim etmeyi kabul etti; tutuklamaları René Bousquet'nin yönettiği Fransız polisi yaptı. 16 Temmuz'da şafak vakti binlerce Paris polisi, ailelerin tutulduğu bisiklet stadyumunun adıyla Vel' d'Hiv diye anılan büyük toplama operasyonunu başlattı; ertesi güne kadar aralarında 4.115 çocuğun da bulunduğu 13.152 Yahudi tutuklandı. Laval, on altı yaşından küçük çocukların da anne babalarıyla birlikte sürülmesini önerdi. Ağustosta Vichy, işgal edilmemiş bölgedeki kamplarından binlerce yabancı Yahudiyi teslim etti. Fransa'dan toplam yaklaşık 76.000 Yahudi sürüldü; bunların aşağı yukarı üçte biri Fransız vatandaşıydı. Yalnızca 2.500 kadarı hayatta kaldı.",
+          "Toplama operasyonlarını Pétain örgütlemedi; bunları Laval ve Bousquet SS ile pazarlık ederek kararlaştırdı. Ama devlet başkanı olarak hiçbir zaman açıkça itiraz etmedi, istifa etmedi ve bu operasyonları yürüten hükûmete otoritesini vermeyi sürdürdü."
+        ]
+      },
+      {
+        "heading": "İşgal, kaçış ve yargılanma",
+        "paragraphs": [
+          "Müttefikler 8 Kasım 1942'de Fransız Kuzey Afrikası'na çıktığında Vichy birliklerine direnme emri verdi ve ABD ile ilişkilerini kesti. 11 Kasım'da Alman ve İtalyan birlikleri güney bölgesini işgal etti. Pétain itiraz etti ama yerinde kaldı. Vichy ordusunu, sömürge imparatorluğunu ve — 27 Kasım'da Toulon'da batırılınca — donanmasını kaybetti. Polisini, yasalarını ve propagandasını ise korudu. 1943'te zorunlu çalışma hizmeti (STO) çerçevesinde yüz binlerce genç Fransız'ı çalışmak üzere Almanya'ya gönderdi ve Gestapo ile birlikte Direniş üyelerini avlayan paramiliter bir güç olan Milis'i (Milice) kurdu.",
+          "20 Ağustos 1944'te, Müttefikler ilerlerken, Almanlar Pétain'i Vichy'den alıp önce Belfort'a, sonra güneybatı Almanya'daki bir şato olan Sigmaringen'e götürdü; orada bir avuç aşırı iş birlikçi bir Fransız hükûmeti varmış gibi davranmayı sürdürdü. Pétain kendini bir tutsak sayıyordu ve bu işe katılmayı reddetti. Nisan 1945'te yaptıklarının hesabını vermek üzere Fransa'ya dönmek istedi, İsviçre'ye geçti ve 26 Nisan'da Fransız makamlarına teslim oldu.",
+          "Yüksek Adalet Divanı'ndaki davası 23 Temmuz 1945'te Paris'te başladı. Pétain Fransızları daha kötüsünden koruduğunu öne süren bir bildiri okudu, sonra soruları cevaplamayı reddetti. 15 Ağustos'ta devletin güvenliğine karşı suikast ve düşmanla gizli iş birliği suçlarından mahkûm edildi; ölüm cezasına, “ulusal itibarsızlık” cezasına ve mallarına el konulmasına çarptırıldı. Mahkeme yaşı nedeniyle cezanın infaz edilmemesini istedi; General Charles de Gaulle de cezayı ömür boyu hapse çevirdi.",
+          "Son yıllarını Atlantik kıyısı açıklarındaki küçük Yeu Adası'nda, Pierre-Levée kalesinde geçirdi ve 23 Temmuz 1951'de doksan beş yaşında adada öldü. İstediği gibi Verdun askerlerinin arasına değil, adaya gömüldü."
+        ]
+      }
+    ],
+    "war": [
+      {
+        "date": "1939-03",
+        "month": "prologue",
+        "text": "General Franco'nun İspanya'sına büyükelçi olarak atanır."
+      },
+      {
+        "date": "1940-05-18",
+        "month": "1940-05",
+        "text": "Paul Reynaud hükûmetine başbakan yardımcısı olarak girer."
+      },
+      {
+        "date": "1940-06-16",
+        "month": "1940-06",
+        "text": "Hükûmetin başına geçer ve hemen İspanya aracılığıyla Almanya'dan mütareke koşullarını ister."
+      },
+      {
+        "date": "1940-06-17",
+        "month": "1940-06",
+        "text": "Radyodan Fransızlara çarpışmanın durması gerektiğini söyler."
+      },
+      {
+        "date": "1940-06-22",
+        "month": "1940-06",
+        "text": "Fransa, Rethondes'da Almanya ile mütareke imzalar; mütareke 25 Haziran'da yürürlüğe girer."
+      },
+      {
+        "date": "1940-07-10",
+        "month": "1940-07",
+        "text": "Ulusal Meclis 80'e karşı 569 oyla ona tam yetki verir; ertesi gün Fransız Devleti Başkanı olur."
+      },
+      {
+        "date": "1940-10-03",
+        "month": "1940-10",
+        "text": "Hükûmeti, Yahudileri kamusal hayattan dışlayan ilk Yahudiler Statüsü'nü kabul eder."
+      },
+      {
+        "date": "1940-10-24",
+        "month": "1940-10",
+        "text": "Montoire-sur-le-Loir'da Hitler'le görüşür; 30 Ekim'de “iş birliği” politikasını ilan eder."
+      },
+      {
+        "date": "1940-12-13",
+        "month": "1940-12",
+        "text": "Yardımcısı Pierre Laval'i görevden alır ve kısa bir süre tutuklatır."
+      },
+      {
+        "date": "1942-04-18",
+        "month": "1942-04",
+        "text": "Alman baskısıyla Laval hükûmet başkanı olarak geri döner."
+      },
+      {
+        "date": "1942-07-16",
+        "month": "1942-07",
+        "text": "Fransız polisi Paris'te Vel' d'Hiv toplama operasyonunu yürütür: İki günde 13.152 Yahudi tutuklanır."
+      },
+      {
+        "date": "1942-11-11",
+        "month": "1942-11",
+        "text": "Alman ve İtalyan birlikleri güney bölgesini işgal eder; Pétain Vichy'de kalır."
+      },
+      {
+        "date": "1944-08-20",
+        "month": "1944-08",
+        "text": "Almanlar onu Vichy'den götürür; eylülden itibaren Almanya'daki Sigmaringen'de tutulur."
+      },
+      {
+        "date": "1945-04-26",
+        "month": "1945-04",
+        "text": "İsviçre'den Fransa'ya geçerek Fransız makamlarına teslim olur."
+      },
+      {
+        "date": "1945-07-23",
+        "month": "1945-07",
+        "text": "Paris'te Yüksek Adalet Divanı önündeki davası başlar."
+      },
+      {
+        "date": "1945-08-15",
+        "month": "1945-08",
+        "text": "Ölüm cezasına çarptırılır; General de Gaulle cezayı ömür boyu hapse çevirir."
+      }
+    ],
+    "quotes": [
+      {
+        "text": "Cesaret! Onların hakkından geleceğiz!",
+        "original": "Courage ! On les aura !",
+        "date": "1916-04-10",
+        "context": "Almanların 9 Nisan 1916'daki saldırıları püskürtüldükten sonra Verdun'daki 2. Ordu'ya verdiği günlük emrin son sözleri (çeviri).",
+        "sourceIds": [
+          "petain-10",
+          "petain-15"
+        ]
+      },
+      {
+        "text": "…Fransa'nın felaketini hafifletmek için kendimi ona armağan ediyorum. […] Bugün size çarpışmanın durması gerektiğini yüreğim burkularak söylüyorum.",
+        "original": "…je fais à la France le don de ma personne pour atténuer son malheur. […] C'est le cœur serré que je vous dis aujourd'hui qu'il faut cesser le combat.",
+        "date": "1940-06-17",
+        "context": "Hükûmet başkanı olarak ilk tam gününde, mütareke istediğini duyurduğu radyo konuşması (çeviri).",
+        "sourceIds": [
+          "petain-07",
+          "petain-06"
+        ]
+      },
+      {
+        "text": "Size bu kadar kötülük etmiş olan yalanlardan nefret ediyorum. […] Toprak ise yalan söylemez.",
+        "original": "Je hais les mensonges qui vous ont fait tant de mal. […] La terre, elle, ne ment pas.",
+        "date": "1940-06-25",
+        "context": "Mütarekenin yürürlüğe girdiği gün, koşullarını anlattığı radyo konuşması; metin yazar Emmanuel Berl'in yardımıyla hazırlanmıştı (çeviri).",
+        "sourceIds": [
+          "petain-08",
+          "petain-06"
+        ]
+      },
+      {
+        "text": "Onurla ve on asırlık Fransız birliğini korumak için, yeni Avrupa düzeninin yapıcı faaliyeti çerçevesinde, bugün iş birliği yoluna giriyorum. […] Bu politika benimdir. […] Beni yalnızca Tarih yargılayacaktır.",
+        "original": "C'est dans l'honneur et pour maintenir l'unité française, une unité de dix siècles, dans le cadre d'une activité constructive du nouvel ordre européen, que j'entre aujourd'hui dans la voie de la collaboration. […] Cette politique est la mienne. […] C'est moi seul que l'Histoire jugera.",
+        "date": "1940-10-30",
+        "context": "24 Ekim'de Montoire'da Hitler'le yaptığı görüşmeyi açıkladığı radyo mesajı (çeviri).",
+        "sourceIds": [
+          "petain-09",
+          "petain-06"
+        ]
+      }
+    ],
+    "debates": [
+      {
+        "question": "Pétain Fransa'yı koruyan bir “kalkan” mıydı, yoksa gönüllü bir iş birlikçi mi?",
+        "positions": [
+          "Duruşmada ve sonraki yıllarda onu savunanlar, Pétain'in Fransızları doğrudan Nazi yönetiminden korumak için Fransa'da kaldığını, “kılıç” de Gaulle yurt dışında savaşı sürdürürken Almanlarla “ikili bir oyun” oynadığını öne sürdü. Robert Aron'un Histoire de Vichy (1954) adlı kitabı bu görüşe akademik bir biçim kazandırdı; Fransızları korumaya çalışan bir Pétain ile iş birliğini sürdüren bir Laval'i karşı karşıya koydu.",
+          "Robert Paxton'ın Vichy France (1972) adlı kitabı Alman arşivlerine dayanarak iş birliğini Vichy'nin bizzat istediğini, kendi otoriter “Ulusal Devrim”ini yürüttüğünü ve karşılığında neredeyse hiçbir şey elde etmediğini gösterdi. Julian Jackson (2001) ve sonraki tarihçilerin çoğu bunu kabul eder; bir yandan da iş birliği ile direniş arasındaki Fransız deneyimlerinin ne kadar çeşitli olduğunu anlatır."
+        ]
+      },
+      {
+        "question": "Vichy'nin Yahudilerin sürülmesindeki sorumluluğu neydi?",
+        "positions": [
+          "Michael Marrus ve Robert Paxton (1981), Vichy'nin Yahudi karşıtı yasalarının yerli olduğunu ve hiçbir Alman talebinden önce çıkarıldığını, Fransız memurları ile polisinin toplama operasyonları için vazgeçilmez olduğunu gösterdi: Fransa'daki birkaç bin Alman polisi sürgünleri tek başına gerçekleştiremezdi. Serge Klarsfeld de sürgünleri tren tren belgeledi.",
+          "Vichy'yi aklamaya çalışanlar, rejimin yabancı Yahudileri feda ederek Fransız Yahudilerini kurtardığını öne sürdü. Tarihçiler ise Fransız Yahudilerinin de sürüldüğünü, Vichy'nin yasalarının ve kayıtlarının bütün Yahudileri savunmasız bıraktığını ve hayatta kalanların çoğunun hayatını Vichy'nin politikasına değil, onları saklayan insanlara ve savaşın gidişatına borçlu olduğunu hatırlatır."
+        ]
+      },
+      {
+        "question": "“Verdun'un galibi”, Vichy'nin başından ayrı tutularak onurlandırılabilir mi?",
+        "positions": [
+          "Gazi dernekleri ve zaman zaman Fransız cumhurbaşkanları dahil bazıları, onun Birinci Dünya Savaşı'ndaki hizmetinin kendi başına takdiri hak ettiğini savundu; 2018'de Cumhurbaşkanı Emmanuel Macron, Pétain'in İkinci Dünya Savaşı'nda felaket getiren seçimler yapmış olsa da Birinci Dünya Savaşı'nda büyük bir asker olduğunu söyledi.",
+          "Eleştirmenler ise Vichy'nin otoritesini mümkün kılanın tam da onun Verdun'dan gelen itibarı olduğunu ve düşmanla iş birliğinden mahkûm olmuş bir adamın Cumhuriyet tarafından onurlandırılamayacağını söyler; Macron'un sözleri büyük tepki topladı ve ardından resmî bir anma yapılmadı."
+        ]
+      }
+    ],
+    "historians": [
+      {
+        "historian": "Robert O. Paxton",
+        "work": "Vichy France: Old Guard and New Order, 1940–1944 (1972)",
+        "point": "Ele geçirilen Alman arşivlerini kullanan Paxton, iş birliğinin Vichy'ye dayatılmadığını, onun kendi seçimi olduğunu gösterdi: Pétain rejimi Fransa'ya Alman Avrupası'nda bir yer sağlamak ve içeride Ulusal Devrim'i gerçekleştirmek için Almanya ile ortaklık aradı. Kitap “kalkan” teorisini yıktı ve Fransızların kendi geçmişlerine bakışını değiştirdi."
+      },
+      {
+        "historian": "Michael R. Marrus and Robert O. Paxton",
+        "work": "Vichy France and the Jews (1981)",
+        "point": "Vichy'nin Yahudi karşıtı yasaları yerliydi ve hiçbir Alman talebinden önce çıkarıldı; Fransız idaresi ve polisi 1942–1944 sürgünleri için vazgeçilmezdi."
+      },
+      {
+        "historian": "Julian Jackson",
+        "work": "France: The Dark Years, 1940–1944 (2001)",
+        "point": "İşgal altındaki Fransa'nın geniş bir tarihi olan bu eser, Vichy'yi Fransız siyasetinin ve toplumunun uzun soluklu çatışmaları içine yerleştirir. Jackson, iş birliği ile direniş arasındaki Fransız deneyimlerinin pek çok tonunu ve rejime meşruiyet kazandırmada Pétain'in merkezî rolünü vurgular."
+      },
+      {
+        "historian": "Henry Rousso",
+        "work": "Le Syndrome de Vichy (1987)",
+        "point": "Rousso, 1944'ten sonra Fransa'nın Vichy'yi nasıl hatırladığını ve unuttuğunu izledi — bir direnişçiler ulusu efsanesinden 1970'lerden itibaren iş birliğine yönelik bir “saplantı”ya kadar — ve bu sorunlu hafızaya “Vichy sendromu” adını verdi."
+      },
+      {
+        "historian": "Robert Aron",
+        "work": "Histoire de Vichy, 1940–1944 (1954)",
+        "point": "Alman arşivleri henüz açılmadan yazılan bu ilk büyük Vichy tarihi, Pétain'i Fransızları en kötüsünden korumaya çalışan bir vatansever olarak sundu ve iş birliğinin suçunu esas olarak Laval'e yükledi. Bu görüş, Paxton'ın çalışmasına kadar yirmi yıl boyunca egemen oldu."
+      }
+    ],
+    "legacy": [
+      "Fransa'da Pétain'in hatırası uzun süre iki ayrı adam arasında bölündü: Birinci Dünya Savaşı gazilerinin onurlandırdığı “Verdun'un galibi” ve Fransa'yı Hitler'le iş birliğine sürükleyen yaşlı adam. 1945'ten sonraki on yıllar boyunca pek çok Fransız, olayların teselli edici bir versiyonunu tercih etti: Buna göre Pétain, “kılıç” de Gaulle yurt dışında savaşırken yurt içinde Fransızları koruyan “kalkan”dı.",
+      "1970'lerden itibaren bu anlatı çöktü. Paxton'ın çalışmaları, Marrus ile Paxton'ın Vichy ve Yahudiler incelemesi ve avukat ve tarihçi Serge Klarsfeld'in bütün sürgün trenlerini belgelemesi, Vichy'nin kendi inisiyatifiyle ne kadar çok şey yaptığını gösterdi. Henry Rousso, Fransa'nın bu geçmişle uzun ve sancılı hesaplaşmasına “Vichy sendromu” adını verdi. 1995'te Cumhurbaşkanı Jacques Chirac, selefleri reddetmiş olsa da, Yahudilerin sürülmesinde Fransız devletinin sorumluluğunu tanıdı. Kendisi de Direniş'e katılmadan önce Vichy'de görev yapmış olan Cumhurbaşkanı François Mitterrand ise 1914–1918 askerini onurlandırmak için birkaç yıl 11 Kasım'da Pétain'in mezarına çelenk koydurdu; tepkiler üzerine 1990'ların başında bundan vazgeçti.",
+      "Hafıza ile tarih hâlâ çatışıyor. 2014'te yazar Éric Zemmour, Vichy'nin yabancı Yahudileri feda ederek Fransız Yahudilerini koruduğu iddiasını yeniden gündeme getirdi; aralarında Paxton'ın da bulunduğu tarihçiler, Fransız Yahudilerinin de sürüldüğünü ve sürgünleri Vichy'nin yasalarının, kayıtlarının ve polisinin mümkün kıldığını hatırlatarak bu iddiayı reddetti."
+    ],
+    "didYouKnow": [
+      "Pétain ilk kez 1920'de, altmış dört yaşındayken evlendi.",
+      "25 Haziran 1940 konuşmasının iki ünlü cümlesi — “Size bu kadar kötülük etmiş olan yalanlardan nefret ediyorum” ve “Toprak yalan söylemez” — Yahudi yazar Emmanuel Berl tarafından kaleme alınmıştı.",
+      "1973'te aşırı sağcılar Pétain'in tabutunu Yeu Adası'ndaki mezarlıktan çaldı; amaçları onu Verdun'a yeniden gömmekti. Tabut birkaç gün sonra bulunarak adaya geri götürüldü.",
+      "2010'da ilk Yahudiler Statüsü'nün Pétain'in el yazısıyla düzeltmeler yaptığı bir taslağı ortaya çıktı; Serge Klarsfeld'e göre bu düzeltmeler yasayı daha da sertleştirmişti."
+    ]
+  }
+}
