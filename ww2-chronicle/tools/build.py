@@ -361,8 +361,9 @@ def main():
                 gi[k] = len(groups)
                 fx = rfix.get(rkey(reason), {})
                 g = {'chapter': ch, 'lang': lang, 'reason': fx.get('en', reason), 'pairs': []}
-                if fx.get('tr') or rtr.get(rkey(reason)):
-                    g['reason_tr'] = fx.get('tr') or rtr[rkey(reason)]
+                # a log may carry its own Turkish reason (the profile checks do)
+                if fx.get('tr') or rtr.get(rkey(reason)) or c.get('reason_tr'):
+                    g['reason_tr'] = fx.get('tr') or rtr.get(rkey(reason)) or c.get('reason_tr')
                 groups.append(g)
             b, a = readable(fld, c.get('before', '')), readable(fld, c.get('after', ''))
             if b is not None and a is not None and (b or a) and b != a:
