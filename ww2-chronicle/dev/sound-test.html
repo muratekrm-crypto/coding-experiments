@@ -5,7 +5,7 @@
 <script src="../assets/film/sound.js"></script>
 <script>
 // Renders the sound of one scene (or a whole film brief) offline, faster than real time.
-// renderScenes([{sc, dur}], {title}) -> { wav: base64 WAV, stats: {...} }
+// renderScenes([{sc, dur}], {title, voice}) -> { wav: base64 WAV, stats: {...} }
 (function () {
   function wav(buf) {
     const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate;
@@ -55,7 +55,12 @@
     const ctx = new OfflineAudioContext(2, Math.ceil(sr * total), sr);
     const S = new NF.Sound(ctx);
     S.setFilm(film);
-    for (let T = 0; T < total; T += 1 / 60) S.update(T, true);
+    // opts.voice: url of a narration clip to lay over the film, as the player does
+    if (opts.voice) {
+      const data = await (await fetch(opts.voice)).arrayBuffer();
+      S.setVoice('en', await ctx.decodeAudioData(data));
+    }
+    for (let T = 0; T < total; T += 1 / 60) S.update(T, true, 'en');
     const buf = await ctx.startRendering();
     return { wav: opts.wav === false ? null : wav(buf), stats: stats(buf) };
   };

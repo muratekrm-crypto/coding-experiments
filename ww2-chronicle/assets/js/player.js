@@ -239,6 +239,8 @@
       marks: [],
       ac: null,
       sound: null,
+      narration: null,
+      vload: {},
     };
     P.close.addEventListener('click', close);
     P.pp.addEventListener('click', () => (P.playing ? pause() : play()));
@@ -296,6 +298,8 @@
     P.snd.textContent = soundOn ? (L === 'tr' ? '♪ Ses açık' : '♪ Sound on') : L === 'tr' ? '♪ Ses kapalı' : '♪ Sound off';
     P.snd.setAttribute('aria-pressed', String(soundOn));
     P.note.textContent = L === 'tr' ? 'Tarihî kayıtlara dayanan dramatizasyon · her sözün kaynağı filmin altında listelenir' : 'A dramatisation based on the historical record · every line is sourced beneath the film';
+    const n = P.narration;
+    if (n && n.voice) P.note.textContent += L === 'tr' ? ` · Seslendirme: ayın sesli özeti, ${n.voice.tr || n.voice.en} (ElevenLabs); altyazılar filmin kendi sözlerini gösterir` : ` · Voice-over: the month’s spoken summary, read by ${n.voice.en} (ElevenLabs); the subtitles show the film’s own lines`;
     P.el.setAttribute('aria-label', L === 'tr' ? 'Film oynatıcı' : 'Film player');
     P.el.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
     if (P.ch) {
@@ -361,7 +365,10 @@
       ended();
     }
     draw(false);
-    if (P.sound && soundOn) P.sound.update(P.T, P.playing);
+    if (P.sound && soundOn) {
+      if (!P.vload[App.lang]) voiceFor(App.lang);
+      P.sound.update(P.T, P.playing, App.lang);
+    }
   }
   function play() {
     if (!P.film) return;
@@ -387,6 +394,7 @@
     /* storage unavailable */
   }
   function wake() {
+    if (App.audioSession) App.audioSession();
     if (!P.ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -405,9 +413,30 @@
       if (!P.sound) P.sound = new NF.Sound(P.ac);
       P.sound.setFilm(film);
       P.sound.setEnabled(true);
+      P.vload = {};
+      voiceFor(App.lang);
     } catch (e) {
       console.warn('sound unavailable', e);
       P.sound = null;
+    }
+  }
+  // the month's narration (an ElevenLabs recording) is the film's voice-over: fetched and decoded
+  // for the language being shown, the first time that language plays
+  async function voiceFor(lang) {
+    const film = P.film, ch = P.ch, n = P.narration;
+    if (!P.sound || !film || !ch || !n || !n.secs || !n.secs[lang] || P.vload[lang]) return;
+    P.vload[lang] = true;
+    try {
+      const r = await fetch(App.base + `assets/audio/${lang}/${ch.id}.mp3`);
+      if (!r.ok) throw new Error(r.status + ' ' + ch.id);
+      const data = await r.arrayBuffer();
+      const buf = await new Promise((res, rej) => {
+        const p = P.ac.decodeAudioData(data, res, rej);
+        if (p && p.catch) p.catch(rej);
+      });
+      if (P.film === film && P.sound && P.sound.film === film) P.sound.setVoice(lang, buf);
+    } catch (e) {
+      console.warn('narration unavailable', e);
     }
   }
   function toggleSound() {
@@ -467,6 +496,7 @@
     P.opener = opener || document.activeElement;
     P.ch = ch;
     P.film = null;
+    P.narration = null;
     P.T = 0;
     P.subKey = '';
     P.subs.innerHTML = '';
@@ -478,8 +508,9 @@
     labels();
     P.close.focus();
     try {
-      const [brief] = await Promise.all([App.filmBrief(id), App.loadEngine()]);
+      const [brief, narration] = await Promise.all([App.filmBrief(id), App.narrationOf(id), App.loadEngine()]);
       if (P.ch !== ch) return;
+      P.narration = narration;
       if (!P.post) P.post = new NF.Post(P.canvas);
       const film = new NF.Film(brief, metaFor(ch));
       const from = at != null && film.scenes[at] ? at : 0;
@@ -526,7 +557,9 @@
   }
   App.openFilm = open;
   App.closeFilm = close;
-  // used by the automated QA script: jump to a moment and hold the frame
+  // used by the automated QA scripts: the film's sound engine, and a jump to a moment holding the frame
+  App.__sound = () => P && P.sound;
+  // jump to a moment and hold the frame
   App.__seek = function (T) {
     if (!P || !P.film) return;
     pause();

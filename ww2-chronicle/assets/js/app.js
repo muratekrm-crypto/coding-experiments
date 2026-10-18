@@ -337,6 +337,7 @@
     markNav(r);
   }
   App.route = route;
+  App.narrationOf = (id) => App.json(`data/months/${id}.json`).then((mo) => mo.narration || null, () => null);
   App.filmBrief = (id) => App.json(`data/months/${id}.json`).then((mo) => mo.brief || App.json(`data/films/${id}.json`));
   window.addEventListener('hashchange', () => {
     route().then(() => window.scrollTo(0, 0));
@@ -732,7 +733,7 @@
         'Out of respect for the victims, the Holocaust and other mass crimes are shown through symbols — rails, gates, candles, names — and never through violence on screen.',
       ]],
       ['The narration', [
-        'Every month from September 1939 to September 1945 can also be heard: the Listen button under the headline plays a spoken summary of about a minute, in English or in Turkish to match the page. The recordings were made with ElevenLabs (model Eleven v3) in two voices from its voice library, “K. V. Hagen” for English and “Göksel” for Turkish, and brought to one loudness.',
+        'Every month from September 1939 to September 1945 can also be heard: the Listen button under the headline plays a spoken summary of about a minute, in English or in Turkish to match the page, and the month’s film uses the same recording as its voice-over, from the title card through its first minute or so, with the music and atmosphere lowered beneath it. The film’s subtitles keep showing its own lines, so in that first minute you hear the summary and read the scenes. The recordings were made with ElevenLabs (model Eleven v3) in two voices from its voice library, “K. V. Hagen” for English and “Göksel” for Turkish, and brought to one loudness.',
         'The narration was written for an earlier edition of this chronicle, so its wording differs from the chapter text; “Read along” shows exactly what is said. Before it was added, every narration was checked claim by claim, in both languages, against the chapters of this edition. Where the recorded words are inexact or wrong, a correction is printed beneath the text, because a recording cannot be quietly edited.',
       ]],
       ['Turkish historians', [
@@ -759,7 +760,7 @@
         'Kurbanlara saygı gereği Holokost ve diğer toplu suçlar semboller aracılığıyla — raylar, kapılar, mumlar, isimler — gösterilir; ekranda asla şiddet gösterilmez.',
       ]],
       ['Seslendirme', [
-        'Eylül 1939’dan Eylül 1945’e kadar her ay dinlenebilir de: başlığın altındaki Dinle düğmesi, sayfanın diline göre İngilizce ya da Türkçe, yaklaşık bir dakikalık sesli bir özet çalar. Kayıtlar ElevenLabs ile (Eleven v3 modeli), ses kütüphanesindeki iki sesle yapıldı: İngilizce için “K. V. Hagen”, Türkçe için “Göksel”; ses düzeyleri birbirine eşitlendi.',
+        'Eylül 1939’dan Eylül 1945’e kadar her ay dinlenebilir de: başlığın altındaki Dinle düğmesi, sayfanın diline göre İngilizce ya da Türkçe, yaklaşık bir dakikalık sesli bir özet çalar; ayın filmi de aynı kaydı seslendirme olarak kullanır: jenerikten başlayıp ilk dakikası boyunca, müzik ve ortam sesleri altında kısılarak. Filmin altyazıları kendi sözlerini göstermeye devam eder; yani o ilk dakikada özeti dinler, sahneleri okursunuz. Kayıtlar ElevenLabs ile (Eleven v3 modeli), ses kütüphanesindeki iki sesle yapıldı: İngilizce için “K. V. Hagen”, Türkçe için “Göksel”; ses düzeyleri birbirine eşitlendi.',
         'Seslendirme metni bu kroniğin daha önceki bir baskısı için yazıldığından ifadeleri bölüm metninden farklıdır; “Okunan metin” tam olarak ne söylendiğini gösterir. Eklenmeden önce her anlatım iki dilde, ifade ifade, bu baskının bölümlerine karşı denetlendi. Kaydedilmiş sözlerin eksik ya da yanlış olduğu yerlerde metnin altına bir düzeltme notu konmuştur; çünkü bir kayıt sessizce değiştirilemez.',
       ]],
       ['Türk tarihçiler', [
@@ -912,7 +913,17 @@
       <details class="listen-text"><summary>${esc(t('listenText'))}${notes.length ? esc(t('listenNoted')(notes.length)) : ''}</summary><h3>${esc(x.title)}</h3><p>${esc(x.intro)}</p><h4>${esc(t('listenWhy'))}</h4><p>${esc(x.why)}</p>${notes.length ? `<div class="listen-notes"><h4>${esc(t('listenNotes'))}</h4><ul>${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</details>
     </div>`;
   }
-  const narr = { id: null, lang: null, ctx: null, buf: null, src: null, at: 0, t0: 0, playing: false, loading: false, req: 0, timer: 0 };
+  // iPhones mute Web Audio with the ring/silent switch unless the page says it plays media
+  App.audioSession = function () {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    } catch (e) {
+      /* not supported */
+    }
+  };
+  // A clip plays in a media element, which streams and is never muted by a phone's silent switch.
+  // If the element cannot play it, the clip is fetched and played through Web Audio instead.
+  const narr = { id: null, lang: null, el: null, ctx: null, buf: null, src: null, at: 0, t0: 0, wa: false, loading: false, req: 0, timer: 0 };
   function narrCtx() {
     if (!narr.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -926,24 +937,27 @@
     if (narr.ctx.state !== 'running') narr.ctx.resume().catch(() => {});
     return narr.ctx;
   }
-  const narrPos = () => Math.min(narr.buf ? narr.buf.duration : 0, narr.playing ? narr.at + narr.ctx.currentTime - narr.t0 : narr.at);
+  const narrPlaying = () => (narr.el ? !narr.el.paused && !narr.el.ended : narr.wa);
+  const narrDur = () => (narr.el ? (isFinite(narr.el.duration) ? narr.el.duration : 0) : narr.buf ? narr.buf.duration : 0);
+  const narrPos = () => (narr.el ? narr.el.currentTime || 0 : Math.min(narrDur(), narr.wa ? narr.at + narr.ctx.currentTime - narr.t0 : narr.at));
   const listenBox = (id) => document.querySelector(`.listen[data-id="${id}"]`);
   function paintListen() {
     const box = narr.id && listenBox(narr.id);
     if (!box) return;
     const b = box.querySelector('.listen-btn');
-    const dur = narr.buf ? narr.buf.duration : 0;
+    const dur = narrDur();
     const pos = narrPos();
-    b.setAttribute('aria-pressed', String(narr.playing));
-    b.classList.toggle('on', narr.playing);
+    const on = narrPlaying() && !narr.loading;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
     b.classList.toggle('wait', narr.loading);
-    b.querySelector('.listen-l').textContent = narr.loading ? t('listenLoading') : narr.playing ? t('listenPause') : pos > 0.05 ? t('listenResume') : t('listen');
+    b.querySelector('.listen-l').textContent = narr.loading ? t('listenLoading') : on ? t('listenPause') : pos > 0.05 ? t('listenResume') : t('listen');
     if (dur) b.querySelector('.listen-t').textContent = `${clock(pos)} / ${clock(dur)}`;
     const bar = box.querySelector('.listen-bar');
     const p = dur ? Math.min(100, (pos / dur) * 100) : 0;
     bar.style.setProperty('--p', p.toFixed(2) + '%');
     bar.setAttribute('aria-valuenow', String(Math.round(p)));
-    box.classList.toggle('active', narr.playing || pos > 0.05);
+    box.classList.toggle('active', on || narr.loading || pos > 0.05);
   }
   function resetBox(id) {
     const box = id && listenBox(id);
@@ -955,7 +969,12 @@
     box.querySelector('.listen-bar').style.setProperty('--p', '0%');
     box.classList.remove('active');
   }
-  function narrPlay() {
+  function tick(on) {
+    clearInterval(narr.timer);
+    if (on) narr.timer = setInterval(paintListen, 250);
+  }
+  // Web Audio: start the decoded clip at narr.at
+  function waPlay() {
     const ctx = narr.ctx;
     if (!ctx || !narr.buf) return;
     if (narr.at >= narr.buf.duration - 0.05) narr.at = 0;
@@ -965,22 +984,28 @@
     src.onended = () => {
       if (narr.src !== src) return;
       narr.src = null;
-      narr.playing = false;
+      narr.wa = false;
       narr.at = 0;
-      clearInterval(narr.timer);
+      tick(false);
       paintListen();
-      const box = listenBox(narr.id);
-      if (box) box.querySelector('.listen-t').textContent = clock(narr.buf.duration);
     };
     narr.src = src;
     narr.t0 = ctx.currentTime;
     src.start(0, narr.at);
-    narr.playing = true;
-    clearInterval(narr.timer);
-    narr.timer = setInterval(paintListen, 250);
+    narr.wa = true;
+    tick(true);
+    paintListen();
+  }
+  function narrPlay() {
+    if (narr.el) {
+      const p = narr.el.play();
+      if (p && p.catch) p.catch(() => {});
+      tick(true);
+    } else waPlay();
     paintListen();
   }
   function narrHalt() {
+    if (narr.el) narr.el.pause();
     if (narr.src) {
       narr.at = narrPos();
       const src = narr.src;
@@ -991,24 +1016,29 @@
         /* already stopped */
       }
     }
-    narr.playing = false;
-    clearInterval(narr.timer);
+    narr.wa = false;
+    tick(false);
   }
   function stopListen() {
     narrHalt();
     const id = narr.id;
+    if (narr.el) {
+      narr.el.removeAttribute('src');
+      narr.el.load();
+    }
+    narr.el = null;
     narr.id = narr.lang = narr.buf = null;
     narr.at = 0;
     narr.loading = false;
     narr.req++;
     resetBox(id);
   }
-  async function toggleListen(id) {
+  function toggleListen(id) {
     const L = App.lang;
-    const ctx = narrCtx(); // inside the click: the only moment a page may start sound
+    App.audioSession();
     if (narr.id === id && narr.lang === L) {
       if (narr.loading) return;
-      if (narr.playing) narrHalt();
+      if (narrPlaying()) narrHalt();
       else narrPlay();
       return paintListen();
     }
@@ -1016,30 +1046,70 @@
     const box = listenBox(id);
     const msg = box && box.querySelector('.listen-msg');
     if (msg) msg.hidden = true;
-    if (!ctx) return failListen(id);
     narr.id = id;
     narr.lang = L;
     narr.loading = true;
     const req = ++narr.req;
-    paintListen();
-    try {
-      const r = await fetch(App.base + `assets/audio/${L}/${id}.mp3`);
-      if (!r.ok) throw new Error(r.status + ' ' + id);
-      const data = await r.arrayBuffer();
-      const buf = await new Promise((res, rej) => {
-        const p = ctx.decodeAudioData(data, res, rej);
-        if (p && p.catch) p.catch(rej);
-      });
-      if (req !== narr.req) return;
-      narr.buf = buf;
+    const url = App.base + `assets/audio/${L}/${id}.mp3`;
+    const ctx = narrCtx(); // made inside the click, in case the fallback needs it
+    const el = typeof Audio === 'function' ? new Audio() : null;
+    const mine = () => req === narr.req;
+    // at: where to continue, play: whether to play on (a seek in a paused clip does not)
+    const fallback = async (at, play) => {
+      if (!mine() || narr.buf) return;
+      if (narr.el) {
+        narr.el.pause();
+        narr.el.removeAttribute('src');
+        narr.el = null;
+      }
+      tick(false);
+      narr.loading = true;
+      paintListen();
+      try {
+        if (!ctx) throw new Error('no Web Audio');
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.status + ' ' + id);
+        const data = await r.arrayBuffer();
+        const buf = await new Promise((res, rej) => {
+          const p = ctx.decodeAudioData(data, res, rej);
+          if (p && p.catch) p.catch(rej);
+        });
+        if (!mine()) return;
+        narr.buf = buf;
+        narr.loading = false;
+        narr.at = at || 0;
+        if (play === false) paintListen();
+        else waPlay();
+      } catch (e) {
+        if (!mine()) return;
+        console.warn('narration', e);
+        stopListen();
+        failListen(id);
+      }
+    };
+    narr.fallback = fallback;
+    if (!el) return fallback();
+    narr.el = el;
+    el.preload = 'auto';
+    const live = () => mine() && narr.el === el;
+    el.addEventListener('playing', () => {
+      if (!live()) return;
       narr.loading = false;
-      narrPlay();
-    } catch (e) {
-      if (req !== narr.req) return;
-      console.warn('narration', e);
-      stopListen();
-      failListen(id);
-    }
+      tick(true);
+      paintListen();
+    });
+    el.addEventListener('pause', () => live() && (tick(false), paintListen()));
+    el.addEventListener('ended', () => {
+      if (!live()) return;
+      tick(false);
+      el.currentTime = 0;
+      paintListen();
+    });
+    el.addEventListener('error', () => live() && fallback());
+    el.src = url;
+    paintListen();
+    const p = el.play(); // inside the click: the moment a page may start sound
+    if (p && p.catch) p.catch((e) => live() && e && e.name !== 'AbortError' && fallback());
   }
   function failListen(id) {
     const box = listenBox(id);
@@ -1049,11 +1119,22 @@
     msg.hidden = false;
   }
   function seekListen(id, f) {
-    if (narr.id !== id || !narr.buf) return;
-    const was = narr.playing;
+    const dur = narrDur();
+    if (narr.id !== id || !dur) return;
+    f = Math.max(0, Math.min(1, f));
+    if (narr.el) {
+      const sk = narr.el.seekable;
+      if (sk && sk.length && sk.end(sk.length - 1) >= f * dur - 0.5) {
+        narr.el.currentTime = f * dur;
+        return paintListen();
+      }
+      // a server that cannot send part of a file: go on from there in Web Audio
+      return narr.fallback(f * dur, narrPlaying());
+    }
+    const was = narr.wa;
     narrHalt();
-    narr.at = Math.max(0, Math.min(1, f)) * narr.buf.duration;
-    if (was) narrPlay();
+    narr.at = f * dur;
+    if (was) waPlay();
     else paintListen();
   }
   // after every page change: a narration whose page is gone, or in the other language, stops
@@ -1064,7 +1145,7 @@
   }
   // a film starting pauses the narration (assets/js/player.js)
   App.pauseNarration = function () {
-    if (narr.playing) {
+    if (narr.id && narrPlaying()) {
       narrHalt();
       paintListen();
     }

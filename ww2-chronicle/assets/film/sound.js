@@ -1,11 +1,15 @@
 /* Noir Film engine — sound: an atmosphere for every scene (rain, wind, sea, engines, guns, radio
    static, crowds, a clock, typewriters...) and a slow dark score, all synthesised with the Web
    Audio API, so no sound files are needed. The player drives it with the film time: update(T)
-   every frame. Scene sounds come from the scene's kit and params, like its pictures. */
+   every frame. Scene sounds come from the scene's kit and params, like its pictures.
+   Over it, the month's narration (an ElevenLabs recording, see docs/NARRATION.md) is laid from the
+   title card on, and everything else is dipped while the narrator speaks. */
 (function () {
   'use strict';
   const NF = window.NF;
   const LOOK = 0.15; // seconds of events scheduled ahead of the film time
+  const VOICE_AT = 1.0; // film time at which the narration starts, just after the title's opening hit
+  const DUCK = 0.4; // level of the atmosphere and score under the narrator's voice
 
   // ------------------------------------------------------------------ buffers
   // stereo noise, the two channels independent so the beds sound wide
@@ -127,9 +131,12 @@
       this.verbIn.connect(this.verb);
       this.verb.connect(verbOut);
       verbOut.connect(this.master);
+      // everything but the narrator, so it can be dipped under the voice
+      this.under = ctx.createGain();
+      this.under.connect(this.master);
       const bus = (send) => {
         const g = ctx.createGain();
-        g.connect(this.master);
+        g.connect(this.under);
         const s = ctx.createGain();
         s.gain.value = send;
         g.connect(s);
@@ -160,6 +167,8 @@
       this.prog = r.pick([[0, 5, 2, 6], [0, 3, 5, 4], [0, 5, 3, 4], [0, 3, 0, 4], [0, 6, 5, 4], [0, 2, 5, 3]]);
       this.anchored = false;
       this.stopVoices(0.5);
+      this.hush(0.05);
+      this.vbuf = {};
     }
     audioAt(T) {
       return this.a0 + (T - this.t0);
@@ -181,13 +190,14 @@
       for (const k in this.layers) this.layers[k].level.gain.setTargetAtTime(0, now, 0.15);
       this.mus.gain.setTargetAtTime(0, now, 0.15);
       this.stopVoices(0.3);
+      this.hush(0.3);
       this.gens = [];
       this.key = null;
       this.film = null;
     }
 
-    // called every frame
-    update(T, playing) {
+    // called every frame; lang picks the narration's language
+    update(T, playing, lang) {
       if (!this.film || !playing) return;
       const drift = this.anchored && !this.offline ? this.audioAt(T) - this.ctx.currentTime : 0;
       if (!this.anchored || Math.abs(drift) > 1.5) {
@@ -195,7 +205,13 @@
         this.anchor(T);
         this.key = null;
         this.chord = -1;
+        this.hush(0.04);
       } else if (Math.abs(drift) > 0.08) this.anchor(T); // slow frames: the film clock lags; follow it
+      if (lang !== this.vlang) {
+        this.vlang = lang;
+        this.hush(0.08);
+      }
+      this.narrate(T);
       const a = this.film.at(T);
       const key = a.kind === 'scene' ? 'scene' + a.i : a.kind;
       if (key !== this.key) {
@@ -211,6 +227,55 @@
         }
       }
       this.score(T, a);
+    }
+
+    // ---------------------------------------------------------------- the narrator
+    // The month's spoken summary, decoded by the player (one buffer per language). It runs from
+    // VOICE_AT in film time; a seek or a language change restarts it at the matching moment.
+    setVoice(lang, buf) {
+      this.vbuf[lang] = buf;
+    }
+    narrate(T) {
+      const buf = this.vbuf && this.vbuf[this.vlang];
+      if (!buf || this.vsrc) return;
+      const pos = T - VOICE_AT;
+      if (pos < -LOOK || pos > buf.duration - 0.3) return;
+      const ctx = this.ctx;
+      const off = Math.max(0, pos);
+      const when = Math.max(ctx.currentTime, this.audioAt(T + Math.max(0, -pos)));
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const g = ctx.createGain();
+      g.gain.value = 0;
+      g.gain.setTargetAtTime(1, when, off > 0 ? 0.03 : 0.004); // a short fade when it starts mid-sentence
+      src.connect(g);
+      g.connect(this.master);
+      src.start(when, off);
+      const end = when + buf.duration - off;
+      const v = (this.vsrc = { src, g });
+      src.onended = () => {
+        if (this.vsrc === v) this.vsrc = { done: true }; // finished: not again until a seek or a new language
+      };
+      const b = this.under.gain;
+      b.cancelScheduledValues(when);
+      b.setTargetAtTime(DUCK, when, 0.25);
+      b.setTargetAtTime(1, end, 0.9);
+    }
+    hush(fade) {
+      const v = this.vsrc;
+      this.vsrc = null;
+      const now = this.ctx.currentTime;
+      if (v && v.src) {
+        v.g.gain.cancelScheduledValues(now);
+        v.g.gain.setTargetAtTime(0, now, fade / 3);
+        try {
+          v.src.stop(now + fade);
+        } catch (e) {
+          /* already stopped */
+        }
+      }
+      this.under.gain.cancelScheduledValues(now);
+      this.under.gain.setTargetAtTime(1, now, 0.2);
     }
 
     // ---------------------------------------------------------------- scenes

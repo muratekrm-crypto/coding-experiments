@@ -29,9 +29,23 @@ the new recording no longer needs.
 
 ## Playback
 
-The clip is fetched and played through Web Audio (one at a time), so the page needs nothing but
-a fetch of a published file. The same button pauses and resumes, the hairline under it seeks,
-a language switch or leaving the page stops it, and opening a film pauses it.
+One clip plays at a time, in a media element, which streams and is not muted by an iPhone's
+silent switch. If the element cannot play it (or cannot seek, on a server without range
+requests), the clip is fetched and played through Web Audio instead; the page also declares
+`navigator.audioSession.type = 'playback'` where supported, so Web Audio is not muted either.
+The same button pauses and resumes, the hairline under it seeks, a language switch or leaving
+the page stops it, and opening a film pauses it.
+
+## In the films
+
+Each month's film plays the same clip as its voice-over (`narrate` in `assets/film/sound.js`):
+it starts at film time 1.0 s, under the title card, and runs to its end, about the first minute
+of the film; every film is at least 52 s longer than its narration. The atmosphere and score
+are dipped to 0.4 under the voice. The player (`voiceFor` in `assets/js/player.js`) fetches and
+decodes the clip for the language on screen; a seek or a language change restarts it at the
+matching moment, and the Sound button mutes it with the rest. The subtitles keep showing the
+film's own lines, which the narration does not follow; the player's note says so. The prologue
+and epilogue have no narration.
 
 ## Publishing
 
