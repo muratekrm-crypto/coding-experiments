@@ -261,9 +261,18 @@
       b.setTargetAtTime(DUCK, when, 0.25);
       b.setTargetAtTime(1, end, 0.9);
     }
+    // the player's own voice-over element (assets/js/player.js) asks for the same dip
+    duck(on) {
+      if (on === !!this.ducked) return;
+      this.ducked = on;
+      const now = this.ctx.currentTime;
+      this.under.gain.cancelScheduledValues(now);
+      this.under.gain.setTargetAtTime(on ? DUCK : 1, now, on ? 0.25 : 0.9);
+    }
     hush(fade) {
       const v = this.vsrc;
       this.vsrc = null;
+      this.ducked = false;
       const now = this.ctx.currentTime;
       if (v && v.src) {
         v.g.gain.cancelScheduledValues(now);

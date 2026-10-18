@@ -279,6 +279,7 @@
     window.addEventListener('resize', () => P && !P.el.hidden && sizeStage());
     // a hidden tab stops the film's clock, so stop the sound's as well
     document.addEventListener('visibilitychange', () => {
+      if (document.hidden) voiceOff();
       if (!P.ac) return;
       if (document.hidden) P.ac.suspend().catch(() => {});
       else if (P.playing && soundOn && !P.el.hidden) P.ac.resume().catch(() => {});
@@ -365,8 +366,9 @@
       ended();
     }
     draw(false);
+    if (soundOn) syncVoice();
     if (P.sound && soundOn) {
-      if (!P.vload[App.lang]) voiceFor(App.lang);
+      if (P.vmode === 'wa' && !P.vload[App.lang]) voiceFor(App.lang);
       P.sound.update(P.T, P.playing, App.lang);
     }
   }
@@ -380,6 +382,7 @@
   }
   function pause() {
     P.playing = false;
+    voiceOff();
     if (P.ac) P.ac.suspend().catch(() => {});
     labels();
   }
@@ -387,9 +390,10 @@
   // ------------------------------------------------------------------ sound
   // assets/film/sound.js synthesises it from each scene. Browsers let a page start sound only from
   // a click, so the audio context is made or woken inside the click that opens or plays a film.
+  // (a new key, so a Sound button switched off before the films had voices starts on again)
   let soundOn = true;
   try {
-    soundOn = localStorage.getItem('ww2sound') !== 'off';
+    soundOn = localStorage.getItem('ww2sound2') !== 'off';
   } catch (e) {
     /* storage unavailable */
   }
@@ -414,14 +418,84 @@
       P.sound.setFilm(film);
       P.sound.setEnabled(true);
       P.vload = {};
-      voiceFor(App.lang);
+      if (P.vmode === 'wa') voiceFor(App.lang);
     } catch (e) {
       console.warn('sound unavailable', e);
       P.sound = null;
     }
   }
-  // the month's narration (an ElevenLabs recording) is the film's voice-over: fetched and decoded
-  // for the language being shown, the first time that language plays
+  // ------------------------------------------------------------------ voice-over
+  // The month's narration (an ElevenLabs recording) is the film's voice-over, from VOICE_AT on. It
+  // plays in a media element kept in step with the film clock: media elements stream, need no
+  // Web Audio, and phones do not mute them with the silent switch. The element is started (muted)
+  // inside the click that opens the film, so it may play later without one. If it cannot play or
+  // seek, the clip is decoded and the sound engine plays it instead (vmode 'wa', voiceFor).
+  const VOICE_AT = 1.0;
+  const clipUrl = (lang, id) => App.base + `assets/audio/${lang}/${id || P.ch.id}.mp3`;
+  function unlockVoice(id) {
+    if (typeof Audio !== 'function' || !id) return;
+    const el = P.vel || (P.vel = new Audio());
+    el.preload = 'auto';
+    el.muted = true;
+    P.vsrc = clipUrl(App.lang, id);
+    el.src = P.vsrc;
+    P.vunlock = true;
+    const done = () => {
+      if (P.vunlock) el.pause();
+      P.vunlock = false;
+      el.muted = false;
+    };
+    const p = el.play();
+    if (p && p.then) p.then(done, done);
+    else done();
+  }
+  function voiceOff() {
+    if (P && P.vel && !P.vel.paused) P.vel.pause();
+    if (P && P.vmode === 'el' && P.sound) P.sound.duck(false);
+  }
+  function syncVoice() {
+    if (P.vmode !== 'el') return;
+    const n = P.narration, L = App.lang, el = P.vel;
+    if (!el || !n || !n.secs || !n.secs[L]) return voiceOff();
+    if (el.error) return toWebAudio();
+    const url = clipUrl(L);
+    if (P.vsrc !== url) {
+      P.vsrc = url;
+      el.src = url;
+      P.vwant = true;
+    }
+    // a jump of the film clock (a seek, a replay): the voice follows it
+    if (P.vT == null || Math.abs(P.T - P.vT) > 0.5) P.vwant = true;
+    P.vT = P.T;
+    const pos = P.T - VOICE_AT;
+    if (!(P.playing && pos > -0.05 && pos < n.secs[L] - 0.25)) return voiceOff();
+    if (P.vwant) {
+      if (el.readyState < 1) return; // the clip's header is not in yet
+      if (pos > 0.3) {
+        const sk = el.seekable;
+        if (!(sk && sk.length && sk.end(sk.length - 1) >= pos)) return toWebAudio(); // a server that cannot send part of a file
+        el.currentTime = pos;
+      } else el.currentTime = 0;
+      P.vwant = false;
+    }
+    if (el.paused) {
+      P.vunlock = false;
+      el.muted = false;
+      const p = el.play();
+      if (p && p.catch) p.catch((e) => e && e.name === 'NotAllowedError' && toWebAudio());
+    }
+    if (P.sound) P.sound.duck(true);
+  }
+  function toWebAudio() {
+    if (P.vmode !== 'el') return;
+    voiceOff();
+    P.vmode = 'wa';
+    if (P.vel) P.vel.removeAttribute('src');
+    P.vsrc = null;
+    P.vload = {};
+    voiceFor(App.lang);
+  }
+  // the Web Audio way: fetched and decoded for the language being shown, the first time it plays
   async function voiceFor(lang) {
     const film = P.film, ch = P.ch, n = P.narration;
     if (!P.sound || !film || !ch || !n || !n.secs || !n.secs[lang] || P.vload[lang]) return;
@@ -441,13 +515,15 @@
   }
   function toggleSound() {
     soundOn = !soundOn;
+    if (!soundOn) voiceOff();
     try {
-      localStorage.setItem('ww2sound', soundOn ? 'on' : 'off');
+      localStorage.setItem('ww2sound2', soundOn ? 'on' : 'off');
     } catch (e) {
       /* ignore */
     }
     if (soundOn) {
       if (P.film) soundFor(P.film);
+      if (P.ch && P.vmode === 'el') unlockVoice(P.ch.id);
     } else if (P.sound) {
       P.sound.setEnabled(false);
       setTimeout(() => !soundOn && P.ac && P.ac.suspend().catch(() => {}), 400);
@@ -490,6 +566,10 @@
     // still inside the click: the only moment a page may start sound
     if (soundOn) wake();
     if (App.pauseNarration) App.pauseNarration();
+    // the voice-over's media element, started inside this click (see unlockVoice)
+    P.vmode = typeof Audio === 'function' ? 'el' : 'wa';
+    P.vT = null;
+    if (soundOn) unlockVoice(id);
     const idx = App.index || (App.index = await App.json('data/index.json'));
     const ch = idx.chapters.find((c) => c.id === id);
     if (!ch) return;
@@ -544,6 +624,8 @@
     if (!P) return;
     pause();
     if (P.sound) P.sound.stop();
+    if (P.vel) P.vel.removeAttribute('src');
+    P.vsrc = null;
     if (P.raf) cancelAnimationFrame(P.raf);
     P.raf = 0;
     P.el.hidden = true;
@@ -559,6 +641,7 @@
   App.closeFilm = close;
   // used by the automated QA scripts: the film's sound engine, and a jump to a moment holding the frame
   App.__sound = () => P && P.sound;
+  App.__voice = () => P && { mode: P.vmode, playing: !!(P.vel && !P.vel.paused), at: P.vel ? +P.vel.currentTime.toFixed(1) : null, src: P.vsrc ? P.vsrc.split('/').slice(-2).join('/') : null };
   // jump to a moment and hold the frame
   App.__seek = function (T) {
     if (!P || !P.film) return;
