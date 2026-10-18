@@ -1,6 +1,6 @@
 // Batched additive light sprites (one draw call for every ambient nav/strobe/beacon/landing light).
 import * as THREE from 'three';
-import { createLightMaterial, applyLightScale } from './materials.js';
+import { createLightMaterial, applyLightScale, createScaleState } from './materials.js';
 import { markRange } from './attrs.js';
 
 const ATTRS = ['position', 'aColor', 'aDir', 'aSize'];
@@ -31,6 +31,11 @@ export class LightBatch {
     this.points.frustumCulled = false;
     this.points.renderOrder = 20;
     this.points.name = 'ambient-lights';
+    this.uScale = this.material.uniforms.uScale;
+    this.scaleState = createScaleState();
+    // handles taken once: end() does not read three.js objects (see index.js)
+    this.attrs = ATTRS.map((k) => g.attributes[k]);
+    this.range = g.drawRange;
     /**
      * Scratch light for the allocation-free path: fill the fields, then call push(). (Passing a
      * dozen floats as arguments boxes each one into a heap number when the call is not inlined.)
@@ -87,14 +92,12 @@ export class LightBatch {
   }
 
   end() {
-    const g = this.geometry;
-    g.setDrawRange(0, this.n);
-    this.points.visible = this.n > 0;
-    for (let k = 0; k < ATTRS.length; k++) {
-      const a = g.attributes[ATTRS[k]];
-      markRange(a, Math.max(1, this.n) * a.itemSize);
-    }
-    applyLightScale(this.material.uniforms.uScale, this.ctx);
+    const n = this.n;
+    this.range.count = n;
+    this.points.visible = n > 0;
+    const attrs = this.attrs;
+    for (let k = 0; k < attrs.length; k++) markRange(attrs[k], n);
+    applyLightScale(this.uScale, this.ctx, this.scaleState);
   }
 
   dispose() {

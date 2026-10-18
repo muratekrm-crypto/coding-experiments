@@ -147,6 +147,10 @@ export function createBirds(ctx, { seed = 1 } = {}) {
   mat.customProgramCacheKey = () => 'ambient-gulls-v2';
   const mesh = new THREE.InstancedMesh(geo, mat, N);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  // handles taken once: the per-frame code does not read three.js objects (see index.js)
+  const instAttr = mesh.instanceMatrix;
+  const instArray = instAttr.array;
+  const uTimeMs = uniforms.uTimeMs;
   mesh.frustumCulled = false;
   mesh.name = 'ambient-gulls';
   const group = new THREE.Group();
@@ -220,14 +224,14 @@ export function createBirds(ctx, { seed = 1 } = {}) {
       if (!vis) return;
       if (!gridsReady) gridsReady = buildGrids(); // late terrain (one-time)
       const T = f.T;
-      uniforms.uTimeMs.value = (T * 1000) | 0;
-      const e = mesh.instanceMatrix.array;
+      uTimeMs.value = (T * 1000) | 0;
+      const e = instArray;
       P.t = T;
       for (let i = 0; i < N; i++) {
         placeAt(i, P);
         writePoseP(e, i * 16, P, R);
       }
-      markRange(mesh.instanceMatrix, N * 16);
+      markRange(instAttr, N * 16);
     },
     dispose() {
       geo.dispose();

@@ -65,6 +65,12 @@ export async function init(ctx) {
   const air = createAirTraffic({ runways, seed: SEED, groundY });
 
   const bodyMat = createBodyMaterial();
+  // The night uniform, captured once: the per-frame code never reads through three.js objects
+  // (bodyMat is a MeshStandardMaterial: when another system's material of that class generalizes a
+  // field, its hidden class is deprecated, and V8's mid tier (Maglev) then found no usable feedback
+  // for `bodyMat.userData` — it deoptimized the ambient update on every compile, which ran
+  // unoptimized for good: ~75 B of boxed floats per frame in the real app).
+  const uNightU = bodyMat.userData.uniforms.uNight;
   const lights = new LightBatch(ctx, 1100);
   const av = createAircraftView(ctx, bodyMat, lights);
   root.add(av.group);
@@ -109,7 +115,7 @@ export async function init(ctx) {
   // other system's same-named fields can turn these float fields into boxed ones — boatTraffic.js)
   const player = { ambPlayer: 1, x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, agl: 0.5, heading: 0.5, acc: 0.5, radius: 20.5, gs: 0.5 };
   /** Shared per-frame inputs of every subsystem (written here, read there: no boxed float args). */
-  const frame = { ambFrame: 1, T: T0 + 0.5, dt: 0.5, night: 0.5, activity: 0.5, windFrom: 280.5, hour: 12.5, clockNight: 0.5 };
+  const frame = { ambFrame: 1, T: T0 + 0.5, dt: 0.5, night: 0.5, activity: 0.5, windFrom: 280.5, hour: 12.5, clockNight: 0.5, uNight: -1.5 };
   frame.T = T0;
   const prot = { ambProt: 1, timer: 0.5, dt: 0.5 }; // protection refresh countdown (object fields: no boxed floats)
   let purgePending = true; // the player has just spawned
@@ -367,7 +373,8 @@ export async function init(ctx) {
   ctx.ambient = api;
 
   const sys = {
-    update(dt) {
+    // (a named function expression: "ambientUpdate" in V8 traces and heap profiles)
+    update: function ambientUpdate(dt) {
       if (!enabled) return;
       // wall-clock timing on every 64th frame only (performance.now() returns a boxed float)
       const timed = (frameNo++ & 63) === 0;
@@ -386,8 +393,11 @@ export async function init(ctx) {
       }
       const env = ctx.env;
       frame.night = env && env.nightFactor >= 0 ? env.nightFactor : frame.clockNight;
-      const uNight = bodyMat.userData.uniforms.uNight;
-      if (uNight.value !== frame.night) uNight.value = frame.night; // store only on change (boxed)
+      if (frame.uNight !== frame.night) {
+        // on change only: `value` is a tagged field (a new double stored there is a heap number)
+        frame.uNight = frame.night;
+        uNightU.value = frame.night;
+      }
       lights.begin();
       updateAir();
       if (boats) boats.update(frame, boatList);
@@ -397,6 +407,6 @@ export async function init(ctx) {
       if (timed) perf.updateMs = perf.updateMs * 0.8 + (performance.now() - ts) * 0.2;
     },
   };
-  api.hot = { update: sys.update, updateAir, updatePlayer };
+  api.hot = { update: sys.update, updateAir, updatePlayer, aircraftAdd: av.add, aircraftEnd: av.end, lightsEnd: lights.end };
   return sys;
 }

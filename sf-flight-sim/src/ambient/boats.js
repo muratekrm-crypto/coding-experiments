@@ -24,7 +24,11 @@ const LIVERIES = {
   tug: [[0xb3261e, 0xf0f0ea], [0x1f5f3a, 0xf0f0ea], [0x1d3d6b, 0xd8b03a], [0x222426, 0xc0392b]],
   sail: [[0xf4f4f0, 0x1d3557], [0xf4f4f0, 0xa8322d], [0x1d3557, 0xf4f4f0], [0xf4f4f0, 0x2a7a8c], [0x8a1c1c, 0xf4f4f0]],
 };
-const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, list.map(([p, s]) => ({ p: toLinear(p), s: toLinear(s) }))]));
+// Constant vectors read per frame are Float64Arrays (one element kind at every load site: a site
+// that sees both integer-only and fractional plain arrays boxes the doubles in V8's mid tier)
+const vec = (a) => Float64Array.from(a);
+// (leading brand keys: private hidden classes, see boatTraffic.js createBoatEnv)
+const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, list.map(([p, s]) => ({ ambBoatLivery: 1, p: vec(toLinear(p)), s: vec(toLinear(s)) }))]));
 
 const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
 /** Service hours (local clock) per kind: ferries ~05:30–23:00, tour/excursion boats ~08:30–21:00. */
@@ -43,13 +47,13 @@ const WAKE_K = 14; // ribbon segments per boat
 const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 14, anchored: 0 };
 
 const LIGHT = {
-  mast: [1, 0.96, 0.88],
-  port: [1, 0.08, 0.05],
-  stbd: [0.1, 1, 0.35],
-  stern: [1, 0.95, 0.85],
-  deck: [1, 0.82, 0.55],
-  flood: [1, 0.86, 0.62],
-  anchor: [1, 0.95, 0.85],
+  mast: vec([1, 0.96, 0.88]),
+  port: vec([1, 0.08, 0.05]),
+  stbd: vec([0.1, 1, 0.35]),
+  stern: vec([1, 0.95, 0.85]),
+  deck: vec([1, 0.82, 0.55]),
+  flood: vec([1, 0.86, 0.62]),
+  anchor: vec([1, 0.95, 0.85]),
 };
 
 function makeInstanced(geometry, material, max, name) {
@@ -166,6 +170,20 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   /** Scratch wake vertex pair (see putWake). */
   const W = { ambWake: 1, x: 0.5, z: 0.5, dx: 0.5, dz: 0.5, halfW: 0.5, age: 0.5, strength: 0.5, wash: 0.5 };
   const MODEL_KEYS = Object.keys(models);
+  // light positions as Float64Arrays (see `vec`)
+  const LIGHTS = {};
+  for (const key of MODEL_KEYS) LIGHTS[key] = models[key].lights.map((l) => ({ ambBoatLight: 1, kind: l.kind, p: vec(l.p) }));
+  // Per-model handles taken once: the per-frame code writes into these typed arrays and never reads
+  // three.js objects (shared app-wide classes: a hidden class deprecated by another system leaves
+  // V8's mid tier without usable feedback for such loads — see index.js)
+  const recs = {};
+  for (const key of MODEL_KEYS) {
+    const m = meshes[key];
+    const at = m.geometry.attributes;
+    recs[key] = { ambBoatMesh: 1, mesh: m, cap: CAPS[key], inst: m.instanceMatrix.array, A: at.iLivA.array, B: at.iLivB.array, S: at.iState.array, attrs: [m.instanceMatrix, at.iLivA, at.iLivB, at.iState] };
+  }
+  const wakeAttrs = [wakeGeo.attributes.position, wakeGeo.attributes.aWake, wakeGeo.attributes.aWash];
+  const wakeRange = wakeGeo.drawRange;
   let frame = { T: 0, night: 0, hour: 12 };
   const live = traffic.boats.map((b) => ({
     ambBoatLive: 1,
@@ -294,7 +312,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
     const night = frame.night;
     if (night < 0.02) return;
     const T = frame.T;
-    const L = models[model].lights;
+    const L = LIGHTS[model];
     const I0 = night * pose.alpha;
     const lt = lights.tmp;
     for (let k = 0; k < L.length; k++) {
@@ -405,17 +423,17 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         const e = l.entry;
         e.visible = pose.alpha > 0.02;
         if (!e.visible) continue;
-        const mesh = meshes[b.model];
+        const rec = recs[b.model];
         const n = counts[b.model];
-        if (!mesh || n >= CAPS[b.model]) continue;
+        if (rec === undefined || n >= rec.cap) continue;
         counts[b.model] = n + 1;
         pose.s = 1;
-        writePoseP(mesh.instanceMatrix.array, n * 16, pose, R);
+        writePoseP(rec.inst, n * 16, pose, R);
         const pal = LIN[b.model];
         const liv = pal[b.livery % pal.length];
-        const A = mesh.geometry.attributes.iLivA.array;
-        const B = mesh.geometry.attributes.iLivB.array;
-        const S = mesh.geometry.attributes.iState.array;
+        const A = rec.A;
+        const B = rec.B;
+        const S = rec.S;
         A[n * 4] = liv.p[0];
         A[n * 4 + 1] = liv.p[1];
         A[n * 4 + 2] = liv.p[2];
@@ -439,25 +457,16 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       }
       out.length = nOut;
       for (let k = 0; k < MODEL_KEYS.length; k++) {
-        const m = meshes[MODEL_KEYS[k]];
+        const rec = recs[MODEL_KEYS[k]];
+        const m = rec.mesh;
         const c = counts[MODEL_KEYS[k]];
         m.count = c;
         m.visible = c > 0;
-        if (!c) continue;
-        markRange(m.instanceMatrix, c * 16);
-        const at = m.geometry.attributes;
-        markRange(at.iLivA, c * 4);
-        markRange(at.iLivB, c * 4);
-        markRange(at.iState, c * 4);
+        if (c) for (let a = 0; a < rec.attrs.length; a++) markRange(rec.attrs[a], c * 4);
       }
-      const nv = nWake * vPer;
-      wakeGeo.setDrawRange(0, nWake * (WAKE_K + 1) * 6);
+      wakeRange.count = nWake * (WAKE_K + 1) * 6;
       wakes.visible = nWake > 0;
-      if (nWake) {
-        markRange(wakeGeo.attributes.position, nv * 3);
-        markRange(wakeGeo.attributes.aWake, nv * 4);
-        markRange(wakeGeo.attributes.aWash, nv);
-      }
+      if (nWake) for (let a = 0; a < wakeAttrs.length; a++) markRange(wakeAttrs[a], nWake * vPer);
     },
     dispose() {
       for (const m of Object.values(meshes)) m.geometry.dispose();

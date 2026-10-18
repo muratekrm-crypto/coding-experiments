@@ -586,7 +586,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
       sim.apprIdx = best;
       sim.approach = best >= 0;
     }
-    io.approach = sim.approach;
+    // (without any runway list — a world without airports — runway pavement alone counts)
+    io.approach = apprN > 0 ? sim.approach : io.paved;
     // the approached runway end in its own frame: distance past the threshold and the wheels'
     // height above its pavement (the law forces a sink only where that still lands on the runway)
     {

@@ -10,23 +10,25 @@ import { toLinear } from './meshBuilder.js';
 import { markRange } from './attrs.js';
 
 const D2R = Math.PI / 180;
-const INST_ATTRS = ['iLivA', 'iLivB', 'iState'];
 const TYPE_MESH = { airliner: 'airliner', heavy: 'airliner', regional: 'regional', ga: 'ga', heli: 'heli' };
 const TYPE_SCALE = { airliner: 1, heavy: 1.45, regional: 1, ga: 1, heli: 1 };
+// Constant vectors read per frame are Float64Arrays: plain arrays mix integer-only (SMI) and
+// fractional (DOUBLE) element kinds ([1, 1, 1] vs [1, 0.06, 0.04]), and a load site that sees both
+// boxes every double element it reads in V8's mid tier (Maglev).
+const vec = (a) => Float64Array.from(a);
 const LIGHT_COLORS = {
-  navL: [1, 0.06, 0.04],
-  navR: [0.1, 1, 0.35],
-  tail: [1, 1, 1],
-  strobe: [1, 1, 1],
-  beacon: [1, 0.08, 0.04],
-  land: [1, 0.95, 0.86],
+  navL: vec([1, 0.06, 0.04]),
+  navR: vec([0.1, 1, 0.35]),
+  tail: vec([1, 1, 1]),
+  strobe: vec([1, 1, 1]),
+  beacon: vec([1, 0.08, 0.04]),
+  land: vec([1, 0.95, 0.86]),
 };
-const LIVERIES = AIRLINES.map((a) => ({ p: toLinear(a.primary), s: toLinear(a.secondary), style: a.style }));
-const GA_LIVERIES = [
-  { p: toLinear(0x1d4e89), s: toLinear(0xc0392b), style: 2 },
-  { p: toLinear(0xa4262c), s: toLinear(0x23395b), style: 2 },
-];
-const HELI_LIVERY = { p: toLinear(0xd6372e), s: toLinear(0x1d2a3a), style: 3 };
+// (leading brand keys: private hidden classes, see boatTraffic.js createBoatEnv)
+const livery = (primary, secondary, style) => ({ ambAirLivery: 1, p: vec(toLinear(primary)), s: vec(toLinear(secondary)), style });
+const LIVERIES = AIRLINES.map((a) => livery(a.primary, a.secondary, a.style));
+const GA_LIVERIES = [livery(0x1d4e89, 0xc0392b, 2), livery(0xa4262c, 0x23395b, 2)];
+const HELI_LIVERY = livery(0xd6372e, 0x1d2a3a, 3);
 
 /** Writes a TRS (heading/pitch/roll in degrees, body nose −Z) into a column-major 4×4 at `o`. */
 export function writePose(e, o, x, y, z, hdg, pitch, roll, s, R) {
@@ -149,9 +151,24 @@ diffuseColor.a *= sa;
   group.add(shadows);
 
   const KEYS = Object.keys(meshes);
+  // light positions as Float64Arrays (one element kind at every per-frame load site, see `vec`)
+  const LIGHTS = {};
+  for (const key of KEYS) LIGHTS[key] = models[key].lights.map((l) => ({ ambAirLight: 1, kind: l.kind, p: vec(l.p) }));
   const counts = { airliner: 0, regional: 0, ga: 0, heli: 0 };
+  // Per-mesh handles taken once: the per-frame code writes into these typed arrays and never reads
+  // three.js objects (InstancedMesh, geometry, attributes) — those classes are shared app-wide, and
+  // when another system deprecates their hidden class, V8's mid tier finds no usable feedback for
+  // such loads and keeps deoptimizing the reader (see index.js).
+  const recs = {};
+  for (const key of KEYS) {
+    const m = meshes[key];
+    const at = m.geometry.attributes;
+    recs[key] = { ambMeshRec: 1, mesh: m, cap: m.instanceMatrix.count, inst: m.instanceMatrix.array, A: at.iLivA.array, B: at.iLivB.array, S: at.iState.array, attrs: [m.instanceMatrix, at.iLivA, at.iLivB, at.iState] };
+  }
+  const shadowRec = { ambShadowRec: 1, n: 0, cap: shadows.instanceMatrix.count, e: shadows.instanceMatrix.array, attr: shadows.instanceMatrix };
   const R = new Float32Array(9);
   const P = { ambPoseP: 1, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 }; // brand: private hidden class
+  const shadowState = { ambShadow: 1, op: -1.5 }; // last blob-shadow opacity written
   /** Per-frame inputs (ambient clock T, night 0..1), set by begin(). */
   let frame = { T: 0, night: 0 };
 
@@ -159,7 +176,7 @@ diffuseColor.a *= sa;
   function begin(f) {
     frame = f;
     for (let k = 0; k < KEYS.length; k++) counts[KEYS[k]] = 0;
-    shadows.count = 0;
+    shadowRec.n = 0;
   }
 
   /**
@@ -171,9 +188,9 @@ diffuseColor.a *= sa;
    */
   function add(type, p, liveryIdx) {
     const key = TYPE_MESH[type];
-    const mesh = meshes[key];
+    const rec = recs[key];
     const i = counts[key];
-    if (!mesh || i >= mesh.instanceMatrix.count) return;
+    if (rec === undefined || i >= rec.cap) return;
     counts[key] = i + 1;
     const T = frame.T;
     const night = frame.night;
@@ -188,11 +205,11 @@ diffuseColor.a *= sa;
     P.pitch = p.pitch;
     P.roll = p.roll;
     P.s = s;
-    writePoseP(mesh.instanceMatrix.array, i * 16, P, R);
+    writePoseP(rec.inst, i * 16, P, R);
     const liv = type === 'ga' ? GA_LIVERIES[liveryIdx % 2] : type === 'heli' ? HELI_LIVERY : LIVERIES[liveryIdx] ?? LIVERIES[0];
-    const A = mesh.geometry.attributes.iLivA.array;
-    const B = mesh.geometry.attributes.iLivB.array;
-    const S = mesh.geometry.attributes.iState.array;
+    const A = rec.A;
+    const B = rec.B;
+    const S = rec.S;
     A[i * 4] = liv.p[0];
     A[i * 4 + 1] = liv.p[1];
     A[i * 4 + 2] = liv.p[2];
@@ -211,12 +228,12 @@ diffuseColor.a *= sa;
     // ground shadow (only when low: <= 120 m above ground; gy = ground height stored in the template)
     const gy = p.gy;
     const agl = p.y - gy;
-    if (agl < 120 && shadows.count < shadows.instanceMatrix.count) {
-      const j = shadows.count++;
+    if (agl < 120 && shadowRec.n < shadowRec.cap) {
+      const j = shadowRec.n++;
       const k = 1 - agl / 120;
       const len = (type === 'ga' ? 8 : type === 'heli' ? 9 : type === 'regional' ? 30 : 36) * s;
       const span = (type === 'ga' ? 11 : type === 'heli' ? 10 : type === 'regional' ? 24 : 34) * s;
-      const e = shadows.instanceMatrix.array;
+      const e = shadowRec.e;
       const h = -p.hdg * D2R;
       const ch = Math.cos(h);
       const sh = Math.sin(h);
@@ -242,7 +259,7 @@ diffuseColor.a *= sa;
     }
 
     // lights (written through the batch's scratch light: no float arguments)
-    const L = models[key].lights;
+    const L = LIGHTS[key];
     const day = 1 - night;
     const lt = lights.tmp;
     lt.dx = -R[2];
@@ -327,19 +344,24 @@ diffuseColor.a *= sa;
     const night = frame.night;
     for (let ki = 0; ki < KEYS.length; ki++) {
       const k = KEYS[ki];
-      const m = meshes[k];
+      const rec = recs[k];
+      const m = rec.mesh;
       const c = counts[k];
       m.count = c;
       m.visible = c > 0;
-      if (c > 0) {
-        markRange(m.instanceMatrix, c * 16);
-        for (let ai = 0; ai < INST_ATTRS.length; ai++) markRange(m.geometry.attributes[INST_ATTRS[ai]], c * 4);
-      }
+      if (c > 0) for (let ai = 0; ai < rec.attrs.length; ai++) markRange(rec.attrs[ai], c * 4);
     }
-    shadows.visible = shadows.count > 0;
-    if (shadows.count) markRange(shadows.instanceMatrix, shadows.count * 16);
+    const ns = shadowRec.n;
+    shadows.count = ns;
+    shadows.visible = ns > 0;
+    if (ns) markRange(shadowRec.attr, ns * 16);
     const op = 0.32 * (1 - 0.7 * night);
-    if (shadowMat.opacity !== op) shadowMat.opacity = op; // store on change only (a three.js field: may be tagged)
+    if (shadowState.op !== op) {
+      // store on change only (a three.js field: may be tagged), compared with our own copy: the
+      // per-frame code does not read three.js objects back (shared app-wide classes, see index.js)
+      shadowState.op = op;
+      shadowMat.opacity = op;
+    }
   }
 
   return {

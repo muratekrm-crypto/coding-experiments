@@ -10,12 +10,11 @@ import { buildRoadNetworkJob } from './roadNetwork.js';
 import { createTrafficAllocator, CLASS_RADIUS } from './trafficAlloc.js';
 import { MeshBuilder, toLinear } from './meshBuilder.js';
 import { markRange } from './attrs.js';
-import { ADDITIVE_FOG_GLSL, applyLightScale } from './materials.js';
+import { ADDITIVE_FOG_GLSL, applyLightScale, createScaleState } from './materials.js';
 
 const CAPACITY = { low: 1200, medium: 2000, high: 3000 };
 /** Allocator JIT warm-up calls after (re)building the instances (2 per frame). */
 const WARM_CALLS = 16;
-const INST = ['iChain', 'iCar', 'iLook'];
 const TEX_W = 1024;
 const CAR_COLORS = [0xe9eae6, 0x18191b, 0xa9adb1, 0x5d6166, 0x1f3459, 0x8e1c1c, 0x2d4a36, 0xc8bea6, 0x3a6ea5, 0xf2f2ef, 0x7b8086, 0x2a2b2e];
 
@@ -255,6 +254,14 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     uNight: { value: 0 },
     uColors: { value: CAR_COLORS.map((c) => new THREE.Color().fromArray(toLinear(c))) },
   };
+  // per-frame uniform handles + last written values (see index.js: the per-frame code does not
+  // read through three.js objects)
+  const uTimeMs = uniforms.uTimeMs;
+  const uNight = uniforms.uNight;
+  const live = { ambRoadLive: 1, night: -1.5 };
+  const scaleState = createScaleState();
+  let lightScaleU = null; // the light material's uScale (set when the instances are built)
+  let instAttrs = []; // the per-car instance attributes (set when the instances are built)
   let roads = null;
   try {
     roads = await loadRoadsData(ctx);
@@ -366,6 +373,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     geo.setAttribute('iChain', iChain);
     geo.setAttribute('iCar', iCar);
     geo.setAttribute('iLook', iLook);
+    instAttrs = [iChain, iCar, iLook];
     geo.instanceCount = 0;
     mesh = new THREE.Mesh(geo, vehicleMat);
     mesh.frustumCulled = false;
@@ -380,6 +388,8 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     ptsGeo.setAttribute('iLook', iLook);
     ptsGeo.instanceCount = 0;
     lightMat = createCarLightMaterial(ctx, uniforms);
+    lightScaleU = lightMat.uniforms.uScale;
+    scaleState.v = -1.5; // a new uniform: write it on the next frame
     points = new THREE.Points(ptsGeo, lightMat);
     points.frustumCulled = false;
     points.renderOrder = 21;
@@ -408,7 +418,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   startBuild(); // built in slices during the first frames (the menu); retried if the terrain is late
 
   function markAll() {
-    for (let k = 0; k < INST.length; k++) markRange(geo.getAttribute(INST[k]), alloc.state.count * 4);
+    for (let k = 0; k < instAttrs.length; k++) markRange(instAttrs[k], alloc.state.count * 4);
   }
 
   let lastDensity = -1;
@@ -469,11 +479,15 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
         markAll();
         state.cars = s.count;
       }
-      uniforms.uTimeMs.value = (f.T * 1000) | 0; // integer: no heap number per frame
-      if (uniforms.uNight.value !== f.night) uniforms.uNight.value = f.night;
+      uTimeMs.value = (f.T * 1000) | 0; // integer: no heap number per frame
+      if (live.night !== f.night) {
+        // on change only, compared with our own copy (never read back through three.js objects)
+        live.night = f.night;
+        uNight.value = f.night;
+      }
       mesh.visible = s.count > 0;
       points.visible = s.count > 0 && f.night > 0.04;
-      applyLightScale(lightMat.uniforms.uScale, ctx);
+      applyLightScale(lightScaleU, ctx, scaleState);
     },
     dispose() {
       disposeGpu();

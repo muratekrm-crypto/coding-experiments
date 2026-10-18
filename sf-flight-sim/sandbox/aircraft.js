@@ -362,6 +362,8 @@ const PRESETS = [
   ['vortices', `model=${id}&cam=chase&scene=vortex`],
   ['contrail', `model=${id}&cam=chase&scene=contrail`],
   ['loop (AB)', `model=${id}&cam=chase&scene=loop`],
+  ['plain fog (AB + lights)', 'model=fa18&ab=1&rpm=1&campos=60,4,200&target=0,0,0&fov=6&fognear=0&fogfar=330'],
+  ['crash in fog', `model=${id}&cam=chase&scene=crash&t=4.4&fognear=0&fogfar=400`],
 ];
 const nav = document.getElementById('presets');
 if (nav && !P.has('manual')) for (const [label, q] of PRESETS) nav.insertAdjacentHTML('beforeend', `<a href="?${q}">${label}</a>`);

@@ -7,7 +7,9 @@
 //
 //   npx vite --port 5110 --strictPort          (dev server, then:)
 //   node src/ambient/tools/chromeAllocProbe.mjs [baseUrl=http://127.0.0.1:5110] [--case=dawn|dusk|day|night|all]
-//        [--tier=default|maglev] [--app] [--warm=N] [--frames=N]
+//        [--tier=default|maglev] [--app] [--warm=N] [--frames=N] [--status]
+// --status: also prints V8's optimization status of the per-frame functions (ctx.ambient.hot,
+// natives syntax) — a function stuck "marked for deopt" or in the baseline tier is a deopt loop.
 //
 // Default target: the ambient sandbox with &probe=1 (ambient updates only, no rendering, a scripted
 // C172 flying the bay-tour line with the camera on it, so the road allocator re-runs every ~6 s).
@@ -22,6 +24,13 @@
 // a loop-carried minimum (store it in a field first); some `a > b ? a - b : b - a` ternaries (use
 // Math.abs); floats passed to / returned from functions it does not inline. Math.abs/sqrt/sin/
 // floor/round, `%`, `| 0`, ternaries of constants and literal-seeded variables are fine.
+//
+// Deopt loops (the real app only): per-frame code must not READ three.js objects (materials,
+// meshes, geometries, attributes, uniform objects) — their classes are shared app-wide, and when
+// another system deprecates such a hidden class after ambient init, the ambient objects that are only
+// read keep the stale class, Maglev finds "insufficient type feedback" for the load and deoptimizes
+// the reader on every compile (the ambient update ran unoptimized this way: ~75 B/frame). Take the
+// handles (typed arrays, uniform objects, attributes) once at init and write through them.
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);
@@ -34,10 +43,12 @@ const which = opt('case', 'all');
 const cases = which === 'all' ? Object.keys(CASES) : which.split(',');
 const warm = Number(opt('warm', app ? 5400 : 5400)); // frames (60 fps)
 const frames = Number(opt('frames', 2400));
+const status = args.includes('--status');
+const jsFlags = [...(tier === 'maglev' ? ['--no-turbofan'] : []), ...(status ? ['--allow-natives-syntax'] : [])];
 
 const browser = await chromium.launch({
   executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', ...(tier === 'maglev' ? ['--js-flags=--no-turbofan'] : [])],
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', ...(jsFlags.length ? [`--js-flags=${jsFlags.join(' ')}`] : [])],
 });
 try {
   for (const name of cases) {
@@ -82,6 +93,21 @@ try {
     walk(profile.head, []);
     console.log(`--- ${name} (time ${time}, ${app ? 'app' : 'sandbox'}, tier ${tier}) ${JSON.stringify(info)}: ambient ${(ambient / frames).toFixed(1)} B/frame (all JS ${(all / frames).toFixed(0)} B/frame)`);
     for (const [k, v] of [...sites].sort((a, b) => b[1] - a[1]).slice(0, 8)) console.log(`${(v / frames).toFixed(1).padStart(9)} B/f  ${k}`);
+    if (status) {
+      // V8 OptimizationStatus bits: 0x10 optimized, 0x20 Maglev, 0x40 TurboFan, 0x4000 marked for deopt, 0x8000 baseline
+      const st = await page.evaluate(`(() => {
+        const a = (window.__sim ?? window.__ctx).ambient;
+        const fns = { ...a.hot, boats: a.boatsSystem?.update, roads: a.roads?.update, allocate: a.roads?.allocator?.allocate, birds: a.birds?.update, airStep: a.traffic.step, guard: a.traffic.guard };
+        const o = {};
+        for (const [k, f] of Object.entries(fns)) {
+          if (typeof f !== 'function') continue;
+          const v = %GetOptimizationStatus(f);
+          o[k] = (v & 0x4000 ? 'DEOPT-MARKED ' : '') + (v & 0x40 ? 'turbofan' : v & 0x20 ? 'maglev' : v & 0x10 ? 'optimized' : v & 0x8000 ? 'BASELINE' : 'INTERPRETED');
+        }
+        return o;
+      })()`);
+      console.log('   status', JSON.stringify(st));
+    }
     await page.close();
   }
 } finally {

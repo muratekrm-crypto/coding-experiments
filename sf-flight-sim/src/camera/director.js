@@ -5,7 +5,10 @@
 // wheel zoom) · cockpit (head look, subtle G motion, near 0.05) · orbit · tower (SFO tower cab near
 // SFO, else a scenic vista with line of sight, else a roaming ground observer) · flyby · replay
 // (cinematic cuts planned from the replay buffer). The camera never goes below ground/water and
-// snaps (no lerp artefacts) on aircraft change, reset, teleport and replay cuts.
+// snaps (no lerp artefacts) on aircraft change, reset, teleport and replay cuts. Fixed cameras
+// (tower, flyby, replay long-lens shots) track with velocity feed-forward and a frame guard, so
+// even a jet crossing at 220 m/s stays in a 2° frame; after a crash under Karl the Fog every
+// outside camera watches the fog top above the wreck instead of grey.
 import * as THREE from 'three';
 import { SpringVec3, SpringQuat, approach, clamp, lerp, smoothstep } from './spring.js';
 import { VISTAS } from './vistas.js';

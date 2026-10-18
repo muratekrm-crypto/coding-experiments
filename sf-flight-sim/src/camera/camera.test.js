@@ -344,7 +344,7 @@ describe('fixed long-lens cameras keep fast aircraft in frame (QA v3 r2)', () =>
     expect(worst).toBeLessThan(0.8);
   });
 
-  it('tower view: a 6 g turn, a zoom climb and a dead stop (crash) stay in frame too', () => {
+  it('tower view: a 6 g turn and a dead stop (crash) stay in frame too', () => {
     for (const path of ['turn', 'stop']) {
       const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
       const d = new CameraDirector({ camera, world: sea, getAirports: () => ({ towerCab: { x: 0, y: 60, z: 0 } }) });

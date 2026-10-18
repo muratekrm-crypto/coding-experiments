@@ -118,12 +118,13 @@ const C172 = {
   assist: {
     qMax: 12, // deg/s pitch rate at full stick
     qMaxFlaps: 10, // … with flaps out
-    // landing flare law (assist): armed descending below flareHeight (m) over a runway with the
-    // gear down; the released stick holds a sink rate inside a band — at most the flare profile
-    // flareTd + h/flareTau (m/s), at least the settle profile flareFloat + (h − flareFloatH) /
-    // flareCeilTau (≤ flareSettle) — and below flareHoldH holds off until the nose is up at
-    // flareAttitude (deg): main wheels first. A held stick cannot climb above the settle profile
-    // (no balloon), raise the nose beyond flarePitch (deg) or push the sink past the flare profile
+    // landing flare law (assist, see control-laws.js): engaged on a plausible final with the gear
+    // down below about twice flareHeight (m) above the runway; in the zone (below flareHeight) the
+    // released stick holds a sink rate inside a band — at most the flare profile flareTd +
+    // h/flareTau (m/s), at least the settle profile flareFloat + (h − flareFloatH) / flareCeilTau
+    // (≤ flareSettle) — and below flareHoldH holds off until the nose is up at flareAttitude
+    // (deg): main wheels first. A held stick cannot climb (no balloon), raise the nose beyond
+    // flarePitch (deg) or push the sink past the flare profile
     flareHeight: 12,
     flareTau: 3,
     flareTd: 0.3,

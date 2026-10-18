@@ -284,12 +284,25 @@ export function lightScale(ctx) {
   return h / (2 * Math.tan((cam.fov * Math.PI) / 360));
 }
 
-/** Writes lightScale(ctx) into `uniform.value` (no boxed return value on the per-frame path). */
-export function applyLightScale(uniform, ctx) {
+/** Record of the last light scale written by applyLightScale (one per uniform). */
+export function createScaleState() {
+  const st = { ambScale: 1, v: -1.5 }; // brand: private hidden class (see boatTraffic.js createBoatEnv)
+  return st;
+}
+
+/**
+ * Writes lightScale(ctx) into `uniform.value` (no boxed return value on the per-frame path).
+ * `st` (createScaleState) remembers the last value written: the per-frame code compares against it
+ * instead of reading three.js uniform objects (shared app-wide hidden classes: see index.js).
+ */
+export function applyLightScale(uniform, ctx, st) {
   const cam = ctx.camera;
   const h = ctx.renderer.domElement.height || 540;
   const v = h / (2 * Math.tan((cam.fov * Math.PI) / 360));
   // write only on a visible change (> 0.3 %): `value` is a tagged field, so every store of a new
   // double is a fresh heap number — and the camera director eases the FOV a little every frame
-  if (Math.abs(uniform.value - v) > v * 0.003) uniform.value = v;
+  if (Math.abs(st.v - v) > v * 0.003) {
+    st.v = v;
+    uniform.value = v;
+  }
 }
