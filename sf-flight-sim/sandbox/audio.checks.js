@@ -417,6 +417,16 @@ export const EXPECT = {
     A.clicks('after the onset', 9.3, 10.4, 10);
     void r;
   },
+  'resume-near'(A) {
+    // the QA case: 58 m behind a 737, every voice asleep during the pause — the restarted voices
+    // ramp in at the source (never at the full level they slept with) after the 0.17 s travel time
+    A.silent('paused', 2.75, 7.95, -70);
+    const arrive = 8 + A.at(8.5).delay;
+    A.expect('the restarted sound arrives after its travel time (s)', arrive > 8.12 && arrive < 8.25, arrive, '8.12..8.25');
+    A.noClick('resume', 7.95, 9, [[9.5, 10.8]]);
+    A.level('audible again', 9.5, 10.8, -40, -6);
+    A.clicks('after the onset', 8.4, 9.5, 10);
+  },
   'resume-short-far'(A) {
     A.silent('paused', 2.9, 3.65, -70);
     // a pause shorter than the delay lines: the muted voices kept feeding them, so after the resume
@@ -427,6 +437,22 @@ export const EXPECT = {
     A.expect('no hole after the resume (quietest 0.1 s vs before the pause, dB)', worst > -6, worst, '> −6');
     A.noClick('resume', 3.65, 4.3, [[4.5, 6]]);
     A.clicks('after the resume', 3.9, 6, 10);
+  },
+  'traffic-cut-swap'(A, r) {
+    // each cut hands the fly-by voice from one aircraft to the other: while the voice is still
+    // audible (the traffic fade only starts closing) nothing may step — the new aircraft's levels
+    // arrive with the jump under the shut fade (a snap there was a +22 dB step onset)
+    for (const tc of [3, 6, 9]) {
+      const before = A.at(tc - 0.3).cs;
+      const after = A.at(tc + 0.3).cs;
+      A.expect(`cut at ${tc} s: the voice changes aircraft (precondition)`, before && after && before !== after, `${before} → ${after}`, 'two different callsigns');
+      const win = r.log.filter((e) => e.t >= tc + 0.1 && e.t <= Math.min(tc + 2, r.script.seconds) && e.dop != null);
+      const err = win.length ? Math.max(...win.map((e) => Math.abs(e.dop / e.truth - 1))) : NaN;
+      A.expect(`cut at ${tc} s: doppler of the new aircraft within 3 % from +0.1 s`, win.length > 60 && err <= 0.03, err, '≤ 0.03');
+      A.noClick(`cut at ${tc} s`, tc - 0.05, tc + 0.45, [[tc - 1.2, tc - 0.1], [tc + 0.6, tc + 1.6]]);
+    }
+    const near = A.levelDb(4, 5.5) - A.levelDb(1, 2.5);
+    A.expect('the near aircraft is much louder than the far one (dB)', near > 12, near, '> 12');
   },
   'traffic-cut'(A, r) {
     // camera cuts at 3 s (chase → tower), 6 s (tower → chase), 9 s (chase → tower): the fly-by

@@ -54,15 +54,17 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
   const rnd = mulberry32(hash3(seed, 4242, 7) * 4294967296);
   for (let i = 0; i < RAND_N; i++) rand[i] = rnd();
   const state = { count: 0, chains: 0, demand: 0, lastX: NaN, lastZ: NaN, lastDensity: -1, truncated: 0, q: 0, scale: 1 };
-  /** nearest() result: distance and arc length (floats travel through fields, not returns). */
-  const near = { d: 0.5, s: 0.5 };
+  /** nearest() result: squared distance and arc length (floats travel through fields, not returns). */
+  const near = { d2: 0.5, s: 0.5 };
 
-  /** Nearest sample of chain c to (x, z), coarse stride then refine → near.d, near.s. */
+  /** Nearest sample of chain c to (x, z), coarse stride then refine → near.d2 (squared), near.s. */
   function nearest(c, data, x, z) {
     const count = c.count;
     let stride = (count / 64) | 0;
     stride = stride < 1 ? 1 : stride > 16 ? 16 : stride;
-    let best = Infinity;
+    // (best: a literal seed, not Infinity, and only stored below — no Math.sqrt on it here: in V8's
+    // mid tier, Maglev, either kept this loop variable tagged and boxed every improvement)
+    let best = 1e30;
     let bi = 0;
     for (let k = 0; k < count; k += stride) {
       const o = (c.start + k) * 4;
@@ -87,7 +89,7 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
       }
     }
     near.s = bi * c.step;
-    near.d = Math.sqrt(best);
+    near.d2 = best;
   }
 
   /**
@@ -108,9 +110,10 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
       const reach = R + c.r;
       if (dx * dx + dz * dz > reach * reach) continue;
       nearest(c, data, x, z);
-      if (near.d > R) continue;
+      const nd = Math.sqrt(near.d2);
+      if (nd > R) continue;
       cand[nc] = i;
-      candD[nc] = near.d;
+      candD[nc] = nd;
       candS[nc] = near.s;
       order[nc] = nc;
       nc++;

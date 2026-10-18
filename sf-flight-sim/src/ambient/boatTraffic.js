@@ -427,8 +427,10 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         // l.blend metres, so the hull never jumps sideways at the end of a turn-around.
         pt.s = s;
         l.lane.atS(pt);
-        const done = s > l.s0 ? s - l.s0 : l.s0 - s;
-        const left = l.s1 > s ? l.s1 - s : s - l.s1;
+        // (Math.abs, not `a > b ? a - b : b - a`: V8's mid tier, Maglev, boxed that ternary's result
+        // into a heap number here — 16 B per call, ~4 KB per frame with the wake samples)
+        const done = Math.abs(s - l.s0);
+        const left = Math.abs(l.s1 - s);
         let w = 1;
         if (done < l.blendIn) {
           const q = done / l.blendIn;

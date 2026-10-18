@@ -89,6 +89,24 @@ export function transmittance(h, elevDeg, out = [0, 0, 0]) {
   return out;
 }
 
+/**
+ * Sun transmittance (rgb 0..1) for a point at altitude h, by the TRUE sun elevation (deg, may be
+ * negative): an elevated point (the cloud layer) still sees the sun after it set at sea level — the
+ * horizon dips by acos(R / (R + h)) — through a long, grazing, very red path. Fades out softly at the
+ * dipped horizon (refraction + the sun's disc).
+ */
+export function transmittanceAt(h, elevDeg, out = [0, 0, 0]) {
+  const r = A.planetRadius + Math.max(h, 0);
+  const dip = (Math.acos(A.planetRadius / r) * 180) / Math.PI;
+  // (just above the grazing ray: a ray below it ends in the ground)
+  const muMin = -Math.sin((dip * Math.PI) / 180) + 2e-5;
+  const mu = Math.max(Math.sin((elevDeg * Math.PI) / 180), muMin);
+  const tau = opticalDepth(h, mu, 48, [0, 0, 0]);
+  const fade = Math.min(1, Math.max(0, (elevDeg + dip + 0.6) / 1.2));
+  for (let c = 0; c < 3; c++) out[c] = Math.exp(-tau[c]) * fade;
+  return out;
+}
+
 const rayleighPhase = (cosT) => (3 / (16 * Math.PI)) * (1 + cosT * cosT);
 function miePhase(cosT, g = A.mieG) {
   // Cornette-Shanks

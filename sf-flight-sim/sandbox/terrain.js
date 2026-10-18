@@ -8,7 +8,7 @@
 //          &agl=1 (cam y above ground) &fly=1 (non-manual: slow fly-forward to watch LOD morphing)
 //          &drop=imagery-hi.jpg:1 (first n loads of a data file fail: late-data polling)
 //          &maxtex=12 (pretend the GPU has that many fragment texture units: reduced shader variants)
-//          &urban=0 (built-up micro-structure off: A/B)
+//          &urban=0 (built-up micro-structure off: A/B) &straw=0 (dry-grass hue floor off: A/B)
 //   window.__terrainInfo() stats · window.__terrainGroundXZ(step) world x,z under each pixel (colour
 //   calibration against the imagery) · window.__terrainSamplers() active samplers of the terrain
 //   program per stage (relinked with a stub for the other stage) and in all
@@ -186,6 +186,15 @@ async function main() {
   }
   if (params.has('debug')) T.debug.mode(Number(params.get('debug')));
   if (params.has('urban') && T.uniforms?.uUrban) T.uniforms.uUrban.value = Number(params.get('urban'));
+  // &straw=0: dry-grass hue floor off (A/B; the terrain sets it every frame, so override after update)
+  if (params.has('straw')) {
+    const k = Number(params.get('straw'));
+    const up = terrain.update.bind(terrain);
+    terrain.update = (dt, c) => {
+      up(dt, c);
+      if (T.uniforms?.uStraw) T.uniforms.uStraw.value *= k;
+    };
+  }
   // the env system's sea is 'env-water': the stand-in is only for runs without env (&env=0)
   const hasWater = ['env-water', 'sea', 'water', 'ocean'].some((n) => ctx.scene.getObjectByName(n));
   if (!hasWater && params.get('water') !== '0' && !params.has('debug')) fallbackWater();

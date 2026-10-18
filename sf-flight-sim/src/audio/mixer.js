@@ -19,7 +19,7 @@
 //  radioBus (squelch, hiss bed) ────── simBus     simBus (muted while paused) ──┐
 //  uiBus (chimes; plays while paused) ──────────────────────────────────────────┴→ master (volume)
 //  → limiter → destination
-import { gain, filter, setSmooth, Voice } from './voice.js';
+import { gain, filter, setSmooth, holdAt, Voice } from './voice.js';
 import { createBank, rawAvailable } from './buffers.js';
 import { OneShots } from './oneshots.js';
 import { PistonVoice } from './voices/piston.js';
@@ -269,18 +269,19 @@ export class AudioEngine {
     this.paused = p;
     const t = this.ac.currentTime;
     this.pausedAt = t;
-    if (p) setSmooth(this.simBus.gain, 0, this.ac, 0.06);
+    const g = this.simBus.gain;
+    // from wherever the sim bus is now: a pause right after a resume must also drop that resume's
+    // delayed re-open (still scheduled), or the sound would come back on in the pause menu
+    holdAt(g, t);
+    if (p) g.setTargetAtTime(0, t, 0.06);
     else {
       // the camera may have moved anywhere while paused: resume like a cut (listener parameters
       // set under silence) — and open the sim bus only when that cut fade re-opens
       this.pendingJump = true;
-      const g = this.simBus.gain;
-      g.cancelScheduledValues(t);
-      g.setValueAtTime(g.value, t);
       g.setTargetAtTime(1, t + 0.075, 0.08);
-      g.__last = 1;
-      g.__t = t;
     }
+    g.__last = p ? 0 : 1;
+    g.__t = t;
   }
 
   _engineVoice(type) {
@@ -304,7 +305,7 @@ export class AudioEngine {
 
   /**
    * Per-frame update.
-   * @param {object} f audio frame (frame.js) — augmented here with toneW/rearW/interior
+   * @param {object} f audio frame (frame.js): what the aircraft does — listener-independent
    * @param {{interior:number, distance:number, pan:number, front:number, jump:boolean, dRef:number}} view
    * @param {number} dt simulation seconds (0 while paused)
    * @param {number} [realDt] wall-clock seconds (for fades/sleeps while paused)
@@ -345,13 +346,11 @@ export class AudioEngine {
 
     // directional radiation: fan/prop tones forward, exhaust roar backward (view.front is judged
     // from where the aircraft was when it emitted what is heard now — see AudioSystem._computeView);
-    // inside, the cabin's own balance of tones and roar
+    // inside, the cabin's own balance of tones and roar. These are stem gains AFTER the delay lines:
+    // the voices themselves never see the listener (nothing in the frame describes it)
     const fwd = (clamp(view.front, -1, 1) + 1) / 2;
     const toneW = lerp(lerp(0.55, 1.35, fwd), mix.tone ?? 1, interior);
     const rearW = lerp(lerp(1.3, 0.75, fwd), 1, interior);
-    f.interior = interior;
-    f.toneW = toneW;
-    f.rearW = rearW;
 
     // listener model. A camera cut / mode switch fades out (−78 dB within 72 ms), moves every
     // listener parameter and the delay lines while silent, and fades back in — no doppler swoop,
@@ -475,7 +474,9 @@ export class AudioEngine {
       v.tick(v.target, dt);
       if (!v.awake) continue;
       if (jump) v.jumpTo(v.target);
-      else if (v.target.fresh) v.snapParams(v.target);
+      // a slot just handed to another aircraft starts from its values (its voice was idle) — but
+      // on a cut it may still be playing the previous one: then the jump does it once the fade is shut
+      else if (v.target.fresh && !(this._trafficCutAt > 0)) v.snapParams(v.target);
     }
     if (jump) {
       const t = ac.currentTime;

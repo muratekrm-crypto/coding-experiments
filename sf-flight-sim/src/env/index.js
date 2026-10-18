@@ -14,7 +14,7 @@ import { createWater } from './water.js';
 import { createClouds } from './clouds.js';
 import { createFog } from './fog.js';
 import { formatClock, sunTimes } from './astro.js';
-import { transmittance, ATMOSPHERE } from './atmosphere.js';
+import { transmittanceAt, ATMOSPHERE } from './atmosphere.js';
 
 const STEPS_BY_QUALITY = { low: 4, medium: 6, high: 8 };
 const smooth = (e0, e1, x) => {
@@ -208,7 +208,8 @@ export async function init(ctx) {
     const albedo = 0.9 / Math.PI;
     let sunE;
     if (!p.key.isMoon) {
-      const T = transmittance(1800, p.sunElevation);
+      // (true geometry at 1.8 km: the layer keeps a red afterglow for a few minutes after sunset)
+      const T = transmittanceAt(1800, p.sunElevation);
       sunE = T.map((t) => t * ATMOSPHERE.sunIrradiance);
     } else {
       // the same share of moonlight as the fog tops get (palette.js), so the two layers agree

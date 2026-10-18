@@ -259,7 +259,10 @@ diffuseColor.a *= sa;
       const l = L[k];
       let c;
       let I = 0;
-      let size = 0.45 * s;
+      // glow size factor (× the aircraft scale below). Only constants flow into this variable: in
+      // Maglev a value mixing `k * s` products with `1.0 * s` (folded to the tagged `s`) became a
+      // tagged phi that boxed every size into a heap number (~70 B per aircraft per frame).
+      let sizeK = 0.45;
       let pow = 0;
       switch (l.kind) {
         case 'navL':
@@ -279,25 +282,25 @@ diffuseColor.a *= sa;
         case 'strobeT':
           c = LIGHT_COLORS.strobe;
           I = strobeOn && strobe ? 12 * night + 2.2 * day : 0;
-          size = 0.8 * s;
+          sizeK = 0.8;
           break;
         case 'beaconT':
         case 'beaconB':
           c = LIGHT_COLORS.beacon;
           I = beacon * (4 * night + 1.2 * day);
-          size = 0.6 * s;
+          sizeK = 0.6;
           break;
         case 'landL':
         case 'landR':
           c = LIGHT_COLORS.land;
           I = p.flags & FLAG.LANDING ? 16 * night + 2.4 * day : 0;
-          size = 1.0 * s;
+          sizeK = 1;
           pow = 8;
           break;
         case 'taxi':
           c = LIGHT_COLORS.land;
           I = gearDown > 0.9 && p.flags & (FLAG.TAXI | FLAG.LANDING) ? 8 * night + 1.5 * day : 0;
-          size = 0.7 * s;
+          sizeK = 0.7;
           pow = 5;
           break;
         default:
@@ -314,7 +317,7 @@ diffuseColor.a *= sa;
       lt.g = c[1];
       lt.b = c[2];
       lt.I = I * alpha;
-      lt.size = size;
+      lt.size = sizeK * s;
       lt.pow = pow;
       lights.push();
     }

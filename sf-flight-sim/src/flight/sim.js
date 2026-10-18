@@ -239,6 +239,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     accAir: 0, // aero + thrust acceleration along the air path (m/s², no gravity)
     approach: false, // on final to a runway end (flare law approach band)
     apprStep: 0, // substeps until the next approach check
+    apprIdx: -1, // packed index of the runway end being approached (-1: none)
   };
 
   // Runway centreline for the assist's ground heading hold (looked up at most twice a second, not
@@ -266,26 +267,27 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   };
 
   // Runway ends for the flare law's approach band, packed per end as (threshold x, z, direction
-  // x, z, landing distance, half width + 20 m) and rebuilt when the list changes (the airports
-  // module loads lazily; a world may bring its own `runways`). The check itself runs inside
-  // substep(): a rarely called helper would stay unoptimised and box every number it computes.
+  // x, z, landing distance, half width + 20 m, elevation) and rebuilt when the list changes (the
+  // airports module loads lazily; a world may bring its own `runways`). The check itself runs
+  // inside substep(): a rarely called helper would stay unoptimised and box every number it computes.
+  const APPR_STRIDE = 7;
   let apprList = null;
   let apprData = new Float64Array(0);
   let apprN = 0;
   function packRunways(list) {
     apprList = list;
     apprN = 0;
+    sim.apprIdx = -1;
     if (!list || !list.length) return;
-    apprData = new Float64Array(list.length * 6);
+    apprData = new Float64Array(list.length * APPR_STRIDE);
     for (const rw of list) {
       if (!rw || !rw.threshold || !rw.dir) continue;
-      const o = apprN * 6;
-      apprData[o] = rw.threshold.x;
-      apprData[o + 1] = rw.threshold.z;
-      apprData[o + 2] = rw.dir.x;
-      apprData[o + 3] = rw.dir.z;
-      apprData[o + 4] = rw.ldaM ?? rw.lengthM ?? 0;
-      apprData[o + 5] = (rw.widthM ?? 45) * 0.5 + 20;
+      const vals = [rw.threshold.x, rw.threshold.z, rw.dir.x, rw.dir.z, rw.ldaM ?? rw.lengthM ?? 0, (rw.widthM ?? 45) * 0.5 + 20, rw.elevation];
+      // a malformed entry (NaN coordinates, no direction) never selects a runway
+      if (!vals.slice(0, 6).every(Number.isFinite) || Math.abs(Math.hypot(vals[2], vals[3]) - 1) > 0.05) continue;
+      if (!Number.isFinite(vals[6])) vals[6] = world.groundAt(vals[0], vals[1], gTmp).height;
+      const o = apprN * APPR_STRIDE;
+      for (let k = 0; k < APPR_STRIDE; k++) apprData[o + k] = vals[k];
       apprN++;
     }
   }
@@ -551,19 +553,21 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     // on final to a runway end (the flare law's approach band), checked 8 times a second: inside
     // a funnel around an extended centreline (half the width + 20 m, widening by 12 % of the
     // distance before the threshold, up to 3 km out) or over the runway, tracking within ≈ 25° of
-    // it; and the level-flight acceleration of the previous step (the law's energy measure)
+    // it (the best-centred end when several qualify); and the level-flight acceleration of the
+    // previous step (the law's energy measure)
     sim.apprStep--;
     if (sim.apprStep <= 0) {
       sim.apprStep = 30;
       const list = world.runways ?? runwaysModule;
       if (list !== apprList) packRunways(list);
-      let fin = false;
+      let best = -1;
+      let bestK = 2;
       const gvx = vel.x;
       const gvz = vel.z;
       const gsq = gvx * gvx + gvz * gvz;
       const gsI = gsq > 25 ? 1 / Math.sqrt(gsq) : 0;
       for (let i = 0; i < apprN; i++) {
-        const o = i * 6;
+        const o = i * APPR_STRIDE;
         const dx = pos.x - apprData[o];
         const dz = pos.z - apprData[o + 1];
         const ux = apprData[o + 2];
@@ -571,11 +575,26 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
         const along = dx * ux + dz * uz;
         const cross = dz * ux - dx * uz;
         const half = apprData[o + 5] + (along < 0 ? -along * 0.12 : 0);
-        fin = fin || (along > -3000 && along < apprData[o + 4] && cross < half && cross > -half && (gvx * ux + gvz * uz) * gsI > 0.9);
+        const kc = (cross < 0 ? -cross : cross) / half;
+        const fin = along > -3000 && along < apprData[o + 4] && kc < 1 && (gvx * ux + gvz * uz) * gsI > 0.9;
+        if (fin && kc < bestK) {
+          best = i;
+          bestK = kc;
+        }
       }
-      sim.approach = fin;
+      sim.apprIdx = best;
+      sim.approach = best >= 0;
     }
     io.approach = sim.approach;
+    // the approached runway end in its own frame: distance past the threshold and the wheels'
+    // height above its pavement (the law forces a sink only where that still lands on the runway)
+    {
+      const o = sim.apprIdx * APPR_STRIDE;
+      const ok = sim.apprIdx >= 0;
+      io.rwyOk = ok;
+      io.rwyAlong = ok ? (pos.x - apprData[o]) * apprData[o + 2] + (pos.z - apprData[o + 1]) * apprData[o + 3] : 0;
+      io.rwyHgt = ok ? pos.y - gearHeight - apprData[o + 6] : 0;
+    }
     io.accAir = sim.accAir;
     laws.update();
     sim.trim = io.trim;
@@ -1001,6 +1020,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.accAir = 0;
     sim.approach = false;
     sim.apprStep = 0;
+    sim.apprIdx = -1;
     atm.h = NaN;
     B.omega.set(0, 0, 0);
     gear.reset();

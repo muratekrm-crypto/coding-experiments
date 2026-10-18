@@ -55,10 +55,8 @@ export function createFrame() {
     wheelCompression: null,
     noseIndex: -1,
     hasGearTransit: false,
-    // set by the mixer each frame
-    toneW: 1,
-    rearW: 1,
-    interior: 0,
+    // (nothing about the listener: the voices feed the delay lines, and every listener effect —
+    // directivity, cockpit balance, muffling, distance — is applied after them by the mixer)
   };
 }
 

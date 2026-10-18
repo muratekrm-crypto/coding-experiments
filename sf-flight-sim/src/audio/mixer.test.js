@@ -141,6 +141,18 @@ describe('AI fly-by voices across a camera cut', () => {
     expect(voices.map((v) => v.jumps)).toEqual([1, 1, 0]); // once per cut
   });
 
+  it('a slot re-assigned on a cut does not snap while still audible: the jump moves it once the fade is shut', () => {
+    const { ac, voices, targets, update } = cutRig();
+    targets[0].fresh = true; // on a cut every voice is free: voice 0 may still be playing another aircraft
+    update(true);
+    expect(voices[0].snaps).toBe(0);
+    targets[0].fresh = false;
+    ac.currentTime = 10.08;
+    update();
+    expect(voices[0].jumps).toBe(1);
+    expect(voices[0].snaps).toBe(0);
+  });
+
   it('a cut of the player view (resume, mode switch) cuts the fly-bys too; a new slot snaps', () => {
     const { ac, eng, voices, targets, fadeEvents, update } = cutRig();
     eng._trafficCutReq = true; // set by AudioEngine.update on a view jump
@@ -154,4 +166,50 @@ describe('AI fly-by voices across a camera cut', () => {
     expect(voices[1].snaps).toBe(1);
     expect(voices[0].snaps).toBe(0);
   });
+});
+
+describe('pause / resume of the simulation sounds', () => {
+  /** setPaused on a stand-in engine whose sim-bus gain records its automation events. */
+  function pauseRig(hold) {
+    const ac = { currentTime: 3 };
+    const g = {
+      value: 1,
+      events: [],
+      setTargetAtTime(v, t, tau) {
+        this.events.push({ kind: 'target', v, t, tau });
+      },
+      setValueAtTime(v, t) {
+        this.events.push({ kind: 'set', v, t });
+      },
+      cancelScheduledValues(t) {
+        this.events = this.events.filter((e) => e.t < t);
+      },
+    };
+    if (hold) {
+      g.cancelAndHoldAtTime = function (t) {
+        this.events = this.events.filter((e) => e.t < t);
+        this.events.push({ kind: 'hold', t });
+      };
+    }
+    const eng = { ac, paused: false, pausedAt: 0, pendingJump: false, simBus: { gain: g } };
+    const set = (p) => AudioEngine.prototype.setPaused.call(eng, p);
+    return { ac, g, eng, set };
+  }
+
+  for (const hold of [true, false]) {
+    it(`a pause right after a resume stays muted (${hold ? 'cancelAndHoldAtTime' : 'fallback without it'})`, () => {
+      const { ac, g, eng, set } = pauseRig(hold);
+      set(true);
+      expect(g.events.at(-1)).toMatchObject({ kind: 'target', v: 0, t: 3 });
+      ac.currentTime = 5;
+      set(false);
+      expect(eng.pendingJump).toBe(true); // resumed like a camera cut
+      expect(g.events.at(-1)).toMatchObject({ kind: 'target', v: 1, t: 5.075 }); // re-opens with the cut fade
+      ac.currentTime = 5.03; // paused again before the sim bus has re-opened
+      set(true);
+      // nothing still scheduled after the second pause brings the sound back
+      expect(g.events.filter((e) => e.kind === 'target' && e.t >= 5.03).map((e) => e.v)).toEqual([0]);
+      expect(eng.pausedAt).toBe(5.03);
+    });
+  }
 });

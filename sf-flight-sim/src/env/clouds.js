@@ -9,6 +9,10 @@
 import * as THREE from 'three';
 import { hash2 } from './noise.js';
 
+const smooth = (e0, e1, x) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
 const CELL = 2000;
 const MAX_PUFFS = 7000;
 const RADIUS_BY_QUALITY = { low: 16000, medium: 22000, high: 28000 };
@@ -69,9 +73,25 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
       const strato = hash2(i, j, 105) < 0.18 + 0.55 * maxRank;
       const size = 0.75 + 0.6 * hash2(i, j, 106) + 0.35 * Math.min(1, maxRank);
       const base = strato ? 1450 + 450 * hs : CLOUD_BASE + 250 * hs;
-      const W = (strato ? 800 + 500 * hash2(i, j, 107) : 380 + 420 * hash2(i, j, 107)) * size;
-      const H = strato ? 160 + 140 * hs : Math.min(CLOUD_TOP - base - 250, (420 + 650 * hash2(i, j, 108)) * size);
-      const puffs = Math.round((strato ? 13 : 9) + 9 * hash2(i, j, 109) * size);
+      let W;
+      let H;
+      let nBody;
+      let puffs;
+      if (strato) {
+        // a flat, wide clump of the stratocumulus layer: dense enough to read as one sheet with a few
+        // gaps (a sparse spread of puffs reads as scattered cotton balls)
+        W = (600 + 450 * hash2(i, j, 107)) * size;
+        H = 160 + 140 * hs;
+        nBody = puffs = Math.round(14 + 10 * hash2(i, j, 109) * size);
+      } else {
+        // fair-weather cumulus: wider than tall (humilis) up to about as tall as wide (mediocris).
+        // A BODY of big, low puffs fills the footprint (one continuous mass with a flat base: no loose
+        // balls), smaller TOWERS heap up toward the middle (the cauliflower dome).
+        W = (430 + 450 * hash2(i, j, 107)) * size;
+        H = Math.min(CLOUD_TOP - base - 300, W * (0.45 + 0.75 * hash2(i, j, 108)));
+        nBody = Math.round(5 + 4 * hash2(i, j, 109) * size);
+        puffs = nBody + Math.round(4 + 7 * hash2(i, j, 111) * size);
+      }
       if (n + puffs > MAX_PUFFS) {
         // budget exhausted: everything nearer than this cell (minus a cloud's extent) is complete
         reach = Math.max(CELL, Math.floor(key / 8192) - CELL);
@@ -80,15 +100,35 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
       const n0 = n;
       let ext = 0; // horizontal extent of the puffs around the cloud centre
       let yTop = base;
+      const sx = strato ? 1.0 : 0.85 + 0.3 * hash2(i, j, 110);
       for (let k = 0; k < puffs; k++) {
         const a = hash2(i * 31 + k, j, 201) * Math.PI * 2;
-        const rr = Math.sqrt(hash2(i, j * 31 + k, 202));
-        const sx = strato ? 1.0 : 0.85 + 0.3 * hash2(i, j, 110);
+        const u = hash2(i, j * 31 + k, 202);
+        const v = hash2(k, i - j, 203);
+        const w = hash2(k, i * j, 204);
+        let rr;
+        let hf;
+        let rad;
+        if (strato) {
+          // (one low puff in the middle: no hole under the core)
+          rr = k === 0 ? 0.05 * u : Math.sqrt(u);
+          hf = hash2(k, i + j, 203) * (k === 0 ? 0.15 : 0.8);
+          rad = (210 + 150 * w) * Math.min(size, 1.25) * (1 - 0.25 * rr);
+        } else if (k < nBody) {
+          // body: one big puff in the middle + a ring over the footprint, all centred low (seen from
+          // below the base is one continuous sheet, no holes)
+          rr = k === 0 ? 0.05 * u : 0.3 + 0.58 * Math.sqrt(u);
+          hf = 0.1 * v * (1 - rr * rr);
+          rad = Math.min(560, W * (k === 0 ? 0.58 : 0.4 + 0.16 * w) * (1 - 0.3 * rr));
+        } else {
+          // towers: toward the middle, higher there, smaller as they rise
+          rr = 0.62 * Math.sqrt(u);
+          hf = Math.pow(1 - rr * rr, 0.8) * (0.3 + 0.7 * Math.sqrt(v));
+          rad = Math.min(420, W * (0.27 + 0.14 * w) * (1 - 0.3 * hf));
+        }
         const px = cx + Math.cos(a) * rr * W * sx;
         const pz = cz + Math.sin(a) * rr * W;
-        const hf = strato ? hash2(k, i + j, 203) * 0.8 : Math.pow(1 - rr * rr, 0.8) * (0.35 + 0.65 * Math.sqrt(hash2(k, i - j, 203)));
-        const rad = strato ? (190 + 140 * hash2(k, i * j, 204)) * Math.min(size, 1.2) : (150 + 230 * (1 - rr * 0.7)) * (0.7 + 0.45 * hash2(k, i * j, 204)) * Math.min(size, 1.25);
-        const py = base + rad * 0.32 + hf * H;
+        const py = base + rad * (strato || k >= nBody ? 0.32 : 0.42) + hf * H;
         pos[3 * n] = px;
         pos[3 * n + 1] = py;
         pos[3 * n + 2] = pz;
@@ -145,6 +185,8 @@ export function createClouds(ctx, shared) {
     uAmbTop: { value: new THREE.Vector3(0.3, 0.35, 0.45) },
     uAmbBottom: { value: new THREE.Vector3(0.12, 0.12, 0.13) },
     uMs: { value: 0.3 },
+    uMsColor: { value: new THREE.Vector3(1, 1, 1) },
+    uMsShade: { value: 0.45 },
     uSilver: { value: 1 },
     uNoise: { value: shared.noiseTexture },
   };
@@ -176,15 +218,20 @@ export function createClouds(ctx, shared) {
       varying vec4 vCentre;
       varying float vBase;
       void main() {
-        vec3 c = iPos + uWind;
-        vCloudC = iCloud.xyz + uWind;
-        vShape = iShape;
-        vBase = iCloud.w;
         float vis = clamp((uCoverage - iData.w) / 0.06, 0.0, 1.0);
+        // a cloud (dis)appearing with the coverage grows / shrinks AS A WHOLE, like a developing
+        // cumulus: a small flat cloud that widens and heaps up into the full one (never a set of loose
+        // shrunken balls). Same transform on the CPU (insideCloud).
+        float gw = mix(0.6, 1.0, vis);
+        float gh = mix(0.4, 1.0, vis);
+        vBase = iCloud.w;
+        vec3 c = vec3(iCloud.x + (iPos.x - iCloud.x) * gw, vBase + (iPos.y - vBase) * gh, iCloud.z + (iPos.z - iCloud.z) * gw) + uWind;
+        vCloudC = vec3(iCloud.x, vBase + (iCloud.y - vBase) * gh, iCloud.z) + uWind;
+        vShape = iShape * vec2(gw, gh);
         float dist = distance(cameraPosition, c);
-        // far away the puffs of one cloud swell and merge into one mass (no strings of beads on the
-        // horizon); near they keep their cauliflower size
-        float rad = iData.x * mix(0.55, 1.0, vis) * mix(1.0, 1.45, smoothstep(4000.0, 18000.0, dist));
+        // far away the puffs of one cloud swell a little and merge into one mass (no strings of beads
+        // on the horizon); near they keep their cauliflower size
+        float rad = iData.x * mix(0.55, 1.0, vis) * mix(1.0, 1.3, smoothstep(5000.0, 20000.0, dist));
         float far = 1.0 - smoothstep(uFar * 0.72, uFar, dist);
         float near = smoothstep(rad * 0.45, rad * 1.25, dist);
         // growing clouds: the size follows vis, the opacity ramps quickly (no ghostly half-clouds)
@@ -210,6 +257,9 @@ export function createClouds(ctx, shared) {
       uniform vec3 uAmbBottom;
       uniform float uMs;
       uniform float uSilver;
+      uniform vec3 uMsColor;
+      uniform float uMsShade;
+      uniform vec3 uWind;
       uniform sampler2D uNoise;
       varying vec2 vUv;
       varying vec4 vData;
@@ -241,16 +291,34 @@ export function createClouds(ctx, shared) {
         vec3 nV = vec3(vUv * (0.75 + 0.5 * nz), sqrt(max(1.0 - r2c, 0.0)));
         vec3 nP = normalize((vec4(nV, 0.0) * viewMatrix).xyz);
         vec3 V = V0;
-        // flat cumulus bases: seen from the side the sphere part below the base is cut off; from
-        // below it reads as the flat, darker base
         vec3 sp = vCentre.xyz + nP * vCentre.w;
-        float below = (vBase - sp.y) / vCentre.w;
-        // only near-horizontal views cut the silhouette; from below the base stays opaque (and darker)
-        // (seen from above the cloud the bases are hidden anyway: no cut, no straight edges)
-        float side = smoothstep(0.7, 0.95, 1.0 - abs(V.y)) * smoothstep(vBase + 700.0, vBase + 150.0, cameraPosition.y);
-        alpha *= mix(1.0, 1.0 - smoothstep(-0.06, 0.1, below), side);
+        // Flat cumulus base, from EVERY angle: take the stretch of this pixel's view ray inside the
+        // puff's sphere (its closest approach at the fluffy rim, where the ray misses the sphere).
+        // Only the part above the cloud's base exists: when all of it lies below the base the pixel
+        // shows nothing (from below this trims the puffs that would hang under the base, from the
+        // side it cuts the flat bottom); when the ray enters through the base plane (seen from
+        // below) the pixel shows the flat base.
+        float rS = vCentre.w * 0.9;
+        vec3 oc = cameraPosition - vCentre.xyz;
+        float ob = dot(oc, V0);
+        float sq = sqrt(max(ob * ob - dot(oc, oc) + rS * rS, 0.0));
+        float tIn = max(-ob - sq, 0.0);
+        float yIn = cameraPosition.y + V0.y * tIn;
+        float yHi = max(yIn, cameraPosition.y + V0.y * max(-ob + sq, 0.0));
+        alpha *= smoothstep(-0.03, 0.08, (yHi - vBase) / vCentre.w + (nz - 0.55) * 0.12);
         if (alpha < 0.004) discard;
-        float baseShade = smoothstep(-0.3, 0.05, below);
+        // darker toward (and on) the base: the light there came through the whole cloud
+        float baseShade = smoothstep(-0.3, 0.05, (vBase - yIn) / vCentre.w);
+        // the base seen from below: thinner (lighter) toward the cloud's edge, darker under its core,
+        // with soft turbulent mottling (all evaluated where the ray crosses the base plane, so every
+        // puff of the cloud agrees: one seamless base)
+        // (sampled outside any branch: the noise is mip-mapped)
+        vec3 pb = cameraPosition + V0 * ((vBase - cameraPosition.y) / max(V0.y, 0.02));
+        vec2 dq = (pb.xz - vCloudC.xz) / max(vShape.x, 1.0);
+        float core = clamp(1.0 - dot(dq, dq), 0.0, 1.0);
+        float mott = texture(uNoise, (pb.xz - uWind.xz) * (1.0 / 1700.0)).a;
+        float under = step(cameraPosition.y, vBase) * smoothstep(0.02, 0.08, V0.y);
+        float baseTex = mix(1.0, mix(1.25, 0.8, sqrt(core)) * (0.82 + 0.36 * mott), under);
         // Cloud-scale shading point: where THIS PIXEL's view ray meets the cloud's ellipsoid (its
         // closest approach when the ray misses it). It is the same for every puff of the cloud at this
         // pixel, so overlapping puffs shade as one continuous mass: no ball outlines inside a cloud.
@@ -296,11 +364,13 @@ export function createClouds(ctx, shared) {
         float silver = hg * sil * sil * sil * 2.0 * uSilver * smoothstep(-0.6, 0.15, cloudN.y);
         // multiple scattering: light diffuses through the cloud (keeps backlit clouds grey, not
         // black), but far less of it reaches the side turned away from the sun — there the sky light
-        // dominates (blue-grey shadows, not sun-tinted brown ones at golden hour)
-        float ms = uMs * (0.45 + 0.55 * clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
-        float direct = (wrap + ms) * shade * mix(1.0, 0.45, baseShade) + silver;
+        // dominates. At a low sun it is also paler than the direct, reddened sunlight (uMsColor): the
+        // shaded sides read blue-grey at golden hour, not sun-tinted taupe.
+        float ms = uMs * mix(uMsShade, 1.0, clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
+        float baseK = mix(1.0, 0.45 * baseTex, baseShade);
         vec3 amb = mix(uAmbBottom, uAmbTop, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
-        vec3 col = uSunColor * direct + amb * mix(0.7, 1.0, shade);
+        vec3 col = uSunColor * (wrap * shade * baseK + silver) + uMsColor * (ms * shade * baseK)
+          + amb * (mix(0.7, 1.0, shade) * mix(1.0, baseTex, baseShade));
         gl_FragColor = vec4(col, alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -570,18 +640,24 @@ export function createClouds(ctx, shared) {
     const oz = cam.z - wind.z;
     const P = src.pos;
     const D = src.data;
+    const C = src.cloud;
     let best = 0;
     for (let i = 0; i < count; i++) {
       const vis = Math.min(1, Math.max(0, (coverage - D[4 * i + 3]) / 0.06));
       if (vis <= 0) continue;
+      // the puff as the vertex shader places it (a growing cloud contracts toward its centre/base)
+      const gw = 0.6 + 0.4 * vis;
+      const gh = 0.4 + 0.6 * vis;
+      const base = C[4 * i + 3];
       const r = D[4 * i] * (0.55 + 0.45 * vis);
-      const dx = P[3 * i] - ox;
+      const dx = C[4 * i] + (P[3 * i] - C[4 * i]) * gw - ox;
       if (dx > r || dx < -r) continue;
-      const dz = P[3 * i + 2] - oz;
+      const dz = C[4 * i + 2] + (P[3 * i + 2] - C[4 * i + 2]) * gw - oz;
       if (dz > r || dz < -r) continue;
-      const dy = P[3 * i + 1] - cam.y;
+      const dy = base + (P[3 * i + 1] - base) * gh - cam.y;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      const f = (1 - Math.min(1, Math.max(0, (d - r * 0.35) / (r * 0.75)))) * vis;
+      // (nothing below the flat base)
+      const f = (1 - Math.min(1, Math.max(0, (d - r * 0.35) / (r * 0.75)))) * vis * smooth(base - 30, base + 40, cam.y);
       if (f > best) best = f;
     }
     return best;
@@ -614,6 +690,12 @@ export function createClouds(ctx, shared) {
       uniforms.uSunColor.value.copy(cloudSun);
       uniforms.uAmbTop.value.copy(cloudAmbTop);
       uniforms.uAmbBottom.value.copy(cloudAmbBottom);
+      // the multiply-scattered light: at a low sun paler than the reddened direct beam (same
+      // luminance), and less of it reaches the side turned away from the sun
+      const low = p.key.isMoon ? 0 : smooth(14, 2, p.sunElevation) * smooth(-3, 1, p.sunElevation);
+      const L = 0.2126 * cloudSun.x + 0.7152 * cloudSun.y + 0.0722 * cloudSun.z;
+      uniforms.uMsColor.value.set(L, L, L).lerp(cloudSun, 1 - 0.65 * low);
+      uniforms.uMsShade.value = 0.45 - 0.2 * low;
     },
     /** dt: sim time (wind drift; 0 while paused), rdt: real frame time (coverage ramp, also in menus). */
     update(dt, camera, windVel, rdt = dt) {

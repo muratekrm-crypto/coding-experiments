@@ -462,22 +462,34 @@ async function probeResume() {
   const r = await page.evaluate(async () => {
     const s = window.__sim;
     const sys = s.audio.debug;
+    const eng = sys.engine;
+    const ac = sys.ac;
     const A = await import('/src/audio/analysis.js');
+    const { PAUSE_SLEEP } = await import('/src/audio/mixer.js');
+    // only the player aircraft in the measured windows: no AI fly-bys, no ATC squelch
+    s.settings.set('traffic', false);
+    s.settings.set('callouts', false);
     s.input.setAxisOverride('throttle', 0.55);
     s.input.setAxisOverride('brake', 1);
     await window.__run(4);
-    const view = { distance: sys.view.distance, delay: sys.engine.delayTarget };
+    const view = { distance: sys.view.distance, delay: eng.delayTarget };
     const out = [];
-    for (const [label, pauseS] of [['long pause', 5.5], ['short pause', 1.5]]) {
+    // pause lengths on the AUDIO clock (the voices fade and sleep on it; on a loaded host it can run
+    // slower than the wall clock): long = every voice asleep, short = shorter than the delay lines
+    for (const [label, pauseS] of [['long pause', PAUSE_SLEEP + 1], ['short pause', 1.5]]) {
       window.__rec.start();
-      await window.__run(1.5);
-      const tPause = sys.ac.currentTime;
-      s.bus.emit('sim:pause');
-      const before = await window.__run(pauseS);
-      const awakePaused = sys.engine.voices().filter((v) => v.awake).map((v) => v.name).join(',');
-      const tResume = sys.ac.currentTime;
-      s.bus.emit('sim:resume');
       await window.__run(3);
+      s.bus.emit('sim:pause');
+      await window.__run(1 / 60);
+      const tPause = eng.pausedAt; // the audio time the engine actually muted (next frame)
+      let frames = 0;
+      while (ac.currentTime - tPause < pauseS) frames += await window.__run(0.1);
+      const awakePaused = eng.voices().filter((v) => v.awake).map((v) => v.name).join(',');
+      s.bus.emit('sim:resume');
+      await window.__run(1 / 60);
+      const tResume = eng.pausedAt; // … and un-muted
+      const t1 = ac.currentTime;
+      while (ac.currentTime - tResume < 3.2) await window.__run(0.1);
       window.__rec.stop();
       const rec = await window.__rec.take();
       if (!rec) {
@@ -491,21 +503,30 @@ async function probeResume() {
       const rise = A.maxRiseDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
       const drop = A.maxDropDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
       const hf = A.hfSpikeDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
-      let quietest = 0;
-      const ref = lvl(at(tPause) - 1.2, at(tPause) - 0.1);
-      for (let t = at(tResume) + 0.25; t < at(tResume) + 1.6; t += 0.1) quietest = Math.min(quietest, lvl(t, t + 0.1) - ref);
-      out.push({ label, pause: pauseS, frames: before, awakeWhilePaused: awakePaused || '—', ref: +ref.toFixed(1), steady: +lvl(...steady[0]).toFixed(1), riseDb: +rise.toFixed(1), dropDb: +drop.toFixed(1), hfDb: +hf.toFixed(1), quietestAfter: +quietest.toFixed(1), seconds: +(x.length / sr).toFixed(1) });
+      // a hole = a 0.1 s window far quieter than the sound itself ever gets: the 737's two fan tones
+      // beat ~0.6 Hz apart, so the same measure over the 2.6 s before the pause is the reference
+      const ref = lvl(at(tPause) - 2.7, at(tPause) - 0.1);
+      const quietestIn = (a, b) => {
+        let q = 0;
+        for (let t = a; t + 0.1 <= b; t += 0.1) q = Math.min(q, lvl(t, t + 0.1) - ref);
+        return q;
+      };
+      const quietestBefore = quietestIn(at(tPause) - 2.7, at(tPause) - 0.1);
+      // from the moment the sim bus has re-opened (75 ms + 2 τ after the resume)
+      const quietest = quietestIn(at(tResume) + 0.25, at(tResume) + 2.85);
+      out.push({ label, pauseAudioS: +(tResume - tPause).toFixed(2), frames, resumeLagMs: Math.round((t1 - tResume) * 1000), awakeWhilePaused: awakePaused || '—', ref: +ref.toFixed(1), steady: +lvl(...steady[0]).toFixed(1), riseDb: +rise.toFixed(1), dropDb: +drop.toFixed(1), hfDb: +hf.toFixed(1), quietestBefore: +quietestBefore.toFixed(1), quietestAfter: +quietest.toFixed(1), seconds: +(x.length / sr).toFixed(1) });
     }
     return { view, out };
   });
   console.log('    view:', JSON.stringify(r.view));
   for (const x of r.out) console.log('     ', JSON.stringify(x));
   const [long, short] = r.out;
-  check('voices asleep at the end of the long pause (precondition)', long && !/turbofan/.test(long.awakeWhilePaused), long?.awakeWhilePaused);
+  check('voices asleep at the end of the long pause (precondition)', long && long.awakeWhilePaused === '—', long?.awakeWhilePaused);
   check('long pause: no step onset after the resume (steepest rise ≤ 18 dB / 4 ms)', long && long.riseDb <= 18, long?.riseDb);
   check('long pause: no click (HF burst ≤ 3 dB over steady, drop ≤ 15 dB / 4 ms)', long && long.hfDb <= 3 && long.dropDb <= 15, `${long?.hfDb} / ${long?.dropDb}`);
   check('short pause: no step onset (≤ 18 dB / 4 ms)', short && short.riseDb <= 18, short?.riseDb);
-  check('short pause: the sound plays straight on (no hole > 6 dB)', short && short.quietestAfter > -6, short?.quietestAfter);
+  check('short pause: no click (HF burst ≤ 3 dB over steady, drop ≤ 15 dB / 4 ms)', short && short.hfDb <= 3 && short.dropDb <= 15, `${short?.hfDb} / ${short?.dropDb}`);
+  check('short pause: the sound plays straight on (no 0.1 s window > 3 dB quieter than before the pause)', short && short.quietestAfter > short.quietestBefore - 3, `${short?.quietestAfter} vs ${short?.quietestBefore} before`);
   check('no console errors', errors.length === 0, errors.slice(0, 3));
   await page.close();
 }

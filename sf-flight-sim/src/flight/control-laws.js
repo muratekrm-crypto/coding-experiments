@@ -79,6 +79,15 @@ export function createControlLaws(cfg) {
   // so a flare started too early is caught before it balloons (a held stick may hold level there,
   // never climb)
   const flarePreH = (A.flarePre ?? 2) * flareH;
+  // landing plausibility: the law may force a sink (the settle profile, the released stick's
+  // sink-rate hold, the landing attitude cap) only where that ends on the runway — over the
+  // pavement, or on a path of at least ≈ 2° to the touchdown zone (landTdz m past the threshold)
+  // of the runway end being approached. Lower than that (a dragged-in final over the Bay, a low
+  // pass over the approach lights) it is not a landing yet: the law then constrains nothing but a
+  // push toward the surface (the flare profile)
+  const landTdz = A.landTdz ?? 120;
+  const tanLand0 = Math.tan((A.landPath0 ?? 1.5) * DEG);
+  const tanLandW = Math.tan((A.landPath1 ?? 2.5) * DEG) - tanLand0;
   // reference landing speed (IAS, m/s): within a few knots of it a pass is a landing whatever the
   // power (a strong headwind asks for near-level-flight power on the glide path)
   const vrefIas = (cfg.vSpeeds?.vref ?? 0) * 0.514444;
@@ -159,6 +168,9 @@ export function createControlLaws(cfg) {
     agl: 1e3, // wheels (gear bottom at rest) above the ground under the CG (m)
     paved: false, // a runway, taxiway or apron under the CG (the landing flare law arms only there)
     approach: false, // on final to a runway end (extended centreline, track aligned): the flare law's approach band
+    rwyOk: false, // a runway end is being approached (the fields below are valid)
+    rwyAlong: 0, // distance past its threshold (m, < 0 before it)
+    rwyHgt: 0, // wheels (gear bottom at rest) above its pavement (m)
     accAir: 0, // aero + thrust acceleration along the air path (m/s², no gravity): < 0 = the aircraft would slow down flying level
     gearDown: true, // gear down and locked
     flapK: 0, // 0 = flaps up … 1 = at or beyond the first flap detent
@@ -369,7 +381,8 @@ export function createControlLaws(cfg) {
       const kFast = Math.min(Math.max((io.ias - vrefIas - 4 * 0.514444) / (6 * 0.514444), 0), 1);
       const kSust = (kDecel > kTime ? kDecel : kTime) * Math.min(Math.max(vMargin / (0.05 * io.vs1g), 0), 1) * kFast;
       s.pullT = s.flareArmed && airborne && stick > 0.1 && io.vy > -0.3 && kSust > 0.5 ? s.pullT + h : 0;
-      const disarm = !assist || !io.gearDown || io.agl > flarePreH + 15 || io.throttle > 0.85 || (!airborne && io.groundSpeed < 15) || s.pullT > 1.5;
+      // (leaving the approach funnel and the pavement — turning away over the Bay — disarms it too)
+      const disarm = !assist || !io.gearDown || io.agl > flarePreH + 15 || io.throttle > 0.85 || (!airborne && io.groundSpeed < 15) || s.pullT > 1.5 || !(io.paved || io.approach);
       s.flareArmed = (s.flareArmed || arm) && !disarm;
       s.pullT = s.flareArmed ? s.pullT : 0;
       s.flareT = s.flareArmed ? s.flareT + h : 0;
@@ -377,13 +390,20 @@ export function createControlLaws(cfg) {
       const kPow = Math.min(Math.max((0.85 - io.throttle) / 0.2, 0), 1);
       const wZone = Math.min(Math.max((flareH - io.agl) / (0.2 * flareH), 0), 1);
       const armedAir = s.flareArmed && airborne;
+      // landing plausibility (see landTdz): 1 over the pavement or on a path of ≥ 2.5° to the
+      // touchdown zone, 0 below 1.5° (or with no runway end ahead)
+      const dTdz = landTdz - io.rwyAlong;
+      const gpTan = dTdz > 1 ? io.rwyHgt / dTdz : 1;
+      let kLand = io.rwyOk ? Math.min(Math.max((gpTan - tanLand0) / tanLandW, 0), 1) : 0;
+      kLand = io.paved ? 1 : kLand;
       // released stick: the sink-rate hold blends in over the top of the zone; the envelope is
       // on whenever armed (faded in over half a second) — its no-climb bound on a held stick
-      // everywhere, on the released stick inside the zone
-      const wF = armedAir ? wZone * kPow : 0;
+      // everywhere, on the released stick inside the zone; the hold and the ceiling only where a
+      // landing is plausible (never settled into the water short of the runway)
+      const wF = armedAir ? wZone * kPow * kLand : 0;
       const wEnv = armedAir ? kPow * Math.min(s.flareT * 2, 1) : 0;
       const aft = Math.min(Math.max((stick - 0.03) / 0.05, 0), 1);
-      const wCeil = wEnv * (wZone > aft ? wZone : aft);
+      const wCeil = wEnv * kLand * (wZone > aft ? wZone : aft);
       // flight-path loop: the path follows the attitude with the lag T = m V / (q̄ S CLα) (≈ 0.7 s
       // for the Cessna, 2–2.6 s for the jets at approach speed); with a unit gain on the path
       // error and path-rate damping kD the loop is damped at flareZeta
@@ -504,7 +524,7 @@ export function createControlLaws(cfg) {
         // that converges on them)
         const off = (1 - wEnv) * 10;
         qCmd = Math.min(qCmd, (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil + (1 - wCeil) * 10);
-        qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + off);
+        qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + (1 - wEnv * kLand) * 10);
         qCmd = Math.max(qCmd, (flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed - off);
         // AoA protection (assist + FBW): stop pulling short of the stall. In the lift plane the
         // flight path rotates at g (n − cos γ cos φ) / V (alpha_dot = q − that rate); feeding it

@@ -2,7 +2,8 @@
 //   /sandbox/env.html?preset=noon&manual=1
 //   presets: sunrise, noon, golden, sunset, dusk, night, moon, moon-rise, karl-above, karl-gate,
 //            karl-inside, karl-sunset, coast, backlit (cumulus toward the sun), clouds-above,
-//            clouds-below, clouds-inside, water
+//            clouds-below, clouds-inside, clouds-under, clouds-far, clouds-golden, water
+//   window.__preset(name, overrides) applies a preset at runtime (batch captures in ONE page load)
 //   (fog presets are meant for &terrain=real; the mock coastline is for sky/light/cloud/water checks)
 //   extra: &terrain=real (real DEM + land cover), &time=19, &fog=0.6, &clouds=0.5, &quality=low,
 //          &cam=x,y,z&look=x,y,z, &fov=60, &hud=0, &plane=0 (hide the shadow-test aircraft),
@@ -31,6 +32,11 @@ const PRESETS = {
   'clouds-above': { time: 14, fog: 0.35, clouds: 0.6, cam: [-4000, 3300, -14000], look: [-9000, 1500, -22000] },
   'clouds-below': { time: 16, fog: 0.2, clouds: 0.6, cam: [-4000, 250, -15000], look: [-7000, 1500, -20000] },
   'clouds-inside': { time: 14, fog: 0.2, clouds: 0.7, incloud: true, cam: [-4000, 1700, -15000], look: [-7000, 1700, -20000] },
+  // just below the bases of a big nearby cumulus, looking ~30 deg up at it (flat base, no hanging puffs)
+  'clouds-under': { time: 15, fog: 0.2, clouds: 0.45, underCloud: true, plane: false, cam: [-4000, 1100, -15000], look: [-7000, 1600, -20000] },
+  // distant fair-weather cumulus on the horizon (flat bases, no cotton balls)
+  'clouds-far': { time: 15.5, fog: 0.2, clouds: 0.35, plane: false, fov: 50, cam: [-2000, 450, -12000], look: [-9000, 900, -26000] },
+  'clouds-golden': { time: 18.3, fog: 0.2, clouds: 0.45, plane: false, cam: [-2000, 600, -14000], look: [-14000, 1300, -22000] },
   // (cameras over mock WATER: in the strait between the mock SF and Marin / over the mock Bay)
   water: { time: 17.6, fog: 0.2, clouds: 0.3, cam: [-6500, 40, -22000], look: [-15000, 0, -22300] },
   moon: { time: 21.2, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [2000, 60, -19000], look: [0, 0, 0] },
@@ -311,40 +317,98 @@ async function boot() {
   ctx.scene.add(buildTerrainMesh(terrain, region, colorAt));
   const props = addProps(terrain);
 
-  const cam = vec('cam', preset.cam).slice();
-  // never render a preset from inside the ground (a camera below the terrain shows the sea's surf band
-  // and terrain triangles from below): warn and lift it 20 m above the ground / sea
-  const ground = Math.max(terrain.getHeight(cam[0], cam[2]), 0);
-  if (cam[1] < ground + 2) {
-    console.warn(`[env sandbox] preset "${presetName}": camera ${cam.join(',')} is below the ${params.get('terrain') === 'real' ? 'real' : 'mock'} terrain (${ground.toFixed(0)} m) — lifted to ${(ground + 20).toFixed(0)} m`);
-    cam[1] = ground + 20;
+  /**
+   * Applies a preset (settings + camera + the shadow-test aircraft) — at boot, and at runtime via
+   * `window.__preset(name, overrides)` so batch captures need ONE page load:
+   *   await __preset('golden', { time: 18.5 }); await __frame(3);
+   */
+  const terrainLabel = params.get('terrain') === 'real' ? 'real' : 'mock';
+  function applyPreset(name, over = {}, boot = false) {
+    const p = { ...PRESETS.noon, ...(PRESETS[name] ?? {}), ...over };
+    if (!boot) {
+      ctx.settings.set('timeOfDay', p.time);
+      ctx.settings.set('fog', p.fog);
+      ctx.settings.set('clouds', p.clouds);
+    }
+    const cam = p.cam.slice();
+    // never render a preset from inside the ground (a camera below the terrain shows the sea's surf
+    // band and terrain triangles from below): warn and lift it 20 m above the ground / sea
+    const ground = Math.max(terrain.getHeight(cam[0], cam[2]), 0);
+    if (cam[1] < ground + 2) {
+      console.warn(`[env sandbox] preset "${name}": camera ${cam.join(',')} is below the ${terrainLabel} terrain (${ground.toFixed(0)} m) — lifted to ${(ground + 20).toFixed(0)} m`);
+      cam[1] = ground + 20;
+    }
+    let look = p.look;
+    if (p.lookMoon && ctx.env) {
+      // aim a bit below the moon so the moon glitter on the water is in view too
+      const m = ctx.env.moonDirection;
+      look = [cam[0] + m.x * 1000, cam[1] + (m.y - 0.12) * 1000, cam[2] + m.z * 1000];
+    }
+    ctx.camera.position.set(...cam);
+    ctx.camera.lookAt(...look);
+    ctx.camera.fov = p.fov ?? 60;
+    ctx.camera.updateProjectionMatrix();
+    ctx.camera.updateMatrixWorld(true);
+    // aircraft proxy ~220 m in front of the camera, a bit below
+    const fwd = new THREE.Vector3(...look).sub(new THREE.Vector3(...cam)).normalize();
+    props.plane.position.copy(ctx.camera.position).addScaledVector(fwd, 220).add(new THREE.Vector3(0, -40, 0));
+    props.plane.lookAt(props.plane.position.clone().add(fwd));
+    props.plane.rotateY(Math.PI);
+    const pg = Math.max(terrain.getHeight(props.plane.position.x, props.plane.position.z), 0);
+    if (props.plane.position.y < pg + 30) props.plane.position.y = pg + 30;
+    props.plane.visible = params.get('plane') !== '0' && p.plane !== false;
+    current = { name, p, cam, movedIntoCloud: false };
+    return { name, cam, look };
   }
-  let look = vec('look', preset.look);
-  if (preset.lookMoon && ctx.env) {
-    // aim a bit below the moon so the moon glitter on the water is in view too
-    const m = ctx.env.moonDirection;
-    look = [cam[0] + m.x * 1000, cam[1] + (m.y - 0.12) * 1000, cam[2] + m.z * 1000];
-  }
-  ctx.camera.position.set(...cam);
-  ctx.camera.lookAt(...look);
-  ctx.camera.fov = num('fov', 60);
-  ctx.camera.updateProjectionMatrix();
-  // aircraft proxy ~250 m in front of the camera, a bit below
-  const fwd = new THREE.Vector3(...look).sub(new THREE.Vector3(...cam)).normalize();
-  props.plane.position.copy(ctx.camera.position).addScaledVector(fwd, 220).add(new THREE.Vector3(0, -40, 0));
-  props.plane.lookAt(props.plane.position.clone().add(fwd));
-  props.plane.rotateY(Math.PI);
-  if (props.plane.position.y < terrain.getHeight(props.plane.position.x, props.plane.position.z) + 30) props.plane.position.y = Math.max(terrain.getHeight(props.plane.position.x, props.plane.position.z), 0) + 30;
-  props.plane.visible = params.get('plane') !== '0';
+  let current = null;
+  applyPreset(presetName, { cam: vec('cam', preset.cam), look: vec('look', preset.look), ...(params.has('fov') ? { fov: num('fov', 60) } : {}) }, true);
+  window.__preset = (name, over) => applyPreset(name, over);
+  window.__presets = Object.keys(PRESETS);
 
   const sys = {
     update(dt) {
       props.lights.uniforms.uNight.value = ctx.env?.nightFactor ?? 0;
     },
   };
-  let movedIntoCloud = false;
   const after = () => {
-    if (preset.incloud && !movedIntoCloud) {
+    if (current.p.underCloud && !current.movedIntoCloud) {
+      // find a big visible cumulus within ~9 km and look up at it from just below its base
+      const c = ctx.scene.getObjectByName('env-clouds');
+      const g = c?.geometry;
+      if (g && g.instanceCount > 0) {
+        const P = g.getAttribute('iPos').array;
+        const D = g.getAttribute('iData').array;
+        const C = g.getAttribute('iCloud').array;
+        const S = g.getAttribute('iShape').array;
+        const w = c.material.uniforms.uWind.value;
+        let best = -1;
+        let bestScore = -Infinity;
+        for (let i = 0; i < g.instanceCount; i++) {
+          if (D[4 * i + 3] > ctx.settings.clouds - 0.06) continue; // fully grown clouds only
+          const d = Math.hypot(C[4 * i] + w.x - current.cam[0], C[4 * i + 2] + w.z - current.cam[2]);
+          if (d > 9000) continue;
+          const score = S[2 * i] + 2 * S[2 * i + 1] - d * 0.05; // (tall = a cumulus, not a flat stratocumulus)
+          if (score > bestScore) {
+            bestScore = score;
+            best = i;
+          }
+        }
+        if (best >= 0) {
+          // below every cloud base (>= 1200 m), under the edge of this cloud, looking ~35 deg up
+          // into its base (the QA view of the hanging-puff defect)
+          const cx = C[4 * best] + w.x;
+          const cz = C[4 * best + 2] + w.z;
+          const base = C[4 * best + 3];
+          const y = 1080;
+          const off = (base + 200 - y) / Math.tan((35 * Math.PI) / 180);
+          ctx.camera.position.set(cx + off * 0.7071, y, cz + off * 0.7071);
+          ctx.camera.lookAt(cx, base + 200, cz);
+          ctx.camera.updateMatrixWorld(true);
+          current.movedIntoCloud = true;
+        }
+      }
+    }
+    if (current.p.incloud && !current.movedIntoCloud) {
       // jump into the biggest nearby puff
       const c = ctx.scene.getObjectByName('env-clouds');
       const g = c?.geometry;
@@ -354,7 +418,7 @@ async function boot() {
         let best = -1;
         let bestScore = -Infinity;
         for (let i = 0; i < g.instanceCount; i++) {
-          const dist = Math.hypot(p[3 * i] - cam[0], p[3 * i + 2] - cam[2]);
+          const dist = Math.hypot(p[3 * i] - current.cam[0], p[3 * i + 2] - current.cam[2]);
           const score = d[4 * i] - dist * 0.05 - (d[4 * i + 3] > ctx.settings.clouds ? 1e9 : 0);
           if (score > bestScore) {
             bestScore = score;
@@ -365,14 +429,14 @@ async function boot() {
           const w = c.material.uniforms.uWind.value;
           ctx.camera.position.set(p[3 * best] + w.x, p[3 * best + 1], p[3 * best + 2] + w.z);
           ctx.camera.lookAt(ctx.camera.position.x - 3000, ctx.camera.position.y + 50, ctx.camera.position.z - 3000);
-          movedIntoCloud = true;
+          current.movedIntoCloud = true;
         }
       }
     }
     const s = ctx.env?.stats?.() ?? {};
     const info = ctx.renderer.info.render;
     log(
-      `env sandbox — ${presetName}${params.get('terrain') === 'real' ? ' (real terrain)' : ' (mock)'}\n` +
+      `env sandbox — ${current.name} (${terrainLabel} terrain)\n` +
         Object.entries(s)
           .map(([k, v]) => `${k}: ${v}`)
           .join('\n') +

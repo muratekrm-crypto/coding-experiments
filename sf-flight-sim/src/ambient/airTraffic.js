@@ -123,6 +123,12 @@ const ZONE_BEFORE = 300; // m before the landing threshold (undershoot)
 const LAND_HOLD = 6 * NM; // departures hold for a player landing on their runway within this
 const CROSS_LAND = 4 * NM; // … or on a runway crossing theirs (the player will roll across it)
 const ARR_WINDOW = 75; // s: nothing enters / rolls on a runway with an arrival this close to its threshold
+/**
+ * "Never" for per-frame float state (hold limits, best-so-far searches). Not `Infinity`: V8's mid
+ * tier (Maglev) keeps a value seeded with the global `Infinity` tagged and boxes every float that
+ * replaces it into a fresh heap number.
+ */
+const NEVER = 1e30;
 const CROSS_WINDOW = 90; // s: 01 departures don't roll this long before a heavy rolls through their runway
 
 /**
@@ -579,19 +585,22 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     final.dist = 0;
     final.time = 0;
     if (!pl) return;
-    const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz); // (Math.hypot is a non-inlined builtin: boxed args)
+    // Allocation-free in every V8 tier. Maglev (the mid tier) boxes floats for: Math.min/max,
+    // Number.isFinite, Math.hypot (builtin calls), a variable seeded with a non-literal constant
+    // (Infinity, a module const), and some `a < 0 ? -a : a` ternaries — use Math.abs, literals,
+    // plain comparisons (NaN/undefined fail them).
+    const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     const pvy = pl.vy;
-    const vy = pvy === pvy && pvy !== undefined ? pvy : 0;
+    const vy = pvy > -1e9 ? pvy : 0; // undefined / NaN → 0
     const onGround = pl.agl < GROUND_AGL;
-    let bestLat = Infinity;
+    let bestLat = 1e30;
     for (let i = 0; i < KEYS.length; i++) {
       const key = KEYS[i];
       const rw = R[key];
       const rx = pl.x - rw.x;
       const rz = pl.z - rw.z;
       const along = rx * rw.dx + rz * rw.dz;
-      const lat = -rx * rw.dz + rz * rw.dx;
-      const alat = lat < 0 ? -lat : lat; // (no Math.abs/min/max in the runtime: V8's mid tier boxes their floats)
+      const alat = Math.abs(-rx * rw.dz + rz * rw.dx);
       const fwd = gs > 0.5 ? (pl.vx * rw.dx + pl.vz * rw.dz) / gs : 0;
       if (onGround) {
         if (along > -450 && along < rw.length + 300 && alat < rw.width / 2 + STRIP_LAT) {
@@ -762,9 +771,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   /** holdLimit() result (a float returned from a call that is not inlined would be boxed). */
   const lim = { t: 0.5 };
 
-  /** Template time at which slot s will stop if its current hold persists (Infinity = never) → lim.t. */
+  /** Template time at which slot s will stop if its current hold persists (NEVER = never) → lim.t. */
   function holdLimit(s) {
-    lim.t = Infinity;
+    lim.t = NEVER;
     if (s.kind === 'arr') return;
     const m = s.tpl.marks;
     if (s.holdEnter && s.local <= m.holdShort + 1e-6) lim.t = m.holdShort;
@@ -786,18 +795,20 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     let ux = 0;
     let uz = 0;
+    const ph = pl.heading;
     if (gs > 0.5) {
       ux = pl.vx / gs;
       uz = pl.vz / gs;
-    } else if (Number.isFinite(pl.heading)) {
-      const h = (pl.heading * Math.PI) / 180;
+    } else if (ph - ph === 0) {
+      // finite heading (not Number.isFinite: a builtin call that boxes its argument in Maglev)
+      const h = (ph * Math.PI) / 180;
       ux = Math.sin(h);
       uz = -Math.cos(h);
     }
     const pa = pl.acc;
     const acc = pa > 4 ? 4 : pa < -4 ? -4 : pa === pa ? pa : 0; // NaN/undefined → 0
     const pvy = pl.vy;
-    const vy = pvy === pvy && pvy !== undefined ? pvy : 0;
+    const vy = pvy > -1e9 ? pvy : 0; // undefined / NaN → 0
     const left = tpl.duration - s.local;
     const end = horizon < left ? horizon : left;
     for (let t = 0; t <= end; t += step) {

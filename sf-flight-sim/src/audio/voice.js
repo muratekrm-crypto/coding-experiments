@@ -27,6 +27,19 @@ export function setSmooth(param, value, ac, tau = 0.05) {
   param.setTargetAtTime(value, now, tau);
 }
 
+/**
+ * Cancels an AudioParam's automation from time t on and holds the value it has at t (a ramp in
+ * progress stops where it is — no jump). cancelAndHoldAtTime where the browser has it (not
+ * Firefox); otherwise the last rendered value, at most one render quantum (≈3 ms) old.
+ */
+export function holdAt(param, t) {
+  if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(t);
+  else {
+    param.cancelScheduledValues(t);
+    param.setValueAtTime(param.value, t);
+  }
+}
+
 /** Sets an AudioParam immediately (only for nodes that are not yet audible). */
 export function setNow(param, value, ac) {
   if (!Number.isFinite(value)) return;

@@ -341,7 +341,7 @@ export function createSky(ctx, shared) {
         vec2 q = vUv * 0.5 + 0.5;
         float maria = smoothstep(0.42, 0.62, texture(uNoise, q * 0.55 + vec2(0.31, 0.17)).a);
         float fine = texture(uNoise, q * 2.3).g;
-        float albedo = mix(1.0, 0.58, maria) * (0.86 + 0.28 * fine);
+        float albedo = mix(1.0, 0.5, maria) * (0.86 + 0.28 * fine);
         float limb = mix(0.78, 1.0, sqrt(1.0 - r2));
         float edge = 1.0 - smoothstep(0.93, 1.0, r2);
         vec3 c = uMoonColor * (albedo * limb * lit + 0.012) * edge;
@@ -449,10 +449,11 @@ export function createSky(ctx, shared) {
 
       moonUniforms.uMoonDir.value.set(moonD.x, moonD.y, moonD.z);
       moonUniforms.uSunDir.value.set(sun.x, sun.y, sun.z);
-      // the disc: reddened by the air mass near the horizon (no artistic blue tint), bright by night,
-      // a pale ghost by day (it is up in the morning)
+      // the disc: reddened by the air mass near the horizon (no artistic blue tint), bright by night
+      // but below the tone curve's shoulder (~1.8 after the night exposure) so its grey maria still
+      // read; a pale ghost by day (it is up in the morning)
       const mt = p.moon.transmittance;
-      const mb = (0.55 + 2.4 * p.nightFactor) / Math.max(0.35, Math.max(...mt));
+      const mb = (0.55 + 0.45 * p.nightFactor) / Math.max(0.35, Math.max(...mt));
       const moonOn = p.moonElevation > -2 ? 1 : 0;
       moonUniforms.uMoonColor.value.set(mt[0] * mb, mt[1] * mb * 0.97, mt[2] * mb * 0.92).multiplyScalar(moonOn);
 

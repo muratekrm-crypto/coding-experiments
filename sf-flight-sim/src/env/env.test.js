@@ -87,6 +87,35 @@ describe('cloud puffs', () => {
     expect(generatePuffs(0, 0, 20000, -1).count).toBe(0);
   });
 
+  it('cumulus are flat-based masses, not balls: wider than tall, a continuous body over the base', () => {
+    const r = generatePuffs(-5000, -15000, 28000, 0.6);
+    const clouds = new Map();
+    for (let i = 0; i < r.count; i++) {
+      const key = `${r.cloud[4 * i]},${r.cloud[4 * i + 2]}`;
+      if (!clouds.has(key)) clouds.set(key, []);
+      clouds.get(key).push(i);
+    }
+    expect(clouds.size).toBeGreaterThan(100);
+    for (const idx of clouds.values()) {
+      const i0 = idx[0];
+      const cx = r.cloud[4 * i0];
+      const cz = r.cloud[4 * i0 + 2];
+      const base = r.cloud[4 * i0 + 3];
+      const ext = r.shape[2 * i0];
+      let top = base;
+      let core = false; // a puff whose sphere reaches the base right under the middle of the cloud
+      for (const i of idx) {
+        const rad = r.data[4 * i];
+        top = Math.max(top, r.pos[3 * i + 1] + rad * 0.87);
+        const d = Math.hypot(r.pos[3 * i] - cx, r.pos[3 * i + 2] - cz);
+        if (d < ext * 0.25 && r.pos[3 * i + 1] - rad * 0.9 < base) core = true;
+      }
+      expect(idx.length).toBeGreaterThanOrEqual(9); // (few-puff clouds read as loose balls)
+      expect(2 * ext).toBeGreaterThan((top - base) * 0.9); // fair-weather cumulus: about as wide as tall, or wider
+      expect(core).toBe(true);
+    }
+  });
+
   it('a cloud keeps its identity when the generation centre moves (air-mass cells)', () => {
     const a = generatePuffs(0, 0, 12000, 0.5);
     const b = generatePuffs(1500, 0, 12000, 0.5);

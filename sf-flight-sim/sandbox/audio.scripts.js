@@ -867,12 +867,85 @@ export const SCRIPTS = [
     },
   },
   {
+    id: 'traffic-cut-swap',
+    label: 'AI fly-bys across camera cuts that hand the voice to another aircraft (quiet far jet ↔ loud near one)',
+    aircraft: 'c172',
+    seconds: 11,
+    spawn: 'sfo-28r',
+    settings: { callouts: false }, // no radio squelch inside the measured cut windows
+    camera: { mode: 'chase', dist: 13, height: 3 },
+    setup(run) {
+      // the ownship is parked with its engine off: only the AI airliners sound. A (2.6 km from the
+      // chase camera) is out of range of the tower point and B (≈ 250 m from it) out of range of the
+      // chase camera: every cut re-assigns the voice from one aircraft to the other (+22 dB)
+      const r = run.rig;
+      r.place(0, 0, 0, { groundY: 4 });
+      r.eng.s.running = false;
+      r.eng.s.rpm = 0;
+      r.st.groundType = 'taxiway';
+      const vxB = Math.sqrt(80 * 80 - 6 * 6);
+      run.ais = [
+        { type: 'airliner', callsign: 'FGL180', airline: 'Fog City Air', phase: 'approach', runway: 'SFO-28R', speed: 75, heading: 90, vs: 0, x: -2600, y: 400, z: -800, alpha: 1, v: { x: 75, y: 0, z: 0 }, p0: { x: -2600, y: 400, z: -800 } },
+        { type: 'airliner', callsign: 'BYL2060', airline: 'Bay Line', phase: 'climb', runway: 'SFO-28L', speed: 80, heading: 270, vs: 6, x: 5300, y: 150, z: 3800, alpha: 1, v: { x: -vxB, y: 6, z: 0 }, p0: { x: 5300, y: 150, z: 3800 } },
+      ];
+      for (const a of run.ais) run.traffic.push(a);
+    },
+    step(run, t) {
+      for (const a of run.ais) {
+        a.x = a.p0.x + a.v.x * t;
+        a.y = a.p0.y + a.v.y * t;
+        a.z = a.p0.z + a.v.z * t;
+      }
+      // cuts at 3 s (→ tower), 6 s (→ chase), 9 s (→ tower)
+      const tower = (t >= 3 && t < 6) || t >= 9;
+      run.cam.mode = tower ? 'tower' : 'chase';
+      run.cam.point = { x: 5000, y: 60, z: 4000 };
+    },
+    /** extra per-frame log: which aircraft the voice follows, its doppler and the exact value */
+    log(run, sys) {
+      const i = sys.trafficSlots.findIndex((k) => k !== null);
+      const tg = i >= 0 ? sys.trafficTargets[i] : null;
+      const a = i >= 0 ? run.ais.find((x) => x.callsign === sys.trafficSlots[i]) : null;
+      if (!a || !tg?.active) return { cs: null, dop: null, truth: null };
+      const c = run.ctx.camera.position;
+      const dx = a.x - c.x;
+      const dy = a.y - c.y;
+      const dz = a.z - c.z;
+      const d = Math.hypot(dx, dy, dz);
+      const away = (a.v.x * dx + a.v.y * dy + a.v.z * dz) / d;
+      return { cs: a.callsign, dop: tg.doppler, truth: 343 / (343 + away), aiDist: d };
+    },
+  },
+  {
     id: 'resume-far',
     label: 'Long pause (voices asleep), 737 seen from 400 m: silence for the travel time, then a fade-in',
     aircraft: 'b737',
     seconds: 13,
     spawn: 'bay-tour',
     camera: { mode: 'chase', dist: 400, height: 60 },
+    settings: { callouts: false }, // no radio squelch inside the measured resume window
+    setup(run) {
+      const r = run.rig;
+      r.place(3000, -12000, 320, { y: 1000, groundY: 0 });
+      r.onGround = false;
+      r.speed = 110;
+      r.throttle = 0.8;
+      r.eng.s.rpm = 0.85;
+      r.st.gearDown = false;
+      r.st.gearPosition = 0;
+      r.st.gearCompression.fill(0);
+    },
+    step(run, t) {
+      run.ctx.paused = t >= 2 && t < 8; // long enough for every voice to fade and sleep (4.5 s)
+    },
+  },
+  {
+    id: 'resume-near',
+    label: 'Long pause (voices asleep), 737 chase at 58 m: no step onset when the sound comes back',
+    aircraft: 'b737',
+    seconds: 11,
+    spawn: 'bay-tour',
+    camera: { mode: 'chase', dist: 58, height: 11 },
     settings: { callouts: false }, // no radio squelch inside the measured resume window
     setup(run) {
       const r = run.rig;
