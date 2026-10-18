@@ -125,8 +125,8 @@ export function downsampleData(src, W, H) {
 
 /**
  * The shading atlas (RGBA8, W x H) as a 2-layer RGTC2 array with its mip chain: the raster is padded
- * to multiples of RGTC_PAD (its rows / columns beyond the atlas stay 0: nothing samples them), every
- * level holds layer 0 (R, G) then layer 1 (B, A), levels while they stay multiples of 4.
+ * to multiples of RGTC_PAD with copies of its edge texels (nothing samples the padding), every level
+ * holds layer 0 (R, G) then layer 1 (B, A), levels while they stay multiples of 4.
  * @returns {{width:number, height:number, depth:2, mipmaps:{data:Uint8Array, width:number, height:number}[]}}
  *   width/height: padded size (the atlas keeps its texel coordinates; only 1 / size changes)
  */
@@ -135,8 +135,15 @@ export function compressShadingRGTC(rgba, w, h, { pad = RGTC_PAD } = {}) {
   const H = Math.ceil(h / pad) * pad;
   let level = rgba;
   if (W !== w || H !== h) {
+    // pad with copies of the last column / row: blocks and mip texels at the edge stay undistorted
     level = new Uint8Array(W * H * 4);
-    for (let y = 0; y < h; y++) level.set(rgba.subarray(y * w * 4, (y + 1) * w * 4), y * W * 4);
+    for (let y = 0; y < H; y++) {
+      const sy = y < h ? y : h - 1;
+      const row = rgba.subarray(sy * w * 4, (sy + 1) * w * 4);
+      const o = y * W * 4;
+      level.set(row, o);
+      for (let x = w; x < W; x++) level.set(row.subarray((w - 1) * 4, w * 4), o + x * 4);
+    }
   }
   let lw = W;
   let lh = H;

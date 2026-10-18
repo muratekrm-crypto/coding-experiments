@@ -696,6 +696,16 @@ export function buildLoop(points, { speed = 50, aoa = 2, maxBank = 30, step = 15
 // Evaluation (runtime hot path: zero allocations)
 
 /**
+ * Scratch record for sampleTemplateAt / sampleTemplate. Every runtime caller uses this one shape so
+ * the sampler's stores stay monomorphic (V8's mid tier boxes floats stored through polymorphic
+ * sites): index.js adds alpha/seed for the aircraft view, the controller's conflict probe ignores them.
+ */
+export function createSample() {
+  const o = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5, alpha: 0.5, seed: 0.5 };
+  return o;
+}
+
+/**
  * Samples a template at time t (s). Writes into `out`:
  * x, y, z, hdg, pitch, roll, gear, flaps, speed, flags, phase, vs, gy (ground height below), t.
  */

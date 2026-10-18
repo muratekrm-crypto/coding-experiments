@@ -758,6 +758,7 @@ export function createMap(ui) {
       trailDirty = true;
     },
     refreshText() {
+      root.setAttribute('aria-label', t('map.title'));
       zoomIn.setAttribute('aria-label', t('map.zoomIn'));
       zoomIn.title = t('map.zoomIn');
       zoomOut.setAttribute('aria-label', t('map.zoomOut'));

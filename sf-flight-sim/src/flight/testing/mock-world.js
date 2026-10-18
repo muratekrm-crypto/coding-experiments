@@ -64,15 +64,15 @@ export function createMockWorld({
     },
   };
   const hit = { name: 'tower', label: tower?.label };
-  // approach-light pier over the Bay (bayBefore): 60–900 m before the runway start, 1.5 m wide each
-  // side of the centreline, deck + light stands up to 5.2 m MSL (SFO 28R's ALS piers)
+  // approach-light pier over the Bay (bayBefore): from the shore to 900 m before the runway start,
+  // 1.5 m wide each side of the centreline, deck + light stands up to 5.2 m MSL (SFO 28R's ALS piers)
   const pierHit = { name: 'als-pier', label: 'Approach light pier' };
   const pier = {
     name: 'test-als-pier',
     test(x, y, z, r) {
       const a = x * dx + z * dz;
       const c = x * -dz + z * dx;
-      if (a > -60 + r || a < -900 - r || c > 1.5 + r || c < -1.5 - r || y - r > 5.2) return null;
+      if (a > -bayBefore + r || a < -900 - r || c > 1.5 + r || c < -1.5 - r || y - r > 5.2) return null;
       return pierHit;
     },
   };

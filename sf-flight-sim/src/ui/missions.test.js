@@ -309,7 +309,7 @@ describe('mission runner events', () => {
         state.position.z = sp.z;
       },
     };
-    return { runner: createMissionRunner(ui), events, state };
+    return { runner: createMissionRunner(ui), events, state, ui };
   }
 
   it('a timeout or flying away is a mission:fail {id, reason}, never a mission:complete', () => {
@@ -329,6 +329,22 @@ describe('mission runner events', () => {
     state.position.x += 25 * 1852;
     runner.update(0.1);
     expect(events.filter(([t]) => t === 'mission:fail').map(([, e]) => e.reason)).toEqual(['results.tooFar']);
+  });
+
+  it('mission toasts are keyed: a restart replaces the start toast and an abort removes it', () => {
+    const { runner, ui } = harness();
+    const shown = [];
+    const dismissed = [];
+    ui.toast = (text, opts) => shown.push({ text, key: opts?.key });
+    ui.dismissToast = (key) => dismissed.push(key);
+    runner.start('golden-gate');
+    runner.start('golden-gate'); // Backspace / "restart mission" within the toast's 4 s
+    runner.start('landing-28l');
+    expect(shown.length).toBe(3);
+    expect(shown.every((s) => s.key === 'mission')).toBe(true);
+    runner.abort();
+    expect(dismissed).toContain('mission');
+    expect(dismissed).toContain('ring');
   });
 
   it('a crash during a mission is a mission:fail with reason "crash"', () => {

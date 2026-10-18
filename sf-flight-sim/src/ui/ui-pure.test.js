@@ -136,8 +136,12 @@ describe('HUD layout', () => {
           for (let j = i + 1; j < R.length; j++) if (overlapsRect(a, R[j])) hits.push(`${a.name}×${R[j].name}`);
         }
         expect(hits, `${W}x${H}`).toEqual([]);
-        // at least two annunciators fit side by side from 390 px up (one on the narrowest strips)
-        expect(L.warn.max, `${W}x${H}`).toBeGreaterThanOrEqual(W >= 390 ? 2 : 1);
+        // the band's reserved rows hold three typical annunciators (PULL UP + STALL + GEAR) side by
+        // side or wrapped — QA: at ≤ 375 px only one or two of three active warnings were drawn
+        expect(L.warn.max, `${W}x${H}`).toBeGreaterThanOrEqual(3);
+        expect(L.warn.perRow * (L.warn.annW + 6) - 6, `${W}x${H}`).toBeLessThanOrEqual(L.warn.maxW);
+        // the stack sits under the reserved rows
+        if (L.stackUnderWarn) expect(L.stack.y, `${W}x${H}`).toBeGreaterThanOrEqual(L.warn.y + L.warn.rows * 30 + (L.warn.rows - 1) * 6);
         if (cockpit) {
           for (const r of [L.pfd, L.strip, L.map].filter(Boolean)) expect(r.y + r.h, `${W}x${H}`).toBeLessThanOrEqual(H * 0.52);
         }
@@ -146,6 +150,46 @@ describe('HUD layout', () => {
       }
     });
   }
+
+  it('the mission pill is checked as wide as its whole slot (its CSS max-width), not a guessed 240 px', () => {
+    // QA: 276–293 px of compact pill content overflowed a 228–265 px slot beside the small map
+    for (const [W, H, cockpit] of [
+      [360, 640, false],
+      [375, 667, false],
+      [360, 640, true],
+      [360, 740, true],
+      [390, 844, true],
+    ]) {
+      const L = computeHudLayout({ width: W, height: H, cockpit, touch: true });
+      const m = layoutRects(L).find((r) => r.name === 'mission');
+      expect(m.w, `${W}x${H}`).toBe(L.stack.maxW);
+      expect(m.x, `${W}x${H}`).toBeGreaterThanOrEqual(0);
+      expect(m.x + m.w, `${W}x${H}`).toBeLessThanOrEqual(W);
+      // a narrow slot (beside the map) still holds the shortest pill: icon + '28L' + timer + '4.8 NM'
+      expect(L.stack.maxW, `${W}x${H}`).toBeGreaterThanOrEqual(215);
+    }
+    expect(layoutRects(computeHudLayout({ width: 1280, height: 720 }), { missionPillW: 300 }).find((r) => r.name === 'mission').w).toBe(300);
+  });
+
+  it('narrow desktop windows: the stack column stays clear of the FPS counter', () => {
+    for (const W of [600, 640, 700, 800, 960, 1280]) {
+      const L = computeHudLayout({ width: W, height: 600 });
+      expect(L.mode).toBe('full');
+      const st = { x: L.stack.x - L.stack.maxW / 2, y: L.stack.y, w: L.stack.maxW, h: 40 };
+      expect(overlapsRect(st, L.fps), `${W}`).toBe(false);
+    }
+  });
+
+  it('annunciator rows: one when three fit side by side, else two', async () => {
+    const { annunciatorsFor, annunciatorRows, annWidthFor } = await import('./hud-layout.js');
+    expect(annWidthFor(360)).toBe(104);
+    expect(annWidthFor(1280)).toBe(120);
+    expect(annunciatorsFor(344, 104)).toBe(3); // 360 px chase: full width
+    expect(annunciatorsFor(240, 104)).toBe(2); // 360 px cockpit: beside the map
+    expect(annunciatorsFor(60, 104)).toBe(1);
+    expect(annunciatorRows(3)).toBe(1);
+    expect(annunciatorRows(2)).toBe(2);
+  });
 
   it('portrait phones: two-row cockpit strip, pause/map in a top bar, map clear of the controls', () => {
     const L = computeHudLayout({ width: 390, height: 844, cockpit: true, touch: true });
@@ -276,6 +320,34 @@ describe('crash reasons (localized)', () => {
     expect(localizeCrashReason('Wingtip struck the ground', t, 'tr').kind).toBe('hardLanding');
     expect(localizeCrashReason('Collided with terrain', t, 'tr').kind).toBe('terrain');
     expect(localizeCrashReason(null, t, 'tr').text).toBe(t('crash.generic'));
+  });
+  it('Turkish: the real airport / landmark / traffic obstacle labels get Turkish nouns', () => {
+    settings.lang = 'tr';
+    // labels the obstacle providers report (airports/airfield.js, landmarks, ambient traffic + boats)
+    const cases = {
+      'Approach light pier': 'Bir yaklaşma ışığı platformu ile çarpıştınız',
+      'Parked airliner': 'Park hâlindeki bir yolcu uçağı ile çarpıştınız',
+      'SFO control tower': 'SFO kontrol kulesi ile çarpıştınız',
+      'Jet bridge': 'Bir yolcu köprüsü ile çarpıştınız',
+      'Apron light mast': 'Bir apron aydınlatma direği ile çarpıştınız',
+      Windsock: 'Bir rüzgâr tulumu ile çarpıştınız',
+      'Port of Oakland crane': 'Bir Oakland Limanı vinci ile çarpıştınız',
+      'SFO International Terminal': 'SFO Uluslararası Terminali ile çarpıştınız',
+      'SFO International Terminal, Boarding Area G': 'SFO Uluslararası Terminali, G Biniş Alanı ile çarpıştınız',
+      'a ferry': 'Bir feribot ile çarpıştınız',
+      traffic: 'Bir trafik uçağı ile çarpıştınız',
+      'Bay Heli Tours helicopter N91HT': 'Bay Heli Tours helikopteri N91HT ile çarpıştınız',
+      crane: 'Bir vinç ile çarpıştınız',
+      Alcatraz: 'Alcatraz Adası ile çarpıştınız',
+    };
+    for (const [label, tr] of Object.entries(cases)) expect(localizeCrashReason(`Collided with ${label}`, t, 'tr').text).toBe(tr);
+    // case-insensitive, and landmark names win over the noun table
+    expect(localizeCrashReason('Collided with APPROACH LIGHT PIER', t, 'tr').text).toBe('Bir yaklaşma ışığı platformu ile çarpıştınız');
+    const gg = [{ id: 'golden-gate', name: { tr: 'Golden Gate Köprüsü', en: 'Golden Gate Bridge' } }];
+    expect(localizeCrashReason('Collided with golden gate bridge', t, 'tr', gg).text).toBe('Golden Gate Köprüsü ile çarpıştınız');
+    // English keeps the label as-is
+    settings.lang = 'en';
+    expect(localizeCrashReason('Collided with Approach light pier', t, 'en').text).toBe('Collided with Approach light pier');
   });
   it('English', () => {
     settings.lang = 'en';

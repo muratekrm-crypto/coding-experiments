@@ -30,7 +30,40 @@ const NOUNS_TR = {
   'a power line': 'bir enerji hattı',
   'a mast': 'bir direk',
   'a light pole': 'bir aydınlatma direği',
+  crane: 'bir vinç',
+  tower: 'bir kule',
+  'radio mast': 'bir radyo direği',
+  boat: 'bir tekne',
+  ship: 'bir gemi',
+  traffic: 'bir trafik uçağı',
+  // airport obstacles (src/world/airports/airfield.js labels, then their category names)
+  'approach light pier': 'bir yaklaşma ışığı platformu',
+  'parked airliner': 'park hâlindeki bir yolcu uçağı',
+  'a parked airliner': 'park hâlindeki bir yolcu uçağı',
+  'sfo control tower': 'SFO kontrol kulesi',
+  'control tower': 'kontrol kulesi',
+  'jet bridge': 'bir yolcu köprüsü',
+  'a jet bridge': 'bir yolcu köprüsü',
+  'apron light mast': 'bir apron aydınlatma direği',
+  'light mast': 'bir aydınlatma direği',
+  windsock: 'bir rüzgâr tulumu',
+  'a windsock': 'bir rüzgâr tulumu',
+  'sfo international terminal': 'SFO Uluslararası Terminali',
+  'sfo international terminal, boarding area a': 'SFO Uluslararası Terminali, A Biniş Alanı',
+  'sfo international terminal, boarding area g': 'SFO Uluslararası Terminali, G Biniş Alanı',
+  'airport-terminal': 'bir terminal binası',
+  'airport-tower': 'kontrol kulesi',
+  'parked-aircraft': 'park hâlindeki bir uçak',
+  'jet-bridge': 'bir yolcu köprüsü',
+  'light-mast': 'bir aydınlatma direği',
+  'als-pier': 'bir yaklaşma ışığı platformu',
+  // landmark obstacle labels that differ from their ctx.landmarks.list names
+  'port of oakland crane': 'bir Oakland Limanı vinci',
+  alcatraz: 'Alcatraz Adası',
 };
+
+/** Pattern-based Turkish names for labels with a variable part (AI traffic). */
+const PATTERNS_TR = [[/^(.+) helicopter (\S+)$/i, '$1 helikopteri $2']];
 
 const strip = (s) => s.trim().replace(/[.!]+$/, '');
 
@@ -54,9 +87,13 @@ function classify(reason, t, lang, landmarks) {
   const nameOf = (en) => {
     const s = strip(en);
     if (lang !== 'tr') return s;
-    const lm = landmarks?.find?.((l) => typeof l?.name === 'object' && l.name.en?.toLowerCase() === s.toLowerCase());
+    const key = s.toLowerCase();
+    // landmark names first (by their English name or crash label), then the noun table (case-insensitive)
+    const lm = landmarks?.find?.((l) => typeof l?.name === 'object' && (l.name.en?.toLowerCase() === key || l.label?.toLowerCase() === key));
     if (lm) return lm.name.tr ?? s;
-    return NOUNS_TR[s.toLowerCase()] ?? s;
+    if (NOUNS_TR[key]) return NOUNS_TR[key];
+    for (const [re, rep] of PATTERNS_TR) if (re.test(s)) return s.replace(re, rep);
+    return s;
   };
   let m;
   // "Crashed on the airfield" (flight model: an impact on runway / taxiway / apron pavement)

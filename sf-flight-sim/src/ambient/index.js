@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { getAmbientRunways } from './airfield.js';
 import { createAirTraffic, AIRLINES, LOOPS, TRAFFIC_RADIUS } from './airTraffic.js';
-import { PHASES } from './flightpaths.js';
+import { PHASES, createSample } from './flightpaths.js';
 import { createBodyMaterial } from './materials.js';
 import { LightBatch } from './lights.js';
 import { createAircraftView } from './aircraftView.js';
@@ -115,7 +115,7 @@ export async function init(ctx) {
   const perf = { updateMs: 0.5 };
   let frameNo = 0;
   let lastHour = NaN;
-  const pose = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5, alpha: 0.5, seed: 0.5 };
+  const pose = createSample(); // template sample + alpha/seed for the aircraft view (one shape: see createSample)
 
   function entry(i) {
     while (airPool.length <= i) {

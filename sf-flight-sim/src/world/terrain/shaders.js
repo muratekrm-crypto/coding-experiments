@@ -68,15 +68,11 @@ export function gridUniformsGLSL(n) {
   return [
     'uniform highp sampler2D tH;  // R16F height atlas (atlas.js), texelFetch only',
     '// shading atlas, same layout as tH: normal.xz, fine cavity, coarse cavity (RGBA8), or RGTC2 (rgtc.js):',
-    '// a 2-layer array, layer 0 = normal.xz, layer 1 = cavities',
+    '// a 2-layer array, layer 0 = normal.xz, layer 1 = cavities (sampled in the fragment stage only)',
     '#ifdef TERRAIN_SHADING_RG',
     'uniform sampler2DArray tN;',
-    'vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) {',
-    '  return vec4(textureGrad(tN, vec3(uv, 0.0), gx, gy).rg, textureGrad(tN, vec3(uv, 1.0), gx, gy).rg);',
-    '}',
     '#else',
     'uniform sampler2D tN;',
-    'vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tN, uv, gx, gy); }',
     '#endif',
     'uniform vec2 uAtlasInv;      // 1 / shading texture size (texels; the RGTC2 array is padded)',
     ...range(n).map(
@@ -94,6 +90,15 @@ uniform vec4 uGS${k};  // width, height (texels), atlas offset x, y (texels) of 
 export function gridFunctionsGLSL(n, { withHeight = false, withShading = false } = {}) {
   let s = `
 #define T_ATLAS_GUTTER ${ATLAS_GUTTER.toFixed(1)}`;
+  if (withShading)
+    s += `
+#ifdef TERRAIN_SHADING_RG
+vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) {
+  return vec4(textureGrad(tN, vec3(uv, 0.0), gx, gy).rg, textureGrad(tN, vec3(uv, 1.0), gx, gy).rg);
+}
+#else
+vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tN, uv, gx, gy); }
+#endif`;
   for (const k of range(n)) {
     s += `
 float tgWeight${k}(vec2 p) {
@@ -407,11 +412,12 @@ void terrainSurface() {
     }
   }
 #endif
-  float shoreBlur = lc.r;
+  // blurred (~60-80 m) land cover: shoreline proximity (beaches) and built-up nearby (the urban cells)
+  vec4 lcBlur = lc;
   if (lcBaseW > 0.0) {
     vec3 luv = vec3(lcBaseUV * uLcScale.zw, 1.0);
     lc = mix(lc, texture(tLc, luv), lcBaseW);
-    shoreBlur = mix(shoreBlur, textureLod(tLc, luv, 2.0).r, lcBaseW);
+    lcBlur = mix(lcBlur, textureLod(tLc, luv, 2.0), lcBaseW);
   }
   if (uHave.z > 0.5) {
     vec2 uv = tUV(uLcHiB, p);
@@ -419,9 +425,10 @@ void terrainSurface() {
     if (w > 0.0) {
       vec3 luv = vec3(uv * uLcScale.xy, 0.0);
       lc = mix(lc, texture(tLc, luv), w);
-      shoreBlur = mix(shoreBlur, textureLod(tLc, luv, 2.5).r, w);
+      lcBlur = mix(lcBlur, textureLod(tLc, luv, 2.5), w);
     }
   }
+  float shoreBlur = lcBlur.r;
   float water = lc.r;
   // Shoreline cut (see the vertex stage): sea-level water shows the env's sea plane through the hole.
   // Exactly World.groundAt()'s rule: water where the land cover says so AND the height is < 0.5 m.
@@ -450,7 +457,9 @@ void terrainSurface() {
   float fpM = sqrt(length(tDpx) * length(tDpy)) + 1e-3; // ground metres per screen pixel
   vec2 tJit = vec2(0.0); // cell offset (imagery texels, before the magnification gate)
   float tTone = 0.0;     // cell brightness -1..1
-  float urbK = built * land * uDetail * uUrban;
+  // built-up ground, and tree cover inside / at the edge of built-up areas (houses and yards under
+  // street trees: the bright roofs there magnify into soft white blobs as well)
+  float urbK = max(built, tree * smoothstep(0.1, 0.35, lcBlur.b)) * land * uDetail * uUrban;
 #ifndef TERRAIN_NO_DETAIL
   if (urbK > 0.01 && fpM < 10.0) {
     float wsel = smoothstep(0.45, 0.55, sM.a); // ~1 km regions of one orientation
@@ -575,8 +584,9 @@ void terrainSurface() {
 #endif
   // woods: local contrast of the 10-20 m imagery (tree clumps vs shaded gaps) so magnified pixels do
   // not read as a smooth smear between the crowns' range and the distance
+  // (bright outliers inside woods — roofs, bare patches — are lifted only a little: no glaring white blobs)
   float lconT = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.02);
-  col *= 1.0 + treeK * 0.5 * clamp(lconT, -0.5, 0.5) * (1.0 - smoothstep(2000.0, 6000.0, dist));
+  col *= 1.0 + treeK * 0.5 * clamp(lconT, -0.5, 0.25) * (1.0 - smoothstep(2000.0, 6000.0, dist));
 
   // ---- grass / scrub: grain + patchiness + scattered shrubs, so 10 m pixels do not look smeared
   float grain = (sG.b - 0.5) * 0.45 + (sG2 - 0.5) * 0.35 * (1.0 - smoothstep(10.0, 90.0, dist));

@@ -9,7 +9,7 @@
 //          &drop=imagery-hi.jpg:1 (first n loads of a data file fail: late-data polling)
 //          &maxtex=12 (pretend the GPU has that many fragment texture units: reduced shader variants)
 //          &urban=0 (built-up micro-structure off: A/B) &straw=0 (dry-grass hue floor off: A/B)
-//          &bc1=0 (RGBA8 imagery instead of the BC1-compressed textures: A/B)
+//          &bc1=0 / &rgtc=0 (RGBA8 imagery / shading atlas instead of BC1 / RGTC2 compression: A/B)
 //   window.__terrainInfo() stats · window.__terrainGroundXZ(step) world x,z under each pixel (colour
 //   calibration against the imagery) · window.__terrainSamplers() active samplers of the terrain
 //   program per stage (relinked with a stub for the other stage) and in all

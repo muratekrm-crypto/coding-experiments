@@ -22,6 +22,7 @@ import {
 import { ATLAS_GUTTER, atlasLayout, buildHeightAtlas, composeLayers, halfFloor, halfToFloat } from './atlas.js';
 import { jobUrbanTexture, URBAN_TILE_M } from './urban.js';
 import { BC1_PAD, compressImageBC1, decodeBC1, downsampleRGBA, encodeBC1 } from './bc1.js';
+import { RGTC_PAD, compressShadingRGTC, decodeBC5, encodeBC5 } from './rgtc.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
@@ -227,13 +228,52 @@ describe('detail texture + shader generation', () => {
     expect(grid.data).toEqual(copy);
   });
 
+  it('golden hour: the straw hue floor eases from ~36 deg (day) to ~26 deg (sun low), off at night', async () => {
+    const THREE = await import('three');
+    const { updateLighting, STRAW_HUE } = await import('./index.js');
+    const u = {
+      uInvTone: { value: 0 },
+      uStraw: { value: 0 },
+      uStrawHue: { value: 0 },
+      uWB: { value: new THREE.Vector3() },
+      uSunShare: { value: 0 },
+      uSunXZ: { value: new THREE.Vector3() },
+      uCanopyShadowMean: { value: 0 },
+    };
+    const env = (elev, night) => ({
+      nightFactor: night,
+      sunElevation: elev,
+      sun: { color: new THREE.Color(1, 0.75, 0.5), intensity: 3, visible: true },
+      hemi: { color: new THREE.Color(0.6, 0.7, 0.9), intensity: 1 },
+      sunDirection: new THREE.Vector3(0.6, Math.sin((elev * Math.PI) / 180), 0.4),
+    });
+    updateLighting(u, { env: env(55, 0) });
+    expect(u.uStrawHue.value).toBeCloseTo(STRAW_HUE.day, 5);
+    expect(u.uStraw.value).toBe(1);
+    updateLighting(u, { env: env(3, 0) });
+    expect(u.uStrawHue.value).toBeCloseTo(STRAW_HUE.low, 5); // golden light keeps the hills warm
+    expect(u.uWB.value.toArray()).toEqual([1, 1, 1]); // and is not white-balanced away
+    updateLighting(u, { env: env(12, 0) });
+    expect(u.uStrawHue.value).toBeGreaterThan(STRAW_HUE.low);
+    expect(u.uStrawHue.value).toBeLessThan(STRAW_HUE.day);
+    updateLighting(u, { env: env(-12, 1) });
+    expect(u.uStraw.value).toBe(0);
+    // the floors in degrees of hue (green share of red - blue x 60): ~36 by day, ~26 with the sun low
+    expect(STRAW_HUE.day * 60).toBeCloseTo(36, 0);
+    expect(STRAW_HUE.low * 60).toBeGreaterThan(24);
+    expect(STRAW_HUE.low * 60).toBeLessThan(28);
+  });
+
   it('generates the composite for 1..3 grids', () => {
     for (const n of [1, 2, 3]) {
       const g = gridFunctionsGLSL(n, { withHeight: true, withShading: true });
       expect(g).toContain('float terrainHeight(vec2 p)');
       expect(g).toContain('vec4 terrainShading(vec2 p, vec2 dpx, vec2 dpy)');
       expect(g.match(/texelFetch/g).length).toBe(4 * n);
-      expect(g.match(/textureGrad\(tN,/g).length).toBe(n); // ONE shading atlas, one lookup per tile
+      expect(g.match(/tShadeFetch\(\(/g).length).toBe(n); // ONE shading atlas, one lookup per tile
+      expect(preprocess(g).match(/textureGrad\(tN,/g).length).toBe(1); // RGBA8: one fetch
+      expect(preprocess(`#define TERRAIN_SHADING_RG\n${g}`).match(/textureGrad\(tN,/g).length).toBe(2); // RGTC2: 2 layers
+      expect(gridFunctionsGLSL(n, { withHeight: true })).not.toMatch(/tN/); // the vertex stage never samples it
     }
     expect(NODE_TEX_W % 2).toBe(0);
   });
@@ -421,6 +461,26 @@ describe('texture atlases (texture-unit budget)', () => {
       expect(r13.plan.defines).toEqual(['TERRAIN_NO_FAR_MAP', 'TERRAIN_NO_DETAIL']);
       expect(r13.all.size + r13.external).toBeLessThanOrEqual(16);
       expect(samplerPlan(16, TYPICAL_EXTERNAL_SAMPLERS).units).toBe(15);
+      // the RGTC2 shading atlas (a 2-layer array) is still ONE unit, declared alike in both stages
+      const rg = (() => {
+        const mat = createTerrainMaterial({ tN: { value: { isCompressedArrayTexture: true } } }, 3);
+        const shader = {
+          uniforms: {},
+          vertexShader: '#include <common>\n#include <beginnormal_vertex>\n#include <begin_vertex>\n',
+          fragmentShader: ['common', 'map_fragment'].map((c) => `#include <${c}>`).join('\n'),
+          fog: true,
+          envMap: true,
+          shadowMapEnabled: true,
+          numDirLightShadows: 1,
+        };
+        mat.onBeforeCompile(shader, { capabilities: { maxTextures: 16 } });
+        return { vs: preprocess(shader.vertexShader), fs: preprocess(shader.fragmentShader), key: mat.customProgramCacheKey() };
+      })();
+      for (const src of [rg.vs, rg.fs]) {
+        expect(src).toMatch(/uniform sampler2DArray tN;/);
+        expect(src).not.toMatch(/uniform sampler2D tN;/);
+      }
+      expect(rg.key).toMatch(/-rg$/);
     } finally {
       THREE.ShaderChunk.fog_pars_vertex = saved.v;
       THREE.ShaderChunk.fog_pars_fragment = saved.f;
@@ -516,6 +576,61 @@ describe('BC1 imagery compression (GPU memory)', () => {
     // linear-light box filter: black + white average to sRGB 188, not 128
     const bw = image(2, 2, (x) => (x ? [255, 255, 255] : [0, 0, 0]));
     expect(downsampleRGBA(bw, 2, 2)[0]).toBe(188);
+  });
+});
+
+describe('RGTC2 shading atlas (GPU memory)', () => {
+  it('BC5 keeps two channels within half a level step; flat blocks exact', () => {
+    const W = 64;
+    const src = new Uint8Array(W * W * 4);
+    for (let y = 0; y < W; y++)
+      for (let x = 0; x < W; x++) {
+        const o = (y * W + x) * 4;
+        src[o] = 128 + Math.round(60 * Math.sin(x / 9) * Math.cos(y / 13)); // smooth "normal x"
+        src[o + 1] = y < 32 ? 77 : (x * 37 + y * 11) % 256; // flat half, rough half
+        src[o + 2] = 200;
+        src[o + 3] = 5;
+      }
+    const dec = decodeBC5(encodeBC5(src, W, W, 0, 1), W, W);
+    for (let by = 0; by < W; by += 4)
+      for (let bx = 0; bx < W; bx += 4)
+        for (const c of [0, 1]) {
+          let lo = 255;
+          let hi = 0;
+          for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) ((lo = Math.min(lo, src[((by + y) * W + bx + x) * 4 + c])), (hi = Math.max(hi, src[((by + y) * W + bx + x) * 4 + c])));
+          for (let y = 0; y < 4; y++)
+            for (let x = 0; x < 4; x++) {
+              const o = ((by + y) * W + bx + x) * 4;
+              expect(Math.abs(dec[o + c] - src[o + c])).toBeLessThanOrEqual((hi - lo) / 14 + 0.5);
+            }
+        }
+  });
+
+  it('two layers (normal.xz, cavities), padded to multiples of 256, mips while multiples of 4', () => {
+    const w = 300;
+    const h = 270;
+    const src = new Uint8Array(w * h * 4);
+    for (let i = 0; i < w * h; i++) src.set([100 + (i % 7), 150, 30 + (i % 3), 220], i * 4);
+    const res = compressShadingRGTC(src, w, h);
+    expect([res.width, res.height, res.depth]).toEqual([512, 512, 2]);
+    expect(res.width % RGTC_PAD + (res.height % RGTC_PAD)).toBe(0);
+    expect(res.mipmaps.length).toBe(8);
+    for (const m of res.mipmaps) {
+      expect(m.width % 4 + (m.height % 4)).toBe(0);
+      expect(m.data.length).toBe((m.width / 4) * (m.height / 4) * 16 * 2);
+    }
+    const L0 = res.mipmaps[0];
+    const n = L0.data.length / 2;
+    const a = decodeBC5(L0.data.subarray(0, n), res.width, res.height);
+    const b = decodeBC5(L0.data.subarray(n), res.width, res.height);
+    for (const [x, y] of [[0, 0], [17, 5], [w - 1, h - 1]]) {
+      const s = (y * w + x) * 4;
+      const o = (y * res.width + x) * 4;
+      expect(Math.abs(a[o] - src[s])).toBeLessThanOrEqual(1);
+      expect(a[o + 1]).toBe(150);
+      expect(Math.abs(b[o] - src[s + 2])).toBeLessThanOrEqual(1);
+      expect(b[o + 1]).toBe(220);
+    }
   });
 });
 

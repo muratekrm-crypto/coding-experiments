@@ -12,8 +12,11 @@ export function createToasts(parent) {
   function remove(it) {
     const i = items.indexOf(it);
     if (i >= 0) items.splice(i, 1);
-    it.node.classList.add('out');
     const n = it.node;
+    // leave the flow at once while fading out: the toasts under it move up now, so the column never
+    // holds more rows than the layout gave it (a fading toast used to push the newest one down a row)
+    n.style.marginBottom = `${-(n.offsetHeight + 6)}px`;
+    n.classList.add('out');
     setTimeout(() => n.remove(), 360);
   }
 
@@ -25,6 +28,8 @@ export function createToasts(parent) {
      */
     show(text, { kind = '', duration = 2.6, key } = {}) {
       if (!text) return;
+      // no room at all (a wrapped warning band pushed the stack down on a small phone): drop it
+      if (max === 0) return;
       if (key) {
         const ex = items.find((it) => it.key === key);
         if (ex) {
@@ -39,9 +44,9 @@ export function createToasts(parent) {
       items.push({ node, life: duration, key });
       while (items.length > max) remove(items[0]);
     },
-    /** Rows available (1..3); the oldest toasts make way. */
+    /** Rows available (0..3; 0 = no room right now); the oldest toasts make way. */
     setMax(n) {
-      max = Math.max(1, Math.min(3, n | 0 || 3));
+      max = Number.isFinite(n) ? Math.max(0, Math.min(3, Math.floor(n))) : 3;
       while (items.length > max) remove(items[0]);
     },
     update(dt) {
@@ -52,6 +57,11 @@ export function createToasts(parent) {
     },
     clear() {
       for (const it of [...items]) remove(it);
+    },
+    /** Removes the toast shown with this key (no-op when there is none). */
+    dismiss(key) {
+      const it = key ? items.find((x) => x.key === key) : null;
+      if (it) remove(it);
     },
     /** Top of the stack; x = centre and maxW = column width (layout.stack) when given. */
     position(y, x = null, maxW = null) {

@@ -84,11 +84,14 @@ export const CSS = /* css */ `
 }
 .sfui-mhud .ic { width: 28px; height: 28px; border-radius: 50%; background: var(--io); display: grid; place-items: center; flex: none; }
 .sfui-mhud .ic svg { width: 17px; height: 17px; }
-.sfui-mhud .name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
-.sfui-mhud .sep { width: 1px; height: 18px; background: var(--edge-2); }
-.sfui-mhud .prog { font-weight: 800; font-size: 14px; color: #ffd0c6; }
-.sfui-mhud .timer { font: 800 15px/1 var(--mono); min-width: 58px; text-align: right; }
-.sfui-mhud .dist { font: 700 12px/1 var(--font); color: var(--muted); }
+/* the mission name gives way first (ellipsis), the progress label only as a last resort; the UI
+   switches to the short label / drops the distance before that (fitMissionPill) */
+.sfui-mhud .name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 100 auto; }
+.sfui-mhud .sep { width: 1px; height: 18px; background: var(--edge-2); flex: none; }
+.sfui-mhud .prog { font-weight: 800; font-size: 14px; color: #ffd0c6; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.sfui-mhud .timer { font: 800 15px/1 var(--mono); min-width: 58px; text-align: right; flex: none; }
+.sfui-mhud .dist { font: 700 12px/1 var(--font); color: var(--muted); flex: none; }
+.sfui-mhud.nodist .dist { display: none; }
 .sfui-mhud.compact { gap: 10px; padding: 5px 12px 5px 6px; }
 .sfui-mhud.compact .name, .sfui-mhud.compact .name + .sep { display: none; }
 .sfui-mhud.compact .dist { font-size: 11.5px; margin-left: -4px; }

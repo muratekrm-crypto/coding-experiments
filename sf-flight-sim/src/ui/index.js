@@ -102,7 +102,9 @@ export async function init(ctx) {
   const NO_WARNINGS = [];
   let warnActive = NO_WARNINGS;
   const shown = [];
-  let shownMax = -1;
+  let warnDirty = true; // re-render the band (new max-width after a relayout)
+  const warnBox = { w: 0, h: 0, rows: 0 }; // measured band (CSS px) while annunciators show
+  let warnExtra = 0; // px the stack under the band moves down while the band needs more rows than reserved
   const approachAc = { x: 0, y: 0, z: 0, trackDeg: 0, onGround: false, groundSpeed: 0 };
   const approachOpts = { missionRunway: null, reuse: true };
   let layout = null;
@@ -122,7 +124,7 @@ export async function init(ctx) {
   const last = { speed: 0, vs: 0, time: 0 };
   const marker = { on: false, x: 0, y: 0, r: 0, angle: 0, label: '', labelKey: NaN, color: '#ff7438', cx: 0, cy: 0, rx: 0, ry: 0 };
   const v3 = new THREE.Vector3();
-  const mhudCache = { key: '', tenth: -1, label: null, name: null, w: 0, h: 0, distLen: -1 };
+  const mhudCache = { key: '', tenth: -1, label: null, name: null, w: 0, h: 0, distLen: -1, level: 0 };
   let toastTop = 0;
   // screen boxes the mission marker keeps clear of (reused objects; see buildOccluders)
   const occ = [];
@@ -163,6 +165,9 @@ export async function init(ctx) {
     },
     toast(text, opts) {
       toasts.show(text, opts);
+    },
+    dismissToast(key) {
+      toasts.dismiss(key);
     },
     // flow ------------------------------------------------------------------------------------------
     fly(p = {}) {
@@ -361,6 +366,20 @@ export async function init(ctx) {
     if (old) old.replaceWith(fhint);
     else layer.append(fhint);
   }
+  /** Rebuilds a visible hint after the aircraft, spawn or units changed (it names Vr and the keys). */
+  function refreshHint() {
+    if (!fhint) return;
+    buildHint();
+    relayout(true);
+  }
+  /** Fades the hint out (time up, airborne, or a mission took over the top of the screen). */
+  function dismissHint() {
+    if (!fhint) return;
+    const el = fhint;
+    fhint = null;
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 700);
+  }
   function richHint(str) {
     const out = [];
     str.split(/(\[[^\]]+\])/).forEach((part) => {
@@ -390,17 +409,18 @@ export async function init(ctx) {
     warnEl.style.left = `${layout.warn.x}px`;
     warnEl.style.maxWidth = `${layout.warn.maxW}px`;
     warnTop = -1;
-    shownMax = -1; // re-render with the new count
+    warnDirty = true; // re-render + re-measure in the new band width
     placeWarnings();
     // mission pill / replay badge / toasts: the stack column
     const st = layout.stack;
     for (const el of [mhudEl, badgeEl]) {
-      el.style.top = `${st.y}px`;
       el.style.left = `${st.x}px`;
       el.style.maxWidth = `${st.maxW}px`;
     }
     mhudEl.classList.toggle('compact', layout.mode === 'top' || layout.mode === 'strip' || st.maxW < 420);
-    mhudCache.distLen = -1; // re-measure the mission pill (compact or not) on its next update
+    mhudCache.key = ''; // rebuild + re-fit the mission pill (compact or not, new slot width) on its next update
+    if (!layout.stackUnderWarn) warnExtra = 0;
+    positionStack();
     touchUi?.layout(W, H, layout, safe);
     fpsEl.style.left = `${layout.fps.x}px`;
     fpsEl.style.top = `${layout.fps.y}px`;
@@ -409,7 +429,6 @@ export async function init(ctx) {
       fhint.style.top = `${y}px`;
       fhint.style.left = `${12 + safe.l}px`;
     }
-    positionTopStack();
     updateVisibility();
   }
   /** Annunciators sit above the PFD (desktop) / under the PFD (corner) — clear of the approach pill. */
@@ -425,13 +444,25 @@ export async function init(ctx) {
       warnEl.style.top = `${Math.round(y)}px`;
     }
   }
+  /** Top of the mission pill / replay badge: the stack moves down while the band above it wraps. */
+  const stackY = () => (layout ? layout.stack.y + warnExtra : 0);
+  /** Places the mission pill + replay badge and the toasts under them. */
+  function positionStack() {
+    if (!layout) return;
+    const y = `${stackY()}px`;
+    if (mhudEl.style.top !== y) mhudEl.style.top = y;
+    if (badgeEl.style.top !== y) badgeEl.style.top = y;
+    positionTopStack();
+  }
   function positionTopStack() {
     if (!layout) return;
     const pill = mhudEl.style.display !== 'none' || badgeEl.style.display !== 'none';
     const st = layout.stack;
-    toastTop = st.y + (pill ? 50 : 0);
+    toastTop = stackY() + (pill ? 50 : 0);
     toasts.position(toastTop, st.x, st.maxW);
-    toasts.setMax(pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3);
+    // each extra annunciator row takes the room of one toast row (ANN_H + gap = TOAST_ROW)
+    const extraRows = Math.ceil(warnExtra / TOAST_ROW - 0.01);
+    toasts.setMax(Math.max(0, (pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3) - extraRows));
   }
   /** The in-flight hint card only has room on desktop-like layouts. */
   const hintFits = () => !!layout && (layout.mode === 'full' || layout.mode === 'corner');
@@ -532,17 +563,37 @@ export async function init(ctx) {
       mhudEl.style.display = '';
       positionTopStack();
     }
+    const fresh = !mhudCache.key;
     mhudCache.key = key;
-    mhudParts.name.textContent = loc(info.name);
-    mhudParts.prog.textContent = info.label;
+    if (relabel || fresh) mhudParts.name.textContent = loc(info.name);
     mhudParts.timer.textContent = timer;
     mhudParts.dist.textContent = dist;
-    // the pill's size (for the marker occluders) only changes with its label / distance digits
-    if (relabel || dist.length !== mhudCache.distLen) {
+    // the pill's content only changes width with its label / the distance digits: re-fit it then
+    if (relabel || fresh || dist.length !== mhudCache.distLen) {
       mhudCache.distLen = dist.length;
-      mhudCache.w = mhudEl.offsetWidth;
-      mhudCache.h = mhudEl.offsetHeight;
+      fitMissionPill(info);
     }
+  }
+  /**
+   * Makes the mission pill fit its slot (layout.stack.maxW — narrow beside the small map on phones):
+   * level 0 = full label + distance, 1 = short label ('28L', '3/5') + distance, 2 = short label only.
+   * The label ellipsizes (CSS) only if even that does not fit. Runs on relabel / slot or digit-count
+   * changes only (a few forced layouts of this one element), never per frame.
+   */
+  function fitMissionPill(info) {
+    const short = info.short || info.label;
+    const prog = mhudParts.prog;
+    let level = 0;
+    for (; level < 3; level++) {
+      const text = level === 0 ? info.label : short;
+      if (prog.textContent !== text) prog.textContent = text;
+      mhudEl.classList.toggle('nodist', level === 2);
+      if (mhudEl.scrollWidth <= mhudEl.clientWidth + 1 && prog.scrollWidth <= prog.clientWidth + 1) break;
+      if (level === 1 && short === info.label && !mhudParts.dist.textContent) break;
+    }
+    mhudCache.level = Math.min(level, 2);
+    mhudCache.w = mhudEl.offsetWidth;
+    mhudCache.h = mhudEl.offsetHeight;
   }
 
   // --- marker occluders -----------------------------------------------------------------------------
@@ -580,11 +631,13 @@ export async function init(ctx) {
     if (map.mode === 'small' && map.el.style.display !== 'none') occRect(L.map, 4);
     if (fpsEl.style.display !== 'none') occRect(L.fps, 2);
     if (shown.length && L.warn) {
-      const w = shown.length * (ANN_W + ANN_GAP);
-      occAdd(L.warn.x - w / 2, (L.warn.dir === 'up' ? warnTop - ANN_H - 4 : warnTop) - 2, w, ANN_H + 8);
+      // the band as measured when it was rendered (it may wrap into several rows)
+      const w = warnBox.w || shown.length * (ANN_W + ANN_GAP);
+      const bh = warnBox.h || ANN_H;
+      occAdd(L.warn.x - w / 2 - 2, (L.warn.dir === 'up' ? warnTop - bh : warnTop) - 3, w + 4, bh + 6);
     }
     const st = L.stack;
-    if (st && mhudEl.style.display !== 'none') occAdd(st.x - mhudCache.w / 2 - 4, st.y - 3, mhudCache.w + 8, mhudCache.h + 6);
+    if (st && mhudEl.style.display !== 'none') occAdd(st.x - mhudCache.w / 2 - 4, stackY() - 3, mhudCache.w + 8, mhudCache.h + 6);
     const nt = toasts.count;
     if (st && nt) occAdd(st.x - st.maxW / 2, toastTop - 3, st.maxW, nt * TOAST_ROW + 6);
     if (L.buttons) {
@@ -621,18 +674,45 @@ export async function init(ctx) {
     warnIn.impactSuppressed = landingConfig;
     const ids = s.crashed ? NO_WARNINGS : evaluateWarnings(warnIn, warnIds);
     warnActive = latch.update(ids, dt > 0 ? dt : 0);
-    const max = layout?.warn?.max ?? 3;
-    const n = Math.min(warnActive.length, max);
-    let same = n === shown.length && max === shownMax;
+    // every active warning is drawn (priority order); the band wraps when they do not fit one row
+    const n = warnActive.length;
+    let same = n === shown.length && !warnDirty;
     for (let i = 0; same && i < n; i++) same = shown[i] === warnActive[i];
-    if (!same) renderWarnings(warnActive, n, max);
+    if (!same) renderWarnings(warnActive, n);
   }
-  /** Rebuilds the annunciator row (only when the shown set changes). */
-  function renderWarnings(ids, n, max = shownMax) {
+  /** Rebuilds the annunciator band (only when the shown set or the layout changes) and measures it. */
+  function renderWarnings(ids, n) {
     shown.length = 0;
     for (let i = 0; i < n; i++) shown.push(ids[i]);
-    shownMax = max;
+    warnDirty = false;
     warnEl.replaceChildren(...shown.map((id) => h('div', { class: `sfui-ann ${WARNINGS[id].level}` }, WARNINGS[id].text)));
+    measureWarnBand();
+  }
+  /**
+   * Measures the rendered band (one forced layout per change of the warning set). When it needs more
+   * rows than the layout reserved (wide labels, four or more warnings), the mission pill and the
+   * toasts under it move down by the extra rows instead of being covered.
+   */
+  function measureWarnBand() {
+    const first = warnEl.firstElementChild;
+    if (!first || warnEl.style.display === 'none') {
+      warnBox.w = 0;
+      warnBox.h = 0;
+      warnBox.rows = 0;
+      setWarnExtra(0);
+      return;
+    }
+    warnBox.w = warnEl.offsetWidth;
+    warnBox.h = warnEl.offsetHeight;
+    const rowH = first.offsetHeight + ANN_GAP;
+    warnBox.rows = Math.max(1, Math.round((warnBox.h + ANN_GAP) / rowH));
+    const extra = layout?.stackUnderWarn ? Math.max(0, warnBox.rows - (layout.warn.rows ?? 1)) : 0;
+    setWarnExtra(extra * rowH);
+  }
+  function setWarnExtra(px) {
+    if (px === warnExtra) return;
+    warnExtra = px;
+    positionStack();
   }
 
   // --- events -------------------------------------------------------------------------------------------
@@ -661,14 +741,12 @@ export async function init(ctx) {
       rebuildModal();
       map.refreshText();
       touchUi?.refreshText();
-      if (fhint) {
-        buildHint();
-        relayout(true);
-      }
+      refreshHint();
       mhudCache.key = '';
       if (replay) badgeEl.textContent = t('hud.replay');
     } else if (key === 'units') {
       if (modal?.type === 'menu') menu.render();
+      refreshHint();
       mhudCache.key = '';
     } else if (key === 'showHud') {
       updateVisibility();
@@ -687,8 +765,12 @@ export async function init(ctx) {
     mission.onAircraftChanged();
     touchUi?.reset();
     if (modal?.type === 'crash') closeModal();
+    // a re-fly with another aircraft / spawn: the hint's Vr, gear line and ground/air variant follow
+    refreshHint();
     updateVisibility();
   });
+  // a mission owns the top of the screen (pill, toasts) and gives its own guidance
+  bus.on('mission:start', () => dismissHint());
   bus.on('sim:reset', () => {
     if (mission.active || mission.lastFailed) mission.requestRestart();
   });
@@ -853,9 +935,17 @@ export async function init(ctx) {
     get approach() {
       return approach;
     },
-    /** Active warning ids (all of them; the band shows the first `layout.warn.max`). */
+    /** Active warning ids, priority order (all of them are drawn; the band wraps when needed). */
     get warnings() {
       return [...warnActive];
+    },
+    /** The drawn annunciator band: { w, h, rows } (CSS px) and how far it pushes the stack down. */
+    get warnBand() {
+      return { ...warnBox, shown: shown.length, extra: warnExtra };
+    },
+    /** Mission pill fit level: 0 full label, 1 short label, 2 short label without the distance. */
+    get missionPillLevel() {
+      return mhudCache.level;
     },
     get layout() {
       return layout;
@@ -937,12 +1027,7 @@ export async function init(ctx) {
       if (fhint && !modal) {
         fhintLife -= rdt;
         if (s && !s.onGround && (s.altitudeAGL ?? 0) > 150) fhintLife = Math.min(fhintLife, 6);
-        if (fhintLife <= 0) {
-          const el = fhint;
-          fhint = null;
-          el.classList.add('out');
-          setTimeout(() => el.remove(), 700);
-        }
+        if (fhintLife <= 0) dismissHint();
       }
       touchUi?.update();
       // crash screen after a short delay (let the camera show what happened)

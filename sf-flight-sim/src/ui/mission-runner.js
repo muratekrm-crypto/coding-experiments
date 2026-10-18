@@ -29,7 +29,8 @@ export function createMissionRunner(ui) {
   let hits = 0;
   const prev = { x: 0, y: 0, z: 0 };
   // mission HUD record (reused every frame) + what its label was built for
-  const hudOut = { name: null, icon: null, label: '', time: 0, par: 0, timeLimit: 0, target: null, dist: null };
+  // label: 'Halka 3/5' / '28L pistine in'; short: '3/5' / '28L' (phones, when the label does not fit)
+  const hudOut = { name: null, icon: null, label: '', short: '', time: 0, par: 0, timeLimit: 0, target: null, dist: null };
   const hudTarget = { x: 0, y: 0, z: 0, radius: 30, heading: 0, kind: 'ring' };
   const hudLbl = { idx: -1, total: -1, lang: '', def: null };
   let havePrev = false;
@@ -91,12 +92,19 @@ export function createMissionRunner(ui) {
     if (course.rings.length) r3?.set(course.rings, states);
     else r3?.clear();
     ctx.bus.emit('mission:start', { id, name: d.name, rings: course.rings.length });
-    ui.toast(course.landing ? ui.t('mission.land') : ui.t('mission.go', { name: ui.loc(d.name) }), { kind: 'accent', duration: 4 });
+    // keyed: a restart replaces the previous mission's toast instead of stacking another one
+    ui.dismissToast?.('ring');
+    ui.toast(course.landing ? ui.t('mission.land') : ui.t('mission.go', { name: ui.loc(d.name) }), { kind: 'accent', duration: 4, key: 'mission' });
     return true;
   }
 
   function abort() {
-    if (def) ctx.bus.emit('mission:abort', { id: def.id });
+    if (def) {
+      ctx.bus.emit('mission:abort', { id: def.id });
+      // the aborted mission's start / touchdown / ring toasts go with it
+      ui.dismissToast?.('mission');
+      ui.dismissToast?.('ring');
+    }
     phase = 'idle';
     def = null;
     course = null;
@@ -195,7 +203,7 @@ export function createMissionRunner(ui) {
         if (airborneAfterTd > 4 && (s.altitudeAGL ?? 0) > 15) {
           touchdown = null;
           phase = 'running';
-          ui.toast(ui.t('mission.goAround'), { kind: 'warn' });
+          ui.toast(ui.t('mission.goAround'), { kind: 'warn', key: 'mission' });
         }
       } else airborneAfterTd = 0;
       if (phase === 'rollout' && ((s.onGround && (s.groundSpeed ?? 0) < 3) || tdTime > 35)) finishLanding();
@@ -222,7 +230,7 @@ export function createMissionRunner(ui) {
     phase = 'rollout';
     tdTime = 0;
     airborneAfterTd = 0;
-    ui.toast(ui.t('mission.touchdown'), { kind: 'accent', duration: 3 });
+    ui.toast(ui.t('mission.touchdown'), { kind: 'accent', duration: 3, key: 'mission' });
   }
 
   const api = {
@@ -297,6 +305,7 @@ export function createMissionRunner(ui) {
           hudLbl.lang = ui.lang();
           hudLbl.idx = -2;
           out.label = ui.t('mhud.land', { rwy: rwy.id });
+          out.short = rwy.id;
         }
       } else {
         const r = course.rings[idx];
@@ -315,6 +324,7 @@ export function createMissionRunner(ui) {
           hudLbl.idx = idx;
           hudLbl.total = course.rings.length;
           out.label = ui.t('mhud.ring', { n: Math.min(idx + 1, course.rings.length), total: course.rings.length });
+          out.short = `${Math.min(idx + 1, course.rings.length)}/${course.rings.length}`;
         }
       }
       out.name = def.name;

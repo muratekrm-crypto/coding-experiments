@@ -924,12 +924,13 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     const protAt = ap - alphaMargin + 0.5 * DEG;
     const prot = fbw || assistOn();
     if (prot && protAt > warnAt) warnAt = protAt;
-    // … but at the protection limit near the ground it warns when that no longer holds the
-    // aircraft up: below the 1 g stall speed (under 300 m), or below 60 m sinking faster than
-    // 3 m/s — a mush toward the ground at the AoA limit is an approaching stall, not the
-    // protection working (high up, full aft stick at the limit stays silent)
+    // … but near the ground it warns when the protection no longer holds the aircraft up: below
+    // the 1 g stall speed between 3 and 300 m (whatever limits the AoA: the protection or the
+    // landing attitude cap — the last metres are the hold-off, in ground effect), or at the AoA
+    // limit below 60 m sinking faster than 3 m/s — a mush toward the ground is an approaching
+    // stall, not the protection working (high up, full aft stick at the limit stays silent)
     const lowAgl = state.altitudeAGL;
-    const mush = prot && aoa > ap - alphaMargin - 0.5 * DEG && ((lowAgl < 300 && state.ias < state.stallSpeed) || (lowAgl < 60 && vel.y < -3));
+    const mush = prot && ((lowAgl > 3 && lowAgl < 300 && state.ias < state.stallSpeed) || (lowAgl < 60 && vel.y < -3 && aoa > ap - alphaMargin - 0.5 * DEG));
     state.stallWarning = airborne && !state.crashed && V > 5 && (aoa > warnAt || mush);
     const stallNow = airborne && !state.crashed && V > 5 && (sim.stall ? aoa > ap - 1 * DEG : aoa > ap);
     if (stallNow !== sim.stall) {

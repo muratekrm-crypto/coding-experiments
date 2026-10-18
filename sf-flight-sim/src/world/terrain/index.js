@@ -8,10 +8,10 @@
 // Texture units (the critical budget: 16 per fragment shader on D3D11 / Metal): the terrain program
 // binds 8 textures of its own — node list, height atlas, shading atlas, land-cover array, 3 imagery
 // rasters, detail array (shaders.js TERRAIN_SAMPLERS; material.js drops optional ones on smaller GPUs).
-// GPU memory (~135 MB with the BC1 imagery, ~210 MB without): imagery BC1 ~12 MB (bc1.js, compressed
-// in a worker when WEBGL_compressed_texture_s3tc_srgb exists), shading atlas RGBA8 + mips ~54 MB,
-// land-cover array RGBA4 + mips ~37 MB, height atlas R16F ~20 MB, contract heightTexture ~6 MB,
-// detail array ~6 MB.
+// GPU memory (~110 MB with texture compression, ~210 MB without): imagery BC1 ~12 MB (bc1.js; RGBA8
+// ~85 MB), shading atlas RGTC2 ~29 MB (rgtc.js; RGBA8 ~54 MB) — both encoded in workers where the GPU
+// has the formats — land-cover array RGBA4 + mips ~37 MB, height atlas R16F ~20 MB, contract
+// heightTexture ~6 MB, detail array ~6 MB.
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { createHeightField, conformCoast, WATER_LEVEL } from './heightfield.js';
@@ -23,6 +23,7 @@ import {
   createDataTexture,
   createArrayTexture,
   createTerrainUniforms,
+  createShadingRGTexture,
   setRaster,
   setLandcover,
 } from './material.js';
@@ -69,9 +70,12 @@ export async function init(ctx) {
   const anisotropy = Math.min(8, maxAniso);
   const imgAnisotropy = Math.min(16, maxAniso); // grazing runway views: keep the imagery crisp
   const maxTextureSize = ctx.renderer?.capabilities?.maxTextureSize ?? 4096;
-  // BC1 (sRGB S3TC) imagery where the GPU has it (every desktop); ?bc1=0 turns it off (A/B, tests)
-  const noBC1 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bc1') === '0';
-  const bc1 = !noBC1 && !!ctx.renderer?.extensions?.has?.('WEBGL_compressed_texture_s3tc_srgb');
+  // GPU texture compression where the GPU has it (every desktop GPU): BC1 (sRGB S3TC) imagery and an
+  // RGTC2 shading atlas, both encoded in workers. ?bc1=0 / ?rgtc=0 turn them off (A/B, tests).
+  const urlOff = (k) => typeof location !== 'undefined' && new URLSearchParams(location.search).get(k) === '0';
+  const hasExt = (name) => !!ctx.renderer?.extensions?.has?.(name);
+  const bc1 = !urlOff('bc1') && hasExt('WEBGL_compressed_texture_s3tc_srgb');
+  const rgtc = !urlOff('rgtc') && hasExt('EXT_texture_compression_rgtc');
 
   // ---- fetch everything in parallel -------------------------------------------------------
   const metaP = ctx.data.json('terrain.json');
@@ -116,7 +120,7 @@ export async function init(ctx) {
     timings.coast = { ms: Math.round(performance.now() - tc), lowered: r.lowered, lifted: r.lifted };
   }
   const prepP = runA
-    .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined, maxSize: maxTextureSize }, { transfer: false })
+    .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined, maxSize: maxTextureSize, rgtc }, { transfer: false })
     .catch((err) => {
       console.warn('[terrain] prepare in worker failed, running inline', err);
       return jobPrepare(grids, null, { maxSize: maxTextureSize });
@@ -210,7 +214,10 @@ export async function init(ctx) {
     // contract heightTexture straight from the atlas' BASE tile (no main-thread conversion)
     if (!heightTex) heightTex = halfHeightTexture(grids[baseIndex], extractTile(prep.heights, layout, baseIndex));
     const heightAtlas = releaseAfterUpload(createHeightAtlasTexture(prep.heights, layout));
-    const shadingAtlas = releaseAfterUpload(createDataTexture(prep.shading, layout.width, layout.height, 'terrain-shading-atlas', anisotropy));
+    // RGTC2 2-layer array from the worker (rgtc.js), or RGBA8 (no RGTC / main-thread fallback)
+    const shadingAtlas = prep.shadingRG
+      ? createShadingRGTexture(prep.shadingRG, 'terrain-shading-atlas', anisotropy)
+      : releaseAfterUpload(createDataTexture(prep.shading, layout.width, layout.height, 'terrain-shading-atlas', anisotropy));
     const detailTexture = releaseAfterUpload(createArrayTexture(details.data, details.size, details.size, details.depth, 'terrain-detail', { repeat: true, anisotropy }));
     owned.push(heightAtlas, shadingAtlas, detailTexture);
     const uniforms = createTerrainUniforms({
@@ -221,6 +228,7 @@ export async function init(ctx) {
       nodeTexture: null,
       detailTexture,
       root: { x: LOD_DEFAULTS.rootX, z: LOD_DEFAULTS.rootZ },
+      shadingSize: prep.shadingRG ? { width: prep.shadingRG.width, height: prep.shadingRG.height } : undefined,
     });
     canopyShadowTable = details.canopyShadowMean ?? null;
     uniforms.uImgGain.value = Math.PI / (PHOTO_REFERENCE.exposure * PHOTO_REFERENCE.irradiance);

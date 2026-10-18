@@ -20,7 +20,7 @@
 // All per-frame work is allocation-free (inputs come through the `clock` / player objects).
 import { KT, FT, NM, latLonToLocal } from '../core/geo.js';
 import { hash3, pick } from './rng.js';
-import { PERF, DT, FLAG, STRIDE, F, PHASES, PHASE_CODE, GO_AROUND_AT, buildArrival, buildDeparture, buildGoAround, buildLoop, sampleTemplateAt, rolloutBrake } from './flightpaths.js';
+import { PERF, DT, FLAG, STRIDE, F, PHASES, PHASE_CODE, GO_AROUND_AT, buildArrival, buildDeparture, buildGoAround, buildLoop, sampleTemplateAt, createSample, rolloutBrake } from './flightpaths.js';
 import { runwayIntersection } from './airfield.js';
 
 /** Fictional airlines (names, callsigns and liveries are invented). style: livery layout 0..3. */
@@ -767,7 +767,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     stats[why]++;
   }
 
-  const probe = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5 };
+  const probe = createSample(); // the shape index.js samples into too (monomorphic sampler stores)
   /** holdLimit() result (a float returned from a call that is not inlined would be boxed). */
   const lim = { t: 0.5 };
 

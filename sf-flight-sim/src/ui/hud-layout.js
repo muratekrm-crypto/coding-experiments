@@ -29,10 +29,18 @@ const TOUCH_M = 14;
 /** FPS counter box (CSS px, conservative). */
 export const FPS_W = 64;
 export const FPS_H = 22;
-/** One annunciator (CSS px, the widest label "BANK ANGLE" at phone size) and the band height. */
-export const ANN_W = 124;
+/**
+ * Typical annunciator width (CSS px) for the layout: the common labels (PULL UP, STALL, GEAR,
+ * TERRAIN) sit at the CSS min-width — 104 px with the phone stylesheet (≤ 560 px wide), about 120 px
+ * on larger screens. Wider ones (OVERSPEED, SINK RATE, BANK ANGLE: up to ~140 / ~165 px) can wrap
+ * the band to another row; the UI then measures the band and moves the stack under it down.
+ */
+export const ANN_W = 104;
+export const ANN_W_DESK = 120;
 export const ANN_GAP = 6;
 export const ANN_H = 30;
+/** Annunciator width the layout plans with at viewport width W (phone CSS at ≤ 560 px). */
+export const annWidthFor = (W) => (W <= 560 ? ANN_W : ANN_W_DESK);
 /** Vertical budget of the mission pill + one toast used for collision checks of the stack. */
 export const STACK_H = 80;
 const STACK_MAX_W = 520;
@@ -107,9 +115,12 @@ export function freeSpan(y0, y1, cx, obstacles, W, m, need = 0, gap = 8) {
   return { x: Math.round((lo + hi) / 2), maxW: Math.floor(hi - lo) };
 }
 
-/** How many annunciators fit side by side in maxW (1..3). */
-export const annunciatorsFor = (maxW) => clamp(Math.floor((maxW + ANN_GAP) / (ANN_W + ANN_GAP)), 1, 3);
-const ANN2 = 2 * ANN_W + ANN_GAP;
+/** How many annunciators of width annW fit side by side in maxW (at least 1). */
+export const annunciatorsFor = (maxW, annW = ANN_W) => Math.max(1, Math.floor((maxW + ANN_GAP) / (annW + ANN_GAP)));
+/** Rows the layout reserves so that three typical annunciators show without moving anything. */
+export const annunciatorRows = (perRow) => (perRow >= 3 ? 1 : 2);
+/** Height of `rows` annunciator rows (CSS px). */
+export const annBandH = (rows) => rows * ANN_H + (rows - 1) * ANN_GAP;
 
 /**
  * How many toast rows fit in the stack column (from y0 down to the first obstacle under it): 1..3.
@@ -134,7 +145,8 @@ function toastRows(stack, obstacles, H, m) {
  * @returns {{mode:'full'|'top'|'corner'|'strip', scale:number,
  *   pfd:null|{x,y,w,h,scale}, engine:null|{x,y,w,h,scale}, strip:null|{x,y,w,h,scale,rows},
  *   pill:null|{x,y,w,h}, pillReserved:boolean, map:{x,y,w,h},
- *   warn:{x,y,dir:'up'|'down',maxW:number,max:number}, stack:{x,y,maxW}, topY:number,
+ *   warn:{x,y,dir:'up'|'down',maxW:number,annW:number,perRow:number,rows:number,max:number},
+ *   stack:{x,y,maxW,toasts,toastsWithPill}, stackUnderWarn:boolean, topY:number,
  *   fps:{x,y,w,h}, buttons:null|{pause,map}, controls:null|object}}
  */
 export function computeHudLayout({ width, height, cockpit = false, touch = false, safeTop, safe }) {
@@ -155,6 +167,8 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     map: null,
     warn: null,
     stack: null,
+    /** true when the stack sits right under the annunciator band (a wrapped band pushes it down) */
+    stackUnderWarn: false,
     topY: m + S.t,
     fps: rect(12 + S.l, 10 + S.t, FPS_W, FPS_H),
     buttons: null,
@@ -166,14 +180,25 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   const btnRowW = 2 * TOUCH_BTN + TOUCH_GAP;
   const top0 = m + S.t;
 
-  /** Annunciator band, then the mission/toast stack under it, avoiding `obstacles`. */
+  const annW = annWidthFor(W);
+  /**
+   * Annunciator band, then the mission/toast stack under it, avoiding `obstacles`. The band reserves
+   * one row when three typical annunciators fit side by side, else two (narrow bands beside the map):
+   * every active warning shows (QA: the band used to drop all but the first one or two).
+   */
   const bands = (warnY, obstacles, cx = W / 2) => {
-    const ws = freeSpan(warnY, warnY + ANN_H, cx, obstacles, W, m, ANN2);
-    L.warn = { x: ws.x, y: Math.round(warnY), dir: 'down', maxW: ws.maxW, max: annunciatorsFor(ws.maxW) };
-    const sy = warnY + ANN_H + 6;
+    let ws = freeSpan(warnY, warnY + ANN_H, cx, obstacles, W, m, 2 * annW + ANN_GAP);
+    let rows = annunciatorRows(annunciatorsFor(ws.maxW, annW));
+    // the second row must be clear of the obstacles as well
+    if (rows > 1) ws = freeSpan(warnY, warnY + annBandH(rows), cx, obstacles, W, m, 2 * annW + ANN_GAP);
+    const perRow = annunciatorsFor(ws.maxW, annW);
+    rows = annunciatorRows(perRow);
+    L.warn = { x: ws.x, y: Math.round(warnY), dir: 'down', maxW: ws.maxW, annW, perRow, rows, max: perRow * rows };
+    const sy = warnY + annBandH(rows) + 6;
     const ss = freeSpan(sy, sy + STACK_H, cx, obstacles, W, m, 240);
     L.stack = { x: ss.x, y: Math.round(sy), maxW: Math.min(STACK_MAX_W, ss.maxW) };
     toastRows(L.stack, obstacles, H, m);
+    L.stackUnderWarn = true;
     L.topY = L.stack.y;
   };
 
@@ -248,11 +273,12 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
     } else {
       L.map = rect(m + S.l, top0 + 34, ms, ms);
     }
-    // annunciators under the PFD (kept on screen); the approach pill pushes them down when shown
-    const wmax = 3 * ANN_W + 2 * ANN_GAP;
+    // annunciators under the PFD (kept on screen); the approach pill pushes them down when shown.
+    // Three typical ones fit in a row; wider labels wrap into a second row (nothing sits under it).
+    const wmax = 3 * annW + 2 * ANN_GAP;
     const wx = Math.min(L.pfd.x + L.pfd.w / 2, W - m - S.r - wmax / 2);
-    L.warn = { x: Math.round(wx), y: bottomOf(L.pfd) + 8, dir: 'down', maxW: wmax, max: 3 };
-    const warnBand = rect(wx - wmax / 2, L.warn.y, wmax, ANN_H + PILL_H * s + 8);
+    L.warn = { x: Math.round(wx), y: bottomOf(L.pfd) + 8, dir: 'down', maxW: wmax, annW, perRow: 3, rows: 2, max: 6 };
+    const warnBand = rect(wx - wmax / 2, L.warn.y, wmax, annBandH(2) + PILL_H * s + 8);
     const ss = freeSpan(top0, top0 + STACK_H, W / 2, [L.pfd, L.map, L.fps, L.buttons?.map, L.buttons?.pause, warnBand], W, m, 240);
     L.stack = { x: ss.x, y: top0, maxW: Math.min(STACK_MAX_W, ss.maxW) };
     toastRows(L.stack, [L.pfd, L.map, L.fps, L.buttons?.map, L.buttons?.pause, warnBand, ...ctlRects], H, m);
@@ -328,8 +354,12 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   L.engine = rect(m, H - ENG_H * s - m, ENG_W * s, ENG_H * s, s);
   const ms = Math.round(MAP_SMALL * s);
   L.map = rect(W - ms - m, H - ms - m, ms, ms);
-  L.warn = { x: Math.round(W / 2), y: L.pfd.y - 8, dir: 'up', maxW: Math.round(W * 0.92), max: 3 };
-  L.stack = { x: Math.round(W / 2), y: top0, maxW: Math.min(STACK_MAX_W, Math.round(W * 0.92)), toasts: 3, toastsWithPill: 3 };
+  const wmaxD = Math.round(W * 0.92);
+  const perRowD = annunciatorsFor(wmaxD, annW);
+  L.warn = { x: Math.round(W / 2), y: L.pfd.y - 8, dir: 'up', maxW: wmaxD, annW, perRow: perRowD, rows: 1, max: perRowD };
+  // the stack column stays clear of the FPS counter on narrow desktop windows
+  const ds = freeSpan(top0, top0 + STACK_H, W / 2, [L.fps], W, m, 240);
+  L.stack = { x: ds.x, y: top0, maxW: Math.min(STACK_MAX_W, ds.maxW), toasts: 3, toastsWithPill: 3 };
   L.topY = top0;
   return L;
 }
@@ -400,11 +430,13 @@ export function hudCoverage(L, width, height) {
 
 /**
  * Screen rectangles of every HUD element for overlap checks (tests, sandbox): panels, pill, map,
- * FPS, touch buttons, the annunciator band (as wide as the annunciators that can show), the mission
- * pill at the top of the stack and the touch controls.
+ * FPS, touch buttons, the annunciator band (its reserved rows, as wide as the annunciators that fit),
+ * the mission pill at the top of the stack and the touch controls.
+ * The mission pill is taken as wide as its whole slot (`stack.maxW`, its CSS max-width — the UI
+ * shortens its label / drops the distance until it fits) unless `missionPillW` gives a real width.
  * @returns {{name:string, x:number, y:number, w:number, h:number}[]}
  */
-export function layoutRects(L, { missionPillW = 240 } = {}) {
+export function layoutRects(L, { missionPillW = Infinity } = {}) {
   const out = [];
   const add = (name, r) => r && out.push({ name, x: r.x, y: r.y, w: r.w, h: r.h });
   add('pfd', L.pfd);
@@ -416,8 +448,9 @@ export function layoutRects(L, { missionPillW = 240 } = {}) {
   add('btnPause', L.buttons?.pause);
   add('btnMap', L.buttons?.map);
   if (L.warn && L.warn.dir === 'down') {
-    const w = Math.min(L.warn.maxW, L.warn.max * (ANN_W + ANN_GAP) - ANN_GAP);
-    add('warn', { x: L.warn.x - w / 2, y: L.warn.y, w, h: ANN_H });
+    const aw = L.warn.annW ?? ANN_W;
+    const w = Math.min(L.warn.maxW, (L.warn.perRow ?? 3) * (aw + ANN_GAP) - ANN_GAP);
+    add('warn', { x: L.warn.x - w / 2, y: L.warn.y, w, h: annBandH(L.warn.rows ?? 1) });
   }
   if (L.stack) {
     const w = Math.min(L.stack.maxW, missionPillW);

@@ -112,6 +112,14 @@ try {
   await frames(page, 2);
   check('crash screen shown with localized reason', (await state(page)).modal === 'crash' && (await page.textContent('.sfui-crash .reason')) === 'Collided with Salesforce Tower');
   check('crash stats show the flight time', (await page.textContent('.sfui-crash .sfui-stats')).includes('5:12'));
+  // Turkish: the airport obstacles get Turkish nouns (QA: 'Approach light pier ile çarpıştınız')
+  const trCrash = await page.evaluate(async () => {
+    window.__ctx.settings.set('lang', 'tr');
+    window.__ui.showCrash({ reason: 'Collided with Approach light pier', state: { impactSpeed: 70, impactVs: -4 }, flightTime: 64 });
+    await window.__frame(2);
+    return document.querySelector('.sfui-crash .reason')?.textContent;
+  });
+  check('Turkish crash screen names an airport obstacle in Turkish', trCrash === 'Bir yaklaşma ışığı platformu ile çarpıştınız', trCrash);
   await page.close();
 
   // ---------------------------------------------------------------- touch controls
@@ -136,24 +144,32 @@ try {
   check('touch pause button pauses', (await state(page)).modal === 'pause');
   // language switch mid-flight re-labels the touch controls and the map buttons
   await page.evaluate(() => window.__ctx.settings.set('lang', 'en'));
-  const labels = await page.evaluate(() => ({ fd: document.querySelector('.sfui-tbtn:nth-of-type(2) span')?.textContent, pause: !!document.querySelector('.sfui-tbtn[aria-label="Pause"]'), flaps: !!document.querySelector('.sfui-tbtn[aria-label="Flaps down"]'), ctr: document.querySelector('.sfui-map-btn.ctr')?.getAttribute('aria-label') }));
-  check('language switch re-labels touch controls + map buttons', labels.pause && labels.flaps && labels.ctr === 'Recentre on the aircraft', JSON.stringify(labels));
+  const labels = await page.evaluate(() => ({ fd: document.querySelector('.sfui-tbtn:nth-of-type(2) span')?.textContent, pause: !!document.querySelector('.sfui-tbtn[aria-label="Pause"]'), flaps: !!document.querySelector('.sfui-tbtn[aria-label="Flaps down"]'), ctr: document.querySelector('.sfui-map-btn.ctr')?.getAttribute('aria-label'), map: document.querySelector('.sfui-map')?.getAttribute('aria-label') }));
+  check('language switch re-labels touch controls + map buttons + the map itself', labels.pause && labels.flaps && labels.ctr === 'Recentre on the aircraft' && labels.map === 'Moving map', JSON.stringify(labels));
   await page.close();
 
   // ---------------------------------------------------------------- phone layout: nothing overlaps
-  for (const [vw, vh, cockpit] of [
+  // (+ every active warning is drawn; '4w' adds a 4th one: BANK ANGLE, which wraps the band)
+  for (const [vw, vh, cockpit, four] of [
     [360, 740, false],
+    [360, 640, false],
+    [360, 640, true],
+    [375, 667, false],
+    [375, 667, true],
     [390, 844, false],
     [390, 844, true],
     [844, 390, false],
     [844, 390, true],
+    [360, 640, false, true],
+    [360, 640, true, true],
   ]) {
     page = await open('scene=busy&touch=1', { width: vw, height: vh }, { hasTouch: true, isMobile: true });
-    const r = await page.evaluate(async (ck) => {
+    const r = await page.evaluate(async ([ck, fourth]) => {
       if (ck) {
         window.__ctx.cameraMode = 'cockpit';
         window.__ctx.bus.emit('camera:mode', { mode: 'cockpit' });
       }
+      if (fourth) window.__ctx.aircraft.state.roll = 50;
       await window.__frame(3);
       const box = (el, name) => {
         const b = el.getBoundingClientRect();
@@ -180,11 +196,110 @@ try {
           if (a.x < b.x + b.w - 1 && a.x + a.w > b.x + 1 && a.y < b.y + b.h - 1 && a.y + a.h > b.y + 1) hits.push(`${a.name}×${b.name}`);
         }
       }
-      return { n: R.length, hits, warn: window.__ui.warnings.length, approach: window.__ui.approach?.key };
-    }, cockpit);
-    check(`${vw}x${vh} ${cockpit ? 'cockpit' : 'chase'}: approach + 3 warnings + mission + toasts, no overlaps`, r.hits.length === 0 && r.warn === 3 && r.approach === 'SFO:28L', `${r.n} boxes ${r.hits.join(' ')}`);
+      // the mission pill's text stays inside the pill and the pill inside the screen
+      const m = document.querySelector('.sfui-mhud');
+      const mb = m.getBoundingClientRect();
+      for (const c of m.children) {
+        if (getComputedStyle(c).display === 'none') continue;
+        const cb = c.getBoundingClientRect();
+        if (cb.right > mb.right + 0.5 || cb.left < mb.left - 0.5) hits.push(`mission text ${c.className} outside the pill`);
+      }
+      if (m.scrollWidth > m.clientWidth + 1) hits.push(`mission pill overflows ${m.scrollWidth}>${m.clientWidth}`);
+      return { n: R.length, hits, warn: window.__ui.warnings.length, drawn: document.querySelectorAll('.sfui-ann').length, approach: window.__ui.approach?.key };
+    }, [cockpit, !!four]);
+    const want = four ? 4 : 3;
+    check(`${vw}x${vh} ${cockpit ? 'cockpit' : 'chase'}: approach + ${want} warnings (all drawn) + mission + toasts, no overlaps`, r.hits.length === 0 && r.warn === want && r.drawn === want && r.approach === 'SFO:28L', `${r.n} boxes, ${r.drawn}/${r.warn} warnings ${r.hits.join(' ')}`);
     await page.close();
   }
+
+  // ---------------------------------------------------------------- phone mission pill fits its slot
+  // QA: the compact pill (label + timer + distance) ran 5–41 px off 360–390 px screens beside the map
+  for (const [vw, vh] of [
+    [360, 640],
+    [375, 667],
+    [360, 740],
+    [390, 844],
+  ]) {
+    for (const cockpit of [false, true]) {
+      for (const scene of ['landing', 'mission&mission=golden-gate', 'mission&mission=downtown']) {
+        page = await open(`scene=${scene}&touch=1`, { width: vw, height: vh }, { hasTouch: true, isMobile: true });
+        const r = await page.evaluate(async (ck) => {
+          if (ck) {
+            window.__ctx.cameraMode = 'cockpit';
+            window.__ctx.bus.emit('camera:mode', { mode: 'cockpit' });
+          }
+          await window.__frame(3);
+          const m = document.querySelector('.sfui-mhud');
+          const mb = m.getBoundingClientRect();
+          const prog = m.querySelector('.prog');
+          const out = [];
+          for (const c of m.children) {
+            if (getComputedStyle(c).display === 'none') continue;
+            const cb = c.getBoundingClientRect();
+            if (cb.right > Math.min(mb.right, innerWidth) + 0.5 || cb.left < Math.max(mb.left, 0) - 0.5) out.push(`${c.className}`);
+          }
+          return {
+            ok: m.scrollWidth <= m.clientWidth + 1 && prog.scrollWidth <= prog.clientWidth + 1 && mb.left >= 0 && mb.right <= innerWidth && out.length === 0,
+            info: `${prog.textContent} | lvl ${window.__ui.missionPillLevel} | ${Math.round(mb.left)}–${Math.round(mb.right)} of ${innerWidth} | sw ${m.scrollWidth} cw ${m.clientWidth}${out.length ? ` | outside: ${out.join(',')}` : ''}`,
+            dist: getComputedStyle(m.querySelector('.dist')).display !== 'none',
+          };
+        }, cockpit);
+        check(`${vw}x${vh} ${cockpit ? 'cockpit' : 'chase'} ${scene.split('&').pop()}: mission pill text fits inside the pill and the screen`, r.ok, r.info);
+        await page.close();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- mission toasts are keyed
+  page = await open('scene=flight&lang=en');
+  const mt = await page.evaluate(async () => {
+    const ui = window.__ui;
+    ui.startMission('golden-gate');
+    await window.__frame(1);
+    ui.mission.restart(); // Backspace / "restart mission" within the start toast's 4 s
+    await window.__frame(1);
+    ui.startMission('landing-28l');
+    await window.__frame(1);
+    const live = () => [...document.querySelectorAll('.sfui-toast:not(.out)')].map((t) => t.textContent);
+    const afterStarts = live();
+    ui.mission.abort(); // e.g. 'keep flying' / back to the menu
+    await window.__frame(1);
+    return { afterStarts, afterAbort: live() };
+  });
+  check('restarting missions replaces the start toast (no stacking)', mt.afterStarts.length === 1 && /28L/.test(mt.afterStarts[0]), JSON.stringify(mt.afterStarts));
+  check('aborting a mission removes its toast', mt.afterAbort.length === 0, JSON.stringify(mt.afterAbort));
+  await page.close();
+
+  // ---------------------------------------------------------------- first-flight hint follows re-flies
+  page = await open('scene=menu&lang=en');
+  const fh = await page.evaluate(async () => {
+    const ui = window.__ui;
+    const ctx = window.__ctx;
+    const text = () => document.querySelector('.sfui-fhint:not(.out)')?.textContent ?? null;
+    ui.fly({ aircraftId: 'c172', spawnId: 'sfo-28r' });
+    await window.__frame(2);
+    const c172 = text();
+    ui.fly({ aircraftId: 'b737', spawnId: 'sfo-28r' });
+    await window.__frame(2);
+    const b737 = text();
+    ctx.settings.set('units', 'metric');
+    await window.__frame(2);
+    const metric = text();
+    ui.fly({ aircraftId: 'b737', spawnId: 'final-28l' });
+    await window.__frame(2);
+    const air = text();
+    ui.startMission('golden-gate');
+    await window.__frame(2);
+    const mission = text();
+    ctx.settings.set('units', 'imperial');
+    return { c172, b737, metric, air, mission };
+  });
+  check('first-flight hint names the C172 rotation speed', /55 kt/.test(fh.c172 ?? ''), fh.c172);
+  check('…re-flying in the 737 rebuilds it (150 kt, gear line)', /150 kt/.test(fh.b737 ?? '') && /gear/i.test(fh.b737 ?? ''), fh.b737);
+  check('…metric units rebuild it in km/h', /278 km\/h/.test(fh.metric ?? ''), fh.metric);
+  check('…an airborne spawn switches to the in-air hints', /airborne/i.test(fh.air ?? ''), fh.air);
+  check('…and a mission start removes it', fh.mission === null, String(fh.mission));
+  await page.close();
 
   // ---------------------------------------------------------------- mission pointer stays clear of the HUD
   for (const [vw, vh, touch, turn] of [

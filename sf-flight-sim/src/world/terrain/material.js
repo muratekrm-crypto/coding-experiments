@@ -70,7 +70,8 @@ export function createArrayTexture(data, width, height, depth, name, { repeat = 
  * Shared uniforms of the terrain materials.
  * @param {{grids:object[], layout:{width:number,height:number,tiles:{x:number,y:number}[]},
  *          heightTexture:THREE.Texture, shadingTexture:THREE.Texture, nodeTexture:THREE.Texture,
- *          detailTexture:THREE.Texture, root:{x:number,z:number}}} o
+ *          detailTexture:THREE.Texture, root:{x:number,z:number},
+ *          shadingSize?:{width:number,height:number}}} o  shadingSize: of a padded shading texture
  */
 export function createTerrainUniforms(o) {
   const L = o.layout;
@@ -80,7 +81,8 @@ export function createTerrainUniforms(o) {
     uRoot: { value: new THREE.Vector2(o.root.x, o.root.z) },
     tH: { value: o.heightTexture },
     tN: { value: o.shadingTexture },
-    uAtlasInv: { value: new THREE.Vector2(1 / L.width, 1 / L.height) },
+    // 1 / shading texture size: the atlas layout's, or the padded RGTC2 array's (same texel coordinates)
+    uAtlasInv: { value: new THREE.Vector2(1 / (o.shadingSize?.width ?? L.width), 1 / (o.shadingSize?.height ?? L.height)) },
     tImgHi: { value: null },
     tImgBase: { value: null },
     tImgFar: { value: null },
@@ -215,7 +217,9 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
       if (plan.fits) console.info(`[terrain] ${maxUnits} texture units: compiled without ${plan.defines.join(', ')} (${plan.units} used)`);
       else console.warn(`[terrain] needs ${plan.units} texture units, this GPU has ${maxUnits}`);
     }
-    const defs = plan.defines.map((d) => `#define ${d}`).join('\n');
+    const defines = [...plan.defines];
+    if (shadingIsArray(uniforms)) defines.push('TERRAIN_SHADING_RG'); // RGTC2 shading atlas (rgtc.js)
+    const defs = defines.map((d) => `#define ${d}`).join('\n');
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uNodeOffset = offset;
     shader.vertexShader = shader.vertexShader
@@ -244,6 +248,34 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
   };
   // the variant follows from parameters already in three's program key (fog, envMap, shadows) and
   // the renderer's fixed unit count
-  mat.customProgramCacheKey = () => `sfsim-terrain-${nGrids}`;
+  mat.customProgramCacheKey = () => `sfsim-terrain-${nGrids}${shadingIsArray(uniforms) ? '-rg' : ''}`;
   return mat;
+}
+
+/** True when the shading atlas is the 2-layer RGTC2 array (rgtc.js) rather than an RGBA8 2D texture. */
+function shadingIsArray(uniforms) {
+  const t = uniforms?.tN?.value;
+  return !!(t?.isCompressedArrayTexture || t?.isDataArrayTexture);
+}
+
+/**
+ * The RGTC2 shading atlas (rgtc.js compressShadingRGTC result): a mip-mapped 2-layer compressed array
+ * texture (layer 0 = normal.xz, layer 1 = fine / coarse cavity). The block data is dropped once uploaded.
+ */
+export function createShadingRGTexture(res, name, anisotropy = 4) {
+  const t = new THREE.CompressedArrayTexture(res.mipmaps, res.width, res.height, res.depth, THREE.RED_GREEN_RGTC2_Format, THREE.UnsignedByteType);
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.anisotropy = anisotropy;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.colorSpace = THREE.NoColorSpace;
+  t.name = name;
+  t.userData.bytes = res.mipmaps.reduce((a, m) => a + m.data.byteLength, 0);
+  t.onUpdate = () => {
+    t.onUpdate = null;
+    t.mipmaps = t.mipmaps.map((m) => ({ width: m.width, height: m.height, data: null }));
+  };
+  t.needsUpdate = true;
+  return t;
 }
