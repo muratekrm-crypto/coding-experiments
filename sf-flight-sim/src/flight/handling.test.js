@@ -401,6 +401,8 @@ function flareRun(id, { flareH, holdS = 0, idle = true, idleLatch = false, relea
   let warned = false;
   let scraped = false;
   let minIas = Infinity;
+  let minG = Infinity;
+  let minPitch = Infinity;
   const handOff = release ?? flareH;
   let o = null;
   for (let i = 0; i < 60 * seconds; i++) {
@@ -429,6 +431,8 @@ function flareRun(id, { flareH, holdS = 0, idle = true, idleLatch = false, relea
       if (!td) {
         maxAgl = Math.max(maxAgl, st.altitudeAGL);
         minIas = Math.min(minIas, st.ias);
+        if (!st.onGround) minG = Math.min(minG, st.gForce);
+        minPitch = Math.min(minPitch, st.pitch);
         if (st.stallWarning) warned = true;
       }
     }
@@ -447,7 +451,7 @@ function flareRun(id, { flareH, holdS = 0, idle = true, idleLatch = false, relea
     if (st.crashed || (td && !after && t - tTd >= post)) break;
     if (td && after && st.onGround && st.groundSpeed < 15) break;
   }
-  return { st, td, maxAgl, reLift, warned, scraped, minIas, h };
+  return { st, td, maxAgl, reLift, warned, scraped, minIas, minG, minPitch, h };
 }
 
 describe('landing flare law (assist): stabilised 3° approach, keyboard flare matrix', () => {
@@ -573,24 +577,26 @@ describe('landing flare law (assist): stabilised 3° approach, keyboard flare ma
     }
   });
 
-  it('flares started high (flareHeight + 10 / + 14 m), idle from the flare on (also through a balloon), calm to 20 kt, S held 2–5 s: no crash, no tail scrape, softer than 0.65 × the gear limit', () => {
+  it('flares started high (flareHeight + 10 / + 14 m), idle from the flare on (also through a balloon), calm to 20 kt, S held 1–5 s: no crash, no tail scrape, softer than 0.65 × the gear limit, never pushed below 0.55 g or 9° nose-down', () => {
     // at idle an early flare bleeds the speed the real flare needs: the energy floor keeps the
     // descent going (steeper through the band), the low-speed protection lowers the AoA after a
     // balloon (a mush at the AoA limit never brings the speed back), the flare profile keeps the
-    // touchdown soft
+    // touchdown soft — and the envelope's push is firm, never a bunt (no less than ≈ 0.6 g)
     for (const id of IDS) {
       const cfg = AIRCRAFT[id];
       const zone = cfg.assist.flareHeight;
-      for (const wind of [{ speedKt: 0, fromDeg: 0 }, { speedKt: 15, fromDeg: 300 }, { speedKt: 20, fromDeg: 280 }]) {
+      for (const wind of [{ speedKt: 0, fromDeg: 0 }, { speedKt: 8, fromDeg: 280 }, { speedKt: 15, fromDeg: 300 }, { speedKt: 20, fromDeg: 280 }]) {
         for (const off of [10, 14]) {
-          for (const holdS of [2, 3, 5]) {
+          for (const holdS of [1, 2, 3, 5]) {
             const flareH = zone + off;
-            const { st, td, scraped } = flareRun(id, { flareH, holdS, wind, idleLatch: true, post: 2, seconds: 200 });
+            const { st, td, scraped, minG, minPitch } = flareRun(id, { flareH, holdS, wind, idleLatch: true, post: 2, seconds: 200 });
             const label = `${id} S ${holdS} s from ${flareH} m, idle, wind ${wind.speedKt} kt from ${wind.fromDeg}°`;
             expect(st.crashed, `${label}: ${st.crashReason}`).toBe(false);
             expect(td, label).not.toBeNull();
             expect(scraped, `${label}: tail scrape`).toBe(false);
             expect(td.verticalSpeed, `${label}: ${(td.verticalSpeed / FPM).toFixed(0)} fpm`).toBeGreaterThan(-0.65 * cfg.gear.maxSinkRate);
+            expect(minG, `${label}: ${minG.toFixed(2)} g`).toBeGreaterThan(0.55);
+            expect(minPitch, `${label}: pitch ${minPitch.toFixed(1)}°`).toBeGreaterThan(-9);
           }
         }
       }

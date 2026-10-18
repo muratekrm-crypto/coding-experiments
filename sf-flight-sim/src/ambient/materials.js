@@ -289,6 +289,7 @@ export function applyLightScale(uniform, ctx) {
   const cam = ctx.camera;
   const h = ctx.renderer.domElement.height || 540;
   const v = h / (2 * Math.tan((cam.fov * Math.PI) / 360));
-  // write only on change: `value` is a tagged field, every store of a new double boxes it
-  if (uniform.value !== v) uniform.value = v;
+  // write only on a visible change (> 0.3 %): `value` is a tagged field, so every store of a new
+  // double is a fresh heap number — and the camera director eases the FOV a little every frame
+  if (Math.abs(uniform.value - v) > v * 0.003) uniform.value = v;
 }

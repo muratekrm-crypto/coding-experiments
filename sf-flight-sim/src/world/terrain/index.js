@@ -95,6 +95,46 @@ export async function init(ctx) {
   timings.fetch = Math.round(performance.now() - t0);
   const farMetaP = meta.far?.file ? fetchFarImagery(ctx, meta.far) : Promise.resolve(null);
 
+  // BC1 compression of the imagery starts as soon as its bytes are here, in its own worker, in
+  // parallel with the decode / land-cover / atlas work (buildGpu() applies the results)
+  const rasterRunners = new Set(); // BC1 compression workers in flight
+  /** [slot, entry] pairs -> [{slot, entry, compressed: Promise<result | null>}] (one worker per batch). */
+  const compressBatch = (list) => {
+    const runner = bc1 && list.some(([, e]) => e?.bytes) ? createJobRunner() : null;
+    if (runner) rasterRunners.add(runner);
+    const jobs = list.map(([slot, entry]) => {
+      const t = performance.now();
+      const compressed =
+        runner && entry?.bytes
+          ? runner.run('bc1', { bytes: entry.bytes, type: mimeOf(entry.file) }, { transfer: false }).then(
+              (res) => ((timings[`bc1${slot}`] = Math.round(performance.now() - t)), res),
+              (err) => {
+                // no image decoding in workers (older browsers): the RGBA8 texture stays
+                console.info(`[terrain] ${entry.file}: BC1 compression unavailable (${err?.message ?? err}), keeping RGBA8`);
+                return null;
+              },
+            )
+          : Promise.resolve(null);
+      const job = { slot, entry, compressed, result: null };
+      compressed.then((res) => (job.result = res));
+      return job;
+    });
+    Promise.all(jobs.map((j) => j.compressed)).finally(() => {
+      runner?.terminate();
+      rasterRunners.delete(runner);
+    });
+    return jobs;
+  };
+  // the base raster first: it covers the most ground (the far ring last)
+  const imageryJobsP = Promise.all([imageryP, farMetaP]).then(([im, far]) => ({
+    im,
+    jobs: compressBatch([
+      ['ImgBase', im?.base],
+      ['ImgHi', im?.hi],
+      ['ImgFar', far],
+    ]),
+  }));
+
   // ---- decode (worker A) || land cover + detail (worker B) ---------------------------------
   emit('Terrain: decoding…', 0.55);
   const runA = createJobRunner();
@@ -171,7 +211,6 @@ export async function init(ctx) {
   let disposed = false;
   const owned = [];
   const imgTextures = {};
-  const rasterRunners = new Set(); // BC1 compression workers in flight
   let lcTexture = null;
   let offSettings = null;
 
@@ -314,61 +353,39 @@ export async function init(ctx) {
       }
     };
     /**
-     * @param {object} runner the worker job runner that compresses (one per batch: its jobs run one
-     *   after the other, a single background core)
+     * Shows one raster: the RGBA8 texture first (unless the BC1 result is awaited anyway: manual /
+     * test mode), then the BC1 one when its worker job delivers.
+     * @param {{slot:string, entry:object, compressed:Promise<object|null>, result:object|null}} job
+     *   result: the compressed raster once its job has delivered
      * @returns {{quick: Promise<void>, done: Promise<boolean>}}
      */
-    const applyRaster = (slot, entry, runner) => {
+    const applyRaster = ({ slot, entry, compressed, result }) => {
       if (!entry?.bytes) return { quick: Promise.resolve(), done: Promise.resolve(false) };
-      const quick = !bc1 || !ctx.manual ? toBitmap(slot, entry) : Promise.resolve();
-      if (!bc1) return { quick, done: quick.then(() => !!imgTextures[slot]) };
+      // (no RGBA8 stand-in when the BC1 texture is already there)
+      const quick = (!bc1 || !ctx.manual) && !result ? toBitmap(slot, entry) : Promise.resolve();
       const done = (async () => {
-        const tc = performance.now();
-        try {
-          const res = await runner.run('bc1', { bytes: entry.bytes, type: mimeOf(entry.file) }, { transfer: false });
-          await quick; // never let the RGBA8 texture replace the compressed one
-          if (disposed) return false;
-          setTexture(slot, compressedTexture(res, `terrain-${slot}`, imgAnisotropy), entry.bounds, [res.srcWidth / res.width, res.srcHeight / res.height]);
-          timings[`bc1${slot}`] = Math.round(performance.now() - tc);
-        } catch (err) {
-          // no image decoding in workers (older browsers): keep / make the RGBA8 texture
-          console.info(`[terrain] ${entry.file}: BC1 compression unavailable (${err?.message ?? err}), keeping RGBA8`);
-          await quick;
-          if (!imgTextures[slot] && !disposed) await toBitmap(slot, entry);
-        }
+        const res = await compressed;
+        await quick; // never let the RGBA8 texture replace the compressed one
+        if (disposed) return false;
+        if (res) setTexture(slot, compressedTexture(res, `terrain-${slot}`, imgAnisotropy), entry.bounds, [res.srcWidth / res.width, res.srcHeight / res.height]);
+        else if (!imgTextures[slot]) await toBitmap(slot, entry);
         return !!imgTextures[slot];
       })();
       return { quick, done };
     };
-    /** Applies [slot, entry] pairs with one compression worker (terminated once they are done). */
-    const applyBatch = (list) => {
-      const runner = bc1 ? createJobRunner() : null;
-      if (runner) rasterRunners.add(runner);
-      const rs = list.map(([slot, entry]) => applyRaster(slot, entry, runner));
-      const done = Promise.all(rs.map((r) => r.done)).finally(() => {
-        runner?.terminate();
-        rasterRunners.delete(runner);
-      });
-      return { quick: Promise.all(rs.map((r) => r.quick)), done };
-    };
-    const im = await imageryP;
-    const far = await farMetaP;
-    // the base raster first: it covers the most ground (the far ring last)
-    const batch = applyBatch([
-      ['ImgBase', im?.base],
-      ['ImgHi', im?.hi],
-      ['ImgFar', far],
-    ]);
-    await (ctx.manual ? batch.done : batch.quick);
+    const { im, jobs } = await imageryJobsP;
+    const applied = jobs.map(applyRaster);
+    await Promise.all(applied.map((r) => (ctx.manual ? r.done : r.quick)));
     if (!im?.hi || !im?.base) {
       const have = { hi: !!im?.hi, base: !!im?.base };
       poll('imagery', async () => {
         // only the rasters still missing (one cheap .json request when none is there yet)
         const again = await fetchImagery(ctx, have);
-        await applyBatch([
+        const late = compressBatch([
           ['ImgBase', again?.base],
           ['ImgHi', again?.hi],
-        ]).done;
+        ]);
+        await Promise.all(late.map((j) => applyRaster(j).done));
         have.hi ||= !!again?.hi;
         have.base ||= !!again?.base;
         return have.hi && have.base;

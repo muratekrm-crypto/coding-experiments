@@ -53,9 +53,9 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
   const rand = new Float32Array(RAND_N);
   const rnd = mulberry32(hash3(seed, 4242, 7) * 4294967296);
   for (let i = 0; i < RAND_N; i++) rand[i] = rnd();
-  const state = { count: 0, chains: 0, demand: 0, lastX: NaN, lastZ: NaN, lastDensity: -1, truncated: 0, q: 0, scale: 1 };
+  const state = { ambAlloc: 1, count: 0, chains: 0, demand: 0, lastX: NaN, lastZ: NaN, lastDensity: -1, truncated: 0, q: 0, scale: 1 };
   /** nearest() result: squared distance and arc length (floats travel through fields, not returns). */
-  const near = { d2: 0.5, s: 0.5 };
+  const near = { ambNear: 1, d2: 0.5, s: 0.5 }; // brand: private hidden class (boatTraffic.js createBoatEnv)
 
   /** Nearest sample of chain c to (x, z), coarse stride then refine → near.d2 (squared), near.s. */
   function nearest(c, data, x, z) {

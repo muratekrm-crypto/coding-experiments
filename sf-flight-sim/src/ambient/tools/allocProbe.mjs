@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Per-frame allocation probe for the ambient system (Node, no WebGL):
-//   node node_modules/vite-node/vite-node.mjs src/ambient/tools/allocProbe.mjs [frames] [warm-up frames] [--case=name]
+//   node node_modules/vite-node/vite-node.mjs src/ambient/tools/allocProbe.mjs [frames] [warm-up frames] [--case=name] [--hostile]
 //   (add --no-turbo-inlining after `node` to attribute allocations to the exact callee)
 // Prints bytes of garbage per frame and the top allocation sites for day, night and the twilight
 // band (env.nightFactor between 0 and 1: dawn 6.9 h — the first N-key preset — and dusk), where
 // sailboats fade and nav lights come on. See allocLib.mjs.
-import { makeProbeCtx, profileAllocations, probePlayer, ALLOC_CASES } from './allocLib.mjs';
+import { makeProbeCtx, profileAllocations, probePlayer, poisonSharedShapes, ALLOC_CASES } from './allocLib.mjs';
 import { init } from '../index.js';
 import { loadWaterQuery } from './planRoutes.mjs';
 
@@ -14,6 +14,8 @@ const only = process.argv.find((a) => a.startsWith('--case='))?.slice(7);
 const FRAMES = nums[0] || 6000;
 const WARM = nums[1] || 20000;
 const { terrain } = await loadWaterQuery();
+// --hostile: the unbranded shapes of the per-frame objects exist with string fields (see allocLib)
+const poison = process.argv.includes('--hostile') ? poisonSharedShapes() : [];
 for (const c of ALLOC_CASES) {
   if (only && c.name !== only) continue;
   const ctx = makeProbeCtx({ time: c.time, terrain });
@@ -30,3 +32,4 @@ for (const c of ALLOC_CASES) {
   for (const [k, v] of r.sites.slice(0, 12)) console.log(`${v.toFixed(1).padStart(9)} B/f  ${k}`);
   A.dispose();
 }
+if (poison.length) console.log(`(hostile shapes: ${poison.length})`);

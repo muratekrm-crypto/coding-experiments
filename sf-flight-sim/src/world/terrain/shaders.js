@@ -7,7 +7,8 @@
 // macOS browser), and three warns as soon as a program's samplers exceed MAX_TEXTURE_IMAGE_UNITS. The
 // env fog (4), IBL (envMap), the BRDF LUT (dfgLUT) and the sun's shadow map take 7, so the terrain
 // keeps its own to 8 (TERRAIN_SAMPLERS): every DEM grid is a tile of ONE height atlas and ONE shading
-// atlas (atlas.js), land cover hi/base and the tiled detail/canopy/grass maps are 2D array textures.
+// atlas (atlas.js; RGTC2-compressed as a 2-layer array where the GPU has it: rgtc.js), land cover
+// hi/base and the tiled detail/canopy/grass/urban maps are 2D array textures.
 // material.js counts the units of each compiled variant and drops optional maps if a GPU has fewer.
 import { ATLAS_GUTTER } from './atlas.js';
 import { URBAN_TILE_M, URBAN_JITTER_TEXELS } from './urban.js';

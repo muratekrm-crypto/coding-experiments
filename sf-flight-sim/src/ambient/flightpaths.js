@@ -169,7 +169,11 @@ function makeTemplate(kind, rows, marks, loop = false) {
   // every template kind has the same fields in the same order: one hidden class, so the per-frame
   // sampler's loads stay monomorphic (polymorphic / megamorphic loads box float fields)
   // zoneEnd / crossings: arrivals only (filled by the traffic controller: where on the runway it rolls)
-  return { kind, data: Float32Array.from(rows), count, duration: (count - 1) * DT, loop, marks, runway: '', sThr: 0.5, sLine: 0.5, length: 0.5, zoneEnd: 0.5, crossings: null };
+  // (float fields start fractional and are assigned after: an integral first value would give the
+  // field a small-integer representation and the next template a hidden-class migration)
+  const tpl = { kind, data: Float32Array.from(rows), count, duration: 0.5, loop, marks, runway: '', sThr: 0.5, sLine: 0.5, length: 0.5, zoneEnd: 0.5, crossings: null };
+  tpl.duration = (count - 1) * DT;
+  return tpl;
 }
 
 function wrap180(a) {
@@ -701,7 +705,8 @@ export function buildLoop(points, { speed = 50, aoa = 2, maxBank = 30, step = 15
  * sites): index.js adds alpha/seed for the aircraft view, the controller's conflict probe ignores them.
  */
 export function createSample() {
-  const o = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5, alpha: 0.5, seed: 0.5 };
+  // (the leading brand key keeps the hidden class private to this module — see createBoatEnv)
+  const o = { ambSample: 1, t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5, alpha: 0.5, seed: 0.5 };
   return o;
 }
 

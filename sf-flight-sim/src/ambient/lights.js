@@ -35,7 +35,9 @@ export class LightBatch {
      * Scratch light for the allocation-free path: fill the fields, then call push(). (Passing a
      * dozen floats as arguments boxes each one into a heap number when the call is not inlined.)
      */
-    this.tmp = { x: 0.5, y: 0.5, z: 0.5, r: 0.5, g: 0.5, b: 0.5, I: 0.5, size: 0.5, dx: 0.5, dy: 0.5, dz: 0.5, pow: 0.5 };
+    // (leading brand key: a private hidden class, so other systems' `{ x, y, z, … }` literals can't
+    // generalize these float fields to boxed ones — see boatTraffic.js createBoatEnv)
+    this.tmp = { ambLight: 1, x: 0.5, y: 0.5, z: 0.5, r: 0.5, g: 0.5, b: 0.5, I: 0.5, size: 0.5, dx: 0.5, dy: 0.5, dz: 0.5, pow: 0.5 };
   }
 
   /** Adds the light described by `this.tmp` (zero allocations). */

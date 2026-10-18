@@ -4,7 +4,7 @@
 //   - ONE height atlas (R16F, texelFetch only) and ONE shading atlas (RGBA8, mip-mapped) holding every
 //     DEM grid as a tile (same layout for both),
 //   - land cover hi + base as the two layers of one 2D array texture (composeLayers),
-//   - the tiled detail / canopy / grass textures as the layers of another (jobs.js).
+//   - the tiled detail / canopy / grass / urban textures as the layers of another (jobs.js).
 // Pure JS (no three.js): runs in the decode worker, on the main thread and in Node tests.
 
 /**

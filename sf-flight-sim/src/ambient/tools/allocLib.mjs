@@ -89,6 +89,46 @@ export const ALLOC_CASES = Object.freeze([
   { name: 'dusk', time: 19.3, env: { nightFactor: 0.5 } },
 ]);
 
+/**
+ * "Hostile" app-wide shapes. V8 shares hidden classes between ALL object literals with the same
+ * property names in the same order — across modules — so when another system builds e.g. `{ s, x,
+ * z }` or `{ x, y, z, … }` with a non-number in a field, that field turns tagged for every object of
+ * the shape, ours included, and each float stored into it becomes a fresh heap number (the full app
+ * made ~1.8 KB/frame of boat-sampler garbage this way; the sandbox none). The ambient per-frame
+ * objects therefore start with a unique brand key; this creates the unbranded shapes they used to
+ * have, with string fields, so a lost brand shows up as garbage in the allocation checks.
+ * @returns {object[]} keep the result alive for the duration of the check
+ */
+export function poisonSharedShapes() {
+  const p = 'poison';
+  return [
+    { s: p, x: p, z: p, hdg: p }, // track points
+    { t: p, d: p, v: p }, // move profile
+    { night: p, windFromDeg: p }, // boat env
+    { t: p, x: p, y: p, z: p, hdg: p, pitch: p, roll: p, speed: p, alpha: p, wake: p, sail: p, s: p, moving: p, backing: p }, // boat pose
+    { t: p, x: p, y: p, z: p, hdg: p, pitch: p, roll: p, gear: p, flaps: p, speed: p, flags: p, phase: p, vs: p, gy: p, alpha: p, seed: p }, // template sample
+    { t: p, x: p, y: p, z: p, hdg: p, pitch: p, roll: p, s: p }, // gull pose
+    { x: p, y: p, z: p, hdg: p, pitch: p, roll: p, s: p }, // pose for writePoseP
+    { x: p, y: p, z: p, r: p, g: p, b: p, I: p, size: p, dx: p, dy: p, dz: p, pow: p }, // light
+    { x: p, z: p, dx: p, dz: p, halfW: p, age: p, strength: p, wash: p }, // wake vertex pair
+    { x: p, y: p, z: p, heading: p, type: p, model: p, name: p, speed: p, length: p, visible: p }, // boat entry
+    { x: p, y: p, z: p, heading: p, type: p, callsign: p, airline: p, phase: p, runway: p, speed: p, alt: p, vs: p }, // aircraft entry
+    { x: p, y: p, z: p, vx: p, vy: p, vz: p, agl: p, heading: p, acc: p, radius: p, gs: p }, // player
+    { T: p, dt: p, night: p, activity: p, windFrom: p, hour: p, clockNight: p }, // frame
+    { timer: p, dt: p },
+    { updateMs: p },
+    { T: p },
+    { t: p },
+    { k: p, start: p },
+    { key: p, dist: p, time: p },
+    { d: p, s: p },
+    { d2: p, s: p },
+    { boat: p, wakeAge: p, wakeK: p, entry: p, x: p, z: p, hdg: p, alpha: p },
+    { active: p, id: p, stream: p, k: p, kind: p, type: p, runway: p, side: p, turn: p, start: p, delay: p, local: p, prevLocal: p, alpha: p, retireAt: p },
+    { count: p, chains: p, demand: p, lastX: p, lastZ: p, lastDensity: p, truncated: p, q: p, scale: p },
+  ];
+}
+
 /** A player sitting on SFO 28R (exercises the runway-protection logic every 0.25 s). */
 export function probePlayer() {
   return { state: { position: new THREE.Vector3(1890, 6, 841), velocity: new THREE.Vector3(), altitudeAGL: 0, heading: 297.8 } };

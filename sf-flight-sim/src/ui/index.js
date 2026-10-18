@@ -21,6 +21,7 @@ import { createTouch } from './touch.js';
 import { createMissionRunner } from './mission-runner.js';
 import { MISSIONS, touchdownGrade } from './missions.js';
 import { MISSION_ICONS } from './icons.js';
+import { richText } from './widgets.js';
 import { fmtClock, fmtTimer, fmtDist, toVs, isMetric } from './format.js';
 import { todKey } from './menu.js';
 import { loadJSON, saveJSON } from './storage.js';
@@ -361,7 +362,7 @@ export async function init(ctx) {
       'div',
       { class: 'sfui-fhint', role: 'note' },
       h('b', null, t('hint.title')),
-      keys.map((k) => h('div', null, ...richHint(t(k, vars)))),
+      keys.map((k) => h('div', null, ...richText(t(k, vars)))),
     );
     if (old) old.replaceWith(fhint);
     else layer.append(fhint);
@@ -379,14 +380,6 @@ export async function init(ctx) {
     fhint = null;
     el.classList.add('out');
     setTimeout(() => el.remove(), 700);
-  }
-  function richHint(str) {
-    const out = [];
-    str.split(/(\[[^\]]+\])/).forEach((part) => {
-      if (/^\[.+\]$/.test(part)) out.push(h('kbd', null, part.slice(1, -1)));
-      else if (part) out.push(part);
-    });
-    return out;
   }
 
   // --- layout -----------------------------------------------------------------------------------------
@@ -1010,7 +1003,8 @@ export async function init(ctx) {
       updateWarnings(dt, s, cfg);
       // missions
       mission.update(dt);
-      const info = modal?.type === 'menu' ? null : mission.hud();
+      // the REPLAY badge takes the mission pill's place at the top of the stack while it plays
+      const info = modal?.type === 'menu' || replay ? null : mission.hud();
       updateMissionHud(info);
       // HUD canvas
       const hudOn = hudCanvas.style.display !== 'none';

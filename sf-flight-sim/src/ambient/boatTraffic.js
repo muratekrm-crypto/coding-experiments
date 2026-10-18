@@ -37,9 +37,15 @@ export const BOAT_KINDS = Object.freeze({
  * Environment record for the per-frame boat sampler: night factor (0 day … 1 night) and the wind
  * direction (deg, from). Always create it here so every env shares one hidden class with double
  * fields (the sampler's loads stay monomorphic and unboxed).
+ *
+ * Every object whose float fields are WRITTEN per frame starts with a unique "brand" key (here
+ * `ambBoatEnv`): V8 shares hidden classes between all object literals with the same property names
+ * in the same order, app-wide, so a `{ s, x, z }` or `{ t, d, v }` built by another system with a
+ * non-number in one of those fields turned ours into tagged fields — and every float stored into a
+ * tagged field is a fresh heap number (~1.8 KB per frame in the full app, none in the sandbox).
  */
 export function createBoatEnv() {
-  const env = { night: 0.5, windFromDeg: 280.5 };
+  const env = { ambBoatEnv: 1, night: 0.5, windFromDeg: 280.5 };
   env.night = 0;
   env.windFromDeg = 280;
   return env;
@@ -354,9 +360,10 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     }
   }
 
-  const prof = { t: 0.5, d: 0.5, v: 0.5 };
-  const pt = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
-  const pc = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
+  // per-call scratch, branded (private hidden classes: see createBoatEnv)
+  const prof = { ambBoatProf: 1, t: 0.5, d: 0.5, v: 0.5 };
+  const pt = { ambBoatPt: 1, s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
+  const pc = { ambBoatPt: 1, s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
   /** sample()'s complete env (callers may pass a partial one, or none). */
   const sampleEnv = createBoatEnv();
 

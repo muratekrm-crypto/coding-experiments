@@ -40,7 +40,7 @@ export function writePose(e, o, x, y, z, hdg, pitch, roll, s, R) {
   P.s = s;
   writePoseP(e, o, P, R ?? R_TMP);
 }
-const POSE_TMP = { x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
+const POSE_TMP = { ambPoseP: 1, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
 const R_TMP = new Float32Array(9);
 
 /**
@@ -151,7 +151,7 @@ diffuseColor.a *= sa;
   const KEYS = Object.keys(meshes);
   const counts = { airliner: 0, regional: 0, ga: 0, heli: 0 };
   const R = new Float32Array(9);
-  const P = { x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 };
+  const P = { ambPoseP: 1, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: 1.5 }; // brand: private hidden class
   /** Per-frame inputs (ambient clock T, night 0..1), set by begin(). */
   let frame = { T: 0, night: 0 };
 
@@ -338,7 +338,8 @@ diffuseColor.a *= sa;
     }
     shadows.visible = shadows.count > 0;
     if (shadows.count) markRange(shadows.instanceMatrix, shadows.count * 16);
-    shadowMat.opacity = 0.32 * (1 - 0.7 * night);
+    const op = 0.32 * (1 - 0.7 * night);
+    if (shadowMat.opacity !== op) shadowMat.opacity = op; // store on change only (a three.js field: may be tagged)
   }
 
   return {

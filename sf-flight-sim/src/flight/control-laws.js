@@ -428,8 +428,9 @@ export function createControlLaws(cfg) {
       // (the time the flare profile takes from h). Above the zone, at less than the power that
       // holds the speed on a 3° path: the speed the aircraft will reach the zone with at its
       // current sink rate and deceleration (a held stick that slows the descent makes it worse)
-      // must not be below its speed now (nor below vZoneRef, when it is faster than that). Short
-      // of either, the least sink allowed moves toward the flare profile,
+      // must not be below vZoneMin (its speed now, or vZoneRef when it is faster than that). Short
+      // of either, the least sink allowed moves toward the flare profile in the zone, and above
+      // it to the sink that still reaches the zone at vZoneMin (a moderate descent, not a dive),
       // for a released stick as well as a held one: an early flare at idle keeps descending
       // toward the runway with the energy the flare needs, instead of floating level into a mush
       // onto the runway (near the runway the two profiles meet: no effect there)
@@ -446,8 +447,12 @@ export function createControlLaws(cfg) {
       // is left alone, whatever the speed)
       let vZoneMin = vZoneRef < 1.35 * io.vs1g ? vZoneRef : 1.35 * io.vs1g;
       vZoneMin = vZoneMin < io.ias ? vZoneMin : io.ias;
-      const kEb = kIdle * Math.min(Math.max((vZoneMin - vZone) / (0.025 * io.vs1g), 0), 1) * Math.min(Math.max((io.agl - 0.8 * flareH) / (0.2 * flareH), 0), 1);
+      const hGateB = Math.min(Math.max((io.agl - 0.8 * flareH) / (0.2 * flareH), 0), 1);
+      const kEb = kIdle * Math.min(Math.max((vZoneMin - vZone) / (0.025 * io.vs1g), 0), 1) * hGateB;
       const kE = armedAir ? (kEz > kEb ? kEz : kEb) * (1 - kSust) : 0;
+      // (their targets: kEz the flare profile, the band term the energy-balance sink, at idle)
+      const kEzA = armedAir ? kEz * (1 - kSust) : 0;
+      const kEbA = armedAir ? kIdle * hGateB * (1 - kSust) : 0;
       // released stick: the sink-rate hold blends in over the top of the zone; the envelope is
       // on whenever armed (faded in over half a second) — its no-climb bound on a held stick
       // everywhere, on the released stick inside the zone (and wherever the energy floor acts);
@@ -499,7 +504,15 @@ export function createControlLaws(cfg) {
       let vyE = vyFloor + 0.5;
       const vyEmax = -0.2 * Vc;
       vyE = vyE > vyEmax ? vyE : vyEmax;
-      vyCeil += ((vyE < vyCeil ? vyE : vyCeil) - vyCeil) * kE;
+      vyCeil += ((vyE < vyCeil ? vyE : vyCeil) - vyCeil) * kEzA;
+      // above the zone at idle: the sink that brings the aircraft into the zone at vZoneMin,
+      //   vZone(vy) = vZoneMin  ⇔  −vy = decel · hBand / (ias − vZoneMin + g hBand / V)
+      // (a Cessna levelled off at 25 m resumes a ≈ 4° descent; the deeper dive only once the
+      // speed is already short of it)
+      const eB = io.ias - vZoneMin + (G * hBand) / Vc;
+      let vyB = eB > 0.1 ? ((s.accF < 0 ? s.accF : 0) * hBand) / eB : vyE;
+      vyB = vyB > vyE ? vyB : vyE;
+      vyCeil += ((vyB < vyCeil ? vyB : vyCeil) - vyCeil) * kEbA;
       // hold-off: low with the nose still below the touchdown attitude, the settle profile eases
       // to a near-level float — the speed bleeds, the nose comes up, the main wheels touch first
       // (a level float while the nose is below +0.3°, full settle from +1.5°: the nosewheel of a
@@ -594,8 +607,13 @@ export function createControlLaws(cfg) {
         // cannot sink faster than the flare profile + 1 m/s
         // (with the same feed-forwards as the sink-rate hold, so the bounds never trail a flare
         // that converges on them)
+        // The ceiling never pushes below 0.6 g: the push stops at the AoA of 0.6 g (tPath g / V
+        // is the AoA per g) — a balloon or a held stick is stopped, not bunted over
         const off = (1 - wEnv) * 10;
-        qCmd = Math.min(qCmd, (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil + (1 - wCeil) * 10);
+        let qCeil = (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil;
+        const qPush = pathRaw - (2 * (io.nLoad - 0.6) * tPath * G) / Vc;
+        qCeil = qCeil > qPush ? qCeil : qPush;
+        qCmd = Math.min(qCmd, qCeil + (1 - wCeil) * 10);
         qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + (1 - wEnv * kLand) * 10);
         qCmd = Math.max(qCmd, (flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed - off);
         // AoA protection (assist + FBW): stop pulling short of the stall. In the lift plane the

@@ -103,7 +103,7 @@ function classify(reason, t, lang, landmarks) {
     if (/^(the )?(terrain|ground|hillside|mountain|hill)s?$/i.test(what)) return { text: t('crash.terrain'), kind: 'terrain' };
     if (/^(the )?(water|sea|bay|ocean|pacific)$/i.test(what)) return { text: t('crash.water'), kind: 'water' };
     if (/^(a |the )?buildings?$/i.test(what)) return { text: t('crash.building'), kind: 'building' };
-    return { text: t('crash.collidedWith', { name: nameOf(what) }), kind: /building/i.test(what) ? 'building' : 'collision' };
+    return { text: t('crash.collidedWith', { name: nameOf(what) }), kind: /building|terminal|city hall/i.test(what) ? 'building' : 'collision' };
   }
   if ((m = raw.match(/ditched in(?:to)? the (.+)$/i))) {
     const where = m[1].toLowerCase();

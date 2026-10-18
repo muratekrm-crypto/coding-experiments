@@ -155,21 +155,24 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   wakes.name = 'ambient-wakes';
   group.add(wakes);
 
-  // ---- per-frame state (preallocated; every float field starts as a double so it stays unboxed)
-  const mkPose = () => ({ t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, speed: 0.5, alpha: 0.5, wake: 0.5, sail: 0.5, s: 1.5, moving: false, backing: false });
+  // ---- per-frame state (preallocated; every float field starts as a double so it stays unboxed,
+  // and every object starts with a unique brand key so its hidden class is private — see
+  // createBoatEnv in boatTraffic.js)
+  const mkPose = () => ({ ambBoatPose: 1, t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, speed: 0.5, alpha: 0.5, wake: 0.5, sail: 0.5, s: 1.5, moving: false, backing: false });
   const pose = mkPose();
   const past = mkPose();
   const R = new Float32Array(9);
   const env = createBoatEnv(); // the sampler's complete env record (one hidden class, double fields)
   /** Scratch wake vertex pair (see putWake). */
-  const W = { x: 0.5, z: 0.5, dx: 0.5, dz: 0.5, halfW: 0.5, age: 0.5, strength: 0.5, wash: 0.5 };
+  const W = { ambWake: 1, x: 0.5, z: 0.5, dx: 0.5, dz: 0.5, halfW: 0.5, age: 0.5, strength: 0.5, wash: 0.5 };
   const MODEL_KEYS = Object.keys(models);
   let frame = { T: 0, night: 0, hour: 12 };
   const live = traffic.boats.map((b) => ({
+    ambBoatLive: 1,
     boat: b,
     wakeAge: WAKE_AGE[b.kind] ?? 0, // s of wake behind the hull (0 = none)
     wakeK: b.kind === 'sail' ? 0.4 : 1, // wake strength factor
-    entry: { x: 0.5, y: 0.5, z: 0.5, heading: 0.5, type: b.kind, model: b.model, name: b.name, speed: 0.5, length: b.hull.length, visible: false },
+    entry: { ambBoat: 1, x: 0.5, y: 0.5, z: 0.5, heading: 0.5, type: b.kind, model: b.model, name: b.name, speed: 0.5, length: b.hull.length, visible: false },
     x: 0.5,
     z: 0.5,
     hdg: 0.5,

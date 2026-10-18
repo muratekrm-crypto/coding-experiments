@@ -48,6 +48,7 @@ export const CSS = /* css */ `
   color: var(--text); white-space: nowrap; vertical-align: 1px;
 }
 .sfui .num { font-variant-numeric: tabular-nums; }
+.sfui .kgrp { white-space: nowrap; }
 
 /* ------------------------------------------------------------------ HUD layers */
 .sfui-hud { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

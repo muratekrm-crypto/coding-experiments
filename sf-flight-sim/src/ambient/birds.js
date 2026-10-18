@@ -153,7 +153,7 @@ export function createBirds(ctx, { seed = 1 } = {}) {
   group.name = 'ambient-birds';
   group.add(mesh);
   const scale = 1.25; // ~1.3–1.6 m wingspan herring gulls
-  const P = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: scale };
+  const P = { ambGull: 1, t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, s: scale }; // brand: private hidden class
   const R = new Float32Array(9);
 
   /** Gull i's pose at clock T (x, y, z, hdg, pitch, roll): a pure function of (seed, T). */

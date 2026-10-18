@@ -378,6 +378,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   const slots = [];
   for (let i = 0; i < maxSlots; i++) {
     slots.push({
+      ambSlot: 1, // brand: private hidden class (float fields written per frame — see boatTraffic.js createBoatEnv)
       active: false, id: i, stream: '', k: 0, kind: '', type: '', runway: '', side: 1, turn: 0,
       start: 0.5, delay: 0.5, local: 0.5, prevLocal: 0.5, alpha: 0.5, retireAt: 0.5,
       tpl: null, arrTpl: null, goAround: -1, airline: null, flight: 0, livery: 0,
@@ -388,20 +389,20 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     });
   }
   /** Ambient clock input (s): write clock.T, then call step() — or use update(T). */
-  const clock = { T: 0.5 };
+  const clock = { ambClock: 1, T: 0.5 };
   const nextK = new Int32Array(NS);
   const nextStart = new Float64Array(NS);
-  const dep28 = { k: 0, start: 0.5 };
+  const dep28 = { ambDep28: 1, k: 0, start: 0.5 };
   /**
    * Earliest clock time at which spawnDue() has work. step() compares against it every frame and
    * calls spawnDue() only then (every ~20–60 s): spawnDue's many rarely taken branches (thinned,
    * skipped, 28 departures, conflicts) deoptimized it each time one ran first, and a function this
    * small then ran unoptimized — boxing every float it read — for ~40 s before V8 re-optimized it.
    */
-  const due = { t: 0.5 };
+  const due = { ambDue: 1, t: 0.5 };
   due.t = -1e9;
   /** Next clock time for the per-slot decisions (also refreshed whenever setPlayer runs). */
-  const decideAt = { t: 0.5 };
+  const decideAt = { ambDecideAt: 1, t: 0.5 };
   decideAt.t = -1e9;
   let decideNow = true;
   /** player on the ground in the runway strip */
@@ -416,7 +417,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     holdDep[key] = false;
   }
   /** The runway the player is landing on ('' = none), distance to its threshold (m) and time to it (s). */
-  const final = { key: '', dist: 0.5, time: 0.5 };
+  const final = { ambFinal: 1, key: '', dist: 0.5, time: 0.5 };
   const tmpPlan = {};
   const tmpPlan2 = {};
   let initialized = false;
@@ -769,7 +770,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
 
   const probe = createSample(); // the shape index.js samples into too (monomorphic sampler stores)
   /** holdLimit() result (a float returned from a call that is not inlined would be boxed). */
-  const lim = { t: 0.5 };
+  const lim = { ambLim: 1, t: 0.5 };
 
   /** Template time at which slot s will stop if its current hold persists (NEVER = never) → lim.t. */
   function holdLimit(s) {

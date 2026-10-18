@@ -8,7 +8,7 @@ import { World } from '../core/world.js';
 import { latLonToLocal } from '../core/geo.js';
 import { init } from './index.js';
 import { loadWaterQuery } from './tools/planRoutes.mjs';
-import { profileAllocations, probePlayer, ALLOC_CASES } from './tools/allocLib.mjs';
+import { profileAllocations, probePlayer, poisonSharedShapes, ALLOC_CASES } from './tools/allocLib.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 let terrain = null;
@@ -114,13 +114,16 @@ describe('ambient system', () => {
     ctx.ambient.dispose();
   }, 60000);
 
-  it('allocates no garbage per frame in steady state (day, night, dawn and dusk; player on a runway)', async () => {
+  it('allocates no garbage per frame in steady state (day, night, dawn and dusk; player on a runway; hostile app-wide shapes)', async () => {
     // Sampling heap profiler with short-lived objects kept (no GC flags needed). Before the fixes the
     // update produced ~7–19 KB of garbage per frame, and ~4.4 KB at dawn/dusk (env.nightFactor
     // between 0 and 1: boat sampler boxing). The minimum over a few windows is taken so a one-off
     // JIT deopt/re-optimization inside a window cannot make the test flaky.
     // Node's V8 does not reproduce everything Chrome's mid tier (Maglev) boxes: after changing
     // per-frame code also run tools/chromeAllocProbe.mjs (real Chrome, --tier=maglev too).
+    // The unbranded shapes of the per-frame objects exist with string fields (as other systems'
+    // literals can make them in the full app): a lost brand key would box every float stored.
+    const poison = poisonSharedShapes();
     for (const c of ALLOC_CASES) {
       const ctx = mockCtx({ time: c.time });
       ctx.env = c.env ? { ...c.env } : null;
@@ -135,6 +138,7 @@ describe('ambient system', () => {
       ctx.ambient.dispose();
       await new Promise((r) => setTimeout(r, 0)); // let the worker's RPC breathe on a loaded machine
     }
+    expect(poison.length).toBeGreaterThan(10);
   }, 600000);
 
   it('follows the time of day: few airliners, no ferries / tour boats / tour flights at 03:00', async () => {

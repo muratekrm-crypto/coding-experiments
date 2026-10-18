@@ -65,15 +65,24 @@ export function range({ min, max, step, value, onInput, onCommit, ariaLabel, cls
   return el;
 }
 
-/** Renders "Hold [R] to …" with <kbd> caps for [X] tokens. */
+/**
+ * Renders "Hold [R] to …" with <kbd> caps for [X] tokens. A run of caps and the word after it
+ * ("[A] [D] roll", "[G] gear") sit in a no-wrap group so a narrow card never splits a key pair.
+ */
 export function richText(str) {
   const out = [];
-  const re = /\[([^\]]+)\]/g;
+  const re = /(\[[^\]]+\](?:\s+\[[^\]]+\])*)(\s+[^\s\[]+)?/g;
   let last = 0;
   let m;
   while ((m = re.exec(str))) {
     if (m.index > last) out.push(str.slice(last, m.index));
-    out.push(h('kbd', null, m[1]));
+    const grp = h('span', { class: 'kgrp' });
+    for (const part of m[1].split(/(\[[^\]]+\])/)) {
+      if (/^\[.+\]$/.test(part)) grp.append(h('kbd', null, part.slice(1, -1)));
+      else if (part) grp.append(part);
+    }
+    if (m[2]) grp.append(m[2]);
+    out.push(grp);
     last = m.index + m[0].length;
   }
   if (last < str.length) out.push(str.slice(last));
