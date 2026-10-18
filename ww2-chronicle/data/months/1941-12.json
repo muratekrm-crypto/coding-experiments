@@ -795,5 +795,25 @@
     "g15c-055",
     "g15c-056",
     "g15c-057"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53.7,
+      "tr": 60.9
+    },
+    "en": {
+      "title": "A World at War",
+      "intro": "December 1941 changed the war. Before Moscow the Red Army struck back and the German army suffered its first great defeat, while within days Japan attacked the United States and the British Empire across the Pacific and South-East Asia. Four days after Pearl Harbor, Hitler declared war on America — and at Chełmno the first death camp began its work.",
+      "why": "With the Soviet Union, the United States and the British Empire now fighting together, the Axis faced an alliance with far greater manpower and industry. At the same time the Holocaust entered a new stage — from mass shooting to killing centres built for murder."
+    },
+    "tr": {
+      "title": "Bütün Dünya Savaşta",
+      "intro": "Aralık 1941 savaşı değiştirdi. Moskova önlerinde Kızıl Ordu karşı saldırıya geçti ve Alman ordusu ilk büyük yenilgisini aldı; birkaç gün içinde Japonya Pasifik’te ve Güneydoğu Asya’da Amerika Birleşik Devletleri’ne ve İngiliz İmparatorluğu’na saldırdı. Pearl Harbor’dan dört gün sonra Hitler Amerika’ya savaş ilan etti — Chełmno’da ise ilk ölüm kampı işlemeye başladı.",
+      "why": "Sovyetler Birliği, Amerika Birleşik Devletleri ve İngiliz İmparatorluğu artık birlikte savaştığı için Mihver, insan gücü ve sanayisi kendisininkinden çok daha büyük bir ittifakla karşı karşıyaydı. Aynı sırada Holokost yeni bir aşamaya girdi — toplu kurşunlamalardan cinayet için kurulmuş öldürme merkezlerine."
+    }
+  }
 }

@@ -720,5 +720,25 @@
   "bib-0211",
   "bib-0477",
   "bib-0474"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 52.1,
+      "tr": 56.6
+    },
+    "en": {
+      "title": "Typhoon",
+      "intro": "In October Hitler launched his final offensive against Moscow and destroyed whole Soviet armies around Vyazma and Bryansk; for a few days the Soviet capital came close to panic. Türkiye signed a trade deal that promised Germany chrome, and in Tokyo a general became prime minister. The deportation of Jews from Germany, Austria and Bohemia began.",
+      "why": "Typhoon came closer to Moscow than any German offensive would again, but mud, cold and Soviet resistance stopped it short of its goal. The deportations from the Reich showed that German Jews too were now marked for death, while Tojo’s appointment made war in the Pacific far more likely."
+    },
+    "tr": {
+      "title": "Tayfun",
+      "intro": "Bu ay Hitler Moskova’ya karşı son taarruzunu başlattı ve Vyazma ile Bryansk çevresinde birçok Sovyet ordusunu çember içinde yok etti; Sovyet başkenti birkaç gün paniğin eşiğine geldi. Türkiye Almanya’ya krom vaat eden bir ticaret anlaşması imzaladı, Tokyo’da ise bir general başbakan oldu. Almanya’dan, Avusturya’dan ve Bohemya’dan Yahudilerin sürgünü başladı.",
+      "why": "Tayfun Harekâtı Moskova’ya, hiçbir Alman taarruzunun bir daha yaklaşamayacağı kadar yaklaştı; ama çamur, soğuk ve Sovyet direnişi onu hedefine varmadan durdurdu. Reich’tan yapılan sürgünler Alman Yahudilerinin de artık ölüme mahkûm edildiğini gösterdi; Tojo’nun başbakanlığı ise Pasifik’te savaş ihtimalini çok artırdı."
+    }
+  }
 }

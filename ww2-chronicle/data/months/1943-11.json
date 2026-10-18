@@ -729,5 +729,25 @@
     "g09-158",
     "g09-159",
     "g09-160"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57.3,
+      "tr": 58.7
+    },
+    "en": {
+      "title": "The Big Three at Tehran",
+      "intro": "The Red Army liberated Kyiv, and at Tehran Churchill, Roosevelt and Stalin met for the first time and fixed the date for the invasion of France. In the Pacific the Marines paid a terrible price for Tarawa; in the Aegean the British lost Leros, close to the Turkish coast. Near Lublin the SS carried out one of the largest massacres of the Holocaust, and in northern Anatolia an earthquake killed thousands.",
+      "why": "Tehran fixed the grand strategy for the rest of the war in Europe; the British and Americans would invade France, not the Balkans, and the Red Army would advance into Eastern Europe. The shape of the war’s last phase largely decided the shape of the post-war continent."
+    },
+    "tr": {
+      "title": "Tahran’da Üç Büyükler",
+      "intro": "Kızıl Ordu Kiev’i kurtardı; Tahran’da ise Churchill, Roosevelt ve Stalin ilk kez bir araya gelerek Fransa çıkarmasının tarihini belirledi. Pasifik’te deniz piyadeleri Tarawa için korkunç bir bedel ödedi; Ege’de İngilizler Türkiye kıyısına yakın İleriye’yi (Leros) kaybetti. Lublin yakınlarında SS, Holokost’un en büyük katliamlarından birini gerçekleştirdi; kuzey Anadolu’da ise bir deprem binlerce kişinin canını aldı.",
+      "why": "Tahran, Avrupa’daki savaşın geri kalanının büyük stratejisini belirledi; İngilizler ve Amerikalılar Balkanlar’a değil Fransa’ya çıkacak, Kızıl Ordu da Doğu Avrupa’ya ilerleyecekti. Savaşın son evresinin aldığı biçim, savaş sonrası kıtanın biçimini de büyük ölçüde belirledi."
+    }
+  }
 }

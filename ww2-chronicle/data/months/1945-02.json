@@ -269,5 +269,25 @@
     ],
     "whyItMatters": "Şubat 1945, savaştan sonra gelecek dünyayı biçimlendirdi. Müttefikler Yalta'da savaş sonrası düzenin çerçevesini —Birleşmiş Milletler'i, Almanya'nın işgalini, Polonya'nın yeni sınırlarını ve Sovyetler Birliği'nin Japonya'ya karşı savaşa girmesini— belirlediler; ama en hassas vaatlerini, özellikle de Polonya'da özgür seçimleri, çiğnenebilecek kadar belirsiz bıraktılar. Dresden'in yıkımı şehirlerin bombalanmasının ahlaki ikilemlerinin kalıcı simgesi oldu; Manila'nın harabeye dönmesi savaşın Asya sivillerine neler yaptığını gösterdi. Iwo Jima, Amerikalı planlamacıları Japonya'ya yapılacak bir çıkarmanın ne kadar pahalıya patlayacağı konusunda uyardı. Türkiye'nin savaş ilanı ise simgesel de olsa, Moskova ile yeni bir çatışmanın arifesinde ona Birleşmiş Milletler'in kurucuları arasında bir sandalye kazandırdı."
   },
-  "sourceIds": ["g12-035", "g12-037", "g12-038", "g12-039", "g12-040", "g12-045", "g12-046", "g12-047", "g12-060", "g12-067", "g12-071", "g12-072", "g12-074", "g12-075", "g12-076", "g12-077", "g12-078", "g12-079", "g12-080", "g12-081", "g12-082", "g12-083", "g12-085", "g12-086", "g12-087", "g12-088", "g12-089", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-131", "g12-134", "g12-145", "g12-146", "g12-147", "g12-148", "g12-152", "g12-153", "g12-154", "g12-155", "g12-165", "g12-167", "g12-169", "g12-170", "g12-171", "g12-172"]
+  "sourceIds": ["g12-035", "g12-037", "g12-038", "g12-039", "g12-040", "g12-045", "g12-046", "g12-047", "g12-060", "g12-067", "g12-071", "g12-072", "g12-074", "g12-075", "g12-076", "g12-077", "g12-078", "g12-079", "g12-080", "g12-081", "g12-082", "g12-083", "g12-085", "g12-086", "g12-087", "g12-088", "g12-089", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-131", "g12-134", "g12-145", "g12-146", "g12-147", "g12-148", "g12-152", "g12-153", "g12-154", "g12-155", "g12-165", "g12-167", "g12-169", "g12-170", "g12-171", "g12-172"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.4,
+      "tr": 69.3
+    },
+    "en": {
+      "title": "Yalta, Dresden and Iwo Jima",
+      "intro": "In the Crimea, Roosevelt, Churchill and Stalin met to shape the peace while their armies closed in on Germany from east and west. Budapest fell after a siege of seven weeks, Allied bombers turned Dresden into a firestorm, and in the Pacific the Americans landed on Iwo Jima and fought through the ruins of Manila. On 23 February, answering the deadline set at Yalta, Türkiye declared war on Germany and Japan.",
+      "why": "Yalta set the frame of postwar Europe — zones in Germany, new borders for Poland and a Soviet promise to fight Japan — and made the United Nations conference a reality. For Türkiye the declaration of war was the ticket to San Francisco and to a seat among the founders of the new world organisation."
+    },
+    "tr": {
+      "title": "Yalta, Dresden ve Iwo Jima",
+      "intro": "Kırım’da Roosevelt, Churchill ve Stalin barışı biçimlendirmek için bir araya gelirken orduları Almanya’yı doğudan ve batıdan kıskaca alıyordu. Yedi haftalık kuşatmanın ardından Budapeşte düştü, Müttefik bombardıman uçakları Dresden’i bir ateş fırtınasına çevirdi; Pasifik’te ise Amerikalılar Iwo Jima’ya çıktı ve Manila’nın yıkıntıları arasında savaştı. Yalta’da konan son tarihe uyan Türkiye de 23 Şubat’ta Almanya’ya ve Japonya’ya savaş ilan etti.",
+      "why": "Yalta, savaş sonrası Avrupa’nın çerçevesini çizdi — Almanya’da işgal bölgeleri, Polonya için yeni sınırlar ve Sovyetlerin Japonya’ya karşı savaşa gireceği sözü — ve Birleşmiş Milletler konferansını gerçeğe dönüştürdü. Türkiye için savaş ilanı, San Francisco’ya ve yeni dünya örgütünün kurucuları arasında bir sandalyeye açılan kapıydı."
+    }
+  }
 }

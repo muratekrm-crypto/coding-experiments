@@ -163,6 +163,33 @@ img { max-width: 100%; }
 .chapter-head .month { font-family: "Cinzel", Georgia, serif; font-weight: 700; letter-spacing: 0.06em; font-size: clamp(32px, 5vw, 58px); line-height: 1.05; margin: 14px 0 6px; }
 .chapter-head h1 { font-weight: 600; font-size: clamp(25px, 3.1vw, 36px); line-height: 1.2; margin: 0 0 12px; text-wrap: balance; max-width: 32ch; }
 .chapter-head .dek { font-size: 20px; color: var(--ink-2); max-width: 62ch; margin: 0; font-style: italic; }
+/* the month's spoken summary: a wireless-dial button, a brass hairline that fills as it plays */
+.listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 0; max-width: 62ch; }
+.listen-btn { display: inline-flex; align-items: center; gap: 10px; font: 700 12.5px/1 "Courier Prime", monospace; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 7px 16px 7px 7px; cursor: pointer; box-shadow: var(--shadow); }
+.listen-btn:hover { border-color: var(--brass); }
+.listen-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.listen-g { position: relative; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); flex: none; }
+.listen-g::before { content: ""; position: absolute; left: 10px; top: 7.5px; border-left: 9px solid var(--accent-ink); border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; }
+.listen-btn.on .listen-g::before { left: 8.5px; top: 8px; width: 3px; height: 10px; border: 0; background: var(--accent-ink); box-shadow: 6px 0 0 var(--accent-ink); }
+.listen-btn.wait .listen-g { animation: listen-wait 1.1s ease-in-out infinite; }
+@keyframes listen-wait { 50% { opacity: 0.45; } }
+.listen-t { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.listen-by { font-family: "Courier Prime", monospace; font-size: 12.5px; letter-spacing: 0.03em; color: var(--ink-3); flex: 1 1 220px; min-width: 0; }
+.listen-bar { flex: 1 0 100%; height: 12px; position: relative; cursor: pointer; display: none; }
+.listen.active .listen-bar { display: block; }
+.listen-bar::before, .listen-bar i { content: ""; position: absolute; left: 0; top: 5px; height: 2px; }
+.listen-bar::before { right: 0; background: var(--rule); }
+.listen-bar i { width: var(--p, 0%); background: var(--brass); }
+.listen-msg { flex: 1 0 100%; margin: 0; font-size: 14px; color: var(--accent); }
+.listen-text { flex: 1 0 100%; font-size: 16px; }
+.listen-text summary { cursor: pointer; font-family: "Courier Prime", monospace; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); width: max-content; }
+.listen-text h3 { font-family: "Cinzel", Georgia, serif; font-weight: 600; font-size: 18px; letter-spacing: 0.04em; margin: 12px 0 6px; }
+.listen-text h4 { font-family: "Courier Prime", monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); margin: 12px 0 4px; }
+.listen-text p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.listen-notes { margin-top: 14px; border-left: 3px solid var(--accent); padding-left: 14px; }
+.listen-notes h4 { color: var(--accent); margin-top: 0; }
+.listen-notes ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.listen-notes li + li { margin-top: 6px; }
 .screen { position: relative; margin: 26px 0 8px; background: var(--screen); border-radius: 4px; overflow: hidden; aspect-ratio: 2.39 / 1; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7); max-width: 100%; }
 .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .screen .poster-title { position: absolute; left: 0; right: 0; bottom: 16%; text-align: center; color: #e9e3d6; font-family: "Cinzel", Georgia, serif; font-size: clamp(18px, 3vw, 34px); letter-spacing: 0.1em; text-shadow: 0 2px 8px #000; pointer-events: none; padding-inline: 16px; }

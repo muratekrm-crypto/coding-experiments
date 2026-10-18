@@ -593,5 +593,25 @@
     "g11-179",
     "g11-180",
     "g11-181"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.9,
+      "tr": 67.1
+    },
+    "en": {
+      "title": "Antwerp Opened, Tokyo Bombed",
+      "intro": "The Canadians cleared the Scheldt estuary and opened Antwerp to Allied shipping, and RAF bombers at last sank the Tirpitz. From Saipan the B-29s began their campaign against Tokyo, while in China Japan’s Ichi-Go offensive overran the American air bases in the south. Roosevelt won a fourth term, the Hunger Winter set in across the western Netherlands, and on the Turkish border Stalin deported the Ahıska Turks.",
+      "why": "With Antwerp open, the Western Allies at last had the port they needed to supply a final offensive into Germany. The deportation of the Ahıska Turks, a people who had never seen a German soldier, showed that Stalin’s deportations aimed as much at securing borders and future claims as at punishing supposed collaboration."
+    },
+    "tr": {
+      "title": "Anvers Açılıyor, Tokyo Bombalanıyor",
+      "intro": "Kanadalılar Scheldt Nehri’nin ağzını temizleyip Anvers’i Müttefik gemilerine açtı; İngiliz bombardıman uçakları da sonunda Tirpitz’i batırdı. B-29’lar Saipan’dan Tokyo’ya karşı hava seferini başlattı, Çin’de ise Japonya’nın Ichi-Go taarruzu güneydeki Amerikan hava üslerini ele geçirdi. Roosevelt dördüncü kez seçildi, batı Hollanda’da Açlık Kışı başladı; Türkiye sınırında ise Stalin Ahıska Türklerini sürgün etti.",
+      "why": "Anvers’in açılmasıyla Batılı Müttefikler, Almanya’ya karşı son taarruzu besleyecek limana sonunda kavuştu. Hiçbir Alman askeri görmemiş bir halk olan Ahıska Türklerinin sürülmesi ise Stalin’in sürgünlerinin sözde işbirliğini cezalandırmak kadar sınırları güvenceye almayı ve ileriki toprak taleplerini hazırlamayı da amaçladığını gösterdi."
+    }
+  }
 }

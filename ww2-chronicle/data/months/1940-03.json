@@ -271,5 +271,25 @@
     ],
     "whyItMatters": "Mart 1940 bir savaşı kapattı ve büyük bir suçu harekete geçirdi. Moskova antlaşması Finlandiya'nın bağımsızlığını kurtardı, ama Finlandiya'yı 1941'de Hitler'in Sovyetler Birliği'ne karşı savaşına sokacak bir hınç bıraktı; Kızıl Ordu'nun kötü performansı da SSCB'nin hızla çökeceği yolundaki Alman yanılsamasını besledi. Politbüro'nun 5 Mart kararı, Polonya subay kadrosunun ve eğitimli seçkinlerinin büyük bölümünün Katyn'de ve başka yerlerde katledilmesine ve Polonya-Sovyet ilişkilerini elli yıl boyunca zehirleyen bir yalana yol açtı. Batı'da Reynaud'nun iktidara gelmesi ve ayrı barış yapmama taahhüdü haziran dramlarının sahnesini kurdu; Bakü planları ise Müttefiklerin Hitler'in yanı sıra Stalin'le de savaşmaya ne kadar yaklaştığını gösterdi."
   },
-  "sourceIds": ["g02-007", "g02-030", "g02-041", "g02-044", "g02-048", "g02-049", "g02-050", "g02-066", "g02-067", "g02-068", "g02-069", "g02-070", "g02-078", "g02-080", "g02-083", "g02-093", "g02-094", "g02-095", "g02-096", "g02-097", "g02-100", "g02-103", "g02-104", "g02-110", "g02-111", "g02-117", "g02-118", "g02-119", "g02-123", "g02-124", "g02-142", "g02-143", "g02-145", "g02-146", "g02-147", "g02-148", "g02-152", "g02-155", "g02-158", "g02-166", "g02-090", "g02-120", "g02-163", "g02-086"]
+  "sourceIds": ["g02-007", "g02-030", "g02-041", "g02-044", "g02-048", "g02-049", "g02-050", "g02-066", "g02-067", "g02-068", "g02-069", "g02-070", "g02-078", "g02-080", "g02-083", "g02-093", "g02-094", "g02-095", "g02-096", "g02-097", "g02-100", "g02-103", "g02-104", "g02-110", "g02-111", "g02-117", "g02-118", "g02-119", "g02-123", "g02-124", "g02-142", "g02-143", "g02-145", "g02-146", "g02-147", "g02-148", "g02-152", "g02-155", "g02-158", "g02-166", "g02-090", "g02-120", "g02-163", "g02-086"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 69.5,
+      "tr": 77.6
+    },
+    "en": {
+      "title": "A Hard Peace in the North",
+      "intro": "Finland made peace on Soviet terms and gave up a tenth of its territory. In Moscow the Politburo secretly approved the shooting of captive Polish officers and officials, some 22,000 of whom would be murdered, while in the west Paul Reynaud replaced Daladier and the Allies resolved to mine Norwegian waters. In Nanjing, Japan installed a collaborationist Chinese government under Wang Jingwei.",
+      "why": "The Winter War ended with Finland independent but embittered — ready, in 1941, to join Germany’s attack on the Soviet Union. The Katyn decision was one of the great crimes of the war, and the Soviet lie about it poisoned Polish–Soviet relations for half a century. A harder mood in London and Paris, and Hitler’s own plans, now set Scandinavia on course for a clash."
+    },
+    "tr": {
+      "title": "Kuzeyde Ağır Bir Barış",
+      "intro": "Finlandiya Sovyet şartlarıyla barış imzalayarak topraklarının onda birini bıraktı. Moskova’da Politbüro esir Polonyalı subayların ve memurların kurşuna dizilmesini gizlice onayladı, bunların 22.000 kadarı katledilecekti; batıda Daladier’nin yerini Paul Reynaud aldı ve Müttefikler Norveç karasularını mayınlamaya karar verdi. Nankin’de ise Japonya, Wang Jingwei başkanlığında işbirlikçi bir Çin hükûmeti kurdu.",
+      "why": "Kış Savaşı, Finlandiya’nın bağımsızlığını koruduğu ama kırgın çıktığı bir barışla bitti; 1941’de Almanya’nın Sovyetler Birliği’ne saldırısına katılmaya hazır bir Finlandiya’ydı bu. Katyn kararı savaşın büyük suçlarından biriydi ve Sovyetlerin bu konudaki yalanı Polonya-Sovyet ilişkilerini yarım yüzyıl boyunca zehirledi. Londra’da ve Paris’te sertleşen hava ile Hitler’in kendi planları, İskandinavya’yı bir çatışmaya doğru sürüklüyordu."
+    }
+  }
 }

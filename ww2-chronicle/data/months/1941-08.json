@@ -772,5 +772,25 @@
     "g05-102",
     "g05-103",
     "g05-104"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 49.5,
+      "tr": 49.4
+    },
+    "en": {
+      "title": "The Atlantic Charter",
+      "intro": "In August Churchill and Roosevelt met at sea and set out common aims for the post-war world, while British and Soviet troops occupied Iran to open a supply route to Russia. On the Eastern Front, Hitler turned his armies south towards Kyiv — and behind the lines the murder of Jews grew into the destruction of whole communities.",
+      "why": "The Atlantic Charter became the founding text of the Allied cause and, later, of the United Nations. In the east, the massacres of late summer show the Holocaust escalating step by step, from the shooting of men to the destruction of entire Jewish communities."
+    },
+    "tr": {
+      "title": "Atlantik Bildirisi",
+      "intro": "Bu ay Churchill ile Roosevelt denizde buluşarak savaş sonrası dünya için ortak amaçlar belirledi; İngiliz ve Sovyet birlikleri de Rusya’ya bir ikmal yolu açmak için İran’ı işgal etti. Doğu Cephesi’nde Hitler ordularını güneye, Kiev’e çevirdi — cephe gerisinde ise Yahudilerin katledilmesi bütün toplulukların yok edilmesine dönüştü.",
+      "why": "Atlantik Bildirisi Müttefik davasının, daha sonra da Birleşmiş Milletlerin kurucu metni oldu. Doğuda ise yaz sonunun katliamları Holokost’un adım adım nasıl tırmandığını gösterir — erkeklerin kurşuna dizilmesinden bütün Yahudi topluluklarının yok edilmesine."
+    }
+  }
 }

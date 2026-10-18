@@ -728,5 +728,25 @@
     "g06-134",
     "g06-135",
     "g06-136"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 59.2,
+      "tr": 60.8
+    },
+    "en": {
+      "title": "The United Nations and Wannsee",
+      "intro": "The new year opened with twenty-six nations pledging to fight the Axis together as the United Nations. Japan pressed on into Malaya, Burma and the islands of the Pacific, U-boats struck off America’s east coast, and in Türkiye bread was rationed. In a villa by a Berlin lake, officials of the Nazi state met to coordinate the murder of Europe’s Jews.",
+      "why": "The Declaration by United Nations turned the wartime alliance into a formal coalition with shared aims — and gave the future world organisation its name. Wannsee did not start the Holocaust, which was already under way, but it harnessed the whole machinery of the German state to carry it out across the continent."
+    },
+    "tr": {
+      "title": "Birleşmiş Milletler ve Wannsee",
+      "intro": "Yeni yıl, yirmi altı ulusun Birleşmiş Milletler adı altında Mihver’e karşı birlikte savaşma sözü vermesiyle açıldı. Japonya Malaya’da, Birmanya’da ve Pasifik adalarında ilerlemeyi sürdürdü, Alman denizaltıları Amerika’nın doğu kıyısını vurdu, Türkiye’de ise ekmek karneye bağlandı. Berlin’de bir göl kıyısındaki villada Nazi devletinin yetkilileri, Avrupa Yahudilerinin katlini eşgüdümlemek üzere toplandı.",
+      "why": "Birleşmiş Milletler Beyannamesi savaş ittifakını ortak amaçları olan resmî bir koalisyona dönüştürdü ve geleceğin dünya örgütüne adını verdi. Wannsee Holokost’u başlatmadı, Holokost zaten sürüyordu; ama Alman devletinin bütün mekanizmasını onu kıta çapında uygulamak üzere seferber etti."
+    }
+  }
 }

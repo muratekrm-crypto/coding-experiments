@@ -630,5 +630,25 @@
     "g03-122",
     "g03-123",
     "g03-125"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 75.2,
+      "tr": 71.3
+    },
+    "en": {
+      "title": "The Arsenal of Democracy",
+      "intro": "In the Western Desert a small British force routed the Italian army in Egypt, while in Berlin Hitler signed the directive for the invasion of the Soviet Union. Off Silivri, a boat crowded with Jewish refugees broke up in a storm. Roosevelt promised that America would become “the great arsenal of democracy”, and the same night German bombers set the City of London ablaze.",
+      "why": "Operation Compass showed that Mussolini’s empire in Africa was hollow, and it would soon draw Germany into the desert war. Directive No. 21 turned Hitler’s plan into orders — from now on the war against the Soviet Union, and the mass murder that would go with it, was being prepared in earnest. Roosevelt’s promise to make America the arsenal of democracy, soon to take shape as Lend-Lease, meant that Britain would not be forced out of the war for lack of money."
+    },
+    "tr": {
+      "title": "Demokrasinin Cephaneliği",
+      "intro": "Batı Çölü’nde küçük bir İngiliz kuvveti Mısır’daki İtalyan ordusunu bozguna uğratırken Berlin’de Hitler Sovyetler Birliği’nin işgaline ilişkin direktifi imzaladı. Silivri açıklarında Yahudi mültecilerle dolu bir tekne fırtınada parçalandı. Roosevelt Amerika’nın “demokrasinin büyük cephaneliği” olacağını vaat etti; aynı gece Alman bombardıman uçakları Londra’nın City semtini ateşe verdi.",
+      "why": "Pusula Harekâtı, Mussolini’nin Afrika’daki imparatorluğunun içinin boş olduğunu gösterdi ve kısa süre sonra Almanya’yı çöl savaşına çekecekti. 21 Numaralı Direktif Hitler’in planını emre dönüştürdü; Sovyetler Birliği’ne karşı savaş ve ona eşlik edecek toplu katliamlar artık ciddi biçimde hazırlanıyordu. Roosevelt’in Amerika’yı demokrasinin cephaneliği yapma vaadi, kısa süre sonra Ödünç Verme ve Kiralama (Lend-Lease) olarak şekillenecek ve İngiltere’nin para yokluğundan savaştan çekilmek zorunda kalmayacağı anlamına gelecekti."
+    }
+  }
 }

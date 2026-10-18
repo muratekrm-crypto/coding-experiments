@@ -285,5 +285,25 @@
     ],
     "whyItMatters": "Ocak 1945, Avrupa'da savaşın nasıl biteceğini belirledi. Kızıl Ordu üç haftada Almanya'nın orta cephesini yok etti, Silezya sanayi bölgesini ele geçirdi ve Berlin'e bir sıçrayış mesafesinde Oder'e dayandı; Ardenler'deki başarısızlık da Hitler'in elinde Batılı Müttefikleri durduracak bir güç bırakmadı. Auschwitz'in kurtuluşu dünyayı savaşın en büyük suçuyla yüz yüze getirdi; ölüm yürüyüşleri ise öldürmenin durmadığını gösteriyordu. Milyonlarca Almanın doğudan kaçışı, 1945'ten sonra Orta Avrupa'yı yeniden biçimlendirecek büyük nüfus hareketlerinin başlangıcıydı. Sovyet orduları artık Polonya'ya ve Balkanlar'a hâkimken Müttefikler, güç dengesinin çoktan değiştiğini bilerek Yalta'ya gittiler."
   },
-  "sourceIds": ["g12-001", "g12-002", "g12-003", "g12-004", "g12-005", "g12-006", "g12-007", "g12-008", "g12-009", "g12-010", "g12-011", "g12-012", "g12-013", "g12-014", "g12-015", "g12-016", "g12-017", "g12-018", "g12-019", "g12-020", "g12-021", "g12-022", "g12-023", "g12-024", "g12-025", "g12-026", "g12-027", "g12-028", "g12-029", "g12-030", "g12-031", "g12-032", "g12-033", "g12-034", "g12-036", "g12-037", "g12-038", "g12-040", "g12-041", "g12-042", "g12-043", "g12-044", "g12-045", "g12-046", "g12-047", "g12-048", "g12-049", "g12-050", "g12-051", "g12-052", "g12-053", "g12-054", "g12-055", "g12-056", "g12-057", "g12-058", "g12-059", "g12-060", "g12-061", "g12-062", "g12-063", "g12-064", "g12-065", "g12-067", "g12-068", "g12-069", "g12-071", "g12-073", "g12-081", "g12-083", "g12-087", "g12-088", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-106", "g12-117", "g12-132", "g12-133", "g12-134", "g12-135", "g12-136", "g12-137", "g12-138", "g12-142", "g12-143", "g12-144", "g12-145", "g12-152", "g12-157", "g12-158", "g12-159", "g12-160", "g12-161", "g12-167", "g12-169", "g12-170", "g12-171", "g12-172"]
+  "sourceIds": ["g12-001", "g12-002", "g12-003", "g12-004", "g12-005", "g12-006", "g12-007", "g12-008", "g12-009", "g12-010", "g12-011", "g12-012", "g12-013", "g12-014", "g12-015", "g12-016", "g12-017", "g12-018", "g12-019", "g12-020", "g12-021", "g12-022", "g12-023", "g12-024", "g12-025", "g12-026", "g12-027", "g12-028", "g12-029", "g12-030", "g12-031", "g12-032", "g12-033", "g12-034", "g12-036", "g12-037", "g12-038", "g12-040", "g12-041", "g12-042", "g12-043", "g12-044", "g12-045", "g12-046", "g12-047", "g12-048", "g12-049", "g12-050", "g12-051", "g12-052", "g12-053", "g12-054", "g12-055", "g12-056", "g12-057", "g12-058", "g12-059", "g12-060", "g12-061", "g12-062", "g12-063", "g12-064", "g12-065", "g12-067", "g12-068", "g12-069", "g12-071", "g12-073", "g12-081", "g12-083", "g12-087", "g12-088", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-106", "g12-117", "g12-132", "g12-133", "g12-134", "g12-135", "g12-136", "g12-137", "g12-138", "g12-142", "g12-143", "g12-144", "g12-145", "g12-152", "g12-157", "g12-158", "g12-159", "g12-160", "g12-161", "g12-167", "g12-169", "g12-170", "g12-171", "g12-172"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 66.4,
+      "tr": 65.1
+    },
+    "en": {
+      "title": "The Red Army Reaches the Oder — and Auschwitz",
+      "intro": "The year opened with Germany’s last gambles in the west failing, and on 12 January the Red Army launched one of the largest offensives of the war from the Vistula. In three weeks it swept across Poland to the Oder, barely 70 kilometres from Berlin, while millions of Germans fled west through the snow. On 27 January Soviet soldiers entered Auschwitz, only days after the SS had driven most of its prisoners out on death marches.",
+      "why": "The Vistula–Oder offensive settled that the Soviet Union, not the Western Allies, would take Berlin and dominate eastern Europe after the war. And the arrival of Soviet troops at Auschwitz began the long process by which the world learned, camp by camp, what the Holocaust had been."
+    },
+    "tr": {
+      "title": "Kızıl Ordu Oder’e ve Auschwitz’e Ulaşıyor",
+      "intro": "Yıl, Almanya’nın batıdaki son kumarlarının boşa çıkmasıyla açıldı; 12 Ocak’ta Kızıl Ordu, savaşın en büyük taarruzlarından birini Vistül’den başlattı. Üç haftada Polonya’yı boydan boya geçip Berlin’e ancak 70 kilometre uzaklıktaki Oder’e dayandı; milyonlarca Alman ise karda batıya kaçıyordu. 27 Ocak’ta Sovyet askerleri Auschwitz’e girdi; SS, mahkûmların çoğunu yalnızca birkaç gün önce ölüm yürüyüşlerine sürmüştü.",
+      "why": "Vistül-Oder Taarruzu, Berlin’i Batılı Müttefiklerin değil Sovyetler Birliği’nin alacağını ve savaştan sonra Doğu Avrupa’ya onun hâkim olacağını belirledi. Sovyet askerlerinin Auschwitz’e ulaşması da dünyanın Holokost’un ne olduğunu kamp kamp öğreneceği uzun sürecin başlangıcı oldu."
+    }
+  }
 }

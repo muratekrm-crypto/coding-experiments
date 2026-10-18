@@ -730,5 +730,25 @@
     "g09-132",
     "g09-139",
     "g09-140"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 44.7,
+      "tr": 48
+    },
+    "en": {
+      "title": "Kursk and Sicily",
+      "intro": "In a single week the Germans launched their last great offensive in the East and the Allies landed in Sicily. The attack at Kursk broke on the Soviet defences, and about two weeks after the landings Mussolini fell. At the end of the month British and American bombers burned the heart out of Hamburg.",
+      "why": "After Kursk the Wehrmacht never again mounted a strategic offensive in the East; from now on it could only delay the Red Army’s advance. The fall of Mussolini, the first Axis dictator to go, showed that the alliance itself was cracking."
+    },
+    "tr": {
+      "title": "Kursk ve Sicilya",
+      "intro": "Tek bir hafta içinde Almanlar Doğu Cephesi’ndeki son büyük taarruzlarını başlattı, Müttefikler de Sicilya’ya çıktı. Kursk’taki saldırı Sovyet savunmasına çarpıp kırıldı; çıkarmadan iki hafta kadar sonra da Mussolini devrildi. Ayın sonunda İngiliz ve Amerikan bombardıman uçakları Hamburg’un kalbini yaktı.",
+      "why": "Kursk’tan sonra Wehrmacht Doğu’da bir daha stratejik bir taarruz yapamadı; artık yalnızca Kızıl Ordu’nun ilerleyişini geciktirebilirdi. Devrilen ilk Mihver diktatörü olan Mussolini’nin düşüşü, ittifakın kendisinin de çatırdadığını gösterdi."
+    }
+  }
 }

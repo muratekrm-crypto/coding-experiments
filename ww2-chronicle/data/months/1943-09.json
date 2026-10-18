@@ -719,5 +719,25 @@
     "g09-148",
     "g09-149",
     "g09-150"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 54.6,
+      "tr": 58.7
+    },
+    "en": {
+      "title": "Italy Surrenders",
+      "intro": "Italy signed an armistice, and the Germans, long prepared, seized most of the country and disarmed the Italian army from France to Greece. The Allies landed at Salerno and nearly lost their beachhead, while German commandos freed Mussolini to lead a puppet state in the north. In the Aegean, off the Turkish coast, Churchill gambled on the Dodecanese; in the East, the Red Army reached the Dnieper.",
+      "why": "Italy’s surrender opened a long and costly campaign up the peninsula and left the Italians caught between German occupation, the Allied advance and civil war. For Türkiye, the fighting in the Dodecanese brought the war within sight of its shores."
+    },
+    "tr": {
+      "title": "İtalya Teslim Oluyor",
+      "intro": "İtalya mütareke imzaladı; uzun süredir hazırlıklı olan Almanlar ise ülkenin büyük bölümünü ele geçirip Fransa’dan Yunanistan’a kadar İtalyan ordusunu silahsızlandırdı. Müttefikler Salerno’ya çıktı ve köprübaşını neredeyse kaybediyordu; Alman komandoları ise Mussolini’yi kuzeyde bir kukla devletin başına geçirmek üzere kurtardı. Ege’de, Türkiye kıyılarının hemen açığında Churchill Oniki Ada’da bir kumar oynadı; Doğu’da ise Kızıl Ordu Dinyeper’e ulaştı.",
+      "why": "İtalya’nın teslim olması yarımada boyunca uzun ve pahalı bir mücadelenin kapısını araladı, İtalyanları da Alman işgali, Müttefik ilerleyişi ve iç savaş arasında sıkıştırdı. Türkiye içinse Oniki Ada’daki çarpışmalar savaşı kıyılarından görülecek kadar yakına getirdi."
+    }
+  }
 }

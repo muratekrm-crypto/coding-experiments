@@ -656,5 +656,25 @@
     "g03-124",
     "g03-126",
     "g03-129"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 69.6,
+      "tr": 69.7
+    },
+    "en": {
+      "title": "The Blitz Begins",
+      "intro": "On 7 September the Luftwaffe switched its main effort to London, beginning the Blitz, and on 15 September Fighter Command won the decisive day of the Battle of Britain; two days later Hitler postponed the invasion. The United States traded fifty old destroyers for British bases and introduced its first peacetime draft. In the east, Japan moved into northern Indochina, and on 27 September Germany, Italy and Japan signed the Tripartite Pact.",
+      "why": "The Battle of Britain was Hitler’s first defeat — Britain survived as a base from which the war could one day be carried back to the continent. The bombing of London, instead of breaking morale, stiffened it and won Britain sympathy in America. The Tripartite Pact linked the wars in Europe and Asia and was meant to frighten the United States into staying out; it had the opposite effect."
+    },
+    "tr": {
+      "title": "Blitz Başlıyor",
+      "intro": "7 Eylül’de Luftwaffe asıl yükünü Londra’ya çevirerek Blitz’i başlattı; 15 Eylül’de Av Komutanlığı Britanya Muharebesi’nin belirleyici gününü kazandı ve iki gün sonra Hitler işgali erteledi. ABD elli eski muhribi İngiliz üsleriyle takas etti ve barış zamanında ilk kez zorunlu askerlik getirdi. Doğuda Japonya Kuzey Çinhindi’ne girdi; 27 Eylül’de de Almanya, İtalya ve Japonya Üçlü Pakt’ı imzaladı.",
+      "why": "Britanya Muharebesi Hitler’in ilk yenilgisiydi; İngiltere, savaşın bir gün kıtaya geri taşınabileceği bir üs olarak ayakta kaldı. Londra’nın bombalanması morali kırmak yerine sağlamlaştırdı ve İngiltere’ye Amerika’da sempati kazandırdı. Avrupa’daki ve Asya’daki savaşları birbirine bağlayan Üçlü Pakt, ABD’yi korkutup savaşın dışında tutmayı amaçlıyordu; tam tersi bir etki yarattı."
+    }
+  }
 }

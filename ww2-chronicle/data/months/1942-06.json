@@ -662,5 +662,33 @@
     "g06-136",
     "g06-137",
     "g06-138"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 58.9,
+      "tr": 58.3
+    },
+    "en": {
+      "title": "Midway",
+      "intro": "June brought the turning point of the Pacific war at Midway, where Japan lost four aircraft carriers in a single day. In Europe the Nazis wiped out the Czech village of Lidice, Rommel took Tobruk, and on 28 June Germany opened its great summer offensive towards the Volga and the Caucasus. In Amsterdam a girl received a diary for her thirteenth birthday.",
+      "why": "Midway destroyed the core of Japan’s carrier force and many of its best aircrews, and from now on American shipyards would outbuild Japan many times over. In the west, the fall of Tobruk opened the road to Egypt, while news of the mass murder of Poland’s Jews began to reach the free world through the underground."
+    },
+    "tr": {
+      "title": "Midway",
+      "intro": "Bu ay Pasifik savaşının dönüm noktası Midway’de yaşandı; Japonya tek bir günde dört uçak gemisi kaybetti. Avrupa’da Naziler Çek köyü Lidice’yi yeryüzünden sildi, Rommel Tobruk’u aldı ve 28 Haziran’da Almanya Volga’ya ve Kafkasya’ya doğru büyük yaz taarruzunu başlattı. Amsterdam’da ise bir kız on üçüncü doğum gününde hediye olarak bir günlük aldı.",
+      "why": "Midway, Japonya’nın uçak gemisi gücünün çekirdeğini ve en iyi pilotlarının çoğunu yok etti; bundan sonra Amerikan tersaneleri Japonya’dan kat kat fazlasını üretecekti. Batıda ise Tobruk’un düşüşü Mısır yolunu açtı; bu sırada Polonya Yahudilerinin toplu katliamına ilişkin haberler yeraltı örgütleri aracılığıyla özgür dünyaya ulaşmaya başladı."
+    },
+    "notes": {
+      "en": [
+        "Japan lost about 110 aircrew at Midway. What it could not replace was the four carriers and their experienced crews, not most of its elite pilots, as is often claimed (Parshall and Tully, Shattered Sword)."
+      ],
+      "tr": [
+        "Kayıtta Midway’in Japonya’nın “en iyi pilotlarının çoğunu” yok ettiği söyleniyor; bu yaygın bir efsanedir. Japonya Midway’de yaklaşık 110 uçucu kaybetti; yerine konamayan kayıp, dört uçak gemisi ve deneyimli mürettebatıydı (Parshall ve Tully, Shattered Sword)."
+      ]
+    }
+  }
 }

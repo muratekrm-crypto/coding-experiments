@@ -718,5 +718,25 @@
     "g08-177",
     "g08-178",
     "g08-179"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 56,
+      "tr": 54.9
+    },
+    "en": {
+      "title": "After Stalingrad",
+      "intro": "Stalingrad’s last defenders surrendered and Japan quietly abandoned Guadalcanal; on both sides of the world the Axis had passed its high-water mark. In Tunisia, Rommel gave the untested Americans a bloody lesson at Kasserine. In Germany the regime answered defeat with a call for total war, while a few students in Munich and a crowd of women in Berlin dared to defy it.",
+      "why": "Stalingrad was the psychological turning point of the war; from now on Germans and their allies alike began to reckon with the possibility of defeat. Goebbels’s speech showed how the regime meant to answer, by demanding ever more sacrifice and tightening its grip at home."
+    },
+    "tr": {
+      "title": "Stalingrad’dan Sonra",
+      "intro": "Stalingrad’ın son savunucuları teslim oldu, Japonya da Guadalcanal’ı sessizce terk etti; dünyanın iki ucunda Mihver en ileri noktasını geride bırakmıştı. Tunus’ta Rommel, tecrübesiz Amerikalılara Kasserine’de kanlı bir ders verdi. Almanya’da rejim yenilgiye topyekûn savaş çağrısıyla karşılık verirken Münih’te bir avuç öğrenci ve Berlin’de bir grup kadın ona meydan okumaya cesaret etti.",
+      "why": "Stalingrad savaşın psikolojik dönüm noktasıydı; bundan sonra Almanlar da müttefikleri de yenilgi ihtimalini hesaba katmaya başladı. Goebbels’in nutku, rejimin buna daha fazla fedakârlık isteyerek ve ülke içindeki baskıyı artırarak karşılık vereceğini gösterdi."
+    }
+  }
 }

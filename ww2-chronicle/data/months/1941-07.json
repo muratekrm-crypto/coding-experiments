@@ -734,5 +734,33 @@
     "g05-100",
     "g05-101",
     "g05-106"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53.2,
+      "tr": 51.7
+    },
+    "en": {
+      "title": "Scorched Earth",
+      "intro": "German armies pushed deep into the Soviet Union, but at Smolensk their advance was checked for the first time, and Stalin called his people to a war of survival. On the far side of the world, Japan moved into southern Indochina, and the United States answered by freezing Japanese assets and cutting off Japan’s oil.",
+      "why": "The Soviet state did not collapse as Hitler had expected — its factories were moved east and its armies kept fighting. The oil embargo set Japan and the United States on the road to Pearl Harbor, and Göring’s order showed that the Nazi leadership was now planning the fate of all of Europe’s Jews."
+    },
+    "tr": {
+      "title": "Kavrulmuş Toprak",
+      "intro": "Alman orduları Sovyetler Birliği’nin derinliklerine ilerledi, ama ilerleyişleri Smolensk’te ilk kez sekteye uğradı; Stalin de halkını bir var olma savaşına çağırdı. Dünyanın öbür ucunda Japonya güney Çinhindi’ne girdi, Amerika Birleşik Devletleri de Japon varlıklarını dondurup Japonya’nın petrolünü keserek karşılık verdi.",
+      "why": "Sovyet devleti Hitler’in beklediği gibi çökmedi — fabrikaları doğuya taşındı, orduları savaşmayı sürdürdü. Petrol ambargosu Japonya ile Amerika Birleşik Devletleri’ni Pearl Harbor’a giden yola soktu; Göring’in emri de Nazi yönetiminin artık bütün Avrupa Yahudilerinin akıbetini planladığını gösteriyordu."
+    },
+    "notes": {
+      "en": [
+        "The United States froze Japanese assets on 26 July. The oil was cut off in the weeks that followed: export controls on aviation fuel and key oil products came on 1 August, and together with the freeze they amounted in practice to a full embargo."
+      ],
+      "tr": [
+        "ABD, Japon varlıklarını 26 Temmuz’da dondurdu. Petrol ise sonraki haftalarda kesildi: uçak yakıtı ve başlıca petrol ürünlerine ihracat denetimi 1 Ağustos’ta geldi ve dondurmayla birlikte fiilen tam bir ambargoya dönüştü."
+      ]
+    }
+  }
 }

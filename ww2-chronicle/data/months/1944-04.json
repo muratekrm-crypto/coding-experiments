@@ -630,5 +630,25 @@
   "g10-123",
   "g10-124",
   "g10-125"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 56.1,
+      "tr": 56.8
+    },
+    "en": {
+      "title": "Escape from Auschwitz",
+      "intro": "Two prisoners escaped from Auschwitz and wrote the most detailed account of the killing centre yet to reach the outside world. In India a small garrison held Kohima against a whole Japanese division, while in China Japan opened the largest offensive in its history. The Red Army liberated Odesa and broke into Crimea, and Türkiye stopped selling chrome to Germany.",
+      "why": "The Vrba–Wetzler report removed any doubt about what Auschwitz was, just as the deportations from Hungary were about to begin. Türkiye’s chrome embargo cut Germany off from one of its main sources of a vital metal and marked Ankara’s turn toward the Allies."
+    },
+    "tr": {
+      "title": "Auschwitz’ten Kaçış",
+      "intro": "Auschwitz’ten kaçan iki mahkûm, bu ölüm merkezine dair dış dünyaya o güne kadar ulaşmış en ayrıntılı tanıklığı kaleme aldı. Hindistan’da küçük bir garnizon Kohima’yı koca bir Japon tümenine karşı savunurken Japonya Çin’de tarihinin en büyük taarruzunu başlattı. Kızıl Ordu Odessa’yı kurtarıp Kırım’a girdi; Türkiye de Almanya’ya krom satışını durdurdu.",
+      "why": "Vrba–Wetzler raporu, Macaristan’dan sürgünler başlamak üzereyken Auschwitz’in ne olduğuna dair her türlü şüpheyi ortadan kaldırdı. Türkiye’nin krom ambargosu Almanya’yı hayati bir metalin başlıca kaynaklarından birinden yoksun bıraktı ve Ankara’nın Müttefiklere yönelişinin başlangıcı oldu."
+    }
+  }
 }

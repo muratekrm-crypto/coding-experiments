@@ -692,5 +692,25 @@
     "g12-171",
     "g12-175",
     "g12-176"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 65.1,
+      "tr": 62.9
+    },
+    "en": {
+      "title": "Across the Rhine",
+      "intro": "In the west the Allies seized a bridge at Remagen and then crossed the Rhine in force, while Hitler ordered Germany itself to be destroyed rather than surrendered. Over Tokyo a single night of fire killed tens of thousands, and in Burma the British Fourteenth Army took Mandalay. For Türkiye the month brought a chill from the north, when Moscow announced that it would not renew the 1925 treaty of friendship.",
+      "why": "The Rhine was Germany’s last great natural barrier in the west; once it was crossed, the end came within weeks. The Tokyo raid showed how far the bombing of cities had gone, and the Soviet note to Ankara opened the pressure on Türkiye that would help draw it into the Western alliance after the war."
+    },
+    "tr": {
+      "title": "Ren’in Ötesine",
+      "intro": "Batıda Müttefikler Remagen’de bir köprüyü ele geçirdi, ardından Ren’i büyük kuvvetlerle geçti; Hitler ise Almanya’nın teslim edilmesindense yok edilmesini emretti. Tokyo’da tek bir gecelik yangın on binlerce insanı öldürdü, Birmanya’da İngiliz 14. Ordusu Mandalay’ı aldı. Türkiye için ay, Moskova’nın 1925 dostluk antlaşmasını yenilemeyeceğini bildirmesiyle kuzeyden esen soğuk bir rüzgâr getirdi.",
+      "why": "Ren, Almanya’nın batıdaki son büyük doğal engeliydi; bu engel aşılınca savaşın sonu birkaç hafta içinde geldi. Tokyo baskını şehirlerin bombalanmasının nereye vardığını gösterdi; Moskova’nın Ankara’ya verdiği nota ise savaştan sonra Türkiye’yi Batı ittifakına yaklaştıracak Sovyet baskısının başlangıcı oldu."
+    }
+  }
 }

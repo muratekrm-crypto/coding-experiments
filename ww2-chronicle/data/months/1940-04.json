@@ -277,5 +277,25 @@
     ],
     "whyItMatters": "Nisan 1940 Garip Savaş'ı bitirdi. Almanya'nın Danimarka ve Norveç'i ele geçirmesi İsveç demir cevherini güvenceye aldı, donanmaya ve Luftwaffe'ye İngiltere'ye ve Kuzey Atlantik'e bakan üsler kazandırdı; baskının ve hava üstünlüğünün gücünü gösterdi. Yine de pahalıya mal oldu: Alman donanmasının kayıpları Hitler'in İngiltere'ye karşı seçeneklerini kısıtlayacaktı. Müttefikler için karmakarışık Norveç harekâtı zayıf liderliği açığa çıkardı ve Chamberlain hükümetinin sonunu getirdi. Norveç'in teslim olmayı reddetmesi, yani kralının, hükümetinin, altınının ve devasa ticaret filosunun Müttefik davasına hizmet etmek üzere kurtulması, İngiltere'ye önemli bir ortak kazandırdı. Sovyetler Birliği'nin batısında ise Katyn katliamı, yarım yüzyıl gizlenecek bir suçla Polonya seçkinlerinin büyük bölümünü yok etti."
   },
-  "sourceIds": ["g02-078", "g02-079", "g02-080", "g02-081", "g02-083", "g02-086", "g02-090", "g02-091", "g02-092", "g02-093", "g02-094", "g02-095", "g02-096", "g02-099", "g02-108", "g02-113", "g02-114", "g02-115", "g02-116", "g02-120", "g02-141", "g02-143", "g02-147", "g02-152", "g02-160", "g02-163", "g02-165", "g02-167", "g02-171", "g02-071", "g02-072", "g02-073", "g02-164"]
+  "sourceIds": ["g02-078", "g02-079", "g02-080", "g02-081", "g02-083", "g02-086", "g02-090", "g02-091", "g02-092", "g02-093", "g02-094", "g02-095", "g02-096", "g02-099", "g02-108", "g02-113", "g02-114", "g02-115", "g02-116", "g02-120", "g02-141", "g02-143", "g02-147", "g02-152", "g02-160", "g02-163", "g02-165", "g02-167", "g02-171", "g02-071", "g02-072", "g02-073", "g02-164"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.4,
+      "tr": 70.8
+    },
+    "en": {
+      "title": "Norway Invaded",
+      "intro": "On 9 April Germany seized Denmark in a morning and struck at every major port in Norway, beating the British by hours. At Narvik the Royal Navy destroyed ten German destroyers, but the Allied landings in central Norway ended in retreat. In the Soviet Union the murder of the Polish prisoners began, while in Türkiye a new law founded the Village Institutes.",
+      "why": "The Norwegian campaign secured Germany’s iron-ore route and gave it Atlantic bases for its submarines and aircraft — but it cost the German navy so dearly that it could not later support an invasion of Britain. Its failures brought down Chamberlain’s government in London. The Village Institutes, launched as Türkiye braced for war, were one of the boldest experiments in education of the century."
+    },
+    "tr": {
+      "title": "Norveç İşgal Ediliyor",
+      "intro": "9 Nisan’da Almanya Danimarka’yı bir sabah içinde ele geçirdi ve Norveç’in bütün büyük limanlarına saldırarak İngilizleri birkaç saatle geride bıraktı. Narvik’te Kraliyet Donanması on Alman muhribini yok etti, ama Müttefiklerin Orta Norveç’e çıkarmaları geri çekilmeyle sonuçlandı. Sovyetler Birliği’nde Polonyalı esirlerin katli başladı; Türkiye’de ise yeni bir yasa Köy Enstitülerini kurdu.",
+      "why": "Norveç seferi Almanya’nın demir cevheri yolunu güvenceye aldı ve ona Atlas Okyanusu’nda denizaltıları ve uçakları için üsler kazandırdı; ama Alman donanmasına öyle pahalıya patladı ki donanma sonradan İngiltere’nin işgalini destekleyemeyecek duruma düştü. Seferdeki başarısızlıklar Londra’da Chamberlain hükûmetini devirdi. Türkiye savaşa hazırlanırken açılan Köy Enstitüleri ise yüzyılın eğitim alanındaki en cüretli deneylerinden biri oldu."
+    }
+  }
 }

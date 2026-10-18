@@ -687,5 +687,33 @@
     "g06-128",
     "g06-129",
     "g06-136"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57.5,
+      "tr": 53.7
+    },
+    "en": {
+      "title": "Coral Sea and Kerch",
+      "intro": "In May the first battle between aircraft carriers checked Japan’s advance in the south-west Pacific, but Corregidor fell. On the Eastern Front German counter-strokes destroyed Soviet armies in the Crimea and around Kharkiv, and in Prague Czechoslovak parachutists struck down Reinhard Heydrich. The RAF sent a thousand bombers against Cologne.",
+      "why": "The Soviet disasters at Kerch and Kharkiv tore open the southern front for the great German summer offensive. At sea, the Coral Sea turned back the invasion of Port Moresby, and the damage done to two Japanese carriers kept them out of the decisive battle at Midway a month later."
+    },
+    "tr": {
+      "title": "Mercan Denizi ve Kerç",
+      "intro": "Bu ay uçak gemileri arasındaki ilk muharebe Japonya’nın güneybatı Pasifik’teki ilerleyişini durdurdu, ama Corregidor düştü. Doğu Cephesi’nde Alman karşı darbeleri Kırım’da ve Harkov çevresinde Sovyet ordularını yok etti; Prag’da ise Çekoslovak paraşütçüler Reinhard Heydrich’i vurdu. RAF, Köln’e bin bombardıman uçağı gönderdi.",
+      "why": "Kerç ve Harkov’daki Sovyet felaketleri, büyük Alman yaz taarruzu için güney cephesini yarıp açtı. Denizde ise Mercan Denizi Muharebesi Port Moresby’nin işgalini geri çevirdi; iki Japon uçak gemisine verilen zarar da onları bir ay sonraki belirleyici Midway Muharebesi’nin dışında bıraktı."
+    },
+    "notes": {
+      "en": [
+        "Of the two Japanese carriers, only Shōkaku was damaged. Zuikaku was not hit; it missed Midway because its air group had lost so many aircraft and pilots."
+      ],
+      "tr": [
+        "İki Japon uçak gemisinden yalnızca Shōkaku hasar gördü. Zuikaku vurulmadı; hava grubu çok sayıda uçak ve pilot kaybettiği için Midway’e katılamadı."
+      ]
+    }
+  }
 }

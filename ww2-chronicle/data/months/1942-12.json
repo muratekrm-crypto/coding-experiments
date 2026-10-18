@@ -245,5 +245,25 @@
     ],
     "whyItMatters": "Aralık 1942, savaşın yönünü değiştiren yılı kapattı. Don'da Kış Fırtınası'nın başarısızlığı ve Küçük Satürn'ün başarısı Alman 6. Ordusu'nun kaderini mühürledi. Tunus'ta Müttefiklerin koşusu çamura saplanarak daha uzun bir harekâtın habercisi oldu; Darlan'a yapılan suikast de Afrika'daki Fransız siyasetini yeniden biçimlendirdi. Japonya Guadalcanal'dan vazgeçmeye karar vererek Pasifik'te inisiyatifi teslim etti. Chicago'da ilk denetimli nükleer zincirleme tepkime atom çağını açtı; Londra'da ise Beveridge Raporu, pek çok İngiliz'in uğruna savaştığına inandığı refah devletinin taslağını çizdi. Müttefikler sonunda Yahudilerin imhasını kamuoyu önünde adıyla andı, ama hiçbir kurtarma girişiminde bulunmadı. Türkiye'de ise Varlık Vergisi yıkıcı işlevini göstermeye başladı."
   },
-  "sourceIds": ["g07-027", "g07-028", "g07-031", "g07-032", "g07-035", "g07-036", "g07-037", "g07-038", "g07-040", "g07-044", "g07-045", "g07-046", "g07-053", "g07-054", "g07-055", "g07-056", "g07-059", "g07-060", "g07-062", "g07-074", "g07-092", "g07-094", "g07-100", "g07-101", "g07-102", "g07-103", "g07-104", "g07-105", "g07-106", "g07-107", "g07-108", "g07-109", "g07-110", "g07-111", "g07-112", "g07-113", "g07-114", "g07-115", "g07-116", "g07-117", "g07-118", "g07-119", "g07-124", "g07-125", "g07-127", "g07-128", "g07-129", "g07-130", "g07-131", "g07-132", "g07-135", "g07-136", "g07-140", "g07-141", "g07-145", "g07-147", "g07-150", "g07-156", "g07-158", "g07-159", "g07-165"]
+  "sourceIds": ["g07-027", "g07-028", "g07-031", "g07-032", "g07-035", "g07-036", "g07-037", "g07-038", "g07-040", "g07-044", "g07-045", "g07-046", "g07-053", "g07-054", "g07-055", "g07-056", "g07-059", "g07-060", "g07-062", "g07-074", "g07-092", "g07-094", "g07-100", "g07-101", "g07-102", "g07-103", "g07-104", "g07-105", "g07-106", "g07-107", "g07-108", "g07-109", "g07-110", "g07-111", "g07-112", "g07-113", "g07-114", "g07-115", "g07-116", "g07-117", "g07-118", "g07-119", "g07-124", "g07-125", "g07-127", "g07-128", "g07-129", "g07-130", "g07-131", "g07-132", "g07-135", "g07-136", "g07-140", "g07-141", "g07-145", "g07-147", "g07-150", "g07-156", "g07-158", "g07-159", "g07-165"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57,
+      "tr": 56.5
+    },
+    "en": {
+      "title": "Winter Storm",
+      "intro": "In December the Germans tried and failed to break through to their encircled army at Stalingrad, and in Chicago scientists achieved the first controlled nuclear chain reaction. The Allied governments publicly condemned the extermination of Europe’s Jews, Admiral Darlan was assassinated in Algiers, and in Bengal the conditions for a terrible famine were gathering.",
+      "why": "The failure of Winter Storm sealed the fate of the Sixth Army, and with it Germany’s hopes of victory in the east. The Allied declaration of 17 December showed that the governments knew what was happening to the Jews, though it would be long before they did much to stop it — and Chicago Pile-1 opened the road that led to Hiroshima and Nagasaki."
+    },
+    "tr": {
+      "title": "Kış Fırtınası",
+      "intro": "Bu ay Almanlar Stalingrad’da çembere düşen ordularına ulaşmayı denedi ve başaramadı; Chicago’da ise bilim insanları ilk denetimli nükleer zincirleme tepkimeyi gerçekleştirdi. Müttefik hükümetler Avrupa Yahudilerinin imhasını açıkça kınadı, Amiral Darlan Cezayir’de suikaste kurban gitti, Bengal’de ise korkunç bir kıtlığın koşulları birikiyordu.",
+      "why": "Kış Fırtınası’nın başarısızlığı 6. Ordu’nun ve onunla birlikte Almanya’nın doğudaki zafer umutlarının akıbetini mühürledi. 17 Aralık bildirisi hükümetlerin Yahudilerin başına gelenleri bildiğini gösterdi, gerçi bunu durdurmak için ciddi bir şey yapmaları uzun zaman alacaktı — Chicago Pile-1 ise Hiroşima ve Nagazaki’ye giden yolu açtı."
+    }
+  }
 }

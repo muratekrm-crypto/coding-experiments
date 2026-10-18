@@ -460,6 +460,7 @@
     if (!P) build();
     // still inside the click: the only moment a page may start sound
     if (soundOn) wake();
+    if (App.pauseNarration) App.pauseNarration();
     const idx = App.index || (App.index = await App.json('data/index.json'));
     const ch = idx.chapters.find((c) => c.id === id);
     if (!ch) return;
@@ -477,7 +478,7 @@
     labels();
     P.close.focus();
     try {
-      const [brief] = await Promise.all([App.json(`data/films/${id}.json`), App.loadEngine()]);
+      const [brief] = await Promise.all([App.filmBrief(id), App.loadEngine()]);
       if (P.ch !== ch) return;
       if (!P.post) P.post = new NF.Post(P.canvas);
       const film = new NF.Film(brief, metaFor(ch));

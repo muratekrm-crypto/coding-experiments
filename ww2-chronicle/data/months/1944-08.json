@@ -672,5 +672,25 @@
     "g11-167",
     "g11-177",
     "g11-178"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 68.7,
+      "tr": 72.1
+    },
+    "en": {
+      "title": "Two Uprisings",
+      "intro": "Two capitals rose against the Germans. In Paris the uprising ended in liberation within a week; in Warsaw the Home Army fought alone while the Red Army waited across the Vistula. In Normandy the German armies were trapped at Falaise, a second Allied invasion came ashore in Provence, and Romania changed sides. Türkiye broke off relations with Germany; off its Black Sea coast a refugee boat was sunk with almost everyone aboard, and in Amsterdam Anne Frank was arrested.",
+      "why": "August 1944 decided the fate of both France and Poland; France was freed by the Western Allies and its own forces and could rebuild its democracy, while Warsaw’s uprising was crushed and Poland’s future left to Stalin. For Türkiye, breaking with Germany was the decisive step from neutrality toward the Allied camp."
+    },
+    "tr": {
+      "title": "İki Ayaklanma",
+      "intro": "İki başkent Almanlara karşı ayaklandı. Paris’teki ayaklanma bir hafta içinde kurtuluşla sonuçlandı; Varşova’da ise Ülke Ordusu, Kızıl Ordu Vistül’ün öbür yakasında beklerken tek başına savaştı. Normandiya’da Alman orduları Falaise’de kapana kıstırıldı, Provence’a ikinci bir Müttefik çıkarması yapıldı ve Romanya saf değiştirdi. Türkiye Almanya ile ilişkilerini kesti; Karadeniz kıyısının açığında bir mülteci teknesi neredeyse bütün yolcularıyla birlikte batırıldı, Amsterdam’da ise Anne Frank yakalandı.",
+      "why": "Ağustos 1944 hem Fransa’nın hem de Polonya’nın kaderini belirledi; Batılı Müttefiklerin ve kendi kuvvetlerinin kurtardığı Fransa demokrasisini yeniden kurabildi, Varşova ayaklanması ise ezildi ve Polonya’nın geleceği Stalin’e kaldı. Türkiye içinse Almanya ile ilişkileri kesmek, tarafsızlıktan Müttefik kampına doğru atılan belirleyici adımdı."
+    }
+  }
 }

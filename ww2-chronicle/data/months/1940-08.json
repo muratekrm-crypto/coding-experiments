@@ -643,5 +643,30 @@
     "g03-125",
     "g03-127",
     "g03-128"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 65.1,
+      "tr": 77.2
+    },
+    "en": {
+      "title": "The Few",
+      "intro": "The Luftwaffe threw its full weight against the RAF’s airfields and radar stations, and for weeks the outcome hung in the balance. Churchill paid tribute to the fighter pilots, “the Few”, and a stray raid on London brought British bombers to Berlin. Far away, Italy conquered British Somaliland, Chinese Communists launched their biggest offensive of the war, and in Kaunas a Japanese consul wrote visas that saved Jewish lives.",
+      "why": "August was the heart of the Battle of Britain — had Fighter Command been destroyed, an invasion might have followed. The bombing of Berlin enraged Hitler and helped turn the Luftwaffe from the RAF’s airfields to London, a fateful change. The Madagascar Plan showed that the Nazis were already planning to uproot millions of Jews, while acts of courage like Sugihara’s showed what individuals could still do to save lives."
+    },
+    "tr": {
+      "title": "Bir Avuç Pilot",
+      "intro": "Luftwaffe bütün gücüyle RAF’ın havaalanlarına ve radar istasyonlarına yüklendi; sonuç haftalarca pamuk ipliğine bağlı kaldı. Churchill av pilotlarını, o “bir avuç” insanı onurlandırdı; Londra’ya yanlışlıkla atılan bombalar ise İngiliz bombardıman uçaklarını Berlin’e getirdi. Çok uzaklarda İtalya İngiliz Somalisi’ni fethetti, Çinli komünistler savaşın en büyük taarruzunu başlattı, Kaunas’ta ise bir Japon konsolosu Yahudilerin hayatını kurtaran vizeler yazdı.",
+      "why": "Britanya Muharebesi’nin kalbi bu ayda atıyordu; Av Komutanlığı yok edilseydi ardından bir işgal gelebilirdi. Berlin’in bombalanması Hitler’i öfkelendirdi ve Luftwaffe’nin hedefini RAF havaalanlarından Londra’ya çevirmesine yol açtı; kader belirleyen bir değişiklikti bu. Madagaskar Planı Nazilerin milyonlarca Yahudiyi yerinden sökmeyi çoktan tasarladığını gösterirken Sugihara’nınki gibi cesaret örnekleri, tek tek insanların hayat kurtarmak için hâlâ neler yapabileceğini gösterdi."
+    },
+    "notes": {
+      "tr": [
+        "Kayıtta “savaşın en büyük taarruzu” deniyor; doğrusu, Çinli komünistlerin savaştaki en büyük taarruzudur: 20 Ağustos’ta Sekizinci Yol Ordusu’nun başlattığı Yüz Alay Taarruzu, komünistlerin savaş boyunca yürüttüğü en büyük konvansiyonel harekâttı."
+      ]
+    }
+  }
 }

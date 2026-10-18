@@ -686,5 +686,25 @@
     "g09-136",
     "g09-138",
     "g09-141"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 61.4,
+      "tr": 61.8
+    },
+    "en": {
+      "title": "From Orel to Messina",
+      "intro": "The Red Army went over to the offensive along a vast front and liberated Orel, Belgorod and Kharkiv, while the Allies completed the conquest of Sicily. Allied bombers struck deep into Germany and hit the secret rocket base at Peenemünde, and at Quebec Roosevelt and Churchill confirmed the date for the invasion of France. At Treblinka the prisoners rose, and in Calcutta the famine could no longer be hidden.",
+      "why": "August 1943 showed that Germany could no longer hold the initiative anywhere; its armies were retreating in the East and in Italy, and its cities and factories lay open to attack. The Quebec Agreement, meanwhile, laid the foundation of the Anglo-American atomic partnership."
+    },
+    "tr": {
+      "title": "Orel’den Messina’ya",
+      "intro": "Kızıl Ordu çok geniş bir cephede taarruza geçerek Orel, Belgorod ve Harkov’u kurtardı, Müttefikler de Sicilya’nın fethini tamamladı. Müttefik bombardıman uçakları Almanya’nın derinliklerine saldırıp Peenemünde’deki gizli roket üssünü vurdu; Quebec’te Roosevelt ile Churchill Fransa çıkarmasının tarihini teyit etti. Treblinka’da mahkûmlar ayaklandı, Kalküta’da ise kıtlık artık gizlenemez oldu.",
+      "why": "Ağustos 1943, Almanya’nın artık hiçbir yerde inisiyatifi elinde tutamadığını gösterdi; orduları Doğu’da ve İtalya’da geri çekiliyor, şehirleri ve fabrikaları saldırılara açık duruyordu. Quebec Anlaşması ise İngiliz–Amerikan atom ortaklığının temelini attı."
+    }
+  }
 }

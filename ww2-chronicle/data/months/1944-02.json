@@ -679,5 +679,25 @@
   "g10-089",
   "g10-090",
   "g10-091"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57.8,
+      "tr": 61.7
+    },
+    "en": {
+      "title": "Cassino and Big Week",
+      "intro": "An earthquake devastated Bolu and Gerede, Türkiye’s second great disaster in just over two months. In Italy the Allies destroyed the ancient abbey of Monte Cassino and still could not break the Gustav Line, while over Germany the American “Big Week” began to break the Luftwaffe. In the Pacific the great base at Truk was smashed from the air, and in the Caucasus Stalin deported the Chechens and Ingush.",
+      "why": "Big Week began the destruction of the German fighter force that made D-Day possible; from now on the Allies’ superiority in the air over Western Europe steadily became supremacy. The deportations in the Caucasus showed the Soviet regime punishing whole nations for the deeds of a few."
+    },
+    "tr": {
+      "title": "Cassino ve Büyük Hafta",
+      "intro": "Bolu ve Gerede’yi yıkan deprem, Türkiye’nin iki aydan biraz uzun bir sürede yaşadığı ikinci büyük felaket oldu. İtalya’da Müttefikler kadim Monte Cassino manastırını yıktı ama Gustav Hattı’nı yine de yaramadı; Almanya semalarında ise Amerikalıların “Büyük Hafta”sı Alman Hava Kuvvetleri’ni kırmaya başladı. Pasifik’te Truk’taki büyük üs havadan ezildi, Kafkasya’da ise Stalin Çeçenleri ve İnguşları sürgün etti.",
+      "why": "Büyük Hafta, D-Day’i (D-Günü) mümkün kılacak olan Alman avcı gücünün yok edilmesini başlattı; bundan sonra Müttefiklerin Batı Avrupa semalarındaki üstünlüğü giderek mutlak hâkimiyete dönüştü. Kafkasya’daki sürgünler ise Sovyet rejiminin birkaç kişinin yaptıkları yüzünden koca ulusları cezalandırdığını gösterdi."
+    }
+  }
 }

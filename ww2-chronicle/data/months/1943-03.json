@@ -687,5 +687,25 @@
     "g08-175",
     "g08-176",
     "g08-180"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 51,
+      "tr": 52.3
+    },
+    "en": {
+      "title": "The Battle for the Lifeline",
+      "intro": "In the Atlantic the U-boats came closer than ever to cutting Britain’s lifeline, while in Ukraine Manstein’s counterstroke recaptured Kharkiv and froze the front into the shape that would decide the summer. The trains from Salonika began to roll toward Auschwitz. In Bengal, soaring prices turned hardship into famine.",
+      "why": "March 1943 was the last moment when the Axis seemed able to seize the initiative at sea and on land. Manstein’s success encouraged Hitler to gamble on a summer offensive at Kursk, and the convoy battles pushed the Allies to close the Atlantic air gap for good."
+    },
+    "tr": {
+      "title": "Can Damarı İçin Savaş",
+      "intro": "Atlas Okyanusu’nda denizaltılar İngiltere’nin can damarını kesmeye hiç olmadığı kadar yaklaştı; Ukrayna’da ise Manstein’ın karşı darbesi Harkov’u geri aldı ve cepheyi yazın kaderini belirleyecek biçimde dondurdu. Selanik’ten kalkan trenler Auschwitz’e doğru yola çıkmaya başladı. Bengal’de ise fırlayan fiyatlar yoksulluğu kıtlığa dönüştürdü.",
+      "why": "Mart 1943, Mihver’in hem denizde hem karada inisiyatifi yeniden ele geçirebilir göründüğü son andı. Manstein’ın başarısı Hitler’i Kursk’ta bir yaz taarruzu kumarına yüreklendirdi; konvoy muharebeleri ise Müttefikleri Atlas Okyanusu’ndaki hava boşluğunu kesin olarak kapatmaya zorladı."
+    }
+  }
 }

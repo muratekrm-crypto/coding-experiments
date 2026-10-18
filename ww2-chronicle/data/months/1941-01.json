@@ -303,5 +303,25 @@
     ],
     "whyItMatters": "Ocak 1941, hem Faşist İtalya'nın zayıflığını hem de Nazi Almanyası'nın erişimini gözler önüne serdi. O'Connor'ın zaferleri küçük, hareketli ve iyi yönetilen bir kuvvetin çok daha büyük bir orduyu yok edebileceğini gösterdi; ama aynı zafer Hitler'i Kuzey Afrika'ya ve Akdeniz'e çekti ve Luftwaffe varlığını hemen hissettirdi. Aynı sırada Roosevelt'in Dört Özgürlük konuşması ile Lend-Lease tasarısı, ABD'nin dev ekonomisini Britanya'nın ayakta kalmasına bağladı ve Mihver'e karşı mücadeleye savaştan da uzun ömürlü olacak evrensel haklar dilini kazandırdı. Bu arada Balkanlar'da ve Asya'da gölgeler uzuyordu: Alman askerleri Tuna boyunca yığılıyor, Çin'in birleşik cephesi parçalanmış bulunuyor, Yamamoto ise Pearl Harbor'ı düşünmeye başlamıştı."
   },
-  "sourceIds": ["g04-001", "g04-002", "g04-003", "g04-004", "g04-005", "g04-006", "g04-007", "g04-008", "g04-009", "g04-010", "g04-011", "g04-012", "g04-013", "g04-014", "g04-015", "g04-016", "g04-017", "g04-018", "g04-019", "g04-020", "g04-021", "g04-022", "g04-023", "g04-024", "g04-026", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-032", "g04-033", "g04-034", "g04-035", "g04-036", "g04-037", "g04-038", "g04-039", "g04-040", "g04-041", "g04-042", "g04-043", "g04-044", "g04-045", "g04-048", "g04-050", "g04-051", "g04-052", "g04-053", "g04-054", "g04-055", "g04-062", "g04-063", "g04-065", "g04-066", "g04-067", "g04-068", "g04-069", "g04-070", "g04-071", "g04-081", "g04-082", "g04-083", "g04-084", "g04-086", "g04-087", "g04-091", "g04-092", "g04-094", "g04-096", "g04-098", "g04-099", "g04-112", "g04-116", "g04-137", "g04-139", "g04-140", "g04-144", "g04-147", "g04-149", "g04-150", "g04-152", "g04-154", "g04-165", "g04-167", "g04-176"]
+  "sourceIds": ["g04-001", "g04-002", "g04-003", "g04-004", "g04-005", "g04-006", "g04-007", "g04-008", "g04-009", "g04-010", "g04-011", "g04-012", "g04-013", "g04-014", "g04-015", "g04-016", "g04-017", "g04-018", "g04-019", "g04-020", "g04-021", "g04-022", "g04-023", "g04-024", "g04-026", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-032", "g04-033", "g04-034", "g04-035", "g04-036", "g04-037", "g04-038", "g04-039", "g04-040", "g04-041", "g04-042", "g04-043", "g04-044", "g04-045", "g04-048", "g04-050", "g04-051", "g04-052", "g04-053", "g04-054", "g04-055", "g04-062", "g04-063", "g04-065", "g04-066", "g04-067", "g04-068", "g04-069", "g04-070", "g04-071", "g04-081", "g04-082", "g04-083", "g04-084", "g04-086", "g04-087", "g04-091", "g04-092", "g04-094", "g04-096", "g04-098", "g04-099", "g04-112", "g04-116", "g04-137", "g04-139", "g04-140", "g04-144", "g04-147", "g04-149", "g04-150", "g04-152", "g04-154", "g04-165", "g04-167", "g04-176"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 44.9,
+      "tr": 50.6
+    },
+    "en": {
+      "title": "Victory in the Desert, Words for the World",
+      "intro": "Britain still fought alone, but January brought it a run of victories. Australian and British troops smashed the Italian army in eastern Libya, and President Roosevelt told Americans what the war was about — four freedoms for every person on earth.",
+      "why": "The desert victories showed that the Axis could be beaten, but they also drew Hitler into Africa to rescue his ally. Roosevelt’s speech and the Lend-Lease bill that followed began to tie the United States — still at peace — to Britain’s survival."
+    },
+    "tr": {
+      "title": "Çölde Zafer, Dünyaya Sözler",
+      "intro": "İngiltere hâlâ tek başına savaşıyordu, ama yeni yıl ona art arda zaferler getirdi. Avustralyalı ve İngiliz birlikleri doğu Libya’daki İtalyan ordusunu ezdi; Başkan Roosevelt de Amerikalılara savaşın ne için yapıldığını anlattı — yeryüzündeki her insan için dört özgürlük.",
+      "why": "Çöldeki zaferler Mihver’in yenilebileceğini gösterdi, ama aynı zamanda müttefikini kurtarmak isteyen Hitler’i Afrika’ya çekti. Roosevelt’in konuşması ve ardından gelen Ödünç Verme ve Kiralama (Lend-Lease) tasarısı, henüz barış içindeki Amerika Birleşik Devletleri’ni İngiltere’nin ayakta kalmasına bağlamaya başladı."
+    }
+  }
 }

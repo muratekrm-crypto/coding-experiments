@@ -625,5 +625,25 @@
     "g03-120",
     "g03-122",
     "g03-125"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 67.9,
+      "tr": 72
+    },
+    "en": {
+      "title": "Taranto and Coventry",
+      "intro": "Roosevelt won a third term, and at Taranto British carrier aircraft crippled the Italian battle fleet in a single night. Molotov came to Berlin to bargain over the spoils of Britain’s empire and pressed Soviet claims to the Straits, and the same week German bombers destroyed the centre of Coventry. In Warsaw the ghetto was sealed, and in Türkiye martial law was declared in Istanbul and Thrace.",
+      "why": "Taranto showed what carrier aircraft could do to a fleet at anchor — a lesson studied closely in Tokyo. Molotov’s visit ended any chance of a lasting Nazi–Soviet partnership, and his demand for bases on the Straits would later become a weapon in German propaganda aimed at Ankara. The sealing of the Warsaw ghetto shut some 400,000 people into a zone of slow starvation."
+    },
+    "tr": {
+      "title": "Taranto ve Coventry",
+      "intro": "Roosevelt üçüncü kez başkan seçildi; Taranto’da İngiliz uçak gemisi uçakları İtalyan savaş filosunu tek gecede felç etti. Molotov, İngiliz İmparatorluğu’nun mirasını paylaşmak üzere pazarlık için Berlin’e geldi ve Boğazlar üzerindeki Sovyet taleplerini ortaya koydu; aynı hafta Alman bombardıman uçakları Coventry’nin merkezini yok etti. Varşova’da getto dış dünyaya kapatıldı, Türkiye’de ise İstanbul’da ve Trakya’da sıkıyönetim ilan edildi.",
+      "why": "Taranto, uçak gemisi uçaklarının demirli bir filoya neler yapabileceğini gösterdi; Tokyo bu dersi dikkatle inceledi. Molotov’un ziyareti kalıcı bir Nazi-Sovyet ortaklığı ihtimalini bitirdi; onun Boğazlarda üs talebi ise sonradan Alman propagandasının Ankara’ya yönelttiği bir silaha dönüşecekti. Varşova gettosunun kapatılması 400.000 kadar insanı yavaş bir açlığın hüküm sürdüğü bir bölgeye hapsetti."
+    }
+  }
 }

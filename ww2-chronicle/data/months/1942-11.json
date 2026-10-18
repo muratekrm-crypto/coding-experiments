@@ -275,5 +275,25 @@
     ],
     "whyItMatters": "Kasım 1942 savaşın menteşesiydi. Tek bir ay içinde Mihver, her cephede inisiyatifi elinden kaçırdı: Rommel El Alameyn'de yenildi ve Montgomery ile Fas'a ve Cezayir'e çıkan Müttefik orduları arasında kıstırıldı; Japonlar 12–15 Kasım'daki belirleyici deniz muharebesinde Guadalcanal'a takviye gönderemedi; Volga'da ise Uranüs Harekâtı Alman 6. Ordusu'nu Stalingrad'da kapana kıstırdı. Güney Fransa'nın işgali ve Toulon'da filonun batırılması, Vichy'nin bağımsızlık gösterisine son verdi. Churchill anı tam isabetle yakaladı: Bu son değil, “başlangıcın sonu”ydu. Türkiye'de ise Varlık Vergisi, ülkenin azınlıklara yaklaşımındaki en karanlık sayfalardan birini açtı."
   },
-  "sourceIds": ["g07-027", "g07-028", "g07-031", "g07-032", "g07-033", "g07-034", "g07-035", "g07-037", "g07-038", "g07-039", "g07-040", "g07-042", "g07-044", "g07-045", "g07-049", "g07-054", "g07-055", "g07-056", "g07-057", "g07-058", "g07-059", "g07-060", "g07-061", "g07-062", "g07-065", "g07-074", "g07-079", "g07-090", "g07-091", "g07-092", "g07-094", "g07-095", "g07-096", "g07-097", "g07-098", "g07-099", "g07-100", "g07-101", "g07-102", "g07-103", "g07-104", "g07-105", "g07-106", "g07-107", "g07-116", "g07-120", "g07-122", "g07-124", "g07-125", "g07-129", "g07-130", "g07-131", "g07-132", "g07-138", "g07-139", "g07-140", "g07-141", "g07-143", "g07-144", "g07-145", "g07-150", "g07-151", "g07-152", "g07-156", "g07-158", "g07-159", "g07-165"]
+  "sourceIds": ["g07-027", "g07-028", "g07-031", "g07-032", "g07-033", "g07-034", "g07-035", "g07-037", "g07-038", "g07-039", "g07-040", "g07-042", "g07-044", "g07-045", "g07-049", "g07-054", "g07-055", "g07-056", "g07-057", "g07-058", "g07-059", "g07-060", "g07-061", "g07-062", "g07-065", "g07-074", "g07-079", "g07-090", "g07-091", "g07-092", "g07-094", "g07-095", "g07-096", "g07-097", "g07-098", "g07-099", "g07-100", "g07-101", "g07-102", "g07-103", "g07-104", "g07-105", "g07-106", "g07-107", "g07-116", "g07-120", "g07-122", "g07-124", "g07-125", "g07-129", "g07-130", "g07-131", "g07-132", "g07-138", "g07-139", "g07-140", "g07-141", "g07-143", "g07-144", "g07-145", "g07-150", "g07-151", "g07-152", "g07-156", "g07-158", "g07-159", "g07-165"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 64.3,
+      "tr": 62
+    },
+    "en": {
+      "title": "The End of the Beginning",
+      "intro": "November turned the war — Allied armies landed in French North Africa, Germany occupied the rest of France, and the French fleet scuttled itself at Toulon. On 19 November the Red Army struck the flanks of the German forces at Stalingrad and within four days had encircled a whole army, while off Guadalcanal the US Navy won the decisive naval battle for the island. In Türkiye the Grand National Assembly passed the Capital Tax.",
+      "why": "Alamein, Torch and Stalingrad together marked the moment the initiative passed to the Allies in Europe, as Churchill sensed when he spoke of the end of the beginning. In Türkiye the Capital Tax, which fell hardest on non-Muslim citizens, became one of the darkest episodes of the republic’s wartime years."
+    },
+    "tr": {
+      "title": "Başlangıcın Sonu",
+      "intro": "Bu ay savaşın yönü döndü — Müttefik orduları Fransız Kuzey Afrikası’na çıktı, Almanya Fransa’nın geri kalanını işgal etti, Fransız donanması da Toulon’da kendi gemilerini batırdı. 19 Kasım’da Kızıl Ordu Stalingrad’daki Alman kuvvetlerinin kanatlarına yüklendi ve dört gün içinde koca bir orduyu çembere aldı; Guadalcanal açıklarında ise ABD Donanması ada için belirleyici deniz muharebesini kazandı. Türkiye’de Büyük Millet Meclisi Varlık Vergisi Kanunu’nu kabul etti.",
+      "why": "El Alameyn, Meşale Harekâtı ve Stalingrad birlikte, Avrupa’da inisiyatifin Müttefiklere geçtiği anı işaret etti — Churchill’in başlangıcın sonundan söz ederken sezdiği an buydu. Türkiye’de ise en ağır biçimde gayrimüslim yurttaşlara yüklenen Varlık Vergisi, cumhuriyetin savaş yıllarının en karanlık sayfalarından biri oldu."
+    }
+  }
 }

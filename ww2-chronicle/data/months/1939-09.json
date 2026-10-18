@@ -772,5 +772,25 @@
     "g01-156",
     "g01-158",
     "g01-159"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 60.3,
+      "tr": 62.3
+    },
+    "en": {
+      "title": "Poland Stands Alone",
+      "intro": "Germany invaded Poland on 1 September, and two days later Britain and France declared war. The Polish army fought hard but was hopelessly outmatched; on 17 September the Soviet Union struck from the east, and Warsaw surrendered on 28 September. Behind the German lines, SS and police squads began the systematic murder of Polish civilians.",
+      "why": "This was the start of the war in Europe — and of a new kind of war, waged against civilians as much as against armies. Poland’s allies did almost nothing in the west to help it, a lesson noted by both Hitler and Stalin. The division of Poland under the Nazi–Soviet pact created the occupation regimes under which millions would die."
+    },
+    "tr": {
+      "title": "Polonya Yalnız Kalıyor",
+      "intro": "Almanya 1 Eylül’de Polonya’yı işgal etti, iki gün sonra da İngiltere ile Fransa savaş ilan etti. Polonya ordusu çetin bir direniş gösterdi ama güçler son derece dengesizdi; 17 Eylül’de Sovyetler Birliği doğudan saldırdı ve Varşova 28 Eylül’de teslim oldu. Alman hatlarının gerisinde SS ve polis birlikleri Polonyalı sivilleri sistemli biçimde öldürmeye başladı.",
+      "why": "Avrupa’daki savaş işte böyle başladı; ordular kadar sivillere karşı da yürütülen yeni türden bir savaştı bu. Polonya’nın müttefikleri batıda ona yardım etmek için neredeyse hiçbir şey yapmadı ve bu ders ne Hitler’in ne de Stalin’in gözünden kaçtı. Polonya’nın Nazi-Sovyet paktı uyarınca paylaşılması, milyonlarca insanın ölümüne sahne olacak işgal rejimlerini doğurdu."
+    }
+  }
 }

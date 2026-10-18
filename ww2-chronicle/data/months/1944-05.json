@@ -624,5 +624,33 @@
   "g10-135",
   "g10-136",
   "g10-137"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 67,
+      "tr": 67.5
+    },
+    "en": {
+      "title": "Deportations and Breakthroughs",
+      "intro": "In Italy the Allies at last broke the Gustav Line, and Polish soldiers raised their flag over the ruins of Monte Cassino; in Crimea the Red Army retook Sevastopol in three days. But May was above all a month of deportations; from Hungary, trains carried Jews to Auschwitz at an unprecedented pace, and from Crimea the NKVD exiled the entire Crimean Tatar people. In Ankara, street demonstrations led to arrests and a trial of pan-Turkist activists.",
+      "why": "The Hungarian deportations were the last great mass deportation of the Holocaust, carried out when the Allies knew what Auschwitz meant and Germany was already losing the war. The Sürgün, like the Caucasian deportations before it, left a wound that still shapes Crimean Tatar identity and is remembered in Türkiye to this day."
+    },
+    "tr": {
+      "title": "Sürgünler ve Yarmalar",
+      "intro": "İtalya’da Müttefikler sonunda Gustav Hattı’nı yardı ve Polonyalı askerler Monte Cassino’nun yıkıntıları üzerine bayraklarını diktiler; Kırım’da ise Kızıl Ordu Sivastopol’ü üç günde geri aldı. Ama bu ay her şeyden önce sürgünlerin ayıydı; Macaristan’dan kalkan trenler Yahudileri görülmemiş bir hızla Auschwitz’e taşıdı, NKVD de bütün Kırım Tatar halkını Kırım’dan sürdü. Ankara’da sokak gösterileri tutuklamalara ve Turancı eylemcilerin yargılanmasına yol açtı.",
+      "why": "Macaristan’dan yapılan sürgünler, Müttefiklerin Auschwitz’in ne anlama geldiğini bildiği ve Almanya’nın savaşı çoktan kaybetmeye başladığı bir dönemde gerçekleştirilen, Holokost’un son büyük toplu sürgünüydü. Sürgün ise kendisinden önceki Kafkasya sürgünleri gibi, Kırım Tatar kimliğini bugün de biçimlendiren ve Türkiye’de hâlâ anılan bir yara açtı."
+    },
+    "notes": {
+      "en": [
+        "“Three days” is the final storm of 7–9 May. The Soviet assault on Sevastopol opened on 5 May; the city was liberated on 9 May, and the last German and Romanian defenders in Crimea surrendered on 12 May."
+      ],
+      "tr": [
+        "“Üç gün”, 7–9 Mayıs’taki son hücumdur. Sivastopol’e Sovyet taarruzu 5 Mayıs’ta başladı; şehir 9 Mayıs’ta kurtarıldı, Kırım’daki son Alman ve Rumen savunucular 12 Mayıs’ta teslim oldu."
+      ]
+    }
+  }
 }

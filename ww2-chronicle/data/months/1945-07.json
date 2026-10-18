@@ -778,5 +778,25 @@
     "g13-084",
     "g13-085",
     "g13-086"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 63.1,
+      "tr": 58.9
+    },
+    "en": {
+      "title": "Potsdam, and a Light in the Desert",
+      "intro": "The Big Three met for the last time, at Potsdam outside ruined Berlin, to settle the fate of Germany — but Churchill left halfway through, defeated at the polls by Clement Attlee. The day before the conference opened, the first atomic bomb was tested in the New Mexico desert, and on 26 July the Allies called on Japan to surrender or face “prompt and utter destruction.” Around Japan, the blockade and the fire raids tightened their grip.",
+      "why": "Potsdam fixed the division of Germany, Poland’s new western border on the Oder and the Neisse and the mass removal of Germans from the east, and it reopened the question of the Straits at Türkiye’s expense. Trinity and the Potsdam Declaration set the stage for the decisions of August."
+    },
+    "tr": {
+      "title": "Potsdam ve Çölde Bir Işık",
+      "intro": "Üç Büyükler son kez, yıkık Berlin’in hemen dışındaki Potsdam’da Almanya’nın geleceğini belirlemek için toplandı; ama seçimlerde Clement Attlee’ye yenilen Churchill konferansı yarıda bıraktı. Konferansın açılışından bir gün önce ilk atom bombası New Mexico çölünde denendi; 26 Temmuz’da Müttefikler Japonya’yı teslim olmaya ya da “ani ve mutlak yıkım” ile yüzleşmeye çağırdı. Japonya’nın çevresinde abluka ve yangın bombardımanları çemberi daralttı.",
+      "why": "Potsdam, Almanya’nın bölünmesini, Polonya’nın Oder ve Neisse boyunca uzanan yeni batı sınırını ve Almanların doğudan kitlesel olarak çıkarılmasını belirledi; Boğazlar meselesini de Türkiye aleyhine yeniden açtı. Trinity denemesi ve Potsdam Deklarasyonu ise ağustosun kararlarına zemin hazırladı."
+    }
+  }
 }

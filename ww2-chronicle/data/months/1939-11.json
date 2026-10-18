@@ -628,5 +628,25 @@
     "g01-153",
     "g01-156",
     "g01-159"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.4,
+      "tr": 63.2
+    },
+    "en": {
+      "title": "Bombs, Armbands and a Winter War",
+      "intro": "In the west the “Phoney War”, the long lull on land, dragged on, but the war at sea grew fiercer, and a lone carpenter came within minutes of killing Hitler in Munich. In occupied Poland and Bohemia the Nazis struck at the universities and branded Jews with armbands. On the last day of the month the Soviet Union attacked Finland.",
+      "why": "The attacks on the universities of Kraków and Prague showed that Nazi occupation aimed not merely to rule nations but to destroy them as cultures. America’s new “cash and carry” law tilted its neutrality towards Britain and France. And the Soviet invasion of Finland, planned as a walkover, turned into a humiliation that persuaded Hitler the Red Army was weak."
+    },
+    "tr": {
+      "title": "Bombalar, Kol Bantları ve Bir Kış Savaşı",
+      "intro": "Batıda karadaki uzun durgunluk, “Garip Savaş” sürüp gidiyordu; ama denizlerdeki savaş kızıştı ve yalnız bir marangoz Münih’te Hitler’i öldürmeyi birkaç dakikayla kaçırdı. İşgal altındaki Polonya’da ve Bohemya’da Naziler üniversitelere saldırdı, Yahudileri kol bantlarıyla damgaladı. Ayın son günü Sovyetler Birliği Finlandiya’ya saldırdı.",
+      "why": "Krakov ve Prag üniversitelerine yönelik saldırılar, Nazi işgalinin milletlere yalnızca hükmetmeyi değil, onları birer kültür olarak yok etmeyi amaçladığını gösterdi. ABD’nin yeni “nakit öde, kendin taşı” yasası, Amerikan tarafsızlığını İngiltere ve Fransa lehine eğdi. Kolay bir zafer olarak tasarlanan Finlandiya işgali ise bir rezalete dönüştü ve Hitler’i Kızıl Ordu’nun zayıf olduğuna inandırdı."
+    }
+  }
 }

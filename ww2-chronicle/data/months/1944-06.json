@@ -718,5 +718,30 @@
   "g10-158",
   "g10-159",
   "g10-160"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 52.8,
+      "tr": 57
+    },
+    "en": {
+      "title": "D-Day and Bagration",
+      "intro": "Rome fell on 4 June, and two days later the Allies landed in Normandy in the largest seaborne invasion in history. Germany struck back at London with the first flying bombs, while in the Pacific the Japanese carrier fleet was shattered in the Philippine Sea. Late in the month the Red Army opened Operation Bagration and tore Army Group Centre apart.",
+      "why": "June 1944 brought the long-awaited second front and the greatest Soviet offensive of the war within three weeks of each other; from now on Germany was fighting on three fronts and losing on all of them. In the Pacific, the Philippine Sea ended Japan’s ability to fight a carrier battle."
+    },
+    "tr": {
+      "title": "D-Day ve Bagration",
+      "intro": "Roma 4 Haziran’da düştü; iki gün sonra da Müttefikler tarihin en büyük deniz çıkarmasıyla Normandiya’ya ayak bastı. Almanya Londra’ya ilk uçan bombalarla karşılık verirken Pasifik’te Japon uçak gemisi filosu Filipin Denizi’nde darmadağın edildi. Ayın sonlarına doğru Kızıl Ordu Bagration Harekâtı’nı başlattı ve Merkez Ordular Grubu’nu paramparça etti.",
+      "why": "Haziran 1944, uzun zamandır beklenen ikinci cepheyi ve savaşın en büyük Sovyet taarruzunu üç hafta arayla getirdi; Almanya artık üç cephede savaşıyor ve üçünde de kaybediyordu. Pasifik’te ise Filipin Denizi Muharebesi, Japonya’nın bir uçak gemisi muharebesi verebilme gücünü sona erdirdi."
+    },
+    "notes": {
+      "tr": [
+        "D-Day (6 Haziran) ile Bagration taarruzunun başlangıcı (22–23 Haziran) arasında üç hafta değil, yaklaşık iki buçuk hafta vardır."
+      ]
+    }
+  }
 }

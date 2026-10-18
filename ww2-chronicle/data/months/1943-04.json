@@ -618,5 +618,25 @@
     "g08-174",
     "g08-178",
     "g08-181"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53.4,
+      "tr": 54.8
+    },
+    "en": {
+      "title": "Uprising in the Ghetto",
+      "intro": "In Warsaw the last Jews of the ghetto rose against the SS, while in Bermuda British and American officials met and found reasons to do almost nothing for Europe’s Jews. The discovery of the Katyn graves split the Allies over Poland, and American codebreakers sealed the fate of the admiral who had planned Pearl Harbor. In Tunisia the Axis armies were pressed into their last corner.",
+      "why": "The Warsaw Ghetto Uprising, the first urban revolt in German-occupied Europe, became the defining symbol of Jewish resistance. Katyn, meanwhile, exposed the fault line over Poland’s future that would divide the Grand Alliance at the very moment of victory."
+    },
+    "tr": {
+      "title": "Gettoda Ayaklanma",
+      "intro": "Varşova’da gettonun son Yahudileri SS’e karşı ayaklanırken, Bermuda’da toplanan İngiliz ve Amerikalı yetkililer Avrupa Yahudileri için neredeyse hiçbir şey yapmamanın gerekçelerini buldu. Katyn mezarlarının ortaya çıkması Müttefikleri Polonya meselesinde böldü; Amerikalı şifre çözücüler ise Pearl Harbor’ı planlayan amiralin sonunu hazırladı. Tunus’ta Mihver orduları son köşelerine sıkıştırıldı.",
+      "why": "Alman işgali altındaki Avrupa’nın ilk kentsel isyanı olan Varşova Gettosu Ayaklanması, Yahudi direnişinin simgesi oldu. Katyn ise Polonya’nın geleceği konusunda, zafer anında Büyük İttifak’ı bölecek olan fay hattını açığa çıkardı."
+    }
+  }
 }

@@ -301,5 +301,25 @@
     ],
     "whyItMatters": "Mayıs 1945, Hitler'in Avrupa'da başlattığı savaşı bitirdi. İki gün içinde iki kez imzalanan kayıtsız şartsız teslimiyet, ne pazarlıkla bir barış ne de bir Alman hükümeti olacağı anlamına geliyordu: Ülkenin kaderi artık tamamen galiplerin elindeydi. Yine de bu ay savaş sonrası dünyanın fay hatlarını da ortaya çıkardı. Churchill'in “demir perde” uyarısı, Trieste'deki bekleşme ve Polonya'daki tutuklamalar Soğuk Savaş'ın habercisiydi; Setif'teki katliamlar ve Şam'daki kriz sömürgelerin bağımsızlık mücadelelerini müjdeliyordu; Pasifik'te ise Japonya'ya karşı savaş sürüyordu. Türkiye için zafer galipler arasında bir yer getirdi; ama aynı zamanda bağımsızlığını savunmak için yeni bir mücadelenin de başlangıcı oldu."
   },
-  "sourceIds": ["g12-028", "g12-029", "g12-067", "g12-069", "g12-071", "g12-072", "g12-083", "g12-084", "g12-087", "g12-089", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-100", "g12-101", "g12-106", "g12-107", "g12-108", "g12-109", "g12-110", "g12-111", "g12-112", "g12-113", "g12-114", "g12-115", "g12-118", "g12-119", "g12-124", "g12-128", "g12-129", "g12-133", "g12-136", "g12-137", "g12-138", "g12-139", "g12-140", "g12-141", "g12-142", "g12-144", "g12-151", "g12-152", "g12-162", "g12-163", "g12-164", "g12-166", "g12-167", "g12-169", "g12-170", "g12-171", "g12-173", "g12-175"]
+  "sourceIds": ["g12-028", "g12-029", "g12-067", "g12-069", "g12-071", "g12-072", "g12-083", "g12-084", "g12-087", "g12-089", "g12-090", "g12-091", "g12-092", "g12-093", "g12-094", "g12-100", "g12-101", "g12-106", "g12-107", "g12-108", "g12-109", "g12-110", "g12-111", "g12-112", "g12-113", "g12-114", "g12-115", "g12-118", "g12-119", "g12-124", "g12-128", "g12-129", "g12-133", "g12-136", "g12-137", "g12-138", "g12-139", "g12-140", "g12-141", "g12-142", "g12-144", "g12-151", "g12-152", "g12-162", "g12-163", "g12-164", "g12-166", "g12-167", "g12-169", "g12-170", "g12-171", "g12-173", "g12-175"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 63.7,
+      "tr": 60.9
+    },
+    "en": {
+      "title": "Victory in Europe",
+      "intro": "In the first week of May the German armies surrendered one after another, and on 7 and 8 May Germany capitulated unconditionally, first at Reims and then in Berlin. Crowds filled the streets of London, Paris, New York and Moscow, but liberation came too late for many in the last camps, and in Algeria the day of victory turned into a massacre. By the end of the month the last Nazi government was under arrest.",
+      "why": "V-E Day ended nearly six years of war in Europe and the regime that had started it. Yet the peace began amid millions of refugees and ruined cities, on a continent divided along the lines where the armies had met — and Sétif showed that for many colonised peoples the victory over fascism did not mean freedom."
+    },
+    "tr": {
+      "title": "Avrupa’da Zafer",
+      "intro": "Alman orduları mayısın ilk haftasında birbiri ardına teslim oldu; 7 ve 8 Mayıs’ta Almanya önce Reims’te, sonra Berlin’de kayıtsız şartsız teslim oldu. Londra’nın, Paris’in, New York’un ve Moskova’nın sokakları kalabalıklarla doldu; ama kurtuluş son kamplardaki pek çok insan için çok geç geldi ve Cezayir’de zafer günü bir katliama dönüştü. Ay sonunda son Nazi hükümeti de tutuklanmıştı.",
+      "why": "Avrupa’da Zafer Günü, kıtada neredeyse altı yıl süren savaşa ve onu başlatan rejime son verdi. Ne var ki barış, milyonlarca mültecinin ve yıkık şehirlerin ortasında, orduların buluştuğu hatlar boyunca bölünmüş bir kıtada başladı; Sétif ise pek çok sömürge halkı için faşizme karşı kazanılan zaferin özgürlük anlamına gelmediğini gösterdi."
+    }
+  }
 }

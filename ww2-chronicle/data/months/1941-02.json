@@ -273,5 +273,25 @@
     ],
     "whyItMatters": "Şubat 1941, zafer kılığına girmiş bir dönüm noktasıydı. İngiltere'nin Beda Fomm'daki zaferi eksiksizdi; ama tam Rommel Trablusgarp'a ayak basarken alınan durma ve Yunanistan'a asker gönderme kararı, Kuzey Afrika'yı iki yıl daha sürecek, bir ileri bir geri gidip gelen bir sefere dönüştürdü. İtalya'nın başarısızlıklarının Hitler'i zorladığı Afrika ve Balkan müdahalesi, Almanya'nın güney kanadında savaşı genişletti. Amsterdam'da sıradan işçiler, zulüm gören Yahudilerle açık dayanışmanın mümkün olduğunu gösterdi; acımasız baskı ise bunun bedelini. Türkiye için Bulgaristan'la imzalanan bildiri zaman kazandırdı; ama Alman gücü sınırlarına doğru yayılırken ülkenin ne kadar yalnız olduğunu da gözler önüne serdi."
   },
-  "sourceIds": ["g04-012", "g04-013", "g04-022", "g04-024", "g04-025", "g04-026", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-044", "g04-045", "g04-046", "g04-048", "g04-049", "g04-050", "g04-055", "g04-056", "g04-057", "g04-058", "g04-059", "g04-060", "g04-063", "g04-068", "g04-070", "g04-072", "g04-073", "g04-074", "g04-081", "g04-086", "g04-087", "g04-091", "g04-092", "g04-093", "g04-094", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-101", "g04-102", "g04-112", "g04-113", "g04-114", "g04-136", "g04-147", "g04-150", "g04-151", "g04-152", "g04-153", "g04-165", "g04-167", "g04-168", "g04-172", "g04-173", "g04-176", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-203", "g04-204", "g04-206"]
+  "sourceIds": ["g04-012", "g04-013", "g04-022", "g04-024", "g04-025", "g04-026", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-044", "g04-045", "g04-046", "g04-048", "g04-049", "g04-050", "g04-055", "g04-056", "g04-057", "g04-058", "g04-059", "g04-060", "g04-063", "g04-068", "g04-070", "g04-072", "g04-073", "g04-074", "g04-081", "g04-086", "g04-087", "g04-091", "g04-092", "g04-093", "g04-094", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-101", "g04-102", "g04-112", "g04-113", "g04-114", "g04-136", "g04-147", "g04-150", "g04-151", "g04-152", "g04-153", "g04-165", "g04-167", "g04-168", "g04-172", "g04-173", "g04-176", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-203", "g04-204", "g04-206"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 52.8,
+      "tr": 54.2
+    },
+    "en": {
+      "title": "Rommel Comes to Africa",
+      "intro": "The month began with the destruction of Italy’s army in Libya and ended with German troops in Africa and Britain committed to defending Greece. Türkiye, anxious to stay out of the war, signed a pledge of peace with Bulgaria just as German troops prepared to enter that country.",
+      "why": "Beda Fomm was one of the most complete victories of the war, yet Britain could not follow it up — troops were taken from the desert for Greece, and Rommel’s arrival turned North Africa into a two-year struggle. In Amsterdam, meanwhile, thousands of ordinary citizens risked their jobs and their freedom to protest the persecution of their Jewish neighbours."
+    },
+    "tr": {
+      "title": "Rommel Afrika’ya Geliyor",
+      "intro": "Ay, İtalya’nın Libya’daki ordusunun yok edilmesiyle başladı; Afrika’ya Alman birliklerinin çıkması ve İngiltere’nin Yunanistan’ı savunma kararıyla sona erdi. Savaşın dışında kalmaya çalışan Türkiye ise, Alman birlikleri Bulgaristan’a girmeye hazırlanırken bu ülkeyle bir barış bildirisi imzaladı.",
+      "why": "Beda Fomm savaşın en eksiksiz zaferlerinden biriydi, ama İngiltere bu zaferin ardını getiremedi — birlikler Yunanistan için çölden çekildi ve Rommel’in gelişi Kuzey Afrika’yı iki yıl sürecek bir mücadeleye dönüştürdü. Bu sırada Amsterdam’da binlerce sıradan insan, Yahudi komşularına yapılan zulmü protesto etmek için işini ve özgürlüğünü tehlikeye attı."
+    }
+  }
 }

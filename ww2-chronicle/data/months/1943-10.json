@@ -693,5 +693,33 @@
     "g09-132",
     "g09-141",
     "g09-152"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 68.8,
+      "tr": 68.7
+    },
+    "en": {
+      "title": "Rescue and Revolt",
+      "intro": "As Allied troops entered Naples, Italy declared war on its former ally. In Denmark ordinary people carried almost all the country’s Jews to safety in Sweden, and at Sobibór the prisoners rose and broke out; but in Rome the SS seized more than a thousand Jews within sight of the Vatican. Over Schweinfurt the American daylight offensive suffered its worst day, and in Ankara a valet began selling the British ambassador’s secrets to the Germans.",
+      "why": "October 1943 showed both the limits and the possibilities of rescue; where neighbours, officials and neutral states acted together, as in Denmark, almost everyone could be saved. At the Moscow conference the Allies began to plan the post-war order and agreed to press Türkiye harder to join the war."
+    },
+    "tr": {
+      "title": "Kurtuluş ve İsyan",
+      "intro": "Müttefik askerleri Napoli’ye girerken İtalya eski müttefikine savaş ilan etti. Danimarka’da sıradan insanlar ülkenin neredeyse bütün Yahudilerini İsveç’e geçirerek kurtardı, Sobibór’da mahkûmlar ayaklanıp kamptan kaçtı; ama Roma’da SS, Vatikan’ın hemen yanı başında binden fazla Yahudiyi yakaladı. Schweinfurt üzerinde Amerikan gündüz taarruzu en kötü gününü yaşadı; Ankara’da ise bir uşak, İngiliz büyükelçisinin sırlarını Almanlara satmaya başladı.",
+      "why": "Ekim 1943, kurtarmanın hem sınırlarını hem de imkânlarını gösterdi; Danimarka’da olduğu gibi komşular, yetkililer ve tarafsız devletler birlikte harekete geçtiğinde neredeyse herkes kurtarılabiliyordu. Moskova Konferansı’nda Müttefikler savaş sonrası düzeni planlamaya başladı ve Türkiye’yi savaşa katılması için daha sert biçimde zorlamayı kararlaştırdı."
+    },
+    "notes": {
+      "en": [
+        "The two events were twelve days apart: Allied troops entered Naples on 1 October, and Italy declared war on Germany on 13 October."
+      ],
+      "tr": [
+        "İki olay arasında on iki gün var: Müttefik askerleri Napoli’ye 1 Ekim’de girdi, İtalya Almanya’ya 13 Ekim’de savaş ilan etti."
+      ]
+    }
+  }
 }

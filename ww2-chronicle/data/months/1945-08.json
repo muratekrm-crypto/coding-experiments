@@ -739,5 +739,25 @@
     "g14-060",
     "g14-061",
     "g14-063"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 69,
+      "tr": 62.3
+    },
+    "en": {
+      "title": "Hiroshima, Nagasaki, Surrender",
+      "intro": "On 6 and 9 August American aircraft dropped atomic bombs on Hiroshima and Nagasaki, killing tens of thousands of people in an instant and many more in the weeks and months that followed. Between the two, the Soviet Union declared war and its armies poured into Manchuria. On 15 August the Japanese people heard their emperor’s voice for the first time, announcing that Japan would accept the Allied terms.",
+      "why": "The atomic bombings opened the nuclear age and remain among the most debated acts of the war, while the Soviet entry shattered Japan’s last hope of a negotiated peace. Together they brought a surrender that spared Japan an invasion — and left the survivors, the hibakusha, to carry the consequences for the rest of their lives."
+    },
+    "tr": {
+      "title": "Hiroşima, Nagazaki, Teslim",
+      "intro": "6 ve 9 Ağustos’ta Amerikan uçakları Hiroşima’ya ve Nagazaki’ye atom bombası attı; on binlerce insan bir anda, daha pek çoğu da sonraki haftalarda ve aylarda öldü. İki bomba arasında Sovyetler Birliği savaş ilan etti ve orduları Mançurya’ya akın etti. 15 Ağustos’ta Japon halkı imparatorunun sesini ilk kez duydu; Japonya’nın Müttefik şartlarını kabul edeceğini bildiriyordu.",
+      "why": "Atom bombaları nükleer çağı açtı ve savaşın en çok tartışılan eylemleri arasında yer almayı sürdürüyor; Sovyetlerin savaşa girmesi ise Japonya’nın pazarlıkla barış umudunu yıktı. İkisi birlikte Japonya’yı bir istiladan kurtaran teslimi getirdi; hayatta kalanlar, yani hibakuşalar ise sonuçlarını ömürleri boyunca taşıdı."
+    }
+  }
 }

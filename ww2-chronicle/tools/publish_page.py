@@ -31,6 +31,8 @@ open(os.path.join(out, 'page.html'), 'w', encoding='utf-8').write(page)
 # summary.json and the generated indexes), and the licence and read-me texts, which go out
 # together as one LICENSES.txt: the host allows at most 511 files in a version
 def build_only(rel):
+    if rel.startswith(('data/srcmap/', 'data/films/')):
+        return True  # merged into the month files below
     if rel.startswith('data/sources/') and rel != 'data/sources/all.json':
         return True
     if rel.startswith('data/factcheck/') and rel != 'data/factcheck/summary.json':
@@ -39,7 +41,23 @@ def build_only(rel):
 LICENSE_FILES = []
 def is_licence(rel):
     return rel.endswith('.txt') and ('LICENSE' in rel or rel.startswith('data/licenses/') or rel.endswith('heads/README.txt'))
-TYPES = {'.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png'}
+# each published month file carries its source list (srcmap) and film brief, which the site would
+# otherwise fetch as data/srcmap/<id>.json and data/films/<id>.json: two files fewer per chapter, room
+# for the narration clips (assets/js/app.js and player.js read the merged keys first)
+def merged(rel, p):
+    m = re.match(r'data/months/([\w-]+)\.json$', rel)
+    if not m and rel != 'data/extra/turkey.json':
+        return None
+    key = m.group(1) if m else 'turkey'
+    d = json.load(open(p, encoding='utf-8'))
+    sp = os.path.join(ROOT, 'data', 'srcmap', key + '.json')
+    if os.path.exists(sp):
+        d['srcmap'] = json.load(open(sp, encoding='utf-8'))
+    fp = os.path.join(ROOT, 'data', 'films', key + '.json')
+    if m and os.path.exists(fp):
+        d['brief'] = json.load(open(fp, encoding='utf-8'))
+    return json.dumps(d, ensure_ascii=False, separators=(',', ':'))
+TYPES = {'.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp3': 'audio/mpeg'}
 files = []
 for top in ('assets', 'data'):
     for d, _, fs in os.walk(os.path.join(ROOT, top)):
@@ -60,7 +78,10 @@ for top in ('assets', 'data'):
                 open(dst, 'w').write(base64.b64encode(open(p, 'rb').read()).decode())
                 files.append({'path': rel, 'contentType': 'text/plain'})
                 continue
-            if rel == os.path.join('assets', 'css', 'fonts.css'):
+            mj = merged(rel, p)
+            if mj is not None:
+                open(dst, 'w', encoding='utf-8').write(mj)
+            elif rel == os.path.join('assets', 'css', 'fonts.css'):
                 css = open(p, encoding='utf-8').read()
 
                 def inline(m):
@@ -84,8 +105,18 @@ files.append({'path': 'LICENSES.txt', 'contentType': 'text/plain'})
 # the page's own code, styles and index first, then the chapters, films and pictures
 first = lambda e: (0 if e['path'].startswith(('assets/js', 'assets/css', 'assets/film', 'assets/vendor')) or e['path'] == 'data/index.json' else 1, e['path'])
 files.sort(key=first)
-N = 240
-batches = [files[i:i + N] for i in range(0, len(files), N)]
+# at most 240 files and about 56 MB in one publish (the host takes 255 files and 64 MB)
+N, MB = 240, 56e6
+batches, cur, cur_size = [], [], 0
+for e in files:
+    sz = os.path.getsize(os.path.join(out, e['path']))
+    if cur and (len(cur) >= N or cur_size + sz > MB):
+        batches.append(cur)
+        cur, cur_size = [], 0
+    cur.append(e)
+    cur_size += sz
+if cur:
+    batches.append(cur)
 json.dump(batches, open(os.path.join(out, 'batches.json'), 'w'), indent=0)
 size = sum(os.path.getsize(os.path.join(out, e['path'])) for e in files)
 print(len(files), 'files in', len(batches), 'batches,', round(size / 1e6, 1), 'MB ->', out)

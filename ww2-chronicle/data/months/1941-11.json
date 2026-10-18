@@ -389,5 +389,25 @@
     "g15b-057",
     "g15b-058",
     "g15b-059"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53,
+      "tr": 55.6
+    },
+    "en": {
+      "title": "Moscow in the Snow",
+      "intro": "In November the German drive on Moscow ground on through frost and mud, and Stalin defied it with a parade on Red Square. In the south the Red Army won back Rostov, in the desert the British struck to relieve Tobruk, and in the Pacific a Japanese fleet sailed in secret for Hawaii.",
+      "why": "Rostov was the first major city the Germans were forced to give up in the east, and the killings at Kaunas and Rumbula showed that German Jews deported to the east were now being murdered like the Jews of the occupied lands. By the end of the month the decisions that would make the war truly global had already been taken."
+    },
+    "tr": {
+      "title": "Karlar Altında Moskova",
+      "intro": "Bu ay Alman ordularının Moskova’ya yüklenişi don ve çamur içinde sürdü; Stalin ise Kızıl Meydan’da bir geçit töreniyle meydan okudu. Güneyde Kızıl Ordu Rostov’u geri aldı, çölde İngilizler Tobruk’u kurtarmak için saldırıya geçti, Pasifik’te ise bir Japon filosu gizlice Hawaii’ye doğru yola çıktı.",
+      "why": "Rostov, Almanların doğuda bırakmak zorunda kaldığı ilk büyük şehirdi; Kaunas ve Rumbula’daki katliamlar da doğuya sürülen Alman Yahudilerinin artık işgal altındaki toprakların Yahudileri gibi öldürüldüğünü gösterdi. Ay sonunda savaşı gerçekten küresel hale getirecek kararlar çoktan alınmıştı."
+    }
+  }
 }

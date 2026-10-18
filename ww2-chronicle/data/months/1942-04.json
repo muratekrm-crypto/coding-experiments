@@ -637,5 +637,33 @@
     "g06-133",
     "g06-136",
     "g06-138"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 59.3,
+      "tr": 59
+    },
+    "en": {
+      "title": "Bataan and the Doolittle Raid",
+      "intro": "In April the last American and Filipino defenders of Bataan surrendered and were driven on a march that became a byword for cruelty. Japanese carriers raided Ceylon, and in Burma the road to China was cut. Americans struck back with a bold air raid on Tokyo, Malta endured the heaviest bombing of the war, and German bombers turned on England’s historic cities.",
+      "why": "The Doolittle raid did little damage, but it pushed Japan’s leaders into the decision to attack Midway — the battle that would turn the Pacific war. Malta’s survival kept a British base astride Rommel’s supply lines, and the cutting of the Burma Road left China dependent on a perilous airlift over the Himalayas."
+    },
+    "tr": {
+      "title": "Bataan ve Doolittle Akını",
+      "intro": "Bu ay Bataan’ın son Amerikalı ve Filipinli savunucuları teslim oldu ve zulmün simgesi haline gelecek bir yürüyüşe sürüldü. Japon uçak gemileri Seylan’a akın etti, Birmanya’da ise Çin’e giden yol kesildi. Amerikalılar Tokyo’ya cüretkâr bir hava akınıyla karşılık verdi, Malta savaşın en ağır bombardımanına göğüs gerdi, Alman bombardıman uçakları da İngiltere’nin tarihî şehirlerine yöneldi.",
+      "why": "Doolittle akını fazla hasar vermedi, ama Japon liderlerini Midway’e saldırma kararına itti — Pasifik savaşını döndürecek muharebeye. Malta’nın ayakta kalması Rommel’in ikmal yollarının tam ortasında bir İngiliz üssü bıraktı; Birmanya Yolu’nun kesilmesi ise Çin’i Himalayalar üzerinden yürütülen tehlikeli bir hava köprüsüne mahkûm etti."
+    },
+    "notes": {
+      "en": [
+        "“The heaviest bombing of the war” means Malta’s own: April 1942 was the island’s worst month. Cities such as Hamburg, Berlin and Tokyo were later bombed far more heavily."
+      ],
+      "tr": [
+        "“Savaşın en ağır bombardımanı” Malta’nın kendi en ağır dönemi anlamındadır: Nisan 1942 adanın en kötü ayıydı. Hamburg, Berlin ve Tokyo gibi şehirler daha sonra çok daha ağır bombalandı."
+      ]
+    }
+  }
 }

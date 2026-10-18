@@ -662,5 +662,25 @@
     "g03-122",
     "g03-124",
     "g03-125"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 64.1,
+      "tr": 54.8
+    },
+    "en": {
+      "title": "Greece Says No",
+      "intro": "In Poland the Germans ordered the Jews of Warsaw into a ghetto, and in France the Vichy regime passed its own anti-Jewish law. Hitler travelled to the Spanish border and to Montoire in search of new allies, but Franco would not commit himself. On 28 October Mussolini invaded Greece, and the Greeks, who had answered his ultimatum with a defiant no, fought back.",
+      "why": "The Warsaw ghetto would become the largest in Nazi Europe, a place of mass death from hunger and disease even before the deportations began. Vichy’s Statute on the Jews showed that collaboration went beyond anything the Germans demanded. And Mussolini’s reckless attack on Greece began a chain of events that would pull German armies into the Balkans in the spring of 1941."
+    },
+    "tr": {
+      "title": "Yunanistan “Hayır” Diyor",
+      "intro": "Polonya’da Almanlar Varşova Yahudilerine gettoya taşınma emri verdi, Fransa’da ise Vichy rejimi kendi Yahudi karşıtı yasasını çıkardı. Hitler yeni müttefikler bulmak için İspanya sınırına ve Montoire’a gitti, ama Franco bağlayıcı bir söz vermedi. 28 Ekim’de Mussolini Yunanistan’a saldırdı; ültimatomuna meydan okurcasına “hayır” diyen Yunanlar direnişe geçti.",
+      "why": "Varşova gettosu Nazi Avrupası’nın en büyük gettosu olacak, sürgünler başlamadan önce bile açlık ve hastalıktan toplu ölümlere sahne olacaktı. Vichy’nin Yahudi Statüsü, işbirliğinin Almanların istediği her şeyin de ötesine geçtiğini gösterdi. Mussolini’nin Yunanistan’a pervasız saldırısı ise 1941 ilkbaharında Alman ordularını Balkanlar’a çekecek bir olaylar zincirini başlattı."
+    }
+  }
 }

@@ -691,5 +691,25 @@
     "g09-158",
     "g09-161",
     "g09-162"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 63,
+      "tr": 62.6
+    },
+    "en": {
+      "title": "Winter Battles",
+      "intro": "After Tehran, Roosevelt and Churchill met İnönü in Cairo but could not persuade Türkiye to enter the war. In Italy the Allied advance ground to a halt in the winter mud at Ortona, while a German raid on Bari caused a disaster whose full story was kept secret for decades. At sea the Royal Navy sank the Scharnhorst off the North Cape, and in the Soviet Union Stalin went on deporting whole peoples.",
+      "why": "By the end of 1943 the Allies held the initiative on every front and had a plan to win, with an invasion of France in the spring and the Red Army pressing from the east. For Türkiye, the Cairo talks marked the high point of Allied pressure and the start of a cooler relationship with Britain."
+    },
+    "tr": {
+      "title": "Kış Muharebeleri",
+      "intro": "Tahran’dan sonra Roosevelt ile Churchill Kahire’de İnönü ile görüştü, ama Türkiye’yi savaşa girmeye ikna edemedi. İtalya’da Müttefik ilerleyişi Ortona’da kış çamuruna saplandı; Bari’ye yapılan bir Alman akını ise asıl boyutu onlarca yıl gizli tutulacak bir faciaya yol açtı. Denizde İngiliz donanması Kuzey Burnu açıklarında Scharnhorst’u batırdı; Sovyetler Birliği’nde ise Stalin koca halkları sürgün etmeyi sürdürdü.",
+      "why": "1943 sonunda Müttefikler her cephede inisiyatifi ele geçirmişti ve kazanmak için bir planları vardı; ilkbaharda Fransa’ya çıkılacak, Kızıl Ordu da doğudan bastıracaktı. Türkiye içinse Kahire görüşmeleri, Müttefik baskısının doruk noktası ve İngiltere ile ilişkilerde daha serin bir dönemin başlangıcı oldu."
+    }
+  }
 }

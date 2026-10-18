@@ -758,5 +758,25 @@
     "g08-168",
     "g08-186",
     "g08-188"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 56.3,
+      "tr": 59.2
+    },
+    "en": {
+      "title": "Unconditional Surrender",
+      "intro": "The German Sixth Army starved and froze in the ruins of Stalingrad while Soviet armies broke into the siege ring around Leningrad. At Casablanca, Roosevelt and Churchill planned the next stage of the war and declared that only unconditional surrender would end it. At the month’s end Churchill flew on to southern Türkiye to try to draw İnönü into the war.",
+      "why": "Casablanca fixed the Allies’ war aim in two words and set the course of the bombing war, while Iskra and Stalingrad showed that the Red Army could now win on the offensive. For Türkiye, the Adana meeting opened two years of steady Allied pressure to give up its neutrality."
+    },
+    "tr": {
+      "title": "Kayıtsız Şartsız Teslim",
+      "intro": "Alman 6. Ordusu Stalingrad’ın yıkıntıları arasında açlık ve soğukla boğuşurken Sovyet orduları Leningrad’ı saran kuşatmada bir gedik açtı. Kazablanka’da Roosevelt ile Churchill savaşın bir sonraki aşamasını planladı ve savaşın ancak kayıtsız şartsız teslimle biteceğini ilan etti. Ayın sonunda Churchill, İnönü’yü savaşa çekmek umuduyla Türkiye’nin güneyine uçtu.",
+      "why": "Kazablanka, Müttefiklerin savaş hedefini tek bir formülle sabitledi ve hava savaşının yönünü çizdi; Iskra ve Stalingrad ise Kızıl Ordu’nun artık taarruzda da kazanabildiğini gösterdi. Türkiye içinse Adana görüşmesi, tarafsızlığından vazgeçmesi yönünde iki yıl sürecek aralıksız bir Müttefik baskısının başlangıcı oldu."
+    }
+  }
 }

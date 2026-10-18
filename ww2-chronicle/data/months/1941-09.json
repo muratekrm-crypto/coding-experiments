@@ -780,5 +780,25 @@
     "g05-104",
     "g05-105",
     "g05-106"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53.9,
+      "tr": 50.1
+    },
+    "en": {
+      "title": "Leningrad, Kyiv, Babyn Yar",
+      "intro": "In September Leningrad was cut off and Kyiv fell in a vast encirclement, but the Red Army was not destroyed. Behind the front, the murder of Jews reached a new scale at Babyn Yar, and at Auschwitz the SS used poison gas on prisoners for the first time.",
+      "why": "The victory at Kyiv encouraged Hitler to launch his attack on Moscow late in the season, while Leningrad entered one of the longest and deadliest sieges in history. Babyn Yar and the first gassing at Auschwitz mark two roads of the Holocaust — mass shooting in the east and, soon, killing centres using gas."
+    },
+    "tr": {
+      "title": "Leningrad, Kiev, Babi Yar",
+      "intro": "Bu ay Leningrad’ın bağlantısı kesildi ve Kiev devasa bir kuşatma çemberinde düştü, ama Kızıl Ordu yok edilemedi. Cephenin gerisinde Babi Yar’da Yahudi katliamı yeni bir boyuta ulaştı; Auschwitz’te ise SS tutsaklara karşı ilk kez zehirli gaz kullandı.",
+      "why": "Kiev zaferi Hitler’i Moskova’ya saldırıyı mevsimin geç bir döneminde başlatmaya yüreklendirdi; Leningrad ise tarihin en uzun ve en ölümcül kuşatmalarından birine girdi. Babi Yar ve Auschwitz’teki ilk gazla öldürme Holokost’un iki yolunu simgeler — doğuda toplu kurşunlamalar ve kısa süre sonra gazla çalışan öldürme merkezleri."
+    }
+  }
 }

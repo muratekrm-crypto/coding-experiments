@@ -606,5 +606,25 @@
     "g06-125",
     "g06-137",
     "g06-138"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 65.5,
+      "tr": 66.2
+    },
+    "en": {
+      "title": "The Death Camps Open",
+      "intro": "In March the Japanese completed their conquest of the Dutch East Indies and took Rangoon, and General MacArthur escaped from the Philippines to Australia, vowing to return. In occupied Poland the SS opened Bełżec, the first camp of Operation Reinhard, and the first transports of Jews from Slovakia and France reached Auschwitz. Britain struck back with a daring raid on St-Nazaire and the fire-bombing of Lübeck.",
+      "why": "Operation Reinhard aimed to murder the Jews of the General Government, the largest Jewish population in German hands, and within twenty months some 1.5 to 1.7 million people had been killed in its three camps. In Asia, the loss of Burma’s capital and of the Indies left India and Australia facing the Japanese directly."
+    },
+    "tr": {
+      "title": "Ölüm Kampları Açılıyor",
+      "intro": "Bu ay Japonlar Hollanda Doğu Hint Adaları’nın fethini tamamladı ve Rangun’u aldı; General MacArthur ise geri döneceğine söz vererek Filipinler’den Avustralya’ya geçti. İşgal altındaki Polonya’da SS, Reinhard Harekâtı’nın ilk kampı Bełżec’i açtı; Slovakya’dan ve Fransa’dan Yahudileri taşıyan ilk trenler Auschwitz’e ulaştı. İngiltere ise Saint-Nazaire’e yaptığı cüretkâr bir baskınla ve Lübeck’i yangın bombalarıyla vurarak karşılık verdi.",
+      "why": "Reinhard Harekâtı, Alman egemenliğindeki en büyük Yahudi nüfusu olan Genel Valilik Yahudilerini yok etmeyi amaçlıyordu; yirmi ay içinde üç kampında 1,5 ile 1,7 milyon arasında insan öldürüldü. Asya’da ise Birmanya’nın başkentinin ve Hint Adaları’nın kaybı, Hindistan’ı ve Avustralya’yı Japonlarla doğrudan karşı karşıya bıraktı."
+    }
+  }
 }

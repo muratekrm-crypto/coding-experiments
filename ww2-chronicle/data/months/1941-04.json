@@ -289,5 +289,33 @@
     ],
     "whyItMatters": "Nisan 1941, Sovyetler Birliği'nin işgalinden önceki Alman başarılarının doruk noktasıydı. Wehrmacht üç haftada iki devleti yok etti, İngiltere'yi bir kez daha Avrupa anakarasından attı ve Rommel aracılığıyla Mısır'ı ve Süveyş Kanalı'nı tehdit etti. Yugoslavya'nın ve Yunanistan'ın işgal edilip paylaşılması, Balkanlar'ı yıllarca yaralayacak kıtlığı, katliamları ve iç savaşı başlattı. Öte yandan Tobruk'un savunulması, Doğu Afrika'daki zaferler ve Amerika'nın Atlantik'te ve Kızıldeniz'de artan katılımı İngiltere'nin yenilmediğini gösterdi. Türkiye içinse bu ay stratejik konumunu kökten değiştirdi: Wehrmacht artık bütün Avrupa sınırı boyunca duruyor, Mihver nüfuzu güney sınırları boyunca yayılıyordu."
   },
-  "sourceIds": ["g04-015", "g04-027", "g04-028", "g04-029", "g04-030", "g04-042", "g04-044", "g04-047", "g04-048", "g04-050", "g04-055", "g04-059", "g04-060", "g04-061", "g04-063", "g04-068", "g04-069", "g04-081", "g04-084", "g04-086", "g04-087", "g04-088", "g04-093", "g04-095", "g04-096", "g04-098", "g04-099", "g04-101", "g04-102", "g04-103", "g04-104", "g04-119", "g04-127", "g04-128", "g04-129", "g04-130", "g04-135", "g04-142", "g04-151", "g04-152", "g04-153", "g04-163", "g04-164", "g04-165", "g04-167", "g04-172", "g04-173", "g04-175", "g04-179", "g04-183", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-202", "g04-205", "g04-206", "g04-126", "g04-178"]
+  "sourceIds": ["g04-015", "g04-027", "g04-028", "g04-029", "g04-030", "g04-042", "g04-044", "g04-047", "g04-048", "g04-050", "g04-055", "g04-059", "g04-060", "g04-061", "g04-063", "g04-068", "g04-069", "g04-081", "g04-084", "g04-086", "g04-087", "g04-088", "g04-093", "g04-095", "g04-096", "g04-098", "g04-099", "g04-101", "g04-102", "g04-103", "g04-104", "g04-119", "g04-127", "g04-128", "g04-129", "g04-130", "g04-135", "g04-142", "g04-151", "g04-152", "g04-153", "g04-163", "g04-164", "g04-165", "g04-167", "g04-172", "g04-173", "g04-175", "g04-179", "g04-183", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-202", "g04-205", "g04-206", "g04-126", "g04-178"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 51.9,
+      "tr": 50.2
+    },
+    "en": {
+      "title": "The Balkans Overrun",
+      "intro": "In April Germany struck south, and in less than three weeks Yugoslavia and Greece were conquered. In Libya Rommel drove the British back to Egypt and laid siege to Tobruk, a pro-Axis coup in Baghdad opened another front, and Japan and the Soviet Union agreed to leave each other alone.",
+      "why": "The Balkan campaign showed again how fast German armies could move, and it condemned Yugoslavia and Greece to years of occupation, famine, resistance and civil war. It also put Axis troops on Türkiye’s doorstep, making Ankara’s neutrality both more precious and more precarious."
+    },
+    "tr": {
+      "title": "Balkanlar Çiğneniyor",
+      "intro": "Bu ay Almanya güneye yöneldi ve üç haftadan kısa bir sürede Yugoslavya ile Yunanistan fethedildi. Libya’da Rommel İngilizleri Mısır’a kadar geri sürüp Tobruk’u kuşattı, Bağdat’taki Mihver yanlısı bir darbe yeni bir cephe açtı, Japonya ile Sovyetler Birliği de birbirine dokunmama sözü verdi.",
+      "why": "Balkan seferi Alman ordularının ne kadar hızlı hareket edebildiğini bir kez daha gösterdi; Yugoslavya ile Yunanistan’ı yıllar sürecek işgale, kıtlığa, direnişe ve iç savaşa mahkûm etti. Mihver askerlerini Türkiye’nin kapısına getirerek Ankara’nın tarafsızlığını hem daha değerli hem de daha kırılgan hale getirdi."
+    },
+    "notes": {
+      "en": [
+        "Yugoslavia fell in twelve days; Greece took about three weeks (Athens fell on 27 April and the evacuation ran to 30 April), so “in about three weeks” is closer than “in less than three weeks”."
+      ],
+      "tr": [
+        "Yugoslavya on iki günde düştü; Yunanistan yaklaşık üç hafta sürdü (Atina 27 Nisan’da düştü, tahliye 30 Nisan’a kadar sürdü). Yani “üç haftadan kısa” değil, “yaklaşık üç haftada”."
+      ]
+    }
+  }
 }

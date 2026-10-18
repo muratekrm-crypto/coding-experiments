@@ -297,5 +297,25 @@
     ],
     "whyItMatters": "Mayıs 1940 savaşın gidişatını değiştirdi. Almanlar birkaç gün içinde Batı Avrupa'daki askerî dengeyi altüst etti, Müttefik ordularını ikiye böldü ve Fransa'yı yenilgi yoluna soktu; üstelik bu zafer sayı üstünlüğüyle değil, cüretkâr bir planla ve Müttefik komutanlığının felciyle kazanıldı. Aynı sırada İngiltere, Churchill'in şahsında Hitler ile pazarlığı reddeden bir lider buldu. Ordu Dunkirk'te kıstırılmışken mayısın son haftasında alınan karar, savaşın süreceği ve Hitler'in Batı'daki zaferlerinin ona ihtiyaç duyduğu barışı getirmeyeceği anlamına geliyordu. Ay, savaşın vahşetini de gözler önüne serdi: Rotterdam bombardımanı, esirlerin katledilmesi ve Polonya'daki terör."
   },
-  "sourceIds": ["g02-046", "g02-052", "g02-071", "g02-072", "g02-073", "g02-074", "g02-076", "g02-077", "g02-079", "g02-080", "g02-081", "g02-082", "g02-083", "g02-084", "g02-085", "g02-086", "g02-087", "g02-088", "g02-089", "g02-091", "g02-092", "g02-094", "g02-096", "g02-097", "g02-101", "g02-103", "g02-105", "g02-108", "g02-109", "g02-110", "g02-115", "g02-116", "g02-127", "g02-131", "g02-134", "g02-146", "g02-148", "g02-149", "g02-151", "g02-152", "g02-155", "g02-156", "g02-157", "g02-159", "g02-164", "g02-165", "g02-170"]
+  "sourceIds": ["g02-046", "g02-052", "g02-071", "g02-072", "g02-073", "g02-074", "g02-076", "g02-077", "g02-079", "g02-080", "g02-081", "g02-082", "g02-083", "g02-084", "g02-085", "g02-086", "g02-087", "g02-088", "g02-089", "g02-091", "g02-092", "g02-094", "g02-096", "g02-097", "g02-101", "g02-103", "g02-105", "g02-108", "g02-109", "g02-110", "g02-115", "g02-116", "g02-127", "g02-131", "g02-134", "g02-146", "g02-148", "g02-149", "g02-151", "g02-152", "g02-155", "g02-156", "g02-157", "g02-159", "g02-164", "g02-165", "g02-170"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 64.8,
+      "tr": 69.1
+    },
+    "en": {
+      "title": "The Storm in the West",
+      "intro": "On 10 May Germany attacked the Netherlands, Belgium, Luxembourg and France, and that evening Winston Churchill became Britain’s prime minister. German armour burst through the Ardennes, crossed the Meuse at Sedan and raced to the Channel, trapping the best Allied armies in Belgium. By the end of the month the British were evacuating their army from Dunkirk.",
+      "why": "In a few days the balance of power in Europe was overturned. The French army, thought the strongest in the world, was broken not by superior numbers but by speed, surprise and tanks and aircraft massed at a single point. Britain’s choice of Churchill, a leader who would not bargain with Hitler, proved decisive for everything that followed, and the burning of central Rotterdam showed civilians everywhere what the air war could mean."
+    },
+    "tr": {
+      "title": "Batıda Fırtına",
+      "intro": "10 Mayıs’ta Almanya Hollanda’ya, Belçika’ya, Lüksemburg’a ve Fransa’ya saldırdı; aynı akşam Winston Churchill İngiltere başbakanı oldu. Alman zırhlı birlikleri Ardenler’i aşıp Sedan’da Meuse Nehri’ni geçti ve Manş kıyısına koşarak Müttefiklerin en iyi ordularını Belçika’da kapana kıstırdı. Ay sonunda İngilizler ordularını Dunkerque’den tahliye ediyordu.",
+      "why": "Birkaç gün içinde Avrupa’daki güç dengesi alt üst oldu. Dünyanın en güçlüsü sayılan Fransız ordusu sayı üstünlüğüyle değil, hızla, baskınla ve tek bir noktada yoğunlaştırılan tanklar ve uçaklarla çökertildi. İngiltere’nin Hitler’le pazarlığa yanaşmayacak bir lider olarak Churchill’i seçmesi ardından gelen her şey için belirleyici oldu; Rotterdam’ın merkezinin yanıp kül olması ise hava savaşının siviller için ne anlama gelebileceğini bütün dünyaya gösterdi."
+    }
+  }
 }

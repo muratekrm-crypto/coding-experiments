@@ -654,5 +654,25 @@
     "g03-120",
     "g03-122",
     "g03-126"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57,
+      "tr": 64.3
+    },
+    "en": {
+      "title": "Britain Alone",
+      "intro": "Britain, now alone, opened fire on the French squadron at Mers-el-Kébir rather than risk it falling into German hands, and the Battle of Britain began over the Channel. In Vichy the French parliament handed Pétain full powers, while the Soviet Union swallowed the Baltic states. At the end of the month Hitler told his generals that he would attack the Soviet Union in 1941.",
+      "why": "Mers-el-Kébir convinced the world, and above all Roosevelt, that Britain would fight on with utter ruthlessness. With France gone, Germany’s submarines moved to the Atlantic ports and the war at sea entered a far more dangerous phase. And Hitler’s decision of 31 July, to destroy the Soviet Union before Britain was beaten, set the course that would decide the war."
+    },
+    "tr": {
+      "title": "Yapayalnız Britanya",
+      "intro": "Artık yalnız kalan İngiltere, Alman eline geçme tehlikesini göze almaktansa Mers-el-Kébir’deki Fransız filosuna ateş açtı; Manş üzerinde Britanya Muharebesi başladı. Vichy’de Fransız parlamentosu Pétain’e tam yetki verirken Sovyetler Birliği Baltık devletlerini yuttu. Ay sonunda Hitler generallerine 1941’de Sovyetler Birliği’ne saldıracağını söyledi.",
+      "why": "Mers-el-Kébir dünyayı, özellikle de Roosevelt’i, İngiltere’nin savaşı gözünü kırpmadan sürdüreceğine inandırdı. Fransa’nın savaştan çekilmesiyle Alman denizaltıları Atlas Okyanusu limanlarına yerleşti ve deniz savaşı çok daha tehlikeli bir evreye girdi. Hitler’in 31 Temmuz’da aldığı, İngiltere yenilmeden Sovyetler Birliği’ni yok etme kararı ise savaşın sonucunu belirleyecek yolu çizdi."
+    }
+  }
 }

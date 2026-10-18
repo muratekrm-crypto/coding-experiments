@@ -804,5 +804,25 @@
     "g13-083",
     "g13-084",
     "g13-085"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 67.5,
+      "tr": 59.5
+    },
+    "en": {
+      "title": "The Charter and the Straits",
+      "intro": "In Europe the victors took over the government of Germany, and in Moscow the Red Army celebrated its triumph on Red Square. On Okinawa the last Japanese resistance collapsed after a battle that killed a large part of the island’s people, and in San Francisco fifty nations signed the Charter of the United Nations. For Türkiye it was a month of shock — Moscow now demanded territory and bases on the Straits — and the start of political change at home.",
+      "why": "The UN Charter created the framework of international order that still exists, while the Soviet demands on Türkiye were among the first open signs of the Cold War. Together they pushed Ankara towards the Western powers, and the Memorandum of the Four set Turkish politics on the road to a multi-party system."
+    },
+    "tr": {
+      "title": "Şart ve Boğazlar",
+      "intro": "Avrupa’da galipler Almanya’nın yönetimini devraldı, Moskova’da Kızıl Ordu zaferini Kızıl Meydan’da kutladı. Okinava’da, ada halkının büyük bir bölümünü yok eden muharebenin ardından son Japon direnişi çöktü; San Francisco’da elli ulus Birleşmiş Milletler Şartı’nı imzaladı. Türkiye için bu ay hem bir şok oldu — Moskova artık toprak ve Boğazlarda üs istiyordu — hem de iç siyasette bir değişimin başlangıcı.",
+      "why": "BM Şartı bugün hâlâ süren uluslararası düzenin çerçevesini kurdu; Sovyetlerin Türkiye’den talepleri ise Soğuk Savaş’ın ilk açık işaretleri arasındaydı. İkisi birlikte Ankara’yı Batılı güçlere doğru itti; Dörtlü Takrir de Türk siyasetini çok partili düzene giden yola soktu."
+    }
+  }
 }

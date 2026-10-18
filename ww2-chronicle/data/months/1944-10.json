@@ -671,5 +671,25 @@
     "g11-175",
     "g11-176",
     "g11-185"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.2,
+      "tr": 64.4
+    },
+    "en": {
+      "title": "Leyte Gulf",
+      "intro": "MacArthur returned to the Philippines, and in the waters around Leyte the Japanese navy fought and lost the largest naval battle in history. Warsaw’s insurgents capitulated and the city was systematically destroyed, while in Hungary a fascist coup put Budapest’s Jews in mortal danger once more. At Auschwitz the Sonderkommando rose in revolt, and in the Kremlin Churchill and Stalin divided the Balkans into percentages on half a sheet of paper.",
+      "why": "Leyte Gulf destroyed the Japanese navy as a fighting force and introduced the kamikaze, a sign of how desperately Japan would fight for its homeland. The percentages agreement showed Churchill already bargaining with Stalin over the post-war order in Eastern Europe, on terms largely set by the Red Army’s advance."
+    },
+    "tr": {
+      "title": "Leyte Körfezi",
+      "intro": "MacArthur Filipinler’e döndü; Leyte çevresindeki sularda da Japon donanması tarihin en büyük deniz muharebesini verip kaybetti. Varşova’daki direnişçiler teslim oldu ve şehir sistemli biçimde yok edildi; Macaristan’da ise faşist bir darbe Budapeşte Yahudilerini yeniden ölümcül bir tehlikeyle yüz yüze getirdi. Auschwitz’te Sonderkommando isyan etti; Kremlin’de Churchill ile Stalin yarım sayfalık bir kâğıt üzerinde Balkanlar’ı yüzdelere böldü.",
+      "why": "Leyte Körfezi Muharebesi Japon donanmasını bir savaş gücü olmaktan çıkardı ve kamikazeyi sahneye getirdi; bu, Japonya’nın anayurdu için ne kadar umutsuzca savaşacağının bir işaretiydi. Yüzdeler anlaşması ise Churchill’in Doğu Avrupa’daki savaş sonrası düzen için Stalin’le, büyük ölçüde Kızıl Ordu’nun ilerleyişinin belirlediği koşullarda pazarlığa başladığını gösterdi."
+    }
+  }
 }

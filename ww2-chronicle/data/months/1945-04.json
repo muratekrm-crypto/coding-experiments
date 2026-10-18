@@ -702,5 +702,25 @@
     "g12-173",
     "g12-174",
     "g12-175"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 57.2,
+      "tr": 64.7
+    },
+    "en": {
+      "title": "Camps Opened, Dictators Fallen",
+      "intro": "In April the Third Reich collapsed. American and British troops opened the concentration camps and showed the world what they held, the Red Army stormed Berlin, and Soviet and American soldiers met on the Elbe. Roosevelt died in Georgia, Mussolini was shot by partisans and Hitler killed himself in his bunker, while on Okinawa the bloodiest battle of the Pacific war had begun.",
+      "why": "With Hitler dead and the Allies meeting in the middle of Germany, the war in Europe was days from its end. The camps made the moral meaning of the war impossible to deny, and in San Francisco the victors began to build the institution meant to prevent another such war — with Türkiye at the table."
+    },
+    "tr": {
+      "title": "Açılan Kamplar, Düşen Diktatörler",
+      "intro": "Üçüncü Reich nisanda çöktü. Amerikan ve İngiliz askerleri toplama kamplarının kapılarını açıp içlerinde olanları dünyaya gösterdi, Kızıl Ordu Berlin’e yüklendi, Sovyet ve Amerikan askerleri Elbe’de buluştu. Roosevelt Georgia’da öldü, Mussolini partizanlarca kurşuna dizildi, Hitler sığınağında canına kıydı; Okinava’da ise Pasifik savaşının en kanlı muharebesi başlamıştı.",
+      "why": "Hitler ölmüş, Müttefikler Almanya’nın ortasında buluşmuştu; Avrupa’daki savaşın bitmesine günler kalmıştı. Kamplar bu savaşın ahlaki anlamını inkâr edilemez kıldı; San Francisco’da ise galipler böyle bir savaşın bir daha yaşanmaması için kurulacak örgütün temellerini atmaya başladı ve masada Türkiye de vardı."
+    }
+  }
 }

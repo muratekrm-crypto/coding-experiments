@@ -259,5 +259,25 @@
     ],
     "whyItMatters": "Şubat 1940, Finlandiya'nın kaderini belirledi ve Almanya'nın bahardaki zaferlerine zemin hazırladı. Karelya Kıstağı'ndaki yarma, Kızıl Ordu'nun ders çıkarabildiğini gösterdi; Hitler bu dersi görmezden gelmeyi seçti. Altmark olayı Norveç'in işgaline aciliyet kazandırdı, Ardennes planının benimsenmesi ise Fransa'nın çöküşünün taslağını çizdi. Alman-Sovyet ticaret anlaşması, Batı'ya saldırmaya hazırlanan Nazi savaş makinesini besledi. İşgal altındaki Polonya'da ilk Sovyet toplu sürgünleri ve Łódź gettosu, iki işgalcinin de koca nüfusları zorla yeniden biçimlendirmeye niyetli olduğunu gösterdi; Alman tarafında bu yol soykırıma çıkacaktı."
   },
-  "sourceIds": ["g02-010", "g02-018", "g02-029", "g02-030", "g02-038", "g02-050", "g02-052", "g02-067", "g02-068", "g02-069", "g02-071", "g02-072", "g02-078", "g02-079", "g02-080", "g02-083", "g02-085", "g02-086", "g02-090", "g02-094", "g02-096", "g02-097", "g02-099", "g02-101", "g02-102", "g02-112", "g02-113", "g02-114", "g02-115", "g02-120", "g02-121", "g02-129", "g02-130", "g02-140", "g02-146", "g02-148", "g02-159", "g02-162", "g02-163", "g02-166", "g02-171"]
+  "sourceIds": ["g02-010", "g02-018", "g02-029", "g02-030", "g02-038", "g02-050", "g02-052", "g02-067", "g02-068", "g02-069", "g02-071", "g02-072", "g02-078", "g02-079", "g02-080", "g02-083", "g02-085", "g02-086", "g02-090", "g02-094", "g02-096", "g02-097", "g02-099", "g02-101", "g02-102", "g02-112", "g02-113", "g02-114", "g02-115", "g02-120", "g02-121", "g02-129", "g02-130", "g02-140", "g02-146", "g02-148", "g02-159", "g02-162", "g02-163", "g02-166", "g02-171"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 65,
+      "tr": 65.6
+    },
+    "en": {
+      "title": "Breaking the Mannerheim Line",
+      "intro": "The Red Army, reorganised under Semyon Timoshenko, smashed through the Finnish defences on the Karelian Isthmus. In Norwegian waters a British destroyer raided the German supply ship Altmark, and in occupied Poland the Germans ordered the Jews of Łódź into a ghetto while the Soviets deported whole families to Siberia and Kazakhstan. In Birmingham two physicists built a device that would transform radar.",
+      "why": "Once the Soviets brought their full weight to bear, Finland was doomed, and the Allies’ half-formed plans to intervene came too late. The Altmark affair convinced Hitler that Britain would not respect Norway’s neutrality and hastened his own invasion. The ghetto in Łódź and the deportations east of the Bug showed both occupiers tearing Polish society apart."
+    },
+    "tr": {
+      "title": "Mannerheim Hattı Yarılıyor",
+      "intro": "Semyon Timoşenko yönetiminde yeniden örgütlenen Kızıl Ordu, Karelya Kıstağı’ndaki Fin savunmasını yardı. Norveç karasularında bir İngiliz muhribi Alman ikmal gemisi Altmark’ı bastı; işgal altındaki Polonya’da ise Almanlar Łódź Yahudilerini gettoya kapatma emri verirken Sovyetler bütün aileleri Sibirya’ya ve Kazakistan’a sürdü. Birmingham’da iki fizikçi radarı dönüştürecek bir düzenek geliştirdi.",
+      "why": "Sovyetler bütün ağırlıklarını ortaya koyduğunda Finlandiya’nın kaderi belli olmuştu; Müttefiklerin yarım yamalak müdahale planları çok geç kaldı. Altmark olayı Hitler’i İngiltere’nin Norveç’in tarafsızlığına saygı göstermeyeceğine inandırdı ve kendi işgal hazırlığını hızlandırdı. Łódź’daki getto ve Bug Nehri’nin doğusundaki sürgünler, iki işgalcinin de Polonya toplumunu parçaladığını gösterdi."
+    }
+  }
 }

@@ -263,5 +263,25 @@
     ],
     "whyItMatters": "Ocak 1940 bir bekleyiş ayı gibi görünse de sonrasını biçimlendirdi. Finlandiya'nın orman zaferleri, aralarında Hitler'in de bulunduğu pek çok kişiyi Kızıl Ordu'nun kâğıttan bir dev olduğuna inandırdı; bu yanlış değerlendirme 1941'de çok büyük önem taşıyacaktı. Aynı zaferler Stalin'i ordusunu yeniden düzenlemeye ve çabuk bir barış aramaya itti. Mechelen olayı, Almanya'yı mayısta Fransa'yı yıkacak Ardennes planına yönelten etkenlerden biri oldu. İngiltere'deki karne uygulaması topyekûn savaş ekonomisinin başlangıcıydı; ABD-Japonya ticaret antlaşmasının sona ermesi ise Japonya'yı sonunda savaşa sürükleyecek yaptırımların yolunu açtı. Türkiye'de deprem ile olağanüstü dönem yasası, savaş yıllarının iç cephedeki sert havasını birlikte belirledi."
   },
-  "sourceIds": ["g02-001", "g02-002", "g02-003", "g02-004", "g02-005", "g02-006", "g02-007", "g02-008", "g02-009", "g02-010", "g02-011", "g02-012", "g02-013", "g02-014", "g02-015", "g02-016", "g02-017", "g02-018", "g02-019", "g02-020", "g02-021", "g02-022", "g02-023", "g02-024", "g02-025", "g02-026", "g02-027", "g02-028", "g02-029", "g02-030", "g02-031", "g02-032", "g02-033", "g02-034", "g02-035", "g02-036", "g02-037", "g02-038", "g02-039", "g02-040", "g02-041", "g02-042", "g02-043", "g02-044", "g02-047", "g02-048", "g02-050", "g02-051", "g02-057", "g02-058", "g02-059", "g02-060", "g02-061", "g02-062", "g02-063", "g02-064", "g02-065", "g02-066", "g02-067", "g02-068", "g02-071", "g02-072", "g02-079", "g02-080", "g02-081", "g02-083", "g02-084", "g02-096", "g02-097", "g02-099", "g02-103", "g02-104", "g02-105", "g02-128", "g02-129", "g02-139", "g02-152", "g02-159", "g02-162", "g02-163", "g02-167"]
+  "sourceIds": ["g02-001", "g02-002", "g02-003", "g02-004", "g02-005", "g02-006", "g02-007", "g02-008", "g02-009", "g02-010", "g02-011", "g02-012", "g02-013", "g02-014", "g02-015", "g02-016", "g02-017", "g02-018", "g02-019", "g02-020", "g02-021", "g02-022", "g02-023", "g02-024", "g02-025", "g02-026", "g02-027", "g02-028", "g02-029", "g02-030", "g02-031", "g02-032", "g02-033", "g02-034", "g02-035", "g02-036", "g02-037", "g02-038", "g02-039", "g02-040", "g02-041", "g02-042", "g02-043", "g02-044", "g02-047", "g02-048", "g02-050", "g02-051", "g02-057", "g02-058", "g02-059", "g02-060", "g02-061", "g02-062", "g02-063", "g02-064", "g02-065", "g02-066", "g02-067", "g02-068", "g02-071", "g02-072", "g02-079", "g02-080", "g02-081", "g02-083", "g02-084", "g02-096", "g02-097", "g02-099", "g02-103", "g02-104", "g02-105", "g02-128", "g02-129", "g02-139", "g02-152", "g02-159", "g02-162", "g02-163", "g02-167"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 61.4,
+      "tr": 67.7
+    },
+    "en": {
+      "title": "The Frozen Front",
+      "intro": "Europe shivered through one of the coldest winters in living memory. In Finland the Red Army lost a second division on the Raate road, while in the west a German aircraft that lost its way handed Hitler’s invasion plans to the Belgians. Britain began food rationing, and Türkiye armed its government with sweeping economic powers.",
+      "why": "Finland’s winter victories fed a dangerous illusion in the west that the Red Army was feeble — and pushed Stalin to rebuild it. The Mechelen incident set off the chain of events that produced the German plan that would defeat France, while the first wartime breaks into Enigma began the codebreakers’ war. On the home fronts, from British ration books to Türkiye’s National Protection Law, governments were taking charge of everyday life for a long war."
+    },
+    "tr": {
+      "title": "Donmuş Cephe",
+      "intro": "Avrupa, yaşayanların hatırladığı en soğuk kışlardan birini titreyerek geçirdi. Finlandiya’da Kızıl Ordu Raate yolunda ikinci bir tümenini kaybetti; batıda ise yolunu şaşıran bir Alman uçağı Hitler’in işgal planlarını Belçikalıların eline teslim etti. İngiltere gıda karnesine geçti, Türkiye de hükûmetine ekonomide geniş yetkiler tanıyan bir yasa çıkardı.",
+      "why": "Finlandiya’nın kış zaferleri Batı’da Kızıl Ordu’nun güçsüz olduğu yolunda tehlikeli bir yanılsamayı besledi ve Stalin’i orduyu yeniden yapılandırmaya itti. Mechelen olayı Fransa’yı yenecek Alman planını doğuran olaylar zincirini başlatırken, Enigma’nın savaş döneminde ilk kez kırılması şifre çözücülerin savaşını başlattı. Cephe gerisinde ise İngiliz karne defterlerinden Türkiye’nin Millî Korunma Kanunu’na kadar hükûmetler, uzun bir savaş için gündelik hayatın denetimini ele alıyordu."
+    }
+  }
 }

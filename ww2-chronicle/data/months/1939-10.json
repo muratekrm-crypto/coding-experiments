@@ -667,5 +667,33 @@
     "g01-156",
     "g01-157",
     "g01-159"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 65.1,
+      "tr": 64.9
+    },
+    "en": {
+      "title": "Partition and Pacts",
+      "intro": "With Poland conquered, Germany and the Soviet Union divided it and began to remake its lands by force. Hitler offered peace on his own terms, was rebuffed, and ordered an offensive in the west, while Stalin pressed the Baltic states and Finland for bases. In Ankara, Türkiye signed its alliance with Britain and France after weeks of fruitless talks in Moscow.",
+      "why": "The occupation of Poland showed what Nazi rule would mean — annexation, expulsion, forced labour and murder, with Jews singled out from the start. Hitler’s secret order to kill disabled people opened a path, in staff and in methods, that led to the death camps. And the Ankara treaty, carefully written to avoid any clash with Moscow, set the terms of Türkiye’s wartime balancing act."
+    },
+    "tr": {
+      "title": "Paylaşım ve Paktlar",
+      "intro": "Polonya’yı fetheden Almanya ile Sovyetler Birliği ülkeyi paylaştı ve topraklarını zorla yeniden biçimlendirmeye girişti. Hitler kendi şartlarıyla barış önerdi, geri çevrilince batıda taarruz emri verdi; Stalin ise Baltık devletlerinden ve Finlandiya’dan üs istedi. Ankara’da Türkiye, Moskova’da haftalarca süren sonuçsuz görüşmelerin ardından İngiltere ve Fransa ile ittifakını imzaladı.",
+      "why": "Polonya’nın işgali Nazi yönetiminin ne anlama geleceğini gösterdi; ilhak, sürgün, zorla çalıştırma ve cinayet demekti bu, Yahudiler ise en başından hedefteydi. Hitler’in engellilerin öldürülmesine ilişkin gizli emri, kadroları ve yöntemleriyle ölüm kamplarına uzanan bir yol açtı. Moskova ile her türlü çatışmayı önleyecek biçimde özenle kaleme alınan Ankara antlaşması ise Türkiye’nin savaş yıllarındaki denge politikasının çerçevesini çizdi."
+    },
+    "notes": {
+      "en": [
+        "Hitler ordered the offensive in the west (Directive No. 6, 9 October) before his peace offer was rejected: Daladier refused on 10 October and Chamberlain on 12 October."
+      ],
+      "tr": [
+        "Hitler batıdaki taarruz emrini (6 Numaralı Direktif, 9 Ekim) barış önerisi reddedilmeden önce verdi: Daladier öneriyi 10 Ekim’de, Chamberlain 12 Ekim’de geri çevirdi."
+      ]
+    }
+  }
 }

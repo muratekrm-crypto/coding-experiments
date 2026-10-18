@@ -688,5 +688,25 @@
     "g06-133",
     "g06-134",
     "g06-136"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 58.6,
+      "tr": 63.4
+    },
+    "en": {
+      "title": "Singapore Falls",
+      "intro": "February brought the Western Allies their worst defeats yet. Singapore surrendered, Japanese bombers struck Australia and a Japanese fleet destroyed the Allied navies off Java, while in the United States fear of invasion led to the forced removal of Japanese Americans. On a single day, a Soviet submarine sank the refugee ship Struma off Şile and a bomb exploded beside the German ambassador in Ankara.",
+      "why": "The fall of Singapore shattered the prestige of the British Empire in Asia, a blow from which it never recovered. The Struma became a symbol of a world that had closed its doors to Jews fleeing death — Britain would not admit them to Palestine, and Türkiye would not let them land."
+    },
+    "tr": {
+      "title": "Singapur Düşüyor",
+      "intro": "Bu ay Batılı Müttefikler şimdiye kadarki en ağır yenilgilerini aldı. Singapur teslim oldu, Japon uçakları Avustralya’yı bombaladı, bir Japon filosu Cava açıklarında Müttefik donanmalarını yok etti; Amerika Birleşik Devletleri’nde ise istila korkusu Japon kökenli Amerikalıların zorla yerlerinden edilmesine yol açtı. Aynı gün hem bir Sovyet denizaltısı Şile açıklarında mülteci gemisi Struma’yı batırdı hem de Ankara’da Alman büyükelçinin yanı başında bir bomba patladı.",
+      "why": "Singapur’un düşüşü İngiliz İmparatorluğu’nun Asya’daki prestijini paramparça etti; imparatorluk bu darbeden bir daha toparlanamadı. Struma ise ölümden kaçan Yahudilere kapılarını kapatmış bir dünyanın simgesi oldu — İngiltere onları Filistin’e kabul etmedi, Türkiye de karaya çıkmalarına izin vermedi."
+    }
+  }
 }

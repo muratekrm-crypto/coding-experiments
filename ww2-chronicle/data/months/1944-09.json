@@ -667,5 +667,25 @@
     "g11-180",
     "g11-183",
     "g11-186"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.7,
+      "tr": 63.1
+    },
+    "en": {
+      "title": "Antwerp and Arnhem",
+      "intro": "The Allies swept into Belgium and freed Brussels and Antwerp, but their bold airborne attempt to leap the Rhine at Arnhem failed. Germany began firing V-2 rockets at London, and on Peleliu the Marines met a new kind of Japanese defence. Bulgaria and Finland broke with Germany, and Soviet troops in Bulgaria now stood on Türkiye’s Thracian border, while in Istanbul the trial of the pan-Turkists began.",
+      "why": "The failure at Arnhem and the blocked port of Antwerp ended hopes of victory in 1944, and the Western Allies would have to fight through the winter. In the Balkans, Bulgaria’s change of sides placed Soviet power next door to Türkiye and reshaped Ankara’s fears for the post-war years."
+    },
+    "tr": {
+      "title": "Anvers ve Arnhem",
+      "intro": "Müttefikler Belçika’ya girip Brüksel’i ve Anvers’i kurtardı, ama Arnhem’de Ren’i havadan atlamaya yönelik cüretli girişimleri başarısız oldu. Almanya Londra’ya V-2 roketleri fırlatmaya başladı; Peleliu’da deniz piyadeleri yeni bir Japon savunma tarzıyla karşılaştı. Bulgaristan ve Finlandiya Almanya’dan koptu; Bulgaristan’a giren Kızıl Ordu Türkiye’nin Trakya sınırına dayandı, İstanbul’da ise Turancıların yargılanmasına başlandı.",
+      "why": "Arnhem’deki başarısızlık ve Anvers limanının kullanılamaması 1944’te zafer kazanma umutlarını söndürdü; Batılı Müttefikler kış boyunca savaşmak zorunda kalacaktı. Balkanlar’da Bulgaristan’ın saf değiştirmesi Sovyet gücünü Türkiye’nin kapısına getirdi ve Ankara’nın savaş sonrası yıllara ilişkin kaygılarını yeniden biçimlendirdi."
+    }
+  }
 }

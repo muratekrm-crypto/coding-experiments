@@ -645,5 +645,25 @@
     "g08-189",
     "g08-191",
     "g08-192"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 53.7,
+      "tr": 48.5
+    },
+    "en": {
+      "title": "Preparing the Blows",
+      "intro": "June was a month of preparation. Around Kursk the Soviets turned the great bulge in the front into a fortress and waited for the German attack; in the Mediterranean the Allies cleared the way to Sicily; in the Pacific they opened the campaign to isolate Rabaul. Behind the lines, racial violence shook American cities and the Gestapo captured the man who had united the French Resistance.",
+      "why": "The weeks of waiting at Kursk decided the coming battle, for every day Hitler delayed, the Soviet defences grew deeper. The Pointblank directive, meanwhile, set the course of the air war over Germany until the spring of 1944."
+    },
+    "tr": {
+      "title": "Darbelere Hazırlık",
+      "intro": "Haziran bir hazırlık ayıydı. Kursk çevresinde Sovyetler cephedeki büyük çıkıntıyı bir kaleye çevirip Alman saldırısını beklerken, Akdeniz’de Müttefikler Sicilya’nın yolunu açtı, Pasifik’te ise Rabaul’u yalnızlaştırma harekâtını başlattı. Cephe gerisinde ırkçı şiddet Amerikan şehirlerini sarstı, Gestapo da Fransız Direnişi’ni birleştiren adamı yakaladı.",
+      "why": "Kursk’taki bekleyiş haftaları yaklaşan muharebenin kaderini belirledi; Hitler’in ertelediği her gün Sovyet savunmasını biraz daha derinleştirdi. Pointblank direktifi ise 1944 baharına kadar Almanya üzerindeki hava savaşının yönünü çizdi."
+    }
+  }
 }

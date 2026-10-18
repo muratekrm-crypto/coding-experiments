@@ -686,5 +686,25 @@
     "g08-185",
     "g08-187",
     "g08-190"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 60.8,
+      "tr": 51.5
+    },
+    "en": {
+      "title": "Black May",
+      "intro": "Within a few weeks the Allies won two decisive victories. In Tunisia a quarter of a million Axis soldiers laid down their arms, and in the Atlantic the U-boats suffered losses so heavy that Dönitz withdrew them from the convoy routes. In Warsaw the ghetto fighters were crushed after four weeks, while in Washington the Allies set a date for the invasion of France.",
+      "why": "With North Africa cleared and the Atlantic won, the Allies could ship men and supplies to Britain and the Mediterranean almost at will, the precondition for invading Sicily, Italy and, a year later, France. May 1943 is often called the month in which the Battle of the Atlantic was decided."
+    },
+    "tr": {
+      "title": "Kara Mayıs",
+      "intro": "Birkaç hafta içinde Müttefikler iki belirleyici zafer kazandı. Tunus’ta çeyrek milyon Mihver askeri silah bıraktı; Atlas Okyanusu’nda ise denizaltılar öyle ağır kayıplar verdi ki Dönitz onları konvoy yollarından çekti. Varşova’da getto savaşçıları dört hafta sonra ezildi; Washington’da ise Müttefikler Fransa’ya çıkarmanın tarihini belirledi.",
+      "why": "Kuzey Afrika temizlenip Atlas Okyanusu kazanılınca Müttefikler İngiltere’ye ve Akdeniz’e neredeyse dilediği kadar asker ve malzeme taşıyabilir oldu; Sicilya’ya, İtalya’ya ve bir yıl sonra Fransa’ya çıkmanın ön koşulu buydu. Mayıs 1943, Atlantik Muharebesi’nin kaderinin belirlendiği ay olarak anılır."
+    }
+  }
 }

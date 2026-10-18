@@ -630,5 +630,25 @@
   "g10-059",
   "g10-060",
   "g10-061"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 56.7,
+      "tr": 52.9
+    },
+    "en": {
+      "title": "Leningrad Freed",
+      "intro": "The 872-day siege of Leningrad ended as the Red Army drove the Germans from the city’s approaches and trapped two German corps at Korsun. In Italy the Allies landed at Anzio to outflank the Gustav Line, only to be pinned to the beach. In Washington Roosevelt at last created a board to rescue Europe’s Jews, and in the Pacific American forces stormed the Marshall Islands.",
+      "why": "The end of the Leningrad siege and the Korsun encirclement opened a year of Soviet victories that would carry the Red Army to the Vistula and the Danube. Anzio, by contrast, showed how slow and costly the war in Italy would remain."
+    },
+    "tr": {
+      "title": "Leningrad Kurtuluyor",
+      "intro": "Kızıl Ordu Almanları Leningrad’ın eteklerinden sürüp Korsun’da iki Alman kolordusunu kuşatırken şehrin 872 gün süren kuşatması sona erdi. İtalya’da Müttefikler Gustav Hattı’nı yandan kuşatmak için Anzio’ya çıktı, ama sahile çivilenip kaldı. Washington’da Roosevelt sonunda Avrupa Yahudilerini kurtarmak için bir kurul oluşturdu; Pasifik’te ise Amerikan kuvvetleri Marshall Adaları’na saldırdı.",
+      "why": "Leningrad kuşatmasının sona ermesi ve Korsun kuşatma çemberi, Kızıl Ordu’yu Vistül’e ve Tuna’ya taşıyacak bir zaferler yılının kapısını araladı. Anzio ise İtalya’daki savaşın ne kadar yavaş ve pahalı olmaya devam edeceğini gösterdi."
+    }
+  }
 }

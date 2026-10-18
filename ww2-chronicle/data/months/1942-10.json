@@ -259,5 +259,25 @@
     ],
     "whyItMatters": "Ekim 1942, yılın Mihver taarruzlarının soluğunun tükendiği ve Müttefiklerin darbelerini hazırladığı aydı. El Alameyn'de Montgomery, Rommel'i Mısır'dan temelli atacak muharebeyi başlattı. Solomonlar'da Japonlar Henderson Sahası'na o güne kadarki en büyük güçleriyle yüklendi ve başarısız oldu; Santa Cruz uçak gemisi muharebesi de onlara yerine konamayacak pilotlarına mal oldu. Stalingrad'da 6. Ordu fabrika bölgesinin çoğunu aldı ama kan kaybından tükendi; Kızıl Ordu ise karşı darbesi için gizlice kuvvet yığıyordu. Cephelerin gerisinde Holokost en yoğun öldürme hızına ulaştı; ilk başarılı V-2 uçuşu da hem füze çağının hem uzay çağının habercisi oldu."
   },
-  "sourceIds": ["g07-027", "g07-028", "g07-030", "g07-034", "g07-035", "g07-036", "g07-037", "g07-038", "g07-040", "g07-042", "g07-045", "g07-046", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-065", "g07-069", "g07-076", "g07-077", "g07-079", "g07-083", "g07-086", "g07-087", "g07-088", "g07-089", "g07-090", "g07-091", "g07-092", "g07-093", "g07-094", "g07-106", "g07-108", "g07-123", "g07-124", "g07-125", "g07-126", "g07-127", "g07-130", "g07-132", "g07-134", "g07-137", "g07-141", "g07-144", "g07-145", "g07-150", "g07-151", "g07-152", "g07-156", "g07-157", "g07-158", "g07-160", "g07-165"]
+  "sourceIds": ["g07-027", "g07-028", "g07-030", "g07-034", "g07-035", "g07-036", "g07-037", "g07-038", "g07-040", "g07-042", "g07-045", "g07-046", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-065", "g07-069", "g07-076", "g07-077", "g07-079", "g07-083", "g07-086", "g07-087", "g07-088", "g07-089", "g07-090", "g07-091", "g07-092", "g07-093", "g07-094", "g07-106", "g07-108", "g07-123", "g07-124", "g07-125", "g07-126", "g07-127", "g07-130", "g07-132", "g07-134", "g07-137", "g07-141", "g07-144", "g07-145", "g07-150", "g07-151", "g07-152", "g07-156", "g07-157", "g07-158", "g07-160", "g07-165"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 56.8,
+      "tr": 54
+    },
+    "en": {
+      "title": "El Alamein",
+      "intro": "In October Montgomery’s Eighth Army opened the Second Battle of El Alamein, while at Stalingrad the Germans fought their way into the great factories of the north. Off Guadalcanal American and Japanese fleets clashed again and again. A cyclone devastated the rice lands of Bengal, and in Germany the first successful launch of a long-range rocket announced a new kind of weapon.",
+      "why": "El Alamein was the first great victory of British and Commonwealth land forces over the Germans, and it ended the threat to Egypt and the Middle East for good. In the Pacific, the battles around Guadalcanal were grinding down Japan’s navy and its irreplaceable aircrews."
+    },
+    "tr": {
+      "title": "El Alameyn",
+      "intro": "Bu ay Montgomery’nin 8. Ordusu İkinci El Alameyn Muharebesi’ni başlattı; Stalingrad’da ise Almanlar kuzeydeki büyük fabrikalara doğru çarpışarak ilerledi. Guadalcanal açıklarında Amerikan ve Japon filoları tekrar tekrar çarpıştı. Bir kasırga Bengal’in pirinç tarlalarını harap etti; Almanya’da ise uzun menzilli bir roketin ilk başarılı fırlatılışı yeni türden bir silahın habercisi oldu.",
+      "why": "El Alameyn, İngiliz ve Commonwealth kara kuvvetlerinin Almanlara karşı kazandığı ilk büyük zaferdi ve Mısır’a ve Orta Doğu’ya yönelik tehdidi kesin olarak sona erdirdi. Pasifik’te ise Guadalcanal çevresindeki muharebeler Japon donanmasını ve yeri doldurulamaz pilotlarını öğütüyordu."
+    }
+  }
 }

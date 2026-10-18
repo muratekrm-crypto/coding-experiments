@@ -319,5 +319,30 @@
     ],
     "whyItMatters": "Temmuz 1944, Almanya'nın yenilgisinin kâğıt üzerinde olduğu kadar pratikte de kaçınılmaz hâle geldiği andır. Bagration en güçlü Alman ordular grubunu yok edip Kızıl Ordu'yu Vistül'e taşıdı; Cobra Normandiya'daki kilitlenmeyi bitirdi; Mariana Adaları Japon şehirlerini Amerikan bombardıman uçaklarının menziline soktu ve Tojo'yu devirdi. 20 Temmuz suikastının başarısızlığı, artık Almanya'nın içinden kimsenin savaşı durduramayacağı anlamına geliyordu: rejim sonuna kadar savaşacaktı ve savaş boyunca ölen Alman askerlerinin yaklaşık yarısı bundan sonraki on ayda hayatını kaybetti. Aynı zamanda Bretton Woods ve 'Lublin Komitesi', Müttefiklerin savaş sonrası dünyayı şimdiden biçimlendirmeye ve onun üzerinde rekabet etmeye başladığını gösteriyordu."
   },
-  "sourceIds": ["g11-001", "g11-002", "g11-003", "g11-004", "g11-005", "g11-006", "g11-007", "g11-008", "g11-009", "g11-010", "g11-011", "g11-012", "g11-013", "g11-014", "g11-015", "g11-016", "g11-017", "g11-018", "g11-019", "g11-020", "g11-021", "g11-022", "g11-023", "g11-024", "g11-025", "g11-026", "g11-027", "g11-028", "g11-029", "g11-030", "g11-031", "g11-032", "g11-033", "g11-034", "g11-035", "g11-036", "g11-037", "g11-038", "g11-039", "g11-040", "g11-041", "g11-042", "g11-043", "g11-044", "g11-045", "g11-046", "g11-047", "g11-048", "g11-049", "g11-050", "g11-051", "g11-052", "g11-053", "g11-054", "g11-055", "g11-056", "g11-058", "g11-059", "g11-060", "g11-061", "g11-062", "g11-063", "g11-064", "g11-065", "g11-067", "g11-069", "g11-070", "g11-071", "g11-072", "g11-073", "g11-074", "g11-075", "g11-076", "g11-077", "g11-078", "g11-079", "g11-080", "g11-081", "g11-082", "g11-083", "g11-084", "g11-085", "g11-086", "g11-087", "g11-088", "g11-089", "g11-090", "g11-091", "g11-092", "g11-093", "g11-094", "g11-095", "g11-096", "g11-097", "g11-098", "g11-099", "g11-100", "g11-101", "g11-102", "g11-103", "g11-129", "g11-156", "g11-158", "g11-159", "g11-160", "g11-161", "g11-162", "g11-167", "g11-171"]
+  "sourceIds": ["g11-001", "g11-002", "g11-003", "g11-004", "g11-005", "g11-006", "g11-007", "g11-008", "g11-009", "g11-010", "g11-011", "g11-012", "g11-013", "g11-014", "g11-015", "g11-016", "g11-017", "g11-018", "g11-019", "g11-020", "g11-021", "g11-022", "g11-023", "g11-024", "g11-025", "g11-026", "g11-027", "g11-028", "g11-029", "g11-030", "g11-031", "g11-032", "g11-033", "g11-034", "g11-035", "g11-036", "g11-037", "g11-038", "g11-039", "g11-040", "g11-041", "g11-042", "g11-043", "g11-044", "g11-045", "g11-046", "g11-047", "g11-048", "g11-049", "g11-050", "g11-051", "g11-052", "g11-053", "g11-054", "g11-055", "g11-056", "g11-058", "g11-059", "g11-060", "g11-061", "g11-062", "g11-063", "g11-064", "g11-065", "g11-067", "g11-069", "g11-070", "g11-071", "g11-072", "g11-073", "g11-074", "g11-075", "g11-076", "g11-077", "g11-078", "g11-079", "g11-080", "g11-081", "g11-082", "g11-083", "g11-084", "g11-085", "g11-086", "g11-087", "g11-088", "g11-089", "g11-090", "g11-091", "g11-092", "g11-093", "g11-094", "g11-095", "g11-096", "g11-097", "g11-098", "g11-099", "g11-100", "g11-101", "g11-102", "g11-103", "g11-129", "g11-156", "g11-158", "g11-159", "g11-160", "g11-161", "g11-162", "g11-167", "g11-171"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 64.2,
+      "tr": 61.2
+    },
+    "en": {
+      "title": "The Plot against Hitler",
+      "intro": "The Red Army freed Minsk and swept across Belarus toward the Vistula, liberating Majdanek, the first great Nazi camp to be found almost intact. In the Pacific Saipan fell, and Tojo’s government with it. In Germany a group of officers tried and failed to kill Hitler, while on Rhodes the Turkish consul saved dozens of Jews from deportation and at Bretton Woods the Allies designed the post-war economy.",
+      "why": "The failure of the 20 July plot meant the war would be fought to the bitter end; about half of all German military deaths came in its last ten months, and the regime’s victims went on dying to the very last day. The liberation of Majdanek gave the world its first direct view of a Nazi killing site."
+    },
+    "tr": {
+      "title": "Hitler’e Suikast",
+      "intro": "Kızıl Ordu Minsk’i kurtardı ve Beyaz Rusya’yı baştan başa geçerek Vistül’e yöneldi; yolda neredeyse sağlam bulunan ilk büyük Nazi kampı Majdanek’i kurtardı. Pasifik’te Saipan düştü, onunla birlikte Tojo hükümeti de. Almanya’da bir grup subay Hitler’i öldürmeye çalıştı ama başaramadı; Rodos’ta Türk başkonsolosu onlarca Yahudiyi sürgünden kurtardı, Bretton Woods’ta ise Müttefikler savaş sonrası ekonominin planını çizdi.",
+      "why": "20 Temmuz suikastının başarısızlığı, savaşın acı sonuna kadar süreceği anlamına geliyordu; Alman askerî kayıplarının yaklaşık yarısı savaşın son on ayında verildi, rejimin kurbanları da son güne kadar ölmeye devam etti. Majdanek’in kurtarılması ise dünyaya bir Nazi ölüm alanını ilk kez doğrudan gösterdi."
+    },
+    "notes": {
+      "tr": [
+        "Buradaki “kayıplar” ölümler anlamındadır: savaş boyunca ölen Alman askerlerinin yaklaşık yarısı 20 Temmuz 1944’ten sonraki on ayda öldü."
+      ]
+    }
+  }
 }

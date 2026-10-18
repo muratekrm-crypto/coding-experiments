@@ -283,5 +283,25 @@
     ],
     "whyItMatters": "Temmuz 1942, savaşın büyük dönüm noktalarının sahnesini hazırladı. Kafkasya petrolünün ve Stalingrad'ın peşine aynı anda düşme kararı, Hitler'in ordularını bozkır boyunca uzun ve zayıf tutulan kanatlara yaydı; Kızıl Ordu Kasım'da tam da bu zaafı kullanacaktı. El Alameyn'de İngilizler nihayet Rommel'in aşamayacağı bir hat buldu; Müttefikler de Fransız Kuzey Afrikası'na çıkma kararı alarak bir sonraki yılın savaşını biçimlendirdi. PQ 17 felaketi, Sovyetler Birliği'ni beslemenin bedelini gözler önüne serdi ve ittifakı gerdi. Cephelerin gerisinde ise Nazi rejimi Polonya ve Batı Avrupa Yahudilerini endüstriyel ölçekte öldürmeye başladı: 1942'nin ikinci yarısı Holokost'un en ölümcül dönemi oldu."
   },
-  "sourceIds": ["g07-001", "g07-002", "g07-003", "g07-004", "g07-005", "g07-006", "g07-007", "g07-008", "g07-009", "g07-010", "g07-011", "g07-012", "g07-013", "g07-014", "g07-015", "g07-016", "g07-017", "g07-018", "g07-019", "g07-020", "g07-021", "g07-022", "g07-023", "g07-024", "g07-025", "g07-026", "g07-027", "g07-028", "g07-029", "g07-032", "g07-033", "g07-035", "g07-037", "g07-039", "g07-040", "g07-041", "g07-042", "g07-043", "g07-044", "g07-045", "g07-046", "g07-047", "g07-048", "g07-049", "g07-050", "g07-051", "g07-052", "g07-053", "g07-054", "g07-055", "g07-056", "g07-057", "g07-058", "g07-059", "g07-060", "g07-062", "g07-069", "g07-076", "g07-094", "g07-120", "g07-125", "g07-127", "g07-132", "g07-133", "g07-140", "g07-150", "g07-153", "g07-154", "g07-155", "g07-156", "g07-159", "g07-161", "g07-162", "g07-163"]
+  "sourceIds": ["g07-001", "g07-002", "g07-003", "g07-004", "g07-005", "g07-006", "g07-007", "g07-008", "g07-009", "g07-010", "g07-011", "g07-012", "g07-013", "g07-014", "g07-015", "g07-016", "g07-017", "g07-018", "g07-019", "g07-020", "g07-021", "g07-022", "g07-023", "g07-024", "g07-025", "g07-026", "g07-027", "g07-028", "g07-029", "g07-032", "g07-033", "g07-035", "g07-037", "g07-039", "g07-040", "g07-041", "g07-042", "g07-043", "g07-044", "g07-045", "g07-046", "g07-047", "g07-048", "g07-049", "g07-050", "g07-051", "g07-052", "g07-053", "g07-054", "g07-055", "g07-056", "g07-057", "g07-058", "g07-059", "g07-060", "g07-062", "g07-069", "g07-076", "g07-094", "g07-120", "g07-125", "g07-127", "g07-132", "g07-133", "g07-140", "g07-150", "g07-153", "g07-154", "g07-155", "g07-156", "g07-159", "g07-161", "g07-162", "g07-163"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 68.3,
+      "tr": 64.6
+    },
+    "en": {
+      "title": "Not a Step Back",
+      "intro": "In July the German summer offensive swept towards the Volga and the Caucasus, and Stalin answered with his harshest order of the war. In Egypt the Eighth Army stopped Rommel at El Alamein, while in the Arctic the convoy PQ 17 was destroyed. The Holocaust reached its peak — Jews were rounded up in Paris and Amsterdam, and the deportation of the Warsaw ghetto to Treblinka began.",
+      "why": "The First Battle of El Alamein saved Egypt and the Suez Canal, and Order No. 227 showed how close to collapse the Soviet leadership felt. For the Jews of Europe the summer of 1942 was the deadliest season of the war — from the Warsaw ghetto alone, some 265,000 people were sent to their deaths in eight weeks."
+    },
+    "tr": {
+      "title": "Bir Adım Bile Geri Yok",
+      "intro": "Bu ay Alman yaz taarruzu Volga’ya ve Kafkasya’ya doğru ilerledi; Stalin de savaşın en sert emriyle karşılık verdi. Mısır’da 8. Ordu Rommel’i El Alameyn’de durdurdu, Kuzey Buz Denizi’nde ise PQ 17 konvoyu yok edildi. Holokost doruğuna ulaştı — Paris’te ve Amsterdam’da Yahudiler toplandı, Varşova gettosunun Treblinka’ya sürgünü başladı.",
+      "why": "Birinci El Alameyn Muharebesi Mısır’ı ve Süveyş Kanalı’nı kurtardı; 227 sayılı emir ise Sovyet yönetiminin kendini çöküşe ne kadar yakın hissettiğini gösterdi. Avrupa Yahudileri için 1942 yazı savaşın en ölümcül mevsimiydi — yalnızca Varşova gettosundan sekiz haftada 265.000 kadar insan ölüme gönderildi."
+    }
+  }
 }

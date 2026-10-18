@@ -628,5 +628,25 @@
     "g01-150",
     "g01-156",
     "g01-159"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 67.1,
+      "tr": 66.1
+    },
+    "en": {
+      "title": "Ice, Fire and Earthquake",
+      "intro": "In the Finnish forests the Red Army suffered stunning defeats, and the League of Nations expelled the Soviet Union in its last significant act. Off the River Plate three British cruisers cornered the German raider Admiral Graf Spee. In the last days of the year a great earthquake destroyed Erzincan in eastern Türkiye.",
+      "why": "Finland’s resistance won the world’s sympathy and exposed how badly Stalin’s purges had crippled the Red Army — a lesson that both Hitler and the Soviet leadership took to heart. The end of the Graf Spee was Britain’s first real victory, a boost to morale in a winter of waiting. In Poland, the first mass deportations showed that Nazi plans to “Germanise” the conquered lands were being carried out with brutal speed."
+    },
+    "tr": {
+      "title": "Buz, Ateş ve Deprem",
+      "intro": "Fin ormanlarında Kızıl Ordu şaşırtıcı yenilgiler aldı; Milletler Cemiyeti de son önemli kararıyla Sovyetler Birliği’ni üyelikten çıkardı. La Plata Nehri’nin ağzında üç İngiliz kruvazörü Alman akıncı gemisi Admiral Graf Spee’yi köşeye sıkıştırdı. Yılın son günlerinde ise büyük bir deprem Doğu Anadolu’da Erzincan’ı yerle bir etti.",
+      "why": "Finlandiya’nın direnişi dünyanın sempatisini kazandı ve Stalin’in tasfiyelerinin Kızıl Ordu’yu ne denli sakatladığını gözler önüne serdi; hem Hitler hem de Sovyet yönetimi bundan kendi dersini çıkardı. Graf Spee’nin sonu İngiltere’nin ilk gerçek zaferiydi ve bekleyişle geçen bir kışta moralleri yükseltti. Polonya’da ise ilk toplu sürgünler, fethedilen toprakları “Almanlaştırma” planlarının acımasız bir hızla uygulandığını gösterdi."
+    }
+  }
 }

@@ -663,5 +663,25 @@
   "g10-107",
   "g10-108",
   "g10-109"
- ]
+ ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 54,
+      "tr": 53.2
+    },
+    "en": {
+      "title": "The Gates of India",
+      "intro": "Japan launched a great offensive into India, marching toward Imphal and Kohima, while Wingate’s Chindits landed by glider far behind its lines. Germany occupied Hungary, bringing some 800,000 Jews within reach of the SS. In Türkiye the Capital Tax was abolished; in Rome the SS shot 335 hostages in the Ardeatine Caves; and 76 airmen tunnelled out of Stalag Luft III.",
+      "why": "The occupation of Hungary set the stage for the fastest mass deportation of the Holocaust. In Burma, Japan’s gamble on India would end by the summer in the worst defeat its army had ever suffered."
+    },
+    "tr": {
+      "title": "Hindistan’ın Kapıları",
+      "intro": "Japonya büyük bir taarruz başlatarak İmfal ve Kohima’ya doğru Hindistan’a yürüdü; Wingate’in Chindit’leri ise planörlerle Japon hatlarının çok gerisine indi. Almanya Macaristan’ı işgal ederek 800.000 kadar Yahudiyi SS’in pençesine düşürdü. Türkiye’de Varlık Vergisi kaldırıldı; Roma’da SS, Ardeatine Mağaraları’nda 335 rehineyi kurşuna dizdi; 76 havacı da tünel kazarak Stalag Luft III’ten kaçtı.",
+      "why": "Macaristan’ın işgali, Holokost’un en hızlı toplu sürgününe zemin hazırladı. Birmanya’da ise Japonya’nın Hindistan kumarı, yaz geldiğinde ordusunun o güne kadar uğradığı en ağır yenilgiyle sonuçlanacaktı."
+    }
+  }
 }

@@ -273,5 +273,33 @@
     ],
     "whyItMatters": "Haziran 1941, savaşın bütün niteliğini değiştirdi. Hitler Sovyetler Birliği'ne saldırarak savaşın geri kalanında Alman ordusunun büyük bölümünü yutacak ve on milyonlarca cana mal olacak bir cephe açtı. Sefer bir yok etme savaşı olarak planlanmıştı ve daha ilk günlerinden itibaren Sovyet Yahudilerinin sistemli biçimde katledilmesini, yani kurşuna dizmelerle Holokost'un başlangıcını getirdi. Aynı zamanda İngiltere'nin yalnızlığını Sovyetler Birliği ile, çok geçmeden de ABD ile bir ittifaka dönüştürdü. Türkiye için ise dört gün önce Almanya ile imzalanan antlaşma bir zamanlama başyapıtıydı: savaşın ağırlık merkezi sınırlarından uzaklaşıp Rusya ovalarına kayarken ülkeyi Alman saldırısından korudu ve İngiliz ittifakını da ayakta tuttu."
   },
-  "sourceIds": ["g04-035", "g04-047", "g04-050", "g04-061", "g04-063", "g04-064", "g04-068", "g04-081", "g04-084", "g04-085", "g04-086", "g04-087", "g04-088", "g04-089", "g04-090", "g04-091", "g04-093", "g04-095", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-104", "g04-105", "g04-106", "g04-107", "g04-108", "g04-109", "g04-110", "g04-111", "g04-112", "g04-113", "g04-115", "g04-116", "g04-117", "g04-118", "g04-120", "g04-128", "g04-129", "g04-130", "g04-132", "g04-133", "g04-134", "g04-137", "g04-145", "g04-146", "g04-147", "g04-148", "g04-150", "g04-151", "g04-153", "g04-155", "g04-160", "g04-161", "g04-162", "g04-163", "g04-172", "g04-180", "g04-181", "g04-182", "g04-183", "g04-184", "g04-185", "g04-186", "g04-187", "g04-189", "g04-190", "g04-191", "g04-192", "g04-203", "g04-205", "g04-207", "g04-211"]
+  "sourceIds": ["g04-035", "g04-047", "g04-050", "g04-061", "g04-063", "g04-064", "g04-068", "g04-081", "g04-084", "g04-085", "g04-086", "g04-087", "g04-088", "g04-089", "g04-090", "g04-091", "g04-093", "g04-095", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-104", "g04-105", "g04-106", "g04-107", "g04-108", "g04-109", "g04-110", "g04-111", "g04-112", "g04-113", "g04-115", "g04-116", "g04-117", "g04-118", "g04-120", "g04-128", "g04-129", "g04-130", "g04-132", "g04-133", "g04-134", "g04-137", "g04-145", "g04-146", "g04-147", "g04-148", "g04-150", "g04-151", "g04-153", "g04-155", "g04-160", "g04-161", "g04-162", "g04-163", "g04-172", "g04-180", "g04-181", "g04-182", "g04-183", "g04-184", "g04-185", "g04-186", "g04-187", "g04-189", "g04-190", "g04-191", "g04-192", "g04-203", "g04-205", "g04-207", "g04-211"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 61.1,
+      "tr": 57.3
+    },
+    "en": {
+      "title": "The Invasion of the Soviet Union",
+      "intro": "On 22 June Germany and its allies invaded the Soviet Union, and the war changed in scale and in nature. Four days earlier Türkiye had signed a friendship treaty with Germany; in the Middle East the British and the Free French took Syria and Lebanon from Vichy. Behind the German front, SS killing squads and local collaborators began murdering Jews in their thousands.",
+      "why": "The Eastern Front became the largest and deadliest theatre of the war, and most German soldiers killed in the war died there. The invasion also turned Nazi anti-Jewish policy into outright genocide — the mass shootings of summer 1941 are where the Holocaust as systematic murder began."
+    },
+    "tr": {
+      "title": "Sovyetler Birliği’nin İşgali",
+      "intro": "22 Haziran’da Almanya ve müttefikleri Sovyetler Birliği’ni işgal etti; savaşın hem ölçeği hem de niteliği değişti. Dört gün önce Türkiye Almanya ile bir dostluk antlaşması imzalamıştı; Orta Doğu’da ise İngilizler ve Özgür Fransızlar Suriye ile Lübnan’ı Vichy’nin elinden aldı. Alman cephesinin gerisinde SS ölüm mangaları ve yerel işbirlikçiler binlerce Yahudiyi öldürmeye başladı.",
+      "why": "Doğu Cephesi savaşın en büyük ve en kanlı cephesi oldu; savaşta ölen Alman askerlerinin çoğu burada can verdi. İşgal, Nazilerin Yahudi düşmanı politikasını açık bir soykırıma dönüştürdü — 1941 yazının toplu kurşunlamaları, Holokost’un sistemli bir katliama dönüştüğü noktadır."
+    },
+    "notes": {
+      "en": [
+        "In June the British and Free French invaded Vichy-held Syria and Lebanon and entered Damascus on 21 June; the campaign ended only with the Armistice of Acre on 14 July."
+      ],
+      "tr": [
+        "İngilizler ve Özgür Fransızlar Haziran’da Vichy yönetimindeki Suriye ve Lübnan’a girdi ve 21 Haziran’da Şam’a ulaştı; sefer ancak 14 Temmuz’daki Akka Ateşkesi’yle sona erdi."
+      ]
+    }
+  }
 }

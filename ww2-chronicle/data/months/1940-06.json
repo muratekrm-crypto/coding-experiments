@@ -287,5 +287,25 @@
     ],
     "whyItMatters": "Haziran 1940 Avrupa haritasını yeniden çizdi. Almanya altı hafta içinde Batı'nın en güçlü ordusu olan Fransız ordusunu yendi ve İngiltere'yi kıtadan attı. İtalya savaşa katılarak savaşı Akdeniz'e ve Afrika'ya yaydı; Stalin de Doğu Avrupa'dan payını aldı. Fransa, Alman işgali ile Vichy'den yönetecek rejim arasında bölündü; de Gaulle'ün yalnız çağrısı ise Özgür Fransızların ve Direniş'in tohumunu ekti. Her şeyden önemlisi, İngiltere tek başına savaşmayı seçti ve savaşı, sonunda Sovyetler Birliği'ni ve ABD'yi de içine çekecek daha uzun ve daha geniş bir mücadeleye dönüştürdü. Türkiye gibi tarafsızlar için Fransa'nın düşüşü, savaşın geri kalanındaki politikalarını biçimlendiren bir şok oldu."
   },
-  "sourceIds": ["g02-042", "g02-044", "g02-045", "g02-046", "g02-051", "g02-053", "g02-054", "g02-055", "g02-056", "g02-071", "g02-073", "g02-074", "g02-075", "g02-077", "g02-078", "g02-079", "g02-080", "g02-082", "g02-083", "g02-084", "g02-085", "g02-087", "g02-088", "g02-089", "g02-094", "g02-096", "g02-097", "g02-098", "g02-099", "g02-103", "g02-106", "g02-107", "g02-108", "g02-109", "g02-110", "g02-111", "g02-112", "g02-114", "g02-115", "g02-116", "g02-117", "g02-118", "g02-119", "g02-121", "g02-122", "g02-125", "g02-126", "g02-130", "g02-132", "g02-133", "g02-135", "g02-136", "g02-137", "g02-138", "g02-144", "g02-145", "g02-146", "g02-148", "g02-149", "g02-150", "g02-152", "g02-153", "g02-154", "g02-156", "g02-161", "g02-163", "g02-164", "g02-166", "g02-168", "g02-169", "g02-170"]
+  "sourceIds": ["g02-042", "g02-044", "g02-045", "g02-046", "g02-051", "g02-053", "g02-054", "g02-055", "g02-056", "g02-071", "g02-073", "g02-074", "g02-075", "g02-077", "g02-078", "g02-079", "g02-080", "g02-082", "g02-083", "g02-084", "g02-085", "g02-087", "g02-088", "g02-089", "g02-094", "g02-096", "g02-097", "g02-098", "g02-099", "g02-103", "g02-106", "g02-107", "g02-108", "g02-109", "g02-110", "g02-111", "g02-112", "g02-114", "g02-115", "g02-116", "g02-117", "g02-118", "g02-119", "g02-121", "g02-122", "g02-125", "g02-126", "g02-130", "g02-132", "g02-133", "g02-135", "g02-136", "g02-137", "g02-138", "g02-144", "g02-145", "g02-146", "g02-148", "g02-149", "g02-150", "g02-152", "g02-153", "g02-154", "g02-156", "g02-161", "g02-163", "g02-164", "g02-166", "g02-168", "g02-169", "g02-170"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 70.7,
+      "tr": 68.2
+    },
+    "en": {
+      "title": "The Fall of France",
+      "intro": "The evacuation from Dunkirk saved some 338,000 Allied soldiers, but France itself could not be saved. Italy declared war, the Germans entered Paris on 14 June, and on 22 June France signed an armistice in the same railway carriage in which Germany had given in in 1918. In London de Gaulle called on the French to fight on; in Ankara, Türkiye declared itself non-belligerent.",
+      "why": "The fall of France in six weeks was the greatest shock of the war — it left Britain alone, gave Germany the Atlantic coast and made Italy a belligerent in the Mediterranean. In France it opened the dark years of Vichy and collaboration, and of a resistance that began as a single voice on the radio. For Türkiye, the collapse of its French ally and Italy’s entry into the war changed everything, and Ankara chose caution."
+    },
+    "tr": {
+      "title": "Fransa’nın Çöküşü",
+      "intro": "Dunkerque’den tahliye yaklaşık 338.000 Müttefik askerini kurtardı ama Fransa’nın kendisi kurtarılamadı. İtalya savaş ilan etti, Almanlar 14 Haziran’da Paris’e girdi ve 22 Haziran’da Fransa, Almanya’nın 1918’de pes ettiği aynı vagonda mütareke imzaladı. Londra’da de Gaulle Fransızları savaşı sürdürmeye çağırdı; Ankara’da ise Türkiye savaş dışı olduğunu ilan etti.",
+      "why": "Fransa’nın altı haftada çökmesi savaşın en büyük şokuydu; İngiltere’yi yalnız bıraktı, Almanya’ya Atlas Okyanusu kıyısını kazandırdı ve İtalya’yı Akdeniz’de savaşan bir güce dönüştürdü. Fransa’da Vichy’nin ve işbirliğinin karanlık yıllarını, radyodaki tek bir sesle başlayan bir direnişi başlattı. Türkiye için ise Fransız müttefikinin çöküşü ve İtalya’nın savaşa girmesi her şeyi değiştirdi; Ankara temkini seçti."
+    }
+  }
 }

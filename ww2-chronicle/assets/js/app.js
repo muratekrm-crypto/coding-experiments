@@ -92,6 +92,17 @@
       peopleInChapter: 'Characters in this chapter',
       peopleTeaser: 'The people of the war',
       peopleTeaserLead: 'Hitler, Churchill, Roosevelt, Stalin, Lenin and twenty more: their lives, their words and their part in each month of the war.',
+      listen: 'Listen to this month',
+      listenPause: 'Pause',
+      listenResume: 'Resume',
+      listenLoading: 'Loading…',
+      listenBy: (v) => `A spoken summary of the month, read by ${v} (ElevenLabs voice)`,
+      listenText: 'Read along',
+      listenWhy: 'Why it mattered',
+      listenFail: 'The narration could not be played in this browser.',
+      listenSeek: 'Narration position',
+      listenNotes: 'Corrections to the recording',
+      listenNoted: (n) => ` · ${n} ${n === 1 ? 'correction' : 'corrections'}`,
     },
     tr: {
       brand: 'İkinci Dünya Savaşı',
@@ -181,6 +192,17 @@
       peopleInChapter: 'Bu bölümdeki şahsiyetler',
       peopleTeaser: 'Savaşın insanları',
       peopleTeaserLead: 'Hitler, Churchill, Roosevelt, Stalin, Lenin ve yirmi kişi daha: hayatları, sözleri ve savaşın her ayındaki rolleri.',
+      listen: 'Bu ayı dinle',
+      listenPause: 'Duraklat',
+      listenResume: 'Sürdür',
+      listenLoading: 'Yükleniyor…',
+      listenBy: (v) => `Ayın sesli özeti; seslendiren: ${v} (ElevenLabs sesi)`,
+      listenText: 'Okunan metin',
+      listenWhy: 'Neden önemliydi',
+      listenFail: 'Anlatım bu tarayıcıda oynatılamadı.',
+      listenSeek: 'Anlatımın konumu',
+      listenNotes: 'Kayıttaki düzeltmeler',
+      listenNoted: (n) => ` · ${n} düzeltme`,
     },
   };
   const MONTHS = {
@@ -302,6 +324,7 @@
         await viewHome();
         const el = document.getElementById(h);
         if (el) el.scrollIntoView();
+        syncListen();
         return markNav(r);
       } else {
         await viewHome();
@@ -310,9 +333,11 @@
       console.error(e);
       view().innerHTML = `<div class="wrap loading">${esc(t('notFound'))}</div>`;
     }
+    syncListen();
     markNav(r);
   }
   App.route = route;
+  App.filmBrief = (id) => App.json(`data/months/${id}.json`).then((mo) => mo.brief || App.json(`data/films/${id}.json`));
   window.addEventListener('hashchange', () => {
     route().then(() => window.scrollTo(0, 0));
   });
@@ -443,10 +468,11 @@
       view().innerHTML = `<div class="wrap loading">${esc(t('notFound'))}</div>`;
       return;
     }
-    const [mo, srcmap, film] = await Promise.all([
-      App.json(`data/months/${id}.json`),
-      App.json(`data/srcmap/${id}.json`).catch(() => ({ sources: [], aliases: {} })),
-      ch.film ? App.json(`data/films/${id}.json`).catch(() => null) : Promise.resolve(null),
+    const mo = await App.json(`data/months/${id}.json`);
+    // the published copy of a month file carries its sources and film (tools/publish_page.py)
+    const [srcmap, film] = await Promise.all([
+      mo.srcmap || App.json(`data/srcmap/${id}.json`).catch(() => ({ sources: [], aliases: {} })),
+      ch.film ? mo.brief || App.json(`data/films/${id}.json`).catch(() => null) : null,
     ]);
     const L = App.lang;
     const c = mo[L] || mo.en;
@@ -466,6 +492,7 @@
           <div class="month">${esc(label)}</div>
           <h1>${esc(c.title)}</h1>
           <p class="dek">${esc(c.dek)}</p>
+          ${mo.narration ? listenBlock(id, mo.narration, L) : ''}
         </header>
         ${ch.film ? `
         <div class="screen" id="poster">
@@ -659,7 +686,8 @@
   // ------------------------------------------------------------------ TURKEY
   async function viewTurkey() {
     view().innerHTML = `<div class="wrap loading">${esc(t('loading'))}</div>`;
-    const [tk, srcmap] = await Promise.all([App.json('data/extra/turkey.json'), App.json('data/srcmap/turkey.json').catch(() => ({ sources: [] }))]);
+    const tk = await App.json('data/extra/turkey.json');
+    const srcmap = tk.srcmap || (await App.json('data/srcmap/turkey.json').catch(() => ({ sources: [] })));
     const L = App.lang;
     const c = tk[L] || tk.en;
     const views = (block) => (block && block.views ? block.views.map((v) => `
@@ -703,6 +731,10 @@
         'The words spoken on screen come from speeches, broadcasts, official documents, and the memoirs of witnesses such as interpreters and aides. Every quoted line is listed with its source beneath the film. Lines of narration are the chronicle’s own voice.',
         'Out of respect for the victims, the Holocaust and other mass crimes are shown through symbols — rails, gates, candles, names — and never through violence on screen.',
       ]],
+      ['The narration', [
+        'Every month from September 1939 to September 1945 can also be heard: the Listen button under the headline plays a spoken summary of about a minute, in English or in Turkish to match the page. The recordings were made with ElevenLabs (model Eleven v3) in two voices from its voice library, “K. V. Hagen” for English and “Göksel” for Turkish, and brought to one loudness.',
+        'The narration was written for an earlier edition of this chronicle, so its wording differs from the chapter text; “Read along” shows exactly what is said. Before it was added, every narration was checked claim by claim, in both languages, against the chapters of this edition. Where the recorded words are inexact or wrong, a correction is printed beneath the text, because a recording cannot be quietly edited.',
+      ]],
       ['Turkish historians', [
         'The Turkey page collects what could be documented of İlber Ortaylı’s public views on the war; no quotation is given unless its wording was found. For Celal Şengör, the geologist and public intellectual, his research on the North Anatolian Fault is used where the chronicle discusses the 1939–1944 earthquakes; his comments on the war itself could not be documented in this edition.',
       ]],
@@ -725,6 +757,10 @@
         'Her bölümün, kroniğin kendi motoruyla tarayıcınızda canlı olarak çizilen kısa bir filmi vardır: üç boyutlu mekânlar, kalabalıklar ve yüzler (açık kaynaklı MakeHuman modelleri ve three.js üzerine kurulu), kara film ışığı, yağmur, duman ve film greni; karanlık bir grafik roman animasyonunun üslubunda. Filmler dramatizasyondur: sahneler arşiv görüntüsü değil yeniden kurgudur ve yüzler portre değil, benzetmedir.',
         'Ekranda söylenen sözler konuşmalardan, radyo yayınlarından, resmî belgelerden ve tercümanlar, yaverler gibi tanıkların anılarından alınmıştır. Alıntılanan her satır, kaynağıyla birlikte filmin altında listelenir. Anlatım satırları kroniğin kendi sesidir.',
         'Kurbanlara saygı gereği Holokost ve diğer toplu suçlar semboller aracılığıyla — raylar, kapılar, mumlar, isimler — gösterilir; ekranda asla şiddet gösterilmez.',
+      ]],
+      ['Seslendirme', [
+        'Eylül 1939’dan Eylül 1945’e kadar her ay dinlenebilir de: başlığın altındaki Dinle düğmesi, sayfanın diline göre İngilizce ya da Türkçe, yaklaşık bir dakikalık sesli bir özet çalar. Kayıtlar ElevenLabs ile (Eleven v3 modeli), ses kütüphanesindeki iki sesle yapıldı: İngilizce için “K. V. Hagen”, Türkçe için “Göksel”; ses düzeyleri birbirine eşitlendi.',
+        'Seslendirme metni bu kroniğin daha önceki bir baskısı için yazıldığından ifadeleri bölüm metninden farklıdır; “Okunan metin” tam olarak ne söylendiğini gösterir. Eklenmeden önce her anlatım iki dilde, ifade ifade, bu baskının bölümlerine karşı denetlendi. Kaydedilmiş sözlerin eksik ya da yanlış olduğu yerlerde metnin altına bir düzeltme notu konmuştur; çünkü bir kayıt sessizce değiştirilemez.',
       ]],
       ['Türk tarihçiler', [
         'Türkiye sayfası, İlber Ortaylı’nın savaş hakkındaki kamuya açık görüşlerinden belgelenebilenleri bir araya getirir; ifadesi bulunamayan hiçbir söz alıntı olarak verilmez. Jeolog ve kamusal aydın Celal Şengör’ün Kuzey Anadolu Fayı üzerine araştırmaları, kroniğin 1939–1944 depremlerini ele aldığı yerlerde kullanılmıştır; savaşın kendisine ilişkin yorumları bu baskıda belgelenemedi.',
@@ -857,12 +893,201 @@
     apply();
   }
 
+  // ------------------------------------------------------------------ NARRATION
+  // Each month's spoken summary (ElevenLabs voices; audio in assets/audio/<lang>/<id>.mp3). One clip
+  // plays at a time. It is fetched and played through Web Audio, so it needs nothing but a fetch of
+  // a published file; the same button pauses and resumes, and the hairline under it seeks.
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function listenBlock(id, n, L) {
+    const x = n[L] || n.en;
+    const secs = (n.secs && n.secs[L]) || 0;
+    const voice = (n.voice[L] || n.voice.en).replace(/ /g, '\u00a0');
+    // what the fact-check found in the recorded words, which cannot be changed without a new recording
+    const notes = (n.notes && n.notes[L]) || [];
+    return `<div class="listen" data-id="${esc(id)}">
+      <button class="listen-btn" type="button" data-listen="${esc(id)}" aria-pressed="false"><span class="listen-g" aria-hidden="true"></span><span class="listen-l">${esc(t('listen'))}</span><span class="listen-t">${clock(secs)}</span></button>
+      <span class="listen-by">${esc(t('listenBy')(voice))}</span>
+      <div class="listen-bar" role="progressbar" aria-label="${esc(t('listenSeek'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p class="listen-msg" role="status" hidden></p>
+      <details class="listen-text"><summary>${esc(t('listenText'))}${notes.length ? esc(t('listenNoted')(notes.length)) : ''}</summary><h3>${esc(x.title)}</h3><p>${esc(x.intro)}</p><h4>${esc(t('listenWhy'))}</h4><p>${esc(x.why)}</p>${notes.length ? `<div class="listen-notes"><h4>${esc(t('listenNotes'))}</h4><ul>${notes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</details>
+    </div>`;
+  }
+  const narr = { id: null, lang: null, ctx: null, buf: null, src: null, at: 0, t0: 0, playing: false, loading: false, req: 0, timer: 0 };
+  function narrCtx() {
+    if (!narr.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        narr.ctx = new AC();
+      } catch (e) {
+        return null;
+      }
+    }
+    if (narr.ctx.state !== 'running') narr.ctx.resume().catch(() => {});
+    return narr.ctx;
+  }
+  const narrPos = () => Math.min(narr.buf ? narr.buf.duration : 0, narr.playing ? narr.at + narr.ctx.currentTime - narr.t0 : narr.at);
+  const listenBox = (id) => document.querySelector(`.listen[data-id="${id}"]`);
+  function paintListen() {
+    const box = narr.id && listenBox(narr.id);
+    if (!box) return;
+    const b = box.querySelector('.listen-btn');
+    const dur = narr.buf ? narr.buf.duration : 0;
+    const pos = narrPos();
+    b.setAttribute('aria-pressed', String(narr.playing));
+    b.classList.toggle('on', narr.playing);
+    b.classList.toggle('wait', narr.loading);
+    b.querySelector('.listen-l').textContent = narr.loading ? t('listenLoading') : narr.playing ? t('listenPause') : pos > 0.05 ? t('listenResume') : t('listen');
+    if (dur) b.querySelector('.listen-t').textContent = `${clock(pos)} / ${clock(dur)}`;
+    const bar = box.querySelector('.listen-bar');
+    const p = dur ? Math.min(100, (pos / dur) * 100) : 0;
+    bar.style.setProperty('--p', p.toFixed(2) + '%');
+    bar.setAttribute('aria-valuenow', String(Math.round(p)));
+    box.classList.toggle('active', narr.playing || pos > 0.05);
+  }
+  function resetBox(id) {
+    const box = id && listenBox(id);
+    if (!box) return;
+    const b = box.querySelector('.listen-btn');
+    b.setAttribute('aria-pressed', 'false');
+    b.classList.remove('on', 'wait');
+    b.querySelector('.listen-l').textContent = t('listen');
+    box.querySelector('.listen-bar').style.setProperty('--p', '0%');
+    box.classList.remove('active');
+  }
+  function narrPlay() {
+    const ctx = narr.ctx;
+    if (!ctx || !narr.buf) return;
+    if (narr.at >= narr.buf.duration - 0.05) narr.at = 0;
+    const src = ctx.createBufferSource();
+    src.buffer = narr.buf;
+    src.connect(ctx.destination);
+    src.onended = () => {
+      if (narr.src !== src) return;
+      narr.src = null;
+      narr.playing = false;
+      narr.at = 0;
+      clearInterval(narr.timer);
+      paintListen();
+      const box = listenBox(narr.id);
+      if (box) box.querySelector('.listen-t').textContent = clock(narr.buf.duration);
+    };
+    narr.src = src;
+    narr.t0 = ctx.currentTime;
+    src.start(0, narr.at);
+    narr.playing = true;
+    clearInterval(narr.timer);
+    narr.timer = setInterval(paintListen, 250);
+    paintListen();
+  }
+  function narrHalt() {
+    if (narr.src) {
+      narr.at = narrPos();
+      const src = narr.src;
+      narr.src = null;
+      try {
+        src.stop();
+      } catch (e) {
+        /* already stopped */
+      }
+    }
+    narr.playing = false;
+    clearInterval(narr.timer);
+  }
+  function stopListen() {
+    narrHalt();
+    const id = narr.id;
+    narr.id = narr.lang = narr.buf = null;
+    narr.at = 0;
+    narr.loading = false;
+    narr.req++;
+    resetBox(id);
+  }
+  async function toggleListen(id) {
+    const L = App.lang;
+    const ctx = narrCtx(); // inside the click: the only moment a page may start sound
+    if (narr.id === id && narr.lang === L) {
+      if (narr.loading) return;
+      if (narr.playing) narrHalt();
+      else narrPlay();
+      return paintListen();
+    }
+    stopListen();
+    const box = listenBox(id);
+    const msg = box && box.querySelector('.listen-msg');
+    if (msg) msg.hidden = true;
+    if (!ctx) return failListen(id);
+    narr.id = id;
+    narr.lang = L;
+    narr.loading = true;
+    const req = ++narr.req;
+    paintListen();
+    try {
+      const r = await fetch(App.base + `assets/audio/${L}/${id}.mp3`);
+      if (!r.ok) throw new Error(r.status + ' ' + id);
+      const data = await r.arrayBuffer();
+      const buf = await new Promise((res, rej) => {
+        const p = ctx.decodeAudioData(data, res, rej);
+        if (p && p.catch) p.catch(rej);
+      });
+      if (req !== narr.req) return;
+      narr.buf = buf;
+      narr.loading = false;
+      narrPlay();
+    } catch (e) {
+      if (req !== narr.req) return;
+      console.warn('narration', e);
+      stopListen();
+      failListen(id);
+    }
+  }
+  function failListen(id) {
+    const box = listenBox(id);
+    const msg = box && box.querySelector('.listen-msg');
+    if (!msg) return;
+    msg.textContent = t('listenFail');
+    msg.hidden = false;
+  }
+  function seekListen(id, f) {
+    if (narr.id !== id || !narr.buf) return;
+    const was = narr.playing;
+    narrHalt();
+    narr.at = Math.max(0, Math.min(1, f)) * narr.buf.duration;
+    if (was) narrPlay();
+    else paintListen();
+  }
+  // after every page change: a narration whose page is gone, or in the other language, stops
+  function syncListen() {
+    if (!narr.id) return;
+    if (narr.lang !== App.lang || !listenBox(narr.id)) stopListen();
+    else paintListen();
+  }
+  // a film starting pauses the narration (assets/js/player.js)
+  App.pauseNarration = function () {
+    if (narr.playing) {
+      narrHalt();
+      paintListen();
+    }
+  };
+
   // ------------------------------------------------------------------ events
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-play]');
     if (b) {
       e.preventDefault();
       if (App.openFilm) App.openFilm(b.dataset.play, b, b.dataset.scene != null ? +b.dataset.scene : null);
+      return;
+    }
+    const nb = e.target.closest('[data-listen]');
+    if (nb) {
+      e.preventDefault();
+      toggleListen(nb.dataset.listen);
+      return;
+    }
+    const bar = e.target.closest('.listen-bar');
+    if (bar) {
+      const r = bar.getBoundingClientRect();
+      seekListen(bar.closest('.listen').dataset.id, (e.clientX - r.left) / r.width);
       return;
     }
     const lb = e.target.closest('.lang button');

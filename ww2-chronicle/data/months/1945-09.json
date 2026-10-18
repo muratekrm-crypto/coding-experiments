@@ -708,5 +708,33 @@
     "g14-057",
     "g14-058",
     "g14-062"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 70.2,
+      "tr": 66
+    },
+    "en": {
+      "title": "The Surrender and the Reckoning",
+      "intro": "On 2 September, aboard the battleship Missouri in Tokyo Bay, Japan signed its surrender, and the Second World War ended six years and a day after Germany invaded Poland. Across Asia, Japanese armies laid down their arms at Nanjing, Singapore and elsewhere, while in Hanoi Ho Chi Minh declared Vietnam independent. In Europe, at Lüneburg, a British military court opened one of the first trials of camp staff.",
+      "why": "The war was over, but its consequences had only begun — a toll of the dead that would be counted at 70–85 million, tens of millions uprooted, a divided Europe and a divided Korea, and colonial empires that could not be restored as before. The first trials announced a new principle, that those who wage aggressive war and organise mass murder can be called to account in court."
+    },
+    "tr": {
+      "title": "Teslim ve Hesaplaşma",
+      "intro": "2 Eylül’de Tokyo Körfezi’ndeki Missouri zırhlısında Japonya teslim belgesini imzaladı; İkinci Dünya Savaşı, Almanya’nın Polonya’yı işgalinden altı yıl bir gün sonra sona erdi. Asya’nın dört bir yanında Japon orduları Nankin’de, Singapur’da ve başka yerlerde silah bıraktı; Hanoi’de ise Ho Chi Minh Vietnam’ın bağımsızlığını ilan etti. Avrupa’da, Lüneburg’da bir İngiliz askerî mahkemesi kamp görevlilerinin ilk davalarından birini açtı.",
+      "why": "Savaş bitmişti, ama sonuçları daha yeni başlıyordu; 70–85 milyon olarak hesaplanacak ölü sayısı, yurdundan kopmuş on milyonlarca insan, bölünmüş bir Avrupa ve bölünmüş bir Kore, eskisi gibi ayakta tutulamayacak sömürge imparatorlukları. İlk davalar yeni bir ilkenin habercisiydi; saldırı savaşı açanlar ve toplu katliam örgütleyenler mahkeme önünde hesap verebilirdi."
+    },
+    "notes": {
+      "en": [
+        "The principle that waging aggressive war is a crime came from the London Charter of 8 August 1945 and was first applied at Nuremberg, where the trial opened on 20 November 1945. The trials that opened in September, such as the Belsen trial at Lüneburg, judged war crimes."
+      ],
+      "tr": [
+        "Saldırı savaşı açmanın suç olduğu ilkesi 8 Ağustos 1945 tarihli Londra Şartı’ndan gelir ve ilk kez 20 Kasım 1945’te açılan Nürnberg davasında uygulandı. Eylül’de açılan davalar, örneğin Lüneburg’daki Belsen davası, savaş suçlarını yargıladı."
+      ]
+    }
+  }
 }

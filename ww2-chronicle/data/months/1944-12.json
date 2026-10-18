@@ -667,5 +667,25 @@
     "g11-182",
     "g11-184",
     "g11-187"
-  ]
+  ],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 62.4,
+      "tr": 57.2
+    },
+    "en": {
+      "title": "Hitler’s Last Gamble",
+      "intro": "Hitler threw his last reserves into a surprise offensive through the snowbound Ardennes, and for a week the Americans reeled; surrounded at Bastogne, they answered a demand for surrender with a single word. In the East the Red Army encircled Budapest, where the city’s Jews were at the mercy of Arrow Cross gangs. In Athens British troops fought Greek communists, and in Burma Slim’s army crossed the Chindwin for its final campaign.",
+      "why": "The Ardennes offensive was Germany’s last major attack in the West; it delayed the Allies by some six weeks but used up the reserves that might have slowed the Red Army’s coming winter offensive. The fighting in Athens gave a first glimpse of the Cold War conflicts to come."
+    },
+    "tr": {
+      "title": "Hitler’in Son Kumarı",
+      "intro": "Hitler son yedeklerini karla kaplı Ardennes’dan geçen bir baskın taarruzuna sürdü ve Amerikalılar bir hafta boyunca sarsıldı; Bastogne’da kuşatılan Amerikan birlikleri teslim olma çağrısına tek kelimelik bir yanıt verdi. Doğu’da Kızıl Ordu, Yahudilerinin Ok Haççı çetelerin insafına kaldığı Budapeşte’yi kuşattı. Atina’da İngiliz askerleri Yunan komünistleriyle çarpıştı; Birmanya’da ise Slim’in ordusu son seferi için Chindwin Nehri’ni geçti.",
+      "why": "Ardennes Taarruzu, Almanya’nın Batı’daki son büyük saldırısıydı; Müttefikleri altı hafta kadar geciktirdi, ama Kızıl Ordu’nun yaklaşan kış taarruzunu yavaşlatabilecek yedekleri de tüketti. Atina’daki çarpışmalar ise ileride gelecek Soğuk Savaş çatışmalarının ilk görüntülerinden birini sundu."
+    }
+  }
 }

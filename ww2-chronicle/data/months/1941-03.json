@@ -297,5 +297,33 @@
     ],
     "whyItMatters": "Mart 1941, Balkan savaşının ve çok daha fazlasının biçimini belirledi. Bulgaristan'ın katılımı Alman askerlerini Yunanistan'ın ve Türkiye'nin sınırlarına getirdi; Yugoslav darbesi ise Hitler'in planladığı sınırlı seferi aynı anda iki ülkeyi yok etmeye yönelik bir savaşa dönüştürdü. Artık yasalaşmış olan Lend-Lease, dev Amerikan ekonomisini Britanya'nın ayakta kalmasına bağlarken gizli “önce Almanya” anlaşması gelecekteki Müttefik savaşının önceliğini belirledi. Matapan ve ele geçirilen Enigma malzemesi, deniz gücünün ve şifre kırmanın neler başarabileceğini gösterdi. Her şeyden önce Hitler'in 30 Mart'ta generallerine söyledikleri, doğudaki savaşın bir yok etme savaşı olacağını — ve Alman ordusunun bunu kabullendiğini — ortaya koydu."
   },
-  "sourceIds": ["g04-015", "g04-022", "g04-024", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-044", "g04-045", "g04-046", "g04-048", "g04-049", "g04-050", "g04-055", "g04-059", "g04-060", "g04-063", "g04-068", "g04-070", "g04-072", "g04-073", "g04-081", "g04-083", "g04-084", "g04-085", "g04-086", "g04-087", "g04-090", "g04-092", "g04-093", "g04-095", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-101", "g04-102", "g04-104", "g04-111", "g04-112", "g04-113", "g04-115", "g04-122", "g04-123", "g04-124", "g04-127", "g04-129", "g04-130", "g04-135", "g04-141", "g04-142", "g04-143", "g04-146", "g04-147", "g04-149", "g04-151", "g04-152", "g04-153", "g04-165", "g04-166", "g04-167", "g04-173", "g04-175", "g04-176", "g04-178", "g04-179", "g04-181", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-201", "g04-203", "g04-204", "g04-205", "g04-206", "g04-197"]
+  "sourceIds": ["g04-015", "g04-022", "g04-024", "g04-027", "g04-028", "g04-029", "g04-030", "g04-031", "g04-044", "g04-045", "g04-046", "g04-048", "g04-049", "g04-050", "g04-055", "g04-059", "g04-060", "g04-063", "g04-068", "g04-070", "g04-072", "g04-073", "g04-081", "g04-083", "g04-084", "g04-085", "g04-086", "g04-087", "g04-090", "g04-092", "g04-093", "g04-095", "g04-096", "g04-097", "g04-098", "g04-099", "g04-100", "g04-101", "g04-102", "g04-104", "g04-111", "g04-112", "g04-113", "g04-115", "g04-122", "g04-123", "g04-124", "g04-127", "g04-129", "g04-130", "g04-135", "g04-141", "g04-142", "g04-143", "g04-146", "g04-147", "g04-149", "g04-151", "g04-152", "g04-153", "g04-165", "g04-166", "g04-167", "g04-173", "g04-175", "g04-176", "g04-178", "g04-179", "g04-181", "g04-194", "g04-195", "g04-196", "g04-198", "g04-199", "g04-200", "g04-201", "g04-203", "g04-204", "g04-205", "g04-206", "g04-197"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 60.9,
+      "tr": 69.5
+    },
+    "en": {
+      "title": "America’s Arsenal Opens",
+      "intro": "In March the United States opened its arsenal to Britain, while Germany tightened its grip on the Balkans. Bulgaria joined the Axis and Hitler wrote to President İnönü to calm Turkish fears; then a coup in Belgrade tore up Yugoslavia’s pact with Germany. At sea the Royal Navy won a night battle off Cape Matapan, and the U-boat arm lost three of its most famous commanders.",
+      "why": "Lend-Lease made the United States Britain’s quartermaster long before it became its ally — over the whole war it sent some $50 billion of goods to its partners. In the Balkans, the Belgrade coup provoked Hitler into a new campaign that pulled German forces south only weeks before the attack on the Soviet Union."
+    },
+    "tr": {
+      "title": "Amerika’nın Cephaneliği Açılıyor",
+      "intro": "Bu ay Amerika Birleşik Devletleri cephaneliğini İngiltere’ye açarken Almanya Balkanlar’daki pençesini sıkılaştırdı. Bulgaristan Mihver’e katıldı, Hitler de Türk kaygılarını yatıştırmak için Cumhurbaşkanı İnönü’ye mektup yazdı; ardından Belgrad’daki bir darbe Yugoslavya’nın Almanya’yla yaptığı anlaşmayı yırtıp attı. Denizde Kraliyet Donanması Matapan Burnu açıklarında bir gece muharebesi kazandı, Alman denizaltı filosu da en ünlü üç komutanını yitirdi.",
+      "why": "Ödünç Verme ve Kiralama (Lend-Lease), Amerika Birleşik Devletleri’ni İngiltere’nin müttefiki olmadan çok önce onun levazımcısı yaptı — savaş boyunca ortaklarına yaklaşık 50 milyar dolarlık malzeme gönderildi. Balkanlar’da ise Belgrad darbesi Hitler’i yeni bir sefere kışkırttı ve Sovyetler Birliği’ne saldırıdan yalnızca haftalar önce Alman kuvvetlerini güneye çekti."
+    },
+    "notes": {
+      "en": [
+        "The coup did not tear up the pact. Yugoslavia had joined the Axis Tripartite Pact on 25 March; the coup of 27 March overthrew the government that signed it, but General Simović’s new government never formally renounced the pact and tried to reassure Berlin. Hitler attacked anyway."
+      ],
+      "tr": [
+        "Darbe paktı yırtıp atmadı. Yugoslavya 25 Mart’ta Mihver’in Üçlü Paktı’na katılmıştı; 27 Mart darbesi paktı imzalayan hükûmeti devirdi, ama General Simović’in yeni hükûmeti paktı hiçbir zaman resmen reddetmedi ve Berlin’e güvence vermeye çalıştı. Hitler yine de saldırdı."
+      ]
+    }
+  }
 }

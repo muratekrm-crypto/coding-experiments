@@ -263,5 +263,25 @@
     ],
     "whyItMatters": "Eylül 1942, Stalingrad'ı bir hedeften bir tuzağa dönüştürdü. 6. Ordu şehri hızla almak yerine piyadesini yiyip bitiren evden eve bir çatışmaya sürüklendi; Çuykov'un 62. Ordusu nehir kıyısındaki bir şeride tutunurken Jukov ile Vasilevski, bu orduyu kuşatacak karşı darbeyi planlamaya başladı. Guadalcanal'da deniz piyadelerinin Edson Sırtı'ndaki zaferi, bütün harekâtın anahtarı olan havaalanını Amerikan elinde tuttu. Denizde Laconia olayı denizaltı savaşını merhametsiz bir savaşa dönüştürdü. Varşova ve Łódź gettoları nüfuslarının büyük bölümünden boşaltıldı; Halder'in görevden alınması da Hitler'in kendi generallerine duyduğu güvensizliğin büyüdüğünü gösterdi."
   },
-  "sourceIds": ["g07-027", "g07-028", "g07-030", "g07-032", "g07-033", "g07-035", "g07-037", "g07-038", "g07-040", "g07-042", "g07-044", "g07-045", "g07-046", "g07-053", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-077", "g07-078", "g07-079", "g07-080", "g07-081", "g07-082", "g07-083", "g07-084", "g07-085", "g07-086", "g07-092", "g07-108", "g07-120", "g07-124", "g07-125", "g07-132", "g07-135", "g07-136", "g07-140", "g07-141", "g07-142", "g07-145", "g07-150", "g07-151", "g07-152", "g07-154", "g07-156", "g07-164"]
+  "sourceIds": ["g07-027", "g07-028", "g07-030", "g07-032", "g07-033", "g07-035", "g07-037", "g07-038", "g07-040", "g07-042", "g07-044", "g07-045", "g07-046", "g07-053", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-077", "g07-078", "g07-079", "g07-080", "g07-081", "g07-082", "g07-083", "g07-084", "g07-085", "g07-086", "g07-092", "g07-108", "g07-120", "g07-124", "g07-125", "g07-132", "g07-135", "g07-136", "g07-140", "g07-141", "g07-142", "g07-145", "g07-150", "g07-151", "g07-152", "g07-154", "g07-156", "g07-164"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 67.9,
+      "tr": 69.6
+    },
+    "en": {
+      "title": "The Street Fighting in Stalingrad",
+      "intro": "In September the Battle of Stalingrad became a struggle for every street, factory and ruined house, as the Germans fought to push the last Soviet defenders into the Volga. In the Pacific the Marines held Henderson Field and the Japanese drive on Port Moresby stalled within about 50 kilometres of the town, while in the Atlantic a U-boat’s rescue of shipwrecked survivors ended in a harsh new order. In Warsaw the Great Deportation ended on Yom Kippur.",
+      "why": "Stalingrad drew ever more German divisions into a narrow ruin where their advantages in mobility counted for nothing, while Soviet commanders secretly gathered reserves on its flanks. In the Pacific, Japan was now fighting at the end of long supply lines and losing men, ships and aircraft it could not replace."
+    },
+    "tr": {
+      "title": "Stalingrad’da Sokak Savaşları",
+      "intro": "Bu ay Stalingrad Muharebesi, Almanların son Sovyet savunucularını Volga’ya dökmek için savaştığı, her sokak, her fabrika ve her yıkık ev için verilen bir mücadeleye dönüştü. Pasifik’te deniz piyadeleri Henderson Field’ı tuttu, Japonların Port Moresby’ye yürüyüşü de şehre 50 kilometre kadar kala durdu; Atlas Okyanusu’nda ise bir denizaltının kazazedeleri kurtarma girişimi sert bir yeni emirle sonuçlandı. Varşova’da Büyük Sürgün Yom Kipur gününde sona erdi.",
+      "why": "Stalingrad, hareket kabiliyetindeki üstünlüklerinin hiçbir işe yaramadığı dar bir yıkıntı alanına giderek daha fazla Alman tümeni çekerken Sovyet komutanları kanatlarda gizlice yedek kuvvet topluyordu. Pasifik’te ise Japonya artık uzun ikmal hatlarının ucunda savaşıyor, yerine koyamayacağı askerleri, gemileri ve uçakları kaybediyordu."
+    }
+  }
 }

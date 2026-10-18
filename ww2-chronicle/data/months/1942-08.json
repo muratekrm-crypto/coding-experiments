@@ -297,5 +297,25 @@
     ],
     "whyItMatters": "Ağustos 1942, savaşın sonucunu en çok belirleyen iki harekâtın başladığı aydı. Guadalcanal'da Birleşik Devletler ilk kez taarruza geçti; tek bir havaalanı için verilen altı aylık mücadele Japonya'nın donanmasını, hava gücünü ve ticaret filosunu kan kaybına uğratacaktı. Volga'da Alman 6. Ordusu Stalingrad'a ulaştı ve Hitler'in doğudaki gücünü tüketecek bir muharebe başladı. Montgomery'nin gelişi, Malta'nın kurtarılması ve Rommel'in başarısız son taarruzunun başlaması, Müttefiklerin Kuzey Afrika zaferini hazırladı. Dieppe gelecekteki çıkarmalar için acı dersler verdi, Brezilya'nın savaşa girmesi Müttefik koalisyonunu genişletti, “Hindistan'ı Terk Et” İngiliz yönetimini sarstı ve Riegner telgrafı “Nihai Çözüm” hakkındaki ilk ayrıntılı uyarıyı Batı'ya ulaştırdı."
   },
-  "sourceIds": ["g07-027", "g07-028", "g07-029", "g07-032", "g07-035", "g07-037", "g07-038", "g07-039", "g07-040", "g07-042", "g07-044", "g07-045", "g07-046", "g07-049", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-063", "g07-064", "g07-065", "g07-066", "g07-067", "g07-068", "g07-069", "g07-070", "g07-071", "g07-072", "g07-073", "g07-074", "g07-075", "g07-076", "g07-079", "g07-123", "g07-124", "g07-125", "g07-128", "g07-132", "g07-133", "g07-134", "g07-135", "g07-136", "g07-137", "g07-142", "g07-145", "g07-146", "g07-148", "g07-149", "g07-150", "g07-151", "g07-152", "g07-153", "g07-154"]
+  "sourceIds": ["g07-027", "g07-028", "g07-029", "g07-032", "g07-035", "g07-037", "g07-038", "g07-039", "g07-040", "g07-042", "g07-044", "g07-045", "g07-046", "g07-049", "g07-054", "g07-055", "g07-057", "g07-059", "g07-060", "g07-061", "g07-062", "g07-063", "g07-064", "g07-065", "g07-066", "g07-067", "g07-068", "g07-069", "g07-070", "g07-071", "g07-072", "g07-073", "g07-074", "g07-075", "g07-076", "g07-079", "g07-123", "g07-124", "g07-125", "g07-128", "g07-132", "g07-133", "g07-134", "g07-135", "g07-136", "g07-137", "g07-142", "g07-145", "g07-146", "g07-148", "g07-149", "g07-150", "g07-151", "g07-152", "g07-153", "g07-154"],
+  "narration": {
+    "voice": {
+      "en": "K. V. Hagen",
+      "tr": "Göksel"
+    },
+    "secs": {
+      "en": 63.7,
+      "tr": 64.7
+    },
+    "en": {
+      "title": "Guadalcanal, Dieppe, Stalingrad",
+      "intro": "In August American Marines landed on Guadalcanal, opening the first Allied offensive of the Pacific war, and a Japanese cruiser force struck back off Savo Island. Canadian and British troops were cut down at Dieppe, Churchill flew to Moscow to tell Stalin there would be no second front that year, and on 23 August German bombers set Stalingrad ablaze. In Egypt the new commander, Montgomery, beat off Rommel’s last offensive at Alam Halfa.",
+      "why": "Guadalcanal began a six-month battle of attrition that Japan could not afford, and Dieppe taught hard lessons that shaped the Normandy landings two years later. At Stalingrad the German advance reached the Volga — and a battle began that would decide the war in the east."
+    },
+    "tr": {
+      "title": "Guadalcanal, Dieppe, Stalingrad",
+      "intro": "Bu ay Amerikan deniz piyadeleri Guadalcanal’a çıkarak Pasifik savaşındaki ilk Müttefik taarruzunu başlattı; bir Japon kruvazör filosu da Savo Adası açıklarında karşılık verdi. Kanadalı ve İngiliz askerleri Dieppe’de kırıldı, Churchill Stalin’e o yıl ikinci cephe açılmayacağını söylemek için Moskova’ya uçtu, 23 Ağustos’ta da Alman bombardıman uçakları Stalingrad’ı ateşe verdi. Mısır’da yeni komutan Montgomery, Rommel’in son taarruzunu Alam Halfa’da geri püskürttü.",
+      "why": "Guadalcanal, Japonya’nın kaldıramayacağı altı aylık bir yıpratma savaşını başlattı; Dieppe ise iki yıl sonraki Normandiya çıkarmasını biçimlendiren acı dersler verdi. Stalingrad’da Alman ilerleyişi Volga’ya ulaştı — ve doğudaki savaşı belirleyecek bir muharebe başladı."
+    }
+  }
 }
