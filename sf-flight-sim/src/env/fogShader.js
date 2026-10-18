@@ -30,6 +30,23 @@ export const TOP_RAMP = 14;
 /** World size (m) of one tile of the billow noise (R channel of the env noise texture). */
 export const BILLOW_TILE = 2400;
 
+/**
+ * "Warm needs brightness" limiter for pixels dominated by the marine layer (see envFogApply): a warm
+ * colour whose on-screen luminance (linear luminance x exposure) is below `lo` fades to the fog's
+ * neutral grey `cool` of the same luminance (by up to `cap`), fully warm again above `hi`.
+ * (lo / hi = ACES display values ~0.5 / ~0.65 for a neutral grey.)
+ */
+export const FOG_WARM_LIMIT = Object.freeze({ lo: 0.18, hi: 0.3, cap: 0.9, warmRange: 0.08, cool: Object.freeze([0.975, 0.99, 1.03]) });
+
+/** Altitude-haze coefficients for a Karl level 0..1 (a damp marine day is a little hazier). */
+export function hazeForLevel(level) {
+  return { mie: 6.5e-6 + 6e-6 * Math.min(1, Math.max(0, Number(level) || 0)), rayleigh: 1 };
+}
+
+const glslFloat = (v) => (Number.isInteger(v) ? `${v}.0` : `${v}`);
+const WARM = FOG_WARM_LIMIT;
+const WARM_COOL_LUM = 0.2126 * WARM.cool[0] + 0.7152 * WARM.cool[1] + 0.0722 * WARM.cool[2];
+
 /** Shared GLSL library: struct, LUT lookup, haze, marine march. Safe to include twice. */
 export const FOG_LIB_GLSL = /* glsl */ `
 #ifndef ENV_FOG_LIB
@@ -71,6 +88,7 @@ struct EnvFog {
   float cloudCoverage;
   float cloudShadow;
   vec3 shadowDir;
+  float exposure;
 };
 uniform EnvFog envFog;
 
@@ -273,6 +291,17 @@ void envFogApply(inout vec3 color, vec3 rel, bool sky) {
     vec3 fogLast = (color * Th + hz) * Tm + L;
     color = mix(hazeLast, fogLast, envFog.camFog);
   }
+  // Warm needs brightness: where the marine layer makes the pixel, a DIM warm colour reads as brown /
+  // pink murk (dusk / dawn: the haze in-scatter of the glowing horizon over 10-40 km, and the haze
+  // extinction reddening the tops). Below ~0.6 on screen it fades to the fog's luminous neutral grey
+  // of the same luminance; bright golden-hour / afterglow fog keeps its peach.
+  float fogW = 1.0 - Tm;
+  if (fogW > 0.003) {
+    float Yf = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    float warm = smoothstep(0.0, ${glslFloat(WARM.warmRange)}, (color.r - color.b) / max(Yf, 1e-6));
+    float kw = fogW * warm * (1.0 - smoothstep(${glslFloat(WARM.lo)}, ${glslFloat(WARM.hi)}, Yf * envFog.exposure));
+    color = mix(color, vec3(${WARM.cool.map(glslFloat).join(', ')}) * (Yf / ${WARM_COOL_LUM.toFixed(6)}), kw * ${glslFloat(WARM.cap)});
+  }
   if (envFog.cloudSigma > 0.0) {
     float Tc = exp(-envFog.cloudSigma * min(d, 3000.0));
     color = mix(envFog.cloudColor, color, Tc);
@@ -394,6 +423,8 @@ export function createFogStruct(THREE) {
     cloudCoverage: 0,
     cloudShadow: 0,
     shadowDir: new THREE.Vector3(0, 1, 0),
+    /** renderer.toneMappingExposure (the warm limiter judges on-screen brightness) */
+    exposure: 1,
   };
 }
 

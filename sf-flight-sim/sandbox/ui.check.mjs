@@ -342,6 +342,134 @@ try {
   check('960×540: the FLY button is on screen without scrolling', fly.length === 1 && fly[0] <= 540, JSON.stringify(fly));
   await page.close();
 
+  // ---------------------------------------------------------------- settings rows (menu tab + pause)
+  // QA: on 360–430 px phones the Units label ('Birimler') sat under its segmented control and the
+  // quality row's text collapsed into a one-word column (also the desktop pause panel in Turkish)
+  const settingsRows = (where) =>
+    page.evaluate(async (where) => {
+      await window.__frame(1);
+      const host = document.querySelector(where === 'menu' ? '.sfui-menu' : '.sfui-pause');
+      const bad = [];
+      for (const s of host.querySelectorAll('.sfui-set')) {
+        const lbl = s.querySelector('.lbl');
+        const ctl = s.lastElementChild;
+        const rg = document.createRange();
+        rg.selectNodeContents(lbl);
+        const lr = rg.getBoundingClientRect();
+        const cr = ctl.getBoundingClientRect();
+        const sr = s.getBoundingClientRect();
+        const name = lbl.textContent;
+        if (cr.top < lr.bottom && cr.bottom > lr.top && lr.right > cr.left - 4) bad.push(`${name}: label under its control`);
+        if (lbl.scrollWidth > lbl.clientWidth + 0.5) bad.push(`${name}: label overflows`);
+        if (cr.left < sr.left || cr.right > sr.right) bad.push(`${name}: control outside the row`);
+        if (s.querySelector('.dsc') && s.querySelector('.txt').getBoundingClientRect().width < 110) bad.push(`${name}: text column squeezed`);
+        for (const b of ctl.querySelectorAll('button')) if (b.getBoundingClientRect().height > 40 || b.scrollWidth > b.clientWidth + 0.5) bad.push(`${name}: "${b.textContent}" wraps`);
+      }
+      return bad;
+    }, where);
+  for (const lang of ['tr', 'en']) {
+    page = await open(`scene=menu&tab=settings&lang=${lang}`, { width: 360, height: 740 }, { hasTouch: true, isMobile: true });
+    for (const where of ['menu', 'pause']) {
+      if (where === 'pause') await page.evaluate(() => window.__ui.showPause({ showSettings: true }));
+      for (const [w, h] of [
+        [360, 740],
+        [390, 844],
+        [412, 915],
+        [1280, 720],
+      ]) {
+        await page.setViewportSize({ width: w, height: h });
+        const bad = await settingsRows(where);
+        check(`${lang} ${where} settings at ${w}x${h}: every label clear of its control, nothing wraps or overflows`, bad.length === 0, bad.join(' | '));
+      }
+    }
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- 360 px: aircraft card + crash stats
+  page = await open('scene=menu&lang=en', { width: 360, height: 640 }, { hasTouch: true, isMobile: true });
+  const polish = await page.evaluate(async () => {
+    await window.__frame(1);
+    const card = document.querySelector('.sfui-ac[aria-checked="true"]');
+    const rg = document.createRange();
+    rg.selectNodeContents(card.querySelector('.nm'));
+    const nameRight = Math.max(...[...rg.getClientRects()].map((r) => r.right));
+    const badge = card.querySelector('.check').getBoundingClientRect().left;
+    window.__ui.showCrash({ reason: 'Collided with Salesforce Tower', state: { impactSpeed: 140, impactVs: -60 }, flightTime: 312 });
+    await window.__frame(2);
+    const stats = [...document.querySelectorAll('.sfui-crash .sfui-stat')].map((st) => {
+      const v = st.querySelector('.v');
+      const r2 = document.createRange();
+      r2.selectNodeContents(v);
+      const t = r2.getBoundingClientRect();
+      const b = st.getBoundingClientRect();
+      return { text: v.textContent, oneLine: v.getBoundingClientRect().height < 26, inside: t.left >= b.left - 0.5 && t.right <= b.right + 0.5 };
+    });
+    return { nameRight, badge, stats };
+  });
+  check('360 px: the selected aircraft name stays clear of its check badge', polish.nameRight <= polish.badge - 2, `${Math.round(polish.nameRight)} vs ${Math.round(polish.badge)}`);
+  check('360 px: crash stats keep number + unit on one line inside their box', polish.stats.every((x) => x.oneLine && x.inside), JSON.stringify(polish.stats));
+  await page.close();
+
+  // ---------------------------------------------------------------- mission pill label never cut on desktop
+  // QA: 'Halka 1…' / '28L pistine …' while the pill reported the full label (a sub-pixel squeeze)
+  for (const [scene, w, h, ck] of [
+    ['mission&mission=golden-gate', 640, 480, false],
+    ['landing', 1000, 600, true],
+    ['landing', 1100, 620, true],
+  ]) {
+    page = await open(`scene=${scene}`, { width: w, height: h });
+    const r = await page.evaluate(async (ck) => {
+      if (ck) {
+        window.__ctx.cameraMode = 'cockpit';
+        window.__ctx.bus.emit('camera:mode', { mode: 'cockpit' });
+      }
+      await window.__frame(2);
+      const prog = document.querySelector('.sfui-mhud .prog');
+      const rg = document.createRange();
+      rg.selectNodeContents(prog);
+      return { text: prog.textContent, tw: rg.getBoundingClientRect().width, bw: prog.getBoundingClientRect().width, level: window.__ui.missionPillLevel };
+    }, ck);
+    check(`${w}x${h} ${ck ? 'cockpit' : 'chase'} ${scene.split('=').pop()}: the mission progress label is shown in full`, r.level === 0 && r.tw <= r.bw + 0.01, `"${r.text}" ${r.tw.toFixed(2)}/${r.bw.toFixed(2)} lvl ${r.level}`);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- phone toasts: the mission instruction stays
+  // QA: on 360×640 the 4 s landing instruction was pushed out ~1 s after the start by the flap and
+  // gear acknowledgements (the oldest toast always made way)
+  for (const [w, h, scene] of [
+    [360, 640, 'landing'],
+    [375, 667, 'mission&mission=golden-gate'],
+  ]) {
+    page = await open(`scene=${scene}&touch=1&aircraft=b737`, { width: w, height: h }, { hasTouch: true, isMobile: true });
+    const r = await page.evaluate(async () => {
+      // 1 s after the start (past the respawn guard), without rendering
+      for (let i = 0; i < 60; i++) {
+        window.__scene.camSys.update(1 / 60);
+        window.__scene.uiSys.update(1 / 60, window.__ctx);
+      }
+      window.__ctx.bus.emit('aircraft:flaps', { detent: 3 });
+      window.__ctx.bus.emit('aircraft:gear', { down: true });
+      await window.__frame(2);
+      await new Promise((res) => setTimeout(res, 450)); // CSS entrance / fade-out
+      const vis = (el) => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+      const box = (el) => el.getBoundingClientRect();
+      const toasts = [...document.querySelectorAll('.sfui-toast:not(.out)')];
+      const others = [...document.querySelectorAll('.sfui-touch .tc, .sfui-map, .sfui-mhud')].filter(vis);
+      const hits = [];
+      for (const t of toasts) {
+        const a = box(t);
+        for (const o of others) {
+          const b = box(o);
+          if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1) hits.push(`${t.textContent.slice(0, 16)}×${o.className.split(' ')[0]}`);
+        }
+      }
+      return { toasts: window.__ui.toasts, hits };
+    });
+    const instr = scene === 'landing' ? /28L/ : /Golden Gate/;
+    check(`${w}x${h} touch ${scene.split('=').pop()}: the mission instruction survives flaps + gear pressed 1 s after the start`, r.toasts.some((t) => instr.test(t)) && r.hits.length === 0, `${r.toasts.join(' | ')}${r.hits.length ? ` || ${r.hits.join(' ')}` : ''}`);
+    await page.close();
+  }
+
   // ---------------------------------------------------------------- landing mission scoring
   page = await open('scene=flight&lang=en&aircraft=b737');
   const res = await page.evaluate(async () => {

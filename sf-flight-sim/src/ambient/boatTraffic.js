@@ -495,7 +495,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     if (b.sail) {
       // heel to leeward and trim the boom with the wind (settings.wind.fromDeg)
       const rel = (((env.windFromDeg - hdg) % 360) + 540) % 360 - 180; // wind relative to the bow, + = from starboard
-      const a = rel < 0 ? -rel : rel;
+      const a = Math.abs(rel);
       const lee = rel > 0 ? -1 : 1;
       const power = a < 35 ? a / 35 : 1;
       out.roll += lee * (6 + 12 * Math.sin((a < 110 ? a : 110) * D2R)) * power;
@@ -504,7 +504,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       boom = boom < 8 ? 8 : boom > 80 ? 80 : boom;
       out.sail = lee * boom * D2R;
     }
-    const as = speed < 0 ? -speed : speed;
+    const as = Math.abs(speed);
     const wk = as / b.vRef;
     out.hdg = hdg;
     out.speed = speed;

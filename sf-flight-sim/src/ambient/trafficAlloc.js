@@ -11,12 +11,17 @@
 //   iCar   = (phase m, speed m/s, lateral offset m, W)
 //   iLook  = (type 0 car | 1 truck, colour index + size jitter, end flags (1 fade start, 2 fade end), chain length)
 //
-// Allocation-free and JIT-friendly: allocate() reads only typed arrays (the chain records are
-// copied into per-field arrays here). It runs every few seconds while the camera travels, too
-// rarely to stay optimized on its own when its inputs keep changing shape: reading chain OBJECTS
-// (two hidden classes — the landmark bridge chains carry an extra key) deoptimized it whenever a
-// new class reached one of its load sites, and an unoptimized allocate() boxes every float it
-// computes (~150 KB of garbage per call in the real app). warm() feeds it every branch up front.
+// Allocation-free in every V8 tier. allocate() runs every few seconds while the camera travels:
+// too rarely to count on it staying optimized (in the real app a deoptimized allocate() ran
+// unoptimized for several calls, and unoptimized code boxes every float it computes: up to ~0.5 MB
+// of garbage per call). So allocate() itself only handles small integers (indices, counts, integer
+// sort keys) and the float work happens in helpers that run hundreds of times per call (nearChain
+// per chain, fillChain per window), which V8 optimizes within a call (roads.test.js). Floats
+// travel between them through typed arrays, never as arguments or return values (a float passed
+// to or returned from a function that is not inlined is boxed). The helpers read only typed
+// arrays (the chain records are copied into per-field arrays here): chain OBJECTS of two hidden
+// classes (the landmark bridge chains carry an extra key) deoptimized the reader whenever a new
+// class reached one of its load sites. warm() feeds every branch up front.
 import { hash3, mulberry32 } from './rng.js';
 import { CLASS_INFO } from './roadNetwork.js';
 
@@ -38,10 +43,14 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
   const iCar = new Float32Array(capacity * 4);
   const iLook = new Float32Array(capacity * 4);
   // candidates (scratch, reused: allocate() runs every ~300 m of camera travel and must not churn)
-  const cand = new Int32Array(NC);
-  const candD = new Float64Array(NC); // squared distance to the camera
-  const candS = new Float64Array(NC);
+  const cand = new Int32Array(NC); // chain index
+  const candKey = new Int32Array(NC); // sort key: squared distance to the camera in whole m²
+  const candS = new Float64Array(NC); // arc length of the chain's sample nearest to the camera
   const order = new Int32Array(NC);
+  // the floats of one allocate() call, shared with its helpers: 0 camera x, 1 camera z,
+  // 2 density, 3 density scale, 4 demand of all candidates (cars at scale 1)
+  const io = new Float64Array(5);
+  const tally = new Int32Array(2); // cars wanted, cars dropped (pool full)
   // per-chain constants, one typed array per field (allocate() never touches the chain objects)
   const cStart = new Int32Array(NC);
   const cCount = new Int32Array(NC);
@@ -115,140 +124,176 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
    * @returns {number} number of cars
    */
   function allocate(data, x, z, density) {
+    io[0] = x;
+    io[1] = z;
+    io[2] = density;
+    io[4] = 0;
     let nc = 0;
-    for (let i = 0; i < NC; i++) {
-      const dx = cCx[i] - x;
-      const dz = cCz[i] - z;
-      const reach = cReach[i];
-      if (dx * dx + dz * dz > reach * reach) continue;
-      // nearest sample of chain i: coarse stride, then refine around the best one. (best, a squared
-      // distance: a literal seed, not Infinity, and never passed to Math.sqrt — in V8's mid tier,
-      // Maglev, either kept this loop variable tagged and boxed every improvement: ~4 KB per call)
-      const start = cStart[i];
-      const count = cCount[i];
-      let stride = (count / 64) | 0;
-      stride = stride < 1 ? 1 : stride > 16 ? 16 : stride;
-      let best = 1e30;
-      let bi = 0;
-      for (let k = 0; k < count; k += stride) {
-        const o = (start + k) * 4;
-        const ex = data[o] - x;
-        const ez = data[o + 2] - z;
-        const d = ex * ex + ez * ez;
-        if (d < best) {
-          best = d;
-          bi = k;
-        }
+    for (let i = 0; i < NC; i++) nc = nearChain(data, i, nc);
+    sortCandidates(nc);
+    densityScale();
+    tally[0] = 0;
+    tally[1] = 0;
+    let n = 0;
+    for (let a = 0; a < nc; a++) n = fillChain(a, n);
+    state.truncated = tally[1];
+    state.count = n;
+    state.chains = nc;
+    state.demand = tally[0];
+    state.lastX = x;
+    state.lastZ = z;
+    state.lastDensity = density;
+    return n;
+  }
+
+  /**
+   * Chain i becomes candidate `nc` when its nearest sample lies within its activation radius (its
+   * demand is added to io[4]).
+   * @returns {number} the new candidate count
+   */
+  function nearChain(data, i, nc) {
+    const x = io[0];
+    const z = io[1];
+    const dx = cCx[i] - x;
+    const dz = cCz[i] - z;
+    const reach = cReach[i];
+    if (dx * dx + dz * dz > reach * reach) return nc;
+    // nearest sample: coarse stride, then refine around the best one. (best, a squared distance:
+    // a literal seed, not Infinity, and never passed to Math.sqrt — in V8's mid tier, Maglev,
+    // either kept this loop variable tagged and boxed every improvement)
+    const start = cStart[i];
+    const count = cCount[i];
+    let stride = (count / 64) | 0;
+    stride = stride < 1 ? 1 : stride > 16 ? 16 : stride;
+    let best = 1e30;
+    let bi = 0;
+    for (let k = 0; k < count; k += stride) {
+      const o = (start + k) * 4;
+      const ex = data[o] - x;
+      const ez = data[o + 2] - z;
+      const d = ex * ex + ez * ez;
+      if (d < best) {
+        best = d;
+        bi = k;
       }
-      const k0 = bi > stride ? bi - stride : 0;
-      const k1 = bi + stride < count - 1 ? bi + stride : count - 1;
-      for (let k = k0; k <= k1; k++) {
-        const o = (start + k) * 4;
-        const ex = data[o] - x;
-        const ez = data[o + 2] - z;
-        const d = ex * ex + ez * ez;
-        if (d < best) {
-          best = d;
-          bi = k;
-        }
-      }
-      const R = chainR[i];
-      if (best > R * R) continue;
-      cand[nc] = i;
-      candD[nc] = best; // squared: only orders the candidates
-      candS[nc] = bi * cStep[i];
-      order[nc] = nc;
-      nc++;
     }
-    // nearest chains first (deterministic: distance, then chain index) — insertion sort in place
+    const k0 = bi > stride ? bi - stride : 0;
+    const k1 = bi + stride < count - 1 ? bi + stride : count - 1;
+    for (let k = k0; k <= k1; k++) {
+      const o = (start + k) * 4;
+      const ex = data[o] - x;
+      const ez = data[o + 2] - z;
+      const d = ex * ex + ez * ez;
+      if (d < best) {
+        best = d;
+        bi = k;
+      }
+    }
+    const R = chainR[i];
+    if (best > R * R) return nc;
+    cand[nc] = i;
+    candKey[nc] = best | 0; // whole m² (R² < 2^31): sorting compares small integers only
+    candS[nc] = bi * cStep[i];
+    order[nc] = nc;
+    io[4] += chainW[i] * chainDens[i] * io[2] * cLanes[i];
+    return nc + 1;
+  }
+
+  /** Nearest chains first (deterministic: distance, then chain index) — insertion sort in place. */
+  function sortCandidates(nc) {
     for (let a = 1; a < nc; a++) {
       const k = order[a];
-      const dk = candD[k];
+      const dk = candKey[k];
       const ck = cand[k];
       let b = a - 1;
       while (b >= 0) {
         const kb = order[b];
-        const db = candD[kb];
+        const db = candKey[kb];
         if (db < dk || (db === dk && cand[kb] < ck)) break;
         order[b + 1] = kb;
         b--;
       }
       order[b + 1] = k;
     }
-    // global density scale so every nearby chain gets traffic; quantised in √2 steps with
-    // hysteresis so it rarely changes (a change regenerates every car)
-    let base = 0;
-    for (let a = 0; a < nc; a++) {
-      const ci = cand[order[a]];
-      base += chainW[ci] * chainDens[ci] * density * cLanes[ci];
-    }
+  }
+
+  /**
+   * Global density scale so every nearby chain gets traffic: quantised in √2 steps with hysteresis
+   * so it rarely changes (a change regenerates every car). Sets state.q, state.scale and io[3].
+   */
+  function densityScale() {
+    const base = io[4];
     let q = base > capacity ? Math.ceil(2 * Math.log2(base / capacity)) : 0;
     if (q < state.q && base * 2 ** (-(state.q - 1) / 2) > 0.85 * capacity) q = state.q;
     state.q = q;
     const scale = 2 ** (-q / 2);
     state.scale = scale;
-    let n = 0;
+    io[3] = scale;
+  }
+
+  /**
+   * Writes the cars of the a-th nearest candidate's window from instance n on (cars beyond the
+   * pool capacity are dropped and counted). Adds to tally.
+   * @returns {number} the new instance count
+   */
+  function fillChain(a, n) {
+    const k = order[a];
+    const ci = cand[k];
+    const W = chainW[ci];
+    const len = cLength[ci];
+    const dens = chainDens[ci] * io[2] * io[3];
+    let s0 = 0;
+    if (W < len) {
+      // a 50 m grid; int32 (Math.round returns -0 for inputs in [-0.5, 0): an optimized `* 50`
+      // compiled for small integers would deoptimize on it)
+      s0 = (Math.round((candS[k] - W / 2) / 50) | 0) * 50;
+      const top = len - W;
+      s0 = s0 < 0 ? 0 : s0 > top ? top : s0;
+    }
+    const fadeFlags = cFade[ci];
+    const lanes = cLanes[ci];
+    const centred = cCentred[ci] === 1;
+    const laneW = cLaneW[ci];
+    const speed = cSpeed[ci];
+    const start = cStart[ci];
+    const count = cCount[ci];
+    const step = cStep[ci];
+    const truck = chainTruck[ci];
     let demand = 0;
-    let truncated = 0;
-    for (let a = 0; a < nc; a++) {
-      const k = order[a];
-      const ci = cand[k];
-      const W = chainW[ci];
-      const len = cLength[ci];
-      const dens = chainDens[ci] * density * scale;
-      let s0 = 0;
-      if (W < len) {
-        s0 = Math.round((candS[k] - W / 2) / 50) * 50;
-        const top = len - W;
-        s0 = s0 < 0 ? 0 : s0 > top ? top : s0;
-      }
-      const fadeFlags = cFade[ci];
-      const lanes = cLanes[ci];
-      const centred = cCentred[ci] === 1;
-      const laneW = cLaneW[ci];
-      const speed = cSpeed[ci];
-      const start = cStart[ci];
-      const count = cCount[ci];
-      const step = cStep[ci];
-      for (let lane = 0; lane < lanes; lane++) {
-        const perLane = Math.round(W * dens * (lane === lanes - 1 && lanes > 2 ? 0.75 : 1));
-        demand += perLane;
-        const laneOff = centred ? (lane - (lanes - 1) / 2) * laneW : (lane + 0.5) * laneW;
-        // right lanes slower; a per-lane jitter so neighbouring lanes overtake each other
-        const v = speed * (1.06 - 0.05 * (centred ? lanes - 1 - lane : lane)) * (0.95 + 0.1 * rand[(ci * 131 + lane * 977) & (RAND_N - 1)]);
-        const gap = W / (perLane > 1 ? perLane : 1);
-        const truckP = chainTruck[ci] * (lane === (centred ? lanes - 1 : 0) ? 2.2 : 0.6);
-        const r0 = ci * 389 + lane * 1543;
-        // cars beyond the pool capacity are dropped (counted; no per-car branch)
-        const room = capacity - n;
-        const m = perLane < room ? perLane : room;
-        truncated += perLane - m;
-        for (let j = 0; j < m; j++) {
-          const r = (r0 + j * 3823) & (RAND_N - 1);
-          const o = n * 4;
-          iChain[o] = start;
-          iChain[o + 1] = count;
-          iChain[o + 2] = step;
-          iChain[o + 3] = s0;
-          iCar[o] = (j + 0.5 + 0.55 * (rand[r] - 0.5)) * gap;
-          iCar[o + 1] = v;
-          iCar[o + 2] = laneOff;
-          iCar[o + 3] = W;
-          iLook[o] = rand[(r + 1013) & (RAND_N - 1)] < truckP ? 1 : 0;
-          iLook[o + 1] = Math.floor(rand[(r + 2029) & (RAND_N - 1)] * 12) + 0.5 * rand[(r + 3037) & (RAND_N - 1)];
-          iLook[o + 2] = fadeFlags;
-          iLook[o + 3] = len;
-          n++;
-        }
+    let dropped = 0;
+    for (let lane = 0; lane < lanes; lane++) {
+      const perLane = Math.round(W * dens * (lane === lanes - 1 && lanes > 2 ? 0.75 : 1)) | 0;
+      demand += perLane;
+      const laneOff = centred ? (lane - (lanes - 1) * 0.5) * laneW : (lane + 0.5) * laneW;
+      // right lanes slower; a per-lane jitter so neighbouring lanes overtake each other
+      const v = speed * (1.06 - 0.05 * (centred ? lanes - 1 - lane : lane)) * (0.95 + 0.1 * rand[(ci * 131 + lane * 977) & (RAND_N - 1)]);
+      const gap = W / (perLane > 1 ? perLane : 1);
+      const truckP = truck * (lane === (centred ? lanes - 1 : 0) ? 2.2 : 0.6);
+      const r0 = ci * 389 + lane * 1543;
+      // cars beyond the pool capacity are dropped (counted; no per-car branch)
+      const room = capacity - n;
+      const m = perLane < room ? perLane : room;
+      dropped += perLane - m;
+      for (let j = 0; j < m; j++) {
+        const r = (r0 + j * 3823) & (RAND_N - 1);
+        const o = n * 4;
+        iChain[o] = start;
+        iChain[o + 1] = count;
+        iChain[o + 2] = step;
+        iChain[o + 3] = s0;
+        iCar[o] = (j + 0.5 + 0.55 * (rand[r] - 0.5)) * gap;
+        iCar[o + 1] = v;
+        iCar[o + 2] = laneOff;
+        iCar[o + 3] = W;
+        iLook[o] = rand[(r + 1013) & (RAND_N - 1)] < truckP ? 1 : 0;
+        iLook[o + 1] = ((rand[(r + 2029) & (RAND_N - 1)] * 12) | 0) + 0.5 * rand[(r + 3037) & (RAND_N - 1)];
+        iLook[o + 2] = fadeFlags;
+        iLook[o + 3] = len;
+        n++;
       }
     }
-    state.truncated = truncated;
-    state.count = n;
-    state.chains = nc;
-    state.demand = demand;
-    state.lastX = x;
-    state.lastZ = z;
-    state.lastDensity = density;
+    tally[0] += demand;
+    tally[1] += dropped;
     return n;
   }
 

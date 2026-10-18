@@ -6,6 +6,8 @@ import { latLonToLocal } from '../core/geo.js';
 import { buildRoadNetwork, carPose, STEP } from './roadNetwork.js';
 import { createTrafficAllocator } from './trafficAlloc.js';
 import { loadWaterQuery } from './tools/planRoutes.mjs';
+import { profileAllocations } from './tools/allocLib.mjs';
+import { setFlagsFromString } from 'node:v8';
 
 const root = resolve(import.meta.dirname, '../..');
 let roads = null;
@@ -203,4 +205,26 @@ describe('traffic allocation', () => {
     expect(near).toBeGreaterThan(100);
     expect(moved).toBe(0);
   }, 60000);
+
+  // (last in this file: it disables optimization of allocate() for every allocator of the worker)
+  it('stays allocation-free when allocate() itself runs unoptimized (as after a deopt in the app)', async () => {
+    // allocate() runs every few seconds, so after a deoptimization it can run unoptimized for several
+    // calls, and unoptimized code boxes every float it computes (~0.5 MB per call before it kept to
+    // small integers and left the float work to helpers that V8 optimizes within one call)
+    setFlagsFromString('--allow-natives-syntax');
+    const neverOptimize = new Function('f', '%NeverOptimizeFunction(f)');
+    const a = createTrafficAllocator(net, { capacity: 3000, seed: 4 });
+    neverOptimize(a.allocate);
+    a.warm(net.data, 0, 16);
+    let k = 0;
+    const step = () => {
+      k++; // the camera crosses downtown, ~360 m per call; the density steps now and then
+      a.allocate(net.data, downtown.x - 300 * (k % 40), downtown.z + 200 * (k % 40), k % 7 === 0 ? 0.85 : 0.9);
+    };
+    for (let i = 0; i < 150; i++) step();
+    expect(a.state.count).toBeGreaterThan(500);
+    let best = Infinity;
+    for (let w = 0; w < 3; w++) best = Math.min(best, (await profileAllocations(step, 60)).perFrame);
+    expect(best, `${best.toFixed(0)} B per allocate() call`).toBeLessThan(2048);
+  }, 120000);
 });

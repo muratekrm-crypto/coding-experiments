@@ -256,13 +256,14 @@ describe('fog field runtime (worker-packed halves, slot swapping)', async () => 
 describe('cloud-aware transparent sort', async () => {
   const { createClouds } = await import('./clouds.js');
   const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1);
-  const setup = (camY) => {
+  const setup = (camY, { aircraftVisual = null, camX = 0, camZ = 0 } = {}) => {
     const scene = new THREE.Scene();
     let installed = null;
     const renderer = { setTransparentSort: (fn) => (installed = fn) };
-    const clouds = createClouds({ scene, settings: { clouds: 0.5, quality: 'low' }, renderer, manual: true }, { fogUniforms: {}, noiseTexture: tex });
+    const ctx = { scene, settings: { clouds: 0.5, quality: 'low' }, renderer, manual: true, aircraftVisual };
+    const clouds = createClouds(ctx, { fogUniforms: {}, noiseTexture: tex });
     const camera = new THREE.PerspectiveCamera();
-    camera.position.set(0, camY, 0);
+    camera.position.set(camX, camY, camZ);
     camera.updateMatrixWorld();
     clouds.update(1 / 60, camera, new THREE.Vector3());
     expect(installed).toBe(clouds.transparentSort);
@@ -275,37 +276,138 @@ describe('cloud-aware transparent sort', async () => {
       object.updateMatrixWorld();
       return { object, groupOrder: 0, renderOrder, z: 0.5, id: id++ };
     };
-    const cloudItem = { object: clouds.mesh, groupOrder: 0, renderOrder: clouds.mesh.renderOrder, z: 0.5, id: id++ };
-    return { clouds, item, cloudItem };
+    /** a render item for a real object (its own renderOrder and matrixWorld) */
+    const real = (object, z = 0.5) => {
+      object.updateMatrixWorld(true);
+      return { object, groupOrder: 0, renderOrder: object.renderOrder, z, id: id++ };
+    };
+    clouds.mesh.name = 'clouds';
+    const cloudItem = real(clouds.mesh);
+    const coreItem = real(clouds.coreMesh);
+    return { clouds, item, real, cloudItem, coreItem, scene, camera, renderer };
   };
   const order = (items, sort) => items.slice().sort(sort).map((i) => i.object.name);
 
   it('below the layer: the clouds are drawn before everything at ground level (incl. aircraft glass)', () => {
-    const { clouds, item, cloudItem } = setup(300);
-    cloudItem.object.name = 'clouds';
+    const { clouds, item, cloudItem, coreItem } = setup(300);
     const items = [
       item('cityLights', [0, 0, 0], 4), // world-space batch at the origin
       item('canopy', [5, 300, 20], 2), // aircraft-attached, next to the camera
       item('roadTraffic', [0, 0, 0], 21),
       item('aiLightsHigh', [9000, 3200, 0], 20), // something far ABOVE the layer
+      coreItem,
       cloudItem,
     ];
-    expect(order(items, clouds.transparentSort)).toEqual(['aiLightsHigh', 'clouds', 'canopy', 'cityLights', 'roadTraffic']);
+    expect(order(items, clouds.transparentSort)).toEqual(['aiLightsHigh', 'clouds', 'env-cloud-cores', 'canopy', 'cityLights', 'roadTraffic']);
     clouds.dispose();
   });
 
   it('above the layer: ground-level transparents are behind the clouds, the aircraft in front', () => {
-    const { clouds, item, cloudItem } = setup(3200);
-    cloudItem.object.name = 'clouds';
+    const { clouds, item, cloudItem, coreItem } = setup(3200);
     const items = [
       item('cityLights', [0, 0, 0], 4),
       item('roadTraffic', [0, 0, 0], 21),
       item('canopy', [5, 3200, 20], 2),
-      item('flames', [0, 3195, 40], 6),
+      coreItem,
       cloudItem,
     ];
-    expect(order(items, clouds.transparentSort)).toEqual(['cityLights', 'roadTraffic', 'clouds', 'canopy', 'flames']);
+    expect(order(items, clouds.transparentSort)).toEqual(['cityLights', 'roadTraffic', 'clouds', 'env-cloud-cores', 'canopy']);
     clouds.dispose();
+  });
+
+  it('the cloud cores are a depth-only pass right after the clouds, shown with them', () => {
+    const { clouds } = setup(300);
+    const m = clouds.coreMesh.material;
+    expect(m.colorWrite).toBe(false);
+    expect(m.depthWrite).toBe(true);
+    expect(m.transparent).toBe(true);
+    expect(clouds.coreMesh.geometry).toBe(clouds.mesh.geometry);
+    expect(clouds.coreMesh.renderOrder).toBeGreaterThan(clouds.mesh.renderOrder);
+    expect(clouds.coreMesh.visible).toBe(true);
+    clouds.setCoverage(0, true);
+    clouds.update(1 / 60, new THREE.PerspectiveCamera(), new THREE.Vector3());
+    expect(clouds.coreMesh.visible).toBe(false);
+    clouds.dispose();
+  });
+
+  describe('real world-space batches of other systems (mesh at the origin)', async () => {
+    const { ParticlePool } = await import('../aircraft/particles.js');
+    const { LightBatch } = await import('../ambient/lights.js');
+    // the aircraft system's structure: ctx.aircraftVisual = { holder, effects: { group: [fx-smoke, fx-glow, …] } }
+    const aircraftAt = (x, y, z) => {
+      const holder = new THREE.Group();
+      holder.name = 'player-aircraft';
+      holder.position.set(x, y, z);
+      holder.updateMatrixWorld();
+      const group = new THREE.Group();
+      group.name = 'aircraft-effects';
+      const smoke = new ParticlePool({ max: 16, additive: false, name: 'fx-smoke' });
+      const glow = new ParticlePool({ max: 16, additive: true, name: 'fx-glow' });
+      group.add(smoke.mesh, glow.mesh);
+      return { visual: { holder, effects: { group } }, smoke, glow };
+    };
+
+    for (const camY of [300, 1849, 1851, 3200, 8500]) {
+      it(`chase camera at ${camY} m: the player's contrail/vapour and the AI lights are never behind the clouds`, () => {
+        // the aircraft 40 m in front of / 8 m below the chase camera
+        const ac = aircraftAt(-5000, camY - 8, -15040);
+        const { clouds, item, real, cloudItem, coreItem, scene } = setup(camY, { aircraftVisual: ac.visual, camX: -5000, camZ: -15000 });
+        scene.add(ac.visual.holder, ac.visual.effects.group);
+        const ai = new LightBatch({ env: null }, 8); // AI nav/landing lights: one batch, 0 .. 3.6 km
+        const items = [cloudItem, coreItem, real(ac.smoke.mesh, 0.1), real(ac.glow.mesh, 0.1), real(ai.points, 0.6), item('cityLights', [0, 0, 0], 4)];
+        const names = order(items, clouds.transparentSort);
+        const at = (n) => names.indexOf(n);
+        expect(at('fx-smoke'), `camY=${camY}: ${names}`).toBeGreaterThan(at('env-cloud-cores'));
+        expect(at('fx-glow'), `camY=${camY}: ${names}`).toBeGreaterThan(at('env-cloud-cores'));
+        expect(at('ambient-lights'), `camY=${camY}: ${names}`).toBeGreaterThan(at('env-cloud-cores'));
+        expect(at('env-cloud-cores')).toBe(at('clouds') + 1);
+        // ground-level batches: in front below the layer's mid-plane, behind it above
+        if (camY < 1850) expect(at('cityLights'), `camY=${camY}: ${names}`).toBeGreaterThan(at('clouds'));
+        else expect(at('cityLights'), `camY=${camY}: ${names}`).toBeLessThan(at('clouds'));
+        ai.dispose();
+        clouds.dispose();
+      });
+    }
+
+    it('tower camera on the ground, aircraft cruising above the layer: its contrail is behind the clouds', () => {
+      const ac = aircraftAt(2000, 8500, -6000);
+      const { clouds, real, cloudItem, coreItem, scene } = setup(40, { aircraftVisual: ac.visual, camX: 1900, camZ: 800 });
+      scene.add(ac.visual.holder, ac.visual.effects.group);
+      const names = order([real(ac.glow.mesh), cloudItem, coreItem, real(ac.smoke.mesh)], clouds.transparentSort);
+      expect(names).toEqual(['fx-smoke', 'fx-glow', 'clouds', 'env-cloud-cores']);
+      clouds.dispose();
+    });
+  });
+
+  it('owner hints: envCloudSide and envSortPoint override the matrixWorld test', () => {
+    for (const camY of [300, 3200]) {
+      const { clouds, item, cloudItem } = setup(camY);
+      const hinted = (name, side, point) => {
+        const it = item(name, [0, 0, 0], 3);
+        if (side) it.object.userData.envCloudSide = side;
+        if (point) it.object.userData.envSortPoint = { x: point[0], y: point[1], z: point[2] };
+        return it;
+      };
+      const items = [cloudItem, hinted('near', 'near'), hinted('sky', 'sky'), hinted('below', 'below'), hinted('above', 'above'), hinted('mixed', 'mixed'), hinted('pointHigh', null, [3000, 3000, 0])];
+      const names = order(items, clouds.transparentSort);
+      const behind = new Set(names.slice(0, names.indexOf('clouds')));
+      if (camY < 1850) expect(behind, `camY=${camY}`).toEqual(new Set(['sky', 'above', 'pointHigh']));
+      else expect(behind, `camY=${camY}`).toEqual(new Set(['sky', 'below']));
+      clouds.dispose();
+    }
+  });
+
+  it('uses the camera of the render (scene.onBeforeRender), not the one seen in update()', () => {
+    const { clouds, item, cloudItem, scene, renderer } = setup(300);
+    const high = new THREE.PerspectiveCamera();
+    high.position.set(0, 5000, 0);
+    high.updateMatrixWorld();
+    const items = () => [item('cityLights', [0, 0, 0], 4), cloudItem];
+    expect(order(items(), clouds.transparentSort)).toEqual(['clouds', 'cityLights']);
+    scene.onBeforeRender(renderer, scene, high, null); // the camera system moved the camera up
+    expect(order(items(), clouds.transparentSort)).toEqual(['cityLights', 'clouds']);
+    clouds.dispose();
+    expect(scene.onBeforeRender).toBe(THREE.Object3D.prototype.onBeforeRender); // restored
   });
 
   it('the stars and the moon (at infinity, matrixWorld at the origin) are ALWAYS behind the clouds', async () => {

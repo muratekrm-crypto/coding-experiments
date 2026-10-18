@@ -5,7 +5,7 @@
 //             skyColor, fogUniforms, setTimeOfDay(h, {immediate}), marineDensityAt(x,y,z),
 //             visibilityAt(x,y,z), … }  — assigned at the START of init so later systems can read it.
 import * as THREE from 'three';
-import { createFogStruct, installFogChunks, FOG_GLSL_API } from './fogShader.js';
+import { createFogStruct, installFogChunks, FOG_GLSL_API, hazeForLevel } from './fogShader.js';
 import { computePalette, NIGHT } from './palette.js';
 import { createEnvNoise } from './noise.js';
 import { createSky } from './sky.js';
@@ -290,8 +290,9 @@ export async function init(ctx) {
   // ---------------------------------------------------------------- settings
   function fogHaze(level) {
     // a damp marine day is a little hazier overall
-    struct.hazeMie = 6.5e-6 + 6e-6 * Math.min(1, Math.max(0, level));
-    struct.hazeRayleigh = 1;
+    const hz = hazeForLevel(level);
+    struct.hazeMie = hz.mie;
+    struct.hazeRayleigh = hz.rayleigh;
   }
   fogHaze(settings.fog);
   fog.setLevel(settings.fog, { immediate: true });
@@ -361,6 +362,7 @@ export async function init(ctx) {
     exposure = manual || frames < 3 ? target : exposure + (target - exposure) * (1 - Math.exp(-rdt * 3));
     renderer.toneMappingExposure = exposure;
     env.exposure = exposure;
+    struct.exposure = exposure; // (the fog's warm limiter judges on-screen brightness)
 
     const wind = windVector();
     fog.update(dt, wind, rdt); // manual mode: terrain sampling + field are synchronous (deterministic captures)

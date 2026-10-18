@@ -18,6 +18,8 @@ const smooth = (e0, e1, x) => {
 };
 const CELL = 2000;
 const MAX_PUFFS = 7000;
+/** Squared quad radius of the dense puff core written by the cloud-core depth pass. */
+const CORE_R2 = 0.33;
 const RADIUS_BY_QUALITY = { low: 16000, medium: 22000, high: 28000 };
 export const CLOUD_BASE = 1200;
 export const CLOUD_TOP = 2500;
@@ -522,34 +524,115 @@ export function createClouds(ctx, shared) {
   mesh.renderOrder = -5;
   scene.add(mesh);
 
+  // Cloud CORES: a depth-only pass of the dense middle of every puff (same instances, same placement,
+  // the flat-base cut, no noise, no lighting: cheap), drawn right AFTER the clouds. Every transparent
+  // object drawn after the clouds is then depth-tested against them: whatever lies behind a dense
+  // cloud is hidden even when one batch spans both sides of the layer (AI lights from the runway up
+  // to 3.6 km) or an object was put on the wrong side. (Only its soft edges are not attenuated.)
+  const coreMaterial = new THREE.ShaderMaterial({
+    name: 'env-cloud-cores',
+    uniforms: { uWind: uniforms.uWind, uCoverage: uniforms.uCoverage, uFar: uniforms.uFar },
+    defines: { ENV_CLOUD_CORES: '' },
+    transparent: true,
+    colorWrite: false,
+    depthWrite: true,
+    vertexShader: material.vertexShader,
+    fragmentShader: /* glsl */ `
+      #include <common>
+      #include <logdepthbuf_pars_fragment>
+      varying vec2 vUv;
+      varying float vAlpha;
+      varying vec3 vWorld;
+      varying vec4 vCentre;
+      varying float vBase;
+      void main() {
+        // the dense middle of a fully grown, opaque-enough puff only
+        if (dot(vUv, vUv) > ${CORE_R2.toFixed(3)} || vAlpha < 0.6) discard;
+        // flat base: the part of the view ray inside the puff must reach above the cloud's base
+        vec3 V0 = normalize(vWorld - cameraPosition);
+        vec3 oc = cameraPosition - vCentre.xyz;
+        float ob = dot(oc, V0);
+        float rS = vCentre.w * 0.9;
+        float sq = sqrt(max(ob * ob - dot(oc, oc) + rS * rS, 0.0));
+        float yHi = max(cameraPosition.y + V0.y * max(-ob - sq, 0.0), cameraPosition.y + V0.y * max(-ob + sq, 0.0));
+        if ((yHi - vBase) / vCentre.w < 0.12) discard;
+        #include <logdepthbuf_fragment>
+        gl_FragColor = vec4(0.0);
+      }`,
+  });
+  const coreMesh = new THREE.Mesh(geo, coreMaterial);
+  coreMesh.name = 'env-cloud-cores';
+  coreMesh.frustumCulled = false;
+  coreMesh.renderOrder = mesh.renderOrder + 0.5;
+  scene.add(coreMesh);
+
   // Transparent sort. three orders transparent objects by renderOrder, then by depth — neither works
   // for ONE object spanning kilometres of sky: a fixed order draws the clouds over the aircraft's
-  // canopy / lights / flames when above the layer, or ground lights, wakes and shadows over the
+  // canopy / lights / contrail when above the layer, or ground lights, wakes and shadows over the
   // clouds. So env installs three's default order with one extra primary key: the SIDE of the cloud
-  // layer an object is on — behind (0: farther than NEAR_M and across the layer's mid-plane from the
-  // camera), the clouds (1), in front (2: everything else). Below the layer (most of the time) nearly
-  // everything is "in front", so other systems' relative order is unchanged.
-  // Objects drawn "at infinity" (env's stars and moon: placed at cameraPosition + dir * R in their
-  // vertex shaders, so their matrixWorld sits at the origin) carry `userData.envSky = true` and are
-  // ALWAYS behind the clouds, from below, inside and above the layer.
+  // layer an object is on — behind (drawn first: farther than NEAR_M and across the layer's mid-plane
+  // from the camera), the clouds, their cores (depth only), in front (everything else, depth-tested
+  // against the cores). Below the layer (most of the time) nearly everything is "in front", so other
+  // systems' relative order is unchanged.
+  //
+  // SORT HINTS other systems may put on their transparent objects (object.userData):
+  //   envCloudSide  'near'  always in front of the clouds (camera-attached things, the player's effects)
+  //                 'sky'   at infinity, always behind them (env's stars and moon; also `envSky: true`)
+  //                 'below' / 'above'  entirely below / above the layer (1200–2500 m)
+  //                 'mixed' spans the layer (one batch of lights from the ground up to 4 km): drawn
+  //                         after the clouds, hidden behind their dense cores by the depth test
+  //   envSortPoint  {x, y, z} representative WORLD point for the side test — for world-space batches
+  //                 whose mesh sits at the origin (its matrixWorld says nothing about where they are)
+  // Without hints an object is placed by its matrixWorld translation, except the player aircraft's
+  // world-space effect pools (contrails, vapour, smoke: ctx.aircraftVisual.effects.group), which live
+  // around the aircraft (ctx.aircraftVisual.holder), and the few batches listed in KNOWN_SIDES.
   const NEAR_M = 600;
   const MID = (CLOUD_BASE + CLOUD_TOP) / 2;
-  const sideOf = (item) => {
-    const o = item.object;
-    if (o === mesh) return 1;
-    if (o.userData?.envSky === true) return 0;
-    const e = o.matrixWorld.elements;
-    const dx = e[12] - cam.x;
-    const dy = e[13] - cam.y;
-    const dz = e[14] - cam.z;
-    if (dx * dx + dy * dy + dz * dz < NEAR_M * NEAR_M) return 2;
-    return (e[13] < MID) === (cam.y < MID) ? 2 : 0;
+  const SIDE = { behind: 0, clouds: 1, cores: 1.5, front: 2 };
+  /** World-space batches of other systems whose extent env knows (until their owners tag them). */
+  const KNOWN_SIDES = { 'ambient-lights': 'mixed' };
+  const sortCam = new THREE.Vector3(); // camera of the current render (scene.onBeforeRender), else of update()
+  let fxGroup = null; // ctx.aircraftVisual.effects.group (refreshed every update)
+  let fxHolder = null;
+  const sideOf = (o) => {
+    if (o === mesh) return SIDE.clouds;
+    if (o === coreMesh) return SIDE.cores;
+    const ud = o.userData;
+    const hint = ud.envCloudSide ?? (ud.envSky === true ? 'sky' : KNOWN_SIDES[o.name]);
+    const camBelow = sortCam.y < MID;
+    if (hint !== undefined) {
+      if (hint === 'near' || hint === 'mixed') return SIDE.front;
+      if (hint === 'sky') return SIDE.behind;
+      if (hint === 'below') return camBelow ? SIDE.front : SIDE.behind;
+      if (hint === 'above') return camBelow ? SIDE.behind : SIDE.front;
+    }
+    let x;
+    let y;
+    let z;
+    const sp = ud.envSortPoint;
+    if (sp) {
+      x = sp.x;
+      y = sp.y;
+      z = sp.z;
+    } else {
+      const p = o.parent;
+      const fx = fxGroup !== null && fxHolder !== null && (p === fxGroup || (p !== null && p.parent === fxGroup));
+      const e = (fx ? fxHolder : o).matrixWorld.elements;
+      x = e[12];
+      y = e[13];
+      z = e[14];
+    }
+    const dx = x - sortCam.x;
+    const dy = y - sortCam.y;
+    const dz = z - sortCam.z;
+    if (dx * dx + dy * dy + dz * dz < NEAR_M * NEAR_M) return SIDE.front;
+    return (y < MID) === camBelow ? SIDE.front : SIDE.behind;
   };
   function transparentSort(a, b) {
     if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
     if (mesh.visible && mesh.parent) {
-      const sa = sideOf(a);
-      const sb = sideOf(b);
+      const sa = sideOf(a.object);
+      const sb = sideOf(b.object);
       if (sa !== sb) return sa - sb;
     }
     if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
@@ -557,6 +640,13 @@ export function createClouds(ctx, shared) {
     return a.id - b.id;
   }
   ctx.renderer?.setTransparentSort?.(transparentSort);
+  // the camera of THIS render (the camera system moves it after env's update)
+  const prevSceneBefore = scene.onBeforeRender;
+  const sceneBefore = function (renderer, s, camera, target) {
+    if (camera?.matrixWorld) sortCam.setFromMatrixPosition(camera.matrixWorld);
+    prevSceneBefore?.call(this, renderer, s, camera, target);
+  };
+  scene.onBeforeRender = sceneBefore;
 
   // CPU copies (unsorted) + scratch for sorting
   const src = {
@@ -672,6 +762,8 @@ export function createClouds(ctx, shared) {
 
   return {
     mesh,
+    /** Depth-only pass of the dense puff cores, drawn right after `mesh` (see coreMaterial). */
+    coreMesh,
     /** The renderer's transparent sort installed by the cloud layer (exposed for tests). */
     transparentSort,
     /** Cloud-shadow map (R8 in an RG texture: coverage of the visible puffs) over `shadowRect` (minX, minZ, 1/size, 1/size) in air-mass coords. */
@@ -707,6 +799,10 @@ export function createClouds(ctx, shared) {
     /** dt: sim time (wind drift; 0 while paused), rdt: real frame time (coverage ramp, also in menus). */
     update(dt, camera, windVel, rdt = dt) {
       camera.getWorldPosition(cam);
+      sortCam.copy(cam); // (refined by scene.onBeforeRender with the camera actually rendered)
+      const av = ctx.aircraftVisual;
+      fxGroup = av?.effects?.group ?? null;
+      fxHolder = av?.holder ?? null;
       // wind drift (clouds move ~1.5x the surface wind)
       wind.x += windVel.x * 1.5 * dt;
       wind.z += windVel.z * 1.5 * dt;
@@ -731,15 +827,19 @@ export function createClouds(ctx, shared) {
       if (!busy) stepShadowJob(JOB_BUDGET_MS);
       mesh.visible = coverage > 0.001 && count > 0;
       mesh.renderOrder = cam.y < (CLOUD_BASE + CLOUD_TOP) / 2 ? -5 : 25;
+      coreMesh.visible = mesh.visible;
+      coreMesh.renderOrder = mesh.renderOrder + 0.5;
       if (mesh.visible && !busy && cam.distanceToSquared(lastSort) > 40 * 40) sortAndUpload();
       insideFactor = mesh.visible ? insideCloud() : 0;
     },
     dispose() {
       ctx.renderer?.setTransparentSort?.(null);
-      scene.remove(mesh);
+      if (scene.onBeforeRender === sceneBefore) scene.onBeforeRender = prevSceneBefore;
+      scene.remove(mesh, coreMesh);
       geo.dispose();
       quad.dispose();
       material.dispose();
+      coreMaterial.dispose();
       shadowTexture.dispose();
     },
   };

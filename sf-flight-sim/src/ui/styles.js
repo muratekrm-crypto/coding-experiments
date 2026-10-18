@@ -379,7 +379,8 @@ export const CSS = /* css */ `
 .sfui-crash .ci svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .sfui-crash h2 { font-size: 28px; letter-spacing: 0.22em; color: #ff8a7a; }
 .sfui-crash .reason { margin: 8px 0 16px; font-size: 17px; font-weight: 650; }
-.sfui-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
+/* equal columns, except that a long value ('−11810 fpm') widens its own column instead of wrapping */
+.sfui-stats { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 8px; margin-bottom: 18px; }
 .sfui-stat { padding: 10px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--edge); }
 .sfui-stat .k { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .sfui-stat .v { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -484,6 +485,17 @@ export const CSS = /* css */ `
   .sfui-ac .nm { font-size: 13.5px; }
   .sfui-stat { padding: 9px 4px; }
   .sfui-stat .k { font-size: 10px; letter-spacing: 0.06em; }
+}
+/* below the 360 px target (small Androids, split screen): the menu header + body still fit */
+@media (max-width: 359px) {
+  .sfui-overlay { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .sfui-menu-head { gap: 10px; padding: 12px 12px 8px; }
+  .sfui-logo { width: 32px; height: 32px; border-radius: 10px; }
+  .sfui-logo svg { width: 22px; height: 22px; }
+  .sfui-brand h1 { font-size: 15px; letter-spacing: 0.04em; }
+  .sfui-menu-body { padding: 12px 10px 14px; }
+  .sfui-tabs { padding: 0 4px; }
+  .sfui-tab { padding: 10px 8px 12px; }
 }
 /* short desktop windows (laptops with browser chrome, 960×540): FLY moves into the always-visible
    footer row and the flight tab gets denser so the conditions + first-flight card stay in view */

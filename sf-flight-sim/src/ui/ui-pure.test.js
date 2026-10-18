@@ -10,6 +10,7 @@ import { helpGroups, keyLabel, FALLBACK_FLIGHT_BINDINGS } from './screens.js';
 import { createI18n } from './i18n.js';
 import { worldToBody, fpvAngles, trackOf, createHudData, stallSpeedKt } from './hud-data.js';
 import { stickCurve } from './touch.js';
+import { toastPriority, evictionIndex, fitToasts } from './toasts.js';
 import { fogKey, cloudKey, todKey } from './menu.js';
 import { KT, FT } from '../core/geo.js';
 
@@ -448,6 +449,57 @@ describe('HUD data', () => {
     const s = { position: new THREE.Vector3(0, 300, 0), velocity: new THREE.Vector3(0, -3.9, -74), quaternion: new THREE.Quaternion(), ias: 74, flapsAngle: 30, flapsDetent: 4, flaps: 0.75, gearPosition: 1 };
     const d = hd.update(s, b737, 'imperial', 1 / 60);
     expect(d.vStallKt * 1.15).toBeLessThan(b737.vSpeeds.vref);
+  });
+});
+
+describe('toast stack policy', () => {
+  it('priorities: stall > mission instruction > ring / touchdown / warnings > routine', () => {
+    expect(toastPriority('stall', 'bad')).toBe(3);
+    expect(toastPriority('mission', 'accent')).toBe(2);
+    expect(toastPriority('mission', 'warn')).toBe(2); // go-around stays a mission instruction
+    expect(toastPriority('ring', 'good')).toBe(1);
+    expect(toastPriority('touchdown', '')).toBe(1);
+    expect(toastPriority(undefined, 'warn')).toBe(1);
+    for (const k of ['gear', 'flaps', 'time', 'hud', 'map', undefined]) expect(toastPriority(k, ''), String(k)).toBe(0);
+  });
+
+  it('the oldest of the least important toasts makes way', () => {
+    expect(evictionIndex([])).toBe(-1);
+    expect(evictionIndex([{ prio: 2 }, { prio: 0 }, { prio: 0 }])).toBe(1);
+    expect(evictionIndex([{ prio: 2 }, { prio: 1 }, { prio: 3 }])).toBe(1);
+    expect(evictionIndex([{ prio: 0 }, { prio: 2 }])).toBe(0);
+  });
+
+  it('QA: a landing mission start toast survives flaps + gear pressed a second later (two-row phone column)', () => {
+    const mission = { prio: toastPriority('mission', 'accent'), h: 31 };
+    const flaps = { prio: toastPriority('flaps', ''), h: 31 };
+    const gear = { prio: toastPriority('gear', ''), h: 31 };
+    // two rows: the flap toast (older routine one) goes, the instruction stays
+    expect(fitToasts([mission, flaps, gear], 2)).toEqual([0, 2]);
+    // a two-line instruction in a 78 px column (360x640 chase beside the map) leaves no room for more
+    expect(fitToasts([{ ...mission, h: 49 }, flaps], 2, 78)).toEqual([0]);
+    // a stall outranks the instruction
+    expect(fitToasts([{ ...mission, h: 49 }, { prio: toastPriority('stall', 'bad'), h: 49 }], 2, 78)).toEqual([1]);
+    // plenty of room: everything stays; the height cap never removes the last toast
+    expect(fitToasts([mission, flaps, gear], 3, 200)).toEqual([0, 1, 2]);
+    expect(fitToasts([{ prio: 0, h: 80 }], 3, 40)).toEqual([0]);
+  });
+
+  it('the layout gives the toast column a height that matches its rows', () => {
+    for (const [W, H, cockpit, touch] of [
+      [360, 640, false, true],
+      [360, 640, true, true],
+      [390, 844, false, true],
+      [844, 390, false, true],
+      [960, 540, false, false],
+      [1280, 720, true, false],
+    ]) {
+      const st = computeHudLayout({ width: W, height: H, cockpit, touch }).stack;
+      expect(st.toastSpace - st.toastSpaceWithPill, `${W}x${H}`).toBe(50);
+      expect(st.toastSpaceWithPill, `${W}x${H}`).toBeGreaterThanOrEqual(30);
+      // the rows the layout promises are (single-line, 30 px + 6 px gap) inside that height
+      expect(st.toastsWithPill * 36 - 6, `${W}x${H}`).toBeLessThanOrEqual(st.toastSpaceWithPill + 6);
+    }
   });
 });
 

@@ -31,6 +31,12 @@
 // read keep the stale class, Maglev finds "insufficient type feedback" for the load and deoptimizes
 // the reader on every compile (the ambient update ran unoptimized this way: ~75 B/frame). Take the
 // handles (typed arrays, uniform objects, attributes) once at init and write through them.
+//
+// Rarely called code (the road allocator, every few seconds) is not reliably optimized: after a
+// deopt it ran unoptimized for several calls (~600 B/frame here at dawn). Keep such a function to
+// small integers and do the float work in helpers it calls many times per call (trafficAlloc.js).
+// Math.round returns -0 for [-0.5, 0): feeding integer arithmetic (`360 * Math.round(x)`), it
+// deoptimizes the optimized code ("minus zero", "not int32") — truncate with `| 0` first.
 import { chromium } from 'playwright';
 
 const args = process.argv.slice(2);

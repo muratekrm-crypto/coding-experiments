@@ -710,7 +710,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
         const rz = pl.z - rw.z;
         const along = rx * rw.dx + rz * rw.dz;
         const lat = -rx * rw.dz + rz * rw.dx;
-        const alat = lat < 0 ? -lat : lat;
+        const alat = Math.abs(lat);
         const pr = pl.radius > 0 ? pl.radius : 20;
         if (alat < rw.width / 2 + ZONE_LAT + pr && along > rw.displaced - ZONE_BEFORE && along < at.zoneEnd + 20 + pr) return true;
         // … or on a runway it rolls through

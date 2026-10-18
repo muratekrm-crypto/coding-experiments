@@ -740,11 +740,13 @@ export function sampleTemplateAt(tpl, out) {
   out.x = d[a] + (d[b] - d[a]) * f;
   out.y = d[a + 1] + (d[b + 1] - d[a + 1]) * f;
   out.z = d[a + 2] + (d[b + 2] - d[a + 2]) * f;
-  // heading: interpolate the shortest way round, result in [0, 360)
+  // heading: interpolate the shortest way round, result in [0, 360). The whole turns are made
+  // int32 (`| 0`): Math.round returns -0 for inputs in [-0.5, 0), and a `360 * -0` optimized for
+  // small integers deoptimizes this hot function ("minus zero") the first time a heading turns left
   let dh = d[b + 3] - d[a + 3];
-  dh -= 360 * Math.round(dh / 360);
+  dh -= 360 * (Math.round(dh / 360) | 0);
   let hdg = d[a + 3] + dh * f;
-  hdg -= 360 * Math.floor(hdg / 360);
+  hdg -= 360 * (Math.floor(hdg / 360) | 0);
   out.hdg = hdg;
   out.pitch = d[a + 4] + (d[b + 4] - d[a + 4]) * f;
   out.roll = d[a + 5] + (d[b + 5] - d[a + 5]) * f;

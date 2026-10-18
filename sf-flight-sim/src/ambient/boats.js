@@ -265,7 +265,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       const h = past.hdg * D2R;
       const dx = Math.sin(h);
       const dz = -Math.cos(h);
-      const v = past.speed < 0 ? -past.speed : past.speed;
+      const v = Math.abs(past.speed);
       // Kelvin wedge: half-angle ≈ 19.5° (tan ≈ 0.35) of the distance run since that moment
       W.x = past.x - dx * L * 0.48;
       W.z = past.z - dz * L * 0.48;

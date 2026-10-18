@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { computePalette, nightFactorFor, exposureFor, fogTimeScale, twilightFor } from './palette.js';
+import { computePalette, nightFactorFor, exposureFor, fogTimeScale, twilightFor, NIGHT } from './palette.js';
 import { transmittance, transmittanceAt, skyRadiance, ATMOSPHERE } from './atmosphere.js';
+import { FOG_WARM_LIMIT, hazeForLevel } from './fogShader.js';
 
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const sat = (c) => (Math.max(...c) - Math.min(...c)) / Math.max(1e-9, Math.max(...c));
@@ -182,6 +183,92 @@ describe('palette', () => {
           const q = hsv(d);
           expect(isBrown(d), `t=${h} ${k}: rgb ${d.map((x) => Math.round(x * 255))} h${q.h.toFixed(0)} s${q.s.toFixed(2)} v${q.v.toFixed(2)}`).toBe(false);
         }
+      }
+    });
+
+    // fogShader.js envFogApply along a GRAZING ray over an opaque Karl blanket seen from above (camera
+    // at hc, fog top at ft, hit at horizontal distance d): fog top (+ sun glow + forward-scattered low
+    // sky) seen through the altitude haze, + the haze in-scatter of the sky-view LUT, + the warm limiter
+    const lutAt = (p, dir, alt) => {
+      const I = ATMOSPHERE.sunIrradiance;
+      const c = p.sunElevation > -12 ? skyRadiance(dir, p.sunDir, alt, [I, I, I]).slice() : [0, 0, 0];
+      const el = Math.asin(Math.min(1, Math.max(0, dir.y)));
+      const hzw = 1 - el / (Math.PI / 2);
+      for (let i = 0; i < 3; i++) {
+        const night = NIGHT.skyZenith[i] + (NIGHT.skyHorizon[i] - NIGHT.skyZenith[i]) * hzw ** 3 + NIGHT.cityGlow[i] * Math.exp(-el * 9);
+        c[i] += p.nightFactor * night + p.twilight * (NIGHT.twilightZenith[i] + (NIGHT.twilightHorizon[i] - NIGHT.twilightZenith[i]) * hzw * hzw);
+      }
+      return c;
+    };
+    const smoothstep = (a, b, x) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+    const expInt = (y0, y1, d, H) => {
+      const e0 = Math.exp(-Math.max(y0, -60) / H);
+      if (Math.abs(y1 - y0) < 1) return d * e0;
+      return (d * H * (e0 - Math.exp(-Math.max(y1, -60) / H))) / (y1 - y0);
+    };
+    const grazing = (h, azOffset, d, { hc = 700, ft = 200, level = 0.85, limiter = true } = {}) => {
+      const p = computePalette(h, { altitude: 60 });
+      const az = Math.atan2(p.sunDir.x, -p.sunDir.z) + azOffset;
+      const dep = Math.atan2(hc - ft, d);
+      const rd = { x: Math.sin(az) * Math.cos(dep), y: -Math.sin(dep), z: -Math.cos(az) * Math.cos(dep) };
+      const alt = Math.round(hc / 200) * 200; // the LUT follows the camera in 200 m steps
+      // fog top where the ray enters (flat top): colTop + forward glow + forward-scattered low sky
+      const k = p.key.dir;
+      const kn = Math.hypot(k.x, Math.max(k.y, 0.02), k.z);
+      const glow = Math.max((rd.x * k.x + rd.y * Math.max(k.y, 0.02) + rd.z * k.z) / kn, 0) ** 8;
+      let top = p.fog.colTop.map((v, i) => v + p.fog.sunGlow[i] * glow);
+      if (p.fog.topSky > 0) {
+        const graze = 1 - smoothstep(0.08, 0.7, -rd.y);
+        const n = Math.hypot(rd.x, 0.05, rd.z);
+        const f = lutAt(p, { x: rd.x / n, y: 0.05 / n, z: rd.z / n }, alt).map((v) => v * p.fog.topSky * graze);
+        if (f[0] > f[2]) f[1] = Math.max(f[1], f[2] + 0.5 * (f[0] - f[2]));
+        const L = lum(f);
+        top = top.map((v, i) => v + L + (f[i] - L) * p.fog.topSkySat);
+      }
+      // altitude haze between the camera and the fog top
+      const len = Math.hypot(d, hc - ft);
+      const hz = hazeForLevel(level);
+      const Th = ATMOSPHERE.rayleighScattering.map((b) => Math.exp(-(b * hz.rayleigh * expInt(hc, ft, len, ATMOSPHERE.rayleighScaleHeight) + hz.mie * expInt(hc, ft, len, ATMOSPHERE.mieScaleHeight))));
+      const sky = lutAt(p, { x: rd.x, y: 0, z: rd.z }, alt); // (below the horizon the LUT clamps to it)
+      let c = top.map((v, i) => v * Th[i] + sky[i] * (1 - Th[i]));
+      if (limiter) {
+        const W = FOG_WARM_LIMIT;
+        const Y = lum(c);
+        const warm = smoothstep(0, W.warmRange, (c[0] - c[2]) / Math.max(Y, 1e-6));
+        const kw = warm * (1 - smoothstep(W.lo, W.hi, Y * p.exposure)) * W.cap;
+        const cl = lum(W.cool);
+        c = c.map((v, i) => v + ((W.cool[i] * Y) / cl - v) * kw);
+      }
+      return display(c, p.exposure);
+    };
+    const fmt = (d) => {
+      const q = hsv(d);
+      return `rgb ${d.map((x) => Math.round(x * 255))} h${q.h.toFixed(0)} s${q.s.toFixed(2)} v${q.v.toFixed(2)}`;
+    };
+
+    it('the far blanket along 10-25 km grazing rays (top + forward sky + haze in-scatter) is never brown at dusk / dawn', () => {
+      for (const h of [18.95, 19.0, 19.05, 19.1, 6.95, 7.0, 7.05, 7.1]) {
+        for (const azOff of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+          for (const d of [10000, 15000, 20000, 25000]) {
+            const c = grazing(h, azOff, d);
+            expect(isBrown(c), `t=${h} az+${((azOff * 180) / Math.PI).toFixed(0)} ${d / 1000} km: ${fmt(c)}`).toBe(false);
+          }
+        }
+      }
+    });
+
+    it('(control) the same rays without the shader limiter reproduce the QA brown band; bright golden fog keeps its peach', () => {
+      let brown = 0;
+      for (const h of [19.05, 7.0]) for (const d of [10000, 15000, 20000, 25000]) if (isBrown(grazing(h, 0, d, { limiter: false }))) brown++;
+      expect(brown).toBeGreaterThanOrEqual(5);
+      // golden hour, toward the sun: luminous peach survives the limiter
+      for (const d of [10000, 20000]) {
+        const q = hsv(grazing(18.75, 0, d));
+        expect(q.s, `18:45 ${d / 1000} km`).toBeGreaterThan(0.18);
+        expect(q.v).toBeGreaterThan(0.8);
       }
     });
 
