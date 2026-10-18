@@ -22,8 +22,8 @@ const encSlope = (v) => Math.max(0, Math.min(255, Math.round((0.5 + 0.5 * Math.m
  *   R brightness (0.5 = the tile mean: roofs lighter or darker, yards / paving / tree crowns),
  *   G per-roof tone 0..1 (0.5 off roofs) · B, A = d(height)/dx, d(height)/dy per texel (encoded like
  *   the canopy: 0.5 + 0.5 * slope / 0.35), height in units of URBAN_ROOF_M.
- * Houses sit on a jittered ~15 m lot lattice in rows (a few empty / paved lots), each a rotated
- * rectangle with a ridge along its long side; trees fill some yards.
+ * Lots of ~16 x 24 m in back-to-back rows: a house toward the front of each (pitched or flat roof of
+ * a random material), a yard with trees behind it, a few paved or open lots.
  */
 export function jobUrbanTexture(size = 512) {
   const N = size * size;
@@ -33,14 +33,6 @@ export function jobUrbanTexture(size = 512) {
   const SX = new Float32Array(N); // analytic slopes (height units per texel): roof planes, crowns —
   const SY = new Float32Array(N); // no finite differences, so no bright / dark rim around every house
   const tone = new Float32Array(N).fill(0.5);
-  // ground: yards / paving, a little mottled
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const i = y * size + x;
-      const n = hash2(x >> 3, y >> 3, 5) * 0.5 + hash2(x >> 1, y >> 1, 6) * 0.5;
-      B[i] = 0.4 + 0.08 * (n - 0.5);
-    }
-  }
   const put = (px, py, v, h, tn, sx = 0, sy = 0) => {
     const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
     if (h >= H[i]) {
@@ -51,26 +43,33 @@ export function jobUrbanTexture(size = 512) {
       if (tn >= 0) tone[i] = tn;
     }
   };
-  const lots = Math.round(URBAN_TILE_M / 15); // ~15 m lots
-  const cell = size / lots;
-  for (let cj = 0; cj < lots; cj++) {
-    for (let ci = 0; ci < lots; ci++) {
-      const k = cj * lots + ci;
+  // lots: ~16 m frontage x ~24 m depth, in rows (a house toward the front of each, a yard behind it)
+  const nx = Math.round(URBAN_TILE_M / 16);
+  const ny = Math.round(URBAN_TILE_M / 24);
+  const lw = size / nx;
+  const ld = size / ny;
+  for (let cj = 0; cj < ny; cj++) {
+    for (let ci = 0; ci < nx; ci++) {
+      const k = cj * nx + ci;
       const r = hash2(k, 1, 31);
-      const cx = (ci + 0.5 + 0.18 * (hash2(k, 2, 31) - 0.5)) * cell;
-      const cy = (cj + 0.5 + 0.18 * (hash2(k, 3, 31) - 0.5)) * cell;
-      if (r < 0.12) {
-        // paved lot / driveway: a lighter rectangle at ground level
-        const w = (4 + 6 * hash2(k, 4, 31)) * tpm;
-        const d = (5 + 7 * hash2(k, 5, 31)) * tpm;
-        for (let dy = -d / 2; dy < d / 2; dy++) for (let dx = -w / 2; dx < w / 2; dx++) put(Math.floor(cx + dx), Math.floor(cy + dy), 0.5, 0.001, -1);
+      const x0 = ci * lw;
+      const y0 = cj * ld;
+      const front = cj & 1 ? 1 : -1; // rows face alternately up / down (back to back)
+      // yard: lawn darker, gravel / paving lighter, per lot
+      const yard = 0.4 + 0.12 * (hash2(k, 20, 31) - 0.5);
+      for (let y = Math.floor(y0); y < Math.floor(y0 + ld); y++) for (let x = Math.floor(x0); x < Math.floor(x0 + lw); x++) put(x, y, yard, 0, -1);
+      if (r < 0.1) {
+        // paved lot (parking, court): lighter, flat
+        for (let y = Math.floor(y0 + 2 * tpm); y < Math.floor(y0 + ld - 2 * tpm); y++) for (let x = Math.floor(x0 + 1.5 * tpm); x < Math.floor(x0 + lw - 1.5 * tpm); x++) put(x, y, 0.52, 0.001, -1);
         continue;
       }
-      if (r < 0.2) continue; // open yard
-      // house: rotated rectangle, ridge along the long side
-      const w = (7 + 5 * hash2(k, 6, 31)) * tpm; // across the ridge
-      const d = (9 + 7 * hash2(k, 7, 31)) * tpm; // along the ridge
-      const rot = (hash2(k, 8, 31) < 0.3 ? Math.PI / 2 : 0) + 0.12 * (hash2(k, 9, 31) - 0.5);
+      if (r < 0.16) continue; // open yard
+      const w = (8 + 5 * hash2(k, 6, 31)) * tpm; // along the frontage
+      const d = (9 + 6 * hash2(k, 7, 31)) * tpm; // depth
+      const cx = x0 + lw / 2 + (lw - w) * 0.35 * (hash2(k, 2, 31) - 0.5);
+      const cy = y0 + ld / 2 + front * (ld / 2 - d / 2 - (3 + 3 * hash2(k, 3, 31)) * tpm);
+      const ridgeAlongX = hash2(k, 8, 31) < 0.6;
+      const rot = 0.08 * (hash2(k, 9, 31) - 0.5);
       const c = Math.cos(rot);
       const s = Math.sin(rot);
       const m = hash2(k, 10, 31);
@@ -85,25 +84,28 @@ export function jobUrbanTexture(size = 512) {
           const py = Math.floor(cy) + dy;
           const ox = px + 0.5 - cx;
           const oy = py + 0.5 - cy;
-          const u = ox * c + oy * s; // across the ridge
-          const a = -ox * s + oy * c; // along the ridge
-          if (Math.abs(u) > w / 2 || Math.abs(a) > d / 2) continue;
+          const ux = ox * c + oy * s; // house axes
+          const uy = -ox * s + oy * c;
+          if (Math.abs(ux) > w / 2 || Math.abs(uy) > d / 2) continue;
           if (flat) {
             put(px, py, v, 0.55, tn);
             continue;
           }
-          // pitched: height falls off across the ridge; slope = -sign(u) * 0.65 / (w / 2) along u
-          const g = (-Math.sign(u) * 0.65) / (w / 2);
-          put(px, py, v, 0.35 + 0.65 * (1 - Math.abs(u) / (w / 2)), tn, g * c, g * s);
+          // pitched: height falls off across the ridge (gradient -sign * 0.65 / half-width)
+          const across = ridgeAlongX ? uy : ux;
+          const half = (ridgeAlongX ? d : w) / 2;
+          const g = (-Math.sign(across) * 0.65) / half;
+          const gx = ridgeAlongX ? -s * g : c * g;
+          const gy = ridgeAlongX ? c * g : s * g;
+          put(px, py, v, 0.35 + 0.65 * (1 - Math.abs(across) / half), tn, gx, gy);
         }
       }
-      // a yard tree next to some houses
-      if (hash2(k, 16, 31) < 0.45) {
-        const ang = hash2(k, 17, 31) * 6.2832;
-        const dist = (0.5 * Math.max(w, d) / tpm + 2.5) * tpm;
-        const tx = cx + Math.cos(ang) * dist;
-        const ty = cy + Math.sin(ang) * dist;
-        const tr = (2 + 2.5 * hash2(k, 18, 31)) * tpm;
+      // yard trees behind some houses
+      const trees = hash2(k, 16, 31) < 0.55 ? 1 + (hash2(k, 21, 31) < 0.35 ? 1 : 0) : 0;
+      for (let tI = 0; tI < trees; tI++) {
+        const tx = x0 + lw * (0.2 + 0.6 * hash2(k, 17 + tI * 7, 31));
+        const ty = y0 + ld / 2 - front * ld * (0.22 + 0.18 * hash2(k, 18 + tI * 7, 31));
+        const tr = (2 + 2.5 * hash2(k, 19 + tI * 7, 31)) * tpm;
         const TR = Math.ceil(tr);
         for (let dy = -TR; dy <= TR; dy++) {
           for (let dx = -TR; dx <= TR; dx++) {
@@ -112,10 +114,17 @@ export function jobUrbanTexture(size = 512) {
             const q = (ox * ox + oy * oy) / (tr * tr);
             if (q >= 1) continue;
             // dome 0.3 + 0.5 (1 - q): gradient -q' * 0.5
-            put(Math.floor(tx) + dx, Math.floor(ty) + dy, 0.2 + 0.08 * hash2(dx, dy, 19), 0.3 + 0.5 * (1 - q), -1, (-ox / (tr * tr)), (-oy / (tr * tr)));
+            put(Math.floor(tx) + dx, Math.floor(ty) + dy, 0.2 + 0.08 * hash2(dx, dy, 19), 0.3 + 0.5 * (1 - q), -1, -ox / (tr * tr), -oy / (tr * tr));
           }
         }
       }
+    }
+  }
+  // a little mottling on everything (gravel, grass, roof wear)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      B[i] += 0.05 * (hash2(x >> 2, y >> 2, 5) - 0.5) + 0.03 * (hash2(x, y, 6) - 0.5);
     }
   }
   // normalise: the tile's mean brightness maps to 0.5 (the shader's modulation is mean-preserving)
