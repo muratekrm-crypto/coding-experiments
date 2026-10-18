@@ -194,7 +194,12 @@ describe.each(MODEL_IDS)('model %s', (id) => {
       expect(mat.fragmentShader).toContain('#include <fog_fragment>');
       expect(mat.uniforms.envFog, `${mat.name} shares env's uniform object`).toBe(fogUniforms.envFog);
       expect(mat.uniforms.fogColor).toBeTruthy();
-      if (mat.blending === THREE.AdditiveBlending) expect(mat.defines?.ENV_FOG_ADDITIVE).toBeDefined();
+      if (mat.blending === THREE.AdditiveBlending) {
+        expect(mat.defines?.ENV_FOG_ADDITIVE).toBeDefined();
+        // without env, plain fog only dims an additive glow (QA v3 r2: solid fog-coloured plume)
+        expect(mat.fragmentShader).toContain('#ifdef ENV_FOG_PARS');
+        expect(mat.fragmentShader).toContain('gl_FragColor.rgb *= 1.0 - smoothstep( fogNear, fogFar, vFogDepth )');
+      }
     }
     m.dispose();
   });
