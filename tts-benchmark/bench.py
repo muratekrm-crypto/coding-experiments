@@ -8,6 +8,7 @@ Everything runs on CPU, and every model comes from a GitHub release
   synth    synthesise the test passages for each engine/voice (sherpa-onnx;
            "kokoro-misaki" runs the same Kokoro weights with onnxruntime + misaki)
   eval     transcribe with NVIDIA Parakeet TDT 0.6B v2, score with UTMOS22
+  rescore  recompute WER/term hits from the stored transcripts
   report   aggregate metrics per voice into results/<round>.{csv,json,md}
   samples  export loudness-normalised MP3s for listening
 
@@ -24,6 +25,7 @@ import csv
 import fnmatch
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -393,13 +395,58 @@ def split_for_mos(x16: np.ndarray, target_s: float = 10.0) -> list[np.ndarray]:
     return [c for c in chunks if len(c) > sr // 2]
 
 
-class Scorer:
+class TextScorer:
+    """Word error rate and key-term hits between a reference and an ASR transcript."""
+
+    def __init__(self):
+        from whisper_normalizer.english import EnglishTextNormalizer
+
+        self._norm = EnglishTextNormalizer()
+
+    def norm(self, text: str) -> str:
+        # Whisper's normaliser expands "'s" to "is"; keep possessives as one word,
+        # and treat "7th"/"7" and "V E"/"VE" as the same reading.
+        text = re.sub(r"['’]s\b", "s", text)
+        text = self._norm(text)
+        text = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", r"\1", text)
+        return re.sub(r"\bv e\b", "ve", text)
+
+    def term_hits(self, groups: list[list[str]], hyp_norm: str) -> list[bool]:
+        padded = f" {hyp_norm} "
+        squashed = hyp_norm.replace(" ", "")
+        hits = []
+        for variants in groups:
+            ok = False
+            for t in variants:
+                tn = self.norm(t)
+                if f" {tn} " in padded or (len(tn) > 5 and tn.replace(" ", "") in squashed):
+                    ok = True
+                    break
+            hits.append(ok)
+        return hits
+
+    def score(self, ref_text: str, hyp: str, terms: list[list[str]]) -> dict:
+        import jiwer
+
+        ref_n, hyp_n = self.norm(ref_text), self.norm(hyp)
+        w = jiwer.process_words(ref_n, hyp_n)
+        hits = self.term_hits(terms, hyp_n)
+        return dict(
+            ref_words=w.hits + w.substitutions + w.deletions,
+            sub=w.substitutions, dele=w.deletions, ins=w.insertions,
+            wer=round(w.wer, 4),
+            terms_total=len(hits), terms_hit=int(sum(hits)),
+            terms_missed=[g[0] for g, h in zip(terms, hits) if not h],
+        )
+
+
+class Scorer(TextScorer):
     def __init__(self):
         import sherpa_onnx as so
         import torch
         from speechmos.utmos22.strong.model import UTMOS22Strong
-        from whisper_normalizer.english import EnglishTextNormalizer
 
+        super().__init__()
         torch.set_num_threads(THREADS)
         d = pkg("sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8")
         self.asr = so.OfflineRecognizer.from_transducer(
@@ -416,7 +463,6 @@ class Scorer:
                            map_location="cpu", weights_only=True)
         self.mos.load_state_dict(state)
         self.mos.eval()
-        self.norm = EnglishTextNormalizer()
         self.torch = torch
 
     def transcribe(self, x16: np.ndarray) -> str:
@@ -433,20 +479,6 @@ class Scorer:
                 scores.append(float(self.mos(t, 16000).item()))
                 weights.append(len(c))
         return float(np.average(scores, weights=weights))
-
-    def term_hits(self, groups: list[list[str]], hyp_norm: str) -> list[bool]:
-        padded = f" {hyp_norm} "
-        squashed = hyp_norm.replace(" ", "")
-        hits = []
-        for variants in groups:
-            ok = False
-            for t in variants:
-                tn = self.norm(t)
-                if f" {tn} " in padded or (len(tn) > 5 and tn.replace(" ", "") in squashed):
-                    ok = True
-                    break
-            hits.append(ok)
-        return hits
 
 
 # --------------------------------------------------------------------------
@@ -516,8 +548,6 @@ def cmd_synth(args):
 
 
 def cmd_eval(args):
-    import jiwer
-
     passages = {p["id"]: p for p in load_passages()}
     scorer = Scorer()
     for vdir in sorted((WORK / args.round).iterdir()):
@@ -534,23 +564,31 @@ def cmd_eval(args):
             x, sr = sf.read(vdir / f"{pid}.wav", dtype="float32")
             x16 = resample(x, sr)
             hyp = scorer.transcribe(x16)
-            # score against the exact text that was synthesised (raw or normalised)
-            ref_n, hyp_n = scorer.norm(m.get("text", passages[pid]["text"])), scorer.norm(hyp)
-            w = jiwer.process_words(ref_n, hyp_n)
-            hits = scorer.term_hits(passages[pid]["terms"], hyp_n)
             ev[pid] = dict(
                 hyp=hyp,
-                ref_words=w.hits + w.substitutions + w.deletions,
-                sub=w.substitutions, dele=w.deletions, ins=w.insertions,
-                wer=round(w.wer, 4),
-                terms_total=len(hits), terms_hit=int(sum(hits)),
-                terms_missed=[g[0] for g, h in zip(passages[pid]["terms"], hits) if not h],
+                # score against the exact text that was synthesised (raw or normalised)
+                **scorer.score(m.get("text", passages[pid]["text"]), hyp, passages[pid]["terms"]),
                 utmos=round(scorer.utmos(x16), 4),
                 **{k: round(val, 3) for k, val in pause_stats(x, sr).items()},
             )
-            print(f"{vdir.name:<34} {pid:<18} WER {w.wer:6.3f}  UTMOS {ev[pid]['utmos']:.3f}"
+            print(f"{vdir.name:<34} {pid:<18} WER {ev[pid]['wer']:6.3f}  UTMOS {ev[pid]['utmos']:.3f}"
                   f"  ({time.perf_counter() - t0:.1f}s)", flush=True)
             ev_path.write_text(json.dumps(ev, indent=1))
+
+
+def cmd_rescore(args):
+    """Recompute WER and term hits from the stored transcripts (no ASR rerun)."""
+    passages = {p["id"]: p for p in load_passages()}
+    ts = TextScorer()
+    for vdir in sorted((WORK / args.round).iterdir()):
+        meta_path, ev_path = vdir / "meta.json", vdir / "eval.json"
+        if not (meta_path.exists() and ev_path.exists()):
+            continue
+        meta, ev = json.loads(meta_path.read_text()), json.loads(ev_path.read_text())
+        for pid, e in ev.items():
+            ref = meta["passages"][pid].get("text", passages[pid]["text"])
+            e.update(ts.score(ref, e["hyp"], passages[pid]["terms"]))
+        ev_path.write_text(json.dumps(ev, indent=1))
 
 
 def summarise(vdir: Path, passages: dict) -> dict | None:
@@ -641,7 +679,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("prep")
-    for name in ("synth", "eval", "report", "samples"):
+    for name in ("synth", "eval", "rescore", "report", "samples"):
         p = sub.add_parser(name)
         p.add_argument("--round", required=True)
         if name in ("synth", "samples"):
@@ -655,8 +693,8 @@ def main():
             p.add_argument("--out", required=True)
             p.add_argument("--bitrate", default="64k")
     args = ap.parse_args()
-    {"prep": cmd_prep, "synth": cmd_synth, "eval": cmd_eval, "report": cmd_report,
-     "samples": cmd_samples}[args.cmd](args)
+    {"prep": cmd_prep, "synth": cmd_synth, "eval": cmd_eval, "rescore": cmd_rescore,
+     "report": cmd_report, "samples": cmd_samples}[args.cmd](args)
 
 
 if __name__ == "__main__":
