@@ -36,14 +36,49 @@ export function ditchReason(x, z) {
   return pacific ? 'Ditched in the Pacific' : 'Ditched in the Bay';
 }
 
-// Runway identification for touchdown events: the airports module's runwayAt(x, z, heading),
-// loaded lazily so the flight model never depends on it (a world may provide its own runwayAt).
+// Runway identification for touchdown events and the landing flare law's approach band: the
+// airports module's runwayAt(x, z, heading) and RUNWAYS, loaded lazily so the flight model never
+// depends on it (a world may provide its own runwayAt / runways).
 let runwayAtModule = null;
+let runwaysModule = null;
 import('../world/airports/runways.js')
   .then((m) => {
     if (typeof m.runwayAt === 'function') runwayAtModule = m.runwayAt;
+    if (Array.isArray(m.RUNWAYS)) runwaysModule = m.RUNWAYS;
   })
   .catch(() => {});
+
+/**
+ * Is a position `pos` {x, z} moving with the ground velocity `vel` {x, z} on final to one of
+ * `runways` (RUNWAYS-shaped: threshold, dir, ldaM, widthM): inside a funnel around the extended
+ * centreline (half the width + 20 m, widening 12 % of the distance before the threshold, up to
+ * 3 km out) or over the runway itself, tracking within ≈ 25° of its direction? Called a few times a
+ * second, allocation-free (objects in, boolean out: no boxed numbers).
+ */
+export function onFinal(runways, pos, vel) {
+  if (!runways) return false;
+  const vx = vel.x;
+  const vz = vel.z;
+  const gs = Math.sqrt(vx * vx + vz * vz);
+  if (!(gs > 5)) return false;
+  for (let i = 0; i < runways.length; i++) {
+    const rw = runways[i];
+    const t = rw.threshold;
+    const d = rw.dir;
+    if (!t || !d) continue;
+    const dx = pos.x - t.x;
+    const dz = pos.z - t.z;
+    const along = dx * d.x + dz * d.z;
+    const lda = rw.ldaM ?? rw.lengthM ?? 0;
+    if (along < -3000 || along > lda) continue;
+    const cross = dx * -d.z + dz * d.x;
+    const half = (rw.widthM ?? 45) * 0.5 + 20 + (along < 0 ? -along * 0.12 : 0);
+    if (cross > half || cross < -half) continue;
+    if ((vx * d.x + vz * d.z) / gs < 0.9) continue;
+    return true;
+  }
+  return false;
+}
 
 const NO_CONTROLS = Object.freeze({});
 
@@ -110,6 +145,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   const alphaMargin = cfg.assist.alphaMargin * DEG; // AoA protection limit below the stall AoA
   const yawInertia = Iy;
   const wheelbase = cfg.gear.wheelbase;
+  const aeroK = cfg.aero.K; // induced-drag factor
 
   /** Public state — mutated in place, never replaced (CONTRACTS.md). */
   const state = {
@@ -232,6 +268,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     ignoreNames: [],
     pendingTouchdown: null,
     lastFlapEmit: -1,
+    accAir: 0, // aero + thrust acceleration along the air path (m/s², no gravity)
+    approach: false, // on final to a runway end (flare law approach band)
+    apprStep: 0, // substeps until the next approach check
   };
 
   // Runway centreline for the assist's ground heading hold (looked up at most twice a second, not
@@ -516,6 +555,15 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.flapK = sim.flapAngle >= firstFlap ? 1 : sim.flapAngle / firstFlap;
     // tail height above the ground (tail-strike protection); far away when the contacts are idle
     io.tailAGL = gear.tailPoint && sim.near ? gear.tailPoint.agl : 1e3;
+    // on final to a runway end (the flare law's approach band), looked up 8 times a second; and
+    // the level-flight acceleration of the previous step (its energy measure)
+    sim.apprStep--;
+    if (sim.apprStep <= 0) {
+      sim.apprStep = 30;
+      sim.approach = onFinal(world.runways ?? runwaysModule, pos, vel);
+    }
+    io.approach = sim.approach;
+    io.accAir = sim.accAir;
     laws.update();
     sim.trim = io.trim;
 
@@ -580,6 +628,20 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     fW.x = M3.xx * fB.x + M3.xy * fB.y + M3.xz * fB.z;
     fW.y = M3.yx * fB.x + M3.yy * fB.y + M3.yz * fB.z;
     fW.z = M3.zx * fB.x + M3.zy * fB.y + M3.zz * fB.z;
+    // aero + thrust acceleration along the air path (no gravity, no ground), out of ground
+    // effect: the deceleration the aircraft would have flying level in free air — the flare law
+    // tells a powered low pass from a landing by it (a C172 at approach power floats in ground
+    // effect; that is not a low pass)
+    {
+      const Va = sim.V > 1 ? sim.V : 1;
+      const hw = sim.hWing;
+      let r = (16 * (hw > 0.3 ? hw : 0.3)) / b;
+      r *= r;
+      const phiGE = hw < b ? r / (1 + r) : 1;
+      const CL = aero.out.CL;
+      const dGE = sim.qbar * S * aeroK * CL * CL * (1 - phiGE); // induced drag the ground saves (N)
+      sim.accAir = ((fW.x * (vel.x - windV.x) + fW.y * (vel.y - windV.y) + fW.z * (vel.z - windV.z)) / Va - dGE) / m;
+    }
     const tW = B.tW;
     tW.x = 0;
     tW.y = 0;
@@ -923,6 +985,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     sim.nLoad = 1;
     sim.alphaDot = 0;
     sim.spoiler = 0;
+    sim.accAir = 0;
+    sim.approach = false;
+    sim.apprStep = 0;
     atm.h = NaN;
     B.omega.set(0, 0, 0);
     gear.reset();

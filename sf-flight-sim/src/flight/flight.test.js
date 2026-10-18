@@ -184,6 +184,15 @@ describe('take-off (throttle + pitch only, flight assist on)', () => {
     }
   }
 
+  it('c172 in a 10 kt direct crosswind from either side stays within ±8 m (the hold trims out the weathercock and P-factor moments)', () => {
+    for (const from of [284 + 90, 284 - 90, 284 - 60]) {
+      const h = makeSim('c172', { wind: { speedKt: 10, fromDeg: from % 360 } });
+      const r = takeoff(h, { targetPitch: 8 });
+      expect(r.crashed, `from ${from % 360}°`).toBe(false);
+      expect(r.maxOff, `from ${from % 360}°`).toBeLessThan(8);
+    }
+  });
+
   it('c172 tracks the centreline even with a gusty 15 kt quartering wind', () => {
     const h = makeSim('c172', { wind: { speedKt: 15, fromDeg: 330 } });
     const r = takeoff(h, { targetPitch: 8 });

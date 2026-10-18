@@ -17,6 +17,8 @@
 //                                                windows > 0 adds a procedural lit-window grid.
 //          rgb is stored sqrt-encoded (fine steps for the dim floodlight gradients), alpha linearly.
 //          `emitFn` (optional) computes the rgb per vertex from position + normal (floodlighting).
+// Attributes are quantised to their GPU formats as they are written (29 bytes per vertex), so the
+// time-sliced packing in geometryJob() is a plain copy into exact-size arrays.
 
 const GROW = 1.6;
 

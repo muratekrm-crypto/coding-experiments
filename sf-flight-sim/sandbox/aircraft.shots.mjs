@@ -32,6 +32,10 @@ try {
       console.log(`[console.${m.type()}]`, t);
     });
     page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+    page.on('response', (r) => {
+      if (r.status() >= 400) console.log('[http]', r.status(), r.url());
+    });
+    page.on('requestfailed', (r) => console.log('[requestfailed]', r.failure()?.errorText, r.url()));
     const t0 = Date.now();
     await page.goto(`http://127.0.0.1:${port}/sandbox/aircraft.html?manual=1&${q}`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__ready && window.__frame, null, { polling: 200 });

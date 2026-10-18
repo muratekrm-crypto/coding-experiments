@@ -1,6 +1,6 @@
 // Road geometry (pure, unit-tested): split polylines into tiles, drape ribbons on the terrain,
 // place street lights. Heights/masks come from callbacks so this runs without three.js or terrain.
-import { ROAD, RF, ROAD_STEP, ROAD_LIFT, LIGHT_SPACING } from './config.js';
+import { ROAD, RF, ROAD_STEP, ROAD_LIFT, LIGHT_SPACING, BRIDGE } from './config.js';
 
 /**
  * Splits a polyline into pieces that each lie inside one grid cell (tile). Crossing points are
@@ -85,36 +85,178 @@ export function resample(pts, step = ROAD_STEP) {
 /** Mask bits returned by maskAt(x, z). */
 export const MASK = Object.freeze({ WATER: 1, PAVEMENT: 2 });
 
+const smooth01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/**
+ * Deck profile of ONE bridge (or elevated) polyline, shared by all of its tile pieces so the deck is
+ * continuous across tile borders and identical for ribbons, street lights and traffic queries:
+ *  - straight between the road heights at the polyline's two END vertices, never below the ground
+ *    (max(terrain, 0) + lift), at least BRIDGE.WATER_DECK m MSL over water;
+ *  - `cuts`: arc-length intervals of water runs longer than BRIDGE.WATER_SPAN_MAX (open-Bay
+ *    crossings — the landmark models draw the big bridges); creek / channel crossings stay;
+ *  - optional z-order elevation (o.elevate): + LEVEL_HEIGHT per level, ramped over LEVEL_RAMP m at
+ *    an end whose continuing road sits on a lower level.
+ * @param {ArrayLike<number>} xz flat x,z array holding the polyline
+ * @param {number} s first vertex index
+ * @param {number} e end vertex index (exclusive)
+ * @param {number} cls road class (ROAD)
+ * @param {(x:number, z:number) => number} heightAt terrain height (the seabed under water)
+ * @param {null | ((x:number, z:number) => number)} maskAt MASK bits
+ * @param {{level?:number, levelStart?:number, levelEnd?:number, elevate?:boolean}} [o]
+ * @returns {{L:number, lift:number, s:Float32Array, y:Float32Array, cuts:number[], water:number}}
+ *   L length, s/y samples (arc length m, road surface y), cuts [a0, b0, a1, b1, …], water = longest
+ *   water run (m)
+ */
+export function bridgeProfile(xz, s, e, cls, heightAt, maskAt, o = {}) {
+  const lift = ROAD_LIFT[cls] ?? 0.3;
+  // resample at ≤ ROAD_STEP with arc lengths (the original vertices are kept)
+  const S = [0];
+  const X = [xz[2 * s]];
+  const Z = [xz[2 * s + 1]];
+  let acc = 0;
+  let px = X[0];
+  let pz = Z[0];
+  for (let i = s + 1; i < e; i++) {
+    const bx = xz[2 * i];
+    const bz = xz[2 * i + 1];
+    const len = Math.hypot(bx - px, bz - pz);
+    if (len < 0.05) continue;
+    const m = Math.ceil(len / ROAD_STEP);
+    for (let k = 1; k <= m; k++) {
+      S.push(acc + (len * k) / m);
+      X.push(px + ((bx - px) * k) / m);
+      Z.push(pz + ((bz - pz) * k) / m);
+    }
+    acc += len;
+    px = bx;
+    pz = bz;
+  }
+  const n = S.length;
+  const L = acc;
+  const ground = new Float32Array(n);
+  const wet = new Uint8Array(n);
+  for (let k = 0; k < n; k++) {
+    const h = heightAt(X[k], Z[k]);
+    ground[k] = (h > 0 ? h : 0) + lift;
+    wet[k] = maskAt && maskAt(X[k], Z[k]) & MASK.WATER ? 1 : 0;
+  }
+  // water runs: a run spans from halfway to the previous dry sample to halfway to the next one
+  const cuts = [];
+  let water = 0;
+  for (let k = 0; k < n; ) {
+    if (!wet[k]) {
+      k++;
+      continue;
+    }
+    let j = k;
+    while (j + 1 < n && wet[j + 1]) j++;
+    const a = k > 0 ? (S[k - 1] + S[k]) / 2 : 0;
+    const b = j < n - 1 ? (S[j] + S[j + 1]) / 2 : L;
+    if (b - a > water) water = b - a;
+    if (b - a > BRIDGE.WATER_SPAN_MAX) cuts.push(a, b);
+    k = j + 1;
+  }
+  // z-order elevation (levels below ground are drawn at grade)
+  const lv = o.elevate ? Math.max(0, o.level | 0) : 0;
+  const l0 = Math.min(lv, Math.max(0, o.levelStart ?? lv));
+  const l1 = Math.min(lv, Math.max(0, o.levelEnd ?? lv));
+  const ramp = BRIDGE.LEVEL_RAMP;
+  const y = new Float32Array(n);
+  const y0 = ground[0];
+  const y1 = ground[n - 1];
+  for (let k = 0; k < n; k++) {
+    let yk = Math.max(L > 0 ? y0 + ((y1 - y0) * S[k]) / L : y0, ground[k]);
+    if (wet[k] && yk < BRIDGE.WATER_DECK) yk = BRIDGE.WATER_DECK;
+    if (lv > 0) {
+      const ra = l0 + (lv - l0) * smooth01(S[k] / ramp);
+      const rb = l1 + (lv - l1) * smooth01((L - S[k]) / ramp);
+      yk += BRIDGE.LEVEL_HEIGHT * Math.min(ra, rb);
+    }
+    y[k] = yk;
+  }
+  return { L, lift, s: Float32Array.from(S), y, cuts, water };
+}
+
+/** Road surface height of a profile at arc length `s` (linear between samples, clamped). */
+export function profileY(p, s) {
+  const S = p.s;
+  const n = S.length;
+  if (n < 2 || s <= 0) return p.y[0];
+  if (s >= S[n - 1]) return p.y[n - 1];
+  let lo = 0;
+  let hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (S[mid] <= s) lo = mid;
+    else hi = mid;
+  }
+  const t = (s - S[lo]) / (S[hi] - S[lo] || 1);
+  return p.y[lo] + (p.y[hi] - p.y[lo]) * t;
+}
+
+/** Is arc length `s` inside one of the profile's cut intervals (not drawn)? */
+export function inCuts(p, s) {
+  const c = p.cuts;
+  for (let i = 0; i < c.length; i += 2) if (s >= c[i] && s <= c[i + 1]) return true;
+  return false;
+}
+
 /**
  * Drapes one road piece: resample, sample heights, cut out water / airport pavement / tunnels.
- * Bridges over water are dropped entirely; bridges over land are straight between their ends.
+ * Bridge pieces follow their polyline's deck profile (bridgeProfile; built from the piece itself
+ * when opts.profile is missing) and may cross water; only the profile's long water runs are cut.
+ * opts.covered(x, z, ux, uz, y, structural) → true where a landmark model draws this road's deck
+ * itself (the map road is not drawn there); opts.structural: bridge / elevated / freeway / ramp.
+ * @param {number[]|Float32Array} pts piece polyline (flat x,z)
+ * @param {number} cls road class
+ * @param {number} flags RF bits
+ * @param {(x:number, z:number) => number} heightAt
+ * @param {null | ((x:number, z:number) => number)} maskAt
+ * @param {null | {profile?:object, s0?:number, covered?:Function, structural?:boolean}} [opts]
+ *   s0 = arc length of the piece's first vertex along its polyline
  * @returns {Array<Float32Array>} runs of x,y,z points (y = road surface)
  */
-export function drapePiece(pts, cls, flags, heightAt, maskAt) {
+export function drapePiece(pts, cls, flags, heightAt, maskAt, opts = null) {
   if (flags & RF.TUNNEL) return [];
   const r = resample(pts);
   const n = r.length / 2;
   const lift = ROAD_LIFT[cls] ?? 0.3;
+  let prof = opts?.profile ?? null;
+  let s = opts?.s0 ?? 0;
+  if (!prof && flags & RF.BRIDGE) {
+    prof = bridgeProfile(pts, 0, pts.length / 2, cls, heightAt, maskAt);
+    s = 0;
+  }
+  const covered = opts?.covered ?? null;
+  const structural = opts?.structural ?? (flags & (RF.BRIDGE | RF.LINK)) !== 0;
   const ys = new Float32Array(n);
   const ok = new Uint8Array(n);
-  let water = false;
   for (let i = 0; i < n; i++) {
     const x = r[2 * i];
     const z = r[2 * i + 1];
+    if (i) s += Math.hypot(x - r[2 * i - 2], z - r[2 * i - 1]);
     const m = maskAt ? maskAt(x, z) : 0;
-    if (m & MASK.WATER) water = true;
-    ok[i] = m === 0 ? 1 : 0;
-    ys[i] = heightAt(x, z) + lift;
-  }
-  if (flags & RF.BRIDGE) {
-    if (water) return [];
-    // overpass / creek bridge: straight deck between the ends, never under the ground
-    const y0 = ys[0];
-    const y1 = ys[n - 1];
-    for (let i = 0; i < n; i++) {
-      const t = n > 1 ? i / (n - 1) : 0;
-      ys[i] = Math.max(ys[i], y0 + (y1 - y0) * t);
+    const h = heightAt(x, z);
+    let y;
+    let cut;
+    if (prof) {
+      // deck: the profile, never below the exact ground under this vertex
+      y = Math.max(profileY(prof, s), (h > 0 ? h : 0) + lift);
+      cut = (m & MASK.PAVEMENT) !== 0 || inCuts(prof, s);
+    } else {
+      y = h + lift;
+      cut = m !== 0;
     }
+    if (!cut && covered) {
+      const a = Math.max(0, i - 1);
+      const b = Math.min(n - 1, i + 1);
+      const dx = r[2 * b] - r[2 * a];
+      const dz = r[2 * b + 1] - r[2 * a + 1];
+      const dl = Math.hypot(dx, dz) || 1;
+      cut = covered(x, z, dx / dl, dz / dl, y, structural);
+    }
+    ok[i] = cut ? 0 : 1;
+    ys[i] = y;
   }
   const runs = [];
   let cur = [];
@@ -275,32 +417,23 @@ export class RibbonBuffer {
 }
 
 /**
- * Deck of a bridge piece as drapePiece draws it: straight between the road heights at its ends,
- * never under the terrain. null when the piece crosses water (its ribbon is dropped: the big
- * bridges are landmark models with their own lights).
- * @returns {null | {y0:number, y1:number, len:number, lift:number}}
- */
-export function bridgeDeck(pts, cls, heightAt, maskAt) {
-  const r = resample(pts);
-  const n = r.length / 2;
-  if (maskAt) for (let i = 0; i < n; i++) if (maskAt(r[2 * i], r[2 * i + 1]) & MASK.WATER) return null;
-  let len = 0;
-  for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
-  const lift = ROAD_LIFT[cls] ?? 0.3;
-  return { y0: heightAt(r[0], r[1]) + lift, y1: heightAt(r[2 * n - 2], r[2 * n - 1]) + lift, len: Math.max(len, 1e-6), lift };
-}
-
-/**
- * Street lights along a (non-draped) road piece. Writes x, y, z, kind per light into `out` (number[]).
+ * Street lights along a road piece. Writes x, y, z, kind per light into `out` (number[]).
  * kind: 0 sodium, 1 warm LED, 2 cool LED, 3 freeway high-mast — the light shader picks colours.
  * `phase` (0..1) staggers the first pole so pieces don't all start with a light at their first vertex.
- * Bridge pieces: poles stand on the deck (bridgeDeck); none on bridges over water.
+ * Bridge pieces: poles stand on the deck drapePiece draws (same profile, also over creeks), none
+ * in the profile's cut water runs; opts as for drapePiece (profile, s0, covered, structural).
  */
-export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out, phase = 0.5) {
+export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out, phase = 0.5, opts = null) {
   const spacing = LIGHT_SPACING[cls] ?? 0;
   if (!spacing || flags & RF.TUNNEL) return;
-  const deck = flags & RF.BRIDGE ? bridgeDeck(pts, cls, heightAt, maskAt) : null;
-  if (flags & RF.BRIDGE && !deck) return;
+  let prof = opts?.profile ?? null;
+  let s0 = opts?.s0 ?? 0;
+  if (!prof && flags & RF.BRIDGE) {
+    prof = bridgeProfile(pts, 0, pts.length / 2, cls, heightAt, maskAt);
+    s0 = 0;
+  }
+  const covered = opts?.covered ?? null;
+  const structural = opts?.structural ?? (flags & (RF.BRIDGE | RF.LINK)) !== 0;
   let acc = 0; // length of the previous segments
   const major = cls <= ROAD.PRIMARY;
   const pole = cls <= ROAD.TRUNK ? 11 : major ? 9.5 : 8;
@@ -319,21 +452,30 @@ export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out,
     while (d <= len) {
       const cx = ax + ux * d;
       const cz = az + uz * d;
-      // deck height at the road centre (bridges), else the terrain under the pole
-      const yDeck = deck ? Math.max(heightAt(cx, cz) + deck.lift, deck.y0 + ((deck.y1 - deck.y0) * (acc + d)) / deck.len) : NaN;
+      const s = s0 + acc + d;
+      // deck height at the road centre (bridges), else the terrain under each pole
+      let yDeck = NaN;
+      let skip = false;
+      if (prof) {
+        skip = inCuts(prof, s);
+        const h = heightAt(cx, cz);
+        yDeck = Math.max(profileY(prof, s), (h > 0 ? h : 0) + prof.lift);
+      }
+      if (!skip && covered) skip = covered(cx, cz, ux, uz, prof ? yDeck : heightAt(cx, cz) + (ROAD_LIFT[cls] ?? 0.3), structural);
       // freeways: both sides; others alternate sides (staggered arrangement)
       const sides = cls <= ROAD.TRUNK ? 2 : 1;
-      for (let s = 0; s < sides; s++) {
-        const sd = sides === 2 ? (s === 0 ? 1 : -1) : side;
+      for (let k = 0; k < sides && !skip; k++) {
+        const sd = sides === 2 ? (k === 0 ? 1 : -1) : side;
         const x = cx + uz * off * sd;
         const z = cz - ux * off * sd;
-        if (maskAt && maskAt(x, z)) continue;
+        // poles stand on the bridge deck (also over water); elsewhere never in water / on pavement
+        if (maskAt && maskAt(x, z) & (prof ? MASK.PAVEMENT : MASK.WATER | MASK.PAVEMENT)) continue;
         let kind;
         const r = rand();
         if (cls <= ROAD.TRUNK) kind = r < 0.55 ? 3 : 0;
         else if (cls <= ROAD.SECONDARY) kind = r < 0.7 ? 0 : r < 0.94 ? 1 : 2;
         else kind = r < 0.76 ? 0 : r < 0.95 ? 1 : 2;
-        out.push(x, (deck ? yDeck : heightAt(x, z)) + pole, z, kind);
+        out.push(x, (prof ? yDeck : heightAt(x, z)) + pole, z, kind);
       }
       side = -side;
       d += spacing * (0.85 + 0.3 * rand());

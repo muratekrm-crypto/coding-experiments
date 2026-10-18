@@ -35,6 +35,19 @@ export async function init(ctx) {
     ctx.bus.emit('camera:mode', { mode: m });
   }
 
+  /**
+   * The mode actually shown for the chosen one: a destroyed airframe has no cockpit left to sit
+   * in, so the cockpit view watches the wreck from outside until the reset brings it back.
+   */
+  const shownMode = (m = mode) => (m === 'cockpit' && ctx.aircraftVisual?.hidden ? 'chase' : m);
+
+  /** Points the director at the shown mode and announces it (no-op when nothing changed). */
+  function show(m) {
+    if (director.mode === m && ctx.cameraMode === m) return;
+    director.setMode(m);
+    announce(m);
+  }
+
   function setMode(m) {
     if (m === 'replay') {
       const rp = ctx.aircraftVisual?.replay;
@@ -48,10 +61,9 @@ export async function init(ctx) {
       rp.stop();
       return;
     }
-    if (m === mode && ctx.cameraMode === m) return;
+    if (m === mode && ctx.cameraMode === shownMode(m)) return;
     mode = m;
-    director.setMode(m);
-    announce(m);
+    show(shownMode());
   }
 
   function cycle(step) {
@@ -70,9 +82,9 @@ export async function init(ctx) {
         director.setMode('replay');
         announce('replay');
       } else if (mode === 'replay') {
+        // (the aircraft system's handler ran first: hidden is the live state again)
         mode = beforeReplay === 'replay' ? 'chase' : beforeReplay;
-        director.setMode(mode);
-        announce(mode);
+        show(shownMode());
       }
     }),
   );
@@ -164,6 +176,8 @@ export async function init(ctx) {
       } else {
         return;
       }
+      // crash in the cockpit view: watch the wreck from outside (see shownMode)
+      if (mode !== 'replay') show(shownMode());
       // cameras run on REAL time: they keep moving in replays and pause menus
       director.update(c.time?.dt ?? dt, target);
       // the cockpit interior is shown for the cockpit view and the replay's cockpit shots

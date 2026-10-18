@@ -18,11 +18,16 @@ try {
   page.on('console', (m) => {
     if (!['error', 'warning'].includes(m.type())) return;
     const t = m.text().slice(0, 300);
-    if (seen.has(t) || /Failed to load resource/.test(t)) return;
+    if (seen.has(t)) return;
     seen.add(t);
     console.log(`[console.${m.type()}]`, t);
   });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+  // name every failing request (a bare "Failed to load resource" console line hides which)
+  page.on('response', (r) => {
+    if (r.status() >= 400) console.log('[http]', r.status(), r.url());
+  });
+  page.on('requestfailed', (r) => console.log('[requestfailed]', r.failure()?.errorText, r.url()));
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction('window.__sim && window.__sim.ready', null, { polling: 250 });

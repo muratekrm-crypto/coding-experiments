@@ -162,13 +162,24 @@ function autopilot() {
       const trkCmd = rw.heading - clamp(xr * 0.35, -25, 25);
       const bankCmd = clamp(wrap180(trkCmd - trk) * 2.5, -25, 25);
       c.roll = clamp((bankCmd - st.roll) * 0.06, -1, 1);
-      let vsCmd = clamp((gsAlt - st.position.y) * 0.25 - Math.tan(3 * DEG) * st.groundSpeed, -8, 4);
+      // (the jets' flight path lags their attitude by 2–2.5 s: a soft path loop with pitch-rate
+      // damping keeps them on the glide path without a vertical-speed oscillation; the Cessna's
+      // short lag takes the tight loop)
+      const jet = cfg.engine === 'jet';
+      let vsCmd = clamp((gsAlt - st.position.y) * (jet ? 0.08 : 0.25) - Math.tan(3 * DEG) * st.groundSpeed, -8, 4);
       // 'landing': the autopilot flares below 12 m and idles at 8 m; 'flare': it stays on the
       // stabilised 3° path at approach power until the keyboard takes over at flareAt
       const own = scenario === 'landing';
       if (own && agl < 12) vsCmd = -0.6 - agl * 0.08;
-      c.pitch = clamp((vsCmd - st.verticalSpeed) * 0.08 - st.angularVelocity.x * 0.3, -1, 1);
-      pilot.thr = clamp((pilot.thr || st.throttle) + (vapp - st.ias) * 0.02 * (1 / 60) * 10, 0.05, 1);
+      c.pitch = clamp((vsCmd - st.verticalSpeed) * 0.08 - st.angularVelocity.x * (jet ? 0.4 : 0.3), -1, 1);
+      // throttle: the jets' spooling engines get a speed PI with acceleration damping (an
+      // integrator alone hunts ±3 kt); the Cessna's prop answers at once
+      const acc = (st.ias - (pilot.prevIas ?? st.ias)) * 60;
+      pilot.prevIas = st.ias;
+      if (jet) {
+        pilot.thrI = clamp((pilot.thrI ?? st.throttle) + (vapp - st.ias) * 0.00015, 0.05, 1);
+        pilot.thr = clamp(pilot.thrI + (vapp - st.ias) * 0.03 - acc * 0.15, 0.05, 1);
+      } else pilot.thr = clamp((pilot.thr || st.throttle) + (vapp - st.ias) * 0.02 * (1 / 60) * 10, 0.05, 1);
       c.throttle = own && agl < 8 ? 0 : pilot.thr;
       break;
     }
@@ -184,6 +195,8 @@ function reset() {
   input.reset(state);
   pilot.phase = 'start';
   pilot.thr = 0;
+  pilot.thrI = undefined;
+  pilot.prevIas = undefined;
   pilot.t = 0;
   pilot.thetaDes = state.pitch;
   pilot.tFlare = undefined;

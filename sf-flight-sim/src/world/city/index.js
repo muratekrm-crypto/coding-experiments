@@ -5,7 +5,9 @@
 // ctx.city = {
 //   roads      the data agent's loaded roads object (src/data/roads.js format; reused by ambient traffic)
 //   roadInfo   { normalized, CLASS, CLASS_NAMES, FLAGS, count, classOf(i), flagsOf(i), lanesOf(i),
-//                widthOf(i) (carriageway m), isDrawn(i), surfaceHeight(x, z, cls) (drawn road y) }
+//                levelOf(i), widthOf(i) (carriageway m), isDrawn(i), surfaceHeight(x, z, cls),
+//                deckHeightAt(i, s) / deckHeight(i, x, z) (drawn surface y of road i — bridge decks
+//                incl.), elevatedDecks }
 //   stats()    { calls, triangles, points, byGroup {buildings, roads, streetLights, trees},
 //                buildings, roads, trees (streaming counters), timings, exclusions, ready }
 //   ready      true when nothing is left to stream around the camera
@@ -15,7 +17,7 @@
 // }
 // The building obstacle provider ('city-buildings') answers {name: 'building', label?}.
 import * as THREE from 'three';
-import { LOD, ROAD, ROAD_NAMES, RF, ROAD_LIFT, TILE } from './config.js';
+import { LOD, ROAD, ROAD_NAMES, RF, ROAD_LIFT, TILE, ELEVATED_DECKS } from './config.js';
 import { loadSources } from './sources.js';
 import { BuildingSystem } from './buildings.js';
 import { RoadSystem, roadWidth } from './roads.js';
@@ -26,6 +28,7 @@ import { createStreetLightMaterial } from './lights.js';
 import { WorkerPool } from './workerPool.js';
 import { loadExclusions, loadAirfields, loadRunways, compileExclusions, applyExclusions, compileRunwayClearance } from './exclusions.js';
 import { MASK } from './roadGeometry.js';
+import { buildLaneCoverage } from './coverage.js';
 import { isDrawnRoad } from './data.js';
 
 /** Main-thread time (ms) per frame for all city streaming work (buildings + roads + trees). */
@@ -33,9 +36,20 @@ const FRAME_BUDGET_MS = 4;
 /** Every streaming subsystem gets at least this slice per frame so none starves. */
 const MIN_SLICE_MS = 0.6;
 
+/** `?roadDecks=elevated` (testing) — the default is config ELEVATED_DECKS. */
+function elevatedFromUrl() {
+  try {
+    const v = new URLSearchParams(globalThis.location?.search ?? '').get('roadDecks');
+    return v === 'elevated' ? true : v === 'ground' ? false : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * @param {object} ctx engine context
- * @param {object} [opts] sandbox/test overrides: { sources } (pre-loaded/mock sources)
+ * @param {object} [opts] sandbox/test overrides: { sources } (pre-loaded/mock sources),
+ *   { elevatedDecks } (raise decks by the data's z-order level; default config ELEVATED_DECKS)
  */
 export async function init(ctx, opts = {}) {
   const t0 = performance.now();
@@ -171,7 +185,8 @@ export async function init(ctx, opts = {}) {
           return L.sample(x, z, lcs).built > 0.3;
         }
       : null;
-    roads = new RoadSystem(ctx, src.roads, { lod, material: roadMat, lightMaterial: lightMat, heightAt, maskAt, urbanAt });
+    const elevatedDecks = opts.elevatedDecks ?? elevatedFromUrl() ?? ELEVATED_DECKS;
+    roads = new RoadSystem(ctx, src.roads, { lod, material: roadMat, lightMaterial: lightMat, heightAt, maskAt, urbanAt, elevatedDecks });
   }
   city.roads = src.roadsRaw ?? src.roads ?? null;
   const R = src.roads;
@@ -185,12 +200,24 @@ export async function init(ctx, opts = {}) {
     classOf: (i) => R?.cls[i],
     flagsOf: (i) => (R?.flags ? R.flags[i] : 0),
     lanesOf: (i) => (R?.lanes ? R.lanes[i] : 0),
+    /** Overture z-order level (0 ground, > 0 above, < 0 below) */
+    levelOf: (i) => (R?.level ? R.level[i] : 0),
     /** carriageway width (m) the city draws for road i */
     widthOf: (i) => (R ? roadWidth(R.cls[i], R.lanes ? R.lanes[i] : 0, R.flags ? R.flags[i] : 0) : 0),
     /** is road i drawn as a ribbon (not a footpath / tunnel)? */
     isDrawn: (i) => !!R && isDrawnRoad(R.cls[i]) && !((R.flags?.[i] ?? 0) & RF.TUNNEL),
     /** y of the drawn road surface at (x, z) (terrain + the class's ribbon lift) */
     surfaceHeight: (x, z, cls = ROAD.PRIMARY) => heightAt(x, z) + (ROAD_LIFT[cls] ?? 0.4),
+    /**
+     * y of road i's drawn surface at arc length s (m from its first vertex): the bridge deck the
+     * city draws (straight between the bridge's ends, over creeks too; raised by level when
+     * elevatedDecks), else terrain + lift. Traffic placed with it rides on the drawn ribbons.
+     */
+    deckHeightAt: (i, s) => (roads ? roads.deckHeightAt(i, s) : 0),
+    /** Same as deckHeightAt for a point (x, z) on/near road i (projected onto the polyline). */
+    deckHeight: (i, x, z) => (roads ? roads.deckHeight(i, x, z) : heightAt(x, z) + (ROAD_LIFT[R?.cls[i]] ?? 0.4)),
+    /** true when decks are raised by the data's z-order level */
+    elevatedDecks: !!roads?.elevate,
   };
   city.timings.roads = Math.round(performance.now() - t1);
 
@@ -305,6 +332,8 @@ export async function init(ctx, opts = {}) {
   let elapsed = 0;
   let checking = false;
   let lastQuality = quality();
+  let seenBridgePaths = null;
+  let seenBridgeCount = 0;
   const camPos = new THREE.Vector3();
 
   const profile = { updateMs: 0, maxMs: 0, frames: 0 };
@@ -327,6 +356,20 @@ export async function init(ctx, opts = {}) {
     if (ax && ax !== ctxExAirports) {
       ctxExAirports = ax;
       applyEx(ax);
+    }
+    // landmark bridge decks (ctx.landmarks.bridgePaths): the map's copy of those roads is not drawn
+    const bp = ctx.landmarks?.bridgePaths ?? null;
+    if (roads) {
+      let n = 0;
+      if (bp) for (const k in bp) n++;
+      if (bp !== seenBridgePaths || n !== seenBridgeCount) {
+        seenBridgePaths = bp;
+        seenBridgeCount = n;
+        const t = performance.now();
+        const cov = bp ? buildLaneCoverage(bp) : null;
+        if ((cov?.signature ?? '') !== (roads._coverage?.signature ?? '')) roads.setCoverage(cov);
+        city.timings.coverageCpu = Math.round(performance.now() - t);
+      }
     }
     // exclusion modules that appear after start (dev): re-check a few times
     if (recheckAt.length && elapsed > recheckAt[0] && !checking && !(exFound.landmarks && exFound.airports)) {

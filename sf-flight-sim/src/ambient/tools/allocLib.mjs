@@ -77,6 +77,18 @@ export async function profileAllocations(step, frames, { interval = 64 } = {}) {
   }
 }
 
+/**
+ * Lighting cases for the allocation checks. `env: null` = no env system (night from the clock:
+ * exactly 0 or 1); the twilight cases give an env with a fractional nightFactor like the real app
+ * at dawn (6.9 h is the first N-key preset) and dusk — sailboats fading, nav lights coming on.
+ */
+export const ALLOC_CASES = Object.freeze([
+  { name: 'day', time: 14, env: null },
+  { name: 'night', time: 21.5, env: null },
+  { name: 'dawn', time: 6.9, env: { nightFactor: 0.446 } },
+  { name: 'dusk', time: 19.3, env: { nightFactor: 0.5 } },
+]);
+
 /** A player sitting on SFO 28R (exercises the runway-protection logic every 0.25 s). */
 export function probePlayer() {
   return { state: { position: new THREE.Vector3(1890, 6, 841), velocity: new THREE.Vector3(), altitudeAGL: 0, heading: 297.8 } };

@@ -59,8 +59,8 @@ export function createWater(ctx, shared) {
     // (suspended sediment scatters several times more light back, peaking in the green), browner over
     // the mudflats and in the plumes; clear Pacific shallows show a little sandy bottom
     uDeep: { value: new THREE.Vector3(0.0035, 0.0105, 0.024) },
-    uBay: { value: new THREE.Vector3(0.05, 0.068, 0.047) },
-    uBayMud: { value: new THREE.Vector3(0.066, 0.07, 0.042) },
+    uBay: { value: new THREE.Vector3(0.056, 0.077, 0.05) },
+    uBayMud: { value: new THREE.Vector3(0.072, 0.076, 0.045) },
     uShallow: { value: new THREE.Vector3(0.028, 0.045, 0.036) },
     uDetail: { value: 1 },
   };
@@ -226,7 +226,7 @@ export function createWater(ctx, shared) {
 
         // Fresnel on the micro-facets the pixel averages: a rough (far) sea reflects a little less
         // at grazing angles than a mirror would; the short, steep chop of the Bay a little less again
-        float F = (0.02 + 0.98 * pow(1.0 - NdV, 5.0) / (1.0 + 40.0 * hidVar)) * mix(0.85, 1.0, ocean);
+        float F = (0.02 + 0.98 * pow(1.0 - NdV, 5.0) / (1.0 + 40.0 * hidVar)) * mix(0.75, 1.0, ocean);
         vec3 sky = skyLUT(R);
         vec3 E = uSunIrr * max(uSunDir.y, 0.0) + uSkyIrr + uMoonIrr * max(uMoonDir.y, 0.0);
         vec3 body = albedo * E * (1.0 / 3.14159265);

@@ -6,7 +6,7 @@
 // Ferries and tour boats keep their service hours (no ferries at 3 am).
 import * as THREE from 'three';
 import routesData from './data/routes.json';
-import { createBoatTraffic } from './boatTraffic.js';
+import { createBoatTraffic, createBoatEnv } from './boatTraffic.js';
 import { buildBoatModels } from './boatModels.js';
 import { writePoseP } from './aircraftView.js';
 import { markRange } from './attrs.js';
@@ -160,7 +160,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   const pose = mkPose();
   const past = mkPose();
   const R = new Float32Array(9);
-  const env = { night: 0.5, windFromDeg: 280.5 };
+  const env = createBoatEnv(); // the sampler's complete env record (one hidden class, double fields)
   /** Scratch wake vertex pair (see putWake). */
   const W = { x: 0.5, z: 0.5, dx: 0.5, dz: 0.5, halfW: 0.5, age: 0.5, strength: 0.5, wash: 0.5 };
   const MODEL_KEYS = Object.keys(models);

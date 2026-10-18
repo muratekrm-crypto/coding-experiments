@@ -14,6 +14,11 @@ export const CAMERA_MODES = ['chase', 'cockpit', 'orbit', 'tower', 'flyby'];
 const DEG = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
 const DEFAULT_INFO = { cockpitEye: [0, 1, -2], cockpitFov: 65, cockpitPitch: -6 * DEG, chase: { distance: 15, height: 3.5 }, radius: 6 };
+/**
+ * Fixed cameras (tower, replay long-lens shots) need a clear line through the env's fog + haze:
+ * optical depth below this (≥ 30 % of the aircraft's contrast survives).
+ */
+export const CLEAR_TAU = 1.2;
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -366,6 +371,13 @@ export class CameraDirector {
   }
 
   // ---------------------------------------------------------------------------------- tower
+  /**
+   * Fixed vantage point for the tower view: a control tower cab near an airport, else the nearest
+   * scenic vista, else a roaming ground observer ahead of the aircraft. Every candidate needs
+   * terrain line of sight AND a clear view through the env's fog/haze (a vista standing in Karl
+   * the Fog — Lands End, Ocean Beach, Pacifica on a foggy day — only shows grey); when nothing on
+   * the ground can see the aircraft, the observer moves up above the marine layer.
+   */
   pickTowerAnchor(T, info) {
     const p = T.position;
     const cands = [];
@@ -386,27 +398,89 @@ export class CameraDirector {
       cands.push({ name: v.name, x: v.x, y: this.groundY(v.x, v.z) + v.above, z: v.z, d });
     }
     cands.sort((a, b) => a.d - b.d);
-    for (const c of cands.slice(0, 6)) {
+    // the anchor in use gets a looser fog threshold (no flapping between two vistas at the limit)
+    const cur = this.fixed;
+    const tauFor = (c) => (cur && c.name === cur.name && c.x === cur.x ? CLEAR_TAU * 1.4 : CLEAR_TAU);
+    let tried = 0;
+    for (const c of cands) {
+      if (tried >= 8) break;
       _a.set(c.x, c.y, c.z);
       if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < info.radius * 3) continue;
-      if (!this.blocked(_a, p)) return c;
+      tried++;
+      if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(c))) return c;
     }
     // roaming ground observer ahead and to the side of the flight path
     const o = this.dynObserver;
     if (o && Math.hypot(o.x - p.x, o.z - p.z) < 4500) {
       _a.set(o.x, o.y, o.z);
-      if (!this.blocked(_a, p)) return o;
+      if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(o))) return o;
     }
     _fwd.set(0, 0, -1).applyQuaternion(T.quaternion);
     _fwd.y = 0;
     if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1);
     _fwd.normalize();
     const side = (this.flySide = -this.flySide);
-    const lead = Math.min(2500, 300 + (T.velocity?.length() ?? 0) * 12);
-    const x = p.x + _fwd.x * lead - _fwd.z * side * 600;
-    const z = p.z + _fwd.z * lead + _fwd.x * side * 600;
-    this.dynObserver = { name: 'observer', x, y: this.groundY(x, z) + 20, z };
-    return this.dynObserver;
+    const lead0 = Math.min(2500, 300 + (T.velocity?.length() ?? 0) * 12);
+    // both sides, nearer when the far one is hazy; the least-bad one when none is clear
+    let best = null;
+    let bestTau = Infinity;
+    for (let k = 0; k < 4; k++) {
+      const s = k % 2 ? -side : side;
+      const lead = k < 2 ? lead0 : lead0 * 0.45;
+      const lat = k < 2 ? 600 : 300;
+      const x = p.x + _fwd.x * lead - _fwd.z * s * lat;
+      const z = p.z + _fwd.z * lead + _fwd.x * s * lat;
+      _b.set(x, this.groundY(x, z) + 20, z);
+      this.liftAboveFog(_b, p.y + info.radius * 2 + 60);
+      if (this.blocked(_b, p)) continue;
+      const tau = this.opticalDepth(_b, p);
+      if (tau < bestTau) {
+        bestTau = tau;
+        best = { name: 'observer', x: _b.x, y: _b.y, z: _b.z };
+      }
+      if (tau < CLEAR_TAU) break;
+    }
+    if (!best) {
+      const x = p.x + _fwd.x * lead0 - _fwd.z * side * 600;
+      const z = p.z + _fwd.z * lead0 + _fwd.x * side * 600;
+      best = { name: 'observer', x, y: Math.max(this.groundY(x, z) + 20, p.y), z };
+    }
+    this.dynObserver = best;
+    return best;
+  }
+
+  /**
+   * Fog + haze optical depth along a → b from the env's visibility (β = 3.912 / visibility),
+   * trapezoid over 12 samples. 0 without an env.
+   */
+  opticalDepth(a, b) {
+    const env = this.getEnv?.();
+    if (!env?.visibilityAt) return 0;
+    const n = 12;
+    const d = a.distanceTo(b);
+    let tau = 0;
+    try {
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const v = env.visibilityAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+        const w = i === 0 || i === n ? 0.5 : 1;
+        tau += (w * 3.912) / Math.max(v, 1);
+      }
+    } catch {
+      return 0;
+    }
+    return (tau * d) / n;
+  }
+
+  /** true when a camera at a sees the aircraft at b: not inside the fog, little fog/haze between. */
+  seesThroughAir(a, b, tauMax = CLEAR_TAU) {
+    return !this.inFog(a) && this.opticalDepth(a, b) < tauMax;
+  }
+
+  /** Raises p in steps until it is out of the marine layer (never above maxY). */
+  liftAboveFog(p, maxY) {
+    for (let i = 0; i < 24 && this.inFog(p) && p.y < maxY; i++) p.y = Math.min(p.y + 25, maxY);
+    return p;
   }
 
   tower(dt, T, info, snap) {
@@ -581,24 +655,38 @@ export class CameraDirector {
       this.fixed = f;
       return;
     }
-    // tower shot: a long-lens spot 250–700 m from the mid-shot position, with line of sight
+    // tower shot: a long-lens spot 120–650 m from the mid-shot position, with line of sight and a
+    // clear view through the fog (else the least-bad spot, lifted out of the marine layer)
     _fwd.set(0, 0, -1).applyQuaternion(pose.quaternion);
     _fwd.y = 0;
     if (_fwd.lengthSq() < 1e-6) _fwd.set(0, 0, -1);
     _fwd.normalize();
     const lat = clamp(150 + speed * 3, 120, 650);
-    for (let k = 0; k < 4; k++) {
+    let best = null;
+    let bestScore = Infinity;
+    for (let k = 0; k < 6; k++) {
       const side = k % 2 ? -s.side : s.side;
-      const lead = (k < 2 ? 0.3 : -0.4) * lat;
-      const x = pose.position.x + _fwd.x * lead - _fwd.z * side * lat;
-      const z = pose.position.z + _fwd.z * lead + _fwd.x * side * lat;
-      const y = this.groundY(x, z) + 6 + (k > 1 ? 30 : 0);
-      _a.set(x, y, z);
-      if (!this.blocked(_a, pose.position) || k === 3) {
-        this.fixed = { name: 'replay-tower', x, y, z };
-        return;
+      const lead = (k < 2 ? 0.3 : k < 4 ? -0.4 : 0) * lat;
+      const l = k < 4 ? lat : lat * 0.5; // nearer when the far spots are hazy
+      const x = pose.position.x + _fwd.x * lead - _fwd.z * side * l;
+      const z = pose.position.z + _fwd.z * lead + _fwd.x * side * l;
+      _a.set(x, this.groundY(x, z) + 6 + (k > 1 ? 30 : 0), z);
+      const fogged = this.inFog(_a);
+      if (fogged) this.liftAboveFog(_a, pose.position.y + info.radius * 2 + 60);
+      const blocked = this.blocked(_a, pose.position);
+      const tau = this.opticalDepth(_a, pose.position);
+      if (!blocked && !fogged && tau < CLEAR_TAU) {
+        best = { name: 'replay-tower', x: _a.x, y: _a.y, z: _a.z };
+        break;
+      }
+      // least bad: line of sight first, then the clearest air
+      const score = (blocked ? 100 : 0) + tau;
+      if (score < bestScore) {
+        bestScore = score;
+        best = { name: 'replay-tower', x: _a.x, y: _a.y, z: _a.z };
       }
     }
+    this.fixed = best;
   }
 
   fixedShot(dt, T, info, snap, sizeK, lookRate) {

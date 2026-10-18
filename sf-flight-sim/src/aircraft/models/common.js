@@ -159,11 +159,14 @@ export function toBodyFrame(fit, { lights = [], anchors = {} }) {
 
 /**
  * Motion-blurred propeller disc (transparent, 1 draw call). Radial alpha follows the blade chord,
- * faint blade "ghosts" sweep around; opacity is lowered from the cockpit.
+ * faint blade "ghosts" sweep around; opacity is lowered from the cockpit. Takes the env-owned fog
+ * (altitude haze + Karl the Fog) like the airframe: pass ctx.env.fogUniforms (kept by reference).
  */
-export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe9e9e2 } = {}) {
+export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe9e9e2, fogUniforms = null } = {}) {
   const g = new THREE.RingGeometry(hubR, radius, 64, 1);
   const uniforms = {
+    ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+    ...(fogUniforms ?? {}),
     uAngle: { value: 0 },
     uOpacity: { value: 0 },
     uLight: { value: 1 }, // unlit shader: dimmed with the scene light (night)
@@ -177,18 +180,23 @@ export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe
     uniforms,
     transparent: true,
     depthWrite: false,
+    fog: true,
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       #include <common>
+      #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       varying vec2 vP;
       void main() {
         vP = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
         #include <logdepthbuf_vertex>
+        #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
       #include <common>
+      #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       uniform float uAngle, uOpacity, uBlades, uR0, uLight;
       uniform vec3 uColor, uTip;
@@ -206,6 +214,7 @@ export function propDisc(radius, hubR, { blades = 2, color = 0x1a1b1d, tip = 0xe
         vec3 col = mix(uColor, uTip, tipBand) * uLight;
         float edge = 1.0 - smoothstep(0.97, 1.0, r);
         gl_FragColor = vec4(col, uOpacity * cover * edge);
+        #include <fog_fragment>
         #include <colorspace_fragment>
       }`,
   });

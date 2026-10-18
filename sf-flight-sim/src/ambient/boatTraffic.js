@@ -33,6 +33,18 @@ export const BOAT_KINDS = Object.freeze({
   anchored: { accel: 0, back: 0, pivot: 0, bob: 0.04, model: 'bulker', lane: 0, ramp: 0, blend: 0 },
 });
 
+/**
+ * Environment record for the per-frame boat sampler: night factor (0 day … 1 night) and the wind
+ * direction (deg, from). Always create it here so every env shares one hidden class with double
+ * fields (the sampler's loads stay monomorphic and unboxed).
+ */
+export function createBoatEnv() {
+  const env = { night: 0.5, windFromDeg: 280.5 };
+  env.night = 0;
+  env.windFromDeg = 280;
+  return env;
+}
+
 /** Sampled polyline with arc length; O(1) lookup (points are ~uniformly spaced). */
 export class Track {
   /** @param {number[][]} points [[x, z], …] */
@@ -317,21 +329,34 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
   const prof = { t: 0.5, d: 0.5, v: 0.5 };
   const pt = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
   const pc = { s: 0.5, x: 0.5, z: 0.5, hdg: 0.5 };
+  /** sample()'s complete env (callers may pass a partial one, or none). */
+  const sampleEnv = createBoatEnv();
 
   /**
    * Samples boat b at ambient clock T. Writes: x, y, z, hdg, pitch, roll, speed (m/s, signed along
    * the bow), alpha (0..1), wake (0..1 strength), moving (bool), backing (bool).
+   * Convenience form (tests, tools); per-frame code uses sampleAt() with a createBoatEnv() object.
    * @param {object} b boat
    * @param {number} T ambient clock, s
    * @param {object} out
-   * @param {{night?:number, windFromDeg?:number}} [env]
+   * @param {{night?:number, windFromDeg?:number}} [env] missing fields: day, wind from 280°
    */
   function sample(b, T, out, env) {
     out.t = T;
-    return sampleAt(b, out, env);
+    sampleEnv.night = env?.night ?? 0;
+    sampleEnv.windFromDeg = env?.windFromDeg ?? 280;
+    return sampleAt(b, out, sampleEnv);
   }
 
-  /** Allocation-free form of sample(): reads the clock from `out.t`. */
+  /**
+   * Allocation-free form of sample(): reads the clock from `out.t`. `env` must be a complete
+   * createBoatEnv() object: its fields are read directly. (`env?.x ?? 280` in this hot sampler
+   * typed the value "number or undefined", so V8 boxed every read into a fresh heap number — 16 B
+   * per sample, ~4.4 KB per frame at dusk when the sailboats' wakes are sampled.)
+   * @param {object} b boat
+   * @param {object} out pose; `out.t` = ambient clock, s
+   * @param {{night:number, windFromDeg:number}} env
+   */
   function sampleAt(b, out, env) {
     const T = out.t;
     const r = b.route;
@@ -412,8 +437,9 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       }
     }
     if (b.kind === 'sail') {
-      const night = env?.night ?? 0;
-      alpha = Math.max(0, Math.min(1, (0.55 - night) / 0.2));
+      // sailboats head home at dusk: fade out between night 0.35 and 0.55
+      const a = (0.55 - env.night) * 5;
+      alpha = a > 1 ? 1 : a < 0 ? 0 : a;
     }
     hdg %= 360;
     if (hdg < 0) hdg += 360;
@@ -427,8 +453,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     out.sail = 0;
     if (b.kind === 'sail') {
       // heel to leeward and trim the boom with the wind (settings.wind.fromDeg)
-      const from = env?.windFromDeg ?? 280;
-      let rel = (((from - hdg) % 360) + 540) % 360 - 180; // wind relative to the bow, + = from starboard
+      const rel = (((env.windFromDeg - hdg) % 360) + 540) % 360 - 180; // wind relative to the bow, + = from starboard
       const a = Math.abs(rel);
       const power = a < 35 ? a / 35 : 1;
       out.roll += (rel > 0 ? -1 : 1) * (6 + 12 * Math.sin(Math.min(a, 110) * D2R)) * power;
@@ -445,7 +470,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     return out;
   }
 
-  return { routes, boats, sample, sampleAt, BOAT_KINDS };
+  return { routes, boats, sample, sampleAt, createEnv: createBoatEnv, BOAT_KINDS };
 }
 
 export { R2D, D2R };

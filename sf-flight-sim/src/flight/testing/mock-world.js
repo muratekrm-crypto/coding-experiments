@@ -63,6 +63,8 @@ export function createMockWorld({
   const runwayEnd = { airport: 'TEST', id: String(Math.round(runwayHeading / 10) % 36 || 36), headingTrue: runwayHeading, threshold: { x: 0, z: 0 }, dir: { x: dx, z: dz }, lengthM: runwayLength, widthM: runwayWidth, elevation };
   const world = {
     terrain: null,
+    /** like the airports module's RUNWAYS (the flare law's approach band) */
+    runways: [runwayEnd],
     /** like the airports module's runwayAt(): runway end under (x, z) aligned with the heading */
     runwayAt(x, z, heading) {
       const a = x * dx + z * dz;

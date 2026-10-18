@@ -7,6 +7,7 @@ import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, elli
 import { planform, hingeAxis, bodyMaterial, fitToConfig, toBodyFrame, propDisc, rot, offset, show, DEG, V3 } from './common.js';
 
 const TAU = Math.PI * 2;
+const NO_SURFACES = Object.freeze({ elevator: 0, aileron: 0, rudder: 0 });
 
 export const DESIGN = {
   id: 'c172',
@@ -52,7 +53,7 @@ function fuseSection(z, o) {
  * Builds the C172.
  * @param {{config?:object, quality?:string, renderer?:THREE.WebGLRenderer}} opts
  */
-export function build({ config, quality = 'high', renderer } = {}) {
+export function build({ config, quality = 'high', renderer, fogUniforms = null } = {}) {
   const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, quality === 'low' ? 1024 : 2048 /* height */);
@@ -315,7 +316,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   group.position.set(0, -fit.gearHeight, -fit.cgZ);
 
   // motion-blurred propeller disc (just in front of the blades)
-  const disc = propDisc(DESIGN.propR, 0.2, { blades: 2 });
+  const disc = propDisc(DESIGN.propR, 0.2, { blades: 2, fogUniforms });
   disc.mesh.position.set(PA[0], PA[1], PA[2] - 0.012);
   group.add(disc.mesh);
   let discScale = 1;
@@ -374,17 +375,18 @@ export function build({ config, quality = 'high', renderer } = {}) {
     },
     /** Drive pivots from the visual state. */
     animate(vs, dt) {
-      const s = vs.surfaces ?? {};
+      const s = vs.surfaces ?? NO_SURFACES;
       rot(bones.elevator, axes.x, -(s.elevator ?? 0) * 24 * DEG);
       rot(bones.rudder, axes.y, (s.rudder ?? 0) * 17 * DEG);
       // + aileron = right roll: right aileron up (negative about its hinge), left down
       rot(bones.aileronR, axes.ailR, -(s.aileron ?? 0) * 20 * DEG);
       rot(bones.aileronL, axes.ailL, (s.aileron ?? 0) * 15 * DEG);
       const fa = (vs.flapsAngle ?? 0) * DEG;
-      for (const sfx of ['R', 'L']) {
-        rot(bones['flap' + sfx], sfx === 'R' ? axes.flapR : axes.flapL, fa);
-        offset(bones['flap' + sfx], axes.flapSlide, Math.min(fa / (30 * DEG), 1) * 0.12);
-      }
+      const slide = Math.min(fa / (30 * DEG), 1) * 0.12;
+      rot(bones.flapR, axes.flapR, fa);
+      offset(bones.flapR, axes.flapSlide, slide);
+      rot(bones.flapL, axes.flapL, fa);
+      offset(bones.flapL, axes.flapSlide, slide);
       // propeller: real rotation aliases badly, so blades below ~450 rpm, blurred disc above
       const rev = (vs.engineRpm ?? 0) * 2700; // rpm
       propAngle = (propAngle + (rev / 60) * TAU * (dt || 0)) % TAU;

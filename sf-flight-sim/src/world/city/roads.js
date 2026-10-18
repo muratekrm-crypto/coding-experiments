@@ -1,9 +1,15 @@
 // Road ribbons (draped, time-sliced on the main thread: the work is height sampling) and street
 // lights (one Points per coarse tile, generated for every road incl. minor streets so the city
 // glitters far beyond the ribbon LOD).
+//
+// Bridges: every bridge polyline has ONE deck profile (roadGeometry.bridgeProfile, built lazily and
+// cached) shared by its tile pieces, its street lights and ctx.city.roadInfo.deckHeight*: straight
+// between the polyline's end vertices, also across creeks; only open-water runs > 300 m are cut.
+// Pieces carry `s0`, their arc-length offset along the polyline. Map roads that run along a
+// landmark bridge's modelled deck are not drawn (setCoverage, ./coverage.js).
 import * as THREE from 'three';
-import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, SIDEWALK_WIDTH, isMajorRoad, tileKey } from './config.js';
-import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK } from './roadGeometry.js';
+import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, SIDEWALK_WIDTH, ROAD_LIFT, isMajorRoad, tileKey } from './config.js';
+import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK, bridgeProfile, profileY } from './roadGeometry.js';
 import { isDrawnRoad } from './data.js';
 import { createLightPoints } from './lights.js';
 import { distToRect } from './buildings.js';
@@ -16,15 +22,31 @@ export function roadWidth(cls, lanes, flags) {
   return w;
 }
 
+/** Polyline length (m) of a flat x,z array. */
+function pathLength(pts) {
+  let L = 0;
+  for (let i = 2; i < pts.length; i += 2) L += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  return L;
+}
+
+/** Endpoint key on the data's 0.25 m vertex grid (connected polylines share bit-identical ends). */
+const endKey = (x, z) => Math.round(x * 4) * 1048576 + Math.round(z * 4);
+
 export class RoadSystem {
   /**
    * @param {object} ctx
    * @param {object} R normalised roads
-   * @param {object} opts { lod, material, lightMaterial, heightAt, maskAt }
+   * @param {object} opts { lod, material, lightMaterial, heightAt, maskAt, urbanAt?, elevatedDecks? }
    */
-  constructor(ctx, R, { lod, material, lightMaterial, heightAt, maskAt, urbanAt = null }) {
+  constructor(ctx, R, { lod, material, lightMaterial, heightAt, maskAt, urbanAt = null, elevatedDecks = false }) {
     this.ctx = ctx;
     this.R = R;
+    /** raise decks by the data's z-order level (see config ELEVATED_DECKS) */
+    this.elevate = !!elevatedDecks && !!R.level;
+    /** polyline id → deck profile (lazy; cleared by invalidateAll) */
+    this._profiles = new Map();
+    /** landmark-deck coverage test (setCoverage) */
+    this.covered = null;
     this.lod = lod;
     this.material = material;
     this.lightMaterial = lightMaterial;
@@ -66,11 +88,16 @@ export class RoadSystem {
       const size = major ? coarse : fine;
       const map = major ? this.major : this.minor;
       const width = roadWidth(cls, lanes, flags);
+      // bridge / above ground level / freeway / ramp: the landmark deck's own road where it runs
+      // along one, whatever height the map draws it at (coverage.js)
+      const structural = !!(flags & (RF.BRIDGE | RF.LINK)) || cls <= ROAD.TRUNK || (R.level ? R.level[i] > 0 : false);
+      let s0 = 0; // arc length of the next piece's first vertex along the polyline
       splitPolylineByGrid(R.xz, R.start[i], R.start[i + 1], size, TILE.originX, TILE.originZ, (tx, tz, pts) => {
         const k = tileKey(tx, tz, major);
         let t = map.get(k);
         if (!t) map.set(k, (t = { tx, tz, size, major, pieces: [], mesh: null, state: 0 }));
-        const piece = { pts: Float32Array.from(pts), cls, flags, lanes, width, id: i };
+        const piece = { pts: Float32Array.from(pts), cls, flags, lanes, width, id: i, s0, structural };
+        s0 += pathLength(pts);
         t.pieces.push(piece);
         addLight(piece);
       });
@@ -89,13 +116,138 @@ export class RoadSystem {
 
   /** Rebuild everything (e.g. airport surfaces appeared late). */
   invalidateAll() {
-    if (this._job) {
+    this._profiles.clear();
+    this._invalidate(null);
+  }
+
+  /** Marks built tiles (all, or those intersecting one of `boxes` [x0, z0, x1, z1]) for rebuilding. */
+  _invalidate(boxes) {
+    const hit = (t, size) => {
+      if (!boxes) return true;
+      const r = this._rect(t, size);
+      return boxes.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1]);
+    };
+    if (this._job && hit(this._job.t, this._job.kind === 'light' || this._job.t.major ? this.coarseSize : this.fineSize)) {
       this._job.t.state = 3;
       this._job = null;
     }
-    for (const map of [this.minor, this.major]) for (const t of map.values()) if (t.state === 2) t.state = 3;
-    for (const lt of this.lightTiles.values()) if (lt.state === 2) lt.state = 3;
+    for (const map of [this.minor, this.major]) for (const t of map.values()) if (t.state === 2 && hit(t, t.major ? this.coarseSize : this.fineSize)) t.state = 3;
+    for (const lt of this.lightTiles.values()) if (lt.state === 2 && hit(lt, this.coarseSize)) lt.state = 3;
     this._replanIn = 0;
+  }
+
+  /**
+   * Landmark-deck coverage (./coverage.js buildLaneCoverage result, or null): map roads running
+   * along a modelled landmark deck are not drawn. Rebuilds the tiles the old and new decks touch.
+   */
+  setCoverage(cov) {
+    const boxes = [...(this._coverage?.boxes ?? []), ...(cov?.boxes ?? [])];
+    this._coverage = cov ?? null;
+    this.covered = cov?.covered ?? null;
+    if (boxes.length) this._invalidate(boxes);
+  }
+
+  /** Levels of the elevated roads continuing at polyline `id`'s first / last vertex (0 = ground). */
+  _endLevels(id) {
+    const R = this.R;
+    if (!this._ends) {
+      // endpoints of every road above ground level (1.4k polylines): key → [id, level, …]
+      this._ends = new Map();
+      for (let i = 0; i < R.count; i++) {
+        const lv = R.level[i];
+        if (lv <= 0) continue;
+        for (const v of [R.start[i], R.start[i + 1] - 1]) {
+          const k = endKey(R.xz[2 * v], R.xz[2 * v + 1]);
+          let a = this._ends.get(k);
+          if (!a) this._ends.set(k, (a = []));
+          a.push(i, lv);
+        }
+      }
+    }
+    const at = (v) => {
+      const a = this._ends.get(endKey(R.xz[2 * v], R.xz[2 * v + 1]));
+      let best = 0;
+      if (a) for (let j = 0; j < a.length; j += 2) if (a[j] !== id && a[j + 1] > best) best = a[j + 1];
+      return best;
+    };
+    return { levelStart: at(R.start[id]), levelEnd: at(R.start[id + 1] - 1) };
+  }
+
+  /**
+   * Deck profile of polyline `id` (bridges; also roads above ground level when decks are elevated),
+   * or null for roads draped on the terrain. Cached.
+   */
+  profile(id) {
+    const R = this.R;
+    const level = R.level ? R.level[id] : 0;
+    const flags = R.flags ? R.flags[id] : 0;
+    const lifted = this.elevate && level > 0;
+    if (!(flags & RF.BRIDGE) && !lifted) return null;
+    let p = this._profiles.get(id);
+    if (!p) {
+      const o = lifted ? { elevate: true, level, ...this._endLevels(id) } : undefined;
+      p = bridgeProfile(R.xz, R.start[id], R.start[id + 1], R.cls[id], this.heightAt, this.maskAt, o);
+      this._profiles.set(id, p);
+    }
+    return p;
+  }
+
+  /** Drawn road surface height of polyline `id` at arc length `s` (m) from its first vertex. */
+  deckHeightAt(id, s) {
+    const R = this.R;
+    // the point at arc length s (clamped to the polyline)
+    let acc = 0;
+    let x = R.xz[2 * R.start[id]];
+    let z = R.xz[2 * R.start[id] + 1];
+    for (let v = R.start[id] + 1; v < R.start[id + 1]; v++) {
+      const bx = R.xz[2 * v];
+      const bz = R.xz[2 * v + 1];
+      const len = Math.hypot(bx - x, bz - z);
+      if (acc + len >= s && len > 0) {
+        const t = Math.max(0, (s - acc) / len);
+        x += (bx - x) * t;
+        z += (bz - z) * t;
+        acc = s;
+        break;
+      }
+      acc += len;
+      x = bx;
+      z = bz;
+    }
+    return this._surface(id, x, z, s);
+  }
+
+  /** Drawn road surface height of polyline `id` at (x, z) (projected onto the polyline). */
+  deckHeight(id, x, z) {
+    const R = this.R;
+    let best = Infinity;
+    let bestS = 0;
+    let acc = 0;
+    for (let v = R.start[id] + 1; v < R.start[id + 1]; v++) {
+      const ax = R.xz[2 * v - 2];
+      const az = R.xz[2 * v - 1];
+      const dx = R.xz[2 * v] - ax;
+      const dz = R.xz[2 * v + 1] - az;
+      const L2 = dx * dx + dz * dz;
+      const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0;
+      const d = (ax + dx * t - x) ** 2 + (az + dz * t - z) ** 2;
+      const L = Math.sqrt(L2);
+      if (d < best) {
+        best = d;
+        bestS = acc + L * t;
+      }
+      acc += L;
+    }
+    return this._surface(id, x, z, bestS);
+  }
+
+  _surface(id, x, z, s) {
+    const cls = this.R.cls[id];
+    const lift = ROAD_LIFT[cls] ?? 0.3;
+    const h = this.heightAt(x, z);
+    const p = this.profile(id);
+    if (!p) return h + lift;
+    return Math.max(profileY(p, s), (h > 0 ? h : 0) + lift);
   }
 
   _rect(t, size) {
@@ -148,7 +300,7 @@ export class RoadSystem {
     const buf = (this._buf ??= new RibbonBuffer(1 << 15)); // reused: no regrowth garbage per tile
     buf.reset();
     for (const p of t.pieces) {
-      const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt);
+      const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt, { profile: this.profile(p.id), s0: p.s0, covered: this.covered, structural: p.structural });
       const sw = p.flags & RF.SIDEWALK ? SIDEWALK_WIDTH[p.cls] : 0;
       let along = 0;
       for (const run of runs) along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along, sw);
@@ -193,7 +345,7 @@ export class RoadSystem {
     const mask = this.maskAt;
     let k = 0;
     for (const p of t.pieces) {
-      placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand());
+      placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand(), { profile: this.profile(p.id), s0: p.s0, covered: this.covered, structural: p.structural });
       if ((++k & 3) === 0 && performance.now() > this._deadline) yield;
     }
     if (out.length > 4096 && performance.now() > this._sliceStart + 0.25) yield;

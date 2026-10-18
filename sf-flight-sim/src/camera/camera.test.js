@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { CameraDirector, CAMERA_MODES } from './director.js';
+import { CameraDirector, CAMERA_MODES, CLEAR_TAU } from './director.js';
+import { VISTAS } from './vistas.js';
 import { SpringVec3, springScalar } from './spring.js';
 
 // hilly fake world: terrain everywhere (no water), sea level elsewhere
@@ -164,6 +165,81 @@ describe('CameraDirector', () => {
     expect(camera.position.x).toBeCloseTo(1200, 0);
     expect(camera.position.y).toBeCloseTo(67, 0);
     expect(camera.fov).toBeLessThan(30);
+  });
+});
+
+describe('fixed cameras and Karl the Fog', () => {
+  const flat = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'ground' }), heightAt: () => 0 };
+  const landsEnd = VISTAS.find((v) => v.name === 'Lands End');
+  /** fake env: a marine layer `top` m deep inside `inside(x, z)`, haze-clear air elsewhere */
+  const fogEnv = (inside, top = 150) => {
+    const marineDensityAt = (x, y, z) => (inside(x, z) && y < top ? 1 : 0);
+    return { marineDensityAt, visibilityAt: (x, y, z) => (marineDensityAt(x, y, z) > 0 ? 150 : 40000) };
+  };
+  const tauOf = (d, p) => d.opticalDepth(new THREE.Vector3(d.fixed.x, d.fixed.y, d.fixed.z), p);
+
+  it('the tower view never picks a vista standing in the fog (QA v3: Lands End, solid grey)', () => {
+    const env = fogEnv((x, z) => Math.hypot(x - landsEnd.x, z - landsEnd.z) < 2500);
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: flat, getEnv: () => env });
+    d.setMode('tower');
+    const T = makeTarget();
+    T.position.set(landsEnd.x + 900, 320, landsEnd.z - 900); // Lands End is the nearest vista
+    T.velocity.set(0, 0, -120);
+    // without the env the nearest vista wins — that is the one standing in the fog
+    const blind = new CameraDirector({ camera: new THREE.PerspectiveCamera(), world: flat });
+    expect(blind.pickTowerAnchor(T, info).name).toBe('Lands End');
+    fly(d, T, 10);
+    expect(d.fixed.name).not.toBe('Lands End');
+    expect(env.marineDensityAt(camera.position.x, camera.position.y, camera.position.z)).toBe(0);
+    expect(tauOf(d, T.position)).toBeLessThan(CLEAR_TAU);
+  });
+
+  it('when every vantage point on the ground is fogged, the observer rises above the layer', () => {
+    const env = fogEnv(() => true, 200);
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: flat, getEnv: () => env });
+    d.setMode('tower');
+    const T = makeTarget();
+    T.position.set(landsEnd.x + 900, 420, landsEnd.z - 900);
+    fly(d, T, 10);
+    expect(camera.position.y).toBeGreaterThan(200);
+    expect(tauOf(d, T.position)).toBeLessThan(CLEAR_TAU);
+    // looking at the aircraft
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    expect(fwd.dot(T.position.clone().sub(camera.position).normalize())).toBeGreaterThan(0.999);
+  });
+
+  it('replay long-lens tower shots avoid the fog too', () => {
+    const env = fogEnv(() => true, 120);
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const replay = {
+      active: true,
+      elapsed: 0,
+      duration: 40,
+      startAt: 0,
+      endAt: 40,
+      poseAt: (t, out) => {
+        out.position.set(t * 120, 300, 0);
+        out.quaternion.setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0));
+        out.velocity.set(120, 0, 0);
+        return out;
+      },
+    };
+    const d = new CameraDirector({ camera, world: flat, getEnv: () => env, getReplay: () => replay });
+    d.setMode('replay');
+    const T = makeTarget();
+    let towerShots = 0;
+    for (let i = 0; i < 60 * 36; i++) {
+      replay.elapsed = i / 60;
+      replay.poseAt(replay.elapsed, T);
+      d.update(1 / 60, T);
+      if (d.shot?.type === 'tower' && d.fixed?.name === 'replay-tower') {
+        towerShots++;
+        expect(env.marineDensityAt(d.fixed.x, d.fixed.y, d.fixed.z), 'tower spot out of the fog').toBe(0);
+      }
+    }
+    expect(towerShots).toBeGreaterThan(0);
   });
 });
 

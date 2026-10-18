@@ -42,12 +42,16 @@ export class SpringVec3 {
     const detInv = 1 / (f + hhoo);
     const p = this.value;
     const v = this.velocity;
-    for (const k of ['x', 'y', 'z']) {
-      const x = p[k];
-      const vv = v[k];
-      p[k] = (f * x + dt * vv + hhoo * target[k]) * detInv;
-      v[k] = (vv + hoo * (target[k] - x)) * detInv;
-    }
+    // unrolled per component (no per-frame arrays / strings)
+    const x = p.x;
+    const y = p.y;
+    const z = p.z;
+    p.x = (f * x + dt * v.x + hhoo * target.x) * detInv;
+    p.y = (f * y + dt * v.y + hhoo * target.y) * detInv;
+    p.z = (f * z + dt * v.z + hhoo * target.z) * detInv;
+    v.x = (v.x + hoo * (target.x - x)) * detInv;
+    v.y = (v.y + hoo * (target.y - y)) * detInv;
+    v.z = (v.z + hoo * (target.z - z)) * detInv;
     return p;
   }
 }
@@ -72,21 +76,31 @@ export class SpringQuat {
     if (!(dt > 0)) return this.value;
     const q = this.value;
     // keep the target in our hemisphere so the spring takes the short way round
-    const sgn = q.x * target.x + q.y * target.y + q.z * target.z + q.w * target.w < 0 ? -1 : 1;
+    const sgn = q._x * target._x + q._y * target._y + q._z * target._z + q._w * target._w < 0 ? -1 : 1;
     const f = 1 + 2 * dt * omega;
     const oo = omega * omega;
     const hoo = dt * oo;
     const hhoo = dt * hoo;
     const detInv = 1 / (f + hhoo);
     const v = this.velocity;
-    const comps = ['x', 'y', 'z', 'w'];
-    for (const k of comps) {
-      const x = q['_' + k];
-      const t = target['_' + k] * sgn;
-      const vv = v[k];
-      q['_' + k] = (f * x + dt * vv + hhoo * t) * detInv;
-      v[k] = (vv + hoo * (t - x)) * detInv;
-    }
+    // unrolled per component (no per-frame arrays / strings); the private fields skip the
+    // per-component onChange callbacks, normalize() fires it once
+    const qx = q._x;
+    const qy = q._y;
+    const qz = q._z;
+    const qw = q._w;
+    const tx = target._x * sgn;
+    const ty = target._y * sgn;
+    const tz = target._z * sgn;
+    const tw = target._w * sgn;
+    q._x = (f * qx + dt * v.x + hhoo * tx) * detInv;
+    q._y = (f * qy + dt * v.y + hhoo * ty) * detInv;
+    q._z = (f * qz + dt * v.z + hhoo * tz) * detInv;
+    q._w = (f * qw + dt * v.w + hhoo * tw) * detInv;
+    v.x = (v.x + hoo * (tx - qx)) * detInv;
+    v.y = (v.y + hoo * (ty - qy)) * detInv;
+    v.z = (v.z + hoo * (tz - qz)) * detInv;
+    v.w = (v.w + hoo * (tw - qw)) * detInv;
     q.normalize(); // also fires onChange callbacks
     return q;
   }

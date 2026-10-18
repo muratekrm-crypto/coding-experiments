@@ -183,6 +183,32 @@ describe('aircraft system', () => {
     expect(s).not.toBe(ctx.aircraft.state);
   });
 
+  it('a crash in the cockpit view watches the wreck from outside until the reset', async () => {
+    const { ctx, setAircraft, step } = await makeSystems('fa18');
+    const modes = [];
+    ctx.bus.on('camera:mode', (e) => modes.push(e.mode));
+    ctx.bus.emit('camera:set', { mode: 'cockpit' });
+    step(2);
+    expect(ctx.cameraMode).toBe('cockpit');
+    const s = ctx.aircraft.state;
+    s.velocity.set(0, -20, -120);
+    s.position.y = 30;
+    step(2);
+    s.crashed = true;
+    s.crashReason = 'Crashed into terrain';
+    s.velocity.set(0, 0, 0); // the flight model zeroes it before main.js emits the event
+    ctx.bus.emit('aircraft:crash', { reason: s.crashReason, state: s });
+    step(2);
+    expect(ctx.aircraftVisual.hidden).toBe(true);
+    expect(ctx.cameraMode).toBe('chase');
+    expect(ctx.aircraftVisual.interior).toBe(false);
+    setAircraft('fa18'); // Backspace / sim:reset respawns the aircraft
+    step(2);
+    expect(ctx.aircraftVisual.hidden).toBe(false);
+    expect(ctx.cameraMode).toBe('cockpit');
+    expect(modes).toEqual(['cockpit', 'chase', 'cockpit']);
+  });
+
   it('cycles camera modes and announces them', async () => {
     const { ctx, step, camera } = await makeSystems('b737');
     const seen = [];

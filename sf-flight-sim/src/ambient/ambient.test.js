@@ -8,7 +8,7 @@ import { World } from '../core/world.js';
 import { latLonToLocal } from '../core/geo.js';
 import { init } from './index.js';
 import { loadWaterQuery } from './tools/planRoutes.mjs';
-import { profileAllocations, probePlayer } from './tools/allocLib.mjs';
+import { profileAllocations, probePlayer, ALLOC_CASES } from './tools/allocLib.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 let terrain = null;
@@ -114,12 +114,14 @@ describe('ambient system', () => {
     ctx.ambient.dispose();
   }, 60000);
 
-  it('allocates no garbage per frame in steady state (day and night, player on a runway)', async () => {
-    // Sampling heap profiler with short-lived objects kept (no GC flags needed). Before the fix the
-    // update produced ~7–19 KB of garbage per frame. The minimum over a few windows is taken so a
-    // one-off JIT deopt/re-optimization inside a window cannot make the test flaky.
-    for (const time of [14, 21.5]) {
-      const ctx = mockCtx({ time });
+  it('allocates no garbage per frame in steady state (day, night, dawn and dusk; player on a runway)', async () => {
+    // Sampling heap profiler with short-lived objects kept (no GC flags needed). Before the fixes the
+    // update produced ~7–19 KB of garbage per frame, and ~4.4 KB at dawn/dusk (env.nightFactor
+    // between 0 and 1: boat sampler boxing). The minimum over a few windows is taken so a one-off
+    // JIT deopt/re-optimization inside a window cannot make the test flaky.
+    for (const c of ALLOC_CASES) {
+      const ctx = mockCtx({ time: c.time });
+      ctx.env = c.env ? { ...c.env } : null;
       ctx.aircraft = probePlayer();
       const sys = await init(ctx);
       await untilRoads(ctx, sys);
@@ -127,10 +129,11 @@ describe('ambient system', () => {
       for (let i = 0; i < 12000; i++) step(); // warm-up: let the JIT optimize the hot paths
       let best = Infinity;
       for (let w = 0; w < 3; w++) best = Math.min(best, (await profileAllocations(step, 1500)).perFrame);
-      expect(best, `time ${time}: ${best.toFixed(1)} B/frame`).toBeLessThan(96);
+      expect(best, `${c.name} (time ${c.time}): ${best.toFixed(1)} B/frame`).toBeLessThan(64);
       ctx.ambient.dispose();
+      await new Promise((r) => setTimeout(r, 0)); // let the worker's RPC breathe on a loaded machine
     }
-  }, 300000);
+  }, 600000);
 
   it('follows the time of day: few airliners, no ferries / tour boats / tour flights at 03:00', async () => {
     const run1h = async (time) => {

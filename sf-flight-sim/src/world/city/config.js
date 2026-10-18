@@ -24,8 +24,9 @@ export const LOD = Object.freeze({
   high: { nearDetail: 950, minorBuildings: 4200, majorBuildings: 28000, minorRoads: 3400, majorRoads: 15000, lights: 28000, trees: 3600, trees3d: 500, fade: 800, workers: 3 },
 });
 
-/** Facade styles (worker picks one per building; the facade shader branches on it). */
-export const STYLE = Object.freeze({ RESIDENTIAL: 0, OFFICE: 1, GLASS: 2, INDUSTRIAL: 3, CIVIC: 4, HIGHRISE_RES: 5 });
+/** Facade styles (worker picks one per building; the facade shader branches on it). SOLID: slender
+ *  free-standing structures (smokestacks, bell towers, spires) — plain masonry, no windows. */
+export const STYLE = Object.freeze({ RESIDENTIAL: 0, OFFICE: 1, GLASS: 2, INDUSTRIAL: 3, CIVIC: 4, HIGHRISE_RES: 5, SOLID: 6 });
 
 /** Building kinds after normalisation (data class strings → these codes). */
 export const KIND = Object.freeze({ UNKNOWN: 0, RESIDENTIAL: 1, COMMERCIAL: 2, INDUSTRIAL: 3, CIVIC: 4, OTHER: 5 });
@@ -64,6 +65,29 @@ export const LIGHT_SPACING = Object.freeze([42, 46, 38, 40, 42, 46, 0, 60, 46, 0
 
 /** Road ribbon height above the terrain sample (m) per class (major roads above minor ones). */
 export const ROAD_LIFT = Object.freeze([0.55, 0.5, 0.45, 0.42, 0.38, 0.32, 0.28, 0.3, 0.5, 0.25, 0]);
+
+/**
+ * Bridges (roadGeometry.bridgeProfile). A bridge polyline is drawn as one deck: straight between the
+ * road heights at its two END vertices, never below the ground, at least WATER_DECK m above the
+ * water. Only water runs longer than WATER_SPAN_MAX are cut (open-Bay crossings: the landmark
+ * models draw the big bridges; the city draws no floating ribbon there) — creek and channel
+ * crossings (I-280 over Mission / Islais Creek, 3rd St over Mission Creek …) stay.
+ */
+export const BRIDGE = Object.freeze({
+  WATER_SPAN_MAX: 300, // m of contiguous water under a bridge before that stretch is cut
+  WATER_DECK: 1.5, // m MSL: lowest road surface over water
+  LEVEL_HEIGHT: 6.5, // m per Overture z-order level (elevated decks, when enabled)
+  LEVEL_RAMP: 130, // m over which a deck climbs from a lower neighbour's level to its own
+});
+
+/**
+ * Elevated decks by the data's z-order `level` (I-80 skyway, Central Freeway, I-280 viaducts …).
+ * OFF by default: ambient road traffic places its cars with the ground-level rule, so raising only
+ * the city's decks would leave the cars driving under them. Turn on together with ambient
+ * following ctx.city.roadInfo.deckHeightAt / deckHeight (or per run: init(ctx, {elevatedDecks}),
+ * URL ?roadDecks=elevated).
+ */
+export const ELEVATED_DECKS = false;
 
 export function tileKey(tx, tz, coarse = false) {
   return `${coarse ? 'C' : 'F'}${tx},${tz}`;

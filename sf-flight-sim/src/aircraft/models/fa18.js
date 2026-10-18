@@ -11,10 +11,11 @@
 import * as THREE from 'three';
 import { Atlas } from '../atlas.js';
 import { buildFA18Cockpit } from '../cockpit/fa18.js';
-import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, wheel, swatchUV, mirrorX, wingGeometry, lerp, superellipsePoint } from '../geom.js';
+import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, roundedBox, wheel, swatchUV, mirrorX, wingGeometry, lerp, superellipsePoint } from '../geom.js';
 import { planform, bodyMaterial, glassMaterial, fitToConfig, toBodyFrame, rot, rot2, offset, show, DEG, V3 } from './common.js';
 
 const TAU = Math.PI * 2;
+const NO_SURFACES = Object.freeze({ elevator: 0, aileron: 0, rudder: 0 });
 
 export const DESIGN = {
   id: 'fa18',
@@ -177,7 +178,7 @@ function bodyTop(z) {
 }
 
 /** Builds the Hornet. */
-export function build({ config, quality = 'high', renderer } = {}) {
+export function build({ config, quality = 'high', renderer, fogUniforms = null } = {}) {
   const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, 2048);
@@ -215,6 +216,10 @@ export function build({ config, quality = 'high', renderer } = {}) {
     radome: atlas.swatch('radome', BLUE, 0.35, 0),
     glassHud: atlas.swatch('glassHud', '#4f6b5c', 0.05, 0.4),
     cushion: atlas.swatch('cushion', '#59563f', 0.85, 0),
+    suit: atlas.swatch('suit', '#141b2e', 0.9, 0),
+    helmet: atlas.swatch('helmet', '#e3b23a', 0.25, 0.15),
+    visor: atlas.swatch('visor', '#121418', 0.06, 0.35),
+    mask: atlas.swatch('mask', '#585b61', 0.6, 0.1),
   };
   const pb = new PartBuilder();
   const lightsDef = [];
@@ -269,16 +274,27 @@ export function build({ config, quality = 'high', renderer } = {}) {
     } }), sw);
   pb.add(frame(3.92, 4.0, 0.018, S.dark));
   pb.add(frame(6.38, 6.5, 0.012, S.dark));
-  for (const side of [1, -1]) pb.add(box([side * 0.49, railY - 0.005, 4.95], [0.05, 0.06, 3.15], { sw: S.dark }));
+  // canopy sills: rails following the glass edge (narrow at the windscreen, full width aft)
+  const sillZs = [];
+  for (let i = 0; i <= 16; i++) sillZs.push(lerp(canopyZ0 + 0.04, 6.52, i / 16));
+  const sill = loftGeometry({ zs: sillZs, radial: 12, capStart: S.dark, capEnd: S.dark, section: (z, o) => {
+    canopySection(z, o);
+    const edge = o.w;
+    return Object.assign(o, { cx: edge, cy: railY - 0.005, hTop: 0.03, hBot: 0.03, w: 0.026, n: 3.5, nBot: undefined, wTop: undefined });
+  } });
+  swatchUV(sill, S.dark);
+  pb.add(sill);
+  pb.add(mirrorX(sill));
   // cockpit seen through the glass (its own bone: hidden from inside, where the interior takes over)
   pb.bone('extCockpit', 'root', [0, railY, 5]);
   const EC = 'extCockpit';
   pb.add(box([0, railY - 0.06, 4.95], [0.86, 0.04, 2.9], { sw: S.tub }), EC);
-  pb.add(box([0, 3.13, 3.92], [0.74, 0.08, 0.34], { sw: S.tub }), EC); // coaming
+  pb.add(box([0, 3.13, 3.97], [0.58, 0.08, 0.3], { sw: S.tub }), EC); // coaming (inside the windscreen)
   pb.add(box([0, 3.2, 3.86], [0.2, 0.08, 0.16], { sw: S.black }), EC); // HUD body
   pb.add(box([0, 3.33, 3.88], [0.17, 0.2, 0.012], { sw: S.glassHud, rot: [-0.35, 0, 0] }), EC); // combiner
-  for (const side of [1, -1]) pb.add(box([side * 0.4, 2.92, 5.0], [0.12, 0.08, 1.1], { sw: S.tub }), EC); // consoles
-  ejectionSeat(pb, [0, railY - 0.05, 5.5], S, EC);
+  for (const side of [1, -1]) pb.add(box([side * 0.39, 2.92, 5.0], [0.1, 0.08, 1.1], { sw: S.tub }), EC); // consoles
+  // seat + pilot placed from the design eye; everything stays inside the canopy (model test)
+  seatAndPilot(pb, DESIGN.eye, S, EC);
 
   // ---------------------------------------------------------------- LEX
   // the Hornet's big leading-edge extensions: from the windscreen sides sweeping out (ogee) into
@@ -586,7 +602,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
   canopy.renderOrder = 2;
   group.add(canopy);
   // afterburner flames (both engines, one draw call)
-  const flames = createFlames([[NX, NY, 17.0], [-NX, NY, 17.0]]);
+  const flames = createFlames([[NX, NY, 17.0], [-NX, NY, 17.0]], fogUniforms);
   group.add(flames.mesh);
 
   const X = V3(1, 0, 0);
@@ -617,6 +633,8 @@ export function build({ config, quality = 'high', renderer } = {}) {
     wheelContacts: body.wheelContacts,
     debrisColors: [BLUE, BLUE, BLUE, GOLD, '#2b2e33', '#77716a'],
     gear,
+    /** canopy glass section (design frame) — the model test keeps the seat + pilot inside it */
+    canopy: { z0: canopyZ0, z1: canopyZ1, section: canopySection },
     info: {
       cockpitEye: fit.toBody(DESIGN.eye),
       cockpitFov: 70,
@@ -632,7 +650,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
     },
     animate(vs, dt) {
       dt = dt || 0;
-      const s = vs.surfaces ?? {};
+      const s = vs.surfaces ?? NO_SURFACES;
       const el = s.elevator ?? 0;
       const ai = s.aileron ?? 0;
       // stabilators: symmetric pitch + differential roll
@@ -662,7 +680,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
         if (gw.role === 'nose') {
           offset(B.nosePiston, Y, d);
           rot(B.noseSteer, Y, -(vs.steering ?? 0) * 70 * DEG * p);
-        } else offset(B[gw.role === 'mainR' ? 'mpistonR' : 'mpistonL'], Y, d);
+        } else offset(gw.role === 'mainR' ? B.mpistonR : B.mpistonL, Y, d);
         omega[gw.i] = comp > 0.002 && vs.onGround ? (vs.groundSpeed ?? 0) / gw.r : omega[gw.i] * Math.exp(-dt * (p < 0.98 ? 3 : 0.4));
         spin[gw.i] = (spin[gw.i] + omega[gw.i] * dt) % TAU;
         rot(B[gw.bone], X, -spin[gw.i]);
@@ -671,7 +689,8 @@ export function build({ config, quality = 'high', renderer } = {}) {
       const ab = vs.afterburner ?? 0;
       const rpm = vs.engineRpm ?? 0;
       const ns = 1 + 0.1 * ab - 0.04 * Math.max(0, rpm - 0.7);
-      for (const sfx of ['R', 'L']) B['nozzle' + sfx]?.scale.set(ns, ns, 1);
+      B.nozzleR?.scale.set(ns, ns, 1);
+      B.nozzleL?.scale.set(ns, ns, 1);
       flameT += dt;
       flames.update(ab, rpm, flameT);
       rot(B.speedbrake, X, -(vs.speedbrake ?? 0) * 60 * DEG); // aft edge rises
@@ -693,24 +712,53 @@ export function build({ config, quality = 'high', renderer } = {}) {
   return model;
 }
 
-/** NACES-style ejection seat seen through the canopy: pan, back, headbox, side beams, handle. */
-function ejectionSeat(pb, [x, y, z], S, bone = 'root') {
-  pb.add(box([x, y + 0.22, z - 0.16], [0.48, 0.12, 0.46], { sw: S.cushion }), bone);
-  pb.add(box([x, y + 0.56, z + 0.1], [0.46, 0.6, 0.12], { sw: S.cushion, rot: [-0.22, 0, 0] }), bone);
-  pb.add(box([x, y + 0.95, z + 0.2], [0.34, 0.24, 0.22], { sw: S.dark, rot: [-0.22, 0, 0] }), bone);
+/**
+ * NACES-style ejection seat (reclined 17°: pan, back cushion, headbox, side beams) with the pilot
+ * (flight suit torso, helmet + dark visor + mask), placed from the design eye point so the
+ * exterior pilot sits where the cockpit camera is. Only the parts above the canopy sill show.
+ */
+function seatAndPilot(pb, eye, S, bone = 'root') {
+  const a = 0.3; // seat back recline (rad)
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  // seat reference B0: where the back meets the pan, 0.79 m (sitting eye height) below the eye;
+  // the eye sits ~0.10 m ahead of B0 along the body (head centre 0.085 m behind the eye)
+  const y0 = eye[1] - 0.79;
+  const z0 = eye[2] - 0.104;
+  // point along the back (u up the back, n aft of the back plane), design frame
+  const P = (u, n) => [0, y0 + u * ca - n * sa, z0 + u * sa + n * ca];
+  const rot = [a, 0, 0]; // boxes recline with the back (top goes aft)
+  // seat: pan (under the sill), back cushion, structure behind it, headbox, side beams
+  pb.add(box([0, y0 - 0.06, z0 - 0.21], [0.46, 0.12, 0.42], { sw: S.cushion }), bone);
+  pb.add(box(P(0.32, 0.05), [0.42, 0.64, 0.1], { sw: S.cushion, rot }), bone);
+  pb.add(box(P(0.36, 0.15), [0.48, 0.72, 0.1], { sw: S.dark, rot }), bone);
+  pb.add(box(P(0.85, 0.08), [0.32, 0.25, 0.24], { sw: S.dark, rot }), bone);
   for (const sx of [-1, 1]) {
-    pb.add(strut([x + sx * 0.25, y + 0.05, z + 0.12], [x + sx * 0.22, y + 1.02, z + 0.36], [0.03, 0.05], { sw: S.dark, segments: 8 }), bone);
+    const lo = P(-0.1, 0.13);
+    const hi = P(0.92, 0.17);
+    pb.add(strut([sx * 0.24, lo[1], lo[2]], [sx * 0.21, hi[1], hi[2]], [0.025, 0.04], { sw: S.steel, segments: 8 }), bone);
   }
-  pb.add(ellipsoid([x, y + 0.33, z - 0.43], [0.07, 0.02, 0.02], { sw: S.gold, w: 8, h: 4 }), bone);
+  // pilot: torso against the back cushion, neck, helmet with visor and oxygen mask
+  pb.add(roundedBox(P(0.3, -0.13), [0.42, 0.56, 0.24], { n: 3.2, radial: 16, sw: S.suit }).applyMatrix4(rotAbout(P(0.3, -0.13), a)), bone);
+  pb.add(strut(P(0.56, -0.1), P(0.74, -0.08), 0.055, { sw: S.suit, segments: 10 }), bone);
+  const head = [0, eye[1] + 0.025, eye[2] + 0.085];
+  pb.add(ellipsoid(head, [0.125, 0.14, 0.145], { sw: S.helmet, w: 14, h: 10 }), bone);
+  pb.add(ellipsoid([0, head[1] - 0.015, head[2] - 0.072], [0.112, 0.062, 0.08], { sw: S.visor, w: 12, h: 6 }), bone);
+  pb.add(ellipsoid([0, head[1] - 0.105, head[2] - 0.085], [0.05, 0.05, 0.055], { sw: S.mask, w: 8, h: 6 }), bone);
+}
+
+/** Rotation by angle (rad, about X) around a design-frame point (for parts built axis-aligned). */
+function rotAbout(p, angle) {
+  return new THREE.Matrix4().makeTranslation(p[0], p[1], p[2]).multiply(new THREE.Matrix4().makeRotationX(angle)).multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]));
 }
 
 // ------------------------------------------------------------------------------------------ flames
 /**
  * Afterburner plumes: open cones behind the nozzles with an additive shader (hot blue-white core,
  * orange envelope, shock diamonds). Visible only when the burner is lit; a faint heat glow
- * otherwise stays inside the nozzle.
+ * otherwise stays inside the nozzle. The env fog attenuates them (additive: no fog colour added).
  */
-function createFlames(exits) {
+function createFlames(exits, fogUniforms = null) {
   const parts = [];
   for (const [x, y, z] of exits) {
     const g = new THREE.CylinderGeometry(0.06, 0.37, 1, 20, 16, true);
@@ -737,16 +785,26 @@ function createFlames(exits) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geo.computeBoundingSphere();
   // scale z of the plume per frame through a uniform (length)
-  const uniforms = { uAB: { value: 0 }, uLen: { value: 1 }, uT: { value: 0 }, uZ0: { value: exits[0][2] } };
+  const uniforms = {
+    ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+    ...(fogUniforms ?? {}),
+    uAB: { value: 0 },
+    uLen: { value: 1 },
+    uT: { value: 0 },
+    uZ0: { value: exits[0][2] },
+  };
   const mat = new THREE.ShaderMaterial({
     name: 'afterburner',
     uniforms,
     transparent: true,
     depthWrite: false,
+    fog: true,
+    defines: { ENV_FOG_ADDITIVE: '' },
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       #include <common>
+      #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       uniform float uLen, uZ0;
       varying vec2 vUv;
@@ -759,14 +817,16 @@ function createFlames(exits) {
         float along = clamp(p.z - uZ0, 0.0, 1.0);
         p.z = uZ0 + along * uLen;
         vUv = vec2(uv.x, uv.y < -0.5 ? -1.0 : along);
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        vV = normalize(-mv.xyz);
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
+        vV = normalize(-mvPosition.xyz);
         vN = normalize(normalMatrix * vec3(p.x - (p.x > 0.0 ? 0.56 : -0.56), p.y - 2.06, 0.0));
-        gl_Position = projectionMatrix * mv;
+        gl_Position = projectionMatrix * mvPosition;
         #include <logdepthbuf_vertex>
+        #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
       #include <common>
+      #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       uniform float uAB, uT, uLen;
       varying vec2 vUv;
@@ -778,23 +838,25 @@ function createFlames(exits) {
         if (vUv.y < -0.5) {
           // exit disc: bright core
           gl_FragColor = vec4(vec3(1.0, 0.62, 0.32) * (0.35 + 0.9 * uAB), 1.0);
-          return;
+        } else {
+          float t = vUv.y;
+          // fresnel-ish edge softening: glow is strongest looking through the plume
+          float facing = abs(dot(normalize(vN), normalize(vV)));
+          // seen along the jet axis (from behind) every normal is side-on: fall back to a soft glow
+          float axial = abs(dot(normalize(vAxis), normalize(vV)));
+          float body = max(pow(facing, 1.6), axial * axial * 0.55);
+          // shock diamonds: bright bands every ~0.55 m, fading downstream
+          float dist = t * uLen;
+          float diamonds = pow(0.5 + 0.5 * cos(dist * 11.4 - 0.6), 6.0) * exp(-dist * 0.45);
+          float flicker = 0.85 + 0.15 * sin(uT * 61.0 + t * 20.0) * sin(uT * 37.0);
+          float fade = (1.0 - t) * (1.0 - t);
+          vec3 core = vec3(0.55, 0.7, 1.0);
+          vec3 outer = vec3(1.0, 0.5, 0.18);
+          vec3 col = mix(core, outer, smoothstep(0.03, 0.45, t)) * body * fade * 0.42 + vec3(1.0, 0.8, 0.55) * diamonds * body * 0.75;
+          gl_FragColor = vec4(col * uAB * flicker, 1.0);
         }
-        float t = vUv.y;
-        // fresnel-ish edge softening: glow is strongest looking through the plume
-        float facing = abs(dot(normalize(vN), normalize(vV)));
-        // seen along the jet axis (from behind) every normal is side-on: fall back to a soft glow
-        float axial = abs(dot(normalize(vAxis), normalize(vV)));
-        float body = max(pow(facing, 1.6), axial * axial * 0.55);
-        // shock diamonds: bright bands every ~0.55 m, fading downstream
-        float dist = t * uLen;
-        float diamonds = pow(0.5 + 0.5 * cos(dist * 11.4 - 0.6), 6.0) * exp(-dist * 0.45);
-        float flicker = 0.85 + 0.15 * sin(uT * 61.0 + t * 20.0) * sin(uT * 37.0);
-        float fade = (1.0 - t) * (1.0 - t);
-        vec3 core = vec3(0.55, 0.7, 1.0);
-        vec3 outer = vec3(1.0, 0.5, 0.18);
-        vec3 col = mix(core, outer, smoothstep(0.03, 0.45, t)) * body * fade * 0.42 + vec3(1.0, 0.8, 0.55) * diamonds * body * 0.75;
-        gl_FragColor = vec4(col * uAB * flicker, 1.0);
+        // the env fog attenuates the glow (ENV_FOG_ADDITIVE: no fog colour added)
+        #include <fog_fragment>
       }`,
   });
   const mesh = new THREE.Mesh(geo, mat);

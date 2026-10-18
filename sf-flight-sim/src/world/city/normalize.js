@@ -73,7 +73,8 @@ export function normalizeBuildings(raw) {
 
 /**
  * Normalises the data agent's roads object (src/data/roads.js: xs/zs/start/length/cls/isBridge/
- * isTunnel/isLink/oneway/lanes/names) into { count, xz, start(count+1), cls, flags, lanes, names }.
+ * isTunnel/isLink/oneway/lanes/level/names) into { count, xz, start(count+1), cls, flags, lanes,
+ * level (Int8Array | null), names }.
  */
 export function normalizeRoads(raw) {
   if (!raw) return null;
@@ -113,6 +114,8 @@ export function normalizeRoads(raw) {
     flags[i] |= (bridge?.[i] ? RF.BRIDGE : 0) | (tunnel?.[i] ? RF.TUNNEL : 0) | (oneway?.[i] ? RF.ONEWAY : 0) | (link?.[i] ? RF.LINK : 0);
   }
   const lanes = raw.lanes ? Uint8Array.from(raw.lanes) : new Uint8Array(count);
-  return { count, xz, start, cls, flags, lanes, names: raw.names ?? null };
+  // Overture z-order level (0 ground, 1 above, -1 below): elevated decks / landmark matching
+  const level = raw.level && raw.level.length === count ? (raw.level instanceof Int8Array ? raw.level : Int8Array.from(raw.level)) : null;
+  return { count, xz, start, cls, flags, lanes, level, names: raw.names ?? null };
 }
 

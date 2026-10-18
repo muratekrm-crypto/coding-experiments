@@ -128,6 +128,8 @@ export class ParticlePool {
     this.data = new Float32Array(max * S);
     this.count = 0;
     this.additive = additive;
+    /** particle description for spawn() (doubles from the start: stores stay in place) */
+    this.spec = { x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, life: 1.5, size0: 1.5, size1: 1.5, r: 0.5, g: 0.5, b: 0.5, a: 0.5, drag: 0.5, buoyancy: 0.5, spin: 0.5, fadeIn: 0.1, heat: 0.5 };
     const quad = new THREE.InstancedBufferGeometry();
     quad.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
     quad.setIndex([0, 1, 2, 0, 2, 3]);
@@ -172,12 +174,44 @@ export class ParticlePool {
 
   /**
    * Emits one particle. p: { x,y,z, vx,vy,vz, life, size0, size1, r,g,b,a, drag, buoyancy, spin, fadeIn, heat }
-   * When the pool is full the oldest-living slot is recycled.
+   * When the pool is full the oldest-living slot is recycled. Fine for one-off bursts; per-frame
+   * emitters use `spec` + spawn() instead (18 numeric arguments get boxed on every call).
    */
   emit(x, y, z, vx, vy, vz, life, size0, size1, r, g, b, a, drag = 0.5, buoyancy = 0, spin = 0, fadeIn = 0.1, heat = 0) {
+    const o = this.slot();
+    const d = this.data;
+    d[o + PX] = x; d[o + PY] = y; d[o + PZ] = z;
+    d[o + VX] = vx; d[o + VY] = vy; d[o + VZ] = vz;
+    d[o + AGE] = 0; d[o + LIFE] = Math.max(life, 0.01);
+    d[o + SIZE0] = size0; d[o + SIZE1] = size1;
+    d[o + R] = r; d[o + G] = g; d[o + B] = b; d[o + A] = a;
+    d[o + DRAG] = drag; d[o + BUOY] = buoyancy;
+    d[o + ROT] = Math.random() * 6.283; d[o + SPIN] = spin;
+    d[o + FADEIN] = fadeIn; d[o + HEAT] = heat;
+  }
+
+  /**
+   * Emits one particle described by `this.spec` (fill its fields, then call spawn()): the
+   * allocation-free path for per-frame emitters. Fields persist between calls.
+   */
+  spawn() {
+    const p = this.spec;
+    const o = this.slot();
+    const d = this.data;
+    d[o + PX] = p.x; d[o + PY] = p.y; d[o + PZ] = p.z;
+    d[o + VX] = p.vx; d[o + VY] = p.vy; d[o + VZ] = p.vz;
+    d[o + AGE] = 0; d[o + LIFE] = Math.max(p.life, 0.01);
+    d[o + SIZE0] = p.size0; d[o + SIZE1] = p.size1;
+    d[o + R] = p.r; d[o + G] = p.g; d[o + B] = p.b; d[o + A] = p.a;
+    d[o + DRAG] = p.drag; d[o + BUOY] = p.buoyancy;
+    d[o + ROT] = Math.random() * 6.283; d[o + SPIN] = p.spin;
+    d[o + FADEIN] = p.fadeIn; d[o + HEAT] = p.heat;
+  }
+
+  /** Record offset of a free slot (the particle closest to its end of life when full). */
+  slot() {
     let i = this.count;
     if (i >= this.max) {
-      // recycle the particle closest to its end of life
       let best = 0;
       let bestLeft = Infinity;
       const d = this.data;
@@ -192,16 +226,7 @@ export class ParticlePool {
     } else {
       this.count++;
     }
-    const o = i * S;
-    const d = this.data;
-    d[o + PX] = x; d[o + PY] = y; d[o + PZ] = z;
-    d[o + VX] = vx; d[o + VY] = vy; d[o + VZ] = vz;
-    d[o + AGE] = 0; d[o + LIFE] = Math.max(life, 0.01);
-    d[o + SIZE0] = size0; d[o + SIZE1] = size1;
-    d[o + R] = r; d[o + G] = g; d[o + B] = b; d[o + A] = a;
-    d[o + DRAG] = drag; d[o + BUOY] = buoyancy;
-    d[o + ROT] = Math.random() * 6.283; d[o + SPIN] = spin;
-    d[o + FADEIN] = fadeIn; d[o + HEAT] = heat;
+    return i * S;
   }
 
   clear() {

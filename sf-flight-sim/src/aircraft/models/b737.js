@@ -14,6 +14,7 @@ import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, elli
 import { planform, bodyMaterial, fitToConfig, toBodyFrame, rot, offset, DEG, V3 } from './common.js';
 
 const TAU = Math.PI * 2;
+const NO_SURFACES = Object.freeze({ elevator: 0, aileron: 0, rudder: 0 });
 
 export const DESIGN = {
   id: 'b737',
@@ -65,7 +66,7 @@ const NAC = stationTable({
 });
 
 /** Builds the 737. */
-export function build({ config, quality = 'high', renderer } = {}) {
+export function build({ config, quality = 'high', renderer, fogUniforms = null } = {}) {
   const tBuild = performance.now();
   const fit = fitToConfig(DESIGN, config);
   const atlas = new Atlas(2048, quality === 'low' ? 2048 : 2048);
@@ -355,14 +356,20 @@ export function build({ config, quality = 'high', renderer } = {}) {
     pb.add(M(noz));
     // bypass duct exit (dark ring inside the fan nozzle)
     pb.add(M(swatchUV(loftGeometry({ zs: [17.55, 17.95], section: (z, o) => Object.assign(o, { cx: EX, cy: EY - 0.01, hTop: 0.69, hBot: 0.6, w: 0.69, n: 2, nBot: 2.6 }), radial: 32, flip: true }), S.black)));
-    // fan: spinner + 24 wide-chord blades (spins)
+    // fan: spinner + 24 wide-chord blades (spins). NOT mirrored: both CFM56s are the same
+    // engine turning the same way (clockwise seen from behind), spinner spiral included
     const fanName = 'fan' + sfx;
     pb.bone(fanName, 'root', [side * EX, EY - 0.02, 13.75]);
     const spin = lathe([[0.001, 0], [0.06, 0.05], [0.13, 0.16], [0.2, 0.31], [0.25, 0.46], [0.27, 0.56], [0.27, 0.6]].map(([r, z]) => [r, -z]).reverse(), 32, R.spinner);
     spin.rotateX(-Math.PI / 2);
-    spin.translate(EX, EY - 0.02, 13.28);
-    pb.add(M(spin), fanName);
-    pb.add(M(fanBlades([EX, EY - 0.02, 13.86], 0.27, 0.75, 24, S.fan)), fanName);
+    spin.translate(side * EX, EY - 0.02, 13.28);
+    pb.add(spin, fanName);
+    pb.add(fanBlades([side * EX, EY - 0.02, 13.86], 0.27, 0.75, 24, S.fan), fanName);
+    // dark disc behind the blades (fan hub / core inlet), facing the intake
+    const hubDisc = new THREE.CircleGeometry(0.735, 32);
+    hubDisc.rotateY(Math.PI);
+    hubDisc.translate(side * EX, EY - 0.02, 13.98);
+    pb.add(swatchUV(hubDisc, S.dark), fanName);
     // pylon: from the nacelle top, forward of the wing, faired into the wing underside
     const zsP = [];
     for (let z = 13.7; z <= 20.6; z += 0.35) zsP.push(z);
@@ -582,7 +589,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
     setView() {},
     animate(vs, dt) {
       dt = dt || 0;
-      const s = vs.surfaces ?? {};
+      const s = vs.surfaces ?? NO_SURFACES;
       rot(B.elevatorR, bones.elevAxisR, -(s.elevator ?? 0) * 22 * DEG);
       rot(B.elevatorL, bones.elevAxisL, -(s.elevator ?? 0) * 22 * DEG);
       rot(B.rudder, bones.rudAxis, (s.rudder ?? 0) * 22 * DEG);
@@ -611,8 +618,9 @@ export function build({ config, quality = 'high', renderer } = {}) {
       }
       // fans: a readable, non-strobing spin speed
       fanAngle = (fanAngle + (1.2 + 6 * (vs.engineRpm ?? 0)) * TAU * dt) % TAU;
+      // both turn clockwise seen from behind (same engine, not mirrored)
       if (B.fanR) rot(B.fanR, Z, -fanAngle);
-      if (B.fanL) rot(B.fanL, Z, fanAngle);
+      if (B.fanL) rot(B.fanL, Z, -fanAngle);
       // gear: p = 1 down, 0 up. Doors move first, then the legs swing
       const p = vs.gearPosition ?? 1;
       const leg = smooth01(0.08, 1, p);
@@ -630,7 +638,7 @@ export function build({ config, quality = 'high', renderer } = {}) {
           offset(B.nosePiston, Y, d);
           rot(B.noseSteer, Y, -(vs.steering ?? 0) * 60 * DEG * Math.min(1, p));
         } else {
-          offset(B['piston' + (gw.role === 'mainR' ? 'R' : 'L')], Y, d);
+          offset(gw.role === 'mainR' ? B.pistonR : B.pistonL, Y, d);
         }
         const om = gearState.omega;
         om[gw.i] = comp > 0.002 && vs.onGround ? (vs.groundSpeed ?? 0) / gw.r : om[gw.i] * Math.exp(-dt * 0.4);
@@ -800,14 +808,18 @@ function strutDoor(top, bot, side, sw) {
   return g;
 }
 
-/** 24 wide-chord, twisted fan blades (one geometry) facing forward (-z). */
+/**
+ * 24 wide-chord, twisted fan blades (one geometry) facing forward (-z), turning clockwise seen
+ * from behind (CFM56): each leading edge is forward AND ahead in the turning direction, so the
+ * fan pushes air aft. Both faces of a blade have their own vertices (a shared, re-wound vertex
+ * set made computeVertexNormals cancel the normals into noise: "crumpled foil" shading).
+ */
 function fanBlades(center, r0, r1, n, sw) {
   const parts = [];
   const steps = 5;
   for (let b = 0; b < n; b++) {
     const a0 = (b / n) * TAU;
     const pos = [];
-    const idx = [];
     for (let i = 0; i <= steps; i++) {
       const r = lerp(r0, r1, i / steps);
       const twist = lerp(55, 25, i / steps) * DEG; // pitch angle from the disc plane
@@ -815,18 +827,19 @@ function fanBlades(center, r0, r1, n, sw) {
       const half = chord / 2;
       const ca = Math.cos(twist);
       const sa = Math.sin(twist);
-      // leading / trailing edge in (tangential, axial)
-      for (const k of [-1, 1]) {
-        const t = k * half * ca;
-        const ax = -k * half * sa;
-        const ang = a0 + t / r;
-        pos.push(center[0] + Math.cos(ang) * r, center[1] + Math.sin(ang) * r, center[2] + ax);
+      // leading edge (k = 1): forward (-z) and toward decreasing angle (clockwise from behind)
+      for (const k of [1, -1]) {
+        const ang = a0 - (k * half * ca) / r;
+        pos.push(center[0] + Math.cos(ang) * r, center[1] + Math.sin(ang) * r, center[2] - k * half * sa);
       }
     }
+    const nv = pos.length / 3;
+    pos.push(...pos); // back faces: their own copy of the vertices
+    const idx = [];
     for (let i = 0; i < steps; i++) {
       const a = i * 2;
       idx.push(a, a + 1, a + 3, a, a + 3, a + 2);
-      idx.push(a, a + 3, a + 1, a, a + 2, a + 3); // double sided
+      idx.push(nv + a, nv + a + 3, nv + a + 1, nv + a, nv + a + 2, nv + a + 3);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -834,12 +847,7 @@ function fanBlades(center, r0, r1, n, sw) {
     g.computeVertexNormals();
     parts.push(g);
   }
-  // hub disc behind the blades
-  const hub = new THREE.CircleGeometry(r1 * 0.98, 32);
-  hub.translate(center[0], center[1], center[2] + 0.12);
-  parts.push(swatchUV(hub, { u: sw.u, v: sw.v }));
-  const merged = mergeAll(parts);
-  return swatchUV(merged, sw);
+  return swatchUV(mergeAll(parts), sw);
 }
 
 function mergeAll(parts) {

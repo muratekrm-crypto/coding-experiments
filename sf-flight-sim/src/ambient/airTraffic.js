@@ -298,6 +298,14 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   const nextK = new Int32Array(NS);
   const nextStart = new Float64Array(NS);
   const dep28 = { k: 0, start: 0.5 };
+  /**
+   * Earliest clock time at which spawnDue() has work. step() compares against it every frame and
+   * calls spawnDue() only then (every ~20–60 s): spawnDue's many rarely taken branches (thinned,
+   * skipped, 28 departures, conflicts) deoptimized it each time one ran first, and a function this
+   * small then ran unoptimized — boxing every float it read — for ~40 s before V8 re-optimized it.
+   */
+  const due = { t: 0.5 };
+  due.t = -1e9;
   /** player on the runway strip (or just above it) */
   const occupied = {};
   /** player occupies the runway or is on final for it → no arrivals / line-ups there */
@@ -428,6 +436,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       }
       if (!conflict) activate(p);
     }
+    let next = dep28.start;
+    for (let si = 0; si < NS; si++) if (nextStart[si] < next) next = nextStart[si];
+    due.t = next;
   }
 
   function init() {
@@ -439,6 +450,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     }
     dep28.k = Math.max(0, nextK[streamIndex.sfoArr] - 3);
     dep28.start = dep28Start(dep28.k);
+    due.t = -1e9;
     initialized = true;
   }
 
@@ -647,7 +659,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     if (!initialized) init();
     const T = clock.T;
     warmStep();
-    spawnDue();
+    if (T >= due.t) spawnDue();
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active) continue;

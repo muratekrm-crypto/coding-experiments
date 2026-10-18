@@ -41,7 +41,7 @@ scene.add(sun, sun.target);
 ctx.env = { nightFactor: night ? 1 : 0, marineDensityAt: () => num('fog', 0) };
 
 // ground: concrete apron grid so motion reads
-function groundTexture() {
+function groundTexture(repeat = 2000) {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const g = c.getContext('2d');
@@ -59,19 +59,56 @@ function groundTexture() {
   g.fillRect(250, 0, 12, 512);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2000, 2000);
+  t.repeat.set(repeat, repeat);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
 }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(40000, 40000), new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: 0.92 }));
-ground.rotation.x = -Math.PI / 2;
+// Apron: a 40 km grid that is dense under the aircraft (≈10 m cells) and coarse far away, and
+// follows the aircraft (snapped to whole texture tiles so the pattern stays fixed to the world).
+// One huge two-triangle plane interpolated its logarithmic depth so badly near the camera that it
+// hid the C172's lower gear.
+const GROUND_TILE = 20; // m per texture repeat
+function apronGeometry(half = 20000, n = 40, power = 2.2) {
+  const coords = [];
+  for (let i = -n; i <= n; i++) coords.push(Math.sign(i) * half * Math.abs(i / n) ** power);
+  const m = coords.length;
+  const pos = new Float32Array(m * m * 3);
+  const uv = new Float32Array(m * m * 2);
+  for (let j = 0; j < m; j++) {
+    for (let i = 0; i < m; i++) {
+      const k = j * m + i;
+      pos[k * 3] = coords[i];
+      pos[k * 3 + 2] = coords[j];
+      uv[k * 2] = coords[i] / GROUND_TILE;
+      uv[k * 2 + 1] = -coords[j] / GROUND_TILE;
+    }
+  }
+  const idx = [];
+  for (let j = 0; j < m - 1; j++) {
+    for (let i = 0; i < m - 1; i++) {
+      const a = j * m + i;
+      idx.push(a, a + m, a + 1, a + 1, a + m, a + m + 1);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+const ground = new THREE.Mesh(apronGeometry(), new THREE.MeshStandardMaterial({ map: groundTexture(1), roughness: 0.92 }));
 ground.receiveShadow = true;
 scene.add(ground);
-const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0x1d4a66, roughness: 0.15 }));
+const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000, 48, 48), new THREE.MeshStandardMaterial({ color: 0x1d4a66, roughness: 0.15 }));
 water.rotation.x = -Math.PI / 2;
 water.position.set(0, 0.03, -4000);
 scene.add(water);
+/** Keeps the apron under the aircraft / camera (whole tiles: the pattern does not swim). */
+function followGround(p) {
+  ground.position.set(Math.round(p.x / GROUND_TILE) * GROUND_TILE, 0, Math.round(p.z / GROUND_TILE) * GROUND_TILE);
+}
 const isWaterAt = (x, z) => Math.abs(x) < 1500 && Math.abs(z + 4000) < 1500;
 ctx.world.terrain = { getHeight: (x, z) => (isWaterAt(x, z) ? -5 : 0), isWater: isWaterAt, bounds: { minX: -2e4, maxX: 2e4, minZ: -2e4, maxZ: 2e4 } };
 
@@ -329,7 +366,8 @@ function step(dt) {
     camera.updateProjectionMatrix();
   } else placeStatic();
   for (const m of row) m.animate(state, dt);
-  // the sun's shadow box follows the aircraft
+  // the sun's shadow box and the apron follow the aircraft
+  followGround(state.position);
   sun.target.position.copy(state.position);
   sun.position.copy(state.position).add(new THREE.Vector3(-30, 50, -20));
 }

@@ -17,7 +17,7 @@
 import * as THREE from 'three';
 import { buildModel } from './models/index.js';
 import { createLights } from './lights.js';
-import { Effects } from './effects.js';
+import { Effects, isWaterImpact } from './effects.js';
 import { ReplayBuffer, ReplayController, createVisualState } from './replay.js';
 
 /**
@@ -33,6 +33,10 @@ export async function init(ctx) {
   const replay = new ReplayController(ctx, new ReplayBuffer({ duration: 30, rate: 30 }));
   const vsReplay = createVisualState(6);
   const pose = { position: holder.position, quaternion: holder.quaternion, velocity: new THREE.Vector3() };
+  // The flight model zeroes state.velocity at the impact, before main.js emits aircraft:crash, so
+  // the impact velocity is the last live velocity seen before the crash (one frame earlier).
+  const lastLiveVel = new THREE.Vector3();
+  const impactVel = new THREE.Vector3();
 
   let model = null;
   let modelKey = '';
@@ -101,7 +105,7 @@ export async function init(ctx) {
     if (force || key !== modelKey || !model) {
       disposeModel();
       const t0 = performance.now();
-      model = buildModel(id, { config: aircraft?.config, quality: ctx.settings?.quality ?? 'high', renderer: ctx.renderer });
+      model = buildModel(id, { config: aircraft?.config, quality: ctx.settings?.quality ?? 'high', renderer: ctx.renderer, fogUniforms: ctx.env?.fogUniforms ?? null });
       model.buildMs = Math.round(performance.now() - t0);
       modelKey = key;
       holder.add(model.group);
@@ -110,10 +114,12 @@ export async function init(ctx) {
       setCockpit(ctx.cameraMode === 'cockpit');
     }
     effects.setModel(model, aircraft?.config);
+    effects.stashed = null;
     setHidden(false);
     visual.model = model;
     visual.info = model.info;
     if (aircraft?.state) syncLive(aircraft.state);
+    lastLiveVel.copy(pose.velocity);
   }
 
   function setCockpit(on, prebuild = false) {
@@ -154,11 +160,22 @@ export async function init(ctx) {
       if (replay.active) return;
       const s = e?.state ?? ctx.aircraft?.state;
       if (s) syncLive(s);
+      // a velocity still on the event's state (emitters that don't zero it) wins; the real flight
+      // model has already zeroed it, so fall back to the last live velocity
+      if (pose.velocity.lengthSq() > 0.25) impactVel.copy(pose.velocity);
+      else impactVel.copy(lastLiveVel);
       crashAt = simTime;
-      // the impact velocity travels with the event so a replay re-creates the same explosion
-      lastCrash = { reason: e?.reason ?? '', groundType: s?.groundType, velocity: pose.velocity.toArray() };
+      const reason = e?.reason ?? s?.crashReason ?? '';
+      // splash or fireball is decided once here; the impact velocity and the decision travel with
+      // the replay event so a replay re-creates the same explosion
+      lastCrash = {
+        reason,
+        groundType: s?.groundType,
+        water: isWaterImpact(reason, s?.groundType, pose.position, ctx.world, 3 * effects.scale),
+        velocity: impactVel.toArray(),
+      };
       replay.buffer.event(simTime, 'crash', lastCrash);
-      const hide = effects.crashed(lastCrash.reason, s ?? { groundType: 'ground' }, pose, pose.velocity);
+      const hide = effects.crashed(lastCrash, pose, impactVel);
       liveHidden = hide;
       setHidden(hide);
     }),
@@ -179,13 +196,17 @@ export async function init(ctx) {
   );
   offs.push(
     ctx.bus.on('replay:state', (e) => {
-      effects.clear();
       if (e?.active) {
+        // the replay re-creates the crash from its event: keep the live wreck aside meanwhile
+        effects.stash();
+        effects.clear();
         setHidden(false);
       } else {
-        // back to live: the destroyed state (and its smoke) comes back
+        effects.clear();
+        // back to live: the destroyed state, the wreckage where it lay and the fire come back
         setHidden(liveHidden);
-        if (lastCrash && ctx.aircraft?.state?.crashed) effects.restoreCrash?.(lastCrash, ctx.aircraft.state, liveHidden);
+        if (lastCrash && ctx.aircraft?.state?.crashed && !effects.unstash()) effects.restoreCrash(lastCrash, ctx.aircraft.state, liveHidden);
+        effects.stashed = null;
       }
     }),
   );
@@ -231,18 +252,22 @@ export async function init(ctx) {
           pose.position.copy(replay.pose.position);
           pose.quaternion.copy(replay.pose.quaternion);
           pose.velocity.copy(replay.pose.velocity);
+          if (hidden && vsReplay.crashed) effects.wreckFocus(pose.position);
           for (const e of ev ?? _ev) {
             if (e.type === 'touchdown') effects.touchdown(e.data, pose, pose.velocity);
             else if (e.type === 'crash') {
               if (e.data?.velocity) _vImpact.fromArray(e.data.velocity);
               else _vImpact.copy(pose.velocity);
-              setHidden(effects.crashed(e.data?.reason, { groundType: e.data?.groundType }, pose, _vImpact));
+              setHidden(effects.crashed(e.data ?? { reason: '' }, pose, _vImpact));
             }
           }
         }
       }
       if (!replay.active) {
         syncLive(s);
+        if (!s.crashed) lastLiveVel.copy(pose.velocity);
+        // a wreck falling from a bridge tower: the holder (and so the cameras) follow it down
+        else if (hidden) effects.wreckFocus(pose.position);
         // keep recording a few seconds past a crash, then freeze the buffer on the flight itself
         if (dt > 0 && (crashAt < 0 || simTime - crashAt < 4)) replay.buffer.record(simTime, s);
       }
