@@ -4,6 +4,7 @@
 #
 #   ./fetch_models.sh            # everything (~3.5 GB)
 #   ./fetch_models.sh kokoro     # only what narrate.py needs by default
+#   ./fetch_models.sh supertonic # the male-voice alternative (supertonic3:M1)
 #
 # Models go to $TTS_MODELS (default /home/user/tts-work/models); each archive is
 # extracted into its own directory.
@@ -31,10 +32,14 @@ kokoro() {
   fetch tts-models kokoro-multi-lang-v1_0.tar.bz2
 }
 
+supertonic() {
+  fetch tts-models sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
+}
+
 everything() {
   kokoro
+  supertonic
   fetch tts-models kokoro-int8-multi-lang-v1_0.tar.bz2
-  fetch tts-models sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
   fetch tts-models sherpa-onnx-pocket-tts-int8-2026-01-26.tar.bz2
   fetch tts-models sherpa-onnx-pocket-tts-2026-01-26.tar.bz2
   fetch tts-models kitten-mini-en-v0_8.tar.bz2
@@ -57,6 +62,7 @@ everything() {
 
 case ${1:-all} in
   kokoro) kokoro ;;
+  supertonic) supertonic ;;
   all) everything ;;
-  *) echo "usage: $0 [all|kokoro]"; exit 2 ;;
+  *) echo "usage: $0 [all|kokoro|supertonic]"; exit 2 ;;
 esac

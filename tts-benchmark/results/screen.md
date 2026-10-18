@@ -83,3 +83,4 @@
 | kitten-mini | expr-voice-5-f | F | US | 3.364 | 0.0% | - | - | 0.5903 | 172.2 | 0.18 |
 | kokoro-misaki | af_nicole | F | US | 3.046 | 0.0% | - | - | 0.2642 | 108.1 | 1.64 |
 | kokoro | af_nicole | F | US | 3.038 | 0.0% | - | - | 0.3259 | 132.4 | 0.32 |
+| kokoro-int8 | bm_george | M | UK | 2.756 | 0.0% | - | - | 1.0344 | 153.4 | 0.16 |

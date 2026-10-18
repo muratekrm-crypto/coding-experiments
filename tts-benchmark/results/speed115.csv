@@ -1,0 +1,3 @@
+engine,voice,gender,accent,passages,utmos,utmos_min,wer,wer_max,names_acc,numbers_acc,terms_acc,rtf,wpm,longest_pause,audio_seconds,sample_rate,missed
+supertonic3,F1,F,?,7,4.465,4.443,0.0124,0.0548,0.921,1.0,0.958,0.2042,150.9,1.34,263.4,44100,el alamein; iwo jima; sobibor
+supertonic3,M1,M,?,7,4.425,4.338,0.0139,0.0435,0.895,1.0,0.944,0.2056,150.8,1.48,263.6,44100,guadalcanal; iwo jima; kamikaze; sobibor

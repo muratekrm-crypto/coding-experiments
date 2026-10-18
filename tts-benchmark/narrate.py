@@ -3,7 +3,7 @@
 
     python -I narrate.py page.md -o page.mp3
     python -I narrate.py content/ -o audio/            # every .txt/.md file
-    python -I narrate.py page.txt -o page.mp3 --voice kokoro-misaki:am_michael --speed 0.95
+    python -I narrate.py page.txt -o page.mp3 --voice supertonic3:M1 --speed 1.15
 
 The text is cleaned of Markdown, normalised (dates, numbers, abbreviations; see
 normalize.py), synthesised paragraph by paragraph, joined with short pauses and
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # `python -I` drops it
 import bench  # noqa: E402
 from normalize import normalize  # noqa: E402
 
-DEFAULT_VOICE = "kokoro-misaki:bm_george"
+DEFAULT_VOICE = "kokoro-misaki:af_heart"
 
 
 def markdown_to_text(md: str) -> str:

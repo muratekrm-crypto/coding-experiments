@@ -1660,5 +1660,25 @@
   "audio_seconds": 36.9,
   "sample_rate": 24000,
   "missed": []
+ },
+ {
+  "engine": "kokoro-int8",
+  "voice": "bm_george",
+  "gender": "M",
+  "accent": "UK",
+  "passages": 1,
+  "utmos": 2.756,
+  "utmos_min": 2.756,
+  "wer": 0.0,
+  "wer_max": 0.0,
+  "names_acc": null,
+  "numbers_acc": null,
+  "terms_acc": 1.0,
+  "rtf": 1.0344,
+  "wpm": 153.4,
+  "longest_pause": 0.16,
+  "audio_seconds": 31.8,
+  "sample_rate": 24000,
+  "missed": []
  }
 ]
