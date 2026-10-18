@@ -1,6 +1,6 @@
 // Landmarks sandbox: real env/terrain/city systems when available (fallbacks otherwise) + landmarks.
 //   /sandbox/landmarks.html?preset=gg&manual=1
-//   presets: gg, gg-under, gg-tower, gg-night, gg-deck, gg-fortpoint, baybridge, baylights, sas, downtown,
+//   presets: gg, gg-under, gg-low, gg-sidewalk, gg-walkway, gg-tower, gg-night, gg-deck, gg-fortpoint, baybridge, baylights, sas, downtown,
 //            downtown-night, alcatraz, sutro, cranes, cityhall, ferry, palace, oracle, richmond, sanmateo,
 //            dumbarton, overview
 //   extra: &time=21 &quality=low|medium|high &city=1 &env=0 &terrain=0 &hud=0 &fov=60
@@ -18,7 +18,12 @@ const PRESETS = {
   gg: { cam: [-9120, 115, -22930], look: [-8700, 95, -21300], time: 16.5 },
   'gg-night': { cam: [-9120, 115, -22930], look: [-8700, 95, -21300], time: 21 },
   'gg-dusk': { cam: [-9120, 115, -22930], look: [-8700, 95, -21300], time: 19.2 },
-  'gg-under': { cam: [-9210, 28, -21950], look: [-8400, 52, -22080], time: 16 },
+  // beneath the main span, looking up at the underside of the stiffening truss and the deck
+  'gg-under': { cam: [-8729.8, 30, -22032], look: [-8789.5, 62, -22026.7], time: 16 },
+  'gg-low': { cam: [-9210, 28, -21950], look: [-8400, 52, -22080], time: 16 },
+  // on the east sidewalk, walking north around the south tower's east leg
+  'gg-sidewalk': { cam: [-8714.7, 72.0, -21350.5], look: [-8714.4, 73.6, -21390.7], time: 15 },
+  'gg-walkway': { cam: [-8697.7, 78.3, -21362.1], look: [-8712.4, 70.6, -21391.1], time: 15 },
   'gg-tower': { cam: [-8610, 175, -21330], look: [-8731, 170, -21391], time: 15, fov: 55 },
   'gg-portal': { cam: [-8707, 80, -21140], look: [-8731, 160, -21391], time: 15.5, fov: 60 },
   'gg-deck': { cam: [-8755, 78, -21620], look: [-8795, 95, -22020], time: 17.5 },
@@ -46,7 +51,9 @@ const PRESETS = {
   cityhall: { cam: [-3250, 130, -17250], look: [-3552, 45, -17534], time: 15 },
   ferry: { cam: [-950, 90, -19150], look: [-1280, 30, -19330], time: 16 },
   palace: { cam: [-5980, 70, -20380], look: [-6130, 25, -20160], time: 15 },
-  oracle: { cam: [-500, 160, -17100], look: [-940, 10, -17440], time: 15 },
+  oracle: { cam: [-780, 120, -17300], look: [-930, 5, -17450], time: 15 },
+  'oracle-plaza': { cam: [-1130, 70, -17330], look: [-950, 20, -17440], time: 17 },
+  'oracle-night': { cam: [-780, 120, -17300], look: [-930, 5, -17450], time: 21 },
   richmond: { cam: [-4300, 260, -33600], look: [-5200, 40, -35200], time: 15 },
   sanmateo: { cam: [10600, 220, 3600], look: [12300, 30, 4800], time: 15 },
   dumbarton: { cam: [21900, 160, 11000], look: [23000, 20, 12000], time: 15 },

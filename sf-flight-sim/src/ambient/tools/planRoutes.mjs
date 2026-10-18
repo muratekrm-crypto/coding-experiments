@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // Offline boat-route planner (re-runnable):  node src/ambient/tools/planRoutes.mjs [--res 20] [--check]
+//   --check  dry run: plans everything, writes NOTHING, and exits 1 if the result differs from the
+//            committed src/ambient/data/routes.json (ignoring its `built` date)
 //
 // Turns the lat/lon waypoint definitions in src/ambient/boatRoutes.js into smooth tracks that stay
 // on REAL water: the land/water mask comes from the terrain agent's public loadTerrainData() fed
@@ -14,7 +16,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTerrainData } from '../../world/terrain/heightfield.js';
+import { loadTerrainData } from '../../world/terrain/index.js'; // the terrain module's public entry
 import { loadLandcover } from '../../data/landcover.js';
 import { latLonToLocal } from '../../core/geo.js';
 import { ROUTE_DEFS, HULLS, CLEARANCE, TURN_RADIUS, PIER_OBSTACLES } from '../boatRoutes.js';
@@ -25,6 +27,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const args = process.argv.slice(2);
 const RES = Number(args[args.indexOf('--res') + 1]) || 20;
+const CHECK = args.includes('--check');
 const OUT = resolve(here, '../data/routes.json');
 const STEP = 20; // output sampling, m (runtime interpolates linearly; arcs ≥ 90 m radius → < 0.6 m chord error)
 
@@ -534,15 +537,31 @@ async function main() {
     log(`  separation ${id}: ${sep.d.toFixed(0)} m from ${sep.other}`);
     if (sep.d < (r.kind === 'sail' ? 150 : 400)) problems.push(`${id} (too close to ${sep.other})`);
   }
-  mkdirSync(dirname(OUT), { recursive: true });
+  if (!CHECK) mkdirSync(dirname(OUT), { recursive: true });
   const json = { version: 1, built: new Date().toISOString().slice(0, 10), grid: RES, step: STEP, generator: 'src/ambient/tools/planRoutes.mjs', routes };
   // time slots: no two hulls ever overlap (periodic schedule, see boatConflicts.mjs)
   for (const line of optimizeSlots(json, { grid: 15 })) log(`  ${line}`);
   const conflicts = scanConflicts(json);
   log(`schedule: ${conflicts.length} hull conflicts per hyper-period`);
   if (conflicts.length) problems.push(`${conflicts.length} schedule conflicts`);
-  writeFileSync(OUT, JSON.stringify(json));
-  log(`wrote ${OUT} (${(JSON.stringify(json).length / 1024).toFixed(0)} KB)`);
+  if (CHECK) {
+    // dry run: compare with the committed file (the build date aside), write nothing
+    let old = null;
+    try {
+      old = JSON.parse(readFileSync(OUT, 'utf8'));
+    } catch {
+      /* missing / unreadable */
+    }
+    const strip = (j) => JSON.stringify({ ...j, built: '' });
+    if (!old) problems.push(`${OUT} missing`);
+    else if (strip(old) !== strip(json)) {
+      const changed = Object.keys({ ...old.routes, ...json.routes }).filter((id) => JSON.stringify(old.routes?.[id]) !== JSON.stringify(json.routes[id]));
+      problems.push(`routes.json is stale (${changed.length ? `changed: ${changed.join(', ')}` : 'header differs'}) — re-run without --check`);
+    } else log(`--check: ${OUT} is up to date (nothing written)`);
+  } else {
+    writeFileSync(OUT, JSON.stringify(json));
+    log(`wrote ${OUT} (${(JSON.stringify(json).length / 1024).toFixed(0)} KB)`);
+  }
   if (problems.length) {
     console.error('route problems:', problems.join(', '));
     process.exitCode = 1;

@@ -41,7 +41,7 @@ export function createJobRunner() {
     if (job === 'prepare') {
       const grids = args.grids ?? localGrids;
       if (!grids) throw new Error('prepare: no decoded grids');
-      return jobPrepare(grids);
+      return jobPrepare(grids, args.masks);
     }
     if (job === 'landcover') return jobLandcover(args.pngs, args.zones);
     if (job === 'detail') return jobDetailTextures(args.size);
@@ -50,13 +50,18 @@ export function createJobRunner() {
 
   return {
     /** @returns {Promise<any>} */
-    run(job, args = {}) {
+    /**
+     * @param {string} job
+     * @param {object} [args]
+     * @param {{transfer?:boolean}} [opts] transfer: hand the args' buffers to the worker (default for
+     *   every job but 'decode', whose input is kept in case the worker dies); false = copy them
+     */
+    run(job, args = {}, { transfer = job !== 'decode' } = {}) {
       if (!worker) return runLocal(job, args);
-      // keep a copy of transferable inputs only for the decode job (needed if the worker dies)
       return new Promise((resolve, reject) => {
         const id = ++seq;
         pending.set(id, { resolve, reject, retry: () => runLocal(job, args).then(resolve, reject) });
-        worker.postMessage({ id, job, args }, job === 'decode' ? [] : transferables(args));
+        worker.postMessage({ id, job, args }, transfer ? transferables(args) : []);
       });
     },
     terminate() {

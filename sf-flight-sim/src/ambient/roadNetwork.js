@@ -59,7 +59,7 @@ export function buildRoadNetwork(roads, opts = {}) {
 
 /**
  * Time-sliceable version of buildRoadNetwork(): a generator that yields after every small batch of
- * work (≈ 2000 edges / candidates / chain samples or 3000 height samples, i.e. ~1–3 ms on a
+ * work (≈ 500–1000 edges / candidates or 1200 height samples, i.e. well under 1 ms on a
  * laptop); its return value is the network. Drive it with next() under a per-frame budget.
  */
 export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, bridgePaths = {}, classes = [0, 1, 2] } = {}) {
@@ -73,7 +73,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   /** @type {{id:number, poly:number, rev:boolean, cls:number, lanes:number, twoWay:boolean, bridge:boolean, x0:number,z0:number,x1:number,z1:number, h0:number,h1:number}[]} */
   const edges = [];
   for (let i = 0; i < roads.count; i++) {
-    if ((i & 1023) === 0) yield;
+    if ((i & 511) === 0) yield;
     const cls = roads.cls[i];
     if (cls > 2 || !want[cls] || roads.isLink[i] || roads.isTunnel[i]) continue;
     const s = roads.start[i];
@@ -152,7 +152,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   // ---- 2. chain edges end-to-start (best-aligned successor, mutual exclusivity) -------------
   const byStart = new Map();
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 2047) === 2047) yield;
+    if ((i & 1023) === 1023) yield;
     const e = edges[i];
     const k = key(e.x0, e.z0);
     let list = byStart.get(k);
@@ -168,7 +168,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   let cA = new Int32Array(1024);
   let cB = new Int32Array(1024);
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 2047) === 2047) yield;
+    if ((i & 1023) === 1023) yield;
     const e = edges[i];
     const list = byStart.get(key(e.x1, e.z1));
     if (!list) continue;
@@ -229,13 +229,17 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
     return heightAt(x, z) + LIFT[cls];
   };
 
+  const p = { x: 0, z: 0 }; // scratch vertex (no per-edge garbage: fewer GC pauses mid-build)
+  let ys = new Float64Array(256);
+  let cum = new Float64Array(256);
   function appendEdge(e, first) {
     const n = nVert(e);
-    const p = {};
     // per-vertex heights; land bridges straight between their ends (never under the ground)
-    const ys = new Float64Array(n);
+    if (n > ys.length) {
+      ys = new Float64Array(n * 2);
+      cum = new Float64Array(n * 2);
+    }
     let len = 0;
-    const cum = new Float64Array(n);
     for (let k = 0; k < n; k++) {
       vert(e, k, p);
       ys[k] = ground(p.x, p.z, e.cls);
@@ -344,7 +348,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
       visited[e.id] = 1;
       appendEdge(e, isFirst);
       isFirst = false;
-      if (work > 3000) {
+      if (work > 1200) {
         work = 0;
         yield;
       }
@@ -434,7 +438,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
     c.start = o;
     o += c.count;
     copied += n;
-    if (copied > 60000) {
+    if (copied > 30000) {
       copied = 0;
       yield;
     }

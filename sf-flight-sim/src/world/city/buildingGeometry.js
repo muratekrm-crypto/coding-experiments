@@ -8,7 +8,8 @@
 //   uv        Float32 ×2  walls: (perimeter distance m, height above base m); roofs: (0, height) —
 //                         packed to Uint16 ×2 (1/32 m)
 //   color     Uint8   ×3  facade colour (walls) / roof colour (roofs), sRGB — decoded in the shader
-//   aBld      Uint8   ×4  (style + 16·roof + 32·major, seed, height/2 m, variation)
+//   aBld      Uint8   ×4  (style + 8·pier + 16·roof + 32·major, seed, height/2 m, variation)
+//             pier: over-water building (pier shed) — the shader draws the deck substructure
 import { ShapeUtils, Vector2 } from 'three';
 import { STYLE, KIND } from './config.js';
 import { ORIGIN, M_PER_DEG_LAT, M_PER_DEG_LON } from '../../core/geo.js';
@@ -233,6 +234,7 @@ export function isHouse(job, b) {
  * @param {Float32Array} job.base base height (m MSL, already below the lowest terrain point)
  * @param {Uint8Array} [job.roof] roof sRGB (3 per building; 0,0,0 = unknown)
  * @param {Uint8Array} [job.kind] KIND codes
+ * @param {Uint8Array} [job.pier] 1 = over-water building standing on a pier deck (facade flag)
  * @param {Uint32Array} job.ids global building ids (seed)
  * @param {number} [job.major] 1 for coarse "major" tiles
  */
@@ -328,8 +330,9 @@ export function buildBuildingGeometry(job) {
     const seed = (hs >>> 16) & 255;
     const hq = Math.min(255, Math.round(h / 2));
     const varn = (hs >>> 24) & 255;
-    const wflag = style | majorBit;
-    const rflag = style | 16 | majorBit;
+    const pierBit = job.pier && job.pier[b] ? 8 : 0;
+    const wflag = style | pierBit | majorBit;
+    const rflag = style | pierBit | 16 | majorBit;
 
     // --- walls: 4 vertices per edge (hard edges, explicit outward normal), u = running perimeter.
     // Outward normal of edge d = (dx, dz): (dz, -dx) for a positive-area ring, (-dz, dx) otherwise.

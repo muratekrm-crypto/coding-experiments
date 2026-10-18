@@ -121,7 +121,10 @@ export function createMissionRunner(ui) {
     }
     const out = { id: def.id, name: def.name, nextId: nextMissionId(def.id), best: prevBest, newBest, ...res };
     ctx.audio?.play?.(res.success ? 'missionComplete' : 'missionFail');
-    ctx.bus.emit('mission:complete', out);
+    // every failed mission (timeout, too far, no rings, off the runway, crash) is a 'mission:fail'
+    // {id, reason, …}; only a success is a 'mission:complete'
+    if (res.success) ctx.bus.emit('mission:complete', out);
+    else ctx.bus.emit('mission:fail', { ...out, reason: res.failReason ?? 'failed' });
     api.lastResult = out;
     ui.showResults(out);
   }

@@ -12,13 +12,16 @@
 // update() never throws: a landmark that fails to build is dropped and logged once.
 
 import { makeLandmarkMaterial, makeLightMaterial, makeLedMaterial, LM_UNIFORMS } from './materials.js';
-import { LightSet } from './lights.js';
+import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
+import { Mesher } from './mesher.js';
 import { ObstacleSet } from './collision.js';
 import { LANDMARK_EXCLUSIONS } from './exclusions.js';
 import { LANDMARKS } from './registry.js';
 
 const BUILD_BUDGET_INIT_MS = 250; // synchronous building inside init (nearest landmarks first)
 const BUILD_BUDGET_FRAME_MS = 4; // per-frame slice afterwards
+const GEOMETRY_SLICE = 20000; // vertices packed per build step (≈ 1–2 ms) when converting a mesher
+const TIERS = ['base', 'farOnly', 'mid', 'near'];
 const SHADOW_DIST = 3500; // meshes nearer than this cast sun shadows
 const LOD_SCALE = { low: 0.6, medium: 0.85, high: 1 };
 
@@ -223,6 +226,41 @@ export async function init(ctx) {
     stats.leds = ledS.length / 2;
   };
 
+  // ---- shader warm-up ------------------------------------------------------------------------------
+  // Compile the landmark programs now (behind the loading screen / start menu) rather than on the
+  // frame the first landmark mesh appears (a visible hitch; ~1 s in software GL). compileAsync uses
+  // KHR_parallel_shader_compile where available, so this does not block init.
+  try {
+    const r = ctx.renderer;
+    if (r && typeof r.compile === 'function') {
+      const warm = new THREE.Group();
+      const wm = new Mesher().paint(0x808080).glow(0.1, 0.1, 0.1);
+      wm.box(0, 0, 0, 1, 1, 1);
+      const wGeo = wm.toGeometry(THREE);
+      const wMesh = new THREE.Mesh(wGeo, material);
+      wMesh.castShadow = wMesh.receiveShadow = true;
+      const wl = new LightSet();
+      wl.add(0, 0, 0, LIGHT_COLORS.red, 1, LIGHT.STEADY);
+      const wPts = new THREE.Points(wl.toGeometry(THREE), lightMat);
+      const wLed = new THREE.BufferGeometry();
+      wLed.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0, 1, 0], 3));
+      wLed.setAttribute('aS', new THREE.Float32BufferAttribute([0, 0], 1));
+      warm.add(wMesh, wPts, new THREE.LineSegments(wLed, ledMat));
+      const done = () => {
+        wGeo.dispose();
+        wPts.geometry.dispose();
+        wLed.dispose();
+      };
+      if (typeof r.compileAsync === 'function') r.compileAsync(warm, ctx.camera, ctx.scene).then(done, done);
+      else {
+        r.compile(warm, ctx.camera, ctx.scene);
+        done();
+      }
+    }
+  } catch (err) {
+    console.warn('[landmarks] shader warm-up skipped', err);
+  }
+
   // ---- progressive building ---------------------------------------------------------------------
   const focus = new THREE.Vector3();
   const updateFocus = () => {
@@ -262,13 +300,28 @@ export async function init(ctx) {
     }
   };
 
-  const finalize = (e, result) => {
-    const { def } = e;
-    const origin = result.origin ?? [def.x, 0, def.z];
-    for (const tier of ['base', 'farOnly', 'mid', 'near']) {
+  /**
+   * One landmark's whole build as a time-sliceable job: the landmark's own generator (geometry
+   * written into Meshers), then each tier packed into a BufferGeometry in GEOMETRY_SLICE-vertex
+   * steps. Returns { result, geoms [[tier, BufferGeometry]] } for finalize().
+   */
+  function* buildJob(def) {
+    const result = (yield* def.build(kit)) ?? {};
+    const geoms = [];
+    for (const tier of TIERS) {
       const m = result[tier];
       if (!m || m.vertexCount === 0) continue;
-      const geometry = m.toGeometry(THREE);
+      yield;
+      geoms.push([tier, yield* m.geometryJob(THREE, GEOMETRY_SLICE)]);
+      result[tier] = null; // let the mesher's growable buffers go
+    }
+    return { result, geoms };
+  }
+
+  const finalize = (e, { result, geoms }) => {
+    const { def } = e;
+    const origin = result.origin ?? [def.x, 0, def.z];
+    for (const [tier, geometry] of geoms) {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.name = `${def.id}:${tier}`;
       mesh.position.set(origin[0], origin[1], origin[2]);
@@ -302,12 +355,12 @@ export async function init(ctx) {
     while (queue.length && performance.now() - t0 < budgetMs) {
       const e = queue[0];
       try {
-        if (!e.job) e.job = e.def.build(kit);
+        if (!e.job) e.job = buildJob(e.def);
         const r = e.job.next();
         if (r.done) {
           queue.shift();
           e.job = null;
-          finalize(e, r.value ?? {});
+          finalize(e, r.value);
         }
       } catch (err) {
         console.error(`[landmarks] building "${e.def.id}" failed`, err);

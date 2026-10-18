@@ -9,6 +9,9 @@ import { papiFor, papiIndication, viewerAngleDeg } from './papi.js';
 import { buildAirfield, buildAirfieldObstacles, buildAllLights, AIRPORT_DATA } from './airfield.js';
 import { LIGHT, STRIDE, approachLightLayout } from './layout.js';
 import { FT, NM, latLonToLocal } from '../../core/geo.js';
+import { buildStructuresGeometry, K } from './structures.js';
+import { itbHallRect, itbRoofShape, ITB_ARM_ROOF } from './shapes.js';
+import { buildVergeField } from './verge.js';
 
 const FAA = {
   SFO: { '10L': [11870, 200], '28R': [11870, 200], '10R': [11381, 200], '28L': [11381, 200], '01R': [8650, 200], '19L': [8650, 200], '01L': [7650, 200], '19R': [7650, 200] },
@@ -24,6 +27,12 @@ function pointInPoly(poly, x, z) {
   }
   return inside;
 }
+
+const toPairs = (ring) => {
+  const out = [];
+  for (let i = 0; i < ring.length; i += 2) out.push([ring[i], ring[i + 1]]);
+  return out;
+};
 
 const fields = { SFO: buildAirfield('SFO'), OAK: buildAirfield('OAK') };
 
@@ -291,14 +300,98 @@ describe('obstacles', () => {
     expect(obs.SFO.test(r.threshold.x - r.dir.x * 500, 4, r.threshold.z - r.dir.z * 500, 1)?.name).toBe('als-pier');
   });
 
-  it('keeps the gate spawn stand clear', () => {
+  it('keeps the gate spawn clear: 737 wingspan on paved lane, chase camera boom outside every building', () => {
     const g = getSpawn('sfo-gate');
     const e = fields.SFO.elevation;
-    for (let a = -20; a <= 20; a += 4) {
-      const x = g.x + Math.sin((g.heading * Math.PI) / 180) * a;
-      const z = g.z - Math.cos((g.heading * Math.PI) / 180) * a;
-      expect(obs.SFO.test(x, e + 2.5, z, 2), `along ${a}`).toBeNull();
+    const hx = Math.sin((g.heading * Math.PI) / 180);
+    const hz = -Math.cos((g.heading * Math.PI) / 180);
+    expect(fields.SFO.surface.sample(g.x, g.z)?.type).toBe('taxiway');
+    // the stand it was pushed back from is empty
+    const stand = fields.SFO.stands.find((s) => s.ref === g.gate);
+    expect(stand).toBeTruthy();
+    expect(stand.parked).toBeNull();
+    // fuselage (±25 m) and wings (±19 m) clear of everything
+    for (let a = -25; a <= 25; a += 5) {
+      for (let c = -19; c <= 19; c += 19) {
+        const x = g.x + hx * a - hz * c;
+        const z = g.z + hz * a + hx * c;
+        expect(obs.SFO.test(x, e + 3, z, 1.5), `along ${a} cross ${c}`).toBeNull();
+      }
     }
+    // chase / orbit camera up to 90 m behind (and a bit to the sides), 2–30 m up: never inside a building
+    for (let back = 0; back <= 90; back += 6) {
+      for (const side of [-15, 0, 15]) {
+        for (let y = 2; y <= 30; y += 4) {
+          const x = g.x - hx * back - hz * side;
+          const z = g.z - hz * back + hx * side;
+          expect(obs.SFO.test(x, e + y, z, 1), `back ${back} side ${side} y ${y}`).toBeNull();
+        }
+      }
+    }
+  });
+
+  it('covers every rendered terminal, wing-roof and tower vertex (what you see is what you hit)', () => {
+    const f = fields.SFO;
+    const g = buildStructuresGeometry(f);
+    const P = g.attributes.position.array;
+    const W = g.attributes.aWall.array;
+    const t = f.tower;
+    const miss = {};
+    const total = {};
+    for (let i = 0; i < P.length / 3; i++) {
+      const x = P[3 * i];
+      const y = P[3 * i + 1];
+      const z = P[3 * i + 2];
+      const kind = W[4 * i + 2];
+      let cat = null;
+      if (kind === K.metalRoof || kind === K.soffit) cat = 'itb-roof';
+      else if (Math.hypot(x - t.x, z - t.z) < 14 && y > f.elevation + 15) cat = 'tower';
+      else if (kind === K.glass || kind === K.roof) cat = 'terminal';
+      if (!cat) continue;
+      total[cat] = (total[cat] ?? 0) + 1;
+      if (!obs.SFO.test(x, y, z, 0.5)) miss[cat] = (miss[cat] ?? 0) + 1;
+    }
+    expect(total['itb-roof']).toBeGreaterThan(1000);
+    expect(total.tower).toBeGreaterThan(200);
+    expect(miss).toEqual({});
+    g.dispose();
+  });
+
+  it('fills the International Terminal up to its roof without a solid slab above it', () => {
+    const e = fields.SFO.elevation;
+    const itb = AIRPORT_DATA.SFO.terminals.find((q) => q.role === 'itb');
+    const rect = itbHallRect(itb);
+    const shape = itbRoofShape(rect, e);
+    const ring = itb.poly[0][0];
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      x0 = Math.min(x0, ring[i]);
+      x1 = Math.max(x1, ring[i]);
+      z0 = Math.min(z0, ring[i + 1]);
+      z1 = Math.max(z1, ring[i + 1]);
+    }
+    let holes = 0;
+    let phantom = 0;
+    let n = 0;
+    for (let x = x0; x <= x1; x += 7) {
+      for (let z = z0; z <= z1; z += 7) {
+        if (!itb.poly.some((p) => pointInPoly(toPairs(p[0]), x, z))) continue;
+        const px = x - rect.cx;
+        const pz = z - rect.cz;
+        const a = px * rect.ax + pz * rect.az;
+        const r = Math.abs(a) < rect.ha + 4 ? shape.atLocal(a, -px * rect.az + pz * rect.ax) : null;
+        const top = r ? shape.soffit(x, z) : e + ITB_ARM_ROOF;
+        for (let y = e + 1; y < top - 0.3; y += 2) if (!obs.SFO.test(x, y, z, 0.05)) holes++;
+        n++;
+        if (obs.SFO.test(x, (r ? r.hi : top) + 4, z, 0.05)) phantom++;
+      }
+    }
+    expect(n).toBeGreaterThan(300);
+    expect(holes).toBe(0);
+    expect(phantom / n).toBeLessThan(0.05);
   });
 
   it('answers queries in well under 2 µs', () => {
@@ -351,6 +444,46 @@ describe('lights', () => {
   it('builds ALS piers under the over-water stations', () => {
     const segs = fields.SFO.piers.segments.map((s) => s.runway).sort();
     expect(segs).toEqual(['19L', '28L', '28R']);
+  });
+});
+
+describe('grass verges', () => {
+  const v = buildVergeField(fields.SFO);
+  const at = (x, z) => v.data[Math.floor((z - v.minZ) / v.res) * v.W + Math.floor((x - v.minX) / v.res)] / 255;
+
+  it('tint the imagery right beside the runway shoulders and fade out ~15 m away', () => {
+    const r = getRunway('28R');
+    const edge = r.widthM / 2 + 12; // paved shoulder (pipeline: 12 m at SFO)
+    let near = 0;
+    let far = 0;
+    let n = 0;
+    for (let a = 300; a < r.ldaM - 300; a += 97) {
+      for (const side of [-1, 1]) {
+        const p = (c) => ({ x: r.threshold.x + r.dir.x * a - r.dir.z * c * side, z: r.threshold.z + r.dir.z * a + r.dir.x * c * side });
+        const pn = p(edge + 3);
+        const pf = p(edge + 26);
+        if (fields.SFO.surface.sample(pf.x, pf.z) || fields.SFO.surface.sample(pn.x, pn.z)) continue; // taxiway there
+        n++;
+        near += at(pn.x, pn.z);
+        far += at(pf.x, pf.z);
+      }
+    }
+    expect(n).toBeGreaterThan(10);
+    expect(near / n).toBeGreaterThan(0.5);
+    expect(far / n).toBeLessThan(0.05);
+  });
+
+  it('stay inside the flatten zone (never over the Bay)', () => {
+    let outside = 0;
+    const zone = FLATTEN_ZONES.find((z) => z.airport === 'SFO');
+    for (let y = 0; y < v.H; y += 3) {
+      for (let x = 0; x < v.W; x += 3) {
+        if (!v.data[y * v.W + x]) continue;
+        if (!pointInPoly(zone.polygon, v.minX + (x + 0.5) * v.res, v.minZ + (y + 0.5) * v.res)) outside++;
+      }
+    }
+    expect(outside).toBe(0);
+    expect(v.height).toBeCloseTo(zone.height, 6);
   });
 });
 

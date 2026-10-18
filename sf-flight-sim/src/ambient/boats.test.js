@@ -124,6 +124,37 @@ describe('boat traffic', () => {
     expect(conflicts.map((c) => `${c.a}×${c.b}@${c.t}`)).toEqual([]);
   }, 60000);
 
+  it('hulls move continuously: no sideways jumps at the end of a turn-around (every boat, 0.25 s steps)', () => {
+    // QA: the container ship jumped 10 m sideways when the pivot (on the centreline) handed over to
+    // the keep-to-starboard lane. A hull may only move as fast as it sails (+ the lane blend).
+    const o = {};
+    for (const b of traffic.boats) {
+      if (b.kind === 'anchored') continue;
+      const period = b.route.period;
+      let px = NaN;
+      let pz = NaN;
+      let pv = 0;
+      let worst = 0;
+      let at = 0;
+      for (let T = 0; T <= period; T += 0.25) {
+        traffic.sample(b, T, o);
+        const v = Math.abs(o.speed);
+        if (o.alpha > 0.02 && Number.isFinite(px)) {
+          const d = Math.hypot(o.x - px, o.z - pz);
+          const allowed = 0.25 * (1.4 * Math.max(v, pv) + 0.5) + 0.2;
+          if (d - allowed > worst) {
+            worst = d - allowed;
+            at = T;
+          }
+        }
+        px = o.x;
+        pz = o.z;
+        pv = v;
+      }
+      expect(worst, `${b.id} jumps ${worst.toFixed(2)} m beyond its speed at T=${at}`).toBeLessThan(0.01);
+    }
+  }, 120000);
+
   it('ships fade out at the offshore end and never fade inside the Bay', () => {
     const ship = traffic.boats.find((b) => b.kind === 'ship');
     const o = {};

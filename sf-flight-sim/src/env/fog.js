@@ -4,13 +4,16 @@
 // CPU queries marineDensityAt / visibilityAt with exactly the GPU's profile (same billow noise).
 // Also bakes the coarse seabed texture (height + "open ocean") for the water.
 import * as THREE from 'three';
-import { FOG_GRID, computeFogField, sampleField, openOceanMask } from './fogField.js';
+import { FOG_GRID, computeFogField, sampleField, buildSeabedData, packField, toHalf } from './fogField.js';
 import { TOP_RAMP, BILLOW_TILE } from './fogShader.js';
 import { sampleTile, createBillowTile } from './noise.js';
 import { ATMOSPHERE } from './atmosphere.js';
 
 const BLEND_SECONDS = 3;
-const ROW_BUDGET_MS = 5;
+/** The very first field fades in (it appears a moment after start-up, while the menu shows). */
+const FIRST_FADE_SECONDS = 1.5;
+/** Main-thread budget (ms per frame) for sampling the terrain onto the fog grid. */
+const ROW_BUDGET_MS = 4;
 const RAYLEIGH_LUM =
   0.2126 * ATMOSPHERE.rayleighScattering[0] + 0.7152 * ATMOSPHERE.rayleighScattering[1] + 0.0722 * ATMOSPHERE.rayleighScattering[2];
 
@@ -46,7 +49,7 @@ export function createFog(ctx, struct, { sync = false } = {}) {
   texture.generateMipmaps = false;
   texture.name = 'env-fog-field';
   // empty field: top -100, density 0
-  const h100 = THREE.DataUtils.toHalfFloat(-100);
+  const h100 = toHalf(-100);
   for (let k = 0; k < N; k++) {
     texData[4 * k] = h100;
     texData[4 * k + 2] = h100;
@@ -58,16 +61,14 @@ export function createFog(ctx, struct, { sync = false } = {}) {
 
   const grid = { n, minX, minZ, cell, height: new Float32Array(N), water: new Uint8Array(N) };
   let row = 0;
-  let firstSample = true;
   let gridReady = false;
   let worker = null;
   let workerFailed = false;
-  let ocean = null;
   let reqId = 0;
   let wantLevel = clampLevel(ctx.settings.fog);
   let pendingLevel = null;
   const cache = new Map();
-  const empty = { top: new Float32Array(N).fill(-100), density: new Float32Array(N), maxTop: 0, box: null, sigma: 0.02 };
+  const empty = { top: new Float32Array(N).fill(-100), density: new Float32Array(N), packed: null, maxTop: 0, box: null, sigma: 0.02 };
   let A = empty;
   let B = empty;
   let blend = 1;
@@ -85,9 +86,9 @@ export function createFog(ctx, struct, { sync = false } = {}) {
   function sampleRows(terrain) {
     const t0 = performance.now();
     const q = cell * 0.25;
-    // the first pass happens at start-up (behind the loading screen / menu): do it in one go
-    const budget = sync || firstSample ? Infinity : ROW_BUDGET_MS;
-    firstSample = false;
+    // time-sliced (~0.1–0.3 s of frames on a normal machine): one long first-frame stall would
+    // hitch the start menu; the fog fades in once its field is ready
+    const budget = sync ? Infinity : ROW_BUDGET_MS;
     while (row < n && performance.now() - t0 < budget) {
       const z = minZ + (row + 0.5) * cell;
       for (let i = 0; i < n; i++) {
@@ -114,12 +115,13 @@ export function createFog(ctx, struct, { sync = false } = {}) {
     if (sync) workerFailed = true;
     else try {
       worker = new Worker(new URL('./fogWorker.js', import.meta.url), { type: 'module' });
-      worker.onmessage = (e) => onField(e.data);
+      worker.onmessage = (e) => (e.data?.type === 'seabed' ? makeSeabed(e.data.data) : onField(e.data));
       worker.onerror = (e) => {
         console.warn('[env] fog worker failed, computing on the main thread', e.message ?? e);
         workerFailed = true;
         worker?.terminate();
         worker = null;
+        seabedOnMainThread();
         if (pendingLevel !== null) {
           const l = pendingLevel;
           pendingLevel = null;
@@ -132,9 +134,8 @@ export function createFog(ctx, struct, { sync = false } = {}) {
       workerFailed = true;
       worker = null;
     }
-    // the open-ocean mask (seabed texture for the water) is cheap: compute it here
-    ocean = openOceanMask(grid);
-    buildSeabed();
+    // the open-ocean mask + seabed texture data (~70 ms) come from the worker too
+    if (!worker) seabedOnMainThread();
     request(wantLevel);
   }
 
@@ -152,57 +153,81 @@ export function createFog(ctx, struct, { sync = false } = {}) {
     } else if (sync) {
       // deterministic test mode (?manual=1): compute right now
       const f = computeFogField(grid, key);
-      onField({ type: 'field', id, level: key, top: f.top, density: f.density, maxTop: f.maxTop, box: f.box, sigma: f.sigma });
+      onField({ type: 'field', id, level: key, top: f.top, density: f.density, packed: packField(f.top, f.density), maxTop: f.maxTop, box: f.box, sigma: f.sigma });
     } else {
       // main-thread fallback, off the current frame
       setTimeout(() => {
         if (id !== reqId) return;
         const f = computeFogField(grid, key);
-        onField({ type: 'field', id, level: key, top: f.top, density: f.density, maxTop: f.maxTop, box: f.box, sigma: f.sigma });
+        onField({ type: 'field', id, level: key, top: f.top, density: f.density, packed: packField(f.top, f.density), maxTop: f.maxTop, box: f.box, sigma: f.sigma });
       }, 0);
     }
   }
 
   function onField(msg) {
     if (msg.type !== 'field') return;
-    const f = { top: msg.top, density: msg.density, maxTop: msg.maxTop, box: msg.maxTop > 0 ? msg.box : null, sigma: msg.sigma };
+    const f = {
+      top: msg.top,
+      density: msg.density,
+      packed: msg.packed ?? packField(msg.top, msg.density),
+      maxTop: msg.maxTop,
+      box: msg.maxTop > 0 ? msg.box : null,
+      sigma: msg.sigma,
+    };
     cache.set(msg.level, f);
     if (cache.size > 6) cache.delete(cache.keys().next().value);
     if (msg.id === reqId) pendingLevel = null;
     if (msg.level === wantLevel) apply(f, msg.level);
   }
 
+  // GPU texture layout: RG = one field, BA = the other ("slots" 0 and 1). The field shown is
+  // mix(A, B, blend); B lives in slot `slotB`, so a new field only rewrites the OTHER slot (strided
+  // copy of the worker's ready-made half floats) and the shader blend is flipped when B is in RG.
+  let slotB = 1;
   let firstApply = true;
+  let immediateNext = false;
+  let frozen = null; // reusable buffers for a field frozen mid-blend
+  /** Writes interleaved half (top, density) pairs into slot s of the texture. */
+  function writeSlot(s, packed) {
+    const o = 2 * s;
+    for (let k = 0; k < N; k++) {
+      texData[4 * k + o] = packed[2 * k];
+      texData[4 * k + o + 1] = packed[2 * k + 1];
+    }
+  }
   function apply(f, level) {
     if (f === B && blend >= 1) return;
-    // freeze the current (possibly mid-blend) state as A
     if (blend < 1) {
-      const top = new Float32Array(N);
-      const dens = new Float32Array(N);
+      // a new level arrived mid-blend (rare): freeze what is on screen as A (same slots)
+      frozen ??= { top: new Float32Array(N), density: new Float32Array(N), packed: new Uint16Array(2 * N) };
+      const ft = frozen.top;
+      const fd = frozen.density;
       for (let k = 0; k < N; k++) {
-        top[k] = A.top[k] + (B.top[k] - A.top[k]) * blend;
-        dens[k] = A.density[k] + (B.density[k] - A.density[k]) * blend;
+        ft[k] = A.top[k] + (B.top[k] - A.top[k]) * blend;
+        fd[k] = A.density[k] + (B.density[k] - A.density[k]) * blend;
       }
-      A = { top, density: dens, maxTop: Math.max(A.maxTop, B.maxTop), box: unionBox(A.box, B.box), sigma: A.sigma + (B.sigma - A.sigma) * blend };
+      packField(ft, fd, frozen.packed);
+      A = { top: ft, density: fd, packed: frozen.packed, maxTop: Math.max(A.maxTop, B.maxTop), box: unionBox(A.box, B.box), sigma: A.sigma + (B.sigma - A.sigma) * blend };
+      // (next time A may be these same buffers: the lerp above is in place, element by element)
+      writeSlot(1 - slotB, A.packed);
     } else {
+      // B becomes A where it already is; the new field goes into the other slot
       A = B;
+      slotB = 1 - slotB;
     }
     B = f;
-    const toHalf = THREE.DataUtils.toHalfFloat;
-    for (let k = 0; k < N; k++) {
-      texData[4 * k] = toHalf(A.top[k]);
-      texData[4 * k + 1] = toHalf(A.density[k]);
-      texData[4 * k + 2] = toHalf(B.top[k]);
-      texData[4 * k + 3] = toHalf(B.density[k]);
-    }
+    writeSlot(slotB, f.packed);
     texture.needsUpdate = true;
-    blend = firstApply || immediateNext ? 1 : 0;
+    // the first field fades in (it arrives a moment after start-up); later levels cross-fade unless
+    // immediate; the deterministic test mode never animates
+    const instant = sync || (immediateNext && !firstApply);
+    blend = instant ? 1 : 0;
+    blendSpeed = firstApply ? 1 / FIRST_FADE_SECONDS : 1 / BLEND_SECONDS;
     firstApply = false;
     immediateNext = false;
     updateStruct();
     ctx.bus?.emit('env:fog', { level, ready: true });
   }
-  let immediateNext = false;
 
   function unionBox(a, b) {
     if (!a) return b;
@@ -210,15 +235,23 @@ export function createFog(ctx, struct, { sync = false } = {}) {
     return { minX: Math.min(a.minX, b.minX), minZ: Math.min(a.minZ, b.minZ), maxX: Math.max(a.maxX, b.maxX), maxZ: Math.max(a.maxZ, b.maxZ) };
   }
 
+  const _box = { minX: 0, minZ: 0, maxX: 0, maxZ: 0 };
   function updateStruct() {
-    const live = blend >= 1 ? [B] : [A, B];
-    let maxTop = 0;
-    let box = null;
-    for (const f of live) {
-      if (f.maxTop > maxTop) maxTop = f.maxTop;
-      box = unionBox(box, f.box);
+    // (allocation-free: runs every frame)
+    let maxTop = B.maxTop;
+    let box = B.box;
+    if (blend < 1) {
+      maxTop = Math.max(maxTop, A.maxTop);
+      if (A.box && box) {
+        _box.minX = Math.min(A.box.minX, box.minX);
+        _box.minZ = Math.min(A.box.minZ, box.minZ);
+        _box.maxX = Math.max(A.box.maxX, box.maxX);
+        _box.maxZ = Math.max(A.box.maxZ, box.maxZ);
+        box = _box;
+      } else box = box ?? A.box;
     }
-    struct.blend = blend;
+    // the shader shows mix(RG, BA, struct.blend): flip when B sits in RG
+    struct.blend = slotB === 1 ? blend : 1 - blend;
     struct.sigma = A.sigma + (B.sigma - A.sigma) * blend;
     struct.topScale = topScale;
     if (maxTop > 0 && box) {
@@ -230,43 +263,23 @@ export function createFog(ctx, struct, { sync = false } = {}) {
   }
 
   // ---------------------------------------------------------------- seabed (water)
-  function buildSeabed() {
-    // open-ocean weight, blurred ~1.5 km so it fades through the Golden Gate
-    const o = new Float32Array(N);
-    for (let k = 0; k < N; k++) o[k] = ocean[k];
-    const tmp = new Float32Array(N);
-    const R = 5;
-    for (let pass = 0; pass < 2; pass++) {
-      for (let j = 0; j < n; j++) {
-        let acc = 0;
-        for (let i = -R; i <= R; i++) acc += o[j * n + Math.min(n - 1, Math.max(0, i))];
-        for (let i = 0; i < n; i++) {
-          tmp[j * n + i] = acc / (2 * R + 1);
-          acc += o[j * n + Math.min(n - 1, i + R + 1)] - o[j * n + Math.max(0, i - R)];
-        }
-      }
-      for (let i = 0; i < n; i++) {
-        let acc = 0;
-        for (let j = -R; j <= R; j++) acc += tmp[Math.min(n - 1, Math.max(0, j)) * n + i];
-        for (let j = 0; j < n; j++) {
-          o[j * n + i] = acc / (2 * R + 1);
-          acc += tmp[Math.min(n - 1, j + R + 1) * n + i] - tmp[Math.max(0, j - R) * n + i];
-        }
-      }
-    }
-    const data = new Uint16Array(N * 2);
-    const toHalf = THREE.DataUtils.toHalfFloat;
-    for (let k = 0; k < N; k++) {
-      data[2 * k] = toHalf(Math.max(-500, Math.min(2000, grid.height[k])));
-      data[2 * k + 1] = toHalf(Math.min(1, o[k] * 1.4));
-    }
-    const tex = new THREE.DataTexture(data, n, n, THREE.RGFormat, THREE.HalfFloatType);
+  let seabedDone = false;
+  /** Coarse seabed texture for the water (data from buildSeabedData: worker or main thread). */
+  function makeSeabed(data) {
+    if (seabedDone) return;
+    seabedDone = true;
+    const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
     tex.minFilter = tex.magFilter = THREE.LinearFilter;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.generateMipmaps = false;
     tex.name = 'env-seabed-coarse';
     tex.needsUpdate = true;
     onSeabed?.(tex, { minX, minZ, maxX: minX + size, maxZ: minZ + size });
+  }
+  function seabedOnMainThread() {
+    if (seabedDone) return;
+    if (sync) makeSeabed(buildSeabedData(grid));
+    else setTimeout(() => makeSeabed(buildSeabedData(grid)), 0);
   }
 
   // ---------------------------------------------------------------- CPU queries

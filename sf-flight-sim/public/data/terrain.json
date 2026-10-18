@@ -4,7 +4,7 @@
  "source": "AWS Terrain Tiles (terrarium; USGS 3DEP, NOAA/GEBCO bathymetry via Mapzen) resampled to the local frame",
  "frame": "x east, z south (north = -z), metres from SFO ARP 37.6213,-122.3790 (src/core/geo.js)",
  "raster": "sample (i, j) at x = minX + (i + 0.5) * spacing, z = minZ + (j + 0.5) * spacing; row 0 = north",
- "byteLength": 4800571,
+ "byteLength": 4799481,
  "grids": [
   {
    "name": "far",
@@ -14,7 +14,7 @@
    "width": 1024,
    "height": 1024,
    "offset": 16,
-   "byteLength": 913138,
+   "byteLength": 913148,
    "scale": 0.1,
    "min": -3000.0,
    "max": 1287.5
@@ -26,8 +26,8 @@
    "spacing": 30.0,
    "width": 1624,
    "height": 1892,
-   "offset": 913154,
-   "byteLength": 1704829,
+   "offset": 913164,
+   "byteLength": 1704154,
    "scale": 0.1,
    "min": -114.1,
    "max": 785.3
@@ -39,8 +39,8 @@
    "spacing": 10.0,
    "width": 1683,
    "height": 2890,
-   "offset": 2617983,
-   "byteLength": 2182588,
+   "offset": 2617318,
+   "byteLength": 2182163,
    "scale": 0.1,
    "min": -114.8,
    "max": 410.8

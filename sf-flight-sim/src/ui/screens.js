@@ -292,15 +292,25 @@ export function resultsScreen(ui, res) {
   const card = h(
     'div',
     { class: `sfui-card sfui-results${ok ? '' : ' fail'}`, role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sfui-res-title' },
-    h('div', { class: 'mname' }, loc(res.name)),
-    h('h2', { id: 'sfui-res-title' }, ok ? t('results.complete') : t('results.failed')),
-    res.failReason ? h('div', { class: 'sub' }, t(res.failReason)) : null,
-    stars,
-    h('div', { class: 'sfui-score' }, String(res.score ?? 0), h('small', null, t('results.score'))),
-    res.newBest ? h('div', { class: 'sfui-newbest' }, t('results.newBest')) : res.best ? h('div', { class: 'sub' }, `${t('results.best')}: ${res.best.score}`) : null,
-    breakdown,
-    h('div', { class: 'sfui-actions' }, next, retry),
-    h('div', { class: 'sfui-actions', style: 'margin-top:8px' }, btn(t('results.freeFlight'), () => ui.keepFlying(), { cls: 'ghost' }), btn(t('results.menu'), () => ui.openMainMenu(), { cls: 'ghost', icon: ICON.home })),
+    // head (title, stars, score) + body (breakdown, actions): stacked, side by side on short
+    // landscape screens (phones) so every action stays on screen without scrolling
+    h(
+      'div',
+      { class: 'rs-head' },
+      h('div', { class: 'mname' }, loc(res.name)),
+      h('h2', { id: 'sfui-res-title' }, ok ? t('results.complete') : t('results.failed')),
+      res.failReason ? h('div', { class: 'sub' }, t(res.failReason)) : null,
+      stars,
+      h('div', { class: 'sfui-score' }, String(res.score ?? 0), h('small', null, t('results.score'))),
+      res.newBest ? h('div', { class: 'sfui-newbest' }, t('results.newBest')) : res.best ? h('div', { class: 'sub' }, `${t('results.best')}: ${res.best.score}`) : null,
+    ),
+    h(
+      'div',
+      { class: 'rs-body' },
+      breakdown,
+      h('div', { class: 'sfui-actions' }, next, retry),
+      h('div', { class: 'sfui-actions', style: 'margin-top:8px' }, btn(t('results.freeFlight'), () => ui.keepFlying(), { cls: 'ghost' }), btn(t('results.menu'), () => ui.openMainMenu(), { cls: 'ghost', icon: ICON.home })),
+    ),
   );
   const el = h('div', { class: 'sfui-overlay dim center' }, card);
   return {

@@ -124,31 +124,38 @@ export async function init(ctx) {
     return airPool[i];
   }
 
-  /** Refreshes `player` from the flight state (prot.dt = seconds since the last refresh, 0 = reset). */
-  function updatePlayer() {
-    const dt = prot.dt;
+  /**
+   * Copies the flight state into `player` — every frame, so this small function is hot and gets
+   * optimized (a rarely called one stays in the baseline tier, where float math allocates). On
+   * protection ticks (`tick`, every 0.25 s; prot.dt = seconds since the last tick, 0 = reset) it
+   * also updates the along-track acceleration estimate and the controller's runway flags.
+   */
+  function updatePlayer(tick) {
     const st = ctx.aircraft?.state;
     if (!st?.position) {
-      air.setPlayer(null);
+      if (tick) air.setPlayer(null);
       return;
     }
-    const vx = st.velocity?.x ?? 0;
-    const vz = st.velocity?.z ?? 0;
-    const gs = Math.hypot(vx, vz);
+    const v = st.velocity;
+    const vx = v ? v.x : 0;
+    const vz = v ? v.z : 0;
+    const gs = Math.sqrt(vx * vx + vz * vz);
+    player.x = st.position.x;
+    player.y = st.position.y;
+    player.z = st.position.z;
+    player.vx = vx;
+    player.vy = v ? v.y : 0;
+    player.vz = vz;
+    player.heading = Number.isFinite(st.heading) ? st.heading : 0;
+    player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z);
+    if (!tick) return;
     // along-track acceleration (take-off roll / braking) for the conflict prediction
+    const dt = prot.dt;
     if (dt > 0) {
       const a = (gs - player.gs) / dt;
       player.acc = Math.max(-5, Math.min(5, player.acc * 0.5 + a * 0.5));
     }
     player.gs = gs;
-    player.x = st.position.x;
-    player.y = st.position.y;
-    player.z = st.position.z;
-    player.vx = vx;
-    player.vy = st.velocity?.y ?? 0;
-    player.vz = vz;
-    player.heading = Number.isFinite(st.heading) ? st.heading : 0;
-    player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z);
     const cfg = ctx.aircraft?.config;
     player.radius = ctx.aircraftVisual?.info?.radius ?? (cfg?.wingspan ? cfg.wingspan / 2 + 2 : 18);
     air.setPlayer(player);
@@ -204,9 +211,9 @@ export async function init(ctx) {
     const protect = prot.timer <= 0 || purgePending;
     if (protect) {
       prot.dt = prot.timer <= 0 ? 0.25 - prot.timer : 0;
-      updatePlayer();
       prot.timer = 0.25;
     }
+    updatePlayer(protect);
     air.clock.T = frame.T;
     air.step();
     if (protect) {
@@ -354,7 +361,8 @@ export async function init(ctx) {
       }
       frame.night = ctx.env?.nightFactor ?? nightFromClock(h);
       frame.windFrom = settings.wind?.fromDeg ?? 280;
-      bodyMat.userData.uniforms.uNight.value = frame.night;
+      const uNight = bodyMat.userData.uniforms.uNight;
+      if (uNight.value !== frame.night) uNight.value = frame.night; // store only on change (boxed)
       lights.begin();
       updateAir();
       if (boats) boats.update(frame, boatList);

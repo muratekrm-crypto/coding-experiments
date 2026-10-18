@@ -8,6 +8,7 @@ import { World } from '../core/world.js';
 import { latLonToLocal } from '../core/geo.js';
 import { init } from './index.js';
 import { loadWaterQuery } from './tools/planRoutes.mjs';
+import { profileAllocations, probePlayer } from './tools/allocLib.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 let terrain = null;
@@ -112,6 +113,24 @@ describe('ambient system', () => {
     expect(boats.includes(b0)).toBe(true);
     ctx.ambient.dispose();
   }, 60000);
+
+  it('allocates no garbage per frame in steady state (day and night, player on a runway)', async () => {
+    // Sampling heap profiler with short-lived objects kept (no GC flags needed). Before the fix the
+    // update produced ~7–19 KB of garbage per frame. The minimum over a few windows is taken so a
+    // one-off JIT deopt/re-optimization inside a window cannot make the test flaky.
+    for (const time of [14, 21.5]) {
+      const ctx = mockCtx({ time });
+      ctx.aircraft = probePlayer();
+      const sys = await init(ctx);
+      await untilRoads(ctx, sys);
+      const step = () => sys.update(1 / 60, ctx);
+      for (let i = 0; i < 12000; i++) step(); // warm-up: let the JIT optimize the hot paths
+      let best = Infinity;
+      for (let w = 0; w < 3; w++) best = Math.min(best, (await profileAllocations(step, 1500)).perFrame);
+      expect(best, `time ${time}: ${best.toFixed(1)} B/frame`).toBeLessThan(96);
+      ctx.ambient.dispose();
+    }
+  }, 300000);
 
   it('AI aircraft and big hulls are solid obstacles', async () => {
     const ctx = mockCtx();

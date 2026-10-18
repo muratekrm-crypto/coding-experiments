@@ -206,9 +206,11 @@ describe('runway clearance (no trees in runway strips / approach zones)', () => 
     expect(rc.count).toBe(1);
     expect(rc.test(1500, 81)).toBe(true); // QA case: 28 m tree 81 m from 01R
     expect(rc.test(1500, -190)).toBe(true);
+    expect(rc.test(1500, 237)).toBe(true); // airfield shore east of SFO 01R (25 m trees at 237 m)
     expect(rc.test(-500, 50)).toBe(true); // approach zone
     expect(rc.test(3550, -120)).toBe(true);
-    expect(rc.test(1500, 260)).toBe(false);
+    expect(rc.test(1500, 320)).toBe(false);
+    expect(rc.test(-500, 280)).toBe(false);
     expect(rc.test(-700, 0)).toBe(false);
   });
   it('tolerates missing / malformed runway lists', () => {
@@ -274,6 +276,22 @@ describe('road ribbons', () => {
     const none = [];
     placeLights([0, 0, 400, 0], ROAD.SERVICE, 4, 0, () => 0, null, mulberry32(3), none);
     expect(none.length).toBe(0);
+  });
+  it('bridge lights stand on the deck the ribbon draws; none on bridges over water', () => {
+    // overpass across a 20 m deep valley: deck straight between the ends at 20 m
+    const valley = (x) => 20 - 20 * Math.sin((Math.max(0, Math.min(400, x)) / 400) * Math.PI);
+    const out = [];
+    placeLights([0, 0, 400, 0], ROAD.PRIMARY, 12, RF.BRIDGE, valley, null, mulberry32(5), out);
+    expect(out.length / 4).toBeGreaterThan(5);
+    const deck = drapePiece([0, 0, 400, 0], ROAD.PRIMARY, RF.BRIDGE, valley, null)[0];
+    for (let i = 0; i < out.length; i += 4) {
+      expect(out[i + 1]).toBeGreaterThan(20 + 9); // pole on the deck, not down in the valley
+      expect(out[i + 1]).toBeCloseTo(deck[1] + 9.5, 1);
+    }
+    const water = (x) => (x > 150 && x < 250 ? MASK.WATER : 0);
+    const wet = [];
+    placeLights([0, 0, 400, 0], ROAD.PRIMARY, 12, RF.BRIDGE, () => -8, water, mulberry32(5), wet);
+    expect(wet.length).toBe(0);
   });
 });
 
@@ -450,6 +468,30 @@ describe('building base heights', () => {
     const b = computeBase(B, 0, h, () => false);
     expect(b + B.height[0]).toBeGreaterThanOrEqual(19.7 + 2);
   });
+  it('flags pier buildings; the geometry carries the pier bit (8) on walls and roofs', () => {
+    const B = makeSet([sq(0, 0, 40), sq(100, 0, 20)], [10, 8]);
+    computeBase(B, 0, () => -6, () => true);
+    computeBase(B, 1, () => 4, () => false);
+    expect(B.pier[0]).toBe(1);
+    expect(B.pier[1]).toBe(0);
+    const job = {
+      origin: [0, 0],
+      xz: B.xz,
+      ringStart: B.ringStart,
+      height: B.height,
+      base: B.base,
+      pier: B.pier,
+      ids: Uint32Array.from([0, 1]),
+    };
+    const g = buildBuildingGeometry(job);
+    const flags = new Set();
+    const land = new Set();
+    // building 0's vertices come first: 4 walls × 4 + 4 roof vertices
+    for (let v = 0; v < 20; v++) flags.add(g.bld[4 * v] & 8);
+    for (let v = 20; v < g.vertices; v++) land.add(g.bld[4 * v] & 8);
+    expect([...flags]).toEqual([8]);
+    expect([...land]).toEqual([0]);
+  });
   it('is cached: a second call neither resamples nor grows the height again', () => {
     const B = makeSet([sq(0, 0, 30)], [8]);
     let calls = 0;
@@ -518,6 +560,8 @@ describe('materials patch the r186 shader chunks', async () => {
     expect(sh.vertexShader).toContain('attribute vec4 aBld');
     expect(sh.vertexShader).toContain('vFac = fac');
     expect(sh.fragmentShader).toContain('float fStyle');
+    expect(sh.fragmentShader).toContain('float fPier'); // pier sheds: substructure below the deck
+    expect(sh.fragmentShader).toContain('float yb = vFac.y - deckH');
     expect(sh.fragmentShader).toContain('roughnessFactor = fRough');
     expect(sh.fragmentShader).toContain('totalEmissiveRadiance += fEmis');
     expect(sh.uniforms.uNight).toBeDefined();

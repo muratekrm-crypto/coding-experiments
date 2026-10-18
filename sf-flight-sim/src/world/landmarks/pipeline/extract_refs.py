@@ -108,6 +108,27 @@ def load_bridge_roads():
     return rows
 
 
+def load_pitch(cx, cz, r=200):
+    """Largest Overture land_use 'pitch' polygon within r m of (cx, cz): a ballpark's playing field."""
+    best = None
+    for f in glob.glob(os.path.join(OVT, 'base_land_use', '*.parquet')):
+        t = pq.read_table(f, columns=['id', 'class', 'geometry', 'bbox']).to_pydict()
+        for i in range(len(t['id'])):
+            if t['class'][i] != 'pitch':
+                continue
+            bb = t['bbox'][i]
+            x0, z1 = to_local(bb['ymin'], bb['xmin'])
+            x1, z0 = to_local(bb['ymax'], bb['xmax'])
+            if x1 < cx - r or x0 > cx + r or z1 < cz - r or z0 > cz + r:
+                continue
+            g = _proj(wkb.loads(t['geometry'][i]))
+            if g.geom_type != 'Polygon' or g.centroid.distance(Point(cx, cz)) > r:
+                continue
+            if best is None or g.area > best.area:
+                best = g
+    return best
+
+
 # landmark windows (lat, lon, half-size m): every building inside is kept (named or not)
 WIN_LL = {
     'salesforce': (37.78975, -122.39693, 90), 'transamerica': (37.79519, -122.40279, 80),
@@ -472,6 +493,11 @@ def sites(b):
                 'Palace hall')
     out['palace']['hall'] = hall
     out['oracle'] = site(b, lambda r: 'oracle' in r['win'] and r.get('class') == 'stadium' and not r['part'], 'Oracle Park')
+    # playing field (land_use class=pitch): fixes the diamond's position and orientation
+    pitch = load_pitch(out['oracle']['x'], out['oracle']['z'])
+    if pitch is not None:
+        out['oracle']['pitch'] = footprint(pitch)
+        log('Oracle Park pitch', len(out['oracle']['pitch']), 'vertices', round(pitch.area), 'm2')
     out['chase'] = site(b, named('chase', 'Chase Center'), 'Chase Center')
     out['fortpoint'] = site(b, named('fortpoint', 'Fort Point'), 'Fort Point')
     out['sutro'] = site(b, named('sutro', 'Sutro Tower'), 'Sutro Tower')
@@ -514,8 +540,9 @@ def main():
     for k, v in data.items():
         js.append(f'export const {k} = {json.dumps(v, separators=(",", ":"))};')
         js.append('')
-    open(OUT, 'w').write('\n'.join(js))
-    log('wrote', OUT, os.path.getsize(OUT), 'bytes')
+    out = os.environ.get('LM_REFS_OUT', OUT)
+    open(out, 'w').write('\n'.join(js))
+    log('wrote', out, os.path.getsize(out), 'bytes')
 
 
 if __name__ == '__main__':

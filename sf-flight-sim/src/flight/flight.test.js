@@ -567,31 +567,26 @@ describe('landing, crashes and events', () => {
     });
   }
 
-  /** Flies into the runway holding a constant sink rate (no flare). Returns the first touchdown. */
+  /**
+   * Arrives on the runway at a given sink rate without a flare: trimmed in the landing
+   * configuration with the wheels 0.6 m above the runway, then the vertical speed is set — the
+   * contact follows within a few tenths of a second, before any control law could flare.
+   * Returns the first touchdown.
+   */
   function noFlare(id, sinkMs) {
     const h = makeSim(id);
     const r = h.world.runway;
-    h.sim.reset({ x: r.dir.x * 300, z: r.dir.z * 300, alt: r.elevation + h.cfg.gearHeight + 60, heading: r.heading, onGround: false, speed: h.cfg.vSpeeds.vref * 1.1 * KT, flaps: 3, gearDown: true });
+    h.sim.reset({ x: r.dir.x * 300, z: r.dir.z * 300, alt: r.elevation + h.cfg.gearHeight + 0.6, heading: r.heading, onGround: false, speed: h.cfg.vSpeeds.vref * KT, flaps: 3, gearDown: true });
     const st = h.state;
-    const c = neutralControls({ throttle: st.throttle, flapsDetent: st.flapsDetent });
+    st.velocity.y = -sinkMs;
+    const c = neutralControls({ throttle: 0, flapsDetent: st.flapsDetent });
     let td = null;
     h.bus.on('aircraft:touchdown', (e) => (td ??= e));
-    let thr = st.throttle;
-    run(h, 60, c, () => {
+    run(h, 20, c, () => {
       if (td) {
-        c.pitch = 0;
-        c.throttle = 0;
         c.brake = 0.7;
         c.speedbrake = 1;
-        return;
       }
-      // attitude for the wanted flight path (+ a little vertical-speed feedback)
-      const thetaDes = st.aoa + Math.asin(clamp(-sinkMs / Math.max(st.airspeed, 1), -1, 1)) / DEG + (-sinkMs - st.verticalSpeed) * 0.5;
-      c.pitch = clamp((thetaDes - st.pitch) * 0.12 - st.angularVelocity.x * 0.5, -1, 1);
-      // speed on the throttle
-      thr = clamp(thr + (h.cfg.vSpeeds.vref * 1.1 * KT - st.ias) * 0.002, 0, 1);
-      c.throttle = thr;
-      c.roll = clamp(-st.roll * 0.05, -1, 1);
     });
     return { h, td, st };
   }
@@ -609,11 +604,11 @@ describe('landing, crashes and events', () => {
     expect(st.velocity.length()).toBe(0);
   });
 
-  it('a firm 3 m/s arrival is not a crash', () => {
+  it('a firm 3.5 m/s arrival is not a crash', () => {
     for (const id of IDS) {
-      const { st, td } = noFlare(id, 3);
-      expect(st.crashed).toBe(false);
-      expect(td.verticalSpeed).toBeLessThan(-2.5);
+      const { st, td } = noFlare(id, 3.5);
+      expect(st.crashed, id).toBe(false);
+      expect(td.verticalSpeed, id).toBeLessThan(-2.5);
     }
   });
 

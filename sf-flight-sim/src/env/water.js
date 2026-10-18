@@ -9,6 +9,11 @@ import { createWaterNormals } from './noise.js';
 
 const HALF = 140000; // half size (m): the camera far plane is 150 km
 const SNAP = 1000;
+/** A wave octave fades out (into roughness) while one tile spans OCT_PX_HI -> OCT_PX_LO pixels. */
+const OCT_PX_LO = 22;
+const OCT_PX_HI = 90;
+/** RMS slope (per axis, encoded units) of the wave normal map (createWaterNormals). */
+const NORMAL_RMS = 0.25;
 
 /**
  * @param {object} ctx engine context
@@ -51,7 +56,7 @@ export function createWater(ctx, shared) {
     uMoonIrr: { value: new THREE.Vector3() },
     uSkyIrr: { value: new THREE.Vector3(0.5, 0.6, 0.8) },
     uDeep: { value: new THREE.Vector3(0.0035, 0.0105, 0.024) },
-    uBay: { value: new THREE.Vector3(0.016, 0.03, 0.026) },
+    uBay: { value: new THREE.Vector3(0.03, 0.044, 0.034) },
     uShallow: { value: new THREE.Vector3(0.028, 0.045, 0.036) },
     uDetail: { value: 1 },
   };
@@ -106,16 +111,18 @@ export function createWater(ctx, shared) {
         return texture(uLut, vec2(u, clamp(v, 0.004, 0.996))).rgb;
       }
 
-      // seabed height (m, < 0 under water) and "open ocean" weight
-      vec2 seabed(vec2 xz) {
+      // seabed height (m, < 0 under water), "open ocean" weight, distance to the shore (m)
+      vec3 seabed(vec2 xz) {
         float h = -60.0;
         float ocean = xz.x < -12000.0 ? 1.0 : 0.0;
+        float shore = 5000.0;
         if (uCoarseOn > 0.5) {
           vec2 uv = (xz - uCoarseRect.xy) * uCoarseRect.zw;
-          vec2 c = texture(uCoarse, uv).rg;
+          vec3 c = texture(uCoarse, uv).rgb;
           float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
           h = mix(h, c.r, inside);
           ocean = mix(ocean, c.g, inside);
+          shore = mix(shore, c.b, inside);
         }
         if (uFineOn > 0.5) {
           vec2 uv = (xz - uFineRect.xy) * uFineRect.zw;
@@ -123,15 +130,17 @@ export function createWater(ctx, shared) {
           float w = smoothstep(0.0, 0.01, min(e.x, e.y));
           if (w > 0.0) h = mix(h, texture(uFine, uv).r, w);
         }
-        return vec2(h, ocean);
+        return vec3(h, ocean, shore);
       }
 
       // One octave of the tiling wave map WITHOUT visible repetition: two copies (the second rotated
-      // ~143 deg and offset) blended by a large-scale noise weight, variance-preserving so the blend
-      // zones keep their contrast; slopes come back in the octave's own frame.
-      vec2 waveOctave(vec2 uv, float w) {
+      // ~143 deg and offset) blended by a noise weight that varies over ~1 tile (so neighbouring
+      // tiles never look alike), variance-preserving so the blend zones keep their contrast; slopes
+      // come back in the octave's own frame.
+      const mat2 RB = mat2(-0.8, 0.6, -0.6, -0.8);
+      vec2 waveOctave(vec2 uv, vec2 seed) {
+        float w = smoothstep(0.3, 0.7, texture(uNoise, uv * 0.2971 + seed).g);
         vec2 a = texture(uNormals, uv).rg * 2.0 - 1.0;
-        const mat2 RB = mat2(-0.8, 0.6, -0.6, -0.8);
         vec2 b = texture(uNormals, RB * uv + vec2(0.413, 0.271)).rg * 2.0 - 1.0;
         b = b * RB; // transpose = inverse rotation back into this octave's frame
         return (a * (1.0 - w) + b * w) * inversesqrt((1.0 - w) * (1.0 - w) + w * w);
@@ -156,58 +165,67 @@ export function createWater(ctx, shared) {
         vec2 wd = uWindDir;
         float t = uTime;
         float sp = 0.6 + 0.08 * wind;
-        // anti-tiling: a gentle domain warp (bends the tile lattice) + per-region blend weights
+        // pixel footprint on the water (m, the coarser screen axis: grazing views stretch it)
+        float fp = max(max(length(dFdx(xz)), length(dFdy(xz))), 1e-3);
+        // An octave of tile size S is drawn only while one tile spans enough pixels; smaller, its
+        // repetition reads as a lattice (and its waves are unresolved anyway): its slope variance
+        // moves into the roughness of the glitter / reflection lobe instead (LEAN-style).
+        #define OCT_VIS(S) smoothstep(${OCT_PX_LO.toFixed(1)}, ${OCT_PX_HI.toFixed(1)}, (S) / fp)
+        float v0 = OCT_VIS(1130.0);
+        float v1 = OCT_VIS(233.0);
+        float v2 = OCT_VIS(71.0);
+        float v3 = OCT_VIS(23.0);
+        float v4 = OCT_VIS(7.7) * uDetail;
+        // anti-tiling: a gentle domain warp bends whatever lattice is left
         vec4 big = texture(uNoise, xz / 16000.0 + vec2(0.37, 0.11));
-        vec4 mid = texture(uNoise, xz / 6100.0 + vec2(0.71, 0.53));
         vec2 warped = xz + (big.ra - 0.5) * 260.0;
         vec2 p = vec2(dot(warped, wd), dot(warped, vec2(-wd.y, wd.x)));
-        float w1 = smoothstep(0.3, 0.7, mid.r);
-        float w2 = smoothstep(0.3, 0.7, mid.a);
-        float w3 = smoothstep(0.3, 0.7, big.g);
-        // long swell (~1.1 km, non-repeating at any view scale) + four wave octaves, each rotated
+        // long swell (~1.1 km) + four wave octaves, each rotated
         vec2 s0 = texture(uNormals, mat2(0.28, 0.96, -0.96, 0.28) * p / 1130.0 + vec2(t * 0.0016 * sp, 0.53)).rg * 2.0 - 1.0;
-        vec2 s1 = waveOctave(p / 233.0 + vec2(t * 0.0045 * sp, 0.0), w1);
-        vec2 s2 = waveOctave(mat2(0.8, 0.6, -0.6, 0.8) * p / 71.0 + vec2(t * 0.011 * sp, 0.37), w2);
-        vec2 s3 = waveOctave(mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71), w3);
+        vec2 s1 = waveOctave(p / 233.0 + vec2(t * 0.0045 * sp, 0.0), vec2(0.11, 0.73));
+        vec2 s2 = waveOctave(mat2(0.8, 0.6, -0.6, 0.8) * p / 71.0 + vec2(t * 0.011 * sp, 0.37), vec2(0.59, 0.21));
+        vec2 s3 = waveOctave(mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71), vec2(0.83, 0.47));
         vec2 s4 = texture(uNormals, mat2(0.96, 0.28, -0.28, 0.96) * p / 7.7 + vec2(t * 0.05 * sp, 0.13)).rg * 2.0 - 1.0;
         // rotate octave slopes back into the wind frame
         s0 = mat2(0.28, -0.96, 0.96, 0.28) * s0;
         s2 = mat2(0.8, -0.6, 0.6, 0.8) * s2;
         s3 = mat2(0.6, 0.8, -0.8, 0.6) * s3;
         s4 = mat2(0.96, -0.28, 0.28, 0.96) * s4;
-        float fade3 = 1.0 - smoothstep(600.0, 3500.0, dist);
-        float fade4 = 1.0 - smoothstep(150.0, 900.0, dist);
-        // far away the mid octaves become sub-pixel: their contrast turns into roughness (glitter width)
-        float fade2 = 1.0 - 0.55 * smoothstep(2500.0, 12000.0, dist);
-        float fade1 = 1.0 - 0.35 * smoothstep(5000.0, 20000.0, dist);
-        // gusts / calmer patches ("cat's paws") break up any visible repetition
+        // gusts / calmer patches ("cat's paws"): non-repeating large-scale roughness variation
         vec4 gust = texture(uNoise, xz / 5200.0 + vec2(t * 0.0011, t * 0.0007));
         float patchy = 0.55 + 0.9 * gust.a;
         float amp = (mix(0.1, 0.36, rough01) + 0.05) * patchy;
-        vec2 slope = (s0 * 0.22 + s1 * 0.32 * fade1 + s2 * 0.42 * fade2 + s3 * 0.4 * fade3 + s4 * 0.3 * fade4 * uDetail) * amp;
+        const vec4 W = vec4(0.32, 0.42, 0.4, 0.3); // octave weights 1..4 (swell 0.22)
+        vec2 slope = (s0 * (0.22 * v0) + s1 * (W.x * v1) + s2 * (W.y * v2) + s3 * (W.z * v3) + s4 * (W.w * v4)) * amp;
+        // slope variance of the hidden octaves (map RMS ~${NORMAL_RMS.toFixed(2)} per axis)
+        vec4 hid = vec4(1.0 - v1, 1.0 - v2, 1.0 - v3, 1.0 - v4);
+        float hidVar = (dot(hid, W * W) + 0.0484 * (1.0 - v0)) * amp * amp * ${(NORMAL_RMS * NORMAL_RMS).toFixed(4)};
         // wind frame -> world
         vec2 sw = slope.x * wd + slope.y * vec2(-wd.y, wd.x);
         vec3 N = normalize(vec3(-sw.x, 1.0, -sw.y));
-        // distant water: unresolved waves -> smoother normal, rougher glitter lobe
-        N = normalize(mix(N, vec3(0.0, 1.0, 0.0), smoothstep(2000.0, 30000.0, dist) * 0.6));
 
         float NdV = max(dot(N, V), 0.02);
         vec3 R = reflect(-V, N);
         R.y = abs(R.y);
-        float F = 0.02 + 0.98 * pow(1.0 - NdV, 5.0);
+        // Fresnel on the micro-facets the pixel averages: a rough (far) sea reflects a little less
+        // at grazing angles than a mirror would
+        float F = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) / (1.0 + 40.0 * hidVar);
         vec3 sky = skyLUT(R);
 
-        // body colour: Pacific deep blue vs. the murky green-grey Bay; shallows lighter
-        vec2 sb = seabed(xz);
+        // body colour: Pacific deep blue vs. the turbid green-grey Bay (suspended sediment scatters
+        // a lot more light back); the bottom shows only in the clear Pacific shallows
+        vec3 sb = seabed(xz);
+        float ocean = sb.y;
         float depth = max(-sb.x, 0.0);
-        vec3 deepCol = mix(uBay, uDeep, sb.y);
-        float shallow = exp(-depth / mix(4.0, 9.0, sb.y));
+        vec3 deepCol = mix(uBay, uDeep, ocean);
+        float shallow = exp(-depth / mix(1.2, 8.0, ocean));
         vec3 albedo = mix(deepCol, uShallow, shallow * 0.75);
         vec3 E = uSunIrr * max(uSunDir.y, 0.0) + uSkyIrr + uMoonIrr * max(uMoonDir.y, 0.0);
         vec3 body = albedo * E * (1.0 / 3.14159265);
 
-        // sun + moon glitter (GGX, lobe widens with distance and wind, and with the faded octaves)
-        float a = clamp(0.035 + 0.05 * rough01 + dist / 90000.0 + 0.04 * (1.0 - fade2), 0.03, 0.35);
+        // sun + moon glitter (GGX; the lobe widens with wind and with the hidden octaves' slopes)
+        float a = sqrt(pow(0.03 + 0.03 * rough01, 2.0) + 2.0 * hidVar);
+        a = clamp(a, 0.03, 0.4);
         vec3 Hs = normalize(V + uSunDir);
         float NdLs = max(dot(N, uSunDir), 0.0);
         float Fs = 0.02 + 0.98 * pow(1.0 - max(dot(V, Hs), 0.0), 5.0);
@@ -218,16 +236,19 @@ export function createWater(ctx, shared) {
 
         vec3 col = body * (1.0 - F) + sky * F + spec;
 
-        // foam: Pacific surf zone + a little at Bay shores, plus whitecaps in strong wind
-        float n = texture(uNoise, xz / 140.0 + vec2(t * 0.004, 0.0)).b;
-        float exposed = mix(0.15, 1.0, smoothstep(0.1, 0.5, sb.y)); // Pacific surf >> Bay chop
-        float surf = smoothstep(7.0, 0.5, depth) * exposed * step(0.5, uFineOn + uCoarseOn);
+        // foam: the surf zone right at the SHORE (Pacific beaches; a little at Bay shores) + whitecaps
+        // in strong wind. Two noise samples at unrelated scales/rotations: no 140 m lattice.
+        float n = texture(uNoise, xz / 137.0 + vec2(t * 0.004, 0.0)).b * 0.6
+                + texture(uNoise, mat2(0.8, -0.6, 0.6, 0.8) * xz / 61.0 + vec2(0.31, t * 0.003)).b * 0.4;
+        float exposed = mix(0.15, 1.0, smoothstep(0.1, 0.5, ocean)); // Pacific surf >> Bay chop
+        float nearShore = 1.0 - smoothstep(280.0, 650.0, sb.z);
+        float surf = smoothstep(7.0, 0.5, depth) * exposed * nearShore * step(0.5, uFineOn + uCoarseOn);
         // breaker lines rolling shoreward + a thin swash line right at the shore
         float bands = smoothstep(0.45, 0.95, sin(depth * 1.5 - t * 0.9 + n * 6.0) * 0.5 + 0.5);
-        float swash = smoothstep(1.4, 0.3, depth) * step(0.5, uFineOn);
+        float swash = smoothstep(1.4, 0.3, depth) * nearShore * step(0.5, uFineOn);
         float foam = surf * (0.45 + 0.75 * bands) * smoothstep(0.25, 0.55, n + 0.25 * shallow) + swash * 0.6;
         float crest = texture(uNormals, mat2(0.6, -0.8, 0.8, 0.6) * p / 23.0 + vec2(t * 0.024 * sp, 0.71)).a;
-        foam += smoothstep(0.55, 0.95, crest * n * 1.6) * smoothstep(7.0, 13.0, wind) * fade3 * 0.6;
+        foam += smoothstep(0.55, 0.95, crest * n * 1.6) * smoothstep(7.0, 13.0, wind) * v3 * 0.6;
         foam = clamp(foam, 0.0, 0.85) * (1.0 - smoothstep(3000.0, 9000.0, dist));
         vec3 foamCol = 0.8 * E * (1.0 / 3.14159265);
         col = mix(col, foamCol, foam);
@@ -266,7 +287,7 @@ export function createWater(ctx, shared) {
       windTarget.set(-Math.sin(from), Math.cos(from));
       windSpeedTarget = Math.max(0, (w?.speedKt ?? 8) * 0.514444);
     },
-    /** Seabed textures (half-float). fine: R = height over rect; coarse: R = height, G = open ocean. */
+    /** Seabed textures (half-float). fine: R = height over rect; coarse: R = height, G = open ocean, B = distance to land (m). */
     setFine(tex, rect) {
       if (fineTex && fineTex !== tex && fineTex.userData.ownedByEnv) fineTex.dispose();
       fineTex = tex;

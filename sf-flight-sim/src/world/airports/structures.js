@@ -251,7 +251,7 @@ function itbRoof(b, rect, e) {
     b.quad([p0.x, p0.lo, p0.z], [p1.x, p1.lo, p1.z], [p1.x, p1.hi, p1.z], [p0.x, p0.hi, p0.z], K.panel);
     b.quad([p1.x, p1.lo, p1.z], [p0.x, p0.lo, p0.z], [p0.x, p0.hi, p0.z], [p1.x, p1.hi, p1.z], K.panel);
   }
-  return shape.soffit;
+  return shape;
 }
 
 function hash(x, z) {
@@ -282,13 +282,16 @@ function terminals(b, field) {
       if (t.role === 'itb') {
         // the wing roof spans the main hall (largest building part); the connector arms get flat roofs
         const rect = itbHallRect(t);
-        const soffit = itbRoof(b, rect, e);
+        const shape = itbRoof(b, rect, e);
+        // hall walls rise to the soffit wherever the wing roof is overhead; footprint corners
+        // outside the (tapering) planform keep the connector-arm roof height
         const inside = (x, z) => {
           const px = x - rect.cx;
           const pz = z - rect.cz;
-          return Math.abs(px * rect.ax + pz * rect.az) < rect.ha + 4 && Math.abs(-px * rect.az + pz * rect.ax) < rect.hb + 7;
+          const a = px * rect.ax + pz * rect.az;
+          return Math.abs(a) < rect.ha + 4 && shape.atLocal(a, -px * rect.az + pz * rect.ax) !== null;
         };
-        b.walls(ring, e, (x, z) => (inside(x, z) ? soffit(x, z) + 0.6 : e + ITB_ARM_ROOF), K.glass, 6);
+        b.walls(ring, e, (x, z) => (inside(x, z) ? shape.soffit(x, z) + 0.6 : e + ITB_ARM_ROOF), K.glass, 6);
         b.cap(ring, e + ITB_ARM_ROOF, K.roof);
         continue;
       }

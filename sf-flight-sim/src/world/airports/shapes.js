@@ -116,13 +116,17 @@ export function itbRoofShape(rect, e) {
  * to the arm roofs (the glass walls close the hall up to the soffit).
  * @returns {{cx:number, cz:number, dx:number, dz:number, hl:number, hw:number, y0:number, y1:number}[]}
  */
-export function itbRoofCells(shape, e, { bands = 12 } = {}) {
+export function itbRoofCells(shape, e, { bands = 12, across = 6 } = {}) {
   const { rect, HA, HB } = shape;
   const { cx, cz, ax, az, ha, hb } = rect;
   const aEdges = [-HA];
   for (let i = 0; i <= bands; i++) aEdges.push(-ha + (2 * ha * i) / bands);
   aEdges.push(HA);
-  const bEdges = [-HB, -hb, hb, HB];
+  // across the chord the cambered section varies by several metres: split it so the box tops
+  // follow the roof closely
+  const bEdges = [-HB];
+  for (let j = 0; j <= across; j++) bEdges.push(-hb + (2 * hb * j) / across);
+  bEdges.push(HB);
   const out = [];
   const N = 8;
   for (let i = 0; i + 1 < aEdges.length; i++) {
@@ -142,7 +146,7 @@ export function itbRoofCells(shape, e, { bands = 12 } = {}) {
         }
       }
       if (hi === -Infinity) continue;
-      const overHall = j === 1 && Math.abs(a0) <= ha + 1e-6 && Math.abs(a1) <= ha + 1e-6;
+      const overHall = j >= 1 && j <= across && Math.abs(a0) <= ha + 1e-6 && Math.abs(a1) <= ha + 1e-6;
       const am = (a0 + a1) / 2;
       const bm = (b0 + b1) / 2;
       out.push({

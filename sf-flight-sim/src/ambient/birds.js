@@ -122,17 +122,19 @@ export function createBirds(ctx, { seed = 1 } = {}) {
     flap[i * 2 + 1] = 3.2 + rnd() * 1.2; // flaps per second
   });
   geo.setAttribute('iFlap', new THREE.InstancedBufferAttribute(flap, 2));
-  const uniforms = { uTime: { value: 0 } };
+  // clock as INTEGER milliseconds: a small integer is stored unboxed, a new double would allocate a
+  // heap number every frame (uniform `value` fields are tagged)
+  const uniforms = { uTimeMs: { value: 0 } };
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = uniforms.uTime;
+    sh.uniforms.uTimeMs = uniforms.uTimeMs;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;\nattribute float aWing;\nattribute vec2 iFlap;')
+      .replace('#include <common>', '#include <common>\nuniform float uTimeMs;\nattribute float aWing;\nattribute vec2 iFlap;')
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 {
-  float t = uTime + iFlap.x;
+  float t = uTimeMs * 0.001 + iFlap.x;
   // glide most of the time, flap in bursts
   float burst = smoothstep(0.2, 0.6, sin(t * 0.35) * 0.5 + 0.5);
   float a = (sin(t * iFlap.y * 6.2832) * 0.65 * burst + 0.12) * aWing;
@@ -142,7 +144,7 @@ export function createBirds(ctx, { seed = 1 } = {}) {
 }`,
       );
   };
-  mat.customProgramCacheKey = () => 'ambient-gulls-v1';
+  mat.customProgramCacheKey = () => 'ambient-gulls-v2';
   const mesh = new THREE.InstancedMesh(geo, mat, N);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
@@ -218,7 +220,7 @@ export function createBirds(ctx, { seed = 1 } = {}) {
       if (!vis) return;
       if (!gridsReady) gridsReady = buildGrids(); // late terrain (one-time)
       const T = f.T;
-      uniforms.uTime.value = T;
+      uniforms.uTimeMs.value = (T * 1000) | 0;
       const e = mesh.instanceMatrix.array;
       P.t = T;
       for (let i = 0; i < N; i++) {

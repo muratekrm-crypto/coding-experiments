@@ -6,9 +6,9 @@ import { deflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { inflate, decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { rasterizePolygon } from './zones.js';
-import { buildWaterMasks } from './heightfield.js';
-import { jobDetailTexture } from './jobs.js';
-import { gridFunctionsGLSL, NODE_TEX_W } from './shaders.js';
+import { buildWaterMasks, conformCoast } from './heightfield.js';
+import { jobDetailTexture, jobCanopyTexture, jobGrassTexture } from './jobs.js';
+import { gridFunctionsGLSL, NODE_TEX_W, VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS } from './shaders.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
@@ -97,6 +97,72 @@ describe('detail texture + shader generation', () => {
     }
   });
 
+  it('canopy + grass textures: closed irregular canopy, mean-centred slopes (flat at a distance)', () => {
+    for (const t of [jobCanopyTexture(256), jobGrassTexture(256)]) {
+      const n = t.size * t.size;
+      let sx = 0;
+      let sz = 0;
+      for (let i = 0; i < n; i++) {
+        sx += t.data[i * 4 + 2] / 255;
+        sz += t.data[i * 4 + 3] / 255;
+      }
+      expect(Math.abs(sx / n - 0.5)).toBeLessThan(0.01);
+      expect(Math.abs(sz / n - 0.5)).toBeLessThan(0.01);
+    }
+    const c = jobCanopyTexture(256);
+    let covered = 0;
+    let mean = 0;
+    const sizes = new Set();
+    for (let i = 0; i < 256 * 256; i++) {
+      const h = c.data[i * 4] / 255;
+      mean += h;
+      if (h > 0.05) covered++;
+      sizes.add(c.data[i * 4 + 1]);
+    }
+    expect(Math.abs(mean / 65536 - c.meanHeight)).toBeLessThan(1e-6);
+    // mostly closed, but with gaps / clearings (not a uniform field of discs)
+    expect(covered / 65536).toBeGreaterThan(0.65);
+    expect(covered / 65536).toBeLessThan(0.95);
+    expect(sizes.size).toBeGreaterThan(50); // per-crown tones vary
+  });
+
+  it('GLSL smoothstep calls have ordered edges (edge0 < edge1; GLSL leaves the rest undefined)', () => {
+    const src = [VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS, gridFunctionsGLSL(3, { withHeight: true, withShading: true })].join('\n');
+    let n = 0;
+    for (const m of src.matchAll(/\b(smoothstep|tBelow)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,/g)) {
+      n++;
+      expect(Number(m[2]), m[0]).toBeLessThan(Number(m[3]));
+    }
+    expect(n).toBeGreaterThan(20);
+    // every smoothstep has literal edges (or is the tBelow helper itself), so the check above is complete
+    const all = [...src.matchAll(/\bsmoothstep\(([^,]+),([^,]+),/g)].filter((m) => !/^\s*-?[\d.]+\s*$/.test(m[1]) || !/^\s*-?[\d.]+\s*$/.test(m[2]));
+    expect(all.map((m) => m[0])).toEqual(['smoothstep(lo, hi,']);
+  });
+
+  it('conformCoast: low water under the sea, land above it, lakes and hills untouched, idempotent', () => {
+    const W = 40;
+    const grid = { minX: 0, minZ: 0, spacing: 10, width: W, height: W, data: new Float32Array(W * W) };
+    // west half water (mask 255), east half land (0); heights: a 1 m pond-like flat, a -0.2 m beach,
+    // a 12 m hill and a 5 m "lake" on the water side
+    const mask = new Uint8Array(W * W);
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) mask[j * W + i] = i < 20 ? 255 : 0;
+    const set = (i, j, h) => (grid.data[j * W + i] = h);
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) set(i, j, i < 20 ? 1.0 : -0.2);
+    set(5, 5, 5); // lake surface above +3 m: left alone
+    set(30, 30, 12);
+    const masks = [{ width: W, height: W, mask, bounds: { minX: 0, maxX: 400, minZ: 0, maxZ: 400 } }];
+    const r = conformCoast([grid], masks);
+    expect(r.lowered).toBeGreaterThan(0);
+    expect(r.lifted).toBeGreaterThan(0);
+    expect(grid.data[10 * W + 5]).toBeLessThanOrEqual(-0.3); // wet ground pushed under the sea
+    expect(grid.data[5 * W + 5]).toBe(5);
+    expect(grid.data[10 * W + 35]).toBeGreaterThanOrEqual(0.4); // low land lifted above it
+    expect(grid.data[30 * W + 30]).toBe(12);
+    const copy = grid.data.slice();
+    expect(conformCoast([grid], masks)).toEqual({ lowered: 0, lifted: 0 });
+    expect(grid.data).toEqual(copy);
+  });
+
   it('generates the composite for 1..3 grids', () => {
     for (const n of [1, 2, 3]) {
       const g = gridFunctionsGLSL(n, { withHeight: true, withShading: true });
@@ -172,6 +238,32 @@ describe.runIf(hasData)('terrain data', () => {
     expect(t.getHeight(bay.x, bay.z)).toBeGreaterThan(-20);
     const pacific = local(37.75, -122.8); // west of the map
     expect(t.getHeight(pacific.x, pacific.z)).toBeLessThan(-15);
+    expect(peak(37.699, -123.0026, 600)).toBeGreaterThan(95); // SE Farallon, Tower Hill 109 m (FAR grid)
+    expect(peak(37.699, -123.0026, 600)).toBeLessThan(115);
+  });
+
+  it('rendered coastline and physics agree: no wet ground just above the sea', () => {
+    // GPU: terrain cut where land cover says water and h < 0.5 m (near the camera); World.groundAt:
+    // water when isWater && h < 0.5 m — the same rule. The data must not hold open water standing a
+    // little above the sea (0.5..3 m: salt ponds, marsh) away from shores (everything within 30 m also
+    // water): conformCoast pushes it under. Lakes higher up (> 3 m) are real terrain for both.
+    if (!t.hasLandcover) return;
+    const hb = t.hiBounds;
+    let wet = 0;
+    let bad = 0;
+    const off = [];
+    for (let dz = -30; dz <= 30; dz += 10) for (let dx = -30; dx <= 30; dx += 10) if (dx || dz) off.push([dx, dz]);
+    for (let z = hb.minZ + 600; z < hb.maxZ - 600; z += 40) {
+      for (let x = hb.minX + 600; x < hb.maxX - 600; x += 40) {
+        if (!t.isWater(x, z)) continue;
+        wet++;
+        const h = t.getHeight(x, z);
+        if (h < 0.5 || h >= 3) continue;
+        if (off.every(([dx, dz]) => t.isWater(x + dx, z + dz))) bad++;
+      }
+    }
+    expect(wet).toBeGreaterThan(50000);
+    expect(bad).toBe(0);
   });
 
   it('bakes the airport flatten zones (exactly flat, dry)', () => {
@@ -313,8 +405,10 @@ describe.runIf(hasData)('terrain data', () => {
     const coherent = rate(ax, az);
     const random = rate(rx, rz);
     console.log(`getHeight: ${(coherent / 1e6).toFixed(1)} M/s along paths, ${(random / 1e6).toFixed(1)} M/s uniformly random`);
-    expect(coherent).toBeGreaterThan(5e6);
-    expect(random).toBeGreaterThan(2e6); // even fully cache-hostile, with a shared CPU
+    expect(coherent).toBeGreaterThan(5e6); // the contract's 5 M/s, on the realistic workload
+    // fully cache-hostile access: measured relative to the path rate in the same run, so a real
+    // regression of the random path fails while a busy shared CPU (both rates drop) does not
+    expect(random).toBeGreaterThan(0.25 * coherent);
   }, 60000);
 
   it('builds conservative node bounds and shading maps', () => {

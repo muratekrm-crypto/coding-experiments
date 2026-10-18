@@ -6,14 +6,14 @@
 // resolves. Heavy decoding runs in Web Workers (loader.js / worker.js).
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
-import { createHeightField, WATER_LEVEL } from './heightfield.js';
+import { createHeightField, conformCoast, WATER_LEVEL } from './heightfield.js';
 import { jobPrepare, jobDetailTextures } from './jobs.js';
 import { createJobRunner } from './loader.js';
 import { createHeightTexture, createDataTexture, createTerrainUniforms, setRaster } from './material.js';
 import { createTerrainRenderer } from './mesh.js';
 import { LOD_DEFAULTS } from './cdlod.js';
 
-export { loadTerrainData, createHeightField, bakeFlattenZones, buildWaterMasks } from './heightfield.js';
+export { loadTerrainData, createHeightField, bakeFlattenZones, buildWaterMasks, conformCoast } from './heightfield.js';
 
 const LANDCOVER = [
   { name: 'landcover-hi', png: 'landcover-hi.png', json: 'landcover-hi.json', slot: 'LcHi' },
@@ -72,15 +72,22 @@ export async function init(ctx) {
   const detailP = runB.run('detail', { size: 256 }).catch(() => jobDetailTextures(256));
   const grids = await gridsP;
   timings.decode = Math.round(performance.now() - t1);
-  const prepP = runA.run('prepare', { grids: runA.threaded ? undefined : grids }).catch((err) => {
-    console.warn('[terrain] prepare in worker failed, running inline', err);
-    return jobPrepare(grids);
-  });
   const lc = await lcP;
   timings.landcover = Math.round(performance.now() - t1);
+  // Coastline conformance against the land cover actually loaded (heightfield.js conformCoast): the
+  // main-thread copy here (CPU queries + height textures), worker A's own copy in stage 2 (shading
+  // maps + node bounds) — the masks are copied to it, not transferred (isWater keeps using them).
+  const masks = lc?.masks ?? [];
+  if (masks.length) timings.coast = conformCoast(grids, masks);
+  const prepP = runA
+    .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined }, { transfer: false })
+    .catch((err) => {
+      console.warn('[terrain] prepare in worker failed, running inline', err);
+      return jobPrepare(grids);
+    });
 
   // ---- CPU query API (set before init resolves) ----------------------------------------------
-  let field = createHeightField(grids, { waterMasks: lc?.masks ?? [], flattenZones: zones });
+  let field = createHeightField(grids, { waterMasks: masks, flattenZones: zones });
   // The BASE grid's R32F texture doubles as the contract heightTexture when float textures can be
   // linearly filtered (texelFetch in the terrain shader ignores the filter): one 12 MB copy, not two.
   const floatLinear = !!ctx.renderer?.extensions?.has?.('OES_texture_float_linear');
@@ -176,7 +183,7 @@ export async function init(ctx) {
     runA.terminate();
     if (disposed) return;
     const heightTextures = grids.map((g, k) => (k === baseIndex ? getBaseHeightTexture() : createHeightTexture(g)));
-    const shadingTextures = grids.map((g, k) => createDataTexture(prep.shading[k], g.width, g.height, `terrain-shading-${g.name}`, anisotropy));
+    const shadingTextures = grids.map((g, k) => releaseAfterUpload(createDataTexture(prep.shading[k], g.width, g.height, `terrain-shading-${g.name}`, anisotropy)));
     const tiled = (t, name) => {
       const tex = createDataTexture(t.data ?? t, t.size ?? 256, t.size ?? 256, name, anisotropy);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -208,7 +215,7 @@ export async function init(ctx) {
         const spec = LANDCOVER.find((x) => x.name === r.name);
         if (!spec) continue;
         lcTextures[spec.slot]?.dispose();
-        const tex = createDataTexture(r.data, r.width, r.height, `terrain-${r.name}`, anisotropy);
+        const tex = releaseAfterUpload(createDataTexture(r.data, r.width, r.height, `terrain-${r.name}`, anisotropy));
         lcTextures[spec.slot] = tex;
         setRaster(uniforms, spec.slot, tex, r.bounds);
       }
@@ -223,6 +230,14 @@ export async function init(ctx) {
           if (!pngs.length) return false;
           const res = await runB.run('landcover', { pngs, zones });
           if (!applyLandcover(res)) return false;
+          conformCoast(grids, res.masks);
+          for (const t of heightTextures) t.needsUpdate = true;
+          if (heightTex) {
+            const src = grids[baseIndex].data;
+            const dst = heightTex.image.data;
+            for (let i = 0; i < dst.length; i++) dst[i] = THREE.DataUtils.toHalfFloat(src[i]);
+            heightTex.needsUpdate = true;
+          }
           field = createHeightField(grids, { waterMasks: res.masks, flattenZones: zones });
           api.hasLandcover = field.hasLandcover;
           return true;
@@ -378,8 +393,27 @@ async function fetchFarImagery(ctx, far) {
   }
 }
 
+/**
+ * Drops the CPU-side pixels (typed array / ImageBitmap) once three has uploaded the texture: only
+ * the GPU copy is sampled, and on integrated GPUs both copies would sit in the same system RAM
+ * (~140 MB for the imagery, land cover and shading maps). Only for textures that are never
+ * re-uploaded (a late raster gets a NEW texture); the height textures stay intact (shared with the
+ * CPU height field).
+ */
+function releaseAfterUpload(tex) {
+  const prev = tex.onUpdate;
+  tex.onUpdate = (t) => {
+    t.onUpdate = prev ?? null;
+    prev?.(t);
+    const img = t.image;
+    if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) img.close();
+    else if (img?.data) t.image = { width: img.width, height: img.height, data: null };
+  };
+  return tex;
+}
+
 function bitmapTexture(bitmap, name, anisotropy) {
-  const t = new THREE.Texture(bitmap);
+  const t = releaseAfterUpload(new THREE.Texture(bitmap));
   t.colorSpace = THREE.SRGBColorSpace;
   t.flipY = false;
   t.minFilter = THREE.LinearMipmapLinearFilter;

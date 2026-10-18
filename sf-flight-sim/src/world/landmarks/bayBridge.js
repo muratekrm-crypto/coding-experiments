@@ -18,7 +18,7 @@ import { Mesher, concreteFlood } from './mesher.js';
 import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { BB_REF } from './refData.js';
-import { worldMesher, buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, profileAlong, at, sweep, stations, ROAD_DY as APPROACH_ROAD_DY } from './viaduct.js';
+import { worldMesher, buildDeck, buildDeckChunked, buildPiers, deckLamps, deckObstacles, pierObstacles, profileAlong, at, sweep, stations, ROAD_DY as APPROACH_ROAD_DY } from './viaduct.js';
 
 /** Lane layout shared by the decks and the bridgePaths: 5 lanes of 12 ft, centred on the deck axis. */
 export const BB_LANE = { width: 3.66, count: 5, lines: [-5.49, -1.83, 1.83, 5.49] };
@@ -466,12 +466,15 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
       }
       base.thin(0.37).tube(pts, 0.37, 8);
     }
+    base.thin(0);
+    yield;
   }
-  base.thin(0);
   const leds = { pos: [], s: [] };
   const sus = bayWestSuspenders(spec);
   const ledP = [0, 0, 0];
-  for (const s of sus) {
+  for (let k = 0; k < sus.length; k++) {
+    const s = sus[k];
+    if (k % 60 === 59) yield;
     const yc = spec.cable(s) - 0.3;
     const yd = spec.upperRoad(s) - 0.4;
     for (const v of [-spec.CABLE_V, spec.CABLE_V]) {
@@ -493,8 +496,8 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   yield;
   // double-deck truss W1 → tunnel portal, in chunks
   const a0 = st.W1 + 2, a1 = spec.sEnd - 2;
-  for (let a = a0; a < a1; a += 210) {
-    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 210), spots);
+  for (let a = a0; a < a1; a += 140) {
+    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 140), spots);
     yield;
   }
   // steel bents carrying the truss over the island's west slope (YBI anchorage → west portal)
@@ -509,7 +512,8 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   const wf = (m) => m.setFrame([-origin[0], -origin[1], -origin[2]]);
   for (const m of [base, mid, near]) wf(m);
   for (const [path, key] of [[app.upper, 'upper'], [app.lower, 'lower']]) {
-    buildDeck(base, path, 0, path.length, { halfW: 10.2, depth: 2.6, structure: COL.steel, lines: BB_LANE.lines, soffitInset: 0.8 });
+    // (the generator may pause between pieces: nothing else touches these meshers meanwhile)
+    yield* buildDeckChunked(base, path, 0, path.length, { halfW: 10.2, depth: 2.6, structure: COL.steel, lines: BB_LANE.lines, soffitInset: 0.8 }, 400);
     const sts = [];
     for (let s = 12; s < path.length - 8; s += 34) sts.push(s);
     buildPiers(base, path, sts, {

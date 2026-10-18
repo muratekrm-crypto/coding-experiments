@@ -118,7 +118,16 @@ const C172 = {
   assist: {
     qMax: 12, // deg/s pitch rate at full stick
     qMaxFlaps: 10, // … with flaps out
-    tauLead: 0.3, // s: attitude-hold capture lead (actuator + short-period lag)
+    // landing flare law (assist): armed descending below flareHeight with the gear down; released
+    // stick holds a sink rate inside a band that narrows to flareTd (m/s) at the runway (profile
+    // time constant flareTau s, settle sink ≤ flareSettle m/s); a held stick cannot climb (no
+    // balloon), raise the nose beyond flarePitch (deg) or push the sink past the profile
+    flareHeight: 12,
+    flareTau: 3,
+    flareTd: 0.3,
+    flareSettle: 1.5,
+    flarePitch: 11,
+    flareGain: 2, // short path lag (≈ 0.7 s): a tighter flight-path loop
     pMax: 50, // deg/s roll rate at full stick
     tauQ: 0.3,
     tauI: 1.4,
@@ -282,10 +291,20 @@ const B737 = {
     },
   },
   surfaces: { elevatorRate: 2.5, aileronRate: 2.5, rudderRate: 1.5, trimRate: 0.08, speedbrakeRate: 1.2 },
+  // keyboard pitch authority in the air (a key is all-or-nothing): 70 % of the pitch rate, so a
+  // tap is a small, precise attitude change on approach; a gamepad stick gets the full rate
+  keyboard: { pitch: 0.7, roll: 1 },
   assist: {
-    qMax: 10, // °/s at full stick (load-factor limited above ~170 kt)
-    qMaxFlaps: 6, // °/s with flaps out: a 2–3° flare is a short pull, not a balloon
-    tauLead: 0.4, // s: attitude-hold capture lead (slow elevator + heavy airframe)
+    // °/s at full stick: an airliner pitches at 2–4°/s, and its slow, rate-limited elevator needs
+    // ≈ 0.5 s to stop a rotation — at these rates a released pull stops within ≈ 2°
+    qMax: 6,
+    qMaxFlaps: 4, // °/s with flaps out: a flare is a short pull, not a balloon
+    tauD: 0.15, // s: pitch-rate loop prediction (slow elevator)
+    flareHeight: 22,
+    flareTau: 2.8,
+    flareTd: 0.9,
+    flareSettle: 3,
+    flarePitch: 8, // tail strike ≈ 11.7°
     pMax: 22,
     tauQ: 0.3,
     tauI: 1.8,
@@ -462,7 +481,12 @@ const FA18 = {
   assist: {
     qMax: 25,
     qMaxFlaps: 10, // °/s in the powered-approach (flaps HALF/FULL) mode
-    tauLead: 0.25,
+    tauD: 0.1,
+    flareHeight: 20,
+    flareTau: 2.5,
+    flareTd: 1.0,
+    flareSettle: 3,
+    flarePitch: 12,
     tauRollLead: 0.2, // s: bank-hold capture lead (aileron travel + roll-mode lag at 200°/s)
     pMax: 220,
     tauQ: 0.15,

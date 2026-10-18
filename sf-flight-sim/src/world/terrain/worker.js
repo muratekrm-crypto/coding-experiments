@@ -14,7 +14,7 @@ self.onmessage = async (e) => {
       result = grids.map((g) => ({ ...g, data: g.data.slice() }));
     } else if (job === 'prepare') {
       if (!grids) throw new Error('prepare before decode');
-      result = jobPrepare(grids);
+      result = jobPrepare(grids, args.masks);
       grids = null;
     } else if (job === 'landcover') {
       result = await jobLandcover(args.pngs, args.zones);

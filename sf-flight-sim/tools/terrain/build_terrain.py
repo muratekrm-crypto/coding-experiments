@@ -24,7 +24,8 @@ Encoding (see src/world/terrain/codec.js for the decoder):
 Conformance: inside WORLD_BOUNDS the 0 m contour is pushed onto the data agent's land-cover coastline;
 beyond it ESA WorldCover fractions (tools/terrain/build_far.py -> .cache/terrain/far_water.npz) keep
 below-sea-level land dry (Delta islands) and low open water wet. Coarse grids keep isolated islands at
-their footprint peak (the Farallones would otherwise average down to a 15 m bump).
+their footprint peak, and the Farallones' FAR samples take the cell maximum of a z13 source (patch_islands),
+so the SE Farallon keeps its ~109 m summit.
 terrain.json also lists terrain.far.jpg (far-ring true colour from build_far.py) when it exists.
 
 Usage:  python3 tools/terrain/build_far.py            # optional, first (far colour + WorldCover)
@@ -336,6 +337,63 @@ def conform_far(g, h):
     return out
 
 
+# Small offshore islands far outside WORLD_BOUNDS: (name, south, north, west, east, source zoom,
+# surveyed summits). The FAR grid's 240 m samples average their summits away (the SE Farallon came
+# out at ~53 m), so their texels take the footprint MAXIMUM of a fine source instead. The terrarium
+# source itself is smoothed there (its SE Farallon tops out at ~72 m at z13, ~73 m even at z15), so
+# an island holding a surveyed summit is rescaled to that height (Tower Hill, SE Farallon: 109 m).
+ISLANDS = [('Farallones', 37.685, 37.805, -123.115, -122.985, 13,
+            [('SE Farallon (Tower Hill)', 37.6990, -123.0026, 109.0)])]
+
+
+def patch_islands(g, h):
+    """Each FAR sample whose 240 m cell holds a fair share of island ground (>= 12 % above +2 m in the
+    z13 source) is raised to the highest source pixel of that cell, so every summit survives as one
+    sample at its true height (the bilinear surface peaks there) without fattening the coastline."""
+    out = h.copy()
+    lat, lon = grid_latlon(g)
+    for name, s_, n_, w_, e_, z, summits in ISLANDS:
+        rows = np.nonzero((lat >= s_) & (lat <= n_))[0]
+        cols = np.nonzero((lon >= w_) & (lon <= e_))[0]
+        if not len(rows) or not len(cols):
+            continue
+        src, px0, py0 = mosaic(z, s_, n_, w_, e_)
+        src = nan_fill(src)
+        lab, _ = ndimage.label(src > 2.0)
+        for sname, slat, slon, sh in summits:
+            gx, gy = lonlat_to_px(slon, slat, z)
+            cx, cy = int(float(gx) - px0), int(float(gy) - py0)
+            ids = lab[max(cy - 10, 0):cy + 11, max(cx - 10, 0):cx + 11]
+            ids = ids[ids > 0]
+            if not ids.size:
+                print(f'  [far] {sname}: no island ground in the source — not corrected')
+                continue
+            m = lab == np.bincount(ids).argmax()
+            k = sh / float(src[m].max())
+            print(f'  [far] {sname}: source summit {src[m].max():.1f} m -> {sh:.0f} m (island heights x{k:.2f})')
+            src[m] *= k
+        px_m = 156543.03392 * math.cos(math.radians((s_ + n_) / 2)) / 2 ** z
+        half = 0.5 * g['spacing'] / px_m  # cell half-size in source pixels
+        changed = []
+        for j in rows:
+            for i in cols:
+                gx, gy = lonlat_to_px(lon[i], lat[j], z)
+                cx, cy = float(gx) - 0.5 - px0, float(gy) - 0.5 - py0
+                y0, y1 = int(math.floor(cy - half)), int(math.ceil(cy + half)) + 1
+                x0, x1 = int(math.floor(cx - half)), int(math.ceil(cx + half)) + 1
+                win = src[max(y0, 0):max(y1, 0), max(x0, 0):max(x1, 0)]
+                if win.size == 0:
+                    continue
+                land = float((win > 2.0).mean())
+                peak = float(win.max())
+                if land >= 0.12 and peak > out[j, i]:
+                    changed.append((round(peak, 1), round(float(out[j, i]), 1)))
+                    out[j, i] = peak
+        top = max(changed) if changed else None
+        print(f'  [far] {name}: {len(changed)} samples raised to their cell peak (highest {top})')
+    return out
+
+
 # ---------------------------------------------------------------- encoding
 def encode(h):
     q = np.clip(np.round(h / QUANT), -32767, 32767).astype(np.int32)
@@ -403,7 +461,7 @@ SANITY = [
     ('mid-Bay (San Mateo Br. N)', 37.6200, -122.2700, 300, 'mean', -16, -2),
     ('SFO ARP', 37.6213, -122.3790, 150, 'mean', 1.5, 5.5),
     ('Mt Diablo', 37.8817, -121.9142, 600, 'max', 1050, 1190),
-    ('SE Farallon', 37.6989, -123.0034, 600, 'max', 5, 110),
+    ('SE Farallon', 37.6989, -123.0034, 600, 'max', 90, 125),
     ('Pacific 25 km W of Ocean Beach', 37.75, -122.80, 1000, 'mean', -80, -20),
 ]
 
@@ -472,7 +530,7 @@ def main():
     else:
         print('  (no landcover yet: coastline conformance skipped)')
     g, h = grids['far']
-    grids['far'] = (g, conform_far(g, h))
+    grids['far'] = (g, patch_islands(g, conform_far(g, h)))
 
     # sanity: each landmark sampled in the finest grid that contains it
     print('\nSanity checks:')

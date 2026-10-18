@@ -82,6 +82,8 @@ export function computeBase(B, i, heightAt, isWater) {
     const ref = Number.isFinite(land) ? Math.max(land, PIER_DECK) : PIER_DECK;
     b = -BASE_SKIRT;
     B.height[i] += ref; // top = ref − skirt + data height, as on land
+    // facade shader: pier substructure below the deck, windows / storefronts start on the deck
+    (B.pier ??= new Uint8Array(B.count))[i] = 1;
   } else b = (Number.isFinite(land) ? land : 0) - BASE_SKIRT;
   B.base[i] = b;
   return b;
@@ -270,6 +272,7 @@ export class BuildingSystem {
     const base = new Float32Array(ids.length);
     const roof = B.roof ? new Uint8Array(ids.length * 3) : null;
     const kind = B.kind ? new Uint8Array(ids.length) : null;
+    const pier = B.pier ? new Uint8Array(ids.length) : null;
     const gid = new Uint32Array(ids.length);
     let o = 0;
     for (let k = 0; k < ids.length; k++) {
@@ -287,6 +290,7 @@ export class BuildingSystem {
         roof[3 * k + 2] = B.roof[3 * i + 2];
       }
       if (kind) kind[k] = B.kind[i];
+      if (pier) pier[k] = B.pier[i];
       gid[k] = i;
     }
     this.stats.prepMs += performance.now() - t0;
@@ -299,6 +303,7 @@ export class BuildingSystem {
       base,
       roof,
       kind,
+      pier,
       ids: gid,
       major: L.major,
       lod,
@@ -308,6 +313,7 @@ export class BuildingSystem {
     const transfer = [xz.buffer, ringStart.buffer, height.buffer, base.buffer, gid.buffer];
     if (roof) transfer.push(roof.buffer);
     if (kind) transfer.push(kind.buffer);
+    if (pier) transfer.push(pier.buffer);
     const tj = performance.now();
     this.pool
       .run(job, transfer)

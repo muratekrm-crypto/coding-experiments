@@ -275,13 +275,33 @@ export class RibbonBuffer {
 }
 
 /**
+ * Deck of a bridge piece as drapePiece draws it: straight between the road heights at its ends,
+ * never under the terrain. null when the piece crosses water (its ribbon is dropped: the big
+ * bridges are landmark models with their own lights).
+ * @returns {null | {y0:number, y1:number, len:number, lift:number}}
+ */
+export function bridgeDeck(pts, cls, heightAt, maskAt) {
+  const r = resample(pts);
+  const n = r.length / 2;
+  if (maskAt) for (let i = 0; i < n; i++) if (maskAt(r[2 * i], r[2 * i + 1]) & MASK.WATER) return null;
+  let len = 0;
+  for (let i = 2; i < pts.length; i += 2) len += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  const lift = ROAD_LIFT[cls] ?? 0.3;
+  return { y0: heightAt(r[0], r[1]) + lift, y1: heightAt(r[2 * n - 2], r[2 * n - 1]) + lift, len: Math.max(len, 1e-6), lift };
+}
+
+/**
  * Street lights along a (non-draped) road piece. Writes x, y, z, kind per light into `out` (number[]).
  * kind: 0 sodium, 1 warm LED, 2 cool LED, 3 freeway high-mast — the light shader picks colours.
  * `phase` (0..1) staggers the first pole so pieces don't all start with a light at their first vertex.
+ * Bridge pieces: poles stand on the deck (bridgeDeck); none on bridges over water.
  */
 export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out, phase = 0.5) {
   const spacing = LIGHT_SPACING[cls] ?? 0;
   if (!spacing || flags & RF.TUNNEL) return;
+  const deck = flags & RF.BRIDGE ? bridgeDeck(pts, cls, heightAt, maskAt) : null;
+  if (flags & RF.BRIDGE && !deck) return;
+  let acc = 0; // length of the previous segments
   const major = cls <= ROAD.PRIMARY;
   const pole = cls <= ROAD.TRUNK ? 11 : major ? 9.5 : 8;
   const off = width / 2 + (cls <= ROAD.TRUNK ? 0.8 : flags & RF.SIDEWALK ? 0.7 : 1.6);
@@ -299,6 +319,8 @@ export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out,
     while (d <= len) {
       const cx = ax + ux * d;
       const cz = az + uz * d;
+      // deck height at the road centre (bridges), else the terrain under the pole
+      const yDeck = deck ? Math.max(heightAt(cx, cz) + deck.lift, deck.y0 + ((deck.y1 - deck.y0) * (acc + d)) / deck.len) : NaN;
       // freeways: both sides; others alternate sides (staggered arrangement)
       const sides = cls <= ROAD.TRUNK ? 2 : 1;
       for (let s = 0; s < sides; s++) {
@@ -311,12 +333,13 @@ export function placeLights(pts, cls, width, flags, heightAt, maskAt, rand, out,
         if (cls <= ROAD.TRUNK) kind = r < 0.55 ? 3 : 0;
         else if (cls <= ROAD.SECONDARY) kind = r < 0.7 ? 0 : r < 0.94 ? 1 : 2;
         else kind = r < 0.76 ? 0 : r < 0.95 ? 1 : 2;
-        out.push(x, heightAt(x, z) + pole, z, kind);
+        out.push(x, (deck ? yDeck : heightAt(x, z)) + pole, z, kind);
       }
       side = -side;
       d += spacing * (0.85 + 0.3 * rand());
     }
     d -= len;
+    acc += len;
   }
 }
 

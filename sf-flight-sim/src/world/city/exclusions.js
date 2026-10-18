@@ -55,13 +55,14 @@ export async function loadRunways() {
 
 /**
  * Obstacle clearance around runways (no trees there): the runway strip plus a transitional margin
- * (`lateral` m either side of the centreline, over the runway length) and the approach / runway
+ * (`lateral` m either side of the centreline, over the runway length: the whole airfield between
+ * the parallel runways and the shore) and the approach / runway
  * protection zones (`endLength` m beyond each end, `endLateral` m either side). A 30 m tree
  * 80 m from a centreline pierces the transitional surface (1:7 from the strip edge).
  * @param {Array<{threshold:{x:number,z:number}, end:{x:number,z:number}}>} runways ctx.airports.RUNWAYS
  * @returns {{count:number, test:(x:number, z:number) => boolean}}
  */
-export function compileRunwayClearance(runways, { lateral = 200, endLength = 600, endLateral = 200 } = {}) {
+export function compileRunwayClearance(runways, { lateral = 300, endLength = 600, endLateral = 250 } = {}) {
   const segs = [];
   const seen = new Set();
   for (const r of runways ?? []) {

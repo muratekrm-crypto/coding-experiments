@@ -60,6 +60,10 @@ void main() {
     // blinking (wig-wags, obstacle lights)
     bright *= step(0.5, fract(uTime * 0.9 + extra)) * 0.95 + 0.05;
   }
+  // taxiway lights: low-intensity fixtures — beyond ~1.5 km they drop to dim points with no glare,
+  // so seen from final the runway edge / approach lights stay dominant (no cyan wash)
+  float taxiFar = (type > 5.5 && type < 6.5) ? smoothstep(1500.0, 5500.0, dist) : 0.0;
+  bright *= 1.0 - 0.75 * taxiFar;
   // visibility extinction (Koschmieder) and a gentle distance fade for tiny fixtures
   bright *= exp(-3.0 * dist / max(uVisibility, 50.0));
   // sizes in pixels
@@ -69,7 +73,7 @@ void main() {
   float energy = 1.0;
   if (corePx < minPx * 0.5) energy = sqrt(max(corePx / (minPx * 0.5), 0.0));
   corePx = max(corePx, minPx * 0.5);
-  float haloPx = mix(1.3, 3.4, uNight) * clamp(sqrt(bright), 0.5, 1.5) * mix(0.55, 1.0, energy);
+  float haloPx = mix(1.3, 3.4, uNight) * clamp(sqrt(bright), 0.5, 1.5) * mix(0.55, 1.0, energy) * (1.0 - 0.8 * taxiFar);
   float R = corePx + haloPx;
   vCore = corePx / R;
   vColor = col * bright * energy;

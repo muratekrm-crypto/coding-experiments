@@ -177,3 +177,49 @@ describe('key light + shadow frustum', async () => {
     lights.dispose();
   });
 });
+
+describe('fog field runtime (worker-packed halves, slot swapping)', async () => {
+  const { toHalf, packField } = await import('./fogField.js');
+  const { createFog } = await import('./fog.js');
+
+  it('toHalf matches three.js for the fog value range', () => {
+    for (const v of [-100, -40.25, -1, -0.5, 0, 1e-3, 0.2, 0.5, 1, 14, 137.7, 210, 1999, 60000]) {
+      expect(toHalf(v), `v=${v}`).toBe(THREE.DataUtils.toHalfFloat(v));
+    }
+  });
+
+  it('a new level only rewrites the other texture slot; the shader blend shows the right one', async () => {
+    // mock coast: ocean west of x = -12 km, land (60 m) east of it
+    const terrain = { getHeight: (x) => (x < -12000 ? -40 : 60), isWater: (x) => x < -12000 };
+    const struct = createFogStruct(THREE);
+    const ctx = { settings: { fog: 0.35 }, world: { terrain }, bus: { emit() {} } };
+    const fog = createFog(ctx, struct); // not sync: time-sliced sampling, cross-fades (no Worker in node)
+    const wind = new THREE.Vector3();
+    const tex = fog.texture.image.data;
+    const N = fog.grid.n * fog.grid.n;
+    const waitField = async () => {
+      for (let i = 0; i < 400 && !fog.ready; i++) {
+        fog.update(0, wind, 0.1);
+        await new Promise((r) => setTimeout(r, 5));
+      }
+    };
+    // first field fades in, then sits in slot 0 (RG) -> shader blend 0
+    await waitField();
+    expect(fog.ready).toBe(true);
+    expect(struct.blend).toBe(0);
+    const k = Math.floor(N / 2) + 20; // a cell on the ocean side
+    const slot0 = [tex[4 * k], tex[4 * k + 1]];
+    expect(slot0[1]).not.toBe(toHalf(0)); // fog density there
+    // second level: written into slot 1 (BA) and cross-faded toward it, slot 0 untouched
+    fog.setLevel(0.85);
+    for (let i = 0; i < 400 && fog.ready; i++) await new Promise((r) => setTimeout(r, 5));
+    fog.update(0, wind, 0);
+    expect([tex[4 * k], tex[4 * k + 1]]).toEqual(slot0);
+    expect(struct.blend).toBe(0); // start of the blend: still showing the old field (RG)
+    await waitField();
+    expect(struct.blend).toBe(1); // done: showing BA
+    const packed = packField(new Float32Array([0]), new Float32Array([0]));
+    expect(packed.length).toBe(2);
+    fog.dispose();
+  }, 60000);
+});

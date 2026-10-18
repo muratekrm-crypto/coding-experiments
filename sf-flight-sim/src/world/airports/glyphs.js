@@ -66,67 +66,81 @@ export function designatorCode(id) {
 }
 
 /**
- * Taxiway sign atlas. Each entry: { loc: 'B', text: '28R-10L' } → one cell with a black/yellow
- * location panel and a red/white mandatory panel. Returns { texture, cells: Map(key -> {u0,v0,u1,v1, aspect}) }.
+ * Taxiway sign panel atlas. Each entry { loc: 'B', text: '28R-10L' } contributes a location panel
+ * (black, yellow inscription + border; key `loc:B`) and a mandatory runway-holding panel (red, white
+ * inscription; key `man:28R-10L`). Panels are separate cells so the sign builder can put the
+ * location panel OUTBOARD on either side of the taxiway (FAA AC 150/5340-18) without doubling the atlas.
+ * Returns { texture, cells: Map(key -> {u0, v0, u1, v1, aspect}) } (aspect = width / height).
  */
 export function createSignAtlas(renderer, entries) {
-  const CW = 512;
+  const W = 2048;
   const CH = 80;
-  const cols = 4;
-  const keys = [...new Set(entries.map((e) => `${e.loc}|${e.text}`))];
-  const rows = Math.max(1, Math.ceil(keys.length / cols));
+  const PAD = 4;
+  const panels = [];
+  const seen = new Set();
+  const measure = canvas(8, 8).getContext('2d');
+  measure.font = `bold 54px ${FONT}`;
+  for (const e of entries) {
+    if (e.loc && !seen.has(`loc:${e.loc}`)) {
+      seen.add(`loc:${e.loc}`);
+      panels.push({ key: `loc:${e.loc}`, kind: 'loc', text: e.loc, w: Math.ceil(Math.max(70, measure.measureText(e.loc).width + 34)) });
+    }
+    if (!seen.has(`man:${e.text}`)) {
+      seen.add(`man:${e.text}`);
+      panels.push({ key: `man:${e.text}`, kind: 'man', text: e.text, w: Math.ceil(Math.min(W - 2 * PAD, Math.max(150, measure.measureText(e.text).width + 40))) });
+    }
+  }
+  // shelf packing
+  let x = 0;
+  let row = 0;
+  for (const p of panels) {
+    if (x + p.w + 2 * PAD > W) {
+      x = 0;
+      row++;
+    }
+    p.x = x + PAD;
+    p.y = row * CH + PAD;
+    x += p.w + 2 * PAD;
+  }
   let H = 64;
-  while (H < rows * CH) H *= 2;
-  const c = canvas(CW * cols, H);
+  while (H < (row + 1) * CH + 8) H *= 2; // keep a dark strip at the bottom (housing texels at v ≈ 0)
+  const c = canvas(W, H);
   const g = c.getContext('2d');
   g.fillStyle = '#111';
   g.fillRect(0, 0, c.width, c.height);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
   const cells = new Map();
-  keys.forEach((key, i) => {
-    const [loc, text] = key.split('|');
-    const x0 = (i % cols) * CW;
-    const y0 = Math.floor(i / cols) * CH;
-    g.font = `bold 54px ${FONT}`;
-    const locW = loc ? Math.max(70, g.measureText(loc).width + 34) : 0;
-    const manW = Math.max(150, g.measureText(text).width + 40);
-    const total = locW + manW;
-    const scale = Math.min(1, (CW - 8) / total);
-    const lw = locW * scale;
-    const mw = manW * scale;
-    // location: black panel, yellow inscription + yellow border
-    if (loc) {
+  const h = CH - 2 * PAD;
+  for (const p of panels) {
+    const fit = Math.min(1, (p.w - 24) / Math.max(measure.measureText(p.text).width, 1));
+    g.font = `bold ${Math.round(54 * fit)}px ${FONT}`;
+    if (p.kind === 'loc') {
       g.fillStyle = '#0b0b0b';
-      g.fillRect(x0 + 4, y0 + 4, lw, CH - 8);
+      g.fillRect(p.x, p.y, p.w, h);
       g.strokeStyle = '#f2c21b';
       g.lineWidth = 5;
-      g.strokeRect(x0 + 10, y0 + 10, lw - 12, CH - 20);
+      g.strokeRect(p.x + 6, p.y + 6, p.w - 12, h - 12);
       g.fillStyle = '#f2c21b';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = `bold ${Math.round(54 * scale)}px ${FONT}`;
-      g.fillText(loc, x0 + 4 + lw / 2, y0 + CH / 2 + 2);
+      g.fillText(p.text, p.x + p.w / 2, p.y + h / 2 + 2);
+    } else {
+      g.fillStyle = '#c4161c';
+      g.fillRect(p.x, p.y, p.w, h);
+      g.lineWidth = 6;
+      g.strokeStyle = '#000';
+      g.strokeText(p.text, p.x + p.w / 2, p.y + h / 2 + 2);
+      g.fillStyle = '#fff';
+      g.fillText(p.text, p.x + p.w / 2, p.y + h / 2 + 2);
     }
-    // mandatory: red panel, white inscription with a black outline
-    g.fillStyle = '#c4161c';
-    g.fillRect(x0 + 4 + lw, y0 + 4, mw, CH - 8);
-    g.font = `bold ${Math.round(54 * scale)}px ${FONT}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 6;
-    g.strokeStyle = '#000';
-    g.strokeText(text, x0 + 4 + lw + mw / 2, y0 + CH / 2 + 2);
-    g.fillStyle = '#fff';
-    g.fillText(text, x0 + 4 + lw + mw / 2, y0 + CH / 2 + 2);
-    const w = lw + mw;
-    cells.set(key, {
-      u0: (x0 + 4) / c.width,
-      u1: (x0 + 4 + w) / c.width,
-      // flipY: canvas row y maps to v = 1 - y / H
-      v0: 1 - (y0 + CH - 4) / H,
-      v1: 1 - (y0 + 4) / H,
-      aspect: w / (CH - 8),
+    // half-texel inset so mip filtering never bleeds the neighbour in; flipY: v = 1 - y / H
+    cells.set(p.key, {
+      u0: (p.x + 0.5) / W,
+      u1: (p.x + p.w - 0.5) / W,
+      v0: 1 - (p.y + h - 0.5) / H,
+      v1: 1 - (p.y + 0.5) / H,
+      aspect: p.w / h,
     });
-  });
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = Math.min(4, renderer?.capabilities?.getMaxAnisotropy?.() ?? 4);

@@ -219,7 +219,7 @@ vec4 tEstimateCover(vec3 P, vec3 n, vec4 sM, float cav) {
 
 // One canopy sample: x = crown height, y = tone, zw = height slope per metre in WORLD x/z.
 vec4 tCanopySample(vec2 q, mat2 rot, float scale) {
-  vec4 c = texture(tCanopy, rot * q / scale);
+  vec4 c = texture(tCanopy, rot * q / scale, -0.6); // slightly sharper than isotropic mip selection
   vec2 sl = (c.ba - 0.5) * T_SLOPE_ENC * (float(textureSize(tCanopy, 0).x) / scale);
   return vec4(c.r, c.g, sl * rot); // (row vector) * rot = transpose(rot) * sl: back to world axes
 }
@@ -368,12 +368,16 @@ void terrainSurface() {
     float oblique = mix(0.45, 1.0, smoothstep(0.2, 0.75, viewUp));
     // gaps a little darker, per-crown tone (the strongest cue at a distance): normalised to the mean
     float inCrown = smoothstep(0.03, 0.25, c.x);
-    float shade = (0.8 + 0.32 * c.x) / (0.8 + 0.32 * uCanopyMean);
+    float shade = (0.75 + 0.45 * c.x) / (0.75 + 0.45 * uCanopyMean);
     col *= mix(1.0, mix(1.0, shade, oblique) * (1.0 + 0.36 * (c.y - 0.5) * inCrown), crownK);
     col *= mix(vec3(1.0), mix(vec3(0.94, 1.0, 1.06), vec3(1.06, 1.01, 0.88), c.y), crownK * 0.7 * inCrown);
-    crownSlope = c.zw * 2.2 * oblique * crownK; // ~2.2 m crown relief
+    crownSlope = c.zw * 3.0 * oblique * crownK; // ~3 m crown relief (lit by the sun: bright / shaded sides)
   }
   col = mix(col, col * vec3(0.92, 1.0, 0.88), treeK * 0.4); // slightly deeper, cooler green
+  // woods: local contrast of the 10-20 m imagery (tree clumps vs shaded gaps) so magnified pixels do
+  // not read as a smooth smear between the crowns' range and the distance
+  float lconT = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.02);
+  col *= 1.0 + treeK * 0.5 * clamp(lconT, -0.5, 0.5) * (1.0 - smoothstep(2000.0, 6000.0, dist));
 
   // ---- grass / scrub: grain + patchiness + scattered shrubs, so 10 m pixels do not look smeared
   float grain = (sG.b - 0.5) * 0.45 + (sG2 - 0.5) * 0.35 * (1.0 - smoothstep(10.0, 90.0, dist));

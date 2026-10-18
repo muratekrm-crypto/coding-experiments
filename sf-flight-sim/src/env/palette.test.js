@@ -77,6 +77,39 @@ describe('palette', () => {
     expect(sunset.fog.colTop[0]).toBeGreaterThan(sunset.fog.colTop[2]); // peach on the tops
   });
 
+  it('golden-hour / sunset fog tops are luminous peach (never darker than the horizon, never brown/pink)', () => {
+    const hue = (c) => {
+      const mx = Math.max(...c);
+      const mn = Math.min(...c);
+      if (mx - mn < 1e-9) return 0;
+      if (mx === c[0]) return (60 * ((c[1] - c[2]) / (mx - mn)) + 360) % 360;
+      if (mx === c[1]) return 60 * ((c[2] - c[0]) / (mx - mn)) + 120;
+      return 60 * ((c[0] - c[1]) / (mx - mn)) + 240;
+    };
+    for (const h of [17.5, 18.0, 18.3, 18.5, 18.7, 18.8]) {
+      const p = computePalette(h, { altitude: 60 });
+      const top = p.fog.colTop;
+      // a sunlit top is at least as bright as the open horizon sky next to it
+      expect(lum(top), `t=${h}`).toBeGreaterThanOrEqual(lum(p.horizon) * 0.95);
+      // warm but soft: peach hue (not pink < 20 deg, not yellow > 45 deg), modest saturation
+      expect(top[0]).toBeGreaterThanOrEqual(top[1]);
+      expect(top[1]).toBeGreaterThanOrEqual(top[2]);
+      expect(hue(top), `t=${h}`).toBeGreaterThan(20);
+      expect(hue(top), `t=${h}`).toBeLessThan(45);
+      expect(sat(top)).toBeLessThan(0.35);
+      // the shaded billow faces stay lighter than half the top (no dark brown mottling)
+      expect(lum(p.fog.colShade)).toBeGreaterThan(lum(top) * 0.45);
+    }
+  });
+
+  it('night fog blanket stays dim (a moonlit layer, not a dusk-bright sheet)', () => {
+    for (const h of [21.5, 22, 23, 1]) {
+      const p = computePalette(h, { altitude: 60 });
+      expect(lum(p.fog.colTop)).toBeLessThan(0.07); // noon: ~0.88
+      expect(lum(p.fog.colTop)).toBeGreaterThan(0.005); // still readable under the moon / city glow
+    }
+  });
+
   it('fog thickness modulation stays within ±10 % (thickest early morning)', () => {
     let lo = Infinity;
     let hi = -Infinity;

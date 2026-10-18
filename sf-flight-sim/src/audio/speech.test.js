@@ -136,6 +136,15 @@ describe('speech queue', () => {
     expect(synth.spoken.at(-1).text).toBe('Next one.');
   });
 
+  it('a lost onend does not drop the readback of an exchange', () => {
+    const { sp, synth, advance } = setup();
+    sp.enqueue({ lines: [{ role: 'tower', text: 'Cleared for takeoff.' }, { role: 'pilot', text: 'Cleared for takeoff, readback.' }], priority: 12 });
+    expect(synth.spoken.at(-1).text).toBe('Cleared for takeoff.');
+    advance(estimateDuration('Cleared for takeoff.', 1) * 2 + 5); // the browser never fires onend
+    advance(1.5);
+    expect(synth.spoken.at(-1).text).toBe('Cleared for takeoff, readback.');
+  });
+
   it('cancelAll / disable stops everything (pause, crash, callouts off)', () => {
     const { sp, synth } = setup();
     sp.say('One.', { role: 'tower' });

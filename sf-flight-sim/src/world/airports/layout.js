@@ -12,7 +12,7 @@ import { papiFor } from './papi.js';
 const FT = 0.3048;
 
 /** Light behaviours (the shader switches on these). */
-export const LIGHT = Object.freeze({ STEADY: 0, RABBIT: 1, PAPI: 2, BEACON: 3, FLASH: 4, FLOOD: 5 });
+export const LIGHT = Object.freeze({ STEADY: 0, RABBIT: 1, PAPI: 2, BEACON: 3, FLASH: 4, FLOOD: 5, TAXI: 6 });
 /** floats per instance: pos.xyz size | rgb intensity | dir.xz cosIn cosOut | type extra dayScale minPx */
 export const STRIDE = 16;
 
@@ -23,7 +23,7 @@ export const COLORS = Object.freeze({
   yellow: [1.0, 0.62, 0.12],
   red: [1.0, 0.07, 0.03],
   green: [0.18, 1.0, 0.42],
-  blue: [0.04, 0.1, 1.0],
+  blue: [0.03, 0.06, 1.0],
   strobe: [0.85, 0.92, 1.0],
   flood: [1.0, 0.82, 0.58],
   amber: [1.0, 0.45, 0.05],
@@ -299,11 +299,13 @@ export function buildLightLayout({ runways, airports, beacons = [], obstacleLigh
     // taxiway centreline (green, inset) and edge (blue, elevated)
     let n0 = L.count;
     const cl = ap.taxiCenterLights ?? [];
-    for (let i = 0; i < cl.length; i += 2) L.add(cl[i], elev + 0.05, cl[i + 1], COLORS.green, { size: 0.16, intensity: 0.45, dayScale: 0.0, minPx: 1.1 });
+    // TAXI: low-intensity fixtures that fade into dim points with distance (lights.js), so from
+    // final the thousands of taxi lights never wash into one cyan glow over the runway outline
+    for (let i = 0; i < cl.length; i += 2) L.add(cl[i], elev + 0.05, cl[i + 1], COLORS.green, { size: 0.16, intensity: 0.45, type: LIGHT.TAXI, dayScale: 0.0, minPx: 1.1 });
     tally('taxi-centerline', n0);
     n0 = L.count;
     const el = ap.taxiEdgeLights ?? [];
-    for (let i = 0; i < el.length; i += 2) L.add(el[i], elev + 0.3, el[i + 1], COLORS.blue, { size: 0.18, intensity: 0.5, dayScale: 0.0, minPx: 1.1 });
+    for (let i = 0; i < el.length; i += 2) L.add(el[i], elev + 0.3, el[i + 1], COLORS.blue, { size: 0.18, intensity: 0.5, type: LIGHT.TAXI, dayScale: 0.0, minPx: 1.1 });
     tally('taxi-edge', n0);
     // runway guard lights (wig-wags) at the hold positions
     n0 = L.count;

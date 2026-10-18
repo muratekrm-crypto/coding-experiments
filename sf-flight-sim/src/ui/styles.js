@@ -495,6 +495,10 @@ export const CSS = /* css */ `
   .sfui-range-wrap, .sfui input[type='range'] { height: 26px; }
   .sfui-hintcard ol { font-size: 12px; }
 }
+/* very short desktop windows: the first-flight card would be cut (the same hints show in flight) */
+@media (max-height: 520px) and (min-width: 861px) {
+  .sfui-hintcard { display: none; }
+}
 /* short windows: mission results / crash cards fit without scrolling */
 @media (max-height: 640px) {
   .sfui-results { padding: 16px 22px 14px; }
@@ -513,6 +517,17 @@ export const CSS = /* css */ `
   .sfui-crash h2 { font-size: 24px; }
   .sfui-crash .reason { margin: 4px 0 12px; }
   .sfui-stats { margin-bottom: 12px; }
+}
+/* phone landscape / very short windows: results card in two columns (score | breakdown + actions) */
+@media (max-height: 460px) and (min-width: 600px) {
+  .sfui-results { width: min(780px, 100%); display: grid; grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); gap: 4px 22px; align-items: center; padding: 14px 18px 14px; }
+  .sfui-results .sfui-break { margin: 0 0 10px; }
+  .sfui-results .sfui-break .r { padding: 4px 12px; }
+  .sfui-results .sfui-btn { min-height: 36px; }
+  .sfui-crash { padding: 14px 20px 12px; }
+  .sfui-crash .ci { width: 40px; height: 40px; margin-bottom: 4px; }
+  .sfui-crash .ci svg { width: 22px; height: 22px; }
+  .sfui-crash h2 { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sfui *, .sfui *::before, .sfui *::after { animation: none !important; transition: none !important; }

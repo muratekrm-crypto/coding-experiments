@@ -9,6 +9,7 @@ import { createAirportSurface } from './surfaces.js';
 import { buildStands, airlinerBoxes } from './stands.js';
 import { createObstacleSet } from './obstacles.js';
 import { buildLightLayout, approachLightLayout, APPROACH_LIGHTS, pierLength, rwPoint, runwayPairs } from './layout.js';
+import { itbHallRect, itbRoofShape, itbRoofCells, towerCylinders, ITB_ARM_ROOF } from './shapes.js';
 
 /** Generated airfield data modules by airport id. */
 export const AIRPORT_DATA = Object.freeze({ SFO, OAK });
@@ -151,16 +152,25 @@ export function buildAirfieldObstacles(field) {
   const e = field.elevation;
   for (const t of field.data.terminals ?? []) {
     const style = TERMINAL_STYLE[t.role];
-    const top = e + (style?.wall ?? t.h ?? 18) + (t.role === 'itb' ? 12 : 1.5);
     const hit = { name: 'airport-terminal', label: style?.label ?? t.name };
+    if (t.role === 'itb') {
+      // the footprint up to the connector-arm roofs, plus the wing roof (overhangs and gull-wing
+      // ends included) as a grid of boxes derived from the very shape structures.js renders
+      for (const poly of t.poly) set.addPolygon(poly[0], e - 1, e + ITB_ARM_ROOF + 1, hit);
+      for (const c of itbRoofCells(itbRoofShape(itbHallRect(t), e), e)) set.addBox(c.cx, c.cz, c.dx, c.dz, c.hl, c.hw, c.y0, c.y1, hit);
+      continue;
+    }
+    const top = e + (style?.wall ?? t.h ?? 18) + 1.5;
     for (const poly of t.poly) set.addPolygon(poly[0], e - 1, top, hit);
     for (const p of t.parts ?? []) {
       if (p.h > (style?.wall ?? 18) + 2) set.addPolygon(p.poly[0], e - 1, e + p.h, hit);
     }
   }
   if (field.tower) {
+    // stacked cylinders following the rendered profile (podium, shaft, cab, roof overhang, antennas)
     const t = field.tower;
-    set.addCylinder(t.x, t.z, t.radius + 1.5, e - 1, e + t.roofTop + 5, { name: 'airport-tower', label: 'SFO control tower' });
+    const towerHit = { name: 'airport-tower', label: 'SFO control tower' };
+    for (const c of towerCylinders(t)) set.addCylinder(t.x, t.z, c.r, e + c.y0, e + c.y1, towerHit);
   }
   const parkedHit = { name: 'parked-aircraft', label: 'Parked airliner' };
   const bridgeHit = { name: 'jet-bridge', label: 'Jet bridge' };

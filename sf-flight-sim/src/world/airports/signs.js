@@ -1,6 +1,6 @@
 // Airfield guidance signs at every runway holding position: a location panel (black, yellow
-// inscription) next to the mandatory runway-holding sign (red, white inscription), on both sides of
-// the taxiway, facing the taxiing aircraft. One merged mesh + one canvas atlas; internally lit at night.
+// inscription) outboard of the mandatory runway-holding sign (red, white inscription), on both sides
+// of the taxiway, facing the taxiing aircraft. One merged mesh + one canvas atlas; internally lit at night.
 import * as THREE from 'three';
 import { createSignAtlas } from './glyphs.js';
 
@@ -27,46 +27,65 @@ export function buildSigns(renderer, fields) {
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   };
   const dark = [0.001, 0.001, 0.002, 0.002];
+  const darkUv = [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]];
+  const S = FACE_H * 0.82; // metres per unit of panel aspect (panel height FACE_H, slightly condensed)
+  /**
+   * One sign face: panels laid out left→right as seen by the viewer looking along -n, starting at
+   * point `a` and running along unit vector (vx, vz); `o` pushes the face out of the housing.
+   */
+  const face = (a, vx, vz, ox, oz, n, y0, y1, cells) => {
+    let t = 0;
+    for (const c of cells) {
+      const w = c.aspect * S;
+      const p0 = [a[0] + vx * t + ox, a[1] + vz * t + oz];
+      const p1 = [a[0] + vx * (t + w) + ox, a[1] + vz * (t + w) + oz];
+      quad([p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]], n, [c.u0, c.v0, c.u1, c.v0, c.u1, c.v1, c.u0, c.v1]);
+      t += w;
+    }
+  };
   for (const e of entries) {
     const { h, f } = e;
-    const cell = atlas.cells.get(`${e.loc}|${e.text}`);
-    if (!cell) continue;
-    const len = FACE_H * cell.aspect * 0.82;
+    const loc = e.loc ? atlas.cells.get(`loc:${e.loc}`) : null;
+    const man = atlas.cells.get(`man:${e.text}`);
+    if (!man) continue;
+    // location panel OUTBOARD of the holding-position panel on both sides (FAA AC 150/5340-18)
+    const leftSign = loc ? [loc, man] : [man]; // sign left of the taxiway: outboard = viewer's left
+    const rightSign = loc ? [man, loc] : [man];
+    const len = (man.aspect + (loc?.aspect ?? 0)) * S;
     const y0 = f.elevation + BASE_Y;
     const y1 = y0 + FACE_H;
     // facing the aircraft approaching the hold: normal = -taxi direction
     const fx = -h.dx;
     const fz = -h.dz;
-    const rx = -fz; // right of the facing direction... (x east, z south): right of (fx, fz) = (-fz, fx)
-    const rz = fx;
+    // the approaching viewer's right = right of the taxi direction (x east, z south) = (-dz, dx)
+    const vx = -h.dz;
+    const vz = h.dx;
     for (const side of [-1, 1]) {
+      // side -1 = left of the taxiing aircraft, +1 = right
       const off = h.w / 2 + 9.5;
       // centre on the taxiway side, a few metres before the hold bars
-      const cx = h.x - h.dz * side * off - h.dx * 3;
-      const cz = h.z + h.dx * side * off - h.dz * 3;
-      // viewer looks along +taxi dir, sign face spans along the viewer's left->right = (-dz, dx)·(-1)?
-      // viewer's right = right of (dx, dz) = (-dz, dx) = -(rx, rz)
-      const vx = -rx;
-      const vz = -rz;
+      const cx = h.x + vx * side * off - h.dx * 3;
+      const cz = h.z + vz * side * off - h.dz * 3;
       const a = [cx - vx * len * 0.5, cz - vz * len * 0.5];
       const b = [cx + vx * len * 0.5, cz + vz * len * 0.5];
       const ox = fx * DEPTH * 0.5;
       const oz = fz * DEPTH * 0.5;
-      // front face (toward the approaching aircraft): left edge a -> right edge b
-      quad([a[0] + ox, y0, a[1] + oz], [b[0] + ox, y0, b[1] + oz], [b[0] + ox, y1, b[1] + oz], [a[0] + ox, y1, a[1] + oz], [fx, 0, fz], [cell.u0, cell.v0, cell.u1, cell.v0, cell.u1, cell.v1, cell.u0, cell.v1]);
-      // back face (seen leaving the runway): same inscription, mirrored geometry so it reads correctly
-      quad([b[0] - ox, y0, b[1] - oz], [a[0] - ox, y0, a[1] - oz], [a[0] - ox, y1, a[1] - oz], [b[0] - ox, y1, b[1] - oz], [-fx, 0, -fz], [cell.u0, cell.v0, cell.u1, cell.v0, cell.u1, cell.v1, cell.u0, cell.v1]);
+      // front face (toward the approaching aircraft), left edge a -> right edge b
+      face(a, vx, vz, ox, oz, [fx, 0, fz], y0, y1, side < 0 ? leftSign : rightSign);
+      // back face (seen leaving the runway): from behind this sign sits on the other side of the
+      // taxiway, so its location panel is outboard the other way; left edge is b for that viewer
+      face(b, -vx, -vz, -ox, -oz, [-fx, 0, -fz], y0, y1, side < 0 ? rightSign : leftSign);
       // top + ends (dark housing)
-      quad([a[0] + ox, y1, a[1] + oz], [b[0] + ox, y1, b[1] + oz], [b[0] - ox, y1, b[1] - oz], [a[0] - ox, y1, a[1] - oz], [0, 1, 0], [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]]);
-      quad([a[0] - ox, y0, a[1] - oz], [a[0] + ox, y0, a[1] + oz], [a[0] + ox, y1, a[1] + oz], [a[0] - ox, y1, a[1] - oz], [-vx, 0, -vz], [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]]);
-      quad([b[0] + ox, y0, b[1] + oz], [b[0] - ox, y0, b[1] - oz], [b[0] - ox, y1, b[1] - oz], [b[0] + ox, y1, b[1] + oz], [vx, 0, vz], [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]]);
+      quad([a[0] + ox, y1, a[1] + oz], [b[0] + ox, y1, b[1] + oz], [b[0] - ox, y1, b[1] - oz], [a[0] - ox, y1, a[1] - oz], [0, 1, 0], darkUv);
+      quad([a[0] - ox, y0, a[1] - oz], [a[0] + ox, y0, a[1] + oz], [a[0] + ox, y1, a[1] + oz], [a[0] - ox, y1, a[1] - oz], [-vx, 0, -vz], darkUv);
+      quad([b[0] + ox, y0, b[1] + oz], [b[0] - ox, y0, b[1] - oz], [b[0] - ox, y1, b[1] - oz], [b[0] + ox, y1, b[1] + oz], [vx, 0, vz], darkUv);
       // two legs
       for (const t of [0.2, 0.8]) {
         const lx = a[0] + (b[0] - a[0]) * t;
         const lz = a[1] + (b[1] - a[1]) * t;
         const w = 0.07;
-        quad([lx - vx * w, f.elevation, lz - vz * w], [lx + vx * w, f.elevation, lz + vz * w], [lx + vx * w, y0, lz + vz * w], [lx - vx * w, y0, lz - vz * w], [fx, 0, fz], [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]]);
-        quad([lx + vx * w, f.elevation, lz + vz * w], [lx - vx * w, f.elevation, lz - vz * w], [lx - vx * w, y0, lz - vz * w], [lx + vx * w, y0, lz + vz * w], [-fx, 0, -fz], [dark[0], dark[1], dark[2], dark[1], dark[2], dark[3], dark[0], dark[3]]);
+        quad([lx - vx * w, f.elevation, lz - vz * w], [lx + vx * w, f.elevation, lz + vz * w], [lx + vx * w, y0, lz + vz * w], [lx - vx * w, y0, lz - vz * w], [fx, 0, fz], darkUv);
+        quad([lx + vx * w, f.elevation, lz + vz * w], [lx - vx * w, f.elevation, lz - vz * w], [lx - vx * w, y0, lz - vz * w], [lx + vx * w, y0, lz + vz * w], [-fx, 0, -fz], darkUv);
       }
     }
   }

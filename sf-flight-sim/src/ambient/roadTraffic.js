@@ -21,7 +21,8 @@ const CAR_COLORS = [0xe9eae6, 0x18191b, 0xa9adb1, 0x5d6166, 0x1f3459, 0x8e1c1c, 
 const POSE_GLSL = /* glsl */ `
 uniform highp sampler2D uRoad;
 uniform float uRoadW;
-uniform float uTime;
+uniform float uTimeMs; // ambient clock in integer ms (a small int is stored unboxed on the JS side)
+#define uTime (uTimeMs * 0.001)
 attribute vec4 iChain;
 attribute vec4 iCar;
 attribute vec4 iLook;
@@ -156,7 +157,7 @@ diffuseColor.rgb = c;`,
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.1, glass);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lightC * lightE * (0.15 + 2.5 * uNight);');
   };
-  mat.customProgramCacheKey = () => 'ambient-vehicles-v1';
+  mat.customProgramCacheKey = () => 'ambient-vehicles-v2';
   return mat;
 }
 
@@ -248,7 +249,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   const uniforms = {
     uRoad: { value: null },
     uRoadW: { value: TEX_W },
-    uTime: { value: 0 },
+    uTimeMs: { value: 0 },
     uNight: { value: 0 },
     uColors: { value: CAR_COLORS.map((c) => new THREE.Color().fromArray(toLinear(c))) },
   };
@@ -444,7 +445,9 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
       const cam = ctx.camera.position;
       const density = Math.round(f.activity * 20) / 20;
       const s = alloc.state;
-      const moved = Math.hypot(cam.x - s.lastX, cam.z - s.lastZ);
+      const mx = cam.x - s.lastX;
+      const mz = cam.z - s.lastZ;
+      const moved = Math.sqrt(mx * mx + mz * mz);
       if (!(moved < 300) || density !== lastDensity) {
         lastDensity = density;
         alloc.allocate(net.data, cam.x, cam.z, density);
@@ -453,8 +456,8 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
         markAll();
         state.cars = s.count;
       }
-      uniforms.uTime.value = f.T;
-      uniforms.uNight.value = f.night;
+      uniforms.uTimeMs.value = (f.T * 1000) | 0; // integer: no heap number per frame
+      if (uniforms.uNight.value !== f.night) uniforms.uNight.value = f.night;
       mesh.visible = s.count > 0;
       points.visible = s.count > 0 && f.night > 0.04;
       applyLightScale(lightMat.uniforms.uScale, ctx);

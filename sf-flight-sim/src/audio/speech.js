@@ -225,6 +225,8 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
       }
       if (c.keyed) onRadio(false, c.line.role);
       gapUntil = t + 0.3;
+      // the rest of the exchange (the readback) still follows, unless something newer pre-empts it
+      if (c.item.index < c.item.lines.length && t - c.item.at < c.item.maxAge + 10) pending = c.item;
     }
     pump();
   }

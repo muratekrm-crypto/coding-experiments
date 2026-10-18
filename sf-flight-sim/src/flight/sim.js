@@ -107,6 +107,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
   const maxSinkRate = cfg.gear.maxSinkRate;
   const fbw = !!cfg.fbw;
   const firstFlap = cfg.flapDetents[1] > 0 ? cfg.flapDetents[1] : 1;
+  const alphaMargin = cfg.assist.alphaMargin * DEG; // AoA protection limit below the stall AoA
   const yawInertia = Iy;
   const wheelbase = cfg.gear.wheelbase;
 
@@ -609,15 +610,16 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
         sim.pendingTouchdown = { verticalSpeed: vs, groundSpeed: gs, groundType: res.groundType };
       }
       // taxiing: at walking pace the tyres keep the airframe on its kinematic path (yaw rate =
-      // speed × tan(nosewheel angle) / wheelbase) — a heavy jet answers the tiller in about a
-      // second and stops turning when it is centred, instead of sliding on its nose tyre
+      // speed × tan(nosewheel angle) / wheelbase, reached with a 0.25 s lag) — a heavy jet
+      // answers the tiller in about a second and stops turning within a few degrees when it is
+      // centred, instead of sliding on its nose tyre
       if (res.noseContact && res.mainsContact) {
         const vFwd = -(vel.x * M3.xz + vel.z * M3.zz);
         const av = vFwd < 0 ? -vFwd : vFwd;
         if (av < 10) {
           const w = av < 6 ? 1 : (10 - av) / 4;
           const rKin = (vFwd * Math.tan(gearIn.steerAngle)) / wheelbase; // nose right +
-          mB.y += (yawInertia * (-rKin - B.omega.y) * w) / 0.6;
+          mB.y += (yawInertia * (-rKin - B.omega.y) * w) / 0.25;
         }
       }
     } else {
@@ -819,8 +821,13 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     const airborne = !sim.contactNow;
     const ap = aero.out.alphaPeak;
     const aoa = sim.alpha;
-    const warnMargin = (fbw ? 4 : 3) * DEG;
-    state.stallWarning = airborne && !state.crashed && V > 5 && aoa > ap - warnMargin;
+    // stall warning 3° (FBW 4°) short of the stall; with the AoA protection active (assist or
+    // FBW) only once the AoA overruns the protection limit by 0.5° — holding the AoA at the
+    // limit in a steep turn or a flare is the protection working, not an approaching stall
+    let warnAt = ap - (fbw ? 4 : 3) * DEG;
+    const protAt = ap - alphaMargin + 0.5 * DEG;
+    if ((fbw || assistOn()) && protAt > warnAt) warnAt = protAt;
+    state.stallWarning = airborne && !state.crashed && V > 5 && aoa > warnAt;
     const stallNow = airborne && !state.crashed && V > 5 && (sim.stall ? aoa > ap - 1 * DEG : aoa > ap);
     if (stallNow !== sim.stall) {
       sim.stall = stallNow;

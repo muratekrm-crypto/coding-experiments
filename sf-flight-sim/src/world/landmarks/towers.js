@@ -302,8 +302,8 @@ function* buildSutro(kit) {
       }
       mid.thin(0);
     }
+    yield;
   }
-  yield;
   // cross-arms: lower deck (waist) and the big upper deck triangle; antenna platforms
   const arms = [[SUTRO.waistY, 4, 2.6], ...SUTRO.levels.map((y) => [y, 2.2, 1.5]), [SUTRO.upperY, 5, 3.4], [SUTRO.height - 18, 2.5, 1.6]];
   for (const [y, h, wA] of arms) {

@@ -8,7 +8,7 @@ import { Mesher } from './mesher.js';
 import { LightSet, LIGHT, LIGHT_COLORS } from './lights.js';
 import { DeckPath, pchip } from './path.js';
 import { SM_REF, RSR_REF, DB_REF } from './refData.js';
-import { buildDeck, buildPiers, deckLamps, deckObstacles, pierObstacles, at, ROAD_DY } from './viaduct.js';
+import { buildDeck, buildDeckChunked, buildPiers, buildPiersChunked, deckLamps, deckObstacles, pierObstacles, at, ROAD_DY } from './viaduct.js';
 import { WORLD_BOUNDS } from '../../core/geo.js';
 
 /** Elevation of path B taken from path A's profile (sampled table, fast). */
@@ -72,21 +72,20 @@ function* buildSanMateo(kit, spec = sanMateoSpec()) {
   for (const [path, s1] of [[spec.a, spec.aEnd], [spec.b, spec.b.length]]) {
     const [h0, h1] = [path.project(...xz(spec.a, spec.hiRise[0])), path.project(...xz(spec.a, spec.hiRise[1]))];
     // high-rise: steel box girder (blue-grey), trestle: concrete slab
-    buildDeck(base, path, 0, h0, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 40, soffitInset: 0.6 });
-    buildDeck(base, path, h0, h1, { halfW: spec.halfW, depth: 4.2, structure: 0x7f8f98, lines: LANE3.lines, step: 25, soffitInset: 2 });
-    buildDeck(base, path, h1, s1, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 50, soffitInset: 0.6 });
-    yield;
+    yield* buildDeckChunked(base, path, 0, h0, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 40, soffitInset: 0.6 }, 1400);
+    yield* buildDeckChunked(base, path, h0, h1, { halfW: spec.halfW, depth: 4.2, structure: 0x7f8f98, lines: LANE3.lines, step: 25, soffitInset: 2 }, 900);
+    yield* buildDeckChunked(base, path, h1, s1, { halfW: spec.halfW, depth: 1.6, structure: 0xb2ada3, lines: LANE3.lines, step: 50, soffitInset: 0.6 }, 1400);
     const hi = [];
     const [c0, c1] = [path.project(...xz(spec.a, spec.channel[0])), path.project(...xz(spec.a, spec.channel[1]))];
     for (let s = h0 + 40; s < h1 - 20; s += 92) if (s < c0 - 5 || s > c1 + 5) hi.push(s);
     hi.push(c0, c1);
     buildPiers(base, path, hi, { halfW: spec.halfW, depth: 4.2, ground, color: 0xb9b4aa, style: 'hammer', colW: 3 });
+    yield;
     const tr = [];
     for (let s = 20; s < h0 - 10; s += 26) tr.push(s);
     for (let s = h1 + 20; s < s1 - 10; s += 26) tr.push(s);
-    buildPiers(mid, path, tr, { halfW: spec.halfW, depth: 1.6, ground, color: 0xb9b4aa, style: 'wall', colW: 1.2, minH: 1 });
+    yield* buildPiersChunked(mid, path, tr, { halfW: spec.halfW, depth: 1.6, ground, color: 0xb9b4aa, style: 'wall', colW: 1.2, minH: 1 }, 80);
     deckLamps(near, lights, path, h0, h1, { halfW: spec.halfW, spacing: 60, color: LIGHT_COLORS.sodium });
-    yield;
   }
   // navigation span lights (red/green) + high-rise obstruction lights
   const pc = spec.a.at((spec.channel[0] + spec.channel[1]) / 2, {});
@@ -340,14 +339,14 @@ function* buildDumbarton(kit, spec = dumbartonSpec()) {
   const ground = (x, z) => kit.ground(x, z);
   for (const path of [spec.a, spec.b]) {
     const h0 = path.project(...xz(spec.a, spec.hiRise[0])), h1 = path.project(...xz(spec.a, spec.hiRise[1]));
-    buildDeck(base, path, 0, path.length, { halfW: spec.halfW, depth: 2.4, structure: 0xb5b0a6, lines: LANE3.lines, step: 30, soffitInset: 1.2 });
+    yield* buildDeckChunked(base, path, 0, path.length, { halfW: spec.halfW, depth: 2.4, structure: 0xb5b0a6, lines: LANE3.lines, step: 30, soffitInset: 1.2 }, 1000);
     const hi = [];
     for (let s = h0; s < h1; s += 104) hi.push(s);
     buildPiers(base, path, hi, { halfW: spec.halfW, depth: 2.4, ground, color: 0xb5b0a6, style: 'hammer', colW: 2.6 });
     const tr = [];
     for (let s = 20; s < h0 - 10; s += 38) tr.push(s);
     for (let s = h1 + 30; s < path.length - 10; s += 38) tr.push(s);
-    buildPiers(mid, path, tr, { halfW: spec.halfW, depth: 2.4, ground, color: 0xb5b0a6, style: 'wall', colW: 1.4, minH: 1 });
+    yield* buildPiersChunked(mid, path, tr, { halfW: spec.halfW, depth: 2.4, ground, color: 0xb5b0a6, style: 'wall', colW: 1.4, minH: 1 }, 60);
     deckLamps(near, lights, path, 0, path.length, { halfW: spec.halfW, spacing: 70, color: LIGHT_COLORS.sodium });
     yield;
   }

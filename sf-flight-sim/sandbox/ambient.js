@@ -3,7 +3,8 @@
 //   /sandbox/ambient.html?preset=final&manual=1
 // presets: final (follow an SFO arrival on short final), ferry (follow a ferry), ship (container
 // ship under the Bay Bridge), bridge-night (Bay Bridge / freeway lights), overview (the Bay from
-// 1500 m), departures (SFO 01L/01R line-up), sail (sailboats off Crissy Field), models (lineup).
+// 1500 m), departures (SFO 01L/01R line-up), sail (sailboats off Crissy Field), gulls, models (lineup).
+// ship / departures seek their moment from the preset clock (see seekClock).
 // extra: &time=21 &clock=4200 (ambient clock, s) &city=1 &landmarks=0 &env=0 &traffic=0 &quality=low
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -17,11 +18,11 @@ const ll = (lat, lon, y = 0) => ({ ...latLonToLocal(lat, lon), y });
 const PRESETS = {
   final: { follow: 'arrival', offset: [-45, 10, 75], look: [0, -4, 160], time: 14.2, clock: 4380, center: ll(37.62, -122.36) },
   ferry: { follow: 'ferry', offset: [45, 14, 55], look: [0, 2, 25], time: 17.4, clock: 4300, center: ll(37.81, -122.42) },
-  ship: { follow: 'ship', offset: [-240, 55, -200], look: [0, 10, 40], time: 15.5, clock: 6200, center: ll(37.80, -122.37) },
+  ship: { follow: 'ship', seek: 'ship', near: ll(37.7985, -122.3779), offset: [-240, 55, -200], look: [0, 10, 40], time: 15.5, clock: 4000, center: ll(37.80, -122.37) },
   'bridge-night': { cam: ll(37.7905, -122.3712, 95), look: ll(37.7990, -122.3800, 52), time: 21.3, clock: 5200, center: ll(37.795, -122.385) },
   overview: { cam: ll(37.7800, -122.3780, 750), look: ll(37.8120, -122.4050, 0), time: 15.2, clock: 4800, center: ll(37.79, -122.40) },
   gulls: { follow: 'gull', offset: [6, 3, 14], look: [0, 0, 6], time: 12, clock: 4000, center: ll(37.81, -122.41) },
-  departures: { follow: 'departure', offset: [70, 14, -40], look: [0, 3, 30], time: 11, clock: 3900, center: ll(37.615, -122.375) },
+  departures: { follow: 'departure', seek: 'departure', offset: [70, 14, -40], look: [0, 3, 30], time: 11, clock: 3900, center: ll(37.615, -122.375) },
   sail: { follow: 'sail', offset: [22, 6, 30], look: [0, 4, 10], time: 13.5, clock: 4000, center: ll(37.81, -122.45) },
   models: { models: true, time: 14, center: ll(37.625, -122.335) },
 };
@@ -164,12 +165,59 @@ function pickTarget(kind) {
   if (kind === 'departure') {
     // a departure lined up or rolling (fall back to any SFO departure)
     const s = amb.traffic.slots.filter((s) => s.active && s.kind !== 'arr');
-    return s.find((x) => x.local > x.tpl.marks.lineup - 5 && x.local < x.tpl.marks.liftoff + 10) ?? s[0] ?? null;
+    return s.find((x) => x.kind === 'dep' && x.local > x.tpl.marks.lineup - 5 && x.local < x.tpl.marks.liftoff + 10) ?? s.find((x) => x.local > x.tpl.marks.lineup - 5 && x.local < x.tpl.marks.liftoff + 10) ?? s[0] ?? null;
   }
   const list = amb.boatsSystem?.traffic.boats ?? [];
   const o = {};
   const minV = kind === 'sail' ? 1 : 3;
-  return list.filter((b) => b.kind === kind).find((b) => (amb.boatsSystem.traffic.sample(b, amb.clock, o), o.alpha > 0.9 && Math.abs(o.speed) > minV)) ?? null;
+  const ok = list.filter((b) => b.kind === kind && (amb.boatsSystem.traffic.sample(b, amb.clock, o), o.alpha > 0.9 && Math.abs(o.speed) > minV));
+  if (preset.near) {
+    // the one closest to the preset's point of interest
+    const d = (b) => (amb.boatsSystem.traffic.sample(b, amb.clock, o), Math.hypot(o.x - preset.near.x, o.z - preset.near.z));
+    ok.sort((a, b) => d(a) - d(b));
+  }
+  return ok[0] ?? null;
+}
+
+/**
+ * First ambient clock ≥ `from` showing the preset's subject:
+ *   'departure' — an SFO departure lined up on its runway, a few seconds before its roll;
+ *   'ship'      — a container ship just past the Bay Bridge west span.
+ */
+async function seekClock(kind, from) {
+  const amb = ctx.ambient;
+  if (kind === 'departure') {
+    const { createAirTraffic } = await import('../src/ambient/airTraffic.js');
+    const { SEED, activityAt } = await import('../src/ambient/index.js');
+    const tr = createAirTraffic({ runways: amb.traffic.runways, seed: SEED });
+    tr.setActivity(activityAt(time));
+    for (let T = from; T < from + 7200; T += 1) {
+      tr.update(T);
+      const s = tr.slots.find((x) => x.active && x.kind === 'dep' && x.local > x.tpl.marks.lineup + 3 && x.local < x.tpl.marks.roll - 6);
+      if (s) return T;
+    }
+  } else if (kind === 'ship') {
+    const tr = amb.boatsSystem?.traffic;
+    const lane = ctx.landmarks?.bridgePaths?.bayBridgeWest?.lanes?.[0];
+    const mid = lane?.length ? lane[lane.length >> 1] : latLonToLocal(37.7985, -122.3779);
+    const o = {};
+    for (const b of tr?.boats ?? []) {
+      if (b.kind !== 'ship') continue;
+      let best = Infinity;
+      let bestT = -1;
+      for (let T = from; T < from + 14400; T += 5) {
+        tr.sample(b, T, o);
+        const d = Math.hypot(o.x - mid.x, o.z - mid.z);
+        if (o.alpha > 0.99 && d < best) {
+          best = d;
+          bestT = T;
+        }
+      }
+      // ~70 s past the span: the camera (ahead of the bow, looking back) has the bridge behind the hull
+      if (best < 400) return bestT + 70;
+    }
+  }
+  return from;
 }
 
 const _v = new THREE.Vector3();
@@ -227,7 +275,13 @@ async function main() {
   await tryInit('landmarks', '../src/world/landmarks/index.js');
   log('ambient…');
   const amb = await tryInit('ambient', '../src/ambient/index.js');
-  if (params.has('clock') || preset.clock) ctx.ambient?.setClock(Number(params.get('clock') ?? preset.clock));
+  if (params.has('clock') || preset.clock) {
+    let clock = Number(params.get('clock') ?? preset.clock);
+    // presets whose subject is a specific moment seek it from their nominal clock (robust to
+    // schedule / route re-planning); an explicit &clock= is used as is
+    if (!params.has('clock') && preset.seek && ctx.ambient) clock = await seekClock(preset.seek, clock);
+    ctx.ambient?.setClock(clock);
+  }
   // time-sliced builders (landmark visuals, road network, city tiles): finish them now so
   // manual-mode captures are complete
   log('warming up builders…');

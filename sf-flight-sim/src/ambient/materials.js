@@ -288,5 +288,7 @@ export function lightScale(ctx) {
 export function applyLightScale(uniform, ctx) {
   const cam = ctx.camera;
   const h = ctx.renderer.domElement.height || 540;
-  uniform.value = h / (2 * Math.tan((cam.fov * Math.PI) / 360));
+  const v = h / (2 * Math.tan((cam.fov * Math.PI) / 360));
+  // write only on change: `value` is a tagged field, every store of a new double boxes it
+  if (uniform.value !== v) uniform.value = v;
 }

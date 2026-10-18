@@ -372,6 +372,91 @@ export function sampleField(field, g, x, z, out = { top: -100, density: 0 }) {
   return out;
 }
 
+// float32 -> float16 bits, table-driven exactly like THREE.DataUtils.toHalfFloat (truncating), in
+// pure JS so the worker can pack the GPU texture data without importing three.js.
+const _f32 = new Float32Array(1);
+const _u32 = new Uint32Array(_f32.buffer);
+const _base = new Uint32Array(512);
+const _shift = new Uint32Array(512);
+for (let i = 0; i < 256; i++) {
+  const e = i - 127;
+  let b;
+  let sh;
+  if (e < -27) [b, sh] = [0x0000, 24];
+  else if (e < -14) [b, sh] = [0x0400 >> (-e - 14), -e - 1];
+  else if (e <= 15) [b, sh] = [(e + 15) << 10, 13];
+  else if (e < 128) [b, sh] = [0x7c00, 24];
+  else [b, sh] = [0x7c00, 13];
+  _base[i] = b;
+  _base[i | 0x100] = b | 0x8000;
+  _shift[i] = sh;
+  _shift[i | 0x100] = sh;
+}
+/** IEEE half-float bits of v (identical to THREE.DataUtils.toHalfFloat, without the range warning). */
+export function toHalf(v) {
+  _f32[0] = Math.min(65504, Math.max(-65504, v));
+  const f = _u32[0];
+  const e = (f >> 23) & 0x1ff;
+  return _base[e] + ((f & 0x007fffff) >> _shift[e]);
+}
+
+/**
+ * Coarse seabed texture data for the water, RGBA half floats on the fog grid: R = height (m),
+ * G = open-ocean weight (blurred ~1.5 km so it fades through the Golden Gate), B = distance to the
+ * nearest land cell (m: the surf zone needs the SHORE, not just shallow water — the Bay's mudflats
+ * are 1–4 m deep kilometres from any beach), A = 1.
+ * @returns {Uint16Array} n*n*4
+ */
+export function buildSeabedData(g) {
+  const { n, height } = g;
+  const N = n * n;
+  const ocean = openOceanMask(g);
+  const dl = g._distLand;
+  const o = new Float32Array(N);
+  for (let k = 0; k < N; k++) o[k] = ocean[k];
+  const tmp = new Float32Array(N);
+  const R = 5;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let j = 0; j < n; j++) {
+      let acc = 0;
+      for (let i = -R; i <= R; i++) acc += o[j * n + Math.min(n - 1, Math.max(0, i))];
+      for (let i = 0; i < n; i++) {
+        tmp[j * n + i] = acc / (2 * R + 1);
+        acc += o[j * n + Math.min(n - 1, i + R + 1)] - o[j * n + Math.max(0, i - R)];
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      let acc = 0;
+      for (let j = -R; j <= R; j++) acc += tmp[Math.min(n - 1, Math.max(0, j)) * n + i];
+      for (let j = 0; j < n; j++) {
+        o[j * n + i] = acc / (2 * R + 1);
+        acc += tmp[Math.min(n - 1, j + R + 1) * n + i] - tmp[Math.max(0, j - R) * n + i];
+      }
+    }
+  }
+  const data = new Uint16Array(N * 4);
+  const one = toHalf(1);
+  for (let k = 0; k < N; k++) {
+    data[4 * k] = toHalf(Math.max(-500, Math.min(2000, height[k])));
+    data[4 * k + 1] = toHalf(Math.min(1, o[k] * 1.4));
+    data[4 * k + 2] = toHalf(Math.min(60000, dl[k]));
+    data[4 * k + 3] = one;
+  }
+  return data;
+}
+
+/**
+ * Packs a field as interleaved half floats (top, density) — one RG half of the fog texture.
+ * @returns {Uint16Array} length 2N
+ */
+export function packField(top, density, out = new Uint16Array(top.length * 2)) {
+  for (let k = 0; k < top.length; k++) {
+    out[2 * k] = toHalf(top[k]);
+    out[2 * k + 1] = toHalf(density[k]);
+  }
+  return out;
+}
+
 /** Half-height (m) of the fog-top ramp — keep in sync with fogShader.js TOP_RAMP. */
 export const FIELD_TOP_RAMP = 14;
 

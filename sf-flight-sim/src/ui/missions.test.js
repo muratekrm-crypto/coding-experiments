@@ -24,6 +24,8 @@ import { GG_REF } from '../world/landmarks/refData.js';
 import { loadLandcover } from '../data/landcover.js';
 import { loadBuildings } from '../data/buildings.js';
 import { dirFromHeading } from '../core/geo.js';
+import { EventBus } from '../core/bus.js';
+import { createMissionRunner } from './mission-runner.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../public/data');
 
@@ -281,5 +283,59 @@ describe('mission courses on real data', () => {
     const gpH = rw.elevation + rw.ils.tchM + dist * Math.tan((rw.ils.glideslopeDeg * Math.PI) / 180);
     expect(Math.abs(c.spawn.alt - gpH)).toBeLessThan(10);
     expect(Math.abs(((c.spawn.heading - rw.headingTrue + 540) % 360) - 180)).toBeLessThan(1);
+  });
+});
+
+describe('mission runner events', () => {
+  // a fake ui/ctx: no scene (no 3D rings), a respawn that just moves the state
+  function harness() {
+    const events = [];
+    const bus = new EventBus();
+    for (const type of ['mission:start', 'mission:complete', 'mission:fail', 'mission:abort']) bus.on(type, (e) => events.push([type, e]));
+    const state = { position: { x: 0, y: 300, z: 0 }, onGround: false, crashed: false, verticalSpeed: 0, ias: 70 };
+    const ctx = { bus, settings: { aircraftId: 'b737' }, aircraft: { id: 'b737', config: AIRCRAFT.b737, sim: {}, state } };
+    const ui = {
+      ctx,
+      t: (k) => k,
+      loc: (v) => (typeof v === 'object' ? v.en : v),
+      lang: () => 'en',
+      toast() {},
+      showResults() {},
+      refData: null,
+      findRunway: (id, ap) => getRunway(id, ap),
+      respawnAt(sp) {
+        state.position.x = sp.x;
+        state.position.y = sp.alt ?? sp.y ?? 300;
+        state.position.z = sp.z;
+      },
+    };
+    return { runner: createMissionRunner(ui), events, state };
+  }
+
+  it('a timeout or flying away is a mission:fail {id, reason}, never a mission:complete', () => {
+    const { runner, events, state } = harness();
+    expect(runner.start('landing-28l')).toBe(true);
+    for (let i = 0; i < 700 && runner.active; i++) runner.update(1);
+    const types = events.map(([t]) => t);
+    expect(types).toContain('mission:fail');
+    expect(types).not.toContain('mission:complete');
+    const fail = events.find(([t]) => t === 'mission:fail')[1];
+    expect(fail.id).toBe('landing-28l');
+    expect(fail.reason).toBe('results.timeout');
+    // flying 25 NM (east) away from the airport
+    events.length = 0;
+    runner.start('landing-28l');
+    runner.update(0.1);
+    state.position.x += 25 * 1852;
+    runner.update(0.1);
+    expect(events.filter(([t]) => t === 'mission:fail').map(([, e]) => e.reason)).toEqual(['results.tooFar']);
+  });
+
+  it('a crash during a mission is a mission:fail with reason "crash"', () => {
+    const { runner, events } = harness();
+    runner.start('landing-28l');
+    runner.onCrash();
+    expect(events.at(-1)).toEqual(['mission:fail', { id: 'landing-28l', reason: 'crash' }]);
+    expect(runner.lastFailed).toBe('landing-28l');
   });
 });

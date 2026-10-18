@@ -437,7 +437,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       crossBlocked[key] = false;
     }
     if (!pl) return;
-    const gs = Math.hypot(pl.vx, pl.vz);
+    const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz); // (Math.hypot is a non-inlined builtin: boxed args)
     let bestFinal = null;
     let bestLat = Infinity;
     let bestDist = 0;
@@ -515,7 +515,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const stop = holdLimit(s);
     const rad = TRAFFIC_RADIUS[s.type] + (pl.radius ?? 20) + GUARD_MARGIN;
     const r2 = rad * rad;
-    const gs = Math.hypot(pl.vx, pl.vz);
+    const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     let ux = 0;
     let uz = 0;
     if (gs > 0.5) {
@@ -563,7 +563,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   function guard() {
     const pl = player;
     if (!pl) return;
-    const vp = Math.hypot(pl.vx, pl.vz) + 2 * Math.abs(pl.acc ?? 0) * 20;
+    const vp = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz) + 2 * Math.abs(pl.acc ?? 0) * 20;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active || s.retiring) continue;
@@ -664,7 +664,11 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
         continue;
       }
       const fadeIn = s.kind === 'arr' ? 6 : 3;
-      let alpha = Math.min(1, Math.max(0, local / fadeIn), Math.max(0, (s.tpl.duration - local) / 5));
+      let alpha = local / fadeIn;
+      const fadeOut = (s.tpl.duration - local) / 5;
+      if (fadeOut < alpha) alpha = fadeOut;
+      if (alpha > 1) alpha = 1;
+      else if (alpha < 0) alpha = 0;
       if (s.retiring) {
         const r = 1 - (T - s.retireAt) / RETIRE_FADE;
         if (r <= 0) {

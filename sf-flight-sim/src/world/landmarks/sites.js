@@ -385,8 +385,16 @@ function* buildAlcatraz(kit) {
 
 // ---------------------------------------------------------------------------------------------
 // Oracle Park
+//
+// Layout from Overture: the ballpark footprint (building) and the playing field (land_use
+// class=pitch) fix the diamond: home plate ≈ 14 m inside the pitch's backstop apex, centre field
+// towards ≈ 88° (east). Stands are generated along rays from the field centre between the field
+// edge and the footprint: a three-level grandstand (field / club / view level) wrapping home plate
+// and both baselines, low bleachers in left/centre field, the 25 ft brick arcade wall along
+// McCovey Cove in right field, brick facades with arcades outside, the clock tower at Willie
+// Mays Plaza, the scoreboard, light towers and the Coca-Cola bottle + glove beyond left field.
 
-/** Ray (from c, direction a) to polygon distance (first hit), or null. */
+/** Ray (from c, direction a) to polygon distance (farthest hit), or null. */
 function rayPoly(c, a, poly) {
   const dx = Math.cos(a), dz = Math.sin(a);
   let best = null;
@@ -402,85 +410,287 @@ function rayPoly(c, a, poly) {
   return best;
 }
 
+const ORACLE_CF_HEADING = 88; // deg true, home plate → centre field (bisector of the pitch's foul sides)
+const smoothstep = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Stand profiles: height (m above ground) and "seats?" at distance r (m) behind the field edge,
+ * for the available depth D. G = three-level grandstand, B = outfield bleachers + concourse,
+ * W = right-field arcade wall along the cove.
+ */
+function oracleProfile(r, D, wG, wB, wW) {
+  // grandstand: lower bowl 0–40 m (2 → 14 m), concourse, club level, view level (26 → 41 m)
+  const k = D < 96 ? D / 96 : 1;
+  const q = r / k;
+  let hG, sG;
+  if (q < 40) [hG, sG] = [2.2 + (11.8 * q) / 40, true];
+  else if (q < 47) [hG, sG] = [14, false];
+  else if (q < 59) [hG, sG] = [17 + (6 * (q - 47)) / 12, true];
+  else if (q < 63) [hG, sG] = [23.5, false];
+  else if (q < 93) [hG, sG] = [26 + (15 * (q - 63)) / 30, true];
+  else [hG, sG] = [42.5, false];
+  const hB = r < 30 ? 2.4 + (7.6 * r) / 30 : r < 34 ? 10.5 : 1.2;
+  const sB = r < 30;
+  const hW = r < 7 ? 7.6 : 1.2;
+  const h = wG * hG + wB * hB + wW * hW;
+  const seat = wG * (sG ? 1 : 0) + wB * (sB ? 1 : 0) > 0.5;
+  return [h, seat];
+}
+
+/** Pure layout shared by the visuals and the collision: field centre, rays, weights, depths. */
+export function oracleLayout(site = S.oracle) {
+  const fp = rel(site.footprint, site);
+  const pitch = site.pitch ? rel(site.pitch, site) : null;
+  const cfA = ORACLE_CF_HEADING * deg;
+  const cf = [Math.sin(cfA), -Math.cos(cfA)];
+  // backstop apex = the pitch vertex furthest towards home; home plate 14 m in front of it
+  let apex = pitch ? pitch[0] : [-33, 11];
+  if (pitch) for (const p of pitch) if (p[0] * cf[0] + p[1] * cf[1] < apex[0] * cf[0] + apex[1] * cf[1]) apex = p;
+  const home = [apex[0] + cf[0] * 14, apex[1] + cf[1] * 14];
+  const fc = [home[0] + cf[0] * 58, home[1] + cf[1] * 58]; // ray origin (≈ the outfield's centre)
+  const backA = Math.atan2(-cf[1], -cf[0]); // direction fc → home (screen angle in x/z)
+  const N = 64;
+  const rays = [];
+  for (let k = 0; k < N; k++) {
+    const a = backA + (k / N) * Math.PI * 2;
+    // signed angle from "behind home" (+ = towards the third-base / left-field side = north)
+    let d = (k / N) * 360;
+    if (d > 180) d -= 360;
+    const ro = rayPoly(fc, a, fp) ?? 90;
+    let ri = pitch ? rayPoly(fc, a, pitch) ?? 60 : 60;
+    ri = Math.min(ri, ro - 6);
+    const ad = Math.abs(d);
+    const wG = 1 - smoothstep(62, 100, ad);
+    // beyond the foul poles: bleachers on the left-field side, the arcade wall along the cove (right)
+    const wW = d < 0 ? (1 - wG) * (1 - smoothstep(150, 172, ad)) : 0;
+    const wB = 1 - wG - wW;
+    rays.push({ a, d, ri, ro, D: ro - ri, wG, wB, wW, dir: [Math.cos(a), Math.sin(a)] });
+  }
+  return { fp, pitch, cf, cfA, home, fc, rays, N };
+}
+
+/** Orients quad a-b-c-d so that its normal points along n (frame-local). */
+function quadToward(m, a, b, c, d, n) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+  const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+  if (cx * n[0] + cy * n[1] + cz * n[2] >= 0) m.quad(a, b, c, d);
+  else m.quad(a, d, c, b);
+}
+
 function* buildOracle(kit) {
   const site = S.oracle;
   const g = kit.ground(site.x, site.z, Math.max(site.ground, 2));
   const m = localMesher();
+  const near = localMesher();
   const lights = new LightSet();
-  const fp = rel(site.footprint, site);
-  // home plate: westmost footprint corner, 28 m inside; centre field towards ~ +x (east)
-  let home = fp[0];
-  for (const p of fp) if (p[0] - p[1] * 0.25 < home[0] - home[1] * 0.25) home = p;
-  const cfDir = 98 * deg; // heading of centre field (deg true)
-  const cf = [Math.sin(cfDir), -Math.cos(cfDir)];
-  const hp = [home[0] + cf[0] * 30, home[1] + cf[1] * 30];
-  const fc = [hp[0] + cf[0] * 55, hp[1] + cf[1] * 55]; // field centre (stands are built around it)
-  const fieldR = (ang) => {
-    // fan: 0 at the foul lines' outside, out to the fence; behind home a short apron
-    const rel = Math.atan2(Math.sin(ang - Math.atan2(cf[1], cf[0])), Math.cos(ang - Math.atan2(cf[1], cf[0])));
-    const a = Math.abs(rel);
-    return a < (50 * Math.PI) / 180 ? 64 - 8 * (a / 0.87) : a < (110 * Math.PI) / 180 ? 56 - 16 * ((a - 0.87) / 1.05) : 36;
-  };
-  const N = 48;
-  const inner = [], outer = [], hgt = [];
+  const L = oracleLayout(site);
+  const { rays, N, fc, home, cf } = L;
+  const P = (ray, r, y) => [fc[0] + ray.dir[0] * (ray.ri + r), g + y, fc[1] + ray.dir[1] * (ray.ri + r)];
+  const SEAT = 0x2b4a3c, CONC = 0xa8a499, BRICK = 0x8a4b36, STEEL = 0x2f3d38;
+  const STEP = 3.2;
+  // ---- stands: stepped rows between consecutive rays -----------------------------------------
   for (let k = 0; k < N; k++) {
-    const a = (k / N) * Math.PI * 2;
-    const ro = rayPoly(fc, a, fp) ?? 80;
-    const ri = Math.min(fieldR(a), ro - 8);
-    inner.push([fc[0] + Math.cos(a) * ri, fc[1] + Math.sin(a) * ri]);
-    outer.push([fc[0] + Math.cos(a) * ro, fc[1] + Math.sin(a) * ro]);
-    const rel = Math.abs(Math.atan2(Math.sin(a - Math.atan2(cf[1], cf[0])), Math.cos(a - Math.atan2(cf[1], cf[0]))));
-    hgt.push(rel < 0.9 ? 9 : rel < 1.4 ? 9 + (rel - 0.9) * 36 : 27);
+    const A = rays[k], B = rays[(k + 1) % N];
+    const D = Math.min(A.D, B.D);
+    const n = Math.max(2, Math.ceil(D / STEP));
+    let prevA = oracleProfile(0, A.D, A.wG, A.wB, A.wW)[0], prevB = oracleProfile(0, B.D, B.wG, B.wB, B.wW)[0];
+    // field wall face (padded green wall; brick in right field)
+    m.paint(A.wW > 0.5 ? BRICK : 0x23392f, 0.85, 0, 0.4).glow(0.02, 0.03, 0.02);
+    quadToward(m, P(A, 0, 0.5), P(B, 0, 0.5), P(B, 0, prevB), P(A, 0, prevA), [-A.dir[0], 0, -A.dir[1]]);
+    for (let j = 0; j < n; j++) {
+      const ra0 = (A.D * j) / n, ra1 = (A.D * (j + 1)) / n;
+      const rb0 = (B.D * j) / n, rb1 = (B.D * (j + 1)) / n;
+      const [ha, seat] = oracleProfile((ra0 + ra1) / 2, A.D, A.wG, A.wB, A.wW);
+      const [hb] = oracleProfile((rb0 + rb1) / 2, B.D, B.wG, B.wB, B.wW);
+      // riser (front face of this row) when the row steps up (or down)
+      if (Math.abs(ha - prevA) > 0.05 || Math.abs(hb - prevB) > 0.05) {
+        m.paint(CONC, 0.9, 0, 0.6).glow(0.03, 0.028, 0.024);
+        const up = ha + hb > prevA + prevB;
+        quadToward(m, P(A, ra0, prevA), P(B, rb0, prevB), P(B, rb0, hb), P(A, ra0, ha), up ? [-A.dir[0], 0, -A.dir[1]] : [A.dir[0], 0, A.dir[1]]);
+      }
+      // tread (seats: dark green, rows of lighter backs; concourses: concrete)
+      if (seat) m.paint(j % 2 ? SEAT : 0x335646, 0.8, 0.05, 0.35).glow(0.02, 0.03, 0.025);
+      else m.paint(CONC, 0.9, 0, 0.6).glow(0.04, 0.036, 0.03);
+      quadToward(m, P(A, ra0, ha), P(B, rb0, hb), P(B, rb1, hb), P(A, ra1, ha), [0, 1, 0]);
+      prevA = ha;
+      prevB = hb;
+    }
+    // outer facade: brick with a row of arcade openings (dark recesses) — King St / 3rd St / Cove
+    const yTop = Math.min(prevA, prevB);
+    const oa = P(A, A.D, 0), ob = P(B, B.D, 0);
+    const out = [A.dir[0] + B.dir[0], 0, A.dir[1] + B.dir[1]];
+    m.paint(BRICK, 0.9, 0, 0.55).glow(0.05, 0.03, 0.02);
+    quadToward(m, [oa[0], g - 1, oa[2]], [ob[0], g - 1, ob[2]], [ob[0], g + prevB, ob[2]], [oa[0], g + prevA, oa[2]], out);
+    if (yTop > 8) {
+      // arched openings: two per bay on the ground storey, a gallery band higher up
+      const ol = Math.hypot(out[0], out[2]) || 1;
+      const ox = (out[0] / ol) * 0.12, oz = (out[2] / ol) * 0.12;
+      near.paint(0x2a2622, 0.95, 0, 0.3).glow(0.35, 0.24, 0.12);
+      for (const [f0, f1] of [[0.12, 0.42], [0.58, 0.88]]) {
+        const x0 = oa[0] + (ob[0] - oa[0]) * f0 + ox, z0 = oa[2] + (ob[2] - oa[2]) * f0 + oz;
+        const x1 = oa[0] + (ob[0] - oa[0]) * f1 + ox, z1 = oa[2] + (ob[2] - oa[2]) * f1 + oz;
+        quadToward(near, [x0, g + 0.3, z0], [x1, g + 0.3, z1], [x1, g + 5.6, z1], [x0, g + 5.6, z0], out);
+        if (yTop > 20) quadToward(near, [x0, g + 9, z0], [x1, g + 9, z1], [x1, g + 12.5, z1], [x0, g + 12.5, z0], out);
+      }
+    }
+    if (k % 16 === 15) yield;
   }
-  // outer brick wall
-  m.paint(0x8e4f3b, 0.9, 0, 0.6).glow(0.05, 0.03, 0.02, 0.15);
-  for (let k = 0; k < N; k++) {
-    const j = (k + 1) % N;
-    const a = outer[k], b = outer[j];
-    m.quad([a[0], g - 1, a[1]], [a[0], g + hgt[k], a[1]], [b[0], g + hgt[j], b[1]], [b[0], g - 1, b[1]]);
+  // ---- field: warning track, grass, infield dirt, base paths, mound ---------------------------
+  const track = [], grass = [];
+  for (const r of rays) {
+    track.push([fc[0] + r.dir[0] * r.ri, fc[1] + r.dir[1] * r.ri]);
+    const gi = r.ri - (Math.abs(r.d) < 40 ? 0 : 4.6);
+    grass.push([fc[0] + r.dir[0] * gi, fc[1] + r.dir[1] * gi]);
   }
-  // seating bowl (dark green-blue seats) from the wall top down to the field
-  m.paint(0x2e4d3f, 0.8, 0.05, 0.4).glow(0.03, 0.04, 0.03);
-  for (let k = 0; k < N; k++) {
-    const j = (k + 1) % N;
-    const ia = inner[k], ib = inner[j], oa = outer[k], ob = outer[j];
-    m.quad([ia[0], g + 2.5, ia[1]], [ib[0], g + 2.5, ib[1]], [ob[0], g + hgt[j], ob[1]], [oa[0], g + hgt[k], oa[1]]);
+  m.paint(0x9b6b47, 0.95, 0, 0.1).glow(0.05, 0.035, 0.02);
+  m.capEar(track, g + 0.55, true);
+  m.paint(0x3f7d36, 0.95, 0, 0.1).glow(0.06, 0.14, 0.05);
+  m.capEar(grass, g + 0.6, true);
+  // mowing stripes in the outfield (light/dark bands across the centre-field line)
+  m.paint(0x4c8c3f, 0.95, 0, 0.1).glow(0.065, 0.15, 0.055);
+  const cfx = cf[0], cfz = cf[1], rx = -cfz, rz = cfx; // along CF / to the right (towards first base)
+  for (let b = 48; b < 125; b += 12) {
+    const quadXZ = [[b, -52], [b + 6, -52], [b + 6, 52], [b, 52]].map(([u, v]) => [home[0] + cfx * u + rx * v, home[1] + cfz * u + rz * v]);
+    // clip roughly to the fair-territory fan: keep stripes inside 45° of the CF line
+    const ok = quadXZ.every(([x, z]) => {
+      const u = (x - home[0]) * cfx + (z - home[1]) * cfz, v = (x - home[0]) * rx + (z - home[1]) * rz;
+      return Math.abs(v) < u * 0.95;
+    });
+    if (ok) m.capEar(quadXZ, g + 0.63, true);
   }
-  // field: grass + infield dirt + basepaths
-  m.paint(0x3f7a35, 0.95, 0, 0.1).glow(0.05, 0.12, 0.04);
-  m.capEar(inner, g + 0.6, true);
-  m.paint(0xa66f45, 0.95, 0, 0.1).glow(0.04, 0.03, 0.02);
-  const ang0 = Math.atan2(cf[1], cf[0]);
-  const P = (r, da) => [hp[0] + Math.cos(ang0 + da) * r, hp[1] + Math.sin(ang0 + da) * r];
-  const infield = [P(-5, 0), P(30, -Math.PI / 4 - 0.1), P(42, 0), P(30, Math.PI / 4 + 0.1)];
-  m.capEar(infield, g + 0.65, true);
-  m.paint(0x3f7a35, 0.95, 0, 0.1).glow(0.05, 0.12, 0.04);
-  const grassIn = [P(8, 0), P(24, -Math.PI / 4), P(33, 0), P(24, Math.PI / 4)];
-  m.capEar(grassIn, g + 0.7, true);
+  const H = (u, v, y) => [home[0] + cfx * u + rx * v, g + y, home[1] + cfz * u + rz * v];
+  const fan = (u, v) => [home[0] + cfx * u + rx * v, home[1] + cfz * u + rz * v];
+  // infield dirt: the arc 29 m (95 ft) from the mound, closed along the foul lines
+  const dirt = [fan(-3.2, 0)];
+  const mound = 18.4;
+  for (let i = 0; i <= 16; i++) {
+    const t = -Math.PI / 4 - 0.12 + ((Math.PI / 2 + 0.24) * i) / 16;
+    dirt.push(fan(mound + Math.cos(t) * 29 * 1.0, Math.sin(t) * 29));
+  }
+  m.paint(0xa8714a, 0.95, 0, 0.1).glow(0.05, 0.035, 0.02);
+  m.capEar(dirt, g + 0.66, true);
+  // infield grass inside the base paths (bases 27.43 m apart)
+  const b = 27.43 / Math.SQRT2;
+  m.paint(0x3f7d36, 0.95, 0, 0.1).glow(0.06, 0.14, 0.05);
+  m.capEar([fan(2.3, 0), fan(b, -b + 1.6), fan(2 * b - 2.2, 0), fan(b, b - 1.6)], g + 0.7, true);
+  // mound, home plate circle, bases
+  m.paint(0xa8714a, 0.95, 0, 0.1).glow(0.05, 0.035, 0.02);
+  m.lathe([[2.7, g + 0.7], [2.7, g + 0.75], [0.8, g + 0.98], [0.01, g + 0.98]], 12, ...fan(mound, 0));
+  m.lathe([[3.9, g + 0.69], [3.9, g + 0.72], [0.01, g + 0.72]], 12, ...fan(0, 0));
+  near.paint(0xf2f0ea, 0.6, 0, 0).glow(0.3, 0.3, 0.3);
+  for (const [u, v] of [[b, -b], [2 * b, 0], [b, b], [0, 0]]) near.boxC(...H(u, v, 0.8), 0.45, 0.12, 0.45);
+  // foul lines + poles
+  for (const sd of [-1, 1]) {
+    const len = 100;
+    const a0 = fan(0, 0), a1 = fan(len / Math.SQRT2, (sd * len) / Math.SQRT2);
+    const nx = (-(a1[1] - a0[1]) / len) * 0.06, nz = ((a1[0] - a0[0]) / len) * 0.06;
+    near.capEar([[a0[0] - nx, a0[1] - nz], [a1[0] - nx, a1[1] - nz], [a1[0] + nx, a1[1] + nz], [a0[0] + nx, a0[1] + nz]], g + 0.73, true);
+    // foul pole where the line meets the wall
+    const ang = Math.atan2(a1[1] - fc[1], a1[0] - fc[0]);
+    let best = rays[0];
+    for (const r of rays) if (Math.abs(Math.atan2(Math.sin(r.a - ang), Math.cos(r.a - ang))) < Math.abs(Math.atan2(Math.sin(best.a - ang), Math.cos(best.a - ang)))) best = r;
+    const pole = P(best, 0.6, 0);
+    m.paint(0xe2c23a, 0.5, 0.3, 0.2).glow(0.2, 0.16, 0.02).thin(0.15);
+    m.beam([pole[0], g, pole[2]], [pole[0], g + 26, pole[2]], 0.5, 0.5);
+    m.thin(0);
+  }
   yield;
-  // light towers on the grandstand rim + the Coca-Cola bottle and glove beyond left field
-  m.paint(0x3a4a50, 0.6, 0.5, 0.4).glow(0, 0, 0).thin(0.4);
-  for (const da of [-1.55, -1.95, -2.35, 2.35, 1.95, 1.55]) {
-    const a = ang0 + Math.PI + (da > 0 ? Math.PI - da : -Math.PI - da);
-    const ro = rayPoly(fc, a, fp) ?? 80;
-    const p = [fc[0] + Math.cos(a) * (ro - 4), fc[1] + Math.sin(a) * (ro - 4)];
-    m.beam([p[0], g + 20, p[1]], [p[0], g + 52, p[1]], 1.2, 1.2);
+  // ---- light towers on the grandstand roofline + the outfield ------------------------------
+  for (const dTarget of [-72, -30, 30, 72, 128]) {
+    const r = rays.reduce((bst, x) => (Math.abs(x.d - dTarget) < Math.abs(bst.d - dTarget) ? x : bst), rays[0]);
+    const [hTop] = oracleProfile(r.D - 1, r.D, r.wG, r.wB, r.wW);
+    const p = P(r, r.D - 3, 0);
+    const y0 = g + Math.max(hTop, 8);
+    m.paint(STEEL, 0.6, 0.5, 0.4).glow(0, 0, 0).thin(0.4);
+    m.beam([p[0], y0 - 2, p[2]], [p[0], y0 + 22, p[2]], 1.4, 1.4);
     m.thin(0).paint(0xe8e8e0, 0.5, 0.2, 0.2).glow(1.4, 1.4, 1.3);
-    m.boxC(p[0], g + 54, p[1], 9, 4, 1.2);
-    lights.add(site.x + p[0], g + 54, site.z + p[1], LIGHT_COLORS.white, 4.0, LIGHT.STEADY);
-    m.paint(0x3a4a50, 0.6, 0.5, 0.4).glow(0, 0, 0).thin(0.4);
+    // the lamp bank faces the field
+    const tx = -r.dir[0], tz = -r.dir[1];
+    const sx = -tz * 5, sz = tx * 5;
+    quadToward(m, [p[0] - sx, y0 + 21, p[2] - sz], [p[0] + sx, y0 + 21, p[2] + sz], [p[0] + sx, y0 + 26, p[2] + sz], [p[0] - sx, y0 + 26, p[2] - sz], [tx, 0.3, tz]);
+    quadToward(m, [p[0] - sx, y0 + 21, p[2] - sz], [p[0] + sx, y0 + 21, p[2] + sz], [p[0] + sx, y0 + 26, p[2] + sz], [p[0] - sx, y0 + 26, p[2] - sz], [-tx, 0, -tz]);
+    lights.add(site.x + p[0] + tx * 0.6, y0 + 23.5, site.z + p[2] + tz * 0.6, LIGHT_COLORS.white, 4.0, LIGHT.STEADY);
   }
-  m.thin(0);
+  // ---- scoreboard (right-centre field, on the bleachers' back) -----------------------------
   {
-    const lf = ang0 - 0.62;
-    const ro = rayPoly(fc, lf, fp) ?? 80;
-    const p = [fc[0] + Math.cos(lf) * (ro - 14), fc[1] + Math.sin(lf) * (ro - 14)];
-    m.paint(0x7a2a1c, 0.25, 0.1, 0.1).glow(0.4, 0.05, 0.03);
-    m.lathe([[3.2, g + 8], [3.4, g + 14], [2.4, g + 20], [1.3, g + 25], [1.3, g + 28], [1.45, g + 28.6]], 12, p[0], p[1]);
-    m.paint(0x8c5a2b, 0.8, 0, 0.3).glow(0.05, 0.03, 0.01);
-    m.lathe([[0.2, g + 8], [4.6, g + 10], [5.2, g + 14], [3.6, g + 18], [0.2, g + 19]], 10, p[0] + cf[1] * 14, p[1] - cf[0] * 14);
+    const r = rays.reduce((bst, x) => (Math.abs(x.d + 152) < Math.abs(bst.d + 152) ? x : bst), rays[0]);
+    const p = P(r, Math.min(r.D - 4, 22), 0);
+    const tx = -r.dir[0], tz = -r.dir[1];
+    const sx = -tz * 15, sz = tx * 15;
+    m.paint(STEEL, 0.7, 0.3, 0.4).glow(0, 0, 0);
+    for (const s of [-0.8, 0.8]) m.beam([p[0] + sx * s, g, p[2] + sz * s], [p[0] + sx * s, g + 14, p[2] + sz * s], 1.2, 1.2);
+    m.paint(0x1d2226, 0.4, 0.3, 0.2).glow(0, 0, 0);
+    m.hexa([
+      [p[0] - sx - tx, g + 13, p[2] - sz - tz], [p[0] + sx - tx, g + 13, p[2] + sz - tz], [p[0] + sx - tx, g + 29, p[2] + sz - tz], [p[0] - sx - tx, g + 29, p[2] - sz - tz],
+      [p[0] - sx + tx, g + 13, p[2] - sz + tz], [p[0] + sx + tx, g + 13, p[2] + sz + tz], [p[0] + sx + tx, g + 29, p[2] + sz + tz], [p[0] - sx + tx, g + 29, p[2] - sz + tz],
+    ]);
+    // the LED screen (bright day and night)
+    m.paint(0x2c4f70, 0.2, 0.1, 0).glow(0.9, 1.0, 1.15);
+    const e = 1.08;
+    quadToward(m, [p[0] - sx * 0.92 + tx * e, g + 14, p[2] - sz * 0.92 + tz * e], [p[0] + sx * 0.92 + tx * e, g + 14, p[2] + sz * 0.92 + tz * e], [p[0] + sx * 0.92 + tx * e, g + 27.8, p[2] + sz * 0.92 + tz * e], [p[0] - sx * 0.92 + tx * e, g + 27.8, p[2] - sz * 0.92 + tz * e], [tx, 0, tz]);
   }
-  return { base: m, lights, origin: [site.x, 0, site.z] };
+  // ---- clock tower at Willie Mays Plaza (behind home plate) ----------------------------------
+  {
+    const r = rays[0];
+    const p = P(r, r.D - 7, 0);
+    m.paint(BRICK, 0.9, 0, 0.55).glow(0.08, 0.05, 0.03);
+    m.boxC(p[0], g + 24, p[2], 10, 48, 10);
+    m.paint(0xb9b0a0, 0.85, 0, 0.4).glow(0.06, 0.05, 0.04);
+    m.boxC(p[0], g + 48.6, p[2], 11, 1.2, 11);
+    m.paint(0x4f7a63, 0.6, 0.3, 0.4).glow(0.02, 0.03, 0.025);
+    m.prism([[-5, -5], [5, -5], [5, 5], [-5, 5]].map(([x, z]) => [p[0] + x, p[2] + z]), g + 49.2, g + 56, 2, 0.08, p[0], p[2]);
+    // clock faces (lit)
+    near.paint(0xf1ead6, 0.5, 0, 0).glow(1.1, 1.0, 0.8);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const nx = Math.cos(a), nz = Math.sin(a);
+      const c = [p[0] + nx * 5.08, p[2] + nz * 5.08];
+      const sx = -nz * 2.2, sz = nx * 2.2;
+      quadToward(near, [c[0] - sx, g + 41, c[1] - sz], [c[0] + sx, g + 41, c[1] + sz], [c[0] + sx, g + 45.4, c[1] + sz], [c[0] - sx, g + 45.4, c[1] - sz], [nx, 0, nz]);
+    }
+  }
+  // ---- Coca-Cola bottle and the old-time glove beyond left-centre field ----------------------
+  {
+    const r = rays.reduce((bst, x) => (Math.abs(x.d - 150) < Math.abs(bst.d - 150) ? x : bst), rays[0]);
+    const p = P(r, Math.min(r.D - 14, 36), 0);
+    m.paint(0x7a2a1c, 0.25, 0.1, 0.1).glow(0.4, 0.05, 0.03);
+    m.lathe([[3.2, g + 8], [3.4, g + 14], [2.4, g + 20], [1.3, g + 25], [1.3, g + 28], [1.45, g + 28.6]], 12, p[0], p[2]);
+    m.paint(0x8c5a2b, 0.8, 0, 0.3).glow(0.05, 0.03, 0.01);
+    m.lathe([[0.2, g + 8], [4.6, g + 10], [5.2, g + 14], [3.6, g + 18], [0.2, g + 19]], 10, p[0] - r.dir[1] * 16, p[2] + r.dir[0] * 16);
+    m.paint(CONC, 0.9, 0, 0.6).glow(0.03, 0.028, 0.024);
+    m.boxC(p[0], g + 4, p[2], 30, 8, 12);
+  }
+  return { base: m, near, lights, origin: [site.x, 0, site.z] };
+}
+
+/** Collision: two boxes per stand sector (lower bowl, upper stands); the field stays open. */
+function oracleObstacles(set, kit) {
+  const site = S.oracle;
+  const g = kit.ground(site.x, site.z, Math.max(site.ground, 2));
+  const { rays, fc, N } = oracleLayout(site);
+  const per = 4;
+  for (let k = 0; k < N; k += per) {
+    const sector = rays.slice(k, k + per + 1).concat(k + per >= N ? [rays[0]] : []);
+    const A = sector[0], B = sector[sector.length - 1];
+    const mid = rays[(k + per / 2) % N];
+    const ri = Math.min(...sector.map((r) => r.ri));
+    const ro = Math.max(...sector.map((r) => r.ro));
+    const D = ro - ri;
+    const halfW = (Math.hypot(A.dir[0] * ro - B.dir[0] * ro, A.dir[1] * ro - B.dir[1] * ro) / 2) + 2;
+    const split = ri + D * 0.42;
+    for (const [r0, r1] of [[ri + 1, split], [split, ro]]) {
+      let top = 0;
+      for (const r of sector) for (let t = 0; t <= 1; t += 0.25) top = Math.max(top, oracleProfile(r0 - r.ri + (r1 - r0) * t, r.D, r.wG, r.wB, r.wW)[0]);
+      const x0 = site.x + fc[0] + mid.dir[0] * r0, z0 = site.z + fc[1] + mid.dir[1] * r0;
+      const x1 = site.x + fc[0] + mid.dir[0] * r1, z1 = site.z + fc[1] + mid.dir[1] * r1;
+      set.obbAlong(x0, z0, x1, z1, halfW * (r1 / ro), g - 1, g + top + 0.5);
+    }
+  }
+  return set;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -689,17 +899,7 @@ export const SITE_DEFS = [
     radius: 150,
     lod: { near: 900, mid: 4000, max: 30000 },
     build: buildOracle,
-    obstacles: (set, kit) => {
-      // grandstand ring (the field itself stays open)
-      const g = kit.ground(S.oracle.x, S.oracle.z, Math.max(S.oracle.ground, 2));
-      const fp = S.oracle.footprint;
-      for (let i = 0; i < fp.length; i++) {
-        const a = fp[i], b = fp[(i + 1) % fp.length];
-        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1) continue;
-        set.obbAlong(a[0], a[1], b[0], b[1], 14, g - 1, g + 27);
-      }
-      return set;
-    },
+    obstacles: oracleObstacles,
   },
   {
     id: 'chase-center',

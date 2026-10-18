@@ -104,7 +104,9 @@ ${GLSL_COMMON}`,
         '#include <color_fragment>',
         `#include <color_fragment>
   vec3 fBase = citySrgbToLinear(vCol);
-  float fStyle = floor(vInfo.x + 0.5);
+  float fStyleRaw = floor(vInfo.x + 0.5);
+  float fPier = step(7.5, fStyleRaw);              // over-water building on a pier deck
+  float fStyle = fStyleRaw - 8.0 * fPier;
   float fSeed = vInfo.z;
   float fHeight = floor(vInfo.w);
   float fVar = fract(vInfo.w);
@@ -161,7 +163,10 @@ ${GLSL_COMMON}`,
       litCol = vec3(1.0, 0.76, 0.5); shop = step(0.5, fVar);
     }
     float shopH = shop > 0.5 ? 4.4 : 0.0;
-    vec2 g = vec2(vFac.x / bayW, (vFac.y - shopH) / floorH);
+    // pier sheds: the walls reach down to the water; the facade starts on the deck (≈ 3.3 m up)
+    float deckH = fPier * 3.3;
+    float yb = vFac.y - deckH;                     // height above the ground / pier deck
+    vec2 g = vec2(vFac.x / bayW, (yb - shopH) / floorH);
     vec2 cell = floor(g);
     vec2 f = fract(g);
     vec2 fw = max(dFac / vec2(bayW, floorH), vec2(1e-4));
@@ -181,11 +186,11 @@ ${GLSL_COMMON}`,
     float shopMask = 0.0;
     if (shopH > 0.0) {
       float fy = dFac.y;
-      float band = smoothstep(0.35 - fy, 0.35 + fy, vFac.y) * (1.0 - smoothstep(3.5 - fy, 3.5 + fy, vFac.y));
+      float band = smoothstep(0.35 - fy, 0.35 + fy, yb) * (1.0 - smoothstep(3.5 - fy, 3.5 + fy, yb));
       float mx = fract(vFac.x / 3.1);
       float fx = dFac.x / 3.1;
       float mull = mix(smoothstep(0.03, 0.03 + fx, mx) * (1.0 - smoothstep(0.97 - fx, 0.97, mx)), 0.92, smoothstep(0.2, 0.5, fx));
-      shopMask = band * mull * step(vFac.y, shopH);
+      shopMask = band * mull * step(yb, shopH);
     }
     float rw = cityHash12(cell + vec2(fSeed * 7.13, fVar * 41.0));
     float blind = step(0.7, rw) * (1.0 - lodA.x);
@@ -199,7 +204,7 @@ ${GLSL_COMMON}`,
     // spandrel bands on glass towers
     float band = 0.0;
     if (fStyle > 1.5 && fStyle < 2.5) band = (1.0 - smoothstep(0.0, 0.07 + fw.y, abs(f.y - 0.02))) * (1.0 - lodA.y) * 0.5;
-    float wallShade = 0.8 + 0.2 * smoothstep(0.0, 6.0, vFac.y);   // grime near the ground
+    float wallShade = 0.8 + 0.2 * smoothstep(0.0, 6.0, yb);   // grime near the ground
     wallShade *= 0.93 + 0.14 * cityNoise(vec2(vFac.x * 0.06 + fSeed, vFac.y * 0.09));
     // floor slab lines (cornices) give scale on plain walls
     float slab = (1.0 - smoothstep(0.0, 0.05 + fw.y, abs(f.y - 0.98))) * (1.0 - lodA.y) * valid * 0.12;
@@ -217,19 +222,21 @@ ${GLSL_COMMON}`,
       float occ = cityHash12(vec2(fSeed * 0.731, fVar * 97.0 + fHeight));      // per building
       // occupancy per building (some nearly dark); towers keep more floors lit in the evening
       float lf = litFrac * mix(0.15, 1.55, occ * occ * (3.0 - 2.0 * occ)) * (1.0 + 0.25 * step(80.0, fHeight));
-      vec2 lv = clamp(ceil(log2(fw * 1.6)), 0.0, 7.0);
+      // block edge ≈ 0.8–1.6 px (fwidth over-estimates the footprint by up to √2): a lit block
+      // reads as a ~1 px speck. (Blocks of 1.6–3.2× the footprint made 3–5 px tiles — a QR-code
+      // mosaic; per-block lit FRACTIONS instead turned the towers into a uniform beige wash.)
+      vec2 lv = clamp(ceil(log2(fw * 0.8)), 0.0, 7.0);
       vec2 sc = exp2(lv);
       vec2 cl = floor(g / sc);
       float rr = cityHash12(cl * vec2(1.0, 1.731) + vec2(fSeed * 3.17 + lv.x * 11.0, fVar * 57.0 + lv.y * 5.0));
       float row = cityHash12(vec2(cl.y * 1.37 + lv.y * 7.0, fSeed * 3.1));
       float officeRows = (fStyle > 0.5 && fStyle < 2.5 && lv.y < 0.5) ? 0.65 : 0.0;
-      // single windows: on / off. Aggregated blocks of N = sc.x·sc.y windows: the block's lit
-      // FRACTION (lf ± the binomial spread of N windows) — a binary block would flash whole
-      // N-window tiles on and off (a blocky mosaic on distant towers)
+      // single windows: on / off. Aggregated blocks of N = sc.x·sc.y windows: a binary speck
+      // (probability lf) carrying 75 % of the energy over a faint 25 % wash of the mean, so far
+      // facades sparkle in fine specks on dark walls; the expected brightness is unchanged
       float nWin = sc.x * sc.y;
-      float spread = sqrt(max(lf * (1.0 - lf), 0.0) / nWin) * 3.46;   // uniform noise, binomial std
-      float litAgg = clamp(lf + (rr - 0.5) * spread, 0.0, 1.0);
-      float lit = nWin < 1.5 ? step(mix(rr, row, officeRows), lf) : litAgg;
+      float bin = step(mix(rr, row, officeRows), lf);
+      float lit = nWin < 1.5 ? bin : mix(lf, bin, 0.75);
       float tint = cityHash12(cl.yx + fSeed + lv * 3.0);
       // blocks average many windows' colours: less tint variation the bigger the block
       float tintAmp = 1.0 / sqrt(nWin);
@@ -246,7 +253,17 @@ ${GLSL_COMMON}`,
       float crownLit = crown * step(100.0, fHeight) * step(0.5, fract(occ * 13.7));
       fEmis += mix(vec3(1.0, 0.8, 0.55), vec3(0.75, 0.85, 1.0), step(0.5, fract(occ * 7.3))) * crownLit * 0.35 * uNight;
       // sodium street light bounce on the lowest storeys
-      fEmis += wall * vec3(1.0, 0.55, 0.22) * 0.04 * (1.0 - smoothstep(2.0, 12.0, vFac.y)) * uNight;
+      fEmis += wall * vec3(1.0, 0.55, 0.22) * 0.04 * (1.0 - smoothstep(2.0, 12.0, yb)) * uNight;
+    }
+    // pier substructure below the deck: dark wet piles + the deck's concrete edge, never lit
+    if (fPier > 0.5 && yb < 0.0) {
+      float pile = step(0.6, fract(vFac.x / 2.4));
+      vec3 sub = mix(vec3(0.05, 0.048, 0.045), vec3(0.11, 0.1, 0.09), pile * (1.0 - smoothstep(0.3, 0.8, dFac.x / 2.4)));
+      sub = mix(sub, vec3(0.34, 0.33, 0.31), smoothstep(-0.75 - dFac.y, -0.75 + dFac.y, yb));
+      diffuseColor.rgb = sub * mix(1.0, 0.65, uNight);
+      fRough = 0.92;
+      fMetal = 0.0;
+      fEmis = vec3(0.0);
     }
   }
 `,
@@ -263,6 +280,6 @@ ${GLSL_COMMON}`,
   totalEmissiveRadiance += fEmis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'city-facade-v4';
+  mat.customProgramCacheKey = () => 'city-facade-v6';
   return mat;
 }

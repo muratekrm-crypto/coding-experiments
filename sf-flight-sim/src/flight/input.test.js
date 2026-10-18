@@ -47,7 +47,8 @@ describe('flight input', () => {
   });
 
   it('pitch keys: ArrowUp/W = nose down, ArrowDown/S = nose up, smooth ramp, invertPitch honoured live', () => {
-    const { input, key, up, c, ctx } = setup();
+    const { input, key, up, c, ctx, state } = setup();
+    state.onGround = true; // full keyboard throw on the wheels (rotation)
     key('ArrowUp');
     input.update(0.05);
     expect(c.pitch).toBeLessThan(0);
@@ -65,6 +66,13 @@ describe('flight input', () => {
     key('KeyS');
     for (let i = 0; i < 90; i++) input.update(1 / 60);
     expect(c.pitch).toBe(-1);
+    up('KeyS');
+    // in the air a key gives the aircraft's keyboard authority (737: 70 % of the pitch rate)
+    ctx.settings.invertPitch = false;
+    state.onGround = false;
+    key('KeyS');
+    for (let i = 0; i < 90; i++) input.update(1 / 60);
+    expect(c.pitch).toBeCloseTo(AIRCRAFT.b737.keyboard.pitch, 6);
   });
 
   it('roll/yaw keys and two keys holding the same action', () => {

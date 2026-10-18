@@ -94,10 +94,12 @@ function* buildCranes(kit) {
   const m = new Mesher();
   const mid = new Mesher();
   const lights = new LightSet();
-  CRANES_REF.forEach(([x, z, head], i) => {
+  for (let i = 0; i < CRANES_REF.length; i++) {
+    const [x, z, head] = CRANES_REF[i];
     const g = Math.max(kit.ground(x, z, 4), 2.5);
     crane(m, mid, i, x, z, head, g, lights);
-  });
+    if (i % 6 === 5) yield;
+  }
   yield;
   return { base: m, mid, lights, origin: [C0[0], 0, C0[1]] };
 }

@@ -12,10 +12,16 @@ const RADIUS_BY_QUALITY = { low: 16000, medium: 22000, high: 28000 };
 export const CLOUD_BASE = 1200;
 export const CLOUD_TOP = 2500;
 
+// scratch for the nearest-first cell order (key = floor(distance) * 8192 + cell index)
+let cellKeys = new Float64Array(2048);
+
 /**
- * Generates the puffs of every cloud cell within `radius` of (ax, az) (air-mass coordinates).
+ * Generates the puffs of every cloud cell within `radius` of (ax, az) (air-mass coordinates),
+ * NEAREST CELLS FIRST: when the MAX_PUFFS budget runs out (high coverage, high quality) the far edge
+ * of the field is what gets dropped, all around — `reach` says how far the field is complete (the
+ * shader fades the clouds out before it).
  * Pure function (exported for tests).
- * @returns {{count:number, pos:Float32Array, data:Float32Array, cloud:Float32Array, shape:Float32Array}}
+ * @returns {{count:number, reach:number, pos:Float32Array, data:Float32Array, cloud:Float32Array, shape:Float32Array}}
  *   pos xyz, data = radius, seed, heightFrac, rank; cloud = the puff's cloud centre xyz (shading centre,
  *   a bit below mid-height) + cloud base y; shape = cloud half-width, height (for per-pixel cloud normals)
  */
@@ -25,12 +31,30 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
   const cloud = out?.cloud ?? new Float32Array(MAX_PUFFS * 4);
   const shape = out?.shape ?? new Float32Array(MAX_PUFFS * 2);
   let n = 0;
+  let reach = radius;
   const i0 = Math.floor((ax - radius) / CELL);
   const i1 = Math.floor((ax + radius) / CELL);
   const j0 = Math.floor((az - radius) / CELL);
   const j1 = Math.floor((az + radius) / CELL);
+  const GW = i1 - i0 + 1;
+  const cells = GW * (j1 - j0 + 1);
+  if (cellKeys.length < cells) cellKeys = new Float64Array(cells * 2);
+  let m = 0;
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
+      const d = Math.hypot((i + 0.5) * CELL - ax, (j + 0.5) * CELL - az);
+      if (d > radius + CELL) continue;
+      cellKeys[m++] = Math.floor(d) * 8192 + (j - j0) * GW + (i - i0);
+    }
+  }
+  const order = cellKeys.subarray(0, m);
+  order.sort();
+  for (let c = 0; c < m; c++) {
+    const key = order[c];
+    const idx = key % 8192;
+    const i = i0 + (idx % GW);
+    const j = j0 + Math.floor(idx / GW);
+    {
       const rank = hash2(i, j, 101);
       if (rank > maxRank) continue;
       const cx = (i + 0.2 + 0.6 * hash2(i, j, 102)) * CELL;
@@ -44,7 +68,12 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
       const W = (strato ? 800 + 500 * hash2(i, j, 107) : 380 + 420 * hash2(i, j, 107)) * size;
       const H = strato ? 160 + 140 * hs : Math.min(CLOUD_TOP - base - 250, (420 + 650 * hash2(i, j, 108)) * size);
       const puffs = Math.round((strato ? 13 : 9) + 9 * hash2(i, j, 109) * size);
-      for (let k = 0; k < puffs && n < MAX_PUFFS; k++) {
+      if (n + puffs > MAX_PUFFS) {
+        // budget exhausted: everything nearer than this cell (minus a cloud's extent) is complete
+        reach = Math.max(CELL, Math.floor(key / 8192) - CELL);
+        break;
+      }
+      for (let k = 0; k < puffs; k++) {
         const a = hash2(i * 31 + k, j, 201) * Math.PI * 2;
         const rr = Math.sqrt(hash2(i, j * 31 + k, 202));
         const sx = strato ? 1.0 : 0.85 + 0.3 * hash2(i, j, 110);
@@ -71,7 +100,7 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
       }
     }
   }
-  return { count: n, pos, data, cloud, shape };
+  return { count: n, reach, pos, data, cloud, shape };
 }
 
 export function createClouds(ctx, shared) {
@@ -138,8 +167,10 @@ export function createClouds(ctx, shared) {
         vShape = iShape;
         vBase = iCloud.w;
         float vis = clamp((uCoverage - iData.w) / 0.06, 0.0, 1.0);
-        float rad = iData.x * mix(0.55, 1.0, vis);
         float dist = distance(cameraPosition, c);
+        // far away the puffs of one cloud swell and merge into one mass (no strings of beads on the
+        // horizon); near they keep their cauliflower size
+        float rad = iData.x * mix(0.55, 1.0, vis) * mix(1.0, 1.45, smoothstep(4000.0, 18000.0, dist));
         float far = 1.0 - smoothstep(uFar * 0.72, uFar, dist);
         float near = smoothstep(rad * 0.45, rad * 1.25, dist);
         // growing clouds: the size follows vis, the opacity ramps quickly (no ghostly half-clouds)
@@ -176,8 +207,8 @@ export function createClouds(ctx, shared) {
       varying float vBase;
       void main() {
         #include <logdepthbuf_fragment>
-        float r2 = dot(vUv, vUv);
-        if (r2 > 1.0) discard;
+        float r2c = dot(vUv, vUv);
+        if (r2c > 1.0) discard;
         float seed = vData.y;
         // fluffy erosion: two noise scales, rotated per puff
         float ca = cos(seed * 6.2832), sa = sin(seed * 6.2832);
@@ -185,12 +216,15 @@ export function createClouds(ctx, shared) {
         float n1 = texture(uNoise, q * 0.32 + seed * 7.13).g;
         float n2 = texture(uNoise, q * 0.9 + seed * 3.71).b;
         float nz = n1 * 0.7 + n2 * 0.3;
-        float dens = clamp((1.0 - r2) * 2.6 - (1.0 - nz) * 1.55, 0.0, 1.0);
+        // lumpy, non-circular silhouette: the radial falloff itself is warped by a low-frequency noise
+        float lump = texture(uNoise, q * 0.16 + seed * 5.3).a;
+        float r2 = r2c * (0.8 + 0.55 * lump);
+        float dens = clamp((1.0 - r2) * 2.4 - (1.0 - nz) * 1.7, 0.0, 1.0);
         float alpha = dens * vAlpha;
         if (alpha < 0.004) discard;
         vec3 V0 = normalize(vWorld - cameraPosition);
         // shading normal: mostly the CLOUD's normal (one coherent mass), a little of the puff sphere
-        vec3 nV = vec3(vUv * (0.75 + 0.5 * nz), sqrt(max(1.0 - r2, 0.0)));
+        vec3 nV = vec3(vUv * (0.75 + 0.5 * nz), sqrt(max(1.0 - r2c, 0.0)));
         vec3 nP = normalize((vec4(nV, 0.0) * viewMatrix).xyz);
         vec3 V = V0;
         // flat cumulus bases: seen from the side the sphere part below the base is cut off; from
@@ -198,7 +232,8 @@ export function createClouds(ctx, shared) {
         vec3 sp = vCentre.xyz + nP * vCentre.w;
         float below = (vBase - sp.y) / vCentre.w;
         // only near-horizontal views cut the silhouette; from below the base stays opaque (and darker)
-        float side = smoothstep(0.7, 0.95, 1.0 - abs(V.y));
+        // (seen from above the cloud the bases are hidden anyway: no cut, no straight edges)
+        float side = smoothstep(0.7, 0.95, 1.0 - abs(V.y)) * smoothstep(vBase + 700.0, vBase + 150.0, cameraPosition.y);
         alpha *= mix(1.0, 1.0 - smoothstep(-0.06, 0.1, below), side);
         if (alpha < 0.004) discard;
         float baseShade = smoothstep(-0.3, 0.05, below);
@@ -400,7 +435,8 @@ export function createClouds(ctx, shared) {
     genAt.set(ax, az);
     genRank = maxRank;
     genRadius = radius;
-    uniforms.uFar.value = radius;
+    // (re-)generation happens every ~1.5 km: the field is complete out to r.reach from here
+    uniforms.uFar.value = Math.max(4000, r.reach - CELL * 0.75);
     lastSort.set(1e12, 0, 0);
     startShadowJob(ax, az, radius);
   }

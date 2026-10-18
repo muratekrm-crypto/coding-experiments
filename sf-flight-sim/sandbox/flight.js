@@ -5,8 +5,9 @@
 //
 // URL params (all optional):
 //   aircraft=c172|b737|fa18      scenario=free|takeoff|landing|flare|crosswind|stall|cruise|rto|taxi
-//   flare=<s> (scenario=flare: the approach is flown to the flare height, then S is held this long
-//   on the keyboard and released, throttle idle — the assist's attitude hold / flare law does the rest)
+//   flare=<s> (scenario=flare: a stabilised 3° approach is flown to the flare height flareAt=<m>
+//   (default C172 4 m, jets 8 m), then S is held this long on the keyboard and released, throttle
+//   idle (power=1: approach power kept) — the assist's flare law does the rest)
 //   wind=<kt> windFrom=<deg>     assist=0|1     view=chase|side|front|top|wheel
 //   t=<seconds to pre-simulate>  debug=0 (hide hard points/spheres)   manual=1 (tests drive frames)
 // Test hooks: window.__flight = { sim, state, input, controls, advance(seconds), reset(), events }
@@ -127,11 +128,12 @@ function autopilot() {
       break;
     }
     case 'flare':
-      if (pilot.phase === 'flare' || pilot.phase === 'rollout' || (!st.onGround && agl < (aircraftId === 'c172' ? 4 : 8))) {
-        // keyboard flare: S held for `flare` seconds, then released; idle; brakes on the ground
+      if (pilot.phase === 'flare' || pilot.phase === 'rollout' || (!st.onGround && agl < num('flareAt', aircraftId === 'c172' ? 4 : 8))) {
+        // keyboard flare: S held for `flare` seconds, then released; idle (or approach power);
+        // brakes on the ground
         pilot.tFlare ??= st.time;
         pilot.phase = st.onGround ? 'rollout' : 'flare';
-        c.throttle = 0;
+        c.throttle = num('power', 0) && !st.onGround ? pilot.thr : 0;
         if (st.time - pilot.tFlare < num('flare', 1)) input.keyDown('KeyS');
         else input.keyUp('KeyS');
         if (st.onGround) {

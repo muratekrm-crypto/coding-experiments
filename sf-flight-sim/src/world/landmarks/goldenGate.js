@@ -227,7 +227,8 @@ function towerFlood(spec, sT, part = {}) {
   };
 }
 
-function buildTower(m, lights, spec, sT, groundY) {
+/** Writes one tower (generator: yields between its pier, legs and struts). */
+function* buildTower(m, lights, spec, sT, groundY) {
   const { legV, pierTop, legInner } = GG;
   // --- pier + fender (concrete) -------------------------------------------------------
   const pierBottom = Math.min(groundY, -2) - 4;
@@ -261,6 +262,7 @@ function buildTower(m, lights, spec, sT, groundY) {
       m.quad([o1[0], y1, o1[1]], [i1[0], y1, i1[1]], [i0[0], y1, i0[1]], [o0[0], y1, o0[1]]);
     }
   }
+  yield;
 
   // --- legs: inner faces vertical at ±legInner, setbacks on the outer faces ---------------
   m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER);
@@ -285,6 +287,8 @@ function buildTower(m, lights, spec, sT, groundY) {
     lights.push([sT - 2.5, 151, vObst, 'obst']);
     lights.push([sT + 10.5, GG.pierTop + 1.6, side * vBase, 'flood']);
     lights.push([sT - 10.5, GG.pierTop + 1.6, side * vBase, 'flood']);
+    m.emitBy(null);
+    yield;
   }
 
   // --- portal struts (Art Deco: recessed panels between vertical ribs) ----------------
@@ -720,16 +724,19 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
 
   // small steps (each a few ms) so the progressive builder stays inside its per-frame budget
   for (const sT of [0, spec.L]) {
-    buildTower(base, lightSpots, spec, sT, groundAt(sT));
+    yield* buildTower(base, lightSpots, spec, sT, groundAt(sT));
     yield;
     buildTowerWalk(base, near, spec, sT);
+    yield;
   }
 
   // main cables
-  base.paint(COL.orange, 0.5, 0.1, 0.35).glow(0.075, 0.014, 0.004);
-  for (const v of [-GG.legV, GG.legV]) base.thin(GG.cableR).tube(cablePoints(spec, v), GG.cableR, 10);
-  base.thin(0);
-  yield;
+  for (const v of [-GG.legV, GG.legV]) {
+    base.paint(COL.orange, 0.5, 0.1, 0.35).glow(0.075, 0.014, 0.004);
+    base.thin(GG.cableR).tube(cablePoints(spec, v), GG.cableR, 10);
+    base.thin(0);
+    yield;
+  }
   // suspenders: pairs of ropes at each cable band (mid mesh) + cable bands (near)
   const stations = suspenderStations(spec);
   for (let k = 0; k < stations.length; k++) {
@@ -751,8 +758,8 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
 
   // deck along the whole path (straight + curved approaches), split at the tower legs
   const segs = deckSegments(spec);
-  for (let k = 0; k < segs.length; k += 6) {
-    buildDeck(spec, base, mid, near, lightSpots, segs.slice(k, k + 6), { farOnly });
+  for (let k = 0; k < segs.length; k += 4) {
+    buildDeck(spec, base, mid, near, lightSpots, segs.slice(k, k + 4), { farOnly });
     yield;
   }
 
@@ -777,7 +784,7 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
   for (const [s, y, v, kind] of lightSpots) {
     const [x, z] = spec.toXZ(s, v);
     if (kind === 'beacon') lights.add(x, y, z, LIGHT_COLORS.red, 3.2, LIGHT.BLINK, 1.6, (s > 10 ? 0.5 : 0) + (v > 0 ? 0.0 : 0.02));
-    else if (kind === 'obst') lights.add(x, y, z, LIGHT_COLORS.red, 2.2, LIGHT.OBSTRUCTION);
+    else if (kind === 'obst') lights.add(x, y, z, LIGHT_COLORS.red, 2.8, LIGHT.OBSTRUCTION);
     else if (kind === 'lamp') lights.add(x, y, z, LIGHT_COLORS.sodium, 2.2, LIGHT.STEADY);
     else if (kind === 'flood') lights.add(x, y, z, LIGHT_COLORS.warm, 2.6, LIGHT.STEADY);
   }

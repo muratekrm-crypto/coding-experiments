@@ -61,7 +61,7 @@ export function stations(path, s0, s1, step = 20) {
  * along +s (i.e. v right, dy up: go right-bottom → right-top → left-top → left-bottom).
  * faces: per-edge paint callbacks (m, edgeIndex) — or one paint for all.
  */
-export function sweep(m, path, s0, s1, section, { step = 20, paint = null, caps = true } = {}) {
+export function sweep(m, path, s0, s1, section, { step = 20, paint = null, caps = true, capStart = caps, capEnd = caps } = {}) {
   const ss = stations(path, s0, s1, step);
   const n = section.length;
   let prev = null;
@@ -73,13 +73,13 @@ export function sweep(m, path, s0, s1, section, { step = 20, paint = null, caps 
         paint?.(m, i);
         m.quad(prev[i], ring[i], ring[j], prev[j]);
       }
-    } else if (caps) {
+    } else if (capStart) {
       paint?.(m, -1);
       capPoly(m, ring, false);
     }
     prev = ring;
   }
-  if (caps && prev) {
+  if (capEnd && prev) {
     paint?.(m, -1);
     capPoly(m, prev, true);
   }
@@ -109,10 +109,12 @@ export function boxSection(halfW, depth, { soffitInset = 2.5, curb = 0.25 } = {}
  * opts: { halfW, depth, step, structure (hex), rough, parapetH, lines: [v…], asphalt (hex) }
  */
 export function buildDeck(m, path, s0, s1, opts) {
-  const { halfW, depth, step = 20, structure = 0xa8a8a2, parapetH = 1.05, asphalt = 0x45464a, lines = [], soffitInset = 2.5 } = opts;
+  const { halfW, depth, step = 20, structure = 0xa8a8a2, parapetH = 1.05, asphalt = 0x45464a, lines = [], soffitInset = 2.5, capStart = true, capEnd = true } = opts;
   const sec = boxSection(halfW, depth, { soffitInset });
   sweep(m, path, s0, s1, sec, {
     step,
+    capStart,
+    capEnd,
     paint: (mm, i) => mm.paint(structure, 0.85, 0, 0.75).glow(0.012, 0.011, 0.01),
   });
   // asphalt top (slightly above the box top so it wins the depth test)
@@ -149,6 +151,27 @@ export function buildDeck(m, path, s0, s1, opts) {
         m.quad(at(path, s, v - 0.08, 0.3), at(path, s, v + 0.08, 0.3), at(path, s + 3, v + 0.08, 0.3), at(path, s + 3, v - 0.08, 0.3));
       }
     }
+  }
+}
+
+/**
+ * buildDeck() over [s0, s1] in pieces of at most `chunk` metres, yielding after each piece so the
+ * progressive builder can spread a long viaduct over frames (interior piece ends are not capped).
+ */
+export function* buildDeckChunked(m, path, s0, s1, opts, chunk = 900) {
+  const n = Math.max(1, Math.ceil((s1 - s0) / chunk));
+  for (let k = 0; k < n; k++) {
+    const a = s0 + ((s1 - s0) * k) / n, b = s0 + ((s1 - s0) * (k + 1)) / n;
+    buildDeck(m, path, a, b, { ...opts, capStart: k === 0, capEnd: k === n - 1 });
+    yield;
+  }
+}
+
+/** buildPiers() in groups of `per` stations, yielding after each group. */
+export function* buildPiersChunked(m, path, sts, opts, per = 40) {
+  for (let k = 0; k < sts.length; k += per) {
+    buildPiers(m, path, sts.slice(k, k + per), opts);
+    yield;
   }
 }
 

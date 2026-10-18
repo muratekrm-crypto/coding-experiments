@@ -90,6 +90,76 @@ export function buildWaterMasks(rasters, zones = FLATTEN_ZONES) {
   return out;
 }
 
+/**
+ * Coastline conformance against the loaded land cover — the same rule as the pipeline's
+ * conform_coast (tools/terrain/build_terrain.py), re-applied at load time so the heights always
+ * agree with whatever land-cover raster is actually used: open water below +3 m is pushed under the
+ * sea surface (<= -0.3 m, deeper away from the shore), land is lifted above it (>= +0.4 m, up to
+ * +1 m inland). The GPU shoreline (cut where land cover says water and h < 0.5 m, vertex lift of
+ * coastal land to >= 0.3 m) and World.groundAt() (isWater && h < 0.5 m) then describe the same coast.
+ * Samples are tested at their centres with the finest mask covering them (bilinear, like isWater).
+ * Modifies the grids in place; grids coarser than `maxSpacing` are left alone.
+ * @param {{minX:number,minZ:number,spacing:number,width:number,height:number,data:Float32Array}[]} grids
+ * @param {{width:number,height:number,mask:ArrayLike<number>,bounds:object}[]} masks buildWaterMasks() output
+ * @returns {{lowered:number, lifted:number}}
+ */
+export function conformCoast(grids, masks, { maxSpacing = 30 } = {}) {
+  const covers = (masks ?? [])
+    .filter((m) => m?.mask && m.width > 1 && m.height > 1 && m.bounds)
+    .map(({ width: W, height: H, mask, bounds: b }) => ({ W, H, mask, b, sx: W / (b.maxX - b.minX), sz: H / (b.maxZ - b.minZ), area: (b.maxX - b.minX) * (b.maxZ - b.minZ) }))
+    .sort((a, b) => a.area - b.area);
+  let lowered = 0;
+  let lifted = 0;
+  if (!covers.length) return { lowered, lifted };
+  /** water fraction 0..1 at (x, z), or -1 outside every mask */
+  const water = (x, z) => {
+    for (let c = 0; c < covers.length; c++) {
+      const { W, H, mask: m, b, sx, sz } = covers[c];
+      let fx = (x - b.minX) * sx - 0.5;
+      let fz = (z - b.minZ) * sz - 0.5;
+      if (!(fx >= 0 && fz >= 0 && fx <= W - 1 && fz <= H - 1)) continue;
+      let ix = fx | 0;
+      let iz = fz | 0;
+      if (ix > W - 2) ix = W - 2;
+      if (iz > H - 2) iz = H - 2;
+      fx -= ix;
+      fz -= iz;
+      const i = iz * W + ix;
+      const a = m[i] + (m[i + 1] - m[i]) * fx;
+      const e = m[i + W] + (m[i + W + 1] - m[i + W]) * fx;
+      return (a + (e - a) * fz) / 255;
+    }
+    return -1;
+  };
+  for (const g of grids) {
+    if (!(g.spacing <= maxSpacing)) continue;
+    const { minX, minZ, spacing: s, width: W, height: H, data } = g;
+    for (let j = 0; j < H; j++) {
+      const z = minZ + (j + 0.5) * s;
+      for (let i = 0, k = j * W; i < W; i++, k++) {
+        const h = data[k];
+        if (h >= 3) continue; // neither rule can change it
+        const w = water(minX + (i + 0.5) * s, z);
+        if (w < 0) continue;
+        if (w >= 0.5) {
+          const lo = -0.3 - 1.2 * smooth(Math.min(1, (w - 0.5) / 0.5));
+          if (h > lo) {
+            data[k] = lo;
+            lowered++;
+          }
+        } else {
+          const hi = 0.4 + 0.6 * smooth(Math.min(1, (0.5 - w) / 0.5));
+          if (h < hi) {
+            data[k] = hi;
+            lifted++;
+          }
+        }
+      }
+    }
+  }
+  return { lowered, lifted };
+}
+
 // ------------------------------------------------------------------------------------ field
 /**
  * Builds the query API over decoded (and baked) grids.
@@ -357,5 +427,9 @@ export function loadTerrainData(arrayBuffer, meta, opts = {}) {
   const zones = opts.flattenZones ?? FLATTEN_ZONES;
   const grids = decodeTerrain(arrayBuffer, meta);
   for (const g of grids) bakeFlattenZones(g, zones);
-  return createHeightField(grids, { landcover: opts.landcover ?? null, flattenZones: zones });
+  const lc = opts.landcover ?? null;
+  const masks = buildWaterMasks(Array.isArray(lc) ? lc : lc ? [lc] : [], zones);
+  // same coastline as the browser runtime (index.js conforms to the loaded land cover too)
+  if (masks.length) conformCoast(grids, masks);
+  return createHeightField(grids, { waterMasks: masks, flattenZones: zones });
 }

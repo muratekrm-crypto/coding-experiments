@@ -84,6 +84,30 @@ export class Track {
     return this.s[i] + (this.s[i + 1] - this.s[i]) * Math.min(1, Math.max(0, fi - i));
   }
   /**
+   * Allocation-free `p.s = this.sAtIndex(other.indexAt(p.s))`: maps arc length p.s on `other`
+   * (a track with the same vertex count, e.g. a lane) to the arc length at the same fractional
+   * vertex index on this track. Floats travel through `p` (float arguments/returns of calls that
+   * are not inlined are boxed into heap numbers).
+   */
+  mapFrom(other, p) {
+    const s = p.s;
+    let fi;
+    if (s <= 0) fi = 0;
+    else if (s >= other.length) fi = other.n - 1;
+    else {
+      let i = Math.min(other.n - 2, Math.floor(s / other.step));
+      while (i > 0 && other.s[i] > s) i--;
+      while (i < other.n - 2 && other.s[i + 1] < s) i++;
+      fi = i + (s - other.s[i]) / (other.s[i + 1] - other.s[i] || 1);
+    }
+    const j = Math.max(0, Math.min(this.n - 2, Math.floor(fi)));
+    let f = fi - j;
+    if (f < 0) f = 0;
+    else if (f > 1) f = 1;
+    p.s = this.s[j] + (this.s[j + 1] - this.s[j]) * f;
+    return p;
+  }
+  /**
    * Parallel lane: every vertex moved `off[i]` m to the right of the (smoothed) track direction
    * (sign −1: to the left). Same vertex count, its own arc length.
    */
@@ -353,10 +377,18 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         const done = Math.abs(s - l.s0);
         const left = Math.abs(l.s1 - s);
         let w = 1;
-        if (l.blendIn > 0 && done < l.blendIn) w = smooth(done / l.blendIn);
-        if (l.blendOut > 0 && left < l.blendOut) w = Math.min(w, smooth(left / l.blendOut));
+        if (l.blendIn > 0 && done < l.blendIn) {
+          const u = done / l.blendIn;
+          w = u * u * (3 - 2 * u); // smoothstep (inline)
+        }
+        if (l.blendOut > 0 && left < l.blendOut) {
+          const u = left / l.blendOut;
+          const wo = u * u * (3 - 2 * u);
+          if (wo < w) w = wo;
+        }
         if (w < 1) {
-          pc.s = r.track.sAtIndex(l.lane.indexAt(s));
+          pc.s = s;
+          r.track.mapFrom(l.lane, pc); // centreline point at the lane point's vertex index
           r.track.atS(pc);
           pt.x = pc.x + (pt.x - pc.x) * w;
           pt.z = pc.z + (pt.z - pc.z) * w;
@@ -414,11 +446,6 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
   }
 
   return { routes, boats, sample, sampleAt, BOAT_KINDS };
-}
-
-/** Smoothstep 0..1 (zero slope at both ends). */
-function smooth(x) {
-  return x * x * (3 - 2 * x);
 }
 
 export { R2D, D2R };
