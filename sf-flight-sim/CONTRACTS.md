@@ -281,3 +281,8 @@ input/select/textarea. Clear held keys on window blur.
   in an 8 kt crosswind; a rotation tail scrape is not a crash.
 - **Stability:** no console errors; no growth of GPU resources/JS heap across repeated aircraft/spawn changes;
   `init` resolves fast; everything works in the artifact build (`npm run build:artifact`).
+- **GPU portability:** every shader program uses at most **16 texture samplers per stage** (vertex and
+  fragment), counting three.js's own (shadow maps, envMap, dfgLUT…) and the 4 env-fog samplers that
+  `envFogTransmittance` adds to every fogged material. Headless SwiftShader allows 32, so an over-budget
+  program renders in our tests but fails to link on most real GPUs (ANGLE D3D11/Metal, phones).
+  Check with `node tools/glcheck.mjs <baseUrl>`; pack textures (atlases / texture arrays / channels) instead.

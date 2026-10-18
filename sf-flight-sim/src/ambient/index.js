@@ -171,8 +171,16 @@ export async function init(ctx) {
     }
   }
   setEnabled(enabled);
+  /** Wind direction for the sailboats: read when the setting changes (a per-frame `?.`/`??` read of
+   * a fractional value would box it into a fresh heap number every frame). */
+  const readWind = () => {
+    const fd = settings.wind?.fromDeg;
+    frame.windFrom = Number.isFinite(fd) ? fd : 280;
+  };
+  readWind();
   const offSettings = ctx.bus.on('settings:changed', ({ key, value }) => {
     if (key === 'traffic') setEnabled(value !== false);
+    if (key === 'wind') readWind();
   });
   // a new player aircraft/spawn: re-evaluate the protection now and clear the new runway / spawn point
   const offChanged = ctx.bus.on('aircraft:changed', () => {
@@ -356,19 +364,18 @@ export async function init(ctx) {
       const ts = timed ? performance.now() : 0;
       frame.dt = dt;
       frame.T += dt;
-      const h = settings.timeOfDay ?? 12;
+      const h = settings.timeOfDay;
       if (h !== lastHour) {
         // clock-derived values change only with the hour setting (and a float returned from a
         // call is boxed: compute them here, not every frame)
         lastHour = h;
-        frame.hour = h;
-        frame.activity = activityAt(h);
-        frame.clockNight = nightFromClock(h);
+        frame.hour = Number.isFinite(h) ? h : 12;
+        frame.activity = activityAt(frame.hour);
+        frame.clockNight = nightFromClock(frame.hour);
         air.setActivity(frame.activity);
       }
       const env = ctx.env;
       frame.night = env && env.nightFactor >= 0 ? env.nightFactor : frame.clockNight;
-      frame.windFrom = settings.wind?.fromDeg ?? 280;
       const uNight = bodyMat.userData.uniforms.uNight;
       if (uNight.value !== frame.night) uNight.value = frame.night; // store only on change (boxed)
       lights.begin();

@@ -4,9 +4,10 @@ import { decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { bakeFlattenZones, buildWaterMasks, conformCoast } from './heightfield.js';
 import { computeShadingMap, buildBoundsPyramids } from './prep.js';
 import { LOD_DEFAULTS } from './cdlod.js';
-import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS } from './shaders.js';
+import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
+import { atlasLayout, blitWithGutter, buildHeightAtlas, ATLAS_GUTTER } from './atlas.js';
 
-export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS } from './shaders.js';
+export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 
 /** Node-bounds pyramid cell sizes (m). */
 export const PYRAMID = Object.freeze({ fineCell: 128, coarseCell: 1024 });
@@ -29,21 +30,36 @@ export async function jobDecodeAsync(buffer, meta, zones) {
 }
 
 /**
- * Stage 2: per-grid shading maps + LOD node-bounds pyramids.
+ * Stage 2: the GPU atlases + LOD node-bounds pyramids. Every grid is a tile of ONE half-float height
+ * atlas (texelFetch, rounded toward -Infinity) and ONE RGBA8 shading atlas (normals + cavities,
+ * edge-replicated gutters) with the same layout (atlas.js) — one texture unit each, whatever the grid
+ * count.
  * @param {ReturnType<typeof jobDecode>} grids finest first
  * @param {object[]} [masks] land-cover water masks: conform this copy of the grids first (idempotent;
  *   the main thread applies the same conformCoast() to its own copy)
+ * @param {{maxSize?:number}} [opts] maxSize: the GPU's MAX_TEXTURE_SIZE (atlas layout limit)
+ * @returns {{layout:object, heights:Uint16Array, shading:Uint8Array, pyramids:object}}
  */
-export function jobPrepare(grids, masks) {
+export function jobPrepare(grids, masks, { maxSize = 4096 } = {}) {
   if (masks?.length) conformCoast(grids, masks);
-  const shading = grids.map((g) => computeShadingMap(g));
+  const layout = atlasLayout(
+    grids.map((g) => [g.width, g.height]),
+    ATLAS_GUTTER,
+    maxSize,
+  );
+  const shading = new Uint8Array(layout.width * layout.height * 4);
+  grids.forEach((g, k) => {
+    const t = layout.tiles[k];
+    blitWithGutter(shading, layout.width, computeShadingMap(g), g.width, g.height, 4, t.x, t.y, layout.gutter);
+  });
+  const heights = buildHeightAtlas(grids, layout);
   const pyramids = buildBoundsPyramids(grids, {
     rootX: LOD_DEFAULTS.rootX,
     rootZ: LOD_DEFAULTS.rootZ,
     rootSize: LOD_DEFAULTS.rootSize,
     ...PYRAMID,
   });
-  return { shading, pyramids };
+  return { layout, heights, shading, pyramids };
 }
 
 /**
@@ -181,14 +197,14 @@ function canopy(size, count, r0, seed) {
 }
 
 /**
- * Tileable RGBA8 detail texture (size×size):
+ * Tileable RGBA8 detail texture (size×size; the same pattern at every size):
  *   R general fBm (period 4, 5 octaves) · G canopy: random crown domes (~1/50 tile) ·
  *   B fine grass fBm (period 24, 3 octaves) · A low-frequency fBm (period 2) for macro patches.
  */
-export function jobDetailTexture(size = 256) {
+export function jobDetailTexture(size = 512) {
   const out = new Uint8Array(size * size * 4);
   const st = (v, k) => Math.max(0, Math.min(1, 0.5 + (v - 0.5) * k));
-  const crowns = canopy(size, Math.round(size * size * 0.03), size / 46, 61);
+  const crowns = canopy(size, DETAIL_DOMES, size / 46, 61);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const o = (y * size + x) * 4;
@@ -201,6 +217,9 @@ export function jobDetailTexture(size = 256) {
   return out;
 }
 
+
+/** Crown domes per tile of the detail texture's G channel (fixed: the pattern does not depend on the size). */
+const DETAIL_DOMES = Math.round(256 * 256 * 0.03);
 
 const encSlope = (v) => Math.max(0, Math.min(255, Math.round((0.5 + 0.5 * Math.max(-1, Math.min(1, v))) * 255)));
 
@@ -409,9 +428,21 @@ function blurWrap(f, size, passes) {
   }
 }
 
-/** All tiling detail textures in one job (worker). */
-export function jobDetailTextures(size = 256) {
-  return { detail: jobDetailTexture(size), canopy: jobCanopyTexture(512), grass: jobGrassTexture(512) };
+/**
+ * All tiling detail textures in one job (worker), as the layers of ONE 2D array texture (one texture
+ * unit): DETAIL_LAYERS.detail / canopy / grass, size×size RGBA8 each.
+ * @returns {{size:number, depth:number, data:Uint8Array, canopyShadowMean:Float32Array, canopyMeanHeight:number}}
+ */
+export function jobDetailTextures(size = 512) {
+  const canopy = jobCanopyTexture(size);
+  const layers = [];
+  layers[DETAIL_LAYERS.detail] = jobDetailTexture(size);
+  layers[DETAIL_LAYERS.canopy] = canopy.data;
+  layers[DETAIL_LAYERS.grass] = jobGrassTexture(size).data;
+  const n = size * size * 4;
+  const data = new Uint8Array(n * layers.length);
+  layers.forEach((l, k) => data.set(l, k * n));
+  return { size, depth: layers.length, data, canopyShadowMean: canopy.shadowMean, canopyMeanHeight: canopy.meanHeight };
 }
 
 /** Transferable buffers of a job result (for postMessage). */

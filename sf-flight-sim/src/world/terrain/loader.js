@@ -41,7 +41,7 @@ export function createJobRunner() {
     if (job === 'prepare') {
       const grids = args.grids ?? localGrids;
       if (!grids) throw new Error('prepare: no decoded grids');
-      return jobPrepare(grids, args.masks);
+      return jobPrepare(grids, args.masks, { maxSize: args.maxSize });
     }
     if (job === 'landcover') return jobLandcover(args.pngs, args.zones);
     if (job === 'detail') return jobDetailTextures(args.size);

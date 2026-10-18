@@ -16,7 +16,7 @@ import { createFrame, fillFrame, createTouchdownDetector, createHistory, engineT
 import { createGpws, gpwsProfileFor, PRIORITY } from './callouts.js';
 import { createAtc, fallbackRunways } from './atc.js';
 import { createSpeech } from './speech.js';
-import { referenceDistance, dopplerFactor, clamp } from './curves.js';
+import { referenceDistance, dopplerMoving, trafficVelocity, travelDelay, clamp } from './curves.js';
 import { trafficKind } from './voices/traffic.js';
 import { pregenerate } from './buffers.js';
 import { FT, FPM, KT, NM, headingFromDir } from '../core/geo.js';
@@ -52,6 +52,12 @@ export function trafficPower(a, climbRate = 0) {
 }
 const TRAFFIC_RANGE = 3500; // m: AI aircraft closer than this to the camera get a fly-by voice
 const NO_TRAFFIC = Object.freeze([]);
+/** m/s: a camera "moving" faster than this from one frame to the next was cut, not flown. */
+const CAMERA_TELEPORT_SPEED = 900;
+/** m: on a cut, a camera this close to the player aircraft is taken to ride with it (chase, cockpit, orbit). */
+const CAMERA_ATTACHED = 200;
+/** m/s: a pooled AI entry "moving" faster than this was respawned elsewhere (fallback velocity). */
+const TRAFFIC_TELEPORT_SPEED = 400;
 
 /** Stable identity of an ambient aircraft (its list entries are pooled objects that get reused). */
 export function trafficKey(a) {
@@ -125,9 +131,16 @@ class AudioSystem {
     this.terrainAhead = null;
     this.pendingGear = null;
     this.trafficSlots = [null, null, null]; // keys (callsigns) of the AI aircraft each fly-by voice follows
-    this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6, alpha: 1 }));
-    this.trafficPrev = new Map();
+    // fresh: the slot got a new aircraft this frame (its voice jumps to it instead of gliding)
+    this.trafficTargets = [0, 1, 2].map(() => ({ active: false, kind: 'jet', distance: 1e9, pan: 0, doppler: 1, power: 0.6, alpha: 1, fresh: false }));
+    this.trafficPrev = new Map(); // key → differentiated motion, only for entries that publish no speed/heading
     this.trafficTimer = 0;
+    this._trafficCut = false; // a camera cut not yet handed to the fly-by voices (e.g. while paused)
+    // listener (camera) velocity for the fly-by doppler: 0 = no position yet, 1 = guessed on a cut, 2 = measured
+    this.camVel = new THREE.Vector3();
+    this._camPrev = new THREE.Vector3();
+    this._camState = 0;
+    this._srcVel = { x: 0, y: 0, z: 0 };
     this._near = []; // reused by the 4 Hz nearest-aircraft pick
     this._chosen = [];
     this.perf = { updateMs: 0, frames: 0, maxMs: 0, maxWindow: 0, maxPrev: 0 };
@@ -335,6 +348,7 @@ class AudioSystem {
     this.terrainAhead = null;
     this.delayed.length = 0;
     this.view.jump = true;
+    this.trafficPrev.clear();
     this.speech?.cancelAll();
     this.engine?.event('reset');
     this.atc.reset({ aircraftId: a.id, type, spawn: this._spawn(), runways: this._runways(), wind: this.ctx.settings?.wind });
@@ -393,27 +407,117 @@ class AudioSystem {
   }
 
   /**
+   * Listener (camera) velocity for the fly-by doppler, measured from the camera's world position
+   * frame to frame. A cut has no meaningful velocity: on the cut frame it is guessed (a camera close
+   * to the player aircraft rides with it — chase, cockpit, orbit — anything else stands still) and
+   * the next frame measures it again. (The guess is never heard: a cut silences the fly-by voices
+   * until they have jumped to their new values — see AudioEngine.updateTraffic.)
+   * @param {number} dt seconds since the previous frame (real frame time: cameras move in pauses too)
+   * @param {boolean} jumped the view was cut this frame (mode switch, replay, reset…)
+   * @returns {boolean} true when the camera was cut or teleported this frame
+   */
+  _trackCamera(dt, jumped) {
+    const p = this._cam;
+    const prev = this._camPrev;
+    const v = this.camVel;
+    let cut = jumped || this._camState === 0;
+    if (!cut && dt > 0) {
+      const rx = (p.x - prev.x) / dt;
+      const ry = (p.y - prev.y) / dt;
+      const rz = (p.z - prev.z) / dt;
+      if (rx * rx + ry * ry + rz * rz > CAMERA_TELEPORT_SPEED * CAMERA_TELEPORT_SPEED) cut = true;
+      else if (this._camState === 1) {
+        v.set(rx, ry, rz); // first measurement after a cut replaces the guess outright
+        this._camState = 2;
+      } else {
+        const k = Math.min(1, dt / 0.12);
+        v.x += (rx - v.x) * k;
+        v.y += (ry - v.y) * k;
+        v.z += (rz - v.z) * k;
+      }
+    }
+    if (cut) {
+      const s = this.ctx.aircraft?.state;
+      const ap = s?.position;
+      const sv = s?.velocity;
+      const attached = !!ap && !!sv && Number.isFinite(sv.x) && Math.hypot(ap.x - p.x, ap.y - p.y, ap.z - p.z) < CAMERA_ATTACHED;
+      if (attached) v.set(sv.x, sv.y, sv.z);
+      else v.set(0, 0, 0);
+      this._camState = 1;
+    }
+    prev.copy(p);
+    return cut;
+  }
+
+  /**
+   * Velocity of an AI entry that publishes no speed/heading: its world position differentiated per
+   * aircraft (independent of the camera — a cut cannot fake a radial speed), restarted when the
+   * pooled entry jumps (respawn).
+   */
+  _fallbackVelocity(key, a, dt, out) {
+    const y = a.y ?? 0;
+    let m = this.trafficPrev.get(key);
+    if (!m) {
+      m = { x: a.x, y, z: a.z, vx: 0, vy: 0, vz: 0, n: 0 };
+      this.trafficPrev.set(key, m);
+    } else if (dt > 0) {
+      const rx = (a.x - m.x) / dt;
+      const ry = (y - m.y) / dt;
+      const rz = (a.z - m.z) / dt;
+      if (rx * rx + ry * ry + rz * rz > TRAFFIC_TELEPORT_SPEED * TRAFFIC_TELEPORT_SPEED) {
+        m.vx = m.vy = m.vz = 0;
+        m.n = 0;
+      } else if (m.n === 0) {
+        m.vx = rx;
+        m.vy = ry;
+        m.vz = rz;
+        m.n = 1;
+      } else {
+        const k = Math.min(1, dt / 0.3);
+        m.vx += (rx - m.vx) * k;
+        m.vy += (ry - m.vy) * k;
+        m.vz += (rz - m.vz) * k;
+      }
+      m.x = a.x;
+      m.y = y;
+      m.z = a.z;
+    }
+    out.x = m.vx;
+    out.y = m.vy;
+    out.z = m.vz;
+  }
+
+  /**
    * Nearest AI aircraft around the camera → up to 3 fly-by voices with doppler. Slots follow an
    * aircraft by callsign (the ambient list is a pool of reused objects); a voice whose aircraft left
    * fades out, and a newcomer only takes a slot once that voice is quiet (release → attack, never a
-   * jump between two aircraft). The ambient visual fade (alpha) drives the voice's fade too.
+   * jump between two aircraft) — except on a camera cut, where the whole fly-by mix is silenced for
+   * a moment and re-built for the new view. The ambient visual fade (alpha) drives the voice's fade.
+   * Doppler is analytic: the aircraft's published velocity and the camera's, projected on the line
+   * between them — no differencing of distances, so cuts, slot changes and re-enabling traffic can
+   * never produce a phantom radial speed.
+   * @param {number} dt simulation step of the voices (s)
+   * @param {boolean} frozen the AI traffic is not moving (the sim is paused for a replay)
+   * @param {boolean} cut the camera was cut this frame
    */
-  _updateTraffic(dt) {
+  _updateTraffic(dt, frozen = false, cut = false) {
     const list = this.ctx.ambient?.aircraft;
     const targets = this.trafficTargets;
     const slots = this.trafficSlots;
+    for (let i = 0; i < targets.length; i++) targets[i].fresh = false;
     if (!Array.isArray(list) || !list.length || this.ctx.settings?.traffic === false) {
       for (let i = 0; i < slots.length; i++) {
         slots[i] = null;
         targets[i].active = false;
       }
-      this.engine.updateTraffic(targets, dt);
+      this.trafficPrev.clear();
+      this.engine.updateTraffic(targets, dt, cut);
       return;
     }
     const cam = this._cam;
-    // re-pick the nearest every 0.25 s (stable slot assignment)
+    // re-pick the nearest every 0.25 s (stable slot assignment), and at once after a cut
     this.trafficTimer -= dt;
-    if (this.trafficTimer <= 0) {
+    if (this.trafficTimer <= 0 || cut) {
       this.trafficTimer = 0.25;
       const near = this._near;
       let n = 0;
@@ -433,21 +537,32 @@ class AudioSystem {
       const chosen = this._chosen;
       chosen.length = 0;
       for (let i = 0; i < Math.min(n, slots.length); i++) chosen.push(near[i].key);
-      for (let i = 0; i < slots.length; i++) if (slots[i] !== null && !chosen.includes(slots[i])) slots[i] = null;
+      for (let i = 0; i < slots.length; i++) {
+        if (slots[i] !== null && !chosen.includes(slots[i])) {
+          this.trafficPrev.delete(slots[i]);
+          slots[i] = null;
+        }
+      }
       for (const key of chosen) {
         if (slots.includes(key)) continue;
         for (let i = 0; i < slots.length; i++) {
-          if (slots[i] === null && this.engine.trafficIdle(i)) {
+          // on a cut every voice is free: the cut fade hides the hand-over
+          if (slots[i] === null && (cut || this.engine.trafficIdle(i))) {
             slots[i] = key;
+            targets[i].fresh = true;
+            this.trafficPrev.delete(key);
             break;
           }
         }
       }
     }
+    const sv = this._srcVel;
+    const cv = this.camVel;
     for (let i = 0; i < slots.length; i++) {
       const t = targets[i];
       const a = slots[i] === null ? null : findTraffic(list, slots[i]);
       if (!a) {
+        if (slots[i] !== null) this.trafficPrev.delete(slots[i]);
         slots[i] = null;
         t.active = false; // the voice releases (fades out) on its own
         continue;
@@ -456,27 +571,21 @@ class AudioSystem {
       const dy = (a.y ?? 0) - cam.y;
       const dz = a.z - cam.z;
       const d = Math.max(1, Math.hypot(dx, dy, dz));
-      let prev = this.trafficPrev.get(slots[i]);
-      if (!prev) {
-        prev = { d, vr: 0, y: a.y ?? 0, climb: 0 };
-        this.trafficPrev.set(slots[i], prev);
-      } else if (dt > 0) {
-        prev.vr += ((d - prev.d) / dt - prev.vr) * Math.min(1, dt / 0.3);
-        prev.climb += (((a.y ?? 0) - prev.y) / dt - prev.climb) * Math.min(1, dt / 1);
-        prev.d = d;
-        prev.y = a.y ?? 0;
-      }
+      if (frozen) sv.x = sv.y = sv.z = 0;
+      else if (!trafficVelocity(a, sv)) this._fallbackVelocity(slots[i], a, dt, sv);
+      // radial components on the camera → aircraft line
+      const away = (sv.x * dx + sv.y * dy + sv.z * dz) / d;
+      const toward = (cv.x * dx + cv.y * dy + cv.z * dz) / d;
       this._tmp.set(dx, dy, dz).applyQuaternion(this._camQi);
       t.active = true;
       t.kind = trafficKind(a.type);
       t.distance = d;
       t.pan = clamp(this._tmp.x / d, -1, 1);
-      t.doppler = dopplerFactor(prev.vr);
-      t.power = trafficPower(a, prev.climb);
+      t.doppler = dopplerMoving(away, toward);
+      t.power = trafficPower(a, Number.isFinite(a.vs) ? a.vs : sv.y);
       t.alpha = clamp(Number.isFinite(a.alpha) ? a.alpha : 1);
     }
-    if (this.trafficPrev.size > 24) for (const k of this.trafficPrev.keys()) if (!slots.includes(k)) this.trafficPrev.delete(k);
-    this.engine.updateTraffic(targets, dt);
+    this.engine.updateTraffic(targets, dt, cut);
   }
 
   /** EGPWS look-ahead along the velocity vector (terrain only, sea excluded). */
@@ -588,7 +697,15 @@ class AudioSystem {
       this.lastAircraft = a;
       this._onAircraftChanged(a);
     }
-    if (!this.engine) return;
+    if (!this.engine) {
+      // no AudioContext yet (before the first gesture): keep the cheap bookkeeping that stats()
+      // reports — engine type and listener geometry — current
+      fillFrame(this.frame, a.state, a.config, this.track);
+      const fw = this._fwd.set(0, 0, -1);
+      if (a.state.quaternion) fw.applyQuaternion(a.state.quaternion);
+      if (a.state.position) this._computeView(a.state.position, fw, ctx.cameraMode ?? 'chase', dt);
+      return;
+    }
     const t0 = performance.now();
     const state = a.state;
     const replay = this.replayActive || ctx.cameraMode === 'replay';
@@ -641,9 +758,16 @@ class AudioSystem {
       }
     }
 
+    // the camera moves on real frame time (also in pauses and replays): track its velocity for the
+    // fly-by doppler every frame; a cut is handed to the fly-by voices on their next update
+    const camDt = ctx.time?.dt > 0 ? ctx.time.dt : stepDt;
+    if (this._trackCamera(camDt, this.view.jump)) this._trafficCut = true;
     this.engine.update(f, this.view, paused ? 0 : stepDt, realDt || 1 / 60);
     this.view.jump = false;
-    if (!paused) this._updateTraffic(stepDt);
+    if (!paused) {
+      this._updateTraffic(stepDt, !(dt > 0), this._trafficCut);
+      this._trafficCut = false;
+    }
     // callouts / ATC / speech: a failure there must never take the sounds down with it (main.js
     // disables a system whose update throws) — report it, reset the speech queue, carry on
     try {

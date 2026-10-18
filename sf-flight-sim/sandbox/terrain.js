@@ -7,8 +7,10 @@
 //          &water=0 (no stand-in water) &env=0 &fov=60 &cam=x,y,z&look=x,y,z (local metres)
 //          &agl=1 (cam y above ground) &fly=1 (non-manual: slow fly-forward to watch LOD morphing)
 //          &drop=imagery-hi.jpg:1 (first n loads of a data file fail: late-data polling)
+//          &maxtex=12 (pretend the GPU has that many fragment texture units: reduced shader variants)
 //   window.__terrainInfo() stats · window.__terrainGroundXZ(step) world x,z under each pixel (colour
-//   calibration against the imagery)
+//   calibration against the imagery) · window.__terrainSamplers() active samplers of the terrain
+//   program per stage (relinked with a stub for the other stage) and in all
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 import { latLonToLocal } from '../src/core/geo.js';
@@ -62,6 +64,9 @@ if (params.has('drop')) {
   }
 }
 if (params.has('quality')) ctx.settings.quality = params.get('quality');
+// &maxtex=N: what a D3D11 / Metal GPU reports is 16 — lower it to exercise the reduced variants (three
+// then also warns for units >= N, like a real 16-unit GPU does)
+if (params.has('maxtex')) ctx.renderer.capabilities.maxTextures = Number(params.get('maxtex'));
 ctx.settings.timeOfDay = time;
 ctx.settings.fog = Number(params.get('fog') ?? 0);
 ctx.settings.clouds = cloudsParam;
@@ -222,6 +227,57 @@ async function main() {
       }
     }
     return { step, w, h, xz: out };
+  };
+  /**
+   * Texture units of the terrain program(s): `all` = active samplers of the linked program (what three
+   * binds: one unit each), `fragment` / `vertex` = the samplers each stage uses on its own (the program
+   * relinked with a stub main() in the other stage). D3D11 / Metal allow 16 per stage.
+   */
+  window.__terrainSamplers = () => {
+    const gl = ctx.renderer.getContext();
+    const types = new Set([gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_CUBE, gl.SAMPLER_2D_SHADOW, gl.SAMPLER_2D_ARRAY, gl.SAMPLER_2D_ARRAY_SHADOW, gl.SAMPLER_CUBE_SHADOW, gl.INT_SAMPLER_2D, gl.UNSIGNED_INT_SAMPLER_2D]);
+    const active = (prog) => {
+      const out = [];
+      const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
+      for (let i = 0; i < n; i++) {
+        const u = gl.getActiveUniform(prog, i);
+        if (types.has(u.type)) out.push(u.size > 1 ? `${u.name}x${u.size}` : u.name);
+      }
+      return out;
+    };
+    const link = (vs, fs) => {
+      const v = gl.createShader(gl.VERTEX_SHADER);
+      gl.shaderSource(v, vs);
+      gl.compileShader(v);
+      const f = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(f, fs);
+      gl.compileShader(f);
+      const p = gl.createProgram();
+      gl.attachShader(p, v);
+      gl.attachShader(p, f);
+      gl.linkProgram(p);
+      const ok = gl.getProgramParameter(p, gl.LINK_STATUS);
+      const res = ok ? active(p) : { error: (gl.getProgramInfoLog(p) + gl.getShaderInfoLog(v) + gl.getShaderInfoLog(f)).slice(0, 300) };
+      gl.deleteProgram(p);
+      gl.deleteShader(v);
+      gl.deleteShader(f);
+      return res;
+    };
+    const out = { MAX_TEXTURE_IMAGE_UNITS: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS), maxTexturesUsedByThree: ctx.renderer.capabilities.maxTextures, programs: [] };
+    for (const p of ctx.renderer.info.programs) {
+      if (!/terrain/.test(p.name)) continue;
+      const sh = gl.getAttachedShaders(p.program);
+      const src = (t) => gl.getShaderSource(sh.find((x) => gl.getShaderParameter(x, gl.SHADER_TYPE) === t));
+      const vs = src(gl.VERTEX_SHADER);
+      const fs = src(gl.FRAGMENT_SHADER);
+      const stub = (s, body) => s.slice(0, s.lastIndexOf('void main()')) + `void main() { ${body} }\n`;
+      const all = active(p.program);
+      const fragment = link(stub(vs, 'gl_Position = vec4(0.0);'), fs);
+      const vertex = link(vs, stub(fs, 'gl_FragColor = vec4(1.0);'));
+      out.programs.push({ name: p.name, key: p.cacheKey?.slice(-60), all: all.length, fragmentN: fragment.length, vertexN: vertex.length, allNames: all, fragment, vertex });
+    }
+    out.plan = T.object?.children?.[0]?.material?.userData?.samplerPlan ?? null;
+    return out;
   };
   const fly = params.get('fly') === '1';
   const dir = new THREE.Vector3();

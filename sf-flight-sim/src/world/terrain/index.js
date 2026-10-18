@@ -4,20 +4,33 @@
 //
 // Sets ctx.world.terrain = { getHeight, isWater, getNormal, bounds, heightTexture, … } before init
 // resolves. Heavy decoding runs in Web Workers (loader.js / worker.js).
+//
+// Texture units (the critical budget: 16 per fragment shader on D3D11 / Metal): the terrain program
+// binds 8 textures of its own — node list, height atlas, shading atlas, land-cover array, 3 imagery
+// rasters, detail array (shaders.js TERRAIN_SAMPLERS; material.js drops optional ones on smaller GPUs).
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { createHeightField, conformCoast, WATER_LEVEL } from './heightfield.js';
 import { jobPrepare, jobDetailTextures, CANOPY_SHADOW_ELEVATIONS } from './jobs.js';
 import { createJobRunner } from './loader.js';
-import { createHeightTexture, createDataTexture, createTerrainUniforms, setRaster } from './material.js';
+import { buildHeightAtlas, composeLayers, extractTile, halfFloor } from './atlas.js';
+import {
+  createHeightAtlasTexture,
+  createDataTexture,
+  createArrayTexture,
+  createTerrainUniforms,
+  setRaster,
+  setLandcover,
+} from './material.js';
 import { createTerrainRenderer } from './mesh.js';
 import { LOD_DEFAULTS } from './cdlod.js';
 
 export { loadTerrainData, createHeightField, bakeFlattenZones, buildWaterMasks, conformCoast } from './heightfield.js';
 
+/** Land-cover rasters, in the order of the land-cover array's layers (shaders.js LANDCOVER_LAYERS). */
 const LANDCOVER = [
-  { name: 'landcover-hi', png: 'landcover-hi.png', json: 'landcover-hi.json', slot: 'LcHi' },
-  { name: 'landcover', png: 'landcover.png', json: 'landcover.json', slot: 'LcBase' },
+  { name: 'landcover-hi', png: 'landcover-hi.png', json: 'landcover-hi.json' },
+  { name: 'landcover', png: 'landcover.png', json: 'landcover.json' },
 ];
 // Late data files (another agent's pipeline still running): look again after 5, 10, 20 … 160 s
 // (~5 min in all) with ONE cheap request per try (the .json), so a missing file costs a handful of
@@ -32,6 +45,11 @@ const WB_STRENGTH = 0.8;
  * imagery's own values instead of tone-mapping the graded photo a second time.
  */
 export const PHOTO_REFERENCE = Object.freeze({ exposure: 0.95, irradiance: 3.4 });
+/**
+ * Straw hue floor of the lit dry grass (shaders.js tStrawLit), as green/red share above blue:
+ * 0.6 ≈ 36° by day; with the sun low it eases to ≈ 26° (golden-hour light stays warm, never salmon).
+ */
+export const STRAW_HUE = Object.freeze({ day: 0.6, low: 0.43 });
 
 /**
  * @param {object} ctx engine context (CONTRACTS.md)
@@ -46,6 +64,7 @@ export async function init(ctx) {
   const maxAniso = ctx.renderer?.capabilities?.getMaxAnisotropy?.() ?? 4;
   const anisotropy = Math.min(8, maxAniso);
   const imgAnisotropy = Math.min(16, maxAniso); // grazing runway views: keep the imagery crisp
+  const maxTextureSize = ctx.renderer?.capabilities?.maxTextureSize ?? 4096;
 
   // ---- fetch everything in parallel -------------------------------------------------------
   const metaP = ctx.data.json('terrain.json');
@@ -75,41 +94,27 @@ export async function init(ctx) {
     console.warn('[terrain] land cover unavailable', err);
     return null;
   });
-  const detailP = runB.run('detail', { size: 256 }).catch(() => jobDetailTextures(256));
+  const detailP = runB.run('detail', {}).catch(() => jobDetailTextures());
   const grids = await gridsP;
   timings.decode = Math.round(performance.now() - t1);
   const lc = await lcP;
   timings.landcover = Math.round(performance.now() - t1);
   // Coastline conformance against the land cover actually loaded (heightfield.js conformCoast): the
-  // main-thread copy here (CPU queries + height textures), worker A's own copy in stage 2 (shading
-  // maps + node bounds) — the masks are copied to it, not transferred (isWater keeps using them).
+  // main-thread copy here (CPU queries), worker A's own copy in stage 2 (atlases + node bounds) — the
+  // masks are copied to it, not transferred (isWater keeps using them).
   const masks = lc?.masks ?? [];
   if (masks.length) timings.coast = conformCoast(grids, masks);
   const prepP = runA
-    .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined }, { transfer: false })
+    .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined, maxSize: maxTextureSize }, { transfer: false })
     .catch((err) => {
       console.warn('[terrain] prepare in worker failed, running inline', err);
-      return jobPrepare(grids);
+      return jobPrepare(grids, null, { maxSize: maxTextureSize });
     });
 
   // ---- CPU query API (set before init resolves) ----------------------------------------------
   let field = createHeightField(grids, { waterMasks: masks, flattenZones: zones });
-  // The BASE grid's R32F texture doubles as the contract heightTexture when float textures can be
-  // linearly filtered (texelFetch in the terrain shader ignores the filter): one 12 MB copy, not two.
-  const floatLinear = !!ctx.renderer?.extensions?.has?.('OES_texture_float_linear');
   const baseIndex = grids.length > 1 ? grids.length - 2 : 0;
-  let baseHeightTex = null;
-  const getBaseHeightTexture = () => {
-    if (!baseHeightTex) {
-      baseHeightTex = createHeightTexture(grids[baseIndex]);
-      if (floatLinear) {
-        baseHeightTex.minFilter = baseHeightTex.magFilter = THREE.LinearFilter;
-        describeHeightTexture(baseHeightTex, grids[baseIndex], 'float32');
-      }
-    }
-    return baseHeightTex;
-  };
-  let heightTex = null;
+  let heightTex = null; // contract heightTexture (R16F, linear) over the BASE grid
   const api = {
     /** Terrain / seabed height (m MSL), bilinear, flatten zones baked in. */
     getHeight: field.getHeight,
@@ -128,13 +133,13 @@ export async function init(ctx) {
     waterLevel: WATER_LEVEL,
     hasLandcover: field.hasLandcover,
     /**
-     * Linear-filtered height texture over `bounds` (BASE grid incl. flatten zones). R = metres MSL.
-     * Mapping in userData: uv = ((x - minX) / (maxX - minX), (z - minZ) / (maxZ - minZ)), texel
-     * centres at +0.5, row 0 = north (flipY false). Created on first access.
+     * Linear-filtered half-float height texture over the BASE grid (incl. flatten zones). R = metres
+     * MSL, rounded down to half precision (<= 2 mm low near sea level). Mapping in userData (bounds,
+     * spacing): uv = ((x - minX) / (maxX - minX), (z - minZ) / (maxZ - minZ)), texel centres at +0.5,
+     * row 0 = north (flipY false). Created on first access.
      */
     get heightTexture() {
-      if (floatLinear) return getBaseHeightTexture();
-      return (heightTex ??= makeHalfHeightTexture(grids[baseIndex]));
+      return (heightTex ??= halfHeightTexture(grids[baseIndex]));
     },
     timings,
     stats: () => null,
@@ -150,8 +155,8 @@ export async function init(ctx) {
   let canopyShadowTable = null; // jobCanopyTexture().shadowMean
   let disposed = false;
   const owned = [];
-  const lcTextures = {};
   const imgTextures = {};
+  let lcTexture = null;
   let offSettings = null;
 
   const pollTimers = new Set();
@@ -189,49 +194,55 @@ export async function init(ctx) {
     timings.prepare = Math.round(performance.now() - t1);
     runA.terminate();
     if (disposed) return;
-    const heightTextures = grids.map((g, k) => (k === baseIndex ? getBaseHeightTexture() : createHeightTexture(g)));
-    const shadingTextures = grids.map((g, k) => releaseAfterUpload(createDataTexture(prep.shading[k], g.width, g.height, `terrain-shading-${g.name}`, anisotropy)));
-    const tiled = (t, name) => {
-      const tex = createDataTexture(t.data ?? t, t.size ?? 256, t.size ?? 256, name, anisotropy);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    };
-    const detailTexture = tiled(details.detail ?? details, 'terrain-detail');
-    const canopyTexture = details.canopy ? tiled(details.canopy, 'terrain-canopy') : null;
-    const grassTexture = details.grass ? tiled(details.grass, 'terrain-grass') : null;
-    owned.push(...heightTextures.filter((t) => t !== baseHeightTex), ...shadingTextures, detailTexture);
-    for (const t of [canopyTexture, grassTexture]) if (t) owned.push(t);
+    const layout = prep.layout;
+    // contract heightTexture straight from the atlas' BASE tile (no main-thread conversion)
+    if (!heightTex) heightTex = halfHeightTexture(grids[baseIndex], extractTile(prep.heights, layout, baseIndex));
+    const heightAtlas = releaseAfterUpload(createHeightAtlasTexture(prep.heights, layout));
+    const shadingAtlas = releaseAfterUpload(createDataTexture(prep.shading, layout.width, layout.height, 'terrain-shading-atlas', anisotropy));
+    const detailTexture = releaseAfterUpload(createArrayTexture(details.data, details.size, details.size, details.depth, 'terrain-detail', { repeat: true, anisotropy }));
+    owned.push(heightAtlas, shadingAtlas, detailTexture);
     const uniforms = createTerrainUniforms({
       grids,
-      heightTextures,
-      shadingTextures,
+      layout,
+      heightTexture: heightAtlas,
+      shadingTexture: shadingAtlas,
       nodeTexture: null,
       detailTexture,
-      canopyTexture,
-      grassTexture,
       root: { x: LOD_DEFAULTS.rootX, z: LOD_DEFAULTS.rootZ },
     });
-    canopyShadowTable = details.canopy?.shadowMean ?? null;
+    canopyShadowTable = details.canopyShadowMean ?? null;
     uniforms.uImgGain.value = Math.PI / (PHOTO_REFERENCE.exposure * PHOTO_REFERENCE.irradiance);
     uniforms.uNight.value = ctx.env?.nightFactor ?? 0;
     updateLighting(uniforms, ctx, canopyShadowTable);
     const renderer = createTerrainRenderer({ uniforms, nGrids: grids.length, pyramids: prep.pyramids, quality: ctx.settings?.quality ?? 'high' });
 
-    // land cover textures (+ late arrival)
+    // land cover: ONE 2D array texture, a layer per raster (+ late arrival). The packed rasters stay
+    // on the CPU only while a layer is still missing (a late raster rebuilds the whole array).
+    const lcData = LANDCOVER.map(() => null);
+    const lcHave = LANDCOVER.map(() => false);
     const applyLandcover = (res) => {
-      if (!res?.rasters?.length) return false;
-      for (const r of res.rasters) {
-        const spec = LANDCOVER.find((x) => x.name === r.name);
-        if (!spec) continue;
-        lcTextures[spec.slot]?.dispose();
-        const tex = releaseAfterUpload(createDataTexture(r.data, r.width, r.height, `terrain-${r.name}`, anisotropy));
-        lcTextures[spec.slot] = tex;
-        setRaster(uniforms, spec.slot, tex, r.bounds);
+      let any = false;
+      for (const r of res?.rasters ?? []) {
+        const k = LANDCOVER.findIndex((x) => x.name === r.name);
+        if (k < 0) continue;
+        lcData[k] = r;
+        lcHave[k] = true;
+        any = true;
+      }
+      if (!any) return false;
+      const arr = composeLayers(lcData, 1);
+      const complete = lcHave.every(Boolean);
+      lcTexture?.dispose();
+      lcTexture = createArrayTexture(arr.data, arr.width, arr.height, arr.depth, 'terrain-landcover', { anisotropy });
+      setLandcover(uniforms, lcTexture, lcData.map((r, k) => r && { bounds: r.bounds, scale: arr.scale[k] }));
+      if (complete) {
+        releaseAfterUpload(lcTexture);
+        lcData.fill(null); // every layer is on the GPU now
       }
       return true;
     };
+    const missingLandcover = () => LANDCOVER.filter((_, k) => !lcHave[k]);
     applyLandcover(lc);
-    const missingLandcover = () => LANDCOVER.filter((spec) => !lcTextures[spec.slot]);
     if (!missingLandcover().length) runB.terminate();
     else {
       // any raster still missing (another agent's pipeline still writing): fetch just those later,
@@ -246,12 +257,12 @@ export async function init(ctx) {
           if (!applyLandcover(res)) return false;
           lcMasks = [...lcMasks, ...res.masks];
           conformCoast(grids, res.masks);
-          for (const t of heightTextures) t.needsUpdate = true;
+          // heights changed near the coast: refresh the GPU copies (atlas + contract texture)
+          heightAtlas.image = { data: buildHeightAtlas(grids, layout), width: layout.width, height: layout.height };
+          releaseAfterUpload(heightAtlas).needsUpdate = true;
           if (heightTex) {
-            const src = grids[baseIndex].data;
-            const dst = heightTex.image.data;
-            for (let i = 0; i < dst.length; i++) dst[i] = THREE.DataUtils.toHalfFloat(src[i]);
-            heightTex.needsUpdate = true;
+            heightTex.image = { data: halfData(grids[baseIndex]), width: grids[baseIndex].width, height: grids[baseIndex].height };
+            releaseAfterUpload(heightTex).needsUpdate = true;
           }
           field = createHeightField(grids, { waterMasks: lcMasks, flattenZones: zones });
           api.hasLandcover = field.hasLandcover;
@@ -306,8 +317,9 @@ export async function init(ctx) {
     });
     api.object = renderer.group;
     api.uniforms = uniforms;
-    api.stats = () => ({ ...renderer.stats, drawCalls: 2, lod: renderer.config });
+    api.stats = () => ({ ...renderer.stats, drawCalls: 2, lod: renderer.config, samplers: renderer.materials[0].userData.samplerPlan ?? null });
     api.debug.renderer = renderer;
+    api.debug.layout = layout;
     timings.gpu = Math.round(performance.now() - t0);
   }
 
@@ -323,9 +335,8 @@ export async function init(ctx) {
     pollTimers.clear();
     offSettings?.();
     gpu?.renderer.dispose();
-    for (const t of [...owned, ...Object.values(lcTextures), ...Object.values(imgTextures)]) t?.dispose();
+    for (const t of [...owned, lcTexture, ...Object.values(imgTextures)]) t?.dispose();
     heightTex?.dispose();
-    baseHeightTex?.dispose();
     runA.terminate();
     runB.terminate();
     if (ctx.world.terrain === api) ctx.world.terrain = null;
@@ -418,9 +429,8 @@ async function fetchFarImagery(ctx, far) {
 /**
  * Drops the CPU-side pixels (typed array / ImageBitmap) once three has uploaded the texture: only
  * the GPU copy is sampled, and on integrated GPUs both copies would sit in the same system RAM
- * (~140 MB for the imagery, land cover and shading maps). Only for textures that are never
- * re-uploaded (a late raster gets a NEW texture); the height textures stay intact (shared with the
- * CPU height field).
+ * (~140 MB for the imagery, land cover and atlases). For textures that are never re-uploaded as they
+ * are (a late raster gets a NEW texture or new image data, re-armed by calling this again).
  */
 function releaseAfterUpload(tex) {
   const prev = tex.onUpdate;
@@ -429,7 +439,7 @@ function releaseAfterUpload(tex) {
     prev?.(t);
     const img = t.image;
     if (typeof ImageBitmap !== 'undefined' && img instanceof ImageBitmap) img.close();
-    else if (img?.data) t.image = { width: img.width, height: img.height, data: null };
+    else if (img?.data) t.image = { width: img.width, height: img.height, depth: img.depth, data: null };
   };
   return tex;
 }
@@ -456,7 +466,7 @@ function describeHeightTexture(tex, g, type) {
     bounds,
     spacing: g.spacing,
     channel: 'r',
-    units: 'metres MSL (negative = seabed)',
+    units: 'metres MSL (negative = seabed), rounded down to half precision',
     type,
     mapping: 'uv = ((x - minX) / (maxX - minX), (z - minZ) / (maxZ - minZ)); texel centres at +0.5; row 0 = north (v = 0), flipY false',
     // vec4 for shaders: uv = (xz - b.xy) * b.zw
@@ -465,19 +475,25 @@ function describeHeightTexture(tex, g, type) {
   return tex;
 }
 
-/** Contract heightTexture when float32 textures cannot be filtered: a linear half-float copy. */
-function makeHalfHeightTexture(g) {
-  const half = new Uint16Array(g.data.length);
-  for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(g.data[i]);
-  const tex = new THREE.DataTexture(half, g.width, g.height, THREE.RedFormat, THREE.HalfFloatType);
+/** Half-float bits of a grid (rounded toward -Infinity, like the GPU height atlas). */
+function halfData(g) {
+  const out = new Uint16Array(g.data.length);
+  for (let i = 0; i < out.length; i++) out[i] = halfFloor(g.data[i]);
+  return out;
+}
+
+/** The contract heightTexture: a linear-filtered half-float copy of grid g (data: its half bits). */
+function halfHeightTexture(g, data = halfData(g)) {
+  const tex = new THREE.DataTexture(data, g.width, g.height, THREE.RedFormat, THREE.HalfFloatType);
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = false;
+  tex.unpackAlignment = 2;
   tex.colorSpace = THREE.NoColorSpace;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.name = 'terrain-height-linear';
   describeHeightTexture(tex, g, 'float16');
   tex.needsUpdate = true;
-  return tex;
+  return releaseAfterUpload(tex);
 }
 
 const smoothstep = (a, b, x) => {
@@ -492,6 +508,9 @@ const smoothstep = (a, b, x) => {
  *    reaches the ground twice, through the hemisphere light AND the PMREM environment map). Removes
  *    WB_STRENGTH of the light's chroma on a horizontal surface by day; fades out toward sunset (golden
  *    light stays golden) and at night (moonlight stays blue).
+ *  - uStraw / uStrawHue: the dry-grass hue floor of the lit colour (off at night) and its hue, which
+ *    eases from ~36° by day to ~26° with the sun low — the warm light still tints the hills golden-orange
+ *    at golden hour, it only stops at salmon / rust.
  *  - uSunXZ / uSunShare / uCanopyShadowMean: sun direction, direct-sun share of the light on flat
  *    ground and the canopy pattern's mean cast shadow (crown shadows in shaders.js).
  *  - uInvTone: photo calibration only while the renderer tone-maps with ACES.
@@ -503,6 +522,11 @@ export function updateLighting(u, c, shadowTable = null) {
   const env = c?.env;
   const scene = c?.scene;
   u.uInvTone.value = c?.renderer?.toneMapping === THREE.ACESFilmicToneMapping ? 1 : 0;
+  const night = env?.nightFactor ?? 0;
+  const elev = Number.isFinite(env?.sunElevation) ? env.sunElevation : 45;
+  const day = smoothstep(4, 22, elev);
+  u.uStraw.value = 1 - night;
+  u.uStrawHue.value = STRAW_HUE.low + (STRAW_HUE.day - STRAW_HUE.low) * day;
   const sun = env?.sun;
   const hemi = env?.hemi;
   const out = u.uWB.value;
@@ -511,7 +535,6 @@ export function updateLighting(u, c, shadowTable = null) {
     u.uSunShare.value = 0;
     return;
   }
-  const elev = Number.isFinite(env.sunElevation) ? env.sunElevation : 45;
   const sunUp = sun.visible !== false && !env.keyIsMoon && elev > 0;
   const sunI = sunUp ? sun.intensity * Math.sin((elev * Math.PI) / 180) : 0;
   const hi = hemi.intensity ?? 1;
@@ -550,7 +573,7 @@ export function updateLighting(u, c, shadowTable = null) {
     const t = (e - E[i - 1]) / (E[i] - E[i - 1]);
     u.uCanopyShadowMean.value = shadowTable[i - 1] + (shadowTable[i] - shadowTable[i - 1]) * Math.min(Math.max(t, 0), 1);
   }
-  const k = WB_STRENGTH * smoothstep(4, 22, elev) * (1 - (env.nightFactor ?? 0));
+  const k = WB_STRENGTH * day * (1 - night);
   if (!(L > 1e-5) || !(r > 1e-6 && g > 1e-6 && b > 1e-6) || k <= 0) return out.set(1, 1, 1);
   const f = (ch) => Math.min(1.35, Math.max(0.75, 1 + (L / ch - 1) * k));
   return out.set(f(r), f(g), f(b));

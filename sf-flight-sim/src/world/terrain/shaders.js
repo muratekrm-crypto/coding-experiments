@@ -2,6 +2,14 @@
 // vertex morph (GPU twin of cdlod.js morphVertex) and the surface shading (satellite imagery +
 // land-cover-driven detail). Injected into a MeshStandardMaterial via onBeforeCompile (material.js),
 // so three's lighting, shadows, log depth and the env system's fog chunks all apply unchanged.
+//
+// Texture units: a fragment shader gets only 16 samplers on D3D11 (Windows browsers) and Metal (every
+// macOS browser), and three warns as soon as a program's samplers exceed MAX_TEXTURE_IMAGE_UNITS. The
+// env fog (4), IBL (envMap), the BRDF LUT (dfgLUT) and the sun's shadow map take 7, so the terrain
+// keeps its own to 8 (TERRAIN_SAMPLERS): every DEM grid is a tile of ONE height atlas and ONE shading
+// atlas (atlas.js), land cover hi/base and the tiled detail/canopy/grass maps are 2D array textures.
+// material.js counts the units of each compiled variant and drops optional maps if a GPU has fewer.
+import { ATLAS_GUTTER } from './atlas.js';
 
 /** Ground size (m) of one tile of the canopy texture (jobs.js jobCanopyTexture). */
 export const CANOPY_TILE_M = 160;
@@ -11,30 +19,70 @@ export const GRASS_TILE_M = 1.37;
 export const CANOPY_RELIEF_M = 5;
 /** Sun-ward distances (m) of the two cast-shadow taps of the canopy shading. */
 export const CANOPY_SHADOW_TAPS = Object.freeze([1.7, 3.8]);
+/** Layers of the tiled detail array texture (jobs.js jobDetailTextures). */
+export const DETAIL_LAYERS = Object.freeze({ detail: 0, canopy: 1, grass: 2 });
+/** Layers of the land-cover array texture (index.js; atlas.js composeLayers). */
+export const LANDCOVER_LAYERS = Object.freeze({ hi: 0, base: 1 });
 
 /** Width (texels) of the node data texture: node i uses texels 2i and 2i + 1. */
 export const NODE_TEX_W = 1024;
 
+/**
+ * The terrain program's own samplers per stage (the full variant). Shared names are ONE texture unit.
+ * Optional ones can be compiled out (samplerPlan) when a GPU has fewer units than fog + IBL + shadows
+ * + these need.
+ */
+export const TERRAIN_SAMPLERS = Object.freeze({
+  vertex: Object.freeze(['tNodes', 'tH', 'tLc']),
+  fragment: Object.freeze(['tH', 'tN', 'tLc', 'tImgHi', 'tImgBase', 'tImgFar', 'tDet']),
+});
+/** Optional samplers, in the order they are dropped: [define, sampler]. */
+export const OPTIONAL_SAMPLERS = Object.freeze([
+  ['TERRAIN_NO_FAR_MAP', 'tImgFar'], // beyond the base imagery: procedural colour + estimated cover
+  ['TERRAIN_NO_DETAIL', 'tDet'], // no tiled detail / canopy / grass layers
+]);
+/** Units the env fog (4), envMap, dfgLUT and one shadow map add to every lit, fogged material. */
+export const TYPICAL_EXTERNAL_SAMPLERS = 7;
+
+/**
+ * Shader variant that fits `maxUnits` texture units next to `external` samplers (fog, IBL, BRDF LUT,
+ * shadow maps): optional maps are dropped (OPTIONAL_SAMPLERS order) until it fits.
+ * @returns {{defines:string[], own:number, units:number, fits:boolean}}
+ */
+export function samplerPlan(maxUnits = 16, external = TYPICAL_EXTERNAL_SAMPLERS) {
+  const own = new Set([...TERRAIN_SAMPLERS.vertex, ...TERRAIN_SAMPLERS.fragment]);
+  const defines = [];
+  for (const [define, name] of OPTIONAL_SAMPLERS) {
+    if (own.size + external <= maxUnits) break;
+    defines.push(define);
+    own.delete(name);
+  }
+  return { defines, own: own.size, units: own.size + external, fits: own.size + external <= maxUnits };
+}
+
 const range = (n) => [...Array(n).keys()];
 
-/** Uniform declarations for n grids (finest first). */
+/** Uniform declarations for n grids (finest first): one height + one shading atlas, a tile per grid. */
 export function gridUniformsGLSL(n) {
-  return range(n)
-    .map(
-      (k) => `uniform highp sampler2D tH${k};  // R32F heights (m), texelFetch only
-uniform sampler2D tN${k};          // RGBA8 shading map: normal.xz, fine cavity, coarse cavity
-uniform vec4 uG${k};               // minX, minZ, 1/spacing, blend texels
-uniform vec4 uGS${k};              // width, height, 1/width, 1/height (texels)`,
-    )
-    .join('\n');
+  return [
+    'uniform highp sampler2D tH;  // R16F height atlas (atlas.js), texelFetch only',
+    'uniform sampler2D tN;        // RGBA8 shading atlas, same layout: normal.xz, fine cavity, coarse cavity',
+    'uniform vec2 uAtlasInv;      // 1 / atlas size (texels)',
+    ...range(n).map(
+      (k) => `uniform vec4 uG${k};   // minX, minZ, 1/spacing, blend texels
+uniform vec4 uGS${k};  // width, height (texels), atlas offset x, y (texels) of the tile`,
+    ),
+  ].join('\n');
 }
 
 /**
- * Weight / sample functions + composites. `withHeight`: vertex stage (texelFetch heights),
- * `withShading`: fragment stage (filtered shading maps).
+ * Weight / sample functions + composites. `withHeight`: texelFetch heights (both stages),
+ * `withShading`: fragment stage (filtered shading maps; the caller passes dFdx / dFdy of p, taken in
+ * uniform control flow).
  */
 export function gridFunctionsGLSL(n, { withHeight = false, withShading = false } = {}) {
-  let s = '';
+  let s = `
+#define T_ATLAS_GUTTER ${ATLAS_GUTTER.toFixed(1)}`;
   for (const k of range(n)) {
     s += `
 float tgWeight${k}(vec2 p) {
@@ -51,31 +99,42 @@ float tgHeight${k}(vec2 p) {
   vec2 f = clamp((p - uG${k}.xy) * uG${k}.z - 0.5, vec2(0.0), uGS${k}.xy - 1.0);
   ivec2 i = min(ivec2(f), ivec2(uGS${k}.xy) - 2);
   vec2 t = f - vec2(i);
-  float a = texelFetch(tH${k}, i, 0).r;
-  float b = texelFetch(tH${k}, i + ivec2(1, 0), 0).r;
-  float c = texelFetch(tH${k}, i + ivec2(0, 1), 0).r;
-  float d = texelFetch(tH${k}, i + ivec2(1, 1), 0).r;
+  ivec2 o = ivec2(uGS${k}.zw) + i;
+  float a = texelFetch(tH, o, 0).r;
+  float b = texelFetch(tH, o + ivec2(1, 0), 0).r;
+  float c = texelFetch(tH, o + ivec2(0, 1), 0).r;
+  float d = texelFetch(tH, o + ivec2(1, 1), 0).r;
   float h0 = a + (b - a) * t.x;
   return h0 + (c + (d - c) * t.x - h0) * t.y;
 }`;
     if (withShading)
       s += `
-vec4 tgShade${k}(vec2 p) {
-  return texture(tN${k}, (p - uG${k}.xy) * uG${k}.z * uGS${k}.zw);
+vec4 tgShade${k}(vec2 p, vec2 dpx, vec2 dpy) {
+  // texel coordinates in the tile, edge-clamped (the coarsest grid extends beyond its data)
+  vec2 f = clamp((p - uG${k}.xy) * uG${k}.z, vec2(0.5), uGS${k}.xy - 0.5);
+  // footprint clamp: a mip / anisotropic lookup reaches <= ~3.5x its gradient; keep it inside this
+  // tile + its gutter (no bleeding from the neighbour tiles). Deep inside a tile nothing is clamped.
+  float e = min(min(f.x, f.y), min(uGS${k}.x - f.x, uGS${k}.y - f.y));
+  float cmax = (e + T_ATLAS_GUTTER) * 0.25;
+  vec2 gx = dpx * uG${k}.z;
+  vec2 gy = dpy * uG${k}.z;
+  gx *= min(1.0, cmax * inversesqrt(max(dot(gx, gx), 1e-12)));
+  gy *= min(1.0, cmax * inversesqrt(max(dot(gy, gy), 1e-12)));
+  return textureGrad(tN, (uGS${k}.zw + f) * uAtlasInv, gx * uAtlasInv, gy * uAtlasInv);
 }`;
   }
   // composite, finest first: identical to heightfield.js getHeight()
-  const composite = (type, name, fn) => {
-    if (n === 1) return `\n${type} ${name}(vec2 p) { return ${fn}0(p); }`;
-    let c = `\n${type} ${name}(vec2 p) {\n  float w0 = tgWeight0(p);\n  if (w0 >= 1.0) return ${fn}0(p);\n  ${type} v = ${fn}${n - 1}(p);\n`;
+  const composite = (type, name, fn, params, args) => {
+    if (n === 1) return `\n${type} ${name}(${params}) { return ${fn}0(${args}); }`;
+    let c = `\n${type} ${name}(${params}) {\n  float w0 = tgWeight0(p);\n  if (w0 >= 1.0) return ${fn}0(${args});\n  ${type} v = ${fn}${n - 1}(${args});\n`;
     for (let k = n - 2; k >= 1; k--) {
-      c += `  float w${k} = tgWeight${k}(p);\n  if (w${k} >= 1.0) v = ${fn}${k}(p);\n  else if (w${k} > 0.0) v += (${fn}${k}(p) - v) * w${k};\n`;
+      c += `  float w${k} = tgWeight${k}(p);\n  if (w${k} >= 1.0) v = ${fn}${k}(${args});\n  else if (w${k} > 0.0) v += (${fn}${k}(${args}) - v) * w${k};\n`;
     }
-    c += `  if (w0 > 0.0) v += (${fn}0(p) - v) * w0;\n  return v;\n}`;
+    c += `  if (w0 > 0.0) v += (${fn}0(${args}) - v) * w0;\n  return v;\n}`;
     return c;
   };
-  if (withHeight) s += composite('float', 'terrainHeight', 'tgHeight');
-  if (withShading) s += composite('vec4', 'terrainShading', 'tgShade');
+  if (withHeight) s += composite('float', 'terrainHeight', 'tgHeight', 'vec2 p', 'p');
+  if (withShading) s += composite('vec4', 'terrainShading', 'tgShade', 'vec2 p, vec2 dpx, vec2 dpy', 'p, dpx, dpy');
   return s;
 }
 
@@ -87,10 +146,10 @@ uniform vec3 uSelCam;            // camera position the node selection was made 
 uniform vec2 uRoot;              // quadtree root corner (x, z)
 varying vec3 vTerrainPos;        // world position (the mesh has an identity transform)
 varying vec2 vTerrainLod;        // x = LOD level, y = morph 0..1 (debug views)
-uniform sampler2D tLcHi;
-uniform sampler2D tLcBase;
-uniform vec4 uLcHiB;
+uniform sampler2DArray tLc;      // land cover (RGBA4): layer 0 = hi (10 m), layer 1 = base (20 m)
+uniform vec4 uLcHiB;             // minX, minZ, 1/width, 1/height (m) of each land-cover raster
 uniform vec4 uLcBaseB;
+uniform vec4 uLcScale;           // share of its layer each raster fills (uv multiplier): xy hi, zw base
 uniform vec4 uHave;
 uniform float uCoastCut;         // 1: an opaque sea plane exists -> coastlines are cut per pixel
 
@@ -99,11 +158,11 @@ float tCoastWater(vec2 p) {
   float w = -1.0;
   if (uHave.w > 0.5) {
     vec2 uv = (p - uLcBaseB.xy) * uLcBaseB.zw;
-    if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) w = textureLod(tLcBase, uv, 2.0).r;
+    if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) w = textureLod(tLc, vec3(uv * uLcScale.zw, 1.0), 2.0).r;
   }
   if (uHave.z > 0.5) {
     vec2 uv = (p - uLcHiB.xy) * uLcHiB.zw;
-    if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) w = textureLod(tLcHi, uv, 3.0).r;
+    if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) w = textureLod(tLc, vec3(uv * uLcScale.xy, 0.0), 3.0).r;
   }
   return w;
 }
@@ -142,16 +201,22 @@ varying vec3 vTerrainPos;
 varying vec2 vTerrainLod;
 uniform sampler2D tImgHi;
 uniform sampler2D tImgBase;
+#ifndef TERRAIN_NO_FAR_MAP
 uniform sampler2D tImgFar;
-uniform sampler2D tLcHi;
-uniform sampler2D tLcBase;
-uniform sampler2D tDetail;
-uniform sampler2D tCanopy;  // R crown height, G per-crown tone, BA crown slope (jobs.js jobCanopyTexture)
-uniform sampler2D tGrass;   // R grain, G clumps, BA grain slope (jobs.js jobGrassTexture)
+#endif
+uniform sampler2DArray tLc;  // land cover (RGBA4): layer 0 = hi (10 m), layer 1 = base (20 m)
+uniform vec4 uLcScale;       // share of its layer each raster fills (uv multiplier): xy hi, zw base
+#ifndef TERRAIN_NO_DETAIL
+// tiled layers (jobs.js jobDetailTextures): 0 detail fBm (RGBA: general, crown domes, grain, macro),
+// 1 canopy (R crown height, G per-crown tone, BA crown slope), 2 grass (R grain, G clumps, BA grain slope)
+uniform sampler2DArray tDet;
+#endif
 uniform float uCanopyShadowMean; // mean cast-shadow fraction of the canopy at the current sun elevation
 uniform vec3 uSunXZ;        // horizontal unit direction toward the sun (x, z) + tan(sun elevation)
 uniform float uSunShare;    // share of direct sunlight in the light on flat ground (0 at night)
 uniform vec3 uWB;           // partial white balance of the env light (imagery already has daylight in it)
+uniform float uStraw;       // strength of the dry-grass hue floor (0 at night)
+uniform float uStrawHue;    // its hue as green share of (red - blue): 0.6 = 36 deg by day, lower with the sun low
 uniform float uInvTone;     // 1: the renderer tone-maps with ACES -> invert it on the imagery (photo calibration)
 uniform float uImgGain;     // 1 / (exposure x flat-ground light / PI) of the reference (noon) light
 uniform vec4 uImgHiB;    // minX, minZ, 1/width, 1/height (m) of each raster
@@ -210,10 +275,11 @@ vec3 tPhotoAlbedo(vec3 c) { return uInvTone > 0.5 ? tInvACES(c) * uImgGain : c; 
 
 // Straw hue floor for the LIT colour of dry grass: the imagery's reddish-tan grass (hue ~28-30 deg in
 // places) x the warm afternoon sun x the tone curve's hue skew turned sunlit slopes salmon-pink.
-// Raises green until the hue reaches ~36 deg (no change for greener or bluer colours), keeps luminance.
+// Raises green until the hue reaches uStrawHue x 60 deg (~36 deg by day, ~26 deg with the sun low, so
+// golden-hour light still warms the hills; no change for greener or bluer colours), keeps luminance.
 vec3 tStrawLit(vec3 c, float k) {
   if (k <= 0.001 || c.r <= c.b) return c;
-  vec3 s = vec3(c.r, max(c.g, c.b + 0.6 * (c.r - c.b)), c.b);
+  vec3 s = vec3(c.r, max(c.g, c.b + uStrawHue * (c.r - c.b)), c.b);
   s *= tLuma(c) / max(tLuma(s), 1e-6);
   return mix(c, s, k);
 }
@@ -258,21 +324,33 @@ vec4 tEstimateCover(vec3 P, vec3 n, vec4 sM, float cav) {
   return vec4(water, wood, built * land, max(land - wood - built * land, 0.0));
 }
 
+// Tiled detail layers (one array texture); neutral 0.5 when compiled out (TERRAIN_NO_DETAIL).
+#ifdef TERRAIN_NO_DETAIL
+vec4 tDetail(vec2 uv) { return vec4(0.5); }
+#else
+vec4 tDetail(vec2 uv) { return texture(tDet, vec3(uv, 0.0)); }
+vec4 tDetailGrad(vec2 uv, vec2 dx, vec2 dy) { return textureGrad(tDet, vec3(uv, 0.0), dx, dy); }
+float tCanopyH(vec2 uv) { return texture(tDet, vec3(uv, 1.0), -0.6).r; }
+
 // One canopy sample: x = crown height, y = tone, zw = height slope per metre in WORLD x/z.
 vec4 tCanopySample(vec2 q, mat2 rot, float scale) {
-  vec4 c = texture(tCanopy, rot * q / scale, -0.6); // slightly sharper than isotropic mip selection
-  vec2 sl = (c.ba - 0.5) * T_SLOPE_ENC * (float(textureSize(tCanopy, 0).x) / scale);
+  vec4 c = texture(tDet, vec3(rot * q / scale, 1.0), -0.6); // slightly sharper than isotropic mip selection
+  vec2 sl = (c.ba - 0.5) * T_SLOPE_ENC * (float(textureSize(tDet, 0).x) / scale);
   return vec4(c.r, c.g, sl * rot); // (row vector) * rot = transpose(rot) * sl: back to world axes
 }
+#endif
 
 void terrainSurface() {
   vec3 P = vTerrainPos;
   vec2 p = P.xz;
   float h = P.y;
   float dist = length(cameraPosition - P);
+  // screen-space derivatives of the ground position, taken in uniform control flow (atlas lookups)
+  vec2 tDpx = dFdx(p);
+  vec2 tDpy = dFdy(p);
 
-  // ---- relief: normal + cavities from the shading maps (finest grid available)
-  vec4 sh = terrainShading(p);
+  // ---- relief: normal + cavities from the shading atlas (finest grid available)
+  vec4 sh = terrainShading(p, tDpx, tDpy);
   vec2 nxz = sh.rg * 2.0 - 1.0;
   vec3 n = normalize(vec3(nxz.x, sqrt(max(1.0 - dot(nxz, nxz), 0.0)), nxz.y));
   float cavF = sh.b * 2.0 - 1.0;
@@ -285,11 +363,11 @@ void terrainSurface() {
   vec2 uvT = p / 230.0 + vec2(0.31, 0.77);
   vec2 uvS = p / 41.0 + vec2(0.11, 0.43);
   vec2 uvG = p / 9.0 + vec2(0.53, 0.12);
-  vec4 sM = texture(tDetail, uvM);
-  vec4 sT = texture(tDetail, uvT);
-  vec4 sS = texture(tDetail, uvS);
-  vec4 sG = texture(tDetail, uvG);
-  float sG2 = texture(tDetail, p / 2.3 + vec2(0.71, 0.29)).b;
+  vec4 sM = tDetail(uvM);
+  vec4 sT = tDetail(uvT);
+  vec4 sS = tDetail(uvS);
+  vec4 sG = tDetail(uvG);
+  float sG2 = tDetail(p / 2.3 + vec2(0.71, 0.29)).b;
   float nearG = 1.0 - smoothstep(30.0, 350.0, dist);
   float nearS = 1.0 - smoothstep(150.0, 1400.0, dist);
 
@@ -297,6 +375,7 @@ void terrainSurface() {
   vec4 lc = tEstimateCover(P, n, sM, cavC);
   vec2 lcBaseUV = tUV(uLcBaseB, p);
   float lcBaseW = uHave.w > 0.5 ? tInside(lcBaseUV, vec2(0.004)) : 0.0;
+#ifndef TERRAIN_NO_FAR_MAP
   // beyond the land-cover rasters the far imagery tells woods (dark, green) from grass/fields
   if (uHaveFar > 0.5 && lcBaseW < 1.0) {
     vec2 uv = tUV(uImgFarB, p);
@@ -308,17 +387,20 @@ void terrainSurface() {
       lc = vec4(lc.r, wood, urb * (1.0 - wood), max(1.0 - lc.r - wood - urb * (1.0 - wood), 0.0));
     }
   }
+#endif
   float shoreBlur = lc.r;
   if (lcBaseW > 0.0) {
-    lc = mix(lc, texture(tLcBase, lcBaseUV), lcBaseW);
-    shoreBlur = mix(shoreBlur, textureLod(tLcBase, lcBaseUV, 2.0).r, lcBaseW);
+    vec3 luv = vec3(lcBaseUV * uLcScale.zw, 1.0);
+    lc = mix(lc, texture(tLc, luv), lcBaseW);
+    shoreBlur = mix(shoreBlur, textureLod(tLc, luv, 2.0).r, lcBaseW);
   }
   if (uHave.z > 0.5) {
     vec2 uv = tUV(uLcHiB, p);
     float w = tInside(uv, vec2(0.006));
     if (w > 0.0) {
-      lc = mix(lc, texture(tLcHi, uv), w);
-      shoreBlur = mix(shoreBlur, textureLod(tLcHi, uv, 2.5).r, w);
+      vec3 luv = vec3(uv * uLcScale.xy, 0.0);
+      lc = mix(lc, texture(tLc, luv), w);
+      shoreBlur = mix(shoreBlur, textureLod(tLc, luv, 2.5).r, w);
     }
   }
   float water = lc.r;
@@ -347,6 +429,7 @@ void terrainSurface() {
   float imgW = 0.0;
   vec2 imgBaseUV = tUV(uImgBaseB, pw);
   float imgBaseW = uHave.y > 0.5 ? tInside(imgBaseUV, vec2(0.012)) : 0.0;
+#ifndef TERRAIN_NO_FAR_MAP
   if (uHaveFar > 0.5 && imgBaseW < 1.0) { // (inside the base imagery the far map is fully covered)
     vec2 uv = tUV(uImgFarB, p);
     float w = tInside(uv, vec2(0.01));
@@ -357,6 +440,7 @@ void terrainSurface() {
       imgW = w;
     }
   }
+#endif
   if (imgBaseW > 0.0) {
     img = mix(img, texture(tImgBase, imgBaseUV).rgb, imgBaseW);
     imgBlur = mix(imgBlur, texture(tImgBase, imgBaseUV, 1.5).rgb, imgBaseW);
@@ -398,6 +482,7 @@ void terrainSurface() {
   float treeK = tree * land * uDetail;
   float crownK = treeK * treeGate * (1.0 - smoothstep(900.0, 3200.0, dist));
   vec2 crownSlope = vec2(0.0);
+#ifndef TERRAIN_NO_DETAIL
   if (crownK > 0.002) {
     vec2 cw = (vec2(sT.r, sT.a) - 0.5) * 9.0;                  // gentle 60-120 m warp
     vec2 q1 = p + cw;
@@ -423,8 +508,8 @@ void terrainSurface() {
       mat2 sr = first ? T_ROT_A : T_ROT_C;
       float ss = first ? T_CANOPY_TILE : T_CANOPY_TILE * 0.71;
       float h0 = c.x;
-      float e1 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP1) / ss, -0.6).r * kc - T_SHADOW_TAP1 * uSunXZ.z / T_CROWN_H;
-      float e2 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP2) / ss, -0.6).r * kc - T_SHADOW_TAP2 * uSunXZ.z / T_CROWN_H;
+      float e1 = tCanopyH(sr * (sq + uSunXZ.xy * T_SHADOW_TAP1) / ss) * kc - T_SHADOW_TAP1 * uSunXZ.z / T_CROWN_H;
+      float e2 = tCanopyH(sr * (sq + uSunXZ.xy * T_SHADOW_TAP2) / ss) * kc - T_SHADOW_TAP2 * uSunXZ.z / T_CROWN_H;
       csh = smoothstep(0.0, 0.8, (max(e1, e2) - h0) * T_CROWN_H);
     }
     float sunDark = 0.85 * uSunShare * oblique;
@@ -436,6 +521,7 @@ void terrainSurface() {
     col *= mix(vec3(1.0), mix(vec3(0.95, 1.0, 1.04), vec3(1.05, 1.0, 0.91), c.y), crownK * 0.7 * inCrown);
     crownSlope = c.zw * (T_CROWN_H * 0.55) * oblique * crownK; // crown relief: sunny / shaded sides
   }
+#endif
   // woods: local contrast of the 10-20 m imagery (tree clumps vs shaded gaps) so magnified pixels do
   // not read as a smooth smear between the crowns' range and the distance
   float lconT = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.02);
@@ -456,23 +542,25 @@ void terrainSurface() {
   // variation. Mean-preserving: it only adds structure to the imagery colour.
   float nearK = gk * (1.0 - smoothstep(60.0, 360.0, dist));
   vec2 grassSlope = vec2(0.0);
+#ifndef TERRAIN_NO_DETAIL
   if (nearK > 0.003) {
-    vec4 g1 = texture(tGrass, T_ROT_B * p / T_GRASS_TILE + vec2(0.37, 0.11));
-    vec4 g2 = texture(tGrass, T_ROT_C * p / (T_GRASS_TILE * 3.17) + vec2(0.71, 0.53));
+    vec4 g1 = texture(tDet, vec3(T_ROT_B * p / T_GRASS_TILE + vec2(0.37, 0.11), 2.0));
+    vec4 g2 = texture(tDet, vec3(T_ROT_C * p / (T_GRASS_TILE * 3.17) + vec2(0.71, 0.53), 2.0));
     float tuft = (g1.r - 0.5) * 0.6 + (g2.r - 0.5) * 0.5;
     float clump = (g1.g - 0.5) * 0.55 + (g2.g - 0.5) * 0.8 + (sG.b - 0.5) * 0.6;
     col *= 1.0 + nearK * (tuft * 0.75 + clump * 0.35);
     // hue: darker clumps greener / olive (red and blue down), brighter ones straw (blue down)
     float cl = clamp(clump, -0.6, 0.6);
     col *= 1.0 + nearK * cl * (cl < 0.0 ? vec3(0.22, 0.04, 0.2) : vec3(0.12, 0.06, -0.12));
-    float gpm = float(textureSize(tGrass, 0).x) / T_GRASS_TILE;
+    float gpm = float(textureSize(tDet, 0).x) / T_GRASS_TILE;
     grassSlope = ((g1.ba - 0.5) * T_SLOPE_ENC * gpm * T_ROT_B * 0.012
                 + (g2.ba - 0.5) * T_SLOPE_ENC * (gpm / 3.17) * T_ROT_C * 0.03) * nearK;
   }
+#endif
   // dry grass keeps a straw hue once lit (tStrawLit, applied to the lit colour in material.js): all
   // natural ground (grass, scrub, bare slopes, dry woodland; green canopy is above the floor anyway),
   // not built-up (terracotta roofs stay red)
-  tStrawK = land * (1.0 - built) * (1.0 - uNight);
+  tStrawK = land * (1.0 - built) * uStraw;
   // greener in hollows and under shrubs, straw on the crests, greyish-green / straw patches
   col = mix(col, col * vec3(0.9, 1.04, 0.88), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
   col = mix(col, col * vec3(1.03, 1.03, 0.88), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
@@ -491,7 +579,7 @@ void terrainSurface() {
   // ---- steep slopes: rock with strata (triplanar-ish so cliffs are not stretched pixels)
   float rockK = smoothstep(0.22, 0.42, slope) * land * (1.0 - built) * (1.0 - 0.6 * tree);
   vec2 strata = vec2(dot(p, vec2(0.7071)) / 37.0, h / 9.0);
-  vec4 sR = texture(tDetail, strata);
+  vec4 sR = tDetail(strata);
   // rock keeps the imagery's brightness (cliffs are often dark with scrub): tint + strata only
   vec3 rockC = tLuma(col) * vec3(1.1, 1.0, 0.86) * (0.8 + 0.4 * sR.r) * (0.92 + 0.16 * sT.r);
   col = mix(col, rockC, 0.5 * rockK);
@@ -517,24 +605,29 @@ void terrainSurface() {
   // ---- normal perturbation: crowns, shrubs, grass tufts and rock (world-space slopes)
   vec3 nb = n;
   vec2 gsum = crownSlope + grassSlope;
+#ifndef TERRAIN_NO_DETAIL
   if (dist < 4000.0 && rockK + gk > 0.01) {
-    vec2 dSx = dFdx(uvS);
-    vec2 dSy = dFdy(uvS);
+    // finite differences over 1/256 of a tile (the steps the bump strengths were tuned on)
+    vec2 dSx = tDpx / 41.0;
+    vec2 dSy = tDpy / 41.0;
+    vec4 sxv = tDetailGrad(uvS + vec2(1.0 / 256.0, 0.0), dSx, dSy);
+    vec4 szv = tDetailGrad(uvS + vec2(0.0, 1.0 / 256.0), dSx, dSy);
     float s0 = sS.g;
-    float sx = textureGrad(tDetail, uvS + vec2(1.0 / 256.0, 0.0), dSx, dSy).g;
-    float sz = textureGrad(tDetail, uvS + vec2(0.0, 1.0 / 256.0), dSx, dSy).g;
-    // slopes per metre: texel = 230/256 m (T) and 41/256 m (S)
-    float srx = textureGrad(tDetail, uvS + vec2(1.0 / 256.0, 0.0), dSx, dSy).r;
-    float srz = textureGrad(tDetail, uvS + vec2(0.0, 1.0 / 256.0), dSx, dSy).r;
-    vec2 dTx = dFdx(uvT);
-    vec2 dTy = dFdy(uvT);
-    vec4 tx = textureGrad(tDetail, uvT + vec2(1.0 / 256.0, 0.0), dTx, dTy);
-    vec4 tz = textureGrad(tDetail, uvT + vec2(0.0, 1.0 / 256.0), dTx, dTy);
+    float sx = sxv.g;
+    float sz = szv.g;
+    // slopes per metre: step = 230/256 m (T) and 41/256 m (S)
+    float srx = sxv.r;
+    float srz = szv.r;
+    vec2 dTx = tDpx / 230.0;
+    vec2 dTy = tDpy / 230.0;
+    vec4 tx = tDetailGrad(uvT + vec2(1.0 / 256.0, 0.0), dTx, dTy);
+    vec4 tz = tDetailGrad(uvT + vec2(0.0, 1.0 / 256.0), dTx, dTy);
     gsum += (vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 9.0 * rockK
            + vec2(sx - s0, sz - s0) * (256.0 / 41.0) * 0.4 * gk * shrubDensity * nearS
            + vec2(srx - sS.r, srz - sS.r) * (256.0 / 41.0) * 1.6 * gk * nearS
            + vec2(tx.r - sT.r, tz.r - sT.r) * (256.0 / 230.0) * 4.0 * gk) * (1.0 - smoothstep(1500.0, 4000.0, dist));
   }
+#endif
   // masking: seen obliquely, micro-slopes facing AWAY from the viewer (rising toward the camera) lie
   // behind crown tops / tufts and are hidden — without this each bump gets a dark far-side outline
   vec2 toCam = cameraPosition.xz - p;

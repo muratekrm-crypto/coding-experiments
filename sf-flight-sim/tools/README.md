@@ -4,6 +4,12 @@
 |------|-----|
 | `node tools/shot.mjs <url> <out.png> [...]` | Headless screenshot (SwiftShader). Add `manual=1` to the URL for deterministic frames. |
 | `node tools/artifact.mjs <outDir>` | Package `dist-artifact/` (from `npm run build:artifact`) for a claude.ai artifact. |
+| `node tools/smoke.mjs [url] [--only a,b]` | Boot the full app in several scenarios; boot timings, renderer stats, console errors, PNGs. |
+| `node tools/e2e.mjs [url]` | Player flow with the real keyboard: menu → FLY → take-off → pause → camera → map. |
+| `node tools/flighttest.mjs [url]` | Take-offs, ILS landings and collision/ditching cases in the real app. |
+| `node tools/soak.mjs [url] [--cycles 3]` | Aircraft/spawn swap loop; GPU resource and heap growth. |
+| `node tools/glcheck.mjs [url] [--limit 16]` | Texture samplers per shader stage (real GPUs allow 16; SwiftShader allows 32). |
+| `node tools/capture.mjs …` | Scripted cinematic stills / video for previews. |
 | `tools/data/`, `tools/terrain/`, `tools/airport/` | Python data pipelines (owned by their agents). |
 
 ## Replicating the projection in Python

@@ -221,6 +221,35 @@ export function dopplerFactor(radialVelocity, c = SPEED_OF_SOUND) {
 }
 
 /**
+ * Doppler factor with both ends moving: f'/f = (c + listener speed towards the source) /
+ * (c + source speed away from the listener) — both components along the listener→source line.
+ */
+export function dopplerMoving(sourceAway, listenerToward, c = SPEED_OF_SOUND) {
+  const s = clamp(sourceAway, -0.8 * c, 0.8 * c);
+  const l = clamp(listenerToward, -0.8 * c, 0.8 * c);
+  return (c + l) / (c + s);
+}
+
+/**
+ * World velocity (m/s) of an ambient AI aircraft from the motion it publishes (speed along its
+ * flight path, heading in degrees true, vertical speed): exact, and independent of the camera, of
+ * the voice slot it got and of the pooled list entry it lives in. Writes `out`; false when the
+ * entry carries no usable speed/heading.
+ */
+export function trafficVelocity(a, out) {
+  const spd = a?.speed;
+  const hdg = a?.heading;
+  if (!Number.isFinite(spd) || !Number.isFinite(hdg)) return false;
+  const vs = Number.isFinite(a.vs) ? a.vs : 0;
+  const h = Math.sqrt(Math.max(0, spd * spd - vs * vs)); // speed is along the (climbing) path
+  const r = (hdg * Math.PI) / 180;
+  out.x = Math.sin(r) * h;
+  out.y = vs;
+  out.z = -Math.cos(r) * h;
+  return true;
+}
+
+/**
  * Mix of the player aircraft by type, cockpit (interior) vs. external views. engine/wind/ground are
  * gains, lp = interior hull muffling low-pass (Hz), tone = interior weight of the engine tones.
  */

@@ -64,12 +64,12 @@ function groundTexture(repeat = 2000) {
   t.anisotropy = 8;
   return t;
 }
-// Apron: a 40 km grid that is dense under the aircraft (≈10 m cells) and coarse far away, and
-// follows the aircraft (snapped to whole texture tiles so the pattern stays fixed to the world).
-// One huge two-triangle plane interpolated its logarithmic depth so badly near the camera that it
-// hid the C172's lower gear.
+// Apron: a 120 km grid (its edge is lost in the fog even from contrail height) that is dense under
+// the aircraft (≈7 m cells) and coarse far away, and follows the aircraft (snapped to whole texture
+// tiles so the pattern stays fixed to the world). One huge two-triangle plane interpolated its
+// logarithmic depth so badly near the camera that it hid the C172's lower gear.
 const GROUND_TILE = 20; // m per texture repeat
-function apronGeometry(half = 20000, n = 40, power = 2.2) {
+function apronGeometry(half = 60000, n = 60, power = 2.2) {
   const coords = [];
   for (let i = -n; i <= n; i++) coords.push(Math.sign(i) * half * Math.abs(i / n) ** power);
   const m = coords.length;
@@ -98,18 +98,31 @@ function apronGeometry(half = 20000, n = 40, power = 2.2) {
   g.computeVertexNormals();
   return g;
 }
-const ground = new THREE.Mesh(apronGeometry(), new THREE.MeshStandardMaterial({ map: groundTexture(1), roughness: 0.92 }));
+// the "Bay" (ditching scene): a 3 km water patch north of the origin, cut out of the apron — two
+// coplanar surfaces a few cm apart z-fight kilometres away
+const BAY = { x: 0, z: -4000, half: 1500 };
+const isWaterAt = (x, z) => Math.abs(x - BAY.x) < BAY.half && Math.abs(z - BAY.z) < BAY.half;
+const groundMat = new THREE.MeshStandardMaterial({ map: groundTexture(1), roughness: 0.92 });
+groundMat.onBeforeCompile = (sh) => {
+  const cut = `if (abs(vApronXZ.x - (${BAY.x.toFixed(1)})) < ${(BAY.half - 2).toFixed(1)} && abs(vApronXZ.y - (${BAY.z.toFixed(1)})) < ${(BAY.half - 2).toFixed(1)}) discard;`;
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vApronXZ;')
+    .replace('#include <project_vertex>', '#include <project_vertex>\nvApronXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vApronXZ;')
+    .replace('#include <clipping_planes_fragment>', `${cut}\n#include <clipping_planes_fragment>`);
+};
+const ground = new THREE.Mesh(apronGeometry(), groundMat);
 ground.receiveShadow = true;
 scene.add(ground);
-const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000, 48, 48), new THREE.MeshStandardMaterial({ color: 0x1d4a66, roughness: 0.15 }));
+const water = new THREE.Mesh(new THREE.PlaneGeometry(BAY.half * 2, BAY.half * 2, 48, 48), new THREE.MeshStandardMaterial({ color: 0x1d4a66, roughness: 0.15 }));
 water.rotation.x = -Math.PI / 2;
-water.position.set(0, 0.03, -4000);
+water.position.set(BAY.x, 0.03, BAY.z);
 scene.add(water);
 /** Keeps the apron under the aircraft / camera (whole tiles: the pattern does not swim). */
 function followGround(p) {
   ground.position.set(Math.round(p.x / GROUND_TILE) * GROUND_TILE, 0, Math.round(p.z / GROUND_TILE) * GROUND_TILE);
 }
-const isWaterAt = (x, z) => Math.abs(x) < 1500 && Math.abs(z + 4000) < 1500;
 ctx.world.terrain = { getHeight: (x, z) => (isWaterAt(x, z) ? -5 : 0), isWater: isWaterAt, bounds: { minX: -2e4, maxX: 2e4, minZ: -2e4, maxZ: 2e4 } };
 
 // ---- scripted aircraft state ----------------------------------------------------------------

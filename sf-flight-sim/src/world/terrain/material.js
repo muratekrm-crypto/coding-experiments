@@ -1,9 +1,9 @@
 // Terrain material: a MeshStandardMaterial whose vertex stage displaces CDLOD grid instances from
-// the height textures and whose fragment stage shades the satellite imagery + land-cover detail
+// the height atlas and whose fragment stage shades the satellite imagery + land-cover detail
 // (shaders.js). Built-in material + onBeforeCompile so three's lights, shadows, log depth and the
 // env system's fog chunks keep working.
 import * as THREE from 'three';
-import { gridUniformsGLSL, gridFunctionsGLSL, VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS } from './shaders.js';
+import { gridUniformsGLSL, gridFunctionsGLSL, VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS, samplerPlan } from './shaders.js';
 import { BLEND_TEXELS } from './heightfield.js';
 
 /** Sun direction of the Sentinel-2 overpass (~10:45 local solar time, late summer, 37.7 N). */
@@ -15,20 +15,20 @@ const SUN_BAKED = (() => {
 
 const boundsVec = (b) => new THREE.Vector4(b.minX, b.minZ, 1 / (b.maxX - b.minX), 1 / (b.maxZ - b.minZ));
 
-/** R32F height texture of one grid (texelFetch only: exact, matches getHeight()). */
-export function createHeightTexture(grid) {
-  const t = new THREE.DataTexture(grid.data, grid.width, grid.height, THREE.RedFormat, THREE.FloatType);
+/** R16F height atlas (atlas.js buildHeightAtlas: half bits): texelFetch only, exact twin of the layout. */
+export function createHeightAtlasTexture(data, layout) {
+  const t = new THREE.DataTexture(data, layout.width, layout.height, THREE.RedFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
-  t.unpackAlignment = 4;
+  t.unpackAlignment = 2; // 2-byte texels: rows of an odd width are not 4-byte aligned
   t.colorSpace = THREE.NoColorSpace;
-  t.name = `terrain-height-${grid.name}`;
+  t.name = 'terrain-height-atlas';
   t.needsUpdate = true;
   return t;
 }
 
 /**
- * Linear, mip-mapped RGBA data texture (shading maps, land cover): RGBA8 from a Uint8Array, RGBA4
+ * Linear, mip-mapped RGBA data texture (shading atlas): RGBA8 from a Uint8Array, RGBA4
  * (UNSIGNED_SHORT_4_4_4_4, jobs.js packRGBA4) from a Uint16Array.
  */
 export function createDataTexture(data, width, height, name, anisotropy = 4) {
@@ -46,28 +46,53 @@ export function createDataTexture(data, width, height, name, anisotropy = 4) {
 }
 
 /**
+ * Linear, mip-mapped RGBA 2D array texture (one texture unit for several same-size rasters): RGBA8
+ * from a Uint8Array, RGBA4 from a Uint16Array. `repeat`: tiling layers (detail), else clamped.
+ */
+export function createArrayTexture(data, width, height, depth, name, { repeat = false, anisotropy = 4 } = {}) {
+  const packed = data instanceof Uint16Array;
+  const t = new THREE.DataArrayTexture(data, width, height, depth);
+  t.format = THREE.RGBAFormat;
+  t.type = packed ? THREE.UnsignedShort4444Type : THREE.UnsignedByteType;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = anisotropy;
+  t.unpackAlignment = packed ? 2 : 4;
+  t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.colorSpace = THREE.NoColorSpace;
+  t.name = name;
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
  * Shared uniforms of the terrain materials.
- * @param {{grids:object[], heightTextures:THREE.Texture[], shadingTextures:THREE.Texture[], nodeTexture:THREE.Texture,
- *          detailTexture:THREE.Texture, canopyTexture?:THREE.Texture, grassTexture?:THREE.Texture,
- *          root:{x:number,z:number}}} o
+ * @param {{grids:object[], layout:{width:number,height:number,tiles:{x:number,y:number}[]},
+ *          heightTexture:THREE.Texture, shadingTexture:THREE.Texture, nodeTexture:THREE.Texture,
+ *          detailTexture:THREE.Texture, root:{x:number,z:number}}} o
  */
 export function createTerrainUniforms(o) {
+  const L = o.layout;
   const u = {
     tNodes: { value: o.nodeTexture },
     uSelCam: { value: new THREE.Vector3() },
     uRoot: { value: new THREE.Vector2(o.root.x, o.root.z) },
+    tH: { value: o.heightTexture },
+    tN: { value: o.shadingTexture },
+    uAtlasInv: { value: new THREE.Vector2(1 / L.width, 1 / L.height) },
     tImgHi: { value: null },
     tImgBase: { value: null },
     tImgFar: { value: null },
-    tLcHi: { value: null },
-    tLcBase: { value: null },
-    tDetail: { value: o.detailTexture },
-    tCanopy: { value: o.canopyTexture ?? o.detailTexture },
-    tGrass: { value: o.grassTexture ?? o.detailTexture },
+    tLc: { value: null },
+    uLcScale: { value: new THREE.Vector4(1, 1, 1, 1) },
+    tDet: { value: o.detailTexture },
     uCanopyShadowMean: { value: 0 },
     uSunXZ: { value: new THREE.Vector3(0, -1, 1) },
     uSunShare: { value: 0 },
     uWB: { value: new THREE.Vector3(1, 1, 1) },
+    uStraw: { value: 1 },
+    uStrawHue: { value: 0.6 },
     uInvTone: { value: 0 },
     uImgGain: { value: 1 },
     uImgHiB: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -84,30 +109,80 @@ export function createTerrainUniforms(o) {
     uDebug: { value: 0 },
   };
   o.grids.forEach((g, k) => {
-    u[`tH${k}`] = { value: o.heightTextures[k] };
-    u[`tN${k}`] = { value: o.shadingTextures[k] };
+    const t = L.tiles[k];
     u[`uG${k}`] = { value: new THREE.Vector4(g.minX, g.minZ, 1 / g.spacing, BLEND_TEXELS) };
-    u[`uGS${k}`] = { value: new THREE.Vector4(g.width, g.height, 1 / g.width, 1 / g.height) };
+    u[`uGS${k}`] = { value: new THREE.Vector4(g.width, g.height, t.x, t.y) };
   });
   return u;
 }
 
-/** Points a raster slot ('ImgHi' | 'ImgBase' | 'ImgFar' | 'LcHi' | 'LcBase') at a texture + bounds. */
+/** Points an imagery slot ('ImgHi' | 'ImgBase' | 'ImgFar') at a texture + bounds. */
 export function setRaster(uniforms, slot, texture, bounds) {
   uniforms[`t${slot}`].value = texture;
   uniforms[`u${slot}B`].value.copy(boundsVec(bounds));
-  const have = uniforms.uHave.value;
   const on = texture ? 1 : 0;
-  if (slot === 'ImgHi') have.x = on;
-  else if (slot === 'ImgBase') have.y = on;
-  else if (slot === 'LcHi') have.z = on;
-  else if (slot === 'LcBase') have.w = on;
+  if (slot === 'ImgHi') uniforms.uHave.value.x = on;
+  else if (slot === 'ImgBase') uniforms.uHave.value.y = on;
   else if (slot === 'ImgFar') uniforms.uHaveFar.value = on;
 }
 
 /**
+ * Points the land cover at its array texture: layers [hi, base] = { bounds, scale: [sx, sy] (the
+ * raster's share of the layer) } or null while that raster is missing.
+ */
+export function setLandcover(uniforms, texture, [hi, base]) {
+  uniforms.tLc.value = texture;
+  const s = uniforms.uLcScale.value;
+  if (hi) {
+    uniforms.uLcHiB.value.copy(boundsVec(hi.bounds));
+    s.x = hi.scale[0];
+    s.y = hi.scale[1];
+  }
+  if (base) {
+    uniforms.uLcBaseB.value.copy(boundsVec(base.bounds));
+    s.z = base.scale[0];
+    s.w = base.scale[1];
+  }
+  uniforms.uHave.value.z = hi ? 1 : 0;
+  uniforms.uHave.value.w = base ? 1 : 0;
+}
+
+// --------------------------------------------------------------------------- texture-unit budget
+const SAMPLER_DECL = /\b(?:sampler2D|sampler3D|samplerCube|sampler2DArray|sampler2DShadow|samplerCubeShadow|sampler2DArrayShadow|[iu]sampler(?:2D|3D|Cube|2DArray))\s+(\w+)\s*(?:\[\s*(\d+)\s*\])?\s*;/g;
+
+/** Texture units the (env-replaced) fog chunks declare (uniforms or struct members). */
+function fogSamplers() {
+  const seen = new Map();
+  for (const name of ['fog_pars_vertex', 'fog_pars_fragment']) {
+    const src = THREE.ShaderChunk[name] ?? '';
+    for (const m of src.matchAll(SAMPLER_DECL)) seen.set(m[1], Number(m[2] ?? 1));
+  }
+  let n = 0;
+  for (const v of seen.values()) n += v;
+  return n;
+}
+
+/**
+ * Texture units three and the env add to the terrain program, from three's program parameters (the
+ * `shader` object onBeforeCompile receives): fog chunk samplers, IBL map, the standard material's
+ * BRDF LUT, shadow maps and spot-light maps.
+ */
+export function externalSamplers(p = {}) {
+  let n = 1; // dfgLUT (MeshStandardMaterial, always)
+  if (p.fog) n += fogSamplers();
+  if (p.envMap) n += 1;
+  if (p.shadowMapEnabled) n += (p.numDirLightShadows ?? 0) + (p.numSpotLightShadows ?? 0) + (p.numPointLightShadows ?? 0);
+  n += p.numSpotLightMaps ?? 0;
+  return n;
+}
+
+const reported = new Set();
+
+/**
  * One terrain material (the full- and half-density meshes each get one: they differ only in
  * uNodeOffset, and a uniform shared by consecutive draws of the SAME material is not re-uploaded).
+ * Every compiled variant fits the GPU's texture units (renderer.capabilities.maxTextures): when fog +
+ * IBL + shadows + the terrain's 8 would not, the optional maps are compiled out (shaders.js samplerPlan).
  */
 export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, fog: true });
@@ -115,20 +190,30 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
   const offset = { value: nodeOffset };
   mat.userData.nodeOffset = offset;
   mat.userData.uniforms = uniforms;
-  mat.onBeforeCompile = (shader) => {
+  mat.onBeforeCompile = (shader, renderer) => {
+    const maxUnits = renderer?.capabilities?.maxTextures ?? 16;
+    const plan = samplerPlan(maxUnits, externalSamplers(shader));
+    mat.userData.samplerPlan = { ...plan, maxUnits };
+    const key = `${plan.defines.join(',')}|${plan.units}/${maxUnits}`;
+    if (plan.defines.length && !reported.has(key)) {
+      reported.add(key);
+      if (plan.fits) console.info(`[terrain] ${maxUnits} texture units: compiled without ${plan.defines.join(', ')} (${plan.units} used)`);
+      else console.warn(`[terrain] needs ${plan.units} texture units, this GPU has ${maxUnits}`);
+    }
+    const defs = plan.defines.map((d) => `#define ${d}`).join('\n');
     Object.assign(shader.uniforms, uniforms);
     shader.uniforms.uNodeOffset = offset;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        `#include <common>\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withHeight: true })}\n${VERTEX_PARS}`,
+        `#include <common>\n${defs}\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withHeight: true })}\n${VERTEX_PARS}`,
       )
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')
       .replace('#include <begin_vertex>', VERTEX_MAIN);
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withHeight: true, withShading: true })}\n${FRAGMENT_PARS}`,
+        `#include <common>\n${defs}\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withHeight: true, withShading: true })}\n${FRAGMENT_PARS}`,
       )
       .replace('#include <map_fragment>', 'terrainSurface();\n\tdiffuseColor.rgb *= tAlbedo;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tRough;')
@@ -142,6 +227,8 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
       // little of the material's own specular (it showed as a blue veil over the land)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.directSpecular *= tSpec;\n\treflectedLight.indirectSpecular *= tSpec;');
   };
+  // the variant follows from parameters already in three's program key (fog, envMap, shadows) and
+  // the renderer's fixed unit count
   mat.customProgramCacheKey = () => `sfsim-terrain-${nGrids}`;
   return mat;
 }

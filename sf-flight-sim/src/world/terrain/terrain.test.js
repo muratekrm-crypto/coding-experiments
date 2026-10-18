@@ -7,8 +7,19 @@ import { fileURLToPath } from 'node:url';
 import { inflate, decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { rasterizePolygon } from './zones.js';
 import { buildWaterMasks, conformCoast } from './heightfield.js';
-import { jobDetailTexture, jobCanopyTexture, jobGrassTexture, CANOPY_SHADOW_ELEVATIONS, packRGBA4 } from './jobs.js';
-import { gridFunctionsGLSL, NODE_TEX_W, VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS } from './shaders.js';
+import { jobDetailTexture, jobDetailTextures, jobCanopyTexture, jobGrassTexture, jobPrepare, CANOPY_SHADOW_ELEVATIONS, packRGBA4 } from './jobs.js';
+import {
+  gridFunctionsGLSL,
+  NODE_TEX_W,
+  VERTEX_PARS,
+  VERTEX_MAIN,
+  FRAGMENT_PARS,
+  DETAIL_LAYERS,
+  TERRAIN_SAMPLERS,
+  TYPICAL_EXTERNAL_SAMPLERS,
+  samplerPlan,
+} from './shaders.js';
+import { ATLAS_GUTTER, atlasLayout, buildHeightAtlas, composeLayers, halfFloor, halfToFloat } from './atlas.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
@@ -218,12 +229,179 @@ describe('detail texture + shader generation', () => {
     for (const n of [1, 2, 3]) {
       const g = gridFunctionsGLSL(n, { withHeight: true, withShading: true });
       expect(g).toContain('float terrainHeight(vec2 p)');
-      expect(g).toContain('vec4 terrainShading(vec2 p)');
+      expect(g).toContain('vec4 terrainShading(vec2 p, vec2 dpx, vec2 dpy)');
       expect(g.match(/texelFetch/g).length).toBe(4 * n);
+      expect(g.match(/textureGrad\(tN,/g).length).toBe(n); // ONE shading atlas, one lookup per tile
     }
     expect(NODE_TEX_W % 2).toBe(0);
   });
+
+  it('detail, canopy and grass are the layers of one array texture (one texture unit)', () => {
+    const d = jobDetailTextures(64);
+    const n = 64 * 64 * 4;
+    expect(d.depth).toBe(3);
+    expect(d.data.length).toBe(3 * n);
+    const layer = (k) => Buffer.from(d.data.subarray(k * n, (k + 1) * n));
+    expect(layer(DETAIL_LAYERS.detail).equals(Buffer.from(jobDetailTexture(64)))).toBe(true);
+    expect(layer(DETAIL_LAYERS.canopy).equals(Buffer.from(jobCanopyTexture(64).data))).toBe(true);
+    expect(layer(DETAIL_LAYERS.grass).equals(Buffer.from(jobGrassTexture(64).data))).toBe(true);
+    expect(d.canopyShadowMean.length).toBe(CANOPY_SHADOW_ELEVATIONS.length);
+  });
 });
+
+describe('texture atlases (texture-unit budget)', () => {
+  it('halfFloor: the largest half-float <= v (GPU heights never above the CPU ones)', () => {
+    let s = 3;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const vals = [0, -0, 1e-9, -1e-9, 0.5, 0.4, -0.3, 3.85, 783.4, -114.8, -3000, 1287.5, 6e-5, -6e-5];
+    for (let i = 0; i < 20000; i++) vals.push((rnd() - 0.3) * (rnd() < 0.5 ? 8 : 4000));
+    for (const v0 of vals) {
+      const v = Math.fround(v0);
+      const h = halfFloor(v);
+      expect(halfToFloat(h)).toBeLessThanOrEqual(v);
+      const up = h & 0x8000 ? (h === 0x8000 ? 1 : h - 1) : h + 1; // next half toward +Infinity
+      expect(halfToFloat(up)).toBeGreaterThan(v);
+    }
+    // precision where it matters: <= 2 mm on airfields / beaches, <= 0.5 m on the highest summit
+    expect(3.85 - halfToFloat(halfFloor(3.85))).toBeLessThan(0.002);
+    expect(1287.5 - halfToFloat(halfFloor(1287.4))).toBeLessThanOrEqual(1);
+  });
+
+  it('packs every grid into one atlas: tiles + gutters do not overlap, fit 4096, edges replicated', () => {
+    const dims = [[1683, 2890], [1624, 1892], [1024, 1024]]; // terrain.bin's grids
+    const L = atlasLayout(dims, ATLAS_GUTTER, 4096);
+    expect(L.width).toBeLessThanOrEqual(4096);
+    expect(L.height).toBeLessThanOrEqual(4096);
+    const g = ATLAS_GUTTER;
+    const boxes = L.tiles.map((t) => [t.x - g, t.y - g, t.x + t.w + g, t.y + t.h + g]);
+    for (const [x0, y0, x1, y1] of boxes) {
+      expect(x0).toBeGreaterThanOrEqual(0);
+      expect(y0).toBeGreaterThanOrEqual(0);
+      expect(x1).toBeLessThanOrEqual(L.width);
+      expect(y1).toBeLessThanOrEqual(L.height);
+    }
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const [a, b] = [boxes[i], boxes[j]];
+        expect(Math.min(a[2], b[2]) > Math.max(a[0], b[0]) && Math.min(a[3], b[3]) > Math.max(a[1], b[1])).toBe(false);
+      }
+    // jobPrepare on small synthetic grids: tiles hold each grid's shading map / half heights exactly,
+    // gutters repeat the edge texels (clamp-to-edge inside the atlas)
+    const mk = (W, H, sp, x0, f) => ({ name: `g${sp}`, minX: x0, minZ: x0, spacing: sp, width: W, height: H, data: Float32Array.from({ length: W * H }, (_, i) => f(i % W, (i / W) | 0)) });
+    const grids = [mk(40, 30, 10, 0, (x, y) => 3 + Math.sin(x / 5) * 20 + y * 0.37), mk(30, 50, 30, -300, (x, y) => -8 + x * y * 0.05), mk(20, 20, 240, -2400, (x, y) => (x - y) * 4.1)];
+    const prep = jobPrepare(grids.map((gr) => ({ ...gr, data: gr.data.slice() })), null, { maxSize: 4096 });
+    const { layout } = prep;
+    expect(prep.heights.length).toBe(layout.width * layout.height);
+    expect(prep.shading.length).toBe(layout.width * layout.height * 4);
+    grids.forEach((gr, k) => {
+      const t = layout.tiles[k];
+      const sm = computeShadingMap(gr);
+      for (const [i, j] of [[0, 0], [gr.width - 1, 0], [5, 7], [gr.width - 1, gr.height - 1], [0, gr.height - 1]]) {
+        expect(prep.heights[(t.y + j) * layout.width + t.x + i]).toBe(halfFloor(gr.data[j * gr.width + i]));
+        for (let c = 0; c < 4; c++) expect(prep.shading[((t.y + j) * layout.width + t.x + i) * 4 + c]).toBe(sm[(j * gr.width + i) * 4 + c]);
+      }
+      // gutter: g texels left of the first column / below the last row repeat the edge
+      for (let c = 0; c < 4; c++) {
+        expect(prep.shading[((t.y + 3) * layout.width + t.x - g) * 4 + c]).toBe(sm[(3 * gr.width) * 4 + c]);
+        expect(prep.shading[((t.y + gr.height - 1 + g) * layout.width + t.x + 2) * 4 + c]).toBe(sm[((gr.height - 1) * gr.width + 2) * 4 + c]);
+      }
+    });
+    // land-cover layers: padded with the raster's own edge texels
+    const lc = composeLayers([{ width: 3, height: 2, data: new Uint16Array([1, 2, 3, 4, 5, 6]) }, null, { width: 2, height: 3, data: new Uint16Array([7, 8, 9, 10, 11, 12]) }], 1);
+    expect([lc.width, lc.height, lc.depth]).toEqual([3, 3, 3]);
+    expect(Array.from(lc.data)).toEqual([1, 2, 3, 4, 5, 6, 4, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 8, 8, 9, 10, 10, 11, 12, 12]);
+    expect(lc.scale[0]).toEqual([1, 2 / 3]);
+    expect(lc.scale[2]).toEqual([2 / 3, 1]);
+  });
+
+  it('the terrain program fits 16 texture units next to fog, IBL, BRDF LUT and a shadow map', async () => {
+    const THREE = await import('three');
+    const { createTerrainMaterial, externalSamplers } = await import('./material.js');
+    // env replaces the fog chunks with its own (4 samplers, in a uniform struct)
+    const saved = { v: THREE.ShaderChunk.fog_pars_vertex, f: THREE.ShaderChunk.fog_pars_fragment };
+    const envFog = 'struct EnvFog { float enabled; sampler2D lut; sampler2D field; sampler2D noise; vec4 rect; sampler2D cloudMap; };\nuniform EnvFog envFog;\nvec3 envSkyLUT(sampler2D lut, vec3 d) { return d; }';
+    THREE.ShaderChunk.fog_pars_vertex = envFog;
+    THREE.ShaderChunk.fog_pars_fragment = envFog;
+    try {
+      const compile = (maxTextures, params = {}) => {
+        const mat = createTerrainMaterial({}, 3);
+        const shader = {
+          uniforms: {},
+          vertexShader: '#include <common>\n#include <beginnormal_vertex>\n#include <begin_vertex>\n',
+          fragmentShader: ['common', 'map_fragment', 'roughnessmap_fragment', 'normal_fragment_begin', 'emissivemap_fragment', 'aomap_fragment', 'opaque_fragment'].map((c) => `#include <${c}>`).join('\n'),
+          fog: true,
+          envMap: true,
+          shadowMapEnabled: true,
+          numDirLightShadows: 1,
+          ...params,
+        };
+        mat.onBeforeCompile(shader, { capabilities: { maxTextures } });
+        const used = (src) => {
+          const code = preprocess(src);
+          const decl = [...code.matchAll(/uniform\s+(?:(?:highp|mediump|lowp)\s+)?(sampler\w+)\s+(\w+)\s*;/g)].map((m) => m[2]);
+          const body = code.replace(/uniform\s+[^;]*;/g, '');
+          // every sampler the code references is declared (a compiled-out map leaves no reference)
+          for (const name of ['tNodes', 'tH', 'tN', 'tLc', 'tImgHi', 'tImgBase', 'tImgFar', 'tDet']) if (new RegExp(`\\b${name}\\b`).test(body)) expect(decl, name).toContain(name);
+          return decl.filter((n) => new RegExp(`\\b${n}\\b`).test(body));
+        };
+        const vertex = used(shader.vertexShader);
+        const fragment = used(shader.fragmentShader);
+        return { vertex, fragment, all: new Set([...vertex, ...fragment]), external: externalSamplers(shader), plan: mat.userData.samplerPlan };
+      };
+      const full = compile(16);
+      expect(full.external).toBe(TYPICAL_EXTERNAL_SAMPLERS); // 4 fog + envMap + dfgLUT + 1 shadow map
+      expect(full.plan.defines).toEqual([]);
+      expect([...full.all].sort()).toEqual(['tDet', 'tH', 'tImgBase', 'tImgFar', 'tImgHi', 'tLc', 'tN', 'tNodes']);
+      expect(full.vertex.sort()).toEqual([...TERRAIN_SAMPLERS.vertex].sort());
+      expect(full.fragment.sort()).toEqual([...TERRAIN_SAMPLERS.fragment].sort());
+      // D3D11 / Metal: 16 per stage, and three warns when a program's units exceed MAX_TEXTURE_IMAGE_UNITS
+      expect(full.fragment.length + full.external).toBeLessThanOrEqual(16);
+      expect(full.all.size + full.external).toBeLessThanOrEqual(16);
+      // fewer units (or more shadow maps / fog maps): optional maps are compiled out until it fits
+      const r14 = compile(14);
+      expect(r14.plan.defines).toEqual(['TERRAIN_NO_FAR_MAP']);
+      expect(r14.all.has('tImgFar')).toBe(false);
+      expect(r14.all.size + r14.external).toBeLessThanOrEqual(14);
+      const r13 = compile(16, { numSpotLightShadows: 2, numSpotLightMaps: 1 });
+      expect(r13.external).toBe(10);
+      expect(r13.plan.defines).toEqual(['TERRAIN_NO_FAR_MAP', 'TERRAIN_NO_DETAIL']);
+      expect(r13.all.size + r13.external).toBeLessThanOrEqual(16);
+      expect(samplerPlan(16, TYPICAL_EXTERNAL_SAMPLERS).units).toBe(15);
+    } finally {
+      THREE.ShaderChunk.fog_pars_vertex = saved.v;
+      THREE.ShaderChunk.fog_pars_fragment = saved.f;
+    }
+  });
+});
+
+/** Minimal GLSL preprocessor for the test: #define / #ifdef / #ifndef / #else / #endif. */
+function preprocess(src) {
+  const defs = new Set();
+  const out = [];
+  const stack = [];
+  let active = true;
+  for (const line of src.split('\n')) {
+    const t = line.trim();
+    let m;
+    if ((m = t.match(/^#define\s+(\w+)/))) {
+      if (active) defs.add(m[1]);
+    } else if ((m = t.match(/^#if(n?)def\s+(\w+)/))) {
+      const cond = m[1] ? !defs.has(m[2]) : defs.has(m[2]);
+      stack.push({ parent: active, cond });
+      active = active && cond;
+      continue;
+    } else if (t.startsWith('#else')) {
+      const top = stack[stack.length - 1];
+      active = top.parent && !top.cond;
+      continue;
+    } else if (t.startsWith('#endif')) {
+      active = stack.pop().parent;
+      continue;
+    }
+    if (active) out.push(line);
+  }
+  return out.join('\n');
+}
 
 describe.runIf(hasData)('terrain data', () => {
   let t;
@@ -428,6 +606,78 @@ describe.runIf(hasData)('terrain data', () => {
       }
     }
   });
+
+  it('GPU height atlas twins getHeight: never above it, within half-float precision', () => {
+    // shaders.js terrainHeight emulated on the half-float atlas (texelFetch + bilinear + grid blend)
+    const grids = t.grids;
+    const n = grids.length;
+    const layout = atlasLayout(grids.map((g) => [g.width, g.height]));
+    const atlas = buildHeightAtlas(grids, layout);
+    const weight = (g, x, z) => {
+      const fx = (x - g.minX) / g.spacing - 0.5;
+      const fz = (z - g.minZ) / g.spacing - 0.5;
+      const d = Math.min(fx, fz, g.width - 1 - fx, g.height - 1 - fz);
+      if (d <= 0) return 0;
+      if (d >= 16) return 1;
+      const q = d / 16;
+      return q * q * (3 - 2 * q);
+    };
+    const tile = (k, x, z) => {
+      const g = grids[k];
+      const T = layout.tiles[k];
+      const fx = Math.min(Math.max((x - g.minX) / g.spacing - 0.5, 0), g.width - 1);
+      const fz = Math.min(Math.max((z - g.minZ) / g.spacing - 0.5, 0), g.height - 1);
+      const ix = Math.min(Math.floor(fx), g.width - 2);
+      const iz = Math.min(Math.floor(fz), g.height - 2);
+      const at = (i, j) => halfToFloat(atlas[(T.y + iz + j) * layout.width + T.x + ix + i]);
+      const h0 = at(0, 0) + (at(1, 0) - at(0, 0)) * (fx - ix);
+      return h0 + (at(0, 1) + (at(1, 1) - at(0, 1)) * (fx - ix) - h0) * (fz - iz);
+    };
+    const gpu = (x, z) => {
+      const w0 = weight(grids[0], x, z);
+      if (w0 >= 1) return tile(0, x, z);
+      let v = tile(n - 1, x, z);
+      for (let k = n - 2; k >= 1; k--) {
+        const w = weight(grids[k], x, z);
+        if (w >= 1) v = tile(k, x, z);
+        else if (w > 0) v += (tile(k, x, z) - v) * w;
+      }
+      if (w0 > 0) v += (tile(0, x, z) - v) * w0;
+      return v;
+    };
+    let s = 77;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const fb = t.farBounds;
+    const b = t.bounds;
+    let rel = 0;
+    let low = 0;
+    let nLow = 0;
+    let worstLow = 0;
+    const N = 60000;
+    for (let i = 0; i < N; i++) {
+      // half the points over the BASE extent (HI + seams), half over the FAR grid (deep Pacific incl.)
+      const box = i & 1 ? fb : b;
+      const x = box.minX + rnd() * (box.maxX - box.minX);
+      const z = box.minZ + rnd() * (box.maxZ - box.minZ);
+      const c = t.getHeight(x, z);
+      const g = gpu(x, z);
+      if (!(g <= c + 1e-4)) throw new Error(`GPU above CPU at ${x},${z}: ${g} > ${c}`);
+      if (!(c - g <= (Math.abs(c) + 40) / 1024)) throw new Error(`GPU too far below at ${x},${z}: ${g} vs ${c}`);
+      rel += (c - g) / Math.max(Math.abs(c), 1);
+      if (Math.abs(c) < 20) {
+        low += c - g;
+        nLow++;
+        worstLow = Math.max(worstLow, c - g);
+      }
+    }
+    expect(rel / N).toBeLessThan(2 ** -10); // ~ half a half-float step on average
+    expect(low / nLow).toBeLessThan(0.005); // shores, airfields, the Bay: millimetres
+    // flush with the airfields (runways are drawn at the zone height): at most ~2 mm below
+    const sfo = local(37.6213, -122.379);
+    expect(t.getHeight(sfo.x, sfo.z) - gpu(sfo.x, sfo.z)).toBeGreaterThanOrEqual(0);
+    expect(t.getHeight(sfo.x, sfo.z) - gpu(sfo.x, sfo.z)).toBeLessThan(0.002);
+    console.log(`GPU height atlas: mean relative error ${(rel / N).toExponential(2)}; |h| < 20 m: mean ${((low / nLow) * 1000).toFixed(2)} mm, worst ${(worstLow * 1000).toFixed(1)} mm below getHeight`);
+  }, 60000);
 
   it('answers >= 5 M getHeight queries per second', () => {
     // (a) the contract's workload: 1000 random straight paths of 1000 samples 4 m apart (physics,
