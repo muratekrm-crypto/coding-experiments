@@ -610,7 +610,7 @@ describe('SFO tower cab never frames its own roof (QA v3 r3)', () => {
     expect(CAB.window).toBeGreaterThan(apothem - 1.5);
     // the director's roof model is conservative for this profile
     expect(CAB.roofEdge).toBeGreaterThanOrEqual(outer);
-    expect(CAB.roofRise).toBeLessThanOrEqual(Math.min(...roof.filter(([r]) => r >= roof[0][0] - 1e-6).slice(0, 3).map(([, y]) => y)) - cab.y);
+    expect(CAB.roofRise).toBeLessThanOrEqual(Math.min(...roof.map(([, y]) => y)) - cab.y); // lowest point of the roof
   });
 
   it('the QA pass 700 m out at 21–24° elevation is shown from the cab glass, unobstructed', () => {
