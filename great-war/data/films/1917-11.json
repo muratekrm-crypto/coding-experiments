@@ -5,7 +5,7 @@
   "tr": "Bir Mektup ve Bir Saray"
  },
  "grade": "lamp",
- "poster": 71,
+ "poster": 87.45,
  "cast": {
   "balfour": {
    "ref": "balfour"
@@ -119,16 +119,6 @@
    "name": {
     "en": "Officer cadet",
     "tr": "Harbiyeli"
-   }
-  },
-  "aide": {
-   "ref": "officer-navy",
-   "coat": "#5a5a48",
-   "hat": "peaked",
-   "hatColor": "#4a4a3c",
-   "name": {
-    "en": "Aide",
-    "tr": "Yaver"
    }
   }
  },

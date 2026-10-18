@@ -2,7 +2,7 @@
   "id": "1918-04",
   "title": { "en": "Backs to the Wall", "tr": "Sırtımız Duvarda" },
   "grade": "overcast",
-  "poster": 58.6,
+  "poster": 56.6,
   "cast": {
     "portuguese": { "name": { "en": "Portuguese soldier", "tr": "Portekizli asker" }, "coat": "#5c6670", "trousers": "#5c6670", "skirt": "tunic", "belt": true, "collar": "high", "puttees": "#4c545c", "hat": "brodie", "hatColor": "#5a5e56", "right": "rifle", "mustache": "full", "face": { "age": 0.1 } },
     "storm": { "ref": "soldier-german", "name": { "en": "German soldier", "tr": "Alman askeri" } },
@@ -18,7 +18,6 @@
     "richthofen": { "name": { "en": "Manfred von Richthofen", "tr": "Manfred von Richthofen" }, "coat": "#3b2a1e", "trousers": "#2e2620", "skirt": "jacket", "collar": "none", "hat": "pilot", "hatColor": "#2e2218", "hair": "short", "hairColor": "#a08a64", "mustache": "none", "stubble": false, "build": 0.95, "face": { "age": 0.05 }, "role": { "en": "Germany's leading fighter ace", "tr": "Almanya'nın en başarılı avcı pilotu" }, "aka": { "en": "the Red Baron", "tr": "Kızıl Baron" } },
     "gunner": { "ref": "soldier-british", "name": { "en": "Australian machine-gunner", "tr": "Avustralyalı makineli tüfekçi" }, "coat": "#6a5c40", "puttees": "#5e5238", "right": null, "pack": null },
     "karabekir": { "ref": "karabekir", "skirt": "greatcoat" },
-    "ottoman": { "ref": "soldier-ottoman" },
     "ottofficer": { "ref": "officer-ottoman", "skirt": "greatcoat", "name": { "en": "Ottoman staff officer", "tr": "Osmanlı kurmay subayı" } }
   },
   "sources": [
@@ -264,9 +263,9 @@
         { "type": "aircraft", "id": "camel", "model": "camel", "markings": "roundel", "path": [[-136,26,1],[464,26,1]], "speed": 38, "wobble": 0.08, "seed": 9 }
       ],
       "actors": [
-        { "id": "richthofen", "attach": { "to": "dr1", "seat": [0,0.69,-0.6], "face": 0 }, "pose": "sit", "lookAt": "camel" }
+        { "id": "richthofen", "attach": { "to": "dr1", "seat": [0,0.95,-0.62], "face": 0 }, "pose": "sit", "lookAt": "camel" }
       ],
-      "cam": { "type": "keys", "on": "dr1", "ease": "linear", "shake": 0.05, "keys": [ { "t": 0, "pos": [-183,26.4,11], "look": [-152,25.2,4], "fov": 34 },{ "t": 2.6, "pos": [-78.2,26.4,12.2], "look": [-61.2,25.7,4], "fov": 32 },{ "t": 6.2, "pos": [63.4,26.55,11], "look": [65.9,26,5.45], "fov": 28 } ] },
+      "cam": { "type": "keys", "on": "dr1", "ease": "linear", "shake": 0.05, "keys": [ { "t": 0, "pos": [-183,26.4,11], "look": [-152,25.2,4], "fov": 34 },{ "t": 2.6, "pos": [-78.2,26.4,12.2], "look": [-61.2,25.7,4], "fov": 32 },{ "t": 6.2, "pos": [63,26.65,11.2], "look": [66,26.2,5.4], "fov": 28 } ] },
       "key": { "on": "richthofen", "side": "left", "angle": 40, "elev": 30, "power": 4, "color": "#fff4e0" },
       "names": [
         { "id": "richthofen", "t": 2.4, "d": 3.4 }
@@ -282,15 +281,15 @@
       "set": { "type": "battlefield", "ground": "grass", "time": "day", "weather": "clear", "craters": 5, "trees": 4, "wire": [], "smoke": false, "fogAmount": 0, "clearing": 9, "sunDir": [0.35,0.65,0.67] },
       "props": [
         { "type": "gun", "id": "vickers", "kind": "vickers", "army": "british", "at": [0,-0.4], "face": 175, "elev": 30, "traverse": 0, "burst": [[2.3,3.1],[3.4,4.6]], "nest": true },
-        { "type": "aircraft", "id": "camel2", "model": "camel", "markings": "roundel", "path": [[-140,19,-22],[160,19,-16]], "speed": 38, "start": -2.4 },
-        { "type": "aircraft", "id": "dr1b", "model": "dr1", "color": "#9e1e16", "under": "#8c1a12", "markings": "balkenkreuz", "path": [[-140,15,-20],[160,15,-14]], "speed": 38, "start": -1.4 }
+        { "type": "aircraft", "id": "camel2", "model": "camel", "markings": "roundel", "path": [[-140,12,-22],[160,12,-16]], "speed": 38, "start": -2.4 },
+        { "type": "aircraft", "id": "dr1b", "model": "dr1", "color": "#9e1e16", "under": "#8c1a12", "markings": "balkenkreuz", "path": [[-140,9,-20],[160,9,-14]], "speed": 38, "start": -1.4 }
       ],
       "actors": [
         { "id": "g1", "as": "gunner", "at": [0.1,0.45], "face": 175, "pose": "crouch", "lookAt": "dr1b" },
         { "id": "g2", "as": "gunner", "at": [-0.95,0.75], "face": 165, "pose": "kneel", "lookAt": "dr1b" },
         { "id": "g3", "as": "aussie", "at": [2.4,0.2], "face": 190, "pose": "rifle_aim", "lookAt": "dr1b" }
       ],
-      "cam": { "type": "keys", "on": "g1", "keys": [ { "t": 0, "pos": [0.9,1,3.6], "look": [-1.5,5.2,-14], "fov": 46 },{ "t": 5.2, "pos": [1,1,3.8], "look": [1.5,5.8,-14], "fov": 46 } ] },
+      "cam": { "type": "full", "on": "g1", "angle": 168, "elev": -4, "dist": 4.6, "fov": 50, "lookOff": [0,2.6,-10], "shake": 0.06 },
       "grade": "day",
       "subs": [
         { "t": 0.4, "d": 4.75, "who": "narrator", "en": "Over the Morlancourt ridge he flew straight across Australian machine-gunners.", "tr": "Morlancourt sırtında doğrudan Avustralyalı makineli tüfekçilerin üzerinden geçti." }
@@ -307,7 +306,7 @@
         { "id": "a2", "as": "aussie", "at": [-7.5,1.5], "face": 40, "pose": "stand", "acts": [ { "t": 0.9, "run": [[1.8,11.6]], "speed": 2.8 } ] },
         { "id": "a3", "as": "aussie", "at": [0.5,1.2], "face": 20, "pose": "stand", "acts": [ { "t": 1.6, "walk": [[4.2,9.8]], "speed": 1.5 } ] }
       ],
-      "cam": { "type": "keys", "on": "dr1c", "keys": [ { "t": 0, "pos": [-9,2.4,31], "look": [5,1,10], "fov": 36 },{ "t": 7.6, "pos": [-7.5,2.3,29.5], "look": [5.5,1,10.5], "fov": 34 } ] },
+      "cam": { "type": "keys", "on": "dr1c", "keys": [ { "t": 0, "pos": [-5,1.9,25], "look": [5,1.1,12], "fov": 36 },{ "t": 7.6, "pos": [-4,1.85,24], "look": [5.5,1.1,12.5], "fov": 34 } ] },
       "grade": "day",
       "subs": [
         { "t": 0.4, "d": 6.9, "who": "narrator", "en": "A single bullet hit him. He came down beside the Bray–Corbie road and died within minutes. Who fired it is still disputed.", "tr": "Tek bir mermi isabet etti. Bray-Corbie yolunun kenarına indi ve birkaç dakika içinde öldü. Mermiyi kimin attığı hâlâ tartışmalı." }
@@ -338,7 +337,7 @@
         { "id": "karabekir", "at": [2,-4.6], "face": 75, "pose": "behind", "lookAt": "column2" },
         { "id": "ko1", "as": "ottofficer", "at": [1,-5.5], "face": 70, "pose": "stand", "lookAt": "column2" }
       ],
-      "cam": { "type": "keys", "on": "karabekir", "aperture": 0.6, "keys": [ { "t": 0, "pos": [5.6,1.55,-2.4], "look": [2,1.66,-4.6], "fov": 30 },{ "t": 9.2, "pos": [5.2,1.55,-2.7], "look": [2,1.68,-4.6], "fov": 28 } ] },
+      "cam": { "type": "keys", "on": "karabekir", "aperture": 0.6, "keys": [ { "t": 0, "pos": [5.6,1.55,-2.4], "look": [2.3,1.62,-4.5], "fov": 27 },{ "t": 9.2, "pos": [5.2,1.55,-2.7], "look": [2.3,1.64,-4.5], "fov": 25 } ] },
       "key": { "on": "karabekir", "side": "left", "angle": 45, "elev": 30, "power": 4, "color": "#f0ece4" },
       "grade": "overcast",
       "subs": [

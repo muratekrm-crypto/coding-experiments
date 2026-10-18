@@ -235,8 +235,8 @@
         "tr": "Kars yeniden Osmanlı idaresinde"
       },
       "body": {
-        "en": "Kars, the great fortress city taken by Russia in 1877, was held by Armenian troops with ample guns and supplies, and its commanders were ready to fight. But the new Transcaucasian government under Chkhenkeli had accepted the Ottoman demands and ordered the fortress handed over. On 25 April Ottoman troops of Kâzım Karabekir's corps marched in. Thousands of Armenian soldiers and civilians left for Alexandropol (Gümrü), bitter at what they saw as a betrayal by their own government. In Istanbul the recovery of Kars after forty years was celebrated as a national triumph; the Ottoman flag flew again over the citadel that Russia had held since the war of 1877–78. The next step would be a demand for more.",
-        "tr": "1877'de Rusların aldığı büyük kale şehri Kars'ı, bol top ve malzemeye sahip Ermeni birlikleri tutuyordu ve komutanları savaşmaya hazırdı. Ama Çhenkeli'nin yönettiği yeni Maverâ-yı Kafkas hükûmeti Osmanlı şartlarını kabul etmiş ve kalenin teslimini emretmişti. 25 Nisan'da Kâzım Karabekir'in kolordusuna bağlı Osmanlı birlikleri Kars'a girdi. Binlerce Ermeni asker ve sivil, kendi hükûmetlerinin bir ihaneti olarak gördükleri bu karara öfkelenerek Gümrü'ye (Aleksandropol) çekildi. İstanbul'da Kars'ın kırk yıl sonra geri alınması bir millî zafer olarak kutlandı; 93 Harbi'nden beri Rus idaresindeki kalede Osmanlı bayrağı yeniden dalgalandı. Sıradaki adım, daha fazlasını istemek olacaktı."
+        "en": "Kars, the great fortress city taken by Russia in 1877, was held by Armenian troops with ample guns and supplies, and its commanders were ready to fight. But the new Transcaucasian government under Chkhenkeli had accepted the Ottoman demands and ordered the fortress handed over. On 25 April Ottoman troops of Kâzım Karabekir's corps marched in. The recovery of the city was credited to the corps commander, Karabekir himself. Thousands of Armenian soldiers and civilians left for Alexandropol (Gümrü), bitter at what they saw as a betrayal by their own government. In Istanbul the recovery of Kars after forty years was celebrated as a national triumph; the Ottoman flag flew again over the citadel that Russia had held since the war of 1877–78. The next step would be a demand for more.",
+        "tr": "1877'de Rusların aldığı büyük kale şehri Kars'ı, bol top ve malzemeye sahip Ermeni birlikleri tutuyordu ve komutanları savaşmaya hazırdı. Ama Çhenkeli'nin yönettiği yeni Maverâ-yı Kafkas hükûmeti Osmanlı şartlarını kabul etmiş ve kalenin teslimini emretmişti. 25 Nisan'da Kâzım Karabekir'in kolordusuna bağlı Osmanlı birlikleri Kars'a girdi. Şehrin geri alınışı kolordu komutanı Karabekir'in başarısı sayıldı. Binlerce Ermeni asker ve sivil, kendi hükûmetlerinin bir ihaneti olarak gördükleri bu karara öfkelenerek Gümrü'ye (Aleksandropol) çekildi. İstanbul'da Kars'ın kırk yıl sonra geri alınması bir millî zafer olarak kutlandı; 93 Harbi'nden beri Rus idaresindeki kalede Osmanlı bayrağı yeniden dalgalandı. Sıradaki adım, daha fazlasını istemek olacaktı."
       }
     },
     {
@@ -871,6 +871,12 @@
       "title": "Operation Michael: How Imperial Germany tried to win World War One (and how it failed)",
       "site": "Commonwealth War Graves Commission",
       "url": "https://www.cwgc.org/our-work/blog/operation-michael-how-imperial-germany-tried-to-win-world-war-one-and-how-it-failed/"
+    },
+    {
+      "type": "web",
+      "title": "KARABEKİR, Kâzım",
+      "site": "TDV İslâm Ansiklopedisi",
+      "url": "https://islamansiklopedisi.org.tr/karabekir-kazim"
     }
   ],
   "film": {
@@ -882,7 +888,7 @@
       "en": "In the fog of Flanders a German offensive breaks the line, and the British commander answers with the only order he has left.",
       "tr": "Flandre sisinde bir Alman taarruzu cepheyi yarar; İngiliz başkomutanı elinde kalan tek emirle karşılık verir."
     },
-    "focus": "Haig's Special Order of the Day of 11 April 1918, set against the German Lys offensive (Georgette) that prompted it: the moment the British Expeditionary Force came closest to breaking. Chosen over the Red Baron's death because the order is a fully documented text that can carry the film's words, and because the crisis it answered defined the month.",
+    "focus": "Haig's Special Order of the Day of 11 April 1918, set against the German Lys offensive (Georgette) that prompted it: the moment the British Expeditionary Force came closest to breaking. Chosen because the order is a fully documented text that can carry the film's words, and because the crisis it answered defined the month. Before the last act at Mount Kemmel the film widens to two other events of the month, with their figures where they really were: on 21 April Manfred von Richthofen, the ‘Red Baron’, chases a novice Canadian pilot low along the Somme, flies across Australian machine-gunners on the Morlancourt ridge and comes down beside the Bray–Corbie road, dying within minutes; the film shows no body and says only, as the sources do, that who fired the fatal shot is disputed (s5). On 25 April Kâzım Karabekir's I Caucasian Corps marches into Kars, handed over on the orders of the new Transcaucasian government, while thousands of Armenians leave the city (s6). All of this is narration; no words are given to Richthofen or Karabekir.",
     "scenes": [
       {
         "id": "s1",
@@ -1027,6 +1033,83 @@
       },
       {
         "id": "s5",
+        "setting": "The Somme valley near Corbie, late morning of 21 April: in the air low over the fields, on the Morlancourt ridge held by Australian troops, and in a field beside the poplar-lined Bray–Corbie road",
+        "place": {
+          "en": "The Somme valley",
+          "tr": "Somme vadisi"
+        },
+        "date": "1918-04-21",
+        "time": "day",
+        "weather": "clear",
+        "visual": "Low over a patchwork of green and ploughed fields, a red Fokker triplane with black crosses chases a Sopwith Camel along the valley; the camera flies alongside until the pilot's leather-helmeted head is seen in the cockpit between the red wings. On the ridge, Australian machine-gunners in steel helmets crouch behind a Vickers gun among tall poplars; the Camel and then the red triplane flash low overhead and the gun fires after it. Then stillness: the red triplane stands in a field beside the poplar-lined Bray–Corbie road, its propeller stopped, and soldiers run toward it across the grass. No body is shown.",
+        "cast": [
+          {
+            "id": "richthofen",
+            "name": "Manfred von Richthofen",
+            "look": "25, slim, clean-shaven, brown leather flying coat and leather flying helmet, in the cockpit of a red Fokker Dr.I triplane"
+          }
+        ],
+        "lines": [
+          {
+            "who": "narrator",
+            "en": "21 April, late morning: Richthofen chased a novice Canadian pilot low along the Somme valley.",
+            "tr": "21 Nisan, öğleye doğru: Richthofen acemi bir Kanadalı pilotu Somme vadisi boyunca alçaktan kovalıyordu."
+          },
+          {
+            "who": "narrator",
+            "en": "Over the Morlancourt ridge he flew straight across Australian machine-gunners.",
+            "tr": "Morlancourt sırtında doğrudan Avustralyalı makineli tüfekçilerin üzerinden geçti."
+          },
+          {
+            "who": "narrator",
+            "en": "A single bullet hit him. He came down beside the Bray–Corbie road and died within minutes. Who fired it is still disputed.",
+            "tr": "Tek bir mermi isabet etti. Bray-Corbie yolunun kenarına indi ve birkaç dakika içinde öldü. Mermiyi kimin attığı hâlâ tartışmalı."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "setting": "Kars, 25 April: a street of the Russian-built town leading to the old fortress walls, under a grey sky; the trees still bare",
+        "place": {
+          "en": "Kars",
+          "tr": "Kars"
+        },
+        "date": "1918-04-25",
+        "time": "day",
+        "weather": "overcast",
+        "visual": "A long column of Ottoman infantry in khaki and cloth helmets marches four abreast up a wide, empty street of two-storey stone buildings toward the walls and towers of the fortress at its end. On the pavement stands Kâzım Karabekir, heavy-set and moustached, in a black kalpak and greatcoat, hands clasped behind his back, with a staff officer at his side, watching the column pass under the grey sky.",
+        "cast": [
+          {
+            "id": "karabekir",
+            "name": "Kâzım Karabekir",
+            "look": "35, heavy-set, broad face, dark moustache, black lambswool kalpak, khaki greatcoat over his uniform"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Kars, 25 April.",
+            "tr": "Kars, 25 Nisan."
+          },
+          {
+            "who": "narrator",
+            "en": "Karabekir's I Caucasian Corps marched in.",
+            "tr": "Karabekir'in 1. Kafkas Kolordusu şehre girdi."
+          },
+          {
+            "who": "narrator",
+            "en": "The new Transcaucasian government had ordered the fortress handed over.",
+            "tr": "Yeni Maverâ-yı Kafkas hükûmeti kalenin teslimini emretmişti."
+          },
+          {
+            "who": "narrator",
+            "en": "Thousands of Armenian soldiers and civilians left for Alexandropol.",
+            "tr": "Binlerce Ermeni asker ve sivil Gümrü'ye (Aleksandropol) çekildi."
+          }
+        ]
+      },
+      {
+        "id": "s7",
         "setting": "Mount Kemmel, the highest hill in Flanders, held by French troops",
         "place": {
           "en": "Mount Kemmel",
