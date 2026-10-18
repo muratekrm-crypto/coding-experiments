@@ -1,0 +1,75 @@
+[
+  {
+    "id": "p1_war_begins",
+    "title": "Savaşın başlangıcı (tipik anlatım)",
+    "purpose": "Typical website narration with dates written as digits.",
+    "text": "At dawn on 1 September 1939, German troops, tanks and aircraft poured across the Polish border. Two days later, Britain and France declared war on Germany. For many families, the news arrived over the radio, interrupting an ordinary Sunday morning. Few could have imagined that the conflict would spread to almost every corner of the globe, draw in dozens of nations, and last for six long years. By the time the fighting finally ended in 1945, the world had changed forever.",
+    "terms": [
+      ["1939"], ["polish"], ["britain"], ["france"], ["germany"], ["1945"]
+    ]
+  },
+  {
+    "id": "p2_people_places",
+    "title": "Kişiler ve yerler (özel isim testi)",
+    "purpose": "Dense proper nouns: leaders, commanders and battlefields.",
+    "text": "Winston Churchill and Franklin D. Roosevelt met in secret off the coast of Newfoundland in August 1941. On the Eastern Front, Joseph Stalin's Red Army fought desperately at Leningrad and Stalingrad, while in North Africa, Erwin Rommel's Afrika Korps clashed with Bernard Montgomery's Eighth Army at El Alamein. In the Pacific, Admiral Isoroku Yamamoto planned the attack on Pearl Harbor, and Admiral Chester Nimitz struck back at Midway, Guadalcanal, Iwo Jima and Okinawa.",
+    "terms": [
+      ["churchill"], ["roosevelt"], ["newfoundland"], ["stalin"], ["leningrad"],
+      ["stalingrad"], ["rommel"], ["afrika korps", "africa corps", "afrika corps", "africa korps"],
+      ["montgomery"], ["el alamein", "el alamain", "alamein"], ["isoroku"], ["yamamoto"],
+      ["pearl harbor"], ["nimitz"], ["midway"], ["guadalcanal"], ["iwo jima"], ["okinawa"]
+    ]
+  },
+  {
+    "id": "p3_foreign_terms",
+    "title": "Almanca/Fransızca/Japonca terimler",
+    "purpose": "Foreign military terms that English narrators must pronounce correctly.",
+    "text": "The Wehrmacht's Blitzkrieg combined fast-moving Panzer divisions with Luftwaffe dive bombers such as the Junkers Ju 87 Stuka. After the fall of France, Charles de Gaulle led the Free French from London, while the Vichy regime collaborated with the occupiers. At Bletchley Park, Alan Turing and his colleagues broke messages encrypted by the Enigma machine, and late in the war, Japanese kamikaze pilots attacked Allied ships off Okinawa.",
+    "terms": [
+      ["wehrmacht", "vermacht", "wermacht", "wehrmacht s"], ["blitzkrieg"], ["panzer"], ["luftwaffe"],
+      ["junkers"], ["stuka"], ["de gaulle", "degaulle", "de gaul"], ["vichy"],
+      ["bletchley park", "bletchley"], ["turing"], ["enigma"], ["kamikaze"], ["okinawa"]
+    ]
+  },
+  {
+    "id": "p4_numbers",
+    "title": "Tarihler, sayılar, kısaltmalar",
+    "purpose": "Text normalisation: dates, large numbers, ordinals and abbreviations.",
+    "text": "Operation Overlord began on 6 June 1944, when more than 156,000 Allied troops landed on the beaches of Normandy. Shortly after midnight, the U.S. 82nd and 101st Airborne Divisions had parachuted behind enemy lines. Gen. Dwight D. Eisenhower commanded the invasion, which involved nearly 7,000 vessels and 11,590 aircraft. The war in Europe ended on 8 May 1945, now remembered as V-E Day, and Japan formally surrendered on 2 September 1945, less than a month after the atomic bombings of Hiroshima and Nagasaki.",
+    "terms": [
+      ["overlord"], ["1944"], ["156000"], ["normandy"], ["82nd"], ["101st"],
+      ["general", "gen"], ["eisenhower"], ["7000"], ["11590"], ["1945"],
+      ["v e day", "ve day", "v day", "victory in europe"], ["hiroshima"], ["nagasaki"]
+    ]
+  },
+  {
+    "id": "p5_home_front",
+    "title": "Cephe gerisinde yaşam (uzun anlatım)",
+    "purpose": "Long-form stability: about 210 words in one request.",
+    "text": "The war was not fought by soldiers alone. In the first days of September 1939, nearly one and a half million people, most of them children, were evacuated from Britain's cities to the safety of the countryside. Many had never seen a cow or a field of wheat before. Food was strictly rationed. Each person received a small weekly allowance of bacon, butter and sugar, and families were urged to \"Dig for Victory\" by turning their gardens into vegetable plots. At night, a blackout covered every town and village, so that enemy bombers could not find their targets. Across the Atlantic, American factories transformed themselves almost overnight. Car plants began to build tanks, bombers and jeeps, and millions of women took jobs in shipyards and munitions factories for the first time. The image of Rosie the Riveter, with her rolled-up sleeves and determined expression, became a symbol of their contribution. In the Soviet Union, entire factories were dismantled and moved east of the Ural Mountains, beyond the reach of the advancing German army. Everywhere, ordinary people learned to live with fear, shortage and loss, and their endurance proved just as important to the final victory as any battle fought at the front.",
+    "terms": [
+      ["1939"], ["dig for victory"], ["blackout"], ["atlantic"], ["rosie the riveter"],
+      ["soviet union"], ["ural mountains", "urals"]
+    ]
+  },
+  {
+    "id": "p6_speeches",
+    "title": "Tarihi konuşmalar (vurgu ve duygu)",
+    "purpose": "Quoted speeches: emphasis, pauses and dramatic delivery.",
+    "text": "On 8 December 1941, President Roosevelt addressed Congress: \"Yesterday, December 7th, 1941, a date which will live in infamy, the United States of America was suddenly and deliberately attacked by naval and air forces of the Empire of Japan.\" Eighteen months earlier, in June 1940, Winston Churchill had promised Parliament: \"We shall fight on the beaches, we shall fight on the landing grounds, we shall fight in the fields and in the streets, we shall fight in the hills; we shall never surrender.\"",
+    "terms": [
+      ["roosevelt"], ["congress"], ["infamy"], ["empire of japan"], ["churchill"],
+      ["parliament"], ["we shall never surrender"]
+    ]
+  },
+  {
+    "id": "p7_remembrance",
+    "title": "Holokost anması (ağırbaşlı ton)",
+    "purpose": "Solemn register and difficult place names.",
+    "text": "Between 1941 and 1945, Nazi Germany and its collaborators systematically murdered around six million European Jews. Millions of others, including Roma, Poles, Soviet prisoners of war and people with disabilities, were also persecuted and killed. Today, memorials at Auschwitz-Birkenau, Treblinka and Sobibor ask every visitor to remember the victims, and to understand how such crimes became possible.",
+    "terms": [
+      ["nazi"], ["6000000", "6 million"], ["roma"], ["auschwitz"], ["birkenau"],
+      ["treblinka"], ["sobibor", "sobibur"]
+    ]
+  }
+]
