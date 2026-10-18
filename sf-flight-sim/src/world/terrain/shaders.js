@@ -67,8 +67,18 @@ const range = (n) => [...Array(n).keys()];
 export function gridUniformsGLSL(n) {
   return [
     'uniform highp sampler2D tH;  // R16F height atlas (atlas.js), texelFetch only',
-    'uniform sampler2D tN;        // RGBA8 shading atlas, same layout: normal.xz, fine cavity, coarse cavity',
-    'uniform vec2 uAtlasInv;      // 1 / atlas size (texels)',
+    '// shading atlas, same layout as tH: normal.xz, fine cavity, coarse cavity (RGBA8), or RGTC2 (rgtc.js):',
+    '// a 2-layer array, layer 0 = normal.xz, layer 1 = cavities',
+    '#ifdef TERRAIN_SHADING_RG',
+    'uniform sampler2DArray tN;',
+    'vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) {',
+    '  return vec4(textureGrad(tN, vec3(uv, 0.0), gx, gy).rg, textureGrad(tN, vec3(uv, 1.0), gx, gy).rg);',
+    '}',
+    '#else',
+    'uniform sampler2D tN;',
+    'vec4 tShadeFetch(vec2 uv, vec2 gx, vec2 gy) { return textureGrad(tN, uv, gx, gy); }',
+    '#endif',
+    'uniform vec2 uAtlasInv;      // 1 / shading texture size (texels; the RGTC2 array is padded)',
     ...range(n).map(
       (k) => `uniform vec4 uG${k};   // minX, minZ, 1/spacing, blend texels
 uniform vec4 uGS${k};  // width, height (texels), atlas offset x, y (texels) of the tile`,
@@ -121,7 +131,7 @@ vec4 tgShade${k}(vec2 p, vec2 dpx, vec2 dpy) {
   vec2 gy = dpy * uG${k}.z;
   gx *= min(1.0, cmax * inversesqrt(max(dot(gx, gx), 1e-12)));
   gy *= min(1.0, cmax * inversesqrt(max(dot(gy, gy), 1e-12)));
-  return textureGrad(tN, (uGS${k}.zw + f) * uAtlasInv, gx * uAtlasInv, gy * uAtlasInv);
+  return tShadeFetch((uGS${k}.zw + f) * uAtlasInv, gx * uAtlasInv, gy * uAtlasInv);
 }`;
   }
   // composite, finest first: identical to heightfield.js getHeight()

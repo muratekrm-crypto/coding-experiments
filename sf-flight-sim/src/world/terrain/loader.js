@@ -41,6 +41,7 @@ export function createJobRunner() {
     if (job === 'prepare') {
       const grids = args.grids ?? localGrids;
       if (!grids) throw new Error('prepare: no decoded grids');
+      // (no RGTC compression on the main thread: seconds of CPU; the RGBA8 atlas works everywhere)
       return jobPrepare(grids, args.masks, { maxSize: args.maxSize });
     }
     if (job === 'landcover') return jobLandcover(args.pngs, args.zones);

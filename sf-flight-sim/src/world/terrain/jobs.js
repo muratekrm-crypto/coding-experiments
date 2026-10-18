@@ -8,6 +8,7 @@ import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } fro
 import { atlasLayout, blitWithGutter, buildHeightAtlas, ATLAS_GUTTER } from './atlas.js';
 import { jobUrbanTexture } from './urban.js';
 import { compressImageBC1 } from './bc1.js';
+import { compressShadingRGTC } from './rgtc.js';
 
 export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 
@@ -39,10 +40,12 @@ export async function jobDecodeAsync(buffer, meta, zones) {
  * @param {ReturnType<typeof jobDecode>} grids finest first
  * @param {object[]} [masks] land-cover water masks: conform this copy of the grids first (idempotent;
  *   the main thread applies the same conformCoast() to its own copy)
- * @param {{maxSize?:number}} [opts] maxSize: the GPU's MAX_TEXTURE_SIZE (atlas layout limit)
- * @returns {{layout:object, heights:Uint16Array, shading:Uint8Array, pyramids:object}}
+ * @param {{maxSize?:number, rgtc?:boolean}} [opts] maxSize: the GPU's MAX_TEXTURE_SIZE (atlas layout
+ *   limit); rgtc: return the shading atlas RGTC2-compressed (rgtc.js: `shadingRG`, a 2-layer array with
+ *   its mip chain) instead of RGBA8 (`shading`)
+ * @returns {{layout:object, heights:Uint16Array, shading?:Uint8Array, shadingRG?:object, pyramids:object}}
  */
-export function jobPrepare(grids, masks, { maxSize = 4096 } = {}) {
+export function jobPrepare(grids, masks, { maxSize = 4096, rgtc = false } = {}) {
   if (masks?.length) conformCoast(grids, masks);
   const layout = atlasLayout(
     grids.map((g) => [g.width, g.height]),
@@ -61,6 +64,7 @@ export function jobPrepare(grids, masks, { maxSize = 4096 } = {}) {
     rootSize: LOD_DEFAULTS.rootSize,
     ...PYRAMID,
   });
+  if (rgtc) return { layout, heights, shadingRG: compressShadingRGTC(shading, layout.width, layout.height), pyramids };
   return { layout, heights, shading, pyramids };
 }
 

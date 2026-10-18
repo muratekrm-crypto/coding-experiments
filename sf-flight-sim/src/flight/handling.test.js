@@ -352,9 +352,11 @@ function makeApproach(h, speedAdd = 5) {
  * keeps rolling that long after the touchdown (idle, brakes) to watch for a skip back into the
  * air; `wind` {speedKt, fromDeg}; `speedAdd` kt over Vref on the approach (5). Returns the
  * touchdown (with `noseFirst`: the nosewheel touched in the first frame) and the flare stats.
+ * `idleLatch`: idle from the flare on, also if it balloons back above flareH (the in-app check);
+ * `world`: another mock world (e.g. with the Bay before the threshold).
  */
-function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = null, post = 0, seconds = 150, wind, speedAdd = 5 }) {
-  const h = withInput(id, { world: createMockWorld({ tower: null, runwayLength: 4000 }), wind });
+function flareRun(id, { flareH, holdS = 0, idle = true, idleLatch = false, release = null, after = null, post = 0, seconds = 150, wind, speedAdd = 5, world }) {
+  const h = withInput(id, { world: world ?? createMockWorld({ tower: null, runwayLength: 4000 }), wind });
   const st = h.state;
   const r = h.world.runway;
   const cfg = h.cfg;
@@ -373,6 +375,8 @@ function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = 
   let maxAgl = 0;
   let reLift = 0;
   let warned = false;
+  let scraped = false;
+  let minIas = Infinity;
   const handOff = release ?? flareH;
   let o = null;
   for (let i = 0; i < 60 * seconds; i++) {
@@ -400,11 +404,13 @@ function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = 
       o = after?.(h, t - tFlare) ?? null;
       if (!td) {
         maxAgl = Math.max(maxAgl, st.altitudeAGL);
+        minIas = Math.min(minIas, st.ias);
         if (st.stallWarning) warned = true;
       }
     }
+    if (st.scraping) scraped = true;
     h.input.update(DT);
-    h.c.throttle = o?.thr ?? (td || (phase === 'flare' && idle && st.altitudeAGL < flareH) ? 0 : thr);
+    h.c.throttle = o?.thr ?? (td || (phase === 'flare' && idle && (idleLatch || st.altitudeAGL < flareH)) ? 0 : thr);
     if (td && !after) {
       h.c.brake = 0.5;
       h.c.speedbrake = 1;
@@ -417,7 +423,7 @@ function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = 
     if (st.crashed || (td && !after && t - tTd >= post)) break;
     if (td && after && st.onGround && st.groundSpeed < 15) break;
   }
-  return { st, td, maxAgl, reLift, warned, h };
+  return { st, td, maxAgl, reLift, warned, scraped, minIas, h };
 }
 
 describe('landing flare law (assist): stabilised 3° approach, keyboard flare matrix', () => {
