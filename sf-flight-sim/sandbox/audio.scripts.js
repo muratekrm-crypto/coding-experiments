@@ -1036,6 +1036,9 @@ export function createRun(script, ctx, configs, runways) {
   if (script.settings) Object.assign(ctx.settings, script.settings); // e.g. { callouts: false }
   ctx.paused = false;
   script.setup(run);
+  // setup() changes the rig after place() (engine rpm, speed, airborne…): publish that state now,
+  // so the very first audio frame already sees it (not an idle engine spooling up in frame 1)
+  rig.write(0);
   ctx.ambient = { aircraft: run.traffic };
   ctx.aircraft = { id: script.aircraft, config, sim: null, state: rig.st };
   placeCamera(ctx, rig, run.cam);
