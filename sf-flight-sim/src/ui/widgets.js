@@ -3,11 +3,16 @@ import { h } from './dom.js';
 
 /**
  * Segmented control (role=radiogroup). Arrow keys move the selection.
- * @param {{value:any, label:string}[]} options
+ * An option's optional `short` label replaces `label` on phones (≤ 560 px, CSS), e.g. 'kt · ft'.
+ * @param {{value:any, label:string, short?:string}[]} options
  */
 export function segmented(options, value, onChange, ariaLabel) {
   const btns = options.map((o) =>
-    h('button', { type: 'button', role: 'radio', 'aria-checked': String(o.value === value), tabindex: o.value === value ? '0' : '-1', 'data-v': String(o.value) }, o.label),
+    h(
+      'button',
+      { type: 'button', role: 'radio', 'aria-checked': String(o.value === value), tabindex: o.value === value ? '0' : '-1', 'data-v': String(o.value) },
+      o.short ? [h('span', { class: 'sl' }, o.label), h('span', { class: 'ss' }, o.short)] : o.label,
+    ),
   );
   const el = h('div', { class: 'sfui-seg', role: 'radiogroup', 'aria-label': ariaLabel }, btns);
   const select = (i, focus) => {

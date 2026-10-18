@@ -453,9 +453,11 @@ export async function init(ctx) {
     const st = layout.stack;
     toastTop = stackY() + (pill ? 50 : 0);
     toasts.position(toastTop, st.x, st.maxW);
-    // each extra annunciator row takes the room of one toast row (ANN_H + gap = TOAST_ROW)
+    // each extra annunciator row takes the room of one toast row (ANN_H + gap = TOAST_ROW); the
+    // height cap keeps two-line toasts (narrow phone columns) off the touch controls under the stack
     const extraRows = Math.ceil(warnExtra / TOAST_ROW - 0.01);
-    toasts.setMax(Math.max(0, (pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3) - extraRows));
+    const space = pill ? st.toastSpaceWithPill : st.toastSpace;
+    toasts.setMax(Math.max(0, (pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3) - extraRows), Number.isFinite(space) ? space - warnExtra : Infinity);
   }
   /** The in-flight hint card only has room on desktop-like layouts. */
   const hintFits = () => !!layout && (layout.mode === 'full' || layout.mode === 'corner');
@@ -569,24 +571,35 @@ export async function init(ctx) {
   }
   /**
    * Makes the mission pill fit its slot (layout.stack.maxW — narrow beside the small map on phones):
-   * level 0 = full label + distance, 1 = short label ('28L', '3/5') + distance, 2 = short label only.
-   * The label ellipsizes (CSS) only if even that does not fit. Runs on relabel / slot or digit-count
+   * level 0 = full label + distance, 1 = short label ('28L', '3/5') + distance, 2 = short label only,
+   * 3 = even that does not fit: the short label may ellipsize ('squeeze', last resort). Below level 3
+   * the progress label never shrinks (CSS flex: none) — only the mission name gives way — so a
+   * sub-pixel squeeze can no longer cut '1/5' off "Halka 1/5". Runs on relabel / slot or digit-count
    * changes only (a few forced layouts of this one element), never per frame.
    */
   function fitMissionPill(info) {
     const short = info.short || info.label;
     const prog = mhudParts.prog;
+    mhudEl.classList.remove('squeeze');
     let level = 0;
     for (; level < 3; level++) {
       const text = level === 0 ? info.label : short;
       if (prog.textContent !== text) prog.textContent = text;
       mhudEl.classList.toggle('nodist', level === 2);
-      if (mhudEl.scrollWidth <= mhudEl.clientWidth + 1 && prog.scrollWidth <= prog.clientWidth + 1) break;
-      if (level === 1 && short === info.label && !mhudParts.dist.textContent) break;
+      if (pillFits(prog)) break;
     }
-    mhudCache.level = Math.min(level, 2);
+    if (level === 3) mhudEl.classList.add('squeeze');
+    mhudCache.level = level;
     mhudCache.w = mhudEl.offsetWidth;
     mhudCache.h = mhudEl.offsetHeight;
+  }
+  let pillRange = null;
+  /** No overflow of the pill and the progress label's text (fractional px) inside its box. */
+  function pillFits(prog) {
+    if (mhudEl.scrollWidth > mhudEl.clientWidth) return false;
+    pillRange ??= document.createRange();
+    pillRange.selectNodeContents(prog);
+    return pillRange.getBoundingClientRect().width <= prog.getBoundingClientRect().width + 0.01;
   }
 
   // --- marker occluders -----------------------------------------------------------------------------
@@ -936,12 +949,16 @@ export async function init(ctx) {
     get warnBand() {
       return { ...warnBox, shown: shown.length, extra: warnExtra };
     },
-    /** Mission pill fit level: 0 full label, 1 short label, 2 short label without the distance. */
+    /** Mission pill fit level: 0 full label, 1 short label, 2 short label without the distance, 3 short label cut (last resort). */
     get missionPillLevel() {
       return mhudCache.level;
     },
     get layout() {
       return layout;
+    },
+    /** Toast texts on screen, oldest first. */
+    get toasts() {
+      return toasts.texts;
     },
     /** Mission marker drawn last frame: { kind: none|brackets|pointer, x, y, lx, ly } (CSS px). */
     get marker() {

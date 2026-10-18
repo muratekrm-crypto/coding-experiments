@@ -42,8 +42,17 @@ function spawnIcon(s) {
 export function buildSettings(ui) {
   const { t, settings } = ui;
   const set = (key, value) => settings.set(key, value);
-  const row = (label, desc, control, wide = false) =>
-    h('div', { class: `sfui-set${wide ? ' wide' : ''}` }, h('div', { class: 'txt' }, h('div', { class: 'lbl' }, label), desc ? h('div', { class: 'dsc' }, desc) : null), control);
+  // rows holding a segmented control ('seg') may put it under the label when the two don't fit
+  // side by side (styles.js); toggles and the volume slider always stay beside their label
+  const row = (label, desc, control, wide = false) => {
+    const seg = control.classList.contains('sfui-seg');
+    return h(
+      'div',
+      { class: `sfui-set${wide ? ' wide' : ''}${seg ? ' seg' : ''}${seg && desc ? ' has-dsc' : ''}` },
+      h('div', { class: 'txt' }, h('div', { class: 'lbl' }, label), desc ? h('div', { class: 'dsc' }, desc) : null),
+      control,
+    );
+  };
   const vol = range({
     min: 0,
     max: 1,
@@ -58,7 +67,19 @@ export function buildSettings(ui) {
     'div',
     { class: 'sfui-settings' },
     row(t('set.quality'), t('set.qualityDesc'), segmented(['low', 'medium', 'high'].map((q) => ({ value: q, label: t(`q.${q}`) })), settings.quality, (v) => set('quality', v), t('set.quality'))),
-    row(t('set.units'), null, segmented([{ value: 'imperial', label: t('units.imperial') }, { value: 'metric', label: t('units.metric') }], settings.units, (v) => set('units', v), t('set.units'))),
+    row(
+      t('set.units'),
+      null,
+      segmented(
+        [
+          { value: 'imperial', label: t('units.imperial'), short: t('units.imperialShort') },
+          { value: 'metric', label: t('units.metric'), short: t('units.metricShort') },
+        ],
+        settings.units,
+        (v) => set('units', v),
+        t('set.units'),
+      ),
+    ),
     row(t('menu.language'), null, segmented([{ value: 'tr', label: 'Türkçe' }, { value: 'en', label: 'English' }], settings.lang, (v) => set('lang', v), t('menu.language'))),
     row(t('set.assist'), t('set.assistDesc'), toggle(settings.flightAssist, (v) => set('flightAssist', v), t('set.assist'))),
     row(t('set.traffic'), t('set.trafficDesc'), toggle(settings.traffic, (v) => set('traffic', v), t('set.traffic'))),

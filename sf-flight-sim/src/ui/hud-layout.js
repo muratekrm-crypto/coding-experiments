@@ -124,7 +124,9 @@ export const annBandH = (rows) => rows * ANN_H + (rows - 1) * ANN_GAP;
 
 /**
  * How many toast rows fit in the stack column (from y0 down to the first obstacle under it): 1..3.
- * Sets stack.toasts (no mission pill) and stack.toastsWithPill.
+ * Sets stack.toasts (no mission pill) and stack.toastsWithPill, plus the height in CSS px the toast
+ * column may fill (stack.toastSpace / toastSpaceWithPill): two-line toasts take more than one row,
+ * so the UI also caps the stack's measured height.
  */
 function toastRows(stack, obstacles, H, m) {
   const cw = Math.min(TOAST_COL_W, stack.maxW);
@@ -137,6 +139,8 @@ function toastRows(stack, obstacles, H, m) {
   const rows = (y0) => clamp(Math.floor((limit - y0 + 6) / TOAST_ROW), 1, 3);
   stack.toasts = rows(stack.y);
   stack.toastsWithPill = rows(stack.y + MISSION_ROW);
+  stack.toastSpace = Math.max(0, Math.round(limit - stack.y));
+  stack.toastSpaceWithPill = Math.max(0, Math.round(limit - stack.y - MISSION_ROW));
 }
 
 /**
@@ -146,7 +150,7 @@ function toastRows(stack, obstacles, H, m) {
  *   pfd:null|{x,y,w,h,scale}, engine:null|{x,y,w,h,scale}, strip:null|{x,y,w,h,scale,rows},
  *   pill:null|{x,y,w,h}, pillReserved:boolean, map:{x,y,w,h},
  *   warn:{x,y,dir:'up'|'down',maxW:number,annW:number,perRow:number,rows:number,max:number},
- *   stack:{x,y,maxW,toasts,toastsWithPill}, stackUnderWarn:boolean, topY:number,
+ *   stack:{x,y,maxW,toasts,toastsWithPill,toastSpace,toastSpaceWithPill}, stackUnderWarn:boolean, topY:number,
  *   fps:{x,y,w,h}, buttons:null|{pause,map}, controls:null|object}}
  */
 export function computeHudLayout({ width, height, cockpit = false, touch = false, safeTop, safe }) {
@@ -359,7 +363,9 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   L.warn = { x: Math.round(W / 2), y: L.pfd.y - 8, dir: 'up', maxW: wmaxD, annW, perRow: perRowD, rows: 1, max: perRowD };
   // the stack column stays clear of the FPS counter on narrow desktop windows
   const ds = freeSpan(top0, top0 + STACK_H, W / 2, [L.fps], W, m, 240);
-  L.stack = { x: ds.x, y: top0, maxW: Math.min(STACK_MAX_W, ds.maxW), toasts: 3, toastsWithPill: 3 };
+  // the toast column may reach down to the annunciator band above the PFD
+  const space = Math.max(0, Math.round(L.warn.y - annBandH(2) - 6 - top0));
+  L.stack = { x: ds.x, y: top0, maxW: Math.min(STACK_MAX_W, ds.maxW), toasts: 3, toastsWithPill: 3, toastSpace: space, toastSpaceWithPill: Math.max(0, space - MISSION_ROW) };
   L.topY = top0;
   return L;
 }

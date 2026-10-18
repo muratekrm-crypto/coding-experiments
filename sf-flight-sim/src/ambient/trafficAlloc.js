@@ -92,7 +92,19 @@ export function createTrafficAllocator(net, { capacity, seed = 1 }) {
   const rand = new Float32Array(RAND_N);
   const rnd = mulberry32(hash3(seed, 4242, 7) * 4294967296);
   for (let i = 0; i < RAND_N; i++) rand[i] = rnd();
-  const state = { ambAlloc: 1, count: 0, chains: 0, demand: 0, lastX: NaN, lastZ: NaN, lastDensity: -1, truncated: 0, q: 0, scale: 1 };
+  // every numeric field starts as a double (assigned below): a field that changes representation
+  // later (small integer → double) deprecates the object's hidden class, and code that optimized on
+  // the old one goes back to unoptimized (allocating) code while V8 catches up
+  const state = { ambAlloc: 1, count: 0.5, chains: 0.5, demand: 0.5, lastX: 0.5, lastZ: 0.5, lastDensity: 0.5, truncated: 0.5, q: 0.5, scale: 0.5 };
+  state.count = 0;
+  state.chains = 0;
+  state.demand = 0;
+  state.lastX = NaN;
+  state.lastZ = NaN;
+  state.lastDensity = -1;
+  state.truncated = 0;
+  state.q = 0;
+  state.scale = 1;
 
   /**
    * Re-allocates the cars around (x, z). Allocation-free.

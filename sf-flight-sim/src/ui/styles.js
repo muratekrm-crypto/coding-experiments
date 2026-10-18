@@ -85,11 +85,13 @@ export const CSS = /* css */ `
 }
 .sfui-mhud .ic { width: 28px; height: 28px; border-radius: 50%; background: var(--io); display: grid; place-items: center; flex: none; }
 .sfui-mhud .ic svg { width: 17px; height: 17px; }
-/* the mission name gives way first (ellipsis), the progress label only as a last resort; the UI
-   switches to the short label / drops the distance before that (fitMissionPill) */
-.sfui-mhud .name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 100 auto; }
+/* the mission name gives way first (ellipsis); the progress label never shrinks — the UI switches
+   to the short label / drops the distance instead (fitMissionPill), and only as a last resort
+   ('squeeze') lets the short label ellipsize */
+.sfui-mhud .name { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 .sfui-mhud .sep { width: 1px; height: 18px; background: var(--edge-2); flex: none; }
-.sfui-mhud .prog { font-weight: 800; font-size: 14px; color: #ffd0c6; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.sfui-mhud .prog { font-weight: 800; font-size: 14px; color: #ffd0c6; flex: none; }
+.sfui-mhud.squeeze .prog { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sfui-mhud .timer { font: 800 15px/1 var(--mono); min-width: 58px; text-align: right; flex: none; }
 .sfui-mhud .dist { font: 700 12px/1 var(--font); color: var(--muted); flex: none; }
 .sfui-mhud.nodist .dist { display: none; }
@@ -330,6 +332,18 @@ export const CSS = /* css */ `
 .sfui-set .lbl { font-weight: 700; font-size: 13.5px; }
 .sfui-set .dsc { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
 .sfui-set.wide input[type='range'] { width: 160px; }
+/* rows with a segmented control: when the label (at least 150 px with a description) and the
+   control do not fit side by side, the control drops under the label and spans the row — it never
+   covers the label. The description does not count towards that decision (inline-size containment),
+   it wraps in whatever width the text column gets. */
+.sfui-set.seg { flex-wrap: wrap; align-content: center; row-gap: 10px; }
+.sfui-set.seg .txt { flex: 999 1 auto; }
+.sfui-set.seg.has-dsc .txt { min-width: min(100%, 150px); }
+.sfui-set.seg .dsc { contain: inline-size; }
+.sfui-set.seg > .sfui-seg { flex: 1 0 auto; }
+.sfui-set .sfui-seg button { flex: 1 1 0; white-space: nowrap; }
+/* segmented options with a phone label (units: 'kt · ft'): the long label shows above 560 px */
+.sfui-seg .ss { display: none; }
 .sfui-switch { position: relative; width: 46px; height: 26px; border-radius: 13px; border: 1px solid var(--edge-2); background: rgba(255, 255, 255, 0.12); padding: 0; flex: none; transition: background 0.15s; }
 .sfui-switch::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); transition: transform 0.15s; }
 .sfui-switch[aria-checked='true'] { background: var(--io); border-color: #e86a5c; }
@@ -368,7 +382,8 @@ export const CSS = /* css */ `
 .sfui-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px; }
 .sfui-stat { padding: 10px 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--edge); }
 .sfui-stat .k { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-.sfui-stat .v { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sfui-stat .v { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sfui-stat .v .u { font-size: 0.7em; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
 .sfui-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .sfui-actions .sfui-btn { flex: 1 1 140px; }
 .sfui-keyhint { margin-top: 12px; font-size: 11.5px; color: var(--faint); }
@@ -457,8 +472,18 @@ export const CSS = /* css */ `
   .sfui-mhud { gap: 9px; padding: 6px 12px 6px 7px; }
   .sfui-mhud .name { max-width: 34vw; font-size: 12px; }
   .sfui-set.wide input[type='range'] { width: 120px; }
+  .sfui-seg .sl { display: none; }
+  .sfui-seg .ss { display: inline; }
+  .sfui-set .sfui-seg button { padding: 6px 10px; }
+  /* the selected card's check badge (top right) keeps clear of the aircraft name */
+  .sfui-ac .nm { padding-right: 24px; }
   .sfui-map.large .sfui-map-scale { bottom: 54px; }
   .sfui-map-legend { gap: 9px; font-size: 11.5px; }
+}
+@media (max-width: 400px) {
+  .sfui-ac .nm { font-size: 13.5px; }
+  .sfui-stat { padding: 9px 4px; }
+  .sfui-stat .k { font-size: 10px; letter-spacing: 0.06em; }
 }
 /* short desktop windows (laptops with browser chrome, 960×540): FLY moves into the always-visible
    footer row and the flight tab gets denser so the conditions + first-flight card stay in view */

@@ -771,6 +771,61 @@ describe('landing flare law (assist): stabilised 3° approach, keyboard flare ma
     }
   });
 
+  it('a held stick with the power on is a level-off, not a landing: descending over the threshold to 5–18 m, then holding it with the stick and Vref + 5 with the throttle — never put on the runway', () => {
+    // QA's dragged-in final continued over the runway: the descent engages the law (gear down, full
+    // flaps, over the pavement) and the throttle, holding the speed in it, sits below level-flight
+    // power — yet a pilot holding the stick back with the power on must be able to level off
+    const HEIGHTS = { c172: [5, 10], b737: [8, 18], fa18: [7, 18] };
+    for (const id of IDS) {
+      const cfg = AIRCRAFT[id];
+      for (const target of HEIGHTS[id]) {
+        for (const wind of [
+          { speedKt: 0, fromDeg: 0 },
+          { speedKt: 15, fromDeg: 280 },
+        ]) {
+          const h = withInput(id, { world: createMockWorld({ tower: null, runwayLength: 3500 }), wind });
+          const st = h.state;
+          const r = h.world.runway;
+          h.sim.reset({ x: -r.dir.x * 200, z: -r.dir.z * 200, alt: r.elevation + 2 * target + cfg.gearHeight, heading: r.heading, onGround: false, speed: (cfg.vSpeeds.vref + 5) * KT, flaps: 3, gearDown: true });
+          h.input.reset(st);
+          h.c.flapsDetent = cfg.flapDetents.length - 1;
+          const vt = (cfg.vSpeeds.vref + 5) * KT;
+          let thrI = st.throttle;
+          let prevIas = st.ias;
+          let td = null;
+          h.bus.on('aircraft:touchdown', (e) => (td ??= e));
+          let armed = false;
+          let minAgl = Infinity;
+          for (let i = 0; i < 60 * 25; i++) {
+            const y = st.position.y - r.elevation - cfg.gearHeight;
+            const vsCmd = clamp((target - y) * 0.5, -2, 2);
+            h.input.setAxisOverride('pitch', clamp((vsCmd - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
+            const xr = crossTrack(h.world, st.position.x, st.position.z);
+            const trk = (Math.atan2(st.velocity.x, -st.velocity.z) * 180) / Math.PI;
+            const bankCmd = clamp(wrap180(r.heading - clamp(xr * 0.35, -15, 15) - trk) * 2.5, -15, 15);
+            h.input.setAxisOverride('roll', clamp((bankCmd - st.roll) * 0.06, -1, 1));
+            h.input.update(DT);
+            const acc = (st.ias - prevIas) / DT;
+            prevIas = st.ias;
+            const e = vt - st.ias;
+            thrI = clamp(thrI + e * 0.0015 * 0.1, 0, 1);
+            h.c.throttle = clamp(thrI + e * 0.03 - acc * 0.15, 0, 1);
+            h.sim.update(DT, h.c);
+            if (h.sim.debug.io.flare > 0) armed = true;
+            if (alongTrack(h.world, st.position.x, st.position.z) > 0) minAgl = Math.min(minAgl, st.altitudeAGL);
+            if (st.crashed || td) break;
+          }
+          const label = `${id} holding ${target} m at Vref + 5, wind ${wind.speedKt} kt`;
+          expect(st.crashed, `${label}: ${st.crashReason}`).toBe(false);
+          // (the law did engage: this is its call, not a missed arming)
+          expect(armed, label).toBe(true);
+          expect(td, label).toBeNull();
+          expect(minAgl, label).toBeGreaterThan(0.3 * target);
+        }
+      }
+    }
+  });
+
   it('a go-around (full power + S) climbs away; a pushed stick cannot slam it onto the runway', () => {
     for (const id of IDS) {
       const ga = flareRun(id, {

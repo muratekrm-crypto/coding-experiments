@@ -213,6 +213,13 @@ export function helpScreen(ui) {
 }
 
 // ------------------------------------------------------------------------------------- crash
+/** '−400 fpm' -> ['−400', <span class="u">fpm</span>]: a smaller unit that never wraps under the number. */
+function statValue(str) {
+  const s = String(str);
+  const i = s.lastIndexOf(' ');
+  return i > 0 ? [s.slice(0, i), ' ', h('span', { class: 'u' }, s.slice(i + 1))] : s;
+}
+
 export function crashScreen(ui, { reason, state, flightTime }) {
   const { t } = ui;
   const units = ui.settings.units;
@@ -231,8 +238,8 @@ export function crashScreen(ui, { reason, state, flightTime }) {
       'div',
       { class: 'sfui-stats' },
       h('div', { class: 'sfui-stat' }, h('div', { class: 'k' }, t('crash.flightTime')), h('div', { class: 'v' }, fmtTimer(flightTime ?? 0, false))),
-      h('div', { class: 'sfui-stat' }, h('div', { class: 'k' }, t('crash.speed')), h('div', { class: 'v' }, fmtSpeed(speed, units))),
-      h('div', { class: 'sfui-stat' }, h('div', { class: 'k' }, t('crash.vs')), h('div', { class: 'v' }, fmtVs(vs, units))),
+      h('div', { class: 'sfui-stat' }, h('div', { class: 'k' }, t('crash.speed')), h('div', { class: 'v' }, statValue(fmtSpeed(speed, units)))),
+      h('div', { class: 'sfui-stat' }, h('div', { class: 'k' }, t('crash.vs')), h('div', { class: 'v' }, statValue(fmtVs(vs, units)))),
     ),
     h('div', { class: 'sfui-actions' }, retry, btn(t('crash.menu'), () => ui.openMainMenu(), { icon: ICON.home })),
     ui.touch ? null : h('div', { class: 'sfui-keyhint' }, t('crash.hint')),
