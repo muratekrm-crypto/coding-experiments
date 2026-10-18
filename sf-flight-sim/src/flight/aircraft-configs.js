@@ -496,7 +496,9 @@ const FA18 = {
     qMaxFlaps: 10, // °/s in the powered-approach (flaps HALF/FULL) mode
     tauD: 0.1,
     flareHeight: 20,
-    flareTau: 2.5,
+    // a short flare: the Hornet sheds ≈ 2 m/s² of speed at idle with the gear and flaps out, so
+    // a long, soft one ends at the tail-strike attitude with nothing left to arrest the sink
+    flareTau: 2.0,
     flareTd: 1.5,
     flareFloat: 1.0, // carrier jet: flown onto the runway with little flare (≈ 200–400 fpm)
     flareFloatH: 0,
@@ -505,7 +507,7 @@ const FA18 = {
     flareAttitude: 5,
     flareHoldH: 2,
     flarePitch: 12,
-    flareGain: 1.5,
+    flareGain: 2.0,
     tauRollLead: 0.2, // s: bank-hold capture lead (aileron travel + roll-mode lag at 200°/s)
     pMax: 220,
     tauQ: 0.15,

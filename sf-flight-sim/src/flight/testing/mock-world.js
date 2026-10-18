@@ -2,13 +2,16 @@
 // elevation, a 3500 × 60 m runway (4 m MSL, heading `runwayHeading`) with taxiway/apron beside it,
 // the "Bay" (water, sea level) beyond
 // x > 6000 and the "Pacific" for x < -20000, and one solid tower obstacle with a human label.
+// `bayBefore` (m) makes it SFO 28R-like: the Bay also begins that far before the runway start,
+// with an approach-light pier (deck + light stands, 5.2 m MSL) along the extended centreline.
 // Same interface as src/core/world.js (groundAt / collide / surfaces / obstacles).
 
 const DEG = Math.PI / 180;
 
 /**
  * @param {{runwayHeading?:number, runwayLength?:number, runwayWidth?:number, elevation?:number,
- *          tower?: {x:number, z:number, r:number, h:number, label?:string}|null}} [opts]
+ *          tower?: {x:number, z:number, r:number, h:number, label?:string}|null,
+ *          bayBefore?:number|null}} [opts]
  */
 export function createMockWorld({
   runwayHeading = 284,
@@ -16,6 +19,7 @@ export function createMockWorld({
   runwayWidth = 60,
   elevation = 4,
   tower = { x: 0, z: -9000, r: 30, h: 300, label: 'Test Tower' },
+  bayBefore = null,
 } = {}) {
   const h = runwayHeading * DEG;
   const dx = Math.sin(h);
@@ -60,6 +64,21 @@ export function createMockWorld({
     },
   };
   const hit = { name: 'tower', label: tower?.label };
+  // approach-light pier over the Bay (bayBefore): 60–900 m before the runway start, 1.5 m wide each
+  // side of the centreline, deck + light stands up to 5.2 m MSL (SFO 28R's ALS piers)
+  const pierHit = { name: 'als-pier', label: 'Approach light pier' };
+  const pier = {
+    name: 'test-als-pier',
+    test(x, y, z, r) {
+      const a = x * dx + z * dz;
+      const c = x * -dz + z * dx;
+      if (a > -60 + r || a < -900 - r || c > 1.5 + r || c < -1.5 - r || y - r > 5.2) return null;
+      return pierHit;
+    },
+  };
+  const obstacles = [];
+  if (tower) obstacles.push(obstacle);
+  if (bayBefore != null) obstacles.push(pier);
   const runwayEnd = { airport: 'TEST', id: String(Math.round(runwayHeading / 10) % 36 || 36), headingTrue: runwayHeading, threshold: { x: 0, z: 0 }, dir: { x: dx, z: dz }, lengthM: runwayLength, widthM: runwayWidth, elevation };
   const world = {
     terrain: null,
@@ -74,13 +93,13 @@ export function createMockWorld({
       return diff < 90 ? runwayEnd : null;
     },
     surfaces: [runway],
-    obstacles: tower ? [obstacle] : [],
+    obstacles,
     runway,
     heightAt(x, z) {
       return world.isWater(x, z) ? -10 : elevation;
     },
-    isWater(x) {
-      return x > 6000 || x < -20000;
+    isWater(x, z = 0) {
+      return x > 6000 || x < -20000 || (bayBefore != null && x * dx + z * dz < -bayBefore);
     },
     groundAt(x, z, o = { height: 0, type: 'ground', friction: 0.8 }) {
       if (world.isWater(x, z)) {

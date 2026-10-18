@@ -158,8 +158,8 @@ export class Track {
       if (s < 0) s += L;
     } else if (s < 0) s = 0;
     else if (s > L) s = L;
-    // (integer index arithmetic, no Math.min/floor: this runs ~1000×/frame and builtin calls box
-    // their float arguments in V8's mid tier)
+    // (integer index arithmetic, no Math.min: this runs ~1000×/frame and V8's mid tier, Maglev,
+    // calls Math.min/max as builtins with their float arguments boxed)
     const last = this.n - 2;
     let i = (s / this.step) | 0;
     if (i > last) i = last;

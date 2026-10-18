@@ -342,7 +342,8 @@ async function boot() {
     if (p.lookMoon && ctx.env) {
       // aim a bit below the moon so the moon glitter on the water is in view too
       const m = ctx.env.moonDirection;
-      look = [cam[0] + m.x * 1000, cam[1] + (m.y - 0.12) * 1000, cam[2] + m.z * 1000];
+      const below = p.moonBelow ?? 0.12;
+      look = [cam[0] + m.x * 1000, cam[1] + (m.y - below) * 1000, cam[2] + m.z * 1000];
     }
     ctx.camera.position.set(...cam);
     ctx.camera.lookAt(...look);

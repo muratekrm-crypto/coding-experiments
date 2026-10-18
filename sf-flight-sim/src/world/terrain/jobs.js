@@ -7,6 +7,7 @@ import { LOD_DEFAULTS } from './cdlod.js';
 import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 import { atlasLayout, blitWithGutter, buildHeightAtlas, ATLAS_GUTTER } from './atlas.js';
 import { jobUrbanTexture } from './urban.js';
+import { compressImageBC1 } from './bc1.js';
 
 export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 
@@ -445,6 +446,25 @@ export function jobDetailTextures(size = 512) {
   const data = new Uint8Array(n * layers.length);
   layers.forEach((l, k) => data.set(l, k * n));
   return { size, depth: layers.length, data, canopyShadowMean: canopy.shadowMean, canopyMeanHeight: canopy.meanHeight };
+}
+
+/**
+ * Decodes an image file (JPEG / PNG bytes) and BC1-compresses it with its mip chain (bc1.js). Needs
+ * createImageBitmap + OffscreenCanvas in the worker; throws otherwise (the caller keeps the RGBA8
+ * texture). Pixels are read without colour-space conversion, like ctx.data.bitmap().
+ * @param {ArrayBuffer|Uint8Array} bytes
+ * @param {string} [type] MIME type
+ * @returns {Promise<ReturnType<typeof compressImageBC1>>}
+ */
+export async function jobCompressImage(bytes, type = 'image/jpeg') {
+  if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas === 'undefined') throw new Error('no image decoding here');
+  const bmp = await createImageBitmap(new Blob([bytes], { type }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const canvas = new OffscreenCanvas(bmp.width, bmp.height);
+  const g = canvas.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  const img = g.getImageData(0, 0, bmp.width, bmp.height);
+  bmp.close?.();
+  return compressImageBC1(img.data, img.width, img.height);
 }
 
 /** Transferable buffers of a job result (for postMessage). */

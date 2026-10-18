@@ -10,7 +10,7 @@
 // atlas (atlas.js), land cover hi/base and the tiled detail/canopy/grass maps are 2D array textures.
 // material.js counts the units of each compiled variant and drops optional maps if a GPU has fewer.
 import { ATLAS_GUTTER } from './atlas.js';
-import { URBAN_TILE_M, URBAN_ROOF_M } from './urban.js';
+import { URBAN_TILE_M, URBAN_JITTER_TEXELS } from './urban.js';
 
 /** Ground size (m) of one tile of the canopy texture (jobs.js jobCanopyTexture). */
 export const CANOPY_TILE_M = 160;
@@ -210,7 +210,7 @@ uniform vec4 uLcScale;       // share of its layer each raster fills (uv multipl
 #ifndef TERRAIN_NO_DETAIL
 // tiled layers (jobs.js jobDetailTextures): 0 detail fBm (RGBA: general, crown domes, grain, macro),
 // 1 canopy (R crown height, G per-crown tone, BA crown slope), 2 grass (R grain, G clumps, BA grain slope),
-// 3 urban (R roof / yard brightness, G per-roof tone, BA roof slope)
+// 3 urban cells (RG cell offset, B per-cell brightness: urban.js)
 uniform sampler2DArray tDet;
 #endif
 uniform float uCanopyShadowMean; // mean cast-shadow fraction of the canopy at the current sun elevation
@@ -224,6 +224,8 @@ uniform float uImgGain;     // 1 / (exposure x flat-ground light / PI) of the re
 uniform vec4 uImgHiB;    // minX, minZ, 1/width, 1/height (m) of each raster
 uniform vec4 uImgBaseB;
 uniform vec4 uImgFarB;
+uniform vec4 uImgS;     // share of its texture each raster fills (BC1 textures are padded): xy hi, zw base
+uniform vec2 uImgFarS;
 uniform vec4 uLcHiB;
 uniform vec4 uLcBaseB;
 uniform vec4 uHave;      // imagery hi, imagery base, land cover hi, land cover base (0/1)
@@ -249,9 +251,9 @@ float tStrawK; // weight of the straw hue floor for the lit colour (dry grass)
 #define T_CROWN_H ${CANOPY_RELIEF_M.toFixed(3)}
 #define T_SHADOW_TAP1 ${CANOPY_SHADOW_TAPS[0].toFixed(3)}
 #define T_SHADOW_TAP2 ${CANOPY_SHADOW_TAPS[1].toFixed(3)}
-// urban micro-structure tile (m) and roof relief (m) per unit of its height (urban.js)
+// urban cell tile (m) and the cell offset (imagery texels) of a full-range texel value (urban.js)
 #define T_URBAN_TILE ${URBAN_TILE_M.toFixed(3)}
-#define T_ROOF_H ${URBAN_ROOF_M.toFixed(3)}
+#define T_URBAN_JIT ${URBAN_JITTER_TEXELS.toFixed(3)}
 // texture slope encoding: slope per texel = (enc - 0.5) * 2 * 0.35
 #define T_SLOPE_ENC 0.7
 // fixed rotations (column-major mat2(cos, sin, -sin, cos)) that de-align the tiled layers
@@ -387,7 +389,7 @@ void terrainSurface() {
   if (uHaveFar > 0.5 && lcBaseW < 1.0) {
     vec2 uv = tUV(uImgFarB, p);
     if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) {
-      vec3 fc = texture(tImgFar, uv).rgb;
+      vec3 fc = texture(tImgFar, uv * uImgFarS).rgb;
       float L = tLuma(fc);
       float wood = tBelow(0.035, 0.075, L) * smoothstep(-0.004, 0.012, fc.g - fc.r) * (1.0 - lc.r);
       float urb = tBelow(0.0, 0.02, abs(fc.r - fc.b) - 0.02) * smoothstep(0.12, 0.2, L) * (1.0 - lc.r);
@@ -430,6 +432,26 @@ void terrainSurface() {
   // domain-warped by a few metres on natural ground so the 10-20 m pixel grid never shows.
   vec2 warp = (vec2(sT.r, sS.b) - 0.5) * 7.0 * (1.0 - built) * land * (1.0 - smoothstep(800.0, 3000.0, dist));
   vec2 pw = p + warp;
+  // Built-up ground seen with the imagery magnified (one 10-20 m pixel over many screen pixels): read
+  // the imagery through small cells (urban.js: 1.5-24 m rectangles, two orientations by region), each
+  // shifted by up to a third of a texel. Colours and structure stay the imagery's own; the soft
+  // bilinear ramps between pixel centres become crisp, irregular cell edges (roofs, lots, parked rows).
+  // Gated per raster by its magnification (texel size / ground size of a screen pixel).
+  float fpM = sqrt(length(tDpx) * length(tDpy)) + 1e-3; // ground metres per screen pixel
+  vec2 tJit = vec2(0.0); // cell offset (imagery texels, before the magnification gate)
+  float tTone = 0.0;     // cell brightness -1..1
+  float urbK = built * land * uDetail * uUrban;
+#ifndef TERRAIN_NO_DETAIL
+  if (urbK > 0.01 && fpM < 10.0) {
+    float wsel = smoothstep(0.45, 0.55, sM.a); // ~1 km regions of one orientation
+    vec4 u1 = texture(tDet, vec3(T_ROT_D * p / T_URBAN_TILE + vec2(0.13, 0.71), 3.0));
+    vec4 u2 = texture(tDet, vec3(T_ROT_A * p / (T_URBAN_TILE * 0.87) + vec2(0.57, 0.29), 3.0));
+    vec4 u = wsel < 0.5 ? u1 : u2; // regions of one orientation (no blend: blended offsets shrink)
+    u = mix(u, mix(u1, u2, wsel), 1.0 - abs(2.0 * wsel - 1.0)); // ... except across the region seam
+    tJit = (u.rg - 0.5) * T_URBAN_JIT * urbK;
+    tTone = (u.b - 0.5) * 2.0 * urbK;
+  }
+#endif
   vec3 proc = tProcedural(P, n, lc, sM, sT, cavC);
   vec3 img = proc;
   vec3 imgBlur = proc; // ~4x coarser version (local contrast of built-up areas)
@@ -441,25 +463,36 @@ void terrainSurface() {
     vec2 uv = tUV(uImgFarB, p);
     float w = tInside(uv, vec2(0.01));
     if (w > 0.0) {
-      vec3 c = texture(tImgFar, uv).rgb;
+      vec3 c = texture(tImgFar, uv * uImgFarS).rgb;
       img = mix(img, c, w);
       imgBlur = mix(imgBlur, c, w);
       imgW = w;
     }
   }
 #endif
+  float urbG = 0.0; // magnification gate of the finest imagery in use (cell brightness below)
   if (imgBaseW > 0.0) {
-    img = mix(img, texture(tImgBase, imgBaseUV).rgb, imgBaseW);
-    imgBlur = mix(imgBlur, texture(tImgBase, imgBaseUV, 1.5).rgb, imgBaseW);
+    vec2 ts = 1.0 / vec2(textureSize(tImgBase, 0)); // one texel (uv of the padded texture)
+    float g = smoothstep(1.5, 4.0, ts.x / (uImgBaseB.z * uImgS.z * fpM)); // texel m / pixel m
+    vec2 uvj = imgBaseUV * uImgS.zw + tJit * g * ts;
+    vec2 gs = uImgBaseB.zw * uImgS.zw;
+    img = mix(img, textureGrad(tImgBase, uvj, tDpx * gs, tDpy * gs).rgb, imgBaseW);
+    imgBlur = mix(imgBlur, texture(tImgBase, imgBaseUV * uImgS.zw, 1.5).rgb, imgBaseW);
     imgW = max(imgW, imgBaseW);
+    urbG = g * imgBaseW;
   }
   if (uHave.x > 0.5) {
     vec2 uv = tUV(uImgHiB, pw);
     float w = tInside(uv, vec2(0.012));
     if (w > 0.0) {
-      img = mix(img, texture(tImgHi, uv).rgb, w);
-      imgBlur = mix(imgBlur, texture(tImgHi, uv, 2.0).rgb, w);
+      vec2 ts = 1.0 / vec2(textureSize(tImgHi, 0));
+      float g = smoothstep(1.5, 4.0, ts.x / (uImgHiB.z * uImgS.x * fpM));
+      vec2 uvj = uv * uImgS.xy + tJit * g * ts;
+      vec2 gs = uImgHiB.zw * uImgS.xy;
+      img = mix(img, textureGrad(tImgHi, uvj, tDpx * gs, tDpy * gs).rgb, w);
+      imgBlur = mix(imgBlur, texture(tImgHi, uv * uImgS.xy, 2.0).rgb, w);
       imgW = max(imgW, w);
+      urbG = mix(urbG, g, w);
     }
   }
   // the gates below (tree / beach / local contrast) judge the imagery as seen (display-referred);
@@ -467,6 +500,7 @@ void terrainSurface() {
   // night it would lift white roofs into moonlit "snow", so it fades out with the night factor)
   float imgL = tLuma(img);
   vec3 col = mix(tPhotoAlbedo(img), img, uNight);
+  col *= 1.0 + 0.07 * tTone * urbG; // per-cell brightness (mean-preserving)
 
   // mild compensation of the shading baked into the imagery (sun of the satellite overpass); capped
   // lower on steep ground so cliffs facing away from that sun do not bleach
@@ -582,31 +616,6 @@ void terrainSurface() {
   // parking, rail yards) magnified from 20 m pixels are not featureless slabs
   col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.14 * nearG + (sS.r - 0.5) * 0.18 * (1.0 - smoothstep(300.0, 2500.0, dist))
                               + (sT.r - 0.5) * 0.12 * (1.0 - smoothstep(1500.0, 5000.0, dist)));
-  // houses at sub-pixel scale (urban.js): pitched roofs lit by the sun, yards, paving and yard trees,
-  // so magnified 10-20 m imagery reads as a neighbourhood instead of soft white blobs. Mean-preserving
-  // (it only redistributes each imagery pixel's brightness), strongest on bright pixels (roofs,
-  // concrete), little on dark ones (trees, shadows); two orientations by region; gone by ~2.6 km.
-  vec2 roofSlope = vec2(0.0);
-#ifndef TERRAIN_NO_DETAIL
-  // residential (built + some vegetation: yards, street trees) gets the full clutter, pure pavement
-  // (ports, rail yards, aprons) less: a field of houses there would read as a mosaic
-  float yardy = 0.45 + 0.55 * smoothstep(0.03, 0.25, (tree + grass) * land);
-  float urbK = bK * uDetail * uUrban * yardy * (1.0 - smoothstep(350.0, 1600.0, dist)) * smoothstep(0.05, 0.16, imgL);
-  if (urbK > 0.002) {
-    float wsel = smoothstep(0.42, 0.58, sM.g);
-    vec2 q1 = T_ROT_D * p / T_URBAN_TILE + vec2(0.13, 0.71);
-    vec2 q2 = T_ROT_A * p / (T_URBAN_TILE * 0.87) + vec2(0.57, 0.29);
-    vec4 u1 = texture(tDet, vec3(q1, 3.0));
-    vec4 u2 = texture(tDet, vec3(q2, 3.0));
-    vec4 u = mix(u1, u2, wsel);
-    col *= 1.0 + urbK * 0.75 * (u.r - 0.5) * 2.0;
-    col *= mix(vec3(1.0), mix(vec3(0.96, 1.0, 1.05), vec3(1.05, 1.0, 0.94), u.g), urbK * 0.6);
-    float tpu = float(textureSize(tDet, 0).x);
-    vec2 s1 = (u1.ba - 0.5) * T_SLOPE_ENC * (tpu / T_URBAN_TILE) * T_ROOF_H;
-    vec2 s2 = (u2.ba - 0.5) * T_SLOPE_ENC * (tpu / (T_URBAN_TILE * 0.87)) * T_ROOF_H;
-    roofSlope = mix(s1 * T_ROT_D, s2 * T_ROT_A, wsel) * urbK * 0.8; // (row vector) * rot: back to world axes
-  }
-#endif
 
   // ---- steep slopes: rock with strata (triplanar-ish so cliffs are not stretched pixels)
   float rockK = smoothstep(0.22, 0.42, slope) * land * (1.0 - built) * (1.0 - 0.6 * tree);
@@ -636,7 +645,7 @@ void terrainSurface() {
 
   // ---- normal perturbation: crowns, shrubs, grass tufts and rock (world-space slopes)
   vec3 nb = n;
-  vec2 gsum = crownSlope + grassSlope + roofSlope;
+  vec2 gsum = crownSlope + grassSlope;
 #ifndef TERRAIN_NO_DETAIL
   if (dist < 4000.0 && rockK + gk > 0.01) {
     // finite differences over 1/256 of a tile (the steps the bump strengths were tuned on)

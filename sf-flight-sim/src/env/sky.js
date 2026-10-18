@@ -330,6 +330,10 @@ export function createSky(ctx, shared) {
       varying vec2 vUv;
       varying vec3 vRight;
       varying vec3 vUp;
+      // one dark mare: a soft ellipse (centre c, semi-axes r on the disc) with a ragged edge
+      float mare(vec2 p, vec2 c, vec2 r, float rag) {
+        return smoothstep(1.15, 0.35, length((p - c) / r) + rag);
+      }
       void main() {
         #include <logdepthbuf_fragment>
         float r2 = dot(vUv, vUv);
@@ -337,11 +341,26 @@ export function createSky(ctx, shared) {
         // sphere normal (world): facing the viewer
         vec3 n = normalize(vRight * vUv.x + vUp * vUv.y - uMoonDir * sqrt(1.0 - r2));
         float lit = smoothstep(-0.04, 0.12, dot(n, uSunDir));
-        // maria: large dark blotches + fine craters from the env noise
+        // the real near side as seen from the northern hemisphere (north up): the dark maria where
+        // they are, merging into each other, edges broken up by the noise, + fine crater mottling
         vec2 q = vUv * 0.5 + 0.5;
-        float maria = smoothstep(0.42, 0.62, texture(uNoise, q * 0.55 + vec2(0.31, 0.17)).a);
+        float rag = (texture(uNoise, q * 1.7 + vec2(0.31, 0.17)).a - 0.5) * 0.55;
         float fine = texture(uNoise, q * 2.3).g;
-        float albedo = mix(1.0, 0.5, maria) * (0.86 + 0.28 * fine);
+        vec2 p = vUv;
+        float maria = mare(p, vec2(-0.56, 0.04), vec2(0.33, 0.56), rag); // Oceanus Procellarum
+        maria = max(maria, mare(p, vec2(-0.26, 0.44), vec2(0.32, 0.26), rag)); // Imbrium
+        maria = max(maria, mare(p, vec2(0.19, 0.44), vec2(0.18, 0.16), rag)); // Serenitatis
+        maria = max(maria, mare(p, vec2(0.37, 0.14), vec2(0.24, 0.19), rag)); // Tranquillitatis
+        maria = max(maria, mare(p, vec2(0.72, 0.31), vec2(0.13, 0.11), rag)); // Crisium
+        maria = max(maria, mare(p, vec2(0.6, -0.1), vec2(0.14, 0.2), rag)); // Fecunditatis
+        maria = max(maria, mare(p, vec2(0.42, -0.26), vec2(0.1, 0.09), rag) * 0.85); // Nectaris
+        maria = max(maria, mare(p, vec2(-0.2, -0.35), vec2(0.22, 0.16), rag) * 0.9); // Nubium
+        maria = max(maria, mare(p, vec2(-0.52, -0.38), vec2(0.11, 0.1), rag) * 0.85); // Humorum
+        maria = max(maria, mare(p, vec2(0.02, 0.76), vec2(0.46, 0.07), rag) * 0.6); // Frigoris
+        maria = max(maria, mare(p, vec2(0.02, 0.15), vec2(0.13, 0.1), rag) * 0.7); // Vaporum / Medii
+        // Tycho: a bright young crater in the south
+        float tycho = smoothstep(0.07, 0.02, length(p - vec2(-0.1, -0.74)));
+        float albedo = mix(1.0, 0.48, maria) * (0.86 + 0.28 * fine) + 0.25 * tycho;
         float limb = mix(0.78, 1.0, sqrt(1.0 - r2));
         float edge = 1.0 - smoothstep(0.93, 1.0, r2);
         vec3 c = uMoonColor * (albedo * limb * lit + 0.012) * edge;

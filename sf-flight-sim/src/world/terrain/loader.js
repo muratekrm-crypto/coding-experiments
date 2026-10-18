@@ -45,6 +45,8 @@ export function createJobRunner() {
     }
     if (job === 'landcover') return jobLandcover(args.pngs, args.zones);
     if (job === 'detail') return jobDetailTextures(args.size);
+    // seconds of CPU: never on the main thread (the caller keeps the uncompressed texture)
+    if (job === 'bc1') throw new Error('bc1: no worker');
     throw new Error(`unknown job ${job}`);
   }
 

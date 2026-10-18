@@ -411,8 +411,9 @@ async function probeCut() {
         const toward = (camV.x * dx + camV.y * dy + camV.z * dz) / d;
         const truth = (C + toward) / (C + away);
         const v = sys.engine.traffic[i];
-        // the whine's actual frequency (an AudioParam) against what this doppler should give
-        const p = Math.min(1, Math.max(0.2, t.power));
+        // the whine's actual frequency (an AudioParam) against what this doppler should give, at
+        // the voice's spooled engine power (phase flips spool, they don't step the whine)
+        const p = Number.isFinite(sys.engine.traffic[i].spool) ? sys.engine.traffic[i].spool : Math.min(1, Math.max(0.2, t.power));
         const whine = v.awake && t.kind === 'jet' ? v.whine.frequency.value / ((900 + 1100 * p) * truth) : null;
         frames.push({ f: n, since: cutAt < 0 ? null : (n - cutAt) / 60, i, cs: key, d: Math.round(d), dop: t.doppler, truth, whine });
       }

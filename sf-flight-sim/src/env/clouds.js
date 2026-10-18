@@ -1,10 +1,13 @@
 // Cumulus / stratocumulus layer at 1200–2500 m: ONE instanced draw call of camera-facing "puff"
-// impostors, eroded by noise for fluffy edges. Each CLOUD is shaded as one mass: every puff takes its
-// normal from where the pixel's view ray meets the cloud's enclosing ellipsoid (+ a little of its own
-// bulge), lit with wrap diffuse, height self-shadowing, multiple scattering and a cloud-scale silver
-// lining — so overlapping puffs never show ball outlines. Puffs are generated per 2 km cell in AIR-MASS
-// coordinates (they drift with the wind), sorted back to front when the camera moves, and fade in/out
-// smoothly when settings.clouds changes. Inside a cloud the env fog gets an in-cloud term (whiteout).
+// impostors, eroded by noise for fluffy edges. A cumulus is a BODY of big low puffs over its footprint
+// plus smaller TOWERS heaped toward the middle; every puff is cut at the cloud's flat base by an exact
+// per-pixel ray test (flat bottoms from the side, a seamless base from below, nothing hanging under
+// it). Each CLOUD is shaded as one mass: every puff takes its normal from where the pixel's view ray
+// meets the cloud's enclosing ellipsoid (+ a little of its own bulge), lit with wrap diffuse, height
+// self-shadowing, multiple scattering and a cloud-scale silver lining — so overlapping puffs never show
+// ball outlines. Puffs are generated per 2 km cell in AIR-MASS coordinates (they drift with the wind),
+// sorted back to front when the camera moves, and clouds grow / shrink as a whole when settings.clouds
+// changes. Inside a cloud the env fog gets an in-cloud term (whiteout).
 // The layer installs a cloud-aware transparent sort on the renderer (see transparentSort below).
 import * as THREE from 'three';
 import { hash2 } from './noise.js';
@@ -347,6 +350,10 @@ export function createClouds(ctx, shared) {
         float ndl = dot(n, uSunDir);
         float wrap = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
         wrap *= wrap;
+        // the flat base faces DOWN: direct sunlight reaches it only from below the horizon (the red,
+        // under-lit clouds just after sunset), never as a soft wrap of a low sun (no sun-tinted,
+        // wine-coloured bases at golden hour)
+        wrap = mix(wrap, clamp(ndl, 0.0, 1.0), baseShade);
         // self shadowing: low in the cloud is darker (beer-powder-ish), never black
         // per-pixel height in the cloud (continuous across puffs)
         float yE = vCloudC.y + pE.y * er.y;

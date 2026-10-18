@@ -15,12 +15,22 @@ export function trafficKind(type = '') {
 /** Fade time constants (s): release when an aircraft leaves/despawns, attack when one appears. */
 const RELEASE_TAU = 0.25;
 const ATTACK_TAU = 0.3;
+/**
+ * s: engine spool of an AI aircraft. Its power comes from the ambient flight phase, which flips
+ * (approach → landing → rollout, reversers stowed below 40 m/s, go-around): the whine, roar and
+ * prop follow it like a spooling engine instead of jumping within 50 ms.
+ */
+export const SPOOL_TAU = 1.5;
+/** Power 0.2..1 a voice aims for (the target's phase power). */
+const powerOf = (t) => clamp(Number.isFinite(t.power) ? t.power : 0.6, 0.2, 1);
 
 export class TrafficVoice extends Voice {
   constructor(engine, dest, index) {
     super(engine, dest, `traffic${index}`);
     this.sleepAfter = 0.3;
     this.fade = 0; // control-rate copy of the fade gain (0..1)
+    this.spool = 0.6; // spooled engine power 0.2..1 (see SPOOL_TAU)
+    this.newcomer = false; // set by the engine: the (awake) voice was handed another aircraft
     this.lastT = 0;
     // parameter writers (bound once: no closure per frame)
     this._setNow = (param, v) => setNow(param, v, this.ac);
@@ -55,6 +65,7 @@ export class TrafficVoice extends Voice {
     // a (re)appearing aircraft starts silent and fades in; every other parameter jumps straight to
     // the new aircraft's values (no glide from whatever this voice played before it slept)
     this.fade = 0;
+    this.spool = powerOf(t);
     this.lastT = this.ac.currentTime;
     setNow(this.fadeG.gain, 0, this.ac);
     this._params(t, this._setNow);
@@ -81,33 +92,39 @@ export class TrafficVoice extends Voice {
     this.set(this.fadeG.gain, goal, tau);
     // an aircraft that is gone keeps its last position/tone while the release decays
     if (!t.active) return;
+    if (adt > 0) this.spool += (powerOf(t) - this.spool) * (1 - Math.exp(-adt / SPOOL_TAU));
     this._params(t, this._setSmooth);
   }
 
   /** The slot has just been handed a new aircraft (this voice was idle): start from its values. */
   snapParams(t) {
-    if (t.active) this._params(t, this._setNow);
+    if (!t.active) return;
+    this.spool = powerOf(t);
+    this._params(t, this._setNow);
   }
 
   /**
    * Camera cut — called once the traffic bus's cut fade has closed: presence and every listener
    * parameter jump to the new view (no doppler swoop, no pan sweep, no attack from silence).
+   * newcomer: the slot was handed another aircraft on the cut (its engine power too, not a spool).
    */
-  jumpTo(t) {
+  jumpTo(t, newcomer = false) {
     const goal = this.goal(t);
     this.fade = goal;
     this.lastT = this.ac.currentTime;
     setNow(this.fadeG.gain, goal, this.ac);
-    if (t.active) this._params(t, this._setNow);
+    if (!t.active) return;
+    if (newcomer) this.spool = powerOf(t);
+    this._params(t, this._setNow);
   }
 
-  /** Distance, pan, doppler-shifted tones and power of the followed aircraft (set = writer). */
+  /** Distance, pan, doppler-shifted tones and (spooled) power of the followed aircraft (set = writer). */
   _params(t, set) {
     const d = t.distance;
     const dop = clamp(t.doppler, 0.5, 2);
     const g = distanceGain(d, 120, 1.1);
     const kind = t.kind;
-    const p = clamp(t.power, 0.2, 1);
+    const p = this.spool;
     set(this.dist.gain, g, 0.08);
     set(this.absorb.frequency, airAbsorptionHz(d), 0.1);
     set(this.pan.pan, clamp(t.pan, -0.9, 0.9), 0.08);

@@ -132,8 +132,11 @@ export class AudioEngine {
     this.panner.connect(this.simBus);
     this.absorb = filter(ac, 'lowpass', 20000, 0.5, this.panner);
     this.distGain = gain(ac, 1, this.absorb);
-    // the cut fade sits AFTER the delay lines: it must silence what is heard while they jump
-    this.fade = gain(ac, 1, this.distGain);
+    // the cut fade sits AFTER the delay lines: it must silence what is heard while they jump. It
+    // starts shut: the first frame the aircraft sounds is always a cut (AudioSystem's initial view
+    // jump, kept through the warm-up and the start menu's pause), which sets the delay lines and
+    // opens it — nothing leaks out before the delay lines hold their first target
+    this.fade = gain(ac, 0, this.distGain);
     this.acSum = gain(ac, 1, this.fade);
     this.interiorLP = filter(ac, 'lowpass', 20000, 0.5, this.acSum);
     this.delays = [];
@@ -471,12 +474,20 @@ export class AudioEngine {
       if (t) Object.assign(v.target, t);
       else v.target.active = false;
       if (this.paused) continue;
+      const wasAwake = v.awake;
       v.tick(v.target, dt);
       if (!v.awake) continue;
-      if (jump) v.jumpTo(v.target);
-      // a slot just handed to another aircraft starts from its values (its voice was idle) — but
-      // on a cut it may still be playing the previous one: then the jump does it once the fade is shut
-      else if (v.target.fresh && !(this._trafficCutAt > 0)) v.snapParams(v.target);
+      // a slot just handed to another aircraft starts from its values (a voice that wakes for it
+      // does so in start()); outside a cut its voice was idle — but on a cut it may still be
+      // playing the previous one: then the jump does it, once the fade is shut
+      if (v.target.fresh) v.newcomer = wasAwake;
+      if (jump) {
+        v.jumpTo(v.target, !!v.newcomer);
+        v.newcomer = false;
+      } else if (v.newcomer && !(this._trafficCutAt > 0)) {
+        v.snapParams(v.target);
+        v.newcomer = false;
+      }
     }
     if (jump) {
       const t = ac.currentTime;

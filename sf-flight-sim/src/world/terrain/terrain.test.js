@@ -20,7 +20,8 @@ import {
   samplerPlan,
 } from './shaders.js';
 import { ATLAS_GUTTER, atlasLayout, buildHeightAtlas, composeLayers, halfFloor, halfToFloat } from './atlas.js';
-import { jobUrbanTexture } from './urban.js';
+import { jobUrbanTexture, URBAN_TILE_M } from './urban.js';
+import { BC1_PAD, compressImageBC1, decodeBC1, downsampleRGBA, encodeBC1 } from './bc1.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
@@ -237,31 +238,54 @@ describe('detail texture + shader generation', () => {
     expect(NODE_TEX_W % 2).toBe(0);
   });
 
-  it('urban texture: mean-centred brightness, flat on average, no seams', () => {
-    const u = jobUrbanTexture(256);
-    const S = u.size;
-    let r = 0;
-    let sx = 0;
-    let sz = 0;
-    for (let i = 0; i < S * S; i++) {
-      r += u.data[i * 4];
-      sx += u.data[i * 4 + 2];
-      sz += u.data[i * 4 + 3];
-    }
-    const mean = r / (S * S);
-    expect(Math.abs(mean / 255 - 0.5)).toBeLessThan(0.02); // mean-preserving modulation
-    expect(Math.abs(sx / (S * S) / 255 - 0.5)).toBeLessThan(0.01); // roofs / crowns slope both ways
-    expect(Math.abs(sz / (S * S) / 255 - 0.5)).toBeLessThan(0.01);
-    // no unpainted seams (a dark row or column would tile into lines across every town)
-    for (let k = 0; k < S; k++) {
-      let row = 0;
-      let col = 0;
-      for (let j = 0; j < S; j++) {
-        row += u.data[(k * S + j) * 4];
-        col += u.data[(j * S + k) * 4];
+  it('urban cells: mean-centred offsets + brightness, crisp small cells, no seams or lattice', () => {
+    for (const size of [256, 512]) {
+      const u = jobUrbanTexture(size);
+      const S = u.size;
+      const ch = (c) => {
+        let m = 0;
+        let v = 0;
+        for (let i = 0; i < S * S; i++) m += u.data[i * 4 + c] / 255;
+        m /= S * S;
+        for (let i = 0; i < S * S; i++) v += (u.data[i * 4 + c] / 255 - m) ** 2;
+        return { mean: m, std: Math.sqrt(v / (S * S)) };
+      };
+      // offsets: no drift of the imagery (mean 0), spread over the whole range (uniform: std 0.29)
+      for (const c of [0, 1]) {
+        expect(Math.abs(ch(c).mean - 0.5)).toBeLessThan(0.004);
+        expect(ch(c).std).toBeGreaterThan(0.22);
       }
-      expect(row / S).toBeGreaterThan(mean * 0.8);
-      expect(col / S).toBeGreaterThan(mean * 0.8);
+      // brightness: mean-preserving
+      expect(Math.abs(ch(2).mean - 0.5)).toBeLessThan(0.004);
+      expect(ch(2).std).toBeGreaterThan(0.15);
+      // crisp cells of metres, not texels or blocks: share of neighbours in another cell (wrapping)
+      let edges = 0;
+      let wrapEdges = 0;
+      const id = (x, y) => {
+        const o = (((y + S) % S) * S + ((x + S) % S)) * 4;
+        return u.data[o] * 65536 + u.data[o + 1] * 256 + u.data[o + 2];
+      };
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) edges += id(x, y) !== id(x + 1, y);
+      for (let y = 0; y < S; y++) wrapEdges += id(S - 1, y) !== id(0, y);
+      const edgeShare = edges / (S * S);
+      const metresPerTexel = URBAN_TILE_M / S;
+      const meanCellWidth = metresPerTexel / edgeShare; // m between cell edges along a row
+      expect(meanCellWidth).toBeGreaterThan(1.5);
+      expect(meanCellWidth).toBeLessThan(8);
+      // the tile seam is no different from any other column (cells wrap around it)
+      expect(wrapEdges / S).toBeLessThan(edgeShare * 1.6);
+      // no row / column bias (a lattice or seam would show as stripes repeating every tile: a row along
+      // one shared edge or cell would sit near 0 or 1; random cells of up to 24 m keep it within ~0.2)
+      for (let k = 0; k < S; k++) {
+        let row = 0;
+        let col = 0;
+        for (let j = 0; j < S; j++) {
+          row += u.data[(k * S + j) * 4] / 255;
+          col += u.data[(j * S + k) * 4 + 1] / 255;
+        }
+        expect(Math.abs(row / S - 0.5)).toBeLessThan(0.3);
+        expect(Math.abs(col / S - 0.5)).toBeLessThan(0.3);
+      }
     }
   });
 
@@ -401,6 +425,97 @@ describe('texture atlases (texture-unit budget)', () => {
       THREE.ShaderChunk.fog_pars_vertex = saved.v;
       THREE.ShaderChunk.fog_pars_fragment = saved.f;
     }
+  });
+});
+
+describe('BC1 imagery compression (GPU memory)', () => {
+  const psnr = (a, b, W, H, w = W, h = H) => {
+    let se = 0;
+    let n = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        for (let c = 0; c < 3; c++) {
+          const d = a[(y * W + x) * 4 + c] - b[(y * W + x) * 4 + c];
+          se += d * d;
+          n++;
+        }
+    return se ? 10 * Math.log10((255 * 255 * n) / se) : Infinity;
+  };
+  const image = (W, H, f) => {
+    const out = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const [r, g, b] = f(x, y);
+        out.set([r, g, b, 255], (y * W + x) * 4);
+      }
+    return out;
+  };
+
+  it('every block is in 4-colour mode (c0 > c1: never the 3-colour mode with its black entry)', () => {
+    let s = 9;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    // noise, flat colours (incl. black / white / grey), soft gradients, two-colour edges
+    const W = 64;
+    const img = image(W, W, (x, y) => {
+      const q = ((x >> 4) + 4 * (y >> 4)) % 4;
+      if (q === 0) return [rnd() * 255, rnd() * 255, rnd() * 255];
+      if (q === 1) return [(x >> 2) * 17 % 256, 0, 255 - ((y >> 2) * 13) % 256];
+      if (q === 2) return [x * 4, y * 4, 128];
+      return x % 8 < 4 ? [12, 80, 30] : [230, 220, 200];
+    });
+    const enc = encodeBC1(img, W, W);
+    expect(enc.length).toBe((W / 4) * (W / 4) * 8);
+    for (let b = 0; b < enc.length; b += 8) {
+      const c0 = enc[b] | (enc[b + 1] << 8);
+      const c1 = enc[b + 2] | (enc[b + 3] << 8);
+      const bits = enc[b + 4] | (enc[b + 5] << 8) | (enc[b + 6] << 16) | (enc[b + 7] << 24);
+      // c0 == c1 is allowed only with all indices 0 (decodes as c0 in either mode)
+      expect(c0 > c1 || (c0 === c1 && bits === 0)).toBe(true);
+    }
+    // quality outside the pure-noise cells (random RGB has no colour line to fit: format check only)
+    const dec = decodeBC1(enc, W, W);
+    const keep = (a) => a.map((v, i) => ((((i >> 2) % W) >> 4) + 4 * ((((i >> 2) / W) | 0) >> 4)) % 4 === 0 ? 0 : v);
+    expect(psnr(keep(img), keep(dec), W, W)).toBeGreaterThan(32);
+  });
+
+  it('flat colours are near-exact, smooth imagery-like gradients high quality', () => {
+    const W = 32;
+    for (const c of [[0, 0, 0], [255, 255, 255], [37, 91, 140], [200, 170, 120], [61, 66, 40]]) {
+      const img = image(W, W, () => c);
+      const dec = decodeBC1(encodeBC1(img, W, W), W, W);
+      for (let i = 0; i < W * W; i++) for (let k = 0; k < 3; k++) expect(Math.abs(dec[i * 4 + k] - c[k])).toBeLessThanOrEqual(2);
+    }
+    const g = image(W, W, (x, y) => [60 + x * 3, 80 + y * 2, 50 + x + y]);
+    expect(psnr(g, decodeBC1(encodeBC1(g, W, W), W, W), W, W)).toBeGreaterThan(40);
+  });
+
+  it('pads to multiples of 256 with edge texels, mips in linear light, every level a multiple of 4', () => {
+    const w = 300;
+    const h = 260;
+    const img = image(w, h, (x, y) => (x < w - 1 ? [(x * 7) % 256, (y * 5) % 256, 90] : [250, 20, 200]));
+    const res = compressImageBC1(img, w, h);
+    expect(res.width % BC1_PAD).toBe(0);
+    expect(res.height % BC1_PAD).toBe(0);
+    expect([res.width, res.height, res.srcWidth, res.srcHeight]).toEqual([512, 512, w, h]);
+    let lw = res.width;
+    let lh = res.height;
+    for (const m of res.mipmaps) {
+      expect([m.width, m.height]).toEqual([lw, lh]);
+      expect(m.width % 4 + (m.height % 4)).toBe(0);
+      expect(m.data.length).toBe((m.width / 4) * (m.height / 4) * 8);
+      lw >>= 1;
+      lh >>= 1;
+    }
+    expect(res.mipmaps.length).toBe(8); // 512 .. 4
+    // the padding repeats the last column (clamp-to-edge at the data's edge)
+    const dec = decodeBC1(res.mipmaps[0].data, res.width, res.height);
+    for (const x of [w + 3, w + 100, res.width - 1]) {
+      const o = (10 * res.width + x) * 4;
+      expect(Math.abs(dec[o] - 250) + Math.abs(dec[o + 1] - 20) + Math.abs(dec[o + 2] - 200)).toBeLessThan(12);
+    }
+    // linear-light box filter: black + white average to sRGB 188, not 128
+    const bw = image(2, 2, (x) => (x ? [255, 255, 255] : [0, 0, 0]));
+    expect(downsampleRGBA(bw, 2, 2)[0]).toBe(188);
   });
 });
 

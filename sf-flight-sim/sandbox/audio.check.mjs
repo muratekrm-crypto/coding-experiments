@@ -112,6 +112,16 @@ async function appCheck() {
     const out = { samples: [], said: [] };
     s.bus.on('audio:say', (x) => out.said.push(`[${(s.aircraft.state.time ?? 0).toFixed(1)}s ${x.role}] ${x.text}`));
     out.afterClick = s.audio.stats();
+    // per-frame cost of the audio update (all frames of the flight, not the stats' moving average:
+    // on a loaded host one preempted or GC-hit frame would skew that for ~40 frames)
+    const sys = s.audio.debug;
+    const upd = sys.update.bind(sys);
+    const times = [];
+    sys.update = (dt) => {
+      const t0 = performance.now();
+      upd(dt);
+      times.push(performance.now() - t0);
+    };
     if (controls.throttle != null) s.input?.setAxisOverride?.('throttle', Number(controls.throttle));
     else if (s.aircraft.state.onGround) s.input?.setAxisOverride?.('throttle', 1);
     if (controls.pitch != null) s.input?.setAxisOverride?.('pitch', Number(controls.pitch));
@@ -123,6 +133,10 @@ async function appCheck() {
       const a = s.audio.stats();
       out.samples.push({ t: +(st.time ?? 0).toFixed(1), rpm: +st.engineRpm.toFixed(2), kt: Math.round(st.ias / 0.514444), aglFt: Math.round(st.altitudeAGL / 0.3048), crashed: st.crashed || undefined, awake: a.engine?.awake?.join(','), ms: a.updateMs, maxMs: a.updateMaxMs });
     }
+    const sorted = times.slice().sort((a, b) => a - b);
+    const q = (p) => +sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))].toFixed(3);
+    out.cost = { frames: times.length, mean: +(times.reduce((a, b) => a + b, 0) / Math.max(1, times.length)).toFixed(3), p50: q(0.5), p90: q(0.9), p99: q(0.99), max: q(1) };
+    sys.update = upd;
     s.audio.play('ring');
     s.audio.play('missionComplete');
     s.bus.emit('sim:pause');
@@ -151,7 +165,9 @@ async function appCheck() {
   const engineName = aircraft === 'c172' ? 'piston' : aircraft === 'fa18' ? 'fighter' : 'turbofan';
   const flying = res.samples.filter((x) => !x.crashed);
   check(`engine voice "${engineName}" awake while flying`, flying.every((x) => (x.awake ?? '').includes(engineName)), flying.at(-1)?.awake);
-  check('audio update cost < 1 ms/frame (avg)', res.samples.at(-1).ms < 1, res.samples.at(-1).ms);
+  const load = (await import('node:os')).loadavg()[0].toFixed(1);
+  // p50/p90 (like audio.probes.mjs perf): robust to the single preempted or GC-hit frames of a loaded host
+  check('audio update cost per frame: p50 < 0.5 ms, p90 < 1 ms', res.cost.p50 < 0.5 && res.cost.p90 < 1, `${JSON.stringify(res.cost)} (host load ${load})`);
   check('speech engine wired (ATC/GPWS queue)', !!res.final.speech, res.final.speech);
   check('simulation sounds sleep while paused', (res.paused.engine?.awake ?? []).length === 0 || res.paused.engine?.awake.every((n) => n === 'radio'), res.paused.engine?.awake);
   if (!res.samples.at(-1).crashed) check('voices wake again after resume', (res.final.engine?.awake ?? []).includes(engineName), res.final.engine?.awake);

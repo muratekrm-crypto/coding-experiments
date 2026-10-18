@@ -119,6 +119,8 @@ describe('ambient system', () => {
     // update produced ~7–19 KB of garbage per frame, and ~4.4 KB at dawn/dusk (env.nightFactor
     // between 0 and 1: boat sampler boxing). The minimum over a few windows is taken so a one-off
     // JIT deopt/re-optimization inside a window cannot make the test flaky.
+    // Node's V8 does not reproduce everything Chrome's mid tier (Maglev) boxes: after changing
+    // per-frame code also run tools/chromeAllocProbe.mjs (real Chrome, --tier=maglev too).
     for (const c of ALLOC_CASES) {
       const ctx = mockCtx({ time: c.time });
       ctx.env = c.env ? { ...c.env } : null;

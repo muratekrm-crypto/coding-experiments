@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { computePalette, nightFactorFor, exposureFor, fogTimeScale, twilightFor } from './palette.js';
-import { transmittance, skyRadiance, ATMOSPHERE } from './atmosphere.js';
+import { transmittance, transmittanceAt, skyRadiance, ATMOSPHERE } from './atmosphere.js';
 
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 const sat = (c) => (Math.max(...c) - Math.min(...c)) / Math.max(1e-9, Math.max(...c));
@@ -14,6 +14,24 @@ describe('atmosphere model', () => {
     expect(set[0]).toBeGreaterThan(set[1] * 2);
     expect(set[1]).toBeGreaterThan(set[2]);
     expect(transmittance(0, -3)[0]).toBe(0);
+  });
+
+  it('the cloud layer keeps a red afterglow after sea-level sunset (horizon dip), then loses the sun', () => {
+    // above the horizon: the same as the sea-level formula
+    for (const el of [1, 5, 20]) {
+      const a = transmittanceAt(1800, el);
+      const b = transmittance(1800, el);
+      for (let c = 0; c < 3; c++) expect(a[c]).toBeCloseTo(b[c], 2);
+    }
+    // the sun just set at sea level: 1.8 km up it still shines, deep red
+    const glow = transmittanceAt(1800, -1.1);
+    expect(transmittance(0, -1.3)[0]).toBe(0);
+    expect(glow[0]).toBeGreaterThan(0.01);
+    expect(glow[0]).toBeGreaterThan(glow[1] * 8);
+    // ... and is gone below the dipped horizon (~ -1.4 deg + refraction)
+    expect(transmittanceAt(1800, -2.1)[0]).toBe(0);
+    // the higher, the longer
+    expect(transmittanceAt(300, -1.1)[0]).toBeLessThan(glow[0]);
   });
 
   it('noon sky is blue at the zenith and brighter toward the horizon', () => {

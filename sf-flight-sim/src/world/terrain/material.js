@@ -98,6 +98,8 @@ export function createTerrainUniforms(o) {
     uImgHiB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgBaseB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgFarB: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uImgS: { value: new THREE.Vector4(1, 1, 1, 1) }, // share of its texture each raster fills: xy hi, zw base
+    uImgFarS: { value: new THREE.Vector2(1, 1) },
     uLcHiB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uLcBaseB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uHave: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -117,14 +119,26 @@ export function createTerrainUniforms(o) {
   return u;
 }
 
-/** Points an imagery slot ('ImgHi' | 'ImgBase' | 'ImgFar') at a texture + bounds. */
-export function setRaster(uniforms, slot, texture, bounds) {
+/**
+ * Points an imagery slot ('ImgHi' | 'ImgBase' | 'ImgFar') at a texture + bounds. `scale`: the share
+ * [sx, sy] of the texture the raster fills (a BC1 texture is padded to multiples of 256 texels).
+ */
+export function setRaster(uniforms, slot, texture, bounds, scale = [1, 1]) {
   uniforms[`t${slot}`].value = texture;
   uniforms[`u${slot}B`].value.copy(boundsVec(bounds));
   const on = texture ? 1 : 0;
-  if (slot === 'ImgHi') uniforms.uHave.value.x = on;
-  else if (slot === 'ImgBase') uniforms.uHave.value.y = on;
-  else if (slot === 'ImgFar') uniforms.uHaveFar.value = on;
+  if (slot === 'ImgHi') {
+    uniforms.uHave.value.x = on;
+    uniforms.uImgS.value.x = scale[0];
+    uniforms.uImgS.value.y = scale[1];
+  } else if (slot === 'ImgBase') {
+    uniforms.uHave.value.y = on;
+    uniforms.uImgS.value.z = scale[0];
+    uniforms.uImgS.value.w = scale[1];
+  } else if (slot === 'ImgFar') {
+    uniforms.uHaveFar.value = on;
+    uniforms.uImgFarS.value.set(scale[0], scale[1]);
+  }
 }
 
 /**

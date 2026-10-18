@@ -365,8 +365,8 @@ export async function init(ctx) {
   return {
     update(dt) {
       if (!enabled) return;
-      // wall-clock timing on every 16th frame only (performance.now() returns a boxed float)
-      const timed = (frameNo++ & 15) === 0;
+      // wall-clock timing on every 64th frame only (performance.now() returns a boxed float)
+      const timed = (frameNo++ & 63) === 0;
       const ts = timed ? performance.now() : 0;
       frame.dt = dt;
       frame.T += dt;

@@ -8,6 +8,10 @@
 // Texture units (the critical budget: 16 per fragment shader on D3D11 / Metal): the terrain program
 // binds 8 textures of its own — node list, height atlas, shading atlas, land-cover array, 3 imagery
 // rasters, detail array (shaders.js TERRAIN_SAMPLERS; material.js drops optional ones on smaller GPUs).
+// GPU memory (~135 MB with the BC1 imagery, ~210 MB without): imagery BC1 ~12 MB (bc1.js, compressed
+// in a worker when WEBGL_compressed_texture_s3tc_srgb exists), shading atlas RGBA8 + mips ~54 MB,
+// land-cover array RGBA4 + mips ~37 MB, height atlas R16F ~20 MB, contract heightTexture ~6 MB,
+// detail array ~6 MB.
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { createHeightField, conformCoast, WATER_LEVEL } from './heightfield.js';
@@ -65,6 +69,9 @@ export async function init(ctx) {
   const anisotropy = Math.min(8, maxAniso);
   const imgAnisotropy = Math.min(16, maxAniso); // grazing runway views: keep the imagery crisp
   const maxTextureSize = ctx.renderer?.capabilities?.maxTextureSize ?? 4096;
+  // BC1 (sRGB S3TC) imagery where the GPU has it (every desktop); ?bc1=0 turns it off (A/B, tests)
+  const noBC1 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bc1') === '0';
+  const bc1 = !noBC1 && !!ctx.renderer?.extensions?.has?.('WEBGL_compressed_texture_s3tc_srgb');
 
   // ---- fetch everything in parallel -------------------------------------------------------
   const metaP = ctx.data.json('terrain.json');
@@ -103,7 +110,11 @@ export async function init(ctx) {
   // main-thread copy here (CPU queries), worker A's own copy in stage 2 (atlases + node bounds) — the
   // masks are copied to it, not transferred (isWater keeps using them).
   const masks = lc?.masks ?? [];
-  if (masks.length) timings.coast = conformCoast(grids, masks);
+  if (masks.length) {
+    const tc = performance.now();
+    const r = conformCoast(grids, masks);
+    timings.coast = { ms: Math.round(performance.now() - tc), lowered: r.lowered, lifted: r.lifted };
+  }
   const prepP = runA
     .run('prepare', { grids: runA.threaded ? undefined : grids, masks: runA.threaded ? masks : undefined, maxSize: maxTextureSize }, { transfer: false })
     .catch((err) => {
@@ -156,6 +167,7 @@ export async function init(ctx) {
   let disposed = false;
   const owned = [];
   const imgTextures = {};
+  const rasterRunners = new Set(); // BC1 compression workers in flight
   let lcTexture = null;
   let offSettings = null;
 
@@ -272,39 +284,87 @@ export async function init(ctx) {
       );
     }
 
-    // imagery (+ late arrival)
-    const applyImagery = (im) => {
-      if (!im) return false;
-      let any = false;
-      for (const [slot, entry] of [
-        ['ImgBase', im.base],
-        ['ImgHi', im.hi],
-      ]) {
-        if (!entry?.bitmap) continue;
-        imgTextures[slot]?.dispose();
-        const tex = bitmapTexture(entry.bitmap, `terrain-${slot}`, imgAnisotropy);
-        imgTextures[slot] = tex;
-        setRaster(uniforms, slot, tex, entry.bounds);
-        any = true;
+    // imagery (+ late arrival). With WEBGL_compressed_texture_s3tc_srgb every raster is BC1-compressed
+    // in a worker (bc1.js: ~85 -> ~12 MB of GPU memory); until then (and on GPUs without it) it is an
+    // RGBA8 texture from an ImageBitmap. Manual / test mode waits for the final textures.
+    const setTexture = (slot, tex, bounds, scale) => {
+      const old = imgTextures[slot];
+      imgTextures[slot] = tex;
+      setRaster(uniforms, slot, tex, bounds, scale);
+      if (!old || old === tex) return;
+      old.dispose();
+      // replaced before its first upload: release the decoded pixels now, not at the next GC
+      if (typeof ImageBitmap !== 'undefined' && old.image instanceof ImageBitmap) old.image.close();
+    };
+    const toBitmap = async (slot, entry) => {
+      try {
+        const bmp = await decodeBitmap(entry);
+        if (disposed) return void bmp.close?.();
+        setTexture(slot, bitmapTexture(bmp, `terrain-${slot}`, imgAnisotropy), entry.bounds, [1, 1]);
+      } catch (err) {
+        console.warn(`[terrain] ${entry.file} could not be decoded`, err);
       }
-      return any;
+    };
+    /**
+     * @param {object} runner the worker job runner that compresses (one per batch: its jobs run one
+     *   after the other, a single background core)
+     * @returns {{quick: Promise<void>, done: Promise<boolean>}}
+     */
+    const applyRaster = (slot, entry, runner) => {
+      if (!entry?.bytes) return { quick: Promise.resolve(), done: Promise.resolve(false) };
+      const quick = !bc1 || !ctx.manual ? toBitmap(slot, entry) : Promise.resolve();
+      if (!bc1) return { quick, done: quick.then(() => !!imgTextures[slot]) };
+      const done = (async () => {
+        const tc = performance.now();
+        try {
+          const res = await runner.run('bc1', { bytes: entry.bytes, type: mimeOf(entry.file) }, { transfer: false });
+          await quick; // never let the RGBA8 texture replace the compressed one
+          if (disposed) return false;
+          setTexture(slot, compressedTexture(res, `terrain-${slot}`, imgAnisotropy), entry.bounds, [res.srcWidth / res.width, res.srcHeight / res.height]);
+          timings[`bc1${slot}`] = Math.round(performance.now() - tc);
+        } catch (err) {
+          // no image decoding in workers (older browsers): keep / make the RGBA8 texture
+          console.info(`[terrain] ${entry.file}: BC1 compression unavailable (${err?.message ?? err}), keeping RGBA8`);
+          await quick;
+          if (!imgTextures[slot] && !disposed) await toBitmap(slot, entry);
+        }
+        return !!imgTextures[slot];
+      })();
+      return { quick, done };
+    };
+    /** Applies [slot, entry] pairs with one compression worker (terminated once they are done). */
+    const applyBatch = (list) => {
+      const runner = bc1 ? createJobRunner() : null;
+      if (runner) rasterRunners.add(runner);
+      const rs = list.map(([slot, entry]) => applyRaster(slot, entry, runner));
+      const done = Promise.all(rs.map((r) => r.done)).finally(() => {
+        runner?.terminate();
+        rasterRunners.delete(runner);
+      });
+      return { quick: Promise.all(rs.map((r) => r.quick)), done };
     };
     const im = await imageryP;
-    if (!applyImagery(im) || !im.hi || !im.base) {
+    const far = await farMetaP;
+    // the base raster first: it covers the most ground (the far ring last)
+    const batch = applyBatch([
+      ['ImgBase', im?.base],
+      ['ImgHi', im?.hi],
+      ['ImgFar', far],
+    ]);
+    await (ctx.manual ? batch.done : batch.quick);
+    if (!im?.hi || !im?.base) {
       const have = { hi: !!im?.hi, base: !!im?.base };
       poll('imagery', async () => {
         // only the rasters still missing (one cheap .json request when none is there yet)
         const again = await fetchImagery(ctx, have);
-        applyImagery(again);
+        await applyBatch([
+          ['ImgBase', again?.base],
+          ['ImgHi', again?.hi],
+        ]).done;
         have.hi ||= !!again?.hi;
         have.base ||= !!again?.base;
         return have.hi && have.base;
       });
-    }
-    const far = await farMetaP;
-    if (far) {
-      imgTextures.ImgFar = bitmapTexture(far.bitmap, 'terrain-far', imgAnisotropy);
-      setRaster(uniforms, 'ImgFar', imgTextures.ImgFar, far.bounds);
     }
     if (disposed) {
       renderer.dispose();
@@ -339,6 +399,8 @@ export async function init(ctx) {
     heightTex?.dispose();
     runA.terminate();
     runB.terminate();
+    for (const r of rasterRunners) r.terminate();
+    rasterRunners.clear();
     if (ctx.world.terrain === api) ctx.world.terrain = null;
   };
   let seaPlane; // undefined until first looked up
@@ -398,7 +460,10 @@ async function fetchLandcover(ctx, specs = LANDCOVER) {
   return out;
 }
 
-/** imagery.json + its rasters; `skip` {hi, base}: rasters already loaded (not fetched again). */
+/**
+ * imagery.json + the bytes of its rasters (decoded later: ImageBitmap and / or BC1 in a worker);
+ * `skip` {hi, base}: rasters already loaded (not fetched again).
+ */
 async function fetchImagery(ctx, skip = {}) {
   let meta;
   try {
@@ -409,7 +474,7 @@ async function fetchImagery(ctx, skip = {}) {
   const load = async (e, done) => {
     if (done || !e?.file || !e.bounds) return null;
     try {
-      return { bitmap: await ctx.data.bitmap(e.file), bounds: e.bounds };
+      return { bytes: new Uint8Array(await ctx.data.binary(e.file)), bounds: e.bounds, file: e.file };
     } catch {
       return null;
     }
@@ -420,10 +485,43 @@ async function fetchImagery(ctx, skip = {}) {
 
 async function fetchFarImagery(ctx, far) {
   try {
-    return { bitmap: await ctx.data.bitmap(far.file), bounds: far.bounds };
+    return { bytes: new Uint8Array(await ctx.data.binary(far.file)), bounds: far.bounds, file: far.file };
   } catch {
     return null;
   }
+}
+
+const mimeOf = (file) => (/\.png$/i.test(file) ? 'image/png' : /\.webp$/i.test(file) ? 'image/webp' : 'image/jpeg');
+
+/** ImageBitmap of fetched image bytes, read like ctx.data.bitmap() (no colour conversion / premultiply). */
+function decodeBitmap(entry) {
+  return createImageBitmap(new Blob([entry.bytes], { type: mimeOf(entry.file) }), {
+    imageOrientation: 'from-image',
+    premultiplyAlpha: 'none',
+    colorSpaceConversion: 'none',
+  });
+}
+
+/**
+ * sRGB BC1 texture of a worker's compressImageBC1() result (bc1.js); the padded mip chain stops where a
+ * level would no longer be a multiple of 4 texels. The block data is dropped once uploaded.
+ */
+function compressedTexture(res, name, anisotropy) {
+  const t = new THREE.CompressedTexture(res.mipmaps, res.width, res.height, THREE.RGB_S3TC_DXT1_Format, THREE.UnsignedByteType);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = false;
+  t.anisotropy = anisotropy;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.name = name;
+  t.userData.bytes = res.mipmaps.reduce((a, m) => a + m.data.byteLength, 0);
+  t.onUpdate = () => {
+    t.onUpdate = null;
+    t.mipmaps = t.mipmaps.map((m) => ({ width: m.width, height: m.height, data: null }));
+  };
+  t.needsUpdate = true;
+  return t;
 }
 
 /**
