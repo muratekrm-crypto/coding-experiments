@@ -3,8 +3,9 @@
 //   /sandbox/ambient.html?preset=final&manual=1
 // presets: final (follow an SFO arrival on short final), ferry (follow a ferry), ship (container
 // ship under the Bay Bridge), bridge-night (Bay Bridge / freeway lights), overview (the Bay from
-// 1500 m), departures (SFO 01L/01R line-up), sail (sailboats off Crissy Field), gulls, models (lineup).
-// ship / departures seek their moment from the preset clock (see seekClock).
+// 1500 m), departures (SFO 01L/01R line-up), rollout (a heavy rolling through the 01R/01L
+// intersections after landing on 28L/28R), sail (sailboats off Crissy Field), gulls, models (lineup).
+// ship / departures / rollout seek their moment from the preset clock (see seekClock).
 // extra: &time=21 &clock=4200 (ambient clock, s) &city=1 &landmarks=0 &env=0 &traffic=0 &quality=low
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -23,6 +24,7 @@ const PRESETS = {
   overview: { cam: ll(37.7800, -122.3780, 750), look: ll(37.8120, -122.4050, 0), time: 15.2, clock: 4800, center: ll(37.79, -122.40) },
   gulls: { follow: 'gull', offset: [6, 3, 14], look: [0, 0, 6], time: 12, clock: 4000, center: ll(37.81, -122.41) },
   departures: { follow: 'departure', seek: 'departure', offset: [70, 14, -40], look: [0, 3, 30], time: 11, clock: 3900, center: ll(37.615, -122.375) },
+  rollout: { follow: 'heavy', seek: 'heavy', offset: [-75, 22, 70], look: [0, 2, 170], time: 13.2, clock: 3900, center: ll(37.615, -122.375) },
   sail: { follow: 'sail', offset: [22, 6, 30], look: [0, 4, 10], time: 13.5, clock: 4000, center: ll(37.81, -122.45) },
   models: { models: true, time: 14, center: ll(37.625, -122.335) },
 };
@@ -162,6 +164,12 @@ function pickTarget(kind) {
     s.sort((a, b) => a.tpl.marks.threshold - a.local - (b.tpl.marks.threshold - b.local));
     return s.find((x) => x.tpl.marks.threshold - x.local > 25) ?? s[0] ?? null;
   }
+  if (kind === 'heavy') {
+    // a heavy rolling out on 28L/28R (it rolls through 01R/01L to the connector beyond)
+    const s = amb.traffic.slots.filter((s) => s.active && s.kind === 'arr' && s.type === 'heavy' && s.runway.startsWith('SFO'));
+    s.sort((a, b) => Math.abs(a.local - a.tpl.marks.threshold - 16) - Math.abs(b.local - b.tpl.marks.threshold - 16));
+    return s[0] ?? null;
+  }
   if (kind === 'departure') {
     // a departure lined up or rolling (fall back to any SFO departure)
     const s = amb.traffic.slots.filter((s) => s.active && s.kind !== 'arr');
@@ -186,7 +194,18 @@ function pickTarget(kind) {
  */
 async function seekClock(kind, from) {
   const amb = ctx.ambient;
-  if (kind === 'departure') {
+  if (kind === 'heavy') {
+    // a heavy SFO arrival 14 s past the threshold (touched down, approaching the 01R intersection)
+    const { createAirTraffic } = await import('../src/ambient/airTraffic.js');
+    const { SEED, activityAt } = await import('../src/ambient/index.js');
+    const tr = createAirTraffic({ runways: amb.traffic.runways, seed: SEED });
+    tr.setActivity(activityAt(time));
+    for (let T = from; T < from + 14400; T += 1) {
+      tr.update(T);
+      const s = tr.slots.find((x) => x.active && x.kind === 'arr' && x.type === 'heavy' && x.runway.startsWith('SFO') && x.goAround < 0 && x.local - x.tpl.marks.threshold >= 14);
+      if (s) return T - (s.local - s.tpl.marks.threshold - 14);
+    }
+  } else if (kind === 'departure') {
     const { createAirTraffic } = await import('../src/ambient/airTraffic.js');
     const { SEED, activityAt } = await import('../src/ambient/index.js');
     const tr = createAirTraffic({ runways: amb.traffic.runways, seed: SEED });
@@ -255,7 +274,7 @@ function placeCamera() {
   const t = follow.target;
   if (!t) return;
   const p = {};
-  if (preset.follow === 'arrival' || preset.follow === 'departure') {
+  if (preset.follow === 'arrival' || preset.follow === 'departure' || preset.follow === 'heavy') {
     amb.traffic.sample(t, p);
   } else {
     amb.boatsSystem.traffic.sample(t, amb.clock, p);

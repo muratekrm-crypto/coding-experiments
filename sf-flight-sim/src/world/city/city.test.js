@@ -9,7 +9,7 @@ import { mockBuildings, mockRoads } from './mock.js';
 import { normalizeBuildings, normalizeRoads } from './sources.js';
 import { generateBlock } from './trees.js';
 import { WORLD_BOUNDS } from '../../core/geo.js';
-import { RF, ROAD, KIND, STYLE } from './config.js';
+import { RF, ROAD, KIND, STYLE, BRIDGE } from './config.js';
 
 const square = (x, z, s) => Float32Array.from([x, z, x + s, z, x + s, z + s, x, z + s]);
 
@@ -232,15 +232,25 @@ describe('road ribbons', () => {
     expect(r.length / 2).toBe(9);
     expect(r[r.length - 2]).toBe(100);
   });
-  it('drapes on the terrain and cuts water / tunnels / water bridges', () => {
+  it('drapes on the terrain and cuts water / tunnels; creek bridges stay, open-water spans are cut', () => {
     const h = (x) => x * 0.1;
     const runs = drapePiece([0, 0, 100, 0], ROAD.RESIDENTIAL, 0, h, null);
     expect(runs.length).toBe(1);
     const run = runs[0];
     for (let i = 0; i < run.length; i += 3) expect(run[i + 1]).toBeCloseTo(run[i] * 0.1 + 0.32, 4);
     const water = (x) => (x > 40 && x < 60 ? MASK.WATER : 0);
-    expect(drapePiece([0, 0, 100, 0], ROAD.RESIDENTIAL, 0, h, water).length).toBe(2);
-    expect(drapePiece([0, 0, 100, 0], ROAD.MOTORWAY, RF.BRIDGE, h, water).length).toBe(0);
+    expect(drapePiece([0, 0, 100, 0], ROAD.RESIDENTIAL, 0, h, water).length).toBe(2); // not a bridge: cut
+    // a bridge over a 20 m creek is ONE deck across the water (QA: I-280 over Mission Creek was dropped)
+    const creek = drapePiece([0, 0, 100, 0], ROAD.MOTORWAY, RF.BRIDGE, h, water);
+    expect(creek.length).toBe(1);
+    expect(creek[0][0]).toBe(0);
+    expect(creek[0][creek[0].length - 3]).toBe(100);
+    // an open-water run longer than WATER_SPAN_MAX is cut; the land approaches stay
+    const bay = (x) => (x > 200 && x < 800 ? MASK.WATER : 0);
+    const span = drapePiece([0, 0, 1000, 0], ROAD.MOTORWAY, RF.BRIDGE, () => 3, bay);
+    expect(span.length).toBe(2);
+    expect(span[0][span[0].length - 3]).toBeLessThanOrEqual(200);
+    expect(span[1][0]).toBeGreaterThanOrEqual(800);
     expect(drapePiece([0, 0, 100, 0], ROAD.MOTORWAY, RF.TUNNEL, h, null).length).toBe(0);
     // land bridge: straight deck, never below the ground
     const valley = (x) => 20 - 20 * Math.sin((x / 100) * Math.PI);
@@ -277,7 +287,7 @@ describe('road ribbons', () => {
     placeLights([0, 0, 400, 0], ROAD.SERVICE, 4, 0, () => 0, null, mulberry32(3), none);
     expect(none.length).toBe(0);
   });
-  it('bridge lights stand on the deck the ribbon draws; none on bridges over water', () => {
+  it('bridge lights stand on the deck the ribbon draws, also over creeks; none over open-water spans', () => {
     // overpass across a 20 m deep valley: deck straight between the ends at 20 m
     const valley = (x) => 20 - 20 * Math.sin((Math.max(0, Math.min(400, x)) / 400) * Math.PI);
     const out = [];
@@ -288,10 +298,26 @@ describe('road ribbons', () => {
       expect(out[i + 1]).toBeGreaterThan(20 + 9); // pole on the deck, not down in the valley
       expect(out[i + 1]).toBeCloseTo(deck[1] + 9.5, 1);
     }
+    // 100 m creek under the bridge (seabed −8 m): poles on the deck, also over the water
     const water = (x) => (x > 150 && x < 250 ? MASK.WATER : 0);
     const wet = [];
-    placeLights([0, 0, 400, 0], ROAD.PRIMARY, 12, RF.BRIDGE, () => -8, water, mulberry32(5), wet);
-    expect(wet.length).toBe(0);
+    placeLights([0, 0, 400, 0], ROAD.PRIMARY, 12, RF.BRIDGE, (x) => (water(x) ? -8 : 3), water, mulberry32(5), wet);
+    expect(wet.length / 4).toBeGreaterThan(5);
+    const overWater = [];
+    for (let i = 0; i < wet.length; i += 4) {
+      expect(wet[i + 1]).toBeGreaterThanOrEqual(3 + 0.45 + 9.5 - 1e-3); // straight deck between the 3 m banks
+      if (water(wet[i])) overWater.push(wet[i]);
+    }
+    expect(overWater.length).toBeGreaterThan(0);
+    // open water over 600 m: no poles in the cut span, poles on both approaches
+    const bay = (x) => (x > 200 && x < 800 ? MASK.WATER : 0);
+    const span = [];
+    placeLights([0, 0, 1000, 0], ROAD.PRIMARY, 12, RF.BRIDGE, () => 3, bay, mulberry32(5), span);
+    const xs = [];
+    for (let i = 0; i < span.length; i += 4) xs.push(span[i]);
+    expect(xs.some((x) => x < 200)).toBe(true);
+    expect(xs.some((x) => x > 800)).toBe(true);
+    expect(xs.every((x) => x <= 200 || x >= 800)).toBe(true);
   });
 });
 
@@ -599,5 +625,182 @@ describe('materials patch the r186 shader chunks', async () => {
     expect(sh.fragmentShader).toContain('rSide > 0.5');
     expect(sh.fragmentShader).toContain('totalEmissiveRadiance += rEmis');
     expect(sh.uniforms.uDepthBias.value).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Bridge decks: one profile per polyline, levels, landmark coverage, RoadSystem deck queries
+import { bridgeProfile, profileY, inCuts } from './roadGeometry.js';
+import { buildLaneCoverage } from './coverage.js';
+import { RoadSystem } from './roads.js';
+import { LOD } from './config.js';
+
+describe('bridge decks (one profile per polyline)', () => {
+  // 600 m overpass across a valley, split at a tile border at x = 300 where the valley floor is
+  const valley = (x) => 20 - 18 * Math.sin((Math.max(0, Math.min(600, x)) / 600) * Math.PI);
+  it('is straight between the polyline END vertices across tile borders (no dip at the border)', () => {
+    const xz = Float32Array.from([0, 0, 600, 0]);
+    const prof = bridgeProfile(xz, 0, 2, ROAD.PRIMARY, valley, null);
+    expect(prof.L).toBeCloseTo(600, 3);
+    expect(profileY(prof, 300)).toBeCloseTo(20.45, 2);
+    const pieces = [];
+    splitPolylineByGrid(xz, 0, 2, 400, -100, -150, (tx, tz, pts) => pieces.push([...pts])); // border at x = 300
+    expect(pieces.length).toBe(2);
+    let s0 = 0;
+    const ends = [];
+    for (const pts of pieces) {
+      const runs = drapePiece(pts, ROAD.PRIMARY, RF.BRIDGE, valley, null, { profile: prof, s0 });
+      expect(runs.length).toBe(1);
+      for (let i = 0; i < runs[0].length; i += 3) expect(runs[0][i + 1]).toBeCloseTo(20.45, 1);
+      ends.push(runs[0][1], runs[0][runs[0].length - 2]);
+      s0 += pts[pts.length - 2] - pts[0];
+    }
+    expect(ends[1]).toBeCloseTo(ends[2], 4); // continuous at the tile border
+  });
+  it('creek runs stay (deck >= WATER_DECK over the water), open-water runs are cut', () => {
+    const xz = Float32Array.from([0, 0, 2000, 0]);
+    const wet = (x) => ((x > 300 && x < 380) || (x > 900 && x < 1500) ? MASK.WATER : 0);
+    const prof = bridgeProfile(xz, 0, 2, ROAD.MOTORWAY, (x) => (wet(x) ? -6 : 0.4), wet);
+    expect(prof.cuts.length).toBe(2);
+    expect(prof.water).toBeGreaterThan(590);
+    expect(inCuts(prof, 340)).toBe(false);
+    expect(inCuts(prof, 1200)).toBe(true);
+    expect(inCuts(prof, 1600)).toBe(false);
+    expect(profileY(prof, 340)).toBeGreaterThanOrEqual(BRIDGE.WATER_DECK);
+    expect(profileY(prof, 100)).toBeCloseTo(0.95, 2); // land: terrain 0.4 + motorway lift
+  });
+  it('z-order levels raise the deck, ramping toward lower neighbours only', () => {
+    const xz = Float32Array.from([0, 0, 1000, 0]);
+    const flat = () => 5;
+    const H = BRIDGE.LEVEL_HEIGHT;
+    const off = bridgeProfile(xz, 0, 2, ROAD.MOTORWAY, flat, null, { level: 2, levelStart: 0, levelEnd: 0 });
+    expect(profileY(off, 500)).toBeCloseTo(5.55, 3); // not elevated unless asked
+    const p = bridgeProfile(xz, 0, 2, ROAD.MOTORWAY, flat, null, { elevate: true, level: 2, levelStart: 0, levelEnd: 2 });
+    expect(profileY(p, 0)).toBeCloseTo(5.55, 3); // meets the at-grade road
+    expect(profileY(p, 500)).toBeCloseTo(5.55 + 2 * H, 3);
+    expect(profileY(p, 1000)).toBeCloseTo(5.55 + 2 * H, 3); // continues on a level-2 neighbour
+    let prev = -Infinity;
+    for (let s = 0; s <= BRIDGE.LEVEL_RAMP; s += 10) {
+      const y = profileY(p, s);
+      expect(y).toBeGreaterThanOrEqual(prev - 1e-6);
+      prev = y;
+    }
+    // levels below ground are drawn at grade
+    expect(profileY(bridgeProfile(xz, 0, 2, ROAD.MOTORWAY, flat, null, { elevate: true, level: -1 }), 500)).toBeCloseTo(5.55, 3);
+  });
+});
+
+describe('landmark deck coverage', () => {
+  const bp = { test: { lanes: [[{ x: 0, y: 30, z: 0 }, { x: 500, y: 30, z: 0 }, { x: 1000, y: 30, z: 0 }]], lanesPerDirection: 3, laneWidth: 3.6 } };
+  const cov = buildLaneCoverage(bp);
+  it('covers map roads running along a modelled deck, not crossing streets or streets under it', () => {
+    expect(cov.segments).toBe(2);
+    expect(cov.boxes.length).toBe(1);
+    expect(cov.covered(400, 3, 1, 0, 2, true)).toBe(true); // structural (freeway at grade in the map)
+    expect(cov.covered(400, 3, -1, 0, 2, true)).toBe(true); // other direction
+    expect(cov.covered(400, 3, 0, 1, 2, true)).toBe(false); // cross street under the viaduct
+    expect(cov.covered(400, 30, 1, 0, 2, true)).toBe(false); // beyond the deck half width
+    expect(cov.covered(400, 3, 1, 0, 2, false)).toBe(false); // local street 28 m under the deck
+    expect(cov.covered(400, 3, 1, 0, 28.5, false)).toBe(true); // local street at deck height: duplicate
+    expect(cov.covered(1300, 0, 1, 0, 30, true)).toBe(false); // past the end of the deck
+  });
+  it('is null without lanes; drapePiece / placeLights skip covered samples', () => {
+    expect(buildLaneCoverage({})).toBeNull();
+    expect(buildLaneCoverage({ x: { lanes: [[{ x: 0, z: 0 }]] } })).toBeNull();
+    const runs = drapePiece([-300, 2, 1300, 2], ROAD.MOTORWAY, 0, () => 1, null, { covered: cov.covered, structural: true });
+    expect(runs.length).toBe(2);
+    expect(runs[0][runs[0].length - 3]).toBeLessThan(0);
+    expect(runs[1][0]).toBeGreaterThan(1000);
+    const out = [];
+    placeLights([-300, 2, 1300, 2], ROAD.MOTORWAY, 14, 0, () => 1, null, mulberry32(2), out, 0.5, { covered: cov.covered, structural: true });
+    for (let i = 0; i < out.length; i += 4) expect(out[i] < 0 || out[i] > 1000).toBe(true);
+    expect(out.length).toBeGreaterThan(0);
+  });
+});
+
+describe('RoadSystem decks', async () => {
+  const THREE = await import('three');
+  // one level-2 bridge polyline crossing coarse tile borders, a level-0 road continuing at its start
+  const ox = WORLD_BOUNDS.minX;
+  const oz = WORLD_BOUNDS.minZ;
+  const x0 = ox + 3000;
+  const z0 = oz + 2000;
+  const R = {
+    count: 2,
+    xz: Float32Array.from([x0 - 500, z0, x0, z0, x0, z0, x0 + 3000, z0]),
+    start: Uint32Array.from([0, 2, 4]),
+    cls: Uint8Array.from([ROAD.MOTORWAY, ROAD.MOTORWAY]),
+    flags: Uint8Array.from([0, RF.BRIDGE]),
+    lanes: Uint8Array.from([3, 3]),
+    level: Int8Array.from([0, 2]),
+  };
+  const valley = (x) => 10 - 9 * Math.sin((Math.max(0, Math.min(3000, x - x0)) / 3000) * Math.PI);
+  const mat = new THREE.MeshBasicMaterial();
+  const mk = (elevatedDecks) => new RoadSystem({ scene: new THREE.Scene() }, R, { lod: LOD.high, material: mat, lightMaterial: mat, heightAt: valley, maskAt: null, elevatedDecks });
+  it('pieces carry their arc offset along the polyline; the deck is straight across tiles', () => {
+    const rs = mk(false);
+    const pieces = [...rs.major.values()].flatMap((t) => t.pieces).filter((p) => p.id === 1).sort((a, b) => a.s0 - b.s0);
+    expect(pieces.length).toBeGreaterThan(1);
+    let s = 0;
+    for (const p of pieces) {
+      expect(p.s0).toBeCloseTo(s, 3);
+      s += Math.hypot(p.pts[p.pts.length - 2] - p.pts[0], p.pts[p.pts.length - 1] - p.pts[1]);
+    }
+    expect(rs.deckHeightAt(1, 1500)).toBeCloseTo(10.55, 2); // ends at 10 m: straight, not in the valley
+    expect(rs.deckHeight(1, x0 + 1500, z0 + 3)).toBeCloseTo(10.55, 2);
+    expect(rs.deckHeight(0, x0 - 250, z0)).toBeCloseTo(10.55, 2); // at-grade road: terrain + lift
+    expect(rs.profile(0)).toBeNull();
+  });
+  it('elevated decks: level 2 ramps up from the at-grade neighbour', () => {
+    const rs = mk(true);
+    expect(rs.elevate).toBe(true);
+    expect(rs.deckHeightAt(1, 0)).toBeCloseTo(10.55, 2); // joins the level-0 road
+    expect(rs.deckHeightAt(1, 1500)).toBeCloseTo(10.55 + 2 * BRIDGE.LEVEL_HEIGHT, 2);
+    expect(rs.deckHeightAt(1, 3000)).toBeCloseTo(10.55, 2); // dead end: back to grade
+  });
+});
+
+describe('slender structures (smokestacks, bell towers)', async () => {
+  const { markSolidStructures } = await import('./data.js');
+  const { buildBBoxIndex } = await import('./spatial.js');
+  it('free-standing slender footprints become SOLID; thin slices of taller towers keep their windows', () => {
+    // 0: Potrero stack 91 m on 9×9 m next to a 20 m plant building (1); 2: 151 m 20×20 m slice of a
+    // 154 m tower (3); 4: an ordinary 30 m building; 5: a 12 m kiosk (too low)
+    const B = makeSet(
+      [square(0, 0, 9), square(9.5, 0, 30), square(500, 0, 20), square(520.5, 0, 50), square(900, 0, 25), square(1200, 0, 4)],
+      [91, 20, 151, 154, 30, 12],
+    );
+    for (const index of [null, buildBBoxIndex(B)]) {
+      expect(markSolidStructures(B, index)).toBe(1);
+      expect([...B.solid]).toEqual([1, 0, 0, 0, 0, 0]);
+    }
+    expect(pickStyle(KIND.UNKNOWN, 91, 81, 12345, true)).toBe(STYLE.SOLID);
+    expect(pickStyle(KIND.COMMERCIAL, 94, 109, 12345, false)).not.toBe(STYLE.SOLID);
+  });
+  it('the geometry carries STYLE.SOLID; aviation lights stay on tall structures', () => {
+    const job = {
+      origin: [0, 0],
+      xz: Float32Array.from([...square(0, 0, 9), ...square(40, 0, 9)]),
+      ringStart: Uint32Array.from([0, 4, 8]),
+      height: Float32Array.from([91, 91]),
+      base: Float32Array.from([0, 0]),
+      solid: Uint8Array.from([1, 0]),
+      ids: Uint32Array.from([1, 2]),
+      aviationHeight: 85,
+    };
+    const g = buildBuildingGeometry(job);
+    const styles = new Set();
+    for (let v = 0; v < 20; v++) styles.add(g.bld[4 * v] & 7);
+    expect([...styles]).toEqual([STYLE.SOLID]);
+    expect(g.bld[4 * 20] & 7).not.toBe(STYLE.SOLID);
+    expect(g.aviation.length).toBe(8); // both keep their obstruction light
+  });
+  it('the facade shader has the windowless branch', async () => {
+    const THREE = await import('three');
+    const { createFacadeMaterial } = await import('./facadeMaterial.js');
+    const mat = createFacadeMaterial();
+    const shader = { vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader, uniforms: {} };
+    mat.onBeforeCompile(shader, null);
+    expect(shader.fragmentShader).toContain('valid *= (1.0 - crown) * (1.0 - solid)');
   });
 });

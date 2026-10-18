@@ -1,19 +1,26 @@
 // AI air traffic controller (pure logic, no three.js): a deterministic, seekable schedule of
-// SFO/OAK arrivals and departures plus GA and helicopter tour loops, with player protection:
-//   • runway layout: SFO 28L/28R arrivals turn off onto a taxiway BEFORE the crossing 01L/01R
-//     (taxiway L, "land and hold short"), so landing traffic never enters another runway
-//   • a movement is never spawned onto a runway the player occupies or is on final for: it uses the
-//     parallel runway, or (departures) is skipped, or (arrivals) goes around
-//   • departures hold short (at the hold line, off the runway) while their runway — or a runway
-//     they cross — is occupied by the player, and line up and wait when already entering
-//   • conflict guard: every 0.25 s each AI's own trajectory is predicted 20 s ahead against the
-//     player's; anything that would come too close is retired (faded out, no longer solid)
+// SFO/OAK arrivals and departures plus GA and helicopter tour loops, with player protection that
+// works like a tower controller — re-routing, holds and go-arounds, never a vanishing act:
+//   • runway layout: SFO 28L/28R arrivals turn off onto the real connector taxiways. Airliners and
+//     regionals stop short of the crossing 01R ("land and hold short", ≤ 0.3 g); heavies, which
+//     cannot stop that short, roll through 01R/01L to the connector beyond (01 departures wait)
+//   • spawn: an arrival for a runway the player occupies or is landing on uses the parallel runway;
+//     a departure for the player's runway uses the parallel (or is skipped); one queued per runway
+//   • arrivals go around (2 nm, 0.35 nm, or a balked landing 150 m out) only while the player is
+//     on the ground in the part of the runway they will use, occupies a runway they roll through,
+//     or lands on the same runway too soon after them — or while an AI departure is on the runway
+//   • departures hold short (off the runway) or line up and wait while the player is on their
+//     runway or on a crossing one ahead of them, lands on either, or climbs out ahead; and for AI
+//     traffic: one take-off roll at a time across crossing runways, nothing enters a runway with
+//     an arrival within 75 s, 01 departures wait for a heavy rolling through
+//   • conflict guard — the only fade: every 0.25 s each AI's own trajectory is predicted 20 s ahead
+//     against the player's; anything that would come too close is retired (faded, no longer solid)
 //   • after a respawn/aircraft change every movement whose next 90 s cross the player's runway
 //     strip or spawn point is removed at once (the camera has just cut to the spawn)
 // All per-frame work is allocation-free (inputs come through the `clock` / player objects).
 import { KT, FT, NM, latLonToLocal } from '../core/geo.js';
 import { hash3, pick } from './rng.js';
-import { PERF, DT, FLAG, PHASES, PHASE_CODE, buildArrival, buildDeparture, buildGoAround, buildLoop, sampleTemplateAt } from './flightpaths.js';
+import { PERF, DT, FLAG, STRIDE, F, PHASES, PHASE_CODE, GO_AROUND_AT, buildArrival, buildDeparture, buildGoAround, buildLoop, sampleTemplateAt, rolloutBrake } from './flightpaths.js';
 import { runwayIntersection } from './airfield.js';
 
 /** Fictional airlines (names, callsigns and liveries are invented). style: livery layout 0..3. */
@@ -85,21 +92,38 @@ const TYPE_INDEX = { airliner: 0, heavy: 1, regional: 2 };
  */
 const DEP_SIDE = { 'SFO-01R': 1, 'SFO-01L': -1, 'SFO-28R': 1, 'SFO-28L': -1 };
 const TURN_INDEX = { 55: 0, 90: 1, '-60': 2, '-50': 3, '-95': 4 };
-/** Exit taxiway distance before the first crossing runway's centreline (SFO: taxiway L, 150 m short of 01R). */
-const EXIT_CLEAR = 150;
 /** Collision-guard radius per AI type (m, half span + a little) — the player's radius and a margin are added. */
 export const TRAFFIC_RADIUS = Object.freeze({ heavy: 34, airliner: 20, regional: 16, ga: 7, heli: 7 });
-const GUARD_MARGIN = 25;
+/** Guard margin (m) for prediction errors; HOLD_MARGIN when the AI stands still (only the player's path is uncertain). */
+export const GUARD_MARGIN = 25;
+const HOLD_MARGIN = 10;
+/**
+ * Connector taxiways on the exit side (away from the parallel runway) of SFO 28L/28R: centreline
+ * distance from the runway START, measured on the airport agent's pavement (createAirportSurface)
+ * — 981 / 1342 m short of 01R, then past 01L. Arrivals turn off at right angles onto the first one
+ * their rollout makes with ≤ PERF.maxBrake (protection.test.js checks the pavement).
+ */
+const SFO_CONNECTORS = Object.freeze({ 'SFO-28R': [981, 1342, 1895, 2468], 'SFO-28L': [981, 1342, 2050, 2368, 2468] });
+const EXIT_R = 60; // right-angle turn-off radius, m
+const EXIT_SPEED = 9; // m/s through it
 /**
  * Exit taxiways fitted to the REAL pavement (the airport agent's OAK layout, checked with its
  * surface sampler — 99 % of the exit on taxiway): turn-off distance from the landing threshold,
  * high-speed exit angle / radius, straight, then the turn back onto the parallel taxiway (W).
- * Used for runways without a crossing runway ahead (SFO 28L/28R turn off before 01L/01R instead).
  */
 const EXIT_TAXIWAYS = Object.freeze({
   'OAK-30': { exitAt: 1790, exitSide: 1, exitTurn: 50, exitRadius: 300, exitStraight: 110, exitTurn2: 50, exitRadius2: 100, exitStraight2: 150, exitSpeed: 14 },
 });
 const RETIRE_FADE = 2.5; // s
+// protection geometry
+const GROUND_AGL = 3; // m (gear above ground): the player counts as on the ground below this
+const STRIP_LAT = 70; // m beyond the runway half-width: the strip the player occupies
+const ZONE_LAT = 20; // m beyond the half-width (+ the player's radius): an arrival's landing zone
+const ZONE_BEFORE = 300; // m before the landing threshold (undershoot)
+const LAND_HOLD = 6 * NM; // departures hold for a player landing on their runway within this
+const CROSS_LAND = 4 * NM; // … or on a runway crossing theirs (the player will roll across it)
+const ARR_WINDOW = 75; // s: nothing enters / rolls on a runway with an arrival this close to its threshold
+const CROSS_WINDOW = 90; // s: 01 departures don't roll this long before a heavy rolls through their runway
 
 /**
  * Creates the AI air-traffic controller.
@@ -117,48 +141,107 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
 
   /** crossings[key] = [{ other, s }]: s = distance along `key` (from its END) to `other`'s centreline. */
   const crossings = {};
+  /** crosses[a][b]: runways a and b cross */
+  const crosses = {};
   for (const a of KEYS) {
     crossings[a] = [];
+    crosses[a] = {};
     for (const b of KEYS) {
+      crosses[a][b] = false;
       if (a === b || R[a].airport !== R[b].airport) continue;
       const sx = runwayIntersection(R[a], R[b]);
-      if (sx != null) crossings[a].push({ other: b, s: sx });
+      if (sx != null) {
+        crossings[a].push({ other: b, s: sx });
+        crosses[a][b] = true;
+      }
     }
   }
 
-  // Arrival exits. Runways with a crossing runway ahead: a right-angle turn-off onto the taxiway
-  // EXIT_CLEAR m before it (the whole rollout stays short of the other runway); otherwise a 30°
-  // high-speed exit. Always to the side AWAY from the parallel runway.
-  const exitInfo = {};
-  for (const key of ['SFO-28R', 'SFO-28L', 'OAK-30']) {
+  // Arrival exits, per runway and type, always to the side AWAY from the parallel runway: the first
+  // measured connector the rollout makes at ≤ maxBrake (SFO 28s), else the fitted OAK exit, else a
+  // 30° high-speed exit short of the first crossing runway.
+  const exitSide = (key) => {
     const rw = R[key];
-    if (!rw) continue;
-    let first = Infinity;
-    for (const c of crossings[key]) if (c.s - rw.displaced > 700) first = Math.min(first, c.s - rw.displaced);
-    let side = 1;
     const par = R[PARALLEL[key]];
-    if (par) side = -(par.x - rw.x) * rw.dz + (par.z - rw.z) * rw.dx > 0 ? -1 : 1;
+    return par && -(par.x - rw.x) * rw.dz + (par.z - rw.z) * rw.dx > 0 ? -1 : 1;
+  };
+  const exitCache = {};
+  function exitFor(key, type) {
+    const ck = `${key}:${type}`;
+    if (exitCache[ck]) return exitCache[ck];
+    const rw = R[key];
+    const perf = PERF[type];
     const room = rw.length - rw.displaced - 600; // the exit always leaves the runway well before its end
-    if (Number.isFinite(first)) {
-      const r = 60;
-      exitInfo[key] = { exitAt: first - EXIT_CLEAR - r, exitSide: side, exitTurn: 90, exitRadius: r, exitStraight: 100, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: 9, crossAt: first };
-    } else if (EXIT_TAXIWAYS[key] && EXIT_TAXIWAYS[key].exitAt < room) {
-      exitInfo[key] = { ...EXIT_TAXIWAYS[key], crossAt: Infinity };
-    } else {
-      exitInfo[key] = { exitAt: Math.min(1550, room), exitSide: side, exitTurn: 30, exitRadius: 180, exitStraight: 160, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: 14, crossAt: Infinity };
+    let e = null;
+    const conns = SFO_CONNECTORS[key];
+    if (conns) {
+      for (let i = 0; i < conns.length && !e; i++) {
+        const exitAt = conns[i] - EXIT_R - rw.displaced; // turn-off start, from the landing threshold
+        if (exitAt < perf.tdDist + 300 || exitAt > room) continue;
+        if (rolloutBrake(perf, exitAt, EXIT_SPEED) * 1.05 > perf.maxBrake) continue;
+        e = { exitAt, exitSide: exitSide(key), exitTurn: 90, exitRadius: EXIT_R, exitStraight: 100, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: EXIT_SPEED };
+      }
     }
+    if (!e && EXIT_TAXIWAYS[key] && EXIT_TAXIWAYS[key].exitAt < room) e = { ...EXIT_TAXIWAYS[key] };
+    if (!e) {
+      let first = Infinity;
+      for (const c of crossings[key]) if (c.s - rw.displaced > 700) first = Math.min(first, c.s - rw.displaced);
+      e = { exitAt: Math.min(1550, room, first - 330), exitSide: exitSide(key), exitTurn: 30, exitRadius: 180, exitStraight: 160, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: 14 };
+    }
+    exitCache[ck] = e;
+    return e;
   }
+  /** Exit of the most common type per runway (tools, sandbox). */
+  const exitInfo = {};
+  for (const key of ['SFO-28R', 'SFO-28L', 'OAK-30']) if (R[key]) exitInfo[key] = exitFor(key, 'airliner');
 
   // ------------------------------------------------------------------ templates (numeric caches)
   const arrCache = [];
   const gaCache = [];
   const depCache = [];
   const arrKey = (rwKey, type, side) => (RW_INDEX[rwKey] * 3 + TYPE_INDEX[type]) * 2 + (side > 0 ? 1 : 0);
+  /**
+   * Where an arrival uses its runway: zoneEnd = furthest distance from the runway start it reaches
+   * on the runway (before turning off); crossings = runways it rolls through, with the template
+   * times it spends inside their strip.
+   */
+  function annotateArrival(t, rwKey) {
+    const rw = R[rwKey];
+    const d = t.data;
+    let zoneEnd = rw.displaced;
+    for (let i = 0; i < t.count; i++) {
+      const o = i * STRIDE;
+      if (!(d[o + F.FLAGS] & FLAG.GROUND)) continue;
+      const rx = d[o + F.X] - rw.x;
+      const rz = d[o + F.Z] - rw.z;
+      const along = rx * rw.dx + rz * rw.dz;
+      if (Math.abs(-rx * rw.dz + rz * rw.dx) < rw.width / 2 + 15 && along > zoneEnd) zoneEnd = along;
+    }
+    t.zoneEnd = zoneEnd;
+    const list = [];
+    for (const c of crossings[rwKey]) {
+      if (c.s > zoneEnd + 40) continue; // turns off before it
+      const ow = R[c.other];
+      let tIn = -1;
+      let tOut = -1;
+      for (let i = 0; i < t.count; i++) {
+        const o = i * STRIDE;
+        if (!(d[o + F.FLAGS] & FLAG.GROUND)) continue;
+        const lat = -(d[o + F.X] - ow.x) * ow.dz + (d[o + F.Z] - ow.z) * ow.dx;
+        if (Math.abs(lat) < ow.width / 2 + 40) {
+          if (tIn < 0) tIn = i * DT;
+          tOut = i * DT;
+        }
+      }
+      if (tIn >= 0) list.push({ other: c.other, tIn, tOut });
+    }
+    t.crossings = list;
+  }
   function arrivalTpl(rwKey, type, side) {
     const k = arrKey(rwKey, type, side);
     let t = arrCache[k];
     if (t === undefined) {
-      const e = exitInfo[rwKey];
+      const e = exitFor(rwKey, type);
       t = buildArrival(R[rwKey], PERF[type], {
         joinNm: rwKey.startsWith('OAK') ? 10 : 12,
         interceptDeg: side * 30,
@@ -174,16 +257,18 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
         exitSpeed: e.exitSpeed,
         groundY,
       });
+      annotateArrival(t, rwKey);
       arrCache[k] = t;
     }
     return t;
   }
   function goAroundTpl(rwKey, type, side, which) {
-    const k = arrKey(rwKey, type, side) * 2 + which;
+    const k = arrKey(rwKey, type, side) * GO_AROUND_AT.length + which;
     let t = gaCache[k];
     if (t === undefined) {
       const arr = arrivalTpl(rwKey, type, side);
       t = buildGoAround(arr, PERF[type], arr.marks.goAround[which], { turnDeg: rwKey === 'SFO-28L' ? -35 : 40, groundY });
+      t.crossings = [];
       gaCache[k] = t;
     }
     return t;
@@ -206,7 +291,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     for (const type of rw.startsWith('OAK') ? ['airliner', 'regional'] : ['airliner', 'heavy', 'regional']) {
       for (const side of [1, -1]) {
         warmList.push(() => arrivalTpl(rw, type, side));
-        if (rw.startsWith('SFO')) warmList.push(() => goAroundTpl(rw, type, side, 0), () => goAroundTpl(rw, type, side, 1));
+        for (let g = 0; g < GO_AROUND_AT.length; g++) warmList.push(() => goAroundTpl(rw, type, side, g));
       }
     }
   }
@@ -291,6 +376,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       start: 0.5, delay: 0.5, local: 0.5, prevLocal: 0.5, alpha: 0.5, retireAt: 0.5,
       tpl: null, arrTpl: null, goAround: -1, airline: null, flight: 0, livery: 0,
       callsign: '', label: '', holding: false, retiring: false, solid: false,
+      // decisions (refreshed every 0.25 s): departures hold short / hold their roll (holdP: for the
+      // player), arrivals must go around
+      holdEnter: false, holdRoll: false, holdP: false, mustGA: false,
     });
   }
   /** Ambient clock input (s): write clock.T, then call step() — or use update(T). */
@@ -306,23 +394,29 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
    */
   const due = { t: 0.5 };
   due.t = -1e9;
-  /** player on the runway strip (or just above it) */
+  /** Next clock time for the per-slot decisions (also refreshed whenever setPlayer runs). */
+  const decideAt = { t: 0.5 };
+  decideAt.t = -1e9;
+  let decideNow = true;
+  /** player on the ground in the runway strip */
   const occupied = {};
-  /** player occupies the runway or is on final for it → no arrivals / line-ups there */
+  /** arrivals for this runway use the parallel: the player occupies it or is landing on it */
   const blocked = {};
-  /** a runway this one crosses is blocked (player on it, or on final within 4 nm) → departures hold */
-  const crossBlocked = {};
+  /** departures from this runway hold short / line up and wait (player on it or a crossing runway, landing, climbing out) */
+  const holdDep = {};
   for (const key of KEYS) {
     occupied[key] = false;
     blocked[key] = false;
-    crossBlocked[key] = false;
+    holdDep[key] = false;
   }
+  /** The runway the player is landing on ('' = none), distance to its threshold (m) and time to it (s). */
+  const final = { key: '', dist: 0.5, time: 0.5 };
   const tmpPlan = {};
   const tmpPlan2 = {};
   let initialized = false;
   let keep = 1; // fraction of scheduled movements flown (time of day, setActivity)
-  const stats = { spawned: 0, swapped: 0, skipped: 0, thinned: 0, goArounds: 0, holds: 0, retired: 0, purged: 0, guarded: 0 };
-  /** Last player state given to protect() (null = none). */
+  const stats = { spawned: 0, swapped: 0, skipped: 0, thinned: 0, goArounds: 0, goAroundsCancelled: 0, holds: 0, retired: 0, purged: 0, guarded: 0 };
+  /** Last player state given to setPlayer() (null = none). */
   let player = null;
 
   function freeSlot() {
@@ -330,21 +424,34 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     return null;
   }
 
+  /** A departure on `rwKey` that has not started its roll yet (one queue position per runway). */
+  function depQueued(rwKey) {
+    for (let i = 0; i < slots.length; i++) {
+      const o = slots[i];
+      if (o.active && !o.retiring && o.kind !== 'arr' && o.runway === rwKey && o.local < o.tpl.marks.roll) return true;
+    }
+    return false;
+  }
+
   function activate(p) {
     const T = clock.T;
     let runway = p.runway;
     const isArr = p.kind === 'arr';
-    const isDep = !isArr;
-    const blockedNow = (key) => blocked[key] || (isDep && crossBlocked[key]);
-    if (blockedNow(runway)) {
-      const alt = PARALLEL[runway];
-      // 28 departures are optional extras paired with that runway's arrivals: never moved
-      if (p.kind !== 'dep28' && alt && R[alt] && !blockedNow(alt) && !(p.type === 'heavy' && alt === 'SFO-01L')) {
+    const alt = PARALLEL[runway];
+    if (isArr) {
+      // the player is on this runway or landing on it: use the parallel (else it will go around)
+      if (blocked[runway] && alt && R[alt] && !blocked[alt]) {
         runway = alt;
         stats.swapped++;
-      } else if (isDep) {
+      }
+    } else if (occupied[runway] || final.key === runway || depQueued(runway)) {
+      // never onto the player's runway, never a second one waiting for the same runway
+      if (p.kind !== 'dep28' && alt && R[alt] && !occupied[alt] && final.key !== alt && !depQueued(alt) && !(p.type === 'heavy' && alt === 'SFO-01L')) {
+        runway = alt;
+        stats.swapped++;
+      } else {
         stats.skipped++;
-        return null; // never spawn a departure onto (or across) the player's runway
+        return null;
       }
     }
     const s = freeSlot();
@@ -363,6 +470,10 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     s.holding = false;
     s.retiring = false;
     s.solid = true;
+    s.holdEnter = false;
+    s.holdRoll = false;
+    s.holdP = false;
+    s.mustGA = false;
     s.airline = p.airline;
     s.flight = p.flight;
     s.livery = p.livery;
@@ -372,12 +483,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     s.arrTpl = isArr ? s.tpl : null;
     s.local = T - s.start;
     s.prevLocal = s.local;
-    // arrival onto a blocked runway with no free parallel: fly the approach, go around at 2 nm
-    if (isArr && blocked[runway]) {
-      s.goAround = 0;
-      s.tpl = goAroundTpl(runway, p.type, s.side, 0);
-      stats.goArounds++;
-    }
+    decideSlot(s);
     stats.spawned++;
     return s;
   }
@@ -454,68 +560,191 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     initialized = true;
   }
 
-  // ------------------------------------------------------------------ player protection
+  // ------------------------------------------------------------------ player state → runway flags
   /**
-   * Updates the protection flags from the player state.
+   * Updates the protection flags from the player state (call every ~0.25 s).
    * @param {null|{x:number,y:number,z:number,vx:number,vy?:number,vz:number,agl:number,heading?:number,acc?:number,radius?:number}} pl
-   *   player (null = none). acc: along-track acceleration (m/s²) for the conflict guard.
+   *   player (null = none). agl: gear height above ground; acc: along-track acceleration (m/s²).
    */
   function setPlayer(pl) {
     player = pl;
+    decideNow = true;
     for (let i = 0; i < KEYS.length; i++) {
       const key = KEYS[i];
       occupied[key] = false;
       blocked[key] = false;
-      crossBlocked[key] = false;
+      holdDep[key] = false;
     }
+    final.key = '';
+    final.dist = 0;
+    final.time = 0;
     if (!pl) return;
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz); // (Math.hypot is a non-inlined builtin: boxed args)
-    let bestFinal = null;
+    const vy = pl.vy ?? 0;
+    const onGround = pl.agl < GROUND_AGL;
     let bestLat = Infinity;
-    let bestDist = 0;
     for (let i = 0; i < KEYS.length; i++) {
       const key = KEYS[i];
       const rw = R[key];
       const rx = pl.x - rw.x;
       const rz = pl.z - rw.z;
       const along = rx * rw.dx + rz * rw.dz;
-      const lat = -rx * rw.dz + rz * rw.dx;
-      if (along > -450 && along < rw.length + 300 && Math.abs(lat) < rw.width / 2 + 70 && pl.agl < 90) {
-        occupied[key] = true;
-        blocked[key] = true;
-        // protect the runways we cross: all of them while slow (we may start rolling any moment),
-        // only those still ahead once rolling
-        const fwd = pl.vx * rw.dx + pl.vz * rw.dz;
-        const list = crossings[key];
-        for (let j = 0; j < list.length; j++) {
-          const c = list[j];
-          if (gs < 5 || (fwd > 0 ? c.s > along - 150 : c.s < along + 150)) crossBlocked[c.other] = true;
-        }
-      }
-      // on (or near) final: within 15 nm, inside a widening cone, below ~6° above the glide path
-      const dist = rw.displaced - along;
-      if (dist > -300 && dist < 15 * NM) {
-        const hdgOk = gs < 15 || (pl.vx * rw.dx + pl.vz * rw.dz) / gs > 0.64;
-        const hAbove = pl.y - rw.elevation;
-        if (hdgOk && Math.abs(lat) < 300 + 0.08 * Math.max(dist, 0) && hAbove < 200 + Math.max(dist, 0) * 0.105) {
-          if (Math.abs(lat) < bestLat) {
-            bestLat = Math.abs(lat);
-            bestFinal = key;
-            bestDist = dist;
+      const alat = Math.abs(-rx * rw.dz + rz * rw.dx);
+      const fwd = gs > 0.5 ? (pl.vx * rw.dx + pl.vz * rw.dz) / gs : 0;
+      if (onGround) {
+        if (along > -450 && along < rw.length + 300 && alat < rw.width / 2 + STRIP_LAT) {
+          occupied[key] = true;
+          blocked[key] = true;
+          holdDep[key] = true;
+          // the runways crossing ours: all of them while slow (we may start rolling any moment),
+          // only those still ahead once rolling
+          const list = crossings[key];
+          for (let j = 0; j < list.length; j++) {
+            const c = list[j];
+            if (gs < 5 || (fwd > 0 ? c.s > along - 150 : c.s < along + 150)) holdDep[c.other] = true;
           }
         }
+        continue; // airborne overflights are the conflict guard's business
+      }
+      const hAbove = pl.y - rw.elevation;
+      // landing on this runway: on (or near) final inside a widening cone below ~6°, or low over
+      // the runway and not climbing
+      const dist = rw.displaced - along;
+      if (dist < 15 * NM && dist > -(rw.length - rw.displaced - 300) && (gs < 15 || fwd > 0.64)) {
+        const inside = dist > 0 ? alat < 300 + 0.08 * dist && hAbove < 200 + dist * 0.105 : alat < rw.width / 2 + STRIP_LAT && hAbove < 60 && vy < 2;
+        if (inside && alat < bestLat) {
+          bestLat = alat;
+          final.key = key;
+          final.dist = dist > 0 ? dist : 0;
+        }
+      }
+      // climbing out ahead along this runway (just took off, or a low pass): its departures wait,
+      // and so do those of the parallel and of the runways we are still going to fly over
+      if (gs > 15 && fwd > 0.6 && vy > -2 && along > 0 && along < rw.length + 6000 && hAbove < 900 && alat < rw.width / 2 + 150 + 0.15 * Math.max(0, along - rw.length)) {
+        holdDep[key] = true;
+        const par = PARALLEL[key];
+        if (par !== undefined && R[par]) holdDep[par] = true;
+        const list = crossings[key];
+        for (let j = 0; j < list.length; j++) if (list[j].s > along - 100) holdDep[list[j].other] = true;
       }
     }
-    if (bestFinal) {
-      blocked[bestFinal] = true;
-      // landing soon: the runways we will roll across must not launch anything across our path
-      if (bestDist < 4 * NM) {
-        const list = crossings[bestFinal];
-        for (let j = 0; j < list.length; j++) crossBlocked[list[j].other] = true;
+    if (final.key !== '') {
+      blocked[final.key] = true;
+      final.time = final.dist / (gs > 15 ? gs : 15);
+      if (final.dist < LAND_HOLD) holdDep[final.key] = true;
+      if (final.dist < CROSS_LAND) {
+        const list = crossings[final.key];
+        for (let j = 0; j < list.length; j++) holdDep[list[j].other] = true;
       }
     }
   }
 
+  // ------------------------------------------------------------------ per-slot decisions
+  /** Another departure or an arrival is using (or about to use) departure s's runway. */
+  function runwayBusy(s) {
+    for (let i = 0; i < slots.length; i++) {
+      const o = slots[i];
+      if (!o.active || o === s || o.retiring || o.runway !== s.runway) continue;
+      if (o.kind === 'arr') {
+        const am = o.arrTpl.marks;
+        const tA = am.threshold - o.local;
+        if (o.goAround >= 0) {
+          if (tA < ARR_WINDOW && tA > -40) return true; // going around low over the runway
+        } else if (tA < ARR_WINDOW && o.local < am.exit + 3) return true; // landing soon or rolling out
+      } else {
+        const om = o.tpl.marks;
+        if (o.local > om.holdShort + 0.5 && o.local < om.liftoff + 10) return true; // another departure on the runway
+      }
+    }
+    return false;
+  }
+
+  /** Traffic on a runway crossing departure s's runway would meet its take-off roll. */
+  function crossingBusy(s) {
+    const cr = crosses[s.runway];
+    for (let i = 0; i < slots.length; i++) {
+      const o = slots[i];
+      if (!o.active || o === s || o.retiring) continue;
+      if (o.kind === 'arr') {
+        if (o.goAround >= 0) continue;
+        const list = o.arrTpl.crossings;
+        for (let j = 0; j < list.length; j++) {
+          const c = list[j];
+          if (c.other === s.runway && o.local > c.tIn - CROSS_WINDOW && o.local < c.tOut + 5) return true; // a heavy rolls through
+        }
+      } else if (cr[o.runway]) {
+        const om = o.tpl.marks;
+        if (o.local >= om.liftoff + 15) continue;
+        if (!o.holding && o.local >= om.roll - 3.5) return true; // rolling, or about to
+        // waiting for the same gap (not for the player) and scheduled first: it goes first
+        if (o.holding && !o.holdP && o.local > om.holdShort && o.start < s.start) return true;
+      }
+    }
+    return false;
+  }
+
+  /** Must arrival s go around (at its next branch point)? */
+  function arrivalMustGoAround(s) {
+    const at = s.arrTpl;
+    const m = at.marks;
+    if (s.local >= m.goAround[GO_AROUND_AT.length - 1]) return false; // committed to land
+    const pl = player;
+    if (pl) {
+      const rw = R[s.runway];
+      if (pl.agl < GROUND_AGL) {
+        // the player on the ground in the part of the runway this arrival will use
+        const rx = pl.x - rw.x;
+        const rz = pl.z - rw.z;
+        const along = rx * rw.dx + rz * rw.dz;
+        const alat = Math.abs(-rx * rw.dz + rz * rw.dx);
+        const pr = pl.radius ?? 20;
+        if (alat < rw.width / 2 + ZONE_LAT + pr && along > rw.displaced - ZONE_BEFORE && along < at.zoneEnd + 20 + pr) return true;
+        // … or on a runway it rolls through
+        const list = at.crossings;
+        for (let j = 0; j < list.length; j++) if (occupied[list[j].other]) return true;
+      } else if (final.key === s.runway && m.exit - s.local > final.time - 15) {
+        return true; // the player lands on this runway before this arrival has turned off (+15 s)
+      }
+    }
+    // an AI departure on the runway (entering, lined up, or rolling and not airborne in time)
+    const tA = m.threshold - s.local;
+    for (let i = 0; i < slots.length; i++) {
+      const o = slots[i];
+      if (!o.active || o.retiring || o.kind === 'arr' || o.runway !== s.runway) continue;
+      const om = o.tpl.marks;
+      if (o.local <= om.holdShort + 0.5) continue; // still off the runway: it waits for us
+      if (o.local < om.roll) {
+        if (tA < 60) return true;
+      } else if (o.local < om.liftoff + 3 && tA < om.liftoff - o.local + 15) return true;
+    }
+    return false;
+  }
+
+  /** Refreshes slot s's decisions from the runway flags and the other traffic. */
+  function decideSlot(s) {
+    if (s.kind === 'arr') {
+      s.mustGA = s.retiring ? false : arrivalMustGoAround(s);
+      return;
+    }
+    if (s.retiring || s.local > s.tpl.marks.roll + 1e-6) {
+      // rolling (or leaving): committed — only the conflict guard can still intervene
+      s.holdEnter = false;
+      s.holdRoll = false;
+      s.holdP = false;
+      return;
+    }
+    const pHold = holdDep[s.runway];
+    const busy = runwayBusy(s);
+    s.holdP = pHold;
+    s.holdEnter = pHold || busy;
+    s.holdRoll = pHold || busy || crossingBusy(s);
+  }
+
+  function decide() {
+    for (let i = 0; i < slots.length; i++) if (slots[i].active) decideSlot(slots[i]);
+  }
+
+  // ------------------------------------------------------------------ conflict guard / purge
   function retire(s, why) {
     if (s.retiring) return;
     s.retiring = true;
@@ -529,14 +758,13 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   /** holdLimit() result (a float returned from a call that is not inlined would be boxed). */
   const lim = { t: 0.5 };
 
-  /** Template time at which slot s will stop if it is held (Infinity = never held) → lim.t. */
+  /** Template time at which slot s will stop if its current hold persists (Infinity = never) → lim.t. */
   function holdLimit(s) {
     lim.t = Infinity;
     if (s.kind === 'arr') return;
     const m = s.tpl.marks;
-    if (!(blocked[s.runway] || crossBlocked[s.runway])) return;
-    if (s.local <= m.holdShort + 1e-6) lim.t = m.holdShort;
-    else if (s.local < m.roll && !occupied[s.runway]) lim.t = m.roll - 0.5;
+    if (s.holdEnter && s.local <= m.holdShort + 1e-6) lim.t = m.holdShort;
+    else if (s.holdRoll && s.local <= m.roll + 1e-6) lim.t = m.roll - 0.5;
   }
 
   /**
@@ -548,8 +776,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const tpl = s.tpl;
     holdLimit(s);
     const stop = lim.t;
-    const rad = TRAFFIC_RADIUS[s.type] + (pl.radius ?? 20) + GUARD_MARGIN;
-    const r2 = rad * rad;
+    const base = TRAFFIC_RADIUS[s.type] + (pl.radius ?? 20);
+    const r2 = (base + GUARD_MARGIN) * (base + GUARD_MARGIN);
+    const r2Still = (base + HOLD_MARGIN) * (base + HOLD_MARGIN);
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     let ux = 0;
     let uz = 0;
@@ -578,7 +807,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       const dx = probe.x - px;
       const dy = probe.y + 3 - py;
       const dz = probe.z - pz;
-      if (dx * dx + dy * dy + dz * dz < r2) return true;
+      // a standing AI (held, or waiting in its template) needs no margin for its own path
+      if (dx * dx + dy * dy + dz * dz < (lt >= stop || probe.speed < 0.5 ? r2Still : r2)) return true;
       if (strip && probe.y - probe.gy < 60) {
         for (let i = 0; i < KEYS.length; i++) {
           if (!occupied[KEYS[i]]) continue;
@@ -637,65 +867,65 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     return n;
   }
 
-  /** Is a runway the player OCCUPIES still ahead of rolling departure s (crossing not yet passed)? */
-  function crossingAhead(s) {
-    const rw = R[s.runway];
-    probe.t = s.local;
-    sampleTemplateAt(s.tpl, probe);
-    if (probe.y - probe.gy > 150) return false;
-    const along = (probe.x - rw.x) * rw.dx + (probe.z - rw.z) * rw.dz;
-    const list = crossings[s.runway];
-    for (let j = 0; j < list.length; j++) if (occupied[list[j].other] && along < list[j].s + 80) return true;
-    return false;
-  }
-
   /** Fraction of the scheduled movements actually flown (0..1, e.g. activityAt(hour)). */
   function setActivity(a) {
     keep = Math.min(1, Math.max(0.12, (a - 0.05) * 1.4));
   }
 
-  /** Advances the controller to clock.T. Call setPlayer() before. Allocation-free. */
+  // ------------------------------------------------------------------ per frame
+  /** Advances the controller to clock.T. Call setPlayer() before (every ~0.25 s). Allocation-free. */
   function step() {
     if (!initialized) init();
     const T = clock.T;
     warmStep();
     if (T >= due.t) spawnDue();
+    if (decideNow || T >= decideAt.t || T < decideAt.t - 1) {
+      decideNow = false;
+      decideAt.t = T + 0.25;
+      decide();
+    }
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active) continue;
       let local = T - s.start - s.delay;
       if (s.kind !== 'arr') {
         const m = s.tpl.marks;
-        const held = (blocked[s.runway] || crossBlocked[s.runway]) && !s.retiring;
         let holding = false;
-        if (held) {
-          if (s.prevLocal <= m.holdShort + 1e-6 && local > m.holdShort) {
-            // reached the hold-short line: wait there, off the runway
+        if (!s.retiring) {
+          if (s.holdEnter && s.prevLocal <= m.holdShort + 1e-6 && local > m.holdShort) {
+            // at the hold-short line: wait there, off the runway
             s.delay = T - s.start - m.holdShort;
             local = m.holdShort;
             holding = true;
-          } else if (local > m.holdShort && local < m.roll) {
-            if (occupied[s.runway]) retire(s, 'retired'); // entering/lined up on the player's runway
-            else if (local > m.roll - 0.5) {
-              // lined up: wait for the crossing runway to clear
-              s.delay = T - s.start - (m.roll - 0.5);
-              local = m.roll - 0.5;
-              holding = true;
-            }
-          } else if (local >= m.roll && local < m.liftoff + 25 && crossingAhead(s)) {
-            retire(s, 'retired'); // already rolling toward the runway the player just entered
+          } else if (s.holdRoll && local > m.roll - 0.5 && s.prevLocal <= m.roll + 1e-6) {
+            // lined up (standing still until the roll): line up and wait
+            s.delay = T - s.start - (m.roll - 0.5);
+            local = m.roll - 0.5;
+            holding = true;
           }
         }
         if (holding && !s.holding) stats.holds++;
         s.holding = holding;
-      } else if (s.goAround < 0 && blocked[s.runway] && !s.retiring) {
+      } else if (!s.retiring) {
         const ga = s.arrTpl.marks.goAround;
-        const which = local < ga[0] - 0.5 ? 0 : local < ga[1] - 0.5 ? 1 : -1;
-        if (which >= 0) {
-          s.goAround = which;
-          s.tpl = goAroundTpl(s.runway, s.type, s.side, which);
-          stats.goArounds++;
-        } else if (occupied[s.runway] && local < s.arrTpl.marks.exit) retire(s, 'retired'); // too late: landing onto the player
+        if (s.mustGA) {
+          if (s.goAround < 0) {
+            // go around at the next branch point still ahead (the go-around template is identical up to it)
+            let which = -1;
+            for (let g = 0; g < ga.length && which < 0; g++) if (local < ga[g] - 0.5) which = g;
+            if (which >= 0) {
+              s.goAround = which;
+              s.tpl = goAroundTpl(s.runway, s.type, s.side, which);
+              stats.goArounds++;
+            }
+          }
+        } else if (s.goAround >= 0 && local < ga[s.goAround] - 0.5) {
+          // the runway is clear again before the branch point: continue the approach
+          s.goAround = -1;
+          s.tpl = s.arrTpl;
+          stats.goArounds--;
+          stats.goAroundsCancelled++;
+        }
       }
       s.prevLocal = local;
       s.local = local;
@@ -753,9 +983,10 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     clock,
     occupied,
     blocked,
-    crossBlocked,
-    /** @deprecated alias of crossBlocked */
-    blockedDep: crossBlocked,
+    holdDep,
+    /** @deprecated alias of holdDep */
+    crossBlocked: holdDep,
+    final,
     crossings,
     stats,
     runways: R,
@@ -777,6 +1008,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     arrivalTpl,
     departureTpl,
     goAroundTpl,
+    exitFor,
     streamIndex,
     exitInfo,
     get warmed() {

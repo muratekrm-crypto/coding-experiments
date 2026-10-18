@@ -1,13 +1,17 @@
-// Player protection on the SFO runways (QA: AI traffic collided with / overlapped the player).
-// Uses the airport agent's real RUNWAYS (via getAmbientRunways) and the production seed, and
-// drives the controller exactly like index.js (tools/runwaySim.mjs).
+// Player protection on the SFO runways (QA: AI traffic collided with / overlapped the player, then
+// faded out near the player without any conflict). Uses the airport agent's real RUNWAYS (via
+// getAmbientRunways), its pavement sampler, and the production seed; drives the controller exactly
+// like index.js (tools/runwaySim.mjs).
 import { describe, it, expect } from 'vitest';
+import { AIRPORT_DATA } from '../world/airports/airfield.js';
+import { RUNWAYS } from '../world/airports/runways.js';
+import { createAirportSurface } from '../world/airports/surfaces.js';
 import { getAmbientRunways } from './airfield.js';
 import { createAirTraffic } from './airTraffic.js';
-import { FLAG, STRIDE, F } from './flightpaths.js';
+import { FLAG, STRIDE, F, PERF } from './flightpaths.js';
 import { SEED } from './index.js';
 import { mulberry32 } from './rng.js';
-import { simulateTakeoff, simulateRespawn, simulateAiPairs } from './tools/runwaySim.mjs';
+import { simulateTakeoff, simulateRespawn, simulateAiPairs, runScenario, scenarioPath, SCENARIOS } from './tools/runwaySim.mjs';
 
 const R = getAmbientRunways(null);
 const mk = () => createAirTraffic({ runways: R, seed: SEED });
@@ -15,46 +19,126 @@ const mk = () => createAirTraffic({ runways: R, seed: SEED });
  * machine make Vitest's worker RPC time out: "Timeout calling onTaskUpdate"). */
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 
-describe('runway protection', () => {
-  it('arrival rollouts and exits stay off every other runway (hold short of 01L/01R)', () => {
+/** Is (x, z) inside runway `rw`'s strip (+ `margin` m beyond its half width and ends)? */
+function inStrip(rw, x, z, margin) {
+  const rx = x - rw.x;
+  const rz = z - rw.z;
+  const along = rx * rw.dx + rz * rw.dz;
+  const lat = -rx * rw.dz + rz * rw.dx;
+  return along > -margin && along < rw.length + margin && Math.abs(lat) < rw.width / 2 + margin;
+}
+
+describe('runway use', () => {
+  it('airliners and regionals turn off before 01R; heavies roll through 01R/01L to the next connector', () => {
     const tr = mk();
     for (const rwKey of ['SFO-28R', 'SFO-28L']) {
+      const parallel = rwKey === 'SFO-28R' ? 'SFO-28L' : 'SFO-28R';
       for (const type of ['airliner', 'heavy', 'regional']) {
         for (const side of [1, -1]) {
           const tpl = tr.arrivalTpl(rwKey, type, side);
           let ground = 0;
+          const crossed = new Set();
           for (let i = 0; i < tpl.count; i++) {
             const o = i * STRIDE;
             if (!(tpl.data[o + F.FLAGS] & FLAG.GROUND)) continue;
             ground++;
-            for (const other of ['SFO-01R', 'SFO-01L', rwKey === 'SFO-28R' ? 'SFO-28L' : 'SFO-28R']) {
-              const rw = R[other];
-              const rx = tpl.data[o + F.X] - rw.x;
-              const rz = tpl.data[o + F.Z] - rw.z;
-              const along = rx * rw.dx + rz * rw.dz;
-              const lat = -rx * rw.dz + rz * rw.dx;
-              // the strip of the other runway (+ a heavy's half span) is never entered
-              const inside = along > -60 && along < rw.length + 60 && Math.abs(lat) < rw.width / 2 + 34;
-              expect(inside, `${rwKey} ${type} ${side} sample ${i} on ${other}`).toBe(false);
-            }
+            const x = tpl.data[o + F.X];
+            const z = tpl.data[o + F.Z];
+            // never onto the parallel runway (+ a heavy's half span)
+            expect(inStrip(R[parallel], x, z, 34), `${rwKey} ${type} ${side} sample ${i} on ${parallel}`).toBe(false);
+            for (const other of ['SFO-01R', 'SFO-01L']) if (inStrip(R[other], x, z, 34)) crossed.add(other);
           }
           expect(ground).toBeGreaterThan(40);
+          if (type === 'heavy') {
+            expect([...crossed].sort(), `${rwKey} heavy`).toEqual(['SFO-01L', 'SFO-01R']);
+            expect(tpl.crossings.map((c) => c.other).sort()).toEqual(['SFO-01L', 'SFO-01R']);
+          } else {
+            expect([...crossed], `${rwKey} ${type} ${side} crosses`).toEqual([]);
+            expect(tpl.crossings).toEqual([]);
+          }
         }
       }
     }
   });
 
+  it('every landing brakes like a normal one (≤ 3 m/s², ~0.3 g) and touches down 300–420 m past the threshold', () => {
+    const tr = mk();
+    for (const rwKey of ['SFO-28R', 'SFO-28L', 'OAK-30']) {
+      const rw = R[rwKey];
+      for (const type of rwKey.startsWith('OAK') ? ['airliner', 'regional'] : ['airliner', 'heavy', 'regional']) {
+        const tpl = tr.arrivalTpl(rwKey, type, 1);
+        expect(tpl.marks.maxDecel, `${rwKey} ${type}`).toBeLessThanOrEqual(PERF[type].maxBrake + 0.05);
+        let td = null;
+        let peak = 0;
+        for (let i = 1; i < tpl.count; i++) {
+          const o = i * STRIDE;
+          if (!(tpl.data[o + F.FLAGS] & FLAG.GROUND)) continue;
+          td ??= (tpl.data[o + F.X] - rw.x) * rw.dx + (tpl.data[o + F.Z] - rw.z) * rw.dz - rw.displaced;
+          peak = Math.max(peak, (tpl.data[o - STRIDE + F.SPEED] - tpl.data[o + F.SPEED]) / 0.5);
+        }
+        expect(peak, `${rwKey} ${type} sampled deceleration`).toBeLessThanOrEqual(3.05);
+        expect(td, `${rwKey} ${type} touchdown`).toBeGreaterThan(300);
+        expect(td, `${rwKey} ${type} touchdown`).toBeLessThan(420);
+      }
+    }
+  });
+
+  it('every AI ground movement at SFO stays on the real pavement (airport pavement sampler)', () => {
+    const surf = createAirportSurface(AIRPORT_DATA.SFO, RUNWAYS.filter((r) => r.airport === 'SFO'));
+    const tr = mk();
+    const tpls = [];
+    for (const rw of ['SFO-28R', 'SFO-28L']) for (const type of ['airliner', 'heavy', 'regional']) for (const side of [1, -1]) tpls.push([`arr ${rw} ${type} ${side}`, tr.arrivalTpl(rw, type, side)]);
+    for (const rw of ['SFO-01R', 'SFO-01L']) for (const type of ['airliner', 'regional']) for (const turn of [55, -60]) tpls.push([`dep ${rw} ${type} ${turn}`, tr.departureTpl(rw, type, turn)]);
+    for (const rw of ['SFO-28R', 'SFO-28L']) for (const type of ['airliner', 'heavy']) tpls.push([`dep ${rw} ${type}`, tr.departureTpl(rw, type, -50)]);
+    for (const [name, tpl] of tpls) {
+      let n = 0;
+      let on = 0;
+      for (let i = 0; i < tpl.count; i++) {
+        const o = i * STRIDE;
+        if (!(tpl.data[o + F.FLAGS] & FLAG.GROUND)) continue;
+        n++;
+        if (surf.sample(tpl.data[o + F.X], tpl.data[o + F.Z])) on++;
+      }
+      expect(on / n, `${name}: ${n - on} of ${n} ground samples off the pavement`).toBeGreaterThan(0.98);
+    }
+  });
+});
+
+describe('runway protection', () => {
   it('a player taking off from 28R, 28L, 01R or 01L never touches AI traffic', async () => {
     const rnd = mulberry32(4242);
     for (const key of ['SFO-28R', 'SFO-28L', 'SFO-01R', 'SFO-01L']) {
       for (let i = 0; i < 24; i++) {
         const T0 = 3600 + rnd() * 14400;
         const wait = rnd() * 60; // sits on the runway first (crossing departures must hold even then)
-        const r = simulateTakeoff(mk(), key, T0, wait);
+        const r = simulateTakeoff(mk(), key, T0, wait, { type: i % 3 === 2 ? 'c172' : 'b737' });
         expect(r.hits, `${key} T0=${T0.toFixed(0)} wait=${wait.toFixed(0)}: ${JSON.stringify(r.hits[0])}`).toEqual([]);
         await breathe();
       }
     }
+  }, 240000);
+
+  it('no AI fades out near the player unless its own path would really conflict (take-offs 01L/01R, landings 28L/28R)', async () => {
+    // QA: AIs in no conflict faded out in plain view (a 28L arrival flaring 1.2 km away while the
+    // player rolled on 01R, departures lined up on 01R/01L while the player landed on 28L…). A
+    // visible AI (alpha > 0.9) within 1.5 km may only be retired when its UNMODIFIED path would come
+    // within 2× the guard radius of the player's real future path within 20 s.
+    const rnd = mulberry32(2026);
+    const names = ['737 take-off 01R', '737 take-off 01L', 'C172 take-off 01L', 'C172 take-off 01R', '737 landing 28L', 'C172 landing 28R'];
+    let flights = 0;
+    for (const sc of SCENARIOS.filter((s) => names.includes(s.name))) {
+      for (let i = 0; i < 10; i++) {
+        const T0 = 3600 + rnd() * 14400;
+        const wait = rnd() * 60;
+        const r = runScenario(mk(), scenarioPath(R, sc, wait), T0);
+        const bad = r.vanishings.filter((v) => !v.justified);
+        expect(bad, `${sc.name} T0=${T0.toFixed(0)} wait=${wait.toFixed(0)}: ${JSON.stringify(bad[0])}`).toEqual([]);
+        expect(r.hits, `${sc.name} T0=${T0.toFixed(0)}: contact ${JSON.stringify(r.hits[0])}`).toEqual([]);
+        flights++;
+        await breathe();
+      }
+    }
+    expect(flights).toBe(60);
   }, 240000);
 
   it('a respawn lined up on a runway clears it: nothing within 45 m of the spawn point', async () => {

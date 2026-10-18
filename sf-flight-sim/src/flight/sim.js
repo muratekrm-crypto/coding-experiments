@@ -48,38 +48,6 @@ import('../world/airports/runways.js')
   })
   .catch(() => {});
 
-/**
- * Is a position `pos` {x, z} moving with the ground velocity `vel` {x, z} on final to one of
- * `runways` (RUNWAYS-shaped: threshold, dir, ldaM, widthM): inside a funnel around the extended
- * centreline (half the width + 20 m, widening 12 % of the distance before the threshold, up to
- * 3 km out) or over the runway itself, tracking within ≈ 25° of its direction? Called a few times a
- * second, allocation-free (objects in, boolean out: no boxed numbers).
- */
-export function onFinal(runways, pos, vel) {
-  if (!runways) return false;
-  const vx = vel.x;
-  const vz = vel.z;
-  const gs = Math.sqrt(vx * vx + vz * vz);
-  if (!(gs > 5)) return false;
-  for (let i = 0; i < runways.length; i++) {
-    const rw = runways[i];
-    const t = rw.threshold;
-    const d = rw.dir;
-    if (!t || !d) continue;
-    const dx = pos.x - t.x;
-    const dz = pos.z - t.z;
-    const along = dx * d.x + dz * d.z;
-    const lda = rw.ldaM ?? rw.lengthM ?? 0;
-    if (along < -3000 || along > lda) continue;
-    const cross = dx * -d.z + dz * d.x;
-    const half = (rw.widthM ?? 45) * 0.5 + 20 + (along < 0 ? -along * 0.12 : 0);
-    if (cross > half || cross < -half) continue;
-    if ((vx * d.x + vz * d.z) / gs < 0.9) continue;
-    return true;
-  }
-  return false;
-}
-
 const NO_CONTROLS = Object.freeze({});
 
 const FLAT_WORLD = {
@@ -296,6 +264,31 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     holdLine.z = rw.threshold.z;
     return holdLine;
   };
+
+  // Runway ends for the flare law's approach band, packed per end as (threshold x, z, direction
+  // x, z, landing distance, half width + 20 m) and rebuilt when the list changes (the airports
+  // module loads lazily; a world may bring its own `runways`). The check itself runs inside
+  // substep(): a rarely called helper would stay unoptimised and box every number it computes.
+  let apprList = null;
+  let apprData = new Float64Array(0);
+  let apprN = 0;
+  function packRunways(list) {
+    apprList = list;
+    apprN = 0;
+    if (!list || !list.length) return;
+    apprData = new Float64Array(list.length * 6);
+    for (const rw of list) {
+      if (!rw || !rw.threshold || !rw.dir) continue;
+      const o = apprN * 6;
+      apprData[o] = rw.threshold.x;
+      apprData[o + 1] = rw.threshold.z;
+      apprData[o + 2] = rw.dir.x;
+      apprData[o + 3] = rw.dir.z;
+      apprData[o + 4] = rw.ldaM ?? rw.lengthM ?? 0;
+      apprData[o + 5] = (rw.widthM ?? 45) * 0.5 + 20;
+      apprN++;
+    }
+  }
 
   const emit = (type, payload) => {
     if (!sim.silent) bus?.emit?.(type, payload);
@@ -555,12 +548,32 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.flapK = sim.flapAngle >= firstFlap ? 1 : sim.flapAngle / firstFlap;
     // tail height above the ground (tail-strike protection); far away when the contacts are idle
     io.tailAGL = gear.tailPoint && sim.near ? gear.tailPoint.agl : 1e3;
-    // on final to a runway end (the flare law's approach band), looked up 8 times a second; and
-    // the level-flight acceleration of the previous step (its energy measure)
+    // on final to a runway end (the flare law's approach band), checked 8 times a second: inside
+    // a funnel around an extended centreline (half the width + 20 m, widening by 12 % of the
+    // distance before the threshold, up to 3 km out) or over the runway, tracking within ≈ 25° of
+    // it; and the level-flight acceleration of the previous step (the law's energy measure)
     sim.apprStep--;
     if (sim.apprStep <= 0) {
       sim.apprStep = 30;
-      sim.approach = onFinal(world.runways ?? runwaysModule, pos, vel);
+      const list = world.runways ?? runwaysModule;
+      if (list !== apprList) packRunways(list);
+      let fin = false;
+      const gvx = vel.x;
+      const gvz = vel.z;
+      const gsq = gvx * gvx + gvz * gvz;
+      const gsI = gsq > 25 ? 1 / Math.sqrt(gsq) : 0;
+      for (let i = 0; i < apprN; i++) {
+        const o = i * 6;
+        const dx = pos.x - apprData[o];
+        const dz = pos.z - apprData[o + 1];
+        const ux = apprData[o + 2];
+        const uz = apprData[o + 3];
+        const along = dx * ux + dz * uz;
+        const cross = dz * ux - dx * uz;
+        const half = apprData[o + 5] + (along < 0 ? -along * 0.12 : 0);
+        fin = fin || (along > -3000 && along < apprData[o + 4] && cross < half && cross > -half && (gvx * ux + gvz * uz) * gsI > 0.9);
+      }
+      sim.approach = fin;
     }
     io.approach = sim.approach;
     io.accAir = sim.accAir;

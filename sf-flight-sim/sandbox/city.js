@@ -1,7 +1,9 @@
 // City sandbox: real env/terrain/airports systems when available (stand-ins otherwise) + the city.
 //   /sandbox/city.html?preset=downtown&manual=1          presets: downtown, downtown-night, ggpark,
-//   street, overview-night, sfo, mission, golden-gate, piers, piers-low, sfo-low …   extra: &mock=1 (synthetic data), &time=21,
-//   &quality=low|medium|high, &landmarks=1, &env=0, &terrain=0, &airports=0, &trees=0, &cam=x,y,z&look=x,y,z
+//   street, overview-night, sfo, mission, golden-gate, piers, piers-low, sfo-low, i280, i280-night,
+//   mission-creek, lefty-odoul, islais-creek, bb-approach, stack, stack-night …   extra: &mock=1 (synthetic data), &time=21,
+//   &quality=low|medium|high, &landmarks=1, &env=0, &terrain=0, &airports=0, &trees=0, &cam=x,y,z&look=x,y,z,
+//   &roadDecks=elevated (raise viaduct decks by the data's z-order level)
 //
 // When the terrain system is not ready (placeholder) the sandbox decodes the REAL terrain.bin with
 // the terrain agent's public loadTerrainData() and drapes the Sentinel imagery on simple grid meshes,
@@ -35,6 +37,20 @@ const PRESETS = {
   'piers-low': { cam: [37.8000, -122.3925, 18], look: [37.8040, -122.3995, 8], time: 15 },
   // SFO runway clearance (no trees along the runways)
   'sfo-low': { cam: [37.6040, -122.3700, 160], look: [37.6150, -122.3830, 0], time: 14 },
+  // I-280 viaducts over Mission Creek / the Mission Bay channel (QA view: creek bridges drawn + lit)
+  i280: { cam: [37.7605, -122.39049, 300], look: [37.7745, -122.39718, 0], time: 11 },
+  'i280-night': { cam: [37.7605, -122.39049, 300], look: [37.7745, -122.39718, 0], time: 21.5 },
+  // I-280 over the head of Mission Creek, low (the deck crosses the water)
+  'mission-creek': { cam: [37.7688, -122.3952, 38], look: [37.77074, -122.39792, 4], time: 15 },
+  // 3rd St (Lefty O'Doul) bridge over Mission Creek, low
+  'lefty-odoul': { cam: [37.7750, -122.3884, 28], look: [37.77668, -122.39031, 3], time: 15 },
+  // I-280 + 3rd St over Islais Creek
+  'islais-creek': { cam: [37.7435, -122.3860, 120], look: [37.7480, -122.3910, 0], time: 15 },
+  // Bay Bridge west approach over Rincon Hill (use &landmarks=1: no map road under the model)
+  'bb-approach': { cam: [37.7800, -122.4010, 170], look: [37.7860, -122.3920, 25], time: 15 },
+  // Potrero Power Plant smokestack (solid masonry, no windows) — day / night
+  stack: { cam: [37.7530, -122.3880, 110], look: [37.75602, -122.38186, 55], time: 15 },
+  'stack-night': { cam: [37.7530, -122.3880, 110], look: [37.75602, -122.38186, 55], time: 21.5 },
 };
 const presetName = params.get('preset') ?? 'downtown';
 const preset = PRESETS[presetName] ?? PRESETS.downtown;
@@ -221,6 +237,16 @@ async function main() {
   cam.updateMatrixWorld();
 
   log('streaming…');
+  // test hook: update every system (no rendering) until the city and the landmarks are built
+  window.__systems = systems;
+  window.__settleAll = async (max = 3000) => {
+    for (let i = 0; i < max; i++) {
+      for (const s of systems) s?.update?.(1 / 60, ctx);
+      if (ctx.city.ready && (!ctx.landmarks || ctx.landmarks.ready)) return i;
+      if ((i & 7) === 7) await new Promise((r) => setTimeout(r, 2));
+    }
+    return -1;
+  };
   const ts = performance.now();
   const frames = await ctx.city.settle(4000);
   const settleMs = Math.round(performance.now() - ts);

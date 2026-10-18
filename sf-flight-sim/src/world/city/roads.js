@@ -9,7 +9,7 @@
 // landmark bridge's modelled deck are not drawn (setCoverage, ./coverage.js).
 import * as THREE from 'three';
 import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, SIDEWALK_WIDTH, ROAD_LIFT, isMajorRoad, tileKey } from './config.js';
-import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK, bridgeProfile, profileY } from './roadGeometry.js';
+import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK, bridgeProfileSteps, profileY } from './roadGeometry.js';
 import { isDrawnRoad } from './data.js';
 import { createLightPoints } from './lights.js';
 import { distToRect } from './buildings.js';
@@ -173,23 +173,43 @@ export class RoadSystem {
     return { levelStart: at(R.start[id]), levelEnd: at(R.start[id + 1] - 1) };
   }
 
+  /** Does polyline `id` follow a deck profile (bridges; roads above ground when decks are elevated)? */
+  _hasProfile(id) {
+    const R = this.R;
+    return !!((R.flags ? R.flags[id] : 0) & RF.BRIDGE) || (this.elevate && (R.level ? R.level[id] : 0) > 0);
+  }
+
+  /** Resumable profile computation (generator; returns the profile, caches it). */
+  *_profileSteps(id) {
+    const R = this.R;
+    const level = R.level ? R.level[id] : 0;
+    const o = this.elevate && level > 0 ? { elevate: true, level, ...this._endLevels(id) } : undefined;
+    const p = yield* bridgeProfileSteps(R.xz, R.start[id], R.start[id + 1], R.cls[id], this.heightAt, this.maskAt, o);
+    this._profiles.set(id, p);
+    return p;
+  }
+
+  /** Time-sliced builders: computes polyline `id`'s profile if needed, yielding past the deadline. */
+  *_ensureProfile(id) {
+    if (!this._hasProfile(id) || this._profiles.has(id)) return;
+    const job = this._profileSteps(id);
+    for (;;) {
+      if (job.next().done) return;
+      if (performance.now() > this._deadline) yield;
+    }
+  }
+
   /**
    * Deck profile of polyline `id` (bridges; also roads above ground level when decks are elevated),
    * or null for roads draped on the terrain. Cached.
    */
   profile(id) {
-    const R = this.R;
-    const level = R.level ? R.level[id] : 0;
-    const flags = R.flags ? R.flags[id] : 0;
-    const lifted = this.elevate && level > 0;
-    if (!(flags & RF.BRIDGE) && !lifted) return null;
-    let p = this._profiles.get(id);
-    if (!p) {
-      const o = lifted ? { elevate: true, level, ...this._endLevels(id) } : undefined;
-      p = bridgeProfile(R.xz, R.start[id], R.start[id + 1], R.cls[id], this.heightAt, this.maskAt, o);
-      this._profiles.set(id, p);
+    if (!this._hasProfile(id)) return null;
+    if (!this._profiles.has(id)) {
+      const job = this._profileSteps(id);
+      while (!job.next().done);
     }
-    return p;
+    return this._profiles.get(id);
   }
 
   /** Drawn road surface height of polyline `id` at arc length `s` (m) from its first vertex. */
@@ -300,6 +320,7 @@ export class RoadSystem {
     const buf = (this._buf ??= new RibbonBuffer(1 << 15)); // reused: no regrowth garbage per tile
     buf.reset();
     for (const p of t.pieces) {
+      yield* this._ensureProfile(p.id);
       const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt, { profile: this.profile(p.id), s0: p.s0, covered: this.covered, structural: p.structural });
       const sw = p.flags & RF.SIDEWALK ? SIDEWALK_WIDTH[p.cls] : 0;
       let along = 0;
@@ -345,6 +366,7 @@ export class RoadSystem {
     const mask = this.maskAt;
     let k = 0;
     for (const p of t.pieces) {
+      yield* this._ensureProfile(p.id);
       placeLights(p.pts, p.cls, p.width, p.flags, this.heightAt, mask, rand, out, rand(), { profile: this.profile(p.id), s0: p.s0, covered: this.covered, structural: p.structural });
       if ((++k & 3) === 0 && performance.now() > this._deadline) yield;
     }

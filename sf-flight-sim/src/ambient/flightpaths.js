@@ -24,12 +24,28 @@ const G = 9.81;
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
 
-/** Performance numbers per AI aircraft type (speeds in m/s). */
+/**
+ * Performance numbers per AI aircraft type (speeds in m/s). tdDist: touchdown distance past the
+ * landing threshold (aiming point 300 m in, plus the flare); maxBrake: rollout deceleration cap (m/s²,
+ * ~0.3 g: normal autobrake + reversers — a rollout that would need more takes a later exit).
+ */
 export const PERF = Object.freeze({
-  airliner: { vEntry: 200 * KT, vMid: 170 * KT, vApp: 140 * KT, vTd: 134 * KT, vR: 145 * KT, vLof: 152 * KT, accel: 2.1, climbDeg: 8.5, aoaLand: 4.5, aoaClean: 2.5, tdDist: 400, liftPitch: 9, cruiseAlt: 3600, gearH: 0 },
-  heavy: { vEntry: 210 * KT, vMid: 180 * KT, vApp: 148 * KT, vTd: 142 * KT, vR: 155 * KT, vLof: 162 * KT, accel: 1.7, climbDeg: 7, aoaLand: 4, aoaClean: 2.5, tdDist: 420, liftPitch: 8.5, cruiseAlt: 3600, gearH: 0 },
-  regional: { vEntry: 190 * KT, vMid: 160 * KT, vApp: 132 * KT, vTd: 126 * KT, vR: 135 * KT, vLof: 142 * KT, accel: 2.3, climbDeg: 9, aoaLand: 4.5, aoaClean: 2.5, tdDist: 360, liftPitch: 9.5, cruiseAlt: 3300, gearH: 0 },
+  airliner: { vEntry: 200 * KT, vMid: 170 * KT, vApp: 135 * KT, vTd: 128 * KT, vR: 145 * KT, vLof: 152 * KT, accel: 2.1, climbDeg: 8.5, aoaLand: 4.5, aoaClean: 2.5, tdDist: 350, maxBrake: 3, liftPitch: 9, cruiseAlt: 3600, gearH: 0 },
+  heavy: { vEntry: 210 * KT, vMid: 180 * KT, vApp: 146 * KT, vTd: 140 * KT, vR: 155 * KT, vLof: 162 * KT, accel: 1.7, climbDeg: 7, aoaLand: 4, aoaClean: 2.5, tdDist: 380, maxBrake: 3, liftPitch: 8.5, cruiseAlt: 3600, gearH: 0 },
+  regional: { vEntry: 190 * KT, vMid: 160 * KT, vApp: 132 * KT, vTd: 126 * KT, vR: 135 * KT, vLof: 142 * KT, accel: 2.3, climbDeg: 9, aoaLand: 4.5, aoaClean: 2.5, tdDist: 330, maxBrake: 3, liftPitch: 9.5, cruiseAlt: 3300, gearH: 0 },
 });
+
+/** Go-around branch points of an arrival: distance before the landing threshold (m). The last one is a balked landing. */
+export const GO_AROUND_AT = Object.freeze([2 * NM, 0.35 * NM, 150]);
+
+/**
+ * Rollout deceleration (m/s²) an arrival needs to slow from touchdown to `vExit` at a turn-off
+ * `exitAt` m past the landing threshold (braking builds up over ~1 s after touchdown).
+ */
+export function rolloutBrake(perf, exitAt, vExit) {
+  const room = Math.max(150, exitAt - perf.tdDist - perf.vTd * 1.0);
+  return (perf.vTd * perf.vTd - vExit * vExit) / (2 * room);
+}
 
 // ---------------------------------------------------------------------------------------------
 // Lateral path: polyline built from straights and constant-radius arcs.
@@ -152,7 +168,8 @@ function makeTemplate(kind, rows, marks, loop = false) {
   const count = rows.length / STRIDE;
   // every template kind has the same fields in the same order: one hidden class, so the per-frame
   // sampler's loads stay monomorphic (polymorphic / megamorphic loads box float fields)
-  return { kind, data: Float32Array.from(rows), count, duration: (count - 1) * DT, loop, marks, runway: '', sThr: 0.5, sLine: 0.5, length: 0.5 };
+  // zoneEnd / crossings: arrivals only (filled by the traffic controller: where on the runway it rolls)
+  return { kind, data: Float32Array.from(rows), count, duration: (count - 1) * DT, loop, marks, runway: '', sThr: 0.5, sLine: 0.5, length: 0.5, zoneEnd: 0.5, crossings: null };
 }
 
 function wrap180(a) {
@@ -296,10 +313,10 @@ export function buildArrival(rw, perf, opt = {}) {
   const sTd = sThr + perf.tdDist;
   const sExit = sThr + exitAt;
   const sTurnEnd = sExit + exitRadius * exitTurn * D2R;
-  // braking: the deceleration this rollout needs to reach the exit at vExit (+10 % for the lag),
-  // between normal autobrake (1.6 m/s²) and max autobrake + reversers (3.6 m/s²)
-  const need = (perf.vTd * perf.vTd - vExit * vExit) / (2 * Math.max(200, exitAt - perf.tdDist - 40));
-  const brake = Math.min(3.6, Math.max(1.6, need * 1.1));
+  // braking: what this rollout needs to make the exit at vExit (+5 %), between gentle autobrake
+  // (1.4 m/s²) and perf.maxBrake (~0.3 g); it builds up over 1 s after touchdown and then follows a
+  // constant-deceleration curve (overshooting it by at most 10 %)
+  const brake = Math.min(perf.maxBrake ?? 3, Math.max(1.4, rolloutBrake(perf, exitAt, vExit) * 1.05));
   const speedTable = [
     [99e3, perf.vEntry],
     [joinDist - 1.5 * NM, perf.vEntry],
@@ -324,22 +341,31 @@ export function buildArrival(rw, perf, opt = {}) {
   let gear = 0;
   let flaps = 0.15;
   let tdTime = -1;
+  let tGround = -1; // integration time of the touchdown (braking build-up)
   let pitchAtTd = 0;
   let nextSample = 0;
-  const marks = { threshold: 0, touchdown: 0, exit: 0, goAround: [0, 0], brake };
+  const marks = { threshold: 0, touchdown: 0, exit: 0, goAround: [0, 0, 0], brake, maxDecel: 0 };
   const h = 0.05;
   let prevH = arrivalHeight(sThr, hOpt);
   for (let guard = 0; guard < 400000; guard++) {
     const d = sThr - s;
     const onGround = s >= sTd;
-    let vt;
-    if (!onGround) vt = lerpTable(speedTable, d);
-    else if (s < sTurnEnd) vt = vExit;
-    else vt = Math.min(vExit, 7);
-    const dec = onGround ? brake * 1.25 : 0.55;
-    // brake along a constant-deceleration curve so the exit is taken at vExit
-    if (onGround && s < sExit) vt = Math.min(Math.sqrt(vExit * vExit + 2 * brake * (sExit - s)), v);
-    const a = Math.max(-dec, Math.min(0.8, (vt - v) / 1.5));
+    if (onGround && tGround < 0) tGround = t;
+    let a;
+    if (!onGround) a = Math.max(-0.55, Math.min(0.8, (lerpTable(speedTable, d) - v) / 1.5));
+    else if (s < sExit && v > vExit) {
+      // rollout: braking ramps in over 1 s, then tracks the curve that reaches vExit at the exit
+      const ramp = Math.min(1, (t - tGround) / 1.0);
+      const vc = Math.sqrt(vExit * vExit + 2 * brake * Math.max(0, sExit - s));
+      let dcl = brake * ramp;
+      if (v > vc) dcl = Math.min(brake * 1.1, dcl + (v - vc) * 0.4);
+      else dcl *= Math.max(0, Math.min(1, 1 - (vc - v) / 4));
+      a = -dcl;
+    } else {
+      const vt = s < sTurnEnd ? vExit : Math.min(vExit, 7);
+      a = Math.max(-1.5, Math.min(0.8, (vt - v) / 1.5));
+    }
+    if (onGround && -a > marks.maxDecel) marks.maxDecel = -a;
     if (t >= nextSample - 1e-9) {
       cur.at(s, pt);
       const hh = onGround ? 0 : arrivalHeight(d, hOpt);
@@ -370,8 +396,7 @@ export function buildArrival(rw, perf, opt = {}) {
       if (onGround) phase = P.rollout;
       if (s > sExit) phase = P.taxi;
       if (marks.threshold === 0 && d <= 0) marks.threshold = t;
-      if (marks.goAround[0] === 0 && d <= 2 * NM) marks.goAround[0] = t;
-      if (marks.goAround[1] === 0 && d <= 0.35 * NM) marks.goAround[1] = t;
+      for (let g = 0; g < GO_AROUND_AT.length; g++) if (marks.goAround[g] === 0 && d <= GO_AROUND_AT[g]) marks.goAround[g] = t;
       if (marks.exit === 0 && s >= sExit) marks.exit = t;
       rows.push(pt.x, y, pt.z, pt.hdg, pitch, 0, gear, flaps, v, flags, phase, 0, 0);
       nextSample += DT;
@@ -437,7 +462,7 @@ export function buildGoAround(arr, perf, branchT, { turnDeg = 40, groundY = null
     t += h;
     const climbH = y - y0;
     const gT = climbH > 450 ? 3 : 7;
-    gamma += Math.max(-1.5 * h, Math.min(1.5 * h, gT - gamma));
+    gamma += Math.max(-1.5 * h, Math.min(2.5 * h, gT - gamma)); // TOGA: pitch up briskly
     const vt = climbH > 300 ? perf.vMid + 20 * KT : perf.vApp + 20 * KT;
     v += Math.max(-1 * h, Math.min(1.2 * h, vt - v));
     let w = 0;

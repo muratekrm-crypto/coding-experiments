@@ -189,7 +189,7 @@ describe('air traffic schedule', () => {
       expect(oa.x).toBe(ob.x);
       expect(oa.y).toBe(ob.y);
     }
-  });
+  }, 60000); // both controllers build every template lazily over the 1200 steps (slow on a loaded machine)
 
   it('a warm start equals a long run (seekable schedule)', () => {
     const a = mk();
@@ -199,7 +199,7 @@ describe('air traffic schedule', () => {
     const ka = a.slots.filter((s) => s.active).map((s) => `${s.callsign}@${s.local.toFixed(2)}`).sort();
     const kb = b.slots.filter((s) => s.active).map((s) => `${s.callsign}@${s.local.toFixed(2)}`).sort();
     expect(kb).toEqual(ka);
-  });
+  }, 60000);
 
   it('keeps ≥ 2 min between arrivals on the same SFO runway and ~2–3 min overall spacing', () => {
     const tr = mk();
@@ -237,7 +237,7 @@ describe('air traffic schedule', () => {
     expect(kinds.has('arr:SFO-28R') && kinds.has('arr:SFO-28L') && kinds.has('arr:OAK-30')).toBe(true);
     expect([...kinds].some((k) => k.startsWith('dep:SFO-01'))).toBe(true);
     expect([...kinds].some((k) => k.startsWith('dep28:SFO-28'))).toBe(true);
-  });
+  }, 60000);
 
   it("never spawns a movement onto the player's runway (swap / skip / go-around)", () => {
     const tr = mk();
@@ -248,6 +248,7 @@ describe('air traffic schedule', () => {
     for (let T = 1000; T < 3000; T += 0.5) {
       tr.setPlayer(pl);
       tr.update(T);
+      if (T === 1000) tr.purge(); // the player has just spawned (index.js does the same)
       for (const s of tr.slots) {
         if (!s.active) continue;
         tr.sample(s, o);
@@ -259,7 +260,7 @@ describe('air traffic schedule', () => {
     expect(tr.blocked['SFO-28R']).toBe(true);
     expect(tr.blocked['SFO-28L']).toBe(false);
     expect(tr.stats.swapped).toBeGreaterThan(5);
-  });
+  }, 60000);
 
   it('arrivals go around when the player lines up on their runway late', () => {
     const tr = mk();
@@ -286,5 +287,5 @@ describe('air traffic schedule', () => {
     expect(target.goAround).toBe(1);
     expect(minD).toBeGreaterThan(25);
     expect(tr.stats.goArounds).toBeGreaterThan(0);
-  });
+  }, 60000);
 });

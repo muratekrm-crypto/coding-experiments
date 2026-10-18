@@ -4,10 +4,13 @@
 // strip chart of the last 60 s.
 //
 // URL params (all optional):
-//   aircraft=c172|b737|fa18      scenario=free|takeoff|landing|flare|crosswind|stall|cruise|rto|taxi
+//   aircraft=c172|b737|fa18      scenario=free|takeoff|landing|flare|lowpass|crosswind|stall|cruise|rto|taxi
 //   flare=<s> (scenario=flare: a stabilised 3° approach is flown to the flare height flareAt=<m>
 //   (default C172 4 m, jets 8 m), then S is held this long on the keyboard and released, throttle
 //   idle (power=1: approach power kept) — the assist's flare law does the rest)
+//   passAt=<m> release=1 (scenario=lowpass: gear down at 1.3 Vref with level-flight power, a −2 m/s
+//   descent from 40 m to passAt (default 8 m) over the runway, held there with the stick — or
+//   released there with release=1: the flare law must not land it)
 //   wind=<kt> windFrom=<deg>     assist=0|1     view=chase|side|front|top|wheel
 //   t=<seconds to pre-simulate>  debug=0 (hide hard points/spheres)   manual=1 (tests drive frames)
 // Test hooks: window.__flight = { sim, state, input, controls, advance(seconds), reset(), events }
@@ -63,6 +66,8 @@ function spawnFor(name) {
       const alt = rw.elevation + (d + 300) * Math.tan(3 * DEG) + cfg.gearHeight;
       return spawnAlong(-d, { onGround: false, alt, speed: (cfg.vSpeeds.vref + 8) * KT, flaps: 3, gearDown: true });
     }
+    case 'lowpass':
+      return spawnAlong(-1200, { onGround: false, alt: rw.elevation + 40 + cfg.gearHeight, speed: 1.3 * cfg.vSpeeds.vref * KT, flaps: 1, gearDown: true });
     case 'stall':
     case 'cruise':
       return { id: 'sandbox', x: -4000, z: -6000, alt: 1500, heading: 90, onGround: false, speed: (scenario === 'stall' ? cfg.vSpeeds.stallClean * 1.5 : cfg.spawnSpeeds.cruise * 1.1) * KT, flaps: 0, gearDown: false };
@@ -108,6 +113,27 @@ function autopilot() {
       c.throttle = st.groundSpeed < 7 ? (aircraftId === 'c172' ? 0.35 : 0.3) : 0;
       c.brake = st.groundSpeed > 9 ? 0.3 : 0;
       c.yaw = st.time > 10 && st.time < 16 ? -0.8 : 0;
+      break;
+    }
+    case 'lowpass': {
+      // level-flight power from the spawn; descend at −2 m/s to passAt, hold it with the stick (or
+      // let go once there with release=1); wings level on the centreline
+      pilot.thrLp ??= st.throttle;
+      c.throttle = pilot.thrLp;
+      const y = st.position.y - rw.elevation - cfg.gearHeight;
+      const target = num('passAt', 8);
+      if (pilot.phase !== 'released') {
+        const vsCmd = clamp((target - y) * 0.5, -2, 2);
+        input.setAxisOverride('pitch', clamp((vsCmd - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
+        if (num('release', 0) && st.time > 10 && Math.abs(target - y) < 0.5 && Math.abs(st.verticalSpeed) < 0.3) {
+          pilot.phase = 'released';
+          input.setAxisOverride('pitch', null);
+        }
+      }
+      const xr = cross(st.position.x, st.position.z);
+      const trk = (Math.atan2(st.velocity.x, -st.velocity.z) * 180) / Math.PI;
+      const bankCmd = clamp(wrap180(rw.heading - clamp(xr * 0.35, -15, 15) - trk) * 2.5, -15, 15);
+      c.roll = clamp((bankCmd - st.roll) * 0.06, -1, 1);
       break;
     }
     case 'stall': {
@@ -197,6 +223,8 @@ function reset() {
   pilot.thr = 0;
   pilot.thrI = undefined;
   pilot.prevIas = undefined;
+  pilot.thrLp = undefined;
+  input.setAxisOverride('pitch', null);
   pilot.t = 0;
   pilot.thetaDes = state.pitch;
   pilot.tFlare = undefined;
@@ -554,7 +582,7 @@ function renderHud() {
   const eng = cfg.engine === 'piston' ? `RPM ${fmt(s.engineRpm * 2700)}` : `N1 ${fmt(s.engineRpm * 100, 1)}%`;
   const lastTd = events.filter((e) => e.type === 'aircraft:touchdown').at(-1);
   const lines = [
-    `<b>${cfg.name}</b>  t ${fmt(s.time, 1)} s  ${s.assistMode}${s.headingHold ? ' +HDG HOLD' : ''}${sim.debug.io.flare > 0 ? ` +FLARE (hold ${fmt(sim.debug.io.vyRef / FPM)} fpm)` : ''}`,
+    `<b>${cfg.name}</b>  t ${fmt(s.time, 1)} s  ${s.assistMode}${s.headingHold ? ' +HDG HOLD' : ''}${sim.debug.io.flare > 0 ? (s.altitudeAGL > cfg.assist.flareHeight ? ' +FLARE ARMED' : ` +FLARE (hold ${fmt(sim.debug.io.vyRef / FPM)} fpm)`) : ''}`,
     `IAS ${fmt(s.ias / KT)} kt  TAS ${fmt(s.airspeed / KT)}  GS ${fmt(s.groundSpeed / KT)}  M ${fmt(s.mach, 2)}`,
     `ALT ${fmt(s.altitudeMSL / 0.3048)} ft  AGL ${fmt(s.altitudeAGL, 1)} m  VS ${fmt(s.verticalSpeed / FPM)} fpm`,
     `HDG ${fmt(s.heading, 1)}  PITCH ${fmt(s.pitch, 1)}  ROLL ${fmt(s.roll, 1)}`,

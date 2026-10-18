@@ -69,9 +69,9 @@ export function createControlLaws(cfg) {
   const flareAtt = (A.flareAttitude ?? 0) * DEG;
   const flareHoldH = A.flareHoldH ?? 2;
   const flarePitch = (A.flarePitch ?? 10) * DEG;
-  // … raised to 1° short of the tail strike when the sink runs ahead of the flare profile (the
+  // … raised to 2° short of the tail strike when the sink runs ahead of the flare profile (the
   // tail-strike protection still guards the tail close to the runway)
-  const flarePitchMax = Math.max(flarePitch, ((cfg.tailStrikeDeg ?? 90) - 1) * DEG);
+  const flarePitchMax = Math.max(flarePitch, ((cfg.tailStrikeDeg ?? 90) - 2) * DEG);
   const flarePred = A.flarePred ?? 0.8; // × path lag: height prediction horizon of the profile
   const flareZeta = A.flareZeta ?? 0.8; // damping of the flight-path loop
   const flareGain = A.flareGain ?? 1; // flight-path loop gain (1/s)
@@ -79,6 +79,9 @@ export function createControlLaws(cfg) {
   // so a flare started too early is caught before it balloons (a held stick may hold level there,
   // never climb)
   const flarePreH = (A.flarePre ?? 2) * flareH;
+  // reference landing speed (IAS, m/s): within a few knots of it a pass is a landing whatever the
+  // power (a strong headwind asks for near-level-flight power on the glide path)
+  const vrefIas = (cfg.vSpeeds?.vref ?? 0) * 0.514444;
 
   // config values used per substep, as closure constants (the configs differ in shape between
   // aircraft: polymorphic loads of numbers from them could box)
@@ -340,9 +343,10 @@ export function createControlLaws(cfg) {
       // bleeds, the nose comes up and the main wheels touch first. A held stick flies the usual
       // pitch rate inside an envelope: no climb above the settle profile (no balloon — in the
       // approach band above the zone the profile eases to level: a held stick may stop the
-      // descent there, never climb), no attitude beyond flarePitch (short of the tail strike), no
-      // push into the runway. On the wheels the touchdown attitude is not exceeded (no skip back
-      // into the air). Pilots who fly without the assist flare for themselves.
+      // descent there, never climb), no attitude beyond flarePitch (short of the tail strike;
+      // up to 2° short of it while sinking faster than the flare profile allows), no push into
+      // the runway. On the wheels the touchdown attitude is not exceeded (no skip back into the
+      // air). Pilots who fly without the assist flare for themselves.
       // Energy: the settle profile exists because a landing at idle loses speed — floating level
       // there ends in a stall onto the runway. On SUSTAINABLE power (the engines cover the drag,
       // measured as the aero + thrust acceleration along the path) at a safe speed it relaxes to
@@ -355,13 +359,15 @@ export function createControlLaws(cfg) {
       // sustainable power: no more than 0.05 m/s² of deceleration flying level in free air (none
       // from 0.2 m/s²: a landing at idle or at approach power — a 2–3° path costs 0.35–0.5 m/s²),
       // or a speed margin above 1.1 Vs that lasts 90 s at the current deceleration (a low pass
-      // entered with a dive still bleeds its extra speed); at least 1.1 Vs
+      // entered with a dive still bleeds its extra speed); at least 1.1 Vs and Vref + 10 kt (none
+      // below Vref + 4 kt: at the approach speed it is a landing)
       s.accF += (io.accAir - s.accF) * Math.min(2 * h, 1);
       const vMargin = io.ias - 1.1 * io.vs1g;
       const decel = -s.accF > 0.01 ? -s.accF : 0.01;
       const kDecel = Math.min(Math.max((0.2 + s.accF) / 0.15, 0), 1);
       const kTime = Math.min(Math.max((vMargin / decel - 45) / 45, 0), 1);
-      const kSust = (kDecel > kTime ? kDecel : kTime) * Math.min(Math.max(vMargin / (0.05 * io.vs1g), 0), 1);
+      const kFast = Math.min(Math.max((io.ias - vrefIas - 4 * 0.514444) / (6 * 0.514444), 0), 1);
+      const kSust = (kDecel > kTime ? kDecel : kTime) * Math.min(Math.max(vMargin / (0.05 * io.vs1g), 0), 1) * kFast;
       s.pullT = s.flareArmed && airborne && stick > 0.1 && io.vy > -0.3 && kSust > 0.5 ? s.pullT + h : 0;
       const disarm = !assist || !io.gearDown || io.agl > flarePreH + 15 || io.throttle > 0.85 || (!airborne && io.groundSpeed < 15) || s.pullT > 1.5;
       s.flareArmed = (s.flareArmed || arm) && !disarm;
@@ -390,7 +396,7 @@ export function createControlLaws(cfg) {
       let aglF = io.agl + (io.vy < 0 ? io.vy : 0) * flarePred * tPath;
       aglF = aglF > 0 ? aglF : 0;
       const vyFloor = -(flareTd + aglF / flareTau);
-      // landing attitude cap: flarePitch, up to 1° short of the tail strike while the sink runs
+      // landing attitude cap: flarePitch, up to 2° short of the tail strike while the sink runs
       // more than the flare profile allows (the sink must be arrested, the tail protection
       // guards the tail)
       const kSink = Math.min(Math.max(vyFloor - io.vy, 0), 1);
@@ -410,12 +416,12 @@ export function createControlLaws(cfg) {
       // (a level float while the nose is below +0.3°, full settle from +1.5°: the nosewheel of a
       // tricycle hangs lower than the mains below ≈ +0.7°, so a fast, powered arrival — a Cessna
       // with full flaps flies level nose-down above ≈ 62 kt — floats until the speed has bled
-      // instead of being settled onto its nosewheel)
-      const kHold = Math.min(Math.max((flareHoldH - io.agl) / (0.5 * flareHoldH), 0), 1) * Math.min(Math.max((flareAtt - io.theta) / (2 * DEG), 0), 1) * (1 - kSust);
+      // instead of being settled onto its nosewheel; on sustainable power it holds level)
+      const kHold = Math.min(Math.max((flareHoldH - io.agl) / (0.5 * flareHoldH), 0), 1) * Math.min(Math.max((flareAtt - io.theta) / (2 * DEG), 0), 1);
       // (not after a bounce: the aircraft is put back on the runway)
       const kNoseUp = Math.min(Math.max((io.theta - 0.3 * DEG) / (1.2 * DEG), 0), 1);
       const kBounce = Math.min(Math.max(1.5 - io.airTime, 0), 1);
-      const holdSink = 0.4 * flareFloat * (kNoseUp > kBounce ? kNoseUp : kBounce);
+      const holdSink = 0.4 * flareFloat * (kNoseUp > kBounce ? kNoseUp : kBounce) * (1 - kSust);
       vyCeil += (-holdSink - vyCeil) * kHold;
       // (its rate is fed forward too: it slides up as the runway nears)
       let ceilRate = (vyCeil - s.vyCeilPrev) / h;
@@ -449,6 +455,9 @@ export function createControlLaws(cfg) {
       s.vDot += (vDot - s.vDot) * Math.min(3.3 * h, 1);
       let aDotNeed = ((-2 * s.vDot) / Vc) * ((io.nLoad * m * G) / (qbarEff * S * a_CLa));
       aDotNeed = aDotNeed < 0 ? 0 : aDotNeed > 3 * DEG ? 3 * DEG : aDotNeed;
+      // (not on sustainable power: the speed does not bleed there, and the feed-forward of gusts
+      // — nose up only — would make a level pass creep upward)
+      aDotNeed *= 1 - kSust;
       // (only while the path has to be held or raised: floating above the reference, e.g. in
       // ground effect, the path should steepen — no feed-forward then)
       const ffRef = Math.min(Math.max(1 + (s.vyRef - io.vy) / 0.3, 0), 1);

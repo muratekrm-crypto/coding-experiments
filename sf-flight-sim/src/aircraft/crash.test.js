@@ -167,6 +167,17 @@ describe('crash visuals with the real flight model', () => {
     expect(minY).toBeLessThan(3);
   });
 
+  it('a reset of the flight model in place brings the intact aircraft back', async () => {
+    const r = await crashRun('fa18', makeWorld(), { x: 3000, z: 2000, alt: 120, heading: 0, onGround: false, speed: 150, gearDown: false, throttle: 0.7 }, controls({ pitch: -1 }));
+    expect(r.av.hidden).toBe(true);
+    r.sim.reset({ x: 0, z: 0, alt: 300, heading: 90, onGround: false, speed: 150, gearDown: false, throttle: 0.7 });
+    r.frame();
+    expect(r.av.hidden).toBe(false);
+    expect(r.av.model.group.visible).toBe(true);
+    expect(r.fx.stats()).toEqual({ smoke: 0, glow: 0, debris: 0 });
+    expect(r.av.holder.position.distanceTo(r.sim.state.position)).toBeLessThan(1e-6);
+  });
+
   it('an instant replay of the crash re-creates it and leaves the live wreck exactly as it lay', async () => {
     const r = await crashRun('b737', makeWorld(), { x: 3000, z: 2000, alt: 120, heading: 0, onGround: false, speed: 90, gearDown: false, throttle: 0.7 }, controls({ pitch: -1 }), 8);
     const before = r.fx.debris.items.map((it) => it.p.clone());

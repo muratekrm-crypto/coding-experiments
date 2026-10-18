@@ -108,6 +108,18 @@ const smooth01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
  *   water run (m)
  */
 export function bridgeProfile(xz, s, e, cls, heightAt, maskAt, o = {}) {
+  const job = bridgeProfileSteps(xz, s, e, cls, heightAt, maskAt, o);
+  for (;;) {
+    const r = job.next();
+    if (r.done) return r.value;
+  }
+}
+
+/**
+ * Resumable bridgeProfile(): yields after every `chunk` terrain samples (an 11 km bridge is ~800
+ * samples ≈ 1–6 ms) so the time-sliced builders stay inside their frame budget; returns the profile.
+ */
+export function* bridgeProfileSteps(xz, s, e, cls, heightAt, maskAt, o = {}, chunk = 160) {
   const lift = ROAD_LIFT[cls] ?? 0.3;
   // resample at ≤ ROAD_STEP with arc lengths (the original vertices are kept)
   const S = [0];
@@ -139,6 +151,7 @@ export function bridgeProfile(xz, s, e, cls, heightAt, maskAt, o = {}) {
     const h = heightAt(X[k], Z[k]);
     ground[k] = (h > 0 ? h : 0) + lift;
     wet[k] = maskAt && maskAt(X[k], Z[k]) & MASK.WATER ? 1 : 0;
+    if (k % chunk === chunk - 1) yield;
   }
   // water runs: a run spans from halfway to the previous dry sample to halfway to the next one
   const cuts = [];

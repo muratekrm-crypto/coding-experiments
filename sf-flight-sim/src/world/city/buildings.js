@@ -273,6 +273,7 @@ export class BuildingSystem {
     const roof = B.roof ? new Uint8Array(ids.length * 3) : null;
     const kind = B.kind ? new Uint8Array(ids.length) : null;
     const pier = B.pier ? new Uint8Array(ids.length) : null;
+    const solid = B.solid ? new Uint8Array(ids.length) : null;
     const gid = new Uint32Array(ids.length);
     let o = 0;
     for (let k = 0; k < ids.length; k++) {
@@ -291,6 +292,7 @@ export class BuildingSystem {
       }
       if (kind) kind[k] = B.kind[i];
       if (pier) pier[k] = B.pier[i];
+      if (solid) solid[k] = B.solid[i];
       gid[k] = i;
     }
     this.stats.prepMs += performance.now() - t0;
@@ -304,6 +306,7 @@ export class BuildingSystem {
       roof,
       kind,
       pier,
+      solid,
       ids: gid,
       major: L.major,
       lod,
@@ -314,6 +317,7 @@ export class BuildingSystem {
     if (roof) transfer.push(roof.buffer);
     if (kind) transfer.push(kind.buffer);
     if (pier) transfer.push(pier.buffer);
+    if (solid) transfer.push(solid.buffer);
     const tj = performance.now();
     this.pool
       .run(job, transfer)

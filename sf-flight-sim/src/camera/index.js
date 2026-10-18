@@ -19,6 +19,8 @@ export async function init(ctx) {
     getReplay: () => ctx.aircraftVisual?.replay ?? null,
     getEnv: () => ctx.env,
   });
+  // debug / test handle (tower anchor, replay shot, …): read it, don't drive it
+  ctx.cameraDirector = director;
   const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
   let mode = CAMERA_MODES.includes(params.get('camera')) ? params.get('camera') : CAMERA_MODES.includes(ctx.cameraMode) ? ctx.cameraMode : 'chase';
   let beforeReplay = mode;

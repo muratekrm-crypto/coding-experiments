@@ -4,7 +4,7 @@
 //
 // Heavy decoding runs off the main thread in ./sourceWorker.js (buildings.bin → prepared arrays;
 // landcover PNGs → RGBA rasters), with a main-thread fallback when workers are unavailable.
-import { prepareBuildings } from './data.js';
+import { prepareBuildings, markSolidStructures } from './data.js';
 import { normalizeBuildings, normalizeRoads } from './normalize.js';
 
 export { normalizeBuildings, normalizeRoads };
@@ -155,7 +155,10 @@ export async function loadSources(ctx, { onProgress } = {}) {
   let buildings = preparedBuildings;
   if (!buildings) {
     buildings = normalizeBuildings(bRaw);
-    if (buildings) prepareBuildings(buildings);
+    if (buildings) {
+      prepareBuildings(buildings);
+      markSolidStructures(buildings);
+    }
     timings.prepareBuildings = Math.round(performance.now() - t);
   }
   t = performance.now();

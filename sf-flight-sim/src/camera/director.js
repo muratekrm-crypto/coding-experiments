@@ -19,6 +19,15 @@ const DEFAULT_INFO = { cockpitEye: [0, 1, -2], cockpitFov: 65, cockpitPitch: -6 
  * optical depth below this (≥ 30 % of the aircraft's contrast survives).
  */
 export const CLEAR_TAU = 1.2;
+/** Extra heights (m) a vista camera may take to see over its local crest. */
+const VISTA_LIFTS = [0, 15, 35];
+/**
+ * Fixed cameras standing on vegetated land go at least this high (m above the ground): the city's
+ * procedural trees (eucalyptus, conifers) reach ~40 m and are not in any world query, and a long
+ * lens parked inside a crown shows nothing but leaves. Water and pavement have no trees.
+ */
+export const TREE_CLEAR = 42;
+const BARE = new Set(['water', 'runway', 'taxiway', 'apron']);
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -158,19 +167,44 @@ export class CameraDirector {
     return false;
   }
 
-  /** true when terrain blocks the segment a -> b (cheap sampled test). */
+  /**
+   * true when terrain, trees near the camera or a solid obstacle (building, bridge) block the
+   * segment a -> b (cheap sampled test). Dense near the camera: a crest or a tree crown a few
+   * metres in front of a long-lens camera fills the whole frame.
+   */
   blocked(a, b) {
     const w = this.world;
     if (!w?.heightAt) return false;
-    const n = 14;
-    for (let i = 1; i < n; i++) {
-      const t = i / n;
-      const x = a.x + (b.x - a.x) * t;
-      const z = a.z + (b.z - a.z) * t;
-      const y = a.y + (b.y - a.y) * t;
-      if (w.heightAt(x, z) > y - 2) return true;
+    const len = a.distanceTo(b);
+    for (let j = 1; j <= 12; j++) {
+      const t = 0.15 * (j / 12) ** 2;
+      if (this.groundAbove(w, a, b, t, 2.5, len * t < 300)) return true;
     }
+    for (let i = 1; i < 16; i++) if (this.groundAbove(w, a, b, i / 16, 2, false)) return true;
     return false;
+  }
+
+  /**
+   * terrain at fraction t of a -> b reaches within `margin` of the line (plus a tree's height on
+   * vegetated land when `trees`), or a world obstacle stands on the line there
+   */
+  groundAbove(w, a, b, t, margin, trees) {
+    const x = a.x + (b.x - a.x) * t;
+    const z = a.z + (b.z - a.z) * t;
+    const y = a.y + (b.y - a.y) * t;
+    let h = w.heightAt(x, z);
+    // (most crowns end below TREE_CLEAR - 4: a camera standing TREE_CLEAR up clears level woods)
+    if (trees && w.groundAt && !BARE.has(w.groundAt(x, z, this.ground).type)) h += TREE_CLEAR - 4;
+    if (h > y - margin) return true;
+    return !!w.collide?.(x, y, z, 2);
+  }
+
+  /** Camera height for a fixed spot `above` metres over the ground: over the trees on land. */
+  standY(x, z, above) {
+    const w = this.world;
+    if (!w?.groundAt) return above;
+    const g = w.groundAt(x, z, this.ground);
+    return g.height + (BARE.has(g.type) ? above : Math.max(above, TREE_CLEAR));
   }
 
   /** Level frame of the aircraft: fwd (nose), right, up with the horizon partly stabilised. */
@@ -395,7 +429,7 @@ export class CameraDirector {
       if (cab && v.name.startsWith('SFO tower')) continue;
       const d = Math.hypot(v.x - p.x, v.z - p.z);
       if (d > 14000) continue;
-      cands.push({ name: v.name, x: v.x, y: this.groundY(v.x, v.z) + v.above, z: v.z, d });
+      cands.push({ name: v.name, x: v.x, y: this.standY(v.x, v.z, v.above), z: v.z, d });
     }
     cands.sort((a, b) => a.d - b.d);
     // the anchor in use gets a looser fog threshold (no flapping between two vistas at the limit)
@@ -404,16 +438,28 @@ export class CameraDirector {
     let tried = 0;
     for (const c of cands) {
       if (tried >= 8) break;
-      _a.set(c.x, c.y, c.z);
       if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < info.radius * 3) continue;
       tried++;
-      if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(c))) return c;
+      // a vista whose local crest is in the way may stand a little higher (a mast / the hilltop)
+      const y0 = c.y;
+      // (the vista in use keeps its height first: no jump between re-checks)
+      for (const lift of cur && c.name === cur.name ? [cur.y - y0, ...VISTA_LIFTS] : VISTA_LIFTS) {
+        _a.set(c.x, y0 + lift, c.z);
+        if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(c))) {
+          c.y = _a.y;
+          return c;
+        }
+      }
     }
     // roaming ground observer ahead and to the side of the flight path
     const o = this.dynObserver;
+    let oTau = Infinity;
     if (o && Math.hypot(o.x - p.x, o.z - p.z) < 4500) {
       _a.set(o.x, o.y, o.z);
-      if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(o))) return o;
+      if (!this.blocked(_a, p)) {
+        if (this.seesThroughAir(_a, p, tauFor(o))) return o;
+        oTau = this.opticalDepth(_a, p);
+      }
     }
     _fwd.set(0, 0, -1).applyQuaternion(T.quaternion);
     _fwd.y = 0;
@@ -430,7 +476,7 @@ export class CameraDirector {
       const lat = k < 2 ? 600 : 300;
       const x = p.x + _fwd.x * lead - _fwd.z * s * lat;
       const z = p.z + _fwd.z * lead + _fwd.x * s * lat;
-      _b.set(x, this.groundY(x, z) + 20, z);
+      _b.set(x, this.standY(x, z, 20), z);
       this.liftAboveFog(_b, p.y + info.radius * 2 + 60);
       if (this.blocked(_b, p)) continue;
       const tau = this.opticalDepth(_b, p);
@@ -440,10 +486,13 @@ export class CameraDirector {
       }
       if (tau < CLEAR_TAU) break;
     }
+    // nothing sees it clearly (the aircraft is inside the fog itself): stay put instead of cutting
+    // to another grey spot every re-check
+    if (o && Number.isFinite(oTau) && bestTau >= CLEAR_TAU && oTau <= bestTau * 1.25) return o;
     if (!best) {
       const x = p.x + _fwd.x * lead0 - _fwd.z * side * 600;
       const z = p.z + _fwd.z * lead0 + _fwd.x * side * 600;
-      best = { name: 'observer', x, y: Math.max(this.groundY(x, z) + 20, p.y), z };
+      best = { name: 'observer', x, y: Math.max(this.standY(x, z, 20), p.y), z };
     }
     this.dynObserver = best;
     return best;
@@ -670,7 +719,7 @@ export class CameraDirector {
       const l = k < 4 ? lat : lat * 0.5; // nearer when the far spots are hazy
       const x = pose.position.x + _fwd.x * lead - _fwd.z * side * l;
       const z = pose.position.z + _fwd.z * lead + _fwd.x * side * l;
-      _a.set(x, this.groundY(x, z) + 6 + (k > 1 ? 30 : 0), z);
+      _a.set(x, this.standY(x, z, 6) + (k > 1 ? 30 : 0), z);
       const fogged = this.inFog(_a);
       if (fogged) this.liftAboveFog(_a, pose.position.y + info.radius * 2 + 60);
       const blocked = this.blocked(_a, pose.position);

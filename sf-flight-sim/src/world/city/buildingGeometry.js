@@ -8,7 +8,7 @@
 //   uv        Float32 ×2  walls: (perimeter distance m, height above base m); roofs: (0, height) —
 //                         packed to Uint16 ×2 (1/32 m)
 //   color     Uint8   ×3  facade colour (walls) / roof colour (roofs), sRGB — decoded in the shader
-//   aBld      Uint8   ×4  (style + 8·pier + 16·roof + 32·major, seed, height/2 m, variation)
+//   aBld      Uint8   ×4  (style (0–6) + 8·pier + 16·roof + 32·major, seed, height/2 m, variation)
 //             pier: over-water building (pier shed) — the shader draws the deck substructure
 import { ShapeUtils, Vector2 } from 'three';
 import { STYLE, KIND } from './config.js';
@@ -28,6 +28,8 @@ const PALETTES = [
   [0xcbc0aa, 0xa97f62, 0xbaa88e, 0xd6d1c6, 0x9a735a],
   // HIGHRISE_RES
   [0xcdc8be, 0xb8afa2, 0xaea89d, 0xd2cabb, 0x9e9488, 0xc2b9ab, 0xa58e78],
+  // SOLID: weathered concrete / granite (smokestacks, campaniles, spires)
+  [0xb9b4aa, 0xa8a399, 0xc8c2b6, 0x9d978d, 0xd2cbbd],
 ];
 /** Fallback roof colours (sRGB) when the data has none: grey membranes, tar, gravel. */
 const ROOFS = [0x8d8c88, 0x6f6e6b, 0x9b968c, 0x5e5d5b, 0xa7a49c, 0x7b766d];
@@ -39,8 +41,12 @@ export function hash32(n) {
   return (n ^ (n >>> 16)) >>> 0;
 }
 
-/** Facade style for a building. */
-export function pickStyle(kind, height, area, h) {
+/**
+ * Facade style for a building. `solid` (data.markSolidStructures: slender, free-standing — not a
+ * slice of a taller tower) → STYLE.SOLID: plain masonry, no windows, no storefront.
+ */
+export function pickStyle(kind, height, area, h, solid = false) {
+  if (solid) return STYLE.SOLID;
   const r = (h & 0xffff) / 65536;
   if (kind === KIND.INDUSTRIAL) return height > 40 ? STYLE.OFFICE : STYLE.INDUSTRIAL;
   if (kind === KIND.CIVIC) return height > 45 ? STYLE.OFFICE : STYLE.CIVIC;
@@ -235,6 +241,7 @@ export function isHouse(job, b) {
  * @param {Uint8Array} [job.roof] roof sRGB (3 per building; 0,0,0 = unknown)
  * @param {Uint8Array} [job.kind] KIND codes
  * @param {Uint8Array} [job.pier] 1 = over-water building standing on a pier deck (facade flag)
+ * @param {Uint8Array} [job.solid] 1 = slender free-standing structure (STYLE.SOLID facade)
  * @param {Uint32Array} job.ids global building ids (seed)
  * @param {number} [job.major] 1 for coarse "major" tiles
  */
@@ -321,7 +328,7 @@ export function buildBuildingGeometry(job) {
     let area2 = 0;
     for (let i = s, j = e - 1; i < e; j = i++) area2 += xz[2 * j] * xz[2 * i + 1] - xz[2 * i] * xz[2 * j + 1];
     const area = Math.abs(area2) / 2;
-    const style = pickStyle(kind ? kind[b] : 0, h, area, hs);
+    const style = pickStyle(kind ? kind[b] : 0, h, area, hs, !!(job.solid && job.solid[b]));
     const pal = PALETTES[style];
     const facade = pal[(hs >>> 8) % pal.length];
     let roofRgb = 0;

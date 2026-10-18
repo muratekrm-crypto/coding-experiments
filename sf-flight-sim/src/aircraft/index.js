@@ -14,6 +14,12 @@
 // }  — rebuilt on 'aircraft:changed' (same id + quality: the model is reused, only state resets).
 // The cockpit interior is built lazily ~1.5 s after a model change (or at the first cockpit
 // view) so init stays fast and the first switch to the cockpit doesn't hitch.
+//
+// Crashes ('aircraft:crash'): the flight model zeroes state.velocity BEFORE main.js emits the
+// event, so the impact velocity is the last live velocity this system saw. Splash vs fireball is
+// decided once (effects.isWaterImpact: "Ditched …" reasons only) and travels with the replay event.
+// After an obstacle hit high above the ground (bridge tower, skyscraper) the holder follows the
+// main piece of wreckage down, so the cameras watch it fall, burn or sink.
 import * as THREE from 'three';
 import { buildModel } from './models/index.js';
 import { createLights } from './lights.js';
@@ -264,6 +270,15 @@ export async function init(ctx) {
         }
       }
       if (!replay.active) {
+        if (lastCrash && !s.crashed) {
+          // the flight model was reset in place (no aircraft:changed): the intact aircraft is back
+          lastCrash = null;
+          crashAt = -1;
+          liveHidden = false;
+          replay.buffer.clear();
+          effects.clear();
+          setHidden(false);
+        }
         syncLive(s);
         if (!s.crashed) lastLiveVel.copy(pose.velocity);
         // a wreck falling from a bridge tower: the holder (and so the cameras) follow it down

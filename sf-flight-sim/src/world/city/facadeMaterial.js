@@ -139,6 +139,7 @@ ${GLSL_COMMON}`,
     float wallRough = 0.86;
     float shop = 0.0;          // storefront ground floor
     float lit0 = 1.0;          // night intensity scale
+    float solid = 0.0;         // slender free-standing structure: no windows at all
     vec3 wall = fBase;
     if (fStyle < 0.5) {            // residential: pastel stucco, punched windows
       floorH = 3.15; bayW = 2.5 + fVar * 1.0; winS = vec2(0.44, 0.56); litFrac = 0.3;
@@ -158,9 +159,11 @@ ${GLSL_COMMON}`,
     } else if (fStyle < 4.5) {     // civic: tall floors, vertical windows
       floorH = 4.6; bayW = 3.3; winS = vec2(0.42, 0.62); litFrac = 0.22;
       litCol = vec3(1.0, 0.82, 0.58); shop = 0.5;
-    } else {                       // residential high-rise
+    } else if (fStyle < 5.5) {     // residential high-rise
       floorH = 3.0; bayW = 3.2 + fVar * 0.8; winS = vec2(0.58, 0.52); litFrac = 0.34;
       litCol = vec3(1.0, 0.76, 0.5); shop = step(0.5, fVar);
+    } else {                       // solid: smokestack, campanile, spire — masonry, concrete lifts
+      floorH = 1.5; bayW = 4.0; winS = vec2(0.0); litFrac = 0.0; solid = 1.0; wallRough = 0.93;
     }
     float shopH = shop > 0.5 ? 4.4 : 0.0;
     // pier sheds: the walls reach down to the water; the facade starts on the deck (≈ 3.3 m up)
@@ -179,8 +182,8 @@ ${GLSL_COMMON}`,
     // first floor above the storefront / the 1 m plinth, nothing in the parapet
     float valid = step(shopH > 0.0 ? 0.0 : 1.0 / floorH, g.y) * (1.0 - step(fHeight - 1.1, vFac.y));
     // tall buildings: louvred mechanical floors at the top (no windows, darker)
-    float crown = step(45.0, fHeight) * step(fHeight - 6.5, vFac.y);
-    valid *= 1.0 - crown;
+    float crown = step(45.0, fHeight) * step(fHeight - 6.5, vFac.y) * (1.0 - solid);
+    valid *= (1.0 - crown) * (1.0 - solid);
     float win = mm.x * mm.y * valid;
     // storefront: tall glass band with mullions on the ground floor
     float shopMask = 0.0;
@@ -207,7 +210,7 @@ ${GLSL_COMMON}`,
     float wallShade = 0.8 + 0.2 * smoothstep(0.0, 6.0, yb);   // grime near the ground
     wallShade *= 0.93 + 0.14 * cityNoise(vec2(vFac.x * 0.06 + fSeed, vFac.y * 0.09));
     // floor slab lines (cornices) give scale on plain walls
-    float slab = (1.0 - smoothstep(0.0, 0.05 + fw.y, abs(f.y - 0.98))) * (1.0 - lodA.y) * valid * 0.12;
+    float slab = (1.0 - smoothstep(0.0, 0.05 + fw.y, abs(f.y - 0.98))) * (1.0 - lodA.y) * max(valid * 0.12, solid * 0.07);
     float louvre = crown * (0.7 + 0.15 * step(0.5, fract(vFac.y * 2.5)));
     vec3 wc = wall * wallShade * (1.0 - slab) * mix(1.0, louvre, crown);
     float glassAmt = max(win, shopMask);
@@ -280,6 +283,6 @@ ${GLSL_COMMON}`,
   totalEmissiveRadiance += fEmis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'city-facade-v6';
+  mat.customProgramCacheKey = () => 'city-facade-v7';
   return mat;
 }

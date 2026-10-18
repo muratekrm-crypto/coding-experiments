@@ -147,7 +147,8 @@ export async function init(ctx) {
     player.vy = v ? v.y : 0;
     player.vz = vz;
     player.heading = Number.isFinite(st.heading) ? st.heading : 0;
-    player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z);
+    // gear height above the ground (the controller treats < 3 m as "on the ground")
+    player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z) - (ctx.aircraft?.config?.gearHeight ?? 0);
     if (!tick) return;
     // along-track acceleration (take-off roll / braking) for the conflict prediction
     const dt = prot.dt;
@@ -327,7 +328,8 @@ export async function init(ctx) {
         roads: roads ? { ...roads.state, demand: roads.allocator?.state.demand ?? 0, scale: roads.allocator?.state.scale ?? 1 } : null,
         traffic: { ...air.stats, activity: air.activity },
         blocked: Object.keys(air.blocked).filter((k) => air.blocked[k]),
-        crossBlocked: Object.keys(air.crossBlocked).filter((k) => air.crossBlocked[k]),
+        holdDep: Object.keys(air.holdDep).filter((k) => air.holdDep[k]),
+        playerLanding: air.final.key,
       };
     },
     dispose() {

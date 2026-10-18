@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { CameraDirector, CAMERA_MODES, CLEAR_TAU } from './director.js';
+import { CameraDirector, CAMERA_MODES, CLEAR_TAU, TREE_CLEAR } from './director.js';
 import { VISTAS } from './vistas.js';
 import { SpringVec3, springScalar } from './spring.js';
 
@@ -195,6 +195,56 @@ describe('fixed cameras and Karl the Fog', () => {
     expect(tauOf(d, T.position)).toBeLessThan(CLEAR_TAU);
   });
 
+  it('a crest a few metres in front of a vista never fills the long-lens frame (QA v3 retest: Hawk Hill)', () => {
+    const T = makeTarget();
+    T.position.set(landsEnd.x + 900, 120, landsEnd.z - 900);
+    // the ground rises 10 m high just 10–25 m in front of the Lands End camera, toward the aircraft
+    const dir = new THREE.Vector2(T.position.x - landsEnd.x, T.position.z - landsEnd.z).normalize();
+    const crest = (x, z) => {
+      const along = (x - landsEnd.x) * dir.x + (z - landsEnd.z) * dir.y;
+      const across = -(x - landsEnd.x) * dir.y + (z - landsEnd.z) * dir.x;
+      return along > 10 && along < 25 && Math.abs(across) < 40 ? 10 : 0;
+    };
+    const hilly = { groundAt: (x, z, o = {}) => Object.assign(o, { height: crest(x, z), type: 'ground' }), heightAt: crest };
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: hilly });
+    d.setMode('tower');
+    fly(d, T, 5);
+    // fine-grained line of sight from the chosen camera to the aircraft
+    const c = camera.position;
+    let minClear = Infinity;
+    for (let i = 1; i < 1000; i++) {
+      const t = i / 1000;
+      const x = c.x + (T.position.x - c.x) * t;
+      const z = c.z + (T.position.z - c.z) * t;
+      minClear = Math.min(minClear, c.y + (T.position.y - c.y) * t - crest(x, z));
+    }
+    expect(minClear).toBeGreaterThan(1);
+  });
+
+  it('fixed cameras on vegetated land stand above the tree crowns; buildings in the way are avoided', () => {
+    // QA v3 retest: the Hawk Hill camera 16 m up stood inside the city's procedural tree crowns
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: flat });
+    d.setMode('tower');
+    const T = makeTarget();
+    T.position.set(landsEnd.x + 900, 300, landsEnd.z - 900);
+    fly(d, T, 3);
+    expect(d.fixed.name).toBe('Lands End');
+    expect(camera.position.y).toBeGreaterThanOrEqual(TREE_CLEAR - 1e-6);
+    // the same vista on bare ground (pavement) keeps its real eye height
+    const paved = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'apron' }), heightAt: () => 0 };
+    const d2 = new CameraDirector({ camera: new THREE.PerspectiveCamera(), world: paved });
+    expect(d2.pickTowerAnchor(T, info).y).toBeCloseTo(landsEnd.above, 6);
+    // a building standing on the sight line from Lands End: another vantage point is used
+    const mid = { x: (landsEnd.x + T.position.x) / 2, z: (landsEnd.z + T.position.z) / 2 };
+    const city = { ...flat, collide: (x, y, z, r) => (Math.hypot(x - mid.x, z - mid.z) < 60 + r && y < 400 ? { name: 'building' } : null) };
+    const d3 = new CameraDirector({ camera: new THREE.PerspectiveCamera(), world: city });
+    const a = d3.pickTowerAnchor(T, info);
+    expect(a.name).not.toBe('Lands End');
+    expect(d3.blocked(new THREE.Vector3(a.x, a.y, a.z), T.position)).toBe(false);
+  });
+
   it('when every vantage point on the ground is fogged, the observer rises above the layer', () => {
     const env = fogEnv(() => true, 200);
     const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
@@ -208,6 +258,24 @@ describe('fixed cameras and Karl the Fog', () => {
     // looking at the aircraft
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     expect(fwd.dot(T.position.clone().sub(camera.position).normalize())).toBeGreaterThan(0.999);
+  });
+
+  it('an aircraft flying inside the fog does not make the tower view cut every re-check', () => {
+    const env = fogEnv(() => true, 600);
+    const camera = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1e5);
+    const d = new CameraDirector({ camera, world: flat, getEnv: () => env });
+    d.setMode('tower');
+    const T = makeTarget();
+    T.velocity.set(0, 0, -60);
+    let cuts = 0;
+    let last = null;
+    for (let i = 0; i < 60 * 12; i++) {
+      T.position.set(landsEnd.x + 900, 300, landsEnd.z - 900 - i);
+      d.update(1 / 60, T);
+      if (last && d.fixed !== last) cuts++;
+      last = d.fixed;
+    }
+    expect(cuts).toBeLessThanOrEqual(1);
   });
 
   it('replay long-lens tower shots avoid the fog too', () => {

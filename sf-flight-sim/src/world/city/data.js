@@ -61,6 +61,60 @@ export function prepareBuildings(B) {
   return B;
 }
 
+/**
+ * Slender free-standing structures (smokestacks, bell towers, spires): tall for their footprint
+ * (height / sqrt(area) > SOLID_SLENDER, area < SOLID_MAX_AREA, height ≥ 20 m) AND not a slice of
+ * a taller complex — Overture splits towers into building parts, so a thin part touching another
+ * part at least 75 % as tall is a tower slice with windows, not a chimney. Sets B.solid (Uint8Array,
+ * 1 = plain masonry facade without windows) and returns the number of structures found.
+ * @param {object} B prepared buildings (bbox, area, height)
+ * @param {{start:Uint32Array, items:Uint32Array, cell:number, nx:number, nz:number, minX:number, minZ:number}} [index]
+ *   bbox index (spatial.buildBBoxIndex); without it neighbours are found by a linear scan
+ */
+export function markSolidStructures(B, index = B.exIndex ?? null) {
+  const n = B.count;
+  B.solid = new Uint8Array(n);
+  let count = 0;
+  const bb = B.bbox;
+  const near = (i, j, m) => !(bb[4 * j + 2] < bb[4 * i] - m || bb[4 * j] > bb[4 * i + 2] + m || bb[4 * j + 3] < bb[4 * i + 1] - m || bb[4 * j + 1] > bb[4 * i + 3] + m);
+  for (let i = 0; i < n; i++) {
+    const h = B.height[i];
+    const a = B.area[i];
+    if (!(h >= 20 && a > 0 && a < SOLID_MAX_AREA && h / Math.sqrt(a) > SOLID_SLENDER)) continue;
+    const tall = 0.75 * h;
+    let slice = false;
+    if (index) {
+      const c0 = Math.max(0, Math.floor((bb[4 * i] - 3 - index.minX) / index.cell));
+      const c1 = Math.min(index.nx - 1, Math.floor((bb[4 * i + 2] + 3 - index.minX) / index.cell));
+      const r0 = Math.max(0, Math.floor((bb[4 * i + 1] - 3 - index.minZ) / index.cell));
+      const r1 = Math.min(index.nz - 1, Math.floor((bb[4 * i + 3] + 3 - index.minZ) / index.cell));
+      for (let r = r0; r <= r1 && !slice; r++) {
+        for (let c = c0; c <= c1 && !slice; c++) {
+          const cell = r * index.nx + c;
+          for (let k = index.start[cell]; k < index.start[cell + 1]; k++) {
+            const j = index.items[k];
+            if (j !== i && B.height[j] >= tall && near(i, j, 3)) {
+              slice = true;
+              break;
+            }
+          }
+        }
+      }
+    } else {
+      for (let j = 0; j < n && !slice; j++) if (j !== i && B.height[j] >= tall && near(i, j, 3)) slice = true;
+    }
+    if (!slice) {
+      B.solid[i] = 1;
+      count++;
+    }
+  }
+  return count;
+}
+/** Slenderness (height / sqrt(footprint area)) above which a small footprint is a solid structure. */
+export const SOLID_SLENDER = 5;
+/** Largest footprint (m²) treated as a solid structure. */
+export const SOLID_MAX_AREA = 400;
+
 /** Name of building i, or undefined. */
 export function buildingName(B, i) {
   if (!B.names) return undefined;
