@@ -5,14 +5,15 @@ Everything runs on CPU, and every model comes from a GitHub release
 (see fetch_models.sh). Subcommands:
 
   prep     trim the zero-shot reference voice and transcribe it
-  synth    synthesise the test passages for each engine/voice (sherpa-onnx)
+  synth    synthesise the test passages for each engine/voice (sherpa-onnx;
+           "kokoro-misaki" runs the same Kokoro weights with onnxruntime + misaki)
   eval     transcribe with NVIDIA Parakeet TDT 0.6B v2, score with UTMOS22
   report   aggregate metrics per voice into results/<round>.{csv,json,md}
   samples  export loudness-normalised MP3s for listening
 
 Examples:
   python -I bench.py synth --round screen --passages p1_war_begins
-  python -I bench.py synth --round final --voices "kokoro:af_heart" "piper:*"
+  python -I bench.py synth --round final --normalize --voices "kokoro-misaki:af_heart" "piper:*"
   python -I bench.py eval --round final && python -I bench.py report --round final
 """
 
@@ -208,7 +209,7 @@ def load_tokens(path: Path) -> dict[str, int]:
     return vocab
 
 
-def chunk_phonemes(phonemes: str, limit: int = 400) -> list[str]:
+def chunk_phonemes(phonemes: str, limit: int = 500) -> list[str]:
     """Pack sentences into chunks below Kokoro's 510-token context."""
     import re
 
@@ -262,7 +263,9 @@ class KokoroMisaki:
                 "style": style.astype(np.float32),
                 "speed": np.array([g.speed], dtype=np.float32),
             })[0]
-            pieces.append(np.asarray(audio, dtype=np.float32).reshape(-1))
+            # each chunk carries its own lead-in/out silence; cap it so pauses at
+            # chunk joins match the model's pauses between sentences
+            pieces.append(trim_edges(np.asarray(audio, dtype=np.float32).reshape(-1), self.sample_rate))
         samples = np.concatenate(pieces) if pieces else np.zeros(0, np.float32)
         return SimpleNamespace(samples=samples, sample_rate=self.sample_rate)
 
@@ -356,6 +359,18 @@ def pause_stats(x: np.ndarray, sr: int) -> dict:
         run = run + 1 if silent else 0
         longest = max(longest, run)
     return dict(speech_seconds=(idx[-1] - idx[0] + 1) * 0.02, longest_pause=longest * 0.02)
+
+
+def trim_edges(x: np.ndarray, sr: int, keep: float = 0.3) -> np.ndarray:
+    """Keep at most `keep` seconds of silence before and after the speech."""
+    db = frame_db(x, sr, 0.01)
+    voiced = np.flatnonzero(db > max(db.max(initial=-120.0) - 40.0, -60.0))
+    if voiced.size == 0:
+        return x
+    hop = int(sr * 0.01)
+    start = max(0, voiced[0] * hop - int(keep * sr))
+    end = min(len(x), (voiced[-1] + 1) * hop + int(keep * sr))
+    return x[start:end]
 
 
 def quietest_point(x: np.ndarray, sr: int, lo: float, hi: float) -> int:
