@@ -262,7 +262,7 @@ details.box summary { cursor: pointer; font-family: "Courier Prime", monospace; 
 .player canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .player .cap { position: absolute; left: 3%; top: 6%; font: 700 clamp(10px, 1.25vw, 16px)/1.2 "Courier Prime", monospace; letter-spacing: 0.16em; color: #dcc9a0; text-shadow: 0 1px 3px #000; white-space: pre; opacity: 0; transition: opacity 0.5s; }
 .player .cap.on { opacity: 1; }
-.player .subs { position: absolute; left: 6%; right: 6%; bottom: 5%; text-align: center; pointer-events: none; }
+.player .subs { position: absolute; left: 6%; right: 6%; bottom: 5%; text-align: center; text-wrap: balance; pointer-events: none; }
 .player .subs .who { font: 700 clamp(9px, 0.95vw, 13px)/1.2 "Source Sans 3", Arial, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; color: #d1ad6b; margin-bottom: 4px; text-shadow: 0 1px 3px #000; }
 .player .subs .txt { display: inline; font: 500 clamp(14px, 1.75vw, 26px)/1.32 "Source Serif 4", Georgia, serif; color: #f4efe5; text-shadow: 0 2px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); background: rgba(0, 0, 0, 0.28); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 0.3em; }
 .player .subs .txt.narr { font-style: italic; color: #e5dfd2; }
