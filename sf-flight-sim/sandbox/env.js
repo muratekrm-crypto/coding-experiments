@@ -2,7 +2,8 @@
 //   /sandbox/env.html?preset=noon&manual=1
 //   presets: sunrise, noon, golden, sunset, dusk, night, moon, moon-rise, karl-above, karl-gate,
 //            karl-inside, karl-sunset, coast, backlit (cumulus toward the sun), clouds-above,
-//            clouds-below, clouds-inside, clouds-under, clouds-far, clouds-golden, water
+//            clouds-below, clouds-inside, clouds-under, clouds-far, clouds-golden, clouds-near-below,
+//            clouds-horizon, clouds-cruise, water
 //   window.__preset(name, overrides) applies a preset at runtime (batch captures in ONE page load)
 //   (fog presets are meant for &terrain=real; the mock coastline is for sky/light/cloud/water checks)
 //   extra: &terrain=real (real DEM + land cover), &time=19, &fog=0.6, &clouds=0.5, &quality=low,
@@ -37,6 +38,12 @@ const PRESETS = {
   // distant fair-weather cumulus on the horizon (flat bases, no cotton balls)
   'clouds-far': { time: 15.5, fog: 0.2, clouds: 0.35, plane: false, fov: 50, cam: [-2000, 450, -12000], look: [-9000, 900, -26000] },
   'clouds-golden': { time: 18.3, fog: 0.2, clouds: 0.45, plane: false, cam: [-2000, 600, -14000], look: [-14000, 1300, -22000] },
+  // nearby cumulus 1.5-3 km away seen from below at ~12-40 deg (one connected mass each, no stacked balls)
+  'clouds-near-below': { time: 15, fog: 0.2, clouds: 0.6, plane: false, cam: [-3000, 500, -15000], look: [3000, 1800, -15000] },
+  // high coverage: the field continues to the horizon (far LOD + far sheet), no clear strip above it
+  'clouds-horizon': { time: 15, fog: 0.2, clouds: 0.85, plane: false, fov: 50, cam: [-2000, 600, -12000], look: [-9000, 1100, -40000] },
+  // cruise altitude over a 0.85 layer: clouds out to the horizon, not a disc under the aircraft
+  'clouds-cruise': { time: 14, fog: 0.2, clouds: 0.85, plane: false, cam: [-4000, 8500, -6000], look: [-9000, 1500, -30000] },
   // (cameras over mock WATER: in the strait between the mock SF and Marin / over the mock Bay)
   water: { time: 17.6, fog: 0.2, clouds: 0.3, cam: [-6500, 40, -22000], look: [-15000, 0, -22300] },
   moon: { time: 21.2, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [2000, 60, -19000], look: [0, 0, 0] },

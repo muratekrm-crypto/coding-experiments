@@ -973,39 +973,112 @@ describe('approach band over the Bay: a low final is never settled into the wate
     }
   });
 
-  it('turning away from the final disarms the law', () => {
+  it('turning away from the final disarms the law, and the turn loses no more height than with the approach band off', () => {
     for (const id of IDS) {
       const cfg = AIRCRAFT[id];
       // on the 3° path to the touchdown zone (120 m past the threshold), just above the band
       const startH = 2.25 * cfg.assist.flareHeight + 4;
-      const h = bayFinal(id, { startD: startH / Math.tan(3 * DEG) - 120, startH });
-      const st = h.state;
-      const io = h.sim.debug.io;
-      let armed = false;
-      for (let i = 0; i < 60 * 25; i++) {
-        const t = i / 60;
-        if (t < 4) {
-          // descending into the band on the glide path: armed
-          trackCentreline(h);
-          h.input.setAxisOverride('pitch', clamp((-st.groundSpeed * Math.tan(3 * DEG) - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
-          h.c.throttle = 0.3;
-          if (io.flare > 0) armed = true;
-        } else {
-          // then a level turn away (30° of bank) at approach power
-          h.input.setAxisOverride('roll', clamp((30 - st.roll) * 0.05, -1, 1));
-          h.input.setAxisOverride('pitch', clamp((0 - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
-          h.c.throttle = 0.65;
+      const res = [true, false].map((band) => {
+        const world = bayWorld();
+        if (!band) world.runways = [];
+        const h = bayFinal(id, { startD: startH / Math.tan(3 * DEG) - 120, startH, world });
+        const st = h.state;
+        const io = h.sim.debug.io;
+        let armed = false;
+        let minH = Infinity;
+        for (let i = 0; i < 60 * 25; i++) {
+          const t = i / 60;
+          if (t < 4) {
+            // descending into the band on the glide path: armed
+            trackCentreline(h);
+            h.input.setAxisOverride('pitch', clamp((-st.groundSpeed * Math.tan(3 * DEG) - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
+            h.c.throttle = 0.3;
+            if (io.flare > 0) armed = true;
+          } else {
+            // then a level turn away (30° of bank) at approach power, the stick holding a level path
+            h.input.setAxisOverride('roll', clamp((30 - st.roll) * 0.05, -1, 1));
+            h.input.setAxisOverride('pitch', clamp((0 - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1));
+            h.c.throttle = 0.65;
+            minH = Math.min(minH, st.position.y - cfg.gearHeight);
+          }
+          h.input.update(DT);
+          h.sim.update(DT, h.c);
+          if (st.crashed) break;
         }
-        h.input.update(DT);
-        h.sim.update(DT, h.c);
-        if (st.crashed) break;
+        const trk = (Math.atan2(st.velocity.x, -st.velocity.z) * 180) / Math.PI;
+        return { armed, minH, crashed: st.crashed, reason: st.crashReason, away: Math.abs(wrap180(trk - h.world.runway.heading)), flare: io.flare };
+      });
+      const [on, off] = res;
+      const label = `${id}: turned ${on.away.toFixed(0)}° away, lowest ${on.minH.toFixed(1)} m (band off ${off.minH.toFixed(1)} m)`;
+      expect(on.armed, `${id}: armed on final`).toBe(true);
+      expect(on.crashed, `${label}: ${on.reason}`).toBe(false);
+      expect(on.away, label).toBeGreaterThan(40);
+      expect(on.flare, label).toBe(0);
+      // the turn is the pilot's: the law never holds it down
+      expect(on.minH, label).toBeGreaterThan(off.minH - 1.5);
+    }
+  });
+
+  it('a stick held aft in a bank on final (15–35°) is never held down: at most ≈ 2 m more height lost than with the approach band off, never a crash', () => {
+    // QA: the flare loops used the lift-plane path rate, so a level turn read as a climb to be
+    // stopped and the ceiling capped the pitch rate below what the turn needs — a stick held aft
+    // in a bank sank toward the Bay (a Hornet into it). The loops now act on the vertical path
+    // (on top of the turn's own pitch rate), the law arms only within 15° of wings level and
+    // fades out between 15° and 30° of bank
+    const AT = { c172: 25, b737: 45, fa18: 40 };
+    const STICK = { c172: 0.25, b737: 0.3, fa18: 0.3 };
+    const ROLL = { c172: 0.5, b737: 0.5, fa18: 0.15 };
+    for (const id of IDS) {
+      const cfg = AIRCRAFT[id];
+      for (const bank of [15, 25, 35]) {
+        const res = [true, false].map((band) => {
+          const world = bayWorld();
+          if (!band) world.runways = [];
+          // on the 3° path to the aim point 300 m past the threshold (the runway 4 m above the Bay)
+          const d0 = 2500;
+          const h = bayFinal(id, { startD: d0, startH: 4 + (d0 + 300) * Math.tan(3 * DEG), world });
+          const st = h.state;
+          const r = h.world.runway;
+          const io = h.sim.debug.io;
+          const thr = speedHold(h);
+          let t0 = null;
+          let y0 = 0;
+          let minY = Infinity;
+          let armedAtBank = false;
+          for (let i = 0; i < 60 * 120; i++) {
+            const t = i / 60;
+            h.c.throttle = thr();
+            if (t0 === null) {
+              trackCentreline(h);
+              const along = alongTrack(h.world, st.position.x, st.position.z);
+              const gsAlt = r.elevation + Math.max(300 - along, 0) * Math.tan(3 * DEG) + cfg.gearHeight;
+              const vsCmd = clamp((gsAlt - st.position.y) * 0.08 - Math.tan(3 * DEG) * st.groundSpeed, -8, 2);
+              h.input.setAxisOverride('pitch', clamp((vsCmd - st.verticalSpeed) * 0.08 - st.angularVelocity.x * 0.4, -1, 1));
+              if (st.altitudeAGL < AT[id]) {
+                t0 = t;
+                y0 = st.position.y;
+                armedAtBank = io.flare > 0;
+              }
+            } else {
+              // roll into the bank (the bank hold keeps it) with the stick held aft for 6 s
+              h.input.setAxisOverride('roll', Math.abs(st.roll) < bank ? -ROLL[id] : null);
+              h.input.setAxisOverride('pitch', STICK[id]);
+              minY = Math.min(minY, st.position.y);
+              if (t - t0 >= 6) break;
+            }
+            h.input.update(DT);
+            h.sim.update(DT, h.c);
+            if (st.crashed) break;
+          }
+          return { lost: y0 - minY, crashed: st.crashed, reason: st.crashReason, armedAtBank, roll: st.roll };
+        });
+        const [on, off] = res;
+        const label = `${id} ${bank}° bank (${Math.abs(on.roll).toFixed(0)}° reached), stick ${STICK[id]} aft: lost ${on.lost.toFixed(1)} m (band off ${off.lost.toFixed(1)} m)`;
+        // (on the glide path in the band: the law was engaged when the pilot banked)
+        expect(on.armedAtBank, `${label}: armed`).toBe(true);
+        expect(on.crashed, `${label}: ${on.reason}`).toBe(false);
+        expect(on.lost, label).toBeLessThan(off.lost + 2);
       }
-      const trk = (Math.atan2(st.velocity.x, -st.velocity.z) * 180) / Math.PI;
-      const label = `${id}: turned ${Math.abs(wrap180(trk - h.world.runway.heading)).toFixed(0)}° away`;
-      expect(armed, `${id}: armed on final`).toBe(true);
-      expect(st.crashed, `${label}: ${st.crashReason}`).toBe(false);
-      expect(Math.abs(wrap180(trk - h.world.runway.heading)), label).toBeGreaterThan(40);
-      expect(io.flare, label).toBe(0);
     }
   });
 

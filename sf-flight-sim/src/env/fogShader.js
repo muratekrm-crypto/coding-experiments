@@ -34,9 +34,9 @@ export const BILLOW_TILE = 2400;
  * "Warm needs brightness" limiter for pixels dominated by the marine layer (see envFogApply): a warm
  * colour whose on-screen luminance (linear luminance x exposure) is below `lo` fades to the fog's
  * neutral grey `cool` of the same luminance (by up to `cap`), fully warm again above `hi`.
- * (lo / hi = ACES display values ~0.5 / ~0.65 for a neutral grey.)
+ * (lo / hi = ACES display values ~0.49 / ~0.6 for a neutral grey.)
  */
-export const FOG_WARM_LIMIT = Object.freeze({ lo: 0.18, hi: 0.3, cap: 0.9, warmRange: 0.08, cool: Object.freeze([0.975, 0.99, 1.03]) });
+export const FOG_WARM_LIMIT = Object.freeze({ lo: 0.17, hi: 0.26, cap: 0.9, warmRange: 0.08, cool: Object.freeze([0.975, 0.99, 1.03]) });
 
 /** Altitude-haze coefficients for a Karl level 0..1 (a damp marine day is a little hazier). */
 export function hazeForLevel(level) {
@@ -295,7 +295,8 @@ void envFogApply(inout vec3 color, vec3 rel, bool sky) {
   // pink murk (dusk / dawn: the haze in-scatter of the glowing horizon over 10-40 km, and the haze
   // extinction reddening the tops). Below ~0.6 on screen it fades to the fog's luminous neutral grey
   // of the same luminance; bright golden-hour / afterglow fog keeps its peach.
-  float fogW = 1.0 - Tm;
+  // (weight: the pixel IS fog — an opaque blanket counts fully, a thin veil over terrain barely)
+  float fogW = (1.0 - Tm) * (1.0 - Tm);
   if (fogW > 0.003) {
     float Yf = dot(color, vec3(0.2126, 0.7152, 0.0722));
     float warm = smoothstep(0.0, ${glslFloat(WARM.warmRange)}, (color.r - color.b) / max(Yf, 1e-6));

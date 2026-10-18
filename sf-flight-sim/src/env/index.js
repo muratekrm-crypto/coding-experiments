@@ -4,6 +4,9 @@
 // ctx.env = { sun, sunDirection, moonDirection, hemi, nightFactor, sunElevation, timeOfDay, fogColor,
 //             skyColor, fogUniforms, setTimeOfDay(h, {immediate}), marineDensityAt(x,y,z),
 //             visibilityAt(x,y,z), … }  — assigned at the START of init so later systems can read it.
+// Env also installs the renderer's transparent sort (cloud layer, see clouds.js): other systems'
+// world-space transparent batches may set userData.envCloudSide ('near' | 'sky' | 'below' | 'above' |
+// 'mixed') or userData.envSortPoint {x, y, z} so they are drawn on the right side of the clouds.
 import * as THREE from 'three';
 import { createFogStruct, installFogChunks, FOG_GLSL_API, hazeForLevel } from './fogShader.js';
 import { computePalette, NIGHT } from './palette.js';

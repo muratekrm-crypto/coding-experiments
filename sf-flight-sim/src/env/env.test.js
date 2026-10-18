@@ -1,8 +1,8 @@
 // Pure-JS parts of the env system: noise tiles, cloud puff generation, fog chunk plumbing.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { fbmTile, createEnvNoise, createBillowTile, createWaterNormals, sampleTile } from './noise.js';
-import { generatePuffs, CLOUD_BASE, CLOUD_TOP } from './clouds.js';
+import { fbmTile, createEnvNoise, createBillowTile, createWaterNormals, sampleTile, hash2 } from './noise.js';
+import { generatePuffs, createPuffBuilder, CLOUD_BASE, CLOUD_TOP, CLOUD_LOD, lodKeep } from './clouds.js';
 import { createFogStruct, installFogChunks, FOG_LIB_GLSL } from './fogShader.js';
 
 describe('noise tiles', () => {
@@ -87,19 +87,29 @@ describe('cloud puffs', () => {
     expect(generatePuffs(0, 0, 20000, -1).count).toBe(0);
   });
 
-  it('cumulus are flat-based masses, not balls: wider than tall, a continuous body over the base', () => {
-    const r = generatePuffs(-5000, -15000, 28000, 0.6);
+  const byCloud = (r) => {
     const clouds = new Map();
     for (let i = 0; i < r.count; i++) {
       const key = `${r.cloud[4 * i]},${r.cloud[4 * i + 2]}`;
       if (!clouds.has(key)) clouds.set(key, []);
       clouds.get(key).push(i);
     }
+    return clouds;
+  };
+
+  it('cumulus are flat-based masses, not balls: wider than tall, a continuous body over the base', () => {
+    const AX = -5000;
+    const AZ = -15000;
+    const r = generatePuffs(AX, AZ, 28000, 0.6);
+    const clouds = byCloud(r);
     expect(clouds.size).toBeGreaterThan(100);
+    let near = 0;
     for (const idx of clouds.values()) {
       const i0 = idx[0];
       const cx = r.cloud[4 * i0];
       const cz = r.cloud[4 * i0 + 2];
+      if (Math.hypot(cx - AX, cz - AZ) > CLOUD_LOD.near) continue; // (far clouds: LOD subsets, below)
+      near++;
       const base = r.cloud[4 * i0 + 3];
       const ext = r.shape[2 * i0];
       let top = base;
@@ -113,6 +123,103 @@ describe('cloud puffs', () => {
       expect(idx.length).toBeGreaterThanOrEqual(9); // (few-puff clouds read as loose balls)
       expect(2 * ext).toBeGreaterThan((top - base) * 0.9); // fair-weather cumulus: about as wide as tall, or wider
       expect(core).toBe(true);
+    }
+    expect(near).toBeGreaterThan(10);
+  });
+
+  it('every puff is attached to its cloud: overlaps another of its puffs by >= 30 % of the smaller radius (no floating balls / beads)', () => {
+    for (const cov of [0.35, 0.6, 0.85]) {
+      const r = generatePuffs(0, 0, 9000, cov); // (all within the full-detail LOD range)
+      let checked = 0;
+      const loose = []; // (collected, asserted once: per-puff expect() calls are slow on a busy CPU)
+      for (const idx of byCloud(r).values()) {
+        for (const i of idx) {
+          const ri = r.data[4 * i];
+          let ok = idx.length === 1;
+          for (const j of idx) {
+            if (j === i) continue;
+            const rj = r.data[4 * j];
+            const d = Math.hypot(r.pos[3 * i] - r.pos[3 * j], r.pos[3 * i + 1] - r.pos[3 * j + 1], r.pos[3 * i + 2] - r.pos[3 * j + 2]);
+            if (d <= 0.85 * (ri + rj) - 0.3 * Math.min(ri, rj) + 0.5) ok = true;
+          }
+          if (!ok) loose.push(`puff ${i} at y ${r.pos[3 * i + 1].toFixed(0)}`);
+          checked++;
+        }
+      }
+      expect(loose, `cov ${cov}`).toEqual([]);
+      expect(checked).toBeGreaterThan(100);
+    }
+  });
+
+  it('distance LOD: far clouds keep a share of their puffs that still spans their full height; the field reaches the full radius', () => {
+    const AX = 0;
+    const AZ = 0;
+    for (const cov of [0.6, 0.85, 1]) {
+      const r = generatePuffs(AX, AZ, 28000, Math.min(1, cov + 0.07));
+      expect(r.reach, `cov ${cov}`).toBeGreaterThanOrEqual(27000);
+      // (violations collected and asserted once: thousands of expect() calls are slow on a busy CPU)
+      let lodMin = Infinity;
+      let lodMax = -Infinity;
+      let worst = Infinity;
+      let worstAt = '';
+      for (const idx of byCloud(r).values()) {
+        const i0 = idx[0];
+        const d = Math.hypot(r.cloud[4 * i0] - AX, r.cloud[4 * i0 + 2] - AZ);
+        const base = r.cloud[4 * i0 + 3];
+        const h = r.shape[2 * i0 + 1] / 0.58; // (the generator stores max(h * 0.58, 150))
+        const keep = lodKeep(d);
+        let top = base;
+        for (const i of idx) {
+          const lod = r.data[4 * i + 2];
+          lodMin = Math.min(lodMin, lod);
+          lodMax = Math.max(lodMax, lod);
+          if (lod <= keep) top = Math.max(top, r.pos[3 * i + 1] + r.data[4 * i] * 0.85 * Math.pow(keep, -0.33));
+        }
+        if (r.shape[2 * i0 + 1] > 150 && (top - base) / h < worst) {
+          worst = (top - base) / h;
+          worstAt = `cov ${cov} d ${d.toFixed(0)}`;
+        }
+      }
+      expect(lodMin, `cov ${cov}`).toBeGreaterThan(0);
+      expect(lodMax, `cov ${cov}`).toBeLessThan(1);
+      // the kept puffs of every cloud still reach >= 80 % of its full height
+      expect(worst, worstAt).toBeGreaterThan(0.8);
+    }
+    expect(lodKeep(0)).toBe(1);
+    expect(lodKeep(CLOUD_LOD.near)).toBe(1);
+    expect(lodKeep(CLOUD_LOD.far)).toBeCloseTo(CLOUD_LOD.min, 6);
+    expect(lodKeep(60000)).toBe(CLOUD_LOD.min);
+  });
+
+  it('time-sliced generation (tiny budgets, many steps) builds exactly the same field', () => {
+    const ref = generatePuffs(3000, -9000, 22000, 0.8);
+    const b = createPuffBuilder();
+    b.start(3000, -9000, 22000, 0.8);
+    let steps = 0;
+    while (!b.step(0.01)) steps++;
+    const r = b.result();
+    expect(steps).toBeGreaterThan(2);
+    expect(r.count).toBe(ref.count);
+    expect(r.reach).toBe(ref.reach);
+    for (const k of ['pos', 'data', 'cloud', 'shape']) {
+      const w = { pos: 3, data: 4, cloud: 4, shape: 2 }[k];
+      expect(Array.from(r[k].subarray(0, r.count * w))).toEqual(Array.from(ref[k].subarray(0, ref.count * w)));
+    }
+  });
+
+  it('the far sheet shader hash (uint arithmetic) is noise.js hash2 bit for bit', () => {
+    // the GLSL envHash in clouds.js, written with JS uint32 arithmetic
+    const mul = (a, b) => Math.imul(a, b) >>> 0;
+    const envHash = (x, y, seed) => {
+      let h = (mul(x >>> 0, 374761393) + mul(y >>> 0, 668265263) + mul(seed, 2147483647)) >>> 0;
+      h = mul((h ^ (h >>> 13)) >>> 0, 1274126177);
+      h = (h ^ (h >>> 16)) >>> 0;
+      return h / 4294967296;
+    };
+    for (let i = -60; i < 60; i += 7) {
+      for (let j = -60; j < 60; j += 5) {
+        for (const s of [101, 102, 103, 105, 106, 107]) expect(envHash(i, j, s)).toBe(hash2(i, j, s));
+      }
     }
   });
 
@@ -312,6 +419,20 @@ describe('cloud-aware transparent sort', async () => {
       cloudItem,
     ];
     expect(order(items, clouds.transparentSort)).toEqual(['cityLights', 'roadTraffic', 'clouds', 'env-cloud-cores', 'canopy']);
+    clouds.dispose();
+  });
+
+  it('cloud materials (puffs, cores, far sheet) follow the log-depth contract; the sheet sorts just before the puffs', () => {
+    const { clouds, item, cloudItem, coreItem, real } = setup(300);
+    for (const m of [clouds.mesh.material, clouds.coreMesh.material, clouds.sheetMesh.material]) {
+      expect(m.vertexShader, m.name).toContain('#include <logdepthbuf_pars_vertex>');
+      expect(m.vertexShader, m.name).toContain('#include <logdepthbuf_vertex>');
+      expect(m.fragmentShader, m.name).toContain('#include <logdepthbuf_pars_fragment>');
+      expect(m.fragmentShader, m.name).toContain('#include <logdepthbuf_fragment>');
+    }
+    expect(clouds.sheetMesh.visible).toBe(true);
+    const names = order([coreItem, item('cityLights', [0, 0, 0], 4), cloudItem, real(clouds.sheetMesh), item('aiHigh', [0, 3400, 9000], 20)], clouds.transparentSort);
+    expect(names).toEqual(['aiHigh', 'env-cloud-sheet', 'clouds', 'env-cloud-cores', 'cityLights']);
     clouds.dispose();
   });
 

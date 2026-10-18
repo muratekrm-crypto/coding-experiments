@@ -4,11 +4,13 @@
 // Modes: chase (critically damped, horizon-stabilised, look-ahead, mouse orbit that eases back,
 // wheel zoom) · cockpit (head look, subtle G motion, near 0.05) · orbit · tower (SFO tower cab near
 // SFO, else a scenic vista with line of sight, else a roaming ground observer) · flyby · replay
-// (cinematic cuts planned from the replay buffer). The camera never goes below ground/water and
+// (cinematic cuts planned over the whole replay). The camera never goes below ground/water and
 // snaps (no lerp artefacts) on aircraft change, reset, teleport and replay cuts. Fixed cameras
 // (tower, flyby, replay long-lens shots) track with velocity feed-forward and a frame guard, so
 // even a jet crossing at 220 m/s stays in a 2° frame; after a crash under Karl the Fog every
-// outside camera watches the fog top above the wreck instead of grey.
+// outside camera watches the fog top above the wreck instead of grey. The tower cab camera stands
+// at the glass and never frames its own roof. Each camera family keeps its own wheel zoom, and
+// every lens is clamped (a zoomed-out chase never turns a long lens into a 300° "fov").
 import * as THREE from 'three';
 import { SpringVec3, SpringQuat, approach, clamp, lerp, smoothstep } from './spring.js';
 import { VISTAS } from './vistas.js';
@@ -17,6 +19,16 @@ export const CAMERA_MODES = ['chase', 'cockpit', 'orbit', 'tower', 'flyby'];
 const DEG = Math.PI / 180;
 const UP = new THREE.Vector3(0, 1, 0);
 const DEFAULT_INFO = { cockpitEye: [0, 1, -2], cockpitFov: 65, cockpitPitch: -6 * DEG, chase: { distance: 15, height: 3.5 }, radius: 6 };
+/**
+ * Wheel zoom range per camera family. chase: distance factor; cockpit, lens (tower / flyby) and
+ * replay: lens factor (replay chase shots: distance). Each family keeps its own zoom, so a chase
+ * zoomed far out does not carry over into a long lens or the cockpit.
+ */
+export const ZOOM_RANGE = Object.freeze({ chase: [0.35, 5], cockpit: [0.45, 1.2], lens: [0.25, 2.5], replay: [0.5, 2] });
+/** Zoom family of a camera mode (see ZOOM_RANGE; the orbit view zooms its own distance). */
+export const zoomFamily = (mode) => (mode === 'cockpit' ? 'cockpit' : mode === 'tower' || mode === 'flyby' ? 'lens' : mode === 'replay' ? 'replay' : 'chase');
+/** Final lens limits (deg) of the zoomable modes. */
+export const LENS_LIMITS = Object.freeze({ tower: [1, 70], flyby: [3, 75], cockpit: [25, 90], replayFixed: [1.5, 75] });
 /**
  * Fixed cameras (tower, replay long-lens shots) need a clear line through the env's fog + haze:
  * optical depth below this (≥ 30 % of the aircraft's contrast survives).
@@ -43,7 +55,18 @@ export const MOTION_LEAD = 0.3;
 export const FRAME_GUARD = 0.72;
 /** A control tower cab camera ignores obstacles this close (m, horizontally): its own tower. */
 const CAB_SELF_R = 14;
-const CAB_LIFTS = [0];
+/**
+ * Control tower cab camera (QA v3 r3). The eye stands at the cab glass on the side it looks to (a
+ * controller at the window): `window` m from the tower axis, at the cab's eye height — not in the
+ * middle of the cab, where the roof's deep overhang (SFO 2016 tower: soffit out to ~11.6 m from
+ * the axis, 4.4–4.7 m above the eye) rings the view with its grey underside at 22–25° elevation.
+ * From the glass the roof only covers views steeper than ~50°; a frame with any ray reaching
+ * `roofEdge` m from the axis higher than `roofRise` m above the eye is never shown from the cab —
+ * another vantage point takes over, and the cab is skipped for `ban` s after such a cut.
+ */
+export const CAB = Object.freeze({ window: 8.2, roofEdge: 11.8, roofRise: 4.35, ban: 4 });
+/** Tower view of a wreck under Karl the Fog: this many metres around the fog-top focus fill the half-frame. */
+const FOG_FOCUS_HALF = 260;
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -51,22 +74,25 @@ const _c = new THREE.Vector3();
 const _fwd = new THREE.Vector3();
 const _up = new THREE.Vector3();
 const _right = new THREE.Vector3();
+const _eye = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+const _r2 = new THREE.Vector3();
+const _u2 = new THREE.Vector3();
+const _ray = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
 const _m = new THREE.Matrix4();
 const _e = new THREE.Euler();
 
-/** Replay shot list (cycled). */
-const SHOTS = [
-  { type: 'chase', len: 5.5 },
-  { type: 'flyby', len: 5 },
-  { type: 'side', len: 4.5 },
-  { type: 'tower', len: 6 },
-  { type: 'chaseLow', len: 4.5 },
-  { type: 'flyby', len: 4.5 },
-  { type: 'cockpit', len: 3.5 },
-  { type: 'tower', len: 5 },
-];
+/**
+ * Replay shot types in the order they are cut together. Each replay takes ~SHOT_PACE s shots
+ * from this ring, starting a little further along every time, stretched to fill the replay.
+ */
+export const SHOT_ORDER = Object.freeze(['chase', 'flyby', 'side', 'tower', 'chaseLow', 'cockpit', 'flyby', 'tower']);
+/** Relative length of each replay shot type. */
+const SHOT_LEN = Object.freeze({ chase: 5.5, flyby: 5, side: 4.5, tower: 6, chaseLow: 4.5, cockpit: 3.5 });
+/** Average replay shot length (s): a 30 s replay gets 7 shots, a 9 s crash replay 2. */
+export const SHOT_PACE = 4.4;
 
 export class CameraDirector {
   /**
@@ -87,8 +113,9 @@ export class CameraDirector {
     this.snapNext = true;
     this.ground = { height: 0, type: 'ground', friction: 0.8 };
     // user input state
-    this.zoom = 1;
-    this.zoomTarget = 1;
+    this.zoom = 1; // smoothed zoom of the current mode's family
+    /** wheel zoom per camera family (see ZOOM_RANGE); `zoomTarget` is the current family's */
+    this.zooms = { chase: 1, cockpit: 1, lens: 1, replay: 1 };
     this.dragging = false;
     this.idle = 10; // seconds since the last look input
     this.lookYaw = 0; // chase orbit offsets (ease back)
@@ -109,14 +136,20 @@ export class CameraDirector {
     this.accel = new THREE.Vector3();
     this.hasPrev = false;
     this.fov = camera.fov;
-    this.fixed = null; // tower/flyby anchor { x, y, z, name }
+    this.fixed = null; // tower/flyby anchor { x, y, z, name, cab? }
     this.fixedAge = 0;
     this.flySide = 1;
     this.towerCheck = 0;
+    this.cabBan = 0; // s left during which tower cabs are skipped (after a cut away from the roof)
+    this.cabDir = new THREE.Vector3(0, 0, -1); // horizontal direction from the cab axis to its eye (at the glass)
     this.dynObserver = null;
+    this.plan = null; // replay shot plan [{ type, start, end }] (s into the replay)
+    this.replayCount = 0;
     this.shotIndex = -1;
+    this.shotStart = 0;
     this.shotEnd = 0;
     this.shot = null;
+    this.shotView = null; // what the current replay shot actually shows (a crashed cockpit shot: chase)
     this.lastCut = 0;
     this.clamped = false; // last frame's camera was raised by the ground clamp
     this.wreck = 0; // 0..1 eased "aircraft destroyed" framing of the chase camera
@@ -137,8 +170,23 @@ export class CameraDirector {
     this.mode = mode;
     this.fixed = null;
     this.shotIndex = -1;
+    this.plan = null;
+    this.shot = null;
+    this.shotView = null;
+    this.cabBan = 0;
     if (mode !== 'replay') this.lookYaw = this.lookPitch = 0;
     this.requestSnap();
+  }
+
+  /** Wheel zoom target of the current mode's family, clamped to its ZOOM_RANGE. */
+  get zoomTarget() {
+    return this.zooms[zoomFamily(this.mode)];
+  }
+
+  set zoomTarget(v) {
+    const f = zoomFamily(this.mode);
+    const [lo, hi] = ZOOM_RANGE[f];
+    this.zooms[f] = Number.isFinite(v) ? clamp(v, lo, hi) : 1;
   }
 
   /** Mouse/touch drag in pixels (dx right, dy down). */
@@ -157,17 +205,19 @@ export class CameraDirector {
     }
   }
 
-  /** Wheel zoom: factor > 1 zooms out. */
+  /** Wheel zoom: factor > 1 zooms out (the current mode's family only, see ZOOM_RANGE). */
   zoomBy(factor) {
+    if (!(factor > 0) || !Number.isFinite(factor)) return;
     if (this.mode === 'orbit') this.orbitDist = clamp(this.orbitDist * factor, 0.35, 6);
-    else this.zoomTarget = clamp(this.zoomTarget * factor, this.mode === 'cockpit' ? 0.45 : 0.35, this.mode === 'cockpit' ? 1.2 : 5);
+    else this.zoomTarget = this.zoomTarget * factor;
   }
 
-  /** Double click: recentre. */
+  /** Double click: recentre (and the current family's zoom back to 1). */
   recenter() {
     this.lookYaw = this.lookPitch = 0;
     this.headYaw = this.headPitch = 0;
-    this.zoomTarget = 1;
+    if (this.mode === 'orbit') this.orbitDist = 1;
+    else this.zoomTarget = 1;
   }
 
   // ------------------------------------------------------------------------------------- helpers
@@ -253,6 +303,8 @@ export class CameraDirector {
    */
   update(dt, T) {
     if (!T?.position) return;
+    const P = T.position;
+    if (!Number.isFinite(P.x + P.y + P.z)) return this.camera; // a broken pose: keep the last frame
     dt = clamp(dt || 0, 0, 0.1);
     const info = T.info ?? DEFAULT_INFO;
     const snap = this.snapNext;
@@ -329,6 +381,9 @@ export class CameraDirector {
       default:
         fov = this.chase(dt, T, info, snap, 1, 0);
     }
+    // every lens stays a lens (the modes clamp their own; this is the last line of defence)
+    fov = Number.isFinite(fov) ? clamp(fov, 0.5, 120) : 60;
+    if (!Number.isFinite(this.fov)) this.fov = fov;
     // a cut (snap, flyby re-placement, tower anchor change, replay shot) also cuts the lens
     this.fov = snap || this.cut ? fov : lerp(this.fov, fov, approach(this.mode === 'tower' || this.mode === 'flyby' ? 4 : 10, dt));
     this.cut = false;
@@ -339,8 +394,37 @@ export class CameraDirector {
     }
     // after the lens is final: a fixed camera never loses the aircraft out of its frame
     if (this.guard) this.frameGuard(T.position, FRAME_GUARD);
+    const cp = cam.position;
+    const cq = cam.quaternion;
+    if (!Number.isFinite(cp.x + cp.y + cp.z + cq.x + cq.y + cq.z + cq.w)) this.recover(T, info);
     cam.updateMatrixWorld();
     return cam;
+  }
+
+  /**
+   * Last-resort recovery from a non-finite camera (it would otherwise stay NaN until the next cut:
+   * the springs carry it): reset the rig and frame the aircraft from behind, snapping next frame.
+   */
+  recover(T, info) {
+    const cam = this.camera;
+    const p = T.position;
+    this.lookPoint.snap(p);
+    this.offset.snap(_a.set(0, info.chase.height, info.chase.distance));
+    this.lookOff.snap(_a.set(0, 0, 0));
+    this.headOff.snap(_a);
+    this.qSmooth.snap(T.quaternion);
+    this.fixed = null;
+    this.shot = null;
+    this.shotIndex = -1;
+    this.snapNext = true;
+    cam.position.copy(p).add(this.offset.value);
+    this.clampAboveGround(cam.position, 1);
+    cam.up.copy(UP);
+    cam.lookAt(p);
+    if (!Number.isFinite(cam.quaternion.x + cam.quaternion.y + cam.quaternion.z + cam.quaternion.w)) cam.quaternion.identity();
+    this.fov = 60;
+    cam.fov = 60;
+    cam.updateProjectionMatrix();
   }
 
   // ------------------------------------------------------------------------- fixed cameras
@@ -363,8 +447,8 @@ export class CameraDirector {
    * the half-frame, and the frame is at least as wide as the angle the aircraft sweeps across the
    * line of sight in MOTION_LEAD seconds (lead room for a fast crossing).
    */
-  longLens(T, halfSize, minFov, maxFov) {
-    _b.subVectors(T.position, this.camera.position);
+  longLens(T, halfSize, minFov, maxFov, from = this.camera.position) {
+    _b.subVectors(T.position, from);
     const dist = Math.max(_b.length(), 1);
     let fov = (2 * Math.atan(halfSize / dist)) / DEG;
     const v = T.velocity;
@@ -388,17 +472,20 @@ export class CameraDirector {
     const dl = _fwd.length();
     _b.subVectors(p, cam.position);
     const da = _b.length();
-    if (dl < 1e-6 || da < 1e-6) return false;
+    if (!(dl > 1e-6 && da > 1e-6)) return false;
     _fwd.divideScalar(dl);
     _b.divideScalar(da);
     const halfV = (this.fov * DEG) / 2;
     const half = Math.min(halfV, Math.atan(Math.tan(halfV) * cam.aspect));
+    // (no lens to guard: a degenerate fov or aspect; the aircraft dead centre needs no turn)
+    if (!(half > 1e-4 && half < Math.PI / 2)) return false;
     const lim = half * frac;
     const ang = Math.acos(clamp(_fwd.dot(_b), -1, 1));
-    if (ang <= lim) return false;
+    if (!(ang > lim) || ang < 1e-6) return false;
     _q.setFromUnitVectors(_fwd, _b);
     _q2.identity().slerp(_q, (ang - lim) / ang);
     _fwd.applyQuaternion(_q2);
+    if (!Number.isFinite(_fwd.x + _fwd.y + _fwd.z)) return false;
     lp.copy(cam.position).addScaledVector(_fwd, dl);
     cam.lookAt(lp);
     return true;
@@ -493,7 +580,9 @@ export class CameraDirector {
     cam.quaternion.copy(T.quaternion).multiply(_q2);
     cam.up.set(0, 1, 0).applyQuaternion(T.quaternion);
     this.clamped = false;
-    return (info.cockpitFov ?? 65) * this.zoom;
+    // (a replay's cockpit shot has no wheel zoom of its own)
+    const [lo, hi] = LENS_LIMITS.cockpit;
+    return clamp((info.cockpitFov ?? 65) * (this.mode === 'cockpit' ? this.zoom : 1), lo, hi);
   }
 
   // ---------------------------------------------------------------------------------- orbit
@@ -530,11 +619,12 @@ export class CameraDirector {
     const cands = [];
     const ap = this.getAirports?.();
     const cab = ap?.towerCab;
-    // control tower cabs (SFO + any other field the airports system knows) win when close
+    // control tower cabs (SFO + any other field the airports system knows) win when close —
+    // unless one just had to cut away from its own roof (cabBan)
     const cabs = ap?.towerCabs ? Object.entries(ap.towerCabs) : [];
     if (cab && !cabs.length) cabs.push(['sfo', cab]);
-    for (const [id, c] of cabs) {
-      if (!c || !Number.isFinite(c.x)) continue;
+    for (const [id, c] of this.cabBan > 0 ? [] : cabs) {
+      if (!c || !Number.isFinite(c.x + c.y + c.z)) continue;
       const d = Math.hypot(c.x - p.x, c.z - p.z);
       if (d < 9000) cands.push({ name: `${id.toUpperCase()} tower`, x: c.x, y: c.y, z: c.z, d: d * 0.5, cab: true });
     }
@@ -553,15 +643,23 @@ export class CameraDirector {
       if (tried >= 8) break;
       if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < info.radius * 3) continue;
       tried++;
-      // a control tower cab sees out at its own eye height (its tower's volume around it is no
-      // obstacle); a vista whose local crest is in the way may stand a little higher (a mast /
-      // the hilltop) — the vista in use keeps its height first: no jump between re-checks
+      if (c.cab) {
+        // a control tower cab sees out from the glass facing the aircraft, at its own eye height
+        // (its tower's volume around it is no obstacle), and only frames what stays below its
+        // roof: a looser margin for the cab in use (no flapping at the limit)
+        const inUse = !!(cur?.cab && cur.name === c.name);
+        if (!this.cabEyeToward(c, p, _eye)) continue;
+        if (!this.cabFrameClear(_eye, c, _dir.subVectors(p, _eye).normalize(), this.towerLens(T, info, _eye) * (inUse ? 1.08 : 1.3), this.camera.aspect)) continue;
+        if (!this.blocked(_eye, p, CAB_SELF_R) && this.seesThroughAir(_eye, p, tauFor(c))) return c;
+        continue;
+      }
+      // a vista whose local crest is in the way may stand a little higher (a mast / the hilltop)
+      // — the vista in use keeps its height first: no jump between re-checks
       const y0 = c.y;
-      const lifts = c.cab ? CAB_LIFTS : cur && c.name === cur.name ? [cur.y - y0, ...VISTA_LIFTS] : VISTA_LIFTS;
-      const selfR = c.cab ? CAB_SELF_R : 0;
+      const lifts = cur && c.name === cur.name ? [cur.y - y0, ...VISTA_LIFTS] : VISTA_LIFTS;
       for (const lift of lifts) {
         _a.set(c.x, y0 + lift, c.z);
-        if (!this.blocked(_a, p, selfR) && this.seesThroughAir(_a, p, tauFor(c))) {
+        if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(c))) {
           c.y = _a.y;
           return c;
         }
@@ -666,8 +764,8 @@ export class CameraDirector {
   }
 
   tower(dt, T, info, snap) {
-    const cam = this.camera;
     this.towerCheck -= dt;
+    if (this.cabBan > 0) this.cabBan -= dt;
     if (snap || !this.fixed || this.towerCheck <= 0) {
       this.towerCheck = 1.5;
       const a = this.pickTowerAnchor(T, info);
@@ -678,13 +776,110 @@ export class CameraDirector {
         this.cut = true;
       }
     }
-    cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
-    this.clamped = this.clampAboveGround(cam.position, 1.5);
+    let fov = this.aimTower(dt, T, info, snap);
+    // a tower cab never frames its own roof (a climb or a zoom-out can take the frame up there
+    // between re-checks): cut to another vantage point at once
+    if (this.fixed.cab && !this.cabViewClear(T, snap ? fov : Math.max(fov, this.fov))) {
+      this.cabBan = CAB.ban;
+      this.towerCheck = 1.5;
+      this.fixed = this.pickTowerAnchor(T, info);
+      this.cut = true;
+      fov = this.aimTower(dt, T, info, true);
+    }
+    this.guard = true;
+    return fov;
+  }
+
+  /** Places the tower camera at its anchor (a cab: at the glass facing the look point), tracks and frames the aircraft. */
+  aimTower(dt, T, info, snap) {
+    const cam = this.camera;
+    const f = this.fixed;
     this.track(T, 6, dt, snap);
+    if (f.cab) {
+      // the eye walks along the cab glass with the view (smoothly: it follows the tracking spring)
+      const to = snap ? T.position : this.lookPoint.value;
+      const dx = to.x - f.x;
+      const dz = to.z - f.z;
+      const h = Math.hypot(dx, dz);
+      if (h > 1) this.cabDir.set(dx / h, 0, dz / h);
+      cam.position.set(f.x + this.cabDir.x * CAB.window, f.y, f.z + this.cabDir.z * CAB.window);
+    } else {
+      cam.position.set(f.x, f.y, f.z);
+    }
+    this.clamped = this.clampAboveGround(cam.position, 1.5);
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
-    this.guard = true;
-    return this.longLens(T, info.radius * 2.3, 1.5, 50) * this.zoom;
+    return this.towerLens(T, info);
+  }
+
+  /**
+   * Tower view lens (deg) for a camera at `from`: the aircraft framing with the wheel zoom, clamped.
+   * A wreck under Karl the Fog is watched with a wide lens around its fog-top focus (the bridge
+   * towers, the smoke and the layer itself), not a 1.5° crop of featureless fog.
+   */
+  towerLens(T, info, from = this.camera.position) {
+    const [lo, hi] = LENS_LIMITS.tower;
+    const auto = this.fogFocus ? this.longLens(T, FOG_FOCUS_HALF, 18, 45, from) : this.longLens(T, info.radius * 2.3, 1.5, 50, from);
+    return clamp(auto * this.zoom, lo, hi);
+  }
+
+  /**
+   * The eye of tower cab `c` at the glass facing the horizontal direction to `p`. Returns `out`,
+   * or null when `p` is right above the cab (no direction to face).
+   */
+  cabEyeToward(c, p, out) {
+    const dx = p.x - c.x;
+    const dz = p.z - c.z;
+    const h = Math.hypot(dx, dz);
+    if (!(h > 1)) return null;
+    return out.set(c.x + (dx / h) * CAB.window, c.y, c.z + (dz / h) * CAB.window);
+  }
+
+  /**
+   * true when no ray of a frame (camera at `eye` looking along unit `fwd` with a level horizon,
+   * vertical fov `fov` deg, `aspect`) reaches the roof of the tower cab whose axis is at `axis`
+   * (x, z): every ray must pass below CAB.roofRise (above the eye) by the time it is CAB.roofEdge
+   * from the axis. Samples the frame's border and centre (the top edge is the critical part).
+   */
+  cabFrameClear(eye, axis, fwd, fov, aspect) {
+    if (!(fov > 0) || !Number.isFinite(fov)) return false;
+    _r2.crossVectors(fwd, UP);
+    if (_r2.lengthSq() < 1e-8) return false; // looking straight up (or down)
+    _r2.normalize();
+    _u2.crossVectors(_r2, fwd).normalize();
+    const tv = Math.tan((Math.min(fov, 170) * DEG) / 2);
+    const th = tv * (aspect > 0 ? aspect : 1);
+    const ex = eye.x - axis.x;
+    const ez = eye.z - axis.z;
+    const c0 = ex * ex + ez * ez - CAB.roofEdge * CAB.roofEdge; // < 0: the eye is inside the roof ring
+    for (let i = 0; i < 11; i++) {
+      // top edge (7 points), the upper side edges and the centre
+      const u = i < 7 ? i / 3 - 1 : i < 9 ? (i === 7 ? -1 : 1) : 0;
+      const v = i < 7 ? 1 : i < 9 ? 0.5 : i === 9 ? 0 : -1;
+      _ray.copy(fwd).addScaledVector(_r2, u * th).addScaledVector(_u2, v * tv);
+      if (_ray.y <= 0) continue; // going down: never reaches the roof
+      const hl = Math.hypot(_ray.x, _ray.z);
+      if (hl < 1e-9) return false;
+      const nx = _ray.x / hl;
+      const nz = _ray.z / hl;
+      const b = ex * nx + ez * nz;
+      const disc = b * b - c0;
+      if (disc < 0) continue; // (an eye outside the ring looking away from it)
+      const t = -b + Math.sqrt(disc); // horizontal run to the roof edge ring
+      if (t > 0 && (t * _ray.y) / hl > CAB.roofRise) return false;
+    }
+    return true;
+  }
+
+  /** The tower cab frame this update shows — and one centred on the aircraft — stay below the cab roof. */
+  cabViewClear(T, fov) {
+    const cam = this.camera;
+    const f = this.fixed;
+    _dir.set(0, 0, -1).applyQuaternion(cam.quaternion);
+    if (!this.cabFrameClear(cam.position, f, _dir, fov, cam.aspect)) return false;
+    _dir.subVectors(T.position, cam.position);
+    if (_dir.lengthSq() < 1e-6) return false;
+    return this.cabFrameClear(cam.position, f, _dir.normalize(), fov, cam.aspect);
   }
 
   /** true when the env's marine layer is thick at p (no env: never). */
@@ -757,28 +952,90 @@ export class CameraDirector {
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
     this.guard = true;
-    return this.longLens(T, info.radius * 2.4, 5, 62) * this.zoom;
+    // the wheel zooms the lens around its automatic framing, within sane limits
+    const [lo, hi] = LENS_LIMITS.flyby;
+    return clamp(this.longLens(T, info.radius * 2.4, 5, 62) * this.zoom, lo, hi);
   }
 
   // ---------------------------------------------------------------------------------- replay
+  /**
+   * Plans the cuts of one replay: about duration / SHOT_PACE shots (at most one round of
+   * SHOT_ORDER), taken from a point in SHOT_ORDER that moves on every replay, with lengths in
+   * proportion to their type and stretched to fill the whole replay. A short (crash) replay always
+   * gets a long-lens tower shot; the crash itself is never watched from the cockpit.
+   */
+  planReplay(rp) {
+    const dur = rp?.active && rp.duration > 0.1 ? rp.duration : 30;
+    const n = clamp(Math.round(dur / SHOT_PACE), 1, SHOT_ORDER.length);
+    const start = (this.replayCount * 3) % SHOT_ORDER.length;
+    this.replayCount++;
+    const types = [];
+    for (let i = 0; i < n; i++) types.push(SHOT_ORDER[(start + i) % SHOT_ORDER.length]);
+    if (n > 1 && n <= 3 && !types.includes('tower')) {
+      // the last shot that is not a chase shot becomes the tower shot
+      for (let i = n - 1; i >= 0; i--) {
+        if (types[i] !== 'chase' && types[i] !== 'chaseLow') {
+          types[i] = 'tower';
+          break;
+        }
+      }
+    }
+    let sum = 0;
+    for (const t of types) sum += SHOT_LEN[t];
+    const plan = [];
+    let t0 = 0;
+    for (const type of types) {
+      const len = (SHOT_LEN[type] / sum) * dur;
+      plan.push({ type, start: t0, end: t0 + len });
+      t0 += len;
+    }
+    plan[plan.length - 1].end = Math.max(dur, t0) + 1; // (the last shot runs to the end)
+    // a crash in the replay is watched from outside: no cockpit shot from just before it on
+    let crashAt = Infinity;
+    const events = rp?.active ? rp.buffer?.events : null;
+    if (Array.isArray(events)) for (const ev of events) if (ev?.type === 'crash' && Number.isFinite(ev.t)) crashAt = Math.min(crashAt, ev.t - (rp.startAt ?? 0));
+    for (let i = 0; i < plan.length; i++) {
+      const s = plan[i];
+      if (s.type !== 'cockpit' || s.end < crashAt - 0.5) continue;
+      const near = (k) => plan[k]?.type === 'tower';
+      s.type = near(i - 1) || near(i + 1) ? 'side' : 'tower';
+    }
+    this.plan = plan;
+    return plan;
+  }
+
   replay(dt, T, info, snap) {
     const rp = this.getReplay?.();
     const e = rp?.active ? rp.elapsed : 0;
-    if (snap || !this.shot || e >= this.shotEnd || e < this.shotStart - 0.01) {
-      this.shotIndex = (this.shotIndex + 1) % SHOTS.length;
-      if (snap && e < 0.05) this.shotIndex = 0;
-      const s = SHOTS[this.shotIndex];
-      const remain = rp?.active ? rp.duration - e : 5;
-      // don't leave a tiny shot at the end: stretch the current one
-      const len = remain - s.len < 2.5 ? remain + 1 : s.len;
-      this.shot = { ...s };
-      this.shotStart = e;
-      this.shotEnd = e + len;
-      this.planShot(rp, T, info, e, len);
+    // a new replay (or time running backwards: it restarted) gets a new plan
+    if (!this.plan || (this.shotIndex >= 0 && e < this.plan[this.shotIndex].start - 0.01)) {
+      this.planReplay(rp);
+      this.shotIndex = -1;
+    }
+    let idx = 0;
+    while (idx + 1 < this.plan.length && e >= this.plan[idx + 1].start) idx++;
+    if (idx !== this.shotIndex || !this.shot) {
+      const p = this.plan[idx];
+      this.shotIndex = idx;
+      this.shot = { type: p.type };
+      this.shotStart = p.start;
+      this.shotEnd = p.end;
+      this.shotView = null;
+      this.planShot(rp, T, info, e, Math.max(p.end - e, 0.5));
       snap = true;
       this.cut = true;
     }
     const s = this.shot;
+    // what the shot shows: a destroyed airframe has no cockpit left, such a shot watches from the
+    // chase position — a cut of its own when that happens mid-shot (no swoop from stale springs)
+    const view = s.type === 'cockpit' && T.vs?.crashed ? 'chase' : s.type;
+    if (view !== this.shotView) {
+      if (this.shotView !== null) {
+        snap = true;
+        this.cut = true;
+      }
+      this.shotView = view;
+    }
     const prog = clamp((e - this.shotStart) / Math.max(this.shotEnd - this.shotStart, 0.1), 0, 1);
     let fov = 55;
     let near = 0.1;
@@ -790,8 +1047,7 @@ export class CameraDirector {
         fov = this.chase(dt, T, info, snap, 0.85, -0.6 + prog * 0.3, 0.3);
         break;
       case 'cockpit':
-        // (a destroyed airframe has no cockpit left: such a shot watches from the chase position)
-        if (T.vs?.crashed) {
+        if (view === 'chase') {
           fov = this.chase(dt, T, info, snap, 1.25, 0);
           break;
         }
@@ -813,7 +1069,7 @@ export class CameraDirector {
         this.clamped = this.clampAboveGround(cam.position, 0.8);
         cam.up.copy(UP);
         cam.lookAt(T.position);
-        fov = 50;
+        fov = clamp(50 * this.zoom, 25, 75);
         break;
       }
       default:
@@ -884,6 +1140,9 @@ export class CameraDirector {
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
     this.guard = true;
-    return this.longLens(T, info.radius * sizeK, 2.5, 60);
+    // (a wreck under Karl the Fog: a wide view of its fog-top focus, like the tower view)
+    const auto = this.fogFocus ? this.longLens(T, FOG_FOCUS_HALF, 18, 45) : this.longLens(T, info.radius * sizeK, 2.5, 60);
+    const [lo, hi] = LENS_LIMITS.replayFixed;
+    return clamp(auto * this.zoom, lo, hi);
   }
 }

@@ -362,11 +362,16 @@ export function createControlLaws(cfg) {
       //    (track within ≈ 25°) inside its final-approach funnel or over its pavement, with a
       //    landing there plausible (kLand: over the runway, or on a path of ≥ 2° to its touchdown
       //    zone), lower than about twice the flare height above that runway (flareArmH: the band
-      //    plus half the flare height, so a flare started just above the band is caught).
+      //    plus half the flare height, so a flare started just above the band is caught), with the
+      //    wings within 15° of level (a wing-low crosswind flare is a landing, a turn is not).
       //    It lets go on a go-around (throttle beyond 0.85), the gear coming up, leaving the funnel
       //    (turning away), climbing 15 m above the band, slowing to taxi speed on the runway, or a
       //    low pass (the stick held aft for 1.5 s, level, on sustainable power); where the landing
       //    stops being plausible (a final dragged in low over the water) it forces nothing (2.).
+      //    Banking fades it out between 15° and 30° (kBank): a turn or a side-step is the pilot's,
+      //    never held down. Its loops act on the VERTICAL flight path (γ̇ = g (n cos φ − cos γ) / V,
+      //    the correction ÷ cos φ, on top of the turn's own pitch rate), so a bank never reads as
+      //    a climb to be stopped.
       //    A bounce or a stick held through the touchdown stays under it (no take-off at idle).
       // 2. It forces a sink only where that ends on the runway: every forcing part (the released
       //    stick's sink-rate hold, the ceiling, the attitude cap) is weighted by kLand — never into
@@ -403,7 +408,7 @@ export function createControlLaws(cfg) {
       const gpTan = dTdz > 1 ? io.rwyHgt / dTdz : 1;
       let kLand = io.rwyOk ? Math.min(Math.max((gpTan - tanLand0) / tanLandW, 0), 1) : 0;
       kLand = io.paved ? 1 : kLand;
-      const arm = assist && airborne && io.gearDown && site && kLand > 0.5 && hRwy < flareArmH && io.vy < vyGate && io.throttle < 0.7 && io.airTime > 1.5;
+      const arm = assist && airborne && io.gearDown && site && kLand > 0.5 && hRwy < flareArmH && io.vy < vyGate && io.throttle < 0.7 && io.airTime > 1.5 && absPhi < 15 * DEG;
       // sustainable power: no more than 0.05 m/s² of deceleration flying level in free air (none
       // from 0.2 m/s²: a landing at idle or at approach power — a 2–3° path costs 0.35–0.5 m/s²),
       // or a speed margin above 1.1 Vs that lasts 90 s at the current deceleration (a low pass
@@ -425,15 +430,26 @@ export function createControlLaws(cfg) {
       const armedAir = s.flareArmed && airborne;
       // the released stick's sink-rate hold and the envelope's ceiling and attitude cap act where
       // the landing is plausible (faded in over half a second); its floor (no push into the
-      // surface) wherever armed
-      const wF = armedAir ? kPow * kLand : 0;
-      const wEnv = armedAir ? kPow * Math.min(s.flareT * 2, 1) : 0;
+      // surface) wherever armed — all of it only with the wings near level (faded out between
+      // 15° and 30° of bank: a turn away or a side-step is flown by the pilot)
+      const kBank = Math.min(Math.max((30 * DEG - absPhi) / (15 * DEG), 0), 1);
+      const wF = armedAir ? kPow * kLand * kBank : 0;
+      const wEnv = armedAir ? kPow * Math.min(s.flareT * 2, 1) * kBank : 0;
       const wCeil = wEnv * kLand;
       const aft = Math.min(Math.max((stick - 0.03) / 0.05, 0), 1);
       // flight-path loop: the path follows the attitude with the lag T = m V / (q̄ S CLα) (≈ 0.7 s
       // for the Cessna, 2–2.6 s for the jets at approach speed); with a unit gain on the path
-      // error and path-rate damping kD the loop is damped at flareZeta
-      const pathRaw = (G * (io.nLoad - Math.cos(io.gamma) * cosPhi)) / Vc; // flight-path rate (rad/s)
+      // error and path-rate damping kD the loop is damped at flareZeta.
+      // It controls the VERTICAL path: γ̇ = g (n cos φ − cos γ) / V (the lift-plane rate below
+      // also holds the turn — in a level 30° turn it reads ≈ 2°/s of "climb"). In a bank an AoA
+      // change moves the vertical path only cos φ as much, so the loop's pitch-rate correction is
+      // divided by cos φ and added to the pitch rate of the turn itself (turnQ: q = θ̇ cos φ +
+      // ψ̇ cos θ sin φ with the coordinated turn rate ψ̇ = g tan φ / V); its bounds below get the
+      // same, so a level turn is never capped below the pitch rate it needs
+      const pathRaw = (G * (io.nLoad - Math.cos(io.gamma) * cosPhi)) / Vc; // lift-plane path rate (rad/s)
+      const pathV = (G * (io.nLoad * cosPhi - Math.cos(io.gamma))) / Vc; // vertical path rate (rad/s)
+      const cosPhiV = cosPhi > 0.5 ? cosPhi : 0.5;
+      const turnQ = airborne ? ((G * sinPhi * sinPhi) / Math.max(cosPhi, 0.34) / Vc) * Math.cos(io.theta) : 0;
       const tPath = (m * Vc) / (qbarEff * S * a_CLa);
       const kD = Math.max(2 * flareZeta * Math.sqrt(flareGain * tPath) - 1, 0);
       // flare profile (the most sink allowed, m/s, up = +) over the height predicted one path lag
@@ -538,11 +554,11 @@ export function createControlLaws(cfg) {
       s.vyCeilPrev = vyCeil;
       ceilRate = ceilRate > 1 ? 1 : ceilRate < -1 ? -1 : ceilRate;
       s.ceilRate += (ceilRate - s.ceilRate) * Math.min(10 * h, 1);
-      const qPathDamp = -kD * pathRaw;
+      const qPathDamp = -kD * pathV;
       // held sink rate: follows the actual one (with 0.4 s of lead) while the stick is deflected
       // or outside the zone; eases up to the settle profile in the hold-off; always inside the
       // band (the flare profile wins if they cross)
-      const vyNext = io.vy + Vc * pathRaw * 0.4;
+      const vyNext = io.vy + Vc * pathV * 0.4;
       const holding = wF > 0 && wTrack >= 1;
       const vyRef0 = s.vyRef;
       s.vyRef = holding ? s.vyRef : vyNext;
@@ -589,14 +605,16 @@ export function createControlLaws(cfg) {
         if (qFull > rotRate) qFull = rotRate + (qFull - rotRate) * rotBlend;
         if (qHoldMax > rotRate) qHoldMax = rotRate + (qHoldMax - rotRate) * rotBlend;
       }
-      let thetaDot = 0;
+      // (body pitch rate: the attitude hold's Euler rate × cos φ; the flare loop's vertical-path
+      // correction ÷ cos φ — see turnQ — both on top of the turn's own pitch rate)
+      let qHold = 0;
       if (wHold > 0) {
         const tdAtt = Math.min(Math.max(A_kTheta * (s.thetaRef - io.theta), -qHoldMax), qHoldMax);
         const tdFlare = Math.min(Math.max((flareGain * (s.vyRef - io.vy) + s.vyRefDot) / Vc + qPathDamp + aDotNeed * ffRef, -qHoldMax), qHoldMax);
-        thetaDot = wHold * (tdAtt + (tdFlare - tdAtt) * wF);
+        qHold = wHold * (tdAtt * cosPhi + (tdFlare / cosPhiV - tdAtt * cosPhi) * wF);
       }
-      let qCmd = stick * qFull + thetaDot * cosPhi;
-      if (airborne && holdOK) qCmd += ((G * sinPhi * sinPhi) / Math.max(cosPhi, 0.34) / Vc) * Math.cos(io.theta);
+      let qCmd = stick * qFull + qHold;
+      if (airborne && holdOK) qCmd += turnQ;
       if (airborne) {
         // attitude envelope (assist only; the Hornet's FBW has none): an airliner-style pitch
         // limit keeps a held-back stick from zooming the aircraft into a ballistic, low-energy
@@ -616,13 +634,15 @@ export function createControlLaws(cfg) {
         // The ceiling never pushes below 0.6 g — 0.85 g under a held stick: the push stops at the
         // AoA of that load factor (tPath g / V is the AoA per g) — a balloon is stopped, not
         // bunted over, and a held stick is eased, not overpowered
+        // (vertical-path bounds: the correction ÷ cos φ on top of the turn's pitch rate turnQ; the
+        // push limit in the lift plane, its load factor ÷ cos φ — the same vertical 0.6 / 0.85 g)
         const off = (1 - wEnv) * 10;
-        let qCeil = (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil;
-        const qPush = pathRaw - (2 * (io.nLoad - 0.6 - 0.25 * aft) * tPath * G) / Vc;
+        let qCeil = turnQ + ((flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil) / cosPhiV;
+        const qPush = pathRaw - (2 * (io.nLoad - (0.6 + 0.25 * aft) / cosPhiV) * tPath * G) / Vc;
         qCeil = qCeil > qPush ? qCeil : qPush;
         qCmd = Math.min(qCmd, qCeil + (1 - wCeil) * 10);
-        qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + (1 - wCeil) * 10);
-        qCmd = Math.max(qCmd, (flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed - off);
+        qCmd = Math.min(qCmd, turnQ + A_kTheta * (pitchCap - io.theta) * cosPhi + (1 - wCeil) * 10);
+        qCmd = Math.max(qCmd, turnQ + ((flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed) / cosPhiV - off);
         // AoA protection (assist + FBW): stop pulling short of the stall. In the lift plane the
         // flight path rotates at g (n − cos γ cos φ) / V (alpha_dot = q − that rate); feeding it
         // forward holds the AoA at the limit in a steep turn as well as on a path curving down at
@@ -645,10 +665,10 @@ export function createControlLaws(cfg) {
       // held back after the touchdown keeps the nose up (aerodynamic braking) without rotating
       // into a new lift-off at landing speed
       // (in the air only where a landing is plausible, like the cap above)
-      const kArmed = s.flareArmed ? kPow * (airborne ? kLand : 1) : 0;
+      const kArmed = s.flareArmed ? kPow * (airborne ? kLand * kBank : 1) : 0;
       const tdCap = s.tdTheta + 0.5 * DEG;
       const capNow = airborne || tdCap > pitchCap ? pitchCap : tdCap;
-      qCmd = Math.min(qCmd, A_kTheta * (capNow - io.theta) + (1 - kArmed) * 10);
+      qCmd = Math.min(qCmd, turnQ + A_kTheta * (capNow - io.theta) * cosPhi + (1 - kArmed) * 10);
       // tail-strike protection (assist + FBW), on the runway and close to it: pitching up at q
       // lowers the tail at ≈ q·tailArm, climbing raises it — never let it reach the ground
       if (tailArm > 0 && io.tailAGL < 2 * tailArm) {
