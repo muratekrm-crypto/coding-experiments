@@ -1,8 +1,11 @@
 // Cumulus / stratocumulus layer at 1200–2500 m: ONE instanced draw call of camera-facing "puff"
-// impostors, lit like small spheres (wrap diffuse + height self-shadowing + forward-scattering silver
-// lining), eroded by noise for fluffy edges. Puffs are generated per 2 km cell in AIR-MASS coordinates
-// (they drift with the wind), sorted back to front when the camera moves, and fade in/out smoothly
-// when settings.clouds changes. Inside a cloud the env fog gets an in-cloud term (whiteout).
+// impostors, eroded by noise for fluffy edges. Each CLOUD is shaded as one mass: every puff takes its
+// normal from where the pixel's view ray meets the cloud's enclosing ellipsoid (+ a little of its own
+// bulge), lit with wrap diffuse, height self-shadowing, multiple scattering and a cloud-scale silver
+// lining — so overlapping puffs never show ball outlines. Puffs are generated per 2 km cell in AIR-MASS
+// coordinates (they drift with the wind), sorted back to front when the camera moves, and fade in/out
+// smoothly when settings.clouds changes. Inside a cloud the env fog gets an in-cloud term (whiteout).
+// The layer installs a cloud-aware transparent sort on the renderer (see transparentSort below).
 import * as THREE from 'three';
 import { hash2 } from './noise.js';
 
@@ -22,8 +25,9 @@ let cellKeys = new Float64Array(2048);
  * shader fades the clouds out before it).
  * Pure function (exported for tests).
  * @returns {{count:number, reach:number, pos:Float32Array, data:Float32Array, cloud:Float32Array, shape:Float32Array}}
- *   pos xyz, data = radius, seed, heightFrac, rank; cloud = the puff's cloud centre xyz (shading centre,
- *   a bit below mid-height) + cloud base y; shape = cloud half-width, height (for per-pixel cloud normals)
+ *   pos xyz, data = radius, seed, heightFrac, rank; cloud = centre xyz of the ellipsoid ENCLOSING the
+ *   puff's cloud (a bit below mid-height) + the cloud's flat base y; shape = that ellipsoid's
+ *   horizontal and vertical semi-axes (per-pixel cloud-scale shading)
  */
 export function generatePuffs(ax, az, radius, maxRank, out = null) {
   const pos = out?.pos ?? new Float32Array(MAX_PUFFS * 3);
@@ -73,6 +77,9 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
         reach = Math.max(CELL, Math.floor(key / 8192) - CELL);
         break;
       }
+      const n0 = n;
+      let ext = 0; // horizontal extent of the puffs around the cloud centre
+      let yTop = base;
       for (let k = 0; k < puffs; k++) {
         const a = hash2(i * 31 + k, j, 201) * Math.PI * 2;
         const rr = Math.sqrt(hash2(i, j * 31 + k, 202));
@@ -85,18 +92,25 @@ export function generatePuffs(ax, az, radius, maxRank, out = null) {
         pos[3 * n] = px;
         pos[3 * n + 1] = py;
         pos[3 * n + 2] = pz;
-        // cloud-scale shading: per-pixel normal from this centre (a bit below mid-height)
-        cloud[4 * n] = cx;
-        cloud[4 * n + 1] = base + H * 0.35;
-        cloud[4 * n + 2] = cz;
-        cloud[4 * n + 3] = base;
-        shape[2 * n] = W * (strato ? 1.0 : 0.85 + 0.3 * hash2(i, j, 110));
-        shape[2 * n + 1] = Math.max(H, 150);
+        ext = Math.max(ext, Math.hypot(px - cx, pz - cz) + rad * 0.85);
+        yTop = Math.max(yTop, py + rad * 0.85);
         data[4 * n] = rad;
         data[4 * n + 1] = hash2(k, i, j + 205);
         data[4 * n + 2] = hf;
         data[4 * n + 3] = rank;
         n++;
+      }
+      // cloud-scale shading volume: an ellipsoid ENCLOSING the puffs (flat base at `base`); the
+      // shader shades every puff of the cloud from the point where the view ray meets it, so the
+      // cloud reads as one continuous mass
+      const h = yTop - base;
+      for (let m = n0; m < n; m++) {
+        cloud[4 * m] = cx;
+        cloud[4 * m + 1] = base + h * 0.42;
+        cloud[4 * m + 2] = cz;
+        cloud[4 * m + 3] = base;
+        shape[2 * m] = ext;
+        shape[2 * m + 1] = Math.max(h * 0.58, 150);
       }
     }
   }
@@ -256,11 +270,12 @@ export function createClouds(ctx, shared) {
         } else {
           pE = (sp - vCloudC) / er;
         }
-        vec3 cloudN = normalize(vec3(pE.x, pE.y + 0.15, pE.z));
+        // + a quarter of the puff's own position in the cloud (its bulge): cauliflower relief
+        vec3 pS = (sp - vCloudC) / er;
+        vec3 cloudN = normalize(vec3(pE.x, pE.y + 0.15, pE.z) + 0.25 * normalize(vec3(pS.x, pS.y + 0.15, pS.z)));
         // (inside: puffs on the far side are seen through the cloud — shade them like its front)
         vec3 cn = cloudN - V * (1.6 * max(dot(cloudN, V), 0.0));
-        // + a little of the puff's own sphere: cauliflower relief
-        vec3 n = normalize(normalize(cn) + nP * 0.12);
+        vec3 n = normalize(normalize(cn) + nP * 0.1);
         float ndl = dot(n, uSunDir);
         float wrap = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
         wrap *= wrap;
@@ -276,12 +291,13 @@ export function createClouds(ctx, shared) {
         float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosA, 1.5) * 0.08;
         // silver lining only where the CLOUD is thin: its silhouette (cloud normal across the view).
         // Cloud-scale only (no per-puff edge term): per-puff rims read as rings / cotton balls.
+        // (not along the flat base: a glowing line under every cloud reads as a neon outline)
         float sil = 1.0 - abs(dot(cloudN, V));
-        float silver = hg * sil * sil * sil * 2.0 * uSilver;
+        float silver = hg * sil * sil * sil * 2.0 * uSilver * smoothstep(-0.6, 0.15, cloudN.y);
         // multiple scattering: light diffuses through the cloud (keeps backlit clouds grey, not
         // black), but far less of it reaches the side turned away from the sun — there the sky light
         // dominates (blue-grey shadows, not sun-tinted brown ones at golden hour)
-        float ms = uMs * (0.3 + 0.7 * clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
+        float ms = uMs * (0.45 + 0.55 * clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
         float direct = (wrap + ms) * shade * mix(1.0, 0.45, baseShade) + silver;
         vec3 amb = mix(uAmbBottom, uAmbTop, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
         vec3 col = uSunColor * direct + amb * mix(0.7, 1.0, shade);
@@ -424,10 +440,42 @@ export function createClouds(ctx, shared) {
   const mesh = new THREE.Mesh(geo, material);
   mesh.name = 'env-clouds';
   mesh.frustumCulled = false;
-  // transparent ordering: below the layer the clouds are behind every other transparent object
-  // (lights, glass, particles) -> drawn first; above it they cover the ground-level ones (see update)
+  // transparent ordering fallback (if someone replaces the sort below): below the layer the clouds
+  // are behind every other transparent object -> drawn first; above it they cover the ground ones
   mesh.renderOrder = -5;
   scene.add(mesh);
+
+  // Transparent sort. three orders transparent objects by renderOrder, then by depth — neither works
+  // for ONE object spanning kilometres of sky: a fixed order draws the clouds over the aircraft's
+  // canopy / lights / flames when above the layer, or ground lights, wakes and shadows over the
+  // clouds. So env installs three's default order with one extra primary key: the SIDE of the cloud
+  // layer an object is on — behind (0: farther than NEAR_M and across the layer's mid-plane from the
+  // camera), the clouds (1), in front (2: everything else). Below the layer (most of the time) nearly
+  // everything is "in front", so other systems' relative order is unchanged.
+  const NEAR_M = 600;
+  const MID = (CLOUD_BASE + CLOUD_TOP) / 2;
+  const sideOf = (item) => {
+    const o = item.object;
+    if (o === mesh) return 1;
+    const e = o.matrixWorld.elements;
+    const dx = e[12] - cam.x;
+    const dy = e[13] - cam.y;
+    const dz = e[14] - cam.z;
+    if (dx * dx + dy * dy + dz * dz < NEAR_M * NEAR_M) return 2;
+    return (e[13] < MID) === (cam.y < MID) ? 2 : 0;
+  };
+  function transparentSort(a, b) {
+    if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder;
+    if (mesh.visible && mesh.parent) {
+      const sa = sideOf(a);
+      const sb = sideOf(b);
+      if (sa !== sb) return sa - sb;
+    }
+    if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
+    if (a.z !== b.z) return b.z - a.z;
+    return a.id - b.id;
+  }
+  ctx.renderer?.setTransparentSort?.(transparentSort);
 
   // CPU copies (unsorted) + scratch for sorting
   const src = {
@@ -537,6 +585,8 @@ export function createClouds(ctx, shared) {
 
   return {
     mesh,
+    /** The renderer's transparent sort installed by the cloud layer (exposed for tests). */
+    transparentSort,
     /** Cloud-shadow map (R8 in an RG texture: coverage of the visible puffs) over `shadowRect` (minX, minZ, 1/size, 1/size) in air-mass coords. */
     shadowTexture,
     shadowRect,
@@ -592,6 +642,7 @@ export function createClouds(ctx, shared) {
       insideFactor = mesh.visible ? insideCloud() : 0;
     },
     dispose() {
+      ctx.renderer?.setTransparentSort?.(null);
       scene.remove(mesh);
       geo.dispose();
       quad.dispose();

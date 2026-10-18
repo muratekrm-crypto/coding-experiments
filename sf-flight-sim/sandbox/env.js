@@ -26,6 +26,8 @@ const PRESETS = {
   'karl-inside': { time: 15, fog: 0.9, clouds: 0.2, cam: [-9500, 25, -19500], look: [-11500, 20, -21500] },
   'karl-sunset': { time: 18.7, fog: 0.85, clouds: 0.25, cam: [-3500, 800, -15000], look: [-12000, 0, -21000] },
   coast: { time: 16.5, fog: 0.35, clouds: 0.3, cam: [-2000, 2400, -9000], look: [-12500, 0, -19000] },
+  backlit: { time: 16.5, fog: 0.35, clouds: 0.45, cam: [-4000, 300, -16000], look: [-14000, 1300, -12000] },
+  'clouds-above-sort': { time: 15, fog: 0.35, clouds: 0.6, cam: [-4000, 3100, -14000], look: [-5000, 2900, -15500], plane: 'near' },
   'clouds-above': { time: 14, fog: 0.35, clouds: 0.6, cam: [-4000, 3300, -14000], look: [-9000, 1500, -22000] },
   'clouds-below': { time: 16, fog: 0.2, clouds: 0.6, cam: [-4000, 250, -15000], look: [-7000, 1500, -20000] },
   'clouds-inside': { time: 14, fog: 0.2, clouds: 0.7, incloud: true, cam: [-4000, 1700, -15000], look: [-7000, 1700, -20000] },

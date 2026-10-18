@@ -12,6 +12,7 @@ import { FT, NM, latLonToLocal } from '../../core/geo.js';
 import { buildStructuresGeometry, K } from './structures.js';
 import { itbHallRect, itbRoofShape, ITB_ARM_ROOF } from './shapes.js';
 import { buildVergeField } from './verge.js';
+import { signText, reverseSignText } from './signs.js';
 
 const FAA = {
   SFO: { '10L': [11870, 200], '28R': [11870, 200], '10R': [11381, 200], '28L': [11381, 200], '01R': [8650, 200], '19L': [8650, 200], '01L': [7650, 200], '19R': [7650, 200] },
@@ -507,6 +508,29 @@ describe('grass verges', () => {
     }
     expect(outside).toBe(0);
     expect(v.height).toBeCloseTo(zone.height, 6);
+  });
+});
+
+describe('hold-position signs', () => {
+  it('name the runway end on the viewer’s left first (front faces), US style without leading zeros', () => {
+    expect(signText('01R-19L')).toBe('1R-19L');
+    expect(signText('10L-28R')).toBe('10L-28R');
+    expect(reverseSignText('10L-28R')).toBe('28R-10L');
+    let n = 0;
+    for (const id of ['SFO', 'OAK']) {
+      for (const h of AIRPORT_DATA[id].holds) {
+        const [leftId, rightId] = h.label.split('-');
+        const L = getRunway(leftId, id);
+        const R = getRunway(rightId, id);
+        // the viewer at the hold faces the runway along (dx, dz); left of that is (dz, -dx)
+        const lx = h.dz;
+        const lz = -h.dx;
+        // runway end `X` lies where its landing threshold is (start of its landing direction)
+        expect((L.threshold.x - h.x) * lx + (L.threshold.z - h.z) * lz, `${id} ${h.label} @${h.x},${h.z}`).toBeGreaterThan((R.threshold.x - h.x) * lx + (R.threshold.z - h.z) * lz);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(60);
   });
 });
 

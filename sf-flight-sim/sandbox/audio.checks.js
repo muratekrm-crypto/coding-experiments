@@ -81,8 +81,13 @@ export function analyzer(r) {
   const x = r.x;
   const s = (t) => Math.max(0, Math.min(x.length, Math.round(t * SR)));
   const spec = (t0, t1, n = 8192) => powerSpectrum(x, SR, { n, start: s(t0), end: s(t1) });
-  const levelDb = (t0, t1) => toDb(rms(x, s(t0), s(t1)));
-  const bandDb = (t0, t1, f1, f2, n) => 10 * Math.log10(bandPower(spec(t0, t1, n), f1, f2) + 1e-30);
+  // a window that is (nearly) empty — past the end of the render, or reversed — measures nothing:
+  // NaN makes every comparison false, so such a check FAILS instead of passing on digital silence
+  const levelDb = (t0, t1) => (s(t1) - s(t0) < 0.02 * SR ? NaN : toDb(rms(x, s(t0), s(t1))));
+  const bandDb = (t0, t1, f1, f2, n) => {
+    const sp = spec(t0, t1, n);
+    return sp.segments ? 10 * Math.log10(bandPower(sp, f1, f2) + 1e-30) : NaN;
+  };
   const at = (t) => r.log.reduce((best, e) => (Math.abs(e.t - t) < Math.abs(best.t - t) ? e : best), r.log[0]);
   // sound travels: what is HEARD at t was emitted at t - delay; an event at t arrives at t + delay
   const heard = (t) => {
@@ -293,26 +298,28 @@ export const EXPECT = {
     A.rise('scrape vs standstill', 9, 9.9, 1, 4, 1500, 6000, 10);
     A.level('scrape', 1, 4, -36, -6);
   },
-  'c172-crash'(A) {
+  'c172-crash'(A, r) {
     const t0 = A.when((e) => e.crashed);
     A.expect('crash happened', t0 != null, t0, 'not null');
     if (t0 == null) return;
     const tc = A.arrive(t0 - 0.02);
     A.rise('crash boom', tc - 1, tc - 0.1, tc, tc + 0.6, 25, 300, 8);
     // the state stays frozen at ~50 m/s, AoA 19°, stalled, scraping (like the flight model):
-    // nothing may keep blowing / buffeting / scraping once the debris has settled
-    A.expect('engine dead after crash (dB drop)', A.levelDb(tc + 4, 7.9) < A.levelDb(tc - 1, tc - 0.1) - 15, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 4, 7.9), '≥ 15');
-    A.level('silence after the debris settles (frozen state)', tc + 4.5, 7.9, -200, -60);
-    A.clicks('airflow/buffet ramp-out under the boom', tc + 2.5, 7.9, 16);
+    // nothing may keep blowing / buffeting / scraping once the debris has settled (≤ ~5 s)
+    const end = r.script.seconds - 0.1;
+    A.expect('engine/airflow dead after the crash (dB drop)', A.levelDb(tc + 6, end) < A.levelDb(tc - 1, tc - 0.1) - 40, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 6, end), '≥ 40');
+    A.level('silence after the debris settles (frozen state)', tc + 6, end, -200, -60);
+    A.clicks('airflow/buffet ramp-out under the debris', tc + 2.5, tc + 6, 16);
   },
-  'c172-ditch'(A) {
+  'c172-ditch'(A, r) {
     const t0 = A.when((e) => e.crashed);
     A.expect('ditching happened', t0 != null, t0, 'not null');
     if (t0 == null) return;
     const tc = A.arrive(t0 - 0.02);
     A.rise('splash spray', tc - 1, tc - 0.1, tc, tc + 0.6, 1500, 6000, 6);
-    A.expect('engine dead after ditching (dB drop)', A.levelDb(tc + 3.5, 6.9) < A.levelDb(tc - 1, tc - 0.1) - 15, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 3.5, 6.9), '≥ 15');
-    A.level('silence after the splash (frozen state)', tc + 4, 6.9, -200, -55);
+    const end = r.script.seconds - 0.1;
+    A.expect('engine/airflow dead after ditching (dB drop)', A.levelDb(tc + 5, end) < A.levelDb(tc - 1, tc - 0.1) - 40, A.levelDb(tc - 1, tc - 0.1) - A.levelDb(tc + 5, end), '≥ 40');
+    A.level('silence after the splash (frozen state)', tc + 5, end, -200, -60);
   },
   'bridge-crash'(A) {
     const t0 = A.when((e) => e.crashed);

@@ -1,7 +1,7 @@
 // Airport sandbox: real env / terrain systems when available (stand-in sky + imagery ground
 // otherwise) + the airports system.
 //   /sandbox/airport.html?preset=28r-threshold&time=14&manual=1
-//   presets: 28r-threshold, overhead, approach-3nm, papi, gates, gate-spawn, stand, hold-q, tower, oak, oak-overview,
+//   presets: 28r-threshold, overhead, approach-3nm, papi, gates, gate-spawn, stand, hold-q, hold-q-back, tower, oak, oak-overview,
 //            cockpit-28l, itb, als, markings, designator, tdz
 //   extra: &tod=day|dusk|night or &time=h  &env=0  &terrain=0 (Sentinel-2 stand-in ground; &ground=0 none)  &cam=x,y,z&look=x,y,z
 //          &fov=deg  &glide=deg (papi preset)  &wind=kt,fromDeg  &city=1 (also run the city system)
@@ -62,6 +62,8 @@ const PRESETS = {
   },
   // taxiing up to the hold-short line of 10L/28R on taxiway Q (signs on both sides)
   'hold-q': { cam: () => new THREE.Vector3(-668.2 - 0.9995 * 70, 4.5 + 4, -411.9 + 0.0318 * 70), look: () => new THREE.Vector3(-668.2 + 0.9995 * 60, 4, -411.9 - 0.0318 * 60), time: 14, fov: 55 },
+  // the same signs from behind, as seen when vacating 10L/28R via Q (designators read the other way round)
+  'hold-q-back': { cam: () => new THREE.Vector3(-610.2, 5.5, -413.8), look: () => new THREE.Vector3(-671.2, 4.6, -411.9), time: 14, fov: 45 },
   itb: { cam: () => new THREE.Vector3(-1180, 120, 860), look: () => new THREE.Vector3(-880, 15, 660), time: 16, fov: 55 },
   tower: { cam: () => new THREE.Vector3(-230, 55, 760), look: () => new THREE.Vector3(-424, 45, 599), time: 16.5, fov: 50 },
   als: { cam: () => rw(r28R, -1100, 60, 70), look: () => rw(r28R, -150, 0, 0), time: 20.6, fov: 55 },

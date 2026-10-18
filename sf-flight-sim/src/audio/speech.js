@@ -105,6 +105,8 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
    */
   function enqueue(item) {
     if (!enabled || !item?.lines?.length) return false;
+    // the same object twice (a caller re-sending it) would be spoken twice and run past its lines
+    if (queue.includes(item) || item === pending || item === current?.item) return false;
     const t = now();
     item.priority ??= 10;
     item.maxAge ??= item.priority >= 30 ? 2.5 : 25;
@@ -155,17 +157,20 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
     if (!available || !enabled || current) return;
     const t = now();
     if (t < gapUntil) return;
-    // a higher-priority item may pre-empt the rest of an exchange
+    // a higher-priority item may pre-empt the rest of an exchange: the exchange then goes back to
+    // the queue (and only there — it must not stay pending as well, or its next line would be
+    // spoken twice and the item run past its last line)
     let item = pending;
-    if (item) {
-      const top = queue.reduce((m, q) => Math.max(m, q.priority), -1);
-      if (top > item.priority) {
-        queue.push(item);
-        item = null;
-      } else pending = null;
+    pending = null;
+    if (item && queue.some((q) => q.priority > item.priority)) {
+      queue.push(item);
+      item = null;
     }
-    if (!item) item = pickNext(t);
-    if (!item) return;
+    // (an exhausted item can never be spoken again: skip it rather than fail)
+    while (!item || item.index >= item.lines.length) {
+      item = pickNext(t);
+      if (!item) return;
+    }
     const line = item.lines[item.index++];
     const roleName = ROLES[line.role] ? line.role : ROLE_ALIASES[line.role] ?? 'tower';
     const role = ROLES[roleName];

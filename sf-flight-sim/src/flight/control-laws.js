@@ -1,8 +1,8 @@
 // Flight control laws: direct (assist off), flight assist (rate command / attitude + bank hold,
-// auto-trim, AoA/g/speed protection, yaw damper + turn coordination, runway heading/track hold on
-// the ground) and the Hornet's fly-by-wire limits (always on). Gains are scheduled from the
-// aircraft's own control derivatives and the current dynamic pressure, so one law flies a 1 t
-// Cessna and a 65 t airliner. Zero allocations: inputs and outputs live in `io`, limits are
+// auto-trim, AoA/g/speed protection, yaw damper + turn coordination, landing flare law, runway
+// heading/track hold on the ground) and the Hornet's fly-by-wire limits (always on). Gains are
+// scheduled from the aircraft's own control derivatives and the current dynamic pressure, so one
+// law flies a 1 t Cessna and a 65 t airliner. Zero allocations: inputs and outputs live in `io`, limits are
 // written with Math.min/max (compiled inline; a helper returning a number could box it).
 
 const DEG = Math.PI / 180;
@@ -334,7 +334,7 @@ export function createControlLaws(cfg) {
       // released stick: the sink-rate hold blends in over the top of the zone; the envelope is
       // on whenever armed (faded in over half a second)
       const wF = armedAir ? wZone * kPow : 0;
-      const wE = armedAir ? kPow * Math.min(s.flareT * 2, 1) : 0;
+      const wEnv = armedAir ? kPow * Math.min(s.flareT * 2, 1) : 0;
       // flight-path loop: the path follows the attitude with the lag T = m V / (q̄ S CLα) (≈ 0.7 s
       // for the Cessna, 2–2.6 s for the jets at approach speed); with a unit gain on the path
       // error and path-rate damping kD the loop is damped at flareZeta
@@ -429,7 +429,7 @@ export function createControlLaws(cfg) {
         // cannot sink faster than the flare profile + 1 m/s
         // (with the same feed-forwards as the sink-rate hold, so the bounds never trail a flare
         // that converges on them)
-        const off = (1 - wE) * 10;
+        const off = (1 - wEnv) * 10;
         qCmd = Math.min(qCmd, (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil + off);
         qCmd = Math.min(qCmd, A_kTheta * (flarePitch - io.theta) + off);
         qCmd = Math.max(qCmd, (flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed - off);
@@ -477,7 +477,7 @@ export function createControlLaws(cfg) {
         : -((a_Cmq * c) / (2 * Vc) + (a_Cma * m * Vc) / (qbarEff * S * a_CLa)) / a_Cmde;
       const e = qCmd - io.q;
       io.qCmd = qCmd;
-      io.flare = s.flareArmed ? (wF > wE ? wF : wE) : 0;
+      io.flare = s.flareArmed ? (wF > wEnv ? wF : wEnv) : 0;
       io.vyRef = s.vyRef;
       io.vyFloor = vyFloor;
       io.vyCeil = vyCeil;

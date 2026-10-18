@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { FLATTEN_ZONES } from '../airports/flatten.js';
 import { createHeightField, conformCoast, WATER_LEVEL } from './heightfield.js';
-import { jobPrepare, jobDetailTextures } from './jobs.js';
+import { jobPrepare, jobDetailTextures, CANOPY_SHADOW_ELEVATIONS } from './jobs.js';
 import { createJobRunner } from './loader.js';
 import { createHeightTexture, createDataTexture, createTerrainUniforms, setRaster } from './material.js';
 import { createTerrainRenderer } from './mesh.js';
@@ -25,7 +25,13 @@ const LANDCOVER = [
 const POLL_FIRST_MS = 5000;
 const POLL_TRIES = 6;
 /** Fraction of the env light's colour cast removed from the imagery (it already holds daylight). */
-const WB_STRENGTH = 0.5;
+const WB_STRENGTH = 0.8;
+/**
+ * Reference light of the photo calibration (shaders.js tPhotoAlbedo): the env's noon on flat ground —
+ * tone-mapping exposure x (sun + hemisphere + IBL sky) irradiance — so a midday view reproduces the
+ * imagery's own values instead of tone-mapping the graded photo a second time.
+ */
+export const PHOTO_REFERENCE = Object.freeze({ exposure: 0.95, irradiance: 3.4 });
 
 /**
  * @param {object} ctx engine context (CONTRACTS.md)
@@ -141,6 +147,7 @@ export async function init(ctx) {
   // The CPU API above is all the other systems need during their init; shading maps, textures and
   // the CDLOD renderer complete while they load (worker A keeps working on stage 2).
   let gpu = null; // { uniforms, renderer }
+  let canopyShadowTable = null; // jobCanopyTexture().shadowMean
   let disposed = false;
   const owned = [];
   const lcTextures = {};
@@ -202,10 +209,12 @@ export async function init(ctx) {
       detailTexture,
       canopyTexture,
       grassTexture,
-      canopyMean: details.canopy?.meanHeight,
       root: { x: LOD_DEFAULTS.rootX, z: LOD_DEFAULTS.rootZ },
     });
+    canopyShadowTable = details.canopy?.shadowMean ?? null;
+    uniforms.uImgGain.value = Math.PI / (PHOTO_REFERENCE.exposure * PHOTO_REFERENCE.irradiance);
     uniforms.uNight.value = ctx.env?.nightFactor ?? 0;
+    updateLighting(uniforms, ctx, canopyShadowTable);
     const renderer = createTerrainRenderer({ uniforms, nGrids: grids.length, pyramids: prep.pyramids, quality: ctx.settings?.quality ?? 'high' });
 
     // land cover textures (+ late arrival)
@@ -265,9 +274,14 @@ export async function init(ctx) {
     };
     const im = await imageryP;
     if (!applyImagery(im) || !im.hi || !im.base) {
+      const have = { hi: !!im?.hi, base: !!im?.base };
       poll('imagery', async () => {
-        const again = await fetchImagery(ctx);
-        return applyImagery(again) && !!again.hi && !!again.base;
+        // only the rasters still missing (one cheap .json request when none is there yet)
+        const again = await fetchImagery(ctx, have);
+        applyImagery(again);
+        have.hi ||= !!again?.hi;
+        have.base ||= !!again?.base;
+        return have.hi && have.base;
       });
     }
     const far = await farMetaP;
@@ -321,7 +335,7 @@ export async function init(ctx) {
     update(dt, c = ctx) {
       if (!gpu) return;
       gpu.uniforms.uNight.value = c.env?.nightFactor ?? 0;
-      updateWhiteBalance(gpu.uniforms.uWB.value, c.env);
+      updateLighting(gpu.uniforms, c, canopyShadowTable);
       // shoreline cut only when an opaque sea plane is there to show through the cut
       if ((c.time?.frame ?? 0) % 60 === 0 || seaPlane === undefined) {
         seaPlane = c.scene.getObjectByName('env-water') ?? c.scene.getObjectByName('sea') ?? null;
@@ -366,22 +380,23 @@ async function fetchLandcover(ctx) {
   return out;
 }
 
-async function fetchImagery(ctx) {
+/** imagery.json + its rasters; `skip` {hi, base}: rasters already loaded (not fetched again). */
+async function fetchImagery(ctx, skip = {}) {
   let meta;
   try {
     meta = await ctx.data.json('imagery.json');
   } catch {
     return null;
   }
-  const load = async (e) => {
-    if (!e?.file || !e.bounds) return null;
+  const load = async (e, done) => {
+    if (done || !e?.file || !e.bounds) return null;
     try {
       return { bitmap: await ctx.data.bitmap(e.file), bounds: e.bounds };
     } catch {
       return null;
     }
   };
-  const [hi, base] = await Promise.all([load(meta.hi), load(meta.base)]);
+  const [hi, base] = await Promise.all([load(meta.hi, skip.hi), load(meta.base, skip.base)]);
   return { hi, base, meta };
 }
 
@@ -464,25 +479,72 @@ const smoothstep = (a, b, x) => {
 };
 
 /**
- * Partial white balance for the imagery albedo: the satellite colours already contain real daylight,
- * so lighting them with the env's tinted sun + sky double-tints them (blue at noon, salmon in the
- * afternoon). Removes WB_STRENGTH of the light's chroma on a horizontal surface by day; fades out
- * toward sunset (golden light stays golden) and at night (moonlight stays blue).
- * @param {import('three').Vector3} out
+ * Per-frame light-dependent uniforms of the terrain material (from ctx.env, defensively):
+ *  - uWB: partial white balance for the imagery albedo. The satellite colours already contain real
+ *    daylight, so lighting them with the env's tinted light double-tints them (blue at noon: the sky
+ *    reaches the ground twice, through the hemisphere light AND the PMREM environment map). Removes
+ *    WB_STRENGTH of the light's chroma on a horizontal surface by day; fades out toward sunset (golden
+ *    light stays golden) and at night (moonlight stays blue).
+ *  - uSunXZ / uSunShare / uCanopyShadowMean: sun direction, direct-sun share of the light on flat
+ *    ground and the canopy pattern's mean cast shadow (crown shadows in shaders.js).
+ *  - uInvTone: photo calibration only while the renderer tone-maps with ACES.
+ * @param {object} u terrain uniforms (material.js createTerrainUniforms)
+ * @param {{env?:object, scene?:object, renderer?:object}} c engine context
+ * @param {Float32Array|null} [shadowTable] jobCanopyTexture().shadowMean
  */
-export function updateWhiteBalance(out, env) {
+export function updateLighting(u, c, shadowTable = null) {
+  const env = c?.env;
+  const scene = c?.scene;
+  u.uInvTone.value = c?.renderer?.toneMapping === THREE.ACESFilmicToneMapping ? 1 : 0;
   const sun = env?.sun;
   const hemi = env?.hemi;
-  if (!sun?.color || !hemi?.color) return out.set(1, 1, 1);
+  const out = u.uWB.value;
+  if (!sun?.color || !hemi?.color) {
+    out.set(1, 1, 1);
+    u.uSunShare.value = 0;
+    return;
+  }
   const elev = Number.isFinite(env.sunElevation) ? env.sunElevation : 45;
-  const sunI = sun.visible === false ? 0 : sun.intensity * Math.max(Math.sin((elev * Math.PI) / 180), 0);
+  const sunUp = sun.visible !== false && !env.keyIsMoon && elev > 0;
+  const sunI = sunUp ? sun.intensity * Math.sin((elev * Math.PI) / 180) : 0;
   const hi = hemi.intensity ?? 1;
-  const r = sun.color.r * sunI + hemi.color.r * hi;
-  const g = sun.color.g * sunI + hemi.color.g * hi;
-  const b = sun.color.b * sunI + hemi.color.b * hi;
-  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  let r = sun.color.r * sunI + hemi.color.r * hi;
+  let g = sun.color.g * sunI + hemi.color.g * hi;
+  let b = sun.color.b * sunI + hemi.color.b * hi;
+  // IBL: three adds albedo x (blurred environment radiance) ~ the sky irradiance / PI once more
+  const ibl = scene?.environment ? (scene.environmentIntensity ?? 1) : 0;
+  const sky = env.palette?.skyIrradiance;
+  if (ibl > 0) {
+    if (sky?.length === 3) {
+      r += sky[0] * ibl;
+      g += sky[1] * ibl;
+      b += sky[2] * ibl;
+    } else {
+      r += (hemi.color.r * hi * ibl) / 0.75;
+      g += (hemi.color.g * hi * ibl) / 0.75;
+      b += (hemi.color.b * hi * ibl) / 0.75;
+    }
+  }
+  const lum = (x, y, z) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  const L = lum(r, g, b);
+  u.uSunShare.value = L > 1e-5 ? Math.min(1, lum(sun.color.r, sun.color.g, sun.color.b) * sunI / L) : 0;
+  // sun direction for the canopy's cast shadows
+  const d = env.sunDirection;
+  if (d && sunUp) {
+    const hl = Math.hypot(d.x, d.z);
+    if (hl > 1e-4) u.uSunXZ.value.set(d.x / hl, d.z / hl, Math.min(d.y / hl, 50));
+    else u.uSunXZ.value.set(1, 0, 50);
+  }
+  if (shadowTable?.length === CANOPY_SHADOW_ELEVATIONS.length) {
+    const E = CANOPY_SHADOW_ELEVATIONS;
+    const e = Math.min(Math.max(elev, E[0]), E[E.length - 1]);
+    let i = 1;
+    while (i < E.length - 1 && E[i] < e) i++;
+    const t = (e - E[i - 1]) / (E[i] - E[i - 1]);
+    u.uCanopyShadowMean.value = shadowTable[i - 1] + (shadowTable[i] - shadowTable[i - 1]) * Math.min(Math.max(t, 0), 1);
+  }
   const k = WB_STRENGTH * smoothstep(4, 22, elev) * (1 - (env.nightFactor ?? 0));
   if (!(L > 1e-5) || !(r > 1e-6 && g > 1e-6 && b > 1e-6) || k <= 0) return out.set(1, 1, 1);
-  const f = (c) => Math.min(1.35, Math.max(0.75, 1 + (L / c - 1) * k));
+  const f = (ch) => Math.min(1.35, Math.max(0.75, 1 + (L / ch - 1) * k));
   return out.set(f(r), f(g), f(b));
 }

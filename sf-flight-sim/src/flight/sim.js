@@ -612,7 +612,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
         sim.pendingTouchdown = { verticalSpeed: vs, groundSpeed: gs, groundType: res.groundType };
       }
       // taxiing: at walking pace the tyres keep the airframe on its kinematic path (yaw rate =
-      // speed × tan(nosewheel angle) / wheelbase, reached with a 0.25 s lag) — a heavy jet
+      // speed × tan(nosewheel angle) / wheelbase, reached with a 0.15 s tyre lag) — a heavy jet
       // answers the tiller in about a second and stops turning within a few degrees when it is
       // centred, instead of sliding on its nose tyre
       if (res.noseContact && res.mainsContact) {

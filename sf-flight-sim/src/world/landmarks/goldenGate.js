@@ -177,9 +177,9 @@ const ORANGE_ROUGH = 0.68;
 const ORANGE_WEATHER = 0.65;
 
 /** Night floodlight emissive for slender orange steel at height y (flat per primitive). */
-function floodEmit(m, y) {
+function floodEmit(m, y, scale = 1) {
   const t = Math.min(1, Math.max(0, (y - 10) / 215));
-  const k = 0.3 - 0.16 * t;
+  const k = (0.3 - 0.16 * t) * scale;
   m.glow(0.62 * k, 0.11 * k, 0.03 * k);
 }
 
@@ -578,7 +578,7 @@ function buildBent(spec, m, st, groundY) {
   const f = spec.path.at(st, {});
   const top = f.y - GG.trussDepth - 0.3;
   if (top - groundY < 3) return;
-  m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER).glow(0.1, 0.025, 0.008);
+  m.paint(COL.orange, ORANGE_ROUGH, 0.0, ORANGE_WEATHER).glow(0.06, 0.013, 0.004);
   const leg = (v) => {
     const x = f.x + f.rx * v, z = f.z + f.rz * v;
     const [s, vv] = spec.toSV(x, z);
@@ -673,7 +673,7 @@ function buildArch(spec, m, groundY) {
       ptsOut.push([s, yIn + depth, v]);
     }
     for (let i = 0; i < N; i++) {
-      floodEmit(m, 30);
+      floodEmit(m, 30, 0.55); // a softer wash than the towers: the arch is lit from the fort below
       m.thin(0.6).beam(ptsIn[i], ptsIn[i + 1], 1.3, 1.5, false);
       m.beam(ptsOut[i], ptsOut[i + 1], 1.2, 1.3, false);
       m.thin(0.3).beam(ptsIn[i], ptsOut[i + 1], 0.5, 0.5);

@@ -580,7 +580,7 @@ export const SCRIPTS = [
     id: 'c172-crash',
     label: 'C172 stalled dive into terrain (state frozen at impact, like the flight model)',
     aircraft: 'c172',
-    seconds: 8,
+    seconds: 12, // the debris settles ≤ ~5 s after the impact (4.6 s): then nothing may sound
     spawn: 'bay-tour',
     camera: { mode: 'chase', dist: 30, height: 8 },
     setup(run) {
@@ -615,7 +615,7 @@ export const SCRIPTS = [
     id: 'c172-ditch',
     label: 'C172 ditching in the Bay (splash; state frozen at impact)',
     aircraft: 'c172',
-    seconds: 7,
+    seconds: 11, // the droplets settle ≤ ~4 s after the impact (3.3 s): then nothing may sound
     spawn: 'bay-tour',
     camera: { mode: 'chase', dist: 30, height: 8 },
     setup(run) {

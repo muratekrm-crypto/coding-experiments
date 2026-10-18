@@ -43,18 +43,21 @@ export function buildVergeField(field, opts) {
  * are unavailable or fail). The surface rasters are copied to the worker, never transferred.
  * @param {ReturnType<typeof vergeInput>[]} inputs
  * @param {{ worker?: boolean, opts?: object }} [o]
- * @returns {{ promise: Promise<ReturnType<typeof vergeMeshArrays>>, cancel(): void }}
+ * @returns {{ promise: Promise<ReturnType<typeof vergeMeshArrays>>, via: string, cancel(): void }}
  */
 export function computeVergeArrays(inputs, { worker: useWorker = true, opts = {} } = {}) {
   let worker = null;
   let cancelled = false;
+  let via = 'pending';
   const local = () =>
     new Promise((resolve, reject) => {
       // a macrotask later, so the caller's init is not held up by the fallback
       setTimeout(() => {
         if (cancelled) return reject(new Error('cancelled'));
         try {
-          resolve(vergeMeshArrays(inputs.map((i) => computeVergeField(i, opts)), opts));
+          const arr = vergeMeshArrays(inputs.map((i) => computeVergeField(i, opts)), opts);
+          via = 'main thread';
+          resolve(arr);
         } catch (err) {
           reject(err);
         }
@@ -73,17 +76,27 @@ export function computeVergeArrays(inputs, { worker: useWorker = true, opts = {}
       local().then(resolve, reject);
       return;
     }
-    const fallback = (why) => {
+    let done = false;
+    // a worker that never answers (blocked script, broken module loader) must not stall the caller
+    const timer = setTimeout(() => fallback('timeout'), 30000);
+    function fallback(why) {
+      if (done || cancelled) return;
+      done = true;
+      clearTimeout(timer);
       console.warn(`[airports] verge worker failed (${why}), computing on the main thread`);
       worker?.terminate();
       worker = null;
       local().then(resolve, reject);
-    };
+    }
     worker.onmessage = (e) => {
+      if (done) return;
+      if (e.data?.error) return fallback(e.data.error);
+      done = true;
+      clearTimeout(timer);
       worker?.terminate();
       worker = null;
-      if (e.data?.error) fallback(e.data.error);
-      else resolve(e.data.result);
+      via = 'worker';
+      resolve(e.data.result);
     };
     worker.onerror = (e) => {
       e.preventDefault?.();
@@ -93,6 +106,10 @@ export function computeVergeArrays(inputs, { worker: useWorker = true, opts = {}
   });
   return {
     promise,
+    /** 'pending' | 'worker' | 'main thread' — where the arrays were computed */
+    get via() {
+      return via;
+    },
     cancel() {
       cancelled = true;
       worker?.terminate();

@@ -1,6 +1,8 @@
 // Airfield guidance signs at every runway holding position: a location panel (black, yellow
 // inscription) outboard of the mandatory runway-holding sign (red, white inscription), on both sides
-// of the taxiway, facing the taxiing aircraft. One merged mesh + one canvas atlas; internally lit at night.
+// of the taxiway, facing the taxiing aircraft. The back faces (seen when leaving the runway) carry the
+// designators the other way round ("28R-10L"): the left one is always the runway end to the viewer's
+// left. US style: no leading zeros ("1R-19L"). One merged mesh + one canvas atlas; internally lit at night.
 import * as THREE from 'three';
 import { createSignAtlas } from './glyphs.js';
 
@@ -8,13 +10,23 @@ const FACE_H = 0.95;
 const BASE_Y = 0.35;
 const DEPTH = 0.32;
 
+/** Sign inscription of a hold label: US style without leading zeros ('01R-19L' -> '1R-19L'). */
+export function signText(label) {
+  return String(label).replace(/(^|-)0(\d)/g, '$1$2');
+}
+
+/** The same runway seen from the other side: '10L-28R' -> '28R-10L'. */
+export function reverseSignText(text) {
+  return text.split('-').reverse().join('-');
+}
+
 export function buildSigns(renderer, fields) {
   const entries = [];
   for (const f of fields) {
-    for (const h of f.data.holds ?? []) entries.push({ loc: (h.ref || '').slice(0, 3), text: h.label, h, f });
+    for (const h of f.data.holds ?? []) entries.push({ loc: (h.ref || '').slice(0, 3), text: signText(h.label), h, f });
   }
   if (!entries.length) return null;
-  const atlas = createSignAtlas(renderer, entries);
+  const atlas = createSignAtlas(renderer, [...entries, ...entries.map((e) => ({ loc: e.loc, text: reverseSignText(e.text) }))]);
   const pos = [];
   const nrm = [];
   const uv = [];
@@ -48,9 +60,12 @@ export function buildSigns(renderer, fields) {
     const loc = e.loc ? atlas.cells.get(`loc:${e.loc}`) : null;
     const man = atlas.cells.get(`man:${e.text}`);
     if (!man) continue;
+    const manBack = atlas.cells.get(`man:${reverseSignText(e.text)}`) ?? man;
     // location panel OUTBOARD of the holding-position panel on both sides (FAA AC 150/5340-18)
     const leftSign = loc ? [loc, man] : [man]; // sign left of the taxiway: outboard = viewer's left
     const rightSign = loc ? [man, loc] : [man];
+    const leftBack = loc ? [loc, manBack] : [manBack];
+    const rightBack = loc ? [manBack, loc] : [manBack];
     const len = (man.aspect + (loc?.aspect ?? 0)) * S;
     const y0 = f.elevation + BASE_Y;
     const y1 = y0 + FACE_H;
@@ -73,8 +88,9 @@ export function buildSigns(renderer, fields) {
       // front face (toward the approaching aircraft), left edge a -> right edge b
       face(a, vx, vz, ox, oz, [fx, 0, fz], y0, y1, side < 0 ? leftSign : rightSign);
       // back face (seen leaving the runway): from behind this sign sits on the other side of the
-      // taxiway, so its location panel is outboard the other way; left edge is b for that viewer
-      face(b, -vx, -vz, -ox, -oz, [-fx, 0, -fz], y0, y1, side < 0 ? rightSign : leftSign);
+      // taxiway, so its location panel is outboard the other way, and the runway ends swap sides;
+      // left edge is b for that viewer
+      face(b, -vx, -vz, -ox, -oz, [-fx, 0, -fz], y0, y1, side < 0 ? rightBack : leftBack);
       // top + ends (dark housing)
       quad([a[0] + ox, y1, a[1] + oz], [b[0] + ox, y1, b[1] + oz], [b[0] - ox, y1, b[1] - oz], [a[0] - ox, y1, a[1] - oz], [0, 1, 0], darkUv);
       quad([a[0] - ox, y0, a[1] - oz], [a[0] + ox, y0, a[1] + oz], [a[0] + ox, y1, a[1] + oz], [a[0] - ox, y1, a[1] - oz], [-vx, 0, -vz], darkUv);

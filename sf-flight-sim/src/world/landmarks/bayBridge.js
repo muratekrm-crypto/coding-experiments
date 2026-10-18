@@ -331,11 +331,27 @@ function buildTruss(far, farOnly, mid, near, spec, a, b, lightSpots) {
   }
 }
 
+/** Quad a-b-c-d (frame-local) with its front face turned towards direction n. */
+function quadToward(m, a, b, c, d, n) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+  const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+  if (cx * n[0] + cy * n[1] + cz * n[2] >= 0) m.quad(a, b, c, d);
+  else m.quad(a, d, c, b);
+}
+
+/** Depth (m) of the modelled bore behind each Yerba Buena Island tunnel portal. */
+export const YBI_BORE = 18;
+
 /**
  * Large portal of the Yerba Buena Island tunnel at station s; the bore runs from s towards +dir
- * (into the hill). groundSV(s, v) = terrain height.
+ * (into the hill). groundSV(s, v) = terrain height. The head wall goes into `m`; the bore behind
+ * it (lining, both road decks, a dark end wall) is built from INWARD-facing surfaces only, in the
+ * near tier (`near`, no shadows): seen through the arch it reads as a dark tunnel, while from
+ * outside the hill nothing of it can show where the smoothed DEM over the bore is lower than the
+ * lining (back faces are culled) — no box sticking out of the hillside.
  */
-function buildPortal(m, spec, s, dir, lightSpots, groundSV = () => -100) {
+function buildPortal(m, near, spec, s, dir, lightSpots, groundSV = () => -100) {
   const lo = spec.lowerRoad(s), upr = spec.upperRoad(s);
   const y0 = lo - 4, y1 = upr + 15;
   const halfW = 22, thick = 4;
@@ -370,6 +386,10 @@ function buildPortal(m, spec, s, dir, lightSpots, groundSV = () => -100) {
     if (dir > 0) m.quad(q[0], q[1], q[2], q[3]);
     else m.quad(q[1], q[0], q[3], q[2]);
   }
+  for (const sd of [-1, 1]) {
+    const v = sd * oHalf;
+    quadToward(m, [sB, y0, v], [sF, y0, v], [sF, spring, v], [sB, spring, v], [0, 0, -sd]);
+  }
   // top, sides, Art Deco fins and a stepped parapet
   m.box(Math.min(sF, sB), y1, -halfW - 0.5, Math.max(sF, sB), y1 + 1.6, halfW + 0.5);
   m.box(Math.min(sF, sB) + (dir > 0 ? 0 : 1), y1 + 1.6, -halfW * 0.45, Math.max(sF, sB) - (dir > 0 ? 1 : 0), y1 + 3.6, halfW * 0.45);
@@ -377,26 +397,35 @@ function buildPortal(m, spec, s, dir, lightSpots, groundSV = () => -100) {
     m.box(sF - dir * 0.01 - 0.6, y0, v - 0.9, sF + 0.6, y1 + 0.8, v + 0.9);
   }
   m.emitBy(null);
-  // upper deck slab + tunnel lining behind the portal (dark bore when looking in). Built in 2 m
-  // slices; beyond the first few metres (hidden by the facade) a slice is only kept where the
-  // island's terrain covers it, so the lining never sticks out of the hillside.
-  const linTop = spring + rise + 0.5;
-  let len = 0;
-  for (let k = 2; k <= 16; k += 2) {
-    const sk = s + dir * k;
-    const g = Math.min(groundSV(sk, -oHalf - 1), groundSV(sk, 0), groundSV(sk, oHalf + 1));
-    if (k > 4 && g < linTop - 0.5) break;
-    len = k;
+  // ---- the bore (inward-facing only) ------------------------------------------------------------
+  const sE = s + dir * YBI_BORE;
+  const back = [-dir, 0, 0]; // towards the portal
+  // dark end wall: in the base tier so the arch never shows daylight through the hill from afar
+  // (it lies wholly under the island's surface, so its shadow can't fall on anything visible)
+  m.paint(0x141311, 0.95, 0, 0).glow(0.004, 0.0035, 0.003);
+  quadToward(m, [sE, lo - 0.6, -oHalf - 0.2], [sE, lo - 0.6, oHalf + 0.2], [sE, spring + rise + 0.2, oHalf + 0.2], [sE, spring + rise + 0.2, -oHalf - 0.2], back);
+  // lining walls + vaulted ceiling (concrete, faintly lit by the tunnel lamps at night)
+  near.paint(0x6b675f, 0.95, 0, 0.5).glow(0.035, 0.03, 0.02).thin(0);
+  for (const sd of [-1, 1]) {
+    const v = sd * oHalf;
+    quadToward(near, [s, lo - 0.5, v], [sE, lo - 0.5, v], [sE, spring, v], [s, spring, v], [0, 0, -sd]);
   }
-  const sIn = s + dir * len;
-  if (len > 0) {
-    m.paint(COL.concreteDark, 0.95, 0, 0.6).glow(0.01, 0.01, 0.01);
-    m.box(Math.min(s, sIn), upr - 1.4, -oHalf, Math.max(s, sIn), upr, oHalf);
-    m.paint(0x55524c, 0.95, 0, 0.5).glow(0.04, 0.036, 0.025);
-    m.box(Math.min(s, sIn), lo - 0.5, -oHalf - 1, Math.max(s, sIn), lo, oHalf + 1);
-    for (const sd of [-1, 1]) m.box(Math.min(s, sIn), lo, sd * oHalf - (sd > 0 ? 0 : 1), Math.max(s, sIn), spring + rise, sd * oHalf + (sd > 0 ? 1 : 0));
-    m.box(Math.min(s, sIn), spring + rise - 0.5, -oHalf, Math.max(s, sIn), linTop, oHalf);
+  for (let k = 0; k < N; k++) {
+    const va = -oHalf + (2 * oHalf * k) / N, vb = -oHalf + (2 * oHalf * (k + 1)) / N;
+    const vm = (va + vb) / 2;
+    const ya = arch(va), yb = arch(vb);
+    // inward = down and towards the bore axis
+    quadToward(near, [s, ya, va], [sE, ya, va], [sE, yb, vb], [s, yb, vb], [0, -1, -vm * 0.2]);
   }
+  // the two road decks inside (asphalt tops, the upper deck's soffit over the lower roadway)
+  near.paint(0x2f2f31, 0.92, 0, 0.3).glow(0.01, 0.009, 0.007);
+  quadToward(near, [s, lo, -oHalf], [sE, lo, -oHalf], [sE, lo, oHalf], [s, lo, oHalf], [0, 1, 0]);
+  quadToward(near, [s, upr, -oHalf], [sE, upr, -oHalf], [sE, upr, oHalf], [s, upr, oHalf], [0, 1, 0]);
+  near.paint(0x4a4741, 0.95, 0, 0.4).glow(0.03, 0.026, 0.018);
+  quadToward(near, [s, upr - 1.4, -oHalf], [sE, upr - 1.4, -oHalf], [sE, upr - 1.4, oHalf], [s, upr - 1.4, oHalf], [0, -1, 0]);
+  // deck edge (front face of the upper deck slab at the portal)
+  quadToward(near, [s, upr - 1.4, -oHalf], [s, upr - 1.4, oHalf], [s, upr, oHalf], [s, upr, -oHalf], back);
+  void groundSV;
   lightSpots.push([s - dir * 2, y1 - 3, -oHalf - 2.2, 'flood']);
   lightSpots.push([s - dir * 2, y1 - 3, oHalf + 2.2, 'flood']);
   lightSpots.push([s + dir * 8, lo + 5.5, 0, 'lowlamp']);
@@ -504,9 +533,9 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   // steel bents carrying the truss over the island's west slope (YBI anchorage → west portal)
   for (const sb of ybiSlopeBents(spec, groundSV)) buildSlopeBent(base, spec, sb.s, sb.ground);
   yield;
-  buildPortal(base, spec, spec.portalW, 1, spots, groundSV);
+  buildPortal(base, near, spec, spec.portalW, 1, spots, groundSV);
   // east portal of the Yerba Buena Island tunnel (the east span's transition decks start here)
-  buildPortal(base, spec, spec.portalE, -1, spots, groundSV);
+  buildPortal(base, near, spec, spec.portalE, -1, spots, groundSV);
   yield;
   // approaches (world-frame meshers share the same mesh via a frame switch)
   const app = bayApproachSpec(spec);

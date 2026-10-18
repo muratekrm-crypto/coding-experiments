@@ -130,6 +130,13 @@ const STRIP_LABELS = {
 };
 const KT_MS = 0.514444;
 
+/** VSI needle / mark offset (px from the centre): linear to `a`, compressed from `a` to `b`. */
+function vsiOffset(val, a, b, full) {
+  const m = Math.abs(val);
+  const k = m <= a ? (m / a) * full * 0.6 : full * 0.6 + ((Math.min(m, b) - a) / (b - a)) * full * 0.4;
+  return val < 0 ? -k : k;
+}
+
 /** Is (x, y) more than `inset` px inside one of the first n rects? */
 function deepInside(x, y, inset, rects, n) {
   for (let i = 0; i < n; i++) {
@@ -184,6 +191,8 @@ export class HudRenderer {
     this.nSeg = 0;
     // reused point for the off-screen mission arrow
     this.pt = { x: 0, y: 0 };
+    /** What the last frame drew for the mission marker (scripted checks): kind none|brackets|pointer, label centre lx/ly (NaN = no label). */
+    this.lastMarker = { kind: 'none', x: 0, y: 0, lx: NaN, ly: NaN };
     // gradients are created once in design space (the transform scales them)
     const g = this.g;
     const lin = (y0, y1, c0, c1) => {
@@ -252,6 +261,7 @@ export class HudRenderer {
   draw(d, L, marker = null, occ = null, nOcc = 0) {
     this.clear();
     this.g.textBaseline = 'middle';
+    this.lastMarker.kind = 'none';
     if (marker) this.drawMarker(marker, occ, occ ? nOcc : 0);
     if (!d) return;
     if (L.pfd) this.drawPfd(d, L.pfd, L.mode);
@@ -317,6 +327,7 @@ export class HudRenderer {
         g.fill();
         text(g, m.label, m.x, ly + LH / 2 + 0.5, 'center', '#fff');
       }
+      this.noteMarker('brackets', m.x, m.y, m.x, ly === ly ? ly + LH / 2 : NaN);
       return;
     }
     const cos = Math.cos(m.angle);
@@ -349,6 +360,7 @@ export class HudRenderer {
     g.arc(0, 0, 3.2, 0, Math.PI * 2);
     g.fill();
     g.restore();
+    this.noteMarker('pointer', ax, ay, NaN, NaN);
     if (m.label) {
       // the distance sits on the inner side of the arrow (towards the screen centre), else beside
       // it, behind its tip, above or below — the first spot clear of the HUD boxes and on screen
@@ -365,6 +377,7 @@ export class HudRenderer {
         ly = cy;
         break;
       }
+      this.noteMarker('pointer', ax, ay, lx, ly);
       if (lx !== lx) return;
       this.markDirty(lx - lw / 2 - 4, ly - LH / 2 - 4, lw + 8, LH + 8);
       rr(g, lx - lw / 2, ly - LH / 2, lw, LH, 9);
@@ -372,6 +385,15 @@ export class HudRenderer {
       g.fill();
       text(g, m.label, lx, ly + 0.5, 'center', '#fff');
     }
+  }
+
+  noteMarker(kind, x, y, lx, ly) {
+    const o = this.lastMarker;
+    o.kind = kind;
+    o.x = x;
+    o.y = y;
+    o.lx = lx;
+    o.ly = ly;
   }
 
   // ---------------------------------------------------------------- PFD
@@ -886,12 +908,6 @@ export class HudRenderer {
     const full = h / 2 - 12;
     const a = metric ? 5 : 1000;
     const b = metric ? 10 : 2000;
-    const f = (val) => {
-      const s = Math.sign(val);
-      const m = Math.abs(val);
-      const k = m <= a ? (m / a) * full * 0.6 : full * 0.6 + ((Math.min(m, b) - a) / (b - a)) * full * 0.4;
-      return s * k;
-    };
     rr(g, x, y, w, h, 7);
     g.fillStyle = C.tape;
     g.fill();
@@ -903,7 +919,7 @@ export class HudRenderer {
     for (let i = 0; i < marks.length; i++) {
       const m = marks[i];
       for (let sgn = -1; sgn <= 1; sgn += 2) {
-        const ty = cy - f(sgn * m);
+        const ty = cy - vsiOffset(sgn * m, a, b, full);
         const lab = i === 0 ? null : metric ? (m === 5 ? '5' : '10') : m === 1000 ? '1' : '2';
         g.beginPath();
         g.moveTo(x + 4, ty);
@@ -918,7 +934,7 @@ export class HudRenderer {
     g.lineTo(x + 13, cy);
     g.stroke();
     // needle
-    const ny = cy - f(v);
+    const ny = cy - vsiOffset(v, a, b, full);
     g.strokeStyle = C.green;
     g.lineWidth = 2;
     g.beginPath();

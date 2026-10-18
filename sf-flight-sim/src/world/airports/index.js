@@ -60,7 +60,7 @@ export async function init(ctx) {
   const papiByKey = new Map(lights.papis.map((p) => [`${p.airport} ${p.runway}`, p]));
   const group = new THREE.Group();
   group.name = 'airports';
-  const stats = { drawCalls: 0, triangles: 0, lights: lights.list.count, initMs: 0 };
+  const stats = { drawCalls: 0, triangles: 0, lights: lights.list.count, initMs: 0, verges: 'pending' };
   ctx.airports = {
     RUNWAYS,
     SPAWNS,
@@ -164,8 +164,10 @@ export async function init(ctx) {
       group.add(verge.mesh.mesh);
       stats.drawCalls++;
       stats.triangles += verge.mesh.stats.quads * 2;
+      stats.verges = verge.job.via;
     })
     .catch((err) => {
+      stats.verges = 'failed';
       if (!verge.disposed) console.warn('[airports] grass verges unavailable', err);
     });
   progress('Airports: lights…', 0.75);

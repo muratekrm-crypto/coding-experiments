@@ -15,7 +15,7 @@
 //  uiBus (chimes; plays while paused) ──────────────────────────────────────────┴→ master (volume)
 //  → limiter → destination
 import { gain, filter, setSmooth, Voice } from './voice.js';
-import { createBank } from './buffers.js';
+import { createBank, rawAvailable } from './buffers.js';
 import { OneShots } from './oneshots.js';
 import { PistonVoice } from './voices/piston.js';
 import { JetVoice } from './voices/jet.js';
@@ -189,15 +189,25 @@ export class AudioEngine {
         v.built = true;
       }
     };
+    // a step that wraps a worker-synthesized buffer waits for it (see rawAvailable)
+    const raw = (key) => Object.assign(() => b[key](), { needs: key });
     const material = {
-      piston: [() => b.pistonIdle(), () => b.pistonPower(), () => b.wave('prop', 40)],
+      piston: [raw('pistonIdle'), raw('pistonPower'), () => b.wave('prop', 40)],
       turbofan: [() => b.wave('buzzsaw', 72, 5), () => b.wave('buzzsaw', 72, 6)],
-      fighter: [() => b.wave('buzzsaw', 72, 9), () => b.wave('buzzsaw', 72, 10), () => b.crackle()],
+      fighter: [() => b.wave('buzzsaw', 72, 9), () => b.wave('buzzsaw', 72, 10), raw('crackle')],
     };
     const t0 = material[type] ? type : 'piston';
-    const q = [() => b.white(), () => b.pink(), () => b.brown(), () => b.lfo(), ...material[t0], build(this._engineVoice(t0)), build(this.airframe), build(this.ground), 'ready'];
+    // the browser builds an oscillator type's band-limited wavetables on its first use in a context
+    // (a few ms each, like every createPeriodicWave): do it here, one type per step
+    const oscType = (kind) => () => {
+      const o = this.ac.createOscillator();
+      o.type = kind;
+    };
+    const q = [raw('white'), raw('pink'), raw('brown'), raw('lfo'), oscType('sine'), ...material[t0], build(this._engineVoice(t0)), build(this.airframe), build(this.ground), 'ready'];
+    // background: what the next likely sounds need (AI fly-bys, other aircraft, warnings, motors)
+    q.push(oscType('triangle'), () => b.wave('prop', 30), oscType('sawtooth'), oscType('square'));
     for (const t of Object.keys(material)) if (t !== t0) q.push(...material[t], () => build(this._engineVoice(t))());
-    q.push(() => b.clacker(), () => b.shaker(), () => b.wave('horn', 12), () => b.wave('motor', 24), () => b.wave('prop', 30));
+    q.push(raw('clacker'), raw('shaker'), () => b.wave('horn', 12), () => b.wave('motor', 24));
     for (const v of [this.mechanics, this.alerts, this.radio, ...this.traffic]) q.push(build(v));
     return q;
   }
@@ -209,14 +219,21 @@ export class AudioEngine {
     return true;
   }
 
-  /** Runs warm-up steps for up to ~budgetMs (at least one). */
+  /**
+   * Runs warm-up steps for up to ~budgetMs (at least one that is due). A step whose buffer the
+   * worker is still synthesizing ends the frame's warm-up: it runs on a later frame instead of
+   * synthesizing the same material again on the main thread (a long hitch on a slow machine).
+   */
   _warmStep(budgetMs) {
     const t0 = performance.now();
-    do {
-      const step = this.warm.shift();
+    while (this.warm.length) {
+      const step = this.warm[0];
+      if (step !== 'ready' && step.needs && !rawAvailable(step.needs)) return;
+      this.warm.shift();
       if (step === 'ready') this.ready = true;
-      else step?.();
-    } while (this.warm.length && performance.now() - t0 < budgetMs);
+      else step();
+      if (performance.now() - t0 >= budgetMs) return;
+    }
   }
 
   /** Smoothly mutes the simulation sounds (UI chimes keep playing). */

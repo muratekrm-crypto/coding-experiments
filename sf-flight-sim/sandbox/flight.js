@@ -541,7 +541,7 @@ function renderHud() {
   const eng = cfg.engine === 'piston' ? `RPM ${fmt(s.engineRpm * 2700)}` : `N1 ${fmt(s.engineRpm * 100, 1)}%`;
   const lastTd = events.filter((e) => e.type === 'aircraft:touchdown').at(-1);
   const lines = [
-    `<b>${cfg.name}</b>  t ${fmt(s.time, 1)} s  ${s.assistMode}${s.headingHold ? ' +HDG HOLD' : ''}`,
+    `<b>${cfg.name}</b>  t ${fmt(s.time, 1)} s  ${s.assistMode}${s.headingHold ? ' +HDG HOLD' : ''}${sim.debug.io.flare > 0 ? ` +FLARE (hold ${fmt(sim.debug.io.vyRef / FPM)} fpm)` : ''}`,
     `IAS ${fmt(s.ias / KT)} kt  TAS ${fmt(s.airspeed / KT)}  GS ${fmt(s.groundSpeed / KT)}  M ${fmt(s.mach, 2)}`,
     `ALT ${fmt(s.altitudeMSL / 0.3048)} ft  AGL ${fmt(s.altitudeAGL, 1)} m  VS ${fmt(s.verticalSpeed / FPM)} fpm`,
     `HDG ${fmt(s.heading, 1)}  PITCH ${fmt(s.pitch, 1)}  ROLL ${fmt(s.roll, 1)}`,

@@ -51,6 +51,7 @@ function readSafeArea() {
 }
 
 export async function init(ctx) {
+  const tInit = performance.now();
   const { bus, settings } = ctx;
   const params = new URLSearchParams(location.search);
   injectStyles();
@@ -75,6 +76,7 @@ export async function init(ctx) {
     import('../world/airports/runways.js').then((m) => (mods.RUNWAYS = m.RUNWAYS)).catch(() => null),
     import('../world/landmarks/refData.js').then((m) => (mods.refData = m)).catch(() => null),
   ]);
+  const tImports = performance.now();
 
   // --- layers -------------------------------------------------------------------------------------
   const hudCanvas = h('canvas', { class: 'sfui-hud', 'aria-hidden': 'true' });
@@ -398,6 +400,7 @@ export async function init(ctx) {
       el.style.maxWidth = `${st.maxW}px`;
     }
     mhudEl.classList.toggle('compact', layout.mode === 'top' || layout.mode === 'strip' || st.maxW < 420);
+    mhudCache.distLen = -1; // re-measure the mission pill (compact or not) on its next update
     touchUi?.layout(W, H, layout, safe);
     fpsEl.style.left = `${layout.fps.x}px`;
     fpsEl.style.top = `${layout.fps.y}px`;
@@ -872,6 +875,8 @@ export async function init(ctx) {
 
   relayout(true);
   updateVisibility();
+  // init cost: waiting for the (normally already loaded) data modules vs building the UI
+  api.initMs = { imports: Math.round(tImports - tInit), build: Math.round(performance.now() - tImports) };
   ctx.bus.emit('loading:progress', { label: 'UI', fraction: 1 });
 
   return {

@@ -251,9 +251,11 @@ export async function init(ctx) {
       e.alpha = s.alpha;
       e.solid = s.solid && s.alpha > 0.5;
     }
+    const hour = frame.hour;
     for (let i = 0; i < air.loops.length; i++) {
-      air.sampleLoopNow(i, pose);
       const def = air.loops[i].def;
+      if (hour < def.hours[0] || hour >= def.hours[1]) continue; // tours fly by day only
+      air.sampleLoopNow(i, pose);
       pose.alpha = 1;
       pose.seed = i * 0.37;
       av.add(def.type, pose, i);

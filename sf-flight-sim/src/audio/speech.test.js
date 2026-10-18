@@ -136,6 +136,24 @@ describe('speech queue', () => {
     expect(synth.spoken.at(-1).text).toBe('Next one.');
   });
 
+  it('a warning in the radio gap of an exchange: warning first, readback once, never a throw', () => {
+    const { sp, synth, advance } = setup();
+    sp.enqueue({ lines: [{ role: 'approach', text: 'Radar contact, climb and maintain three thousand.' }, { role: 'pilot', text: 'Climb and maintain three thousand.' }], priority: 10 });
+    synth.finish(); // controller line done → the readback waits for the radio gap
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Sink rate. Sink rate.' }], priority: 80, interrupt: true });
+    advance(1); // gap over: the warning pre-empts the readback
+    expect(synth.spoken.at(-1).text).toBe('Sink rate. Sink rate.');
+    synth.finish();
+    for (let i = 0; i < 6; i++) {
+      expect(() => advance(1)).not.toThrow();
+      synth.finish();
+    }
+    const texts = synth.spoken.map((u) => u.text);
+    expect(texts.filter((x) => x === 'Climb and maintain three thousand.').length).toBe(1);
+    expect(texts.indexOf('Climb and maintain three thousand.')).toBeGreaterThan(texts.indexOf('Sink rate. Sink rate.'));
+    expect(sp.busy).toBe(false);
+  });
+
   it('a lost onend does not drop the readback of an exchange', () => {
     const { sp, synth, advance } = setup();
     sp.enqueue({ lines: [{ role: 'tower', text: 'Cleared for takeoff.' }, { role: 'pilot', text: 'Cleared for takeoff, readback.' }], priority: 12 });

@@ -223,3 +223,72 @@ describe('fog field runtime (worker-packed halves, slot swapping)', async () => 
     fog.dispose();
   }, 60000);
 });
+
+describe('cloud-aware transparent sort', async () => {
+  const { createClouds } = await import('./clouds.js');
+  const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  const setup = (camY) => {
+    const scene = new THREE.Scene();
+    let installed = null;
+    const renderer = { setTransparentSort: (fn) => (installed = fn) };
+    const clouds = createClouds({ scene, settings: { clouds: 0.5, quality: 'low' }, renderer, manual: true }, { fogUniforms: {}, noiseTexture: tex });
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, camY, 0);
+    camera.updateMatrixWorld();
+    clouds.update(1 / 60, camera, new THREE.Vector3());
+    expect(installed).toBe(clouds.transparentSort);
+    expect(clouds.mesh.visible).toBe(true);
+    let id = 0;
+    const item = (name, pos, renderOrder) => {
+      const object = new THREE.Object3D();
+      object.name = name;
+      object.position.set(...pos);
+      object.updateMatrixWorld();
+      return { object, groupOrder: 0, renderOrder, z: 0.5, id: id++ };
+    };
+    const cloudItem = { object: clouds.mesh, groupOrder: 0, renderOrder: clouds.mesh.renderOrder, z: 0.5, id: id++ };
+    return { clouds, item, cloudItem };
+  };
+  const order = (items, sort) => items.slice().sort(sort).map((i) => i.object.name);
+
+  it('below the layer: the clouds are drawn before everything at ground level (incl. aircraft glass)', () => {
+    const { clouds, item, cloudItem } = setup(300);
+    cloudItem.object.name = 'clouds';
+    const items = [
+      item('cityLights', [0, 0, 0], 4), // world-space batch at the origin
+      item('canopy', [5, 300, 20], 2), // aircraft-attached, next to the camera
+      item('roadTraffic', [0, 0, 0], 21),
+      item('aiLightsHigh', [9000, 3200, 0], 20), // something far ABOVE the layer
+      cloudItem,
+    ];
+    expect(order(items, clouds.transparentSort)).toEqual(['aiLightsHigh', 'clouds', 'canopy', 'cityLights', 'roadTraffic']);
+    clouds.dispose();
+  });
+
+  it('above the layer: ground-level transparents are behind the clouds, the aircraft in front', () => {
+    const { clouds, item, cloudItem } = setup(3200);
+    cloudItem.object.name = 'clouds';
+    const items = [
+      item('cityLights', [0, 0, 0], 4),
+      item('roadTraffic', [0, 0, 0], 21),
+      item('canopy', [5, 3200, 20], 2),
+      item('flames', [0, 3195, 40], 6),
+      cloudItem,
+    ];
+    expect(order(items, clouds.transparentSort)).toEqual(['cityLights', 'roadTraffic', 'clouds', 'canopy', 'flames']);
+    clouds.dispose();
+  });
+
+  it('no visible clouds: exactly three.js default order (renderOrder, then far-to-near)', () => {
+    const { clouds, item } = setup(300);
+    clouds.setCoverage(0, true);
+    clouds.update(1 / 60, new THREE.PerspectiveCamera(), new THREE.Vector3());
+    expect(clouds.mesh.visible).toBe(false);
+    const a = item('a', [0, 0, 0], 4);
+    const b = item('b', [0, 3000, 0], 2);
+    const c = item('c', [0, 0, 0], 4);
+    c.z = 0.9; // farther than a -> drawn first among equal renderOrders
+    expect(order([a, b, c], clouds.transparentSort)).toEqual(['b', 'c', 'a']);
+    clouds.dispose();
+  });
+});

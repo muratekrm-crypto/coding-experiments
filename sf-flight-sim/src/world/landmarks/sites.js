@@ -735,7 +735,8 @@ function* buildFortPoint(kit) {
   const brick = 0x84503f;
   m.paint(0x9a9183, 0.9, 0, 0.8).glow(0.03, 0.03, 0.03);
   extrude(m, fp, g - 3, g + 1.5); // granite base
-  m.paint(brick, 0.9, 0, 0.8).glow(0.3, 0.14, 0.08, 0.04);
+  // night: a dim warm wash (the fort sits in the dark under the bridge's south approach)
+  m.paint(brick, 0.9, 0, 0.8).glow(0.14, 0.065, 0.038, 0.04);
   m.loft([fp, fp], [g + 1.5, g + 14], { smooth: false, capTop: false });
   m.loft([inner, inner].map((r) => r.slice().reverse()), [g + 1.5, g + 14], { smooth: false, capTop: false });
   // granite string courses between the three casemate tiers
@@ -748,7 +749,7 @@ function* buildFortPoint(kit) {
     m.quad([fp[i][0], g + 14, fp[i][1]], [fp[j][0], g + 14, fp[j][1]], [inner[j][0], g + 14, inner[j][1]], [inner[i][0], g + 14, inner[i][1]]);
   }
   const par = scalePoly(fp, 0.97, c);
-  m.paint(brick, 0.9, 0, 0.8).glow(0.3, 0.14, 0.08);
+  m.paint(brick, 0.9, 0, 0.8).glow(0.14, 0.065, 0.038);
   m.loft([fp, fp], [g + 14, g + 15.4], { smooth: false, capTop: false });
   m.loft([par, par].map((r) => r.slice().reverse()), [g + 14, g + 15.4], { smooth: false, capTop: false });
   m.paint(0x6f6a60, 0.95, 0, 0.6).glow(0.01, 0.01, 0.01);

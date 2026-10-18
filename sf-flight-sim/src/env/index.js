@@ -191,7 +191,9 @@ export async function init(ctx) {
     cloudSun.copy(cp.sun);
     cloudAmbTop.copy(cp.top);
     cloudAmbBottom.copy(cp.bottom);
-    clouds.setPalette(p, cloudSun, cloudAmbTop, cloudAmbBottom, p.key.isMoon ? 0.15 : 0.3, 1 - 0.75 * p.nightFactor);
+    // multiple scattering: less of the (reddened) low sun diffuses through to the shaded sides
+    const msLow = smooth(14, 2, p.sunElevation) * smooth(-3, 1, p.sunElevation);
+    clouds.setPalette(p, cloudSun, cloudAmbTop, cloudAmbBottom, p.key.isMoon ? 0.15 : 0.36 * (1 - 0.45 * msLow), 1 - 0.75 * p.nightFactor);
     struct.cloudColor.copy(cloudAmbTop).multiplyScalar(0.6).addScaledVector(cloudSun, 0.55);
 
     if (sunMovedFar || force) {
@@ -226,7 +228,7 @@ export async function init(ctx) {
       hue * sky[0] + (1 - hue) * skyL + hzL,
       hue * sky[1] + (1 - hue) * skyL + hzL,
       hue * sky[2] + (1 - hue) * skyL + hzL,
-    ).multiplyScalar(albedo);
+    ).multiplyScalar(albedo * 1.2); // (+ light bounced between the clouds)
     const bottom = new THREE.Vector3(...p.hemi.ground)
       .multiplyScalar(2.0)
       .add(new THREE.Vector3(skyL, skyL, skyL).multiplyScalar(0.35))

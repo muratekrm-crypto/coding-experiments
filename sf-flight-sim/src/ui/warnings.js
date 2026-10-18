@@ -14,7 +14,6 @@ export const WARNINGS = Object.freeze({
 });
 
 const IDS = Object.freeze(Object.keys(WARNINGS));
-const byPriority = (a, b) => WARNINGS[a].priority - WARNINGS[b].priority;
 
 /** Bank-angle alert threshold for an aircraft config (deg) or null for none (aerobatic jets). */
 export function bankLimitFor(config) {
@@ -31,7 +30,7 @@ export function bankLimitFor(config) {
  *   bankLimitDeg, retractableGear, gearPosition 0..1, aglFt, vsFpm, throttle,
  *   impactTime (s to predicted terrain/water impact, Infinity if none), impactSuppressed (landing config)
  * @param {string[]} [out] reused output array (cleared first; no allocation per frame)
- * @returns {string[]} ids sorted by priority
+ * @returns {string[]} ids in priority order (WARNINGS[id].priority, most important first)
  */
 export function evaluateWarnings(w, out = []) {
   out.length = 0;
@@ -40,30 +39,35 @@ export function evaluateWarnings(w, out = []) {
   const agl = w.aglFt ?? Infinity;
   const vs = w.vsFpm ?? 0;
   const sink = -vs;
-  if (air && w.stallWarning) out.push('stall');
-  if (w.vneKt > 0 && w.iasKt > w.vneKt) out.push('overspeed');
-  if (air && w.bankLimitDeg && agl > 30 && Math.abs(w.rollDeg ?? 0) > w.bankLimitDeg) out.push('bankAngle');
+  const stall = air && !!w.stallWarning;
+  const overspeed = w.vneKt > 0 && w.iasKt > w.vneKt;
+  const bank = air && !!w.bankLimitDeg && agl > 30 && Math.abs(w.rollDeg ?? 0) > w.bankLimitDeg;
+  let gear = false;
   if (air && w.retractableGear && (w.gearPosition ?? 1) < 0.99 && agl < 800) {
     const slowKt = w.vrefKt ? w.vrefKt * 1.4 : 190;
-    if ((w.iasKt ?? 0) < slowKt && (vs < -400 || (w.throttle ?? 1) < 0.25)) out.push('gear');
+    gear = (w.iasKt ?? 0) < slowKt && (vs < -400 || (w.throttle ?? 1) < 0.25);
   }
   let pullUp = false;
+  let sinkRate = false;
   if (air && agl < 2500) {
     if (sink > 1600 + 2.0 * agl) pullUp = true;
-    else if (sink > 1000 + 1.6 * agl) out.push('sinkRate');
+    else if (sink > 1000 + 1.6 * agl) sinkRate = true;
   }
+  let terrain = false;
   if (air && !w.impactSuppressed && Number.isFinite(w.impactTime)) {
     if (w.impactTime <= 10) pullUp = true;
-    else if (w.impactTime <= 22) out.push('terrain');
+    else if (w.impactTime <= 22) terrain = true;
   }
-  if (pullUp) {
-    out.push('pullUp');
-    const i = out.indexOf('terrain');
-    if (i >= 0) out.splice(i, 1);
-    const j = out.indexOf('sinkRate');
-    if (j >= 0) out.splice(j, 1);
-  }
-  return out.sort(byPriority);
+  // pushed in priority order (WARNINGS) — no sort, no temporary arrays; PULL UP supersedes the
+  // TERRAIN and SINK RATE cautions
+  if (pullUp) out.push('pullUp');
+  if (stall) out.push('stall');
+  if (overspeed) out.push('overspeed');
+  if (gear) out.push('gear');
+  if (terrain && !pullUp) out.push('terrain');
+  if (sinkRate && !pullUp) out.push('sinkRate');
+  if (bank) out.push('bankAngle');
+  return out;
 }
 
 /**
@@ -77,11 +81,15 @@ export function createWarningLatch(hold = 1.2) {
   return {
     /** @returns {string[]} the latch's own array (valid until the next update) */
     update(ids, dt) {
-      for (const id of IDS) if (timers[id] > 0) timers[id] = Math.max(0, timers[id] - dt);
+      for (let i = 0; i < IDS.length; i++) {
+        const id = IDS[i];
+        if (timers[id] > 0) timers[id] = Math.max(0, timers[id] - dt);
+      }
       for (let i = 0; i < ids.length; i++) if (ids[i] in timers) timers[ids[i]] = hold;
       active.length = 0;
       // IDS is in declaration order == priority order
-      for (const id of IDS) {
+      for (let i = 0; i < IDS.length; i++) {
+        const id = IDS[i];
         if (timers[id] <= 0) continue;
         // PULL UP supersedes the TERRAIN caution
         if (id === 'terrain' && timers.pullUp > 0) continue;
@@ -90,7 +98,7 @@ export function createWarningLatch(hold = 1.2) {
       return active;
     },
     reset() {
-      for (const id of IDS) timers[id] = 0;
+      for (let i = 0; i < IDS.length; i++) timers[IDS[i]] = 0;
       active.length = 0;
     },
   };

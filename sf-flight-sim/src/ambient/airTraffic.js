@@ -47,10 +47,10 @@ const ll = (lat, lon, ft) => {
   return { x: p.x, z: p.z, y: ft * FT };
 };
 
-/** VFR tour loops (lat, lon, altitude ft MSL). */
+/** VFR tour loops (lat, lon, altitude ft MSL); `hours`: local clock window in which they fly. */
 export const LOOPS = Object.freeze([
   {
-    id: 'ga-bay', type: 'ga', speed: 98 * KT, aoa: 3, call: 'N172SF', airline: 'Bay Aero Club', label: 'Cessna N172SF',
+    id: 'ga-bay', type: 'ga', speed: 98 * KT, aoa: 3, call: 'N172SF', airline: 'Bay Aero Club', label: 'Cessna N172SF', hours: [6.5, 21.5],
     points: [
       ll(37.8087, -122.4098, 1500), ll(37.8262, -122.4385, 1500), ll(37.8225, -122.4925, 1600), ll(37.8420, -122.5040, 1800),
       ll(37.8600, -122.4720, 1700), ll(37.8700, -122.4300, 1600), ll(37.8420, -122.3900, 1500), ll(37.8130, -122.3650, 1500),
@@ -58,14 +58,14 @@ export const LOOPS = Object.freeze([
     ],
   },
   {
-    id: 'ga-coast', type: 'ga', speed: 102 * KT, aoa: 3, call: 'N48PC', airline: 'Coastal Flyers', label: 'Cessna N48PC',
+    id: 'ga-coast', type: 'ga', speed: 102 * KT, aoa: 3, call: 'N48PC', airline: 'Coastal Flyers', label: 'Cessna N48PC', hours: [7, 20.5],
     points: [
       ll(37.7800, -122.5300, 2000), ll(37.7300, -122.5300, 2100), ll(37.6700, -122.5250, 2300), ll(37.6100, -122.5200, 2500),
       ll(37.5600, -122.5350, 2500), ll(37.5700, -122.5900, 2500), ll(37.6600, -122.5850, 2300), ll(37.7600, -122.5700, 2100),
     ],
   },
   {
-    id: 'heli-tour', type: 'heli', speed: 92 * KT, aoa: -4, call: 'N91HT', airline: 'Bay Heli Tours', label: 'Bay Heli Tours helicopter N91HT',
+    id: 'heli-tour', type: 'heli', speed: 92 * KT, aoa: -4, call: 'N91HT', airline: 'Bay Heli Tours', label: 'Bay Heli Tours helicopter N91HT', hours: [9, 20],
     points: [
       ll(37.8075, -122.4050, 900), ll(37.8240, -122.4170, 950), ll(37.8290, -122.4320, 1000), ll(37.8150, -122.4720, 1000),
       ll(37.8050, -122.4560, 900), ll(37.8030, -122.4280, 850), ll(37.7960, -122.3900, 950), ll(37.7880, -122.3830, 1000),

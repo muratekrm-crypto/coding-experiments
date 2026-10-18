@@ -10,6 +10,8 @@ import { goldenGateSpec, GG, goldenGateLanes, goldenGateBents, legCentreV } from
 import { bayWestSpec } from './bayBridge.js';
 import { ObstacleSet } from './collision.js';
 import { Mesher } from './mesher.js';
+import { LIGHT } from './lights.js';
+import { SUTRO } from './towers.js';
 
 const kit = { ground: (x, z, fb = 0) => fb, hasTerrain: () => false };
 let world;
@@ -123,6 +125,27 @@ describe('Golden Gate Bridge', () => {
       const [cx, cz] = spec.toXZ(s, 3);
       expect(hit(cx, road + 6, cz, 1)).toBeNull(); // above the roadway between the pylons
     }
+  });
+
+  it('obstruction lights sit on the outside of the structure (never buried in a leg)', () => {
+    const gg = LANDMARKS.find((d) => d.id === 'golden-gate');
+    const set = new ObstacleSet('gg', 'GG');
+    gg.obstacles(set, kit);
+    set.build();
+    const g = gg.build(kit);
+    let r;
+    while (!(r = g.next()).done);
+    const L = r.value.lights;
+    let steady = 0;
+    for (let i = 0; i < L.count; i++) {
+      const mode = L.par[i * 4 + 3];
+      if (mode !== LIGHT.OBSTRUCTION && mode !== LIGHT.BLINK) continue;
+      const [x, y, z] = [L.pos[i * 3], L.pos[i * 3 + 1], L.pos[i * 3 + 2]];
+      if (y < 100) continue; // the low fender lights stand on the pier / fender wall
+      expect(set.test(x, y, z, 0.2), `red light at y=${y.toFixed(1)}`).toBeNull();
+      if (mode === LIGHT.OBSTRUCTION) steady++;
+    }
+    expect(steady).toBe(8); // 2 per leg, mid-tower
   });
 
   it('between the tower legs below the deck is flyable', () => {
@@ -245,6 +268,22 @@ describe('towers and sites', () => {
     }
   });
 
+  it('Sutro Tower: feet on the Overture footprint, a pinched waist, legs leaning out to the top', () => {
+    const su = SITES_REF.sutro;
+    // the footprint's three splayed arms reach ≈ 30 m from the centre: the feet stand there
+    let reach = 0;
+    for (const [x, z] of su.footprint) reach = Math.max(reach, Math.hypot(x - su.x, z - su.z));
+    expect(Math.abs(SUTRO.rBase - reach)).toBeLessThan(5);
+    expect(SUTRO.rWaist).toBeLessThan(SUTRO.rBase * 0.45); // the hourglass waist reads at a distance
+    expect(SUTRO.rTop).toBeGreaterThan(SUTRO.rWaist * 1.6); // legs visibly lean out above the waist
+    // collision follows the legs: a leg at the waist is solid, the tripod's centre is open
+    const def = LANDMARKS.find((d) => d.id === 'sutro-tower');
+    const set = new ObstacleSet('s', 'S');
+    def.obstacles(set, kit);
+    set.build();
+    expect(set.test(su.x, su.ground + SUTRO.waistY + 30, su.z, 2)).toBeNull();
+  });
+
   it('tall structures are solid near their tops', () => {
     const t = SITES_REF.transamerica;
     expect(hit(t.x, t.ground + 100, t.z)?.label).toBe('Transamerica Pyramid');
@@ -326,6 +365,32 @@ describe('geometry', () => {
       expect(geo.boundingSphere.radius).toBeGreaterThan(1);
     }
     expect(total).toBeLessThan(700000);
+  }, 60000);
+
+  it('progressive build: every generator step is small (≤ 12k vertices ≈ a few ms)', () => {
+    // the builders yield often enough that one step fits the per-frame build slice; vertices
+    // written per step are a deterministic proxy for its cost (≈ 0.2–0.5 µs per vertex)
+    let count = 0;
+    const orig = Mesher.prototype._vert;
+    Mesher.prototype._vert = function (p, n) {
+      count++;
+      return orig.call(this, p, n);
+    };
+    try {
+      for (const def of LANDMARKS) {
+        const g = def.build(kit);
+        let worst = 0;
+        let r;
+        do {
+          const n0 = count;
+          r = g.next();
+          worst = Math.max(worst, count - n0);
+        } while (!r.done);
+        expect(worst, def.id).toBeLessThanOrEqual(12000);
+      }
+    } finally {
+      Mesher.prototype._vert = orig;
+    }
   }, 60000);
 });
 

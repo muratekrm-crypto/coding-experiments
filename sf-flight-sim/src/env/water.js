@@ -59,8 +59,8 @@ export function createWater(ctx, shared) {
     // (suspended sediment scatters several times more light back, peaking in the green), browner over
     // the mudflats and in the plumes; clear Pacific shallows show a little sandy bottom
     uDeep: { value: new THREE.Vector3(0.0035, 0.0105, 0.024) },
-    uBay: { value: new THREE.Vector3(0.05, 0.068, 0.054) },
-    uBayMud: { value: new THREE.Vector3(0.066, 0.07, 0.048) },
+    uBay: { value: new THREE.Vector3(0.05, 0.068, 0.047) },
+    uBayMud: { value: new THREE.Vector3(0.066, 0.07, 0.042) },
     uShallow: { value: new THREE.Vector3(0.028, 0.045, 0.036) },
     uDetail: { value: 1 },
   };

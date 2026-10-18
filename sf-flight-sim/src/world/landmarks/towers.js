@@ -243,17 +243,19 @@ function* buildCoit(kit) {
 // ---------------------------------------------------------------------------------------------
 // Sutro Tower
 
-// Published geometry (sutrotower.com): legs spaced 150 ft (45.7 m) on a side at the base, 60 ft
-// (18.3 m) at the waist (Level 2, 186 ft) and 100 ft (30.5 m) at the antenna triangle; Level 6
-// (observatory) 751 ft; 977 ft (297.8 m) to the top of the antennas.
-const SUTRO = {
+// Geometry: platform levels from the published elevations (Level 2 = 186 ft, Levels 3–5 = 382 /
+// 557 / 657 ft, Level 6 = 751 ft; 977 ft / 297.8 m to the top of the antennas). The feet are where
+// the Overture footprint puts them (its three splayed arms end ≈ 30 m from the centre); the legs
+// pinch to a 60 ft (18.3 m) waist at Level 2 and then lean visibly outwards again up to the wide
+// Level 6 antenna deck — the hourglass-and-trident silhouette that identifies the tower.
+export const SUTRO = {
   height: 288, // top of the three leg prongs; the antenna masts on them reach 298 m
   waistY: 56.7, // Level 2
   upperY: 229, // Level 6
   levels: [116.4, 169.8, 200.3], // Levels 3–5 (382, 557, 657 ft)
-  rBase: 45.7 / Math.sqrt(3), // circumradius of the leg triangle
+  rBase: 30, // circumradius of the leg triangle at the feet
   rWaist: 18.3 / Math.sqrt(3),
-  rTop: 30.5 / Math.sqrt(3),
+  rTop: 22,
 };
 
 function sutroLegPos(i, y, head) {
@@ -284,21 +286,21 @@ function* buildSutro(kit) {
       const y0 = ys[k], y1 = ys[k + 1];
       const p0 = sutroLegPos(i, y0, head), p1 = sutroLegPos(i, y1, head);
       // far tier: a solid leg as wide as the lattice envelope so the red/white bands read at 1–5 km
-      const w = y1 > SUTRO.upperY ? 3.0 : 4.6;
+      const w = y1 > SUTRO.upperY ? 3.6 : 5.4;
       far.paint(bandCol(y0 + 1), 0.6, 0.2, 0.4).glow(0.05, 0.02, 0.015).thin(1.4);
       far.beam([p0[0], g + y0, p0[1]], [p1[0], g + y1, p1[1]], w, w, k > 0);
       // lattice detail (mid tier): corner chords + zig-zag diagonals in this band
       mid.paint(bandCol(y0 + 1), 0.55, 0.3, 0.4).glow(0.05, 0.02, 0.015);
       const n = 4;
+      const o = y1 > SUTRO.upperY ? 2.25 : 3.45; // chord offset from the leg axis
       for (let j = 0; j < n; j++) {
         const ya = y0 + ((y1 - y0) * j) / n, yb = y0 + ((y1 - y0) * (j + 1)) / n;
         const pa = sutroLegPos(i, ya, head), pb = sutroLegPos(i, yb, head);
         for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-          const o = w * 0.75;
           mid.thin(0.18).beam([pa[0] + dx * o, g + ya, pa[1] + dz * o], [pb[0] + dx * o, g + yb, pb[1] + dz * o], 0.35, 0.35, true);
         }
-        mid.thin(0.12).beam([pa[0] - w * 0.75, g + ya, pa[1] - w * 0.75], [pb[0] + w * 0.75, g + yb, pb[1] + w * 0.75], 0.22, 0.22, true);
-        mid.beam([pa[0] + w * 0.75, g + ya, pa[1] - w * 0.75], [pb[0] - w * 0.75, g + yb, pb[1] + w * 0.75], 0.22, 0.22, true);
+        mid.thin(0.12).beam([pa[0] - o, g + ya, pa[1] - o], [pb[0] + o, g + yb, pb[1] + o], 0.22, 0.22, true);
+        mid.beam([pa[0] + o, g + ya, pa[1] - o], [pb[0] - o, g + yb, pb[1] + o], 0.22, 0.22, true);
       }
       mid.thin(0);
     }
@@ -476,7 +478,9 @@ export const TOWER_DEFS = [
     groundY: gY(S.sutro),
     height: 298,
     radius: 35,
-    lod: { near: 900, mid: 4500, max: 70000 },
+    // the solid banded legs (far tier) take over from the lattice at 2.6 km: beyond that the
+    // lattice chords are sub-pixel and the red/white rhythm reads better on solid bands
+    lod: { near: 900, mid: 2600, max: 70000 },
     build: buildSutro,
     obstacles: sutroObstacles,
   },

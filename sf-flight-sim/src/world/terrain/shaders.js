@@ -172,6 +172,7 @@ vec3 tNormalW;
 float tRough;
 float tSpec;
 vec3 tEmissive;
+float tStrawK; // weight of the straw hue floor for the lit colour (dry grass)
 
 // tile sizes (m) of the canopy / grass textures (jobs.js CANOPY_TILE_M, GRASS_TILE_M)
 #define T_CANOPY_TILE ${CANOPY_TILE_M.toFixed(3)}
@@ -206,6 +207,16 @@ vec3 tInvACES(vec3 c) {
   return max(IN_INV * v, 0.0) * 0.6;
 }
 vec3 tPhotoAlbedo(vec3 c) { return uInvTone > 0.5 ? tInvACES(c) * uImgGain : c; }
+
+// Straw hue floor for the LIT colour of dry grass: the imagery's reddish-tan grass (hue ~28-30 deg in
+// places) x the warm afternoon sun x the tone curve's hue skew turned sunlit slopes salmon-pink.
+// Raises green until the hue reaches ~36 deg (no change for greener or bluer colours), keeps luminance.
+vec3 tStrawLit(vec3 c, float k) {
+  if (k <= 0.001 || c.r <= c.b) return c;
+  vec3 s = vec3(c.r, max(c.g, c.b + 0.6 * (c.r - c.b)), c.b);
+  s *= tLuma(c) / max(tLuma(s), 1e-6);
+  return mix(c, s, k);
+}
 vec2 tUV(vec4 b, vec2 p) { return (p - b.xy) * b.zw; }
 // 1 deep inside the unit square, fading to 0 over 'fade' (uv units) at its edges
 float tInside(vec2 uv, vec2 fade) {
@@ -237,7 +248,7 @@ vec3 tProcedural(vec3 P, vec3 n, vec4 lc, vec4 sM, vec4 sT, float cav) {
 // Land cover estimate where no raster exists: woods on north-facing / wetter slopes, built-up on the
 // low flats, golden grass elsewhere.
 vec4 tEstimateCover(vec3 P, vec3 n, vec4 sM, float cav) {
-  float water = P.y < 0.15 ? 1.0 : 0.0;
+  float water = P.y < 0.5 ? 1.0 : 0.0;   // = heightfield.js WATER_LEVEL (isWater's fallback)
   float northness = -n.z;               // north = -z
   float wood = smoothstep(0.35, 0.75, sM.a + 0.35 * northness + 0.15 * smoothstep(150.0, 600.0, P.y) - 0.25 * cav);
   float flat_ = tBelow(0.02, 0.08, 1.0 - n.y) * tBelow(20.0, 120.0, P.y);
@@ -314,11 +325,13 @@ void terrainSurface() {
   }
   float water = lc.r;
   // Shoreline cut (see the vertex stage): sea-level water shows the env's sea plane through the hole.
-  // Same rule as World.groundAt() (water when land cover says so AND height < 0.5 m) wherever the
-  // mesh is fine enough to carry the real heights (< ~1 km); further out the coarse LOD's interpolated
-  // heights get ~1 m of slack so distant shores stay clean.
-  float cutLevel = 0.5 + smoothstep(900.0, 2500.0, dist);
-  if (uCoastCut > 0.5 && water > 0.5 && h < cutLevel && uDebug == 0 && (uHave.z + uHave.w) > 0.5) discard;
+  // Exactly World.groundAt()'s rule: water where the land cover says so AND the height is < 0.5 m.
+  // Near the camera the fine mesh carries the real heights; further out the coarse LOD interpolates
+  // between sparse vertices, so coastal fragments there test the true (bilinear, = getHeight) height.
+  if (uCoastCut > 0.5 && water > 0.5 && uDebug == 0 && (uHave.z + uHave.w) > 0.5) {
+    float cutH = (dist > 500.0 && h > -1.0 && h < 2.0) ? terrainHeight(p) : h;
+    if (cutH < 0.5) discard;
+  }
   float tree = lc.g;
   float built = lc.b;
   float grass = lc.a;
@@ -363,9 +376,10 @@ void terrainSurface() {
     }
   }
   // the gates below (tree / beach / local contrast) judge the imagery as seen (display-referred);
-  // the colour itself becomes a photo-calibrated albedo
+  // the colour itself becomes a photo-calibrated albedo by day (the calibration targets daylight: at
+  // night it would lift white roofs into moonlit "snow", so it fades out with the night factor)
   float imgL = tLuma(img);
-  vec3 col = tPhotoAlbedo(img);
+  vec3 col = mix(tPhotoAlbedo(img), img, uNight);
 
   // mild compensation of the shading baked into the imagery (sun of the satellite overpass); capped
   // lower on steep ground so cliffs facing away from that sun do not bleach
@@ -407,7 +421,7 @@ void terrainSurface() {
     float viewUp = clamp((cameraPosition.y - h) / max(dist, 1.0), 0.0, 1.0);
     float oblique = mix(0.5, 1.0, smoothstep(0.2, 0.75, viewUp));
     // cast shadows: is a crown between this point and the sun taller than the sun ray? (2 taps)
-    float sh = 0.0;
+    float csh = 0.0;
     if (uSunShare > 0.01) {
       vec2 sq = first ? q1 : q2;
       mat2 sr = first ? T_ROT_A : T_ROT_C;
@@ -415,10 +429,10 @@ void terrainSurface() {
       float h0 = c.x;
       float e1 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP1) / ss, -0.6).r * kc - T_SHADOW_TAP1 * uSunXZ.z / T_CROWN_H;
       float e2 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP2) / ss, -0.6).r * kc - T_SHADOW_TAP2 * uSunXZ.z / T_CROWN_H;
-      sh = smoothstep(0.0, 0.8, (max(e1, e2) - h0) * T_CROWN_H);
+      csh = smoothstep(0.0, 0.8, (max(e1, e2) - h0) * T_CROWN_H);
     }
     float sunDark = 0.85 * uSunShare * oblique;
-    float shadowF = (1.0 - sh * sunDark) / max(1.0 - uCanopyShadowMean * kc * sunDark, 0.3);
+    float shadowF = (1.0 - csh * sunDark) / max(1.0 - uCanopyShadowMean * kc * sunDark, 0.3);
     // per-crown tone + hue (cool blue-green .. yellow-green), both mean-centred
     float inCrown = smoothstep(0.08, 0.3, c.x);
     float tone = 1.0 + 0.28 * (c.y - 0.5) * inCrown;
@@ -459,12 +473,9 @@ void terrainSurface() {
     grassSlope = ((g1.ba - 0.5) * T_SLOPE_ENC * gpm * T_ROT_B * 0.012
                 + (g2.ba - 0.5) * T_SLOPE_ENC * (gpm / 3.17) * T_ROT_C * 0.03) * nearK;
   }
-  // dry grass reads salmon-pink under the warm afternoon sun: pull its hue toward straw (raise green
-  // toward red, keep luminance)
-  float straw = grassLike * (1.0 - tree) * smoothstep(0.02, 0.06, col.r - col.b);
-  vec3 strawCol = vec3(col.r * 0.93, mix(col.g, col.r * 0.93, 0.35), col.b * 0.92);
-  strawCol *= tLuma(col) / max(tLuma(strawCol), 1e-4);
-  col = mix(col, strawCol, straw * 0.8);
+  // dry grass keeps a straw hue once lit (tStrawLit, applied to the lit colour in material.js)
+  // (all natural open ground: grass, scrub and bare/sparse slopes; forests and built-up keep their hue)
+  tStrawK = clamp(grass + other, 0.0, 1.0) * land * (1.0 - 0.8 * tree) * (1.0 - built) * (1.0 - uNight);
   // greener in hollows and under shrubs, straw on the crests, greyish-green / straw patches
   col = mix(col, col * vec3(0.9, 1.04, 0.88), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
   col = mix(col, col * vec3(1.03, 1.03, 0.88), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
@@ -475,7 +486,10 @@ void terrainSurface() {
   float bK = built * land;
   float lcon = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.03);
   col *= 1.0 + bK * 0.45 * clamp(lcon, -0.6, 0.6) * (1.0 - smoothstep(1500.0, 6000.0, dist));
-  col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.12 * nearG + (sS.r - 0.5) * 0.10 * nearS);
+  // mottling / stains of pavement and roofs (mean-preserving) so large paved areas (port terminals,
+  // parking, rail yards) magnified from 20 m pixels are not featureless slabs
+  col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.14 * nearG + (sS.r - 0.5) * 0.18 * nearS
+                              + (sT.r - 0.5) * 0.10 * (1.0 - smoothstep(1500.0, 5000.0, dist)));
 
   // ---- steep slopes: rock with strata (triplanar-ish so cliffs are not stretched pixels)
   float rockK = smoothstep(0.22, 0.42, slope) * land * (1.0 - built) * (1.0 - 0.6 * tree);

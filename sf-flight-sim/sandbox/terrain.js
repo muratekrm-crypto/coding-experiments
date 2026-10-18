@@ -41,6 +41,23 @@ const time = params.has('time') ? Number(params.get('time')) : preset.time;
 const ctx = createContext();
 window.__ctx = ctx;
 ctx.manual = params.has('manual');
+// &drop=imagery-hi.jpg:1,landcover.json:2 — the first n loads of a data file fail (as if another
+// agent's pipeline had not written it yet): exercises the terrain's late-data polling
+if (params.has('drop')) {
+  const left = new Map(params.get('drop').split(',').map((s) => [s.split(':')[0], Number(s.split(':')[1] ?? 1e9)]));
+  window.__dropped = [];
+  for (const k of ['json', 'binary', 'bitmap']) {
+    const fn = ctx.data[k];
+    ctx.data[k] = async (name, ...rest) => {
+      if ((left.get(name) ?? 0) > 0) {
+        left.set(name, left.get(name) - 1);
+        window.__dropped.push(`${name}@${Math.round(performance.now())}`);
+        throw new Error(`Failed to load ${name}: HTTP 404 (sandbox drop)`);
+      }
+      return fn(name, ...rest);
+    };
+  }
+}
 if (params.has('quality')) ctx.settings.quality = params.get('quality');
 ctx.settings.timeOfDay = time;
 ctx.settings.fog = Number(params.get('fog') ?? 0);

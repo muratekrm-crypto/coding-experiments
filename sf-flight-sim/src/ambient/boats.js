@@ -34,6 +34,11 @@ export const SERVICE_HOURS = Object.freeze({ ferry: [5.5, 23], tour: [8.5, 21] }
  * container ship tops out at 48 m (bridge + mast), the bulker at 36.5 m. Sailboats are not solid.
  */
 const SOLID_TOP = { ferry: 12, tour: 14, ship: 50, bulker: 38, tug: 12 };
+/**
+ * Obstacle label per model: a generic noun the UI localizes on the crash screen ("Collided with a
+ * ferry" / "Bir feribot ile çarpıştınız" — see src/ui/crash-reasons.js).
+ */
+const CRASH_LABEL = { ferry: 'a ferry', tour: 'a boat', ship: 'a ship', bulker: 'a ship', tug: 'a boat', sail: 'a boat' };
 const WAKE_K = 14; // ribbon segments per boat
 const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 14, anchored: 0 };
 
@@ -269,7 +274,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         const fz = -Math.cos(h);
         const along = Math.abs(dx * fx + dz * fz);
         const across = Math.abs(-dx * fz + dz * fx);
-        if (along < hl + r && across < l.boat.hull.beam / 2 + r && y < top + r && y > -4 - r) return { name: 'boat', label: l.boat.name };
+        if (along < hl + r && across < l.boat.hull.beam / 2 + r && y < top + r && y > -4 - r) return { name: 'boat', label: CRASH_LABEL[l.boat.model] ?? 'a boat', boat: l.boat.name };
       }
       return null;
     },

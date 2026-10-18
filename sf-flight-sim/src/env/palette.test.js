@@ -102,6 +102,19 @@ describe('palette', () => {
     }
   });
 
+  it('low sun: the fog top forward-scatters the low sky (golden hour -> sunset only)', () => {
+    for (const h of [9, 13, 16.5, 21, 23, 3]) expect(computePalette(h).fog.topSky, `t=${h}`).toBe(0);
+    for (const h of [18.5, 18.7, 18.85]) {
+      const s = computePalette(h).fog.topSky;
+      expect(s, `t=${h}`).toBeGreaterThan(0.2);
+      expect(s, `t=${h}`).toBeLessThanOrEqual(0.35);
+    }
+    // smooth in time (no pop while the clock animates)
+    for (let h = 17; h < 19.5; h += 0.02) {
+      expect(Math.abs(computePalette(h + 0.02).fog.topSky - computePalette(h).fog.topSky)).toBeLessThan(0.05);
+    }
+  });
+
   it('night fog blanket stays dim (a moonlit layer, not a dusk-bright sheet)', () => {
     for (const h of [21.5, 22, 23, 1]) {
       const p = computePalette(h, { altitude: 60 });

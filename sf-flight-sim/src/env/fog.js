@@ -112,7 +112,7 @@ export function createFog(ctx, struct, { sync = false } = {}) {
   }
 
   function startWorker() {
-    if (sync) workerFailed = true;
+    if (sync || typeof Worker === 'undefined') workerFailed = true; // (test mode / no workers: main thread)
     else try {
       worker = new Worker(new URL('./fogWorker.js', import.meta.url), { type: 'module' });
       worker.onmessage = (e) => (e.data?.type === 'seabed' ? makeSeabed(e.data.data) : onField(e.data));

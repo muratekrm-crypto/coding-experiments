@@ -306,13 +306,12 @@ export const GEN_RATE = 48000;
  * be generated off the main thread (bufferWorker.js) before the first user gesture.
  */
 export const RECIPES = Object.freeze({
+  // (generation order of the worker: the shared noise beds and the default aircraft's engine first —
+  // the audio warm-up waits for them — then the rest)
   white: () => ({ ch: [whiteNoise(Math.round(GEN_RATE * 3.3))] }),
   pink: () => ({ ch: [pinkNoise(Math.round(GEN_RATE * 4.1))] }),
   brown: () => ({ ch: [brownNoise(Math.round(GEN_RATE * 5.3))] }),
-  clacker: () => ({ ch: [clackerLoop({ sampleRate: GEN_RATE })] }),
-  shaker: () => ({ ch: [shakerLoop({ sampleRate: GEN_RATE })] }),
   lfo: () => ({ ch: [lfoNoise({ sampleRate: GEN_RATE })] }),
-  crackle: () => ({ ch: [crackle({ sampleRate: GEN_RATE, seconds: 3.7 })] }),
   pistonIdle: () => {
     const c = pistonCycles({ sampleRate: GEN_RATE, rpm: 800, cycles: 12, uneven: 1, seed: 3 });
     return { ch: [c.exc, c.env], rpm: 800 };
@@ -321,6 +320,9 @@ export const RECIPES = Object.freeze({
     const c = pistonCycles({ sampleRate: GEN_RATE, rpm: 2400, cycles: 24, uneven: 0.45, seed: 4 });
     return { ch: [c.exc, c.env], rpm: 2400 };
   },
+  crackle: () => ({ ch: [crackle({ sampleRate: GEN_RATE, seconds: 3.7 })] }),
+  clacker: () => ({ ch: [clackerLoop({ sampleRate: GEN_RATE })] }),
+  shaker: () => ({ ch: [shakerLoop({ sampleRate: GEN_RATE })] }),
 });
 
 const RAW = new Map();
@@ -342,6 +344,17 @@ export function missingRaw() {
   return Object.keys(RECIPES).filter((k) => !RAW.has(k));
 }
 
+let pregenPending = false;
+/**
+ * true when using the material for `key` now costs no main-thread synthesis: it is ready, or no
+ * worker is (still) producing it (then rawData() generates it on the spot — the fallback). While
+ * the worker is busy, callers that can wait (the warm-up) should try again a frame later instead
+ * of synthesizing the same buffer again on the main thread (~0.1 s each on a slow machine).
+ */
+export function rawAvailable(key) {
+  return RAW.has(key) || !pregenPending || !(key in RECIPES);
+}
+
 let pregen = null;
 /**
  * Generates all material in a module Web Worker (no main-thread cost; ~0.1–0.3 s of CPU). Safe to
@@ -359,10 +372,16 @@ export function pregenerate() {
     } catch {
       return resolve(false);
     }
+    pregenPending = true;
+    let watchdog = 0;
     const done = (ok) => {
+      clearTimeout(watchdog);
+      pregenPending = false;
       w.terminate();
       resolve(ok);
     };
+    // a worker that never answers must not stall the warm-up forever
+    watchdog = setTimeout(() => done(false), 15000);
     w.onmessage = (e) => {
       if (e.data?.key) primeRaw(e.data.key, e.data.data);
       if (e.data?.done) done(true);

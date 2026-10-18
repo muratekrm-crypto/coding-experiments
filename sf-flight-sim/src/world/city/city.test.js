@@ -523,7 +523,8 @@ describe('real data (when public/data is present)', async () => {
   const fs = await import('node:fs');
   const url = new URL('../../../public/data/buildings.bin', import.meta.url);
   const have = fs.existsSync(url);
-  it.skipIf(!have)('obstacle queries over the real 255k buildings stay ≤ 2 µs', async () => {
+  // decoding + gridding 255k footprints takes ~0.5 s idle, several seconds on a loaded test machine
+  it.skipIf(!have)('obstacle queries over the real 255k buildings stay ≤ 2 µs', { timeout: 120000 }, async () => {
     const { loadBuildings } = await import('../../data/buildings.js');
     const B = prepareBuildings(normalizeBuildings(loadBuildings(fs.readFileSync(url))));
     const grid = new BuildingGrid(B, WORLD_BOUNDS, 64, (i) => (B.base[i] === B.base[i] ? B.base[i] : (B.base[i] = 0)));

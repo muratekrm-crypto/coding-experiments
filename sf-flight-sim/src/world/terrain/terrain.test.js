@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { inflate, decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { rasterizePolygon } from './zones.js';
 import { buildWaterMasks, conformCoast } from './heightfield.js';
-import { jobDetailTexture, jobCanopyTexture, jobGrassTexture } from './jobs.js';
+import { jobDetailTexture, jobCanopyTexture, jobGrassTexture, CANOPY_SHADOW_ELEVATIONS, packRGBA4 } from './jobs.js';
 import { gridFunctionsGLSL, NODE_TEX_W, VERTEX_PARS, VERTEX_MAIN, FRAGMENT_PARS } from './shaders.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
@@ -63,6 +63,17 @@ describe('flatten-zone rasterisation', () => {
     }
   });
 
+  it('packs land cover into RGBA4 (R in the top nibble, rounded, water contour preserved)', () => {
+    const src = new Uint8Array([255, 0, 128, 17, 0, 255, 8, 9, 127, 128, 246, 247]);
+    const p = packRGBA4(src);
+    expect(p).toBeInstanceOf(Uint16Array);
+    expect(p.length).toBe(3);
+    const un = (v, k) => ((v >> (12 - 4 * k)) & 15) / 15;
+    for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) expect(Math.abs(un(p[i], k) - src[i * 4 + k] / 255)).toBeLessThanOrEqual(1 / 30 + 1e-9);
+    expect(un(p[0], 0)).toBe(1); // full water stays exactly 1, land exactly 0
+    expect(un(p[1], 0)).toBe(0);
+  });
+
   it('forces flatten zones dry in the water masks', () => {
     const W = 50;
     const data = new Uint8Array(W * W * 4);
@@ -116,7 +127,7 @@ describe('detail texture + shader generation', () => {
     for (let i = 0; i < 256 * 256; i++) {
       const h = c.data[i * 4] / 255;
       mean += h;
-      if (h > 0.05) covered++;
+      if (h > 0.25) covered++; // crowns (the understorey in the gaps stays below ~0.2)
       sizes.add(c.data[i * 4 + 1]);
     }
     expect(Math.abs(mean / 65536 - c.meanHeight)).toBeLessThan(1e-6);
@@ -124,6 +135,13 @@ describe('detail texture + shader generation', () => {
     expect(covered / 65536).toBeGreaterThan(0.65);
     expect(covered / 65536).toBeLessThan(0.95);
     expect(sizes.size).toBeGreaterThan(50); // per-crown tones vary
+    // mean cast-shadow table (divided out by the shader): long shadows at a low sun, none overhead
+    const sm = Array.from(c.shadowMean);
+    expect(sm.length).toBe(CANOPY_SHADOW_ELEVATIONS.length);
+    for (let i = 1; i < sm.length; i++) expect(sm[i]).toBeLessThanOrEqual(sm[i - 1] + 1e-6);
+    expect(sm[0]).toBeGreaterThan(0.2);
+    expect(sm[0]).toBeLessThan(0.7);
+    expect(sm[sm.length - 1]).toBeLessThan(0.01);
   });
 
   it('GLSL smoothstep calls have ordered edges (edge0 < edge1; GLSL leaves the rest undefined)', () => {
@@ -137,6 +155,39 @@ describe('detail texture + shader generation', () => {
     // every smoothstep has literal edges (or is the tBelow helper itself), so the check above is complete
     const all = [...src.matchAll(/\bsmoothstep\(([^,]+),([^,]+),/g)].filter((m) => !/^\s*-?[\d.]+\s*$/.test(m[1]) || !/^\s*-?[\d.]+\s*$/.test(m[2]));
     expect(all.map((m) => m[0])).toEqual(['smoothstep(lo, hi,']);
+  });
+
+  it("photo calibration: the shader's tInvACES is the exact inverse of three's ACESFilmicToneMapping", async () => {
+    const { ShaderChunk } = await import('three');
+    // column-major GLSL mat3 literals -> (m, v) => m * v
+    const mats = (src, re) => [...src.matchAll(re)].map((m) => m[1].split(',').map(Number));
+    const mul = (m, v) => [0, 1, 2].map((r) => m[r] * v[0] + m[3 + r] * v[1] + m[6 + r] * v[2]);
+    const aces = ShaderChunk.tonemapping_pars_fragment;
+    const vecs = [...aces.slice(aces.indexOf('vec3 ACESFilmicToneMapping')).matchAll(/vec3\(\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\s*\)/g)]
+      .slice(0, 6)
+      .map((m) => [Number(m[1]), Number(m[2]), Number(m[3])]);
+    const IN = vecs.slice(0, 3).flat();
+    const OUT = vecs.slice(3, 6).flat();
+    const rrt = (v) => (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.432951) + 0.238081);
+    const toneMap = (c) => mul(OUT, mul(IN, c.map((x) => x / 0.6)).map(rrt)).map((x) => Math.min(1, Math.max(0, x)));
+    const [OUT_INV, IN_INV] = mats(FRAGMENT_PARS, /const mat3 \w+_INV = mat3\(([^)]*)\)/g);
+    expect(OUT_INV?.length).toBe(9);
+    expect(IN_INV?.length).toBe(9);
+    const inv = (c) => {
+      const y = mul(OUT_INV, c).map((x) => Math.min(0.985, Math.max(0, x)));
+      const v = y.map((q) => {
+        const A = 1 - 0.983729 * q;
+        const B = 0.0245786 - 0.432951 * q;
+        const C = -(0.000090537 + 0.238081 * q);
+        return (-B + Math.sqrt(Math.max(B * B - 4 * A * C, 0))) / (2 * A);
+      });
+      return mul(IN_INV, v).map((x) => Math.max(x, 0) * 0.6);
+    };
+    // greys and typical imagery colours (woods, dry grass, roofs, water, sand) round-trip
+    for (const c of [[0.02, 0.02, 0.02], [0.18, 0.18, 0.18], [0.6, 0.6, 0.6], [0.064, 0.07, 0.041], [0.21, 0.16, 0.088], [0.45, 0.4, 0.35], [0.05, 0.1, 0.1], [0.55, 0.47, 0.33]]) {
+      const back = toneMap(inv(c));
+      for (let k = 0; k < 3; k++) expect(back[k]).toBeCloseTo(c[k], 3);
+    }
   });
 
   it('conformCoast: low water under the sea, land above it, lakes and hills untouched, idempotent', () => {
@@ -243,28 +294,38 @@ describe.runIf(hasData)('terrain data', () => {
   });
 
   it('rendered coastline and physics agree: no wet ground just above the sea', () => {
-    // GPU: terrain cut where land cover says water and h < 0.5 m (near the camera); World.groundAt:
-    // water when isWater && h < 0.5 m — the same rule. The data must not hold open water standing a
-    // little above the sea (0.5..3 m: salt ponds, marsh) away from shores (everything within 30 m also
-    // water): conformCoast pushes it under. Lakes higher up (> 3 m) are real terrain for both.
+    // GPU: terrain cut where land cover says water and the (true) height < 0.5 m; World.groundAt: water
+    // when isWater && h < 0.5 m — the same rule. The data must not hold open water standing a little
+    // above the sea (0.5..3 m: salt ponds, marsh) away from shores (everything within 30 m also water):
+    // conformCoast pushes it under. Lakes higher up (> 3 m) are real terrain for both. Whole BASE grid
+    // (incl. the South Bay salt ponds); a handful of raised features in water (levees, the Sutro Baths
+    // ruins) are ground for both sides.
     if (!t.hasLandcover) return;
-    const hb = t.hiBounds;
-    let wet = 0;
-    let bad = 0;
     const off = [];
     for (let dz = -30; dz <= 30; dz += 10) for (let dx = -30; dx <= 30; dx += 10) if (dx || dz) off.push([dx, dz]);
-    for (let z = hb.minZ + 600; z < hb.maxZ - 600; z += 40) {
-      for (let x = hb.minX + 600; x < hb.maxX - 600; x += 40) {
-        if (!t.isWater(x, z)) continue;
-        wet++;
-        const h = t.getHeight(x, z);
-        if (h < 0.5 || h >= 3) continue;
-        if (off.every(([dx, dz]) => t.isWater(x + dx, z + dz))) bad++;
+    for (const [b, minWet, maxBad] of [
+      [t.hiBounds, 50000, 0],
+      [t.bounds, 400000, 10],
+    ]) {
+      let wet = 0;
+      let bad = 0;
+      for (let z = b.minZ + 600; z < b.maxZ - 600; z += 40) {
+        for (let x = b.minX + 600; x < b.maxX - 600; x += 40) {
+          if (!t.isWater(x, z)) continue;
+          wet++;
+          const h = t.getHeight(x, z);
+          if (h < 0.5 || h >= 3) continue;
+          if (off.every(([dx, dz]) => t.isWater(x + dx, z + dz))) bad++;
+        }
       }
+      expect(wet).toBeGreaterThan(minWet);
+      expect(bad).toBeLessThanOrEqual(maxBad);
     }
-    expect(wet).toBeGreaterThan(50000);
-    expect(bad).toBe(0);
-  });
+    // the QA's example: South Bay salt ponds are open water under the sea surface
+    const sp = local(37.5, -122.2);
+    expect(t.isWater(sp.x, sp.z)).toBe(true);
+    expect(t.getHeight(sp.x, sp.z)).toBeLessThan(0.5);
+  }, 60000);
 
   it('bakes the airport flatten zones (exactly flat, dry)', () => {
     for (const zone of FLATTEN_ZONES) {

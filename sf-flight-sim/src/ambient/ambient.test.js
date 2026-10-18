@@ -132,6 +132,58 @@ describe('ambient system', () => {
     }
   }, 300000);
 
+  it('follows the time of day: few airliners, no ferries / tour boats / tour flights at 03:00', async () => {
+    const run1h = async (time) => {
+      const ctx = mockCtx({ time });
+      const sys = await init(ctx);
+      const kinds = new Set();
+      const calls = new Set();
+      for (let T = 3600; T < 7200; T += 15) {
+        ctx.ambient.setClock(T);
+        sys.update(0, ctx);
+        for (const b of ctx.ambient.boats) kinds.add(b.type);
+        for (const a of ctx.ambient.aircraft) calls.add(`${a.phase === 'tour' ? 'tour' : 'sched'}:${a.callsign}`);
+      }
+      const st = ctx.ambient.traffic.stats;
+      ctx.ambient.dispose();
+      return { kinds, flown: st.spawned / (st.spawned + st.thinned), tours: [...calls].filter((c) => c.startsWith('tour:')).length };
+    };
+    const night = await run1h(3);
+    const day = await run1h(14);
+    expect(night.kinds.has('ferry')).toBe(false);
+    expect(night.kinds.has('tour')).toBe(false);
+    expect(night.kinds.has('anchored')).toBe(true); // the anchorage and the cargo trade never sleep
+    expect(night.tours).toBe(0);
+    expect(night.flown).toBeLessThan(0.35);
+    expect(day.kinds.has('ferry')).toBe(true);
+    expect(day.tours).toBe(3);
+    expect(day.flown).toBeGreaterThan(0.6); // midday plateau (activityAt ≈ 0.6: ~3/4 of the peak schedule)
+    expect(night.flown).toBeLessThan(day.flown / 3);
+  }, 60000);
+
+  it("reports a departure held short of the player's runway as phase 'hold' (off the runway)", async () => {
+    const ctx = mockCtx();
+    const sys = await init(ctx);
+    const tr = ctx.ambient.traffic;
+    // the schedule runs with nobody around until an 01L/01R departure is taxiing in
+    let s = null;
+    for (let T = 3600; T < 3600 + 7200 && !s; T += 2) {
+      ctx.ambient.setClock(T);
+      sys.update(0, ctx);
+      s = tr.slots.find((x) => x.active && x.kind === 'dep' && x.local > 1 && x.local < x.tpl.marks.holdShort - 2);
+    }
+    expect(s).toBeTruthy();
+    // the player taxis onto 28R, which 01L/01R cross: the departure stops at its hold-short line
+    ctx.aircraft = probePlayer();
+    for (let i = 0; i < 60 * 15; i++) sys.update(1 / 60, ctx);
+    const e = ctx.ambient.aircraft.find((a) => a.callsign === s.callsign);
+    expect(e?.phase).toBe('hold');
+    const rw = tr.runways[s.runway];
+    const lat = Math.abs(-(e.x - rw.x) * rw.dz + (e.z - rw.z) * rw.dx);
+    expect(lat).toBeGreaterThan(rw.width / 2 + 40); // waits beside its runway, not on it
+    ctx.ambient.dispose();
+  }, 60000);
+
   it('AI aircraft and big hulls are solid obstacles', async () => {
     const ctx = mockCtx();
     const sys = await init(ctx);

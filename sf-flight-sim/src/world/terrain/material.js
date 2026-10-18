@@ -27,14 +27,18 @@ export function createHeightTexture(grid) {
   return t;
 }
 
-/** Linear, mip-mapped RGBA8 data texture (shading maps, land cover). */
+/**
+ * Linear, mip-mapped RGBA data texture (shading maps, land cover): RGBA8 from a Uint8Array, RGBA4
+ * (UNSIGNED_SHORT_4_4_4_4, jobs.js packRGBA4) from a Uint16Array.
+ */
 export function createDataTexture(data, width, height, name, anisotropy = 4) {
-  const t = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType);
+  const packed = data instanceof Uint16Array;
+  const t = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, packed ? THREE.UnsignedShort4444Type : THREE.UnsignedByteType);
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = anisotropy;
-  t.unpackAlignment = 4;
+  t.unpackAlignment = packed ? 2 : 4; // RGBA4 rows of an odd width are not 4-byte aligned
   t.colorSpace = THREE.NoColorSpace;
   t.name = name;
   t.needsUpdate = true;
@@ -124,7 +128,7 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withShading: true })}\n${FRAGMENT_PARS}`,
+        `#include <common>\n${gridUniformsGLSL(nGrids)}\n${gridFunctionsGLSL(nGrids, { withHeight: true, withShading: true })}\n${FRAGMENT_PARS}`,
       )
       .replace('#include <map_fragment>', 'terrainSurface();\n\tdiffuseColor.rgb *= tAlbedo;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tRough;')
@@ -133,6 +137,7 @@ export function createTerrainMaterial(uniforms, nGrids, nodeOffset = 0) {
         '#include <normal_fragment_begin>\n\tnormal = normalize((viewMatrix * vec4(tNormalW, 0.0)).xyz);\n\tnonPerturbedNormal = normal;',
       )
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += tEmissive;')
+      .replace('#include <opaque_fragment>', 'outgoingLight = tStrawLit(outgoingLight, tStrawK);\n\t#include <opaque_fragment>')
       // the satellite imagery already contains the real ground's sheen and sky light: keep only a
       // little of the material's own specular (it showed as a blue veil over the land)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n\treflectedLight.directSpecular *= tSpec;\n\treflectedLight.indirectSpecular *= tSpec;');

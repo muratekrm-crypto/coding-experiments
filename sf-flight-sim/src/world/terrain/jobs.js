@@ -74,12 +74,29 @@ export async function jobLandcover(pngs, zones) {
     }
   }
   const masks = buildWaterMasks(rasters, zones);
-  // the GPU coastline (R channel) must agree with isWater(): write the zone-cleared mask back
+  // the GPU coastline (R channel) must agree with isWater(): write the zone-cleared mask back, then
+  // pack the raster for the GPU (the 8-bit masks above serve the CPU queries)
   rasters.forEach((r, k) => {
     const m = masks[k].mask;
     for (let i = 0, o = 0; i < m.length; i++, o += 4) r.data[o] = m[i];
+    r.data = packRGBA4(r.data);
   });
   return { rasters, masks };
+}
+
+/**
+ * RGBA8 -> RGBA4 (Uint16, UNSIGNED_SHORT_4_4_4_4: R in the top nibble). Land-cover fractions need far
+ * fewer than 8 bits: the bilinear 0.5 shoreline contour moves by at most ~1/30 of a texel, and the
+ * texture (with mipmaps) takes half the GPU memory (~30 MB saved for the two rasters).
+ * @param {Uint8Array} data RGBA8
+ * @returns {Uint16Array}
+ */
+export function packRGBA4(data) {
+  const n = data.length >> 2;
+  const out = new Uint16Array(n);
+  const q = (v) => (v * 15 + 127) / 255 | 0; // round(v * 15 / 255)
+  for (let i = 0, o = 0; i < n; i++, o += 4) out[i] = (q(data[o]) << 12) | (q(data[o + 1]) << 8) | (q(data[o + 2]) << 4) | q(data[o + 3]);
+  return out;
 }
 
 // ------------------------------------------------------------------------------------ detail

@@ -27,6 +27,24 @@ const PLACES = [
   { id: 'pacific', key: 'map.pacific', lat: 37.72, lon: -122.585, priority: 20, size: 'water' },
 ].map((p) => ({ ...p, ...latLonToLocal(p.lat, p.lon) }));
 
+// constant dash patterns / fonts / label options (no per-redraw arrays or strings)
+const DASH = [4, 4];
+const RING_DASH = [5, 5];
+const NO_DASH = [];
+const NORTH_FONT = `800 10px ${HUD_FONT}`;
+const LABEL_OPTS = {
+  width: 0,
+  height: 0,
+  reserved: null,
+  pad: 2,
+  set(W, H, res) {
+    this.width = W;
+    this.height = H;
+    this.reserved = res;
+    return this;
+  },
+};
+
 const FONTS = {
   city: `700 13px ${HUD_FONT}`,
   town: `600 11px ${HUD_FONT}`,
@@ -74,10 +92,11 @@ export function createMap(ui) {
   let trailN = 0;
   let trailHead = 0;
   let trailT = 0;
-  let lastTrail = null;
+  const lastTrail = { x: 0, z: 0, set: false };
+  let trailPath = null; // Path2D of the trail in world metres, rebuilt when a point is added
+  let trailDirty = true;
   let rect = { x: 0, y: 0, w: 200, h: 200 };
-  const measureCache = new Map();
-  let bridges = null; // [{ pts: Float32Array [x,z,…], color, width (m) }] — lazily from refData / bridgePaths
+  let bridges = null; // [{ path: Path2D (world metres), color, width (m) }] — lazily from refData / bridgePaths
 
   // --- imagery --------------------------------------------------------------------------------
   let resolveReady;
@@ -203,23 +222,94 @@ export function createMap(ui) {
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
+  const ctr = { x: 0, z: 0 };
   function center() {
     const p = ctx.aircraft?.state?.position;
     if (api.mode === 'large' && pan) return pan;
-    return { x: p?.x ?? 0, z: p?.z ?? 0 };
+    ctr.x = p?.x ?? 0;
+    ctr.z = p?.z ?? 0;
+    return ctr;
   }
 
   // --- drawing ---------------------------------------------------------------------------------------
+  // The map redraws 15× (small) / 30× (large) a second: label items, ids, airport anchors and the
+  // world-space paths (bridges, trail) are cached or pooled so a redraw allocates next to nothing.
+  const measureCache = new Map(); // font -> Map(text -> width)
   function measure(textStr, f) {
-    const k = `${f}|${textStr}`;
-    let w = measureCache.get(k);
-    if (w == null) {
+    let m = measureCache.get(f);
+    if (!m) measureCache.set(f, (m = new Map()));
+    let w = m.get(textStr);
+    if (w === undefined) {
       g.font = f;
       w = g.measureText(textStr).width;
-      if (measureCache.size > 400) measureCache.clear();
-      measureCache.set(k, w);
+      if (m.size > 400) m.clear();
+      m.set(textStr, w);
     }
     return w;
+  }
+
+  const labelItems = [];
+  const itemPool = [];
+  function labelItem(id, x, y, w, hh, priority, r, textStr, f, kind, dot) {
+    let it = itemPool[labelItems.length];
+    if (!it) itemPool.push((it = { id: '', x: 0, y: 0, w: 0, h: 0, priority: 0, r: 0, text: '', font: '', kind: '', dot: false, prefer: undefined }));
+    it.id = id;
+    it.x = x;
+    it.y = y;
+    it.w = w;
+    it.h = hh;
+    it.priority = priority;
+    it.r = r;
+    it.text = textStr;
+    it.font = f;
+    it.kind = kind;
+    it.dot = dot;
+    it.prefer = lastSides.get(id);
+    labelItems.push(it);
+    return it;
+  }
+  /** Stable string ids per traffic callsign / landmark (no string building per redraw). */
+  const idCache = new Map();
+  const cachedId = (prefix, key) => {
+    let m = idCache.get(prefix);
+    if (!m) idCache.set(prefix, (m = new Map()));
+    let s = m.get(key);
+    if (s === undefined) {
+      if (m.size > 300) m.clear();
+      s = `${prefix}:${key}`;
+      m.set(key, s);
+    }
+    return s;
+  };
+  // airport label anchors (mean of the runway midpoints), rebuilt when the runway list changes
+  let apRunways = null;
+  const apAnchors = [];
+  function airportAnchors(rwys) {
+    if (rwys === apRunways) return apAnchors;
+    apRunways = rwys;
+    apAnchors.length = 0;
+    const by = new Map();
+    for (const r of rwys) {
+      if (!r?.threshold || !r.end || !r.airport) continue;
+      const ap = by.get(r.airport) ?? { code: r.airport, id: `ap:${r.airport}`, n: 0, x: 0, z: 0 };
+      ap.n++;
+      ap.x += (r.threshold.x + r.end.x) / 2;
+      ap.z += (r.threshold.z + r.end.z) / 2;
+      by.set(r.airport, ap);
+    }
+    for (const ap of by.values()) apAnchors.push({ code: ap.code, id: ap.id, x: ap.x / ap.n, z: ap.z / ap.n });
+    return apAnchors;
+  }
+  const reserved = [];
+  const resPool = [];
+  function reserve(x, y, w, hh) {
+    let r = resPool[reserved.length];
+    if (!r) resPool.push((r = { x: 0, y: 0, w: 0, h: 0 }));
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = hh;
+    reserved.push(r);
   }
 
   function resizeCanvas() {
@@ -234,75 +324,69 @@ export function createMap(ui) {
     }
   }
 
+  const large = { x: 0, y: 0, w: 0, h: 0 };
   function largeRect() {
     const W = window.innerWidth;
     const H = window.innerHeight;
     const w = Math.round(Math.min(W - 32, 1180));
     const hh = Math.round(Math.min(H - 32, 820));
-    return { x: Math.round((W - w) / 2), y: Math.round((H - hh) / 2), w, h: hh };
+    large.x = Math.round((W - w) / 2);
+    large.y = Math.round((H - hh) / 2);
+    large.w = w;
+    large.h = hh;
+    return large;
+  }
+
+  /** Canvas transform that maps world metres (x east, z south) onto the map for Path2D geometry. */
+  function worldTransform(c, mpp, W, H) {
+    const k = dpr / mpp;
+    g.setTransform(k, 0, 0, k, dpr * (W / 2 - c.x / mpp), dpr * (H / 2 - c.z / mpp));
   }
 
   function draw() {
     resizeCanvas();
-    const large = api.mode === 'large';
+    const isLarge = api.mode === 'large';
     const W = cssW;
     const H = cssH;
-    const mpp = ZOOMS[large ? zoomLarge : zoomSmall];
+    const mpp = ZOOMS[isLarge ? zoomLarge : zoomSmall];
     const c = center();
-    const sx = (x) => (x - c.x) / mpp + W / 2;
-    const sy = (z) => (z - c.z) / mpp + H / 2;
+    const cx = c.x;
+    const cz = c.z;
+    const sx = (x) => (x - cx) / mpp + W / 2;
+    const sy = (z) => (z - cz) / mpp + H / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = '#0b1a28';
     g.fillRect(0, 0, W, H);
     // imagery (20 m base; the 10 m core imagery is streamed in when zoomed in)
     if (!img && !imgIsFallback && ctx.world?.terrain) terrainFallback();
-    const drawImg = (im, b) => {
-      const kx = im.width / (b.maxX - b.minX);
-      const kz = im.height / (b.maxZ - b.minZ);
-      const cx0 = Math.max(c.x - (W / 2) * mpp, b.minX);
-      const cz0 = Math.max(c.z - (H / 2) * mpp, b.minZ);
-      const cx1 = Math.min(c.x + (W / 2) * mpp, b.maxX);
-      const cz1 = Math.min(c.z + (H / 2) * mpp, b.maxZ);
-      if (cx1 > cx0 && cz1 > cz0) {
-        g.imageSmoothingEnabled = true;
-        g.imageSmoothingQuality = 'high';
-        g.drawImage(im, (cx0 - b.minX) * kx, (cz0 - b.minZ) * kz, (cx1 - cx0) * kx, (cz1 - cz0) * kz, sx(cx0), sy(cz0), (cx1 - cx0) / mpp, (cz1 - cz0) / mpp);
-      }
-    };
-    if (img) drawImg(img, imgBounds);
+    if (img) drawImg(img, imgBounds, c, mpp, W, H, sx, sy);
     if (mpp <= 16 && !imgIsFallback) {
       if (hiState === 'none') loadHi();
-      if (hiImg) drawImg(hiImg, hiBounds);
+      if (hiImg) drawImg(hiImg, hiBounds, c, mpp, W, H, sx, sy);
     }
     // subtle grid every 5 km on the large map
-    if (large) {
+    if (isLarge) {
       g.strokeStyle = 'rgba(255,255,255,0.05)';
       g.lineWidth = 1;
       const step = 5000;
       g.beginPath();
-      for (let x = Math.ceil((c.x - (W / 2) * mpp) / step) * step; x < c.x + (W / 2) * mpp; x += step) {
+      for (let x = Math.ceil((cx - (W / 2) * mpp) / step) * step; x < cx + (W / 2) * mpp; x += step) {
         g.moveTo(Math.round(sx(x)) + 0.5, 0);
         g.lineTo(Math.round(sx(x)) + 0.5, H);
       }
-      for (let z = Math.ceil((c.z - (H / 2) * mpp) / step) * step; z < c.z + (H / 2) * mpp; z += step) {
+      for (let z = Math.ceil((cz - (H / 2) * mpp) / step) * step; z < cz + (H / 2) * mpp; z += step) {
         g.moveTo(0, Math.round(sy(z)) + 0.5);
         g.lineTo(W, Math.round(sy(z)) + 0.5);
       }
       g.stroke();
     }
     // bridges (the Sentinel-2 imagery has them painted out)
-    drawBridges(sx, sy, mpp);
+    drawBridges(c, mpp, W, H);
     // runways
     const rwys = ui.runways();
-    const airports = new Map();
-    for (const r of rwys) {
+    for (let i = 0; i < rwys.length; i++) {
+      const r = rwys[i];
       if (!r?.threshold || !r.end) continue;
-      const a = r.airport ?? '';
-      const ap = airports.get(a) ?? { n: 0, x: 0, z: 0 };
-      ap.n++;
-      ap.x += (r.threshold.x + r.end.x) / 2;
-      ap.z += (r.threshold.z + r.end.z) / 2;
-      airports.set(a, ap);
       const w = Math.max(2.2, (r.widthM ?? 45) / mpp);
       g.lineCap = 'butt';
       g.strokeStyle = 'rgba(214, 222, 230, 0.92)';
@@ -314,25 +398,30 @@ export function createMap(ui) {
       if (w > 5) {
         g.strokeStyle = 'rgba(40, 46, 54, 0.9)';
         g.lineWidth = 1;
-        g.setLineDash([4, 4]);
+        g.setLineDash(DASH);
         g.beginPath();
         g.moveTo(sx(r.threshold.x), sy(r.threshold.z));
         g.lineTo(sx(r.end.x), sy(r.end.z));
         g.stroke();
-        g.setLineDash([]);
+        g.setLineDash(NO_DASH);
       }
     }
     // mission course
     const course = ui.mission?.mapCourse?.();
     if (course?.rings?.length) {
-      g.setLineDash([5, 5]);
+      const rings = course.rings;
+      g.setLineDash(RING_DASH);
       g.strokeStyle = 'rgba(255, 140, 110, 0.55)';
       g.lineWidth = 1.5;
       g.beginPath();
-      course.rings.forEach((r, i) => (i ? g.lineTo(sx(r.x), sy(r.z)) : g.moveTo(sx(r.x), sy(r.z))));
+      for (let i = 0; i < rings.length; i++) {
+        if (i) g.lineTo(sx(rings[i].x), sy(rings[i].z));
+        else g.moveTo(sx(rings[i].x), sy(rings[i].z));
+      }
       g.stroke();
-      g.setLineDash([]);
-      course.rings.forEach((r, i) => {
+      g.setLineDash(NO_DASH);
+      for (let i = 0; i < rings.length; i++) {
+        const r = rings[i];
         const st = course.states?.[i] ?? 'todo';
         const rad = Math.max(3.5, Math.min(7, r.radius / mpp));
         g.beginPath();
@@ -342,41 +431,54 @@ export function createMap(ui) {
         g.fillStyle = st === 'next' ? 'rgba(255,90,60,0.35)' : 'rgba(0,0,0,0.25)';
         g.fill();
         g.stroke();
-      });
-    }
-    // trail
-    if (trailN > 1) {
-      g.lineWidth = 2;
-      g.lineJoin = 'round';
-      g.strokeStyle = 'rgba(255, 106, 77, 0.75)';
-      g.beginPath();
-      for (let k = 0; k < trailN; k++) {
-        const idx = (trailHead - trailN + k + TRAIL_MAX) % TRAIL_MAX;
-        const px = sx(trail[idx * 2]);
-        const py = sy(trail[idx * 2 + 1]);
-        if (k === 0) g.moveTo(px, py);
-        else g.lineTo(px, py);
       }
-      const p = ctx.aircraft?.state?.position;
-      if (p) g.lineTo(sx(p.x), sy(p.z));
-      g.stroke();
+    }
+    // trail (a world-space Path2D rebuilt only when a point is added) + the live segment to the aircraft
+    const pp = ctx.aircraft?.state?.position;
+    if (trailN > 1) {
+      if (trailDirty || !trailPath) {
+        trailPath = new Path2D();
+        for (let k = 0; k < trailN; k++) {
+          const idx = (trailHead - trailN + k + TRAIL_MAX) % TRAIL_MAX;
+          if (k === 0) trailPath.moveTo(trail[idx * 2], trail[idx * 2 + 1]);
+          else trailPath.lineTo(trail[idx * 2], trail[idx * 2 + 1]);
+        }
+        trailDirty = false;
+      }
+      worldTransform(c, mpp, W, H);
+      g.lineWidth = 2 * mpp;
+      g.lineJoin = 'round';
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgba(255, 106, 77, 0.75)';
+      g.stroke(trailPath);
+      if (pp) {
+        const li = (trailHead - 1 + TRAIL_MAX) % TRAIL_MAX;
+        g.beginPath();
+        g.moveTo(trail[li * 2], trail[li * 2 + 1]);
+        g.lineTo(pp.x, pp.z);
+        g.stroke();
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.lineCap = 'butt';
     }
     // AI traffic
     const traffic = ctx.ambient?.aircraft;
-    const labelItems = [];
+    labelItems.length = 0;
     if (Array.isArray(traffic)) {
       g.fillStyle = '#53d6ff';
       g.strokeStyle = 'rgba(0,0,0,0.6)';
       g.lineWidth = 1;
-      for (const a of traffic) {
+      for (let i = 0; i < traffic.length; i++) {
+        const a = traffic[i];
         if (!a || !Number.isFinite(a.x)) continue;
         const px = sx(a.x);
         const py = sy(a.z);
         if (px < -10 || py < -10 || px > W + 10 || py > H + 10) continue;
         const hr = ((a.heading ?? 0) * Math.PI) / 180;
-        g.save();
-        g.translate(px, py);
-        g.rotate(hr);
+        const cs = Math.cos(hr);
+        const sn = Math.sin(hr);
+        // rotated dart (no save/restore)
+        g.setTransform(dpr * cs, dpr * sn, -dpr * sn, dpr * cs, dpr * px, dpr * py);
         g.beginPath();
         g.moveTo(0, -5.5);
         g.lineTo(4, 4);
@@ -385,53 +487,58 @@ export function createMap(ui) {
         g.closePath();
         g.fill();
         g.stroke();
-        g.restore();
-        if (large && a.callsign) {
+        if (isLarge && a.callsign) {
           const f = FONTS.traffic;
-          labelItems.push({ id: `ai:${a.callsign}`, x: px, y: py, w: measure(a.callsign, f) + 6, h: 13, priority: 5, r: 5, text: a.callsign, font: f, kind: 'traffic' });
+          labelItem(cachedId('ai', a.callsign), px, py, measure(a.callsign, f) + 6, 13, 5, 5, a.callsign, f, 'traffic', false);
         }
       }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     // labels: places, airports, landmarks
     const lang = ui.lang();
-    for (const p of PLACES) {
-      if (!large && p.size !== 'city' && mpp > 20) continue;
+    for (let i = 0; i < PLACES.length; i++) {
+      const p = PLACES[i];
+      if (!isLarge && p.size !== 'city' && mpp > 20) continue;
       const label = p.key ? t(p.key) : p.name;
       const f = FONTS[p.size];
-      labelItems.push({ id: p.id, x: sx(p.x), y: sy(p.z), w: measure(label, f) + 6, h: p.size === 'city' ? 17 : 15, priority: p.priority, r: p.size === 'water' ? -4 : 2, text: label, font: f, kind: p.size, dot: p.size !== 'water' });
+      labelItem(p.id, sx(p.x), sy(p.z), measure(label, f) + 6, p.size === 'city' ? 17 : 15, p.priority, p.size === 'water' ? -4 : 2, label, f, p.size, p.size !== 'water');
     }
-    for (const [code, ap] of airports) {
-      if (!code) continue;
+    const aps = airportAnchors(rwys);
+    for (let i = 0; i < aps.length; i++) {
+      const ap = aps[i];
       const f = FONTS.airport;
-      labelItems.push({ id: `ap:${code}`, x: sx(ap.x / ap.n), y: sy(ap.z / ap.n), w: measure(code, f) + 8, h: 16, priority: 100, r: 6, text: code, font: f, kind: 'airport' });
+      labelItem(ap.id, sx(ap.x), sy(ap.z), measure(ap.code, f) + 8, 16, 100, 6, ap.code, f, 'airport', false);
     }
     const lms = ctx.landmarks?.list;
     if (Array.isArray(lms)) {
-      for (const lm of lms) {
+      for (let i = 0; i < lms.length; i++) {
+        const lm = lms[i];
         if (!lm || !Number.isFinite(lm.x)) continue;
         const label = typeof lm.name === 'object' ? lm.name[lang] ?? lm.name.en : lm.name ?? lm.id;
         if (!label) continue;
         const f = FONTS.landmark;
-        labelItems.push({ id: `lm:${lm.id ?? label}`, x: sx(lm.x), y: sy(lm.z), w: measure(label, f) + 6, h: 14, priority: 70 + Math.min(25, (lm.height ?? 0) / 15), r: 3, text: label, font: f, kind: 'landmark', dot: true });
+        labelItem(cachedId('lm', lm.id ?? label), sx(lm.x), sy(lm.z), measure(label, f) + 6, 14, 70 + Math.min(25, (lm.height ?? 0) / 15), 3, label, f, 'landmark', true);
       }
     }
-    for (const it of labelItems) it.prefer = lastSides.get(it.id);
     // keep the player arrow and the map controls clear
-    const pp = ctx.aircraft?.state?.position;
-    const reserved = [];
-    if (pp) reserved.push({ x: sx(pp.x) - 12, y: sy(pp.z) - 12, w: 24, h: 24 });
-    reserved.push({ x: W - (large ? 54 : 36), y: 0, w: large ? 54 : 36, h: large ? 180 : 40 });
-    if (large) {
-      reserved.push({ x: 0, y: H - 46, w: 360, h: 46 }); // legend
-      reserved.push({ x: 0, y: 0, w: 290, h: 48 }); // title
-      reserved.push({ x: W - 150, y: H - 40, w: 150, h: 40 }); // scale
-    } else reserved.push({ x: 0, y: H - 26, w: 80, h: 26 }, { x: 0, y: 0, w: 26, h: 34 });
-    const placed = placeLabels(labelItems, { width: W, height: H, reserved, pad: 2 });
-    const sides = new Map();
+    reserved.length = 0;
+    if (pp) reserve(sx(pp.x) - 12, sy(pp.z) - 12, 24, 24);
+    reserve(W - (isLarge ? 54 : 36), 0, isLarge ? 54 : 36, isLarge ? 180 : 40);
+    if (isLarge) {
+      reserve(0, H - 46, 360, 46); // legend
+      reserve(0, 0, 290, 48); // title
+      reserve(W - 150, H - 40, 150, 40); // scale
+    } else {
+      reserve(0, H - 26, 80, 26);
+      reserve(0, 0, 26, 34);
+    }
+    const placed = placeLabels(labelItems, LABEL_OPTS.set(W, H, reserved));
+    if (lastSides.size > 600) lastSides.clear();
     g.textBaseline = 'middle';
-    for (const p of placed) {
+    for (let i = 0; i < placed.length; i++) {
+      const p = placed[i];
       const it = p.item;
-      sides.set(it.id, p.side);
+      lastSides.set(it.id, p.side);
       if (it.dot) {
         g.beginPath();
         g.arc(it.x, it.y, it.kind === 'landmark' ? 2.6 : 2.2, 0, Math.PI * 2);
@@ -461,15 +568,12 @@ export function createMap(ui) {
       g.fillStyle = it.kind === 'water' ? 'rgba(160, 205, 235, 0.85)' : it.kind === 'traffic' ? '#9fe6ff' : it.kind === 'landmark' ? '#ffe3a3' : '#ffffff';
       g.fillText(it.text, tx, ty);
     }
-    lastSides = sides;
     // player arrow
     if (pp) {
-      const st = ctx.aircraft.state;
-      const px = sx(pp.x);
-      const py = sy(pp.z);
-      g.save();
-      g.translate(px, py);
-      g.rotate(((st.heading ?? 0) * Math.PI) / 180);
+      const hr = ((ctx.aircraft.state.heading ?? 0) * Math.PI) / 180;
+      const cs = Math.cos(hr);
+      const sn = Math.sin(hr);
+      g.setTransform(dpr * cs, dpr * sn, -dpr * sn, dpr * cs, dpr * sx(pp.x), dpr * sy(pp.z));
       g.beginPath();
       g.moveTo(0, -10);
       g.lineTo(7, 8);
@@ -481,15 +585,15 @@ export function createMap(ui) {
       g.lineWidth = 1.6;
       g.strokeStyle = '#fff';
       g.stroke();
-      g.restore();
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     // north arrow
-    g.font = `800 10px ${HUD_FONT}`;
+    g.font = NORTH_FONT;
     g.textAlign = 'center';
     g.fillStyle = 'rgba(255,255,255,0.8)';
-    const nx = large ? 30 : 13;
-    const ny = large ? 66 : 14;
-    if (large) {
+    const nx = isLarge ? 30 : 13;
+    const ny = isLarge ? 66 : 14;
+    if (isLarge) {
       g.beginPath();
       g.arc(nx, ny + 6, 15, 0, Math.PI * 2);
       g.fillStyle = 'rgba(8, 12, 18, 0.78)';
@@ -507,21 +611,41 @@ export function createMap(ui) {
     updateScale(mpp);
   }
 
+  /** Draws the part of an imagery canvas `im` (covering bounds `b`) that is inside the map view. */
+  function drawImg(im, b, c, mpp, W, H, sx, sy) {
+    const kx = im.width / (b.maxX - b.minX);
+    const kz = im.height / (b.maxZ - b.minZ);
+    const cx0 = Math.max(c.x - (W / 2) * mpp, b.minX);
+    const cz0 = Math.max(c.z - (H / 2) * mpp, b.minZ);
+    const cx1 = Math.min(c.x + (W / 2) * mpp, b.maxX);
+    const cz1 = Math.min(c.z + (H / 2) * mpp, b.maxZ);
+    if (cx1 > cx0 && cz1 > cz0) {
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(im, (cx0 - b.minX) * kx, (cz0 - b.minZ) * kz, (cx1 - cx0) * kx, (cz1 - cz0) * kz, sx(cx0), sy(cz0), (cx1 - cx0) / mpp, (cz1 - cz0) / mpp);
+    }
+  }
+
   /**
-   * Bridge decks as polylines: the landmarks reference data (Golden Gate in International Orange,
-   * the rest steel grey), or the landmarks system's traffic lanes when the reference data is missing.
+   * Bridge decks as world-space Path2D polylines: the landmarks reference data (Golden Gate in
+   * International Orange, the rest steel grey), or the landmarks system's traffic lanes when the
+   * reference data is missing. Built once.
    */
   function bridgeLines() {
     if (bridges) return bridges;
     const out = [];
     const add = (pts, color, width) => {
       if (!Array.isArray(pts) || pts.length < 2) return;
-      const a = new Float32Array(pts.length * 2);
+      const path = new Path2D();
+      let ok = true;
       pts.forEach((p, i) => {
-        a[i * 2] = Array.isArray(p) ? p[0] : p.x;
-        a[i * 2 + 1] = Array.isArray(p) ? p[1] : p.z;
+        const x = Array.isArray(p) ? p[0] : p?.x;
+        const z = Array.isArray(p) ? p[1] : p?.z;
+        if (!Number.isFinite(x) || !Number.isFinite(z)) ok = false;
+        else if (i) path.lineTo(x, z);
+        else path.moveTo(x, z);
       });
-      if (a.every(Number.isFinite)) out.push({ pts: a, color, width });
+      if (ok) out.push({ path, color, width });
     };
     const ref = ui.refData;
     const steel = 'rgba(214, 220, 228, 0.95)';
@@ -541,23 +665,22 @@ export function createMap(ui) {
     return out;
   }
 
-  function drawBridges(sx, sy, mpp) {
+  function drawBridges(c, mpp, W, H) {
     const lines = bridgeLines();
     if (!lines.length) return;
+    worldTransform(c, mpp, W, H);
     g.lineCap = 'round';
     g.lineJoin = 'round';
     for (let pass = 0; pass < 2; pass++) {
-      for (const b of lines) {
-        const w = Math.max(2, b.width / mpp);
-        g.lineWidth = pass === 0 ? w + 2 : w;
+      for (let i = 0; i < lines.length; i++) {
+        const b = lines[i];
+        const w = Math.max(2, b.width / mpp); // CSS px
+        g.lineWidth = (pass === 0 ? w + 2 : w) * mpp; // the transform scales by 1 / mpp
         g.strokeStyle = pass === 0 ? 'rgba(6, 10, 16, 0.7)' : b.color;
-        g.beginPath();
-        const p = b.pts;
-        g.moveTo(sx(p[0]), sy(p[1]));
-        for (let i = 2; i < p.length; i += 2) g.lineTo(sx(p[i]), sy(p[i + 1]));
-        g.stroke();
+        g.stroke(b.path);
       }
     }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.lineCap = 'butt';
   }
 
@@ -578,14 +701,17 @@ export function createMap(ui) {
     if (!st?.position || dt <= 0) return;
     trailT += dt;
     const p = st.position;
-    if (lastTrail && Math.hypot(p.x - lastTrail.x, p.z - lastTrail.z) > 3000) trailN = 0; // teleported
-    if (trailT < 1 && lastTrail && Math.hypot(p.x - lastTrail.x, p.z - lastTrail.z) < 80) return;
+    if (lastTrail.set && Math.hypot(p.x - lastTrail.x, p.z - lastTrail.z) > 3000) trailN = 0; // teleported
+    if (trailT < 1 && lastTrail.set && Math.hypot(p.x - lastTrail.x, p.z - lastTrail.z) < 80) return;
     trailT = 0;
     trail[trailHead * 2] = p.x;
     trail[trailHead * 2 + 1] = p.z;
     trailHead = (trailHead + 1) % TRAIL_MAX;
     trailN = Math.min(trailN + 1, TRAIL_MAX);
-    lastTrail = { x: p.x, z: p.z };
+    lastTrail.x = p.x;
+    lastTrail.z = p.z;
+    lastTrail.set = true;
+    trailDirty = true;
   }
 
   function renderLegend() {
@@ -628,7 +754,8 @@ export function createMap(ui) {
     },
     resetTrail() {
       trailN = 0;
-      lastTrail = null;
+      lastTrail.set = false;
+      trailDirty = true;
     },
     refreshText() {
       zoomIn.setAttribute('aria-label', t('map.zoomIn'));

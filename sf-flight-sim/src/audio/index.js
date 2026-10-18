@@ -644,8 +644,16 @@ class AudioSystem {
     this.engine.update(f, this.view, paused ? 0 : stepDt, realDt || 1 / 60);
     this.view.jump = false;
     if (!paused) this._updateTraffic(stepDt);
-    if (!paused && !replay && dt > 0) this._voice(state, dt);
-    this.speech?.update();
+    // callouts / ATC / speech: a failure there must never take the sounds down with it (main.js
+    // disables a system whose update throws) — report it, reset the speech queue, carry on
+    try {
+      if (!paused && !replay && dt > 0) this._voice(state, dt);
+      this.speech?.update();
+    } catch (err) {
+      if (!this._voiceFailed) console.error('[audio] callouts/ATC failed — speech queue reset', err);
+      this._voiceFailed = true;
+      this.speech?.cancelAll();
+    }
 
     const ms = performance.now() - t0;
     const pf = this.perf;
