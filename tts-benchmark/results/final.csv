@@ -1,20 +1,20 @@
 engine,voice,gender,accent,passages,utmos,utmos_min,wer,wer_max,names_acc,numbers_acc,terms_acc,rtf,wpm,longest_pause,audio_seconds,sample_rate,missed
-kokoro,af_heart,F,US,7,4.488,4.441,0.0045,0.0175,0.921,1.0,0.958,0.2993,162.8,0.16,239.5,24000,blitzkrieg; el alamein; sobibor
-supertonic3,F1,F,?,7,4.487,4.454,0.0393,0.1209,0.895,1.0,0.944,0.1853,131.2,1.38,302.3,44100,el alamein; guadalcanal; kamikaze; sobibor
-kokoro-misaki,af_heart,F,US,7,4.474,4.464,0.0196,0.0549,0.947,1.0,0.958,0.2633,150.7,0.74,261.9,24000,el alamein; rosie the riveter; sobibor
-supertonic3,F3,F,?,7,4.452,4.333,0.0393,0.1209,0.895,1.0,0.944,0.1837,127.4,1.34,310.6,44100,birkenau; el alamein; kamikaze; sobibor
-supertonic3,M1,M,?,7,4.43,4.343,0.0211,0.0549,0.895,1.0,0.944,0.1828,131.1,1.48,302.6,44100,el alamein; iwo jima; kamikaze; sobibor
-kokoro-misaki,af_sarah,F,US,7,4.391,4.343,0.0302,0.1209,0.947,1.0,0.972,0.2553,154.8,0.84,255.0,24000,el alamein; sobibor
-supertonic3,M3,M,?,7,4.388,4.294,0.0211,0.0549,0.895,0.929,0.931,0.1944,158.4,1.34,250.5,44100,101st; guadalcanal; iwo jima; kamikaze; sobibor
-piper,en_US-ryan-high,M,US,7,4.348,4.189,0.0242,0.0658,0.842,1.0,0.903,0.188,164.5,0.18,236.1,22050,blitzkrieg; el alamein; guadalcanal; isoroku; rosie the riveter; sobibor; yamamoto
-kokoro,am_fenrir,M,US,7,4.336,4.255,0.0227,0.0879,0.921,1.0,0.944,0.272,151.6,0.18,257.2,24000,blitzkrieg; el alamein; rosie the riveter; sobibor
-kokoro-misaki,af_kore,F,US,7,4.328,4.258,0.0196,0.0879,0.947,1.0,0.972,0.2584,176.8,0.6,223.4,24000,el alamein; sobibor
-kitten-mini,expr-voice-2-m,M,US,7,4.32,4.031,0.0347,0.1209,0.895,1.0,0.931,0.5214,156.3,0.22,249.8,24000,birkenau; blitzkrieg; el alamein; rosie the riveter; sobibor
-kitten-mini,expr-voice-3-f,F,US,7,4.283,4.134,0.0468,0.1754,0.868,1.0,0.917,0.5414,145.1,0.22,268.9,24000,birkenau; el alamein; roma; rosie the riveter; sobibor; treblinka
-kokoro-misaki,am_fenrir,M,US,7,4.212,4.12,0.0272,0.1209,0.947,1.0,0.958,0.241,176.5,0.6,223.8,24000,el alamein; sobibor; ural mountains
-kokoro-misaki,am_puck,M,US,7,4.109,3.949,0.0106,0.022,0.947,1.0,0.958,0.2581,184.1,0.62,215.2,24000,el alamein; sobibor; ural mountains
-piper,en_GB-cori-high,F,UK,7,4.077,3.891,0.0287,0.1143,0.789,1.0,0.889,0.2093,165.6,0.22,235.3,22050,bletchley park; blitzkrieg; el alamein; guadalcanal; isoroku; junkers; luftwaffe; sobibor
-kokoro-misaki,bm_george,M,UK,7,3.987,3.804,0.0242,0.044,0.947,1.0,0.958,0.2477,147.9,0.6,266.5,24000,el alamein; rosie the riveter; sobibor
-pocket-fp32,bria,F,?,7,3.855,2.624,0.0347,0.0941,0.921,1.0,0.958,1.0923,149.8,0.4,259.9,24000,el alamein; isoroku; sobibor
-matcha,ljspeech,F,US,7,3.658,3.539,0.0227,0.0658,0.842,1.0,0.903,0.0386,129.2,0.2,300.9,22050,blitzkrieg; el alamein; leningrad; luftwaffe; rosie the riveter; sobibor; stalingrad
-zipvoice,bria,F,?,7,3.377,3.129,0.0378,0.1209,0.895,1.0,0.944,0.406,162.6,0.22,239.6,24000,blitzkrieg; el alamein; okinawa; sobibor
+kokoro,af_heart,F,US,7,4.488,4.441,0.0046,0.0175,0.921,1.0,0.958,0.2993,162.8,0.16,239.5,24000,blitzkrieg; el alamein; sobibor
+supertonic3,F1,F,?,7,4.487,4.454,0.0186,0.0548,0.895,1.0,0.944,0.1853,131.2,1.38,302.3,44100,el alamein; guadalcanal; kamikaze; sobibor
+kokoro-misaki,af_heart,F,US,7,4.474,4.464,0.0077,0.0274,0.947,1.0,0.958,0.2633,150.7,0.74,261.9,24000,el alamein; rosie the riveter; sobibor
+supertonic3,F3,F,?,7,4.452,4.333,0.0108,0.0351,0.895,1.0,0.944,0.1837,127.4,1.34,310.6,44100,birkenau; el alamein; kamikaze; sobibor
+supertonic3,M1,M,?,7,4.43,4.343,0.0124,0.0411,0.895,1.0,0.944,0.1828,131.1,1.48,302.6,44100,el alamein; iwo jima; kamikaze; sobibor
+kokoro-misaki,af_sarah,F,US,7,4.391,4.343,0.0046,0.0175,0.947,1.0,0.972,0.2553,154.8,0.84,255.0,24000,el alamein; sobibor
+supertonic3,M3,M,?,7,4.388,4.294,0.017,0.0548,0.895,0.929,0.931,0.1944,158.4,1.34,250.5,44100,101st; guadalcanal; iwo jima; kamikaze; sobibor
+piper,en_US-ryan-high,M,US,7,4.348,4.189,0.0155,0.0685,0.842,1.0,0.903,0.188,164.5,0.18,236.1,22050,blitzkrieg; el alamein; guadalcanal; isoroku; rosie the riveter; sobibor; yamamoto
+kokoro,am_fenrir,M,US,7,4.336,4.255,0.0108,0.029,0.921,1.0,0.944,0.272,151.6,0.18,257.2,24000,blitzkrieg; el alamein; rosie the riveter; sobibor
+kokoro-misaki,af_kore,F,US,7,4.328,4.258,0.0062,0.0274,0.947,1.0,0.972,0.2584,176.8,0.6,223.4,24000,el alamein; sobibor
+kitten-mini,expr-voice-2-m,M,US,7,4.32,4.031,0.0124,0.0526,0.895,1.0,0.931,0.5214,156.3,0.22,249.8,24000,birkenau; blitzkrieg; el alamein; rosie the riveter; sobibor
+kitten-mini,expr-voice-3-f,F,US,7,4.283,4.134,0.0217,0.1754,0.868,1.0,0.917,0.5414,145.1,0.22,268.9,24000,birkenau; el alamein; roma; rosie the riveter; sobibor; treblinka
+kokoro-misaki,am_fenrir,M,US,7,4.212,4.12,0.0062,0.0175,0.947,1.0,0.958,0.241,176.5,0.6,223.8,24000,el alamein; sobibor; ural mountains
+kokoro-misaki,am_puck,M,US,7,4.109,3.949,0.0062,0.0175,0.947,1.0,0.958,0.2581,184.1,0.62,215.2,24000,el alamein; sobibor; ural mountains
+piper,en_GB-cori-high,F,UK,7,4.077,3.891,0.0294,0.1159,0.789,1.0,0.889,0.2093,165.6,0.22,235.3,22050,bletchley park; blitzkrieg; el alamein; guadalcanal; isoroku; junkers; luftwaffe; sobibor
+kokoro-misaki,bm_george,M,UK,7,3.987,3.804,0.0139,0.0274,0.947,1.0,0.958,0.2477,147.9,0.6,266.5,24000,el alamein; rosie the riveter; sobibor
+pocket-fp32,bria,F,?,7,3.855,2.624,0.0279,0.0843,0.921,1.0,0.958,1.0923,149.8,0.4,259.9,24000,el alamein; isoroku; sobibor
+matcha,ljspeech,F,US,7,3.658,3.539,0.017,0.0685,0.842,1.0,0.903,0.0386,129.2,0.2,300.9,22050,blitzkrieg; el alamein; leningrad; luftwaffe; rosie the riveter; sobibor; stalingrad
+zipvoice,bria,F,?,7,3.377,3.129,0.0124,0.058,0.895,1.0,0.944,0.406,162.6,0.22,239.6,24000,blitzkrieg; el alamein; okinawa; sobibor
