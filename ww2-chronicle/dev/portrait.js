@@ -143,12 +143,14 @@
         const th1 = clamp(1 - t) * 1.05;
         let cov = clamp((th1 - dl) * period * 0.55 + 0.5);
         // second cut across, only in the darker half of the figure
-        if (t < 0.52) {
+        const th2 = t < 0.52 ? clamp((0.52 - t) / 0.52) * 0.95 : 0;
+        if (th2 > 0) {
           const u = (x * ca + y * sa + bend * 0.6) / period2;
           const d2 = Math.abs(u - Math.floor(u) - 0.5) * 2;
-          const th2 = clamp((0.52 - t) / 0.52) * 0.95;
           cov = Math.max(cov, clamp((th2 - d2) * period2 * 0.55 + 0.5));
         }
+        // o.tone: no lines, only the ink they would lay down on average (for small versions)
+        if (o.tone) cov = clamp(Math.min(1, th1) + th2 - Math.min(1, th1) * th2);
         // the deepest shadows close up
         if (t < 0.1) cov = Math.max(cov, clamp((0.1 - t) * 12));
         // contours: where the tone or the silhouette changes fast
@@ -173,7 +175,8 @@
   }
   /* o = { who (id or {id, hat, outfit}), face (+1 subject turned to frame-right, -1 left), yaw,
           size (px width, height = 1.25 × width), frame ('close'|'medium'), camY, key, fill, rim1,
-          rim2, amb, exposure, seed, color (true: skip the monochrome print) } */
+          rim2, amb, exposure, seed, color (true: skip the monochrome print), style ('engrave'),
+          tone (true: the engraving's tone without its lines) } */
   NF.portrait = function (o) {
     const W = Math.round(o.size || 900), H = Math.round(W * 1.25);
     const face = o.face || 1;
@@ -217,7 +220,7 @@
         fg.drawImage(bust, 0, 0, W, H);
         mask.getContext('2d').drawImage(bust, 0, 0, W, H);
       }
-      return engrave(fig, mask, { seed, exposure: o.exposure || 1.15, face });
+      return engrave(fig, mask, { seed, exposure: o.exposure || 1.15, face, tone: o.tone });
     }
     if (bust) g.drawImage(bust, 0, 0, W, H);
     return o.color ? c : print(c, { seed, exposure: o.exposure });

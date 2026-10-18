@@ -12,13 +12,13 @@
 (async function () {
   await NF.B3.init('../');
   const out = document.getElementById('out');
-  // one portrait into #out; returns a JPEG data URL
+  // one portrait into #out; returns a JPEG data URL (o.png: a PNG one)
   window.portrait = function (o) {
     const cv = NF.portrait(o);
     out.width = cv.width;
     out.height = cv.height;
     out.getContext('2d').drawImage(cv, 0, 0);
-    return cv.toDataURL('image/jpeg', o.q || 0.86);
+    return o.png ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', o.q || 0.86);
   };
   // a contact sheet of several portraits side by side (for review)
   window.sheet = function (list, w) {

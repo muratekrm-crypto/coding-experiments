@@ -416,7 +416,7 @@
         const feat = (ix.people || []).filter((p) => p.featured);
         if (!box || !feat.length || App.lang !== L) return;
         box.innerHTML = `<div class="pt-text"><h2 id="pt-h">${esc(t('peopleTeaser'))}</h2><p>${esc(t('peopleTeaserLead'))}</p><a class="read" href="#people">${esc(t('allPeople'))} (${(ix.people || []).length}) →</a></div>
-          <ul class="pt-row">${feat.map((p) => `<li><a href="#p-${esc(p.id)}">${pimg(p.id, t('portraitAlt')((p[L] || p.en).name), '(max-width: 720px) 30vw, 150px', 288, 360, true)}<span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul>`;
+          <ul class="pt-row">${feat.map((p) => `<li><a href="#p-${esc(p.id)}">${pimg(p.id, 'small', t('portraitAlt')((p[L] || p.en).name), '(max-width: 720px) 30vw, 150px', 176, 220, true)}<span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul>`;
       })
       .catch(() => {});
   }
@@ -517,13 +517,19 @@
   // ------------------------------------------------------------------ CHARACTERS
   const peopleIndex = () => App.json('data/people/index.json');
   const lifeYears = (p) => `${(p.born || '').slice(0, 4)}–${(p.died || '').slice(0, 4)}`;
-  // full plate (720 px), medium (432 px) for the large cards, small (288 px); the smaller ones are
-  // scaled down from the plate so the engraved lines do not shimmer in the browser's own scaling
-  const portrait = (id, size) => `assets/img/people/${id}${size === 'm' ? '_m' : size ? '_s' : ''}.jpg`;
-  // every size of a portrait, so the browser takes the one nearest the size shown (engraved lines
-  // shimmer when the browser itself scales them down by much)
-  const portraitSet = (id) => [['_xxs', 88], ['_xs', 176], ['_s', 288], ['_m', 432], ['', 720]].map(([s, w]) => `assets/img/people/${id}${s}.jpg ${w}w`).join(', ');
-  const pimg = (id, alt, sizes, w, h, lazy) => `<img src="${portrait(id, 's')}" srcset="${portraitSet(id)}" sizes="${sizes}" alt="${esc(alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ''}>`;
+  // Portrait files come in two families that are never mixed in one srcset (tools/portraits.js):
+  // Chrome reuses any larger candidate already in its cache, and engraved lines scaled down by
+  // much break into moiré. Engraved for the profile plate and the featured cards (which share no
+  // file a 1x screen would load: the profile's _m in a card is such a case), tonal for the small
+  // cards and strips. [srcset entries, fallback]
+  const PSETS = {
+    plate: [[['_m', 432], ['', 720]], '_m'],
+    card: [[['_s', 288], ['', 720]], '_s'],
+    small: [[['_xxs', 88], ['_xs', 176], ['_xs2', 352]], '_xs'],
+  };
+  const pfile = (id, s) => `assets/img/people/${id}${s}.jpg`;
+  const pimg = (id, set, alt, sizes, w, h, lazy) =>
+    `<img src="${pfile(id, PSETS[set][1])}" srcset="${PSETS[set][0].map(([s, px]) => `${pfile(id, s)} ${px}w`).join(', ')}" sizes="${sizes}" alt="${esc(alt)}" width="${w}" height="${h}"${lazy ? ' loading="lazy"' : ''}>`;
   App.peopleIndex = peopleIndex;
   // films a person appears in: [{ch, scenes: [...]}] in chronicle order
   function filmGroups(p) {
@@ -538,7 +544,7 @@
   function personCard(p, L, big) {
     const c = p[L] || p.en;
     return `<a class="pcard${big ? ' big' : ''}" href="#p-${esc(p.id)}">
-      ${pimg(p.id, t('portraitAlt')(c.name), big ? '(max-width: 720px) 45vw, (max-width: 980px) 30vw, 210px' : '(max-width: 720px) 45vw, 176px', big ? 432 : 288, big ? 540 : 360, true)}
+      ${pimg(p.id, big ? 'card' : 'small', t('portraitAlt')(c.name), big ? '(max-width: 720px) 45vw, (max-width: 980px) 30vw, 210px' : '(max-width: 720px) 45vw, 176px', big ? 288 : 176, big ? 360 : 220, true)}
       <span class="pc-body"><span class="pc-name">${esc(c.name)}</span><span class="pc-dates mono">${lifeYears(p)}</span><span class="pc-role">${esc(c.role)}</span></span></a>`;
   }
   async function viewPeople() {
@@ -600,7 +606,7 @@
         <div class="crumbs mono"><a href="#home">${esc(t('navChronicle'))}</a><span>·</span><a href="#people">${esc(t('navPeople'))}</a><span>·</span><span>${esc(c.name)}</span></div>
         <header class="p-head">
           <figure class="p-plate">
-            ${pimg(id, t('portraitAlt')(c.name), '(max-width: 720px) 260px, 300px', 720, 900)}
+            ${pimg(id, 'plate', t('portraitAlt')(c.name), '(max-width: 720px) 260px, 300px', 432, 540)}
             <figcaption>${esc(t('portraitNote'))}</figcaption>
           </figure>
           <div class="p-title">
@@ -647,7 +653,7 @@
   function chapterPeople(ix, cid, L) {
     const list = (ix.people || []).filter((p) => (p.months || []).includes(cid) || (p.films || []).some((a) => a.ch === cid));
     if (!list.length) return '';
-    return `<section class="pstrip"><h2>${esc(t('peopleInChapter'))}</h2><ul>${list.map((p) => `<li><a href="#p-${esc(p.id)}">${pimg(p.id, '', '64px', 88, 110, true)}<span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul></section>`;
+    return `<section class="pstrip"><h2>${esc(t('peopleInChapter'))}</h2><ul>${list.map((p) => `<li><a href="#p-${esc(p.id)}">${pimg(p.id, 'small', '', '80px', 88, 110, true)}<span>${esc((p[L] || p.en).name)}</span></a></li>`).join('')}</ul></section>`;
   }
 
   // ------------------------------------------------------------------ TURKEY
