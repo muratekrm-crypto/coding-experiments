@@ -395,6 +395,10 @@ def split_for_mos(x16: np.ndarray, target_s: float = 10.0) -> list[np.ndarray]:
     return [c for c in chunks if len(c) > sr // 2]
 
 
+MONTHS_LC = ("january|february|march|april|may|june|july|august|september|"
+             "october|november|december")
+
+
 class TextScorer:
     """Word error rate and key-term hits between a reference and an ASR transcript."""
 
@@ -409,6 +413,8 @@ class TextScorer:
         text = re.sub(r"['’]s\b", "s", text)
         text = self._norm(text)
         text = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", r"\1", text)
+        # the ASR writes "the sixth of June" as "6 June"
+        text = re.sub(rf"\bthe (\d+) of ({MONTHS_LC})\b", r"\1 \2", text)
         return re.sub(r"\bv e\b", "ve", text)
 
     def term_hits(self, groups: list[list[str]], hyp_norm: str) -> list[bool]:

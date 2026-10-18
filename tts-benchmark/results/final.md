@@ -1,0 +1,21 @@
+| engine | voice | gender | accent | utmos | wer | names_acc | numbers_acc | rtf | wpm | longest_pause |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kokoro | af_heart | F | US | 4.488 | 0.4% | 92% | 100% | 0.2993 | 162.8 | 0.16 |
+| supertonic3 | F1 | F | ? | 4.487 | 3.9% | 90% | 100% | 0.1853 | 131.2 | 1.38 |
+| kokoro-misaki | af_heart | F | US | 4.474 | 2.0% | 95% | 100% | 0.2633 | 150.7 | 0.74 |
+| supertonic3 | F3 | F | ? | 4.452 | 3.9% | 90% | 100% | 0.1837 | 127.4 | 1.34 |
+| supertonic3 | M1 | M | ? | 4.43 | 2.1% | 90% | 100% | 0.1828 | 131.1 | 1.48 |
+| kokoro-misaki | af_sarah | F | US | 4.391 | 3.0% | 95% | 100% | 0.2553 | 154.8 | 0.84 |
+| supertonic3 | M3 | M | ? | 4.388 | 2.1% | 90% | 93% | 0.1944 | 158.4 | 1.34 |
+| piper | en_US-ryan-high | M | US | 4.348 | 2.4% | 84% | 100% | 0.188 | 164.5 | 0.18 |
+| kokoro | am_fenrir | M | US | 4.336 | 2.3% | 92% | 100% | 0.272 | 151.6 | 0.18 |
+| kokoro-misaki | af_kore | F | US | 4.328 | 2.0% | 95% | 100% | 0.2584 | 176.8 | 0.6 |
+| kitten-mini | expr-voice-2-m | M | US | 4.32 | 3.5% | 90% | 100% | 0.5214 | 156.3 | 0.22 |
+| kitten-mini | expr-voice-3-f | F | US | 4.283 | 4.7% | 87% | 100% | 0.5414 | 145.1 | 0.22 |
+| kokoro-misaki | am_fenrir | M | US | 4.212 | 2.7% | 95% | 100% | 0.241 | 176.5 | 0.6 |
+| kokoro-misaki | am_puck | M | US | 4.109 | 1.1% | 95% | 100% | 0.2581 | 184.1 | 0.62 |
+| piper | en_GB-cori-high | F | UK | 4.077 | 2.9% | 79% | 100% | 0.2093 | 165.6 | 0.22 |
+| kokoro-misaki | bm_george | M | UK | 3.987 | 2.4% | 95% | 100% | 0.2477 | 147.9 | 0.6 |
+| pocket-fp32 | bria | F | ? | 3.855 | 3.5% | 92% | 100% | 1.0923 | 149.8 | 0.4 |
+| matcha | ljspeech | F | US | 3.658 | 2.3% | 84% | 100% | 0.0386 | 129.2 | 0.2 |
+| zipvoice | bria | F | ? | 3.377 | 3.8% | 90% | 100% | 0.406 | 162.6 | 0.22 |
