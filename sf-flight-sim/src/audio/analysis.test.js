@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rms, peak, countNonFinite, toDb, powerSpectrum, dominantFrequency, bandPower, toneProminence, harmonicity, localClickScore, hfSpikeDb, maxDropDb, stft, spectralCentroid } from './analysis.js';
+import { rms, peak, countNonFinite, toDb, powerSpectrum, dominantFrequency, bandPower, toneProminence, harmonicity, localClickScore, hfSpikeDb, maxDropDb, maxRiseDb, stft, spectralCentroid } from './analysis.js';
 import { pinkNoise, rng } from './buffers.js';
 
 const SR = 44100;
@@ -60,5 +60,17 @@ describe('signal analysis (used by the offline render checks)', () => {
     for (let i = SR; i < cut.length; i++) cut[i] = 0;
     expect(maxDropDb(fade, SR, 0.95, 1.2, [[0.2, 0.8]])).toBeLessThan(15);
     expect(maxDropDb(cut, SR, 0.95, 1.2, [[0.2, 0.8]])).toBeGreaterThan(40);
+  });
+  it('transition checks: step onset vs smooth fade-in after silence', () => {
+    const noise = pinkNoise(SR * 2).map((v) => v * 0.1);
+    // silence until 1 s, then the sound switched on at once (a resume without a ramp) …
+    const step = noise.map((v, i) => (i < SR ? 0 : v));
+    // … or faded in (τ = 40 ms, like the cut fade) / ramped by the source (τ = 80 ms)
+    const ramp = (tau) => noise.map((v, i) => (i < SR ? 0 : v * (1 - Math.exp(-(i - SR) / (tau * SR)))));
+    expect(maxRiseDb(step, SR, 0.9, 1.5, [[1.6, 1.9]])).toBeGreaterThan(30);
+    expect(maxRiseDb(ramp(0.04), SR, 0.9, 1.5, [[1.6, 1.9]])).toBeLessThan(12);
+    expect(maxRiseDb(ramp(0.08), SR, 0.9, 1.5, [[1.6, 1.9]])).toBeLessThan(12);
+    // steady noise rises only by its own envelope fluctuation
+    expect(maxRiseDb(noise, SR, 0.2, 1.8, [[0.2, 1.8]])).toBeLessThan(10);
   });
 });

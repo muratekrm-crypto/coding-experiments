@@ -69,10 +69,12 @@ export function softClipCurve(n = 1024) {
 
 /**
  * Base class for continuous voices. Subclasses implement:
- *   build()          create persistent nodes (filters, gains) once — routed into this.out
+ *   build()          create persistent nodes (filters, gains) once — routed into this.out (and any
+ *                    extra outputs made with this.output(dest))
  *   start(frame)     create + start source nodes (use this.loop / this.osc), set initial values
  *   level(frame)     cheap loudness estimate (0 = silent → the voice may sleep)
- *   apply(frame, dt) update parameters while awake
+ *   apply(frame, dt) update parameters while awake — including the output gains, which a wake
+ *                    resets to 0 so that apply() ramps them up: a voice never starts with a step
  */
 export class Voice {
   constructor(engine, dest, name) {
@@ -81,11 +83,22 @@ export class Voice {
     this.dest = dest;
     this.name = name;
     this.out = gain(this.ac, 0);
+    this.outs = [{ node: this.out, dest }]; // every output (this.out first) and the bus it feeds
     this.awake = false;
     this.built = false;
     this.quietSince = -1; // audio time (ac.currentTime) since which the voice has been silent
     this.sources = [];
     this.sleepAfter = 1.2;
+  }
+
+  /**
+   * An extra output of this voice into another bus (e.g. the engine's forward-radiated tones into
+   * their own stem): connected while the voice is awake, silent at every wake like this.out.
+   */
+  output(dest) {
+    const node = gain(this.ac, 0);
+    this.outs.push({ node, dest });
+    return node;
   }
 
   /** Seconds of AUDIO time the voice has been silent (0 while audible). */
@@ -116,8 +129,11 @@ export class Voice {
       this.build();
       this.built = true;
     }
+    // restart silent: the voice's own gains still hold what they had when it slept (e.g. full
+    // power before a pause) — apply() ramps the outputs back up instead of a step onset
+    for (const o of this.outs) setNow(o.node.gain, 0, this.ac);
     this.start(frame);
-    this.out.connect(this.dest);
+    for (const o of this.outs) o.node.connect(o.dest);
     this.awake = true;
     this.engine.counters.wakes++;
   }
@@ -133,8 +149,13 @@ export class Voice {
       s.disconnect();
     }
     this.sources.length = 0;
-    this.out.disconnect();
+    for (const o of this.outs) o.node.disconnect();
     this.awake = false;
+  }
+
+  /** Sets every output gain (they carry the same overall level; the stems differ after them). */
+  setOuts(value, tau) {
+    for (const o of this.outs) setSmooth(o.node.gain, value, this.ac, tau);
   }
 
   /** Looping buffer source started at a random offset (decorrelates voices sharing a buffer). */

@@ -179,7 +179,8 @@ diffuseColor.a *= sa;
     const night = frame.night;
     const alpha = p.alpha;
     const seed = p.seed;
-    const s = TYPE_SCALE[type];
+    // (not TYPE_SCALE[type]: a keyed load of a double-valued entry boxes it on every call)
+    const s = type === 'heavy' ? 1.45 : 1;
     P.x = p.x;
     P.y = p.y;
     P.z = p.z;
@@ -251,7 +252,9 @@ diffuseColor.a *= sa;
     const ph = (T + seed * 1.7) % 1.2;
     const strobe = ph < 0.06 || (ph > 0.16 && ph < 0.21) ? 1 : 0;
     const bph = (T * 1.05 + seed * 3.1) % 1;
-    const beacon = Math.max(0, Math.sin(bph * Math.PI * 2)) ** 6;
+    const bs = Math.sin(bph * Math.PI * 2);
+    const bs2 = bs * bs;
+    const beacon = bs > 0 ? bs2 * bs2 * bs2 : 0; // max(0, sin)^6 (no Math.max: boxed in V8's mid tier)
     for (let k = 0; k < L.length; k++) {
       const l = L[k];
       let c;

@@ -1,7 +1,7 @@
 // City sandbox: real env/terrain/airports systems when available (stand-ins otherwise) + the city.
 //   /sandbox/city.html?preset=downtown&manual=1          presets: downtown, downtown-night, ggpark,
 //   street, overview-night, sfo, mission, golden-gate, piers, piers-low, sfo-low, i280, i280-night,
-//   mission-creek, lefty-odoul, islais-creek, bb-approach, stack, stack-night …   extra: &mock=1 (synthetic data), &time=21,
+//   mission-creek, lefty-odoul, islais-creek, bb-approach, gg-approach, stack, stack-night …   extra: &mock=1 (synthetic data), &time=21,
 //   &quality=low|medium|high, &landmarks=1, &env=0, &terrain=0, &airports=0, &trees=0, &cam=x,y,z&look=x,y,z,
 //   &roadDecks=elevated (raise viaduct decks by the data's z-order level)
 //
@@ -48,6 +48,8 @@ const PRESETS = {
   'islais-creek': { cam: [37.7435, -122.3860, 120], look: [37.7480, -122.3910, 0], time: 15 },
   // Bay Bridge west approach over Rincon Hill (use &landmarks=1: no map road under the model)
   'bb-approach': { cam: [37.7800, -122.4010, 170], look: [37.7860, -122.3920, 25], time: 15 },
+  // Golden Gate south approach / toll plaza (use &landmarks=1: the map's approach viaduct is not drawn)
+  'gg-approach': { cam: [37.8000, -122.4700, 140], look: [37.8085, -122.4760, 40], time: 15 },
   // Potrero Power Plant smokestack (solid masonry, no windows) — day / night
   stack: { cam: [37.7530, -122.3880, 110], look: [37.75602, -122.38186, 55], time: 15 },
   'stack-night': { cam: [37.7530, -122.3880, 110], look: [37.75602, -122.38186, 55], time: 21.5 },

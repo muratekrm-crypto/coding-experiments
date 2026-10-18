@@ -9,7 +9,7 @@
 // landmark bridge's modelled deck are not drawn (setCoverage, ./coverage.js).
 import * as THREE from 'three';
 import { TILE, ROAD, RF, ROAD_WIDTH, LANE_WIDTH, SIDEWALK_WIDTH, ROAD_LIFT, isMajorRoad, tileKey } from './config.js';
-import { splitPolylineByGrid, drapePiece, appendRibbon, RibbonBuffer, placeLights, mulberry32, MASK, bridgeProfileSteps, profileY } from './roadGeometry.js';
+import { splitPolylineByGrid, drapePiece, appendRibbon, appendDeckStructure, RibbonBuffer, placeLights, mulberry32, MASK, bridgeProfileSteps, profileY, inCuts } from './roadGeometry.js';
 import { isDrawnRoad } from './data.js';
 import { createLightPoints } from './lights.js';
 import { distToRect } from './buildings.js';
@@ -212,29 +212,57 @@ export class RoadSystem {
     return this._profiles.get(id);
   }
 
-  /** Drawn road surface height of polyline `id` at arc length `s` (m) from its first vertex. */
-  deckHeightAt(id, s) {
+  /** Point (and unit direction) of polyline `id` at arc length `s` (clamped to the polyline). */
+  _pointAt(id, s, out = this._pt ?? (this._pt = { x: 0, z: 0, ux: 1, uz: 0 })) {
     const R = this.R;
-    // the point at arc length s (clamped to the polyline)
     let acc = 0;
     let x = R.xz[2 * R.start[id]];
     let z = R.xz[2 * R.start[id] + 1];
+    out.x = x;
+    out.z = z;
     for (let v = R.start[id] + 1; v < R.start[id + 1]; v++) {
       const bx = R.xz[2 * v];
       const bz = R.xz[2 * v + 1];
       const len = Math.hypot(bx - x, bz - z);
-      if (acc + len >= s && len > 0) {
-        const t = Math.max(0, (s - acc) / len);
-        x += (bx - x) * t;
-        z += (bz - z) * t;
-        acc = s;
-        break;
+      if (len > 0) {
+        out.ux = (bx - x) / len;
+        out.uz = (bz - z) / len;
+        const t = Math.min(1, Math.max(0, (s - acc) / len));
+        out.x = x + (bx - x) * t;
+        out.z = z + (bz - z) * t;
+        if (acc + len >= s) break;
       }
       acc += len;
       x = bx;
       z = bz;
     }
-    return this._surface(id, x, z, s);
+    return out;
+  }
+
+  /** Drawn road surface height of polyline `id` at arc length `s` (m) from its first vertex. */
+  deckHeightAt(id, s) {
+    const p = this._pointAt(id, s);
+    return this._surface(id, p.x, p.z, s);
+  }
+
+  /**
+   * Does the city draw polyline `id` at arc length `s`? false in tunnels, over water (bridges: only
+   * in their open-water cuts), on airport pavement and where a landmark deck carries the road.
+   */
+  isDrawnAt(id, s) {
+    const R = this.R;
+    const flags = R.flags ? R.flags[id] : 0;
+    if (flags & RF.TUNNEL) return false;
+    const p = this._pointAt(id, s);
+    const m = this.maskAt ? this.maskAt(p.x, p.z) : 0;
+    const prof = this.profile(id);
+    if (prof ? m & MASK.PAVEMENT || inCuts(prof, s) : m) return false;
+    if (this.covered) {
+      const cls = R.cls[id];
+      const structural = !!(flags & (RF.BRIDGE | RF.LINK)) || cls <= ROAD.TRUNK || (R.level ? R.level[id] > 0 : false);
+      if (this.covered(p.x, p.z, p.ux, p.uz, this._surface(id, p.x, p.z, s), structural)) return false;
+    }
+    return true;
   }
 
   /** Drawn road surface height of polyline `id` at (x, z) (projected onto the polyline). */
@@ -319,12 +347,21 @@ export class RoadSystem {
     const [x0, z0] = this._rect(t, size);
     const buf = (this._buf ??= new RibbonBuffer(1 << 15)); // reused: no regrowth garbage per tile
     buf.reset();
+    // ground or water surface under a deck (bridge structure: fascia, soffit, piers)
+    const groundAt = (this._groundAt ??= (x, z) => {
+      const h = this.heightAt(x, z);
+      return h > 0 ? h : 0;
+    });
     for (const p of t.pieces) {
       yield* this._ensureProfile(p.id);
-      const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt, { profile: this.profile(p.id), s0: p.s0, covered: this.covered, structural: p.structural });
+      const profile = this.profile(p.id);
+      const runs = drapePiece(p.pts, p.cls, p.flags, this.heightAt, this.maskAt, { profile, s0: p.s0, covered: this.covered, structural: p.structural });
       const sw = p.flags & RF.SIDEWALK ? SIDEWALK_WIDTH[p.cls] : 0;
       let along = 0;
-      for (const run of runs) along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along, sw);
+      for (const run of runs) {
+        along = appendRibbon(buf, run, p.width, p.cls, p.lanes, p.flags, x0, z0, along, sw);
+        if (profile) appendDeckStructure(buf, run, p.width, p.cls, groundAt, x0, z0);
+      }
       // deadline after every piece (a long freeway piece is ~0.5 ms; a unit of 8 could take 5 ms+)
       if (performance.now() > this._deadline) yield;
     }
@@ -338,6 +375,7 @@ export class RoadSystem {
     g.setAttribute('position', new THREE.BufferAttribute(r.position, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(r.uv, 2));
     g.setAttribute('aRoad', new THREE.BufferAttribute(r.info, 4, false));
+    g.setAttribute('aNrm', new THREE.BufferAttribute(r.normal, 3, true)); // up; deck walls / soffits
     g.setIndex(new THREE.BufferAttribute(r.index, 1));
     // bounds from the tile rectangle + height range (no pass over the vertices)
     const ext = size / 2 + 40; // ribbons may overhang the tile edge by half a road width + miter

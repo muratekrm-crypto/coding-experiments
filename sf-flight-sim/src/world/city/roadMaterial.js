@@ -4,8 +4,9 @@
 // half the bias, so where two streets cross the other street's asphalt always wins over a sidewalk.
 //
 // Ribbon vertex data (see roadGeometry.appendRibbon): uv = (lateral m from the centreline, along m),
-// aRoad = (class, lanes, flags, carriageway width × 4). The ribbon is wider than the carriageway
-// when flags has RF.SIDEWALK.
+// aRoad = (class, lanes, flags, carriageway width × 4), aNrm = normal (up on ribbons). The ribbon is
+// wider than the carriageway when flags has RF.SIDEWALK. Vertices flagged RF.DECK (32) are bridge
+// structure (parapets, fascia, soffit, piers: appendDeckStructure): plain concrete, no depth bias.
 import * as THREE from 'three';
 import { applyDepthBias } from '../../core/depth.js';
 
@@ -21,6 +22,7 @@ export function createRoadMaterial() {
         '#include <common>',
         `#include <common>
 attribute vec4 aRoad;
+attribute vec3 aNrm;
 varying vec2 vRUv;
 flat varying vec4 vRoad;
 varying vec2 vRW;`,
@@ -32,8 +34,8 @@ vRUv = uv;
 vRoad = aRoad;
 vRW = (modelMatrix * vec4(transformed, 1.0)).xz;`,
       )
-      // draped ribbons: the normal is up (cheaper than storing normals)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);');
+      // explicit normals: up on the draped ribbons, outward / down on the bridge structure
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = aNrm;');
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -59,8 +61,10 @@ float roadLine(float u, float c, float hw, float fu) {
         `#include <logdepthbuf_fragment>
   float rWc = vRoad.w / 4.0;
   float rSide = step(rWc * 0.5, abs(vRUv.x));
+  float rDeck = step(0.5, mod(floor(floor(vRoad.z + 0.5) / 32.0), 2.0)); // bridge structure
   #if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
-  if (rSide > 0.5) gl_FragDepth = vIsPerspective == 0.0 ? gl_FragCoord.z : log2( max( vFragDepth * ( 1.0 - uDepthBias * 0.45 ), 1.0 ) ) * logDepthBufFC * 0.5;
+  if (rDeck > 0.5) gl_FragDepth = vIsPerspective == 0.0 ? gl_FragCoord.z : log2( max( vFragDepth, 1.0 ) ) * logDepthBufFC * 0.5;
+  else if (rSide > 0.5) gl_FragDepth = vIsPerspective == 0.0 ? gl_FragCoord.z : log2( max( vFragDepth * ( 1.0 - uDepthBias * 0.45 ), 1.0 ) ) * logDepthBufFC * 0.5;
   #endif`,
       )
       .replace(
@@ -116,7 +120,7 @@ float roadLine(float u, float c, float hw, float fu) {
   }
   rc = mix(rc, markCol, mark * markFade * 0.85);
   // sidewalk: concrete slabs, a lighter curb line at the carriageway edge
-  if (rSide > 0.5) {
+  if (rSide > 0.5 && rDeck < 0.5) {
     float au = abs(u) - rW * 0.5;
     float slab = roadNoise(vRW * 0.6) * 0.12 + 0.94;
     vec3 walk = vec3(0.3, 0.295, 0.28) * slab;
@@ -133,6 +137,12 @@ float roadLine(float u, float c, float hw, float fu) {
   float pool = 0.55 + 0.45 * pow(0.5 + 0.5 * cos(6.2832 * v / spacing), 2.0);
   vec3 glowCol = rCls < 1.5 ? vec3(1.0, 0.62, 0.3) : vec3(1.0, 0.5, 0.17);
   vec3 rEmis = glowCol * lit * pool * uNight * (rCls < 1.5 ? 0.16 : 0.11) * (rSide > 0.5 ? 0.7 : 1.0);
+  if (rDeck > 0.5) {
+    // bridge structure: weathered concrete, no markings, no light pools
+    float cn = 0.86 + 0.24 * roadNoise(vRW * 0.21 + 11.0) * roadNoise(vRW * 1.3);
+    diffuseColor.rgb = vec3(0.34, 0.335, 0.32) * cn;
+    rEmis = vec3(0.0);
+  }
 `,
       )
       .replace(
@@ -141,7 +151,7 @@ float roadLine(float u, float c, float hw, float fu) {
   totalEmissiveRadiance += rEmis;`,
       );
   };
-  mat.customProgramCacheKey = () => 'city-road-v2';
+  mat.customProgramCacheKey = () => 'city-road-v3';
   applyDepthBias(mat, 0.0015);
   return mat;
 }

@@ -154,6 +154,50 @@ describe('speech queue', () => {
     expect(sp.busy).toBe(false);
   });
 
+  it('GPWS never waits for the radio gap (a warning right after ATC, callouts inside an exchange)', () => {
+    const { sp, synth, advance } = setup();
+    // a one-line ATC transmission ends; 0.1 s later the EGPWS says "Pull up"
+    sp.enqueue({ lines: [{ role: 'approach', text: 'Traffic, two o clock, three miles.' }], priority: 8 });
+    synth.finish();
+    advance(0.1);
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Pull up' }], priority: 100, interrupt: true });
+    expect(synth.spoken.at(-1).text).toBe('Pull up'); // at once, not 1.1 s later
+    synth.finish();
+    // an exchange: controller line done, the readback waits for its radio gap — callouts don't
+    sp.enqueue({ lines: [{ role: 'tower', text: 'Cleared to land.' }, { role: 'pilot', text: 'Cleared to land, readback.' }], priority: 12 });
+    advance(1.3); // radio gap after the warning is over: the controller line goes out
+    expect(synth.spoken.at(-1).text).toBe('Cleared to land.');
+    synth.finish();
+    advance(0.1);
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Fifty' }], priority: 30, interrupt: true });
+    expect(synth.spoken.at(-1).text).toBe('Fifty');
+    synth.finish();
+    advance(0.4);
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Forty' }], priority: 30, interrupt: true });
+    expect(synth.spoken.at(-1).text).toBe('Forty'); // 0.4 s after "Fifty", on time
+    synth.finish();
+    // the readback follows once the radio has given the warning a moment (≥ 0.6 s), exactly once
+    advance(0.3);
+    expect(synth.spoken.at(-1).text).toBe('Forty');
+    advance(0.5);
+    expect(synth.spoken.at(-1).text).toBe('Cleared to land, readback.');
+    synth.finish();
+    advance(2);
+    expect(synth.spoken.filter((u) => u.text === 'Cleared to land, readback.').length).toBe(1);
+    expect(sp.busy).toBe(false);
+  });
+
+  it('consecutive GPWS callouts keep a tiny spacing only', () => {
+    const { sp, synth, advance } = setup();
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Thirty' }], priority: 30, interrupt: true });
+    sp.enqueue({ lines: [{ role: 'gpws', text: 'Twenty' }], priority: 30, interrupt: true }); // queued
+    synth.finish();
+    advance(0.02);
+    expect(synth.spoken.at(-1).text).toBe('Thirty');
+    advance(0.04);
+    expect(synth.spoken.at(-1).text).toBe('Twenty');
+  });
+
   it('a lost onend does not drop the readback of an exchange', () => {
     const { sp, synth, advance } = setup();
     sp.enqueue({ lines: [{ role: 'tower', text: 'Cleared for takeoff.' }, { role: 'pilot', text: 'Cleared for takeoff, readback.' }], priority: 12 });

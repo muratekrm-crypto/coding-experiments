@@ -103,20 +103,32 @@ export class Track {
    */
   mapFrom(other, p) {
     const s = p.s;
-    let fi;
-    if (s <= 0) fi = 0;
-    else if (s >= other.length) fi = other.n - 1;
-    else {
-      let i = Math.min(other.n - 2, Math.floor(s / other.step));
-      while (i > 0 && other.s[i] > s) i--;
-      while (i < other.n - 2 && other.s[i + 1] < s) i++;
-      fi = i + (s - other.s[i]) / (other.s[i + 1] - other.s[i] || 1);
+    const S = other.s;
+    const last = other.n - 2;
+    // vertex segment i and fraction f of arc length s on `other` (s clamped to the track)
+    let i = 0;
+    let f = 0;
+    if (s >= other.length) {
+      i = last;
+      f = 1;
+    } else if (s > 0) {
+      i = (s / other.step) | 0;
+      if (i > last) i = last;
+      while (i > 0 && S[i] > s) i--;
+      while (i < last && S[i + 1] < s) i++;
+      let seg = S[i + 1] - S[i];
+      if (seg <= 0) seg = 1;
+      f = (s - S[i]) / seg;
+      f = f < 0 ? 0 : f > 1 ? 1 : f;
     }
-    const j = Math.max(0, Math.min(this.n - 2, Math.floor(fi)));
-    let f = fi - j;
-    if (f < 0) f = 0;
-    else if (f > 1) f = 1;
-    p.s = this.s[j] + (this.s[j + 1] - this.s[j]) * f;
+    // same vertex index on this track (same vertex count)
+    const lastT = this.n - 2;
+    if (i > lastT) {
+      i = lastT;
+      f = 1;
+    }
+    const T = this.s;
+    p.s = T[i] + (T[i + 1] - T[i]) * f;
     return p;
   }
   /**
@@ -146,11 +158,17 @@ export class Track {
       if (s < 0) s += L;
     } else if (s < 0) s = 0;
     else if (s > L) s = L;
-    let i = Math.min(this.n - 2, Math.floor(s / this.step));
-    while (i > 0 && this.s[i] > s) i--;
-    while (i < this.n - 2 && this.s[i + 1] < s) i++;
-    const seg = this.s[i + 1] - this.s[i] || 1;
-    const f = (s - this.s[i]) / seg;
+    // (integer index arithmetic, no Math.min/floor: this runs ~1000×/frame and builtin calls box
+    // their float arguments in V8's mid tier)
+    const last = this.n - 2;
+    let i = (s / this.step) | 0;
+    if (i > last) i = last;
+    const S = this.s;
+    while (i > 0 && S[i] > s) i--;
+    while (i < last && S[i + 1] < s) i++;
+    let seg = S[i + 1] - S[i];
+    if (seg <= 0) seg = 1;
+    const f = (s - S[i]) / seg;
     out.x = this.x[i] + (this.x[i + 1] - this.x[i]) * f;
     out.z = this.z[i] + (this.z[i + 1] - this.z[i]) * f;
     let h = this.h[i] + (this.h[i + 1] - this.h[i]) * f; // unwrapped → plain lerp (closed loops too)
@@ -223,6 +241,10 @@ function shuttleLegs(route, kind) {
       dir,
       prof,
       T,
+      moves: type === MOVE || type === BACK,
+      back: type === BACK,
+      sgn: s1 > s0 ? 1 : s1 < s0 ? -1 : 0, // direction of travel along s
+      vsgn: type === BACK ? -1 : 1, // signed speed along the bow
       lane: extra.lane ?? null,
       c0: extra.c0 ?? 0,
       c1: extra.c1 ?? 0,
@@ -322,6 +344,12 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         offset: route.loop ? (route.track.length * (j + 0.3 * u)) / n : route.slot + (period * j) / n, // loops: metres
         phase: u * 100,
         livery: Math.floor(hash3(seed, routes.length, j + 50) * 8),
+        // sampler constants (hot path: no keyed lookups / Math.max per call)
+        anchored: kind === 'anchored',
+        sail: kind === 'sail',
+        amp: BOAT_KINDS[kind].bob + 0, // bob amplitude, m
+        sizeK: 40 / Math.max(hullOf(r).length, 10), // smaller hulls pitch/roll more
+        vRef: kind === 'ship' ? 6 : kind === 'sail' ? 4 : 12, // speed of a full wake, m/s
       });
     }
   }
@@ -360,12 +388,11 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
   function sampleAt(b, out, env) {
     const T = out.t;
     const r = b.route;
-    const K = BOAT_KINDS[b.kind];
     let speed = 0;
     let alpha = 1;
     let backing = false;
     let hdg = 0;
-    if (b.kind === 'anchored') {
+    if (b.anchored) {
       out.x = r.x;
       out.z = r.z;
       hdg = r.hdg + 9 * Math.sin((T + b.phase * 40) / 700) + 3 * Math.sin((T + b.phase) / 173);
@@ -381,17 +408,18 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
       if (u < 0) u += r.period;
       // find the leg (≤ 8 legs)
       const legs = r.legs;
+      const lastLeg = legs.length - 1;
       let k = 0;
-      while (k < legs.length - 1 && legs[k + 1].t0 <= u) k++;
+      while (k < lastLeg && legs[k + 1].t0 <= u) k++;
       const l = legs[k];
       const t = u - l.t0;
       let s = l.s0;
-      if (l.type === MOVE || l.type === BACK) {
+      if (l.moves) {
         prof.t = t;
         profileAt(l.prof, prof);
-        s = l.s0 + Math.sign(l.s1 - l.s0) * prof.d;
-        speed = l.type === BACK ? -prof.v : prof.v;
-        backing = l.type === BACK;
+        s = l.s0 + l.sgn * prof.d;
+        speed = l.vsgn * prof.v;
+        backing = l.back;
       }
       if (l.type === MOVE) {
         // MOVE legs sail their keep-to-starboard lane. A leg that starts (or ends) at a mid-channel
@@ -399,16 +427,16 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         // l.blend metres, so the hull never jumps sideways at the end of a turn-around.
         pt.s = s;
         l.lane.atS(pt);
-        const done = Math.abs(s - l.s0);
-        const left = Math.abs(l.s1 - s);
+        const done = s > l.s0 ? s - l.s0 : l.s0 - s;
+        const left = l.s1 > s ? l.s1 - s : s - l.s1;
         let w = 1;
-        if (l.blendIn > 0 && done < l.blendIn) {
-          const u = done / l.blendIn;
-          w = u * u * (3 - 2 * u); // smoothstep (inline)
+        if (done < l.blendIn) {
+          const q = done / l.blendIn;
+          w = q * q * (3 - 2 * q); // smoothstep (inline)
         }
-        if (l.blendOut > 0 && left < l.blendOut) {
-          const u = left / l.blendOut;
-          const wo = u * u * (3 - 2 * u);
+        if (left < l.blendOut) {
+          const q = left / l.blendOut;
+          const wo = q * q * (3 - 2 * q);
           if (wo < w) w = wo;
         }
         if (w < 1) {
@@ -431,12 +459,13 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         hdg += 180 * f * f * (3 - 2 * f);
       }
       if (l.hideIf) {
-        // offshore end of a ship route: fade out on arrival, back in before leaving
-        const fade = 90;
-        alpha = 1 - Math.min(1, Math.min(t, l.T - t) / fade);
+        // offshore end of a ship route: fade out on arrival, back in before leaving (90 s)
+        const rest = l.T - t;
+        const q = (t < rest ? t : rest) / 90;
+        alpha = q < 1 ? 1 - q : 0;
       }
     }
-    if (b.kind === 'sail') {
+    if (b.sail) {
       // sailboats head home at dusk: fade out between night 0.35 and 0.55
       const a = (0.55 - env.night) * 5;
       alpha = a > 1 ? 1 : a < 0 ? 0 : a;
@@ -445,28 +474,35 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
     if (hdg < 0) hdg += 360;
     // sea state: heave, pitch and roll from a few incommensurate sines (+ heel for sailboats)
     const w = b.phase;
-    const amp = K.bob;
+    const amp = b.amp;
+    const sizeK = b.sizeK;
     out.y = amp * (Math.sin(T * 0.9 + w) * 0.6 + Math.sin(T * 1.7 + w * 2.3) * 0.4);
-    const sizeK = 40 / Math.max(b.hull.length, 10);
-    out.pitch = amp * 4 * sizeK * Math.sin(T * 0.8 + w * 1.7) + (b.kind === 'sail' ? 0 : Math.min(2, Math.abs(speed) * 0.08) * Math.sign(speed));
+    // bow-up trim with speed (≤ 2°, sign of the speed); sailboats heel instead
+    let trim = speed * 0.08;
+    trim = trim > 2 ? 2 : trim < -2 ? -2 : trim;
+    out.pitch = amp * 4 * sizeK * Math.sin(T * 0.8 + w * 1.7) + (b.sail ? 0 : trim);
     out.roll = amp * 6 * sizeK * Math.sin(T * 0.63 + w * 0.7);
     out.sail = 0;
-    if (b.kind === 'sail') {
+    if (b.sail) {
       // heel to leeward and trim the boom with the wind (settings.wind.fromDeg)
       const rel = (((env.windFromDeg - hdg) % 360) + 540) % 360 - 180; // wind relative to the bow, + = from starboard
-      const a = Math.abs(rel);
+      const a = rel < 0 ? -rel : rel;
+      const lee = rel > 0 ? -1 : 1;
       const power = a < 35 ? a / 35 : 1;
-      out.roll += (rel > 0 ? -1 : 1) * (6 + 12 * Math.sin(Math.min(a, 110) * D2R)) * power;
+      out.roll += lee * (6 + 12 * Math.sin((a < 110 ? a : 110) * D2R)) * power;
       // boom out to leeward: close-hauled 10°, broad reach 70°
-      out.sail = (rel > 0 ? -1 : 1) * Math.min(80, Math.max(8, (a - 25) * 0.62)) * D2R;
+      let boom = (a - 25) * 0.62;
+      boom = boom < 8 ? 8 : boom > 80 ? 80 : boom;
+      out.sail = lee * boom * D2R;
     }
+    const as = speed < 0 ? -speed : speed;
+    const wk = as / b.vRef;
     out.hdg = hdg;
     out.speed = speed;
     out.alpha = alpha;
     out.backing = backing;
-    out.moving = Math.abs(speed) > 0.3;
-    const vRef = b.kind === 'ship' ? 6 : b.kind === 'sail' ? 4 : 12;
-    out.wake = Math.min(1, Math.abs(speed) / vRef) * alpha;
+    out.moving = as > 0.3;
+    out.wake = (wk < 1 ? wk : 1) * alpha;
     return out;
   }
 

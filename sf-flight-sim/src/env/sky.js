@@ -275,6 +275,8 @@ export function createSky(ctx, shared) {
   stars.name = 'env-stars';
   stars.frustumCulled = false;
   stars.renderOrder = -999;
+  // at infinity: the cloud-aware transparent sort (clouds.js) always draws it behind the clouds
+  stars.userData.envSky = true;
   scene.add(stars);
 
   // ---------------------------------------------------------------- moon
@@ -355,6 +357,7 @@ export function createSky(ctx, shared) {
   moon.name = 'env-moon';
   moon.frustumCulled = false;
   moon.renderOrder = -998;
+  moon.userData.envSky = true; // (see stars)
   scene.add(moon);
 
   // ---------------------------------------------------------------- environment map (PMREM)

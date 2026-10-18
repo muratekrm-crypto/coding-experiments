@@ -751,6 +751,16 @@ describe('RoadSystem decks', async () => {
     expect(rs.deckHeight(0, x0 - 250, z0)).toBeCloseTo(10.55, 2); // at-grade road: terrain + lift
     expect(rs.profile(0)).toBeNull();
   });
+  it('isDrawnAt: tunnels, open-water cuts and landmark-covered stretches are not drawn', () => {
+    const rs = mk(false);
+    expect(rs.isDrawnAt(1, 1500)).toBe(true);
+    expect(rs.isDrawnAt(0, 250)).toBe(true);
+    // a landmark deck along the bridge between 1000 and 2000 m (structural road: covered at any height)
+    rs.setCoverage(buildLaneCoverage({ x: { lanes: [[{ x: x0 + 1000, y: 40, z: z0 }, { x: x0 + 2000, y: 40, z: z0 }]], lanesPerDirection: 3 } }));
+    expect(rs.isDrawnAt(1, 1500)).toBe(false);
+    expect(rs.isDrawnAt(1, 500)).toBe(true);
+    expect(rs.isDrawnAt(1, 2600)).toBe(true);
+  });
   it('elevated decks: level 2 ramps up from the at-grade neighbour', () => {
     const rs = mk(true);
     expect(rs.elevate).toBe(true);
@@ -802,5 +812,63 @@ describe('slender structures (smokestacks, bell towers)', async () => {
     const shader = { vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader, uniforms: {} };
     mat.onBeforeCompile(shader, null);
     expect(shader.fragmentShader).toContain('valid *= (1.0 - crown) * (1.0 - solid)');
+  });
+});
+
+describe('bridge structure under decks (fascia, soffit, piers)', async () => {
+  const { appendDeckStructure } = await import('./roadGeometry.js');
+  const triNormal = (p, a, b, c) => {
+    const ux = p[3 * b] - p[3 * a], uy = p[3 * b + 1] - p[3 * a + 1], uz = p[3 * b + 2] - p[3 * a + 2];
+    const vx = p[3 * c] - p[3 * a], vy = p[3 * c + 1] - p[3 * a + 1], vz = p[3 * c + 2] - p[3 * a + 2];
+    return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+  };
+  it('only where the deck is clear of the ground; piers at fixed arc-length stations; faces match their normals', () => {
+    // 300 m deck at 12 m over a dip: ground 11.5 m for x < 60 (no structure), then 0 (water)
+    const run = new Float32Array(3 * 31);
+    for (let i = 0; i <= 30; i++) run.set([i * 10, 12, 0], 3 * i);
+    run.s0 = 1000;
+    const ground = (x) => (x < 60 ? 11.5 : 0);
+    const buf = new RibbonBuffer(64);
+    const tris = appendDeckStructure(buf, run, 12, ROAD.MOTORWAY, ground, 0, 0);
+    expect(tris).toBeGreaterThan(0);
+    const r = buf.result();
+    // every vertex is flagged as deck structure; walls / soffits / piers face along their normal
+    for (let v = 0; v < r.vertices; v++) expect(r.info[4 * v + 2] & RF.DECK).toBeTruthy();
+    for (let t = 0; t < r.index.length; t += 3) {
+      const [a, b, c] = [r.index[t], r.index[t + 1], r.index[t + 2]];
+      const n = triNormal(r.position, a, b, c);
+      const dot = n[0] * r.normal[3 * a] + n[1] * r.normal[3 * a + 1] + n[2] * r.normal[3 * a + 2];
+      expect(dot).toBeGreaterThan(0);
+    }
+    // nothing over the high ground (clearance 0.5 m)
+    for (let v = 0; v < r.vertices; v++) expect(r.position[3 * v]).toBeGreaterThanOrEqual(50 - 1e-3);
+    // piers every PIER_SPACING m of polyline ARC LENGTH (run.s0 = 1000): stations over the water only
+    // (none at x = 54, where the ground is still 11.5 m), each from below the water line to the fascia
+    const piers = new Map();
+    for (let v = 0; v < r.vertices; v++) {
+      if (r.position[3 * v + 1] > -0.5) continue;
+      const k = Math.round((r.position[3 * v] + 1000) / BRIDGE.PIER_SPACING);
+      piers.set(k, (piers.get(k) ?? 0) + 1);
+    }
+    const expected = [];
+    for (let k = Math.ceil(1000 / BRIDGE.PIER_SPACING); k * BRIDGE.PIER_SPACING <= 1300; k++) if (k * BRIDGE.PIER_SPACING - 1000 > 60) expected.push(k);
+    expect([...piers.keys()].sort((a, b) => a - b)).toEqual(expected);
+    let lowest = Infinity;
+    for (let v = 0; v < r.vertices; v++) lowest = Math.min(lowest, r.position[3 * v + 1]);
+    expect(lowest).toBeCloseTo(-0.6, 3);
+  });
+  it('a deck lying on the ground gets no structure', () => {
+    const run = Float32Array.from([0, 3.5, 0, 50, 3.5, 0, 100, 3.5, 0]);
+    const buf = new RibbonBuffer(8);
+    expect(appendDeckStructure(buf, run, 10, ROAD.PRIMARY, () => 3, 0, 0)).toBe(0);
+    expect(buf.vertexCount).toBe(0);
+  });
+  it('the road shader paints the structure as concrete with explicit normals', async () => {
+    const THREE = await import('three');
+    const { createRoadMaterial } = await import('./roadMaterial.js');
+    const shader = { vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader, uniforms: {} };
+    createRoadMaterial().onBeforeCompile(shader, null);
+    expect(shader.vertexShader).toContain('vec3 objectNormal = aNrm;');
+    expect(shader.fragmentShader).toContain('if (rDeck > 0.5)');
   });
 });

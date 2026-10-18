@@ -452,11 +452,15 @@ export function createClouds(ctx, shared) {
   // layer an object is on — behind (0: farther than NEAR_M and across the layer's mid-plane from the
   // camera), the clouds (1), in front (2: everything else). Below the layer (most of the time) nearly
   // everything is "in front", so other systems' relative order is unchanged.
+  // Objects drawn "at infinity" (env's stars and moon: placed at cameraPosition + dir * R in their
+  // vertex shaders, so their matrixWorld sits at the origin) carry `userData.envSky = true` and are
+  // ALWAYS behind the clouds, from below, inside and above the layer.
   const NEAR_M = 600;
   const MID = (CLOUD_BASE + CLOUD_TOP) / 2;
   const sideOf = (item) => {
     const o = item.object;
     if (o === mesh) return 1;
+    if (o.userData?.envSky === true) return 0;
     const e = o.matrixWorld.elements;
     const dx = e[12] - cam.x;
     const dy = e[13] - cam.y;

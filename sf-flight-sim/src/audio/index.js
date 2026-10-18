@@ -396,7 +396,16 @@ class AudioSystem {
     this._camQi.copy(this._camQ).invert();
     this._tmp.copy(rel).applyQuaternion(this._camQi);
     v.pan = clamp(this._tmp.x / d, -1, 1);
-    v.front = clamp(-(fwd.x * rel.x + fwd.y * rel.y + fwd.z * rel.z) / d, -1, 1);
+    // directivity (tones forward, roar aft) belongs to the EMISSION: what is heard now left the
+    // aircraft one travel time ago (the delay lines), from about where it was then — judge the
+    // radiation angle from there, so a fly-by turns from whine to roar as it is heard passing
+    const vel = this.ctx.aircraft?.state?.velocity;
+    const tr = cockpit || this.replayActive || !vel ? 0 : travelDelay(d);
+    const rx = rel.x - (vel?.x ?? 0) * tr;
+    const ry = rel.y - (vel?.y ?? 0) * tr;
+    const rz = rel.z - (vel?.z ?? 0) * tr;
+    const rd = Math.max(0.01, Math.hypot(rx, ry, rz));
+    v.front = clamp(-(fwd.x * rx + fwd.y * ry + fwd.z * rz) / rd, -1, 1);
     const speed = this.ctx.aircraft?.state?.velocity?.length?.() ?? 0;
     const jumpDist = this._tmp.copy(rel).sub(this.prevRel).length();
     if (mode !== this.lastMode || jumpDist > 30 + 2.5 * speed * Math.max(dt, 1 / 60)) v.jump = true;
@@ -511,6 +520,7 @@ class AudioSystem {
         targets[i].active = false;
       }
       this.trafficPrev.clear();
+      this.trafficTimer = 0; // traffic back on: pick the nearest at once
       this.engine.updateTraffic(targets, dt, cut);
       return;
     }

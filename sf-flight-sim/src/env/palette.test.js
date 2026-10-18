@@ -102,6 +102,93 @@ describe('palette', () => {
     }
   });
 
+  describe('sunset / dawn: the blanket stays luminous and is never brown', () => {
+    // three.js ACESFilmicToneMapping + sRGB output, as the fog top reaches the screen
+    const display = (c, exposure) => {
+      const inM = [[0.59719, 0.35458, 0.04823], [0.076, 0.90834, 0.01566], [0.0284, 0.13383, 0.83777]];
+      const outM = [[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]];
+      const mul = (M, x) => M.map((r) => r[0] * x[0] + r[1] * x[1] + r[2] * x[2]);
+      let v = mul(inM, c.map((x) => (x * exposure) / 0.6));
+      v = v.map((x) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081));
+      return mul(outM, v).map((x) => {
+        const s = Math.min(1, Math.max(0, x));
+        return s <= 0.0031308 ? 12.92 * s : 1.055 * Math.pow(s, 1 / 2.4) - 0.055;
+      });
+    };
+    const hsv = (c) => {
+      const mx = Math.max(...c);
+      const mn = Math.min(...c);
+      let h = 0;
+      if (mx - mn > 1e-9) {
+        if (mx === c[0]) h = (60 * ((c[1] - c[2]) / (mx - mn)) + 360) % 360;
+        else if (mx === c[1]) h = 60 * ((c[2] - c[0]) / (mx - mn)) + 120;
+        else h = 60 * ((c[0] - c[1]) / (mx - mn)) + 240;
+      }
+      return { h, s: (mx - mn) / Math.max(mx, 1e-9), v: mx };
+    };
+    // the QA rule: a warm hue at a low value with some saturation reads as brown
+    const isBrown = (d) => {
+      const q = hsv(d);
+      return q.h >= 15 && q.h <= 40 && q.v < 0.5 && q.s > 0.12;
+    };
+    // fogShader.js: the top forward-scatters the low sky toward a grazing viewer (peach-clamped,
+    // desaturated by topSkySat); evaluated toward the sun, across and away from it
+    const withSky = (p, azOffset) => {
+      const I = ATMOSPHERE.sunIrradiance;
+      const az = Math.atan2(p.sunDir.x, -p.sunDir.z) + azOffset;
+      const el = Math.atan(0.05);
+      const dir = { x: Math.sin(az) * Math.cos(el), y: Math.sin(el), z: -Math.cos(az) * Math.cos(el) };
+      const sky = p.sunElevation > -12 ? skyRadiance(dir, p.sunDir, 60, [I, I, I]).slice() : [0, 0, 0];
+      const f = sky.map((v) => v * p.fog.topSky * 0.62); // graze at a ~17 deg look-down
+      if (f[0] > f[2]) f[1] = Math.max(f[1], f[2] + 0.5 * (f[0] - f[2]));
+      const L = lum(f);
+      return p.fog.colTop.map((v, i) => v + L + (f[i] - L) * p.fog.topSkySat);
+    };
+    const SUNSET = [18.75, 18.8, 18.85, 18.9, 18.95, 19.0, 19.05, 19.1, 19.2];
+    const DAWN = [6.85, 6.9, 6.95, 7.0, 7.05, 7.1, 7.15, 7.2];
+
+    it('top luminance stays near the horizon radiance from 2 deg above to 3 deg below the horizon', () => {
+      for (const h of [...SUNSET, ...DAWN]) {
+        const p = computePalette(h, { altitude: 60 });
+        if (p.sunElevation > 2 || p.sunElevation < -3) continue;
+        expect(lum(p.fog.colTop), `t=${h} el=${p.sunElevation.toFixed(2)}`).toBeGreaterThan(lum(p.horizon) * 1.1);
+      }
+    });
+
+    it('no brown on screen: base top, shaded faces, and the top with the forward-scattered sky in every direction', () => {
+      for (const h of [...SUNSET, ...DAWN, 18.3, 18.5, 18.7, 19.3, 19.5, 6.5, 6.7, 7.5]) {
+        const p = computePalette(h, { altitude: 60 });
+        const cols = { top: p.fog.colTop, shade: p.fog.colShade, sun: withSky(p, 0), side: withSky(p, Math.PI / 2), away: withSky(p, Math.PI) };
+        for (const [k, c] of Object.entries(cols)) {
+          const d = display(c, p.exposure);
+          const q = hsv(d);
+          expect(isBrown(d), `t=${h} ${k}: rgb ${d.map((x) => Math.round(x * 255))} h${q.h.toFixed(0)} s${q.s.toFixed(2)} v${q.v.toFixed(2)}`).toBe(false);
+        }
+      }
+    });
+
+    it('cools after sunset: lavender -> blue-hour grey, never peach in the dark', () => {
+      for (const h of [19.0, 19.05, 19.1, 19.2, 19.3, 6.9, 7.0]) {
+        const p = computePalette(h, { altitude: 60 });
+        const top = p.fog.colTop;
+        expect(top[2], `t=${h}`).toBeGreaterThanOrEqual(top[0] * 0.99); // not warm
+        expect(sat(top), `t=${h}`).toBeLessThan(0.16);
+      }
+    });
+
+    it('the on-screen brightness of the tops never crashes (<= 1.5x darker per 3 minutes)', () => {
+      for (const [a, b] of [[17.5, 20.5], [5.5, 8]]) {
+        let prev = null;
+        for (let h = a; h <= b + 1e-9; h += 0.05) {
+          const p = computePalette(h, { altitude: 60 });
+          const y = lum(p.fog.colTop) * p.exposure;
+          if (prev !== null) expect(prev / y, `t=${h.toFixed(2)}`).toBeLessThan(1.5);
+          prev = y;
+        }
+      }
+    });
+  });
+
   it('low sun: the fog top forward-scatters the low sky (golden hour -> sunset only)', () => {
     for (const h of [9, 13, 16.5, 21, 23, 3]) expect(computePalette(h).fog.topSky, `t=${h}`).toBe(0);
     for (const h of [18.5, 18.7, 18.85]) {

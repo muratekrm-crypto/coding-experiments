@@ -106,6 +106,7 @@ export function createTerrainUniforms(o) {
     uNight: { value: 0 },
     uSunBaked: { value: SUN_BAKED.clone() },
     uDetail: { value: 1 },
+    uUrban: { value: 1 },
     uDebug: { value: 0 },
   };
   o.grids.forEach((g, k) => {

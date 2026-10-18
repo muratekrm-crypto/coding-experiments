@@ -5,7 +5,7 @@
 import { AudioSystem } from '../src/audio/index.js';
 import { renderOffline, mono } from '../src/audio/offline.js';
 import {
-  rms, peak, countNonFinite, toDb, powerSpectrum, bandPower, toneProminence, harmonicity, spectralCentroid, stft, localClickScore, hfSpikeDb, maxDropDb,
+  rms, peak, countNonFinite, toDb, powerSpectrum, bandPower, toneProminence, harmonicity, spectralCentroid, stft, localClickScore, hfSpikeDb, maxDropDb, maxRiseDb,
 } from '../src/audio/analysis.js';
 import { pistonFiringHz, fanBladePassHz, fanShaftHz, JET_PROFILES, travelDelay } from '../src/audio/curves.js';
 import { SCRIPTS, createRun, createAudioTestContext, loadConfigs, loadRunways } from './audio.scripts.js';
@@ -59,7 +59,10 @@ export async function renderScript(script, { configs, runways, fps = 60 } = {}) 
       sys.update(ctx.paused ? 0 : dt);
       const st = ctx.aircraft.state;
       const v = sys.view;
-      log.push({ t, rpm: st.engineRpm, thrust: st.thrust, ab: st.afterburner, gs: st.groundSpeed, agl: st.altitudeAGL, onGround: st.onGround, crashed: st.crashed, paused: ctx.paused, delay: sys.engine?.delayTarget ?? (v.interior > 0.5 ? 0 : travelDelay(v.distance)), events: sys.engine?.counters.events ?? 0 });
+      const entry = { t, rpm: st.engineRpm, thrust: st.thrust, ab: st.afterburner, gs: st.groundSpeed, agl: st.altitudeAGL, onGround: st.onGround, crashed: st.crashed, paused: ctx.paused, delay: sys.engine?.delayTarget ?? (v.interior > 0.5 ? 0 : travelDelay(v.distance)), events: sys.engine?.counters.events ?? 0 };
+      // a script may log more (e.g. a fly-by voice's doppler next to the exact value)
+      if (script.log) Object.assign(entry, script.log(run, sys));
+      log.push(entry);
     },
   });
   const stats = sys.stats();
@@ -174,12 +177,18 @@ export function analyzer(r) {
       const c = localClickScore(x, s(t0), s(t1));
       return add(`${name}: LPC click score`, c.score <= max, c.score, `≤ ${max} (worst at ${(c.at / SR).toFixed(2)} s)`);
     },
-    /** transition (cut, pause, resume): no >10 kHz burst above the steady state around it */
-    noClick(name, t0, t1, refs, maxDb = 3, maxDrop = 15) {
+    /**
+     * transition (cut, pause, resume): no >10 kHz burst above the steady state around it, no hard
+     * cut (steepest drop) and no hard onset (steepest rise to near the steady level — e.g. sound
+     * switched back on at full level after a pause)
+     */
+    noClick(name, t0, t1, refs, maxDb = 3, maxDrop = 15, maxRise = 18) {
       const v = hfSpikeDb(x, SR, t0, t1, refs);
       add(`${name}: >10 kHz burst vs steady (dB)`, v <= maxDb, v, `≤ ${maxDb}`);
       const d = maxDropDb(x, SR, t0, t1, refs);
-      return add(`${name}: steepest level drop per 4 ms (dB)`, d <= maxDrop, d, `≤ ${maxDrop} (no hard cut)`);
+      add(`${name}: steepest level drop per 4 ms (dB)`, d <= maxDrop, d, `≤ ${maxDrop} (no hard cut)`);
+      const u = maxRiseDb(x, SR, t0, t1, refs);
+      return add(`${name}: steepest level rise per 4 ms (dB)`, u <= maxRise, u, `≤ ${maxRise} (no step onset)`);
     },
     expect(name, pass, value, expect) {
       return add(name, pass, value, expect);
@@ -374,7 +383,7 @@ export const EXPECT = {
     A.expect('replay reproduces the same throttle change (dB)', rep > 6 && Math.abs(rep - live) < 4, rep, `> 6 and ≈ ${live.toFixed(1)}`);
     A.level('replay audible while the sim is paused', 13, 16, -30, -6);
   },
-  'pause-cuts'(A, r) {
+  'pause-cuts'(A, r, P) {
     A.silent('paused', 2.7, 3.95, -70);
     A.clicks('pause fade-out', 1.8, 2.7, 10);
     A.expect('pause fade-out: steepest drop per 4 ms (dB)', maxDropDb(r.x, SR, 1.95, 2.6, [[1, 1.9]]) <= 15, maxDropDb(r.x, SR, 1.95, 2.6, [[1, 1.9]]), '≤ 15');
@@ -384,12 +393,60 @@ export const EXPECT = {
     A.noClick('cut cockpit→flyby', 7.95, 8.4, [[6.5, 7.9], [8.5, 9.5]]);
     A.noClick('cut flyby→chase', 9.95, 10.4, [[8.5, 9.9], [10.5, 11.5]]);
     A.expect('cockpit darker than chase (centroid)', A.centroid(6.3, 7.8) < A.centroid(4.6, 5.8), Math.round(A.centroid(6.3, 7.8)) + ' vs ' + Math.round(A.centroid(4.6, 5.8)), 'cockpit < chase');
-    // cockpit → flyby (≈ 400 m: the delay line jumps to ~1.2 s): what plays out of the delay line
-    // right after the cut was emitted while the camera was inside, but the hull muffling is a
-    // listener effect (after the delay line) — it must not replay muffled
-    const stale = A.centroid(8.1, 8.9);
-    const fresh = A.centroid(9.3, 9.9);
-    A.expect('cut to a distant view: no muffled cockpit replay (centroid stale/fresh)', stale > 0.7 * fresh, (stale / fresh).toFixed(2), '> 0.7');
+    // cockpit → flyby (≈ 400 m: the delay line jumps to ~1.2 s): what plays out of the delay lines
+    // for the next second was emitted while the camera was inside — but every cockpit effect (hull
+    // muffling, cabin balance, tone/roar weights, cabin-only rumble) is a listener effect after the
+    // delay lines, so it must be exactly what the twin flight (chase camera instead of the cockpit
+    // from 6 to 8 s) plays there. (A stale/fresh comparison inside one render can't tell: the two
+    // engines' fan tones beat ~0.6 Hz apart, so the tone band breathes by several dB anyway.)
+    if (P) {
+      const tones = (X) => X.bandDb(8.1, 8.9, 1000, 3000) - X.bandDb(8.1, 8.9, 100, 600);
+      A.expect('cut to a distant view: no cockpit mix out of the delay line (level vs twin, dB)', Math.abs(A.levelDb(8.1, 8.9) - P.levelDb(8.1, 8.9)) < 0.5, A.levelDb(8.1, 8.9) - P.levelDb(8.1, 8.9), '|x| < 0.5');
+      A.expect('… same tone/roar balance as the twin (dB)', Math.abs(tones(A) - tones(P)) < 0.5, tones(A) - tones(P), '|x| < 0.5');
+      A.expect('… same timbre as the twin (centroid ratio)', Math.abs(A.centroid(8.1, 8.9) / P.centroid(8.1, 8.9) - 1) < 0.02, (A.centroid(8.1, 8.9) / P.centroid(8.1, 8.9)).toFixed(3), '1 ± 0.02');
+    }
+  },
+  'resume-far'(A, r) {
+    A.silent('paused', 2.75, 7.95, -70);
+    // the voices slept 4.5 s into the pause: what the delay lines hold from then is silence — after
+    // the resume the sound needs its ~1.2 s travel time from 400 m, then fades in (never a step)
+    const arrive = 8 + A.at(8.5).delay;
+    A.expect('the restarted sound arrives after its travel time (s)', arrive > 9 && arrive < 9.4, arrive, '9..9.4');
+    A.noClick('resume', 7.95, 10.2, [[10.6, 12.6]]);
+    A.level('audible again', 10.6, 12.6, -40, -10);
+    A.clicks('after the onset', 9.3, 10.4, 10);
+    void r;
+  },
+  'resume-short-far'(A) {
+    A.silent('paused', 2.9, 3.65, -70);
+    // a pause shorter than the delay lines: the muted voices kept feeding them, so after the resume
+    // the sound simply goes on (as if time had stood still) — no hole while the travel time passes
+    const before = A.levelDb(1.2, 2.4);
+    let worst = 0;
+    for (let t = 3.9; t < 6.4; t += 0.1) worst = Math.min(worst, A.levelDb(t, t + 0.1) - before);
+    A.expect('no hole after the resume (quietest 0.1 s vs before the pause, dB)', worst > -6, worst, '> −6');
+    A.noClick('resume', 3.65, 4.3, [[4.5, 6]]);
+    A.clicks('after the resume', 3.9, 6, 10);
+  },
+  'traffic-cut'(A, r) {
+    // camera cuts at 3 s (chase → tower), 6 s (tower → chase), 9 s (chase → tower): the fly-by
+    // voice's doppler must be right ≤ 0.1 s after each cut (it was pegged at its limit for ~2 s)
+    let worst = 0;
+    for (const tc of [3, 6, 9]) {
+      const after = r.log.filter((e) => e.t >= tc + 0.1 && e.t <= tc + 2.5 && e.dop != null);
+      const err = Math.max(...after.map((e) => Math.abs(e.dop / e.truth - 1)));
+      worst = Math.max(worst, err);
+      A.expect(`cut at ${tc} s: doppler within 3 % of the exact value from +0.1 s (worst error)`, after.length > 100 && err <= 0.03, err, '≤ 0.03');
+      // and heard: the whine (1340 Hz × doppler at approach power) sits at the shifted pitch
+      const mid = A.at(tc + 0.8);
+      const want = 1340 * mid.truth;
+      const got = A.peakHz(tc + 0.3, tc + 1.3, 1100, 2100);
+      A.expect(`cut at ${tc} s: whine heard at ${Math.round(want)} Hz (measured Hz)`, Math.abs(got / want - 1) <= 0.03, got, `${Math.round(want * 0.97)}..${Math.round(want * 1.03)}`);
+      A.noClick(`cut at ${tc} s`, tc - 0.05, tc + 0.45, [[tc - 1.2, tc - 0.1], [tc + 0.6, tc + 1.6]]);
+    }
+    const views = [r.log.find((e) => e.t > 2 && e.t < 2.9), r.log.find((e) => e.t > 4 && e.t < 5)];
+    A.expect('the two views really differ (doppler chase vs tower)', views[0].truth > 1.15 && views[1].truth < 0.9, `${views[0].truth.toFixed(3)} / ${views[1].truth.toFixed(3)}`, '> 1.15 / < 0.9');
+    void worst;
   },
 };
 

@@ -20,6 +20,7 @@ import {
   samplerPlan,
 } from './shaders.js';
 import { ATLAS_GUTTER, atlasLayout, buildHeightAtlas, composeLayers, halfFloor, halfToFloat } from './atlas.js';
+import { jobUrbanTexture } from './urban.js';
 import { loadTerrainData, polygonSignedDistance, bakeFlattenZones } from './heightfield.js';
 import { buildBoundsPyramids, nodeBounds, computeShadingMap } from './prep.js';
 import { createLodSelector, morphVertex, LOD_DEFAULTS } from './cdlod.js';
@@ -236,15 +237,44 @@ describe('detail texture + shader generation', () => {
     expect(NODE_TEX_W % 2).toBe(0);
   });
 
-  it('detail, canopy and grass are the layers of one array texture (one texture unit)', () => {
+  it('urban texture: mean-centred brightness, flat on average, no seams', () => {
+    const u = jobUrbanTexture(256);
+    const S = u.size;
+    let r = 0;
+    let sx = 0;
+    let sz = 0;
+    for (let i = 0; i < S * S; i++) {
+      r += u.data[i * 4];
+      sx += u.data[i * 4 + 2];
+      sz += u.data[i * 4 + 3];
+    }
+    const mean = r / (S * S);
+    expect(Math.abs(mean / 255 - 0.5)).toBeLessThan(0.02); // mean-preserving modulation
+    expect(Math.abs(sx / (S * S) / 255 - 0.5)).toBeLessThan(0.01); // roofs / crowns slope both ways
+    expect(Math.abs(sz / (S * S) / 255 - 0.5)).toBeLessThan(0.01);
+    // no unpainted seams (a dark row or column would tile into lines across every town)
+    for (let k = 0; k < S; k++) {
+      let row = 0;
+      let col = 0;
+      for (let j = 0; j < S; j++) {
+        row += u.data[(k * S + j) * 4];
+        col += u.data[(j * S + k) * 4];
+      }
+      expect(row / S).toBeGreaterThan(mean * 0.8);
+      expect(col / S).toBeGreaterThan(mean * 0.8);
+    }
+  });
+
+  it('detail, canopy, grass and urban are the layers of one array texture (one texture unit)', () => {
     const d = jobDetailTextures(64);
     const n = 64 * 64 * 4;
-    expect(d.depth).toBe(3);
-    expect(d.data.length).toBe(3 * n);
+    expect(d.depth).toBe(4);
+    expect(d.data.length).toBe(4 * n);
     const layer = (k) => Buffer.from(d.data.subarray(k * n, (k + 1) * n));
     expect(layer(DETAIL_LAYERS.detail).equals(Buffer.from(jobDetailTexture(64)))).toBe(true);
     expect(layer(DETAIL_LAYERS.canopy).equals(Buffer.from(jobCanopyTexture(64).data))).toBe(true);
     expect(layer(DETAIL_LAYERS.grass).equals(Buffer.from(jobGrassTexture(64).data))).toBe(true);
+    expect(layer(DETAIL_LAYERS.urban).equals(Buffer.from(jobUrbanTexture(64).data))).toBe(true);
     expect(d.canopyShadowMean.length).toBe(CANOPY_SHADOW_ELEVATIONS.length);
   });
 });

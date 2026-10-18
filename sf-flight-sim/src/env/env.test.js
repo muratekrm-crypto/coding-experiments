@@ -279,6 +279,34 @@ describe('cloud-aware transparent sort', async () => {
     clouds.dispose();
   });
 
+  it('the stars and the moon (at infinity, matrixWorld at the origin) are ALWAYS behind the clouds', async () => {
+    const { createSky } = await import('./sky.js');
+    for (const camY of [40, 300, 1849, 1851, 2600, 9000]) {
+      const { clouds, item, cloudItem } = setup(camY);
+      cloudItem.object.name = 'clouds';
+      // the real sky objects: their vertex shaders place them at cameraPosition + dir * R
+      const sky = createSky({ renderer: {}, scene: new THREE.Scene() }, { fogUniforms: {}, noiseTexture: tex });
+      const asItem = (o, z) => {
+        o.updateMatrixWorld();
+        return { object: o, groupOrder: 0, renderOrder: o.renderOrder, z, id: 1000 + o.id };
+      };
+      const items = [
+        cloudItem,
+        item('canopy', [5, camY, 20], 2),
+        item('cityLights', [0, 0, 0], 4),
+        asItem(sky.moon, 0.2), // (the depth key would put them in front: they must not be)
+        asItem(sky.stars, 0.1),
+      ];
+      const names = order(items, clouds.transparentSort);
+      expect(names.indexOf('env-stars'), `camY=${camY}`).toBeLessThan(names.indexOf('clouds'));
+      expect(names.indexOf('env-moon'), `camY=${camY}`).toBeLessThan(names.indexOf('clouds'));
+      expect(names.slice(0, 2), `camY=${camY}`).toEqual(['env-stars', 'env-moon']);
+      expect(names.indexOf('canopy')).toBeGreaterThan(names.indexOf('clouds'));
+      sky.dispose();
+      clouds.dispose();
+    }
+  });
+
   it('no visible clouds: exactly three.js default order (renderOrder, then far-to-near)', () => {
     const { clouds, item } = setup(300);
     clouds.setCoverage(0, true);

@@ -13,6 +13,12 @@
 //             in (never pops in) and is inaudible when it stops (no hard cut / click)
 //   perf    — audio update cost per frame: first frames after the unlocking click, steady state
 //             (take-off roll) and the first switch to each aircraft
+//   cut     — C172 at the 28R threshold under the real SFO traffic, camera cut tower ↔ chase ↔ fly-by
+//             with AI fly-by voices active: each voice's doppler (target and the actual whine
+//             frequency) must match the exact value from the aircraft's and the camera's velocity
+//             within 0.1 s of the cut (it used to be pegged at its limit for ~2 s)
+//   resume  — 737 chase (≈ 58 m): a long pause (voices asleep) and a short one; the real output is
+//             recorded (AudioWorklet tap): no step onset after the resume, no hole after a short pause
 // Exit code 1 when a probe fails.
 import { chromium } from 'playwright';
 
@@ -24,7 +30,7 @@ const opt = (name, def) => {
 const port = opt('port', '5109');
 const valued = ['--port', '--seconds'];
 const wanted = argv.filter((a, i) => !a.startsWith('--') && !valued.includes(argv[i - 1]));
-const probes = wanted.length ? wanted : ['crash', 'bridge', 'traffic', 'perf'];
+const probes = wanted.length ? wanted : ['crash', 'bridge', 'traffic', 'perf', 'cut', 'resume'];
 
 const browser = await chromium.launch({
   executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
@@ -300,12 +306,218 @@ async function probePerf() {
   await page.close();
 }
 
+/** Real-time-paced simulation helpers in the page (the audio clock runs in real time). */
+async function installPacing(page) {
+  await page.evaluate(() => {
+    const s = window.__sim;
+    window.__wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    window.__run = async (seconds, each = null) => {
+      const t0 = performance.now();
+      let n = 0;
+      while (performance.now() - t0 < seconds * 1000) {
+        await s.debug.advance(1 / 60);
+        each?.(n);
+        n++;
+        const ahead = n * (1000 / 60) - (performance.now() - t0);
+        if (ahead > 1) await window.__wait(ahead);
+      }
+      return n;
+    };
+  });
+}
+
+/** Records the engine's final output (after the safety clipper) with an AudioWorklet tap. */
+async function installRecorder(page) {
+  await page.evaluate(async () => {
+    const sys = window.__sim.audio.debug;
+    const ac = sys.ac;
+    const code = `registerProcessor('probe-rec', class extends AudioWorkletProcessor {
+      constructor() { super(); this.on = false; this.buf = new Float32Array(16384); this.n = 0; this.t0 = 0;
+        this.port.onmessage = (e) => { this.on = !!e.data; if (!this.on) this.flush(); }; }
+      flush() { if (this.n) this.port.postMessage({ t: this.t0, d: this.buf.slice(0, this.n) }); this.n = 0; }
+      process(inputs) {
+        if (!this.on) return true;
+        const L = inputs[0]?.[0]; const R = inputs[0]?.[1] ?? L;
+        if (this.n === 0) this.t0 = currentTime;
+        for (let i = 0; i < 128; i++) this.buf[this.n++] = L ? 0.5 * (L[i] + R[i]) : 0;
+        if (this.n + 128 > this.buf.length) this.flush();
+        return true;
+      }
+    });`;
+    await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+    const node = new AudioWorkletNode(ac, 'probe-rec', { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'explicit' });
+    const sink = ac.createGain();
+    sink.gain.value = 0;
+    sys.engine.clipper.connect(node);
+    node.connect(sink).connect(ac.destination);
+    const chunks = [];
+    node.port.onmessage = (e) => chunks.push(e.data);
+    window.__rec = {
+      start: () => node.port.postMessage(true),
+      stop: () => node.port.postMessage(false),
+      /** the recording as one Float32Array starting at audio time t0 (gaps stay zero) */
+      async take() {
+        await window.__wait(400);
+        const sr = ac.sampleRate;
+        if (!chunks.length) return null;
+        const t0 = chunks[0].t;
+        const end = chunks.at(-1).t + chunks.at(-1).d.length / sr;
+        const x = new Float32Array(Math.round((end - t0) * sr));
+        for (const c of chunks) x.set(c.d.subarray(0, Math.max(0, x.length - Math.round((c.t - t0) * sr))), Math.round((c.t - t0) * sr));
+        chunks.length = 0;
+        return { x, t0, sr };
+      },
+    };
+  });
+}
+
+// --- cut: AI fly-by doppler across camera cuts -------------------------------------------------
+async function probeCut() {
+  console.log('\nPROBE cut — real SFO traffic, camera cuts with AI fly-by voices active');
+  const { page, errors } = await openApp('spawn=sfo-28r&aircraft=c172');
+  await installPacing(page);
+  const r = await page.evaluate(async () => {
+    const s = window.__sim;
+    const sys = s.audio.debug;
+    const C = 343;
+    s.input.setAxisOverride('throttle', 0);
+    // exact doppler of the AI aircraft a voice follows: its published velocity and the camera's
+    // (finite difference of the camera position, skipped right at a cut)
+    const prevCam = s.camera.position.clone();
+    let camV = { x: 0, y: 0, z: 0 };
+    let frames = [];
+    let cutAt = -1;
+    const sample = (n) => {
+      const c = s.camera.position;
+      const dt = s.time.dt || 1 / 60;
+      const jump = c.distanceTo(prevCam) > 900 * dt;
+      if (!jump) camV = { x: (c.x - prevCam.x) / dt, y: (c.y - prevCam.y) / dt, z: (c.z - prevCam.z) / dt };
+      prevCam.copy(c);
+      const list = s.ambient?.aircraft ?? [];
+      for (let i = 0; i < sys.trafficSlots.length; i++) {
+        const key = sys.trafficSlots[i];
+        const t = sys.trafficTargets[i];
+        if (key === null || !t.active) continue;
+        const a = list.find((e) => (e.callsign || e.id) === key);
+        if (!a || !Number.isFinite(a.speed)) continue;
+        const dx = a.x - c.x;
+        const dy = a.y - c.y;
+        const dz = a.z - c.z;
+        const d = Math.hypot(dx, dy, dz);
+        const vs = Number.isFinite(a.vs) ? a.vs : 0;
+        const h = Math.sqrt(Math.max(0, a.speed * a.speed - vs * vs));
+        const hr = (a.heading * Math.PI) / 180;
+        const away = (Math.sin(hr) * h * dx + vs * dy - Math.cos(hr) * h * dz) / d;
+        const toward = (camV.x * dx + camV.y * dy + camV.z * dz) / d;
+        const truth = (C + toward) / (C + away);
+        const v = sys.engine.traffic[i];
+        // the whine's actual frequency (an AudioParam) against what this doppler should give
+        const p = Math.min(1, Math.max(0.2, t.power));
+        const whine = v.awake && t.kind === 'jet' ? v.whine.frequency.value / ((900 + 1100 * p) * truth) : null;
+        frames.push({ f: n, since: cutAt < 0 ? null : (n - cutAt) / 60, i, cs: key, d: Math.round(d), dop: t.doppler, truth, whine });
+      }
+    };
+    // wait (real-time paced) for a jet fly-by voice within reach
+    let waited = 0;
+    while (waited < 240) {
+      await window.__run(1, sample);
+      waited++;
+      if (sys.trafficTargets.some((t) => t.active && t.kind === 'jet' && t.distance < 3000)) break;
+    }
+    const results = [];
+    for (const mode of ['tower', 'chase', 'flyby', 'chase', 'tower', 'chase']) {
+      frames = [];
+      let n0 = 0;
+      cutAt = 0;
+      s.bus.emit('camera:set', { mode });
+      await window.__run(2.2, (n) => {
+        n0 = n;
+        sample(n);
+      });
+      const after = frames.filter((e) => e.since !== null && e.since >= 0.1);
+      const err = after.length ? Math.max(...after.map((e) => Math.abs(e.dop / e.truth - 1))) : null;
+      const late = frames.filter((e) => e.since !== null && e.since >= 0.25 && e.whine !== null);
+      const wErr = late.length ? Math.max(...late.map((e) => Math.abs(e.whine - 1))) : null;
+      results.push({ mode, frames: n0 + 1, voices: [...new Set(frames.map((e) => e.cs))].join(','), samples: after.length, worstDopErr: err === null ? null : +err.toFixed(4), worstWhineErr: wErr === null ? null : +wErr.toFixed(4), dop: after.length ? +after.at(-1).dop.toFixed(3) : null, d: after.at(-1)?.d });
+    }
+    return { waited, results };
+  });
+  console.log(`    waited ${r.waited} s for a jet within 3 km`);
+  for (const x of r.results) console.log('     ', JSON.stringify(x));
+  const measured = r.results.filter((x) => x.samples > 0);
+  check('fly-by voices active across the cuts (precondition)', measured.length >= 4, `${measured.length}/${r.results.length} cuts with an active voice`);
+  check('doppler within 3 % of the exact value from 0.1 s after every cut', measured.every((x) => x.worstDopErr <= 0.03), measured.map((x) => x.worstDopErr));
+  const w = measured.filter((x) => x.worstWhineErr !== null);
+  check('the whine frequency (AudioParam) follows within 3 % from 0.25 s after the cut', w.length > 0 && w.every((x) => x.worstWhineErr <= 0.03), w.map((x) => x.worstWhineErr));
+  check('no console errors', errors.length === 0, errors.slice(0, 3));
+  await page.close();
+}
+
+// --- resume: no step onset, no hole --------------------------------------------------------------
+async function probeResume() {
+  console.log('\nPROBE resume — 737 chase: long pause (voices asleep) and short pause, recorded output');
+  const { page, errors } = await openApp('spawn=sfo-28r&aircraft=b737');
+  await installPacing(page);
+  await installRecorder(page);
+  const r = await page.evaluate(async () => {
+    const s = window.__sim;
+    const sys = s.audio.debug;
+    const A = await import('/src/audio/analysis.js');
+    s.input.setAxisOverride('throttle', 0.55);
+    s.input.setAxisOverride('brake', 1);
+    await window.__run(4);
+    const view = { distance: sys.view.distance, delay: sys.engine.delayTarget };
+    const out = [];
+    for (const [label, pauseS] of [['long pause', 5.5], ['short pause', 1.5]]) {
+      window.__rec.start();
+      await window.__run(1.5);
+      const tPause = sys.ac.currentTime;
+      s.bus.emit('sim:pause');
+      const before = await window.__run(pauseS);
+      const awakePaused = sys.engine.voices().filter((v) => v.awake).map((v) => v.name).join(',');
+      const tResume = sys.ac.currentTime;
+      s.bus.emit('sim:resume');
+      await window.__run(3);
+      window.__rec.stop();
+      const rec = await window.__rec.take();
+      if (!rec) {
+        out.push({ label, error: 'no recording' });
+        continue;
+      }
+      const { x, t0, sr } = rec;
+      const at = (t) => t - t0; // audio time → recording time
+      const lvl = (a, b) => A.toDb(A.rms(x, Math.max(0, Math.round(a * sr)), Math.min(x.length, Math.round(b * sr))));
+      const steady = [[at(tResume) + 1.8, at(tResume) + 2.9]];
+      const rise = A.maxRiseDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
+      const drop = A.maxDropDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
+      const hf = A.hfSpikeDb(x, sr, at(tResume) - 0.05, at(tResume) + 1.6, steady);
+      let quietest = 0;
+      const ref = lvl(at(tPause) - 1.2, at(tPause) - 0.1);
+      for (let t = at(tResume) + 0.25; t < at(tResume) + 1.6; t += 0.1) quietest = Math.min(quietest, lvl(t, t + 0.1) - ref);
+      out.push({ label, pause: pauseS, frames: before, awakeWhilePaused: awakePaused || '—', ref: +ref.toFixed(1), steady: +lvl(...steady[0]).toFixed(1), riseDb: +rise.toFixed(1), dropDb: +drop.toFixed(1), hfDb: +hf.toFixed(1), quietestAfter: +quietest.toFixed(1), seconds: +(x.length / sr).toFixed(1) });
+    }
+    return { view, out };
+  });
+  console.log('    view:', JSON.stringify(r.view));
+  for (const x of r.out) console.log('     ', JSON.stringify(x));
+  const [long, short] = r.out;
+  check('voices asleep at the end of the long pause (precondition)', long && !/turbofan/.test(long.awakeWhilePaused), long?.awakeWhilePaused);
+  check('long pause: no step onset after the resume (steepest rise ≤ 18 dB / 4 ms)', long && long.riseDb <= 18, long?.riseDb);
+  check('long pause: no click (HF burst ≤ 3 dB over steady, drop ≤ 15 dB / 4 ms)', long && long.hfDb <= 3 && long.dropDb <= 15, `${long?.hfDb} / ${long?.dropDb}`);
+  check('short pause: no step onset (≤ 18 dB / 4 ms)', short && short.riseDb <= 18, short?.riseDb);
+  check('short pause: the sound plays straight on (no hole > 6 dB)', short && short.quietestAfter > -6, short?.quietestAfter);
+  check('no console errors', errors.length === 0, errors.slice(0, 3));
+  await page.close();
+}
+
 try {
   for (const p of probes) {
     if (p === 'crash') await probeCrash();
     else if (p === 'bridge') await probeBridge();
     else if (p === 'traffic') await probeTraffic();
     else if (p === 'perf') await probePerf();
+    else if (p === 'cut') await probeCut();
+    else if (p === 'resume') await probeResume();
     else console.log(`unknown probe ${p}`);
   }
 } finally {

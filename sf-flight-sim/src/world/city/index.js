@@ -7,7 +7,8 @@
 //   roadInfo   { normalized, CLASS, CLASS_NAMES, FLAGS, count, classOf(i), flagsOf(i), lanesOf(i),
 //                levelOf(i), widthOf(i) (carriageway m), isDrawn(i), surfaceHeight(x, z, cls),
 //                deckHeightAt(i, s) / deckHeight(i, x, z) (drawn surface y of road i — bridge decks
-//                incl.), elevatedDecks }
+//                incl.), isDrawnAt(i, s) (not cut: tunnel / open water / landmark deck), elevatedDecks }
+//                (s = arc length in m from polyline i's first vertex)
 //   stats()    { calls, triangles, points, byGroup {buildings, roads, streetLights, trees},
 //                buildings, roads, trees (streaming counters), timings, exclusions, ready }
 //   ready      true when nothing is left to stream around the camera
@@ -216,6 +217,12 @@ export async function init(ctx, opts = {}) {
     deckHeightAt: (i, s) => (roads ? roads.deckHeightAt(i, s) : 0),
     /** Same as deckHeightAt for a point (x, z) on/near road i (projected onto the polyline). */
     deckHeight: (i, x, z) => (roads ? roads.deckHeight(i, x, z) : heightAt(x, z) + (ROAD_LIFT[R?.cls[i]] ?? 0.4)),
+    /**
+     * Is road i drawn at arc length s? false in tunnels, over open water (> 300 m bridge spans, roads
+     * that are not bridges), on airport pavement and where a landmark bridge model carries the road
+     * (ctx.landmarks.bridgePaths) — traffic should not run there on the city's map road.
+     */
+    isDrawnAt: (i, s) => (roads ? roads.isDrawnAt(i, s) : false),
     /** true when decks are raised by the data's z-order level */
     elevatedDecks: !!roads?.elevate,
   };

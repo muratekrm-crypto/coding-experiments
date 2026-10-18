@@ -47,8 +47,8 @@ export const ROAD = Object.freeze({
 });
 export const ROAD_NAMES = Object.freeze(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'service', 'unclassified', 'link', 'track', 'path']);
 
-/** Road flags (bit field). */
-export const RF = Object.freeze({ BRIDGE: 1, TUNNEL: 2, ONEWAY: 4, LINK: 8, SIDEWALK: 16 });
+/** Road flags (bit field). DECK marks bridge-structure vertices (fascia, soffit, piers) in ribbon meshes. */
+export const RF = Object.freeze({ BRIDGE: 1, TUNNEL: 2, ONEWAY: 4, LINK: 8, SIDEWALK: 16, DECK: 32 });
 /** Sidewalk width (m) per side on urban streets (flag RF.SIDEWALK), by class. */
 export const SIDEWALK_WIDTH = Object.freeze([0, 0, 3.2, 3.0, 2.8, 2.6, 0, 2.2, 0, 0, 0]);
 
@@ -78,6 +78,12 @@ export const BRIDGE = Object.freeze({
   WATER_DECK: 1.5, // m MSL: lowest road surface over water
   LEVEL_HEIGHT: 6.5, // m per Overture z-order level (elevated decks, when enabled)
   LEVEL_RAMP: 130, // m over which a deck climbs from a lower neighbour's level to its own
+  // structure under decks that stand clear of the ground / water (roadGeometry.appendDeckStructure)
+  DECK_CLEAR: 1.0, // m of clearance from which a deck gets parapets, fascia and a soffit
+  FASCIA: 1.4, // m: girder depth below the road surface
+  PARAPET: 0.35, // m: barrier above the road surface along both edges
+  PIER_CLEAR: 3.5, // m of clearance from which piers stand under the deck
+  PIER_SPACING: 34, // m of polyline arc length between piers
 });
 
 /**

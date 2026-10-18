@@ -94,6 +94,18 @@ async function appCheck() {
   const before = await page.evaluate(() => ({ hasAudio: !!window.__sim.audio, stats: window.__sim.audio?.stats() }));
   await page.mouse.click(480, 270); // the first user gesture unlocks the AudioContext
   await page.waitForTimeout(500);
+  // the audio warm-up (worker-synthesized source material, voice graphs) runs a little per frame and
+  // waits for the buffer worker: give it real-time-paced frames (the worker's messages and timers
+  // need the event loop) before flying — a tight simulation loop would starve it
+  const warm = await page.evaluate(async () => {
+    const s = window.__sim;
+    let i = 0;
+    for (; i < 1200 && !s.audio?.debug?.engine?.ready; i++) {
+      await s.debug.advance(1 / 60);
+      await new Promise((r) => setTimeout(r, 16));
+    }
+    return { frames: i, ready: !!s.audio?.debug?.engine?.ready };
+  });
   const controls = { pitch: opt('pitch', null), throttle: opt('throttle', null), seconds: Number(opt('seconds', 40)) };
   const res = await page.evaluate(async (controls) => {
     const s = window.__sim;
@@ -106,6 +118,7 @@ async function appCheck() {
     // flight in 2 s steps (simulation only, no rendering: SwiftShader is slow)
     for (let i = 0; i < controls.seconds / 2; i++) {
       await s.debug.advance(2);
+      await new Promise((r) => setTimeout(r, 30)); // yield: worker messages, timers, the audio clock
       const st = s.aircraft.state;
       const a = s.audio.stats();
       out.samples.push({ t: +(st.time ?? 0).toFixed(1), rpm: +st.engineRpm.toFixed(2), kt: Math.round(st.ias / 0.514444), aglFt: Math.round(st.altitudeAGL / 0.3048), crashed: st.crashed || undefined, awake: a.engine?.awake?.join(','), ms: a.updateMs, maxMs: a.updateMaxMs });
@@ -114,8 +127,8 @@ async function appCheck() {
     s.audio.play('missionComplete');
     s.bus.emit('sim:pause');
     await s.debug.advance(1);
-    // voices sleep on the AUDIO clock (0.7 s after the pause fade), which runs in real time
-    await new Promise((r) => setTimeout(r, 1000));
+    // voices sleep on the AUDIO clock (real time) once the delay lines are full: 4.5 s into a pause
+    await new Promise((r) => setTimeout(r, 5200));
     await s.debug.advance(1 / 60);
     out.paused = s.audio.stats();
     s.bus.emit('sim:resume');
@@ -131,6 +144,7 @@ async function appCheck() {
   console.log(`\nAPP  spawn=${spawn} aircraft=${aircraft}`);
   check('ctx.audio exists before any gesture, locked', before.hasAudio && before.stats?.unlocked === false, before.stats?.unlocked);
   check('AudioContext running after the first click', res.afterClick.unlocked && res.afterClick.context?.state === 'running', res.afterClick.context);
+  check('audio warm-up finished (real-time frames after the click)', warm.ready, warm.ready ? `${warm.frames} frames` : `warm-up did not finish in ${warm.frames} frames`);
   for (const smp of res.samples.filter((_, i) => i % 4 === 0 || i === res.samples.length - 1)) console.log('   ', JSON.stringify({ ...smp, say: undefined }));
   console.log('   spoken:\n     ' + res.said.join('\n     '));
   check('no "retard" callout', !res.said.some((x) => /retard/i.test(x)), res.said.filter((x) => /retard/i.test(x)).length);

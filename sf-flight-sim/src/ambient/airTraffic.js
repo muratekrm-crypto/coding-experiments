@@ -580,7 +580,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     final.time = 0;
     if (!pl) return;
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz); // (Math.hypot is a non-inlined builtin: boxed args)
-    const vy = pl.vy ?? 0;
+    const pvy = pl.vy;
+    const vy = pvy === pvy && pvy !== undefined ? pvy : 0;
     const onGround = pl.agl < GROUND_AGL;
     let bestLat = Infinity;
     for (let i = 0; i < KEYS.length; i++) {
@@ -589,7 +590,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       const rx = pl.x - rw.x;
       const rz = pl.z - rw.z;
       const along = rx * rw.dx + rz * rw.dz;
-      const alat = Math.abs(-rx * rw.dz + rz * rw.dx);
+      const lat = -rx * rw.dz + rz * rw.dx;
+      const alat = lat < 0 ? -lat : lat; // (no Math.abs/min/max in the runtime: V8's mid tier boxes their floats)
       const fwd = gs > 0.5 ? (pl.vx * rw.dx + pl.vz * rw.dz) / gs : 0;
       if (onGround) {
         if (along > -450 && along < rw.length + 300 && alat < rw.width / 2 + STRIP_LAT) {
@@ -620,7 +622,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       }
       // climbing out ahead along this runway (just took off, or a low pass): its departures wait,
       // and so do those of the parallel and of the runways we are still going to fly over
-      if (gs > 15 && fwd > 0.6 && vy > -2 && along > 0 && along < rw.length + 6000 && hAbove < 900 && alat < rw.width / 2 + 150 + 0.15 * Math.max(0, along - rw.length)) {
+      const beyond = along > rw.length ? along - rw.length : 0;
+      if (gs > 15 && fwd > 0.6 && vy > -2 && along > 0 && along < rw.length + 6000 && hAbove < 900 && alat < rw.width / 2 + 150 + 0.15 * beyond) {
         holdDep[key] = true;
         const par = PARALLEL[key];
         if (par !== undefined && R[par]) holdDep[par] = true;
@@ -696,8 +699,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
         const rx = pl.x - rw.x;
         const rz = pl.z - rw.z;
         const along = rx * rw.dx + rz * rw.dz;
-        const alat = Math.abs(-rx * rw.dz + rz * rw.dx);
-        const pr = pl.radius ?? 20;
+        const lat = -rx * rw.dz + rz * rw.dx;
+        const alat = lat < 0 ? -lat : lat;
+        const pr = pl.radius > 0 ? pl.radius : 20;
         if (alat < rw.width / 2 + ZONE_LAT + pr && along > rw.displaced - ZONE_BEFORE && along < at.zoneEnd + 20 + pr) return true;
         // … or on a runway it rolls through
         const list = at.crossings;
@@ -776,7 +780,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const tpl = s.tpl;
     holdLimit(s);
     const stop = lim.t;
-    const base = TRAFFIC_RADIUS[s.type] + (pl.radius ?? 20);
+    const base = TRAFFIC_RADIUS[s.type] + (pl.radius > 0 ? pl.radius : 20);
     const r2 = (base + GUARD_MARGIN) * (base + GUARD_MARGIN);
     const r2Still = (base + HOLD_MARGIN) * (base + HOLD_MARGIN);
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
@@ -790,9 +794,12 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       ux = Math.sin(h);
       uz = -Math.cos(h);
     }
-    const acc = Math.max(-4, Math.min(4, pl.acc ?? 0));
-    const vy = pl.vy ?? 0;
-    const end = Math.min(horizon, tpl.duration - s.local);
+    const pa = pl.acc;
+    const acc = pa > 4 ? 4 : pa < -4 ? -4 : pa === pa ? pa : 0; // NaN/undefined → 0
+    const pvy = pl.vy;
+    const vy = pvy === pvy && pvy !== undefined ? pvy : 0;
+    const left = tpl.duration - s.local;
+    const end = horizon < left ? horizon : left;
     for (let t = 0; t <= end; t += step) {
       let lt = s.local + t;
       if (lt > stop) lt = stop;
@@ -817,7 +824,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
           const rz = probe.z - rw.z;
           const along = rx * rw.dx + rz * rw.dz;
           const lat = -rx * rw.dz + rz * rw.dx;
-          if (along > -200 && along < rw.length + 200 && Math.abs(lat) < rw.width / 2 + 45) return true;
+          if (along > -200 && along < rw.length + 200 && lat < rw.width / 2 + 45 && lat > -rw.width / 2 - 45) return true;
         }
       }
     }
@@ -828,7 +835,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   function guard() {
     const pl = player;
     if (!pl) return;
-    const vp = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz) + 2 * Math.abs(pl.acc ?? 0) * 20;
+    const pa = pl.acc > 0 ? pl.acc : pl.acc < 0 ? -pl.acc : 0;
+    const vp = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz) + 2 * pa * 20;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active || s.retiring) continue;
@@ -838,7 +846,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       const dz = probe.z - pl.z;
       const reach = (probe.speed + 90 + vp) * 20 + 300; // AI may speed up (take-off roll)
       if (dx * dx + dz * dz > reach * reach) continue;
-      if (Math.abs(probe.y - pl.y) > 900) continue;
+      const dy = probe.y - pl.y;
+      if (dy > 900 || dy < -900) continue;
       if (conflicts(s, pl, 20, 0.5, false)) retire(s, 'guarded');
     }
   }

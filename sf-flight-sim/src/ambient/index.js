@@ -146,19 +146,25 @@ export async function init(ctx) {
     player.vx = vx;
     player.vy = v ? v.y : 0;
     player.vz = vz;
-    player.heading = Number.isFinite(st.heading) ? st.heading : 0;
+    // (finite checks as `x - x === 0`: Number.isFinite(x) is a builtin call that boxes x in V8's mid tier)
+    const hd = st.heading;
+    player.heading = hd - hd === 0 ? hd : 0;
     // gear height above the ground (the controller treats < 3 m as "on the ground")
-    player.agl = Number.isFinite(st.altitudeAGL) ? st.altitudeAGL : player.y - groundY(player.x, player.z) - (ctx.aircraft?.config?.gearHeight ?? 0);
+    const agl = st.altitudeAGL;
+    player.agl = agl - agl === 0 ? agl : player.y - groundY(player.x, player.z) - (ctx.aircraft?.config?.gearHeight ?? 0);
     if (!tick) return;
     // along-track acceleration (take-off roll / braking) for the conflict prediction
     const dt = prot.dt;
     if (dt > 0) {
-      const a = (gs - player.gs) / dt;
-      player.acc = Math.max(-5, Math.min(5, player.acc * 0.5 + a * 0.5));
+      let a = player.acc * 0.5 + ((gs - player.gs) / dt) * 0.5;
+      a = a > 5 ? 5 : a < -5 ? -5 : a;
+      player.acc = a;
     }
     player.gs = gs;
     const cfg = ctx.aircraft?.config;
-    player.radius = ctx.aircraftVisual?.info?.radius ?? (cfg?.wingspan ? cfg.wingspan / 2 + 2 : 18);
+    const info = ctx.aircraftVisual ? ctx.aircraftVisual.info : null;
+    const vr = info ? info.radius : 0;
+    player.radius = vr > 0 ? vr : cfg && cfg.wingspan > 0 ? cfg.wingspan / 2 + 2 : 18;
     air.setPlayer(player);
   }
 

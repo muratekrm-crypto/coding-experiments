@@ -17,6 +17,13 @@ export const ROLES = Object.freeze({
 });
 const ROLE_ALIASES = { atc: 'tower', norcal: 'approach', center: 'approach' };
 
+/** ROLES key of a line's role (aliases resolved; an unknown role speaks as the tower). */
+function roleNameOf(line) {
+  const r = line?.role;
+  return ROLES[r] ? r : ROLE_ALIASES[r] ?? 'tower';
+}
+const roleOf = (line) => ROLES[roleNameOf(line)];
+
 /** Rough spoken duration (s) of a text at a speech rate. */
 export function estimateDuration(text, rate = 1) {
   const words = String(text).trim().split(/\s+/).filter(Boolean).length;
@@ -137,42 +144,47 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
     if (!dropRest && c.item.index < c.item.lines.length) queue.unshift(c.item);
   }
 
-  function pickNext(t) {
-    // drop stale items
+  /** Index of the queued item to speak next (stale and exhausted items dropped), −1 if none. */
+  function nextIndex(t) {
     for (let i = queue.length - 1; i >= 0; i--) {
-      if (t - queue[i].at > queue[i].maxAge) {
+      if (t - queue[i].at > queue[i].maxAge || queue[i].index >= queue[i].lines.length) {
+        if (queue[i].index < queue[i].lines.length) dropped++;
         queue.splice(i, 1);
-        dropped++;
       }
     }
-    if (!queue.length) return null;
-    let bi = 0;
-    for (let i = 1; i < queue.length; i++) if (queue[i].priority > queue[bi].priority) bi = i;
-    return queue.splice(bi, 1)[0];
+    let bi = -1;
+    for (let i = 0; i < queue.length; i++) if (bi < 0 || queue[i].priority > queue[bi].priority) bi = i;
+    return bi;
   }
 
   let pending = null; // exchange in progress between lines
+  let auralUntil = 0; // short spacing between two non-radio lines (consecutive GPWS callouts)
 
   function pump() {
     if (!available || !enabled || current) return;
     const t = now();
-    if (t < gapUntil) return;
     // a higher-priority item may pre-empt the rest of an exchange: the exchange then goes back to
     // the queue (and only there — it must not stay pending as well, or its next line would be
     // spoken twice and the item run past its last line)
-    let item = pending;
-    pending = null;
-    if (item && queue.some((q) => q.priority > item.priority)) {
-      queue.push(item);
-      item = null;
+    if (pending && (pending.index >= pending.lines.length || queue.some((q) => q.priority > pending.priority))) {
+      if (pending.index < pending.lines.length) queue.push(pending);
+      pending = null;
     }
-    // (an exhausted item can never be spoken again: skip it rather than fail)
-    while (!item || item.index >= item.lines.length) {
-      item = pickNext(t);
-      if (!item) return;
+    let qi = -1;
+    if (!pending) {
+      qi = nextIndex(t);
+      if (qi < 0) return;
     }
+    const next = pending ?? queue[qi];
+    const nextLine = next.lines[next.index];
+    // the radio gap spaces radio transmissions only: a GPWS aural never waits for radio traffic
+    // (its low callouts are ~0.4 s apart — a radio gap would delay or scramble them)
+    if (t < (roleOf(nextLine).radio ? gapUntil : auralUntil)) return;
+    if (pending) pending = null;
+    else queue.splice(qi, 1);
+    const item = next;
     const line = item.lines[item.index++];
-    const roleName = ROLES[line.role] ? line.role : ROLE_ALIASES[line.role] ?? 'tower';
+    const roleName = roleNameOf(line);
     const role = ROLES[roleName];
     const u = new Utterance(line.text);
     u.lang = 'en-US';
@@ -198,8 +210,12 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
       if (c.keyed) onRadio(false, roleName);
       spoken++;
       const more = c.item.index < c.item.lines.length;
-      // radio gap: readbacks follow quickly, a new exchange waits a little longer
-      gapUntil = now() + (more ? 0.45 + random() * 0.4 : c.item.priority >= 30 ? 0.05 : 1.2);
+      const end = now();
+      // radio gap: readbacks follow quickly, a new exchange waits a little longer, and the radio
+      // gives a warning a moment of its own before it carries on
+      if (role.radio) gapUntil = end + (more ? 0.45 + random() * 0.4 : 1.2);
+      else gapUntil = Math.max(gapUntil, end + 0.6);
+      auralUntil = end + 0.05;
       if (more) pending = c.item;
     };
     u.onend = done;
@@ -230,6 +246,7 @@ export function createSpeech({ synth = globalThis.speechSynthesis ?? null, Utter
       }
       if (c.keyed) onRadio(false, c.line.role);
       gapUntil = t + 0.3;
+      auralUntil = t + 0.05;
       // the rest of the exchange (the readback) still follows, unless something newer pre-empts it
       if (c.item.index < c.item.lines.length && t - c.item.at < c.item.maxAge + 10) pending = c.item;
     }

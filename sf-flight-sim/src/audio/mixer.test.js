@@ -87,3 +87,71 @@ describe('safety clipper', () => {
     expect(Math.min(...c)).toBeGreaterThanOrEqual(-0.99);
   });
 });
+
+describe('AI fly-by voices across a camera cut', () => {
+  function cutRig() {
+    const ac = { currentTime: 10 };
+    const fadeEvents = [];
+    const fade = {
+      cancelScheduledValues(t) {
+        fadeEvents.push({ kind: 'cancel', t });
+      },
+      setTargetAtTime(v, t, tau) {
+        fadeEvents.push({ kind: 'target', v, t, tau });
+      },
+    };
+    const voices = [0, 1, 2].map((i) => ({
+      name: `traffic${i}`,
+      awake: i < 2,
+      target: { active: false },
+      ticks: 0,
+      jumps: 0,
+      snaps: 0,
+      tick() {
+        this.ticks++;
+      },
+      jumpTo() {
+        this.jumps++;
+      },
+      snapParams() {
+        this.snaps++;
+      },
+    }));
+    const eng = { ac, ready: true, paused: false, traffic: voices, trafficFade: { gain: fade }, _trafficCutAt: 0, _trafficCutReq: false };
+    const targets = voices.map(() => ({ active: true, kind: 'jet', distance: 500, pan: 0, doppler: 1, power: 0.5, alpha: 1, fresh: false }));
+    const update = (cut = false) => AudioEngine.prototype.updateTraffic.call(eng, targets, 1 / 60, cut);
+    return { ac, eng, voices, targets, fadeEvents, update };
+  }
+
+  it('the traffic fade closes, the voices jump once it is shut, then it re-opens', () => {
+    const { ac, eng, voices, fadeEvents, update } = cutRig();
+    update(true);
+    expect(fadeEvents.at(-1)).toMatchObject({ kind: 'target', v: 0, t: 10 });
+    expect(voices.every((v) => v.jumps === 0)).toBe(true); // nothing moves while still audible
+    ac.currentTime = 10.05;
+    update();
+    expect(voices.every((v) => v.jumps === 0)).toBe(true);
+    ac.currentTime = 10.08; // fade shut (−78 dB): jump, then re-open
+    update();
+    expect(voices.map((v) => v.jumps)).toEqual([1, 1, 0]); // awake voices only
+    expect(fadeEvents.at(-1)).toMatchObject({ kind: 'target', v: 1, t: 10.08 });
+    expect(eng._trafficCutAt).toBe(0);
+    ac.currentTime = 10.1;
+    update();
+    expect(voices.map((v) => v.jumps)).toEqual([1, 1, 0]); // once per cut
+  });
+
+  it('a cut of the player view (resume, mode switch) cuts the fly-bys too; a new slot snaps', () => {
+    const { ac, eng, voices, targets, fadeEvents, update } = cutRig();
+    eng._trafficCutReq = true; // set by AudioEngine.update on a view jump
+    update();
+    expect(fadeEvents.at(-1)).toMatchObject({ kind: 'target', v: 0 });
+    ac.currentTime = 10.2;
+    update();
+    targets[1].fresh = true;
+    ac.currentTime = 10.3;
+    update();
+    expect(voices[1].snaps).toBe(1);
+    expect(voices[0].snaps).toBe(0);
+  });
+});

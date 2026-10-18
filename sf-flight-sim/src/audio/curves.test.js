@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   pistonFiringHz, propBladePassHz, fanShaftHz, fanBladePassHz, buzzsawAmount, pistonLevels, jetLevels, windLevel, windCenterHz,
-  buffetAmount, rollingLevels, touchdownIntensity, distanceGain, airAbsorptionHz, travelDelay, dopplerFactor, referenceDistance,
+  buffetAmount, rollingLevels, touchdownIntensity, distanceGain, airAbsorptionHz, travelDelay, dopplerFactor, dopplerMoving, trafficVelocity, referenceDistance,
   equalPower, smoothstep, JET_PROFILES, INTERIOR_MIX, SPEED_OF_SOUND,
 } from './curves.js';
 
@@ -134,6 +134,21 @@ describe('listener model', () => {
     expect(dopplerFactor(100)).toBeLessThan(1);
     expect(dopplerFactor(0)).toBe(1);
     expect(Number.isFinite(dopplerFactor(-1000))).toBe(true);
+  });
+  it('doppler with both ends moving; AI velocity from its published motion', () => {
+    const c = SPEED_OF_SOUND;
+    expect(dopplerMoving(0, 0)).toBe(1);
+    expect(dopplerMoving(-60, 0)).toBeCloseTo(c / (c - 60), 12); // source approaching
+    expect(dopplerMoving(0, 60)).toBeCloseTo((c + 60) / c, 12); // listener approaching
+    expect(dopplerMoving(40, 40)).toBeCloseTo(1, 12); // flying the same way at the same speed: none
+    const v = {};
+    expect(trafficVelocity({ speed: 75, heading: 90, vs: -3.9 }, v)).toBe(true);
+    expect(v.x).toBeCloseTo(Math.sqrt(75 * 75 - 3.9 * 3.9), 9);
+    expect(v.y).toBe(-3.9);
+    expect(Math.abs(v.z)).toBeLessThan(1e-9);
+    trafficVelocity({ speed: 10, heading: 0 }, v); // north = −Z
+    expect(v.z).toBeCloseTo(-10, 9);
+    expect(trafficVelocity({ x: 1 }, v)).toBe(false);
   });
   it('cockpit muffling: hull low-pass well below the exterior', () => {
     for (const m of Object.values(INTERIOR_MIX)) expect(m.lp).toBeLessThan(2000);

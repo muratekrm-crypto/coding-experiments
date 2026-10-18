@@ -2,12 +2,13 @@
 // otherwise) with camera presets.
 //   /sandbox/terrain.html?preset=gg&manual=1
 //   presets: gg, sfo, downtown, marin, tam, headlands, baybridge, top, low, hills, presidio, beach,
-//            horizon, diablo, night, sunset
+//            horizon, diablo, night, sunset, sutro, millvalley, oakland
 //   extra: &time=19.5 &quality=low|medium|high &debug=1..4 (LOD, normals, land cover, imagery only)
 //          &water=0 (no stand-in water) &env=0 &fov=60 &cam=x,y,z&look=x,y,z (local metres)
 //          &agl=1 (cam y above ground) &fly=1 (non-manual: slow fly-forward to watch LOD morphing)
 //          &drop=imagery-hi.jpg:1 (first n loads of a data file fail: late-data polling)
 //          &maxtex=12 (pretend the GPU has that many fragment texture units: reduced shader variants)
+//          &urban=0 (built-up micro-structure off: A/B)
 //   window.__terrainInfo() stats · window.__terrainGroundXZ(step) world x,z under each pixel (colour
 //   calibration against the imagery) · window.__terrainSamplers() active samplers of the terrain
 //   program per stage (relinked with a stub for the other stage) and in all
@@ -37,6 +38,10 @@ const PRESETS = {
   night: { cam: [37.7705, -122.3605, 900], look: [37.775, -122.43, 0], time: 21.5 },
   beach: { cam: [37.7785, -122.5185, 140], look: [37.752, -122.5085, 0], time: 15 },
   sunset: { cam: [37.77, -122.40, 1400], look: [37.78, -122.52, 0], time: 18.6 },
+  // built-up ground seen from low altitude (magnified 10-20 m imagery + urban micro-structure)
+  sutro: { cam: [37.7585, -122.4505, 250], look: [37.762, -122.47, 0], time: 13.5, agl: true },
+  millvalley: { cam: [37.895, -122.515, 300], look: [37.906, -122.545, 0], time: 14.5, agl: true },
+  oakland: { cam: [37.812, -122.305, 250], look: [37.8, -122.325, 0], time: 12.5, agl: true },
 };
 const presetName = params.get('preset') ?? 'gg';
 const cloudsParam = Number(params.get('clouds') ?? 0);
@@ -180,7 +185,9 @@ async function main() {
     return;
   }
   if (params.has('debug')) T.debug.mode(Number(params.get('debug')));
-  const hasWater = ctx.scene.getObjectByName('water') || ctx.scene.getObjectByName('ocean');
+  if (params.has('urban') && T.uniforms?.uUrban) T.uniforms.uUrban.value = Number(params.get('urban'));
+  // the env system's sea is 'env-water': the stand-in is only for runs without env (&env=0)
+  const hasWater = ['env-water', 'sea', 'water', 'ocean'].some((n) => ctx.scene.getObjectByName(n));
   if (!hasWater && params.get('water') !== '0' && !params.has('debug')) fallbackWater();
   placeCamera();
 

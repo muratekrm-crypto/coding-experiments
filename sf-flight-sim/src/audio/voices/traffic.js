@@ -57,7 +57,7 @@ export class TrafficVoice extends Voice {
     this.fade = 0;
     this.lastT = this.ac.currentTime;
     setNow(this.fadeG.gain, 0, this.ac);
-    this.apply(t, 0, true);
+    this._params(t, this._setNow);
   }
 
   /** Fade goal: present and visible. */
@@ -70,18 +70,39 @@ export class TrafficVoice extends Voice {
     return distanceGain(t.distance, 120, 1.1) * Math.max(this.goal(t), this.fade);
   }
 
-  apply(t, dt, snap = false) {
+  apply(t) {
     const goal = this.goal(t);
     const tau = goal > this.fade ? ATTACK_TAU : RELEASE_TAU;
     // track the fade gain on the audio clock (its ramp runs there), not on simulation time
     const now = this.ac.currentTime;
-    const adt = snap ? 0 : Math.max(0, now - this.lastT);
+    const adt = Math.max(0, now - this.lastT);
     this.lastT = now;
     if (adt > 0) this.fade += (goal - this.fade) * (1 - Math.exp(-adt / tau));
-    if (!snap) this.set(this.fadeG.gain, goal, tau);
+    this.set(this.fadeG.gain, goal, tau);
     // an aircraft that is gone keeps its last position/tone while the release decays
-    if (!t.active && !snap) return;
-    const set = snap ? this._setNow : this._setSmooth;
+    if (!t.active) return;
+    this._params(t, this._setSmooth);
+  }
+
+  /** The slot has just been handed a new aircraft (this voice was idle): start from its values. */
+  snapParams(t) {
+    if (t.active) this._params(t, this._setNow);
+  }
+
+  /**
+   * Camera cut — called once the traffic bus's cut fade has closed: presence and every listener
+   * parameter jump to the new view (no doppler swoop, no pan sweep, no attack from silence).
+   */
+  jumpTo(t) {
+    const goal = this.goal(t);
+    this.fade = goal;
+    this.lastT = this.ac.currentTime;
+    setNow(this.fadeG.gain, goal, this.ac);
+    if (t.active) this._params(t, this._setNow);
+  }
+
+  /** Distance, pan, doppler-shifted tones and power of the followed aircraft (set = writer). */
+  _params(t, set) {
     const d = t.distance;
     const dop = clamp(t.doppler, 0.5, 2);
     const g = distanceGain(d, 120, 1.1);

@@ -181,6 +181,7 @@ export async function init(ctx) {
     struct.colShade.set(...p.fog.colShade);
     struct.reliefGain = p.fog.reliefGain;
     struct.topSky = p.fog.topSky;
+    struct.topSkySat = p.fog.topSkySat;
     // fog relief / forward glow follow the KEY light (the moon at night)
     struct.sunDir.set(p.key.dir.x, Math.max(p.key.dir.y, 0.02), p.key.dir.z).normalize();
     struct.sunGlow.set(...p.fog.sunGlow);

@@ -271,17 +271,160 @@ export function drapePiece(pts, cls, flags, heightAt, maskAt, opts = null) {
     ok[i] = cut ? 0 : 1;
     ys[i] = y;
   }
+  // runs carry `s0`: the polyline arc length of their first point (deck structure spacing)
   const runs = [];
   let cur = [];
+  let curS = 0;
+  let sAcc = opts?.s0 ?? 0;
+  const close = () => {
+    if (cur.length >= 6) {
+      const fa = Float32Array.from(cur);
+      fa.s0 = curS;
+      runs.push(fa);
+    }
+    cur = [];
+  };
   for (let i = 0; i < n; i++) {
-    if (ok[i]) cur.push(r[2 * i], ys[i], r[2 * i + 1]);
-    else {
-      if (cur.length >= 6) runs.push(Float32Array.from(cur));
-      cur = [];
+    if (i) sAcc += Math.hypot(r[2 * i] - r[2 * i - 2], r[2 * i + 1] - r[2 * i - 1]);
+    if (ok[i]) {
+      if (!cur.length) curS = sAcc;
+      cur.push(r[2 * i], ys[i], r[2 * i + 1]);
+    } else close();
+  }
+  close();
+  return runs;
+}
+
+/**
+ * Appends one wall quad A→B (top / bottom heights at each end) with its explicit normal; the
+ * winding is chosen so the front face points along the normal (nx, ny, nz).
+ */
+function wallQuad(out, ax, az, ayT, ayB, bx, bz, byT, byB, nx, ny, nz, u, v0, v1, cls, width) {
+  const v = out.vertexCount;
+  const NX = Math.round(nx * 127);
+  const NY = Math.round(ny * 127);
+  const NZ = Math.round(nz * 127);
+  out.push(ax, ayT, az, u, v0, cls, 0, RF.DECK, width, NX, NY, NZ);
+  out.push(ax, ayB, az, u, v0, cls, 0, RF.DECK, width, NX, NY, NZ);
+  out.push(bx, byT, bz, u, v1, cls, 0, RF.DECK, width, NX, NY, NZ);
+  out.push(bx, byB, bz, u, v1, cls, 0, RF.DECK, width, NX, NY, NZ);
+  // geometric normal of (A_top, B_top, A_bot) = (B_top − A_top) × (A_bot − A_top)
+  const e1x = bx - ax, e1y = byT - ayT, e1z = bz - az;
+  const e2x = 0, e2y = ayB - ayT, e2z = 0;
+  const gx = e1y * e2z - e1z * e2y;
+  const gy = e1z * e2x - e1x * e2z;
+  const gz = e1x * e2y - e1y * e2x;
+  if (gx * nx + gy * ny + gz * nz >= 0) {
+    out.tri(v, v + 2, v + 1);
+    out.tri(v + 2, v + 3, v + 1);
+  } else {
+    out.tri(v, v + 1, v + 2);
+    out.tri(v + 2, v + 1, v + 3);
+  }
+}
+
+/**
+ * Bridge structure under a deck run (x, y, z road surface points): parapets + fascia girders along
+ * both edges, the concrete soffit, and piers every BRIDGE.PIER_SPACING m of polyline arc length —
+ * only where the deck stands at least BRIDGE.DECK_CLEAR above the ground / water, so a deck that
+ * crosses a creek or a dip reads as a bridge instead of a strip lying on the water. Vertices are
+ * flagged RF.DECK (concrete in the road shader, no depth bias) and carry explicit normals.
+ * @param {RibbonBuffer} out
+ * @param {Float32Array & {s0?:number}} run drapePiece run (run.s0 = arc length of its first point)
+ * @param {number} width carriageway width (m)
+ * @param {number} cls road class
+ * @param {(x:number, z:number) => number} groundAt ground or water surface under the deck
+ * @param {number} ox tile origin x
+ * @param {number} oz tile origin z
+ * @returns {number} triangles added
+ */
+export function appendDeckStructure(out, run, width, cls, groundAt, ox, oz) {
+  const n = run.length / 3;
+  if (n < 2) return 0;
+  const t0 = out.indexCount;
+  const hw = width / 2 + 0.3;
+  const clear = new Float32Array(n);
+  const lx = new Float32Array(n); // left normal of the road (appendRibbon convention: (dz, −dx))
+  const lz = new Float32Array(n);
+  const sA = new Float64Array(n);
+  let any = false;
+  for (let i = 0; i < n; i++) {
+    const x = run[3 * i];
+    const z = run[3 * i + 2];
+    clear[i] = run[3 * i + 1] - groundAt(x, z);
+    if (clear[i] >= BRIDGE.DECK_CLEAR) any = true;
+    const a = Math.max(0, i - 1);
+    const b = Math.min(n - 1, i + 1);
+    const dx = run[3 * b] - run[3 * a];
+    const dz = run[3 * b + 2] - run[3 * a + 2];
+    const l = Math.hypot(dx, dz) || 1;
+    lx[i] = dz / l;
+    lz[i] = -dx / l;
+    sA[i] = i ? sA[i - 1] + Math.hypot(x - run[3 * i - 3], z - run[3 * i - 1]) : run.s0 ?? 0;
+  }
+  if (!any) return 0;
+  const depth = (i) => Math.min(BRIDGE.FASCIA, clear[i] - 0.2);
+  const P = BRIDGE.PARAPET;
+  for (let i = 0; i < n - 1; i++) {
+    const j = i + 1;
+    if (clear[i] < BRIDGE.DECK_CLEAR || clear[j] < BRIDGE.DECK_CLEAR) continue;
+    const ya = run[3 * i + 1];
+    const yb = run[3 * j + 1];
+    const da = depth(i);
+    const db = depth(j);
+    // segment normal (average of the two ends)
+    let nx = lx[i] + lx[j];
+    let nz = lz[i] + lz[j];
+    const nl = Math.hypot(nx, nz) || 1;
+    nx /= nl;
+    nz /= nl;
+    for (let side = 1; side >= -1; side -= 2) {
+      const ax = run[3 * i] + lx[i] * hw * side - ox;
+      const az = run[3 * i + 2] + lz[i] * hw * side - oz;
+      const bx = run[3 * j] + lx[j] * hw * side - ox;
+      const bz = run[3 * j + 2] + lz[j] * hw * side - oz;
+      wallQuad(out, ax, az, ya + P, ya - da, bx, bz, yb + P, yb - db, nx * side, 0, nz * side, side * hw, sA[i], sA[j], cls, width);
+    }
+    // soffit: the underside between the fascia bottoms, facing down
+    const v = out.vertexCount;
+    const push = (k, side, d) => out.push(run[3 * k] + lx[k] * hw * side - ox, run[3 * k + 1] - d, run[3 * k + 2] + lz[k] * hw * side - oz, side * hw, sA[k], cls, 0, RF.DECK, width, 0, -127, 0);
+    push(i, 1, da);
+    push(i, -1, da);
+    push(j, 1, db);
+    push(j, -1, db);
+    // (L_a, L_b, R_a), (L_b, R_b, R_a) face down (the deck ribbon above faces up)
+    out.tri(v, v + 2, v + 1);
+    out.tri(v + 2, v + 3, v + 1);
+  }
+  // piers at fixed arc-length stations (continuous across tile pieces)
+  const sp = BRIDGE.PIER_SPACING;
+  const ha = 0.9; // half thickness along the road
+  const hc = Math.min(hw * 0.55, 5.5); // half width across
+  for (let k = Math.ceil(sA[0] / sp); k * sp <= sA[n - 1]; k++) {
+    const s = k * sp;
+    let i = 0;
+    while (i < n - 2 && sA[i + 1] < s) i++;
+    const f = sA[i + 1] > sA[i] ? (s - sA[i]) / (sA[i + 1] - sA[i]) : 0;
+    const cx = run[3 * i] + (run[3 * i + 3] - run[3 * i]) * f;
+    const cz = run[3 * i + 2] + (run[3 * i + 5] - run[3 * i + 2]) * f;
+    const yd = run[3 * i + 1] + (run[3 * i + 4] - run[3 * i + 1]) * f;
+    const g = groundAt(cx, cz); // under the pier itself (not interpolated: steps, banks)
+    const cl = yd - g;
+    if (!(cl >= BRIDGE.PIER_CLEAR)) continue;
+    const top = yd - Math.min(BRIDGE.FASCIA, cl - 0.2);
+    const bot = g - 0.6;
+    const ux = -lz[i]; // along the road
+    const uz = lx[i];
+    const cor = (sa, sc) => [cx + ux * ha * sa + lx[i] * hc * sc - ox, cz + uz * ha * sa + lz[i] * hc * sc - oz];
+    const c = [cor(-1, 1), cor(1, 1), cor(1, -1), cor(-1, -1)]; // ring around the pier
+    const normals = [[lx[i], lz[i]], [ux, uz], [-lx[i], -lz[i]], [-ux, -uz]];
+    for (let e = 0; e < 4; e++) {
+      const a = c[e];
+      const b = c[(e + 1) % 4];
+      wallQuad(out, a[0], a[1], top, bot, b[0], b[1], top, bot, normals[e][0], 0, normals[e][1], 0, s, s, cls, width);
     }
   }
-  if (cur.length >= 6) runs.push(Float32Array.from(cur));
-  return runs;
+  return (out.indexCount - t0) / 3;
 }
 
 /**
@@ -368,6 +511,7 @@ export class RibbonBuffer {
     this.pos = new Float32Array(cap * 3);
     this.uv = new Float32Array(cap * 2);
     this.info = new Uint8Array(cap * 4);
+    this.nrm = new Int8Array(cap * 3); // explicit normals (ribbons: up; deck structure: walls / soffit)
     this.idx = new Uint32Array(cap * 3);
     this.vertexCount = 0;
     this.indexCount = 0;
@@ -391,8 +535,9 @@ export class RibbonBuffer {
     this.pos = g(this.pos, cap * 3);
     this.uv = g(this.uv, cap * 2);
     this.info = g(this.info, cap * 4);
+    this.nrm = g(this.nrm, cap * 3);
   }
-  push(x, y, z, u, v, cls, lanes, flags, width) {
+  push(x, y, z, u, v, cls, lanes, flags, width, nx = 0, ny = 127, nz = 0) {
     if (this.vertexCount * 3 + 3 > this.pos.length) this._grow();
     const i = this.vertexCount++;
     this.pos[3 * i] = x;
@@ -406,6 +551,9 @@ export class RibbonBuffer {
     this.info[4 * i + 1] = lanes;
     this.info[4 * i + 2] = flags;
     this.info[4 * i + 3] = Math.min(255, Math.round(width * 4));
+    this.nrm[3 * i] = nx;
+    this.nrm[3 * i + 1] = ny;
+    this.nrm[3 * i + 2] = nz;
   }
   tri(a, b, c) {
     if (this.indexCount + 3 > this.idx.length) {
@@ -425,7 +573,7 @@ export class RibbonBuffer {
       index = new Uint16Array(this.indexCount);
       index.set(this.idx.subarray(0, this.indexCount)); // native narrowing copy
     }
-    return { position: this.pos.slice(0, v * 3), uv: this.uv.slice(0, v * 2), info: this.info.slice(0, v * 4), index, vertices: v, triangles: this.indexCount / 3, minY: this.minY, maxY: this.maxY };
+    return { position: this.pos.slice(0, v * 3), uv: this.uv.slice(0, v * 2), info: this.info.slice(0, v * 4), normal: this.nrm.slice(0, v * 3), index, vertices: v, triangles: this.indexCount / 3, minY: this.minY, maxY: this.maxY };
   }
 }
 

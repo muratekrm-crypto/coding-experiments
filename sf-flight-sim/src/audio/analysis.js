@@ -258,6 +258,9 @@ export function stft(x, sampleRate, { n = 2048, cols = 800 } = {}) {
  * shows up as an isolated spike in the prediction residual. Score = max |residual| / robust RMS
  * of the residual (median-based, so the spike doesn't hide itself). Gaussian-like residuals score
  * ~4–6; a step that is audible over the local signal scores » 10. Returns { score, at }.
+ * Blocks that are partly digital silence (a sound starting from, or ending in, exact zeros) are
+ * skipped: there the robust floor is meaningless and the score depends only on where the onset
+ * falls in the block — onsets and cuts are judged by maxRiseDb / maxDropDb instead.
  */
 export function localClickScore(x, start = 0, end = x.length, { order = 16, block = 2048 } = {}) {
   const a0 = Math.max(order, start | 0);
@@ -270,6 +273,9 @@ export function localClickScore(x, start = 0, end = x.length, { order = 16, bloc
   const e = new Float64Array(block);
   const absE = new Float64Array(block);
   for (let s0 = a0; s0 + block <= b0; s0 += block >> 1) {
+    let zeros = 0;
+    for (let i = 0; i < block; i++) if (Math.abs(x[s0 + i]) < 1e-9) zeros++;
+    if (zeros > block * 0.05) continue; // (partly) digital silence: see above
     // autocorrelation (Hann-windowed) of the block
     for (let k = 0; k <= order; k++) {
       let acc = 0;
@@ -397,6 +403,35 @@ export function maxDropDb(x, sampleRate, t0, t1, refs, { withinDb = 20 } = {}) {
   for (let i = 2; i < e.length; i++) {
     if (e[i - 2] < ref - withinDb) continue;
     worst = Math.max(worst, e[i - 2] - e[i]);
+  }
+  return worst;
+}
+
+/**
+ * Abrupt-onset detector (the mirror of maxDropDb): the steepest RISE of the 2 ms peak envelope over
+ * 4 ms (dB), counting only rises that END within `withinDb` of the reference level (the loudest
+ * frame in `refs` — the steady state after the transition) and measured from no lower than
+ * `floorDb` below it, so the first blocks of any fade-in from silence count for what they are.
+ * A smooth fade-in (τ ≥ ~30 ms) rises a few dB per 4 ms; a sound switched on at once ≫ 30 dB.
+ */
+export function maxRiseDb(x, sampleRate, t0, t1, refs, { withinDb = 10, floorDb = 60 } = {}) {
+  const n = Math.round(0.002 * sampleRate);
+  const env = (a, b) => {
+    const out = [];
+    for (let i = Math.round(a * sampleRate); i + n <= Math.min(x.length, Math.round(b * sampleRate)); i += n) {
+      let m = 0;
+      for (let k = i; k < i + n; k++) m = Math.max(m, Math.abs(x[k]));
+      out.push(20 * Math.log10(m + 1e-9));
+    }
+    return out;
+  };
+  let ref = -200;
+  for (const [a, b] of refs) for (const v of env(a, b)) ref = Math.max(ref, v);
+  const e = env(t0, t1);
+  let worst = 0;
+  for (let i = 2; i < e.length; i++) {
+    if (e[i] < ref - withinDb) continue;
+    worst = Math.max(worst, e[i] - Math.max(e[i - 2], ref - floorDb));
   }
   return worst;
 }

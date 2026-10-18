@@ -680,7 +680,7 @@ export const SCRIPTS = [
       run.rig.throttle = 0;
       run.rig.st.groundType = 'taxiway';
       run.traffic.push(
-        { x: 0, y: 0, z: 0, heading: rw.headingTrue, type: 'airliner', callsign: 'GGA417', airline: 'Golden Gate Airways', phase: 'climb', runway: 'SFO-28R', speed: 85 },
+        { x: 0, y: 0, z: 0, heading: rw.headingTrue, type: 'airliner', callsign: 'GGA417', airline: 'Golden Gate Airways', phase: 'climb', runway: 'SFO-28R', speed: Math.hypot(85, 9), vs: 9 },
         { x: 0, y: 0, z: 0, heading: 0, type: 'heli', callsign: 'N91HT', airline: 'Bay Heli Tours', phase: 'tour', runway: '', speed: 45 },
       );
       run.base = { x: run.rig.x, z: run.rig.z, dir: rw.dir };
@@ -719,9 +719,10 @@ export const SCRIPTS = [
     },
     step(run, t) {
       const fill = (e, o) => Object.assign(e, o);
-      const jet = { type: 'airliner', callsign: 'GGA417', airline: 'Golden Gate Airways', phase: 'climb', runway: 'SFO-28R', speed: 80, heading: 90 };
-      const heli = { type: 'heli', callsign: 'N91HT', airline: 'Bay Heli Tours', phase: 'tour', runway: '', speed: 40, heading: 0 };
-      const dep = { type: 'airliner', callsign: 'PCR88', airline: 'Pacific Crest', phase: 'takeoff', runway: 'SFO-28R', speed: 30, heading: 270 };
+      // (published speed/heading match the scripted motion: the fly-by doppler is computed from them)
+      const jet = { type: 'airliner', callsign: 'GGA417', airline: 'Golden Gate Airways', phase: 'climb', runway: 'SFO-28R', speed: 4, heading: 90, vs: 0 };
+      const heli = { type: 'heli', callsign: 'N91HT', airline: 'Bay Heli Tours', phase: 'tour', runway: '', speed: 20, heading: 180, vs: 0 };
+      const dep = { type: 'airliner', callsign: 'PCR88', airline: 'Pacific Crest', phase: 'takeoff', runway: 'SFO-28R', speed: 3, heading: 270, vs: 0 };
       const list = run.traffic;
       list.length = 0;
       // 0–4 s: the airliner holds 120 m from the camera (slowly crossing), the helicopter 900 m away
@@ -821,12 +822,106 @@ export const SCRIPTS = [
     },
   },
   {
+    id: 'traffic-cut',
+    label: 'AI fly-by across camera cuts: chase ↔ tower (doppler right at once, no swoop)',
+    aircraft: 'c172',
+    seconds: 12,
+    spawn: 'sfo-28r',
+    settings: { callouts: false }, // no radio squelch inside the measured cut windows
+    camera: { mode: 'chase', dist: 13, height: 3 },
+    setup(run) {
+      // the ownship is parked with its engine off: only the AI airliner sounds
+      const r = run.rig;
+      r.place(0, 0, 0, { groundY: 4 });
+      r.eng.s.running = false;
+      r.eng.s.rpm = 0;
+      r.st.groundType = 'taxiway';
+      run.ai = { type: 'airliner', callsign: 'FGL180', airline: 'Fog City Air', phase: 'approach', runway: 'SFO-28R', speed: 75, heading: 90, vs: -3, x: 0, y: 0, z: -400, alpha: 1 };
+      run.traffic.push(run.ai);
+      run.truth = 1;
+    },
+    step(run, t) {
+      // eastbound 75 m/s on a 3 m/s descent, 400 m north of the parked aircraft: it approaches the
+      // chase camera (doppler ≈ 1.2) while it recedes from the tower point (≈ 0.83)
+      const a = run.ai;
+      const vx = Math.sqrt(75 * 75 - 3 * 3);
+      a.x = -1500 + vx * t;
+      a.y = 300 - 3 * t;
+      // cuts at 3 s (→ tower), 6 s (→ chase), 9 s (→ tower)
+      const tower = (t >= 3 && t < 6) || t >= 9;
+      run.cam.mode = tower ? 'tower' : 'chase';
+      run.cam.point = { x: -3000, y: 60, z: -1000 };
+    },
+    /** extra per-frame log: the fly-by voice's doppler and the exact value (both cameras still) */
+    log(run, sys) {
+      const a = run.ai;
+      const c = run.ctx.camera.position;
+      const dx = a.x - c.x;
+      const dy = a.y - c.y;
+      const dz = a.z - c.z;
+      const d = Math.hypot(dx, dy, dz);
+      const vx = Math.sqrt(75 * 75 - 9);
+      const away = (vx * dx - 3 * dy) / d;
+      const tg = sys.trafficTargets.find((x) => x.active);
+      return { dop: tg ? tg.doppler : null, truth: 343 / (343 + away), aiDist: d };
+    },
+  },
+  {
+    id: 'resume-far',
+    label: 'Long pause (voices asleep), 737 seen from 400 m: silence for the travel time, then a fade-in',
+    aircraft: 'b737',
+    seconds: 13,
+    spawn: 'bay-tour',
+    camera: { mode: 'chase', dist: 400, height: 60 },
+    settings: { callouts: false }, // no radio squelch inside the measured resume window
+    setup(run) {
+      const r = run.rig;
+      r.place(3000, -12000, 320, { y: 1000, groundY: 0 });
+      r.onGround = false;
+      r.speed = 110;
+      r.throttle = 0.8;
+      r.eng.s.rpm = 0.85;
+      r.st.gearDown = false;
+      r.st.gearPosition = 0;
+      r.st.gearCompression.fill(0);
+    },
+    step(run, t) {
+      run.ctx.paused = t >= 2 && t < 8; // long enough for every voice to fade and sleep (4.5 s)
+    },
+  },
+  {
+    id: 'resume-short-far',
+    label: 'Short pause, 737 seen from 400 m: the sound plays straight on after the resume (no hole)',
+    aircraft: 'b737',
+    seconds: 8,
+    spawn: 'bay-tour',
+    camera: { mode: 'chase', dist: 400, height: 60 },
+    settings: { callouts: false },
+    setup(run) {
+      const r = run.rig;
+      r.place(3000, -12000, 320, { y: 1000, groundY: 0 });
+      r.onGround = false;
+      r.speed = 110;
+      r.throttle = 0.8;
+      r.eng.s.rpm = 0.85;
+      r.st.gearDown = false;
+      r.st.gearPosition = 0;
+      r.st.gearCompression.fill(0);
+    },
+    step(run, t) {
+      run.ctx.paused = t >= 2.5 && t < 3.7; // > the old 0.7 s sleep, < the delay-line length
+    },
+  },
+  {
     id: 'pause-cuts',
     label: 'Pause/resume ramps and camera cuts (click check)',
     aircraft: 'b737',
     seconds: 12,
     spawn: 'bay-tour',
     camera: { mode: 'chase', dist: 58, height: 11 },
+    // the same flight watched from the chase camera instead of the cockpit (6–8 s): after the cut to
+    // the fly-by point at 8 s both must play exactly the same sound out of the delay lines
+    twin: { cockpitView: 'chase' },
     setup(run) {
       const r = run.rig;
       r.place(3000, -12000, 320, { y: 1000, groundY: 0 });
@@ -840,7 +935,8 @@ export const SCRIPTS = [
     },
     step(run, t) {
       run.ctx.paused = t >= 2 && t < 4;
-      const modes = ['chase', 'chase', 'chase', 'chase', 'chase', 'chase', 'cockpit', 'cockpit', 'flyby', 'flyby', 'chase', 'chase'];
+      const ck = run.script.cockpitView ?? 'cockpit';
+      const modes = ['chase', 'chase', 'chase', 'chase', 'chase', 'chase', ck, ck, 'flyby', 'flyby', 'chase', 'chase'];
       run.cam.mode = modes[Math.min(11, Math.floor(t))];
       if (run.cam.mode === 'flyby' && !run.cam.point) {
         const p = run.rig.ahead(400, 80);
@@ -864,6 +960,7 @@ export function createRun(script, ctx, configs, runways) {
     rw: (id) => runwayById(id, runways) ?? runwayById(id, fallbackRunways()),
   };
   ctx.settings.spawnId = script.spawn;
+  if (script.settings) Object.assign(ctx.settings, script.settings); // e.g. { callouts: false }
   ctx.paused = false;
   script.setup(run);
   ctx.ambient = { aircraft: run.traffic };

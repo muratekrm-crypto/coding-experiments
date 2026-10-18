@@ -167,6 +167,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
   let frame = { T: 0, night: 0, hour: 12 };
   const live = traffic.boats.map((b) => ({
     boat: b,
+    wakeAge: WAKE_AGE[b.kind] ?? 0, // s of wake behind the hull (0 = none)
+    wakeK: b.kind === 'sail' ? 0.4 : 1, // wake strength factor
     entry: { x: 0.5, y: 0.5, z: 0.5, heading: 0.5, type: b.kind, model: b.model, name: b.name, speed: 0.5, length: b.hull.length, visible: false },
     x: 0.5,
     z: 0.5,
@@ -210,11 +212,12 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
    * (sampled from the schedule itself, so curves, docking and pivots shape the wake correctly);
    * the ribbon widens with age like a Kelvin wake.
    */
-  function writeWake(b) {
+  function writeWake(l) {
+    const b = l.boat;
     const T = frame.T;
-    const A = WAKE_AGE[b.kind] ?? 0;
-    if (!A || nWake >= maxWakes) return;
-    const strength = pose.wake * (pose.backing ? 0.25 : 1) * (b.kind === 'sail' ? 0.4 : 1);
+    const A = l.wakeAge;
+    if (A === 0 || nWake >= maxWakes) return;
+    const strength = pose.wake * (pose.backing ? 0.25 : 1) * l.wakeK;
     if (strength < 0.02) return;
     const L = b.hull.length;
     const beam = b.hull.beam;
@@ -241,7 +244,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       const h = past.hdg * D2R;
       const dx = Math.sin(h);
       const dz = -Math.cos(h);
-      const v = Math.abs(past.speed);
+      const v = past.speed < 0 ? -past.speed : past.speed;
       // Kelvin wedge: half-angle ≈ 19.5° (tan ≈ 0.35) of the distance run since that moment
       W.x = past.x - dx * L * 0.48;
       W.z = past.z - dz * L * 0.48;
@@ -249,7 +252,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       W.dz = dz;
       W.halfW = beam * 0.62 + 0.33 * v * age;
       W.age = f;
-      W.strength = strength * Math.min(1, v / 2 + 0.2);
+      const vk = v * 0.5 + 0.2;
+      W.strength = strength * (vk < 1 ? vk : 1);
       W.wash = beam * (0.5 + 0.9 * f);
       putWake(o, k + 1);
     }
@@ -268,12 +272,15 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         const dx = x - l.x;
         const dz = z - l.z;
         const hl = l.boat.hull.length / 2;
-        if (dx * dx + dz * dz > (hl + r + 10) ** 2) continue;
+        const reach = hl + r + 10;
+        if (dx * dx + dz * dz > reach * reach) continue;
         const h = l.hdg * D2R;
         const fx = Math.sin(h);
         const fz = -Math.cos(h);
-        const along = Math.abs(dx * fx + dz * fz);
-        const across = Math.abs(-dx * fz + dz * fx);
+        let along = dx * fx + dz * fz;
+        let across = -dx * fz + dz * fx;
+        if (along < 0) along = -along;
+        if (across < 0) across = -across;
         if (along < hl + r && across < l.boat.hull.beam / 2 + r && y < top + r && y > -4 - r) return { name: 'boat', label: CRASH_LABEL[l.boat.model] ?? 'a boat', boat: l.boat.name };
       }
       return null;
@@ -418,7 +425,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         S[n * 4 + 1] = (T * 2.1 + b.phase) % 6.2832; // radar
         S[n * 4 + 2] = pose.sail;
         S[n * 4 + 3] = 0;
-        writeWake(b);
+        writeWake(l);
         addLights(b.model, b);
         e.x = pose.x;
         e.y = pose.y;

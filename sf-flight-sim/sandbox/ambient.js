@@ -7,6 +7,8 @@
 // intersections after landing on 28L/28R), sail (sailboats off Crissy Field), gulls, models (lineup).
 // ship / departures / rollout seek their moment from the preset clock (see seekClock).
 // extra: &time=21 &clock=4200 (ambient clock, s) &city=1 &landmarks=0 &env=0 &traffic=0 &quality=low
+// &probe=1: allocation probes — window.__ambientStep(n, dt) runs n ambient updates WITHOUT rendering
+// while a scripted player (C172) flies the bay-tour line with a chase camera (see setupProbe)
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 import { latLonToLocal } from '../src/core/geo.js';
@@ -326,6 +328,7 @@ async function main() {
   ctx.camera.updateProjectionMatrix();
   if (preset.models) await setupModels();
   placeCamera();
+  if (params.has('probe') && amb) setupProbe(amb);
   const stop = startLoop(ctx, systems, {
     after: () => {
       if (!preset.models) placeCamera();
@@ -339,6 +342,31 @@ async function main() {
   });
   window.__stop = stop;
   if (!amb) log('ambient failed — see console');
+}
+
+/**
+ * Allocation-probe mode (&probe=1): a scripted player — a C172 flying the bay-tour spawn's line at
+ * 51 m/s, as the real app does with no input — and window.__ambientStep(n, dt), which runs n ambient
+ * updates without rendering (CDP heap-profile them from a test script).
+ */
+function setupProbe(amb) {
+  const hdg = THREE.MathUtils.degToRad(304.9);
+  const dir = new THREE.Vector3(Math.sin(hdg), 0, -Math.cos(hdg));
+  const pos = new THREE.Vector3(4326, 457, -17059);
+  const state = { position: pos, velocity: dir.clone().multiplyScalar(51.4), altitudeAGL: 457, heading: 304.9 };
+  ctx.aircraft = { id: 'c172', config: { wingspan: 11, gearHeight: 1 }, state };
+  ctx.bus.emit('aircraft:changed', ctx.aircraft);
+  window.__ambientStep = (n, dt = 1 / 60) => {
+    for (let i = 0; i < n; i++) {
+      pos.addScaledVector(state.velocity, dt);
+      ctx.camera.position.set(pos.x - dir.x * 30, pos.y + 8, pos.z - dir.z * 30);
+      ctx.time.dt = dt;
+      ctx.time.elapsed += dt;
+      ctx.time.frame++;
+      amb.update(dt, ctx);
+    }
+    return ctx.time.frame;
+  };
 }
 
 /** Places one instance of every model in a row (static), hiding the live traffic. */

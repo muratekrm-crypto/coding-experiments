@@ -6,6 +6,7 @@ import { computeShadingMap, buildBoundsPyramids } from './prep.js';
 import { LOD_DEFAULTS } from './cdlod.js';
 import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 import { atlasLayout, blitWithGutter, buildHeightAtlas, ATLAS_GUTTER } from './atlas.js';
+import { jobUrbanTexture } from './urban.js';
 
 export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS, DETAIL_LAYERS } from './shaders.js';
 
@@ -430,7 +431,7 @@ function blurWrap(f, size, passes) {
 
 /**
  * All tiling detail textures in one job (worker), as the layers of ONE 2D array texture (one texture
- * unit): DETAIL_LAYERS.detail / canopy / grass, size×size RGBA8 each.
+ * unit): DETAIL_LAYERS.detail / canopy / grass / urban, size×size RGBA8 each.
  * @returns {{size:number, depth:number, data:Uint8Array, canopyShadowMean:Float32Array, canopyMeanHeight:number}}
  */
 export function jobDetailTextures(size = 512) {
@@ -439,6 +440,7 @@ export function jobDetailTextures(size = 512) {
   layers[DETAIL_LAYERS.detail] = jobDetailTexture(size);
   layers[DETAIL_LAYERS.canopy] = canopy.data;
   layers[DETAIL_LAYERS.grass] = jobGrassTexture(size).data;
+  layers[DETAIL_LAYERS.urban] = jobUrbanTexture(size).data;
   const n = size * size * 4;
   const data = new Uint8Array(n * layers.length);
   layers.forEach((l, k) => data.set(l, k * n));

@@ -57,6 +57,7 @@ struct EnvFog {
   vec3 colShade;
   float reliefGain;
   float topSky;
+  float topSkySat;
   vec3 sunDir;
   vec3 sunGlow;
   float hazeMie;
@@ -157,6 +158,11 @@ float envMarine(vec3 ro, vec3 rd, float dist, int steps, inout vec3 L, bool scat
     // direction (brightest toward the sun). The interior stays neutral grey.
     float graze = 1.0 - smoothstep(0.08, 0.7, -rd.y);
     vec3 skyF = envSkyLUT(normalize(vec3(rd.x, 0.05, rd.z))) * (envFog.topSky * graze);
+    // keep the hue on the peach side (>= ~30 deg, like the palette's tops: the red sunset horizon must
+    // not paint the fog pink) and only as saturated as the tops are bright (a warm hue at a low value
+    // reads as brown; topSkySat fades it toward grey as the light goes)
+    if (skyF.r > skyF.b) skyF.g = max(skyF.g, skyF.b + 0.5 * (skyF.r - skyF.b));
+    skyF = mix(vec3(dot(skyF, vec3(0.2126, 0.7152, 0.0722))), skyF, envFog.topSkySat);
     cTop += skyF;
     cShade += skyF * 0.8;
   }
@@ -374,6 +380,7 @@ export function createFogStruct(THREE) {
     colShade: new THREE.Vector3(0.7, 0.72, 0.76),
     reliefGain: 2.4,
     topSky: 0,
+    topSkySat: 1,
     sunDir: new THREE.Vector3(0, 1, 0),
     sunGlow: new THREE.Vector3(0, 0, 0),
     hazeMie: 7e-6,

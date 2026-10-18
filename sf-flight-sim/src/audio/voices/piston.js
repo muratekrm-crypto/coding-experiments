@@ -13,10 +13,15 @@ import { Voice, gain, filter, softClipCurve } from '../voice.js';
 import { pistonLevels, pistonFiringHz, propBladePassHz, PISTON } from '../curves.js';
 
 export class PistonVoice extends Voice {
-  constructor(engine, dest) {
-    super(engine, dest, 'piston');
+  /**
+   * @param {{all: AudioNode, tone: AudioNode}} buses engine stems: all-round (engine body, exhaust)
+   *   and forward-radiated (propeller) — the mixer weights them by listener direction after the delay
+   */
+  constructor(engine, buses) {
+    super(engine, buses.all, 'piston');
     this.mix = 1;
     this.L = {}; // reused level object (no per-frame allocation)
+    this.toneOut = this.output(buses.tone);
   }
 
   build() {
@@ -68,10 +73,10 @@ export class PistonVoice extends Voice {
     this.mechHP = filter(ac, 'highpass', 3600, 0.7, this.mechVca);
     this.mechDepth = gain(ac, 0, this.mechVca.gain);
     this.envSum.connect(this.mechDepth);
-    // propeller
-    this.propGain = gain(ac, 0, this.out);
+    // propeller (forward-radiated)
+    this.propGain = gain(ac, 0, this.toneOut);
     this.propLP = filter(ac, 'lowpass', 600, 0.9, this.propGain);
-    this.chopGain = gain(ac, 0, this.out);
+    this.chopGain = gain(ac, 0, this.toneOut);
     this.chopVca = gain(ac, 0.55, this.chopGain);
     this.chopBP = filter(ac, 'bandpass', 620, 0.7, this.chopVca);
     this.chopDepth = gain(ac, 0.45, this.chopVca.gain);
@@ -130,11 +135,12 @@ export class PistonVoice extends Voice {
     this.set(this.prop.frequency, bp, fast);
     this.set(this.chopLfo.frequency, bp, fast);
     this.set(this.propLP.frequency, L.propCutoff, 0.08);
-    this.set(this.propGain.gain, L.prop * f.toneW, 0.06);
-    this.set(this.chopGain.gain, L.chop * f.toneW, 0.06);
+    this.set(this.propGain.gain, L.prop, 0.06);
+    this.set(this.chopGain.gain, L.chop, 0.06);
     const kill = f.crashed ? 0 : 1;
-    // (the cockpit/exterior balance is applied after the delay line by the mixer; on = current type)
-    this.set(this.out.gain, 0.5 * (this.on ?? 1) * kill, f.crashed ? 0.04 : 0.08);
+    // (directivity and the cockpit/exterior balance are applied after the delay lines by the mixer;
+    // on = this is the current aircraft's engine)
+    this.setOuts(0.5 * (this.on ?? 1) * kill, f.crashed ? 0.04 : 0.08);
   }
 }
 

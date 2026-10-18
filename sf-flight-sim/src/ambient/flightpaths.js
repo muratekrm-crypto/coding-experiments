@@ -707,36 +707,38 @@ export function sampleTemplate(tpl, t, out) {
 /**
  * Allocation-free hot path: like sampleTemplate, but reads the time from `out.t` (a float passed
  * as an argument to a function that is not inlined is boxed into a fresh heap number).
+ * Written for every V8 tier: integer indices, no Math.min/max (V8's mid tier calls those as
+ * builtins and boxes the floats), and no arithmetic that only rare cases reach (heading wrap,
+ * end clamp) — its first run would deoptimize this hot function.
  */
 export function sampleTemplateAt(tpl, out) {
   const d = tpl.data;
+  const n = tpl.count - 1; // last sample index
   let u = out.t / DT;
-  if (tpl.loop) {
-    const n = tpl.count - 1;
-    u %= n;
-    if (u < 0) u += n;
-  }
-  const maxI = tpl.count - 1;
-  if (u <= 0) u = 0;
-  if (u >= maxI) u = maxI - 1e-6;
-  const i = Math.floor(u);
+  if (tpl.loop) u = ((u % n) + n) % n;
+  const hi = n - 1e-6;
+  u = u > 0 ? (u < hi ? u : hi) : 0;
+  const i = u | 0;
   const f = u - i;
   const a = i * STRIDE;
-  const b = Math.min(i + 1, maxI) * STRIDE;
+  const b = (i < n ? i + 1 : n) * STRIDE;
   out.x = d[a] + (d[b] - d[a]) * f;
   out.y = d[a + 1] + (d[b + 1] - d[a + 1]) * f;
   out.z = d[a + 2] + (d[b + 2] - d[a + 2]) * f;
+  // heading: interpolate the shortest way round, result in [0, 360)
   let dh = d[b + 3] - d[a + 3];
-  if (dh > 180) dh -= 360;
-  else if (dh < -180) dh += 360;
-  out.hdg = (d[a + 3] + dh * f + 360) % 360;
+  dh -= 360 * Math.round(dh / 360);
+  let hdg = d[a + 3] + dh * f;
+  hdg -= 360 * Math.floor(hdg / 360);
+  out.hdg = hdg;
   out.pitch = d[a + 4] + (d[b + 4] - d[a + 4]) * f;
   out.roll = d[a + 5] + (d[b + 5] - d[a + 5]) * f;
   out.gear = d[a + 6] + (d[b + 6] - d[a + 6]) * f;
   out.flaps = d[a + 7] + (d[b + 7] - d[a + 7]) * f;
   out.speed = d[a + 8] + (d[b + 8] - d[a + 8]) * f;
-  out.flags = d[(f < 0.5 ? a : b) + 9];
-  out.phase = d[(f < 0.5 ? a : b) + 10];
+  const near = f < 0.5 ? a : b;
+  out.flags = d[near + 9] | 0;
+  out.phase = d[near + 10] | 0;
   out.vs = d[a + 11] + (d[b + 11] - d[a + 11]) * f;
   out.gy = d[a + 12] + (d[b + 12] - d[a + 12]) * f;
   return out;

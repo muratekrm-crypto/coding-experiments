@@ -5,10 +5,13 @@ import { Voice, gain, filter } from '../voice.js';
 import { windLevel, windCenterHz, buffetAmount, clamp } from '../curves.js';
 
 export class AirframeVoice extends Voice {
-  constructor(engine, dest) {
+  /** @param {AudioNode} dest airflow bus; bodyDest = structure-borne bus (buffet) */
+  constructor(engine, dest, bodyDest) {
     super(engine, dest, 'airframe');
     this.mix = 1;
     this.L = { wind: 0, buffet: 0, drag: 0 }; // reused (no per-frame allocation)
+    // buffet shakes the structure: the same strength inside and out (the wind balance doesn't apply)
+    this.bodyOut = this.output(bodyDest ?? dest);
   }
 
   build() {
@@ -18,7 +21,7 @@ export class AirframeVoice extends Voice {
     this.hissGain = gain(ac, 0, this.out);
     this.hissHP = filter(ac, 'highpass', 3200, 0.6, this.hissGain);
     // buffet: brown noise low-passed, gated by a slow random LFO (sign flips are fine for noise)
-    this.buffGain = gain(ac, 0, this.out);
+    this.buffGain = gain(ac, 0, this.bodyOut);
     this.buffVca = gain(ac, 0, this.buffGain);
     this.buffLP = filter(ac, 'lowpass', 75, 0.9, this.buffVca);
     this.lfoBus = gain(ac, 1);
@@ -56,7 +59,7 @@ export class AirframeVoice extends Voice {
   level(f) {
     if (f.crashed) return 0; // the wreck is at rest (frame.js zeroes the frozen airspeed/AoA too)
     const L = this.levels(f);
-    return Math.max(L.wind, L.buffet, L.drag) * this.mix;
+    return Math.max(Math.max(L.wind, L.drag) * this.mix, L.buffet);
   }
 
   apply(f) {
@@ -68,10 +71,9 @@ export class AirframeVoice extends Voice {
     this.set(this.windBP.frequency, windCenterHz(f.airspeed) * (1 + 0.25 * slip), 0.15);
     this.set(this.windGain.gain, k * L.wind * (0.55 + 0.35 * slip), tau || 0.12);
     this.set(this.hissGain.gain, k * L.wind * 0.11 * clamp(f.airspeed / 120, 0.2, 1.6), tau || 0.15);
-    // buffet is structure-borne: keep it strong inside, where the wind mix is turned down
-    // (the mixer applies this.mix after the delay line — see AudioEngine stems)
-    this.set(this.buffGain.gain, (k * L.buffet * 1.6) / Math.max(0.35, this.mix), tau || 0.08);
+    // buffet is structure-borne (body stem): as strong inside as outside, where the wind is turned down
+    this.set(this.buffGain.gain, k * L.buffet * 1.6, tau || 0.08);
     this.set(this.rumbleGain.gain, k * L.drag * 0.24, tau || 0.15);
-    this.set(this.out.gain, 0.5, 0.1);
+    this.setOuts(0.5, 0.1);
   }
 }

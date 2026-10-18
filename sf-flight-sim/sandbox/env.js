@@ -31,9 +31,10 @@ const PRESETS = {
   'clouds-above': { time: 14, fog: 0.35, clouds: 0.6, cam: [-4000, 3300, -14000], look: [-9000, 1500, -22000] },
   'clouds-below': { time: 16, fog: 0.2, clouds: 0.6, cam: [-4000, 250, -15000], look: [-7000, 1500, -20000] },
   'clouds-inside': { time: 14, fog: 0.2, clouds: 0.7, incloud: true, cam: [-4000, 1700, -15000], look: [-7000, 1700, -20000] },
-  water: { time: 17.6, fog: 0.2, clouds: 0.3, cam: [-6500, 40, -24600], look: [-15000, 0, -24000] },
-  moon: { time: 21.2, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [-2000, 60, -21000], look: [0, 0, 0] },
-  'moon-rise': { time: 19.75, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [-2000, 40, -21000], look: [0, 0, 0] },
+  // (cameras over mock WATER: in the strait between the mock SF and Marin / over the mock Bay)
+  water: { time: 17.6, fog: 0.2, clouds: 0.3, cam: [-6500, 40, -22000], look: [-15000, 0, -22300] },
+  moon: { time: 21.2, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [2000, 60, -19000], look: [0, 0, 0] },
+  'moon-rise': { time: 19.75, fog: 0.35, clouds: 0.15, lookMoon: true, cam: [2000, 40, -19000], look: [0, 0, 0] },
 };
 const presetName = params.get('preset') ?? 'noon';
 const preset = { ...PRESETS.noon, ...(PRESETS[presetName] ?? {}) };
@@ -310,7 +311,14 @@ async function boot() {
   ctx.scene.add(buildTerrainMesh(terrain, region, colorAt));
   const props = addProps(terrain);
 
-  const cam = vec('cam', preset.cam);
+  const cam = vec('cam', preset.cam).slice();
+  // never render a preset from inside the ground (a camera below the terrain shows the sea's surf band
+  // and terrain triangles from below): warn and lift it 20 m above the ground / sea
+  const ground = Math.max(terrain.getHeight(cam[0], cam[2]), 0);
+  if (cam[1] < ground + 2) {
+    console.warn(`[env sandbox] preset "${presetName}": camera ${cam.join(',')} is below the ${params.get('terrain') === 'real' ? 'real' : 'mock'} terrain (${ground.toFixed(0)} m) — lifted to ${(ground + 20).toFixed(0)} m`);
+    cam[1] = ground + 20;
+  }
   let look = vec('look', preset.look);
   if (preset.lookMoon && ctx.env) {
     // aim a bit below the moon so the moon glitter on the water is in view too
