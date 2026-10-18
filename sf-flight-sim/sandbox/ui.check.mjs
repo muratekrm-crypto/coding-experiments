@@ -186,6 +186,40 @@ try {
     await page.close();
   }
 
+  // ---------------------------------------------------------------- mission pointer stays clear of the HUD
+  for (const [vw, vh, touch, turn] of [
+    [1280, 720, false, 0.97],
+    [1280, 720, false, 0.5],
+    [390, 844, true, 0.97],
+    [390, 844, true, -0.6],
+    [844, 390, true, 0.97],
+  ]) {
+    page = await open(`scene=behind&turn=${turn}${touch ? '&touch=1' : ''}`, { width: vw, height: vh }, touch ? { hasTouch: true, isMobile: true } : {});
+    const r = await page.evaluate(async () => {
+      await window.__frame(3);
+      const m = window.__ui.marker;
+      const R = [];
+      const vis = (el) => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+      const box = (el, name) => {
+        const b = el.getBoundingClientRect();
+        return { name, x: b.left, y: b.top, w: b.width, h: b.height };
+      };
+      document.querySelectorAll('.sfui-touch .tc, .sfui-ann, .sfui-toast:not(.out)').forEach((e, i) => vis(e) && R.push(box(e, `${e.className.split(' ')[0]}${i}`)));
+      for (const [sel, name] of [['.sfui-mhud', 'mission'], ['.sfui-map', 'map'], ['.sfui-fps', 'fps']]) {
+        const e = document.querySelector(sel);
+        if (vis(e)) R.push(box(e, name));
+      }
+      const L = window.__ui.layout;
+      for (const k of ['pfd', 'engine', 'strip']) if (L[k]) R.push({ name: k, ...L[k] });
+      const rad = 22; // pointer tip distance
+      const hits = R.filter((b) => m.x + rad > b.x && m.x - rad < b.x + b.w && m.y + rad > b.y && m.y - rad < b.y + b.h).map((b) => b.name);
+      const lab = Number.isFinite(m.lx) ? R.filter((b) => m.lx + 30 > b.x && m.lx - 30 < b.x + b.w && m.ly + 9 > b.y && m.ly - 9 < b.y + b.h).map((b) => b.name) : [];
+      return { kind: m.kind, x: Math.round(m.x), y: Math.round(m.y), label: Number.isFinite(m.lx), hits, lab };
+    });
+    check(`${vw}x${vh}${touch ? ' touch' : ''} turn ${turn}: off-screen ring pointer + label clear of every HUD box`, r.kind === 'pointer' && r.hits.length === 0 && r.lab.length === 0, JSON.stringify(r));
+    await page.close();
+  }
+
   // ---------------------------------------------------------------- short desktop window: FLY visible
   page = await open('scene=menu', { width: 960, height: 540 });
   await frames(page, 2);

@@ -238,7 +238,7 @@ function placeCamera() {
   if (!preset.follow) return;
   const amb = ctx.ambient;
   if (preset.follow === 'gull') {
-    // follow gull #20 (Pier 39 flock): position + heading from its instance matrix
+    // follow gull #20 (the Crissy Field flock, birds 14–25): position + heading from its instance matrix
     const m = amb.birds?.group.children[0];
     if (!m) return;
     const M = new THREE.Matrix4();

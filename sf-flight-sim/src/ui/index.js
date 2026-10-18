@@ -860,6 +860,10 @@ export async function init(ctx) {
     get layout() {
       return layout;
     },
+    /** Mission marker drawn last frame: { kind: none|brackets|pointer, x, y, lx, ly } (CSS px). */
+    get marker() {
+      return { ...hud.lastMarker };
+    },
     /** Fraction of the viewport covered by HUD panels + small map. */
     coverage() {
       if (!layout) return 0;
