@@ -11,7 +11,7 @@ import { createAirTraffic } from './airTraffic.js';
 import { FLAG, STRIDE, F, PERF } from './flightpaths.js';
 import { SEED } from './index.js';
 import { mulberry32 } from './rng.js';
-import { simulateTakeoff, simulateRespawn, simulateAiPairs, runScenario, scenarioPath, SCENARIOS } from './tools/runwaySim.mjs';
+import { simulateTakeoff, simulateRespawn, simulateAiPairs, runScenario, scenarioPath, SCENARIOS, MANEUVERS } from './tools/runwaySim.mjs';
 
 const R = getAmbientRunways(null);
 const mk = () => createAirTraffic({ runways: R, seed: SEED });
@@ -139,6 +139,59 @@ describe('runway protection', () => {
       }
     }
     expect(flights).toBe(60);
+  }, 240000);
+
+  it('the controller estimates the player turn rate and acceleration from its 0.25 s ticks', () => {
+    const tr = mk();
+    tr.update(4000);
+    const pl = { x: 0, y: 400, z: 0, vx: 0, vy: 0, vz: 0, agl: 400, heading: 0, radius: 7 };
+    // a right-hand orbit: 50 m/s on a 500 m radius = +0.1 rad/s (heading increasing), 0.25 s ticks
+    for (let k = 0; k < 40; k++) {
+      const a = 0.1 * k * 0.25;
+      Object.assign(pl, { x: 500 * Math.sin(a), z: -500 * Math.cos(a), vx: 50 * Math.cos(a), vz: 50 * Math.sin(a) });
+      tr.setPlayer(pl);
+      tr.update(4000 + (k + 1) * 0.25);
+    }
+    expect(tr.motion.turn).toBeCloseTo(0.1, 3);
+    expect(Math.abs(tr.motion.acc)).toBeLessThan(1e-6);
+    // straight north, accelerating at 2 m/s² (take-off roll)
+    for (let k = 0; k < 40; k++) {
+      Object.assign(pl, { x: 0, z: -k, vx: 0, vz: -(10 + 2 * k * 0.25) });
+      tr.setPlayer(pl);
+      tr.update(4010 + (k + 1) * 0.25);
+    }
+    expect(Math.abs(tr.motion.turn)).toBeLessThan(1e-3);
+    expect(tr.motion.acc).toBeCloseTo(2, 3);
+    // a clock jump (seek) or a purge (respawn) restarts the estimate
+    tr.purge();
+    expect(tr.motion.acc).toBe(0);
+    expect(tr.motion.turn).toBe(0);
+  });
+
+  it('no AI fades out near a manoeuvring player unless it would really conflict, and none touches it (orbits, S-turns, base turns, crossings at the 28 finals)', async () => {
+    // QA: a C172 circling beside the 28L/28R finals (never crossing them) had arrivals 0.5–2.5 km
+    // away faded out — 92 fades in 90 ten-minute orbits, real closest approaches 180–920 m: the
+    // guard extrapolated a turning player along a straight line, which sweeps every direction.
+    // The last manoeuvres fly THROUGH the arrival stream: there the guard must still prevent every
+    // contact (each of its fades then a genuine conflict).
+    const rnd = mulberry32(909);
+    let flights = 0;
+    let fades = 0;
+    for (const sc of MANEUVERS) {
+      for (let i = 0; i < 5; i++) {
+        const T0 = 3600 + rnd() * 14400;
+        const wait = rnd() * 60;
+        const r = runScenario(mk(), scenarioPath(R, sc, wait), T0, { near: 2500 });
+        const bad = r.vanishings.filter((v) => !v.justified);
+        expect(bad, `${sc.name} T0=${T0.toFixed(0)} wait=${wait.toFixed(0)}: ${JSON.stringify(bad[0])}`).toEqual([]);
+        expect(r.hits, `${sc.name} T0=${T0.toFixed(0)} wait=${wait.toFixed(0)}: contact ${JSON.stringify(r.hits[0])}`).toEqual([]);
+        fades += r.vanishings.length;
+        flights++;
+        await breathe();
+      }
+    }
+    expect(flights).toBe(MANEUVERS.length * 5);
+    expect(fades).toBeLessThan(flights); // (before the fix: ~1 per orbit minute beside the finals)
   }, 240000);
 
   it('a respawn lined up on a runway clears it: nothing within 45 m of the spawn point', async () => {

@@ -14,7 +14,12 @@
 //     traffic: one take-off roll at a time across crossing runways, nothing enters a runway with
 //     an arrival within 75 s, 01 departures wait for a heavy rolling through
 //   • conflict guard — the only fade: every 0.25 s each AI's own trajectory is predicted 20 s ahead
-//     against the player's; anything that would come too close is retired (faded, no longer solid)
+//     against three futures of the player's: straight along the current track, the current turn
+//     continuing (circling), and the turn-rate trend continuing (S-turns reverse). An AI is retired
+//     (faded, no longer solid) when it would come too close within 6 s if the turn continues (2.5 s
+//     straight), or in ALL three futures on 3 consecutive checks: a turning player's straight-line
+//     projection sweeps every direction, so it alone would fade arrivals that a circling or
+//     weaving player never comes near
 //   • after a respawn/aircraft change every movement whose next 90 s cross the player's runway
 //     strip or spawn point is removed at once (the camera has just cut to the spawn)
 // All per-frame work is allocation-free (inputs come through the `clock` / player objects).
@@ -130,6 +135,25 @@ const ARR_WINDOW = 75; // s: nothing enters / rolls on a runway with an arrival 
  */
 const NEVER = 1e30;
 const CROSS_WINDOW = 90; // s: 01 departures don't roll this long before a heavy rolls through their runway
+/** s: a departure already on the player's landing runway still takes off if airborne this long before the player's threshold */
+const DEP_RELEASE = 25;
+// conflict guard
+const GUARD_HORIZON = 20; // s
+const GUARD_STEP = 0.5; // s
+/** s: a conflict this close in the turning future (the best short-term predictor) retires at once */
+const IMMINENT = 6;
+/** s: … and this close in the straight one (both futures agree within ~20 m this early) */
+const IMMINENT_STRAIGHT = 2.5;
+/** consecutive 0.25 s checks a later conflict must be predicted in both futures before it retires */
+const PERSIST = 3;
+/** samples of the player-path prediction (the purge looks 90 s ahead every 1 s) */
+const PRED_MAX = 96;
+/** s of ambient clock between the velocity samples of the player's motion estimate (≥; ticks are 0.25 s) */
+const MOTION_DT = 0.2;
+/** the third future extrapolates the turn-rate trend for this long (s), then holds the rate … */
+const TREND_T = 10;
+/** … within ±this (rad/s; a 45° bank at C172 speeds is ~0.2) */
+const TREND_CAP = 0.25;
 
 /**
  * Creates the AI air-traffic controller.
@@ -386,6 +410,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       // decisions (refreshed every 0.25 s): departures hold short / hold their roll (holdP: for the
       // player), arrivals must go around
       holdEnter: false, holdRoll: false, holdP: false, mustGA: false,
+      guardN: 0, // consecutive guard checks with a (not yet imminent) conflict in both player futures
     });
   }
   /** Ambient clock input (s): write clock.T, then call step() — or use update(T). */
@@ -411,10 +436,13 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   const blocked = {};
   /** departures from this runway hold short / line up and wait (player on it or a crossing runway, landing, climbing out) */
   const holdDep = {};
+  /** … and the only reason is that the player lands on it (a departure already on it may still go first) */
+  const landOnly = {};
   for (const key of KEYS) {
     occupied[key] = false;
     blocked[key] = false;
     holdDep[key] = false;
+    landOnly[key] = false;
   }
   /** The runway the player is landing on ('' = none), distance to its threshold (m) and time to it (s). */
   const final = { ambFinal: 1, key: '', dist: 0.5, time: 0.5 };
@@ -425,6 +453,17 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   const stats = { spawned: 0, swapped: 0, skipped: 0, thinned: 0, goArounds: 0, goAroundsCancelled: 0, holds: 0, retired: 0, purged: 0, guarded: 0 };
   /** Last player state given to setPlayer() (null = none). */
   let player = null;
+  /**
+   * The player's motion, estimated here from successive setPlayer() calls (so every caller gets
+   * it): along-track acceleration `acc` (m/s², ±5: take-off roll, braking) and track turn rate
+   * `turn` (rad/s, + = right) and its rate of change `trend` (rad/s²), each smoothed over two
+   * samples ≥ MOTION_DT of ambient clock apart. vx, vz, gs, t: the reference sample; valid: a
+   * reference exists. purge() zeroes the estimates (a respawn is a jump, not a manoeuvre).
+   */
+  const motion = { ambMotion: 1, acc: 0.5, turn: 0.5, trend: 0.5, gs: 0.5, vx: 0.5, vz: 0.5, t: 0.5, valid: false };
+  motion.acc = 0;
+  motion.turn = 0;
+  motion.trend = 0;
 
   function freeSlot() {
     for (let i = 0; i < slots.length; i++) if (!slots[i].active) return slots[i];
@@ -481,6 +520,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     s.holdRoll = false;
     s.holdP = false;
     s.mustGA = false;
+    s.guardN = 0;
     s.airline = p.airline;
     s.flight = p.flight;
     s.livery = p.livery;
@@ -569,9 +609,53 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
 
   // ------------------------------------------------------------------ player state → runway flags
   /**
-   * Updates the protection flags from the player state (call every ~0.25 s).
-   * @param {null|{x:number,y:number,z:number,vx:number,vy?:number,vz:number,agl:number,heading?:number,acc?:number,radius?:number}} pl
-   *   player (null = none). agl: gear height above ground; acc: along-track acceleration (m/s²).
+   * Motion estimate update from the velocity of player `pl` (see `motion`): a new sample once
+   * ≥ MOTION_DT of ambient clock has passed since the reference; a clock jump (seek, > 2 s) or no
+   * reference restarts it. Arithmetic only (Math.sqrt): allocation-free in every V8 tier.
+   */
+  function trackMotion(pl) {
+    const vx = pl.vx;
+    const vz = pl.vz;
+    const gs = Math.sqrt(vx * vx + vz * vz);
+    const dt = clock.T - motion.t;
+    if (motion.valid && dt >= MOTION_DT && dt < 2) {
+      const pg = motion.gs;
+      let a = motion.acc * 0.5 + ((gs - pg) / dt) * 0.5;
+      a = a > 5 ? 5 : a < -5 ? -5 : a;
+      motion.acc = a === a ? a : 0; // NaN → 0
+      // sin(track change) / dt — the change is a few degrees per sample at most (≈ the angle)
+      let w = 0;
+      const pvx = motion.vx;
+      const pvz = motion.vz;
+      if (gs > 5 && pg > 5 && pvx * vx + pvz * vz > 0) w = (pvx * vz - pvz * vx) / (pg * gs * dt);
+      const w0 = motion.turn;
+      w = w0 * 0.5 + w * 0.5;
+      w = w > 0.6 ? 0.6 : w < -0.6 ? -0.6 : w;
+      w = w === w ? w : 0;
+      motion.turn = w;
+      let tr = motion.trend * 0.5 + ((w - w0) / dt) * 0.5;
+      tr = tr > 0.1 ? 0.1 : tr < -0.1 ? -0.1 : tr;
+      motion.trend = tr === tr ? tr : 0;
+    } else if (motion.valid && dt >= 0 && dt < MOTION_DT) {
+      return; // too soon for a new sample: keep the reference and the estimates
+    } else {
+      motion.acc = 0;
+      motion.turn = 0;
+      motion.trend = 0;
+    }
+    const ok = gs === gs; // NaN velocity: no reference
+    motion.valid = ok;
+    motion.gs = ok ? gs : 0;
+    motion.vx = ok ? vx : 0;
+    motion.vz = ok ? vz : 0;
+    motion.t = clock.T;
+  }
+
+  /**
+   * Updates the protection flags from the player state (call every ~0.25 s, before step()); also
+   * feeds the player's motion estimate (acceleration, turn rate) for the conflict guard.
+   * @param {null|{x:number,y:number,z:number,vx:number,vy?:number,vz:number,agl:number,heading?:number,radius?:number}} pl
+   *   player (null = none). agl: gear height above ground; radius: the player's guard radius (m).
    */
   function setPlayer(pl) {
     player = pl;
@@ -581,11 +665,16 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       occupied[key] = false;
       blocked[key] = false;
       holdDep[key] = false;
+      landOnly[key] = false;
     }
     final.key = '';
     final.dist = 0;
     final.time = 0;
-    if (!pl) return;
+    if (!pl) {
+      motion.valid = false;
+      return;
+    }
+    trackMotion(pl);
     // Allocation-free in every V8 tier. Maglev (the mid tier) boxes floats for: Math.min/max,
     // Number.isFinite, Math.hypot (builtin calls), a variable seeded with a non-literal constant
     // (Infinity, a module const), and some `a < 0 ? -a : a` ternaries — use Math.abs, literals,
@@ -644,7 +733,10 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     if (final.key !== '') {
       blocked[final.key] = true;
       final.time = final.dist / (gs > 15 ? gs : 15);
-      if (final.dist < LAND_HOLD) holdDep[final.key] = true;
+      if (final.dist < LAND_HOLD) {
+        landOnly[final.key] = !holdDep[final.key];
+        holdDep[final.key] = true;
+      }
       if (final.dist < CROSS_LAND) {
         const list = crossings[final.key];
         for (let j = 0; j < list.length; j++) holdDep[list[j].other] = true;
@@ -751,7 +843,12 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const busy = runwayBusy(s);
     s.holdP = pHold;
     s.holdEnter = pHold || busy;
-    s.holdRoll = pHold || busy || crossingBusy(s);
+    // Already on the runway (entering / lined up) when the player turns final for it: cleared for
+    // take-off ahead of the player while it can be airborne DEP_RELEASE s before the player reaches
+    // the threshold — waiting there would leave it in the player's landing path.
+    let pRoll = pHold;
+    if (pHold && landOnly[s.runway] && s.local > s.tpl.marks.holdShort + 0.5 && final.time > s.tpl.marks.liftoff - s.local + DEP_RELEASE) pRoll = false;
+    s.holdRoll = pRoll || busy || crossingBusy(s);
   }
 
   function decide() {
@@ -781,18 +878,26 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     else if (s.holdRoll && s.local <= m.roll + 1e-6) lim.t = m.roll - 0.5;
   }
 
+  // ---- the player's predicted path, refreshed by predict() before each guard / purge pass:
+  // sample k (time k * pred.step) of future h at [h * PRED_MAX + k]: H0 (h = 0) straight along the
+  // current track, H1 the current turn continuing at the measured track turn rate, H2 the turn rate
+  // changing at its measured trend for TREND_T s (an S-turn reverses, a roll-in tightens). All:
+  // constant along-track acceleration (never reversing), constant climb rate (predY).
+  const predX = new Float64Array(3 * PRED_MAX);
+  const predZ = new Float64Array(3 * PRED_MAX);
+  const predY = new Float64Array(PRED_MAX);
+  const pred = { ambPred: 1, n: 0, step: 0.5, turning: false };
+  /** conflicts() result: first conflict time (s) in each future (NEVER = none). */
+  const hitT = new Float64Array(3);
+  /** conflicts() scratch: AI − player offset at the previous sample, per future (x, y, z). */
+  const prevRel = new Float64Array(9);
+
   /**
-   * Predicts slot s against the player for `horizon` s (every `step` s). True if the two come
-   * within the guard radius — or, with `strip`, if s is on the ground/low inside the strip of a
-   * runway the player occupies.
+   * Fills the player-path prediction for `horizon` s every `step` s; `useTurn` false: straight only
+   * (H1 = H2 = H0). Allocation-free: plain arithmetic (the per-step rotations use short sine/cosine
+   * series: |turn rate × step| ≤ 0.3 rad).
    */
-  function conflicts(s, pl, horizon, step, strip) {
-    const tpl = s.tpl;
-    holdLimit(s);
-    const stop = lim.t;
-    const base = TRAFFIC_RADIUS[s.type] + (pl.radius > 0 ? pl.radius : 20);
-    const r2 = (base + GUARD_MARGIN) * (base + GUARD_MARGIN);
-    const r2Still = (base + HOLD_MARGIN) * (base + HOLD_MARGIN);
+  function predict(pl, horizon, step, useTurn) {
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     let ux = 0;
     let uz = 0;
@@ -806,28 +911,159 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       ux = Math.sin(h);
       uz = -Math.cos(h);
     }
-    const pa = pl.acc;
-    const acc = pa > 4 ? 4 : pa < -4 ? -4 : pa === pa ? pa : 0; // NaN/undefined → 0
+    const pa = motion.acc;
+    const acc = pa > 4 ? 4 : pa < -4 ? -4 : pa;
     const pvy = pl.vy;
     const vy = pvy > -1e9 ? pvy : 0; // undefined / NaN → 0
+    const turns = useTurn && gs > 5;
+    const w = turns ? motion.turn : 0;
+    const trend = turns ? motion.trend : 0;
+    const aw = Math.abs(w);
+    const cap = aw > TREND_CAP ? aw : TREND_CAP; // (a steady fast turn stays itself in H2)
+    let n = ((horizon / step) | 0) + 1;
+    if (n > PRED_MAX) n = PRED_MAX;
+    pred.n = n;
+    pred.step = step;
+    pred.turning = w !== 0 || trend !== 0;
+    // H1: rotation of its direction per step (a) and per half step (b)
+    const a = w * step;
+    const a2 = a * a;
+    const ca = 1 - (a2 / 2) * (1 - a2 / 12);
+    const sa = a * (1 - (a2 / 6) * (1 - a2 / 20));
+    const b = a * 0.5;
+    const b2 = b * b;
+    const cb = 1 - (b2 / 2) * (1 - b2 / 12);
+    const sb = b * (1 - (b2 / 6) * (1 - b2 / 20));
+    const x = pl.x;
+    const z = pl.z;
+    let x1 = x;
+    let z1 = z;
+    let dx = ux;
+    let dz = uz;
+    let x2 = x;
+    let z2 = z;
+    let ex = ux;
+    let ez = uz;
+    let dPrev = 0;
+    for (let k = 0; k < n; k++) {
+      const t = k * step;
+      let d = gs * t + 0.5 * acc * t * t;
+      if (acc < 0 && gs + acc * t < 0) d = (gs * gs) / (-2 * acc);
+      predX[k] = x + ux * d;
+      predZ[k] = z + uz * d;
+      predY[k] = pl.y + vy * t;
+      if (k > 0) {
+        // midpoint rule: advance along the direction half a step into the turn, then turn a full step
+        const dd = d - dPrev;
+        x1 += (dx * cb - dz * sb) * dd;
+        z1 += (dx * sb + dz * cb) * dd;
+        const nx = dx * ca - dz * sa;
+        dz = dx * sa + dz * ca;
+        dx = nx;
+        // H2: the turn rate at the middle of the step, trend-extrapolated (TREND_T s, ±cap)
+        const tm = t - step * 0.5;
+        let wm = w + trend * (tm < TREND_T ? tm : TREND_T);
+        wm = wm > cap ? cap : wm < -cap ? -cap : wm;
+        const e = wm * step;
+        const e2 = e * e;
+        const ce = 1 - (e2 / 2) * (1 - e2 / 12);
+        const se = e * (1 - (e2 / 6) * (1 - e2 / 20));
+        const f = e * 0.5;
+        const f2 = f * f;
+        const cf = 1 - (f2 / 2) * (1 - f2 / 12);
+        const sf = f * (1 - (f2 / 6) * (1 - f2 / 20));
+        x2 += (ex * cf - ez * sf) * dd;
+        z2 += (ex * sf + ez * cf) * dd;
+        const mx = ex * ce - ez * se;
+        ez = ex * se + ez * ce;
+        ex = mx;
+      }
+      predX[PRED_MAX + k] = x1;
+      predZ[PRED_MAX + k] = z1;
+      predX[2 * PRED_MAX + k] = x2;
+      predZ[2 * PRED_MAX + k] = z2;
+      dPrev = d;
+    }
+  }
+
+  /**
+   * Predicts slot s against the player's predicted path (predict() first). True if the two come
+   * within the guard radius in any future — closest approach on every segment between samples, so
+   * fast closings (a jet head-on: 150 m per step) cannot slip between them. First conflict times in
+   * hitT[0] (straight), hitT[1] (turning), hitT[2] (turn trend). With `strip`, also true if s is on
+   * the ground/low inside the strip of a runway the player occupies (then all three = that time).
+   */
+  function conflicts(s, pl, strip) {
+    const tpl = s.tpl;
+    holdLimit(s);
+    const stop = lim.t;
+    const base = TRAFFIC_RADIUS[s.type] + (pl.radius > 0 ? pl.radius : 20);
+    const r2 = (base + GUARD_MARGIN) * (base + GUARD_MARGIN);
+    const r2Still = (base + HOLD_MARGIN) * (base + HOLD_MARGIN);
+    const step = pred.step;
+    const turning = pred.turning;
+    const nh = turning ? 3 : 1; // (straight only: the three futures are one)
     const left = tpl.duration - s.local;
-    const end = horizon < left ? horizon : left;
-    for (let t = 0; t <= end; t += step) {
+    let n = pred.n;
+    const nLeft = ((left / step) | 0) + 1;
+    if (nLeft < n) n = nLeft;
+    hitT[0] = NEVER;
+    hitT[1] = NEVER;
+    hitT[2] = NEVER;
+    let found = false;
+    let wasStill = false;
+    for (let k = 0; k < n; k++) {
+      const t = k * step;
       let lt = s.local + t;
       if (lt > stop) lt = stop;
       probe.t = lt;
       sampleTemplateAt(tpl, probe);
-      // player: constant along-track acceleration (never reversing), constant climb rate
-      let d = gs * t + 0.5 * acc * t * t;
-      if (acc < 0 && gs + acc * t < 0) d = (gs * gs) / (-2 * acc);
-      const px = pl.x + ux * d;
-      const pz = pl.z + uz * d;
-      const py = pl.y + vy * t;
-      const dx = probe.x - px;
-      const dy = probe.y + 3 - py;
-      const dz = probe.z - pz;
       // a standing AI (held, or waiting in its template) needs no margin for its own path
-      if (dx * dx + dy * dy + dz * dz < (lt >= stop || probe.speed < 0.5 ? r2Still : r2)) return true;
+      const still = lt >= stop || probe.speed < 0.5;
+      const rr = still && (k === 0 || wasStill) ? r2Still : r2;
+      wasStill = still;
+      const ry = probe.y + 3 - predY[k];
+      for (let h = 0; h < nh; h++) {
+        if (hitT[h] !== NEVER) continue;
+        const o = h * PRED_MAX + k;
+        const rx = probe.x - predX[o];
+        const rz = probe.z - predZ[o];
+        const j = h * 3;
+        if (k === 0) {
+          if (rx * rx + ry * ry + rz * rz < rr) {
+            hitT[h] = 0;
+            found = true;
+          }
+        } else {
+          // closest approach on the segment from the previous sample (both move ~linearly in a step)
+          const qx = prevRel[j];
+          const qy = prevRel[j + 1];
+          const qz = prevRel[j + 2];
+          const sx = rx - qx;
+          const sy = ry - qy;
+          const sz = rz - qz;
+          const ss = sx * sx + sy * sy + sz * sz;
+          let u = ss > 1e-9 ? -(qx * sx + qy * sy + qz * sz) / ss : 1;
+          u = u < 0 ? 0 : u > 1 ? 1 : u;
+          const mx = qx + sx * u;
+          const my = qy + sy * u;
+          const mz = qz + sz * u;
+          if (mx * mx + my * my + mz * mz < rr) {
+            hitT[h] = t - step + u * step;
+            found = true;
+          }
+        }
+        prevRel[j] = rx;
+        prevRel[j + 1] = ry;
+        prevRel[j + 2] = rz;
+      }
+      if (!turning) {
+        if (found) {
+          hitT[1] = hitT[0];
+          hitT[2] = hitT[0];
+          return true;
+        }
+      } else if (hitT[0] < NEVER && hitT[1] < NEVER && hitT[2] < NEVER) return true;
       if (strip && probe.y - probe.gy < 60) {
         for (let i = 0; i < KEYS.length; i++) {
           if (!occupied[KEYS[i]]) continue;
@@ -836,19 +1072,30 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
           const rz = probe.z - rw.z;
           const along = rx * rw.dx + rz * rw.dz;
           const lat = -rx * rw.dz + rz * rw.dx;
-          if (along > -200 && along < rw.length + 200 && lat < rw.width / 2 + 45 && lat > -rw.width / 2 - 45) return true;
+          if (along > -200 && along < rw.length + 200 && lat < rw.width / 2 + 45 && lat > -rw.width / 2 - 45) {
+            hitT[0] = t;
+            hitT[1] = t;
+            hitT[2] = t;
+            return true;
+          }
         }
       }
     }
-    return false;
+    return found;
   }
 
-  /** Conflict guard (call every ~0.25 s): retires any AI predicted to come too close within 20 s. */
+  /**
+   * Conflict guard (call every ~0.25 s, after setPlayer): retires an AI that would come too close
+   * to the player within 20 s — at once when the conflict is imminent (≤ 6 s if the current turn
+   * continues, ≤ 2.5 s straight ahead), otherwise only when it is predicted in ALL three futures
+   * (straight, turning, turn trend) on PERSIST consecutive checks. A retired AI stops being solid at
+   * once, so the short imminent horizon still prevents every contact.
+   */
   function guard() {
     const pl = player;
     if (!pl) return;
-    const pa = pl.acc > 0 ? pl.acc : pl.acc < 0 ? -pl.acc : 0;
-    const vp = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz) + 2 * pa * 20;
+    predict(pl, GUARD_HORIZON, GUARD_STEP, true);
+    const vp = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz) + 2 * Math.abs(motion.acc) * GUARD_HORIZON;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active || s.retiring) continue;
@@ -856,11 +1103,17 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       sampleTemplateAt(s.tpl, probe);
       const dx = probe.x - pl.x;
       const dz = probe.z - pl.z;
-      const reach = (probe.speed + 90 + vp) * 20 + 300; // AI may speed up (take-off roll)
-      if (dx * dx + dz * dz > reach * reach) continue;
       const dy = probe.y - pl.y;
-      if (dy > 900 || dy < -900) continue;
-      if (conflicts(s, pl, 20, 0.5, false)) retire(s, 'guarded');
+      const reach = (probe.speed + 90 + vp) * GUARD_HORIZON + 300; // AI may speed up (take-off roll)
+      if (dx * dx + dz * dz > reach * reach || dy > 900 || dy < -900 || !conflicts(s, pl, false)) {
+        s.guardN = 0;
+        continue;
+      }
+      if (hitT[1] <= IMMINENT || hitT[0] <= IMMINENT_STRAIGHT) retire(s, 'guarded');
+      else if (hitT[0] < NEVER && hitT[1] < NEVER && hitT[2] < NEVER) {
+        s.guardN++;
+        if (s.guardN >= PERSIST) retire(s, 'guarded');
+      } else s.guardN = 0;
     }
   }
 
@@ -873,11 +1126,16 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   function purge() {
     const pl = player;
     if (!pl) return 0;
+    // a respawn is a jump, not a manoeuvre: no acceleration / turn estimate across it (straight)
+    motion.acc = 0;
+    motion.turn = 0;
+    motion.trend = 0;
+    predict(pl, 90, 1, false);
     let n = 0;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
       if (!s.active) continue;
-      if (s.retiring || conflicts(s, pl, 90, 1, true)) {
+      if (s.retiring || conflicts(s, pl, true)) {
         s.active = false;
         s.solid = false;
         s.holding = false;
@@ -1010,6 +1268,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     final,
     crossings,
     stats,
+    /** The player's motion estimate (acc m/s², turn rad/s) the conflict guard extrapolates. */
+    motion,
     runways: R,
     setPlayer,
     setActivity,

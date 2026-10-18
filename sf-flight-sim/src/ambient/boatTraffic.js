@@ -4,7 +4,8 @@
 //   shuttles (ferries, tour boats, ships, tugs): sail A→B along the planned track, dwell at the
 //     dock, back out to the planned turning point, pivot 180°, sail B→A, dwell, back out, pivot…
 //     Ships fade out at their offshore end (they "leave for the Pacific") and fade back in.
-//   loops (sailboats): constant speed around a closed circuit; hidden at night.
+//   loops (sailboats): constant speed around a closed circuit; each one heads home at its own
+//     point of dusk (night factor 0.36–0.54), so at any fixed time a sailboat is there or not.
 //   anchored ships: fixed position, slow swing around the anchor.
 // Tracks come from src/ambient/data/routes.json (src/ambient/tools/planRoutes.mjs).
 import { hash3 } from './rng.js';
@@ -12,6 +13,9 @@ import { hullOf } from './boatRoutes.js';
 
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
+/** Night-factor band over which the sailboats head home (each at its own hashed level within it). */
+export const SAIL_NIGHT_FROM = 0.36;
+export const SAIL_NIGHT_TO = 0.54;
 
 /**
  * Hyper-period (s): every shuttle cycle is stretched (longer dwells) to HYPER / m for an integer m,
@@ -356,6 +360,9 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         amp: BOAT_KINDS[kind].bob + 0, // bob amplitude, m
         sizeK: 40 / Math.max(hullOf(r).length, 10), // smaller hulls pitch/roll more
         vRef: kind === 'ship' ? 6 : kind === 'sail' ? 4 : 12, // speed of a full wake, m/s
+        // sailboats: night factor at which this one is in port (spread over the dusk band, so the
+        // fleet thins out as night falls instead of every hull half-dissolving at once)
+        nightOut: SAIL_NIGHT_FROM + (SAIL_NIGHT_TO - SAIL_NIGHT_FROM) * hash3(seed, routes.length * 31 + j, 13),
       });
     }
   }
@@ -474,11 +481,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         alpha = q < 1 ? 1 - q : 0;
       }
     }
-    if (b.sail) {
-      // sailboats head home at dusk: fade out between night 0.35 and 0.55
-      const a = (0.55 - env.night) * 5;
-      alpha = a > 1 ? 1 : a < 0 ? 0 : a;
-    }
+    if (b.sail) alpha = env.night < b.nightOut ? 1 : 0; // home at its own point of dusk (boats.js fades the change)
     hdg %= 360;
     if (hdg < 0) hdg += 360;
     // sea state: heave, pitch and roll from a few incommensurate sines (+ heel for sailboats)

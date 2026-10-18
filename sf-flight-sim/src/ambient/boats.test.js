@@ -118,6 +118,31 @@ describe('boat traffic', () => {
     expect(o.alpha).toBe(0);
   }, 60000);
 
+  it('at a fixed dusk/dawn time every sailboat is either there or in port (no half-dissolved ghosts); the fleet thins out as night falls', () => {
+    // QA: at the 6.9 h preset (night factor 0.446) every sailboat sat at alpha 0.52 indefinitely — a
+    // dithered see-through hull under full-strength nav lights.
+    const sails = traffic.boats.filter((b) => b.kind === 'sail');
+    expect(sails.length).toBeGreaterThan(8);
+    const o = {};
+    let prev = Infinity;
+    const present = {};
+    for (const night of [0, 0.3, 0.35, 0.38, 0.42, 0.446, 0.48, 0.5, 0.53, 0.55, 0.6, 1]) {
+      let n = 0;
+      for (const b of sails) {
+        traffic.sample(b, 1234, o, { night, windFromDeg: 280 });
+        expect(o.alpha === 0 || o.alpha === 1, `${b.id} at night ${night}: alpha ${o.alpha}`).toBe(true);
+        n += o.alpha;
+      }
+      expect(n, `night ${night}`).toBeLessThanOrEqual(prev);
+      prev = n;
+      present[night] = n;
+    }
+    expect(present[0.35]).toBe(sails.length);
+    expect(present[0.55]).toBe(0);
+    expect(present[0.446]).toBeGreaterThan(0.2 * sails.length); // dawn preset: some out, some home
+    expect(present[0.446]).toBeLessThan(0.8 * sails.length);
+  }, 60000);
+
   it('no two hulls ever overlap (periodic schedule, one hyper-period scanned)', () => {
     for (const b of traffic.boats) if (b.route.legs) expect(HYPER % b.route.period, b.id).toBeLessThan(1e-6 * HYPER + 1e-6 + (HYPER % b.route.period > b.route.period - 1e-6 ? b.route.period : 0));
     const conflicts = scanConflicts(routesData, { step: 1.5, pad: 2 });

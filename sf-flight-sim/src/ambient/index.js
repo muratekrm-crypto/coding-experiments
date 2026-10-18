@@ -113,11 +113,13 @@ export async function init(ctx) {
   /** Player state for the controller's protection logic (refreshed every 0.25 s). */
   // (unique leading "brand" keys on every object written per frame: private hidden classes, so no
   // other system's same-named fields can turn these float fields into boxed ones — boatTraffic.js)
-  const player = { ambPlayer: 1, x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, agl: 0.5, heading: 0.5, acc: 0.5, radius: 20.5, gs: 0.5 };
+  // (the controller estimates the player's acceleration and turn rate itself, from successive ticks)
+  const player = { ambPlayer: 1, x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, agl: 0.5, heading: 0.5, radius: 20.5 };
   /** Shared per-frame inputs of every subsystem (written here, read there: no boxed float args). */
-  const frame = { ambFrame: 1, T: T0 + 0.5, dt: 0.5, night: 0.5, activity: 0.5, windFrom: 280.5, hour: 12.5, clockNight: 0.5, uNight: -1.5 };
+  // (rdt: REAL seconds since the last frame — also while paused, when dt is 0: presentation fades)
+  const frame = { ambFrame: 1, T: T0 + 0.5, dt: 0.5, rdt: 0.5, night: 0.5, activity: 0.5, windFrom: 280.5, hour: 12.5, clockNight: 0.5, uNight: -1.5 };
   frame.T = T0;
-  const prot = { ambProt: 1, timer: 0.5, dt: 0.5 }; // protection refresh countdown (object fields: no boxed floats)
+  const prot = { ambProt: 1, timer: 0.5 }; // protection refresh countdown (object field: no boxed float)
   let purgePending = true; // the player has just spawned
   let enabled = settings.traffic !== false;
   const perf = { ambPerf: 1, updateMs: 0.5 };
@@ -135,8 +137,8 @@ export async function init(ctx) {
   /**
    * Copies the flight state into `player` — every frame, so this small function is hot and gets
    * optimized (a rarely called one stays in the baseline tier, where float math allocates). On
-   * protection ticks (`tick`, every 0.25 s; prot.dt = seconds since the last tick, 0 = reset) it
-   * also updates the along-track acceleration estimate and the controller's runway flags.
+   * protection ticks (`tick`, every 0.25 s) it also hands it to the controller (runway flags and
+   * the motion estimate of its conflict guard).
    */
   function updatePlayer(tick) {
     const st = ctx.aircraft?.state;
@@ -147,7 +149,6 @@ export async function init(ctx) {
     const v = st.velocity;
     const vx = v ? v.x : 0;
     const vz = v ? v.z : 0;
-    const gs = Math.sqrt(vx * vx + vz * vz);
     player.x = st.position.x;
     player.y = st.position.y;
     player.z = st.position.z;
@@ -161,14 +162,6 @@ export async function init(ctx) {
     const agl = st.altitudeAGL;
     player.agl = agl - agl === 0 ? agl : player.y - groundY(player.x, player.z) - (ctx.aircraft?.config?.gearHeight ?? 0);
     if (!tick) return;
-    // along-track acceleration (take-off roll / braking) for the conflict prediction
-    const dt = prot.dt;
-    if (dt > 0) {
-      let a = player.acc * 0.5 + ((gs - player.gs) / dt) * 0.5;
-      a = a > 5 ? 5 : a < -5 ? -5 : a;
-      player.acc = a;
-    }
-    player.gs = gs;
     const cfg = ctx.aircraft?.config;
     const info = ctx.aircraftVisual ? ctx.aircraftVisual.info : null;
     const vr = info ? info.radius : 0;
@@ -177,6 +170,13 @@ export async function init(ctx) {
   }
 
   function setEnabled(v) {
+    if (v && !enabled) {
+      // back on after a pause in which every movement froze while the player went on (e.g. taxied
+      // onto a frozen departure's line-up point): the first update re-evaluates the protection and
+      // purges what now conflicts BEFORE anything is published as solid again (physics runs first)
+      prot.timer = 0;
+      purgePending = true;
+    }
     enabled = v;
     root.visible = v;
     if (!v) {
@@ -199,8 +199,6 @@ export async function init(ctx) {
   // a new player aircraft/spawn: re-evaluate the protection now and clear the new runway / spawn point
   const offChanged = ctx.bus.on('aircraft:changed', () => {
     prot.timer = 0;
-    player.acc = 0;
-    player.gs = 0;
     purgePending = true;
   });
 
@@ -232,10 +230,7 @@ export async function init(ctx) {
   function updateAir() {
     prot.timer -= frame.dt;
     const protect = prot.timer <= 0 || purgePending;
-    if (protect) {
-      prot.dt = prot.timer <= 0 ? 0.25 - prot.timer : 0;
-      prot.timer = 0.25;
-    }
+    if (protect) prot.timer = 0.25;
     updatePlayer(protect);
     air.clock.T = frame.T;
     air.step();
@@ -381,6 +376,9 @@ export async function init(ctx) {
       const ts = timed ? performance.now() : 0;
       frame.dt = dt;
       frame.T += dt;
+      const time = ctx.time;
+      const rdt = time ? time.dt : dt;
+      frame.rdt = rdt > 0 ? rdt : 0;
       const h = settings.timeOfDay;
       if (h !== lastHour) {
         // clock-derived values change only with the hour setting (and a float returned from a

@@ -198,6 +198,66 @@ describe('ambient system', () => {
     ctx.ambient.dispose();
   }, 60000);
 
+  it('switching traffic back on purges what froze onto the player: nothing solid on top of it (physics runs first)', async () => {
+    // QA: traffic off → every movement freezes; the player taxis onto a frozen departure's line-up
+    // point; traffic on → the next update republished the frozen AI as solid before any protection
+    // tick, and world.collide hit it within 3 frames in 11 of 12 trials.
+    let trials = 0;
+    for (let trial = 0; trial < 4; trial++) {
+      const ctx = mockCtx();
+      const pos = new THREE.Vector3(-1500, 4, 900); // parked on the apron west of the runways
+      ctx.aircraft = { config: { wingspan: 11, gearHeight: 1 }, state: { position: pos, velocity: new THREE.Vector3(), altitudeAGL: 0, heading: 0 } };
+      const sys = await init(ctx);
+      const tr = ctx.ambient.traffic;
+      let s = null;
+      for (let T = 3600 + trial * 900; T < 3600 + trial * 900 + 7200 && !s; T += 1) {
+        ctx.ambient.setClock(T);
+        sys.update(0, ctx);
+        s = tr.slots.find((x) => x.active && x.kind === 'dep' && x.local > x.tpl.marks.lineup + 1 && x.local < x.tpl.marks.roll - 3);
+      }
+      expect(s).toBeTruthy();
+      await run(ctx, sys, 7 + trial, 1 / 60); // (protection timer at some phase)
+      const o = {};
+      tr.sample(s, o);
+      ctx.settings.traffic = false;
+      ctx.bus.emit('settings:changed', { key: 'traffic', value: false });
+      pos.set(o.x, o.y + 1.3, o.z); // taxied onto the frozen line-up point (same aircraft: no event)
+      await run(ctx, sys, 600, 1 / 60);
+      ctx.settings.traffic = true;
+      ctx.bus.emit('settings:changed', { key: 'traffic', value: true });
+      for (let f = 0; f < 3; f++) {
+        expect(ctx.world.collide(pos.x, pos.y, pos.z, 5), `trial ${trial} frame ${f}`).toBe(null); // physics step first
+        sys.update(1 / 60, ctx);
+      }
+      trials++;
+      ctx.ambient.dispose();
+    }
+    expect(trials).toBe(4);
+  }, 120000);
+
+  it('sailboats at a fixed dusk factor are fully there or gone; a change of the time of day fades them over ~1.5 s', async () => {
+    const ctx = mockCtx({ time: 18.9 });
+    ctx.env = { nightFactor: 0.3 };
+    const sys = await init(ctx);
+    const mesh = ctx.ambient.boatsSystem.meshes.sail;
+    const alphas = () => Array.from({ length: mesh.count }, (_, i) => mesh.geometry.attributes.iLivB.array[i * 4 + 3]);
+    await run(ctx, sys, 5, 1 / 60);
+    const all = mesh.count;
+    expect(all).toBeGreaterThan(8);
+    expect(alphas().every((a) => a === 1)).toBe(true);
+    ctx.env.nightFactor = 0.446; // the 6.9 h preset's dawn level (time animated by env: a step here)
+    await run(ctx, sys, 1, 1 / 60);
+    expect(alphas().some((a) => a > 0 && a < 1)).toBe(true); // those heading home fade out…
+    await run(ctx, sys, 120, 1 / 60);
+    const left = alphas();
+    expect(left.length).toBeGreaterThan(0.2 * all); // … the others stay, fully opaque
+    expect(left.length).toBeLessThan(0.8 * all);
+    expect(left.every((a) => a === 1)).toBe(true);
+    await run(ctx, sys, 600, 1 / 60);
+    expect(alphas()).toEqual(left.map(() => 1)); // and stay so
+    ctx.ambient.dispose();
+  }, 60000);
+
   it('AI aircraft and big hulls are solid obstacles', async () => {
     const ctx = mockCtx();
     const sys = await init(ctx);

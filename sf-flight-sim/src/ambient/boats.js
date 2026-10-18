@@ -33,6 +33,8 @@ const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, l
 const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
 /** Service hours (local clock) per kind: ferries ~05:30–23:00, tour/excursion boats ~08:30–21:00. */
 export const SERVICE_HOURS = Object.freeze({ ferry: [5.5, 23], tour: [8.5, 21] });
+/** s of real time over which a sailboat fades in/out when the night factor crosses its threshold */
+const SAIL_FADE = 1.5;
 /**
  * Solid height above the waterline (m) per MODEL, from the model bounding boxes (+ ~1.5 m): the
  * container ship tops out at 48 m (bridge + mast), the bulker at 36.5 m. Sailboats are not solid.
@@ -195,6 +197,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
     z: 0.5,
     hdg: 0.5,
     alpha: 0.5,
+    fade: -1.5, // sailboats: shown alpha, easing toward the sampler's present/absent (< 0: not yet set)
   }));
   let nWake = 0;
 
@@ -397,7 +400,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       return n;
     },
     /**
-     * @param {{T:number, night:number, windFrom:number, hour:number}} f shared frame state
+     * @param {{T:number, night:number, windFrom:number, hour:number, rdt?:number}} f shared frame
+     *   state (rdt: real seconds since the last frame, also while paused — sailboat fades)
      * @param {object[]} out ctx.ambient.boats (refilled in place)
      */
     update(f, out) {
@@ -406,6 +410,8 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       env.night = f.night;
       env.windFromDeg = f.windFrom;
       const hour = ((f.hour % 24) + 24) % 24;
+      const rdt = f.rdt;
+      const fadeStep = rdt > 0 ? rdt / SAIL_FADE : 1; // (no frame time: snap)
       for (let k = 0; k < MODEL_KEYS.length; k++) counts[MODEL_KEYS[k]] = 0;
       nWake = 0;
       let nOut = 0;
@@ -414,6 +420,26 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
         const b = l.boat;
         pose.t = T;
         traffic.sampleAt(b, pose, env);
+        if (b.sail) {
+          // each sailboat is present or not at a given night factor (boatTraffic: its own point of
+          // dusk); a change — the time of day being animated — fades over SAIL_FADE s instead of popping
+          const target = pose.alpha;
+          let fa = l.fade;
+          if (fa < 0) fa = target;
+          else if (fa < target) {
+            fa += fadeStep;
+            if (fa > target) fa = target;
+          } else if (fa > target) {
+            fa -= fadeStep;
+            if (fa < target) fa = target;
+          }
+          l.fade = fa;
+          if (fa !== target) {
+            pose.alpha = fa;
+            const wk = Math.abs(pose.speed) / b.vRef;
+            pose.wake = (wk < 1 ? wk : 1) * fa;
+          }
+        }
         const svc = SERVICE_HOURS[b.kind];
         if (svc !== undefined && (hour < svc[0] || hour >= svc[1])) pose.alpha = 0; // tied up for the night
         l.x = pose.x;
