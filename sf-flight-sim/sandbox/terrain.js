@@ -6,6 +6,9 @@
 //   extra: &time=19.5 &quality=low|medium|high &debug=1..4 (LOD, normals, land cover, imagery only)
 //          &water=0 (no stand-in water) &env=0 &fov=60 &cam=x,y,z&look=x,y,z (local metres)
 //          &agl=1 (cam y above ground) &fly=1 (non-manual: slow fly-forward to watch LOD morphing)
+//          &drop=imagery-hi.jpg:1 (first n loads of a data file fail: late-data polling)
+//   window.__terrainInfo() stats · window.__terrainGroundXZ(step) world x,z under each pixel (colour
+//   calibration against the imagery)
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
 import { latLonToLocal } from '../src/core/geo.js';

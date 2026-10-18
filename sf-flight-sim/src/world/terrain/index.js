@@ -230,15 +230,21 @@ export async function init(ctx) {
       }
       return true;
     };
-    if (applyLandcover(lc)) runB.terminate();
+    applyLandcover(lc);
+    const missingLandcover = () => LANDCOVER.filter((spec) => !lcTextures[spec.slot]);
+    if (!missingLandcover().length) runB.terminate();
     else {
+      // any raster still missing (another agent's pipeline still writing): fetch just those later,
+      // then extend the CPU water masks and the coastline conformance with them
+      let lcMasks = masks.slice();
       poll(
         'land cover',
         async () => {
-          const pngs = await fetchLandcover(ctx);
+          const pngs = await fetchLandcover(ctx, missingLandcover());
           if (!pngs.length) return false;
           const res = await runB.run('landcover', { pngs, zones });
           if (!applyLandcover(res)) return false;
+          lcMasks = [...lcMasks, ...res.masks];
           conformCoast(grids, res.masks);
           for (const t of heightTextures) t.needsUpdate = true;
           if (heightTex) {
@@ -247,9 +253,9 @@ export async function init(ctx) {
             for (let i = 0; i < dst.length; i++) dst[i] = THREE.DataUtils.toHalfFloat(src[i]);
             heightTex.needsUpdate = true;
           }
-          field = createHeightField(grids, { waterMasks: res.masks, flattenZones: zones });
+          field = createHeightField(grids, { waterMasks: lcMasks, flattenZones: zones });
           api.hasLandcover = field.hasLandcover;
-          return true;
+          return missingLandcover().length === 0;
         },
         () => runB.terminate(),
       );
@@ -359,10 +365,11 @@ function flatFallback() {
   };
 }
 
-async function fetchLandcover(ctx) {
+/** Land-cover PNG bytes + metadata of `specs` (default: all); rasters not there (yet) are skipped. */
+async function fetchLandcover(ctx, specs = LANDCOVER) {
   const out = [];
   await Promise.all(
-    LANDCOVER.map(async (s) => {
+    specs.map(async (s) => {
       // the small .json first: when the raster is not there (yet) that is the only request that fails
       let meta;
       try {

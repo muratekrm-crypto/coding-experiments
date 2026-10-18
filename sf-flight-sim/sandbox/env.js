@@ -1,7 +1,8 @@
 // Env sandbox: the real env system over a mock coastline (default) or the real terrain data.
 //   /sandbox/env.html?preset=noon&manual=1
 //   presets: sunrise, noon, golden, sunset, dusk, night, moon, moon-rise, karl-above, karl-gate,
-//            karl-inside, karl-sunset, coast, clouds-above, clouds-below, clouds-inside, water
+//            karl-inside, karl-sunset, coast, backlit (cumulus toward the sun), clouds-above,
+//            clouds-below, clouds-inside, water
 //   (fog presets are meant for &terrain=real; the mock coastline is for sky/light/cloud/water checks)
 //   extra: &terrain=real (real DEM + land cover), &time=19, &fog=0.6, &clouds=0.5, &quality=low,
 //          &cam=x,y,z&look=x,y,z, &fov=60, &hud=0, &plane=0 (hide the shadow-test aircraft),
@@ -27,7 +28,6 @@ const PRESETS = {
   'karl-sunset': { time: 18.7, fog: 0.85, clouds: 0.25, cam: [-3500, 800, -15000], look: [-12000, 0, -21000] },
   coast: { time: 16.5, fog: 0.35, clouds: 0.3, cam: [-2000, 2400, -9000], look: [-12500, 0, -19000] },
   backlit: { time: 16.5, fog: 0.35, clouds: 0.45, cam: [-4000, 300, -16000], look: [-14000, 1300, -12000] },
-  'clouds-above-sort': { time: 15, fog: 0.35, clouds: 0.6, cam: [-4000, 3100, -14000], look: [-5000, 2900, -15500], plane: 'near' },
   'clouds-above': { time: 14, fog: 0.35, clouds: 0.6, cam: [-4000, 3300, -14000], look: [-9000, 1500, -22000] },
   'clouds-below': { time: 16, fog: 0.2, clouds: 0.6, cam: [-4000, 250, -15000], look: [-7000, 1500, -20000] },
   'clouds-inside': { time: 14, fog: 0.2, clouds: 0.7, incloud: true, cam: [-4000, 1700, -15000], look: [-7000, 1700, -20000] },

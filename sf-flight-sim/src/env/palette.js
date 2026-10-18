@@ -202,7 +202,9 @@ export function computePalette(h, { altitude = 0 } = {}) {
   // sunlight): this keeps golden-hour / sunset tops luminous instead of dull taupe
   const sunUp = smooth(-3, 1, sunEl);
   // (after sunset: the blue-hour sky still lights the tops — never much darker than the horizon)
-  topL = Math.max(topL, lum(dayHorizon) * 1.15 * sunUp, lum(horizon) * 0.6);
+  // (around sunset the tops are the brightest thing below the horizon: the billows facing the low sun
+  // and the whole bright western sky light them — luminous peach, never a dim warm grey = taupe)
+  topL = Math.max(topL, lum(dayHorizon) * lerp(1.15, 1.55, lowSun) * sunUp, lum(horizon) * 0.6);
   // tint: white, warmed toward the sun's hue in proportion to its share — capped and kept on the
   // peach side (hue >= ~30 deg): the reddened sunset sun must not paint the tops pink or brown.
   // Without sun (blue hour, night) the tops take the cool sky-lit tint of the shaded parts.
@@ -213,7 +215,7 @@ export function computePalette(h, { altitude = 0 } = {}) {
   // layer — a soft cool grey-lavender (never the darker interior grey: that read as brown mottling)
   const skyHue = Math.max(...daySky) > 1e-9 ? scale3(daySky, 1 / Math.max(...daySky)) : [1, 1, 1];
   const shadeTint = mix3([0.97, 0.985, 1.02], skyHue, 0.2 * sunUp);
-  const tint = mix3(shadeTint, warm, Math.min(1, sunShare * 2));
+  const tint = mix3(shadeTint, warm, Math.min(1, sunShare * 2 + 0.35 * lowSun * sunUp));
   const colTop = scale3(tint, topL / Math.max(1e-9, lum(tint)));
   const shadeL = Math.max(lum(restOnTop) + 0.35 * lum(sunOnTop), topL * lerp(0.5, 0.62, lowSun));
   const colShade = scale3(shadeTint, shadeL / Math.max(1e-9, lum(shadeTint)));

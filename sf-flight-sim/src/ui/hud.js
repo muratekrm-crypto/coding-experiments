@@ -1125,7 +1125,7 @@ export class HudRenderer {
     let cx = R;
     if (d.parkingBrake) cx = this.chip(cx, yy, 'PARK BRK', C.red, 'right') - 5;
     else if ((d.brake ?? 0) > 0.1) cx = this.chip(cx, yy, 'BRAKES', C.amber, 'right') - 5;
-    if ((d.speedbrake ?? 0) > 0.05) cx = this.chip(cx, yy, 'SPD BRK', C.cyan, 'right') - 5;
+    if ((d.speedbrake ?? 0) > 0.05) this.chip(cx, yy, 'SPD BRK', C.cyan, 'right');
   }
 
   /** Small outlined status chip; returns its left x (for right-aligned stacking). */

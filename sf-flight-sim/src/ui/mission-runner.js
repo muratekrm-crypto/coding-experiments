@@ -39,7 +39,6 @@ export function createMissionRunner(ui) {
   let pendingRestart = false;
   let best = loadBest();
 
-  const rings = () => course?.rings ?? [];
   const cfg = () => ctx.aircraft?.config ?? null;
 
   function ensureRings() {

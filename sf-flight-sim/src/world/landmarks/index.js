@@ -20,7 +20,7 @@ import { LANDMARKS } from './registry.js';
 
 const BUILD_BUDGET_INIT_MS = 250; // synchronous building inside init (nearest landmarks first)
 const BUILD_BUDGET_FRAME_MS = 4; // per-frame slice afterwards
-const GEOMETRY_SLICE = 20000; // vertices packed per build step (≈ 1–2 ms) when converting a mesher
+const GEOMETRY_SLICE = 12000; // vertices packed per build step (≈ 0.5–1 ms) when converting a mesher
 const TIERS = ['base', 'farOnly', 'mid', 'near'];
 const SHADOW_DIST = 3500; // meshes nearer than this cast sun shadows
 const LOD_SCALE = { low: 0.6, medium: 0.85, high: 1 };
@@ -134,13 +134,14 @@ export async function init(ctx) {
   // ---- collision for every landmark, right away --------------------------------------------
   const tObs = performance.now();
   const entries = registerObstacles(ctx.world, kit).map((e) => ({
-    ...e, meshes: [], lights: null, leds: null, built: false, failed: false, job: null, lastD: Infinity,
+    ...e, meshes: [], lights: null, leds: null, built: false, failed: false, job: null, step: 0, lastD: Infinity,
   }));
 
   // ---- public API ------------------------------------------------------------------------------
   const tDesc = performance.now();
   const { list, bridgePaths } = describeLandmarks(LANDMARKS, kit);
-  const stats = { built: 0, total: entries.length, buildMs: 0, triangles: 0, meshes: 0, lights: 0, leds: 0 };
+  // build diagnostics: total build time, the longest single build step (and which landmark / step)
+  const stats = { built: 0, total: entries.length, buildMs: 0, triangles: 0, meshes: 0, lights: 0, leds: 0, steps: 0, maxStepMs: 0, maxStep: '' };
   const initTimings = { materials: Math.round(tObs - tInit), obstacles: Math.round(tDesc - tObs), describe: 0, build: 0, total: 0 };
   initTimings.describe = Math.round(performance.now() - tDesc);
   const api = {
@@ -352,21 +353,34 @@ export async function init(ctx) {
 
   const runQueue = (budgetMs) => {
     const t0 = performance.now();
-    while (queue.length && performance.now() - t0 < budgetMs) {
+    let t = t0;
+    while (queue.length && t - t0 < budgetMs) {
       const e = queue[0];
       try {
-        if (!e.job) e.job = buildJob(e.def);
+        if (!e.job) {
+          e.job = buildJob(e.def);
+          e.step = 0;
+        }
         const r = e.job.next();
         if (r.done) {
           queue.shift();
           e.job = null;
           finalize(e, r.value);
         }
+        const t1 = performance.now();
+        if (t1 - t > stats.maxStepMs) {
+          stats.maxStepMs = t1 - t;
+          stats.maxStep = `${e.def.id}#${e.step}`;
+        }
+        t = t1;
+        e.step++;
+        stats.steps++;
       } catch (err) {
         console.error(`[landmarks] building "${e.def.id}" failed`, err);
         e.failed = true;
         e.job = null;
         queue.shift();
+        t = performance.now();
       }
     }
     stats.buildMs += performance.now() - t0;

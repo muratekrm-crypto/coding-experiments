@@ -295,8 +295,10 @@ void terrainSurface() {
 
   // ---- land cover fractions (water, tree, built, grass)
   vec4 lc = tEstimateCover(P, n, sM, cavC);
+  vec2 lcBaseUV = tUV(uLcBaseB, p);
+  float lcBaseW = uHave.w > 0.5 ? tInside(lcBaseUV, vec2(0.004)) : 0.0;
   // beyond the land-cover rasters the far imagery tells woods (dark, green) from grass/fields
-  if (uHaveFar > 0.5) {
+  if (uHaveFar > 0.5 && lcBaseW < 1.0) {
     vec2 uv = tUV(uImgFarB, p);
     if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) {
       vec3 fc = texture(tImgFar, uv).rgb;
@@ -307,13 +309,9 @@ void terrainSurface() {
     }
   }
   float shoreBlur = lc.r;
-  if (uHave.w > 0.5) {
-    vec2 uv = tUV(uLcBaseB, p);
-    float w = tInside(uv, vec2(0.004));
-    if (w > 0.0) {
-      lc = mix(lc, texture(tLcBase, uv), w);
-      shoreBlur = mix(shoreBlur, textureLod(tLcBase, uv, 2.0).r, w);
-    }
+  if (lcBaseW > 0.0) {
+    lc = mix(lc, texture(tLcBase, lcBaseUV), lcBaseW);
+    shoreBlur = mix(shoreBlur, textureLod(tLcBase, lcBaseUV, 2.0).r, lcBaseW);
   }
   if (uHave.z > 0.5) {
     vec2 uv = tUV(uLcHiB, p);
@@ -347,7 +345,9 @@ void terrainSurface() {
   vec3 img = proc;
   vec3 imgBlur = proc; // ~4x coarser version (local contrast of built-up areas)
   float imgW = 0.0;
-  if (uHaveFar > 0.5) {
+  vec2 imgBaseUV = tUV(uImgBaseB, pw);
+  float imgBaseW = uHave.y > 0.5 ? tInside(imgBaseUV, vec2(0.012)) : 0.0;
+  if (uHaveFar > 0.5 && imgBaseW < 1.0) { // (inside the base imagery the far map is fully covered)
     vec2 uv = tUV(uImgFarB, p);
     float w = tInside(uv, vec2(0.01));
     if (w > 0.0) {
@@ -357,14 +357,10 @@ void terrainSurface() {
       imgW = w;
     }
   }
-  if (uHave.y > 0.5) {
-    vec2 uv = tUV(uImgBaseB, pw);
-    float w = tInside(uv, vec2(0.012));
-    if (w > 0.0) {
-      img = mix(img, texture(tImgBase, uv).rgb, w);
-      imgBlur = mix(imgBlur, texture(tImgBase, uv, 1.5).rgb, w);
-      imgW = max(imgW, w);
-    }
+  if (imgBaseW > 0.0) {
+    img = mix(img, texture(tImgBase, imgBaseUV).rgb, imgBaseW);
+    imgBlur = mix(imgBlur, texture(tImgBase, imgBaseUV, 1.5).rgb, imgBaseW);
+    imgW = max(imgW, imgBaseW);
   }
   if (uHave.x > 0.5) {
     vec2 uv = tUV(uImgHiB, pw);
@@ -473,9 +469,10 @@ void terrainSurface() {
     grassSlope = ((g1.ba - 0.5) * T_SLOPE_ENC * gpm * T_ROT_B * 0.012
                 + (g2.ba - 0.5) * T_SLOPE_ENC * (gpm / 3.17) * T_ROT_C * 0.03) * nearK;
   }
-  // dry grass keeps a straw hue once lit (tStrawLit, applied to the lit colour in material.js)
-  // (all natural open ground: grass, scrub and bare/sparse slopes; forests and built-up keep their hue)
-  tStrawK = clamp(grass + other, 0.0, 1.0) * land * (1.0 - 0.8 * tree) * (1.0 - built) * (1.0 - uNight);
+  // dry grass keeps a straw hue once lit (tStrawLit, applied to the lit colour in material.js): all
+  // natural ground (grass, scrub, bare slopes, dry woodland; green canopy is above the floor anyway),
+  // not built-up (terracotta roofs stay red)
+  tStrawK = land * (1.0 - built) * (1.0 - uNight);
   // greener in hollows and under shrubs, straw on the crests, greyish-green / straw patches
   col = mix(col, col * vec3(0.9, 1.04, 0.88), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
   col = mix(col, col * vec3(1.03, 1.03, 0.88), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
@@ -488,8 +485,8 @@ void terrainSurface() {
   col *= 1.0 + bK * 0.45 * clamp(lcon, -0.6, 0.6) * (1.0 - smoothstep(1500.0, 6000.0, dist));
   // mottling / stains of pavement and roofs (mean-preserving) so large paved areas (port terminals,
   // parking, rail yards) magnified from 20 m pixels are not featureless slabs
-  col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.14 * nearG + (sS.r - 0.5) * 0.18 * nearS
-                              + (sT.r - 0.5) * 0.10 * (1.0 - smoothstep(1500.0, 5000.0, dist)));
+  col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.14 * nearG + (sS.r - 0.5) * 0.18 * (1.0 - smoothstep(300.0, 2500.0, dist))
+                              + (sT.r - 0.5) * 0.12 * (1.0 - smoothstep(1500.0, 5000.0, dist)));
 
   // ---- steep slopes: rock with strata (triplanar-ish so cliffs are not stretched pixels)
   float rockK = smoothstep(0.22, 0.42, slope) * land * (1.0 - built) * (1.0 - 0.6 * tree);

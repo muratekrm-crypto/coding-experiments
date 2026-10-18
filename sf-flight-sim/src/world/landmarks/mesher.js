@@ -20,15 +20,21 @@
 
 const GROW = 1.6;
 
-class FloatBuf {
-  constructor(itemSize, cap = 4096) {
+/**
+ * Growable typed buffer. The Mesher keeps every attribute in its final GPU format while writing
+ * (float32 positions, int8 normals, uint16 colour, uint8 PBR / emissive: 29 bytes per vertex), so a
+ * big landmark's build allocates (and later copies) less than half the memory of float32 staging.
+ */
+class TypedBuf {
+  constructor(Type, itemSize, cap = 4096) {
+    this.Type = Type;
     this.itemSize = itemSize;
-    this.a = new Float32Array(cap * itemSize);
-    this.n = 0; // floats written
+    this.a = new Type(cap * itemSize);
+    this.n = 0; // elements written
   }
   ensure(extra) {
     if (this.n + extra <= this.a.length) return;
-    const b = new Float32Array(Math.max(this.a.length * GROW, this.n + extra) | 0);
+    const b = new this.Type(Math.max(this.a.length * GROW, this.n + extra) | 0);
     b.set(this.a.subarray(0, this.n));
     this.a = b;
   }
@@ -47,10 +53,17 @@ class FloatBuf {
     a[this.n++] = z;
     a[this.n++] = w;
   }
-  view() {
-    return this.a.slice(0, this.n);
-  }
 }
+
+/** Unit-range float -> int8 (normalized, rounded). */
+const q8 = (v) => {
+  const q = v * 127;
+  return q >= 0 ? (q + 0.5) | 0 : (q - 0.5) | 0;
+};
+/** Linear 0..1 -> uint16 (normalized, rounded). */
+const q16 = (v) => (v * 65535 + 0.5) | 0;
+/** Emissive radiance -> uint8 sqrt code (× 255 / EMIT_SCALE; decoded in the shader). */
+const qEmit = (v) => Math.sqrt(Math.max(0, v / EMIT_SCALE)) * 255;
 
 /** sRGB hex -> linear RGB triple. */
 export function hexToLinear(hex) {
@@ -63,15 +76,17 @@ export function hexToLinear(hex) {
 
 export class Mesher {
   constructor() {
-    this.P = new FloatBuf(3);
-    this.N = new FloatBuf(3);
-    this.C = new FloatBuf(3);
-    this.R = new FloatBuf(4);
-    this.E = new FloatBuf(4);
-    this.col = [0.5, 0.5, 0.5];
+    this.P = new TypedBuf(Float32Array, 3);
+    this.N = new TypedBuf(Int8Array, 3);
+    this.C = new TypedBuf(Uint16Array, 3);
+    this.R = new TypedBuf(Uint8ClampedArray, 4); // values × 255 (the clamped array rounds + clamps)
+    this.E = new TypedBuf(Uint8ClampedArray, 4);
+    this.col = [0.5, 0.5, 0.5]; // linear rgb (emitFns read it)
+    this.colQ = this.col.map(q16);
     this.pbr = [0.7, 0.0, 0.0];
     this.thinR = 0;
     this.emit = [0, 0, 0, 0];
+    this.emitQ = [0, 0, 0, 0];
     /**
      * Optional per-vertex emissive: (p [x,y,z] mesh-local, n [x,y,z] unit, mesher, out) -> out [r,g,b].
      * Overrides glow() rgb while set (the windows channel still comes from glow()).
@@ -92,6 +107,7 @@ export class Mesher {
   /** Surface: colour (sRGB hex), roughness, metalness, weathering 0..1. */
   paint(hex, roughness = 0.7, metalness = 0.0, weathering = 0.0) {
     this.col = hexToLinear(hex);
+    this.colQ = this.col.map(q16);
     this.pbr = [roughness, metalness, weathering];
     return this;
   }
@@ -105,6 +121,7 @@ export class Mesher {
   /** Night emissive (linear rgb radiance, × nightFactor) and procedural windows amount. */
   glow(r = 0, g = 0, b = 0, windows = 0) {
     this.emit = [r, g, b, windows];
+    this.emitQ = [qEmit(r), qEmit(g), qEmit(b), (windows / EMIT_SCALE) * 255];
     return this;
   }
 
@@ -149,15 +166,15 @@ export class Mesher {
 
   _vert(p, n) {
     this.P.push3(p[0], p[1], p[2]);
-    this.N.push3(n[0], n[1], n[2]);
-    const c = this.col;
+    this.N.push3(q8(n[0]), q8(n[1]), q8(n[2]));
+    const c = this.colQ;
     this.C.push3(c[0], c[1], c[2]);
     const r = this.pbr;
-    this.R.push4(r[0], r[1], r[2], this.thinR);
-    const e = this.emit;
+    this.R.push4(r[0] * 255, r[1] * 255, r[2] * 255, this.thinR * 255);
+    const e = this.emitQ;
     if (this.emitFn) {
       const o = this.emitFn(p, n, this, _e);
-      this.E.push4(o[0], o[1], o[2], e[3]);
+      this.E.push4(qEmit(o[0]), qEmit(o[1]), qEmit(o[2]), e[3]);
     } else this.E.push4(e[0], e[1], e[2], e[3]);
   }
 
@@ -448,31 +465,32 @@ export class Mesher {
   }
 
   /**
-   * Time-sliceable conversion to a THREE.BufferGeometry: yields after every `slice` vertices so
-   * a large landmark's packing can be spread over frames. Compact vertex format (29 bytes instead
-   * of 68): float32 position, int8 normal, uint16 linear colour, uint8 PBR (+ thin radius in
-   * metres, ≤ 1 m) and uint8 emissive (rgb sqrt-encoded × EMIT_SCALE, windows/mode linear; decoded
-   * in the shader). All integer attributes are normalized. Bounds are computed on the way.
+   * Time-sliceable conversion to a THREE.BufferGeometry: copies the (already compact) attributes
+   * into exact-size arrays, yielding after every `slice` vertices so a large landmark's packing can
+   * be spread over frames. Vertex format, 29 bytes: float32 position, int8 normal, uint16 linear
+   * colour, uint8 PBR (+ thin radius in metres, ≤ 1 m) and uint8 emissive (rgb sqrt-encoded ×
+   * EMIT_SCALE, windows/mode linear; decoded in the shader). Integer attributes are normalized.
+   * Bounds are computed on the way.
    * @returns {Generator<undefined, import('three').BufferGeometry>}
    */
   *geometryJob(THREE, slice = 60000) {
     const n = this.P.n / 3;
-    const P = this.P.view();
+    const P = new Float32Array(n * 3);
     const N = new Int8Array(n * 3);
     const C = new Uint16Array(n * 3);
-    const R = new Uint8ClampedArray(n * 4);
-    const E = new Uint8ClampedArray(n * 4);
-    const nn = this.N.a, cc = this.C.a, rr = this.R.a, ee = this.E.a;
+    const R = new Uint8Array(n * 4);
+    const E = new Uint8Array(n * 4);
+    const pp = this.P.a, nn = this.N.a, cc = this.C.a, rr = this.R.a, ee = this.E.a;
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-    const eK = 1 / EMIT_SCALE;
+    if (n > slice) yield; // allocating the output arrays of a big mesh is a step of its own
     for (let v0 = 0; v0 < n; v0 += slice) {
       const v1 = Math.min(n, v0 + slice);
+      P.set(pp.subarray(v0 * 3, v1 * 3), v0 * 3);
+      N.set(nn.subarray(v0 * 3, v1 * 3), v0 * 3);
+      C.set(cc.subarray(v0 * 3, v1 * 3), v0 * 3);
+      R.set(rr.subarray(v0 * 4, v1 * 4), v0 * 4);
+      E.set(ee.subarray(v0 * 4, v1 * 4), v0 * 4);
       for (let i = v0 * 3; i < v1 * 3; i += 3) {
-        for (let k = 0; k < 3; k++) {
-          const q = nn[i + k] * 127;
-          N[i + k] = q >= 0 ? (q + 0.5) | 0 : (q - 0.5) | 0;
-          C[i + k] = (cc[i + k] * 65535 + 0.5) | 0;
-        }
         const x = P[i], y = P[i + 1], z = P[i + 2];
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
@@ -481,24 +499,14 @@ export class Mesher {
         if (z < z0) z0 = z;
         if (z > z1) z1 = z;
       }
-      for (let i = v0 * 4; i < v1 * 4; i += 4) {
-        R[i] = rr[i] * 255;
-        R[i + 1] = rr[i + 1] * 255;
-        R[i + 2] = rr[i + 2] * 255;
-        R[i + 3] = rr[i + 3] * 255;
-        E[i] = Math.sqrt(Math.max(0, ee[i] * eK)) * 255;
-        E[i + 1] = Math.sqrt(Math.max(0, ee[i + 1] * eK)) * 255;
-        E[i + 2] = Math.sqrt(Math.max(0, ee[i + 2] * eK)) * 255;
-        E[i + 3] = ee[i + 3] * eK * 255;
-      }
       if (v1 < n) yield;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
     g.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
-    g.setAttribute('aPbr', new THREE.BufferAttribute(new Uint8Array(R.buffer), 4, true));
-    g.setAttribute('aEmit', new THREE.BufferAttribute(new Uint8Array(E.buffer), 4, true));
+    g.setAttribute('aPbr', new THREE.BufferAttribute(R, 4, true));
+    g.setAttribute('aEmit', new THREE.BufferAttribute(E, 4, true));
     if (n === 0) x0 = y0 = z0 = x1 = y1 = z1 = 0;
     g.boundingBox = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1));
     // sphere around the box (a little conservative, but no second pass over the vertices)
