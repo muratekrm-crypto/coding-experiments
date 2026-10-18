@@ -151,6 +151,32 @@ describe('crash visuals with the real flight model', () => {
     expect(r.av.holder.position.distanceTo(r.atCrash.crash.pos)).toBeGreaterThan(100);
   });
 
+  // QA v3 r2: a low obstacle hit over the Bay (an AI ship) left the fire and smoke column burning
+  // in mid-air after the wreckage had sunk, and the cameras on the empty impact point
+  it.each([
+    ['b737', 18, 30],
+    ['c172', 9, 14],
+    ['fa18', 12, 18],
+  ])('%s into a ship %i m above the Bay: the fire rides the wreck into the water and goes out', async (id, alt, top) => {
+    const ship = { name: 'ship', label: 'container ship' };
+    const world = makeWorld([{ name: 'ship', test: (x, y, z, r) => (Math.abs(x - 9000) < 20 + r && Math.abs(z + 250) < 60 + r && y - r < top ? ship : null) }]);
+    const spawn = { x: 9000, z: 0, alt, heading: 0, onGround: false, speed: id === 'c172' ? 50 : 110, flaps: 0, gearDown: false, throttle: 0.7 };
+    const r = await crashRun(id, world, spawn, controls(), 0.2);
+    expect(r.event.reason).toBe('Collided with container ship');
+    expect(r.event.y).toBeGreaterThan(4);
+    expect(r.atCrash.crash.water, 'a fireball, not a ditching splash').toBe(false);
+    expect(r.atCrash.crash.elevated, 'the wreck falls from the impact point').toBe(true);
+    expect(r.av.hidden).toBe(true);
+    for (let i = 0; i < 60 * 20; i++) r.frame();
+    const items = r.fx.debris.items;
+    expect(items.filter((it) => it.sink > 0).length).toBeGreaterThan(items.length * 0.9);
+    // nothing burns in mid-air at the impact point once the wreck has sunk
+    const g = r.fx.glow;
+    for (let i = 0; i < g.count; i++) expect(g.data[i * 20 + 1], 'fire particle height').toBeLessThan(3);
+    // the cameras followed the wreck down to the water
+    expect(r.av.holder.position.y).toBeLessThan(1);
+  });
+
   it('C172 dived into the Bay: "Ditched in the Bay" splash, airframe breaks up at speed', async () => {
     const r = await crashRun('c172', makeWorld(), { x: 9000, z: 2000, alt: 80, heading: 0, onGround: false, speed: 55, gearDown: true, throttle: 0.7 }, controls({ pitch: -1, gearDown: true }));
     expect(r.event.reason).toBe('Ditched in the Bay');

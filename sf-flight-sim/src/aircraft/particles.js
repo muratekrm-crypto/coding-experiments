@@ -2,6 +2,7 @@
 // Positions are WORLD space (the mesh sits at the origin, frustum culling off). CPU simulation is
 // a tight loop over typed arrays; instance attributes are re-packed for the live particles only.
 import * as THREE from 'three';
+import { ADDITIVE_FOG_FRAGMENT } from './glsl.js';
 
 // per-particle CPU record layout (Float32Array stride)
 const S = 20;
@@ -112,7 +113,12 @@ void main() {
   // lit smoke: scene light tint; hot particles (fire) are emissive
   vec3 col = vColor.rgb * mix(uLight * (0.55 + 0.45 * t.r), vec3(1.0), vHeat);
   gl_FragColor = vec4(col, a);
-  #include <fog_fragment>
+  #ifdef ENV_FOG_ADDITIVE
+    // fire / sparks: the fog dims them, never tints them (also without env)
+    ${ADDITIVE_FOG_FRAGMENT}
+  #else
+    #include <fog_fragment>
+  #endif
   gl_FragColor.rgb *= gl_FragColor.a;
   if (uAdditive > 0.5) gl_FragColor.a = 0.0;
 }

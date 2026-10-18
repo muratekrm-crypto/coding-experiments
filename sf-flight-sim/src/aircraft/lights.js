@@ -6,6 +6,7 @@
 // Sprites are sized in screen pixels with a hard clamp, so they never become blobs up close, and
 // are faint in daylight (strobes still pop).
 import * as THREE from 'three';
+import { ADDITIVE_FOG_FRAGMENT } from './glsl.js';
 
 const TYPE = { nav: 0, strobe: 1, beacon: 2, landing: 3, logo: 4, formation: 5, taxi: 3 };
 
@@ -77,7 +78,7 @@ void main() {
   float halo = exp(-r2 * 2.6) * mix(0.18, 0.45, uNight); // a soft glow only in the dark
   vec3 col = vColor * (halo + core * 2.0) + vec3(core * 0.7);
   gl_FragColor = vec4(col * vI, 1.0);
-  #include <fog_fragment>
+  ${ADDITIVE_FOG_FRAGMENT}
 }
 `;
 

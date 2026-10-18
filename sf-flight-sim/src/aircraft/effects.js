@@ -378,6 +378,18 @@ export class Effects {
   }
 
   /**
+   * Does the wreck fall from the impact point (the fire riding the main piece of wreckage down)?
+   * Yes after an obstacle hit well above the ground (bridge tower, skyscraper) and after ANY
+   * non-ditching impact over water (a ship's superstructure a few metres up): nothing can keep
+   * burning in mid-air there — the wreck drops into the water and the fire goes out as it sinks.
+   * A ground impact burns where it hit.
+   */
+  fallingWreck(water, p, g) {
+    if (water) return false;
+    return p.y - g.height > (this.model?.info?.radius ?? 8) + 5 || g.type === 'water';
+  }
+
+  /**
    * Crash transition: fireball/smoke/debris or a splash. Returns true when the model should hide.
    * @param {{reason?:string, water?:boolean, groundType?:string}} crash  `water` decides splash vs
    *   fire (see isWaterImpact; computed from the reason when missing)
@@ -390,9 +402,7 @@ export class Effects {
     const speed = velocity.length();
     const sc = this.scale;
     const g = groundUnder(this.ctx.world, p.x, p.z);
-    // an obstacle hit well above the ground (bridge tower, skyscraper): the wreck falls and burns
-    // where the main piece comes down (or sinks), the impact point only keeps a short smoke cloud
-    const elevated = !water && p.y - g.height > (this.model?.info?.radius ?? 8) + 5;
+    const elevated = this.fallingWreck(water, p, g);
     this.crash = { pos: p.clone(), t: 0, water, sc, elevated };
     if (water) {
       const surface = g.type === 'water' ? g.height : Math.max(p.y - 1, 0);
@@ -480,15 +490,20 @@ export class Effects {
   }
 
   /**
-   * Where the cameras should look after an elevated impact (bridge tower, skyscraper): the main
-   * piece of wreckage falling and burning (at the water surface once it sank). null otherwise.
+   * Where the cameras should look after an elevated impact (bridge tower, skyscraper, a ship): the
+   * main piece of wreckage falling and burning (at the water surface once it sank), and how fast
+   * it moves (`outVel`, for the cameras' tracking). null otherwise.
    */
-  wreckFocus(out) {
+  wreckFocus(out, outVel = null) {
     const c = this.crash;
     const main = this.debris.items[0];
     if (!c?.elevated || !main) return null;
     out.copy(main.p);
-    if (main.sink > 0) out.y = Math.max(out.y, groundUnder(this.ctx.world, out.x, out.z).height);
+    if (outVel) outVel.copy(main.v);
+    if (main.sink > 0) {
+      out.y = Math.max(out.y, groundUnder(this.ctx.world, out.x, out.z).height);
+      outVel?.set(0, 0, 0);
+    }
     return out;
   }
 
@@ -515,7 +530,7 @@ export class Effects {
     const p = state.position;
     const water = crash?.water ?? isWaterImpact(crash?.reason ?? '', state?.groundType, p, this.ctx.world, 3 * this.scale);
     const g = groundUnder(this.ctx.world, p.x, p.z);
-    const elevated = !water && p.y - g.height > (this.model?.info?.radius ?? 8) + 5;
+    const elevated = this.fallingWreck(water, p, g);
     this.crash = { pos: p.clone(), t: 8, water, sc: this.scale, elevated };
     if (hidden && !water) {
       _v.set(p.x, g.height, p.z);

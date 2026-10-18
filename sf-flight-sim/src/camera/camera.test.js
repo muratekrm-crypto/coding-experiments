@@ -311,6 +311,196 @@ describe('fixed cameras and Karl the Fog', () => {
   });
 });
 
+describe('fixed long-lens cameras keep fast aircraft in frame (QA v3 r2)', () => {
+  const sea = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'water' }), heightAt: () => -20, collide: () => null };
+  const hornet = { ...info, radius: 9 };
+  /** worst |NDC| of the aircraft over the frames, skipping the frame of each cut */
+  const worstOffset = (d, camera, frames, step) => {
+    let worst = 0;
+    let last = d.fixed;
+    for (let i = 0; i < frames; i++) {
+      const p = step(i);
+      if (d.fixed !== last) {
+        last = d.fixed;
+        continue;
+      }
+      const q = p.clone().project(camera);
+      worst = Math.max(worst, Math.abs(q.x), Math.abs(q.y), q.z > 1 ? 9 : 0);
+    }
+    return worst;
+  };
+
+  it.each([150, 220])('tower view: a Hornet crossing 1 km from the cab at %i m/s stays within ±0.8 of the frame', (v) => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world: sea, getAirports: () => ({ towerCab: { x: 0, y: 60, z: 0 } }) });
+    d.setMode('tower');
+    const T = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(v, 0, 0), info: hornet, vs: {} };
+    const worst = worstOffset(d, camera, 600, (i) => {
+      T.position.set(v * (i / 60 - 5), 150, -1000);
+      d.update(1 / 60, T);
+      return T.position;
+    });
+    expect(d.fixed.name).toBe('SFO tower');
+    expect(worst).toBeLessThan(0.8);
+  });
+
+  it('tower view: a 6 g turn, a zoom climb and a dead stop (crash) stay in frame too', () => {
+    for (const path of ['turn', 'stop']) {
+      const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+      const d = new CameraDirector({ camera, world: sea, getAirports: () => ({ towerCab: { x: 0, y: 60, z: 0 } }) });
+      d.setMode('tower');
+      const T = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(), info: hornet, vs: {} };
+      const v = 220;
+      const R = (v * v) / (6 * 9.81);
+      const worst = worstOffset(d, camera, 720, (i) => {
+        const t = i / 60;
+        if (path === 'turn') {
+          const a = (v / R) * t;
+          T.position.set(R * Math.sin(a), 300, -900 + R - R * Math.cos(a));
+          T.velocity.set(v * Math.cos(a), 0, v * Math.sin(a));
+        } else {
+          T.position.set(-v * 4 + v * Math.min(t, 4), 150, -1000);
+          T.velocity.set(t < 4 ? v : 0, 0, 0);
+        }
+        d.update(1 / 60, T);
+        return T.position;
+      });
+      expect(worst, path).toBeLessThan(0.8);
+    }
+  });
+
+  it.each([150, 220])('replay tower and flyby shots keep a %i m/s pass in frame', (v) => {
+    const replay = {
+      active: true,
+      elapsed: 0,
+      duration: 30,
+      startAt: 0,
+      endAt: 30,
+      poseAt: (t, out) => {
+        out.position.set(v * t, 300, 0);
+        out.quaternion.setFromEuler(new THREE.Euler(0, -Math.PI / 2, 0));
+        out.velocity.set(v, 0, 0);
+        return out;
+      },
+    };
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world: sea, getReplay: () => replay });
+    d.setMode('replay');
+    const T = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(), info: hornet, vs: {} };
+    const worst = {};
+    let shot = null;
+    for (let i = 0; i < 30 * 60; i++) {
+      replay.elapsed = i / 60;
+      replay.poseAt(replay.elapsed, T);
+      d.update(1 / 60, T);
+      if (d.shot !== shot) {
+        shot = d.shot;
+        continue;
+      }
+      const q = T.position.clone().project(camera);
+      worst[shot.type] = Math.max(worst[shot.type] ?? 0, Math.abs(q.x), Math.abs(q.y), q.z > 1 ? 9 : 0);
+    }
+    expect(worst.tower, 'tower shot').toBeLessThan(0.8);
+    expect(worst.flyby, 'flyby shot').toBeLessThan(0.8);
+  });
+
+  it('a cut onto a moving aircraft starts the pan already moving (no lag after the cut)', () => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world: sea, getAirports: () => ({ towerCab: { x: 0, y: 60, z: 0 } }) });
+    d.setMode('tower');
+    const T = { position: new THREE.Vector3(0, 150, -1000), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(220, 0, 0), info: hornet, vs: {} };
+    d.update(1 / 60, T); // the cut
+    let worst = 0;
+    for (let i = 1; i < 30; i++) {
+      T.position.x = 220 * (i / 60);
+      d.update(1 / 60, T);
+      const q = T.position.clone().project(camera);
+      worst = Math.max(worst, Math.abs(q.x));
+    }
+    expect(worst).toBeLessThan(0.05);
+  });
+});
+
+describe('tower anchors', () => {
+  const flat = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'runway' }), heightAt: () => 0 };
+
+  it('the vista in use rises when its crest comes into the line of sight (QA v3 r2: Twin Peaks stayed blocked)', () => {
+    const V = VISTAS.find((v) => v.name === 'Twin Peaks');
+    // bare ground with a 10 m crest 30–60 m west of the vista
+    const crest = (x) => (x < V.x - 30 && x > V.x - 60 ? 10 : 0);
+    const world = { heightAt: (x) => crest(x), groundAt: (x, z, o = {}) => Object.assign(o, { height: crest(x), type: 'runway' }), collide: () => null };
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world });
+    d.setMode('tower');
+    const T = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(-60, 0, 0), info, vs: {} };
+    // the aircraft 2 km west descends from 1000 m to 60 m: the crest ends up in the way
+    for (let i = 0; i <= 40 * 30; i++) {
+      T.position.set(V.x - 2000, Math.max(60, 1000 - (i / 30) * 30), V.z);
+      d.update(1 / 30, T);
+    }
+    expect(d.fixed.name).toBe('Twin Peaks');
+    expect(camera.position.y).toBeGreaterThan(V.above + 1);
+    expect(d.blocked(camera.position.clone(), T.position)).toBe(false);
+  });
+
+  it('the SFO cab camera sees out of its own tower (its obstacle volume around the cab is ignored)', () => {
+    const cab = { x: -424.3, y: 63.2, z: 599.3 };
+    const towerHit = { name: 'airport-tower', label: 'SFO control tower' };
+    // the tower: a 9 m radius column up to the roof at 67.4 m with antennas to 76 m
+    const world = { ...flat, collide: (x, y, z, r) => (Math.hypot(x - cab.x, z - cab.z) < 9 + r && y - r < 76 ? towerHit : null) };
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world, getAirports: () => ({ towerCab: cab }) });
+    d.setMode('tower');
+    const T = { position: new THREE.Vector3(1930, 30, 862), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(-70, 0, 0), info, vs: {} };
+    for (let i = 0; i < 10; i++) d.update(1 / 60, T);
+    expect(d.fixed.name).toBe('SFO tower');
+    expect(camera.position.y).toBeCloseTo(cab.y, 3);
+    // another obstacle on the line of sight still blocks the cab
+    const hangar = { x: (cab.x + T.position.x) / 2, z: (cab.z + T.position.z) / 2 };
+    const world2 = { ...flat, collide: (x, y, z, r) => world.collide(x, y, z, r) ?? (Math.hypot(x - hangar.x, z - hangar.z) < 80 + r && y < 200 ? { name: 'building' } : null) };
+    const d2 = new CameraDirector({ camera: new THREE.PerspectiveCamera(), world: world2, getAirports: () => ({ towerCab: cab }) });
+    expect(d2.pickTowerAnchor(T, info).name).not.toBe('SFO tower');
+  });
+});
+
+describe('crash under Karl the Fog (QA v3 r2: solid grey after a bridge hit)', () => {
+  const sea = { groundAt: (x, z, o = {}) => Object.assign(o, { height: 0, type: 'water' }), heightAt: () => -20, collide: () => null };
+  const TOP = 140;
+  const env = { marineDensityAt: (x, y) => (y < TOP ? 1 : y < TOP + 20 ? (TOP + 20 - y) / 20 : 0), visibilityAt: (x, y) => (y < TOP + 10 ? 150 : 40000) };
+  it.each(['chase', 'orbit', 'tower', 'flyby'])('%s watches a wreck sunk under the marine layer from above the fog', (mode) => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world: sea, getEnv: () => env });
+    d.setMode(mode);
+    // the wreck fell from the bridge tower (190 m) into the water and sank
+    const T = { position: new THREE.Vector3(-8791, 190, -22042), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(), info, vs: { crashed: true } };
+    for (let i = 0; i < 60 * 8; i++) {
+      T.position.y = Math.max(0, 190 - 0.5 * 9.81 * (i / 60) ** 2);
+      d.update(1 / 60, T);
+    }
+    expect(T.position.y).toBe(0);
+    const c = camera.position;
+    expect(env.marineDensityAt(c.x, c.y, c.z), `${mode} camera out of the fog`).toBeLessThan(0.25);
+    // looking at the fog top right above the wreck (not at the grey water inside the layer)
+    const focus = d.focusT.position;
+    expect(d.fogFocus).toBe(true);
+    expect(Math.hypot(focus.x - T.position.x, focus.z - T.position.z)).toBeLessThan(1e-6);
+    expect(focus.y).toBeGreaterThan(TOP + 10);
+    expect(focus.y).toBeLessThan(TOP + 40);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    const aim = focus.clone().sub(c).normalize();
+    expect(fwd.dot(aim)).toBeGreaterThan(0.95);
+  });
+
+  it('the cockpit view and live flight in the fog are left alone', () => {
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1.5e5);
+    const d = new CameraDirector({ camera, world: sea, getEnv: () => env });
+    d.setMode('chase');
+    const T = { position: new THREE.Vector3(0, 60, 0), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(0, 0, -60), info, vs: { crashed: false } };
+    for (let i = 0; i < 120; i++) d.update(1 / 60, T);
+    expect(camera.position.y).toBeLessThan(TOP); // flying in the fog: the camera stays with the aircraft
+  });
+});
+
 describe('springs', () => {
   it('critically damped scalar spring converges without overshoot', () => {
     const s = { x: 0, v: 0 };

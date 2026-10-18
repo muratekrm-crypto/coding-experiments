@@ -26,10 +26,11 @@ export class SpringVec3 {
     this.velocity = new THREE.Vector3();
   }
 
-  /** Jump to a value with zero velocity. */
-  snap(v) {
+  /** Jump to a value, at rest or already moving with `vel` (a cut onto a moving target). */
+  snap(v, vel = null) {
     this.value.copy(v);
-    this.velocity.set(0, 0, 0);
+    if (vel) this.velocity.copy(vel);
+    else this.velocity.set(0, 0, 0);
     return this.value;
   }
 

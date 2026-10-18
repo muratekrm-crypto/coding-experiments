@@ -28,6 +28,19 @@ const VISTA_LIFTS = [0, 15, 35];
  */
 export const TREE_CLEAR = 42;
 const BARE = new Set(['water', 'runway', 'taxiway', 'apron']);
+/**
+ * Long-lens framing of a fast crossing: the frame is at least as wide as the angle the aircraft
+ * sweeps across the line of sight in this many seconds (a jet passing close by gets lead room).
+ */
+export const MOTION_LEAD = 0.3;
+/**
+ * Fixed cameras keep the aircraft inside this fraction of the half-frame (circular bound inside
+ * the frame rectangle), whatever the tracking spring does.
+ */
+export const FRAME_GUARD = 0.72;
+/** A control tower cab camera ignores obstacles this close (m, horizontally): its own tower. */
+const CAB_SELF_R = 14;
+const CAB_LIFTS = [0];
 
 const _a = new THREE.Vector3();
 const _b = new THREE.Vector3();
@@ -105,6 +118,10 @@ export class CameraDirector {
     this.clamped = false; // last frame's camera was raised by the ground clamp
     this.wreck = 0; // 0..1 eased "aircraft destroyed" framing of the chase camera
     this.cut = false; // a mode function cut to a new shot this frame (snap the lens too)
+    this.guard = false; // a fixed long-lens camera ran this frame: keep the aircraft in frame
+    this.fogFocus = false; // this frame watches a wreck lying in the fog from the fog top above it
+    // stand-in target for a crash site under Karl the Fog (see crashFocus)
+    this.focusT = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), velocity: new THREE.Vector3(), info: null, vs: null };
   }
 
   /** Next update jumps straight to the target framing (no smoothing). */
@@ -170,25 +187,27 @@ export class CameraDirector {
   /**
    * true when terrain, trees near the camera or a solid obstacle (building, bridge) block the
    * segment a -> b (cheap sampled test). Dense near the camera: a crest or a tree crown a few
-   * metres in front of a long-lens camera fills the whole frame.
+   * metres in front of a long-lens camera fills the whole frame. Obstacles closer than `selfR`
+   * (horizontally) to `a` are ignored: a tower cab camera stands inside its own tower's volume.
    */
-  blocked(a, b) {
+  blocked(a, b, selfR = 0) {
     const w = this.world;
     if (!w?.heightAt) return false;
     const len = a.distanceTo(b);
     for (let j = 1; j <= 12; j++) {
       const t = 0.15 * (j / 12) ** 2;
-      if (this.groundAbove(w, a, b, t, 2.5, len * t < 300)) return true;
+      if (this.groundAbove(w, a, b, t, 2.5, len * t < 300, selfR)) return true;
     }
-    for (let i = 1; i < 16; i++) if (this.groundAbove(w, a, b, i / 16, 2, false)) return true;
+    for (let i = 1; i < 16; i++) if (this.groundAbove(w, a, b, i / 16, 2, false, selfR)) return true;
     return false;
   }
 
   /**
    * terrain at fraction t of a -> b reaches within `margin` of the line (plus a tree's height on
-   * vegetated land when `trees`), or a world obstacle stands on the line there
+   * vegetated land when `trees`), or a world obstacle stands on the line there (not within
+   * `selfR` of a)
    */
-  groundAbove(w, a, b, t, margin, trees) {
+  groundAbove(w, a, b, t, margin, trees, selfR = 0) {
     const x = a.x + (b.x - a.x) * t;
     const z = a.z + (b.z - a.z) * t;
     const y = a.y + (b.y - a.y) * t;
@@ -196,6 +215,7 @@ export class CameraDirector {
     // (most crowns end below TREE_CLEAR - 4: a camera standing TREE_CLEAR up clears level woods)
     if (trees && w.groundAt && !BARE.has(w.groundAt(x, z, this.ground).type)) h += TREE_CLEAR - 4;
     if (h > y - margin) return true;
+    if (selfR > 0 && (x - a.x) * (x - a.x) + (z - a.z) * (z - a.z) < selfR * selfR) return false;
     return !!w.collide?.(x, y, z, 2);
   }
 
@@ -234,6 +254,7 @@ export class CameraDirector {
     const info = T.info ?? DEFAULT_INFO;
     const snap = this.snapNext;
     this.snapNext = false;
+    T = this.crashFocus(T);
     // teleport detection (reset, spawn change, replay jumps): snap instead of a long swoop
     if (this.hasPrev) {
       const moved = this.prevPos.distanceTo(T.position);
@@ -241,6 +262,28 @@ export class CameraDirector {
       if (moved > Math.max(40, (speed + 50) * Math.max(dt, 1 / 30) * 3)) return this.update_(dt, T, info, true);
     }
     return this.update_(dt, T, info, snap);
+  }
+
+  /**
+   * A wreck lying inside Karl the Fog (sunk under the marine layer after a bridge hit, burning on
+   * a fogged hillside): every outside camera watches the spot from the fog top above it — chase,
+   * orbit or a fixed camera inside the layer would only show grey. The cockpit is left alone.
+   * @returns T itself, or the stand-in target at the fog top
+   */
+  crashFocus(T) {
+    this.fogFocus = false;
+    if (this.mode === 'cockpit' || !T.vs?.crashed || !this.inFog(T.position)) return T;
+    const F = this.focusT;
+    F.position.copy(T.position);
+    // up through the layer (its density ramps out over a few tens of metres at the top)
+    for (let i = 0; i < 60 && this.inFog(F.position); i++) F.position.y += 10;
+    F.position.y += 6;
+    F.quaternion.copy(T.quaternion);
+    F.velocity.set(0, 0, 0);
+    F.info = T.info;
+    F.vs = T.vs;
+    this.fogFocus = true;
+    return F;
   }
 
   update_(dt, T, info, snap) {
@@ -260,6 +303,7 @@ export class CameraDirector {
     const cam = this.camera;
     let near = 0.1;
     let fov = 60;
+    this.guard = false;
     switch (this.mode) {
       case 'cockpit':
         fov = this.cockpit(dt, T, info, snap);
@@ -290,8 +334,71 @@ export class CameraDirector {
       cam.near = near;
       cam.updateProjectionMatrix();
     }
+    // after the lens is final: a fixed camera never loses the aircraft out of its frame
+    if (this.guard) this.frameGuard(T.position, FRAME_GUARD);
     cam.updateMatrixWorld();
     return cam;
+  }
+
+  // ------------------------------------------------------------------------- fixed cameras
+  /**
+   * Look point of a fixed camera following the aircraft: a critically damped spring (smooth pans,
+   * no jitter) whose target leads the aircraft by v·2/ω. That cancels the spring's steady-state
+   * lag of 2v/ω exactly, so a constant-velocity pass is tracked dead centre and a turn or a
+   * speed change leaves only ≈ a/ω². A cut starts the spring already moving with the aircraft.
+   */
+  track(T, rate, dt, snap) {
+    const v = T.velocity;
+    if (snap) return this.lookPoint.snap(T.position, v);
+    _a.copy(T.position);
+    if (v) _a.addScaledVector(v, 2 / rate);
+    return this.lookPoint.step(_a, rate, dt);
+  }
+
+  /**
+   * Long-lens field of view (deg) for a fixed camera: `halfSize` metres around the aircraft fill
+   * the half-frame, and the frame is at least as wide as the angle the aircraft sweeps across the
+   * line of sight in MOTION_LEAD seconds (lead room for a fast crossing).
+   */
+  longLens(T, halfSize, minFov, maxFov) {
+    _b.subVectors(T.position, this.camera.position);
+    const dist = Math.max(_b.length(), 1);
+    let fov = (2 * Math.atan(halfSize / dist)) / DEG;
+    const v = T.velocity;
+    if (v) {
+      const along = _b.dot(v) / dist;
+      const across = Math.sqrt(Math.max(v.lengthSq() - along * along, 0));
+      fov = Math.max(fov, ((across / dist) * MOTION_LEAD) / DEG);
+    }
+    return clamp(fov, minFov, maxFov);
+  }
+
+  /**
+   * Turns a fixed camera just enough that the aircraft at `p` stays within `frac` of the
+   * half-frame (circle inscribed in the frame): a guarantee whatever the tracking spring does
+   * (sharp turns, a crash stopping the target dead, a lens still easing in after a cut).
+   */
+  frameGuard(p, frac) {
+    const cam = this.camera;
+    const lp = this.lookPoint.value;
+    _fwd.subVectors(lp, cam.position);
+    const dl = _fwd.length();
+    _b.subVectors(p, cam.position);
+    const da = _b.length();
+    if (dl < 1e-6 || da < 1e-6) return false;
+    _fwd.divideScalar(dl);
+    _b.divideScalar(da);
+    const halfV = (this.fov * DEG) / 2;
+    const half = Math.min(halfV, Math.atan(Math.tan(halfV) * cam.aspect));
+    const lim = half * frac;
+    const ang = Math.acos(clamp(_fwd.dot(_b), -1, 1));
+    if (ang <= lim) return false;
+    _q.setFromUnitVectors(_fwd, _b);
+    _q2.identity().slerp(_q, (ang - lim) / ang);
+    _fwd.applyQuaternion(_q2);
+    lp.copy(cam.position).addScaledVector(_fwd, dl);
+    cam.lookAt(lp);
+    return true;
   }
 
   // ---------------------------------------------------------------------------------- chase
@@ -309,10 +416,12 @@ export class CameraDirector {
     else this.qSmooth.step(T.quaternion, 5, dt);
     this.frame(this.qSmooth.value, 0.15, _fwd, _up, _right);
     // follow the flight path rather than the nose (AoA / climb attitude would put the camera
-    // below the aircraft), with the climb angle partly flattened; keep the horizon-stabilised up
-    const vlen = T.velocity ? T.velocity.length() : 0;
+    // below the aircraft), with the climb angle partly flattened; keep the horizon-stabilised up.
+    // A wreck's tumble (falling debris) never swings the framing round: it stays as it was.
+    const v = wreck ? null : T.velocity;
+    const vlen = v ? v.length() : 0;
     if (vlen > 20 && Math.abs(_fwd.y) < 0.8) {
-      _c.copy(T.velocity).divideScalar(vlen);
+      _c.copy(v).divideScalar(vlen);
       const w = smoothstep(20, 50, vlen) * 0.65;
       _fwd.lerp(_c, w);
       _fwd.y *= 0.6;
@@ -335,9 +444,7 @@ export class CameraDirector {
     else this.offset.step(_c, 9, dt);
     cam.position.copy(T.position).add(this.offset.value);
     // look-ahead along the flight path (or the nose when slow)
-    const v = T.velocity;
-    const speed = v ? v.length() : 0;
-    if (speed > 8) _b.copy(v).divideScalar(speed).lerp(_fwd, 0.35).normalize();
+    if (vlen > 8) _b.copy(v).divideScalar(vlen).lerp(_fwd, 0.35).normalize();
     else _b.copy(_fwd);
     // aim a little ahead and only slightly above the aircraft: it sits near the screen centre,
     // clear of the bottom-centre flight instruments of the HUD
@@ -346,6 +453,8 @@ export class CameraDirector {
     else this.lookOff.step(_c, 7, dt);
     _a.copy(T.position).add(this.lookOff.value);
     this.clamped = this.clampAboveGround(cam.position, 0.6 + info.radius * 0.05);
+    // watching a wreck under Karl the Fog from the fog top: the camera stays out of the layer too
+    if (this.fogFocus) this.liftAboveFog(cam.position, T.position.y + 250, 4);
     cam.up.copy(_up);
     cam.lookAt(_a);
     return 58;
@@ -399,6 +508,7 @@ export class CameraDirector {
     else this.offset.step(_c, 10, dt);
     cam.position.copy(T.position).add(this.offset.value);
     this.clamped = this.clampAboveGround(cam.position, 0.6);
+    if (this.fogFocus) this.liftAboveFog(cam.position, T.position.y + 250, 4);
     cam.up.copy(UP);
     cam.lookAt(T.position);
     return 55;
@@ -423,7 +533,7 @@ export class CameraDirector {
     for (const [id, c] of cabs) {
       if (!c || !Number.isFinite(c.x)) continue;
       const d = Math.hypot(c.x - p.x, c.z - p.z);
-      if (d < 9000) cands.push({ name: `${id.toUpperCase()} tower`, x: c.x, y: c.y, z: c.z, d: d * 0.5 });
+      if (d < 9000) cands.push({ name: `${id.toUpperCase()} tower`, x: c.x, y: c.y, z: c.z, d: d * 0.5, cab: true });
     }
     for (const v of VISTAS) {
       if (cab && v.name.startsWith('SFO tower')) continue;
@@ -440,12 +550,15 @@ export class CameraDirector {
       if (tried >= 8) break;
       if (Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < info.radius * 3) continue;
       tried++;
-      // a vista whose local crest is in the way may stand a little higher (a mast / the hilltop)
+      // a control tower cab sees out at its own eye height (its tower's volume around it is no
+      // obstacle); a vista whose local crest is in the way may stand a little higher (a mast /
+      // the hilltop) — the vista in use keeps its height first: no jump between re-checks
       const y0 = c.y;
-      // (the vista in use keeps its height first: no jump between re-checks)
-      for (const lift of cur && c.name === cur.name ? [cur.y - y0, ...VISTA_LIFTS] : VISTA_LIFTS) {
+      const lifts = c.cab ? CAB_LIFTS : cur && c.name === cur.name ? [cur.y - y0, ...VISTA_LIFTS] : VISTA_LIFTS;
+      const selfR = c.cab ? CAB_SELF_R : 0;
+      for (const lift of lifts) {
         _a.set(c.x, y0 + lift, c.z);
-        if (!this.blocked(_a, p) && this.seesThroughAir(_a, p, tauFor(c))) {
+        if (!this.blocked(_a, p, selfR) && this.seesThroughAir(_a, p, tauFor(c))) {
           c.y = _a.y;
           return c;
         }
@@ -526,9 +639,26 @@ export class CameraDirector {
     return !this.inFog(a) && this.opticalDepth(a, b) < tauMax;
   }
 
-  /** Raises p in steps until it is out of the marine layer (never above maxY). */
-  liftAboveFog(p, maxY) {
-    for (let i = 0; i < 24 && this.inFog(p) && p.y < maxY; i++) p.y = Math.min(p.y + 25, maxY);
+  /**
+   * Raises p in 25 m steps until it is out of the marine layer (never above maxY). With `margin`
+   * the height is refined to the layer's edge + margin instead (bisection), so a MOVING camera
+   * rises smoothly with the fog top rather than in 25 m jumps.
+   */
+  liftAboveFog(p, maxY, margin = -1) {
+    if (!this.inFog(p) || p.y >= maxY) return p;
+    let lo = p.y;
+    for (let i = 0; i < 24 && this.inFog(p) && p.y < maxY; i++) {
+      lo = p.y;
+      p.y = Math.min(p.y + 25, maxY);
+    }
+    if (margin < 0 || this.inFog(p)) return p;
+    let hi = p.y;
+    for (let i = 0; i < 7; i++) {
+      p.y = (lo + hi) / 2;
+      if (this.inFog(p)) lo = p.y;
+      else hi = p.y;
+    }
+    p.y = Math.min(hi + margin, maxY);
     return p;
   }
 
@@ -538,7 +668,8 @@ export class CameraDirector {
     if (snap || !this.fixed || this.towerCheck <= 0) {
       this.towerCheck = 1.5;
       const a = this.pickTowerAnchor(T, info);
-      if (!this.fixed || a.name !== this.fixed.name || a.x !== this.fixed.x) {
+      // a new spot — or the spot in use at a new height (its crest or the fog now in the way)
+      if (!this.fixed || a.name !== this.fixed.name || a.x !== this.fixed.x || Math.abs(a.y - this.fixed.y) > 0.5) {
         this.fixed = a;
         snap = true;
         this.cut = true;
@@ -546,12 +677,11 @@ export class CameraDirector {
     }
     cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
     this.clamped = this.clampAboveGround(cam.position, 1.5);
-    if (snap) this.lookPoint.snap(T.position);
-    else this.lookPoint.step(T.position, 6, dt);
+    this.track(T, 6, dt, snap);
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
-    const dist = cam.position.distanceTo(T.position);
-    return clamp((2 * Math.atan((info.radius * 2.3) / Math.max(dist, 1))) / DEG, 1.5, 50) * this.zoom;
+    this.guard = true;
+    return this.longLens(T, info.radius * 2.3, 1.5, 50) * this.zoom;
   }
 
   /** true when the env's marine layer is thick at p (no env: never). */
@@ -620,12 +750,11 @@ export class CameraDirector {
     }
     cam.position.set(this.fixed.x, this.fixed.y, this.fixed.z);
     this.clamped = this.clampAboveGround(cam.position, 1.2);
-    if (snap) this.lookPoint.snap(T.position);
-    else this.lookPoint.step(T.position, 14, dt);
+    this.track(T, 14, dt, snap);
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
-    const dist = cam.position.distanceTo(T.position);
-    return clamp((2 * Math.atan((info.radius * 2.4) / Math.max(dist, 1))) / DEG, 5, 62) * this.zoom;
+    this.guard = true;
+    return this.longLens(T, info.radius * 2.4, 5, 62) * this.zoom;
   }
 
   // ---------------------------------------------------------------------------------- replay
@@ -658,6 +787,11 @@ export class CameraDirector {
         fov = this.chase(dt, T, info, snap, 0.85, -0.6 + prog * 0.3, 0.3);
         break;
       case 'cockpit':
+        // (a destroyed airframe has no cockpit left: such a shot watches from the chase position)
+        if (T.vs?.crashed) {
+          fov = this.chase(dt, T, info, snap, 1.25, 0);
+          break;
+        }
         this.headYaw = 0;
         this.headPitch = 0;
         fov = this.cockpit(dt, T, info, snap);
@@ -743,11 +877,10 @@ export class CameraDirector {
     const f = this.fixed ?? T.position;
     cam.position.set(f.x, f.y, f.z);
     this.clamped = this.clampAboveGround(cam.position, 1.2);
-    if (snap) this.lookPoint.snap(T.position);
-    else this.lookPoint.step(T.position, lookRate, dt);
+    this.track(T, lookRate, dt, snap);
     cam.up.copy(UP);
     cam.lookAt(this.lookPoint.value);
-    const dist = cam.position.distanceTo(T.position);
-    return clamp((2 * Math.atan((info.radius * sizeK) / Math.max(dist, 1))) / DEG, 2.5, 60);
+    this.guard = true;
+    return this.longLens(T, info.radius * sizeK, 2.5, 60);
   }
 }

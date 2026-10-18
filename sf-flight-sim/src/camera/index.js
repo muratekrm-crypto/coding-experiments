@@ -183,7 +183,7 @@ export async function init(ctx) {
       // cameras run on REAL time: they keep moving in replays and pause menus
       director.update(c.time?.dt ?? dt, target);
       // the cockpit interior is shown for the cockpit view and the replay's cockpit shots
-      const interior = director.mode === 'cockpit' || (director.mode === 'replay' && director.shot?.type === 'cockpit');
+      const interior = director.mode === 'cockpit' || (director.mode === 'replay' && director.shot?.type === 'cockpit' && !target.vs?.crashed);
       if (av?.setInterior && av.interior !== interior) av.setInterior(interior);
     },
     dispose() {

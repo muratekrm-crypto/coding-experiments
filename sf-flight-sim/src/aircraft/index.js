@@ -258,7 +258,7 @@ export async function init(ctx) {
           pose.position.copy(replay.pose.position);
           pose.quaternion.copy(replay.pose.quaternion);
           pose.velocity.copy(replay.pose.velocity);
-          if (hidden && vsReplay.crashed) effects.wreckFocus(pose.position);
+          if (hidden && vsReplay.crashed) effects.wreckFocus(pose.position, pose.velocity);
           for (const e of ev ?? _ev) {
             if (e.type === 'touchdown') effects.touchdown(e.data, pose, pose.velocity);
             else if (e.type === 'crash') {
@@ -281,8 +281,9 @@ export async function init(ctx) {
         }
         syncLive(s);
         if (!s.crashed) lastLiveVel.copy(pose.velocity);
-        // a wreck falling from a bridge tower: the holder (and so the cameras) follow it down
-        else if (hidden) effects.wreckFocus(pose.position);
+        // a wreck falling from a bridge tower (or off a ship into the Bay): the holder — and so
+        // the cameras — follow it down
+        else if (hidden) effects.wreckFocus(pose.position, pose.velocity);
         // keep recording a few seconds past a crash, then freeze the buffer on the flight itself
         if (dt > 0 && (crashAt < 0 || simTime - crashAt < 4)) replay.buffer.record(simTime, s);
       }

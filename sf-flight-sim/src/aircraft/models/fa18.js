@@ -855,8 +855,8 @@ function createFlames(exits, fogUniforms = null) {
           vec3 col = mix(core, outer, smoothstep(0.03, 0.45, t)) * body * fade * 0.42 + vec3(1.0, 0.8, 0.55) * diamonds * body * 0.75;
           gl_FragColor = vec4(col * uAB * flicker, 1.0);
         }
-        // the env fog attenuates the glow (ENV_FOG_ADDITIVE: no fog colour added)
-        #include <fog_fragment>
+        // the fog attenuates the glow (no fog colour added; also without env)
+        ${ADDITIVE_FOG_FRAGMENT}
       }`,
   });
   const mesh = new THREE.Mesh(geo, mat);
