@@ -14,14 +14,19 @@
     "aussie": { "ref": "soldier-british", "name": { "en": "Australian soldier", "tr": "Avustralyalı asker" }, "coat": "#6a5c40", "puttees": "#5e5238" },
     "aussieofficer": { "ref": "soldier-british", "name": { "en": "Australian officer", "tr": "Avustralyalı subay" }, "coat": "#6a5c40", "strap": true, "hat": "none", "right": "none", "mustache": "none", "hairColor": "#6a5238", "face": { "age": 0.05 } },
     "poilu": { "ref": "soldier-french" },
-    "alpine": { "ref": "soldier-german", "name": { "en": "German Alpine Corps soldier", "tr": "Alman Alp Kolordusu askeri" } }
+    "alpine": { "ref": "soldier-german", "name": { "en": "German Alpine Corps soldier", "tr": "Alman Alp Kolordusu askeri" } },
+    "richthofen": { "name": { "en": "Manfred von Richthofen", "tr": "Manfred von Richthofen" }, "coat": "#3b2a1e", "trousers": "#2e2620", "skirt": "jacket", "collar": "none", "hat": "pilot", "hatColor": "#2e2218", "hair": "short", "hairColor": "#a08a64", "mustache": "none", "stubble": false, "build": 0.95, "face": { "age": 0.05 }, "role": { "en": "Germany's leading fighter ace", "tr": "Almanya'nın en başarılı avcı pilotu" }, "aka": { "en": "the Red Baron", "tr": "Kızıl Baron" } },
+    "gunner": { "ref": "soldier-british", "name": { "en": "Australian machine-gunner", "tr": "Avustralyalı makineli tüfekçi" }, "coat": "#6a5c40", "puttees": "#5e5238", "right": null, "pack": null },
+    "karabekir": { "ref": "karabekir", "skirt": "greatcoat" },
+    "ottoman": { "ref": "soldier-ottoman" },
+    "ottofficer": { "ref": "officer-ottoman", "skirt": "greatcoat", "name": { "en": "Ottoman staff officer", "tr": "Osmanlı kurmay subayı" } }
   },
   "sources": [
     "Haig, Special Order of the Day, 11 April 1918"
   ],
   "shots": [
     {
-      "dur": 5,
+      "dur": 4.7,
       "set": { "type": "trench", "army": "british", "revet": "bags", "ground": "flanders", "water": 0.7, "time": "night", "weather": "fog", "flares": [] },
       "actors": [
         { "id": "portuguese", "at": [0.2,-0.85], "face": 180, "pose": "rifle_port" },
@@ -30,8 +35,8 @@
       "props": [
         { "type": "oillamp", "kind": "hurricane", "at": [-1.2,-1.35,0.2], "power": 1.6 }
       ],
-      "cam": { "type": "keys", "on": "portuguese", "keys": [ { "t": 0, "pos": [3.9,-0.45,0.35], "look": [-1.5,0.1,-0.6], "fov": 44 },{ "t": 5, "pos": [3.7,-0.43,0.33], "look": [-1.5,0.1,-0.6], "fov": 44 } ] },
-      "title": { "t": 0.4, "d": 4.2, "en": "Backs to the Wall", "tr": "Sırtımız Duvarda", "sub": { "en": "April 1918", "tr": "Nisan 1918" } },
+      "cam": { "type": "keys", "on": "portuguese", "keys": [ { "t": 0, "pos": [3.9,-0.45,0.35], "look": [-1.5,0.1,-0.6], "fov": 44 },{ "t": 4.7, "pos": [3.7,-0.43,0.33], "look": [-1.5,0.1,-0.6], "fov": 44 } ] },
+      "title": { "t": 0.4, "d": 4, "en": "Backs to the Wall", "tr": "Sırtımız Duvarda", "sub": { "en": "April 1918", "tr": "Nisan 1918" } },
       "in": "fade",
       "exposure": 1.1,
       "gradeOverride": { "sat": 0.55 }
@@ -53,7 +58,7 @@
       "gradeOverride": { "sat": 0.55 }
     },
     {
-      "dur": 6.4,
+      "dur": 6.1,
       "set": { "type": "trench", "army": "british", "revet": "bags", "ground": "flanders", "water": 0.7, "time": "night", "weather": "fog", "flares": [] },
       "actors": [
         { "id": "port2", "as": "portuguese", "at": [0,-0.85], "face": 10, "pose": "crouch", "look": { "mustache": "none" }, "acts": [ { "t": 1.1, "gesture": "flinch" },{ "t": 3.3, "gesture": "flinch" },{ "t": 5.2, "gesture": "flinch" } ] }
@@ -62,11 +67,11 @@
         { "type": "gunline", "dist": 450, "span": 1400, "n": 60, "glow": 2.6 },
         { "type": "barrage", "area": [-30,-60,30,-15], "n": 7, "t0": 0.8, "span": 5, "size": 1.6, "flash": 0.35, "shake": 0.7 }
       ],
-      "cam": { "type": "keys", "on": "port2", "keys": [ { "t": 0, "pos": [0.75,0.5,0.3], "look": [0,0.5,-0.85], "fov": 40 },{ "t": 6.4, "pos": [0.65,0.5,0.25], "look": [0,0.5,-0.85], "fov": 40 } ] },
+      "cam": { "type": "keys", "on": "port2", "keys": [ { "t": 0, "pos": [0.75,0.5,0.3], "look": [0,0.5,-0.85], "fov": 40 },{ "t": 6.1, "pos": [0.65,0.5,0.25], "look": [0,0.5,-0.85], "fov": 40 } ] },
       "key": { "on": "port2", "side": "left", "angle": 40, "elev": 20, "power": 3.2, "color": "#ffa860" },
       "fill": 0.15,
       "subs": [
-        { "t": 0.4, "d": 5.8, "who": "narrator", "en": "The Portuguese 2nd Division was due to be relieved that morning. The German barrage came first.", "tr": "Portekiz 2. Tümeni o sabah değiştirilecekti. Önce Alman bombardımanı geldi." }
+        { "t": 0.4, "d": 5.5, "who": "narrator", "en": "The Portuguese 2nd Division was due to be relieved that morning. The German barrage came first.", "tr": "Portekiz 2. Tümeni o sabah değiştirilecekti. Önce Alman bombardımanı geldi." }
       ],
       "gradeOverride": { "sat": 0.55 }
     },
@@ -89,17 +94,17 @@
       ]
     },
     {
-      "dur": 3.2,
+      "dur": 2.7,
       "set": { "type": "street", "style": "village", "time": "dusk", "weather": "overcast", "vista": "church", "ruin": 0.45, "clutter": 0.6, "litChance": 0, "seed": 8 },
       "fx": [
         { "type": "fire", "at": [70,4,-8], "power": 140, "range": 140, "size0": 3800, "size1": 900, "spread": 5, "rise": 6, "n": 120, "life": 2 },
         { "type": "fire", "at": [55,2,8], "power": 60, "range": 60, "size0": 2400, "size1": 600, "spread": 3, "rise": 4, "n": 60, "life": 1.6 },
         { "type": "smoke", "at": [70,22,-8], "n": 40, "size0": 700, "size1": 3200, "life": 12, "rise": 6, "spread": 16, "opacity": 0.6, "color0": "#1a1614", "color1": "#3a3430" }
       ],
-      "cam": { "type": "keys", "on": "street", "keys": [ { "t": 0, "pos": [-24,1.4,2.5], "look": [70,12,0], "fov": 40 },{ "t": 3.2, "pos": [-22.5,1.45,2.3], "look": [70,12.5,0], "fov": 40 } ] },
+      "cam": { "type": "keys", "on": "street", "keys": [ { "t": 0, "pos": [-24,1.4,2.5], "look": [70,12,0], "fov": 40 },{ "t": 2.7, "pos": [-22.5,1.45,2.3], "look": [70,12.5,0], "fov": 40 } ] },
       "exposure": 0.8,
       "subs": [
-        { "t": 0.3, "d": 2.6, "who": "caption", "en": "Armentières, 10–11 April.", "tr": "Armentières, 10-11 Nisan." }
+        { "t": 0.3, "d": 2.2, "who": "caption", "en": "Armentières, 10–11 April.", "tr": "Armentières, 10-11 Nisan." }
       ]
     },
     {
@@ -152,7 +157,7 @@
       "fill": 0.2
     },
     {
-      "dur": 5,
+      "dur": 4.7,
       "set": { "type": "room", "style": "study", "time": "dusk", "weather": "rain", "desk": false, "view": "trees" },
       "actors": [
         { "id": "haig", "at": [0,-0.72], "face": 0, "pose": "sit_write", "lookAt": "order", "acts": [ { "t": 2.8, "gesture": "sigh" } ] }
@@ -167,11 +172,11 @@
       "key": { "on": "haig", "side": "left", "angle": 35, "elev": 25, "power": 2, "color": "#ffd8a0" },
       "exposure": 0.85,
       "subs": [
-        { "t": 0.4, "d": 4.4, "who": "narrator", "en": "Haig, usually cool and guarded on paper, wrote this order himself.", "tr": "Kâğıt üzerinde genellikle soğuk ve ölçülü olan Haig bu emri kendisi yazdı." }
+        { "t": 0.4, "d": 4.1, "who": "narrator", "en": "Haig, usually cool and guarded on paper, wrote this order himself.", "tr": "Kâğıt üzerinde genellikle soğuk ve ölçülü olan Haig bu emri kendisi yazdı." }
       ]
     },
     {
-      "dur": 7.6,
+      "dur": 7.3,
       "set": { "type": "room", "style": "study", "time": "dusk", "weather": "rain", "desk": false, "view": "trees" },
       "actors": [],
       "props": [
@@ -180,15 +185,15 @@
         { "type": "document", "id": "order", "at": [0.02,-0.15], "on": "desk", "face": 0, "w": 0.21, "doc": { "title": "SPECIAL ORDER OF THE DAY", "body": "Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.\n\nEvery position must be held to the last man: there must be no retirement. With our backs to the wall and believing in the justice of our cause each one of us must fight on to the end.", "signature": "D. Haig, F.M.", "font": "type" } },
         { "type": "inkwell", "at": [0.32,-0.25], "on": "desk", "face": 0 }
       ],
-      "cam": { "type": "keys", "on": "order", "keys": [ { "t": 0, "pos": [0.02,1.1,0.2], "look": [0.02,0.79,-0.12], "fov": 30 },{ "t": 7.6, "pos": [0.02,1.06,0.16], "look": [0.02,0.79,-0.12], "fov": 30 } ] },
+      "cam": { "type": "keys", "on": "order", "keys": [ { "t": 0, "pos": [0.02,1.1,0.2], "look": [0.02,0.79,-0.12], "fov": 30 },{ "t": 7.3, "pos": [0.02,1.06,0.16], "look": [0.02,0.79,-0.12], "fov": 30 } ] },
       "key": { "on": "order", "side": "left", "angle": 40, "elev": 50, "power": 1.6, "color": "#ffd8a0" },
       "exposure": 0.45,
       "subs": [
-        { "t": 0.4, "d": 7, "who": "caption", "en": "“Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.”", "tr": "“Aramızda pek çoğumuz artık yorgun. Onlara şunu söylerim: Zafer en uzun dayanan tarafa ait olacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
+        { "t": 0.4, "d": 6.8, "who": "caption", "en": "“Many amongst us now are tired. To those I would say that Victory will belong to the side which holds out the longest.”", "tr": "“Aramızda pek çoğumuz artık yorgun. Onlara şunu söylerim: Zafer en uzun dayanan tarafa ait olacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
       ]
     },
     {
-      "dur": 5.2,
+      "dur": 4.9,
       "set": { "type": "forest", "place": "edge", "season": "winter", "time": "night", "weather": "fog", "mist": true },
       "actors": [
         { "id": "aussie", "at": [0,0], "face": 180, "pose": "kneel" },
@@ -199,10 +204,10 @@
       "props": [
         { "type": "lorry", "id": "lorry", "at": [4.5,5.5], "face": 215, "lit": true }
       ],
-      "cam": { "type": "keys", "on": "aussie", "keys": [ { "t": 0, "pos": [-1.8,1.3,-6.2], "look": [0.8,1,1.5], "fov": 42 },{ "t": 5.2, "pos": [-1.6,1.3,-5.8], "look": [0.8,1,1.5], "fov": 42 } ] },
+      "cam": { "type": "keys", "on": "aussie", "keys": [ { "t": 0, "pos": [-1.8,1.3,-6.2], "look": [0.8,1,1.5], "fov": 42 },{ "t": 4.9, "pos": [-1.6,1.3,-5.8], "look": [0.8,1,1.5], "fov": 42 } ] },
       "exposure": 1.4,
       "subs": [
-        { "t": 0.3, "d": 4.6, "who": "caption", "en": "“Every position must be held to the last man: there must be no retirement.”", "tr": "“Her mevzi son adama kadar tutulmalıdır: Geri çekilme olmayacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
+        { "t": 0.3, "d": 4.4, "who": "caption", "en": "“Every position must be held to the last man: there must be no retirement.”", "tr": "“Her mevzi son adama kadar tutulmalıdır: Geri çekilme olmayacaktır.”", "src": "Haig, Special Order of the Day, 11 April 1918" }
       ],
       "fx": [
         { "type": "flare", "at": [-12,0,-45], "t": 0.3 }
@@ -232,7 +237,7 @@
       ]
     },
     {
-      "dur": 8.7,
+      "dur": 8.1,
       "set": { "type": "battlefield", "ground": "flanders", "time": "night", "weather": "clear", "craters": 20, "trees": 14, "pools": 0.6, "clearing": 8, "fogAmount": 0.2, "smoke": false },
       "actors": [
         { "id": "aussie", "at": [0,0], "face": 180, "pose": "stand" },
@@ -248,11 +253,101 @@
       "cam": { "type": "full", "on": "aussie", "angle": 178, "elev": -4, "dist": 4.5, "fov": 40, "lookOff": [0,0.4,-8] },
       "exposure": 1.6,
       "subs": [
-        { "t": 0.4, "d": 8.1, "who": "narrator", "en": "Near Vieux-Berquin the 4th Guards Brigade fought almost to the last man, buying time for the Australians to dig in.", "tr": "Vieux-Berquin yakınlarında 4. Muhafız Tugayı neredeyse son adamına kadar savaşarak Avustralyalıların siper kazmasına zaman kazandırdı." }
+        { "t": 0.4, "d": 7.5, "who": "narrator", "en": "Near Vieux-Berquin the 4th Guards Brigade fought almost to the last man, buying time for the Australians to dig in.", "tr": "Vieux-Berquin yakınlarında 4. Muhafız Tugayı neredeyse son adamına kadar savaşarak Avustralyalıların siper kazmasına zaman kazandırdı." }
       ]
     },
     {
-      "dur": 3,
+      "dur": 6.2,
+      "set": { "type": "forest", "place": "fields", "season": "summer", "time": "day", "weather": "clear", "mist": false },
+      "props": [
+        { "type": "aircraft", "id": "dr1", "model": "dr1", "color": "#9e1e16", "under": "#8c1a12", "markings": "balkenkreuz", "crew": false, "path": [[-170,24,6],[430,24,6]], "speed": 38, "wobble": 0.05, "seed": 3 },
+        { "type": "aircraft", "id": "camel", "model": "camel", "markings": "roundel", "path": [[-136,26,1],[464,26,1]], "speed": 38, "wobble": 0.08, "seed": 9 }
+      ],
+      "actors": [
+        { "id": "richthofen", "attach": { "to": "dr1", "seat": [0,0.69,-0.6], "face": 0 }, "pose": "sit", "lookAt": "camel" }
+      ],
+      "cam": { "type": "keys", "on": "dr1", "ease": "linear", "shake": 0.05, "keys": [ { "t": 0, "pos": [-183,26.4,11], "look": [-152,25.2,4], "fov": 34 },{ "t": 2.6, "pos": [-78.2,26.4,12.2], "look": [-61.2,25.7,4], "fov": 32 },{ "t": 6.2, "pos": [63.4,26.55,11], "look": [65.9,26,5.45], "fov": 28 } ] },
+      "key": { "on": "richthofen", "side": "left", "angle": 40, "elev": 30, "power": 4, "color": "#fff4e0" },
+      "names": [
+        { "id": "richthofen", "t": 2.4, "d": 3.4 }
+      ],
+      "grade": "day",
+      "subs": [
+        { "t": 0.4, "d": 5.5, "who": "narrator", "en": "21 April, late morning: Richthofen chased a novice Canadian pilot low along the Somme valley.", "tr": "21 Nisan, öğleye doğru: Richthofen acemi bir Kanadalı pilotu Somme vadisi boyunca alçaktan kovalıyordu." }
+      ],
+      "in": "fade"
+    },
+    {
+      "dur": 5.2,
+      "set": { "type": "battlefield", "ground": "grass", "time": "day", "weather": "clear", "craters": 5, "trees": 4, "wire": [], "smoke": false, "fogAmount": 0, "clearing": 9, "sunDir": [0.35,0.65,0.67] },
+      "props": [
+        { "type": "gun", "id": "vickers", "kind": "vickers", "army": "british", "at": [0,-0.4], "face": 175, "elev": 30, "traverse": 0, "burst": [[2.3,3.1],[3.4,4.6]], "nest": true },
+        { "type": "aircraft", "id": "camel2", "model": "camel", "markings": "roundel", "path": [[-140,19,-22],[160,19,-16]], "speed": 38, "start": -2.4 },
+        { "type": "aircraft", "id": "dr1b", "model": "dr1", "color": "#9e1e16", "under": "#8c1a12", "markings": "balkenkreuz", "path": [[-140,15,-20],[160,15,-14]], "speed": 38, "start": -1.4 }
+      ],
+      "actors": [
+        { "id": "g1", "as": "gunner", "at": [0.1,0.45], "face": 175, "pose": "crouch", "lookAt": "dr1b" },
+        { "id": "g2", "as": "gunner", "at": [-0.95,0.75], "face": 165, "pose": "kneel", "lookAt": "dr1b" },
+        { "id": "g3", "as": "aussie", "at": [2.4,0.2], "face": 190, "pose": "rifle_aim", "lookAt": "dr1b" }
+      ],
+      "cam": { "type": "keys", "on": "g1", "keys": [ { "t": 0, "pos": [0.9,1,3.6], "look": [-1.5,5.2,-14], "fov": 46 },{ "t": 5.2, "pos": [1,1,3.8], "look": [1.5,5.8,-14], "fov": 46 } ] },
+      "grade": "day",
+      "subs": [
+        { "t": 0.4, "d": 4.75, "who": "narrator", "en": "Over the Morlancourt ridge he flew straight across Australian machine-gunners.", "tr": "Morlancourt sırtında doğrudan Avustralyalı makineli tüfekçilerin üzerinden geçti." }
+      ]
+    },
+    {
+      "dur": 7.6,
+      "set": { "type": "forest", "place": "road", "season": "summer", "time": "day", "weather": "clear", "mist": false },
+      "props": [
+        { "type": "aircraft", "id": "dr1c", "model": "dr1", "color": "#9e1e16", "under": "#8c1a12", "markings": "balkenkreuz", "crew": false, "parked": true, "at": [6,15], "face": 250, "engine": false, "propAngle": 40 }
+      ],
+      "actors": [
+        { "id": "a1", "as": "aussie", "at": [-4,2.2], "face": 30, "pose": "stand", "acts": [ { "t": 0.3, "run": [[3.4,12]], "speed": 3 } ] },
+        { "id": "a2", "as": "aussie", "at": [-7.5,1.5], "face": 40, "pose": "stand", "acts": [ { "t": 0.9, "run": [[1.8,11.6]], "speed": 2.8 } ] },
+        { "id": "a3", "as": "aussie", "at": [0.5,1.2], "face": 20, "pose": "stand", "acts": [ { "t": 1.6, "walk": [[4.2,9.8]], "speed": 1.5 } ] }
+      ],
+      "cam": { "type": "keys", "on": "dr1c", "keys": [ { "t": 0, "pos": [-9,2.4,31], "look": [5,1,10], "fov": 36 },{ "t": 7.6, "pos": [-7.5,2.3,29.5], "look": [5.5,1,10.5], "fov": 34 } ] },
+      "grade": "day",
+      "subs": [
+        { "t": 0.4, "d": 6.9, "who": "narrator", "en": "A single bullet hit him. He came down beside the Bray–Corbie road and died within minutes. Who fired it is still disputed.", "tr": "Tek bir mermi isabet etti. Bray-Corbie yolunun kenarına indi ve birkaç dakika içinde öldü. Mermiyi kimin attığı hâlâ tartışmalı." }
+      ]
+    },
+    {
+      "dur": 5.4,
+      "set": { "type": "street", "style": "petrograd", "floors": 2, "length": 120, "time": "day", "weather": "overcast", "winter": true, "tram": false, "wires": true, "shops": false, "closed": true, "clutter": 0.35, "vista": "kalemegdan", "crossings": false, "seed": 25, "focusX": 0 },
+      "props": [
+        { "type": "crowd", "id": "column", "styles": ["ottoman"], "n": 48, "rows": { "cols": 4, "spacing": [1.05,1.35] }, "at": [-6,0], "face": 90, "mode": "march", "path": [[-6,0],[40,0]], "speed": 1.4 },
+        { "type": "flag", "flag": "ottoman", "at": [178,12.5,0], "pole": 7, "w": 5.5, "h": 3.6, "wind": 0.6 }
+      ],
+      "cam": { "type": "keys", "on": "column", "keys": [ { "t": 0, "pos": [-24,2.6,4.6], "look": [60,6,-1], "fov": 38 },{ "t": 5.4, "pos": [-22,2.5,4.2], "look": [60,6.2,-1], "fov": 37 } ] },
+      "grade": "overcast",
+      "subs": [
+        { "t": 0.3, "d": 2, "who": "caption", "en": "Kars, 25 April.", "tr": "Kars, 25 Nisan." },
+        { "t": 2.45, "d": 2.8, "who": "narrator", "en": "Karabekir's I Caucasian Corps marched in.", "tr": "Karabekir'in 1. Kafkas Kolordusu şehre girdi." }
+      ],
+      "in": "fade"
+    },
+    {
+      "dur": 9.2,
+      "set": { "type": "street", "style": "petrograd", "floors": 2, "length": 120, "time": "day", "weather": "overcast", "winter": true, "tram": false, "wires": true, "shops": false, "closed": true, "clutter": 0.35, "vista": "kalemegdan", "crossings": false, "seed": 25, "focusX": 0 },
+      "props": [
+        { "type": "crowd", "id": "column2", "styles": ["ottoman"], "n": 32, "rows": { "cols": 4, "spacing": [1.05,1.35] }, "at": [-26,1.2], "face": 90, "mode": "march", "path": [[-26,1.2],[20,1.2]], "speed": 1.4 }
+      ],
+      "actors": [
+        { "id": "karabekir", "at": [2,-4.6], "face": 75, "pose": "behind", "lookAt": "column2" },
+        { "id": "ko1", "as": "ottofficer", "at": [1,-5.5], "face": 70, "pose": "stand", "lookAt": "column2" }
+      ],
+      "cam": { "type": "keys", "on": "karabekir", "aperture": 0.6, "keys": [ { "t": 0, "pos": [5.6,1.55,-2.4], "look": [2,1.66,-4.6], "fov": 30 },{ "t": 9.2, "pos": [5.2,1.55,-2.7], "look": [2,1.68,-4.6], "fov": 28 } ] },
+      "key": { "on": "karabekir", "side": "left", "angle": 45, "elev": 30, "power": 4, "color": "#f0ece4" },
+      "grade": "overcast",
+      "subs": [
+        { "t": 0.4, "d": 4.2, "who": "narrator", "en": "The new Transcaucasian government had ordered the fortress handed over.", "tr": "Yeni Maverâ-yı Kafkas hükûmeti kalenin teslimini emretmişti." },
+        { "t": 4.8, "d": 4.1, "who": "narrator", "en": "Thousands of Armenian soldiers and civilians left for Alexandropol.", "tr": "Binlerce Ermeni asker ve sivil Gümrü'ye (Aleksandropol) çekildi." }
+      ]
+    },
+    {
+      "dur": 2.8,
       "set": { "type": "battlefield", "ground": "verdun", "terrain": "rolling", "amp": 2.5, "time": "dawn", "weather": "overcast", "trees": 40, "craters": 80, "smoke": true, "clearing": 5 },
       "actors": [
         { "id": "poilu", "at": [0,0], "face": 180, "pose": "crouch" }
@@ -263,11 +358,12 @@
       ],
       "cam": { "type": "wide", "on": "poilu", "angle": 175, "elev": 2, "dist": 6, "fov": 42, "lookOff": [0,4,-20] },
       "subs": [
-        { "t": 0.3, "d": 2.4, "who": "caption", "en": "Mount Kemmel, 25 April.", "tr": "Kemmel Tepesi, 25 Nisan." }
-      ]
+        { "t": 0.3, "d": 2.2, "who": "caption", "en": "Mount Kemmel, 25 April.", "tr": "Kemmel Tepesi, 25 Nisan." }
+      ],
+      "in": "fade"
     },
     {
-      "dur": 8.2,
+      "dur": 7.8,
       "set": { "type": "battlefield", "ground": "verdun", "terrain": "rolling", "amp": 2.5, "time": "dawn", "weather": "overcast", "trees": 40, "craters": 80, "smoke": true, "clearing": 5 },
       "actors": [
         { "id": "poilu", "at": [-0.6,0.6], "face": 180, "pose": "crouch" },
@@ -285,11 +381,11 @@
       ],
       "cam": { "type": "medium", "on": "poilu", "angle": 155, "elev": 8, "fov": 42, "lookOff": [0.5,-0.3,-4] },
       "subs": [
-        { "t": 0.4, "d": 7.6, "who": "narrator", "en": "The Germans took the highest hill in Flanders. Four days later their last attack failed, and Ludendorff called off Georgette.", "tr": "Almanlar Flandre'ın en yüksek tepesini aldı. Dört gün sonra son saldırıları başarısız oldu ve Ludendorff Georgette'e son verdi." }
+        { "t": 0.4, "d": 7.2, "who": "narrator", "en": "The Germans took the highest hill in Flanders. Four days later their last attack failed, and Ludendorff called off Georgette.", "tr": "Almanlar Flandre'ın en yüksek tepesini aldı. Dört gün sonra son saldırıları başarısız oldu ve Ludendorff Georgette'e son verdi." }
       ]
     },
     {
-      "dur": 8.6,
+      "dur": 8.1,
       "set": { "type": "battlefield", "ground": "flanders", "time": "day", "weather": "overcast", "craters": 120, "trees": 30, "pools": 0.7, "smoke": true, "fogAmount": 0.2, "clearing": 5 },
       "actors": [
         { "id": "poilu", "at": [0,0], "face": 200, "pose": "stand" }

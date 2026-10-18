@@ -826,10 +826,10 @@
       "tr": "Kara Gün"
     },
     "logline": {
-      "en": "In the fog before dawn on 8 August 1918, tanks and infantry roll over the German lines east of Amiens, and within a week Germany's rulers admit they can no longer win.",
-      "tr": "8 Ağustos 1918'de şafaktan önceki siste tanklar ve piyade Amiens'in doğusunda Alman hatlarını aşar; bir hafta içinde Almanya'nın yöneticileri artık kazanamayacaklarını kabul eder."
+      "en": "In the fog before dawn on 8 August 1918, tanks and infantry roll over the German lines east of Amiens, and within a week Germany's rulers admit they cannot win. Then, in Moscow, Lenin is shot.",
+      "tr": "8 Ağustos 1918'de şafaktan önceki siste tanklar ve piyade Amiens'in doğusunda Alman hatlarını aşar; bir hafta içinde Almanya'nın yöneticileri kazanamayacaklarını kabul eder. Ardından Moskova'da Lenin vurulur."
     },
-    "focus": "The Battle of Amiens (8 August 1918), the ‘black day of the German army’ in Ludendorff's own words, and its immediate consequence: the Spa conference of 13–14 August, at which Germany's leaders accepted that the war could no longer be won by force of arms. Chosen because it marks the start of the Hundred Days and the moment the German high command lost faith in victory. The lines given to Ludendorff come from his 1919 memoir; everything else is narration and captions.",
+    "focus": "The Battle of Amiens (8 August 1918), the ‘black day of the German army’ in Ludendorff's own words, and its immediate consequence: the Spa conference of 13–14 August, at which Germany's leaders accepted that the war could no longer be won by force of arms. Chosen because it marks the start of the Hundred Days and the moment the German high command lost faith in victory. A short coda (s7) follows the month to its end in Moscow: on the evening of 30 August Lenin, head of the Soviet government, is shot as he walks back to his car after speaking at the Michelson factory. The attempt is not shown: a white flash, black, then the emptied courtyard; Fanny Kaplan, who was arrested and shot without trial, is named in the narration only, and the doubt over whether she fired is stated. The lines given to Ludendorff come from his 1919 memoir; everything else is narration and captions.",
     "scenes": [
       {
         "id": "s1",
@@ -1020,6 +1020,52 @@
             "who": "narrator",
             "en": "They would seek peace at a ‘suitable moment’. The Allies' Hundred Days never gave them one.",
             "tr": "Barışı ‘uygun bir anda’ arayacaklardı. İtilaf'ın ‘Yüz Gün’ü onlara o anı hiç tanımadı."
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "setting": "Moscow, the courtyard of the Michelson factory in the southern districts, on the evening of 30 August 1918; then the same courtyard at night",
+        "place": {
+          "en": "Moscow, the Michelson factory",
+          "tr": "Moskova, Mihelson fabrikası"
+        },
+        "date": "1918-08-30",
+        "time": "dusk",
+        "weather": "clear",
+        "visual": "Low evening sun over a cobbled works yard closed in by three-storey buildings; crates, barrels and a handcart by the walls, smoke from the chimneys drifting above the roofs. A shift of workers, men in caps and women in long skirts, streams across the yard toward the gate, long shadows running ahead of them, past a dark touring car whose lamps are already lit and whose driver waits beside it. Among them a short, stocky man in a cap and dark coat, with a reddish goatee, walks toward the car among the workers and turns his head to the man beside him. A white flash fills the screen and cuts to black. Then the yard, seen from far off, with people running out of it and the car standing alone; nobody lying in view, no blood. Night: the empty yard under the lamps, two armed Red Guards at the gate.",
+        "cast": [
+          {
+            "id": "lenin",
+            "name": "Vladimir Lenin",
+            "look": "48, short and stocky, bald under a flat cap, reddish goatee and moustache, dark overcoat over a dark suit, white collar and tie"
+          }
+        ],
+        "lines": [
+          {
+            "who": "caption",
+            "en": "Moscow, the Michelson factory. 30 August 1918, evening.",
+            "tr": "Moskova, Mihelson fabrikası. 30 Ağustos 1918, akşam."
+          },
+          {
+            "who": "narrator",
+            "en": "Lenin had just spoken to the workers. As he walked back to his car, three shots were fired.",
+            "tr": "Lenin işçilere konuşmasını yeni bitirmişti. Otomobiline dönerken üç el ateş edildi."
+          },
+          {
+            "who": "narrator",
+            "en": "Two bullets hit him, in the shoulder and the neck. He survived.",
+            "tr": "İki kurşun omzuna ve boynuna isabet etti. Lenin hayatta kaldı."
+          },
+          {
+            "who": "narrator",
+            "en": "Fanny Kaplan was arrested nearby and shot without trial four days later. Whether she fired is still disputed.",
+            "tr": "Yakınlarda yakalanan Fanny Kaplan dört gün sonra yargısız kurşuna dizildi. Ateş edenin o olduğu hâlâ tartışmalı."
+          },
+          {
+            "who": "narrator",
+            "en": "The Bolsheviks answered with the Red Terror.",
+            "tr": "Bolşevikler buna Kızıl Terör'le karşılık verdi."
           }
         ]
       }
