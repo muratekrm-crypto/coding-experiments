@@ -644,8 +644,6 @@ describe('SFO tower cab never frames its own roof (QA v3 r3)', () => {
     for (const elev of [3, 12, 20, 23, 26, 32, 40, 47, 55, 70, 85]) {
       for (const dist of [180, 700, 2500]) {
         const az = (elev * 7 + dist) % 360;
-        const ux = Math.cos(az * (Math.PI / 180));
-        const uz = Math.sin(az * (Math.PI / 180));
         // a slow crossing (orbit-ish) at that elevation and distance
         for (let i = 0; i < 90; i++) {
           const a = (az + i * 0.08) * (Math.PI / 180);
@@ -657,8 +655,6 @@ describe('SFO tower cab never frames its own roof (QA v3 r3)', () => {
             expect(roofRays(camera), `${label} elev ${elev} dist ${dist} az ${az}`).toBe(0);
           }
         }
-        void ux;
-        void uz;
       }
     }
     // the cab is the camera for everything below ~40°, never for passes high above the tower

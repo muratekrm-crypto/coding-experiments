@@ -989,7 +989,7 @@ export class CameraDirector {
       plan.push({ type, start: t0, end: t0 + len });
       t0 += len;
     }
-    plan[plan.length - 1].end = Math.max(dur, t0) + 1; // (the last shot runs to the end)
+    plan[plan.length - 1].end = Math.max(dur, t0); // (the last shot runs to the end)
     // a crash in the replay is watched from outside: no cockpit shot from just before it on
     let crashAt = Infinity;
     const events = rp?.active ? rp.buffer?.events : null;
