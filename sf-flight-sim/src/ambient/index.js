@@ -110,10 +110,10 @@ export async function init(ctx) {
   const airPool = [];
   const aircraftList = [];
   const boatList = [];
-  /** Player state for the controller's protection logic (refreshed every 0.25 s). */
+  /** Player state for the controller's protection logic (written every frame, handed over every 0.25 s). */
   // (unique leading "brand" keys on every object written per frame: private hidden classes, so no
   // other system's same-named fields can turn these float fields into boxed ones — boatTraffic.js)
-  // (the controller estimates the player's acceleration and turn rate itself, from successive ticks)
+  // (the controller estimates the player's acceleration and turn rate itself, from vx/vz every frame)
   const player = { ambPlayer: 1, x: 0.5, y: 0.5, z: 0.5, vx: 0.5, vy: 0.5, vz: 0.5, agl: 0.5, heading: 0.5, radius: 20.5 };
   /** Shared per-frame inputs of every subsystem (written here, read there: no boxed float args). */
   // (rdt: REAL seconds since the last frame — also while paused, when dt is 0: presentation fades)

@@ -10,9 +10,11 @@
 //     on the ground in the part of the runway they will use, occupies a runway they roll through,
 //     or lands on the same runway too soon after them — or while an AI departure is on the runway
 //   • departures hold short (off the runway) or line up and wait while the player is on their
-//     runway or on a crossing one ahead of them, lands on either, or climbs out ahead; and for AI
-//     traffic: one take-off roll at a time across crossing runways, nothing enters a runway with
-//     an arrival within 75 s, 01 departures wait for a heavy rolling through
+//     runway or on a crossing one ahead of them, lands on either, or climbs out ahead — but one
+//     already on the runway when the player turns final for it takes off ahead of the player if
+//     it can be airborne 25 s before the player's threshold; and for AI traffic: one take-off roll
+//     at a time across crossing runways, nothing enters a runway with an arrival within 75 s, 01
+//     departures wait for a heavy rolling through
 //   • conflict guard — the only fade: every 0.25 s each AI's own trajectory is predicted 20 s ahead
 //     against three futures of the player's: straight along the current track, the current turn
 //     continuing (circling), and the turn-rate trend continuing (S-turns reverse). An AI is retired
@@ -20,9 +22,11 @@
 //     straight), or in ALL three futures on 3 consecutive checks: a turning player's straight-line
 //     projection sweeps every direction, so it alone would fade arrivals that a circling or
 //     weaving player never comes near
-//   • after a respawn/aircraft change every movement whose next 90 s cross the player's runway
-//     strip or spawn point is removed at once (the camera has just cut to the spawn)
-// All per-frame work is allocation-free (inputs come through the `clock` / player objects).
+//   • after a respawn/aircraft change (and when traffic is switched back on) every movement whose
+//     next 90 s cross the player's runway strip or spawn point is removed at once (the camera has
+//     just cut to the spawn / nothing was shown)
+// All per-frame work is allocation-free (inputs come through the `clock` / player objects; the
+// player's acceleration and turn rate are estimated here, from successive frames).
 import { KT, FT, NM, latLonToLocal } from '../core/geo.js';
 import { hash3, pick } from './rng.js';
 import { PERF, DT, FLAG, STRIDE, F, PHASES, PHASE_CODE, GO_AROUND_AT, buildArrival, buildDeparture, buildGoAround, buildLoop, sampleTemplateAt, createSample, rolloutBrake } from './flightpaths.js';
@@ -611,7 +615,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   /**
    * Motion estimate update from the velocity of player `pl` (see `motion`): a new sample once
    * ≥ MOTION_DT of ambient clock has passed since the reference; a clock jump (seek, > 2 s) or no
-   * reference restarts it. Arithmetic only (Math.sqrt): allocation-free in every V8 tier.
+   * reference restarts it. Called by step() EVERY frame (nearly always the early return), so V8
+   * optimizes it: called only on the 0.25 s ticks it stayed in the interpreter, where each of its
+   * float operations allocated a heap number (~0.4 KB per call in Chrome).
    */
   function trackMotion(pl) {
     const vx = pl.vx;
@@ -652,8 +658,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   }
 
   /**
-   * Updates the protection flags from the player state (call every ~0.25 s, before step()); also
-   * feeds the player's motion estimate (acceleration, turn rate) for the conflict guard.
+   * Updates the protection flags from the player state (call every ~0.25 s, before step()). The
+   * object is kept: step() samples its velocity every frame for the guard's motion estimate.
    * @param {null|{x:number,y:number,z:number,vx:number,vy?:number,vz:number,agl:number,heading?:number,radius?:number}} pl
    *   player (null = none). agl: gear height above ground; radius: the player's guard radius (m).
    */
@@ -674,7 +680,6 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
       motion.valid = false;
       return;
     }
-    trackMotion(pl);
     // Allocation-free in every V8 tier. Maglev (the mid tier) boxes floats for: Math.min/max,
     // Number.isFinite, Math.hypot (builtin calls), a variable seeded with a non-literal constant
     // (Infinity, a module const), and some `a < 0 ? -a : a` ternaries — use Math.abs, literals,
@@ -886,6 +891,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   const predX = new Float64Array(3 * PRED_MAX);
   const predZ = new Float64Array(3 * PRED_MAX);
   const predY = new Float64Array(PRED_MAX);
+  /** predict() scratch: the running H1 and H2 directions (x, z, x, z). */
+  const predDir = new Float64Array(4);
   const pred = { ambPred: 1, n: 0, step: 0.5, turning: false };
   /** conflicts() result: first conflict time (s) in each future (NEVER = none). */
   const hitT = new Float64Array(3);
@@ -898,6 +905,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
    * series: |turn rate × step| ≤ 0.3 rad).
    */
   function predict(pl, horizon, step, useTurn) {
+    // (No float variable is carried from one iteration to the next — running positions and
+    // directions live in typed arrays: V8's mid tier, Maglev, boxed such loop phis into fresh heap
+    // numbers, ~3.7 KB per call in Chrome.)
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
     let ux = 0;
     let uz = 0;
@@ -918,8 +928,10 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const turns = useTurn && gs > 5;
     const w = turns ? motion.turn : 0;
     const trend = turns ? motion.trend : 0;
+    // (literals, not TREND_CAP / TREND_T, where a value flows into a variable: Maglev boxes a
+    // variable seeded with a module constant)
     const aw = Math.abs(w);
-    const cap = aw > TREND_CAP ? aw : TREND_CAP; // (a steady fast turn stays itself in H2)
+    const cap = aw > 0.25 ? aw : 0.25; // TREND_CAP (a steady fast turn stays itself in H2)
     let n = ((horizon / step) | 0) + 1;
     if (n > PRED_MAX) n = PRED_MAX;
     pred.n = n;
@@ -936,53 +948,57 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     const sb = b * (1 - (b2 / 6) * (1 - b2 / 20));
     const x = pl.x;
     const z = pl.z;
-    let x1 = x;
-    let z1 = z;
-    let dx = ux;
-    let dz = uz;
-    let x2 = x;
-    let z2 = z;
-    let ex = ux;
-    let ez = uz;
-    let dPrev = 0;
-    for (let k = 0; k < n; k++) {
+    const y = pl.y;
+    const o1 = PRED_MAX;
+    const o2 = 2 * PRED_MAX;
+    predX[0] = x;
+    predZ[0] = z;
+    predY[0] = y;
+    predX[o1] = x;
+    predZ[o1] = z;
+    predX[o2] = x;
+    predZ[o2] = z;
+    predDir[0] = ux; // H1 direction (x, z), H2 direction (x, z)
+    predDir[1] = uz;
+    predDir[2] = ux;
+    predDir[3] = uz;
+    for (let k = 1; k < n; k++) {
       const t = k * step;
       let d = gs * t + 0.5 * acc * t * t;
       if (acc < 0 && gs + acc * t < 0) d = (gs * gs) / (-2 * acc);
       predX[k] = x + ux * d;
       predZ[k] = z + uz * d;
-      predY[k] = pl.y + vy * t;
-      if (k > 0) {
-        // midpoint rule: advance along the direction half a step into the turn, then turn a full step
-        const dd = d - dPrev;
-        x1 += (dx * cb - dz * sb) * dd;
-        z1 += (dx * sb + dz * cb) * dd;
-        const nx = dx * ca - dz * sa;
-        dz = dx * sa + dz * ca;
-        dx = nx;
-        // H2: the turn rate at the middle of the step, trend-extrapolated (TREND_T s, ±cap)
-        const tm = t - step * 0.5;
-        let wm = w + trend * (tm < TREND_T ? tm : TREND_T);
-        wm = wm > cap ? cap : wm < -cap ? -cap : wm;
-        const e = wm * step;
-        const e2 = e * e;
-        const ce = 1 - (e2 / 2) * (1 - e2 / 12);
-        const se = e * (1 - (e2 / 6) * (1 - e2 / 20));
-        const f = e * 0.5;
-        const f2 = f * f;
-        const cf = 1 - (f2 / 2) * (1 - f2 / 12);
-        const sf = f * (1 - (f2 / 6) * (1 - f2 / 20));
-        x2 += (ex * cf - ez * sf) * dd;
-        z2 += (ex * sf + ez * cf) * dd;
-        const mx = ex * ce - ez * se;
-        ez = ex * se + ez * ce;
-        ex = mx;
-      }
-      predX[PRED_MAX + k] = x1;
-      predZ[PRED_MAX + k] = z1;
-      predX[2 * PRED_MAX + k] = x2;
-      predZ[2 * PRED_MAX + k] = z2;
-      dPrev = d;
+      predY[k] = y + vy * t;
+      // distance covered in this step
+      const tp = t - step;
+      let dp = gs * tp + 0.5 * acc * tp * tp;
+      if (acc < 0 && gs + acc * tp < 0) dp = (gs * gs) / (-2 * acc);
+      const dd = d - dp;
+      // H1, midpoint rule: advance along the direction half a step into the turn, then turn a full step
+      const dx = predDir[0];
+      const dz = predDir[1];
+      predX[o1 + k] = predX[o1 + k - 1] + (dx * cb - dz * sb) * dd;
+      predZ[o1 + k] = predZ[o1 + k - 1] + (dx * sb + dz * cb) * dd;
+      predDir[0] = dx * ca - dz * sa;
+      predDir[1] = dx * sa + dz * ca;
+      // H2: the turn rate at the middle of the step, trend-extrapolated (TREND_T s, ±cap)
+      const tm = t - step * 0.5;
+      let wm = w + trend * (tm < 10 ? tm : 10); // TREND_T
+      wm = wm > cap ? cap : wm < -cap ? -cap : wm;
+      const e = wm * step;
+      const e2 = e * e;
+      const ce = 1 - (e2 / 2) * (1 - e2 / 12);
+      const se = e * (1 - (e2 / 6) * (1 - e2 / 20));
+      const f = e * 0.5;
+      const f2 = f * f;
+      const cf = 1 - (f2 / 2) * (1 - f2 / 12);
+      const sf = f * (1 - (f2 / 6) * (1 - f2 / 20));
+      const ex = predDir[2];
+      const ez = predDir[3];
+      predX[o2 + k] = predX[o2 + k - 1] + (ex * cf - ez * sf) * dd;
+      predZ[o2 + k] = predZ[o2 + k - 1] + (ex * sf + ez * cf) * dd;
+      predDir[2] = ex * ce - ez * se;
+      predDir[3] = ex * se + ez * ce;
     }
   }
 
@@ -1126,10 +1142,12 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   function purge() {
     const pl = player;
     if (!pl) return 0;
-    // a respawn is a jump, not a manoeuvre: no acceleration / turn estimate across it (straight)
+    // a respawn is a jump, not a manoeuvre: no acceleration / turn estimate across it (straight),
+    // and the next velocity sample starts a new reference
     motion.acc = 0;
     motion.turn = 0;
     motion.trend = 0;
+    motion.valid = false;
     predict(pl, 90, 1, false);
     let n = 0;
     for (let i = 0; i < slots.length; i++) {
@@ -1156,6 +1174,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   function step() {
     if (!initialized) init();
     const T = clock.T;
+    if (player !== null) trackMotion(player);
     warmStep();
     if (T >= due.t) spawnDue();
     if (decideNow || T >= decideAt.t || T < decideAt.t - 1) {
@@ -1295,6 +1314,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     get warmed() {
       return warmIndex >= warmList.length;
     },
+    /** The protection-tick functions (tools/chromeAllocProbe.mjs reports how V8 optimized them). */
+    hot: { setPlayer, trackMotion, guard, predict, conflicts },
   };
 }
 

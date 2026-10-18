@@ -103,7 +103,7 @@ try {
       // V8 OptimizationStatus bits: 0x10 optimized, 0x20 Maglev, 0x40 TurboFan, 0x4000 marked for deopt, 0x8000 baseline
       const st = await page.evaluate(`(() => {
         const a = (window.__sim ?? window.__ctx).ambient;
-        const fns = { ...a.hot, boats: a.boatsSystem?.update, roads: a.roads?.update, allocate: a.roads?.allocator?.allocate, birds: a.birds?.update, airStep: a.traffic.step, guard: a.traffic.guard };
+        const fns = { ...a.hot, boats: a.boatsSystem?.update, roads: a.roads?.update, allocate: a.roads?.allocator?.allocate, birds: a.birds?.update, airStep: a.traffic.step, ...a.traffic.hot };
         const o = {};
         for (const [k, f] of Object.entries(fns)) {
           if (typeof f !== 'function') continue;

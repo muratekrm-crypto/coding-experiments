@@ -180,7 +180,9 @@ function pickTarget(kind) {
   const list = amb.boatsSystem?.traffic.boats ?? [];
   const o = {};
   const minV = kind === 'sail' ? 1 : 3;
-  const ok = list.filter((b) => b.kind === kind && (amb.boatsSystem.traffic.sample(b, amb.clock, o), o.alpha > 0.9 && Math.abs(o.speed) > minV));
+  // (with the real night factor: at dusk/dawn each sailboat is either out or already in port)
+  const env = { night: ctx.env?.nightFactor ?? 0, windFromDeg: 280 };
+  const ok = list.filter((b) => b.kind === kind && (amb.boatsSystem.traffic.sample(b, amb.clock, o, env), o.alpha > 0.9 && Math.abs(o.speed) > minV));
   if (preset.near) {
     // the one closest to the preset's point of interest
     const d = (b) => (amb.boatsSystem.traffic.sample(b, amb.clock, o), Math.hypot(o.x - preset.near.x, o.z - preset.near.z));
