@@ -640,7 +640,8 @@ Crates and boxes. { kind: "crate" (default) | "ammo" (rope handles) | "shell" | 
 Crowd prop: { styles:[..], n, area:[x0,z0,x1,z1] | rows:{...}, mode, face (deg), pose, path (moves the whole block), speed, seed,
   styles: civilian, worker, ottoman-civilian, arab-civilian, ottoman, german14, german16, french14, french16,
           british14, british16, anzac, indian, russian, austrian, italian, american, sailor, arab
-              lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far" }
+              lod: "auto" (default: near figures detailed, distant ones simplified each frame) | "near" | "far",
+  y: height of the ground the crowd stands on where the set has no ground height (a station platform: 0.55) }
 ```
 
 ### prop `curtain` — props.js

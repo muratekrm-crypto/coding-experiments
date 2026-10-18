@@ -79,7 +79,8 @@ const figures = new Map();
 // a film may rename a directory figure with the name of the day (Enver Bey, Mustafa Kemal Pasha)
 // or borrow the look for someone else (Sir John French in Haig's): the same person shares a name
 const TITLES = new Set(["sir", "pasha", "paşa", "bey", "general", "field", "marshal", "lord", "admiral", "count", "baron", "emperor", "king", "sultan", "colonel", "lt", "captain", "major", "mareşal", "prince", "the", "of"]);
-const nameWords = (n) => String(n || "").toLowerCase().split(/[\s,.()-]+/).filter((w) => w.length > 2 && !TITLES.has(w) && !/\d/.test(w));
+// (regnal numbers count: Wilhelm I is not Wilhelm II)
+const nameWords = (n) => String(n || "").toLowerCase().split(/[\s,.()-]+/).filter((w) => (w.length > 2 || /^[ivx]+$/.test(w)) && !TITLES.has(w) && !/\d/.test(w));
 const samePerson = (a, b) => { const A = new Set(nameWords(a)); return nameWords(b).some((w) => A.has(w)); };
 // a figure written into one film who is a directory figure at another age (Franz Joseph, 1848)
 const sameName = (a, b) => { const A = nameWords(a).sort().join(" "), B = nameWords(b).sort().join(" "); return A && A === B; };
