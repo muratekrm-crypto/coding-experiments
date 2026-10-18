@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Film sound test</title></head>
+<body>
+<script src="../assets/film/core.js"></script>
+<script src="../assets/film/sound.js"></script>
+<script>
+// Renders the sound of one scene (or a whole film brief) offline, faster than real time.
+// renderScenes([{sc, dur}], {title}) -> { wav: base64 WAV, stats: {...} }
+(function () {
+  function wav(buf) {
+    const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate;
+    const out = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const str = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    str(0, 'RIFF'); out.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, ch, true);
+    out.setUint32(24, sr, true); out.setUint32(28, sr * ch * 2, true); out.setUint16(32, ch * 2, true);
+    out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * ch * 2, true);
+    const data = [...Array(ch)].map((_, c) => buf.getChannelData(c));
+    for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) out.setInt16(o, Math.max(-1, Math.min(1, data[c][i])) * 32767, true);
+    let s = '';
+    const u = new Uint8Array(out.buffer);
+    for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+    return btoa(s);
+  }
+  function stats(buf) {
+    const sr = buf.sampleRate, d = buf.getChannelData(0), e = buf.getChannelData(1);
+    let peak = 0, sum = 0, nan = 0;
+    const per = [];
+    let acc = 0, k = 0;
+    for (let i = 0; i < d.length; i++) {
+      const v = (d[i] + e[i]) / 2;
+      if (!isFinite(d[i]) || !isFinite(e[i])) nan++;
+      peak = Math.max(peak, Math.abs(d[i]), Math.abs(e[i]));
+      sum += v * v;
+      acc += v * v;
+      if (++k === sr) { per.push(+(10 * Math.log10(acc / k + 1e-12)).toFixed(1)); acc = 0; k = 0; }
+    }
+    return { rmsDb: +(10 * Math.log10(sum / d.length + 1e-12)).toFixed(1), peakDb: +(20 * Math.log10(peak + 1e-12)).toFixed(1), perSecond: per, nan };
+  }
+  window.renderScenes = async function (scenes, opts) {
+    opts = opts || {};
+    const TITLE = opts.title ? 5.2 : 0;
+    let t = TITLE;
+    const list = scenes.map((x) => { const s = { sc: x.sc, start: t, dur: x.dur }; t += x.dur; return s; });
+    const total = t + (opts.end ? 5.5 : 0);
+    const film = {
+      id: opts.id || 'test',
+      at(T) {
+        if (T < TITLE) return { kind: 'title', t: T };
+        for (let i = 0; i < list.length; i++) if (T < list[i].start + list[i].dur) return { kind: 'scene', i, s: list[i], t: T - list[i].start };
+        return { kind: 'end', t: T - t };
+      },
+    };
+    const sr = opts.sr || 44100;
+    const ctx = new OfflineAudioContext(2, Math.ceil(sr * total), sr);
+    const S = new NF.Sound(ctx);
+    S.setFilm(film);
+    for (let T = 0; T < total; T += 1 / 60) S.update(T, true);
+    const buf = await ctx.startRendering();
+    return { wav: opts.wav === false ? null : wav(buf), stats: stats(buf) };
+  };
+  window.ready = true;
+})();
+</script>
+</body></html>

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const App = window.App;
-  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'memorial3d', 'conf3d', 'voice3d', 'voice3d_expo', 'skysea3d', 'map', 'film'];
+  const ENGINE = ['core', 'stage', 'post', 'fx', 'figures', 'props', 'sets', 'bust', 'bust3d', 'bust3d_style', 'shots', 'kits', 'kits2', 'kits3', 'world3d', 'people3d', 'sea3d', 'air3d', 'kits3d', 'docs3d', 'street3d', 'special3d', 'memorial3d', 'conf3d', 'voice3d', 'voice3d_expo', 'skysea3d', 'map', 'sound', 'film'];
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let enginePromise = null;
 
@@ -200,6 +200,7 @@
           <span class="time" id="pl-time"></span>
           <span class="scene-name" id="pl-scene"></span>
           <span class="spacer"></span>
+          <button class="ctl" id="pl-snd" type="button"></button>
           <button class="ctl" id="pl-fs" type="button"></button>
         </div>
         <div class="note" id="pl-note"></div>
@@ -220,6 +221,7 @@
       time: q('#pl-time'),
       scene: q('#pl-scene'),
       fs: q('#pl-fs'),
+      snd: q('#pl-snd'),
       close: q('#pl-close'),
       when: q('#pl-when'),
       title: q('#pl-title'),
@@ -235,10 +237,13 @@
       opener: null,
       ch: null,
       marks: [],
+      ac: null,
+      sound: null,
     };
     P.close.addEventListener('click', close);
     P.pp.addEventListener('click', () => (P.playing ? pause() : play()));
     P.fs.addEventListener('click', toggleFs);
+    P.snd.addEventListener('click', toggleSound);
     const seekAt = (clientX) => {
       if (!P.film) return;
       const r = P.scrub.getBoundingClientRect();
@@ -267,8 +272,15 @@
       } else if (e.key === 'ArrowRight' && e.target !== P.scrub) seek(5);
       else if (e.key === 'ArrowLeft' && e.target !== P.scrub) seek(-5);
       else if (e.key === 'f') toggleFs();
+      else if (e.key === 'm') toggleSound();
     });
     window.addEventListener('resize', () => P && !P.el.hidden && sizeStage());
+    // a hidden tab stops the film's clock, so stop the sound's as well
+    document.addEventListener('visibilitychange', () => {
+      if (!P.ac) return;
+      if (document.hidden) P.ac.suspend().catch(() => {});
+      else if (P.playing && soundOn && !P.el.hidden) P.ac.resume().catch(() => {});
+    });
     App.listeners.push(() => {
       if (P && !P.el.hidden) {
         labels();
@@ -281,6 +293,8 @@
     P.close.textContent = L === 'tr' ? 'Kapat ✕' : 'Close ✕';
     P.pp.textContent = P.playing ? (L === 'tr' ? 'Duraklat' : 'Pause') : L === 'tr' ? 'Oynat' : 'Play';
     P.fs.textContent = L === 'tr' ? 'Tam ekran' : 'Fullscreen';
+    P.snd.textContent = soundOn ? (L === 'tr' ? '♪ Ses açık' : '♪ Sound on') : L === 'tr' ? '♪ Ses kapalı' : '♪ Sound off';
+    P.snd.setAttribute('aria-pressed', String(soundOn));
     P.note.textContent = L === 'tr' ? 'Tarihî kayıtlara dayanan dramatizasyon · her sözün kaynağı filmin altında listelenir' : 'A dramatisation based on the historical record · every line is sourced beneath the film';
     P.el.setAttribute('aria-label', L === 'tr' ? 'Film oynatıcı' : 'Film player');
     P.el.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === L)));
@@ -347,16 +361,68 @@
       ended();
     }
     draw(false);
+    if (P.sound && soundOn) P.sound.update(P.T, P.playing);
   }
   function play() {
     if (!P.film) return;
     if (P.T >= P.film.duration - 0.05) P.T = 0;
     P.playing = true;
     P.last = 0;
+    if (soundOn) wake();
     labels();
   }
   function pause() {
     P.playing = false;
+    if (P.ac) P.ac.suspend().catch(() => {});
+    labels();
+  }
+
+  // ------------------------------------------------------------------ sound
+  // assets/film/sound.js synthesises it from each scene. Browsers let a page start sound only from
+  // a click, so the audio context is made or woken inside the click that opens or plays a film.
+  let soundOn = true;
+  try {
+    soundOn = localStorage.getItem('ww2sound') !== 'off';
+  } catch (e) {
+    /* storage unavailable */
+  }
+  function wake() {
+    if (!P.ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        P.ac = new AC();
+      } catch (e) {
+        return null;
+      }
+    }
+    if (P.ac.state !== 'running') P.ac.resume().catch(() => {});
+    return P.ac;
+  }
+  function soundFor(film) {
+    if (!soundOn || !window.NF.Sound || !wake()) return;
+    try {
+      if (!P.sound) P.sound = new NF.Sound(P.ac);
+      P.sound.setFilm(film);
+      P.sound.setEnabled(true);
+    } catch (e) {
+      console.warn('sound unavailable', e);
+      P.sound = null;
+    }
+  }
+  function toggleSound() {
+    soundOn = !soundOn;
+    try {
+      localStorage.setItem('ww2sound', soundOn ? 'on' : 'off');
+    } catch (e) {
+      /* ignore */
+    }
+    if (soundOn) {
+      if (P.film) soundFor(P.film);
+    } else if (P.sound) {
+      P.sound.setEnabled(false);
+      setTimeout(() => !soundOn && P.ac && P.ac.suspend().catch(() => {}), 400);
+    }
     labels();
   }
   function seek(d) {
@@ -392,6 +458,8 @@
   // at: optional scene index to start from (the Characters pages open a film where someone appears)
   async function open(id, opener, at) {
     if (!P) build();
+    // still inside the click: the only moment a page may start sound
+    if (soundOn) wake();
     const idx = App.index || (App.index = await App.json('data/index.json'));
     const ch = idx.chapters.find((c) => c.id === id);
     if (!ch) return;
@@ -429,6 +497,7 @@
       P.film = film;
       // start a moment before the scene, in the dip to black
       if (from) P.T = Math.max(0, film.scenes[from].start - 0.4);
+      soundFor(film);
       sizeStage();
       labels();
       P.spin.hidden = true;
@@ -442,6 +511,7 @@
   function close() {
     if (!P) return;
     pause();
+    if (P.sound) P.sound.stop();
     if (P.raf) cancelAnimationFrame(P.raf);
     P.raf = 0;
     P.el.hidden = true;

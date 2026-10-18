@@ -3,8 +3,11 @@
 Every month has a short animated film (≈ 50–90 seconds) rendered in the browser by our own
 "gothic noir" engine: dark, high-contrast, ink-heavy compositions, rim-lit silhouettes, volumetric
 light, rain/snow/smoke, film grain — the look of the 2026 *Batman: Knightfall* animated films
-(Kelley Jones-style gothic lighting) applied to real history. **No audio**: characters speak
-through **subtitles**, which appear in English or Turkish depending on the site language.
+(Kelley Jones-style gothic lighting) applied to real history. Characters speak through
+**subtitles**, which appear in English or Turkish depending on the site language; there are no
+voices. Each scene has **sound** (`assets/film/sound.js`): an atmosphere synthesised from its kit
+and params (rain, wind, sea, engines, guns, radio static, crowds, a clock, typewriters...) and a
+slow minor-key score, with a drum pulse under the fighting. No sound files are used.
 
 The engine draws scenes from a fixed set of **kits** (below). A film brief is a list of scenes;
 each scene uses one kit with parameters, shows a place/date caption, and carries subtitle lines.
