@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 const seen = new Set();
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
-  page.setDefaultTimeout(400000);
+  page.setDefaultTimeout(900000);
   page.on('console', (m) => {
     if (!['error', 'warning'].includes(m.type())) return;
     const t = m.text().slice(0, 300);

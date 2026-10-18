@@ -13,6 +13,8 @@ import { markRange } from './attrs.js';
 import { ADDITIVE_FOG_GLSL, applyLightScale } from './materials.js';
 
 const CAPACITY = { low: 1200, medium: 2000, high: 3000 };
+/** Allocator JIT warm-up calls after (re)building the instances (2 per frame). */
+const WARM_CALLS = 16;
 const INST = ['iChain', 'iCar', 'iLook'];
 const TEX_W = 1024;
 const CAR_COLORS = [0xe9eae6, 0x18191b, 0xa9adb1, 0x5d6166, 0x1f3459, 0x8e1c1c, 0x2d4a36, 0xc8bea6, 0x3a6ea5, 0xf2f2ef, 0x7b8086, 0x2a2b2e];
@@ -271,6 +273,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
   let ptsGeo = null;
   let bridgeKeys = '';
   let checkIn = 0; // frames until the next rebuild check
+  let warmK = WARM_CALLS; // allocator JIT warm-up calls done (see update)
   let job = null; // time-sliced network build in progress
   let jobT0 = 0;
   const state = { built: false, buildMs: 0, chains: 0, samples: 0, cars: 0, bridges: 0 };
@@ -352,6 +355,7 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
     disposeInstances();
     const cap = CAPACITY[ctx.settings?.quality] ?? CAPACITY.high;
     alloc = createTrafficAllocator(net, { capacity: cap, seed });
+    warmK = 0;
     const base = buildVehicleGeometry();
     geo = new THREE.InstancedBufferGeometry();
     geo.index = base.index;
@@ -442,13 +446,22 @@ export async function createRoadTraffic(ctx, { seed = 1 } = {}) {
         }
       }
       if (!state.built || !mesh) return;
+      let fresh = false;
+      if (warmK < WARM_CALLS) {
+        // JIT warm-up of the allocator, two calls per frame for its first frames (it then runs
+        // optimized from the start; see trafficAlloc.warm). It overwrote the instance arrays:
+        // allocate for the camera below, in the same frame.
+        alloc.warm(net.data, warmK, 2);
+        warmK += 2;
+        fresh = true;
+      }
       const cam = ctx.camera.position;
       const density = Math.round(f.activity * 20) / 20;
       const s = alloc.state;
       const mx = cam.x - s.lastX;
       const mz = cam.z - s.lastZ;
       const moved = Math.sqrt(mx * mx + mz * mz);
-      if (!(moved < 300) || density !== lastDensity) {
+      if (fresh || !(moved < 300) || density !== lastDensity) {
         lastDensity = density;
         alloc.allocate(net.data, cam.x, cam.z, density);
         geo.instanceCount = s.count;

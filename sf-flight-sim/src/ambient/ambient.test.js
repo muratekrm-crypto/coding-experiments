@@ -8,7 +8,7 @@ import { World } from '../core/world.js';
 import { latLonToLocal } from '../core/geo.js';
 import { init } from './index.js';
 import { loadWaterQuery } from './tools/planRoutes.mjs';
-import { profileAllocations, probePlayer, poisonSharedShapes, ALLOC_CASES } from './tools/allocLib.mjs';
+import { profileAllocations, probePlayer, poisonSharedShapes, cameraFlight, ALLOC_CASES } from './tools/allocLib.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 let terrain = null;
@@ -130,7 +130,12 @@ describe('ambient system', () => {
       ctx.aircraft = probePlayer();
       const sys = await init(ctx);
       await untilRoads(ctx, sys);
-      const step = () => sys.update(1 / 60, ctx);
+      // the camera flies across the city (the road allocator re-runs every ~6 s, as in the app)
+      const move = cameraFlight(ctx);
+      const step = () => {
+        move();
+        sys.update(1 / 60, ctx);
+      };
       for (let i = 0; i < 12000; i++) step(); // warm-up: let the JIT optimize the hot paths
       let best = Infinity;
       for (let w = 0; w < 3; w++) best = Math.min(best, (await profileAllocations(step, 1500)).perFrame);

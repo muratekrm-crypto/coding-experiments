@@ -75,10 +75,21 @@ export function createControlLaws(cfg) {
   const flarePred = A.flarePred ?? 0.8; // × path lag: height prediction horizon of the profile
   const flareZeta = A.flareZeta ?? 0.8; // damping of the flight-path loop
   const flareGain = A.flareGain ?? 1; // flight-path loop gain (1/s)
-  // approach band above the zone (× flareHeight): on final to a runway end the law arms this high,
-  // so a flare started too early is caught before it balloons (a held stick may hold level there,
-  // never climb)
+  // approach band above the zone (× flareHeight above the runway): on final to a runway end the
+  // law arms this high (plus a quarter of the flare height, so a flare started just above the band
+  // is caught too) — only to protect there: no balloon, never a forced sink under a held stick
   const flarePreH = (A.flarePre ?? 2) * flareH;
+  const flareArmH = flarePreH + 0.25 * flareH;
+  // the time the flare profile takes from the zone top (s): the speed it bleeds at idle is the
+  // energy the approach band has to keep (see the pitch law)
+  const tFlZone = flareTau * Math.log(1 + flareH / (flareTd * flareTau));
+  // … and the speed the released stick keeps through the band at idle: a little above the
+  // approach speed (IAS, m/s; see the pitch law)
+  const vKeepRef = ((cfg.vSpeeds?.vref ?? 0) + 6) * 0.514444;
+  // the released stick keeps at least this descent through the band (tan of the path angle over
+  // the ground: the glide path): a flare started early resumes the approach instead of floating
+  // level and bleeding the speed the real flare needs
+  const tanBand = Math.tan((A.flareBandPath ?? 2.5) * DEG);
   // landing plausibility: the law may force a sink (the settle profile, the released stick's
   // sink-rate hold, the landing attitude cap) only where that ends on the runway — over the
   // pavement, or on a path of at least ≈ 2° to the touchdown zone (landTdz m past the threshold)
@@ -88,14 +99,6 @@ export function createControlLaws(cfg) {
   const landTdz = A.landTdz ?? 120;
   const tanLand0 = Math.tan((A.landPath0 ?? 1.5) * DEG);
   const tanLandW = Math.tan((A.landPath1 ?? 2.5) * DEG) - tanLand0;
-  // reference landing speed (IAS, m/s): within a few knots of it a pass is a landing whatever the
-  // power (a strong headwind asks for near-level-flight power on the glide path)
-  const vrefIas = (cfg.vSpeeds?.vref ?? 0) * 0.514444;
-  // energy floor: the speed to reach the flare zone with at idle (the zone's flare bleeds 12–16 kt,
-  // more in a sheared headwind) — a little above the normal approach speed, so that at idle the
-  // descent through the approach band steepens at once instead of after the speed has gone (at
-  // most 1.35 Vs: a light aircraft's Vref is far above what its flare needs)
-  const vZoneRef = vrefIas + 6 * 0.514444;
 
   // config values used per substep, as closure constants (the configs differ in shape between
   // aircraft: polymorphic loads of numbers from them could box)
@@ -171,7 +174,7 @@ export function createControlLaws(cfg) {
     airTime: 0, // s since the last ground contact (0 on the ground)
     tailAGL: 1e3, // tail hard point height above the ground (m)
     agl: 1e3, // wheels (gear bottom at rest) above the ground under the CG (m)
-    paved: false, // a runway, taxiway or apron under the CG (the landing flare law arms only there)
+    paved: false, // runway pavement under the CG (the landing flare law may force a sink there)
     approach: false, // on final to a runway end (extended centreline, track aligned): the flare law's approach band
     rwyOk: false, // a runway end is being approached (the fields below are valid)
     rwyAlong: 0, // distance past its threshold (m, < 0 before it)
@@ -352,63 +355,57 @@ export function createControlLaws(cfg) {
         s.thetaRef -= rate * h * wHold;
       }
       // ---- landing flare law (assist) -------------------------------------------------------
-      // Armed when descending (a path of ≈ 1° or steeper) with the gear down at less than
-      // go-around power through the flare zone (below flareHeight) or the approach band above it
-      // (below flarePre × flareHeight, or less than 8 s above the runway) over a runway, taxiway
-      // or apron or on final to a runway end. A go-around (power up), climbing well out of the
-      // band, the gear coming up, leaving the final and the pavement, the roll-out slowing to
-      // taxi speed or a low pass (see below) disarm it; a bounce or a stick held through the
-      // touchdown stays under it (no take-off at idle).
-      // It forces a sink only where a landing is plausible (kLand): over the pavement, or high
-      // enough that the descent still ends on the runway — a dragged-in final over the Bay is
-      // never settled into the water or the approach-light piers (only a push toward the surface
-      // is bounded there).
-      // Inside the zone the released stick holds a SINK RATE instead of an attitude, inside a band
-      // that narrows toward the runway: never sinking faster than the flare profile (flareTd +
-      // h/τ — a hands-off approach flares itself), never floating above the settle profile (a
-      // ballooned or held-off keyboard flare settles back onto the runway). Low with the nose still
-      // below the touchdown attitude, the reference eases up toward level (hold-off): the speed
-      // bleeds, the nose comes up and the main wheels touch first. A held stick flies the usual
-      // pitch rate inside an envelope: no climb above the settle profile (no balloon — in the
-      // approach band it eases toward level flight, but short of sustainable power never above a
-      // 2.5° descent: a flare started there is postponed to the zone), no attitude beyond
-      // flarePitch (short of the tail strike; up to 2° short of it while sinking faster than the
-      // flare profile allows), no push into the runway. On the wheels the touchdown attitude is
-      // not exceeded (no skip back into the air). Pilots who fly without the assist flare for
-      // themselves.
-      // Energy: the settle profile exists because a landing at idle loses speed — floating level
-      // there ends in a stall onto the runway; the energy floor (below) steepens the descent when
-      // the speed the flare needs would be gone before the runway. On SUSTAINABLE power (the
-      // engines cover the drag, measured as the aero + thrust acceleration along the path) at a
-      // safe speed it relaxes to level flight: a low pass is flown, not landed. A stick held aft
-      // for 1.5 s with the aircraft level or climbing on sustainable power disarms the law (the
-      // pilot is not landing).
+      // ARMS only in a landing-like situation: the gear down and locked, descending (a path of
+      // ≈ 1° or steeper) at less than go-around power, over a runway or aligned with one inside
+      // its final-approach funnel (io.approach: the track within ≈ 25° of it), lower than the
+      // approach band above that runway (flareArmH). DISARMS on a go-around (throttle beyond
+      // 0.85), the gear coming up, leaving the funnel and the runway, climbing 15 m above the band,
+      // slowing to taxi speed on the runway, or a low pass (the stick held aft for 1.5 s, level, on
+      // sustainable power). A bounce or a stick held through the touchdown stays under it (no
+      // take-off at idle).
+      // While armed the pilot keeps the authority asked for:
+      //  · power: the envelope fades out from 0.65 to 0.85 throttle (a go-around is never fought);
+      //    on SUSTAINABLE power — the engines cover the drag flying level, measured as the aero +
+      //    thrust acceleration along the air path — nothing is settled: level flight is a low pass;
+      //  · a held stick flies the usual pitch rate inside an envelope: no climb (no balloon — in
+      //    the approach band it may level off), no attitude beyond flarePitch (short of the tail
+      //    strike; up to 2° short of it while sinking faster than the flare profile allows), no
+      //    push into a sink faster than the flare profile + 1 m/s. In the zone (below flareHeight)
+      //    it flares down the settle profile: at less than level-flight power a float there only
+      //    bleeds the speed the touchdown needs (to stay up there: add power);
+      //  · a sink is forced only where it ends on the runway (kLand: over its pavement, or on a
+      //    path of ≥ 2.5° to its touchdown zone) — never into the water or the ground short of it.
+      // The released stick is flown down to the runway: it holds a SINK RATE inside a band — never
+      // faster than the flare profile (flareTd + h/τ: a hands-off approach flares itself), never
+      // slower than a 2.5° descent in the approach band (an early flare resumes the approach
+      // instead of floating level at idle) and than the settle profile in the zone (a ballooned or
+      // held-off flare settles back onto the runway) — and low down it holds off (the nose comes
+      // up, the main wheels touch first). On the wheels the touchdown attitude is not exceeded (no
+      // skip back into the air). Pilots who fly without the assist flare for themselves.
       // (Branch-free: a first-time branch in the hot loop costs a deopt.)
       const vyGate = Vc * 0.02 > 0.5 ? -0.02 * Vc : -0.5; // descending on a ≈ 1.1° path or steeper
-      // (also higher up when the runway is less than 8 s away at the current sink rate: a balloon
-      // that comes back down fast is caught before it reaches the band)
-      const ttdArm = io.vy < -0.5 && io.agl < -8 * io.vy && io.agl < flarePreH + 15;
-      // (at idle — the power far short of holding the speed level — also when not descending, up
-      // to 10 m above the band: a float near the runway at idle is a landing in progress,
-      // bleeding the speed the flare needs)
-      const idleFloat = io.throttle < 0.25 && s.accF < -0.8;
-      const inBand = (io.paved || io.approach) && (io.agl < flarePreH || ttdArm || (idleFloat && io.agl < flarePreH + 10));
-      const arm = assist && airborne && io.gearDown && inBand && (io.vy < vyGate || idleFloat) && io.throttle < 0.7 && io.airTime > 1.5;
+      const hRwy = io.rwyOk ? io.rwyHgt : io.agl; // wheels above the runway being approached
+      const site = io.paved || io.approach;
+      // landing plausibility (see landTdz): 1 over the runway or on a path of ≥ 2.5° to its
+      // touchdown zone, 0 below 1.5° (or with no runway end ahead) — a dragged-in final over the
+      // water, a pass low over the approach lights is not a landing yet
+      const dTdz = landTdz - io.rwyAlong;
+      const gpTan = dTdz > 1 ? io.rwyHgt / dTdz : 1;
+      let kLand = io.rwyOk ? Math.min(Math.max((gpTan - tanLand0) / tanLandW, 0), 1) : 0;
+      kLand = io.paved ? 1 : kLand;
+      const arm = assist && airborne && io.gearDown && site && kLand > 0.5 && hRwy < flareArmH && io.vy < vyGate && io.throttle < 0.7 && io.airTime > 1.5;
       // sustainable power: no more than 0.05 m/s² of deceleration flying level in free air (none
       // from 0.2 m/s²: a landing at idle or at approach power — a 2–3° path costs 0.35–0.5 m/s²),
       // or a speed margin above 1.1 Vs that lasts 90 s at the current deceleration (a low pass
-      // entered with a dive still bleeds its extra speed); at least 1.1 Vs and Vref + 10 kt (none
-      // below Vref + 4 kt: at the approach speed it is a landing)
+      // entered with a dive still bleeds its extra speed); at least 1.1 Vs
       s.accF += (io.accAir - s.accF) * Math.min(2 * h, 1);
       const vMargin = io.ias - 1.1 * io.vs1g;
       const decel = -s.accF > 0.01 ? -s.accF : 0.01;
       const kDecel = Math.min(Math.max((0.2 + s.accF) / 0.15, 0), 1);
       const kTime = Math.min(Math.max((vMargin / decel - 45) / 45, 0), 1);
-      const kFast = Math.min(Math.max((io.ias - vrefIas - 4 * 0.514444) / (6 * 0.514444), 0), 1);
-      const kSust = (kDecel > kTime ? kDecel : kTime) * Math.min(Math.max(vMargin / (0.05 * io.vs1g), 0), 1) * kFast;
+      const kSust = (kDecel > kTime ? kDecel : kTime) * Math.min(Math.max(vMargin / (0.05 * io.vs1g), 0), 1);
       s.pullT = s.flareArmed && airborne && stick > 0.1 && io.vy > -0.3 && kSust > 0.5 ? s.pullT + h : 0;
-      // (leaving the approach funnel and the pavement — turning away over the Bay — disarms it too)
-      const disarm = !assist || !io.gearDown || io.agl > flarePreH + 15 || io.throttle > 0.85 || (!airborne && io.groundSpeed < 15) || s.pullT > 1.5 || !(io.paved || io.approach);
+      const disarm = !assist || !io.gearDown || hRwy > flarePreH + 15 || io.throttle > 0.85 || (!airborne && io.groundSpeed < 15) || s.pullT > 1.5 || !site || (airborne && kLand <= 0);
       s.flareArmed = (s.flareArmed || arm) && !disarm;
       s.pullT = s.flareArmed ? s.pullT : 0;
       s.flareT = s.flareArmed ? s.flareT + h : 0;
@@ -416,57 +413,13 @@ export function createControlLaws(cfg) {
       const kPow = Math.min(Math.max((0.85 - io.throttle) / 0.2, 0), 1);
       const wZone = Math.min(Math.max((flareH - io.agl) / (0.2 * flareH), 0), 1);
       const armedAir = s.flareArmed && airborne;
-      // landing plausibility (see landTdz): 1 over the pavement or on a path of ≥ 2.5° to the
-      // touchdown zone, 0 below 1.5° (or with no runway end ahead)
-      const dTdz = landTdz - io.rwyAlong;
-      const gpTan = dTdz > 1 ? io.rwyHgt / dTdz : 1;
-      let kLand = io.rwyOk ? Math.min(Math.max((gpTan - tanLand0) / tanLandW, 0), 1) : 0;
-      kLand = io.paved ? 1 : kLand;
-      // energy floor (short of sustainable power). In the zone: the speed needed now so that the
-      // flare profile flown from this height at the current deceleration still ends at ≈ 1.12 Vs —
-      //   vMinE = 1.12 Vs + decel · tFl(h) − g h / V,   tFl(h) = flareTau ln(1 + h / (flareTd flareTau))
-      // (the time the flare profile takes from h). Above the zone, at less than the power that
-      // holds the speed on a 3° path: the speed the aircraft will reach the zone with at its
-      // current sink rate and deceleration (a held stick that slows the descent makes it worse)
-      // must not be below vZoneMin (its speed now, or vZoneRef when it is faster than that). Short
-      // of either, the least sink allowed moves toward the flare profile in the zone, and above
-      // it to the sink that still reaches the zone at vZoneMin (a moderate descent, not a dive),
-      // for a released stick as well as a held one: an early flare at idle keeps descending
-      // toward the runway with the energy the flare needs, instead of floating level into a mush
-      // onto the runway (near the runway the two profiles meet: no effect there)
-      // (only while armed, i.e. below the band + 15 m: its targets are bounded there)
-      const aglE = io.agl > 0 ? (io.agl < flarePreH + 15 ? io.agl : flarePreH + 15) : 0;
-      const tFl = flareTau * Math.log(1 + aglE / (flareTd * flareTau));
-      const vMinE = 1.12 * io.vs1g + (s.accF < 0 ? -s.accF : 0) * tFl - (G * aglE) / Vc;
-      const kEz = Math.min(Math.max((vMinE + 0.02 * io.vs1g - io.ias) / (0.06 * io.vs1g), 0), 1);
-      const hBand = io.agl - flareH > 0 ? io.agl - flareH : 0;
-      const tZone = hBand / (io.vy < -1 ? -io.vy : 1);
-      const vZone = io.ias + s.accF * tZone + (G * hBand) / Vc;
-      const kIdle = Math.min(Math.max((-s.accF - 0.52 - 0.15) / 0.3, 0), 1);
-      // (a predicted LOSS steepens it: a stabilised descent that keeps its speed on little power
-      // is left alone, whatever the speed)
-      let vZoneMin = vZoneRef < 1.35 * io.vs1g ? vZoneRef : 1.35 * io.vs1g;
-      vZoneMin = vZoneMin < io.ias ? vZoneMin : io.ias;
-      const hGateB = Math.min(Math.max((io.agl - 0.8 * flareH) / (0.2 * flareH), 0), 1);
-      const kEb = kIdle * Math.min(Math.max((vZoneMin - vZone) / (0.025 * io.vs1g), 0), 1) * hGateB;
-      const kE = armedAir ? (kEz > kEb ? kEz : kEb) * (1 - kSust) : 0;
-      // (their targets: kEz the flare profile, the band term the energy-balance sink, at idle)
-      const kEzA = armedAir ? kEz * (1 - kSust) : 0;
-      const kEbA = armedAir ? kIdle * hGateB * (1 - kSust) : 0;
-      // released stick: the sink-rate hold blends in over the top of the zone; the envelope is
-      // on whenever armed (faded in over half a second) — its no-climb bound on a held stick
-      // everywhere, on the released stick inside the zone (and wherever the energy floor acts);
-      // the hold and the ceiling only where a landing is plausible (never settled into the water
-      // short of the runway)
-      const wF = armedAir ? wZone * kPow * kLand : 0;
+      // the released stick's sink-rate hold and the envelope's ceiling and attitude cap act where
+      // the landing is plausible (faded in over half a second); its floor (no push into the
+      // surface) wherever armed
+      const wF = armedAir ? kPow * kLand : 0;
       const wEnv = armedAir ? kPow * Math.min(s.flareT * 2, 1) : 0;
+      const wCeil = wEnv * kLand;
       const aft = Math.min(Math.max((stick - 0.03) / 0.05, 0), 1);
-      // (the bound is either on or off — its value carries the blend: on as soon as the energy
-      // floor starts to lower it)
-      const wE = kE * 8 < 1 ? kE * 8 : 1;
-      const wCeilK = wZone > aft ? wZone : aft;
-      const wCeil = wEnv * kLand * (wCeilK > wE ? wCeilK : wE);
-      const wEnergy = wEnv * kLand * wE;
       // flight-path loop: the path follows the attitude with the lag T = m V / (q̄ S CLα) (≈ 0.7 s
       // for the Cessna, 2–2.6 s for the jets at approach speed); with a unit gain on the path
       // error and path-rate damping kD the loop is damped at flareZeta
@@ -484,35 +437,48 @@ export function createControlLaws(cfg) {
       // guards the tail)
       const kSink = Math.min(Math.max(vyFloor - io.vy, 0), 1);
       const pitchCap = flarePitch + (flarePitchMax - flarePitch) * kSink;
-      // (capped at flareSettle in the zone, easing to level at the top of the approach band —
-      // short of sustainable power never to less than a 2.5° path above the zone: a flare started
-      // there at idle is postponed to the zone instead of floating level and bleeding the speed
-      // the real flare needs)
-      const preK = Math.min(Math.max((flarePreH - io.agl) / (flarePreH - flareH), 0), 1);
+      // settle profile (the least sink in the zone): the float just above the runway, rising with
+      // the height to flareSettle — always 0.5 m/s of room above the flare profile (a held stick
+      // flares softer than the auto-flare), never less sink than the float
       let sinkC = flareFloat + Math.max(io.agl - flareFloatH, 0) / flareCeilTau;
-      sinkC = sinkC < flareSettle * preK ? sinkC : flareSettle * preK;
-      const sinkGP = armedAir ? io.groundSpeed * 0.0437 * (1 - wZone) * (1 - kSust) : 0;
-      sinkC = sinkC > sinkGP ? sinkC : sinkGP;
-      // the settle profile always leaves the pilot 0.5 m/s of room above the flare profile (a
-      // held stick flares softer than the auto-flare), but never less sink than the float
+      sinkC = sinkC < flareSettle ? sinkC : flareSettle;
       let vyCeil = Math.min(vyFloor + 0.5, -flareFloat);
       vyCeil = vyCeil > -sinkC ? vyCeil : -sinkC;
+      // above the zone (the approach band): level flight under a held stick (it may level off,
+      // never climb), a 2.5° descent over the ground under the released one; the settle profile
+      // blends in over the top fifth of the zone
+      const vyBand = -io.groundSpeed * tanBand * (1 - aft);
+      vyCeil = vyBand + (vyCeil - vyBand) * wZone;
+      // energy (above the zone, short of sustainable power): an idle landing bleeds speed, and the
+      // flare needs it. The released stick never lets the speed the aircraft will reach the zone
+      // top with fall below vKeep — its speed now, or a little above the approach speed when
+      // faster (Vref + 6 kt, at most 1.35 Vs: a light aircraft's Vref is far above what its flare
+      // needs): it descends at least as steeply as
+      //   −vy = decel · hBand / (ias − vKeep + g hBand / V)
+      // (no steeper than the flare profile + 0.5 m/s nor ≈ 11°: a jet at idle trades height for
+      // speed at once — its approach speed is the speed its flare needs; an idle Cessna levelled
+      // off 15 m above its zone resumes ≈ 4–6°). A held stick may level off as long as the speed
+      // lasts: once the speed, a path lag ahead, is within 2 % of what the flare needs at the zone
+      // top,
+      //   vZone = 1.12 Vs + decel · tFl − g flareH / V,   tFl = flareTau ln(1 + flareH / (flareTd flareTau))
+      // (tFl: the time the flare profile takes from the zone top), its ceiling eases into the same
+      // descent — at approach power that takes many seconds; at idle a Cessna has about five, a
+      // jet one or none.
+      const decelF = s.accF < 0 ? -s.accF : 0;
+      const hBand = io.agl - flareH > 0 ? io.agl - flareH : 0;
+      let vKeep = vKeepRef < 1.35 * io.vs1g ? vKeepRef : 1.35 * io.vs1g;
+      vKeep = vKeep < io.ias ? vKeep : io.ias;
+      const eB = io.ias - vKeep + (G * hBand) / Vc;
+      let vyBmax = vyFloor + 0.5;
+      vyBmax = vyBmax > -0.2 * Vc ? vyBmax : -0.2 * Vc;
+      let vyB = eB > 0.05 ? (-decelF * hBand) / eB : vyBmax;
+      vyB = vyB > vyBmax ? vyB : vyBmax;
+      const vZone = 1.12 * io.vs1g + decelF * (tFlZone + tPath) - (G * flareH) / Vc;
+      const kHeld = Math.min(Math.max((vZone + 0.02 * io.vs1g - io.ias) / (0.04 * io.vs1g), 0), 1);
+      const kB = armedAir ? (1 - wZone) * (1 - kSust) * (1 - aft + aft * kHeld) : 0;
+      vyCeil += ((vyB < vyCeil ? vyB : vyCeil) - vyCeil) * kB;
       // sustainable power (a low pass): level flight, +0.3 m/s of climb at most (no balloon)
       vyCeil += (0.3 - vyCeil) * kSust;
-      // energy floor (see vMinE): toward the flare profile + 0.5 m/s, never less sink than before
-      // (no steeper than an ≈ 11° path: a dive that deep costs more in the pull-out than it gains)
-      let vyE = vyFloor + 0.5;
-      const vyEmax = -0.2 * Vc;
-      vyE = vyE > vyEmax ? vyE : vyEmax;
-      vyCeil += ((vyE < vyCeil ? vyE : vyCeil) - vyCeil) * kEzA;
-      // above the zone at idle: the sink that brings the aircraft into the zone at vZoneMin,
-      //   vZone(vy) = vZoneMin  ⇔  −vy = decel · hBand / (ias − vZoneMin + g hBand / V)
-      // (a Cessna levelled off at 25 m resumes a ≈ 4° descent; the deeper dive only once the
-      // speed is already short of it)
-      const eB = io.ias - vZoneMin + (G * hBand) / Vc;
-      let vyB = eB > 0.1 ? ((s.accF < 0 ? s.accF : 0) * hBand) / eB : vyE;
-      vyB = vyB > vyE ? vyB : vyE;
-      vyCeil += ((vyB < vyCeil ? vyB : vyCeil) - vyCeil) * kEbA;
       // hold-off: low with the nose still below the touchdown attitude, the settle profile eases
       // to a near-level float — the speed bleeds, the nose comes up, the main wheels touch first
       // (a level float while the nose is below +0.3°, full settle from +1.5°: the nosewheel of a
@@ -539,10 +505,9 @@ export function createControlLaws(cfg) {
       const vyRef0 = s.vyRef;
       s.vyRef = holding ? s.vyRef : vyNext;
       s.vyRef += (vyCeil - s.vyRef) * Math.min(kHold * 3 * h, 1);
-      // on sustainable power a stick released close to level holds level (a low pass): the
-      // reference eases to 0 within a few seconds
-      const kLvl = s.vyRef > -1 && s.vyRef < 1 ? 1 - (s.vyRef < 0 ? -s.vyRef : s.vyRef) : 0;
-      s.vyRef -= s.vyRef * Math.min(kSust * kLvl * h, 1);
+      // on sustainable power the released stick levels off (a low pass is flown, not landed —
+      // to land, close the throttle): the reference eases to 0 within a few seconds
+      s.vyRef -= s.vyRef * Math.min(kSust * 0.7 * h, 1);
       s.vyRef = Math.max(Math.min(s.vyRef, vyCeil), vyFloor);
       // the reference's rate (the profile sliding up as the runway nears) is fed forward: the
       // path lags the attitude, and a loop on the error alone would trail the profile by ~0.5 m/s
@@ -564,11 +529,9 @@ export function createControlLaws(cfg) {
       // ground effect, the path should steepen — no feed-forward then)
       const ffRef = Math.min(Math.max(1 + (s.vyRef - io.vy) / 0.3, 0), 1);
       const ffCeil = Math.min(Math.max(1 + (vyCeil - io.vy) / 0.3, 0), 1);
-      // the attitude reference follows the attitude inside the zone (bumpless hand-back on a
-      // go-around) and while the energy floor holds the nose down (the hold keeps the attitude
-      // the descent ends up at instead of pulling back up into the next slowdown)
-      let wFollow = wF > wEnergy ? wF : wEnergy;
-      wFollow = wFollow > kSP ? wFollow : kSP;
+      // the attitude reference follows the attitude while the sink-rate hold flies (bumpless
+      // hand-back on a go-around or a disarm) and while the low-speed AoA cap holds the nose down
+      const wFollow = wF > kSP ? wF : kSP;
       s.thetaRef += (io.theta - s.thetaRef) * Math.min(wFollow * h * 12, 1);
       s.thetaRef = Math.min(Math.max(s.thetaRef, -60 * DEG), 60 * DEG);
       // full stick = qMax (gentler with flaps out), but never more than the load-factor limit
@@ -602,19 +565,20 @@ export function createControlLaws(cfg) {
           const limDn = -(A_maxPitchDown ?? 30) * DEG;
           if (io.theta < limDn + 5 * DEG) qCmd = Math.max(qCmd, A_kTheta * (limDn - io.theta));
         }
-        // flare envelope (armed): no climb above the settle profile (a held stick flares down
-        // it and floats only just above the runway), the landing attitude cap, and a push
-        // cannot sink faster than the flare profile + 1 m/s
+        // flare envelope (armed): no climb above the ceiling (level flight under a held stick in
+        // the approach band, the settle profile in the zone — a held stick flares down it and
+        // floats only just above the runway), the landing attitude cap, and a push cannot sink
+        // faster than the flare profile + 1 m/s
         // (with the same feed-forwards as the sink-rate hold, so the bounds never trail a flare
         // that converges on them)
         // The ceiling never pushes below 0.6 g: the push stops at the AoA of 0.6 g (tPath g / V
-        // is the AoA per g) — a balloon or a held stick is stopped, not bunted over
+        // is the AoA per g) — a balloon is stopped, not bunted over
         const off = (1 - wEnv) * 10;
         let qCeil = (flareGain * (vyCeil - io.vy) + s.ceilRate) / Vc + qPathDamp + aDotNeed * ffCeil;
         const qPush = pathRaw - (2 * (io.nLoad - 0.6) * tPath * G) / Vc;
         qCeil = qCeil > qPush ? qCeil : qPush;
         qCmd = Math.min(qCmd, qCeil + (1 - wCeil) * 10);
-        qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + (1 - wEnv * kLand) * 10);
+        qCmd = Math.min(qCmd, A_kTheta * (pitchCap - io.theta) + (1 - wCeil) * 10);
         qCmd = Math.max(qCmd, (flareGain * (vyFloor - 1 - io.vy)) / Vc + qPathDamp + aDotNeed - off);
         // AoA protection (assist + FBW): stop pulling short of the stall. In the lift plane the
         // flight path rotates at g (n − cos γ cos φ) / V (alpha_dot = q − that rate); feeding it

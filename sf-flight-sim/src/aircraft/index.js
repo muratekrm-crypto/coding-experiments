@@ -14,6 +14,8 @@
 // }  — rebuilt on 'aircraft:changed' (same id + quality: the model is reused, only state resets).
 // The cockpit interior is built lazily ~1.5 s after a model change (or at the first cockpit
 // view) so init stays fast and the first switch to the cockpit doesn't hitch.
+// Models switched away from are parked in a small cache (with their cockpit) and come back
+// instantly; a quality change or a few minutes unused disposes them (see MODEL_CACHE).
 //
 // Crashes ('aircraft:crash'): the flight model zeroes state.velocity BEFORE main.js emits the
 // event, so the impact velocity is the last live velocity this system saw. Splash vs fireball is
@@ -25,6 +27,14 @@ import { buildModel } from './models/index.js';
 import { createLights } from './lights.js';
 import { Effects, isWaterImpact } from './effects.js';
 import { ReplayBuffer, ReplayController, createVisualState } from './replay.js';
+
+/**
+ * Parked models (switching aircraft back and forth must not repaint a 2048² livery atlas and
+ * rebuild ~50k triangles every time: 0.3–1.8 s main-thread stalls). `max` = models kept besides
+ * the one shown, per quality (each holds ~25 MB of textures); `idle` = seconds an unused model
+ * stays before it is disposed.
+ */
+export const MODEL_CACHE = Object.freeze({ max: { low: 1, medium: 2, high: 2 }, idle: 180 });
 
 /**
  * @param {object} ctx engine context
@@ -55,6 +65,10 @@ export async function init(ctx) {
   let cockpitOn = false;
   let lastCrash = null;
   let framesSinceBuild = 0;
+  /** parked models, oldest first: key -> { model, cockpit, idle (s unused) } */
+  const cache = new Map();
+  let cacheClock = 0;
+  let lastAttach = { id: null, ms: 0, reused: false };
 
   const visual = {
     holder,
@@ -91,6 +105,34 @@ export async function init(ctx) {
     }
   }
 
+  function disposeEntry(e) {
+    e.cockpit?.dispose?.();
+    e.model.group.removeFromParent();
+    e.model.dispose?.();
+  }
+
+  function flushCache() {
+    for (const e of cache.values()) disposeEntry(e);
+    cache.clear();
+  }
+
+  /** The shown model goes to the cache (with its cockpit interior); the oldest ones beyond the cap are disposed. */
+  function park() {
+    if (!model) return;
+    if (cockpit?.group) cockpit.group.visible = false;
+    model.group.removeFromParent();
+    cache.delete(modelKey);
+    cache.set(modelKey, { model, cockpit, idle: 0 });
+    model = null;
+    cockpit = null;
+    const max = MODEL_CACHE.max[ctx.settings?.quality] ?? 1;
+    for (const [k, e] of cache) {
+      if (cache.size <= max) break;
+      cache.delete(k);
+      disposeEntry(e);
+    }
+  }
+
   function setHidden(h) {
     hidden = h;
     visual.hidden = h;
@@ -109,10 +151,23 @@ export async function init(ctx) {
     const id = aircraft?.id ?? 'c172';
     const key = `${id}|${ctx.settings?.quality ?? 'high'}`;
     if (force || key !== modelKey || !model) {
-      disposeModel();
       const t0 = performance.now();
-      model = buildModel(id, { config: aircraft?.config, quality: ctx.settings?.quality ?? 'high', renderer: ctx.renderer, fogUniforms: ctx.env?.fogUniforms ?? null });
-      model.buildMs = Math.round(performance.now() - t0);
+      // the wanted model leaves the cache first: parking the shown one may evict the oldest
+      const parked = force ? null : cache.get(key);
+      if (parked) cache.delete(key);
+      if (force) {
+        // (a quality change: every parked model was built for the old quality)
+        disposeModel();
+        flushCache();
+      } else park();
+      if (parked) {
+        model = parked.model;
+        cockpit = parked.cockpit;
+      } else {
+        model = buildModel(id, { config: aircraft?.config, quality: ctx.settings?.quality ?? 'high', renderer: ctx.renderer, fogUniforms: ctx.env?.fogUniforms ?? null });
+        model.buildMs = Math.round(performance.now() - t0);
+      }
+      lastAttach = { id, ms: Math.round(performance.now() - t0), reused: !!parked };
       modelKey = key;
       holder.add(model.group);
       lights.setModel(model, holder);
@@ -231,6 +286,9 @@ export async function init(ctx) {
     return {
       id: model?.id,
       buildMs: model?.buildMs,
+      // the last model change: its main-thread cost and whether a parked model came back
+      attach: { ...lastAttach },
+      cached: [...cache.keys()],
       timings: model?.timings,
       triangles: geo ? geo.index.count / 3 : 0,
       cockpitTriangles: cockpit?.triangles ?? 0,
@@ -291,6 +349,17 @@ export async function init(ctx) {
       // build the cockpit interior in the background ~1.5 s after a model change, so the first
       // switch to the cockpit view doesn't hitch (the start menu usually hides this frame)
       if (model && !cockpit && ++framesSinceBuild === 90) setCockpit(cockpitOn, true);
+      // parked models unused for a few minutes are disposed (checked every 2 s, real time)
+      if (cache.size && (cacheClock += rdt) >= 2) {
+        for (const [k, e] of cache) {
+          e.idle += cacheClock;
+          if (e.idle > MODEL_CACHE.idle) {
+            cache.delete(k);
+            disposeEntry(e);
+          }
+        }
+        cacheClock = 0;
+      }
       if (model) {
         model.setNight?.(ctx.env?.nightFactor ?? 0);
         model.animate(vs, vdt);
@@ -302,6 +371,7 @@ export async function init(ctx) {
     dispose() {
       offs.forEach((off) => off());
       disposeModel();
+      flushCache();
       lights.dispose();
       effects.dispose();
       holder.removeFromParent();

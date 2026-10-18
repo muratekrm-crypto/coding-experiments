@@ -90,7 +90,7 @@ async function makeSystems(id) {
 }
 
 describe('aircraft system', () => {
-  it('publishes ctx.aircraftVisual and rebuilds it on aircraft:changed (disposing the old model)', async () => {
+  it('publishes ctx.aircraftVisual and swaps the model on aircraft:changed', async () => {
     const { ctx, setAircraft, step } = await makeSystems('c172');
     const av = ctx.aircraftVisual;
     expect(av.holder).toBeInstanceOf(THREE.Object3D);
@@ -98,21 +98,65 @@ describe('aircraft system', () => {
     expect(av.info.cockpitEye).toHaveLength(3);
     expect(av.info.chase.distance).toBeGreaterThan(5);
     step(5);
-    const old = av.model;
-    let disposed = false;
-    const d = old.dispose;
-    old.dispose = () => {
-      disposed = true;
-      d();
-    };
     setAircraft('b737');
-    expect(disposed).toBe(true);
     expect(av.model.id).toBe('b737');
     expect(av.info.radius).toBeGreaterThan(15);
     // only one aircraft model is ever in the holder
     expect(av.holder.children.filter((c) => ['c172', 'b737', 'fa18'].includes(c.name))).toHaveLength(1);
     step(2);
     expect(av.holder.position.distanceTo(ctx.aircraft.state.position)).toBeLessThan(1e-6);
+  });
+
+  it('parks switched-away models and brings them back without a rebuild; cap, idle time and quality dispose them (QA v3 r2)', async () => {
+    const { ctx, setAircraft, step } = await makeSystems('c172');
+    const av = ctx.aircraftVisual;
+    const disposed = new Set();
+    const watch = (m) => {
+      const d = m.dispose;
+      m.dispose = () => {
+        disposed.add(m);
+        d.call(m);
+      };
+      return m;
+    };
+    const c172 = watch(av.model);
+    step(95); // the cockpit interior is prebuilt meanwhile
+    const cockpit = av.model.group.children.find((c) => /cockpit/.test(c.name));
+    expect(cockpit).toBeTruthy();
+    setAircraft('b737');
+    const b737 = watch(av.model);
+    expect(disposed.has(c172), 'parked, not disposed').toBe(false);
+    expect(av.stats().cached).toEqual(['c172|low']);
+    // back to the C172: the very same model (and its cockpit), no rebuild
+    setAircraft('c172');
+    expect(av.model === c172, 'the parked C172 came back').toBe(true);
+    expect(av.stats().attach.reused).toBe(true);
+    expect(av.model.group.children.find((c) => /cockpit/.test(c.name)) === cockpit).toBe(true);
+    const shown = av.holder.children.filter((c) => ['c172', 'b737', 'fa18'].includes(c.name));
+    expect(shown.length === 1 && shown[0] === c172.group).toBe(true);
+    expect(av.stats().cached).toEqual(['b737|low']);
+    // quality 'low' keeps one parked model: the Hornet pushes the oldest (737) out
+    setAircraft('fa18');
+    const fa18 = watch(av.model);
+    expect(av.stats().attach.reused).toBe(false);
+    expect(disposed.has(b737)).toBe(true);
+    expect(disposed.has(c172)).toBe(false);
+    expect(av.stats().cached).toEqual(['c172|low']);
+    // unused for a few minutes: disposed
+    step(1900, 0.1);
+    expect(disposed.has(c172)).toBe(true);
+    expect(av.stats().cached).toEqual([]);
+    // a quality change rebuilds the shown model and drops every parked one
+    setAircraft('c172');
+    const c172b = watch(av.model);
+    expect(av.stats().cached).toEqual(['fa18|low']);
+    ctx.settings.quality = 'medium';
+    ctx.bus.emit('settings:changed', { key: 'quality', value: 'medium' });
+    expect(av.model.id).toBe('c172');
+    expect(av.model !== c172b, 'rebuilt for the new quality').toBe(true);
+    expect(disposed.has(c172b)).toBe(true);
+    expect(disposed.has(fa18)).toBe(true);
+    expect(av.stats().cached).toEqual([]);
   });
 
   it('builds the cockpit interior in the background and shows it only in the cockpit view', async () => {

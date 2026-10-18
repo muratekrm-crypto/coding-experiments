@@ -544,8 +544,9 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.vy = vel.y;
     io.airTime = sim.airTime;
     io.agl = agl - gearHeight;
-    const gType = gCG.type;
-    io.paved = gType === 'runway' || gType === 'taxiway' || gType === 'apron';
+    // runway pavement under the CG (the flare law forces a sink only where that ends on a runway:
+    // never onto a taxiway, an apron or the terminal area)
+    io.paved = gCG.type === 'runway';
     io.gearDown = sim.gearPos > 0.98;
     io.flapK = sim.flapAngle >= firstFlap ? 1 : sim.flapAngle / firstFlap;
     // tail height above the ground (tail-strike protection); far away when the contacts are idle

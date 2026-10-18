@@ -129,6 +129,26 @@ export function poisonSharedShapes() {
   ];
 }
 
+/**
+ * Camera motion for the allocation checks: returns move(), which flies the camera one 60 Hz frame
+ * NW across the city at 51 m/s (the bay-tour C172) and jumps back every 8.5 km — so the road
+ * allocator re-runs every ~6 s, as in the real app (QA measured its unoptimized calls there).
+ * @param {{camera: import('three').Camera}} ctx
+ * @returns {() => void}
+ */
+export function cameraFlight(ctx) {
+  const cam = ctx.camera.position;
+  const x0 = cam.x;
+  const z0 = cam.z;
+  const mv = { k: 0 };
+  return () => {
+    mv.k = mv.k + 1 === 10000 ? 0 : mv.k + 1;
+    const d = mv.k * 0.85;
+    cam.x = x0 - 0.8202 * d;
+    cam.z = z0 - 0.5721 * d;
+  };
+}
+
 /** A player sitting on SFO 28R (exercises the runway-protection logic every 0.25 s). */
 export function probePlayer() {
   return { state: { position: new THREE.Vector3(1890, 6, 841), velocity: new THREE.Vector3(), altitudeAGL: 0, heading: 297.8 } };

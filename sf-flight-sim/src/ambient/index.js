@@ -322,6 +322,8 @@ export async function init(ctx) {
     AIRLINES,
     LOOPS,
     TRAFFIC_RADIUS,
+    /** The per-frame functions (set below), for tools that check how V8 optimized them. */
+    hot: null,
     stats() {
       let calls = 0;
       root.traverseVisible((o) => {
@@ -364,7 +366,7 @@ export async function init(ctx) {
   };
   ctx.ambient = api;
 
-  return {
+  const sys = {
     update(dt) {
       if (!enabled) return;
       // wall-clock timing on every 64th frame only (performance.now() returns a boxed float)
@@ -395,4 +397,6 @@ export async function init(ctx) {
       if (timed) perf.updateMs = perf.updateMs * 0.8 + (performance.now() - ts) * 0.2;
     },
   };
+  api.hot = { update: sys.update, updateAir, updatePlayer };
+  return sys;
 }

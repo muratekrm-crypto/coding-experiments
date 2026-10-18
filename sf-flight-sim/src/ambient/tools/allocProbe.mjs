@@ -5,7 +5,7 @@
 // Prints bytes of garbage per frame and the top allocation sites for day, night and the twilight
 // band (env.nightFactor between 0 and 1: dawn 6.9 h — the first N-key preset — and dusk), where
 // sailboats fade and nav lights come on. See allocLib.mjs.
-import { makeProbeCtx, profileAllocations, probePlayer, poisonSharedShapes, ALLOC_CASES } from './allocLib.mjs';
+import { makeProbeCtx, profileAllocations, probePlayer, poisonSharedShapes, cameraFlight, ALLOC_CASES } from './allocLib.mjs';
 import { init } from '../index.js';
 import { loadWaterQuery } from './planRoutes.mjs';
 
@@ -24,7 +24,11 @@ for (const c of ALLOC_CASES) {
   const sys = await init(ctx);
   for (let i = 0; i < 6000 && !ctx.ambient.roads?.state.built; i++) sys.update(0, ctx);
   const dt = 1 / 60;
-  const step = () => sys.update(dt, ctx);
+  const move = cameraFlight(ctx); // the road allocator re-runs every ~6 s, as in the app
+  const step = () => {
+    move();
+    sys.update(dt, ctx);
+  };
   for (let i = 0; i < WARM; i++) step(); // warm-up: let the JIT optimize the hot paths
   const A = ctx.ambient;
   const r = await profileAllocations(step, FRAMES);

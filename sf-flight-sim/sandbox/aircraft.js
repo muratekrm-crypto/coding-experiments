@@ -7,6 +7,7 @@
 //   scene=static|fly|taxi|takeoff|land|crash|ditch|scrape|vortex|contrail|loop
 //   anim=1 (surfaces + gear cycle)  gear=0..1  flaps=deg  sb=0..1  rpm=0..1  ab=0..1  lights=0|1
 //   night=1  t=<seconds to pre-run>  dist=<preset distance factor>  fov=<deg>  manual=1
+//   fognear/fogfar=<m> (plain linear fog)  fogexp=<density> (FogExp2)  fog=0..1 (marine density for vortices)
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -28,7 +29,8 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = night ? 0.06 : 0.55;
 scene.background = new THREE.Color(night ? 0x0a1224 : 0x9ec5e8);
-scene.fog = new THREE.Fog(scene.background, 2000, 30000);
+// plain three.js fog (no env system here): fognear/fogfar override it, fogexp=<density> uses FogExp2
+scene.fog = P.has('fogexp') ? new THREE.FogExp2(scene.background, num('fogexp', 0.004)) : new THREE.Fog(scene.background, num('fognear', 2000), num('fogfar', 30000));
 const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x5a5348, night ? 0.05 : 0.9);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(night ? 0x8899cc : 0xfff1dc, night ? 0.08 : 3.0);
