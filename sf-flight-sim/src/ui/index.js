@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { h, isTypingTarget, prefersReducedMotion } from './dom.js';
 import { injectStyles } from './styles.js';
 import { createI18n } from './i18n.js';
-import { computeHudLayout, hudCoverage } from './hud-layout.js';
+import { computeHudLayout, hudCoverage, PFD_W, PILL_W, PILL_H, PILL_GAP, ANN_W, ANN_GAP, ANN_H, TOAST_ROW } from './hud-layout.js';
 import { HudRenderer } from './hud.js';
 import { createHudData } from './hud-data.js';
 import { selectApproach, refreshApproach } from './approach.js';
@@ -24,7 +24,7 @@ import { MISSION_ICONS } from './icons.js';
 import { fmtClock, fmtTimer, fmtDist, toVs, isMetric } from './format.js';
 import { todKey } from './menu.js';
 import { loadJSON, saveJSON } from './storage.js';
-import { FPM, KT } from '../core/geo.js';
+import { FPM, KT, NM } from '../core/geo.js';
 
 const TIME_PRESETS = [6.9, 9, 12.5, 16.5, 18.6, 19.4, 22.5];
 const HINT_KEY = 'sf-flight-sim:ui:firstFlight:v1';
@@ -118,9 +118,14 @@ export async function init(ctx) {
   let fhint = null;
   let fhintLife = 0;
   const last = { speed: 0, vs: 0, time: 0 };
-  const marker = { on: false, x: 0, y: 0, r: 0, angle: 0, label: '', color: '#ff7438', cx: 0, cy: 0, rx: 0, ry: 0 };
+  const marker = { on: false, x: 0, y: 0, r: 0, angle: 0, label: '', labelKey: NaN, color: '#ff7438', cx: 0, cy: 0, rx: 0, ry: 0 };
   const v3 = new THREE.Vector3();
-  const mhudCache = { key: '', tenth: -1, label: null, name: null };
+  const mhudCache = { key: '', tenth: -1, label: null, name: null, w: 0, h: 0, distLen: -1 };
+  let toastTop = 0;
+  // screen boxes the mission marker keeps clear of (reused objects; see buildOccluders)
+  const occ = [];
+  for (let i = 0; i < 24; i++) occ.push({ x: 0, y: 0, w: 0, h: 0 });
+  let nOcc = 0;
 
   // --- shared ui object (components talk to the system through it) -------------------------------
   const ui = {
@@ -421,7 +426,8 @@ export async function init(ctx) {
     if (!layout) return;
     const pill = mhudEl.style.display !== 'none' || badgeEl.style.display !== 'none';
     const st = layout.stack;
-    toasts.position(st.y + (pill ? 50 : 0), st.x, st.maxW);
+    toastTop = st.y + (pill ? 50 : 0);
+    toasts.position(toastTop, st.x, st.maxW);
     toasts.setMax(pill ? st.toastsWithPill ?? 3 : st.toasts ?? 3);
   }
   /** The in-flight hint card only has room on desktop-like layouts. */
@@ -453,8 +459,14 @@ export async function init(ctx) {
     marker.cy = H / 2;
     marker.rx = W * 0.38;
     marker.ry = H * 0.34;
+    // distance label: rebuilt only when the shown value changes (0.1 below 10 km / 10 NM)
     const metric = isMetric(settings.units);
-    marker.label = dist > 0 ? fmtDist(dist, settings.units, dist < (metric ? 10000 : 18520) ? 1 : 0) : '';
+    const digits = dist < (metric ? 10000 : 18520) ? 1 : 0;
+    const key = dist > 0 ? Math.round((dist / (metric ? 1000 : NM)) * (digits ? 10 : 1)) * 4 + digits * 2 + (metric ? 1 : 0) : -1;
+    if (key !== marker.labelKey) {
+      marker.labelKey = key;
+      marker.label = dist > 0 ? fmtDist(dist, settings.units, digits) : '';
+    }
     marker.color = target.kind === 'finish' ? '#ffc94d' : target.kind === 'land' ? '#ff63e0' : '#ff7438';
     if (!behind) {
       const fy = Math.tan(((cam.fov ?? 60) * Math.PI) / 360);
@@ -477,6 +489,7 @@ export async function init(ctx) {
     return marker;
   }
 
+  const mhudParts = { name: null, prog: null, timer: null, dist: null };
   function updateMissionHud(info) {
     if (!info) {
       if (mhudEl.style.display !== 'none') {
@@ -489,6 +502,7 @@ export async function init(ctx) {
     // text changes at most 10× a second (the timer shows tenths): no string building in between
     const tenth = Math.floor(info.time * 10);
     if (mhudCache.key && tenth === mhudCache.tenth && info.label === mhudCache.label && info.name === mhudCache.name) return;
+    const relabel = !mhudCache.key || info.label !== mhudCache.label || info.name !== mhudCache.name;
     mhudCache.tenth = tenth;
     mhudCache.label = info.label;
     mhudCache.name = info.name;
@@ -498,24 +512,90 @@ export async function init(ctx) {
     const key = `${loc(info.name)}|${info.label}|${timer}|${dist}`;
     if (key === mhudCache.key) return;
     if (!mhudCache.key || mhudEl.style.display === 'none') {
+      mhudParts.name = h('span', { class: 'name' });
+      mhudParts.prog = h('span', { class: 'prog' });
+      mhudParts.timer = h('span', { class: 'timer num' });
+      mhudParts.dist = h('span', { class: 'dist num' });
       mhudEl.replaceChildren(
         h('span', { class: 'ic', html: MISSION_ICONS[info.icon] ?? MISSION_ICONS.bridge, style: 'color:#fff' }),
-        h('span', { class: 'name' }),
+        mhudParts.name,
         h('span', { class: 'sep' }),
-        h('span', { class: 'prog' }),
+        mhudParts.prog,
         h('span', { class: 'sep' }),
-        h('span', { class: 'timer num' }),
-        h('span', { class: 'dist num' }),
+        mhudParts.timer,
+        mhudParts.dist,
       );
       mhudEl.querySelector('.ic svg')?.setAttribute('style', 'stroke:#fff;fill:none;stroke-width:2.2');
       mhudEl.style.display = '';
       positionTopStack();
     }
     mhudCache.key = key;
-    mhudEl.querySelector('.name').textContent = loc(info.name);
-    mhudEl.querySelector('.prog').textContent = info.label;
-    mhudEl.querySelector('.timer').textContent = timer;
-    mhudEl.querySelector('.dist').textContent = dist;
+    mhudParts.name.textContent = loc(info.name);
+    mhudParts.prog.textContent = info.label;
+    mhudParts.timer.textContent = timer;
+    mhudParts.dist.textContent = dist;
+    // the pill's size (for the marker occluders) only changes with its label / distance digits
+    if (relabel || dist.length !== mhudCache.distLen) {
+      mhudCache.distLen = dist.length;
+      mhudCache.w = mhudEl.offsetWidth;
+      mhudCache.h = mhudEl.offsetHeight;
+    }
+  }
+
+  // --- marker occluders -----------------------------------------------------------------------------
+  function occAdd(x, y, w, hh) {
+    if (nOcc >= occ.length || !(w > 0 && hh > 0)) return;
+    const r = occ[nOcc++];
+    r.x = x;
+    r.y = y;
+    r.w = w;
+    r.h = hh;
+  }
+  function occRect(r, pad) {
+    if (r) occAdd(r.x - pad, r.y - pad, r.w + 2 * pad, r.h + 2 * pad);
+  }
+  /**
+   * Screen boxes (CSS px) the mission marker must not hide under: instrument panels, the approach
+   * pill, the annunciators, the mission pill + toasts, the small map, the FPS counter and the touch
+   * controls. Rebuilt every frame from numbers we already have (no DOM reads, no allocation).
+   */
+  function buildOccluders() {
+    nOcc = 0;
+    const L = layout;
+    if (!L) return;
+    occRect(L.pfd, 4);
+    occRect(L.engine, 4);
+    occRect(L.strip, 4);
+    if (approach && L.pfd) {
+      const s = L.pfd.scale;
+      if (L.pillReserved && L.pill) occRect(L.pill, 3);
+      else {
+        const y = L.mode === 'full' ? L.pfd.y - (PILL_GAP + PILL_H) * s : L.pfd.y + L.pfd.h + PILL_GAP * s;
+        occAdd(L.pfd.x + ((PFD_W - PILL_W) / 2) * s - 3, y - 3, PILL_W * s + 6, PILL_H * s + 6);
+      }
+    }
+    if (map.mode === 'small' && map.el.style.display !== 'none') occRect(L.map, 4);
+    if (fpsEl.style.display !== 'none') occRect(L.fps, 2);
+    if (shown.length && L.warn) {
+      const w = shown.length * (ANN_W + ANN_GAP);
+      occAdd(L.warn.x - w / 2, (L.warn.dir === 'up' ? warnTop - ANN_H - 4 : warnTop) - 2, w, ANN_H + 8);
+    }
+    const st = L.stack;
+    if (st && mhudEl.style.display !== 'none') occAdd(st.x - mhudCache.w / 2 - 4, st.y - 3, mhudCache.w + 8, mhudCache.h + 6);
+    const nt = toasts.count;
+    if (st && nt) occAdd(st.x - st.maxW / 2, toastTop - 3, st.maxW, nt * TOAST_ROW + 6);
+    if (L.buttons) {
+      occRect(L.buttons.pause, 4);
+      occRect(L.buttons.map, 4);
+    }
+    const c = touchUi ? L.controls : null;
+    if (c) {
+      occRect(c.stick, 4);
+      occRect(c.label, 2);
+      occRect(c.throttle, 4);
+      occRect(c.brake, 4);
+      for (let i = 0; i < c.buttons.length; i++) occRect(c.buttons[i], 4);
+    }
   }
 
   function updateWarnings(dt, s, cfg) {
@@ -838,7 +918,8 @@ export async function init(ctx) {
       if (hudOn && layout) {
         const showInstr = !replay && modal?.type !== 'crash' && !!s;
         const m = info?.target && !replay ? computeMarker(info.target, window.innerWidth, window.innerHeight, info.dist) : null;
-        hud.draw(showInstr ? d : null, layout, m);
+        if (m) buildOccluders();
+        hud.draw(showInstr ? d : null, layout, m, occ, m ? nOcc : 0);
       }
       // map
       map.update(dt, hudOn && map.el.style.display !== 'none');

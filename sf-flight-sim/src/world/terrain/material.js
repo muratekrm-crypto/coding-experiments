@@ -44,7 +44,7 @@ export function createDataTexture(data, width, height, name, anisotropy = 4) {
 /**
  * Shared uniforms of the terrain materials.
  * @param {{grids:object[], heightTextures:THREE.Texture[], shadingTextures:THREE.Texture[], nodeTexture:THREE.Texture,
- *          detailTexture:THREE.Texture, canopyTexture?:THREE.Texture, grassTexture?:THREE.Texture, canopyMean?:number,
+ *          detailTexture:THREE.Texture, canopyTexture?:THREE.Texture, grassTexture?:THREE.Texture,
  *          root:{x:number,z:number}}} o
  */
 export function createTerrainUniforms(o) {
@@ -60,8 +60,12 @@ export function createTerrainUniforms(o) {
     tDetail: { value: o.detailTexture },
     tCanopy: { value: o.canopyTexture ?? o.detailTexture },
     tGrass: { value: o.grassTexture ?? o.detailTexture },
-    uCanopyMean: { value: o.canopyMean ?? 0.42 },
+    uCanopyShadowMean: { value: 0 },
+    uSunXZ: { value: new THREE.Vector3(0, -1, 1) },
+    uSunShare: { value: 0 },
     uWB: { value: new THREE.Vector3(1, 1, 1) },
+    uInvTone: { value: 0 },
+    uImgGain: { value: 1 },
     uImgHiB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgBaseB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uImgFarB: { value: new THREE.Vector4(0, 0, 1, 1) },

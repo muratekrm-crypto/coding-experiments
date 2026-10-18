@@ -59,8 +59,9 @@ export function buildRoadNetwork(roads, opts = {}) {
 
 /**
  * Time-sliceable version of buildRoadNetwork(): a generator that yields after every small batch of
- * work (≈ 500–1000 edges / candidates or 1200 height samples, i.e. well under 1 ms on a
- * laptop); its return value is the network. Drive it with next() under a per-frame budget.
+ * work (≈ 500–4000 edges / candidates, one bridge lane or 1200 height samples: ≤ ~2–3 ms per step
+ * warm in Node, most well under 1 ms); its return value is the network. Drive it with next() under
+ * a per-frame budget. Each yield carries a phase label ('p1-roads' … 'p5-copy') for profiling.
  */
 export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, bridgePaths = {}, classes = [0, 1, 2] } = {}) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -73,7 +74,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   /** @type {{id:number, poly:number, rev:boolean, cls:number, lanes:number, twoWay:boolean, bridge:boolean, x0:number,z0:number,x1:number,z1:number, h0:number,h1:number}[]} */
   const edges = [];
   for (let i = 0; i < roads.count; i++) {
-    if ((i & 511) === 0) yield;
+    if ((i & 511) === 0) yield 'p1-roads';
     const cls = roads.cls[i];
     if (cls > 2 || !want[cls] || roads.isLink[i] || roads.isTunnel[i]) continue;
     const s = roads.start[i];
@@ -116,7 +117,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   }
   for (let i = 0; i < edges.length; i++) edges[i].id = i;
   stats.edges = edges.length;
-  yield;
+  yield 'p1-end';
 
   // edge geometry accessor (directed vertex list)
   const vert = (e, k, out) => {
@@ -152,7 +153,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   // ---- 2. chain edges end-to-start (best-aligned successor, mutual exclusivity) -------------
   const byStart = new Map();
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 1023) === 1023) yield;
+    if ((i & 1023) === 1023) yield 'p2-map';
     const e = edges[i];
     const k = key(e.x0, e.z0);
     let list = byStart.get(k);
@@ -168,7 +169,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   let cA = new Int32Array(1024);
   let cB = new Int32Array(1024);
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 1023) === 1023) yield;
+    if ((i & 1023) === 1023) yield 'p2-cand';
     const e = edges[i];
     const list = byStart.get(key(e.x1, e.z1));
     if (!list) continue;
@@ -207,9 +208,9 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
   const order = new Int32Array(nCand);
   const fill = bStart.slice(0, BUCKETS);
   for (let i = 0; i < nCand; i++) order[fill[bucketOf(cDot[i])]++] = i; // stable within a bucket
-  yield;
+  yield 'p2-sort';
   for (let r = 0; r < nCand; r++) {
-    if ((r & 4095) === 4095) yield;
+    if ((r & 4095) === 4095) yield 'p2-assign';
     const i = order[r];
     const a = cA[i];
     const b = cB[i];
@@ -217,7 +218,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
     next[a] = b;
     prev[b] = a;
   }
-  yield;
+  yield 'p2-end';
 
   // ---- 3. walk chains, resample ------------------------------------------------------------
   const out = []; // flat x, y, z, h per sample (later Float32Array)
@@ -350,7 +351,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
       isFirst = false;
       if (work > 1200) {
         work = 0;
-        yield;
+        yield 'p3-walk';
       }
       const len = Math.hypot(e.x1 - e.x0, e.z1 - e.z0);
       lanesAcc += e.lanes * len;
@@ -372,15 +373,15 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
     }
   }
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 2047) === 2047) yield;
+    if ((i & 2047) === 2047) yield 'p3-loop';
     const e = edges[i];
     if (!visited[e.id] && prev[e.id] < 0) yield* walk(e.id);
   }
   for (let i = 0; i < edges.length; i++) {
-    if ((i & 2047) === 2047) yield;
+    if ((i & 2047) === 2047) yield 'p3-cycles';
     if (!visited[i]) yield* walk(i); // cycles
   }
-  yield;
+  yield 'p3-end';
 
   // ---- 4. landmark bridges (exact deck heights), spliced to the approaches -----------------
   for (const [name, bp] of Object.entries(bridgePaths ?? {})) {
@@ -420,7 +421,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
         used.dead = true; // replaced by the spliced chain
         stats.spliced++;
       }
-      yield;
+      yield 'p4-lane';
     }
   }
   const live = chains.filter((c) => !c.dead);
@@ -440,7 +441,7 @@ export function* buildRoadNetworkJob(roads, { heightAt, isWater = () => false, b
     copied += n;
     if (copied > 30000) {
       copied = 0;
-      yield;
+      yield 'p5-copy';
     }
   }
   stats.chains = live.length;

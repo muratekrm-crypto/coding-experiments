@@ -393,15 +393,23 @@ function buildTowerWalk(far, near, spec, sT) {
   }
 }
 
-/** Cable centre polyline (frame-local [s, y, v]) for side v (±legV). */
-function cablePoints(spec, v) {
-  const pts = [];
+/**
+ * Cable centre polylines (frame-local [s, y, v]) for side v (±legV): south side span, the main
+ * span in two halves (split at its lowest point, where the transported tube frames coincide) and
+ * the north side span. Separate tubes = separate build steps; the kinks at the towers are hidden
+ * inside the saddle housings.
+ */
+function cableParts(spec, v) {
   const { L, sS1, sN1, cable } = spec;
-  const push = (s) => pts.push([s, cable(s), v]);
-  for (let i = 0; i <= 40; i++) push(sS1 + ((0 - sS1) * i) / 40);
-  for (let i = 1; i <= 160; i++) push((L * i) / 160);
-  for (let i = 1; i <= 40; i++) push(L + ((sN1 - L) * i) / 40);
-  return pts;
+  const run = (s0, s1, n) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const s = s0 + ((s1 - s0) * i) / n;
+      pts.push([s, cable(s), v]);
+    }
+    return pts;
+  };
+  return [run(sS1, 0, 40), run(0, L / 2, 80), run(L / 2, L, 80), run(L, sN1, 40)];
 }
 
 /**
@@ -730,12 +738,14 @@ export function* buildGoldenGate(kit, spec = goldenGateSpec()) {
     yield;
   }
 
-  // main cables
+  // main cables (one build step per span)
   for (const v of [-GG.legV, GG.legV]) {
-    base.paint(COL.orange, 0.5, 0.1, 0.35).glow(0.075, 0.014, 0.004);
-    base.thin(GG.cableR).tube(cablePoints(spec, v), GG.cableR, 10);
-    base.thin(0);
-    yield;
+    for (const pts of cableParts(spec, v)) {
+      base.paint(COL.orange, 0.5, 0.1, 0.35).glow(0.075, 0.014, 0.004);
+      base.thin(GG.cableR).tube(pts, GG.cableR, 10);
+      base.thin(0);
+      yield;
+    }
   }
   // suspenders: pairs of ropes at each cable band (mid mesh) + cable bands (near)
   const stations = suspenderStations(spec);

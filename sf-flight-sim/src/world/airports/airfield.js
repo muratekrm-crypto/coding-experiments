@@ -30,6 +30,19 @@ export const TERMINAL_STYLE = Object.freeze({
 /** SFO air traffic control tower (2016): cab floor / roof heights above the pavement (FAA: 221 ft). */
 export const TOWER = Object.freeze({ radius: 7.5, cabFloor: 57.5, cabTop: 63.6, roofTop: 67.4, eye: 59.2 });
 
+/** Rooftop plant boxes on the flat terminal roofs rise up to this much above the wall top (m). */
+export const ROOF_PLANT = 2.0;
+
+/**
+ * Jet bridge dimensions (m) shared by the renderer (structures.js) and the obstacle set: rotunda
+ * radius / floor height at the facade, tunnel half size, cab half length (along the tunnel) / half
+ * width / half height and its centre offset back from the door point.
+ */
+export const JET_BRIDGE = Object.freeze({ rotunda: 2.3, terminalFloor: 5.0, tunnelHalf: 1.45, cabHalfLen: 1.7, cabHalfWidth: 1.9, cabHalfHeight: 1.55, cabBack: 0.4 });
+
+/** Apron flood-light mast head (lamp frame) half size (m) and orientation (structures.js). */
+export const MAST_HEAD = Object.freeze({ half: 1.3, halfHeight: 0.35, dx: 1, dz: 0.2 });
+
 const runwaysOf = (id) => RUNWAYS.filter((r) => r.airport === id);
 
 /** Pier deck height (m MSL) of the approach-light piers in the Bay and their light-stand height. */
@@ -144,6 +157,39 @@ export function buildAllLights(fields) {
 }
 
 /**
+ * Collision volumes of one jet bridge (structures.js renders it from the same JET_BRIDGE numbers):
+ * the rotunda at the facade as a cylinder, the sloping tunnel as three segments whose tops follow
+ * the slope, and the cab at the door. Heights in metres above the pavement.
+ * @param {{ax:number, az:number, bx:number, bz:number, floor:number}} br stand.bridge
+ * @returns {({x,z,r,y0,y1}|{ax,az,bx,bz,hw,y0,y1})[]}
+ */
+export function jetBridgeVolumes(br) {
+  const J = JET_BRIDGE;
+  const out = [{ x: br.ax, z: br.az, r: J.rotunda + 0.25, y0: 0, y1: J.terminalFloor + 3.1 + 0.25 }];
+  const dx = br.bx - br.ax;
+  const dz = br.bz - br.az;
+  const len = Math.hypot(dx, dz);
+  if (len < 3) return out;
+  const ux = dx / len;
+  const uz = dz / len;
+  // tunnel: from the rotunda to the cab, its floor sloping from the terminal floor to the door sill
+  const s0 = J.rotunda * 0.8;
+  const s1 = len - 1.6;
+  const top = (s) => J.terminalFloor + (br.floor - J.terminalFloor) * ((s - s0) / Math.max(s1 - s0, 1e-6)) + 2 * J.tunnelHalf;
+  const parts = 3;
+  for (let k = 0; k < parts; k++) {
+    const a = s0 + ((s1 - s0) * k) / parts - 0.4;
+    const b = s0 + ((s1 - s0) * (k + 1)) / parts + 0.4;
+    out.push({ ax: br.ax + ux * a, az: br.az + uz * a, bx: br.ax + ux * b, bz: br.az + uz * b, hw: J.tunnelHalf + 0.2, y0: 0.5, y1: Math.max(top(a), top(b)) + 0.25 });
+  }
+  // cab: centred cabBack before the door point, wider than the tunnel
+  const c0 = len - J.cabBack - J.cabHalfLen - 0.15;
+  const c1 = len - J.cabBack + J.cabHalfLen + 0.15;
+  out.push({ ax: br.ax + ux * c0, az: br.az + uz * c0, bx: br.ax + ux * c1, bz: br.az + uz * c1, hw: J.cabHalfWidth + 0.15, y0: 0.5, y1: br.floor + 1.5 + J.cabHalfHeight + 0.2 });
+  return out;
+}
+
+/**
  * Obstacles of one airfield for ctx.world.addObstacle(): terminals, the tower, parked airliners,
  * jet bridges, light masts, windsocks and the approach-light piers.
  */
@@ -160,10 +206,11 @@ export function buildAirfieldObstacles(field) {
       for (const c of itbRoofCells(itbRoofShape(itbHallRect(t), e), e)) set.addBox(c.cx, c.cz, c.dx, c.dz, c.hl, c.hw, c.y0, c.y1, hit);
       continue;
     }
-    const top = e + (style?.wall ?? t.h ?? 18) + 1.5;
+    // flat roof + the rooftop plant standing on it
+    const top = e + (style?.wall ?? t.h ?? 18) + ROOF_PLANT + 0.2;
     for (const poly of t.poly) set.addPolygon(poly[0], e - 1, top, hit);
     for (const p of t.parts ?? []) {
-      if (p.h > (style?.wall ?? 18) + 2) set.addPolygon(p.poly[0], e - 1, e + p.h, hit);
+      if (p.poly && e + p.h > top) set.addPolygon(p.poly[0], e - 1, e + p.h + 0.2, hit);
     }
   }
   if (field.tower) {
@@ -176,11 +223,17 @@ export function buildAirfieldObstacles(field) {
   const bridgeHit = { name: 'jet-bridge', label: 'Jet bridge' };
   for (const s of field.stands) {
     if (s.parked) for (const b of airlinerBoxes(s)) set.addBox(b.cx, b.cz, b.dx, b.dz, b.hl, b.hw, e + b.y0, e + b.y1, parkedHit);
-    const br = s.bridge;
-    set.addSegment(br.ax, br.az, br.bx, br.bz, 1.9, e + 0.5, e + br.floor + 3.4, bridgeHit);
+    for (const c of jetBridgeVolumes(s.bridge)) {
+      if (c.r) set.addCylinder(c.x, c.z, c.r, e + c.y0, e + c.y1, bridgeHit);
+      else set.addSegment(c.ax, c.az, c.bx, c.bz, c.hw, e + c.y0, e + c.y1, bridgeHit);
+    }
   }
   const mastHit = { name: 'light-mast', label: 'Apron light mast' };
-  for (const m of field.data.masts ?? []) set.addCylinder(m.x, m.z, 0.6, e - 1, e + m.h + 1, mastHit);
+  for (const m of field.data.masts ?? []) {
+    set.addCylinder(m.x, m.z, 0.6, e - 1, e + m.h + 1, mastHit);
+    // the flood mast's lamp frame is much wider than the pole
+    if (m.kind === 'flood') set.addBox(m.x, m.z, MAST_HEAD.dx, MAST_HEAD.dz, MAST_HEAD.half + 0.15, MAST_HEAD.half + 0.15, e + m.h - 0.1 - MAST_HEAD.halfHeight - 0.15, e + m.h - 0.1 + MAST_HEAD.halfHeight + 0.15, mastHit);
+  }
   const sockHit = { name: 'windsock', label: 'Windsock' };
   for (const w of field.windsocks) set.addCylinder(w.x, w.z, 0.4, e - 1, e + 6.5, sockHit);
   const pierHit = { name: 'als-pier', label: 'Approach light pier' };

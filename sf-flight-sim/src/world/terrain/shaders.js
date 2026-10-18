@@ -7,6 +7,10 @@
 export const CANOPY_TILE_M = 160;
 /** Ground size (m) of one tile of the near-ground grass texture at its finest use. */
 export const GRASS_TILE_M = 1.37;
+/** Canopy relief (m) of one unit of the canopy texture's height channel. */
+export const CANOPY_RELIEF_M = 5;
+/** Sun-ward distances (m) of the two cast-shadow taps of the canopy shading. */
+export const CANOPY_SHADOW_TAPS = Object.freeze([1.7, 3.8]);
 
 /** Width (texels) of the node data texture: node i uses texels 2i and 2i + 1. */
 export const NODE_TEX_W = 1024;
@@ -144,8 +148,12 @@ uniform sampler2D tLcBase;
 uniform sampler2D tDetail;
 uniform sampler2D tCanopy;  // R crown height, G per-crown tone, BA crown slope (jobs.js jobCanopyTexture)
 uniform sampler2D tGrass;   // R grain, G clumps, BA grain slope (jobs.js jobGrassTexture)
-uniform float uCanopyMean;  // mean of tCanopy.r (keeps the crown shading mean-preserving)
+uniform float uCanopyShadowMean; // mean cast-shadow fraction of the canopy at the current sun elevation
+uniform vec3 uSunXZ;        // horizontal unit direction toward the sun (x, z) + tan(sun elevation)
+uniform float uSunShare;    // share of direct sunlight in the light on flat ground (0 at night)
 uniform vec3 uWB;           // partial white balance of the env light (imagery already has daylight in it)
+uniform float uInvTone;     // 1: the renderer tone-maps with ACES -> invert it on the imagery (photo calibration)
+uniform float uImgGain;     // 1 / (exposure x flat-ground light / PI) of the reference (noon) light
 uniform vec4 uImgHiB;    // minX, minZ, 1/width, 1/height (m) of each raster
 uniform vec4 uImgBaseB;
 uniform vec4 uImgFarB;
@@ -168,6 +176,10 @@ vec3 tEmissive;
 // tile sizes (m) of the canopy / grass textures (jobs.js CANOPY_TILE_M, GRASS_TILE_M)
 #define T_CANOPY_TILE ${CANOPY_TILE_M.toFixed(3)}
 #define T_GRASS_TILE ${GRASS_TILE_M.toFixed(3)}
+// canopy relief (m) per unit of tCanopy.r and the sun-ward cast-shadow taps (jobs.js)
+#define T_CROWN_H ${CANOPY_RELIEF_M.toFixed(3)}
+#define T_SHADOW_TAP1 ${CANOPY_SHADOW_TAPS[0].toFixed(3)}
+#define T_SHADOW_TAP2 ${CANOPY_SHADOW_TAPS[1].toFixed(3)}
 // texture slope encoding: slope per texel = (enc - 0.5) * 2 * 0.35
 #define T_SLOPE_ENC 0.7
 // fixed rotations (column-major mat2(cos, sin, -sin, cos)) that de-align the tiled layers
@@ -176,6 +188,24 @@ const mat2 T_ROT_B = mat2(0.8776, 0.4794, -0.4794, 0.8776);   // 28.6 deg
 const mat2 T_ROT_C = mat2(-0.3233, 0.9463, -0.9463, -0.3233); // 108.9 deg
 
 float tLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+
+// Photo calibration. The satellite imagery is a graded, display-referred photo; used directly as an
+// albedo it would be tone-mapped a second time (ACES darkens woods by ~25 % and lifts streets and
+// roofs by ~20 %). This is the exact inverse of three's ACESFilmicToneMapping curve (exposure 1;
+// the reference exposure and light go into uImgGain), so the noon light reproduces the imagery.
+vec3 tInvACES(vec3 c) {
+  // inverses of ACESOutputMat / ACESInputMat (column-major)
+  const mat3 OUT_INV = mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118);
+  const mat3 IN_INV = mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773);
+  vec3 y = clamp(OUT_INV * c, 0.0, 0.985);
+  // RRTAndODTFit(v) = y  <=>  v^2 (1 - 0.983729 y) + v (0.0245786 - 0.432951 y) - (0.000090537 + 0.238081 y) = 0
+  vec3 A = 1.0 - 0.983729 * y;
+  vec3 B = 0.0245786 - 0.432951 * y;
+  vec3 C = -(0.000090537 + 0.238081 * y);
+  vec3 v = (-B + sqrt(max(B * B - 4.0 * A * C, 0.0))) / (2.0 * A);
+  return max(IN_INV * v, 0.0) * 0.6;
+}
+vec3 tPhotoAlbedo(vec3 c) { return uInvTone > 0.5 ? tInvACES(c) * uImgGain : c; }
 vec2 tUV(vec4 b, vec2 p) { return (p - b.xy) * b.zw; }
 // 1 deep inside the unit square, fading to 0 over 'fade' (uv units) at its edges
 float tInside(vec2 uv, vec2 fade) {
@@ -332,8 +362,10 @@ void terrainSurface() {
       imgW = max(imgW, w);
     }
   }
-  vec3 col = img;
+  // the gates below (tree / beach / local contrast) judge the imagery as seen (display-referred);
+  // the colour itself becomes a photo-calibrated albedo
   float imgL = tLuma(img);
+  vec3 col = tPhotoAlbedo(img);
 
   // mild compensation of the shading baked into the imagery (sun of the satellite overpass); capped
   // lower on steep ground so cliffs facing away from that sun do not bleach
@@ -345,35 +377,55 @@ void terrainSurface() {
   col *= 1.0 + 0.10 * cavF * land + 0.06 * cavC * land;
   col *= 1.0 + uDetail * ((sM.a - 0.5) * 0.10 + (sM.r - 0.5) * 0.05) * land * (1.0 - built * 0.5);
 
-  // ---- trees: an irregular crown canopy (two rotated, domain-warped scales of a crown texture with
-  // per-crown size/tone), only on DARK imagery pixels (roads, clearings and lawns inside tree-cover
-  // pixels stay as they are), fading out with distance. Relief comes mostly from the normal.
+  // ---- trees: an irregular crown canopy (two rotated, domain-warped scales of a lumpy crown texture
+  // with per-crown tone), only on DARK imagery pixels (roads, clearings and lawns inside tree-cover
+  // pixels stay as they are), fading out with distance. Lit like the real thing: crown relief through
+  // the normal (sunny / shaded sides) and shadows cast toward the anti-sun side, which gives aerial
+  // forest its directional texture. No all-round gap darkening (that outlines every crown: a cell
+  // network). Mean-preserving: the pattern's mean shadow at this sun elevation is divided out, as the
+  // imagery already holds the forest's average shading.
   float treeGate = tBelow(0.075, 0.17, imgL);
   float treeK = tree * land * uDetail;
-  float crownK = treeK * treeGate * (1.0 - smoothstep(700.0, 2800.0, dist));
+  float crownK = treeK * treeGate * (1.0 - smoothstep(900.0, 3200.0, dist));
   vec2 crownSlope = vec2(0.0);
   if (crownK > 0.002) {
     vec2 cw = (vec2(sT.r, sT.a) - 0.5) * 9.0;                  // gentle 60-120 m warp
-    vec4 c1 = tCanopySample(p + cw, T_ROT_A, T_CANOPY_TILE);
-    vec4 c2 = tCanopySample(p - cw.yx + vec2(37.0, 11.0), T_ROT_C, T_CANOPY_TILE * 0.71);
+    vec2 q1 = p + cw;
+    vec2 q2 = p - cw.yx + vec2(37.0, 11.0);
+    vec4 c1 = tCanopySample(q1, T_ROT_A, T_CANOPY_TILE);
+    vec4 c2 = tCanopySample(q2, T_ROT_C, T_CANOPY_TILE * 0.71);
     // regions (~1 km) of one or the other pattern; both (max) in between: no blur, no seam
     float wsel = smoothstep(0.35, 0.65, sM.b);
-    float a1 = c1.x * min(1.0, 2.0 - 2.0 * wsel);
-    float a2 = c2.x * min(1.0, 2.0 * wsel);
-    vec4 c = a1 >= a2 ? vec4(a1, c1.y, c1.zw * min(1.0, 2.0 - 2.0 * wsel)) : vec4(a2, c2.y, c2.zw * min(1.0, 2.0 * wsel));
-    // Seen obliquely, the far side of each crown and the gaps behind it are hidden by the crown
-    // itself (a texture cannot occlude): ease the gap darkening and the relief off toward grazing
-    // views, or every crown gets a dark outline (a "cracked mud" network).
+    float k1 = min(1.0, 2.0 - 2.0 * wsel);
+    float k2 = min(1.0, 2.0 * wsel);
+    bool first = c1.x * k1 >= c2.x * k2;
+    float kc = first ? k1 : k2;
+    vec4 c = (first ? c1 : c2) * kc; // height + slopes of the chosen layer, faded by its region weight
+    c.y = first ? c1.y : c2.y;
+    // Seen obliquely, gaps and shadows behind the crowns are hidden by the crowns themselves (a
+    // texture cannot occlude): ease shadows and relief off toward grazing views.
     float viewUp = clamp((cameraPosition.y - h) / max(dist, 1.0), 0.0, 1.0);
-    float oblique = mix(0.45, 1.0, smoothstep(0.2, 0.75, viewUp));
-    // gaps a little darker, per-crown tone (the strongest cue at a distance): normalised to the mean
-    float inCrown = smoothstep(0.03, 0.25, c.x);
-    float shade = (0.75 + 0.45 * c.x) / (0.75 + 0.45 * uCanopyMean);
-    col *= mix(1.0, mix(1.0, shade, oblique) * (1.0 + 0.36 * (c.y - 0.5) * inCrown), crownK);
-    col *= mix(vec3(1.0), mix(vec3(0.94, 1.0, 1.06), vec3(1.06, 1.01, 0.88), c.y), crownK * 0.7 * inCrown);
-    crownSlope = c.zw * 3.0 * oblique * crownK; // ~3 m crown relief (lit by the sun: bright / shaded sides)
+    float oblique = mix(0.5, 1.0, smoothstep(0.2, 0.75, viewUp));
+    // cast shadows: is a crown between this point and the sun taller than the sun ray? (2 taps)
+    float sh = 0.0;
+    if (uSunShare > 0.01) {
+      vec2 sq = first ? q1 : q2;
+      mat2 sr = first ? T_ROT_A : T_ROT_C;
+      float ss = first ? T_CANOPY_TILE : T_CANOPY_TILE * 0.71;
+      float h0 = c.x;
+      float e1 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP1) / ss, -0.6).r * kc - T_SHADOW_TAP1 * uSunXZ.z / T_CROWN_H;
+      float e2 = texture(tCanopy, sr * (sq + uSunXZ.xy * T_SHADOW_TAP2) / ss, -0.6).r * kc - T_SHADOW_TAP2 * uSunXZ.z / T_CROWN_H;
+      sh = smoothstep(0.0, 0.8, (max(e1, e2) - h0) * T_CROWN_H);
+    }
+    float sunDark = 0.85 * uSunShare * oblique;
+    float shadowF = (1.0 - sh * sunDark) / max(1.0 - uCanopyShadowMean * kc * sunDark, 0.3);
+    // per-crown tone + hue (cool blue-green .. yellow-green), both mean-centred
+    float inCrown = smoothstep(0.08, 0.3, c.x);
+    float tone = 1.0 + 0.28 * (c.y - 0.5) * inCrown;
+    col *= mix(1.0, shadowF * tone, crownK);
+    col *= mix(vec3(1.0), mix(vec3(0.95, 1.0, 1.04), vec3(1.05, 1.0, 0.91), c.y), crownK * 0.7 * inCrown);
+    crownSlope = c.zw * (T_CROWN_H * 0.55) * oblique * crownK; // crown relief: sunny / shaded sides
   }
-  col = mix(col, col * vec3(0.92, 1.0, 0.88), treeK * 0.4); // slightly deeper, cooler green
   // woods: local contrast of the 10-20 m imagery (tree clumps vs shaded gaps) so magnified pixels do
   // not read as a smooth smear between the crowns' range and the distance
   float lconT = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.02);
@@ -400,7 +452,9 @@ void terrainSurface() {
     float tuft = (g1.r - 0.5) * 0.6 + (g2.r - 0.5) * 0.5;
     float clump = (g1.g - 0.5) * 0.55 + (g2.g - 0.5) * 0.8 + (sG.b - 0.5) * 0.6;
     col *= 1.0 + nearK * (tuft * 0.75 + clump * 0.35);
-    col *= 1.0 + nearK * clamp(clump, -0.6, 0.6) * vec3(0.20, 0.06, -0.16);
+    // hue: darker clumps greener / olive (red and blue down), brighter ones straw (blue down)
+    float cl = clamp(clump, -0.6, 0.6);
+    col *= 1.0 + nearK * cl * (cl < 0.0 ? vec3(0.22, 0.04, 0.2) : vec3(0.12, 0.06, -0.12));
     float gpm = float(textureSize(tGrass, 0).x) / T_GRASS_TILE;
     grassSlope = ((g1.ba - 0.5) * T_SLOPE_ENC * gpm * T_ROT_B * 0.012
                 + (g2.ba - 0.5) * T_SLOPE_ENC * (gpm / 3.17) * T_ROT_C * 0.03) * nearK;
@@ -415,11 +469,10 @@ void terrainSurface() {
   col = mix(col, col * vec3(0.9, 1.04, 0.88), gk * clamp(-cavF * 1.2 + 0.5 * shrub + 0.6 * (sT.b - 0.5), 0.0, 1.0));
   col = mix(col, col * vec3(1.03, 1.03, 0.88), gk * clamp(cavF * 1.2 + 0.8 * (sS.b - 0.5), 0.0, 1.0) * 0.7);
 
-  // ---- built-up: the graded imagery is a finished photo — too bright and too cool as an albedo for
-  // roofs and streets. Darken, keep some warmth, and add local contrast (streets vs roofs) so dense
-  // blocks do not read as a bleached smear.
+  // ---- built-up: the photo calibration (tPhotoAlbedo) keeps streets and roofs at the imagery's own
+  // brightness and warmth; add local contrast (streets vs roofs) so dense blocks do not read as a
+  // smear when the 10-20 m pixels are magnified.
   float bK = built * land;
-  col *= mix(vec3(1.0), vec3(0.84, 0.82, 0.78), bK);
   float lcon = (imgL - tLuma(imgBlur)) / max(tLuma(imgBlur), 0.03);
   col *= 1.0 + bK * 0.45 * clamp(lcon, -0.6, 0.6) * (1.0 - smoothstep(1500.0, 6000.0, dist));
   col *= 1.0 + uDetail * bK * ((sG.r - 0.5) * 0.12 * nearG + (sS.r - 0.5) * 0.10 * nearS);

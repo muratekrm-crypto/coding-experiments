@@ -92,7 +92,7 @@ function fallbackEnv() {
 
 /** Real terrain heights (terrain agent's public loader) + imagery-draped stand-in meshes + sea. */
 async function fallbackTerrain(center) {
-  const { loadTerrainData } = await import('../src/world/terrain/heightfield.js');
+  const { loadTerrainData } = await import('../src/world/terrain/index.js'); // the terrain module's public entry
   const { loadLandcover } = await import('../src/data/landcover.js');
   const [buf, meta, lc] = await Promise.all([
     ctx.data.binary('terrain.bin'),
@@ -198,23 +198,31 @@ async function seekClock(kind, from) {
     }
   } else if (kind === 'ship') {
     const tr = amb.boatsSystem?.traffic;
+    // the west span's deck polyline (a point at mid-span when the landmarks are missing)
     const lane = ctx.landmarks?.bridgePaths?.bayBridgeWest?.lanes?.[0];
-    const mid = lane?.length ? lane[lane.length >> 1] : latLonToLocal(37.7985, -122.3779);
+    const deck = lane?.length > 1 ? lane : [latLonToLocal(37.7985, -122.3779)];
+    const toDeck = (x, z) => {
+      let best = Infinity;
+      for (let i = 0; i < deck.length; i++) {
+        const a = deck[i];
+        const b = deck[Math.min(i + 1, deck.length - 1)];
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+        best = Math.min(best, Math.hypot(a.x + dx * t - x, a.z + dz * t - z));
+      }
+      return best;
+    };
     const o = {};
     for (const b of tr?.boats ?? []) {
       if (b.kind !== 'ship') continue;
-      let best = Infinity;
-      let bestT = -1;
+      // first passage of this ship under the deck, under way (pickTarget wants > 3 m/s)
       for (let T = from; T < from + 14400; T += 5) {
         tr.sample(b, T, o);
-        const d = Math.hypot(o.x - mid.x, o.z - mid.z);
-        if (o.alpha > 0.99 && d < best) {
-          best = d;
-          bestT = T;
-        }
+        if (o.alpha < 0.99 || Math.abs(o.speed) < 3) continue;
+        // ~70 s past the span: the camera (ahead of the bow, looking back) has the bridge behind the hull
+        if (toDeck(o.x, o.z) < 40) return T + 70;
       }
-      // ~70 s past the span: the camera (ahead of the bow, looking back) has the bridge behind the hull
-      if (best < 400) return bestT + 70;
     }
   }
   return from;

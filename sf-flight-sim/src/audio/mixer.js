@@ -29,6 +29,8 @@ import { JET_PROFILES, INTERIOR_MIX, distanceGain, airAbsorptionHz, travelDelay,
 /** Touchdown loudness by aircraft class (tyre count, mass). */
 const TOUCHDOWN_WEIGHT = { piston: 0.8, turbofan: 1.6, fighter: 1.1 };
 const MAX_DELAY = 4.2; // s: covers travelDelay()'s soft cap (4 s)
+/** s: the delay-line ramps run this far ahead of the audio clock (see _rampDelays). */
+export const DELAY_LEAD = 0.06;
 
 /** Radio hiss bed under ATC transmissions. */
 class RadioVoice extends Voice {
@@ -139,6 +141,7 @@ export class AudioEngine {
     this.bodyBus = this.stems.body.bus;
     /** Current target of the delay lines (s): what an event emitted now takes to be heard. */
     this.delayTarget = 0;
+    this._delayT = -1; // audio time of the last scheduled delay-ramp point (-1: no chain yet)
     /**
      * Listener parameter write: glides normally; on a camera cut (jumpAt > 0) it holds still while
      * the cut fade goes down and jumps to the new value at jumpAt, under silence.
@@ -222,6 +225,8 @@ export class AudioEngine {
     this.paused = p;
     this.pausedAt = this.ac.currentTime;
     setSmooth(this.simBus.gain, p ? 0 : 1, this.ac, p ? 0.06 : 0.08);
+    // the camera may have moved anywhere while paused: resume like a cut (listener set under silence)
+    if (!p) this.pendingJump = true;
   }
 
   _engineVoice(type) {
@@ -304,7 +309,10 @@ export class AudioEngine {
     setSmooth(this.alertBus.gain, lerp(0.45, 1, interior), ac, 0.1);
     const delay = interior > 0.5 ? 0 : Math.min(MAX_DELAY, travelDelay(view.distance));
     this.delayTarget = delay;
-    for (let i = 0; i < this.delays.length; i++) L(this.delays[i].delayTime, delay, 0.08, jumpAt);
+    if (jumpAt) {
+      for (let i = 0; i < this.delays.length; i++) L(this.delays[i].delayTime, delay, 0, jumpAt);
+      this._delayT = jumpAt; // the ramp chain continues from the jump
+    } else this._rampDelays(delay, t, realDt);
 
     // continuous voices
     const ev = this._engineVoice(f.type);
@@ -330,6 +338,32 @@ export class AudioEngine {
     if (f.type === 'fighter' && !f.crashed && this.prevAb < 0.05 && f.ab >= 0.05) this.oneShots.abLight(this.extBus, 0.55);
     this.prevAb = f.ab;
     this.type = f.type;
+  }
+
+  /**
+   * Sound-travel delay automation. The delay's RATE of change IS the doppler shift, so it must not
+   * ripple: re-targeting a setTargetAtTime every frame turns a steady approach into a staircase
+   * whose exponential smoothing saw-tooths the delay rate at the frame rate (±10 % of the doppler
+   * shift → a 60 Hz FM growl on every tone). Instead consecutive frames' targets are joined by
+   * linear ramps on a timeline that advances with the real frame time, DELAY_LEAD ahead of the
+   * audio clock: constant-velocity motion gives a constant pitch shift. After a stall, a pause or
+   * a clock drift the chain restarts from the current value (no jump, no click).
+   * @param {number} value target delay (s)
+   * @param {number} now ac.currentTime
+   * @param {number} realDt real seconds since the previous frame
+   */
+  _rampDelays(value, now, realDt) {
+    let T = this._delayT;
+    if (!(T > now + 0.01) || T > now + 0.3) {
+      for (let i = 0; i < this.delays.length; i++) {
+        const p = this.delays[i].delayTime;
+        p.cancelScheduledValues(now);
+        p.setValueAtTime(p.value, now);
+      }
+      T = now + DELAY_LEAD;
+    } else T += clamp(realDt, 0.002, 0.1);
+    for (let i = 0; i < this.delays.length; i++) this.delays[i].delayTime.linearRampToValueAtTime(value, T);
+    this._delayT = T;
   }
 
   /** true when fly-by voice i is silent enough to be handed to another aircraft. */

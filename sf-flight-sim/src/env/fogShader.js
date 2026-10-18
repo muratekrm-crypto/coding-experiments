@@ -56,6 +56,7 @@ struct EnvFog {
   vec3 colBottom;
   vec3 colShade;
   float reliefGain;
+  float topSky;
   vec3 sunDir;
   vec3 sunGlow;
   float hazeMie;
@@ -150,6 +151,15 @@ float envMarine(vec3 ro, vec3 rd, float dist, int steps, inout vec3 L, bool scat
   vec3 cTop = envFog.colTop + envFog.sunGlow * glow;
   vec3 cShade = envFog.colShade + envFog.sunGlow * (glow * 0.6);
   vec3 cBot = envFog.colBottom + envFog.sunGlow * (glow * 0.3);
+  if (scatter && envFog.topSky > 0.0) {
+    // low sun: the top, seen at a grazing angle, forward-scatters the low sky BEYOND it toward the
+    // viewer, so it takes on the luminous golden-hour / sunset colours of the horizon in that
+    // direction (brightest toward the sun). The interior stays neutral grey.
+    float graze = 1.0 - smoothstep(0.08, 0.7, -rd.y);
+    vec3 skyF = envSkyLUT(normalize(vec3(rd.x, 0.05, rd.z))) * (envFog.topSky * graze);
+    cTop += skyF;
+    cShade += skyF * 0.8;
+  }
   for (int i = 0; i < 12; i++) {
     if (i >= steps) break;
     if (i == steps - 1) dt = t1 - t;
@@ -363,6 +373,7 @@ export function createFogStruct(THREE) {
     colBottom: new THREE.Vector3(0.6, 0.6, 0.6),
     colShade: new THREE.Vector3(0.7, 0.72, 0.76),
     reliefGain: 2.4,
+    topSky: 0,
     sunDir: new THREE.Vector3(0, 1, 0),
     sunGlow: new THREE.Vector3(0, 0, 0),
     hazeMie: 7e-6,

@@ -267,14 +267,14 @@ function* buildRichmond(kit, spec = richmondSpec()) {
   const lights = new LightSet();
   const ground = (x, z) => kit.ground(x, z);
   const [t0, t1] = spec.truss;
-  for (let s = t0; s < t1; s += 100) {
-    buildDoubleTruss(base, mid, near, spec, s, Math.min(t1, s + 100), lights);
+  for (let s = t0; s < t1; s += 60) {
+    buildDoubleTruss(base, mid, near, spec, s, Math.min(t1, s + 60), lights);
     yield;
   }
   // approaches: separate decks for each direction (the upper one stacked over the lower near the truss)
   const [ut0, ut1] = spec.ut;
   for (const [path, r0, r1, upper] of [[spec.a, 0, t0, false], [spec.a, t1, spec.a.length, false], [spec.u, 0, ut0, true], [spec.u, ut1, spec.u.length, true]]) {
-    buildDeck(base, path, r0, r1, { halfW: spec.halfW, depth: 2.2, structure: 0xb0aca2, lines: LANE2.lines, step: 30, soffitInset: 1 });
+    yield* buildDeckChunked(base, path, r0, r1, { halfW: spec.halfW, depth: 2.2, structure: 0xb0aca2, lines: LANE2.lines, step: 30, soffitInset: 1 }, 600);
     const sts = [];
     for (let s = r0 + 25; s < r1 - 10; s += 45) sts.push(s);
     if (!upper) buildPiers(base, path, sts, { halfW: spec.halfW, depth: 2.2, ground, color: 0xb0aca2, style: 'twin', colW: 1.8 });

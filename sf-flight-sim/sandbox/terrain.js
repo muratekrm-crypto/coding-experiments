@@ -174,6 +174,35 @@ async function main() {
     };
   };
   window.__terrainInfo = info;
+  /**
+   * Calibration helper: world (x, z) of the terrain seen at every `step`-th pixel (row-major, NaN =
+   * sky), by marching each camera ray onto getHeight(). Used to compare the render with the imagery.
+   */
+  window.__terrainGroundXZ = (step = 4) => {
+    const cam = ctx.camera;
+    const w = ctx.renderer.domElement.clientWidth;
+    const h = ctx.renderer.domElement.clientHeight;
+    const out = [];
+    const v = new THREE.Vector3();
+    const o = cam.position;
+    for (let py = step / 2; py < h; py += step) {
+      for (let px = step / 2; px < w; px += step) {
+        v.set((px / w) * 2 - 1, -(py / h) * 2 + 1, 0.5).unproject(cam).sub(o).normalize();
+        if (v.y > -1e-4) {
+          out.push(NaN, NaN);
+          continue;
+        }
+        let t = (o.y - Math.max(T.getHeight(o.x, o.z), 0)) / -v.y;
+        for (let it = 0; it < 6; it++) {
+          const x = o.x + v.x * t;
+          const z = o.z + v.z * t;
+          t = (o.y - Math.max(T.getHeight(x, z), 0)) / -v.y;
+        }
+        out.push(o.x + v.x * t, o.z + v.z * t);
+      }
+    }
+    return { step, w, h, xz: out };
+  };
   const fly = params.get('fly') === '1';
   const dir = new THREE.Vector3();
   startLoop(ctx, systems, {

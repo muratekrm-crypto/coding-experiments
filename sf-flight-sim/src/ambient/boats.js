@@ -29,8 +29,11 @@ const LIN = Object.fromEntries(Object.entries(LIVERIES).map(([k, list]) => [k, l
 const CAPS = { ferry: 12, tour: 6, ship: 4, bulker: 4, tug: 4, sail: 22 };
 /** Service hours (local clock) per kind: ferries ~05:30–23:00, tour/excursion boats ~08:30–21:00. */
 export const SERVICE_HOURS = Object.freeze({ ferry: [5.5, 23], tour: [8.5, 21] });
-/** Solid height of each big hull above the waterline (m): ship model tops out at ~48 m (bridge + mast). */
-const SOLID_TOP = { ferry: 12, tour: 13, ship: 50, anchored: 30, tug: 12 };
+/**
+ * Solid height above the waterline (m) per MODEL, from the model bounding boxes (+ ~1.5 m): the
+ * container ship tops out at 48 m (bridge + mast), the bulker at 36.5 m. Sailboats are not solid.
+ */
+const SOLID_TOP = { ferry: 12, tour: 14, ship: 50, bulker: 38, tug: 12 };
 const WAKE_K = 14; // ribbon segments per boat
 const WAKE_AGE = { ferry: 42, tour: 40, ship: 130, tug: 40, sail: 14, anchored: 0 };
 
@@ -255,7 +258,7 @@ export function createBoats(ctx, { bodyMaterial, lights, seed = 1 }) {
       if (!group.visible || y > 70 + r) return null;
       for (let i = 0; i < live.length; i++) {
         const l = live[i];
-        const top = solidKinds[l.boat.kind];
+        const top = solidKinds[l.boat.model];
         if (!top || l.alpha < 0.5) continue;
         const dx = x - l.x;
         const dz = z - l.z;

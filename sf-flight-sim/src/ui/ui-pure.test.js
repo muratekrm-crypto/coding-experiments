@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { placeLabels, overlaps } from './labels.js';
-import { computeHudLayout, hudCoverage, layoutRects, touchControlsLayout, STRIP_MIN_SCALE } from './hud-layout.js';
+import { computeHudLayout, hudCoverage, layoutRects, touchControlsLayout, STRIP_MIN_SCALE, boxHits, nudgeOut } from './hud-layout.js';
 import { fmtClock, fmtTimer, fmtHeading, fmtVs, fmtAlt, fmtSpeed, sunTimes, angleDiff, toSpeed, toAlt, group, signedVs } from './format.js';
 import { AIRCRAFT } from '../flight/aircraft-configs.js';
 import { localizeCrashReason } from './crash-reasons.js';
@@ -160,6 +160,46 @@ describe('HUD layout', () => {
     expect(W.strip.rows).toBe(1);
     expect(W.buttons.pause.x).toBeGreaterThan(W.strip.x + W.strip.w);
   });
+});
+
+describe('mission marker keeps clear of the HUD', () => {
+  const R = 20;
+  const inside = (p, rects) => rects.some((r) => p.x + R > r.x && p.x - R < r.x + r.w && p.y + R > r.y && p.y - R < r.y + r.h);
+  it('boxHits', () => {
+    const rects = [{ x: 10, y: 10, w: 20, h: 20 }, { x: 100, y: 0, w: 5, h: 5 }];
+    expect(boxHits(25, 25, 10, 10, rects)).toBe(true);
+    expect(boxHits(31, 31, 10, 10, rects)).toBe(false);
+    expect(boxHits(25, 25, 10, 10, rects, 0)).toBe(false); // only the first n rects count
+    expect(boxHits(25, 25, 10, 10, null, 0)).toBe(false);
+  });
+  it('an arrow pointing down on a desktop moves above the PFD (it used to hide under it)', () => {
+    const L = computeHudLayout({ width: 1280, height: 720 });
+    const rects = [L.pfd, L.engine, L.map];
+    const p = nudgeOut({ x: 640, y: 720 * 0.84 }, R, rects, rects.length, 1280, 720);
+    expect(p.y + R).toBeLessThanOrEqual(L.pfd.y);
+    expect(inside(p, rects)).toBe(false);
+  });
+  for (const [W, H, cockpit] of [
+    [390, 844, false],
+    [390, 844, true],
+    [360, 740, false],
+    [844, 390, false],
+    [844, 390, true],
+  ]) {
+    it(`touch ${W}x${H}${cockpit ? ' cockpit' : ''}: up / down / side arrows end clear of every HUD box`, () => {
+      const L = computeHudLayout({ width: W, height: H, cockpit, touch: true });
+      const rects = layoutRects(L);
+      for (const ang of [-90, 90, 0, 180, -45, -135, 45, 135]) {
+        const a = (ang * Math.PI) / 180;
+        const p = nudgeOut({ x: W / 2 + Math.cos(a) * W * 0.38, y: H / 2 + Math.sin(a) * H * 0.34 }, R, rects, rects.length, W, H);
+        expect(p.x - R, `${ang}°`).toBeGreaterThanOrEqual(0);
+        expect(p.x + R, `${ang}°`).toBeLessThanOrEqual(W);
+        expect(p.y - R, `${ang}°`).toBeGreaterThanOrEqual(0);
+        expect(p.y + R, `${ang}°`).toBeLessThanOrEqual(H);
+        expect(inside(p, rects), `${ang}° → ${Math.round(p.x)},${Math.round(p.y)}`).toBe(false);
+      }
+    });
+  }
 });
 
 function overlapsRect(a, b) {

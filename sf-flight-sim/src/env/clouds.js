@@ -237,29 +237,52 @@ export function createClouds(ctx, shared) {
         alpha *= mix(1.0, 1.0 - smoothstep(-0.06, 0.1, below), side);
         if (alpha < 0.004) discard;
         float baseShade = smoothstep(-0.3, 0.05, below);
-        // per-pixel cloud-scale normal (smooth across puffs: no polka dots). Puffs on the far side are
-        // seen THROUGH the cloud: shade them like its front surface there (mirror toward the camera)
-        vec3 dc = sp - vCloudC;
-        vec3 cloudN = normalize(vec3(dc.x / vShape.x, dc.y / vShape.y + 0.15, dc.z / vShape.x));
+        // Cloud-scale shading point: where THIS PIXEL's view ray meets the cloud's ellipsoid (its
+        // closest approach when the ray misses it). It is the same for every puff of the cloud at this
+        // pixel, so overlapping puffs shade as one continuous mass: no ball outlines inside a cloud.
+        // (Camera inside the ellipsoid: the puff's own sphere point.)
+        vec3 er = vec3(vShape.x, vShape.y, vShape.x);
+        vec3 eo = (cameraPosition - vCloudC) / er;
+        vec3 ed = V0 / er;
+        float ea = dot(ed, ed);
+        float eb = dot(eo, ed);
+        float ec = dot(eo, eo) - 1.0;
+        vec3 pE;
+        if (ec > 0.0) {
+          float disc = eb * eb - ea * ec;
+          float te = disc > 0.0 ? (-eb - sqrt(disc)) / ea : -eb / ea;
+          pE = eo + ed * max(te, 0.0);
+          pE /= max(length(pE), 1e-3);
+        } else {
+          pE = (sp - vCloudC) / er;
+        }
+        vec3 cloudN = normalize(vec3(pE.x, pE.y + 0.15, pE.z));
+        // (inside: puffs on the far side are seen through the cloud — shade them like its front)
         vec3 cn = cloudN - V * (1.6 * max(dot(cloudN, V), 0.0));
-        vec3 n = normalize(normalize(cn) + nP * 0.1);
+        // + a little of the puff's own sphere: cauliflower relief
+        vec3 n = normalize(normalize(cn) + nP * 0.12);
         float ndl = dot(n, uSunDir);
         float wrap = clamp(ndl * 0.5 + 0.5, 0.0, 1.0);
         wrap *= wrap;
         // self shadowing: low in the cloud is darker (beer-powder-ish), never black
         // per-pixel height in the cloud (continuous across puffs)
-        float hf = clamp((sp.y - vBase) / (vShape.y * 1.25 + 120.0), 0.0, 1.0);
+        float yE = vCloudC.y + pE.y * er.y;
+        float hf = clamp((yE - vBase) / (vShape.y * 1.25 + 120.0), 0.0, 1.0);
         float shade = mix(0.45, 1.0, clamp(hf * 0.7 + (cloudN.y * 0.5 + 0.5) * 0.35, 0.0, 1.0));
         // cauliflower detail: crevices (low noise) a little darker
         shade *= 0.82 + 0.3 * nz;
         float cosA = dot(V, uSunDir);
         float g = 0.65;
         float hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * cosA, 1.5) * 0.08;
-        // silver lining only where the CLOUD is thin: its silhouette (cloud normal across the view)
+        // silver lining only where the CLOUD is thin: its silhouette (cloud normal across the view).
+        // Cloud-scale only (no per-puff edge term): per-puff rims read as rings / cotton balls.
         float sil = 1.0 - abs(dot(cloudN, V));
-        float silver = hg * (1.0 - dens) * sil * sil * 2.2 * uSilver;
-        // multiple scattering: light diffuses through the whole cloud (keeps backlit clouds grey, not black)
-        float direct = (wrap * shade + uMs * shade) * mix(1.0, 0.45, baseShade) + silver;
+        float silver = hg * sil * sil * sil * 2.0 * uSilver;
+        // multiple scattering: light diffuses through the cloud (keeps backlit clouds grey, not
+        // black), but far less of it reaches the side turned away from the sun — there the sky light
+        // dominates (blue-grey shadows, not sun-tinted brown ones at golden hour)
+        float ms = uMs * (0.3 + 0.7 * clamp(ndl * 0.5 + 0.5, 0.0, 1.0));
+        float direct = (wrap + ms) * shade * mix(1.0, 0.45, baseShade) + silver;
         vec3 amb = mix(uAmbBottom, uAmbTop, clamp(n.y * 0.5 + 0.5, 0.0, 1.0));
         vec3 col = uSunColor * direct + amb * mix(0.7, 1.0, shade);
         gl_FragColor = vec4(col, alpha);

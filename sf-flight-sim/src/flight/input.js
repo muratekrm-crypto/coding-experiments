@@ -76,7 +76,7 @@ const HOLD_ACTIONS = new Set(['pitchDown', 'pitchUp', 'rollLeft', 'rollRight', '
 const DISCRETE = new Set(['throttleFull', 'throttleIdle', 'flapsDown', 'flapsUp', 'gearToggle', 'parkingBrake', 'speedbrake', 'lights']);
 
 // ramp rates (per second): deflect, return to centre
-const AXIS_RATE = { pitch: [2.2, 8], roll: [3, 8], yaw: [2.5, 5] };
+const AXIS_RATE = { pitch: [2.2, 8], roll: [3, 8], yaw: [2.5, 8] };
 const THROTTLE_RATE = 0.45; // lever travel per second while R / F is held
 const BRAKE_RATE = [4, 8];
 const DEADZONE = 0.12;

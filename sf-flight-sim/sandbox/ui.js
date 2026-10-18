@@ -1,6 +1,6 @@
 // UI sandbox: the real UI system on a fake ctx (imagery ground plane, scripted aircraft states).
-//   ui.html?scene=menu|flight|ils|warn|crash|pause|help|map|mission|results|cockpit|landing|busy
-//          &aircraft=c172|b737|fa18 &lang=en &units=metric &touch=1 &manual=1 &fly=1
+//   ui.html?scene=menu|flight|ils|warn|crash|ditch|pause|help|map|mission|results|rings|cockpit|landing|busy|behind
+//          &aircraft=c172|b737|fa18 &lang=en &units=metric &touch=1 &manual=1 &fly=1 &mission=<id> &turn=0..1 &tab=<menu tab>
 // window.__ctx / __ui / __scene expose handles for scripted checks (tools/shot.mjs --eval).
 import * as THREE from 'three';
 import { createContext, startLoop } from '../src/core/context.js';
@@ -255,6 +255,21 @@ const SCENES = {
       ctx.ui.showResults({ id: 'alcatraz', name: { tr: 'Alcatraz turu', en: 'Alcatraz circuit' }, kind: 'rings', success: true, stars: 3, score: 968, hit: 9, total: 9, time: 131.4, par: 142, newBest: false, best: { score: 990, stars: 3 }, nextId: 'bay-bridge' }),
   },
   cockpit: { id: ac ?? 'c172', st: { ...latLonToLocal(37.812, -122.52), y: 380, heading: 75, pitch: 3, roll: -8, speedKt: 105 }, cockpit: true },
+  // mission ring behind the aircraft (&turn=0..1 of a half turn): the off-screen arrow + its label
+  // must stay clear of the PFD, the touch controls and the mission pill
+  behind: {
+    id: ac ?? 'c172',
+    st: sfoClimb,
+    after: () => {
+      ctx.ui.startMission(params.get('mission') ?? 'golden-gate');
+      const s = ctx.aircraft.state;
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * Number(params.get('turn') ?? 0.97));
+      s.quaternion.premultiply(q);
+      s.velocity.applyQuaternion(q);
+      s.heading = (s.heading - 180 * Number(params.get('turn') ?? 0.97) + 720) % 360;
+    },
+    prerun: 2,
+  },
   landing: { id: ac ?? 'b737', st: sfoClimb, after: () => ctx.ui.startMission('landing-28l'), prerun: 2 },
   // worst case for the layout: approach guidance + mission display + three warnings + two toasts
   busy: {

@@ -354,7 +354,30 @@ describe('obstacles', () => {
     expect(total['itb-roof']).toBeGreaterThan(1000);
     expect(total.tower).toBeGreaterThan(200);
     expect(miss).toEqual({});
+    // everything else that stands higher than a taxiing wing (jet bridges, mast heads, rooftop plant…)
+    let high = 0;
+    let missHigh = 0;
+    for (let i = 0; i < P.length / 3; i++) {
+      if (P[3 * i + 1] < f.elevation + 2.5) continue;
+      high++;
+      if (!obs.SFO.test(P[3 * i], P[3 * i + 1], P[3 * i + 2], 0.3)) missHigh++;
+    }
+    expect(high).toBeGreaterThan(20000);
+    expect(missHigh).toBe(0);
     g.dispose();
+  });
+
+  it('keeps jet-bridge volumes on the bridge (no phantom slab over the stand)', () => {
+    const e = fields.SFO.elevation;
+    const s = fields.SFO.stands.find((q) => q.parked === 'narrow');
+    // between the parked aircraft's nose and the facade (the normal points away from the terminal)
+    const ahead = { x: s.nose.x - s.normal.x * 4, z: s.nose.z - s.normal.z * 4 };
+    expect(obs.SFO.test(ahead.x, e + 3, ahead.z, 0.5)).toBeNull();
+    // the bridge tunnel midpoint is solid, 2 m above its roof is not
+    const br = s.bridge;
+    const mid = { x: (br.ax + br.bx) / 2, z: (br.az + br.bz) / 2 };
+    expect(obs.SFO.test(mid.x, e + (5 + br.floor) / 2 + 1.45, mid.z, 0.3)?.name).toBe('jet-bridge');
+    expect(obs.SFO.test(mid.x, e + (5 + br.floor) / 2 + 2 * 1.45 + 2, mid.z, 0.3)).toBeNull();
   });
 
   it('fills the International Terminal up to its roof without a solid slab above it', () => {
@@ -484,6 +507,40 @@ describe('grass verges', () => {
     }
     expect(outside).toBe(0);
     expect(v.height).toBeCloseTo(zone.height, 6);
+  });
+});
+
+describe('ctx.airports routing data (documented shapes)', () => {
+  it('taxiPaths: { ref, kind, pts } with a flat [x0, z0, x1, z1, …] polyline on the airfield', () => {
+    for (const id of ['SFO', 'OAK']) {
+      const lines = AIRPORT_DATA[id].taxiLines; // what index.js exposes as ctx.airports.taxiPaths[id]
+      expect(lines.length).toBeGreaterThan(50);
+      const b = AIRPORT_DATA[id].bounds;
+      for (const t of lines) {
+        expect(Object.keys(t).sort()).toEqual(['kind', 'pts', 'ref']);
+        expect(typeof t.ref).toBe('string');
+        expect(['taxiway', 'taxilane']).toContain(t.kind);
+        expect(t.pts.length % 2).toBe(0);
+        expect(t.pts.length).toBeGreaterThanOrEqual(4);
+        for (let i = 0; i < t.pts.length; i += 2) {
+          expect(t.pts[i]).toBeGreaterThan(b.minX - 200);
+          expect(t.pts[i]).toBeLessThan(b.maxX + 200);
+          expect(t.pts[i + 1]).toBeGreaterThan(b.minZ - 200);
+          expect(t.pts[i + 1]).toBeLessThan(b.maxZ + 200);
+        }
+      }
+      expect(lines.some((t) => t.ref === 'M5')).toBe(id === 'SFO');
+    }
+  });
+
+  it('stands: unit heading toward the terminal, nose standOff in front of the facade', () => {
+    for (const s of fields.SFO.stands) {
+      expect(Math.hypot(s.heading.x, s.heading.z)).toBeCloseTo(1, 3);
+      expect(s.heading.x).toBeCloseTo(-s.normal.x, 6);
+      expect(Math.hypot(s.nose.x - s.facade.x, s.nose.z - s.facade.z)).toBeGreaterThan(5);
+      expect([null, 'narrow', 'wide']).toContain(s.parked);
+      for (const k of ['ax', 'az', 'bx', 'bz', 'floor']) expect(Number.isFinite(s.bridge[k])).toBe(true);
+    }
   });
 });
 

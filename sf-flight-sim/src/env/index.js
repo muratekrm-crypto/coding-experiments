@@ -180,6 +180,7 @@ export async function init(ctx) {
     struct.colBottom.set(...p.fog.colBottom);
     struct.colShade.set(...p.fog.colShade);
     struct.reliefGain = p.fog.reliefGain;
+    struct.topSky = p.fog.topSky;
     // fog relief / forward glow follow the KEY light (the moon at night)
     struct.sunDir.set(p.key.dir.x, Math.max(p.key.dir.y, 0.02), p.key.dir.z).normalize();
     struct.sunGlow.set(...p.fog.sunGlow);
@@ -214,13 +215,17 @@ export async function init(ctx) {
     const L = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     // desaturate the sky light (the cloud also sees the bright horizon and the other clouds)
     const skyL = L(sky);
+    // golden hour / sunset: the shaded sides are lit by the (blue) sky — keep more of its hue so
+    // they read blue-grey, not sun-tinted brown
+    const lowSun = smooth(14, 2, p.sunElevation) * smooth(-3, 1, p.sunElevation);
+    const hue = 0.6 + 0.2 * lowSun;
     // the bright horizon adds light too, but only its brightness (its colour would paint every
     // cloud orange at sunset)
-    const hzL = L(p.horizon) * 0.5 * (1 - 0.6 * p.nightFactor);
+    const hzL = L(p.horizon) * 0.5 * (1 - 0.6 * p.nightFactor) * (1 - 0.4 * lowSun);
     const top = new THREE.Vector3(
-      0.6 * sky[0] + 0.4 * skyL + hzL,
-      0.6 * sky[1] + 0.4 * skyL + hzL,
-      0.6 * sky[2] + 0.4 * skyL + hzL,
+      hue * sky[0] + (1 - hue) * skyL + hzL,
+      hue * sky[1] + (1 - hue) * skyL + hzL,
+      hue * sky[2] + (1 - hue) * skyL + hzL,
     ).multiplyScalar(albedo);
     const bottom = new THREE.Vector3(...p.hemi.ground)
       .multiplyScalar(2.0)

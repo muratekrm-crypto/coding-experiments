@@ -252,6 +252,10 @@ export function arrivalHeight(d, { gs = 3, tch = 15, joinDist = 12 * NM, flareH 
  * @param {number} [opt.exitTurn=30]    exit turn angle, deg (30 = high-speed exit, 90 = right-angle taxiway)
  * @param {number} [opt.exitRadius=180] exit turn radius, m
  * @param {number} [opt.exitStraight=160] straight taxi after the exit turn (then the template ends), m
+ * @param {number} [opt.exitTurn2=0]    optional second turn BACK toward the runway heading (deg) onto a
+ *                                      parallel taxiway, after exitStraight
+ * @param {number} [opt.exitRadius2=100] radius of that turn, m
+ * @param {number} [opt.exitStraight2=0] straight taxi along the parallel taxiway, m
  * @param {number} [opt.exitSpeed=14]   speed through the exit turn, m/s
  * @param {(x:number,z:number)=>number} [opt.groundY] pavement / terrain height sampler
  */
@@ -264,6 +268,9 @@ export function buildArrival(rw, perf, opt = {}) {
   const exitTurn = opt.exitTurn ?? 30;
   const exitRadius = opt.exitRadius ?? 180;
   const exitStraight = opt.exitStraight ?? 160;
+  const exitTurn2 = opt.exitTurn2 ?? 0;
+  const exitRadius2 = opt.exitRadius2 ?? 100;
+  const exitStraight2 = opt.exitStraight2 ?? 0;
   const vExit = opt.exitSpeed ?? 14;
   const radius = (perf.vEntry * perf.vEntry) / (G * Math.tan(22 * D2R));
   const lt = runwayPoint(rw, rw.displaced);
@@ -278,7 +285,9 @@ export function buildArrival(rw, perf, opt = {}) {
   const roll = new LatPath(lt.x, lt.z, rw.hdg, 8)
     .straight(exitAt)
     .turn(exitSide * exitTurn, exitRadius)
-    .straight(exitStraight);
+    .straight(exitStraight)
+    .turn(-exitSide * exitTurn2, exitRadius2)
+    .straight(exitStraight2);
   path.step = 8;
   path.append(roll);
   const L = path.length;
@@ -469,13 +478,16 @@ export function buildGoAround(arr, perf, branchT, { turnDeg = 40, groundY = null
  * @param {number} [opt.turnDeg=45]   signed turn-out after take-off (+ = right)
  * @param {number} [opt.turnAfter=2500] straight distance past the runway end before the turn, m
  * @param {number} [opt.hold=14]      line-up-and-wait time, s
+ * @param {number} [opt.lineupAt=60]  line-up point, m past the start of the pavement
  */
 export function buildDeparture(rw, perf, opt = {}) {
   const side = opt.side ?? 1;
   const turnDeg = opt.turnDeg ?? 45;
   const turnAfter = opt.turnAfter ?? 2500;
   const hold = opt.hold ?? 14;
-  const lineupAt = 40;
+  // line-up point; the taxi-in leg runs (lineupAt − R) past the pavement start — 15 m: on the
+  // connector taxiway every SFO runway start has (≈ 0–35 m), so the taxi-in stays on pavement
+  const lineupAt = opt.lineupAt ?? 60;
   const R = 45;
   const L0 = 70;
   const HOLD_LINE = 82; // hold-short line: wingtips of a heavy stay clear of the runway strip

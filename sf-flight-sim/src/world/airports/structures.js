@@ -5,7 +5,7 @@
 // windsock poles, PAPI housings and the approach-light piers in the Bay with their light stands.
 // The material shades by a per-vertex `kind` and wall coordinates (u along the wall, v height).
 import * as THREE from 'three';
-import { TERMINAL_STYLE, PIER, padsBefore } from './airfield.js';
+import { TERMINAL_STYLE, PIER, ROOF_PLANT, JET_BRIDGE, MAST_HEAD, padsBefore } from './airfield.js';
 import { APPROACH_LIGHTS, approachLightLayout, rwPoint } from './layout.js';
 import { papiFor } from './papi.js';
 import { orientedRect, itbHallRect, itbRoofShape, towerProfile, ITB_ARM_ROOF } from './shapes.js';
@@ -314,7 +314,7 @@ function terminals(b, field) {
         const z = z0 + hash(z1, tries * 7.7 + x1) * (z1 - z0);
         if (!pointInRing(ring, x, z) || !pointInRing(ring, x + 6, z) || !pointInRing(ring, x - 6, z) || !pointInRing(ring, x, z + 6) || !pointInRing(ring, x, z - 6)) continue;
         const w = 2 + hash(x, z) * 3;
-        b.box(x, e + wall + 1.0, z, 1, 0.3, w, 1.6, 1.0, K.panel);
+        b.box(x, e + wall + ROOF_PLANT / 2, z, 1, 0.3, w, 1.6, ROOF_PLANT / 2, K.panel);
         k++;
       }
     }
@@ -351,10 +351,11 @@ function tower(b, field) {
 
 function jetBridges(b, field) {
   const e = field.elevation;
+  const J = JET_BRIDGE; // shared with the obstacle volumes (airfield.js jetBridgeVolumes)
   for (const s of field.stands) {
     const br = s.bridge;
-    const rot = 2.3;
-    const terminalFloor = 5.0;
+    const rot = J.rotunda;
+    const terminalFloor = J.terminalFloor;
     // rotunda at the facade
     b.prism(br.ax, br.az, 10, rot, e + terminalFloor - 0.6, rot, e + terminalFloor + 3.1, K.bridge);
     b.box(br.ax, e + (terminalFloor - 0.6) / 2, br.az, 1, 0, 0.45, 0.45, (terminalFloor - 0.6) / 2, K.darkMetal);
@@ -370,16 +371,17 @@ function jetBridges(b, field) {
     const endX = br.bx - ux * 1.6;
     const endZ = br.bz - uz * 1.6;
     const tl = Math.hypot(endX - startX, endZ - startZ);
-    const y0 = e + terminalFloor + 1.45;
-    const y1 = e + br.floor + 1.45;
+    const th = J.tunnelHalf;
+    const y0 = e + terminalFloor + th;
+    const y1 = e + br.floor + th;
     const pitch = Math.atan2(y1 - y0, tl);
-    b.box((startX + endX) / 2, (y0 + y1) / 2, (startZ + endZ) / 2, ux, uz, tl / 2 / Math.cos(pitch), 1.45, 1.45, K.bridge, pitch);
+    b.box((startX + endX) / 2, (y0 + y1) / 2, (startZ + endZ) / 2, ux, uz, tl / 2 / Math.cos(pitch), th, th, K.bridge, pitch);
     // cab at the aircraft door
-    b.box(br.bx - ux * 0.4, e + br.floor + 1.5, br.bz - uz * 0.4, ux, uz, 1.7, 1.9, 1.55, K.bridge);
+    b.box(br.bx - ux * J.cabBack, e + br.floor + 1.5, br.bz - uz * J.cabBack, ux, uz, J.cabHalfLen, J.cabHalfWidth, J.cabHalfHeight, K.bridge);
     // drive column + wheel bogie at 70 %
     const cx = startX + (endX - startX) * 0.72;
     const cz = startZ + (endZ - startZ) * 0.72;
-    const cy = y0 + (y1 - y0) * 0.72 - 1.45;
+    const cy = y0 + (y1 - y0) * 0.72 - th;
     b.box(cx, (e + cy) / 2, cz, ux, uz, 0.25, 0.9, (cy - e) / 2, K.darkMetal);
     b.box(cx, e + 0.45, cz, ux, uz, 0.9, 1.6, 0.45, K.darkMetal);
   }
@@ -390,7 +392,7 @@ function masts(b, field) {
   for (const m of field.data.masts ?? []) {
     if (m.kind === 'flood') {
       b.lathe(m.x, m.z, [[0.38, e], [0.3, e + m.h - 0.6], [0.01, e + m.h - 0.5]], 6, K.darkMetal);
-      b.box(m.x, e + m.h - 0.1, m.z, 1, 0.2, 1.3, 1.3, 0.35, K.darkMetal);
+      b.box(m.x, e + m.h - 0.1, m.z, MAST_HEAD.dx, MAST_HEAD.dz, MAST_HEAD.half, MAST_HEAD.half, MAST_HEAD.halfHeight, K.darkMetal);
     } else {
       b.lathe(m.x, m.z, [[0.3, e], [0.12, e + m.h], [0.01, e + m.h + 0.1]], 5, K.white);
     }

@@ -445,6 +445,36 @@ export function buildBuildingGeometry(job) {
 export const POS_SCALE = 8;
 export const FAC_SCALE = 32;
 
+/**
+ * Bounds of packed Int16 positions (packed units, like three's computeBoundingBox/-Sphere on the
+ * packed attribute): [minX, minY, minZ, maxX, maxY, maxZ, cx, cy, cz, radius]. Computed in the
+ * worker so installing a ~100k-vertex tile costs the main thread no extra passes over its vertices.
+ */
+export function packedBounds(position) {
+  const n = position.length / 3;
+  const b = new Float32Array(10);
+  if (!n) return b;
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+  for (let i = 0; i < n * 3; i += 3) {
+    const x = position[i], y = position[i + 1], z = position[i + 2];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    if (z < z0) z0 = z;
+    if (z > z1) z1 = z;
+  }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+  let r2 = 0;
+  for (let i = 0; i < n * 3; i += 3) {
+    const dx = position[i] - cx, dy = position[i + 1] - cy, dz = position[i + 2] - cz;
+    const d = dx * dx + dy * dy + dz * dz;
+    if (d > r2) r2 = d;
+  }
+  b.set([x0, y0, z0, x1, y1, z1, cx, cy, cz, Math.sqrt(r2)]);
+  return b;
+}
+
 /** Tight, packed copies of a geometry result (ready to transfer to the main thread). */
 export function packGeometry(r) {
   if (!r) return r;
@@ -463,6 +493,7 @@ export function packGeometry(r) {
     vertices: r.vertices,
     triangles: r.triangles,
     aviation: r.aviation,
+    bounds: packedBounds(position),
     packed: true,
   };
 }
@@ -486,6 +517,7 @@ export function tileTransferables(res) {
   for (const r of [res.geometry]) {
     if (!r) continue;
     out.push(r.position.buffer, r.normal.buffer, r.uv.buffer, r.color.buffer, r.bld.buffer, r.index.buffer, r.aviation.buffer);
+    if (r.bounds) out.push(r.bounds.buffer);
   }
   return out;
 }

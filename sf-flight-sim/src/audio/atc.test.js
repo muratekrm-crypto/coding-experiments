@@ -114,11 +114,13 @@ describe('player clearances', () => {
   it('frequencies: SFO, Oakland North Field, Oakland South Field (runway 30)', () => {
     const oak30 = runwayById('OAK-30', RUNWAYS);
     const oak28r = runwayById('OAK-28R', RUNWAYS);
-    expect(frequenciesFor(oak30)).toEqual({ tower: 127.2, ground: 121.9 });
-    expect(frequenciesFor(oak28r)).toEqual({ tower: 118.3, ground: 121.75 });
+    // FAA Oakland ATCT notes: RWY 30 → tower 127.2; RWY 28R/L, 33 → 118.3; ground 121.75 South
+    // Field, 121.9 North Field
+    expect(frequenciesFor(oak30)).toEqual({ tower: 127.2, ground: 121.75 });
+    expect(frequenciesFor(oak28r)).toEqual({ tower: 118.3, ground: 121.9 });
     expect(frequenciesFor(runwayById('SFO-28R', RUNWAYS))).toEqual({ tower: 120.5, ground: 121.8 });
     expect(frequenciesFor(null, 'OAK').tower).toBe(118.3);
-    // after landing on Oakland 30: "contact ground one two one point niner"
+    // after landing on Oakland 30: "contact ground one two one point seven five"
     const spawn = getSpawn('oak-30');
     const atc = createAtc({ seed: 3 });
     atc.reset({ aircraftId: 'c172', type: 'piston', spawn: { ...spawn, onGround: false, alt: 300 }, runways: RUNWAYS });
@@ -126,7 +128,7 @@ describe('player clearances', () => {
     const p = playerAt(spawn, { onGround: false, aglFt: 900, altFt: 900 });
     for (let t = 0; t < 5; t += 0.1) said.push(...atc.update(p, [], 0.1));
     for (let t = 0; t < 8; t += 0.1) said.push(...atc.update({ ...p, onGround: true, aglFt: 0, altFt: 10, gsKt: 40, groundType: 'runway' }, [], 0.1));
-    expect(text(said)).toMatch(/contact ground, one two one point niner/);
+    expect(text(said)).toMatch(/contact ground, one two one point seven five/);
   });
   it('take-off → tower hand-off to NorCal Departure → radar contact', () => {
     const { atc, p } = firstExchange('c172', 'piston', 'sfo-28r');

@@ -414,6 +414,20 @@ describe('building normals and roofs', () => {
     expect(far.triangles).toBe(8 + 2);
     expect(near.normal.length).toBe(near.vertices * 3);
   });
+  it('tile bounds come from the worker and match three’s own computation', async () => {
+    const THREE = await import('three');
+    const job = { origin: [500, -300], xz: Float32Array.from([480, -320, 560, -320, 560, -250, 480, -250, 600, -200, 640, -200, 640, -150]), ringStart: Uint32Array.from([0, 4, 7]), height: Float32Array.from([42, 9]), base: Float32Array.from([3, 11]), ids: Uint32Array.from([1, 2]) };
+    const r = buildTile({ ...job, lod: 'near' }).geometry;
+    expect(r.bounds).toBeInstanceOf(Float32Array);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(r.position, 3));
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    expect([...r.bounds.slice(0, 3)]).toEqual(g.boundingBox.min.toArray());
+    expect([...r.bounds.slice(3, 6)]).toEqual(g.boundingBox.max.toArray());
+    expect(r.bounds[9]).toBeCloseTo(g.boundingSphere.radius, 2);
+    expect(r.bounds[7]).toBeCloseTo(g.boundingSphere.center.y, 3);
+  });
 });
 
 describe('sidewalks and airfields', () => {

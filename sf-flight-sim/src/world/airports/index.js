@@ -2,7 +2,7 @@
 // pavement with shader-drawn FAA markings, taxi paint, signs, instanced airfield lights (ALSF-2
 // rabbit, PAPI, beacon…), terminals with the International Terminal's wing roof, the SFO control
 // tower, jet bridges, parked generic airliners, masts, ALS piers, wind-driven windsocks and grass
-// verges toning down the imagery beside the pavement. Built once (verges over the first frames), ≈ 16 draws.
+// verges toning down the imagery beside the pavement (computed in a Web Worker). Built once, ≈ 14 draws.
 import * as THREE from 'three';
 import { RUNWAYS, getRunway, runwayFrame, glidePathHeight, runwayAt, finalApproachPoint, AIRPORT_ELEVATION } from './runways.js';
 import { SPAWNS, getSpawn } from './spawns.js';
@@ -18,7 +18,7 @@ import { createLightsMesh } from './lights.js';
 import { buildStructuresGeometry, createStructureMaterial } from './structures.js';
 import { createAirlinerInstances } from './airliner.js';
 import { createWindsocks } from './windsock.js';
-import { buildVergeField, createVergeMesh } from './verge.js';
+import { vergeInput, computeVergeArrays, createVergeMesh } from './verge.js';
 
 /** Night factor when the env system is missing (sandboxes): from the PDT clock, late September. */
 function fallbackNight(h) {
@@ -53,6 +53,8 @@ export async function init(ctx) {
   }
   const lights = buildAllLights(fields);
   const sfo = byId.SFO;
+  // grass verges: started first, so the worker runs while the main thread builds the meshes below
+  const vergeJob = computeVergeArrays(fields.map(vergeInput));
 
   // --- public handle ------------------------------------------------------------------------
   const papiByKey = new Map(lights.papis.map((p) => [`${p.airport} ${p.runway}`, p]));
@@ -149,19 +151,23 @@ export async function init(ctx) {
     perField.push({ f, pavMat });
   }
   // grass verges: tone down the pale imagery band along every pavement edge (1 draw, multiply
-  // blend). Cosmetic and ~0.1–0.2 s of CPU, so it is built in update(): one airfield per frame.
-  const vergeJob = { fields: [], verge: null, disposed: false };
-  const stepVerge = () => {
-    if (vergeJob.fields.length < fields.length) {
-      vergeJob.fields.push(buildVergeField(fields[vergeJob.fields.length]));
-      return;
-    }
-    vergeJob.verge = createVergeMesh(vergeJob.fields);
-    vergeJob.fields = null;
-    group.add(vergeJob.verge.mesh);
-    stats.drawCalls++;
-    stats.triangles += vergeJob.verge.stats.quads * 2;
-  };
+  // blend). Cosmetic and ~0.1–0.3 s of CPU, so a Web Worker computes them while the other systems
+  // load; they fade in over 0.6 s if they arrive after the first frames. Manual (test) mode waits
+  // for them so captures are deterministic.
+  const verge = { job: vergeJob, mesh: null, shownAt: 0, disposed: false };
+  const vergeReady = verge.job.promise
+    .then((arr) => {
+      if (verge.disposed) return;
+      verge.mesh = createVergeMesh(arr);
+      verge.shownAt = performance.now();
+      verge.mesh.uniforms.uStrength.value = ctx.manual ? 1 : 0;
+      group.add(verge.mesh.mesh);
+      stats.drawCalls++;
+      stats.triangles += verge.mesh.stats.quads * 2;
+    })
+    .catch((err) => {
+      if (!verge.disposed) console.warn('[airports] grass verges unavailable', err);
+    });
   progress('Airports: lights…', 0.75);
   const signs = buildSigns(renderer, fields);
   if (signs) group.add(signs.mesh);
@@ -178,8 +184,9 @@ export async function init(ctx) {
     const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
     stats.triangles += tris * (o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? g.instanceCount : 1);
   });
-  stats.initMs = Math.round(performance.now() - t0);
   stats.modelMs = Math.round(tModel - t0);
+  if (ctx.manual) await vergeReady;
+  stats.initMs = Math.round(performance.now() - t0);
   progress('Airports ready', 1);
 
   const camPos = new THREE.Vector3();
@@ -196,7 +203,10 @@ export async function init(ctx) {
       const cam = c.camera;
       const size = c.renderer.getDrawingBufferSize(_size);
       markMat.userData.uniforms.uPxWorld.value = (2 * Math.tan(((cam.fov ?? 60) * Math.PI) / 360)) / Math.max(size.y, 1);
-      if (!vergeJob.verge && !vergeJob.disposed) stepVerge();
+      if (verge.mesh && verge.mesh.uniforms.uStrength.value < 1) {
+        // real time: the sim may be paused (dt = 0) behind the start menu
+        verge.mesh.uniforms.uStrength.value = Math.min(1, (performance.now() - verge.shownAt) / 600);
+      }
       lightMesh.update(c, n);
       signs?.update(n);
       socks.update(dt, c.settings?.wind ?? wind);
@@ -212,8 +222,9 @@ export async function init(ctx) {
       signs?.dispose();
       socks.dispose();
       for (const d of disposables) d.dispose?.();
-      vergeJob.disposed = true;
-      vergeJob.verge?.dispose();
+      verge.disposed = true;
+      verge.job.cancel();
+      verge.mesh?.dispose();
       if (ctx.airports?.group === group) ctx.airports = null;
     },
   };

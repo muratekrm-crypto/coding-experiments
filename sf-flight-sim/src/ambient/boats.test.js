@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import routesData from './data/routes.json';
-import { ROUTE_DEFS, HULLS } from './boatRoutes.js';
+import { ROUTE_DEFS } from './boatRoutes.js';
 import { createBoatTraffic, Track } from './boatTraffic.js';
 import { loadWaterQuery, hullPoints, minSeparation } from './tools/planRoutes.mjs';
 import { scanConflicts } from './tools/boatConflicts.mjs';
@@ -58,7 +58,7 @@ describe('boat traffic', () => {
         traffic.sample(b, T, o);
         if (o.alpha < 0.02) continue;
         const h = (o.hdg * Math.PI) / 180;
-        const pts = hullPoints(o.x, o.z, Math.sin(h), -Math.cos(h), HULLS[b.kind], 0.9);
+        const pts = hullPoints(o.x, o.z, Math.sin(h), -Math.cos(h), b.hull, 0.9);
         for (const [x, z] of pts) {
           if (!water.isWater(x, z)) throw new Error(`${b.id} hull on land at T=${T.toFixed(0)} (${x.toFixed(0)}, ${z.toFixed(0)})`);
         }

@@ -9,7 +9,7 @@
 //   • conflict guard: every 0.25 s each AI's own trajectory is predicted 20 s ahead against the
 //     player's; anything that would come too close is retired (faded out, no longer solid)
 //   • after a respawn/aircraft change every movement whose next 90 s cross the player's runway
-//     strip or spawn point is retired at once
+//     strip or spawn point is removed at once (the camera has just cut to the spawn)
 // All per-frame work is allocation-free (inputs come through the `clock` / player objects).
 import { KT, FT, NM, latLonToLocal } from '../core/geo.js';
 import { hash3, pick } from './rng.js';
@@ -79,12 +79,26 @@ const DEP_TURNS_01 = [55, 90, -60, 55, 90];
 const DEP28_TURNS = [-50, -95];
 const OFFSET_DEP28 = 78; // a 28 departure lines up this long after the paired arrival crossed the threshold
 const TYPE_INDEX = { airliner: 0, heavy: 1, regional: 2 };
+/**
+ * Taxi-in side of departures (+1 right of the runway heading): along the connector taxiway at the
+ * runway start, from the side AWAY from the parallel runway (never from between the pair).
+ */
+const DEP_SIDE = { 'SFO-01R': 1, 'SFO-01L': -1, 'SFO-28R': 1, 'SFO-28L': -1 };
 const TURN_INDEX = { 55: 0, 90: 1, '-60': 2, '-50': 3, '-95': 4 };
 /** Exit taxiway distance before the first crossing runway's centreline (SFO: taxiway L, 150 m short of 01R). */
 const EXIT_CLEAR = 150;
 /** Collision-guard radius per AI type (m, half span + a little) — the player's radius and a margin are added. */
 export const TRAFFIC_RADIUS = Object.freeze({ heavy: 34, airliner: 20, regional: 16, ga: 7, heli: 7 });
 const GUARD_MARGIN = 25;
+/**
+ * Exit taxiways fitted to the REAL pavement (the airport agent's OAK layout, checked with its
+ * surface sampler — 99 % of the exit on taxiway): turn-off distance from the landing threshold,
+ * high-speed exit angle / radius, straight, then the turn back onto the parallel taxiway (W).
+ * Used for runways without a crossing runway ahead (SFO 28L/28R turn off before 01L/01R instead).
+ */
+const EXIT_TAXIWAYS = Object.freeze({
+  'OAK-30': { exitAt: 1790, exitSide: 1, exitTurn: 50, exitRadius: 300, exitStraight: 110, exitTurn2: 50, exitRadius2: 100, exitStraight2: 150, exitSpeed: 14 },
+});
 const RETIRE_FADE = 2.5; // s
 
 /**
@@ -124,11 +138,14 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     let side = 1;
     const par = R[PARALLEL[key]];
     if (par) side = -(par.x - rw.x) * rw.dz + (par.z - rw.z) * rw.dx > 0 ? -1 : 1;
+    const room = rw.length - rw.displaced - 600; // the exit always leaves the runway well before its end
     if (Number.isFinite(first)) {
       const r = 60;
-      exitInfo[key] = { exitAt: first - EXIT_CLEAR - r, exitSide: side, exitTurn: 90, exitRadius: r, exitStraight: 100, exitSpeed: 9, crossAt: first };
+      exitInfo[key] = { exitAt: first - EXIT_CLEAR - r, exitSide: side, exitTurn: 90, exitRadius: r, exitStraight: 100, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: 9, crossAt: first };
+    } else if (EXIT_TAXIWAYS[key] && EXIT_TAXIWAYS[key].exitAt < room) {
+      exitInfo[key] = { ...EXIT_TAXIWAYS[key], crossAt: Infinity };
     } else {
-      exitInfo[key] = { exitAt: Math.min(1550, rw.length - rw.displaced - 600), exitSide: side, exitTurn: 30, exitRadius: 180, exitStraight: 160, exitSpeed: 14, crossAt: Infinity };
+      exitInfo[key] = { exitAt: Math.min(1550, room), exitSide: side, exitTurn: 30, exitRadius: 180, exitStraight: 160, exitTurn2: 0, exitRadius2: 100, exitStraight2: 0, exitSpeed: 14, crossAt: Infinity };
     }
   }
 
@@ -151,6 +168,9 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
         exitTurn: e.exitTurn,
         exitRadius: e.exitRadius,
         exitStraight: e.exitStraight,
+        exitTurn2: e.exitTurn2,
+        exitRadius2: e.exitRadius2,
+        exitStraight2: e.exitStraight2,
         exitSpeed: e.exitSpeed,
         groundY,
       });
@@ -174,7 +194,7 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     if (t === undefined) {
       const rw = R[rwKey];
       const is01 = rwKey.includes('-01');
-      t = buildDeparture(rw, PERF[type], { side: is01 ? -1 : 1, turnDeg: turn, turnAfter: is01 ? 2600 : 3200, hold: 14, groundY });
+      t = buildDeparture(rw, PERF[type], { side: DEP_SIDE[rwKey] ?? 1, turnDeg: turn, turnAfter: is01 ? 2600 : 3200, hold: 14, groundY });
       depCache[k] = t;
     }
     return t;
@@ -494,15 +514,17 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   }
 
   const probe = { t: 0.5, x: 0.5, y: 0.5, z: 0.5, hdg: 0.5, pitch: 0.5, roll: 0.5, gear: 0.5, flaps: 0.5, speed: 0.5, flags: 0, phase: 0, vs: 0.5, gy: 0.5 };
+  /** holdLimit() result (a float returned from a call that is not inlined would be boxed). */
+  const lim = { t: 0.5 };
 
-  /** Template time at which slot s will stop if it is held (Infinity = never held). */
+  /** Template time at which slot s will stop if it is held (Infinity = never held) → lim.t. */
   function holdLimit(s) {
-    if (s.kind === 'arr') return Infinity;
+    lim.t = Infinity;
+    if (s.kind === 'arr') return;
     const m = s.tpl.marks;
-    if (!(blocked[s.runway] || crossBlocked[s.runway])) return Infinity;
-    if (s.local <= m.holdShort + 1e-6) return m.holdShort;
-    if (s.local < m.roll && !occupied[s.runway]) return m.roll - 0.5;
-    return Infinity;
+    if (!(blocked[s.runway] || crossBlocked[s.runway])) return;
+    if (s.local <= m.holdShort + 1e-6) lim.t = m.holdShort;
+    else if (s.local < m.roll && !occupied[s.runway]) lim.t = m.roll - 0.5;
   }
 
   /**
@@ -512,7 +534,8 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
    */
   function conflicts(s, pl, horizon, step, strip) {
     const tpl = s.tpl;
-    const stop = holdLimit(s);
+    holdLimit(s);
+    const stop = lim.t;
     const rad = TRAFFIC_RADIUS[s.type] + (pl.radius ?? 20) + GUARD_MARGIN;
     const r2 = rad * rad;
     const gs = Math.sqrt(pl.vx * pl.vx + pl.vz * pl.vz);
@@ -579,8 +602,10 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
   }
 
   /**
-   * After a respawn / aircraft change: retires every movement whose next 90 s come near the
-   * player or cross the strip of the runway the player now occupies (call after setPlayer + step).
+   * After a respawn / aircraft change: REMOVES every movement whose next 90 s come near the player
+   * or cross the strip of the runway the player now occupies (call after setPlayer + step). No
+   * fade: the camera has just cut to the new spawn — and a fade would freeze, fully visible on the
+   * player's runway, while the sim sits paused in the menu (the clock does not advance there).
    */
   function purge() {
     const pl = player;
@@ -588,9 +613,12 @@ export function createAirTraffic({ runways, seed = 1, groundY, maxSlots = 24 }) 
     let n = 0;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
-      if (!s.active || s.retiring) continue;
-      if (conflicts(s, pl, 90, 1, true)) {
-        retire(s, 'purged');
+      if (!s.active) continue;
+      if (s.retiring || conflicts(s, pl, 90, 1, true)) {
+        s.active = false;
+        s.solid = false;
+        s.holding = false;
+        stats.purged++;
         n++;
       }
     }

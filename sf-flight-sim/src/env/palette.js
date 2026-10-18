@@ -225,6 +225,9 @@ export function computePalette(h, { altitude = 0 } = {}) {
   const sunGlow = scale3(mix3([lum(sunIrrTop), lum(sunIrrTop), lum(sunIrrTop)], sunIrrTop, 0.5), (0.07 + 0.16 * lowSun) * (1 - night));
   // relief contrast of the billowy top (lower when the sun is low: long soft shadows, no mottling)
   const reliefGain = 2.4 * lerp(1, 0.6, lowSun);
+  // golden hour -> sunset: share of the low sky (sampled per view direction in the shader) that the
+  // top forward-scatters toward a grazing viewer — the fog takes on the luminous horizon colours
+  const topSky = 0.35 * smooth(16, 4, sunEl) * smooth(-3, 0.5, sunEl);
 
   // fog colour for others (mid-depth fog), sky colour (horizon)
   const fogColor = mix3(colBottom, colTop, 0.45);
@@ -249,7 +252,7 @@ export function computePalette(h, { altitude = 0 } = {}) {
     skyIrradiance: add3(daySky, nightSkyE),
     horizon,
     zenith,
-    fog: { colTop, colBottom, colShade, sunGlow, reliefGain },
+    fog: { colTop, colBottom, colShade, sunGlow, reliefGain, topSky },
     /** city light glowing on the underside of fog/clouds at night (rgb irradiance-ish) */
     cityUnderglow,
     fogColor,

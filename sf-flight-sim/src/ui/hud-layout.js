@@ -334,6 +334,63 @@ export function computeHudLayout({ width, height, cockpit = false, touch = false
   return L;
 }
 
+/** Does the box (x, y, w, h) intersect any of the first `n` rects of `rects`? (no allocation) */
+export function boxHits(x, y, w, h, rects, n = rects.length) {
+  for (let i = 0; i < n; i++) {
+    const r = rects[i];
+    if (x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y) return true;
+  }
+  return false;
+}
+
+/** Is a circle (x, y, rad) clear of the first `n` rects? */
+function circleFree(x, y, rad, rects, n) {
+  for (let i = 0; i < n; i++) {
+    const r = rects[i];
+    if (x + rad > r.x && x - rad < r.x + r.w && y + rad > r.y && y - rad < r.y + r.h) return false;
+  }
+  return true;
+}
+
+/**
+ * Moves a point (the off-screen mission arrow, radius `rad`) out of the first `n` rects (HUD panels,
+ * annunciators, mission pill, toasts, touch controls) to the nearest free spot on screen. Candidate
+ * x: the original x or just beside a rect; candidate y in that column: the original y or just above /
+ * below a rect that overlaps the column (pruned by distance). Stays put when it is already clear or
+ * nothing is free. Mutates and returns `p` {x, y}; no allocation.
+ */
+export function nudgeOut(p, rad, rects, n, W, H) {
+  const x0 = p.x;
+  const y0 = p.y;
+  if (circleFree(x0, y0, rad, rects, n)) return p;
+  let best = Infinity;
+  for (let i = -1; i < n; i++) {
+    for (let a = 0; a < 2; a++) {
+      if (i < 0 && a) continue;
+      const x = i < 0 ? x0 : a ? rects[i].x + rects[i].w + rad + 1 : rects[i].x - rad - 1;
+      if (x < rad || x > W - rad) continue;
+      const dx2 = (x - x0) * (x - x0);
+      if (dx2 >= best) continue;
+      for (let j = -1; j < n; j++) {
+        // only rects in this column constrain y here: their edges are the candidates
+        if (j >= 0 && !(x + rad > rects[j].x && x - rad < rects[j].x + rects[j].w)) continue;
+        for (let b = 0; b < 2; b++) {
+          if (j < 0 && b) continue;
+          const y = j < 0 ? y0 : b ? rects[j].y + rects[j].h + rad + 1 : rects[j].y - rad - 1;
+          if (y < rad || y > H - rad) continue;
+          const d = dx2 + (y - y0) * (y - y0);
+          if (d < best && circleFree(x, y, rad, rects, n)) {
+            best = d;
+            p.x = x;
+            p.y = y;
+          }
+        }
+      }
+    }
+  }
+  return p;
+}
+
 /** Fraction of the viewport covered by the HUD instrument panels (PFD + engine + strip). */
 export function hudCoverage(L, width, height) {
   let a = 0;

@@ -118,14 +118,21 @@ const C172 = {
   assist: {
     qMax: 12, // deg/s pitch rate at full stick
     qMaxFlaps: 10, // … with flaps out
-    // landing flare law (assist): armed descending below flareHeight with the gear down; released
-    // stick holds a sink rate inside a band that narrows to flareTd (m/s) at the runway (profile
-    // time constant flareTau s, settle sink ≤ flareSettle m/s); a held stick cannot climb (no
-    // balloon), raise the nose beyond flarePitch (deg) or push the sink past the profile
+    // landing flare law (assist): armed descending below flareHeight (m) over a runway with the
+    // gear down; the released stick holds a sink rate inside a band — at most the flare profile
+    // flareTd + h/flareTau (m/s), at least the settle profile flareFloat + (h − flareFloatH) /
+    // flareCeilTau (≤ flareSettle) — and below flareHoldH holds off until the nose is up at
+    // flareAttitude (deg): main wheels first. A held stick cannot climb above the settle profile
+    // (no balloon), raise the nose beyond flarePitch (deg) or push the sink past the flare profile
     flareHeight: 12,
     flareTau: 3,
     flareTd: 0.3,
+    flareFloat: 0.2, // a C172 floats just above the runway while the speed bleeds …
+    flareFloatH: 0.4,
+    flareCeilTau: 3,
     flareSettle: 1.5,
+    flareAttitude: 5, // … and touches down nose-high on the main wheels
+    flareHoldH: 1.2,
     flarePitch: 11,
     flareGain: 2, // short path lag (≈ 0.7 s): a tighter flight-path loop
     pMax: 50, // deg/s roll rate at full stick
@@ -303,8 +310,14 @@ const B737 = {
     flareHeight: 22,
     flareTau: 2.8,
     flareTd: 0.9,
+    flareFloat: 0.5, // an airliner is flown onto the runway (≈ 100–200 fpm), not floated
+    flareFloatH: 0,
+    flareCeilTau: 4,
     flareSettle: 3,
+    flareAttitude: 3.5,
+    flareHoldH: 2,
     flarePitch: 8, // tail strike ≈ 11.7°
+    flareGain: 1.5,
     pMax: 22,
     tauQ: 0.3,
     tauI: 1.8,
@@ -484,9 +497,15 @@ const FA18 = {
     tauD: 0.1,
     flareHeight: 20,
     flareTau: 2.5,
-    flareTd: 1.0,
+    flareTd: 1.5,
+    flareFloat: 1.0, // carrier jet: flown onto the runway with little flare (≈ 200–400 fpm)
+    flareFloatH: 0,
+    flareCeilTau: 4,
     flareSettle: 3,
+    flareAttitude: 5,
+    flareHoldH: 2,
     flarePitch: 12,
+    flareGain: 1.5,
     tauRollLead: 0.2, // s: bank-hold capture lead (aileron travel + roll-mode lag at 200°/s)
     pMax: 220,
     tauQ: 0.15,

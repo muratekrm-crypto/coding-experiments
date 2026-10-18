@@ -148,7 +148,7 @@ export function createMenu(ui) {
           { class: 'tags' },
           h('span', { class: 'sfui-chip io' }, (a.engineCount ?? 1) > 1 ? t('ac.engines', { n: a.engineCount, kind }) : kind.charAt(0).toLocaleUpperCase(ui.lang()) + kind.slice(1)),
           vr ? h('span', { class: 'sfui-chip' }, `Vr ${Math.round(ktToSpeed(vr, units))} ${speedUnit(units)}`) : null,
-          a.wingspan ? h('span', { class: 'sfui-chip', title: t('ac.span') }, `↔ ${Math.round(a.wingspan)} m`) : null,
+          a.wingspan ? h('span', { class: 'sfui-chip span', title: t('ac.span') }, `↔ ${Math.round(a.wingspan)} m`) : null,
         ),
         h('span', { class: 'desc' }, loc(a.description) || ''),
       );
@@ -410,8 +410,9 @@ export function createMenu(ui) {
         ui.layers.overlay.append(el);
       }
       render();
-      // focus the visible FLY button so Enter / Space starts immediately
-      requestAnimationFrame(() => [...(el?.querySelectorAll('.sfui-fly') ?? [])].find((b) => b.offsetParent !== null)?.focus({ preventScroll: true }));
+      // keyboards: focus the visible FLY button so Enter / Space starts immediately (touch devices
+      // don't get the focus ring around it)
+      if (!ui.touch) requestAnimationFrame(() => [...(el?.querySelectorAll('.sfui-fly') ?? [])].find((b) => b.offsetParent !== null)?.focus({ preventScroll: true }));
     },
     close() {
       el?.remove();

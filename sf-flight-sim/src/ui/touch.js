@@ -80,6 +80,7 @@ export function createTouch(ui) {
   const thr = h('div', { class: 'tc sfui-thr', role: 'slider', 'aria-label': t('touch.throttle'), 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill, hdl, pct);
   let thrId = null;
   let thrValue = null; // null = follow the aircraft (keyboard / spawn)
+  let painted = -1; // last painted value in 0.1 % steps: the DOM is only touched when it changes
   function thrMove(e) {
     const r = thr.getBoundingClientRect();
     const v = clamp(1 - (e.clientY - r.top - 12) / (r.height - 24), 0, 1);
@@ -88,6 +89,9 @@ export function createTouch(ui) {
     paintThrottle(thrValue);
   }
   function paintThrottle(v) {
+    const k = Math.round(v * 1000);
+    if (k === painted) return;
+    painted = k;
     const H = 168 - 24;
     hdl.style.top = `${12 + (1 - v) * H}px`;
     fill.style.height = `${Math.max(0, v * (168 - 12))}px`;
@@ -166,6 +170,7 @@ export function createTouch(ui) {
   bMap.addEventListener('click', () => ui.toggleMap());
 
   let gearShown = null;
+  let gearOn = null;
   const root = h('div', { class: 'sfui-touch' }, stick, thr, bFU, bFD, bGear, bCam, bBrake, bPause, bMap);
 
   function place(el, x, y) {
@@ -208,7 +213,11 @@ export function createTouch(ui) {
         bGear.style.display = retract ? '' : 'none';
         ui.relayout?.(true);
       }
-      if (retract) bGear.classList.toggle('on', (s?.gearPosition ?? 1) > 0.5);
+      const down = retract && (s?.gearPosition ?? 1) > 0.5;
+      if (down !== gearOn) {
+        gearOn = down;
+        bGear.classList.toggle('on', down);
+      }
     },
     /** New aircraft / spawn: hand the throttle back to the aircraft state until touched again. */
     reset() {

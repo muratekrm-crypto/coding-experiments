@@ -455,26 +455,27 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   buildAnchorage(base, spec, st.YBI - 16, st.YBI + 6, 79, Math.min(groundSV(st.YBI), 30) - 4, 20, spots, { glow: 0.045 });
   yield;
   // cables (tube polylines) + suspenders
-  base.paint(COL.steel, 0.45, 0.6, 0.35).glow(0.02, 0.022, 0.024);
   for (const v of [-spec.CABLE_V, spec.CABLE_V]) {
-    for (const [a, b] of spec.cableRuns) {
+    for (let r = 0; r < spec.cableRuns.length; r++) {
+      const [a, b] = spec.cableRuns[r];
       const pts = [];
       const n = Math.max(8, Math.round((b - a) / 12));
       for (let i = 0; i <= n; i++) {
         const s = a + ((b - a) * i) / n;
         pts.push([s, spec.cable(s), v]);
       }
+      base.paint(COL.steel, 0.45, 0.6, 0.35).glow(0.02, 0.022, 0.024);
       base.thin(0.37).tube(pts, 0.37, 8);
+      base.thin(0);
+      if (r % 2 === 1) yield;
     }
-    base.thin(0);
-    yield;
   }
   const leds = { pos: [], s: [] };
   const sus = bayWestSuspenders(spec);
   const ledP = [0, 0, 0];
   for (let k = 0; k < sus.length; k++) {
     const s = sus[k];
-    if (k % 60 === 59) yield;
+    if (k % 40 === 39) yield;
     const yc = spec.cable(s) - 0.3;
     const yd = spec.upperRoad(s) - 0.4;
     for (const v of [-spec.CABLE_V, spec.CABLE_V]) {
@@ -496,8 +497,8 @@ export function* buildBayWest(kit, spec = bayWestSpec()) {
   yield;
   // double-deck truss W1 → tunnel portal, in chunks
   const a0 = st.W1 + 2, a1 = spec.sEnd - 2;
-  for (let a = a0; a < a1; a += 140) {
-    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 140), spots);
+  for (let a = a0; a < a1; a += 90) {
+    buildTruss(base, farOnly, mid, near, spec, a, Math.min(a1, a + 90), spots);
     yield;
   }
   // steel bents carrying the truss over the island's west slope (YBI anchorage → west portal)
@@ -791,6 +792,7 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
       pts.push([s, spec.cableY(s), sd * spec.cableV(s)]);
     }
     base.thin(0.4).tube(pts, 0.4, 8);
+    yield;
   }
   // loop under the deck at E2
   {
@@ -803,6 +805,7 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
     base.tube(pts, 0.4, 6);
   }
   base.thin(0);
+  yield;
   for (let s = spec.sW2 + 15; s < spec.sE2 - 12; s += 10) {
     if (Math.abs(s) < 10) continue;
     const yc = spec.cableY(s);
@@ -824,11 +827,10 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
     const sasB = path.project(...spec.toXZ(spec.sE2 + 5, 0));
     // YBI transition (concrete) — SAS (steel box, white) — Skyway (concrete box girders)
     buildDeck(base, path, 0, sasA, { halfW: spec.DECK_HALF, depth: 3.2, structure: COL.concrete, lines: BB_LANE.lines });
-    buildDeck(base, path, sasA, sasB, { halfW: spec.DECK_HALF, depth: 5.5, structure: sasStructure, lines: BB_LANE.lines, soffitInset: 4 });
     yield;
+    yield* buildDeckChunked(base, path, sasA, sasB, { halfW: spec.DECK_HALF, depth: 5.5, structure: sasStructure, lines: BB_LANE.lines, soffitInset: 4 }, 300);
     // skyway girder: deeper over piers
-    buildDeck(base, path, sasB, path.length, { halfW: spec.DECK_HALF, depth: 5.5, structure: COL.concrete, lines: BB_LANE.lines, soffitInset: 4, step: 30 });
-    yield;
+    yield* buildDeckChunked(base, path, sasB, path.length, { halfW: spec.DECK_HALF, depth: 5.5, structure: COL.concrete, lines: BB_LANE.lines, soffitInset: 4, step: 30 }, 900);
     // piers: YBI transition columns, skyway piers every ~160 m (shorter near the touchdown)
     const sts = [];
     for (let s = 40; s < sasA - 20; s += 55) sts.push(s);
@@ -841,6 +843,7 @@ export function* buildBayEast(kit, spec = bayEastSpec()) {
       s += f.y > 30 ? 160 : f.y > 14 ? 90 : 48;
     }
     buildPiers(base, path, sky, { halfW: spec.DECK_HALF, depth: 5.5, ground: (x, z) => kit.ground(x, z), color: COL.concrete, style: 'wall', colW: 5 });
+    yield;
     const lights = new LightSet();
     deckLamps(near, lights, path, 0, path.length, { halfW: spec.DECK_HALF, spacing: 52, origin, color: LIGHT_COLORS.white, height: 11 });
     for (let i = 0; i < lights.count; i++) spots.push(['world', lights.pos[i * 3], lights.pos[i * 3 + 1], lights.pos[i * 3 + 2]]);

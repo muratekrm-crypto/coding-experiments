@@ -2,16 +2,29 @@
 // noise, no automation spam) and a Voice base class that sleeps when silent (stops its sources and
 // disconnects, so the audio thread does no work for it) and wakes up on demand.
 
+/** Minimum audio time (s) between two small writes to a slow parameter (≈ 30 writes/s). */
+export const SLOW_PARAM_INTERVAL = 0.033;
+
 /**
  * Smoothly moves an AudioParam towards `value` (first-order, time constant tau seconds).
- * Skips writes that would not change anything audible.
+ * Skips writes that would not change anything audible. Every write is an automation event the
+ * audio thread has to process (and a lock it shares with the main thread), so slow parameters
+ * (tau ≥ 60 ms: gains, filter cutoffs, mix balances) take small changes (< 4 %) at most every
+ * ~33 ms of audio time — their own smoothing makes that inaudible — while fast ones (pitch,
+ * playback rate) and big changes are written every frame.
  */
 export function setSmooth(param, value, ac, tau = 0.05) {
   if (!Number.isFinite(value)) return;
   const last = param.__last;
-  if (last !== undefined && Math.abs(last - value) <= Math.abs(value) * 2e-3 + 1e-6) return;
+  const now = ac.currentTime;
+  if (last !== undefined) {
+    const diff = Math.abs(last - value);
+    if (diff <= Math.abs(value) * 2e-3 + 1e-6) return;
+    if (tau >= 0.06 && diff <= Math.abs(last) * 0.04 + 1e-4 && now - param.__t < SLOW_PARAM_INTERVAL) return;
+  }
   param.__last = value;
-  param.setTargetAtTime(value, ac.currentTime, tau);
+  param.__t = now;
+  param.setTargetAtTime(value, now, tau);
 }
 
 /** Sets an AudioParam immediately (only for nodes that are not yet audible). */
@@ -20,6 +33,7 @@ export function setNow(param, value, ac) {
   param.cancelScheduledValues(ac.currentTime);
   param.setValueAtTime(value, ac.currentTime);
   param.__last = value;
+  param.__t = ac.currentTime;
 }
 
 export function gain(ac, value = 1, ...dest) {

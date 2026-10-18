@@ -163,10 +163,13 @@ function autopilot() {
       const bankCmd = clamp(wrap180(trkCmd - trk) * 2.5, -25, 25);
       c.roll = clamp((bankCmd - st.roll) * 0.06, -1, 1);
       let vsCmd = clamp((gsAlt - st.position.y) * 0.25 - Math.tan(3 * DEG) * st.groundSpeed, -8, 4);
-      if (agl < 12) vsCmd = -0.6 - agl * 0.08;
+      // 'landing': the autopilot flares below 12 m and idles at 8 m; 'flare': it stays on the
+      // stabilised 3° path at approach power until the keyboard takes over at flareAt
+      const own = scenario === 'landing';
+      if (own && agl < 12) vsCmd = -0.6 - agl * 0.08;
       c.pitch = clamp((vsCmd - st.verticalSpeed) * 0.08 - st.angularVelocity.x * 0.3, -1, 1);
       pilot.thr = clamp((pilot.thr || st.throttle) + (vapp - st.ias) * 0.02 * (1 / 60) * 10, 0.05, 1);
-      c.throttle = agl < 8 ? 0 : pilot.thr;
+      c.throttle = own && agl < 8 ? 0 : pilot.thr;
       break;
     }
     case 'cruise':

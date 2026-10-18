@@ -191,8 +191,26 @@ export class OneShots {
     return g;
   }
 
+  /**
+   * Runs a big, rare event (crash, splash) with a larger part budget: the routine cap (`max`) is
+   * there to stop bursts of small events from piling up nodes, not to cut a crash's debris tail.
+   */
+  _important(fn) {
+    const cap = this.max;
+    this.max = cap + 48;
+    try {
+      return fn();
+    } finally {
+      this.max = cap;
+    }
+  }
+
   /** Crash on land: boom (pressure wave + falling sub rumble), secondary impacts, metal debris. */
   crash(out, size = 1, when = this.ac.currentTime) {
+    return this._important(() => this._crash(out, size, when));
+  }
+
+  _crash(out, size, when) {
     const a = clamp(size, 0.3, 1.2);
     const dest = this._stage(out, 5, 6);
     this.burst(dest, 1.0 * a, { freq: 4000, type: 'lowpass', q: 0.5, attack: 0.001, decay: 0.035, when });
@@ -221,6 +239,10 @@ export class OneShots {
 
   /** Ditching/crash into water: impact thump, spray roar sweeping down, then droplets. */
   splash(out, size = 1, when = this.ac.currentTime) {
+    return this._important(() => this._splash(out, size, when));
+  }
+
+  _splash(out, size, when) {
     const a = clamp(size, 0.3, 1.2);
     const dest = this._stage(out, 2.6, 5);
     this.thump(dest, 0.8 * a, { freq: 48, drop: 0.5, decay: 0.3, when });

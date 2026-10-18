@@ -139,7 +139,8 @@ export class Mesher {
     let nx = x * ex[0] + y * ey[0] + z * ez[0];
     let ny = x * ex[1] + y * ey[1] + z * ez[1];
     let nz = x * ex[2] + y * ey[2] + z * ez[2];
-    const l = Math.hypot(nx, ny, nz) || 1;
+    // (Math.sqrt, not Math.hypot: this runs per vertex and hypot is several times slower)
+    const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
     out[0] = nx / l;
     out[1] = ny / l;
     out[2] = nz / l;
@@ -176,7 +177,7 @@ export class Mesher {
     _n[0] = uy * vz - uz * vy;
     _n[1] = uz * vx - ux * vz;
     _n[2] = ux * vy - uy * vx;
-    const l = Math.hypot(_n[0], _n[1], _n[2]);
+    const l = Math.sqrt(_n[0] * _n[0] + _n[1] * _n[1] + _n[2] * _n[2]);
     if (l < 1e-12) return;
     _n[0] /= l;
     _n[1] /= l;
@@ -338,44 +339,68 @@ export class Mesher {
   tube(points, radius, radial = 8) {
     const n = points.length;
     if (n < 2) return;
-    const T = [];
-    for (let i = 0; i < n; i++) {
-      const a = points[Math.max(0, i - 1)], b = points[Math.min(n - 1, i + 1)];
-      const t = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-      const l = Math.hypot(t[0], t[1], t[2]) || 1;
-      T.push([t[0] / l, t[1] / l, t[2] / l]);
+    // rings in flat arrays (no per-vertex allocation: long cables are the most vertex-heavy parts
+    // of the bridges and are built inside the per-frame build budget)
+    const R1 = radial + 1;
+    const RP = new Float64Array(n * R1 * 3);
+    const RN = new Float64Array(n * R1 * 3);
+    const cs = new Float64Array(R1), sn = new Float64Array(R1);
+    for (let k = 0; k <= radial; k++) {
+      const ang = (k / radial) * Math.PI * 2;
+      cs[k] = Math.cos(ang);
+      sn[k] = Math.sin(ang);
     }
-    // initial normal
-    let nrm = Math.abs(T[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
-    const rings = [];
+    let nx = 0, ny = 1, nz = 0;
     for (let i = 0; i < n; i++) {
-      const t = T[i];
-      // remove the tangent component (parallel transport approximation)
-      const d = nrm[0] * t[0] + nrm[1] * t[1] + nrm[2] * t[2];
-      nrm = [nrm[0] - d * t[0], nrm[1] - d * t[1], nrm[2] - d * t[2]];
-      const l = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
-      nrm = [nrm[0] / l, nrm[1] / l, nrm[2] / l];
-      const bin = [t[1] * nrm[2] - t[2] * nrm[1], t[2] * nrm[0] - t[0] * nrm[2], t[0] * nrm[1] - t[1] * nrm[0]];
-      const ring = [];
-      for (let k = 0; k <= radial; k++) {
-        const ang = (k / radial) * Math.PI * 2;
-        const c = Math.cos(ang), s = Math.sin(ang);
-        const nn = [nrm[0] * c + bin[0] * s, nrm[1] * c + bin[1] * s, nrm[2] * c + bin[2] * s];
-        const p = points[i];
-        ring.push([[p[0] + nn[0] * radius, p[1] + nn[1] * radius, p[2] + nn[2] * radius], nn]);
+      const a = points[i > 0 ? i - 1 : 0], b = points[i < n - 1 ? i + 1 : n - 1];
+      let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2];
+      const tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1;
+      tx /= tl;
+      ty /= tl;
+      tz /= tl;
+      // initial normal
+      if (i === 0 && Math.abs(ty) >= 0.9) {
+        nx = 1;
+        ny = 0;
       }
-      rings.push(ring);
+      // remove the tangent component (parallel transport approximation)
+      const d = nx * tx + ny * ty + nz * tz;
+      nx -= d * tx;
+      ny -= d * ty;
+      nz -= d * tz;
+      const nl = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      nx /= nl;
+      ny /= nl;
+      nz /= nl;
+      const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+      const p = points[i];
+      for (let k = 0; k <= radial; k++) {
+        const qx = nx * cs[k] + bx * sn[k], qy = ny * cs[k] + by * sn[k], qz = nz * cs[k] + bz * sn[k];
+        const o = (i * R1 + k) * 3;
+        RN[o] = qx;
+        RN[o + 1] = qy;
+        RN[o + 2] = qz;
+        RP[o] = p[0] + qx * radius;
+        RP[o + 1] = p[1] + qy * radius;
+        RP[o + 2] = p[2] + qz * radius;
+      }
     }
     for (let i = 0; i < n - 1; i++) {
       for (let k = 0; k < radial; k++) {
-        const [a, na] = rings[i][k];
-        const [b, nb] = rings[i][k + 1];
-        const [c, nc] = rings[i + 1][k + 1];
-        const [d, nd] = rings[i + 1][k];
-        this.triN(a, b, c, na, nb, nc);
-        this.triN(a, c, d, na, nc, nd);
+        const a = (i * R1 + k) * 3, b = a + 3, d = a + R1 * 3, c = d + 3;
+        this._vl(RP, RN, a);
+        this._vl(RP, RN, b);
+        this._vl(RP, RN, c);
+        this._vl(RP, RN, a);
+        this._vl(RP, RN, c);
+        this._vl(RP, RN, d);
       }
     }
+  }
+
+  /** Emits a vertex from flat frame-local position / normal arrays at offset o (smooth normal). */
+  _vl(P, N, o) {
+    this._vert(this.tp(P[o], P[o + 1], P[o + 2], _a), this.tn(N[o], N[o + 1], N[o + 2], _n));
   }
 
   /**

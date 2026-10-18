@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { loadTerrainData } from '../../world/terrain/index.js'; // the terrain module's public entry
 import { loadLandcover } from '../../data/landcover.js';
 import { latLonToLocal } from '../../core/geo.js';
-import { ROUTE_DEFS, HULLS, CLEARANCE, TURN_RADIUS, PIER_OBSTACLES } from '../boatRoutes.js';
+import { ROUTE_DEFS, CLEARANCE, TURN_RADIUS, PIER_OBSTACLES, hullOf } from '../boatRoutes.js';
 import { optimizeSlots, scanConflicts } from './boatConflicts.mjs';
 import { BOAT_KINDS } from '../boatTraffic.js';
 
@@ -446,7 +446,7 @@ async function main() {
   const problems = [];
   const docks = [];
   for (const def of ROUTE_DEFS) {
-    const hull = HULLS[def.kind];
+    const hull = hullOf(def);
     const raw = def.points.map((p) => latLonToLocal(p.lat, p.lon));
     if (def.kind === 'anchored') {
       const s = P.snap(raw[0], hull.length / 2 + 120, 3000);

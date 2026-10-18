@@ -510,6 +510,8 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
     io.vy = vel.y;
     io.airTime = sim.airTime;
     io.agl = agl - gearHeight;
+    const gType = gCG.type;
+    io.paved = gType === 'runway' || gType === 'taxiway' || gType === 'apron';
     io.gearDown = sim.gearPos > 0.98;
     io.flapK = sim.flapAngle >= firstFlap ? 1 : sim.flapAngle / firstFlap;
     // tail height above the ground (tail-strike protection); far away when the contacts are idle
@@ -619,7 +621,7 @@ export function createFlightSim({ config, world, bus, settings } = {}) {
         if (av < 10) {
           const w = av < 6 ? 1 : (10 - av) / 4;
           const rKin = (vFwd * Math.tan(gearIn.steerAngle)) / wheelbase; // nose right +
-          mB.y += (yawInertia * (-rKin - B.omega.y) * w) / 0.25;
+          mB.y += (yawInertia * (-rKin - B.omega.y) * w) / 0.15;
         }
       }
     } else {

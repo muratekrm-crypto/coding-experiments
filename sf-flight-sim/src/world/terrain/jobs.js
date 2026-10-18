@@ -4,9 +4,9 @@ import { decodeTerrain, decodeTerrainAsync } from './codec.js';
 import { bakeFlattenZones, buildWaterMasks, conformCoast } from './heightfield.js';
 import { computeShadingMap, buildBoundsPyramids } from './prep.js';
 import { LOD_DEFAULTS } from './cdlod.js';
-import { CANOPY_TILE_M } from './shaders.js';
+import { CANOPY_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS } from './shaders.js';
 
-export { CANOPY_TILE_M, GRASS_TILE_M } from './shaders.js';
+export { CANOPY_TILE_M, GRASS_TILE_M, CANOPY_RELIEF_M, CANOPY_SHADOW_TAPS } from './shaders.js';
 
 /** Node-bounds pyramid cell sizes (m). */
 export const PYRAMID = Object.freeze({ fineCell: 128, coarseCell: 1024 });
@@ -187,14 +187,21 @@ export function jobDetailTexture(size = 256) {
 
 const encSlope = (v) => Math.max(0, Math.min(255, Math.round((0.5 + 0.5 * Math.max(-1, Math.min(1, v))) * 255)));
 
+/** Sun elevations (deg) of jobCanopyTexture().shadowMean. */
+export const CANOPY_SHADOW_ELEVATIONS = Object.freeze([2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 90]);
+
 /**
  * Tileable canopy texture (size×size RGBA8, one tile = CANOPY_TILE_M metres):
- *   R crown height 0..1 · G per-crown tone 0..1 (0.5 in gaps) · B, A = dR/dx, dR/dy per texel
- *   (encoded 0.5 + 0.5 * slope / 0.35) so the shader bumps the normal without extra fetches and
- *   mip levels average to a flat canopy (mean-preserving).
- * A mostly closed canopy: crowns of 4–14 m on a jittered grid plus understorey, with ragged
- * (noise-perturbed) outlines and foliage clumps (~1.5 m) on top, so lit by the sun each crown
- * breaks into bright and shaded clusters — a forest, not a field of identical smooth domes.
+ *   R canopy height 0..1 (× CANOPY_RELIEF_M) · G per-crown tone 0..1 (0.5 in gaps) ·
+ *   B, A = dR/dx, dR/dy per texel (encoded 0.5 + 0.5 * slope / 0.35) so the shader bumps the normal
+ *   without extra fetches and mip levels average to a flat canopy (mean-preserving).
+ * A mostly closed, irregular canopy: crowns of ~5–17 m (a few emergent giants) on a jittered lattice
+ * with clumps and small clearings; every crown is a union of 3–5 offset foliage masses with a ragged
+ * outline and leafy (~1–2 m) surface texture, so it is lumpy, never a smooth disc. The shader lights it
+ * with the sun (normal relief + cast shadows toward the anti-sun side), which gives the directional
+ * crown/shadow texture of real aerial forest instead of an outlined cell network.
+ * `shadowMean[i]`: mean cast-shadow fraction of the pattern at CANOPY_SHADOW_ELEVATIONS[i] (the shader
+ * divides it out, so the canopy keeps the imagery's mean brightness at every sun elevation).
  */
 export function jobCanopyTexture(size = 512) {
   const T = CANOPY_TILE_M;
@@ -202,15 +209,16 @@ export function jobCanopyTexture(size = 512) {
   const N = size * size;
   const H = new Float32Array(N);
   const tone = new Float32Array(N).fill(0.5);
-  const rag = new Float32Array(N); // outline raggedness (~4 m)
-  const leaf = new Float32Array(N); // foliage clumps (~1.5 m)
+  const rag = new Float32Array(N); // outline raggedness (~3 m)
+  const leaf = new Float32Array(N); // foliage clumps (~2.5 m .. 0.6 m)
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      rag[y * size + x] = fbm(x, y, size, 40, 2, 91);
-      leaf[y * size + x] = fbm(x, y, size, 108, 3, 97);
+      const i = y * size + x;
+      rag[i] = fbm(x, y, size, 52, 2, 91);
+      leaf[i] = fbm(x, y, size, 64, 3, 97);
     }
   }
-  const cells = 24; // ~6.7 m cells
+  const cells = 26; // ~6.2 m lattice
   const cell = size / cells;
   const crowns = [];
   for (let cj = 0; cj < cells; cj++) {
@@ -218,38 +226,54 @@ export function jobCanopyTexture(size = 512) {
       const k = cj * cells + ci;
       const cx = (ci + 0.5 + 0.9 * (hash2(k, 1, 7) - 0.5)) * cell;
       const cy = (cj + 0.5 + 0.9 * (hash2(k, 2, 7) - 0.5)) * cell;
-      const clump = fbm(cx, cy, size, 5, 2, 13); // small clearings where low
-      if (hash2(k, 3, 7) > 0.6 + 1.8 * (clump - 0.3)) continue;
-      const s = hash2(k, 4, 7) ** 1.4;
-      crowns.push([cx, cy, (2.2 + 4.8 * s) * tpm, 0.55 + 0.3 * s + 0.15 * hash2(k, 6, 7), hash2(k, 5, 7), k]);
+      const clump = fbm(cx, cy, size, 6, 2, 13); // small clearings where low
+      if (hash2(k, 3, 7) > 0.45 + 2.2 * (clump - 0.25)) continue;
+      const s = hash2(k, 4, 7) ** 1.3;
+      const giant = hash2(k, 8, 7) < 0.05 ? 1.45 : 1;
+      crowns.push({ cx, cy, r: (2.8 + 4.2 * s) * giant * tpm, hc: Math.min(1, (0.55 + 0.3 * s + 0.12 * hash2(k, 6, 7)) * (giant > 1 ? 1.15 : 1)), tn: hash2(k, 5, 7), k });
     }
   }
-  // understorey / small crowns in the gaps
-  for (let k = 0; k < cells * cells * 0.35; k++) {
+  // small trees / tall shrubs filling some gaps
+  for (let k = 0; k < cells * cells * 0.4; k++) {
     const cx = hash2(k, 11, 7) * size;
     const cy = hash2(k, 12, 7) * size;
-    if (fbm(cx, cy, size, 5, 2, 13) < 0.36) continue;
-    crowns.push([cx, cy, (1.5 + 1.5 * hash2(k, 13, 7)) * tpm, 0.35 + 0.2 * hash2(k, 15, 7), hash2(k, 14, 7) * 0.8, 10000 + k]);
+    if (fbm(cx, cy, size, 6, 2, 13) < 0.3) continue;
+    crowns.push({ cx, cy, r: (1.4 + 1.4 * hash2(k, 13, 7)) * tpm, hc: 0.32 + 0.18 * hash2(k, 15, 7), tn: hash2(k, 14, 7) * 0.8, k: 10000 + k });
   }
-  for (const [cx, cy, r, hc, tn] of crowns) {
-    const R = Math.ceil(r * 1.25);
-    for (let dy = -R; dy <= R; dy++) {
-      for (let dx = -R; dx <= R; dx++) {
-        const px = Math.floor(cx) + dx;
-        const py = Math.floor(cy) + dy;
-        const ddx = px + 0.5 - cx;
-        const ddy = py + 0.5 - cy;
-        const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
-        // ragged outline: the noise moves the crown edge in and out by ~±25 %
-        const d2 = ((ddx * ddx + ddy * ddy) / (r * r)) * (0.7 + 0.6 * rag[i]);
-        if (d2 >= 1) continue;
-        const v = hc * (1 - d2) ** 0.8 * (0.78 + 0.44 * leaf[i]);
-        if (v > H[i]) {
-          H[i] = v;
-          tone[i] = tn;
+  for (const { cx, cy, r, hc, tn, k } of crowns) {
+    // 3-5 foliage masses: one near the centre, the others offset -> lumpy, irregular crowns
+    const nb = 3 + Math.floor(hash2(k, 21, 7) * 3);
+    for (let b = 0; b < nb; b++) {
+      const a = hash2(k, 30 + b, 7) * 6.2832;
+      const off = b === 0 ? 0.12 * r : r * 0.42 * Math.sqrt(hash2(k, 40 + b, 7));
+      const bx = cx + Math.cos(a) * off;
+      const by = cy + Math.sin(a) * off;
+      const br = r * (b === 0 ? 0.78 : 0.5 + 0.25 * hash2(k, 50 + b, 7));
+      const bh = hc * (b === 0 ? 1 : 0.84 + 0.14 * hash2(k, 60 + b, 7));
+      const R = Math.ceil(br * 1.3);
+      for (let dy = -R; dy <= R; dy++) {
+        for (let dx = -R; dx <= R; dx++) {
+          const px = Math.floor(bx) + dx;
+          const py = Math.floor(by) + dy;
+          const ddx = px + 0.5 - bx;
+          const ddy = py + 0.5 - by;
+          const i = (((py % size) + size) % size) * size + (((px % size) + size) % size);
+          // ragged outline: the noise moves the edge in and out by ~±30 %
+          const d2 = ((ddx * ddx + ddy * ddy) / (br * br)) * (0.65 + 0.7 * rag[i]);
+          if (d2 >= 1) continue;
+          const v = bh * (1 - d2) ** 0.6 * (0.8 + 0.4 * leaf[i]);
+          if (v > H[i]) {
+            H[i] = v;
+            tone[i] = tn;
+          }
         }
       }
     }
+  }
+  // understorey: low, bumpy ground cover where no crown stands (the outline noise, shifted)
+  for (let i = 0; i < N; i++) {
+    const u = 0.06 + 0.12 * rag[(i + size * 211 + 97) % N];
+    if (u > H[i]) H[i] = u;
   }
   blurWrap(H, size, 1); // anti-alias the crown edges
   const out = new Uint8Array(N * 4);
@@ -269,7 +293,56 @@ export function jobCanopyTexture(size = 512) {
       mean += out[o] / 255;
     }
   }
-  return { data: out, size, meanHeight: mean / N, slopeScale: 0.35 };
+  return { data: out, size, meanHeight: mean / N, slopeScale: 0.35, shadowMean: canopyShadowMean(out, size) };
+}
+
+/**
+ * Mean fraction of the canopy pattern in cast shadow per sun elevation, with exactly the shader's
+ * test (two sun-ward taps, smoothstep(0, 0.8 m) on the height excess), averaged over sun azimuths
+ * and the shader's two layer scales (1 and 0.71 tiles).
+ */
+function canopyShadowMean(data, size) {
+  const m = size - 1; // size is a power of two: wrap with a mask
+  const H = new Float32Array(size * size);
+  for (let i = 0; i < H.length; i++) H[i] = (data[i * 4] / 255) * CANOPY_RELIEF_M;
+  const h = (x, y) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const tx = x - ix;
+    const ty = y - iy;
+    const r0 = (iy & m) * size;
+    const r1 = ((iy + 1) & m) * size;
+    const x0 = ix & m;
+    const x1 = (ix + 1) & m;
+    const a = H[r0 + x0] + (H[r0 + x1] - H[r0 + x0]) * tx;
+    const b = H[r1 + x0] + (H[r1 + x1] - H[r1 + x0]) * tx;
+    return a + (b - a) * ty;
+  };
+  const [s1, s2] = CANOPY_SHADOW_TAPS;
+  const out = new Float32Array(CANOPY_SHADOW_ELEVATIONS.length);
+  CANOPY_SHADOW_ELEVATIONS.forEach((el, e) => {
+    const tanE = Math.tan((el * Math.PI) / 180);
+    let sum = 0;
+    let n = 0;
+    for (const scale of [1, 0.71]) {
+      const tpm = size / (CANOPY_TILE_M * scale);
+      for (let az = 0; az < 6; az++) {
+        const dx = Math.cos((az * Math.PI) / 3 + 0.3) * tpm;
+        const dy = Math.sin((az * Math.PI) / 3 + 0.3) * tpm;
+        for (let y = 1.5; y < size; y += 6) {
+          for (let x = 2.5; x < size; x += 6) {
+            const h0 = h(x, y);
+            const ex = Math.max(h(x + dx * s1, y + dy * s1) - s1 * tanE, h(x + dx * s2, y + dy * s2) - s2 * tanE) - h0;
+            const t = ex <= 0 ? 0 : ex >= 0.8 ? 1 : ex / 0.8;
+            sum += t * t * (3 - 2 * t);
+            n++;
+          }
+        }
+      }
+    }
+    out[e] = sum / n;
+  });
+  return out;
 }
 
 /**

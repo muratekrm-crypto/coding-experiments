@@ -121,6 +121,7 @@ function* buildCityHall(kit) {
     const a = (k / 24) * Math.PI * 2;
     near.lathe([[0.85, g + H + 4], [0.75, g + 44]], 8, lx + Math.cos(a) * 18.3, lz + Math.sin(a) * 18.3);
   }
+  yield;
   // dome shell (lead-grey with gilded ribs)
   const prof = [];
   for (let i = 0; i <= 10; i++) {
@@ -537,7 +538,7 @@ function* buildOracle(kit) {
         if (yTop > 20) quadToward(near, [x0, g + 9, z0], [x1, g + 9, z1], [x1, g + 12.5, z1], [x0, g + 12.5, z0], out);
       }
     }
-    if (k % 16 === 15) yield;
+    if (k % 8 === 7) yield;
   }
   // ---- field: warning track, grass, infield dirt, base paths, mound ---------------------------
   const track = [], grass = [];

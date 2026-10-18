@@ -135,7 +135,7 @@ describe('taxi turns (nosewheel steering within a lateral-acceleration budget)',
 
 describe('pedal release while taxiing (assist): the turn stops within a few degrees', () => {
   for (const id of IDS) {
-    it(`${id}: Q released mid-turn at 3 / 5 / 8 m/s — overshoot ≤ ${id === 'fa18' ? 12 : 9}°`, () => {
+    it(`${id}: Q released mid-turn at 3 / 5 / 8 m/s — overshoot ≤ ${id === 'fa18' ? 10 : 7}°`, () => {
       for (const v of [3, 5, 8]) {
         const h = withInput(id, { world: createMockWorld({ tower: null, runwayWidth: 3000 }) });
         groundStart(h);
@@ -168,7 +168,7 @@ describe('pedal release while taxiing (assist): the turn stops within a few degr
           if (rel !== null && i - tRel > 60 * 5) break;
         }
         expect(st.crashed).toBe(false);
-        expect(Math.abs(turned) - Math.abs(rel), `${id} at ${v} m/s`).toBeLessThan(id === 'fa18' ? 12 : 9);
+        expect(Math.abs(turned) - Math.abs(rel), `${id} at ${v} m/s`).toBeLessThan(id === 'fa18' ? 10 : 7);
       }
     });
   }
@@ -348,10 +348,12 @@ function makeApproach(h) {
 /**
  * Stabilised approach from 2.5 km out down to `flareH` (wheels above the runway), then the
  * keyboard: S held `holdS` seconds and released, power to idle (or kept at approach power).
- * `after(h, tSinceFlare)` may script more keys and return { thr } to set the throttle. Returns the
- * touchdown and the flare stats.
+ * `after(h, tSinceFlare)` may script more keys and return { thr } to set the throttle; `post`
+ * keeps rolling that long after the touchdown (idle, brakes) to watch for a skip back into the
+ * air. Returns the touchdown (with `noseFirst`: the nosewheel touched in the first frame) and the
+ * flare stats.
  */
-function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = null, seconds = 150 }) {
+function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = null, post = 0, seconds = 150 }) {
   const h = withInput(id, { world: createMockWorld({ tower: null, runwayLength: 4000 }) });
   const st = h.state;
   const r = h.world.runway;
@@ -361,12 +363,15 @@ function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = 
   h.input.reset(st);
   h.c.flapsDetent = cfg.flapDetents.length - 1;
   const ap = makeApproach(h);
+  const wheels = h.sim.debug.gear.wheels;
   let td = null;
-  h.bus.on('aircraft:touchdown', (e) => (td ??= { ...e, along: alongTrack(h.world, st.position.x, st.position.z) }));
+  h.bus.on('aircraft:touchdown', (e) => (td ??= { ...e, along: alongTrack(h.world, st.position.x, st.position.z), noseFirst: wheels.some((w) => w.steer && w.contact) }));
   let phase = 'approach';
   let tFlare = 0;
+  let tTd = null;
   let thr = st.throttle;
   let maxAgl = 0;
+  let reLift = 0;
   let warned = false;
   const handOff = release ?? flareH;
   let o = null;
@@ -391,23 +396,34 @@ function flareRun(id, { flareH, holdS = 0, idle = true, release = null, after = 
       }
     }
     h.input.update(DT);
-    h.c.throttle = o?.thr ?? (phase === 'flare' && idle && st.altitudeAGL < flareH ? 0 : thr);
+    h.c.throttle = o?.thr ?? (td || (phase === 'flare' && idle && st.altitudeAGL < flareH) ? 0 : thr);
+    if (td && !after) {
+      h.c.brake = 0.5;
+      h.c.speedbrake = 1;
+    }
     h.sim.update(DT, h.c);
-    if (st.crashed || (td && !after)) break;
+    if (td) {
+      tTd ??= t;
+      reLift = Math.max(reLift, st.altitudeAGL);
+    }
+    if (st.crashed || (td && !after && t - tTd >= post)) break;
     if (td && after && st.onGround && st.groundSpeed < 15) break;
   }
-  return { st, td, maxAgl, warned, h };
+  return { st, td, maxAgl, reLift, warned, h };
 }
 
 describe('landing flare law (assist): stabilised 3° approach, keyboard flare matrix', () => {
   const HEIGHTS = { c172: [2, 4, 7, 10], b737: [5, 8, 12, 18], fa18: [5, 8, 12, 18] };
+  // touchdown attitude at idle: main wheels first, nose up (the Cessna holds off to ≈ 1.2–1.3 Vs)
+  const TD_PITCH = { c172: 3, b737: 3.5, fa18: 4 };
   for (const id of IDS) {
-    it(`${id}: S held 0–3 s from every flare height, idle and approach power — no crash, no balloon, touchdown near the aim point`, () => {
-      const limit = AIRCRAFT[id].gear.maxSinkRate;
+    it(`${id}: S held 0–3 s from every flare height, idle and approach power — no crash, no balloon, mains first, touchdown near the aim point`, () => {
+      const cfg = AIRCRAFT[id];
+      const limit = cfg.gear.maxSinkRate;
       for (const idle of [true, false]) {
         for (const flareH of HEIGHTS[id]) {
           for (const holdS of [0, 0.5, 1, 1.5, 2, 3]) {
-            const { st, td, maxAgl, warned } = flareRun(id, { flareH, holdS, idle });
+            const { st, td, maxAgl, reLift, warned } = flareRun(id, { flareH, holdS, idle, post: 2 });
             const label = `${id} ${idle ? 'idle' : 'approach power'}, S ${holdS} s from ${flareH} m`;
             expect(st.crashed, `${label}: ${st.crashReason}`).toBe(false);
             expect(td, label).not.toBeNull();
@@ -418,11 +434,48 @@ describe('landing flare law (assist): stabilised 3° approach, keyboard flare ma
             // touchdown within 600 m past the aim point (300 m past the runway start)
             expect(td.along, label).toBeLessThan(300 + 600);
             expect(warned, label).toBe(false);
+            // stays on the runway (no skip back into the air)
+            expect(reLift, label).toBeLessThan(0.3);
+            if (idle) {
+              // main wheels first, nose up — and short of the tail strike
+              expect(td.noseFirst, label).toBe(false);
+              expect(td.pitch, label).toBeGreaterThan(TD_PITCH[id]);
+              expect(td.pitch, label).toBeLessThan(cfg.tailStrikeDeg - 2);
+            }
           }
         }
       }
     });
   }
+
+  it('the Cessna holds off: a hands-off flare at idle touches down at ≈ 1.15–1.35 Vs, nose up, softly', () => {
+    const cfg = AIRCRAFT.c172;
+    const vso = cfg.stallSpeeds[cfg.flapDetents.length - 1] * KT;
+    for (const flareH of [4, 7, 10]) {
+      const { td } = flareRun('c172', { flareH });
+      const label = `c172 hands-off, idle at ${flareH} m: ${(td.ias / vso).toFixed(2)} Vs, ${td.pitch.toFixed(1)}°, ${(td.verticalSpeed / FPM).toFixed(0)} fpm`;
+      expect(td.ias / vso, label).toBeLessThan(1.35);
+      expect(td.ias / vso, label).toBeGreaterThan(1.1);
+      expect(td.pitch, label).toBeGreaterThan(4);
+      expect(td.verticalSpeed, label).toBeGreaterThan(-0.6);
+    }
+  });
+
+  it('S held 5–10 s from the top of the zone (idle and approach power): no balloon, no hard landing', () => {
+    for (const id of IDS) {
+      const flareH = AIRCRAFT[id].assist.flareHeight;
+      for (const holdS of [5, 10]) {
+        for (const idle of [true, false]) {
+          const { st, td, maxAgl, reLift } = flareRun(id, { flareH, holdS, idle, post: 3 });
+          const label = `${id} S ${holdS} s from ${flareH} m, ${idle ? 'idle' : 'approach power'}`;
+          expect(st.crashed, `${label}: ${st.crashReason}`).toBe(false);
+          expect(maxAgl, label).toBeLessThan(flareH + 0.5);
+          expect(td.verticalSpeed, `${label}: ${(td.verticalSpeed / FPM).toFixed(0)} fpm`).toBeGreaterThan(-0.6 * AIRCRAFT[id].gear.maxSinkRate);
+          expect(reLift, label).toBeLessThan(0.3);
+        }
+      }
+    }
+  });
 
   it('hands-off from 40 m / 20 m (approach power held, or idle at 8 m): an automatic flare, no long float', () => {
     for (const id of IDS) {
@@ -441,11 +494,49 @@ describe('landing flare law (assist): stabilised 3° approach, keyboard flare ma
 
   it('S held through the touchdown at idle: no lift-off into a stall (stays on the runway)', () => {
     for (const id of IDS) {
-      const { st, td } = flareRun(id, { flareH: id === 'c172' ? 6 : 12, holdS: 12, after: () => {} });
+      const { st, td, reLift } = flareRun(id, { flareH: id === 'c172' ? 6 : 12, holdS: 30, after: () => ({ thr: 0 }) });
       expect(st.crashed, `${id}: ${st.crashReason}`).toBe(false);
       expect(td, id).not.toBeNull();
       expect(st.onGround, id).toBe(true);
+      // not even a skip: the touchdown attitude is not exceeded on the wheels
+      expect(reLift, id).toBeLessThan(0.3);
     }
+  });
+
+  it('arms only over a runway: a slow, low descent over the Bay is left alone (no forced settle into the water)', () => {
+    // C172 (fixed gear), 9 m over the water east of the mock airfield, slight descent at partial
+    // power, stick released: the attitude hold keeps the gentle descent; over the runway the same
+    // situation is a landing and the flare law settles it
+    const sinkAfter = (overWater) => {
+      const h = withInput('c172', { world: createMockWorld({ tower: null }) });
+      const st = h.state;
+      const r = h.world.runway;
+      // 9 m above the water (sea level) east of the field, or above the runway (4 m) along it
+      const spawn = overWater
+        ? { x: 7000, z: 40, alt: 9 + h.cfg.gearHeight, heading: 90 }
+        : { x: r.dir.x * 800, z: r.dir.z * 800, alt: r.elevation + 9 + h.cfg.gearHeight, heading: r.heading };
+      h.sim.reset({ ...spawn, onGround: false, speed: 75 * KT, flaps: 1, gearDown: true });
+      h.input.reset(st);
+      const thr = st.throttle;
+      let vs = 0;
+      for (let i = 0; i < 60 * 4.5; i++) {
+        const t = i / 60;
+        // establish ≈ −0.7 m/s with the stick for 2 s, then hands off
+        h.input.setAxisOverride('pitch', t < 2 ? clamp((-0.7 - st.verticalSpeed) * 0.15 - st.angularVelocity.x * 0.4, -1, 1) : null);
+        h.input.update(DT);
+        h.c.throttle = thr;
+        h.sim.update(DT, h.c);
+        if (st.crashed) break;
+        vs = st.verticalSpeed;
+      }
+      return { vs, crashed: st.crashed, reason: st.crashReason, thr };
+    };
+    const water = sinkAfter(true);
+    expect(water.crashed, water.reason).toBe(false);
+    expect(water.vs, `over the water (throttle ${water.thr.toFixed(2)})`).toBeGreaterThan(-1.0);
+    // control: the same descent over the runway is a landing — the settle profile takes over
+    const runway = sinkAfter(false);
+    expect(runway.vs, 'over the runway').toBeLessThan(-1.1);
   });
 
   it('a go-around (full power + S) climbs away; a pushed stick cannot slam it onto the runway', () => {

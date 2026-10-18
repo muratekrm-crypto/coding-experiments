@@ -8,7 +8,7 @@
 //   anchored ships: fixed position, slow swing around the anchor.
 // Tracks come from src/ambient/data/routes.json (src/ambient/tools/planRoutes.mjs).
 import { hash3 } from './rng.js';
-import { HULLS } from './boatRoutes.js';
+import { hullOf } from './boatRoutes.js';
 
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
@@ -305,7 +305,7 @@ export function createBoatTraffic(data, { seed = 1 } = {}) {
         kind,
         model: kind === 'anchored' && /container/i.test(r.name) ? 'ship' : BOAT_KINDS[kind].model,
         name: r.name,
-        hull: HULLS[kind],
+        hull: hullOf(r),
         // shuttles: the scheduled slot + an even spread over the cycle; loops: even spacing (+ jitter)
         offset: route.loop ? (route.track.length * (j + 0.3 * u)) / n : route.slot + (period * j) / n, // loops: metres
         phase: u * 100,

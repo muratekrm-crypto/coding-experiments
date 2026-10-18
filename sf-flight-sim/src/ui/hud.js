@@ -2,8 +2,8 @@
 // altitude tape with ground band, radio altitude, VSI, heading tape, ILS/RNAV deviation), engine &
 // systems panel, and the compact data strip used in the cockpit view on narrow screens.
 // Everything is drawn in "design px" (see hud-layout.js) and scaled for the device pixel ratio.
-import { PFD_W, PFD_H, ENG_W, ENG_H, STRIP_W, STRIP_H, STRIP2_W, STRIP2_H, PILL_W, PILL_H, PILL_GAP } from './hud-layout.js';
-import { toSpeed, toAlt, toVs, ktToSpeed, isMetric, fmtHeading, group, clamp, signedVs } from './format.js';
+import { PFD_W, PFD_H, ENG_W, ENG_H, STRIP_W, STRIP_H, STRIP2_W, STRIP2_H, PILL_W, PILL_H, PILL_GAP, boxHits, nudgeOut } from './hud-layout.js';
+import { toSpeed, toAlt, toVs, ktToSpeed, isMetric, fmtHeading, group, clamp } from './format.js';
 
 const DEG = Math.PI / 180;
 export const HUD_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif';
@@ -32,6 +32,7 @@ function rr(g, x, y, w, h, r) {
 
 // font strings are built once per (size, weight): no string allocation per frame
 const FONT_CACHE = new Map();
+let curFont = '';
 function font(g, size, weight = 600) {
   const k = weight * 1000 + Math.round(size * 10);
   let f = FONT_CACHE.get(k);
@@ -39,11 +40,87 @@ function font(g, size, weight = 600) {
     f = `${weight} ${size}px ${HUD_FONT}`;
     FONT_CACHE.set(k, f);
   }
+  // always assigned (save/restore and canvas resizes reset the context font); setting the same
+  // string again is a no-op for the browser. curFont keys the text-width cache below.
   g.font = f;
+  curFont = f;
 }
+
+/** measureText(s).width for the font set by the last font() call, cached (no TextMetrics per frame). */
+const WIDTHS = new Map();
+function textWidth(g, s) {
+  let m = WIDTHS.get(curFont);
+  if (!m) WIDTHS.set(curFont, (m = new Map()));
+  let w = m.get(s);
+  if (w === undefined) {
+    if (m.size > 600) m.clear();
+    w = g.measureText(s).width;
+    m.set(s, w);
+  }
+  return w;
+}
+
+/**
+ * Number -> display string caches: the values the HUD shows repeat all the time (speeds, altitudes,
+ * headings, percentages), so after warm-up a frame builds no strings at all.
+ */
+class StrCache {
+  constructor(make, max = 3000) {
+    this.map = new Map();
+    this.make = make;
+    this.max = max;
+  }
+  get(k) {
+    let s = this.map.get(k);
+    if (s === undefined) {
+      if (this.map.size >= this.max) this.map.clear();
+      s = this.make(k);
+      this.map.set(k, s);
+    }
+    return s;
+  }
+}
+const S = {
+  int: new StrCache((n) => String(n)),
+  group: new StrCache((n) => group(n)),
+  tenths: new StrCache((k) => (k / 10).toFixed(1)),
+  pct: new StrCache((n) => `${n}%`),
+  pct1: new StrCache((k) => `${(k / 10).toFixed(1)}%`),
+  deg: new StrCache((n) => `${n}°`),
+  times: new StrCache((n) => `${n}×`),
+  hdg: new StrCache((n) => fmtHeading(n)),
+  mach: new StrCache((k) => (k / 100).toFixed(2).replace(/^0/, '')),
+  // signed vertical speeds: imperial in 10 fpm steps (key = fpm / 10), metric in 0.1 m/s (key = m/s × 10)
+  vsFt: new StrCache((k) => (k > 0 ? `+${k * 10}` : k < 0 ? `−${-k * 10}` : '0')),
+  vsM: new StrCache((k) => (k > 0 ? `+${(k / 10).toFixed(1)}` : k < 0 ? `−${(-k / 10).toFixed(1)}` : '0.0')),
+  dmeKm: new StrCache((k) => `${(k / 10).toFixed(1)} km`),
+  dmeNm: new StrCache((k) => `${(k / 10).toFixed(1)} NM`),
+};
+/** Signed vertical speed text without the unit (rounded first: never '+0'), cached. */
+const vsText = (v, metric) => (metric ? S.vsM.get(Math.round(v * 10)) : S.vsFt.get(Math.round(v / 10)));
+
+/** Approach box texts, built once per selection (approach.js keeps the object while the runway stays selected). */
+const AP_TXT = new WeakMap();
+function apText(a) {
+  let t = AP_TXT.get(a);
+  if (!t) {
+    t = {
+      title: `${a.kind} ${a.runway?.id ?? ''}`,
+      ident: a.freq ? `${a.ident}  ${Number(a.freq).toFixed(2)}` : a.kind === 'RNAV' ? `${a.ident}  LPV` : a.ident,
+    };
+    AP_TXT.set(a, t);
+  }
+  return t;
+}
+const approachTitle = (a) => apText(a).title;
+const approachIdent = (a) => apText(a).ident;
 
 // constant tables (iterated every frame — never re-created)
 const CORNERS = [-1, -1, 1, -1, 1, 1, -1, 1];
+// off-screen mission pointer: disc radius, tip distance, tangent angle
+const TIP_R = 10;
+const TIP_D = 22;
+const TIP_A = Math.acos(TIP_R / TIP_D);
 const BANK_TICKS = [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60];
 const DOTS = [-2, -1, 1, 2];
 const VSI_MARKS = { imperial: [500, 1000, 2000], metric: [2.5, 5, 10] };
@@ -52,6 +129,15 @@ const STRIP_LABELS = {
   metric: { ias: 'IAS KM/H', alt: 'ALT M', vs: 'VS M/S' },
 };
 const KT_MS = 0.514444;
+
+/** Is (x, y) more than `inset` px inside one of the first n rects? */
+function deepInside(x, y, inset, rects, n) {
+  for (let i = 0; i < n; i++) {
+    const r = rects[i];
+    if (x > r.x + inset && x < r.x + r.w - inset && y > r.y + inset && y < r.y + r.h - inset) return true;
+  }
+  return false;
+}
 
 function text(g, s, x, y, align = 'left', color = C.white) {
   g.textAlign = align;
@@ -96,6 +182,8 @@ export class HudRenderer {
     // reused strip segments
     this.segs = [];
     this.nSeg = 0;
+    // reused point for the off-screen mission arrow
+    this.pt = { x: 0, y: 0 };
     // gradients are created once in design space (the transform scales them)
     const g = this.g;
     const lin = (y0, y1, c0, c1) => {
@@ -158,11 +246,13 @@ export class HudRenderer {
    * @param {object} d HUD data (see hud-data.js)
    * @param {object} L layout from computeHudLayout
    * @param {null|object} marker mission target marker (see drawMarker)
+   * @param {null|Array<{x,y,w,h}>} occ screen boxes the marker keeps clear of (HUD panels, pills, …)
+   * @param {number} [nOcc] how many entries of `occ` are in use
    */
-  draw(d, L, marker = null) {
+  draw(d, L, marker = null, occ = null, nOcc = 0) {
     this.clear();
     this.g.textBaseline = 'middle';
-    if (marker) this.drawMarker(marker);
+    if (marker) this.drawMarker(marker, occ, occ ? nOcc : 0);
     if (!d) return;
     if (L.pfd) this.drawPfd(d, L.pfd, L.mode);
     if (L.engine) this.drawEngine(d, L.engine);
@@ -172,9 +262,12 @@ export class HudRenderer {
   /**
    * Next-checkpoint marker in screen space (CSS px): corner brackets around an on-screen target,
    * or an arrow on an ellipse around the screen centre pointing towards an off-screen one.
+   * The arrow is moved clear of the HUD boxes in `occ` (it would hide under the PFD, the touch
+   * controls or the mission pill); a distance label that would land under one moves to the other
+   * side of the brackets, or is left out.
    * m: { on, x, y, r (px), angle (rad, screen space, 0 = right, +down), label, color, cx, cy, rx, ry }
    */
-  drawMarker(m) {
+  drawMarker(m, occ = null, nOcc = 0) {
     const g = this.g;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const color = m.color ?? C.accent;
@@ -185,12 +278,25 @@ export class HudRenderer {
     g.lineJoin = 'round';
     font(g, 12, 800);
     g.textBaseline = 'middle';
+    const tw = m.label ? textWidth(g, m.label) : 0;
+    const lw = tw + 14;
+    const LH = 18;
     if (m.on) {
+      // a target well behind the HUD stack (mission pill, annunciators, PFD…) would only show
+      // fragments of its brackets between the boxes: leave it to the 3D ring
+      if (deepInside(m.x, m.y, 10, occ, nOcc)) return;
       const r = Math.max(13, Math.min(m.r, 220));
       const k = Math.min(14, r * 0.45);
-      const lw = m.label ? g.measureText(m.label).width + 24 : 0;
-      const bw = Math.max(2 * r + 12, lw);
-      this.markDirty(m.x - bw / 2, m.y - r - 6, bw, 2 * r + 34);
+      // label under the brackets, above them when a HUD box covers that spot
+      let ly = NaN;
+      if (m.label) {
+        const below = m.y + r + 5;
+        const above = m.y - r - 5 - LH;
+        if (below + LH <= this.h && !boxHits(m.x - lw / 2, below, lw, LH, occ, nOcc)) ly = below;
+        else if (above >= 0 && !boxHits(m.x - lw / 2, above, lw, LH, occ, nOcc)) ly = above;
+      }
+      const bw = Math.max(2 * r + 12, lw + 10);
+      this.markDirty(m.x - bw / 2, m.y - r - LH - 10, bw, 2 * r + 2 * LH + 20);
       g.shadowColor = 'rgba(0,0,0,0.55)';
       g.shadowBlur = 4;
       g.beginPath();
@@ -204,44 +310,64 @@ export class HudRenderer {
         g.lineTo(cx, cy - sy * k);
       }
       g.stroke();
-      if (m.label) {
-        const tw = g.measureText(m.label).width;
-        rr(g, m.x - tw / 2 - 7, m.y + r + 5, tw + 14, 18, 9);
-        g.shadowBlur = 0;
+      g.shadowBlur = 0;
+      if (ly === ly) {
+        rr(g, m.x - lw / 2, ly, lw, LH, 9);
         g.fillStyle = 'rgba(6, 9, 14, 0.72)';
         g.fill();
-        text(g, m.label, m.x, m.y + r + 14.5, 'center', '#fff');
+        text(g, m.label, m.x, ly + LH / 2 + 0.5, 'center', '#fff');
       }
-      g.shadowBlur = 0;
       return;
     }
-    const ax = m.cx + Math.cos(m.angle) * m.rx;
-    const ay = m.cy + Math.sin(m.angle) * m.ry;
+    const cos = Math.cos(m.angle);
+    const sin = Math.sin(m.angle);
+    const p = this.pt;
+    p.x = m.cx + cos * m.rx;
+    p.y = m.cy + sin * m.ry;
+    if (nOcc) nudgeOut(p, TIP_D, occ, nOcc, this.w, this.h);
+    const ax = p.x;
+    const ay = p.y;
     this.markDirty(ax - 48, ay - 48, 96, 96);
-    if (m.label) {
-      const lw = g.measureText(m.label).width + 24;
-      const lx0 = ax - Math.cos(m.angle) * 30;
-      const ly0 = ay - Math.sin(m.angle) * 26;
-      this.markDirty(lx0 - lw / 2, ly0 - 12, lw, 24);
-    }
+    // teardrop pointer (a disc drawn out to a point): reads the same at every angle, unlike a
+    // triangle whose long edge can look like its base
     g.save();
     g.translate(ax, ay);
     g.rotate(m.angle);
     g.shadowColor = 'rgba(0,0,0,0.55)';
-    g.shadowBlur = 5;
+    g.shadowBlur = 6;
     g.beginPath();
-    g.moveTo(16, 0);
-    g.lineTo(-6, -12);
-    g.lineTo(-1, 0);
-    g.lineTo(-6, 12);
+    g.moveTo(TIP_D, 0);
+    g.arc(0, 0, TIP_R, TIP_A, Math.PI * 2 - TIP_A, false);
     g.closePath();
+    g.fill();
+    g.shadowBlur = 0;
+    g.lineWidth = 1.8;
+    g.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    g.stroke();
+    g.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    g.beginPath();
+    g.arc(0, 0, 3.2, 0, Math.PI * 2);
     g.fill();
     g.restore();
     if (m.label) {
-      const lx = ax - Math.cos(m.angle) * 30;
-      const ly = ay - Math.sin(m.angle) * 26;
-      const tw = g.measureText(m.label).width;
-      rr(g, lx - tw / 2 - 7, ly - 9, tw + 14, 18, 9);
+      // the distance sits on the inner side of the arrow (towards the screen centre), else beside
+      // it, behind its tip, above or below — the first spot clear of the HUD boxes and on screen
+      let lx = NaN;
+      let ly = NaN;
+      // distance from the pointer centre to the label centre along the pointer axis
+      const off = Math.abs(cos) * (lw / 2) + Math.abs(sin) * (LH / 2) + TIP_R + 6;
+      for (let k = 0; k < 6; k++) {
+        const cx = k === 0 ? ax - cos * off : k === 1 ? ax + lw / 2 + TIP_R + 8 : k === 2 ? ax - lw / 2 - TIP_R - 8 : k === 3 ? ax + cos * (off + TIP_D - TIP_R) : ax;
+        const cy = k === 0 ? ay - sin * off : k === 1 || k === 2 ? ay : k === 3 ? ay + sin * (off + TIP_D - TIP_R) : k === 4 ? ay - TIP_D - LH / 2 - 4 : ay + TIP_D + LH / 2 + 4;
+        if (cx - lw / 2 < 2 || cx + lw / 2 > this.w - 2 || cy - LH / 2 < 2 || cy + LH / 2 > this.h - 2) continue;
+        if (boxHits(cx - lw / 2, cy - LH / 2, lw, LH, occ, nOcc)) continue;
+        lx = cx;
+        ly = cy;
+        break;
+      }
+      if (lx !== lx) return;
+      this.markDirty(lx - lw / 2 - 4, ly - LH / 2 - 4, lw + 8, LH + 8);
+      rr(g, lx - lw / 2, ly - LH / 2, lw, LH, 9);
       g.fillStyle = 'rgba(6, 9, 14, 0.72)';
       g.fill();
       text(g, m.label, lx, ly + 0.5, 'center', '#fff');
@@ -275,23 +401,23 @@ export class HudRenderer {
     const fy = AY + AH + 17;
     text(g, 'GS', 10, fy, 'left', C.dim);
     font(g, 12.5, 700);
-    text(g, String(Math.round(toSpeed(d.gs, d.units))), 68, fy, 'right', C.white);
+    text(g, S.int.get(Math.round(toSpeed(d.gs, d.units))), 68, fy, 'right', C.white);
     const rx = AX + AW + 6;
     font(g, 9.5, 600);
     text(g, 'G', rx, fy, 'left', C.dim);
     font(g, 12.5, 700);
     const gl = d.gForce ?? 1;
-    text(g, gl.toFixed(1), rx + 11, fy, 'left', gl > 4 || gl < -1 ? C.amber : C.white);
+    text(g, S.tenths.get(Math.round(gl * 10)), rx + 11, fy, 'left', gl > 4 || gl < -1 ? C.amber : C.white);
     if (d.engineKind === 'jet' && d.mach > 0.3) {
       font(g, 9.5, 600);
       text(g, 'M', rx + 46, fy, 'left', C.dim);
       font(g, 12.5, 700);
-      text(g, d.mach.toFixed(2).replace(/^0/, ''), rx + 57, fy, 'left', C.white);
+      text(g, S.mach.get(Math.round(d.mach * 100)), rx + 57, fy, 'left', C.white);
     } else {
       font(g, 9.5, 600);
       text(g, 'AOA', rx + 46, fy, 'left', C.dim);
       font(g, 12.5, 700);
-      text(g, `${Math.round(d.aoa ?? 0)}°`, PFD_W - 8, fy, 'right', C.white);
+      text(g, S.deg.get(Math.round(d.aoa ?? 0)), PFD_W - 8, fy, 'right', C.white);
     }
     // approach annunciator pill (only when guidance is active)
     if (d.approach) this.approachPill(d, r, mode);
@@ -314,18 +440,14 @@ export class HudRenderer {
     g.textBaseline = 'middle';
     const cy = py + ph / 2 + 0.5;
     font(g, 11.5, 800);
-    const title = `${a.kind} ${a.runway?.id ?? ''}`;
-    text(g, title, px + 12, cy, 'left', C.magenta);
+    text(g, approachTitle(a), px + 12, cy, 'left', C.magenta);
     font(g, 11, 600);
-    const mid = a.freq ? `${a.ident}  ${Number(a.freq).toFixed(2)}` : a.kind === 'RNAV' ? `${a.ident}  LPV` : a.ident;
-    text(g, mid, px + pw / 2 + 4, cy, 'center', C.white);
-    font(g, 9.5, 600);
+    text(g, approachIdent(a), px + pw / 2 + 4, cy, 'center', C.white);
     const dme = a.geo.dmeNM;
-    const dist = isMetric(d.units) ? (dme * 1.852).toFixed(1) : dme.toFixed(1);
-    g.textAlign = 'right';
+    const dist = S.tenths.get(Math.round((isMetric(d.units) ? dme * 1.852 : dme) * 10));
     font(g, 11.5, 700);
     text(g, dist, px + pw - 12, cy, 'right', C.white);
-    const dw = g.measureText(dist).width;
+    const dw = textWidth(g, dist);
     font(g, 9.5, 600);
     text(g, isMetric(d.units) ? 'DME km' : 'DME', px + pw - 16 - dw, cy, 'right', C.dim);
   }
@@ -375,7 +497,7 @@ export class HudRenderer {
       g.lineTo(half, ly);
       g.stroke();
       if (major) {
-        const lab = String(Math.abs(Math.round(p)));
+        const lab = S.int.get(Math.abs(Math.round(p)));
         text(g, lab, -half - 4, ly + 0.5, 'right', C.white);
         text(g, lab, half + 4, ly + 0.5, 'left', C.white);
       }
@@ -465,10 +587,10 @@ export class HudRenderer {
     const raFt = d.agl / 0.3048;
     if (!d.onGround && raFt < 2500 && raFt > -10) {
       const ra = isMetric(d.units) ? Math.round(d.agl) : raFt < 100 ? Math.round(raFt) : Math.round(raFt / 10) * 10;
-      const s = `${ra}`;
+      const s = S.int.get(ra);
       font(g, 13, 800);
       g.textBaseline = 'middle';
-      const tw = g.measureText(s).width;
+      const tw = textWidth(g, s);
       const by = cy + 44;
       rr(g, cx - tw / 2 - 14, by - 9, tw + 28, 18, 4);
       g.fillStyle = 'rgba(4,6,9,0.82)';
@@ -606,9 +728,10 @@ export class HudRenderer {
       g.moveTo(ex - (isMaj ? 8 : 5), ty);
       g.lineTo(ex, ty);
       g.stroke();
-      // numerals never collide with the value box or a bug label (NaN comparisons are false)
-      if (isMaj && n >= (metric ? 40 : 20) && Math.abs(ty - cy) > 15 && !(Math.abs(ty - vrL) < 10) && !(Math.abs(ty - refL) < 10)) {
-        text(g, String(n), ex - 11, ty + 0.5, 'right', C.white);
+      // numerals never collide with the value box, a bug label (NaN comparisons are false) or the
+      // unit label in the top corner ('KM/H' is as wide as a 3-digit numeral)
+      if (isMaj && n >= (metric ? 40 : 20) && ty > y + 17 && Math.abs(ty - cy) > 15 && !(Math.abs(ty - vrL) < 10) && !(Math.abs(ty - refL) < 10)) {
+        text(g, S.int.get(n), ex - 11, ty + 0.5, 'right', C.white);
       }
     }
     // bugs outside the value box
@@ -664,7 +787,7 @@ export class HudRenderer {
     g.lineWidth = 1.3;
     g.stroke();
     font(g, 17, 800);
-    text(g, String(Math.max(0, Math.round(v))), x + w - 13, cy + 1, 'right', low || d.overspeed ? C.red : C.white);
+    text(g, S.int.get(Math.max(0, Math.round(v))), x + w - 13, cy + 1, 'right', low || d.overspeed ? C.red : C.white);
     // a bug at (almost) the current speed: a tick on the pointer + its label beside the box
     font(g, 8.5, 800);
     const boxBug = (by, ly, label, color) => {
@@ -728,7 +851,7 @@ export class HudRenderer {
       g.moveTo(x, ty);
       g.lineTo(x + (isMaj ? 8 : 5), ty);
       g.stroke();
-      if (isMaj && Math.abs(ty - cy) > 15) text(g, group(n), x + 11, ty + 0.5, 'left', C.white);
+      if (isMaj && ty > y + 15 && Math.abs(ty - cy) > 15) text(g, S.group.get(n), x + 11, ty + 0.5, 'left', C.white);
     }
     g.restore();
     g.textBaseline = 'middle';
@@ -752,7 +875,7 @@ export class HudRenderer {
     g.stroke();
     const shown = metric ? Math.round(v) : Math.round(v / 10) * 10;
     font(g, shown >= 10000 || shown <= -1000 ? 14 : 16, 800);
-    text(g, group(shown), x + w - 6, cy + 1, 'right', C.white);
+    text(g, S.group.get(shown), x + w - 6, cy + 1, 'right', C.white);
   }
 
   vsi(d, x, y, w, h) {
@@ -805,10 +928,10 @@ export class HudRenderer {
     // numeric readout when meaningful
     const show = metric ? Math.abs(v) >= 2 : Math.abs(v) >= 400;
     if (show) {
-      const s = metric ? Math.abs(v).toFixed(1) : String(Math.round(Math.abs(v) / 50) * 50);
+      const s = metric ? S.tenths.get(Math.round(Math.abs(v) * 10)) : S.int.get(Math.round(Math.abs(v) / 50) * 50);
       font(g, s.length > 3 ? 9.5 : 10.5, 800);
       const ry = v > 0 ? y + 10 : y + h - 10;
-      const tw = g.measureText(s).width;
+      const tw = textWidth(g, s);
       rr(g, x + w / 2 + 1 - tw / 2 - 3, ry - 7, tw + 6, 14, 3);
       g.fillStyle = C.box;
       g.fill();
@@ -840,7 +963,7 @@ export class HudRenderer {
       g.lineTo(tx, y + h - (big ? 7 : 4));
       g.stroke();
       if (big && Math.abs(tx - cx) > 27) {
-        const lab = n === 0 ? 'N' : n === 90 ? 'E' : n === 180 ? 'S' : n === 270 ? 'W' : String(n / 10);
+        const lab = n === 0 ? 'N' : n === 90 ? 'E' : n === 180 ? 'S' : n === 270 ? 'W' : S.int.get(n / 10);
         text(g, lab, tx, y + h - 14, 'center', n % 90 === 0 ? C.white : C.dim);
       }
     }
@@ -868,7 +991,7 @@ export class HudRenderer {
     }
     g.restore();
     // heading box
-    const s = fmtHeading(hdg);
+    const s = S.hdg.get(Math.round(hdg));
     font(g, 13, 800);
     const bw = 40;
     rr(g, cx - bw / 2, y - 1, bw, 17, 4);
@@ -910,7 +1033,7 @@ export class HudRenderer {
       g.fill();
     }
     font(g, 12, 800);
-    text(g, `${Math.round(thr * 100)}%`, R, yy + 0.5, 'right', C.white);
+    text(g, S.pct.get(Math.round(thr * 100)), R, yy + 0.5, 'right', C.white);
     // RPM / N1
     yy = 40;
     font(g, 9, 700);
@@ -918,14 +1041,14 @@ export class HudRenderer {
     text(g, jet ? 'N1' : 'RPM', L, yy, 'left', C.dim);
     font(g, 15, 800);
     const rpm = clamp(d.rpm ?? 0, 0, 1.1);
-    const rpmText = jet ? `${(rpm * 100).toFixed(1)}%` : group(Math.round((rpm * (d.maxRpm ?? 2700)) / 10) * 10);
+    const rpmText = jet ? S.pct1.get(Math.round(rpm * 1000)) : S.group.get(Math.round((rpm * (d.maxRpm ?? 2700)) / 10) * 10);
     text(g, rpmText, L + 30, yy + 1, 'left', C.white);
     if ((d.afterburner ?? 0) > 0.05) {
       font(g, 9.5, 800);
       this.chip(R, yy, 'A/B', C.accent, 'right');
     } else if (d.engineCount > 1) {
       font(g, 9, 700);
-      text(g, `${d.engineCount}×`, R, yy, 'right', C.dim);
+      text(g, S.times.get(d.engineCount), R, yy, 'right', C.dim);
     }
     // flaps + gear
     yy = 64;
@@ -934,7 +1057,7 @@ export class HudRenderer {
     const det = d.flapDetents ?? [];
     const angle = d.flapsAngle ?? det[d.flapsDetent ?? 0] ?? 0;
     font(g, 12.5, 800);
-    text(g, angle > 0.5 ? `${Math.round(angle)}°` : 'UP', L + 40, yy + 0.5, 'left', angle > 0.5 ? C.cyan : C.white);
+    text(g, angle > 0.5 ? S.deg.get(Math.round(angle)) : 'UP', L + 40, yy + 0.5, 'left', angle > 0.5 ? C.cyan : C.white);
     if (d.retractable) {
       font(g, 9, 700);
       text(g, 'GEAR', R - 46, yy, 'right', C.dim);
@@ -959,7 +1082,7 @@ export class HudRenderer {
     } else {
       font(g, 10, 800);
       text(g, 'FIXED', R, yy + 0.5, 'right', C.faint);
-      const fw = g.measureText('FIXED').width;
+      const fw = textWidth(g, 'FIXED');
       font(g, 9, 700);
       text(g, 'GEAR', R - fw - 6, yy, 'right', C.dim);
     }
@@ -992,7 +1115,7 @@ export class HudRenderer {
   /** Small outlined status chip; returns its left x (for right-aligned stacking). */
   chip(x, y, label, color, align = 'left') {
     const g = this.g;
-    const w = g.measureText(label).width + 10;
+    const w = textWidth(g, label) + 10;
     const x0 = align === 'right' ? x - w : x;
     rr(g, x0, y - 7.5, w, 15, 4);
     g.strokeStyle = color;
@@ -1054,21 +1177,23 @@ export class HudRenderer {
     const metric = isMetric(d.units);
     const lab = metric ? STRIP_LABELS.metric : STRIP_LABELS.imperial;
     const k = two ? 1.12 : 1; // wider segments on the two-row strip
+    // the second row shares its width with the approach box: regular segment widths then
+    const k2 = two && d.approach ? 1 : k;
     this.nSeg = 0;
-    this.seg(lab.ias, String(Math.round(toSpeed(d.ias, d.units))), 74 * k, d.overspeed ? C.red : C.white);
-    this.seg(lab.alt, group(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), 86 * k);
-    this.seg(lab.vs, signedVs(d.vs, d.units), 80 * k, C.green);
-    this.seg('HDG', fmtHeading(d.heading), 58 * k);
+    this.seg(lab.ias, S.int.get(Math.round(toSpeed(d.ias, d.units))), 74 * k, d.overspeed ? C.red : C.white);
+    this.seg(lab.alt, S.group.get(metric ? Math.round(toAlt(d.alt, d.units)) : Math.round(toAlt(d.alt, d.units) / 10) * 10), 86 * k);
+    this.seg(lab.vs, vsText(toVs(d.vs, d.units), metric), 80 * k, C.green);
+    this.seg('HDG', S.hdg.get(Math.round(d.heading ?? 0)), 58 * k);
     const row1 = this.nSeg;
     const raFt = d.agl / 0.3048;
-    if (!d.onGround && raFt < 2500) this.seg('RA', String(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), 62 * k, raFt < 200 ? C.amber : C.white);
-    else this.seg('GS', String(Math.round(toSpeed(d.gs, d.units))), 62 * k);
+    if (!d.onGround && raFt < 2500) this.seg('RA', S.int.get(metric ? Math.round(d.agl) : Math.round(raFt / 10) * 10), 62 * k2, raFt < 200 ? C.amber : C.white);
+    else this.seg('GS', S.int.get(Math.round(toSpeed(d.gs, d.units))), 62 * k2);
     const angle = d.flapsAngle ?? 0;
-    this.seg('FLAPS', angle > 0.5 ? `${Math.round(angle)}°` : 'UP', 58 * k, angle > 0.5 ? C.cyan : C.white);
+    this.seg('FLAPS', angle > 0.5 ? S.deg.get(Math.round(angle)) : 'UP', 58 * k2, angle > 0.5 ? C.cyan : C.white);
     if (d.retractable) {
       const gp = d.gearPos ?? 0;
       const gearTxt = gp > 0.99 ? 'DN' : gp > 0.01 ? '···' : 'UP';
-      this.seg('GEAR', gearTxt, 52 * k, gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber);
+      this.seg('GEAR', gearTxt, 52 * k2, gearTxt === 'DN' ? C.green : gearTxt === 'UP' ? C.white : C.amber);
     }
     const apW = d.approach ? 146 : 0;
     let apX;
@@ -1094,9 +1219,9 @@ export class HudRenderer {
     const g = this.g;
     const a = d.approach;
     font(g, 9.8, 800);
-    text(g, `${a.kind} ${a.runway?.id ?? ''}`, x0, top + 12, 'left', C.magenta);
+    text(g, approachTitle(a), x0, top + 12, 'left', C.magenta);
     font(g, 9.5, 700);
-    const dme = metric ? `${(a.geo.dmeNM * 1.852).toFixed(1)} km` : `${a.geo.dmeNM.toFixed(1)} NM`;
+    const dme = metric ? S.dmeKm.get(Math.round(a.geo.dmeNM * 18.52)) : S.dmeNm.get(Math.round(a.geo.dmeNM * 10));
     text(g, dme, x0 + 112, top + 12, 'right', C.white);
     // LOC: horizontal scale, diamond = where the centreline is
     const sx = x0;

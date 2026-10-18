@@ -21,6 +21,14 @@ export const HULLS = Object.freeze({
 });
 
 /**
+ * Hull of a route ({kind, name}): ships at anchor are bulk carriers / tankers (HULLS.anchored),
+ * except a CONTAINER ship at anchor, which is drawn with the full-size container-ship model.
+ */
+export function hullOf(route) {
+  return route.kind === 'anchored' && /container/i.test(route.name ?? '') ? HULLS.ship : HULLS[route.kind];
+}
+
+/**
  * Planner clearances (m from the shore): `min` hard limit in open water, `pref` preferred
  * (soft cost), `dock` hard limit right at the docks (relaxed linearly within `relax` m of an end).
  */

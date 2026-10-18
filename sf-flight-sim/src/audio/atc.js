@@ -16,12 +16,13 @@ import {
 
 export const FACILITIES = Object.freeze({
   SFO: Object.freeze({ id: 'SFO', tower: 'San Francisco Tower', ground: 'San Francisco Ground', towerFreq: 120.5, groundFreq: 121.8, name: 'San Francisco International' }),
-  // North Field (10L/R-28L/R, 15/33) — runway 12/30 (South Field) has its own tower/ground (below)
-  OAK: Object.freeze({ id: 'OAK', tower: 'Oakland Tower', ground: 'Oakland Ground', towerFreq: 118.3, groundFreq: 121.75, name: 'Oakland' }),
+  // North Field (10L/R-28L/R, 15/33): tower 118.3, ground 121.9 — runway 12/30 (South Field) has
+  // its own tower/ground (below). Source: FAA Oakland ATCT pilot notes.
+  OAK: Object.freeze({ id: 'OAK', tower: 'Oakland Tower', ground: 'Oakland Ground', towerFreq: 118.3, groundFreq: 121.9, name: 'Oakland' }),
 });
 
-/** Per-runway frequency overrides: Oakland's South Field (runway 12/30) tower and ground. */
-const RUNWAY_FREQS = Object.freeze({ 'OAK-12': { tower: 127.2, ground: 121.9 }, 'OAK-30': { tower: 127.2, ground: 121.9 } });
+/** Per-runway frequency overrides: Oakland's South Field (runway 12/30) tower 127.2, ground 121.75. */
+const RUNWAY_FREQS = Object.freeze({ 'OAK-12': { tower: 127.2, ground: 121.75 }, 'OAK-30': { tower: 127.2, ground: 121.75 } });
 
 /** {tower, ground} frequencies (MHz) for a runway end (or an airport id when the runway is unknown). */
 export function frequenciesFor(rw, airport = 'SFO') {
@@ -406,6 +407,13 @@ export function createAtc({ seed = 4242 } = {}) {
   }
 
   let gen = 0; // tracking generation: entries not refreshed this frame are dropped (no Set per frame)
+  // per-frame bookkeeping without allocations (no Map-entry arrays, no temporary arrays)
+  const dropStale = (tr, id) => {
+    if (tr.gen !== gen) st.tracks.delete(id);
+  };
+  const forgetOld = (t, id, m) => {
+    if (st.t - t > 600) m.delete(id);
+  };
   function trackTraffic(list, dt) {
     gen++;
     for (const a of list) {
@@ -427,11 +435,10 @@ export function createAtc({ seed = 4242 } = {}) {
         if (a.y > 30) tr.airborneSeen = st.t;
       }
     }
-    for (const [id, tr] of st.tracks) if (tr.gen !== gen) st.tracks.delete(id);
+    st.tracks.forEach(dropStale);
     // ambient traffic keeps spawning new flight numbers: forget old "already mentioned" entries
-    for (const m of [st.trafficSaid, st.chatterSaid]) {
-      if (m.size > 200) for (const [id, t] of m) if (st.t - t > 600) m.delete(id);
-    }
+    if (st.trafficSaid.size > 200) st.trafficSaid.forEach(forgetOld);
+    if (st.chatterSaid.size > 200) st.chatterSaid.forEach(forgetOld);
   }
 
   /** Phase + runway of an AI aircraft: the ambient system's phase when present, else classified. */

@@ -90,7 +90,8 @@ export const CSS = /* css */ `
 .sfui-mhud .timer { font: 800 15px/1 var(--mono); min-width: 58px; text-align: right; }
 .sfui-mhud .dist { font: 700 12px/1 var(--font); color: var(--muted); }
 .sfui-mhud.compact { gap: 10px; padding: 5px 12px 5px 6px; }
-.sfui-mhud.compact .name, .sfui-mhud.compact .dist, .sfui-mhud.compact .sep:first-of-type { display: none; }
+.sfui-mhud.compact .name, .sfui-mhud.compact .name + .sep { display: none; }
+.sfui-mhud.compact .dist { font-size: 11.5px; margin-left: -4px; }
 .sfui-mhud.compact .ic { width: 24px; height: 24px; }
 .sfui.touch .sfui-toast { font-size: 12.5px; padding: 6px 13px; }
 
@@ -451,7 +452,6 @@ export const CSS = /* css */ `
   .sfui-ann { min-width: 104px; font-size: 13px; padding: 5px 12px; }
   .sfui-mhud { gap: 9px; padding: 6px 12px 6px 7px; }
   .sfui-mhud .name { max-width: 34vw; font-size: 12px; }
-  .sfui-mhud .dist { display: none; }
   .sfui-set.wide input[type='range'] { width: 120px; }
   .sfui-map.large .sfui-map-scale { bottom: 54px; }
   .sfui-map-legend { gap: 9px; font-size: 11.5px; }
@@ -494,6 +494,11 @@ export const CSS = /* css */ `
   .sfui-slider { margin-bottom: 4px; }
   .sfui-range-wrap, .sfui input[type='range'] { height: 26px; }
   .sfui-hintcard ol { font-size: 12px; }
+}
+/* short AND narrow desktop windows (960×540): one line of chips per aircraft card */
+@media (max-height: 760px) and (min-width: 861px) and (max-width: 1100px) {
+  .sfui-ac .sfui-chip.span { display: none; }
+  .sfui-ac .nm { font-size: 13.5px; }
 }
 /* very short desktop windows: the first-flight card would be cut (the same hints show in flight) */
 @media (max-height: 520px) and (min-width: 861px) {

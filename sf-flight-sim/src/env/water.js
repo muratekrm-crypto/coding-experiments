@@ -55,8 +55,12 @@ export function createWater(ctx, shared) {
     uMoonDir: { value: new THREE.Vector3(0, 1, 0) },
     uMoonIrr: { value: new THREE.Vector3() },
     uSkyIrr: { value: new THREE.Vector3(0.5, 0.6, 0.8) },
+    // body reflectances (albedo of the water column): the open Pacific a deep navy; the Bay turbid
+    // (suspended sediment scatters several times more light back, peaking in the green), browner over
+    // the mudflats and in the plumes; clear Pacific shallows show a little sandy bottom
     uDeep: { value: new THREE.Vector3(0.0035, 0.0105, 0.024) },
-    uBay: { value: new THREE.Vector3(0.03, 0.044, 0.034) },
+    uBay: { value: new THREE.Vector3(0.05, 0.068, 0.054) },
+    uBayMud: { value: new THREE.Vector3(0.066, 0.07, 0.048) },
     uShallow: { value: new THREE.Vector3(0.028, 0.045, 0.036) },
     uDetail: { value: 1 },
   };
@@ -101,6 +105,7 @@ export function createWater(ctx, shared) {
       uniform vec3 uSkyIrr;
       uniform vec3 uDeep;
       uniform vec3 uBay;
+      uniform vec3 uBayMud;
       uniform vec3 uShallow;
       uniform float uDetail;
       varying vec3 vWorld;
@@ -207,19 +212,22 @@ export function createWater(ctx, shared) {
         float NdV = max(dot(N, V), 0.02);
         vec3 R = reflect(-V, N);
         R.y = abs(R.y);
-        // Fresnel on the micro-facets the pixel averages: a rough (far) sea reflects a little less
-        // at grazing angles than a mirror would
-        float F = 0.02 + 0.98 * pow(1.0 - NdV, 5.0) / (1.0 + 40.0 * hidVar);
-        vec3 sky = skyLUT(R);
-
         // body colour: Pacific deep blue vs. the turbid green-grey Bay (suspended sediment scatters
-        // a lot more light back); the bottom shows only in the clear Pacific shallows
+        // a lot more light back, browner over the mudflats and in slow sediment plumes); the bottom
+        // shows only in the clear Pacific shallows
         vec3 sb = seabed(xz);
         float ocean = sb.y;
         float depth = max(-sb.x, 0.0);
-        vec3 deepCol = mix(uBay, uDeep, ocean);
-        float shallow = exp(-depth / mix(1.2, 8.0, ocean));
+        float mud = clamp(smoothstep(0.4, 0.85, big.a) * 0.55 + exp(-depth / 2.5) * 0.6, 0.0, 1.0);
+        vec3 bayCol = mix(uBay, uBayMud, mud) * (0.88 + 0.24 * big.g);
+        vec3 deepCol = mix(bayCol, uDeep, ocean);
+        float shallow = exp(-depth / 8.0) * ocean;
         vec3 albedo = mix(deepCol, uShallow, shallow * 0.75);
+
+        // Fresnel on the micro-facets the pixel averages: a rough (far) sea reflects a little less
+        // at grazing angles than a mirror would; the short, steep chop of the Bay a little less again
+        float F = (0.02 + 0.98 * pow(1.0 - NdV, 5.0) / (1.0 + 40.0 * hidVar)) * mix(0.85, 1.0, ocean);
+        vec3 sky = skyLUT(R);
         vec3 E = uSunIrr * max(uSunDir.y, 0.0) + uSkyIrr + uMoonIrr * max(uMoonDir.y, 0.0);
         vec3 body = albedo * E * (1.0 / 3.14159265);
 

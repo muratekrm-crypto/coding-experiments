@@ -352,8 +352,15 @@ export class BuildingSystem {
     g.setAttribute('aCol', new THREE.BufferAttribute(r.color, 3, true));
     g.setAttribute('aBld', new THREE.BufferAttribute(r.bld, 4, false));
     g.setIndex(new THREE.BufferAttribute(r.index, 1));
-    g.computeBoundingSphere();
-    g.computeBoundingBox();
+    if (r.bounds && r.bounds.length === 10) {
+      // computed by the worker (packed units): no main-thread passes over ~100k vertices
+      const b = r.bounds;
+      g.boundingBox = new THREE.Box3(new THREE.Vector3(b[0], b[1], b[2]), new THREE.Vector3(b[3], b[4], b[5]));
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(b[6], b[7], b[8]), b[9]);
+    } else {
+      g.computeBoundingSphere();
+      g.computeBoundingBox();
+    }
     const x0 = (tile.rect[0] + tile.rect[2]) / 2;
     const z0 = (tile.rect[1] + tile.rect[3]) / 2;
     const mesh = new THREE.Mesh(g, this.material);
