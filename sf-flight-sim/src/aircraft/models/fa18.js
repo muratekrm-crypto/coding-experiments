@@ -10,6 +10,7 @@
 // Draw calls: skinned body (1) + canopy glass (1) + afterburner flames (1, only when lit).
 import * as THREE from 'three';
 import { Atlas } from '../atlas.js';
+import { ADDITIVE_FOG_FRAGMENT } from '../glsl.js';
 import { buildFA18Cockpit } from '../cockpit/fa18.js';
 import { PartBuilder, loftGeometry, loftMapper, stationTable, lathe, strut, ellipsoid, box, roundedBox, wheel, swatchUV, mirrorX, wingGeometry, lerp, superellipsePoint } from '../geom.js';
 import { planform, bodyMaterial, glassMaterial, fitToConfig, toBodyFrame, rot, rot2, offset, show, DEG, V3 } from './common.js';
