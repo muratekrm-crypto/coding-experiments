@@ -36,10 +36,10 @@ each scene uses one kit with parameters, shows a place/date caption, and carries
     },
     {
       "kit": "radio",
-      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "day", "weather": "rain" },
+      "params": { "place": "home", "listeners": "family", "nation": "uk", "time": "day", "weather": "clear" },
       "caption": { "en": "LONDON · 3 SEPTEMBER 1939 · 11:15", "tr": "LONDRA · 3 EYLÜL 1939 · 11.15" },
       "characters": ["chamberlain"],
-      "action": "A family sits motionless around the wireless while rain streaks the window.",
+      "action": "A family sits motionless around the wireless while morning sun falls through the net curtains.",
       "lines": [
         { "speaker": "chamberlain", "type": "quote", "sourceIds": ["g01-004"],
           "en": "…I have to tell you now that no such undertaking has been received,",

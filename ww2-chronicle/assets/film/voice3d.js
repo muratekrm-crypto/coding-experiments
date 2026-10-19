@@ -8696,7 +8696,7 @@
   const ROBE_M = { tunic: '#4a2a2a', trousers: '#2a2a2e', boots: '#2a1a14', skin: '#c49a80', hair: '#6e6a64', coat: true, collarShirt: true, shirt: '#c8c4bc', tie: false };
   const ROBE_W = { tunic: '#3a3a52', trousers: '#3a3a52', boots: '#2a1a14', skin: '#c8a088', hair: '#4a3a2a', dress: true };
   const RADIO = {
-    '1939-09#3': { v: 'parlour', time: 'day', weather: 'rain', tape: true, smart: true, paper: 'roses', paperBg: '#8a7a5e', family: [{ role: 'father', custom: 'sitback' }, { role: 'mother', custom: 'sithands' }, { role: 'boy', custom: 'clasp', slot: 2 }, { role: 'granny', custom: 'clasp' }] },
+    '1939-09#3': { v: 'parlour', time: 'day', weather: 'clear', tape: true, smart: true, paper: 'roses', paperBg: '#8a7a5e', family: [{ role: 'father', custom: 'sitback' }, { role: 'mother', custom: 'sithands' }, { role: 'boy', custom: 'clasp', slot: 2 }, { role: 'granny', custom: 'clasp' }] },
     '1939-10#1': { v: 'parlour', time: 'night', weather: 'rain', paper: 'sprig', paperBg: '#6a6a52', paperFg: '#3a4a34', paperAcc: '#7a5a3a', curtainCol: '#1e2a22', overmantel: 'mirror', family: [{ role: 'father', custom: 'lean' }, { role: 'mother', custom: 'sithands' }, { role: 'daughter', custom: 'fold', slot: 3 }] },
     '1939-12#5': { v: 'parlour', time: 'day', weather: 'snow', xmas: true, piano: true, smart: true, paper: 'stripe', paperBg: '#7a6a52', paperFg: '#5a3a2a', mirror: true, family: [{ role: 'grandad', custom: 'sitback' }, { role: 'granny', custom: 'sithands' }, { role: 'girl', custom: 'sitfloor' }, { role: 'mother', custom: 'clasp' }, { role: 'father', custom: 'pockets' }] },
     '1940-01#2': { v: 'backkitchen', time: 'night', weather: 'snow' },
