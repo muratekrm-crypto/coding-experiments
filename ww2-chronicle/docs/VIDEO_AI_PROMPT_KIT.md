@@ -521,7 +521,7 @@ Doğrulanamayanlar (prompt'ta genel tutuldu):
 
 ### Sitedeki 1939-09 filmi
 
-Sitenin en güncel sürümünde (`claude/eager-fermi-3y1siv` dalı) Chamberlain sahnesi hâlâ yağmurlu: `data/films/1939-09.json` dosyasında `"weather": "rain"` ve "rain streaks the window", `assets/film/voice3d.js` dosyasında da `'1939-09#3'` sahnesinin ayarı `weather: 'rain'`. Kit güneşli sabahı kullanıyor; sitedeki dosyalar ayrıca düzeltilmeli.
+Sitenin en güncel sürümünde (`claude/eager-fermi-3y1siv` dalı) Chamberlain sahnesi yağmurluydu. 19 Ekim 2026'da düzeltildi (commit `6947e5e`): `data/films/1939-09.json` ve `assets/film/voice3d.js` içinde sahnenin havası artık açık; camdaki yağmur ve sahnenin sentezlenen yağmur sesi kalktı. Aynı sahneyi örnek gösteren `docs/FILM_KITS.md` de düzeltildi. Site bir yerde yayımlanıyorsa değişikliğin görünmesi için yeniden yayımlanması gerekir.
 
 ### Kaynaklar
 
