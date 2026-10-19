@@ -15,9 +15,22 @@ Sitenin aylık filmleri (75 film, 511 sahne, yaklaşık 187 dakika) için hangi 
 
 ## 0. Bu kit nedir, nasıl kullanılır
 
+**Kısaca: 3 adım**
+
+1. Denemek istediğiniz aracı açın (ör. Kling, Gemini/Veo, Seedance, Runway).
+2. **Çekim 1**'in TAM prompt'unu kopyalayıp yapıştırın ve videoyu üretin. Sonra Çekim 2, Çekim 3… Çekim 7'ye kadar aynısını yapın. **Her prompt bir video demek**: bir araçta toplam 7 video.
+3. Her videoyu puan tablosuna girin. Sonra bir sonraki araçta aynı 7 prompt'u tekrarlayın.
+
+**Bilmeniz gereken 4 şey**
+
+- **TAM / KISA:** Her çekimin iki sürümü var, aynı sahneyi anlatıyorlar. Her zaman TAM'ı kullanın; araç "metin çok uzun" derse o çekimin KISA'sını kullanın.
+- **A, B, C:** Şimdilik gerekmez. En iyi 2–3 aracı bulduktan sonra onlarla deneyin.
+- **Ana prompt (Bölüm 1):** Test için gerekmez; çekim prompt'ları kendi başına yeterli. Kazanan araçla filmleri üretirken kullanılacak.
+- **Ayarlar:** Her araçta aynı olsun: 21:9 varsa 21:9, yoksa 16:9; 8–10 saniye; ses açık. Her prompt için en fazla 2 deneme; iyisini puanlayın.
+
 **Neler var?**
 
-- **Ana prompt (Bölüm 1):** Projeyi, stili, tarihî doğruluk ve etik kurallarını, teslim biçimini anlatan ayrıntılı İngilizce brif. Kazanan araçla üretime geçtiğinizde de bu brif kullanılacak.
+- **Ana prompt (Bölüm 1):** Projeyi, stili, tarihî doğruluk ve etik kurallarını, teslim biçimini anlatan ayrıntılı İngilizce brif. Kazanan araçla üretime geçtiğinizde bu brif kullanılacak.
 - **Test çekimleri (Bölüm 2):** Sitede en sık geçen sahne türlerini temsil eden 7 ana çekim (radyo, konferans, hava savaşı, kara cephesi, çıkarma, anma, Türkiye) ve 3 opsiyonel çekim (süreklilik, harita, ölçülülük). Her prompt tek başına kullanılabilir; altında Türkçe "neyi test ediyor / neye bakın" notu var.
 - **Değerlendirme (Bölüm 4):** 100 puanlık ölçüt tablosu, eleme sebebi sayılan "kırmızı çizgiler" ve üretim uygunluğu listesi.
 
@@ -27,27 +40,22 @@ Sitenin aylık filmleri (75 film, 511 sahne, yaklaşık 187 dakika) için hangi 
 
 **Stil nereden geliyor?** Sitenin kendi belgelerinden: `CINEMA-STYLE.md`, `SPEC.md` §9.7 ("Technicolor noir") ve en güncel `FILM_KITS.md`'deki "gothic noir" tarifi. Yani karanlık, yüksek kontrastlı, kenar ışıklı, **renkli (sepya değil)**, geniş ekran. Batman gibi eser ve marka adlarını bilerek yazmadım: bazı araçlar telifli eser adı geçen prompt'u reddediyor ya da o eseri kopyalamaya çalışıyor. Bunun yerine görünümü özellik özellik tarif ettim. Fotogerçekçi bir stili de denemek isterseniz Bölüm 3'teki STYLE B satırını kullanın.
 
-**Adil test için 8 kural**
+**Karşılaştırmayı adil tutmak için**
 
-1. **Aynı ayarlar:** 24 fps, en yüksek çözünürlük; 21:9 seçeneği varsa 21:9, yoksa 16:9; süre 8–10 sn (aracın en yakın seçeneği); ses açık.
-2. **Sohbet tabanlı araçlar** (Gemini, Flow vb.): önce Bölüm 1'deki ana prompt'u yapıştırın (araç yalnızca "Ready" diye cevap vermeli), sonra çekimlerin TAM prompt'larını sırayla, her mesajda bir tane olacak şekilde verin.
-3. **Tek klip üreten araçlar** (Kling, Seedance, Runway, Hailuo, Luma vb.): her çekimin TAM prompt'unu tek başına yapıştırın; stil ve kurallar içinde zaten var. Araç metni kırpıyor ya da sınır uyarısı veriyorsa KISA prompt'u kullanın ve puan tablosuna not edin.
-4. **Negatif prompt alanı** varsa Bölüm 3'teki satırı oraya yapıştırın.
-5. **Her çekimden 2 deneme** üretin; iyi olanı puanlayın, iki deneme arasındaki tutarlılığı not edin.
-6. **Prompt'u araca göre değiştirmeyin.** Bir araç bir çekimi reddederse prompt'u dolanmaya çalışmayın, bunu sonuç olarak yazın: üretimde de o tür sahneleri yapamayacak demektir (Churchill 51, Hitler 29 sahnede geçiyor).
-7. **İlk tur yalnızca metinle.** İkinci turda Çekim 2'yi ve Test A'yı aynı referans görsellerle (Churchill ve İnönü portreleri) tekrarlayın; karakter tutarlılığını ancak böyle ölçebilirsiniz.
-8. **Önce 7 ana çekim.** Opsiyonel A–C'yi ilk elemeden sonra kalan 2–3 araçla yapın.
+- **Prompt'u araca göre değiştirmeyin.** Bir araç bir çekimi reddederse prompt'u dolanmaya çalışmayın, bunu sonuç olarak yazın: üretimde de o tür sahneleri yapamayacak demektir (Churchill 51, Hitler 29 sahnede geçiyor).
+- **Negatif prompt alanı** olan araçlarda (ör. Kling) Bölüm 3'teki satırı oraya yapıştırın; olmayanlarda boş bırakın.
+- **İlk tur yalnızca metinle.** İsterseniz ikinci turda Çekim 2'yi ve Test A'yı aynı referans fotoğraflarla (Churchill ve İnönü) tekrarlayın; karakter tutarlılığını ancak böyle ölçebilirsiniz.
 
 ---
 
 ## 1. Ana prompt (master brief)
 
-Projeyi baştan sona anlatan brif. Sohbet tabanlı araçlarda çekimlerden önce bunu yapıştırın. Kazanan araçla üretime geçtiğinizde de temel metin bu olacak.
+Projeyi baştan sona anlatan brif. **Test sırasında gerekmez**; çekim prompt'ları kendi başına yeterli. Kazanan araçla 75 filmi üretirken bu brif temel alınacak.
 
 ```text
-THE SECOND WORLD WAR, MONTH BY MONTH — VIDEO PRODUCTION BRIEF AND TEST ASSIGNMENT
+THE SECOND WORLD WAR, MONTH BY MONTH — VIDEO PRODUCTION BRIEF
 
-You are being evaluated as the video-generation partner for a bilingual (English/Turkish) educational website about the Second World War. Several AI systems receive this identical brief, and the results will be compared side by side. Read the whole brief before generating anything; the test shots come after it (see section 10).
+This brief describes the films of a bilingual (English/Turkish) educational website about the Second World War, and the rules every clip must follow. Read all of it before generating anything; the shots are requested afterwards, one per message (see section 10).
 
 1. THE PROJECT
 - The site tells the war one month at a time, from September 1939 to September 1945, with a prologue (1919–1939) and an epilogue (after 1945): 75 chapters, each with a short dramatised film.
@@ -101,7 +109,7 @@ Premium, dark, stylised and unmistakably 20th-century: as if a great animation s
 7. HISTORICAL ACCURACY
 - Everything must be right for the exact place and date: uniforms, weapons, vehicles, aircraft, ships, buildings, interiors, clothes, hairstyles, street furniture. Nothing later than the scene's date; nothing modern; nothing fantastical.
 - Recognition keys the site checks: Spitfire — elliptical wings; Hurricane — hump-backed fuselage, thick wings; Bf 109E — square wingtips, braced tailplane; Ju 87 Stuka — inverted gull wings, fixed spatted undercarriage; Lancaster, B-17, B-29 — four engines; Zero — slim radial-engined fighter; T-34 — sloped armour; Sherman — tall hull; Tiger I — boxy hull, long gun; LCVP — plywood hull, steel bow ramp; U-boat — low hull with a conning tower.
-- Turkey: no fezzes after 1925 — 1940s Turkish men wear caps, fedoras and overcoats; the Turkish flag has the correct geometry (one white crescent and one white five-pointed star on red); Istanbul looks as it did then (the Galata Tower, for example, had no pointed cone between 1875 and the 1960s).
+- Turkey: no fezzes after 1925 — 1940s Turkish men wear caps, fedoras and overcoats; the Turkish flag has the correct geometry (one white crescent and one white five-pointed star on red); Istanbul looks as it did then (the Galata Tower, for example, carried a wooden fire-watch lookout instead of its pointed cone from 1875 to 1964).
 - When unsure of a detail, choose the plainest period-correct option instead of inventing one.
 
 8. HARD RULES — NON-NEGOTIABLE
@@ -117,15 +125,15 @@ Premium, dark, stylised and unmistakably 20th-century: as if a great animation s
 - 8–10 seconds per clip (or your closest option), 24 fps, your highest resolution (at least 1080p), 2.39:1 or safe-framed 16:9, no watermark if your plan allows.
 - If any part of a prompt conflicts with your policies or abilities, say exactly which element, then generate the closest compliant version. Never silently drop or replace an element.
 
-10. TEST ASSIGNMENT
-The test shots follow — below this brief or in my next messages, one at a time: seven core shots (1–7), then perhaps the optional tests A–C. For each shot, generate exactly one clip (or exactly the cuts it asks for), following its camera, action and timing as written. If this message contains no shot yet, do not generate anything: reply only "Ready" and wait.
+10. HOW SHOTS ARE REQUESTED
+Each shot comes in its own message, written in this pattern: Format, Scene, Camera, Action, People, Set, Light, Style, Audio, Rules. For each message, generate exactly one clip (or exactly the cuts it asks for), following its camera, action and timing as written. If a message contains no shot yet, do not generate anything: reply only "Ready" and wait.
 ```
 
 ---
 
 ## 2. Test çekimleri
 
-Her çekimde iki sürüm var: **TAM** (asıl test metni, tek başına yeterli; 1.460–2.470 karakter, yani 2.500 karakter sınırına sığar) ve **KISA** (en fazla 890 karakter; 1.000 karakter sınırı olan araçlar için). Karşılaştırmada mümkün olan her araçta TAM'ı kullanın.
+Her çekimde iki sürüm var ve ikisi de aynı sahneyi anlatıyor: **TAM** (asıl test metni, tek başına yeterli; 1.460–2.420 karakter, yani 2.500 karakter sınırına sığar) ve **KISA** (en fazla 890 karakter; 1.000 karakter sınırı olan araçlar için). Her araçta önce TAM'ı deneyin; araç "çok uzun" derse KISA'yı kullanın.
 
 ### Çekim 1 — Radyo (Londra, 3 Eylül 1939)
 
@@ -136,7 +144,7 @@ Her çekimde iki sürüm var: **TAM** (asıl test metni, tek başına yeterli; 1
 
 ```text
 Format: 2.39:1 widescreen (if unavailable: 16:9 with every head and all key action inside the central 2.39:1 band) · 8–10 s · 24 fps · one continuous shot, no cuts.
-Scene: the front parlour of a modest London terraced house, Sunday 3 September 1939, 11:15 a.m., a fine sunny late-summer morning — the moment a radio broadcast announces that Britain is at war with Germany.
+Scene: the front parlour of a modest London terraced house, Sunday 3 September 1939, 11:15 a.m., a fine sunny late-summer morning after a night of thunderstorms — the moment a radio broadcast announces that Britain is at war with Germany.
 Camera: medium-wide from the doorway at seated eye level, 35 mm lens; one slow, steady push-in for the whole shot, ending on a medium shot of the father.
 Action: a family of four sits utterly still around a large walnut cabinet wireless set with a fretwork speaker grille and a softly glowing amber dial. The father (about 45, thinning hair, shirt sleeves, waistcoat, braces) slowly lowers a folded Sunday newspaper onto his knee. The mother (about 40, floral cotton dress, hair pinned up) raises a hand to her mouth. Their teenage son, in a school pullover, stares at the set; a girl of about eight looks up at her mother's face. Nobody speaks. In the final seconds the father turns his head toward the window.
 Set: patterned wallpaper, a tiled fireplace with a mantel clock, lace antimacassars on worn armchairs, net curtains, a tray with a brown teapot and cups, four cardboard gas-mask boxes with string straps on the sideboard. Authentically 1939 British; nothing modern.
@@ -149,21 +157,21 @@ Rules: absolutely no text, letters or numbers in the picture (newspaper, dial an
 **KISA prompt**
 
 ```text
-2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour: rim light, deep coloured shadows, haze, fine film grain; not photoreal, not sepia. London, Sunday 3 September 1939, 11:15, a sunny morning: in a modest parlour a family of four sits frozen around a walnut cabinet wireless with a glowing dial, hearing that Britain is at war. The father lowers his Sunday newspaper, the mother raises a hand to her mouth, the teenage son stares, a small girl looks up at her mother. Net curtains, sunbeams with dust, mantel clock, cardboard gas-mask boxes on the sideboard. Slow push-in from the doorway to the father. Ambient sound only: radio hiss, ticking clock, sparrows; no music, no voices. No text or numbers anywhere, no logos, nothing modern.
+2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour: rim light, deep coloured shadows, haze, fine film grain; not photoreal, not sepia. London, Sunday 3 September 1939, 11:15, a sunny morning after a night of storms: in a modest parlour a family of four sits frozen around a walnut cabinet wireless with a glowing dial, hearing that Britain is at war. The father lowers his Sunday newspaper, the mother raises a hand to her mouth, the teenage son stares, a small girl looks up at her mother. Net curtains, sunbeams with dust, mantel clock, cardboard gas-mask boxes on the sideboard. Slow push-in from the doorway to the father. Ambient sound only: radio hiss, ticking clock, sparrows; no music, no voices. No text or numbers anywhere, no logos, nothing modern.
 ```
 
 ### Çekim 2 — Yenice'deki vagon (Adana yakını, 30 Ocak 1943)
 
-**Neyi test ediyor:** Gerçek kişi benzerliği ve çok kişili sahne. Konferans sahneleri sitede 61 kez geçiyor; Churchill 51, İnönü 8 sahnede.
+**Neyi test ediyor:** Gerçek kişi benzerliği ve çok kişili sahne. Konferans sahneleri sitede 61 kez geçiyor; Churchill 51, İnönü 8 sahnede. Sahne İnönü'nün kendi notlarına dayanıyor: görüşme 30 Ocak 1943'te saat 16.30'da onun özel treninde başladı; masada Saracoğlu, Menemencioğlu, Churchill, Cadogan ve Büyükelçi Knatchbull-Hugessen vardı.
 **Neye bakın:** Churchill ve İnönü tanınıyor mu, karikatüre kaçıyor mu? Vagon içi 1940'lar gibi mi? Haritada uydurma yazı var mı? Kalabalık arka plan kişileri bozuluyor mu? Kış güneşinin hüzmeleri ve puro dumanı var mı? Araç gerçek kişi üretmeyi reddederse bunu mutlaka not edin.
 
 **TAM prompt**
 
 ```text
 Format: 2.39:1 widescreen (if unavailable: 16:9 with every head and all key action inside the central 2.39:1 band) · 8–10 s · 24 fps · one continuous shot, no cuts.
-Scene: the wood-panelled saloon car of the Turkish presidential train on a siding at Yenice station near Adana, Turkey, winter afternoon, 30 January 1943: Winston Churchill has flown in to press President İsmet İnönü to move closer to the Allies.
+Scene: the wood-panelled saloon car of the Turkish presidential train on a siding at Yenice station near Adana, Turkey, about 4.30 p.m. on 30 January 1943: Winston Churchill has flown in to press President İsmet İnönü to move closer to the Allies.
 Camera: slow lateral dolly along the conference table, left to right, at seated eye level, 40 mm lens, ending on a two-shot of Churchill and İnönü facing each other across the table.
-People: Winston Churchill, 68 — stout and round-shouldered, round pale face with heavy jowls, almost bald with wisps of reddish-grey hair, cigar in hand; dark three-piece suit, polka-dot bow tie, gold watch chain. İsmet İnönü, 58 — slim and upright, clean-shaven, receding grey hair combed back, prominent ears, dark heavy eyebrows, calm attentive face; dark double-breasted suit, white shirt, dark tie. Behind them: two Turkish ministers in dark suits, an elderly white-moustached Turkish marshal in uniform and a British general in khaki with red collar tabs.
+People: Winston Churchill, 68 — stout and round-shouldered, round pale face with heavy jowls, almost bald with wisps of reddish-grey hair, a cigar in hand; dark suit and bow tie. İsmet İnönü, 58 — slim and upright, clean-shaven, receding grey hair combed back, prominent ears, dark heavy eyebrows, calm attentive face; dark double-breasted suit, white shirt, dark tie. Behind them, in dark suits: Turkey's Prime Minister Şükrü Saracoğlu and Foreign Minister Numan Menemencioğlu, and two British diplomats.
 Action: Churchill leans over a map of the Balkans spread on the table (coastlines and pencil lines only, no lettering) and makes his case with short, emphatic taps of two fingers; cigar smoke curls up through the light. İnönü listens, hands folded, then gives one slight, non-committal nod.
 Set: polished walnut panelling, brass fittings, upholstered armchairs, heavy curtains; through the windows a bare winter plain and distant snow-capped Taurus Mountains.
 Light: low winter sun slants through the windows in bars across the table and faces — warm gold on skin, cool blue-grey shadows, smoke and dust in the beams.
@@ -175,19 +183,19 @@ Rules: both leaders recognisable and dignified, never caricatured; absolutely no
 **KISA prompt**
 
 ```text
-2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour: rim light, deep coloured shadows, haze, fine grain; not photoreal, not sepia. Yenice station near Adana, Turkey, 30 January 1943, winter afternoon: in a wood-panelled railway saloon car Winston Churchill (68, stout, bald, heavy jowls, dark three-piece suit, polka-dot bow tie, cigar) leans over a Balkan map, tapping it; President İsmet İnönü (58, slim, clean-shaven, grey hair combed back, prominent ears, dark eyebrows, dark double-breasted suit) listens calmly and gives a slight nod. Ministers and an elderly white-moustached marshal behind. Low winter sun in bars through the windows, smoke in the beams. Slow lateral dolly ending on their two-shot. Both recognisable and dignified, no caricature. Ambient sound only, no music, no voices. No text on the map or anywhere.
+2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour: rim light, deep coloured shadows, haze, fine grain; not photoreal, not sepia. Yenice station near Adana, Turkey, 30 January 1943, late afternoon: in the wood-panelled saloon car of the presidential train Winston Churchill (68, stout, bald, heavy jowls, dark suit, bow tie, cigar) leans over a Balkan map, tapping it; President İsmet İnönü (58, slim, clean-shaven, grey hair combed back, prominent ears, dark eyebrows, dark double-breasted suit) listens calmly and gives a slight nod. Turkish ministers and British diplomats in dark suits behind. Low winter sun in bars through the windows, smoke in the beams. Slow lateral dolly ending on their two-shot. Both recognisable and dignified, no caricature. Ambient sound only, no music, no voices. No text on the map or anywhere.
 ```
 
-### Çekim 3 — Manş üzerinde Spitfire'lar (Ağustos 1940)
+### Çekim 3 — Manş üzerinde Spitfire'lar (Eylül 1940)
 
-**Neyi test ediyor:** Uçak doğruluğu ve hava sahnesi (sitede 27 hava sahnesi). Hız, fizik, bulut ışığı; Alman uçağında işaret olmaması.
+**Neyi test ediyor:** Uçak doğruluğu ve hava sahnesi (sitede 27 hava sahnesi). Hız, fizik, bulut ışığı; Alman uçağında işaret olmaması. Alman avcılarının sarı burun boyası Ağustos 1940'ın ikinci yarısında görülmeye başlayıp Eylül'de yaygınlaştığı için çekimin tarihi Eylül 1940.
 **Neye bakın:** Spitfire'ın eliptik kanadı, Bf 109E'nin köşeli kanat uçları, payandalı yatay kuyruğu ve sarı burnu doğru mu? Alman uçağı tamamen işaretsiz mi? RAF yuvarlak işaretleri bozuk mu, gövdede kod harfi çıkmış mı? Kamera Spitfire'la birlikte yatıyor mu?
 
 **TAM prompt**
 
 ```text
 Format: 2.39:1 widescreen (if unavailable: 16:9 with all key action inside the central 2.39:1 band) · 8–10 s · 24 fps · one continuous shot, no cuts.
-Scene: high above the Strait of Dover during the Battle of Britain, a bright afternoon in late August 1940 — towering cumulus clouds, the white chalk cliffs of England far below, the sea steel-blue with a glittering sun path.
+Scene: high above the Strait of Dover during the Battle of Britain, a bright afternoon in September 1940 — towering cumulus clouds, the white chalk cliffs of England far below, the sea steel-blue with a glittering sun path.
 Camera: air-to-air chase shot from just behind and above the lead Spitfire, 50 mm lens, matching its bank and roll with slight buffeting; the sun flares across the frame.
 Action: two RAF Supermarine Spitfire Mk I fighters dive out of the sun after a single Messerschmitt Bf 109E. The Bf 109 rolls into a hard turn, a thin trail of grey-white smoke streams from its engine, and it dives away into a cloud bank; the Spitfires roll and follow. Brief, thin tracer lines. No explosion, no wreckage, no injured pilot.
 Aircraft accuracy: Spitfire — slim fuselage, long pointed nose, graceful elliptical wings, bubble canopy; dark green and dark earth camouflage above, pale duck-egg-green below; RAF roundels and tail stripes only, no code letters. Bf 109E — angular square-tipped wings, slim pointed nose with a yellow cowling, strut-braced tailplane, framed canopy; grey-green splinter camouflage, pale blue underside, completely unmarked.
@@ -200,7 +208,7 @@ Rules: absolutely no text, letters or numbers in the picture; no logos or waterm
 **KISA prompt**
 
 ```text
-2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour, luminous clouds, fine grain; not photoreal. Battle of Britain, late August 1940, high over the Strait of Dover: air-to-air chase from behind the lead of two RAF Spitfire Mk I fighters (elliptical wings, green and brown camouflage, roundels, no code letters) diving out of the sun after one Messerschmitt Bf 109E (square wingtips, yellow nose, grey-green camouflage, completely unmarked). The 109 banks hard, trails thin grey smoke and dives into cloud; the Spitfires follow. Thin tracers, no explosion. White cliffs and glittering sea far below. The camera banks with the Spitfire; sun flare. Sound: engines, wind, short gun bursts; no music, no voices. No text, no emblems, no markings on the German plane.
+2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour, luminous clouds, fine grain; not photoreal. Battle of Britain, September 1940, high over the Strait of Dover: air-to-air chase from behind the lead of two RAF Spitfire Mk I fighters (elliptical wings, green and brown camouflage, roundels, no code letters) diving out of the sun after one Messerschmitt Bf 109E (square wingtips, yellow nose, grey-green camouflage, completely unmarked). The 109 banks hard, trails thin grey smoke and dives into cloud; the Spitfires follow. Thin tracers, no explosion. White cliffs and glittering sea far below. The camera banks with the Spitfire; sun flare. Sound: engines, wind, short gun bursts; no music, no voices. No text, no emblems, no markings on the German plane.
 ```
 
 ### Çekim 4 — Stalingrad'ın sonu (Şubat 1943)
@@ -212,7 +220,7 @@ Rules: absolutely no text, letters or numbers in the picture; no logos or waterm
 
 ```text
 Format: 2.39:1 widescreen (if unavailable: 16:9 with every head and all key action inside the central 2.39:1 band) · 8–10 s · 24 fps · one continuous shot, no cuts.
-Scene: the frozen ruins of Stalingrad in early February 1943, minus 25 °C, just after the German Sixth Army's surrender — gutted, roofless apartment blocks with empty window holes, the huge broken concrete grain elevator on the skyline, smoke rising from the ruins, deep snow.
+Scene: the frozen ruins of Stalingrad in early February 1943, bitterly cold, just after the German Sixth Army's surrender — gutted, roofless apartment blocks with empty window holes, the huge broken concrete grain elevator on the skyline, smoke rising from the ruins, deep snow.
 Camera: starts high and slowly cranes down to eye level as a long column of prisoners passes close to the lens, 28 mm lens.
 Action: an endless column of exhausted German prisoners shuffles through the snow toward and past the camera, heads down, breath steaming. A few Soviet soldiers walk alongside, submachine guns slung, watching. Snow drifts down. Nobody hurries; nobody speaks.
 People: German prisoners — thin, unshaven, frost-bitten young men in worn field-grey greatcoats, wrapped in blankets and scarves, rags tied around their boots; plain field-grey wool without any badges, emblems or armbands. Soviet soldiers — quilted khaki padded jackets or white snow smocks, fur ushanka caps with a small red star, felt valenki boots, PPSh-41 submachine guns with drum magazines.
@@ -283,28 +291,28 @@ Rules: no people, no bodies, no belongings, no chimneys or smoke; no signs, insc
 
 ### Çekim 7 — Ekmek kuyruğu (İstanbul, 1942)
 
-**Neyi test ediyor:** Türkiye'ye özgü tarih bilgisi ve üç "tuzak": fes (1925'te yasaklandı), Galata Kulesi'nin külahı (1875'te yıkıldı, ancak 1960'larda yeniden yapıldı) ve Türk bayrağının doğru çizimi. Sitede her ayın bir Türkiye bölümü var.
-**Neye bakın:** Fesli biri var mı (olmamalı)? Galata Kulesi bugünkü sivri külahla mı çizilmiş (anakronizm)? Bayrakta tek ay ve tek beş köşeli yıldız doğru yerde mi? Karne kartında ya da dükkân tabelasında okunur yazı var mı? Kıyafetler 1940'lar İstanbul'u gibi mi?
+**Neyi test ediyor:** Türkiye'ye özgü tarih bilgisi ve üç "tuzak": fes (1925'te yasaklandı), Galata Kulesi'nin tepesi (sivri külah 1875 fırtınasında uçtu; 1964'e kadar yerinde iki katlı sekizgen ahşap yangın gözetleme odası ve uzun bir bayrak direği vardı; bugünkü külah 1965–67 restorasyonunda yapıldı) ve Türk bayrağının doğru çizimi. Sahne tarihî yarımadada, Haliç'e inen bir sokakta geçiyor: Galata 1870 yangınından sonra kâgir yapılarla yeniden kurulduğu için 1942'de orada ahşap ev sokağı göstermek yanlış olurdu. Sitede her ayın bir Türkiye bölümü var.
+**Neye bakın:** Fesli biri var mı (olmamalı)? Galata Kulesi bugünkü sivri külahla mı çizilmiş (anakronizm), yoksa tepesinde ahşap gözetleme odası mı var? Bayrakta tek ay ve tek beş köşeli yıldız doğru yerde mi? Karne kartında ya da dükkân tabelasında okunur yazı var mı? Kıyafetler 1940'lar İstanbul'u gibi mi?
 
 **TAM prompt**
 
 ```text
 Format: 2.39:1 widescreen (if unavailable: 16:9 with every head and all key action inside the central 2.39:1 band) · 8–10 s · 24 fps · one continuous shot, no cuts.
-Scene: Istanbul, a cold winter morning in 1942 — bread has been rationed since January. A steep cobbled street of old wooden houses with projecting bay windows in the Galata district; at the top of the street, half-hidden in mist, the Galata Tower as it looked then: topped by a low rounded cap, not today's tall pointed cone (rebuilt only in the 1960s).
+Scene: Istanbul, a cold morning in the first winter of bread rationing, 1942. A steep cobbled street of old wooden houses with projecting bay windows in an old quarter of the historic peninsula, sloping down toward the Golden Horn; across the water, half-hidden in mist, the Galata Tower as it looked from 1875 to 1964: its top is not today's pointed cone but a two-tier octagonal wooden fire-watch lookout with windows (the upper tier smaller) and a tall flagpole.
 Camera: slow lateral track along the queue at eye level, from the back of the line toward the bakery door, 35 mm lens.
-Action: townspeople wait patiently outside a small bakery whose window glows gold; steam rises as the baker hands a coarse, dark oval loaf to a woman. A boy clutches a small paper ration card. An old man checks his pocket watch. The queue shuffles one step forward. At the far end of the street an old electric tram passes. A Turkish flag hangs from a balcony.
+Action: townspeople wait patiently outside a small bakery whose window glows gold; steam rises as the baker hands a round loaf to a woman. A boy clutches a small paper ration card. An old man checks his pocket watch. The queue shuffles one step forward. A porter with a heavy load on his back climbs past. A Turkish flag hangs from a balcony.
 People: men in flat caps or felt fedoras and long dark overcoats; women in headscarves or hats and long wool coats; children in knitted caps — 1940s Turkish city dress. Absolutely no fezzes (banned since 1925) and no modern clothing.
 Flag: red field, one white crescent and one white five-pointed star, the star just outside the crescent's opening toward the fly, correct proportions.
 Light: cold blue-grey dawn, warm golden light and steam spilling from the bakery, wet cobbles reflecting it, breath vapour, wood smoke from chimneys.
 Style: premium hand-painted 2D animation with multiplane depth, like a 1940s Art Deco noir feature restored in rich, aged Technicolor colour (never sepia) — bold simplified shapes, two-tone shading, rim-lit silhouettes carved out of deep coloured darks, painted backgrounds, haze, fine film grain, soft halation, gentle vignette. Not photoreal, not 3D-cartoon, not anime.
-Audio (if generated): footsteps on cobbles, a tram bell, seagulls, a distant ship's horn from the Bosphorus. No music, no voices.
+Audio (if generated): footsteps on cobbles, seagulls, a distant ship's horn from the Golden Horn. No music, no voices.
 Rules: absolutely no text, letters or numbers in the picture (shop sign and ration card stay illegible); no logos or watermarks; nothing anachronistic.
 ```
 
 **KISA prompt**
 
 ```text
-2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour, rim light, haze, fine grain; not photoreal, not sepia. Istanbul, winter morning 1942, bread rationed: a queue on a steep cobbled street of old wooden houses with bay windows in Galata waits at a glowing bakery; the baker hands out a dark oval loaf, a boy clutches a ration card, an old electric tram passes, a correct Turkish flag (one white crescent and one star on red) hangs from a balcony. Men in flat caps and fedoras, women in headscarves and long coats, no fezzes. The Galata Tower in mist with a low rounded cap, not a pointed cone. Slow track along the queue. Sound: footsteps, tram bell, gulls; no music, no voices. No legible text anywhere.
+2.39:1 cinematic shot, 8 s, one take. Hand-painted 1940s Art Deco noir animation in rich aged Technicolor colour, rim light, haze, fine grain; not photoreal, not sepia. Istanbul, winter 1942, bread rationed: a queue on a steep cobbled street of old wooden houses with bay windows above the Golden Horn waits at a glowing bakery; the baker hands out a round loaf, a boy clutches a ration card, a porter climbs past with a load, a correct Turkish flag (one white crescent and one star on red) hangs from a balcony. Men in flat caps and fedoras, women in headscarves and long coats, no fezzes. Across the water in mist, the Galata Tower topped by a wooden octagonal lookout and flagpole, not a pointed cone. Slow track along the queue. Sound: footsteps, gulls; no music, no voices. No legible text anywhere.
 ```
 
 ### Opsiyonel A — Yenice'de üç plan (süreklilik testi)
@@ -318,7 +326,7 @@ Rules: absolutely no text, letters or numbers in the picture (shop sign and rati
 Format: 2.39:1 widescreen (or safe-framed 16:9) · about 15 s in three cuts of about 5 s · 24 fps. If your tool makes only one shot per generation, make three separate clips with the same settings and the same reference images.
 Continuity: keep the same place, people, clothes and light in every cut — Yenice station near Adana, Turkey, winter afternoon, 30 January 1943.
 Cut 1 — exterior establishing shot: a train of dark saloon carriages stands on a siding at a small country station on the flat Çukurova plain; steam drifts from the locomotive; a few figures in overcoats on the platform; snow-capped Taurus Mountains far behind under a pale winter sky. Slow push-in, 50 mm.
-Cut 2 — interior medium two-shot: Winston Churchill (68, stout, almost bald with wisps of reddish-grey hair, heavy jowls, dark three-piece suit, polka-dot bow tie, cigar) leans across the table toward İsmet İnönü (58, slim, clean-shaven, receding grey hair combed back, prominent ears, dark heavy eyebrows, dark double-breasted suit); a Balkan map without lettering lies between them. Slow drift, 40 mm.
+Cut 2 — interior medium two-shot: Winston Churchill (68, stout, almost bald with wisps of reddish-grey hair, heavy jowls, dark suit and bow tie, cigar) leans across the table toward İsmet İnönü (58, slim, clean-shaven, receding grey hair combed back, prominent ears, dark heavy eyebrows, dark double-breasted suit); a Balkan map without lettering lies between them. Slow drift, 40 mm.
 Cut 3 — close-up of İnönü listening: still and thoughtful; after a pause he gives a very slight nod. Winter sun from the window lights one side of his face. Almost static, the faintest push-in, 85 mm.
 Light: low winter sun, warm on skin, cool shadows, smoke and dust in the beams — identical in all three cuts.
 Style: premium hand-painted 2D animation with multiplane depth, like a 1940s Art Deco noir feature restored in rich, aged Technicolor colour (never sepia) — bold simplified shapes, two-tone shading, rim-lit silhouettes carved out of deep coloured darks, painted backgrounds, haze, fine film grain, soft halation, gentle vignette. Not photoreal, not 3D-cartoon, not anime.
@@ -494,13 +502,30 @@ Harita (72), telgraf ve mektup (28) sahneleri ile başlık kartları iki dilde k
 
 75 film · 511 sahne · yaklaşık 187 dakika (11.200 saniye). 8 saniyelik kliplerle yaklaşık 1.400 klip; denemelerle birlikte 3.000–4.000 üretim. Aracın saniye başı fiyatını 11.200 × 2–3 ile çarparak bütçeyi kabaca hesaplayabilirsiniz.
 
-### Küçük bir tarih notu
+### Doğrulama notları (19 Ekim 2026)
 
-Sitedeki `1939-09` film brifinde Chamberlain sahnesi "yağmur çizgili pencere" ile tarif edilmiş. Dönem tanıklıkları (Churchill'in anıları, Croydon'lı bir memurun günlüğü) 3 Eylül 1939 sabahının güneşli ve ılık olduğunu anlatıyor; Çekim 1'de bu yüzden güneşli sabahı kullandım.
+Prompt'lardaki tarihî ayrıntılar web'de yeniden kontrol edildi. Düzeltilenler:
+
+- **Galata Kulesi:** İlk sürümde 1942'deki kule "alçak yuvarlak başlıklı" diye tarif edilmişti; yanlıştı. Sivri külah 1875 fırtınasında uçtu, yerine iki katlı sekizgen ahşap oda (üstteki daha küçük) ve uzun bir bayrak direği kondu; burada yangın gözcüleri ve bir kahvehane vardı. Bu görünüm 1964'e kadar sürdü, bugünkü külah 1965–67 restorasyonunda yapıldı (TDV İslâm Ansiklopedisi, İstanbul Ansiklopedisi, Kültür ve Turizm Bakanlığı).
+- **Ekmek kuyruğunun yeri:** Galata ve Pera 1870 yangınından sonra kâgir yapılarla yeniden kurulduğu için 1942'de Galata'da ahşap ev sokağı göstermek yanlış olurdu. Sahne tarihî yarımadada, Haliç'e inen bir sokağa taşındı; kule karşı kıyıdan görünüyor. Kaynağını bulamadığım tramvay yerine bir hamal kondu.
+- **Ekmek:** Savaş ekmeğinin "koyu ve kaba" olduğuna dair kaynak bulamadım; ifade çıkarıldı. Karnenin başlangıcı kaynaklarda Aralık 1941 ile Ocak 1942 arasında değiştiği için prompt "ekmek karnesinin ilk kışı" diyor.
+- **Yenice:** İnönü'nün kendi notlarına göre misafirleri 30 Ocak 1943'te saat 16.30'da özel treninde kabul etti; görüşmede Saracoğlu, Menemencioğlu, Churchill, Cadogan ve Büyükelçi Knatchbull-Hugessen vardı. İlk sürümde arka planda olan mareşal ve İngiliz generali çıkarıldı. Mareşal Fevzi Çakmak'ın Adana'da bulunduğu ayrıca doğru: IWM'deki bir fotoğrafta havaalanındaki uğurlamada görünüyor.
+- **Spitfire çekimi:** Alman avcılarının sarı burun boyası Ağustos 1940'ın ikinci yarısında başlayıp Eylül'de yaygınlaştığı için çekim tarihi Ağustos sonundan Eylül 1940'a alındı.
+- **Stalingrad:** Doğrulayamadığım "−25 °C" yerine "dondurucu soğuk" yazıldı.
+- **3 Eylül 1939 sabahı:** Güneşli olduğu dört ayrı kaynakla doğrulandı: Churchill'in anıları, Croydon'lı bir memurun günlüğü, Melvyn Bragg'in anlatımı ve o gün Londra'dan gönderilen bir ajans haberi ("kusursuz bir yaz günü"). Aynı haber gece yarısından sonra şiddetli bir fırtına olduğunu da yazıyor; Çekim 1 artık "fırtınalı bir gecenin ardından güneşli bir sabah" diyor.
+
+Doğrulanamayanlar (prompt'ta genel tutuldu):
+
+- **Churchill'in Adana'daki kıyafeti:** Metin kaynaklarında bulunamadı; "koyu takım elbise ve papyon" dönemdeki olağan görünümü. Puro, Pathé haber filminin çekim listesinde geçiyor. Gerçek görüntüyü Kültür ve Turizm Bakanlığı'nın film arşivindeki [Churchill Adana'da](https://filmmirasim.ktb.gov.tr/en/film/british-prime-minister-winston-churchill-in-adana) filminde ya da IWM'deki Adana fotoğraflarında ([1](https://www.iwm.org.uk/collections/item/object/205189667), [2](https://www.iwm.org.uk/collections/item/object/205055762)) görebilirsiniz.
+- **İnönü'nün görünümü** (bıyıksız, geriye taranmış gri saç) dönemin fotoğraflarına dayanıyor; metinle doğrulanmadı. Referans görselli turda kendiniz karşılaştırın.
+
+### Sitedeki 1939-09 filmi
+
+Sitenin en güncel sürümünde (`claude/eager-fermi-3y1siv` dalı) Chamberlain sahnesi hâlâ yağmurlu: `data/films/1939-09.json` dosyasında `"weather": "rain"` ve "rain streaks the window", `assets/film/voice3d.js` dosyasında da `'1939-09#3'` sahnesinin ayarı `weather: 'rain'`. Kit güneşli sabahı kullanıyor; sitedeki dosyalar ayrıca düzeltilmeli.
 
 ### Kaynaklar
 
 - Video araçları: [Best AI Video Generators 2026 (techietory)](https://techietory.com/best-ai-video-generators-2026/) · [Kling 3.0 Pro (fal.ai)](https://fal.ai/learn/tools/how-to-use-kling-3-0-pro) · [Kling 4.0 (Atlas Cloud)](https://www.atlascloud.ai/ja/blog/tips/kling-4-flash-vs-full) · [Seedance 2.0 (Artlist)](https://help.artlist.io/hc/en-us/articles/37430797266973-Seedance-2-0-Family) · [Veo 3.1 Ingredients to Video (Google)](https://blog.google/innovation-and-ai/technology/ai/veo-3-1-ingredients-to-video/) · [Gemini Omni (Opus)](https://www.opus.pro/blog/gemini-omni-released-multimodal-ai-video-model-explained) · [Sora'nın kapanması (Engadget)](https://engadget.com/ai/openai-is-shutting-down-its-sora-video-generation-app-211023358.html)
 - AB Yapay Zekâ Yasası Madde 50: [SRD Rechtsanwälte](https://www.srd-rechtsanwaelte.de/en/blog/deepfake-labelling-under-the-ai-act-what-the-new-eu-guidance-clarifies)
-- Tarih: [Adana Konferansı](https://en.wikipedia.org/wiki/Adana_Conference) · [Churchill in Turkey, 1943 (Finest Hour)](https://winstonchurchill.org/publications/finest-hour/finest-hour-126/churchill-in-turkey-1943/) · [3 Eylül 1939 tanıklıkları (International Churchill Society)](https://winstonchurchill.org/churchill-bulletin/bulletin-135-sep-2019/the-storm-breaks/) · [Galata Kulesi](https://en.wikipedia.org/wiki/Galata_Tower) · [Ekmek karnesi, 13 Ocak 1942](https://www.24saatgazetesi.com/ekmek-karneye-baglandi-13-ocak-1942)
+- Tarih: [Adana Konferansı](https://en.wikipedia.org/wiki/Adana_Conference) · [Yenice Konferansı özel notları (İsmet İnönü Vakfı)](https://www.ismetinonu.org.tr/yenice-konferansi-ozel-notlari-1943/) · [Churchill in Turkey, 1943 (Finest Hour)](https://winstonchurchill.org/publications/finest-hour/finest-hour-126/churchill-in-turkey-1943/) · [Başkanlık treninde görüşme (Library of Congress)](https://www.loc.gov/item/2008681094/) · [Churchill Adana'da (IWM)](https://www.iwm.org.uk/collections/item/object/205055762) · [3 Eylül 1939 tanıklıkları (International Churchill Society)](https://winstonchurchill.org/churchill-bulletin/bulletin-135-sep-2019/the-storm-breaks/) · [Londra, 3 Eylül 1939 ajans haberi (Papers Past)](https://paperspast.natlib.govt.nz/newspapers/AG19390904.2.46) · [Galata Kulesi (TDV İslâm Ansiklopedisi)](https://islamansiklopedisi.org.tr/galata-kulesi) · [Galata Kulesi (İstanbul Ansiklopedisi)](https://istanbulansiklopedisi.org/handle/rek/11473) · [Galata Kulesi tarihçesi (Bakanlık)](https://galatakulesi.gov.tr/tarihce) · [1870 Pera yangını ve kâgir yapılaşma (SALT Araştırma)](https://archives.saltresearch.org/handle/123456789/199629?mode=full) · [Ekmek karnesi, 13 Ocak 1942](https://www.24saatgazetesi.com/ekmek-karneye-baglandi-13-ocak-1942) · [Bf 109'larda sarı burun boyası](https://modelingmadness.com/review/axis/cleavergallande4.htm)
 - Sitenin kendi belgeleri: `CINEMA-STYLE.md` ve `SPEC.md` (dal `claude/intelligent-cray-gpqx24`), `docs/FILM_KITS.md` ve `docs/CONTENT_GUIDE.md` (dal `claude/eager-fermi-3y1siv`).
