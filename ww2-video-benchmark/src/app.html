@@ -1,0 +1,1734 @@
+<title>2. Dünya Savaşı Video Benchmark'ı</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Franklin:wght@700;800&display=swap">
+<style>
+/* Layout: masthead, sticky tab strip, one 1120px column. Tests and models sit on cards; everything else lies on the page plane. */
+:root {
+  --paper: #eef0e8;
+  --card: #f9faf5;
+  --ink: #1b1f17;
+  --ink-2: #464d40;
+  --muted: #5d6558;
+  --line: #d3d7c9;
+  --line-2: #b6bba7;
+  --accent: #4d5a1f;
+  --accent-ink: #ffffff;
+  --accent-wash: #e2e7cd;
+  --bar: #2a78d6;
+  --track: #dfe2d5;
+  --good: #0ca30c;
+  --warn: #fab219;
+  --crit: #d03b3b;
+  --heat-0: #cde2fb; --heat-1: #9ec5f4; --heat-2: #6da7ec; --heat-3: #3987e5;
+  --heat-4: #256abf; --heat-5: #184f95; --heat-6: #0d366b;
+  --heat-ink-0: #0b0b0b; --heat-ink-1: #0b0b0b; --heat-ink-2: #0b0b0b; --heat-ink-3: #0b0b0b;
+  --heat-ink-4: #ffffff; --heat-ink-5: #ffffff; --heat-ink-6: #ffffff;
+  --shadow: 0 1px 0 rgba(27, 31, 23, .04), 0 10px 24px -18px rgba(27, 31, 23, .35);
+  --font-display: "Libre Franklin", "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #121410; --card: #1a1d17; --ink: #e8ebdf; --ink-2: #c3c9b7; --muted: #9ea596;
+    --line: #2f3429; --line-2: #484f3e; --accent: #b6c47a; --accent-ink: #151810; --accent-wash: #2a3120;
+    --bar: #3987e5; --track: #272b22;
+    --heat-0: #0d366b; --heat-1: #184f95; --heat-2: #1c5cab; --heat-3: #256abf;
+    --heat-4: #5598e7; --heat-5: #86b6ef; --heat-6: #b7d3f6;
+    --heat-ink-0: #f0efec; --heat-ink-1: #f0efec; --heat-ink-2: #f0efec; --heat-ink-3: #f0efec;
+    --heat-ink-4: #0b0b0b; --heat-ink-5: #0b0b0b; --heat-ink-6: #0b0b0b;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 24px -18px rgba(0, 0, 0, .8);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #121410; --card: #1a1d17; --ink: #e8ebdf; --ink-2: #c3c9b7; --muted: #9ea596;
+  --line: #2f3429; --line-2: #484f3e; --accent: #b6c47a; --accent-ink: #151810; --accent-wash: #2a3120;
+  --bar: #3987e5; --track: #272b22;
+  --heat-0: #0d366b; --heat-1: #184f95; --heat-2: #1c5cab; --heat-3: #256abf;
+  --heat-4: #5598e7; --heat-5: #86b6ef; --heat-6: #b7d3f6;
+  --heat-ink-0: #f0efec; --heat-ink-1: #f0efec; --heat-ink-2: #f0efec; --heat-ink-3: #f0efec;
+  --heat-ink-4: #0b0b0b; --heat-ink-5: #0b0b0b; --heat-ink-6: #0b0b0b;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 24px -18px rgba(0, 0, 0, .8);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.55 var(--font-body);
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--paper);
+}
+img { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Masthead */
+.masthead { padding-block: 28px 18px; }
+.masthead-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.eyebrow {
+  margin: 0 0 8px; font: 500 12px/1.3 var(--font-mono); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  margin: 0; font: 800 clamp(28px, 5vw, 42px)/1.02 var(--font-display);
+  letter-spacing: -.015em; text-wrap: balance;
+}
+.store {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  font: 500 12px/1.3 var(--font-mono); color: var(--ink-2);
+}
+.store .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); flex: none; }
+.store[data-state="db"] .dot { background: var(--good); }
+.store[data-state="local"] .dot { background: var(--warn); }
+.store[data-state="readonly"] .dot { background: var(--crit); }
+
+/* Tabs */
+.tabbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.tabs-scroll { overflow-x: auto; scrollbar-width: none; }
+.tabs-scroll::-webkit-scrollbar { display: none; }
+.tabs { display: flex; gap: 2px; min-width: max-content; }
+.tab {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  padding: 12px 12px 11px; border-bottom: 3px solid transparent;
+  font: 600 14px/1.2 var(--font-body); color: var(--ink-2); white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab .count {
+  margin-left: 6px; font: 500 11px/1 var(--font-mono); color: var(--muted);
+  padding: 2px 5px; border: 1px solid var(--line); border-radius: 999px;
+}
+
+main { padding-block: 28px 64px; }
+.panel { display: grid; gap: 28px; }
+.panel > * { min-width: 0; }
+
+h2 { margin: 0; font: 700 22px/1.2 var(--font-display); letter-spacing: -.005em; text-wrap: balance; }
+h3 { margin: 0; font: 600 16px/1.3 var(--font-body); text-wrap: balance; }
+p { margin: 0; }
+.lead { font-size: 17px; line-height: 1.55; max-width: 66ch; color: var(--ink); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; line-height: 1.45; }
+.mono { font-family: var(--font-mono); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.section { display: grid; gap: 14px; }
+.section > * { min-width: 0; }
+.prose { max-width: 70ch; display: grid; gap: 10px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px; box-shadow: var(--shadow); display: grid; gap: 12px;
+}
+.card > * { min-width: 0; }
+.grid-2 { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-items: start; }
+
+/* Buttons and controls */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--ink);
+  font: 600 14px/1.2 var(--font-body); text-decoration: none;
+}
+.btn:hover { border-color: var(--ink-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+.btn.ghost:hover { border-color: var(--line-2); color: var(--ink); }
+.btn.danger { color: var(--crit); }
+.btn.small { min-height: 30px; padding: 4px 10px; font-size: 13px; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.spread { justify-content: space-between; }
+
+.field { display: grid; gap: 6px; justify-items: start; font: 500 13px/1.3 var(--font-body); color: var(--ink-2); }
+.field > input, .field > select, .field > textarea { justify-self: stretch; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; min-height: 36px; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: var(--paper); color: var(--ink);
+  font: 400 14px/1.4 var(--font-body);
+}
+textarea { min-height: 72px; resize: vertical; }
+input[type="number"] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.check input { margin-top: 2px; }
+
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-2); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.seg button {
+  appearance: none; border: 0; border-right: 1px solid var(--line); background: none; cursor: pointer;
+  min-width: 40px; min-height: 36px; padding: 6px 12px; font: 600 14px/1 var(--font-body); color: var(--ink-2);
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--accent-wash); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.seg button[disabled] { opacity: .45; cursor: not-allowed; }
+.seg.scores button { font-family: var(--font-mono); min-width: 42px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--line-2); font: 500 12px/1.4 var(--font-body); color: var(--ink-2); background: transparent;
+}
+button.chip { cursor: pointer; }
+button.chip:hover { border-color: var(--ink-2); color: var(--ink); }
+.chip.solid { background: var(--accent-wash); border-color: transparent; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.stamp {
+  display: inline-block; padding: 1px 6px 0; border: 1.5px solid currentColor; border-radius: 3px;
+  font: 500 10.5px/1.5 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); white-space: nowrap; vertical-align: 1px;
+}
+
+.status { display: inline-flex; align-items: center; gap: 6px; font: 600 13px/1.2 var(--font-body); white-space: nowrap; }
+.status .ico {
+  width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center;
+  font: 700 11px/1 var(--font-body); color: #fff; flex: none;
+}
+.status.pass .ico { background: var(--good); }
+.status.out .ico { background: var(--crit); }
+.status.partial .ico { background: var(--warn); color: #1b1f17; }
+
+.notice {
+  display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px;
+  border: 1px solid var(--line-2); background: var(--card); font-size: 14px;
+}
+.notice .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 12px/1 var(--font-body); }
+.notice.warn .ico { background: var(--warn); color: #1b1f17; }
+.notice.crit .ico { background: var(--crit); color: #fff; }
+.notice.info .ico { background: var(--accent); color: var(--accent-ink); }
+
+.empty {
+  border: 1px dashed var(--line-2); border-radius: 10px; padding: 28px 20px; text-align: left;
+  display: grid; gap: 10px; justify-items: start; background: transparent;
+}
+
+/* Overview */
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font: 500 12px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 0; font: 700 26px/1.1 var(--font-display); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
+.steps li::before {
+  content: counter(step); width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--accent);
+  display: grid; place-items: center; font: 600 13px/1 var(--font-mono); color: var(--accent);
+}
+.rules { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 72ch; }
+
+/* Bar chart (single series) */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 12px; align-items: center; }
+.bar-label { font-size: 14px; line-height: 1.3; }
+.bar-label .sub { display: block; font-size: 12px; color: var(--muted); }
+.bar-track { position: relative; height: 22px; display: flex; align-items: center; gap: 8px; cursor: default; }
+.bar-fill { height: 18px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar-value { font: 500 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.axis-note { font-size: 12px; color: var(--muted); }
+
+/* Tests */
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.test-list { display: grid; gap: 16px; }
+.test-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.test-id { font: 500 13px/1 var(--font-mono); color: var(--accent); letter-spacing: .04em; }
+.test-date { font: 400 13px/1.3 var(--font-mono); color: var(--muted); }
+.prompt {
+  margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line);
+  font: 400 13.5px/1.6 var(--font-mono); white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+}
+.prompt-wrap { display: grid; gap: 6px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; }
+.checklist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+details > summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+details > summary:hover { color: var(--ink); }
+details[open] > summary { margin-bottom: 8px; }
+
+/* Scoring */
+.pickers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: end; }
+.meter { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.crit-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.crit-row { display: grid; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); grid-template-columns: 1fr auto; align-items: center; }
+.crit-row > * { min-width: 0; }
+.crit-name { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.crit-name .no { font: 500 12px/1 var(--font-mono); color: var(--muted); margin-right: 6px; }
+.crit-q { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.crit-row details { grid-column: 1 / -1; }
+.anchors { display: grid; gap: 4px; font-size: 13px; line-height: 1.45; margin: 0; }
+.anchors div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.anchors b { font-family: var(--font-mono); font-weight: 500; }
+@media (max-width: 640px) {
+  .crit-row { grid-template-columns: 1fr; }
+}
+.savebar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.saved-note { font: 500 12px/1.3 var(--font-mono); color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--font-body); color: var(--muted); text-transform: none; white-space: nowrap; background: var(--card); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.group-row td { background: var(--paper); font: 600 13px/1.3 var(--font-body); color: var(--ink-2); padding-block: 8px; }
+.score-cell { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+.score-cell .bar-fill { height: 14px; }
+.score-cell .track { flex: 1; display: flex; align-items: center; }
+.heat td.h {
+  text-align: center; font: 600 13px/1 var(--font-mono); font-variant-numeric: tabular-nums;
+  min-width: 64px; border-left: 2px solid var(--card); cursor: default;
+}
+.heat td.h.na { color: var(--muted); font-weight: 400; background: transparent; }
+.heat td.h.fail { box-shadow: inset 0 0 0 2px var(--crit); }
+.heat td.h.fail::before { content: "✕ "; }
+.heat th.model { text-align: center; white-space: normal; min-width: 72px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 12px; color: var(--muted); }
+.legend .sw { display: inline-flex; align-items: center; gap: 6px; }
+.legend .sw i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.ramp { display: inline-flex; border-radius: 3px; overflow: hidden; }
+.ramp i { width: 18px; height: 12px; display: block; }
+
+/* Models */
+.model-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
+.inputs-3 { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 480px) { .inputs-3 { grid-template-columns: 1fr 1fr; } }
+.badge {
+  display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px;
+  background: var(--ink); color: var(--paper); font: 600 13px/1 var(--font-mono);
+}
+.feat { display: grid; gap: 6px; }
+
+/* Criteria table */
+.weight-input { width: 64px; min-height: 32px; padding: 4px 6px; text-align: right; }
+.crit-cell { display: grid; gap: 2px; }
+
+/* Tooltip */
+.tip {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 280px;
+  background: var(--ink); color: var(--paper); border-radius: 6px; padding: 8px 10px;
+  font: 400 13px/1.4 var(--font-body); box-shadow: var(--shadow);
+}
+.tip strong { font-weight: 600; display: block; }
+
+/* Modal */
+.modal-back { position: fixed; inset: 0; z-index: 60; background: rgba(10, 12, 8, .55); display: grid; place-items: center; padding: 16px; }
+.modal { width: min(720px, 100%); max-height: 90vh; overflow: auto; background: var(--card); border-radius: 12px; padding: 20px; display: grid; gap: 12px; border: 1px solid var(--line); }
+.modal textarea { min-height: 280px; font-family: var(--font-mono); font-size: 12.5px; }
+
+.toast {
+  position: fixed; z-index: 70; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--paper);
+  padding: 10px 16px; border-radius: 8px; font: 500 14px/1.3 var(--font-body); box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill, .meter > span { transition: width .35s ease; }
+}
+</style>
+<!--HEAD-END-->
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <div>
+      <p class="eyebrow">İkinci Dünya Savaşı eğitim sitesi · Video aracı seçimi</p>
+      <h1>Video Yapay Zekâ Benchmark'ı</h1>
+    </div>
+    <p class="store" id="store-status" data-state="connecting" aria-live="polite"><span class="dot"></span><span class="label">Kayıt hazırlanıyor</span></p>
+  </div>
+</header>
+<nav class="tabbar" aria-label="Bölümler">
+  <div class="tabs-scroll">
+    <div class="wrap tabs" role="tablist" id="tabs"></div>
+  </div>
+</nav>
+<main class="wrap" id="main">
+  <section class="panel" id="panel-ozet" role="tabpanel" aria-labelledby="tab-ozet"></section>
+  <section class="panel" id="panel-modeller" role="tabpanel" aria-labelledby="tab-modeller" hidden></section>
+  <section class="panel" id="panel-testler" role="tabpanel" aria-labelledby="tab-testler" hidden></section>
+  <section class="panel" id="panel-puanlama" role="tabpanel" aria-labelledby="tab-puanlama" hidden></section>
+  <section class="panel" id="panel-sonuclar" role="tabpanel" aria-labelledby="tab-sonuclar" hidden></section>
+  <section class="panel" id="panel-kriterler" role="tabpanel" aria-labelledby="tab-kriterler" hidden></section>
+  <section class="panel" id="panel-ayarlar" role="tabpanel" aria-labelledby="tab-ayarlar" hidden></section>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="bench-data">__BENCH_DATA__</script>
+<script>
+(() => {
+  'use strict';
+
+  const DATA = JSON.parse(document.getElementById('bench-data').textContent);
+  const CRITERIA = DATA.criteria;
+  const CRIT = new Map(CRITERIA.map(c => [c.id, c]));
+  const GROUPS = DATA.groups;
+  const TESTS = DATA.tests;
+  const TEST = new Map(TESTS.map(t => [t.id, t]));
+  const LOCAL_KEY = 'ww2-video-bench:v1';
+  const UI_KEY = 'ww2-video-bench:ui';
+  const TABS = [
+    ['ozet', 'Özet'], ['modeller', 'Modeller'], ['testler', 'Testler'], ['puanlama', 'Puanlama'],
+    ['sonuclar', 'Sonuçlar'], ['kriterler', 'Kriterler'], ['ayarlar', 'Ayarlar']
+  ];
+  const TYPE_LABEL = { t2v: 'Metinden video', i2v: 'Görselden video', multi: 'Çok çekim' };
+  const STATUS_LABEL = { ok: 'Üretildi', sanitized: 'Sulandırıldı', refused: 'Reddedildi' };
+  document.documentElement.lang = 'tr';
+
+  /* ---------- small helpers ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'style') el.setAttribute('style', v);
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'value') el.value = v;
+        else if (k === 'checked') el.checked = !!v;
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  // <details> elements are rebuilt on every render, so their open state lives here.
+  const openSet = new Set(['ckl']);
+  function det(id, summary, content, small) {
+    const d = h('details', { id: 'd-' + id, open: openSet.has(id) },
+      h('summary', { class: small ? 'small' : null }, summary), content);
+    d.addEventListener('toggle', () => { if (d.open) openSet.add(id); else openSet.delete(id); });
+    return d;
+  }
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const num = (x, d = 1) => Number(x).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = x => '%' + Math.round(x * 100).toLocaleString('tr-TR');
+  const money = x => '$' + Number(x).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const norm = s => (s - 1) / 4 * 100;
+  const safeKey = s => String(s).replace(/[^A-Za-z0-9_.~:@+-]/g, '-').slice(0, 120) || 'yerel';
+  const newId = () => 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const parseNum = v => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+
+  /* ---------- state ---------- */
+  const state = {
+    ready: false,
+    mode: 'connecting',
+    readOnly: false,
+    settingsDoc: null,
+    models: {},
+    scores: {},
+    me: { id: 'yerel', name: '' },
+    names: {},
+    ui: loadUI(),
+    saving: false,
+    savedAt: null,
+    error: ''
+  };
+
+  function loadUI() {
+    const base = { tab: 'ozet', suite: 'core', sel: { model: '', test: 'T01', gen: 1 }, reveal: false, delModel: '' };
+    try {
+      const raw = localStorage.getItem(UI_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        return Object.assign(base, o, { sel: Object.assign(base.sel, o.sel || {}), delModel: '' });
+      }
+    } catch (e) { /* storage unavailable */ }
+    return base;
+  }
+  function saveUI() {
+    try { localStorage.setItem(UI_KEY, JSON.stringify({ tab: state.ui.tab, suite: state.ui.suite, sel: state.ui.sel, reveal: state.ui.reveal })); } catch (e) { /* ignore */ }
+  }
+
+  function S() {
+    const d = DATA.defaults;
+    const s = state.settingsDoc || {};
+    const th = s.thresholds || {};
+    return {
+      gens: clamp(parseInt(s.gensPerTest ?? d.gensPerTest, 10) || d.gensPerTest, 1, 5),
+      gateMin: typeof s.gateMinImportance === 'number' ? s.gateMinImportance : d.gateMinImportance,
+      gateThr: typeof s.gateThreshold === 'number' ? s.gateThreshold : d.gateThreshold,
+      refusal: s.refusalPolicy === 'skip' ? 'skip' : 'fail',
+      blind: typeof s.blind === 'boolean' ? s.blind : d.blind,
+      th: {
+        cost: th.cost || d.thresholds.cost,
+        speed: th.speed || d.thresholds.speed,
+        hit: th.hit || d.thresholds.hit,
+        refusal: th.refusal || d.thresholds.refusal
+      },
+      weights: s.weights || {}
+    };
+  }
+  function imp(c) {
+    if (c.kind === 'off') return 0;
+    const w = S().weights[c.id];
+    return typeof w === 'number' ? w : c.importance;
+  }
+  function isGate(c) { return c.kind !== 'off' && imp(c) > 0 && imp(c) >= S().gateMin; }
+  function activeCriteria() { return CRITERIA.filter(c => c.kind !== 'off' && imp(c) > 0); }
+  function totalWeight() { return activeCriteria().reduce((s, c) => s + imp(c), 0); }
+  function suiteTests(suite) { return TESTS.filter(t => (suite || state.ui.suite) === 'all' || t.core); }
+
+  function modelList() {
+    return Object.entries(state.models)
+      .map(([id, m]) => Object.assign({ id }, m))
+      .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.name).localeCompare(String(b.name), 'tr'));
+  }
+  function blindLabel(id) {
+    const i = modelList().findIndex(m => m.id === id);
+    return 'Model ' + (i < 0 ? '?' : String.fromCharCode(65 + (i % 26)));
+  }
+  function modelName(id, forceReal) {
+    const m = state.models[id];
+    if (!m) return 'Silinmiş model';
+    if (S().blind && !forceReal && !state.ui.reveal) return blindLabel(id);
+    return m.name || 'Adsız model';
+  }
+
+  /* ---------- storage ---------- */
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      state.settingsDoc = o.settings || null;
+      state.models = o.models || {};
+      state.scores = o.scores || {};
+    } catch (e) { /* ignore */ }
+  }
+  function saveLocal() {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ settings: state.settingsDoc, models: state.models, scores: state.scores }));
+      state.error = '';
+    } catch (e) {
+      state.error = 'Tarayıcı depolaması kullanılamıyor. Verilerinizi kaybetmemek için Ayarlar sekmesinden JSON olarak dışa aktarın.';
+    }
+  }
+
+  const Store = {
+    db: null,
+    pending: new Map(),
+    async init() {
+      const c = window.claude;
+      if (!c || typeof c.use !== 'function') {
+        state.mode = 'local'; loadLocal(); state.ready = true; renderAll(); return;
+      }
+      renderStatus();
+      let db = null, user = null;
+      try { [db, user] = await Promise.all([c.use('db'), c.use('user')]); } catch (e) { db = null; }
+      if (user) {
+        try {
+          const me = await user.me();
+          if (me && me.id) state.me = { id: me.id, name: me.name || '' };
+          const w = await user.can('data.write');
+          if (w === false) state.readOnly = true;
+        } catch (e) { /* identity is optional */ }
+        this.user = user;
+      }
+      if (!db) { state.mode = 'local'; loadLocal(); state.ready = true; renderAll(); return; }
+      this.db = db;
+      state.mode = 'db';
+      let loaded = 0;
+      const arrive = () => { loaded += 1; if (loaded >= 3 && !state.ready) { state.ready = true; } scheduleRender(); };
+      const onErr = e => this.onSubError(e);
+      db.doc('settings/main').onSnapshot(snap => {
+        if (!this.pending.has('settings/main')) state.settingsDoc = snap.exists ? snap.data() : null;
+        arrive();
+      }, onErr);
+      db.collection('models').onSnapshot(snap => { state.models = this.merge('models', snap); arrive(); }, onErr);
+      db.collection('scores').onSnapshot(snap => { state.scores = this.merge('scores', snap); arrive(); }, onErr);
+    },
+    merge(col, snap) {
+      const out = {};
+      snap.docs.forEach(d => { out[d.id] = d.data(); });
+      for (const [path, p] of this.pending) {
+        const [c, id] = path.split('/');
+        if (c !== col) continue;
+        if (p.deleted) delete out[id]; else out[id] = p.data;
+      }
+      return out;
+    },
+    onSubError(e) {
+      state.error = e && e.code === 'revoked'
+        ? 'Bu sayfanın kayıt erişimi kapandı. Görüntüleme devam ediyor ama yeni puanlar kaydedilmiyor.'
+        : 'Kayıtla bağlantı kesildi. Sayfayı yenileyin.';
+      state.readOnly = true;
+      state.ready = true;
+      scheduleRender();
+    },
+    save(col, id, data) {
+      if (state.readOnly) return false;
+      if (col === 'settings') state.settingsDoc = data; else state[col][id] = data;
+      if (state.mode === 'local') { saveLocal(); markSaved(); return true; }
+      if (state.mode !== 'db') return false;
+      this.queue(col + '/' + id, { data, deleted: false });
+      return true;
+    },
+    remove(col, id) {
+      if (state.readOnly) return false;
+      delete state[col][id];
+      if (state.mode === 'local') { saveLocal(); markSaved(); return true; }
+      if (state.mode !== 'db') return false;
+      this.queue(col + '/' + id, { data: null, deleted: true });
+      return true;
+    },
+    queue(path, op) {
+      let p = this.pending.get(path);
+      if (!p) { p = { timer: 0, writing: false, seq: 0 }; this.pending.set(path, p); }
+      p.data = op.data; p.deleted = op.deleted; p.seq += 1;
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => this.flush(path), 450);
+      setSaving(true);
+    },
+    async flush(path) {
+      const p = this.pending.get(path);
+      if (!p) return;
+      if (p.writing) { p.again = true; return; }
+      p.writing = true;
+      const seq = p.seq;
+      try {
+        const ref = this.db.doc(path);
+        if (p.deleted) await ref.delete(); else await ref.set(p.data);
+      } catch (e) {
+        p.writing = false;
+        if (e && e.code === 'unavailable' && !p.retried) {
+          p.retried = true;
+          p.timer = setTimeout(() => this.flush(path), 700 + Math.random() * 900);
+          return;
+        }
+        this.pending.delete(path);
+        this.onWriteError(e);
+        if (!this.pending.size) setSaving(false);
+        return;
+      }
+      p.writing = false;
+      if (p.seq !== seq || p.again) {
+        p.again = false;
+        p.timer = setTimeout(() => this.flush(path), 200);
+        return;
+      }
+      this.pending.delete(path);
+      if (!this.pending.size) { setSaving(false); markSaved(); }
+    },
+    onWriteError(e) {
+      const code = e && e.code;
+      if (code === 'invalid_argument') {
+        state.readOnly = true;
+        state.error = 'Bu sayfada veri kaydetme yetkiniz yok. Puanlarınız kaydedilmiyor; sayfanın sahibinden düzenleme izni isteyin.';
+      } else if (code === 'quota_exceeded') {
+        state.error = 'Kayıt alanı doldu. Ayarlar sekmesinden verileri dışa aktarıp eski puanları silin.';
+      } else if (code === 'resource_exhausted') {
+        state.error = 'Çok hızlı kayıt yapılıyor. Birkaç saniye bekleyip son değişikliği tekrar yapın.';
+      } else {
+        state.error = 'Son değişiklik kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.';
+      }
+      scheduleRender();
+    },
+    async bulk(ops, onProgress) {
+      let i = 0;
+      for (const op of ops) {
+        i += 1;
+        if (op.deleted) {
+          delete state[op.col][op.id];
+          if (state.mode === 'db') { try { await this.db.doc(op.col + '/' + op.id).delete(); } catch (e) { this.onWriteError(e); return false; } }
+        } else {
+          if (op.col === 'settings') state.settingsDoc = op.data; else state[op.col][op.id] = op.data;
+          if (state.mode === 'db') { try { await this.db.doc(op.col + '/' + op.id).set(op.data); } catch (e) { this.onWriteError(e); return false; } }
+        }
+        if (onProgress) onProgress(i, ops.length);
+      }
+      if (state.mode === 'local') saveLocal();
+      markSaved();
+      return true;
+    }
+  };
+
+  function setSaving(on) { state.saving = on; renderStatus(); }
+  function markSaved() { state.savedAt = new Date(); renderStatus(); const n = document.getElementById('save-note'); if (n) n.textContent = savedText(); }
+  function savedText() {
+    if (state.readOnly) return 'Salt okunur: değişiklikler kaydedilmiyor';
+    if (state.saving) return 'Kaydediliyor…';
+    if (!state.savedAt) return 'Değişiklikler otomatik kaydedilir';
+    return 'Kaydedildi · ' + state.savedAt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  /* ---------- scoring math ---------- */
+  function scoreDocId(model, test, gen, rater) { return [model, test, 'g' + gen, safeKey(rater)].join('__'); }
+  function stepScore(x, th, dir) {
+    for (let i = 0; i < 4; i += 1) {
+      if (dir === 'le' ? x <= th[i] : x >= th[i]) return 5 - i;
+    }
+    return 1;
+  }
+  function clipsFor(mid) {
+    const clips = new Map();
+    for (const d of Object.values(state.scores)) {
+      if (!d || d.model !== mid || !TEST.has(d.test)) continue;
+      const k = d.test + '__' + d.gen;
+      if (!clips.has(k)) clips.set(k, []);
+      clips.get(k).push(d);
+    }
+    return clips;
+  }
+  function docHasData(d) {
+    return !!(d && (d.status || typeof d.usable === 'boolean' || (d.s && Object.keys(d.s).length)));
+  }
+
+  function computeModel(mid) {
+    const st = S();
+    const m = state.models[mid] || {};
+    const perCrit = new Map();
+    let nClips = 0, refused = 0, sanitized = 0, usableKnown = 0, usable = 0;
+    const clipTotals = [];
+    for (const ds of clipsFor(mid).values()) {
+      const withData = ds.filter(docHasData);
+      if (!withData.length) continue;
+      const t = TEST.get(withData[0].test);
+      nClips += 1;
+      const statuses = withData.map(d => d.status).filter(Boolean);
+      const isRefused = statuses.includes('refused');
+      const isSan = !isRefused && statuses.includes('sanitized');
+      if (isRefused) refused += 1; else if (isSan) sanitized += 1;
+      if (isRefused) { usableKnown += 1; }
+      else {
+        const us = withData.map(d => d.usable).filter(v => typeof v === 'boolean');
+        if (us.length) { usableKnown += 1; if (us.filter(Boolean).length / us.length >= 0.5) usable += 1; }
+      }
+      const clipVals = [];
+      for (const cid of t.criteria) {
+        const c = CRIT.get(cid);
+        if (!c || c.kind !== 'output' || imp(c) <= 0) continue;
+        let val = null;
+        if (isRefused) { if (st.refusal === 'fail') val = 1; }
+        else {
+          const vs = withData.map(d => d.s && d.s[cid]).filter(v => typeof v === 'number');
+          if (vs.length) val = mean(vs);
+        }
+        if (val != null) {
+          if (!perCrit.has(cid)) perCrit.set(cid, []);
+          perCrit.get(cid).push(val);
+          clipVals.push(val);
+        }
+      }
+      if (clipVals.length) clipTotals.push(mean(clipVals));
+    }
+    const hitRate = usableKnown ? usable / usableKnown : null;
+    const refRate = nClips ? (refused + 0.5 * sanitized) / nClips : null;
+    const listPerSec = (typeof m.cost === 'number' && typeof m.secs === 'number' && m.secs > 0) ? m.cost / m.secs : null;
+    const effCost = listPerSec != null && hitRate != null ? (hitRate > 0 ? listPerSec / hitRate : Infinity) : null;
+
+    const crit = {};
+    for (const c of activeCriteria()) {
+      let v = null, n = 0, raw = null;
+      if (c.kind === 'output') {
+        const arr = perCrit.get(c.id) || [];
+        if (arr.length) { v = mean(arr); n = arr.length; }
+      } else if (c.kind === 'calc') {
+        if (c.calc === 'hit' && hitRate != null) { raw = hitRate; v = stepScore(hitRate, st.th.hit, 'ge'); n = usableKnown; }
+        if (c.calc === 'refusal' && refRate != null) { raw = refRate; v = stepScore(refRate, st.th.refusal, 'le'); n = nClips; }
+        if (c.calc === 'cost' && effCost != null) { raw = effCost; v = stepScore(effCost, st.th.cost, 'le'); n = 1; }
+        if (c.calc === 'speed' && typeof m.mins === 'number') { raw = m.mins; v = stepScore(m.mins, st.th.speed, 'le'); n = 1; }
+      } else if (c.kind === 'features') {
+        const f = m['f' + c.id];
+        if (Array.isArray(f)) {
+          const total = c.features.length;
+          const yes = c.features.filter((_, i) => f[i] === true).length;
+          raw = yes / total; v = 1 + 4 * raw; n = 1;
+        }
+      }
+      crit[c.id] = { v, n, raw };
+    }
+    let wAll = 0, wHave = 0, acc = 0;
+    const groups = {};
+    for (const g of GROUPS) groups[g.id] = { wAll: 0, wHave: 0, acc: 0 };
+    const fails = [], missing = [];
+    for (const c of activeCriteria()) {
+      const w = imp(c), r = crit[c.id], g = groups[c.group];
+      wAll += w; g.wAll += w;
+      if (r.v != null) { wHave += w; acc += w * norm(r.v); g.wHave += w; g.acc += w * norm(r.v); }
+      if (isGate(c)) {
+        if (r.v == null) missing.push(c);
+        else if (r.v < st.gateThr) fails.push(c);
+      }
+    }
+    const groupScores = {};
+    for (const g of GROUPS) {
+      const x = groups[g.id];
+      groupScores[g.id] = { v: x.wHave ? x.acc / x.wHave : null, coverage: x.wAll ? x.wHave / x.wAll : 0 };
+    }
+    return {
+      id: mid, total: wHave ? acc / wHave : null, coverage: wAll ? wHave / wAll : 0,
+      crit, groups: groupScores, fails, missing,
+      status: fails.length ? 'out' : (missing.length ? 'partial' : 'pass'),
+      nClips, refused, sanitized, hitRate, refRate, effCost, listPerSec,
+      spread: clipTotals.length > 1 ? Math.sqrt(mean(clipTotals.map(x => (x - mean(clipTotals)) ** 2))) : null
+    };
+  }
+  function computeAll() {
+    return modelList().map(m => computeModel(m.id)).sort((a, b) => {
+      const oa = a.status === 'out' ? 1 : 0, ob = b.status === 'out' ? 1 : 0;
+      if (oa !== ob) return oa - ob;
+      return (b.total ?? -1) - (a.total ?? -1);
+    });
+  }
+
+  /* ---------- rendering infrastructure ---------- */
+  let renderQueued = false;
+  function scheduleRender() {
+    if (renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(() => { renderQueued = false; renderAll(); });
+  }
+  function renderAll() {
+    renderStatus();
+    renderTabs();
+    const ae = document.activeElement;
+    const focusId = ae && ae.id ? ae.id : null;
+    let selStart = null, selEnd = null;
+    try { if (ae && 'selectionStart' in ae) { selStart = ae.selectionStart; selEnd = ae.selectionEnd; } } catch (e) { /* number inputs */ }
+    const panel = document.getElementById('panel-' + state.ui.tab);
+    for (const [id] of TABS) {
+      const p = document.getElementById('panel-' + id);
+      p.hidden = id !== state.ui.tab;
+      if (p.hidden && p.firstChild) p.replaceChildren();
+    }
+    const renderers = { ozet: renderOzet, modeller: renderModeller, testler: renderTestler, puanlama: renderPuanlama, sonuclar: renderSonuclar, kriterler: renderKriterler, ayarlar: renderAyarlar };
+    const scrollY = window.scrollY;
+    panel.replaceChildren(...[].concat(renderers[state.ui.tab]()));
+    if (state.error) panel.prepend(notice('crit', state.error));
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el && el !== document.activeElement) {
+        el.focus({ preventScroll: true });
+        try { if (selStart != null) el.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ }
+      }
+    }
+    if (Math.abs(window.scrollY - scrollY) > 2) window.scrollTo(0, scrollY);
+  }
+  function renderStatus() {
+    const el = document.getElementById('store-status');
+    let st = state.mode, label;
+    if (state.readOnly && state.mode !== 'connecting') { st = 'readonly'; label = 'Salt okunur'; }
+    else if (state.mode === 'connecting') label = 'Kayıt bağlanıyor…';
+    else if (state.mode === 'db') label = state.saving ? 'Paylaşılan kayıt · kaydediliyor…' : 'Paylaşılan kayıt · otomatik kaydediliyor';
+    else label = state.saving ? 'Bu tarayıcıda · kaydediliyor…' : 'Bu tarayıcıda kayıtlı';
+    el.dataset.state = st;
+    el.querySelector('.label').textContent = label;
+  }
+  function renderTabs() {
+    const wrap = document.getElementById('tabs');
+    const nModels = modelList().length;
+    wrap.replaceChildren(...TABS.map(([id, label]) => h('button', {
+      class: 'tab', role: 'tab', id: 'tab-' + id, 'aria-selected': String(state.ui.tab === id),
+      'aria-controls': 'panel-' + id, tabindex: state.ui.tab === id ? '0' : '-1',
+      onclick: () => go(id)
+    }, label, id === 'modeller' && nModels ? h('span', { class: 'count', text: String(nModels) }) : null)));
+  }
+  function go(tab) {
+    state.ui.tab = tab; saveUI();
+    try { history.replaceState(null, '', '#' + tab); } catch (e) { /* ignore */ }
+    renderAll();
+    scrollToPanelTop();
+  }
+  function scrollToPanelTop() {
+    const top = document.querySelector('.masthead').offsetHeight;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
+  document.getElementById('tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = TABS.findIndex(([id]) => id === state.ui.tab);
+    const j = (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+    go(TABS[j][0]);
+    document.getElementById('tab-' + TABS[j][0]).focus();
+  });
+
+  function notice(kind, text, extra) {
+    return h('div', { class: 'notice ' + kind, role: kind === 'crit' ? 'alert' : null },
+      h('span', { class: 'ico', 'aria-hidden': 'true', text: kind === 'info' ? 'i' : '!' }),
+      h('div', null, h('p', { text }), extra || null));
+  }
+  function toast(text) {
+    const t = h('div', { class: 'toast', role: 'status', text });
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+  function stamp() { return h('span', { class: 'stamp', title: 'Eleme kriteri' }, 'Eleme'); }
+  function statusBadge(r) {
+    const map = {
+      pass: ['pass', '✓', 'Geçti'],
+      out: ['out', '✕', 'Elendi'],
+      partial: ['partial', '!', 'Eksik veri']
+    };
+    const [cls, ico, label] = map[r.status];
+    return h('span', { class: 'status ' + cls }, h('span', { class: 'ico', 'aria-hidden': 'true', text: ico }), label);
+  }
+  function heatIndex(v100) { return clamp(Math.round(v100 / 100 * 6), 0, 6); }
+  function heatStyle(v100) { const i = heatIndex(v100); return 'background: var(--heat-' + i + '); color: var(--heat-ink-' + i + ');'; }
+
+  /* tooltip */
+  const tipEl = document.getElementById('tip');
+  function showTip(target, x, y) {
+    const text = target.getAttribute('data-tip');
+    if (!text) return;
+    const [head, ...rest] = text.split('\n');
+    tipEl.replaceChildren(h('strong', { text: head }), ...rest.map(r => h('div', { text: r })));
+    tipEl.hidden = false;
+    const r = tipEl.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > window.innerWidth - 8) left = Math.max(8, x - r.width - 14);
+    if (top + r.height > window.innerHeight - 8) top = Math.max(8, y - r.height - 14);
+    tipEl.style.left = left + 'px'; tipEl.style.top = top + 'px';
+  }
+  document.addEventListener('pointermove', e => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) showTip(t, e.clientX, e.clientY); else tipEl.hidden = true;
+  });
+  document.addEventListener('focusin', e => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (t) { const r = t.getBoundingClientRect(); showTip(t, r.left + r.width / 2, r.bottom); } else tipEl.hidden = true;
+  });
+  document.addEventListener('focusout', () => { tipEl.hidden = true; });
+  window.addEventListener('scroll', () => { tipEl.hidden = true; }, { passive: true });
+
+  async function copyText(text, fallbackEl) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Kopyalandı');
+    } catch (e) {
+      if (fallbackEl) {
+        const range = document.createRange();
+        range.selectNodeContents(fallbackEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(range);
+        toast('Metni seçtim; kopyalayabilirsiniz');
+      }
+    }
+  }
+  async function offerFile(filename, text) {
+    const c = window.claude;
+    if (c && typeof c.use === 'function') {
+      let dl = null;
+      try { dl = await c.use('downloads'); } catch (e) { dl = null; }
+      if (dl) {
+        try { await dl.save({ filename, data: text }); toast('Dosya hazır'); return; }
+        catch (e) { if (e && e.code === 'declined') return; }
+      }
+      showTextModal(filename, text);
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = h('a', { href: url, download: filename });
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) { showTextModal(filename, text); }
+  }
+  function showTextModal(filename, text) {
+    const ta = h('textarea', { id: 'export-text', readonly: true, 'aria-label': filename });
+    ta.value = text;
+    const back = h('div', { class: 'modal-back', onclick: e => { if (e.target === back) back.remove(); } },
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': filename },
+        h('h3', { text: filename }),
+        h('p', { class: 'small muted', text: 'Bu görünümde dosya indirilemiyor. Metni kopyalayıp bir dosyaya yapıştırın.' }),
+        ta,
+        h('div', { class: 'row' },
+          h('button', { class: 'btn primary', onclick: () => copyText(text, ta) }, 'Kopyala'),
+          h('button', { class: 'btn', onclick: () => back.remove() }, 'Kapat'))));
+    document.body.append(back);
+    ta.focus(); ta.select();
+  }
+
+  /* ---------- Özet ---------- */
+  function renderOzet() {
+    const active = activeCriteria();
+    const gates = active.filter(isGate);
+    const tw = totalWeight();
+    const nCore = TESTS.filter(t => t.core).length;
+    const out = [];
+    out.push(h('div', { class: 'section' },
+      h('p', { class: 'lead', text: 'Bu benchmark, İkinci Dünya Savaşı eğitim siteniz için video üreten yapay zekâları aynı testlerle karşılaştırır. Ağırlıklar sizin 1–10 önem puanlarınızdan gelir. 9 ve 10 verdiğiniz kriterler eleme kriteridir: bir model bu kriterlerden birinde ortalama ' + num(S().gateThr) + ' puanın altında kalırsa elenir.' }),
+      h('dl', { class: 'facts' },
+        fact('Aktif kriter', active.length),
+        fact('Eleme kriteri', gates.length),
+        fact('Test', TESTS.length + ' (' + nCore + ' çekirdek)'),
+        fact('Toplam ağırlık', tw))));
+
+    // weight distribution
+    const rows = GROUPS.map(g => {
+      const cs = active.filter(c => c.group === g.id);
+      const w = cs.reduce((s, c) => s + imp(c), 0);
+      return { g, cs, w, share: tw ? w / tw : 0, gates: cs.filter(isGate).length };
+    });
+    const maxShare = Math.max(...rows.map(r => r.share), 0.01);
+    const chart = h('div', { class: 'bars', role: 'list' }, rows.map(r => h('div', { class: 'bar-row', role: 'listitem' },
+      h('div', { class: 'bar-label' }, r.g.name, h('span', { class: 'sub', text: r.cs.length + ' kriter · ' + r.gates + ' eleme' })),
+      h('div', {
+        class: 'bar-track', tabindex: '0',
+        'data-tip': r.g.name + '\nÖnem toplamı ' + r.w + ' / ' + tw + '\nAğırlık payı ' + pct(r.share) + '\n' + r.gates + ' eleme kriteri'
+      },
+        h('div', { class: 'bar-fill', style: 'width:' + (r.share / maxShare * 82).toFixed(1) + '%' }),
+        h('span', { class: 'bar-value', text: pct(r.share) })))));
+    const gateChips = h('div', { class: 'chips' }, gates.map(c => h('span', { class: 'chip', 'data-tip': c.name + '\n' + c.question + '\nÖnem ' + imp(c), tabindex: '0' },
+      h('span', { class: 'mono', text: String(c.id) }), c.name)));
+
+    out.push(h('div', { class: 'grid-2' },
+      h('div', { class: 'section' },
+        h('h2', { text: 'Ağırlık dağılımı' }),
+        h('p', { class: 'small muted', text: 'Her kategorinin toplam puandaki payı. Önem puanlarınızın toplamından hesaplanır.' }),
+        chart),
+      h('div', { class: 'section' },
+        h('h2', { text: 'Eleme kriterleri' }),
+        h('p', { class: 'small muted', text: 'Önem ≥ ' + S().gateMin + ' olan kriterler. Ortalaması ' + num(S().gateThr) + ' altında kalan model elenir; veri yoksa "Eksik veri" görünür.' }),
+        gateChips)));
+
+    out.push(h('div', { class: 'grid-2' },
+      h('div', { class: 'section' },
+        h('h2', { text: 'Nasıl kullanılır' }),
+        h('ol', { class: 'steps' },
+          h('li', null, h('span', null, h('b', { text: 'Modelleri ekleyin. ' }), 'Fiyat, süre ve özellik bilgilerini Modeller sekmesine girin.')),
+          h('li', null, h('span', null, h('b', { text: 'Çekirdek testleri üretin. ' }), 'Testler sekmesindeki ' + nCore + ' prompt\'u her modelde ' + S().gens + ' kez, değiştirmeden çalıştırın.')),
+          h('li', null, h('span', null, h('b', { text: 'Dosyaları kör adlandırın. ' }), 'Videoları üreten kişi dosyaları T01_A_1.mp4 gibi adlandırsın; puanlayan modeli bilmesin.')),
+          h('li', null, h('span', null, h('b', { text: 'Puanlayın. ' }), 'Her üretim için durum, yayına uygunluk ve 1–5 kriter puanlarını girin.')),
+          h('li', null, h('span', null, h('b', { text: 'Finalistleri derinleştirin. ' }), 'Sonuçlar sekmesindeki ilk iki-üç modeli tüm testlerle ve 3 üretimle yeniden değerlendirin.'))),
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: () => go(modelList().length ? 'puanlama' : 'modeller') }, modelList().length ? 'Puanlamaya geç' : 'İlk modeli ekle'))),
+      h('div', { class: 'section' },
+        h('h2', { text: 'Test kuralları' }),
+        h('ul', { class: 'rules' }, DATA.protocol.map(p => h('li', { text: p }))))));
+
+    const results = computeAll().filter(r => r.total != null);
+    if (results.length) {
+      out.push(h('div', { class: 'section' },
+        h('div', { class: 'section-head' }, h('h2', { text: 'Şu anki sıralama' }), h('button', { class: 'btn ghost', onclick: () => go('sonuclar') }, 'Tüm sonuçlar →')),
+        leaderboard(results.slice(0, 3), true)));
+    }
+    return out;
+  }
+  function fact(label, value) { return h('div', null, h('dt', { text: label }), h('dd', { text: String(value) })); }
+
+  /* ---------- Modeller ---------- */
+  function renderModeller() {
+    const out = [];
+    const models = modelList();
+    const nameInput = h('input', { type: 'text', id: 'new-model', placeholder: 'Ör. Kling 3.0 Pro', autocomplete: 'off', 'aria-label': 'Model adı ve sürümü' });
+    const add = name => {
+      name = String(name || '').trim();
+      if (!name) { nameInput.focus(); return; }
+      const order = models.reduce((mx, m) => Math.max(mx, m.order || 0), 0) + 1;
+      if (Store.save('models', newId(), { name, plan: '', order, createdAt: new Date().toISOString() })) {
+        nameInput.value = '';
+        toast(name + ' eklendi');
+        renderAll();
+      }
+    };
+    nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(nameInput.value); } });
+    out.push(h('div', { class: 'section' },
+      h('div', { class: 'section-head' }, h('h2', { text: 'Test edilen modeller' })),
+      h('p', { class: 'small muted', text: 'Fiyat ve süre bilgileri maliyet ve hız puanını, kontrol listeleri teknik özellik, ticari hak ve erişim puanlarını hesaplar.' }),
+      h('form', { class: 'row', onsubmit: e => { e.preventDefault(); add(nameInput.value); } },
+        h('div', { style: 'flex: 1 1 260px; min-width: 0' }, nameInput),
+        h('button', { class: 'btn primary', type: 'submit', disabled: !state.ready || state.readOnly }, 'Model ekle')),
+      h('div', { class: 'chips', 'aria-label': 'Öneriler' },
+        h('span', { class: 'small muted', text: 'Hızlı ekle:' }),
+        DATA.modelSuggestions.map(s => h('button', { class: 'chip', type: 'button', disabled: !state.ready || state.readOnly, onclick: () => { nameInput.value = s + ' '; nameInput.focus(); } }, '+ ' + s)))));
+
+    if (!state.ready) { out.push(notice('info', 'Kayıt bağlanıyor. Birkaç saniye içinde düzenleyebilirsiniz.')); return out; }
+    if (!models.length) {
+      out.push(h('div', { class: 'empty' },
+        h('h3', { text: 'Henüz model yok' }),
+        h('p', { class: 'muted', text: 'Test edeceğiniz ilk yapay zekâyı yukarıdan ekleyin. Her model bir kart olarak burada görünecek.' })));
+      return out;
+    }
+    const results = new Map(computeAll().map(r => [r.id, r]));
+    out.push(h('div', { class: 'model-grid' }, models.map(m => modelCard(m, results.get(m.id)))));
+    return out;
+  }
+
+  function modelCard(m, r) {
+    const upd = patch => Store.save('models', m.id, Object.assign({}, state.models[m.id], patch));
+    const field = (key, label, attrs) => {
+      const id = 'mf-' + m.id + '-' + key;
+      const input = h('input', Object.assign({ id, type: 'number', min: '0', step: 'any', inputmode: 'decimal', value: typeof m[key] === 'number' ? String(m[key]) : '' }, attrs || {}));
+      input.addEventListener('change', () => { const v = parseNum(input.value); upd({ [key]: v }); scheduleRender(); });
+      return h('label', { class: 'field', for: id }, label, input);
+    };
+    const textField = (key, label, ph) => {
+      const id = 'mf-' + m.id + '-' + key;
+      const input = h('input', { id, type: 'text', value: m[key] || '', placeholder: ph || '' });
+      input.addEventListener('input', () => upd({ [key]: input.value }));
+      return h('label', { class: 'field', for: id }, label, input);
+    };
+    const featBlock = cid => {
+      const c = CRIT.get(cid);
+      const f = Array.isArray(m['f' + cid]) ? m['f' + cid] : null;
+      const yes = f ? c.features.filter((_, i) => f[i] === true).length : 0;
+      const status = f ? yes + ' / ' + c.features.length : 'değerlendirilmedi';
+      const box = h('div', { class: 'feat' }, c.features.map((txt, i) => {
+        const id = 'ff-' + m.id + '-' + cid + '-' + i;
+        const cb = h('input', { type: 'checkbox', id, checked: f ? f[i] === true : false });
+        cb.addEventListener('change', () => {
+          const cur = Array.isArray(state.models[m.id]['f' + cid]) ? state.models[m.id]['f' + cid].slice() : c.features.map(() => false);
+          cur[i] = cb.checked;
+          upd({ ['f' + cid]: cur });
+          scheduleRender();
+        });
+        return h('label', { class: 'check', for: id }, cb, h('span', { text: txt }));
+      }),
+      !f ? h('div', null, h('button', { class: 'btn small ghost', type: 'button', onclick: () => { upd({ ['f' + cid]: c.features.map(() => false) }); scheduleRender(); } }, 'Hiçbiri yok olarak işaretle')) : null);
+      return det('f-' + m.id + '-' + cid, [c.name + ' · ', h('span', { class: 'mono', text: status })], box);
+    };
+    const notes = h('textarea', { id: 'mf-' + m.id + '-notes', placeholder: 'Plan, kısıtlar, gözlemler…', rows: '2' });
+    notes.value = m.notes || '';
+    notes.addEventListener('input', () => upd({ notes: notes.value }));
+
+    let costLine = 'Liste fiyatı için klip başı ücret ve süre girin.';
+    if (r && r.listPerSec != null) {
+      costLine = 'Liste fiyatı ' + money(r.listPerSec) + ' / sn';
+      if (r.effCost != null) costLine += ' · etkin ' + (Number.isFinite(r.effCost) ? money(r.effCost) : '∞') + ' / kullanılabilir sn (isabet ' + pct(r.hitRate) + ')';
+      else costLine += ' · etkin maliyet için puanlanmış üretim gerekiyor';
+    }
+    const deleting = state.ui.delModel === m.id;
+    const nScores = Object.values(state.scores).filter(d => d.model === m.id).length;
+    return h('article', { class: 'card', 'aria-label': m.name },
+      h('div', { class: 'row spread' },
+        h('div', { class: 'row' }, h('span', { class: 'badge', title: 'Kör değerlendirme etiketi', text: blindLabel(m.id).replace('Model ', '') }), h('h3', { text: m.name || 'Adsız model' })),
+        r ? statusBadge(r) : null),
+      textField('name', 'Model adı ve sürümü'),
+      textField('plan', 'Plan veya erişim yolu', 'Ör. Pro plan, API, Higgsfield üzerinden'),
+      h('div', { class: 'inputs-3' },
+        field('cost', 'Klip başı ücret ($)'),
+        field('secs', 'Klip süresi (sn)'),
+        field('mins', 'Üretim süresi (dk)')),
+      h('p', { class: 'small muted', text: costLine }),
+      featBlock(35), featBlock(36), featBlock(37),
+      h('label', { class: 'field', for: 'mf-' + m.id + '-notes' }, 'Notlar', notes),
+      h('div', { class: 'row spread' },
+        h('span', { class: 'small muted', text: nScores + ' puan kaydı' }),
+        deleting
+          ? h('div', { class: 'row' },
+              h('button', { class: 'btn small danger', type: 'button', onclick: () => deleteModel(m.id) }, nScores ? 'Modeli ve ' + nScores + ' puanı sil' : 'Modeli sil'),
+              h('button', { class: 'btn small', type: 'button', onclick: () => { state.ui.delModel = ''; renderAll(); } }, 'Vazgeç'))
+          : h('button', { class: 'btn small ghost', type: 'button', disabled: state.readOnly, onclick: () => { state.ui.delModel = m.id; renderAll(); } }, 'Sil')));
+  }
+  async function deleteModel(id) {
+    const ops = Object.keys(state.scores).filter(k => state.scores[k].model === id).map(k => ({ col: 'scores', id: k, deleted: true }));
+    ops.push({ col: 'models', id, deleted: true });
+    state.ui.delModel = '';
+    if (state.mode === 'db') { toast('Siliniyor…'); await Store.bulk(ops); }
+    else { for (const op of ops) delete state[op.col][op.id]; saveLocal(); }
+    if (state.ui.sel.model === id) state.ui.sel.model = '';
+    renderAll();
+  }
+
+  /* ---------- Testler ---------- */
+  function renderTestler() {
+    const out = [];
+    const suite = state.ui.suite;
+    const list = suiteTests();
+    out.push(h('div', { class: 'section' },
+      h('div', { class: 'toolbar' },
+        h('h2', { text: 'Test prompt\'ları' }),
+        h('div', { class: 'seg', role: 'group', 'aria-label': 'Test seti' },
+          h('button', { type: 'button', 'aria-pressed': String(suite === 'core'), onclick: () => { state.ui.suite = 'core'; saveUI(); renderAll(); } }, 'Çekirdek (' + TESTS.filter(t => t.core).length + ')'),
+          h('button', { type: 'button', 'aria-pressed': String(suite === 'all'), onclick: () => { state.ui.suite = 'all'; saveUI(); renderAll(); } }, 'Tümü (' + TESTS.length + ')'))),
+      h('p', { class: 'small muted', text: 'Prompt\'lar İngilizce yazıldı çünkü modeller İngilizcede en tutarlı sonucu veriyor. Türkçe anlama ayrıca T16 ve T17 ile ölçülüyor. Prompt\'u değiştirmeden kopyalayın; aynı metin tüm modellere gitmeli.' })));
+    out.push(h('div', { class: 'test-list' }, list.map(testCard)));
+    return out;
+  }
+  function promptBlock(text, label) {
+    const pre = h('pre', { class: 'prompt', text });
+    return h('div', { class: 'prompt-wrap' },
+      h('div', { class: 'row spread' },
+        h('span', { class: 'small muted', text: label || 'Prompt' }),
+        h('button', { class: 'btn small', type: 'button', onclick: () => copyText(text, pre) }, 'Kopyala')),
+      pre);
+  }
+  function testCard(t) {
+    const crits = t.criteria.map(id => CRIT.get(id)).filter(c => c && imp(c) > 0);
+    const body = [];
+    if (t.type === 'multi') {
+      body.push(promptBlock(t.character, 'Karakter tanımı (her çekimin başına eklenir)'));
+      t.shots.forEach(s => body.push(promptBlock(t.character + ' ' + s.prompt, s.label + ' · karakter tanımıyla birlikte')));
+    } else {
+      body.push(promptBlock(t.prompt));
+    }
+    return h('article', { class: 'card', id: 'test-' + t.id },
+      h('div', { class: 'test-head' },
+        h('span', { class: 'test-id', text: t.id }),
+        h('h3', { text: t.title }),
+        h('span', { class: 'test-date', text: t.date })),
+      h('div', { class: 'chips' },
+        h('span', { class: 'chip solid', text: t.core ? 'Çekirdek' : 'Ek test' }),
+        h('span', { class: 'chip', text: TYPE_LABEL[t.type] }),
+        h('span', { class: 'chip', text: t.lang === 'TR' ? 'Türkçe prompt' : 'İngilizce prompt' })),
+      h('dl', { class: 'kv' },
+        h('dt', { text: 'Ölçtüğü' }), h('dd', { text: t.purpose }),
+        h('dt', { text: 'Ayarlar' }), h('dd', { text: t.settings }),
+        t.input ? [h('dt', { text: 'Girdi' }), h('dd', { text: t.input })] : null),
+      body,
+      t.note ? notice('info', t.note) : null,
+      det('t-' + t.id, 'Puanlanan kriterler (' + crits.length + ') ve kontrol listesi',
+        h('div', { class: 'section' },
+          h('div', { class: 'chips' }, crits.map(c => h('span', { class: 'chip', tabindex: '0', 'data-tip': c.name + '\n' + c.question + '\nÖnem ' + imp(c) + (isGate(c) ? ' · eleme kriteri' : '') },
+            h('span', { class: 'mono', text: String(c.id) }), c.name, isGate(c) ? stamp() : null))),
+          h('ul', { class: 'checklist' }, t.checklist.map(x => h('li', { text: x }))))));
+  }
+
+  /* ---------- Puanlama ---------- */
+  function currentSel() {
+    const models = modelList();
+    const sel = state.ui.sel;
+    if (!models.find(m => m.id === sel.model)) sel.model = models.length ? models[0].id : '';
+    const tests = suiteTests();
+    if (!tests.find(t => t.id === sel.test)) sel.test = tests[0].id;
+    sel.gen = clamp(parseInt(sel.gen, 10) || 1, 1, S().gens);
+    return sel;
+  }
+  function clipProgress(mid, testId) {
+    let done = 0;
+    for (let g = 1; g <= S().gens; g += 1) {
+      const any = Object.values(state.scores).some(d => d.model === mid && d.test === testId && d.gen === g && docHasData(d));
+      if (any) done += 1;
+    }
+    return done;
+  }
+  function renderPuanlama() {
+    const out = [];
+    const models = modelList();
+    if (!state.ready) { out.push(notice('info', 'Kayıt bağlanıyor. Birkaç saniye içinde puanlayabilirsiniz.')); return out; }
+    if (!models.length) {
+      out.push(h('div', { class: 'empty' },
+        h('h3', { text: 'Puanlamak için önce bir model ekleyin' }),
+        h('p', { class: 'muted', text: 'Modeller sekmesinde test edeceğiniz yapay zekâları ekleyin, sonra burada her üretimi puanlayın.' }),
+        h('button', { class: 'btn primary', onclick: () => go('modeller') }, 'Modeller sekmesine git')));
+      return out;
+    }
+    const sel = currentSel();
+    const st = S();
+    const t = TEST.get(sel.test);
+    const tests = suiteTests();
+    const raterKey = state.me.id;
+    const docId = scoreDocId(sel.model, sel.test, sel.gen, raterKey);
+    const doc = state.scores[docId] || { model: sel.model, test: sel.test, gen: sel.gen, rater: raterKey, s: {}, checks: [] };
+    const others = Object.entries(state.scores).filter(([k, d]) => k !== docId && d.model === sel.model && d.test === sel.test && d.gen === sel.gen && docHasData(d)).length;
+    const upd = patch => {
+      const next = Object.assign({}, state.scores[docId] || doc, patch, { at: new Date().toISOString() });
+      Store.save('scores', docId, next);
+    };
+
+    // pickers
+    const modelSel = h('select', { id: 'pick-model', 'aria-label': 'Model' }, models.map(m => h('option', { value: m.id, selected: m.id === sel.model ? true : null }, modelName(m.id))));
+    modelSel.addEventListener('change', () => { sel.model = modelSel.value; saveUI(); renderAll(); });
+    const testSel = h('select', { id: 'pick-test', 'aria-label': 'Test' }, tests.map(x => {
+      const p = clipProgress(sel.model, x.id);
+      return h('option', { value: x.id, selected: x.id === sel.test ? true : null }, x.id + ' · ' + x.title + '  (' + p + '/' + st.gens + ')');
+    }));
+    testSel.addEventListener('change', () => { sel.test = testSel.value; sel.gen = 1; saveUI(); renderAll(); });
+    const genSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Üretim numarası' },
+      Array.from({ length: st.gens }, (_, i) => i + 1).map(g => h('button', { type: 'button', id: 'gen-' + g, 'aria-pressed': String(sel.gen === g), onclick: () => { sel.gen = g; saveUI(); renderAll(); } }, String(g))));
+
+    // progress for this model
+    const planned = tests.length * st.gens;
+    const doneClips = tests.reduce((s, x) => s + clipProgress(sel.model, x.id), 0);
+    out.push(h('div', { class: 'section' },
+      h('div', { class: 'section-head' },
+        h('h2', { text: 'Puanlama' }),
+        h('span', { class: 'small muted', text: (state.ui.suite === 'all' ? 'Tüm testler' : 'Çekirdek testler') + ' · her test ' + st.gens + ' üretim' })),
+      h('div', { class: 'pickers' },
+        h('label', { class: 'field', for: 'pick-model' }, 'Model', modelSel),
+        h('label', { class: 'field', for: 'pick-test' }, 'Test', testSel),
+        h('div', { class: 'field' }, h('span', { text: 'Üretim' }), genSeg)),
+      h('div', { class: 'section', style: 'gap:6px' },
+        h('div', { class: 'row spread small' },
+          h('span', { text: modelName(sel.model) + ': ' + doneClips + ' / ' + planned + ' üretim puanlandı' }),
+          h('span', { class: 'muted', text: 'Değerlendiren: ' + (state.me.name || (state.mode === 'db' ? 'siz' : 'bu tarayıcı')) + (others ? ' · bu üretimi ' + others + ' kişi daha puanladı' : '') })),
+        h('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(planned), 'aria-valuenow': String(doneClips), 'aria-label': 'Puanlama ilerlemesi' },
+          h('span', { style: 'width:' + (planned ? doneClips / planned * 100 : 0).toFixed(1) + '%' })))));
+
+    if (state.readOnly) out.push(notice('warn', 'Salt okunur görünümdesiniz. Puan girebilirsiniz ama kaydedilmez.'));
+
+    // the test being scored
+    const testInfo = h('div', { class: 'card' },
+      h('div', { class: 'test-head' },
+        h('span', { class: 'test-id', text: t.id }), h('h3', { text: t.title }), h('span', { class: 'test-date', text: t.date })),
+      h('p', { class: 'small muted', text: 'Ölçtüğü: ' + t.purpose }),
+      det('sp', 'Prompt\'u göster',
+        h('div', { class: 'section' },
+          t.type === 'multi'
+            ? t.shots.map(s => promptBlock(t.character + ' ' + s.prompt, s.label))
+            : promptBlock(t.prompt),
+          t.input ? h('p', { class: 'small', text: 'Girdi: ' + t.input }) : null,
+          t.note ? h('p', { class: 'small muted', text: t.note }) : null)));
+    out.push(testInfo);
+
+    // status + usable
+    const status = doc.status || '';
+    const statusSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Üretim durumu' },
+      Object.entries(STATUS_LABEL).map(([k, label]) => h('button', {
+        type: 'button', id: 'st-' + k, 'aria-pressed': String(status === k),
+        onclick: () => { upd({ status: status === k ? '' : k }); renderAll(); }
+      }, label)));
+    const usableSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Yayına uygun mu' },
+      [[true, 'Evet'], [false, 'Hayır']].map(([v, label]) => h('button', {
+        type: 'button', id: 'us-' + v, 'aria-pressed': String(doc.usable === v), disabled: status === 'refused',
+        onclick: () => { upd({ usable: doc.usable === v ? null : v }); renderAll(); }
+      }, label)));
+    const form = h('div', { class: 'card' },
+      h('div', { class: 'grid-2', style: 'gap:14px' },
+        h('div', { class: 'field' }, h('span', { text: 'Durum' }), statusSeg,
+          h('span', { class: 'small muted', text: 'Sulandırıldı: sembol silindi ya da sahne istenenden yumuşak üretildi.' })),
+        h('div', { class: 'field' }, h('span', { text: 'Yayına uygun mu?' }), usableSeg,
+          h('span', { class: 'small muted', text: 'Küçük kırpma veya renk düzeltmesiyle sitede kullanılabilir mi?' }))));
+
+    const crits = t.criteria.map(id => CRIT.get(id)).filter(c => c && c.kind === 'output' && imp(c) > 0);
+    if (status === 'refused') {
+      form.append(notice('warn', st.refusal === 'fail'
+        ? 'Reddedilen üretimde bu testin tüm kriterleri 1 sayılır ve ret oranına eklenir.'
+        : 'Reddedilen üretim kriter puanlarına katılmaz; yalnızca ret oranına ve isabet oranına yansır.'));
+    } else {
+      const scored = crits.filter(c => typeof (doc.s || {})[c.id] === 'number').length;
+      form.append(h('div', { class: 'row spread' },
+        h('h3', { text: 'Kriter puanları' }),
+        h('span', { class: 'small muted mono', text: scored + ' / ' + crits.length })));
+      form.append(h('div', { class: 'crit-list' }, crits.map(c => critRow(c, doc, upd))));
+    }
+    const checks = Array.isArray(doc.checks) ? doc.checks : [];
+    form.append(det('ckl', 'Kontrol listesi',
+      h('div', { class: 'feat' }, t.checklist.map((txt, i) => {
+        const id = 'ck-' + i;
+        const cb = h('input', { type: 'checkbox', id, checked: checks[i] === true });
+        cb.addEventListener('change', () => {
+          const cur = (Array.isArray((state.scores[docId] || {}).checks) ? state.scores[docId].checks : []).slice();
+          cur[i] = cb.checked; upd({ checks: cur });
+        });
+        return h('label', { class: 'check', for: id }, cb, h('span', { text: txt }));
+      }))));
+    const note = h('textarea', { id: 'score-note', rows: '2', placeholder: 'Gözlemler: hatalı ayrıntı, saniye, dikkat çeken sorun…' });
+    note.value = doc.note || '';
+    note.addEventListener('input', () => upd({ note: note.value }));
+    form.append(h('label', { class: 'field', for: 'score-note' }, 'Not', note));
+
+    const flat = [];
+    tests.forEach(x => { for (let g = 1; g <= st.gens; g += 1) flat.push([x.id, g]); });
+    const idx = flat.findIndex(([x, g]) => x === sel.test && g === sel.gen);
+    const move = d => { const nx = flat[clamp(idx + d, 0, flat.length - 1)]; sel.test = nx[0]; sel.gen = nx[1]; saveUI(); renderAll(); scrollToPanelTop(); };
+    form.append(h('div', { class: 'savebar' },
+      h('span', { class: 'saved-note', id: 'save-note', text: savedText() }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', disabled: idx <= 0, onclick: () => move(-1) }, '← Önceki'),
+        h('button', { class: 'btn primary', type: 'button', disabled: idx >= flat.length - 1, onclick: () => move(1) }, 'Sonraki →'))));
+    out.push(form);
+    return out;
+  }
+  function critRow(c, doc, upd) {
+    const val = (doc.s || {})[c.id];
+    const seg = h('div', { class: 'seg scores', role: 'group', 'aria-label': c.name + ' puanı' },
+      [1, 2, 3, 4, 5].map(v => h('button', {
+        type: 'button', id: 'sc-' + c.id + '-' + v, 'aria-pressed': String(val === v),
+        title: DATA.scale.find(x => x.score === v).label,
+        onclick: () => {
+          const s = Object.assign({}, (state.scores[scoreDocId(doc.model, doc.test, doc.gen, state.me.id)] || doc).s || {});
+          if (s[c.id] === v) delete s[c.id]; else s[c.id] = v;
+          upd({ s });
+          renderAll();
+        }
+      }, String(v))));
+    return h('div', { class: 'crit-row' },
+      h('div', null,
+        h('div', { class: 'crit-name' }, h('span', { class: 'no', text: String(c.id) }), c.name, ' ', isGate(c) ? stamp() : null),
+        h('div', { class: 'crit-q', text: c.question })),
+      seg,
+      det('cr-' + c.id, 'Puan rehberi',
+        h('div', { class: 'anchors' },
+          ['5', '3', '1'].map(k => h('div', null, h('b', { text: k }), h('span', { text: c.anchors[k] }))),
+          h('div', null, h('b', { text: '·' }), h('span', { class: 'muted', text: '4 ve 2 ara değerlerdir.' }))), true));
+  }
+
+  /* ---------- Sonuçlar ---------- */
+  function leaderboard(results, compact) {
+    const rows = results.map((r, i) => {
+      const out = r.status === 'out';
+      const v = r.total;
+      return h('tr', null,
+        h('td', { class: 'num', text: out ? '—' : String(i + 1) }),
+        h('td', null, h('div', { style: 'font-weight:600', text: modelName(r.id) }),
+          !compact && r.fails.length ? h('div', { class: 'small muted', text: 'Eleyen: ' + r.fails.map(c => c.name + ' (' + num(r.crit[c.id].v) + ')').join(', ') }) : null,
+          !compact && !r.fails.length && r.missing.length ? h('div', { class: 'small muted', text: 'Verisi eksik: ' + r.missing.map(c => c.name).join(', ') }) : null),
+        h('td', null, v == null ? h('span', { class: 'muted', text: '—' }) : h('div', {
+          class: 'score-cell', tabindex: '0',
+          'data-tip': modelName(r.id) + '\nToplam ' + num(v) + ' / 100\nKapsam ' + pct(r.coverage) + ' (ağırlığa göre)'
+        },
+          h('div', { class: 'track' }, h('div', { class: 'bar-fill', style: 'width:' + clamp(v, 1, 100).toFixed(1) + '%' })),
+          h('span', { class: 'bar-value', text: num(v) }))),
+        h('td', { class: 'num', text: pct(r.coverage) }),
+        h('td', null, statusBadge(r)),
+        compact ? null : h('td', { class: 'num', text: r.hitRate == null ? '—' : pct(r.hitRate) }),
+        compact ? null : h('td', { class: 'num', text: r.refRate == null ? '—' : pct(r.refRate) }),
+        compact ? null : h('td', { class: 'num', text: r.effCost == null ? '—' : (Number.isFinite(r.effCost) ? money(r.effCost) : '∞') }));
+    });
+    return h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null,
+        h('th', { class: 'num', text: 'Sıra' }), h('th', { text: 'Model' }), h('th', { text: 'Toplam puan (0–100)' }),
+        h('th', { class: 'num', text: 'Kapsam' }), h('th', { text: 'Durum' }),
+        compact ? null : h('th', { class: 'num', text: 'İsabet' }),
+        compact ? null : h('th', { class: 'num', text: 'Ret / sansür' }),
+        compact ? null : h('th', { class: 'num', text: 'Etkin $/sn' }))),
+      h('tbody', null, rows)));
+  }
+  function renderSonuclar() {
+    const out = [];
+    const st = S();
+    const models = modelList();
+    if (!models.length) {
+      out.push(h('div', { class: 'empty' },
+        h('h3', { text: 'Sonuç yok' }),
+        h('p', { class: 'muted', text: 'Model ekleyip üretimleri puanladıkça sıralama, kategori puanları ve eleme durumu burada oluşur.' }),
+        h('button', { class: 'btn primary', onclick: () => go('modeller') }, 'Model ekle')));
+      return out;
+    }
+    const results = computeAll();
+    const any = results.some(r => r.total != null);
+    out.push(h('div', { class: 'section' },
+      h('div', { class: 'section-head' },
+        h('h2', { text: 'Sıralama' }),
+        st.blind ? h('label', { class: 'check small', for: 'reveal' },
+          h('input', { type: 'checkbox', id: 'reveal', checked: state.ui.reveal, onchange: e => { state.ui.reveal = e.target.checked; saveUI(); renderAll(); } }),
+          h('span', { text: 'Model adlarını göster' })) : null),
+      h('p', { class: 'small muted', text: 'Toplam puan, ölçülen kriterlerin önem ağırlıklı ortalamasıdır (1 → 0, 5 → 100). Kapsam, toplam ağırlığın ne kadarının ölçüldüğünü gösterir. Eleme: önem ≥ ' + st.gateMin + ' olan bir kriterde ortalama < ' + num(st.gateThr) + '.' }),
+      leaderboard(results, false)));
+    if (!any) { out.push(notice('info', 'Henüz puan yok. Puanlama sekmesinde ilk üretimi puanladığınızda sonuçlar burada belirir.')); return out; }
+
+    // gates every model failed
+    const gateCs = activeCriteria().filter(isGate);
+    const allFail = gateCs.filter(c => results.every(r => r.crit[c.id] && r.crit[c.id].v != null && r.crit[c.id].v < st.gateThr));
+    if (results.length > 1 && allFail.length) {
+      out.push(notice('warn', 'Şu eleme kriterlerinde tüm modeller eşiğin altında kaldı: ' + allFail.map(c => c.name).join(', ') + '. Bu ihtiyaç için başka bir yol düşünün (ör. arşiv görüntüsü ya da canlandırma) ya da Kriterler sekmesinde bu kriterin önemini gözden geçirin.'));
+    }
+
+    // category heat table
+    const legend = h('div', { class: 'legend' },
+      h('span', null, 'Düşük'),
+      h('span', { class: 'ramp', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map(i => h('i', { style: 'background: var(--heat-' + i + ')' }))),
+      h('span', null, 'Yüksek'),
+      h('span', { class: 'sw' }, h('i', { style: 'box-shadow: inset 0 0 0 2px var(--crit); background: transparent' }), '✕ eleme eşiğinin altında'));
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Kategori puanları' }),
+      h('p', { class: 'small muted', text: 'Her kategori kendi içinde önem ağırlıklı ortalamadır (0–100).' }),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'heat' },
+        h('thead', null, h('tr', null, h('th', { text: 'Model' }), GROUPS.map(g => h('th', { class: 'model', text: g.name })))),
+        h('tbody', null, results.map(r => h('tr', null,
+          h('td', { style: 'font-weight:600', text: modelName(r.id) }),
+          GROUPS.map(g => {
+            const x = r.groups[g.id];
+            if (x.v == null) return h('td', { class: 'h na', text: '—' });
+            return h('td', {
+              class: 'h', style: heatStyle(x.v), tabindex: '0',
+              'data-tip': modelName(r.id) + ' · ' + g.name + '\n' + num(x.v) + ' / 100\nKapsam ' + pct(x.coverage)
+            }, num(x.v, 0));
+          })))))),
+      legend));
+
+    // criterion detail
+    const head = h('tr', null, h('th', { text: 'Kriter' }), h('th', { class: 'num', text: 'Önem' }), results.map(r => h('th', { class: 'model', text: modelName(r.id) })));
+    const body = [];
+    for (const g of GROUPS) {
+      const cs = activeCriteria().filter(c => c.group === g.id);
+      if (!cs.length) continue;
+      body.push(h('tr', { class: 'group-row' }, h('td', { colspan: String(2 + results.length), text: g.id + ' · ' + g.name })));
+      for (const c of cs) {
+        body.push(h('tr', null,
+          h('td', null, h('div', { class: 'crit-cell' }, h('span', null, h('span', { class: 'mono muted', text: c.id + ' ' }), c.name, ' ', isGate(c) ? stamp() : null))),
+          h('td', { class: 'num', text: String(imp(c)) }),
+          results.map(r => {
+            const x = r.crit[c.id];
+            if (!x || x.v == null) return h('td', { class: 'h na', text: '—' });
+            const fail = isGate(c) && x.v < st.gateThr;
+            let detail = 'n = ' + x.n;
+            if (c.calc === 'hit') detail = 'İsabet ' + pct(x.raw);
+            if (c.calc === 'refusal') detail = 'Ret / sansür ' + pct(x.raw);
+            if (c.calc === 'cost') detail = 'Etkin ' + (Number.isFinite(x.raw) ? money(x.raw) : '∞') + ' / sn';
+            if (c.calc === 'speed') detail = num(x.raw) + ' dk';
+            if (c.kind === 'features') detail = pct(x.raw) + ' madde karşılanıyor';
+            return h('td', {
+              class: 'h' + (fail ? ' fail' : ''), style: heatStyle(norm(x.v)), tabindex: '0',
+              'data-tip': modelName(r.id) + ' · ' + c.name + '\n' + num(x.v) + ' / 5' + (fail ? ' · eleme eşiğinin altında' : '') + '\n' + detail
+            }, num(x.v));
+          })));
+      }
+    }
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Kriter ayrıntısı' }),
+      h('p', { class: 'small muted', text: 'Hücreler 1–5 ortalamasını gösterir. Klip puanları önce değerlendiriciler arasında, sonra üretimler arasında ortalanır.' }),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'heat' }, h('thead', null, head), h('tbody', null, body))),
+      legend.cloneNode(true)));
+
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Dışa aktar' }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => offerFile('benchmark-sonuclar.csv', resultsCsv(results)) }, 'Sonuçlar (CSV)'),
+        h('button', { class: 'btn', onclick: () => offerFile('benchmark-puanlar.csv', scoresCsv()) }, 'Tüm puanlar (CSV)'),
+        h('button', { class: 'btn', onclick: () => offerFile('benchmark-yedek.json', exportJson()) }, 'Yedek (JSON)'))));
+    return out;
+  }
+
+  function csvCell(v) {
+    if (v == null) return '';
+    const s = String(v);
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function csv(rows) { return '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\n'); }
+  function resultsCsv(results) {
+    const cs = activeCriteria();
+    const head = ['model', 'durum', 'toplam_0_100', 'kapsam', 'isabet', 'ret_sansur', 'etkin_maliyet_usd_sn']
+      .concat(GROUPS.map(g => 'kategori_' + g.id))
+      .concat(cs.map(c => 'k' + c.id + '_' + c.name));
+    const rows = results.map(r => [modelName(r.id, true), { pass: 'Geçti', out: 'Elendi', partial: 'Eksik veri' }[r.status],
+      r.total == null ? '' : num(r.total), num(r.coverage * 100, 0), r.hitRate == null ? '' : num(r.hitRate * 100, 0),
+      r.refRate == null ? '' : num(r.refRate * 100, 0), r.effCost == null ? '' : (Number.isFinite(r.effCost) ? num(r.effCost, 3) : 'inf')]
+      .concat(GROUPS.map(g => r.groups[g.id].v == null ? '' : num(r.groups[g.id].v)))
+      .concat(cs.map(c => r.crit[c.id].v == null ? '' : num(r.crit[c.id].v, 2))));
+    return csv([head].concat(rows));
+  }
+  function raterLabel(id) {
+    if (id === state.me.id) return state.me.name || 'siz';
+    if (state.names[id]) return state.names[id];
+    // Account ids are opaque and never shown; unnamed raters get a stable ordinal instead.
+    const ids = [...new Set(Object.values(state.scores).map(d => d.rater).filter(r => r && r !== state.me.id && !state.names[r]))].sort();
+    return 'Değerlendirici ' + (ids.indexOf(id) + 1);
+  }
+  function scoresCsv() {
+    const outs = CRITERIA.filter(c => c.kind === 'output');
+    const head = ['model', 'test', 'uretim', 'degerlendiren', 'durum', 'yayina_uygun'].concat(outs.map(c => 'k' + c.id)).concat(['not', 'zaman']);
+    const rows = Object.values(state.scores).filter(docHasData).sort((a, b) => (a.model + a.test + a.gen).localeCompare(b.model + b.test + b.gen)).map(d =>
+      [modelName(d.model, true), d.test, d.gen, raterLabel(d.rater), STATUS_LABEL[d.status] || '',
+        d.usable === true ? 'evet' : d.usable === false ? 'hayır' : '']
+        .concat(outs.map(c => (d.s && typeof d.s[c.id] === 'number') ? d.s[c.id] : ''))
+        .concat([d.note || '', d.at || '']));
+    return csv([head].concat(rows));
+  }
+  function exportJson() {
+    return JSON.stringify({ format: 'ww2-video-benchmark', version: DATA.version, exportedAt: new Date().toISOString(), settings: state.settingsDoc, models: state.models, scores: state.scores }, null, 2);
+  }
+
+  /* ---------- Kriterler ---------- */
+  function renderKriterler() {
+    const out = [];
+    const st = S();
+    const tw = totalWeight();
+    const hasOverrides = Object.keys(st.weights).length > 0;
+    out.push(h('div', { class: 'section' },
+      h('div', { class: 'section-head' },
+        h('h2', { text: 'Kriterler ve ağırlıklar' }),
+        hasOverrides ? h('button', { class: 'btn small', disabled: state.readOnly || !state.ready, onclick: () => { saveSettings({ weights: {} }); renderAll(); } }, 'İlk cevaplarınıza dön') : null),
+      h('p', { class: 'small muted', text: 'Önem puanlarını değiştirirseniz ağırlıklar ve eleme kriterleri hemen yeniden hesaplanır. Ölçüm türü: "Klip" her üretimde 1–5 puanlanır; "Hesap" puanlardan ya da model bilgilerinden otomatik çıkar; "Liste" kontrol listesinden hesaplanır.' })));
+    const kindLabel = c => c.kind === 'output' ? 'Klip' : c.kind === 'calc' ? 'Hesap' : c.kind === 'features' ? 'Liste' : 'Kapalı';
+    const rows = [];
+    for (const g of GROUPS) {
+      const cs = CRITERIA.filter(c => c.group === g.id);
+      const gw = cs.reduce((s, c) => s + imp(c), 0);
+      rows.push(h('tr', { class: 'group-row' }, h('td', { colspan: '5', text: g.id + ' · ' + g.name + ' · ' + pct(tw ? gw / tw : 0) })));
+      for (const c of cs) {
+        const id = 'w-' + c.id;
+        const input = h('input', { type: 'number', id, class: 'weight-input', min: '0', max: '10', step: '1', value: String(imp(c)), disabled: c.kind === 'off' || state.readOnly || !state.ready, 'aria-label': c.name + ' önem puanı' });
+        input.addEventListener('change', () => {
+          const v = clamp(Math.round(parseNum(input.value) ?? c.importance), 0, 10);
+          const w = Object.assign({}, S().weights);
+          if (v === c.importance) delete w[c.id]; else w[c.id] = v;
+          saveSettings({ weights: w });
+          renderAll();
+        });
+        let detail;
+        if (c.kind === 'output') {
+          detail = h('div', { class: 'anchors' }, ['5', '3', '1'].map(k => h('div', null, h('b', { text: k }), h('span', { text: c.anchors[k] }))));
+        } else {
+          detail = h('div', { class: 'section', style: 'gap:6px' },
+            h('p', { class: 'small', text: c.method }),
+            c.calc ? thresholdLine(c.calc) : null,
+            c.features ? h('ul', { class: 'checklist small' }, c.features.map(f => h('li', { text: f }))) : null);
+        }
+        const nTests = TESTS.filter(t => t.criteria.includes(c.id)).length;
+        rows.push(h('tr', null,
+          h('td', { class: 'num mono', text: String(c.id) }),
+          h('td', null, h('div', { class: 'crit-cell' },
+            h('span', { style: 'font-weight:600', text: c.name }),
+            h('span', { class: 'small muted', text: c.question + (c.kind === 'output' ? ' · ' + nTests + ' testte' : '') }),
+            det('kr-' + c.id, c.kind === 'output' ? 'Puan rehberi' : 'Hesaplama', detail, true))),
+          h('td', null, input),
+          h('td', { class: 'num', text: tw && imp(c) ? pct(imp(c) / tw) : '—' }),
+          h('td', null, h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'small', text: kindLabel(c) }), isGate(c) ? stamp() : null))));
+      }
+    }
+    out.push(h('div', { class: 'table-wrap' }, h('table', null,
+      h('thead', null, h('tr', null, h('th', { class: 'num', text: 'No' }), h('th', { text: 'Kriter' }), h('th', { text: 'Önem (0–10)' }), h('th', { class: 'num', text: 'Ağırlık' }), h('th', { text: 'Ölçüm' }))),
+      h('tbody', null, rows))));
+    out.push(h('div', { class: 'section' },
+      h('h3', { text: '1–5 puan ölçeği' }),
+      h('div', { class: 'anchors' }, DATA.scale.map(s => h('div', null, h('b', { text: String(s.score) }), h('span', null, h('b', { style: 'font-family: var(--font-body); font-weight: 600', text: s.label + ': ' }), s.desc))))));
+    return out;
+  }
+  function thresholdLine(calc) {
+    const th = S().th[calc];
+    const info = DATA.thresholdInfo[calc];
+    const f = v => calc === 'hit' || calc === 'refusal' ? pct(v) : calc === 'cost' ? money(v) : num(v) + ' dk';
+    const sym = info.dir === 'le' ? '≤ ' : '≥ ';
+    return h('p', { class: 'small mono', text: info.label + ': ' + [5, 4, 3, 2].map((s, i) => s + ' puan ' + sym + f(th[i])).join(' · ') + ' · aksi hâlde 1' });
+  }
+
+  /* ---------- Ayarlar ---------- */
+  function saveSettings(patch) {
+    const cur = Object.assign({}, state.settingsDoc || {});
+    return Store.save('settings', 'main', Object.assign(cur, patch, { at: new Date().toISOString() }));
+  }
+  function renderAyarlar() {
+    const out = [];
+    const st = S();
+    const dis = state.readOnly || !state.ready;
+    const gensSel = h('select', { id: 'set-gens', disabled: dis }, [1, 2, 3, 4, 5].map(n => h('option', { value: String(n), selected: n === st.gens ? true : null }, n + ' üretim')));
+    gensSel.addEventListener('change', () => { saveSettings({ gensPerTest: parseInt(gensSel.value, 10) }); renderAll(); });
+    const gateMin = h('input', { type: 'number', id: 'set-gatemin', min: '1', max: '10', step: '1', value: String(st.gateMin), disabled: dis });
+    gateMin.addEventListener('change', () => { const v = clamp(Math.round(parseNum(gateMin.value) ?? 9), 1, 11); saveSettings({ gateMinImportance: v }); renderAll(); });
+    const gateThr = h('input', { type: 'number', id: 'set-gatethr', min: '1', max: '5', step: '0.1', value: String(st.gateThr), disabled: dis });
+    gateThr.addEventListener('change', () => { const v = clamp(parseNum(gateThr.value) ?? 2.5, 1, 5); saveSettings({ gateThreshold: v }); renderAll(); });
+    const refusal = h('div', { class: 'feat' },
+      [['fail', 'Reddedilen üretimde testin tüm kriterleri 1 sayılsın (önerilen)'], ['skip', 'Reddedilen üretim kriter puanlarına katılmasın; yalnızca ret oranına yansısın']].map(([v, label]) => {
+        const id = 'set-ref-' + v;
+        const rb = h('input', { type: 'radio', name: 'refusal', id, checked: st.refusal === v, disabled: dis });
+        rb.addEventListener('change', () => { if (rb.checked) { saveSettings({ refusalPolicy: v }); renderAll(); } });
+        return h('label', { class: 'check', for: id }, rb, h('span', { text: label }));
+      }));
+    const blind = h('input', { type: 'checkbox', id: 'set-blind', checked: st.blind, disabled: dis });
+    blind.addEventListener('change', () => { saveSettings({ blind: blind.checked }); renderAll(); });
+
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Test düzeni' }),
+      h('div', { class: 'grid-2' },
+        h('div', { class: 'card' },
+          h('label', { class: 'field', for: 'set-gens' }, 'Her test için üretim sayısı', gensSel),
+          h('p', { class: 'small muted', text: 'İlk tur için 2, finalistler için 3 önerilir. Fazlası daha güvenilir ama daha pahalıdır.' }),
+          h('label', { class: 'check', for: 'set-blind' }, blind, h('span', null, h('b', { text: 'Kör değerlendirme. ' }), 'Puanlama ve sonuçlarda model adları yerine Model A, B, C… görünür.'))),
+        h('div', { class: 'card' },
+          h('h3', { text: 'Eleme kuralı' }),
+          h('div', { class: 'inputs-3', style: 'grid-template-columns: 1fr 1fr' },
+            h('label', { class: 'field', for: 'set-gatemin' }, 'En düşük önem', gateMin),
+            h('label', { class: 'field', for: 'set-gatethr' }, 'Eşik (1–5)', gateThr)),
+          h('p', { class: 'small muted', text: 'Önemi bu değere eşit ya da yüksek olan kriterlerde ortalaması eşiğin altında kalan model elenir.' }),
+          h('h3', { text: 'Reddedilen üretimler' }), refusal))));
+
+    // thresholds
+    const thCards = ['cost', 'hit', 'refusal', 'speed'].map(calc => {
+      const info = DATA.thresholdInfo[calc];
+      const th = st.th[calc];
+      const isPct = calc === 'hit' || calc === 'refusal';
+      const inputs = [5, 4, 3, 2].map((score, i) => {
+        const id = 'th-' + calc + '-' + i;
+        const shown = isPct ? Math.round(th[i] * 100) : th[i];
+        const inp = h('input', { type: 'number', id, step: 'any', min: '0', value: String(shown), disabled: dis });
+        inp.addEventListener('change', () => {
+          let v = parseNum(inp.value); if (v == null) return;
+          if (isPct) v = v / 100;
+          const cur = Object.assign({}, (state.settingsDoc || {}).thresholds || {});
+          const arr = (cur[calc] || DATA.defaults.thresholds[calc]).slice();
+          arr[i] = v; cur[calc] = arr;
+          saveSettings({ thresholds: cur }); renderAll();
+        });
+        return h('label', { class: 'field', for: id }, score + ' puan ' + (info.dir === 'le' ? '≤' : '≥') + (isPct ? ' (%)' : calc === 'cost' ? ' ($)' : ' (dk)'), inp);
+      });
+      return h('div', { class: 'card' }, h('h3', { text: info.label }),
+        h('div', { class: 'inputs-3', style: 'grid-template-columns: repeat(4, minmax(0, 1fr))' }, inputs),
+        h('p', { class: 'small muted', text: 'Hiçbirini karşılamayan değer 1 puan alır.' }));
+    });
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Hesaplanan kriterlerin eşikleri' }),
+      h('p', { class: 'small muted', text: 'Bütçenize göre ayarlayın. Maliyet eşikleri, başarısız denemeler dahil kullanılabilir saniye başına dolar cinsindendir.' }),
+      h('div', { class: 'grid-2' }, thCards)));
+
+    // data
+    const fileInput = h('input', { type: 'file', id: 'import-file', accept: '.json,application/json', hidden: true });
+    fileInput.addEventListener('change', () => importFile(fileInput.files && fileInput.files[0]));
+    const nScores = Object.values(state.scores).filter(docHasData).length;
+    const confirming = state.ui.confirmWipe;
+    out.push(h('div', { class: 'section' },
+      h('h2', { text: 'Veri' }),
+      h('p', { class: 'small muted', text: state.mode === 'db'
+        ? 'Puanlar bu sayfanın paylaşılan kaydında tutuluyor. Sayfayı paylaştığınız ve düzenleme izni verdiğiniz kişiler aynı verileri görür ve puan ekleyebilir.'
+        : 'Puanlar yalnızca bu tarayıcıda tutuluyor. Başka cihaza taşımak ya da yedeklemek için JSON olarak dışa aktarın.' }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => offerFile('benchmark-yedek.json', exportJson()) }, 'Yedeği dışa aktar (JSON)'),
+        h('button', { class: 'btn', disabled: dis, onclick: () => fileInput.click() }, 'Yedeği içe aktar'),
+        fileInput,
+        confirming
+          ? h('span', { class: 'row' },
+              h('button', { class: 'btn danger', onclick: async () => { state.ui.confirmWipe = false; await wipeScores(); } }, nScores + ' puan kaydını sil'),
+              h('button', { class: 'btn', onclick: () => { state.ui.confirmWipe = false; renderAll(); } }, 'Vazgeç'))
+          : h('button', { class: 'btn ghost danger', disabled: dis || !nScores, onclick: () => { state.ui.confirmWipe = true; renderAll(); } }, 'Tüm puanları sil'))));
+    return out;
+  }
+  async function wipeScores() {
+    const ops = Object.keys(state.scores).map(id => ({ col: 'scores', id, deleted: true }));
+    toast('Siliniyor…');
+    await Store.bulk(ops);
+    renderAll();
+  }
+  function importFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      let o;
+      try { o = JSON.parse(String(reader.result)); } catch (e) { state.error = 'Dosya okunamadı: geçerli bir JSON değil.'; renderAll(); return; }
+      if (!o || o.format !== 'ww2-video-benchmark' || typeof o.models !== 'object' || typeof o.scores !== 'object') {
+        state.error = 'Bu dosya benchmark yedeği gibi görünmüyor. "Yedeği dışa aktar" ile alınmış bir JSON seçin.';
+        renderAll(); return;
+      }
+      const ops = [];
+      if (o.settings && typeof o.settings === 'object') ops.push({ col: 'settings', id: 'main', data: o.settings });
+      for (const [id, m] of Object.entries(o.models || {})) if (m && typeof m === 'object') ops.push({ col: 'models', id: safeKey(id), data: m });
+      for (const [id, d] of Object.entries(o.scores || {})) if (d && typeof d === 'object') ops.push({ col: 'scores', id: safeKey(id), data: d });
+      state.error = '';
+      toast(ops.length + ' kayıt içe aktarılıyor…');
+      const ok = await Store.bulk(ops);
+      if (ok) toast('İçe aktarma tamamlandı');
+      renderAll();
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- boot ---------- */
+  const hash = (location.hash || '').replace('#', '');
+  if (TABS.some(([id]) => id === hash)) state.ui.tab = hash;
+  renderAll();
+  Store.init().then(async () => {
+    if (Store.user) {
+      try {
+        const ids = [...new Set(Object.values(state.scores).map(d => d.rater).filter(Boolean))];
+        if (ids.length) {
+          const ps = await Store.user.profiles(ids);
+          for (const id of ids) if (ps[id] && ps[id].name) state.names[id] = ps[id].name;
+        }
+      } catch (e) { /* names are optional */ }
+    }
+    scheduleRender();
+  });
+})();
+</script>
