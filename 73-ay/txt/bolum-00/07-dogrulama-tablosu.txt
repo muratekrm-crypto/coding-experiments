@@ -1,0 +1,28 @@
+7. Doğrulama tablosu
+
+Ağ politikası kaynak sayfalarını açmama izin vermediği için “arama özeti” yazan satırlarda yalnızca arama sonuçlarının özetlerini görebildim.
+
+— Bilgi — Kaynak — Nasıl doğrulandı
+1 — Ateşkes 11 Kasım 1918’de saat 05.00 sularında bir vagonda imzalandı, 11.00’de yürürlüğe girdi — The National Archives (UK); Chemins de mémoire — İki kurumsal kaynak (arama özeti). Ateşkes metnindeki saat ifadesi birincil metinden ayrıca kontrol edilecek ⚑
+2 — Churchill Mühimmat Bakanı’ydı; o anı 1929’da Big Ben’i beklediğini yazarak anlattı — International Churchill Society; Martin Gilbert’in sitesi — İki kaynak (arama özeti); kitaptaki sayfa ⚑
+3 — Hitler 13–14 Ekim 1918’de gazla gözleri geçici olarak kör oldu, 21 Ekim–19 Kasım arasında Pasewalk’taydı; rütbesi onbaşıydı (Gefreiter) — Kershaw, Hubris; Arquivos de Neuro-Psiquiatria’daki (SciELO) tıp tarihi makalesi — İki akademik kaynak (arama özeti; Kershaw’un sayfaları ikincil bir atıftan ⚑)
+4 — Kendi anlatımında siyasete Pasewalk’ta karar verdiğini yazar — Taylor & Francis’te yayımlanmış akademik bölüm; GHDI’deki 1925 tarihli metin — Akademik kaynak ve birincil metin (arama özeti)
+5 — “Временное правительство низложено” cümlesi Askerî Devrim Komitesi adına yayımlandı — Bildiri metni — Birincil metin, onu alıntılayan kaynaklarda görüldü. Lenin’in yazdığı bilgisi ve PSS sayfası ⚑
+6 — Lenin Halk Komiserleri Konseyi Başkanı, Stalin Milliyetler Halk Komiseri oldu (Kasım 1917) — Service, Lenin; Kotkin, Stalin, c. 1 — Akademik literatürde tartışmasız; bu oturumda ayrıca aranmadı
+7 — Versay Antlaşması 28 Haziran 1919’da imzalandı; Madde 231’in metni — FRUS, Paris Barış Konferansı, c. XIII — Birincil kaynak edisyonu (metin arama özetinde görüldü)
+8 — Lenin’in eki 4 Ocak 1923 tarihli; metin — Seventeen Moments in Soviet History (MSU); Britannica — İki kaynak. Ana mektup Aralık 1922, ek 4 Ocak 1923 tarihli
+9 — Lenin 21 Ocak 1924’te öldü, Stalin genel sekreterlikte kaldı — Service; Britannica — Akademik ve başvuru kaynağı
+10 — Cumhuriyet 29 Ekim 1923’te ilan edildi; “Yurtta sulh, cihanda sulh” 20 Nisan 1931 beyannamesinde geçer; 1931’de adı Gazi Mustafa Kemal’dir (Soyadı Kanunu 1934) — Atam Dergisi — Kurumsal kaynak (arama özeti); gazete nüshası ⚑
+11 — Mukden olayı 18 Eylül 1931; İtalya’nın Etiyopya saldırısı 3 Ekim 1935 — Britannica; ABD Kongre Kütüphanesi ülke incelemesi — İki kaynak (arama özeti)
+12 — Hitler 30 Ocak 1933’te şansölye oldu, Roosevelt 4 Mart 1933’te yemin etti; arada 33 gün var — Kershaw; Avalon; Rosenman — Kaynaklar ve gün hesabı
+13 — Roosevelt’in sözü — Avalon; Rosenman, c. 2, s. 11–16 — Birincil metin (arama özeti)
+14 — 1937–38’de gizli polis yüz binlerce kişiyi kurşuna dizdi — R. W. Davies (New Left Review, 1997); resmî sayıyı (681.692) aktaran kaynaklar — Akademik kaynak. “Yüz binlerce” ifadesi bütün tahminlerin içinde kalıyor
+15 — Münih’te Çekoslovakya masada değildi, Südetler Almanya’ya bırakıldı; Chamberlain Hitler’le imzaladığı bildiriyle döndü — GHDI; Steiner, The Triumph of the Dark — Kurumsal kaynak (arama özeti); Steiner bu oturumda aranmadı ⚑
+16 — “I believe it is peace for our time.” — GHDI; Auckland Star — İki kaynak; haber filmindeki ses ⚑
+17 — Churchill, 5 Ekim 1938: “…total and unmitigated defeat…” — International Churchill Society; Churchill Archives Centre kataloğu — İki kurumsal kaynak; Hansard sütunu ⚑
+18 — Kristallnacht’ta yüzlerce sinagog yakıldı, yaklaşık 30.000 Yahudi erkek kamplara gönderildi — USHMM ansiklopedisi; USHMM açıklayıcı videosu — Kurumsal kaynak (arama özeti)
+19 — Atatürk 10 Kasım 1938’de saat 09.05’te Dolmabahçe’de öldü; İnönü 11 Kasım 1938’de seçildi — MEB; Nevşehir Hacı Bektaş Veli Üniversitesi; TBMM tutanaklarını aktaran basın — Kurumsal ve akademik kaynak; Zabıt Ceridesi ⚑
+20 — Almanya 15 Mart 1939’da Prag’a girdi — Kershaw; Steiner — Akademik literatürde tartışmasız; bu oturumda ayrıca aranmadı
+21 — Pakt ve gizli protokol 23 Ağustos 1939 tarihli; Stalin imzada hazırdı — Avalon (Nazi-Soviet Relations); MSU; USHMM fotoğraf galerisi; Pittsburgh Üniversitesi arşivi — Birincil belge ve iki kurumsal kaynak
+22 — Gleiwitz’te SS (SD) ekibi Polonyalı kılığında bir saldırı sahneledi — Naujocks’un Nürnberg ifadesi; Kershaw, Nemesis — Birincil ifade (güvenilirliği tartışmalı) ve akademik kaynak; bu oturumda yalnızca ikincil özetlerden görüldü ⚑
+23 — Westerplatte’de ilk atış 04.45 sularında — Kaynaklar 04.45, 04.47 ve 04.48 veriyor — “Sularında” denerek aralık korundu; ayrıntısı Bölüm 1’de
