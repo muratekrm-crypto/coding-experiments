@@ -93,7 +93,7 @@ MUSIC/SFX: a low chamber murmur (illustrative room tone); no music.
 TRANSITION: hard cut.
 
 SCENE 6 · 0:29–0:37 · ARCHIVE
-INT. BBC STUDIO, LONDON — 1 OCTOBER 1939
+INT. LONDON — BBC BROADCAST · 1 OCTOBER 1939
 VISUAL: A photograph of Churchill at a BBC microphone (search: IWM; BBC Photo Library — ◇ confirm the date; if it is another broadcast, caption it with its real date).
 AUDIO — NARRATOR: “On 1 October, Churchill had said of Russia:”
 AUDIO — CHURCHILL (BBC broadcast · direct quotation · ◇ archival recording; if none, read by an actor): “It is a riddle, wrapped in a mystery, inside an enigma…”
@@ -208,7 +208,7 @@ MÜZİK/EFEKT: salonda alçak bir uğultu (temsilî oda sesi); müzik yok.
 GEÇİŞ: sert kesme.
 
 SAHNE 6 · 0:29–0:37 · ARŞİV
-İÇ. BBC STÜDYOSU, LONDRA — 1 EKİM 1939
+İÇ. LONDRA — BBC RADYO YAYINI · 1 EKİM 1939
 GÖRÜNTÜ: Churchill’in bir BBC mikrofonunun başında çekilmiş fotoğrafı (aranacak: IWM; BBC Fotoğraf Kütüphanesi — ◇ tarih doğrulanmalı; başka bir yayına aitse gerçek tarihiyle yazılmalı).
 SES — ANLATICI: “Churchill 1 Ekim’de Rusya için şöyle demişti:”
 SES — CHURCHILL (BBC radyo konuşması · doğrudan söz · ◇ arşiv kaydı, İngilizce, Türkçe alt yazıyla; kayıt yoksa oyuncu okur · çeviri): “Bir sırra sarılmış, bir muammanın içinde saklı bir bilmece…”
