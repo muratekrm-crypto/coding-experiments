@@ -1,36 +1,37 @@
 TURKISH VOICE-OVER SCRIPT
 
 Instructions
-1. Read every line in Turkish with a native, neutral Turkish voice. Do not translate.
+1. One voice reads the whole text: the narrator, in a native, neutral Turkish voice. Do not translate.
 2. Tone: calm, measured documentary narration; no dramatic acting.
-3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice.
+3. Words in quotation marks are documented quotes. Read them in the same narrator voice, with a short pause before and after each one. Do not act them out, imitate accents or clone anyone’s voice.
 4. Numbers are written out the way they should be read.
 5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
-6. This version contains no English speech. Every line is read in Turkish; do not mix in any original recording.
+6. This version contains no English speech. Read only the text under “Text to read,” with a short pause between lines.
 
-NARRATOR: Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
-NARRATOR: Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
-CHURCHILL: …savaşın bittiğini Big Ben’in söylemesini bekliyordum.
-NARRATOR: Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
-NARRATOR: Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
-DOCUMENT: Geçici Hükümet devrilmiştir.
-NARRATOR: Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
-NARRATOR: Versay. Madde iki yüz otuz bir:
-DOCUMENT: …Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…
-NARRATOR: Hasta Lenin bir not yazdırır:
-LENIN: Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…
-NARRATOR: Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
-NARRATOR: Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
-DOCUMENT: …Yurtta sulh, cihanda sulh…
-NARRATOR: Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
-ROOSEVELT: …korkmamız gereken tek şey, korkunun kendisidir…
-NARRATOR: Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
-NARRATOR: Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
-NARRATOR: O akşam Downing Street’te:
-CHAMBERLAIN: Bunun zamanımız için barış olduğuna inanıyorum.
-NARRATOR: Beş gün sonra Avam Kamarası’nda Churchill:
-CHURCHILL: …tam ve katıksız bir yenilgiye uğradık…
-NARRATOR: Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
-NARRATOR: Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
-NARRATOR: Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
-NARRATOR: Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.
+Text to read
+Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
+Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
+“…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
+Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
+Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
+“Geçici Hükümet devrilmiştir.”
+Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
+Versay. Madde iki yüz otuz bir:
+“…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
+Hasta Lenin bir not yazdırır:
+“Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
+Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
+Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
+“…Yurtta sulh, cihanda sulh…”
+Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
+“…korkmamız gereken tek şey, korkunun kendisidir…”
+Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
+Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
+O akşam Downing Street’te Chamberlain:
+“Bunun zamanımız için barış olduğuna inanıyorum.”
+Beş gün sonra Avam Kamarası’nda Churchill:
+“…tam ve katıksız bir yenilgiye uğradık…”
+Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
+Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
+Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
+Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.

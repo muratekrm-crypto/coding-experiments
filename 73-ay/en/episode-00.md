@@ -42,11 +42,13 @@
 
 **AI INSTRUCTIONS**
 1. This is the English-language version of Episode 0. All production directions are in English.
-2. Spoken lines (AUDIO — NARRATOR and the quoted speakers) and ON-SCREEN TEXT are in English. Use them exactly as written. Do not shorten, reword or translate them.
-3. Quoted words come from documented historical sources. Never change their wording.
-4. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching on-screen labels are listed under ON-SCREEN TEXT.
-5. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
-6. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
+2. Spoken lines (AUDIO — NARRATOR) and ON-SCREEN TEXT are in English. Use them exactly as written. Do not shorten, reword or translate them.
+3. One voice only: the narrator reads every spoken line, including the documented quotes marked NARRATOR, QUOTE. Read each quote in the same voice, with a short pause before and after it. Do not act it out or imitate anyone.
+4. Never play an original speech recording or newsreel commentary. Archival films with speech run without their original sound, and the narration is not lip-synced to them. Archival sound is limited to effects and ambience (guns, wind, crowd).
+5. Quoted words come from documented historical sources. Never change their wording.
+6. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching on-screen labels are listed under ON-SCREEN TEXT.
+7. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
+8. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
 
 **SCENE 1 · 0:00–0:05 · ARCHIVE (AUDIO RECONSTRUCTION)**
 - BLACK SCREEN. WESTERN FRONT, RIVER MOSELLE SECTOR, 11 NOVEMBER 1918, 10.58–11.00 A.M.
@@ -68,7 +70,7 @@
 - EXT. CENTRAL LONDON (TRAFALGAR SQUARE AND WHITEHALL), 11 NOVEMBER 1918, LATE MORNING
 - VISUAL: IWM and British Pathé film of Armistice Day crowds in central London, then a 1918 photograph of Churchill as Minister of Munitions. Slow push-in on the still for the name band.
 - AUDIO — NARRATOR (English): “London. The Minister of Munitions, Winston Churchill, in his own later account:”
-- AUDIO — CHURCHILL (English · memoir, *The World Crisis: The Aftermath*, 1929 · voiced): “…waiting for Big Ben to tell that the War was over.”
+- AUDIO — NARRATOR, QUOTE (English · Churchill · memoir, *The World Crisis: The Aftermath*, 1929): “…waiting for Big Ben to tell that the War was over.”
 - ON-SCREEN TEXT (English, exactly as written): “WINSTON CHURCHILL · MINISTER OF MUNITIONS” · “MEMOIR · ‘THE AFTERMATH’, 1929 · VOICED” · “ARCHIVE”
 - MUSIC/SFX: Piano continues, quiet; low crowd ambience under the silent film.
 - TRANSITION: Hard cut to silence.
@@ -85,7 +87,7 @@
 - PETROGRAD, 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)
 - VISUAL: Photographs of Petrograd in autumn 1917 and of the Smolny Institute. Do not use frames from the 1920 mass re-enactment of the storming of the Winter Palace or from Eisenstein’s *October* (1927). Macro on the printed proclamation, then photographs of Lenin and Stalin from 1917–18.
 - AUDIO — NARRATOR (English): “A year earlier, in Petrograd, the Bolsheviks had seized power. Their proclamation:”
-- AUDIO — DOCUMENT (English · Military Revolutionary Committee proclamation · voiced · translation): “The Provisional Government has been deposed.”
+- AUDIO — NARRATOR, QUOTE (English · Military Revolutionary Committee proclamation · document · translation): “The Provisional Government has been deposed.”
 - AUDIO — NARRATOR (English): “Lenin heads the new government; Stalin is one of its commissars.”
 - ON-SCREEN TEXT (English, exactly as written): “PETROGRAD · 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)” · “DOCUMENT · PROCLAMATION OF THE MILITARY REVOLUTIONARY COMMITTEE · TRANSLATION” · “VLADIMIR LENIN · CHAIRMAN, COUNCIL OF PEOPLE’S COMMISSARS” · “JOSEPH STALIN · PEOPLE’S COMMISSAR FOR NATIONALITIES”
 - MUSIC/SFX: Piano returns, lower.
@@ -95,7 +97,7 @@
 - INT. HALL OF MIRRORS, PALACE OF VERSAILLES, 28 JUNE 1919
 - VISUAL: Film of the signing in the Hall of Mirrors (IWM, British Pathé, ECPAD), then macro on the printed text of Article 231.
 - AUDIO — NARRATOR (English): “Versailles. Article 231:”
-- AUDIO — DOCUMENT (English · Treaty of Versailles, Article 231 · voiced): “…Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…”
+- AUDIO — NARRATOR, QUOTE (English · Treaty of Versailles, Article 231 · document): “…Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…”
 - ON-SCREEN TEXT (English, exactly as written): “VERSAILLES · HALL OF MIRRORS · 28 JUNE 1919” · “DOCUMENT · TREATY OF VERSAILLES, ARTICLE 231”
 - MUSIC/SFX: No music under the article; one pen stroke.
 - TRANSITION: Hard cut to a typescript.
@@ -104,7 +106,7 @@
 - INT. THE KREMLIN, MOSCOW, 4 JANUARY 1923 → GORKI, 1923 → MOSCOW, JANUARY 1924
 - VISUAL: Macro on the typescript of the addendum to the “Letter to the Congress” (RGASPI facsimile, if licensable). Then 1923 photographs of Lenin at Gorki after his strokes, then his funeral in Moscow, January 1924.
 - AUDIO — NARRATOR (English): “Lenin, ill, dictates a note:”
-- AUDIO — LENIN (English · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…”
+- AUDIO — NARRATOR, QUOTE (English · Lenin · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…”
 - AUDIO — NARRATOR (English): “Lenin dies in January 1924. Stalin stays.”
 - ON-SCREEN TEXT (English, exactly as written): “MOSCOW · 4 JANUARY 1923” · “DOCUMENT · LENIN, ADDENDUM TO ‘LETTER TO THE CONGRESS’ · DICTATED · TRANSLATION” · “21 JANUARY 1924”
 - MUSIC/SFX: Piano in the low register.
@@ -114,19 +116,19 @@
 - ANKARA, 1923 → 20 APRIL 1931
 - VISUAL: Archive film or photographs of Ankara in 1923 and the first Grand National Assembly building, then the newspaper page carrying the party’s 1931 election declaration.
 - AUDIO — NARRATOR (English): “Ankara. Mustafa Kemal, 1931:”
-- AUDIO — DOCUMENT (English · Republican People’s Party election declaration · voiced · translation): “…peace at home, peace in the world…”
+- AUDIO — NARRATOR, QUOTE (English · Republican People’s Party election declaration · document · translation): “…peace at home, peace in the world…”
 - ON-SCREEN TEXT (English, exactly as written): “ANKARA · REPUBLIC PROCLAIMED 29 OCTOBER 1923” · “GAZİ MUSTAFA KEMAL · PRESIDENT OF THE REPUBLIC” · “DOCUMENT · ELECTION DECLARATION · 20 APRIL 1931 · TRANSLATION”
 - MUSIC/SFX: Piano, one phrase of the theme.
 - TRANSITION: Match cut from one newspaper page to another: a Wall Street headline, 1929.
 
 **SCENE 9 · 1:17–1:31 · ARCHIVE**
 - NEW YORK, OCTOBER 1929 → BERLIN, 30 JANUARY 1933 → WASHINGTON, 4 MARCH 1933
-- VISUAL: Crowds on Wall Street, October 1929 (Library of Congress or NARA); a photograph from Berlin dated 30 January 1933; film of Roosevelt at the east front of the Capitol on 4 March 1933 (NARA).
+- VISUAL: Crowds on Wall Street, October 1929 (Library of Congress or NARA); a photograph from Berlin dated 30 January 1933; film of Roosevelt at the east front of the Capitol on 4 March 1933 (NARA), used without its original sound.
 - AUDIO — NARRATOR (English): “In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:”
-- AUDIO — ROOSEVELT (English · First Inaugural Address · direct quote · archival recording exists): “…the only thing we have to fear is fear itself…”
-- ON-SCREEN TEXT (English, exactly as written): “NEW YORK · 1929” · “BERLIN · 30 JANUARY 1933” · “WASHINGTON · 4 MARCH 1933” · “FRANKLIN D. ROOSEVELT · PRESIDENT OF THE UNITED STATES” · “ARCHIVAL AUDIO · REC. 4 MARCH 1933”
-- MUSIC/SFX: No music under Roosevelt’s voice.
-- TRANSITION: L-cut; the end of the recording rings over the map.
+- AUDIO — NARRATOR, QUOTE (English · Roosevelt · First Inaugural Address · direct quote): “…the only thing we have to fear is fear itself…” Narrator only: do not play the archival recording and do not lip-sync the line to the film.
+- ON-SCREEN TEXT (English, exactly as written): “NEW YORK · 1929” · “BERLIN · 30 JANUARY 1933” · “WASHINGTON · 4 MARCH 1933” · “FRANKLIN D. ROOSEVELT · PRESIDENT OF THE UNITED STATES” · “FIRST INAUGURAL ADDRESS · 4 MARCH 1933 · VOICED”
+- MUSIC/SFX: No music under Roosevelt’s line.
+- TRANSITION: L-cut; the end of Roosevelt’s line carries over the first frame of the map.
 
 **SCENE 10 · 1:31–1:45 · MAP + DOCUMENT**
 - SERIES MAP (TWO VERTICAL PANELS: EUROPE, ASIA) → USSR, 1937–1938
@@ -141,17 +143,17 @@
 - VISUAL: British Pathé or British Movietone newsreel of Chamberlain on the airfield, holding up a sheet of paper in the wind.
 - AUDIO — NARRATOR (English): “At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.”
 - ON-SCREEN TEXT (English, exactly as written): “HESTON AERODROME · 30 SEPTEMBER 1938” · “NEVILLE CHAMBERLAIN · PRIME MINISTER” · “ARCHIVE”
-- MUSIC/SFX: Newsreel ambience only: wind, crowd.
+- MUSIC/SFX: Newsreel ambience only (wind, crowd); no commentary or speech.
 - TRANSITION: J-cut into Chamberlain’s words at Downing Street.
 
 **SCENE 12 · 1:56–2:07 · ARCHIVE + DOCUMENT**
 - EXT. 10 DOWNING STREET, 30 SEPTEMBER 1938, EVENING → INT. HOUSE OF COMMONS, 5 OCTOBER 1938
-- VISUAL: Newsreel or photographs of the Downing Street crowd that evening and Chamberlain at a window. The Commons was not filmed in 1938, so this section uses a 1938 photograph of Churchill and a macro of the Hansard page.
-- AUDIO — NARRATOR (English): “That evening, at Downing Street:”
-- AUDIO — CHAMBERLAIN (English · direct quote · use the newsreel sound only if its wording matches; otherwise voiced): “I believe it is peace for our time.”
+- VISUAL: Newsreel (without its original sound) or photographs of the Downing Street crowd that evening and Chamberlain at a window. The Commons was not filmed in 1938, so this section uses a 1938 photograph of Churchill and a macro of the Hansard page.
+- AUDIO — NARRATOR (English): “That evening, at Downing Street, Chamberlain:”
+- AUDIO — NARRATOR, QUOTE (English · Chamberlain · direct quote): “I believe it is peace for our time.” Narrator only: do not play the original newsreel sound.
 - AUDIO — NARRATOR (English): “Five days later, in the Commons, Churchill:”
-- AUDIO — CHURCHILL (English · House of Commons · direct quote · Hansard · voiced): “…we have sustained a total and unmitigated defeat…”
-- ON-SCREEN TEXT (English, exactly as written): “10 DOWNING STREET · 30 SEPTEMBER 1938” · “WINSTON CHURCHILL · MP FOR EPPING” · “HOUSE OF COMMONS · 5 OCTOBER 1938 · HANSARD · VOICED”
+- AUDIO — NARRATOR, QUOTE (English · Churchill · House of Commons · direct quote · Hansard): “…we have sustained a total and unmitigated defeat…”
+- ON-SCREEN TEXT (English, exactly as written): “10 DOWNING STREET · 30 SEPTEMBER 1938” · “DIRECT QUOTE · VOICED” · “WINSTON CHURCHILL · MP FOR EPPING” · “HOUSE OF COMMONS · 5 OCTOBER 1938 · HANSARD · VOICED”
 - MUSIC/SFX: Near silence.
 - TRANSITION: Half a second of black.
 
@@ -184,40 +186,42 @@
 **ENGLISH VOICE-OVER SCRIPT**
 
 **Instructions**
-1. Read every line in English with a native, neutral English voice.
+1. One voice reads the whole text: the narrator, in a native, neutral English voice.
 2. Tone: calm, measured documentary narration; no dramatic acting.
-3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice; Roosevelt’s line uses his archival recording.
+3. Words in quotation marks are documented quotes. Read them in the same narrator voice, with a short pause before and after each one. Do not act them out, imitate accents or clone anyone’s voice.
 4. Numbers are written out the way they should be read.
 5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
+6. Read only the text under “Text to read,” with a short pause between lines.
 
-NARRATOR: Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.
-NARRATOR: London. The Minister of Munitions, Winston Churchill, in his own later account:
-CHURCHILL: …waiting for Big Ben to tell that the War was over.
-NARRATOR: Pasewalk military hospital: a lance corporal temporarily blinded by gas, Adolf Hitler. In his later account, this is where he chose politics.
-NARRATOR: A year earlier, in Petrograd, the Bolsheviks had seized power. Their proclamation:
-DOCUMENT: The Provisional Government has been deposed.
-NARRATOR: Lenin heads the new government; Stalin is one of its commissars.
-NARRATOR: Versailles. Article two thirty-one:
-DOCUMENT: …Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…
-NARRATOR: Lenin, ill, dictates a note:
-LENIN: Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…
-NARRATOR: Lenin dies in January nineteen twenty-four. Stalin stays.
-NARRATOR: Ankara. Mustafa Kemal, nineteen thirty-one:
-DOCUMENT: …peace at home, peace in the world…
-NARRATOR: In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:
-ROOSEVELT (archival recording): …the only thing we have to fear is fear itself…
-NARRATOR: Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of nineteen thirty-seven and thirty-eight, Stalin’s secret police shoot hundreds of thousands of people.
-NARRATOR: At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.
-NARRATOR: That evening, at Downing Street:
-CHAMBERLAIN: I believe it is peace for our time.
-NARRATOR: Five days later, in the Commons, Churchill:
-CHURCHILL: …we have sustained a total and unmitigated defeat…
-NARRATOR: Across Germany, synagogues burn; about thirty thousand Jewish men are sent to concentration camps. The same morning, at nine oh five, Atatürk dies in Istanbul. İsmet İnönü succeeds him.
-NARRATOR: German troops enter Prague. In Moscow, Ribbentrop and Molotov sign a non-aggression pact, with Stalin looking on. A secret protocol divides Eastern Europe between them.
-NARRATOR: In Gleiwitz, SS men disguised as Poles stage an attack on a German radio station.
-NARRATOR: At about four forty-five the next morning, in the port of Danzig, a German battleship opens fire.
+**Text to read**
+Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.
+London. The Minister of Munitions, Winston Churchill, in his own later account:
+“…waiting for Big Ben to tell that the War was over.”
+Pasewalk military hospital: a lance corporal temporarily blinded by gas, Adolf Hitler. In his later account, this is where he chose politics.
+A year earlier, in Petrograd, the Bolsheviks had seized power. Their proclamation:
+“The Provisional Government has been deposed.”
+Lenin heads the new government; Stalin is one of its commissars.
+Versailles. Article two thirty-one:
+“…Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…”
+Lenin, ill, dictates a note:
+“Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…”
+Lenin dies in January nineteen twenty-four. Stalin stays.
+Ankara. Mustafa Kemal, nineteen thirty-one:
+“…peace at home, peace in the world…”
+In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:
+“…the only thing we have to fear is fear itself…”
+Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of nineteen thirty-seven and thirty-eight, Stalin’s secret police shoot hundreds of thousands of people.
+At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.
+That evening, at Downing Street, Chamberlain:
+“I believe it is peace for our time.”
+Five days later, in the Commons, Churchill:
+“…we have sustained a total and unmitigated defeat…”
+Across Germany, synagogues burn; about thirty thousand Jewish men are sent to concentration camps. The same morning, at nine oh five, Atatürk dies in Istanbul. İsmet İnönü succeeds him.
+German troops enter Prague. In Moscow, Ribbentrop and Molotov sign a non-aggression pact, with Stalin looking on. A secret protocol divides Eastern Europe between them.
+In Gleiwitz, SS men disguised as Poles stage an attack on a German radio station.
+At about four forty-five the next morning, in the port of Danzig, a German battleship opens fire.
 
-**Word count:** about 340 (narrator about 255, quotes about 85). **Estimated speech time:** about 148 seconds at 2.3 words per second, inside a 171-second episode; the remaining 23 seconds are silence and transitions.
+**Word count:** about 345 (narration about 260, quotes about 85). **Estimated speech time:** about 157 seconds at 2.3 words per second, including short pauses around the eight quotes, inside a 171-second episode; the remaining 14 seconds are silence and transitions.
 
 ## 5. Quote Sources
 
@@ -227,7 +231,7 @@ NARRATOR: At about four forty-five the next morning, in the port of Danzig, a Ge
 4. **Vladimir Lenin** · 4 January 1923 · the Kremlin; addendum to the “Letter to the Congress,” dictated note · **document** · original text: “Сталин слишком груб… Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…” · English translation: Lenin, *Collected Works*, vol. 36 (Progress Publishers; page ⚑) · Sources: Seventeen Moments in Soviet History (Michigan State University); Britannica. Note: “перемещения” literally means “transferring”; the established English translation uses “removing.”
 5. **Republican People’s Party election declaration (signed by Gazi Mustafa Kemal)** · 20 April 1931 · **document** · original text: “…Yurtta sulh, cihanda sulh…” · Source: *Atam Dergisi* (Atatürk Research Center). Primary check: the newspaper *Hâkimiyet-i Milliye*, 21 April 1931 ⚑.
 6. **Franklin D. Roosevelt** · 4 March 1933 · Washington, east front of the Capitol, First Inaugural Address · **direct quote**; an archival recording exists · original language: English · Sources: Avalon Project; S. Rosenman (ed.), *Public Papers and Addresses of Franklin D. Roosevelt*, vol. 2, pp. 11–16.
-7. **Neville Chamberlain** · 30 September 1938, evening · 10 Downing Street, speaking to the crowd from a window · **direct quote** · original language: English · Sources: GHDI (the “Peace for our time” form); period press (*Auckland Star*). Check word for word against the newsreel or *The Times*, 1 October 1938 ⚑; if the audio cannot be matched exactly, use a voice actor.
+7. **Neville Chamberlain** · 30 September 1938, evening · 10 Downing Street, speaking to the crowd from a window · **direct quote** · original language: English · Sources: GHDI (the “Peace for our time” form); period press (*Auckland Star*). Check word for word against the newsreel or *The Times*, 1 October 1938 ⚑.
 8. **Winston Churchill** · 5 October 1938 · House of Commons, third day of the Munich Agreement debate · **direct quote** · original language: English · Sources: Hansard, HC Deb 5 October 1938 (column ⚑); R. R. James (ed.), *Complete Speeches*, vol. VI, pp. 5992–6001 (as cited in the Churchill Archives Centre catalogue); International Churchill Society text.
 9. **Secret Additional Protocol to the Nazi–Soviet Pact (signed by Ribbentrop and Molotov)** · 23 August 1939, Moscow · **document** (on screen only) · original languages: German and Russian · Sources: *Nazi-Soviet Relations 1939–1941* (US Department of State, 1948), Avalon Project; Seventeen Moments in Soviet History; Russian text in *Voprosy istorii*, 1993, no. 1, p. 6.
 
@@ -242,10 +246,10 @@ NARRATOR: At about four forty-five the next morning, in the port of Danzig, a Ge
 6. Film of the signing at Versailles: IWM, British Pathé, ECPAD. Facsimile of Article 231: TNA or FRUS.
 7. Photographs of Lenin at Gorki in 1923 and the typescript of the “Letter to the Congress”: RGASPI. Funeral photographs, January 1924: RGAKFD.
 8. Ankara in 1923 and the first Assembly building: Presidency of the Republic of Türkiye State Archives, TRT (Turkish Radio and Television) archive. *Hâkimiyet-i Milliye*, 21 April 1931: National Library of Türkiye.
-9. Wall Street, October 1929: Library of Congress, NARA. Berlin photograph dated 30 January 1933: Bundesarchiv. Do not use any “night of 30 January” footage unless its shooting date is confirmed in the catalogue record. Film and audio of Roosevelt’s inauguration: NARA, FDR Library (US federal productions are generally in the public domain; still check).
+9. Wall Street, October 1929: Library of Congress, NARA. Berlin photograph dated 30 January 1933: Bundesarchiv. Do not use any “night of 30 January” footage unless its shooting date is confirmed in the catalogue record. Film of Roosevelt’s inauguration: NARA, FDR Library (US federal productions are generally in the public domain; still check); used without its original sound.
 10. Footage of Mukden 1931 and Ethiopia 1935: NARA; Istituto Luce. Luce films are used only briefly and are labelled “PROPAGANDA FOOTAGE.”
 11. The Great Terror: execution lists from 1937–38 signed by Stalin and Politburo members, as published by Memorial ⚑. Do not use until the catalogue details and licence are confirmed.
-12. Heston, 30 September 1938: British Pathé, British Movietone. The speech at the Downing Street window: British Pathé ⚑. The House of Commons was not filmed in 1938; take a facsimile of the Hansard page from the Parliamentary Archives.
+12. Heston, 30 September 1938: British Pathé, British Movietone. The speech at the Downing Street window: British Pathé ⚑; used without its original sound. The House of Commons was not filmed in 1938; take a facsimile of the Hansard page from the Parliamentary Archives.
 13. Kristallnacht photographs (captioned with place and date; a burning synagogue, smashed shop windows): USHMM, Yad Vashem, Bundesarchiv. No close-ups of people.
 14. Dolmabahçe Palace in November 1938 and İnönü’s election in the Assembly on 11 November 1938: Presidency of the Republic of Türkiye State Archives, TRT archive, Anadolu Agency photo archive.
 15. Prague, 15 March 1939: Národní filmový archiv (Czech National Film Archive), Bundesarchiv.
@@ -270,10 +274,10 @@ NARRATOR: At about four forty-five the next morning, in the port of Danzig, a Ge
 | 0:45 | A single pen stroke; no music |
 | 0:55 | Piano in the low register |
 | 1:08 | Piano, light |
-| 1:17 | Roosevelt’s archival audio; no music underneath |
+| 1:17 | The narrator reads Roosevelt’s words; the archival recording is not played; no music underneath |
 | 1:31 | Theme drops away; low string pedal |
-| 1:45 | Newsreel ambience (wind, crowd) |
-| 1:56 | Near silence |
+| 1:45 | Newsreel ambience (wind, crowd); no commentary |
+| 1:56 | Near silence; no newsreel sound |
 | 2:07 | No music (Holocaust rule); tick only |
 | 2:21 | Low strings; pen scratch |
 | 2:35 | Wordless radio static, silence, three ticks, cut |

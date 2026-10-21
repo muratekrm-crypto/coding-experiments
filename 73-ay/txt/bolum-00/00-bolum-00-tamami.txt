@@ -42,12 +42,13 @@ Bu bölümde kullanılacak belgelenmiş sözler
 
 AI INSTRUCTIONS
 1. This is the Turkish-language version of Episode 0. All production directions are in English.
-2. Spoken lines (AUDIO — NARRATOR and the quoted speakers) and ON-SCREEN TEXT are in Turkish and marked “Turkish.” Use them exactly as written. Do not translate them into English, shorten them or reword them.
-3. This version contains no English speech. Never play an original English recording or newsreel commentary. Archival films with speech run without their original sound, and the Turkish voice-over is not lip-synced to them. Archival sound is limited to effects and ambience (guns, wind, crowd).
-4. Quoted words come from documented historical sources. Never change their wording.
-5. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching Turkish on-screen labels (ARŞİV, CANLANDIRMA, TEMSİLÎ, HARİTA, BELGE) are listed under ON-SCREEN TEXT.
-6. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
-7. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
+2. Spoken lines (AUDIO — NARRATOR) and ON-SCREEN TEXT are in Turkish and marked “Turkish.” Use them exactly as written. Do not translate them into English, shorten them or reword them.
+3. One voice only: the narrator reads every spoken line, including the documented quotes marked NARRATOR, QUOTE. Read each quote in the same voice, with a short pause before and after it. Do not act it out or imitate anyone.
+4. This version contains no English speech. Never play an original speech recording or newsreel commentary. Archival films with speech run without their original sound, and the narration is not lip-synced to them. Archival sound is limited to effects and ambience (guns, wind, crowd).
+5. Quoted words come from documented historical sources. Never change their wording.
+6. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching Turkish on-screen labels (ARŞİV, CANLANDIRMA, TEMSİLÎ, HARİTA, BELGE) are listed under ON-SCREEN TEXT.
+7. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
+8. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
 
 SCENE 1 · 0:00–0:05 · ARCHIVE (AUDIO RECONSTRUCTION)
 BLACK SCREEN. WESTERN FRONT, RIVER MOSELLE SECTOR, 11 NOVEMBER 1918, 10.58–11.00 A.M.
@@ -69,7 +70,7 @@ SCENE 3 · 0:15–0:24 · ARCHIVE
 EXT. CENTRAL LONDON (TRAFALGAR SQUARE AND WHITEHALL), 11 NOVEMBER 1918, LATE MORNING
 VISUAL: IWM and British Pathé film of Armistice Day crowds in central London, then a 1918 photograph of Churchill as Minister of Munitions. Slow push-in on the still for the name band.
 AUDIO — NARRATOR (Turkish): “Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:”
-AUDIO — CHURCHILL (Turkish · memoir, The World Crisis: The Aftermath, 1929 · voiced · translation): “…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
+AUDIO — NARRATOR, QUOTE (Turkish · Churchill · memoir, The World Crisis: The Aftermath, 1929 · translation): “…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
 ON-SCREEN TEXT (Turkish, exactly as written): “WINSTON CHURCHILL · MÜHİMMAT BAKANI” · “HATIRA · 1929’DA YAYIMLANAN ANILARINDAN · SESLENDİRME · ÇEVİRİ” · “ARŞİV”
 MUSIC/SFX: Piano continues, quiet; low crowd ambience under the silent film.
 TRANSITION: Hard cut to silence.
@@ -86,7 +87,7 @@ SCENE 5 · 0:33–0:45 · ARCHIVE + DOCUMENT
 PETROGRAD, 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)
 VISUAL: Photographs of Petrograd in autumn 1917 and of the Smolny Institute. Do not use frames from the 1920 mass re-enactment of the storming of the Winter Palace or from Eisenstein’s October (1927). Macro on the printed proclamation, then photographs of Lenin and Stalin from 1917–18.
 AUDIO — NARRATOR (Turkish): “Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:”
-AUDIO — DOCUMENT (Turkish · Military Revolutionary Committee proclamation · voiced · translation): “Geçici Hükümet devrilmiştir.”
+AUDIO — NARRATOR, QUOTE (Turkish · Military Revolutionary Committee proclamation · document · translation): “Geçici Hükümet devrilmiştir.”
 AUDIO — NARRATOR (Turkish): “Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.”
 ON-SCREEN TEXT (Turkish, exactly as written): “PETROGRAD · 7 KASIM 1917 (ESKİ TAKVİMLE 25 EKİM)” · “BELGE · ASKERÎ DEVRİM KOMİTESİ BİLDİRİSİ · ÇEVİRİ” · “VLADİMİR LENİN · HALK KOMİSERLERİ KONSEYİ BAŞKANI” · “JOSEF STALİN · MİLLİYETLER HALK KOMİSERİ”
 MUSIC/SFX: Piano returns, lower.
@@ -96,7 +97,7 @@ SCENE 6 · 0:45–0:55 · ARCHIVE + DOCUMENT
 INT. HALL OF MIRRORS, PALACE OF VERSAILLES, 28 JUNE 1919
 VISUAL: Film of the signing in the Hall of Mirrors (IWM, British Pathé, ECPAD), then macro on the printed text of Article 231.
 AUDIO — NARRATOR (Turkish): “Versay. Madde 231:”
-AUDIO — DOCUMENT (Turkish · Treaty of Versailles, Article 231 · voiced · translation): “…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
+AUDIO — NARRATOR, QUOTE (Turkish · Treaty of Versailles, Article 231 · document · translation): “…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
 ON-SCREEN TEXT (Turkish, exactly as written): “VERSAY · AYNALI SALON · 28 HAZİRAN 1919” · “BELGE · VERSAY ANTLAŞMASI, MADDE 231 · ÇEVİRİ”
 MUSIC/SFX: No music under the article; one pen stroke.
 TRANSITION: Hard cut to a typescript.
@@ -105,7 +106,7 @@ SCENE 7 · 0:55–1:08 · DOCUMENT + ARCHIVE
 INT. THE KREMLIN, MOSCOW, 4 JANUARY 1923 → GORKI, 1923 → MOSCOW, JANUARY 1924
 VISUAL: Macro on the typescript of the addendum to the “Letter to the Congress” (RGASPI facsimile, if licensable). Then 1923 photographs of Lenin at Gorki after his strokes, then his funeral in Moscow, January 1924.
 AUDIO — NARRATOR (Turkish): “Hasta Lenin bir not yazdırır:”
-AUDIO — LENIN (Turkish · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
+AUDIO — NARRATOR, QUOTE (Turkish · Lenin · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
 AUDIO — NARRATOR (Turkish): “Lenin 1924’te ölür; Stalin kalır.”
 ON-SCREEN TEXT (Turkish, exactly as written): “MOSKOVA · 4 OCAK 1923” · “BELGE · LENİN, ‘KONGREYE MEKTUP’A EK · YAZDIRILMIŞ NOT · ÇEVİRİ” · “21 OCAK 1924”
 MUSIC/SFX: Piano in the low register.
@@ -115,7 +116,7 @@ SCENE 8 · 1:08–1:17 · ARCHIVE + DOCUMENT
 ANKARA, 1923 → 20 APRIL 1931
 VISUAL: Archive film or photographs of Ankara in 1923 and the first Grand National Assembly building, then the newspaper page carrying the party’s 1931 election declaration.
 AUDIO — NARRATOR (Turkish): “Ankara’da Mustafa Kemal, 1931:”
-AUDIO — DOCUMENT (Turkish original · Republican People’s Party election declaration · voiced): “…Yurtta sulh, cihanda sulh…”
+AUDIO — NARRATOR, QUOTE (Turkish original · Republican People’s Party election declaration · document): “…Yurtta sulh, cihanda sulh…”
 ON-SCREEN TEXT (Turkish, exactly as written): “ANKARA · CUMHURİYETİN İLANI 29 EKİM 1923” · “GAZİ MUSTAFA KEMAL · CUMHURBAŞKANI” · “BELGE · CHF SEÇİM BEYANNAMESİ · 20 NİSAN 1931”
 MUSIC/SFX: Piano, one phrase of the theme.
 TRANSITION: Match cut from one newspaper page to another: a Wall Street headline, 1929.
@@ -124,7 +125,7 @@ SCENE 9 · 1:17–1:31 · ARCHIVE
 NEW YORK, OCTOBER 1929 → BERLIN, 30 JANUARY 1933 → WASHINGTON, 4 MARCH 1933
 VISUAL: Crowds on Wall Street, October 1929 (Library of Congress or NARA); a photograph from Berlin dated 30 January 1933; film of Roosevelt at the east front of the Capitol on 4 March 1933 (NARA), used without its original sound.
 AUDIO — NARRATOR (Turkish): “Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:”
-AUDIO — ROOSEVELT (Turkish · First Inaugural Address · direct quote · voiced · translation): “…korkmamız gereken tek şey, korkunun kendisidir…” Turkish voice-over only: do not play the original English recording and do not lip-sync the line to the film.
+AUDIO — NARRATOR, QUOTE (Turkish · Roosevelt · First Inaugural Address · direct quote · translation): “…korkmamız gereken tek şey, korkunun kendisidir…” Narrator only: do not play the original English recording and do not lip-sync the line to the film.
 ON-SCREEN TEXT (Turkish, exactly as written): “NEW YORK · 1929” · “BERLİN · 30 OCAK 1933” · “WASHINGTON · 4 MART 1933” · “FRANKLIN D. ROOSEVELT · ABD BAŞKANI” · “GÖREVE BAŞLAMA KONUŞMASI · 4 MART 1933 · SESLENDİRME · ÇEVİRİ”
 MUSIC/SFX: No music under Roosevelt’s line.
 TRANSITION: L-cut; the end of Roosevelt’s line carries over the first frame of the map.
@@ -148,11 +149,11 @@ TRANSITION: J-cut into Chamberlain’s words at Downing Street.
 SCENE 12 · 1:56–2:07 · ARCHIVE + DOCUMENT
 EXT. 10 DOWNING STREET, 30 SEPTEMBER 1938, EVENING → INT. HOUSE OF COMMONS, 5 OCTOBER 1938
 VISUAL: Newsreel (without its original sound) or photographs of the Downing Street crowd that evening and Chamberlain at a window. The Commons was not filmed in 1938, so this section uses a 1938 photograph of Churchill and a macro of the Hansard page.
-AUDIO — NARRATOR (Turkish): “O akşam Downing Street’te:”
-AUDIO — CHAMBERLAIN (Turkish · direct quote · voiced · translation): “Bunun zamanımız için barış olduğuna inanıyorum.” Turkish voice-over only: do not play the original newsreel sound.
+AUDIO — NARRATOR (Turkish): “O akşam Downing Street’te Chamberlain:”
+AUDIO — NARRATOR, QUOTE (Turkish · Chamberlain · direct quote · translation): “Bunun zamanımız için barış olduğuna inanıyorum.” Narrator only: do not play the original newsreel sound.
 AUDIO — NARRATOR (Turkish): “Beş gün sonra Avam Kamarası’nda Churchill:”
-AUDIO — CHURCHILL (Turkish · House of Commons · direct quote · Hansard · voiced · translation): “…tam ve katıksız bir yenilgiye uğradık…”
-ON-SCREEN TEXT (Turkish, exactly as written): “10 DOWNING STREET · 30 EYLÜL 1938” · “WINSTON CHURCHILL · EPPING MİLLETVEKİLİ” · “AVAM KAMARASI · 5 EKİM 1938 · TUTANAK · SESLENDİRME · ÇEVİRİ”
+AUDIO — NARRATOR, QUOTE (Turkish · Churchill · House of Commons · direct quote · Hansard · translation): “…tam ve katıksız bir yenilgiye uğradık…”
+ON-SCREEN TEXT (Turkish, exactly as written): “10 DOWNING STREET · 30 EYLÜL 1938” · “DOĞRUDAN SÖZ · SESLENDİRME · ÇEVİRİ” · “WINSTON CHURCHILL · EPPING MİLLETVEKİLİ” · “AVAM KAMARASI · 5 EKİM 1938 · TUTANAK · SESLENDİRME · ÇEVİRİ”
 MUSIC/SFX: Near silence.
 TRANSITION: Half a second of black.
 
@@ -185,41 +186,42 @@ TRANSITION: Cut to black on the third tick.
 TURKISH VOICE-OVER SCRIPT
 
 Instructions
-1. Read every line in Turkish with a native, neutral Turkish voice. Do not translate.
+1. One voice reads the whole text: the narrator, in a native, neutral Turkish voice. Do not translate.
 2. Tone: calm, measured documentary narration; no dramatic acting.
-3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice.
+3. Words in quotation marks are documented quotes. Read them in the same narrator voice, with a short pause before and after each one. Do not act them out, imitate accents or clone anyone’s voice.
 4. Numbers are written out the way they should be read.
 5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
-6. This version contains no English speech. Every line is read in Turkish; do not mix in any original recording.
+6. This version contains no English speech. Read only the text under “Text to read,” with a short pause between lines.
 
-NARRATOR: Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
-NARRATOR: Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
-CHURCHILL: …savaşın bittiğini Big Ben’in söylemesini bekliyordum.
-NARRATOR: Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
-NARRATOR: Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
-DOCUMENT: Geçici Hükümet devrilmiştir.
-NARRATOR: Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
-NARRATOR: Versay. Madde iki yüz otuz bir:
-DOCUMENT: …Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…
-NARRATOR: Hasta Lenin bir not yazdırır:
-LENIN: Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…
-NARRATOR: Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
-NARRATOR: Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
-DOCUMENT: …Yurtta sulh, cihanda sulh…
-NARRATOR: Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
-ROOSEVELT: …korkmamız gereken tek şey, korkunun kendisidir…
-NARRATOR: Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
-NARRATOR: Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
-NARRATOR: O akşam Downing Street’te:
-CHAMBERLAIN: Bunun zamanımız için barış olduğuna inanıyorum.
-NARRATOR: Beş gün sonra Avam Kamarası’nda Churchill:
-CHURCHILL: …tam ve katıksız bir yenilgiye uğradık…
-NARRATOR: Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
-NARRATOR: Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
-NARRATOR: Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
-NARRATOR: Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.
+Text to read
+Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
+Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
+“…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
+Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
+Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
+“Geçici Hükümet devrilmiştir.”
+Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
+Versay. Madde iki yüz otuz bir:
+“…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
+Hasta Lenin bir not yazdırır:
+“Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
+Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
+Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
+“…Yurtta sulh, cihanda sulh…”
+Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
+“…korkmamız gereken tek şey, korkunun kendisidir…”
+Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
+Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
+O akşam Downing Street’te Chamberlain:
+“Bunun zamanımız için barış olduğuna inanıyorum.”
+Beş gün sonra Avam Kamarası’nda Churchill:
+“…tam ve katıksız bir yenilgiye uğradık…”
+Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
+Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
+Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
+Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.
 
-Word count: about 277 (narrator about 213, quotes about 64). Estimated speech time: about 146 seconds at 1.9 words per second, inside a 171-second episode; the remaining 25 seconds are silence and transitions.
+Word count: about 280 (narration about 220, quotes about 60). Estimated speech time: about 154 seconds at 1.9 words per second, including short pauses around the eight quotes, inside a 171-second episode; the remaining 17 seconds are silence and transitions.
 
 5. Alıntı künyeleri
 
@@ -229,7 +231,7 @@ Word count: about 277 (narrator about 213, quotes about 64). Estimated speech ti
 4. Vladimir Lenin · 4 Ocak 1923 · Kremlin, “Kongreye Mektup”a ek, yazdırılmış not · belge · özgün metin: “Сталин слишком груб… Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…” · İngilizce çeviri: Lenin, Collected Works, c. 36 (Progress Publishers; sayfa ⚑) · Kaynak: Seventeen Moments in Soviet History (Michigan State Üniversitesi); Britannica. Not: “перемещения” kelimesi sözcük sözcük “başka yere aktarma” demektir; yerleşik İngilizce çeviri “removing”i kullanır, Türkçede de buna uyuldu.
 5. Cumhuriyet Halk Fırkası seçim beyannamesi (Gazi Mustafa Kemal imzalı) · 20 Nisan 1931 · belge · özgün metin: “…Yurtta sulh, cihanda sulh…” · Kaynak: Atam Dergisi (Atatürk Araştırma Merkezi). Birincil kontrol için Hâkimiyet-i Milliye, 21 Nisan 1931 ⚑.
 6. Franklin D. Roosevelt · 4 Mart 1933 · Washington, Kongre binasının doğu cephesi, ilk göreve başlama konuşması · doğrudan söz, arşiv kaydı var · özgün dil İngilizce · Kaynak: Avalon Project; S. Rosenman (ed.), Public Papers and Addresses of Franklin D. Roosevelt, c. 2, s. 11–16.
-7. Neville Chamberlain · 30 Eylül 1938, akşam · 10 Downing Street, pencereden kalabalığa · doğrudan söz · özgün dil İngilizce · Kaynak: GHDI (“Peace for our time” biçimi); dönem basını (Auckland Star). Haber filmi ya da The Times, 1 Ekim 1938 ile birebir kontrol ⚑; ses birebir doğrulanmazsa seslendirme kullanılır.
+7. Neville Chamberlain · 30 Eylül 1938, akşam · 10 Downing Street, pencereden kalabalığa · doğrudan söz · özgün dil İngilizce · Kaynak: GHDI (“Peace for our time” biçimi); dönem basını (Auckland Star). Haber filmi ya da The Times, 1 Ekim 1938 ile birebir kontrol ⚑.
 8. Winston Churchill · 5 Ekim 1938 · Avam Kamarası, Münih Anlaşması tartışmasının üçüncü günü · doğrudan söz · özgün dil İngilizce · Kaynak: Hansard, HC Deb 5 Ekim 1938 (sütun ⚑); R. R. James (ed.), Complete Speeches, c. VI, s. 5992–6001 (Churchill Archives Centre kataloğundaki atıf); International Churchill Society metni.
 9. Nazi-Sovyet Paktı’nın Gizli Ek Protokolü (Ribbentrop ve Molotov imzalı) · 23 Ağustos 1939, Moskova · belge (yalnızca ekranda) · özgün dil Almanca ve Rusça · Kaynak: Nazi-Soviet Relations 1939–1941 (ABD Dışişleri Bakanlığı, 1948), Avalon Project; Seventeen Moments in Soviet History; Rusça metin Voprosy istorii, 1993/1, s. 6.
 
@@ -271,7 +273,7 @@ Zaman — İpucu
 0:45 — Tek bir kalem darbesi; müzik yok
 0:55 — Piyano pes seslerde
 1:08 — Piyano hafif
-1:17 — Roosevelt’in sözü yalnızca Türkçe seslendirilir, arşiv kaydı çalınmaz; altında müzik yok
+1:17 — Roosevelt’in sözünü anlatıcı okur, arşiv kaydı çalınmaz; altında müzik yok
 1:31 — Tema düşer; alçak yaylı pedalı
 1:45 — Haber filmi ortam sesi (rüzgâr, kalabalık); spiker sesi yok
 1:56 — Neredeyse sessizlik; haber filmi sesi kullanılmaz
