@@ -9,10 +9,10 @@ Arşiv arama listesi (her kalem için lisansı kontrol et)
 6. Versay imza töreni filmi: IWM, British Pathé, ECPAD. 231. Madde faksimilesi: TNA ya da FRUS.
 7. Lenin’in 1923 Gorki fotoğrafları ve “Kongreye Mektup” daktilo nüshası: RGASPI. Ocak 1924 cenaze fotoğrafları: RGAKFD.
 8. 1923 Ankara’sı ve Birinci Meclis: Cumhurbaşkanlığı Devlet Arşivleri, TRT arşivi. Hâkimiyet-i Milliye, 21 Nisan 1931: Millî Kütüphane.
-9. Wall Street, Ekim 1929: Kongre Kütüphanesi, NARA. 30 Ocak 1933 tarihli Berlin fotoğrafı: Bundesarchiv. Çekim tarihi künyede doğrulanmayan hiçbir “30 Ocak gecesi” görüntüsü kullanılmaz. Roosevelt’in yemin töreni filmi ve ses kaydı: NARA, FDR Kütüphanesi (federal yapımlar genellikle kamu malıdır; yine de kontrol et).
+9. Wall Street, Ekim 1929: Kongre Kütüphanesi, NARA. 30 Ocak 1933 tarihli Berlin fotoğrafı: Bundesarchiv. Çekim tarihi künyede doğrulanmayan hiçbir “30 Ocak gecesi” görüntüsü kullanılmaz. Roosevelt’in yemin töreni filmi: NARA, FDR Kütüphanesi (federal yapımlar genellikle kamu malıdır; yine de kontrol et); özgün sesi kullanılmaz.
 10. Mukden 1931 ve Etiyopya 1935 görüntüleri: NARA; Istituto Luce. Luce filmleri “PROPAGANDA ÇEKİMİ” etiketiyle ve kısa kullanılır.
 11. Büyük Terör: Memorial’ın yayımladığı, Stalin ve Politbüro üyelerinin imzaladığı kurşuna dizme listeleri (1937–38) ⚑. Belgenin künyesi ve lisansı doğrulanmadan kullanılmaz.
-12. Heston, 30 Eylül 1938: British Pathé, British Movietone. Downing Street’teki pencere konuşması: British Pathé ⚑. 1938’de Avam Kamarası filme alınmıyordu; Hansard sayfasının faksimilesi Parlamento Arşivleri’nden alınır.
+12. Heston, 30 Eylül 1938: British Pathé, British Movietone. Downing Street’teki pencere konuşması: British Pathé ⚑; özgün sesi kullanılmaz. 1938’de Avam Kamarası filme alınmıyordu; Hansard sayfasının faksimilesi Parlamento Arşivleri’nden alınır.
 13. Kristallnacht fotoğrafları (yer ve tarih künyeli; yanan sinagog, kırık vitrinler): USHMM, Yad Vashem, Bundesarchiv. İnsanlara yakın plan yok.
 14. Kasım 1938’de Dolmabahçe Sarayı ve 11 Kasım 1938’de İnönü’nün Meclis’te seçimi: Cumhurbaşkanlığı Devlet Arşivleri, TRT arşivi, Anadolu Ajansı foto arşivi.
 15. Prag, 15 Mart 1939: Národní filmový archiv, Bundesarchiv.
@@ -36,10 +36,10 @@ Zaman — İpucu
 0:45 — Tek bir kalem darbesi; müzik yok
 0:55 — Piyano pes seslerde
 1:08 — Piyano hafif
-1:17 — Roosevelt’in sözü: İngilizce sürümde arşiv kaydı, Türkçe sürümde yalnızca Türkçe seslendirme; altında müzik yok
+1:17 — Roosevelt’in sözü yalnızca Türkçe seslendirilir, arşiv kaydı çalınmaz; altında müzik yok
 1:31 — Tema düşer; alçak yaylı pedalı
 1:45 — Haber filmi ortam sesi (rüzgâr, kalabalık); spiker sesi yok
-1:56 — Neredeyse sessizlik; Türkçe sürümde haber filmi sesi kullanılmaz
+1:56 — Neredeyse sessizlik; haber filmi sesi kullanılmaz
 2:07 — Müzik yok (Holokost kuralı); yalnızca tik
 2:21 — Alçak yaylılar; kalem cızırtısı
 2:35 — Kelimesiz radyo cızırtısı, sessizlik, üç tik, kesme

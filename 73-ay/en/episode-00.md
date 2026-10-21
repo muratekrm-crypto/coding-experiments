@@ -1,4 +1,4 @@
-# EPISODE 0 · November 1918 – August 1939 · Overture: Twenty Years (Turkish title: Uvertür: Yirmi Yıl)
+# EPISODE 0 · November 1918 – August 1939 · Overture: Twenty Years
 
 ## 1. Research File
 
@@ -35,7 +35,7 @@
 - **Turning point:** 23 August 1939, the signing table in Moscow. Molotov signs while Stalin stands and watches.
 - **Closing image:** The wooden transmitter tower at Gleiwitz, then a radio dial glowing in the dark, then black and “NEXT: SEPTEMBER 1939.”
 - **Bridge from the previous episode:** none (first episode).
-- **This episode’s bridge:** “At about 4.45 the next morning, in the port of Danzig, a German battleship opens fire.” (Turkish version: “Ertesi sabah saat 04.45 sularında, Danzig limanında bir Alman zırhlısı ateş açar.”)
+- **This episode’s bridge:** “At about 4.45 the next morning, in the port of Danzig, a German battleship opens fire.”
 - **Director’s note:** The overture is not a montage but a clock. Twenty years are built as one chronology that moves forward signature by signature. The sound cuts out completely only in the first and last scenes.
 
 ## 3. English Script
@@ -224,7 +224,7 @@ NARRATOR: At about four forty-five the next morning, in the port of Danzig, a Ge
 1. **Winston Churchill** · written 1929 (event: 11 November 1918) · London, Ministry of Munitions (Hotel Metropole, Northumberland Avenue) · **memoir** · original language: English · Source: Churchill, *The World Crisis: The Aftermath* (1929), opening chapter (page ⚑); International Churchill Society, “Churchill on the Armistice.”
 2. **Military Revolutionary Committee of the Petrograd Soviet** · 25 October (7 November) 1917 · proclamation “To the Citizens of Russia!” · **document** · original text: “Временное правительство низложено.” · Source: text of the proclamation; published among the texts written by Lenin (Russian *Complete Works*, 5th ed., vol. 35; page ⚑). On screen, the committee is credited as the author.
 3. **Treaty of Versailles, Article 231** · 28 June 1919 · **document** · original language: English (the official texts are English and French) · Source: FRUS, *The Paris Peace Conference, 1919*, vol. XIII (Office of the Historian, US Department of State).
-4. **Vladimir Lenin** · 4 January 1923 · the Kremlin; addendum to the “Letter to the Congress,” dictated note · **document** · original text: “Сталин слишком груб… Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…” · English translation: Lenin, *Collected Works*, vol. 36 (Progress Publishers; page ⚑) · Sources: Seventeen Moments in Soviet History (Michigan State University); Britannica. Note: “перемещения” literally means “transferring”; the established English translation uses “removing,” and the Turkish version follows it.
+4. **Vladimir Lenin** · 4 January 1923 · the Kremlin; addendum to the “Letter to the Congress,” dictated note · **document** · original text: “Сталин слишком груб… Поэтому я предлагаю товарищам обдумать способ перемещения Сталина с этого места…” · English translation: Lenin, *Collected Works*, vol. 36 (Progress Publishers; page ⚑) · Sources: Seventeen Moments in Soviet History (Michigan State University); Britannica. Note: “перемещения” literally means “transferring”; the established English translation uses “removing.”
 5. **Republican People’s Party election declaration (signed by Gazi Mustafa Kemal)** · 20 April 1931 · **document** · original text: “…Yurtta sulh, cihanda sulh…” · Source: *Atam Dergisi* (Atatürk Research Center). Primary check: the newspaper *Hâkimiyet-i Milliye*, 21 April 1931 ⚑.
 6. **Franklin D. Roosevelt** · 4 March 1933 · Washington, east front of the Capitol, First Inaugural Address · **direct quote**; an archival recording exists · original language: English · Sources: Avalon Project; S. Rosenman (ed.), *Public Papers and Addresses of Franklin D. Roosevelt*, vol. 2, pp. 11–16.
 7. **Neville Chamberlain** · 30 September 1938, evening · 10 Downing Street, speaking to the crowd from a window · **direct quote** · original language: English · Sources: GHDI (the “Peace for our time” form); period press (*Auckland Star*). Check word for word against the newsreel or *The Times*, 1 October 1938 ⚑; if the audio cannot be matched exactly, use a voice actor.
@@ -323,19 +323,11 @@ The environment’s network policy did not let me open the source pages, so rows
 
 ## 9. Share Package
 
-**English version**
 - **Title:** Twenty Years: From Armistice to War | 73 Months, Ep. 0
 - **Cover text:** SIGNATURES BEFORE THE WAR
 - **Description:** From a railway carriage at Compiègne to a staged attack at Gleiwitz: the twenty years between the world wars, told only through documented words and dated images. Episode 0 of 73, one short film for every month of the Second World War. Sources: The National Archives (UK); FRUS; Avalon Project; USHMM; International Churchill Society; Michigan State University; Atam Dergisi.
 - **Hashtags:** #73Months #WWII #History #Documentary
 - **Pinned comment:** Every quote is labelled on screen (direct quote, memoir, document) and dated. Sources: TNA; FRUS, Paris Peace Conference vol. XIII; Lenin, Collected Works vol. 36; Rosenman, Public Papers vol. 2; Hansard, 5 Oct 1938; USHMM; Avalon, Nazi-Soviet Relations. Next: Episode 1 · September 1939 · “4.45 a.m.”
-
-**Turkish version** (posted in Turkish; the texts say the same as the English ones)
-- **Title:** Yirmi Yıl: Ateşkesten Savaşa | 73 Ay, Bölüm 0
-- **Cover text:** SAVAŞTAN ÖNCEKİ İMZALAR
-- **Description:** Compiègne’deki bir tren vagonundan Gleiwitz’teki sahte saldırıya: iki dünya savaşı arasındaki yirmi yıl, yalnızca belgelenmiş sözler ve tarihli görüntülerle. 73 bölümlük dizinin uvertürü; İkinci Dünya Savaşı’nın her ayı için bir kısa film. Kaynaklar: The National Archives (UK); FRUS; Avalon Project; USHMM; International Churchill Society; Michigan State Üniversitesi; Atam Dergisi.
-- **Hashtags:** #73Ay #İkinciDünyaSavaşı #Tarih #Belgesel
-- **Pinned comment:** Bu bölümdeki her söz ekranda türüyle (doğrudan söz, hatıra, belge) ve tarihiyle etiketli. Kaynaklar: TNA; FRUS, Paris Barış Konferansı, c. XIII; Lenin, Collected Works, c. 36; Rosenman, Public Papers, c. 2; Hansard, 5 Ekim 1938; USHMM; Avalon, Nazi-Soviet Relations; Atam Dergisi. Sonraki: Bölüm 1 · Eylül 1939 · “Saat 04.45”.
 
 ## 10. Continuity Card
 - **Last line and bridge:** “At about 4.45 the next morning, in the port of Danzig, a German battleship opens fire.”

@@ -1,7 +1,7 @@
-# SHORT SERIES BIBLE · 73 MONTHS / 73 AY
-World War II, in Their Own Words / İkinci Dünya Savaşı, Kendi Sözleriyle
+# SHORT SERIES BIBLE · 73 MONTHS
+World War II, in Their Own Words
 
-1. **Format:** 74 episodes, vertical 9:16. Episode 0 (Nov 1918 – Aug 1939, 120–180 seconds) plus Episodes 1–73 (Sep 1939 – Sep 1945, 60–90 seconds each). English version first, then Turkish; one episode per reply; episode template in section 9 of the brief.
+1. **Format:** 74 episodes, vertical 9:16. Episode 0 (Nov 1918 – Aug 1939, 120–180 seconds) plus Episodes 1–73 (Sep 1939 – Sep 1945, 60–90 seconds each). One episode per reply; episode template in section 9 of the brief; output as two separate sets (see 13).
 2. **Acts:** Overture 0 · I Lightning 1–10 · II Alone 11–21 · III World War 22–28 · IV High Tide 29–38 · V The Turn 39–47 · VI Liberation and Its Price 48–60 · VII Endgame 61–73. Midpoint of the feature-length cut: Episodes 36–37 (the Volga).
 3. **Rules:** only documented words (direct quote, memoir, reported speech or document), verbatim and with a citation; no Wikipedia; disputed figures given as ranges; ⚑ marks a fact that needs a specific check in that episode and is removed if it cannot be verified.
 4. **Main cast:** Churchill (First Lord of the Admiralty from 3 Sep 1939; Prime Minister 10 May 1940 – 26 Jul 1945) · Roosevelt (d. 12 Apr 1945), then Truman · Stalin · Hitler (d. 30 Apr 1945). Lenin and Atatürk appear only in Episode 0. İnönü is president from 11 Nov 1938.
@@ -13,5 +13,5 @@ World War II, in Their Own Words / İkinci Dünya Savaşı, Kendi Sözleriyle
 10. **Map:** paper texture, seen from above; Axis and occupied areas dark graphite, Allies bone white, USSR (Sep 1939 – Jun 1941) grey-blue, neutrals light grey hatching (Türkiye until 23 Feb 1945), front line ink red.
 11. **Music:** one theme, “Clock” (four descending notes plus a tick every second), orchestrated differently in each act; no music for the Holocaust, massacres, the atomic bombs or moments of death; never Nazi music.
 12. **On-screen labels:** ARCHIVE · RECONSTRUCTION · ILLUSTRATIVE · MAP · DOCUMENT · ARCHIVAL AUDIO (recording date) · AUDIO RECONSTRUCTION · MEMOIR · REPORTED SPEECH · PROPAGANDA FOOTAGE · STAGED AT THE TIME · RETOUCHED.
-13. **Language:** the two scripts are separate, and each uses one language. Directions are in English in both (for AI tools); spoken lines and on-screen text appear only in that version’s language. Archival film with speech in another language runs without its original sound; the words are voiced in the version’s language, with no lip-sync. An archival recording plays only in the version in its own language (for example, Roosevelt’s recording only in the English version).
+13. **Language:** the Turkish and English sets are separate, and each uses one language: no English script in the Turkish set, no Turkish script in the English set. In the scripts, directions are in English (for AI tools); spoken lines and on-screen text appear only in that version’s language. Archival film with speech in another language runs without its original sound; the words are voiced in the version’s language, with no lip-sync. An archival recording plays only in the version in its own language (for example, Roosevelt’s recording only in the English version).
 14. **Status:** Episode 0 is written (Turkish set: 73-ay/bolum-00.md; English set: 73-ay/en/episode-00.md). Next: Episode 1 (September 1939 · “4.45 a.m.”).
