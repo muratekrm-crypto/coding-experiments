@@ -2,7 +2,7 @@ TURKISH VOICE-OVER SCRIPT
 
 Instructions
 1. One voice reads the whole text: the narrator, in a native, neutral Turkish voice. Do not translate.
-2. Tone: calm, measured documentary narration; no dramatic acting.
+2. Tone: calm, measured documentary narration at about 115 words per minute; no dramatic acting.
 3. Words in quotation marks are documented quotes. Read them in the same narrator voice, with a short pause before and after each one. Do not act them out, imitate accents or clone anyone’s voice.
 4. Numbers are written out the way they should be read.
 5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
