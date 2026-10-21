@@ -36,10 +36,10 @@ Zaman — İpucu
 0:45 — Tek bir kalem darbesi; müzik yok
 0:55 — Piyano pes seslerde
 1:08 — Piyano hafif
-1:17 — Roosevelt’in arşiv sesi; altında müzik yok
+1:17 — Roosevelt’in sözü: İngilizce sürümde arşiv kaydı, Türkçe sürümde yalnızca Türkçe seslendirme; altında müzik yok
 1:31 — Tema düşer; alçak yaylı pedalı
-1:45 — Haber filmi ortam sesi (rüzgâr, kalabalık)
-1:56 — Neredeyse sessizlik
+1:45 — Haber filmi ortam sesi (rüzgâr, kalabalık); spiker sesi yok
+1:56 — Neredeyse sessizlik; Türkçe sürümde haber filmi sesi kullanılmaz
 2:07 — Müzik yok (Holokost kuralı); yalnızca tik
 2:21 — Alçak yaylılar; kalem cızırtısı
 2:35 — Kelimesiz radyo cızırtısı, sessizlik, üç tik, kesme

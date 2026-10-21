@@ -13,4 +13,5 @@
 10. Harita: kâğıt dokulu, tepeden; Mihver/işgal koyu grafit, Müttefik kemik beyazı, SSCB (Eyl 1939–Haz 1941) gri-mavi, tarafsız açık gri tarama (Türkiye 23.2.1945’e dek), cephe mürekkep kırmızısı.
 11. Müzik: tek tema “Saat” (inen 4 nota + saniyede bir tik); orkestrasyon perdeye göre değişir; Holokost, katliam, atom bombası ve ölüm anlarında müzik yok; Nazi müziği asla.
 12. Etiketler: ARŞİV · CANLANDIRMA · TEMSİLÎ · HARİTA · BELGE · ARŞİV SES (kayıt tarihi) · SES CANLANDIRMASI · HATIRA · AKTARILAN SÖZ · PROPAGANDA ÇEKİMİ · DÖNEMİNDE SAHNELENMİŞ · RÖTUŞLU.
-13. Durum: Bölüm 0 yazıldı (73-ay/bolum-00.md) → sıradaki: Bölüm 1 (Eylül 1939 · “Saat 04.45”).
+13. Dil: iki senaryo ayrı ve tek dilli. Yönergeler ikisinde de İngilizce (yapay zekâ için); konuşma ve ekran yazısı yalnızca o sürümün dilinde. Başka dilde konuşulan arşiv filmi özgün sesi olmadan kullanılır; söz o sürümün dilinde seslendirilir, dudak senkronu yapılmaz. Arşiv ses kaydı yalnızca kendi dilindeki sürümde çalar (ör. Roosevelt’in kaydı yalnızca İngilizce sürümde).
+14. Durum: Bölüm 0 yazıldı (73-ay/bolum-00.md) → sıradaki: Bölüm 1 (Eylül 1939 · “Saat 04.45”).

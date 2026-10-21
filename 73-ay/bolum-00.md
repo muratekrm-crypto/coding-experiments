@@ -40,138 +40,153 @@
 
 ## 3. 🇬🇧 ENGLISH SCRIPT
 
+**AI INSTRUCTIONS**
+1. This is the English-language version of Episode 0. All production directions are in English.
+2. Spoken lines (AUDIO — NARRATOR and the quoted speakers) and ON-SCREEN TEXT are in English. Use them exactly as written. Do not shorten, reword or translate them.
+3. Quoted words come from documented historical sources. Never change their wording.
+4. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching on-screen labels are listed under ON-SCREEN TEXT.
+5. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
+6. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
+
 **SCENE 1 · 0:00–0:05 · ARCHIVE (AUDIO RECONSTRUCTION)**
 - BLACK SCREEN. WESTERN FRONT, RIVER MOSELLE SECTOR, 11 NOVEMBER 1918, 10.58–11.00 A.M.
 - VISUAL: Black frame. At 0:02 the date stamp types on, top left, letter by letter.
 - AUDIO: The IWM sound reconstruction of the last minutes of firing on the American front, ending in stillness at 11.00. No narration.
-- ON-SCREEN TEXT: 0:00 “11.00” (small, left of centre, appears as the guns stop) · 0:02 “NOVEMBER 1918 – AUGUST 1939 · EPISODE 0/73” · label “AUDIO RECONSTRUCTION · IWM 2018 · FROM SOUND-RANGING FILM”
+- ON-SCREEN TEXT (English, exactly as written): 0:00 “11.00” (small, left of centre, appears as the guns stop) · 0:02 “NOVEMBER 1918 – AUGUST 1939 · EPISODE 0/73” · label “AUDIO RECONSTRUCTION · IWM 2018 · FROM SOUND-RANGING FILM”
 - MUSIC/SFX: No music. Room tone after the last report; teletype clatter under the date stamp.
 - TRANSITION: The scratch of a pen pre-laps into Scene 2.
 
 **SCENE 2 · 0:05–0:15 · RECONSTRUCTION**
 - INT. MARSHAL FOCH’S RAILWAY CARRIAGE, FOREST OF COMPIÈGNE, 11 NOVEMBER 1918, AROUND 5.00 A.M., NIGHT
 - VISUAL: Overhead macro on a table under lamplight. Hands only: one in a dark civilian sleeve, others in uniform sleeves. A pen signs, a second signature follows, a blotter presses down. The windows are black. No faces. Set dressing follows 1918 photographs of the carriage.
-- AUDIO — NARRATOR: “Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.”
-- ON-SCREEN TEXT: “FOREST OF COMPIÈGNE · 11 NOVEMBER 1918 · c. 5.00 A.M.” · “RECONSTRUCTION” · title card 0:12–0:15: “73 MONTHS” / “OVERTURE: TWENTY YEARS”
+- AUDIO — NARRATOR (English): “Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.”
+- ON-SCREEN TEXT (English, exactly as written): “FOREST OF COMPIÈGNE · 11 NOVEMBER 1918 · c. 5.00 A.M.” · “RECONSTRUCTION” · title card 0:12–0:15: “73 MONTHS” / “OVERTURE: TWENTY YEARS”
 - MUSIC/SFX: Nib on paper. At 0:12 the series pulse begins (one tick per second) and solo piano states the four-note “Clock” theme.
 - TRANSITION: The tick carries over a hard cut to London.
 
 **SCENE 3 · 0:15–0:24 · ARCHIVE**
 - EXT. CENTRAL LONDON (TRAFALGAR SQUARE AND WHITEHALL), 11 NOVEMBER 1918, LATE MORNING
 - VISUAL: IWM and British Pathé film of Armistice Day crowds in central London, then a 1918 photograph of Churchill as Minister of Munitions. Slow push-in on the still for the name band.
-- AUDIO — NARRATOR: “London. The Minister of Munitions, Winston Churchill, in his own later account:”
-- AUDIO — CHURCHILL (memoir, *The World Crisis: The Aftermath*, 1929 · voiced): “…waiting for Big Ben to tell that the War was over.”
-- ON-SCREEN TEXT: “WINSTON CHURCHILL · MINISTER OF MUNITIONS” · “MEMOIR · ‘THE AFTERMATH’, 1929 · VOICED” · “ARCHIVE”
+- AUDIO — NARRATOR (English): “London. The Minister of Munitions, Winston Churchill, in his own later account:”
+- AUDIO — CHURCHILL (English · memoir, *The World Crisis: The Aftermath*, 1929 · voiced): “…waiting for Big Ben to tell that the War was over.”
+- ON-SCREEN TEXT (English, exactly as written): “WINSTON CHURCHILL · MINISTER OF MUNITIONS” · “MEMOIR · ‘THE AFTERMATH’, 1929 · VOICED” · “ARCHIVE”
 - MUSIC/SFX: Piano continues, quiet; low crowd ambience under the silent film.
 - TRANSITION: Hard cut to silence.
 
 **SCENE 4 · 0:24–0:33 · ARCHIVE**
 - PASEWALK, POMERANIA. MILITARY HOSPITAL, 21 OCTOBER–19 NOVEMBER 1918
 - VISUAL: A wartime group photograph of the 16th Bavarian Reserve Infantry Regiment that includes Hitler (Bundesarchiv or the Hoffmann archive at the Bayerische Staatsbibliothek). He stays a small figure in the group; no enlargement into a portrait. If a period photograph of the hospital building can be licensed, open on it.
-- AUDIO — NARRATOR: “Pasewalk military hospital: a lance corporal temporarily blinded by gas, Adolf Hitler. In his later account, this is where he chose politics.”
-- ON-SCREEN TEXT: “ADOLF HITLER · LANCE CORPORAL, 16TH BAVARIAN RESERVE INFANTRY REGIMENT” · “ARCHIVE”
+- AUDIO — NARRATOR (English): “Pasewalk military hospital: a lance corporal temporarily blinded by gas, Adolf Hitler. In his later account, this is where he chose politics.”
+- ON-SCREEN TEXT (English, exactly as written): “ADOLF HITLER · LANCE CORPORAL, 16TH BAVARIAN RESERVE INFANTRY REGIMENT” · “ARCHIVE”
 - MUSIC/SFX: Music out; the tick only.
 - TRANSITION: On a tick, a flash card “1917”, then cut.
 
 **SCENE 5 · 0:33–0:45 · ARCHIVE + DOCUMENT**
 - PETROGRAD, 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)
 - VISUAL: Photographs of Petrograd in autumn 1917 and of the Smolny Institute. Do not use frames from the 1920 mass re-enactment of the storming of the Winter Palace or from Eisenstein’s *October* (1927). Macro on the printed proclamation, then photographs of Lenin and Stalin from 1917–18.
-- AUDIO — NARRATOR: “A year earlier, in Petrograd, the Bolsheviks had seized power. Their proclamation:”
-- AUDIO — DOCUMENT (Military Revolutionary Committee proclamation · voiced · translation): “The Provisional Government has been deposed.”
-- AUDIO — NARRATOR: “Lenin heads the new government; Stalin is one of its commissars.”
-- ON-SCREEN TEXT: “PETROGRAD · 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)” · “DOCUMENT · PROCLAMATION OF THE MILITARY REVOLUTIONARY COMMITTEE · TRANSLATION” · “VLADIMIR LENIN · CHAIRMAN, COUNCIL OF PEOPLE’S COMMISSARS” · “JOSEPH STALIN · PEOPLE’S COMMISSAR FOR NATIONALITIES”
+- AUDIO — NARRATOR (English): “A year earlier, in Petrograd, the Bolsheviks had seized power. Their proclamation:”
+- AUDIO — DOCUMENT (English · Military Revolutionary Committee proclamation · voiced · translation): “The Provisional Government has been deposed.”
+- AUDIO — NARRATOR (English): “Lenin heads the new government; Stalin is one of its commissars.”
+- ON-SCREEN TEXT (English, exactly as written): “PETROGRAD · 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)” · “DOCUMENT · PROCLAMATION OF THE MILITARY REVOLUTIONARY COMMITTEE · TRANSLATION” · “VLADIMIR LENIN · CHAIRMAN, COUNCIL OF PEOPLE’S COMMISSARS” · “JOSEPH STALIN · PEOPLE’S COMMISSAR FOR NATIONALITIES”
 - MUSIC/SFX: Piano returns, lower.
 - TRANSITION: Match cut from the printed proclamation to a printed treaty page.
 
 **SCENE 6 · 0:45–0:55 · ARCHIVE + DOCUMENT**
 - INT. HALL OF MIRRORS, PALACE OF VERSAILLES, 28 JUNE 1919
 - VISUAL: Film of the signing in the Hall of Mirrors (IWM, British Pathé, ECPAD), then macro on the printed text of Article 231.
-- AUDIO — NARRATOR: “Versailles. Article 231:”
-- AUDIO — DOCUMENT (Treaty of Versailles, Article 231 · voiced): “…Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…”
-- ON-SCREEN TEXT: “VERSAILLES · HALL OF MIRRORS · 28 JUNE 1919” · “DOCUMENT · TREATY OF VERSAILLES, ARTICLE 231”
+- AUDIO — NARRATOR (English): “Versailles. Article 231:”
+- AUDIO — DOCUMENT (English · Treaty of Versailles, Article 231 · voiced): “…Germany accepts the responsibility of Germany and her Allies for causing all the loss and damage…”
+- ON-SCREEN TEXT (English, exactly as written): “VERSAILLES · HALL OF MIRRORS · 28 JUNE 1919” · “DOCUMENT · TREATY OF VERSAILLES, ARTICLE 231”
 - MUSIC/SFX: No music under the article; one pen stroke.
 - TRANSITION: Hard cut to a typescript.
 
 **SCENE 7 · 0:55–1:08 · DOCUMENT + ARCHIVE**
 - INT. THE KREMLIN, MOSCOW, 4 JANUARY 1923 → GORKI, 1923 → MOSCOW, JANUARY 1924
 - VISUAL: Macro on the typescript of the addendum to the “Letter to the Congress” (RGASPI facsimile, if licensable). Then 1923 photographs of Lenin at Gorki after his strokes, then his funeral in Moscow, January 1924.
-- AUDIO — NARRATOR: “Lenin, ill, dictates a note:”
-- AUDIO — LENIN (addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…”
-- AUDIO — NARRATOR: “Lenin dies in January 1924. Stalin stays.”
-- ON-SCREEN TEXT: “MOSCOW · 4 JANUARY 1923” · “DOCUMENT · LENIN, ADDENDUM TO ‘LETTER TO THE CONGRESS’ · DICTATED · TRANSLATION” · “21 JANUARY 1924”
+- AUDIO — NARRATOR (English): “Lenin, ill, dictates a note:”
+- AUDIO — LENIN (English · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin is too rude… I suggest that the comrades think about a way of removing Stalin from that post…”
+- AUDIO — NARRATOR (English): “Lenin dies in January 1924. Stalin stays.”
+- ON-SCREEN TEXT (English, exactly as written): “MOSCOW · 4 JANUARY 1923” · “DOCUMENT · LENIN, ADDENDUM TO ‘LETTER TO THE CONGRESS’ · DICTATED · TRANSLATION” · “21 JANUARY 1924”
 - MUSIC/SFX: Piano in the low register.
 - TRANSITION: Cut on the tick.
 
 **SCENE 8 · 1:08–1:17 · ARCHIVE + DOCUMENT**
 - ANKARA, 1923 → 20 APRIL 1931
 - VISUAL: Archive film or photographs of Ankara in 1923 and the first Grand National Assembly building, then the newspaper page carrying the party’s 1931 election declaration.
-- AUDIO — NARRATOR: “Ankara. Mustafa Kemal, 1931:”
-- AUDIO — DOCUMENT (Republican People’s Party election declaration · voiced · translation): “…peace at home, peace in the world…”
-- ON-SCREEN TEXT: “ANKARA · REPUBLIC PROCLAIMED 29 OCTOBER 1923” · “GAZİ MUSTAFA KEMAL · PRESIDENT OF THE REPUBLIC” · “DOCUMENT · ELECTION DECLARATION · 20 APRIL 1931 · TRANSLATION” · original: “YURTTA SULH, CİHANDA SULH”
+- AUDIO — NARRATOR (English): “Ankara. Mustafa Kemal, 1931:”
+- AUDIO — DOCUMENT (English · Republican People’s Party election declaration · voiced · translation): “…peace at home, peace in the world…”
+- ON-SCREEN TEXT (English, exactly as written): “ANKARA · REPUBLIC PROCLAIMED 29 OCTOBER 1923” · “GAZİ MUSTAFA KEMAL · PRESIDENT OF THE REPUBLIC” · “DOCUMENT · ELECTION DECLARATION · 20 APRIL 1931 · TRANSLATION”
 - MUSIC/SFX: Piano, one phrase of the theme.
 - TRANSITION: Match cut from one newspaper page to another: a Wall Street headline, 1929.
 
 **SCENE 9 · 1:17–1:31 · ARCHIVE**
 - NEW YORK, OCTOBER 1929 → BERLIN, 30 JANUARY 1933 → WASHINGTON, 4 MARCH 1933
 - VISUAL: Crowds on Wall Street, October 1929 (Library of Congress or NARA); a photograph from Berlin dated 30 January 1933; film of Roosevelt at the east front of the Capitol on 4 March 1933 (NARA).
-- AUDIO — NARRATOR: “In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:”
-- AUDIO — ROOSEVELT (First Inaugural Address · direct quote · archival recording exists): “…the only thing we have to fear is fear itself…”
-- ON-SCREEN TEXT: “NEW YORK · 1929” · “BERLIN · 30 JANUARY 1933” · “WASHINGTON · 4 MARCH 1933” · “FRANKLIN D. ROOSEVELT · PRESIDENT OF THE UNITED STATES” · “ARCHIVAL AUDIO · REC. 4 MARCH 1933”
+- AUDIO — NARRATOR (English): “In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:”
+- AUDIO — ROOSEVELT (English · First Inaugural Address · direct quote · archival recording exists): “…the only thing we have to fear is fear itself…”
+- ON-SCREEN TEXT (English, exactly as written): “NEW YORK · 1929” · “BERLIN · 30 JANUARY 1933” · “WASHINGTON · 4 MARCH 1933” · “FRANKLIN D. ROOSEVELT · PRESIDENT OF THE UNITED STATES” · “ARCHIVAL AUDIO · REC. 4 MARCH 1933”
 - MUSIC/SFX: No music under Roosevelt’s voice.
 - TRANSITION: L-cut; the end of the recording rings over the map.
 
 **SCENE 10 · 1:31–1:45 · MAP + DOCUMENT**
 - SERIES MAP (TWO VERTICAL PANELS: EUROPE, ASIA) → USSR, 1937–1938
 - VISUAL: Manchuria fills with dark graphite (1931), then Ethiopia (1935). Then macro on typed execution lists with signatures from 1937–38 (the lists published by Memorial; verify and license). No images of victims.
-- AUDIO — NARRATOR: “Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of 1937 and 1938, Stalin’s secret police shoot hundreds of thousands of people.”
-- ON-SCREEN TEXT: “MAP” · “MANCHURIA · FROM 18 SEPTEMBER 1931” · “ETHIOPIA · 3 OCTOBER 1935” · “USSR · 1937–1938” · “DOCUMENT”
+- AUDIO — NARRATOR (English): “Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of 1937 and 1938, Stalin’s secret police shoot hundreds of thousands of people.”
+- ON-SCREEN TEXT (English, exactly as written): “MAP” · “MANCHURIA · FROM 18 SEPTEMBER 1931” · “ETHIOPIA · 3 OCTOBER 1935” · “USSR · 1937–1938” · “DOCUMENT”
 - MUSIC/SFX: The theme drops away; a low string pedal holds.
 - TRANSITION: Hard cut to propeller noise and wind.
 
 **SCENE 11 · 1:45–1:56 · ARCHIVE**
 - EXT. HESTON AERODROME, MIDDLESEX, 30 SEPTEMBER 1938
 - VISUAL: British Pathé or British Movietone newsreel of Chamberlain on the airfield, holding up a sheet of paper in the wind.
-- AUDIO — NARRATOR: “At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.”
-- ON-SCREEN TEXT: “HESTON AERODROME · 30 SEPTEMBER 1938” · “NEVILLE CHAMBERLAIN · PRIME MINISTER” · “ARCHIVE”
+- AUDIO — NARRATOR (English): “At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.”
+- ON-SCREEN TEXT (English, exactly as written): “HESTON AERODROME · 30 SEPTEMBER 1938” · “NEVILLE CHAMBERLAIN · PRIME MINISTER” · “ARCHIVE”
 - MUSIC/SFX: Newsreel ambience only: wind, crowd.
 - TRANSITION: J-cut into Chamberlain’s words at Downing Street.
 
 **SCENE 12 · 1:56–2:07 · ARCHIVE + DOCUMENT**
 - EXT. 10 DOWNING STREET, 30 SEPTEMBER 1938, EVENING → INT. HOUSE OF COMMONS, 5 OCTOBER 1938
 - VISUAL: Newsreel or photographs of the Downing Street crowd that evening and Chamberlain at a window. The Commons was not filmed in 1938, so this section uses a 1938 photograph of Churchill and a macro of the Hansard page.
-- AUDIO — NARRATOR: “That evening, at Downing Street:”
-- AUDIO — CHAMBERLAIN (direct quote · use the newsreel sound only if its wording matches; otherwise voiced): “I believe it is peace for our time.”
-- AUDIO — NARRATOR: “Five days later, in the Commons, Churchill:”
-- AUDIO — CHURCHILL (House of Commons · direct quote · Hansard · voiced): “…we have sustained a total and unmitigated defeat…”
-- ON-SCREEN TEXT: “10 DOWNING STREET · 30 SEPTEMBER 1938” · “WINSTON CHURCHILL · MP FOR EPPING” · “HOUSE OF COMMONS · 5 OCTOBER 1938 · HANSARD · VOICED”
+- AUDIO — NARRATOR (English): “That evening, at Downing Street:”
+- AUDIO — CHAMBERLAIN (English · direct quote · use the newsreel sound only if its wording matches; otherwise voiced): “I believe it is peace for our time.”
+- AUDIO — NARRATOR (English): “Five days later, in the Commons, Churchill:”
+- AUDIO — CHURCHILL (English · House of Commons · direct quote · Hansard · voiced): “…we have sustained a total and unmitigated defeat…”
+- ON-SCREEN TEXT (English, exactly as written): “10 DOWNING STREET · 30 SEPTEMBER 1938” · “WINSTON CHURCHILL · MP FOR EPPING” · “HOUSE OF COMMONS · 5 OCTOBER 1938 · HANSARD · VOICED”
 - MUSIC/SFX: Near silence.
 - TRANSITION: Half a second of black.
 
 **SCENE 13 · 2:07–2:21 · ARCHIVE**
 - GERMANY, 9–10 NOVEMBER 1938 → ISTANBUL, DOLMABAHÇE PALACE, 10 NOVEMBER 1938, 9.05 A.M. → ANKARA, GRAND NATIONAL ASSEMBLY, 11 NOVEMBER 1938
 - VISUAL: Photographs captioned with place and date: a burning synagogue; a street of smashed shop windows the next morning (USHMM, Yad Vashem, Bundesarchiv). No close-ups of people. Then Dolmabahçe Palace in November 1938, then İnönü in the Assembly on 11 November 1938.
-- AUDIO — NARRATOR: “Across Germany, synagogues burn; about 30,000 Jewish men are sent to concentration camps. The same morning, at 9.05, Atatürk dies in Istanbul. İsmet İnönü succeeds him.”
-- ON-SCREEN TEXT: “GERMANY · 9–10 NOVEMBER 1938” · “ISTANBUL · 10 NOVEMBER 1938 · 9.05 A.M.” · “MUSTAFA KEMAL ATATÜRK · PRESIDENT, 1923–1938” · “İSMET İNÖNÜ · ELECTED PRESIDENT · 11 NOVEMBER 1938”
+- AUDIO — NARRATOR (English): “Across Germany, synagogues burn; about 30,000 Jewish men are sent to concentration camps. The same morning, at 9.05, Atatürk dies in Istanbul. İsmet İnönü succeeds him.”
+- ON-SCREEN TEXT (English, exactly as written): “GERMANY · 9–10 NOVEMBER 1938” · “ISTANBUL · 10 NOVEMBER 1938 · 9.05 A.M.” · “MUSTAFA KEMAL ATATÜRK · PRESIDENT, 1923–1938” · “İSMET İNÖNÜ · ELECTED PRESIDENT · 11 NOVEMBER 1938”
 - MUSIC/SFX: No music. The tick continues unchanged.
 - TRANSITION: Cut to Prague.
 
 **SCENE 14 · 2:21–2:35 · ARCHIVE + DOCUMENT**
 - PRAGUE, 15 MARCH 1939 → MOSCOW, THE KREMLIN, 23 AUGUST 1939
 - VISUAL: Film of German troops entering Prague. Then the signing photograph: Molotov seated and signing, Ribbentrop and Stalin standing behind. Confirm that it shows 23 August and not the treaty of 28 September. Then macro on the Secret Additional Protocol.
-- AUDIO — NARRATOR: “German troops enter Prague. In Moscow, Ribbentrop and Molotov sign a non-aggression pact, with Stalin looking on. A secret protocol divides Eastern Europe between them.”
-- ON-SCREEN TEXT: “PRAGUE · 15 MARCH 1939” · “MOSCOW · 23 AUGUST 1939” · “VYACHESLAV MOLOTOV · PEOPLE’S COMMISSAR FOR FOREIGN AFFAIRS” · “JOACHIM VON RIBBENTROP · REICH FOREIGN MINISTER” · “JOSEPH STALIN · GENERAL SECRETARY, COMMUNIST PARTY” · “DOCUMENT · SECRET ADDITIONAL PROTOCOL”, with the line “…bounded approximately by the line of the rivers Narew, Vistula and San.”
+- AUDIO — NARRATOR (English): “German troops enter Prague. In Moscow, Ribbentrop and Molotov sign a non-aggression pact, with Stalin looking on. A secret protocol divides Eastern Europe between them.”
+- ON-SCREEN TEXT (English, exactly as written): “PRAGUE · 15 MARCH 1939” · “MOSCOW · 23 AUGUST 1939” · “VYACHESLAV MOLOTOV · PEOPLE’S COMMISSAR FOR FOREIGN AFFAIRS” · “JOACHIM VON RIBBENTROP · REICH FOREIGN MINISTER” · “JOSEPH STALIN · GENERAL SECRETARY, COMMUNIST PARTY” · “DOCUMENT · SECRET ADDITIONAL PROTOCOL”, with the line “…bounded approximately by the line of the rivers Narew, Vistula and San.”
 - MUSIC/SFX: Low strings; pen on paper.
 - TRANSITION: Match cut; the ink line of the signature becomes the vertical line of the Gleiwitz transmitter tower.
 
 **SCENE 15 · 2:35–2:51 · ARCHIVE + ILLUSTRATIVE**
 - EXT. GLEIWITZ RADIO STATION, UPPER SILESIA (GERMANY), 31 AUGUST 1939, EVENING → BLACK
 - VISUAL: Period photograph of the wooden transmitter tower (Gliwice Museum). Then an illustrative shot of a radio dial glowing in the dark. Black. End card.
-- AUDIO — NARRATOR: “In Gleiwitz, SS men disguised as Poles stage an attack on a German radio station.” (one-second pause) “At about 4.45 the next morning, in the port of Danzig, a German battleship opens fire.”
-- ON-SCREEN TEXT: “GLEIWITZ · 31 AUGUST 1939 · EVENING” · “ARCHIVE” · “ILLUSTRATIVE” over the dial · end card “NEXT: SEPTEMBER 1939 · EPISODE 1/73”
+- AUDIO — NARRATOR (English): “In Gleiwitz, SS men disguised as Poles stage an attack on a German radio station.” (one-second pause) “At about 4.45 the next morning, in the port of Danzig, a German battleship opens fire.”
+- ON-SCREEN TEXT (English, exactly as written): “GLEIWITZ · 31 AUGUST 1939 · EVENING” · “ARCHIVE” · “ILLUSTRATIVE” over the dial · end card “NEXT: SEPTEMBER 1939 · EPISODE 1/73”
 - MUSIC/SFX: Shortwave static with no words, cut dead. Silence, then three ticks.
 - TRANSITION: Cut to black on the third tick.
 
-**CLEAN VOICE-OVER SCRIPT (EN)** (numbers spelled out for TTS)
+**ENGLISH VOICE-OVER SCRIPT**
+
+**Instructions**
+1. Read every line in English with a native, neutral English voice.
+2. Tone: calm, measured documentary narration; no dramatic acting.
+3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice; Roosevelt’s line uses his archival recording.
+4. Numbers are written out the way they should be read.
+5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
 
 NARRATOR: Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.
 NARRATOR: London. The Minister of Munitions, Winston Churchill, in his own later account:
@@ -188,7 +203,7 @@ NARRATOR: Lenin dies in January nineteen twenty-four. Stalin stays.
 NARRATOR: Ankara. Mustafa Kemal, nineteen thirty-one:
 DOCUMENT: …peace at home, peace in the world…
 NARRATOR: In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:
-ROOSEVELT (archival audio): …the only thing we have to fear is fear itself…
+ROOSEVELT (archival recording): …the only thing we have to fear is fear itself…
 NARRATOR: Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of nineteen thirty-seven and thirty-eight, Stalin’s secret police shoot hundreds of thousands of people.
 NARRATOR: At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.
 NARRATOR: That evening, at Downing Street:
@@ -204,167 +219,184 @@ NARRATOR: At about four forty-five the next morning, in the port of Danzig, a Ge
 
 ## 4. 🇹🇷 TÜRKÇE SENARYO
 
-**SAHNE 1 · 0:00–0:05 · ARŞİV (SES CANLANDIRMASI)**
-- SİYAH EKRAN. BATI CEPHESİ, MOSEL NEHRİ KESİMİ, 11 KASIM 1918, SAAT 10.58–11.00
-- GÖRÜNTÜ: Siyah kare. 0:02’de tarih damgası sol üstte harf harf yazılır.
-- SES: IWM’in Amerikan cephesindeki son atış dakikalarını canlandıran ses kaydı, saat 11.00’de sessizlikle biter. Anlatıcı yok.
-- EKRAN YAZISI: 0:00 “11.00” (küçük, merkezin solunda, toplar susarken belirir) · 0:02 “KASIM 1918 – AĞUSTOS 1939 · BÖLÜM 0/73” · etiket “SES CANLANDIRMASI · IWM 2018 · SES-MENZİL FİLMİNDEN”
-- MÜZİK/EFEKT: Müzik yok. Son atıştan sonra oda tonu; tarih damgasının altında teleks sesi.
-- GEÇİŞ: 2. sahnenin kalem cızırtısı önden girer.
+**AI INSTRUCTIONS**
+1. This is the Turkish-language version of Episode 0. All production directions are in English.
+2. Spoken lines (AUDIO — NARRATOR and the quoted speakers) and ON-SCREEN TEXT are in Turkish and marked “Turkish.” Use them exactly as written. Do not translate them into English, shorten them or reword them.
+3. This version contains no English speech. Never play an original English recording or newsreel commentary. Archival films with speech run without their original sound, and the Turkish voice-over is not lip-synced to them. Archival sound is limited to effects and ambience (guns, wind, crowd).
+4. Quoted words come from documented historical sources. Never change their wording.
+5. The scene type in each heading (ARCHIVE, RECONSTRUCTION, ILLUSTRATIVE, MAP, DOCUMENT) tells you what kind of image to use. The matching Turkish on-screen labels (ARŞİV, CANLANDIRMA, TEMSİLÎ, HARİTA, BELGE) are listed under ON-SCREEN TEXT.
+6. Format: vertical 9:16, 1080×1920. Keep on-screen text out of the bottom 20% of the frame and away from the right edge.
+7. Never generate swastikas, SS runes, Nazi eagles, blood or bodies, or photorealistic faces of real people. Reconstructions show hands and objects only. Mark AI-generated shots as AI-generated.
 
-**SAHNE 2 · 0:05–0:15 · CANLANDIRMA**
-- İÇ. MAREŞAL FOCH’UN VAGONU, COMPIÈGNE ORMANI, 11 KASIM 1918, SAAT 05.00 SULARI, GECE
-- GÖRÜNTÜ: Lamba ışığında bir masaya tepeden makro. Yalnızca eller: biri koyu bir sivil ceket kolunda, diğerleri üniforma kollarında. Bir kalem imza atar, ardından ikinci imza gelir, kurutma kâğıdı bastırılır. Pencereler karanlık. Yüz gösterilmez. Dekor, vagonun 1918 fotoğraflarına göre kurulur.
-- SES — ANLATICI: “Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.”
-- EKRAN YAZISI: “COMPIÈGNE ORMANI · 11 KASIM 1918 · SAAT 05.00 SULARI” · “CANLANDIRMA” · 0:12–0:15 başlık kartı: “73 AY” / “UVERTÜR: YİRMİ YIL”
-- MÜZİK/EFEKT: Kâğıtta kalem ucu. 0:12’de dizinin nabzı başlar (saniyede bir tik) ve solo piyano dört notalık “Saat” temasını çalar.
-- GEÇİŞ: Tik sesi, Londra’ya ani kesmenin üzerinden devam eder.
+**SCENE 1 · 0:00–0:05 · ARCHIVE (AUDIO RECONSTRUCTION)**
+- BLACK SCREEN. WESTERN FRONT, RIVER MOSELLE SECTOR, 11 NOVEMBER 1918, 10.58–11.00 A.M.
+- VISUAL: Black frame. At 0:02 the date stamp types on, top left, letter by letter.
+- AUDIO: The IWM sound reconstruction of the last minutes of firing on the American front, ending in stillness at 11.00. No narration.
+- ON-SCREEN TEXT (Turkish, exactly as written): 0:00 “11.00” (small, left of centre, appears as the guns stop) · 0:02 “KASIM 1918 – AĞUSTOS 1939 · BÖLÜM 0/73” · label “SES CANLANDIRMASI · IWM 2018 · SES-MENZİL FİLMİNDEN”
+- MUSIC/SFX: No music. Room tone after the last report; teletype clatter under the date stamp.
+- TRANSITION: The scratch of a pen pre-laps into Scene 2.
 
-**SAHNE 3 · 0:15–0:24 · ARŞİV**
-- DIŞ. LONDRA MERKEZİ (TRAFALGAR MEYDANI VE WHITEHALL), 11 KASIM 1918, ÖĞLEYE DOĞRU
-- GÖRÜNTÜ: IWM ve British Pathé’den ateşkes günü Londra kalabalıklarının filmi; ardından Churchill’in Mühimmat Bakanı olarak 1918 fotoğrafı. İsim bandı için fotoğrafa yavaş yaklaşma.
-- SES — ANLATICI: “Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:”
-- SES — CHURCHILL (hatıra, *The World Crisis: The Aftermath*, 1929 · seslendirme · çeviri): “…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
-- EKRAN YAZISI: “WINSTON CHURCHILL · MÜHİMMAT BAKANI” · “HATIRA · ‘THE AFTERMATH’, 1929 · SESLENDİRME · ÇEVİRİ” · “ARŞİV”
-- MÜZİK/EFEKT: Piyano kısık sürer; sessiz filmin altında hafif kalabalık sesi.
-- GEÇİŞ: Sessizliğe ani kesme.
+**SCENE 2 · 0:05–0:15 · RECONSTRUCTION**
+- INT. MARSHAL FOCH’S RAILWAY CARRIAGE, FOREST OF COMPIÈGNE, 11 NOVEMBER 1918, AROUND 5.00 A.M., NIGHT
+- VISUAL: Overhead macro on a table under lamplight. Hands only: one in a dark civilian sleeve, others in uniform sleeves. A pen signs, a second signature follows, a blotter presses down. The windows are black. No faces. Set dressing follows 1918 photographs of the carriage.
+- AUDIO — NARRATOR (Turkish): “Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “COMPIÈGNE ORMANI · 11 KASIM 1918 · SAAT 05.00 SULARI” · “CANLANDIRMA” · title card 0:12–0:15: “73 AY” / “UVERTÜR: YİRMİ YIL”
+- MUSIC/SFX: Nib on paper. At 0:12 the series pulse begins (one tick per second) and solo piano states the four-note “Clock” theme.
+- TRANSITION: The tick carries over a hard cut to London.
 
-**SAHNE 4 · 0:24–0:33 · ARŞİV**
-- PASEWALK, POMERANYA. ASKERÎ HASTANE, 21 EKİM–19 KASIM 1918
-- GÖRÜNTÜ: 16. Bavyera Yedek Piyade Alayı’ndan Hitler’in de bulunduğu bir savaş dönemi grup fotoğrafı (Bundesarchiv ya da Bavyera Devlet Kütüphanesi’ndeki Hoffmann arşivi). Hitler grupta küçük bir figür olarak kalır; portre gibi büyütülmez. Hastane binasının dönem fotoğrafı lisanslanabilirse sahne onunla açılır.
-- SES — ANLATICI: “Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.”
-- EKRAN YAZISI: “ADOLF HITLER · ONBAŞI, 16. BAVYERA YEDEK PİYADE ALAYI” · “ARŞİV”
-- MÜZİK/EFEKT: Müzik çıkar; yalnızca tik.
-- GEÇİŞ: Bir tikle “1917” kartı çakar, ardından kesme.
+**SCENE 3 · 0:15–0:24 · ARCHIVE**
+- EXT. CENTRAL LONDON (TRAFALGAR SQUARE AND WHITEHALL), 11 NOVEMBER 1918, LATE MORNING
+- VISUAL: IWM and British Pathé film of Armistice Day crowds in central London, then a 1918 photograph of Churchill as Minister of Munitions. Slow push-in on the still for the name band.
+- AUDIO — NARRATOR (Turkish): “Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:”
+- AUDIO — CHURCHILL (Turkish · memoir, The World Crisis: The Aftermath, 1929 · voiced · translation): “…savaşın bittiğini Big Ben’in söylemesini bekliyordum.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “WINSTON CHURCHILL · MÜHİMMAT BAKANI” · “HATIRA · 1929’DA YAYIMLANAN ANILARINDAN · SESLENDİRME · ÇEVİRİ” · “ARŞİV”
+- MUSIC/SFX: Piano continues, quiet; low crowd ambience under the silent film.
+- TRANSITION: Hard cut to silence.
 
-**SAHNE 5 · 0:33–0:45 · ARŞİV + BELGE**
-- PETROGRAD, 7 KASIM 1917 (ESKİ TAKVİMLE 25 EKİM)
-- GÖRÜNTÜ: 1917 sonbaharında Petrograd ve Smolnı Enstitüsü fotoğrafları. 1920’deki kitlesel “Kışlık Saray’ın Alınışı” canlandırmasından ve Eisenstein’ın *Ekim* (1927) filminden kare kullanılmaz. Basılı bildiriye makro, ardından Lenin’in ve Stalin’in 1917–18 fotoğrafları.
-- SES — ANLATICI: “Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:”
-- SES — BELGE (Askerî Devrim Komitesi bildirisi · seslendirme · çeviri): “Geçici Hükümet devrilmiştir.”
-- SES — ANLATICI: “Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.”
-- EKRAN YAZISI: “PETROGRAD · 7 KASIM 1917 (ESKİ TAKVİMLE 25 EKİM)” · “BELGE · ASKERÎ DEVRİM KOMİTESİ BİLDİRİSİ · ÇEVİRİ” · “VLADİMİR LENİN · HALK KOMİSERLERİ KONSEYİ BAŞKANI” · “JOSEF STALİN · MİLLİYETLER HALK KOMİSERİ”
-- MÜZİK/EFEKT: Piyano daha pes bir sesle döner.
-- GEÇİŞ: Basılı bildiriden basılı antlaşma sayfasına eşleşen geçiş.
+**SCENE 4 · 0:24–0:33 · ARCHIVE**
+- PASEWALK, POMERANIA. MILITARY HOSPITAL, 21 OCTOBER–19 NOVEMBER 1918
+- VISUAL: A wartime group photograph of the 16th Bavarian Reserve Infantry Regiment that includes Hitler (Bundesarchiv or the Hoffmann archive at the Bayerische Staatsbibliothek). He stays a small figure in the group; no enlargement into a portrait. If a period photograph of the hospital building can be licensed, open on it.
+- AUDIO — NARRATOR (Turkish): “Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “ADOLF HITLER · ONBAŞI, 16. BAVYERA YEDEK PİYADE ALAYI” · “ARŞİV”
+- MUSIC/SFX: Music out; the tick only.
+- TRANSITION: On a tick, a flash card “1917”, then cut.
 
-**SAHNE 6 · 0:45–0:55 · ARŞİV + BELGE**
-- İÇ. AYNALI SALON, VERSAY SARAYI, 28 HAZİRAN 1919
-- GÖRÜNTÜ: Aynalı Salon’daki imza töreninin filmi (IWM, British Pathé, ECPAD), ardından 231. Madde’nin basılı metnine makro.
-- SES — ANLATICI: “Versay. Madde 231:”
-- SES — BELGE (Versay Antlaşması, Madde 231 · seslendirme · çeviri): “…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
-- EKRAN YAZISI: “VERSAY · AYNALI SALON · 28 HAZİRAN 1919” · “BELGE · VERSAY ANTLAŞMASI, MADDE 231 · ÇEVİRİ”
-- MÜZİK/EFEKT: Madde okunurken müzik yok; tek bir kalem darbesi.
-- GEÇİŞ: Daktilo sayfasına ani kesme.
+**SCENE 5 · 0:33–0:45 · ARCHIVE + DOCUMENT**
+- PETROGRAD, 7 NOVEMBER 1917 (25 OCTOBER, OLD STYLE)
+- VISUAL: Photographs of Petrograd in autumn 1917 and of the Smolny Institute. Do not use frames from the 1920 mass re-enactment of the storming of the Winter Palace or from Eisenstein’s October (1927). Macro on the printed proclamation, then photographs of Lenin and Stalin from 1917–18.
+- AUDIO — NARRATOR (Turkish): “Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:”
+- AUDIO — DOCUMENT (Turkish · Military Revolutionary Committee proclamation · voiced · translation): “Geçici Hükümet devrilmiştir.”
+- AUDIO — NARRATOR (Turkish): “Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “PETROGRAD · 7 KASIM 1917 (ESKİ TAKVİMLE 25 EKİM)” · “BELGE · ASKERÎ DEVRİM KOMİTESİ BİLDİRİSİ · ÇEVİRİ” · “VLADİMİR LENİN · HALK KOMİSERLERİ KONSEYİ BAŞKANI” · “JOSEF STALİN · MİLLİYETLER HALK KOMİSERİ”
+- MUSIC/SFX: Piano returns, lower.
+- TRANSITION: Match cut from the printed proclamation to a printed treaty page.
 
-**SAHNE 7 · 0:55–1:08 · BELGE + ARŞİV**
-- İÇ. KREMLİN, MOSKOVA, 4 OCAK 1923 → GORKİ, 1923 → MOSKOVA, OCAK 1924
-- GÖRÜNTÜ: “Kongreye Mektup” ekinin daktilo nüshasına makro (lisanslanabilirse RGASPI faksimilesi). Ardından Lenin’in felçlerden sonra 1923’te Gorki’de çekilen fotoğrafları ve Ocak 1924’te Moskova’daki cenazesi.
-- SES — ANLATICI: “Hasta Lenin bir not yazdırır:”
-- SES — LENİN (“Kongreye Mektup”a ek · yazdırılmış not · belge · çeviri): “Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
-- SES — ANLATICI: “Lenin 1924’te ölür; Stalin kalır.”
-- EKRAN YAZISI: “MOSKOVA · 4 OCAK 1923” · “BELGE · LENİN, ‘KONGREYE MEKTUP’A EK · YAZDIRILMIŞ NOT · ÇEVİRİ” · “21 OCAK 1924”
-- MÜZİK/EFEKT: Piyano pes seslerde.
-- GEÇİŞ: Tikle kesme.
+**SCENE 6 · 0:45–0:55 · ARCHIVE + DOCUMENT**
+- INT. HALL OF MIRRORS, PALACE OF VERSAILLES, 28 JUNE 1919
+- VISUAL: Film of the signing in the Hall of Mirrors (IWM, British Pathé, ECPAD), then macro on the printed text of Article 231.
+- AUDIO — NARRATOR (Turkish): “Versay. Madde 231:”
+- AUDIO — DOCUMENT (Turkish · Treaty of Versailles, Article 231 · voiced · translation): “…Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…”
+- ON-SCREEN TEXT (Turkish, exactly as written): “VERSAY · AYNALI SALON · 28 HAZİRAN 1919” · “BELGE · VERSAY ANTLAŞMASI, MADDE 231 · ÇEVİRİ”
+- MUSIC/SFX: No music under the article; one pen stroke.
+- TRANSITION: Hard cut to a typescript.
 
-**SAHNE 8 · 1:08–1:17 · ARŞİV + BELGE**
-- ANKARA, 1923 → 20 NİSAN 1931
-- GÖRÜNTÜ: 1923 Ankara’sından ve Birinci Meclis binasından arşiv filmi ya da fotoğraflar; ardından 1931 seçim beyannamesinin yayımlandığı gazete sayfası.
-- SES — ANLATICI: “Ankara’da Mustafa Kemal, 1931:”
-- SES — BELGE (CHF seçim beyannamesi · seslendirme): “…Yurtta sulh, cihanda sulh…”
-- EKRAN YAZISI: “ANKARA · CUMHURİYETİN İLANI 29 EKİM 1923” · “GAZİ MUSTAFA KEMAL · CUMHURBAŞKANI” · “BELGE · CHF SEÇİM BEYANNAMESİ · 20 NİSAN 1931”
-- MÜZİK/EFEKT: Piyanoda temanın tek cümlesi.
-- GEÇİŞ: Gazete sayfasından gazete sayfasına eşleşen geçiş: 1929’da bir Wall Street manşeti.
+**SCENE 7 · 0:55–1:08 · DOCUMENT + ARCHIVE**
+- INT. THE KREMLIN, MOSCOW, 4 JANUARY 1923 → GORKI, 1923 → MOSCOW, JANUARY 1924
+- VISUAL: Macro on the typescript of the addendum to the “Letter to the Congress” (RGASPI facsimile, if licensable). Then 1923 photographs of Lenin at Gorki after his strokes, then his funeral in Moscow, January 1924.
+- AUDIO — NARRATOR (Turkish): “Hasta Lenin bir not yazdırır:”
+- AUDIO — LENIN (Turkish · addendum to the “Letter to the Congress” · dictated · document · translation): “Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…”
+- AUDIO — NARRATOR (Turkish): “Lenin 1924’te ölür; Stalin kalır.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “MOSKOVA · 4 OCAK 1923” · “BELGE · LENİN, ‘KONGREYE MEKTUP’A EK · YAZDIRILMIŞ NOT · ÇEVİRİ” · “21 OCAK 1924”
+- MUSIC/SFX: Piano in the low register.
+- TRANSITION: Cut on the tick.
 
-**SAHNE 9 · 1:17–1:31 · ARŞİV**
-- NEW YORK, EKİM 1929 → BERLİN, 30 OCAK 1933 → WASHINGTON, 4 MART 1933
-- GÖRÜNTÜ: Ekim 1929’da Wall Street’teki kalabalıklar (Kongre Kütüphanesi ya da NARA); 30 Ocak 1933 tarihli bir Berlin fotoğrafı; Roosevelt’in 4 Mart 1933’te Kongre binasının doğu cephesindeki yemin töreni filmi (NARA).
-- SES — ANLATICI: “Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:”
-- SES — ROOSEVELT (ilk göreve başlama konuşması · doğrudan söz · arşiv kaydı var · çeviri): “…korkmamız gereken tek şey, korkunun kendisidir…” Arşiv sesi bir saniye açık duyulur, sonra altta kalır; üstte Türkçe seslendirme.
-- EKRAN YAZISI: “NEW YORK · 1929” · “BERLİN · 30 OCAK 1933” · “WASHINGTON · 4 MART 1933” · “FRANKLIN D. ROOSEVELT · ABD BAŞKANI” · “ARŞİV SES · KAYIT 4 MART 1933 · ÇEVİRİ”
-- MÜZİK/EFEKT: Roosevelt’in sesinin altında müzik yok.
-- GEÇİŞ: L-cut; kaydın sonu haritanın üzerinde sürer.
+**SCENE 8 · 1:08–1:17 · ARCHIVE + DOCUMENT**
+- ANKARA, 1923 → 20 APRIL 1931
+- VISUAL: Archive film or photographs of Ankara in 1923 and the first Grand National Assembly building, then the newspaper page carrying the party’s 1931 election declaration.
+- AUDIO — NARRATOR (Turkish): “Ankara’da Mustafa Kemal, 1931:”
+- AUDIO — DOCUMENT (Turkish original · Republican People’s Party election declaration · voiced): “…Yurtta sulh, cihanda sulh…”
+- ON-SCREEN TEXT (Turkish, exactly as written): “ANKARA · CUMHURİYETİN İLANI 29 EKİM 1923” · “GAZİ MUSTAFA KEMAL · CUMHURBAŞKANI” · “BELGE · CHF SEÇİM BEYANNAMESİ · 20 NİSAN 1931”
+- MUSIC/SFX: Piano, one phrase of the theme.
+- TRANSITION: Match cut from one newspaper page to another: a Wall Street headline, 1929.
 
-**SAHNE 10 · 1:31–1:45 · HARİTA + BELGE**
-- DİZİ HARİTASI (İKİ DİKEY PANEL: AVRUPA, ASYA) → SSCB, 1937–1938
-- GÖRÜNTÜ: Mançurya koyu grafitle dolar (1931), ardından Etiyopya (1935). Sonra 1937–38’den imzalı, daktilo edilmiş kurşuna dizme listelerine makro (Memorial’ın yayımladığı listeler; doğrula, lisansla). Kurbanların görüntüsü yok.
-- SES — ANLATICI: “Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. 1937 ve 1938’de Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.”
-- EKRAN YAZISI: “HARİTA” · “MANÇURYA · 18 EYLÜL 1931’DEN İTİBAREN” · “ETİYOPYA · 3 EKİM 1935” · “SSCB · 1937–1938” · “BELGE”
-- MÜZİK/EFEKT: Tema çekilir; alçak bir yaylı pedalı kalır.
-- GEÇİŞ: Pervane ve rüzgâr sesine ani kesme.
+**SCENE 9 · 1:17–1:31 · ARCHIVE**
+- NEW YORK, OCTOBER 1929 → BERLIN, 30 JANUARY 1933 → WASHINGTON, 4 MARCH 1933
+- VISUAL: Crowds on Wall Street, October 1929 (Library of Congress or NARA); a photograph from Berlin dated 30 January 1933; film of Roosevelt at the east front of the Capitol on 4 March 1933 (NARA), used without its original sound.
+- AUDIO — NARRATOR (Turkish): “Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:”
+- AUDIO — ROOSEVELT (Turkish · First Inaugural Address · direct quote · voiced · translation): “…korkmamız gereken tek şey, korkunun kendisidir…” Turkish voice-over only: do not play the original English recording and do not lip-sync the line to the film.
+- ON-SCREEN TEXT (Turkish, exactly as written): “NEW YORK · 1929” · “BERLİN · 30 OCAK 1933” · “WASHINGTON · 4 MART 1933” · “FRANKLIN D. ROOSEVELT · ABD BAŞKANI” · “GÖREVE BAŞLAMA KONUŞMASI · 4 MART 1933 · SESLENDİRME · ÇEVİRİ”
+- MUSIC/SFX: No music under Roosevelt’s line.
+- TRANSITION: L-cut; the end of Roosevelt’s line carries over the first frame of the map.
 
-**SAHNE 11 · 1:45–1:56 · ARŞİV**
-- DIŞ. HESTON HAVAALANI, MIDDLESEX, 30 EYLÜL 1938
-- GÖRÜNTÜ: British Pathé ya da British Movietone haber filmi: Chamberlain havaalanında, rüzgârda bir kâğıdı havaya kaldırıyor.
-- SES — ANLATICI: “Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.”
-- EKRAN YAZISI: “HESTON HAVAALANI · 30 EYLÜL 1938” · “NEVILLE CHAMBERLAIN · BAŞBAKAN” · “ARŞİV”
-- MÜZİK/EFEKT: Yalnızca haber filminin ortam sesi: rüzgâr, kalabalık.
-- GEÇİŞ: J-cut; Chamberlain’in Downing Street’teki sözü önden girer.
+**SCENE 10 · 1:31–1:45 · MAP + DOCUMENT**
+- SERIES MAP (TWO VERTICAL PANELS: EUROPE, ASIA) → USSR, 1937–1938
+- VISUAL: Manchuria fills with dark graphite (1931), then Ethiopia (1935). Then macro on typed execution lists with signatures from 1937–38 (the lists published by Memorial; verify and license). No images of victims.
+- AUDIO — NARRATOR (Turkish): “Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. 1937 ve 1938’de Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “HARİTA” · “MANÇURYA · 18 EYLÜL 1931’DEN İTİBAREN” · “ETİYOPYA · 3 EKİM 1935” · “SSCB · 1937–1938” · “BELGE”
+- MUSIC/SFX: The theme drops away; a low string pedal holds.
+- TRANSITION: Hard cut to propeller noise and wind.
 
-**SAHNE 12 · 1:56–2:07 · ARŞİV + BELGE**
-- DIŞ. 10 DOWNING STREET, 30 EYLÜL 1938, AKŞAM → İÇ. AVAM KAMARASI, 5 EKİM 1938
-- GÖRÜNTÜ: O akşamki Downing Street kalabalığının ve pencerede Chamberlain’in haber filmi ya da fotoğrafları. Avam Kamarası 1938’de filme alınmıyordu; bu yüzden Churchill’in 1938 tarihli bir fotoğrafı ve Hansard sayfasına makro kullanılır.
-- SES — ANLATICI: “O akşam Downing Street’te:”
-- SES — CHAMBERLAIN (doğrudan söz · haber filminin sesi yalnızca metinle birebir uyuşursa, değilse seslendirme · çeviri): “Bunun zamanımız için barış olduğuna inanıyorum.”
-- SES — ANLATICI: “Beş gün sonra Avam Kamarası’nda Churchill:”
-- SES — CHURCHILL (Avam Kamarası · doğrudan söz · Hansard · seslendirme · çeviri): “…tam ve katıksız bir yenilgiye uğradık…”
-- EKRAN YAZISI: “10 DOWNING STREET · 30 EYLÜL 1938” · “WINSTON CHURCHILL · EPPING MİLLETVEKİLİ” · “AVAM KAMARASI · 5 EKİM 1938 · HANSARD · SESLENDİRME · ÇEVİRİ”
-- MÜZİK/EFEKT: Neredeyse sessizlik.
-- GEÇİŞ: Yarım saniyelik siyah.
+**SCENE 11 · 1:45–1:56 · ARCHIVE**
+- EXT. HESTON AERODROME, MIDDLESEX, 30 SEPTEMBER 1938
+- VISUAL: British Pathé or British Movietone newsreel of Chamberlain on the airfield, holding up a sheet of paper in the wind.
+- AUDIO — NARRATOR (Turkish): “Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “HESTON HAVAALANI · 30 EYLÜL 1938” · “NEVILLE CHAMBERLAIN · BAŞBAKAN” · “ARŞİV”
+- MUSIC/SFX: Newsreel ambience only (wind, crowd); no commentary or speech.
+- TRANSITION: J-cut into Chamberlain’s words at Downing Street.
 
-**SAHNE 13 · 2:07–2:21 · ARŞİV**
-- ALMANYA, 9–10 KASIM 1938 → İSTANBUL, DOLMABAHÇE SARAYI, 10 KASIM 1938, SAAT 09.05 → ANKARA, TBMM, 11 KASIM 1938
-- GÖRÜNTÜ: Yer ve tarih künyeli fotoğraflar: yanan bir sinagog; ertesi sabah vitrinleri kırılmış bir sokak (USHMM, Yad Vashem, Bundesarchiv). İnsanlara yakın plan yok. Ardından Kasım 1938’de Dolmabahçe Sarayı ve 11 Kasım 1938’de Meclis’te İnönü.
-- SES — ANLATICI: “Almanya’da sinagoglar yakılır; yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat 09.05’te, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.”
-- EKRAN YAZISI: “ALMANYA · 9–10 KASIM 1938” · “İSTANBUL · 10 KASIM 1938 · SAAT 09.05” · “MUSTAFA KEMAL ATATÜRK · CUMHURBAŞKANI, 1923–1938” · “İSMET İNÖNÜ · CUMHURBAŞKANI SEÇİLDİ · 11 KASIM 1938”
-- MÜZİK/EFEKT: Müzik yok. Tik değişmeden sürer.
-- GEÇİŞ: Prag’a kesme.
+**SCENE 12 · 1:56–2:07 · ARCHIVE + DOCUMENT**
+- EXT. 10 DOWNING STREET, 30 SEPTEMBER 1938, EVENING → INT. HOUSE OF COMMONS, 5 OCTOBER 1938
+- VISUAL: Newsreel (without its original sound) or photographs of the Downing Street crowd that evening and Chamberlain at a window. The Commons was not filmed in 1938, so this section uses a 1938 photograph of Churchill and a macro of the Hansard page.
+- AUDIO — NARRATOR (Turkish): “O akşam Downing Street’te:”
+- AUDIO — CHAMBERLAIN (Turkish · direct quote · voiced · translation): “Bunun zamanımız için barış olduğuna inanıyorum.” Turkish voice-over only: do not play the original newsreel sound.
+- AUDIO — NARRATOR (Turkish): “Beş gün sonra Avam Kamarası’nda Churchill:”
+- AUDIO — CHURCHILL (Turkish · House of Commons · direct quote · Hansard · voiced · translation): “…tam ve katıksız bir yenilgiye uğradık…”
+- ON-SCREEN TEXT (Turkish, exactly as written): “10 DOWNING STREET · 30 EYLÜL 1938” · “WINSTON CHURCHILL · EPPING MİLLETVEKİLİ” · “AVAM KAMARASI · 5 EKİM 1938 · TUTANAK · SESLENDİRME · ÇEVİRİ”
+- MUSIC/SFX: Near silence.
+- TRANSITION: Half a second of black.
 
-**SAHNE 14 · 2:21–2:35 · ARŞİV + BELGE**
-- PRAG, 15 MART 1939 → MOSKOVA, KREMLİN, 23 AĞUSTOS 1939
-- GÖRÜNTÜ: Alman askerlerinin Prag’a girişinin filmi. Ardından imza fotoğrafı: Molotov oturmuş imzalıyor, arkasında Ribbentrop ve Stalin ayakta. Fotoğrafın 28 Eylül antlaşmasına değil 23 Ağustos’a ait olduğu doğrulanacak. Sonra Gizli Ek Protokol’e makro.
-- SES — ANLATICI: “Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.”
-- EKRAN YAZISI: “PRAG · 15 MART 1939” · “MOSKOVA · 23 AĞUSTOS 1939” · “VYAÇESLAV MOLOTOV · DIŞİŞLERİ HALK KOMİSERİ” · “JOACHIM VON RIBBENTROP · REICH DIŞİŞLERİ BAKANI” · “JOSEF STALİN · KOMÜNİST PARTİ GENEL SEKRETERİ” · “BELGE · GİZLİ EK PROTOKOL”, şu satırla: “…yaklaşık olarak Narew, Vistül ve San nehirleri hattıyla sınırlanacaktır.” (çeviri)
-- MÜZİK/EFEKT: Alçak yaylılar; kâğıtta kalem.
-- GEÇİŞ: Eşleşen geçiş; imzanın mürekkep çizgisi Gleiwitz verici kulesinin dikey çizgisine dönüşür.
+**SCENE 13 · 2:07–2:21 · ARCHIVE**
+- GERMANY, 9–10 NOVEMBER 1938 → ISTANBUL, DOLMABAHÇE PALACE, 10 NOVEMBER 1938, 9.05 A.M. → ANKARA, GRAND NATIONAL ASSEMBLY, 11 NOVEMBER 1938
+- VISUAL: Photographs captioned with place and date: a burning synagogue; a street of smashed shop windows the next morning (USHMM, Yad Vashem, Bundesarchiv). No close-ups of people. Then Dolmabahçe Palace in November 1938, then İnönü in the Assembly on 11 November 1938.
+- AUDIO — NARRATOR (Turkish): “Almanya’da sinagoglar yakılır; yaklaşık 30.000 Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat 09.05’te, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “ALMANYA · 9–10 KASIM 1938” · “İSTANBUL · 10 KASIM 1938 · SAAT 09.05” · “MUSTAFA KEMAL ATATÜRK · CUMHURBAŞKANI, 1923–1938” · “İSMET İNÖNÜ · CUMHURBAŞKANI SEÇİLDİ · 11 KASIM 1938”
+- MUSIC/SFX: No music. The tick continues unchanged.
+- TRANSITION: Cut to Prague.
 
-**SAHNE 15 · 2:35–2:51 · ARŞİV + TEMSİLÎ**
-- DIŞ. GLEIWITZ RADYO İSTASYONU, YUKARI SİLEZYA (ALMANYA), 31 AĞUSTOS 1939, AKŞAM → SİYAH
-- GÖRÜNTÜ: Ahşap verici kulenin dönem fotoğrafı (Gliwice Müzesi). Ardından karanlıkta yanan bir radyo kadranının temsilî çekimi. Siyah. Kapanış kartı.
-- SES — ANLATICI: “Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.” (bir saniye ara) “Ertesi sabah saat 04.45 sularında, Danzig limanında bir Alman zırhlısı ateş açar.”
-- EKRAN YAZISI: “GLEIWITZ · 31 AĞUSTOS 1939 · AKŞAM” · “ARŞİV” · kadranın üzerinde “TEMSİLÎ” · kapanış kartı “SONRAKİ: EYLÜL 1939 · BÖLÜM 1/73”
-- MÜZİK/EFEKT: Kelimesiz kısa dalga cızırtısı, aniden kesilir. Sessizlik, ardından üç tik.
-- GEÇİŞ: Üçüncü tikte siyaha kesme.
+**SCENE 14 · 2:21–2:35 · ARCHIVE + DOCUMENT**
+- PRAGUE, 15 MARCH 1939 → MOSCOW, THE KREMLIN, 23 AUGUST 1939
+- VISUAL: Film of German troops entering Prague. Then the signing photograph: Molotov seated and signing, Ribbentrop and Stalin standing behind. Confirm that it shows 23 August and not the treaty of 28 September. Then macro on the Secret Additional Protocol.
+- AUDIO — NARRATOR (Turkish): “Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “PRAG · 15 MART 1939” · “MOSKOVA · 23 AĞUSTOS 1939” · “VYAÇESLAV MOLOTOV · DIŞİŞLERİ HALK KOMİSERİ” · “JOACHIM VON RIBBENTROP · REICH DIŞİŞLERİ BAKANI” · “JOSEF STALİN · KOMÜNİST PARTİ GENEL SEKRETERİ” · “BELGE · GİZLİ EK PROTOKOL”, with the line “…yaklaşık olarak Narew, Vistül ve San nehirleri hattıyla sınırlanacaktır.” (translation)
+- MUSIC/SFX: Low strings; pen on paper.
+- TRANSITION: Match cut; the ink line of the signature becomes the vertical line of the Gleiwitz transmitter tower.
 
-**TEMİZ SESLENDİRME METNİ (TR)** (sayılar seslendirme için okunuşlarıyla yazıldı)
+**SCENE 15 · 2:35–2:51 · ARCHIVE + ILLUSTRATIVE**
+- EXT. GLEIWITZ RADIO STATION, UPPER SILESIA (GERMANY), 31 AUGUST 1939, EVENING → BLACK
+- VISUAL: Period photograph of the wooden transmitter tower (Gliwice Museum). Then an illustrative shot of a radio dial glowing in the dark. Black. End card.
+- AUDIO — NARRATOR (Turkish): “Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.” (one-second pause) “Ertesi sabah saat 04.45 sularında, Danzig limanında bir Alman zırhlısı ateş açar.”
+- ON-SCREEN TEXT (Turkish, exactly as written): “GLEIWITZ · 31 AĞUSTOS 1939 · AKŞAM” · “ARŞİV” · “TEMSİLÎ” over the dial · end card “SONRAKİ: EYLÜL 1939 · BÖLÜM 1/73”
+- MUSIC/SFX: Shortwave static with no words, cut dead. Silence, then three ticks.
+- TRANSITION: Cut to black on the third tick.
 
-ANLATICI: Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
-ANLATICI: Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
+**TURKISH VOICE-OVER SCRIPT**
+
+**Instructions**
+1. Read every line in Turkish with a native, neutral Turkish voice. Do not translate.
+2. Tone: calm, measured documentary narration; no dramatic acting.
+3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice.
+4. Numbers are written out the way they should be read.
+5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
+6. This version contains no English speech. Every line is read in Turkish; do not mix in any original recording.
+
+NARRATOR: Compiègne Ormanı, sabah saat beş sularında. Bir tren vagonunda Almanya ateşkesi imzalar. Silahlar saat on birde susacak.
+NARRATOR: Londra. Mühimmat Bakanı Winston Churchill, sonraki anlatımında:
 CHURCHILL: …savaşın bittiğini Big Ben’in söylemesini bekliyordum.
-ANLATICI: Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
-ANLATICI: Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
-BELGE: Geçici Hükümet devrilmiştir.
-ANLATICI: Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
-ANLATICI: Versay. Madde iki yüz otuz bir:
-BELGE: …Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…
-ANLATICI: Hasta Lenin bir not yazdırır:
-LENİN: Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…
-ANLATICI: Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
-ANLATICI: Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
-BELGE: …Yurtta sulh, cihanda sulh…
-ANLATICI: Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
-ROOSEVELT (arşiv sesi altta, Türkçe seslendirme): …korkmamız gereken tek şey, korkunun kendisidir…
-ANLATICI: Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
-ANLATICI: Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
-ANLATICI: O akşam Downing Street’te:
+NARRATOR: Pasewalk Askerî Hastanesi: gazla gözleri geçici olarak kör olmuş onbaşı Adolf Hitler. Kendi anlatımına göre siyasete burada karar verir.
+NARRATOR: Bir yıl önce Petrograd’da Bolşevikler iktidarı almıştı. Bildirileri:
+DOCUMENT: Geçici Hükümet devrilmiştir.
+NARRATOR: Yeni hükümetin başında Lenin; komiserlerinden biri Stalin.
+NARRATOR: Versay. Madde iki yüz otuz bir:
+DOCUMENT: …Almanya, tüm kayıp ve zarara yol açma sorumluluğunun Almanya ve müttefiklerine ait olduğunu kabul eder…
+NARRATOR: Hasta Lenin bir not yazdırır:
+LENIN: Stalin fazla kaba… Yoldaşlara, Stalin’i bu görevden almanın bir yolunu düşünmelerini öneriyorum…
+NARRATOR: Lenin bin dokuz yüz yirmi dörtte ölür; Stalin kalır.
+NARRATOR: Ankara’da Mustafa Kemal, bin dokuz yüz otuz bir:
+DOCUMENT: …Yurtta sulh, cihanda sulh…
+NARRATOR: Buhran yıllarında Hindenburg, Hitler’i şansölye yapar. Otuz üç gün sonra Roosevelt göreve başlar:
+ROOSEVELT: …korkmamız gereken tek şey, korkunun kendisidir…
+NARRATOR: Japonya Mançurya’yı işgal eder, İtalya Etiyopya’ya saldırır. Bin dokuz yüz otuz yedi ve otuz sekizde Sovyetler Birliği’nde Stalin’in gizli polisi yüz binlerce kişiyi kurşuna dizer.
+NARRATOR: Münih’te, Çekoslovakya masada yokken, Südetler Almanya’ya bırakılır. Chamberlain, Hitler’le birlikte imzaladığı bir kâğıtla döner.
+NARRATOR: O akşam Downing Street’te:
 CHAMBERLAIN: Bunun zamanımız için barış olduğuna inanıyorum.
-ANLATICI: Beş gün sonra Avam Kamarası’nda Churchill:
+NARRATOR: Beş gün sonra Avam Kamarası’nda Churchill:
 CHURCHILL: …tam ve katıksız bir yenilgiye uğradık…
-ANLATICI: Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
-ANLATICI: Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
-ANLATICI: Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
-ANLATICI: Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.
+NARRATOR: Almanya’da sinagoglar yakılır; yaklaşık otuz bin Yahudi erkek toplama kamplarına gönderilir. Aynı sabah, saat dokuzu beş geçe, Atatürk İstanbul’da ölür. Yerine İsmet İnönü seçilir.
+NARRATOR: Alman askerleri Prag’a girer. Moskova’da Ribbentrop ile Molotov bir saldırmazlık paktı imzalar; Stalin de oradadır. Gizli bir protokol, Doğu Avrupa’yı aralarında paylaştırır.
+NARRATOR: Gleiwitz’te Polonyalı kılığına girmiş SS’ler bir Alman radyo istasyonuna saldırı sahneler.
+NARRATOR: Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir Alman zırhlısı ateş açar.
 
-**Kelime sayısı:** yaklaşık 277 (anlatıcı yaklaşık 213, alıntılar yaklaşık 64). **Tahmini konuşma süresi:** saniyede 1,9 kelimeyle yaklaşık 146 saniye. Bölüm 171 saniye; kalan yaklaşık 25 saniye sessizlik ve geçiş.
+**Word count:** about 277 (narrator about 213, quotes about 64). **Estimated speech time:** about 146 seconds at 1.9 words per second, inside a 171-second episode; the remaining 25 seconds are silence and transitions.
 
 ## 5. Alıntı künyeleri
 
@@ -417,10 +449,10 @@ ANLATICI: Ertesi sabah saat dört kırk beş sularında, Danzig limanında bir A
 | 0:45 | Tek bir kalem darbesi; müzik yok |
 | 0:55 | Piyano pes seslerde |
 | 1:08 | Piyano hafif |
-| 1:17 | Roosevelt’in arşiv sesi; altında müzik yok |
+| 1:17 | Roosevelt’in sözü: İngilizce sürümde arşiv kaydı, Türkçe sürümde yalnızca Türkçe seslendirme; altında müzik yok |
 | 1:31 | Tema düşer; alçak yaylı pedalı |
-| 1:45 | Haber filmi ortam sesi (rüzgâr, kalabalık) |
-| 1:56 | Neredeyse sessizlik |
+| 1:45 | Haber filmi ortam sesi (rüzgâr, kalabalık); spiker sesi yok |
+| 1:56 | Neredeyse sessizlik; Türkçe sürümde haber filmi sesi kullanılmaz |
 | 2:07 | Müzik yok (Holokost kuralı); yalnızca tik |
 | 2:21 | Alçak yaylılar; kalem cızırtısı |
 | 2:35 | Kelimesiz radyo cızırtısı, sessizlik, üç tik, kesme |

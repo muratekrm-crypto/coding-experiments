@@ -1,4 +1,11 @@
-CLEAN VOICE-OVER SCRIPT (EN) (numbers spelled out for TTS)
+ENGLISH VOICE-OVER SCRIPT
+
+Instructions
+1. Read every line in English with a native, neutral English voice.
+2. Tone: calm, measured documentary narration; no dramatic acting.
+3. Speaker labels (NARRATOR, CHURCHILL and so on) are not read aloud. Quoted speakers use a different voice actor. Do not imitate accents, and never clone a real person’s voice; Roosevelt’s line uses his archival recording.
+4. Numbers are written out the way they should be read.
+5. “…” at the start or end of a quote only shows that the quote is an excerpt. Do not read it.
 
 NARRATOR: Compiègne Forest, around five in the morning. In a railway carriage, Germany signs an armistice. The guns stop at eleven.
 NARRATOR: London. The Minister of Munitions, Winston Churchill, in his own later account:
@@ -15,7 +22,7 @@ NARRATOR: Lenin dies in January nineteen twenty-four. Stalin stays.
 NARRATOR: Ankara. Mustafa Kemal, nineteen thirty-one:
 DOCUMENT: …peace at home, peace in the world…
 NARRATOR: In the Depression, Hindenburg makes Hitler chancellor. Thirty-three days later, Roosevelt takes office:
-ROOSEVELT (archival audio): …the only thing we have to fear is fear itself…
+ROOSEVELT (archival recording): …the only thing we have to fear is fear itself…
 NARRATOR: Japan occupies Manchuria; Italy invades Ethiopia. In the Soviet Union of nineteen thirty-seven and thirty-eight, Stalin’s secret police shoot hundreds of thousands of people.
 NARRATOR: At Munich, with Czechoslovakia not at the table, the Sudetenland goes to Germany. Chamberlain returns with a paper signed by Hitler and himself.
 NARRATOR: That evening, at Downing Street:
