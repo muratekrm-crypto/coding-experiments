@@ -131,6 +131,38 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(gs.parse_cited_table(None), {})
         self.assertEqual(gs.split_all_since(None), (None, None, None))
 
+    def test_scalar_table_values(self):
+        t = gs.parse_cited_table({"table": [{"h_index": 31}, {"citations": "4,000"},
+                                            {"i10_index": None}]})
+        self.assertEqual(gs.split_all_since(t["h_index"]), (31, None, None))
+        self.assertEqual(gs.split_all_since(t["citations"]), (4000, None, None))
+        self.assertNotIn("i10_index", t)
+
+    def test_agri_abbreviation_is_not_turkey(self):
+        # "agri" (Ağrı katlanmış hali) İngilizce kısaltmalarla çakışıyordu.
+        self.assertIsNone(gs.turkey_reason("Verified email at agr.gc.ca",
+                                           "Agriculture and Agri-Food Canada", "edu.tr"))
+        self.assertIsNone(gs.turkey_reason(None, "Dept. of Agri. Economics, UAF", "edu.tr"))
+        self.assertEqual(gs.turkey_reason(None, "Ağrı İbrahim Çeçen Üniversitesi", "edu.tr"),
+                         "kurum_metni")
+        self.assertEqual(gs.turkey_reason(None, "Agri Ibrahim Cecen University", "edu.tr"),
+                         "kurum_metni")
+
+    def test_cited_value(self):
+        self.assertEqual(gs._cited_value(None), (0, "yok"))
+        self.assertEqual(gs._cited_value(1200), (1200, "ok"))
+        self.assertEqual(gs._cited_value("Cited by 1,200"), (1200, "ok"))
+        # sözlükte bağlantıdaki rakamlar sayıya karışmamalı
+        self.assertEqual(gs._cited_value({"value": 12, "link": "x?cites=99999"}), (12, "ok"))
+        self.assertEqual(gs._cited_value({"link": "x?cites=99999"}), (None, "okunamadi"))
+        self.assertEqual(gs._cited_value("n/a"), (None, "okunamadi"))
+
+    def test_non_string_fields_do_not_crash(self):
+        self.assertEqual(gs.turkey_reason(["Verified email at x.com"], ["Ankara Univ"], "edu.tr"),
+                         "kurum_metni")
+        self.assertEqual(gs.email_domain(12345), "")
+        self.assertIsNone(gs._author_id({"link": ["not", "a", "url"]}))
+
 
 class FetchTests(unittest.TestCase):
     def make_fake(self, **kw):
@@ -368,7 +400,8 @@ class FetchTests(unittest.TestCase):
 
     def test_min_interval_from_account_and_env(self):
         seen = []
-        fake = FakeSerpApi({("edu.tr", None): page([])}, {},
+        fake = FakeSerpApi({("edu.tr", None): page([prof("L", "Low", 5,
+                                                        "Verified email at a.edu.tr")])}, {},
                            account={"total_searches_left": 10,
                                     "account_rate_limit_per_hour": 3600})
 
@@ -380,6 +413,146 @@ class FetchTests(unittest.TestCase):
         seen.clear()
         run(wrapped, env={"SERPAPI_MIN_INTERVAL": "2"})
         self.assertEqual(seen[-1], 2.0)
+
+
+NO_RESULTS = {"search_metadata": {"status": "Success"},
+              "error": "Google hasn't returned any results for this query."}
+
+
+class FailingAuthorFake(FakeSerpApi):
+    """Belirli yazar kimlikleri için http_get_json'un RuntimeError fırlattığı sahte."""
+
+    def __init__(self, *a, fail_ids=(), fail_starts=(), **kw):
+        super().__init__(*a, **kw)
+        self.fail_ids, self.fail_starts = set(fail_ids), set(fail_starts)
+
+    def __call__(self, url, params=None, headers=None, **kw):
+        p = params or {}
+        if p.get("engine") == gs.ENGINE_AUTHOR and (
+                p.get("author_id") in self.fail_ids or
+                (p.get("author_id"), p.get("start")) in self.fail_starts):
+            self.calls.append((url, dict(p)))
+            raise RuntimeError(f"HTTP 503 {url}?api_key={p.get('api_key')}\nunavailable")
+        return super().__call__(url, params, headers, **kw)
+
+
+def tr(aid, cited, name=None):
+    return prof(aid, name or aid, cited, "Verified email at x.edu.tr", "X Üniversitesi")
+
+
+class RegressionTests(unittest.TestCase):
+    """İnceleme sırasında bulunan hatalar için testler."""
+
+    def test_no_profiles_at_all_raises_instead_of_empty_success(self):
+        # Motor kaldırılır/Google profil aramasını kısıtlarsa SerpApi "sonuç yok" döner;
+        # eskiden fetch() sessizce [] döndürüyordu (run_all "TAMAM 0 akademisyen" yazardı).
+        fake = FakeSerpApi({("edu.tr", None): NO_RESULTS}, {})
+        with self.assertRaises(RuntimeError) as cm:
+            run(fake)
+        self.assertIn(gs.ENGINE_PROFILES, str(cm.exception))
+        self.assertEqual(fake.engine_calls(gs.ENGINE_AUTHOR), [])
+
+    def test_all_cited_missing_raises(self):
+        # cited_by alanı yeniden adlandırılırsa herkes 0 sayılıp budanır ve ilk sayfadan
+        # sonra erken durdurulurdu -> sessiz boş liste.
+        profiles = [{"author_id": f"X{i}", "name": "n", "email": "Verified email at a.edu.tr",
+                     "citedBy": 9000 - i} for i in range(10)]
+        fake = FakeSerpApi({("edu.tr", None): page(profiles, next_token="p2")}, {})
+        with self.assertRaises(RuntimeError) as cm:
+            run(fake)
+        self.assertIn("PROFILE_CITED_KEYS", str(cm.exception))
+
+    def test_unparseable_cited_is_not_pruned_and_blocks_early_stop(self):
+        pages = {
+            ("edu.tr", None): page([tr("A", 500)], next_token="p2"),
+            ("edu.tr", "p2"): page([tr("B", 50), dict(tr("ODD", None), cited_by={"link": "x"}),
+                                    tr("C", 40)], next_token="p3"),
+            ("edu.tr", "p3"): page([tr("D", 30)]),
+        }
+        fake = FakeSerpApi(pages, {"A": author_resp("A", 12, 500),
+                                   "ODD": author_resp("Odd", 11, 450)})
+        rows, logs = run(fake)
+        self.assertEqual(sorted(r["kaynak_id"] for r in rows), ["A", "ODD"])
+        self.assertEqual(len(fake.engine_calls(gs.ENGINE_PROFILES)), 3)  # p2'de durmadı
+        self.assertIn("1 profilde okunamadı", logs)
+
+    def test_no_results_on_deep_page_warns(self):
+        pages = {("edu.tr", None): page([tr("A", 500), tr("B", 450)], next_token="p2"),
+                 ("edu.tr", "p2"): NO_RESULTS}
+        fake = FakeSerpApi(pages, {"A": author_resp("A", 12, 500),
+                                   "B": author_resp("B", 11, 450)})
+        rows, logs = run(fake)
+        self.assertEqual(sorted(r["kaynak_id"] for r in rows), ["A", "B"])
+        self.assertIn("KESİLDİ", logs)
+        self.assertIn("Son görülen atıf 450", logs)
+        self.assertIn("liste EKSİK olabilir", logs)
+
+    def test_empty_custom_query_warns_but_does_not_raise(self):
+        pages = {("edu.tr", None): page([tr("A", 500)]),
+                 ("yok.edu.tr", None): NO_RESULTS}
+        fake = FakeSerpApi(pages, {"A": author_resp("A", 12, 500)})
+        rows, logs = run(fake, env={"SCHOLAR_QUERIES": "yok.edu.tr"})
+        self.assertEqual([r["kaynak_id"] for r in rows], ["A"])
+        self.assertIn("'yok.edu.tr': sorgu hiç sonuç döndürmedi", logs)
+
+    def test_limit_zero_processes_nothing(self):
+        fake = FakeSerpApi({("edu.tr", None): page([tr("A", 500)])},
+                           {"A": author_resp("A", 12, 500)})
+        rows, _ = run(fake, limit=0)
+        self.assertEqual(rows, [])
+        self.assertEqual(fake.engine_calls(gs.ENGINE_AUTHOR), [])
+
+    def test_single_author_failure_is_logged_and_skipped(self):
+        pages = {("edu.tr", None): page([tr("A", 900), tr("B", 800), tr("C", 700)])}
+        fake = FailingAuthorFake(pages, {"A": author_resp("A", 20, 900),
+                                         "C": author_resp("C", 15, 700)}, fail_ids={"B"})
+        rows, logs = run(fake)
+        self.assertEqual(sorted(r["kaynak_id"] for r in rows), ["A", "C"])
+        self.assertIn("yazar çağrısı başarısız: B", logs)
+        self.assertIn("1 yazar alınamadı", logs)
+        self.assertNotIn(KEY, logs)
+
+    def test_consecutive_author_failures_abort(self):
+        n = gs.MAX_CONSECUTIVE_AUTHOR_ERRORS
+        ids = [f"F{i}" for i in range(n + 2)]
+        pages = {("edu.tr", None): page([tr(a, 1000 - i) for i, a in enumerate(ids)])}
+        fake = FailingAuthorFake(pages, {}, fail_ids=set(ids))
+        with self.assertRaises(RuntimeError) as cm:
+            run(fake)
+        self.assertIn(f"Art arda {n}", str(cm.exception))
+        self.assertNotIn(KEY, str(cm.exception))
+        self.assertEqual(len(fake.engine_calls(gs.ENGINE_AUTHOR)), n)
+
+    def test_article_count_failure_keeps_row(self):
+        pages = {("edu.tr", None): page([tr("A", 900)])}
+        fake = FailingAuthorFake(pages, {"A": author_resp("A", 20, 900, n_articles=100,
+                                                          has_next=True)},
+                                 fail_starts={("A", 100)})
+        rows, logs = run(fake, env={"SCHOLAR_COUNT_ARTICLES": "1"})
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["h_indeks"], rows[0]["yayin"], rows[0]["yayin_en_az"]),
+                         (20, 0, 100))
+        self.assertIn("makale sayımı başarısız", logs)
+        self.assertNotIn(KEY, logs)
+
+    def test_article_count_repeated_page_is_not_exact(self):
+        first = author_resp("A", 20, 900, n_articles=100, has_next=True)
+        pages = {("edu.tr", None): page([tr("A", 900)])}
+        fake = FakeSerpApi(pages, {"A": first}, author_extra={("A", 100): first})
+        rows, logs = run(fake, env={"SCHOLAR_COUNT_ARTICLES": "1"})
+        self.assertEqual((rows[0]["yayin"], rows[0]["yayin_en_az"]), (0, 100))
+        self.assertIn("makale sayfası tekrarlandı", logs)
+
+    def test_non_string_profile_fields(self):
+        pages = {("edu.tr", None): page([{"author_id": "A", "name": ["Ad", "Soyad"],
+                                          "cited_by": 500, "affiliations": ["Ankara"],
+                                          "email": None, "link": None}])}
+        authors = {"A": author_resp("A", 12, 500)}
+        authors["A"]["author"] = {"name": None, "affiliations": ["Ankara Üniversitesi"],
+                                  "interests": [{"title": 5}, "Fizik", None]}
+        rows, _ = run(FakeSerpApi(pages, authors))
+        self.assertEqual((rows[0]["isim"], rows[0]["kurum"], rows[0]["alan"]),
+                         ("Ad, Soyad", "Ankara Üniversitesi", "5, Fizik"))
 
 
 if __name__ == "__main__":

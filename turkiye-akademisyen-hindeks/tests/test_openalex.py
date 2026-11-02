@@ -1,6 +1,7 @@
 import io
 import os
 import unittest
+import urllib.parse
 from contextlib import redirect_stderr
 from unittest import mock
 
@@ -181,9 +182,136 @@ class OpenAlexTest(unittest.TestCase):
         loop = {"*": {"meta": {"next_cursor": "*"},
                       "results": [author("A1", "X", 11, 200, 20, [ODTU], [TOPIC_CS])]}}
         fake = FakeAPI(loop)
-        rows, _ = self.run_fetch(fake)
+        rows, err = self.run_fetch(fake)
         self.assertEqual(len(fake.calls), 1)
         self.assertEqual(len(rows), 1)
+        # Erken durdurma sessiz olmamalı: liste eksik olabilir.
+        self.assertIn("UYARI", err)
+        self.assertIn("cursor", err)
+
+    # --- İnceleme sonrası eklenen regresyon testleri -------------------------
+
+    def test_complete_run_has_no_warnings(self):
+        fake = FakeAPI(PAGES)
+        _, err = self.run_fetch(fake, min_h=0)  # min_h=0: eşik/tutarsızlık uyarısı yok
+        self.assertNotIn("UYARI", err)
+
+    def test_rate_limit_exhaustion_does_not_trigger_fallback(self):
+        # 429 tekrar denemeleri tükenince http_get_json "İstek N denemede başarısız ... HTTP 429"
+        # fırlatır; bu bir filtre reddi değildir, geri dönüş sorgusu denenmemeli.
+        calls = []
+
+        def rate_limited(url, params=None, **kw):
+            calls.append(params["filter"])
+            raise RuntimeError(f"İstek 6 denemede başarısız: {url}\nHTTP 429: Too Many Requests")
+        with mock.patch.object(openalex, "http_get_json", side_effect=rate_limited), \
+                redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(RuntimeError) as cm:
+                openalex.fetch()
+        self.assertEqual(len(calls), 1)
+        self.assertIn("429", str(cm.exception))
+        self.assertNotIn("kesin budama", err.getvalue())
+
+    def test_403_param_error_triggers_fallback(self):
+        # OpenAlex geçersiz sorgu parametrelerine 403 de dönebilir.
+        def fake(url, params=None, **kw):
+            if "summary_stats.h_index" in params["filter"]:
+                raise RuntimeError(f"HTTP 403 {url}\n" '{"error":"Invalid query parameters error."}')
+            return PAGES[params["cursor"]]
+        with mock.patch.object(openalex, "http_get_json", side_effect=fake), \
+                redirect_stderr(io.StringIO()):
+            rows = openalex.fetch(min_h=10)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["A5000000001", "A5000000002", "A5000000005"])
+
+    def test_url_encoded_key_is_redacted(self):
+        key = "ab+c/d=e&f"
+
+        def boom(url, params=None, **kw):
+            full = url + "?" + urllib.parse.urlencode(params)  # http_get_json'ın yaptığı gibi
+            raise RuntimeError(f"İstek 6 denemede başarısız: {full}\nHTTP 503: down")
+        with mock.patch.dict(os.environ, {"OPENALEX_API_KEY": key}), \
+                mock.patch.object(openalex, "http_get_json", side_effect=boom), \
+                redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(RuntimeError) as cm:
+                openalex.fetch()
+        msg = str(cm.exception) + err.getvalue()
+        for v in (key, urllib.parse.quote_plus(key), urllib.parse.quote(key, safe="")):
+            self.assertNotIn(v, msg)
+        self.assertIn("***", str(cm.exception))
+
+    def test_truncated_pagination_warns(self):
+        # Sunucu 500 kayıt bildiriyor ama 2. sayfada next_cursor null geliyor.
+        pages = {"*": {"meta": {"count": 500, "next_cursor": "C2"},
+                       "results": [author("A11", "A", 30, 2000, 50, [ODTU], [TOPIC_CS])]},
+                 "C2": {"meta": {"count": 500, "next_cursor": None},
+                        "results": [author("A12", "B", 20, 900, 40, [BOUN], [TOPIC_CS])]}}
+        fake = FakeAPI(pages)
+        rows, err = self.run_fetch(fake)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(fake.calls), 2)
+        self.assertIn("UYARI", err)
+        self.assertIn("500", err)
+
+    def test_limit_does_not_warn_about_truncation(self):
+        fake = FakeAPI(PAGES)
+        _, err = self.run_fetch(fake, min_h=0, limit=2)
+        self.assertNotIn("UYARI", err)
+
+    def test_empty_middle_page_with_cursor_stops_and_warns(self):
+        pages = {"*": {"meta": {"count": 3, "next_cursor": "C2"},
+                       "results": [author("A11", "A", 30, 2000, 50, [ODTU], [TOPIC_CS])]},
+                 "C2": {"meta": {"count": 3, "next_cursor": "C3"}, "results": None},
+                 "C3": {"meta": {"count": 3, "next_cursor": None},
+                        "results": [author("A12", "B", 20, 900, 40, [BOUN], [TOPIC_CS])]}}
+        fake = FakeAPI(pages)
+        rows, err = self.run_fetch(fake)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["A11"])
+        self.assertIn("UYARI", err)  # 3 bildirildi, 1 alındı
+
+    def test_missing_h_and_server_inconsistency_warn(self):
+        pages = {"*": {"meta": {"count": 3, "next_cursor": None}, "results": [
+            {"id": "https://openalex.org/A21", "display_name": "No Stats", "works_count": 99,
+             "cited_by_count": 5000, "summary_stats": {"h_index": None},
+             "last_known_institutions": [ODTU]},
+            {"id": "https://openalex.org/A22", "display_name": "Renamed", "summary_stats": {"hindex": 40},
+             "last_known_institutions": [ODTU]},
+            author("A23", "Low", 4, 50, 10, [ODTU], [TOPIC_CS]),
+        ]}}
+        rows, err = self.run_fetch(FakeAPI(pages), min_h=10)
+        self.assertEqual(rows, [])
+        self.assertIn("2 yazarın h-indeksi yanıtta yok", err)
+        self.assertIn("1 yazar h<10", err)
+
+    def test_odd_field_types_do_not_crash(self):
+        row = openalex.to_row({"id": 123456, "display_name": 7, "orcid": None,
+                               "summary_stats": [], "topics": {"field": "x"},
+                               "last_known_institutions": [
+                                   {"country_code": None, "display_name": None},
+                                   {"country_code": "tr", "display_name": 42},
+                                   {"country_code": 90, "display_name": "Bad"},
+                                   "not-a-dict"]})
+        self.assertEqual(row["kaynak_id"], "123456")
+        self.assertEqual(row["isim"], "7")
+        self.assertEqual(row["kurum"], "42")
+        self.assertEqual((row["h_indeks"], row["alan"]), (0, ""))
+        self.assertEqual(openalex.to_row({})["kaynak_id"], "")
+        self.assertEqual(openalex.to_row({})["profil_url"], "")
+
+    def test_unexpected_response_shape_raises(self):
+        for bad in ([], {"error": "x", "message": "y"}, {"meta": {}, "results": {"a": 1}}, None):
+            with self.subTest(bad=bad), \
+                    mock.patch.object(openalex, "http_get_json", return_value=bad), \
+                    redirect_stderr(io.StringIO()):
+                with self.assertRaises(RuntimeError):
+                    openalex.fetch()
+
+    def test_fallback_is_exact_pruning(self):
+        # h >= min_h  =>  works >= min_h ve atıf >= min_h**2; filtre bunun tam karşılığı olmalı.
+        for h in (1, 10, 25):
+            f = openalex.build_filter(h, server_h=False)
+            self.assertIn(f"works_count:>{h - 1}", f)
+            self.assertIn(f"cited_by_count:>{h * h - 1}", f)
+            self.assertIn(f"summary_stats.h_index:>{h - 1}", openalex.build_filter(h))
 
 
 if __name__ == "__main__":

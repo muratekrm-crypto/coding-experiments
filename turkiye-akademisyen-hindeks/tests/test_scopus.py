@@ -77,13 +77,17 @@ def _eval(node, match_term):
 
 class FakeScopus:
     def __init__(self, affiliations, authors, metrics, cap=5000, sort_mode="ok",
-                 batch_ok=True, auth_error=False):
+                 batch_ok=True, auth_error=False, query_batch_ok=False, transient_batch_failures=0,
+                 aliases=None):
         self.affiliations = affiliations  # list of dict(id, name, city, country, docs)
         self.authors = authors            # list of dict(id, surname, given, docs, afids, subj, country)
         self.metrics = metrics            # id -> dict(h, cit, citedby, docs) or None (eksik)
         self.cap = cap
         self.sort_mode = sort_mode        # ok | reject | ignore
-        self.batch_ok = batch_ok
+        self.batch_ok = batch_ok          # yol biçiminde virgüllü çoklu kimlik
+        self.query_batch_ok = query_batch_ok  # /content/author?author_id=a,b biçimi
+        self.transient_batch_failures = transient_batch_failures  # ilk N toplu yol isteği geçici hata
+        self.aliases = aliases or {}      # eski kimlik -> birleştirildiği yeni kimlik
         self.auth_error = auth_error
         self.calls = []
 
@@ -196,22 +200,75 @@ class FakeScopus:
             items = [a for a in self.authors if _eval(tree, self._author_match(a))]
             return self._page(items, params, self._author_entry)
         prefix = scopus.AUTHOR_RETRIEVAL_URL.split("{")[0]
+        if url == scopus.AUTHOR_RETRIEVAL_MULTI_URL:
+            assert params.get("view") == "METRICS"
+            ids = params[scopus.AUTHOR_RETRIEVAL_MULTI_PARAM].split(",")
+            assert len(ids) <= scopus.RETRIEVAL_BATCH
+            if not self.query_batch_ok:
+                raise RuntimeError("HTTP 404 RESOURCE_NOT_FOUND")
+            return self._retrieval_response(ids)
         if url.startswith(prefix):
             assert params.get("view") == "METRICS"
             ids = url[len(prefix):].split(",")
             assert len(ids) <= scopus.RETRIEVAL_BATCH
+            if len(ids) > 1 and self.transient_batch_failures > 0:
+                self.transient_batch_failures -= 1
+                raise RuntimeError(f"İstek 6 denemede başarısız: {url}\nHTTP 504: Gateway Timeout")
             if len(ids) > 1 and not self.batch_ok:
                 raise RuntimeError("HTTP 400 multiple ids not supported")
-            recs = [r for r in (self._record(i) for i in ids) if r]
-            if len(ids) == 1:
-                if not recs:
-                    raise RuntimeError("HTTP 404 RESOURCE_NOT_FOUND")
-                return {"author-retrieval-response": recs}
-            return {"author-retrieval-response-list": {"author-retrieval-response": recs}}
+            return self._retrieval_response(ids)
         raise AssertionError(f"beklenmeyen URL {url}")
+
+    def _retrieval_response(self, ids):
+        recs = [r for r in (self._record(self.aliases.get(i, i)) for i in ids) if r]
+        if len(ids) == 1:
+            if not recs:
+                raise RuntimeError("HTTP 404 RESOURCE_NOT_FOUND")
+            return {"author-retrieval-response": recs}
+        return {"author-retrieval-response-list": {"author-retrieval-response": recs}}
 
     def searches(self, url):
         return [p for u, p, _ in self.calls if u == url]
+
+    def retrievals(self):
+        """[(biçim, kimlikler)] -- biçim 'path' ya da 'query'."""
+        prefix = scopus.AUTHOR_RETRIEVAL_URL.split("{")[0]
+        out = []
+        for u, p, _ in self.calls:
+            if u == scopus.AUTHOR_RETRIEVAL_MULTI_URL:
+                out.append(("query", p[scopus.AUTHOR_RETRIEVAL_MULTI_PARAM].split(",")))
+            elif u.startswith(prefix):
+                out.append(("path", u[len(prefix):].split(",")))
+        return out
+
+
+class SortFirstPageOnly(FakeScopus):
+    """'sort'u yalnızca start=0 sayfasında uygular; sonraki sayfalar varsayılan (ekleme)
+    sırasıyla gelir -- tutarsız sunucu sıralaması."""
+
+    def _page(self, items, params, to_entry):
+        if int(params["start"]) != 0:
+            params = {k: v for k, v in params.items() if k != "sort"}
+        return super()._page(items, params, to_entry)
+
+
+class RejectSortOnLaterPages(FakeScopus):
+    """Yazar aramasında 'sort'u ilk sayfada kabul eder, sonraki sayfalarda HTTP 400 verir."""
+
+    def _page(self, items, params, to_entry):
+        if (int(params["start"]) != 0 and "sort" in params
+                and params["query"].startswith("AF-ID")):
+            raise RuntimeError("HTTP 400 sort not allowed for this request")
+        return super()._page(items, params, to_entry)
+
+
+class NoTotalResults(FakeScopus):
+    """Yanıtta 'opensearch:totalResults' yok."""
+
+    def _page(self, items, params, to_entry):
+        r = super()._page(items, params, to_entry)
+        r["search-results"].pop("opensearch:totalResults")
+        return r
 
 
 def aff(i, name, city="Ankara", country="Turkey", docs=1000):
@@ -453,10 +510,221 @@ class TestScopusFetch(unittest.TestCase):
         self.assertTrue(any(" AND NOT (AFFIL-CITY(adana) OR" in q for q in qs))
 
     def test_batch_retrieval_unsupported_falls_back_to_single(self):
-        fake = basic_world(batch_ok=False)
+        # Ne yol ne de sorgu-parametresi biçimi çoklu kimlik kabul ediyor
+        fake = basic_world(batch_ok=False, query_batch_ok=False)
         rows, err = run_fetch(fake)
         self.assertEqual([r["kaynak_id"] for r in rows], ["1001", "1002", "1005"])
-        self.assertIn("tek tek", err)
+        self.assertIn("tek tek moda geçildi", err)
+        # 5 aday, parti 2: [1001,1002] [1004,1005] -> ikisi de başarısız (art arda 2) -> tek tek
+        forms = fake.retrievals()
+        self.assertEqual([len(ids) for f, ids in forms if f == "path"], [2, 1, 1, 2, 1, 1, 1])
+        self.assertEqual(sum(1 for f, _ in forms if f == "query"), 2)
+
+    # --- İnceleme sırasında bulunan hatalar için regresyon testleri -----------------
+    def test_sort_lost_mid_query_over_cap_is_not_silent(self):
+        # Sunucu sort'u yalnızca ilk sayfada uygular. Yoklama (5000. sıra) tesadüfen düşük
+        # yayınlı ve sıralı görünür; eski kod sorguyu "sığar" sayıp tavanda (8) kesiyor,
+        # 9-11 numaralı yazarları (yayın 50/40/30, h=12) KESİLDİ logu olmadan kaybediyordu.
+        affs = [aff("60001", "ODTÜ")]
+        surnames = ["Arslan", "Bulut", "Celik", "Demir", "Erdem", "Fidan", "Gul", "Hakan",
+                    "Isik", "Kaya", "Lale", "Mert"]
+        order = [90, 80, 15, 70, 3, 60, 9, 5, 50, 40, 30, 2]
+        authors = [au(str(i), s, d, ["60001"]) for i, (s, d) in enumerate(zip(surnames, order), 1)]
+        metrics = {str(i): {"h": 12, "cit": 100 + i, "citedby": 1, "docs": 1} for i in range(1, 13)}
+        fake = SortFirstPageOnly(affs, authors, metrics, cap=8)
+        rows, err = run_fetch(fake, SORT_EVIDENCE_MIN=2)
+        want = sorted(int(a["id"]) for a in authors if a["docs"] >= 10)
+        self.assertEqual(want, [1, 2, 3, 4, 6, 9, 10, 11])
+        self.assertEqual(sorted(int(r["kaynak_id"]) for r in rows), want)
+        self.assertIn("sıralı değil", err)
+        self.assertNotIn("KESİLDİ", err)
+        # Güven kaybından sonra 'sort' bir daha gönderilmez (sayfalar karışmaz)
+        au_q = fake.searches(scopus.AUTHOR_SEARCH_URL)
+        first_unsorted = next(k for k, q in enumerate(au_q) if "sort" not in q)
+        self.assertTrue(all("sort" not in q for q in au_q[first_unsorted:]))
+        for q in au_q:
+            self.assertLessEqual(q["start"] + q["count"], 8)
+
+    def test_sort_lost_mid_query_on_last_split_level_logs_truncation(self):
+        # Bölünemeyen (son düzey) sorguda aynı durum: kayıp olabilir ama KESİLDİ loglanmalı
+        affs = [aff("60001", "ODTÜ")]
+        order = [90, 80, 15, 70, 3, 60, 9, 5, 50, 40, 30, 2]
+        authors = [au(str(i), "Sahin%d" % i, d, ["60001"]) for i, d in enumerate(order, 1)]
+        metrics = {str(i): {"h": 12, "cit": 1, "citedby": 1, "docs": 1} for i in range(1, 13)}
+        fake = SortFirstPageOnly(affs, authors, metrics, cap=8)
+        rows, err = run_fetch(fake, SORT_EVIDENCE_MIN=2)
+        self.assertIn("!!! KESİLDİ", err)
+        self.assertIn("AUTHLAST(s*)", err)
+
+    def test_sort_rejected_mid_query_restarts_unsorted(self):
+        # 1. sayfa sıralı (90,80); 2. sayfada sort HTTP 400 -> eski kod sıralamasız sırayla
+        # start=2'den devam edip varsayılan sıradaki ilk iki yazarı (50, 40) kaybediyordu.
+        affs = [aff("60001", "ODTÜ")]
+        order = [50, 40, 90, 80, 3, 2]
+        authors = [au(str(i), "S%d" % i, d, ["60001"]) for i, d in enumerate(order, 1)]
+        metrics = {str(i): {"h": 12, "cit": 1, "citedby": 1, "docs": 1} for i in range(1, 7)}
+        fake = RejectSortOnLaterPages(affs, authors, metrics)
+        rows, err = run_fetch(fake)
+        self.assertEqual(sorted(int(r["kaynak_id"]) for r in rows), [1, 2, 3, 4])
+        self.assertIn("reddetti", err)
+        self.assertIn("baştan sıralamasız", err)
+
+    def test_affiliation_search_inconsistent_sort_restarts(self):
+        # Kurum aramasında sunucu sort'u yalnızca ilk sayfada uygular; eski kod sayfaları
+        # karıştırıp 60000 kurumunu (ve onun yazarını) sessizce kaybediyordu.
+        docs = [5, 300, 900, 200, 800, 700, 600, 500, 400]
+        affs = [aff(str(60000 + k), "K%d" % k, docs=d) for k, d in enumerate(docs)]
+        authors = [au("1", "A", 50, ["60000"]), au("2", "B", 40, ["60002"])]
+        metrics = {"1": {"h": 20, "cit": 1, "citedby": 1, "docs": 50},
+                   "2": {"h": 15, "cit": 1, "citedby": 1, "docs": 40}}
+        fake = SortFirstPageOnly(affs, authors, metrics)
+        rows, err = run_fetch(fake, PAGE_SIZE=4)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["1", "2"])
+        self.assertIn("bu uç noktada sıralama kapatıldı", err)
+        aff_q = fake.searches(scopus.AFFIL_SEARCH_URL)
+        self.assertEqual([("sort" in q, q["start"]) for q in aff_q],
+                         [(True, 0), (True, 4), (False, 0), (False, 4), (False, 8)])
+
+    def test_transient_batch_failure_keeps_batching(self):
+        # Tek bir geçici toplu hata tüm çalışmayı tek kimlik moduna (25 kat kota) geçirmemeli
+        affs = [aff("60001", "ODTÜ")]
+        authors = [au(str(i), "S%d" % i, 100 - i, ["60001"]) for i in range(1, 21)]
+        metrics = {str(i): {"h": 12, "cit": 1, "citedby": 1, "docs": 1} for i in range(1, 21)}
+        fake = FakeScopus(affs, authors, metrics, transient_batch_failures=1)
+        rows, err = run_fetch(fake, PAGE_SIZE=200)
+        self.assertEqual(len(rows), 20)
+        self.assertNotIn("tek tek moda geçildi", err)
+        forms = fake.retrievals()
+        singles = [ids for f, ids in forms if len(ids) == 1]
+        self.assertEqual(len(singles), 2)          # yalnızca başarısız partinin iki kimliği
+        self.assertEqual(len(forms), 1 + 1 + 2 + 9)  # hata + alternatif biçim + 2 tekli + 9 parti
+
+    def test_batch_falls_back_to_query_param_form(self):
+        fake = basic_world(batch_ok=False, query_batch_ok=True)
+        rows, err = run_fetch(fake)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["1001", "1002", "1005"])
+        self.assertIn("diğer çoklu biçime (query)", err)
+        # yol biçimi başarısız -> sorgu biçimi başarılı ve kalıcı; tek kimlik her zaman yol biçimi
+        self.assertEqual(fake.retrievals(), [("path", ["1001", "1002"]),
+                                             ("query", ["1001", "1002"]),
+                                             ("query", ["1008", "1004"]),
+                                             ("path", ["1005"])])
+
+    def test_batch_response_missing_ids_retried_singly(self):
+        # Toplu yanıt 2 (22'ye birleştirilmiş) ve 3 (silinmiş) için kayıt döndürmüyor / başka
+        # kimlikle döndürüyor. Eksikler tek tek istenmeli; 22 satırı 2'nin arama bilgisini almalı.
+        affs = [aff("60001", "ODTÜ")]
+        authors = [au("1", "Bir", 50, ["60001"]), au("2", "Iki", 40, ["60001"]),
+                   au("3", "Uc", 30, ["60001"])]
+        metrics = {"1": {"h": 20, "cit": 900, "citedby": 1, "docs": 50},
+                   "22": {"h": 15, "cit": 500, "citedby": 1, "docs": 41}}
+        fake = FakeScopus(affs, authors, metrics, aliases={"2": "22"})
+        rows, err = run_fetch(fake, RETRIEVAL_BATCH=3)
+        self.assertEqual([(r["kaynak_id"], r["isim"], r["kurum"]) for r in rows],
+                         [("1", "Ad Bir", "Kurum 60001"), ("22", "Ad Iki", "Kurum 60001")])
+        self.assertEqual(rows[1]["profil_url"],
+                         "https://www.scopus.com/authid/detail.uri?authorId=22")
+        self.assertEqual(fake.retrievals(), [("path", ["1", "2", "3"]), ("path", ["2"]),
+                                             ("path", ["3"])])
+        self.assertIn("1 yazar kimliğinin metrikleri alınamadı", err)
+
+    def test_alt_form_returning_nothing_is_not_adopted(self):
+        # Sorgu-parametresi biçimi 200 dönüp kayıt vermiyorsa ona kalıcı geçilmemeli
+        class EmptyQueryForm(FakeScopus):
+            def __call__(self, url, params=None, **kw):
+                if url == scopus.AUTHOR_RETRIEVAL_MULTI_URL:
+                    self.calls.append((url, dict(params or {}), kw.get("headers")))
+                    return {"author-retrieval-response-list": {}}
+                return super().__call__(url, params, **kw)
+        w = basic_world()
+        fake = EmptyQueryForm(w.affiliations, w.authors, w.metrics, batch_ok=False)
+        rows, err = run_fetch(fake)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["1001", "1002", "1005"])
+        self.assertEqual(sum(1 for f, _ in fake.retrievals() if f == "query"), 2)
+        self.assertNotIn("diğer çoklu biçime", err)
+        self.assertIn("tek tek moda geçildi", err)
+
+    def test_missing_total_results_still_paginates(self):
+        affs = [aff("60001", "ODTÜ"), aff("60002", "Hacettepe")]
+        authors = [au("1", "A", 50, ["60001"]), au("2", "B", 40, ["60002"]),
+                   au("3", "C", 30, ["60001"]), au("4", "D", 3, ["60001"])]
+        metrics = {"1": {"h": 20, "cit": 1, "citedby": 1, "docs": 50},
+                   "2": {"h": 15, "cit": 1, "citedby": 1, "docs": 40},
+                   "3": {"h": 11, "cit": 1, "citedby": 1, "docs": 30}}
+        fake = NoTotalResults(affs, authors, metrics)
+        rows, err = run_fetch(fake)
+        self.assertEqual([r["kaynak_id"] for r in rows], ["1", "2", "3"])
+        self.assertIn("totalResults", err)
+
+    def test_foreign_filter_tolerates_country_spelling(self):
+        # Kurum kimliği Türkiye listesinde değil, ülke yazımı farklı -> yurt dışı sayılmamalı
+        affs = [aff("60001", "ODTÜ")]
+        authors = [au("1", "A", 50, ["60001"])]
+        metrics = {"1": {"h": 20, "cit": 1, "citedby": 1, "docs": 50}}
+        fake = FakeScopus(affs, authors, metrics)
+        orig = fake._author_entry
+
+        def entry(a):
+            e = orig(a)
+            e["affiliation-current"] = {"affiliation-id": "60777", "affiliation-name": "X Üniv.",
+                                        "affiliation-country": "Republic of Türkiye"}
+            return e
+        fake._author_entry = entry
+        rows, err = run_fetch(fake)
+        self.assertEqual([(r["kaynak_id"], r["kurum"]) for r in rows], [("1", "X Üniv.")])
+
+
+class TestScopusRandomized(unittest.TestCase):
+    """Rastgele dünyalar: dürüst sıralayan / sort'u reddeden / sort'u sonraki sayfalarda
+    reddeden sunucularla, küçük sayfa ve tavanlarla (bölme, yoklama, erken durdurma, grup
+    ikiye bölme). Özellik: KESİLDİ/EKSİK loglanmadıysa sonuç TAM olarak beklenen kümedir;
+    hiçbir durumda yurt dışı / eşik altı / eşleşmeyen yazar dönmez."""
+
+    def test_exact_unless_flagged(self):
+        import random
+        surn = ["Arslan", "Aydın", "Bulut", "Çelik", "Şahin", "Öztürk", "Ünal", "Işık", "İnce",
+                "Kaya", "Yılmaz", "Demir", "Zengin", "Xu", "Güneş", "Erdem", "Tan", "Uçar"]
+        servers = {"ok": FakeScopus, "reject": FakeScopus, "rejectlater": RejectSortOnLaterPages}
+        flagged = 0
+        for seed in range(250):
+            rnd = random.Random(seed)
+            affs = [aff(str(60000 + k), "K%d" % k, rnd.choice(["Ankara", "Istanbul", "Kadıköy"]),
+                        docs=rnd.choice([None, rnd.randint(0, 9999)]))
+                    for k in range(rnd.randint(1, 9))]
+            affs.append(aff("70000", "Foreign U", "Baku", country="Azerbaijan"))
+            tr = [a["id"] for a in affs if a["country"] == "Turkey"]
+            authors, metrics = [], {}
+            for i in range(1, rnd.randint(2, 40)):
+                kw = rnd.choice([{}, {}, {}, {"current_foreign": True}, {"null_aff": True}])
+                docs = rnd.choice([rnd.randint(0, 120), rnd.randint(0, 15)])
+                authors.append(au(str(i), rnd.choice(surn) + str(i), docs,
+                                  rnd.sample(tr + ["70000"], k=rnd.randint(1, min(2, len(tr) + 1))),
+                                  tuple(rnd.sample(["MEDI", "COMP", "PHYS", "MATH"], k=rnd.randint(0, 2))),
+                                  **kw))
+                if rnd.random() < 0.95:
+                    metrics[str(i)] = {"h": rnd.randint(0, docs), "cit": rnd.randint(0, 999),
+                                       "citedby": 1, "docs": docs}
+            min_h, kind = rnd.choice([5, 10, 12]), rnd.choice(sorted(servers))
+            kwargs = {"sort_mode": "reject"} if kind == "reject" else {}
+            fake = servers[kind](affs, authors, metrics, cap=rnd.choice([4, 6, 8, 5000]), **kwargs)
+            rows, err = run_fetch(fake, min_h=min_h, PAGE_SIZE=rnd.choice([1, 2, 3]),
+                                  AFID_GROUP_SIZE=rnd.choice([1, 2, 25]),
+                                  RETRIEVAL_BATCH=rnd.choice([1, 2, 3]),
+                                  SORT_EVIDENCE_MIN=rnd.choice([1, 3]))
+            want = {a["id"] for a in authors
+                    if set(a["afids"]) & set(tr) and not a.get("current_foreign")
+                    and a["docs"] >= min_h and a["id"] in metrics
+                    and metrics[a["id"]]["h"] >= min_h}
+            got = [r["kaynak_id"] for r in rows]
+            self.assertEqual(len(got), len(set(got)), f"seed {seed}: tekrar")
+            self.assertLessEqual(set(got), want, f"seed {seed} {kind}: fazladan yazar")
+            if "KESİLDİ" in err or "EKSİK" in err:
+                flagged += 1
+            else:
+                self.assertEqual(set(got), want, f"seed {seed} {kind}: sessiz kayıp")
+            for q in fake.searches(scopus.AUTHOR_SEARCH_URL) + fake.searches(scopus.AFFIL_SEARCH_URL):
+                self.assertLessEqual(q["start"] + q["count"], fake.cap)
+        self.assertLess(flagged, 50)
 
 
 class TestScopusParsing(unittest.TestCase):
@@ -493,7 +761,7 @@ class TestScopusParsing(unittest.TestCase):
         data = {"search-results": {"opensearch:totalResults": "0",
                                    "entry": [{"@_fa": "true", "error": "Result set was empty"}]}}
         self.assertEqual(scopus._parse_search(data), (0, []))
-        self.assertEqual(scopus._parse_search({"search-results": None}), (0, []))
+        self.assertEqual(scopus._parse_search({"search-results": None}), (None, []))
 
     def test_helpers(self):
         self.assertEqual(scopus._strip_prefix_id("AUTHOR_ID:57190000001"), "57190000001")
@@ -501,6 +769,10 @@ class TestScopusParsing(unittest.TestCase):
         self.assertTrue(scopus._is_tr_country("Türkiye"))
         self.assertTrue(scopus._is_tr_country("TURKEY"))
         self.assertFalse(scopus._is_tr_country("Turkmenistan"))
+        self.assertTrue(scopus._is_tr_country("Republic of Türkiye"))
+        self.assertTrue(scopus._is_tr_country("Turkey (Türkiye)"))
+        self.assertFalse(scopus._is_tr_country("Turks and Caicos Islands"))
+        self.assertFalse(scopus._is_tr_country("Cyprus"))
         self.assertEqual(len(scopus.TR_CITIES), 81)
         self.assertEqual(len(scopus.SUBJECT_AREA_CODES), 27)
 

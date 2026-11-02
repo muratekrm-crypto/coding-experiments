@@ -41,16 +41,20 @@ Yöntem ve kesin budama
   81 il adıyla ``AFFIL-CITY(...)`` ile bölünür, ayrıca HİÇBİR ile uymayanlar için bir
   "kalan" sorgusu (``AND NOT (AFFIL-CITY(a) OR ...)``) atılır; böylece bölme kümesinin
   birleşimi orijinal sorguya eşittir. Yine de 5000'i aşan parça olursa YÜKSEK SESLE
-  ("!!! KESİLDİ") loglanır.
+  ("!!! KESİLDİ") loglanır. Sıralı istenen kurum sayfalarının sırası da denetlenir;
+  tutarsızsa bu uç noktada ``sort`` kapatılır ve sorgu baştan sıralamasız alınır.
 * Yazar araması: kurumlar ``AFID_GROUP_SIZE`` (25) kimlikli ``AF-ID(a) OR AF-ID(b) ...``
   gruplarıyla sorgulanır (istek/kota tasarrufu). Sonuçlar ``sort=-document-count`` ile
   yayın sayısına göre azalan sıralı istenir:
     - Sıralı bir sayfanın son yazarının yayın sayısı < min_h ise sonraki sayfalardaki
       herkes de < min_h yayına sahiptir; h >= min_h için en az min_h yayın gerektiğinden
       sayfalama KESİN olarak durdurulur. Sıralamaya yalnızca sayfalar gerçekten azalan
-      sıralı gözlenirse (en az ``SORT_EVIDENCE_MIN`` kayıt) güvenilir; sıralama bozuk gözlenirse erken durdurma tüm çalışma
-      için kapatılır ve loglanır. Sunucu ``sort`` parametresini reddederse (HTTP 400)
-      sıralamasız devam edilir.
+      sıralı gözlenirse (en az ``SORT_EVIDENCE_MIN`` kayıt) güvenilir; sıralama bozuk
+      gözlenirse ``sort`` ve erken durdurma tüm çalışma için kapatılır, o sorgu BAŞTAN
+      sıralamasız sayfalanır (sıralı ve sıralamasız sayfaları karıştırmak kayıt
+      atlatabilir) ve daha önceki erken durdurma sayısı yüksek sesle loglanır. Sunucu
+      ``sort`` parametresini reddederse (HTTP 400) sıralamasız devam edilir; bu bir
+      sorgunun ortasında olursa o sorgu da baştan sıralamasız alınır.
     - Bir sorgu 5000'i aşarsa önce sıralı listenin 5000. sırasındaki yazara bakılır
       (tek "yoklama" isteği); onun yayın sayısı < min_h ise ilk 5000 yeterlidir.
       Değilse: grup ikiye bölünür (tek kimliğe kadar), tek kimlik hâlâ büyükse
@@ -60,9 +64,15 @@ Yöntem ve kesin budama
 * Kesin budama: Author Search'teki ``document-count`` < min_h olan yazarlar için metrik
   isteği atılmaz (h-indeks yayın sayısını aşamaz). Yayın sayısı bilinmeyenler budanmaz.
 * Yazar kimlikleri (``dc:identifier`` = ``AUTHOR_ID:...``) tekilleştirilir.
-* Metrikler Author Retrieval ile ``RETRIEVAL_BATCH`` (25) virgüllü kimlikle toplu çekilir.
-  Toplu istek başarısız olursa o grup tek tek denenir; toplu istekler hiç çalışmıyorsa
-  tek tek moda geçilir (loglanır). Yalnızca h-indeks >= min_h olanlar döndürülür.
+* Metrikler Author Retrieval ile ``RETRIEVAL_BATCH`` (25) virgüllü kimlikle toplu çekilir
+  (önce yol biçimi ``/content/author/author_id/a,b,c``). Toplu istek başarısız olursa
+  önce diğer belgelenmiş çoklu biçim ``/content/author?author_id=a,b,c`` denenir; o da
+  olmazsa grup tek tek alınır. Tek tek moda (kota 25 kat artar) ancak art arda
+  ``BATCH_FAILS_BEFORE_SINGLE`` toplu istek başarısız olup tekliler başarılı olursa
+  geçilir (tek bir geçici hata yüzünden değil). Toplu yanıtta eksik kalan kimlikler tek
+  tek istenir; profil birleştirilmişse yanıt yeni kimlikle gelir ve satır o kimlikle
+  (arama bilgisi eski kimlikten alınarak) eklenir. Alınamayanların sayısı loglanır.
+  Yalnızca h-indeks >= min_h olanlar döndürülür.
 * Hız sınırı: istekler arasında ``MIN_INTERVAL`` (0.5 s, ~2 istek/sn) beklenir; 429/5xx
   ``common.http_get_json`` tarafından üstel geri çekilmeyle tekrar denenir.
 
@@ -110,12 +120,19 @@ gerekirse modül başındaki sabitlerden düzeltilebilir:
      (``affiliation-id``/``affiliation-name``/``affiliation-country``), ``subject-area``
      (``@abbrev``/``@frequency``/``$``), ``orcid``.
   6. Author Retrieval'ın yolda virgülle ayrılmış en fazla 25 kimliği kabul ettiği
-     (``RETRIEVAL_BATCH``), çoklu yanıtın ``author-retrieval-response-list`` altında,
+     (``RETRIEVAL_BATCH``) ya da alternatif olarak ``/content/author?author_id=a,b,c``
+     (``AUTHOR_RETRIEVAL_MULTI_URL``/``AUTHOR_RETRIEVAL_MULTI_PARAM``) biçimini;
+     çoklu yanıtın ``author-retrieval-response-list`` altında,
      tekli yanıtın ``author-retrieval-response`` (liste) olarak geldiği; ``view=METRICS``
      ile ``h-index`` (kökte) ve ``coredata`` içinde ``citation-count``,
      ``cited-by-count``, ``document-count`` döndüğü. ENHANCED görünümün
      ``author-profile`` alanları da yedek olarak okunur.
   7. Haftalık kota ve saniyelik hız sınırı değerleri (yukarıda yaklaşık verildi).
+  8. start/count sayfalamasının aynı sorgu için sayfalar arasında TUTARLI sıra verdiği
+     (eşit ``document-count``'lu kayıtların sayfa sınırında yer değiştirmediği) ve
+     ``document-count`` alanı olmayan bir yazar kaydının sıralamada gerçek yayın sayısına
+     göre yer aldığı. Sıra tutarsızlığı çoğu durumda yakalanır (yukarıda), ancak sıralı
+     görünen kısa bir son sayfadaki tutarsızlık ilkesel olarak yakalanamaz.
 """
 import os
 
@@ -130,6 +147,9 @@ API_BASE = "https://api.elsevier.com"
 AFFIL_SEARCH_URL = API_BASE + "/content/search/affiliation"
 AUTHOR_SEARCH_URL = API_BASE + "/content/search/author"
 AUTHOR_RETRIEVAL_URL = API_BASE + "/content/author/author_id/{ids}"
+# Alternatif çoklu Author Retrieval biçimi (yol biçimi toplu istekte başarısız olursa)
+AUTHOR_RETRIEVAL_MULTI_URL = API_BASE + "/content/author"
+AUTHOR_RETRIEVAL_MULTI_PARAM = "author_id"
 PROFILE_URL = "https://www.scopus.com/authid/detail.uri?authorId={id}"
 
 APIKEY_ENV = "ELSEVIER_API_KEY"
@@ -149,6 +169,9 @@ MAX_RESULTS = 5000               # start + count <= 5000
 AFID_GROUP_SIZE = 25             # bir Author Search sorgusunda OR'lanan AF-ID sayısı
 RETRIEVAL_BATCH = 25             # Author Retrieval'da virgüllü kimlik sayısı
 RETRIEVAL_VIEW = "METRICS"
+# Toplu istek art arda bu kadar kez başarısız olup tekliler başarılı olursa tek tek moda geçilir
+BATCH_FAILS_BEFORE_SINGLE = 2
+ALT_FORM_TRIES = 2               # alternatif çoklu biçim en fazla bu kadar kez (başarısız) denenir
 MIN_INTERVAL = 0.5               # saniye; ~2 istek/sn
 LOG_EVERY_GROUPS = 10
 # Erken durdurma için en az bu kadar kaydın azalan sıralı olduğu gözlenmiş olmalı
@@ -246,7 +269,9 @@ def _norm_country(s):
 
 
 def _is_tr_country(s):
-    return _norm_country(s) in TR_COUNTRY_NAMES
+    # Yazım varyantları ("Republic of Türkiye", "Turkey (Türkiye)") yurt dışı sayılmasın.
+    n = _norm_country(s)
+    return n in TR_COUNTRY_NAMES or "turkey" in n or "turkiye" in n
 
 
 def _or_join(clauses):
@@ -286,6 +311,9 @@ class _Run:
         self.low_docs = set()
         self.foreign = set()
         self.early_stops = 0
+        self.early_stops_before_distrust = 0
+        self.warned_total = False
+        self.aliases = {}             # Retrieval'ın döndürdüğü yeni kimlik -> istenen kimlik
 
     def get(self, url, params=None):
         key = url.split("?")[0]
@@ -300,17 +328,19 @@ class _Run:
 
 # --- Arama (sayfalama, 5000 tavanı, bölme) ------------------------------------
 def _parse_search(data):
+    """Döner: (toplam ya da yanıtta yoksa None, kayıtlar)."""
     sr = _get(data, "search-results") or {}
-    total = _to_int(_get(sr, "opensearch:totalResults", "totalResults"))
+    total = _to_int_or_none(_get(sr, "opensearch:totalResults", "totalResults"))
     entries = [e for e in _as_list(sr.get("entry") if isinstance(sr, dict) else None)
                if "error" not in e]
     return total, entries
 
 
 def _search_page(run, url, query, start, count):
-    """Bir arama sayfası çeker. Döner: (toplam, kayıtlar, sıralı_istendi_mi)."""
+    """Bir arama sayfası çeker. Döner: (toplam, kayıtlar, sıralı_istendi_mi).
+    Sıralamaya artık güvenilmiyorsa 'sort' hiç gönderilmez (sayfalar karışmasın)."""
     params = {"query": query, "start": start, "count": count}
-    use_sort = run.sort_ok.get(url, True)
+    use_sort = run.sort_trusted and run.sort_ok.get(url, True)
     if use_sort:
         params["sort"] = SEARCH_SORT
     try:
@@ -325,7 +355,6 @@ def _search_page(run, url, query, start, count):
             use_sort = False
         else:
             raise
-    run.sort_ok.setdefault(url, use_sort)
     total, entries = _parse_search(data)
     return total, entries, use_sort
 
@@ -343,60 +372,110 @@ def _sorted_page_docs(docs, prev_last):
     return all(docs[i] >= docs[i + 1] for i in range(len(docs) - 1))
 
 
-def _paginate(run, url, query, total, entries, stop_below, consume):
+def _distrust_sort(run, reason):
+    """Sıralamaya güveni kaldırır: bundan sonra 'sort' gönderilmez, erken durdurma yapılmaz."""
+    if not run.sort_trusted:
+        return
+    run.sort_trusted = False
+    run.early_stops_before_distrust = run.early_stops
+    log(f"  !!! UYARI: {reason}; sonuçlar yayın sayısına göre sıralı değil. 'sort' ve erken "
+        "durdurma bu çalışma için kapatıldı (tam sayfalama, kota tüketimi artar).")
+    if run.early_stops:
+        log(f"  !!! Bundan önce sıralamaya dayanarak {run.early_stops} sorgu erken durdurulmuştu; "
+            "sıralama o sorgularda da bozuksa bazı yazarlar EKSİK olabilir.")
+
+
+def _paginate(run, url, query, total, entries, sorted_query, stop_below, consume):
+    """İlk sayfası alınmış sorguyu sayfalar. Döner: 'done', 'early' (kesin erken durdurma)
+    ya da 'order_lost' (önceki sayfaların dayandığı sıralama artık geçerli değil; sıralı ve
+    sıralamasız sayfaları karıştırmak kayıt atlatabileceğinden sorgu baştan alınmalı)."""
     end = min(total, MAX_RESULTS)
     start, prev_last, evidence = 0, None, 0
     while True:
         consume(entries)
-        if stop_below is not None and run.sort_trusted:
+        if sorted_query and (stop_below is None or run.sort_trusted):
             docs = [_doc_count(e) for e in entries]
             ok = _sorted_page_docs(docs, prev_last)
             if ok is False:
-                run.sort_trusted = False
-                log("  !!! UYARI: 'sort' istenmesine rağmen sonuçlar yayın sayısına göre sıralı "
-                    "gelmedi; erken durdurma bu çalışma için kapatıldı (tam sayfalama).")
+                if stop_below is not None:
+                    _distrust_sort(run, "'sort' istenmesine rağmen sayfa sırası bozuk geldi")
+                else:  # erken durdurmasız sıralı sorgu (kurum araması): yalnızca bu uç nokta
+                    run.sort_ok[url] = False
+                    log(f"  !!! UYARI: 'sort' istenmesine rağmen sayfa sırası bozuk ({url}); "
+                        "bu uç noktada sıralama kapatıldı")
+                return "order_lost"
+            if stop_below is None:
+                prev_last = docs[-1] if ok else None
             elif ok:
                 prev_last = docs[-1]
                 evidence += len(docs)
                 if (docs[-1] < stop_below and evidence >= SORT_EVIDENCE_MIN
                         and start + len(entries) < end):
                     run.early_stops += 1
-                    return
+                    return "early"
             else:
                 prev_last, evidence = None, 0
         start += len(entries)
         if not entries or start >= end or run.limit_reached():
-            return
-        _, entries, _ = _search_page(run, url, query, start, min(PAGE_SIZE, end - start))
+            return "done"
+        _, entries, used_sort = _search_page(run, url, query, start, min(PAGE_SIZE, end - start))
+        if sorted_query and not used_sort:
+            return "order_lost"
+
+
+def _probe_fits(run, url, query, first, stop_below):
+    """Sıralı sorguda 5000. sıradaki yazarın yayın sayısı < stop_below mı? (Öyleyse
+    yayın sayısı >= stop_below olan herkes ilk 5000 içindedir.)"""
+    pstart = max(0, MAX_RESULTS - PAGE_SIZE)
+    _, probe, used_sort = _search_page(run, url, query, pstart, MAX_RESULTS - pstart)
+    if not used_sort or not probe:
+        return False
+    docs = [_doc_count(e) for e in probe]
+    first_docs = [_doc_count(e) for e in first]
+    p_ok, f_ok = _sorted_page_docs(docs, None), _sorted_page_docs(first_docs, None)
+    if p_ok is False or f_ok is False or (p_ok and f_ok and first_docs[-1] < docs[0]):
+        _distrust_sort(run, "5000 tavanı yoklamasında sıra bozuk geldi")
+        return False
+    return (p_ok is True and f_ok is True and docs[-1] < stop_below
+            and len(first) + len(probe) >= SORT_EVIDENCE_MIN)
 
 
 def _try_fetch(run, url, query, stop_below, consume, allow_truncate):
     """Sorguyu çeker. 'too_big' (bölünmeli), 'ok' veya 'truncated' döner."""
-    total, first, sorted_used = _search_page(run, url, query, 0, min(PAGE_SIZE, MAX_RESULTS))
-    if total == 0 or not first:
+    count = min(PAGE_SIZE, MAX_RESULTS)
+    total, first, sorted_used = _search_page(run, url, query, 0, count)
+    if not first:
         return "ok"
+    if total is None:
+        if not run.warned_total:
+            run.warned_total = True
+            log("  !!! UYARI: arama yanıtında 'opensearch:totalResults' yok; toplam bilinmiyor, "
+                f"boş sayfaya kadar sayfalanıyor ({MAX_RESULTS} tavanı denetlenemez).")
+        total = MAX_RESULTS
+    total = max(total, len(first))
     early = stop_below is not None and sorted_used and run.sort_trusted
+    truncated = False
     if total > MAX_RESULTS:
-        fits = False
-        if early:
-            pstart = max(0, MAX_RESULTS - PAGE_SIZE)
-            _, probe, _ = _search_page(run, url, query, pstart, MAX_RESULTS - pstart)
-            docs = [_doc_count(e) for e in probe]
-            first_docs = [_doc_count(e) for e in first]
-            fits = (bool(probe) and _sorted_page_docs(docs, None) is True
-                    and _sorted_page_docs(first_docs, None) is True
-                    and first_docs[-1] >= docs[0] and docs[-1] < stop_below
-                    and len(first) + len(probe) >= SORT_EVIDENCE_MIN)
+        fits = early and _probe_fits(run, url, query, first, stop_below)
+        early = early and run.sort_trusted and run.sort_ok.get(url, True)
         if not fits:
             if not allow_truncate:
                 return "too_big"
-            log(f"  !!! KESİLDİ: sorgu {total} sonuç döndürüyor, Scopus tavanı {MAX_RESULTS}; "
-                f"yalnızca ilk {MAX_RESULTS} alınabildi, {total - MAX_RESULTS} sonuç EKSİK "
-                f"olabilir. Sorgu: {query}")
-            run.truncated.append((query, total, MAX_RESULTS))
-            _paginate(run, url, query, total, first, stop_below if early else None, consume)
-            return "truncated"
-    _paginate(run, url, query, total, first, stop_below if early else None, consume)
+            truncated = True
+    status = _paginate(run, url, query, total, first, sorted_used,
+                       stop_below if early else None, consume)
+    if status == "order_lost":
+        # Bir sonraki deneme kesin sıralamasızdır (sort_trusted ya da sort_ok kapandı);
+        # 5000'i aşan sorgu böylece prob'a güvenmeden bölünür ya da KESİLDİ loglanır.
+        run.sort_ok[url] = False
+        log(f"  sorgu baştan sıralamasız sayfalanıyor: {query[:120]}")
+        return _try_fetch(run, url, query, stop_below, consume, allow_truncate)
+    if truncated:
+        log(f"  !!! KESİLDİ: sorgu {total} sonuç döndürüyor, Scopus tavanı {MAX_RESULTS}; "
+            f"yalnızca ilk {MAX_RESULTS} alınabildi, {total - MAX_RESULTS} sonuç EKSİK "
+            f"olabilir. Sorgu: {query}")
+        run.truncated.append((query, total, MAX_RESULTS))
+        return "truncated"
     return "ok"
 
 
@@ -635,9 +714,13 @@ def _parse_record(rec, requested):
     }
 
 
-def _retrieve(run, ids):
-    url = AUTHOR_RETRIEVAL_URL.format(ids=",".join(ids))
-    data = run.get(url, {"view": RETRIEVAL_VIEW})
+def _retrieve(run, ids, form="path"):
+    """form='path': /content/author/author_id/a,b,c ; form='query': /content/author?author_id=a,b,c"""
+    if form == "query":
+        data = run.get(AUTHOR_RETRIEVAL_MULTI_URL,
+                       {AUTHOR_RETRIEVAL_MULTI_PARAM: ",".join(ids), "view": RETRIEVAL_VIEW})
+    else:
+        data = run.get(AUTHOR_RETRIEVAL_URL.format(ids=",".join(ids)), {"view": RETRIEVAL_VIEW})
     out = []
     for rec in _retrieval_records(data):
         p = _parse_record(rec, ids)
@@ -646,53 +729,92 @@ def _retrieve(run, ids):
     return out
 
 
+def _auth_error(e):
+    return RuntimeError(
+        "Scopus erişimi reddedildi (401/403). API anahtarı geçersiz olabilir ya da "
+        "kurumsal Scopus aboneliği/IP tanıma/ELSEVIER_INSTTOKEN gerekiyor.\n"
+        + str(e).split("\n", 1)[0])
+
+
+def _fetch_single(run, one, results):
+    """Tek kimlik ister; kayıt döndüyse True. Profil birleştirilmiş/yeniden yönlendirilmişse
+    (yanıt başka kimlikle döner) yeni kimlik -> istenen kimlik eşlemesi saklanır."""
+    try:
+        recs = _retrieve(run, [one], "path")
+    except RuntimeError as e:
+        if _is_auth_error(e):
+            raise _auth_error(e) from e
+        log(f"  yazar {one} alınamadı, atlandı: {str(e).splitlines()[0]}")
+        return False
+    for r in recs:
+        results.setdefault(r["id"], r)
+        if r["id"] != one:
+            run.aliases.setdefault(r["id"], one)
+    return bool(recs)
+
+
 def _fetch_metrics(run, ids):
     results, missing = {}, []
-    batch = RETRIEVAL_BATCH
+    batch, form = RETRIEVAL_BATCH, "path"
+    alt_failures, batch_only_fails = 0, 0
     i, done_batches = 0, 0
     log(f"Scopus: {len(ids)} aday yazarın metrikleri çekiliyor (en fazla {batch}/istek) ...")
     while i < len(ids):
         chunk = ids[i:i + batch]
         i += len(chunk)
+        done_batches += 1
+        if done_batches % 50 == 0:
+            log(f"  metrik: {min(i, len(ids))}/{len(ids)}")
+        if len(chunk) == 1:
+            if not _fetch_single(run, chunk[0], results):
+                missing.append(chunk[0])
+            continue
+        recs = None
         try:
-            recs = _retrieve(run, chunk)
+            recs = _retrieve(run, chunk, form)
+            batch_only_fails = 0
         except RuntimeError as e:
             if _is_auth_error(e):
-                raise RuntimeError(
-                    "Scopus erişimi reddedildi (401/403). API anahtarı geçersiz olabilir ya da "
-                    "kurumsal Scopus aboneliği/IP tanıma/ELSEVIER_INSTTOKEN gerekiyor.\n"
-                    + str(e).split("\n", 1)[0]) from e
-            if len(chunk) == 1:
-                log(f"  yazar {chunk[0]} alınamadı, atlandı: {str(e).splitlines()[0]}")
-                missing.append(chunk[0])
-                continue
-            log(f"  {len(chunk)} kimlikli toplu istek başarısız ({str(e).splitlines()[0]}); "
-                "tek tek deneniyor")
-            recs, ok_single = [], 0
-            for one in chunk:
+                raise _auth_error(e) from e
+            log(f"  {len(chunk)} kimlikli toplu istek başarısız ({str(e).splitlines()[0]})")
+            alt = "query" if form == "path" else "path"
+            if alt_failures < ALT_FORM_TRIES:
                 try:
-                    got = _retrieve(run, [one])
-                    recs.extend(got)
-                    ok_single += 1
-                except RuntimeError as e1:
-                    if _is_auth_error(e1):
-                        raise
-                    log(f"  yazar {one} alınamadı, atlandı: {str(e1).splitlines()[0]}")
-            if ok_single == len(chunk) and batch > 1:
-                log("  !!! toplu (virgüllü) Author Retrieval desteklenmiyor görünüyor; "
-                    "tek tek moda geçildi (kota tüketimi artar)")
-                batch = 1
+                    recs = _retrieve(run, chunk, alt) or None  # boş yanıt = işe yaramadı
+                except RuntimeError as e2:
+                    if _is_auth_error(e2):
+                        raise _auth_error(e2) from e2
+                    recs = None
+                if recs is None:
+                    alt_failures += 1
+                else:
+                    log(f"  toplu Author Retrieval için diğer çoklu biçime ({alt}) geçildi")
+                    form, batch_only_fails = alt, 0
+        if recs is None:
+            log("  tek tek deneniyor")
+            ok = [_fetch_single(run, one, results) for one in chunk]
+            missing.extend(x for x, good in zip(chunk, ok) if not good)
+            if all(ok):
+                batch_only_fails += 1
+                if batch_only_fails >= BATCH_FAILS_BEFORE_SINGLE and batch > 1:
+                    log("  !!! toplu (virgüllü) Author Retrieval desteklenmiyor görünüyor "
+                        f"(art arda {batch_only_fails} kez); tek tek moda geçildi "
+                        "(kota tüketimi artar)")
+                    batch = 1
+            continue
         got_ids = set()
         for r in recs:
             results.setdefault(r["id"], r)
             got_ids.add(r["id"])
-        missing.extend(x for x in chunk if x not in got_ids and x not in results)
-        done_batches += 1
-        if done_batches % 50 == 0:
-            log(f"  metrik: {min(i, len(ids))}/{len(ids)}")
+        # Toplu yanıtta olmayan kimlikler (birleştirilmiş profil, eksik yanıt) tek tek istenir;
+        # aksi halde bu yazarlar sessizce kaybolurdu.
+        absent = [x for x in chunk if x not in got_ids and x not in results]
+        if absent:
+            log(f"  toplu yanıtta {len(absent)} kimlik yoktu; tek tek isteniyor")
+            missing.extend(x for x in absent if not _fetch_single(run, x, results))
     if missing:
-        log(f"  {len(missing)} yazar kimliği yanıtta yoktu (birleştirilmiş/silinmiş profil "
-            "olabilir; yanıt farklı kimlikle döndüyse o kimlikle eklendi)")
+        log(f"  !!! {len(missing)} yazar kimliğinin metrikleri alınamadı (silinmiş profil "
+            "olabilir); bunlar listede yok")
     return results
 
 
@@ -744,12 +866,16 @@ def fetch(min_h=10, limit=None):
         if rec["h"] < min_h:
             below += 1
             continue
-        rows.append(_to_row(aid, run.authors.get(aid) or {}, rec, run))
+        info = run.authors.get(aid) or run.authors.get(run.aliases.get(aid, "")) or {}
+        rows.append(_to_row(aid, info, rec, run))
     if no_h:
         log(f"  !!! {no_h} yazarın yanıtında h-index yoktu (view={RETRIEVAL_VIEW} yetkisi?); "
             "bunlar listeye alınamadı")
     if metrics and no_h == len(metrics):
         log("  !!! HİÇBİR yanıtta h-index yok: RETRIEVAL_VIEW'i 'ENHANCED' yapmayı deneyin.")
+    if run.early_stops_before_distrust:
+        log(f"  !!! Sıralama çalışma ortasında bozuk gözlendi; ondan önce {run.early_stops_before_distrust} "
+            "sorgu sıralamaya dayanarak erken durdurulmuştu (eksik yazar olabilir).")
     if run.truncated:
         lost = sum(t - got for _, t, got in run.truncated)
         log(f"  !!! {len(run.truncated)} sorgu 5000 tavanında KESİLDİ; en fazla {lost} sonuç "
