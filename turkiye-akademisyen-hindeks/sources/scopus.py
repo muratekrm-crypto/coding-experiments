@@ -48,7 +48,7 @@ Yöntem ve kesin budama
     - Sıralı bir sayfanın son yazarının yayın sayısı < min_h ise sonraki sayfalardaki
       herkes de < min_h yayına sahiptir; h >= min_h için en az min_h yayın gerektiğinden
       sayfalama KESİN olarak durdurulur. Sıralamaya yalnızca sayfalar gerçekten azalan
-      sıralı gözlenirse güvenilir; sıralama bozuk gözlenirse erken durdurma tüm çalışma
+      sıralı gözlenirse (en az ``SORT_EVIDENCE_MIN`` kayıt) güvenilir; sıralama bozuk gözlenirse erken durdurma tüm çalışma
       için kapatılır ve loglanır. Sunucu ``sort`` parametresini reddederse (HTTP 400)
       sıralamasız devam edilir.
     - Bir sorgu 5000'i aşarsa önce sıralı listenin 5000. sırasındaki yazara bakılır
@@ -104,8 +104,8 @@ gerekirse modül başındaki sabitlerden düzeltilebilir:
   4. Author Search alan sorgusu adları: ``AF-ID``, ``SUBJAREA``, ``AUTHLAST`` (joker
      ``*`` ile), Affiliation Search'te ``AFFIL-CITY``; ``AND NOT`` işlecinin
      desteklendiği; Türkçe harfli (ç, ö, ş, ü) ``AUTHLAST`` önekleri.
-  5. Author Search'te Author Search sonucundaki ``AF-ID``'nin güncel (ve belki geçmiş)
-     kurumla eşleştiği; yanıt alanları ``dc:identifier``, ``preferred-name``
+  5. Author Search'te ``AF-ID(...)``'nin yazarın güncel (belki geçmiş de) kurumuyla
+     eşleştiği; yanıt alanları ``dc:identifier``, ``preferred-name``
      (``given-name``/``surname``), ``document-count``, ``affiliation-current``
      (``affiliation-id``/``affiliation-name``/``affiliation-country``), ``subject-area``
      (``@abbrev``/``@frequency``/``$``), ``orcid``.
@@ -151,6 +151,9 @@ RETRIEVAL_BATCH = 25             # Author Retrieval'da virgüllü kimlik sayıs�
 RETRIEVAL_VIEW = "METRICS"
 MIN_INTERVAL = 0.5               # saniye; ~2 istek/sn
 LOG_EVERY_GROUPS = 10
+# Erken durdurma için en az bu kadar kaydın azalan sıralı olduğu gözlenmiş olmalı
+# (sunucu 'sort'u sessizce yok sayarsa kısa bir sayfanın tesadüfen sıralı görünmesine karşı).
+SORT_EVIDENCE_MIN = 20
 
 # Scopus konu alanı kısaltmaları (27 alan; MULT = multidisipliner)
 SUBJECT_AREA_CODES = [
@@ -342,7 +345,7 @@ def _sorted_page_docs(docs, prev_last):
 
 def _paginate(run, url, query, total, entries, stop_below, consume):
     end = min(total, MAX_RESULTS)
-    start, prev_last = 0, None
+    start, prev_last, evidence = 0, None, 0
     while True:
         consume(entries)
         if stop_below is not None and run.sort_trusted:
@@ -354,11 +357,13 @@ def _paginate(run, url, query, total, entries, stop_below, consume):
                     "gelmedi; erken durdurma bu çalışma için kapatıldı (tam sayfalama).")
             elif ok:
                 prev_last = docs[-1]
-                if docs[-1] < stop_below and start + len(entries) < end:
+                evidence += len(docs)
+                if (docs[-1] < stop_below and evidence >= SORT_EVIDENCE_MIN
+                        and start + len(entries) < end):
                     run.early_stops += 1
                     return
             else:
-                prev_last = None
+                prev_last, evidence = None, 0
         start += len(entries)
         if not entries or start >= end or run.limit_reached():
             return
@@ -380,7 +385,8 @@ def _try_fetch(run, url, query, stop_below, consume, allow_truncate):
             first_docs = [_doc_count(e) for e in first]
             fits = (bool(probe) and _sorted_page_docs(docs, None) is True
                     and _sorted_page_docs(first_docs, None) is True
-                    and first_docs[-1] >= docs[0] and docs[-1] < stop_below)
+                    and first_docs[-1] >= docs[0] and docs[-1] < stop_below
+                    and len(first) + len(probe) >= SORT_EVIDENCE_MIN)
         if not fits:
             if not allow_truncate:
                 return "too_big"
