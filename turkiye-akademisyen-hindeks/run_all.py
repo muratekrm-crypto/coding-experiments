@@ -28,7 +28,13 @@ SOURCES = ["openalex", "google_scholar", "scopus", "wos"]
 
 
 def load(name):
-    return importlib.import_module(f"sources.{name}")
+    """Kaynak modülünü yükler; modül henüz yoksa None döner."""
+    try:
+        return importlib.import_module(f"sources.{name}")
+    except ModuleNotFoundError as e:
+        if e.name != f"sources.{name}":
+            raise
+        return None
 
 
 def missing_env(mod):
@@ -68,6 +74,9 @@ def main():
     if a.list:
         for name in SOURCES:
             mod = load(name)
+            if mod is None:
+                print(f"{name:15} [henüz uygulanmadı]")
+                continue
             req = getattr(mod, "REQUIRED_ENV", [])
             opt = getattr(mod, "OPTIONAL_ENV", [])
             durum = "hazır" if not missing_env(mod) else "eksik: " + ", ".join(missing_env(mod))
@@ -79,6 +88,9 @@ def main():
     results, summary = {}, []
     for name in a.sources:
         mod = load(name)
+        if mod is None:
+            summary.append((name, "ATLANDI", "kaynak modülü henüz uygulanmadı"))
+            continue
         miss = missing_env(mod)
         if miss:
             summary.append((name, "ATLANDI", f"eksik ortam değişkeni: {', '.join(miss)}"))
