@@ -11,6 +11,7 @@
     --ink: #161513;
     --muted: #6F6D68;
     --line: #E4E2DE;
+    --line-strong: #949089;
     --chip: #EFEEEB;
     --shadow: 0 1px 2px rgba(22, 21, 19, 0.05), 0 8px 24px rgba(22, 21, 19, 0.06);
     --serif: Georgia, "Times New Roman", "Iowan Old Style", serif;
@@ -23,6 +24,7 @@
       --ink: #F1EFEC;
       --muted: #A3A099;
       --line: #35332F;
+    --line-strong: #716E66;
       --chip: #2A2926;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
     }
@@ -33,6 +35,7 @@
     --ink: #161513;
     --muted: #6F6D68;
     --line: #E4E2DE;
+    --line-strong: #949089;
     --chip: #EFEEEB;
     --shadow: 0 1px 2px rgba(22, 21, 19, 0.05), 0 8px 24px rgba(22, 21, 19, 0.06);
   }
@@ -42,6 +45,7 @@
     --ink: #F1EFEC;
     --muted: #A3A099;
     --line: #35332F;
+    --line-strong: #716E66;
     --chip: #2A2926;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
   }
@@ -72,6 +76,11 @@
     letter-spacing: 0.01em;
     cursor: pointer;
     user-select: none;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--ink);
+    line-height: inherit;
   }
   .wordmark span { color: var(--muted); }
   .step-count {
@@ -103,6 +112,8 @@
   @media (prefers-reduced-motion: reduce) {
     .fade-in { animation: none; }
     .progress-fill { transition: none; }
+    .opt, .btn { transition: none; }
+    .opt:active { transform: none; }
   }
 
   /* ---------- Welcome ---------- */
@@ -164,7 +175,8 @@
     background: transparent;
     color: var(--ink);
   }
-  .btn:focus-visible, .opt:focus-visible, .linklike:focus-visible {
+  .btn-small { padding: 10px 20px; font-size: 15px; min-height: 44px; }
+  .btn:focus-visible, .opt:focus-visible, .linklike:focus-visible, .wordmark:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
@@ -178,7 +190,10 @@
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
-    padding: 4px 0;
+    min-height: 44px;
+    padding: 10px 4px;
+    display: inline-flex;
+    align-items: center;
   }
   .linklike:hover { color: var(--ink); }
 
@@ -193,6 +208,14 @@
   }
   .q-title:focus { outline: none; }
   .q-sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; max-width: 36em; }
+  .q-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+  }
+  .q-nav-right { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
 
   .opts { display: flex; flex-direction: column; gap: 10px; margin-bottom: 26px; }
   .opt {
@@ -204,14 +227,16 @@
     text-align: left;
     font-family: var(--sans);
     background: var(--card);
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--line-strong);
     border-radius: 6px;
     padding: 15px 18px;
     cursor: pointer;
     color: var(--ink);
     transition: border-color 0.12s ease, transform 0.12s ease;
   }
-  .opt:hover { border-color: var(--ink); }
+  @media (hover: hover) {
+    .opt:hover { border-color: var(--muted); }
+  }
   .opt:active { transform: scale(0.995); }
   .opt .opt-label { font-size: 16px; }
   .opt .opt-sub { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
@@ -227,7 +252,11 @@
     line-height: 22px;
     text-align: center;
   }
-  .opt.selected { border-color: var(--ink); }
+  .opt.selected {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    background: var(--chip);
+  }
   .opt.selected .tick { visibility: visible; }
 
   /* ---------- Results ---------- */
@@ -244,9 +273,11 @@
     border-radius: 6px;
     padding: 12px 16px;
     font-size: 14px;
-    color: var(--muted);
+    color: var(--ink);
     margin-bottom: 22px;
   }
+  .results-note p + p { margin-top: 8px; }
+  .results-note:focus, .results-kicker:focus { outline: none; }
   .top-card {
     background: var(--card);
     border: 1.5px solid var(--ink);
@@ -313,6 +344,9 @@
     border-top: 1px solid var(--line);
   }
   .why li::before { content: "—"; position: absolute; left: 0; color: var(--muted); }
+  .caveat-h { margin-top: 14px; }
+  .why.caveats li { color: var(--muted); }
+  .why.caveats li::before { content: "!"; font-weight: 600; left: 4px; }
 
   .more-h {
     font-family: var(--serif);
@@ -349,7 +383,7 @@
 <div class="wrap">
   <header>
     <div class="top">
-      <div class="wordmark" id="home" title="Start over">Car<span>Match</span></div>
+      <button type="button" class="wordmark" id="home" title="Start over" aria-label="CarMatch – start over">Car<span>Match</span></button>
       <div class="step-count" id="stepCount"></div>
     </div>
     <div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
@@ -375,8 +409,7 @@ var QUESTIONS = [
     title: "How much do you want to spend?",
     sub: "A rough total for the car itself — pick the band closest to your budget and we’ll match cars whose typical list price in Turkey fits.",
     options: [
-      { label: "Under 1.25 million TL", value: [900000, 1250000] },
-      { label: "1.25 – 1.5 million TL", value: [1250000, 1500000] },
+      { label: "Under 1.5 million TL", sub: "Very few new cars in Turkey cost less than about 1.4 million TL", value: [1200000, 1500000] },
       { label: "1.5 – 1.75 million TL", value: [1500000, 1750000] },
       { label: "1.75 – 2 million TL", value: [1750000, 2000000] },
       { label: "2 – 2.5 million TL", value: [2000000, 2500000] },
@@ -453,12 +486,21 @@ var QUESTIONS = [
   {
     id: "fueltype",
     title: "Would you consider a hybrid or electric car?",
-    sub: "Hybrids fuel up like any car but use less. Electric cars charge at home or at stations.",
+    sub: "Hybrids fuel up like any car but use less. Electric cars charge at home or at stations — they are cheapest to run if you can charge where you park overnight.",
     options: [
-      { label: "Petrol or diesel only", sub: "Keep it familiar", value: "gas" },
+      { label: "Petrol only", sub: "No hybrid or electric — keep it familiar", value: "gas" },
       { label: "A hybrid sounds good", value: "hybrid" },
-      { label: "I’d like to go electric", value: "ev" },
+      { label: "I’d like to go electric", sub: "Best if you can charge at home or work", value: "ev" },
       { label: "No preference", sub: "Whatever fits me best", value: "any" }
+    ]
+  },
+  {
+    id: "gearbox",
+    title: "Do you need an automatic gearbox?",
+    sub: "With an automatic there is no clutch pedal and no gear changing. Most new drivers prefer it.",
+    options: [
+      { label: "Automatic only", value: "auto" },
+      { label: "Either is fine", sub: "I can drive a manual too", value: "any" }
     ]
   },
   {
@@ -525,145 +567,177 @@ var QUESTIONS = [
 /*  c comfort, s speed, q quietness, e economy, sz size, cg cargo,     */
 /*  sf safety, te tech, rl reliability, hi seating height,             */
 /*  ru rough-road ability, ci ease in town                             */
+/*  gear: "auto" = automatic only; "both" = manual and automatic       */
+/*  autoFrom: approximate cheapest automatic version (gear "both")     */
 /* ------------------------------------------------------------------ */
 
 var CARS = [
-  { name: "Hyundai i10", type: "Hatchback", fuel: "Petrol", price: [1000000, 1250000], seats: 5,
-    c: 2, s: 1, q: 2, e: 4, sz: 1, cg: 1, sf: 3, te: 2, rl: 4, hi: 1, ru: 1, ci: 5,
-    blurb: "A tiny city car that fits into any gap in traffic — and any parking spot." },
-  { name: "Dacia Sandero", type: "Hatchback", fuel: "Petrol", price: [1100000, 1400000], seats: 5,
-    c: 2, s: 1, q: 2, e: 4, sz: 2, cg: 2, sf: 2, te: 2, rl: 4, hi: 1, ru: 1, ci: 4,
-    blurb: "The most new car for the least money — simple and honest." },
-  { name: "Fiat Egea Sedan", type: "Sedan", fuel: "Petrol", price: [1150000, 1500000], seats: 5,
+  { name: "Fiat Egea Sedan", type: "Sedan", fuel: "Petrol", gear: "both", autoFrom: 1650000, price: [1370000, 1760000], seats: 5,
     c: 3, s: 2, q: 2, e: 4, sz: 2, cg: 3, sf: 3, te: 2, rl: 4, hi: 1, ru: 1, ci: 4,
     blurb: "Turkey’s best-seller — roomy, cheap to run and easy to get fixed anywhere." },
-  { name: "Hyundai i20", type: "Hatchback", fuel: "Petrol", price: [1300000, 1600000], seats: 5,
+  { name: "Dacia Sandero", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1600000, price: [1390000, 1700000], seats: 5,
+    c: 2, s: 1, q: 2, e: 4, sz: 2, cg: 2, sf: 2, te: 2, rl: 4, hi: 1, ru: 1, ci: 4,
+    blurb: "The most new car for the least money — simple and honest." },
+  { name: "Hyundai i20", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1600000, price: [1450000, 1800000], seats: 5,
     c: 3, s: 2, q: 2, e: 4, sz: 2, cg: 2, sf: 4, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
     blurb: "A tidy, well-equipped small hatchback with a long warranty." },
-  { name: "Renault Clio", type: "Hatchback", fuel: "Petrol", price: [1300000, 1650000], seats: 5,
+  { name: "Renault Clio", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1650000, price: [1450000, 1850000], seats: 5,
     c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 4, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
     blurb: "A polished small hatchback that’s genuinely easy to live with." },
-  { name: "Opel Corsa", type: "Hatchback", fuel: "Petrol", price: [1400000, 1750000], seats: 5,
+  { name: "Opel Corsa", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1750000, price: [1550000, 1950000], seats: 5,
     c: 3, s: 2, q: 2, e: 4, sz: 2, cg: 2, sf: 3, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
     blurb: "A no-nonsense small car that keeps things simple and affordable." },
-  { name: "Peugeot 208", type: "Hatchback", fuel: "Petrol", price: [1450000, 1800000], seats: 5,
-    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 3, te: 4, rl: 3, hi: 1, ru: 1, ci: 5,
-    blurb: "The stylish choice among small cars, with a striking interior." },
-  { name: "Fiat Egea Cross", type: "SUV", fuel: "Petrol", price: [1500000, 1850000], seats: 5,
-    c: 3, s: 2, q: 2, e: 3, sz: 2, cg: 3, sf: 3, te: 3, rl: 4, hi: 3, ru: 2, ci: 4,
-    blurb: "The Egea in SUV clothing — a bit taller, still budget-friendly." },
-  { name: "Dacia Jogger", type: "Wagon", fuel: "Petrol", price: [1550000, 1950000], seats: 7,
+  { name: "Dacia Jogger", type: "Wagon", fuel: "Petrol", gear: "both", autoFrom: 1850000, price: [1550000, 1950000], seats: 7,
     c: 3, s: 1, q: 2, e: 3, sz: 4, cg: 5, sf: 3, te: 2, rl: 4, hi: 2, ru: 2, ci: 3,
     blurb: "Seven seats for the price of a small hatchback — nothing else comes close." },
-  { name: "Dacia Duster", type: "SUV", fuel: "Petrol", price: [1600000, 2100000], seats: 5,
+  { name: "Peugeot 208", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1750000, price: [1600000, 2000000], seats: 5,
+    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 3, te: 4, rl: 3, hi: 1, ru: 1, ci: 5,
+    blurb: "The stylish choice among small cars, with a striking interior." },
+  { name: "Fiat Egea Cross", type: "SUV", fuel: "Petrol", gear: "both", autoFrom: 1800000, price: [1600000, 2000000], seats: 5,
+    c: 3, s: 2, q: 2, e: 3, sz: 2, cg: 3, sf: 3, te: 3, rl: 4, hi: 3, ru: 2, ci: 4,
+    blurb: "The Egea in SUV clothing — a bit taller, still budget-friendly." },
+  { name: "Dacia Duster", type: "SUV", fuel: "Petrol", gear: "both", autoFrom: 1950000, price: [1600000, 2100000], seats: 5,
     c: 3, s: 2, q: 2, e: 3, sz: 3, cg: 3, sf: 3, te: 2, rl: 4, hi: 4, ru: 4, ci: 3,
     blurb: "Cheap, tough and surprisingly capable once the tarmac ends." },
-  { name: "Volkswagen Polo", type: "Hatchback", fuel: "Petrol", price: [1650000, 2000000], seats: 5,
-    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 4, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
-    blurb: "A small car that feels grown-up — solid, quiet and refined." },
-  { name: "MG4", type: "Hatchback", fuel: "Electric", price: [1700000, 2100000], seats: 5,
+  { name: "MG4", type: "Hatchback", fuel: "Electric", gear: "auto", price: [1700000, 2100000], seats: 5,
     c: 3, s: 3, q: 3, e: 5, sz: 2, cg: 2, sf: 4, te: 4, rl: 3, hi: 1, ru: 1, ci: 5,
     blurb: "An affordable electric hatchback that’s genuinely fun to drive." },
-  { name: "Chery Tiggo 7 Pro", type: "SUV", fuel: "Petrol", price: [1750000, 2150000], seats: 5,
+  { name: "Chery Tiggo 7 Pro", type: "SUV", fuel: "Petrol", gear: "auto", price: [1750000, 2150000], seats: 5,
     c: 3, s: 2, q: 3, e: 2, sz: 3, cg: 4, sf: 4, te: 4, rl: 3, hi: 3, ru: 2, ci: 3,
     blurb: "A big, well-equipped SUV for compact-car money." },
-  { name: "Toyota Yaris", type: "Hatchback", fuel: "Hybrid", price: [1800000, 2100000], seats: 5,
-    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 2, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 5,
-    blurb: "A small hybrid that barely visits the fuel station." },
-  { name: "BYD Atto 3", type: "SUV", fuel: "Electric", price: [1850000, 2250000], seats: 5,
+  { name: "Volkswagen Polo", type: "Hatchback", fuel: "Petrol", gear: "both", autoFrom: 1950000, price: [1850000, 2250000], seats: 5,
+    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 2, sf: 4, te: 3, rl: 4, hi: 1, ru: 1, ci: 5,
+    blurb: "A small car that feels grown-up — solid, quiet and refined." },
+  { name: "Toyota Corolla 1.5", type: "Sedan", fuel: "Petrol", gear: "both", autoFrom: 2000000, price: [1850000, 2400000], seats: 5,
+    c: 3, s: 2, q: 3, e: 4, sz: 2, cg: 3, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 4,
+    blurb: "The default sensible choice — nearly impossible to break. The hybrid version costs about 2.8–3 million TL." },
+  { name: "BYD Atto 3", type: "SUV", fuel: "Electric", gear: "auto", price: [1850000, 2250000], seats: 5,
     c: 3, s: 3, q: 3, e: 5, sz: 3, cg: 3, sf: 4, te: 4, rl: 3, hi: 3, ru: 1, ci: 4,
     blurb: "A friendly electric SUV with a playful, gadget-filled cabin." },
-  { name: "Toyota Corolla", type: "Sedan", fuel: "Hybrid", price: [1900000, 2400000], seats: 5,
-    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 3, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 4,
-    blurb: "The default sensible choice — hybrid economy and nearly impossible to break." },
-  { name: "Togg T10F", type: "Sedan", fuel: "Electric", price: [1900000, 2450000], seats: 5,
+  { name: "Togg T10F", type: "Sedan", fuel: "Electric", gear: "auto", price: [1880000, 3220000], seats: 5,
     c: 4, s: 4, q: 4, e: 5, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 3,
     blurb: "The sedan version of Turkey’s homegrown electric car — quick and high-tech." },
-  { name: "Togg T10X", type: "SUV", fuel: "Electric", price: [1950000, 2500000], seats: 5,
+  { name: "Togg T10X", type: "SUV", fuel: "Electric", gear: "auto", price: [1900000, 3220000], seats: 5,
     c: 4, s: 4, q: 4, e: 5, sz: 3, cg: 4, sf: 4, te: 5, rl: 3, hi: 3, ru: 1, ci: 3,
     blurb: "Turkey’s own electric SUV — quick, high-tech and built here." },
-  { name: "Peugeot 2008", type: "SUV", fuel: "Petrol", price: [1900000, 2300000], seats: 5,
+  { name: "Peugeot 2008", type: "SUV", fuel: "Petrol", gear: "auto", price: [1900000, 2300000], seats: 5,
     c: 3, s: 2, q: 3, e: 3, sz: 2, cg: 3, sf: 3, te: 4, rl: 3, hi: 3, ru: 1, ci: 4,
     blurb: "A small SUV with big style inside and out." },
-  { name: "Toyota Yaris Cross", type: "SUV", fuel: "Hybrid", price: [2100000, 2600000], seats: 5,
-    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 3, sf: 4, te: 3, rl: 5, hi: 3, ru: 2, ci: 4,
-    blurb: "A small hybrid SUV — city-friendly size, tiny fuel bills." },
-  { name: "Chery Tiggo 8 Pro", type: "SUV", fuel: "Petrol", price: [2200000, 2700000], seats: 7,
+  { name: "Toyota Yaris", type: "Hatchback", fuel: "Hybrid", gear: "auto", price: [2080000, 2550000], seats: 5,
+    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 2, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 5,
+    blurb: "A small hybrid that barely visits the fuel station." },
+  { name: "Chery Tiggo 8 Pro", type: "SUV", fuel: "Petrol", gear: "auto", price: [2200000, 2700000], seats: 7,
     c: 4, s: 3, q: 3, e: 2, sz: 4, cg: 5, sf: 4, te: 4, rl: 3, hi: 4, ru: 2, ci: 2,
     blurb: "Seven seats and a huge screen-filled cabin for sensible money." },
-  { name: "Nissan Qashqai", type: "SUV", fuel: "Petrol", price: [2300000, 2900000], seats: 5,
+  { name: "Toyota Yaris Cross", type: "SUV", fuel: "Hybrid", gear: "auto", price: [2300000, 2850000], seats: 5,
+    c: 3, s: 2, q: 3, e: 5, sz: 2, cg: 3, sf: 4, te: 3, rl: 5, hi: 3, ru: 2, ci: 4,
+    blurb: "A small hybrid SUV — city-friendly size, tiny fuel bills." },
+  { name: "Nissan Qashqai", type: "SUV", fuel: "Petrol", gear: "auto", price: [2300000, 2900000], seats: 5,
     c: 4, s: 2, q: 3, e: 3, sz: 3, cg: 3, sf: 4, te: 4, rl: 4, hi: 4, ru: 2, ci: 3,
     blurb: "The family SUV that started the trend — comfortable and easy." },
-  { name: "Toyota C-HR", type: "SUV", fuel: "Hybrid", price: [2400000, 3000000], seats: 5,
+  { name: "Toyota C-HR", type: "SUV", fuel: "Hybrid", gear: "auto", price: [2400000, 3000000], seats: 5,
     c: 3, s: 3, q: 3, e: 5, sz: 3, cg: 2, sf: 4, te: 4, rl: 5, hi: 3, ru: 1, ci: 4,
     blurb: "A stylish hybrid SUV that’s kind to your fuel budget." },
-  { name: "Honda Civic", type: "Sedan", fuel: "Petrol", price: [2400000, 2900000], seats: 5,
+  { name: "Honda Civic", type: "Sedan", fuel: "Petrol", gear: "auto", price: [2400000, 2900000], seats: 5,
     c: 3, s: 3, q: 3, e: 4, sz: 3, cg: 3, sf: 4, te: 4, rl: 5, hi: 1, ru: 1, ci: 3,
     blurb: "Polished, efficient and quietly good at everything." },
-  { name: "BYD Seal", type: "Sedan", fuel: "Electric", price: [2600000, 3100000], seats: 5,
+  { name: "BYD Seal", type: "Sedan", fuel: "Electric", gear: "auto", price: [2600000, 3100000], seats: 5,
     c: 3, s: 5, q: 4, e: 5, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 3,
     blurb: "A sleek electric sedan with sports-car acceleration." },
-  { name: "Tesla Model Y", type: "SUV", fuel: "Electric", price: [2700000, 3300000], seats: 5,
+  { name: "Tesla Model Y", type: "SUV", fuel: "Electric", gear: "auto", price: [2700000, 3300000], seats: 5,
     c: 3, s: 5, q: 3, e: 5, sz: 3, cg: 4, sf: 4, te: 5, rl: 3, hi: 3, ru: 2, ci: 3,
     blurb: "Rapid, minimalist and packed with tech — with a huge trunk." },
-  { name: "Hyundai Tucson", type: "SUV", fuel: "Petrol", price: [2900000, 3600000], seats: 5,
+  { name: "Toyota Corolla Hybrid", type: "Sedan", fuel: "Hybrid", gear: "auto", price: [2750000, 3100000], seats: 5,
+    c: 3, s: 3, q: 3, e: 5, sz: 2, cg: 3, sf: 4, te: 3, rl: 5, hi: 1, ru: 1, ci: 4,
+    blurb: "The sensible Corolla with hybrid economy — low fuel bills and famously hard to break." },
+  { name: "Hyundai Tucson", type: "SUV", fuel: "Petrol", gear: "auto", price: [2900000, 3600000], seats: 5,
     c: 4, s: 2, q: 3, e: 3, sz: 3, cg: 4, sf: 4, te: 4, rl: 4, hi: 4, ru: 2, ci: 3,
     blurb: "Striking looks, a big cabin and a long warranty." },
-  { name: "Cupra Formentor", type: "SUV", fuel: "Petrol", price: [3200000, 4000000], seats: 5,
+  { name: "Cupra Formentor", type: "SUV", fuel: "Petrol", gear: "auto", price: [3200000, 4000000], seats: 5,
     c: 3, s: 4, q: 3, e: 3, sz: 3, cg: 3, sf: 4, te: 4, rl: 3, hi: 3, ru: 1, ci: 3,
     blurb: "The sporty one — hot-hatch pace with family-SUV space." },
-  { name: "Volkswagen Tiguan", type: "SUV", fuel: "Petrol", price: [3300000, 4100000], seats: 5,
+  { name: "Volkswagen Tiguan", type: "SUV", fuel: "Petrol", gear: "auto", price: [3300000, 4100000], seats: 5,
     c: 4, s: 3, q: 4, e: 3, sz: 3, cg: 4, sf: 4, te: 4, rl: 4, hi: 4, ru: 2, ci: 3,
     blurb: "A solid, refined family SUV that does everything properly." },
-  { name: "Peugeot 5008", type: "SUV", fuel: "Petrol", price: [3400000, 4200000], seats: 7,
+  { name: "Peugeot 5008", type: "SUV", fuel: "Petrol", gear: "auto", price: [3400000, 4200000], seats: 7,
     c: 4, s: 2, q: 3, e: 3, sz: 4, cg: 5, sf: 4, te: 4, rl: 3, hi: 4, ru: 1, ci: 2,
     blurb: "A stylish seven-seater with a genuinely useful third row." },
-  { name: "Toyota RAV4", type: "SUV", fuel: "Hybrid", price: [3600000, 4300000], seats: 5,
+  { name: "Toyota RAV4", type: "SUV", fuel: "Hybrid", gear: "auto", price: [3600000, 4300000], seats: 5,
     c: 4, s: 3, q: 3, e: 4, sz: 4, cg: 4, sf: 4, te: 4, rl: 5, hi: 4, ru: 3, ci: 2,
     blurb: "The world’s favourite family SUV — practical, efficient, dependable." },
-  { name: "Skoda Kodiaq", type: "SUV", fuel: "Petrol", price: [3600000, 4400000], seats: 7,
+  { name: "Skoda Kodiaq", type: "SUV", fuel: "Petrol", gear: "auto", price: [3600000, 4400000], seats: 7,
     c: 4, s: 3, q: 4, e: 3, sz: 4, cg: 5, sf: 4, te: 4, rl: 4, hi: 4, ru: 3, ci: 2,
     blurb: "A sensible, spacious seven-seater full of clever touches." },
-  { name: "Skoda Superb", type: "Sedan", fuel: "Petrol", price: [3800000, 4600000], seats: 5,
+  { name: "Skoda Superb", type: "Sedan", fuel: "Petrol", gear: "auto", price: [3800000, 4600000], seats: 5,
     c: 5, s: 3, q: 4, e: 3, sz: 4, cg: 5, sf: 4, te: 4, rl: 4, hi: 1, ru: 1, ci: 2,
     blurb: "Limousine space and comfort without the limousine badge." },
-  { name: "BMW 3 Series", type: "Sedan", fuel: "Petrol", price: [4500000, 5600000], seats: 5,
+  { name: "Hyundai Santa Fe", type: "SUV", fuel: "Hybrid", gear: "auto", price: [4500000, 5600000], seats: 7,
+    c: 4, s: 3, q: 4, e: 4, sz: 5, cg: 5, sf: 5, te: 4, rl: 4, hi: 5, ru: 3, ci: 1,
+    blurb: "A boxy, roomy seven-seat hybrid SUV — a big family’s best friend." },
+  { name: "BMW 3 Series", type: "Sedan", fuel: "Petrol", gear: "auto", price: [4500000, 5600000], seats: 5,
     c: 4, s: 4, q: 4, e: 3, sz: 3, cg: 3, sf: 4, te: 4, rl: 3, hi: 1, ru: 1, ci: 3,
     blurb: "The benchmark sports sedan — sharp to drive, polished everywhere else." },
-  { name: "Mercedes-Benz C-Class", type: "Sedan", fuel: "Petrol", price: [5000000, 6200000], seats: 5,
+  { name: "Mercedes-Benz C-Class", type: "Sedan", fuel: "Petrol", gear: "auto", price: [5000000, 6200000], seats: 5,
     c: 5, s: 3, q: 5, e: 3, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 3,
     blurb: "A small limousine — hushed, plush and beautifully finished." },
-  { name: "Volvo XC60", type: "SUV", fuel: "Petrol", price: [5800000, 7000000], seats: 5,
+  { name: "Kia Sorento", type: "SUV", fuel: "Hybrid", gear: "auto", price: [5000000, 6200000], seats: 7,
+    c: 4, s: 3, q: 4, e: 4, sz: 5, cg: 5, sf: 4, te: 4, rl: 4, hi: 4, ru: 3, ci: 1,
+    blurb: "A smooth, well-equipped seven-seat hybrid with a long warranty." },
+  { name: "Volvo XC60", type: "SUV", fuel: "Petrol", gear: "auto", price: [5800000, 7000000], seats: 5,
     c: 4, s: 3, q: 4, e: 3, sz: 3, cg: 4, sf: 5, te: 4, rl: 3, hi: 4, ru: 3, ci: 2,
     blurb: "Scandinavian calm with class-leading safety." },
-  { name: "Ford Mustang", type: "Sports car", fuel: "Petrol", price: [7500000, 9000000], seats: 4,
-    c: 2, s: 5, q: 2, e: 1, sz: 3, cg: 2, sf: 3, te: 3, rl: 3, hi: 1, ru: 1, ci: 2,
-    blurb: "Loud, fast and unmistakable — the definitive muscle car." },
-  { name: "Mercedes-Benz E-Class", type: "Sedan", fuel: "Petrol", price: [7500000, 9500000], seats: 5,
-    c: 5, s: 4, q: 5, e: 3, sz: 4, cg: 3, sf: 5, te: 5, rl: 3, hi: 1, ru: 1, ci: 2,
-    blurb: "Executive-class comfort with cutting-edge tech." },
-  { name: "BMW X3", type: "SUV", fuel: "Petrol", price: [7000000, 8500000], seats: 5,
+  { name: "BMW X3", type: "SUV", fuel: "Petrol", gear: "auto", price: [7000000, 8500000], seats: 5,
     c: 4, s: 3, q: 4, e: 3, sz: 3, cg: 4, sf: 4, te: 4, rl: 3, hi: 4, ru: 2, ci: 2,
     blurb: "The 3 Series recipe in a practical, family-friendly SUV body." },
-  { name: "Audi A6", type: "Sedan", fuel: "Petrol", price: [8000000, 10000000], seats: 5,
+  { name: "Ford Mustang", type: "Sports car", fuel: "Petrol", gear: "auto", price: [7500000, 9000000], seats: 4,
+    c: 2, s: 5, q: 2, e: 1, sz: 3, cg: 2, sf: 3, te: 3, rl: 3, hi: 1, ru: 1, ci: 2,
+    blurb: "Loud, fast and unmistakable — the definitive muscle car." },
+  { name: "Mercedes-Benz E-Class", type: "Sedan", fuel: "Petrol", gear: "auto", price: [7500000, 9500000], seats: 5,
+    c: 5, s: 4, q: 5, e: 3, sz: 4, cg: 3, sf: 5, te: 5, rl: 3, hi: 1, ru: 1, ci: 2,
+    blurb: "Executive-class comfort with cutting-edge tech." },
+  { name: "BMW 5 Series", type: "Sedan", fuel: "Petrol", gear: "auto", price: [8000000, 12000000], seats: 5,
+    c: 5, s: 4, q: 5, e: 3, sz: 4, cg: 3, sf: 5, te: 5, rl: 3, hi: 1, ru: 1, ci: 2,
+    blurb: "A long-legged executive sedan that’s plush on the motorway and sharp on a back road." },
+  { name: "Audi A6", type: "Sedan", fuel: "Petrol", gear: "auto", price: [8000000, 10000000], seats: 5,
     c: 5, s: 3, q: 5, e: 3, sz: 4, cg: 3, sf: 4, te: 5, rl: 3, hi: 1, ru: 1, ci: 2,
     blurb: "Quietly elegant executive sedan with a beautifully built cabin." },
-  { name: "BMW X5", type: "SUV", fuel: "Petrol", price: [9000000, 11500000], seats: 5,
+  { name: "Porsche Macan Electric", type: "SUV", fuel: "Electric", gear: "auto", price: [8800000, 12300000], seats: 5,
+    c: 4, s: 5, q: 5, e: 5, sz: 3, cg: 3, sf: 4, te: 5, rl: 3, hi: 3, ru: 2, ci: 2,
+    blurb: "Porsche’s all-electric SUV — thrilling pace and sharp handling with no fuel bills." },
+  { name: "BMW X5", type: "SUV", fuel: "Petrol", gear: "auto", price: [9000000, 11500000], seats: 5,
     c: 5, s: 4, q: 5, e: 2, sz: 4, cg: 4, sf: 4, te: 5, rl: 3, hi: 4, ru: 3, ci: 2,
     blurb: "A big luxury SUV that’s genuinely good to drive." },
-  { name: "Land Rover Defender", type: "SUV", fuel: "Petrol", price: [12000000, 15000000], seats: 5,
+  { name: "Volvo XC90", type: "SUV", fuel: "Petrol", gear: "auto", price: [9500000, 13000000], seats: 7,
+    c: 5, s: 3, q: 5, e: 2, sz: 5, cg: 5, sf: 5, te: 4, rl: 3, hi: 5, ru: 3, ci: 1,
+    blurb: "A calm, beautifully made seven-seat SUV with Volvo’s famous focus on safety." },
+  { name: "Range Rover Velar", type: "SUV", fuel: "Petrol", gear: "auto", price: [10000000, 13500000], seats: 5,
+    c: 5, s: 3, q: 5, e: 2, sz: 4, cg: 4, sf: 4, te: 5, rl: 2, hi: 4, ru: 4, ci: 2,
+    blurb: "Sleek, minimalist luxury that still copes when the road turns rough." },
+  { name: "Audi Q7", type: "SUV", fuel: "Petrol", gear: "auto", price: [11500000, 15000000], seats: 7,
+    c: 5, s: 4, q: 5, e: 2, sz: 5, cg: 5, sf: 5, te: 5, rl: 3, hi: 4, ru: 3, ci: 1,
+    blurb: "A refined seven-seat luxury SUV that feels smaller than it is to drive." },
+  { name: "Land Rover Defender", type: "SUV", fuel: "Petrol", gear: "auto", price: [12000000, 15000000], seats: 5,
     c: 4, s: 3, q: 4, e: 2, sz: 5, cg: 5, sf: 4, te: 4, rl: 2, hi: 5, ru: 5, ci: 1,
     blurb: "Goes absolutely anywhere — and looks the part doing it." },
-  { name: "Mercedes-Benz GLE", type: "SUV", fuel: "Petrol", price: [13000000, 16000000], seats: 5,
+  { name: "Mercedes-Benz GLE", type: "SUV", fuel: "Petrol", gear: "auto", price: [13000000, 16000000], seats: 5,
     c: 5, s: 4, q: 5, e: 2, sz: 5, cg: 4, sf: 5, te: 5, rl: 3, hi: 4, ru: 3, ci: 1,
     blurb: "A large luxury SUV that cossets everyone aboard." },
-  { name: "Porsche Macan", type: "SUV", fuel: "Petrol", price: [13000000, 16000000], seats: 5,
-    c: 3, s: 5, q: 4, e: 2, sz: 3, cg: 3, sf: 4, te: 4, rl: 4, hi: 3, ru: 2, ci: 2,
-    blurb: "The sports car of SUVs — thrilling yet usable every day." },
-  { name: "Mercedes-Benz S-Class", type: "Sedan", fuel: "Petrol", price: [22000000, 28000000], seats: 5,
+  { name: "Porsche Cayenne", type: "SUV", fuel: "Petrol", gear: "auto", price: [15500000, 24000000], seats: 5,
+    c: 4, s: 5, q: 4, e: 2, sz: 4, cg: 4, sf: 4, te: 5, rl: 3, hi: 4, ru: 3, ci: 1,
+    blurb: "A big luxury SUV that drives like a sports car." },
+  { name: "Range Rover Sport", type: "SUV", fuel: "Petrol", gear: "auto", price: [16500000, 24000000], seats: 5,
+    c: 5, s: 4, q: 5, e: 2, sz: 5, cg: 4, sf: 4, te: 5, rl: 2, hi: 5, ru: 5, ci: 1,
+    blurb: "Lavish, commanding and unstoppable off the road." },
+  { name: "BMW X7", type: "SUV", fuel: "Petrol", gear: "auto", price: [17500000, 24000000], seats: 7,
+    c: 5, s: 4, q: 5, e: 1, sz: 5, cg: 5, sf: 5, te: 5, rl: 3, hi: 5, ru: 3, ci: 1,
+    blurb: "BMW’s flagship seven-seater — a first-class lounge for the whole family." },
+  { name: "Mercedes-Benz GLS", type: "SUV", fuel: "Petrol", gear: "auto", price: [19000000, 26000000], seats: 7,
+    c: 5, s: 4, q: 5, e: 1, sz: 5, cg: 5, sf: 5, te: 5, rl: 3, hi: 5, ru: 3, ci: 1,
+    blurb: "The S-Class of SUVs — seven proper seats in total comfort." },
+  { name: "Mercedes-Benz S-Class", type: "Sedan", fuel: "Petrol", gear: "auto", price: [22000000, 28000000], seats: 5,
     c: 5, s: 4, q: 5, e: 2, sz: 5, cg: 3, sf: 5, te: 5, rl: 3, hi: 1, ru: 1, ci: 1,
     blurb: "The benchmark for luxury — a first-class lounge on wheels." },
-  { name: "Porsche 911", type: "Sports car", fuel: "Petrol", price: [25000000, 32000000], seats: 4,
+  { name: "Porsche 911", type: "Sports car", fuel: "Petrol", gear: "auto", price: [25000000, 32000000], seats: 4,
     c: 3, s: 5, q: 3, e: 2, sz: 2, cg: 1, sf: 4, te: 4, rl: 4, hi: 1, ru: 1, ci: 2,
     blurb: "The definitive sports car — usable every single day." }
 ];
@@ -675,28 +749,39 @@ var CARS = [
 function buildWeights(a) {
   var W = {};
   W.comfort = { comfort: 3, balanced: 2, sporty: 1 }[a.character] + (a.use === "highway" ? 0.5 : 0);
-  W.speed   = { comfort: 0.5, balanced: 1.5, sporty: 3 }[a.character] + [0, 0.75, 1.5][a.speed];
+  W.speed   = { comfort: 0.25, balanced: 0.75, sporty: 1.5 }[a.character] + [0, 1.25, 2.5][a.speed];
   W.quiet   = [0.5, 1.5, 3][a.quiet] + (a.use === "highway" ? 0.5 : 0);
   W.econ    = [0.5, 1.5, 3][a.fuelcost];
   W.cargo   = [0.25, 1, 2.5][a.cargo];
   W.safety  = [0.5, 1.5, 3][a.safety];
-  W.tech    = [0.25, 1, 2.5][a.tech];
+  W.tech    = [0, 1, 2.5][a.tech];
+  W.simple  = a.tech === 0 ? 3 : 0;
   W.rel     = [0.75, 1.5, 3][a.rel];
   W.small   = { tight: 2, average: 0.75, easy: 0 }[a.parking];
   W.high    = a.seatpos === "high" ? 2 : 0;
   W.low     = a.seatpos === "low" ? 1.25 : 0;
   W.city    = { city: 1.5, mixed: 0.5, highway: 0, rough: 0 }[a.use];
   W.rugged  = a.use === "rough" ? 3.25 : 0;
+  W.fuel    = { hybrid: 1.25, ev: 2.5 }[a.fueltype] || 0;
   return W;
+}
+
+/* The price range that matters for this buyer: someone who needs an
+   automatic starts from the cheapest automatic version. */
+function priceFor(car, a) {
+  var lo = (a.gearbox === "auto" && car.autoFrom) ? car.autoFrom : car.price[0];
+  return [lo, car.price[1]];
 }
 
 function scoreCar(car, a, relax) {
   relax = relax || {};
   var bMin = a.budget[0], bMax = a.budget[1];
+  var p = priceFor(car, a);
   var stretch = relax.budget ? 1.35 : 1.08;
-  if (car.price[0] > bMax * stretch) return null;
+  if (p[0] > bMax * stretch) return null;
+  if (!relax.budget && p[1] < bMin * 0.7) return null;
   if (!relax.seats && car.seats < a.people) return null;
-  if (a.fueltype === "gas" && car.fuel === "Electric") return null;
+  if (a.fueltype === "gas" && car.fuel !== "Petrol") return null;
 
   var W = buildWeights(a);
   var score = 0, max = 0;
@@ -712,6 +797,7 @@ function scoreCar(car, a, relax) {
   add(W.cargo,   n(car.cg));
   add(W.safety,  n(car.sf));
   add(W.tech,    n(car.te));
+  add(W.simple,  n(6 - car.te));
   add(W.rel,     n(car.rl));
   add(W.small,   n(6 - car.sz));
   add(W.high,    n(car.hi));
@@ -719,39 +805,58 @@ function scoreCar(car, a, relax) {
   add(W.city,    n(car.ci));
   add(W.rugged,  n(car.ru));
 
-  var mid = (car.price[0] + car.price[1]) / 2;
+  var mid = (p[0] + p[1]) / 2;
   var fit = 1;
-  if (mid < bMin) fit = Math.max(0.4, 1 - (bMin - mid) / bMin);
+  if (mid < bMin) fit = Math.max(0, 1 - (bMin - mid) / (bMin * 0.3));
   if (mid > bMax) fit = Math.max(0, 1 - (mid - bMax) / (bMax * 0.2));
-  add(2.5, fit);
+  add(5, fit);
 
-  if (a.fueltype === "hybrid") add(1.25, car.fuel === "Hybrid" ? 1 : (car.fuel === "Electric" ? 0.7 : 0.45));
-  if (a.fueltype === "ev")     add(2.5,  car.fuel === "Electric" ? 1 : (car.fuel === "Hybrid" ? 0.45 : 0.15));
-  if (a.fueltype === "gas")    add(0.5,  1);
+  if (a.fueltype === "hybrid") add(W.fuel, car.fuel === "Hybrid" ? 1 : (car.fuel === "Electric" ? 0.7 : 0.45));
+  if (a.fueltype === "ev")     add(W.fuel, car.fuel === "Electric" ? 1 : (car.fuel === "Hybrid" ? 0.45 : 0.15));
   if (relax.seats) add(2, car.seats >= a.people ? 1 : 0.2);
 
+  /* Answers that should rule a car down, not just nudge it. */
+  var pen = 1;
+  var notes = [];
+  if (a.use === "rough" && car.ru <= 2) { pen *= 0.8; notes.push("Not built for rough roads"); }
+  if (a.parking === "tight" && car.sz >= 4) { pen *= 0.85; notes.push("Large — harder to park"); }
+  if (a.fueltype === "hybrid" && car.fuel !== "Hybrid") pen *= 0.9;
+  if (p[0] > bMax) {
+    notes.push(p[0] > bMax * 1.08 ? "Starts above your budget" : "Starts slightly above your budget");
+  }
+  if (car.seats < a.people) notes.push("Only " + car.seats + " seats");
+
+  var raw = (score / max) * pen;
   return {
     car: car,
-    pct: Math.min(98, Math.round((score / max) * 100)),
-    reasons: buildReasons(car, W, a)
+    raw: raw,
+    pct: Math.min(98, Math.round(raw * 100)),
+    reasons: buildReasons(car, W, a, fit),
+    caveats: notes
   };
 }
 
-function buildReasons(car, W, a) {
+function buildReasons(car, W, a, fit) {
+  var fuelMatch = (a.fueltype === "ev" && car.fuel === "Electric") ||
+                  (a.fueltype === "hybrid" && car.fuel === "Hybrid");
+  var cityUse = a.use === "city" || a.use === "mixed";
   var cands = [
-    [W.comfort, car.c >= 4, "Comfortable, relaxed ride"],
-    [W.speed, car.s >= 4, "Quick and genuinely fun to drive"],
-    [W.quiet, car.q >= 4, car.q >= 5 ? "One of the quietest cabins you can buy" : "Quiet cabin at speed"],
-    [W.econ, car.e >= 4, car.e >= 5 ? "Exceptionally low running costs" : "Low fuel bills"],
-    [W.cargo, car.cg >= 4, "Big trunk for luggage and gear"],
-    [W.safety, car.sf >= 4, car.sf >= 5 ? "Class-leading safety" : "Excellent safety ratings"],
-    [W.tech, car.te >= 4, "Modern tech: big screens, easy phone connection"],
-    [W.rel, car.rl >= 5, "Famously dependable, low maintenance"],
-    [W.small, car.sz <= 2, "Compact and easy to park"],
+    [W.fuel, fuelMatch, car.fuel === "Electric" ? "Electric, as you wanted" : "Hybrid, as you wanted"],
+    [W.comfort, a.character !== "sporty" && car.c >= 4, "Comfortable, relaxed ride"],
+    [W.speed, (a.speed >= 1 || a.character === "sporty") && car.s >= 4, "Quick and genuinely fun to drive"],
+    [W.quiet, a.quiet >= 1 && car.q >= 4, car.q >= 5 ? "One of the quietest cabins you can buy" : "Quiet cabin at speed"],
+    [W.econ, a.fuelcost >= 1 && car.e >= 4, car.e >= 5 ? "Exceptionally low running costs" : "Low fuel bills"],
+    [W.cargo, a.cargo >= 1 && car.cg >= 4, "Big trunk for luggage and gear"],
+    [W.safety, a.safety >= 1 && car.sf >= 4, car.sf >= 5 ? "Class-leading safety" : "Excellent safety ratings"],
+    [W.tech, a.tech >= 1 && car.te >= 4, "Modern tech: big screens, easy phone connection"],
+    [W.simple, car.te <= 3, "Simple, easy-to-use controls"],
+    [W.rel, a.rel >= 1 && car.rl >= 5, "Famously dependable, low maintenance"],
+    [W.small, a.parking === "tight" && car.sz <= 2, "Compact and easy to park"],
     [W.high, car.hi >= 4, "High, commanding driving position"],
     [W.low, car.hi <= 2, "Low, car-like driving feel"],
-    [W.city, car.ci >= 4, "Effortless in town traffic"],
-    [W.rugged, car.ru >= 4, "Copes with rough roads and bad weather"]
+    [W.city, cityUse && car.ci >= 4, "Effortless in town traffic"],
+    [W.rugged, car.ru >= 4, "Copes with rough roads and bad weather"],
+    [0.8, fit >= 0.95, "Priced right for your budget"]
   ];
   var out = cands
     .filter(function (x) { return x[1] && x[0] >= 0.75; })
@@ -773,8 +878,38 @@ function getResults(a) {
     pool = CARS.map(function (c) { return scoreCar(c, a, { budget: true, seats: true }); }).filter(Boolean);
     relaxed = true;
   }
-  pool.sort(function (x, y) { return y.pct - x.pct; });
-  return { list: pool.slice(0, 6), relaxed: relaxed };
+  pool.sort(function (x, y) { return y.raw - x.raw; });
+  var list = pool.slice(0, 6);
+
+  var notes = [];
+  if (relaxed) {
+    notes.push("No car in our guide hits every one of your requirements exactly, " +
+      "so some picks below stretch your budget or seating needs. The closest fits are first.");
+  }
+  if (list.length) {
+    var top = list[0];
+    var wish = { ev: "Electric", hybrid: "Hybrid" }[a.fueltype];
+    if (wish) {
+      var word = wish === "Electric" ? "electric" : "hybrid";
+      if (!list.some(function (r) { return r.car.fuel === wish; })) {
+        notes.push("No " + word + " car in our guide fits this budget and your other answers, " +
+          "so these are the closest alternatives.");
+      } else if (top.car.fuel !== wish) {
+        notes.push("Your best match isn’t " + word + ", because it fits your other answers better — " +
+          "the " + word + " options are listed below it.");
+      }
+    }
+    var topMid = (priceFor(top.car, a)[0] + top.car.price[1]) / 2;
+    if (!relaxed && topMid < a.budget[0] * 0.75) {
+      notes.push("Your best match costs well under your budget: few cars in our guide at your price " +
+        "suit your other answers as well.");
+    }
+    if (a.fueltype === "ev" && top.car.fuel === "Electric") {
+      notes.push("Electric cars are cheapest to run if you can charge where you park overnight. " +
+        "With public chargers only, a hybrid may suit you better.");
+    }
+  }
+  return { list: list, relaxed: relaxed, notes: notes };
 }
 
 /* ------------------------------------------------------------------ */
@@ -786,6 +921,21 @@ var stepCount = document.getElementById("stepCount");
 var progressFill = document.getElementById("progressFill");
 var answers = {};
 var idx = 0;
+var advancing = false;      // an answer was just picked and the next question is on its way
+var pendingAdvance = null;  // the timer that shows the next question
+
+function cancelAdvance() {
+  if (pendingAdvance) clearTimeout(pendingAdvance);
+  pendingAdvance = null;
+  advancing = false;
+}
+
+function firstUnanswered() {
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    if (answers[QUESTIONS[i].id] === undefined) return i;
+  }
+  return -1;
+}
 
 function money(v) { return v.toLocaleString("tr-TR") + " TL"; }
 
@@ -800,6 +950,7 @@ function setProgress(step) {
 }
 
 function showWelcome() {
+  cancelAdvance();
   setProgress(null);
   app.innerHTML =
     '<section class="fade-in">' +
@@ -823,8 +974,12 @@ function showWelcome() {
 }
 
 function showQuestion() {
+  cancelAdvance();
   if (idx >= QUESTIONS.length) { showResults(); return; }
   var q = QUESTIONS[idx];
+  var answered = answers[q.id] !== undefined;
+  var isLast = idx === QUESTIONS.length - 1;
+  var allDone = firstUnanswered() === -1;
   setProgress(idx);
 
   var html = '<section class="fade-in">';
@@ -833,30 +988,64 @@ function showQuestion() {
   html += '<div class="opts" role="group" aria-labelledby="qTitle">';
   q.options.forEach(function (opt, i) {
     var chosen = answers[q.id] === i;
-    html += '<button class="opt' + (chosen ? " selected" : "") + '" data-i="' + i + '">' +
+    html += '<button class="opt' + (chosen ? " selected" : "") + '" data-i="' + i + '"' +
+      (chosen ? ' aria-pressed="true"' : ' aria-pressed="false"') + ">" +
       "<span><span class=\"opt-label\">" + opt.label + "</span>" +
       (opt.sub ? '<span class="opt-sub">' + opt.sub + "</span>" : "") + "</span>" +
       '<span class="tick" aria-hidden="true">✓</span>' +
       "</button>";
   });
   html += "</div>";
+  html += '<div class="q-nav">';
   html += '<button class="linklike" id="backBtn">← ' + (idx === 0 ? "Back to start" : "Previous question") + "</button>";
+  html += '<span class="q-nav-right">';
+  if (allDone && !isLast) html += '<button class="linklike" id="resultsBtn">See my results</button>';
+  if (answered) {
+    html += '<button class="btn btn-ghost btn-small" id="nextBtn">' +
+      (isLast ? "See my results" : "Next — keep this answer") + "</button>";
+  }
+  html += "</span></div>";
   html += "</section>";
   app.innerHTML = html;
 
   document.getElementById("qTitle").focus({ preventScroll: false });
   window.scrollTo(0, 0);
 
+  var myIdx = idx;
   Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (btn) {
     btn.addEventListener("click", function () {
+      if (advancing) return;           // ignore double-clicks and taps while moving on
+      advancing = true;
       answers[q.id] = parseInt(btn.getAttribute("data-i"), 10);
-      Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) { b.classList.remove("selected"); });
+      Array.prototype.forEach.call(app.querySelectorAll(".opt"), function (b) {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+      });
       btn.classList.add("selected");
-      setTimeout(function () { idx += 1; showQuestion(); }, 180);
+      btn.setAttribute("aria-pressed", "true");
+      pendingAdvance = setTimeout(function () {
+        pendingAdvance = null;
+        advancing = false;
+        if (idx !== myIdx) return;     // the user already went somewhere else
+        idx = myIdx + 1;
+        showQuestion();
+      }, 180);
     });
   });
   document.getElementById("backBtn").addEventListener("click", function () {
-    if (idx === 0) { showWelcome(); } else { idx -= 1; showQuestion(); }
+    cancelAdvance();
+    if (myIdx === 0) { showWelcome(); } else { idx = myIdx - 1; showQuestion(); }
+  });
+  var nextBtn = document.getElementById("nextBtn");
+  if (nextBtn) nextBtn.addEventListener("click", function () {
+    cancelAdvance();
+    idx = myIdx + 1;
+    showQuestion();
+  });
+  var resultsBtn = document.getElementById("resultsBtn");
+  if (resultsBtn) resultsBtn.addEventListener("click", function () {
+    cancelAdvance();
+    showResults();
   });
 }
 
@@ -866,43 +1055,61 @@ function resolvedAnswers() {
   return a;
 }
 
-function chipRow(car) {
+function chipRow(car, a) {
+  var p = priceFor(car, a);
+  var priceText = (a.gearbox === "auto" && car.autoFrom)
+    ? "Automatic: " + money(p[0]) + " – " + money(p[1])
+    : money(car.price[0]) + " – " + money(car.price[1]);
   return '<div class="chips">' +
     '<span class="chip">' + car.type + "</span>" +
     '<span class="chip">' + car.fuel + "</span>" +
+    '<span class="chip">' + (car.gear === "auto" ? "Automatic" : "Manual or automatic") + "</span>" +
     '<span class="chip">' + car.seats + " seats</span>" +
-    '<span class="chip">' + money(car.price[0]) + " – " + money(car.price[1]) + "</span>" +
+    '<span class="chip">' + priceText + "</span>" +
     "</div>";
 }
 
-function whyList(reasons) {
-  return '<ul class="why">' + reasons.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>";
+function whyList(reasons, cls) {
+  return '<ul class="why' + (cls ? " " + cls : "") + '">' +
+    reasons.map(function (r) { return "<li>" + r + "</li>"; }).join("") + "</ul>";
+}
+
+function caveatBlock(r) {
+  if (!r.caveats.length) return "";
+  return '<p class="why-h caveat-h">Keep in mind</p>' + whyList(r.caveats, "caveats");
 }
 
 function showResults() {
+  cancelAdvance();
+  var missing = firstUnanswered();
+  if (missing >= 0) { idx = missing; showQuestion(); return; }
+
   setProgress(null);
   stepCount.textContent = "Your results";
   progressFill.style.width = "100%";
 
-  var res = getResults(resolvedAnswers());
+  var a = resolvedAnswers();
+  var res = getResults(a);
   var html = '<section class="fade-in">';
 
-  if (res.relaxed) {
-    html += '<div class="results-note">No car in our guide hits every one of your requirements exactly, ' +
-      "so some picks below stretch your budget or seating needs. The closest fits are first.</div>";
+  if (res.notes.length) {
+    html += '<div class="results-note" id="resultsFocus" tabindex="-1" role="note">' +
+      res.notes.map(function (t) { return "<p>" + t + "</p>"; }).join("") + "</div>";
   }
 
   if (res.list.length) {
     var top = res.list[0];
-    html += '<p class="results-kicker">Your best match</p>';
+    html += '<h2 class="results-kicker"' + (res.notes.length ? "" : ' id="resultsFocus" tabindex="-1"') +
+      ">Your best match</h2>";
     html += '<div class="top-card">' +
       '<div class="match-line"><span class="badge">' + top.car.type + " · " + top.car.fuel + '</span>' +
       '<span class="pct">' + top.pct + "% match</span></div>" +
       '<div class="car-name">' + top.car.name + "</div>" +
       '<div class="meter"><div class="meter-fill" style="width:' + top.pct + '%"></div></div>' +
-      chipRow(top.car) +
+      chipRow(top.car, a) +
       '<p class="blurb">' + top.car.blurb + "</p>" +
       '<p class="why-h">Why it fits you</p>' + whyList(top.reasons) +
+      caveatBlock(top) +
       "</div>";
 
     var rest = res.list.slice(1);
@@ -913,12 +1120,16 @@ function showResults() {
           '<div class="match-line"><span class="badge">' + r.car.type + " · " + r.car.fuel + '</span>' +
           '<span class="pct">' + r.pct + "%</span></div>" +
           '<div class="car-name">' + r.car.name + "</div>" +
-          chipRow(r.car) +
+          chipRow(r.car, a) +
           whyList(r.reasons) +
+          caveatBlock(r) +
           "</div>";
       });
       html += "</div>";
     }
+  } else {
+    html += '<h2 class="results-kicker" id="resultsFocus" tabindex="-1">No matches</h2>' +
+      '<p class="blurb">No car in our guide fits these answers. Try changing your budget or fuel choice.</p>';
   }
 
   html += '<div class="btn-row">' +
@@ -928,15 +1139,21 @@ function showResults() {
 
   app.innerHTML = html;
   window.scrollTo(0, 0);
+  var focusEl = document.getElementById("resultsFocus");
+  if (focusEl) focusEl.focus({ preventScroll: true });
   document.getElementById("restartBtn").addEventListener("click", function () {
+    cancelAdvance();
     answers = {}; idx = 0; showWelcome();
   });
   document.getElementById("editBtn").addEventListener("click", function () {
+    cancelAdvance();
     idx = 0; showQuestion();
   });
 }
 
 document.getElementById("home").addEventListener("click", function () {
+  if (Object.keys(answers).length && !window.confirm("Start over? Your answers will be cleared.")) return;
+  cancelAdvance();
   answers = {}; idx = 0; showWelcome();
 });
 
