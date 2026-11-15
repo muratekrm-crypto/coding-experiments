@@ -21,7 +21,9 @@ Hız bu maçın asıl sorunu olduğu için bu fark önemli.
 
 1. Claude masaüstü uygulaması → Settings → This computer → **Computer use: açık**.
    macOS izin isterse Claude'a **Ekran Kaydı** ve **Erişilebilirlik** izni ver.
-2. Bu depoyu Mac'e klonla ve dalı aç: `claude/cool-davinci-q9fzwl`.
+2. Dosyaları Mac'e indir (Terminal gerekmez): tarayıcıda
+   https://github.com/muratekrm-crypto/coding-experiments/tree/claude/cool-davinci-q9fzwl →
+   yeşil **Code** → **Download ZIP** → ZIP'i aç → çıkan klasörü Belgeler'e taşı.
 3. Claude uygulamasında o klasörde **yerel** (Local) bir Claude Code oturumu başlat ve şunu yaz:
    "eu4-mac/DURUM.md'yi oku ve kaldığın yerden devam et."
 4. Ben EU4 ve onu başlatan uygulama (Steam ve/veya Paradox Launcher) için erişim isteyeceğim; onayla.
@@ -65,6 +67,7 @@ Sonuçlar → DURUM.md "Ölçümler" bölümüne.
 - Kullanıcının verdiği değer: hız 4'te ≈ 1 oyun yılı/dk, yani ≈ 0,16 sn/gün ve ≈ 5 sn/ay.
 - Ekran görüntüsü + karar + tık döngüsü tipik olarak 5–15 sn sürer, yani her döngü ≈ 1–3 oyun ayı.
   Muharebe mikro yönetimi imkânsız; makro oyun (bina, diplomasi, ordu hedefi, kuşatma) mümkün.
-- Duraklatma payı: 5 dakikada ≈ 2,5 kısa (≈ 27 sn) + 1 uzun (≈ 50 sn) ≈ 77 sn kullanılabilir.
+- Duraklatma payı (bütçelerle): 5 dakikada ≈ 5 mini (≈ 35 sn) + 2,5 kısa (≈ 27 sn) + 1 uzun (≈ 50 sn)
+  ≈ 110 sn kullanılabilir; yani her 5 dakikalık akışa ≈ 1,8 dakikalık durgun çalışma süresi.
   Bu sürenin işe yaraması için listenin oyun akarken önceden hazırlanmış olması gerekir.
 - Kesin sayılar ölçümden sonra.
