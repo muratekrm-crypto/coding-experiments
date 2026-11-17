@@ -1,0 +1,27 @@
+{
+  "name": "@avm/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "User app (web): mall discovery and indoor maps. Phase 0 prototype runs on the fictional Demo AVM only.",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "npx serve out -l 3000",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@avm/core": "*",
+    "maplibre-gl": "^4.7.1",
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.7.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "typescript": "^5.6.0"
+  }
+}

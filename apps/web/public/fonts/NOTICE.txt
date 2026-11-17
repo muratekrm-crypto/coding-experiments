@@ -1,0 +1,12 @@
+Map label fonts
+
+"Noto Sans Regular" and "Noto Sans Medium" glyph ranges (0-255, 256-511, 8192-8447),
+in the signed-distance-field PBF format that MapLibre GL JS reads.
+
+Font:    Noto Sans, copyright Google LLC, SIL Open Font License 1.1
+         https://openfontlicense.org
+Source:  https://github.com/protomaps/basemaps-assets (fonts/), retrieved 2026-11-17
+
+They are served from this app so that map labels work offline; the ranges
+cover Basic Latin, Latin-1 and Latin Extended-A (all Turkish letters) and
+general punctuation.
