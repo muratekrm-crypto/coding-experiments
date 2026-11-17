@@ -49,12 +49,16 @@ def test_step_free_route_between_floors_uses_a_lift_only(built):
     assert cost_fast <= cost
 
 
-def test_stroller_route_avoids_escalators_and_stairs(built):
+def test_avoid_escalators_route_never_rides_one(built):
     _, net, index, keys = built
     gate1 = door(index, keys, "opening/0/gate-1")
-    food = access(index, keys, "unit/2/WN1")
-    _, kinds = net.shortest(gate1, food, "stroller")
-    assert not {"escalator", "stairs", "steps"} & set(kinds)
+    market = access(index, keys, "unit/-1/HYPER")
+    cost_fast, kinds_fast = net.shortest(gate1, market, "fastest")
+    cost, kinds = net.shortest(gate1, market, "no_escalator")
+    assert "escalator" in kinds_fast
+    assert "escalator" not in kinds
+    assert {"stairs", "elevator"} & set(kinds)
+    assert cost >= cost_fast
 
 
 def test_escalators_are_one_way(built):

@@ -25,7 +25,7 @@ Vertical and same-level connectors come from IMDF relationships:
   ``excluded_connectors`` so the app can show it without routing over it;
 * ramp, steps — edges between the two ends of the unit on the same level.
 
-Edge costs are seconds. The profiles ("fastest", "step_free", "stroller") are
+Edge costs are seconds. The profiles ("fastest", "step_free", "no_escalator") are
 applied on the device by leaving out edge kinds; nothing is baked in here.
 """
 
@@ -59,11 +59,11 @@ RAMP_SPEED_MPS = 0.9
 STEPS_SPEED_MPS = 0.6
 STEPS_PENALTY_S = 4.0
 
-# Edge kinds a profile must leave out. Mirrored in packages/core/src/routing/profiles.ts.
+# Edge kinds a profile must leave out. Mirrored in packages/core/src/routing/astar.ts.
 PROFILE_EXCLUDES = {
     "fastest": set(),
     "step_free": {"stairs", "steps", "escalator", "movingwalkway"},
-    "stroller": {"stairs", "steps", "escalator"},
+    "no_escalator": {"escalator"},
 }
 
 

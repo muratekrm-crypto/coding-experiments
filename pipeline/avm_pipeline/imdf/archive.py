@@ -7,10 +7,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+import shapely
 from pyproj import Transformer
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import transform as shapely_transform
 
 SPEC_PATH = Path(__file__).with_name("spec_1_0_0.json")
 
@@ -41,10 +42,10 @@ class LocalFrame:
         return (round(lon, 8), round(lat, 8))
 
     def project(self, geom: BaseGeometry) -> BaseGeometry:
-        return shapely_transform(lambda x, y, z=None: self._fwd.transform(x, y), geom)
+        return shapely.transform(geom, lambda c: np.column_stack(self._fwd.transform(c[:, 0], c[:, 1])))
 
     def unproject(self, geom: BaseGeometry) -> BaseGeometry:
-        return shapely_transform(lambda x, y, z=None: self._inv.transform(x, y), geom)
+        return shapely.transform(geom, lambda c: np.column_stack(self._inv.transform(c[:, 0], c[:, 1])))
 
 
 @dataclass

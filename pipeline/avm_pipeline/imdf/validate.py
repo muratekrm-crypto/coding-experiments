@@ -55,6 +55,13 @@ DOOR_ON_WALL_TOLERANCE_M = 0.25
 STACKING_MIN_OVERLAP = 0.8  # share of the smaller footprint that must be covered
 ENTRANCE_CATEGORIES = {"pedestrian.principal", "pedestrian.transit"}
 PROVENANCE_FIELDS = ("source", "retrieved", "method", "verifier", "confidence", "last_verified")
+# How a feature got into the dataset. There is deliberately no "drawn by hand"
+# or "estimated" value: geometry without a source cannot be described here.
+PROVENANCE_METHODS = {
+    "official_cad", "official_bim", "official_imdf", "traced_from_official_plan",
+    "openstreetmap", "field_survey", "partner_update", "synthetic_sample",
+}
+PROVENANCE_CONFIDENCE = {"high", "medium", "low", "not_applicable"}
 # Units that need no door: nobody is meant to walk into them.
 NO_DOOR_NEEDED = {"nonpublic", "opentobelow", "vegetation", "structure", "column", "brick", "concrete", "drywall",
                   "glass", "wood", "walkway", "walkway.island", "unenclosedarea", "road"}
@@ -533,6 +540,7 @@ def validate(venue_dir: Path) -> Report:
     # 10 — provenance -----------------------------------------------------
     report.checks_run.append("provenance")
     records = archive.provenance.get("records", {})
+    sample = bool(archive.extension.get("venue", {}).get("sample_data"))
     missing = 0
     for fid, f in archive.by_id().items():
         rec = records.get(fid)
@@ -546,12 +554,28 @@ def validate(venue_dir: Path) -> Report:
                 report.error("provenance", f"{fid}: provenance record lacks '{key}'", fid)
         if not rec.get("source") or not rec.get("method"):
             report.error("provenance", f"{fid}: provenance must name a source and a method", fid)
+            continue
+        method = rec["method"]
+        if method not in PROVENANCE_METHODS:
+            report.error("provenance", f"{fid}: unknown provenance method '{method}'", fid)
+        if rec.get("confidence") not in PROVENANCE_CONFIDENCE:
+            report.error("provenance", f"{fid}: unknown confidence '{rec.get('confidence')}'", fid)
+        # Sample data and real data never mix. A real venue cannot contain a
+        # synthetic feature, and a sample venue cannot claim a real source.
+        if sample and method != "synthetic_sample":
+            report.error("provenance", f"{fid}: a sample venue may only contain synthetic_sample features", fid)
+        if not sample:
+            if method == "synthetic_sample":
+                report.error("provenance", f"{fid}: synthetic feature in a venue that is not flagged as sample data", fid)
+            if not rec.get("retrieved"):
+                report.error("provenance", f"{fid}: provenance must give the date the source was retrieved", fid)
+            if rec.get("last_verified") and not rec.get("verifier"):
+                report.error("provenance", f"{fid}: a verification date needs a verifier", fid)
     if missing > 25:
         report.error("provenance", f"… and {missing - 25} more features without a provenance record")
     for fid in records:
         if fid not in archive.by_id():
             report.warn("provenance", f"provenance record {fid} refers to no feature", fid)
-    sample = bool(archive.extension.get("venue", {}).get("sample_data"))
     unverified = sum(1 for r in records.values() if not r.get("last_verified"))
     if unverified and not sample:
         report.warn("provenance", f"{unverified} feature(s) have never been verified (last_verified is empty)")

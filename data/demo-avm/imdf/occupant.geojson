@@ -387,7 +387,7 @@
    "geometry": null,
    "properties": {
     "name": {
-     "tr": "Kahve Diyarı"
+     "tr": "Kahve Limanı"
     },
     "category": "coffee",
     "anchor_id": "99c40130-c7d3-597e-8efe-b5243320be54",
@@ -1035,7 +1035,7 @@
    "geometry": null,
    "properties": {
     "name": {
-     "tr": "Hediye Sepeti Demo"
+     "tr": "Hediye Köşesi Demo"
     },
     "category": "giftshops",
     "anchor_id": "ff0c340d-5b9e-51b0-9171-5da723230a9d",

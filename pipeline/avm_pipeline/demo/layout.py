@@ -598,7 +598,7 @@ def build() -> Venue:
         ("N1", "Çınaraltı Kitabevi", "books"), ("N2", "Gökkuşağı Oyuncak", "toystore"), ("N3", "Işıltı Kozmetik", "cosmetics"),
         ("N4", "Demo Eczanesi", "pharmacy"), ("N5", "Ada Optik", "opticians"), ("N6", "Tuz & Biber Lokantası", "restaurant"),
         ("S1", "Poyraz Spor", "sportswear"), ("S2", "Şeker Çocuk", "clothing.childrens"), ("S3", "Ünlü Ayakkabı", "shoes"),
-        ("S4", "Kahve Diyarı", "coffee"), ("S5", "İpek Ev Tekstili", "linens"), ("S6", "Yakamoz Kuyumculuk", "jewelry"),
+        ("S4", "Kahve Limanı", "coffee"), ("S5", "İpek Ev Tekstili", "linens"), ("S6", "Yakamoz Kuyumculuk", "jewelry"),
         ("S7", "Büyük Mağaza Demo", "departmentstore"), ("WN1", "Fıstık Çikolata", "chocolate"),
         ("WN2", "Deniz Telefon", "mobilephones"), ("WN3", "Lale Saat", "watches"), ("WS1", "Nar Çay Evi", "tea"),
         ("WS2", "Bulut Bebe", "babyclothesandsupplies"), ("WS3", "Zeytin Dalı Şarküteri", "delicatessen"),
@@ -721,7 +721,7 @@ def build() -> Venue:
     for key, name, cat in (
         ("CINEMA", "Sinema Demo", "cinema"), ("N1", "Kule Kitap Kafe", "cafe"), ("N2", "Demo Spor Salonu", "gym"),
         ("S1", "Ahşap Oyuncak Atölyesi", "toystore"), ("S2", "Müzik Kutusu", "musicalinstruments"),
-        ("S3", "Hediye Sepeti Demo", "giftshops"), ("S4", "Waffle Köşkü", "waffles"),
+        ("S3", "Hediye Köşesi Demo", "giftshops"), ("S4", "Waffle Köşkü", "waffles"),
         ("S5", "Köz Ateşi Izgara", "turkish"), ("S6", "Ege Sofrası Balık", "seafood"),
         ("S7", "Eğlence Dünyası Demo", "arcade"), ("WN1", "Dönerci Hasan Usta", "kebab"),
         ("WN2", "Çıtır Tavuk", "chickenshop"), ("WN3", "Pizza Fırını Demo", "pizza"),

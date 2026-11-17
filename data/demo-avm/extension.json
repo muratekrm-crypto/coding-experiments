@@ -3,8 +3,8 @@
  "venue": {
   "slug": "demo-avm",
   "sample_data": true,
-  "notice_tr": "Örnek veri — Demo AVM gerçek bir alışveriş merkezi değildir.",
-  "notice_en": "Sample data — Demo AVM is not a real shopping mall.",
+  "notice_tr": "Örnek veri — Demo AVM gerçek bir alışveriş merkezi değildir; mağaza adları uydurmadır.",
+  "notice_en": "Sample data — Demo AVM is not a real shopping mall; shop names are invented.",
   "dataset_version": "demo-0.1.0",
   "last_verified": null,
   "rotation_deg": 17.0

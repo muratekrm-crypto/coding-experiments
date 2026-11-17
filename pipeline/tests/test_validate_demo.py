@@ -160,6 +160,62 @@ def test_missing_provenance_is_blocked(venue):
     assert errors(validate(venue), "provenance")
 
 
+def test_provenance_method_must_come_from_the_vocabulary(venue):
+    # There is no way to say "drawn from memory": only sourced methods exist.
+    prov = sidecar(venue, "provenance.json")
+    first = next(iter(prov["records"]))
+    prov["records"][first]["method"] = "approximated"
+    save_sidecar(venue, "provenance.json", prov)
+    found = errors(validate(venue), "provenance")
+    assert any("unknown provenance method" in f.message and f.feature_id == first for f in found)
+
+
+def test_synthetic_features_cannot_hide_in_a_real_venue(venue):
+    # Dropping the sample flag must not turn fictional geometry into a real mall.
+    ext = sidecar(venue, "extension.json")
+    ext["venue"]["sample_data"] = False
+    save_sidecar(venue, "extension.json", ext)
+    found = errors(validate(venue), "provenance")
+    assert any("synthetic feature in a venue that is not flagged as sample data" in f.message for f in found)
+
+
+def test_sample_venue_cannot_claim_a_real_source(venue):
+    prov = sidecar(venue, "provenance.json")
+    first = next(iter(prov["records"]))
+    prov["records"][first]["method"] = "official_cad"
+    save_sidecar(venue, "provenance.json", prov)
+    found = errors(validate(venue), "provenance")
+    assert any("may only contain synthetic_sample" in f.message and f.feature_id == first for f in found)
+
+
+def test_real_venue_needs_a_retrieval_date_and_a_verifier_for_each_verification(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["venue"]["sample_data"] = False
+    save_sidecar(venue, "extension.json", ext)
+    prov = sidecar(venue, "provenance.json")
+    for rec in prov["records"].values():
+        rec.update(method="traced_from_official_plan", confidence="medium", retrieved=None)
+    save_sidecar(venue, "provenance.json", prov)
+    found = errors(validate(venue), "provenance")
+    assert found and all("date the source was retrieved" in f.message for f in found)
+
+    for rec in prov["records"].values():
+        rec["retrieved"] = "2026-11-17"
+    first = next(iter(prov["records"]))
+    prov["records"][first]["last_verified"] = "2026-11-17"
+    save_sidecar(venue, "provenance.json", prov)
+    found = errors(validate(venue), "provenance")
+    assert [f.feature_id for f in found] == [first]
+    assert "needs a verifier" in found[0].message
+
+    prov["records"][first]["verifier"] = "reviewer@example.org"
+    save_sidecar(venue, "provenance.json", prov)
+    report = validate(venue)
+    assert not errors(report, "provenance")
+    # Sourced but never checked by a person: allowed in a draft, and said out loud.
+    assert any("never been verified" in w.message for w in report.warnings)
+
+
 @pytest.mark.parametrize("mutation", ["bad_category", "missing_property", "wrong_geometry", "duplicate_id", "bad_reference"])
 def test_schema_violations_are_blocked(venue, mutation):
     units = load(venue, "unit")
