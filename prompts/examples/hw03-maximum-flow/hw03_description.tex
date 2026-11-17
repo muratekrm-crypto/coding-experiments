@@ -1,0 +1,129 @@
+\documentclass[12pt]{article}
+\usepackage[a4paper, margin=0.8in, footskip=0.2in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\allowdisplaybreaks
+% \gap{x_2} leaves an empty slot exactly as wide as "+ x_2", so that every variable keeps its own
+% column in the written-out model (constraint coefficients are +1/-1, so all slots are equally wide).
+\newcommand{\gap}[1]{\phantom{{}+#1}}
+
+\begin{document}
+
+% ---------- Block 1: header (only the homework number, title and deadline change)
+\vspace*{0.9em}
+\begin{center}
+\textbf{INDR 220:} Introduction to Computing for Operations Research\\
+\textbf{Homework 03:} The Maximum Flow Problem\\
+\textbf{Deadline:} November 30, 2026, 11:59 PM
+\end{center}
+\vspace{0.65em}
+
+% ---------- Blocks 2-5: opening paragraph, decision variables, given information, modeling device
+In this homework, you will implement a Python script that solves the maximum flow problem using CPLEX. Consider a water utility that pumps water from a reservoir to a city through a network of pipelines and pumping stations. This network consists of, say, $N$ nodes (i.e., the reservoir, the pumping stations, and the city) and a set of arcs (i.e., the pipelines). Each pipeline carries water in one direction only, and the amount of water that can be pumped through it per hour is limited by its capacity. A pumping station cannot store water, so all the water that enters a station must leave it. The problem is to find how much water should be pumped through each pipeline so that the total amount of water sent from the reservoir to the city per hour is as large as possible. The decision variables are
+\begin{align*}
+x_{ij} &= \text{the amount of water pumped through arc } (i, j) \text{ per hour},
+\end{align*}
+and the given information includes
+\begin{align*}
+\mathcal{A} &= \text{set of arcs},\\
+N &= \text{number of nodes},\\
+\mathcal{N} &= \text{set of nodes (i.e., } \{1, 2, \dots, N\}\text{)},\\
+s &= \text{source node (i.e., reservoir)},\\
+t &= \text{sink node (i.e., city)},\\
+u_{ij} &= \text{capacity of arc } (i, j).
+\end{align*}
+We should then introduce an artificial arc (i.e., arc $(t, s)$ with unlimited capacity) into the problem definition. This arc returns the water that reaches the city back to the reservoir, so the flow on the artificial arc (i.e., $x_{ts}$) is equal to the total amount of water sent from the reservoir to the city. For each node $i$, we should write a constraint over the arcs in $\mathcal{A} \cup \{(t, s)\}$; the constraint should ensure that the total flow leaving node $i$ is equal to the total flow entering node $i$. These are called flow balance constraints.
+
+% ---------- Block 6: general formulation
+The linear programming formulation of this problem becomes
+\begin{align*}
+\text{maximize} \quad & z = x_{ts}\\
+\text{subject to:} \quad & \sum_{j : (i, j) \in \mathcal{A} \cup \{(t, s)\}} x_{ij} - \sum_{j : (j, i) \in \mathcal{A} \cup \{(t, s)\}} x_{ji} = 0 \qquad i \in \mathcal{N}\\
+& 0 \leq x_{ij} \leq u_{ij} \qquad (i, j) \in \mathcal{A}\\
+& 0 \leq x_{ts}.
+\end{align*}
+
+% ---------- Block 7: fully written-out example (one slot per variable, in the fixed variable order)
+An example of a maximum flow problem with six nodes (i.e., $N = 6$) is given as
+\begin{align*}
+\text{maximize} \quad & z = x_{61}\\
+\text{subject to:} \quad & {}+ x_{12} + x_{13} \gap{x_{23}} \gap{x_{24}} \gap{x_{25}} \gap{x_{26}} \gap{x_{34}} \gap{x_{46}} \gap{x_{56}} - x_{61} = 0\\
+& {}- x_{12} \gap{x_{13}} + x_{23} + x_{24} + x_{25} + x_{26} \gap{x_{34}} \gap{x_{46}} \gap{x_{56}} \gap{x_{61}} = 0\\
+& \gap{x_{12}} - x_{13} - x_{23} \gap{x_{24}} \gap{x_{25}} \gap{x_{26}} + x_{34} \gap{x_{46}} \gap{x_{56}} \gap{x_{61}} = 0\\
+& \gap{x_{12}} \gap{x_{13}} \gap{x_{23}} - x_{24} \gap{x_{25}} \gap{x_{26}} - x_{34} + x_{46} \gap{x_{56}} \gap{x_{61}} = 0\\
+& \gap{x_{12}} \gap{x_{13}} \gap{x_{23}} \gap{x_{24}} - x_{25} \gap{x_{26}} \gap{x_{34}} \gap{x_{46}} + x_{56} \gap{x_{61}} = 0\\
+& \gap{x_{12}} \gap{x_{13}} \gap{x_{23}} \gap{x_{24}} \gap{x_{25}} - x_{26} \gap{x_{34}} - x_{46} - x_{56} + x_{61} = 0\\
+& 0 \leq x_{12} \leq 9\\
+& 0 \leq x_{13} \leq 8\\
+& 0 \leq x_{23} \leq 7\\
+& 0 \leq x_{24} \leq 8\\
+& 0 \leq x_{25} \leq 5\\
+& 0 \leq x_{26} \leq 4\\
+& 0 \leq x_{34} \leq 9\\
+& 0 \leq x_{46} \leq 5\\
+& 0 \leq x_{56} \leq 6\\
+& 0 \leq x_{61}
+\end{align*}
+where the source node (i.e., $s$) is 1, and the sink node (i.e., $t$) is 6.
+
+% ---------- Block 8: input files
+This problem will be represented using one \texttt{.txt} file, namely, \texttt{capacities.txt}. The file contains the arcs (i.e., $\mathcal{A}$) and their capacities (i.e., $u_{ij}$), where each line lists $i$, $j$, and $u_{ij}$ of an arc $(i, j)$, and it is composed of the following lines for the example problem:
+\begin{verbatim}
+capacities.txt
+--------------
+1 2 9
+1 3 8
+2 3 7
+2 4 8
+2 5 5
+2 6 4
+3 4 9
+4 6 5
+5 6 6
+\end{verbatim}
+
+% ---------- Block 9: optimal solution (one l column per entry of the longest row)
+The optimum solution of the example problem is as follows:
+\begin{align*}
+\renewcommand{\arraystretch}{1.2}
+\begin{array}{*{4}{l@{\hspace{2.7em}}}l}
+x_{12}^\star = 9 & x_{13}^\star = 5 & x_{23}^\star = 0 & x_{24}^\star = 0 & x_{25}^\star = 5\\
+x_{26}^\star = 4 & x_{34}^\star = 5 & x_{46}^\star = 5 & x_{56}^\star = 5 & x_{61}^\star = 14\\
+z^\star = 14.
+\end{array}
+\end{align*}
+
+% ---------- Block 10: implementation instruction and function signature
+Implement your algorithm to solve the maximum flow problem in a single interactive Python notebook. Your notebook should include at least the following function definition that takes the file path of one input file, the source node, and the sink node as parameters and returns the solution found.
+\begin{verbatim}
+def maximum_flow_problem(capacities_file, s, t):
+    # your implementation starts below
+
+    # your implementation ends above
+    return(x_star, obj_star)
+\end{verbatim}
+
+% ---------- Block 11: submission box (verbatim; only the homework number in the two file names changes)
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent\textbf{What to submit:} You are provided with a template file named as \texttt{0099999\_hw03.ipynb}, where \texttt{99999} should be replaced with your 5-digit student number. You are allowed to change the template file between the following lines.
+\begin{verbatim}
+    # your implementation starts below
+
+    # your implementation ends above
+\end{verbatim}
+\noindent You need to submit your source code in a single file (\texttt{0099999\_hw03.py} file that you will download by following ``File'' / ``Save and Export Notebook As...'' / ``Executable Script'' menu items).
+
+\vspace{\baselineskip}
+\noindent\textbf{How to submit:} Submit the file you edited to LearnHub by following the exact style mentioned. Submissions that do not follow these guidelines will not be graded.
+
+\vspace{\baselineskip}
+\noindent\textbf{Late submission policy:} Late submissions will not be graded.
+
+\vspace{\baselineskip}
+\noindent\textbf{Cheating policy:} Very similar submissions will not be graded.
+
+\noindent\rule{\textwidth}{0.4pt}
+
+\end{document}

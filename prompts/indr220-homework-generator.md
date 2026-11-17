@@ -7,6 +7,10 @@ but they are the best style reference if the model accepts files. Run the prompt
 homework; change `TOPIC`, `HOMEWORK_NUMBER` and `DEADLINE` to get the next one. Set
 `ANSWER_KEY : no` if you want to solve the generated homework yourself first.
 
+`examples/hw03-maximum-flow/` holds a sample run of this prompt with the default parameters: the
+raw LLM answer, the compiled PDF, the input file and the reference solution. The example's
+optimum (z⋆ = 14, unique) was checked independently with CPLEX and networkx.
+
 ---
 
 BEGIN PROMPT
@@ -58,8 +62,9 @@ exact wording of HW01/HW02. Reuse them and change only the problem-specific word
 
 3. **Decision variables.** "To formulate a linear program, we should introduce the following
    decision variables:" (HW01) or "The decision variables are" (HW02). Then a display with one
-   definition per line, aligned at "=". Each line ends with a comma except the last, which ends
-   with a period, e.g., "x_i = the start time of job i."
+   definition per line, aligned at "=". Each line ends with a comma. The last line ends with a
+   period ("x_i = the start time of job i."), or with a comma when the sentence continues after
+   the display (HW02 continues with "and the given information includes").
 
 4. **Given information.** "The given information also includes" (HW01) or "and the given
    information includes" (HW02, continuing the sentence). Then a display of
@@ -106,15 +111,17 @@ exact wording of HW01/HW02. Reuse them and change only the problem-specific word
    In the constraint rows every term carries an explicit sign ("− x_0 + x_1 ≥ 0",
    "+ x_1 + y_1 − y_2 = 102"). Every variable keeps its own column, left blank where the variable
    does not appear, so the block shows the sparsity pattern of the constraint matrix. The
-   relations line up. Scalars that stay symbolic in the written-out model are given right after
-   it: "where the warehouse capacity (i.e., C) is 50, and the inventory holding cost (i.e., h)
-   is 3."
+   relations line up. The values of the scalar parameters, the ones passed to the function as
+   arguments, follow right after it in a "where ..." sentence: "where the warehouse capacity
+   (i.e., C) is 50, and the inventory holding cost (i.e., h) is 3."
 
 8. **Input files.** "This problem will be represented using two .txt files, namely, durations.txt
    and precedences.txt." Then, for each file in turn, "The first file contains the durations
    (i.e., d_i), and it is composed of the following lines for the example problem:" ("The second
    file ...", "The third file ..."), followed by a verbatim block: the file name, a row of dashes
-   as long as the file name, and the exact file contents. File conventions:
+   as long as the file name, and the exact file contents. With a single file, write "This problem
+   will be represented using one .txt file, namely, capacities.txt. The file contains ..., and it
+   is composed of the following lines for the example problem:". File conventions:
    - Plain text, no header row, single spaces between values, one record per line, 1-based
      indices.
    - Three record styles appear so far:
@@ -132,7 +139,7 @@ exact wording of HW01/HW02. Reuse them and change only the problem-specific word
    - about five entries per row, one block of rows per variable family, in index order;
    - the variables added by the modeling device are included (HW01 lists x⋆_0, ..., x⋆_9 and
      HW02 lists y⋆_1, ..., y⋆_6);
-   - a final row such as z⋆ = 10230.
+   - a final row such as "z⋆ = 10230.", ending with a period as in HW02 (HW01 omits it).
 
    Values are integers when all data are integers (HW02) and have one decimal otherwise (HW01:
    0.0, 7.5, 13.5). This listing defines what the returned arrays contain and in which order.
@@ -180,13 +187,16 @@ questions, references or figures.
   Σ_{j:(i,j)∈𝒜} x_ij − Σ_{j:(j,i)∈𝒜} x_ji = b_i for i ∈ 𝒩.
 - Build in exactly one modeling device that the students' code must add on top of the file data,
   like HW01's Start/Finish tasks and HW02's empty-warehouse conditions. Section 4 has examples.
-  Present it in block 5.
+  Present it in block 5. If the device adds arcs or nodes, name the extended set there, the way
+  HW01 names 𝒫 (e.g., "𝒜' = 𝒜 ∪ {(t, s)}"), and write the balance sums over that set.
 
 **Notation**
-- Use nodes 𝒩 = {1, 2, ..., N}, arcs (i, j) ∈ 𝒜 and arc variables x_ij. If an index can exceed 9,
-  separate the subscripts with a comma (x_{2,10}).
-- Define every symbol in block 3 or 4. Use it identically in the formulation, the written-out
-  model, the file descriptions, the solution and the function signature.
+- Use nodes 𝒩 = {1, 2, ..., N}, arcs (i, j) ∈ 𝒜 and arc variables x_ij. In the written-out
+  example, write arc subscripts without a comma (x_{61}) when every node number has one digit,
+  and with a comma (x_{2,10}) otherwise.
+- Define every symbol in block 3 or 4, or in block 5 if the modeling device introduces it. Use it
+  identically in the formulation, the written-out model, the file descriptions, the solution and
+  the function signature.
 
 **Example instance**
 - Keep it small enough for the written-out model to stay under about 30 lines: roughly 5–7 nodes
@@ -194,9 +204,9 @@ questions, references or figures.
   variables.
 - Use integer data (halves only if the story needs them). Allow no parallel arcs, self-loops or
   isolated nodes, and list arcs in lexicographic order of (i, j).
-- Make it non-trivial: the obvious greedy answer must not be optimal. For example, the first
-  augmenting path is not enough, the path with the fewest arcs is not the shortest, or the
-  cheapest cell cannot be used to its full extent.
+- Make it non-trivial: the obvious greedy answer must not be optimal. For example, pushing flow
+  along paths without ever cancelling flow does not reach the maximum, the path with the fewest
+  arcs is not the shortest, or the cheapest cell cannot be used to its full extent.
 - Aim for a unique optimal solution and check it (Section 5). If uniqueness is impossible or
   unnatural, which is common for maximum flow, keep the instance and write "An optimum solution
   ..." as HW01 does.
@@ -290,8 +300,9 @@ Return exactly the following and nothing else:
      matrix, the senses, the right-hand sides and the bounds, and solve with `cplex.Cplex()`;
    - the verification summary: the optimality certificate, the uniqueness argument and the counts
      from Section 5;
-   - if you can run code, one larger test instance for grading: its files and its verified
-     optimal objective value.
+   - if you can run code, one larger test instance for grading: its files under the same file
+     names (in a separate folder, e.g., `test/`), the scalar arguments to call the function with,
+     and its verified optimal objective value.
 
    If ANSWER_KEY = no, still carry out Section 5, but output only the description.
 
@@ -499,7 +510,8 @@ The mathematical model of the example problem with eight tasks can be written as
 & 0 \leq x_9.
 \end{align*}
 
-% HW01 solution grid (the optimum is not unique, hence "An optimum solution ...")
+% HW01 solution grid (the optimum is not unique, hence "An optimum solution ...";
+% HW01 has no period after the z row, but follow HW02 and end it with one)
 An optimum solution of the example problem is as follows:
 \begin{align*}
 \renewcommand{\arraystretch}{1.2}
