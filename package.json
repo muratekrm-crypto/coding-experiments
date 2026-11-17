@@ -11,5 +11,5 @@
     "build": "npm run build --workspace apps/web",
     "e2e": "npm run e2e --workspace apps/web"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=20.9" }
 }

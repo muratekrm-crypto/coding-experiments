@@ -10,6 +10,12 @@ test.describe('mall discovery', () => {
     await expect(page.getByTestId('draft-note')).toContainText('doğrulanmadı');
   });
 
+  test('counts real malls only: the sample venue is listed but not counted', async ({ page }) => {
+    const registry = await (await page.request.get('/data/registry.json')).json();
+    await expect(page.getByTestId('mall-count')).toHaveText(`${registry.malls.length} AVM`);
+    await expect(page.locator('.mall-card')).toHaveCount(registry.malls.length + 1);
+  });
+
   test('lists Demo AVM first, marked as sample data', async ({ page }) => {
     const demo = page.getByTestId('demo-card');
     await expect(demo).toContainText('Demo AVM');

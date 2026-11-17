@@ -147,7 +147,8 @@ export function DiscoveryView() {
       <div className="discovery-body" data-tab={tab}>
         <section className="mall-list" aria-label={t('list')}>
           <p className="count-line" aria-live="polite" data-testid="mall-count">
-            {registry ? `${filtered.length + (demoVisible ? 1 : 0)} ${t('malls')}` : t('loading')}
+            {/* The fictional sample venue is listed, but it is not counted as a mall. */}
+            {registry ? `${filtered.length} ${t('malls')}` : t('loading')}
           </p>
           <ul>
             {demoVisible && (

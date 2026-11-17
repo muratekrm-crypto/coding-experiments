@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import maplibregl, { type GeoJSONSource, type Map as MlMap } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '@/lib/maplibre';
 import { useI18n } from '@/lib/i18n';
 import { DEMO_MALL, type RegistryMall } from '@/lib/registry';
+import { starImage } from '@/lib/icons';
 import { asset } from '@/lib/store';
 
 /**
@@ -97,9 +100,13 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
             // never depends on colour alone.
             id: 'mall-letters', type: 'symbol', source: 'malls',
             layout: {
-              'text-field': ['case', ['get', 'demo'], '★', ['get', 'grade']], 'text-font': ['Noto Sans Medium'],
+              'text-field': ['case', ['get', 'demo'], '', ['get', 'grade']], 'text-font': ['Noto Sans Medium'],
               'text-size': ['interpolate', ['linear'], ['zoom'], 8, 8, 12, 11],
               'text-allow-overlap': true, 'text-ignore-placement': true,
+              // The sample venue carries a star instead of a grade letter.
+              'icon-image': ['case', ['get', 'demo'], 'demo-star', ''],
+              'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 0.95],
+              'icon-allow-overlap': true, 'icon-ignore-placement': true,
             },
             paint: { 'text-color': '#ffffff' },
           },
@@ -125,12 +132,18 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
     });
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+    const addStar = () => {
+      const star = starImage('#ffffff');
+      if (star && !map.hasImage('demo-star')) map.addImage('demo-star', star, { pixelRatio: 2 });
+    };
+    map.setMissingStyleImageResolver(addStar);
     map.on('load', () => {
+      addStar();
       ready.current = true;
       update(map);
       container.current?.setAttribute('data-ready', 'true');
     });
-    map.on('click', 'mall-dots', (event) => {
+    map.on('click', 'mall-dots', (event: MapLayerMouseEvent) => {
       const id = event.features?.[0]?.properties?.id as string | undefined;
       if (id) router.push(`/avm/${id}/`);
     });

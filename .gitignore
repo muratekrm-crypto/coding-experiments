@@ -11,6 +11,8 @@ node_modules/
 out/
 dist/
 *.tsbuildinfo
+# Written by Next.js; it refers to types generated into .next/
+next-env.d.ts
 test-results/
 playwright-report/
 

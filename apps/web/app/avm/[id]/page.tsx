@@ -14,10 +14,12 @@ export function generateStaticParams() {
 
 export const dynamicParams = false;
 
-export default function Page({ params }: { params: { id: string } }) {
-  if (params.id === DEMO_MALL.id) return <MallPage demo />;
+// Route parameters arrive as a promise (Next.js 15 and later).
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (id === DEMO_MALL.id) return <MallPage demo />;
   const registry = loadRegistry();
-  const mall = registry.malls.find((m) => m.id === params.id);
+  const mall = registry.malls.find((m) => m.id === id);
   if (!mall) notFound();
   return <MallPage mall={mall} generated={registry.generated} osmDate={registry.osm_data_date} />;
 }

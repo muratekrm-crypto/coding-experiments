@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import maplibregl, { type ExpressionSpecification, type GeoJSONSource, type LayerSpecification, type Map as MlMap } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MlMap, MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import '@/lib/maplibre';
 import type { Lang, MallPack, Place } from '@avm/core';
 import { FAMILY_COLOUR, RENDER_STYLE, familyOf, iconOf } from '@/lib/labels';
 import { ICON_PATH, badgeImage, hatchImage } from '@/lib/icons';
@@ -339,14 +341,16 @@ export default function IndoorMap(props: Props) {
     (window as unknown as { __avmMap?: MlMap }).__avmMap = map;
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     map.keyboard.enable();
-    map.on('styleimagemissing', () => addImages(map, pack, contrast));
+    // Images are added when the style has loaded; should the style ask for one
+    // earlier, supply them all then.
+    map.setMissingStyleImageResolver(() => addImages(map, pack, contrast));
     map.on('load', () => {
       addImages(map, pack, contrast);
       ready.current = true;
       applyDynamic(map);
       container.current?.setAttribute('data-ready', 'true');
     });
-    map.on('click', (event) => {
+    map.on('click', (event: MapMouseEvent) => {
       const p = latest.current;
       if (p.picking) {
         p.onPick(p.level, [event.lngLat.lng, event.lngLat.lat]);

@@ -123,6 +123,32 @@ export function badgeImage(name: string, colour: string, scale = 2): ImageData |
   return ctx.getImageData(0, 0, size * scale, size * scale);
 }
 
+/**
+ * A five-pointed star, for the sample venue's mark on the overview map. Drawn
+ * here rather than typed as "★" so that the map never asks for a glyph range
+ * the app does not host.
+ */
+export function starImage(colour: string, scale = 2): ImageData | null {
+  if (typeof document === 'undefined') return null;
+  const size = 14;
+  const canvas = document.createElement('canvas');
+  canvas.width = size * scale;
+  canvas.height = size * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.scale(scale, scale);
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const radius = i % 2 === 0 ? size / 2 : size / 5;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    ctx.lineTo(size / 2 + radius * Math.cos(angle), size / 2 + radius * Math.sin(angle));
+  }
+  ctx.closePath();
+  ctx.fill();
+  return ctx.getImageData(0, 0, size * scale, size * scale);
+}
+
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
