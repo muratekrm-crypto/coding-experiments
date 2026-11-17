@@ -1,0 +1,327 @@
+{
+ "what": "Files that the grader took for floor plans, fetched once and looked at. Files are not retained.",
+ "checked_on": "2026-11-17",
+ "files": [
+  {
+   "mall_id": "airport-bakirkoy",
+   "url": "https://airportavm.com.tr/wp-content/uploads/2024/05/Airport-Zemin-Kat-Plan.jpg",
+   "candidates_on_site": 3,
+   "fetched_at": "2026-11-17T16:15:10Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 498233,
+   "sha256": "db1e75f90ae91586a1bf42ed036555b370ec0411eb42fc0096ff8ff15dcfbe81",
+   "pixels": [
+    2000,
+    2000
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Stylised plan of one floor, titled 'ZEMİN KAT': units labelled with tenant names, escalator symbols, entrances marked. Schematic; no scale given.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "airport-bakirkoy",
+   "url": "https://airportavm.com.tr/wp-content/uploads/2024/05/Airport-1.-Kat-Plan.jpg",
+   "candidates_on_site": 3,
+   "fetched_at": "2026-11-17T16:15:13Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 436418,
+   "sha256": "d5be700d6525f3852abd01abea3252536325657a3413ae1ef731b6d47ef0098e",
+   "pixels": [
+    2000,
+    2000
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Same series as the ground-floor file, titled '1.KAT'.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "anatolium-marmara-kartal",
+   "url": "https://anatolium-marmara.com/uploads/kat_plan/-3.jpg",
+   "candidates_on_site": 11,
+   "fetched_at": "2026-11-17T16:15:16Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 752486,
+   "sha256": "e4ed2cd81cb1448415c3c12b2b58554ec260cf1886f0f45e21a3e12b99732180",
+   "pixels": [
+    2952,
+    1969
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Oblique 3-D view of the level labelled '-3', with numbered units and a tenant list. Not an orthographic plan.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": false
+  },
+  {
+   "mall_id": "anatolium-marmara-kartal",
+   "url": "https://anatolium-marmara.com/uploads/kat_plan/-2.jpg",
+   "candidates_on_site": 11,
+   "fetched_at": "2026-11-17T16:15:19Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 975960,
+   "sha256": "9bd62512ca209bdf44858402335ac56c589c8df70ac1a94fc405ab876ea7bf1c",
+   "pixels": [
+    2952,
+    1969
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Same series, level '-2'. Oblique 3-D view.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": false
+  },
+  {
+   "mall_id": "atakoy-galleria-bakirkoy",
+   "url": "https://www.galleria.com.tr/wp-content/uploads/2021/09/1.-kat-01-01.jpg",
+   "candidates_on_site": 1,
+   "fetched_at": "2026-11-17T16:15:22Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 610405,
+   "sha256": "4f6632d63f9b752af8ff5ab945d060ae3ced949bdfeea167e62c2e200848418b",
+   "pixels": [
+    1667,
+    1251
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Plan titled 'GALLERİA 1.KAT PLANI': outline of the floor with two numbered units and a marker for lifts and stairs. Very little detail.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "buyaka-umraniye",
+   "url": "https://www.buyaka.com.tr/r/w-500_h-250_zc-2/kat-planlari/b1/39-b1-705x298.png",
+   "candidates_on_site": 12,
+   "fetched_at": "2026-11-17T16:15:25Z",
+   "http_status": 200,
+   "content_type": "image/png",
+   "bytes": 29256,
+   "sha256": "377112e1c1e5a7c1f48978178f9b63ca18d625a8a8207025fc9566e11bc70053",
+   "pixels": [
+    500,
+    250
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Small locator plan of one floor with numbered units, one unit highlighted (the site serves one such image per store). 500 × 250 px as served.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "buyaka-umraniye",
+   "url": "https://www.buyaka.com.tr/r/w-500_h-250_zc-2/kat-planlari/b2/27-b2-705x298.png",
+   "candidates_on_site": 12,
+   "fetched_at": "2026-11-17T16:15:27Z",
+   "http_status": 200,
+   "content_type": "image/png",
+   "bytes": 28605,
+   "sha256": "a386d8db1135ff10c23039f04b3e56b9ccd8a064d6bd9c63ae112ccc22f917f7",
+   "pixels": [
+    500,
+    250
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Same series, another floor.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "gungoren-park-gungoren",
+   "url": "https://gungorenparkavm.com.tr/wp-content/uploads/2025/09/2.kat-kat-plani-2025.webp",
+   "candidates_on_site": 5,
+   "fetched_at": "2026-11-17T16:15:29Z",
+   "http_status": 200,
+   "content_type": "image/webp",
+   "bytes": 54254,
+   "sha256": "e64db37e8dee5166a3154efc3b68eff4506eb3ecc7dbda9178825502be4cbdc5",
+   "pixels": [
+    1419,
+    600
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Oblique 3-D leasing diagram of '2. Kat' with unit numbers, areas in m² and units marked for rent. Not an orthographic plan.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": false
+  },
+  {
+   "mall_id": "gungoren-park-gungoren",
+   "url": "https://gungorenparkavm.com.tr/wp-content/uploads/2025/09/1-kat-plani-1.webp",
+   "candidates_on_site": 5,
+   "fetched_at": "2026-11-17T16:15:33Z",
+   "http_status": 200,
+   "content_type": "image/webp",
+   "bytes": 61868,
+   "sha256": "fbc52e05117f743c14899f1368766e87cb31ae556ddf7c4d3e1531bb683b0617",
+   "pixels": [
+    1419,
+    600
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Same series, '1. Kat'. Oblique 3-D leasing diagram.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": false
+  },
+  {
+   "mall_id": "metrocity-sisli",
+   "url": "https://metrocity.com.tr/wp-content/uploads/2022/12/Kat-Plani-Mobil-Z-Kat-v1.jpg",
+   "candidates_on_site": 10,
+   "fetched_at": "2026-11-17T16:15:35Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 174763,
+   "sha256": "d75fb20cab673218377731a62724a629c4136843105fc9ac10c458ebafa82e4b",
+   "pixels": [
+    1167,
+    2242
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Plan of 'Zemin Kat' with unit numbers, a category legend, WC / accessible WC / information symbols and the main entrance marked; tabs for floors Z, -1, -2, -3, -4.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "metrocity-sisli",
+   "url": "https://metrocity.com.tr/wp-content/uploads/2021/01/Kat-Plani-Mobil-1-Kat-1.jpg",
+   "candidates_on_site": 10,
+   "fetched_at": "2026-11-17T16:15:56Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 632666,
+   "sha256": "fb1cde98e8f462a4070f7774e3df222563fc61972fbc92244caffdda1097d311",
+   "pixels": [
+    1167,
+    2242
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Same series, '-1. Kat'.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "nevcarsi-uskudar",
+   "url": "https://nevcarsiuskudar.com/assets/materials/images/floor-plan-mobile-home.jpg",
+   "candidates_on_site": 3,
+   "fetched_at": "2026-11-17T16:16:17Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 344659,
+   "sha256": "4f4bc136728b4e65a2efe910c5af503684245c28c716f40591dfec5772a245d4",
+   "pixels": [
+    1920,
+    1080
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": false,
+   "note": "Decorative illustration of shoppers in front of a directory board. Not a plan of this mall.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": null
+  },
+  {
+   "mall_id": "nevcarsi-uskudar",
+   "url": "https://nevcarsiuskudar.com/assets/materials/images/floor-plan-desktop.jpg",
+   "candidates_on_site": 3,
+   "fetched_at": "2026-11-17T16:16:19Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 303825,
+   "sha256": "2231736db6a7cea0eeb633957f37af63f1631db863e91559521064cab43a862a",
+   "pixels": [
+    1730,
+    730
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": false,
+   "note": "The same decorative illustration in a wider crop. Not a plan of this mall.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": null
+  },
+  {
+   "mall_id": "nevcarsi-uskudar",
+   "url": "https://nevcarsiuskudar.com/assets/images/frontend/new/1200x1200px/floor-plan.png",
+   "candidates_on_site": 3,
+   "fetched_at": "2026-11-17T16:18:02Z",
+   "http_status": 200,
+   "content_type": "image/png",
+   "bytes": 1782378,
+   "sha256": "3433a77c2467a857ba37000a76a40cd5b5dbdfb39a32d931ae3baa9b361e7c78",
+   "pixels": [
+    1200,
+    1200
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": false,
+   "orthographic": null,
+   "note": "The same decorative illustration in a square crop. Not a plan of this mall.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)"
+  },
+  {
+   "mall_id": "omur-plaza-bahcelievler",
+   "url": "https://omurplaza.com/wp-content/uploads/2026/06/2.Kat_-1-scaled-e1780656620621.png",
+   "candidates_on_site": 1,
+   "fetched_at": "2026-11-17T16:16:22Z",
+   "http_status": 200,
+   "content_type": "image/png",
+   "bytes": 256929,
+   "sha256": "6f031d48d3585547e5a396cce9e8a41af13bb33b7a60df5a111a2b022bdb2f85",
+   "pixels": [
+    2483,
+    1037
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": true,
+   "note": "Orthographic line plan of one level showing parking bays, ramps and stair / lift cores. No store units on this file.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": true
+  },
+  {
+   "mall_id": "tekmerkez",
+   "url": "http://www.tekmerkez.com.tr/kroki.jpg",
+   "candidates_on_site": 1,
+   "fetched_at": "2026-11-17T16:16:25Z",
+   "http_status": 200,
+   "content_type": "image/jpeg",
+   "bytes": 70200,
+   "sha256": "e288c26d79dce0929bee256d0d68bfbd2ee869fb0d49648eaaeae7ef4e4863ff",
+   "pixels": [
+    500,
+    362
+   ],
+   "error": null,
+   "retained": false,
+   "is_floor_plan": false,
+   "note": "Sketch of the surrounding roads and metro stops showing how to reach the mall. Not a floor plan.",
+   "note_by": "the AI agent that compiled this registry (not a human reviewer)",
+   "orthographic": null
+  }
+ ],
+ "how": "Each file was fetched once with the pipeline's own User-Agent after its host's robots.txt was checked, looked at, described here and deleted. 'note_by' says who looked."
+}

@@ -138,6 +138,13 @@ def export() -> dict[str, Any]:
         else:
             a["website_reached"] = bool(a["website"])
         st = _status(e, a, on_site)
+        # A working official website that names the mall is a source in its own
+        # right: the operator's. It lifts a lead to a single source, and a
+        # single source to a corroborated entry.
+        evidence, evidence_sources = e["evidence"], list(e["evidence_sources"])
+        if a["website_reached"] and on_site:
+            evidence_sources.insert(0, "official website")
+            evidence = {"lead_only": "single_source", "single_source": "corroborated"}.get(evidence, evidence)
         years = sorted({y["year"] for y in e["opening_years"]})
         osm_refs = [s["ref"] for s in e["sources"] if s["source"] == "osm"]
         record: dict[str, Any] = {
@@ -181,8 +188,8 @@ def export() -> dict[str, Any]:
             "directory": a["directory"],
             "browser_check": browser.get(e["mall_id"]),
             "probed_at": a.get("probed_at"),
-            "evidence": e["evidence"],
-            "evidence_sources": e["evidence_sources"],
+            "evidence": evidence,
+            "evidence_sources": evidence_sources,
             "edge_cases": e["edge_cases"],
             "osm_refs": osm_refs,
             "osm_footprint": e["osm_footprint"],
@@ -337,7 +344,7 @@ def export() -> dict[str, Any]:
         "interactive_map_platforms": dict(Counter(
             (m["interactive_map_platform"] or "").split(" (")[0] for m in malls if m["interactive_map_platform"]
         ).most_common()),
-        "not_assessed_reasons": dict(Counter(m["website_status"] for m in malls if m["data_grade"] == "?").most_common()),
+        "not_assessed_reasons": dict(Counter(m["grade_basis"] for m in malls if m["data_grade"] == "?").most_common()),
         "edge_case_types": dict(Counter(c["type"] for m in malls for c in m["edge_cases"]).most_common()),
         "malls_with_any_edge_case_hint": sum(1 for m in malls if m["edge_cases"]),
         "districts_with_no_mall": sorted(set(d.names) - {m["district"] for m in malls if m["district"]}),

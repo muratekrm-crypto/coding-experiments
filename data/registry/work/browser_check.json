@@ -1,6 +1,6 @@
 {
  "checked_on": "2026-11-17",
- "method": "Headless Chromium with the pipeline's own User-Agent, one page per mall, robots.txt checked beforehand for each page and for the embedded map host. Screenshots were working files and were not kept.",
+ "method": "Headless Chromium with the pipeline's own User-Agent, one page per mall, robots.txt checked beforehand for each page and for the embedded map host. Screenshots were working files and were not kept. Where a screenshot was looked at, 'screenshot_note' says what it showed and 'screenshot_note_by' who looked.",
  "results": [
   {
    "mall_id": "istinyepark-sariyer",
@@ -10,7 +10,8 @@
    "svg_shapes": 2,
    "svg_text_labels": 0,
    "canvases": 1,
-   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown)."
+   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown).",
+   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
   },
   {
    "mall_id": "kanyon-sisli",
@@ -20,7 +21,8 @@
    "svg_shapes": 567,
    "svg_text_labels": 154,
    "canvases": 0,
-   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2."
+   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2.",
+   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
   },
   {
    "mall_id": "forum-istanbul-bayrampasa",
@@ -30,7 +32,8 @@
    "svg_shapes": 811,
    "svg_text_labels": 242,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   },
   {
    "mall_id": "mall-of-istanbul-basaksehir",
@@ -40,7 +43,8 @@
    "svg_shapes": 1656,
    "svg_text_labels": 84,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   },
   {
    "mall_id": "metropol-istanbul-atasehir",
@@ -50,7 +54,8 @@
    "svg_shapes": 695,
    "svg_text_labels": 200,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   },
   {
    "mall_id": "watergarden-atasehir",
@@ -60,7 +65,8 @@
    "svg_shapes": 405,
    "svg_text_labels": 21,
    "canvases": 0,
-   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas."
+   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas.",
+   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
   },
   {
    "mall_id": "carousel-bakirkoy",
@@ -70,7 +76,8 @@
    "svg_shapes": 24,
    "svg_text_labels": 0,
    "canvases": 0,
-   "seen_by_a_person": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan."
+   "screenshot_note": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan.",
+   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
   },
   {
    "mall_id": "atlaspark-sultanbeyli",
@@ -80,7 +87,8 @@
    "svg_shapes": 20,
    "svg_text_labels": 0,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   },
   {
    "mall_id": "tersane-istanbul-beyoglu",
@@ -90,7 +98,8 @@
    "svg_shapes": 58,
    "svg_text_labels": 0,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   },
   {
    "mall_id": "terminal-kadikoy-kadikoy",
@@ -100,7 +109,8 @@
    "svg_shapes": 2596,
    "svg_text_labels": 77,
    "canvases": 0,
-   "seen_by_a_person": null
+   "screenshot_note": null,
+   "screenshot_note_by": null
   }
  ]
 }

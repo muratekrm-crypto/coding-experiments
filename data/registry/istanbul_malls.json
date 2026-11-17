@@ -1,6 +1,6 @@
 {
  "title": "İstanbul shopping-mall registry — Phase 0 draft",
- "generated": "2026-11-17T15:25:36Z",
+ "generated": "2026-11-17T16:22:51Z",
  "verification": "none — compiled by machine from the sources listed; no row has been checked by a person",
  "osm_data_date": "2026-09-21",
  "sources": {
@@ -101,6 +101,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -229,6 +230,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM"
    ],
@@ -409,13 +411,13 @@
    "floors": null,
    "floor_labels_seen_on_site": [],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (6 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -433,6 +435,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata"
    ],
@@ -538,8 +541,8 @@
    ],
    "osm_building_levels": null,
    "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at) and a store directory.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
@@ -548,11 +551,11 @@
     },
     {
      "url": "https://airportavm.com.tr/wp-content/uploads/2024/05/Airport-Zemin-Kat-Plan.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Stylised plan of one floor, titled 'ZEMİN KAT': units labelled with tenant names, escalator symbols, entrances marked. Schematic; no scale given. (not retained)"
     },
     {
      "url": "https://airportavm.com.tr/wp-content/uploads/2024/05/Airport-1.-Kat-Plan.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Same series as the ground-floor file, titled '1.KAT'. (not retained)"
     },
     {
      "url": "https://airportavm.com.tr/wp-content/uploads/2024/05/Airport-4.-Kat3.jpg",
@@ -576,6 +579,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -1006,6 +1010,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -1285,8 +1290,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:44:43Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -1377,25 +1383,27 @@
    ],
    "osm_building_levels": null,
    "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at) and a store directory.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
      "url": "https://anatolium-marmara.com/uploads/kat_plan/-3.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Oblique 3-D view of the level labelled '-3', with numbered units and a tenant list. Not an orthographic plan. (not retained)"
     },
     {
      "url": "https://anatolium-marmara.com/uploads/kat_plan/-2.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Same series, level '-2'. Oblique 3-D view. (not retained)"
     },
     {
      "url": "https://anatolium-marmara.com/uploads/kat_plan/-1.jpg",
      "what": "file named like a floor plan (not downloaded)"
     }
    ],
-   "grade_needs": [],
-   "floor_plan_form": "raster image (11 image(s), 0 PDF(s))",
+   "grade_needs": [
+    "ask the operator for orthographic plans: the published views cannot be georeferenced"
+   ],
+   "floor_plan_form": "raster image (11 image(s), 0 PDF(s)); the sample looked at is an oblique 3-D view, not an orthographic plan",
    "interactive_map_platform": null,
    "directory": {
     "store_links_on_one_page": 23,
@@ -1406,8 +1414,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:44:43Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -1622,6 +1631,7 @@
    "probed_at": "2026-11-17T14:44:43Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -1748,6 +1758,7 @@
    "probed_at": "2026-11-17T14:44:44Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -1962,6 +1973,7 @@
    "probed_at": "2026-11-17T14:44:54Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -2107,6 +2119,7 @@
    "probed_at": "2026-11-17T14:44:56Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -2443,6 +2456,7 @@
    "probed_at": "2026-11-17T14:44:56Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -2581,17 +2595,17 @@
     "note": "Levels of the whole building as tagged in OSM; not necessarily the retail floors."
    },
    "data_grade": "C",
-   "grade_basis": "The official site links files named like floor plans; no store directory was detected. Whether the files are real floor plans must be confirmed by eye.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at); no store directory was detected.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
      "url": "https://www.galleria.com.tr/wp-content/uploads/2021/09/1.-kat-01-01.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Plan titled 'GALLERİA 1.KAT PLANI': outline of the floor with two numbered units and a marker for lifts and stairs. Very little detail. (not retained)"
     }
    ],
    "grade_needs": [
-    "confirm the plan files and look for a directory"
+    "look for a store directory"
    ],
    "floor_plan_form": "raster image (1 image(s), 0 PDF(s))",
    "interactive_map_platform": null,
@@ -2600,6 +2614,7 @@
    "probed_at": "2026-11-17T14:44:56Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -3104,12 +3119,14 @@
     "svg_shapes": 20,
     "svg_text_labels": 0,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:50:48Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -3224,6 +3241,7 @@
    "probed_at": "2026-11-17T14:45:02Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -3333,8 +3351,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:03Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "Wikidata"
    ],
    "edge_cases": [
@@ -3455,6 +3474,7 @@
    "probed_at": "2026-11-17T14:45:03Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -3575,6 +3595,7 @@
    "probed_at": "2026-11-17T14:45:03Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -3701,6 +3722,7 @@
    "probed_at": "2026-11-17T14:45:06Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -4511,6 +4533,7 @@
    "probed_at": "2026-11-17T14:45:10Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -4968,6 +4991,7 @@
    "probed_at": "2026-11-17T14:45:13Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -5083,8 +5107,8 @@
    ],
    "osm_building_levels": null,
    "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at) and a store directory.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
@@ -5092,20 +5116,20 @@
      "what": "store directory (10 store links, 435 floor mentions)"
     },
     {
-     "url": "https://www.buyaka.com.tr/r/w-165_h-71_zc-2/logos/ort/byk-katplanlari-arcelik.png",
-     "what": "file named like a floor plan (not downloaded)"
+     "url": "https://www.buyaka.com.tr/r/w-500_h-250_zc-2/kat-planlari/b1/39-b1-705x298.png",
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Small locator plan of one floor with numbered units, one unit highlighted (the site serves one such image per store). 500 × 250 px as served. (not retained)"
     },
     {
-     "url": "https://www.buyaka.com.tr/r/w-165_h-71_zc-2/logos/ort/byk-katplanlari108-samsonite.png",
-     "what": "file named like a floor plan (not downloaded)"
+     "url": "https://www.buyaka.com.tr/r/w-500_h-250_zc-2/kat-planlari/b2/27-b2-705x298.png",
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Same series, another floor. (not retained)"
     },
     {
-     "url": "https://www.buyaka.com.tr/r/w-165_h-71_zc-2/logos/ort/byk-katplanlari22-cinemapink.png",
+     "url": "https://www.buyaka.com.tr/r/w-500_h-250_zc-2/kat-planlari/g/93-g-705x298px.png",
      "what": "file named like a floor plan (not downloaded)"
     }
    ],
    "grade_needs": [],
-   "floor_plan_form": "raster image (3 image(s), 0 PDF(s))",
+   "floor_plan_form": "raster image (12 image(s), 0 PDF(s))",
    "interactive_map_platform": null,
    "directory": {
     "store_links_on_one_page": 10,
@@ -5121,6 +5145,7 @@
    "probed_at": "2026-11-17T14:45:15Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -5231,8 +5256,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:51:23Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM"
    ],
    "edge_cases": [
@@ -5336,8 +5362,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:16Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD"
    ],
    "edge_cases": [
@@ -5426,8 +5453,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:38Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM",
     "Wikipedia (lead)"
    ],
@@ -5546,6 +5574,7 @@
    "probed_at": "2026-11-17T14:45:18Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -5709,6 +5738,7 @@
    "probed_at": "2026-11-17T14:45:20Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -5866,6 +5896,7 @@
    "probed_at": "2026-11-17T14:45:22Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -6025,12 +6056,14 @@
     "svg_shapes": 24,
     "svg_text_labels": 0,
     "canvases": 0,
-    "seen_by_a_person": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan.",
+    "screenshot_note": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan.",
+    "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:45:22Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -6539,13 +6572,13 @@
     "otopark 2"
    ],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (4 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -6561,8 +6594,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:27Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -6757,13 +6791,13 @@
     "otopark 7"
    ],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (5 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -6781,6 +6815,7 @@
    "probed_at": "2026-11-17T14:45:28Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -7151,6 +7186,7 @@
    "probed_at": "2026-11-17T14:45:31Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -7265,8 +7301,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:32Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD"
    ],
    "edge_cases": [],
@@ -7729,8 +7766,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:38Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM"
    ],
    "edge_cases": [
@@ -8031,6 +8069,7 @@
    "probed_at": "2026-11-17T14:45:34Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -8157,8 +8196,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:38Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM",
     "Wikipedia (lead)"
    ],
@@ -8296,6 +8336,7 @@
    "probed_at": "2026-11-17T14:45:35Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -8463,12 +8504,14 @@
     "svg_shapes": 811,
     "svg_text_labels": 242,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:45:38Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -8663,13 +8706,13 @@
     "zemin"
    ],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (7 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -8685,8 +8728,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:38Z",
-   "evidence": "lead_only",
+   "evidence": "single_source",
    "evidence_sources": [
+    "official website",
     "Wikipedia (lead)"
    ],
    "edge_cases": [],
@@ -8782,13 +8826,13 @@
     "2 kat"
    ],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (3 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -8805,6 +8849,7 @@
    "probed_at": "2026-11-17T14:45:38Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -9204,8 +9249,8 @@
    ],
    "osm_building_levels": null,
    "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at) and a store directory.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
@@ -9214,19 +9259,21 @@
     },
     {
      "url": "https://gungorenparkavm.com.tr/wp-content/uploads/2025/09/2.kat-kat-plani-2025.webp",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Oblique 3-D leasing diagram of '2. Kat' with unit numbers, areas in m² and units marked for rent. Not an orthographic plan. (not retained)"
     },
     {
      "url": "https://gungorenparkavm.com.tr/wp-content/uploads/2025/09/1-kat-plani-1.webp",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Same series, '1. Kat'. Oblique 3-D leasing diagram. (not retained)"
     },
     {
      "url": "https://gungorenparkavm.com.tr/wp-content/uploads/2026/02/zemin-kat-kat-plani.webp",
      "what": "file named like a floor plan (not downloaded)"
     }
    ],
-   "grade_needs": [],
-   "floor_plan_form": "raster image (5 image(s), 0 PDF(s))",
+   "grade_needs": [
+    "ask the operator for orthographic plans: the published views cannot be georeferenced"
+   ],
+   "floor_plan_form": "raster image (5 image(s), 0 PDF(s)); the sample looked at is an oblique 3-D view, not an orthographic plan",
    "interactive_map_platform": null,
    "directory": {
     "store_links_on_one_page": 14,
@@ -9242,6 +9289,7 @@
    "probed_at": "2026-11-17T14:45:39Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -9759,6 +9807,7 @@
    "probed_at": "2026-11-17T14:45:40Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -10006,6 +10055,7 @@
    "probed_at": "2026-11-17T14:45:41Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -10216,8 +10266,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:42Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD"
    ],
    "edge_cases": [],
@@ -10292,13 +10343,13 @@
    "floors": null,
    "floor_labels_seen_on_site": [],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (3 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -10313,8 +10364,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:38Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM"
    ],
    "edge_cases": [],
@@ -10721,6 +10773,7 @@
    "probed_at": "2026-11-17T14:45:47Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -11019,12 +11072,14 @@
     "svg_shapes": 2,
     "svg_text_labels": 0,
     "canvases": 1,
-    "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown).",
+    "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown).",
+    "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:45:51Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -11156,8 +11211,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:45:51Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -11361,6 +11417,7 @@
    "probed_at": "2026-11-17T14:45:53Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -11503,6 +11560,7 @@
    "probed_at": "2026-11-17T14:45:54Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -11691,12 +11749,14 @@
     "svg_shapes": 567,
     "svg_text_labels": 154,
     "canvases": 0,
-    "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2.",
+    "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2.",
+    "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:45:55Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -12387,6 +12447,7 @@
    "probed_at": "2026-11-17T14:45:56Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -12904,12 +12965,14 @@
     "svg_shapes": 1656,
     "svg_text_labels": 84,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:45:58Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata",
     "Wikipedia (lead)"
@@ -13027,6 +13090,7 @@
    "probed_at": "2026-11-17T14:46:03Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -13155,8 +13219,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:03Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -13361,8 +13426,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:07Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "Wikidata"
    ],
    "edge_cases": [],
@@ -13470,6 +13536,7 @@
    "probed_at": "2026-11-17T14:46:08Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -13604,6 +13671,7 @@
    "probed_at": "2026-11-17T14:46:09Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -14446,8 +14514,8 @@
    ],
    "osm_building_levels": null,
    "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at) and a store directory.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
@@ -14456,11 +14524,11 @@
     },
     {
      "url": "https://metrocity.com.tr/wp-content/uploads/2022/12/Kat-Plani-Mobil-Z-Kat-v1.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Plan of 'Zemin Kat' with unit numbers, a category legend, WC / accessible WC / information symbols and the main entrance marked; tabs for floors Z, -1, -2, -3, -4. (not retained)"
     },
     {
      "url": "https://metrocity.com.tr/wp-content/uploads/2021/01/Kat-Plani-Mobil-1-Kat-1.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Same series, '-1. Kat'. (not retained)"
     },
     {
      "url": "https://metrocity.com.tr/wp-content/uploads/2021/01/Kat-Plani-Mobil-2-Kat-1.jpg",
@@ -14483,6 +14551,7 @@
    "probed_at": "2026-11-17T14:46:17Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -14621,6 +14690,7 @@
    "probed_at": "2026-11-17T14:46:18Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -14742,6 +14812,7 @@
    "probed_at": "2026-11-17T14:52:46Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -14961,12 +15032,14 @@
     "svg_shapes": 695,
     "svg_text_labels": 200,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:46:21Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -15077,13 +15150,13 @@
     "giris kat"
    ],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (5 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -15100,6 +15173,7 @@
    "probed_at": "2026-11-17T14:46:21Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata",
     "Wikipedia (lead)"
@@ -15195,8 +15269,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:23Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM"
    ],
    "edge_cases": [
@@ -16093,6 +16168,7 @@
    "probed_at": "2026-11-17T14:46:27Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -16294,8 +16370,8 @@
     "zemin kat"
    ],
    "osm_building_levels": null,
-   "data_grade": "C",
-   "grade_basis": "The official site publishes a raster floor plan and a store directory.",
+   "data_grade": "D",
+   "grade_basis": "The official site publishes a store directory; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
@@ -16304,20 +16380,30 @@
      "what": "store directory (62 store links, 65 floor mentions)"
     },
     {
+     "url": "https://nevcarsiuskudar.com/kat-planlari",
+     "what": "page titled or linked as floor plan / map"
+    },
+    {
+     "url": "https://nevcarsiuskudar.com/tr/floor-plan",
+     "what": "page titled or linked as floor plan / map"
+    },
+    {
      "url": "https://nevcarsiuskudar.com/assets/materials/images/floor-plan-mobile-home.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "not a floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Decorative illustration of shoppers in front of a directory board. Not a plan of this mall."
     },
     {
      "url": "https://nevcarsiuskudar.com/assets/materials/images/floor-plan-desktop.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "not a floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: The same decorative illustration in a wider crop. Not a plan of this mall."
     },
     {
      "url": "https://nevcarsiuskudar.com/assets/images/frontend/new/1200x1200px/floor-plan.png",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "not a floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: The same decorative illustration in a square crop. Not a plan of this mall."
     }
    ],
-   "grade_needs": [],
-   "floor_plan_form": "raster image (3 image(s), 0 PDF(s))",
+   "grade_needs": [
+    "browser-based check of the floor-plan page"
+   ],
+   "floor_plan_form": "a floor-plan page exists; its content could not be read as HTML",
    "interactive_map_platform": null,
    "directory": {
     "store_links_on_one_page": 62,
@@ -16330,8 +16416,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:29Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM",
     "Wikipedia (lead)"
    ],
@@ -16550,8 +16637,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:43Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM",
     "Wikipedia (lead)"
    ],
@@ -16682,6 +16770,7 @@
    "probed_at": "2026-11-17T14:46:34Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -16812,6 +16901,7 @@
    "probed_at": "2026-11-17T14:46:36Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -16933,17 +17023,17 @@
     "note": "Levels of the whole building as tagged in OSM; not necessarily the retail floors."
    },
    "data_grade": "C",
-   "grade_basis": "The official site links files named like floor plans; no store directory was detected. Whether the files are real floor plans must be confirmed by eye.",
-   "grade_confidence": "low",
+   "grade_basis": "The official site publishes floor-plan images (a sample was looked at); no store directory was detected.",
+   "grade_confidence": "medium",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
      "url": "https://omurplaza.com/wp-content/uploads/2026/06/2.Kat_-1-scaled-e1780656620621.png",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Orthographic line plan of one level showing parking bays, ramps and stair / lift cores. No store units on this file. (not retained)"
     }
    ],
    "grade_needs": [
-    "confirm the plan files and look for a directory"
+    "look for a store directory"
    ],
    "floor_plan_form": "raster image (1 image(s), 0 PDF(s))",
    "interactive_map_platform": null,
@@ -16960,6 +17050,7 @@
    "probed_at": "2026-11-17T14:46:36Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -17188,6 +17279,7 @@
    "probed_at": "2026-11-17T14:46:38Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -17326,6 +17418,7 @@
    "probed_at": "2026-11-17T14:53:09Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -17445,8 +17538,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:41Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -17774,6 +17868,7 @@
    "probed_at": "2026-11-17T14:46:46Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -17916,6 +18011,7 @@
    "probed_at": "2026-11-17T14:46:47Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -18054,6 +18150,7 @@
    "probed_at": "2026-11-17T14:46:47Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -18190,8 +18287,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:49Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "Wikidata"
    ],
    "edge_cases": [
@@ -18410,6 +18508,7 @@
    "probed_at": "2026-11-17T14:46:50Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -18783,6 +18882,7 @@
    "probed_at": "2026-11-17T14:46:53Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -18901,8 +19001,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:56Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -19569,6 +19670,7 @@
    "probed_at": "2026-11-17T14:46:58Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -19668,20 +19770,20 @@
    "floors": null,
    "floor_labels_seen_on_site": [],
    "osm_building_levels": null,
-   "data_grade": "C",
-   "grade_basis": "The official site links files named like floor plans; no store directory was detected. Whether the files are real floor plans must be confirmed by eye.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [
     {
      "url": "http://www.tekmerkez.com.tr/kroki.jpg",
-     "what": "file named like a floor plan (not downloaded)"
+     "what": "not a floor plan — file looked at by the AI agent that compiled this registry (not a human reviewer) on 2026-11-17: Sketch of the surrounding roads and metro stops showing how to reach the mall. Not a floor plan."
     }
    ],
    "grade_needs": [
-    "confirm the plan files and look for a directory"
+    "look at the store list"
    ],
-   "floor_plan_form": "raster image (1 image(s), 0 PDF(s))",
+   "floor_plan_form": null,
    "interactive_map_platform": null,
    "directory": {
     "store_links_on_one_page": 0,
@@ -19695,8 +19797,9 @@
    },
    "browser_check": null,
    "probed_at": "2026-11-17T14:46:59Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "Wikidata"
    ],
    "edge_cases": [],
@@ -20117,12 +20220,14 @@
     "svg_shapes": 2596,
     "svg_text_labels": 77,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T15:17:51Z",
-   "evidence": "lead_only",
+   "evidence": "single_source",
    "evidence_sources": [
+    "official website",
     "Wikipedia (lead)"
    ],
    "edge_cases": [
@@ -20225,12 +20330,14 @@
     "svg_shapes": 58,
     "svg_text_labels": 0,
     "canvases": 0,
-    "seen_by_a_person": null,
+    "screenshot_note": null,
+    "screenshot_note_by": null,
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:47:04Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "OSM"
    ],
    "edge_cases": [],
@@ -20442,6 +20549,7 @@
    "probed_at": "2026-11-17T14:47:04Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -20763,6 +20871,7 @@
    "probed_at": "2026-11-17T14:47:08Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -20969,6 +21078,7 @@
    "probed_at": "2026-11-17T14:47:08Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -21196,6 +21306,7 @@
    "probed_at": "2026-11-17T14:47:08Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -21622,6 +21733,7 @@
    "probed_at": "2026-11-17T14:47:10Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata"
    ],
@@ -21713,8 +21825,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T14:47:10Z",
-   "evidence": "single_source",
+   "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikipedia (lead)"
    ],
@@ -21927,6 +22040,7 @@
    "probed_at": "2026-11-17T14:47:11Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikidata",
@@ -22172,13 +22286,13 @@
    "floors": null,
    "floor_labels_seen_on_site": [],
    "osm_building_levels": null,
-   "data_grade": "E",
-   "grade_basis": "The official site was read (4 page(s)); no floor plan and no store directory were found.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "confirm by eye that nothing is published"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -22195,6 +22309,7 @@
    "probed_at": "2026-11-17T14:47:13Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -22345,12 +22460,14 @@
     "svg_shapes": 405,
     "svg_text_labels": 21,
     "canvases": 0,
-    "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas.",
+    "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas.",
+    "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
     "checked_on": "2026-11-17"
    },
    "probed_at": "2026-11-17T14:47:17Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
@@ -22491,6 +22608,7 @@
    "probed_at": "2026-11-17T14:47:18Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata"
    ],
@@ -22687,13 +22805,13 @@
     "zemin kat"
    ],
    "osm_building_levels": null,
-   "data_grade": "?",
-   "grade_basis": "The site is rendered by script; its pages are empty without a browser.",
+   "data_grade": "D",
+   "grade_basis": "The official site has a store-list page whose entries could not be counted automatically; no floor plan was found.",
    "grade_confidence": "low",
    "grade_method": "machine-assessed from the official website; not confirmed by a person",
    "grade_evidence": [],
    "grade_needs": [
-    "browser-based check"
+    "look at the store list"
    ],
    "floor_plan_form": null,
    "interactive_map_platform": null,
@@ -22710,6 +22828,7 @@
    "probed_at": "2026-11-17T14:47:19Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "Wikidata",
     "Wikipedia (lead)"
@@ -23186,8 +23305,9 @@
    "directory": null,
    "browser_check": null,
    "probed_at": "2026-11-17T15:17:53Z",
-   "evidence": "lead_only",
+   "evidence": "single_source",
    "evidence_sources": [
+    "official website",
     "Wikipedia (lead)"
    ],
    "edge_cases": [],
@@ -23389,6 +23509,7 @@
    "probed_at": "2026-11-17T14:47:21Z",
    "evidence": "corroborated",
    "evidence_sources": [
+    "official website",
     "AYD",
     "OSM",
     "Wikipedia (lead)"
