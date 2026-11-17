@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pipeline:
+    name: Pipeline tests and dataset validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: pip install -e "pipeline[dev]"
+      - name: Unit tests (normalisation, robots, grading, validator mutations, routing network)
+        run: python -m pytest -q
+        working-directory: pipeline
+      # Blocking errors stop publication: a dataset that fails here cannot be packed.
+      - name: Validate every venue dataset
+        run: |
+          for venue in data/demo-avm; do
+            python -m avm_pipeline.imdf.validate "$venue"
+          done
+
+  database:
+    name: PostGIS schema and publication rules
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e pipeline
+      # Loads the sample dataset, then tries each forbidden operation
+      # (publish without sign-off, edit a published version, …) and expects a refusal.
+      - run: db/tests/run.sh
+
+  core:
+    name: Core package (Turkish search, routing, instructions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace packages/core
+      - run: npm run test --workspace packages/core
+
+  web:
+    name: Web app build and end-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace apps/web
+      - run: npm run build --workspace apps/web
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      # Visual baselines are rendered on the CI image; see apps/web/e2e/visual.spec.ts.
+      - run: npm run e2e --workspace apps/web -- --trace off
