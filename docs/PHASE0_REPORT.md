@@ -13,7 +13,7 @@ wherever it matters.
 | Mall registry (CSV/JSON) with data-availability grades | `data/registry/` | 204 malls from four sources. Machine-compiled; **0 rows human-verified**. 119 could not be graded and say so |
 | 3 recommended pilot malls | §3 | İstinyePark, Kanyon, Watergarden — each needs the operator's permission first |
 | Architecture and data-model document | `docs/ARCHITECTURE.md`, `db/schema.sql` | Written; the schema runs on PostgreSQL 16 / PostGIS 3.4 and its rules are tested |
-| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English; 41 end-to-end tests pass. No mobile build |
+| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English; 53 end-to-end tests pass. No mobile build |
 | Blockers and questions | §7 | 12 items; four need an answer before Phase 1 can start |
 
 No real mall has a floor plan, store position or facility in this repository.
@@ -260,6 +260,7 @@ there to exercise the hard geometric cases.
 | Performance targets (< 2 s interactive, 60 fps) | **Not verified.** Emulated only: about 2.8 s to first complete frame with 4× CPU slowdown and a 9 Mbit/s link; no real device was available |
 | Accessibility (WCAG 2.2 AA) | Designed for and partly tested (accessible names, list-view alternative, contrast mode). **No audit** |
 | Works offline | Not implemented. The app is static and each mall is one file, but there is no service worker yet |
+| Turkish and English | Every interface string exists in both. The evidence sentences that come from the registry ("official website answered on …") are English only |
 
 ## 6. Tests
 
@@ -272,11 +273,11 @@ All run on 2026-11-17 in the build environment.
 | Database (`db/tests/run.sh`) | **passed**: 20 refusals and 11 state checks |
 | Core package (`vitest`) | **146 passed**; type-check clean |
 | Web app type-check and production build | clean; 210 static pages |
-| End-to-end (`playwright`), desktop and mobile viewport | **41 passed**, including 3 visual snapshots of rendered floors |
+| End-to-end (`playwright`), desktop and mobile viewport | **53 passed**, including 3 visual snapshots of rendered floors and a check that no page makes a failed or third-party request |
+| Continuous integration on GitHub | **passed**: run 1 of the CI workflow, all four jobs (the run made before the dependency upgrade; the result of the latest run is in the delivery message) |
+| `npm audit` | **0 advisories** after upgrading Next.js, React, MapLibre GL JS and Vitest to their current major versions |
 
-Not tested: the mobile app (not built); real devices; screen readers; the CI
-workflow itself until its first run on GitHub (result reported with this
-delivery).
+Not tested: the mobile app (not built); real devices; screen readers.
 
 ## 7. What failed or could not be done
 

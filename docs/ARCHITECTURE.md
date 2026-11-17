@@ -333,7 +333,8 @@ tested against the same vectors (`data/testvectors/turkish_normalization.json`).
 
 ## 9. Applications
 
-**User app — web (built: prototype).** Next.js static export, MapLibre GL JS.
+**User app — web (built: prototype).** Next.js 16 static export, React 19,
+MapLibre GL JS 6 (worker served as a same-origin file).
 Discovery (list, map, search, district/side/coverage filters, near me,
 favourites), mall page, indoor map (floor switcher, labels, pictograms, 2.5D),
 in-mall search with quick chips, place details, directions with three

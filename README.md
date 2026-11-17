@@ -33,7 +33,7 @@ questions that need an answer before Phase 1.
 
 ## Run it
 
-Requirements: Node 20 or later, Python 3.11 or later. PostgreSQL 16 with
+Requirements: Node 20.9 or later, Python 3.11 or later. PostgreSQL 16 with
 PostGIS 3 is needed only for the database tests.
 
 **The app**

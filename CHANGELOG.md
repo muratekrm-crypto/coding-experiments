@@ -63,7 +63,7 @@ See `docs/PHASE0_REPORT.md`.
 **Project**
 
 - CI workflow: pipeline tests and dataset validation, database rules, core
-  tests, web build and end-to-end tests.
+  tests, web build and end-to-end tests, dependency audit.
 - `docs/ARCHITECTURE.md`, `DECISIONS.md`, `docs/PHASE0_REPORT.md`,
   `docs/FIELD_SURVEY_CHECKLIST.md`.
 
@@ -108,6 +108,16 @@ data to get in.
   rotation.
 - Web app: the map had zero height on first load; icon-only buttons had no
   accessible name on small screens.
+- **The first build used old major versions** of Next.js (14), React (18),
+  MapLibre GL JS (4) and Vitest (2); `npm audit` reported nine advisories, four
+  of them critical. Upgraded to Next.js 16, React 19, MapLibre GL JS 6 and
+  Vitest 5: `npm audit` reports none. MapLibre's worker is now a hashed,
+  same-origin file, so the app needs no `blob:` worker permission.
+- **The overview map asked for a font range the app does not host** (for a
+  "★" label), a failed request on every visit. The star is now drawn as an
+  image, and a test fails on any failed or third-party request on any page.
+- **The mall count on the home page included the sample venue** ("205 AVM").
+  It now counts real malls only.
 
 ### Known limitations
 

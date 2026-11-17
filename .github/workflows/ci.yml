@@ -68,6 +68,17 @@ jobs:
       - run: npm run typecheck --workspace packages/core
       - run: npm run test --workspace packages/core
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Fails on a known high or critical advisory in any dependency.
+      - run: npm audit --audit-level=high
+
   web:
     name: Web app build and end-to-end tests
     runs-on: ubuntu-latest

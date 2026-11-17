@@ -121,7 +121,7 @@ merge leaves a visible duplicate that a reviewer can fix. The second failure
 is the safer one.
 
 **Consequence.** The registry may still contain duplicates (8 undecided pairs,
-and 11 lead-only entries that may be other names for listed malls).
+and 8 lead-only entries that may be other names for listed malls).
 
 ## D-008 — Evidence tiers and data-availability grades
 
@@ -299,3 +299,17 @@ matching; names are stored and shown exactly as their source writes them.
 
 **Why.** Default Unicode case mapping turns "IŞIK" into "işik". And the brief:
 never translate or alter brand names.
+
+## D-021 — Current major versions, and an audit in CI
+
+**Decision.** The apps use the current major versions of their frameworks
+(Next.js 16, React 19, MapLibre GL JS 6, Vitest 5). CI runs `npm audit` and
+fails on a high or critical advisory.
+
+**Why.** The first build used versions two majors behind, chosen from habit
+rather than checked; `npm audit` listed nine advisories, four critical. Most
+concerned server features a static export does not use, but a project should
+not start its life with a list of known holes to explain away.
+
+**Consequence.** A newly published advisory can turn CI red on an unrelated
+change. That is the point: it gets looked at.
