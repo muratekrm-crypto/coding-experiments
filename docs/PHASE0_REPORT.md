@@ -14,7 +14,7 @@ wherever it matters.
 | 3 recommended pilot malls | §3 | İstinyePark, Kanyon, Watergarden — each needs the operator's permission first |
 | Architecture and data-model document | `docs/ARCHITECTURE.md`, `db/schema.sql` | Written; the schema runs on PostgreSQL 16 / PostGIS 3.4 and its rules are tested |
 | Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English; 53 end-to-end tests pass. No mobile build |
-| Blockers and questions | §7 | 12 items; four need an answer before Phase 1 can start |
+| Blockers and questions | §8 | 12 items; four need an answer before Phase 1 can start |
 
 No real mall has a floor plan, store position or facility in this repository.
 Every real mall is shown in the app as "Kat planı hazırlanıyor / Floor plan in
@@ -100,7 +100,7 @@ that could not be read is never graded E — that would be a guess.
   drawing; the one that was looked at (Carousel) is a schematic.
 - **Probably incomplete.** 103 OSM points tagged `shop=mall` with no second
   source were left out, and four districts have no entry. Some of those points
-  are real small malls.
+  may well be real small malls; nobody has checked.
 - **Probably a few duplicates.** 8 record pairs are undecided
   (`review/undecided_matches.json`); "City's İstanbul" and "Kozyatağı
   Carrefour" may be one mall under two names.
@@ -153,7 +153,7 @@ plan is traced**; what is listed here is only what the public website shows.
 
 | | |
 |---|---|
-| Official map | Interactive, by Poilabs (`webnav.poilabs.com`, linked from `istinyepark.com.tr/guide`). A rendered screenshot showed a unit-level plan with store names, facility symbols and a floor selector |
+| Official map | Interactive, by Poilabs (`webnav.poilabs.com`, embedded in `istinyepark.com.tr/guide`). A rendered screenshot showed a unit-level plan with store names, facility symbols and a floor selector |
 | Directory | `istinyepark.com.tr/stores`: 269 store links; floors are listed (275 floor mentions on the page) |
 | Floor words on the site | "zemin kat", "1 kat", "2 kat", "3 kat", "p1" — a hint, not a verified floor list |
 | OpenStreetMap | Building footprint `way/163625174` (about 40,800 m²); 48 shops mapped inside |
@@ -171,12 +171,13 @@ without unusual geometry.
 | Official map | Interactive SVG, by Mallframe. 567 shapes and 154 text labels; the screenshot showed a unit-level plan with lift, escalator and WC symbols and a floor selector reading −1, 0, 1, 2 |
 | Directory | `kanyon.com.tr/markalar`: 172 store links; floors are listed (143 floor mentions on the page) |
 | Floor words on the site | "1 kat", "2 kat", "p1", "p2" |
-| OpenStreetMap | `way/152274167` (about 25,400 m²), a named outline not tagged as a mall; nothing mapped inside |
+| OpenStreetMap | `way/152274167` (about 25,400 m²), a named outline not tagged as a mall; no shops or indoor features counted inside it |
 | Existence | Official website, AYD, OSM, Wikidata. Opened 2006 (AYD, Wikidata) |
 
 **Why.** The plan seen in the screenshot has curved outlines — the hard
-geometric case the brief warns about (curved walls, atriums). OSM gives little help, so it
-tests the pipeline when the operator's plan is the only source. Two other
+geometric case the brief warns about (curved walls, atriums). OSM gives
+little help, so it tests the pipeline when the operator's plan is the only
+source. Two other
 malls stand within 350 m (ÖzdilekPark about 95 m, Metrocity about 340 m, by
 registry positions), which tests the discovery map where malls cluster.
 
@@ -257,7 +258,7 @@ there to exercise the hard geometric cases.
 | Routing honours direction, profiles and unknowns | **Verified by test** (Python network tests and TypeScript routing tests) |
 | Turkish search (İ/ı, accents, typos, synonyms) | **Verified by test**; Python and TypeScript agree on shared vectors |
 | IMDF validity | Checked against rules transcribed from the OGC specification. **Not** run through an independent IMDF validator |
-| Performance targets (< 2 s interactive, 60 fps) | **Not verified.** Emulated only: about 2.8 s to first complete frame with 4× CPU slowdown and a 9 Mbit/s link; no real device was available |
+| Performance targets (< 2 s interactive, 60 fps) | **Not met in emulation, not measured on a device.** About 3 s until the map is ready with 4× CPU slowdown and a 9 Mbit/s link (five runs: 2.9–3.3 s); about 35 frames per second with software rendering, which says little about a phone's GPU |
 | Accessibility (WCAG 2.2 AA) | Designed for and partly tested (accessible names, list-view alternative, contrast mode). **No audit** |
 | Works offline | Not implemented. The app is static and each mall is one file, but there is no service worker yet |
 | Turkish and English | Every interface string exists in both. The evidence sentences that come from the registry ("official website answered on …") are English only |
@@ -272,7 +273,7 @@ All run on 2026-11-17 in the build environment.
 | Demo AVM validation | **publishable**: 0 errors, 1 warning (the escalator of unknown direction — intended) |
 | Database (`db/tests/run.sh`) | **passed**: 20 refusals and 11 state checks |
 | Core package (`vitest`) | **146 passed**; type-check clean |
-| Web app type-check and production build | clean; 210 static pages |
+| Web app type-check and production build | clean; 209 static pages |
 | End-to-end (`playwright`), desktop and mobile viewport | **53 passed**, including 3 visual snapshots of rendered floors and a check that no page makes a failed or third-party request |
 | Continuous integration on GitHub | **passed**: run 1 of the CI workflow, all four jobs (the run made before the dependency upgrade; the result of the latest run is in the delivery message) |
 | `npm audit` | **0 advisories** after upgrading Next.js, React, MapLibre GL JS and Vitest to their current major versions |
@@ -319,8 +320,9 @@ tenants had names resembling real businesses and were renamed.
 
 5. **Basemap.** Default: self-hosted OSM vector tiles (Protomaps), no
    third-party requests.
-6. **Mobile.** Default: React Native (Expo) in Phase 3, reusing `@avm/core`.
-   It needs a build machine with the iOS/Android toolchains, or your own.
+6. **Mobile.** Default: React Native (Expo) in Phase 2, where the brief
+   schedules the user apps, reusing `@avm/core`. It needs a build machine
+   with the iOS/Android toolchains, or your own.
 7. **Hosting.** Default for Phase 1: one PostgreSQL/PostGIS instance, an
    object store for packs and for the private source vault, static hosting
    for the app. Any provider preference, or a requirement to host in Türkiye?

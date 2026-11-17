@@ -360,7 +360,7 @@ malls. BLE beacons or Wi-Fi RTT at partner malls plug in behind the same
 ### 9.2 Offline
 
 The static app plus one pack per mall is everything needed. **Planned for
-Phase 3:** a service worker and a "download this mall" control; on mobile,
+Phase 2:** a service worker and a "download this mall" control; on mobile,
 packs are stored in app storage.
 
 ### 9.3 Languages and accessibility
@@ -393,7 +393,7 @@ every class. A formal audit is Phase 3.
 
 | Requirement | State |
 |---|---|
-| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium with 4× CPU slowdown and a 9 Mbit/s link: about 2.8 s to the first complete frame of Demo AVM. Phase 3 item |
+| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium with 4× CPU slowdown and a 9 Mbit/s link: about 3 s until the Demo AVM map is ready (five runs: 2.9–3.3 s). Phase 3 item |
 | Pan/zoom at 60 fps | Not measurable here (software rendering); needs a device |
 | Routes in < 200 ms on device | Met with a wide margin in tests (single-digit ms on a laptop); needs confirming on a phone |
 | Location on device, no tracking without consent | Met in the prototype |
