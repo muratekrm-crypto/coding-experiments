@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Istanbul Skies — Streaming Spike (Path B prototype)</title>
+    <link rel="stylesheet" href="./cesium/Widgets/widgets.css" />
+    <link rel="stylesheet" href="./src/app/style.css" />
+  </head>
+  <body>
+    <div id="view"></div>
+    <div id="hud" class="panel"></div>
+    <div id="controls" class="panel">
+      <div class="title">Istanbul Skies <span>Path B prototype · not the final graphics target</span></div>
+      <label>Teleport <select id="poi"></select></label>
+      <label>Date (TRT) <input id="date" type="date" /></label>
+      <label>Time (TRT) <input id="time" type="range" min="0" max="1439" step="1" /><output id="timeOut"></output></label>
+      <label>Speed
+        <select id="speed">
+          <option value="20">20 kt</option>
+          <option value="60">60 kt</option>
+          <option value="120" selected>120 kt</option>
+          <option value="250">250 kt</option>
+          <option value="500">500 kt</option>
+        </select>
+      </label>
+      <div class="row">
+        <button id="live">Real time</button>
+        <button id="bench">Bosphorus benchmark</button>
+      </div>
+      <div class="help">W/S fwd/back · A/D strafe · Q/E down/up · arrows or mouse-drag look · Shift ×4</div>
+    </div>
+    <script type="module" src="./src/app/main.ts"></script>
+  </body>
+</html>
