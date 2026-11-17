@@ -1,0 +1,29 @@
+[project]
+name = "avm-pipeline"
+version = "0.1.0"
+description = "Data pipeline for verified indoor maps of İstanbul shopping malls"
+requires-python = ">=3.11"
+dependencies = [
+  "requests>=2.31",
+  "shapely>=2.0",
+  "pyproj>=3.6",
+  "rapidfuzz>=3.6",
+  "beautifulsoup4>=4.12",
+  "lxml>=5.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Phase 1 importers (partner CAD/BIM uploads):
+cad = ["ezdxf>=1.3", "ifcopenshell>=0.8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["avm_pipeline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

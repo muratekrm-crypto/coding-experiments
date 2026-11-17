@@ -1,0 +1,2543 @@
+{
+ "type": "FeatureCollection",
+ "name": "OSM objects named like listed malls that lack a position (not tagged shop=mall)",
+ "attribution": "© OpenStreetMap contributors (ODbL 1.0)",
+ "osm_data_date": "2026-09-21",
+ "search_tokens": [
+  "acrloft",
+  "addresistanbul",
+  "akvaryum",
+  "akyaka",
+  "anatolium",
+  "autopia",
+  "canpark",
+  "demiroren",
+  "emaar",
+  "foxcity",
+  "galataport",
+  "hanplus",
+  "hayatpark",
+  "idealist",
+  "istmarina",
+  "kanyon",
+  "kardiyum",
+  "kemermall",
+  "koceoglu",
+  "koceyan",
+  "kuyumcukent",
+  "mallofistanbul",
+  "marinturk",
+  "markacity",
+  "metropol",
+  "metroport",
+  "neomarin",
+  "novada",
+  "palladium",
+  "perpa",
+  "plato",
+  "profilo",
+  "sancakpark",
+  "selenium",
+  "skyland",
+  "tekmerkez",
+  "veneris",
+  "verdemolino",
+  "viaport",
+  "whitehill",
+  "yaylada",
+  "zeruj"
+ ],
+ "candidates_before_filter": 284,
+ "features": [
+  {
+   "type": "Feature",
+   "id": "node/12870948362",
+   "properties": {
+    "osm": "node/12870948362",
+    "osm_url": "https://www.openstreetmap.org/node/12870948362",
+    "tags": {
+     "addr:neighbourhood": "Telsiz Mahallesi",
+     "addr:street": "Asım Kazancıgil Caddesi",
+     "name": "Kadriye Baştürk & QEF Zerujport",
+     "opening_hours": "Mo-Su 10:00-22:00",
+     "operator": "Kadriye Baştürk",
+     "payment:cash": "yes",
+     "payment:credit_cards": "yes",
+     "payment:mastercard": "yes",
+     "payment:visa": "yes",
+     "phone": "+90 850 848 2015",
+     "shop": "department_store"
+    },
+    "osm_timestamp": "2025-05-28T12:42:31",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     28.914669,
+     41.003334
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.914669,
+     41.003334
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12871150441",
+   "properties": {
+    "osm": "node/12871150441",
+    "osm_url": "https://www.openstreetmap.org/node/12871150441",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Pendik",
+     "addr:housenumber": "11",
+     "addr:neighbourhood": "Yeni Mahalle",
+     "addr:postcode": "34893",
+     "addr:street": "Dünya Sokak",
+     "name": "Kadriye Baştürk Zeruj Mall",
+     "opening_hours": "Mo-Su 10:00-21:00",
+     "operator": "Kadriye Baştürk",
+     "payment:cash": "yes",
+     "payment:credit_cards": "yes",
+     "phone": "+90 850 848 2015",
+     "shop": "department_store"
+    },
+    "osm_timestamp": "2025-05-28T14:34:26",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     29.232299,
+     40.881636
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.232299,
+     40.881636
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/12871154485",
+   "properties": {
+    "osm": "node/12871154485",
+    "osm_url": "https://www.openstreetmap.org/node/12871154485",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Pendik",
+     "addr:housenumber": "11",
+     "addr:neighbourhood": "Yeni Mahalle",
+     "addr:postcode": "34893",
+     "addr:street": "Dünya Sokak",
+     "description": "Kat : 4",
+     "name": "QEF Zeruj Mall",
+     "opening_hours": "Mo-Su 10:00-21:00",
+     "operator": "QEF",
+     "payment:cash": "yes",
+     "payment:credit_cards": "yes",
+     "phone": "+90 850 848 2015",
+     "shop": "department_store",
+     "website": "https://www.qefofficial.com"
+    },
+    "osm_timestamp": "2025-05-28T14:36:18",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     29.232321,
+     40.881566
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.232321,
+     40.881566
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/4160886514",
+   "properties": {
+    "osm": "node/4160886514",
+    "osm_url": "https://www.openstreetmap.org/node/4160886514",
+    "tags": {
+     "building": "yes",
+     "name": "idealist",
+     "wheelchair": "limited"
+    },
+    "osm_timestamp": "2016-05-02T16:41:10",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     29.025395,
+     41.050407
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.025395,
+     41.050407
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/4303753015",
+   "properties": {
+    "osm": "node/4303753015",
+    "osm_url": "https://www.openstreetmap.org/node/4303753015",
+    "tags": {
+     "addr:housenumber": "19",
+     "internet_access": "wlan",
+     "name": "plato",
+     "phone": "+90 531 639 49 98",
+     "shop": "department_store"
+    },
+    "osm_timestamp": "2026-06-10T07:10:56",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     29.262788,
+     40.954904
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.262788,
+     40.954904
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/4680929404",
+   "properties": {
+    "osm": "node/4680929404",
+    "osm_url": "https://www.openstreetmap.org/node/4680929404",
+    "tags": {
+     "name:en": "Viaport Marina متجر شامل",
+     "name": "Viaport Marina",
+     "shop": "department_store"
+    },
+    "osm_timestamp": "2018-03-21T08:45:47",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     29.318774,
+     40.817175
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     29.318774,
+     40.817175
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "node/5113609493",
+   "properties": {
+    "osm": "node/5113609493",
+    "osm_url": "https://www.openstreetmap.org/node/5113609493",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Fatih",
+     "addr:street": "Hasan fehmipaşa Caddesi",
+     "name:ar": "بيربا مركز تسوق",
+     "name": "Perpa avm",
+     "shop": "yes"
+    },
+    "osm_timestamp": "2025-12-15T23:09:05",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Point",
+    "point": [
+     28.940447,
+     41.026107
+    ]
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.940447,
+     41.026107
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1046776144",
+   "properties": {
+    "osm": "way/1046776144",
+    "osm_url": "https://www.openstreetmap.org/way/1046776144",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Plato Avm"
+    },
+    "osm_timestamp": "2026-05-20T19:28:59",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.2609395,
+     40.9694921
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.2603821,
+       40.9698265
+      ],
+      [
+       29.2605108,
+       40.969053
+      ],
+      [
+       29.2605668,
+       40.9689156
+      ],
+      [
+       29.2606209,
+       40.9688152
+      ],
+      [
+       29.2612934,
+       40.9687469
+      ],
+      [
+       29.2613349,
+       40.9688208
+      ],
+      [
+       29.2613856,
+       40.9691062
+      ],
+      [
+       29.2614286,
+       40.9691555
+      ],
+      [
+       29.2614442,
+       40.969193
+      ],
+      [
+       29.2614383,
+       40.9697912
+      ],
+      [
+       29.2603821,
+       40.9698265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1052805160",
+   "properties": {
+    "osm": "way/1052805160",
+    "osm_url": "https://www.openstreetmap.org/way/1052805160",
+    "tags": {
+     "building:levels": "17",
+     "building": "commercial",
+     "height": "49.7",
+     "name": "Metropol Center",
+     "smoking": "outside"
+    },
+    "osm_timestamp": "2025-01-10T20:03:18",
+    "osm_version": 5,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.8962356,
+     41.0089919
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.8960288,
+       41.0089286
+      ],
+      [
+       28.8960709,
+       41.0089031
+      ],
+      [
+       28.8960639,
+       41.0088965
+      ],
+      [
+       28.8961567,
+       41.0088425
+      ],
+      [
+       28.8961648,
+       41.0088504
+      ],
+      [
+       28.8962095,
+       41.0088238
+      ],
+      [
+       28.8962672,
+       41.0088824
+      ],
+      [
+       28.8962758,
+       41.0088779
+      ],
+      [
+       28.8963023,
+       41.0089059
+      ],
+      [
+       28.8963132,
+       41.0088998
+      ],
+      [
+       28.8963576,
+       41.0089458
+      ],
+      [
+       28.8963502,
+       41.0089499
+      ],
+      [
+       28.8963788,
+       41.0089788
+      ],
+      [
+       28.896371,
+       41.008983
+      ],
+      [
+       28.8964026,
+       41.0090163
+      ],
+      [
+       28.8964251,
+       41.0090401
+      ],
+      [
+       28.8963795,
+       41.0090654
+      ],
+      [
+       28.8963873,
+       41.0090731
+      ],
+      [
+       28.8962945,
+       41.0091267
+      ],
+      [
+       28.8962875,
+       41.0091192
+      ],
+      [
+       28.8962422,
+       41.009145
+      ],
+      [
+       28.8961592,
+       41.0090604
+      ],
+      [
+       28.896179,
+       41.0090486
+      ],
+      [
+       28.8961327,
+       41.0090008
+      ],
+      [
+       28.8961134,
+       41.0090137
+      ],
+      [
+       28.8960288,
+       41.0089286
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1055328279",
+   "properties": {
+    "osm": "way/1055328279",
+    "osm_url": "https://www.openstreetmap.org/way/1055328279",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Neomarin AVM"
+    },
+    "osm_timestamp": "2022-04-27T09:43:30",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.2735824,
+     40.8640432
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.2723636,
+       40.8643893
+      ],
+      [
+       29.2723869,
+       40.8641668
+      ],
+      [
+       29.2724616,
+       40.8639196
+      ],
+      [
+       29.2726811,
+       40.8635805
+      ],
+      [
+       29.2731762,
+       40.863072
+      ],
+      [
+       29.2732602,
+       40.8630049
+      ],
+      [
+       29.2733489,
+       40.8629731
+      ],
+      [
+       29.2734634,
+       40.8629801
+      ],
+      [
+       29.2735824,
+       40.8630278
+      ],
+      [
+       29.2740915,
+       40.8633474
+      ],
+      [
+       29.2747943,
+       40.8636423
+      ],
+      [
+       29.2748177,
+       40.8636741
+      ],
+      [
+       29.2749391,
+       40.8637412
+      ],
+      [
+       29.2749452,
+       40.8638759
+      ],
+      [
+       29.2737879,
+       40.8648219
+      ],
+      [
+       29.2733606,
+       40.8651822
+      ],
+      [
+       29.2731692,
+       40.8652369
+      ],
+      [
+       29.2730244,
+       40.8652175
+      ],
+      [
+       29.2728609,
+       40.8651239
+      ],
+      [
+       29.2727185,
+       40.8649085
+      ],
+      [
+       29.2724663,
+       40.8646966
+      ],
+      [
+       29.2723939,
+       40.8645712
+      ],
+      [
+       29.2723636,
+       40.8643893
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1199622321",
+   "properties": {
+    "osm": "way/1199622321",
+    "osm_url": "https://www.openstreetmap.org/way/1199622321",
+    "tags": {
+     "building": "commercial",
+     "name": "Canpark AVM",
+     "website": "https://www.canparkavm.com.tr/"
+    },
+    "osm_timestamp": "2026-03-14T14:10:54",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1063839,
+     41.0249692
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.1052282,
+       41.0248352
+      ],
+      [
+       29.105409,
+       41.0248113
+      ],
+      [
+       29.10542,
+       41.0248584
+      ],
+      [
+       29.1061732,
+       41.0247588
+      ],
+      [
+       29.1062734,
+       41.0248119
+      ],
+      [
+       29.106335,
+       41.0247457
+      ],
+      [
+       29.1063955,
+       41.0247178
+      ],
+      [
+       29.1064597,
+       41.0247295
+      ],
+      [
+       29.1065465,
+       41.024775
+      ],
+      [
+       29.1066204,
+       41.0246948
+      ],
+      [
+       29.1068165,
+       41.0246682
+      ],
+      [
+       29.1074212,
+       41.0245861
+      ],
+      [
+       29.1074477,
+       41.024697
+      ],
+      [
+       29.1074678,
+       41.0246943
+      ],
+      [
+       29.1075252,
+       41.0249346
+      ],
+      [
+       29.107501,
+       41.0249378
+      ],
+      [
+       29.107516,
+       41.0250007
+      ],
+      [
+       29.1075093,
+       41.0250016
+      ],
+      [
+       29.1075213,
+       41.0250522
+      ],
+      [
+       29.1066556,
+       41.025169
+      ],
+      [
+       29.106598,
+       41.0251427
+      ],
+      [
+       29.106553,
+       41.0251766
+      ],
+      [
+       29.1065041,
+       41.0252034
+      ],
+      [
+       29.1064458,
+       41.0251918
+      ],
+      [
+       29.1063823,
+       41.0251684
+      ],
+      [
+       29.1053376,
+       41.0253065
+      ],
+      [
+       29.1052944,
+       41.0251205
+      ],
+      [
+       29.1052667,
+       41.0251242
+      ],
+      [
+       29.1052434,
+       41.0250242
+      ],
+      [
+       29.1052712,
+       41.0250205
+      ],
+      [
+       29.1052282,
+       41.0248352
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1234702426",
+   "properties": {
+    "osm": "way/1234702426",
+    "osm_url": "https://www.openstreetmap.org/way/1234702426",
+    "tags": {
+     "building": "yes",
+     "name": "Akvaryum Mobilyacılar Çarşısı"
+    },
+    "osm_timestamp": "2023-12-27T20:06:24",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.9123436,
+     41.0353106
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9120475,
+       41.035556
+      ],
+      [
+       28.9120746,
+       41.0350249
+      ],
+      [
+       28.9120833,
+       41.0349738
+      ],
+      [
+       28.9122019,
+       41.0349728
+      ],
+      [
+       28.9122965,
+       41.0349777
+      ],
+      [
+       28.9123074,
+       41.0349876
+      ],
+      [
+       28.9124629,
+       41.0349931
+      ],
+      [
+       28.9124911,
+       41.0349922
+      ],
+      [
+       28.9125066,
+       41.0349841
+      ],
+      [
+       28.9126977,
+       41.0349891
+      ],
+      [
+       28.9127,
+       41.0350058
+      ],
+      [
+       28.9126869,
+       41.0350677
+      ],
+      [
+       28.9125673,
+       41.0355535
+      ],
+      [
+       28.9125511,
+       41.035559
+      ],
+      [
+       28.9123799,
+       41.0355692
+      ],
+      [
+       28.9121836,
+       41.0355678
+      ],
+      [
+       28.9120653,
+       41.0355626
+      ],
+      [
+       28.9120475,
+       41.035556
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/1343181477",
+   "properties": {
+    "osm": "way/1343181477",
+    "osm_url": "https://www.openstreetmap.org/way/1343181477",
+    "tags": {
+     "access": "private",
+     "aeroway": "helipad",
+     "building": "roof",
+     "contact:email": "kulugbay@galataportistanbul.com",
+     "contact:phone": "+905325887411",
+     "ele": "28",
+     "lit": "yes",
+     "maxweight": "7 t",
+     "name": "Galataport",
+     "operator": "GALATAPORT İSTANBUL LİMAN İŞL.VE YNT. A.Ş.",
+     "surface": "concrete"
+    },
+    "osm_timestamp": "2025-12-26T16:30:22",
+    "osm_version": 4,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.9865668,
+     41.0282565
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9864516,
+       41.0282422
+      ],
+      [
+       28.9864603,
+       41.0282164
+      ],
+      [
+       28.986479,
+       41.0281937
+      ],
+      [
+       28.9865059,
+       41.0281764
+      ],
+      [
+       28.9865384,
+       41.028166
+      ],
+      [
+       28.9865786,
+       41.0281637
+      ],
+      [
+       28.9866173,
+       41.0281719
+      ],
+      [
+       28.98665,
+       41.0281896
+      ],
+      [
+       28.9866727,
+       41.0282147
+      ],
+      [
+       28.9866826,
+       41.0282441
+      ],
+      [
+       28.9866787,
+       41.0282743
+      ],
+      [
+       28.9866613,
+       41.0283017
+      ],
+      [
+       28.9866326,
+       41.0283229
+      ],
+      [
+       28.9865959,
+       41.0283355
+      ],
+      [
+       28.9865558,
+       41.0283379
+      ],
+      [
+       28.986517,
+       41.0283297
+      ],
+      [
+       28.9864878,
+       41.0283147
+      ],
+      [
+       28.986466,
+       41.0282938
+      ],
+      [
+       28.9864535,
+       41.0282688
+      ],
+      [
+       28.9864516,
+       41.0282422
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/152274167",
+   "properties": {
+    "osm": "way/152274167",
+    "osm_url": "https://www.openstreetmap.org/way/152274167",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Şişli",
+     "addr:housenumber": "185",
+     "addr:neighbourhood": "Esentepe Mahallesi",
+     "addr:postcode": "34394",
+     "addr:street": "Büyükdere Caddesi",
+     "alt_name": "Kanyon AVM",
+     "landuse": "commercial",
+     "name:en": "Kanyon Shopping Mall",
+     "name:tr": "Kanyon Alışveriş Merkezi",
+     "name": "Kanyon",
+     "website": "https://www.kanyon.com.tr",
+     "wheelchair": "yes",
+     "wikidata": "Q1593303",
+     "wikimedia_commons": "Category:Kanyon Mall",
+     "wikipedia": "en:Kanyon Shopping Mall"
+    },
+    "osm_timestamp": "2025-04-08T11:38:20",
+    "osm_version": 8,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.0108138,
+     41.0781724
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.0088161,
+       41.0783104
+      ],
+      [
+       29.0089571,
+       41.0780344
+      ],
+      [
+       29.009026,
+       41.0778705
+      ],
+      [
+       29.0090391,
+       41.0777788
+      ],
+      [
+       29.0090134,
+       41.0776575
+      ],
+      [
+       29.0089677,
+       41.077552
+      ],
+      [
+       29.0103164,
+       41.0777086
+      ],
+      [
+       29.0128753,
+       41.0779916
+      ],
+      [
+       29.0128473,
+       41.0780332
+      ],
+      [
+       29.0124247,
+       41.0785861
+      ],
+      [
+       29.0123391,
+       41.0786275
+      ],
+      [
+       29.0122211,
+       41.0786518
+      ],
+      [
+       29.0118831,
+       41.0786194
+      ],
+      [
+       29.0100438,
+       41.0784353
+      ],
+      [
+       29.0093779,
+       41.0783687
+      ],
+      [
+       29.008992,
+       41.0783268
+      ],
+      [
+       29.0088161,
+       41.0783104
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/156918642",
+   "properties": {
+    "osm": "way/156918642",
+    "osm_url": "https://www.openstreetmap.org/way/156918642",
+    "tags": {
+     "building": "commercial",
+     "name": "Selenium Plaza"
+    },
+    "osm_timestamp": "2022-01-25T16:32:03",
+    "osm_version": 6,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.0002857,
+     41.0543564
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9996864,
+       41.054682
+      ],
+      [
+       29.0000432,
+       41.0541263
+      ],
+      [
+       29.0003752,
+       41.0542475
+      ],
+      [
+       29.000482,
+       41.054081
+      ],
+      [
+       29.0001501,
+       41.0539598
+      ],
+      [
+       29.0003231,
+       41.0536902
+      ],
+      [
+       29.0012894,
+       41.054043
+      ],
+      [
+       29.0011006,
+       41.0543372
+      ],
+      [
+       29.0007666,
+       41.0542153
+      ],
+      [
+       29.0006637,
+       41.0543756
+      ],
+      [
+       29.0009977,
+       41.0544975
+      ],
+      [
+       29.0009893,
+       41.0545106
+      ],
+      [
+       29.0008767,
+       41.0544695
+      ],
+      [
+       29.0005402,
+       41.0549937
+      ],
+      [
+       28.9999713,
+       41.054786
+      ],
+      [
+       29.0000137,
+       41.05472
+      ],
+      [
+       28.9997482,
+       41.054623
+      ],
+      [
+       28.9997058,
+       41.0546891
+      ],
+      [
+       28.9996864,
+       41.054682
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/218466869",
+   "properties": {
+    "osm": "way/218466869",
+    "osm_url": "https://www.openstreetmap.org/way/218466869",
+    "tags": {
+     "landuse": "retail",
+     "name": "Metropole Center"
+    },
+    "osm_timestamp": "2013-04-22T16:02:08",
+    "osm_version": 1,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.6487186,
+     41.019034
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.6481972,
+       41.0191817
+      ],
+      [
+       28.6483471,
+       41.0188175
+      ],
+      [
+       28.6486226,
+       41.0188571
+      ],
+      [
+       28.648964,
+       41.0188701
+      ],
+      [
+       28.648964,
+       41.0188337
+      ],
+      [
+       28.6492269,
+       41.0188863
+      ],
+      [
+       28.6490713,
+       41.0193679
+      ],
+      [
+       28.6481972,
+       41.0191817
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/352115756",
+   "properties": {
+    "osm": "way/352115756",
+    "osm_url": "https://www.openstreetmap.org/way/352115756",
+    "tags": {
+     "image": "https://cdn.emaarsquaremall.com/wp-content/uploads/2022/03/About-ESQM_updated.png",
+     "landuse": "commercial",
+     "name:en": "Emaar Square Mall",
+     "name:ru": "ТЦ Эмаар",
+     "name": "Emaar Square AVM",
+     "website": "https://www.emaarsquaremall.com",
+     "wikidata": "Q131388724",
+     "wikipedia": "en:Emaar Square Istanbul"
+    },
+    "osm_timestamp": "2025-01-13T19:31:16",
+    "osm_version": 11,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.0708491,
+     41.0031925
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.0695226,
+       41.0030048
+      ],
+      [
+       29.0696652,
+       41.0028581
+      ],
+      [
+       29.0703122,
+       41.0023175
+      ],
+      [
+       29.070538,
+       41.0021353
+      ],
+      [
+       29.0706761,
+       41.0020572
+      ],
+      [
+       29.0704227,
+       41.0017787
+      ],
+      [
+       29.0706577,
+       41.0015954
+      ],
+      [
+       29.0704813,
+       41.0013757
+      ],
+      [
+       29.0706764,
+       41.0012007
+      ],
+      [
+       29.0707614,
+       41.0011729
+      ],
+      [
+       29.0709986,
+       41.0013074
+      ],
+      [
+       29.0714467,
+       41.0018687
+      ],
+      [
+       29.0716332,
+       41.0020854
+      ],
+      [
+       29.0716872,
+       41.0021005
+      ],
+      [
+       29.071991,
+       41.0024744
+      ],
+      [
+       29.0720334,
+       41.0025497
+      ],
+      [
+       29.0719603,
+       41.0025948
+      ],
+      [
+       29.0719379,
+       41.0026498
+      ],
+      [
+       29.0720207,
+       41.0039872
+      ],
+      [
+       29.0722278,
+       41.0043197
+      ],
+      [
+       29.0722894,
+       41.0050378
+      ],
+      [
+       29.0722441,
+       41.0051101
+      ],
+      [
+       29.0722005,
+       41.0051493
+      ],
+      [
+       29.0721408,
+       41.0051897
+      ],
+      [
+       29.0720527,
+       41.0052194
+      ],
+      [
+       29.0703927,
+       41.0051446
+      ],
+      [
+       29.0702664,
+       41.0050591
+      ],
+      [
+       29.0702966,
+       41.004621
+      ],
+      [
+       29.07034,
+       41.0043072
+      ],
+      [
+       29.0703124,
+       41.0040593
+      ],
+      [
+       29.0701783,
+       41.003722
+      ],
+      [
+       29.0699307,
+       41.0033801
+      ],
+      [
+       29.0695226,
+       41.0030048
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/363642153",
+   "properties": {
+    "osm": "way/363642153",
+    "osm_url": "https://www.openstreetmap.org/way/363642153",
+    "tags": {
+     "landuse": "commercial",
+     "name:en": "Metropol Istanbul",
+     "name": "Metropol İstanbul",
+     "wikidata": "Q115411814",
+     "wikimedia_commons": "Category:Metropol İstanbul",
+     "wikipedia": "tr:Metropol İstanbul"
+    },
+    "osm_timestamp": "2026-08-19T07:43:26",
+    "osm_version": 14,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1222282,
+     40.9939722
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.1187946,
+       40.9942969
+      ],
+      [
+       29.1188441,
+       40.993309
+      ],
+      [
+       29.1205487,
+       40.9934146
+      ],
+      [
+       29.1243627,
+       40.9936124
+      ],
+      [
+       29.1256671,
+       40.9936474
+      ],
+      [
+       29.1256003,
+       40.9946489
+      ],
+      [
+       29.1256029,
+       40.9950876
+      ],
+      [
+       29.1255296,
+       40.995141
+      ],
+      [
+       29.1252809,
+       40.9951112
+      ],
+      [
+       29.124812,
+       40.9950642
+      ],
+      [
+       29.1244656,
+       40.9950606
+      ],
+      [
+       29.1235465,
+       40.9952244
+      ],
+      [
+       29.1221829,
+       40.9951729
+      ],
+      [
+       29.1208047,
+       40.9951484
+      ],
+      [
+       29.1202606,
+       40.9950421
+      ],
+      [
+       29.119588,
+       40.9947247
+      ],
+      [
+       29.1188422,
+       40.9943535
+      ],
+      [
+       29.1188037,
+       40.9943328
+      ],
+      [
+       29.1187946,
+       40.9942969
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/440100787",
+   "properties": {
+    "osm": "way/440100787",
+    "osm_url": "https://www.openstreetmap.org/way/440100787",
+    "tags": {
+     "building:levels": "2",
+     "building": "yes",
+     "name": "Köçeoğlu Köşkü"
+    },
+    "osm_timestamp": "2016-09-01T20:17:22",
+    "osm_version": 4,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.0544779,
+     41.0543837
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.0542503,
+       41.0545835
+      ],
+      [
+       29.054294,
+       41.0544983
+      ],
+      [
+       29.0542546,
+       41.0544867
+      ],
+      [
+       29.0542891,
+       41.0544197
+      ],
+      [
+       29.0543285,
+       41.0544312
+      ],
+      [
+       29.0543707,
+       41.0543492
+      ],
+      [
+       29.0543891,
+       41.0543546
+      ],
+      [
+       29.0544487,
+       41.0542388
+      ],
+      [
+       29.0543908,
+       41.0542219
+      ],
+      [
+       29.0544263,
+       41.0541527
+      ],
+      [
+       29.0544842,
+       41.0541696
+      ],
+      [
+       29.0545071,
+       41.0541251
+      ],
+      [
+       29.0545726,
+       41.0541442
+      ],
+      [
+       29.0545794,
+       41.0541311
+      ],
+      [
+       29.054647,
+       41.0541509
+      ],
+      [
+       29.0546403,
+       41.054164
+      ],
+      [
+       29.0547059,
+       41.0541832
+      ],
+      [
+       29.054683,
+       41.0542278
+      ],
+      [
+       29.0547408,
+       41.0542446
+      ],
+      [
+       29.0547051,
+       41.0543137
+      ],
+      [
+       29.0546474,
+       41.0542968
+      ],
+      [
+       29.054588,
+       41.0544127
+      ],
+      [
+       29.0546062,
+       41.054418
+      ],
+      [
+       29.054564,
+       41.0545001
+      ],
+      [
+       29.0546035,
+       41.0545116
+      ],
+      [
+       29.054569,
+       41.0545786
+      ],
+      [
+       29.0545295,
+       41.054567
+      ],
+      [
+       29.0544857,
+       41.0546522
+      ],
+      [
+       29.0544018,
+       41.0546277
+      ],
+      [
+       29.0543899,
+       41.0546509
+      ],
+      [
+       29.0543222,
+       41.0546312
+      ],
+      [
+       29.0543341,
+       41.054608
+      ],
+      [
+       29.0542503,
+       41.0545835
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/462279225",
+   "properties": {
+    "osm": "way/462279225",
+    "osm_url": "https://www.openstreetmap.org/way/462279225",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Anatolium Marmara"
+    },
+    "osm_timestamp": "2021-03-16T10:34:04",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1757771,
+     40.9184467
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.174447,
+       40.9185375
+      ],
+      [
+       29.1745618,
+       40.9183559
+      ],
+      [
+       29.1763978,
+       40.9177234
+      ],
+      [
+       29.1766196,
+       40.9177276
+      ],
+      [
+       29.1770845,
+       40.9179064
+      ],
+      [
+       29.1771466,
+       40.9181258
+      ],
+      [
+       29.1768063,
+       40.9192529
+      ],
+      [
+       29.1761904,
+       40.9192029
+      ],
+      [
+       29.1755289,
+       40.9191491
+      ],
+      [
+       29.1752573,
+       40.9190404
+      ],
+      [
+       29.1746028,
+       40.9187786
+      ],
+      [
+       29.1744742,
+       40.91864
+      ],
+      [
+       29.174447,
+       40.9185375
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/491109460",
+   "properties": {
+    "osm": "way/491109460",
+    "osm_url": "https://www.openstreetmap.org/way/491109460",
+    "tags": {
+     "landuse": "retail",
+     "name": "İstmarina Avm",
+     "operator": "Dap Yapı-Emlak Konut işbirliği",
+     "website": "https://www.istmarinaavm.com"
+    },
+    "osm_timestamp": "2023-04-04T07:34:45",
+    "osm_version": 5,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.2057719,
+     40.8846214
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.2034831,
+       40.8844794
+      ],
+      [
+       29.2047383,
+       40.8843983
+      ],
+      [
+       29.2053866,
+       40.8843174
+      ],
+      [
+       29.2065423,
+       40.8840673
+      ],
+      [
+       29.2073454,
+       40.883871
+      ],
+      [
+       29.2083754,
+       40.883579
+      ],
+      [
+       29.208429,
+       40.8836703
+      ],
+      [
+       29.2084397,
+       40.8838325
+      ],
+      [
+       29.207619,
+       40.8852419
+      ],
+      [
+       29.2064549,
+       40.8854041
+      ],
+      [
+       29.2051889,
+       40.8850228
+      ],
+      [
+       29.2041053,
+       40.8847633
+      ],
+      [
+       29.203644,
+       40.8847633
+      ],
+      [
+       29.2034831,
+       40.8844794
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/500367630",
+   "properties": {
+    "osm": "way/500367630",
+    "osm_url": "https://www.openstreetmap.org/way/500367630",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Akyaka Park AVM"
+    },
+    "osm_timestamp": "2026-01-31T09:49:10",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1127962,
+     41.0333645
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.1114085,
+       41.0341674
+      ],
+      [
+       29.1127325,
+       41.0323155
+      ],
+      [
+       29.1131573,
+       41.0323863
+      ],
+      [
+       29.1135435,
+       41.0324029
+      ],
+      [
+       29.1140896,
+       41.0323322
+      ],
+      [
+       29.1141006,
+       41.0326318
+      ],
+      [
+       29.1131193,
+       41.0340972
+      ],
+      [
+       29.1131017,
+       41.0345376
+      ],
+      [
+       29.1119941,
+       41.0349748
+      ],
+      [
+       29.1114085,
+       41.0341674
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/555640329",
+   "properties": {
+    "osm": "way/555640329",
+    "osm_url": "https://www.openstreetmap.org/way/555640329",
+    "tags": {
+     "barrier": "fence",
+     "landuse": "commercial",
+     "name": "Antplato"
+    },
+    "osm_timestamp": "2026-04-16T13:34:12",
+    "osm_version": 5,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.8077919,
+     41.0296669
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.8072441,
+       41.029174
+      ],
+      [
+       28.808181,
+       41.0291541
+      ],
+      [
+       28.8083003,
+       41.0291516
+      ],
+      [
+       28.8083133,
+       41.0293717
+      ],
+      [
+       28.8083415,
+       41.0298473
+      ],
+      [
+       28.8072567,
+       41.029879
+      ],
+      [
+       28.8072497,
+       41.0294865
+      ],
+      [
+       28.8072441,
+       41.029174
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/566674410",
+   "properties": {
+    "osm": "way/566674410",
+    "osm_url": "https://www.openstreetmap.org/way/566674410",
+    "tags": {
+     "building": "commercial",
+     "name": "Zeruj Port AVM"
+    },
+    "osm_timestamp": "2024-04-22T19:46:14",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.9140459,
+     41.0028709
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9138077,
+       41.0025581
+      ],
+      [
+       28.9142822,
+       41.0025791
+      ],
+      [
+       28.9142391,
+       41.0031627
+      ],
+      [
+       28.9147967,
+       41.0032045
+      ],
+      [
+       28.9147721,
+       41.0034743
+      ],
+      [
+       28.9138724,
+       41.0034208
+      ],
+      [
+       28.9138077,
+       41.0025581
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/571689261",
+   "properties": {
+    "osm": "way/571689261",
+    "osm_url": "https://www.openstreetmap.org/way/571689261",
+    "tags": {
+     "addr:housenumber": "50-54",
+     "addr:street": "İstiklal Caddesi",
+     "building:levels": "4",
+     "building": "yes",
+     "height": "16",
+     "name": "Demirören AVM"
+    },
+    "osm_timestamp": "2022-08-31T22:20:06",
+    "osm_version": 8,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.9800917,
+     41.035041
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9796891,
+       41.0351892
+      ],
+      [
+       28.9799582,
+       41.0346928
+      ],
+      [
+       28.9804756,
+       41.0348928
+      ],
+      [
+       28.9802736,
+       41.0353785
+      ],
+      [
+       28.9800469,
+       41.0353058
+      ],
+      [
+       28.9799498,
+       41.0352746
+      ],
+      [
+       28.979842,
+       41.0352393
+      ],
+      [
+       28.9796891,
+       41.0351892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/656066203",
+   "properties": {
+    "osm": "way/656066203",
+    "osm_url": "https://www.openstreetmap.org/way/656066203",
+    "tags": {
+     "building": "yes",
+     "name": "Viaport Marina"
+    },
+    "osm_timestamp": "2022-02-11T11:32:38",
+    "osm_version": 3,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.3160551,
+     40.8172351
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.3154933,
+       40.8171389
+      ],
+      [
+       29.3159425,
+       40.8167805
+      ],
+      [
+       29.3163511,
+       40.8170282
+      ],
+      [
+       29.3165496,
+       40.8171327
+      ],
+      [
+       29.3162931,
+       40.8174372
+      ],
+      [
+       29.3161987,
+       40.8175493
+      ],
+      [
+       29.3158002,
+       40.8173312
+      ],
+      [
+       29.3154933,
+       40.8171389
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/739733709",
+   "properties": {
+    "osm": "way/739733709",
+    "osm_url": "https://www.openstreetmap.org/way/739733709",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Ataşehir",
+     "addr:housenumber": "8",
+     "addr:neighbourhood": "Barbaros Mahallesi",
+     "addr:postcode": "34746",
+     "addr:street": "Halk Caddesi",
+     "image": "https://www.palladiumatasehir.com.tr/wp-content/uploads/2023/11/DRONE-151-min-1080x810.jpg",
+     "landuse": "retail",
+     "name": "Palladium Alışveriş Merkezi",
+     "website": "https://www.palladiumatasehir.com.tr"
+    },
+    "osm_timestamp": "2025-04-29T08:27:43",
+    "osm_version": 4,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1003669,
+     40.9861586
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.0989752,
+       40.9849954
+      ],
+      [
+       29.0989858,
+       40.9848271
+      ],
+      [
+       29.0991026,
+       40.9846962
+      ],
+      [
+       29.0992407,
+       40.9846641
+      ],
+      [
+       29.099545,
+       40.9846695
+      ],
+      [
+       29.0998317,
+       40.9847015
+      ],
+      [
+       29.1000901,
+       40.9847496
+      ],
+      [
+       29.1005601,
+       40.985097
+      ],
+      [
+       29.1017168,
+       40.985847
+      ],
+      [
+       29.1001784,
+       40.9871398
+      ],
+      [
+       29.0998954,
+       40.9869751
+      ],
+      [
+       29.0997326,
+       40.9867988
+      ],
+      [
+       29.0995946,
+       40.9866011
+      ],
+      [
+       29.0995852,
+       40.9865878
+      ],
+      [
+       29.0995026,
+       40.9864702
+      ],
+      [
+       29.0991522,
+       40.9855191
+      ],
+      [
+       29.0989752,
+       40.9849954
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/818068951",
+   "properties": {
+    "osm": "way/818068951",
+    "osm_url": "https://www.openstreetmap.org/way/818068951",
+    "tags": {
+     "building": "commercial",
+     "name": "İdealistPark"
+    },
+    "osm_timestamp": "2020-06-29T20:56:31",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.180979,
+     41.0141603
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.1802469,
+       41.0139489
+      ],
+      [
+       29.1802485,
+       41.0136482
+      ],
+      [
+       29.1813343,
+       41.0134187
+      ],
+      [
+       29.1817289,
+       41.0140655
+      ],
+      [
+       29.1814577,
+       41.0142147
+      ],
+      [
+       29.1814849,
+       41.0142557
+      ],
+      [
+       29.1813707,
+       41.0142989
+      ],
+      [
+       29.1815647,
+       41.0145906
+      ],
+      [
+       29.1815162,
+       41.0146731
+      ],
+      [
+       29.1810504,
+       41.0149338
+      ],
+      [
+       29.1810129,
+       41.0149373
+      ],
+      [
+       29.1806294,
+       41.0145163
+      ],
+      [
+       29.1807975,
+       41.0144291
+      ],
+      [
+       29.1807362,
+       41.0143617
+      ],
+      [
+       29.1804829,
+       41.0142355
+      ],
+      [
+       29.1803423,
+       41.0141058
+      ],
+      [
+       29.1802469,
+       41.0139489
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/84193306",
+   "properties": {
+    "osm": "way/84193306",
+    "osm_url": "https://www.openstreetmap.org/way/84193306",
+    "tags": {
+     "addr:city": "İstanbul",
+     "addr:district": "Şişli",
+     "addr:neighbourhood": "Halil Rıfat Paşa",
+     "addr:postcode": "34384",
+     "addr:street": "Yüzer Havuz Sokağı",
+     "email": "ablok@perpa.com",
+     "fax": "+90 212 222 81 46",
+     "landuse": "commercial",
+     "name:en": "Perpa Trade Center",
+     "name": "Perpa Ticaret Merkezi",
+     "phone": "+90 212 222 81 43",
+     "website": "https://www.perpa.com/",
+     "wheelchair": "yes",
+     "wikidata": "Q6098844",
+     "wikimedia_commons": "Category:Perpa Trade Center",
+     "wikipedia": "tr:Perpa"
+    },
+    "osm_timestamp": "2026-01-10T10:46:52",
+    "osm_version": 16,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.9702395,
+     41.0606681
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9681395,
+       41.0599046
+      ],
+      [
+       28.9682403,
+       41.0597033
+      ],
+      [
+       28.9684023,
+       41.059522
+      ],
+      [
+       28.9696134,
+       41.0591031
+      ],
+      [
+       28.969842,
+       41.0590814
+      ],
+      [
+       28.9702659,
+       41.0591687
+      ],
+      [
+       28.9720948,
+       41.0610802
+      ],
+      [
+       28.9720643,
+       41.0614734
+      ],
+      [
+       28.9702553,
+       41.0624329
+      ],
+      [
+       28.9684336,
+       41.060256
+      ],
+      [
+       28.9681395,
+       41.0599046
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/914093275",
+   "properties": {
+    "osm": "way/914093275",
+    "osm_url": "https://www.openstreetmap.org/way/914093275",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Canpark AVM"
+    },
+    "osm_timestamp": "2022-11-25T19:07:07",
+    "osm_version": 2,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     29.1064904,
+     41.024963
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       29.105005,
+       41.0246892
+      ],
+      [
+       29.1076859,
+       41.0243246
+      ],
+      [
+       29.1077471,
+       41.0245554
+      ],
+      [
+       29.1079279,
+       41.0252367
+      ],
+      [
+       29.10542,
+       41.0256312
+      ],
+      [
+       29.105005,
+       41.0246892
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "way/928009755",
+   "properties": {
+    "osm": "way/928009755",
+    "osm_url": "https://www.openstreetmap.org/way/928009755",
+    "tags": {
+     "landuse": "commercial",
+     "name": "Galataport"
+    },
+    "osm_timestamp": "2024-08-31T18:33:19",
+    "osm_version": 5,
+    "lifecycle": null,
+    "geometry_type": "Polygon",
+    "point": [
+     28.980025,
+     41.024095
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.9773587,
+       41.0226784
+      ],
+      [
+       28.977726,
+       41.0223062
+      ],
+      [
+       28.9785756,
+       41.0228638
+      ],
+      [
+       28.9815329,
+       41.024778
+      ],
+      [
+       28.9813709,
+       41.024854
+      ],
+      [
+       28.9804789,
+       41.0246891
+      ],
+      [
+       28.9786657,
+       41.0235009
+      ],
+      [
+       28.9778718,
+       41.022978
+      ],
+      [
+       28.9773587,
+       41.0226784
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

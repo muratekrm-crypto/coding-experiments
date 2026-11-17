@@ -1,0 +1,914 @@
+{
+ "source": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
+ "revision_id": 38148688,
+ "retrieved_at": "2026-11-17T14:21:30Z",
+ "sha256": "9a3f4024948999e1f4a9315bbcacd2ea4c8803096673b78c234b8002f8df7775",
+ "license": "CC BY-SA 4.0 — Vikipedi katkıda bulunanları",
+ "role": "lead only — never sufficient evidence on its own",
+ "entries": [
+  {
+   "name": "Avlu34",
+   "district": "Arnavutköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Avlu34"
+  },
+  {
+   "name": "Brandium",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Brandium"
+  },
+  {
+   "name": "Bulvar 216",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Bulvar 216"
+  },
+  {
+   "name": "City's İstanbul",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "City's İstanbul"
+  },
+  {
+   "name": "Metropol İstanbul",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Metropol İstanbul"
+  },
+  {
+   "name": "Novada",
+   "district": "Ataşehir",
+   "status_hint": "sold",
+   "note": "Satıldı",
+   "article": null,
+   "raw": "Novada ( Satıldı ) [ 1 ] [ 2 ]"
+  },
+  {
+   "name": "Optimum",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Optimum"
+  },
+  {
+   "name": "Palladium",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Palladium"
+  },
+  {
+   "name": "Watergarden",
+   "district": "Ataşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Watergarden"
+  },
+  {
+   "name": "Pelican Mall",
+   "district": "Avcılar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Pelican Mall"
+  },
+  {
+   "name": "212 Outlet",
+   "district": "Bağcılar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "212 Outlet"
+  },
+  {
+   "name": "Güneşlipark",
+   "district": "Bağcılar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Güneşlipark"
+  },
+  {
+   "name": "Oasis Cadde",
+   "district": "Bağcılar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Oasis Cadde"
+  },
+  {
+   "name": "Kadir Has",
+   "district": "Bahçelievler",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Kadir Has"
+  },
+  {
+   "name": "Metroport",
+   "district": "Bahçelievler",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Metroport"
+  },
+  {
+   "name": "Ömür Plaza",
+   "district": "Bahçelievler",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Ömür Plaza"
+  },
+  {
+   "name": "Starcity",
+   "district": "Bahçelievler",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Starcity"
+  },
+  {
+   "name": "Koçtaş AVM",
+   "district": "Bahçelievler",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Koçtaş AVM"
+  },
+  {
+   "name": "Airport Outlet",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Airport Outlet"
+  },
+  {
+   "name": "Aqua Florya",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Aqua Florya"
+  },
+  {
+   "name": "Ataköy Plus (A Plus)",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Ataköy Plus (A Plus)"
+  },
+  {
+   "name": "Atrium",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Atrium"
+  },
+  {
+   "name": "Capacity",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Capacity"
+  },
+  {
+   "name": "Carousel",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Carousel"
+  },
+  {
+   "name": "Flyinn",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Flyinn"
+  },
+  {
+   "name": "Galleria",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Galleria"
+  },
+  {
+   "name": "Marmara Forum",
+   "district": "Bakırköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Marmara Forum"
+  },
+  {
+   "name": "Town Center AVM",
+   "district": "Bakırköy",
+   "status_hint": "closed",
+   "note": "kapatıldı",
+   "article": null,
+   "raw": "Town Center AVM (kapatıldı)"
+  },
+  {
+   "name": "Deposite Outlet",
+   "district": "Başakşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Deposite Outlet"
+  },
+  {
+   "name": "Mall of İstanbul",
+   "district": "Başakşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Mall of İstanbul"
+  },
+  {
+   "name": "Olimpa",
+   "district": "Başakşehir",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Olimpa"
+  },
+  {
+   "name": "Forum İstanbul",
+   "district": "Bayrampaşa",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Forum İstanbul"
+  },
+  {
+   "name": "Akvaryum",
+   "district": "Bayrampaşa",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Akvaryum"
+  },
+  {
+   "name": "Akmerkez",
+   "district": "Beşiktaş",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Akmerkez"
+  },
+  {
+   "name": "Zorlu Center",
+   "district": "Beşiktaş",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Zorlu Center"
+  },
+  {
+   "name": "AcrLoft",
+   "district": "Beykoz",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "AcrLoft"
+  },
+  {
+   "name": "Beylicium",
+   "district": "Beylikdüzü",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Beylicium"
+  },
+  {
+   "name": "Beylikdüzü Migros",
+   "district": "Beylikdüzü",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Beylikdüzü Migros"
+  },
+  {
+   "name": "Perlavista",
+   "district": "Beylikdüzü",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Perlavista"
+  },
+  {
+   "name": "Demirören İstiklal",
+   "district": "Beyoğlu",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Demirören İstiklal"
+  },
+  {
+   "name": "Galataport",
+   "district": "Beyoğlu",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Galataport"
+  },
+  {
+   "name": "Grand Pera",
+   "district": "Beyoğlu",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Grand Pera"
+  },
+  {
+   "name": "Atirus",
+   "district": "Büyükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Atirus"
+  },
+  {
+   "name": "Aymerkez",
+   "district": "Büyükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Aymerkez"
+  },
+  {
+   "name": "First Avenue AVM",
+   "district": "Büyükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "First Avenue AVM"
+  },
+  {
+   "name": "Akbatı",
+   "district": "Esenyurt",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Akbatı"
+  },
+  {
+   "name": "City Center",
+   "district": "Esenyurt",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "City Center"
+  },
+  {
+   "name": "Marmara Park",
+   "district": "Esenyurt",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Marmara Park"
+  },
+  {
+   "name": "Torium",
+   "district": "Esenyurt",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Torium"
+  },
+  {
+   "name": "Axis İstanbul AVM",
+   "district": "Eyüpsultan",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Axis İstanbul AVM"
+  },
+  {
+   "name": "Vialand",
+   "district": "Eyüpsultan",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Vialand"
+  },
+  {
+   "name": "White Hill",
+   "district": "Eyüpsultan",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "White Hill"
+  },
+  {
+   "name": "Eyüp Park",
+   "district": "Eyüpsultan",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Eyüp Park"
+  },
+  {
+   "name": "Biz Cevahir",
+   "district": "Eyüpsultan",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Biz Cevahir"
+  },
+  {
+   "name": "Asitane Historia",
+   "district": "Fatih",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Asitane Historia"
+  },
+  {
+   "name": "Venezia Mega Outlet",
+   "district": "Gaziosmanpaşa",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Venezia Mega Outlet"
+  },
+  {
+   "name": "Güngören Park",
+   "district": "Güngören",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Güngören Park"
+  },
+  {
+   "name": "Kale Outlet Center",
+   "district": "Güngören",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Kale Outlet Center"
+  },
+  {
+   "name": "Kozzy",
+   "district": "Kadıköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Kozzy"
+  },
+  {
+   "name": "Tepe Nautilus",
+   "district": "Kadıköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Tepe Nautilus"
+  },
+  {
+   "name": "Terminal Kadıköy",
+   "district": "Kadıköy",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Terminal Kadıköy [ 3 ]"
+  },
+  {
+   "name": "AXİS AVM",
+   "district": "Kağıthane",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "AXİS AVM"
+  },
+  {
+   "name": "Sapphire İstanbul",
+   "district": "Kağıthane",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Sapphire İstanbul"
+  },
+  {
+   "name": "Anatolium Marmara",
+   "district": "Kartal",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Anatolium Marmara"
+  },
+  {
+   "name": "İstmarina",
+   "district": "Kartal",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "İstmarina"
+  },
+  {
+   "name": "Arena Park",
+   "district": "Küçükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Arena Park"
+  },
+  {
+   "name": "ArmoniPark Outlet Center",
+   "district": "Küçükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "ArmoniPark Outlet Center"
+  },
+  {
+   "name": "Tema World",
+   "district": "Küçükçekmece",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Tema World"
+  },
+  {
+   "name": "Grandhaus",
+   "district": "Maltepe",
+   "status_hint": "closed",
+   "note": "kapatıldı",
+   "article": null,
+   "raw": "Grandhaus (kapatıldı)"
+  },
+  {
+   "name": "Hilltown Küçükyalı",
+   "district": "Maltepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Hilltown Küçükyalı"
+  },
+  {
+   "name": "Maltepe Park",
+   "district": "Maltepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Maltepe Park"
+  },
+  {
+   "name": "Maltepe Piazza",
+   "district": "Maltepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Maltepe Piazza"
+  },
+  {
+   "name": "Ritim İstanbul",
+   "district": "Maltepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Ritim İstanbul"
+  },
+  {
+   "name": "Yay/Ada AVM",
+   "district": "Maltepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Yay/Ada AVM"
+  },
+  {
+   "name": "Atlantis",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Atlantis"
+  },
+  {
+   "name": "Home City",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Home City"
+  },
+  {
+   "name": "Marintürk",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Marintürk"
+  },
+  {
+   "name": "Neomarin",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Neomarin"
+  },
+  {
+   "name": "Pendorya",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Pendorya"
+  },
+  {
+   "name": "Viaport Asya",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Viaport Asya"
+  },
+  {
+   "name": "Lens AVM",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Lens AVM"
+  },
+  {
+   "name": "Zeruj Mall Anatolia",
+   "district": "Pendik",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Zeruj Mall Anatolia"
+  },
+  {
+   "name": "Astoria",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Astoria"
+  },
+  {
+   "name": "Cevahir",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Cevahir"
+  },
+  {
+   "name": "City's Nişantaşı",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "City's Nişantaşı"
+  },
+  {
+   "name": "Kanyon Levent",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Kanyon Levent"
+  },
+  {
+   "name": "Metrocity",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Metrocity"
+  },
+  {
+   "name": "ÖzdilekPark İstanbul",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "ÖzdilekPark İstanbul"
+  },
+  {
+   "name": "Trump",
+   "district": "Şişli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Trump"
+  },
+  {
+   "name": "ÇamsanPark AVM",
+   "district": "Sancaktepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "ÇamsanPark AVM"
+  },
+  {
+   "name": "Rings AVM",
+   "district": "Sancaktepe",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Rings AVM"
+  },
+  {
+   "name": "İstinye Park",
+   "district": "Sarıyer",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "İstinye Park"
+  },
+  {
+   "name": "Vadistanbul",
+   "district": "Sarıyer",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Vadistanbul"
+  },
+  {
+   "name": "UNIQ İstanbul",
+   "district": "Sarıyer",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "UNIQ İstanbul"
+  },
+  {
+   "name": "Silivri AVM",
+   "district": "Silivri",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Silivri AVM"
+  },
+  {
+   "name": "Vega AVM",
+   "district": "Silivri",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Vega AVM"
+  },
+  {
+   "name": "AtlasPark AVM",
+   "district": "Sultanbeyli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "AtlasPark AVM"
+  },
+  {
+   "name": "Plato AVM",
+   "district": "Sultanbeyli",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Plato AVM"
+  },
+  {
+   "name": "Vega AVM",
+   "district": "Sultangazi",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Vega AVM"
+  },
+  {
+   "name": "Viaport Marina",
+   "district": "Tuzla",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Viaport Marina"
+  },
+  {
+   "name": "Tuzla Port",
+   "district": "Tuzla",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Tuzla Port"
+  },
+  {
+   "name": "Akyaka Park",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Akyaka Park"
+  },
+  {
+   "name": "Buyaka",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Buyaka"
+  },
+  {
+   "name": "Canpark",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Canpark"
+  },
+  {
+   "name": "Metrocorner",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Metrocorner"
+  },
+  {
+   "name": "Metrogarden",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Metrogarden"
+  },
+  {
+   "name": "Meydan İstanbul",
+   "district": "Ümraniye",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Meydan İstanbul"
+  },
+  {
+   "name": "Akasya Acıbadem",
+   "district": "Üsküdar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Akasya Acıbadem"
+  },
+  {
+   "name": "Capitol AVM",
+   "district": "Üsküdar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Capitol AVM"
+  },
+  {
+   "name": "NevÇarşı Üsküdar",
+   "district": "Üsküdar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "NevÇarşı Üsküdar"
+  },
+  {
+   "name": "Emaar Square Mall",
+   "district": "Üsküdar",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Emaar Square Mall"
+  },
+  {
+   "name": "Olivium Outlet Center",
+   "district": "Zeytinburnu",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Olivium Outlet Center"
+  },
+  {
+   "name": "Zeruj Port",
+   "district": "Zeytinburnu",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "Zeruj Port"
+  }
+ ]
+}

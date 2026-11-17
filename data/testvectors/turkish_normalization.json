@@ -1,0 +1,64 @@
+{
+  "_comment": "Shared test vectors for the Python (pipeline/avm_pipeline/textnorm.py) and TypeScript (packages/core/src/text/turkish.ts) normalisers. Both test suites load this file, so the two implementations cannot drift apart.",
+  "lower": [
+    ["ISPARTA", "ısparta"],
+    ["İSTANBUL", "istanbul"],
+    ["DİYARBAKIR", "diyarbakır"],
+    ["Iğdır", "ığdır"],
+    ["KAHVE DÜNYASI", "kahve dünyası"],
+    ["ŞİŞLİ", "şişli"],
+    ["ÇAĞLAYAN", "çağlayan"],
+    ["WC", "wc"]
+  ],
+  "upper": [
+    ["istanbul", "İSTANBUL"],
+    ["ısparta", "ISPARTA"],
+    ["kahve dünyası", "KAHVE DÜNYASI"],
+    ["şişli", "ŞİŞLİ"],
+    ["iğne", "İĞNE"]
+  ],
+  "fold": [
+    ["Kahve Dünyası", "kahve dunyasi"],
+    ["KAHVE DÜNYASI", "kahve dunyasi"],
+    ["kahve dunyasi", "kahve dunyasi"],
+    ["KAHVE DUNYASI", "kahve dunyasi"],
+    ["İstinyePark", "istinyepark"],
+    ["ISTINYE PARK", "istinye park"],
+    ["Şişli", "sisli"],
+    ["SISLI", "sisli"],
+    ["Çağlayan Ğ ö Ü", "caglayan g o u"],
+    ["Marks & Spencer", "marks ve spencer"],
+    ["Marks ve Spencer", "marks ve spencer"],
+    ["D&R", "d ve r"],
+    ["LC Waikiki", "lc waikiki"],
+    ["İstanbul'daki", "istanbuldaki"],
+    ["City’s Nişantaşı", "citys nisantasi"],
+    ["  Yürüyen   Merdiven ", "yuruyen merdiven"],
+    ["A.V.M.", "a v m"],
+    ["Mescit (Kadın)", "mescit kadin"],
+    ["Hâl", "hal"],
+    ["Café Nero", "cafe nero"],
+    ["1. Kat", "1 kat"],
+    ["", ""]
+  ],
+  "core_key": [
+    ["Forum İstanbul Alışveriş ve Yaşam Merkezi", "forum istanbul"],
+    ["ISTANBUL CEVAHIR ALISVERIS VE EGLENCE MERKEZI", "istanbul cevahir"],
+    ["İstanbul Cevahir Alışveriş ve Eğlence Merkezi", "istanbul cevahir"],
+    ["Akasya Alışveriş Merkezi", "akasya"],
+    ["Mall of İstanbul", "of istanbul"],
+    ["Zorlu Center", "zorlu"],
+    ["A.V.M. 34", "34"],
+    ["AVM", "avm"],
+    ["Olivium Outlet Center", "olivium outlet"]
+  ],
+  "compact_key": [
+    ["İstinye Park", "istinyepark"],
+    ["İstinyePark", "istinyepark"],
+    ["ISTINYE PARK", "istinyepark"],
+    ["MARMARAPARK", "marmarapark"],
+    ["Marmara Park", "marmarapark"],
+    ["Starcity Outlet Center", "starcityoutlet"],
+    ["STAR CITY OUTLET CENTER", "starcityoutlet"]
+  ]
+}

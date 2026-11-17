@@ -1,0 +1,48 @@
+{
+ "acquired_at": "2026-11-17T14:20:16Z",
+ "sources": {
+  "osm": {
+   "via": "https://qlever.dev/api/osm-planet",
+   "index": {
+    "name_index": "OpenStreetMap, PBF from https://planet.openstreetmap.org/pbf/planet-260921.osm.pbf, converted to RDF TTL and enhanced by DE-9IM triples using osm2rdf",
+    "planet_dump_date": "2026-09-21"
+   },
+   "license": "ODbL 1.0 — © OpenStreetMap contributors",
+   "districts": 39,
+   "shop_mall_objects": 318,
+   "name_leads_kept": 64,
+   "name_leads_candidates": 277,
+   "malls_with_any_indoor_signal": 103,
+   "second_pass": {
+    "clusters_without_position": 78,
+    "search_tokens": 42,
+    "candidates": 284,
+    "kept": 31
+   }
+  },
+  "wikidata": {
+   "via": "https://qlever.dev/api/wikidata",
+   "index": {
+    "name_index": "Complete Wikidata, TTL from https://dumps.wikimedia.org/wikidatawiki/entities (latest-all.ttl.bz2 from 10.08.2026 munged, latest-lexemes.ttl.bz2 from 07.08.2026), updated LIVE"
+   },
+   "license": "CC0 1.0 — Wikidata",
+   "items": 374
+  },
+  "ayd": {
+   "url": "https://ayd.org.tr/alisveris-merkezleri",
+   "sha256": "ba19ab4feab6451b3e0fe632796a25621f56f5d6a4b050cfaba16796b562ad98",
+   "all_turkey": 442,
+   "istanbul": 126
+  },
+  "wikipedia": {
+   "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
+   "revision_id": 38148688,
+   "entries": 113
+  },
+  "ibb_acik_veri": {
+   "url": "https://data.ibb.gov.tr/",
+   "status": "unreachable from the build environment (connection reset on every attempt)",
+   "used": false
+  }
+ }
+}

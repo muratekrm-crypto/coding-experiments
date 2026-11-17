@@ -1,0 +1,1143 @@
+{
+ "source": "https://ayd.org.tr/alisveris-merkezleri",
+ "retrieved_at": "2026-11-17T14:21:28Z",
+ "sha256": "ba19ab4feab6451b3e0fe632796a25621f56f5d6a4b050cfaba16796b562ad98",
+ "rights": "© AYD",
+ "note": "© AYD. No robots.txt (404) and no terms-of-use page found on 2026-11-17. Used as a cross-reference; written permission should be requested before any AYD-derived value is published.",
+ "records": [
+  {
+   "ayd_id": 3374,
+   "name": "212 ISTANBUL POWER OUTLET AVM",
+   "district": "Bağcılar",
+   "start_year": 2009,
+   "website": "https://212outlet.com/",
+   "address": "Mahmutbey, Taşocağı Yolu No:5",
+   "postcode": "34218"
+  },
+  {
+   "ayd_id": 3375,
+   "name": "42 MASLAK ISTANBUL",
+   "district": "Sarıyer",
+   "start_year": 2017,
+   "website": "http://42maslak.com/tr/",
+   "address": "42 MASLAK AHİ EVRAN CAD NO:6",
+   "postcode": "34485"
+  },
+  {
+   "ayd_id": 3376,
+   "name": "A PLUS ATAKOY ALISVERIS MERKEZI",
+   "district": "Bakırköy",
+   "start_year": 2010,
+   "website": "http://atakoyplus.com/",
+   "address": "Adnan Kahveci Bulvarı 6.Kısım Ataköy",
+   "postcode": "34158"
+  },
+  {
+   "ayd_id": 3377,
+   "name": "ADDRESISTANBUL EV DEKORASYON MERKEZI",
+   "district": "Şişli",
+   "start_year": 2005,
+   "website": "https://www.addresistanbul.com/",
+   "address": "Halide Edip Adıvar Bulvarı No: 3A",
+   "postcode": "34382"
+  },
+  {
+   "ayd_id": 3378,
+   "name": "AIRPORT OUTLET CENTER",
+   "district": "Bakırköy",
+   "start_year": 2008,
+   "website": "http://airportavm.com.tr/",
+   "address": "Londra Asfalti Kuleli Mevkii E-5 Karayolu Üzeri",
+   "postcode": "34158"
+  },
+  {
+   "ayd_id": 3379,
+   "name": "AKASYA ACIBADEM AVM",
+   "district": "Üsküdar",
+   "start_year": 2014,
+   "website": "http://ak-asya.com.tr/",
+   "address": "Acıbadem, Çeçen Sokağı",
+   "postcode": "34460"
+  },
+  {
+   "ayd_id": 3380,
+   "name": "AKBATI ALISVERIS VE YASAM MERKEZI",
+   "district": "Esenyurt",
+   "start_year": 2011,
+   "website": "http://www.akbati.com/",
+   "address": "Sanayi, 1655. Sokak No:6",
+   "postcode": "34538"
+  },
+  {
+   "ayd_id": 3381,
+   "name": "AKMERKEZ",
+   "district": "Beşiktaş",
+   "start_year": 1993,
+   "website": "http://www.akmerkez.com.tr/tr",
+   "address": "Nispetiye Cad. Etiler",
+   "postcode": "34337"
+  },
+  {
+   "ayd_id": 3382,
+   "name": "AKVARYUM MOBILYACILAR ÇARŞISI",
+   "district": "Bayrampaşa",
+   "start_year": 2005,
+   "website": "http://akvaryumcarsi.com/",
+   "address": "Abdi İpekçi Caddesi No:4/1",
+   "postcode": "34040"
+  },
+  {
+   "ayd_id": 3383,
+   "name": "AKYAKA PARK",
+   "district": "Ümraniye",
+   "start_year": 2016,
+   "website": "http://www.akyakapark.com/",
+   "address": "İNKILAP MAH. KÜÇÜKSU CAD.",
+   "postcode": "34370"
+  },
+  {
+   "ayd_id": 3384,
+   "name": "ANATOLIUM MARMARA",
+   "district": "Kartal",
+   "start_year": 2018,
+   "website": "https://www.anatolium-marmara.com/",
+   "address": "Soğanlık Yeni Mah, Soğanlık D-100 Kuzey Yanyol Cad. No:72",
+   "postcode": "34865"
+  },
+  {
+   "ayd_id": 3385,
+   "name": "AQUA FLORYA",
+   "district": "Bakırköy",
+   "start_year": 2012,
+   "website": "https://aquaflorya.com/",
+   "address": "Şenlikköy Mahallesi Yeşilköy Halkalı Cad. No:93",
+   "postcode": "34153"
+  },
+  {
+   "ayd_id": 3386,
+   "name": "ARENAPARK ALISVERIS VE YASAM MERKEZI",
+   "district": "Küçükçekmece",
+   "start_year": 2011,
+   "website": "https://www.arenaparkavm.com/",
+   "address": "Atakent Mah. Çiçekli Vadi Cad. No. 1",
+   "postcode": "34200"
+  },
+  {
+   "ayd_id": 3387,
+   "name": "ARMONI PARK OUTLET CENTER",
+   "district": "Küçükçekmece",
+   "start_year": 2008,
+   "website": "https://www.armonipark.com/",
+   "address": "Tevfikbey Mah. Halkalı Cad. No: 130",
+   "postcode": "34295"
+  },
+  {
+   "ayd_id": 3388,
+   "name": "ASTORIA",
+   "district": "Şişli",
+   "start_year": 2014,
+   "website": "http://www.astoria.com.tr/-astoria",
+   "address": "Büyükdere Caddesi, No: 127, Astoria Kuleleri, Astoria AVM Esentepe",
+   "postcode": "34394"
+  },
+  {
+   "ayd_id": 3389,
+   "name": "ASYAPARK OUTLET",
+   "district": "Ümraniye",
+   "start_year": 2007,
+   "website": null,
+   "address": "Necip Fazıl, Alemdağ Cd Outlet No:848, Dudullu Organize Sanayi Bölgesi",
+   "postcode": "34773"
+  },
+  {
+   "ayd_id": 3390,
+   "name": "ATIRUS ALISVERIS VE IS MERKEZI",
+   "district": "Büyükçekmece",
+   "start_year": 2005,
+   "website": "https://www.atirus.com.tr/",
+   "address": "Fatih Mh Rızaküçükoğlu Paşa Cad. No:40",
+   "postcode": "34500"
+  },
+  {
+   "ayd_id": 3391,
+   "name": "ATLASPARK",
+   "district": "Sultanbeyli",
+   "start_year": 2015,
+   "website": "http://www.atlasparkavm.com/",
+   "address": "Abdurrahmangazi Mah. Fatih Bulvarı No: 67/1",
+   "postcode": "34920"
+  },
+  {
+   "ayd_id": 3392,
+   "name": "ATRIUM AVM",
+   "district": "Bakırköy",
+   "start_year": 1989,
+   "website": "http://www.atrium.com.tr/",
+   "address": "Atakoy 7-8-9-10. Mah. Karanfil Sok. No:2",
+   "postcode": "34156"
+  },
+  {
+   "ayd_id": 3393,
+   "name": "AVLU 34",
+   "district": "Arnavutköy",
+   "start_year": 2018,
+   "website": "http://www.avlu34.com/",
+   "address": "Arnavutköy Merkez Mahallesi",
+   "postcode": "34275"
+  },
+  {
+   "ayd_id": 3394,
+   "name": "AXIS ISTANBUL",
+   "district": "Eyüpsultan",
+   "start_year": 2016,
+   "website": "http://www.axisistanbulavm.com.tr/",
+   "address": "Topçular Mah.,Osman Gazi Cd. No:2",
+   "postcode": "34055"
+  },
+  {
+   "ayd_id": 3395,
+   "name": "AXIS KAGITHANE",
+   "district": "Kağıthane",
+   "start_year": 2013,
+   "website": "http://axisavm.com.tr/",
+   "address": "Merkez Mah. Cendere Cad. No:28",
+   "postcode": "34406"
+  },
+  {
+   "ayd_id": 3396,
+   "name": "AYMERKEZ",
+   "district": "Büyükçekmece",
+   "start_year": 2003,
+   "website": null,
+   "address": "Murat Çeşme, D100 Aymerkez AVM",
+   "postcode": "34535"
+  },
+  {
+   "ayd_id": 3397,
+   "name": "BEYLICIUM",
+   "district": "Beylikdüzü",
+   "start_year": 2006,
+   "website": "http://www.beyliciumavm.net/",
+   "address": "Büyükşehir mah. Belediye cad. No:22",
+   "postcode": "34520"
+  },
+  {
+   "ayd_id": 3398,
+   "name": "BEYLIKDUZU MIGROS AVM",
+   "district": "Beylikdüzü",
+   "start_year": 1997,
+   "website": "https://www.beylikduzumigrosavm.com/",
+   "address": "Barış Mah. Sakarya Cad. No.1",
+   "postcode": "34520"
+  },
+  {
+   "ayd_id": 3399,
+   "name": "BIZ CEVAHIR HALIC AVM",
+   "district": "Eyüpsultan",
+   "start_year": 2016,
+   "website": "http://www.bizcevahirhalicavm.com/",
+   "address": "VARDAR BULVARI 5-11 ALİBEYKÖY",
+   "postcode": "34050"
+  },
+  {
+   "ayd_id": 3400,
+   "name": "BRANDIUM AVM",
+   "district": "Ataşehir",
+   "start_year": 2013,
+   "website": "http://www.brandium.com.tr/",
+   "address": "Küçükbakkalköy mah. Dudullu Yolu Cad. No:23-25",
+   "postcode": "34758"
+  },
+  {
+   "ayd_id": 3401,
+   "name": "BULVAR 216",
+   "district": "Ataşehir",
+   "start_year": 2014,
+   "website": "https://www.bulvar216.com/",
+   "address": "Ataşehir Bulvarı, Gelincik Sk No: 1",
+   "postcode": "34746"
+  },
+  {
+   "ayd_id": 3402,
+   "name": "BUYAKA ALISVERIS MERKEZI",
+   "district": "Ümraniye",
+   "start_year": 2012,
+   "website": "https://www.buyaka.com.tr/",
+   "address": "Fatih Sultan Mehmet Mh Balkan Cd. No: 56 Tepeüstü",
+   "postcode": "34770"
+  },
+  {
+   "ayd_id": 3403,
+   "name": "CADDE 1453",
+   "district": "Sarıyer",
+   "start_year": 2016,
+   "website": "http://www.maslak1453residence.com/cadde-1453/",
+   "address": "Maslak, Maslak 1453 Cd",
+   "postcode": "34398"
+  },
+  {
+   "ayd_id": 3404,
+   "name": "CANPARK AVM&OTEL (UMRANIYE AVM)",
+   "district": "Ümraniye",
+   "start_year": 2014,
+   "website": "http://www.canparkavm.com.tr/tr",
+   "address": "Yamanevler Mah. Alemdağ Cad. No: 169",
+   "postcode": "34768"
+  },
+  {
+   "ayd_id": 3405,
+   "name": "CAPACITY AVM",
+   "district": "Bakırköy",
+   "start_year": 2007,
+   "website": "https://www.capacity.com.tr/",
+   "address": "Ataköy 1. Kısım Mahallesi Fişekhane Caddesi No: 7",
+   "postcode": "34158"
+  },
+  {
+   "ayd_id": 3406,
+   "name": "CAPITOL ALISVERIS VE EGLENCE MERKEZI",
+   "district": "Üsküdar",
+   "start_year": 1993,
+   "website": "https://www.capitol.com.tr/",
+   "address": "Mahir İz Caddesi 34662 Altunizade",
+   "postcode": "34662"
+  },
+  {
+   "ayd_id": 3407,
+   "name": "CAROUSEL ALISVERIS VE YASAM MERKEZI",
+   "district": "Bakırköy",
+   "start_year": 1995,
+   "website": "https://www.carousel.com.tr/",
+   "address": "Zeytinlik Mah. Fişekhane Cad. No:5",
+   "postcode": "34140"
+  },
+  {
+   "ayd_id": 3408,
+   "name": "CARREFOUR HARAMIDERE ALISVERIS MERKEZI",
+   "district": "Esenyurt",
+   "start_year": 2001,
+   "website": null,
+   "address": "Güzelyurt Mh. Mustafa Kemal Caddesi, 38. Sokak, No: 6",
+   "postcode": null
+  },
+  {
+   "ayd_id": 3409,
+   "name": "CARREFOURSA BAYRAMPASA ALISVERIS MERKEZI",
+   "district": null,
+   "start_year": 2003,
+   "website": null,
+   "address": null,
+   "postcode": null
+  },
+  {
+   "ayd_id": 3410,
+   "name": "CARREFOURSA MALTEPE PARK",
+   "district": null,
+   "start_year": 2005,
+   "website": null,
+   "address": null,
+   "postcode": null
+  },
+  {
+   "ayd_id": 3411,
+   "name": "CITY CENTER ESENYURT",
+   "district": "Esenyurt",
+   "start_year": 2017,
+   "website": "https://www.citycenteroutlet.com/",
+   "address": "Zafer Mahallesi Doğan Araslı Bulvarı No:79/1-1",
+   "postcode": "34513"
+  },
+  {
+   "ayd_id": 3412,
+   "name": "CITY'S NISANTASI",
+   "district": "Şişli",
+   "start_year": 2008,
+   "website": "http://citysnisantasi.com/tr",
+   "address": "Teşvikiye, Teşvikiye Cd. No:162",
+   "postcode": "34365"
+  },
+  {
+   "ayd_id": 3413,
+   "name": "DEMIROREN ISTIKLAL ALISVERIS MERKEZI",
+   "district": "Beyoğlu",
+   "start_year": 2011,
+   "website": "http://www.demirorenistiklal.com/",
+   "address": "İstiklal Caddesi, No:50-54",
+   "postcode": null
+  },
+  {
+   "ayd_id": 3414,
+   "name": "DEPOSITE IS VE OUTLET MERKEZI",
+   "district": "Başakşehir",
+   "start_year": 2008,
+   "website": "http://www.deposite.com.tr/",
+   "address": "Dolapdere Sanayi sitesi, Organize Sanayi Sitesi 1, Organize Sanayi Sitesi 2, İstoç Yolu İkitelli",
+   "postcode": "34490"
+  },
+  {
+   "ayd_id": 3415,
+   "name": "DOGUS CENTER MASLAK",
+   "district": "Sarıyer",
+   "start_year": 2006,
+   "website": "https://www.dogusgyo.com.tr/tr/portfoy-bilgileri/portfoydeki-gayrimenkuller/dogus-center-maslak.aspx",
+   "address": "Doğuş Center Maslak, Maslak Mah. Ahi Evran Cad. No: 4/7 Maslak",
+   "postcode": "34398"
+  },
+  {
+   "ayd_id": 3416,
+   "name": "EMAAR SQUARE",
+   "district": "Üsküdar",
+   "start_year": 2017,
+   "website": "https://www.emaarsquaremall.com/",
+   "address": "Ünalan Libadiye Cad. No:88",
+   "postcode": "34700"
+  },
+  {
+   "ayd_id": 3417,
+   "name": "ESKULE ALISVERIS IS VE YASAM MERKEZI",
+   "district": "Esenyurt",
+   "start_year": 2010,
+   "website": null,
+   "address": "Sultaniye Mah, Doğan Araslı Bulv. Cumhuriyet Meydanı Karşısı No:170",
+   "postcode": "34510"
+  },
+  {
+   "ayd_id": 3418,
+   "name": "EYUP PARK AVM",
+   "district": "Eyüpsultan",
+   "start_year": 2018,
+   "website": "http://www.eyuppark.com.tr/",
+   "address": "Akşemsettin Mahallesi, Mustafa Kemal Bulvarı No:8",
+   "postcode": "34070"
+  },
+  {
+   "ayd_id": 3419,
+   "name": "FLYINN ALISVERIS VE YASAM MERKEZI",
+   "district": "Bakırköy",
+   "start_year": 2003,
+   "website": "http://www.flyinn.com.tr/",
+   "address": "Flyinn Alışveriş Merkezi Yönetim Ofisi, Harman Sok,No: 48 Florya",
+   "postcode": "34153"
+  },
+  {
+   "ayd_id": 3420,
+   "name": "FORUM ISTANBUL",
+   "district": "Bayrampaşa",
+   "start_year": 2009,
+   "website": "http://www.forumistanbul.com.tr/",
+   "address": "Kocatepe Mahallesi, Paşa Caddesi",
+   "postcode": "34045"
+  },
+  {
+   "ayd_id": 3421,
+   "name": "GALLERIA ATAKOY",
+   "district": "Bakırköy",
+   "start_year": 1988,
+   "website": "https://www.galleria.com.tr/",
+   "address": "Sahilyolu Ataköy",
+   "postcode": "34158"
+  },
+  {
+   "ayd_id": 3422,
+   "name": "GRAND PERA / EMEK SINEMASI",
+   "district": "Beyoğlu",
+   "start_year": 2016,
+   "website": "https://www.grandpera.com/",
+   "address": "Hüseyinağa Mahallesi, İstiklal Cd. No:56/58",
+   "postcode": "34435"
+  },
+  {
+   "ayd_id": 3423,
+   "name": "GUNESLI PARK",
+   "district": "Bağcılar",
+   "start_year": 2012,
+   "website": "http://gunesliparkavm.com/",
+   "address": "Güneşli Mah. Fevzi Çakmak Cad. No:2 Güneşli",
+   "postcode": "34212"
+  },
+  {
+   "ayd_id": 3424,
+   "name": "GUNGOREN PARK AVM",
+   "district": "Güngören",
+   "start_year": 2016,
+   "website": "http://www.gungorenparkavm.com.tr/",
+   "address": "Gençosman, Org. Eşref Bitlis Cd.",
+   "postcode": "34165"
+  },
+  {
+   "ayd_id": 3425,
+   "name": "HANPLUS AVM",
+   "district": "Esenyurt",
+   "start_year": 2012,
+   "website": null,
+   "address": "İnönü, 330. Sk.",
+   "postcode": "34510"
+  },
+  {
+   "ayd_id": 3426,
+   "name": "HILLTOWN",
+   "district": "Maltepe",
+   "start_year": 2017,
+   "website": "http://www.hilltownavm.com/",
+   "address": "Aydınevler Mah. Siteler Yolu Cadde 28 No:1 Küçükyalı",
+   "postcode": "34850"
+  },
+  {
+   "ayd_id": 3427,
+   "name": "HISTORIA FATIH ALISVERIS MERKEZI",
+   "district": "Fatih",
+   "start_year": 2008,
+   "website": "http://www.historia.com.tr/",
+   "address": "Adnan Menderes Bulvar No:2",
+   "postcode": "34080"
+  },
+  {
+   "ayd_id": 3428,
+   "name": "HOM DESIGN CENTER SKYLAND",
+   "district": "Sarıyer",
+   "start_year": 2018,
+   "website": "http://www.homdesigncenter.com.tr/",
+   "address": "Huzur Mh., Cendere Cd. No:114",
+   "postcode": "34396"
+  },
+  {
+   "ayd_id": 3429,
+   "name": "HOME-CITY",
+   "district": "Pendik",
+   "start_year": 2018,
+   "website": "https://www.homecity.com.tr/",
+   "address": "Sanayi Mah. E 80 Bağlantı Yolu Bulvarı No: 20",
+   "postcode": "34906"
+  },
+  {
+   "ayd_id": 3430,
+   "name": "IDEALIST PARK AVM",
+   "district": "Ümraniye",
+   "start_year": 2015,
+   "website": "http://idealistpark.com/",
+   "address": "Madenler Mahallesi İdealistkent Caddesi, No: 3-5",
+   "postcode": "34775"
+  },
+  {
+   "ayd_id": 3431,
+   "name": "ISFANBUL",
+   "district": "Eyüpsultan",
+   "start_year": 2013,
+   "website": "https://www.isfanbul.com/",
+   "address": "Yeşilpınar Mah. Şehit Metin Kaya Sok. No:11/1 İdari Ofisler",
+   "postcode": "34065"
+  },
+  {
+   "ayd_id": 3432,
+   "name": "ISTANBUL CEVAHIR ALISVERIS VE EGLENCE MERKEZI",
+   "district": "Şişli",
+   "start_year": 2005,
+   "website": "http://www.istanbulcevahir.com/tr-TR/anasayfa/1.aspx",
+   "address": "Büyükdere Cad. No: 22",
+   "postcode": "34360"
+  },
+  {
+   "ayd_id": 3433,
+   "name": "ISTANBUL SAPPHIRE CARSI",
+   "district": "Kağıthane",
+   "start_year": 2011,
+   "website": "http://www.sapphireavym.com/",
+   "address": "Emniyetevleri Mahallesi Eski Büyükdere Caddesi No:1",
+   "postcode": "34415"
+  },
+  {
+   "ayd_id": 3434,
+   "name": "ISTINYE PARK",
+   "district": "Sarıyer",
+   "start_year": 2007,
+   "website": "http://www.istinyepark.com/tr/",
+   "address": "Katar Caddesi No:11",
+   "postcode": "34460"
+  },
+  {
+   "ayd_id": 3435,
+   "name": "ISTMARINA",
+   "district": "Kartal",
+   "start_year": 2018,
+   "website": "http://www.istmarinaavm.com/",
+   "address": "Kordonboyu Ankara Cad. No:147/6",
+   "postcode": "34860"
+  },
+  {
+   "ayd_id": 3436,
+   "name": "KADIR HAS COCUK DUNYASI",
+   "district": "Bahçelievler",
+   "start_year": 2003,
+   "website": null,
+   "address": "Mehmetçik Sok. No:1",
+   "postcode": "34180"
+  },
+  {
+   "ayd_id": 3437,
+   "name": "KALE OUTLET CENTER",
+   "district": "Güngören",
+   "start_year": 2007,
+   "website": "https://www.kalecenter.com.tr/",
+   "address": "Güven Mah. Eski Londra Asfaltı No:89 Mehmet Akif Kavşağı Yanı",
+   "postcode": "34610"
+  },
+  {
+   "ayd_id": 3438,
+   "name": "KANYON",
+   "district": "Şişli",
+   "start_year": 2006,
+   "website": "https://www.kanyon.com.tr/",
+   "address": "Büyükdere Cad. No:185 Levent",
+   "postcode": "34394"
+  },
+  {
+   "ayd_id": 3439,
+   "name": "KARDIYUM AVM",
+   "district": "Çekmeköy",
+   "start_year": 2011,
+   "website": "http://www.kardiyum.com/",
+   "address": "Taşdelen Merkez Mah., Turgut Özal Bulvarı No:127 Taşdelen",
+   "postcode": "34788"
+  },
+  {
+   "ayd_id": 3440,
+   "name": "KIPA AVM SILIVRI",
+   "district": null,
+   "start_year": 2008,
+   "website": "https://www.kipaavm.com.tr/silivri-kipa",
+   "address": null,
+   "postcode": null
+  },
+  {
+   "ayd_id": 3441,
+   "name": "KOZYATAGI CARREFOUR AVM",
+   "district": "Ataşehir",
+   "start_year": 1996,
+   "website": "http://www.kcavm.com/tr",
+   "address": "İçerenköy Mah. Çayır Cad.No:1",
+   "postcode": "34752"
+  },
+  {
+   "ayd_id": 3442,
+   "name": "KOZZY ISTANBUL",
+   "district": "Kadıköy",
+   "start_year": 2010,
+   "website": "http://www.kozzyavm.com/",
+   "address": "Bayar Cd. Buket Sk. No:14 Kozyatağı",
+   "postcode": "34742"
+  },
+  {
+   "ayd_id": 3443,
+   "name": "M1 ALISVERIS MERKEZI KARTAL",
+   "district": null,
+   "start_year": 2000,
+   "website": "https://www.m1kartal.com.tr/",
+   "address": null,
+   "postcode": null
+  },
+  {
+   "ayd_id": 3444,
+   "name": "MALL OF ISTANBUL",
+   "district": "Başakşehir",
+   "start_year": 2014,
+   "website": "http://www.mallofistanbul.com.tr/tr",
+   "address": "Süleyman Demirel Blv No:7, Ziya Gökalp, İkitelli Osb",
+   "postcode": "34490"
+  },
+  {
+   "ayd_id": 3445,
+   "name": "MARINTURK CARSI / (PENDIK MARINA)",
+   "district": "Pendik",
+   "start_year": 2010,
+   "website": "http://marinturkavm.com/",
+   "address": "Batı Mahallesi, Sahil Yolu",
+   "postcode": "34890"
+  },
+  {
+   "ayd_id": 3446,
+   "name": "MARMARA FORUM",
+   "district": "Bakırköy",
+   "start_year": 2011,
+   "website": "http://www.marmaraforum.com.tr/",
+   "address": "Osmaniye Mahallesi Çobançeşme Koşuyolu Bulvarı No:3",
+   "postcode": "34100"
+  },
+  {
+   "ayd_id": 3447,
+   "name": "MARMARAPARK",
+   "district": "Esenyurt",
+   "start_year": 2012,
+   "website": "https://www.marmarapark.com/",
+   "address": "Mevlana Mahallesi Çelebi Mehmet Caddesi No: 33A",
+   "postcode": "34515"
+  },
+  {
+   "ayd_id": 3448,
+   "name": "MERKEZ KAYASEHIR",
+   "district": "Başakşehir",
+   "start_year": 2012,
+   "website": null,
+   "address": "Kayabaşı, G7 Cad. Kent Meydanı Merkez Kayaşehir No:20",
+   "postcode": "34494"
+  },
+  {
+   "ayd_id": 3449,
+   "name": "MESA STUDIO PLAZA",
+   "district": "Eyüpsultan",
+   "start_year": 2004,
+   "website": "http://mesastudioplaza.com/anasayfa.html",
+   "address": "İstanbul Caddesi No:42 Göktürk",
+   "postcode": "34077"
+  },
+  {
+   "ayd_id": 3450,
+   "name": "METRO CORNER AVM",
+   "district": "Ümraniye",
+   "start_year": 2018,
+   "website": "http://metrocorneravm.com/",
+   "address": "Yukarı Dudullu Mahallesi,Alemdağ Caddesi No:816",
+   "postcode": "34775"
+  },
+  {
+   "ayd_id": 3451,
+   "name": "METROCITY",
+   "district": "Şişli",
+   "start_year": 2003,
+   "website": "http://www.metrocity.com.tr/",
+   "address": "Büyükdere Cad. No:171 1.Levent",
+   "postcode": "34330"
+  },
+  {
+   "ayd_id": 3452,
+   "name": "METROGARDEN",
+   "district": "Ümraniye",
+   "start_year": 2014,
+   "website": "http://metrogardenavm.com.tr/",
+   "address": "Necip Fazıl Mah. Alemdağ Cad. No: 940",
+   "postcode": "34773"
+  },
+  {
+   "ayd_id": 3453,
+   "name": "METROPORT",
+   "district": "Bahçelievler",
+   "start_year": 2008,
+   "website": "http://www.metroportavm.com.tr/",
+   "address": "Eski Londra Asfaltı. Kültür Sok. No:1",
+   "postcode": "34180"
+  },
+  {
+   "ayd_id": 3454,
+   "name": "MEYDAN ISTANBUL",
+   "district": "Ümraniye",
+   "start_year": 2007,
+   "website": "http://misavm.com/tr",
+   "address": "Fatih Sultan Mehmet Mahallesi Balkan Caddesi No: 62",
+   "postcode": "34770"
+  },
+  {
+   "ayd_id": 3455,
+   "name": "MKM",
+   "district": "Beşiktaş",
+   "start_year": 2005,
+   "website": "http://www.mkm-online.com/",
+   "address": "Uğur Mumcu Cad. No:8 Akatlar - Etiler",
+   "postcode": "34335"
+  },
+  {
+   "ayd_id": 3456,
+   "name": "MOZAIK CARSI",
+   "district": "Ataşehir",
+   "start_year": 1995,
+   "website": "http://www.mozaikcarsi.com/",
+   "address": "Atatürk Mah. Ataşehir Blv.",
+   "postcode": "34758"
+  },
+  {
+   "ayd_id": 3457,
+   "name": "NEOMARIN ALISVERIS MERKEZI",
+   "district": "Pendik",
+   "start_year": 2009,
+   "website": "http://www.neomarin.com.tr/anasayfa",
+   "address": "E5 Yolu Üzeri Kaynarca Mah. Tersane Kavşağı Elka Sok. No:33",
+   "postcode": "34890"
+  },
+  {
+   "ayd_id": 3458,
+   "name": "NEVA OUTLET SULTANGAZI",
+   "district": "Sultangazi",
+   "start_year": 2016,
+   "website": null,
+   "address": "Uğur Mumcu Mah. 2348 ​Sk. No:​5/M Neva Outlet AVM",
+   "postcode": "34265"
+  },
+  {
+   "ayd_id": 3459,
+   "name": "NOVADA ATASEHIR ALISVERIS MERKEZI",
+   "district": "Ataşehir",
+   "start_year": 2013,
+   "website": "http://www.novadaatasehir.com/",
+   "address": "Küçükbakkalköy Mah. Şehit Şakir Elkovan Cad. No:1",
+   "postcode": "34750"
+  },
+  {
+   "ayd_id": 3460,
+   "name": "OLIMPA AVM",
+   "district": "Başakşehir",
+   "start_year": 2011,
+   "website": "https://www.olimpaavm.com/",
+   "address": "Başakşehir Mah. Şair Erdem Beyazıt Cd. No:5",
+   "postcode": "34490"
+  },
+  {
+   "ayd_id": 3461,
+   "name": "OLIVIUM OUTLET CENTER",
+   "district": "Zeytinburnu",
+   "start_year": 2000,
+   "website": "http://www.olivium.com.tr/",
+   "address": "Prof. Dr. Muammer Aksoy Cad. No:30",
+   "postcode": "34020"
+  },
+  {
+   "ayd_id": 3462,
+   "name": "OMUR PLAZA CARSI",
+   "district": "Bahçelievler",
+   "start_year": 2005,
+   "website": "http://www.omurplaza.com/",
+   "address": "Şair Orhan Veli Sk. No:22 (E5) Ömür Durağı",
+   "postcode": "34180"
+  },
+  {
+   "ayd_id": 3463,
+   "name": "OPTIMUM OUTLET CENTER(YENISAHRA/GOZTEPE/KADIKOY)",
+   "district": "Ataşehir",
+   "start_year": 2008,
+   "website": "http://www.optimumoutlet.com/",
+   "address": "İstiklal Sokak No.2/B Yenisahra",
+   "postcode": "34746"
+  },
+  {
+   "ayd_id": 3464,
+   "name": "OZDILEK PARK ISTANBUL",
+   "district": "Şişli",
+   "start_year": 2014,
+   "website": "http://www.ozdilekparkistanbul.com.tr/",
+   "address": "Büyükdere Caddesi No 181",
+   "postcode": "34394"
+  },
+  {
+   "ayd_id": 3465,
+   "name": "PALLADIUM ALISVERIS MERKEZI VE REZIDANS",
+   "district": "Ataşehir",
+   "start_year": 2008,
+   "website": "http://www.palladiumatasehir.com.tr/",
+   "address": "Barbaros Mah. Halk Cad. No:8-B",
+   "postcode": "34746"
+  },
+  {
+   "ayd_id": 3466,
+   "name": "PELICAN MALL ALISVERIS VE YASAM MERKEZI",
+   "district": "Avcılar",
+   "start_year": 2010,
+   "website": "http://pelicanmall.com.tr/",
+   "address": "Üniversite Mahallesi E-5 Yanyol No:42",
+   "postcode": "34320"
+  },
+  {
+   "ayd_id": 3467,
+   "name": "PENDIK PENDORYA ALISVERIS MERKEZI",
+   "district": "Pendik",
+   "start_year": 2009,
+   "website": "https://www.pendorya.com/",
+   "address": "Çamçeşme Mahallesi, Fabrika Sokak No:5",
+   "postcode": "34899"
+  },
+  {
+   "ayd_id": 3468,
+   "name": "PERLAVISTA ALISVERIS VE YASAM MERKEZI",
+   "district": "Beylikdüzü",
+   "start_year": 2010,
+   "website": "http://www.perlavista.com/",
+   "address": "Adnan Kahveci Mahallesi Yavuz Sultan Selim Bulvarı No: 116",
+   "postcode": "34528"
+  },
+  {
+   "ayd_id": 3469,
+   "name": "PIAZZA MALTEPE",
+   "district": "Maltepe",
+   "start_year": 2018,
+   "website": "http://www.maltepepiazzaavm.com/",
+   "address": "Cevizli Mah. Tugay Yolu Cad. No:69-C",
+   "postcode": "34846"
+  },
+  {
+   "ayd_id": 3470,
+   "name": "PLATO AVM",
+   "district": "Sultanbeyli",
+   "start_year": 2012,
+   "website": "http://www.platoavm.com/",
+   "address": "Fatih Blv. No:97",
+   "postcode": "34920"
+  },
+  {
+   "ayd_id": 3471,
+   "name": "PRESTIGE MALL",
+   "district": "Başakşehir",
+   "start_year": 2007,
+   "website": "http://www.prestigemall.com.tr/",
+   "address": "Bahçeşehir Doğaparkı Bahçesi Gölet Mevkii Bahçeşehir",
+   "postcode": "34488"
+  },
+  {
+   "ayd_id": 3472,
+   "name": "PROFILO",
+   "district": "Şişli",
+   "start_year": 1998,
+   "website": null,
+   "address": "Cemal Sahir Cad. Mecidiyeköy",
+   "postcode": "34394"
+  },
+  {
+   "ayd_id": 3473,
+   "name": "RINGS ISTANBUL",
+   "district": "Sancaktepe",
+   "start_year": 2014,
+   "website": "http://www.ringsavm.com.tr/",
+   "address": "Veysel Karani Mah. Osmangazi Cad. No:158",
+   "postcode": "34885"
+  },
+  {
+   "ayd_id": 3474,
+   "name": "RITIM ISTANBUL AVM",
+   "district": "Maltepe",
+   "start_year": 2016,
+   "website": "http://www.ritimistanbulavm.com/",
+   "address": "Cevizli Mah. Zuhal Cad. Ritim İstanbul Projesi",
+   "postcode": "34846"
+  },
+  {
+   "ayd_id": 3475,
+   "name": "SANCAKPARK OUTLET CENTER",
+   "district": "Sancaktepe",
+   "start_year": 2011,
+   "website": "http://www.sancakpark.com/",
+   "address": "İnönü Cad. Eski Ankara Asfaltı 2.Bodrum Kat No.47",
+   "postcode": "34785"
+  },
+  {
+   "ayd_id": 3476,
+   "name": "SELENIUM TWINS",
+   "district": null,
+   "start_year": 2009,
+   "website": null,
+   "address": null,
+   "postcode": null
+  },
+  {
+   "ayd_id": 3477,
+   "name": "SILIVRI MAXI CITY",
+   "district": "Silivri",
+   "start_year": 1997,
+   "website": "http://www.maxi.com.tr/",
+   "address": "E5 Karayolu üzeri Karaali Çeşme Mevkii",
+   "postcode": "34570"
+  },
+  {
+   "ayd_id": 3478,
+   "name": "STAR CITY OUTLET CENTER",
+   "district": "Bahçelievler",
+   "start_year": 2010,
+   "website": "https://www.starcity.com.tr/",
+   "address": "Köyaltı Mevkii Merkez Mh. Değirmenbahçe Cd.No:34 Yenibosna",
+   "postcode": "34197"
+  },
+  {
+   "ayd_id": 3479,
+   "name": "SUNFLOWER LIFE CENTER AVM",
+   "district": "Esenyurt",
+   "start_year": 2005,
+   "website": null,
+   "address": "Esenkent, Süleyman Demirel Cd. No:13",
+   "postcode": "34517"
+  },
+  {
+   "ayd_id": 3480,
+   "name": "TEPE NAUTILUS",
+   "district": "Kadıköy",
+   "start_year": 2002,
+   "website": "http://www.tepenautilus.com/",
+   "address": "Fatih Cad. No: 1 Acıbadem",
+   "postcode": "34718"
+  },
+  {
+   "ayd_id": 3481,
+   "name": "TERASIUM AVM",
+   "district": "Başakşehir",
+   "start_year": 2011,
+   "website": "http://www.terasium.com.tr/",
+   "address": "Yeşil Vadi Caddesi No:7",
+   "postcode": "34480"
+  },
+  {
+   "ayd_id": 3482,
+   "name": "TORIUM AVM",
+   "district": "Esenyurt",
+   "start_year": 2010,
+   "website": "http://www.torium.com.tr/",
+   "address": "Turgut Özal Mahallesi E-5 Üzeri Haramidere",
+   "postcode": "34903"
+  },
+  {
+   "ayd_id": 3483,
+   "name": "TORUN CENTER AVM",
+   "district": "Şişli",
+   "start_year": 2017,
+   "website": "http://www.toruncenter.com/",
+   "address": "Fulya Mahallesi Büyükdere Cad. Akıncı Bayırı Sokak No:74",
+   "postcode": "34394"
+  },
+  {
+   "ayd_id": 3484,
+   "name": "TRUMP TOWERS",
+   "district": "Şişli",
+   "start_year": 2012,
+   "website": "https://www.trumpalisverismerkezi.com/",
+   "address": "Mecidiyeköy Yolu Caddesi No:12",
+   "postcode": "34400"
+  },
+  {
+   "ayd_id": 3485,
+   "name": "UNIQ ISTANBUL",
+   "district": "Sarıyer",
+   "start_year": 2014,
+   "website": "http://www.uniqistanbul.com/",
+   "address": "Huzur Mah. Maslak Ayazağa Cad. No:4",
+   "postcode": "34485"
+  },
+  {
+   "ayd_id": 3486,
+   "name": "VADISTANBUL",
+   "district": "Sarıyer",
+   "start_year": 2017,
+   "website": "https://www.vadistanbul.com/",
+   "address": "Ayazağa, Cendere Cd. 109/C",
+   "postcode": "34396"
+  },
+  {
+   "ayd_id": 3487,
+   "name": "VENERIS AVM / (TAKSIT CENTER)",
+   "district": "Esenyurt",
+   "start_year": 2012,
+   "website": "http://www.veneris.com.tr/",
+   "address": "Güzelyurt Mah. 38. Sok. No:1/5",
+   "postcode": null
+  },
+  {
+   "ayd_id": 3488,
+   "name": "VENEZIA MEGA OUTLET",
+   "district": "Gaziosmanpaşa",
+   "start_year": 2015,
+   "website": "http://veneziamegaoutlet.com/",
+   "address": "Küçükköy, Eski Edirne Asfaltı Metris Kavşağı",
+   "postcode": "34252"
+  },
+  {
+   "ayd_id": 3489,
+   "name": "VIA PORT OUTLET SHOPPING",
+   "district": "Pendik",
+   "start_year": 2008,
+   "website": "http://viaport.com.tr/tr/",
+   "address": "Yenişehir Mah. Dedepaşa Cad. No:19",
+   "postcode": "34912"
+  },
+  {
+   "ayd_id": 3490,
+   "name": "VIAPORT MARINA",
+   "district": "Tuzla",
+   "start_year": 2015,
+   "website": "http://www.viaportmarina.com/",
+   "address": "Cami Mah. Balıkçılar Sok. No:20",
+   "postcode": "34940"
+  },
+  {
+   "ayd_id": 3491,
+   "name": "WATERGARDEN ATASEHIR",
+   "district": "Ataşehir",
+   "start_year": 2016,
+   "website": "http://www.watergarden.com.tr/",
+   "address": "Barbaros Mah. Kızılbegonya Sok. No.10/1 B.Ataşehir",
+   "postcode": "34746"
+  },
+  {
+   "ayd_id": 3492,
+   "name": "WEDDING WORLD KUYUMCUKENT ALISVERIS MERKEZI",
+   "district": "Bahçelievler",
+   "start_year": 2010,
+   "website": "http://www.kuyumcukentavm.com.tr/",
+   "address": "Yenibosna Merkez Mahallesi Ladin Sokak No:4 P.K.1005",
+   "postcode": "34197"
+  },
+  {
+   "ayd_id": 3493,
+   "name": "WHITE CORNER",
+   "district": "Beylikdüzü",
+   "start_year": 2012,
+   "website": null,
+   "address": "Barış, Enver Adakan Cd",
+   "postcode": "34520"
+  },
+  {
+   "ayd_id": 3494,
+   "name": "WHITE HILL",
+   "district": "Eyüpsultan",
+   "start_year": 2011,
+   "website": "https://whitehill.com.tr/",
+   "address": "Karadolap Mahallesi Atatürk Bulvarı No:13 Alibeyköy",
+   "postcode": "34065"
+  },
+  {
+   "ayd_id": 3495,
+   "name": "WORLD ATLANTIS",
+   "district": "Pendik",
+   "start_year": 2008,
+   "website": "https://www.worldatlantisavm.com/",
+   "address": "Yenişehir Mah. Osmanlı Bulvarı No:6",
+   "postcode": "34912"
+  },
+  {
+   "ayd_id": 3496,
+   "name": "YAYLADA SUREYYAPASA AVM",
+   "district": "Maltepe",
+   "start_year": 1992,
+   "website": "http://www.yaylada.com/sureyyapasa/index.html",
+   "address": "Turgut Özal Bulvarı, Sahilyolu",
+   "postcode": null
+  },
+  {
+   "ayd_id": 3497,
+   "name": "ZORLU CENTER",
+   "district": "Beşiktaş",
+   "start_year": 2013,
+   "website": "http://www.zorlucenter.com.tr/",
+   "address": "Zorlu Center, Levazım Mahallesi, Koru Sokak No:2",
+   "postcode": "34340"
+  },
+  {
+   "ayd_id": 4264,
+   "name": "Metropol İstanbul",
+   "district": "Ataşehir",
+   "start_year": null,
+   "website": null,
+   "address": "Atatürk Mah. Ertuğrul Gazi Sok. Ataşehir/İSTANBUL",
+   "postcode": null
+  },
+  {
+   "ayd_id": 4265,
+   "name": "Vega İstanbul AVM",
+   "district": "Sultangazi",
+   "start_year": null,
+   "website": null,
+   "address": "Yunus Emre Mahallesi, Lütfi Aykaç Bulvarı No:80 Sultangazi / İstanbul",
+   "postcode": null
+  }
+ ]
+}
