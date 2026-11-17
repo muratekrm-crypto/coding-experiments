@@ -1,0 +1,526 @@
+{
+  "schema": "istanbul-skies/poi/v1",
+  "generated_utc": "2026-11-17T14:16:52Z",
+  "provenance": {
+    "dataset": "DS-001",
+    "source": "Wikidata (P625 coordinate location)",
+    "license": "CC0 1.0",
+    "accuracy": "unspecified, typically 1-100 m; NOT survey-grade, NOT AIP",
+    "use": "map markers and teleport targets only"
+  },
+  "pois": [
+    {
+      "id": "hagia_sophia",
+      "name": "Hagia Sophia",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.008333333333,
+      "lon_deg": 28.98,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q12506"
+      }
+    },
+    {
+      "id": "sultan_ahmed_mosque",
+      "name": "Sultan Ahmed Mosque",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.0053851,
+      "lon_deg": 28.9768247,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q80541"
+      }
+    },
+    {
+      "id": "topkapi_palace",
+      "name": "Topkapı Palace",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.013,
+      "lon_deg": 28.984,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q170495"
+      }
+    },
+    {
+      "id": "suleymaniye_mosque",
+      "name": "Süleymaniye Mosque",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.016111111111,
+      "lon_deg": 28.963888888889,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q178643"
+      }
+    },
+    {
+      "id": "new_mosque",
+      "name": "New Mosque",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.016875,
+      "lon_deg": 28.972141,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q911720"
+      }
+    },
+    {
+      "id": "grand_bazaar",
+      "name": "Grand Bazaar",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.010580555556,
+      "lon_deg": 28.967933333333,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q505954"
+      }
+    },
+    {
+      "id": "beyazit_tower",
+      "name": "Beyazıt Tower",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.012763888889,
+      "lon_deg": 28.964861111111,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q853029"
+      }
+    },
+    {
+      "id": "valens_aqueduct",
+      "name": "Valens Aqueduct",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.01603,
+      "lon_deg": 28.95548,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q952924"
+      }
+    },
+    {
+      "id": "galata_tower",
+      "name": "Galata Tower",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.025632324866,
+      "lon_deg": 28.974153190723,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q91274"
+      }
+    },
+    {
+      "id": "galata_bridge",
+      "name": "Galata Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.02,
+      "lon_deg": 28.973055555556,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q81523"
+      }
+    },
+    {
+      "id": "ataturk_bridge",
+      "name": "Atatürk Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.02424,
+      "lon_deg": 28.96531,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q4812886"
+      }
+    },
+    {
+      "id": "golden_horn_metro_bridge",
+      "name": "Golden Horn Metro Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.0225,
+      "lon_deg": 28.966527777778,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q6076527"
+      }
+    },
+    {
+      "id": "taksim_square",
+      "name": "Taksim Square",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.036944444444,
+      "lon_deg": 28.985833333333,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q736072"
+      }
+    },
+    {
+      "id": "dolmabahce_palace",
+      "name": "Dolmabahçe Palace",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.039444444444,
+      "lon_deg": 29.001666666667,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q274141"
+      }
+    },
+    {
+      "id": "ciragan_palace",
+      "name": "Çırağan Palace",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.043444444444,
+      "lon_deg": 29.015388888889,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q273225"
+      }
+    },
+    {
+      "id": "ortakoy_mosque",
+      "name": "Ortaköy Mosque",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.047330729015,
+      "lon_deg": 29.026808738806,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q176380"
+      }
+    },
+    {
+      "id": "rumeli_fortress",
+      "name": "Rumelihisarı",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.08843183,
+      "lon_deg": 29.049461,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q6073442"
+      }
+    },
+    {
+      "id": "maidens_tower",
+      "name": "Maiden's Tower",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.02111111,
+      "lon_deg": 29.00416667,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q848397"
+      }
+    },
+    {
+      "id": "haydarpasa_station",
+      "name": "Haydarpaşa railway station",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 40.996137956916,
+      "lon_deg": 29.018601863888,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q800973"
+      }
+    },
+    {
+      "id": "beylerbeyi_palace",
+      "name": "Beylerbeyi Palace",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.0426,
+      "lon_deg": 29.0399,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q794349"
+      }
+    },
+    {
+      "id": "kuleli",
+      "name": "Kuleli Military High School",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.05861111,
+      "lon_deg": 29.05472222,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q6442920"
+      }
+    },
+    {
+      "id": "anadolu_fortress",
+      "name": "Anadoluhisarı",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.082138888889,
+      "lon_deg": 29.067027777778,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q81650"
+      }
+    },
+    {
+      "id": "camlica_tower",
+      "name": "Çamlıca Tower",
+      "tier": "T0",
+      "category": "obstacle",
+      "lat_deg": 41.016444444444,
+      "lon_deg": 29.065472222222,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q28657490"
+      }
+    },
+    {
+      "id": "camlica_mosque",
+      "name": "Çamlıca Mosque",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.0343,
+      "lon_deg": 29.0704,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q18341384"
+      }
+    },
+    {
+      "id": "bridge_15_july",
+      "name": "Bosphorus Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.045555555556,
+      "lon_deg": 29.034027777778,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q4484"
+      }
+    },
+    {
+      "id": "bridge_fsm",
+      "name": "Fatih Sultan Mehmet Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.091111111111,
+      "lon_deg": 29.061388888889,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q369967"
+      }
+    },
+    {
+      "id": "bridge_yss",
+      "name": "Yavuz Sultan Selim Bridge",
+      "tier": "T0",
+      "category": "crossing",
+      "lat_deg": 41.203055555556,
+      "lon_deg": 29.111666666667,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q7784788"
+      }
+    },
+    {
+      "id": "ataturk_olympic_stadium",
+      "name": "Atatürk Olympic Stadium",
+      "tier": "T0",
+      "category": "venue",
+      "lat_deg": 41.074472222222,
+      "lon_deg": 28.765702777778,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q221122"
+      }
+    },
+    {
+      "id": "istanbul_park",
+      "name": "Istanbul Park",
+      "tier": "T0",
+      "category": "venue",
+      "lat_deg": 40.951666666667,
+      "lon_deg": 29.405,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q172743"
+      }
+    },
+    {
+      "id": "heybeliada",
+      "name": "Heybeliada",
+      "tier": "T1",
+      "category": "nature",
+      "lat_deg": 40.875,
+      "lon_deg": 29.089444444444,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q253317"
+      }
+    },
+    {
+      "id": "belgrad_forest",
+      "name": "Belgrad Forest",
+      "tier": "T2",
+      "category": "nature",
+      "lat_deg": 41.1947,
+      "lon_deg": 28.9514,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q2734907"
+      }
+    },
+    {
+      "id": "lake_terkos",
+      "name": "Lake Durusu",
+      "tier": "T2",
+      "category": "nature",
+      "lat_deg": 41.3399,
+      "lon_deg": 28.5711,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q4171154"
+      }
+    },
+    {
+      "id": "rumeli_feneri",
+      "name": "Rumeli Feneri",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.234166666667,
+      "lon_deg": 29.112222222222,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q3269761"
+      }
+    },
+    {
+      "id": "anadolu_feneri",
+      "name": "Anadolu Feneri",
+      "tier": "T0",
+      "category": "landmark",
+      "lat_deg": 41.21833333,
+      "lon_deg": 29.15277778,
+      "icao": null,
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q4750771"
+      }
+    },
+    {
+      "id": "airport_ltfm",
+      "name": "Istanbul Airport",
+      "tier": "T0",
+      "category": "aerodrome",
+      "lat_deg": 41.260833333333,
+      "lon_deg": 28.742222222222,
+      "icao": "LTFM",
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q3661908"
+      }
+    },
+    {
+      "id": "airport_ltfj",
+      "name": "Sabiha Gökçen International Airport",
+      "tier": "T0",
+      "category": "aerodrome",
+      "lat_deg": 40.898333333333,
+      "lon_deg": 29.309166666667,
+      "icao": "LTFJ",
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q723622"
+      }
+    },
+    {
+      "id": "airport_ltba",
+      "name": "Atatürk Airport",
+      "tier": "T0",
+      "category": "aerodrome",
+      "lat_deg": 40.976111111111,
+      "lon_deg": 28.814166666667,
+      "icao": "LTBA",
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q86473"
+      }
+    },
+    {
+      "id": "airfield_ltbw",
+      "name": "Istanbul Hezarfen Airfield",
+      "tier": "T0",
+      "category": "aerodrome",
+      "lat_deg": 41.103333333333,
+      "lon_deg": 28.5475,
+      "icao": "LTBW",
+      "source": {
+        "dataset": "DS-001",
+        "wikidata_qid": "Q130579"
+      }
+    }
+  ],
+  "unresolved": [
+    "kucuksu_pavilion"
+  ],
+  "ambiguous": [
+    {
+      "id": "sirkeci_station",
+      "candidates": [
+        "Q109803831",
+        "Q800974"
+      ]
+    },
+    {
+      "id": "buyukada",
+      "candidates": [
+        "Q30623510",
+        "Q989883"
+      ]
+    }
+  ]
+}

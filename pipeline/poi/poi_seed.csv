@@ -1,0 +1,42 @@
+id,label,lang,tier,category
+hagia_sophia,Hagia Sophia,en,T0,landmark
+sultan_ahmed_mosque,Sultan Ahmed Mosque,en,T0,landmark
+topkapi_palace,Topkapı Palace,en,T0,landmark
+suleymaniye_mosque,Süleymaniye Mosque,en,T0,landmark
+new_mosque,New Mosque,en,T0,landmark
+grand_bazaar,Grand Bazaar,en,T0,landmark
+beyazit_tower,Beyazıt Tower,en,T0,landmark
+valens_aqueduct,Valens Aqueduct,en,T0,landmark
+sirkeci_station,Sirkeci railway station,en,T0,landmark
+galata_tower,Galata Tower,en,T0,landmark
+galata_bridge,Galata Bridge,en,T0,crossing
+ataturk_bridge,Atatürk Bridge,en,T0,crossing
+golden_horn_metro_bridge,Golden Horn Metro Bridge,en,T0,crossing
+taksim_square,Taksim Square,en,T0,landmark
+dolmabahce_palace,Dolmabahçe Palace,en,T0,landmark
+ciragan_palace,Çırağan Palace,en,T0,landmark
+ortakoy_mosque,Ortaköy Mosque,en,T0,landmark
+rumeli_fortress,Rumelihisarı,en,T0,landmark
+maidens_tower,Maiden's Tower,en,T0,landmark
+haydarpasa_station,Haydarpaşa railway station,en,T0,landmark
+beylerbeyi_palace,Beylerbeyi Palace,en,T0,landmark
+kuleli,Kuleli Military High School,en,T0,landmark
+anadolu_fortress,Anadoluhisarı,en,T0,landmark
+kucuksu_pavilion,Küçüksu Pavilion,en,T0,landmark
+camlica_tower,Çamlıca Tower,en,T0,obstacle
+camlica_mosque,Çamlıca Mosque,en,T0,landmark
+bridge_15_july,Bosphorus Bridge,en,T0,crossing
+bridge_fsm,Fatih Sultan Mehmet Bridge,en,T0,crossing
+bridge_yss,Yavuz Sultan Selim Bridge,en,T0,crossing
+ataturk_olympic_stadium,Atatürk Olympic Stadium,en,T0,venue
+istanbul_park,Istanbul Park,en,T0,venue
+buyukada,Büyükada,en,T1,nature
+heybeliada,Heybeliada,en,T1,nature
+belgrad_forest,Belgrad Forest,en,T2,nature
+lake_terkos,Lake Durusu,en,T2,nature
+rumeli_feneri,Rumeli Feneri,en,T0,landmark
+anadolu_feneri,Anadolu Feneri,en,T0,landmark
+airport_ltfm,Istanbul Airport,en,T0,aerodrome
+airport_ltfj,Sabiha Gökçen International Airport,en,T0,aerodrome
+airport_ltba,Atatürk Airport,en,T0,aerodrome
+airfield_ltbw,Istanbul Hezarfen Airfield,en,T0,aerodrome
