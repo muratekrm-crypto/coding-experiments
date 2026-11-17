@@ -1,0 +1,639 @@
+{
+ "type": "FeatureCollection",
+ "name": "relationship",
+ "features": [
+  {
+   "id": "a080b13d-5070-5209-94fe-c68f443158a7",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "elevator",
+    "direction": "undirected",
+    "origin": {
+     "id": "be72afa1-e972-53c6-ad65-b4799941b1dc",
+     "feature_type": "unit"
+    },
+    "intermediary": [
+     {
+      "id": "05cbd157-719e-5487-b7de-a02c2fa02ce5",
+      "feature_type": "unit"
+     },
+     {
+      "id": "6991baaa-043a-5b18-a663-2cad68af738f",
+      "feature_type": "unit"
+     },
+     {
+      "id": "7d2e1d6c-071e-51f7-a9a6-97a423596be3",
+      "feature_type": "unit"
+     },
+     {
+      "id": "f2e5da43-3832-5af9-82a6-9f5ccae93f7b",
+      "feature_type": "unit"
+     },
+     {
+      "id": "e008803d-4ea7-5074-bafe-043873946e90",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+     "feature_type": "unit"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "1a32cca3-f15f-57d4-a8b9-80a4987ba7c6",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "elevator",
+    "direction": "undirected",
+    "origin": {
+     "id": "be72afa1-e972-53c6-ad65-b4799941b1dc",
+     "feature_type": "unit"
+    },
+    "intermediary": [
+     {
+      "id": "31e1ee44-fc44-5097-be71-1badd6fd361e",
+      "feature_type": "unit"
+     },
+     {
+      "id": "c3d2fce3-205a-5bdb-818c-b509fc793633",
+      "feature_type": "unit"
+     },
+     {
+      "id": "18f19c0d-a715-531f-9f6c-6a3b925162ee",
+      "feature_type": "unit"
+     },
+     {
+      "id": "b056f5f9-2608-551e-8b7c-848c1298a5f1",
+      "feature_type": "unit"
+     },
+     {
+      "id": "691a6a55-c478-5a04-bc29-1c7583ec2d01",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+     "feature_type": "unit"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "fc383fb2-4819-5577-9832-45219b4ba844",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "elevator",
+    "direction": "undirected",
+    "origin": {
+     "id": "7c04907c-a335-58ca-93fb-3a63a7668b65",
+     "feature_type": "unit"
+    },
+    "intermediary": [
+     {
+      "id": "6f0902a5-a8e2-532c-b3ec-a113d49b782a",
+      "feature_type": "unit"
+     },
+     {
+      "id": "1986ec10-5e48-5982-9091-557a7e6036ab",
+      "feature_type": "unit"
+     },
+     {
+      "id": "f252d594-140d-52ba-a79e-3a95ab3023c7",
+      "feature_type": "unit"
+     },
+     {
+      "id": "7ed6f68f-b5d7-53ea-9d4f-c3fc9c78765f",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+     "feature_type": "unit"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "e6379b77-1773-5597-a54c-475bcd67fffb",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "elevator",
+    "direction": "undirected",
+    "origin": {
+     "id": "a69608a6-f5c4-55fd-8f45-49026485cd20",
+     "feature_type": "unit"
+    },
+    "intermediary": [
+     {
+      "id": "536535a8-325a-5350-b5af-852be1d74544",
+      "feature_type": "unit"
+     },
+     {
+      "id": "650d5515-be24-59b7-9d27-bf39d05a91cd",
+      "feature_type": "unit"
+     },
+     {
+      "id": "4098afec-f5bf-5680-900b-c170bad43d63",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+     "feature_type": "unit"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "24dad274-9cc0-5ffb-b616-4d1ba4432558",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "stairs",
+    "direction": "undirected",
+    "origin": {
+     "id": "0da56e34-ab35-5084-9cd0-4f84f5bbff9a",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "7697bce7-155f-591d-a5da-9b8f438339a5",
+      "feature_type": "unit"
+     },
+     {
+      "id": "4eca1087-57d0-55f8-852b-fcde117196aa",
+      "feature_type": "unit"
+     },
+     {
+      "id": "de4b8e49-98cb-5b0a-a110-2d64e61406e2",
+      "feature_type": "unit"
+     },
+     {
+      "id": "8ecb3a56-7d2c-5953-b202-82ff051c8ce9",
+      "feature_type": "unit"
+     },
+     {
+      "id": "b4a4ef7a-71d4-5f2f-99ce-434b306791fe",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "7cc5a551-c85f-5b35-9444-183fe38f739c",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "03b50b6d-3cad-5960-8b53-b7f3e0029bf9",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "stairs",
+    "direction": "undirected",
+    "origin": {
+     "id": "170774f9-fcff-5b64-bb01-25f0f1f5dd6e",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "10849f86-f81a-5732-8707-bd5f1958daa5",
+      "feature_type": "unit"
+     },
+     {
+      "id": "6d95ebdf-edda-5602-8da9-b37483fdc030",
+      "feature_type": "unit"
+     },
+     {
+      "id": "e43fcb68-66a1-5603-be58-fc5ffc33b40c",
+      "feature_type": "unit"
+     },
+     {
+      "id": "d11871de-ed2a-5ed2-9c43-ea3cc9ba9929",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "3d2ec9f1-350b-51a7-b606-7fe48127df90",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "c11f659a-a868-5dfa-af73-a5117afffa0e",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "stairs",
+    "direction": "undirected",
+    "origin": {
+     "id": "d4f2112b-884d-5884-a6d8-a5d35ac663e1",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "5a35469e-95ad-5941-b1c1-8cd18396f5f0",
+      "feature_type": "unit"
+     },
+     {
+      "id": "880a9abf-5db7-5f36-97f3-27e512cdf3ac",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "f829f689-b0b0-5c8c-8933-075efaa188e7",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "0a28ff6d-23cc-5dc9-abfc-55e7c16c77f5",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "movingwalkway",
+    "direction": "directed",
+    "origin": {
+     "id": "21a223a7-9024-56f1-a7d1-583a55060cff",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "d3b7b719-2f73-5122-9d9c-cff6ec375678",
+      "feature_type": "unit"
+     },
+     {
+      "id": "f7b7e2a1-6908-59da-9287-81f83d15e2ea",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "791285ab-2d22-5631-b1b3-bfc8c025e7fb",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "c6fee2f5-ae3a-599c-98cc-590e2b6710f2",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "movingwalkway",
+    "direction": "directed",
+    "origin": {
+     "id": "006ed568-e2e3-5281-82fb-76dc0a578f9f",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "2a88a39e-8278-547f-8a2d-e456edf2a3d7",
+      "feature_type": "unit"
+     },
+     {
+      "id": "7c5a4d42-8e1a-5bdc-ae2b-51a30f37a11d",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "ea15348e-3d53-5bf6-b4e6-cab34d764c9b",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "c0353367-e1e8-5b8d-817c-67dc82ebd5ac",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "a675327b-5137-531a-8637-52c1eae88857",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "65bceaa5-7172-5fab-a856-cd9922cb8434",
+      "feature_type": "unit"
+     },
+     {
+      "id": "3699731a-64c1-5a06-8f8e-b3c07f016254",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "3f9b93da-6359-56e2-9ac0-251933fe17d8",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "f80e0f11-02f3-53e2-80b0-dc225a93f98d",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "0e02932d-64db-5d68-8b81-5ab09a2075d7",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "f039fd4d-3fbe-599e-9fe8-80ebbfcc408d",
+      "feature_type": "unit"
+     },
+     {
+      "id": "0b42fdf9-a657-56ae-94cf-48f8d1ffc161",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "fb269904-d6b0-5c3f-968e-64b98aa660fa",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "53b9dcdf-70b6-5f58-8ea8-d4db85656a1f",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "450d81ef-3fbf-5c13-957e-0a0e425182f3",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "edfc0bdf-b4e0-534c-812a-6afabd9c9da6",
+      "feature_type": "unit"
+     },
+     {
+      "id": "0fb53eba-d06b-52e0-8aa7-21206cc740be",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "09e49423-53d4-595c-bf60-d3ba37ec34b6",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "caa43747-36bd-5dc1-8831-06cfea1fbe54",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "6c6fdeee-7fee-55ea-856d-40888c2a5fff",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "0aed15ce-4a49-5113-b185-3cc5a2fc033a",
+      "feature_type": "unit"
+     },
+     {
+      "id": "1549bcea-8e9f-57ff-a0af-d627ed1121cd",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "caa64a88-fb8f-5d5f-9902-796ffebf39c4",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "ecaa1d90-10e7-519d-90f8-ca15004723b5",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "1c05daf6-1d21-51de-8cb3-d2d853b8f7af",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "48ac1105-cc88-5dff-945b-513abb04aa8c",
+      "feature_type": "unit"
+     },
+     {
+      "id": "a901ade7-f897-55a2-b513-9854ba704705",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "30cb473b-efd1-5fda-8468-e139a350de14",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "983425dc-c164-50e2-9a25-7c9d9fb0b273",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "946455f0-f7e7-59b8-9c91-a1cf9996da15",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "0396cdb3-a5e2-59e1-82ba-1a7e5da84301",
+      "feature_type": "unit"
+     },
+     {
+      "id": "9ba538d0-3f68-526e-9db2-439d7ea9f8b3",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "0f2d6797-7bd3-536d-8ac2-8e85fc53f2c7",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "cae14417-9170-5a72-9814-e161e4833b04",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "escalator",
+    "direction": "directed",
+    "origin": {
+     "id": "d5f9a526-ce0a-5d25-9232-42d8df3c79b5",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "582dffc5-d5be-5008-abad-137497190abb",
+      "feature_type": "unit"
+     },
+     {
+      "id": "191d706a-917c-5d47-a140-6e7a0308a237",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "9e802504-9f90-5a9c-b7a9-3826edf53cb0",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "4d93ba5e-33cf-5d42-b1b2-329eb9ec5de3",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "ramp",
+    "direction": "undirected",
+    "origin": {
+     "id": "b8488ae1-7f3c-5938-a56f-3ef876b1d6d8",
+     "feature_type": "opening"
+    },
+    "intermediary": [
+     {
+      "id": "e6d53009-28b8-582f-8e2b-b80d306269d7",
+      "feature_type": "unit"
+     }
+    ],
+    "destination": {
+     "id": "d5010052-4bba-51ff-b34e-ebc7bbb09552",
+     "feature_type": "opening"
+    },
+    "hours": null
+   }
+  },
+  {
+   "id": "92052ac4-95c4-5f34-9417-80e7d5dcddb0",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "traversal",
+    "direction": "undirected",
+    "origin": null,
+    "intermediary": [
+     {
+      "id": "176b14ad-a115-5137-ab5d-a833a3234930",
+      "feature_type": "opening"
+     }
+    ],
+    "destination": {
+     "id": "7c2e9c90-ff98-517c-969e-deb4b3d5e5d0",
+     "feature_type": "unit"
+    },
+    "hours": "Mo-Su 10:00-22:00"
+   }
+  },
+  {
+   "id": "fd226bbd-504a-532c-8b4c-2b7c27ec1404",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "traversal",
+    "direction": "undirected",
+    "origin": null,
+    "intermediary": [
+     {
+      "id": "83f81672-ede0-5eb7-a7b6-dfa319847289",
+      "feature_type": "opening"
+     }
+    ],
+    "destination": {
+     "id": "7c04907c-a335-58ca-93fb-3a63a7668b65",
+     "feature_type": "unit"
+    },
+    "hours": "Mo-Su 06:00-24:00"
+   }
+  },
+  {
+   "id": "aaf7651b-f2b6-5d3d-9054-7614af2af9dd",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "traversal",
+    "direction": "undirected",
+    "origin": null,
+    "intermediary": [
+     {
+      "id": "cd288c10-9f81-5c01-8795-3be6d5b57392",
+      "feature_type": "opening"
+     }
+    ],
+    "destination": {
+     "id": "a69608a6-f5c4-55fd-8f45-49026485cd20",
+     "feature_type": "unit"
+    },
+    "hours": "Mo-Su 10:00-22:00"
+   }
+  },
+  {
+   "id": "55dcfd2f-8fa8-5d71-9eb1-b3a479d812c6",
+   "type": "Feature",
+   "feature_type": "relationship",
+   "geometry": null,
+   "properties": {
+    "category": "traversal",
+    "direction": "undirected",
+    "origin": null,
+    "intermediary": [
+     {
+      "id": "9a4b6d4a-82a6-589e-a75e-786356d8b1f5",
+      "feature_type": "opening"
+     }
+    ],
+    "destination": {
+     "id": "a69608a6-f5c4-55fd-8f45-49026485cd20",
+     "feature_type": "unit"
+    },
+    "hours": "Mo-Su 08:00-22:00"
+   }
+  }
+ ]
+}

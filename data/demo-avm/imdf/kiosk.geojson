@@ -1,0 +1,100 @@
+{
+ "type": "FeatureCollection",
+ "name": "kiosk",
+ "features": [
+  {
+   "id": "0285561e-4137-54e2-b267-a5a221523e41",
+   "type": "Feature",
+   "feature_type": "kiosk",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.89970457,
+       40.79996432
+      ],
+      [
+       28.89969418,
+       40.79999015
+      ],
+      [
+       28.89966018,
+       40.79998226
+      ],
+      [
+       28.89967058,
+       40.79995642
+      ],
+      [
+       28.89970457,
+       40.79996432
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": {
+     "tr": "K-01"
+    },
+    "alt_name": null,
+    "anchor_id": "a178f144-060f-5d25-afa3-d0e31509acef",
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d",
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89968238,
+      40.79997329
+     ]
+    }
+   }
+  },
+  {
+   "id": "596d923e-d4e5-5cbf-85c2-6c3b347eca2c",
+   "type": "Feature",
+   "feature_type": "kiosk",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.89985189,
+       40.79999855
+      ],
+      [
+       28.89984149,
+       40.80002438
+      ],
+      [
+       28.8998075,
+       40.80001648
+      ],
+      [
+       28.89981789,
+       40.79999065
+      ],
+      [
+       28.89985189,
+       40.79999855
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "name": {
+     "tr": "K-02"
+    },
+    "alt_name": null,
+    "anchor_id": "aab2a38a-4ea7-5240-96c1-8e3ba6aba6df",
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d",
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89982969,
+      40.80000751
+     ]
+    }
+   }
+  }
+ ]
+}

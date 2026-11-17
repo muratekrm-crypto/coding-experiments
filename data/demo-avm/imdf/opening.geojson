@@ -1,0 +1,6326 @@
+{
+ "type": "FeatureCollection",
+ "name": "opening",
+ "features": [
+  {
+   "id": "9e1fccfa-5ae3-5fa1-bf78-07ed97a49a42",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8992513,
+      40.79993905
+     ],
+     [
+      28.8992717,
+      40.79994379
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8992615,
+      40.79994142
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "438abe3f-2038-5bf7-b0cb-7ac02e0d1ad0",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89929096,
+      40.79994826
+     ],
+     [
+      28.89931136,
+      40.799953
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89930116,
+      40.79995063
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "0da56e34-ab35-5084-9cd0-4f84f5bbff9a",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89934649,
+      40.79996117
+     ],
+     [
+      28.89937482,
+      40.79996775
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89936066,
+      40.79996446
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "21a223a7-9024-56f1-a7d1-583a55060cff",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90013537,
+      40.80028569
+     ],
+     [
+      28.9001535,
+      40.8002899
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90014443,
+      40.8002878
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "ea15348e-3d53-5bf6-b4e6-cab34d764c9b",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90015803,
+      40.80029096
+     ],
+     [
+      28.90017616,
+      40.80029517
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9001671,
+      40.80029306
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "c32d7dbc-0527-5d5e-84d6-f1dd19c65318",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89952593,
+      40.79994636
+     ],
+     [
+      28.89961659,
+      40.79996742
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": {
+     "tr": "P2 – A yaya geçişi",
+     "en": "P2 – A pedestrian access"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89957126,
+      40.79995689
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "b782e7df-1f8a-57b1-ba8c-bf47f0d539ab",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89988856,
+      40.80003061
+     ],
+     [
+      28.89997921,
+      40.80005167
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": {
+     "tr": "P2 – B yaya geçişi",
+     "en": "P2 – B pedestrian access"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89993388,
+      40.80004114
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "e4607bd2-5ec7-59be-910c-f2e3b9867c2b",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89916966,
+      40.79959992
+     ],
+     [
+      28.89914887,
+      40.79965159
+     ]
+    ]
+   },
+   "properties": {
+    "category": "automobile",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": {
+     "tr": "Otopark Girişi / Çıkışı",
+     "en": "Car park entrance / exit"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89915926,
+      40.79962576
+     ]
+    },
+    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+   }
+  },
+  {
+   "id": "ff42e0d8-f815-50ae-bafa-df00428e2687",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8992513,
+      40.79993905
+     ],
+     [
+      28.8992717,
+      40.79994379
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8992615,
+      40.79994142
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "2b981f71-0843-5116-a129-f461045a28da",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89929096,
+      40.79994826
+     ],
+     [
+      28.89931136,
+      40.799953
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89930116,
+      40.79995063
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "a22f179f-ba6b-5b8b-888d-efb53b7ed5ca",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89934649,
+      40.79996117
+     ],
+     [
+      28.89937482,
+      40.79996775
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89936066,
+      40.79996446
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "cd716501-1b05-5e88-a2c8-8222ed43ee18",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89936111,
+      40.80006343
+     ],
+     [
+      28.89935591,
+      40.80007635
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89935851,
+      40.80006989
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "1d814c46-bb0e-523f-903e-382833e5676e",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89942109,
+      40.80000675
+     ],
+     [
+      28.89941589,
+      40.80001966
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89941849,
+      40.8000132
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "9db4c653-0cc9-5cf7-8cf0-91471c5e2d7d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8994003,
+      40.80005841
+     ],
+     [
+      28.89939545,
+      40.80007047
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89939788,
+      40.80006444
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "961d7f08-dfdd-5583-a4c7-0336e41af06c",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90016105,
+      40.80001858
+     ],
+     [
+      28.90018144,
+      40.80002332
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90017124,
+      40.80002095
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "170774f9-fcff-5b64-bb01-25f0f1f5dd6e",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90021657,
+      40.80003148
+     ],
+     [
+      28.9002449,
+      40.80003807
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90023074,
+      40.80003477
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "7ef9b0bd-a208-5d2c-9ffe-93e00b2199e4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032675,
+      40.80001942
+     ],
+     [
+      28.90032156,
+      40.80003233
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032416,
+      40.80002587
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "b2062b3a-a600-5c51-85bc-354a36e7b632",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90035101,
+      40.79995914
+     ],
+     [
+      28.90034581,
+      40.79997205
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90034841,
+      40.79996559
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "e8ccc15c-b9da-5582-b5a5-26656a753068",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032394,
+      40.79993401
+     ],
+     [
+      28.90031909,
+      40.79994607
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032151,
+      40.79994004
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "a675327b-5137-531a-8637-52c1eae88857",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89982491,
+      40.79971449
+     ],
+     [
+      28.89983851,
+      40.79971765
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89983171,
+      40.79971607
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "fb269904-d6b0-5c3f-968e-64b98aa660fa",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89984304,
+      40.79971871
+     ],
+     [
+      28.89985664,
+      40.79972187
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89984984,
+      40.79972029
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "791285ab-2d22-5631-b1b3-bfc8c025e7fb",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90019773,
+      40.80013069
+     ],
+     [
+      28.90021586,
+      40.8001349
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90020679,
+      40.80013279
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "006ed568-e2e3-5281-82fb-76dc0a578f9f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90022039,
+      40.80013595
+     ],
+     [
+      28.90023852,
+      40.80014016
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90022946,
+      40.80013806
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "db2fd9a9-562a-5d2c-a68e-0192e47c1b8e",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.900777,
+      40.80041482
+     ],
+     [
+      28.90075793,
+      40.80042833
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90076747,
+      40.80042157
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "68174ff7-916d-5949-ac0d-89d92ee695b9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90080124,
+      40.80043458
+     ],
+     [
+      28.90078218,
+      40.80044809
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90079171,
+      40.80044133
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "b8488ae1-7f3c-5938-a56f-3ef876b1d6d8",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90062174,
+      40.80045466
+     ],
+     [
+      28.9006379,
+      40.80046783
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90062982,
+      40.80046125
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "d5010052-4bba-51ff-b34e-ebc7bbb09552",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90069031,
+      40.80051319
+     ],
+     [
+      28.90067645,
+      40.80052301
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90068338,
+      40.8005181
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "176b14ad-a115-5137-ab5d-a833a3234930",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90084395,
+      40.8004905
+     ],
+     [
+      28.90080928,
+      40.80051507
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian.principal",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": {
+     "tr": "Kapı 4",
+     "en": "Gate 4"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90082662,
+      40.80050279
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "83f81672-ede0-5eb7-a7b6-dfa319847289",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89988477,
+      40.79957801
+     ],
+     [
+      28.89995277,
+      40.79959381
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian.transit",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": {
+     "tr": "Metro Bağlantısı",
+     "en": "Metro link"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89991877,
+      40.79958591
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "9c74cc00-b277-50eb-abd9-bf0df068a607",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89909625,
+      40.79987477
+     ],
+     [
+      28.89911438,
+      40.79987899
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89910531,
+      40.79987688
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "d38ee7c2-dfcb-5373-8407-7eeaef2b9847",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89918691,
+      40.79989584
+     ],
+     [
+      28.89920504,
+      40.79990005
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89919597,
+      40.79989794
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "668fda11-d356-5ab3-b558-d4823e09d6e0",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90050534,
+      40.80029379
+     ],
+     [
+      28.90045685,
+      40.80025428
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9004811,
+      40.80027404
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "65b5988f-a8eb-569b-aabf-b4f054f85a30",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9001048,
+      40.8001091
+     ],
+     [
+      28.90005948,
+      40.80009857
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90008214,
+      40.80010383
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "e7840097-135e-5e85-b81b-15ae966ef484",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89966793,
+      40.80009235
+     ],
+     [
+      28.89964074,
+      40.80008603
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89965433,
+      40.80008919
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "5e9a561e-7ee2-5b17-b604-032d66059778",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89978125,
+      40.80011867
+     ],
+     [
+      28.89975406,
+      40.80011236
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89976766,
+      40.80011551
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "ee176f4f-2fb4-5220-b78b-d08a9dd1bc2f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89918969,
+      40.79982115
+     ],
+     [
+      28.89921689,
+      40.79982747
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89920329,
+      40.79982431
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "42ac8894-76f1-5a0d-a22e-dfc67e1d6e02",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.899371,
+      40.79986328
+     ],
+     [
+      28.8993982,
+      40.7998696
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8993846,
+      40.79986644
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "b08d39b7-9f09-5f28-9d87-a6ae6d2db8c1",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89949566,
+      40.79989224
+     ],
+     [
+      28.89952285,
+      40.79989856
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89950926,
+      40.7998954
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "43f24f8c-7245-5281-aa88-c3dcf9479776",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89981039,
+      40.79973211
+     ],
+     [
+      28.8998187,
+      40.79971144
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89981454,
+      40.79972178
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "7fca099f-9c42-50fd-86a7-57588f7ce834",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89990936,
+      40.7997325
+     ],
+     [
+      28.89990104,
+      40.79975317
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8999052,
+      40.79974284
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "d74d743b-1387-588c-9e08-74fab1c0957b",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9000396,
+      40.80001862
+     ],
+     [
+      28.90006679,
+      40.80002493
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9000532,
+      40.80002178
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "570e623d-805e-5574-af2d-9354423166b3",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90041134,
+      40.80010498
+     ],
+     [
+      28.90043853,
+      40.8001113
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90042493,
+      40.80010814
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "07853e09-791b-5fe5-a1b7-abc27974bf5f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90050936,
+      40.80019144
+     ],
+     [
+      28.90052876,
+      40.80020725
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90051906,
+      40.80019935
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "8fd99a68-01d2-5421-a037-5f087305debe",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90062125,
+      40.80028262
+     ],
+     [
+      28.90064065,
+      40.80029843
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90063095,
+      40.80029053
+     ]
+    },
+    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+   }
+  },
+  {
+   "id": "87f0daf3-9cb6-5299-b6fc-b59bf1c92345",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8992513,
+      40.79993905
+     ],
+     [
+      28.8992717,
+      40.79994379
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8992615,
+      40.79994142
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "6541a740-8af6-5d9e-a7ac-023b50ee7a7c",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89929096,
+      40.79994826
+     ],
+     [
+      28.89931136,
+      40.799953
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89930116,
+      40.79995063
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "5ba1bf2e-27ae-5843-892a-9aba3e514ef9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89934649,
+      40.79996117
+     ],
+     [
+      28.89937482,
+      40.79996775
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89936066,
+      40.79996446
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "835bcf56-1c01-583b-a239-2caf82c108ac",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89936111,
+      40.80006343
+     ],
+     [
+      28.89935591,
+      40.80007635
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89935851,
+      40.80006989
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "b40096ad-015a-5fe5-9c04-88e080c37103",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89942109,
+      40.80000675
+     ],
+     [
+      28.89941589,
+      40.80001966
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89941849,
+      40.8000132
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "78c924c4-7527-50fc-88d9-d29eed2956b0",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8994003,
+      40.80005841
+     ],
+     [
+      28.89939545,
+      40.80007047
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89939788,
+      40.80006444
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "3ac8e001-19be-544e-b38f-f1e6cc355e29",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89938713,
+      40.80009114
+     ],
+     [
+      28.89938228,
+      40.80010319
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89938471,
+      40.80009717
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "da0230bd-d1f7-5922-b0b7-4335794be031",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90016105,
+      40.80001858
+     ],
+     [
+      28.90018144,
+      40.80002332
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90017124,
+      40.80002095
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "b13bccbd-3e78-59c2-b6e9-f83d827b217d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90021657,
+      40.80003148
+     ],
+     [
+      28.9002449,
+      40.80003807
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90023074,
+      40.80003477
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "1f3603da-2dd5-5491-8bfb-b4c203663d94",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032675,
+      40.80001942
+     ],
+     [
+      28.90032156,
+      40.80003233
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032416,
+      40.80002587
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "f65eed92-9802-501b-b9c7-5369f864e657",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90035101,
+      40.79995914
+     ],
+     [
+      28.90034581,
+      40.79997205
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90034841,
+      40.79996559
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "dd71d114-75b5-5549-8c9e-8cf873a0f99d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032394,
+      40.79993401
+     ],
+     [
+      28.90031909,
+      40.79994607
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032151,
+      40.79994004
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "014b1645-5ddc-5f3e-a589-8157855a44d8",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89971327,
+      40.80006898
+     ],
+     [
+      28.89973367,
+      40.80007372
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89972347,
+      40.80007135
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "450d81ef-3fbf-5c13-957e-0a0e425182f3",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89958805,
+      40.799909
+     ],
+     [
+      28.89960164,
+      40.79991216
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89959485,
+      40.79991058
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "caa64a88-fb8f-5d5f-9902-796ffebf39c4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89960618,
+      40.79991321
+     ],
+     [
+      28.89961978,
+      40.79991637
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89961298,
+      40.79991479
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "3f9b93da-6359-56e2-9ac0-251933fe17d8",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89979373,
+      40.799792
+     ],
+     [
+      28.89980733,
+      40.79979516
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89980053,
+      40.79979358
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "0e02932d-64db-5d68-8b81-5ab09a2075d7",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89981186,
+      40.79979621
+     ],
+     [
+      28.89982546,
+      40.79979937
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89981866,
+      40.79979779
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "d4f2112b-884d-5884-a6d8-a5d35ac663e1",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90076203,
+      40.80033924
+     ],
+     [
+      28.90074469,
+      40.80035152
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90075336,
+      40.80034538
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "d0b55b88-6c57-5a1f-831e-7a156e9ce9f6",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89988477,
+      40.79957801
+     ],
+     [
+      28.89995277,
+      40.79959381
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian.principal",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "revolving",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": {
+     "tr": "Kapı 1",
+     "en": "Gate 1"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89991877,
+      40.79958591
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "cd288c10-9f81-5c01-8795-3be6d5b57392",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89960644,
+      40.80028522
+     ],
+     [
+      28.8996631,
+      40.80029838
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian.principal",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": {
+     "tr": "Kapı 2",
+     "en": "Gate 2"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89963477,
+      40.8002918
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "9a4b6d4a-82a6-589e-a75e-786356d8b1f5",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89908477,
+      40.7998109
+     ],
+     [
+      28.89906745,
+      40.79985396
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian.principal",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": {
+     "tr": "Kapı 3",
+     "en": "Gate 3"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89907611,
+      40.79983243
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "16a279d2-c7e2-5464-86ff-e120182b0905",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90040254,
+      40.80010294
+     ],
+     [
+      28.90044733,
+      40.80011334
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90042493,
+      40.80010814
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "88f273d3-21e6-56dd-b280-fff6012ecc64",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90079979,
+      40.80044792
+     ],
+     [
+      28.90075646,
+      40.80047862
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90077813,
+      40.80046327
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "614f3d9f-174f-52f5-96cc-c0a3bad0ae3e",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89916651,
+      40.7998911
+     ],
+     [
+      28.89913931,
+      40.79988478
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89915291,
+      40.79988794
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "88482e85-c84c-5c41-8281-2469d9c07a06",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8996234,
+      40.80019688
+     ],
+     [
+      28.89963171,
+      40.80017621
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89962756,
+      40.80018655
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "cbaf5bd9-f4d9-5896-8525-92ee91ab1c5f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89972237,
+      40.80019727
+     ],
+     [
+      28.89971406,
+      40.80021794
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89971821,
+      40.80020761
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "485e0b58-1ba1-588f-b594-38ba555599f4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90005041,
+      40.80009646
+     ],
+     [
+      28.90002321,
+      40.80009014
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90003681,
+      40.8000933
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "ca375ade-38ad-5197-87c4-03be3cb31a16",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9001864,
+      40.80012805
+     ],
+     [
+      28.9001592,
+      40.80012173
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9001728,
+      40.80012489
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "caaa00e5-f21d-5de4-b2d6-bfed54b4d4cd",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90030801,
+      40.80015631
+     ],
+     [
+      28.90028081,
+      40.80014999
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90029441,
+      40.80015315
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "b4f29aff-716b-569d-ac9d-9acceb4f22f2",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89918969,
+      40.79982115
+     ],
+     [
+      28.89921689,
+      40.79982747
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89920329,
+      40.79982431
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "39825492-52ce-53eb-985d-dc53616c26f4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.899371,
+      40.79986328
+     ],
+     [
+      28.8993982,
+      40.7998696
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8993846,
+      40.79986644
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "c9a7fe3a-1c6f-5ebb-b0de-86724be7d3fa",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89949566,
+      40.79989224
+     ],
+     [
+      28.89952285,
+      40.79989856
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89950926,
+      40.7998954
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "533525cf-c23c-5f08-9093-8b8e8b533369",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89981039,
+      40.79973211
+     ],
+     [
+      28.8998187,
+      40.79971144
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89981454,
+      40.79972178
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "4fece777-2b6b-507a-815d-5929425279a5",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89990936,
+      40.7997325
+     ],
+     [
+      28.89990104,
+      40.79975317
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8999052,
+      40.79974284
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "688739b7-2108-5aa0-b0f9-52472992f7c6",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9000396,
+      40.80001862
+     ],
+     [
+      28.90006679,
+      40.80002493
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9000532,
+      40.80002178
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "672df952-19d4-59ee-abc5-0552be9ac614",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90045663,
+      40.8002541
+     ],
+     [
+      28.90043724,
+      40.8002383
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90044694,
+      40.8002462
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "dfbf02f2-565f-5f9b-be34-0b74322e0b2d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90053495,
+      40.80031792
+     ],
+     [
+      28.90051556,
+      40.80030212
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90052526,
+      40.80031002
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "6d0507f4-a4bc-5e7b-b115-42e0e959adca",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90061577,
+      40.80038378
+     ],
+     [
+      28.90059638,
+      40.80036798
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90060608,
+      40.80037588
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "5a024601-1575-5051-9a13-abb49c2c7339",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90049724,
+      40.80018156
+     ],
+     [
+      28.90051663,
+      40.80019737
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90050694,
+      40.80018947
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "88e22964-77a5-54db-8162-e8d25c626577",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90058489,
+      40.80025299
+     ],
+     [
+      28.90060428,
+      40.80026879
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90059459,
+      40.80026089
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "5f91e6a5-adff-5304-9f00-da5fba114ccf",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90066571,
+      40.80031885
+     ],
+     [
+      28.9006851,
+      40.80033465
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90067541,
+      40.80032675
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
+   "id": "396c8cfa-cd04-56b6-88f0-a9a9a1954feb",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8992513,
+      40.79993905
+     ],
+     [
+      28.8992717,
+      40.79994379
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8992615,
+      40.79994142
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "b8602b92-46b9-5c8b-aea4-d8aa452c0aa9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89929096,
+      40.79994826
+     ],
+     [
+      28.89931136,
+      40.799953
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89930116,
+      40.79995063
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "bee544ee-922f-5bb5-8c77-cce80db958c0",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89934649,
+      40.79996117
+     ],
+     [
+      28.89937482,
+      40.79996775
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89936066,
+      40.79996446
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "a1b41661-f9c1-521e-b552-4aee8043a1c2",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89936111,
+      40.80006343
+     ],
+     [
+      28.89935591,
+      40.80007635
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89935851,
+      40.80006989
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "5fec3dda-2e13-538e-91f0-860b99c79587",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89942109,
+      40.80000675
+     ],
+     [
+      28.89941589,
+      40.80001966
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89941849,
+      40.8000132
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "dad0e707-815a-56ff-906c-edad1f04cd4a",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8994003,
+      40.80005841
+     ],
+     [
+      28.89939545,
+      40.80007047
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89939788,
+      40.80006444
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "e0e04dd5-7da1-572c-b350-8838e01ea61b",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89938713,
+      40.80009114
+     ],
+     [
+      28.89938228,
+      40.80010319
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89938471,
+      40.80009717
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "4b30e242-dc5e-5a8b-85b4-e8abd75a2044",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90016105,
+      40.80001858
+     ],
+     [
+      28.90018144,
+      40.80002332
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90017124,
+      40.80002095
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "2d80dc24-2f35-5cd7-b365-3ba04fe4583f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90021657,
+      40.80003148
+     ],
+     [
+      28.9002449,
+      40.80003807
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90023074,
+      40.80003477
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "1a6d7de7-6d8f-5760-a2e1-6e091afea7cf",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032675,
+      40.80001942
+     ],
+     [
+      28.90032156,
+      40.80003233
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032416,
+      40.80002587
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "89ef4742-e15c-5b2f-ae28-7d296f9b7181",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90035101,
+      40.79995914
+     ],
+     [
+      28.90034581,
+      40.79997205
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90034841,
+      40.79996559
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "e87aed19-2cef-5eed-a696-321f3eabc139",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032394,
+      40.79993401
+     ],
+     [
+      28.90031909,
+      40.79994607
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032151,
+      40.79994004
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "44062545-7cf2-5e3e-85e4-1a1226cca68e",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90031147,
+      40.79996502
+     ],
+     [
+      28.90030662,
+      40.79997707
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90030904,
+      40.79997104
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "df6eaf93-6f5f-5a89-9dc4-88099c0b7b91",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89971327,
+      40.80006898
+     ],
+     [
+      28.89973367,
+      40.80007372
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89972347,
+      40.80007135
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "09e49423-53d4-595c-bf60-d3ba37ec34b6",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89955686,
+      40.7999865
+     ],
+     [
+      28.89957046,
+      40.79998966
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89956366,
+      40.79998808
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "6c6fdeee-7fee-55ea-856d-40888c2a5fff",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.899575,
+      40.79999071
+     ],
+     [
+      28.89958859,
+      40.79999387
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8995818,
+      40.79999229
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "1c05daf6-1d21-51de-8cb3-d2d853b8f7af",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89988776,
+      40.80006338
+     ],
+     [
+      28.89990136,
+      40.80006654
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89989456,
+      40.80006496
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "0f2d6797-7bd3-536d-8ac2-8e85fc53f2c7",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89990589,
+      40.80006759
+     ],
+     [
+      28.89991949,
+      40.80007075
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89991269,
+      40.80006917
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "d5f9a526-ce0a-5d25-9232-42d8df3c79b5",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9006407,
+      40.80042522
+     ],
+     [
+      28.9006303,
+      40.80043259
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9006355,
+      40.8004289
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "96755ce4-48b6-5c48-a770-4a8cd612a383",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90062683,
+      40.80043505
+     ],
+     [
+      28.90061643,
+      40.80044242
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90062163,
+      40.80043873
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "f829f689-b0b0-5c8c-8933-075efaa188e7",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9008186,
+      40.80038534
+     ],
+     [
+      28.90080127,
+      40.80039762
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90080993,
+      40.80039148
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "bd793012-ac98-5463-a4c1-cbe829cdcfba",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90040254,
+      40.80010294
+     ],
+     [
+      28.90044733,
+      40.80011334
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90042493,
+      40.80010814
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "647af596-3c1a-5dba-9740-f435abb6a847",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90079979,
+      40.80044792
+     ],
+     [
+      28.90075646,
+      40.80047862
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90077813,
+      40.80046327
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "5ab81f55-a771-5bfb-8816-ce2f94e4538d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89968995,
+      40.80019162
+     ],
+     [
+      28.89966275,
+      40.80018531
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89967635,
+      40.80018847
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "7417240e-64fa-58cc-829a-24762e7c69b9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89916651,
+      40.7998911
+     ],
+     [
+      28.89913931,
+      40.79988478
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89915291,
+      40.79988794
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "1150aa74-af0f-58db-9c93-a5e0b4502f32",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89964415,
+      40.8001453
+     ],
+     [
+      28.89965247,
+      40.80012463
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89964831,
+      40.80013496
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "25d7d89e-54cc-5b45-b5e8-7356e95ff70f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89974312,
+      40.80014569
+     ],
+     [
+      28.89973481,
+      40.80016636
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89973897,
+      40.80015603
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "5813ce24-8ffd-59d4-a453-e7f6f1537c18",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90005041,
+      40.80009646
+     ],
+     [
+      28.90002321,
+      40.80009014
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90003681,
+      40.8000933
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "bd9a92c3-0415-5a16-8b7e-034150045bdb",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9001864,
+      40.80012805
+     ],
+     [
+      28.9001592,
+      40.80012173
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9001728,
+      40.80012489
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "2721cee2-1027-5ee2-94f6-0f829fbbcc66",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90030801,
+      40.80015631
+     ],
+     [
+      28.90028081,
+      40.80014999
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90029441,
+      40.80015315
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "666d7e14-5a05-5efd-8ca0-d28a5dec8807",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89918969,
+      40.79982115
+     ],
+     [
+      28.89921689,
+      40.79982747
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89920329,
+      40.79982431
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "7e275d7c-22f4-559b-a1dd-31937ff122d9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.899371,
+      40.79986328
+     ],
+     [
+      28.8993982,
+      40.7998696
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8993846,
+      40.79986644
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "06307363-63d8-5a05-833d-7a7bf91b6ac4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89949566,
+      40.79989224
+     ],
+     [
+      28.89952285,
+      40.79989856
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89950926,
+      40.7998954
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "19e928ca-5834-52f2-b613-8b7e885e05ca",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89976548,
+      40.79984372
+     ],
+     [
+      28.8997738,
+      40.79982306
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89976964,
+      40.79983339
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "55879e50-759c-5c3b-bc4f-1bebcd8b8775",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89994173,
+      40.79992868
+     ],
+     [
+      28.89996039,
+      40.799945
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89995106,
+      40.79993684
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "58ed01e8-4e78-5a8b-84e1-a927a6d413d2",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9000396,
+      40.80001862
+     ],
+     [
+      28.90006679,
+      40.80002493
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9000532,
+      40.80002178
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "c79b55fd-a718-5885-a614-230b2fa427c4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90045663,
+      40.8002541
+     ],
+     [
+      28.90043724,
+      40.8002383
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90044694,
+      40.8002462
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "f5881cde-5f74-5065-afdb-de71b7b8d1a1",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90053495,
+      40.80031792
+     ],
+     [
+      28.90051556,
+      40.80030212
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90052526,
+      40.80031002
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "e6a741c6-e4d5-55d2-8a16-7fcad4ec72e6",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90061577,
+      40.80038378
+     ],
+     [
+      28.90059638,
+      40.80036798
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90060608,
+      40.80037588
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "6413cd9a-25c0-5fff-891c-877a4ff54e90",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90049724,
+      40.80018156
+     ],
+     [
+      28.90051663,
+      40.80019737
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90050694,
+      40.80018947
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "9e6c55a5-5f6e-51ef-bd72-38a26c308167",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90058489,
+      40.80025299
+     ],
+     [
+      28.90060428,
+      40.80026879
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90059459,
+      40.80026089
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "b47f9111-17d0-50b7-9327-5c9e1fe6068a",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90066571,
+      40.80031885
+     ],
+     [
+      28.9006851,
+      40.80033465
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90067541,
+      40.80032675
+     ]
+    },
+    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+   }
+  },
+  {
+   "id": "df4d2fa6-6e69-5371-83a4-94501b89fa43",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8992513,
+      40.79993905
+     ],
+     [
+      28.8992717,
+      40.79994379
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8992615,
+      40.79994142
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "90c9cc39-f814-562e-b260-6c86ad9e3897",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89929096,
+      40.79994826
+     ],
+     [
+      28.89931136,
+      40.799953
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89930116,
+      40.79995063
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "7cc5a551-c85f-5b35-9444-183fe38f739c",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89934649,
+      40.79996117
+     ],
+     [
+      28.89937482,
+      40.79996775
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89936066,
+      40.79996446
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "b0112c30-8da9-5a9f-86cc-58bc997666d9",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89936111,
+      40.80006343
+     ],
+     [
+      28.89935591,
+      40.80007635
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89935851,
+      40.80006989
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "0514a542-01b8-572c-8b3d-f0a9dfa5e190",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89942109,
+      40.80000675
+     ],
+     [
+      28.89941589,
+      40.80001966
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89941849,
+      40.8000132
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "08772469-3e6d-50e2-b931-fce1517f13c5",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.8994003,
+      40.80005841
+     ],
+     [
+      28.89939545,
+      40.80007047
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89939788,
+      40.80006444
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "e9f365ae-525b-5f24-857c-214bf3945cbb",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89938713,
+      40.80009114
+     ],
+     [
+      28.89938228,
+      40.80010319
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89938471,
+      40.80009717
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "ea970336-d7e1-5f7c-82a8-b36b06e76c71",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90016105,
+      40.80001858
+     ],
+     [
+      28.90018144,
+      40.80002332
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90017124,
+      40.80002095
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "3d2ec9f1-350b-51a7-b606-7fe48127df90",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90021657,
+      40.80003148
+     ],
+     [
+      28.9002449,
+      40.80003807
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90023074,
+      40.80003477
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "e8d3424e-837a-5afc-94b5-3f9c678d33ca",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032675,
+      40.80001942
+     ],
+     [
+      28.90032156,
+      40.80003233
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032416,
+      40.80002587
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "1ebf5950-b3b6-5c78-915b-2cc66ef3bb59",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90035101,
+      40.79995914
+     ],
+     [
+      28.90034581,
+      40.79997205
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90034841,
+      40.79996559
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "316473cf-fee7-5241-bacd-7f7db9c94aac",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90032394,
+      40.79993401
+     ],
+     [
+      28.90031909,
+      40.79994607
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90032151,
+      40.79994004
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "0fde9df5-d9d8-57d5-abb0-e18797a73929",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90031147,
+      40.79996502
+     ],
+     [
+      28.90030662,
+      40.79997707
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90030904,
+      40.79997104
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "cc49fc71-d91a-54f4-a121-a4891f9b198f",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89971327,
+      40.80006898
+     ],
+     [
+      28.89973367,
+      40.80007372
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": [
+     "wheelchair"
+    ],
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89972347,
+      40.80007135
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "30cb473b-efd1-5fda-8468-e139a350de14",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89991894,
+      40.79998588
+     ],
+     [
+      28.89993254,
+      40.79998904
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89992574,
+      40.79998746
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "946455f0-f7e7-59b8-9c91-a1cf9996da15",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89993707,
+      40.79999009
+     ],
+     [
+      28.89995067,
+      40.79999325
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89994387,
+      40.79999167
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "9e802504-9f90-5a9c-b7a9-3826edf53cb0",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90071343,
+      40.80048449
+     ],
+     [
+      28.90070303,
+      40.80049186
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90070823,
+      40.80048818
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "32b7ee5d-b6bf-5496-a4c1-34216190eb64",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90069957,
+      40.80049432
+     ],
+     [
+      28.90068917,
+      40.80050169
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90069437,
+      40.800498
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "97f5207a-b5ac-55a4-9803-50793687a0a4",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90018109,
+      40.80012682
+     ],
+     [
+      28.9001131,
+      40.80011102
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9001471,
+      40.80011892
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "4448d42b-31dd-5552-a66e-59e7586b8c80",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89980613,
+      40.79980429
+     ],
+     [
+      28.89985146,
+      40.79981483
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89982879,
+      40.79980956
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "ac5a652c-4c89-5b83-87a4-205dec41c5b2",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89971074,
+      40.80013996
+     ],
+     [
+      28.89968354,
+      40.80013364
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89969714,
+      40.8001368
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "e9c4a060-6099-516c-9661-65acd1f525ff",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90040254,
+      40.80010294
+     ],
+     [
+      28.90044733,
+      40.80011334
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90042493,
+      40.80010814
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "ebef9298-48e0-5d04-a307-d63e9b950337",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90079979,
+      40.80044792
+     ],
+     [
+      28.90075646,
+      40.80047862
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90077813,
+      40.80046327
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "711e548e-2742-5617-9672-3d46796cf91b",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89916651,
+      40.7998911
+     ],
+     [
+      28.89913931,
+      40.79988478
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89915291,
+      40.79988794
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "cfe71ed6-2d46-58c2-9d47-9bc30b363150",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89957034,
+      40.80005212
+     ],
+     [
+      28.89955168,
+      40.80003581
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89956101,
+      40.80004396
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "be74e14c-a953-50a0-9ccb-87e246945dda",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89918969,
+      40.79982115
+     ],
+     [
+      28.89921689,
+      40.79982747
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89920329,
+      40.79982431
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "927f61e4-6222-54a1-843d-9d2407b0ce64",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.899371,
+      40.79986328
+     ],
+     [
+      28.8993982,
+      40.7998696
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.8993846,
+      40.79986644
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "859f6ae1-8718-548b-a14d-7be753efe962",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89949566,
+      40.79989224
+     ],
+     [
+      28.89952285,
+      40.79989856
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89950926,
+      40.7998954
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "a7d1781a-6315-570d-9a65-12adbb34ea5d",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89976548,
+      40.79984372
+     ],
+     [
+      28.8997738,
+      40.79982306
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89976964,
+      40.79983339
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "5601bec7-ceb2-5796-ae9e-9c2e98a5d94c",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.89994173,
+      40.79992868
+     ],
+     [
+      28.89996039,
+      40.799945
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89995106,
+      40.79993684
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "c39ace0d-7972-5ae9-9e04-66f976a71310",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9000396,
+      40.80001862
+     ],
+     [
+      28.90006679,
+      40.80002493
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "sliding",
+     "automatic": true,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.9000532,
+      40.80002178
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "d26ebf28-f5fb-56a5-bf0e-c0413154f149",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.9004631,
+      40.80025937
+     ],
+     [
+      28.90043077,
+      40.80023303
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90044694,
+      40.8002462
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "66a18dae-cfa8-5353-b562-0b0f1a014212",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90054142,
+      40.80032319
+     ],
+     [
+      28.90050909,
+      40.80029685
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90052526,
+      40.80031002
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "2864773f-50ad-5834-b693-ff99479eb00a",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90062224,
+      40.80038905
+     ],
+     [
+      28.90058991,
+      40.80036271
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90060608,
+      40.80037588
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "16f880a8-0555-5d77-a4ff-3f419a923d00",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90049077,
+      40.8001763
+     ],
+     [
+      28.9005231,
+      40.80020264
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90050694,
+      40.80018947
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "ec4ecbd2-8536-5543-8806-c02e90962bff",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90057842,
+      40.80024772
+     ],
+     [
+      28.90061075,
+      40.80027406
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90059459,
+      40.80026089
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  },
+  {
+   "id": "741b1c45-0571-53d7-8cd6-7cb113d024f5",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90065924,
+      40.80031358
+     ],
+     [
+      28.90069157,
+      40.80033992
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "open",
+     "automatic": false,
+     "material": null
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90067541,
+      40.80032675
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+   }
+  }
+ ]
+}

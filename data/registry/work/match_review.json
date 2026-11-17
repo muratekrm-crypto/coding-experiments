@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-17T14:40:06Z",
+ "built_at": "2026-11-17T15:19:46Z",
  "note": "Pairs the matcher did not decide. Resolve by adding an entry to data/registry/overrides.json.",
  "pairs": [
   {
@@ -255,6 +255,10 @@
   [
    "reviewed override: similar name",
    2
+  ],
+  [
+   "reviewed override: no match",
+   1
   ],
   [
    "same generic name within 300 m",

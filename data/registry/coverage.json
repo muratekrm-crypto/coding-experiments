@@ -1,0 +1,240 @@
+{
+ "generated": "2026-11-17T15:25:36Z",
+ "malls": 204,
+ "by_grade": {
+  "?": 120,
+  "D": 41,
+  "E": 22,
+  "B": 12,
+  "C": 9
+ },
+ "by_evidence": {
+  "corroborated": 104,
+  "single_source": 89,
+  "lead_only": 11
+ },
+ "by_status": {
+  "open (medium)": 97,
+  "unknown (low)": 59,
+  "open (low)": 41,
+  "closed (low)": 5,
+  "renamed (low)": 2
+ },
+ "by_side": {
+  "Avrupa": 125,
+  "Anadolu": 62,
+  "unknown": 17
+ },
+ "with_coordinates": 153,
+ "with_osm_footprint": 144,
+ "with_website_reached": 101,
+ "website_known_but_not_reached": 23,
+ "no_website_known": 80,
+ "interactive_map_platforms": {
+  "Mallframe": 5,
+  "Image Map Pro": 2,
+  "Mapplic": 2,
+  "Poilabs": 1,
+  "inMapper": 1,
+  "Mappedin": 1
+ },
+ "not_assessed_reasons": {
+  "no official website known from OSM, AYD or Wikidata": 48,
+  "no working official website reached": 32,
+  "official site confirmed by web search; it did not answer from the survey environment": 23,
+  "reachable": 17
+ },
+ "edge_case_types": {
+  "carsi_bazaar": 24,
+  "outlet": 18,
+  "retailer_anchored": 13,
+  "mixed_use": 11,
+  "marina_port_or_transport": 8,
+  "specialty_centre": 6,
+  "open_air_or_street": 4,
+  "han_or_business_centre": 3,
+  "pasaj_arcade": 2,
+  "entertainment_complex": 1
+ },
+ "malls_with_any_edge_case_hint": 83,
+ "districts_with_no_mall": [
+  "Adalar",
+  "Esenler",
+  "Çatalca",
+  "Şile"
+ ],
+ "by_district": {
+  "(district unknown)": {
+   "?": 14,
+   "E": 2,
+   "C": 1
+  },
+  "Arnavutköy": {
+   "D": 1,
+   "?": 1
+  },
+  "Ataşehir": {
+   "?": 8,
+   "D": 3,
+   "B": 2
+  },
+  "Avcılar": {
+   "D": 1
+  },
+  "Bahçelievler": {
+   "E": 2,
+   "?": 3,
+   "C": 1,
+   "B": 1
+  },
+  "Bakırköy": {
+   "C": 2,
+   "D": 5,
+   "?": 4,
+   "B": 1
+  },
+  "Bayrampaşa": {
+   "?": 2,
+   "B": 1
+  },
+  "Bağcılar": {
+   "?": 3
+  },
+  "Başakşehir": {
+   "?": 13,
+   "B": 1,
+   "D": 1
+  },
+  "Beykoz": {
+   "?": 2
+  },
+  "Beylikdüzü": {
+   "E": 1,
+   "?": 6,
+   "D": 1
+  },
+  "Beyoğlu": {
+   "?": 2,
+   "E": 2,
+   "B": 1
+  },
+  "Beşiktaş": {
+   "D": 2,
+   "E": 1,
+   "?": 2
+  },
+  "Büyükçekmece": {
+   "?": 4,
+   "D": 1
+  },
+  "Esenyurt": {
+   "?": 10,
+   "E": 1,
+   "D": 1
+  },
+  "Eyüpsultan": {
+   "D": 2,
+   "?": 4
+  },
+  "Fatih": {
+   "?": 3,
+   "D": 1
+  },
+  "Gaziosmanpaşa": {
+   "?": 1
+  },
+  "Güngören": {
+   "C": 1,
+   "D": 1,
+   "?": 1
+  },
+  "Kadıköy": {
+   "?": 5,
+   "D": 1,
+   "B": 1
+  },
+  "Kartal": {
+   "C": 1,
+   "D": 1,
+   "?": 1
+  },
+  "Kâğıthane": {
+   "D": 1,
+   "?": 1
+  },
+  "Küçükçekmece": {
+   "D": 2,
+   "?": 2,
+   "E": 1
+  },
+  "Maltepe": {
+   "?": 5,
+   "D": 3
+  },
+  "Pendik": {
+   "D": 2,
+   "?": 3,
+   "E": 3
+  },
+  "Sancaktepe": {
+   "E": 1,
+   "D": 1,
+   "?": 1
+  },
+  "Sarıyer": {
+   "E": 3,
+   "D": 2,
+   "?": 1,
+   "B": 1
+  },
+  "Silivri": {
+   "?": 4
+  },
+  "Sultanbeyli": {
+   "B": 1,
+   "D": 1
+  },
+  "Sultangazi": {
+   "?": 2
+  },
+  "Tuzla": {
+   "?": 2
+  },
+  "Zeytinburnu": {
+   "E": 1,
+   "?": 1
+  },
+  "Çekmeköy": {
+   "?": 2
+  },
+  "Ümraniye": {
+   "D": 3,
+   "?": 3,
+   "C": 1,
+   "E": 1
+  },
+  "Üsküdar": {
+   "?": 2,
+   "D": 1,
+   "C": 1
+  },
+  "Şişli": {
+   "E": 3,
+   "D": 3,
+   "B": 2,
+   "C": 1,
+   "?": 2
+  }
+ },
+ "left_out": {
+  "Wikidata item of a non-mall class (arcade, han …) with no mall source": 285,
+  "OSM node only (no footprint), no website, no other source": 103,
+  "unnamed OSM object tagged shop=mall; no other source": 34,
+  "OSM footprint under 5,000 m² with a name that does not suggest a mall; no other source": 20,
+  "OSM name repeated on 16 objects — a chain store tagged shop=mall": 16,
+  "second-pass OSM candidate that matched no listed mall": 10,
+  "OSM name repeated on 3 objects — a chain store tagged shop=mall": 3
+ },
+ "undecided_match_pairs": 8,
+ "verified_by_a_person": 0
+}

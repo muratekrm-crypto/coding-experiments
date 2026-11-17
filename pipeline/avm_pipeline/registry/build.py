@@ -466,6 +466,58 @@ def classify(entity: dict[str, Any], cluster: list[SourceRecord]) -> None:
     entity["exclusion_reason"] = reason
 
 
+def _attach_search_results(entities: list[dict[str, Any]]) -> None:
+    """Add websites and status leads found by web search (see websearch.py)."""
+    path = WORK_DIR / "website_search.json"
+    for entity in entities:
+        entity.setdefault("status_leads", [])
+        entity.setdefault("possibly_same_as", [])
+        entity["website_search"] = None
+    if not path.exists():
+        return
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    by_ref: dict[str, dict[str, Any]] = {}
+    for entity in entities:
+        for ref in entity["_records"]:
+            by_ref[ref] = entity
+    id_at_search: dict[str, dict[str, Any]] = {}
+    for row in payload["results"]:
+        entity = next((by_ref[r] for r in row["source_refs"] if r in by_ref), None)
+        if entity is None:
+            continue
+        id_at_search[row["mall_id_at_search"]] = entity
+        entity["website_search"] = {
+            "searched_on": payload["searched_on"],
+            "url": row["url"],
+            "kind": row["kind"],
+            "confidence": row["confidence"],
+            "evidence": row["evidence"],
+            "fully_searched": row["fully_searched"],
+        }
+        if row["url"]:
+            host = site_key(row["url"])
+            known = {c["host"] for c in entity["website_candidates"]}
+            entity["website_search"]["new_domain"] = host not in known
+            if host and host not in known:
+                entity["website_candidates"].append({
+                    "url": row["url"], "host": host,
+                    "source": f"web search {payload['searched_on']} ({row['confidence']} confidence)",
+                })
+        if row.get("lead"):
+            entity["status_leads"].append({
+                "kind": row["lead"]["kind"], "summary": row["lead"]["summary"], "source_url": row["status_note_url"],
+                "found": payload["searched_on"], "verified": False,
+            })
+            entity["review_flags"].append(f"status_lead_{row['lead']['kind']}")
+    for pair in payload.get("possibly_same", []):
+        a, b = id_at_search.get(pair["a"]), id_at_search.get(pair["b"])
+        if a and b and a is not b:
+            a["possibly_same_as"].append({"mall_id": b["mall_id"], "why": pair["why"]})
+            b["possibly_same_as"].append({"mall_id": a["mall_id"], "why": pair["why"]})
+            a["review_flags"].append("possibly_same_as_another_entry")
+            b["review_flags"].append("possibly_same_as_another_entry")
+
+
 def build() -> dict[str, Any]:
     prepared = prepare_records()
     clusters, merges, reviews = match.cluster(prepared.records, prepared.overrides)
@@ -496,6 +548,8 @@ def build() -> dict[str, Any]:
         base = "-".join(p for p in (_name_slug(entity["name"] or "mall"), _slug(entity["district"] or "")) if p)
         taken[base] += 1
         entity["mall_id"] = base if taken[base] == 1 else f"{base}-{taken[base]}"
+
+    _attach_search_results(entities)
 
     # Unnamed OSM footprints that sit where AYD lists a mall: a note, not a merge.
     for ev in reviews:

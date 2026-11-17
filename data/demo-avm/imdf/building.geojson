@@ -1,0 +1,29 @@
+{
+ "type": "FeatureCollection",
+ "name": "building",
+ "features": [
+  {
+   "id": "4d1c8406-e6e9-5b92-aa1a-210ed0e24209",
+   "type": "Feature",
+   "feature_type": "building",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Demo AVM",
+     "en": "Demo AVM"
+    },
+    "alt_name": null,
+    "category": "unspecified",
+    "restriction": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89975604,
+      40.7999904
+     ]
+    },
+    "address_id": "7eedb998-0e3a-5d89-9fde-5c5726d2bf73"
+   }
+  }
+ ]
+}

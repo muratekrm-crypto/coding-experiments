@@ -1,0 +1,1174 @@
+{
+ "type": "FeatureCollection",
+ "name": "anchor",
+ "features": [
+  {
+   "id": "0399c0f9-ca45-557e-8170-427d66cf9f3a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90024321,
+     40.8003239
+    ]
+   },
+   "properties": {
+    "address_id": "8a779eaf-fb03-5bf9-a638-f1e94490f355",
+    "unit_id": "38aa4455-f1ac-56c7-bf3c-6a3d16543a9a"
+   }
+  },
+  {
+   "id": "3e5b1ec7-c62c-549d-9f0c-b3437b7679e1",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89956263,
+     40.80017852
+    ]
+   },
+   "properties": {
+    "address_id": "36b5f5cd-923f-5c8e-84c9-77391a91ac7b",
+    "unit_id": "bb9e56c4-dda7-5234-8f05-5ae555acd565"
+   }
+  },
+  {
+   "id": "6e6a9355-1300-56b5-ac7d-be5ac668e375",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89978621,
+     40.8002234
+    ]
+   },
+   "properties": {
+    "address_id": "200cd515-d628-5040-be09-b15978fd9cf9",
+    "unit_id": "bbb7f57b-e630-575a-bd7c-7dbd626c1462"
+   }
+  },
+  {
+   "id": "846a472b-7a89-55bb-a477-1de2e27fb62a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89925699,
+     40.79969084
+    ]
+   },
+   "properties": {
+    "address_id": "08da5b00-0464-5d3d-b02b-89e78a89dddd",
+    "unit_id": "ac7575cd-e88c-50b0-ba69-5374ed274d51"
+   }
+  },
+  {
+   "id": "99f010cd-5070-5574-a9f8-fa3942e36165",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89945004,
+     40.79970379
+    ]
+   },
+   "properties": {
+    "address_id": "ab8265e7-41aa-5307-81f0-e70ebb0a857d",
+    "unit_id": "61ce4e92-618e-595c-a9bf-ad05fa7fcbd1"
+   }
+  },
+  {
+   "id": "ea925bb6-8317-5a2a-872c-c4a1e87ab202",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89959977,
+     40.79970122
+    ]
+   },
+   "properties": {
+    "address_id": "f0057c5d-c30f-528d-ad5a-dd1feac37ff4",
+    "unit_id": "618d5b2a-4ca2-519a-8ef9-2c01ea6bab08"
+   }
+  },
+  {
+   "id": "3ee2f5af-dd81-57d8-9440-16980aefc7e4",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89974521,
+     40.7997093
+    ]
+   },
+   "properties": {
+    "address_id": "71ee0b28-344c-5d1f-9fc0-2afb98217aec",
+    "unit_id": "15bbabff-4b70-5fa6-9a55-38fa5f6a3c24"
+   }
+  },
+  {
+   "id": "c07cbc40-b14d-586d-8fd8-2afe60f73c52",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89998282,
+     40.7997655
+    ]
+   },
+   "properties": {
+    "address_id": "1d22060f-3bb9-51f1-b0a7-c891863e6358",
+    "unit_id": "9aad886d-6b28-5d34-9eb0-6ff9037ad33c"
+   }
+  },
+  {
+   "id": "f521cfed-6a7a-59e6-a83a-dcd6cea068a3",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90012885,
+     40.79983372
+    ]
+   },
+   "properties": {
+    "address_id": "77745271-5ce5-5865-90b8-8e3613404890",
+    "unit_id": "0bf65c13-a572-5ab9-a70c-5a76786740aa"
+   }
+  },
+  {
+   "id": "5f27f907-3510-57c0-ac36-aec7c5554ec5",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90037432,
+     40.79987039
+    ]
+   },
+   "properties": {
+    "address_id": "26cabd25-61b0-53a7-b472-bffa72a76d8c",
+    "unit_id": "1d2e9ce6-898e-5e85-a05c-cbabf8c6bb9c"
+   }
+  },
+  {
+   "id": "7415b784-55e7-5b15-bdff-70f446db24f7",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90053686,
+     40.80006485
+    ]
+   },
+   "properties": {
+    "address_id": "bd43592d-478e-5543-bc9d-f752b5476c2e",
+    "unit_id": "bf79229f-5567-5721-a570-99e1268a9127"
+   }
+  },
+  {
+   "id": "339c7624-31b6-5aa0-8a6c-f9df070dc7fc",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90069162,
+     40.80024754
+    ]
+   },
+   "properties": {
+    "address_id": "20b6e67b-032a-5348-9809-3be6475df04a",
+    "unit_id": "af9ea643-6d18-5e78-834c-0d011cd611f5"
+   }
+  },
+  {
+   "id": "5270f875-75aa-57e4-b3a6-b52cca09881d",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.8991148,
+     40.79998267
+    ]
+   },
+   "properties": {
+    "address_id": "ca42baaf-a778-54d5-aeec-f1cb0ef83f94",
+    "unit_id": "f3732786-861c-578c-b2a4-88167a48f7fd"
+   }
+  },
+  {
+   "id": "3b5a65c4-61bb-5a72-8cbb-57d0e844e338",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89953997,
+     40.80017326
+    ]
+   },
+   "properties": {
+    "address_id": "040c4f0e-589d-5269-a3e5-b0c19768a92b",
+    "unit_id": "46548a33-e7ec-508e-841f-de34ffbaafba"
+   }
+  },
+  {
+   "id": "ff3372e0-36b5-5f91-9484-d4aff247f8c0",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89980887,
+     40.80022867
+    ]
+   },
+   "properties": {
+    "address_id": "a6518e50-27d2-5f4a-ac07-9c3373679f60",
+    "unit_id": "374fa1a8-010f-5d26-b7cf-550f136f32d2"
+   }
+  },
+  {
+   "id": "d3465acc-4c47-5b1d-ab5b-6a8bf42d75f4",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89998311,
+     40.80022678
+    ]
+   },
+   "properties": {
+    "address_id": "7b0e3ba3-e6c8-5efb-b4b2-25707706ce2a",
+    "unit_id": "b23a3088-3b65-5ad5-a6fa-df53fb386349"
+   }
+  },
+  {
+   "id": "a6ae9c83-00ba-525d-b758-125e3e5dde1e",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.9001191,
+     40.80025837
+    ]
+   },
+   "properties": {
+    "address_id": "0f6b0edf-6384-5878-a792-0db28e944577",
+    "unit_id": "39374b7a-dfd8-5f85-8eb5-1ceeddc6eeeb"
+   }
+  },
+  {
+   "id": "fdf15bf7-ed8c-5fab-ba61-986ff9097979",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90028637,
+     40.8002738
+    ]
+   },
+   "properties": {
+    "address_id": "88b5c15e-8342-5129-81aa-ee0635d9a1df",
+    "unit_id": "16816cfe-1403-54b7-9b4b-a01587be1c9f"
+   }
+  },
+  {
+   "id": "7b0322d4-b8b5-571d-8299-f4893641c3e2",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89925699,
+     40.79969084
+    ]
+   },
+   "properties": {
+    "address_id": "0d56a3da-4024-58ec-bb06-9e7bc4def956",
+    "unit_id": "19c6c8e6-76c7-58e3-b53a-042fab69eb5d"
+   }
+  },
+  {
+   "id": "100750cf-62a5-598d-a174-da2da2579c79",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89945004,
+     40.79970379
+    ]
+   },
+   "properties": {
+    "address_id": "42d1d3ee-8049-5272-8766-0577f5dcfa8c",
+    "unit_id": "4552fae1-9249-5191-bdbd-201545d0c713"
+   }
+  },
+  {
+   "id": "9f311042-45c4-55b4-b225-334a375fa246",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89959977,
+     40.79970122
+    ]
+   },
+   "properties": {
+    "address_id": "e62fd813-be72-59b3-91d1-d1f4a6670070",
+    "unit_id": "165c4f1e-5d0e-55c4-8fd9-7f6e983cfcf7"
+   }
+  },
+  {
+   "id": "99c40130-c7d3-597e-8efe-b5243320be54",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89974521,
+     40.7997093
+    ]
+   },
+   "properties": {
+    "address_id": "299919cc-da50-59f6-b1dc-e707c66f9085",
+    "unit_id": "1b7594f2-c799-508a-9bf4-0b50e7e29987"
+   }
+  },
+  {
+   "id": "952ea380-c7be-5851-8847-0dfc6a9f2258",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89998282,
+     40.7997655
+    ]
+   },
+   "properties": {
+    "address_id": "f23fb16b-c4e9-54ca-a256-27de82f1f071",
+    "unit_id": "7b5b7e6d-dde6-55c1-bc34-e0931cada62f"
+   }
+  },
+  {
+   "id": "18db7ade-3cdb-56e6-ab09-081b705f38d2",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90012885,
+     40.79983372
+    ]
+   },
+   "properties": {
+    "address_id": "3a14c0e1-8be5-5532-af54-1fdfef1f196c",
+    "unit_id": "1c6d8cf3-e7c2-5eb5-9b87-ce6a6daf913c"
+   }
+  },
+  {
+   "id": "79b34553-fa0a-5cc3-adcf-9c45030a708d",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90037432,
+     40.79987039
+    ]
+   },
+   "properties": {
+    "address_id": "cbc2238a-60da-5a52-b672-74808cf34c38",
+    "unit_id": "dc6d8620-5e5a-56a8-8b7c-546ef4f1606f"
+   }
+  },
+  {
+   "id": "b022110b-0627-5197-abf3-d042fcec28c9",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90039238,
+     40.80032052
+    ]
+   },
+   "properties": {
+    "address_id": "68f3cb8e-6c3d-57c1-a545-649400600b26",
+    "unit_id": "e80a4c06-56f0-5372-8df0-f139a6a27b74"
+   }
+  },
+  {
+   "id": "56c3091a-912b-574e-8e40-aa0f3556cd0f",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90045593,
+     40.80035916
+    ]
+   },
+   "properties": {
+    "address_id": "01e4846a-1829-5bf4-ba24-1969f4480904",
+    "unit_id": "e6e0b688-b3a3-546a-9d3a-5b4e483649ba"
+   }
+  },
+  {
+   "id": "82e3e59d-a8f7-5da0-82ee-615ca39ecb2a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90053674,
+     40.80042502
+    ]
+   },
+   "properties": {
+    "address_id": "8686ac5a-3cae-5074-bdf8-d8f720ca561c",
+    "unit_id": "1b1cc8ab-c3d9-5513-8bc8-a06623e90899"
+   }
+  },
+  {
+   "id": "47570897-fea2-50be-a17b-1c4f81a50983",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90055842,
+     40.80012697
+    ]
+   },
+   "properties": {
+    "address_id": "137690ff-795d-53d3-a1ad-cc0d6b553e15",
+    "unit_id": "c634f290-8301-5083-b2dc-c5292d04b631"
+   }
+  },
+  {
+   "id": "1e0444a0-dd29-5b21-8b8e-092b138a4434",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90065525,
+     40.8002179
+    ]
+   },
+   "properties": {
+    "address_id": "ace92474-cdcf-5739-a373-8e3755c5e54e",
+    "unit_id": "e2ef5248-9ac1-5f2d-afb8-ac6399f7b315"
+   }
+  },
+  {
+   "id": "f42f1175-2709-5156-8af8-c6bee71b8ee7",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.9007347,
+     40.80028473
+    ]
+   },
+   "properties": {
+    "address_id": "f264a2c3-415a-5431-ab59-d6fbad38579e",
+    "unit_id": "72d7ad53-18ea-5006-b1be-f85628f8c82c"
+   }
+  },
+  {
+   "id": "1e70a8e7-8167-5061-ab07-2225070e9651",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90084539,
+     40.80045254
+    ]
+   },
+   "properties": {
+    "address_id": "07c16abf-df4d-5e77-a234-f6fdf6e57893",
+    "unit_id": "91fd44fa-d017-5dbe-b91b-720c37d68393"
+   }
+  },
+  {
+   "id": "92b621d4-3ce6-5b82-bac0-ebe957e8825a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.8991148,
+     40.79998267
+    ]
+   },
+   "properties": {
+    "address_id": "e1a593ef-4438-5d50-98fb-3009e9cc91d5",
+    "unit_id": "a4fbc18b-7544-5c17-8663-7f9e25729055"
+   }
+  },
+  {
+   "id": "1dc98903-a3d9-57a1-b5a1-ce24fde513ef",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89956075,
+     40.80012159
+    ]
+   },
+   "properties": {
+    "address_id": "27718e02-306b-50c4-82a6-d9dbc6b2fa4c",
+    "unit_id": "31688bb1-6c89-5a33-9a64-7e2865986c8e"
+   }
+  },
+  {
+   "id": "99eca27d-0a87-52ef-a291-361aaa6fffef",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89982966,
+     40.800177
+    ]
+   },
+   "properties": {
+    "address_id": "a3f9abb8-e261-5752-9c1a-b4c46467e992",
+    "unit_id": "5d120f98-1723-53f5-b2a1-17b8731d27fd"
+   }
+  },
+  {
+   "id": "e6ad7f04-766d-5d55-a500-a82113568234",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89998311,
+     40.80022678
+    ]
+   },
+   "properties": {
+    "address_id": "672e458a-5fc0-5bdc-9d0e-23787afc1f69",
+    "unit_id": "500d6d97-d4a4-5e8b-9e36-e0f9e22309a3"
+   }
+  },
+  {
+   "id": "6db04d59-392a-51bb-8f27-f2b3b9fe9a9b",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.9001191,
+     40.80025837
+    ]
+   },
+   "properties": {
+    "address_id": "8550df5b-6379-5490-b41b-05571b470694",
+    "unit_id": "49b2b4d8-2093-58cc-9092-900de00f6ca2"
+   }
+  },
+  {
+   "id": "5fba1900-18de-593f-acd3-865c8ee6b352",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90028637,
+     40.8002738
+    ]
+   },
+   "properties": {
+    "address_id": "39ee65c3-f8ed-5494-aa16-b6325cfb1ef6",
+    "unit_id": "5b34f02b-52cd-5b87-b731-f95394a4bfb8"
+   }
+  },
+  {
+   "id": "3c963908-139a-5dd7-bbb6-33395a7dbf34",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89925699,
+     40.79969084
+    ]
+   },
+   "properties": {
+    "address_id": "1574cfed-c2d6-5480-9fb5-f07b512f5d2d",
+    "unit_id": "7fd894aa-00c3-503e-842d-1f5d72cf1b3f"
+   }
+  },
+  {
+   "id": "c23ce6e8-d299-577b-99ff-15c19437bb78",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89945004,
+     40.79970379
+    ]
+   },
+   "properties": {
+    "address_id": "4864e675-4b84-526f-a4cd-5cc4d99a2756",
+    "unit_id": "febb9cd7-3d9b-59d7-9a23-1b4709d000f8"
+   }
+  },
+  {
+   "id": "a7f90b3e-0164-56d1-9b68-12238a14744c",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89959977,
+     40.79970122
+    ]
+   },
+   "properties": {
+    "address_id": "c06376d2-8e60-51e3-9646-b76274816704",
+    "unit_id": "84c3c1d5-5ed9-52d6-96a1-b9e935f3a098"
+   }
+  },
+  {
+   "id": "82ad87ec-949d-5c46-ae76-f3c79a6c367c",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89975907,
+     40.79967486
+    ]
+   },
+   "properties": {
+    "address_id": "b94d66f3-ac07-57c3-9c89-39f852bdc682",
+    "unit_id": "409038bb-9b0c-5dce-88ac-6cf809b1c716"
+   }
+  },
+  {
+   "id": "f5726438-243d-54a2-83f1-7e3f4d4eef89",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89999668,
+     40.79973106
+    ]
+   },
+   "properties": {
+    "address_id": "7f415dfc-3b70-50cd-8d28-8ff0224b6256",
+    "unit_id": "460c76da-33a9-52f8-b019-11f1c2b356c9"
+   }
+  },
+  {
+   "id": "b9a9e98f-5ab6-575d-8e5c-d49dbd95095e",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90012885,
+     40.79983372
+    ]
+   },
+   "properties": {
+    "address_id": "c275c0a6-d2e9-589c-9f40-fd21ae8d6ae0",
+    "unit_id": "d3d9eaac-e000-5a4c-8088-d7510f43e8be"
+   }
+  },
+  {
+   "id": "d73b2f9e-2872-5fea-9249-41fdd6982833",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90037432,
+     40.79987039
+    ]
+   },
+   "properties": {
+    "address_id": "e0669b41-2f24-51a5-aa1f-d08044fe0399",
+    "unit_id": "6e0b36d3-0970-5c8c-bc7f-aaaa777219fe"
+   }
+  },
+  {
+   "id": "624398ee-13df-561c-9cf4-aa889bba94fa",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90039238,
+     40.80032052
+    ]
+   },
+   "properties": {
+    "address_id": "bfa8e523-0974-5019-a315-ea8c7f3a8b25",
+    "unit_id": "b5d9e5c3-e688-5eea-b885-c18232ac4915"
+   }
+  },
+  {
+   "id": "5dcffec5-6956-5922-a8fd-f37636e99be5",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90045593,
+     40.80035916
+    ]
+   },
+   "properties": {
+    "address_id": "68efddf5-ff9b-5eea-9279-e98a2a84fcbb",
+    "unit_id": "73ed2372-d1f9-5837-8ef4-79478af9c68f"
+   }
+  },
+  {
+   "id": "e4aabc32-8181-5912-b257-7395feffbd6b",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90053674,
+     40.80042502
+    ]
+   },
+   "properties": {
+    "address_id": "a9feaf4a-6afa-5425-8b02-dc34ec2af1f2",
+    "unit_id": "a993beb1-9182-5dd3-9896-822b3074672e"
+   }
+  },
+  {
+   "id": "25779ba9-65cd-55e3-a0e9-73379d595959",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90055842,
+     40.80012697
+    ]
+   },
+   "properties": {
+    "address_id": "60858744-9fc1-5907-9747-74d9fdf8e2ba",
+    "unit_id": "b910bdf4-35f7-5a03-9236-8f36742c0051"
+   }
+  },
+  {
+   "id": "94b5deb7-b04d-54f4-ad70-a5ab95e5de74",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90065526,
+     40.8002179
+    ]
+   },
+   "properties": {
+    "address_id": "ddbd5658-3267-55aa-82d1-916171c9f58d",
+    "unit_id": "835e162a-b61b-5357-9888-069c5ddd522f"
+   }
+  },
+  {
+   "id": "c97686c2-9703-57a8-a6f1-3803dfeec11f",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90073607,
+     40.80028376
+    ]
+   },
+   "properties": {
+    "address_id": "74e1ba23-0f36-53ee-9a3d-f3f1dda045d8",
+    "unit_id": "e94056f9-28ee-5490-b4b6-6bd42f81ecb8"
+   }
+  },
+  {
+   "id": "bb91a868-ef7c-5da7-b3ca-17bc8f43b34a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89965556,
+     40.80024013
+    ]
+   },
+   "properties": {
+    "address_id": "d334f844-0459-5999-91ab-4aad370489d0",
+    "unit_id": "471481aa-711d-5648-92ad-a3e8092dbe69"
+   }
+  },
+  {
+   "id": "fb92e5c9-d18e-519e-b4aa-a57617ffe555",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90004374,
+     40.80026087
+    ]
+   },
+   "properties": {
+    "address_id": "190e4f8a-5c74-5f05-aebc-0bbc2f9b8091",
+    "unit_id": "7fb9e483-bd50-568e-95ea-9d4d4c38a717"
+   }
+  },
+  {
+   "id": "0e0bf611-a688-548d-b2a9-7c8f2262d9f4",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.8991148,
+     40.79998267
+    ]
+   },
+   "properties": {
+    "address_id": "3965ef5e-c7eb-5262-84ee-8f172f0a58ca",
+    "unit_id": "328dd906-3bfe-57a0-9eac-f00fdc208df3"
+   }
+  },
+  {
+   "id": "72c827f8-7ebb-523b-a65a-fae328e6a2a8",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89953564,
+     40.80018402
+    ]
+   },
+   "properties": {
+    "address_id": "b01d9022-c3b4-5f3e-b6b5-867c6b6c68c5",
+    "unit_id": "8a752d00-c9d7-5cae-8113-2a55416b4862"
+   }
+  },
+  {
+   "id": "b73593d3-af75-575f-b780-b391ae248ae1",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89925699,
+     40.79969084
+    ]
+   },
+   "properties": {
+    "address_id": "d414e378-bc07-5479-b6bd-4b0e79ad97e5",
+    "unit_id": "0867c9b9-5b6c-5da3-8e39-3fafd3f8c218"
+   }
+  },
+  {
+   "id": "8ee217dd-7738-5cf9-8073-871fd0d9607a",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89945004,
+     40.79970379
+    ]
+   },
+   "properties": {
+    "address_id": "78e81a35-d53f-5a0c-9d0a-47acd1227558",
+    "unit_id": "394c72cd-3007-5ee1-8f29-399e86fbb533"
+   }
+  },
+  {
+   "id": "ff0c340d-5b9e-51b0-9171-5da723230a9d",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89959977,
+     40.79970122
+    ]
+   },
+   "properties": {
+    "address_id": "b1fef94a-0fb5-5009-b8be-7ec373df2c3e",
+    "unit_id": "a6621e9d-dba3-5549-9456-25f8eb612927"
+   }
+  },
+  {
+   "id": "b7fdfb19-3e91-5bff-ad6a-b099f13d4434",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89975907,
+     40.79967486
+    ]
+   },
+   "properties": {
+    "address_id": "e799f42a-f307-5cbe-a51a-65e8100e5a38",
+    "unit_id": "256fa1d3-69b2-5a44-bf30-ab4db2bf7c09"
+   }
+  },
+  {
+   "id": "9f30aea9-3af0-563f-84be-054991456445",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89999668,
+     40.79973106
+    ]
+   },
+   "properties": {
+    "address_id": "4c32aeb0-c62f-5b73-8225-0e2e0c7ee773",
+    "unit_id": "b7abeac1-acf8-52d6-81d8-3586b3264944"
+   }
+  },
+  {
+   "id": "0d3f50d5-9802-5a64-912b-ca3c2a5a5087",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90012885,
+     40.79983372
+    ]
+   },
+   "properties": {
+    "address_id": "deaf71a7-8ee5-57a4-a16e-625335d89ea2",
+    "unit_id": "86c6dede-877e-537b-bf45-c540288af31a"
+   }
+  },
+  {
+   "id": "01ebb582-e123-5abd-ac33-162c14afd4f6",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90037432,
+     40.79987039
+    ]
+   },
+   "properties": {
+    "address_id": "daa0a57d-4b0b-5919-b1f1-2e77af2eb85f",
+    "unit_id": "02ad24f6-f491-5e14-a787-cb851dedcf81"
+   }
+  },
+  {
+   "id": "44077843-6f2c-5cee-87a9-922f30f9d1e8",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90039238,
+     40.80032052
+    ]
+   },
+   "properties": {
+    "address_id": "6605381f-6108-5305-ada2-00dec3eff927",
+    "unit_id": "9d185277-ecc3-5de0-8953-b351a00d3a5b"
+   }
+  },
+  {
+   "id": "ed9905da-4b4b-55b1-ada5-057a84daaff6",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90045593,
+     40.80035916
+    ]
+   },
+   "properties": {
+    "address_id": "533c12b9-a355-5e89-a73e-ba529a0b8234",
+    "unit_id": "185ac88f-f75b-5ce0-94ba-fd9cb1de7277"
+   }
+  },
+  {
+   "id": "cdd9e8ae-6d0a-551d-b243-8ca2fa361e4e",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90053674,
+     40.80042502
+    ]
+   },
+   "properties": {
+    "address_id": "f5b72836-c0b8-583b-a9f2-c6f74f5c8162",
+    "unit_id": "f1d5e516-d5c7-592a-853f-1ce44370db86"
+   }
+  },
+  {
+   "id": "97093984-2409-5fce-aebd-b5a87ea6909b",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90055842,
+     40.80012697
+    ]
+   },
+   "properties": {
+    "address_id": "9a3e7c46-b7cc-55b5-ba45-9e41e7280ebf",
+    "unit_id": "c78f7ff5-6091-592f-a1aa-3613820ec742"
+   }
+  },
+  {
+   "id": "02a3790d-9ab3-5321-b4d3-b1cffaedd442",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90065526,
+     40.8002179
+    ]
+   },
+   "properties": {
+    "address_id": "eb88ebb4-53ce-5ec7-9002-9fd7841066a8",
+    "unit_id": "166015ad-c3f7-5638-ba9f-a816439f9d03"
+   }
+  },
+  {
+   "id": "5db180c0-ebdb-5712-bf2a-5be09d693fa6",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90073607,
+     40.80028376
+    ]
+   },
+   "properties": {
+    "address_id": "8eeddc7e-d10a-579c-bb55-3f681261b95a",
+    "unit_id": "708943be-5009-50ff-8b1c-9da7a86831d0"
+   }
+  },
+  {
+   "id": "10dd67cf-18bf-509b-af5c-b124994fa541",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90084539,
+     40.80045254
+    ]
+   },
+   "properties": {
+    "address_id": "6a298538-8a9b-52b7-88e7-b1cbe6393c40",
+    "unit_id": "b337d525-3a12-5982-b0e7-e97e57d9cb5e"
+   }
+  },
+  {
+   "id": "433106bf-39bb-5577-915e-f7c554b5a6cf",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89987373,
+     40.79969786
+    ]
+   },
+   "properties": {
+    "address_id": "531f3317-067f-54df-aa05-0312743a0e85",
+    "unit_id": "1db254e0-5d98-55ab-ae76-bc4f0a3f381a"
+   }
+  },
+  {
+   "id": "874cf5a1-eca5-574c-916f-ab5c967c133c",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89966596,
+     40.8002143
+    ]
+   },
+   "properties": {
+    "address_id": "954b7e5d-b538-5e57-9426-50a3656b4fd0",
+    "unit_id": "0a816676-4fb3-5bc5-a179-96b336fd630b"
+   }
+  },
+  {
+   "id": "a178f144-060f-5d25-afa3-d0e31509acef",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89968238,
+     40.79997329
+    ]
+   },
+   "properties": {
+    "address_id": "d918ec10-0111-54ce-b2d3-707cca78989e",
+    "unit_id": "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   }
+  },
+  {
+   "id": "aab2a38a-4ea7-5240-96c1-8e3ba6aba6df",
+   "type": "Feature",
+   "feature_type": "anchor",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89982969,
+     40.80000751
+    ]
+   },
+   "properties": {
+    "address_id": "15b3ad30-b230-55a0-865a-261ee1d311c3",
+    "unit_id": "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   }
+  }
+ ]
+}

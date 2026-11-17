@@ -1,0 +1,81 @@
+{
+ "type": "FeatureCollection",
+ "name": "venue",
+ "features": [
+  {
+   "id": "54c4f5f6-4163-5fed-8a14-d66dc2db058d",
+   "type": "Feature",
+   "feature_type": "venue",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.8997175,
+       40.79927522
+      ],
+      [
+       28.90031426,
+       40.79941386
+      ],
+      [
+       28.90069508,
+       40.79977612
+      ],
+      [
+       28.90110155,
+       40.80032157
+      ],
+      [
+       28.90109401,
+       40.80048568
+      ],
+      [
+       28.90076818,
+       40.80071657
+      ],
+      [
+       28.90057299,
+       40.80071141
+      ],
+      [
+       28.89875003,
+       40.80021171
+      ],
+      [
+       28.89906431,
+       40.79943058
+      ],
+      [
+       28.8997175,
+       40.79927522
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "category": "shoppingcenter",
+    "restriction": null,
+    "name": {
+     "tr": "Demo AVM",
+     "en": "Demo AVM"
+    },
+    "alt_name": {
+     "tr": "Demo AVM (örnek veri)",
+     "en": "Demo AVM (sample data)"
+    },
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.89975604,
+      40.7999904
+     ]
+    },
+    "address_id": "7eedb998-0e3a-5d89-9fde-5c5726d2bf73"
+   }
+  }
+ ]
+}

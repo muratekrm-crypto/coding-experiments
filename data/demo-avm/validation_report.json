@@ -1,0 +1,94 @@
+{
+ "venue": "demo-avm",
+ "publishable": true,
+ "errors": 0,
+ "warnings": 1,
+ "checks_run": [
+  "schema",
+  "polygons",
+  "overlap",
+  "containment",
+  "anchors",
+  "connectors",
+  "entrances",
+  "network",
+  "orphans",
+  "provenance",
+  "guidance"
+ ],
+ "by_check": {
+  "schema": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "polygons": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "overlap": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "containment": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "anchors": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "connectors": {
+   "errors": 0,
+   "warnings": 1
+  },
+  "entrances": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "network": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "orphans": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "provenance": {
+   "errors": 0,
+   "warnings": 0
+  },
+  "guidance": {
+   "errors": 0,
+   "warnings": 0
+  }
+ },
+ "stats": {
+  "levels": [
+   -2,
+   -1,
+   0,
+   1,
+   2
+  ],
+  "units": 176,
+  "openings": 164,
+  "occupants": 73,
+  "amenities": 21,
+  "relationships": 21,
+  "entrances": 5,
+  "network_nodes": 825,
+  "network_edges": 6426,
+  "public_places": 119,
+  "places_reachable_step_free": 119,
+  "connectors_with_unknown_direction": 1,
+  "sample_data": true
+ },
+ "findings": [
+  {
+   "check": "connectors",
+   "severity": "warning",
+   "message": "connector 'escalator-K2' (Yürüyen Merdiven K2): direction unknown — excluded from routing, flagged for field verification",
+   "feature_id": null
+  }
+ ]
+}

@@ -1,0 +1,1878 @@
+{
+ "schema": "istanbul-avm venue extension 0.1.0",
+ "venue": {
+  "slug": "demo-avm",
+  "sample_data": true,
+  "notice_tr": "Örnek veri — Demo AVM gerçek bir alışveriş merkezi değildir.",
+  "notice_en": "Sample data — Demo AVM is not a real shopping mall.",
+  "dataset_version": "demo-0.1.0",
+  "last_verified": null,
+  "rotation_deg": 17.0
+ },
+ "levels": [
+  {
+   "ordinal": -2,
+   "label": "-2 Otopark",
+   "label_en": "-2 Car park",
+   "short": "-2",
+   "plan_status": "published",
+   "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
+  },
+  {
+   "ordinal": -1,
+   "label": "Alt Zemin",
+   "label_en": "Lower ground",
+   "short": "AZ",
+   "plan_status": "published",
+   "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
+  },
+  {
+   "ordinal": 0,
+   "label": "Zemin Kat",
+   "label_en": "Ground floor",
+   "short": "Z",
+   "plan_status": "published",
+   "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+  },
+  {
+   "ordinal": 1,
+   "label": "1. Kat",
+   "label_en": "1st floor",
+   "short": "1",
+   "plan_status": "published",
+   "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
+  },
+  {
+   "ordinal": 2,
+   "label": "2. Kat",
+   "label_en": "2nd floor",
+   "short": "2",
+   "plan_status": "published",
+   "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
+  },
+  {
+   "ordinal": 3,
+   "label": "Teras",
+   "label_en": "Terrace",
+   "short": "T",
+   "plan_status": "in_progress",
+   "level_id": null
+  }
+ ],
+ "units": {
+  "06b32240-252d-57c0-bd37-21871ad4d3b5": {
+   "parking_zone": "P2 – A"
+  },
+  "18996040-93cb-5c7e-b7fe-c4a7fc1e82bb": {
+   "parking_zone": "P2 – B"
+  },
+  "38aa4455-f1ac-56c7-bf3c-6a3d16543a9a": {
+   "unit_number": "AZ-01"
+  },
+  "bb9e56c4-dda7-5234-8f05-5ae555acd565": {
+   "unit_number": "AZ-02"
+  },
+  "bbb7f57b-e630-575a-bd7c-7dbd626c1462": {
+   "unit_number": "AZ-03"
+  },
+  "ac7575cd-e88c-50b0-ba69-5374ed274d51": {
+   "unit_number": "AZ-04"
+  },
+  "61ce4e92-618e-595c-a9bf-ad05fa7fcbd1": {
+   "unit_number": "AZ-05"
+  },
+  "618d5b2a-4ca2-519a-8ef9-2c01ea6bab08": {
+   "unit_number": "AZ-06"
+  },
+  "15bbabff-4b70-5fa6-9a55-38fa5f6a3c24": {
+   "unit_number": "AZ-07"
+  },
+  "9aad886d-6b28-5d34-9eb0-6ff9037ad33c": {
+   "unit_number": "AZ-08"
+  },
+  "0bf65c13-a572-5ab9-a70c-5a76786740aa": {
+   "unit_number": "AZ-09"
+  },
+  "1d2e9ce6-898e-5e85-a05c-cbabf8c6bb9c": {
+   "unit_number": "AZ-10"
+  },
+  "bf79229f-5567-5721-a570-99e1268a9127": {
+   "unit_number": "AZ-11"
+  },
+  "af9ea643-6d18-5e78-834c-0d011cd611f5": {
+   "unit_number": "AZ-12"
+  },
+  "f3732786-861c-578c-b2a4-88167a48f7fd": {
+   "unit_number": "Z-01"
+  },
+  "46548a33-e7ec-508e-841f-de34ffbaafba": {
+   "unit_number": "Z-02"
+  },
+  "374fa1a8-010f-5d26-b7cf-550f136f32d2": {
+   "unit_number": "Z-03"
+  },
+  "b23a3088-3b65-5ad5-a6fa-df53fb386349": {
+   "unit_number": "Z-04"
+  },
+  "39374b7a-dfd8-5f85-8eb5-1ceeddc6eeeb": {
+   "unit_number": "Z-05"
+  },
+  "16816cfe-1403-54b7-9b4b-a01587be1c9f": {
+   "unit_number": "Z-06"
+  },
+  "19c6c8e6-76c7-58e3-b53a-042fab69eb5d": {
+   "unit_number": "Z-07"
+  },
+  "4552fae1-9249-5191-bdbd-201545d0c713": {
+   "unit_number": "Z-08"
+  },
+  "165c4f1e-5d0e-55c4-8fd9-7f6e983cfcf7": {
+   "unit_number": "Z-09"
+  },
+  "1b7594f2-c799-508a-9bf4-0b50e7e29987": {
+   "unit_number": "Z-10"
+  },
+  "7b5b7e6d-dde6-55c1-bc34-e0931cada62f": {
+   "unit_number": "Z-11"
+  },
+  "1c6d8cf3-e7c2-5eb5-9b87-ce6a6daf913c": {
+   "unit_number": "Z-12"
+  },
+  "dc6d8620-5e5a-56a8-8b7c-546ef4f1606f": {
+   "unit_number": "Z-13"
+  },
+  "e80a4c06-56f0-5372-8df0-f139a6a27b74": {
+   "unit_number": "Z-14"
+  },
+  "e6e0b688-b3a3-546a-9d3a-5b4e483649ba": {
+   "unit_number": "Z-15"
+  },
+  "1b1cc8ab-c3d9-5513-8bc8-a06623e90899": {
+   "unit_number": "Z-16"
+  },
+  "c634f290-8301-5083-b2dc-c5292d04b631": {
+   "unit_number": "Z-17"
+  },
+  "e2ef5248-9ac1-5f2d-afb8-ac6399f7b315": {
+   "unit_number": "Z-18"
+  },
+  "72d7ad53-18ea-5006-b1be-f85628f8c82c": {
+   "unit_number": "Z-19"
+  },
+  "91fd44fa-d017-5dbe-b91b-720c37d68393": {
+   "unit_number": "Z-20"
+  },
+  "471481aa-711d-5648-92ad-a3e8092dbe69": {
+   "unit_number": "1-21"
+  },
+  "a4fbc18b-7544-5c17-8663-7f9e25729055": {
+   "unit_number": "1-01"
+  },
+  "31688bb1-6c89-5a33-9a64-7e2865986c8e": {
+   "unit_number": "1-02"
+  },
+  "5d120f98-1723-53f5-b2a1-17b8731d27fd": {
+   "unit_number": "1-03"
+  },
+  "500d6d97-d4a4-5e8b-9e36-e0f9e22309a3": {
+   "unit_number": "1-04"
+  },
+  "49b2b4d8-2093-58cc-9092-900de00f6ca2": {
+   "unit_number": "1-05"
+  },
+  "5b34f02b-52cd-5b87-b731-f95394a4bfb8": {
+   "unit_number": "1-06"
+  },
+  "7fd894aa-00c3-503e-842d-1f5d72cf1b3f": {
+   "unit_number": "1-07"
+  },
+  "febb9cd7-3d9b-59d7-9a23-1b4709d000f8": {
+   "unit_number": "1-08"
+  },
+  "84c3c1d5-5ed9-52d6-96a1-b9e935f3a098": {
+   "unit_number": "1-09"
+  },
+  "409038bb-9b0c-5dce-88ac-6cf809b1c716": {
+   "unit_number": "1-10"
+  },
+  "460c76da-33a9-52f8-b019-11f1c2b356c9": {
+   "unit_number": "1-11"
+  },
+  "d3d9eaac-e000-5a4c-8088-d7510f43e8be": {
+   "unit_number": "1-12"
+  },
+  "6e0b36d3-0970-5c8c-bc7f-aaaa777219fe": {
+   "unit_number": "1-13"
+  },
+  "b5d9e5c3-e688-5eea-b885-c18232ac4915": {
+   "unit_number": "1-14"
+  },
+  "73ed2372-d1f9-5837-8ef4-79478af9c68f": {
+   "unit_number": "1-15"
+  },
+  "a993beb1-9182-5dd3-9896-822b3074672e": {
+   "unit_number": "1-16"
+  },
+  "b910bdf4-35f7-5a03-9236-8f36742c0051": {
+   "unit_number": "1-17"
+  },
+  "835e162a-b61b-5357-9888-069c5ddd522f": {
+   "unit_number": "1-18"
+  },
+  "e94056f9-28ee-5490-b4b6-6bd42f81ecb8": {
+   "unit_number": "1-19"
+  },
+  "213c98ea-304d-5841-817c-e8b53149abaa": {
+   "unit_number": "1-20"
+  },
+  "7fb9e483-bd50-568e-95ea-9d4d4c38a717": {
+   "unit_number": "2-01"
+  },
+  "1db254e0-5d98-55ab-ae76-bc4f0a3f381a": {
+   "unit_number": "2-12"
+  },
+  "0a816676-4fb3-5bc5-a179-96b336fd630b": {
+   "unit_number": "2-13"
+  },
+  "328dd906-3bfe-57a0-9eac-f00fdc208df3": {
+   "unit_number": "2-02"
+  },
+  "8a752d00-c9d7-5cae-8113-2a55416b4862": {
+   "unit_number": "2-03"
+  },
+  "0867c9b9-5b6c-5da3-8e39-3fafd3f8c218": {
+   "unit_number": "2-04"
+  },
+  "394c72cd-3007-5ee1-8f29-399e86fbb533": {
+   "unit_number": "2-05"
+  },
+  "a6621e9d-dba3-5549-9456-25f8eb612927": {
+   "unit_number": "2-06"
+  },
+  "256fa1d3-69b2-5a44-bf30-ab4db2bf7c09": {
+   "unit_number": "2-07"
+  },
+  "b7abeac1-acf8-52d6-81d8-3586b3264944": {
+   "unit_number": "2-08"
+  },
+  "86c6dede-877e-537b-bf45-c540288af31a": {
+   "unit_number": "2-09"
+  },
+  "02ad24f6-f491-5e14-a787-cb851dedcf81": {
+   "unit_number": "2-10"
+  },
+  "9d185277-ecc3-5de0-8953-b351a00d3a5b": {
+   "unit_number": "FC-1"
+  },
+  "185ac88f-f75b-5ce0-94ba-fd9cb1de7277": {
+   "unit_number": "FC-2"
+  },
+  "f1d5e516-d5c7-592a-853f-1ce44370db86": {
+   "unit_number": "FC-3"
+  },
+  "c78f7ff5-6091-592f-a1aa-3613820ec742": {
+   "unit_number": "FC-4"
+  },
+  "166015ad-c3f7-5638-ba9f-a816439f9d03": {
+   "unit_number": "FC-5"
+  },
+  "708943be-5009-50ff-8b1c-9da7a86831d0": {
+   "unit_number": "FC-6"
+  },
+  "b337d525-3a12-5982-b0e7-e97e57d9cb5e": {
+   "unit_number": "2-11"
+  }
+ },
+ "openings": {
+  "9e1fccfa-5ae3-5fa1-bf78-07ed97a49a42": {
+   "connects": [
+    "05cbd157-719e-5487-b7de-a02c2fa02ce5",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "438abe3f-2038-5bf7-b0cb-7ac02e0d1ad0": {
+   "connects": [
+    "31e1ee44-fc44-5097-be71-1badd6fd361e",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "0da56e34-ab35-5084-9cd0-4f84f5bbff9a": {
+   "connects": [
+    "7697bce7-155f-591d-a5da-9b8f438339a5",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "21a223a7-9024-56f1-a7d1-583a55060cff": {
+   "connects": [
+    "d3b7b719-2f73-5122-9d9c-cff6ec375678",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "ea15348e-3d53-5bf6-b4e6-cab34d764c9b": {
+   "connects": [
+    "7c5a4d42-8e1a-5bdc-ae2b-51a30f37a11d",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "c32d7dbc-0527-5d5e-84d6-f1dd19c65318": {
+   "connects": [
+    "06b32240-252d-57c0-bd37-21871ad4d3b5",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "b782e7df-1f8a-57b1-ba8c-bf47f0d539ab": {
+   "connects": [
+    "18996040-93cb-5c7e-b7fe-c4a7fc1e82bb",
+    "be72afa1-e972-53c6-ad65-b4799941b1dc"
+   ]
+  },
+  "e4607bd2-5ec7-59be-910c-f2e3b9867c2b": {
+   "connects": [
+    "06b32240-252d-57c0-bd37-21871ad4d3b5",
+    null
+   ],
+   "gate_label": "Otopark Girişi",
+   "opens_to": "Örnek Sokak (araç)",
+   "side": "west",
+   "exterior": true
+  },
+  "ff42e0d8-f815-50ae-bafa-df00428e2687": {
+   "connects": [
+    "6991baaa-043a-5b18-a663-2cad68af738f",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "2b981f71-0843-5116-a129-f461045a28da": {
+   "connects": [
+    "c3d2fce3-205a-5bdb-818c-b509fc793633",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "a22f179f-ba6b-5b8b-888d-efb53b7ed5ca": {
+   "connects": [
+    "4eca1087-57d0-55f8-852b-fcde117196aa",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "cd716501-1b05-5e88-a2c8-8222ed43ee18": {
+   "connects": [
+    "48690e9d-f60a-5476-ad22-86d659dd1816",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "1d814c46-bb0e-523f-903e-382833e5676e": {
+   "connects": [
+    "01ce8d91-9244-5e66-90ce-c03ab1b5ff98",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "9db4c653-0cc9-5cf7-8cf0-91471c5e2d7d": {
+   "connects": [
+    "5e10785a-603c-5ec9-a548-5e66e0549499",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "961d7f08-dfdd-5583-a4c7-0336e41af06c": {
+   "connects": [
+    "6f0902a5-a8e2-532c-b3ec-a113d49b782a",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "170774f9-fcff-5b64-bb01-25f0f1f5dd6e": {
+   "connects": [
+    "10849f86-f81a-5732-8707-bd5f1958daa5",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "7ef9b0bd-a208-5d2c-9ffe-93e00b2199e4": {
+   "connects": [
+    "6fceccb5-be4e-5df3-87bd-345567846cad",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "b2062b3a-a600-5c51-85bc-354a36e7b632": {
+   "connects": [
+    "2338e40a-f42a-516a-9e28-6b29b3184449",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "e8ccc15c-b9da-5582-b5a5-26656a753068": {
+   "connects": [
+    "2b393d39-1329-5172-a1ec-31c7409a2b66",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "a675327b-5137-531a-8637-52c1eae88857": {
+   "connects": [
+    "65bceaa5-7172-5fab-a856-cd9922cb8434",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "fb269904-d6b0-5c3f-968e-64b98aa660fa": {
+   "connects": [
+    "0b42fdf9-a657-56ae-94cf-48f8d1ffc161",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "791285ab-2d22-5631-b1b3-bfc8c025e7fb": {
+   "connects": [
+    "f7b7e2a1-6908-59da-9287-81f83d15e2ea",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "006ed568-e2e3-5281-82fb-76dc0a578f9f": {
+   "connects": [
+    "2a88a39e-8278-547f-8a2d-e456edf2a3d7",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "db2fd9a9-562a-5d2c-a68e-0192e47c1b8e": {
+   "connects": [
+    "e1ac574e-a7cd-582c-8a56-160f3a56728e",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "68174ff7-916d-5949-ac0d-89d92ee695b9": {
+   "connects": [
+    "e1ac574e-a7cd-582c-8a56-160f3a56728e",
+    "7c2e9c90-ff98-517c-969e-deb4b3d5e5d0"
+   ]
+  },
+  "b8488ae1-7f3c-5938-a56f-3ef876b1d6d8": {
+   "connects": [
+    "e6d53009-28b8-582f-8e2b-b80d306269d7",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "d5010052-4bba-51ff-b34e-ebc7bbb09552": {
+   "connects": [
+    "e6d53009-28b8-582f-8e2b-b80d306269d7",
+    "7c2e9c90-ff98-517c-969e-deb4b3d5e5d0"
+   ]
+  },
+  "176b14ad-a115-5137-ab5d-a833a3234930": {
+   "connects": [
+    "7c2e9c90-ff98-517c-969e-deb4b3d5e5d0",
+    null
+   ],
+   "gate_label": "Kapı 4",
+   "opens_to": "Vadi Caddesi (alt kot)",
+   "opens_to_en": "Vadi Caddesi (lower street)",
+   "side": "east",
+   "hours": "Mo-Su 10:00-22:00",
+   "exterior": true
+  },
+  "83f81672-ede0-5eb7-a7b6-dfa319847289": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    null
+   ],
+   "gate_label": "Metro Bağlantısı",
+   "opens_to": "M0 Demo İstasyonu (kurgusal metro)",
+   "opens_to_en": "M0 Demo Station (fictional metro)",
+   "side": "south",
+   "hours": "Mo-Su 06:00-24:00",
+   "transit": "metro",
+   "exterior": true
+  },
+  "9c74cc00-b277-50eb-abd9-bf0df068a607": {
+   "connects": [
+    "db614506-a6ce-5d29-9328-b55cc63627dc",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "d38ee7c2-dfcb-5373-8407-7eeaef2b9847": {
+   "connects": [
+    "3c1874cb-f0bf-5424-9fc8-be6045b2f2cb",
+    "7c04907c-a335-58ca-93fb-3a63a7668b65"
+   ]
+  },
+  "668fda11-d356-5ab3-b558-d4823e09d6e0": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "38aa4455-f1ac-56c7-bf3c-6a3d16543a9a"
+   ]
+  },
+  "65b5988f-a8eb-569b-aabf-b4f054f85a30": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "38aa4455-f1ac-56c7-bf3c-6a3d16543a9a"
+   ]
+  },
+  "e7840097-135e-5e85-b81b-15ae966ef484": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "bb9e56c4-dda7-5234-8f05-5ae555acd565"
+   ]
+  },
+  "5e9a561e-7ee2-5b17-b604-032d66059778": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "bbb7f57b-e630-575a-bd7c-7dbd626c1462"
+   ]
+  },
+  "ee176f4f-2fb4-5220-b78b-d08a9dd1bc2f": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "ac7575cd-e88c-50b0-ba69-5374ed274d51"
+   ]
+  },
+  "42ac8894-76f1-5a0d-a22e-dfc67e1d6e02": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "61ce4e92-618e-595c-a9bf-ad05fa7fcbd1"
+   ]
+  },
+  "b08d39b7-9f09-5f28-9d87-a6ae6d2db8c1": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "618d5b2a-4ca2-519a-8ef9-2c01ea6bab08"
+   ]
+  },
+  "43f24f8c-7245-5281-aa88-c3dcf9479776": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "15bbabff-4b70-5fa6-9a55-38fa5f6a3c24"
+   ]
+  },
+  "7fca099f-9c42-50fd-86a7-57588f7ce834": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "9aad886d-6b28-5d34-9eb0-6ff9037ad33c"
+   ]
+  },
+  "d74d743b-1387-588c-9e08-74fab1c0957b": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "0bf65c13-a572-5ab9-a70c-5a76786740aa"
+   ]
+  },
+  "570e623d-805e-5574-af2d-9354423166b3": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "1d2e9ce6-898e-5e85-a05c-cbabf8c6bb9c"
+   ]
+  },
+  "07853e09-791b-5fe5-a1b7-abc27974bf5f": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "bf79229f-5567-5721-a570-99e1268a9127"
+   ]
+  },
+  "8fd99a68-01d2-5421-a037-5f087305debe": {
+   "connects": [
+    "7c04907c-a335-58ca-93fb-3a63a7668b65",
+    "af9ea643-6d18-5e78-834c-0d011cd611f5"
+   ]
+  },
+  "87f0daf3-9cb6-5299-b6fc-b59bf1c92345": {
+   "connects": [
+    "7d2e1d6c-071e-51f7-a9a6-97a423596be3",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "6541a740-8af6-5d9e-a7ac-023b50ee7a7c": {
+   "connects": [
+    "18f19c0d-a715-531f-9f6c-6a3b925162ee",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "5ba1bf2e-27ae-5843-892a-9aba3e514ef9": {
+   "connects": [
+    "de4b8e49-98cb-5b0a-a110-2d64e61406e2",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "835bcf56-1c01-583b-a239-2caf82c108ac": {
+   "connects": [
+    "752b3038-e59b-5929-becb-4a542a64bf81",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "b40096ad-015a-5fe5-9c04-88e080c37103": {
+   "connects": [
+    "850035e8-ca58-5772-9e25-08aa98641e2a",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "78c924c4-7527-50fc-88d9-d29eed2956b0": {
+   "connects": [
+    "36610eb0-330c-5e54-8d3d-28be3b47267f",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "3ac8e001-19be-544e-b38f-f1e6cc355e29": {
+   "connects": [
+    "47f841a9-526b-5995-99c8-b101b54bfe79",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "da0230bd-d1f7-5922-b0b7-4335794be031": {
+   "connects": [
+    "1986ec10-5e48-5982-9091-557a7e6036ab",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "b13bccbd-3e78-59c2-b6e9-f83d827b217d": {
+   "connects": [
+    "6d95ebdf-edda-5602-8da9-b37483fdc030",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "1f3603da-2dd5-5491-8bfb-b4c203663d94": {
+   "connects": [
+    "8d0bfdc8-b09d-55ae-b2ba-3b6f48ff15ec",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "f65eed92-9802-501b-b9c7-5369f864e657": {
+   "connects": [
+    "bc5f4730-1409-5953-8ca4-0079109a3ced",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "dd71d114-75b5-5549-8c9e-8cf873a0f99d": {
+   "connects": [
+    "ee222b3a-6446-5f11-9094-a10f94c26aa0",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "014b1645-5ddc-5f3e-a589-8157855a44d8": {
+   "connects": [
+    "536535a8-325a-5350-b5af-852be1d74544",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "450d81ef-3fbf-5c13-957e-0a0e425182f3": {
+   "connects": [
+    "edfc0bdf-b4e0-534c-812a-6afabd9c9da6",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "caa64a88-fb8f-5d5f-9902-796ffebf39c4": {
+   "connects": [
+    "1549bcea-8e9f-57ff-a0af-d627ed1121cd",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "3f9b93da-6359-56e2-9ac0-251933fe17d8": {
+   "connects": [
+    "3699731a-64c1-5a06-8f8e-b3c07f016254",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "0e02932d-64db-5d68-8b81-5ab09a2075d7": {
+   "connects": [
+    "f039fd4d-3fbe-599e-9fe8-80ebbfcc408d",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "d4f2112b-884d-5884-a6d8-a5d35ac663e1": {
+   "connects": [
+    "5a35469e-95ad-5941-b1c1-8cd18396f5f0",
+    "a69608a6-f5c4-55fd-8f45-49026485cd20"
+   ]
+  },
+  "d0b55b88-6c57-5a1f-831e-7a156e9ce9f6": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "edfe277e-4021-5f0c-9ff9-6eb3671d5203"
+   ],
+   "gate_label": "Kapı 1",
+   "opens_to": "Deneme Caddesi – Ön Meydan",
+   "opens_to_en": "Deneme Caddesi – forecourt",
+   "side": "south",
+   "hours": "Mo-Su 10:00-22:00",
+   "main": true
+  },
+  "cd288c10-9f81-5c01-8795-3be6d5b57392": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    null
+   ],
+   "gate_label": "Kapı 2",
+   "opens_to": "Kuzey Sokak",
+   "opens_to_en": "Kuzey Sokak",
+   "side": "north",
+   "hours": "Mo-Su 10:00-22:00",
+   "exterior": true
+  },
+  "9a4b6d4a-82a6-589e-a75e-786356d8b1f5": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    null
+   ],
+   "gate_label": "Kapı 3",
+   "opens_to": "Batı Sokak – otobüs durağı yönü",
+   "opens_to_en": "Batı Sokak – towards the bus stop",
+   "side": "west",
+   "hours": "Mo-Su 08:00-22:00",
+   "exterior": true
+  },
+  "16a279d2-c7e2-5464-86ff-e120182b0905": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "dc6d8620-5e5a-56a8-8b7c-546ef4f1606f"
+   ]
+  },
+  "88f273d3-21e6-56dd-b280-fff6012ecc64": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "91fd44fa-d017-5dbe-b91b-720c37d68393"
+   ]
+  },
+  "614f3d9f-174f-52f5-96cc-c0a3bad0ae3e": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "f3732786-861c-578c-b2a4-88167a48f7fd"
+   ]
+  },
+  "88482e85-c84c-5c41-8281-2469d9c07a06": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "46548a33-e7ec-508e-841f-de34ffbaafba"
+   ]
+  },
+  "cbaf5bd9-f4d9-5896-8525-92ee91ab1c5f": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "374fa1a8-010f-5d26-b7cf-550f136f32d2"
+   ]
+  },
+  "485e0b58-1ba1-588f-b594-38ba555599f4": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "b23a3088-3b65-5ad5-a6fa-df53fb386349"
+   ]
+  },
+  "ca375ade-38ad-5197-87c4-03be3cb31a16": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "39374b7a-dfd8-5f85-8eb5-1ceeddc6eeeb"
+   ]
+  },
+  "caaa00e5-f21d-5de4-b2d6-bfed54b4d4cd": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "16816cfe-1403-54b7-9b4b-a01587be1c9f"
+   ]
+  },
+  "b4f29aff-716b-569d-ac9d-9acceb4f22f2": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "19c6c8e6-76c7-58e3-b53a-042fab69eb5d"
+   ]
+  },
+  "39825492-52ce-53eb-985d-dc53616c26f4": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "4552fae1-9249-5191-bdbd-201545d0c713"
+   ]
+  },
+  "c9a7fe3a-1c6f-5ebb-b0de-86724be7d3fa": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "165c4f1e-5d0e-55c4-8fd9-7f6e983cfcf7"
+   ]
+  },
+  "533525cf-c23c-5f08-9093-8b8e8b533369": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "1b7594f2-c799-508a-9bf4-0b50e7e29987"
+   ]
+  },
+  "4fece777-2b6b-507a-815d-5929425279a5": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "7b5b7e6d-dde6-55c1-bc34-e0931cada62f"
+   ]
+  },
+  "688739b7-2108-5aa0-b0f9-52472992f7c6": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "1c6d8cf3-e7c2-5eb5-9b87-ce6a6daf913c"
+   ]
+  },
+  "672df952-19d4-59ee-abc5-0552be9ac614": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "e80a4c06-56f0-5372-8df0-f139a6a27b74"
+   ]
+  },
+  "dfbf02f2-565f-5f9b-be34-0b74322e0b2d": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "e6e0b688-b3a3-546a-9d3a-5b4e483649ba"
+   ]
+  },
+  "6d0507f4-a4bc-5e7b-b115-42e0e959adca": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "1b1cc8ab-c3d9-5513-8bc8-a06623e90899"
+   ]
+  },
+  "5a024601-1575-5051-9a13-abb49c2c7339": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "c634f290-8301-5083-b2dc-c5292d04b631"
+   ]
+  },
+  "88e22964-77a5-54db-8162-e8d25c626577": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "e2ef5248-9ac1-5f2d-afb8-ac6399f7b315"
+   ]
+  },
+  "5f91e6a5-adff-5304-9f00-da5fba114ccf": {
+   "connects": [
+    "a69608a6-f5c4-55fd-8f45-49026485cd20",
+    "72d7ad53-18ea-5006-b1be-f85628f8c82c"
+   ]
+  },
+  "396c8cfa-cd04-56b6-88f0-a9a9a1954feb": {
+   "connects": [
+    "f2e5da43-3832-5af9-82a6-9f5ccae93f7b",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "b8602b92-46b9-5c8b-aea4-d8aa452c0aa9": {
+   "connects": [
+    "b056f5f9-2608-551e-8b7c-848c1298a5f1",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "bee544ee-922f-5bb5-8c77-cce80db958c0": {
+   "connects": [
+    "8ecb3a56-7d2c-5953-b202-82ff051c8ce9",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "a1b41661-f9c1-521e-b552-4aee8043a1c2": {
+   "connects": [
+    "be32bba4-8a5d-5ee0-b063-0fcffa7e636d",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "5fec3dda-2e13-538e-91f0-860b99c79587": {
+   "connects": [
+    "b670c4ac-fee8-577f-b7fb-f747bc72a239",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "dad0e707-815a-56ff-906c-edad1f04cd4a": {
+   "connects": [
+    "7248689f-caea-5bdf-b2a9-4f2e986835fd",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "e0e04dd5-7da1-572c-b350-8838e01ea61b": {
+   "connects": [
+    "413d8a22-a647-5d9a-aa9b-3506b252a46c",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "4b30e242-dc5e-5a8b-85b4-e8abd75a2044": {
+   "connects": [
+    "f252d594-140d-52ba-a79e-3a95ab3023c7",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "2d80dc24-2f35-5cd7-b365-3ba04fe4583f": {
+   "connects": [
+    "e43fcb68-66a1-5603-be58-fc5ffc33b40c",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "1a6d7de7-6d8f-5760-a2e1-6e091afea7cf": {
+   "connects": [
+    "40f84788-dbdd-5a38-9497-c6d5e2fb2a9b",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "89ef4742-e15c-5b2f-ae28-7d296f9b7181": {
+   "connects": [
+    "74d92b7b-d215-5e44-af2f-25cd435618ad",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "e87aed19-2cef-5eed-a696-321f3eabc139": {
+   "connects": [
+    "0b510645-a2d8-57b2-841c-63ca06aeaf1e",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "44062545-7cf2-5e3e-85e4-1a1226cca68e": {
+   "connects": [
+    "9b71cb1b-5241-5aa8-aa1d-53a918d5ef20",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "df6eaf93-6f5f-5a89-9dc4-88099c0b7b91": {
+   "connects": [
+    "650d5515-be24-59b7-9d27-bf39d05a91cd",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "09e49423-53d4-595c-bf60-d3ba37ec34b6": {
+   "connects": [
+    "0fb53eba-d06b-52e0-8aa7-21206cc740be",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "6c6fdeee-7fee-55ea-856d-40888c2a5fff": {
+   "connects": [
+    "0aed15ce-4a49-5113-b185-3cc5a2fc033a",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "1c05daf6-1d21-51de-8cb3-d2d853b8f7af": {
+   "connects": [
+    "48ac1105-cc88-5dff-945b-513abb04aa8c",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "0f2d6797-7bd3-536d-8ac2-8e85fc53f2c7": {
+   "connects": [
+    "9ba538d0-3f68-526e-9db2-439d7ea9f8b3",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "d5f9a526-ce0a-5d25-9232-42d8df3c79b5": {
+   "connects": [
+    "582dffc5-d5be-5008-abad-137497190abb",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "96755ce4-48b6-5c48-a770-4a8cd612a383": {
+   "connects": [
+    "b39231c8-1d80-508e-a77e-09f9d6eaea0a",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "f829f689-b0b0-5c8c-8933-075efaa188e7": {
+   "connects": [
+    "880a9abf-5db7-5f36-97f3-27e512cdf3ac",
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562"
+   ]
+  },
+  "bd793012-ac98-5463-a4c1-cbe829cdcfba": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "6e0b36d3-0970-5c8c-bc7f-aaaa777219fe"
+   ]
+  },
+  "647af596-3c1a-5dba-9740-f435abb6a847": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "213c98ea-304d-5841-817c-e8b53149abaa"
+   ]
+  },
+  "5ab81f55-a771-5bfb-8816-ce2f94e4538d": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "471481aa-711d-5648-92ad-a3e8092dbe69"
+   ]
+  },
+  "7417240e-64fa-58cc-829a-24762e7c69b9": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "a4fbc18b-7544-5c17-8663-7f9e25729055"
+   ]
+  },
+  "1150aa74-af0f-58db-9c93-a5e0b4502f32": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "31688bb1-6c89-5a33-9a64-7e2865986c8e"
+   ]
+  },
+  "25d7d89e-54cc-5b45-b5e8-7356e95ff70f": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "5d120f98-1723-53f5-b2a1-17b8731d27fd"
+   ]
+  },
+  "5813ce24-8ffd-59d4-a453-e7f6f1537c18": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "500d6d97-d4a4-5e8b-9e36-e0f9e22309a3"
+   ]
+  },
+  "bd9a92c3-0415-5a16-8b7e-034150045bdb": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "49b2b4d8-2093-58cc-9092-900de00f6ca2"
+   ]
+  },
+  "2721cee2-1027-5ee2-94f6-0f829fbbcc66": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "5b34f02b-52cd-5b87-b731-f95394a4bfb8"
+   ]
+  },
+  "666d7e14-5a05-5efd-8ca0-d28a5dec8807": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "7fd894aa-00c3-503e-842d-1f5d72cf1b3f"
+   ]
+  },
+  "7e275d7c-22f4-559b-a1dd-31937ff122d9": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "febb9cd7-3d9b-59d7-9a23-1b4709d000f8"
+   ]
+  },
+  "06307363-63d8-5a05-833d-7a7bf91b6ac4": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "84c3c1d5-5ed9-52d6-96a1-b9e935f3a098"
+   ]
+  },
+  "19e928ca-5834-52f2-b613-8b7e885e05ca": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "409038bb-9b0c-5dce-88ac-6cf809b1c716"
+   ]
+  },
+  "55879e50-759c-5c3b-bc4f-1bebcd8b8775": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "460c76da-33a9-52f8-b019-11f1c2b356c9"
+   ]
+  },
+  "58ed01e8-4e78-5a8b-84e1-a927a6d413d2": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "d3d9eaac-e000-5a4c-8088-d7510f43e8be"
+   ]
+  },
+  "c79b55fd-a718-5885-a614-230b2fa427c4": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "b5d9e5c3-e688-5eea-b885-c18232ac4915"
+   ]
+  },
+  "f5881cde-5f74-5065-afdb-de71b7b8d1a1": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "73ed2372-d1f9-5837-8ef4-79478af9c68f"
+   ]
+  },
+  "e6a741c6-e4d5-55d2-8a16-7fcad4ec72e6": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "a993beb1-9182-5dd3-9896-822b3074672e"
+   ]
+  },
+  "6413cd9a-25c0-5fff-891c-877a4ff54e90": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "b910bdf4-35f7-5a03-9236-8f36742c0051"
+   ]
+  },
+  "9e6c55a5-5f6e-51ef-bd72-38a26c308167": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "835e162a-b61b-5357-9888-069c5ddd522f"
+   ]
+  },
+  "b47f9111-17d0-50b7-9327-5c9e1fe6068a": {
+   "connects": [
+    "138f5fab-73ef-506e-b6cd-4f1c3589f562",
+    "e94056f9-28ee-5490-b4b6-6bd42f81ecb8"
+   ]
+  },
+  "df4d2fa6-6e69-5371-83a4-94501b89fa43": {
+   "connects": [
+    "e008803d-4ea7-5074-bafe-043873946e90",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "90c9cc39-f814-562e-b260-6c86ad9e3897": {
+   "connects": [
+    "691a6a55-c478-5a04-bc29-1c7583ec2d01",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "7cc5a551-c85f-5b35-9444-183fe38f739c": {
+   "connects": [
+    "b4a4ef7a-71d4-5f2f-99ce-434b306791fe",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "b0112c30-8da9-5a9f-86cc-58bc997666d9": {
+   "connects": [
+    "a60d216b-1317-5495-857f-bb9fa5b426ae",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "0514a542-01b8-572c-8b3d-f0a9dfa5e190": {
+   "connects": [
+    "bb8fa8bd-6056-5388-b6ae-6e20b475708a",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "08772469-3e6d-50e2-b931-fce1517f13c5": {
+   "connects": [
+    "87926f32-4a36-56b8-b7a6-db1239e228db",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "e9f365ae-525b-5f24-857c-214bf3945cbb": {
+   "connects": [
+    "26083b1f-523a-56ad-8527-7ee5dfa1f80d",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "ea970336-d7e1-5f7c-82a8-b36b06e76c71": {
+   "connects": [
+    "7ed6f68f-b5d7-53ea-9d4f-c3fc9c78765f",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "3d2ec9f1-350b-51a7-b606-7fe48127df90": {
+   "connects": [
+    "d11871de-ed2a-5ed2-9c43-ea3cc9ba9929",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "e8d3424e-837a-5afc-94b5-3f9c678d33ca": {
+   "connects": [
+    "3c667147-07b6-598e-8668-f723eec9aff3",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "1ebf5950-b3b6-5c78-915b-2cc66ef3bb59": {
+   "connects": [
+    "c2e25840-2c8b-50ca-a041-8da1dc1d4c14",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "316473cf-fee7-5241-bacd-7f7db9c94aac": {
+   "connects": [
+    "d2655da6-8f06-5e31-bfdf-503cf5a8e5b5",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "0fde9df5-d9d8-57d5-abb0-e18797a73929": {
+   "connects": [
+    "824bf601-3310-54a2-8a36-80693ac7e663",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "cc49fc71-d91a-54f4-a121-a4891f9b198f": {
+   "connects": [
+    "4098afec-f5bf-5680-900b-c170bad43d63",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "30cb473b-efd1-5fda-8468-e139a350de14": {
+   "connects": [
+    "a901ade7-f897-55a2-b513-9854ba704705",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "946455f0-f7e7-59b8-9c91-a1cf9996da15": {
+   "connects": [
+    "0396cdb3-a5e2-59e1-82ba-1a7e5da84301",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "9e802504-9f90-5a9c-b7a9-3826edf53cb0": {
+   "connects": [
+    "191d706a-917c-5d47-a140-6e7a0308a237",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "32b7ee5d-b6bf-5496-a4c1-34216190eb64": {
+   "connects": [
+    "a1800a73-ad74-527c-a7ab-b897b98e550b",
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+   ]
+  },
+  "97f5207a-b5ac-55a4-9803-50793687a0a4": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "7fb9e483-bd50-568e-95ea-9d4d4c38a717"
+   ]
+  },
+  "4448d42b-31dd-5552-a66e-59e7586b8c80": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "1db254e0-5d98-55ab-ae76-bc4f0a3f381a"
+   ]
+  },
+  "ac5a652c-4c89-5b83-87a4-205dec41c5b2": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "0a816676-4fb3-5bc5-a179-96b336fd630b"
+   ]
+  },
+  "e9c4a060-6099-516c-9661-65acd1f525ff": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "02ad24f6-f491-5e14-a787-cb851dedcf81"
+   ]
+  },
+  "ebef9298-48e0-5d04-a307-d63e9b950337": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "b337d525-3a12-5982-b0e7-e97e57d9cb5e"
+   ]
+  },
+  "711e548e-2742-5617-9672-3d46796cf91b": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "328dd906-3bfe-57a0-9eac-f00fdc208df3"
+   ]
+  },
+  "cfe71ed6-2d46-58c2-9d47-9bc30b363150": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "8a752d00-c9d7-5cae-8113-2a55416b4862"
+   ]
+  },
+  "be74e14c-a953-50a0-9ccb-87e246945dda": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "0867c9b9-5b6c-5da3-8e39-3fafd3f8c218"
+   ]
+  },
+  "927f61e4-6222-54a1-843d-9d2407b0ce64": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "394c72cd-3007-5ee1-8f29-399e86fbb533"
+   ]
+  },
+  "859f6ae1-8718-548b-a14d-7be753efe962": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "a6621e9d-dba3-5549-9456-25f8eb612927"
+   ]
+  },
+  "a7d1781a-6315-570d-9a65-12adbb34ea5d": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "256fa1d3-69b2-5a44-bf30-ab4db2bf7c09"
+   ]
+  },
+  "5601bec7-ceb2-5796-ae9e-9c2e98a5d94c": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "b7abeac1-acf8-52d6-81d8-3586b3264944"
+   ]
+  },
+  "c39ace0d-7972-5ae9-9e04-66f976a71310": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "86c6dede-877e-537b-bf45-c540288af31a"
+   ]
+  },
+  "d26ebf28-f5fb-56a5-bf0e-c0413154f149": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "9d185277-ecc3-5de0-8953-b351a00d3a5b"
+   ]
+  },
+  "66a18dae-cfa8-5353-b562-0b0f1a014212": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "185ac88f-f75b-5ce0-94ba-fd9cb1de7277"
+   ]
+  },
+  "2864773f-50ad-5834-b693-ff99479eb00a": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "f1d5e516-d5c7-592a-853f-1ce44370db86"
+   ]
+  },
+  "16f880a8-0555-5d77-a4ff-3f419a923d00": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "c78f7ff5-6091-592f-a1aa-3613820ec742"
+   ]
+  },
+  "ec4ecbd2-8536-5543-8806-c02e90962bff": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "166015ad-c3f7-5638-ba9f-a816439f9d03"
+   ]
+  },
+  "741b1c45-0571-53d7-8cd6-7cb113d024f5": {
+   "connects": [
+    "d6e5a527-ffbb-5933-81c2-544a3b06597e",
+    "708943be-5009-50ff-8b1c-9da7a86831d0"
+   ]
+  }
+ },
+ "amenities": {
+  "bc005da1-1f92-5e2f-8464-d02e9c06c864": {
+   "facility": "parking_payment"
+  },
+  "d76849a1-640c-55b3-bf28-a6222c89ac74": {
+   "facility": "parking_payment"
+  },
+  "434b8e74-554a-526e-a092-f060418ef150": {
+   "facility": "ev_charging"
+  },
+  "e2fe77e9-4c31-5e2f-9af5-c832f157217b": {
+   "parking_zone": "P2 – A"
+  },
+  "ed119d1f-3cd2-549c-94ec-249f5953de73": {
+   "parking_zone": "P2 – B"
+  },
+  "421dc360-8b46-5624-ba18-3913607a3e63": {
+   "facility": "metro"
+  },
+  "c96998bd-04de-5c50-9d02-92ca13ee1665": {
+   "facility": "taxi"
+  },
+  "ab1abcb2-20fb-5859-bb9a-d20b35756e96": {
+   "facility": "bus"
+  }
+ },
+ "connectors": [
+  {
+   "key": "lift-A1",
+   "kind": "elevator",
+   "name": "Asansör A1",
+   "name_en": "Lift A1",
+   "units": {
+    "-2": "05cbd157-719e-5487-b7de-a02c2fa02ce5",
+    "-1": "6991baaa-043a-5b18-a663-2cad68af738f",
+    "0": "7d2e1d6c-071e-51f7-a9a6-97a423596be3",
+    "1": "f2e5da43-3832-5af9-82a6-9f5ccae93f7b",
+    "2": "e008803d-4ea7-5074-bafe-043873946e90"
+   },
+   "openings": {
+    "-2": [
+     "9e1fccfa-5ae3-5fa1-bf78-07ed97a49a42"
+    ],
+    "-1": [
+     "ff42e0d8-f815-50ae-bafa-df00428e2687"
+    ],
+    "0": [
+     "87f0daf3-9cb6-5299-b6fc-b59bf1c92345"
+    ],
+    "1": [
+     "396c8cfa-cd04-56b6-88f0-a9a9a1954feb"
+    ],
+    "2": [
+     "df4d2fa6-6e69-5371-83a4-94501b89fa43"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "a080b13d-5070-5209-94fe-c68f443158a7",
+   "levels_served": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+   ],
+   "wheelchair": true,
+   "car_park_access": true,
+   "public": true
+  },
+  {
+   "key": "lift-A2",
+   "kind": "elevator",
+   "name": "Asansör A2",
+   "name_en": "Lift A2",
+   "units": {
+    "-2": "31e1ee44-fc44-5097-be71-1badd6fd361e",
+    "-1": "c3d2fce3-205a-5bdb-818c-b509fc793633",
+    "0": "18f19c0d-a715-531f-9f6c-6a3b925162ee",
+    "1": "b056f5f9-2608-551e-8b7c-848c1298a5f1",
+    "2": "691a6a55-c478-5a04-bc29-1c7583ec2d01"
+   },
+   "openings": {
+    "-2": [
+     "438abe3f-2038-5bf7-b0cb-7ac02e0d1ad0"
+    ],
+    "-1": [
+     "2b981f71-0843-5116-a129-f461045a28da"
+    ],
+    "0": [
+     "6541a740-8af6-5d9e-a7ac-023b50ee7a7c"
+    ],
+    "1": [
+     "b8602b92-46b9-5c8b-aea4-d8aa452c0aa9"
+    ],
+    "2": [
+     "90c9cc39-f814-562e-b260-6c86ad9e3897"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "1a32cca3-f15f-57d4-a8b9-80a4987ba7c6",
+   "levels_served": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+   ],
+   "wheelchair": true,
+   "car_park_access": true,
+   "public": true
+  },
+  {
+   "key": "lift-B1",
+   "kind": "elevator",
+   "name": "Asansör B1",
+   "name_en": "Lift B1",
+   "units": {
+    "-1": "6f0902a5-a8e2-532c-b3ec-a113d49b782a",
+    "0": "1986ec10-5e48-5982-9091-557a7e6036ab",
+    "1": "f252d594-140d-52ba-a79e-3a95ab3023c7",
+    "2": "7ed6f68f-b5d7-53ea-9d4f-c3fc9c78765f"
+   },
+   "openings": {
+    "-1": [
+     "961d7f08-dfdd-5583-a4c7-0336e41af06c"
+    ],
+    "0": [
+     "da0230bd-d1f7-5922-b0b7-4335794be031"
+    ],
+    "1": [
+     "4b30e242-dc5e-5a8b-85b4-e8abd75a2044"
+    ],
+    "2": [
+     "ea970336-d7e1-5f7c-82a8-b36b06e76c71"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "fc383fb2-4819-5577-9832-45219b4ba844",
+   "levels_served": [
+    -1,
+    0,
+    1,
+    2
+   ],
+   "wheelchair": true,
+   "car_park_access": false,
+   "public": true
+  },
+  {
+   "key": "lift-P",
+   "kind": "elevator",
+   "name": "Panoramik Asansör",
+   "name_en": "Glass lift",
+   "units": {
+    "0": "536535a8-325a-5350-b5af-852be1d74544",
+    "1": "650d5515-be24-59b7-9d27-bf39d05a91cd",
+    "2": "4098afec-f5bf-5680-900b-c170bad43d63"
+   },
+   "openings": {
+    "0": [
+     "014b1645-5ddc-5f3e-a589-8157855a44d8"
+    ],
+    "1": [
+     "df6eaf93-6f5f-5a89-9dc4-88099c0b7b91"
+    ],
+    "2": [
+     "cc49fc71-d91a-54f4-a121-a4891f9b198f"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "e6379b77-1773-5597-a54c-475bcd67fffb",
+   "levels_served": [
+    0,
+    1,
+    2
+   ],
+   "wheelchair": true,
+   "car_park_access": false,
+   "public": true
+  },
+  {
+   "key": "stairs-S1",
+   "kind": "stairs",
+   "name": "Merdiven S1",
+   "name_en": "Stairs S1",
+   "units": {
+    "-2": "7697bce7-155f-591d-a5da-9b8f438339a5",
+    "-1": "4eca1087-57d0-55f8-852b-fcde117196aa",
+    "0": "de4b8e49-98cb-5b0a-a110-2d64e61406e2",
+    "1": "8ecb3a56-7d2c-5953-b202-82ff051c8ce9",
+    "2": "b4a4ef7a-71d4-5f2f-99ce-434b306791fe"
+   },
+   "openings": {
+    "-2": [
+     "0da56e34-ab35-5084-9cd0-4f84f5bbff9a"
+    ],
+    "-1": [
+     "a22f179f-ba6b-5b8b-888d-efb53b7ed5ca"
+    ],
+    "0": [
+     "5ba1bf2e-27ae-5843-892a-9aba3e514ef9"
+    ],
+    "1": [
+     "bee544ee-922f-5bb5-8c77-cce80db958c0"
+    ],
+    "2": [
+     "7cc5a551-c85f-5b35-9444-183fe38f739c"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "24dad274-9cc0-5ffb-b616-4d1ba4432558",
+   "levels_served": [
+    -2,
+    -1,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "key": "stairs-S2",
+   "kind": "stairs",
+   "name": "Merdiven S2",
+   "name_en": "Stairs S2",
+   "units": {
+    "-1": "10849f86-f81a-5732-8707-bd5f1958daa5",
+    "0": "6d95ebdf-edda-5602-8da9-b37483fdc030",
+    "1": "e43fcb68-66a1-5603-be58-fc5ffc33b40c",
+    "2": "d11871de-ed2a-5ed2-9c43-ea3cc9ba9929"
+   },
+   "openings": {
+    "-1": [
+     "170774f9-fcff-5b64-bb01-25f0f1f5dd6e"
+    ],
+    "0": [
+     "b13bccbd-3e78-59c2-b6e9-f83d827b217d"
+    ],
+    "1": [
+     "2d80dc24-2f35-5cd7-b365-3ba04fe4583f"
+    ],
+    "2": [
+     "3d2ec9f1-350b-51a7-b606-7fe48127df90"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "03b50b6d-3cad-5960-8b53-b7f3e0029bf9",
+   "levels_served": [
+    -1,
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "key": "stairs-S3",
+   "kind": "stairs",
+   "name": "Merdiven S3",
+   "name_en": "Stairs S3",
+   "units": {
+    "0": "5a35469e-95ad-5941-b1c1-8cd18396f5f0",
+    "1": "880a9abf-5db7-5f36-97f3-27e512cdf3ac"
+   },
+   "openings": {
+    "0": [
+     "d4f2112b-884d-5884-a6d8-a5d35ac663e1"
+    ],
+    "1": [
+     "f829f689-b0b0-5c8c-8933-075efaa188e7"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "c11f659a-a868-5dfa-af73-a5117afffa0e",
+   "levels_served": [
+    0,
+    1
+   ]
+  },
+  {
+   "key": "travelator-T1",
+   "kind": "movingwalkway",
+   "name": "Yürüyen Bant T1",
+   "name_en": "Travelator T1",
+   "units": {
+    "-2": "d3b7b719-2f73-5122-9d9c-cff6ec375678",
+    "-1": "f7b7e2a1-6908-59da-9287-81f83d15e2ea"
+   },
+   "openings": {
+    "-2": [
+     "21a223a7-9024-56f1-a7d1-583a55060cff"
+    ],
+    "-1": [
+     "791285ab-2d22-5631-b1b3-bfc8c025e7fb"
+    ]
+   },
+   "direction": "up",
+   "relationship_id": "0a28ff6d-23cc-5dc9-abfc-55e7c16c77f5",
+   "from_level": -2,
+   "to_level": -1,
+   "direction_status": "verified"
+  },
+  {
+   "key": "travelator-T2",
+   "kind": "movingwalkway",
+   "name": "Yürüyen Bant T2",
+   "name_en": "Travelator T2",
+   "units": {
+    "-2": "7c5a4d42-8e1a-5bdc-ae2b-51a30f37a11d",
+    "-1": "2a88a39e-8278-547f-8a2d-e456edf2a3d7"
+   },
+   "openings": {
+    "-2": [
+     "ea15348e-3d53-5bf6-b4e6-cab34d764c9b"
+    ],
+    "-1": [
+     "006ed568-e2e3-5281-82fb-76dc0a578f9f"
+    ]
+   },
+   "direction": "down",
+   "relationship_id": "c6fee2f5-ae3a-599c-98cc-590e2b6710f2",
+   "from_level": -1,
+   "to_level": -2,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-S-up",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven S (yukarı)",
+   "name_en": "Escalator S (up)",
+   "units": {
+    "-1": "65bceaa5-7172-5fab-a856-cd9922cb8434",
+    "0": "3699731a-64c1-5a06-8f8e-b3c07f016254"
+   },
+   "openings": {
+    "-1": [
+     "a675327b-5137-531a-8637-52c1eae88857"
+    ],
+    "0": [
+     "3f9b93da-6359-56e2-9ac0-251933fe17d8"
+    ]
+   },
+   "direction": "up",
+   "relationship_id": "c0353367-e1e8-5b8d-817c-67dc82ebd5ac",
+   "from_level": -1,
+   "to_level": 0,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-S-down",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven S (aşağı)",
+   "name_en": "Escalator S (down)",
+   "units": {
+    "-1": "0b42fdf9-a657-56ae-94cf-48f8d1ffc161",
+    "0": "f039fd4d-3fbe-599e-9fe8-80ebbfcc408d"
+   },
+   "openings": {
+    "-1": [
+     "fb269904-d6b0-5c3f-968e-64b98aa660fa"
+    ],
+    "0": [
+     "0e02932d-64db-5d68-8b81-5ab09a2075d7"
+    ]
+   },
+   "direction": "down",
+   "relationship_id": "f80e0f11-02f3-53e2-80b0-dc225a93f98d",
+   "from_level": 0,
+   "to_level": -1,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-W-up",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven W (yukarı)",
+   "name_en": "Escalator W (up)",
+   "units": {
+    "0": "edfc0bdf-b4e0-534c-812a-6afabd9c9da6",
+    "1": "0fb53eba-d06b-52e0-8aa7-21206cc740be"
+   },
+   "openings": {
+    "0": [
+     "450d81ef-3fbf-5c13-957e-0a0e425182f3"
+    ],
+    "1": [
+     "09e49423-53d4-595c-bf60-d3ba37ec34b6"
+    ]
+   },
+   "direction": "up",
+   "relationship_id": "53b9dcdf-70b6-5f58-8ea8-d4db85656a1f",
+   "from_level": 0,
+   "to_level": 1,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-W-down",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven W (aşağı)",
+   "name_en": "Escalator W (down)",
+   "units": {
+    "0": "1549bcea-8e9f-57ff-a0af-d627ed1121cd",
+    "1": "0aed15ce-4a49-5113-b185-3cc5a2fc033a"
+   },
+   "openings": {
+    "0": [
+     "caa64a88-fb8f-5d5f-9902-796ffebf39c4"
+    ],
+    "1": [
+     "6c6fdeee-7fee-55ea-856d-40888c2a5fff"
+    ]
+   },
+   "direction": "down",
+   "relationship_id": "caa43747-36bd-5dc1-8831-06cfea1fbe54",
+   "from_level": 1,
+   "to_level": 0,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-E-up",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven E (yukarı)",
+   "name_en": "Escalator E (up)",
+   "units": {
+    "1": "48ac1105-cc88-5dff-945b-513abb04aa8c",
+    "2": "a901ade7-f897-55a2-b513-9854ba704705"
+   },
+   "openings": {
+    "1": [
+     "1c05daf6-1d21-51de-8cb3-d2d853b8f7af"
+    ],
+    "2": [
+     "30cb473b-efd1-5fda-8468-e139a350de14"
+    ]
+   },
+   "direction": "up",
+   "relationship_id": "ecaa1d90-10e7-519d-90f8-ca15004723b5",
+   "from_level": 1,
+   "to_level": 2,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-E-down",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven E (aşağı)",
+   "name_en": "Escalator E (down)",
+   "units": {
+    "1": "9ba538d0-3f68-526e-9db2-439d7ea9f8b3",
+    "2": "0396cdb3-a5e2-59e1-82ba-1a7e5da84301"
+   },
+   "openings": {
+    "1": [
+     "0f2d6797-7bd3-536d-8ac2-8e85fc53f2c7"
+    ],
+    "2": [
+     "946455f0-f7e7-59b8-9c91-a1cf9996da15"
+    ]
+   },
+   "direction": "down",
+   "relationship_id": "983425dc-c164-50e2-9a25-7c9d9fb0b273",
+   "from_level": 2,
+   "to_level": 1,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-K1",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven K1",
+   "name_en": "Escalator K1",
+   "units": {
+    "1": "582dffc5-d5be-5008-abad-137497190abb",
+    "2": "191d706a-917c-5d47-a140-6e7a0308a237"
+   },
+   "openings": {
+    "1": [
+     "d5f9a526-ce0a-5d25-9232-42d8df3c79b5"
+    ],
+    "2": [
+     "9e802504-9f90-5a9c-b7a9-3826edf53cb0"
+    ]
+   },
+   "direction": "up",
+   "relationship_id": "cae14417-9170-5a72-9814-e161e4833b04",
+   "from_level": 1,
+   "to_level": 2,
+   "direction_status": "verified"
+  },
+  {
+   "key": "escalator-K2",
+   "kind": "escalator",
+   "name": "Yürüyen Merdiven K2",
+   "name_en": "Escalator K2",
+   "units": {
+    "1": "b39231c8-1d80-508e-a77e-09f9d6eaea0a",
+    "2": "a1800a73-ad74-527c-a7ab-b897b98e550b"
+   },
+   "openings": {
+    "1": [
+     "96755ce4-48b6-5c48-a770-4a8cd612a383"
+    ],
+    "2": [
+     "32b7ee5d-b6bf-5496-a4c1-34216190eb64"
+    ]
+   },
+   "direction": "unknown",
+   "relationship_id": null,
+   "from_level": 1,
+   "to_level": 2,
+   "direction_status": "unknown",
+   "needs_field_check": "Yön sahada doğrulanmalı / direction must be confirmed on site"
+  },
+  {
+   "key": "steps-K4",
+   "kind": "steps",
+   "name": "Basamaklar (Kapı 4)",
+   "name_en": "Steps (Gate 4)",
+   "units": {
+    "-1": "e1ac574e-a7cd-582c-8a56-160f3a56728e"
+   },
+   "openings": {
+    "-1": [
+     "db2fd9a9-562a-5d2c-a68e-0192e47c1b8e",
+     "68174ff7-916d-5949-ac0d-89d92ee695b9"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": null,
+   "step_count": 5
+  },
+  {
+   "key": "ramp-K4",
+   "kind": "ramp",
+   "name": "Rampa (Kapı 4)",
+   "name_en": "Ramp (Gate 4)",
+   "units": {
+    "-1": "e6d53009-28b8-582f-8e2b-b80d306269d7"
+   },
+   "openings": {
+    "-1": [
+     "b8488ae1-7f3c-5938-a56f-3ef876b1d6d8",
+     "d5010052-4bba-51ff-b34e-ebc7bbb09552"
+    ]
+   },
+   "direction": "both",
+   "relationship_id": "4d93ba5e-33cf-5d42-b1b2-329eb9ec5de3",
+   "wheelchair": true
+  }
+ ],
+ "directory_unmatched": [
+  {
+   "name": "Teras Kafe Demo",
+   "category": "cafe",
+   "unit_number": "T-01",
+   "level_ordinal": 3,
+   "level_label": "Teras",
+   "reason": "Kat planı henüz sayısallaştırılmadı / floor plan not digitised yet"
+  },
+  {
+   "name": "Gün Batımı Restoran",
+   "category": "restaurant",
+   "unit_number": "T-02",
+   "level_ordinal": 3,
+   "level_label": "Teras",
+   "reason": "Kat planı henüz sayısallaştırılmadı / floor plan not digitised yet"
+  },
+  {
+   "name": "Açık Hava Sineması",
+   "category": "cinema",
+   "unit_number": "T-03",
+   "level_ordinal": 3,
+   "level_label": "Teras",
+   "reason": "Kat planı henüz sayısallaştırılmadı / floor plan not digitised yet"
+  }
+ ]
+}

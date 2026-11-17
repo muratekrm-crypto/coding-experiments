@@ -1,0 +1,1320 @@
+{
+ "type": "FeatureCollection",
+ "name": "occupant",
+ "features": [
+  {
+   "id": "b34b33cc-31c7-5375-b809-54ffeb8e3399",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Demo Hipermarket"
+    },
+    "category": "hypermarket",
+    "anchor_id": "0399c0f9-ca45-557e-8170-427d66cf9f3a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "3e684cc3-e5f7-5822-af2e-25179951ba3a",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Fotoğrafçı Işık"
+    },
+    "category": "photography",
+    "anchor_id": "3e5b1ec7-c62c-549d-9f0c-b3437b7679e1",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "174ffd49-b150-50eb-985c-85ee8d977fff",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Hızlı Kargo Noktası"
+    },
+    "category": "courier",
+    "anchor_id": "6e6a9355-1300-56b5-ac7d-be5ac668e375",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "1f28d7aa-c3c9-59d0-8149-17439f0cebd6",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "İğne İplik Terzi"
+    },
+    "category": "sewingalterations",
+    "anchor_id": "846a472b-7a89-55bb-a477-1de2e27fb62a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "23d908d4-04cf-5c9a-a356-1e3f12ce47a9",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Lostra Usta"
+    },
+    "category": "shoerepair",
+    "anchor_id": "99f010cd-5070-5574-a9f8-fa3942e36165",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c36aefe8-a075-5638-8ab2-23b7ca0e1ede",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Köpük Kuru Temizleme"
+    },
+    "category": "drycleaning",
+    "anchor_id": "ea925bb6-8317-5a2a-872c-c4a1e87ab202",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "7d8d4a06-b692-5820-a945-a7e786415582",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Anahtarcı Kemal"
+    },
+    "category": "locksmith",
+    "anchor_id": "3ee2f5af-dd81-57d8-9440-16980aefc7e4",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "12b1f440-e5d3-5ad7-96a7-23e70bba2867",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Örnek Bank Şubesi"
+    },
+    "category": "bank",
+    "anchor_id": "c07cbc40-b14d-586d-8fd8-2afe60f73c52",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "b48dfad0-1db6-5319-bab9-2410d80f4d81",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Pati Dünyası"
+    },
+    "category": "petstore",
+    "anchor_id": "f521cfed-6a7a-59e6-a83a-dcd6cea068a3",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "72c7e3ab-63ea-57fd-bb31-dbe47d53357e",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Usta Yapı Market"
+    },
+    "category": "hardware",
+    "anchor_id": "5f27f907-3510-57c0-ac36-aec7c5554ec5",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "bc5884bc-eed8-5cd2-a29d-eddbe3f4d996",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Papatya Çiçekçi"
+    },
+    "category": "florist",
+    "anchor_id": "7415b784-55e7-5b15-bdff-70f446db24f7",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5980e30b-3870-5b17-89a5-9ab7c96ad6cf",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Balıkçı Barınağı"
+    },
+    "category": "seafoodmarket",
+    "anchor_id": "339c7624-31b6-5aa0-8a6c-f9df070dc7fc",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "60767640-b218-57ce-883a-04123dba85c2",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Çınaraltı Kitabevi"
+    },
+    "category": "books",
+    "anchor_id": "5270f875-75aa-57e4-b3a6-b52cca09881d",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "3cd36d5c-4b70-55b9-8fc3-c40d9675973a",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Gökkuşağı Oyuncak"
+    },
+    "category": "toystore",
+    "anchor_id": "3b5a65c4-61bb-5a72-8cbb-57d0e844e338",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f67648c1-b2ed-52ea-bb24-20f3dddc1ceb",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Işıltı Kozmetik"
+    },
+    "category": "cosmetics",
+    "anchor_id": "ff3372e0-36b5-5f91-9484-d4aff247f8c0",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "852ece32-174b-5042-b17a-a3b293a42842",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Demo Eczanesi"
+    },
+    "category": "pharmacy",
+    "anchor_id": "d3465acc-4c47-5b1d-ab5b-6a8bf42d75f4",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "6438dcb2-65d5-568c-ae53-4ac7430d89ab",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ada Optik"
+    },
+    "category": "opticians",
+    "anchor_id": "a6ae9c83-00ba-525d-b758-125e3e5dde1e",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "e547edf5-fef0-5f45-b6e5-b7b4979dcd6a",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Tuz & Biber Lokantası"
+    },
+    "category": "restaurant",
+    "anchor_id": "fdf15bf7-ed8c-5fab-ba61-986ff9097979",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "35e11d99-1be6-5cc5-bada-63bc1fed1f71",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Poyraz Spor"
+    },
+    "category": "sportswear",
+    "anchor_id": "7b0322d4-b8b5-571d-8299-f4893641c3e2",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f649cdbf-7ea1-5b92-a28b-62d239e39ad8",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Şeker Çocuk"
+    },
+    "category": "clothing.childrens",
+    "anchor_id": "100750cf-62a5-598d-a174-da2da2579c79",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "3eebb03c-3ae6-5a20-9b08-0b4ee1845908",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ünlü Ayakkabı"
+    },
+    "category": "shoes",
+    "anchor_id": "9f311042-45c4-55b4-b225-334a375fa246",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "249d3528-bde2-544f-8c5a-ad801d08ce0d",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Kahve Diyarı"
+    },
+    "category": "coffee",
+    "anchor_id": "99c40130-c7d3-597e-8efe-b5243320be54",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "b3719c2c-ec18-5b22-bef2-2b5c874ec743",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "İpek Ev Tekstili"
+    },
+    "category": "linens",
+    "anchor_id": "952ea380-c7be-5851-8847-0dfc6a9f2258",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "069cae10-9063-55cf-b13c-72a96ad5569a",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Yakamoz Kuyumculuk"
+    },
+    "category": "jewelry",
+    "anchor_id": "18db7ade-3cdb-56e6-ab09-081b705f38d2",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "584b090c-9c70-5016-b3f3-b0393a37314f",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Büyük Mağaza Demo"
+    },
+    "category": "departmentstore",
+    "anchor_id": "79b34553-fa0a-5cc3-adcf-9c45030a708d",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "64cd2cb9-36d0-5242-bde5-ac837e1b8938",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Fıstık Çikolata"
+    },
+    "category": "chocolate",
+    "anchor_id": "b022110b-0627-5197-abf3-d042fcec28c9",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "d3c7d011-91dc-5dc0-8a3c-46e5d5564cbb",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Deniz Telefon"
+    },
+    "category": "mobilephones",
+    "anchor_id": "56c3091a-912b-574e-8e40-aa0f3556cd0f",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "eb2da8f9-7446-559c-84dd-7b84dce6fcc6",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Lale Saat"
+    },
+    "category": "watches",
+    "anchor_id": "82e3e59d-a8f7-5da0-82ee-615ca39ecb2a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "e503bbb7-4ece-5e95-a4c9-ac0fcfb964de",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Nar Çay Evi"
+    },
+    "category": "tea",
+    "anchor_id": "47570897-fea2-50be-a17b-1c4f81a50983",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "484ad6d1-39de-5356-800e-f9ad695674d0",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Bulut Bebe"
+    },
+    "category": "babyclothesandsupplies",
+    "anchor_id": "1e0444a0-dd29-5b21-8b8e-092b138a4434",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "749f9cd4-4d12-5403-9869-8a3635e0fb4e",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Zeytin Dalı Şarküteri"
+    },
+    "category": "delicatessen",
+    "anchor_id": "f42f1175-2709-5156-8af8-c6bee71b8ee7",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "95c74739-b85a-587d-bac3-9a13b7ff13fa",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Teknoloji Evi Demo"
+    },
+    "category": "electronicappliances",
+    "anchor_id": "1e70a8e7-8167-5061-ab07-2225070e9651",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "540f62b7-e200-5688-ab0b-4fa605cb1a2d",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Gönül Kırtasiye"
+    },
+    "category": "stationery",
+    "anchor_id": "92b621d4-3ce6-5b82-bac0-ebe957e8825a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "be5839ad-d107-5f88-bc4f-b0b7b7b4aa82",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Yıldız Bavul"
+    },
+    "category": "luggage",
+    "anchor_id": "1dc98903-a3d9-57a1-b5a1-ce24fde513ef",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f9ae30b3-dbeb-56a9-b8ab-b10e8e528550",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Çağla Kadın Giyim"
+    },
+    "category": "clothing.womens",
+    "anchor_id": "99eca27d-0a87-52ef-a291-361aaa6fffef",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "1386f9da-9327-5f4b-8ec5-04de6c4f9a68",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Öztürk Erkek Giyim"
+    },
+    "category": "clothing.mens",
+    "anchor_id": "e6ad7f04-766d-5d55-a500-a82113568234",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "406cbb86-964e-585e-9885-c54a37f689be",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Şık Aksesuar"
+    },
+    "category": "accessories",
+    "anchor_id": "6db04d59-392a-51bb-8f27-f2b3b9fe9a9b",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "eddd5f56-5b6d-5174-9b0f-0c3c19e9ae66",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ilgaz Outdoor"
+    },
+    "category": "sportswear",
+    "anchor_id": "5fba1900-18de-593f-acd3-865c8ee6b352",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5ba44509-f7c0-5757-9615-48249c28ca8c",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Mor Menekşe Parfümeri"
+    },
+    "category": "perfume",
+    "anchor_id": "3c963908-139a-5dd7-bbb6-33395a7dbf34",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "cbfc36f9-043e-59f2-8b09-e3c3c3030a24",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Güneş Gözlük Evi"
+    },
+    "category": "eyewear.opticians",
+    "anchor_id": "c23ce6e8-d299-577b-99ff-15c19437bb78",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c22f2917-85c4-5818-b986-6ab278df63a5",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Akıllı Telefon Tamir"
+    },
+    "category": "mobilephonerepair",
+    "anchor_id": "a7f90b3e-0164-56d1-9b68-12238a14744c",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0fdc4144-aaa8-5355-941d-4679cb2405f2",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Düğme İç Giyim"
+    },
+    "category": "lingerie",
+    "anchor_id": "82ad87ec-949d-5c46-ae76-f3c79a6c367c",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "65238239-036d-505a-9d50-836e3bc74a8c",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Hobi Atölyesi"
+    },
+    "category": "hobbyshop",
+    "anchor_id": "f5726438-243d-54a2-83f1-7e3f4d4eef89",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f6d4aa97-4764-5464-94aa-de108bd0cde0",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Mis Kokulu Fırın Kafe"
+    },
+    "category": "cafe",
+    "anchor_id": "b9a9e98f-5ab6-575d-8e5c-d49dbd95095e",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c543e951-90e2-5564-bcf6-d505f9f7a5c1",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ev & Yaşam Demo"
+    },
+    "category": "homedecor",
+    "anchor_id": "d73b2f9e-2872-5fea-9249-41fdd6982833",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "46ead2e3-5e56-57c5-87e4-038f200973dd",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Çanta Durağı"
+    },
+    "category": "leathergoods",
+    "anchor_id": "624398ee-13df-561c-9cf4-aa889bba94fa",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "dd02bd24-1da6-566a-bddd-9a03222485fd",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Oyun Kutusu"
+    },
+    "category": "videogamesandconsoles",
+    "anchor_id": "5dcffec5-6956-5922-a8fd-f37636e99be5",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0fdfeda5-920b-57b9-8f73-a1d24bfc40bb",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Berber Şükrü"
+    },
+    "category": "barber",
+    "anchor_id": "e4aabc32-8181-5912-b257-7395feffbd6b",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "08ddcb12-887c-568b-8e2f-0c7175a42dd9",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Güzellik Salonu İnci"
+    },
+    "category": "beautysalon",
+    "anchor_id": "25779ba9-65cd-55e3-a0e9-73379d595959",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "01c14a6e-7b6f-522b-99bd-a7561c4b533b",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Döviz Demo"
+    },
+    "category": "currencyexchange",
+    "anchor_id": "94b5deb7-b04d-54f4-ad70-a5ab95e5de74",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c4e50c02-9698-5208-ae79-3a9b2bd764f3",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Gezgin Seyahat"
+    },
+    "category": "travelagent",
+    "anchor_id": "c97686c2-9703-57a8-a6f1-3803dfeec11f",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "cd6ddb12-7ab2-53de-8802-8b37b61ea34e",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Kırmızı Balon Parti Evi"
+    },
+    "category": "giftshops",
+    "anchor_id": "bb91a868-ef7c-5da7-b3ca-17bc8f43b34a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "b48bdced-73c2-5d45-a5ee-64f14f19d638",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Sinema Demo"
+    },
+    "category": "cinema",
+    "anchor_id": "fb92e5c9-d18e-519e-b4aa-a57617ffe555",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "94c74eee-c9db-5f98-a97f-91a39c1ca954",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Kule Kitap Kafe"
+    },
+    "category": "cafe",
+    "anchor_id": "0e0bf611-a688-548d-b2a9-7c8f2262d9f4",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5c0fdec6-b03c-578b-9a5e-35170612cd6d",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Demo Spor Salonu"
+    },
+    "category": "gym",
+    "anchor_id": "72c827f8-7ebb-523b-a65a-fae328e6a2a8",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "25dcc4e7-4149-520d-919e-1106513c333c",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ahşap Oyuncak Atölyesi"
+    },
+    "category": "toystore",
+    "anchor_id": "b73593d3-af75-575f-b780-b391ae248ae1",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "8769a476-e12d-5543-8449-2583dedb03e2",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Müzik Kutusu"
+    },
+    "category": "musicalinstruments",
+    "anchor_id": "8ee217dd-7738-5cf9-8073-871fd0d9607a",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "cc9881f0-321d-5bfb-a52e-6947be801d1a",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Hediye Sepeti Demo"
+    },
+    "category": "giftshops",
+    "anchor_id": "ff0c340d-5b9e-51b0-9171-5da723230a9d",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0ecd0c35-4cf9-5f52-93bb-998642ead920",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Waffle Köşkü"
+    },
+    "category": "waffles",
+    "anchor_id": "b7fdfb19-3e91-5bff-ad6a-b099f13d4434",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "6fe1c37c-b836-546d-ac37-4c34f220e594",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Köz Ateşi Izgara"
+    },
+    "category": "turkish",
+    "anchor_id": "9f30aea9-3af0-563f-84be-054991456445",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "38f4c3ea-d021-5324-9366-edc9ed38ac58",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Ege Sofrası Balık"
+    },
+    "category": "seafood",
+    "anchor_id": "0d3f50d5-9802-5a64-912b-ca3c2a5a5087",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "9aa7af5c-4d6c-54e0-b569-d15ea1a36e3e",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Eğlence Dünyası Demo"
+    },
+    "category": "arcade",
+    "anchor_id": "01ebb582-e123-5abd-ac33-162c14afd4f6",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "cefec3b0-1f3f-5431-ac80-d6cdac2c4b73",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Dönerci Hasan Usta"
+    },
+    "category": "kebab",
+    "anchor_id": "44077843-6f2c-5cee-87a9-922f30f9d1e8",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "fb25a4c1-1665-5ac0-9063-be2dec6170fc",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Çıtır Tavuk"
+    },
+    "category": "chickenshop",
+    "anchor_id": "ed9905da-4b4b-55b1-ada5-057a84daaff6",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f257c195-0fd1-598c-b7db-5f5fde9c9c1d",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Pizza Fırını Demo"
+    },
+    "category": "pizza",
+    "anchor_id": "cdd9e8ae-6d0a-551d-b243-8ca2fa361e4e",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "9b786372-cc8a-547b-81c3-9f1080cd26e5",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Gözleme & Ayran"
+    },
+    "category": "turkish.gozleme",
+    "anchor_id": "97093984-2409-5fce-aebd-b5a87ea6909b",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0744c608-7d95-5526-a3e0-1b5ff062a1c8",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Burger Durağı"
+    },
+    "category": "burgers",
+    "anchor_id": "02a3790d-9ab3-5321-b4d3-b1cffaedd442",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "da20ae2e-59a7-57f5-9f9e-3a20cfa28a13",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Tatlıcı Şeker Hanım"
+    },
+    "category": "desserts",
+    "anchor_id": "5db180c0-ebdb-5712-bf2a-5be09d693fa6",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "1be6a8b3-2401-56b1-9fe7-210a06c040fd",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Büyük Sofra Lokantası"
+    },
+    "category": "restaurant",
+    "anchor_id": "10dd67cf-18bf-509b-af5c-b124994fa541",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "f9149c46-aff2-5933-b5c3-52e8546d3886",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Seyir Terası Kafe"
+    },
+    "category": "cafe",
+    "anchor_id": "433106bf-39bb-5577-915e-f7c554b5a6cf",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5001a29d-9a42-5f0b-be91-deda820ad6a0",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Usta Eller Masaj Koltuğu"
+    },
+    "category": "beautysalon",
+    "anchor_id": "874cf5a1-eca5-574c-916f-ab5c967c133c",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "fd4eaed6-eeb8-5acd-947a-599b338b42ed",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Demo Dondurma"
+    },
+    "category": "icecream",
+    "anchor_id": "a178f144-060f-5d25-afa3-d0e31509acef",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "d0c8c3cc-341b-5745-9baa-ef06c05f2fec",
+   "type": "Feature",
+   "feature_type": "occupant",
+   "geometry": null,
+   "properties": {
+    "name": {
+     "tr": "Kılıf Köşesi"
+    },
+    "category": "cellphoneaccessories",
+    "anchor_id": "aab2a38a-4ea7-5240-96c1-8e3ba6aba6df",
+    "hours": "Mo-Su 10:00-22:00",
+    "phone": null,
+    "website": null,
+    "validity": null,
+    "correlation_id": null
+   }
+  }
+ ]
+}

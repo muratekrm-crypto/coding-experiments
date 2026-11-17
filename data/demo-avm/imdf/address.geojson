@@ -1,0 +1,1190 @@
+{
+ "type": "FeatureCollection",
+ "name": "address",
+ "features": [
+  {
+   "id": "7eedb998-0e3a-5d89-9fde-5c5726d2bf73",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": null,
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "8a779eaf-fb03-5bf9-a638-f1e94490f355",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-01",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "36b5f5cd-923f-5c8e-84c9-77391a91ac7b",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-02",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "200cd515-d628-5040-be09-b15978fd9cf9",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-03",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "08da5b00-0464-5d3d-b02b-89e78a89dddd",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-04",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "ab8265e7-41aa-5307-81f0-e70ebb0a857d",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-05",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "f0057c5d-c30f-528d-ad5a-dd1feac37ff4",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-06",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "71ee0b28-344c-5d1f-9fc0-2afb98217aec",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-07",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "1d22060f-3bb9-51f1-b0a7-c891863e6358",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-08",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "77745271-5ce5-5865-90b8-8e3613404890",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-09",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "26cabd25-61b0-53a7-b472-bffa72a76d8c",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-10",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "bd43592d-478e-5543-bc9d-f752b5476c2e",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-11",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "20b6e67b-032a-5348-9809-3be6475df04a",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "AZ-12",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "ca42baaf-a778-54d5-aeec-f1cb0ef83f94",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-01",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "040c4f0e-589d-5269-a3e5-b0c19768a92b",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-02",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "a6518e50-27d2-5f4a-ac07-9c3373679f60",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-03",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "7b0e3ba3-e6c8-5efb-b4b2-25707706ce2a",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-04",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "0f6b0edf-6384-5878-a792-0db28e944577",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-05",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "88b5c15e-8342-5129-81aa-ee0635d9a1df",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-06",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "0d56a3da-4024-58ec-bb06-9e7bc4def956",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-07",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "42d1d3ee-8049-5272-8766-0577f5dcfa8c",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-08",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "e62fd813-be72-59b3-91d1-d1f4a6670070",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-09",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "299919cc-da50-59f6-b1dc-e707c66f9085",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-10",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "f23fb16b-c4e9-54ca-a256-27de82f1f071",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-11",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "3a14c0e1-8be5-5532-af54-1fdfef1f196c",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-12",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "cbc2238a-60da-5a52-b672-74808cf34c38",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-13",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "68f3cb8e-6c3d-57c1-a545-649400600b26",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-14",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "01e4846a-1829-5bf4-ba24-1969f4480904",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-15",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "8686ac5a-3cae-5074-bdf8-d8f720ca561c",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-16",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "137690ff-795d-53d3-a1ad-cc0d6b553e15",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-17",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "ace92474-cdcf-5739-a373-8e3755c5e54e",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-18",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "f264a2c3-415a-5431-ab59-d6fbad38579e",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-19",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "07c16abf-df4d-5e77-a234-f6fdf6e57893",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "Z-20",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "e1a593ef-4438-5d50-98fb-3009e9cc91d5",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-01",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "27718e02-306b-50c4-82a6-d9dbc6b2fa4c",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-02",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "a3f9abb8-e261-5752-9c1a-b4c46467e992",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-03",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "672e458a-5fc0-5bdc-9d0e-23787afc1f69",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-04",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "8550df5b-6379-5490-b41b-05571b470694",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-05",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "39ee65c3-f8ed-5494-aa16-b6325cfb1ef6",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-06",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "1574cfed-c2d6-5480-9fb5-f07b512f5d2d",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-07",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "4864e675-4b84-526f-a4cd-5cc4d99a2756",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-08",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "c06376d2-8e60-51e3-9646-b76274816704",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-09",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "b94d66f3-ac07-57c3-9c89-39f852bdc682",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-10",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "7f415dfc-3b70-50cd-8d28-8ff0224b6256",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-11",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "c275c0a6-d2e9-589c-9f40-fd21ae8d6ae0",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-12",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "e0669b41-2f24-51a5-aa1f-d08044fe0399",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-13",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "bfa8e523-0974-5019-a315-ea8c7f3a8b25",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-14",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "68efddf5-ff9b-5eea-9279-e98a2a84fcbb",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-15",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "a9feaf4a-6afa-5425-8b02-dc34ec2af1f2",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-16",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "60858744-9fc1-5907-9747-74d9fdf8e2ba",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-17",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "ddbd5658-3267-55aa-82d1-916171c9f58d",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-18",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "74e1ba23-0f36-53ee-9a3d-f3f1dda045d8",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-19",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "d334f844-0459-5999-91ab-4aad370489d0",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "1-21",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "190e4f8a-5c74-5f05-aebc-0bbc2f9b8091",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-01",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "3965ef5e-c7eb-5262-84ee-8f172f0a58ca",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-02",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "b01d9022-c3b4-5f3e-b6b5-867c6b6c68c5",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-03",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "d414e378-bc07-5479-b6bd-4b0e79ad97e5",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-04",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "78e81a35-d53f-5a0c-9d0a-47acd1227558",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-05",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "b1fef94a-0fb5-5009-b8be-7ec373df2c3e",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-06",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "e799f42a-f307-5cbe-a51a-65e8100e5a38",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-07",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "4c32aeb0-c62f-5b73-8225-0e2e0c7ee773",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-08",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "deaf71a7-8ee5-57a4-a16e-625335d89ea2",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-09",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "daa0a57d-4b0b-5919-b1f1-2e77af2eb85f",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-10",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "6605381f-6108-5305-ada2-00dec3eff927",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-1",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "533c12b9-a355-5e89-a73e-ba529a0b8234",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-2",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "f5b72836-c0b8-583b-a9f2-c6f74f5c8162",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-3",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "9a3e7c46-b7cc-55b5-ba45-9e41e7280ebf",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-4",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "eb88ebb4-53ce-5ec7-9002-9fd7841066a8",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-5",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "8eeddc7e-d10a-579c-bb55-3f681261b95a",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "FC-6",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "6a298538-8a9b-52b7-88e7-b1cbe6393c40",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-11",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "531f3317-067f-54df-aa05-0312743a0e85",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-12",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "954b7e5d-b538-5e57-9426-50a3656b4fd0",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "2-13",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "d918ec10-0111-54ce-b2d3-707cca78989e",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "K-01",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  },
+  {
+   "id": "15b3ad30-b230-55a0-865a-261ee1d311c3",
+   "type": "Feature",
+   "feature_type": "address",
+   "geometry": null,
+   "properties": {
+    "address": "Deneme Caddesi No: 0 (kurgusal adres)",
+    "unit": "K-02",
+    "locality": "İstanbul",
+    "province": "TR-34",
+    "country": "TR",
+    "postal_code": "00000",
+    "postal_code_ext": null,
+    "postal_code_vanity": null
+   }
+  }
+ ]
+}

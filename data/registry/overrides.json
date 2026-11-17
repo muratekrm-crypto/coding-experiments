@@ -4,45 +4,82 @@
   "reviewed_by": "pipeline author (Phase 0 desk review of source records only)",
   "merge": [
     {
-      "refs": ["Q28940602", "ayd:3433"],
+      "refs": [
+        "Q28940602",
+        "ayd:3433"
+      ],
       "reason": "Wikidata 'Sapphire Çarşı AVM' (no coordinates) and AYD 'ISTANBUL SAPPHIRE CARSI': same distinctive name 'Sapphire Çarşı'; AYD has no other İstanbul entry containing 'Sapphire'."
     },
     {
-      "refs": ["Q28940565", "ayd:3492"],
+      "refs": [
+        "Q28940565",
+        "ayd:3492"
+      ],
       "reason": "Wikidata 'Wedding World Evlilik ve Altın AVM' (no coordinates) and AYD 'WEDDING WORLD KUYUMCUKENT ALISVERIS MERKEZI': same distinctive name 'Wedding World'; no other İstanbul entry in either source carries it."
+    },
+    {
+      "refs": [
+        "wikipedia:79",
+        "ayd:3489"
+      ],
+      "reason": "Wikipedia lead 'Viaport Asya' (Pendik) and AYD 'VIA PORT OUTLET SHOPPING' (Pendik): AYD lists viaport.com.tr as its website, and a web search on 2026-11-17 shows that site's own store page titled 'Viaport Asya Mağazalar' with a Pendik address."
     }
   ],
   "keep_separate": [
     {
-      "refs": ["node/5542890310", "Q8080241"],
+      "refs": [
+        "node/5542890310",
+        "Q8080241"
+      ],
       "reason": "OSM node named 'İstinye park' lies in Sultanbeyli, 24.9 km from İstinyePark (Sarıyer). Same name, different place; the node has no website or other tags."
     },
     {
-      "refs": ["node/5542890310", "ayd:3434"],
+      "refs": [
+        "node/5542890310",
+        "ayd:3434"
+      ],
       "reason": "As above: 24.9 km apart."
     },
     {
-      "refs": ["node/5542890310", "wikipedia:91"],
+      "refs": [
+        "node/5542890310",
+        "wikipedia:91"
+      ],
       "reason": "As above: different district."
     },
     {
-      "refs": ["node/6186107089", "Q97832914"],
+      "refs": [
+        "node/6186107089",
+        "Q97832914"
+      ],
       "reason": "OSM 'Halep Pasajı' and Wikidata 'Atlas Pasajı' are differently named arcades 36 m apart; OSM has a separate 'Atlas Pasajı' node that carries this Wikidata id."
     },
     {
-      "refs": ["node/14157304667", "ayd:3413"],
+      "refs": [
+        "node/14157304667",
+        "ayd:3413"
+      ],
       "reason": "OSM node 'Istikal AVM' is 15 m from the position AYD lists for Demirören İstiklal, but the names differ and the node has no other tags. Not enough to call them the same; flagged for field check."
     },
     {
-      "refs": ["ayd:3477", "wikipedia:94"],
+      "refs": [
+        "ayd:3477",
+        "wikipedia:94"
+      ],
       "reason": "Wikipedia lead 'Silivri AVM' could be AYD 'SILIVRI MAXI CITY' or 'KIPA AVM SILIVRI'; the sources do not say which."
     },
     {
-      "refs": ["node/4569363765", "Q28940554"],
+      "refs": [
+        "node/4569363765",
+        "Q28940554"
+      ],
       "reason": "OSM node 'İstanbul A.V.M.' shares only the word 'İstanbul' with Wikidata 'İstanbul Outlet Park AVM'."
     },
     {
-      "refs": ["node/4569363766", "Q28940554"],
+      "refs": [
+        "node/4569363766",
+        "Q28940554"
+      ],
       "reason": "OSM node 'İstanbul AVM' shares only the word 'İstanbul' with Wikidata 'İstanbul Outlet Park AVM'."
     }
   ]

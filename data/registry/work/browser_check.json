@@ -1,0 +1,106 @@
+{
+ "checked_on": "2026-11-17",
+ "method": "Headless Chromium with the pipeline's own User-Agent, one page per mall, robots.txt checked beforehand for each page and for the embedded map host. Screenshots were working files and were not kept.",
+ "results": [
+  {
+   "mall_id": "istinyepark-sariyer",
+   "url": "https://webnav.poilabs.com/?placeId=4b836546-3c07-4f91-aeed-de32c86b4edd",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 2,
+   "svg_text_labels": 0,
+   "canvases": 1,
+   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown)."
+  },
+  {
+   "mall_id": "kanyon-sisli",
+   "url": "https://map-gateway.mallframe.com/tr/malls/ZXvc792hs/v2/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 567,
+   "svg_text_labels": 154,
+   "canvases": 0,
+   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2."
+  },
+  {
+   "mall_id": "forum-istanbul-bayrampasa",
+   "url": "https://map-gateway.mallframe.com/tr/malls/ACCOpwjO-/v2/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 811,
+   "svg_text_labels": 242,
+   "canvases": 0,
+   "seen_by_a_person": null
+  },
+  {
+   "mall_id": "mall-of-istanbul-basaksehir",
+   "url": "https://map-gateway.mallframe.com/tr/qBgVp4v9u/Sky2ncVsX/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 1656,
+   "svg_text_labels": 84,
+   "canvases": 0,
+   "seen_by_a_person": null
+  },
+  {
+   "mall_id": "metropol-istanbul-atasehir",
+   "url": "https://map-gateway.mallframe.com/tr/s4SAJYqxl/ny-K4XUKeG/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 695,
+   "svg_text_labels": 200,
+   "canvases": 0,
+   "seen_by_a_person": null
+  },
+  {
+   "mall_id": "watergarden-atasehir",
+   "url": "https://map-gateway.mallframe.com/tr/LJQo2zc7L/H17Ofg87V/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 405,
+   "svg_text_labels": 21,
+   "canvases": 0,
+   "seen_by_a_person": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas."
+  },
+  {
+   "mall_id": "carousel-bakirkoy",
+   "url": "https://carousel.com.tr/kat-plani/",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 24,
+   "svg_text_labels": 0,
+   "canvases": 0,
+   "seen_by_a_person": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan."
+  },
+  {
+   "mall_id": "atlaspark-sultanbeyli",
+   "url": "https://atlasparkavm.com/katplani/",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 20,
+   "svg_text_labels": 0,
+   "canvases": 0,
+   "seen_by_a_person": null
+  },
+  {
+   "mall_id": "tersane-istanbul-beyoglu",
+   "url": "https://www.tersaneistanbul.com.tr/map",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 58,
+   "svg_text_labels": 0,
+   "canvases": 0,
+   "seen_by_a_person": null
+  },
+  {
+   "mall_id": "terminal-kadikoy-kadikoy",
+   "url": "https://inmapper.com/terminalkadikoy/web/?src=web",
+   "http_status": 200,
+   "error": null,
+   "svg_shapes": 2596,
+   "svg_text_labels": 77,
+   "canvases": 0,
+   "seen_by_a_person": null
+  }
+ ]
+}

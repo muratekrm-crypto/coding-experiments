@@ -1,0 +1,59 @@
+{
+ "type": "FeatureCollection",
+ "name": "section",
+ "features": [
+  {
+   "id": "5068d065-c330-58c3-bb64-37d80f5c16ae",
+   "type": "Feature",
+   "feature_type": "section",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       28.90040403,
+       40.80021123
+      ],
+      [
+       28.90047336,
+       40.8001621
+      ],
+      [
+       28.90071581,
+       40.80035968
+      ],
+      [
+       28.90064648,
+       40.80040881
+      ],
+      [
+       28.90040403,
+       40.80021123
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "category": "eatingdrinking",
+    "restriction": null,
+    "accessibility": null,
+    "name": {
+     "tr": "Yemek Katı",
+     "en": "Food court"
+    },
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90055992,
+      40.80028546
+     ]
+    },
+    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6",
+    "address_id": null,
+    "correlation_id": null,
+    "parents": null
+   }
+  }
+ ]
+}

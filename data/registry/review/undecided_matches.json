@@ -1,0 +1,268 @@
+{
+ "built_at": "2026-11-17T15:19:46Z",
+ "note": "Pairs the matcher did not decide. Resolve by adding an entry to data/registry/overrides.json.",
+ "pairs": [
+  {
+   "a": "way/171559384",
+   "b": "Q28940504",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "carrefoursa"
+   ],
+   "a_record": {
+    "ref": "way/171559384",
+    "source": "osm",
+    "name": "CarrefourSA Hiper",
+    "district": "Esenyurt"
+   },
+   "b_record": {
+    "ref": "Q28940504",
+    "source": "wikidata",
+    "name": "CarrefourSA AVM",
+    "district": null
+   }
+  },
+  {
+   "a": "way/307866746",
+   "b": "Q28940590",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "metro"
+   ],
+   "a_record": {
+    "ref": "way/307866746",
+    "source": "osm",
+    "name": "Metro Grossmarket Merter",
+    "district": "Bahçelievler"
+   },
+   "b_record": {
+    "ref": "Q28940590",
+    "source": "wikidata",
+    "name": "Metro AVM",
+    "district": null
+   }
+  },
+  {
+   "a": "way/48065125",
+   "b": "Q28940504",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "carrefoursa"
+   ],
+   "a_record": {
+    "ref": "way/48065125",
+    "source": "osm",
+    "name": "CarrefourSA Bayrampaşa",
+    "district": "Bayrampaşa"
+   },
+   "b_record": {
+    "ref": "Q28940504",
+    "source": "wikidata",
+    "name": "CarrefourSA AVM",
+    "district": null
+   }
+  },
+  {
+   "a": "Q28940504",
+   "b": "ayd:3409",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "carrefoursa"
+   ],
+   "a_record": {
+    "ref": "Q28940504",
+    "source": "wikidata",
+    "name": "CarrefourSA AVM",
+    "district": null
+   },
+   "b_record": {
+    "ref": "ayd:3409",
+    "source": "ayd",
+    "name": "CARREFOURSA BAYRAMPASA ALISVERIS MERKEZI",
+    "district": null
+   }
+  },
+  {
+   "a": "Q28940504",
+   "b": "ayd:3410",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "carrefoursa"
+   ],
+   "a_record": {
+    "ref": "Q28940504",
+    "source": "wikidata",
+    "name": "CarrefourSA AVM",
+    "district": null
+   },
+   "b_record": {
+    "ref": "ayd:3410",
+    "source": "ayd",
+    "name": "CARREFOURSA MALTEPE PARK",
+    "district": null
+   }
+  },
+  {
+   "a": "Q28940590",
+   "b": "ayd:3450",
+   "decision": "review",
+   "rule": "similar name",
+   "similarity": 1.0,
+   "distance_m": null,
+   "same_district": null,
+   "same_site": false,
+   "shared_strong": [
+    "metro"
+   ],
+   "a_record": {
+    "ref": "Q28940590",
+    "source": "wikidata",
+    "name": "Metro AVM",
+    "district": null
+   },
+   "b_record": {
+    "ref": "ayd:3450",
+    "source": "ayd",
+    "name": "METRO CORNER AVM",
+    "district": "Ümraniye"
+   }
+  },
+  {
+   "a": "way/157048674",
+   "b": "ayd:3465",
+   "decision": "review",
+   "rule": "unnamed object within 60 m",
+   "similarity": 0.0,
+   "distance_m": 24,
+   "same_district": true,
+   "same_site": false,
+   "shared_strong": [],
+   "a_record": {
+    "ref": "way/157048674",
+    "source": "osm",
+    "name": null,
+    "district": "Ataşehir"
+   },
+   "b_record": {
+    "ref": "ayd:3465",
+    "source": "ayd",
+    "name": "PALLADIUM ALISVERIS MERKEZI VE REZIDANS",
+    "district": "Ataşehir"
+   }
+  },
+  {
+   "a": "way/492505398",
+   "b": "ayd:3470",
+   "decision": "review",
+   "rule": "unnamed object within 60 m",
+   "similarity": 0.0,
+   "distance_m": 38,
+   "same_district": true,
+   "same_site": false,
+   "shared_strong": [],
+   "a_record": {
+    "ref": "way/492505398",
+    "source": "osm",
+    "name": null,
+    "district": "Sultanbeyli"
+   },
+   "b_record": {
+    "ref": "ayd:3470",
+    "source": "ayd",
+    "name": "PLATO AVM",
+    "district": "Sultanbeyli"
+   }
+  }
+ ],
+ "merges_applied": [
+  [
+   "same name, same district",
+   143
+  ],
+  [
+   "same official website host",
+   91
+  ],
+  [
+   "same name (no position or district to compare)",
+   56
+  ],
+  [
+   "same name within 1.5 km",
+   47
+  ],
+  [
+   "very similar name, same district",
+   47
+  ],
+  [
+   "same name (OSM object not tagged shop=mall)",
+   25
+  ],
+  [
+   "explicit OSM↔Wikidata link",
+   21
+  ],
+  [
+   "very similar name within 1 km",
+   21
+  ],
+  [
+   "same OSM name within 200 m",
+   10
+  ],
+  [
+   "same generic name, same district",
+   10
+  ],
+  [
+   "duplicate Wikidata items with the same name",
+   8
+  ],
+  [
+   "very similar name at the same place (OSM object not tagged shop=mall)",
+   5
+  ],
+  [
+   "similar name within 250 m",
+   3
+  ],
+  [
+   "reviewed override: similar name",
+   2
+  ],
+  [
+   "reviewed override: no match",
+   1
+  ],
+  [
+   "same generic name within 300 m",
+   1
+  ]
+ ]
+}

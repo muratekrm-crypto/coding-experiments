@@ -1,0 +1,10 @@
+{
+ "version": "1.0.0",
+ "created": "2026-11-17T00:00:00",
+ "generated_by": "avm_pipeline.demo.export_imdf 0.1.0",
+ "language": "tr",
+ "extensions": [
+  "imdf:extension:istanbul-avm:provenance#0.1.0",
+  "imdf:extension:istanbul-avm:venue-ext#0.1.0"
+ ]
+}

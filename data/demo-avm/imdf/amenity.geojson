@@ -1,0 +1,615 @@
+{
+ "type": "FeatureCollection",
+ "name": "amenity",
+ "features": [
+  {
+   "id": "bc005da1-1f92-5e2f-8464-d02e9c06c864",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89926774,
+     40.79992592
+    ]
+   },
+   "properties": {
+    "category": "cashier",
+    "accessibility": null,
+    "name": {
+     "tr": "Otopark Ödeme Noktası",
+     "en": "Parking pay station"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "be72afa1-e972-53c6-ad65-b4799941b1dc"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "d76849a1-640c-55b3-bf28-a6222c89ac74",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90018676,
+     40.80032117
+    ]
+   },
+   "properties": {
+    "category": "cashier",
+    "accessibility": null,
+    "name": {
+     "tr": "Otopark Ödeme Noktası",
+     "en": "Parking pay station"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "be72afa1-e972-53c6-ad65-b4799941b1dc"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "434b8e74-554a-526e-a092-f060418ef150",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90042499,
+     40.79992924
+    ]
+   },
+   "properties": {
+    "category": "parking.ev",
+    "accessibility": null,
+    "name": {
+     "tr": "Elektrikli Araç Şarj",
+     "en": "EV charging"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "18996040-93cb-5c7e-b7fe-c4a7fc1e82bb"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "e2fe77e9-4c31-5e2f-9af5-c832f157217b",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89947497,
+     40.79976502
+    ]
+   },
+   "properties": {
+    "category": "parking",
+    "accessibility": null,
+    "name": {
+     "tr": "P2 – A",
+     "en": "P2 – A"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "06b32240-252d-57c0-bd37-21871ad4d3b5"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "ed119d1f-3cd2-549c-94ec-249f5953de73",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.9001549,
+     40.79992299
+    ]
+   },
+   "properties": {
+    "category": "parking",
+    "accessibility": null,
+    "name": {
+     "tr": "P2 – B",
+     "en": "P2 – B"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "18996040-93cb-5c7e-b7fe-c4a7fc1e82bb"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "1783e15f-b0c6-5d0f-ad01-e5bb025deb6a",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89908333,
+     40.79993769
+    ]
+   },
+   "properties": {
+    "category": "prayerroom.islam.female",
+    "accessibility": null,
+    "name": {
+     "tr": "Mescit (Kadın)",
+     "en": "Prayer room (women)"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "db614506-a6ce-5d29-9328-b55cc63627dc"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5bc36b8f-92d8-599e-a290-7175e79fd5ec",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89917398,
+     40.79995875
+    ]
+   },
+   "properties": {
+    "category": "prayerroom.islam.male",
+    "accessibility": null,
+    "name": {
+     "tr": "Mescit (Erkek)",
+     "en": "Prayer room (men)"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "3c1874cb-f0bf-5424-9fc8-be6045b2f2cb"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "3c712ee1-b446-5c88-b112-386c6821e534",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.899876,
+     40.79987703
+    ]
+   },
+   "properties": {
+    "category": "atm",
+    "accessibility": null,
+    "name": {
+     "tr": "ATM",
+     "en": "ATM"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "9aad886d-6b28-5d34-9eb0-6ff9037ad33c"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "421dc360-8b46-5624-ba18-3913607a3e63",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89991021,
+     40.79960719
+    ]
+   },
+   "properties": {
+    "category": "rail.muni",
+    "accessibility": null,
+    "name": {
+     "tr": "M0 Demo İstasyonu (kurgusal)",
+     "en": "M0 Demo Station (fictional)"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "7c04907c-a335-58ca-93fb-3a63a7668b65"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c7c75b7f-1d6d-5596-bc43-1ac66b90964b",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89978722,
+     40.7999129
+    ]
+   },
+   "properties": {
+    "category": "information",
+    "accessibility": null,
+    "name": {
+     "tr": "Danışma",
+     "en": "Information desk"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "5716976a-a11e-50e6-938e-eb63dd3d47ff",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89980761,
+     40.79991764
+    ]
+   },
+   "properties": {
+    "category": "lostandfound",
+    "accessibility": null,
+    "name": {
+     "tr": "Kayıp Eşya",
+     "en": "Lost and found"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "486271be-8c81-5f19-b300-81ea1b8d6746",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89976682,
+     40.79990816
+    ]
+   },
+   "properties": {
+    "category": "strollerrental",
+    "accessibility": null,
+    "name": {
+     "tr": "Bebek Arabası Kiralama",
+     "en": "Stroller rental"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "7895b567-d973-53ff-8345-99a73dadfb1e",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89963983,
+     40.80021765
+    ]
+   },
+   "properties": {
+    "category": "atm",
+    "accessibility": null,
+    "name": {
+     "tr": "ATM",
+     "en": "ATM"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0ed32c77-30f1-511c-9d2d-62711b834fb2",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89968515,
+     40.80022818
+    ]
+   },
+   "properties": {
+    "category": "atm",
+    "accessibility": null,
+    "name": {
+     "tr": "ATM",
+     "en": "ATM"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "a091ac46-8864-5c5d-a70c-f77302d39860",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89934036,
+     40.79994562
+    ]
+   },
+   "properties": {
+    "category": "defibrillator",
+    "accessibility": null,
+    "name": {
+     "tr": "Defibrilatör (AED)",
+     "en": "Defibrillator (AED)"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "a69608a6-f5c4-55fd-8f45-49026485cd20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "c96998bd-04de-5c50-9d02-92ca13ee1665",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89980367,
+     40.7995024
+    ]
+   },
+   "properties": {
+    "category": "taxi",
+    "accessibility": null,
+    "name": {
+     "tr": "Taksi Durağı",
+     "en": "Taxi stand"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "edfe277e-4021-5f0c-9ff9-6eb3671d5203"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "ab1abcb2-20fb-5859-bb9a-d20b35756e96",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90010524,
+     40.79955363
+    ]
+   },
+   "properties": {
+    "category": "bus.muni",
+    "accessibility": null,
+    "name": {
+     "tr": "Otobüs Durağı (kurgusal)",
+     "en": "Bus stop (fictional)"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "edfe277e-4021-5f0c-9ff9-6eb3671d5203"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "41cb89c2-f187-5263-8e10-ada5e0062cda",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90080237,
+     40.80048303
+    ]
+   },
+   "properties": {
+    "category": "childplayarea",
+    "accessibility": null,
+    "name": {
+     "tr": "Çocuk Oyun Alanı",
+     "en": "Kids' play area"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "213c98ea-304d-5841-817c-e8b53149abaa"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "0c08a1e8-b3ef-530f-a3ae-8e2b27623ccd",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90028672,
+     40.79996492
+    ]
+   },
+   "properties": {
+    "category": "babychanging",
+    "accessibility": null,
+    "name": {
+     "tr": "Bebek Bakım Odası",
+     "en": "Baby care room"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "9b71cb1b-5241-5aa8-aa1d-53a918d5ef20"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "60c1d759-2957-5e33-8565-30f519baa1de",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90028672,
+     40.79996492
+    ]
+   },
+   "properties": {
+    "category": "firstaid",
+    "accessibility": null,
+    "name": {
+     "tr": "İlk Yardım",
+     "en": "First aid"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "824bf601-3310-54a2-8a36-80693ac7e663"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  },
+  {
+   "id": "6b5995c7-def2-550b-907c-164c0b3da7b5",
+   "type": "Feature",
+   "feature_type": "amenity",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.90073947,
+     40.80039216
+    ]
+   },
+   "properties": {
+    "category": "eatingdrinking",
+    "accessibility": null,
+    "name": {
+     "tr": "Yemek Katı",
+     "en": "Food court"
+    },
+    "alt_name": null,
+    "hours": null,
+    "phone": null,
+    "website": null,
+    "unit_ids": [
+     "d6e5a527-ffbb-5933-81c2-544a3b06597e"
+    ],
+    "address_id": null,
+    "correlation_id": null
+   }
+  }
+ ]
+}

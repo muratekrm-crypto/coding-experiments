@@ -18,7 +18,27 @@ matter of opening them.
 
 from __future__ import annotations
 
+import re
 from typing import Any
+from urllib.parse import unquote, urlsplit
+
+from ..textnorm import fold
+
+# Hosts of indoor-map platforms, as seen in <iframe> addresses. An embedded
+# frame from any other host (a styled street map, a video) proves nothing.
+INDOOR_MAP_HOSTS = {
+    "mallframe": "Mallframe (interactive mall map platform)",
+    "poilabs": "Poilabs web navigation",
+    "mappedin": "Mappedin",
+    "inmapper": "inMapper",
+    "mapsindoors": "MapsIndoors (MapsPeople)",
+    "mapspeople": "MapsIndoors (MapsPeople)",
+    "pointr": "Pointr",
+    "visioglobe": "Visioglobe",
+    "3dwayfinder": "3D Wayfinder",
+    "mapwize": "Mapwize",
+    "navigine": "Navigine",
+}
 
 INTERACTIVE_VENDORS = (
     "Mallframe",
@@ -30,7 +50,6 @@ INTERACTIVE_VENDORS = (
     "Jibestream",
     "Mapwize",
     "3D Wayfinder",
-    "wayfinding product",
     "Mapplic",
     "Image Map Pro",
     "ImageMapster",
@@ -72,6 +91,28 @@ OUTCOME_TEXT = {
     "redirects_to_unrelated_host": "the listed domain redirects to an unrelated site",
     "not_html": "the listed address does not return a web page",
 }
+
+
+NOT_A_PLAN_FILE = re.compile(r"logo|icon|ikon|banner|sprite|thumb|slider|baslik|header|footer|\bbg\b|_bg|-bg|iletisim|contact|social|flag|avatar|placeholder")
+PLAN_FILE = re.compile(
+    r"kat\W*plan|katplan|floor\W*plan|floorplan|kroki|yerlesim|vaziyet|"
+    r"(^|[^a-z])(zemin|bodrum|\d)\W{0,3}kat([^a-z]|$)|(^|[^a-z])kat\W{0,3}(-?\d|zemin|bodrum)|"
+    r"(^|[^a-z])floor\W{0,2}-?\d|(^|[^a-z])-?\d\W{0,2}floor"
+)
+
+
+def looks_like_plan_file(url: str) -> bool:
+    """Is this file *named* like a floor plan? (Its content is never downloaded.)
+
+    Judged on the last two path segments only, so that "/uploads/kat_plan/-3.jpg"
+    and "Zemin-Kat-Plan.jpg" count, while a store logo that merely sits on a
+    page mentioning "1. Kat" does not.
+    """
+    path = unquote(urlsplit(url).path)
+    tail = fold("/".join(path.split("/")[-2:])).replace(" ", "-")
+    if NOT_A_PLAN_FILE.search(tail):
+        return False
+    return bool(PLAN_FILE.search(tail))
 
 
 def _iframe_host(url: str) -> str:
@@ -153,8 +194,9 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool) -> dict[str, Any]
             host = _iframe_host(frame)
             if any(skip in host for skip in NOT_A_MAP_HOST):
                 continue
-            if "mallframe" in host or "poilabs" in host or "mappedin" in host or "map" in host.split(".")[0]:
-                platform = platform or f"embedded map from {host}"
+            known = next((label for key, label in INDOOR_MAP_HOSTS.items() if key in host), None)
+            if known:
+                platform = platform or known
                 evidence.append({"url": page["url"], "what": f"embeds {frame}"})
     vector = None
     for page in pages:
@@ -166,7 +208,7 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool) -> dict[str, Any]
             vector = vector or f"HTML image map with {page['image_map_areas']} clickable areas"
             evidence.append({"url": page["url"], "what": f"image map, {page['image_map_areas']} areas"})
     for plan in probe.get("plan_files", []):
-        if plan.get("shapes", 0) >= 30:
+        if plan.get("shapes", 0) >= 30 and looks_like_plan_file(plan["url"]):
             vector = vector or f"SVG file with {plan['shapes']} shapes"
             evidence.append({"url": plan["url"], "what": f"SVG file, {plan['shapes']} shapes, {plan.get('with_ids', 0)} with ids (not retained)"})
 
@@ -175,10 +217,10 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool) -> dict[str, Any]
     pdfs: list[str] = []
     for page in pages:
         for url in page.get("raster_plans", []):
-            if url not in raster:
+            if url not in raster and looks_like_plan_file(url):
                 raster.append(url)
         for url in page.get("pdf_plans", []):
-            if url not in pdfs:
+            if url not in pdfs and looks_like_plan_file(url):
                 pdfs.append(url)
 
     # --- directory -----------------------------------------------------

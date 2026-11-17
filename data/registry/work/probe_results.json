@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-17T14:53:48Z",
+ "updated_at": "2026-11-17T15:18:21Z",
  "results": [
   {
    "mall_id": "212-outlet-bagcilar",
@@ -3571,6 +3571,56 @@
    }
   },
   {
+   "mall_id": "camsan-park-sancaktepe",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "https://camsanpark.com/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows https://camsanpark.com/",
+     "reason": "TLS certificate problem"
+    },
+    {
+     "url": "http://camsanpark.com/",
+     "source": "web search 2026-11-17 (high confidence) (other scheme)",
+     "status": 200,
+     "final_url": "http://camsanpark.com/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "http://camsanpark.com/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "9278d16ed2fdcd5dc651615b0b8adc6b55fb667a9d106a9891b861d4561d9a24",
+     "bytes": 163,
+     "text_chars": 0,
+     "title": null,
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [],
+   "website": "http://camsanpark.com/",
+   "website_source": "web search 2026-11-17 (high confidence) (other scheme)",
+   "links_found": {}
+  },
+  {
    "mall_id": "canpark-umraniye",
    "probed_at": "2026-11-17T14:45:18Z",
    "attempts": [
@@ -4295,6 +4345,29 @@
    }
   },
   {
+   "mall_id": "citys-istanbul-atasehir",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "https://www.citys-istanbul.com/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows https://www.citys-istanbul.com/",
+     "reason": "connection reset by the host"
+    },
+    {
+     "url": "http://www.citys-istanbul.com/",
+     "source": "web search 2026-11-17 (high confidence) (other scheme)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows http://www.citys-istanbul.com/",
+     "reason": "response timed out"
+    }
+   ],
+   "pages": [],
+   "plan_files": [],
+   "website": null
+  },
+  {
    "mall_id": "citys-nisantasi-sisli",
    "probed_at": "2026-11-17T14:45:28Z",
    "attempts": [
@@ -4674,6 +4747,279 @@
    "website": null
   },
   {
+   "mall_id": "eskidji-bit-pazari-haramidere-esenyurt",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
+     "source": "web search 2026-11-17 (high confidence)",
+     "status": 200,
+     "final_url": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
+     "kind": "home",
+     "status": 200,
+     "sha256": "48ccdf74ad9f5fb8ff7dce965fa5061e107d45652c3fa9276f34ae16814b4eef",
+     "bytes": 31465,
+     "text_chars": 1911,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/kat-planlari.html",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "dfb12d2c7777c5672e17c232f2a4d0ac7ffc19b0a5f965facfdc0421121f6ce5",
+     "bytes": 60200,
+     "text_chars": 3132,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "bodrum kat",
+      "zemin kat",
+      "1 kat",
+      "2 kat",
+      "3 kat"
+     ],
+     "floor_label_mentions": 10,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/magazalar.html",
+     "kind": "directory",
+     "status": 200,
+     "sha256": "f6d5fdcaedbdfaf46b6676fa7469ccc4417c5b35e28146ff02c688bf0551db94",
+     "bytes": 110413,
+     "text_chars": 5908,
+     "title": "Mağazalar / Ürün Grupları - Eskidji Bazaar Haramidere",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/hizmetler.html",
+     "kind": "services",
+     "status": 200,
+     "sha256": "a87adf33b6628248a3faed3f4ca470826544018b300c409f4e742a5f3535b4fa",
+     "bytes": 30975,
+     "text_chars": 2341,
+     "title": "Hizmetler - Eskidji Bazaar Haramidere",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "otopark 2"
+     ],
+     "floor_label_mentions": 1,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/iletisim.html",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "d80cf1b5a9d22e3c49cd68867f26b745de0aabb7b57f7bb72d6af3a32bff9737",
+     "bytes": 38641,
+     "text_chars": 2831,
+     "title": "İletişim Bilgileri - Eskidji Bazaar Kurumsal",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/k/6/bodrum.html",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "1084bc59f194e70e18ed1ae6b03c530e20af718768ed52bec89ee46b4bcaf4bf",
+     "bytes": 60687,
+     "text_chars": 3132,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "bodrum kat",
+      "zemin kat",
+      "1 kat",
+      "2 kat",
+      "3 kat"
+     ],
+     "floor_label_mentions": 10,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/k/7/zemin.html",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "e647956d081e5a579d765ab67443e6feb819a71f3be529fec5032323d4b93429",
+     "bytes": 73836,
+     "text_chars": 3892,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "bodrum kat",
+      "zemin kat",
+      "1 kat",
+      "2 kat",
+      "3 kat",
+      "b3"
+     ],
+     "floor_label_mentions": 11,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/k/8/1-Kat.html",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "7db9e8e06de026426061fa2279855f9eaa3bad841e88e7821b9949f499e65d4e",
+     "bytes": 62129,
+     "text_chars": 3235,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "bodrum kat",
+      "zemin kat",
+      "1 kat",
+      "2 kat",
+      "3 kat"
+     ],
+     "floor_label_mentions": 10,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/k/9/2-Kat.html",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "4bbf1703a7c5054222a50e411effef28cf1c6b681ee97510fbc7fc041e9d2613",
+     "bytes": 69328,
+     "text_chars": 3714,
+     "title": "",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "bodrum kat",
+      "zemin kat",
+      "1 kat",
+      "2 kat",
+      "3 kat"
+     ],
+     "floor_label_mentions": 10,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [],
+   "website": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
+   "website_source": "web search 2026-11-17 (high confidence)",
+   "links_found": {
+    "floorplan": 1,
+    "services": 2,
+    "contact": 2,
+    "directory": 1
+   }
+  },
+  {
    "mall_id": "espri-outlet",
    "probed_at": "2026-11-17T14:51:48Z",
    "attempts": [
@@ -4830,6 +5176,145 @@
     "directory": 1,
     "contact": 1,
     "services": 1
+   }
+  },
+  {
+   "mall_id": "first-avenue-buyukcekmece",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "https://www.firstavenue.com.tr/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "status": 200,
+     "final_url": "https://www.firstavenue.com.tr/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://www.firstavenue.com.tr/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "2a30193337c95dfde0a3bd96bfe017a1c42fa77ed9517e3ef910e9ef40b20a96",
+     "bytes": 69902,
+     "text_chars": 3465,
+     "title": "First Avenue AVM Beykent | Mağaza, Restoran, Etkinlik",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "1 kat",
+      "zemin kat"
+     ],
+     "floor_label_mentions": 8,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.firstavenue.com.tr/magazalar",
+     "kind": "directory",
+     "status": 200,
+     "sha256": "fea9480402537500342a5f5318feb348e69e401731c777ef735f42bc72af2dab",
+     "bytes": 141855,
+     "text_chars": 5572,
+     "title": "Mağazalar | First Avenue",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "1 kat",
+      "zemin kat",
+      "2 kat",
+      "3 kat"
+     ],
+     "floor_label_mentions": 104,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.firstavenue.com.tr/hizmetler",
+     "kind": "services",
+     "status": 200,
+     "sha256": "ea40ceed28dba3c45f08ceddaa58aa2ce53632003ca5d4fb4a69f8f90a0a039e",
+     "bytes": 51260,
+     "text_chars": 2483,
+     "title": "Hizmetler | First Avenue",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [
+      "1 kat"
+     ],
+     "floor_label_mentions": 3,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.firstavenue.com.tr/hakkimizda",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "b4254eeff57a1537ed5c9679afa9d57f0f5bed481f793d3016c6bb5808d74070",
+     "bytes": 50909,
+     "text_chars": 2674,
+     "title": "Hakkımızda | First Avenue",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://www.youtube.com/embed/HI7zU5qiYJo?si=yG0D4LUMUOH-UfpK"
+     ]
+    }
+   ],
+   "plan_files": [],
+   "website": "https://www.firstavenue.com.tr/",
+   "website_source": "web search 2026-11-17 (high confidence)",
+   "links_found": {
+    "contact": 4,
+    "services": 1,
+    "directory": 1
    }
   },
   {
@@ -5278,6 +5763,209 @@
    "pages": [],
    "plan_files": [],
    "website": null
+  },
+  {
+   "mall_id": "galataport-beyoglu",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "https://galataport.com/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "status": 200,
+     "final_url": "https://galataport.com/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://galataport.com/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "da568bd254fc974dfaa9376abd96ece1a096b9c032f6121a5d27ceb9884b429f",
+     "bytes": 224370,
+     "text_chars": 8211,
+     "title": "Galataport İstanbul | Denizle iç içe gastronomi, alışveriş, kültür ve sanat mahallesi",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [
+      "p1"
+     ],
+     "floor_label_mentions": 1,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://snazzymaps.com/embed/306782"
+     ]
+    },
+    {
+     "url": "https://galataport.com/tr/magazalar",
+     "kind": "directory",
+     "status": 200,
+     "sha256": "c01a5e76c191972ca33c3e1c545a4cebf8dfbcdad4f192b583f89cc455a4fcbe",
+     "bytes": 104237,
+     "text_chars": 4464,
+     "title": "Galataport İstanbul alışveriş deneyimine alışılmışın dışında bakış açısı getiriyor",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://galataport.com/tr/restoranlar",
+     "kind": "directory",
+     "status": 200,
+     "sha256": "887a98d6097d65578d2d94031c05ecea7d9ad67232931b8fb11b5bd12431e5cf",
+     "bytes": 103930,
+     "text_chars": 4450,
+     "title": "Galataport İstanbul Türk ve dünya mutfağının en iyi restoranları",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://galataport.com/tr/restoranlar",
+     "kind": "food",
+     "status": 200,
+     "sha256": "10a8192e64f9a70cfa78067eaf1b01f581bf0eff994208c4606fb88c4b1783fc",
+     "bytes": 103930,
+     "text_chars": 4450,
+     "title": "Galataport İstanbul Türk ve dünya mutfağının en iyi restoranları",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://galataport.com/tr/magazalar",
+     "kind": "store_detail",
+     "status": 200,
+     "sha256": "5e8240ff522cd5a35fa014d890a7153d4c132c82433d55ef77b85d95c8a06e72",
+     "bytes": 104237,
+     "text_chars": 4464,
+     "title": "Galataport İstanbul alışveriş deneyimine alışılmışın dışında bakış açısı getiriyor",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://galataport.com/tr/hizmetler",
+     "kind": "services",
+     "status": 200,
+     "sha256": "d4c3104834e2778a0aea0db7d403fc2762400183f821666ddd8714a9ba6fbf99",
+     "bytes": 264452,
+     "text_chars": 20368,
+     "title": "Galataport İstanbul Hizmetler, Concierge, Servisler",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [
+      "p1",
+      "1 kat",
+      "p2"
+     ],
+     "floor_label_mentions": 22,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://galataport.com/tr/liman/liman-hakkinda",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "92223755eb7b83501676de57e33e6f6e51cb441c8507b6f9c425007c6b08eb01",
+     "bytes": 98726,
+     "text_chars": 8458,
+     "title": "Galataport İstanbul kruvaziyer limanı, İstanbul'un ana limanı, şehrin tarihi limanı",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [
+      "zemin"
+     ],
+     "floor_label_mentions": 1,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [],
+   "website": "https://galataport.com/",
+   "website_source": "web search 2026-11-17 (high confidence)",
+   "links_found": {
+    "directory": 2,
+    "food": 3,
+    "services": 17,
+    "contact": 8,
+    "store_detail": 1
+   }
   },
   {
    "mall_id": "grand-pera-beyoglu",
@@ -6132,6 +6820,100 @@
    "fetch_errors": [
     "http://idealistpark.com/firmalar.php?id=1 (HTTP 500)"
    ]
+  },
+  {
+   "mall_id": "ihlamur-kucukcekmece",
+   "probed_at": "2026-11-17T15:17:38Z",
+   "attempts": [
+    {
+     "url": "http://ihlamuravm.com/",
+     "source": "web search 2026-11-17 (low confidence)",
+     "status": 200,
+     "final_url": "https://ihlamuravm.com/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://ihlamuravm.com/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "10aa2a3a235798017f5f1be952caf4a0f3b81244c90a6f28725b978baf2e088e",
+     "bytes": 42162,
+     "text_chars": 916,
+     "title": "www.ihlamuravm.com – Ihlamur Alışveriş Merkezi – www.ihlamuravm.com",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://ihlamuravm.com/magazalar/",
+     "kind": "directory",
+     "status": 200,
+     "sha256": "0a10554e47a1797bfe4ee804ddcfaf49f67c02e532b26c31b4e0c8aee0ffa2e1",
+     "bytes": 94746,
+     "text_chars": 2865,
+     "title": "Mağazalar – www.ihlamuravm.com – Ihlamur Alışveriş Merkezi",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 5,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://ihlamuravm.com/hakkimizda/",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "d0bc3a54fdb631a19b63a15fbac4d79c834c884954d30c653806f85cd0052d76",
+     "bytes": 39432,
+     "text_chars": 1509,
+     "title": "Hakkımızda – www.ihlamuravm.com – Ihlamur Alışveriş Merkezi",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [],
+   "website": "https://ihlamuravm.com/",
+   "website_source": "web search 2026-11-17 (low confidence)",
+   "links_found": {
+    "contact": 2,
+    "directory": 1
+   }
   },
   {
    "mall_id": "imc-carsisi-fatih",
@@ -10357,6 +11139,189 @@
    "website": null
   },
   {
+   "mall_id": "oasis-cadde-bagcilar",
+   "probed_at": "2026-11-17T15:17:43Z",
+   "attempts": [
+    {
+     "url": "https://www.oasiscadde.com/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "status": 200,
+     "final_url": "https://www.oasiscadde.com/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://www.oasiscadde.com/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "edd40b149b0ad2f22ea3fe79ed8967bec0151d02e6d7818d8787b547a5c780ce",
+     "bytes": 214740,
+     "text_chars": 987,
+     "title": "Oasis Cadde",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d6018.569654288109!2d28.809810000000002!3d41.0409!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14caa5ab2b2f500b%3A0x29aa6540938733f4!2sOasis%20Cadde!5e0!3m2!1str!2str!4v1744991277621!5m2!1str!2str"
+     ]
+    },
+    {
+     "url": "https://www.oasiscadde.com/yerlesim-plani/",
+     "kind": "floorplan",
+     "status": 200,
+     "sha256": "1fd48a1de5725c7f662fa09e17498a7480faa4cd72e0261e8f8fc2d3184522dc",
+     "bytes": 179846,
+     "text_chars": 1537,
+     "title": "Yerleşim Planı – Oasis Cadde",
+     "inline_svg": [],
+     "svg_files": [
+      "https://www.oasiscadde.com/wp-content/uploads/2025/04/logo.svg#25",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-danisma-noktasi.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-puset-temini.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-tekerlekli-sandalye.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-vale.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-oto-yikama.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-atm.svg",
+      "https://www.oasiscadde.com/wp-content/uploads/2026/07/artboard-1.svg"
+     ],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.oasiscadde.com/lezzet/",
+     "kind": "food",
+     "status": 200,
+     "sha256": "82b28780dc2e349b0bec776e43856477b599cf3f8341d4388cdc0577a56a54cc",
+     "bytes": 181510,
+     "text_chars": 1413,
+     "title": "Lezzet – Oasis Cadde",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.oasiscadde.com/hizmet/",
+     "kind": "services",
+     "status": 200,
+     "sha256": "97e926f353c14583275d2611f0412956eb3644626e883acae6247be74f679590",
+     "bytes": 172199,
+     "text_chars": 1083,
+     "title": "Hizmet – Oasis Cadde",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    },
+    {
+     "url": "https://www.oasiscadde.com/hakkimizda/",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "804db1b4bea0e76394bb9bd6b2fa8c645f5a04c2c520299492cbe2da34ce73bc",
+     "bytes": 162001,
+     "text_chars": 1651,
+     "title": "Hakkımızda – Oasis Cadde",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [
+    {
+     "url": "https://www.oasiscadde.com/wp-content/uploads/2025/04/logo.svg#25",
+     "status": 200,
+     "bytes": 6375,
+     "sha256": "12ba78a7ff003f9e314327edcef70dc82e257b7f26ff6b03943e5387f789e5b8",
+     "shapes": 13,
+     "with_ids": 0,
+     "texts": 0
+    },
+    {
+     "url": "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-danisma-noktasi.svg",
+     "status": 200,
+     "bytes": 775,
+     "sha256": "6c42e5135b50505e23a4c019a39d91a1b981a3cb3302e0d54a9c3d28d0d24051",
+     "shapes": 1,
+     "with_ids": 0,
+     "texts": 0
+    },
+    {
+     "url": "https://www.oasiscadde.com/wp-content/uploads/2025/07/ikon-puset-temini.svg",
+     "status": 200,
+     "bytes": 1374,
+     "sha256": "231514f3e8cf7195c4393316c0644d6d3761c3f86d7ca9e6a89037b33158c9a1",
+     "shapes": 2,
+     "with_ids": 0,
+     "texts": 0
+    }
+   ],
+   "website": "https://www.oasiscadde.com/",
+   "website_source": "web search 2026-11-17 (high confidence)",
+   "links_found": {
+    "floorplan": 1,
+    "contact": 2,
+    "services": 1,
+    "food": 1
+   }
+  },
+  {
    "mall_id": "olimpa-basaksehir",
    "probed_at": "2026-11-17T14:46:34Z",
    "attempts": [
@@ -12720,6 +13685,29 @@
    }
   },
   {
+   "mall_id": "tema-world-kucukcekmece",
+   "probed_at": "2026-11-17T15:17:49Z",
+   "attempts": [
+    {
+     "url": "https://www.temaworld.com.tr/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows https://www.temaworld.com.tr/",
+     "reason": "connection reset by the host"
+    },
+    {
+     "url": "http://www.temaworld.com.tr/",
+     "source": "web search 2026-11-17 (high confidence) (other scheme)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows http://www.temaworld.com.tr/",
+     "reason": "robots.txt answered HTTP 503"
+    }
+   ],
+   "pages": [],
+   "plan_files": [],
+   "website": null
+  },
+  {
    "mall_id": "tepe-nautilus-kadikoy",
    "probed_at": "2026-11-17T14:53:24Z",
    "attempts": [
@@ -12764,6 +13752,142 @@
    "pages": [],
    "plan_files": [],
    "website": null
+  },
+  {
+   "mall_id": "terminal-kadikoy-kadikoy",
+   "probed_at": "2026-11-17T15:17:51Z",
+   "attempts": [
+    {
+     "url": "https://terminalkadikoy.com.tr/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "status": 200,
+     "final_url": "https://terminalkadikoy.com.tr/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://terminalkadikoy.com.tr/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "e2b08f61dde8a392c670ec5292292d485f89b4e780b41ec05a1df2a7b96fdd99",
+     "bytes": 189805,
+     "text_chars": 2379,
+     "title": "QNB Terminal Kadıköy",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://maps.google.com/maps?q=terminal%20kad%C4%B1k%C3%B6y&t=m&z=19&output=embed&iwloc=near"
+     ]
+    },
+    {
+     "url": "https://terminalkadikoy.com.tr/harita/",
+     "kind": "map",
+     "status": 200,
+     "sha256": "caaf6dc849af232d740c4c7b717b009e8baa113b5ff1516bab9dff166dcd1bfe",
+     "bytes": 144140,
+     "text_chars": 876,
+     "title": "Harita - QNB Terminal Kadıköy",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://inmapper.com/terminalkadikoy/web/?src=web",
+      "https://maps.google.com/maps?q=terminal%20kad%C4%B1k%C3%B6y&t=m&z=19&output=embed&iwloc=near"
+     ]
+    },
+    {
+     "url": "https://terminalkadikoy.com.tr/hizmetler/",
+     "kind": "services",
+     "status": 200,
+     "sha256": "841413c7e6e19008190202d4e1d21eea80ec7f63421efa339c2214d886fb44e9",
+     "bytes": 158223,
+     "text_chars": 1342,
+     "title": "Hizmetler - QNB Terminal Kadıköy",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://maps.google.com/maps?q=terminal%20kad%C4%B1k%C3%B6y&t=m&z=19&output=embed&iwloc=near"
+     ]
+    },
+    {
+     "url": "https://terminalkadikoy.com.tr/hakkimizda/",
+     "kind": "contact",
+     "status": 200,
+     "sha256": "b325a0e0a24faae1eebacd6fcc2e413ccddb205e8f013ce4a5bf36cf10312bb7",
+     "bytes": 172968,
+     "text_chars": 2666,
+     "title": "Hakkımızda - QNB Terminal Kadıköy",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 1,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": [
+      "https://maps.google.com/maps?q=terminal%20kad%C4%B1k%C3%B6y&t=m&z=19&output=embed&iwloc=near"
+     ]
+    }
+   ],
+   "plan_files": [],
+   "website": "https://terminalkadikoy.com.tr/",
+   "website_source": "web search 2026-11-17 (high confidence)",
+   "links_found": {
+    "map": 1,
+    "contact": 2,
+    "services": 2
+   }
   },
   {
    "mall_id": "tersane-istanbul-beyoglu",
@@ -14579,6 +15703,74 @@
      "status": 404,
      "final_url": "https://www.yaylada.com/sureyyapasa/index.html",
      "outcome": "http_404"
+    }
+   ],
+   "pages": [],
+   "plan_files": [],
+   "website": null
+  },
+  {
+   "mall_id": "zeruj-mall-anatolia-pendik",
+   "probed_at": "2026-11-17T15:17:53Z",
+   "attempts": [
+    {
+     "url": "https://zeruj.com/",
+     "source": "web search 2026-11-17 (low confidence)",
+     "status": 200,
+     "final_url": "https://zeruj.com/",
+     "outcome": "ok"
+    }
+   ],
+   "pages": [
+    {
+     "url": "https://zeruj.com/",
+     "kind": "home",
+     "status": 200,
+     "sha256": "51f8386f2c04494944afcc3417db6fc2b0705d624da88b7e7d25ca6f0b621344",
+     "bytes": 139073,
+     "text_chars": 1692,
+     "title": "Zeruj Festival | zeruj.com",
+     "inline_svg": [],
+     "svg_files": [],
+     "image_map_areas": 0,
+     "raster_plans": [],
+     "pdf_plans": [],
+     "vendors": [],
+     "map_libraries": [],
+     "store_links": 0,
+     "floor_labels": [],
+     "floor_label_mentions": 0,
+     "unit_number_mentions": 0,
+     "embedded_data": [
+      "JSON-LD"
+     ],
+     "js_shell": false,
+     "canvas": 0,
+     "iframes": []
+    }
+   ],
+   "plan_files": [],
+   "website": "https://zeruj.com/",
+   "website_source": "web search 2026-11-17 (low confidence)",
+   "links_found": {}
+  },
+  {
+   "mall_id": "zeruj-port-zeytinburnu",
+   "probed_at": "2026-11-17T15:17:59Z",
+   "attempts": [
+    {
+     "url": "https://www.zerujport.com/",
+     "source": "web search 2026-11-17 (high confidence)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows https://www.zerujport.com/",
+     "reason": "connection reset by the host"
+    },
+    {
+     "url": "http://www.zerujport.com/",
+     "source": "web search 2026-11-17 (high confidence) (other scheme)",
+     "outcome": "unreachable",
+     "detail": "robots.txt (unreachable) disallows http://www.zerujport.com/",
+     "reason": "connection reset by the host"
     }
    ],
    "pages": [],
