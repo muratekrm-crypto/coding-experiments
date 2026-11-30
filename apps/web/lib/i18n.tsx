@@ -236,6 +236,16 @@ const STRINGS = {
   reportNoNote: { tr: 'Açıklama yok', en: 'No description' },
   copyLink: { tr: 'Bağlantıyı kopyala', en: 'Copy link' },
   linkCopied: { tr: 'Bağlantı kopyalandı.', en: 'Link copied.' },
+  // Cross-cutting additions: search results without a position, a route to where one already is, emergency exits.
+  notOnMapYet: { tr: 'Haritada henüz yeri yok', en: 'Not on the map yet' },
+  notOnMapYetHint: { tr: 'AVM rehberinde yer alıyor; bulunduğu katın planı henüz hazırlanmadı. Haritada gösterilemez, yol tarifi verilemez.', en: 'Listed in the mall directory; the plan of its floor is not ready yet. It cannot be shown on the map or routed to.' },
+  showFloor: { tr: 'Katı göster', en: 'Show the floor' },
+  emergencyOnly: { tr: 'Yalnızca acil durumda', en: 'For emergencies only' },
+  emergencyExitNote: { tr: 'Acil çıkış: yalnızca acil durumda kullanılır. Yol tarifi buraya verilmez, hiçbir rota buradan geçmez.', en: 'Emergency exit: for emergencies only. No directions are given to it and no route passes through it.' },
+  publishedIn: { tr: 'AVM\'nin yayımladığı yer', en: 'Published by the mall in' },
+  legendEmergencyExit: { tr: 'Acil çıkış: yalnızca AVM yayımlıyorsa gösterilir; rotalarda hiç kullanılmaz', en: 'Emergency exit: shown only where the mall publishes it; never used in routes' },
+  linkNotRoutableFrom: { tr: 'Bağlantıdaki başlangıç noktasından yol tarifi verilemez; başlangıç ayarlanmadı.', en: 'No directions can start at the place in the link; no start was set.' },
+  linkNotRoutableTo: { tr: 'Bağlantıdaki yere yol tarifi verilemez; rota açılmadı.', en: 'No directions can be given to the place in the link; no route was opened.' },
 } as const;
 
 export type StringKey = keyof typeof STRINGS;

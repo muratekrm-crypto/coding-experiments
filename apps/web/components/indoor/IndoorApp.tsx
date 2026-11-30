@@ -5,6 +5,7 @@ import {
   PlaceSearch,
   RoutingGraph,
   buildInstructions,
+  isAlreadyThere,
   minutes,
   routeLinesByLevel,
   trCollator,
@@ -17,7 +18,7 @@ import {
 } from '@avm/core';
 import { useI18n, type StringKey } from '@/lib/i18n';
 import { Badge, Icon } from '@/lib/icons';
-import { FACILITY_LABEL, GROUP_LABEL, categoryLabel, familyOf, formatHours, iconOf } from '@/lib/labels';
+import { CATEGORY_LABEL, FACILITY_LABEL, GROUP_LABEL, categoryLabel, familyOf, formatHours, iconOf } from '@/lib/labels';
 import { asset, useStored } from '@/lib/store';
 // The map engine is imported directly, not lazily: it then sits among this
 // page's own scripts and downloads with them, instead of starting only after
@@ -142,13 +143,22 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
         const to = params.get('to');
         if (from !== null) {
           const place = data.places.find((p) => p.id === from);
-          if (place) {
+          if (place && place.nodes.length === 0) {
+            // An emergency exit, or anything else without a door in the network: never a start.
+            problems.push('linkNotRoutableFrom');
+          } else if (place) {
             setStart({ kind: 'place', id: from });
             if (place.level !== null && !levelKnown) setLevel(place.level);
           } else problems.push('linkBadFrom');
         }
         if (to !== null) {
-          if (data.places.some((p) => p.id === to)) {
+          const target = data.places.find((p) => p.id === to);
+          if (target && target.nodes.length === 0) {
+            // Shown, so the visitor sees what the link meant — but no route is opened.
+            problems.push('linkNotRoutableTo');
+            setSelectedId(to);
+            if (target.level !== null && !levelKnown) setLevel(target.level);
+          } else if (target) {
             setDestinationId(to);
             setSelectedId(to);
           } else problems.push('linkBadTo');
@@ -161,7 +171,22 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
     };
   }, [packUrl]);
 
-  const search = useMemo(() => (pack ? new PlaceSearch(pack.places, pack.levels) : null), [pack]);
+  // The index is given the very label tables the screen uses, so that any
+  // category or facility name a visitor reads can be typed back, in either
+  // language — and the directory entries of a floor without a plan, so that
+  // a store the mall lists is found even though it has no place on the map.
+  const search = useMemo(
+    () =>
+      pack
+        ? new PlaceSearch(pack.places, pack.levels, {
+            categoryLabels: CATEGORY_LABEL,
+            facilityLabels: FACILITY_LABEL,
+            groupLabels: GROUP_LABEL,
+            unplaced: pack.directory_unmatched,
+          })
+        : null,
+    [pack],
+  );
   const graph = useMemo(() => (pack ? new RoutingGraph(pack.network) : null), [pack]);
   const placeById = useMemo(() => new Map((pack?.places ?? []).map((p) => [p.id, p])), [pack]);
   const landmarks = useMemo(() => (pack ? landmarksForNamesakes(pack) : new Map<string, Place>()), [pack]);
@@ -189,6 +214,13 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
     if (!search) return [];
     if (query.trim()) return search.search(query, { level, limit: 40 });
     if (chip) return search.byConcept(chip, { level });
+    return [];
+  }, [search, query, chip, level]);
+  /** Matches the mall lists but that have no position yet (their floor has no plan). */
+  const unplaced = useMemo(() => {
+    if (!search) return [];
+    if (query.trim()) return search.searchUnplaced(query, { level, limit: 20 });
+    if (chip) return search.unplacedByConcept(chip, { level });
     return [];
   }, [search, query, chip, level]);
 
@@ -389,6 +421,7 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
               {place.unit_number ? ` · ${place.unit_number}` : ''}
               {near ? ` · ${near}` : ''}
               {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
+              {place.facility === 'emergency_exit' ? ` · ${t('emergencyOnly')}` : ''}
             </span>
           </span>
         </button>
@@ -445,18 +478,52 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
           {sheet === 'results' && (
             <>
               <h2 className="sheet-title" tabIndex={-1} ref={sheetHeading}>
-                <span>{results.length} {t('results')}</span>
+                <span>{results.length + unplaced.length} {t('results')}</span>
                 {sample && <span className="sample-tag">{t('sampleBadge')}</span>}
                 <button type="button" className="icon-button" aria-label={t('close')} onClick={() => { setQuery(''); setChip(null); }}>
                   <Icon name="close" size={16} />
                 </button>
               </h2>
-              {results.length === 0 && <p className="muted">{t('noResults')}</p>}
+              {results.length + unplaced.length === 0 && <p className="muted">{t('noResults')}</p>}
               {here.length > 0 && <ul className="rows">{here.map((r) => resultRow(r.place))}</ul>}
               {elsewhere.length > 0 && (
                 <>
                   <h3 className="sheet-subtitle">{t('onOtherFloors')}</h3>
                   <ul className="rows">{elsewhere.map((r) => resultRow(r.place))}</ul>
+                </>
+              )}
+              {unplaced.length > 0 && (
+                <>
+                  <h3 className="sheet-subtitle">{t('notOnMapYet')}</h3>
+                  <p className="muted small">{t('notOnMapYetHint')}</p>
+                  <ul className="rows" data-testid="unplaced-results">
+                    {unplaced.map(({ entry }) => (
+                      <li key={`${entry.level_ordinal}/${entry.unit_number}/${entry.name}`}>
+                        <button
+                          type="button"
+                          className="row"
+                          onClick={() => {
+                            // Nothing to select on a map: show the floor it is on, as a list.
+                            setLevel(entry.level_ordinal);
+                            setView('list');
+                            setQuery('');
+                            setChip(null);
+                          }}
+                        >
+                          <Badge name="unknown" family="service" />
+                          <span className="row-text">
+                            <span className="row-title">{entry.name}</span>
+                            <span className="row-sub">
+                              {l(CATEGORY_LABEL[entry.category] ?? CATEGORY_LABEL[entry.category.split('.')[0] ?? ''] ?? { tr: 'Mağaza', en: 'Store' })}
+                              {' · '}{levelLabel(entry.level_ordinal)}
+                              {entry.unit_number ? ` · ${entry.unit_number}` : ''}
+                              {' · '}{t('planInProgress')} — {t('showFloor')}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
             </>
@@ -534,9 +601,14 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
                 )}
                 <span className="route-to"><strong>{t('to')}:</strong> {placeName(destination)} · {levelLabel(destination.level)}</span>
               </div>
-              <ProfilePicker profile={profile} onChange={setProfile} />
+              {route && isAlreadyThere(route) ? (
+                // Start and destination are the same place: say so, instead of "0 dk · 0 m" and options that change nothing.
+                <p className="notice" role="status" data-testid="already-there">{steps[0]?.text[lang]}</p>
+              ) : (
+                <ProfilePicker profile={profile} onChange={setProfile} />
+              )}
               {start && !route && <p className="notice" role="status" data-testid="no-route">{t('noRoute')}</p>}
-              {route && (
+              {route && !isAlreadyThere(route) && (
                 <>
                   <p className="route-summary" data-testid="route-summary">
                     <strong>{minutes(route.duration)} {t('minutes')}</strong>
@@ -842,6 +914,8 @@ function PlaceDetails(props: {
   const linkPanelId = useId();
   const hours = formatHours(place.hours, t('everyDay'));
   const routable = place.nodes.length > 0;
+  // An emergency exit the mall publishes: shown, and never a start or a destination.
+  const emergencyExit = place.facility === 'emergency_exit';
   const tenant = place.kind === 'tenant';
   // Hours are stated for stores, gates and the facilities that keep hours;
   // where the data has none, the row says so instead of being left out.
@@ -873,6 +947,7 @@ function PlaceDetails(props: {
         </button>
       </h2>
       <ProvenanceBadge place={place} />
+      {emergencyExit && <p className="notice" role="note" data-testid="emergency-exit-note">{t('emergencyExitNote')}</p>}
       <dl className="facts">
         <dt>{t('category')}</dt><dd>{l(categoryLabel(place))}</dd>
         <dt>{t('floor')}</dt><dd>{levelLabel(place.level)}</dd>
@@ -909,16 +984,22 @@ function PlaceDetails(props: {
             </dd>
           </>
         )}
+        {emergencyExit && place.published_in && (<><dt>{t('publishedIn')}</dt><dd data-testid="published-in">{place.published_in}</dd></>)}
         {place.accessible && (<><dt>♿</dt><dd>{t('accessible')}</dd></>)}
         {place.car_park_access && (<><dt>P</dt><dd>{t('carParkAccess')}</dd></>)}
       </dl>
       <div className="actions">
-        <button type="button" className="button primary" onClick={onDirections} disabled={!routable} data-testid="directions">
-          <Icon name="right" size={16} /> {t('directionsTo')}
-        </button>
-        <button type="button" className="button" onClick={onStartHere} disabled={!routable} data-testid="start-here">
-          <Icon name="start" size={16} /> {t('startHere')}
-        </button>
+        {/* Not offered at all for an emergency exit: a greyed-out button would still suggest a route exists. */}
+        {!emergencyExit && (
+          <>
+            <button type="button" className="button primary" onClick={onDirections} disabled={!routable} data-testid="directions">
+              <Icon name="right" size={16} /> {t('directionsTo')}
+            </button>
+            <button type="button" className="button" onClick={onStartHere} disabled={!routable} data-testid="start-here">
+              <Icon name="start" size={16} /> {t('startHere')}
+            </button>
+          </>
+        )}
         <button type="button" className="button" onClick={onReport}>
           <Icon name="flag" size={16} /> {t('reportProblem')}
         </button>
@@ -1006,6 +1087,7 @@ function FloorList(props: {
                           {place.unit_number ? ` · ${place.unit_number}` : ''}
                           {near ? ` · ${near}` : ''}
                           {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
+                          {place.facility === 'emergency_exit' ? ` · ${t('emergencyOnly')}` : ''}
                         </span>
                       </span>
                     </button>
@@ -1087,6 +1169,7 @@ function Legend({ pack }: { pack: MallPack }) {
   const groups = ['shop', 'food', 'market', 'health', 'service', 'leisure'];
   const facilities = [...new Set(pack.places.filter((p) => p.facility).map((p) => p.facility!))];
   const unknownEscalator = pack.places.find((p) => p.facility === 'escalator' && p.direction === 'unknown');
+  const emergencyExit = pack.places.find((p) => p.facility === 'emergency_exit');
   return (
     <div className="legend">
       <p className="small" data-testid="legend-category-cue">{t('legendCategoryCue')}</p>
@@ -1105,6 +1188,11 @@ function Legend({ pack }: { pack: MallPack }) {
         {unknownEscalator && (
           <li className="legend-wide" data-testid="legend-unknown-escalator">
             <Badge name={iconOf(unknownEscalator)} family={familyOf(unknownEscalator)} size={22} unknown /> {t('legendUnknownEscalator')}
+          </li>
+        )}
+        {emergencyExit && (
+          <li className="legend-wide" data-testid="legend-emergency-exit">
+            <Badge name={iconOf(emergencyExit)} family={familyOf(emergencyExit)} size={22} /> {t('legendEmergencyExit')}
           </li>
         )}
       </ul>

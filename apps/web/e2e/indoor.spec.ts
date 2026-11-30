@@ -68,8 +68,8 @@ test.describe('Demo AVM indoor map', () => {
     await page.getByRole('radio', { name: 'Basamaksız' }).click();
     await expect(steps).toContainText("2. Kat'a çıkın");
     await expect(steps).toContainText('Asansör');
-    await expect(steps).not.toContainText('Merdivenle');
-    await expect(steps).not.toContainText('Yürüyen merdivenle');
+    // Stairs and escalators are called by their names ("Merdiven S2 ile …"), so look for the words themselves.
+    await expect(steps).not.toContainText(/merdiven|basamak/i);
     // the route is drawn on the floor it starts on
     await expect(page.getByTestId('floor-name')).toHaveText('Zemin Kat');
   });
