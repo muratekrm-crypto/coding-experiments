@@ -351,11 +351,19 @@ pack; the device only runs A*.
   edges.
 - **Profiles**, applied on the device by leaving out edge kinds: `fastest`;
   `step_free` (no stairs, steps, escalators or travelators — lifts and ramps
-  only); `no_escalator` (no escalators).
-- **Instructions:** bends close together are merged into one turn; turns name
-  the shop whose door is nearest; floor changes are their own step in the
-  mall's floor names, with Turkish case suffixes generated correctly
-  ("2. Kat'a", "Alt Zemin'e").
+  only); `no_escalator`, the stroller route (no escalators, stairs or steps —
+  lifts, ramps and travelators; D-029). A profile never falls back to an edge
+  it leaves out: if there is no such route, the app says so.
+- **Instructions:** bends within 3 m of each other are one turn, and no step
+  is shorter than 3 m; turns name the shop whose door is nearest; the last
+  half-metre through a door is reported as the door's side, never as a turn;
+  lifts, stairs, escalators and travelators are called by their names; floor
+  changes are their own step in the mall's floor names, with Turkish case
+  suffixes generated correctly ("2. Kat'a", "Alt Zemin'e"). A route from a
+  place to itself is one step: "Zaten buradasınız".
+- **Emergency exits** never enter the network: the validator and the database
+  refuse an opening of that category, and the network builder leaves one out
+  even if it gets that far.
 - **Cost:** seconds; the heuristic (straight-line distance over walking speed)
   is admissible because nothing moves a person across the plan faster than
   walking.
