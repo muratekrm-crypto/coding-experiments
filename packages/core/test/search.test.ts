@@ -363,3 +363,34 @@ describe('ranking', () => {
     expect(s.search('demo')[0]!.place.name?.tr).toBe('Demo');
   });
 });
+
+describe('emergency exits the mall publishes', () => {
+  const exits = pack.places.filter((p) => p.facility === 'emergency_exit');
+
+  it('are in the sample pack, shown but not routable', () => {
+    expect(exits.map((p) => p.level).sort()).toEqual([1, 2]);
+    for (const place of exits) {
+      expect(place.nodes).toEqual([]);
+      expect(place.routable).toBe(false);
+      expect(place.published_in).toBeTruthy();
+    }
+  });
+
+  it('are found by their own words, in both languages', () => {
+    for (const query of ['acil çıkış', 'ACİL ÇIKIŞ', 'acil cikis', 'yangın çıkışı', 'emergency exit', 'fire exit']) {
+      const found = search.search(query).map((r) => r.place.facility);
+      expect(found.slice(0, 2), query).toEqual(['emergency_exit', 'emergency_exit']);
+    }
+  });
+
+  it('never answer to the Exits chip, and come after every real gate for "çıkış"', () => {
+    expect(search.byConcept('entrance').some((r) => r.place.facility === 'emergency_exit')).toBe(false);
+    for (const query of ['çıkış', 'exit', 'kapı']) {
+      const kinds = search.search(query, { limit: 50 }).map((r) => r.place.facility);
+      const firstExit = kinds.indexOf('emergency_exit');
+      const lastGate = Math.max(kinds.lastIndexOf('entrance'), kinds.lastIndexOf('transit_link'));
+      expect(lastGate, query).toBeGreaterThanOrEqual(0);
+      if (firstExit !== -1) expect(firstExit, query).toBeGreaterThan(lastGate);
+    }
+  });
+});

@@ -64,6 +64,14 @@ export interface Place {
   from_level?: number | null;
   to_level?: number | null;
   car_park_access?: boolean | null;
+  /**
+   * False for a place that is shown but must never be routed to or from: an
+   * emergency exit the mall publishes (facility "emergency_exit"). Such a
+   * place has no network nodes either; the flag says why.
+   */
+  routable?: boolean | null;
+  /** For a published emergency exit: where the mall publishes it. */
+  published_in?: string | null;
 }
 
 export type EdgeKind =

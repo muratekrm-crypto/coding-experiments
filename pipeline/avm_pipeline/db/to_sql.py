@@ -106,7 +106,13 @@ def archive_sql(venue_dir: Path) -> str:
                 "category": lit(props.get("category")),
             }))
 
+    # Published emergency exits are not IMDF features: their provenance goes
+    # into their own row (below), not into feature_provenance.
+    exits = [ex for ex in ext.get("emergency_exits") or []]
+    exit_ids = {ex["id"] for ex in exits}
     for feature_id, rec in archive.provenance.get("records", {}).items():
+        if feature_id in exit_ids:
+            continue
         verifier = rec.get("verifier")
         out.append(insert("feature_provenance", {
             "version_id": lit(vid),
@@ -161,6 +167,24 @@ def archive_sql(venue_dir: Path) -> str:
             "feature_id": lit(feature_id),
             **{k: lit(v) for k, v in described.items()},
             "exterior": lit(bool(opening.get("exterior"))),
+        }))
+
+    for ex in exits:
+        rec = archive.provenance.get("records", {}).get(ex["id"], {})
+        name = ex.get("name") or {}
+        out.append(insert("published_emergency_exit", {
+            "version_id": lit(vid),
+            "exit_id": lit(ex["id"]),
+            "level_ordinal": str(int(ex["level_ordinal"])),
+            "geom": f"ST_SetSRID(ST_GeomFromGeoJSON({lit(json.dumps(ex['geometry']))}), 4326)",
+            "label": lit(name.get("tr")),
+            "label_en": lit(name.get("en")),
+            "published_in": lit(ex.get("published_in")),
+            "source": lit(rec.get("source")),
+            "method": lit(rec.get("method")),
+            "retrieved": lit(rec.get("retrieved")),
+            "last_verified": lit(rec.get("last_verified")),
+            "note": lit(rec.get("note")),
         }))
 
     for con in ext.get("connectors", []):

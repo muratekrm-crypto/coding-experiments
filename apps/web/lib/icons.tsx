@@ -24,6 +24,8 @@ export const ICON_PATH: Record<string, string> = {
   prayer: 'M11.3 2h1.4v3.2h-1.4z M5 20v-6a7 7 0 0 1 14 0v6z M10.4 20v-3.4a1.6 1.6 0 0 1 3.2 0V20z',
   pharmacy: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z',
   first_aid: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z',
+  // A figure running towards a door: the usual sense of an emergency-exit sign, drawn for this project.
+  emergency_exit: 'M8.6 2.2a1.9 1.9 0 1 0 0 3.8a1.9 1.9 0 0 0 0-3.8z M6.4 7.2l4.3-.7 3.6 2.7 2.2-.4.4 1.9-3.1.6-2.3-1.7.9 3.2 3.4 2.4-1.4 5.4-2-.5 1-3.9-3.3-2.2-1.6 3.3-4.9 1.6-.6-1.9 4-1.3 1.5-4.5-.6-2.1-2.1.7-1.2 2.6-1.8-.8 1.6-3.5z M18 3h4v18h-4v-2h2V5h-2z',
   health: 'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z',
   parking: 'M7 3h6.5a5.5 5.5 0 0 1 0 11h-3v7H7z M10.5 6.5v4h3a2 2 0 0 0 0-4z',
   parking_pay: 'M4 3h6a5 5 0 0 1 0 10H7v8H4z M7 6v4h3a2 2 0 0 0 0-4z M17.5 13.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z',

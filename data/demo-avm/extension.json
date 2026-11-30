@@ -1947,6 +1947,42 @@
    "reason": "Kat planı henüz sayısallaştırılmadı / floor plan not digitised yet"
   }
  ],
+ "emergency_exits": [
+  {
+   "id": "a7cc0554-09f3-58a7-bce7-62a391dd3723",
+   "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c",
+   "level_ordinal": 1,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89907611,
+     40.79983243
+    ]
+   },
+   "name": {
+    "tr": "Acil Çıkış",
+    "en": "Emergency exit"
+   },
+   "published_in": "Demo AVM tahliye planı (kurgusal) / Demo AVM evacuation plan (fictional)"
+  },
+  {
+   "id": "fea949ad-4a5d-5bf2-81f8-282952d68393",
+   "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6",
+   "level_ordinal": 2,
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.89907611,
+     40.79983243
+    ]
+   },
+   "name": {
+    "tr": "Acil Çıkış",
+    "en": "Emergency exit"
+   },
+   "published_in": "Demo AVM tahliye planı (kurgusal) / Demo AVM evacuation plan (fictional)"
+  }
+ ],
  "reference_footprint": {
   "geometry": {
    "type": "Polygon",

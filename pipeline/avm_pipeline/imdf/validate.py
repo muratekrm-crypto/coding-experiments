@@ -22,7 +22,10 @@ Checks, following the brief's list:
                   entrance; the step-free variant is reported separately
  9  orphans       no feature is left unreferenced or unreachable by a door
 10  provenance    every feature has a complete provenance record
-11  guidance      IMDF shopping-centre guidance (no emergency exits, …)
+11  guidance      IMDF shopping-centre guidance (no emergency exits or service
+                  doors as openings, …); an emergency exit the mall publishes
+                  is a sidecar entry that names where it is published, lies
+                  on its level and coincides with no opening
 12  fidelity      agreement with the source (the brief's Rule #1): the ground
                   footprint lies within 2 m of the reference footprint, and
                   every unit whose area the source states is within ±5 % of it
@@ -566,7 +569,13 @@ def validate(venue_dir: Path) -> Report:
     records = archive.provenance.get("records", {})
     sample = bool(archive.extension.get("venue", {}).get("sample_data"))
     missing = 0
-    for fid, f in archive.by_id().items():
+    # Published emergency exits live in the sidecar only (they are not IMDF
+    # features); they need a provenance record like everything else.
+    emergency_exits = [ex for ex in archive.extension.get("emergency_exits") or [] if isinstance(ex, dict)]
+    subjects = dict(archive.by_id())
+    for ex in emergency_exits:
+        subjects.setdefault(str(ex.get("id")), {"feature_type": "emergency exit"})
+    for fid, f in subjects.items():
         rec = records.get(fid)
         if rec is None:
             missing += 1
@@ -598,7 +607,7 @@ def validate(venue_dir: Path) -> Report:
     if missing > 25:
         report.error("provenance", f"… and {missing - 25} more features without a provenance record")
     for fid in records:
-        if fid not in archive.by_id():
+        if fid not in subjects:
             report.warn("provenance", f"provenance record {fid} refers to no feature", fid)
     unverified = sum(1 for r in records.values() if not r.get("last_verified"))
     if unverified and not sample:
@@ -617,6 +626,31 @@ def validate(venue_dir: Path) -> Report:
             for key in spec_sc["parking_unit_must_have"]:
                 if not f["properties"].get(key):
                     report.error("guidance", f"parking unit {uid} must have '{key}'", uid)
+    # The brief: emergency exits are shown "only if the mall publishes them",
+    # and are never used in routing. So a published exit is a point in the
+    # sidecar and nothing more: it must say where the mall publishes it, lie on
+    # its level, and coincide with no opening (an opening would give it a door
+    # in the walking network).
+    openings_on: dict[str, list[tuple[str, BaseGeometry]]] = defaultdict(list)
+    for f in archive.features("opening"):
+        openings_on[f["properties"]["level_id"]].append((f["id"], frame.project(shape(f["geometry"]))))
+    for ex in emergency_exits:
+        eid = str(ex.get("id"))
+        if not str(ex.get("published_in") or "").strip():
+            report.error("guidance", f"emergency exit {eid}: it may be shown only if the mall publishes it — "
+                                     "'published_in' must say where", eid)
+        outline = level_geom.get(ex.get("level_id"))
+        geometry = ex.get("geometry") or {}
+        if outline is None or geometry.get("type") != "Point":
+            report.error("guidance", f"emergency exit {eid}: needs a known level and a point", eid)
+            continue
+        spot = frame.project(shape(geometry))
+        if outline.buffer(1.0).distance(spot) > 0:
+            report.error("guidance", f"emergency exit {eid} lies outside its level", eid)
+        for oid, line in openings_on[ex["level_id"]]:
+            if line.distance(spot) < 0.5:
+                report.error("guidance", f"emergency exit {eid} coincides with opening {oid}: an emergency exit "
+                                         "must not be an opening, or it becomes a door of the walking network", eid)
 
     # 12 — fidelity: agreement with the source ----------------------------
     report.checks_run.append("fidelity")
@@ -673,6 +707,7 @@ def validate(venue_dir: Path) -> Report:
             )
 
     report.stats = {
+        "published_emergency_exits": len(emergency_exits),
         "levels": sorted(ordinal.values()),
         "units": len(units),
         "openings": len(archive.features("opening")),

@@ -270,6 +270,21 @@ def build_pack(venue_dir: Path, out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
             nodes=nodes, prov=provenance(am["id"]),
         )
 
+    # --- emergency exits the mall publishes --------------------------------
+    # Shown and listed; never routed. They are not openings, so the network
+    # has no door for them, and the place carries no nodes: no route can start
+    # at, end at or pass through one.
+    for ex in ext.get("emergency_exits") or []:
+        add_place(
+            id=ex["id"], kind="facility", group="facility", facility="emergency_exit",
+            name=tr_en(ex.get("name")) or {"tr": "Acil Çıkış", "en": "Emergency exit"}, category="emergencyexit",
+            level=ex["level_ordinal"], unit_id=None, kiosk_id=None, unit_number=None,
+            point=[round(c, 7) for c in ex["geometry"]["coordinates"][:2]],
+            hours=None, phone=None, website=None,
+            routable=False, published_in=ex.get("published_in"),
+            nodes=[], prov=provenance(ex["id"]),
+        )
+
     # --- facility units (toilets, baby care, lifts, escalators, stairs, parking) ---
     connectors = ext.get("connectors", [])
     connector_of_unit: dict[str, dict[str, Any]] = {}

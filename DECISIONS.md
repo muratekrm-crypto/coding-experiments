@@ -493,3 +493,28 @@ translated; names of things are not.
 brief's own example sentence keeps "2. Kat" in English. The sample venue had
 carried invented English floor and gate names since the first pass, which
 demonstrated the opposite of the rule; they were removed on 2026-11-30.
+
+## D-031 — A published emergency exit is a row of its own, never an opening
+
+**Decision.** An emergency exit that a mall publishes is stored as a point
+with a label, the place where the mall publishes it (required) and its own
+provenance: `published_emergency_exit` in the database, `emergency_exits` in
+the sidecar. It is not an IMDF feature and is never exported to an IMDF
+archive. In the app pack it is a place with no network nodes and
+`routable: false`; the app draws and lists it, marked for emergencies only,
+offers no directions to it, and the Exits chip does not include it.
+
+**Why.** The brief: "show only if the mall publishes them, and never use them
+in normal routing". The first version kept a flag on the opening's sidecar
+row. That was a hole: an exit stored as an ordinary opening with the flag set
+would have been given a door in the walking network, because the network is
+built from openings. Nothing used the flag, so nothing went wrong, but the
+unsafe state was representable. Now it is not: the network can only be built
+from openings, an exit can only be stored where openings are not, and the
+validator refuses an exit that coincides with one.
+
+**How it is checked.** Validator check 11, three database constraints, a
+guard in the network builder, and tests in the pipeline, the database, the
+core package and the browser. The sample venue carries two such exits (west
+end of the main corridor on 1. Kat and 2. Kat) so that the rule is exercised
+end to end; before, the independent check had to report it as "not testable".

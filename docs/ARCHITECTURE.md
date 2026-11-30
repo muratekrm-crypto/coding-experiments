@@ -176,7 +176,7 @@ the build reports any decision whose record has disappeared.
 | 8 | Walking network reaches every public place from every entrance; step-free coverage reported per entrance | reachability yes, step-free gaps are warnings |
 | 9 | No orphans: doors on walls, units with a door, kiosks in walkways, anchors used | yes |
 | 10 | A complete provenance record for every feature: method and confidence from the fixed vocabulary; a retrieval date; a verifier wherever there is a verification date; no synthetic feature outside a venue flagged as sample data | yes |
-| 11 | IMDF shopping-centre guidance (no emergency-exit or service openings, parking units named) | yes |
+| 11 | IMDF shopping-centre guidance (no emergency-exit or service openings, parking units named); a published emergency exit names where the mall publishes it, lies on its level and coincides with no opening | yes |
 | 12 | Fidelity to the source: the ground footprint within 2 m of the reference footprint (Hausdorff distance between the outlines); every unit with a listed area within 5 % of it; a real venue must have a reference footprint | yes |
 
 The IMDF rules come from `imdf/spec_1_0_0.json`, transcribed by script from the
@@ -247,9 +247,17 @@ entrance on the floor it is actually on.
 
 **Emergency exits.** IMDF's shopping-centre guidance says emergency-exit
 openings must not be captured, and the brief says they are shown only if the
-mall publishes them and never routed. They therefore live in `opening_ext`
-(`published_emergency_exit`), are excluded from the IMDF export and from the
-network builder.
+mall publishes them and never routed. So an exit is never an IMDF feature. A
+published one is a row of its own (`published_emergency_exit` in the
+database, `emergency_exits` in the sidecar): a point, a label as posted,
+where the mall publishes it — required — and its own provenance. Because the
+walking network is built from openings only, such an exit has no door in it:
+the app draws and lists it, marked "yalnızca acil durumda", and no route can
+start at, end at or pass through it. Four layers enforce this, each tested:
+the validator (no such opening; an exit coincides with no opening and names
+where it is published), the database (the same, as constraints), the network
+builder (leaves such an opening out even if it gets that far) and the pack
+(the place carries no network nodes). The sample venue has two.
 
 ### 5.5 Vertical connectors
 

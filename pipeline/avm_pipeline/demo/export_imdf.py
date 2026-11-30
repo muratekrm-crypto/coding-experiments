@@ -126,6 +126,9 @@ def export(venue: Venue | None = None, out_dir: Path = OUT_DIR) -> dict[str, Any
         "amenities": {},
         "connectors": [],
         "directory_unmatched": [],
+        # Emergency exits the mall publishes. Deliberately not IMDF features:
+        # an exit that is no opening can never become a door of the network.
+        "emergency_exits": [],
     }
     keys: dict[str, str] = {}  # feature id -> readable key (for provenance)
 
@@ -339,6 +342,19 @@ def export(venue: Venue | None = None, out_dir: Path = OUT_DIR) -> dict[str, Any
         }), f"amenity/{am.key}")
         if am.ext:
             ext["amenities"][aid] = dict(am.ext)
+
+    # --- published emergency exits (sidecar only, never an IMDF opening) -------
+    for ex in venue.emergency_exits:
+        exit_id = fid(f"emergency-exit/{ex.key}")
+        keys[exit_id] = f"emergency-exit/{ex.key}"
+        ext["emergency_exits"].append({
+            "id": exit_id,
+            "level_id": level_ids[ex.level],
+            "level_ordinal": ex.level,
+            "geometry": point(ex.point),
+            "name": labels(ex.name, ex.name_en),
+            "published_in": ex.published_in,
+        })
 
     # --- relationships (vertical and same-level connectors) -------------------
     def ref(feature_type: str, feature_id: str) -> dict[str, str]:

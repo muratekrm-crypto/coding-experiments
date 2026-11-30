@@ -23,6 +23,8 @@ export const FACILITY_LABEL: Record<string, Label> = {
   entrance: { tr: 'Giriş / çıkış', en: 'Entrance / exit' },
   transit_link: { tr: 'Toplu taşıma bağlantısı', en: 'Transit link' },
   car_entrance: { tr: 'Otopark girişi', en: 'Car park entrance' },
+  // Shown only where the mall itself publishes it; never a place to route to.
+  emergency_exit: { tr: 'Acil çıkış', en: 'Emergency exit' },
   atm: { tr: 'ATM', en: 'ATM' },
   prayer: { tr: 'Mescit', en: 'Prayer room' },
   parking: { tr: 'Otopark', en: 'Parking' },
@@ -148,7 +150,7 @@ export const FACILITY_FAMILY: Record<string, string> = {
   prayer: 'service', info: 'service', lost_found: 'service', stroller: 'service', play_area: 'service',
   food_court: 'food', first_aid: 'health', pharmacy: 'health', aed: 'health', parking: 'transport',
   parking_pay: 'transport', taxi: 'transport', bus: 'transport', metro: 'transport', ev_charging: 'transport',
-  cashier: 'service',
+  cashier: 'service', emergency_exit: 'health',
 };
 
 export const FAMILY_COLOUR: Record<string, string> = {

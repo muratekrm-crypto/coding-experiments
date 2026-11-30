@@ -407,3 +407,36 @@ describe('instructions', () => {
     expect(turnAngle(n(0, 0), n(10, 0), n(20, 0))).toBeCloseTo(0);
   });
 });
+
+describe('emergency exits', () => {
+  const exits = pack.places.filter((p) => p.facility === 'emergency_exit');
+  const profiles: Profile[] = ['fastest', 'step_free', 'no_escalator'];
+
+  it('can be neither the start nor the end of a route, in any profile', () => {
+    expect(exits.length).toBe(2);
+    const gate = placeNamed(pack, 'Kapı 1');
+    const cinema = placeNamed(pack, 'Sinema Demo');
+    for (const exit of exits) {
+      for (const profile of profiles) {
+        expect(graph.route(gate.nodes, exit.nodes, profile)).toBeNull();
+        expect(graph.route(exit.nodes, cinema.nodes, profile)).toBeNull();
+      }
+    }
+  });
+
+  it('have no node of the network standing at them', () => {
+    // The exits are on the west wall, where the ground floor has Kapı 3. On their
+    // own floors no door node may sit there: nothing can be routed through an exit.
+    const toMetres = (a: [number, number], b: [number, number]) => {
+      const dLat = (a[1] - b[1]) * 111_320;
+      const dLon = (a[0] - b[0]) * 111_320 * Math.cos((a[1] * Math.PI) / 180);
+      return Math.hypot(dLat, dLon);
+    };
+    for (const exit of exits) {
+      const near = pack.network.nodes.filter(
+        (n) => n.level === exit.level && n.kind === 'door' && toMetres([n.lon, n.lat], exit.point) < 1,
+      );
+      expect(near).toEqual([]);
+    }
+  });
+});

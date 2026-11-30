@@ -173,6 +173,24 @@ class Amenity:
 
 
 @dataclass
+class EmergencyExit:
+    """An emergency exit the mall itself publishes.
+
+    It is drawn and listed, and that is all: it is not an opening, has no door
+    in the walking network, and no route can start at, end at or pass through
+    it. ``published_in`` says where the mall publishes it — without that it
+    may not be shown at all.
+    """
+
+    key: str
+    level: int
+    point: tuple[float, float]
+    name: str
+    name_en: str | None
+    published_in: str
+
+
+@dataclass
 class Overlay:
     """Kiosk, fixture or section: a polygon lying on top of units."""
 
@@ -276,6 +294,15 @@ class Venue:
         self.amenities: list[Amenity] = []
         self.overlays: list[Overlay] = []
         self.connectors: list[Connector] = []
+        self.emergency_exits: list[EmergencyExit] = []
+
+    def emergency_exit(self, level: Level, key: str, near: tuple[float, float], *, published_in: str,
+                       name: str = "Acil Çıkış", name_en: str | None = "Emergency exit") -> None:
+        """A published emergency exit on the outer wall, at the wall point nearest to ``near``."""
+        wall = level.outline.exterior
+        p = wall.interpolate(wall.project(Point(near)))
+        self.emergency_exits.append(EmergencyExit(key=f"{level.ordinal}/{key}", level=level.ordinal, point=(p.x, p.y),
+                                                  name=name, name_en=name_en, published_in=published_in))
 
     # -- doors ----------------------------------------------------------
     def door(self, level: Level, unit_key: str, *, width: float = 2.4, at: float = 0.5, pick: int = 0,
@@ -796,4 +823,10 @@ def build() -> Venue:
                                       {-1: ["-1/steps-K4/in", "-1/steps-K4/out"]}, "both", {"step_count": 5}))
     venue.connectors.append(Connector("ramp-K4", "ramp", "Rampa (Kapı 4)", "Ramp (Kapı 4)", {-1: "-1/ramp-K4"},
                                       {-1: ["-1/ramp-K4/in", "-1/ramp-K4/out"]}, "both", {"wheelchair": True}))
+    # Emergency exits the (fictional) mall publishes on its evacuation plan: the
+    # west end of the main corridor on the two upper floors, where the ground
+    # floor has Kapı 3. They exercise the rule "shown, never routed".
+    for upper in (k1, k2):
+        venue.emergency_exit(upper, "emergency-exit-west", (0, 35),
+                             published_in="Demo AVM tahliye planı (kurgusal) / Demo AVM evacuation plan (fictional)")
     return venue

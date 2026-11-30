@@ -266,10 +266,38 @@ CREATE TABLE opening_ext (
     hours        text,                       -- only if different from the mall's
     transit      text,                       -- metro | marmaray | metrobus | bus
     exterior     boolean NOT NULL DEFAULT false,
-    -- Emergency exits the mall itself publishes: shown, never routed, never exported to IMDF.
-    published_emergency_exit boolean NOT NULL DEFAULT false,
     PRIMARY KEY (version_id, feature_id),
     FOREIGN KEY (version_id, feature_id) REFERENCES imdf_feature (version_id, feature_id) ON DELETE CASCADE
+);
+
+-- Emergency exits the mall itself publishes (the brief: "show only if the
+-- mall publishes them, and never use them in normal routing").
+--
+-- They are deliberately NOT IMDF features. imdf_feature refuses an opening of
+-- category 'emergencyexit', and the walking network is built from openings
+-- only, so an exit kept here can never become a door of the network. A row is
+-- a point to draw and to list, and nothing else. It is never exported to an
+-- IMDF archive, and it carries its own provenance, because feature_provenance
+-- is for IMDF features.
+CREATE TABLE published_emergency_exit (
+    version_id     uuid NOT NULL REFERENCES dataset_version (id) ON DELETE CASCADE,
+    exit_id        uuid NOT NULL,
+    level_ordinal  integer NOT NULL,
+    geom           geometry(Point, 4326) NOT NULL,
+    label          text,                     -- as posted, e.g. "Acil Çıkış 3"
+    label_en       text,                     -- only if the mall posts one
+    -- Where the mall publishes it (an evacuation plan, a floor plan, a sign
+    -- photographed on site). Without it the exit may not be shown.
+    published_in   text NOT NULL CHECK (btrim(published_in) <> ''),
+    source         text NOT NULL,
+    method         text NOT NULL CHECK (method IN (
+                       'official_cad', 'official_bim', 'official_imdf', 'traced_from_official_plan',
+                       'openstreetmap', 'field_survey', 'partner_update', 'synthetic_sample')),
+    retrieved      date,
+    last_verified  date,
+    note           text,
+    PRIMARY KEY (version_id, exit_id),
+    FOREIGN KEY (version_id, level_ordinal) REFERENCES level_ext (version_id, ordinal)
 );
 
 -- Vertical and same-level connectors. An escalator whose direction is not
@@ -409,6 +437,8 @@ CREATE TRIGGER reference_footprint_frozen BEFORE INSERT OR UPDATE OR DELETE ON r
 CREATE TRIGGER opening_ext_frozen BEFORE INSERT OR UPDATE OR DELETE ON opening_ext
     FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
 CREATE TRIGGER connector_frozen BEFORE INSERT OR UPDATE OR DELETE ON connector
+    FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
+CREATE TRIGGER published_emergency_exit_frozen BEFORE INSERT OR UPDATE OR DELETE ON published_emergency_exit
     FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
 
 -- ---------------------------------------------------------------------

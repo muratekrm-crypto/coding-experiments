@@ -129,3 +129,20 @@ def test_walking_edges_cost_distance_over_speed(built):
     for e in net.edges[:500]:
         if e["kind"] == "walk":
             assert e["cost"] == pytest.approx(e["len"] / 1.25, abs=0.02)
+
+
+def test_published_emergency_exits_have_no_door_in_the_network(built):
+    """Shown on the map, never routed: nothing in the network stands at an emergency exit."""
+    archive, net, index, _ = built
+    exits = archive.extension["emergency_exits"]
+    assert len(exits) == 2
+    frame = archive.frame()
+    from shapely.geometry import shape
+
+    for ex in exits:
+        assert ex["id"] not in index["opening_node"]
+        assert ex["id"] not in index["access"]
+        spot = frame.project(shape(ex["geometry"]))
+        near = [n for n in net.nodes if n["level"] == ex["level_ordinal"] and n["kind"] == "door"
+                and (n["x"] - spot.x) ** 2 + (n["y"] - spot.y) ** 2 < 1.0]
+        assert not near, near

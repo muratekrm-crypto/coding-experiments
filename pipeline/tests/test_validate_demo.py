@@ -241,6 +241,48 @@ def test_emergency_exits_are_not_captured(venue):
     assert errors(validate(venue), "guidance")
 
 
+def test_the_sample_venue_has_published_emergency_exits_and_passes(venue):
+    report = validate(venue)
+    assert report.ok
+    assert report.stats["published_emergency_exits"] == 2
+
+
+def test_an_emergency_exit_must_say_where_the_mall_publishes_it(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["emergency_exits"][0]["published_in"] = "  "
+    save_sidecar(venue, "extension.json", ext)
+    found = [f.message for f in errors(validate(venue), "guidance")]
+    assert found and "published_in" in found[0]
+
+
+def test_an_emergency_exit_must_not_sit_on_an_opening(venue):
+    """An exit that is also an opening would get a door in the walking network."""
+    ext = sidecar(venue, "extension.json")
+    exit_ = ext["emergency_exits"][0]
+    opening = next(f for f in load(venue, "opening")["features"] if f["properties"]["level_id"] == exit_["level_id"])
+    (x1, y1), (x2, y2) = opening["geometry"]["coordinates"][0], opening["geometry"]["coordinates"][-1]
+    exit_["geometry"]["coordinates"] = [(x1 + x2) / 2, (y1 + y2) / 2]
+    save_sidecar(venue, "extension.json", ext)
+    found = [f.message for f in errors(validate(venue), "guidance")]
+    assert found and "must not be an opening" in " ".join(found)
+
+
+def test_an_emergency_exit_must_lie_on_its_level(venue):
+    ext = sidecar(venue, "extension.json")
+    lon, lat = ext["emergency_exits"][0]["geometry"]["coordinates"]
+    ext["emergency_exits"][0]["geometry"]["coordinates"] = [lon - 0.01, lat]  # about 800 m to the west
+    save_sidecar(venue, "extension.json", ext)
+    assert any("outside its level" in f.message for f in errors(validate(venue), "guidance"))
+
+
+def test_an_emergency_exit_needs_a_provenance_record(venue):
+    ext = sidecar(venue, "extension.json")
+    prov = sidecar(venue, "provenance.json")
+    del prov["records"][ext["emergency_exits"][0]["id"]]
+    save_sidecar(venue, "provenance.json", prov)
+    assert errors(validate(venue), "provenance")
+
+
 def test_entrance_behind_steps_is_reported_when_the_ramp_is_gone(venue):
     rels = load(venue, "relationship")
     rels["features"] = [f for f in rels["features"] if f["properties"]["category"] != "ramp"]

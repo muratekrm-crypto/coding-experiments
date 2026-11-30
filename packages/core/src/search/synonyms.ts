@@ -32,6 +32,7 @@ export type Concept =
   | 'lost_found'
   | 'stroller'
   | 'food_court'
+  | 'emergency_exit'
   | 'food';
 
 export const CONCEPT_SYNONYMS: Record<Concept, string[]> = {
@@ -60,6 +61,9 @@ export const CONCEPT_SYNONYMS: Record<Concept, string[]> = {
   lost_found: ['kayip esya', 'lost and found', 'lost property'],
   stroller: ['bebek arabasi', 'stroller', 'pushchair'],
   food_court: ['yemek kati', 'yemek alani', 'food court'],
+  // Deliberately its own concept: an emergency exit is not an exit to walk to,
+  // so it never answers to "çıkış", "kapı" or the Exits chip.
+  emergency_exit: ['acil cikis', 'acil cikislar', 'acil durum cikisi', 'yangin cikisi', 'emergency exit', 'emergency exits', 'fire exit', 'fire exits'],
   food: ['yemek', 'yeme icme', 'restoran', 'restoranlar', 'lokanta', 'kafe', 'kafeler', 'cafe', 'cafes', 'food', 'drink', 'drinks', 'restaurant', 'restaurants', 'eat', 'dining'],
 };
 
@@ -95,6 +99,7 @@ export const FACILITY_CONCEPTS: Record<string, Concept[]> = {
   lost_found: ['lost_found', 'info'],
   stroller: ['stroller'],
   food_court: ['food_court', 'food'],
+  emergency_exit: ['emergency_exit'],
 };
 
 /**

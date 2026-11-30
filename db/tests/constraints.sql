@@ -68,6 +68,22 @@ SELECT pg_temp.must_be((SELECT count(*) FROM reference_footprint r JOIN imdf_fea
                           AND ST_HausdorffDistance(ST_Boundary(ST_Transform(f.geom, 32635)),
                                                    ST_Boundary(ST_Transform(r.geom, 32635)), 0.01) <= 2.0), 1,
                        'ground footprint within 2 m of the reference (PostGIS)');
+-- Published emergency exits: loaded, on a level that exists, and none of them an IMDF feature.
+SELECT pg_temp.must_be((SELECT count(*) FROM published_emergency_exit WHERE version_id = :'vid'), 2, 'published emergency exits loaded');
+SELECT pg_temp.must_be((SELECT count(*) FROM published_emergency_exit e JOIN imdf_feature f
+                          ON f.version_id = e.version_id AND f.feature_id = e.exit_id), 0,
+                       'emergency exits that are also IMDF features');
+SELECT pg_temp.must_be((SELECT count(*) FROM imdf_feature WHERE version_id = :'vid' AND feature_type = 'opening'
+                          AND category IN ('emergencyexit', 'service')), 0, 'emergency or service openings');
+-- … and no opening on the same floor stands within half a metre of one (it would give the exit a door
+-- in the network). The sample exits are directly above Kapı 3, which is on another floor and does not count.
+SELECT pg_temp.must_be((SELECT count(*) FROM published_emergency_exit e
+                          JOIN level_ext l ON l.version_id = e.version_id AND l.ordinal = e.level_ordinal
+                          JOIN imdf_feature f ON f.version_id = e.version_id AND f.feature_type = 'opening'
+                                             AND f.level_id = l.level_id
+                        WHERE e.version_id = :'vid'
+                          AND ST_DWithin(ST_Transform(f.geom, 32635), ST_Transform(e.geom, 32635), 0.5)), 0,
+                       'openings standing at an emergency exit on its floor (PostGIS)');
 -- The sample venue is not counted as a mall.
 SELECT pg_temp.must_be((SELECT count(*) FROM mall_coverage WHERE mall_id = 'demo-avm'), 0, 'sample venue in mall coverage');
 
@@ -84,6 +100,15 @@ SELECT pg_temp.must_fail(format($q$INSERT INTO imdf_feature (version_id, feature
 SELECT pg_temp.must_fail(format($q$INSERT INTO imdf_feature (version_id, feature_id, feature_type, geom, properties, category)
     VALUES (%L, gen_random_uuid(), 'opening', ST_GeomFromText('LINESTRING(28.9 40.8, 28.9001 40.8)', 4326), '{}', 'emergencyexit')$q$, :'vid'),
     'an emergency exit captured as an IMDF opening');
+SELECT pg_temp.must_fail(format($q$INSERT INTO published_emergency_exit (version_id, exit_id, level_ordinal, geom, published_in, source, method)
+    VALUES (%L, gen_random_uuid(), 1, ST_SetSRID(ST_MakePoint(28.9, 40.8), 4326), '  ', 'test', 'synthetic_sample')$q$, :'vid'),
+    'an emergency exit that does not say where the mall publishes it');
+SELECT pg_temp.must_fail(format($q$INSERT INTO published_emergency_exit (version_id, exit_id, level_ordinal, geom, published_in, source, method)
+    VALUES (%L, gen_random_uuid(), 99, ST_SetSRID(ST_MakePoint(28.9, 40.8), 4326), 'evacuation plan', 'test', 'synthetic_sample')$q$, :'vid'),
+    'an emergency exit on a floor the venue does not have');
+SELECT pg_temp.must_fail(format($q$INSERT INTO published_emergency_exit (version_id, exit_id, level_ordinal, geom, published_in, source, method)
+    VALUES (%L, gen_random_uuid(), 1, ST_GeomFromText('LINESTRING(28.9 40.8, 28.9001 40.8)', 4326), 'evacuation plan', 'test', 'synthetic_sample')$q$, :'vid'),
+    'an emergency exit drawn as a door line instead of a point');
 SELECT pg_temp.must_fail(format($q$UPDATE feature_provenance SET method = 'approximated'
     WHERE version_id = %L AND feature_id = (SELECT feature_id FROM feature_provenance WHERE version_id = %L LIMIT 1)$q$, :'vid', :'vid'),
     'a provenance method outside the vocabulary');
@@ -152,6 +177,8 @@ SELECT pg_temp.must_fail(format($q$UPDATE reference_footprint SET geom = ST_Tran
     'moving the reference footprint of a published version');
 SELECT pg_temp.must_fail(format($q$UPDATE unit_ext SET source_area_m2 = source_area_m2 * 2 WHERE version_id = %L$q$, :'vid'),
     'changing a listed area in a published version');
+SELECT pg_temp.must_fail(format($q$UPDATE published_emergency_exit SET geom = ST_Translate(geom, 0.001, 0) WHERE version_id = %L$q$, :'vid'),
+    'moving an emergency exit in a published version');
 SELECT pg_temp.must_fail(format($q$UPDATE dataset_version SET status = 'draft' WHERE id = %L$q$, :'vid'),
     'moving a published version back to draft');
 SELECT pg_temp.must_fail(format($q$DELETE FROM dataset_version WHERE id = %L$q$, :'vid'),
