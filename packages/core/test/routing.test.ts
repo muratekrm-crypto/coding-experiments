@@ -134,7 +134,8 @@ describe('instructions', () => {
     const connectors = steps.filter((s) => s.kind === 'connector');
     expect(connectors.length).toBeGreaterThanOrEqual(1);
     expect(connectors[connectors.length - 1]!.text.tr).toMatch(/2\. Kat'a çıkın/);
-    expect(connectors[connectors.length - 1]!.text.en).toMatch(/up to 2nd floor/);
+    // English keeps the mall's own floor name: the sign on site says "2. Kat".
+    expect(connectors[connectors.length - 1]!.text.en).toMatch(/up to 2\. Kat/);
   });
 
   it('names the lift and the floor on a step-free route', () => {
@@ -144,7 +145,7 @@ describe('instructions', () => {
     const steps = buildInstructions(pack, route, { from, to });
     const lift = steps.find((s) => s.kind === 'connector')!;
     expect(lift.text.tr).toMatch(/Asansör .* ile Alt Zemin'e inin/);
-    expect(lift.text.en).toMatch(/Take .* down to Lower ground/);
+    expect(lift.text.en).toMatch(/Take .* down to Alt Zemin/);
   });
 
   it('uses landmarks at turns', () => {

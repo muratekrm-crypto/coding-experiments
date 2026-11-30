@@ -119,7 +119,8 @@ test.describe('Demo AVM indoor map', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await openPlace(page, 'coffee');
     await expect(page.getByTestId('place-details')).toContainText('Kahve Limanı');
-    await expect(page.getByTestId('place-details')).toContainText('Ground floor');
+    await expect(page.getByTestId('place-details')).toContainText('Zemin Kat');
+    await expect(page.getByTestId('place-details')).not.toContainText('Ground floor');
   });
 
   test('reporting a problem goes to a review queue', async ({ page }) => {

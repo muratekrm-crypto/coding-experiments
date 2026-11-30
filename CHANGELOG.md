@@ -51,6 +51,10 @@ deliverables were checked against the brief line by line. See
 
 ### Fixed
 
+- **Sample venue: no translated floor or gate names.** Demo AVM carried English floor names ("Ground floor") and gate
+  names ("Gate 1") that a real mall would not have. They are gone: English now shows "Zemin Kat" and "Kapı 1",
+  as the brief's own example does ("up to 2. Kat"). A second-language name is stored only when the mall posts one.
+
 Mistakes of the first pass that the second pass uncovered.
 
 - **Reviewed decisions drifted onto the wrong malls.** Wikipedia entries were

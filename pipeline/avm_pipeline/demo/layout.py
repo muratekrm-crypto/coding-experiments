@@ -31,19 +31,23 @@ from .geometry import arc_y, clean, door_on, ellipse, largest, rect, shared_edge
 
 MALL_HOURS = "Mo-Su 10:00-22:00"
 
+# The (fictional) mall posts its floor names in Turkish only, so no level has an
+# English label: the app shows the mall's own floor name in every language, as
+# it must for a real mall ("Take the escalator up to 2. Kat"). ``name_en`` is
+# for a mall that posts a second-language name itself, never for a translation.
 LEVELS = {
-    -2: {"name": "-2 Otopark", "short": "-2", "category": "parking", "name_en": "-2 Car park"},
-    -1: {"name": "Alt Zemin", "short": "AZ", "category": "unspecified", "name_en": "Lower ground"},
-    0: {"name": "Zemin Kat", "short": "Z", "category": "unspecified", "name_en": "Ground floor"},
-    1: {"name": "1. Kat", "short": "1", "category": "unspecified", "name_en": "1st floor"},
-    2: {"name": "2. Kat", "short": "2", "category": "unspecified", "name_en": "2nd floor"},
+    -2: {"name": "-2 Otopark", "short": "-2", "category": "parking", "name_en": None},
+    -1: {"name": "Alt Zemin", "short": "AZ", "category": "unspecified", "name_en": None},
+    0: {"name": "Zemin Kat", "short": "Z", "category": "unspecified", "name_en": None},
+    1: {"name": "1. Kat", "short": "1", "category": "unspecified", "name_en": None},
+    2: {"name": "2. Kat", "short": "2", "category": "unspecified", "name_en": None},
 }
 # A level the (fictional) mall has but for which no plan has been digitised.
 LEVELS_WITHOUT_PLAN = {
     3: {
         "name": "Teras",
         "short": "T",
-        "name_en": "Terrace",
+        "name_en": None,
         "plan_status": "in_progress",
         "directory": [
             {"name": "Teras Kafe Demo", "category": "cafe", "unit_number": "T-01"},
@@ -465,7 +469,7 @@ def build() -> Venue:
     venue.edge_door(p2, "P2-B/access", "P2-B", _edge((72, 36), (80, 36)), name="P2 – B yaya geçişi",
                     name_en="P2 – B pedestrian access")
     venue.edge_door(p2, "vehicle-entrance", "P2-A", _edge((0, 8), (0, 14)), category="automobile", other=None,
-                    name="Otopark Girişi / Çıkışı", name_en="Car park entrance / exit",
+                    name="Otopark Girişi / Çıkışı",
                     ext={"gate_label": "Otopark Girişi", "opens_to": "Örnek Sokak (araç)", "side": "west"})
     venue.amenity(p2, "pay-1", (18.5, 40.2), "cashier", "Otopark Ödeme Noktası", "Parking pay station",
                   ext={"facility": "parking_payment"})
@@ -488,8 +492,8 @@ def build() -> Venue:
     b1.fixed("escalator-S-down", ESC_S_DN, "escalator", name="Yürüyen Merdiven S (aşağı)", name_en="Escalator S (down)")
     b1.fixed("travelator-T1", TRV_UP, "movingwalkway", name="Yürüyen Bant T1", name_en="Travelator T1")
     b1.fixed("travelator-T2", TRV_DN, "movingwalkway", name="Yürüyen Bant T2", name_en="Travelator T2")
-    b1.fixed("steps-K4", wrect(42, -4, 45, -1), "steps", name="Basamaklar (Kapı 4)", name_en="Steps (Gate 4)")
-    b1.fixed("ramp-K4", wrect(36, 9, 45, 11), "ramp", name="Rampa (Kapı 4)", name_en="Ramp (Gate 4)",
+    b1.fixed("steps-K4", wrect(42, -4, 45, -1), "steps", name="Basamaklar (Kapı 4)", name_en="Steps (Kapı 4)")
+    b1.fixed("ramp-K4", wrect(36, 9, 45, 11), "ramp", name="Rampa (Kapı 4)", name_en="Ramp (Kapı 4)",
              accessibility=["wheelchair"])
     b1.fixed("planter-K4", wrect(42, -1, 45, 9), "vegetation", name="Çiçeklik", name_en="Planter")
     b1.fixed("mescit-f", rect(0, 39, 8, 52), "room", name="Mescit (Kadın)", name_en="Prayer room (women)")
@@ -520,11 +524,11 @@ def build() -> Venue:
     venue.edge_door(b1, "ramp-K4/in", "ramp-K4", _wedge(36.3, 9, 38.3, 9), accessibility=["wheelchair"])
     venue.edge_door(b1, "ramp-K4/out", "ramp-K4", _wedge(45, 9.2, 45, 10.8), accessibility=["wheelchair"])
     venue.edge_door(b1, "gate-4", "walk", _wedge(52, -2, 52, 2), category="pedestrian.principal",
-                    other=None, name="Kapı 4", name_en="Gate 4", door_type="sliding", accessibility=["wheelchair"],
+                    other=None, name="Kapı 4", door_type="sliding", accessibility=["wheelchair"],
                     ext={"gate_label": "Kapı 4", "opens_to": "Vadi Caddesi (alt kot)", "opens_to_en": "Vadi Caddesi (lower street)",
                          "side": "east", "hours": MALL_HOURS})
     venue.edge_door(b1, "metro-link", "walk", LineString([(57, arc_y(57)), (63, arc_y(63))]),
-                    category="pedestrian.transit", other=None, name="Metro Bağlantısı", name_en="Metro link",
+                    category="pedestrian.transit", other=None, name="Metro Bağlantısı",
                     door_type="open", accessibility=["wheelchair"],
                     ext={"gate_label": "Metro Bağlantısı", "opens_to": "M0 Demo İstasyonu (kurgusal metro)",
                          "opens_to_en": "M0 Demo Station (fictional metro)", "side": "south", "hours": "Mo-Su 06:00-24:00",
@@ -579,15 +583,15 @@ def build() -> Venue:
     venue.edge_door(z, "escalator-S-down/high", "escalator-S-down", _edge((58.2, 13), (59.4, 13)))
     venue.edge_door(z, "stairs-S3/low", "stairs-S3", _wedge(35, -8.4, 35, -6.4))
     venue.edge_door(z, "gate-1", "walk", LineString([(57, arc_y(57)), (63, arc_y(63))]), category="pedestrian.principal",
-                    other="forecourt", name="Kapı 1", name_en="Gate 1", door_type="revolving", accessibility=["wheelchair"],
+                    other="forecourt", name="Kapı 1", door_type="revolving", accessibility=["wheelchair"],
                     ext={"gate_label": "Kapı 1", "opens_to": "Deneme Caddesi – Ön Meydan", "opens_to_en": "Deneme Caddesi – forecourt",
                          "side": "south", "hours": MALL_HOURS, "main": True})
     venue.edge_door(z, "gate-2", "walk", _edge((57.5, 70), (62.5, 70)), category="pedestrian.principal", other=None,
-                    name="Kapı 2", name_en="Gate 2", door_type="sliding", accessibility=["wheelchair"],
+                    name="Kapı 2", door_type="sliding", accessibility=["wheelchair"],
                     ext={"gate_label": "Kapı 2", "opens_to": "Kuzey Sokak", "opens_to_en": "Kuzey Sokak", "side": "north",
                          "hours": MALL_HOURS})
     venue.edge_door(z, "gate-3", "walk", _edge((0, 32.5), (0, 37.5)), category="pedestrian.principal", other=None,
-                    name="Kapı 3", name_en="Gate 3", door_type="sliding", accessibility=["wheelchair"],
+                    name="Kapı 3", door_type="sliding", accessibility=["wheelchair"],
                     ext={"gate_label": "Kapı 3", "opens_to": "Batı Sokak – otobüs durağı yönü",
                          "opens_to_en": "Batı Sokak – towards the bus stop", "side": "west", "hours": "Mo-Su 08:00-22:00"})
     venue.door(z, "S7", width=6, door_type="sliding")
@@ -788,8 +792,8 @@ def build() -> Venue:
               needs_field_check="Yön sahada doğrulanmalı / direction must be confirmed on site")
 
     # Same-level connectors: the steps and the ramp behind Kapı 4.
-    venue.connectors.append(Connector("steps-K4", "steps", "Basamaklar (Kapı 4)", "Steps (Gate 4)", {-1: "-1/steps-K4"},
+    venue.connectors.append(Connector("steps-K4", "steps", "Basamaklar (Kapı 4)", "Steps (Kapı 4)", {-1: "-1/steps-K4"},
                                       {-1: ["-1/steps-K4/in", "-1/steps-K4/out"]}, "both", {"step_count": 5}))
-    venue.connectors.append(Connector("ramp-K4", "ramp", "Rampa (Kapı 4)", "Ramp (Gate 4)", {-1: "-1/ramp-K4"},
+    venue.connectors.append(Connector("ramp-K4", "ramp", "Rampa (Kapı 4)", "Ramp (Kapı 4)", {-1: "-1/ramp-K4"},
                                       {-1: ["-1/ramp-K4/in", "-1/ramp-K4/out"]}, "both", {"wheelchair": True}))
     return venue

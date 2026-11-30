@@ -305,8 +305,7 @@
      "material": null
     },
     "name": {
-     "tr": "Otopark Girişi / Çıkışı",
-     "en": "Car park entrance / exit"
+     "tr": "Otopark Girişi / Çıkışı"
     },
     "alt_name": null,
     "display_point": {
@@ -1084,8 +1083,7 @@
      "material": "glass"
     },
     "name": {
-     "tr": "Kapı 4",
-     "en": "Gate 4"
+     "tr": "Kapı 4"
     },
     "alt_name": null,
     "display_point": {
@@ -1127,8 +1125,7 @@
      "material": null
     },
     "name": {
-     "tr": "Metro Bağlantısı",
-     "en": "Metro link"
+     "tr": "Metro Bağlantısı"
     },
     "alt_name": null,
     "display_point": {
@@ -2436,8 +2433,7 @@
      "material": "glass"
     },
     "name": {
-     "tr": "Kapı 1",
-     "en": "Gate 1"
+     "tr": "Kapı 1"
     },
     "alt_name": null,
     "display_point": {
@@ -2479,8 +2475,7 @@
      "material": "glass"
     },
     "name": {
-     "tr": "Kapı 2",
-     "en": "Gate 2"
+     "tr": "Kapı 2"
     },
     "alt_name": null,
     "display_point": {
@@ -2522,8 +2517,7 @@
      "material": "glass"
     },
     "name": {
-     "tr": "Kapı 3",
-     "en": "Gate 3"
+     "tr": "Kapı 3"
     },
     "alt_name": null,
     "display_point": {

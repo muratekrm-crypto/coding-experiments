@@ -13,7 +13,7 @@
   {
    "ordinal": -2,
    "label": "-2 Otopark",
-   "label_en": "-2 Car park",
+   "label_en": null,
    "short": "-2",
    "plan_status": "published",
    "level_id": "65c0d7e1-8d94-507d-aee3-ff9083df2129"
@@ -21,7 +21,7 @@
   {
    "ordinal": -1,
    "label": "Alt Zemin",
-   "label_en": "Lower ground",
+   "label_en": null,
    "short": "AZ",
    "plan_status": "published",
    "level_id": "c315fa23-e92c-5e49-857b-d4b1b7bcc4b4"
@@ -29,7 +29,7 @@
   {
    "ordinal": 0,
    "label": "Zemin Kat",
-   "label_en": "Ground floor",
+   "label_en": null,
    "short": "Z",
    "plan_status": "published",
    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
@@ -37,7 +37,7 @@
   {
    "ordinal": 1,
    "label": "1. Kat",
-   "label_en": "1st floor",
+   "label_en": null,
    "short": "1",
    "plan_status": "published",
    "level_id": "aacb1edb-c22a-57c6-a46c-ae445ab5b21c"
@@ -45,7 +45,7 @@
   {
    "ordinal": 2,
    "label": "2. Kat",
-   "label_en": "2nd floor",
+   "label_en": null,
    "short": "2",
    "plan_status": "published",
    "level_id": "40d92bb1-531f-5b8e-8384-41ca59a5b3e6"
@@ -53,7 +53,7 @@
   {
    "ordinal": 3,
    "label": "Teras",
-   "label_en": "Terrace",
+   "label_en": null,
    "short": "T",
    "plan_status": "in_progress",
    "level_id": null
@@ -1888,7 +1888,7 @@
    "key": "steps-K4",
    "kind": "steps",
    "name": "Basamaklar (Kapı 4)",
-   "name_en": "Steps (Gate 4)",
+   "name_en": "Steps (Kapı 4)",
    "units": {
     "-1": "e1ac574e-a7cd-582c-8a56-160f3a56728e"
    },
@@ -1906,7 +1906,7 @@
    "key": "ramp-K4",
    "kind": "ramp",
    "name": "Rampa (Kapı 4)",
-   "name_en": "Ramp (Gate 4)",
+   "name_en": "Ramp (Kapı 4)",
    "units": {
     "-1": "e6d53009-28b8-582f-8e2b-b80d306269d7"
    },

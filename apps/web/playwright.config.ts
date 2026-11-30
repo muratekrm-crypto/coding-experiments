@@ -4,6 +4,10 @@ import { defineConfig, devices } from '@playwright/test';
  * End-to-end tests run against the static production build (`npm run build`
  * first), served the same way a file host would serve it.
  */
+// E2E_PORT lets two checkouts run their suites at the same time without
+// one testing the other's build.
+const port = Number(process.env.E2E_PORT || 4173);
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 45_000,
@@ -12,7 +16,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${port}`,
     locale: 'tr-TR',
     trace: 'off',
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
@@ -26,8 +30,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx serve out -l 4173',
-    url: 'http://localhost:4173',
+    command: `npx serve out -l ${port}`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

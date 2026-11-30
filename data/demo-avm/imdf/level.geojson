@@ -39,8 +39,7 @@
     "outdoor": false,
     "ordinal": -2,
     "name": {
-     "tr": "-2 Otopark",
-     "en": "-2 Car park"
+     "tr": "-2 Otopark"
     },
     "short_name": {
      "tr": "-2",
@@ -280,8 +279,7 @@
     "outdoor": false,
     "ordinal": -1,
     "name": {
-     "tr": "Alt Zemin",
-     "en": "Lower ground"
+     "tr": "Alt Zemin"
     },
     "short_name": {
      "tr": "AZ",
@@ -477,8 +475,7 @@
     "outdoor": false,
     "ordinal": 0,
     "name": {
-     "tr": "Zemin Kat",
-     "en": "Ground floor"
+     "tr": "Zemin Kat"
     },
     "short_name": {
      "tr": "Z",
@@ -718,8 +715,7 @@
     "outdoor": false,
     "ordinal": 1,
     "name": {
-     "tr": "1. Kat",
-     "en": "1st floor"
+     "tr": "1. Kat"
     },
     "short_name": {
      "tr": "1",
@@ -959,8 +955,7 @@
     "outdoor": false,
     "ordinal": 2,
     "name": {
-     "tr": "2. Kat",
-     "en": "2nd floor"
+     "tr": "2. Kat"
     },
     "short_name": {
      "tr": "2",
