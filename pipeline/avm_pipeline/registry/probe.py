@@ -118,6 +118,32 @@ PARKED_SIGNS = re.compile(
     r"web sitesi yapim asamasinda|yapim asamasinda|under construction|coming soon|cok yakinda"
 )
 
+# A page that asks the visitor to prove it is a browser ("Just a moment…",
+# "Bir dakika lütfen…"). The site is declining automated clients; the survey
+# takes that as a no and never tries to get past it.
+CHALLENGE_TEXT = re.compile(
+    r"just a moment|bir dakika lutfen|checking your browser|attention required|verify(ing)? you are (a )?human|"
+    r"insan oldugunuzu dogrulay|ddos protection by|enable javascript and cookies to continue"
+)
+CHALLENGE_MARKUP = ("cf-chl", "challenge-platform", "/cdn-cgi/challenge", "__cf_chl", "captcha-delivery", "px-captcha")
+
+
+def is_challenge_page(html: str) -> bool:
+    lower = html.lower()
+    if not any(mark in lower for mark in CHALLENGE_MARKUP) and len(html) > 40_000:
+        return False
+    soup = BeautifulSoup(html, "lxml")
+    title = fold(soup.title.get_text(" ", strip=True)) if soup.title else ""
+    for tag in soup(["script", "style", "noscript", "template"]):
+        tag.extract()
+    text = fold(soup.get_text(" ", strip=True))
+    if len(text) > 1200:
+        return False  # a real page that merely mentions one of the phrases
+    return bool(CHALLENGE_TEXT.search(title) or CHALLENGE_TEXT.search(text)) or (
+        len(text) < 200 and any(mark in lower for mark in CHALLENGE_MARKUP)
+    )
+
+
 FLOOR_LABEL = re.compile(
     r"(?<![a-z0-9])("
     r"-?\d\s*\.?\s*kat|kat\s*:?\s*-?\d|zemin kat|zemin|alt zemin|ust zemin|bodrum kat|bodrum|giris kat|"
@@ -196,20 +222,61 @@ FAILURE_REASONS = {
 
 
 def _failure_reason(text: str) -> str:
+    if "certificate does not validate" in text:
+        # Keep the specific finding ("… not valid for this host name").
+        start = text.index("certificate does not validate")
+        return "TLS " + text[start:].split(")")[0].split(": http")[0]
+    if "host name does not resolve" in text:
+        return "the host name does not resolve"
+    if "name lookup failed" in text:
+        return "the name lookup failed (the domain's name servers did not answer)"
+    if "connection refused" in text:
+        return "connection refused by the host"
     for name, reason in FAILURE_REASONS.items():
         if name in text:
             return reason
     return "request failed"
 
 
+def _toggle_www(url: str) -> str | None:
+    """The same address with or without the leading "www."."""
+    parts = urlsplit(url)
+    host = parts.netloc
+    if not host or ":" in host:
+        return None
+    other = host[4:] if host.startswith("www.") else "www." + host
+    if other.count(".") < 1:
+        return None
+    return parts._replace(netloc=other).geturl()
+
+
 def _with_scheme_variants(candidates: list[dict[str, str]]) -> list[dict[str, str]]:
-    """Try each candidate as listed, then with the other scheme (many listed URLs are old http:// ones)."""
+    """Each candidate as listed, then with the other scheme, then with and without "www.".
+
+    Many listed addresses are old http:// ones, and several sites hold a
+    certificate that is valid for only one of the two host names; the variants
+    are tried only after the address as listed has failed.
+    """
     out: list[dict[str, str]] = []
     seen: set[str] = set()
+
+    def other_scheme(url: str) -> str | None:
+        if url.startswith("http://"):
+            return "https://" + url[7:]
+        if url.startswith("https://"):
+            return "http://" + url[8:]
+        return None
+
     for cand in candidates:
         url = cand["url"]
-        other = ("https://" + url[7:]) if url.startswith("http://") else ("http://" + url[8:]) if url.startswith("https://") else None
-        for u, note in ((url, ""), (other, " (other scheme)")):
+        toggled = _toggle_www(url)
+        variants = [
+            (url, ""),
+            (other_scheme(url), " (other scheme)"),
+            (toggled, " (with/without www)"),
+            (other_scheme(toggled) if toggled else None, " (with/without www, other scheme)"),
+        ]
+        for u, note in variants:
             if u and u.rstrip("/") not in seen:
                 seen.add(u.rstrip("/"))
                 out.append({**cand, "url": u, "source": cand["source"] + note})
@@ -224,9 +291,11 @@ def classify_link(href: str, text: str) -> tuple[str, int] | None:
     haystack = fold(unquote(path)) + " | " + fold(text)
     if LINK_EXCLUDE.search(haystack):
         return None
-    if STORE_PATH.search(raw + "/x") and len([p for p in urlsplit(href).path.split("/") if p]) >= 2:
+    if STORE_PATH.search(raw) and len([p for p in urlsplit(href).path.split("/") if p]) >= 2:
         # A single store's page ("/magazalar/adidas"): worth one look to see
-        # whether unit numbers and floors are published, no more.
+        # whether unit numbers and floors are published, no more. The store
+        # word has to be followed by something: "/kategori/magazalar" is the
+        # list itself, not one store.
         return "store_detail", 25
     for kind, score, pattern in LINK_RULES:
         if pattern.search(haystack):
@@ -331,6 +400,47 @@ def _plan_file_check(client: PoliteClient, url: str, mall_id: str) -> dict[str, 
     return info
 
 
+DNS_OVER_HTTPS = "https://cloudflare-dns.com/dns-query"
+DNS_RCODE = {0: "NOERROR", 2: "SERVFAIL", 3: "NXDOMAIN"}
+
+
+def dns_status(client: PoliteClient, host: str) -> str:
+    """Ask a public resolver whether a host name exists at all.
+
+    "NXDOMAIN" is an answer about the name itself: it is gone for everybody,
+    not only from this network. Anything else ("SERVFAIL", a failed lookup)
+    proves nothing and is treated as "did not answer".
+    """
+    try:
+        result = client.request(
+            f"{DNS_OVER_HTTPS}?name={host}&type=A",
+            source_id=f"dns/{host}",
+            kind="api",
+            headers={"accept": "application/dns-json"},
+            store=False,
+            min_interval_s=0.3,
+            terms_note="public DNS-over-HTTPS lookup: does this host name exist?",
+        )
+        answer = json.loads(result.content)
+    except (FetchError, ValueError):
+        return "lookup failed"
+    code = DNS_RCODE.get(answer.get("Status"), f"RCODE {answer.get('Status')}")
+    if code == "NOERROR" and not answer.get("Answer"):
+        return "NOERROR, no address record"
+    return code
+
+
+def add_dns_status(client: PoliteClient, result: dict[str, Any]) -> None:
+    """For a site that could not be reached, record whether its host names exist."""
+    hosts = sorted({urlsplit(a["url"]).netloc for a in result.get("attempts", []) if a.get("outcome") == "unreachable"})
+    if result.get("website") or not hosts:
+        return
+    result["dns"] = {host: dns_status(client, host) for host in hosts}
+    for attempt in result["attempts"]:
+        if attempt.get("outcome") == "unreachable" and result["dns"].get(urlsplit(attempt["url"]).netloc) == "NXDOMAIN":
+            attempt["reason"] = "the host name has no DNS record (NXDOMAIN): the address no longer exists"
+
+
 def probe_site(client: PoliteClient, mall_id: str, candidates: list[dict[str, str]]) -> dict[str, Any]:
     out: dict[str, Any] = {"mall_id": mall_id, "probed_at": utc_now(), "attempts": [], "pages": [], "plan_files": []}
     home = None
@@ -347,7 +457,7 @@ def probe_site(client: PoliteClient, mall_id: str, candidates: list[dict[str, st
             attempt["detail"] = str(exc)[:200]
             _, robots_info = client.robots(cand["url"])
             if robots_info.get("error"):
-                attempt["reason"] = _failure_reason(robots_info["error"])
+                attempt["reason"] = _failure_reason(f"{robots_info['error']} ({robots_info.get('error_detail', '')})")
             elif attempt["outcome"] == "unreachable":
                 attempt["reason"] = f"robots.txt answered HTTP {robots_info.get('http_status')}"
             out["attempts"].append(attempt)
@@ -372,6 +482,9 @@ def probe_site(client: PoliteClient, mall_id: str, candidates: list[dict[str, st
             if final_host and not _same_site(result.final_url, cand["host"]) and not _related_host(final_host, cand["host"]):
                 attempt["outcome"] = "redirects_to_unrelated_host"
                 attempt["other_host"] = final_host
+            elif is_challenge_page(text):
+                attempt["outcome"] = "bot_challenge"
+                out["challenge"] = True
             elif PARKED_SIGNS.search(folded_head) and len(folded_head) < 1500:
                 attempt["outcome"] = "parked_or_placeholder"
             else:
@@ -384,6 +497,7 @@ def probe_site(client: PoliteClient, mall_id: str, candidates: list[dict[str, st
             break
     if not home:
         out["website"] = None
+        add_dns_status(client, out)
         return out
 
     result, text, host = home
@@ -470,6 +584,36 @@ def probe_site(client: PoliteClient, mall_id: str, candidates: list[dict[str, st
     return out
 
 
+def read_less_than_before(new: dict[str, Any], old: dict[str, Any] | None) -> str | None:
+    """Why a revisit read less than the earlier visit did — or None if it did not.
+
+    A site that answered before may, on another day, not answer, answer with
+    an anti-bot challenge, or fail on one of its pages. None of that is news
+    about what the site publishes, so the earlier observation is kept (with
+    its own date) and the revisit is recorded beside it.
+    """
+    if not old or not old.get("website"):
+        return None
+    if not new.get("website"):
+        return "answered with an anti-bot challenge page" if new.get("challenge") else "did not answer"
+    read_before = {p["url"] for p in old.get("pages", [])}
+    failed = [u for u in new.get("fetch_errors", []) if u.split(" (HTTP")[0] in read_before]
+    if failed:
+        return f"{len(failed)} page(s) that were read on the earlier visit failed to load"
+    return None
+
+
+def keep_earlier(new: dict[str, Any], old: dict[str, Any], why: str) -> dict[str, Any]:
+    return {
+        **{k: v for k, v in old.items() if k != "recheck"},
+        "recheck": {
+            "probed_at": new["probed_at"],
+            "outcome": f"{why}; the earlier observation is kept",
+            "attempts": new.get("attempts", []),
+        },
+    }
+
+
 def run(
     limit: int | None = None,
     only: list[str] | None = None,
@@ -504,6 +648,10 @@ def run(
         futures = {pool.submit(work, e): e["mall_id"] for e in todo}
         for n, future in enumerate(as_completed(futures), 1):
             res = future.result()
+            old = existing.get(res["mall_id"])
+            why = read_less_than_before(res, old)
+            if why and old:
+                res = keep_earlier(res, old, why)
             results[res["mall_id"]] = res
             if n % 10 == 0 or n == len(futures):
                 out_path.write_text(
@@ -515,10 +663,29 @@ def run(
     return {"probed": len(todo), "with_working_site": sum(1 for r in results.values() if r.get("website"))}
 
 
+def refresh_dns() -> dict[str, Any]:
+    """Add the DNS answer to every stored result that has none. Contacts no mall site."""
+    out_path = WORK_DIR / "probe_results.json"
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    client = PoliteClient(vault=Vault(), timeout_s=20)
+    counts: Counter[str] = Counter()
+    for result in payload["results"]:
+        if not result.get("website") and "dns" not in result:
+            add_dns_status(client, result)
+        for status in (result.get("dns") or {}).values():
+            counts[status] += 1
+    payload["updated_at"] = utc_now()
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return dict(counts)
+
+
 if __name__ == "__main__":
     import sys
 
     args = sys.argv[1:]
+    if args == ["--dns"]:
+        print(json.dumps(refresh_dns(), ensure_ascii=False, indent=1))
+        sys.exit(0)
     only = [a for a in args if not a.startswith("--")] or None
     retry = "--retry-failed" in args
     print(json.dumps(run(only=only, retry_failed=retry, workers=3 if retry else 6), ensure_ascii=False, indent=1))

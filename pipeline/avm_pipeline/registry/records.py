@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from shapely.geometry import shape
 
 from ..sources.wikidata import parse_point
+from ..textnorm import fold
 from ..vault import REPO_ROOT
 
 SOURCES_DIR = REPO_ROOT / "data" / "registry" / "sources"
@@ -40,7 +41,7 @@ MALL_CLASSES = {"shopping center", "shopping mall", "outlet mall", "strip mall",
 @dataclass
 class SourceRecord:
     source: str  # osm | wikidata | ayd | wikipedia
-    ref: str  # way/123 | Q123 | ayd:3374 | wikipedia:<n>
+    ref: str  # way/123 | Q123 | ayd:3374 | wikipedia:<district>/<name>
     names: list[str]
     point: tuple[float, float] | None = None  # publishable (lon, lat)
     match_point: tuple[float, float] | None = None  # for matching only
@@ -197,16 +198,37 @@ def load_ayd() -> list[SourceRecord]:
     return records
 
 
+def wikipedia_refs(entries: list[dict[str, Any]]) -> list[str]:
+    """One stable reference per list entry: ``wikipedia:<district>/<name>``.
+
+    The reference is built from what the entry says, never from its position:
+    the list is edited all the time, and a position-based reference silently
+    starts to mean a different mall as soon as someone inserts a line above
+    it (this happened between the 2026-11-17 and 2026-11-30 revisions, and
+    moved three reviewed decisions onto the wrong malls). Two entries with the
+    same district and name get ``~2``, ``~3`` … in list order.
+    """
+    seen: dict[str, int] = {}
+    refs = []
+    for entry in entries:
+        district = "-".join(fold(entry.get("district") or "").split()) or "unknown"
+        name = "-".join(fold(entry.get("name") or "").split()) or "unnamed"
+        key = f"wikipedia:{district}/{name}"
+        seen[key] = seen.get(key, 0) + 1
+        refs.append(key if seen[key] == 1 else f"{key}~{seen[key]}")
+    return refs
+
+
 def load_wikipedia() -> list[SourceRecord]:
     payload = json.loads((SOURCES_DIR / "wikipedia_leads.json").read_text(encoding="utf-8"))
     records = []
-    for n, entry in enumerate(payload["entries"]):
+    for ref, entry in zip(wikipedia_refs(payload["entries"]), payload["entries"]):
         alias = re.findall(r"\(([^)]+)\)", entry["name"])
         main = re.sub(r"\s*\([^)]*\)", "", entry["name"]).strip()
         records.append(
             SourceRecord(
                 source="wikipedia",
-                ref=f"wikipedia:{n}",
+                ref=ref,
                 names=_dedupe([main, *alias]),
                 district_claim=entry["district"],
                 data={"entry": entry, "source_url": payload["source"], "revision_id": payload["revision_id"]},

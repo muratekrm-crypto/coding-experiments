@@ -112,3 +112,169 @@ def test_floor_plan_page_without_readable_plan_is_not_assessed():
 def test_grade_a_is_never_assigned_by_the_survey():
     for p in (probe(page("floorplan", iframes=["https://webnav.poilabs.com/?placeId=1"])), probe(page())):
         assert assess(p, True)["grade"] != "A"
+
+
+# --- pages that only exist once scripts have run (browser_check.py) ----------
+
+def shell_probe():
+    """A site whose pages are empty without scripts."""
+    shell = page("home", text_chars=40, js_shell=True)
+    return probe(shell)
+
+
+def rendered(*pages, day="2026-11-30"):
+    return {"mall_id": "x", "checked_on": day, "pages": list(pages)}
+
+
+def shown(kind="floorplan", **kw):
+    base = {"id": f"x--{kind}", "kind": kind, "url": f"https://example-avm.test/{kind}", "http_status": 200, "error": None,
+            "svg_shapes": 0, "svg_text_labels": 0, "canvases": 0, "indoor_map_host": None, "store_links": 0,
+            "screenshot_note": None, "screenshot_note_by": None, "is_floor_plan": None, "plan_form": None}
+    base.update(kw)
+    return base
+
+
+LOOKED = {"screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with a floor selector.",
+          "screenshot_note_by": "reviewer"}
+
+
+def test_script_rendered_site_is_not_assessed_without_a_browser():
+    assert assess(shell_probe(), True, file_checks={})["grade"] == "?"
+
+
+def test_a_rendered_plan_counts_only_after_somebody_looked_at_it():
+    many_shapes = shown(svg_shapes=900, svg_text_labels=120)
+    unseen = assess(shell_probe(), True, file_checks={}, rendered=rendered(many_shapes))
+    assert unseen["grade"] == "?"  # 900 shapes prove nothing: a logo once had 249
+    seen = assess(shell_probe(), True, file_checks={},
+                  rendered=rendered(shown(svg_shapes=900, svg_text_labels=120, is_floor_plan=True, plan_form="vector", **LOOKED)))
+    assert seen["grade"] == "B"
+    assert seen["grade_confidence"] == "low"
+    assert "headless browser on 2026-11-30" in seen["grade_basis"]
+    assert not any("browser-based check" in need for need in seen["needs"])
+    assert any("have a person confirm" in need for need in seen["needs"])
+    assert any("900 SVG shapes" in e["what"] for e in seen["grade_evidence"])
+
+
+def test_a_rendered_raster_plan_is_c_not_b():
+    result = assess(shell_probe(), True, file_checks={},
+                    rendered=rendered(shown(is_floor_plan=True, plan_form="raster", **LOOKED)))
+    assert result["grade"] == "C"
+    assert "raster" in result["floor_plan_form"]
+
+
+def test_a_rendered_store_list_is_d():
+    result = assess(shell_probe(), True, file_checks={}, rendered=rendered(shown("directory", store_links=64)))
+    assert result["grade"] == "D"
+    assert result["grade_confidence"] == "low"
+    assert result["directory"]["store_links_on_one_page"] == 64
+    assert "rendered by script" in result["grade_basis"]
+
+
+def test_too_few_rendered_store_links_change_nothing():
+    assert assess(shell_probe(), True, file_checks={}, rendered=rendered(shown("directory", store_links=5)))["grade"] == "?"
+
+
+def test_nothing_found_is_e_only_when_every_screenshot_was_looked_at():
+    empty = shown("home", **LOOKED, is_floor_plan=False)
+    assert assess(shell_probe(), True, file_checks={}, rendered=rendered(empty))["grade"] == "E"
+    not_looked = shown("home")
+    assert assess(shell_probe(), True, file_checks={}, rendered=rendered(not_looked))["grade"] == "?"
+
+
+def test_a_page_that_failed_to_load_changes_nothing():
+    broken = shown(error="Timeout 45000ms exceeded", is_floor_plan=True, **LOOKED)
+    assert assess(shell_probe(), True, file_checks={}, rendered=rendered(broken))["grade"] == "?"
+
+
+def test_a_grade_settled_by_the_html_is_not_touched_by_the_browser_check():
+    interactive = page("floorplan", vendors=["Mallframe (interactive mall map platform)"])
+    html_b = assess(probe(page(), interactive), True, file_checks={})
+    with_browser = assess(probe(page(), interactive), True, file_checks={},
+                          rendered=rendered(shown(is_floor_plan=False, **LOOKED)))
+    assert html_b["grade"] == with_browser["grade"] == "B"
+    assert with_browser["grade_basis"] == html_b["grade_basis"]
+
+
+def test_plan_page_that_turns_out_to_be_no_plan_leaves_a_directory_site_at_d():
+    plan_page = page("floorplan")
+    directory = page("directory", store_links=80, floor_label_mentions=90)
+    before = assess(probe(page(), plan_page, directory), True, file_checks={})
+    assert before["grade"] == "D" and any("browser-based check" in need for need in before["needs"])
+    after = assess(probe(page(), plan_page, directory), True, file_checks={},
+                   rendered=rendered(shown(is_floor_plan=False, **LOOKED)))
+    assert after["grade"] == "D"
+    assert not any("browser-based check" in need for need in after["needs"])
+    assert after["floor_plan_form"] is None
+    assert any(e["what"].startswith("not a floor plan") for e in after["grade_evidence"])
+
+
+# --- what the first real browser pass taught (2026-11-30) ---------------------
+
+def test_a_parked_domain_seen_in_the_browser_is_a_dead_address_not_a_site():
+    """The HTML was an empty shell and the host name matched the mall: only the browser showed the parking page."""
+    parked = shown("home", site_state="parked", is_floor_plan=False,
+                   screenshot_note="Screenshot looked at on 2026-11-30: a domain-parking page.", screenshot_note_by="reviewer")
+    result = assess(shell_probe(), True, file_checks={}, rendered=rendered(parked))
+    assert result["grade"] == "?"
+    assert result["website"] is None
+    assert result["website_status"] == "no working official website reached"
+    assert "dead, parked or points elsewhere" in result["grade_basis"]
+    assert result["needs"] == ["find the current official website, or confirm closure"]
+
+
+def test_a_parked_domain_overrides_even_a_grade_the_html_had_settled():
+    directory = page("directory", store_links=80, floor_label_mentions=90)
+    parked = shown("home", site_state="parked", **LOOKED)
+    result = assess(probe(page(), directory), True, file_checks={}, rendered=rendered(parked))
+    assert result["grade"] == "?" and result["directory"] is None
+
+
+def test_a_store_list_recognised_by_eye_counts_when_links_cannot_be_counted():
+    logo_grid = shown("directory", store_links=0, is_floor_plan=False, is_directory=True, **LOOKED)
+    result = assess(shell_probe(), True, file_checks={}, rendered=rendered(shown("home", is_floor_plan=False, **LOOKED), logo_grid))
+    assert result["grade"] == "D"
+    assert "recognised as a store list" in result["directory"]["seen"]
+
+
+def test_an_inconclusive_look_never_becomes_nothing_published():
+    """The plan did not load, or sits behind a link nobody opened: that is not 'no plan'."""
+    unsure = shown("floorplan", is_floor_plan=None, inconclusive=True, **LOOKED)
+    result = assess(shell_probe(), True, file_checks={}, rendered=rendered(shown("home", is_floor_plan=False, **LOOKED), unsure))
+    assert result["grade"] == "?"
+    assert any("in a browser again" in need for need in result["needs"])
+    assert any(e["what"].startswith("inconclusive") for e in result["grade_evidence"])
+
+
+def test_a_map_plugin_loaded_on_every_page_is_not_a_published_plan():
+    """Seen on a real site: the plugin's script on the home, store and about pages, and no plan page at all."""
+    plugin = ["Mapplic (interactive SVG map plugin)"]
+    pages = [page("home", vendors=plugin), page("directory", vendors=plugin, store_links=6), page("contact", vendors=plugin)]
+    result = assess(probe(*pages), True, file_checks={})
+    assert result["grade"] != "B"
+    assert result["interactive_map_platform"] is None
+    # On a floor-plan page the same plugin does count.
+    with_plan_page = assess(probe(page("home", vendors=plugin), page("floorplan", vendors=plugin)), True, file_checks={})
+    assert with_plan_page["grade"] == "B"
+
+
+def test_a_hosted_indoor_map_service_counts_wherever_its_signature_is():
+    result = assess(probe(page("home", vendors=["Mallframe (interactive mall map platform)"])), True, file_checks={})
+    assert result["grade"] == "B"
+
+
+def test_a_site_that_may_not_be_the_malls_own_settles_nothing():
+    directory = page("directory", store_links=80, floor_label_mentions=90)
+    other = shown("floorplan", is_floor_plan=False, site_state="doubtful", **LOOKED)
+    result = assess(probe(page(), directory), True, file_checks={}, rendered=rendered(other))
+    assert result["grade"] == "?"
+    assert result["needs"] == ["confirm this is the mall's own website"]
+    assert result["directory"] is None
+
+
+def test_an_inconclusive_look_is_reported_as_a_look_that_settled_nothing():
+    unsure = shown("floorplan", is_floor_plan=None, inconclusive=True, **LOOKED)
+    result = assess(shell_probe(), True, file_checks={}, rendered=rendered(unsure))
+    assert result["grade"] == "?"
+    assert "did not show a plan that could be assessed" in result["grade_basis"]
+    assert result["needs"] == ["open the floor-plan page in a browser again (the first look settled nothing)"]

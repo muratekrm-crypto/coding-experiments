@@ -67,6 +67,11 @@ INTERACTIVE_VENDORS = (
     "Cartogram",
 )
 
+# Plugins for drawing clickable maps on any website. Unlike a hosted indoor-map
+# service, their script can sit on every page of a site that has no plan page
+# at all (seen on one mall's site, which was graded B for it).
+SITE_WIDE_PLUGINS = ("Mapplic", "Image Map Pro", "ImageMapster")
+
 NOT_A_MAP_HOST = (
     "google.",
     "youtube.",
@@ -91,6 +96,7 @@ OUTCOME_TEXT = {
     "unreachable": "the site did not answer from the survey environment",
     "robots_disallowed": "robots.txt forbids automated access",
     "http_403": "the site refuses automated clients (HTTP 403)",
+    "bot_challenge": "the site answered with an anti-bot challenge page, which the survey does not try to pass",
     "http_404": "the listed address returns HTTP 404",
     "parked_or_placeholder": "the listed domain shows a parking or placeholder page",
     "redirects_to_unrelated_host": "the listed domain redirects to an unrelated site",
@@ -170,10 +176,165 @@ def _iframe_host(url: str) -> str:
 
 
 def assess(probe: dict[str, Any] | None, has_candidates: bool,
-           file_checks: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+           file_checks: dict[str, dict[str, Any]] | None = None,
+           rendered: dict[str, Any] | None = None) -> dict[str, Any]:
     """Grade one mall. ``file_checks`` are the answers of ``plan_check.py``
-    (default: those on disk); pass ``{}`` to grade on file names alone."""
+    (default: those on disk); pass ``{}`` to grade on file names alone.
+    ``rendered`` is the mall's entry in ``browser_check.json``: what its pages
+    showed in a headless browser, for sites that are drawn by script."""
     checks = load_file_checks() if file_checks is None else file_checks
+    result = _assess_html(probe, has_candidates, checks)
+    if rendered and result.get("website"):
+        apply_rendered(result, rendered)
+    return result
+
+
+RENDERED_STORE_LINKS_MIN = 12
+
+
+def apply_rendered(result: dict[str, Any], rendered: dict[str, Any]) -> None:
+    """Let what a headless browser showed change a grade the HTML could not settle.
+
+    Used only where the HTML left the question open: a site that is empty
+    without scripts, or a floor-plan page whose content could not be read. A
+    floor plan counts only if somebody looked at the screenshot and wrote down
+    that it is one — a count of shapes has been wrong before. A store list
+    counts when the rendered page links to at least twelve store pages.
+    The result is always marked low confidence and names how it was seen.
+    """
+    pages = [p for p in rendered.get("pages", []) if not p.get("error")]
+    day = rendered.get("checked_on")
+    how = f"seen in a headless browser on {day}"
+    if any(p.get("site_state") == "parked" for p in pages):
+        # The address answers, but with a domain-parking or for-sale page that
+        # only a browser shows. It is not the mall's site, whatever its name.
+        parked = next(p for p in pages if p.get("site_state") == "parked")
+        result.update(
+            parked=True, content_read=True,
+            grade="?", grade_confidence="low", website=None, website_status="no working official website reached",
+            floor_plan_form=None, interactive_map_platform=None, directory=None,
+            grade_basis="Every listed web address is dead, parked or points elsewhere; the mall may have a new "
+                        "address or may have closed.",
+            needs=["find the current official website, or confirm closure"],
+            grade_evidence=[{"url": parked["url"], "what": f"domain-parking or for-sale page ({how}); "
+                                                           f"{parked.get('screenshot_note') or ''}".strip()}],
+            website_attempts=[f"{parked['url']}: the listed domain shows a parking or for-sale page ({how})"],
+        )
+        return
+    if any(p.get("screenshot_note") for p in pages):
+        result["content_read"] = True  # somebody saw what the site shows
+    open_question = (
+        result["grade"] == "?"
+        or any("browser-based check" in need for need in result["needs"])
+        or any(p.get("site_state") == "doubtful" for p in pages)
+    )
+    if not open_question or not pages:
+        return
+    plan = next((p for p in pages if p.get("is_floor_plan") is True), None)
+    stores = max((p.get("store_links", 0) for p in pages), default=0)
+    directory_page = next((p for p in pages if p.get("store_links", 0) == stores), None) if stores else None
+    by_eye = next((p for p in pages if p.get("is_directory")), None)
+    inconclusive = [p for p in pages if p.get("inconclusive")]
+    looked_at_all = all(p.get("screenshot_note") for p in pages) and not inconclusive
+    evidence = list(result["grade_evidence"])
+
+    def describe(p: dict[str, Any]) -> str:
+        drawn = f"{p.get('svg_shapes', 0)} SVG shapes, {p.get('svg_text_labels', 0)} text labels, {p.get('canvases', 0)} canvas(es)"
+        note = f"; {p['screenshot_note']} — by {p.get('screenshot_note_by')}" if p.get("screenshot_note") else ""
+        return f"rendered page ({how}): {drawn}{note}"
+
+    had_directory = result["grade"] == "D"
+    if stores >= RENDERED_STORE_LINKS_MIN and not result.get("directory"):
+        result["directory"] = {
+            "store_links_on_one_page": stores,
+            "floor_mentions_on_one_page": 0,
+            "lists_floors": False,
+            "unit_number_mentions": 0,
+            "pages": [directory_page["url"]],
+            "seen": how,
+        }
+        evidence.append({"url": directory_page["url"], "what": f"store directory, {stores} store links on the rendered page ({how})"})
+    elif by_eye is not None and not result.get("directory"):
+        result["directory"] = {
+            "store_links_on_one_page": by_eye.get("store_links", 0),
+            "floor_mentions_on_one_page": 0,
+            "lists_floors": False,
+            "unit_number_mentions": 0,
+            "pages": [by_eye["url"]],
+            "seen": how + "; recognised as a store list by whoever looked at the screenshot",
+        }
+        evidence.append({"url": by_eye["url"], "what": "store directory — " + describe(by_eye)})
+    has_directory = had_directory or stores >= RENDERED_STORE_LINKS_MIN or by_eye is not None
+
+    if plan is not None:
+        form = plan.get("plan_form") or "interactive"
+        evidence.append({"url": plan["url"], "what": describe(plan)})
+        if form == "raster":
+            result["grade"] = "C"
+            result["floor_plan_form"] = f"raster image shown by script ({how})"
+            result["grade_basis"] = (
+                "The official site shows floor-plan images through script" + (" and a store directory" if has_directory else "")
+                + f" ({how}; the screenshot was looked at)."
+            )
+        else:
+            result["grade"] = "B"
+            result["interactive_map_platform"] = plan.get("indoor_map_host") or result.get("interactive_map_platform")
+            platform = result["interactive_map_platform"]
+            result["floor_plan_form"] = (f"interactive map ({platform})" if platform else f"{form} plan drawn by script") + f" ({how})"
+            result["grade_basis"] = (
+                f"The official site publishes an interactive or vector floor plan, drawn by script ({how}; "
+                "the screenshot was looked at)."
+            )
+        result["grade_confidence"] = "low"
+        result["needs"] = [n for n in result["needs"] if "browser-based check" not in n]
+        result["needs"].append("have a person confirm what the rendered plan shows")
+    elif has_directory and (result["grade"] != "D" or looked_at_all):
+        if result["grade"] != "D":
+            result["grade"] = "D"
+            result["grade_basis"] = f"The official site publishes a store directory, rendered by script ({how}); no floor plan was found."
+            result["grade_confidence"] = "low"
+        if looked_at_all:
+            # The floor-plan page was opened and looked at, and it shows no plan.
+            for p in pages:
+                if p.get("is_floor_plan") is False:
+                    evidence.append({"url": p["url"], "what": "not a floor plan — " + describe(p)})
+            result["floor_plan_form"] = None
+            result["needs"] = [n for n in result["needs"] if "browser-based check" not in n]
+    elif looked_at_all and result["grade"] == "?":
+        result["grade"] = "E"
+        result["grade_basis"] = (
+            f"The site was opened in a headless browser ({len(pages)} page(s), {how}) and the screenshots were looked "
+            "at; no floor plan and no store directory were found."
+        )
+        result["grade_confidence"] = "low"
+        for p in pages[:2]:
+            evidence.append({"url": p["url"], "what": describe(p)})
+        result["needs"] = [n for n in result["needs"] if "browser-based check" not in n]
+        result["needs"].append("confirm by eye that nothing is published")
+    for p in inconclusive[:2]:
+        evidence.append({"url": p["url"], "what": "inconclusive — " + describe(p)})
+    if inconclusive and plan is None:
+        # Somebody looked, and the look settled nothing: say that, not "nobody has looked".
+        result["needs"] = [n for n in result["needs"] if "browser-based check" not in n]
+        result["needs"].append("open the floor-plan page in a browser again (the first look settled nothing)")
+        if result["grade"] == "?":
+            result["grade_basis"] = (
+                f"The site was opened in a headless browser on {day}, but its floor-plan page did not show a plan that "
+                "could be assessed (it did not load, or sits behind a link that was not opened)."
+            )
+    if any(p.get("site_state") == "doubtful" for p in pages):
+        # What the browser showed may not be this mall's own website at all.
+        result.update(
+            grade="?", grade_confidence="low", doubtful_site=True, directory=None, floor_plan_form=None,
+            grade_basis=f"A website answered, but what it shows ({how}) may not be this mall's own site; nothing can be concluded.",
+            needs=["confirm this is the mall's own website"],
+        )
+    result["grade_evidence"] = evidence[-8:] if len(evidence) > 8 else evidence
+
+
+def _assess_html(probe: dict[str, Any] | None, has_candidates: bool,
+                 checks: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """The grade as far as the site's HTML and the files it links can tell."""
     result: dict[str, Any] = {
         "grade": "?",
         "grade_basis": None,
@@ -202,7 +363,9 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool,
         for attempt in probe.get("attempts", []):
             outcome = attempt.get("outcome", "unknown")
             text = OUTCOME_TEXT.get(outcome, outcome)
-            if attempt.get("reason"):
+            if "no DNS record" in (attempt.get("reason") or ""):
+                text = attempt["reason"]  # says it all: nothing "did not answer", the name is gone
+            elif attempt.get("reason"):
                 text += f" ({attempt['reason']})"
             if attempt.get("other_host"):
                 text += f" → {attempt['other_host']}"
@@ -212,14 +375,28 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool,
         result["website_status"] = "no working official website reached"
         result["website_attempts"] = outcomes
         kinds = {a.get("outcome") for a in probe.get("attempts", [])}
-        if kinds <= {"parked_or_placeholder", "redirects_to_unrelated_host", "http_404"}:
+        dead_kinds = {"parked_or_placeholder", "redirects_to_unrelated_host", "http_404"}
+        # A host name with no DNS record (NXDOMAIN, asked of a public resolver)
+        # is gone for everybody, not only from here.
+        dns = probe.get("dns") or {}
+
+        def is_dead(attempt: dict[str, Any]) -> bool:
+            return attempt.get("outcome") in dead_kinds or dns.get(attempt["url"].split("/")[2]) == "NXDOMAIN"
+
+        if probe.get("attempts") and all(is_dead(a) for a in probe["attempts"]):
             result["grade_basis"] = (
                 "Every listed web address is dead, parked or points elsewhere; the mall may have a new "
                 "address or may have closed."
             )
             result["needs"].append("find the current official website, or confirm closure")
-        elif "http_403" in kinds or "robots_disallowed" in kinds:
+        elif "http_403" in kinds or "robots_disallowed" in kinds or "bot_challenge" in kinds:
             result["grade_basis"] = "The official site does not admit automated clients; it must be checked by a person."
+            result["needs"].append("manual check in a browser")
+        elif any("certificate does not validate" in (a.get("reason") or "") for a in probe.get("attempts", [])):
+            result["grade_basis"] = (
+                "The site's HTTPS certificate does not validate, so the survey did not read it "
+                "(an automated client must not ignore that); it must be checked by a person."
+            )
             result["needs"].append("manual check in a browser")
         else:
             result["grade_basis"] = (
@@ -239,6 +416,10 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool,
     for page in pages:
         for vendor in page.get("vendors", []):
             if any(v in vendor for v in INTERACTIVE_VENDORS):
+                # A general-purpose plugin is often loaded on every page of a
+                # site; it says "interactive plan" only on a plan page.
+                if any(v in vendor for v in SITE_WIDE_PLUGINS) and page["kind"] not in ("floorplan", "map"):
+                    continue
                 platform = platform or vendor
                 evidence.append({"url": page["url"], "what": f"signature of {vendor}"})
         for frame in page.get("iframes", []):
@@ -381,6 +562,9 @@ def assess(probe: dict[str, Any] | None, has_candidates: bool,
         result["grade"] = "?"
         result["grade_basis"] = "The site is rendered by script; its pages are empty without a browser."
         result["needs"].append("browser-based check")
+        # Nothing of the site's content was read: an empty shell on a host
+        # named after the mall may just as well be a parked domain.
+        result["content_read"] = False
     else:
         result["grade"] = "E"
         result["grade_basis"] = f"The official site was read ({len(pages)} page(s)); no floor plan and no store directory were found."

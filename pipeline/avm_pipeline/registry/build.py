@@ -486,8 +486,9 @@ def _attach_search_results(entities: list[dict[str, Any]]) -> None:
         if entity is None:
             continue
         id_at_search[row["mall_id_at_search"]] = entity
+        searched_on = row.get("searched_on") or payload.get("searched_on")
         entity["website_search"] = {
-            "searched_on": payload["searched_on"],
+            "searched_on": searched_on,
             "url": row["url"],
             "kind": row["kind"],
             "confidence": row["confidence"],
@@ -501,16 +502,19 @@ def _attach_search_results(entities: list[dict[str, Any]]) -> None:
             if host and host not in known:
                 entity["website_candidates"].append({
                     "url": row["url"], "host": host,
-                    "source": f"web search {payload['searched_on']} ({row['confidence']} confidence)",
+                    "source": f"web search {searched_on} ({row['confidence']} confidence)",
                 })
         if row.get("lead"):
             entity["status_leads"].append({
                 "kind": row["lead"]["kind"], "summary": row["lead"]["summary"], "source_url": row["status_note_url"],
-                "found": payload["searched_on"], "verified": False,
+                "found": searched_on, "verified": False,
             })
             entity["review_flags"].append(f"status_lead_{row['lead']['kind']}")
+    by_id = {entity["mall_id"]: entity for entity in entities}
     for pair in payload.get("possibly_same", []):
-        a, b = id_at_search.get(pair["a"]), id_at_search.get(pair["b"])
+        # A mall that needed no search (its site was known) is found by its own id.
+        a = id_at_search.get(pair["a"]) or by_id.get(pair["a"])
+        b = id_at_search.get(pair["b"]) or by_id.get(pair["b"])
         if a and b and a is not b:
             a["possibly_same_as"].append({"mall_id": b["mall_id"], "why": pair["why"]})
             b["possibly_same_as"].append({"mall_id": a["mall_id"], "why": pair["why"]})
@@ -518,8 +522,26 @@ def _attach_search_results(entities: list[dict[str, Any]]) -> None:
             b["review_flags"].append("possibly_same_as_another_entry")
 
 
+def stale_overrides(prepared: Prepared) -> list[dict[str, Any]]:
+    """Reviewed decisions that name a source record which no longer exists.
+
+    A decision in ``overrides.json`` is tied to source records by reference.
+    When a source drops or renames a record the decision silently stops
+    applying, so it is reported here and a person has to look at it again.
+    """
+    known = {r.ref for r in prepared.records} | {r.ref for r in prepared.dropped_outside_province}
+    stale = []
+    for kind in ("merge", "keep_separate"):
+        for entry in prepared.overrides.get(kind, []):
+            missing = [ref for ref in entry["refs"] if ref not in known]
+            if missing:
+                stale.append({"kind": kind, "refs": entry["refs"], "missing": missing, "reason": entry.get("reason")})
+    return stale
+
+
 def build() -> dict[str, Any]:
     prepared = prepare_records()
+    stale = stale_overrides(prepared)
     clusters, merges, reviews = match.cluster(prepared.records, prepared.overrides)
     by_ref = {r.ref: r for r in prepared.records}
 
@@ -597,6 +619,7 @@ def build() -> dict[str, Any]:
             {
                 "built_at": payload["built_at"],
                 "note": "Pairs the matcher did not decide. Resolve by adding an entry to data/registry/overrides.json.",
+                "stale_overrides": stale,
                 "pairs": [
                     {**ev.as_dict(), "a_record": describe(ev.a), "b_record": describe(ev.b)}
                     for ev in sorted(reviews, key=lambda e: -e.similarity)
@@ -615,6 +638,7 @@ def build() -> dict[str, Any]:
         "entities": len(entities),
         "excluded": Counter(e["reason"] for e in excluded).most_common(),
         "review_pairs": len(reviews),
+        "stale_overrides": stale,
         "evidence": Counter(e["evidence"] for e in entities).most_common(),
     }
 

@@ -48,6 +48,40 @@ class FetchError(Exception):
     pass
 
 
+_CERT_REASONS = (
+    ("hostname mismatch", "the certificate is not valid for this host name"),
+    ("self-signed certificate in certificate chain", "the certificate chain ends in a self-signed certificate"),
+    ("self-signed certificate", "the certificate is self-signed"),
+    ("self signed certificate", "the certificate is self-signed"),
+    ("certificate has expired", "the certificate has expired"),
+    ("unable to get local issuer certificate", "the certificate chain is incomplete or its issuer is not trusted"),
+)
+
+
+def describe_failure(exc: BaseException) -> str:
+    """A short, specific reason for a failed request, for the survey notes.
+
+    A certificate that does not validate is a fact about the site, and a
+    different one from "the site did not answer": a person can still open
+    such a site in a browser, while this client must not ignore the failure.
+    """
+    text = str(exc).lower()
+    if "certificate_verify_failed" in text or "certificate verify failed" in text:
+        for needle, reason in _CERT_REASONS:
+            if needle in text:
+                return "certificate does not validate: " + reason
+        return "certificate does not validate"
+    # A host name with no DNS record is gone for everybody; a reset or a
+    # refusal may be this network only. The survey words them differently.
+    if "temporary failure in name resolution" in text:
+        return "name lookup failed"  # the domain's name servers did not answer: not proof that it is gone
+    if any(sign in text for sign in ("name or service not known", "no address associated")):
+        return "host name does not resolve"
+    if "connection refused" in text:
+        return "connection refused"
+    return type(exc).__name__
+
+
 @dataclass
 class FetchResult:
     url: str
@@ -134,6 +168,7 @@ class PoliteClient:
                     policy = RobotsPolicy.disallow_all()
             except requests.RequestException as exc:
                 info["error"] = type(exc).__name__
+                info["error_detail"] = describe_failure(exc)
                 policy = RobotsPolicy.disallow_all()
             info["state"] = policy.state
             self._robots[origin] = (policy, info)
@@ -211,7 +246,9 @@ class PoliteClient:
                         stream=True,
                     )
                 except requests.RequestException as exc:
-                    raise FetchError(f"{type(exc).__name__}: {current}") from exc
+                    detail = describe_failure(exc)
+                    label = type(exc).__name__ if detail == type(exc).__name__ else f"{type(exc).__name__} ({detail})"
+                    raise FetchError(f"{label}: {current}") from exc
                 finally:
                     self._last_request[current_host] = time.monotonic()
             location = resp.headers.get("Location")

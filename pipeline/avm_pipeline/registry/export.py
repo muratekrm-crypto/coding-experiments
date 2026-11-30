@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import Counter, defaultdict
 from typing import Any
 
@@ -46,6 +47,14 @@ EDGE_LABELS = {
 }
 
 
+def _reason_group(basis: str | None) -> str:
+    """The reason a mall is ungraded, without the date and confidence that vary from row to row."""
+    basis = basis or "no reason recorded"
+    if basis.startswith("No official website is listed in any source, and a web search"):
+        return "No official website is listed in any source, and a web search found none."
+    return re.sub(r" \(?(seen in a headless browser )?on \d{4}-\d{2}-\d{2}\)?", "", basis)
+
+
 def _name_on_site(entity: dict[str, Any], probe: dict[str, Any] | None) -> bool | None:
     """Does the reached website mention the mall's name (in a page title or in its host name)?"""
     if not probe or not probe.get("website"):
@@ -60,6 +69,12 @@ def _name_on_site(entity: dict[str, Any], probe: dict[str, Any] | None) -> bool 
             tokens.add(compact)
     haystack = fold(" ".join((p.get("title") or "") for p in probe.get("pages", [])))
     host = fold(probe["website"].split("/")[2]).replace(" ", "")
+    # A short name can be the whole host: "İMÇ" at imc.org.tr. Three letters
+    # are too few to look for inside other words, but enough as an exact label.
+    labels = {part for part in probe["website"].split("/")[2].lower().split(".") if part != "www"}
+    short = {t for name in [entity["name"]] + [a["name"] for a in entity["aliases"]] for t in fold(name or "").split() if len(t) == 3}
+    if short & labels:
+        return True
     return any(t in haystack.replace(" ", "") or t in host for t in tokens) if tokens else None
 
 
@@ -69,7 +84,9 @@ def _status(entity: dict[str, Any], a: dict[str, Any], name_on_site: bool | None
     lead_kinds = {l["kind"] for l in leads}
     wp_closed = [h for h in hints if h["hint"] in ("closed", "demolished")]
     ayd = any(h["hint"] == "listed_as_operating" for h in hints)
-    site_ok = a["website_status"] == "reachable" and name_on_site is not False
+    # "Answered" means that its content was read. A shell that is empty without
+    # scripts proves only that the address serves something.
+    site_ok = a["website_status"] == "reachable" and name_on_site is not False and a.get("content_read", True)
     evidence: list[str] = []
     notes: list[str] = []
 
@@ -116,33 +133,72 @@ def export() -> dict[str, Any]:
     browser_path = WORK_DIR / "browser_check.json"
     if browser_path.exists():
         payload = json.loads(browser_path.read_text(encoding="utf-8"))
-        browser = {r["mall_id"]: {**r, "checked_on": payload["checked_on"]} for r in payload["results"]}
+        browser = {r["mall_id"]: {"checked_on": payload.get("checked_on"), **r} for r in payload["results"]}
+
+    terms: dict[str, dict[str, Any]] = {}
+    terms_path = WORK_DIR / "terms_review.json"
+    if terms_path.exists():
+        terms = {r["key"]: r for r in json.loads(terms_path.read_text(encoding="utf-8"))["sites"]}
 
     malls: list[dict[str, Any]] = []
     for e in entities["entities"]:
         probe = probes.get(e["mall_id"])
-        a = assess(probe, bool(e["website_candidates"]))
+        a = assess(probe, bool(e["website_candidates"]), rendered=browser.get(e["mall_id"]))
         on_site = _name_on_site(e, probe)
         flags = list(e["review_flags"])
         search = e.get("website_search")
+        if not e["website_candidates"] and search and not search.get("url"):
+            # No source lists a site and a search found none: say so, and say
+            # what that would mean, instead of leaving a bare "not assessed".
+            a["grade_basis"] = (
+                f"No official website is listed in any source, and a web search on {search['searched_on']} found none "
+                f"({search['confidence']} confidence). If the mall has no website, nothing is published and the grade is E."
+            )
+            a["needs"] = ["confirm that the mall has no website (then grade E), or supply its address"]
+        rendered_pages = (browser.get(e["mall_id"]) or {}).get("pages") or []
+        if a.get("doubtful_site"):
+            flags.append("website_may_not_be_the_malls_own")
+        if any(page.get("site_state") == "single_shop" for page in rendered_pages):
+            flags.append("may_be_a_single_shop_not_a_mall")
         if a["website"] and on_site is False:
             flags.append("website_does_not_mention_mall_name")
             a["needs"].append("confirm this is the mall's own website")
             if a["grade"] in ("D", "E"):
                 a["grade"], a["grade_confidence"] = "?", "low"
                 a["grade_basis"] = "A website answered, but its pages do not mention this mall's name; nothing can be concluded."
-        if not a["website"] and search and search.get("url") and not search.get("new_domain"):
+        if not a["website"] and not a.get("parked") and search and search.get("url") and not search.get("new_domain"):
             a["website_status"] = "official site confirmed by web search; it did not answer from the survey environment"
             a["website"] = search["url"]
             a["website_reached"] = False
         else:
             a["website_reached"] = bool(a["website"])
         st = _status(e, a, on_site)
+        recheck = (probe or {}).get("recheck")
+        if recheck:
+            st["status_notes"].append(
+                f"the official website did not answer when it was visited again on {recheck['probed_at'][:10]}; "
+                "the earlier observation is kept"
+            )
+        terms_row = terms.get(e["mall_id"])
+        terms_of_use = None
+        if terms_row:
+            summary = terms_row.get("summary") or {}
+            terms_of_use = {
+                "checked_on": terms_row["checked_at"][:10],
+                "outcome": terms_row["outcome"],
+                "pages_read": [p["url"] for p in terms_row.get("pages", [])],
+                "terms_page_found": summary.get("terms_page_found"),
+                "restricts_copying_or_reuse": summary.get("restricts_copying_or_reuse"),
+                "forbids_automated_access": summary.get("forbids_automated_access"),
+                "read_by": terms_row["read_by"],
+                "note": "A reading aid, not a legal opinion; the quoted sentences are in work/terms_review.json. "
+                        "A missing terms page is not permission.",
+            }
         # A working official website that names the mall is a source in its own
         # right: the operator's. It lifts a lead to a single source, and a
         # single source to a corroborated entry.
         evidence, evidence_sources = e["evidence"], list(e["evidence_sources"])
-        if a["website_reached"] and on_site:
+        if a["website_reached"] and on_site and a.get("content_read", True):
             evidence_sources.insert(0, "official website")
             evidence = {"lead_only": "single_source", "single_source": "corroborated"}.get(evidence, evidence)
         years = sorted({y["year"] for y in e["opening_years"]})
@@ -187,6 +243,7 @@ def export() -> dict[str, Any]:
             "interactive_map_platform": a["interactive_map_platform"],
             "directory": a["directory"],
             "browser_check": browser.get(e["mall_id"]),
+            "terms_of_use": terms_of_use,
             "probed_at": a.get("probed_at"),
             "evidence": evidence,
             "evidence_sources": evidence_sources,
@@ -215,6 +272,8 @@ def export() -> dict[str, Any]:
             "ayd": "AYD directory of malls in operation, https://ayd.org.tr/alisveris-merkezleri — © AYD, used as a cross-reference",
             "wikipedia": "tr.wikipedia.org 'İstanbul'daki alışveriş merkezleri listesi' — CC BY-SA 4.0, lead only",
             "websites": "each mall's official website, surveyed with robots.txt respected",
+            "terms_of_use": "read for the sites graded B or C (work/terms_review.json); a reading aid, not a legal opinion",
+            "osm_alternatives_tried": meta["sources"].get("osm_alternatives_tried"),
             "not_available": meta["sources"].get("ibb_acik_veri"),
         },
         "license_note": "Coordinates, districts and footprint references come from OpenStreetMap: the registry is a "
@@ -225,7 +284,8 @@ def export() -> dict[str, Any]:
             "C": "official raster plan (+ store directory)",
             "D": "store directory only",
             "E": "website read; no plan and no directory found",
-            "?": "not assessed (no website known, site unreachable or closed to robots, or plan drawn by script)",
+            "?": "not assessed (no website known, site unreachable, closed to robots or with a certificate that does not "
+                 "validate, or a script-drawn page nobody has looked at)",
         },
     }
     (REGISTRY_DIR / "istanbul_malls.json").write_text(
@@ -270,6 +330,12 @@ def export() -> dict[str, Any]:
             "directory_lists_floors": directory.get("lists_floors", ""),
             "grade_evidence_urls": " | ".join(ev["url"] for ev in m["grade_evidence"][:4]),
             "grade_needs": "; ".join(m["grade_needs"]),
+            "terms_checked_on": (m["terms_of_use"] or {}).get("checked_on", ""),
+            "terms_page_found": (m["terms_of_use"] or {}).get("terms_page_found", ""),
+            "terms_restrict_copying_or_reuse": (
+                "" if (m["terms_of_use"] or {}).get("restricts_copying_or_reuse") is None
+                else (m["terms_of_use"] or {}).get("restricts_copying_or_reuse")
+            ),
             "evidence": m["evidence"],
             "evidence_sources": "; ".join(m["evidence_sources"]),
             "edge_case_types": "; ".join(c["type"] for c in m["edge_cases"]),
@@ -344,7 +410,9 @@ def export() -> dict[str, Any]:
         "interactive_map_platforms": dict(Counter(
             (m["interactive_map_platform"] or "").split(" (")[0] for m in malls if m["interactive_map_platform"]
         ).most_common()),
-        "not_assessed_reasons": dict(Counter(m["grade_basis"] for m in malls if m["data_grade"] == "?").most_common()),
+        "not_assessed_reasons": dict(Counter(_reason_group(m["grade_basis"]) for m in malls if m["data_grade"] == "?").most_common()),
+        "terms_of_use_read": sum(1 for m in malls if m["terms_of_use"]),
+        "browser_checked": sum(1 for m in malls if m["browser_check"]),
         "edge_case_types": dict(Counter(c["type"] for m in malls for c in m["edge_cases"]).most_common()),
         "malls_with_any_edge_case_hint": sum(1 for m in malls if m["edge_cases"]),
         "districts_with_no_mall": sorted(set(d.names) - {m["district"] for m in malls if m["district"]}),
