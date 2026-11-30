@@ -143,6 +143,8 @@ export interface PackConnector {
 export interface UnmatchedDirectoryEntry {
   name: string;
   category: string;
+  /** Optional: when the pack does not give it, search reads it off the placed shops of the same category. */
+  group?: PlaceGroup;
   unit_number: string | null;
   level_ordinal: number;
   level_label: string;
