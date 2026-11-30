@@ -6,7 +6,13 @@
  *
  *   fastest       every edge
  *   step_free     no stairs, steps, escalators or travelators (lifts and ramps only)
- *   no_escalator  no escalators (stairs, lifts, ramps and travelators remain)
+ *   no_escalator  the brief's "avoid escalators (for strollers)": no escalators,
+ *                 and no stairs or steps either — a route that sends a stroller
+ *                 down four flights of stairs is not a stroller route. Lifts,
+ *                 ramps and travelators remain.
+ *
+ * Where a profile leaves no way through there is no route: the caller gets
+ * null, never the nearest thing that almost fits.
  *
  * Escalators and travelators are one-way edges in their verified direction.
  * A connector whose direction is unknown has no edge at all, so no profile can
@@ -20,8 +26,13 @@ export type Profile = 'fastest' | 'step_free' | 'no_escalator';
 export const PROFILE_EXCLUDES: Record<Profile, EdgeKind[]> = {
   fastest: [],
   step_free: ['stairs', 'steps', 'escalator', 'movingwalkway'],
-  no_escalator: ['escalator'],
+  no_escalator: ['escalator', 'stairs', 'steps'],
 };
+
+/** A route between a place and itself, or two places behind the same door: nothing to walk. */
+export function isAlreadyThere(route: Route): boolean {
+  return route.legs.length === 0;
+}
 
 interface Arc {
   to: number;
