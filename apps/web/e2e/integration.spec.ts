@@ -15,6 +15,7 @@ interface PackPlace {
   name: { tr?: string; en?: string } | null;
   gate_label?: string | null;
   level: number | null;
+  point: [number, number];
   nodes: number[];
 }
 
@@ -89,6 +90,21 @@ test.describe('search, as the screen builds it', () => {
     await expect(page.getByTestId('unplaced-results')).toContainText('Teras Kafe Demo');
     await page.getByRole('button', { name: 'WC', exact: true }).click();
     await expect(page.getByTestId('unplaced-results')).toHaveCount(0);
+  });
+});
+
+test.describe('every kind of restroom the brief names', () => {
+  test('the family restroom is found by its own words, listed by the WC chip, and can be routed to', async ({ page }) => {
+    await openDemo(page);
+    await searchFor(page, 'aile tuvaleti');
+    await expect(allRowTitles(page).first()).toHaveText('Aile WC');
+    await page.getByRole('button', { name: 'WC', exact: true }).click();
+    const titles = await allRowTitles(page).allTextContents();
+    for (const kind of ['WC (Erkek)', 'WC (Kadın)', 'Engelli WC', 'Aile WC']) expect(titles, kind).toContain(kind);
+    await page.getByTestId('sheet-results').locator('.row', { hasText: 'Aile WC' }).click();
+    await expect(page.getByTestId('place-details')).toContainText('Aile WC');
+    await page.getByTestId('directions').click();
+    await expect(page.getByTestId('route-steps').locator('li').last()).toContainText('Varış: Aile WC');
   });
 });
 
@@ -236,11 +252,21 @@ test.describe('emergency exits the mall publishes: shown, never routed', () => {
 
   test('the map draws it with its own pictogram, and the legend explains it', async ({ page }) => {
     await openDemo(page, '?level=2');
-    const drawn = await page.evaluate(() => {
-      const map = (window as unknown as { __avmMap: { queryRenderedFeatures: (o?: unknown) => Array<{ properties: Record<string, unknown> }>; jumpTo: (o: unknown) => void } }).__avmMap;
-      return map.queryRenderedFeatures().filter((f) => String(f.properties.icon ?? '').includes('emergency_exit')).length;
-    });
-    expect(drawn).toBeGreaterThanOrEqual(1);
+    const exit = (await places(page)).find((p) => p.facility === 'emergency_exit' && p.level === 2)!;
+    // Look at the exit itself: whether a mark survives label collisions at the opening view depends on fonts and screen size.
+    await page.evaluate((point) => {
+      (window as unknown as { __avmMap: { jumpTo: (o: unknown) => void } }).__avmMap.jumpTo({ center: point, zoom: 19.5, pitch: 0 });
+    }, exit.point);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const map = (window as unknown as { __avmMap: { queryRenderedFeatures: () => Array<{ properties: Record<string, unknown> }> } }).__avmMap;
+            return map.queryRenderedFeatures().filter((f) => String(f.properties.icon ?? '').includes('emergency_exit')).length;
+          }),
+        { timeout: 15_000 },
+      )
+      .toBeGreaterThanOrEqual(1);
     await page.getByRole('button', { name: 'Gösterim' }).click();
     await expect(page.getByTestId('legend-emergency-exit')).toContainText('rotalarda hiç kullanılmaz');
   });

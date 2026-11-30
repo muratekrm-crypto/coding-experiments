@@ -391,7 +391,7 @@ Honesty features you can see working on the sample data:
   hours, parking and transit read "Bilinmiyor", because no source has been
   collected for them.
 
-Demo AVM has 5 mapped floors, 176 units, 73 tenants, 5 entrances and 19
+Demo AVM has 5 mapped floors, 177 units, 73 tenants, 5 entrances and 19
 connectors (4 lifts, 3 stairs, 8 escalators, 2 travelators, a ramp and a flight
 of steps). Its curved façade, angled wing and elliptical atrium are
 there to exercise the hard geometric cases. It now also carries a (synthetic)
@@ -405,7 +405,7 @@ On 2026-11-30 a second agent was given the brief and the built app — not this
 report — and clicked through all ten app features and the rules in a headless
 browser, at desktop and phone size, in Turkish and English. It changed no
 code. It compared 24 routes with a router of its own (all matched in metres
-and minutes), tapped each of the 176 places, searched all 73 store names in
+and minutes), tapped each of the then 176 places, searched all 73 store names in
 nine spellings each, and ran axe-core on 27 page states.
 
 **The rules held wherever they could be tested:** the sample label is on every

@@ -586,7 +586,8 @@ def build() -> Venue:
     venue.levels[0] = z
     z.walk(SPINE, PLAZA, SOUTH_ARM, NORTH_ARM, WING_CORRIDOR, WING_HALL)
     _core_a(z)
-    _core_b(z)
+    # The brief lists family restrooms by name; the ground floor has one, so the type is exercised end to end.
+    _core_b(z, room=("room-B", "restroom.family", "Aile WC", "Family toilet"))
     z.fixed("lift-P", EL_P, "elevator", name="Panoramik Asansör", name_en="Glass lift", accessibility=["wheelchair"])
     z.fixed("escalator-W-up", ESC_W_UP, "escalator", name="Yürüyen Merdiven W (yukarı)", name_en="Escalator W (up)")
     z.fixed("escalator-W-down", ESC_W_DN, "escalator", name="Yürüyen Merdiven W (aşağı)", name_en="Escalator W (down)")
@@ -602,7 +603,7 @@ def build() -> Venue:
         "WS1": ("Z-17", "foodservice"), "WS2": ("Z-18", "room"), "WS3": ("Z-19", "room"), "WEND": ("Z-20", "room"),
     })
     z.resolve()
-    _core_doors(venue, z)
+    _core_doors(venue, z, room_b="room-B")
     venue.edge_door(z, "lift-P/door", "lift-P", _edge((59.1, 44.4), (60.9, 44.4)), door_type="sliding", accessibility=["wheelchair"])
     venue.edge_door(z, "escalator-W-up/low", "escalator-W-up", _edge((43.8, 30.5), (45.0, 30.5)))
     venue.edge_door(z, "escalator-W-down/low", "escalator-W-down", _edge((45.4, 30.5), (46.6, 30.5)))

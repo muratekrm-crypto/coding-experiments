@@ -94,8 +94,14 @@ function placePoints(pack: MallPack) {
           label_tr: p.gate_label ?? p.name?.tr ?? '',
           label_en: p.gate_label ?? p.name?.en ?? p.name?.tr ?? '',
           unit_number: p.unit_number ?? '',
-          // Bigger units keep their label when labels collide; entrances always win.
-          rank: p.kind === 'entrance' ? 0 : p.kind === 'tenant' ? 100000 - Math.min(99999, areaOf.get(p.unit_id ?? '') ?? 0) : 50000,
+          // Bigger units keep their label when labels collide; entrances always win,
+          // and a published emergency exit comes straight after them: it must not
+          // be the mark that gives way to a shop's name.
+          rank:
+            p.kind === 'entrance' ? 0
+            : p.facility === 'emergency_exit' ? 1
+            : p.kind === 'tenant' ? 100000 - Math.min(99999, areaOf.get(p.unit_id ?? '') ?? 0)
+            : 50000,
         },
       })),
   };

@@ -9,6 +9,7 @@
 export type Concept =
   | 'wc'
   | 'wc_accessible'
+  | 'wc_family'
   | 'baby_care'
   | 'elevator'
   | 'escalator'
@@ -37,6 +38,7 @@ export type Concept =
 
 export const CONCEPT_SYNONYMS: Record<Concept, string[]> = {
   wc: ['wc', 'tuvalet', 'tuvaletler', 'lavabo', 'lavabolar', 'toilet', 'toilets', 'restroom', 'restrooms', 'bathroom', 'washroom'],
+  wc_family: ['aile wc', 'aile tuvaleti', 'aile tuvalet', 'aile lavabosu', 'family toilet', 'family toilets', 'family restroom', 'family bathroom'],
   wc_accessible: ['engelli wc', 'engelli tuvaleti', 'engelli tuvalet', 'engelli lavabo', 'accessible toilet', 'accessible wc', 'disabled toilet', 'wheelchair toilet'],
   baby_care: ['bebek bakim odasi', 'bebek bakim', 'bebek odasi', 'alt degistirme', 'emzirme odasi', 'emzirme', 'baby care', 'baby changing', 'baby room', 'nursing room', 'mothers room'],
   elevator: ['asansor', 'asansorler', 'lift', 'lifts', 'elevator', 'elevators'],
@@ -72,7 +74,7 @@ export const FACILITY_CONCEPTS: Record<string, Concept[]> = {
   wc: ['wc'],
   wc_male: ['wc'],
   wc_female: ['wc'],
-  wc_family: ['wc', 'baby_care'],
+  wc_family: ['wc', 'wc_family', 'baby_care'],
   wc_accessible: ['wc', 'wc_accessible'],
   baby_care: ['baby_care'],
   elevator: ['elevator'],

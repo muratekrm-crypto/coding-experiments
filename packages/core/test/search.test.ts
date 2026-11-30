@@ -115,7 +115,7 @@ describe('facility synonyms', () => {
 
   it('quick chips list every matching facility, nearest floor first', () => {
     const wc = search.byConcept('wc', { level: 1 });
-    expect(wc.length).toBe(24);
+    expect(wc.length).toBe(25); // 8 men, 8 women, 8 accessible, and the family restroom on the ground floor
     expect(wc[0]!.place.level).toBe(1);
     const food = search.byConcept('food');
     expect(food.length).toBeGreaterThanOrEqual(15);
@@ -392,5 +392,18 @@ describe('emergency exits the mall publishes', () => {
       expect(lastGate, query).toBeGreaterThanOrEqual(0);
       if (firstExit !== -1) expect(firstExit, query).toBeGreaterThan(lastGate);
     }
+  });
+});
+
+describe('family restroom', () => {
+  it('is on the sample venue, and answers to the toilet and the baby-care words', () => {
+    const family = pack.places.filter((p) => p.facility === 'wc_family');
+    expect(family.map((p) => [p.name?.tr, p.level])).toEqual([['Aile WC', 0]]);
+    expect(family[0]!.nodes.length).toBeGreaterThan(0);
+    for (const query of ['aile wc', 'Aile tuvaleti', 'family toilet']) {
+      expect(search.search(query, { limit: 5 }).map((r) => r.place.facility), query).toContain('wc_family');
+    }
+    expect(search.byConcept('wc').some((r) => r.place.facility === 'wc_family')).toBe(true);
+    expect(search.byConcept('baby_care').some((r) => r.place.facility === 'wc_family')).toBe(true);
   });
 });

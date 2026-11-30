@@ -2175,6 +2175,44 @@
    }
   },
   {
+   "id": "466371ba-c930-58eb-bde4-1d01b5e513a7",
+   "type": "Feature",
+   "feature_type": "opening",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      28.90031147,
+      40.79996502
+     ],
+     [
+      28.90030662,
+      40.79997707
+     ]
+    ]
+   },
+   "properties": {
+    "category": "pedestrian",
+    "accessibility": null,
+    "access_control": null,
+    "door": {
+     "type": "swinging",
+     "automatic": false,
+     "material": "glass"
+    },
+    "name": null,
+    "alt_name": null,
+    "display_point": {
+     "type": "Point",
+     "coordinates": [
+      28.90030904,
+      40.79997104
+     ]
+    },
+    "level_id": "7dc78703-558a-5bf8-a92b-1b1246e0004d"
+   }
+  },
+  {
    "id": "014b1645-5ddc-5f3e-a589-8157855a44d8",
    "type": "Feature",
    "feature_type": "opening",

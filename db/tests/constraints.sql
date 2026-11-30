@@ -31,7 +31,7 @@ END $$;
 -- The loaded sample dataset ------------------------------------------------
 SELECT id AS vid FROM dataset_version WHERE mall_id = 'demo-avm' \gset
 
-SELECT pg_temp.must_be((SELECT count(*) FROM imdf_feature WHERE version_id = :'vid' AND feature_type = 'unit'), 176, 'units loaded');
+SELECT pg_temp.must_be((SELECT count(*) FROM imdf_feature WHERE version_id = :'vid' AND feature_type = 'unit'), 177, 'units loaded');
 SELECT pg_temp.must_be((SELECT count(*) FROM imdf_feature f WHERE version_id = :'vid'
                         AND NOT EXISTS (SELECT 1 FROM feature_provenance p
                                         WHERE p.version_id = f.version_id AND p.feature_id = f.feature_id)), 0,
@@ -164,7 +164,7 @@ UPDATE mall SET sample_data = true, evidence = NULL WHERE id = 'demo-avm';
 -- With everything in place the version can be published …
 UPDATE dataset_version SET status = 'published', published_at = now(),
        published_by = '00000000-0000-4000-8000-0000000000aa' WHERE id = :'vid';
-SELECT pg_temp.must_be((SELECT count(*) FROM published_unit WHERE mall_id = 'demo-avm'), 176, 'published units');
+SELECT pg_temp.must_be((SELECT count(*) FROM published_unit WHERE mall_id = 'demo-avm'), 177, 'published units');
 
 -- … and from then on it is frozen.
 SELECT pg_temp.must_fail(format($q$UPDATE imdf_feature SET category = 'room' WHERE version_id = %L AND feature_type = 'unit'$q$, :'vid'),
@@ -218,13 +218,13 @@ SELECT pg_temp.must_fail(format($q$UPDATE dataset_version SET status = 'publishe
     'two published versions of one mall');
 UPDATE dataset_version SET status = 'superseded' WHERE id = :'vid';
 UPDATE dataset_version SET status = 'published' WHERE id = :'next';
-SELECT pg_temp.must_be((SELECT count(*) FROM published_unit WHERE mall_id = 'demo-avm'), 176, 'units in the new version');
+SELECT pg_temp.must_be((SELECT count(*) FROM published_unit WHERE mall_id = 'demo-avm'), 177, 'units in the new version');
 
 -- Rollback: the new version steps down and its parent is published again, unchanged.
 UPDATE dataset_version SET status = 'superseded' WHERE id = :'next';
 UPDATE dataset_version SET status = 'published' WHERE id = :'vid';
 SELECT pg_temp.must_be((SELECT count(*) FROM published_unit p JOIN dataset_version v ON v.id = p.version_id
-                        WHERE v.version = 'demo-0.1.0'), 176, 'units after rollback');
+                        WHERE v.version = 'demo-0.1.0'), 177, 'units after rollback');
 
 ROLLBACK;
 \echo constraints.sql: all checks passed
