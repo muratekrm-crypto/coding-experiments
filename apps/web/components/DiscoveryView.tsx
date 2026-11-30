@@ -6,9 +6,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { fold, trCollator } from '@avm/core';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
-import { DEMO_MALL, type Registry, type RegistryMall } from '@/lib/registry';
+import { DEMO_MALL, hasPosition, type Registry, type RegistryMall } from '@/lib/registry';
 import { asset, useStored } from '@/lib/store';
-import { CoverageBadge, StatusChip } from './CoverageBadge';
+import { CoverageBadge, GradeLegend, StatusChip } from './CoverageBadge';
+import { OsmCredit } from './OsmCredit';
+import { PageTitle } from './PageTitle';
 
 const DiscoveryMap = dynamic(() => import('./DiscoveryMap'), { ssr: false, loading: () => <div className="discovery-map" /> });
 
@@ -58,13 +60,21 @@ export function DiscoveryView() {
       return words.every((w) => haystack.includes(w) || compact.includes(w));
     });
     if (position) {
-      const d = (m: RegistryMall) => (m.lat !== null && m.lon !== null ? distanceKm(position, [m.lon, m.lat]) : Infinity);
-      malls = [...malls].sort((a, b) => d(a) - d(b));
+      // Malls without a position cannot be measured: they go to the end, in name order.
+      const d = (m: RegistryMall) => (hasPosition(m) ? distanceKm(position, [m.lon, m.lat]) : Infinity);
+      malls = [...malls].sort((a, b) => {
+        const da = d(a);
+        const db = d(b);
+        return da === db ? trCollator.compare(a.name, b.name) : da - db;
+      });
     } else {
       malls = [...malls].sort((a, b) => trCollator.compare(a.name, b.name));
     }
     return malls;
   }, [registry, query, district, side, grade, onlyFavourites, favourites, position]);
+
+  // Counted from the data on screen, so the note below the map is true for any filter.
+  const notOnMap = useMemo(() => filtered.filter((m) => !hasPosition(m)).length, [filtered]);
 
   const demoVisible =
     !district && !side && (!grade || grade === 'A') && (!onlyFavourites || favourites.includes(DEMO_MALL.id)) &&
@@ -82,7 +92,10 @@ export function DiscoveryView() {
       setPositionError(true);
       return;
     }
-    // Used on this device only, to sort the list. Nothing is sent or stored.
+    // Used on this device only, to sort the list. Nothing is sent or stored —
+    // which is also why no link on this page is fetched before it is opened:
+    // a prefetch of the nearest malls' pages would tell the server where the
+    // visitor is.
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setPositionError(false);
@@ -94,7 +107,8 @@ export function DiscoveryView() {
   };
 
   return (
-    <div className="discovery">
+    <div className="discovery" data-tab={tab}>
+      <PageTitle k="titleHome" />
       <section className="discovery-controls" aria-label={t('search')}>
         <h1 className="page-title">{t('tagline')}</h1>
         <form className="searchbar" role="search" onSubmit={(e) => e.preventDefault()}>
@@ -102,7 +116,7 @@ export function DiscoveryView() {
           <label className="sr-only" htmlFor="mall-search">{t('searchMalls')}</label>
           <input id="mall-search" type="search" value={query} placeholder={t('searchMalls')} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
         </form>
-        <div className="filters">
+        <div className="filters" data-testid="filters">
           <label className="sr-only" htmlFor="f-district">{t('district')}</label>
           <select id="f-district" value={district} onChange={(e) => setDistrict(e.target.value)}>
             <option value="">{t('allDistricts')}</option>
@@ -115,7 +129,7 @@ export function DiscoveryView() {
             <option value="Anadolu">{t('anatolia')}</option>
           </select>
           <label className="sr-only" htmlFor="f-grade">{t('coverage')}</label>
-          <select id="f-grade" value={grade} onChange={(e) => setGrade(e.target.value)}>
+          <select id="f-grade" className="filter-wide" value={grade} onChange={(e) => setGrade(e.target.value)}>
             <option value="">{t('allCoverage')}</option>
             <option value="B">{t('gradeB')}</option>
             <option value="C">{t('gradeC')}</option>
@@ -131,6 +145,12 @@ export function DiscoveryView() {
           </button>
         </div>
         {positionError && <p className="notice" role="status">{t('nearMeDenied')}</p>}
+        {position && (
+          // On a phone there is no tooltip: what happens to the location is said on screen.
+          <p className="near-note" role="status" data-testid="near-note">
+            <Icon name="pin" size={14} /> {t('nearMeActive')}
+          </p>
+        )}
         <p className="draft-note" role="note" data-testid="draft-note">
           <Icon name="warning" size={16} /> {t('registryDraft')}
         </p>
@@ -150,10 +170,16 @@ export function DiscoveryView() {
             {/* The fictional sample venue is listed, but it is not counted as a mall. */}
             {registry ? `${filtered.length} ${t('malls')}` : t('loading')}
           </p>
-          <ul>
+          <details className="grade-help" data-testid="grade-help">
+            <summary>{t('gradeLegendTitle')}</summary>
+            <p>{t('gradeLegendIntro')}</p>
+            <GradeLegend grades={['A', 'B', 'C', 'D', 'E', '?']} />
+          </details>
+          <ul className="mall-cards">
             {demoVisible && (
               <li className="mall-card demo" data-testid="demo-card">
-                <Link href={`/avm/${DEMO_MALL.id}/`} className="mall-link">
+                {/* prefetch={false} on every card: see the note in locate(). */}
+                <Link href={`/avm/${DEMO_MALL.id}/`} className="mall-link" prefetch={false}>
                   <span className="mall-name">Demo AVM</span>
                   <span className="sample-tag">{t('sampleBadge')}</span>
                   <span className="mall-sub">{t('sampleVenue')}</span>
@@ -164,17 +190,18 @@ export function DiscoveryView() {
             )}
             {filtered.map((mall) => (
               <li key={mall.id} className="mall-card">
-                <Link href={`/avm/${mall.id}/`} className="mall-link">
+                <Link href={`/avm/${mall.id}/`} className="mall-link" prefetch={false}>
                   <span className="mall-name">{mall.name}</span>
                   <span className="mall-sub">
                     {mall.district ?? t('unknown')}
                     {mall.side ? ` · ${mall.side === 'Avrupa' ? t('europe') : t('anatolia')}` : ''}
-                    {position && mall.lat !== null && mall.lon !== null ? ` · ${distanceKm(position, [mall.lon, mall.lat]).toFixed(1)} ${t('km')}` : ''}
+                    {position ? ` · ${hasPosition(mall) ? `${distanceKm(position, [mall.lon, mall.lat]).toFixed(1)} ${t('km')}` : t('distanceUnknown')}` : ''}
                   </span>
                   <span className="mall-badges">
                     <CoverageBadge grade={mall.grade} compact />
                     <StatusChip status={mall.status} confidence={mall.status_confidence} />
                     <span className="plan-tag">{t('planInProgress')}</span>
+                    {!hasPosition(mall) && <span className="position-tag">{t('positionUnknown')}</span>}
                   </span>
                 </Link>
                 <FavButton id={mall.id} on={favourites.includes(mall.id)} toggle={toggleFavourite} />
@@ -182,10 +209,27 @@ export function DiscoveryView() {
             ))}
           </ul>
           {registry && filtered.length === 0 && !demoVisible && <p className="muted">{t('noResults')}</p>}
+          <p className="list-credit" data-testid="list-credit">
+            {t('osmCreditUse')}: <OsmCredit /> (ODbL 1.0){registry?.osm_data_date ? ` · ${t('osmDataDate')} ${registry.osm_data_date}` : ''}
+          </p>
         </section>
         <section className="discovery-map-wrap" aria-label={t('map')}>
-          <DiscoveryMap malls={filtered} showDemo={demoVisible} position={position} />
-          <p className="map-attribution">© OpenStreetMap contributors (ODbL) · {registry?.osm_data_date ?? ''}</p>
+          <div className="map-frame">
+            <DiscoveryMap malls={filtered} showDemo={demoVisible} position={position} />
+            <p className="map-attribution" data-testid="map-credit">
+              <OsmCredit /> (ODbL){registry?.osm_data_date ? ` · ${registry.osm_data_date}` : ''}
+            </p>
+          </div>
+          {registry && notOnMap > 0 && (
+            // Under the map, not on it: it must not cover a mark.
+            <p className="map-missing" role="note" data-testid="map-missing">
+              <Icon name="warning" size={14} />
+              <span>
+                {notOnMap === 1 ? t('mapMissingOne') : t('mapMissing').replace('{n}', String(notOnMap))}
+                <button type="button" className="link-button" onClick={() => setTab('list')}>{t('mapShowList')}</button>
+              </span>
+            </p>
+          )}
         </section>
       </div>
     </div>

@@ -125,8 +125,14 @@ textarea {
 }
 
 /* ---- header ---------------------------------------------------------- */
+/*
+ * The header wraps. With enlarged text the three tools no longer fit beside
+ * the name; they then move to a line of their own instead of off the edge of
+ * the screen (at 200 % the language switch could not be reached).
+ */
 .app-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -142,12 +148,21 @@ textarea {
   color: #ffffff;
   text-decoration: none;
   font-weight: 650;
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+}
+
+.brand svg {
+  flex: none;
 }
 
 .header-tools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.35rem;
+  margin-inline-start: auto;
 }
 
 .header-about {
@@ -327,6 +342,8 @@ select {
 .discovery-controls {
   padding: 0.75rem;
   display: grid;
+  /* One column that may shrink: a long option in a select must not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   background: var(--paper);
   border-block-end: 1px solid var(--line);
@@ -335,6 +352,60 @@ select {
 .page-title {
   font-size: 1.05rem;
   font-weight: 650;
+}
+
+/*
+ * The filters are laid out, not scrolled. As a strip that scrolled sideways,
+ * two of the five controls started off the edge of a phone with nothing to
+ * show they were there. On a phone they now form a grid in which every
+ * control is on screen at 320 px; on a wider screen they share one row. The
+ * columns are measured in rem, so with enlarged text the grid falls back to
+ * one control per row instead of clipping them.
+ */
+.discovery-controls .filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  overflow: visible;
+}
+
+.discovery-controls .filters select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.discovery-controls .filters .filter-wide {
+  grid-column: 1 / -1;
+}
+
+.discovery-controls .filters .chip {
+  justify-content: center;
+}
+
+@media (min-width: 40rem) {
+  .discovery-controls .filters {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .discovery-controls .filters select {
+    inline-size: auto;
+    flex: 1 1 9rem;
+    max-inline-size: 16rem;
+  }
+}
+
+.near-note {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.near-note svg {
+  flex: none;
+  margin-block-start: 0.2rem;
 }
 
 .draft-note {
@@ -388,6 +459,8 @@ select {
 
 .mall-list {
   flex: 1;
+  /* May be narrower than its longest word: with enlarged text the cards wrap, the page does not widen. */
+  min-inline-size: 0;
   overflow-y: auto;
   padding: 0.5rem 0.75rem 2rem;
 }
@@ -397,6 +470,8 @@ select {
   margin: 0;
   padding: 0;
   display: grid;
+  /* A column that may shrink below its longest word. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
 }
 
@@ -404,6 +479,58 @@ select {
   margin: 0.25rem 0 0.5rem;
   color: var(--ink-soft);
   font-size: 0.9rem;
+}
+
+/* What the grade letters mean, readable from the list without opening the map. */
+.grade-help {
+  margin-block-end: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.grade-help summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding-block: 0.4rem;
+}
+
+.grade-help p {
+  margin: 0.2rem 0 0.5rem;
+  color: var(--ink-soft);
+}
+
+.grade-key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+}
+
+.grade-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.grade-key .grade-letter {
+  flex: none;
+}
+
+.grade-key li > span:last-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.grade-help .grade-key {
+  margin-block-end: 0.6rem;
+}
+
+.list-credit {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
 }
 
 .mall-card {
@@ -422,6 +549,7 @@ select {
 .mall-link {
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   padding: 0.65rem 0.8rem;
   color: inherit;
@@ -432,11 +560,13 @@ select {
 .mall-name {
   font-weight: 650;
   font-size: 1.02rem;
+  overflow-wrap: anywhere;
 }
 
 .mall-sub {
   color: var(--ink-soft);
   font-size: 0.88rem;
+  overflow-wrap: anywhere;
 }
 
 .mall-cta {
@@ -492,7 +622,7 @@ select {
   border-radius: 999px;
   font-weight: 700;
   color: #ffffff;
-  background: #8a8f98;
+  background: #5b6673;
 }
 
 .grade:has(.sr-only) {
@@ -514,7 +644,10 @@ select {
   border: 1px solid var(--line);
   border-radius: 0.6rem;
   font-size: 0.76rem;
-  max-inline-size: 15rem;
+  max-inline-size: min(15rem, calc(100% - 0.8rem));
+  /* Never taller than the map: with enlarged text it scrolls inside its frame. */
+  max-block-size: calc(100% - 0.8rem);
+  overflow-y: auto;
 }
 
 .map-legend li {
@@ -530,49 +663,72 @@ select {
   flex: none;
 }
 
-.legend-B { background: #0072b2; }
-.legend-C { background: #009e73; }
-.legend-D { background: #e69f00; }
-.legend-E { background: #8a8f98; }
-.legend-unknown { background: #b8bdc6; }
-.legend-demo { background: #d6336c; }
-
-[data-contrast='high'] .map-legend .grade-letter { background: #000000; }
-
-.grade-A .grade-letter { background: #6f4aa3; }
-.grade-B .grade-letter { background: #0072b2; }
-.grade-C .grade-letter { background: #00795c; }
-.grade-D .grade-letter { background: #a86f00; }
-.grade-E .grade-letter { background: #5b6673; }
-.grade-unknown .grade-letter { background: #8a8f98; }
+/*
+ * One palette for the badges in the list, both legends and the marks on the
+ * overview map (GRADE_MARK in DiscoveryMap.tsx holds the same values, and a
+ * test compares them). Every letter has at least 4.5 : 1 against its fill.
+ * "Not assessed" is a hollow mark with a dark letter: the open question shows
+ * without colour.
+ */
+.grade-A .grade-letter,
+.grade-letter.fill-A { background: #6f4aa3; }
+.grade-B .grade-letter,
+.grade-letter.fill-B { background: #0072b2; }
+.grade-C .grade-letter,
+.grade-letter.fill-C { background: #00795c; }
+.grade-D .grade-letter,
+.grade-letter.fill-D { background: #8f5e00; }
+.grade-E .grade-letter,
+.grade-letter.fill-E { background: #5b6673; }
+.grade-unknown .grade-letter,
+.grade-letter.fill-unknown {
+  background: #ffffff;
+  color: #16212b;
+  box-shadow: inset 0 0 0 1.5px #3d4a57;
+}
+.grade-letter.fill-demo { background: #d6336c; }
 
 [data-contrast='high'] .grade-letter {
   background: #000000;
+  color: #ffffff;
+}
+
+[data-contrast='high'] .grade-unknown .grade-letter,
+[data-contrast='high'] .grade-letter.fill-unknown {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: inset 0 0 0 2px #000000;
 }
 
 .status {
   font-size: 0.82rem;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.8rem;
   padding: 0.15rem 0.55rem;
   background: var(--paper);
+  overflow-wrap: anywhere;
 }
 
 .status-open { border-color: var(--ok); }
 .status-closed { border-style: dashed; }
 .status-confidence { color: var(--ink-soft); }
 
+/*
+ * A tag stays on one line as long as it fits on a line of its own; with
+ * enlarged text on a narrow screen its words wrap instead of pushing the
+ * page wider than the screen.
+ */
 .plan-tag,
 .unverified-tag,
 .sample-tag {
   font-size: 0.78rem;
-  border-radius: 999px;
+  border-radius: 0.8rem;
   padding: 0.15rem 0.55rem;
   background: var(--warn-bg);
   color: var(--warn-ink);
   border: 1px solid #e6c766;
   font-weight: 600;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .sample-tag {
@@ -582,10 +738,26 @@ select {
   justify-self: start;
 }
 
+/* A mall that no source places: it is in the list and cannot be on the map. */
+.position-tag {
+  font-size: 0.78rem;
+  border-radius: 0.8rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px dashed var(--ink-soft);
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The map and, under it, a line that says which malls it cannot show. The
+ * line sits below the map rather than on it, so it covers no mark.
+ */
 .discovery-map-wrap {
   position: relative;
   flex: 1;
   min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 /* MapLibre's own stylesheet sets position: relative on the map element. */
@@ -595,13 +767,56 @@ select {
   inset: 0;
 }
 
+.map-frame {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.map-missing {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.82rem;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-block-start: 1px solid #e6c766;
+  padding: 0.4rem 0.75rem;
+}
+
+.map-missing svg {
+  flex: none;
+  margin-block-start: 0.15rem;
+}
+
+[data-contrast='high'] .map-missing {
+  border-color: #000000;
+}
+
+.map-missing .link-button {
+  margin-inline-start: 0.25rem;
+}
+
+.link-button {
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  min-block-size: 1.5rem;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .map-attribution {
   position: absolute;
   inset-inline-start: 0.4rem;
   inset-block-end: 0.3rem;
+  max-inline-size: calc(100% - 3.6rem);
   margin: 0;
   font-size: 0.72rem;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   padding: 0.1rem 0.4rem;
   border-radius: 0.3rem;
 }
@@ -609,11 +824,27 @@ select {
 .discovery-body[data-tab='list'] .discovery-map-wrap { display: none; }
 .discovery-body[data-tab='map'] .mall-list { display: none; }
 
+/*
+ * On a phone the list tab scrolls as one page: the search, the filters and
+ * the notes move away with the list instead of squeezing it into the space
+ * they leave (on a 320 x 568 screen that was a strip a few lines high). The
+ * map tab keeps a fixed frame, so that dragging on the map never has to
+ * compete with scrolling the page.
+ */
+@media (max-width: 59.99rem) {
+  .discovery { overflow-y: auto; }
+  .discovery[data-tab='list'] .discovery-body { flex: none; }
+  .discovery[data-tab='list'] .mall-list { overflow-y: visible; }
+  .discovery[data-tab='map'] .discovery-body { min-block-size: 18rem; }
+}
+
 @media (min-width: 60rem) {
   .tabs { display: none; }
-  .discovery-body[data-tab] .discovery-map-wrap,
   .discovery-body[data-tab] .mall-list { display: block; }
+  .discovery-body[data-tab] .discovery-map-wrap { display: flex; }
   .mall-list { flex: 0 0 26rem; }
+  /* The list is beside the map here: nothing to switch to. */
+  .map-missing .link-button { display: none; }
 }
 
 /* ---- mall page ----------------------------------------------------------- */
@@ -636,6 +867,8 @@ article.mall-page,
 
 .mall-bar {
   display: flex;
+  /* With enlarged text the name takes a line of its own rather than pushing the favourite button off the screen. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.75rem;
@@ -649,7 +882,9 @@ article.mall-page .mall-bar {
 }
 
 .mall-bar h1 {
-  flex: 1;
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   font-size: 1.1rem;
   display: flex;
   align-items: center;
@@ -736,6 +971,17 @@ article.mall-page h2,
 
 .sources {
   padding-inline-start: 1.1rem;
+  /* Source references are long strings without spaces. */
+  overflow-wrap: anywhere;
+}
+
+.about h3 {
+  font-size: 0.98rem;
+  margin-block: 1rem 0.4rem;
+}
+
+.not-found h1 {
+  margin-block-start: 1.5rem;
 }
 
 /* ---- indoor ---------------------------------------------------------------- */

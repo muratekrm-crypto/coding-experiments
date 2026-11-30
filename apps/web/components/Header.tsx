@@ -12,7 +12,8 @@ export function Header() {
         <Icon name="map" size={22} />
         <span>{t('appName')}</span>
       </Link>
-      <nav className="header-tools" aria-label={t('language')}>
+      {/* Named for what it holds: the about page, the contrast switch and the language switch. */}
+      <nav className="header-tools" aria-label={t('siteTools')}>
         <Link href="/hakkinda/" className="header-button header-about" title={t('about')} prefetch={false}>
           <Icon name="info" size={18} />
           <span className="header-about-text">{t('about')}</span>

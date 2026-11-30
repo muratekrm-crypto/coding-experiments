@@ -7,9 +7,28 @@ import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent } from 'maplibre-g
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre';
 import { useI18n } from '@/lib/i18n';
-import { DEMO_MALL, type RegistryMall } from '@/lib/registry';
+import { DEMO_MALL, hasPosition, type RegistryMall } from '@/lib/registry';
 import { starImage } from '@/lib/icons';
 import { asset } from '@/lib/store';
+import { GradeLegend } from './CoverageBadge';
+
+/**
+ * Fill and letter colour of the mark for each grade. Every letter has a
+ * contrast of at least 4.5 : 1 against its fill (WCAG 1.4.3); "not assessed"
+ * is a hollow mark with a dark letter, so the open question shows without
+ * colour. The stylesheet repeats these values for the legend and for the
+ * badges in the list; an end-to-end test compares the two.
+ */
+const GRADE_MARK = {
+  A: { fill: '#6f4aa3', ink: '#ffffff' },
+  B: { fill: '#0072b2', ink: '#ffffff' },
+  C: { fill: '#00795c', ink: '#ffffff' },
+  D: { fill: '#8f5e00', ink: '#ffffff' },
+  E: { fill: '#5b6673', ink: '#ffffff' },
+  '?': { fill: '#ffffff', ink: '#16212b' },
+  DEMO: { fill: '#d6336c', ink: '#ffffff' },
+} as const;
+const HOLLOW_EDGE = '#3d4a57';
 
 /**
  * Overview map of İstanbul's malls.
@@ -18,13 +37,16 @@ import { asset } from '@/lib/store';
  * mall — no third-party tiles, so it works offline and sends no request to a
  * map provider. A production basemap is an open decision (see DECISIONS.md).
  * The grade is shown by the letter inside each mark as well as by its colour.
+ *
+ * A mall can only be drawn where OpenStreetMap has a position for it. The
+ * others are in the list; the caller says so beside the map.
  */
 export default function DiscoveryMap({ malls, showDemo, position }: { malls: RegistryMall[]; showDemo: boolean; position: [number, number] | null }) {
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const ready = useRef(false);
   const router = useRouter();
-  const { contrast, t } = useI18n();
+  const { contrast, lang, t } = useI18n();
   const latest = useRef({ malls, showDemo, position });
   latest.current = { malls, showDemo, position };
 
@@ -34,13 +56,11 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
       type: 'Feature';
       geometry: { type: 'Point'; coordinates: [number, number] };
       properties: { id: string; name: string; grade: string; demo: boolean };
-    }> = p.malls
-      .filter((m) => m.lat !== null && m.lon !== null)
-      .map((m) => ({
-        type: 'Feature' as const,
-        geometry: { type: 'Point' as const, coordinates: [m.lon!, m.lat!] as [number, number] },
-        properties: { id: m.id, name: m.name, grade: m.grade as string, demo: false },
-      }));
+    }> = p.malls.filter(hasPosition).map((m) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [m.lon, m.lat] as [number, number] },
+      properties: { id: m.id, name: m.name, grade: m.grade as string, demo: false },
+    }));
     if (p.showDemo) {
       features.push({
         type: 'Feature',
@@ -63,10 +83,13 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
       container: container.current,
       attributionControl: false,
       bounds: [[28.2, 40.74], [29.75, 41.42]],
-      fitBoundsOptions: { padding: 12 },
+      // Room at the foot for the attribution line, so that it covers no mark.
+      fitBoundsOptions: { padding: { top: 12, bottom: 40, left: 12, right: 12 } },
       maxZoom: 16,
       minZoom: 7,
       dragRotate: false,
+      // The names of the map's own buttons, in the language on screen.
+      locale: { 'Map.Title': t('map'), 'NavigationControl.ZoomIn': t('discZoomIn'), 'NavigationControl.ZoomOut': t('discZoomOut') },
       style: {
         version: 8,
         glyphs: asset('/fonts/{fontstack}/{range}.pbf'),
@@ -88,10 +111,16 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
             id: 'mall-dots', type: 'circle', source: 'malls',
             paint: {
               'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6.5, 12, 9.5, 15, 12],
-              'circle-color': contrast ? '#000000' : [
-                'match', ['get', 'grade'], 'DEMO', '#d6336c', 'B', '#0072B2', 'C', '#009E73', 'D', '#E69F00', 'E', '#8a8f98', '#b8bdc6',
-              ],
-              'circle-stroke-color': '#ffffff',
+              // High contrast: black marks with white letters, and the hollow
+              // "not assessed" mark the other way round.
+              'circle-color': contrast
+                ? ['match', ['get', 'grade'], '?', '#ffffff', '#000000']
+                : [
+                  'match', ['get', 'grade'],
+                  'DEMO', GRADE_MARK.DEMO.fill, 'A', GRADE_MARK.A.fill, 'B', GRADE_MARK.B.fill, 'C', GRADE_MARK.C.fill,
+                  'D', GRADE_MARK.D.fill, 'E', GRADE_MARK.E.fill, GRADE_MARK['?'].fill,
+                ],
+              'circle-stroke-color': ['match', ['get', 'grade'], '?', contrast ? '#000000' : HOLLOW_EDGE, '#ffffff'],
               'circle-stroke-width': 1.5,
             },
           },
@@ -108,7 +137,7 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
               'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 12, 0.95],
               'icon-allow-overlap': true, 'icon-ignore-placement': true,
             },
-            paint: { 'text-color': '#ffffff' },
+            paint: { 'text-color': ['match', ['get', 'grade'], '?', contrast ? '#000000' : GRADE_MARK['?'].ink, '#ffffff'] },
           },
           {
             id: 'mall-names', type: 'symbol', source: 'malls', minzoom: 11.5,
@@ -131,6 +160,8 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
       },
     });
     mapRef.current = map;
+    // For the end-to-end tests, which read the colours the map really uses.
+    (window as unknown as { __avmDiscoveryMap?: MlMap }).__avmDiscoveryMap = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     const addStar = () => {
       const star = starImage('#ffffff');
@@ -161,17 +192,28 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
     const map = mapRef.current;
     if (map && ready.current) update(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [malls, showDemo, position]);
+  }, [malls, showDemo, position, lang]);
+
+  // A language switch renames the map's own buttons in place: rebuilding the
+  // map for it would throw away where the visitor has moved to.
+  useEffect(() => {
+    const root = container.current;
+    if (!root) return;
+    const name = (selector: string, text: string) => {
+      const el = root.querySelector(selector);
+      el?.setAttribute('aria-label', text);
+      if (el?.hasAttribute('title')) el.setAttribute('title', text);
+    };
+    name('canvas', t('map'));
+    name('.maplibregl-ctrl-zoom-in', t('discZoomIn'));
+    name('.maplibregl-ctrl-zoom-out', t('discZoomOut'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, contrast]);
 
   return (
     <>
       <div ref={container} className="discovery-map" role="application" aria-label={t('map')} data-testid="discovery-map" />
-      <ul className="map-legend" aria-label={t('coverage')}>
-        {(['B', 'C', 'D', 'E', '?'] as const).map((g) => (
-          <li key={g}><span className={`grade-letter legend-${g === '?' ? 'unknown' : g}`}>{g}</span>{t(({ B: 'gradeB', C: 'gradeC', D: 'gradeD', E: 'gradeE', '?': 'gradeUnknown' } as const)[g]).replace(/^.\s·\s/, '')}</li>
-        ))}
-        <li><span className="grade-letter legend-demo">★</span>{t('sampleBadge')}</li>
-      </ul>
+      <GradeLegend grades={['B', 'C', 'D', 'E', '?']} sample className="map-legend" />
     </>
   );
 }

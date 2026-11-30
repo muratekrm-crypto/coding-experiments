@@ -4,9 +4,11 @@ import { Header } from '@/components/Header';
 import { I18nProvider } from '@/lib/i18n';
 import './globals.css';
 
+// Every page has a title of its own (WCAG 2.4.2); the site name follows it.
 export const metadata: Metadata = {
-  title: 'İstanbul AVM Haritaları',
-  description: 'İstanbul alışveriş merkezleri için kat kat, doğrulanmış iç mekân haritaları. Prototip yalnızca kurgusal Demo AVM üzerinde çalışır.',
+  title: { default: 'İstanbul AVM Haritaları', template: '%s — İstanbul AVM Haritaları' },
+  description:
+    'İstanbul alışveriş merkezlerinin kaydı ve kat kat iç mekân haritaları için prototip. Henüz hiçbir gerçek AVM\'nin doğrulanmış haritası yoktur; harita yalnızca kurgusal Demo AVM üzerinde çalışır.',
 };
 
 export const viewport: Viewport = {

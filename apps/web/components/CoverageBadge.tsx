@@ -6,15 +6,41 @@ const GRADE_KEY: Record<string, StringKey> = {
   A: 'gradeA', B: 'gradeB', C: 'gradeC', D: 'gradeD', E: 'gradeE', '?': 'gradeUnknown',
 };
 
+const gradeClass = (grade: string) => (grade === '?' ? 'unknown' : grade);
+
 /** Data-coverage grade. The letter is always shown, so the badge never depends on colour. */
 export function CoverageBadge({ grade, compact = false }: { grade: string; compact?: boolean }) {
   const { t } = useI18n();
   const text = t(GRADE_KEY[grade] ?? 'gradeUnknown');
   return (
-    <span className={`grade grade-${grade === '?' ? 'unknown' : grade}`} title={text}>
+    <span className={`grade grade-${gradeClass(grade)}`} title={text}>
       <span className="grade-letter" aria-hidden="true">{grade}</span>
       {compact ? <span className="sr-only">{text}</span> : <span>{text.replace(/^.\s·\s/, '')}</span>}
     </span>
+  );
+}
+
+/**
+ * What each letter means. The mall list and the overview map show the same
+ * key, so the letter on a card can be read without opening the map.
+ */
+export function GradeLegend({ grades, sample = false, className = '' }: { grades: readonly string[]; sample?: boolean; className?: string }) {
+  const { t } = useI18n();
+  return (
+    <ul className={`grade-key ${className}`.trim()} aria-label={t('coverage')}>
+      {grades.map((grade) => (
+        <li key={grade} data-grade={grade}>
+          <span className={`grade-letter fill-${gradeClass(grade)}`}>{grade}</span>
+          <span>{t(GRADE_KEY[grade] ?? 'gradeUnknown').replace(/^.\s·\s/, '')}</span>
+        </li>
+      ))}
+      {sample && (
+        <li data-grade="DEMO">
+          <span className="grade-letter fill-demo" aria-hidden="true">★</span>
+          <span>{t('sampleBadge')}</span>
+        </li>
+      )}
+    </ul>
   );
 }
 

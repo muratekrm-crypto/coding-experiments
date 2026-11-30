@@ -29,6 +29,23 @@ export interface RegistryMall {
   edge_cases: string[];
   sources: Array<{ source: string; ref: string; url: string }>;
   last_verified: string | null;
+  /**
+   * Opening hours, parking and public transport. The registry has no source
+   * for any of them yet, so the files do not carry these fields and the mall
+   * page shows each as unknown. They are optional here so that a value, once
+   * a source for it has been recorded, appears without a change to the page.
+   */
+  hours?: string | null;
+  hours_source?: string | null;
+  parking?: string | null;
+  parking_source?: string | null;
+  transit?: string | null;
+  transit_source?: string | null;
+}
+
+/** OpenStreetMap is the only source of positions; a mall it does not have cannot be put on the map. */
+export function hasPosition(mall: Pick<RegistryMall, 'lat' | 'lon'>): mall is { lat: number; lon: number } {
+  return mall.lat !== null && mall.lon !== null;
 }
 
 export interface Registry {
