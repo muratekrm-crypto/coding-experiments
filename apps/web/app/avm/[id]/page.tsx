@@ -8,8 +8,9 @@ function loadRegistry(): Registry {
   return JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', 'registry.json'), 'utf8')) as Registry;
 }
 
+// The sample venue is served by its own route (app/avm/demo-avm).
 export function generateStaticParams() {
-  return [{ id: DEMO_MALL.id }, ...loadRegistry().malls.map((m) => ({ id: m.id }))];
+  return loadRegistry().malls.filter((m) => m.id !== DEMO_MALL.id).map((m) => ({ id: m.id }));
 }
 
 export const dynamicParams = false;
@@ -17,7 +18,6 @@ export const dynamicParams = false;
 // Route parameters arrive as a promise (Next.js 15 and later).
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (id === DEMO_MALL.id) return <MallPage demo />;
   const registry = loadRegistry();
   const mall = registry.malls.find((m) => m.id === id);
   if (!mall) notFound();

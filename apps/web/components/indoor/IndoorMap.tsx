@@ -86,7 +86,38 @@ function placePoints(pack: MallPack) {
   };
 }
 
-function buildStyle(pack: MallPack, lang: Lang, contrast: boolean): maplibregl.StyleSpecification {
+/**
+ * The 2.5D view. It is added to the map the first time it is switched on:
+ * most visits never use it, and a hidden layer still costs time on the first
+ * draw.
+ */
+function extrudeLayer(contrast: boolean): LayerSpecification {
+  const base = ['in', ['get', 'render'], ['literal', ['shop', 'food', 'leisure', 'service', 'market', 'health', 'facility', 'room', 'nonpublic', 'connector']]];
+  return {
+    id: 'units-extrude', type: 'fill-extrusion', source: 'units',
+    filter: base as never,
+    metadata: { base },
+    paint: {
+      'fill-extrusion-color': contrast ? '#dddddd' : fillExpression(),
+      'fill-extrusion-height': ['match', ['get', 'render'], 'connector', 1.2, 'nonpublic', 3.2, 3.6],
+      'fill-extrusion-opacity': 0.92,
+    },
+  };
+}
+
+const LEVEL_SOURCES = ['levels', 'units', 'openings', 'overlays'] as const;
+
+/**
+ * The features of one floor. The map is given one floor at a time: handing it
+ * every floor and filtering made the first draw several times more work than
+ * it needs to be, and the first draw is what a visitor waits for.
+ */
+function onLevel(pack: MallPack, source: (typeof LEVEL_SOURCES)[number], level: number) {
+  const collection = pack.features[source] as { type: 'FeatureCollection'; features: Array<{ properties: { level: number } }> };
+  return { ...collection, features: collection.features.filter((f) => f.properties.level === level) };
+}
+
+function buildStyle(pack: MallPack, lang: Lang, contrast: boolean, level: number): maplibregl.StyleSpecification {
   const label = lang === 'en' ? 'label_en' : 'label_tr';
   const ink = contrast ? '#000000' : '#1c2733';
   const layers: LayerSpecification[] = [
@@ -100,15 +131,6 @@ function buildStyle(pack: MallPack, lang: Lang, contrast: boolean): maplibregl.S
       id: 'units-hatch', type: 'fill', source: 'units',
       filter: ['in', ['get', 'render'], ['literal', ['nonpublic', 'void']]],
       paint: { 'fill-pattern': 'hatch' },
-    },
-    {
-      id: 'units-extrude', type: 'fill-extrusion', source: 'units', layout: { visibility: 'none' },
-      filter: ['in', ['get', 'render'], ['literal', ['shop', 'food', 'leisure', 'service', 'market', 'health', 'facility', 'room', 'nonpublic', 'connector']]],
-      paint: {
-        'fill-extrusion-color': contrast ? '#dddddd' : fillExpression(),
-        'fill-extrusion-height': ['match', ['get', 'render'], 'connector', 1.2, 'nonpublic', 3.2, 3.6],
-        'fill-extrusion-opacity': 0.92,
-      },
     },
     {
       id: 'units-line', type: 'line', source: 'units',
@@ -186,10 +208,10 @@ function buildStyle(pack: MallPack, lang: Lang, contrast: boolean): maplibregl.S
     version: 8,
     glyphs: asset('/fonts/{fontstack}/{range}.pbf'),
     sources: {
-      levels: { type: 'geojson', data: pack.features.levels as never },
-      units: { type: 'geojson', data: pack.features.units as never },
-      openings: { type: 'geojson', data: pack.features.openings as never },
-      overlays: { type: 'geojson', data: pack.features.overlays as never },
+      levels: { type: 'geojson', data: onLevel(pack, 'levels', level) as never },
+      units: { type: 'geojson', data: onLevel(pack, 'units', level) as never },
+      openings: { type: 'geojson', data: onLevel(pack, 'openings', level) as never },
+      overlays: { type: 'geojson', data: onLevel(pack, 'overlays', level) as never },
       places: { type: 'geojson', data: placePoints(pack) as never },
       route: { type: 'geojson', data: empty },
       markers: { type: 'geojson', data: empty },
@@ -275,10 +297,15 @@ export default function IndoorMap(props: Props) {
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const ready = useRef(false);
+  const shownLevel = useRef<number | null>(null);
   const latest = useRef(props);
   latest.current = props;
 
   const applyLevel = (map: MlMap, lv: number) => {
+    if (shownLevel.current !== lv) {
+      for (const source of LEVEL_SOURCES) (map.getSource(source) as GeoJSONSource).setData(onLevel(pack, source, lv) as never);
+      shownLevel.current = lv;
+    }
     for (const id of LEVEL_LAYERS) {
       if (!map.getLayer(id)) continue;
       const base = (map.getLayer(id) as unknown as { metadata?: { base?: unknown } }).metadata?.base;
@@ -289,6 +316,7 @@ export default function IndoorMap(props: Props) {
 
   const applyDynamic = (map: MlMap) => {
     const p = latest.current;
+    if (p.extrude && !map.getLayer('units-extrude')) map.addLayer(extrudeLayer(p.contrast), 'units-line');
     applyLevel(map, p.level);
     const selectedUnit = p.selectedId ? pack.places.find((x) => x.id === p.selectedId)?.unit_id ?? '' : '';
     const highlighted = p.highlightIds
@@ -310,7 +338,7 @@ export default function IndoorMap(props: Props) {
       type: 'FeatureCollection',
       features: p.markers.map((m) => ({ type: 'Feature', properties: { level: m.level, kind: m.kind }, geometry: { type: 'Point', coordinates: m.point } })),
     } as never);
-    map.setLayoutProperty('units-extrude', 'visibility', p.extrude ? 'visible' : 'none');
+    if (map.getLayer('units-extrude')) map.setLayoutProperty('units-extrude', 'visibility', p.extrude ? 'visible' : 'none');
     map.getCanvas().style.cursor = p.picking ? 'crosshair' : '';
   };
 
@@ -318,7 +346,9 @@ export default function IndoorMap(props: Props) {
   useEffect(() => {
     if (!container.current) return;
     ready.current = false;
-    const style = buildStyle(pack, lang, contrast);
+    const firstLevel = latest.current.level;
+    shownLevel.current = firstLevel;
+    const style = buildStyle(pack, lang, contrast, firstLevel);
     // Remember each layer's own filter so the level filter can be combined with it.
     for (const layer of style.layers) {
       const filter = (layer as { filter?: unknown }).filter;

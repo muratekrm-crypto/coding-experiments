@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   PlaceSearch,
@@ -20,10 +19,13 @@ import { useI18n, type StringKey } from '@/lib/i18n';
 import { Badge, Icon } from '@/lib/icons';
 import { FACILITY_LABEL, GROUP_LABEL, categoryLabel, familyOf, formatHours, iconOf } from '@/lib/labels';
 import { asset, useStored } from '@/lib/store';
-import type { MapFocus, MapMarker } from './IndoorMap';
-
-const loadMap = () => import('./IndoorMap');
-const IndoorMap = dynamic(loadMap, { ssr: false, loading: () => <div className="indoor-map" /> });
+// The map engine is imported directly, not lazily: it then sits among this
+// page's own scripts and downloads with them, instead of starting only after
+// the page has come to life. (Splitting it off again and announcing it from
+// the server-rendered page was tried and measured: it was slower, because the
+// engine's style sheet and loader then arrived in a second wave.) Only the
+// sample venue's route imports this file.
+import IndoorMap, { type MapFocus, type MapMarker } from './IndoorMap';
 
 const CHIPS: Array<{ concept: Concept; label: StringKey; icon: string }> = [
   { concept: 'food', label: 'chipFood', icon: 'food' },
@@ -60,6 +62,17 @@ interface Report {
   status: 'queued';
 }
 
+/**
+ * Spoken name of a floor button. It begins with what the button shows ("AZ"),
+ * so that someone using voice control can say what they see (WCAG 2.5.3),
+ * followed by the mall's own floor name. Where the floor name already starts
+ * with the short label ("1. Kat", "-2 Otopark") it is not said twice.
+ */
+function floorButtonName(short: string, label: string): string {
+  const first = (label.split(/\s+/)[0] ?? '').replace(/[.,:;]+$/, '');
+  return first.toLocaleLowerCase('tr') === short.toLocaleLowerCase('tr') ? label : `${short} — ${label}`;
+}
+
 type StartChoice = { kind: 'place'; id: string } | { kind: 'point'; level: number; node: number; point: [number, number] } | null;
 
 export default function IndoorApp({ packUrl }: { packUrl: string }) {
@@ -86,9 +99,6 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Start downloading the map engine now, alongside the pack, instead of
-    // after the pack has arrived.
-    void loadMap();
     fetch(asset(packUrl))
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data: MallPack) => {
@@ -375,7 +385,7 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
               type="button"
               className="floor-button"
               aria-pressed={lv.ordinal === level}
-              aria-label={`${l(lv.label)}${lv.plan_status !== 'published' ? ` — ${t('planInProgress')}` : ''}`}
+              aria-label={`${floorButtonName(lv.short, l(lv.label))}${lv.plan_status !== 'published' ? ` — ${t('planInProgress')}` : ''}`}
               title={l(lv.label)}
               data-plan={lv.plan_status}
               onClick={() => setLevel(lv.ordinal)}

@@ -6,7 +6,6 @@ import { Icon } from '@/lib/icons';
 import type { RegistryMall } from '@/lib/registry';
 import { useStored } from '@/lib/store';
 import { CoverageBadge, StatusChip } from './CoverageBadge';
-import IndoorApp from './indoor/IndoorApp';
 
 const EDGE_LABEL: Record<string, { tr: string; en: string }> = {
   outlet: { tr: 'Outlet merkezi', en: 'Outlet centre' },
@@ -25,22 +24,10 @@ const SOURCE_LABEL: Record<string, string> = {
   osm: 'OpenStreetMap', wikidata: 'Wikidata', ayd: 'AYD', wikipedia: 'Vikipedi / Wikipedia (lead)',
 };
 
-export function MallPage({ mall, demo, generated, osmDate }: { mall?: RegistryMall; demo?: boolean; generated?: string; osmDate?: string | null }) {
+/** A real mall: what the registry knows about it, and no map until a verified plan exists. */
+export function MallPage({ mall, generated, osmDate }: { mall: RegistryMall; generated?: string; osmDate?: string | null }) {
   const { t, l, lang } = useI18n();
   const [favourites, setFavourites] = useStored<string[]>('avm.favourites', []);
-
-  if (demo) {
-    return (
-      <div className="mall-page demo-page">
-        <div className="mall-bar">
-          <Link href="/" className="back"><Icon name="left" size={16} /> {t('back')}</Link>
-          <h1>Demo AVM <span className="sample-tag">{t('sampleBadge')}</span></h1>
-        </div>
-        <IndoorApp packUrl="/packs/demo-avm.json" />
-      </div>
-    );
-  }
-  if (!mall) return null;
   const isFav = favourites.includes(mall.id);
   const sideLabel = mall.side === 'Avrupa' ? t('europe') : mall.side === 'Anadolu' ? t('anatolia') : t('unknown');
   const src = (text: string | null) => (text ? <span className="src">{t('source')}: {text}</span> : null);

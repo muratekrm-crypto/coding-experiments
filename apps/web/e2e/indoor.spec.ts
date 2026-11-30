@@ -6,12 +6,13 @@ test.describe('Demo AVM indoor map', () => {
     await openDemo(page);
     await expect(page.getByTestId('sample-banner')).toContainText('gerçek bir alışveriş merkezi değildir');
     const floors = page.getByRole('navigation', { name: 'Katlar' });
-    for (const name of ['-2 Otopark', 'Alt Zemin', 'Zemin Kat', '1. Kat', '2. Kat']) {
+    // Each button is named by what it shows, then by the mall's own floor name.
+    for (const name of ['-2 Otopark', 'AZ — Alt Zemin', 'Z — Zemin Kat', '1. Kat', '2. Kat']) {
       await expect(floors.getByRole('button', { name, exact: true })).toBeVisible();
     }
-    await expect(floors.getByRole('button', { name: 'Teras — Kat planı hazırlanıyor' })).toBeVisible();
+    await expect(floors.getByRole('button', { name: 'T — Teras — Kat planı hazırlanıyor' })).toBeVisible();
     await expect(page.getByTestId('floor-name')).toHaveText('Zemin Kat');
-    await floors.getByRole('button', { name: 'Alt Zemin', exact: true }).click();
+    await floors.getByRole('button', { name: 'AZ — Alt Zemin', exact: true }).click();
     await expect(page.getByTestId('floor-name')).toHaveText('Alt Zemin');
   });
 
@@ -92,7 +93,7 @@ test.describe('Demo AVM indoor map', () => {
 
   test('a floor without a plan shows the notice and the unplaced directory entries', async ({ page }) => {
     await openDemo(page);
-    await page.getByRole('button', { name: 'Teras — Kat planı hazırlanıyor' }).click();
+    await page.getByRole('button', { name: 'T — Teras — Kat planı hazırlanıyor' }).click();
     await expect(page.getByTestId('plan-missing')).toContainText('Kat planı hazırlanıyor');
     await page.getByTestId('plan-missing').getByRole('button', { name: 'Liste görünümü' }).click();
     const list = page.getByTestId('floor-list');

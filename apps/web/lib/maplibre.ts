@@ -10,6 +10,6 @@ import { setWorkerUrl } from 'maplibre-gl';
  *
  * Import this module from every component that creates a map.
  */
-setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString());
+export const MAP_WORKER_URL = new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).toString();
 
-export {};
+setWorkerUrl(MAP_WORKER_URL);

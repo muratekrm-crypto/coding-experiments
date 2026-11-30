@@ -8,12 +8,12 @@ export function Header() {
   const { t, lang, setLang, contrast, setContrast } = useI18n();
   return (
     <header className="app-header">
-      <Link href="/" className="brand">
+      <Link href="/" className="brand" prefetch={false}>
         <Icon name="map" size={22} />
         <span>{t('appName')}</span>
       </Link>
       <nav className="header-tools" aria-label={t('language')}>
-        <Link href="/hakkinda/" className="header-button header-about" title={t('about')}>
+        <Link href="/hakkinda/" className="header-button header-about" title={t('about')} prefetch={false}>
           <Icon name="info" size={18} />
           <span className="header-about-text">{t('about')}</span>
         </Link>
@@ -31,7 +31,8 @@ export function Header() {
           type="button"
           className="header-button"
           onClick={() => setLang(lang === 'tr' ? 'en' : 'tr')}
-          aria-label={lang === 'tr' ? 'Switch to English' : "Türkçe'ye geç"}
+          // The spoken name starts with the visible "EN" / "TR" (WCAG 2.5.3).
+          aria-label={lang === 'tr' ? 'EN — Switch to English' : "TR — Türkçe'ye geç"}
           data-testid="lang-toggle"
         >
           <Icon name="globe" size={18} />
