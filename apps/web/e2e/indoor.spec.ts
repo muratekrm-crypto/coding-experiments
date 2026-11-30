@@ -123,17 +123,24 @@ test.describe('Demo AVM indoor map', () => {
     await expect(page.getByTestId('place-details')).not.toContainText('Ground floor');
   });
 
-  test('reporting a problem goes to a review queue', async ({ page }) => {
+  // The thanks used to say the report was "in the review queue". There is no
+  // queue in the prototype, so it now says what is true: stored on this device.
+  test('a report is stored on the device, and the screen says so', async ({ page }) => {
     await openDemo(page);
     await openPlace(page, 'kahve limani');
-    await page.getByRole('button', { name: 'Sorun bildir' }).click();
+    await page.getByTestId('place-details').getByRole('button', { name: 'Sorun bildir' }).click();
+    await expect(page.getByTestId('report-subject')).toHaveText('Kahve Limanı');
     await page.locator('#report-type').selectOption('closed');
     await page.locator('#report-note').fill('Deneme bildirimi');
     await page.getByTestId('report-send').click();
-    await expect(page.getByTestId('report-thanks')).toContainText('inceleme kuyruğuna');
+    await expect(page.getByTestId('report-thanks')).toContainText('bu cihazda saklandı');
+    await expect(page.getByTestId('report-thanks')).not.toContainText('kuyruğuna alındı');
+    await expect(page.getByTestId('report-prototype-note')).toContainText('yalnızca bu cihazda');
+    await expect(page.getByTestId('report-prototype-note')).toContainText('İnceleme kuyruğu yönetim uygulamasıyla');
     const queued = await page.evaluate(() => JSON.parse(window.localStorage.getItem('avm.reports') || '[]'));
     expect(queued).toHaveLength(1);
     expect(queued[0].status).toBe('queued');
+    expect(queued[0].placeName).toBe('Kahve Limanı');
   });
 
   test('remembers where the car is parked, on the device only', async ({ page }) => {

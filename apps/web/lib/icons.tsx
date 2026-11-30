@@ -66,6 +66,11 @@ export const ICON_PATH: Record<string, string> = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 5.4a6.6 6.6 0 0 1 6.2 4.4H5.8A6.6 6.6 0 0 1 12 5.4z M5.4 12c0-.3 0-.5.1-.8h13c.1.3.1.5.1.8s0 .5-.1.8h-13c-.1-.3-.1-.5-.1-.8z M5.8 14.2h12.4a6.6 6.6 0 0 1-12.4 0z',
   warning: 'M12 3l10 18H2z M11 9.5h2v6h-2z M11 17h2v2h-2z',
   check: 'M9.5 16.2L5.3 12l-1.6 1.6 5.8 5.8L20.4 8.5l-1.6-1.6z',
+  plus: 'M10.7 4h2.6v6.7H20v2.6h-6.7V20h-2.6v-6.7H4v-2.6h6.7z',
+  minus: 'M4 10.7h16v2.6H4z',
+  // Four corners of a frame: "show the whole plan again".
+  fit: 'M4 4h6v2.4H6.4V10H4z M14 4h6v6h-2.4V6.4H14z M4 14h2.4v3.6H10V20H4z M17.6 14H20v6h-6v-2.4h3.6z',
+  trash: 'M9 3h6l1 2h4v2.4H4V5h4z M6 9h12l-1 12H7z',
 };
 
 const EVEN_ODD = new Set([
@@ -91,17 +96,31 @@ export function Icon({ name, size = 20, title, className }: { name: string; size
   );
 }
 
-/** A facility badge: white pictogram on its family colour. */
-export function Badge({ name, family, size = 28, title }: { name: string; family: string; size?: number; title?: string }) {
+/**
+ * A facility badge: white pictogram on its family colour.
+ *
+ * `unknown` adds a question mark in the corner: the sign for something that
+ * is there but whose details are not verified (an escalator whose direction
+ * nobody has checked). The mark is a shape, so it does not rely on colour.
+ */
+export function Badge({ name, family, size = 28, title, unknown = false }: { name: string; family: string; size?: number; title?: string; unknown?: boolean }) {
   return (
-    <span className="badge" style={{ background: FAMILY_COLOUR[family] ?? '#39424e', width: size, height: size }} title={title}>
+    <span className="badge" data-unknown={unknown ? 'true' : undefined} style={{ background: FAMILY_COLOUR[family] ?? '#39424e', width: size, height: size }} title={title}>
       <Icon name={name} size={Math.round(size * 0.72)} title={title} />
+      {unknown && <span className="badge-mark" aria-hidden="true">?</span>}
     </span>
   );
 }
 
-/** Raster image of a badge for the map (MapLibre symbol layers need bitmaps). */
-export function badgeImage(name: string, colour: string, scale = 2): ImageData | null {
+/** Colour of the "not verified" question mark on a badge. */
+export const UNKNOWN_MARK_COLOUR = '#b54f00';
+
+/**
+ * Raster image of a badge for the map (MapLibre symbol layers need bitmaps).
+ * With `unknownMark`, the same question mark as the React badge is drawn in
+ * the top corner.
+ */
+export function badgeImage(name: string, colour: string, scale = 2, unknownMark: string | null = null): ImageData | null {
   if (typeof document === 'undefined') return null;
   const size = 30;
   const canvas = document.createElement('canvas');
@@ -116,10 +135,29 @@ export function badgeImage(name: string, colour: string, scale = 2): ImageData |
   ctx.fillStyle = colour;
   roundRect(ctx, 1.5, 1.5, size - 3, size - 3, 6.5);
   ctx.fill();
+  ctx.save();
   ctx.translate(4.5, 4.5);
   ctx.scale(21 / 24, 21 / 24);
   ctx.fillStyle = '#ffffff';
   ctx.fill(new Path2D(ICON_PATH[name] ?? ICON_PATH.unknown!), EVEN_ODD.has(name) ? 'evenodd' : 'nonzero');
+  ctx.restore();
+  if (unknownMark) {
+    // A disc in the top corner with a white ring and a white question mark.
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(21.5, 8.5, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = unknownMark;
+    ctx.beginPath();
+    ctx.arc(21.5, 8.5, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.save();
+    ctx.translate(21.5 - 5.4, 8.5 - 5.4);
+    ctx.scale(10.8 / 24, 10.8 / 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill(new Path2D(ICON_PATH.unknown!));
+    ctx.restore();
+  }
   return ctx.getImageData(0, 0, size * scale, size * scale);
 }
 

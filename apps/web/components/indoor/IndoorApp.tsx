@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import {
   PlaceSearch,
   RoutingGraph,
@@ -26,6 +26,10 @@ import { asset, useStored } from '@/lib/store';
 // engine's style sheet and loader then arrived in a second wave.) Only the
 // sample venue's route imports this file.
 import IndoorMap, { type MapFocus, type MapMarker } from './IndoorMap';
+import { Dialog } from './Dialog';
+import { ReportDialog, type Report } from './ReportDialog';
+import { landmarksForNamesakes } from './landmarks';
+import { resolvePick, type PickRefusal, type StartChoice } from './pick';
 
 const CHIPS: Array<{ concept: Concept; label: StringKey; icon: string }> = [
   { concept: 'food', label: 'chipFood', icon: 'food' },
@@ -38,11 +42,24 @@ const CHIPS: Array<{ concept: Concept; label: StringKey; icon: string }> = [
   { concept: 'parking', label: 'chipParking', icon: 'parking' },
 ];
 
-const PROFILES: Array<{ id: Profile; label: StringKey; hint?: StringKey }> = [
-  { id: 'fastest', label: 'routeFastest' },
+/**
+ * The three ways to be routed, each with one sentence that says what it uses.
+ * `no_escalator` is the brief's "avoid escalators (for strollers)".
+ */
+const PROFILES: Array<{ id: Profile; label: StringKey; hint: StringKey }> = [
+  { id: 'fastest', label: 'routeFastest', hint: 'routeFastestHint' },
   { id: 'step_free', label: 'routeStepFree', hint: 'routeStepFreeHint' },
   { id: 'no_escalator', label: 'routeNoEscalator', hint: 'routeNoEscalatorHint' },
 ];
+
+const PICK_REFUSAL: Record<PickRefusal, StringKey> = {
+  no_plan: 'pickNoPlan',
+  outside: 'pickOutside',
+  not_walkable: 'pickNotWalkable',
+};
+
+/** Facilities whose opening hours a visitor would ask about; for these, missing hours are shown as unknown. */
+const HOURS_MATTER = new Set(['info', 'lost_found', 'stroller', 'play_area', 'food_court', 'prayer', 'first_aid', 'parking', 'ev_charging', 'baby_care']);
 
 interface Parked {
   level: number;
@@ -52,15 +69,8 @@ interface Parked {
   savedAt: string;
 }
 
-interface Report {
-  placeId: string | null;
-  placeName: string;
-  type: string;
-  note: string;
-  hasPhoto: boolean;
-  createdAt: string;
-  status: 'queued';
-}
+type DialogState = { kind: 'parked' } | { kind: 'legend' } | { kind: 'report'; placeId: string | null } | null;
+type Sheet = 'route' | 'place' | 'results' | null;
 
 /**
  * Spoken name of a floor button. It begins with what the button shows ("AZ"),
@@ -73,7 +83,15 @@ function floorButtonName(short: string, label: string): string {
   return first.toLocaleLowerCase('tr') === short.toLocaleLowerCase('tr') ? label : `${short} — ${label}`;
 }
 
-type StartChoice = { kind: 'place'; id: string } | { kind: 'point'; level: number; node: number; point: [number, number] } | null;
+/** An http(s) address as a link target, or null when the value is not one. */
+function safeUrl(value: string): URL | null {
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function IndoorApp({ packUrl }: { packUrl: string }) {
   const { t, l, lang, contrast } = useI18n();
@@ -88,14 +106,21 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   const [start, setStart] = useState<StartChoice>(null);
   const [profile, setProfile] = useState<Profile>('fastest');
   const [picking, setPicking] = useState(false);
+  const [pickRefusal, setPickRefusal] = useState<PickRefusal | null>(null);
+  const [linkProblems, setLinkProblems] = useState<StringKey[]>([]);
   const [extrude, setExtrude] = useState(false);
   const [activeStep, setActiveStep] = useState(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
-  const [dialog, setDialog] = useState<'report' | 'parked' | 'legend' | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
   const [parked, setParked] = useStored<Parked | null>('avm.parked.demo-avm', null);
   const [reports, setReports] = useStored<Report[]>('avm.reports', []);
-  const [reportSent, setReportSent] = useState(false);
-  const searchInput = useRef<HTMLInputElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLElement | null>(null);
+  const sheetHeading = useRef<HTMLHeadingElement | null>(null);
+  const shownSheet = useRef<Sheet>(null);
+  const lastSelected = useRef<string | null>(null);
+  /** Set when a keyboard action opens a sheet from a control that stays on screen (Enter in the search box). */
+  const focusNextSheet = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -104,20 +129,31 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
       .then((data: MallPack) => {
         if (cancelled) return;
         setPack(data);
+        // A link may carry a floor, a starting point and a destination (this is
+        // what a QR code at a partner mall would hold). Whatever in it does not
+        // exist in this mall is reported on screen, not silently dropped.
         const params = new URLSearchParams(window.location.search);
+        const problems: StringKey[] = [];
         const wantLevel = params.get('level');
-        setLevel(wantLevel !== null && data.levels.some((lv) => String(lv.ordinal) === wantLevel) ? Number(wantLevel) : data.default_level);
+        const levelKnown = wantLevel !== null && data.levels.some((lv) => String(lv.ordinal) === wantLevel);
+        if (wantLevel !== null && !levelKnown) problems.push('linkBadLevel');
+        setLevel(levelKnown ? Number(wantLevel) : data.default_level);
         const from = params.get('from');
         const to = params.get('to');
-        if (from && data.places.some((p) => p.id === from)) {
-          setStart({ kind: 'place', id: from });
-          const place = data.places.find((p) => p.id === from)!;
-          if (place.level !== null && wantLevel === null) setLevel(place.level);
+        if (from !== null) {
+          const place = data.places.find((p) => p.id === from);
+          if (place) {
+            setStart({ kind: 'place', id: from });
+            if (place.level !== null && !levelKnown) setLevel(place.level);
+          } else problems.push('linkBadFrom');
         }
-        if (to && data.places.some((p) => p.id === to)) {
-          setDestinationId(to);
-          setSelectedId(to);
+        if (to !== null) {
+          if (data.places.some((p) => p.id === to)) {
+            setDestinationId(to);
+            setSelectedId(to);
+          } else problems.push('linkBadTo');
         }
+        setLinkProblems(problems);
       })
       .catch((e: Error) => !cancelled && setError(e.message));
     return () => {
@@ -128,6 +164,7 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   const search = useMemo(() => (pack ? new PlaceSearch(pack.places, pack.levels) : null), [pack]);
   const graph = useMemo(() => (pack ? new RoutingGraph(pack.network) : null), [pack]);
   const placeById = useMemo(() => new Map((pack?.places ?? []).map((p) => [p.id, p])), [pack]);
+  const landmarks = useMemo(() => (pack ? landmarksForNamesakes(pack) : new Map<string, Place>()), [pack]);
   const levelLabel = useCallback(
     (ordinal: number | null) => (ordinal === null || !pack ? '' : l(pack.levels.find((lv) => lv.ordinal === ordinal)?.label)),
     [pack, l],
@@ -138,6 +175,14 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
       return place.gate_label ?? (l(place.name) || l(FACILITY_LABEL[place.facility ?? '']));
     },
     [l],
+  );
+  /** "Kapı 2 yakınında" for a place that shares its name with another on the same floor; '' otherwise. */
+  const nearText = useCallback(
+    (place: Place) => {
+      const landmark = landmarks.get(place.id);
+      return landmark ? t('near').replace('{x}', placeName(landmark)) : '';
+    },
+    [landmarks, placeName, t],
   );
 
   const results = useMemo(() => {
@@ -154,6 +199,7 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
     () => (pack?.places ?? []).filter((p) => p.kind === 'entrance' && p.nodes.length).sort((a, b) => trCollator.compare(a.gate_label ?? '', b.gate_label ?? '')),
     [pack],
   );
+  const sheet: Sheet = destination ? 'route' : selected ? 'place' : query.trim() || chip ? 'results' : null;
 
   const route: Route | null = useMemo(() => {
     if (!graph || !destination || !start) return null;
@@ -195,18 +241,22 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
       out.push({ kind: 'end', level: last.level, point: [last.lon, last.lat] });
     } else if (start?.kind === 'point') {
       out.push({ kind: 'start', level: start.level, point: start.point });
+    } else if (startPlace && startPlace.level !== null) {
+      // A start set by link or by "start here" is on the map before any destination is chosen.
+      out.push({ kind: 'start', level: startPlace.level, point: startPlace.point });
     }
     if (parked) {
       const place = placeById.get(parked.placeId);
       if (place && place.level !== null) out.push({ kind: 'car', level: place.level, point: place.point });
     }
     return out;
-  }, [pack, route, start, parked, placeById]);
+  }, [pack, route, start, startPlace, parked, placeById]);
 
   const select = useCallback(
     (id: string | null) => {
       setSelectedId(id);
       if (!id) return;
+      lastSelected.current = id;
       const place = placeById.get(id);
       if (place && place.level !== null) {
         setLevel(place.level);
@@ -219,22 +269,29 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   const onPick = useCallback(
     (pickLevel: number, lngLat: [number, number]) => {
       if (!pack) return;
-      const cos = Math.cos((lngLat[1] * Math.PI) / 180);
-      let best = -1;
-      let bestD = Infinity;
-      for (const node of pack.network.nodes) {
-        if (node.level !== pickLevel || node.kind === 'lift') continue;
-        const d = ((node.lon - lngLat[0]) * cos) ** 2 + (node.lat - lngLat[1]) ** 2;
-        if (d < bestD) {
-          bestD = d;
-          best = node.id;
-        }
+      const result = resolvePick(pack, pickLevel, lngLat);
+      if (!result.ok) {
+        // Refused, with the reason on screen; the visitor can tap again.
+        setPickRefusal(result.reason);
+        return;
       }
-      if (best >= 0) setStart({ kind: 'point', level: pickLevel, node: best, point: lngLat });
+      setStart(result.start);
       setPicking(false);
+      setPickRefusal(null);
     },
     [pack],
   );
+
+  const stopPicking = useCallback(() => {
+    setPicking(false);
+    setPickRefusal(null);
+  }, []);
+
+  const clearRoute = useCallback(() => {
+    setDestinationId(null);
+    setStart(null);
+    stopPicking();
+  }, [stopPicking]);
 
   const goToStep = useCallback(
     (index: number) => {
@@ -247,64 +304,121 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
       setLevel(step.kind === 'connector' && step.toLevel !== undefined && index > 0 ? step.level : node.level);
       setFocus({ point: [node.lon, node.lat], nonce: Date.now() });
       setView('map');
+      // Keep the step that is now current in view, under the buttons that led to it.
+      window.requestAnimationFrame(() => {
+        sheetRef.current?.querySelector(`[data-step="${index}"]`)?.scrollIntoView({ block: 'nearest' });
+      });
     },
     [pack, route, steps],
   );
 
+  // Escape steps back one thing at a time: picking a start, the route, the
+  // place, the results. (An open dialog takes Escape for itself.)
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || dialog) return;
+      if (picking) stopPicking();
+      // Escape on a drop-down closes the drop-down; it must not also close the route behind it.
+      else if ((event.target as HTMLElement | null)?.tagName === 'SELECT') return;
+      else if (destinationId) clearRoute();
+      else if (selectedId) setSelectedId(null);
+      else if (query.trim() || chip) {
+        setQuery('');
+        setChip(null);
+      } else return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialog, picking, destinationId, selectedId, query, chip, stopPicking, clearRoute]);
+
+  // When one panel replaces another, the control that had the focus is often
+  // gone with it ("Yol tarifi al", "Rotayı kapat", a result row). Focus then
+  // must not drop to the top of the page: it goes to the panel that appeared,
+  // or back to the control that had opened the one that closed.
+  useEffect(() => {
+    const previous = shownSheet.current;
+    if (previous === sheet) return;
+    shownSheet.current = sheet;
+    const active = document.activeElement;
+    const lost = !active || active === document.body;
+    const wanted = focusNextSheet.current;
+    focusNextSheet.current = false;
+    const panel = sheetRef.current;
+    if (panel && sheet !== 'results') {
+      // On a small screen the panel may open below the fold: bring it into view.
+      const box = panel.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) panel.scrollIntoView({ block: 'nearest' });
+    }
+    if (!lost && !wanted) return;
+    const root = rootRef.current;
+    let target: HTMLElement | null = null;
+    if (sheet === 'place' && previous === 'route') target = root?.querySelector<HTMLElement>('[data-testid="directions"]:not(:disabled)') ?? null;
+    if (sheet === 'results' && lastSelected.current) target = root?.querySelector<HTMLElement>(`[data-place-row="${lastSelected.current}"]`) ?? null;
+    if (!target && sheet) target = sheetHeading.current;
+    // Nothing open any more: the map (or the list that stands in for it), not
+    // the search field — focusing a text field would open a phone's keyboard.
+    if (!target) target = root?.querySelector<HTMLElement>('.indoor-map canvas, .floor-list h2') ?? null;
+    target?.focus();
+  }, [sheet]);
+
   if (error) return <p className="notice error" role="alert">{error}</p>;
   if (!pack) return <p className="notice" role="status">{t('loading')}</p>;
 
+  const sample = pack.venue.sample_data;
   const currentLevel = pack.levels.find((lv) => lv.ordinal === level);
   const planMissing = currentLevel?.plan_status !== 'published';
-  const sheet: 'route' | 'place' | 'results' | null = destination ? 'route' : selected ? 'place' : query.trim() || chip ? 'results' : null;
   const levelsDesc = [...pack.levels].sort((a, b) => b.ordinal - a.ordinal);
   const here = results.filter((r) => r.place.level === level);
   const elsewhere = results.filter((r) => r.place.level !== level);
+  // Enter opens the first row as listed: this floor's matches come first.
+  const firstListed = here[0] ?? elsewhere[0];
+  const mainEntrance = entrances.find((e) => e.main) ?? entrances[0];
+  const reportPlace = dialog?.kind === 'report' && dialog.placeId ? placeById.get(dialog.placeId) ?? null : null;
 
-  const clearRoute = () => {
-    setDestinationId(null);
-    setStart(null);
-    setPicking(false);
+  const resultRow = (place: Place) => {
+    const near = nearText(place);
+    return (
+      <li key={place.id}>
+        <button type="button" className="row" data-place-row={place.id} onClick={() => select(place.id)}>
+          <Badge name={iconOf(place)} family={familyOf(place)} unknown={place.direction === 'unknown'} />
+          <span className="row-text">
+            <span className="row-title">{placeName(place)}</span>
+            <span className="row-sub">
+              {l(categoryLabel(place))} · {levelLabel(place.level)}
+              {place.unit_number ? ` · ${place.unit_number}` : ''}
+              {near ? ` · ${near}` : ''}
+              {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
+            </span>
+          </span>
+        </button>
+      </li>
+    );
   };
 
-  const resultRow = (place: Place) => (
-    <li key={place.id}>
-      <button type="button" className="row" onClick={() => select(place.id)}>
-        <Badge name={iconOf(place)} family={familyOf(place)} />
-        <span className="row-text">
-          <span className="row-title">{placeName(place)}</span>
-          <span className="row-sub">
-            {l(categoryLabel(place))} · {levelLabel(place.level)}
-            {place.unit_number ? ` · ${place.unit_number}` : ''}
-            {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
-          </span>
-        </span>
-      </button>
-    </li>
-  );
-
   return (
-    <div className="indoor" data-testid="indoor-app">
-      {pack.venue.sample_data && (
+    <div className="indoor" data-testid="indoor-app" data-sheet={sheet ?? undefined} ref={rootRef}>
+      {sample && (
         <p className="sample-banner" role="note" data-testid="sample-banner">
           <Icon name="warning" size={16} /> <span>{l(pack.venue.notice)}</span>
         </p>
       )}
 
-      <div className="indoor-top">
+      <div className="search-cell">
         <form
           className="searchbar"
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            if (results[0]) select(results[0].place.id);
+            if (!firstListed) return;
+            focusNextSheet.current = true;
+            select(firstListed.place.id);
           }}
         >
           <Icon name="search" size={18} />
           <label className="sr-only" htmlFor="place-search">{t('searchInMall')}</label>
           <input
             id="place-search"
-            ref={searchInput}
             type="search"
             value={query}
             placeholder={t('searchInMall')}
@@ -316,121 +430,23 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
             }}
           />
           {(query || chip) && (
-            <button type="button" className="icon-button" aria-label={t('close')} onClick={() => { setQuery(''); setChip(null); }}>
+            <button type="button" className="icon-button" aria-label={t('clearSearch')} onClick={() => { setQuery(''); setChip(null); }}>
               <Icon name="close" size={16} />
             </button>
           )}
         </form>
-        <div className="chips" role="group" aria-label={t('search')}>
-          {CHIPS.map((c) => (
-            <button
-              key={c.concept}
-              type="button"
-              className="chip"
-              aria-pressed={chip === c.concept}
-              onClick={() => {
-                setChip(chip === c.concept ? null : c.concept);
-                setQuery('');
-                setSelectedId(null);
-              }}
-            >
-              <Icon name={c.icon} size={16} /> {t(c.label)}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <div className="indoor-stage">
-        {view === 'map' ? (
-          <IndoorMap
-            pack={pack}
-            level={level}
-            lang={lang}
-            contrast={contrast}
-            extrude={extrude}
-            selectedId={selectedId}
-            highlightIds={sheet === 'results' ? here.map((r) => r.place.id) : []}
-            routeLines={routeLines}
-            markers={markers}
-            picking={picking}
-            focus={focus}
-            onSelect={select}
-            onPick={onPick}
-            ariaLabel={`${t('indoorMap')}: ${l(pack.venue.name)}, ${levelLabel(level)}`}
-          />
-        ) : (
-          <FloorList
-            pack={pack}
-            level={level}
-            selectedId={selectedId}
-            onSelect={select}
-            placeName={placeName}
-            levelLabel={levelLabel}
-          />
-        )}
-
-        {planMissing && view === 'map' && (
-          <div className="plan-missing" role="status" data-testid="plan-missing">
-            <strong>{t('planInProgress')}</strong>
-            <span>{t('floorNoPlan')}</span>
-            <button type="button" className="button" onClick={() => setView('list')}>{t('viewList')}</button>
-          </div>
-        )}
-        {picking && <p className="pick-hint" role="status">{t('pickHint')}</p>}
-
-        <nav className="floors" aria-label={t('floors')}>
-          {levelsDesc.map((lv) => (
-            <button
-              key={lv.ordinal}
-              type="button"
-              className="floor-button"
-              aria-pressed={lv.ordinal === level}
-              aria-label={`${floorButtonName(lv.short, l(lv.label))}${lv.plan_status !== 'published' ? ` — ${t('planInProgress')}` : ''}`}
-              title={l(lv.label)}
-              data-plan={lv.plan_status}
-              onClick={() => setLevel(lv.ordinal)}
-            >
-              {lv.short}
-              {routeLines?.has(lv.ordinal) && <span className="floor-dot" aria-hidden="true" />}
-            </button>
-          ))}
-        </nav>
-
-        <div className="tools" role="toolbar" aria-label={t('indoorMap')}>
-          <button
-            type="button"
-            className="tool"
-            aria-pressed={view === 'list'}
-            aria-label={view === 'map' ? t('viewList') : t('viewMap')}
-            onClick={() => setView(view === 'map' ? 'list' : 'map')}
-          >
-            <Icon name={view === 'map' ? 'list' : 'map'} size={18} />
-            <span>{view === 'map' ? t('viewList') : t('viewMap')}</span>
-          </button>
-          {view === 'map' && (
-            <button type="button" className="tool" aria-pressed={extrude} aria-label={t('view3d')} onClick={() => setExtrude(!extrude)}>
-              <Icon name="layers" size={18} />
-              <span>{t('view3d')}</span>
-            </button>
-          )}
-          <button type="button" className="tool" aria-label={t('parkedTitle')} onClick={() => setDialog('parked')}>
-            <Icon name="car" size={18} />
-            <span>{t('parkedTitle')}</span>
-          </button>
-          <button type="button" className="tool" aria-label={t('legend')} onClick={() => setDialog('legend')}>
-            <Icon name="info" size={18} />
-            <span>{t('legend')}</span>
-          </button>
-        </div>
-        <p className="floor-name" aria-live="polite" data-testid="floor-name">{levelLabel(level)}</p>
-      </div>
-
+      {/* The panel follows the search field in the page, so that Tab goes from
+          the field to its results; on a narrow screen it is laid out below the
+          map all the same (see the grid in globals.css). */}
       {sheet && (
-        <section className="sheet" aria-live="polite" data-testid={`sheet-${sheet}`}>
+        <section className="sheet" aria-live={sheet === 'results' ? 'polite' : undefined} data-testid={`sheet-${sheet}`} ref={sheetRef}>
           {sheet === 'results' && (
             <>
-              <h2 className="sheet-title">
-                {results.length} {t('results')}
+              <h2 className="sheet-title" tabIndex={-1} ref={sheetHeading}>
+                <span>{results.length} {t('results')}</span>
+                {sample && <span className="sample-tag">{t('sampleBadge')}</span>}
                 <button type="button" className="icon-button" aria-label={t('close')} onClick={() => { setQuery(''); setChip(null); }}>
                   <Icon name="close" size={16} />
                 </button>
@@ -450,25 +466,27 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
             <PlaceDetails
               place={selected}
               name={placeName(selected)}
+              near={landmarks.has(selected.id) ? placeName(landmarks.get(selected.id)) : ''}
               levelLabel={levelLabel}
+              headingRef={sheetHeading}
               onClose={() => setSelectedId(null)}
               onDirections={() => {
                 setDestinationId(selected.id);
-                if (!start && entrances[0]) setStart({ kind: 'place', id: (entrances.find((e) => e.main) ?? entrances[0]).id });
+                if (!start && mainEntrance) setStart({ kind: 'place', id: mainEntrance.id });
               }}
               onStartHere={() => {
                 setStart({ kind: 'place', id: selected.id });
                 setSelectedId(null);
-                searchInput.current?.focus();
               }}
-              onReport={() => { setReportSent(false); setDialog('report'); }}
+              onReport={() => setDialog({ kind: 'report', placeId: selected.id })}
             />
           )}
 
           {sheet === 'route' && destination && (
             <div className="route" data-testid="route-panel">
-              <h2 className="sheet-title">
-                {placeName(destination)}
+              <h2 className="sheet-title" tabIndex={-1} ref={sheetHeading}>
+                <span>{placeName(destination)}</span>
+                {sample && <span className="sample-tag">{t('sampleBadge')}</span>}
                 <button type="button" className="icon-button" aria-label={t('clearRoute')} onClick={clearRoute}>
                   <Icon name="close" size={16} />
                 </button>
@@ -477,13 +495,18 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
                 <label htmlFor="route-from">{t('from')}</label>
                 <select
                   id="route-from"
-                  value={start?.kind === 'place' ? start.id : start?.kind === 'point' ? '__point' : ''}
+                  value={picking ? '__pick' : start?.kind === 'place' ? start.id : start?.kind === 'point' ? '__point' : ''}
                   onChange={(e) => {
                     const v = e.target.value;
                     if (v === '__pick') {
+                      setPickRefusal(null);
                       setPicking(true);
                       setView('map');
-                    } else if (v === '__parked' && parked) setStart({ kind: 'place', id: parked.placeId });
+                      return;
+                    }
+                    // Any other choice ends picking: the list has answered the question.
+                    stopPicking();
+                    if (v === '__parked' && parked) setStart({ kind: 'place', id: parked.placeId });
                     else if (v && v !== '__point') setStart({ kind: 'place', id: v });
                   }}
                 >
@@ -500,23 +523,18 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
                   {parked && <option value="__parked">{t('parkedSaved')}: {parked.zone}</option>}
                   <option value="__pick">{t('chooseOnMap')}…</option>
                 </select>
+                {picking && (
+                  // The prompt sits here, beside the choice that started it — not
+                  // over the map, where it would hide the very thing to tap.
+                  <div className="pick-bar" data-testid="pick-bar">
+                    <p role="status">{planMissing ? t('pickNoPlan') : t('pickHint')}</p>
+                    {pickRefusal && <p className="pick-refusal" role="alert" data-testid="pick-refusal">{t(PICK_REFUSAL[pickRefusal])}</p>}
+                    <button type="button" className="button" onClick={stopPicking} data-testid="pick-cancel">{t('pickCancel')}</button>
+                  </div>
+                )}
                 <span className="route-to"><strong>{t('to')}:</strong> {placeName(destination)} · {levelLabel(destination.level)}</span>
               </div>
-              <div className="profiles" role="radiogroup" aria-label={t('walkingTime')}>
-                {PROFILES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={profile === p.id}
-                    className="profile"
-                    title={p.hint ? t(p.hint) : undefined}
-                    onClick={() => setProfile(p.id)}
-                  >
-                    {t(p.label)}
-                  </button>
-                ))}
-              </div>
+              <ProfilePicker profile={profile} onChange={setProfile} />
               {start && !route && <p className="notice" role="status" data-testid="no-route">{t('noRoute')}</p>}
               {route && (
                 <>
@@ -525,21 +543,24 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
                     <span>{Math.round(route.distance)} {t('metres')}</span>
                     <span>{route.levels.map((lv) => pack.levels.find((x) => x.ordinal === lv)?.short ?? lv).join(' → ')}</span>
                   </p>
+                  {/* Above the steps and stuck to the top of the panel: reaching
+                      these buttons never scrolls the current step out of sight. */}
+                  <div className="step-nav" data-testid="step-nav">
+                    <button type="button" className="button" disabled={activeStep === 0} onClick={() => goToStep(activeStep - 1)}>{t('prevStep')}</button>
+                    <span className="step-count" aria-live="polite">{t('stepOf')} {Math.min(activeStep + 1, steps.length)} / {steps.length}</span>
+                    <button type="button" className="button primary" disabled={activeStep >= steps.length - 1} onClick={() => goToStep(activeStep + 1)}>{t('nextStep')}</button>
+                  </div>
                   <h3 className="sheet-subtitle">{t('steps')}</h3>
                   <ol className="steps" data-testid="route-steps">
                     {steps.map((step, index) => (
                       <li key={index}>
-                        <button type="button" className="step" aria-current={index === activeStep ? 'step' : undefined} onClick={() => goToStep(index)}>
+                        <button type="button" className="step" data-step={index} aria-current={index === activeStep ? 'step' : undefined} onClick={() => goToStep(index)}>
                           <span className="step-icon"><Icon name={step.icon} size={18} /></span>
                           <span>{step.text[lang]}</span>
                         </button>
                       </li>
                     ))}
                   </ol>
-                  <div className="step-nav">
-                    <button type="button" className="button" disabled={activeStep === 0} onClick={() => goToStep(activeStep - 1)}>{t('prevStep')}</button>
-                    <button type="button" className="button primary" disabled={activeStep >= steps.length - 1} onClick={() => goToStep(activeStep + 1)}>{t('nextStep')}</button>
-                  </div>
                 </>
               )}
               <p className="muted small">{t('blueDot')}</p>
@@ -548,8 +569,141 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
         </section>
       )}
 
-      {dialog === 'parked' && (
-        <Dialog title={t('parkedTitle')} onClose={() => setDialog(null)}>
+      <ChipStrip
+        chip={chip}
+        onToggle={(concept) => {
+          setChip(chip === concept ? null : concept);
+          setQuery('');
+          setSelectedId(null);
+        }}
+      />
+
+      <div className="indoor-notes">
+        {linkProblems.length > 0 && (
+          <div className="notice link-problems" role="alert" data-testid="link-problems">
+            <ul>
+              {linkProblems.map((key) => <li key={key}>{t(key)}</li>)}
+            </ul>
+            <button type="button" className="icon-button" aria-label={t('close')} onClick={() => setLinkProblems([])}>
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+        )}
+        {start && !destination && (
+          // A start chosen before the destination (by a link, a QR code or
+          // "start here") stays in sight until it is used or removed.
+          <div className="start-bar" role="status" data-testid="start-bar">
+            <Icon name="start" size={18} />
+            <p>
+              <strong>{t('startLabel')}:</strong>{' '}
+              {startPlace ? `${placeName(startPlace)} · ${levelLabel(startPlace.level)}` : start.kind === 'point' ? `${t('pointOnMap')} · ${levelLabel(start.level)}` : ''}
+              <span className="start-next"> {t('startNext')}</span>
+            </p>
+            <button type="button" className="icon-button" aria-label={t('startRemove')} title={t('startRemove')} onClick={() => setStart(null)} data-testid="start-remove">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="indoor-stage">
+        <nav className="floors" aria-label={t('floors')}>
+          {levelsDesc.map((lv) => (
+            <button
+              key={lv.ordinal}
+              type="button"
+              className="floor-button"
+              aria-pressed={lv.ordinal === level}
+              aria-label={`${floorButtonName(lv.short, l(lv.label))}${lv.plan_status !== 'published' ? ` — ${t('planInProgress')}` : ''}`}
+              title={l(lv.label)}
+              data-plan={lv.plan_status}
+              onClick={() => setLevel(lv.ordinal)}
+            >
+              {lv.short}
+              {routeLines?.has(lv.ordinal) && <span className="floor-dot" aria-hidden="true" />}
+            </button>
+          ))}
+        </nav>
+
+        <div className="stage-map" data-view={view}>
+          <div className="stage-top">
+            <p className="floor-name" aria-live="polite" data-testid="floor-name">{levelLabel(level)}</p>
+            <div className="tools" role="toolbar" aria-label={t('indoorMap')}>
+              <button
+                type="button"
+                className="tool"
+                aria-pressed={view === 'list'}
+                aria-label={view === 'map' ? t('viewList') : t('viewMap')}
+                onClick={() => setView(view === 'map' ? 'list' : 'map')}
+              >
+                <Icon name={view === 'map' ? 'list' : 'map'} size={18} />
+                <span>{view === 'map' ? t('viewList') : t('viewMap')}</span>
+              </button>
+              {view === 'map' && (
+                <button type="button" className="tool" aria-pressed={extrude} aria-label={t('view3d')} onClick={() => setExtrude(!extrude)}>
+                  <Icon name="layers" size={18} />
+                  <span>{t('view3d')}</span>
+                </button>
+              )}
+              <button type="button" className="tool" aria-label={t('parkedTitle')} onClick={() => setDialog({ kind: 'parked' })}>
+                <Icon name="car" size={18} />
+                <span>{t('parkedTitle')}</span>
+              </button>
+              <button type="button" className="tool" aria-label={t('legend')} onClick={() => setDialog({ kind: 'legend' })}>
+                <Icon name="info" size={18} />
+                <span>{t('legend')}</span>
+              </button>
+              {/* A report about the mall or this floor: no place has to be selected first. */}
+              <button type="button" className="tool" aria-label={t('reportProblem')} onClick={() => setDialog({ kind: 'report', placeId: null })} data-testid="report-tool">
+                <Icon name="flag" size={18} />
+                <span>{t('reportProblem')}</span>
+              </button>
+            </div>
+          </div>
+
+          {view === 'map' ? (
+            <IndoorMap
+              pack={pack}
+              level={level}
+              lang={lang}
+              contrast={contrast}
+              extrude={extrude}
+              selectedId={selectedId}
+              highlightIds={sheet === 'results' ? here.map((r) => r.place.id) : []}
+              routeLines={routeLines}
+              markers={markers}
+              picking={picking}
+              blank={planMissing}
+              focus={focus}
+              onSelect={select}
+              onPick={onPick}
+              ariaLabel={`${t('indoorMap')}: ${l(pack.venue.name)}, ${levelLabel(level)}`}
+            />
+          ) : (
+            <FloorList
+              pack={pack}
+              level={level}
+              selectedId={selectedId}
+              onSelect={select}
+              placeName={placeName}
+              nearText={nearText}
+              levelLabel={levelLabel}
+            />
+          )}
+
+          {planMissing && view === 'map' && (
+            <div className="plan-missing" role="status" data-testid="plan-missing">
+              <strong>{t('planInProgress')}</strong>
+              <span>{t('floorNoPlanMap')}</span>
+              <button type="button" className="button" onClick={() => setView('list')}>{t('viewList')}</button>
+            </div>
+          )}
+
+        </div>
+      </div>
+
+      {dialog?.kind === 'parked' && (
+        <Dialog title={t('parkedTitle')} sample={sample} onClose={() => setDialog(null)}>
           <ParkedForm
             pack={pack}
             parked={parked}
@@ -560,35 +714,29 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
               if (!parked) return;
               setDestinationId(parked.placeId);
               setSelectedId(parked.placeId);
-              if (!start && entrances[0]) setStart({ kind: 'place', id: (entrances.find((e) => e.main) ?? entrances[0]).id });
+              if (!start && mainEntrance) setStart({ kind: 'place', id: mainEntrance.id });
               setDialog(null);
             }}
           />
         </Dialog>
       )}
 
-      {dialog === 'report' && (
-        <Dialog title={t('reportTitle')} onClose={() => setDialog(null)}>
-          {reportSent ? (
-            <p role="status" data-testid="report-thanks">{t('reportThanks')}</p>
-          ) : (
-            <ReportForm
-              subject={selected ? placeName(selected) : l(pack.venue.name)}
-              onSend={(type, note, hasPhoto) => {
-                setReports([
-                  ...reports,
-                  { placeId: selected?.id ?? null, placeName: selected ? placeName(selected) : '', type, note, hasPhoto, createdAt: new Date().toISOString(), status: 'queued' },
-                ]);
-                setReportSent(true);
-              }}
-            />
-          )}
-          <p className="muted small">{t('reportPrototype')}</p>
-        </Dialog>
+      {dialog?.kind === 'report' && (
+        <ReportDialog
+          subject={
+            reportPlace
+              ? { placeId: reportPlace.id, name: placeName(reportPlace), level: reportPlace.level }
+              : { placeId: null, name: `${l(pack.venue.name)} · ${levelLabel(level)}`, level }
+          }
+          sample={sample}
+          reports={reports}
+          store={setReports}
+          onClose={() => setDialog(null)}
+        />
       )}
 
-      {dialog === 'legend' && (
-        <Dialog title={t('legend')} onClose={() => setDialog(null)}>
+      {dialog?.kind === 'legend' && (
+        <Dialog title={t('legend')} sample={sample} onClose={() => setDialog(null)}>
           <Legend pack={pack} />
         </Dialog>
       )}
@@ -596,23 +744,129 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   );
 }
 
+/**
+ * The quick-search chips: one row that scrolls sideways on a narrow screen.
+ * A fade with an arrow at an edge shows that more chips lie beyond it.
+ */
+function ChipStrip({ chip, onToggle }: { chip: Concept | null; onToggle: (concept: Concept) => void }) {
+  const { t } = useI18n();
+  const strip = useRef<HTMLDivElement | null>(null);
+  const [more, setMore] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    const update = () => {
+      const offset = Math.abs(el.scrollLeft);
+      const next = { start: offset > 4, end: offset + el.clientWidth < el.scrollWidth - 4 };
+      setMore((now) => (now.start === next.start && now.end === next.end ? now : next));
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, []);
+  return (
+    <div className="chips-cell" data-more-start={more.start ? 'true' : undefined} data-more-end={more.end ? 'true' : undefined}>
+      <div className="chips" role="group" aria-label={t('search')} ref={strip}>
+        {CHIPS.map((c) => (
+          <button key={c.concept} type="button" className="chip" aria-pressed={chip === c.concept} onClick={() => onToggle(c.concept)}>
+            <Icon name={c.icon} size={16} /> {t(c.label)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The route options as a radio group: one tab stop, arrow keys move and choose. */
+function ProfilePicker({ profile, onChange }: { profile: Profile; onChange: (profile: Profile) => void }) {
+  const { t } = useI18n();
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const hintId = useId();
+  const current = PROFILES.find((p) => p.id === profile) ?? PROFILES[0]!;
+  const onKeyDown = (event: ReactKeyboardEvent, index: number) => {
+    let next: number;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % PROFILES.length;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + PROFILES.length) % PROFILES.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = PROFILES.length - 1;
+    else return;
+    event.preventDefault();
+    onChange(PROFILES[next]!.id);
+    buttons.current[next]?.focus();
+  };
+  return (
+    <>
+      <div className="profiles" role="radiogroup" aria-label={t('routeOption')} aria-describedby={hintId}>
+        {PROFILES.map((p, index) => (
+          <button
+            key={p.id}
+            ref={(el) => { buttons.current[index] = el; }}
+            type="button"
+            role="radio"
+            aria-checked={profile === p.id}
+            tabIndex={profile === p.id ? 0 : -1}
+            className="profile"
+            onClick={() => onChange(p.id)}
+            onKeyDown={(event) => onKeyDown(event, index)}
+          >
+            {t(p.label)}
+          </button>
+        ))}
+      </div>
+      <p className="profile-hint" id={hintId} data-testid="profile-hint">{t(current.hint)}</p>
+    </>
+  );
+}
+
 function PlaceDetails(props: {
   place: Place;
   name: string;
+  near: string;
   levelLabel: (ordinal: number | null) => string;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
   onDirections: () => void;
   onStartHere: () => void;
   onReport: () => void;
 }) {
-  const { place, name, levelLabel, onClose, onDirections, onStartHere, onReport } = props;
+  const { place, name, near, levelLabel, headingRef, onClose, onDirections, onStartHere, onReport } = props;
   const { t, l } = useI18n();
+  const [copied, setCopied] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const linkField = useRef<HTMLInputElement | null>(null);
+  const linkPanelId = useId();
   const hours = formatHours(place.hours, t('everyDay'));
   const routable = place.nodes.length > 0;
+  const tenant = place.kind === 'tenant';
+  // Hours are stated for stores, gates and the facilities that keep hours;
+  // where the data has none, the row says so instead of being left out.
+  const showHours = Boolean(hours) || tenant || place.kind === 'entrance' || HOURS_MATTER.has(place.facility ?? '');
+  const website = place.website ? safeUrl(place.website) : null;
+  const startLink = typeof window === 'undefined' ? '' : `${window.location.origin}${window.location.pathname}?from=${place.id}`;
+  useEffect(() => {
+    setCopied(false);
+    setShowLink(false);
+  }, [place.id]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(startLink);
+      setCopied(true);
+    } catch {
+      // No clipboard access (an insecure page, an old browser): select the text so it can be copied by hand.
+      linkField.current?.select();
+    }
+  };
+
   return (
     <div className="place" data-testid="place-details">
-      <h2 className="sheet-title">
-        <Badge name={iconOf(place)} family={familyOf(place)} />
+      <h2 className="sheet-title" tabIndex={-1} ref={headingRef}>
+        <Badge name={iconOf(place)} family={familyOf(place)} unknown={place.direction === 'unknown'} />
         <span>{name}</span>
         <button type="button" className="icon-button" aria-label={t('close')} onClick={onClose}>
           <Icon name="close" size={16} />
@@ -623,7 +877,24 @@ function PlaceDetails(props: {
         <dt>{t('category')}</dt><dd>{l(categoryLabel(place))}</dd>
         <dt>{t('floor')}</dt><dd>{levelLabel(place.level)}</dd>
         {place.unit_number && (<><dt>{t('unit')}</dt><dd>{place.unit_number}</dd></>)}
-        {hours && (<><dt>{t('hours')}</dt><dd>{hours}</dd></>)}
+        {near && (<><dt>{t('nearLabel')}</dt><dd data-testid="place-near">{near}</dd></>)}
+        {showHours && (<><dt>{t('hours')}</dt><dd data-testid="place-hours">{hours ?? t('unknown')}</dd></>)}
+        {tenant && (
+          <>
+            <dt>{t('phone')}</dt>
+            <dd data-testid="place-phone">
+              {place.phone ? <a href={`tel:${place.phone.replace(/[^\d+]/g, '')}`}>{place.phone}</a> : t('unknown')}
+            </dd>
+            <dt>{t('website')}</dt>
+            <dd data-testid="place-website">
+              {place.website
+                ? website
+                  ? <a href={website.href} target="_blank" rel="noopener noreferrer">{website.host.replace(/^www\./, '')}</a>
+                  : place.website
+                : t('unknown')}
+            </dd>
+          </>
+        )}
         {place.opens_to && (<><dt>{t('opensTo')}</dt><dd>{l({ tr: place.opens_to, en: place.opens_to_en ?? place.opens_to })}</dd></>)}
         {place.levels_served && place.levels_served.length > 1 && place.facility === 'elevator' && (
           <><dt>{t('servesFloors')}</dt><dd>{place.levels_served.map((lv) => levelLabel(lv)).join(' · ')}</dd></>
@@ -645,13 +916,33 @@ function PlaceDetails(props: {
         <button type="button" className="button primary" onClick={onDirections} disabled={!routable} data-testid="directions">
           <Icon name="right" size={16} /> {t('directionsTo')}
         </button>
-        <button type="button" className="button" onClick={onStartHere} disabled={!routable}>
+        <button type="button" className="button" onClick={onStartHere} disabled={!routable} data-testid="start-here">
           <Icon name="start" size={16} /> {t('startHere')}
         </button>
         <button type="button" className="button" onClick={onReport}>
           <Icon name="flag" size={16} /> {t('reportProblem')}
         </button>
       </div>
+      {routable && (
+        // How a QR code works here: it is this link. A phone's own camera opens
+        // it; the app then starts from this place. (A scanner inside the app
+        // belongs to the native apps.)
+        <div className="qr-link" data-testid="qr-link">
+          <button type="button" className="disclosure" aria-expanded={showLink} aria-controls={linkPanelId} onClick={() => setShowLink(!showLink)}>
+            <span aria-hidden="true">{showLink ? '▾' : '▸'}</span> {t('scanQr')}
+          </button>
+          {showLink && (
+            <div id={linkPanelId}>
+              <p className="muted small">{t('qrHint')}</p>
+              <div className="qr-link-row">
+                <input ref={linkField} readOnly value={startLink} aria-label={t('shareStart')} onFocus={(e) => e.currentTarget.select()} />
+                <button type="button" className="button" onClick={copyLink}>{t('copyLink')}</button>
+              </div>
+              {copied && <p className="muted small" role="status">{t('linkCopied')}</p>}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -674,9 +965,10 @@ function FloorList(props: {
   selectedId: string | null;
   onSelect: (id: string) => void;
   placeName: (place: Place) => string;
+  nearText: (place: Place) => string;
   levelLabel: (ordinal: number | null) => string;
 }) {
-  const { pack, level, selectedId, onSelect, placeName, levelLabel } = props;
+  const { pack, level, selectedId, onSelect, placeName, nearText, levelLabel } = props;
   const { t, l } = useI18n();
   const current = pack.levels.find((lv) => lv.ordinal === level);
   const onLevel = pack.places.filter((p) => p.level === level);
@@ -690,7 +982,7 @@ function FloorList(props: {
   const unmatched = pack.directory_unmatched.filter((d) => d.level_ordinal === level);
   return (
     <div className="floor-list" data-testid="floor-list">
-      <h2>{levelLabel(level)}</h2>
+      <h2 tabIndex={-1}>{levelLabel(level)}</h2>
       <p className="muted">{t('listViewIntro')}</p>
       {current?.plan_status !== 'published' && (
         <p className="notice" role="status"><strong>{t('planInProgress')}.</strong> {t('floorNoPlan')}</p>
@@ -699,21 +991,27 @@ function FloorList(props: {
         <section key={group} aria-labelledby={`group-${group}`}>
           <h3 id={`group-${group}`}>{l(GROUP_LABEL[group])} <span className="count">({places.length})</span></h3>
           <ul className="rows">
-            {[...places].sort((a, b) => trCollator.compare(placeName(a), placeName(b))).map((place) => (
-              <li key={place.id}>
-                <button type="button" className="row" aria-current={place.id === selectedId ? 'true' : undefined} onClick={() => onSelect(place.id)}>
-                  <Badge name={iconOf(place)} family={familyOf(place)} />
-                  <span className="row-text">
-                    <span className="row-title">{placeName(place)}</span>
-                    <span className="row-sub">
-                      {l(categoryLabel(place))}
-                      {place.unit_number ? ` · ${place.unit_number}` : ''}
-                      {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
+            {[...places]
+              .sort((a, b) => trCollator.compare(placeName(a), placeName(b)) || trCollator.compare(nearText(a), nearText(b)))
+              .map((place) => {
+                const near = nearText(place);
+                return (
+                  <li key={place.id}>
+                    <button type="button" className="row" aria-current={place.id === selectedId ? 'true' : undefined} onClick={() => onSelect(place.id)}>
+                      <Badge name={iconOf(place)} family={familyOf(place)} unknown={place.direction === 'unknown'} />
+                      <span className="row-text">
+                        <span className="row-title">{placeName(place)}</span>
+                        <span className="row-sub">
+                          {l(categoryLabel(place))}
+                          {place.unit_number ? ` · ${place.unit_number}` : ''}
+                          {near ? ` · ${near}` : ''}
+                          {place.direction === 'unknown' ? ` · ${t('directionUnknown')}` : ''}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
           </ul>
         </section>
       ))}
@@ -733,34 +1031,6 @@ function FloorList(props: {
           </ul>
         </section>
       )}
-    </div>
-  );
-}
-
-function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const { t } = useI18n();
-  const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      previous?.focus();
-    };
-  }, [onClose]);
-  return (
-    <div className="dialog-backdrop" onClick={onClose}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
-        <h2 className="sheet-title">
-          {title}
-          <button type="button" className="icon-button" aria-label={t('close')} onClick={onClose}>
-            <Icon name="close" size={16} />
-          </button>
-        </h2>
-        {children}
-      </div>
     </div>
   );
 }
@@ -812,42 +1082,14 @@ function ParkedForm(props: {
   );
 }
 
-function ReportForm({ subject, onSend }: { subject: string; onSend: (type: string, note: string, hasPhoto: boolean) => void }) {
-  const { t } = useI18n();
-  const [type, setType] = useState('moved');
-  const [note, setNote] = useState('');
-  const [hasPhoto, setHasPhoto] = useState(false);
-  return (
-    <form
-      className="form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        onSend(type, note, hasPhoto);
-      }}
-    >
-      <p><strong>{subject}</strong></p>
-      <label htmlFor="report-type">{t('reportType')}</label>
-      <select id="report-type" value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="moved">{t('reportMoved')}</option>
-        <option value="closed">{t('reportClosed')}</option>
-        <option value="wrong_facility">{t('reportWrongFacility')}</option>
-        <option value="other">{t('reportOther')}</option>
-      </select>
-      <label htmlFor="report-note">{t('reportNote')}</label>
-      <textarea id="report-note" rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
-      <label htmlFor="report-photo">{t('reportPhoto')}</label>
-      <input id="report-photo" type="file" accept="image/*" capture="environment" onChange={(e) => setHasPhoto(Boolean(e.target.files?.length))} />
-      <button type="submit" className="button primary" data-testid="report-send">{t('reportSend')}</button>
-    </form>
-  );
-}
-
 function Legend({ pack }: { pack: MallPack }) {
   const { t, l } = useI18n();
   const groups = ['shop', 'food', 'market', 'health', 'service', 'leisure'];
   const facilities = [...new Set(pack.places.filter((p) => p.facility).map((p) => p.facility!))];
+  const unknownEscalator = pack.places.find((p) => p.facility === 'escalator' && p.direction === 'unknown');
   return (
     <div className="legend">
+      <p className="small" data-testid="legend-category-cue">{t('legendCategoryCue')}</p>
       <ul className="legend-grid">
         {groups.map((g) => (
           <li key={g}><span className={`swatch swatch-${g}`} aria-hidden="true" /><Badge name={g === 'health' ? 'health' : g} family={g} size={22} /> {l(GROUP_LABEL[g])}</li>
@@ -860,9 +1102,15 @@ function Legend({ pack }: { pack: MallPack }) {
           const place = pack.places.find((p) => p.facility === f)!;
           return <li key={f}><Badge name={iconOf(place)} family={familyOf(place)} size={22} /> {l(FACILITY_LABEL[f])}</li>;
         })}
+        {unknownEscalator && (
+          <li className="legend-wide" data-testid="legend-unknown-escalator">
+            <Badge name={iconOf(unknownEscalator)} family={familyOf(unknownEscalator)} size={22} unknown /> {t('legendUnknownEscalator')}
+          </li>
+        )}
       </ul>
       <p className="muted small">{t('dataset')}: {pack.dataset.version} · {t('lastVerified')}: {pack.dataset.last_verified ?? t('never')}</p>
-      <p className="muted small">{pack.dataset.attribution}</p>
+      {/* The pack's own line is in English; the sample venue's is said in the visitor's language. */}
+      <p className="muted small" data-testid="legend-attribution">{pack.venue.sample_data ? t('sampleAttribution') : pack.dataset.attribution}</p>
       <p className="muted small">{t('blueDot')}</p>
     </div>
   );

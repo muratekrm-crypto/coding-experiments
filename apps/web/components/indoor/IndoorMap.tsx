@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource, LayerSpecification, Map as MlMap, MapMouseEvent } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre';
 import type { Lang, MallPack, Place } from '@avm/core';
+import { useI18n } from '@/lib/i18n';
 import { FAMILY_COLOUR, RENDER_STYLE, familyOf, iconOf } from '@/lib/labels';
-import { ICON_PATH, badgeImage, hatchImage } from '@/lib/icons';
+import { ICON_PATH, Icon, UNKNOWN_MARK_COLOUR, badgeImage, hatchImage } from '@/lib/icons';
 import { asset } from '@/lib/store';
+import { placeOfUnit } from './pick';
 
 export interface MapMarker {
   kind: 'start' | 'end' | 'car';
@@ -34,6 +36,8 @@ interface Props {
   routeLines: Map<number, Array<Array<[number, number]>>> | null;
   markers: MapMarker[];
   picking: boolean;
+  /** The floor shown has no plan: the map draws nothing, at once — not what the last floor left behind. */
+  blank: boolean;
   focus: MapFocus | null;
   onSelect: (placeId: string | null) => void;
   onPick: (level: number, lngLat: [number, number]) => void;
@@ -46,6 +50,13 @@ const LEVEL_LAYERS = [
   'facilities', 'markers',
 ];
 
+/**
+ * One font for every label on the map. A second weight would be fetched only
+ * when the visitor first zooms in far enough to need it — which may be after
+ * the signal is gone, in a basement car park.
+ */
+const FONT = ['Noto Sans Medium'];
+
 function fillExpression(): ExpressionSpecification {
   const stops: string[] = [];
   for (const [key, style] of Object.entries(RENDER_STYLE)) stops.push(key, style.fill);
@@ -57,6 +68,11 @@ function lineExpression(contrast: boolean): ExpressionSpecification | string {
   const stops: string[] = [];
   for (const [key, style] of Object.entries(RENDER_STYLE)) stops.push(key, style.line);
   return ['match', ['get', 'render'], ...stops, '#7d8793'] as unknown as ExpressionSpecification;
+}
+
+/** Name of the map image for a place: its pictogram on its family colour, with a question mark where a detail is unverified. */
+function imageName(place: Place): string {
+  return `badge-${iconOf(place)}-${familyOf(place)}${place.direction === 'unknown' ? '-unknown' : ''}`;
 }
 
 function placePoints(pack: MallPack) {
@@ -74,15 +90,54 @@ function placePoints(pack: MallPack) {
           level: p.level,
           kind: p.kind,
           tenant: p.kind === 'tenant',
-          icon: `badge-${iconOf(p)}-${familyOf(p)}`,
+          icon: imageName(p),
           label_tr: p.gate_label ?? p.name?.tr ?? '',
           label_en: p.gate_label ?? p.name?.en ?? p.name?.tr ?? '',
           unit_number: p.unit_number ?? '',
           // Bigger units keep their label when labels collide; entrances always win.
           rank: p.kind === 'entrance' ? 0 : p.kind === 'tenant' ? 100000 - Math.min(99999, areaOf.get(p.unit_id ?? '') ?? 0) : 50000,
-          unknown: p.direction === 'unknown',
         },
       })),
+  };
+}
+
+/**
+ * Everything on the map that depends on the colour scheme, by layer. The
+ * style is built from this table and a change of scheme re-applies it to the
+ * map that is already there: the camera, the tilt and the loaded fonts stay,
+ * and nothing is fetched — so the switch also works without a signal.
+ */
+function themePaint(contrast: boolean): Record<string, Record<string, unknown>> {
+  const ink = contrast ? '#000000' : '#1c2733';
+  return {
+    background: { 'background-color': contrast ? '#ffffff' : '#e8ecf0' },
+    'level-floor': { 'fill-color': contrast ? '#ffffff' : '#f7f8fa' },
+    'units-fill': { 'fill-color': contrast ? '#ffffff' : fillExpression() },
+    'units-extrude': { 'fill-extrusion-color': contrast ? '#dddddd' : fillExpression() },
+    'units-line': {
+      'line-color': lineExpression(contrast),
+      'line-width': ['interpolate', ['linear'], ['zoom'], 16, 0.6, 19, contrast ? 2.4 : 1.6],
+    },
+    'overlays-fill': {
+      'fill-color': contrast ? '#ffffff' : ['match', ['get', 'cat'], 'water', '#bfe0f2', 'vegetation', '#cfe5c0', 'desk', '#d9c9a8', '#dcd6cc'],
+    },
+    'overlays-line': { 'line-color': contrast ? '#000000' : '#8a8172' },
+    'sections-line': { 'line-color': contrast ? '#000000' : '#c28500' },
+    gates: { 'line-color': contrast ? '#000000' : '#00795c' },
+    'units-selected': { 'line-color': contrast ? '#000000' : '#d6336c' },
+    'route-line': { 'line-color': contrast ? '#000000' : '#1a5fd0', 'line-dasharray': contrast ? [1, 1.4] : [1, 0] },
+    'unit-numbers': { 'text-color': contrast ? '#000000' : '#5b6673' },
+    labels: { 'text-color': ink },
+    facilities: { 'text-color': ink },
+  };
+}
+
+/** The text of the labels, which depends on the language. Changed in place, like the colours. */
+function labelText(lang: Lang): Record<string, unknown> {
+  const field = lang === 'en' ? 'label_en' : 'label_tr';
+  return {
+    labels: ['get', field],
+    facilities: ['step', ['zoom'], '', 18.8, ['get', field]],
   };
 }
 
@@ -98,11 +153,11 @@ function extrudeLayer(contrast: boolean): LayerSpecification {
     filter: base as never,
     metadata: { base },
     paint: {
-      'fill-extrusion-color': contrast ? '#dddddd' : fillExpression(),
+      ...(themePaint(contrast)['units-extrude'] as object),
       'fill-extrusion-height': ['match', ['get', 'render'], 'connector', 1.2, 'nonpublic', 3.2, 3.6],
       'fill-extrusion-opacity': 0.92,
     },
-  };
+  } as LayerSpecification;
 }
 
 const LEVEL_SOURCES = ['levels', 'units', 'openings', 'overlays'] as const;
@@ -118,91 +173,88 @@ function onLevel(pack: MallPack, source: (typeof LEVEL_SOURCES)[number], level: 
 }
 
 function buildStyle(pack: MallPack, lang: Lang, contrast: boolean, level: number): maplibregl.StyleSpecification {
-  const label = lang === 'en' ? 'label_en' : 'label_tr';
-  const ink = contrast ? '#000000' : '#1c2733';
-  const layers: LayerSpecification[] = [
-    { id: 'background', type: 'background', paint: { 'background-color': contrast ? '#ffffff' : '#e8ecf0' } },
-    { id: 'level-floor', type: 'fill', source: 'levels', paint: { 'fill-color': contrast ? '#ffffff' : '#f7f8fa' } },
-    {
-      id: 'units-fill', type: 'fill', source: 'units',
-      paint: { 'fill-color': contrast ? '#ffffff' : fillExpression(), 'fill-opacity': 1 },
-    },
+  const theme = themePaint(contrast);
+  const text = labelText(lang);
+  // Each layer lists what never changes; the colours of the scheme are merged in below.
+  const plain: Array<{ id: string; paint?: Record<string, unknown>; [key: string]: unknown }> = [
+    { id: 'background', type: 'background', paint: {} },
+    { id: 'level-floor', type: 'fill', source: 'levels', paint: {} },
+    { id: 'units-fill', type: 'fill', source: 'units', paint: { 'fill-opacity': 1 } },
     {
       id: 'units-hatch', type: 'fill', source: 'units',
       filter: ['in', ['get', 'render'], ['literal', ['nonpublic', 'void']]],
       paint: { 'fill-pattern': 'hatch' },
     },
-    {
-      id: 'units-line', type: 'line', source: 'units',
-      paint: { 'line-color': lineExpression(contrast), 'line-width': ['interpolate', ['linear'], ['zoom'], 16, 0.6, 19, contrast ? 2.4 : 1.6] },
-    },
-    {
-      id: 'overlays-fill', type: 'fill', source: 'overlays', filter: ['!=', ['get', 'kind'], 'section'],
-      paint: {
-        'fill-color': contrast ? '#ffffff' : ['match', ['get', 'cat'], 'water', '#bfe0f2', 'vegetation', '#cfe5c0', 'desk', '#d9c9a8', '#dcd6cc'],
-      },
-    },
-    {
-      id: 'overlays-line', type: 'line', source: 'overlays', filter: ['!=', ['get', 'kind'], 'section'],
-      paint: { 'line-color': contrast ? '#000000' : '#8a8172', 'line-width': 1 },
-    },
+    { id: 'units-line', type: 'line', source: 'units', paint: {} },
+    { id: 'overlays-fill', type: 'fill', source: 'overlays', filter: ['!=', ['get', 'kind'], 'section'], paint: {} },
+    { id: 'overlays-line', type: 'line', source: 'overlays', filter: ['!=', ['get', 'kind'], 'section'], paint: { 'line-width': 1 } },
     {
       id: 'sections-line', type: 'line', source: 'overlays', filter: ['==', ['get', 'kind'], 'section'],
-      paint: { 'line-color': contrast ? '#000000' : '#c28500', 'line-width': 1.4, 'line-dasharray': [2, 2] },
+      paint: { 'line-width': 1.4, 'line-dasharray': [2, 2] },
     },
     {
       // A door is drawn as a gap in the wall: a short stroke in the floor colour.
       id: 'doors', type: 'line', source: 'openings', filter: ['!', ['get', 'entrance']],
-      paint: { 'line-color': contrast ? '#ffffff' : '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 16, 1.5, 19, 4] },
+      paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 16, 1.5, 19, 4] },
     },
     {
       id: 'gates', type: 'line', source: 'openings', filter: ['get', 'entrance'],
-      paint: { 'line-color': contrast ? '#000000' : '#00795c', 'line-width': ['interpolate', ['linear'], ['zoom'], 16, 3, 19, 7] },
+      paint: { 'line-width': ['interpolate', ['linear'], ['zoom'], 16, 3, 19, 7] },
     },
-    {
-      id: 'units-selected', type: 'line', source: 'units', filter: ['==', ['get', 'id'], ''],
-      paint: { 'line-color': contrast ? '#000000' : '#d6336c', 'line-width': 4 },
-    },
+    { id: 'units-selected', type: 'line', source: 'units', filter: ['==', ['get', 'id'], ''], paint: { 'line-width': 4 } },
     {
       id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#ffffff', 'line-width': 9 },
     },
     {
       id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': contrast ? '#000000' : '#1a5fd0', 'line-width': 5, 'line-dasharray': contrast ? [1, 1.4] : [1, 0] },
+      paint: { 'line-width': 5 },
     },
     {
       id: 'unit-numbers', type: 'symbol', source: 'places', minzoom: 19.2, filter: ['all', ['get', 'tenant'], ['!=', ['get', 'unit_number'], '']],
       layout: {
-        'text-field': ['get', 'unit_number'], 'text-font': ['Noto Sans Regular'], 'text-size': 10, 'text-offset': [0, 1.5],
+        'text-field': ['get', 'unit_number'], 'text-font': FONT, 'text-size': 10, 'text-offset': [0, 2.6],
         'text-optional': true,
       },
-      paint: { 'text-color': contrast ? '#000000' : '#5b6673', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
+      paint: { 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 },
     },
     {
+      // A store is marked by the pictogram of its category and, where there is
+      // room, by its name below it (or above: never to the side, where it
+      // would run into the neighbouring unit). The pictogram is what tells a
+      // food unit from a shop when colours cannot be told apart — and in high
+      // contrast, where every unit is white. A name that does not fit is
+      // dropped before the pictogram is; from zoom 19 every store shows at
+      // least its mark.
       id: 'labels', type: 'symbol', source: 'places', filter: ['get', 'tenant'],
       layout: {
-        'text-field': ['get', label], 'text-font': ['Noto Sans Medium'],
+        'icon-image': ['get', 'icon'],
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 16.5, 0.44, 19, 0.56, 21, 0.66],
+        'icon-allow-overlap': ['step', ['zoom'], false, 19, true],
+        'text-field': text.labels, 'text-font': FONT,
         'text-size': ['interpolate', ['linear'], ['zoom'], 17, 10, 19, 13, 21, 16],
+        'text-variable-anchor': ['top', 'bottom'], 'text-radial-offset': 0.75, 'text-justify': 'center',
+        'text-optional': true,
         'text-max-width': 7, 'text-padding': 3, 'symbol-sort-key': ['get', 'rank'],
       },
-      paint: { 'text-color': ink, 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 },
+      paint: { 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 },
     },
     {
       id: 'facilities', type: 'symbol', source: 'places', filter: ['!', ['get', 'tenant']],
       layout: {
         'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 16.5, 0.55, 19, 0.85],
         'icon-allow-overlap': ['step', ['zoom'], false, 18.6, true],
-        'text-field': ['step', ['zoom'], '', 18.8, ['get', label]], 'text-font': ['Noto Sans Regular'], 'text-size': 11,
+        'text-field': text.facilities, 'text-font': FONT, 'text-size': 11,
         'text-offset': [0, 1.35], 'text-anchor': 'top', 'text-optional': true, 'symbol-sort-key': ['get', 'rank'],
       },
-      paint: { 'text-color': ink, 'text-halo-color': '#ffffff', 'text-halo-width': 1.4, 'icon-opacity': ['case', ['get', 'unknown'], 0.55, 1] },
+      paint: { 'text-halo-color': '#ffffff', 'text-halo-width': 1.4 },
     },
     {
       id: 'markers', type: 'symbol', source: 'markers',
       layout: { 'icon-image': ['concat', 'marker-', ['get', 'kind']], 'icon-size': 1, 'icon-allow-overlap': true, 'icon-ignore-placement': true },
     },
   ];
+  const layers = plain.map((layer) => ({ ...layer, paint: { ...layer.paint, ...(theme[layer.id] ?? {}) } })) as unknown as LayerSpecification[];
   const empty = { type: 'FeatureCollection' as const, features: [] };
   return {
     version: 8,
@@ -228,11 +280,8 @@ function buildStyle(pack: MallPack, lang: Lang, contrast: boolean, level: number
  * the height instead of becoming a thin strip. Labels stay upright either way.
  */
 function fitCamera(pack: MallPack, width: number, height: number): { center: [number, number]; zoom: number; bearing: number } {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
   for (const node of pack.network.nodes) {
-    minX = Math.min(minX, node.x); maxX = Math.max(maxX, node.x);
-    minY = Math.min(minY, node.y); maxY = Math.max(maxY, node.y);
     minLon = Math.min(minLon, node.lon); maxLon = Math.max(maxLon, node.lon);
     minLat = Math.min(minLat, node.lat); maxLat = Math.max(maxLat, node.lat);
   }
@@ -254,8 +303,12 @@ function fitCamera(pack: MallPack, width: number, height: number): { center: [nu
   const portrait = height > width * 1.15 && extentU > extentV * 1.2;
   const across = portrait ? extentV : extentU;
   const along = portrait ? extentU : extentV;
-  const w = Math.max(200, width - 110);
-  const h = Math.max(200, height - 40);
+  // Room for the controls that lie over the map: the floor column and the
+  // tools beside it on a wide screen; a row of tools above and a row of
+  // controls below on a narrow one.
+  const wide = width >= 900;
+  const w = Math.max(160, width - (wide ? 110 : 24));
+  const h = Math.max(110, height - (wide ? 40 : 104));
   const pixelsPerMetre = Math.min(w / across, h / along);
   const lat = (minLat + maxLat) / 2;
   const zoom = Math.log2((40075016.686 * Math.cos((lat * Math.PI) / 180) * pixelsPerMetre) / 512);
@@ -266,40 +319,42 @@ function fitCamera(pack: MallPack, width: number, height: number): { center: [nu
   };
 }
 
-function addImages(map: MlMap, pack: MallPack, contrast: boolean) {
-  const wanted = new Set<string>();
-  for (const place of pack.places) wanted.add(`${iconOf(place)}|${familyOf(place)}`);
-  for (const key of wanted) {
-    const [icon, family] = key.split('|') as [string, string];
-    const name = `badge-${icon}-${family}`;
-    if (map.hasImage(name) || !ICON_PATH[icon]) continue;
-    const image = badgeImage(icon, contrast ? '#000000' : FAMILY_COLOUR[family] ?? '#39424e');
-    if (image) map.addImage(name, image, { pixelRatio: 2 });
+/** Draw (or, after a change of colour scheme, redraw) the pictograms the style refers to. */
+function syncImages(map: MlMap, pack: MallPack, contrast: boolean) {
+  const put = (name: string, image: ImageData | null) => {
+    if (!image) return;
+    if (map.hasImage(name)) map.updateImage(name, image);
+    else map.addImage(name, image, { pixelRatio: 2 });
+  };
+  const wanted = new Map<string, Place>();
+  for (const place of pack.places) wanted.set(imageName(place), place);
+  for (const [name, place] of wanted) {
+    const icon = iconOf(place);
+    if (!ICON_PATH[icon]) continue;
+    const colour = contrast ? '#000000' : FAMILY_COLOUR[familyOf(place)] ?? '#39424e';
+    put(name, badgeImage(icon, colour, 2, place.direction === 'unknown' ? (contrast ? '#000000' : UNKNOWN_MARK_COLOUR) : null));
   }
   const extras: Array<[string, string, string]> = [
     ['marker-start', 'start', '#1a5fd0'],
     ['marker-end', 'pin', '#d6336c'],
     ['marker-car', 'car', '#39424e'],
   ];
-  for (const [name, icon, colour] of extras) {
-    if (map.hasImage(name)) continue;
-    const image = badgeImage(icon, contrast ? '#000000' : colour);
-    if (image) map.addImage(name, image, { pixelRatio: 2 });
-  }
-  if (!map.hasImage('hatch')) {
-    const hatch = hatchImage(contrast ? '#000000' : '#aab3bd');
-    if (hatch) map.addImage('hatch', hatch, { pixelRatio: 2 });
-  }
+  for (const [name, icon, colour] of extras) put(name, badgeImage(icon, contrast ? '#000000' : colour));
+  put('hatch', hatchImage(contrast ? '#000000' : '#aab3bd'));
 }
 
 export default function IndoorMap(props: Props) {
-  const { pack, level, lang, contrast, extrude, selectedId, highlightIds, routeLines, markers, picking, focus, onSelect, onPick, ariaLabel } = props;
+  const { pack, level, lang, contrast, extrude, selectedId, highlightIds, routeLines, markers, picking, blank, focus, ariaLabel } = props;
+  const { t } = useI18n();
   const container = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   const ready = useRef(false);
   const shownLevel = useRef<number | null>(null);
   const latest = useRef(props);
   latest.current = props;
+  const canvasLabel = t('map');
+  const canvasLabelRef = useRef(canvasLabel);
+  canvasLabelRef.current = canvasLabel;
 
   const applyLevel = (map: MlMap, lv: number) => {
     if (shownLevel.current !== lv) {
@@ -342,13 +397,31 @@ export default function IndoorMap(props: Props) {
     map.getCanvas().style.cursor = p.picking ? 'crosshair' : '';
   };
 
-  // Create the map once per pack / language / contrast (the style depends on them).
+  /** Colours and pictograms of the scheme, applied to the map as it is. */
+  const applyTheme = (map: MlMap, highContrast: boolean) => {
+    for (const [id, paint] of Object.entries(themePaint(highContrast))) {
+      if (!map.getLayer(id)) continue;
+      for (const [property, value] of Object.entries(paint)) map.setPaintProperty(id, property as never, value as never);
+    }
+    syncImages(map, pack, highContrast);
+  };
+
+  const applyLanguage = (map: MlMap, language: Lang) => {
+    for (const [id, field] of Object.entries(labelText(language))) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'text-field', field as never);
+    }
+  };
+
+  // One map per pack. Language and colour scheme are applied to it in place
+  // (below): building a new map for them would reset the camera, drop the
+  // tilt and fetch the fonts again — and blank the screen without a signal.
   useEffect(() => {
     if (!container.current) return;
     ready.current = false;
-    const firstLevel = latest.current.level;
-    shownLevel.current = firstLevel;
-    const style = buildStyle(pack, lang, contrast, firstLevel);
+    const first = latest.current;
+    shownLevel.current = first.level;
+    const built = { lang: first.lang, contrast: first.contrast };
+    const style = buildStyle(pack, built.lang, built.contrast, first.level);
     // Remember each layer's own filter so the level filter can be combined with it.
     for (const layer of style.layers) {
       const filter = (layer as { filter?: unknown }).filter;
@@ -366,19 +439,31 @@ export default function IndoorMap(props: Props) {
       attributionControl: false,
       dragRotate: true,
       pitchWithRotate: true,
+      locale: { 'Map.Title': canvasLabelRef.current },
     });
     mapRef.current = map;
     (window as unknown as { __avmMap?: MlMap }).__avmMap = map;
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     map.keyboard.enable();
     // Images are added when the style has loaded; should the style ask for one
     // earlier, supply them all then.
-    map.setMissingStyleImageResolver(() => addImages(map, pack, contrast));
+    map.setMissingStyleImageResolver(() => syncImages(map, pack, latest.current.contrast));
+    // Kiosks and parking zones are places without a unit of their own: a tap
+    // on their shape has to find them all the same.
+    const kioskPlace = new Map(pack.places.filter((p) => p.kiosk_id).map((p) => [p.kiosk_id!, p.id]));
     map.on('load', () => {
-      addImages(map, pack, contrast);
+      const now = latest.current;
+      if (now.contrast !== built.contrast) applyTheme(map, now.contrast);
+      else syncImages(map, pack, now.contrast);
+      if (now.lang !== built.lang) applyLanguage(map, now.lang);
       ready.current = true;
+      const floorChanged = shownLevel.current !== now.level;
       applyDynamic(map);
       container.current?.setAttribute('data-ready', 'true');
+      // The floor was changed while the map was still loading: it was built
+      // with another floor's plan, which stays out of sight until the right
+      // one has been drawn.
+      if (floorChanged) map.once('idle', () => container.current?.removeAttribute('data-stale'));
+      else container.current?.removeAttribute('data-stale');
     });
     map.on('click', (event: MapMouseEvent) => {
       const p = latest.current;
@@ -386,10 +471,17 @@ export default function IndoorMap(props: Props) {
         p.onPick(p.level, [event.lngLat.lng, event.lngLat.lat]);
         return;
       }
-      const hits = map.queryRenderedFeatures(event.point, { layers: ['facilities', 'labels', 'units-fill'] });
+      const hits = map.queryRenderedFeatures(event.point, { layers: ['facilities', 'labels', 'overlays-fill', 'units-fill'] });
       for (const hit of hits) {
-        const props = hit.properties as { id?: string; place?: string };
-        const id = hit.layer.id === 'units-fill' ? props.place : props.id;
+        const found = hit.properties as { id?: string; place?: string; kind?: string; level?: number; render?: string; label_tr?: string };
+        let id: string | null | undefined;
+        if (hit.layer.id === 'units-fill') {
+          id = found.place || placeOfUnit(pack, { level: Number(found.level), place: null, render: String(found.render), label_tr: found.label_tr ?? null })?.id;
+        } else if (hit.layer.id === 'overlays-fill') {
+          id = found.kind === 'kiosk' && found.id ? kioskPlace.get(found.id) : null;
+        } else {
+          id = found.id;
+        }
         if (id) {
           p.onSelect(id);
           return;
@@ -403,13 +495,33 @@ export default function IndoorMap(props: Props) {
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pack, lang, contrast]);
+  }, [pack]);
+
+  // Not loaded yet, and already asked for another floor than it was built
+  // with: out of sight (before the next paint) until that floor is drawn.
+  useLayoutEffect(() => {
+    if (mapRef.current && !ready.current && shownLevel.current !== level) container.current?.setAttribute('data-stale', 'true');
+  }, [level]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (map && ready.current) applyDynamic(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, selectedId, highlightIds, routeLines, markers, extrude, picking]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map && ready.current) applyTheme(map, contrast);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contrast]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.getCanvas().setAttribute('aria-label', canvasLabel);
+    if (ready.current) applyLanguage(map, lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, canvasLabel]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -432,5 +544,37 @@ export default function IndoorMap(props: Props) {
     else map.once('load', go);
   }, [focus]);
 
-  return <div ref={container} className="indoor-map" role="application" aria-label={ariaLabel} data-testid="indoor-map" />;
+  /** Back to the whole building, turned to its own axes — not to north, which would lay the plan askew. */
+  const resetView = () => {
+    const map = mapRef.current;
+    const el = container.current;
+    if (!map || !el) return;
+    const camera = fitCamera(pack, el.clientWidth, el.clientHeight);
+    map.easeTo({ center: camera.center, zoom: camera.zoom, bearing: camera.bearing, pitch: latest.current.extrude ? 50 : 0, duration: 600 });
+  };
+
+  return (
+    <>
+      <div
+        ref={container}
+        className="indoor-map"
+        role="application"
+        aria-label={ariaLabel}
+        data-testid="indoor-map"
+        data-picking={picking ? 'true' : undefined}
+        data-blank={blank ? 'true' : undefined}
+      />
+      <div className="map-controls" role="group" aria-label={t('mapControls')}>
+        <button type="button" className="tool" aria-label={t('zoomIn')} title={t('zoomIn')} onClick={() => mapRef.current?.zoomIn()} data-testid="zoom-in">
+          <Icon name="plus" size={18} />
+        </button>
+        <button type="button" className="tool" aria-label={t('zoomOut')} title={t('zoomOut')} onClick={() => mapRef.current?.zoomOut()} data-testid="zoom-out">
+          <Icon name="minus" size={18} />
+        </button>
+        <button type="button" className="tool" aria-label={t('resetView')} title={t('resetView')} onClick={resetView} data-testid="reset-view">
+          <Icon name="fit" size={18} />
+        </button>
+      </div>
+    </>
+  );
 }

@@ -985,15 +985,43 @@ article.mall-page h2,
 }
 
 /* ---- indoor ---------------------------------------------------------------- */
+/*
+ * The screen is a grid, so that the page order can follow the task (search
+ * field, then its results, then the quick chips, then the map) while the
+ * layout decides where each part is shown.
+ *
+ * Three regimes:
+ *   wide (60rem and up) — the panel floats over a corner of the map;
+ *   narrow              — search results open under the search field, place
+ *                         details and routes in a panel below the map; the map
+ *                         keeps a minimum height and the screen scrolls when
+ *                         both do not fit;
+ *   narrow and short    — a phone held sideways, a window at 200 % zoom: the
+ *                         page scrolls as a whole and a panel is as tall as
+ *                         its content.
+ */
 .indoor {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto minmax(min-content, 1fr) auto;
+  grid-template-areas: 'banner' 'search' 'chips' 'notes' 'results' 'stage' 'sheet';
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Place details and routes get a row of their own below the map, with a
+   floor under it: the panel may grow to its content (up to the cap further
+   down) but never collapses to a strip. */
+.indoor[data-sheet='place'],
+.indoor[data-sheet='route'] {
+  grid-template-rows: auto auto auto auto auto minmax(min-content, 1fr) minmax(12rem, auto);
 }
 
 .sample-banner {
+  grid-area: banner;
   margin: 0;
   padding: 0.35rem 0.75rem;
   background: var(--sample-bg);
@@ -1010,49 +1038,179 @@ article.mall-page h2,
   margin-block-start: 0.15rem;
 }
 
-.indoor-top {
-  padding: 0.5rem 0.75rem;
-  display: grid;
-  gap: 0.4rem;
+.search-cell {
+  grid-area: search;
+  padding: 0.5rem 0.75rem 0.2rem;
+  background: var(--paper);
+  min-inline-size: 0;
+}
+
+.chips-cell {
+  grid-area: chips;
+  position: relative;
+  padding: 0.2rem 0.75rem 0.5rem;
   background: var(--paper);
   border-block-end: 1px solid var(--line);
+  min-inline-size: 0;
+}
+
+/* One clear button, one focus ring: the browser's own "x" in a search field
+   is hidden (the app has its own), and the ring is drawn once, around the
+   whole field, only while the text field itself has the focus. */
+.indoor .searchbar input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.indoor .searchbar:focus-within {
+  box-shadow: none;
+}
+
+.indoor .searchbar input:focus-visible {
+  box-shadow: none;
+}
+
+.indoor .searchbar:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+/* The chips scroll sideways on a narrow screen. The strip is padded by the
+   width of a focus ring, so that the ring of a chip is not cut off, and an
+   arrow in a fade at either end says that more chips lie that way. */
+.indoor .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 0.45rem;
+  margin: -0.45rem;
+  scroll-padding-inline: 2.5rem;
+}
+
+.chips-cell[data-more-start]::before,
+.chips-cell[data-more-end]::after {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 2.6rem;
+  display: flex;
+  align-items: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.chips-cell[data-more-end]::after {
+  content: '›';
+  inset-inline-end: 0;
+  justify-content: flex-end;
+  padding-inline-end: 0.4rem;
+  background: linear-gradient(to right, transparent, var(--paper) 55%);
+}
+
+.chips-cell[data-more-start]::before {
+  content: '‹';
+  inset-inline-start: 0;
+  justify-content: flex-start;
+  padding-inline-start: 0.4rem;
+  background: linear-gradient(to left, transparent, var(--paper) 55%);
+}
+
+[dir='rtl'] .chips-cell[data-more-end]::after {
+  content: '‹';
+  background: linear-gradient(to left, transparent, var(--paper) 55%);
+}
+
+[dir='rtl'] .chips-cell[data-more-start]::before {
+  content: '›';
+  background: linear-gradient(to right, transparent, var(--paper) 55%);
+}
+
+.indoor-notes {
+  grid-area: notes;
+  display: grid;
+  min-inline-size: 0;
+  background: var(--paper);
+}
+
+.indoor-notes:empty {
+  display: none;
+}
+
+.indoor-notes > * {
+  margin: 0.35rem 0.75rem;
+}
+
+.start-bar,
+.link-problems {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+}
+
+.start-bar {
+  background: #e7f0ff;
+  color: var(--ink);
+  border: 1px solid var(--accent);
+}
+
+[data-contrast='high'] .start-bar {
+  background: #ffffff;
+  border: 2px solid #000000;
+}
+
+.start-bar svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.start-bar p,
+.link-problems ul {
+  flex: 1;
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.start-next {
+  color: var(--ink-soft);
+}
+
+.link-problems ul {
+  padding-inline-start: 1.1rem;
 }
 
 .indoor-stage {
+  grid-area: stage;
   position: relative;
-  flex: 1;
-  min-height: 12rem;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
   background: #e8ecf0;
 }
 
-.indoor-stage .indoor-map,
-.indoor-stage .indoor-map.maplibregl-map {
-  position: absolute;
-  inset: 0;
-}
-
+/* On a narrow screen the floors are a bar above the map: every floor in
+   reach without scrolling, however little height is left for the map. */
 .floors {
-  position: absolute;
-  inset-inline-start: 0.5rem;
-  inset-block-start: 0.5rem;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 0.25rem;
+  padding: 0.45rem 0.5rem;
   background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-  padding: 0.25rem;
-  box-shadow: var(--shadow);
+  border-block-end: 1px solid var(--line);
   z-index: 3;
-  max-block-size: calc(100% - 1rem);
-  overflow-y: auto;
 }
 
 .floor-button {
   position: relative;
+  flex: 1 1 2.75rem;
+  max-inline-size: 6rem;
   min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
   background: transparent;
   border-radius: 0.6rem;
   font-weight: 700;
@@ -1061,6 +1219,7 @@ article.mall-page h2,
 
 .floor-button[aria-pressed='true'] {
   background: var(--brand);
+  border-color: var(--brand);
   color: #ffffff;
 }
 
@@ -1084,27 +1243,102 @@ article.mall-page h2,
   border: 1px solid #ffffff;
 }
 
-.floor-name {
+/* The map area. The map fills it; the floor name and the tools lie over its
+   top edge, the zoom buttons over its bottom edge. What stands in for the map
+   (the list of a floor, the notice of a floor without a plan) is laid out
+   below the top row, so nothing ever lies over it. */
+.stage-map {
+  position: relative;
+  flex: 1 0 auto;
+  min-block-size: 12rem;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage-map[data-view='list'] {
+  background: var(--paper);
+}
+
+.stage-map .indoor-map,
+.stage-map .indoor-map.maplibregl-map {
   position: absolute;
-  inset-inline-start: 4rem;
-  inset-block-start: 0.6rem;
-  margin: 0;
+  inset: 0;
+}
+
+/* Keyboard focus on the map itself. The ring is drawn inside the canvas:
+   one drawn outside would be cut off by the map's own frame. */
+.indoor-map canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 6px #ffffff;
+  border-radius: 0;
+}
+
+/* Never another floor's plan under this floor's name. A floor without a plan
+   shows no drawing at all, at once (the map engine needs a moment to clear
+   what it had drawn), and a map that was asked for another floor while it was
+   still loading stays out of sight until that floor is drawn. The canvas is
+   made transparent, not removed: it still takes taps. */
+.indoor-map[data-blank='true'] canvas,
+.indoor-map[data-stale='true'] canvas {
+  opacity: 0;
+}
+
+/* Waiting for a tap that sets the start: a dashed frame around the map says
+   so, and nothing lies over the map itself. */
+.indoor-map[data-picking='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px dashed var(--accent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stage-top {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  pointer-events: none;
+}
+
+.stage-top > * {
+  pointer-events: auto;
+}
+
+.floor-name {
+  max-inline-size: 100%;
+  margin: 0.1rem 0 0;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 0.9rem;
   padding: 0.2rem 0.7rem;
   font-weight: 650;
   font-size: 0.9rem;
-  z-index: 3;
   box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
 }
 
 .tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  margin-inline-start: auto;
+}
+
+.map-controls {
   position: absolute;
   inset-inline-end: 0.5rem;
-  inset-block-start: 0.5rem;
+  inset-block-end: 0.5rem;
   display: flex;
-  flex-direction: column;
   gap: 0.3rem;
   z-index: 3;
 }
@@ -1130,20 +1364,24 @@ article.mall-page h2,
   display: none;
 }
 
-@media (min-width: 40rem) {
-  .tool span { display: inline; }
-}
-
 .tool[aria-pressed='true'] {
   background: var(--brand);
   color: #ffffff;
 }
 
-.plan-missing,
-.pick-hint {
-  position: absolute;
-  inset-inline: 4.5rem 4.5rem;
-  inset-block-start: 3.4rem;
+/* On the narrowest phones the tools are a little smaller (still well above
+   the 24 px minimum target), so that they share one row with the floor name
+   and leave more of a small map in view. */
+@media (max-width: 22.49rem) {
+  .tool {
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0.2rem 0.3rem;
+  }
+}
+
+.plan-missing {
+  position: relative;
   z-index: 3;
   display: grid;
   gap: 0.4rem;
@@ -1153,25 +1391,158 @@ article.mall-page h2,
   border: 1px solid #e6c766;
   border-radius: var(--radius);
   padding: 0.7rem 0.8rem;
-  margin: 0;
+  /* The bottom margin keeps it clear of the zoom buttons. */
+  margin: 0 0.75rem 3.8rem;
   box-shadow: var(--shadow);
 }
 
 .sheet {
+  grid-area: sheet;
   background: var(--paper);
   border-block-start: 1px solid var(--line);
   padding: 0.6rem 0.75rem 0.9rem;
   max-block-size: 46vh;
+  min-inline-size: 0;
   overflow-y: auto;
   box-shadow: 0 -0.3rem 1rem rgba(18, 50, 74, 0.12);
   z-index: 4;
 }
 
-@media (min-width: 60rem) {
-  .indoor-top { grid-template-columns: 24rem 1fr; align-items: center; }
+/* Search results open where the search is: under the field and the chips.
+   The explicit height (its content, up to the cap) is what gives the row its
+   size: a scrolling box left to "auto" would be squeezed to nothing whenever
+   the screen is too short for everything. */
+.indoor[data-sheet='results'] .sheet {
+  grid-area: results;
+  block-size: fit-content;
+  max-block-size: 40vh;
+  border-block-start: 0;
+  border-block-end: 1px solid var(--line);
+  box-shadow: 0 0.3rem 1rem rgba(18, 50, 74, 0.12);
+}
+
+/* Very short and narrow: the page scrolls as a whole (the app bars scroll
+   away too), the map has a fixed share of the screen and a panel shows all
+   of its content, so that nothing has to be read through a slot. */
+@media (max-width: 59.99rem) and (max-height: 33.99rem) {
+  html:has(.demo-page),
+  body:has(.demo-page) {
+    block-size: auto;
+    min-block-size: 100%;
+  }
+
+  .demo-page,
+  .demo-page .indoor {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .indoor,
+  .indoor[data-sheet='place'],
+  .indoor[data-sheet='route'] {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  .indoor .stage-map {
+    flex: none;
+    min-block-size: max(12rem, 62vh);
+  }
+
   .sheet {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .indoor[data-sheet='results'] .sheet {
+    max-block-size: max(12rem, 70vh);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 60rem) {
+  .indoor,
+  .indoor[data-sheet='place'],
+  .indoor[data-sheet='route'] {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: 'banner banner' 'search chips' 'notes notes' 'stage stage';
+    overflow: hidden;
+  }
+
+  .search-cell,
+  .chips-cell {
+    padding-block: 0.5rem;
+    border-block-end: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+  }
+
+  .search-cell > .searchbar,
+  .chips-cell > .chips {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .indoor-stage {
+    display: block;
+  }
+
+  .stage-map {
     position: absolute;
-    inset-inline-start: 4.25rem;
+    inset: 0;
+  }
+
+  .floors {
+    position: absolute;
+    inset-inline-start: 0.5rem;
+    inset-block-start: 0.5rem;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    box-shadow: var(--shadow);
+    max-block-size: calc(100% - 1rem);
+    overflow-y: auto;
+  }
+
+  .floor-button {
+    flex: none;
+    border-color: transparent;
+  }
+
+  /* The floor name beside the floor column, the tools in a column at the
+     right edge; both float, so the list of a floor can use the full height. */
+  .stage-top {
+    position: absolute;
+    inset-inline: 4.4rem 0.5rem;
+    inset-block-start: 0.5rem;
+    padding: 0;
+  }
+
+  .floor-name {
+    border-radius: 999px;
+  }
+
+  .tools {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+
+  .tool span { display: inline; }
+
+  .plan-missing {
+    margin: 3.6rem 12rem 0 4.5rem;
+  }
+
+  .indoor .sheet,
+  .indoor[data-sheet='results'] .sheet {
+    grid-area: auto;
+    block-size: auto;
+    position: absolute;
+    inset-inline-start: 4.4rem;
     inset-block-end: 1rem;
     inline-size: 24rem;
     max-block-size: 62%;
@@ -1188,9 +1559,22 @@ article.mall-page h2,
   font-size: 1.05rem;
 }
 
+/* The heading of a panel takes the focus when the panel replaces another one. */
+.sheet-title:focus-visible,
+.floor-list h2:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
 .sheet-title > span:not(.badge),
 .sheet-title > .icon-button:last-child {
   margin-inline-start: 0;
+}
+
+.sheet-title > span:not(.badge):not(.sample-tag) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .sheet-title > .icon-button:last-child {
@@ -1231,6 +1615,14 @@ article.mall-page h2,
   border-color: var(--line);
 }
 
+/* Rows and steps sit at the edge of a scrolling panel: their ring is drawn inside. */
+.row:focus-visible,
+.step:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
 .row.static {
   cursor: default;
 }
@@ -1238,6 +1630,7 @@ article.mall-page h2,
 .row-text {
   display: grid;
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .row-title {
@@ -1247,6 +1640,33 @@ article.mall-page h2,
 .row-sub {
   color: var(--ink-soft);
   font-size: 0.84rem;
+}
+
+/* A question mark in the corner of a badge: there, but not verified. */
+.badge {
+  position: relative;
+}
+
+.badge-mark {
+  position: absolute;
+  inset-inline-end: -0.3rem;
+  inset-block-start: -0.3rem;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+  border-radius: 999px;
+  background: #b54f00;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-contrast='high'] .badge-mark {
+  background: #000000;
 }
 
 .prov {
@@ -1276,12 +1696,51 @@ article.mall-page h2,
   border-color: var(--ok);
 }
 
+.place .facts dd {
+  overflow-wrap: anywhere;
+}
+
 .actions,
 .step-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-block-start: 0.6rem;
+}
+
+.qr-link {
+  margin-block-start: 0.7rem;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.4rem;
+}
+
+.qr-link .disclosure {
+  cursor: pointer;
+  font-weight: 600;
+  min-block-size: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  padding: 0 0.3rem;
+  border-radius: 0.4rem;
+}
+
+.qr-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.qr-link-row input {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  min-block-size: 2.6rem;
+  font-size: 0.85rem;
 }
 
 .route-ends {
@@ -1295,6 +1754,38 @@ article.mall-page h2,
   color: var(--ink-soft);
 }
 
+.pick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  background: #e7f0ff;
+  border: 2px dashed var(--accent);
+  border-radius: 0.6rem;
+  padding: 0.45rem 0.6rem;
+}
+
+[data-contrast='high'] .pick-bar {
+  background: #ffffff;
+  border-color: #000000;
+}
+
+.pick-bar p {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.pick-bar .pick-refusal {
+  flex-basis: 100%;
+  order: 3;
+  font-weight: 650;
+  color: #8a1c1c;
+}
+
+[data-contrast='high'] .pick-bar .pick-refusal {
+  color: #000000;
+}
+
 .profiles {
   display: flex;
   gap: 0.3rem;
@@ -1302,13 +1793,16 @@ article.mall-page h2,
 
 .profile {
   flex: 1;
+  min-inline-size: 0;
   min-block-size: 2.6rem;
+  padding-inline: 0.3rem;
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: 0.6rem;
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .profile[aria-checked='true'] {
@@ -1317,12 +1811,39 @@ article.mall-page h2,
   border-color: var(--brand);
 }
 
+.profile-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+/* The previous / next buttons stay at the top of the panel while the steps
+   scroll under them. */
+.route .step-nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  align-items: center;
+  flex-wrap: nowrap;
+  margin-block-start: 0.3rem;
+  padding-block: 0.4rem;
+  background: var(--paper);
+  border-block-end: 1px solid var(--line);
+}
+
+.step-count {
+  flex: 1;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
 .route-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.2rem 0.75rem;
   align-items: baseline;
-  margin: 0.6rem 0 0;
+  margin: 0.5rem 0 0;
 }
 
 .route-summary strong {
@@ -1349,6 +1870,9 @@ article.mall-page h2,
   background: transparent;
   border-radius: 0.6rem;
   cursor: pointer;
+  /* Room for the bar that sticks above the steps when one is scrolled into view. */
+  scroll-margin-block-start: 4.2rem;
+  overflow-wrap: anywhere;
 }
 
 .step[aria-current='step'] {
@@ -1373,12 +1897,28 @@ article.mall-page h2,
   border: 1px solid var(--line);
 }
 
+/* The list of a floor: the map's stand-in, laid out below the top row. */
 .floor-list {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  z-index: 2;
+  flex: 1 1 0;
+  min-block-size: 8rem;
   overflow-y: auto;
   background: var(--paper);
-  padding: 3.6rem 0.9rem 2rem 4.4rem;
+  padding: 0.4rem 0.9rem 4rem;
+}
+
+@media (max-width: 59.99rem) and (max-height: 33.99rem) {
+  .indoor .stage-map[data-view='list'] { min-block-size: 12rem; }
+  .floor-list { flex: none; overflow: visible; }
+}
+
+@media (min-width: 60rem) {
+  .floor-list {
+    position: absolute;
+    inset: 0;
+    padding: 3.8rem 12rem 2rem 4.6rem;
+  }
 }
 
 .floor-list h2 {
@@ -1395,28 +1935,40 @@ article.mall-page h2,
   font-weight: 400;
 }
 
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 20, 30, 0.5);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  z-index: 50;
+/* A modal dialog is the browser's own <dialog>: a sheet from the bottom on a
+   phone, a box in the middle of a wider screen. */
+dialog.dialog {
+  border: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  inline-size: min(34rem, 100%);
+  max-inline-size: 100%;
+  max-block-size: 88vh;
+  margin-block: auto 0;
+  border-radius: 1rem 1rem 0 0;
+  overflow: hidden;
 }
 
-.dialog {
-  background: var(--paper);
-  inline-size: min(34rem, 100%);
+dialog.dialog::backdrop {
+  background: rgba(10, 20, 30, 0.5);
+}
+
+[data-contrast='high'] dialog.dialog {
+  border: 2px solid #000000;
+}
+
+.dialog-body {
   max-block-size: 88vh;
   overflow-y: auto;
-  border-radius: 1rem 1rem 0 0;
   padding: 0.9rem 1rem 1.2rem;
 }
 
 @media (min-width: 40rem) {
-  .dialog-backdrop { align-items: center; }
-  .dialog { border-radius: 1rem; }
+  dialog.dialog {
+    margin-block: auto;
+    border-radius: 1rem;
+  }
 }
 
 .form {
@@ -1433,12 +1985,57 @@ article.mall-page h2,
   min-block-size: 2.6rem;
 }
 
+.form input[type='file'] {
+  max-inline-size: 100%;
+}
+
+.form [aria-invalid='true'] {
+  border: 2px solid #b3261e;
+}
+
+.form .form-error {
+  margin: 0;
+}
+
+.reports {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.report {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.4rem 0.5rem 0.7rem;
+}
+
+.report-text {
+  flex: 1;
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-photo {
+  inline-size: 4rem;
+  block-size: 4rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
 .legend-grid {
   list-style: none;
   padding: 0;
   margin: 0.6rem 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
   gap: 0.4rem;
 }
 
@@ -1446,6 +2043,10 @@ article.mall-page h2,
   display: flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+.legend-grid .legend-wide {
+  grid-column: 1 / -1;
 }
 
 .swatch {
@@ -1467,9 +2068,30 @@ article.mall-page h2,
   background: repeating-linear-gradient(45deg, #dde1e6 0 3px, #aab3bd 3px 4px);
 }
 
-.maplibregl-ctrl-group button {
-  inline-size: 2.6rem;
-  block-size: 2.6rem;
+/* The app's bars above the indoor screen must not push the page sideways when
+   text is enlarged or the screen is very narrow: they wrap instead. (These
+   rules concern the page header and the mall bar; they are kept here, with
+   the screen whose check found the overflow.) */
+.app-header,
+.header-tools {
+  flex-wrap: wrap;
+}
+
+/* The app name may give way (down to 8rem) before the buttons move to a line
+   of their own, so the bar stays one line at ordinary text sizes. */
+.app-header .brand {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.demo-page .mall-bar h1 {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.demo-page .mall-bar {
+  flex-wrap: wrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
