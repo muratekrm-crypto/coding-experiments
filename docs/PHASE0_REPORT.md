@@ -49,7 +49,7 @@ prototype on the fictional Demo AVM only (§4), blockers and questions (§8).
 | Mall registry (CSV/JSON) with data-availability grades | `data/registry/` | 205 malls from four sources. Machine-compiled; **0 rows human-verified**. 96 graded, 109 open — each with the specific reason |
 | 3 recommended pilot malls | §3 | İstinyePark, Kanyon, Watergarden — unchanged, re-observed on 2026-11-30 — plus one new strong alternate. Each needs the operator's permission first |
 | Architecture and data-model document | `docs/ARCHITECTURE.md`, `db/schema.sql` | Written; the schema runs on PostgreSQL 16 / PostGIS 3.4 and its rules are tested |
-| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English; 75 end-to-end tests pass, 22 of them accessibility checks. No mobile build |
+| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English. An independent check against the brief found 22 defects; §4.1 says what was done about each. 247 end-to-end tests pass. No mobile build, no offline packs |
 | Blockers and questions | §8 | Four need an answer before Phase 1 can start |
 
 No real mall has a floor plan, store position or facility in this repository.
@@ -68,10 +68,12 @@ progress" and "Doğrulanmadı / Not verified".
 | Sites opened in a headless browser | 10 | 35 (43 pages; 39 screenshots looked at) |
 | Malls never searched for a website | 6 | 0 |
 | Rule #1 tolerances (2 m outline, 5 % area) | in schema comments only | enforced by the validator and the database |
-| Accessibility | "no audit" | automated WCAG 2.2 A/AA check on every screen; one failing rule found and fixed |
-| Pipeline tests | 104 | 175 |
-| End-to-end tests | 53 | 75 |
-| Database checks | 20 refusals, 11 state checks | 22 refusals, 14 state checks |
+| Accessibility | "no audit" | automated WCAG 2.2 A/AA check on every screen; keyboard, small-screen and contrast failures found by the independent check and fixed |
+| Prototype checked by someone other than its author | no | yes, twice: 22 defects found, then re-checked after the fixes (§4.1) |
+| Emergency exits | a flag that nothing read | a display-only record that cannot enter the walking network; two on the sample venue to prove it |
+| Pipeline tests | 104 | 184 |
+| End-to-end tests | 53 | 247 |
+| Database checks | 20 refusals, 11 state checks | 26 refusals, 18 state checks |
 
 **Still not possible from here:** the İBB open-data portal, fresher
 OpenStreetMap data, 13 mall sites that do not answer, a phone, a mobile build
@@ -363,10 +365,11 @@ What you can click through: mall list and map with search and filters; the
 indoor map with a floor switcher using the mall's own floor names; search in
 Turkish or English with typo tolerance and quick chips (food, WC, lift,
 escalator, exits, ATM, prayer room, parking); place details; directions
-across floors with three profiles (fastest, step-free, avoid escalators) and
-landmark-based steps; starting from an entrance, a tapped point or a link;
-remembering where the car is parked; a list view as an alternative to the
-map; a 2.5D view; high-contrast mode; reporting a problem.
+across floors with three options (fastest; step-free: lifts and ramps only;
+stroller: no escalators or stairs) and landmark-based steps; starting from an
+entrance, a shop, a tapped point or a link; remembering where the car is
+parked; a list view as an alternative to the map; a 2.5D view; high-contrast
+mode; reporting a problem and seeing what was reported.
 
 Honesty features you can see working on the sample data:
 
@@ -375,15 +378,26 @@ Honesty features you can see working on the sample data:
 - **An escalator of unknown direction** (K2) is drawn, labelled "Yön
   doğrulanmadı", and no route uses it.
 - **An entrance behind steps** (Kapı 4) has a ramp beside it: the fastest
-  route takes the steps, the step-free route takes the ramp.
-- **Every real mall page** shows its sources and "Doğrulanmadı", and no map.
+  route takes the steps, the step-free and stroller routes take the ramp.
+- **Two emergency exits the (fictional) mall publishes** are drawn and listed
+  on 1. Kat and 2. Kat, marked "yalnızca acil durumda". No directions are
+  offered to them, the Exits chip leaves them out, and no route can start at,
+  end at or pass through one.
+- **A store the mall lists but that has no place on a plan** is found by
+  search under "Haritada henüz yeri yok", with its floor and unit number.
+- **Names posted by the mall stay as posted in English:** "Zemin Kat",
+  "Kapı 1", "Take Lift A1 up to 2. Kat".
+- **Every real mall page** shows its sources and "Doğrulanmadı", and no map;
+  hours, parking and transit read "Bilinmiyor", because no source has been
+  collected for them.
 
 Demo AVM has 5 mapped floors, 176 units, 73 tenants, 5 entrances and 19
 connectors (4 lifts, 3 stairs, 8 escalators, 2 travelators, a ramp and a flight
 of steps). Its curved façade, angled wing and elliptical atrium are
 there to exercise the hard geometric cases. It now also carries a (synthetic)
 reference footprint and listed areas for its 72 numbered units, so that the
-outline and area checks run on it.
+outline and area checks run on it, and two published emergency exits, so that
+the rule about them can be tested.
 
 ### 4.1 An independent check against the brief
 
@@ -398,39 +412,48 @@ nine spellings each, and ran axe-core on 27 page states.
 screen; none of the real-mall pages contains a map; the escalator of unknown
 direction is never routed; all 73 store names are identical in both
 languages; no page makes a third-party request and none sets a cookie.
-Emergency exits could not be tested: the sample venue has none.
+Emergency exits could not be tested then: the sample venue had none. It has two
+now (§4), and the rule is tested at four layers.
 
-**The features did not all hold.** Nine of the ten are partly there and one,
-offline use, is missing (the brief places it in Phase 3). The check found 22
-defects. They are listed as found; the last column says what was done.
+**The features did not all hold.** Nine of the ten were partly there and one,
+offline use, was missing (the brief places it in Phase 3). The check found 22
+defects. They are listed as found; the last column says what was done. Each
+fix has a test that fails without it.
 
-| # | What was wrong | Severity | State |
+| # | What was wrong | Severity | What was done |
 |---|---|---|---|
-| 1 | No offline use: nothing to download, and with the signal lost a language or contrast switch blanks the map | High | Open |
-| 2 | "Yakınımda" made the page fetch the nearest malls' pages in advance, so a server could infer where the user is, while the screen says the location is never sent. A typed mall search leaked the same way | High | Open |
-| 3 | The "avoid escalators" option, which the brief means for strollers, routed over stairs | High | Open |
-| 4 | The results and route sheet shrinks to a strip on short screens: phone held sideways, 200 % zoom, 320 px width | High | Open |
-| 5 | Place details never show phone or website, not even as unknown | Medium | Open |
-| 6 | Mall pages show no hours, parking or transit, not even as unknown | Medium | Open |
-| 7 | Keyboard: focus on the map is invisible; results come 25 Tab presses after the search box; focus is lost when a route starts or closes; Escape closes dialogs only; dialogs do not hold focus; route options ignore the arrow keys | Medium | Open |
-| 8 | Start by tapping the map: the hint covers a quarter of a phone's map; the mode cannot be cancelled; a tap inside a shop starts the route behind its wall; a tap 300 m outside the building is accepted; a tap on the floor without a plan does nothing | Medium | Open |
-| 9 | A start set by link or by "Buradan başla" shows nothing on screen; there is no QR scanner | Medium | Open |
-| 10 | Search: 17 English and 8 Turkish category names that the app itself displays find nothing; typing errors are tolerated in store names only; short words match unrelated places ("kapı" finds toilets, "park" a delicatessen); Enter opens a different result than the first one listed; stores on the floor without a plan are not found | Medium | Open |
-| 11 | The overview map leaves out the malls without coordinates and does not say so | Medium | Open |
-| 12 | Grade letters on the overview map and in the list are too faint (contrast down to 1.9 : 1) | Medium | Open |
-| 13 | On the indoor map a store's category is shown by colour alone, and the escalator of unknown direction only by a fainter icon | Medium | Open |
-| 14 | Phone layout: the floor switcher needs scrolling when a sheet is open; the previous / next step buttons scroll the current step away; filter chips run off the screen with no cue; the grade letter has no legend in the list | Medium | Open |
-| 15 | Languages: English renamed the floors ("Ground floor") and gates ("Gate 1"); Turkish mall pages show English evidence sentences; map controls and the not-found page are English only; every page has the same title | Low | Floor and gate names: **fixed** — the sample venue no longer carries English ones, so English shows "Zemin Kat" and "Kapı 1" as the brief's own example does. Rest open |
-| 16 | Report a problem: an empty report is accepted; the photo is not kept; the camera is forced; the form is reachable only from a place; nothing lists what was stored | Low | Open |
-| 17 | The privacy notice is a four-line draft; the OpenStreetMap attribution has no link | Low | Open (the notice needs the operator's identity: question 4) |
-| 18 | The page scrolls sideways at 320–360 px width and with enlarged text | Low | Open |
-| 19 | Instructions: an occasional "turn back" beside a kiosk; stairs and escalators are never named; steps of 2 m; "Take Glass lift"; a route from a place to itself reads "1 min · 0 m" | Low | Open |
-| 20 | Switching language or contrast resets the camera and drops the 2.5D tilt | Low | Open |
-| 21 | Kiosks and parking zones answer a tap only on their label or icon; the compass resets to north, not to the building's bearing | Low | Open |
-| 22 | Small things: two clear buttons in the search field; a notice pointing "below" in map view; a tagline saying "verified maps" above a note that nothing is verified; two identical rows for two ATMs; a navigation landmark named "Dil" | Low | Open |
+| 1 | No offline use: nothing to download, and with the signal lost a language or contrast switch blanked the map | High | **Not built** — offline packs are Phase 3 in the brief. Fixed within it: once a map is open, switching language or contrast fetches nothing and the map stays |
+| 2 | "Yakınımda" made the page fetch the nearest malls' pages in advance, so a server could infer where the user is, while the screen said the location is never sent. A typed mall search leaked the same way | High | **Fixed.** No link is prefetched any more (D-032). Tests fail on any request made by "Yakınımda", typing, hovering, focusing or touching |
+| 3 | The "avoid escalators" option, which the brief means for strollers, routed over stairs | High | **Fixed.** The option leaves out stairs and steps as well, is labelled "Bebek arabası", and the screen says under the options what each one uses (D-029; question 11) |
+| 4 | The results and route panel shrank to a strip on short screens: phone held sideways, 200 % zoom, 320 px width | High | **Fixed.** Tested at 640×400, 844×390, 320×568 and 390×844. On a short screen the page scrolls; there is no side-by-side layout for a phone held sideways |
+| 5 | Place details never showed phone or website, not even as unknown | Medium | **Fixed.** Both rows are there; "Bilinmiyor" where the data has none. No contact details were invented for the sample venue |
+| 6 | Mall pages showed no hours, parking or transit, not even as unknown | Medium | **Fixed as far as the rule goes:** the three rows read "Bilinmiyor", with a note that no source has been recorded. Collecting them is Phase 1 |
+| 7 | Keyboard: invisible focus on the map; results 25 Tab presses after the search box; focus lost when a route starts or closes; Escape closed dialogs only; dialogs did not hold focus; route options ignored the arrow keys | Medium | **Fixed**, all six |
+| 8 | Start by tapping the map: the hint covered a quarter of a phone's map; the mode could not be cancelled; a tap inside a shop started the route behind its wall; a tap 300 m outside the building was accepted; a tap on the floor without a plan did nothing | Medium | **Fixed**, all five. On a wide screen the route panel still floats over the lower-left corner of the map, as before |
+| 9 | A start set by link or by "Buradan başla" showed nothing on screen; there is no QR scanner | Medium | **Fixed:** a "Başlangıç: …" bar that stays and can be removed, and a marker on that floor; a link that names something that does not exist says so. **No scanner** in the web app, deliberately (D-034) |
+| 10 | Search: 17 English and 8 Turkish category names that the app itself displays found nothing; typing errors were tolerated in store names only; short words matched unrelated places; Enter opened a different result than the first one listed; stores on the floor without a plan were not found | Medium | **Fixed**, all five (D-033). Not forgiven: an error in the first letter of a word |
+| 11 | The overview map left out the malls without coordinates and did not say so | Medium | **Fixed:** a line under the map gives the count (52), the cards are tagged "Konumu bilinmiyor", and "Yakınımda" shows "uzaklık bilinmiyor" for them |
+| 12 | Grade letters on the overview map and in the list were too faint (contrast down to 1.9 : 1) | Medium | **Fixed:** every letter at 4.5 : 1 or better in both colour schemes; a test computes it from the colours as rendered |
+| 13 | On the indoor map a store's category was shown by colour alone, and the escalator of unknown direction only by a fainter icon | Medium | **Fixed:** every store carries its category pictogram, also in high contrast; the escalator has a "?" mark; the legend explains both |
+| 14 | Phone layout: the floor switcher needed scrolling when a panel was open; the previous / next buttons scrolled the current step away; filter chips ran off the screen with no cue; the grade letter had no legend in the list | Medium | **Fixed**, all four |
+| 15 | Languages: English renamed the floors and gates; Turkish mall pages show English evidence sentences; map controls and the not-found page were English only; every page had the same title | Low | **Fixed**, except one. Still English: the evidence sentences that come from the registry. They are marked as English for screen readers and the Turkish page says so; translating them needs the pipeline to emit structured reasons (Phase 1) |
+| 16 | Report a problem: an empty report was accepted; the photo was not kept; the camera was forced; the form was reachable only from a place; nothing listed what was stored | Low | **Fixed**, on the device. The moderation queue itself is Phase 1 |
+| 17 | The privacy notice was a four-line draft; the OpenStreetMap attribution had no link | Low | **Partly.** The notice now says what the prototype does and lists the five things only the operator can supply; it stays a draft until the operator is named (question 4). The attribution is a link |
+| 18 | The page scrolled sideways at 320–360 px width and with enlarged text | Low | **Fixed:** tested at 320, 344 and 360 px, and at 150 % and 200 % text |
+| 19 | Instructions: an occasional "turn back" beside a kiosk; stairs and escalators never named; steps of 2 m; "Take Glass lift"; a route from a place to itself read "1 min · 0 m" | Low | **Fixed**, all five. Not announced: a bend within the first 3 m when it is not known which way the walker faces |
+| 20 | Switching language or contrast reset the camera and dropped the 2.5D tilt | Low | **Fixed** |
+| 21 | Kiosks and parking zones answered a tap only on their label or icon; the compass reset to north, not to the building's bearing | Low | **Fixed** |
+| 22 | Small things: two clear buttons in the search field; a notice pointing "below" in map view; a tagline saying "verified maps" above a note that nothing is verified; two identical rows for two ATMs; a navigation landmark named "Dil" | Low | **Fixed.** A sliver between two district polygons on the overview map comes from the OpenStreetMap boundaries and was left |
 
 A further defect (button names that did not start with their visible text,
 WCAG 2.5.3) was fixed while the check ran.
+
+**How the fixes were made and checked.** Three workers took one area each —
+search, routing and instructions; the mall list and mall pages; the indoor
+screen — and wrote a test for every fix that fails on the old build. The
+parts where their work meets (the stroller route on screen, category search,
+stores without a position, emergency exits) were wired and tested afterwards.
+247 end-to-end tests pass on the result.
 
 The check could not cover: real devices and frame rate (software rendering
 only), screen readers, Firefox and Safari, camera capture, and a live position
@@ -446,18 +469,20 @@ dot (no venue has positioning).
 | Grades B and C | Machine-assessed. The AI agent also looked at a screenshot of the map of 15 of the 17 B malls, at plan files of 8 of the 10 C malls and at a screenshot of the other two. Not human-verified |
 | Pilot malls publish what §3 says | Observed on 2026-11-17 and again on 2026-11-30 on the public sites. Counts are machine counts |
 | Terms of use | Read by keyword rules and by the AI agent on 2026-11-30. **Not a legal review** |
-| Demo AVM dataset is internally consistent | **Verified by test:** 0 blocking errors in 12 checks; every public place reachable from every entrance, also step-free |
-| The validator catches defects | **Verified by test:** 33 tests, each breaking the sample data in one way or checking a tolerance |
+| Demo AVM dataset is internally consistent | **Verified by test:** 0 blocking errors in 12 checks; every public place reachable from every entrance, also step-free and with a stroller |
+| The validator catches defects | **Verified by test:** 38 tests, each breaking the sample data in one way or checking a tolerance |
 | The outline and area tolerances of Rule #1 are enforced | **Verified by test** on the sample venue (validator and PostGIS). Never yet exercised on a real building |
-| The database enforces the publication rules | **Verified by test** on PostgreSQL 16.15 / PostGIS 3.4.2: 22 forbidden operations refused |
-| Routing honours direction, profiles and unknowns | **Verified by test** (Python network tests and TypeScript routing tests) |
+| The database enforces the publication rules | **Verified by test** on PostgreSQL 16.15 / PostGIS 3.4.2: 26 forbidden operations refused |
+| Routing honours direction, profiles and unknowns | **Verified by test** (Python network tests, TypeScript routing tests, and in the browser). The independent check compared 24 routes with a router of its own |
+| Emergency exits are shown and never routed | **Verified by test** at four layers (validator, database, network builder, app) on two sample exits. Never yet exercised on a real building |
+| Nothing leaves the device unasked | **Verified by test:** no third-party request and no cookie on any page; pressing "Yakınımda", typing a search, hovering or focusing a mall make no request at all. The first version failed this (§4.1, 2) |
 | Turkish search (İ/ı, accents, typos, synonyms) | **Verified by test**; Python and TypeScript agree on shared vectors |
-| IMDF validity | Checked against rules transcribed from the OGC specification. **Not** run through an independent IMDF validator. A search on 2026-11-30 found no open-source one; Safe Software offers a free online validator that e-mails its report, which needs an address (item 13 in §8) |
-| Routes in < 200 ms on device | **Met in emulation by a wide margin**, not measured on a phone: with a fourfold CPU slowdown, 2,610 routes (every entrance to every place, three profiles) took under 1 ms at the median and about 10 ms at worst, instructions included |
-| Mall map interactive in < 2 s; 60 fps | **Not met in emulation, not measured on a device.** Phone viewport, fourfold CPU slowdown, 9 Mbit/s link: about 3.0 s until the map is completely drawn, labels included (eight runs: 2.8–3.5 s). The first-pass build, measured side by side under the same conditions, took 3.4 s. Everything is downloaded within the first second now; what remains is the map engine starting on a slowed processor. About 23–29 frames per second with software rendering, which says little about a phone's GPU |
-| Accessibility (WCAG 2.2 AA) | An automated check (axe-core, WCAG 2.0–2.2 A and AA rules) passes on every screen, panel and dialog in both viewports. It found one failing rule, now fixed (§7.2). **Not an audit:** no screen reader was used, and a machine cannot see what is painted on the map |
-| Works offline | Not implemented (the brief's Phase 3). The app is static and each mall is one file, but there is no service worker yet |
-| Turkish and English | Every interface string exists in both. The evidence sentences that come from the registry ("official website answered on …") are English only |
+| IMDF validity | Checked against rules transcribed from the OGC specification. **Not** run through an independent IMDF validator. A search on 2026-11-30 found no open-source one; Safe Software offers a free online validator that e-mails its report, which needs an address (item 14 in §8) |
+| Routes in < 200 ms on device | **Met in emulation by a wide margin**, not measured on a phone: with a fourfold CPU slowdown, 2,610 routes (every entrance to every place, three profiles) took under 1 ms at the median and about 10 ms at worst, instructions included. Search answers in 0.1 ms at the median, 7 ms at worst |
+| Mall map interactive in < 2 s; 60 fps | **Not met in emulation, not measured on a device.** Phone viewport, fourfold CPU slowdown, 9 Mbit/s link: about 2.9 s until the map is completely drawn, labels included (eight runs on the final build: 2.7–3.2 s). The first-pass build, measured side by side under the same conditions, took 3.4 s. What remains is mostly the map engine starting on a slowed processor. About 34 frames per second with software rendering, which says little about a phone's GPU |
+| Accessibility (WCAG 2.2 AA) | An automated check (axe-core, WCAG 2.0–2.2 A and AA rules) passes on every screen, panel and dialog in both viewports. That was not enough: the independent check found failures no such tool reports — a panel that collapsed on short screens, an invisible keyboard focus on the map, dialogs that did not hold focus, grade letters at 1.9 : 1 contrast, category shown by colour alone. Those are fixed and tested (§4.1). **Still not an audit:** no screen reader was used |
+| Works offline | Not implemented (the brief's Phase 3). The app is static and each mall is one file, but there is no service worker yet. What changed: once a map is open, switching language or contrast needs no network and no longer blanks it |
+| Turkish and English | Every interface string exists in both, including the map's own controls, the page titles and the not-found page. The evidence sentences that come from the registry ("official website answered on …") are English only; they are marked as English for screen readers, and the Turkish page says so |
 
 ## 6. Tests
 
@@ -465,12 +490,12 @@ All run on 2026-11-30 in the build environment.
 
 | Suite | Result |
 |---|---|
-| Pipeline unit tests (`pytest`) | **175 passed** — Turkish normalisation, robots.txt, grading, survey helpers, terms of use, record references, validator, pack glyphs, routing network |
+| Pipeline unit tests (`pytest`) | **184 passed** — Turkish normalisation, robots.txt, grading, survey helpers, terms of use, record references, validator, pack contents and glyphs, routing network |
 | Demo AVM validation | **publishable**: 0 errors in 12 checks, 1 warning (the escalator of unknown direction — intended) |
-| Database (`db/tests/run.sh`) | **passed**: 22 refusals and 14 state checks |
-| Core package (`vitest`) | **146 passed**; type-check clean |
-| Web app type-check and production build | clean; 210 static pages |
-| End-to-end (`playwright`), desktop and phone viewport | **75 passed**: 53 functional (including 3 visual snapshots of rendered floors and a check that no page makes a failed or third-party request) and 22 accessibility checks |
+| Database (`db/tests/run.sh`) | **passed**: 26 refusals and 18 state checks |
+| Core package (`vitest`) | **202 passed** (146 before the independent check); type-check clean |
+| Web app type-check and production build | clean; 210 static pages and a not-found page |
+| End-to-end (`playwright`), desktop and phone viewport | **247 passed** (75 before the independent check): 53 functional as before (among them 3 visual snapshots of rendered floors and 10 checks that no page makes a failed or third-party request), 26 accessibility checks, and 168 written for the defects of §4.1 — 48 for the mall list and mall pages, 92 for the indoor screen, 28 for the places where search, routing and the screen meet |
 | Continuous integration on GitHub | Run 5 passed on commit `009ec7e`: all five jobs (pipeline tests and dataset validation, database rules, core package, dependency audit, web build and end-to-end tests). A commit cannot record its own result; the result for the last commit is in the hand-over message |
 | `npm audit` | **0 advisories** |
 
@@ -510,6 +535,9 @@ All are fixed and have a test.
 | **A name with a character the app has no glyph for would be drawn with the character missing** — an altered brand name, silently | Reading the font files while tuning load time | The pack builder refuses such a pack |
 | **Floor buttons and the language switch failed WCAG 2.5.3** (their spoken name did not contain what they show: "AZ" was announced as "Alt Zemin") | The new automated accessibility check | The spoken name now starts with the visible text |
 | **Nevçarşı was graded D** although its page draws a real plan below a decorative banner | The browser, scrolled to the plan | Now B |
+| **The prototype had only ever been tested by its author.** Its tests passed, and 22 defects were in it — among them a location leak that contradicted the privacy notice, and a stroller route down four floors of stairs | An independent check against the brief, by an agent that had not seen the code's tests or this report | §4.1: fixed, with a test for each, and checked again by the same agent |
+| **Emergency exits were a flag that nothing read.** An exit stored as an ordinary opening with the flag set would have been given a door in the walking network. The first report called the rule "built" | A worker fixing the routing looked for where the rule was enforced | A record of its own that cannot be an opening, enforced at four layers, with two sample exits to test it (D-031) |
+| **The sample venue translated floor and gate names** ("Ground floor", "Gate 1"), and a test titled "English keeps … floor names as they are" asserted the translation | The independent check, quoting the brief's own example | The sample data has no English names for things the mall names; the test asserts what its title says (D-030) |
 
 Mistakes found and fixed during the first pass are in `CHANGELOG.md`.
 
@@ -553,15 +581,21 @@ Mistakes found and fixed during the first pass are in `CHANGELOG.md`.
 9. **Closed malls.** Default: keep them in the registry marked closed, hide
    them in the app.
 10. **First right-to-left language.** The layout is ready. Default: Arabic.
+11. **What "avoid escalators (for strollers)" means.** I read it as a route
+    that can be walked with a stroller: no escalators, and therefore no stairs
+    or steps either; lifts, ramps and travelators. The first version avoided
+    escalators only and sent a stroller down four floors of stairs. If you
+    also want a plain "no escalators, stairs are fine" option, it becomes a
+    fourth one (D-029).
 
 **Things you could unblock**
 
-11. **A run from a network in Türkiye** would probably grade the 13 sites
+12. **A run from a network in Türkiye** would probably grade the 13 sites
     that do not answer and reach the İBB portal. Alternatively, send me any
     list or dataset you have.
-12. **Any data you already hold** — a CAD file, a leasing plan, a contact —
+13. **Any data you already hold** — a CAD file, a leasing plan, a contact —
     changes the pilot choice. Grade A beats everything in §3.
-13. **An independent check of the IMDF output.** The sample archive
+14. **An independent check of the IMDF output.** The sample archive
     (`data/demo-avm/imdf/`, zipped) can be uploaded to Safe Software's free
     online IMDF validator, which e-mails a report. It needs an e-mail address,
     so it is yours to run or to authorise.
@@ -617,7 +651,7 @@ designed, not built, because the brief schedules it there.
 |---|---|
 | Never draw or guess a real mall's geometry | Kept. No real mall has any geometry in the repository |
 | Every feature stores provenance (source, date, method, verifier, confidence, last verified) | Built and enforced by the validator and the database; method from a fixed list with no "estimated" |
-| Missing or unverified data is shown as such | Built: "Doğrulanmadı", "Kat planı hazırlanıyor", a floor without a plan, an escalator of unknown direction |
+| Missing or unverified data is shown as such | Built: "Doğrulanmadı", "Kat planı hazırlanıyor", a floor without a plan and its stores without a position, an escalator of unknown direction, "Bilinmiyor" for a missing phone, website or hours and for a mall's hours, parking and transit, and a note on the overview map for the malls that have no coordinates. The last four were missing until the independent check (§4.1, 5, 6 and 11) |
 | A clearly fictional venue for demos and tests | Built: Demo AVM, in the sea, labelled on every screen; the validator and the database keep sample and real data apart |
 | If a source cannot be reached, stop and say what is needed | §7.1 |
 | Shape within 2 m of an authoritative footprint | Enforced since the second pass (validator check 12, PostGIS) — on the sample venue only so far |
@@ -664,22 +698,22 @@ designed, not built, because the brief schedules it there.
 | Unit numbers, gate names and hours, parking zones as used on site | Built |
 | Escalators: unknown direction never routed | Built and tested |
 | Lifts: floors served, accessibility, car-park access; no service lifts | Built |
-| Emergency exits: only if published, never routed | Built |
+| Emergency exits: only if published, never routed | Built on 2026-11-30, properly this time: a display-only record with the place of publication, which cannot be an opening and so cannot enter the network; drawn and listed in the app, never offered as a destination (D-031). Tested at four layers on two sample exits |
 
 **User app (prototype on Demo AVM)**
 
 | # | Feature in the brief | State on the sample venue |
 |---|---|---|
-| 1 | Mall discovery: list, map, search, district and side filters, near me, favourites, mall info, coverage badge | Built. Hours, parking and transit are not in the registry and are not shown yet (§4.1, 6) |
-| 2 | Indoor map: the mall's own floor names, 2D and 2.5D, collision-aware labels, pictograms, colour-blind-safe colours, pan / zoom / rotate, tap a unit | Built. Category is still shown by colour alone (§4.1, 13) |
-| 3 | Search in a mall: Turkish and English, case and accent, typing errors, synonyms, quick chips | Built, with the defects of §4.1, 10. Chips: the seven in the brief plus parking |
-| 4 | Place details: name, category, floor, unit number, hours, phone, website, last verified | Name, category, floor, unit number, hours and verification state are shown. Phone and website exist in the data model; the sample data has none and the screen has no row for them (§4.1, 5) |
-| 5 | Wayfinding: across floors, floor by floor, landmark steps, three options, walking time | Built: 24 routes matched an independent router. The stroller option is wrong (§4.1, 3) |
-| 6 | Starting point: tap, pick, QR; live dot only with real positioning; where I parked | Tap, pick and a `?from=` link work, with the defects of §4.1, 8–9. No camera scanner. No live dot anywhere, and the screen says why. Parking: level, zone, note, "Arabama git" |
-| 7 | Offline packs | **Not built** — Phase 3 in the brief. The pack format is one self-contained file per mall, ready for it |
-| 8 | Turkish (default) and English; ready for right-to-left | Both complete in the indoor app; logical CSS properties throughout; no right-to-left language ships. Evidence sentences on real-mall pages are English only |
-| 9 | Accessibility: WCAG 2.2 AA, list view, dynamic type, high contrast | List view and high contrast built; axe-core finds no violation on 27 page states. **Not an audit**, and the keyboard and small-screen defects of §4.1 (4, 7, 12, 18) are real failures of AA |
-| 10 | Report a problem, with an optional photo, into a moderation queue | The form exists and stores the report on the device only, and says so. The queue is Phase 1 |
+| 1 | Mall discovery: list, map, search, district and side filters, near me, favourites, mall info, coverage badge | Built: list and overview map, Turkish-aware search, district / side / coverage filters, near me (on the device; nothing is fetched), favourites, coverage badge with a legend in the list and on the map. Mall info shows status, district, address and website; hours, parking and transit read "Bilinmiyor", because the registry has no source for them yet. The 52 malls without coordinates are in the list, and the map says they are missing from it |
+| 2 | Indoor map: the mall's own floor names, 2D and 2.5D, collision-aware labels, pictograms, colour-blind-safe colours, pan / zoom / rotate, tap a unit | Built. Every store carries the pictogram of its category, so category is never shown by colour alone, also in high contrast; the escalator of unknown direction has a "?" mark. Shops, kiosks and parking zones answer a tap anywhere on them |
+| 3 | Search in a mall: Turkish and English, case and accent, typing errors, synonyms, quick chips | Built: store names in any spelling; typing errors in names and in facility or category words; every category and facility name the app itself shows; the brief's synonyms; stores the mall lists on a floor without a plan. Chips: the seven in the brief plus parking. Not forgiven: an error in the first letter, and loose matches on words of three letters or fewer |
+| 4 | Place details: name, category, floor, unit number, hours, phone, website, last verified | Built. Whatever the data lacks reads "Bilinmiyor"; the sample data has no phone or website, and none were invented for it |
+| 5 | Wayfinding: across floors, floor by floor, landmark steps, three options, walking time | Built: floor changes are their own step in the mall's floor names, turns name the nearest shop, lifts, stairs and escalators are called by their names, no step is shorter than 3 m and none says "turn back". Options: fastest; step-free (lifts and ramps only); stroller (no escalators, stairs or steps) — question 11 |
+| 6 | Starting point: tap, pick, QR; live dot only with real positioning; where I parked | Tap the map (a shop: its door; a corridor: that point; outside the building, a closed room or a floor without a plan: refused, with a message), pick a store or entrance, or open a `?from=` link. That link is what a QR code at a partner mall would hold; the phone's own camera opens it, and place details show it. There is no scanner inside the web app — that belongs to the native apps. No live dot anywhere, and the screen says why. Parking: level, zone, note, "Arabama git" |
+| 7 | Offline packs | **Not built** — Phase 3 in the brief. The pack is one self-contained file per mall, ready for it. Once a map is open, search, routing, language and contrast work without a signal; opening a page does not |
+| 8 | Turkish (default) and English; ready for right-to-left | Both complete: interface, map controls, page titles, not-found page. Names the mall posts are never translated. Logical CSS properties throughout; no right-to-left language ships. Evidence sentences on real-mall pages are English only, and marked so |
+| 9 | Accessibility: WCAG 2.2 AA, list view, dynamic type, high contrast | List view per floor; high contrast; text enlarged to 200 % and screens down to 320 px without sideways scrolling; every function by keyboard, with visible focus, dialogs that hold it and Escape that closes; grade letters at 4.5 : 1 or better. axe-core finds no violation. **Not an audit:** no screen reader, no real device (§5) |
+| 10 | Report a problem, with an optional photo, into a moderation queue | The form takes a type, a description (one of the two is required) and an optional photo from the camera or the gallery, about a place, a floor or the mall. The report and a reduced copy of the photo stay on the device, are listed under "Bildirimlerim" and can be removed. The screen says so; the moderation queue comes with the admin app in Phase 1 |
 
 **Admin / editor app, stack, non-functional requirements, how to work**
 
@@ -694,7 +728,7 @@ designed, not built, because the brief schedules it there.
 | Pipeline: Python with GDAL/OGR, Shapely, pyproj, ezdxf, IfcOpenShell | Shapely and pyproj in use; the CAD and BIM importers are Phase 1 |
 | Tests: unit, dataset validation in CI, end-to-end, visual snapshots | Built for web; none for mobile |
 | < 2 s interactive, 60 fps, routes < 200 ms | §5 |
-| Privacy: on-device location, no tracking, KVKK notice | Kept in the prototype; a test fails on any third-party request |
+| Privacy: on-device location, no tracking, KVKK notice | Kept, after a leak was found and closed: the list used to fetch the nearest malls' pages in advance (§4.1, 2). Tests now fail on any third-party request, any cookie, and any request made by "Yakınımda", typing, hovering or focusing. The notice says what the prototype does and lists what only the operator can supply; it stays a draft (question 4) |
 | Role-based access and an audit log | Tables designed; nothing writes to them yet |
 | OSM attribution visible | Yes |
 | Restate the goal, assumptions, plan | §0 |

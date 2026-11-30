@@ -18,6 +18,9 @@ verified" or "Kat planı hazırlanıyor / Floor plan in progress".
   fictional venue that is labelled as sample data on every screen.
 - The pipeline, validator, routing, search and database rules are built and
   tested on that sample venue.
+- The prototype was checked against the brief by an agent that had not seen
+  its tests. It found 22 defects; what was done about each, and what is still
+  open, is in the report (§4.1).
 
 Read **[docs/PHASE0_REPORT.md](docs/PHASE0_REPORT.md)** first: what was
 delivered, what is and is not verified, the recommended pilot malls, and the

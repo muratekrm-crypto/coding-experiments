@@ -389,8 +389,16 @@ is folded with the Turkish normaliser, facility synonyms are recognised
 (WC/tuvalet/lavabo, asansör/lift, yürüyen merdiven/escalator, çıkış/kapı/exit,
 mescit/prayer room, otopark/parking …), and each remaining word must match a
 name, a unit number or a kind of shop — exactly, as a prefix, inside a word, or
-within one typo (two in long words). The Python and TypeScript normalisers are
-tested against the same vectors (`data/testvectors/turkish_normalization.json`).
+as a typing error. A typing error is forgiven only when the typed word is not
+itself a word the mall knows, its first letter matches, and the difference is
+small for its length: none up to three letters, a missing, extra or swapped
+letter at four, one edit up to eight, two beyond (D-033). The app hands the
+index its own label tables, so every category and facility name on screen can
+be typed back in either language, and the directory entries of a floor
+without a plan, which are returned as results that have no position. An
+emergency exit has a concept of its own and never answers to "çıkış" or the
+Exits chip. The Python and TypeScript normalisers are tested against the same
+vectors (`data/testvectors/turkish_normalization.json`).
 **Planned:** a server-side index for cross-mall brand search.
 
 ## 9. Applications
@@ -403,8 +411,10 @@ parallel with the scripts; the map is given one floor at a time.
 Discovery (list, map, search, district/side/coverage filters, near me,
 favourites), mall page, indoor map (floor switcher, labels, pictograms, 2.5D),
 in-mall search with quick chips, place details, directions with three
-profiles (fastest, step-free, avoid escalators), start from an entrance, a tapped point or a link, parked-car note,
-list view, Turkish and English, high contrast, report a problem.
+options (fastest, step-free, stroller), start from an entrance, a shop, a
+tapped point or a link, parked-car note, list view, Turkish and English, high
+contrast, report a problem. No link is prefetched (D-032): a page is requested
+when the visitor opens it and not before.
 
 **User app — mobile (planned).** React Native (Expo) with
 maplibre-react-native, reusing `@avm/core` unchanged and the same packs.
@@ -426,8 +436,12 @@ reviewer accepts into a new draft version.
 
 No blue dot without real indoor positioning. The start point is an entrance, a
 tapped point, a shop, or a QR link (`?from=<place id>`) printed at partner
-malls. BLE beacons or Wi-Fi RTT at partner malls plug in behind the same
-"start point" interface later.
+malls, which the phone's own camera opens (D-034). A tap inside a shop starts
+at that shop's door; a tap outside the building, in a room closed to visitors
+or on a floor without a plan is refused with a message. A place without
+network nodes — an emergency exit — can be neither start nor destination.
+BLE beacons or Wi-Fi RTT at partner malls plug in behind the same "start
+point" interface later.
 
 ### 9.2 Offline
 
@@ -442,9 +456,13 @@ properties, so right-to-left scripts need a translation column and nothing
 else. Accessibility targets WCAG 2.2 AA: a list view of each floor as an
 alternative to the map, visible focus, 44 px targets, text sizes in rem,
 high-contrast mode with hatching instead of colour, pictogram plus text for
-every class. An automated check (axe-core, WCAG 2.0–2.2 A and AA rules) runs in
-the end-to-end tests on every screen, panel and dialog, in both viewports, and
-passes. It cannot see what is painted on the map canvas and does not replace a
+every class and every store. An automated check (axe-core, WCAG 2.0–2.2 A and
+AA rules) runs in the end-to-end tests on every screen, panel and dialog, in
+both viewports, and passes. It did not find what an independent click-through
+found on 2026-11-30: a panel that collapsed on short screens, an invisible
+focus on the map, dialogs that did not hold focus, letters at 1.9 : 1. Those
+are fixed, and each has a test that measures the thing itself (heights,
+focus, contrast, page width at 320 px and at 200 % text). Neither replaces a
 person with a screen reader: a formal audit is Phase 3.
 
 ## 10. Privacy, security, law
@@ -468,10 +486,10 @@ person with a screen reader: a formal audit is Phase 3.
 
 | Requirement | State |
 |---|---|
-| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium, phone viewport, 4× CPU slowdown, 9 Mbit/s link with 60 ms latency: about 3.0 s until the Demo AVM map is completely drawn, labels included (eight runs: 2.8–3.5 s), against 3.4 s for the first-pass build measured side by side. All downloads now finish within the first second; the rest is the map engine starting on a slowed processor. Performance tuning is a Phase 3 item; what would close the gap is in the Phase 0 report |
-| Pan/zoom at 60 fps | Not measurable here (software rendering gives 23–29 fps); needs a device |
-| Routes in < 200 ms on device | Met with a wide margin in emulation: under the same 4× slowdown, 2,610 routes took under 1 ms at the median and about 10 ms at worst, instructions included. Search: about 1 ms at the median, about 10 ms at worst. Needs confirming on a phone |
-| Location on device, no tracking without consent | Met in the prototype |
+| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium, phone viewport, 4× CPU slowdown, 9 Mbit/s link with 60 ms latency: about 2.9 s until the Demo AVM map is completely drawn, labels included (eight runs on the final build: 2.7–3.2 s), against 3.4 s for the first-pass build measured side by side. Most of what remains is the map engine starting on a slowed processor. Performance tuning is a Phase 3 item; what would close the gap is in the Phase 0 report |
+| Pan/zoom at 60 fps | Not measurable here (software rendering gives about 34 fps); needs a device |
+| Routes in < 200 ms on device | Met with a wide margin in emulation: under the same 4× slowdown, 2,610 routes took under 1 ms at the median and about 10 ms at worst, instructions included. Search: 0.1 ms at the median, 7 ms at worst. Needs confirming on a phone |
+| Location on device, no tracking without consent | Met in the prototype since 2026-11-30: no third-party request, no cookie, and no request at all when "Yakınımda" is pressed or a search is typed (D-032). Before that, link prefetching gave the nearest malls away |
 | Role-based access and audit log | Tables designed (`app_user`, `audit_log`); nothing writes to them yet because there is no backend |
 | OSM / ODbL attribution visible | Met (discovery map, mall pages, data page) |
 

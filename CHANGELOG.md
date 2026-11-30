@@ -11,6 +11,14 @@ deliverables were checked against the brief line by line. See
 
 ### Added
 
+- **Published emergency exits**, as the brief asks: shown only where the mall
+  publishes them, never routed. A record of its own in the sidecar and the
+  database, refused if it coincides with an opening or does not say where it
+  is published; a place without network nodes in the pack; a pictogram, a
+  list entry and a legend line in the app, and no directions. Two on the
+  sample venue (D-031).
+- **168 end-to-end tests** for what the independent check found (247 in all),
+  and 56 more unit tests in the core package (202 in all).
 - **Terms of use.** A pipeline step that finds and reads each site's terms,
   legal, copyright and privacy pages and quotes the sentences about automated
   access and reuse; run for all 28 malls graded B or C. Result: no site grants
@@ -51,10 +59,6 @@ deliverables were checked against the brief line by line. See
 
 ### Fixed
 
-- **Sample venue: no translated floor or gate names.** Demo AVM carried English floor names ("Ground floor") and gate
-  names ("Gate 1") that a real mall would not have. They are gone: English now shows "Zemin Kat" and "Kapı 1",
-  as the brief's own example does ("up to 2. Kat"). A second-language name is stored only when the mall posts one.
-
 Mistakes of the first pass that the second pass uncovered.
 
 - **Reviewed decisions drifted onto the wrong malls.** Wikipedia entries were
@@ -81,6 +85,68 @@ Mistakes of the first pass that the second pass uncovered.
   name did not contain what they show.
 - **The Phase 0 report misread the brief's phases** (see Changed).
 
+### Fixed after an independent check of the prototype
+
+An agent that had seen neither the tests nor the report clicked through the
+prototype against the brief and found 22 defects. What was done about each is
+in `docs/PHASE0_REPORT.md` §4.1; the same agent then checked the result.
+
+- **Privacy: nothing is fetched ahead of a click.** With "Yakınımda" on, and
+  while typing a search, the list fetched the pages of the malls scrolling
+  into view — the nearest ones first — so a server could have inferred where
+  the visitor is, while the screen said the location is never sent. Link
+  prefetching is off; tests fail on any request made by "Yakınımda", typing,
+  hovering or focusing (D-032).
+- **The stroller route no longer takes stairs.** "Avoid escalators (for
+  strollers)" left out escalators only; it now leaves out stairs and steps as
+  well, and says under the options what each one uses (D-029).
+- **Search.** Category and facility names the app shows are searchable in
+  both languages (17 English and 8 Turkish ones found nothing); typing errors
+  are forgiven in facility and category words too; short words no longer
+  match loosely ("kapı" found toilets, "park" a delicatessen); Enter opens the
+  first row shown; stores on a floor without a plan are found and marked as
+  not on the map (D-033).
+- **Instructions.** No "turn back" for the last metres into a lift, no steps
+  shorter than 3 m, stairs and escalators called by their names, "Take the
+  Glass lift", and "Zaten buradasınız" for a route from a place to itself.
+- **Names posted by the mall are not translated.** The sample venue carried
+  English floor names ("Ground floor") and gate names ("Gate 1"); English now
+  shows "Zemin Kat" and "Kapı 1", as the brief's own example does (D-030).
+- **Small and short screens.** The results and route panel no longer shrinks
+  to a strip when a phone is held sideways, at 200 % zoom or at 320 px; all
+  floors stay in reach with a panel open; previous / next stay beside the
+  step they lead to; no sideways scrolling down to 320 px or with text
+  enlarged to 200 %; filters on the mall list wrap instead of running off.
+- **Keyboard.** Visible focus on the map; results directly after the search
+  field in the Tab order; focus kept when a route starts or closes; Escape
+  closes pick mode, route, place and results in turn; dialogs are native
+  modal dialogs; the route options are a real radio group.
+- **Starting point.** A tap in a shop starts at that shop's door; a tap
+  outside the building, in a closed room or on a floor without a plan is
+  refused with a message; picking can be cancelled; a start set by link or by
+  "Buradan başla" is shown, with a marker, before any destination is chosen; a
+  link that names something that does not exist says so.
+- **Never colour alone.** Every store carries its category pictogram on the
+  map, also in high contrast; the escalator of unknown direction has a "?"
+  mark; grade letters on the mall list and map reach 4.5 : 1.
+- **Missing shown as missing.** Phone, website and hours in place details;
+  hours, parking and transit on mall pages; the malls without coordinates on
+  the overview map; distance for them under "Yakınımda".
+- **Languages.** Map controls, page titles and the not-found page follow the
+  language; every page has its own title; registry sentences are marked as
+  English for screen readers and the Turkish page says so.
+- **Reporting a problem.** An empty report is refused; the photo can come
+  from the camera or the gallery and a reduced copy is kept; a report can be
+  about the mall or a floor; "Bildirimlerim" lists what is stored on the
+  device. The thanks no longer claims a review queue that does not exist yet.
+- **Map.** Switching language or contrast keeps the camera, the tilt, the
+  floor and the route, and works without a signal; kiosks and parking zones
+  answer a tap anywhere on them; a floor without a plan never shows another
+  floor's drawing.
+- **Privacy notice and attribution.** The notice says what the prototype does
+  and lists what only the operator can supply; the OpenStreetMap credit is a
+  link to the licence wherever its data is shown.
+
 ### Known limitations
 
 - **No row of the registry has been verified by a person**, and no real mall
@@ -95,9 +161,14 @@ Mistakes of the first pass that the second pass uncovered.
   clients or have a broken certificate, 7 need another look.
 - No permission has been requested from any operator.
 - No mobile app, no admin/editor app, no backend API, no offline caching.
-- Map-ready time in phone emulation is still above the 2 s target; nothing is
-  measured on a real device. Accessibility has had an automated check, not an
-  audit.
+- Map-ready time in phone emulation is about 2.9 s, still above the 2 s
+  target; nothing is measured on a real device. Accessibility has had an
+  automated check and an independent click-through, not an audit: no screen
+  reader was used.
+- No offline packs (the brief's Phase 3) and no QR scanner inside the web
+  app: a QR code at a partner mall holds a link that the phone's camera opens.
+- Evidence sentences on real-mall pages are English only.
+- The privacy notice is a draft until the operator is named.
 - IMDF output has not been run through an independent validator.
 
 ## 0.1.0 — Phase 0 — 2026-11-17

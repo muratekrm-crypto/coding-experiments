@@ -518,3 +518,60 @@ guard in the network builder, and tests in the pipeline, the database, the
 core package and the browser. The sample venue carries two such exits (west
 end of the main corridor on 1. Kat and 2. Kat) so that the rule is exercised
 end to end; before, the independent check had to report it as "not testable".
+
+## D-032 — Nothing is fetched ahead of a click
+
+**Decision.** No link in the app is prefetched: not when it scrolls into
+view, not on hover, focus or touch. A page is requested when the visitor opens
+it and not before.
+
+**Why.** The framework prefetches the pages behind visible links by default.
+On the mall list that meant: press "Yakınımda" and the list re-sorts, the
+nearest malls scroll into view, and their pages are requested — the nearest
+first. No request carried coordinates, yet a server log would have shown
+where the visitor stands to within a few hundred metres, while the screen
+said the location is never sent. Typing a search leaked the query the same
+way. The independent check of 2026-11-30 found it.
+
+**Cost.** Opening a mall page takes one round trip longer. Accepted: the
+brief asks for location processed on the device and no tracking without
+consent, and a promise on the screen has to be literally true.
+
+**How it is checked.** End-to-end tests record every request and fail if
+"Yakınımda", typing, hovering, focusing or touching a card makes one.
+
+## D-033 — Search forgives real slips, and only those
+
+**Decision.** A typed word is treated as a typing error for another word only
+if (a) it is not itself a word this mall knows, (b) the first letter matches,
+and (c) the difference is small for its length: none up to three letters; at
+four letters a missing, extra or swapped letter but never a wrong one; one
+edit up to eight letters; two beyond. Every category and facility name the
+screen shows is in the index, in both languages, because the app passes its
+own label tables to it.
+
+**Why.** The first version allowed two edits on any word. "kapı" matched
+"kadın" and listed the women's toilets; "park" found a delicatessen; "cafe"
+found the baby-care room. Short words sit too close to each other to be
+guessed at, and a wrong answer in a mall sends someone the wrong way. At the
+same time 25 category names that the app itself displays found nothing,
+because the word lists had been written separately from the labels.
+
+**Cost.** A slip in the first letter ("xinema") finds nothing. Accepted for
+now; a phonetic or keyboard-distance rule could be added later if real
+queries show the need.
+
+## D-034 — In the web app a QR code is a link; reports stay on the device until there is a queue
+
+**Decision.** A QR code at a partner mall holds an ordinary link to the mall
+with `?from=<place>`. The phone's own camera opens it and the app starts
+there; place details show the link so that it can be copied. A scanner inside
+the app is for the native apps. A problem report — type or description, an
+optional photo reduced to 960 px — is stored on the device, listed under
+"Bildirimlerim" and removable; the screen says that it goes nowhere yet.
+
+**Why.** A web page cannot be opened by its own scanner before it is open,
+and every phone already reads QR codes. For reports, the brief wants a
+moderation queue; that is the admin app's, in Phase 1. Until it exists, a
+form that claimed to submit would be a lie, and the first version's thanks
+message ("inceleme kuyruğuna") was one.
