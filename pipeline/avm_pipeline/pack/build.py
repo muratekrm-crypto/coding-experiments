@@ -19,7 +19,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from shapely.geometry import mapping, shape
+from shapely.geometry import shape
 
 from ..imdf.archive import load_archive
 from ..imdf.validate import validate
@@ -276,7 +276,6 @@ def build_pack(venue_dir: Path, out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     for con in connectors:
         for unit_id in con.get("units", {}).values():
             connector_of_unit[unit_id] = con
-    level_label = {lv["ordinal"]: lv for lv in ext.get("levels", [])}
     for unit_id, unit in units.items():
         category = unit["properties"]["category"]
         facility = UNIT_FACILITY.get(category)

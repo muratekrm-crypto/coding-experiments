@@ -8,11 +8,12 @@ about a real mall is drawn from memory or guessed. Every feature traces back to
 a cited source; anything missing or unverified is shown as "Doğrulanmadı / Not
 verified" or "Kat planı hazırlanıyor / Floor plan in progress".
 
-## Status — Phase 0 (2026-11-17)
+## Status — Phase 0 (second pass, 2026-11-30)
 
-- A registry of **204 malls** compiled from OpenStreetMap, Wikidata, AYD and
-  the malls' own websites. **Compiled by machine; no row has been checked by a
-  person.**
+- A registry of **205 malls** compiled from OpenStreetMap, Wikidata, AYD and
+  the malls' own websites, twice (2026-11-17 and 2026-11-30). **Compiled by
+  machine; no row has been checked by a person.** 27 malls publish a floor
+  plan of some kind; none grants permission to reuse it.
 - **No real mall has a floor plan here.** The app runs on **Demo AVM**, a
   fictional venue that is labelled as sample data on every screen.
 - The pipeline, validator, routing, search and database rules are built and
@@ -102,7 +103,7 @@ PGDATABASE=avm_test db/tests/run.sh
 ## Layout
 
 ```
-pipeline/        Python: polite fetching, registry, IMDF validator, network, packs
+pipeline/        Python: polite fetching, registry, terms of use, IMDF validator, network, packs
 packages/core/   TypeScript shared by the apps: Turkish text, search, routing
 apps/web/        The user app (Next.js + MapLibre GL JS), static export
 db/              PostGIS schema with the publication rules, and their tests
@@ -122,7 +123,8 @@ docs/            Report, architecture, field checklist
   coordinates are not used.
 - **Mall websites** — nothing is copied from them. The registry records only
   whether a site publishes a floor plan and a store directory, and in what
-  form. No floor-plan image is stored in this repository.
+  form, and quotes the sentences of its terms that concern reuse. No
+  floor-plan image and no screenshot is stored in this repository.
 - **Noto Sans** glyphs for map labels — SIL Open Font License 1.1.
 - Nothing is traced or derived from Google, Apple or Yandex maps or imagery.
 

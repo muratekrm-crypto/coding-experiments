@@ -52,6 +52,15 @@ from OSM carries that date.
 **Revisit** when the pipeline runs somewhere with access to Overpass or a
 regional extract: then use those, weekly.
 
+**Tried again on 2026-11-30.** Still no fresher route from the build
+environment: the main Overpass server and Geofabrik drop the connection
+during the TLS handshake; one Overpass mirror answered after 88 s with data
+dated 2026-07-28, older than QLever's; a second mirror's API did not answer
+within 100 s; BBBike publishes a weekly İstanbul extract but its robots.txt
+disallows `*.pbf` for automated clients, so it was not downloaded. QLever's
+OSM index is still built from the 2026-09-21 dump. The attempts are recorded
+in `data/registry/sources/snapshot_meta.json`.
+
 ## D-004 — robots.txt policy
 
 **Decision.**
@@ -69,10 +78,10 @@ regional extract: then use those, weekly.
 **Why.** The brief: "check robots.txt and the terms of use, rate-limit, and
 identify the crawler honestly."
 
-**Not done.** Terms-of-use pages were **not** read mall by mall. That is
-acceptable for a survey that only records *whether* a site publishes a plan;
-it must be done, per site, before any plan is used as a tracing reference
-(Phase 1), together with asking permission.
+**Terms of use.** In the first pass (2026-11-17) no terms-of-use page was
+read; that was a gap against the brief, which asks for robots.txt *and* the
+terms of use before collecting. It was closed on 2026-11-30 for the sites
+whose plans might be used: see D-024.
 
 ## D-005 — Source vault; no third-party floor plan is kept
 
@@ -121,7 +130,8 @@ merge leaves a visible duplicate that a reviewer can fix. The second failure
 is the safer one.
 
 **Consequence.** The registry may still contain duplicates (8 undecided pairs,
-and 8 lead-only entries that may be other names for listed malls).
+7 lead-only entries that may be other names for listed malls, and two pairs
+flagged as possibly the same mall).
 
 ## D-008 — Evidence tiers and data-availability grades
 
@@ -313,3 +323,140 @@ not start its life with a list of known holes to explain away.
 
 **Consequence.** A newly published advisory can turn CI red on an unrelated
 change. That is the point: it gets looked at.
+
+## D-022 — A reference to a source record never depends on its position
+
+**Decision.** Wikipedia list entries are referenced as
+`wikipedia:<district>/<name>` (both folded), not by their position in the
+list. The build reports every reviewed decision in `overrides.json` that names
+a record which no longer exists (`stale_overrides`), and a test fails if the
+committed decisions do.
+
+**Why.** Entries used to be numbered by position. Between 2026-11-17 and
+2026-11-30 one line was added to the list; every later number moved by one,
+and three reviewed decisions silently attached themselves to the neighbouring
+malls — one of them welded "Pendorya" to the Via Port record. It was caught
+only because the mall count changed. A reviewed decision that can drift onto
+another mall is worse than no decision.
+
+## D-023 — A later visit that reads less does not replace an earlier one
+
+**Decision.** When a mall's site answered on an earlier survey and, on a later
+one, does not answer, answers with an anti-bot challenge, or fails on a page
+that was read before, the earlier observation is kept with its own date and
+the later visit is recorded beside it (`recheck`). The registry's evidence
+then says "answered on <earlier date>" and adds a note about the revisit.
+
+**Why.** A failed page load is not news about what a mall publishes. Without
+this rule the second survey would have downgraded two malls (one from C, one
+from D) to "not assessed" because of a transient error and a challenge page.
+
+**Limit.** This is right for a survey thirteen days apart. The weekly
+freshness check of Phase 1 needs a real rule for when an observation expires.
+
+## D-024 — Terms of use: what was read, and what it means
+
+**Decision.** For every mall graded B or C (28), for AYD and for the map
+vendors seen on mall sites, the home page was read and every linked terms,
+legal, copyright or privacy page (at most three) was read too. The sentences about
+automated access and about copying or reuse are quoted in
+`data/registry/work/terms_review.json`; flags are set by keyword rules and
+labelled as such. Page texts stay in the private vault.
+
+**Finding (2026-11-30).** Of the 28 mall sites, 27 were read. Fifteen link no
+terms, legal or privacy page from their home page; ten link only KVKK /
+privacy / cookie notices, which say nothing about reusing site content or
+about automated visitors; one links a page that is not found. **One publishes
+terms of use** (Marmara Park): all rights reserved in the site's graphics,
+texts usable non-commercially under conditions. Six carry an "all rights
+reserved" line. No site grants permission to reuse a plan, and none forbids
+automated access in words. Neither AYD nor the vendors link terms from their
+home page.
+
+**What the rules got wrong at first**, and now have tests for: KVKK sentences
+about personal data "analysed by automated systems" were taken for clauses
+about crawlers; "unauthorised use" in a privacy notice was taken for a
+restriction on reuse; a privacy page under `/legal/` was taken for terms of
+use. The one real terms page was then read sentence by sentence.
+
+**Consequence.** There is no published permission to rely on, and the absence
+of terms is not permission: a floor plan is protected by FSEK whether or not
+the site says so. Every plan needs the operator's written permission before it
+is used as a tracing reference. This is a reading aid by the AI agent, not a
+legal opinion.
+
+## D-025 — "Could not reach" has four different meanings, and they are kept apart
+
+**Decision.** A site that the survey could not read is recorded as one of:
+
+- **dead address** — every listed address is parked, points to an unrelated
+  site, returns 404, or its host name has no DNS record (NXDOMAIN, confirmed
+  with a public resolver, not inferred from a failed request);
+- **does not admit automated clients** — robots.txt, HTTP 403, or an anti-bot
+  challenge page, which the survey never tries to pass;
+- **certificate does not validate** — expired, self-signed, wrong host name or
+  incomplete chain; the client does not ignore it;
+- **did not answer** — connection reset or timeout on a host name that exists.
+
+**Why.** Each one sends a person somewhere different: find the new address or
+confirm closure; open it in a browser; open it in a browser and tell the
+operator; try from a network in Türkiye. The first survey called all of them
+"did not answer", and advised "try from Türkiye" for domains that no longer
+exist anywhere.
+
+## D-026 — A rendered page changes a grade only after someone has looked at it
+
+**Decision.** Pages that are drawn by script are opened in a headless browser
+(robots.txt checked first, the pipeline's own User-Agent). What the browser
+shows can settle a grade the HTML left open, but a floor plan counts only if
+the screenshot was looked at and described; the grade is then `low`
+confidence and says how it was seen. A store list counts when the rendered
+page links to at least twelve store pages.
+
+**Why.** Counting shapes has been wrong before (a logo with 249 shapes was
+taken for a vector plan). The look is by the AI agent and is labelled so
+(D-019).
+
+**What the browser found that the HTML could not.** Six malls draw a real
+plan by script; one "plan" page is a visit-planning page and another shows
+apartment layouts; two "working" sites were parked domains; and one mall
+graded B on a plugin's signature has no plan page at all.
+
+**Record.** A browser loads many sub-resources and keeps no single response
+body, so these visits are listed in `data/registry/work/browser_check.json`
+(address, time, HTTP status, what was counted, what was seen) rather than in
+the manifest. Screenshots are deleted once described.
+
+## D-027 — The validator enforces the tolerances of Rule #1
+
+**Decision.** Check 12 ("fidelity") blocks publication when the ground
+footprint is more than 2 m (Hausdorff distance between the outlines) from the
+venue's reference footprint, or when a unit's digitised area differs by more
+than 5 % from the area its source lists. A real venue without a reference
+footprint cannot be published. The reference footprint and the listed areas
+are stored in the sidecar and in the database (`reference_footprint`,
+`unit_ext.source_area_m2`).
+
+**Why.** The brief states these tolerances as part of what "1:1" means. Until
+2026-11-30 they were written in the schema comments and enforced nowhere.
+The Hausdorff distance was chosen because it catches a shifted, simplified or
+boxed-in outline; comparing areas would not.
+
+**Not covered.** "Unit boundaries within ~1 m of the source" is enforced
+through the georeferencing error (RMS ≤ 1 m, a database constraint) and the
+per-floor human review against the overlay; there is no automatic comparison
+of each traced line with the source image.
+
+## D-028 — The phases are the brief's, word for word
+
+**Decision.** Phase 1 is the pilot on **three** malls, end to end: pipeline,
+admin tools **and the user app**. Phase 2 is scale. Phase 3 is hardening:
+offline packs, accessibility audit, performance tuning, store-ready builds,
+partner portal.
+
+**Why this is written down.** An earlier version of the Phase 0 report said
+that the brief schedules the user apps in Phase 2 and proposed a Phase 1 on
+one mall. That was a misreading, corrected on 2026-11-30. Working through the
+three pilot malls one after another is still the proposal — as an order of
+work inside Phase 1, not as a smaller Phase 1.
+

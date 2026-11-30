@@ -1,7 +1,11 @@
 # Architecture and data model
 
-Status: Phase 0. Sections marked **built** exist in this repository and are
-tested; sections marked **planned** are the design for Phases 1–3.
+Status: Phase 0 (second pass, 2026-11-30). Sections marked **built** exist in
+this repository and are tested; sections marked **planned** are the design for
+Phases 1–3, which are the brief's: Phase 1 is the pilot on three malls, end to
+end (pipeline, admin tools and the user app); Phase 2 is scale; Phase 3 is
+hardening (offline packs, accessibility audit, performance tuning, store-ready
+builds, partner portal).
 
 ## 1. What the architecture is for
 
@@ -15,6 +19,8 @@ publish and an honest gap is easy to show:
 | Unverified is shown as unverified | Every place in a mall pack carries `prov.status` (`verified`, `unverified`, `sample`). The app renders it; it has no default of "verified". |
 | Unknown is not guessed | An escalator of unknown direction has no relationship, so no route can use it. A floor without a plan exists as a label with `plan_status: in_progress` and no geometry. A mall without a plan is listed with "Kat planı hazırlanıyor". |
 | Blocking errors stop publication | The pack builder refuses to build from an archive with validation errors. The database refuses to publish a version that has blocking errors, a feature without provenance, or a floor nobody has signed off, and freezes a version once it is published. |
+| The shape matches the building | The validator blocks an outline more than 2 m from the venue's reference footprint, a real venue that has no reference footprint, and a unit whose area is more than 5 % off the area its source lists. |
+| Names are shown exactly | Brand and floor names are stored once, as their source writes them, and never translated. A mall pack is refused if any map label contains a character the app has no glyph for, because the map would draw the name with the character missing. |
 | Demo data cannot be mistaken for real | The only venue with geometry in Phase 0 is fictional, placed in the Sea of Marmara, and flagged `sample_data` in its dataset; the flag drives a banner on every screen. Synthetic features are rejected in any venue without the flag, and a flagged venue can contain nothing else. |
 
 ## 2. System overview
@@ -71,7 +77,8 @@ pipeline/            Python: acquisition, registry, IMDF validation, network, pa
     fetch.py, robots.py, vault.py     polite HTTP + immutable source vault   (built)
     textnorm.py                        Turkish-aware normalisation            (built)
     sources/                           OSM, Wikidata, AYD, Wikipedia          (built)
-    registry/                          merge, website survey, grades, export  (built)
+    registry/                          merge, website survey, terms of use,   (built)
+                                       browser check, grades, export
     imdf/                              IMDF schema, archive reader, validator (built)
     network/                           walking-network builder                (built)
     pack/                              mall-pack builder                      (built)
@@ -82,10 +89,11 @@ packages/core/       TypeScript shared by web and mobile                      (b
   src/search/        on-device search with synonyms and typo tolerance
   src/routing/       A*, profiles, landmark instructions
 apps/web/            Next.js + MapLibre GL JS user app (static export)        (built: prototype)
-apps/mobile/         React Native (Expo) + maplibre-react-native              (planned)
-apps/admin/          Next.js editor, review and partner portal                (planned)
+apps/mobile/         React Native (Expo) + maplibre-react-native              (planned, Phase 1)
+apps/admin/          Next.js editor, review and field-survey capture          (planned, Phase 1;
+                                                                               partner portal Phase 3)
 db/schema.sql        PostGIS schema with publication rules as triggers        (built)
-db/tests/            loads the sample dataset, then attempts each forbidden    (built)
+db/tests/            loads the sample dataset, then attempts each forbidden   (built)
                      operation and expects a refusal
 data/
   registry/          the mall registry and its review lists
@@ -104,9 +112,9 @@ docs/                this document, the Phase 0 report, the field checklist
 | 3 Georeference | Align each plan to the footprint with ≥ 4 control points; report RMS; reject > 1 m; reuse structural points on every floor | **Planned.** Schema ready (`georeference`, `control_point`) |
 | 4 Digitise | Units, walkways, voids, openings, fixtures, amenities, connectors as IMDF | **Planned** for real malls. Importers for DXF (ezdxf), IFC (IfcOpenShell) and IMDF are Phase 1 |
 | 5 Reconcile | Match directory entries to units by floor and unit number; flag the rest | **Planned.** Matching primitives built (`textnorm.py`); schema ready |
-| 6 Validate | Eleven automated checks; errors block publication | **Built.** `python -m avm_pipeline.imdf.validate <venue>` |
+| 6 Validate | Twelve automated checks; errors block publication | **Built.** `python -m avm_pipeline.imdf.validate <venue>` |
 | 7 Review and publish | Human sign-off per floor; immutable versions with diff and rollback | **Rules built and tested in the database** (`dataset_version`, `level_sign_off`, triggers). The review screens are planned |
-| 8 Keep fresh | Weekly directory diff into a review queue; "last verified" per mall | **Planned.** The website survey is the starting point |
+| 8 Keep fresh | Weekly directory diff into a review queue; "last verified" per mall | **Planned.** The website survey is the starting point; run twice so far, thirteen days apart (one pilot mall's store list changed by two entries in that time) |
 
 ### 4.1 Polite collection (built)
 
@@ -121,6 +129,25 @@ All outbound requests go through `PoliteClient`:
 Floor-plan files are not retained in Phase 0: when one is inspected, only its
 checksum and shape counts are kept (`retained: false`).
 
+**Terms of use** (`registry/terms.py`). For every site whose plan might be
+used, the home page and its terms, legal, copyright and privacy pages are read
+and the sentences about automated access and about reuse are quoted for a
+person to check. It is a reading aid, labelled as such, not a legal opinion.
+
+**When a site cannot be read**, the survey says which of four things happened,
+because each calls for something different: a dead address (no DNS record —
+confirmed with a public resolver — or a parked page); a site that declines
+automated clients (robots.txt, HTTP 403 or an anti-bot challenge, which is
+never worked around); a certificate that does not validate; a host that exists
+but does not answer. A later visit that reads less than an earlier one does not
+replace it.
+
+**Pages drawn by script** (`registry/browser_check.py`,
+`tools/browser_check.mjs`) are opened in a headless browser after the same
+robots.txt check, with the same User-Agent. What the browser shows changes a
+grade only once the screenshot has been looked at and described; screenshots
+are deleted afterwards.
+
 ### 4.2 Registry matching (built)
 
 Records from OSM, Wikidata, AYD and Wikipedia are merged conservatively
@@ -131,7 +158,9 @@ place or generic words ("Güngören Park", "City Center") need the district or
 position to agree. A cluster may not span more than 2 km, so a record without
 coordinates cannot join two different malls. What the matcher will not decide
 goes to `review/undecided_matches.json`, and human decisions are recorded with
-their reason in `data/registry/overrides.json`.
+their reason in `data/registry/overrides.json`. A decision names source
+records by a reference that does not depend on their position in a list, and
+the build reports any decision whose record has disappeared.
 
 ### 4.3 Validation (built)
 
@@ -148,11 +177,18 @@ their reason in `data/registry/overrides.json`.
 | 9 | No orphans: doors on walls, units with a door, kiosks in walkways, anchors used | yes |
 | 10 | A complete provenance record for every feature: method and confidence from the fixed vocabulary; a retrieval date; a verifier wherever there is a verification date; no synthetic feature outside a venue flagged as sample data | yes |
 | 11 | IMDF shopping-centre guidance (no emergency-exit or service openings, parking units named) | yes |
+| 12 | Fidelity to the source: the ground footprint within 2 m of the reference footprint (Hausdorff distance between the outlines); every unit with a listed area within 5 % of it; a real venue must have a reference footprint | yes |
 
 The IMDF rules come from `imdf/spec_1_0_0.json`, transcribed by script from the
-published OGC 20-094 pages. `tests/test_validate_demo.py` breaks a copy of the
-sample dataset in twenty-one specific ways and asserts that each defect is
-caught.
+published OGC 20-094 pages. `tests/test_validate_demo.py` (33 tests) breaks a
+copy of the sample dataset in one specific way per test — an overlap, a lift
+shaft that does not stack, an outline replaced by its bounding box, an area 10 %
+off — and asserts that each defect is caught and each tolerance respected.
+
+Two of the brief's tolerances are not automatic checks: "unit boundaries
+within about 1 m of the source" rests on the georeferencing error (RMS ≤ 1 m,
+a database constraint) and on the per-floor human review against the overlay;
+"tenants match the official directory" is the reconciliation step.
 
 ## 5. Data model
 
@@ -166,8 +202,10 @@ IMDF cannot express goes into two sidecars declared in the manifest's
 `extensions`:
 
 - `provenance.json` — one record per feature id;
-- `extension.json` — floor labels and plan status, unit numbers, gate labels
-  and hours, parking zones, connector attributes, unmatched directory entries.
+- `extension.json` — floor labels and plan status, unit numbers and the area
+  the source lists for each unit, gate labels and hours, parking zones,
+  connector attributes, unmatched directory entries, and the reference
+  footprint the outline is checked against (with its own source and method).
 
 In PostGIS the same split is `imdf_feature` plus the sidecar tables in
 `db/schema.sql`.
@@ -184,6 +222,10 @@ In PostGIS the same split is `imdf_feature` plus the sidecar tables in
 A level whose plan is not digitised yet has a `level_ext` row and **no** IMDF
 level feature, because there is no verified geometry to put in one. Directory
 entries for such a floor are kept as `directory_unmatched` and shown as a list.
+
+A second-language label (`label_en`) is stored only when the mall itself uses
+one on its signs or plans; the pipeline never translates a floor name. Without
+one, the app shows the Turkish label in every language.
 
 ### 5.3 Units, tenants and unit numbers
 
@@ -275,19 +317,21 @@ A diff is then a comparison of two feature sets by id, and a rollback is
 marking the newer version superseded and publishing its parent again.
 
 `db/tests/constraints.sql` loads the sample dataset into PostgreSQL 16 /
-PostGIS 3.4, attempts twenty forbidden operations (publish without sign-off,
-edit a published feature, put a routing relationship on an escalator of
-unknown direction, accept a 1.2 m georeference, …) and requires each to be
-refused; it also walks through publish → new version → diff → rollback, and
-re-checks unit overlap and containment with PostGIS as a second opinion on the
-Python validator.
+PostGIS 3.4, attempts twenty-two forbidden operations (publish without
+sign-off, edit a published feature, move the reference footprint of a
+published version, put a routing relationship on an escalator of unknown
+direction, accept a 1.2 m georeference, …) and requires each to be refused; it
+also walks through publish → new version → diff → rollback, and re-checks unit
+overlap, containment, listed areas and the footprint tolerance with PostGIS as
+a second opinion on the Python validator.
 
 ## 6. Mall pack and tiles
 
 A pack (`apps/web/public/packs/<venue>.json`) holds: levels with labels and
 plan status, render features, the list of places, connectors, unmatched
 directory entries, the walking network, and per-place provenance. The Demo AVM
-pack is 0.9 MB (120 KB gzipped). **Planned:** for large malls and the citywide
+pack is 0.9 MB (120 KB gzipped). The builder refuses a pack whose labels
+contain a character without a hosted glyph. **Planned:** for large malls and the citywide
 discovery map, indoor layers are also cut into PMTiles; the pack keeps places
 and the network. Packs are versioned by dataset version, so an offline device
 knows when it is stale.
@@ -316,9 +360,11 @@ pack; the device only runs A*.
   is admissible because nothing moves a person across the plan faster than
   walking.
 
-Tests cover both profiles from every entrance to every place, one-way
-escalators, and the unknown-direction exclusion; a route across floors takes a
-few milliseconds on a laptop.
+Tests cover the profiles from every entrance to every place, one-way
+escalators, and the unknown-direction exclusion. Measured in a browser with a
+fourfold CPU slowdown, on every entrance-to-place pair of the sample venue
+under all three profiles (2,610 routes): median under 1 ms, slowest about
+10 ms, including the written instructions.
 
 ## 8. Search (built)
 
@@ -334,7 +380,10 @@ tested against the same vectors (`data/testvectors/turkish_normalization.json`).
 ## 9. Applications
 
 **User app — web (built: prototype).** Next.js 16 static export, React 19,
-MapLibre GL JS 6 (worker served as a same-origin file).
+MapLibre GL JS 6 (worker served as a same-origin file). The sample venue has
+a route of its own, so the map engine loads with that page only; the pack, the
+worker and the label fonts are announced in the page head and download in
+parallel with the scripts; the map is given one floor at a time.
 Discovery (list, map, search, district/side/coverage filters, near me,
 favourites), mall page, indoor map (floor switcher, labels, pictograms, 2.5D),
 in-mall search with quick chips, place details, directions with three
@@ -344,11 +393,18 @@ list view, Turkish and English, high contrast, report a problem.
 **User app — mobile (planned).** React Native (Expo) with
 maplibre-react-native, reusing `@avm/core` unchanged and the same packs.
 
-**Admin / editor (planned).** Registry, source vault, georeferencing tool with
-residuals, vector editor with snapping and source overlay and onion-skin of
-adjacent floors, directory reconciliation, validation dashboard, draft → review
-→ published with roles, version diff and rollback, report moderation, partner
-portal for CAD/IMDF upload and tenant updates.
+**Admin / editor (planned, Phase 1).** Registry, source vault, georeferencing
+tool with residuals, vector editor with snapping and source overlay and
+onion-skin of adjacent floors, directory reconciliation, validation dashboard,
+draft → review → published with roles, version diff and rollback, report
+moderation. The partner portal for CAD/IMDF upload and tenant updates is the
+brief's Phase 3 item; the importers themselves (DXF, IFC, IMDF) are Phase 1.
+
+**Field survey capture (planned, Phase 1).** A phone mode of the admin app for
+the person in the mall: the checklist per floor, photographs, notes and
+corrections pinned to the plan, escalator directions and gate names entered on
+the spot, all stored as `field_survey` / `survey_observation` rows that a
+reviewer accepts into a new draft version.
 
 ### 9.1 Positioning
 
@@ -360,8 +416,8 @@ malls. BLE beacons or Wi-Fi RTT at partner malls plug in behind the same
 ### 9.2 Offline
 
 The static app plus one pack per mall is everything needed. **Planned for
-Phase 2:** a service worker and a "download this mall" control; on mobile,
-packs are stored in app storage.
+Phase 3** (the brief's hardening phase): a service worker and a "download this
+mall" control; on mobile, packs are stored in app storage.
 
 ### 9.3 Languages and accessibility
 
@@ -370,7 +426,10 @@ properties, so right-to-left scripts need a translation column and nothing
 else. Accessibility targets WCAG 2.2 AA: a list view of each floor as an
 alternative to the map, visible focus, 44 px targets, text sizes in rem,
 high-contrast mode with hatching instead of colour, pictogram plus text for
-every class. A formal audit is Phase 3.
+every class. An automated check (axe-core, WCAG 2.0–2.2 A and AA rules) runs in
+the end-to-end tests on every screen, panel and dialog, in both viewports, and
+passes. It cannot see what is painted on the map canvas and does not replace a
+person with a screen reader: a formal audit is Phase 3.
 
 ## 10. Privacy, security, law
 
@@ -393,9 +452,9 @@ every class. A formal audit is Phase 3.
 
 | Requirement | State |
 |---|---|
-| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium with 4× CPU slowdown and a 9 Mbit/s link: about 3 s until the Demo AVM map is ready (five runs: 2.9–3.3 s). Phase 3 item |
-| Pan/zoom at 60 fps | Not measurable here (software rendering); needs a device |
-| Routes in < 200 ms on device | Met with a wide margin in tests (single-digit ms on a laptop); needs confirming on a phone |
+| Mall map interactive in < 2 s on a mid-range Android over 4G | **Not met in emulation, not measured on a device.** Headless Chromium, phone viewport, 4× CPU slowdown, 9 Mbit/s link with 60 ms latency: about 3.0 s until the Demo AVM map is completely drawn, labels included (eight runs: 2.8–3.5 s), against 3.4 s for the first-pass build measured side by side. All downloads now finish within the first second; the rest is the map engine starting on a slowed processor. Performance tuning is a Phase 3 item; what would close the gap is in the Phase 0 report |
+| Pan/zoom at 60 fps | Not measurable here (software rendering gives 23–29 fps); needs a device |
+| Routes in < 200 ms on device | Met with a wide margin in emulation: under the same 4× slowdown, 2,610 routes took under 1 ms at the median and about 10 ms at worst, instructions included. Search: about 1 ms at the median, about 10 ms at worst. Needs confirming on a phone |
 | Location on device, no tracking without consent | Met in the prototype |
 | Role-based access and audit log | Tables designed (`app_user`, `audit_log`); nothing writes to them yet because there is no backend |
 | OSM / ODbL attribution visible | Met (discovery map, mall pages, data page) |
@@ -410,4 +469,4 @@ As specified, with these adaptations for Phase 0:
 | Backend | Node or FastAPI + PostGIS | schema, loader and database tests; no API | the prototype needs no server; packs are static files |
 | Basemap | OSM-based provider | none: district outlines + mall marks | no provider chosen yet; avoids a third-party request from the prototype |
 | Indoor tiles | PMTiles or Martin | GeoJSON inside the pack | one small venue; PMTiles comes with real malls |
-| OSM access | Overpass / extract | QLever SPARQL endpoint | see DECISIONS.md D-003 |
+| OSM access | Overpass / extract | QLever SPARQL endpoint | see DECISIONS.md D-003; fresher routes tried again on 2026-11-30, none usable |

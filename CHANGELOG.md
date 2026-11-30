@@ -2,6 +2,100 @@
 
 All notable changes to this project. Dates are UTC.
 
+## 0.2.0 — Phase 0, second pass — 2026-11-30
+
+Every instruction of the brief was worked through again: what had failed was
+retried, the registry was compiled a second time from scratch, and the
+deliverables were checked against the brief line by line. See
+`docs/PHASE0_REPORT.md` (§1.2 for what changed, §7.2 for what was wrong).
+
+### Added
+
+- **Terms of use.** A pipeline step that finds and reads each site's terms,
+  legal, copyright and privacy pages and quotes the sentences about automated
+  access and reuse; run for all 28 malls graded B or C. Result: no site grants
+  permission to reuse a plan; one publishes terms of use at all.
+- **Browser check for script-drawn sites.** Sites that are empty without
+  scripts are opened in a headless browser, their plan and store-list links
+  followed, plain-HTTP sites fetched directly. 35 malls, 43 pages; 39
+  screenshots looked at, described and deleted.
+- **Validator check 12, "fidelity".** The ground footprint must lie within 2 m
+  of the venue's reference footprint, and every unit whose area the source
+  lists must be within 5 % of it — the tolerances the brief gives for "1:1".
+  A real venue without a reference footprint cannot be published. The
+  database stores both and PostGIS repeats both comparisons.
+- **Glyph coverage.** A mall pack is refused if a map label contains a
+  character the app hosts no glyph for.
+- **Accessibility tests.** axe-core (WCAG 2.0–2.2, levels A and AA) on every
+  screen, panel and dialog, in both viewports: 22 tests.
+- **A second DNS opinion** for web addresses that do not resolve, so that a
+  dead domain is told apart from a site that does not answer from here.
+- A second web-search round for the 35 malls that had been searched once or
+  not at all.
+- Registry: `terms_of_use` per mall; `website_attempts` in specific words;
+  dated search rounds; earlier browser looks kept under `earlier`.
+- `docs/PHASE0_REPORT.md` §10: the brief, instruction by instruction.
+
+### Changed
+
+- **Registry: 205 malls** (was 204). Grades: B 17 (was 12), C 10 (was 7), D
+  55, E 14, not assessed 109 (was 119) — each with a specific reason and next
+  step.
+- The sample venue has its own route; the map engine loads with that page
+  only, and the pack, the map worker and the label fonts are announced in the
+  page head so that they download alongside the scripts. The map is given one
+  floor at a time, and the 2.5D layer is added when first switched on.
+- Phases are described as the brief defines them: Phase 1 is three pilot
+  malls with pipeline, admin tools and the user app; offline packs are
+  Phase 3.
+
+### Fixed
+
+Mistakes of the first pass that the second pass uncovered.
+
+- **Reviewed decisions drifted onto the wrong malls.** Wikipedia entries were
+  referenced by position; the list gained a line and three decisions moved to
+  the neighbouring entries. References are now built from district and name,
+  and the build reports any decision whose record has disappeared.
+- **A mall was graded B for a plugin, not a plan**: a map plugin's script on
+  every page of a site that has no plan page. A general-purpose plugin now
+  counts only on a plan page.
+- **Two parked domains counted as working official sites**, and so as
+  evidence that the mall is open. A site whose content was not read no longer
+  counts as "answered".
+- **"Did not answer" was written for domains that no longer exist.** Four
+  kinds of failure are now kept apart: dead address, declines automated
+  clients (including anti-bot challenges, which are never worked around),
+  certificate does not validate, does not answer.
+- **A store-list page one folder down was taken for a single store's page**;
+  three malls were graded E for it.
+- **A weaker second visit erased a stronger first one.** The earlier
+  observation is now kept with its date and the revisit recorded beside it.
+- **A real plan below a decorative banner was missed** (Nevçarşı, graded D;
+  now B).
+- **Floor buttons and the language switch failed WCAG 2.5.3**: their spoken
+  name did not contain what they show.
+- **The Phase 0 report misread the brief's phases** (see Changed).
+
+### Known limitations
+
+- **No row of the registry has been verified by a person**, and no real mall
+  has a floor plan.
+- OpenStreetMap data is still the planet dump of 2026-09-21: the main Overpass
+  server and Geofabrik drop the connection from the build environment, the
+  mirrors are older or silent, and the one extract that answers forbids
+  automated downloads.
+- İBB Açık Veri Portalı is unreachable by two routes.
+- 109 malls are ungraded: 49 have no website that a search could find, 23
+  have only dead addresses, 13 do not answer from here, 17 decline automated
+  clients or have a broken certificate, 7 need another look.
+- No permission has been requested from any operator.
+- No mobile app, no admin/editor app, no backend API, no offline caching.
+- Map-ready time in phone emulation is still above the 2 s target; nothing is
+  measured on a real device. Accessibility has had an automated check, not an
+  audit.
+- IMDF output has not been run through an independent validator.
+
 ## 0.1.0 — Phase 0 — 2026-11-17
 
 Phase 0 of the build brief: registry, pilot recommendation, architecture and

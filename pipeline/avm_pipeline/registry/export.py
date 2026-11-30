@@ -175,10 +175,7 @@ def export() -> dict[str, Any]:
         st = _status(e, a, on_site)
         recheck = (probe or {}).get("recheck")
         if recheck:
-            st["status_notes"].append(
-                f"the official website did not answer when it was visited again on {recheck['probed_at'][:10]}; "
-                "the earlier observation is kept"
-            )
+            st["status_notes"].append(f"official website revisited on {recheck['probed_at'][:10]}: {recheck['outcome']}")
         terms_row = terms.get(e["mall_id"])
         terms_of_use = None
         if terms_row:

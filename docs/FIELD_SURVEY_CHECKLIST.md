@@ -44,6 +44,9 @@ not block escalator landings or doors while measuring.
 - [ ] The floor's name **exactly as signed** in lifts and on directories
       (e.g. "Zemin Kat", "Alt Zemin", "Cadde Katı", "-2 Otopark", "Mezanin").
       If lift buttons and signs disagree, record both.
+- [ ] If the signs also carry the floor's name in another language ("2nd
+      Floor"), record it exactly as written. The app shows a second-language
+      floor name only when the mall itself uses one; it is never translated.
 - [ ] Walk every corridor on the draft. Mark corridors that do not exist,
       dead ends, and corridors missing from the draft.
 - [ ] Voids and atriums: is each opening in the floor where the draft has it?

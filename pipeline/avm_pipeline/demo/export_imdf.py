@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 import shapely
 from pyproj import Transformer
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
+from shapely.geometry import MultiPolygon, Point, mapping
 from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 
@@ -39,7 +39,6 @@ from .layout import (
     MALL_HOURS,
     PARKING_OUTLINE,
     RETAIL_OUTLINE,
-    Connector,
     Venue,
     build,
 )
