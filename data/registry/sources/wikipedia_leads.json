@@ -1,8 +1,8 @@
 {
  "source": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
- "revision_id": 38148688,
- "retrieved_at": "2026-11-17T14:21:30Z",
- "sha256": "9a3f4024948999e1f4a9315bbcacd2ea4c8803096673b78c234b8002f8df7775",
+ "revision_id": 38510027,
+ "retrieved_at": "2026-11-30T19:17:13Z",
+ "sha256": "b682516fc4af02b77c2817199aac2ed7da3d4825321f6f3f7a0b4d8b036aac83",
  "license": "CC BY-SA 4.0 — Vikipedi katkıda bulunanları",
  "role": "lead only — never sufficient evidence on its own",
  "entries": [
@@ -397,6 +397,14 @@
    "note": null,
    "article": null,
    "raw": "Torium"
+  },
+  {
+   "name": "City Center Outlet",
+   "district": "Esenyurt",
+   "status_hint": null,
+   "note": null,
+   "article": null,
+   "raw": "City Center Outlet"
   },
   {
    "name": "Axis İstanbul AVM",

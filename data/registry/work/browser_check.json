@@ -1,116 +1,1301 @@
 {
- "checked_on": "2026-11-17",
- "method": "Headless Chromium with the pipeline's own User-Agent, one page per mall, robots.txt checked beforehand for each page and for the embedded map host. Screenshots were working files and were not kept. Where a screenshot was looked at, 'screenshot_note' says what it showed and 'screenshot_note_by' who looked.",
+ "method": "Headless Chromium with the pipeline's own User-Agent, one page per target, robots.txt checked beforehand for each page and for the embedded map host. Screenshots were working files and were not kept. Where a screenshot was looked at, 'screenshot_note' says what it showed and 'screenshot_note_by' who looked.",
  "results": [
   {
-   "mall_id": "istinyepark-sariyer",
-   "url": "https://webnav.poilabs.com/?placeId=4b836546-3c07-4f91-aeed-de32c86b4edd",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 2,
-   "svg_text_labels": 0,
-   "canvases": 1,
-   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown).",
-   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
-  },
-  {
-   "mall_id": "kanyon-sisli",
-   "url": "https://map-gateway.mallframe.com/tr/malls/ZXvc792hs/v2/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 567,
-   "svg_text_labels": 154,
-   "canvases": 0,
-   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2.",
-   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
-  },
-  {
-   "mall_id": "forum-istanbul-bayrampasa",
-   "url": "https://map-gateway.mallframe.com/tr/malls/ACCOpwjO-/v2/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 811,
-   "svg_text_labels": 242,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
-  },
-  {
-   "mall_id": "mall-of-istanbul-basaksehir",
-   "url": "https://map-gateway.mallframe.com/tr/qBgVp4v9u/Sky2ncVsX/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 1656,
-   "svg_text_labels": 84,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
-  },
-  {
-   "mall_id": "metropol-istanbul-atasehir",
-   "url": "https://map-gateway.mallframe.com/tr/s4SAJYqxl/ny-K4XUKeG/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 695,
-   "svg_text_labels": 200,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
-  },
-  {
-   "mall_id": "watergarden-atasehir",
-   "url": "https://map-gateway.mallframe.com/tr/LJQo2zc7L/H17Ofg87V/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 405,
-   "svg_text_labels": 21,
-   "canvases": 0,
-   "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas.",
-   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
-  },
-  {
-   "mall_id": "carousel-bakirkoy",
-   "url": "https://carousel.com.tr/kat-plani/",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 24,
-   "svg_text_labels": 0,
-   "canvases": 0,
-   "screenshot_note": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan.",
-   "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)"
+   "mall_id": "212-outlet-bagcilar",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "212-outlet-bagcilar--floorplan",
+     "kind": "floorplan",
+     "url": "https://212outlet.com/katlar/",
+     "checked_at": "2026-11-30T19:54:46.920Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 11,
+     "text_chars": 2311,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: interactive floor plan: a floor list (Kat 2, Kat 1, Zemin Kat, Kat −1, Kat −2, Kat −3), unit outlines without names, WC, lift, escalator and baby-care symbols, zoom buttons and a store selector. The drawing is an image, not SVG.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
   },
   {
    "mall_id": "atlaspark-sultanbeyli",
-   "url": "https://atlasparkavm.com/katplani/",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 20,
-   "svg_text_labels": 0,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "atlaspark-sultanbeyli--map",
+     "kind": "map",
+     "url": "https://atlasparkavm.com/katplani/",
+     "checked_at": "2026-11-30T19:55:03.052Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 20,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 4,
+     "rendered_links": 21,
+     "text_chars": 1831,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: interactive plan with a floor menu (showing 'B2', a car-park level with a lift and stair core), a store list beside it and zoom buttons; a schematic drawing with clickable areas.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "atlaspark-sultanbeyli",
+     "url": "https://atlasparkavm.com/katplani/",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 20,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
   },
   {
-   "mall_id": "tersane-istanbul-beyoglu",
-   "url": "https://www.tersaneistanbul.com.tr/map",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 58,
-   "svg_text_labels": 0,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
+   "mall_id": "atrium-bakirkoy",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "atrium-bakirkoy--home",
+     "kind": "home",
+     "url": "http://www.atrium.com.tr/",
+     "checked_at": "2026-11-30T20:06:04.452Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 4,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 24,
+     "text_chars": 2550,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: home page of 'Atrium Ataköy Çarşı' with a notice from the pandemic period; the menu (Kurumsal, Hizmetler, Hizmet ve Çözümler, Haberler, Galeri, İletişim) has no floor-plan or store-list entry.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "avlu-34-arnavutkoy",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "avlu-34-arnavutkoy--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.avlu34.com/ziyaret-plani",
+     "checked_at": "2026-11-30T19:55:34.862Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 63,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 11,
+     "text_chars": 927,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Ziyaret Planı' is a visit-planning page (opening hours, services, transport), not a floor plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "cadde-1453-sariyer",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "cadde-1453-sariyer--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.maslak1453residence.com/11-kat-planlari/",
+     "checked_at": "2026-11-30T19:55:53.295Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 47,
+     "text_chars": 423,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: apartment layouts ('A Blok 1+1 kat planları') on a residence sales site carrying an estate agent's watermark; not a plan of the shopping street, and probably not the mall's own website.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": "doubtful"
+    }
+   ]
+  },
+  {
+   "mall_id": "carousel-bakirkoy",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "carousel-bakirkoy--map",
+     "kind": "map",
+     "url": "https://carousel.com.tr/kat-plani/",
+     "checked_at": "2026-11-30T19:56:23.955Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 24,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 1,
+     "rendered_links": 20,
+     "text_chars": 2909,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "carousel-bakirkoy",
+     "url": "https://carousel.com.tr/kat-plani/",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 24,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "screenshot_note": "Screenshot looked at on 2026-11-17: a schematic drawing with numbered units and a store list beside it — not a scaled plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "deposite-outlet-basaksehir",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "deposite-outlet-basaksehir--home",
+     "kind": "home",
+     "url": "https://www.deposite.com.tr/",
+     "checked_at": "2026-11-30T19:56:36.842Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 3,
+     "text_chars": 1,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: an entry page with three choices: Deposite Ofis, Deposite Outlet Mall, Deposite Depo.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "deposite-outlet-basaksehir--home2",
+     "kind": "home",
+     "url": "https://www.deposite.com.tr/avm",
+     "checked_at": "2026-11-30T20:07:12.325Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 10,
+     "text_chars": 287,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: home page of the outlet mall; menu: Anasayfa, Kurumsal, Mağazalar, Lezzet Bahçesi, Fırsatlar, Bize Ulaşın. No floor-plan entry.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "deposite-outlet-basaksehir--directory",
+     "kind": "directory",
+     "url": "https://www.deposite.com.tr/avm/magazalar-iletisim/",
+     "checked_at": "2026-11-30T20:11:15.624Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 8,
+     "text_chars": 125,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Mağazalar': a grid of store logos (a store directory); no floors or unit numbers shown.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": true,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "eskidji-bit-pazari-haramidere-esenyurt",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "eskidji-bit-pazari-haramidere-esenyurt--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.eskidjibazaar.com/haramidere-esenyurt/kat-planlari.html",
+     "checked_at": "2026-11-30T19:56:51.389Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 20,
+     "text_chars": 1982,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Kat planları' is a floor-by-floor list of stands (Bodrum Kat, Zemin Kat, 1.–3. Kat) with stand numbers such as 'A407', not a drawn plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": true,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "forum-istanbul-bayrampasa",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "forum-istanbul-bayrampasa--map",
+     "kind": "map",
+     "url": "https://map-gateway.mallframe.com/tr/malls/ACCOpwjO-/v2/map",
+     "checked_at": "2026-11-30T19:57:07.357Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 814,
+     "svg_text_labels": 243,
+     "canvases": 0,
+     "indoor_map_host": "Mallframe (interactive mall map platform)",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 2399,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with store names and lift, escalator and WC symbols (Mallframe); floor tabs 'Kat 2', 'Kat 1', 'Zemin Kat', 'B1'.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "forum-istanbul-bayrampasa",
+     "url": "https://map-gateway.mallframe.com/tr/malls/ACCOpwjO-/v2/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 811,
+     "svg_text_labels": 242,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "idealistpark-umraniye",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "idealistpark-umraniye--floorplan2",
+     "kind": "floorplan",
+     "url": "http://idealistpark.com/yerlesimplani.php",
+     "checked_at": "2026-11-30T20:12:01.615Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 8,
+     "text_chars": 444,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Yerleşim Planı' with tabs for three floors ('1. Kat Planı', 'Giriş Kat Planı', 'Zemin Kat Planı'); where the plan should be only its alternative text appeared ('1. Kat plan görseli') — the image did not load.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": true,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "imc-carsisi-fatih",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "imc-carsisi-fatih--home",
+     "kind": "home",
+     "url": "https://imc.org.tr/",
+     "checked_at": "2026-11-30T19:57:26.370Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 30,
+     "text_chars": 201,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: home page: photographs and a menu (İMÇ ve Sanat, Kurumsal, Hizmetler, Galeri, Haberler, Firmalar, İletişim); no floor-plan entry.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "imc-carsisi-fatih--directory",
+     "kind": "directory",
+     "url": "https://imc.org.tr/firmalar",
+     "checked_at": "2026-11-30T20:07:25.924Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 10,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 404,
+     "text_chars": 52260,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'İMÇ'de ki Firmalar': a table of firms with sector, telephone, e-mail and web address, each with its own page — several hundred entries. No floor or unit column.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": true,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "istinyepark-sariyer",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "istinyepark-sariyer--map",
+     "kind": "map",
+     "url": "https://webnav.poilabs.com/?placeId=4b836546-3c07-4f91-aeed-de32c86b4edd",
+     "checked_at": "2026-11-30T19:57:40.999Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 2,
+     "svg_text_labels": 0,
+     "canvases": 1,
+     "indoor_map_host": "Poilabs web navigation",
+     "store_links": 0,
+     "rendered_links": 0,
+     "text_chars": 42,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with store names and facility symbols, drawn on a canvas (Poilabs); a search box and a floor selector showing 'Giriş Katı'.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "istinyepark-sariyer",
+     "url": "https://webnav.poilabs.com/?placeId=4b836546-3c07-4f91-aeed-de32c86b4edd",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 2,
+     "svg_text_labels": 0,
+     "canvases": 1,
+     "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names and facility symbols, drawn on a canvas; floor selector present ('Giriş Katı' shown).",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "kale-outlet-center-gungoren",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "kale-outlet-center-gungoren--floorplan2",
+     "kind": "floorplan",
+     "url": "https://kalecenter.com.tr/tr/floor-plan",
+     "checked_at": "2026-11-30T20:08:15.468Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 188,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 111,
+     "text_chars": 1440,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: below the page heading, an interactive SVG plan of one floor: unit outlines, corridors and facility symbols, with a brand search box and a brand menu; no store names drawn on the plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "vector",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "kanyon-sisli",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "kanyon-sisli--map",
+     "kind": "map",
+     "url": "https://map-gateway.mallframe.com/tr/malls/ZXvc792hs/v2/map?show=plus-kitchen",
+     "checked_at": "2026-11-30T19:58:10.201Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 567,
+     "svg_text_labels": 154,
+     "canvases": 0,
+     "indoor_map_host": "Mallframe (interactive mall map platform)",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 1841,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with store names, WC, lift and escalator symbols and curved outlines (Mallframe); floor selector 2, 1, 0, −1; a search box, category buttons and a 'Yol Tarifi Al' (directions) button.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "kanyon-sisli",
+     "url": "https://map-gateway.mallframe.com/tr/malls/ZXvc792hs/v2/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 567,
+     "svg_text_labels": 154,
+     "canvases": 0,
+     "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with store names, lift / escalator / WC symbols and a floor selector showing -1, 0, 1, 2.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "mall-of-istanbul-basaksehir",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "mall-of-istanbul-basaksehir--map",
+     "kind": "map",
+     "url": "https://map-gateway.mallframe.com/tr/qBgVp4v9u/Sky2ncVsX/map",
+     "checked_at": "2026-11-30T19:58:24.178Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 1656,
+     "svg_text_labels": 83,
+     "canvases": 0,
+     "indoor_map_host": "Mallframe (interactive mall map platform)",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 716,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "mall-of-istanbul-basaksehir",
+     "url": "https://map-gateway.mallframe.com/tr/qBgVp4v9u/Sky2ncVsX/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 1656,
+     "svg_text_labels": 84,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "marmara-park-esenyurt",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "marmara-park-esenyurt--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.marmarapark.com/avm/kat-planlari/",
+     "checked_at": "2026-11-30T19:58:34.364Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 544,
+     "svg_text_labels": 0,
+     "canvases": 2,
+     "indoor_map_host": null,
+     "store_links": 1,
+     "rendered_links": 25,
+     "text_chars": 2138,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'İnteraktif plan': unit outlines carrying brand marks, parking areas, a floor selector (3, 2, 1 in view) and a search box, drawn as SVG and canvas. A cookie banner covered the lower half.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "metropol-istanbul-atasehir",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "metropol-istanbul-atasehir--map",
+     "kind": "map",
+     "url": "https://map-gateway.mallframe.com/tr/s4SAJYqxl/ny-K4XUKeG/map",
+     "checked_at": "2026-11-30T19:58:57.952Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 700,
+     "svg_text_labels": 201,
+     "canvases": 0,
+     "indoor_map_host": "Mallframe (interactive mall map platform)",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 2155,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "metropol-istanbul-atasehir",
+     "url": "https://map-gateway.mallframe.com/tr/s4SAJYqxl/ny-K4XUKeG/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 695,
+     "svg_text_labels": 200,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "mevlana-bazaar-fatih",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "mevlana-bazaar-fatih--home",
+     "kind": "home",
+     "url": "http://www.mevlanabazaar.com/",
+     "checked_at": "2026-11-30T20:06:27.314Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 3,
+     "text_chars": 170,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: a language chooser (Türkçe, English, Arabic).",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "mevlana-bazaar-fatih--home2",
+     "kind": "home",
+     "url": "http://www.mevlanabazaar.com/tr/",
+     "checked_at": "2026-11-30T20:11:29.605Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 3,
+     "text_chars": 54348,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: the site of a single shop (sweets, coffee, tea, rugs) with product pages; menu: Anasayfa, Hakkımızda, Yazılar, Ürünler, Bize Ulaşın. Not a multi-tenant mall; no plan and no store list.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": "single_shop"
+    }
+   ]
+  },
+  {
+   "mall_id": "migros-beylikduzu",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "migros-beylikduzu--home",
+     "kind": "home",
+     "url": "https://www.binbon.com/",
+     "checked_at": "2026-11-30T19:59:16.071Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 0,
+     "text_chars": 222,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Access Denied' from a domain-sales page: the address redirects to a for-sale listing of the domain — not a mall website.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": "parked"
+    }
+   ]
+  },
+  {
+   "mall_id": "nevcarsi-uskudar",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "nevcarsi-uskudar--floorplan2",
+     "kind": "floorplan",
+     "url": "https://nevcarsiuskudar.com/kat-planlari",
+     "checked_at": "2026-11-30T20:08:29.857Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 324,
+     "svg_text_labels": 62,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 76,
+     "text_chars": 1084,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: below a decorative banner (the illustration that was once taken for a plan), an interactive SVG plan: unit outlines with store names, WC and escalator symbols, a store search box and a store menu.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "vector",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "oasis-cadde-bagcilar",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "oasis-cadde-bagcilar--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.oasiscadde.com/yerlesim-plani/",
+     "checked_at": "2026-11-30T19:59:37.660Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 15,
+     "text_chars": 1023,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Yerleşim Planı': a coloured site plan with numbered units and facility symbols, shown as an image beside a numbered store legend by category (an open-air layout on one level).",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "raster",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "ozdilekpark-istanbul-sisli",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "ozdilekpark-istanbul-sisli--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.ozdilekparkistanbul.com/kat-planlari",
+     "checked_at": "2026-11-30T19:59:52.617Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 13,
+     "text_chars": 1675,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: floor-plan images, one per floor ('2. Kat', '1. Kat' …): unit outlines coloured by category with a numbered legend of tenants and escalator and lift symbols. Images, not vector; a schematic.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "raster",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "pendorya-pendik",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "pendorya-pendik--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.pendorya.com/kat-planlari",
+     "checked_at": "2026-11-30T20:00:08.973Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 201,
+     "svg_text_labels": 1,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 11,
+     "text_chars": 383,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: interactive SVG plan of one floor: unit outlines, corridors and facility symbols inside a curved building outline, with a store search box, zoom buttons and a list menu; no store names drawn on the plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "vector",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "perpa-sisli",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "perpa-sisli--map",
+     "kind": "map",
+     "url": "https://www.perpa.com/map",
+     "checked_at": "2026-11-30T20:00:22.940Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 2,
+     "text_chars": 20,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: interactive plan of one floor ('13. Kat Planı', A Blok / B Blok): an oblique 3-D drawing of numbered shop blocks, with search by shop number, block and company name and facility buttons. Oblique, so it cannot be georeferenced as it is.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "starcity-outlet-center-bahcelievler",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "starcity-outlet-center-bahcelievler--floorplan2",
+     "kind": "floorplan",
+     "url": "https://www.starcity.com.tr/kategori/kat-planlari",
+     "checked_at": "2026-11-30T20:08:43.440Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 1,
+     "rendered_links": 30,
+     "text_chars": 724,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: after a promotional pop-up was closed, the 'Kat Planları' page is empty: a heading, a breadcrumb and the site's side menu, no plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
   },
   {
    "mall_id": "terminal-kadikoy-kadikoy",
-   "url": "https://inmapper.com/terminalkadikoy/web/?src=web",
-   "http_status": 200,
-   "error": null,
-   "svg_shapes": 2596,
-   "svg_text_labels": 77,
-   "canvases": 0,
-   "screenshot_note": null,
-   "screenshot_note_by": null
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "terminal-kadikoy-kadikoy--map",
+     "kind": "map",
+     "url": "https://inmapper.com/terminalkadikoy/web/?src=web",
+     "checked_at": "2026-11-30T20:01:36.051Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 2596,
+     "svg_text_labels": 77,
+     "canvases": 0,
+     "indoor_map_host": "inMapper",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 828,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with store names and facility symbols over a street map (inMapper); category buttons (Alışveriş, Yemek, Otopark, Ulaşım, Tuvalet) and zoom buttons.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "terminal-kadikoy-kadikoy",
+     "url": "https://inmapper.com/terminalkadikoy/web/?src=web",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 2596,
+     "svg_text_labels": 77,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "tersane-istanbul-beyoglu",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "tersane-istanbul-beyoglu--map",
+     "kind": "map",
+     "url": "https://www.tersaneistanbul.com.tr/map",
+     "checked_at": "2026-11-30T20:01:50.963Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 58,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 29,
+     "text_chars": 1363,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Interactive Map' page with a Mappedin map and a search panel (stores with their floors, amenities); it opened zoomed out over the district, so the indoor plan itself was not in view; a cookie banner covered the lower part.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "tersane-istanbul-beyoglu",
+     "url": "https://www.tersaneistanbul.com.tr/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 58,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "torium-esenyurt",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "torium-esenyurt--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.torium.com.tr/torium/kat-plani",
+     "checked_at": "2026-11-30T20:02:16.464Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 18,
+     "text_chars": 697,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Kat planı' is a list of shops per floor behind floor tabs (P2 Kat, P1 Kat, Zemin Kat, 1. Kat … 7. Kat); no drawn plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": true,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "vadistanbul-sariyer",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "vadistanbul-sariyer--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.vadistanbul.com/kat-planlari",
+     "checked_at": "2026-11-30T20:02:32.888Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 1187,
+     "svg_text_labels": 40,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 22,
+     "text_chars": 1146,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: interactive SVG plan: unit outlines with store names, outdoor areas, floor buttons −2, −1, 'Park Etabı', Z, 1, 2, 3 and zoom buttons.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "vector",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "veneris-esenyurt",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "veneris-esenyurt--home",
+     "kind": "home",
+     "url": "https://www.veneris.com.tr/",
+     "checked_at": "2026-11-30T20:02:47.147Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 370,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: an entry page: three sentences about the mall and a single 'Giriş' link.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "veneris-esenyurt--home2",
+     "kind": "home",
+     "url": "https://www.veneris.com.tr/main.php",
+     "checked_at": "2026-11-30T20:07:48.893Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 9,
+     "text_chars": 24,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: an old-style site with a menu (yönetim, basında veneris, görseller, kat planları, iletişim) and a login for unit owners; the 'kat planları' page was not opened.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": true,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "venezia-mega-outlet-gaziosmanpasa",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "venezia-mega-outlet-gaziosmanpasa--home",
+     "kind": "home",
+     "url": "http://veneziamegaoutlet.com/",
+     "checked_at": "2026-11-30T20:06:56.200Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 54,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 10,
+     "text_chars": 3874,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: home page with a menu that includes 'Markalar' and 'Kat Planları'.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "venezia-mega-outlet-gaziosmanpasa--floorplan",
+     "kind": "floorplan",
+     "url": "http://veneziamegaoutlet.com/floor-plans",
+     "checked_at": "2026-11-30T20:10:44.358Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 14,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 10,
+     "text_chars": 582,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: the 'Kat Planları' page showed an empty panel; no plan appeared within the wait.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": true,
+     "site_state": null
+    },
+    {
+     "id": "venezia-mega-outlet-gaziosmanpasa--directory",
+     "kind": "directory",
+     "url": "http://veneziamegaoutlet.com/brands",
+     "checked_at": "2026-11-30T20:10:56.050Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 140,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 10,
+     "text_chars": 4998,
+     "screenshot_note": null,
+     "screenshot_note_by": null,
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "vialand-eyupsultan",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "vialand-eyupsultan--floorplan",
+     "kind": "floorplan",
+     "url": "https://www.vialand.com:443/kat-plani",
+     "checked_at": "2026-11-30T20:03:10.659Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 41,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 15,
+     "text_chars": 521,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'AVM Kat Planı': the page offers the plan as a document to open ('Kat planını görüntülemek için tıklayın'); the document itself was not opened.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": null,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": true,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "watergarden-atasehir",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "watergarden-atasehir--map",
+     "kind": "map",
+     "url": "https://map-gateway.mallframe.com/tr/LJQo2zc7L/H17Ofg87V/map",
+     "checked_at": "2026-11-30T20:03:23.512Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 405,
+     "svg_text_labels": 21,
+     "canvases": 0,
+     "indoor_map_host": "Mallframe (interactive mall map platform)",
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 341,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: unit-level plan with facility symbols around a pool labelled 'Şov Havuzu', outdoor areas included (Mallframe); floor selector 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; a search box.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": true,
+     "plan_form": "interactive",
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ],
+   "earlier": [
+    {
+     "mall_id": "watergarden-atasehir",
+     "url": "https://map-gateway.mallframe.com/tr/LJQo2zc7L/H17Ofg87V/map",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 405,
+     "svg_text_labels": 21,
+     "canvases": 0,
+     "screenshot_note": "Screenshot looked at on 2026-11-17: unit-level plan with facility symbols; floor selector shows 2, 1, 0, 'Cadde Katı', B1, 'P3 Otopark'; includes outdoor areas.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "checked_on": "2026-11-17"
+    }
+   ]
+  },
+  {
+   "mall_id": "wedding-world-evlilik-altin-bahcelievler",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "wedding-world-evlilik-altin-bahcelievler--map",
+     "kind": "map",
+     "url": "https://www.kuyumcukentavm.com.tr/",
+     "checked_at": "2026-11-30T20:03:34.745Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 4,
+     "rendered_links": 14,
+     "text_chars": 1480,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: the home page: a gold-price ticker, banners and a menu (Hakkımızda, Mağazalar, Etkinlikler, Kampanyalar, Nasıl Ulaşırım, E-Dergi). No map or floor plan on it and no floor-plan entry in the menu.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": null
+    },
+    {
+     "id": "wedding-world-evlilik-altin-bahcelievler--directory",
+     "kind": "directory",
+     "url": "https://www.kuyumcukentavm.com.tr/Magazalar",
+     "checked_at": "2026-11-30T20:08:01.883Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 0,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 6,
+     "rendered_links": 16,
+     "text_chars": 654,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: 'Mağazalar': store categories as picture tiles (Altın, Gümüş, Mücevherat; Butik; Davetiye ve Organizasyon; Düğün & Konferans Salonları; Cafe & Restaurant; Diğer İşletmeler). A store directory by category; no plan.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": true,
+     "inconclusive": false,
+     "site_state": null
+    }
+   ]
+  },
+  {
+   "mall_id": "world-atlantis-pendik",
+   "checked_on": "2026-11-30",
+   "pages": [
+    {
+     "id": "world-atlantis-pendik--home",
+     "kind": "home",
+     "url": "https://www.worldatlantisavm.com/",
+     "checked_at": "2026-11-30T20:03:50.578Z",
+     "http_status": 200,
+     "error": null,
+     "svg_shapes": 3,
+     "svg_text_labels": 0,
+     "canvases": 0,
+     "indoor_map_host": null,
+     "store_links": 0,
+     "rendered_links": 1,
+     "text_chars": 597,
+     "screenshot_note": "Screenshot looked at on 2026-11-30: a domain-parking page ('… ücretsiz olarak park edildi', with an offer to buy the domain) — not a mall website.",
+     "screenshot_note_by": "the AI agent that compiled this registry (not a human reviewer)",
+     "is_floor_plan": false,
+     "plan_form": null,
+     "is_directory": null,
+     "inconclusive": false,
+     "site_state": "parked"
+    }
+   ]
   }
  ]
 }

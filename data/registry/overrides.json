@@ -1,5 +1,5 @@
 {
-  "_comment": "Human review decisions for record pairs the matcher would not decide on its own. Every entry states the evidence it rests on; nothing here comes from memory of the real places. Refs are source record ids (OSM type/id, Wikidata QID, 'ayd:<id>', 'wikipedia:<n>').",
+  "_comment": "Human review decisions for record pairs the matcher would not decide on its own. Every entry states the evidence it rests on; nothing here comes from memory of the real places. Refs are source record ids (OSM type/id, Wikidata QID, 'ayd:<id>', 'wikipedia:<district>/<name>').",
   "reviewed_at": "2026-11-17",
   "reviewed_by": "pipeline author (Phase 0 desk review of source records only)",
   "merge": [
@@ -19,7 +19,7 @@
     },
     {
       "refs": [
-        "wikipedia:79",
+        "wikipedia:pendik/viaport-asya",
         "ayd:3489"
       ],
       "reason": "Wikipedia lead 'Viaport Asya' (Pendik) and AYD 'VIA PORT OUTLET SHOPPING' (Pendik): AYD lists viaport.com.tr as its website, and a web search on 2026-11-17 shows that site's own store page titled 'Viaport Asya Mağazalar' with a Pendik address."
@@ -43,7 +43,7 @@
     {
       "refs": [
         "node/5542890310",
-        "wikipedia:91"
+        "wikipedia:sariyer/istinye-park"
       ],
       "reason": "As above: different district."
     },
@@ -64,7 +64,7 @@
     {
       "refs": [
         "ayd:3477",
-        "wikipedia:94"
+        "wikipedia:silivri/silivri-avm"
       ],
       "reason": "Wikipedia lead 'Silivri AVM' could be AYD 'SILIVRI MAXI CITY' or 'KIPA AVM SILIVRI'; the sources do not say which."
     },

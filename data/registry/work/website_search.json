@@ -1,26 +1,62 @@
 {
- "searched_on": "2026-11-17",
+ "rounds": [
+  {
+   "searched_on": "2026-11-17",
+   "rows_current": 77
+  },
+  {
+   "searched_on": "2026-11-30",
+   "rows_current": 35
+  }
+ ],
  "method": "Web search engine results, read by search agents; mall websites were not fetched during the search.",
  "caveats": [
-  "The search budget ran out before every mall had a second query; rows with fully_searched=false or confidence 'low' on a null URL should be searched again.",
+  "A URL is only a candidate until the site survey reaches it and finds the mall's name on it.",
   "Status notes are leads from news results and are unverified.",
-  "2 note(s) resting on a proprietary map listing or an anonymous forum were discarded."
+  "A null URL means the search results showed no official site; several of these places are small neighbourhood arcades that may simply have none.",
+  "Rows with fully_searched=false were never searched and should be searched again.",
+  "Notes resting on a proprietary map listing or an anonymous forum are discarded, not stored."
  ],
  "possibly_same": [
   {
    "a": "citys-istanbul-atasehir",
    "b": "kozyatagi-carrefour-atasehir",
    "why": "News results describe City's İstanbul as the rebranded Kozyatağı Carrefour mall; not confirmed against either official site."
+  },
+  {
+   "a": "city-center-esenyurt",
+   "b": "city-center-outlet-esenyurt",
+   "why": "Both are in Esenyurt, and the official site AYD lists for 'City Center' is citycenteroutlet.com. The Wikipedia list carries the two names on separate lines (since revision 38510027); nothing confirms that they are two malls."
   }
  ],
  "results": [
+  {
+   "mall_id_at_search": "acrloft-beykoz",
+   "source_refs": [
+    "node/3474488527",
+    "wikipedia:beykoz/acrloft"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries. The name appears only in emlakjet.com property ads ('Acrloft AVM, TED Koleji ve eğitim kurumları' near Acarkent, Beykoz; also spelled 'Acroloft AVM') and a neighbourhood-directory result listing 'ACR LOFT AVM' in Acarlar Mah. No own domain or operator page.",
+   "query": "\"Acrloft\" AVM Beykoz Kavacık alışveriş merkezi ; \"Acroloft\" OR \"Acrloft\" OR \"Acr Loft\" Acarkent Beykoz AVM çarşı mağazalar ; \"Acrloft\" Acarlar Mahallesi Beykoz şube adres AVM",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
   {
    "mall_id_at_search": "akasya-uskudar",
    "source_refs": [
     "relation/10098365",
     "Q109120045",
     "ayd:3379",
-    "wikipedia:107"
+    "wikipedia:uskudar/akasya-acibadem"
    ],
    "url": "https://www.ak-asya.com.tr/",
    "kind": "own_site",
@@ -30,7 +66,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "akbati-esenyurt",
@@ -38,7 +75,7 @@
     "way/178210090",
     "Q28940616",
     "ayd:3380",
-    "wikipedia:45"
+    "wikipedia:esenyurt/akbati"
    ],
    "url": "https://akbati.com/en/",
    "kind": "own_site",
@@ -48,7 +85,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "akvaryum-bayrampasa",
@@ -56,7 +94,7 @@
     "way/1234702426",
     "Q28940530",
     "ayd:3382",
-    "wikipedia:32"
+    "wikipedia:bayrampasa/akvaryum"
    ],
    "url": "https://akvaryumcarsi.com/",
    "kind": "own_site",
@@ -69,7 +107,43 @@
    "lead": {
     "kind": "specialty",
     "summary": "Its own site says it has operated as a furniture market since 2017."
-   }
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "andromeda-atasehir",
+   "source_refs": [
+    "way/740830680"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No result names an 'Andromeda AVM' in 3 queries. Nearest hit: borsaningundemi.com 'agaoglunun magazalarina yikim karari' (old item) - text says about 20 shops operate on the ground floor of Ağaoğlu's 'Andromeda Projesi' in Ataşehir. Other hits: Brandium, Palladium, Watergarden.",
+   "query": "\"Andromeda\" Ataşehir AVM alışveriş merkezi mağazalar ; \"Andromeda AVM\" İstanbul ; Andromeda Gold Ataşehir çarşı AVM mağazalar \"Andromeda\"",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "arissa",
+   "source_refs": [
+    "Q28940576"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No result mentions Arissa AVM, and a search restricted to argrup.com (the Wikidata URL) returned no results at all.",
+   "query": "\"Arissa AVM\" İstanbul Ar Grup alışveriş merkezi | Arissa AVM alışveriş merkezi [allowed_domains=argrup.com]",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "asya-park-umraniye",
@@ -85,7 +159,46 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "atakent-city-kucukcekmece",
+   "source_refs": [
+    "way/497461893"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No result mentions 'Atakent City' in three queries. Hits were other Atakent places: ArenaPark (gazetevatan.com, slug 'atakent-in-tek-alisveris-merkezi-arenapark-acildi'), 'Tema World İstanbul 2026' (deal-tr.com) and housing-project pages (emlakkulisi.com, deal-tr.com).",
+   "query": "\"Atakent City\" Küçükçekmece AVM alışveriş merkezi ; \"Atakent City\" AVM İstanbul resmi web sitesi mağazalar ; \"Atakent City\" Halkalı Küçükçekmece",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "atakoy-marina-park-bakirkoy",
+   "source_refs": [
+    "way/162139989"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No mall-run site in 3 queries. Results: Milliyet '90’ların gözde mekânı Regata, AVM oldu' and '“GELECEKTE AVM’LER KATEGORiZE OLACAK”', tabanlioglu.com 'atakoy marina park regatta galleria shopping center', hotel portals for the residence. No closure or demolition news found.",
+   "query": "\"Ataköy Marina Park\" alışveriş merkezi Bakırköy mağazalar ; \"Ataköy Marina Park\" AVM resmi web sitesi rezidans çarşı ; \"Ataköy Marina Park\" AVM kapandı OR yıkıldı OR kapatıldı OR tahliye",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": "Not a closure: no closure, demolition or renaming news for the mall itself was found. Origin/conversion lead only: results say Ataköy Marina Park and Marina Park Residence opened in place of the former Regata venue (developer Dati Yatırım Holding) - Milliyet item '90’ların gözde mekânı Regata, AVM oldu'; item date not shown in results.",
+   "status_note_url": "https://www.milliyet.com.tr/ekonomi/90-larin-gozde-mek-ni-regata-avm-oldu-1512642",
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "atirus-buyukcekmece",
@@ -94,7 +207,7 @@
     "Q4815850",
     "Q28940501",
     "ayd:3390",
-    "wikipedia:42"
+    "wikipedia:buyukcekmece/atirus"
    ],
    "url": "https://www.atirus.com.tr/",
    "kind": "own_site",
@@ -104,7 +217,31 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "atlas-pasaji-beyoglu",
+   "source_refs": [
+    "node/2547264126",
+    "Q97832914"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No site for the passage in 3 queries. Hits: timeout.com 'atlas pasaji', cornucopia.net 'atlas-cinema' listing (shows an e-mail at beyogluatlas.com; no such website in results), Daily Sabah arcade feature. Time Out gives istanbulsinemamuzesi.com for the Sinema Müzesi, not the passage.",
+   "query": "\"Atlas Pasajı\" Beyoğlu İstiklal Caddesi resmi web sitesi ; \"Atlas Pasajı\" İstiklal pasaj esnaf kapandı OR boşaltıldı OR restorasyon OR \"yeniden açıldı\" ; \"Atlas Pasajı\" esnaf tahliye Kültür ve Turizm Bakanlığı pasaj dükkanlar",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "CONVERSION lead for the building, not confirmed for the arcade's shops: after about two years of restoration, İstanbul Sinema Müzesi and Atlas Sineması opened on 26 Şubat (medyascope.tv item dated 2021-03-17; also bianet.org 'Atlas Sineması ve İstanbul Sinema Müzesi açıldı' and 'Kışlık Konak, Müze Olacak'). No result reports the passage's shops closing.",
+   "status_note_url": "https://medyascope.tv/2021/03/17/istanbul-sinema-muzesi-ve-atlas-sinemasi-ziyarete-acildi-genel-mudur-ceyhun-tuzcu-taksim-kulturunun-en-onemli-noktalarindan-biri-ozune-uygun-sekilde-yenilendi/",
+   "lead": {
+    "kind": "converted",
+    "summary": "A news item of 17 March 2021 reports that the building reopened after restoration as İstanbul Sinema Müzesi and Atlas Sineması; it does not say whether the arcade's shops still trade."
+   },
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "aymerkez-buyukcekmece",
@@ -112,7 +249,7 @@
     "way/454254433",
     "Q28940676",
     "ayd:3396",
-    "wikipedia:43"
+    "wikipedia:buyukcekmece/aymerkez"
    ],
    "url": null,
    "kind": null,
@@ -122,14 +259,121 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "bahcesehir-kc-d-carsisi-basaksehir",
+   "source_refs": [
+    "way/551947352"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No result mentions a 'KC D Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
+   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "bahcesehir-kc-e-carsisi-basaksehir",
+   "source_refs": [
+    "way/551963692"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No result mentions a 'KC E Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
+   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "bahcesehir-kc-g-carsisi-basaksehir",
+   "source_refs": [
+    "way/552169157"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No result mentions a 'KC G Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
+   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "basak-center-basaksehir",
+   "source_refs": [
+    "way/893763367",
+    "way/893763368"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No own domain. Only mention: 'Başak Center Nerede Nasıl Gidilir, Başak Center Haritası, Yol Tarifi Öğren' (e-sehir.com map/directions listing, Mevlana Celalettin Rumi Cad.). Other hits: Mall of Istanbul, Olimpa AVM (emlakkulisi.com), emlakjet.com shop ads.",
+   "query": "\"Başak Center\" Başakşehir alışveriş merkezi AVM ; \"Başak Center\" Başakşehir Başak Mahallesi mağazalar resmi web sitesi ; \"Başak Center\" Başakşehir İstanbul kapandı OR yeniden açıldı OR isim değişti",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "bauhaus",
+   "source_refs": [
+    "Q28940643"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No result describes a mall named 'Bauhaus AVM'. bauhaus.com.tr ('Anasayfa', 'Mağaza') is the Bauhaus DIY chain's site listing 5 İstanbul stores; it is not clearly one specific mall's site.",
+   "query": "\"Bauhaus AVM\" İstanbul alışveriş merkezi | Bauhaus Türkiye resmi web sitesi bauhaus.com.tr İstanbul mağaza | Bauhaus İstanbul mağaza [allowed_domains=bauhaus.com.tr]",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Not a mall as far as search shows: Bauhaus is a DIY/home-improvement retail chain. Its national site https://www.bauhaus.com.tr/ (the Wikidata URL) is live in the search index and lists İstanbul stores in Bakırköy (Marmara Forum AVM), Bayrampaşa, Beylikdüzü/Esenyurt, Kağıthane and Ataşehir (Kozyatağı, opened 1996). Which branch the Wikidata item 'Bauhaus AVM' means could not be determined, so no URL is given.",
+   "status_note_url": "https://www.bauhaus.com.tr/bauhaus-magazalari",
+   "lead": {
+    "kind": "not_a_mall",
+    "summary": "Search shows only the Bauhaus DIY retail chain's national site, not a mall."
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "beyaz-city",
+   "source_refs": [
+    "Q28940623"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No official site in results (search restricted to beyazcity.com returned nothing). Results describe Beyaz City as a Beyaz İnşaat project in Beylikdüzü with 120 shops and 320 homes.",
+   "query": "\"Beyaz City\" AVM İstanbul alışveriş merkezi | \"Beyaz City\" alışveriş merkezi Beylikdüzü OR Esenyurt OR Avcılar | Beyaz City AVM alışveriş merkezi [allowed_domains=beyazcity.com]",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Location lead (input district is null): search results place Beyaz City AVM in Beylikdüzü (Beyaz İnşaat mixed-use project, foundations laid September 2007: five 16-storey blocks, 120 shops, 320 homes). Current operating status not established.",
+   "status_note_url": "https://emlakkulisi.com/beyaz-cityde-335-bin-tlye-41/44951",
+   "lead": {
+    "kind": "location",
+    "summary": "Property news places it in Beylikdüzü."
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "biz-cevahir-halic-eyupsultan",
    "source_refs": [
     "way/666884175",
     "ayd:3399",
-    "wikipedia:53"
+    "wikipedia:eyupsultan/biz-cevahir"
    ],
    "url": "https://www.bizcevahirhalicavm.com/",
    "kind": "own_site",
@@ -139,14 +383,34 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "brand-istanbul-park-beylikduzu",
+   "source_refs": [
+    "way/172312594"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No official site in results; Brand İstanbul Park appears only in real-estate news as an EMS Yapı project in Beylikdüzü (3 blocks, 424 homes, 54 commercial units).",
+   "query": "\"Brand İstanbul Park\" AVM Beylikdüzü alışveriş merkezi | \"Brand İstanbul Park\" Beylikdüzü EMS Yapı çarşı mağazalar",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Search results say EMS Yapı's 'Brand İstanbul' project (424 homes and 54 commercial units, delivery around Dec 2020 - May 2021) was built on the site of the former Marka City AVM in Beylikdüzü. 'Brand İstanbul Park' appears to be the retail part of that housing project rather than a stand-alone mall (inference from the results, not stated outright).",
+   "status_note_url": "https://emlakkulisi.com/keywords/beylikduzu-autopia-avm",
+   "lead": {
+    "kind": "not_a_mall",
+    "summary": "Property news describes 'Brand İstanbul' as a housing project with commercial units."
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "brandium-atasehir",
    "source_refs": [
     "way/866790438",
     "ayd:3400",
-    "wikipedia:1"
+    "wikipedia:atasehir/brandium"
    ],
    "url": "https://www.brandium.com.tr/",
    "kind": "own_site",
@@ -156,7 +420,25 @@
    "fully_searched": true,
    "status_note": "Indexed pages look old (the newest dated item is a 2017-2018 raffle campaign); whether the mall and its site are still active was not verified (search budget ran out before a status search)",
    "status_note_url": "http://www.brandium.com.tr/etkinlik/brandium-avm-mercedes-benz-kazandiriyor",
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "camsan-park-sancaktepe",
+   "source_refs": [
+    "way/571706435",
+    "wikipedia:sancaktepe/camsanpark-avm"
+   ],
+   "url": "https://camsanpark.com/",
+   "kind": "own_site",
+   "evidence": "Result 'Çamsan Park AVM' - https://camsanpark.com/kurumsald/avm-genel-bilgi (mall's own domain); other results place Çamsan Park AVM at Atatürk Cad. No:16, Sarıgazi, Sancaktepe.",
+   "query": "Çamsan Park AVM",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "carrefour-haramidere-esenyurt",
@@ -174,7 +456,30 @@
    "lead": {
     "kind": "may_be_closed",
     "summary": "An undated property-news item says demolition for a residential project was planned."
-   }
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "carrefoursa",
+   "source_refs": [
+    "Q28940504"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No dedicated 'CarrefourSA AVM' site; results suggest it is not one distinct mall. Shown: carrefoursa.com corporate/investor pages and several CarrefourSA-anchored centres (City's İstanbul AVM in Kozyatağı/İçerenköy, 'CarrefourSA Maltepe Park' on Wikipedia, 'CarrefourSA Ümraniye' on Time Out).",
+   "query": "\"CarrefourSA AVM\" İstanbul alışveriş merkezi resmi web sitesi ; \"CarrefourSA Alışveriş Merkezi\" İstanbul AVM hangi ilçe ; Türkiye'nin ilk hipermarketi İçerenköy CarrefourSA kapandı City's İstanbul AVM eski Kozyatağı Carrefour AVM",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Conditional lead - the entry is ambiguous (no district) and may not be a distinct mall. Only if it means the Kozyatağı/İçerenköy Carrefour Alışveriş Merkezi: results call that centre City's İstanbul AVM today (a 2017 item says it passed to City's Gayrimenkul of Gülaylar Grubu; 'CarrefourSA'nın 56. Gurme Mağazası City's İstanbul AVM'de hizmete açıldı', foreks.com, URL slug ends '19-11-26'). Its CarrefourSA hypermarket ('Türkiye'nin ilk hipermarketi') is reported by several outlets (Sözcü, Halk TV, haberler.com among the results) to have stopped trading on 18 May 2026, and was later reported reopened after about a month ('Kozyatağı CarrefourSA Hiper yaklaşık bir aylık aranın ardından yeniden açıldı', getmidas.com). That concerns the anchor store, not a confirmed closure of the mall.",
+   "status_note_url": "https://www.sozcu.com.tr/turkiye-nin-ilk-hipermarketi-sessiz-sedasiz-kapatildi-p324238",
+   "lead": {
+    "kind": "not_a_mall",
+    "summary": "Search results show CarrefourSA corporate pages and several CarrefourSA-anchored centres, not one mall of this name; the entry may not describe a distinct mall."
+   },
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "carrefoursa-bayrampasa-bayrampasa",
@@ -190,7 +495,78 @@
    "fully_searched": true,
    "status_note": "Unconfirmed lead only: a Hürriyet topic page carries a claim that CarrefourSA's Bayrampaşa land was sold after the İçerenköy sale; the mall's current status was not verified",
    "status_note_url": "https://www.hurriyet.com.tr/haberleri/gulaylar-group",
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "carrefoursa-hiper-esenyurt",
+   "source_refs": [
+    "way/171559384"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No centre-specific page in results: only job ads, Yandex store listings and Wikipedia for CarrefourSA in Esenyurt. Retailer's national site not used. Only one query run.",
+   "query": "CarrefourSA Hiper Esenyurt alışveriş merkezi",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "city-center-outlet-esenyurt",
+   "source_refs": [
+    "wikipedia:esenyurt/city-center-outlet"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No own-domain result in 2 queries. Emlak Kulisi items describe 'Esenyurt City Center AVM' (Namık Kemal Mah., Doğan Araslı Cad. No:79). The registry already lists 'City Center' (Esenyurt) with the official site citycenteroutlet.com; this list entry is probably the same mall.",
+   "query": "\"City Center Outlet\" Esenyurt AVM resmi web sitesi ; \"City Center Outlet\" Esenyurt alışveriş merkezi mağazalar",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
    "lead": null
+  },
+  {
+   "mall_id_at_search": "citys-istanbul-atasehir",
+   "source_refs": [
+    "wikipedia:atasehir/citys-istanbul"
+   ],
+   "url": "https://www.citys-istanbul.com/",
+   "kind": "own_site",
+   "evidence": "Result 'CITY'S İSTANBUL' - https://www.citys-istanbul.com/iletisim?lang=tr; contact page gives Kayışdağı Caddesi No:2/2, mall hours 10:00-22:00; results describe it as the Ataşehir mall.",
+   "query": "City's İstanbul AVM",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": "Rebranded: formerly Kozyatağı/İçerenköy CarrefourSA AVM, now City's İstanbul (Gülaylar Group). News reports renovation/construction works disrupting tenants, incl. the CarrefourSA hypermarket.",
+   "status_note_url": "https://www.politikam.com/kozyatagi-carrefoursada-hizmet-durdu-avmde-kriz",
+   "lead": {
+    "kind": "rebranded",
+    "summary": "News reports describe it as the rebranded Kozyatağı / İçerenköy CarrefourSA mall."
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "colony-outlet",
+   "source_refs": [
+    "Q28940700"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No official site in results; only Time Out, Moovit, directories and the news item 'Colony Outlet kapandı, işletmeci firmaları suçladı' (Patronlar Dünyası). Mall was in Sefaköy, Küçükçekmece.",
+   "query": "Colony Outlet AVM Sefaköy",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Search results say Colony Outlet (Sefaköy, Küçükçekmece; opened 2005) closed: Patronlar Dünyası 'Colony Outlet kapandı' (article c. 2008-2009). Later reuse of the building not confirmed.",
+   "status_note_url": "https://www.patronlardunyasi.com/colony-outlet-kapandi-isletmeci-firmalari-sucladi",
+   "lead": {
+    "kind": "closed",
+    "summary": "A trade-press article (c. 2008-09) reports that Colony Outlet closed."
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "demiroren-istiklal-beyoglu",
@@ -198,7 +574,7 @@
     "way/571689261",
     "Q28940490",
     "ayd:3413",
-    "wikipedia:39"
+    "wikipedia:beyoglu/demiroren-istiklal"
    ],
    "url": null,
    "kind": null,
@@ -211,7 +587,8 @@
    "lead": {
     "kind": "renamed",
     "summary": "News reports say the mall changed hands and was renamed 'İstiklal AVM'."
-   }
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "emaar-square-uskudar",
@@ -220,7 +597,7 @@
     "way/352115756",
     "Q141641476",
     "ayd:3416",
-    "wikipedia:110"
+    "wikipedia:uskudar/emaar-square-mall"
    ],
    "url": "https://www.emaarsquaremall.com/en/",
    "kind": "own_site",
@@ -230,7 +607,25 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "ender-fatih",
+   "source_refs": [
+    "node/5099065440",
+    "way/429506214"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only Moovit/directory listings for Ender Alışveriş Merkezi (Namık Kemal Cad. No:2, Aksaray, Fatih). enderavm.com appeared but is an Ender AVM in Sultanbeyli (Fatih Bulvarı) - not used.",
+   "query": "Ender AVM Fatih",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "esenkent-sunflower-carsisi-esenyurt",
@@ -246,7 +641,24 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "eskidji-bit-pazari-haramidere-esenyurt",
+   "source_refs": [
+    "way/218611389"
+   ],
+   "url": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
+   "kind": "own_site",
+   "evidence": "Results 'haramidere' - eskidjibazaar.com/haramidere-esenyurt.html and 'İletişim Bilgileri - Eskidji Bazaar Haramidere' on the same domain (Haramidere branch section of the Eskidji Bazaar site).",
+   "query": "Eskidji Bit Pazarı Haramidere",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "eskule-esenyurt",
@@ -262,14 +674,115 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "espri-outlet",
+   "source_refs": [
+    "Q28940625"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only directory/map listings for Espri Outlet Center (Nine Hatun Mah., Davutpaşa Cad. No:6, Esenler); no result from a mall-owned domain.",
+   "query": "Espri Outlet Center İstanbul",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "first-avenue-buyukcekmece",
+   "source_refs": [
+    "way/1326094387",
+    "wikipedia:buyukcekmece/first-avenue-avm"
+   ],
+   "url": "https://www.firstavenue.com.tr/",
+   "kind": "own_site",
+   "evidence": "Result 'İletişim' - https://www.firstavenue.com.tr/iletisim; address on page: Cumhuriyet Mahallesi, D-100 Karayolu Caddesi, A Blok No:48, 34500 Büyükçekmece.",
+   "query": "First Avenue AVM Büyükçekmece",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "foxcity-outlet",
+   "source_refs": [
+    "Q28940522"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only directories and Wikidata for FoxCity Outlet (Pınartepe Mah., Beykent, Büyükçekmece); a directory still cites foxcity.com.tr (already tried, dead). No result from a live mall-owned domain.",
+   "query": "FoxCity Outlet AVM",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "galataport-beyoglu",
+   "source_refs": [
+    "way/1343181477",
+    "way/928009755",
+    "wikipedia:beyoglu/galataport"
+   ],
+   "url": "https://galataport.com/",
+   "kind": "own_site",
+   "evidence": "Result 'Galataport Logo' - https://galataport.com/; its pages (about, cruise, services) name the operator Galataport İstanbul Liman İşletmeciliği ve Yatırımları A.Ş.",
+   "query": "Galataport İstanbul resmi web sitesi",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "grandhaus-maltepe",
+   "source_refs": [
+    "way/178773181",
+    "wikipedia:maltepe/grandhaus"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only map/directory listings (Yandex, placesinistanbul, cinema pages) for Grandhaus AVM, Atatürk Cad. No:41, Maltepe; no official site in results.",
+   "query": "Grandhaus AVM Maltepe",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "green-park",
+   "source_refs": [
+    "Q28940610"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only Moovit, directories and a 2011 local news item for (The) Green Park AVM, Tepekent No:301, Büyükçekmece; no result from a mall-owned domain.",
+   "query": "The Green Park AVM Tepekent Büyükçekmece",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "gunesli-park-bagcilar",
    "source_refs": [
     "way/571532967",
     "ayd:3423",
-    "wikipedia:11"
+    "wikipedia:bagcilar/guneslipark"
    ],
    "url": null,
    "kind": null,
@@ -279,7 +792,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "hanplus-esenyurt",
@@ -294,7 +808,40 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "happy-center-arnavutkoy",
+   "source_refs": [
+    "way/1476871585"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Happy Center is a supermarket chain: happycenter.com.tr has a Hadımköy (Arnavutköy) branch page, but several Arnavutköy branches are listed, so the specific centre cannot be identified.",
+   "query": "Happy Center Arnavutköy",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "hayatpark-outlet",
+   "source_refs": [
+    "Q28940737"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only old news/directories for HayatPark Outlet (Evren Cad. No:111, Güneşli, Bağcılar). hayatparkas.com appeared but is HayatPark Gayrimenkul A.Ş., a housing developer, not the mall - not used.",
+   "query": "HayatPark Outlet AVM",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "hilltown-maltepe",
@@ -302,7 +849,7 @@
     "way/660103529",
     "Q139960730",
     "ayd:3426",
-    "wikipedia:69"
+    "wikipedia:maltepe/hilltown-kucukyali"
    ],
    "url": "https://hilltownavm.com/tr/hilltown-kucukyali",
    "kind": "own_site",
@@ -312,7 +859,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "hom-design-center-skyland-sariyer",
@@ -327,7 +875,105 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "hukukcular-sitesi-carsisi-kadikoy",
+   "source_refs": [
+    "way/500972428"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only map listings (Mapcarta, Apple Maps, Yandex, Moovit) and a Facebook page for Acıbadem Hukukçular ve İdareciler Sitesi Çarşısı; no website in results.",
+   "query": "Hukukçular Sitesi Çarşısı Kadıköy",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "ihlamur-kucukcekmece",
+   "source_refs": [
+    "way/321278486"
+   ],
+   "url": "http://ihlamuravm.com/",
+   "kind": "own_site",
+   "evidence": "Top result 'Mağazalar' - http://ihlamuravm.com/magazalar/ (domain = mall name). District NOT confirmed by a snippet; directories place Ihlamur AVM on İkitelli Cad., Küçükçekmece.",
+   "query": "Ihlamur AVM Küçükçekmece",
+   "confidence": "low",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "innovia-2-carsi-esenyurt",
+   "source_refs": [
+    "way/223555856"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only map listings (Mapcarta, Moovit, Apple Maps, Yandex) and real-estate ads for Innovia 2 (Yeşilkent, Esenyurt); no website for the çarşı in results.",
+   "query": "Innovia 2 Çarşı Esenyurt",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "istanbul-carsi-basaksehir",
+   "source_refs": [
+    "way/893927032"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only Yandex and Foursquare listings for İstanbul Çarşı AVM (Başak Mah., Mevlana Celaleddini Rumi Cad. 17/4, Başakşehir); no official site in results.",
+   "query": "İstanbul Çarşı Başakşehir AVM",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "istanbul-outlet-park-buyukcekmece",
+   "source_refs": [
+    "way/172369908",
+    "Q28940554"
+   ],
+   "url": "https://www.istanbuloutletpark.com.tr/tr/",
+   "kind": "own_site",
+   "evidence": "Top result 'İstanbul Outlet Park AVM' - https://www.istanbuloutletpark.com.tr/tr/; site gives Cumhuriyet Mah. D-100 Karayolu Cad. No:374 Büyükçekmece. Same domain as already tried, /tr/ path.",
+   "query": "İstanbul Outlet Park AVM",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "kadikoy-carsisi-kadikoy",
+   "source_refs": [
+    "way/236502542"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Results are travel guides describing Kadıköy Çarşısı as the open-air market district; no dedicated site. One guide cites the municipality's kadikoy.bel.tr, which is not a market site.",
+   "query": "\"Kadıköy Çarşısı\" alışveriş merkezi Kadıköy İstanbul web sitesi",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "kardiyum-cekmekoy",
@@ -342,22 +988,84 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "kemermall",
+   "source_refs": [
+    "Q28940532"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "Only a directory page in 3 queries: firmasec.com 'tfycm kemermall alisveris merkezi' (Göktürk - Kemerburgaz, İstanbul Caddesi). kemermall.com.tr never appeared, even when quoted in the query. No closure or rename news found; 'Kemer' (Antalya) shopping hits are unrelated.",
+   "query": "\"Kemermall\" AVM Göktürk Kemerburgaz resmi web sitesi ; \"Kemermall\" Göktürk AVM kapandı OR yıkıldı OR satıldı OR \"yeni adı\" ; \"kemermall.com.tr\" Kemermall Göktürk alışveriş merkezi",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "kent-carsi-atasehir",
+   "source_refs": [
+    "way/244124815"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No page from kentcarsi.com or another own domain in results (target notes its robots.txt forbids crawlers, so absence proves little). Emlak Kulisi item (slug 'kentplus-kiralik-dukkan') covers 'Kentplus Çarşı', Batı Ataşehir; a Kentplus result mentions 'Kent Çarşı AVM' nearby.",
+   "query": "\"Kent Çarşı\" Ataşehir Barbaros Mahallesi Ardıç Sokağı alışveriş merkezi ; \"Kent Çarşı\" Ataşehir AVM resmi web sitesi mağazalar ; kentcarsi.com \"Kent Çarşı\" Ataşehir Kentplus",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "kipa-silivri-silivri",
    "source_refs": [
     "ayd:3440"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "Chain site kipaavm.com.tr ('Kipa Alışveriş Merkezleri') is indexed only with old Silivri event pages, e.g. https://www.kipaavm.com.tr/etkinlikler/39; no current Silivri mall page in results",
-   "query": "Silivri Kipa AVM (allowed_domains=kipaavm.com.tr)",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No own/operator site in 3 queries; kipaavm.com.tr never appeared. Hits: bilet.com 'Silivri Kipa Movie Tickets', secretcv.com 'Kipa Silivri Avm İş İlanları', emlakkulisi.com tag page 'silivri-kipa'. t24 'Kipa'dan zararına AVM satışı': result text gives a 2018 Çerkezköy sale, not Silivri.",
+   "query": "Silivri Kipa AVM alışveriş merkezi resmi web sitesi ; Silivri Kipa AVM satıldı kapandı yeni adı ; Silivri \"eski Kipa\" OR \"Kipa AVM\" yeni adı AVM Silivri mağazalar sinema 2026",
+   "confidence": "high",
    "fully_searched": true,
-   "status_note": "Not verified whether the mall still trades as Kipa AVM (the chain site's Silivri path is 404 per the input); a follow-up status search could not be run because the search budget ran out",
+   "status_note": "SALE-OFFER lead only (no closure or new name found): emlakkulisi.com tag-page text reads 'Silivri KİPA AVM satılıyor!' and 'İstanbul İli, Silivri İlçesi, Alibey Mahallesi'nde yer alan KİPA Alışveriş Merkezi satışa sunuldu'. Item date not shown (the result shows only a page stamp '09 / 08 / 2026').",
+   "status_note_url": "https://emlakkulisi.com/keywords/silivri-kipa",
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "koctas-bahcelievler",
+   "source_refs": [
+    "wikipedia:bahcelievler/koctas-avm"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No mall named 'Koçtaş AVM' in 3 queries; likely not a distinct mall. Only the Koçtaş store chain appears: koctas.com.tr page '/elma-avm/s/5855' with address 'Bahçelievler Mh. D100 Bulvarı No:40, İstanbul, 34893' (Bahçelievler as a mahalle), Armut 'Koçtaş Montaj · Bahçelievler', district guides.",
+   "query": "\"Koçtaş AVM\" Bahçelievler İstanbul alışveriş merkezi ; Koçtaş Bahçelievler mağazası adres alışveriş merkezi ; Koçtaş Bahçelievler mağazası açıldı OR kapandı OR taşındı",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "kozyatagi-carrefour-atasehir",
@@ -375,38 +1083,110 @@
    "lead": {
     "kind": "renamed",
     "summary": "News reports say the hypermarket closed and the mall was taken over and rebranded as City's İstanbul."
-   }
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "lens-pendik",
+   "source_refs": [
+    "wikipedia:pendik/lens-avm"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries. Hits: expedia/hotels.com 'Lens Shopping Center' (Pendik), kariyer.net job ads 'Lens AVM', turkiyegazetesi.com.tr 'lensistanbul-ilkbahar-kampanyasi-basladi' (Lens Yapı, Kurtköy), steelradar.com press item on 29 Ekim at 'Lens İstanbul Yaşam Merkezi'.",
+   "query": "\"Lens AVM\" OR \"Lens İstanbul AVM\" Pendik resmi web sitesi mağazalar ; \"Lens İstanbul\" Pendik Yenişehir AVM alışveriş merkezi iletişim web sitesi ; \"Lens İstanbul AVM\" Kurtköy \"Lens Yapı\" mağazalar etkinlikler resmi site",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "loca-istanbul-basaksehir",
+   "source_refs": [
+    "way/294876635"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No result named 'LOCA İstanbul', no own domain. A 'Loca' in Bahçeşehir appears in 'Bahçeşehir Loca'da Devren Kiralık Restoran' (emlakjet.com ad) and a 2012 Sabah column (sabah.com.tr, slug 'bahcesehirde-ucubelige-neden-devam-ediliyor'); results do not confirm it is the same place.",
+   "query": "\"LOCA İstanbul\" AVM Başakşehir Bahçeşehir alışveriş merkezi ; \"Loca İstanbul\" alışveriş merkezi resmi web sitesi ; \"Loca AVM\" OR \"Loca Bahçeşehir\" OR \"Bahçeşehir Loca\" Başakşehir alışveriş merkezi",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "m1-kartal-kartal",
    "source_refs": [
     "ayd:3443"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "Nothing indexed on m1kartal.com.tr (domain-restricted search returned no results); a neutral search could not be run because the shared WebSearch budget was exhausted",
-   "query": "M1 Kartal AVM (allowed_domains=m1kartal.com.tr)",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No own domain in results. Emlak Kulisi item (emlakkulisi.com, slug 'm1-merkez-kartal-avm-son-durum') says M1 Merkez Kartal AVM is to be demolished for housing. Other hits: 'Tepe M1 AVM Nerede Nasıl Gidilir' (e-sehir.com directory), 'M1 Adana AVM' app (apps.apple.com), sikayetvar.com/m1.",
+   "query": "\"M1 Kartal\" AVM alışveriş merkezi resmi web sitesi ; M1 Merkez Kartal AVM kapandı OR yıkılıyor OR yeniden açıldı OR isim değişti",
+   "confidence": "high",
    "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
+   "status_note": "LEAD - demolition/conversion: Emlak Kulisi reports that Fiba and Metro Properties will demolish M1 Merkez Kartal AVM and build a 377-unit, 2-block housing project on the site (a second Emlak Kulisi item, emlakkulisi.com/metro-propertiesin-avmleri-konut-oluyor/275602, says the same; an academic PDF on gcris.ktun.edu.tr describes M1 Kartal as a closed mall). No result confirms that the demolition actually happened. Item date not shown in results (the page header '06 / 08 / 2026' is not a reliable article date).",
+   "status_note_url": "https://emlakkulisi.com/guncel/m1-merkez-kartal-avm-son-durum/681137",
+   "lead": {
+    "kind": "may_be_closed",
+    "summary": "Undated property-news items say the mall is to be demolished and replaced by a housing project."
+   },
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "m1-meydan-merter",
+   "source_refs": [
+    "Q28940678"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No official site in 3 open queries: tabanlioglu.com 'm1 merter meydan', world-architects.com 'M1 Meydan Merter', Gazete Vatan, Emlak Kulisi, a Mondaq notice on the mall's sale. meydanmerter.com.tr never appeared; a domain-restricted check of it was not run (3-query cap).",
+   "query": "\"M1 Meydan Merter\" AVM resmi web sitesi ; Meydan Merter AVM kapandı OR yıkıldı OR satıldı OR yeniden açıldı ; M1 Meydan Merter AVM Ziylan satın aldı yıkım yerine konut projesi",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Sale and demolition/conversion lead; current state NOT confirmed by results. (1) Emlak Kulisi items (dates not shown; the '06 / 08 / 2026' page header is not a reliable article date): Metro Properties' Merter Meydan AVM is to be demolished and replaced by a Mes Turkuaz İnşaat housing project (380-391 homes plus shops; one item says on the mall's car-park area), 'Mes Turkuaz Merter projesi için yıkım çalışmaları başladı' - see also https://emlakkulisi.com/metro-propertiesin-avmleri-konut-oluyor/275602 and https://emlakkulisi.com/guncel/mes-turkuaz-insaat-merter-projesi/769972 . (2) Mondaq law-firm notice: Metro Properties sold M1 Meydan Merter to Bahçelievler Gayrimenkul (jointly owned by Ziylan Grubu and Mesturkuaz), completed 14 Temmuz 2015 - https://www.mondaq.com/turkey/marketing/447662/esin-attorney-partnership-advises-metro-properties-on-the-sale-of-m1-meydan-merter-shopping-mall . (3) Gazete Vatan 'Merter'de Meydan ayakkabıcı Ziylan'ın' reports the Ziylan purchase as a claim. Other Emlak Kulisi pages still describe campaigns at the mall.",
+   "status_note_url": "https://emlakkulisi.com/guncel/merter-meydan-avm-konut-projesi/708276",
+   "lead": {
+    "kind": "may_be_closed",
+    "summary": "Undated property-news items say the mall, sold by Metro Group, is to be demolished and replaced by a housing project; its current state is not confirmed."
+   },
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "marinturk-pendik",
    "source_refs": [
     "ayd:3445",
-    "wikipedia:76"
+    "wikipedia:pendik/marinturk"
    ],
-   "url": null,
-   "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "searched_on": "2026-11-30",
+   "url": "https://www.marinturkavm.com/tr/magazalar",
+   "kind": "own_site",
+   "evidence": "Domain-restricted search returned 10 pages of www.marinturkavm.com, e.g. 'mağazalar - Pendik - Marinturk Alisveris ve Yasam Merkezi' and an 'iletişim' page; address shown: Batı Mah., Sahil Yolu 34890 Pendik. Open queries showed no mall site (marina guides, directories); site root not listed.",
+   "query": "\"Marintürk\" Pendik Marina çarşı AVM resmi web sitesi ; Marintürk İstanbul City Port Pendik çarşı mağazalar restoranlar AVM ; Marintürk AVM çarşı Pendik mağazalar [allowed_domains: marinturkavm.com, marinturk.com.tr]",
+   "confidence": "high",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "maxi-silivri",
@@ -415,15 +1195,39 @@
     "Q28940732",
     "ayd:3477"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries; maxi.com.tr never appeared. Hits: timeout.com 'Maxi Shopping City', e-sehir.com 'Maxi AVM Nerede Nasıl Gidilir', hotels.com 'Hotels near Maxi AVM Silivri'. Only listing/travel pages (getoccupi.com 'vega-maxi-avm', Expedia 'Vega AVM Silivri') tie it to the Vega name.",
+   "query": "\"Maxi AVM\" Silivri resmi web sitesi mağazalar ; Silivri \"Maxi AVM\" \"Vega\" isim değişti OR \"yeni adı\" OR devraldı OR kapandı ; \"Vega AVM Silivri\" mağazalar etkinlikler resmi site",
+   "confidence": "medium",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "mayadrom-besiktas",
+   "source_refs": [
+    "way/403554079",
+    "Q28940577"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "Only timeout.com listings in 3 queries: 'Mayadrom Akatlar' (Yıldırım Göker Caddesi, Akatlar-Etiler; opened 1998) and a separate 'Mayadrom Uptown'. mayadrom.com.tr never appeared, even when quoted in the query. No closure, demolition or rename news found.",
+   "query": "\"Mayadrom\" Akatlar alışveriş merkezi resmi web sitesi mağazalar ; \"Mayadrom\" Akatlar AVM kapandı OR yıkıldı OR \"kentsel dönüşüm\" OR yenileniyor OR \"yeniden açıldı\" ; \"mayadrom.com.tr\" Mayadrom Akatlar Etiler alışveriş merkezi",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "merkez-kayasehir-basaksehir",
@@ -432,15 +1236,86 @@
     "Q28940762",
     "ayd:3448"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "kind": "none_found",
+   "evidence": "No own domain in results. Only Emlak Kulisi items (emlakkulisi.com, slugs 'merkez-kayasehir-gorucuye-cikti', 'avm-icin-sehir-magazalari-siraya-girdi') on Makro İnşaat's project, 'Kayaşehir'in ilk ve tek alışveriş merkezi'. The closure/rename query returned only other malls.",
+   "query": "\"Merkez Kayaşehir\" AVM Başakşehir resmi web sitesi ; \"Merkez Kayaşehir\" alışveriş merkezi mağazalar sinema Kent Meydanı ; Merkez Kayaşehir AVM kapandı OR yeniden açıldı OR isim değişti OR \"yeni adı\"",
+   "confidence": "high",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "merter-platform-residance-gungoren",
+   "source_refs": [
+    "way/719327120"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No official site in results: only real-estate/news pages on 'Platform Merter' (Eroğlu; Gen. Ali Rıza Gürcan Cad. 27, Güngören). realmerter.com in results is a different project (Real Merter).",
+   "query": "\"Merter Platform\" AVM Residence Güngören İstanbul resmi web sitesi",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": "Lead only: news in search results says owner Eroğlu Holding is preparing to convert Platform Merter Fashion Park (opened 2013 with Doğa Şehircilik) into an outlet; current state not verified.",
+   "status_note_url": "https://www.paradergi.com.tr/sektorler/2026/02/10/perakendecilerin-outletlerde-yer-kapma-yarisi-kizisti",
+   "lead": {
+    "kind": "converted",
+    "summary": "Trade press reports the owner is preparing to convert it into an outlet."
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "metro",
+   "source_refs": [
+    "Q28940590"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No mall named 'Metro AVM' found. metro-tr.com appears only as the national site of the METRO Türkiye wholesale chain (Yandex listings of its Ataşehir and Denizli stores), not a mall site.",
+   "query": "\"Metro AVM\" alışveriş merkezi İstanbul \"metro-tr.com\"",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "metro-grossmarket-merter-bahcelievler",
+   "source_refs": [
+    "way/307866746"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No page for the Merter store on Metro's own domain in results; only job ads (kariyer.net: 'METRO Türkiye, Merter Mağazası'), Yandex map listings of other branches and a LinkedIn profile.",
+   "query": "metro-tr.com mağazalar Merter mağazası Metro Türkiye",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "metronom-basaksehir",
+   "source_refs": [
+    "way/892454657"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Directory hits only: e-sehir.com lists 'Metronom Avm' ~0.5 km from Terasium AVM; firmasec.com lists 'Metronom Alışveriş ve Yaşam Merkezi' in Başakşehir. No own domain in results.",
+   "query": "\"Metronom AVM\" Başakşehir İstanbul",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "meydan-istanbul-umraniye",
@@ -448,32 +1323,75 @@
     "node/10304125235",
     "Q6023117",
     "ayd:3454",
-    "wikipedia:106"
+    "wikipedia:umraniye/meydan-istanbul"
+   ],
+   "searched_on": "2026-11-30",
+   "url": "http://misavm.com/tr/magazalar/kampanyalar",
+   "kind": "own_site",
+   "evidence": "Domain-restricted search returned 10 pages of misavm.com, e.g. 'Meydan İstanbul AVM - Kampanyalar' and 'Meydan İstanbul Alışveriş ve Yaşam Merkezi - MAVİ' (all under http://misavm.com/tr/magazalar/). Two open queries showed no mall-run site (IKEA/Tesla store pages, Posta, architecture sites).",
+   "query": "\"Meydan İstanbul\" AVM Ümraniye resmi web sitesi ; Meydan İstanbul AVM mağazalar çalışma saatleri iletişim ; Meydan İstanbul AVM mağazalar [allowed_domains: misavm.com]",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "minimall-cekmekoy",
+   "source_refs": [
+    "way/1390905855"
    ],
    "url": null,
    "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "evidence": "Two searches returned no page mentioning a MiniMall / Mini Mall in Çekmeköy; results were about other centres (Ağaoğlu ÇekmeköyPark, Moda Club Çekmeköy).",
+   "query": "\"MiniMall\" AVM Çekmeköy İstanbul",
+   "confidence": "medium",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "misstanbul-basaksehir",
+   "source_refs": [
+    "way/383969974"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No own domain or operator page. Only 'Vefa Group İnşaat'tan Missistanbul Avm İçinde Dükkanlar' (emlakjet.com real-estate portal; Başakşehir, Başak Mahallesi) and a Yandex Maps BİM review mentioning 'missistanbul evleri'. Other hits were Mall of Istanbul pages.",
+   "query": "\"Misstanbul AVM\" Başakşehir alışveriş merkezi mağazalar ; \"Missistanbul\" AVM Başakşehir Başak Mahallesi alışveriş merkezi ; \"Misstanbul\" OR \"Missistanbul\" AVM Vefa Group İnşaat Başakşehir resmi web sitesi",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "mkm-besiktas",
    "source_refs": [
     "ayd:3455"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries; mkm-online.com never appeared. Hits: iticket.com.tr 'Mustafa Kemal Kültür Merkezi Atilla İlhan Salonu' (Akat, Uğur Mumcu Cd. No:8 D:5, Beşiktaş) and expedia.com 'MKM Cultural Center Tours'; both show a cultural venue, no shop directory.",
+   "query": "MKM Akatlar Etiler Uğur Mumcu Caddesi No:8 alışveriş merkezi resmi web sitesi ; \"MKM\" \"Mustafa Kemal\" merkezi Akatlar Beşiktaş alışveriş kültür merkezi ; \"Mustafa Kemal Kültür Merkezi\" MKM Akatlar resmi web sitesi mağazalar restoran",
+   "confidence": "high",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "mozaik-carsi-atasehir",
@@ -481,15 +1399,38 @@
     "way/244124816",
     "ayd:3456"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-   "query": "",
-   "confidence": "low",
-   "fully_searched": false,
+   "kind": "none_found",
+   "evidence": "No own domain; mozaikcarsi.com not in results. Only mentions: Time Out 'Chicago Bulls' restaurant page (timeout.com) with address 'Mozaik Çarşısı T-14/1, Ataşehir' and a Yandex Maps CarrefourSA listing ('Mozaik Çarşı İş Merkezi'). Other 'Mozaik' hits are unrelated namesakes.",
+   "query": "\"Mozaik Çarşı\" Ataşehir AVM resmi web sitesi ; \"Mozaik Çarşı\" Ataşehir Bulvarı Atatürk Mahallesi alışveriş merkezi mağazalar ; mozaikcarsi.com \"Mozaik Çarşı\" Ataşehir",
+   "confidence": "high",
+   "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "narcity-maltepe",
+   "source_refs": [
+    "way/544489348"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No shopping-centre site in 2 queries. Results (emlakkulisi.com Narcity pages, hurriyet.com.tr 'Tepe İnşaat güven veriyor') describe Narcity as a Tepe İnşaat housing project in Maltepe; one item: 'Narcity Uyum ... 1306 konutluk projenin tek marketi'. No 'Narcity AVM' page.",
+   "query": "\"Narcity\" AVM Maltepe Başıbüyük alışveriş merkezi mağazalar ; \"Narcity\" Maltepe çarşı OR AVM Tepe İnşaat market mağaza",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "neva-sultangazi",
@@ -505,13 +1446,14 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "novada-atasehir",
    "source_refs": [
     "ayd:3459",
-    "wikipedia:5"
+    "wikipedia:atasehir/novada"
    ],
    "url": null,
    "kind": null,
@@ -524,7 +1466,96 @@
    "lead": {
     "kind": "sold",
     "summary": "A newspaper column reports the mall was bought by a university; current use unconfirmed."
-   }
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "oasis-cadde-bagcilar",
+   "source_refs": [
+    "way/1193664649",
+    "wikipedia:bagcilar/oasis-cadde"
+   ],
+   "url": "https://www.oasiscadde.com/",
+   "kind": "own_site",
+   "evidence": "Results 'Floor Plan' https://www.oasiscadde.com/en/floor-plan/ and 'Hizmet' (/marka-kategorileri/hizmet/); site lists '15 Temmuz Mh. Bahar Cd. No: 45 Bağcılar / İstanbul', a Nurol GYO subsidiary.",
+   "query": "\"Oasis Cadde\" nurolgyo.com projeler Nurol Park Oasis Cadde [allowed_domains: nurolgyo.com, oasiscadde.com and variants]",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": "Rebranded: search results say it was formerly Oasis Designer Outlet (Nurol Park, Basın Ekspres) and was renamed Oasis Cadde.",
+   "status_note_url": "https://mobile.stevieawards.com/node/13842",
+   "lead": {
+    "kind": "rebranded",
+    "summary": "Search results say it was formerly Oasis Designer Outlet."
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "opera-onur-carsisi-kadikoy",
+   "source_refs": [
+    "way/694706435"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No own site: results are an İBB planning PDF ('Opera Onur Carsisi'), travel guides and a thesis placing the arcade on Bahariye (Gen. Asım Gündüz) Cad., Osmanağa, Kadıköy.",
+   "query": "\"Opera Onur Çarşısı\" Kadıköy",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "paradise-beylikduzu",
+   "source_refs": [
+    "way/175838122",
+    "Q28940730"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "Only a Yandex Maps related-places entry mentions 'Paradise AVM' (rating 4.2). Nothing from paradiseavm.net or any other official domain in two searches.",
+   "query": "\"Paradise AVM\" Beylikdüzü İstanbul alışveriş merkezi paradiseavm",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "park-teras-beylikduzu",
+   "source_refs": [
+    "way/819709199"
+   ],
+   "url": null,
+   "kind": null,
+   "evidence": "No own site. Only an emlakkulisi news roundup names 'Beylikdüzü Park Teras AVM' (SSB Gayrimenkul / Beyaz İnşaat). Klepierre's 'Teras Park' in results is a different mall in Denizli.",
+   "query": "\"Parkteras\" OR \"Park Teras AVM\" Beylikdüzü alışveriş merkezi",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "piramit-carsi-basaksehir",
+   "source_refs": [
+    "way/1423989918"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "Only a route-finder page mentions it in 2 queries: arasikackm.com 'Başakşehir 4.etap piramit carsi yol tarifi'. No own or operator site and no news. emlakjet.com 'basaksehir merkez carsi' (Park Mavera) is a different project - ignored.",
+   "query": "\"Piramit Çarşı\" Başakşehir 4. Etap alışveriş merkezi ; \"Piramit Çarşı\" Başakşehir",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "prestige-mall-basaksehir",
@@ -543,7 +1574,8 @@
    "lead": {
     "kind": "closed",
     "summary": "News reports (28 Aug 2025) say the mall closed in August 2025."
-   }
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "profilo-sisli",
@@ -563,7 +1595,8 @@
    "lead": {
     "kind": "closed",
     "summary": "News reports say the property passed to İş GYO and is being redeveloped."
-   }
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "sancakpark-outlet-center-sancaktepe",
@@ -578,7 +1611,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "sapphire-kagithane",
@@ -586,7 +1620,7 @@
     "way/156828034",
     "Q28940602",
     "ayd:3433",
-    "wikipedia:62"
+    "wikipedia:kagithane/sapphire-istanbul"
    ],
    "url": "https://www.sapphireavym.com/",
    "kind": "own_site",
@@ -599,25 +1633,82 @@
    "lead": {
     "kind": "converted",
     "summary": "News reports say the shopping section closed and was converted to offices."
-   }
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "selenium-twins",
    "source_refs": [
     "ayd:3476"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "No official site in results. Results describe Selenium Twins as a residence/commercial complex (2 towers, supermarket, food court) on Hakkı Yeten Cad. No:10, Beşiktaş; not listed as an AVM.",
-   "query": "\"Selenium Twins\" AVM İstanbul alışveriş merkezi",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries. spaceistanbul.com 'Selenium Twins' page: Fulya, 2 residential blocks, 2 commercial building blocks, supermarket, food court; emlakkulisi.com items: Aşçıoğlu İnşaat 'Selenium Twins Rezidans' project. Nothing presents it as a mall with its own site.",
+   "query": "\"Selenium Twins\" alışveriş merkezi Beşiktaş mağazalar ; \"Selenium Twins\" AVM Fulya Hakkı Yeten Caddesi çarşı market ; \"Selenium Twins\" resmi web sitesi Aşçıoğlu proje ticari alan çarşı",
+   "confidence": "high",
    "fully_searched": true,
-   "status_note": "Location lead (input district is null): search results place Selenium Twins in Fulya / Dikilitaş Mah., Beşiktaş. Only one search was run for this mall.",
-   "status_note_url": "https://www.spaceistanbul.com/en/development/selenium-twins-besiktas-istanbul/298",
-   "lead": {
-    "kind": "location",
-    "summary": "A property listing places it in Beşiktaş (Fulya / Dikilitaş)."
-   }
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "silivri-selimpasa-gece-pazari-silivri",
+   "source_refs": [
+    "node/12696892131",
+    "wikipedia:silivri/silivri-avm"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No result mentions a Selimpaşa 'Gece Pazarı' or a 'Silivri AVM' site (3 queries). Hits: 'Silivri'de köy pazarına davet var' (gazetebirlik.com), Vega AVM Silivri travel pages (hotels.com, expedia.com), Wikipedia. One summary cites a new Selimpaşa 'Kapalı Pazar ve Etkinlik Alanı' (source unclear).",
+   "query": "Selimpaşa \"Gece Pazarı\" Silivri AVM ; \"Silivri AVM\" Selimpaşa gece pazarı resmi web sitesi ; Silivri Selimpaşa gece pazarı açıldı OR kapandı OR taşındı haber",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "spotcular-carsisi-buyukcekmece",
+   "source_refs": [
+    "way/172372886"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No result mentions a 'Spotçular Çarşısı' in Büyükçekmece in 3 queries; only general district pages (bcekmece.bel.tr, Wikipedia, travel guides), trovit.com.tr shop-rental listings and unrelated Büyükçekmece fire news. No site and no closure news.",
+   "query": "\"Spotçular Çarşısı\" Büyükçekmece ; Büyükçekmece spotçular çarşısı ikinci el eşya spotçular sitesi ; Büyükçekmece spotçular çarşısı yangın OR yıkım OR taşındı OR kapandı",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "tema-world-kucukcekmece",
+   "source_refs": [
+    "wikipedia:kucukcekmece/tema-world"
+   ],
+   "url": "https://www.temaworld.com.tr/",
+   "kind": "own_site",
+   "evidence": "Result 'TEMA WORLD' https://www.temaworld.com.tr/en/ ; 'Contact - TEMA WORLD': Atakent Mahallesi, 243. Sokak No:28, Küçükçekmece. Yandex Maps listing also gives www.temaworld.com.tr.",
+   "query": "Tema World Atakent Küçükçekmece [allowed_domains: temaworld.com.tr; domain first shown by 'Tema World İstanbul Atakent resmi web sitesi mağazalar restoranlar \"temaworld\"']",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "tepe-nautilus-kadikoy",
@@ -625,7 +1716,7 @@
     "way/51815600",
     "Q7701242",
     "ayd:3480",
-    "wikipedia:59"
+    "wikipedia:kadikoy/tepe-nautilus"
    ],
    "url": "https://www.tepenautilus.com/",
    "kind": "own_site",
@@ -635,7 +1726,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "terasium-basaksehir",
@@ -651,7 +1743,46 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "terminal-kadikoy-kadikoy",
+   "source_refs": [
+    "wikipedia:kadikoy/terminal-kadikoy"
+   ],
+   "url": "https://terminalkadikoy.com.tr/",
+   "kind": "own_site",
+   "evidence": "Result 'QNB Terminal Kadıköy' https://terminalkadikoy.com.tr/en/homepage/ ; 'Location - Terminal Kadıköy': Zühtüpaşa, Fahrettin Kerim Gökay Cd., Kadıköy, beneath the Söğütlüçeşme viaducts.",
+   "query": "Terminal Kadıköy [allowed_domains: terminalkadikoy.com.tr and variants, akfengyo.com.tr]",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": "Now branded 'QNB Terminal Kadıköy' on its official site and in Akfen press releases (2026); the official site says it opened on 1 May 2025.",
+   "status_note_url": "https://www.akfen.com.tr/wp-content/uploads/2026/06/31.05.2026-Haziranda-Sehrin-Ritmi-QNB-Terminal-Kadikoyde.pdf",
+   "lead": {
+    "kind": "rebranded",
+    "summary": "The official site brands it 'QNB Terminal Kadıköy' and says it opened on 1 May 2025."
+   },
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "tinaztepe-carsi-pasaji-bakirkoy",
+   "source_refs": [
+    "way/1123019484"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "Only emlakjet.com Bakırköy shop-listing pages mention it in 2 queries ('Carousel ..., Tınaztepe Çarşı Pasajı ve Capacity ... yürüyüş mesafesindedir'). No own site and no news. cumhuriyet.com.tr item on Zeytinlik Halk Pazarı demolition is about another place - ignored.",
+   "query": "\"Tınaztepe\" çarşı pasajı Bakırköy \"Fahri Korutürk\" Zeytinlik ; \"Tınaztepe Çarşı\" OR \"Tınaztepe Pasajı\" Bakırköy",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "torun-center-sisli",
@@ -666,1006 +1797,13 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "vega-sultangazi",
-   "source_refs": [
-    "way/948545270",
-    "ayd:4265",
-    "wikipedia:98"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; only third-party mentions (e.g. Sbarro locator 'Istanbul Tem Point Vega AVM'). Other hits were Vega AVM Silivri and Vega Outlet Eskişehir, which are different malls.",
-   "query": "Vega İstanbul AVM Sultangazi Tem Point resmi web sitesi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "viaport-marina-tuzla",
-   "source_refs": [
-    "node/4680929404",
-    "way/656066203",
-    "ayd:3490",
-    "wikipedia:99"
-   ],
-   "url": "https://www.viaportmarina.com/",
-   "kind": "own_site",
-   "evidence": "'Viaport Marina Tuzla - Ana Sayfa' (https://www.viaportmarina.com/?++utm_source=turksail); 'ALIŞVERİŞ MERKEZİ' (viaportmarina.com/tr/alisveris-merkezi); address '...34940 Tuzla, İstanbul'.",
-   "query": "Viaport Marina Tuzla alışveriş merkezi [allowed_domains=viaportmarina.com]",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "white-corner-beylikduzu",
-   "source_refs": [
-    "way/1032058157",
-    "ayd:3493"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; White Corner appears only in real-estate news (emlakkulisi: Beyaz İnşaat's White Corner project, Beylikdüzü) and map listings.",
-   "query": "\"White Corner\" AVM Beylikdüzü İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "world-atlantis-pendik",
-   "source_refs": [
-    "way/274974484",
-    "ayd:3495",
-    "wikipedia:74"
-   ],
-   "url": "https://www.worldatlantisavm.com/",
-   "kind": "own_site",
-   "evidence": "'World Atlantis Avm - Alışveriş ve Yaşam Merkezi' (https://www.worldatlantisavm.com/); footer 'Yenişehir Mah. Osmanlı Bulv. No: 6 Pendik/İSTANBUL'. Footer copyright 2017; .com.tr domain not indexed.",
-   "query": "World Atlantis AVM Pendik [allowed_domains=worldatlantis.com.tr, worldatlantisavm.com]",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "yaylada-sureyyapasa-maltepe",
-   "source_refs": [
-    "ayd:3496"
-   ],
-   "url": "https://www.yaylada.com/",
-   "kind": "own_site",
-   "evidence": "'Yay/ada AVM' (https://www.yaylada.com/): main site shows a Maltepe, İstanbul address on Turgut Özal Bulvarı, tel 0216 441 34 22; Balıkesir branch sits on balikesir.yaylada.com.",
-   "query": "Yaylada Süreyyapaşa AVM [allowed_domains=yaylada.com]",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "acrloft-beykoz",
-   "source_refs": [
-    "node/3474488527",
-    "wikipedia:35"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; Acrloft AVM is mentioned only in real-estate listings as a shopping spot near Acarkent/Kavacık in Beykoz.",
-   "query": "Acrloft AVM Beykoz Kavacık alışveriş merkezi resmi web sitesi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "andromeda-atasehir",
-   "source_refs": [
-    "way/740830680"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions an 'Andromeda AVM' in Ataşehir; hits were other Ataşehir malls (Novada, Brandium, Palladium, Metropol İstanbul).",
-   "query": "\"Andromeda AVM\" Ataşehir İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "arissa",
-   "source_refs": [
-    "Q28940576"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions Arissa AVM, and a search restricted to argrup.com (the Wikidata URL) returned no results at all.",
-   "query": "\"Arissa AVM\" İstanbul Ar Grup alışveriş merkezi | Arissa AVM alışveriş merkezi [allowed_domains=argrup.com]",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "atakent-city-kucukcekmece",
-   "source_refs": [
-    "way/497461893"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; 'Atakent City' appears only as a shopping-centre entry on a Yandex Maps page. Other hits were Arena Park, Tema World and 212 Outlet (different malls).",
-   "query": "\"Atakent City\" AVM Küçükçekmece Halkalı alışveriş merkezi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "atakoy-marina-park-bakirkoy",
-   "source_refs": [
-    "way/162139989"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No mall-run site in results; only a Milliyet article ('Ataköy Marina Park, rezidans ve alışveriş merkezinden oluşuyor'), the architect's page (tabanlioglu.com) and hotel/residence listings.",
-   "query": "Ataköy Marina Park Alışveriş Merkezi Bakırköy resmi web sitesi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "atlas-pasaji-beyoglu",
-   "source_refs": [
-    "node/2547264126",
-    "Q97832914"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No site for the passage itself; hits are Time Out/Cornucopia listings and news about Atlas Sineması and İstanbul Sinema Müzesi at the same address (İstiklal Cad. 131).",
-   "query": "Atlas Pasajı Beyoğlu İstiklal Caddesi resmi web sitesi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": "Lead only: results say the Atlas Sineması in this building was restored and reopened in 2021 together with the İstanbul Sinema Müzesi (the museum's site is listed as istanbulsinemamuzesi.com; that is the museum's site, not the passage's). Whether the shopping passage itself still trades was not established.",
-   "status_note_url": "https://bianet.org/haber/atlas-sinemasi-ve-istanbul-sinema-muzesi-acildi-240045",
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "bahcesehir-kc-d-carsisi-basaksehir",
-   "source_refs": [
-    "way/551947352"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions a 'KC D Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
-   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "bahcesehir-kc-e-carsisi-basaksehir",
-   "source_refs": [
-    "way/551963692"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions a 'KC E Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
-   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "bahcesehir-kc-g-carsisi-basaksehir",
-   "source_refs": [
-    "way/552169157"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions a 'KC G Çarşısı' in Bahçeşehir; hits were unrelated (Bahçeşehir Koleji, a weekly market, real-estate news).",
-   "query": "Bahçeşehir \"D Çarşısı\" OR \"E Çarşısı\" OR \"G Çarşısı\" Başakşehir Kuzey Kent çarşı | \"Bahçeşehir KC\" Çarşısı Başakşehir",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "basak-center-basaksehir",
-   "source_refs": [
-    "way/893763367",
-    "way/893763368"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; 'Başak Center' appears only in a nearby-places list on an e-sehir.com page about Terasium AVM (1.20 km away, Başakşehir Mah.).",
-   "query": "\"Başak Center\" AVM Başakşehir İstanbul alışveriş merkezi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "bauhaus",
-   "source_refs": [
-    "Q28940643"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result describes a mall named 'Bauhaus AVM'. bauhaus.com.tr ('Anasayfa', 'Mağaza') is the Bauhaus DIY chain's site listing 5 İstanbul stores; it is not clearly one specific mall's site.",
-   "query": "\"Bauhaus AVM\" İstanbul alışveriş merkezi | Bauhaus Türkiye resmi web sitesi bauhaus.com.tr İstanbul mağaza | Bauhaus İstanbul mağaza [allowed_domains=bauhaus.com.tr]",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": "Not a mall as far as search shows: Bauhaus is a DIY/home-improvement retail chain. Its national site https://www.bauhaus.com.tr/ (the Wikidata URL) is live in the search index and lists İstanbul stores in Bakırköy (Marmara Forum AVM), Bayrampaşa, Beylikdüzü/Esenyurt, Kağıthane and Ataşehir (Kozyatağı, opened 1996). Which branch the Wikidata item 'Bauhaus AVM' means could not be determined, so no URL is given.",
-   "status_note_url": "https://www.bauhaus.com.tr/bauhaus-magazalari",
-   "lead": {
-    "kind": "not_a_mall",
-    "summary": "Search shows only the Bauhaus DIY retail chain's national site, not a mall."
-   }
-  },
-  {
-   "mall_id_at_search": "beyaz-city",
-   "source_refs": [
-    "Q28940623"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results (search restricted to beyazcity.com returned nothing). Results describe Beyaz City as a Beyaz İnşaat project in Beylikdüzü with 120 shops and 320 homes.",
-   "query": "\"Beyaz City\" AVM İstanbul alışveriş merkezi | \"Beyaz City\" alışveriş merkezi Beylikdüzü OR Esenyurt OR Avcılar | Beyaz City AVM alışveriş merkezi [allowed_domains=beyazcity.com]",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": "Location lead (input district is null): search results place Beyaz City AVM in Beylikdüzü (Beyaz İnşaat mixed-use project, foundations laid September 2007: five 16-storey blocks, 120 shops, 320 homes). Current operating status not established.",
-   "status_note_url": "https://emlakkulisi.com/beyaz-cityde-335-bin-tlye-41/44951",
-   "lead": {
-    "kind": "location",
-    "summary": "Property news places it in Beylikdüzü."
-   }
-  },
-  {
-   "mall_id_at_search": "brand-istanbul-park-beylikduzu",
-   "source_refs": [
-    "way/172312594"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; Brand İstanbul Park appears only in real-estate news as an EMS Yapı project in Beylikdüzü (3 blocks, 424 homes, 54 commercial units).",
-   "query": "\"Brand İstanbul Park\" AVM Beylikdüzü alışveriş merkezi | \"Brand İstanbul Park\" Beylikdüzü EMS Yapı çarşı mağazalar",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": "Search results say EMS Yapı's 'Brand İstanbul' project (424 homes and 54 commercial units, delivery around Dec 2020 - May 2021) was built on the site of the former Marka City AVM in Beylikdüzü. 'Brand İstanbul Park' appears to be the retail part of that housing project rather than a stand-alone mall (inference from the results, not stated outright).",
-   "status_note_url": "https://emlakkulisi.com/keywords/beylikduzu-autopia-avm",
-   "lead": {
-    "kind": "not_a_mall",
-    "summary": "Property news describes 'Brand İstanbul' as a housing project with commercial units."
-   }
-  },
-  {
-   "mall_id_at_search": "camsan-park-sancaktepe",
-   "source_refs": [
-    "way/571706435",
-    "wikipedia:89"
-   ],
-   "url": "https://camsanpark.com/",
-   "kind": "own_site",
-   "evidence": "Result 'Çamsan Park AVM' - https://camsanpark.com/kurumsald/avm-genel-bilgi (mall's own domain); other results place Çamsan Park AVM at Atatürk Cad. No:16, Sarıgazi, Sancaktepe.",
-   "query": "Çamsan Park AVM",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "carrefoursa",
-   "source_refs": [
-    "Q28940504"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No dedicated mall site in results, only CarrefourSA corporate/investor pages, news and map listings. Entry is ambiguous: no district, several CarrefourSA-branded centres in İstanbul.",
-   "query": "\"CarrefourSA\" alışveriş merkezi AVM İstanbul resmi web sitesi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": "Ambiguous entry. If it means the İçerenköy/Kozyatağı CarrefourSA AVM: search results say Gülaylar Group bought it and renamed it City's (now City's İstanbul, see citys-istanbul-atasehir); news also reports its CarrefourSA hypermarket closed.",
-   "status_note_url": "https://emlakkulisi.com/kozyatagi-citys-icin-geri-sayim-basladi/682153",
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "carrefoursa-hiper-esenyurt",
-   "source_refs": [
-    "way/171559384"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No centre-specific page in results: only job ads, Yandex store listings and Wikipedia for CarrefourSA in Esenyurt. Retailer's national site not used. Only one query run.",
-   "query": "CarrefourSA Hiper Esenyurt alışveriş merkezi",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "citys-istanbul-atasehir",
-   "source_refs": [
-    "wikipedia:3"
-   ],
-   "url": "https://www.citys-istanbul.com/",
-   "kind": "own_site",
-   "evidence": "Result 'CITY'S İSTANBUL' - https://www.citys-istanbul.com/iletisim?lang=tr; contact page gives Kayışdağı Caddesi No:2/2, mall hours 10:00-22:00; results describe it as the Ataşehir mall.",
-   "query": "City's İstanbul AVM",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": "Rebranded: formerly Kozyatağı/İçerenköy CarrefourSA AVM, now City's İstanbul (Gülaylar Group). News reports renovation/construction works disrupting tenants, incl. the CarrefourSA hypermarket.",
-   "status_note_url": "https://www.politikam.com/kozyatagi-carrefoursada-hizmet-durdu-avmde-kriz",
-   "lead": {
-    "kind": "rebranded",
-    "summary": "News reports describe it as the rebranded Kozyatağı / İçerenköy CarrefourSA mall."
-   }
-  },
-  {
-   "mall_id_at_search": "colony-outlet",
-   "source_refs": [
-    "Q28940700"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; only Time Out, Moovit, directories and the news item 'Colony Outlet kapandı, işletmeci firmaları suçladı' (Patronlar Dünyası). Mall was in Sefaköy, Küçükçekmece.",
-   "query": "Colony Outlet AVM Sefaköy",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": "Search results say Colony Outlet (Sefaköy, Küçükçekmece; opened 2005) closed: Patronlar Dünyası 'Colony Outlet kapandı' (article c. 2008-2009). Later reuse of the building not confirmed.",
-   "status_note_url": "https://www.patronlardunyasi.com/colony-outlet-kapandi-isletmeci-firmalari-sucladi",
-   "lead": {
-    "kind": "closed",
-    "summary": "A trade-press article (c. 2008-09) reports that Colony Outlet closed."
-   }
-  },
-  {
-   "mall_id_at_search": "ender-fatih",
-   "source_refs": [
-    "node/5099065440",
-    "way/429506214"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only Moovit/directory listings for Ender Alışveriş Merkezi (Namık Kemal Cad. No:2, Aksaray, Fatih). enderavm.com appeared but is an Ender AVM in Sultanbeyli (Fatih Bulvarı) - not used.",
-   "query": "Ender AVM Fatih",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "eskidji-bit-pazari-haramidere-esenyurt",
-   "source_refs": [
-    "way/218611389"
-   ],
-   "url": "https://www.eskidjibazaar.com/haramidere-esenyurt.html",
-   "kind": "own_site",
-   "evidence": "Results 'haramidere' - eskidjibazaar.com/haramidere-esenyurt.html and 'İletişim Bilgileri - Eskidji Bazaar Haramidere' on the same domain (Haramidere branch section of the Eskidji Bazaar site).",
-   "query": "Eskidji Bit Pazarı Haramidere",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "espri-outlet",
-   "source_refs": [
-    "Q28940625"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only directory/map listings for Espri Outlet Center (Nine Hatun Mah., Davutpaşa Cad. No:6, Esenler); no result from a mall-owned domain.",
-   "query": "Espri Outlet Center İstanbul",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "first-avenue-buyukcekmece",
-   "source_refs": [
-    "way/1326094387",
-    "wikipedia:44"
-   ],
-   "url": "https://www.firstavenue.com.tr/",
-   "kind": "own_site",
-   "evidence": "Result 'İletişim' - https://www.firstavenue.com.tr/iletisim; address on page: Cumhuriyet Mahallesi, D-100 Karayolu Caddesi, A Blok No:48, 34500 Büyükçekmece.",
-   "query": "First Avenue AVM Büyükçekmece",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "foxcity-outlet",
-   "source_refs": [
-    "Q28940522"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only directories and Wikidata for FoxCity Outlet (Pınartepe Mah., Beykent, Büyükçekmece); a directory still cites foxcity.com.tr (already tried, dead). No result from a live mall-owned domain.",
-   "query": "FoxCity Outlet AVM",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "galataport-beyoglu",
-   "source_refs": [
-    "way/1343181477",
-    "way/928009755",
-    "wikipedia:40"
-   ],
-   "url": "https://galataport.com/",
-   "kind": "own_site",
-   "evidence": "Result 'Galataport Logo' - https://galataport.com/; its pages (about, cruise, services) name the operator Galataport İstanbul Liman İşletmeciliği ve Yatırımları A.Ş.",
-   "query": "Galataport İstanbul resmi web sitesi",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "grandhaus-maltepe",
-   "source_refs": [
-    "way/178773181",
-    "wikipedia:68"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only map/directory listings (Yandex, placesinistanbul, cinema pages) for Grandhaus AVM, Atatürk Cad. No:41, Maltepe; no official site in results.",
-   "query": "Grandhaus AVM Maltepe",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "green-park",
-   "source_refs": [
-    "Q28940610"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only Moovit, directories and a 2011 local news item for (The) Green Park AVM, Tepekent No:301, Büyükçekmece; no result from a mall-owned domain.",
-   "query": "The Green Park AVM Tepekent Büyükçekmece",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "happy-center-arnavutkoy",
-   "source_refs": [
-    "way/1476871585"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Happy Center is a supermarket chain: happycenter.com.tr has a Hadımköy (Arnavutköy) branch page, but several Arnavutköy branches are listed, so the specific centre cannot be identified.",
-   "query": "Happy Center Arnavutköy",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "hayatpark-outlet",
-   "source_refs": [
-    "Q28940737"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only old news/directories for HayatPark Outlet (Evren Cad. No:111, Güneşli, Bağcılar). hayatparkas.com appeared but is HayatPark Gayrimenkul A.Ş., a housing developer, not the mall - not used.",
-   "query": "HayatPark Outlet AVM",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "hukukcular-sitesi-carsisi-kadikoy",
-   "source_refs": [
-    "way/500972428"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only map listings (Mapcarta, Apple Maps, Yandex, Moovit) and a Facebook page for Acıbadem Hukukçular ve İdareciler Sitesi Çarşısı; no website in results.",
-   "query": "Hukukçular Sitesi Çarşısı Kadıköy",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "ihlamur-kucukcekmece",
-   "source_refs": [
-    "way/321278486"
-   ],
-   "url": "http://ihlamuravm.com/",
-   "kind": "own_site",
-   "evidence": "Top result 'Mağazalar' - http://ihlamuravm.com/magazalar/ (domain = mall name). District NOT confirmed by a snippet; directories place Ihlamur AVM on İkitelli Cad., Küçükçekmece.",
-   "query": "Ihlamur AVM Küçükçekmece",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "innovia-2-carsi-esenyurt",
-   "source_refs": [
-    "way/223555856"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only map listings (Mapcarta, Moovit, Apple Maps, Yandex) and real-estate ads for Innovia 2 (Yeşilkent, Esenyurt); no website for the çarşı in results.",
-   "query": "Innovia 2 Çarşı Esenyurt",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "istanbul-carsi-basaksehir",
-   "source_refs": [
-    "way/893927032"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only Yandex and Foursquare listings for İstanbul Çarşı AVM (Başak Mah., Mevlana Celaleddini Rumi Cad. 17/4, Başakşehir); no official site in results.",
-   "query": "İstanbul Çarşı Başakşehir AVM",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "istanbul-outlet-park-buyukcekmece",
-   "source_refs": [
-    "way/172369908",
-    "Q28940554"
-   ],
-   "url": "https://www.istanbuloutletpark.com.tr/tr/",
-   "kind": "own_site",
-   "evidence": "Top result 'İstanbul Outlet Park AVM' - https://www.istanbuloutletpark.com.tr/tr/; site gives Cumhuriyet Mah. D-100 Karayolu Cad. No:374 Büyükçekmece. Same domain as already tried, /tr/ path.",
-   "query": "İstanbul Outlet Park AVM",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "kadikoy-carsisi-kadikoy",
-   "source_refs": [
-    "way/236502542"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Results are travel guides describing Kadıköy Çarşısı as the open-air market district; no dedicated site. One guide cites the municipality's kadikoy.bel.tr, which is not a market site.",
-   "query": "\"Kadıköy Çarşısı\" alışveriş merkezi Kadıköy İstanbul web sitesi",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "kemermall",
-   "source_refs": [
-    "Q28940532"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only a directory listing (firmasec: 'TFYCM Kemermall Alışveriş Merkezi', Göktürk/Kemerburgaz) appeared; no own-domain result. Only one query run - search budget exhausted, re-search advised.",
-   "query": "\"Kemermall\" AVM İstanbul Kemerburgaz kemermall.com.tr",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "kent-carsi-atasehir",
-   "source_refs": [
-    "way/244124815"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result from kentcarsi.com or another own domain; only an Emlak Kulisi item on a Kentplus Ataşehir 'Çarşı'. Only one query run - search budget exhausted, re-search advised.",
-   "query": "\"Kent Çarşı\" Ataşehir alışveriş merkezi kentcarsi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "koctas-bahcelievler",
-   "source_refs": [
-    "wikipedia:17"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No page for a 'Koçtaş AVM' in Bahçelievler in results (only Yandex, Armut, district guides, Emlak Kulisi). Only one query run - search budget exhausted, re-search advised.",
-   "query": "\"Koçtaş AVM\" Bahçelievler İstanbul alışveriş merkezi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "lens-pendik",
-   "source_refs": [
-    "wikipedia:80"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Results confirm Lens AVM / Lens İstanbul AVM in Pendik (job ads, Expedia 'Lens Shopping Center') but show no official site. Only one query run - search budget exhausted, re-search advised.",
-   "query": "\"Lens AVM\" Pendik İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "loca-istanbul-basaksehir",
-   "source_refs": [
-    "way/294876635"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Nothing relevant in results (one directory mention: 'KİPA Hipermarket Bahçeşehir LOCA'). Only one query run - search budget exhausted, re-search advised.",
-   "query": "\"LOCA İstanbul\" Başakşehir alışveriş merkezi çarşı",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "m1-meydan-merter",
-   "source_refs": [
-    "Q28940678"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results; only architect pages (Tabanlıoğlu, world-architects) and news. Only one query run - search budget exhausted, re-search advised.",
-   "query": "M1 Meydan Merter AVM resmi web sitesi meydanmerter",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": "Ownership change, possible rebrand: Gazete Vatan reports Metro Group sold Meydan Merter AVM, the buyer reportedly being shoe group Ziylan (an earlier claim named Pashador). Current name not confirmed by search.",
-   "status_note_url": "https://www.gazetevatan.com/ekonomi/merter-de-meydan-ayakkabici-ziylan-in-863281",
-   "lead": {
-    "kind": "sold",
-    "summary": "A newspaper reports Metro Group sold the mall; its current name is not confirmed."
-   }
-  },
-  {
-   "mall_id_at_search": "mayadrom-besiktas",
-   "source_refs": [
-    "way/403554079",
-    "Q28940577"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only Time Out listings ('Mayadrom Akatlar', Yıldırım Göker Cad., Akatlar-Etiler) appeared; no own-domain result. Only one query run - search budget exhausted, re-search advised.",
-   "query": "Mayadrom Akatlar AVM Beşiktaş resmi web sitesi mayadrom",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "merter-platform-residance-gungoren",
-   "source_refs": [
-    "way/719327120"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No official site in results: only real-estate/news pages on 'Platform Merter' (Eroğlu; Gen. Ali Rıza Gürcan Cad. 27, Güngören). realmerter.com in results is a different project (Real Merter).",
-   "query": "\"Merter Platform\" AVM Residence Güngören İstanbul resmi web sitesi",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": "Lead only: news in search results says owner Eroğlu Holding is preparing to convert Platform Merter Fashion Park (opened 2013 with Doğa Şehircilik) into an outlet; current state not verified.",
-   "status_note_url": "https://www.paradergi.com.tr/sektorler/2026/02/10/perakendecilerin-outletlerde-yer-kapma-yarisi-kizisti",
-   "lead": {
-    "kind": "converted",
-    "summary": "Trade press reports the owner is preparing to convert it into an outlet."
-   }
-  },
-  {
-   "mall_id_at_search": "metro",
-   "source_refs": [
-    "Q28940590"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No mall named 'Metro AVM' found. metro-tr.com appears only as the national site of the METRO Türkiye wholesale chain (Yandex listings of its Ataşehir and Denizli stores), not a mall site.",
-   "query": "\"Metro AVM\" alışveriş merkezi İstanbul \"metro-tr.com\"",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "metro-grossmarket-merter-bahcelievler",
-   "source_refs": [
-    "way/307866746"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No page for the Merter store on Metro's own domain in results; only job ads (kariyer.net: 'METRO Türkiye, Merter Mağazası'), Yandex map listings of other branches and a LinkedIn profile.",
-   "query": "metro-tr.com mağazalar Merter mağazası Metro Türkiye",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "metronom-basaksehir",
-   "source_refs": [
-    "way/892454657"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Directory hits only: e-sehir.com lists 'Metronom Avm' ~0.5 km from Terasium AVM; firmasec.com lists 'Metronom Alışveriş ve Yaşam Merkezi' in Başakşehir. No own domain in results.",
-   "query": "\"Metronom AVM\" Başakşehir İstanbul",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "minimall-cekmekoy",
-   "source_refs": [
-    "way/1390905855"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Two searches returned no page mentioning a MiniMall / Mini Mall in Çekmeköy; results were about other centres (Ağaoğlu ÇekmeköyPark, Moda Club Çekmeköy).",
-   "query": "\"MiniMall\" AVM Çekmeköy İstanbul",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "misstanbul-basaksehir",
-   "source_refs": [
-    "way/383969974"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only 'Misstanbul Evleri' (housing complex, Başak Mah.) appears, via a Yandex Maps listing of a nearby BİM; no mall website. Single search (search budget ran out).",
-   "query": "\"Misstanbul\" AVM Başakşehir İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "narcity-maltepe",
-   "source_refs": [
-    "way/544489348"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Results describe Narcity as a Tepe İnşaat housing project in Başıbüyük, Maltepe, with an Uyum supermarket inside; no shopping-centre website. Single search.",
-   "query": "\"Narcity\" AVM Maltepe İstanbul alışveriş merkezi",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "oasis-cadde-bagcilar",
-   "source_refs": [
-    "way/1193664649",
-    "wikipedia:12"
-   ],
-   "url": "https://www.oasiscadde.com/",
-   "kind": "own_site",
-   "evidence": "Results 'Floor Plan' https://www.oasiscadde.com/en/floor-plan/ and 'Hizmet' (/marka-kategorileri/hizmet/); site lists '15 Temmuz Mh. Bahar Cd. No: 45 Bağcılar / İstanbul', a Nurol GYO subsidiary.",
-   "query": "\"Oasis Cadde\" nurolgyo.com projeler Nurol Park Oasis Cadde [allowed_domains: nurolgyo.com, oasiscadde.com and variants]",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": "Rebranded: search results say it was formerly Oasis Designer Outlet (Nurol Park, Basın Ekspres) and was renamed Oasis Cadde.",
-   "status_note_url": "https://mobile.stevieawards.com/node/13842",
-   "lead": {
-    "kind": "rebranded",
-    "summary": "Search results say it was formerly Oasis Designer Outlet."
-   }
-  },
-  {
-   "mall_id_at_search": "opera-onur-carsisi-kadikoy",
-   "source_refs": [
-    "way/694706435"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No own site: results are an İBB planning PDF ('Opera Onur Carsisi'), travel guides and a thesis placing the arcade on Bahariye (Gen. Asım Gündüz) Cad., Osmanağa, Kadıköy.",
-   "query": "\"Opera Onur Çarşısı\" Kadıköy",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "paradise-beylikduzu",
-   "source_refs": [
-    "way/175838122",
-    "Q28940730"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only a Yandex Maps related-places entry mentions 'Paradise AVM' (rating 4.2). Nothing from paradiseavm.net or any other official domain in two searches.",
-   "query": "\"Paradise AVM\" Beylikdüzü İstanbul alışveriş merkezi paradiseavm",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "park-teras-beylikduzu",
-   "source_refs": [
-    "way/819709199"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No own site. Only an emlakkulisi news roundup names 'Beylikdüzü Park Teras AVM' (SSB Gayrimenkul / Beyaz İnşaat). Klepierre's 'Teras Park' in results is a different mall in Denizli.",
-   "query": "\"Parkteras\" OR \"Park Teras AVM\" Beylikdüzü alışveriş merkezi",
-   "confidence": "medium",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "piramit-carsi-basaksehir",
-   "source_refs": [
-    "way/1423989918"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "Only directory/route pages (e-sehir.com 'Piramit Çarşı Nerede Nasıl Gidilir', arasikackm.com 'Başakşehir 4.etap piramit carsi'); no own website. Single search.",
-   "query": "\"Piramit Çarşı\" Başakşehir İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "silivri-selimpasa-gece-pazari-silivri",
-   "source_refs": [
-    "node/12696892131",
-    "wikipedia:94"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No page about a Selimpaşa night market or a 'Silivri AVM' site; results were Silivri Köy Pazarı news and hotel listings near Maxi AVM / Vega AVM. Single search.",
-   "query": "Silivri Selimpaşa Gece Pazarı \"Silivri AVM\"",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "spotcular-carsisi-buyukcekmece",
-   "source_refs": [
-    "way/172372886"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions Spotçular Çarşısı; only general Büyükçekmece district pages. Single search (a second one was cut off by the search budget).",
-   "query": "\"Spotçular Çarşısı\" Büyükçekmece İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "tema-world-kucukcekmece",
-   "source_refs": [
-    "wikipedia:67"
-   ],
-   "url": "https://www.temaworld.com.tr/",
-   "kind": "own_site",
-   "evidence": "Result 'TEMA WORLD' https://www.temaworld.com.tr/en/ ; 'Contact - TEMA WORLD': Atakent Mahallesi, 243. Sokak No:28, Küçükçekmece. Yandex Maps listing also gives www.temaworld.com.tr.",
-   "query": "Tema World Atakent Küçükçekmece [allowed_domains: temaworld.com.tr; domain first shown by 'Tema World İstanbul Atakent resmi web sitesi mağazalar restoranlar \"temaworld\"']",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
-  },
-  {
-   "mall_id_at_search": "terminal-kadikoy-kadikoy",
-   "source_refs": [
-    "wikipedia:60"
-   ],
-   "url": "https://terminalkadikoy.com.tr/",
-   "kind": "own_site",
-   "evidence": "Result 'QNB Terminal Kadıköy' https://terminalkadikoy.com.tr/en/homepage/ ; 'Location - Terminal Kadıköy': Zühtüpaşa, Fahrettin Kerim Gökay Cd., Kadıköy, beneath the Söğütlüçeşme viaducts.",
-   "query": "Terminal Kadıköy [allowed_domains: terminalkadikoy.com.tr and variants, akfengyo.com.tr]",
-   "confidence": "high",
-   "fully_searched": true,
-   "status_note": "Now branded 'QNB Terminal Kadıköy' on its official site and in Akfen press releases (2026); the official site says it opened on 1 May 2025.",
-   "status_note_url": "https://www.akfen.com.tr/wp-content/uploads/2026/06/31.05.2026-Haziranda-Sehrin-Ritmi-QNB-Terminal-Kadikoyde.pdf",
-   "lead": {
-    "kind": "rebranded",
-    "summary": "The official site brands it 'QNB Terminal Kadıköy' and says it opened on 1 May 2025."
-   }
-  },
-  {
-   "mall_id_at_search": "tinaztepe-carsi-pasaji-bakirkoy",
-   "source_refs": [
-    "way/1123019484"
-   ],
-   "url": null,
-   "kind": null,
-   "evidence": "No result mentions Tınaztepe Çarşı Pasajı; results were general Bakırköy pages and İstiklal arcades. Single search.",
-   "query": "\"Tınaztepe Çarşı\" Pasajı Bakırköy İstanbul",
-   "confidence": "low",
-   "fully_searched": true,
-   "status_note": null,
-   "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "town-center-bakirkoy",
    "source_refs": [
-    "wikipedia:27"
+    "wikipedia:bakirkoy/town-center-avm"
    ],
    "url": null,
    "kind": null,
@@ -1678,12 +1816,13 @@
    "lead": {
     "kind": "may_be_closed",
     "summary": "An undated news article says tenants left and the building was offered to a single tenant."
-   }
+   },
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "tuzla-port-tuzla",
    "source_refs": [
-    "wikipedia:100"
+    "wikipedia:tuzla/tuzla-port"
    ],
    "url": null,
    "kind": null,
@@ -1693,43 +1832,52 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "uyum-carsi-beylikduzu",
    "source_refs": [
     "way/175838423"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "No result mentions Uyum Çarşı; only general Beylikdüzü pages and real-estate ads. Single search.",
-   "query": "\"Uyum Çarşı\" Beylikdüzü İstanbul",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No own domain. Only mention: filler text on an emlakjet.com Beylikdüzü listing page ('Uyum Çarşısı gibi alışveriş merkezleri, halkın ihtiyaçlarını karşılamak için çeşitli mağaza seçenekleri sunmaktadır'). Other hits: 'Migros Beylikdüzü' (timeout.com), Perlavista (Yandex Maps).",
+   "query": "\"Uyum Çarşı\" Beylikdüzü alışveriş merkezi ; \"Uyum Çarşı\" Beylikdüzü AVM resmi web sitesi mağazalar ; \"Uyum Çarşısı\" OR \"Uyum Çarşı\" Beylikdüzü Uyum Market çarşı",
+   "confidence": "high",
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "varisli-plaza-beykoz",
    "source_refs": [
     "way/462988163"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "No result mentions Varışlı Plaza; only Beykoz residential-project pages. Single search (a second one was cut off by the search budget).",
-   "query": "\"Varışlı Plaza\" Beykoz İstanbul",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No result mentions Varışlı Plaza (Özkan Sokak No:2) in 3 queries; only general Beykoz pages, emlakjet/trovit listings, Regus Beykoz and a different building, 'GÜLSAN PLAZA' (gulsanholding.com.tr, Kavacık), ignored as unrelated.",
+   "query": "\"Varışlı Plaza\" Beykoz ; Varışlı Plaza Özkan Sokak No:2 Beykoz iş merkezi ; \"Varisli Plaza\" OR \"Varışlı Plaza\" OR \"Varışlı İş Merkezi\" Beykoz",
+   "confidence": "high",
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "vega-silivri",
    "source_refs": [
     "way/857729229",
-    "wikipedia:95"
+    "wikipedia:silivri/vega-avm"
    ],
    "url": null,
    "kind": null,
@@ -1739,7 +1887,29 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "vega-sultangazi",
+   "source_refs": [
+    "way/948545270",
+    "ayd:4265",
+    "wikipedia:sultangazi/vega-avm"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No official site in 3 queries. Hits: sbarro.com 'Istanbul Tem Point Vega AVM' (Yunus Emre Lütfi Aykaç Bulvarı No:81 Sultangazi) and benefitsystems.com.tr 'mac-fit-vega' ('Vega AVM Sultangazi 81'). 'Vega AVM Silivri' hits (Expedia, getoccupi.com) are a namesake elsewhere - ignored.",
+   "query": "\"Vega\" AVM Sultangazi \"Lütfi Aykaç\" alışveriş merkezi mağazalar ; \"Vega AVM\" Sultangazi resmi web sitesi iletişim ; \"Vega İstanbul AVM\" Sultangazi mağazalar \"kat planı\" OR etkinlikler OR \"çalışma saatleri\"",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "verdemolino",
@@ -1754,12 +1924,70 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "viaport-marina-tuzla",
+   "source_refs": [
+    "node/4680929404",
+    "way/656066203",
+    "ayd:3490",
+    "wikipedia:tuzla/viaport-marina"
+   ],
+   "url": "https://www.viaportmarina.com/",
+   "kind": "own_site",
+   "evidence": "'Viaport Marina Tuzla - Ana Sayfa' (https://www.viaportmarina.com/?++utm_source=turksail); 'ALIŞVERİŞ MERKEZİ' (viaportmarina.com/tr/alisveris-merkezi); address '...34940 Tuzla, İstanbul'.",
+   "query": "Viaport Marina Tuzla alışveriş merkezi [allowed_domains=viaportmarina.com]",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "white-corner-beylikduzu",
+   "source_refs": [
+    "way/1032058157",
+    "ayd:3493"
+   ],
+   "searched_on": "2026-11-30",
+   "url": null,
+   "kind": "none_found",
+   "evidence": "No own domain. Only Emlak Kulisi tag pages (emlakkulisi.com/keywords/white-corner; Beyaz İnşaat project, 'White Corner AVM hergün sabah 10:00 ile akşam 22:00 arasında hizmet veriyor'), an emlakjet.com flat ad, wanderlog.com and a Yandex map link. No closure/rename news found.",
+   "query": "\"White Corner\" AVM Beylikdüzü alışveriş merkezi mağazalar ; \"White Corner AVM\" Beylikdüzü resmi web sitesi ; White Corner AVM Beylikdüzü kapandı OR yeniden açıldı OR isim değişti",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
+  },
+  {
+   "mall_id_at_search": "world-atlantis-pendik",
+   "source_refs": [
+    "way/274974484",
+    "ayd:3495",
+    "wikipedia:pendik/atlantis"
+   ],
+   "url": "https://www.worldatlantisavm.com/",
+   "kind": "own_site",
+   "evidence": "'World Atlantis Avm - Alışveriş ve Yaşam Merkezi' (https://www.worldatlantisavm.com/); footer 'Yenişehir Mah. Osmanlı Bulv. No: 6 Pendik/İSTANBUL'. Footer copyright 2017; .com.tr domain not indexed.",
+   "query": "World Atlantis AVM Pendik [allowed_domains=worldatlantis.com.tr, worldatlantisavm.com]",
+   "confidence": "high",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "yay-ada-maltepe",
    "source_refs": [
-    "wikipedia:73"
+    "wikipedia:maltepe/yay-ada-avm"
    ],
    "url": null,
    "kind": null,
@@ -1769,27 +1997,48 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
+  },
+  {
+   "mall_id_at_search": "yaylada-sureyyapasa-maltepe",
+   "source_refs": [
+    "ayd:3496"
+   ],
+   "url": "https://www.yaylada.com/",
+   "kind": "own_site",
+   "evidence": "'Yay/ada AVM' (https://www.yaylada.com/): main site shows a Maltepe, İstanbul address on Turgut Özal Bulvarı, tel 0216 441 34 22; Balıkesir branch sits on balikesir.yaylada.com.",
+   "query": "Yaylada Süreyyapaşa AVM [allowed_domains=yaylada.com]",
+   "confidence": "medium",
+   "fully_searched": true,
+   "status_note": null,
+   "status_note_url": null,
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "yolac-plaza-kadikoy",
    "source_refs": [
     "way/451340432"
    ],
+   "searched_on": "2026-11-30",
    "url": null,
-   "kind": null,
-   "evidence": "No result mentions Yolaç Plaza; only unrelated Kadıköy real-estate listings. Single search.",
-   "query": "\"Yolaç Plaza\" Kadıköy İstanbul",
-   "confidence": "low",
+   "kind": "none_found",
+   "evidence": "No result mentions 'Yolaç Plaza' in 3 queries (exact phrase; with Bağdat Caddesi; with Kızıltoprak/Zühtüpaşa). Hits were Bağdat Avenue wiki pages, an emlakjet.com listing 'Bağdat Caddesi Üzeri Vedathan İş Merkezinde Satılık Büro' and unrelated plazas such as Şişli Plaza.",
+   "query": "\"Yolaç Plaza\" Kadıköy Bağdat Caddesi ; \"Yolaç\" plaza Kızıltoprak OR Zühtüpaşa Kadıköy mağaza OR çarşı OR \"iş merkezi\" ; \"Yolaç Plaza\" OR \"Yolac Plaza\" İstanbul",
+   "confidence": "high",
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "also_searched_on": [
+    "2026-11-17"
+   ]
   },
   {
    "mall_id_at_search": "zeruj-mall-anatolia-pendik",
    "source_refs": [
-    "wikipedia:81"
+    "wikipedia:pendik/zeruj-mall-anatolia"
    ],
    "url": "https://zeruj.com/",
    "kind": "operator_page",
@@ -1799,13 +2048,14 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   },
   {
    "mall_id_at_search": "zeruj-port-zeytinburnu",
    "source_refs": [
     "way/566674410",
-    "wikipedia:112"
+    "wikipedia:zeytinburnu/zeruj-port"
    ],
    "url": "https://www.zerujport.com/",
    "kind": "own_site",
@@ -1815,7 +2065,8 @@
    "fully_searched": true,
    "status_note": null,
    "status_note_url": null,
-   "lead": null
+   "lead": null,
+   "searched_on": "2026-11-17"
   }
  ]
 }

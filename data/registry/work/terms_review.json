@@ -1,0 +1,993 @@
+{
+ "updated_at": "2026-11-30T20:19:27Z",
+ "what_this_is": "A reading aid, not a legal opinion. For each site: the terms/legal/privacy pages linked from its home page, and the sentences in them about automated access, copying or reuse, quoted as written. Flags are set by keyword rules. A missing terms page is not permission: floor plans are protected by copyright whether or not a site says so.",
+ "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+ "sites": [
+  {
+   "key": "212-outlet-bagcilar",
+   "site": "https://212outlet.com/",
+   "checked_at": "2026-11-30T20:17:53Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "8b220df95e7b1a97e6489a8f35ba97f640215d4cd152f67004654aff28decc70",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "airport-bakirkoy",
+   "site": "https://airportavm.com.tr/",
+   "checked_at": "2026-11-30T19:40:52Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://airportavm.com.tr/cerez-politikasi/",
+     "kind": "privacy",
+     "link_text": "Çerez Politikası"
+    },
+    {
+     "url": "https://airportavm.com.tr/kvkk-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "c126419d9674f6de6b33c76b6e02190681366147151ef66f4ba627f2bcdb42bd",
+   "pages": [
+    {
+     "url": "https://airportavm.com.tr/kvkk-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni",
+     "sha256": "1345d0a3682a9ca088471c653b43b1ebb754148c4462249212753f0ea7aeae32",
+     "text_chars": 13566,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "anatolium-marmara-kartal",
+   "site": "https://www.anatolium-marmara.com/",
+   "checked_at": "2026-11-30T19:40:58Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://anatolium-marmara.com/kurumsald/cerez-politikasi",
+     "kind": "privacy",
+     "link_text": "Çerez Politikası"
+    },
+    {
+     "url": "https://anatolium-marmara.com/kurumsald/aydinlatma-metni-kvkk",
+     "kind": "privacy",
+     "link_text": "Aydınlatma Metni"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "7526e2f87d7db1d4b1da8b46b3c7a95f11b09f0dad7641229326e52e9ec3004a",
+   "pages": [
+    {
+     "url": "https://anatolium-marmara.com/kurumsald/aydinlatma-metni-kvkk",
+     "kind": "privacy",
+     "link_text": "Aydınlatma Metni",
+     "sha256": "307cdd7707f4ed8e1f5366d63ebc4aaade99a5881bb5ec0714ed34853ed1e26f",
+     "text_chars": 6821,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "atakoy-galleria-bakirkoy",
+   "site": "https://www.galleria.com.tr/",
+   "checked_at": "2026-11-30T19:41:02Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "86c9a44bd7a89505ccc11a3cbe4c50d249d76a7d6cb5d393aaeeec16afdcb6ca",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "atlaspark-sultanbeyli",
+   "site": "https://atlasparkavm.com/",
+   "checked_at": "2026-11-30T19:41:05Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://atlasparkavm.com/privacy-policy/",
+     "kind": "privacy",
+     "link_text": "Çerez Aydınlatma Metni"
+    },
+    {
+     "url": "https://atlasparkavm.com/atlaspark-gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası"
+    },
+    {
+     "url": "https://atlasparkavm.com/kisisel-verilerin-islenmesine-iliskin-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "e7c41515a1e90a65ce79d04cbfab5c9bd13b0cc220d0af36ae58cb7447745fe9",
+   "pages": [
+    {
+     "url": "https://atlasparkavm.com/privacy-policy/",
+     "kind": "privacy",
+     "link_text": "Çerez Aydınlatma Metni",
+     "sha256": "fe3179badfc65809b32984ccf2156f65f878566c5f47c633d5b465ee5b9ae775",
+     "text_chars": 9641,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [
+       "© 2026 All Rights Reserved."
+      ],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://atlasparkavm.com/atlaspark-gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası",
+     "sha256": "f4ed59680909b454130f4bc43f61e6c9e65952782c8962f35ec90073e1dbcadb",
+     "text_chars": 16965,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [
+       "© 2026 All Rights Reserved."
+      ],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://atlasparkavm.com/kisisel-verilerin-islenmesine-iliskin-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni",
+     "sha256": "c5b5b6713d5c72a8d3a19747a61f11cc5c0094cad0e15ae41ba8367a884d3696",
+     "text_chars": 16829,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [
+       "© 2026 All Rights Reserved."
+      ],
+      "permission_contact": []
+     }
+    }
+   ],
+   "home_page_notice": {
+    "reuse": [
+     "© 2026 All Rights Reserved."
+    ]
+   },
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "biz-cevahir-halic-eyupsultan",
+   "site": "https://www.bizcevahirhalicavm.com/",
+   "checked_at": "2026-11-30T19:41:21Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "ffe660431afb12b51790cd220f2f9e5bfc7c3091e285af9eb8834ec17f49f660",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "buyaka-umraniye",
+   "site": "https://www.buyaka.com.tr/",
+   "checked_at": "2026-11-30T19:41:24Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "569ac7ab4a61b2963cf19be87f1016907d24cd18fb2fbe2508215e33a76f9805",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "carousel-bakirkoy",
+   "site": "https://carousel.com.tr/",
+   "checked_at": "2026-11-30T19:41:26Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://carousel.com.tr/cerez-politikasi/",
+     "kind": "privacy",
+     "link_text": "ÇEREZ POLİTİKASI"
+    },
+    {
+     "url": "https://carousel.com.tr/gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "GİZLİLİK POLİTİKASI"
+    },
+    {
+     "url": "https://carousel.com.tr/kvkk-genel-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK GENEL AYDINLATMA METNİ"
+    },
+    {
+     "url": "https://carousel.com.tr/kisisel-verilerin-korunmasi-basvuru/",
+     "kind": "privacy",
+     "link_text": "K.V.K.K BAŞVURU"
+    },
+    {
+     "url": "https://carousel.com.tr/kisisel-verilerin-korunmasi-hakkinda-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "K.V.K.K AYDINLATMA METNİ"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "c1fccdefb3e411a9dfe7ec573fec852363daad13a12d55c997d4ba2ed1f8343c",
+   "pages": [
+    {
+     "url": "https://carousel.com.tr/gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "GİZLİLİK POLİTİKASI",
+     "sha256": "a608d8d6650443f5e5ce628cf6d8352b1ddc8fdf49a1aa5f525163855049a562",
+     "text_chars": 9271,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://carousel.com.tr/kvkk-genel-aydinlatma-metni/",
+     "kind": "privacy",
+     "link_text": "KVKK GENEL AYDINLATMA METNİ",
+     "sha256": "5dbdda91b303b8aafa7e4693db7c48001aaa43a7305041551835e56d473cd739",
+     "text_chars": 7112,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://carousel.com.tr/kisisel-verilerin-korunmasi-basvuru/",
+     "kind": "privacy",
+     "link_text": "K.V.K.K BAŞVURU",
+     "sha256": "301f91359457da4713e1824c78b472679cdc75c3f78021a9cc27837988d5eb8d",
+     "text_chars": 5277,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "forum-istanbul-bayrampasa",
+   "site": "https://forumistanbul.com.tr/",
+   "checked_at": "2026-11-30T19:45:35Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "2829f08bf3b606384d458a6798185732fce594e8f739af0bee38538d73490d81",
+   "links_found": [],
+   "outcome": "read",
+   "pages": [
+    {
+     "url": "https://forumistanbul.com.tr/",
+     "kind": "privacy",
+     "link_text": "Çerez politikamızı okuyun",
+     "sha256": "2829f08bf3b606384d458a6798185732fce594e8f739af0bee38538d73490d81",
+     "text_chars": 3951,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "gungoren-park-gungoren",
+   "site": "https://gungorenparkavm.com.tr/",
+   "checked_at": "2026-11-30T19:45:40Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "pages": [],
+   "outcome": "unreachable"
+  },
+  {
+   "key": "istinyepark-sariyer",
+   "site": "https://istinyepark.com.tr/",
+   "checked_at": "2026-11-30T19:41:51Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://istinyepark.com.tr/pages/privacy-policy",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası"
+    },
+    {
+     "url": "https://istinyepark.com.tr/pages/aydinlatma-metni",
+     "kind": "privacy",
+     "link_text": "Aydınlatma Metni"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "dc46740bc37eaa806c25e3b405e4bab984cec20a306e5dbe6bb3afe41d05a3e1",
+   "pages": [
+    {
+     "url": "https://istinyepark.com.tr/pages/privacy-policy",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası",
+     "sha256": "9ca5143b00a71a9b4ac0cd1ed5743f18eb865660090827eb2969cfc326aa8c2b",
+     "text_chars": 5416,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://istinyepark.com.tr/pages/aydinlatma-metni",
+     "kind": "privacy",
+     "link_text": "Aydınlatma Metni",
+     "sha256": "a0ed0ce981ddf87e1b79d3916e70da3c71e0f9f5609243d35e9f190eed5b945a",
+     "text_chars": 5410,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "kale-outlet-center-gungoren",
+   "site": "https://kalecenter.com.tr/tr",
+   "checked_at": "2026-11-30T20:17:57Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "24f843a7999155b62e5d467905f0d4436cb7e10c9372dc45fa9dcf3fc236bad8",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "home_page_notice": {
+    "reuse": [
+     "Kale Outlet Center All Rights Reserved."
+    ]
+   },
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "kanyon-sisli",
+   "site": "https://www.kanyon.com.tr/tr",
+   "checked_at": "2026-11-30T19:41:58Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://www.kanyon.com.tr/bilgi",
+     "kind": "privacy",
+     "link_text": "Çerez Politikası"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "7dc4316b9a532c40d5b1bb857e07928da609aa5bce98b5bcede107603ce20d6f",
+   "pages": [
+    {
+     "url": "https://www.kanyon.com.tr/bilgi",
+     "kind": "privacy",
+     "link_text": "Kişisel Verilerin Korunması",
+     "sha256": "08259b681236ed4028a5063d8a9554cc2f292c270a7a4beaaad02d303e8181b5",
+     "text_chars": 4064,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "mall-of-istanbul-basaksehir",
+   "site": "https://www.mallofistanbul.com.tr/tr",
+   "checked_at": "2026-11-30T19:42:04Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "ded3bca42084a65b2ba3ebb7d919b05ddb2d50d71e89a3082ebbe6362592c6cf",
+   "pages": [],
+   "home_page_notice": {
+    "reuse": [
+     "© 2025 Mall of İstanbul Tüm Hakları Saklıdır."
+    ]
+   },
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "marmara-park-esenyurt",
+   "site": "https://www.marmarapark.com/",
+   "checked_at": "2026-11-30T20:18:00Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "994861ca55a38a2bbc3724a41ca41045f57d9a9c24c7796394b41dac42981df0",
+   "links_found": [
+    {
+     "url": "https://www.marmarapark.com/kullanim-sartlari/",
+     "kind": "terms",
+     "link_text": "Kullanım Şartları"
+    },
+    {
+     "url": "https://www.marmarapark.com/gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası"
+    }
+   ],
+   "outcome": "read",
+   "pages": [
+    {
+     "url": "https://www.marmarapark.com/kullanim-sartlari/",
+     "kind": "terms",
+     "link_text": "Kullanım Şartları",
+     "sha256": "b9c7d3c59607c0fa63985a08cdcb74398120fb9a46efe82ef54702ced743aca1",
+     "text_chars": 2453,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [
+       "tarafından hazırlanan grafiklerin her hakkı saklıdır.",
+       "Bilgi paylaşımı açısından bu sitede yazılan yazıların bazı şartları yerine getirmeniz halinde , ticari olmayan amaçlarla kullanımı özgürdür.",
+       "Yazı içeriklerinin hiçbiri isteğe göre değiştirilemez."
+      ],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://www.marmarapark.com/gizlilik-politikasi/",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası",
+     "sha256": "a5c25b52c90d24e5225422be9835f7056a0f0c86bd8b4a23510502cacd8e595a",
+     "text_chars": 79372,
+     "clauses": {
+      "automated_access": [
+       "Bu captcha hizmeti, otomatik programlar ve “bot” olarak bilinen komut dosyalarının web sitemizi kullanmasını zorlaştırmak için tasarlanmış, veri koruma dostu bir güvenlik önlemidir.",
+       "Veriler yalnızca yukarıda açıklanan şekilde spam ve botlara karşı korunmak amacıyla kullanılır.",
+       "Bu veri işlemenin hukuki dayanağı, GDPR Madde 6 paragraf 1 bent f uyarınca web sitemizi, - özellikle spam ve kitlesel istek saldırıları gibi-  kötü niyetli bot erişimlerine karşı koruma konusundaki meşru menfaatimizdir."
+      ],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": true,
+    "mentions_automated_access": true,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": true,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "metrocity-sisli",
+   "site": "https://metrocity.com.tr/",
+   "checked_at": "2026-11-30T19:42:06Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "eb4ac920519532d26c067685640edc1e46ed87f02b383ebfff17cf988c3ff6b7",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "metropol-istanbul-atasehir",
+   "site": "https://www.metropolistanbul.com/tr",
+   "checked_at": "2026-11-30T19:42:26Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "728f0ef7f47f8be0663b427ea4cce126530ea876996852ae37a7f4baef28daed",
+   "pages": [],
+   "home_page_notice": {
+    "reuse": [
+     "© 2026 Metropol Istanbul All Rights Reserved."
+    ]
+   },
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "nevcarsi-uskudar",
+   "site": "https://nevcarsiuskudar.com/tr",
+   "checked_at": "2026-11-30T20:18:10Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "0f7c900286265acd5f643c9c3436339ef92c890740be316894d08901d313dcd9",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "oasis-cadde-bagcilar",
+   "site": "https://www.oasiscadde.com/",
+   "checked_at": "2026-11-30T20:18:13Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "4f9a235c4d79e4ecc8426dec5f910b4de06b527398fcbb8bdbf103171960febc",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "home_page_notice": {
+    "reuse": [
+     "Copyright © OASIS CADDE, All Rights Reserved."
+    ]
+   },
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": true
+   }
+  },
+  {
+   "key": "omur-plaza-bahcelievler",
+   "site": "https://omurplaza.com/",
+   "checked_at": "2026-11-30T20:18:24Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "c1b832820eb1d615b90ca05850938098a51ca5659eba6c604d980fabab9b7405",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "ozdilekpark-istanbul-sisli",
+   "site": "https://www.ozdilekparkistanbul.com/",
+   "checked_at": "2026-11-30T20:18:27Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "68000c5737eea79f2dfa1d15b97876e7f91eaf52567f4bf0a20b3541a07754d1",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "pendorya-pendik",
+   "site": "https://www.pendorya.com/",
+   "checked_at": "2026-11-30T20:18:30Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "fd5e2f18107b90c19b7f8c350c5fdbb549fafa43cba7ee35f6bd4c9692512e75",
+   "links_found": [
+    {
+     "url": "https://www.pendorya.com/kvkk",
+     "kind": "privacy",
+     "link_text": "KVKK"
+    }
+   ],
+   "outcome": "read",
+   "pages": [
+    {
+     "url": "https://www.pendorya.com/kvkk",
+     "kind": "privacy",
+     "link_text": "KVKK",
+     "sha256": "362e2535e296378585172a0a0855f77e02862b612429486f848bbfbe3f4baf5a",
+     "text_chars": 2098,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "perpa-sisli",
+   "site": "https://www.perpa.com/",
+   "checked_at": "2026-11-30T19:42:29Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://www.perpa.com/posts/view/1195/gizlilik-politikasi",
+     "kind": "privacy",
+     "link_text": "Gizlilik Politikası"
+    }
+   ],
+   "outcome": "terms_pages_not_readable",
+   "home_sha256": "afb94ed31a7da104660bbeb6c6903b4eaa0e37732f74465cc90ff1078a8407be",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "source-ayd",
+   "site": "https://ayd.org.tr/",
+   "checked_at": "2026-11-30T19:42:59Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "3ef5f6413cc95337ec106205d2090da9f4245e3c11193dbd027169bceb176914",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "source-qlever",
+   "site": "https://qlever.dev/wikidata",
+   "checked_at": "2026-11-30T19:43:21Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "ea7d9560a2987e1ee81e81fd07894dd613d51dd795d7e854cccc2d196532df09",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "terminal-kadikoy-kadikoy",
+   "site": "https://terminalkadikoy.com.tr/",
+   "checked_at": "2026-11-30T19:42:36Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://terminalkadikoy.com.tr/kvkk/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni"
+    },
+    {
+     "url": "https://terminalkadikoy.com.tr/cerez-politikasi/",
+     "kind": "privacy",
+     "link_text": "Çerez Politikası"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "1fbe2cba0e87a56117bc5c9f4bc4159bfe3b51af3c29566d59d192c18a936192",
+   "pages": [
+    {
+     "url": "https://terminalkadikoy.com.tr/kvkk/",
+     "kind": "privacy",
+     "link_text": "KVKK Aydınlatma Metni",
+     "sha256": "53e153dca314ed44d40e25e16fbaf8a84cff8c05c4d9f6b5a4e0504fcc0ffc35",
+     "text_chars": 15201,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "tersane-istanbul-beyoglu",
+   "site": "https://www.tersaneistanbul.com.tr/",
+   "checked_at": "2026-11-30T19:42:41Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/kvkk",
+     "kind": "privacy",
+     "link_text": "Personal Data Protection"
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/privacy",
+     "kind": "privacy",
+     "link_text": "Privacy Notice"
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/cookies",
+     "kind": "privacy",
+     "link_text": "Cookie Notice"
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/data-subject",
+     "kind": "privacy",
+     "link_text": "Data Subject Application Form"
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/explicit-consent",
+     "kind": "privacy",
+     "link_text": "Explicit Consent Form"
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/commercial-message",
+     "kind": "privacy",
+     "link_text": "Commercial Message Consent"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "efffac909df3394296f3078456e41949fdbf135bfef051f08b3d153f28abe797",
+   "pages": [
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/kvkk",
+     "kind": "privacy",
+     "link_text": "Personal Data Protection",
+     "sha256": "44d21458f06b7710a94a8cb15da3ff6892ccc9078d8cf7a42a474b413e8ba012",
+     "text_chars": 24536,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/privacy",
+     "kind": "privacy",
+     "link_text": "Privacy Notice",
+     "sha256": "f84880332717eb5687bf33a271ff77e50fa36d28cd3543399636094e46695c6e",
+     "text_chars": 15082,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    },
+    {
+     "url": "https://www.tersaneistanbul.com.tr/legal/cookies",
+     "kind": "privacy",
+     "link_text": "Cookie Notice",
+     "sha256": "98e85f4b287924aabbd987cf2f03ab310abfdc5f49c2b983a36b1b84a4bdc86c",
+     "text_chars": 22742,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "vadistanbul-sariyer",
+   "site": "https://www.vadistanbul.com/",
+   "checked_at": "2026-11-30T20:18:34Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "home_sha256": "e0a0d37403e71d4323c147ba43499287748f0b5945d1df2e32141a366b63c16c",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "vendor-inmapper",
+   "site": "https://inmapper.com/",
+   "checked_at": "2026-11-30T19:43:19Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "732e3d19a83e368abd8d721626a1bc48f90e69c8151f472ba126347276c9db81",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "vendor-mallframe",
+   "site": "https://mallframe.com/",
+   "checked_at": "2026-11-30T19:43:01Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "pages": [],
+   "outcome": "http_404"
+  },
+  {
+   "key": "vendor-poilabs",
+   "site": "https://www.poilabs.com/tr/",
+   "checked_at": "2026-11-30T19:43:09Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [
+    {
+     "url": "https://www.poilabs.com/en/privacy-and-security/",
+     "kind": "privacy",
+     "link_text": "Security & Privacy"
+    }
+   ],
+   "outcome": "read",
+   "home_sha256": "99295db08e6f1847d7153add5f33c113887e887b03589877802d98c65925d5ca",
+   "pages": [
+    {
+     "url": "https://www.poilabs.com/en/privacy-and-security/",
+     "kind": "privacy",
+     "link_text": "Security & Privacy",
+     "sha256": "0758e35c4d30af49123dd0dee86138066df542b16a72f7af6c1224caa44b89ad",
+     "text_chars": 4106,
+     "clauses": {
+      "automated_access": [],
+      "reuse": [],
+      "permission_contact": []
+     }
+    }
+   ],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": false,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": false
+   }
+  },
+  {
+   "key": "watergarden-atasehir",
+   "site": "https://www.watergarden.com.tr/",
+   "checked_at": "2026-11-30T19:42:54Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "c491872d45a837c01c1d36fd8cdc4589e1842a8ae1b3bd1ec3a3ac0b2fc1be6a",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  },
+  {
+   "key": "wedding-world-evlilik-altin-bahcelievler",
+   "site": "https://www.kuyumcukentavm.com.tr/",
+   "checked_at": "2026-11-30T19:42:56Z",
+   "read_by": "the AI agent that compiled this registry (keyword rules plus its own reading); not a legal review",
+   "links_found": [],
+   "outcome": "no_terms_page_linked_from_home",
+   "home_sha256": "c25a0a850c34b016620682cdc5f95af573a17a1e2c60c770293eb15852e5ab70",
+   "pages": [],
+   "summary": {
+    "terms_page_found": false,
+    "mentions_automated_access": null,
+    "forbids_automated_access": null,
+    "restricts_copying_or_reuse": null,
+    "all_rights_reserved_notice": null
+   }
+  }
+ ]
+}

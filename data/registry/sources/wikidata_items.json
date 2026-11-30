@@ -1,6 +1,6 @@
 {
  "license": "CC0 1.0 — Wikidata",
- "retrieved_at": "2026-11-17T14:21:25Z",
+ "retrieved_at": "2026-11-30T19:17:09Z",
  "items": [
   {
    "qid": "Q595289",
@@ -498,9 +498,14 @@
    "label_en": "Carousel Shopping Center",
    "aliases_tr": [
     "Carousel alışveriş ve yaşam merkezi",
-    "Carousel Alışveriş ve Yaşam Merkezi"
+    "Carousel Alışveriş ve Yaşam Merkezi",
+    "Carousel AMV",
+    "Carousel AVM"
    ],
-   "aliases_en": [],
+   "aliases_en": [
+    "Carousel",
+    "Carousel AMV"
+   ],
    "description_tr": "İstanbul, Bakırköy'deki bir AVM",
    "description_en": "shopping mall in Bakırköy, Istanbul",
    "sitelinks": {
@@ -521,7 +526,9 @@
     "http://www.carousel.com.tr/"
    ],
    "official_name": [],
-   "inception": [],
+   "inception": [
+    "1995-01-01T00:00:00Z"
+   ],
    "date_of_official_opening": [],
    "dissolved": [],
    "date_of_official_closure": [],
@@ -2107,54 +2114,6 @@
    "coordinates": [],
    "official_website": [
     "http://www.pelicanmall.com.tr/"
-   ],
-   "official_name": [],
-   "inception": [],
-   "date_of_official_opening": [],
-   "dissolved": [],
-   "date_of_official_closure": [],
-   "state_of_use": [],
-   "floors_above_ground": [],
-   "floors_below_ground": [],
-   "located_in": [
-    {
-     "qid": "Q406",
-     "label_tr": "İstanbul",
-     "label_en": "Istanbul"
-    }
-   ],
-   "street_address": [],
-   "owned_by": [],
-   "operator": [],
-   "osm_relation_id": [],
-   "osm_way_id": [],
-   "osm_node_id": [],
-   "replaced_by": [],
-   "replaces": []
-  },
-  {
-   "qid": "Q28940542",
-   "url": "http://www.wikidata.org/entity/Q28940542",
-   "selected_by": [
-    "p131"
-   ],
-   "label_tr": "Carousel AVM",
-   "label_en": "Carousel Shopping Center",
-   "aliases_tr": [],
-   "aliases_en": [],
-   "description_tr": null,
-   "description_en": "shopping mall in Istanbul",
-   "sitelinks": {},
-   "instance_of": [
-    {
-     "qid": "Q11315",
-     "label_tr": "alışveriş merkezi",
-     "label_en": "shopping center"
-    }
-   ],
-   "coordinates": [],
-   "official_website": [
-    "http://www.carousel.com.tr/"
    ],
    "official_name": [],
    "inception": [],
@@ -9796,7 +9755,9 @@
    "owned_by": [],
    "operator": [],
    "osm_relation_id": [],
-   "osm_way_id": [],
+   "osm_way_id": [
+    "165521572"
+   ],
    "osm_node_id": [],
    "replaced_by": [],
    "replaces": []

@@ -1,6 +1,7 @@
 {
- "built_at": "2026-11-17T15:19:46Z",
+ "built_at": "2026-11-30T19:52:16Z",
  "note": "Pairs the matcher did not decide. Resolve by adding an entry to data/registry/overrides.json.",
+ "stale_overrides": [],
  "pairs": [
   {
    "a": "way/171559384",
@@ -206,11 +207,11 @@
   ],
   [
    "same official website host",
-   91
+   89
   ],
   [
    "same name (no position or district to compare)",
-   56
+   55
   ],
   [
    "same name within 1.5 km",
@@ -242,7 +243,7 @@
   ],
   [
    "duplicate Wikidata items with the same name",
-   8
+   7
   ],
   [
    "very similar name at the same place (OSM object not tagged shop=mall)",

@@ -1,5 +1,5 @@
 {
- "acquired_at": "2026-11-17T14:20:16Z",
+ "acquired_at": "2026-11-30T19:15:57Z",
  "sources": {
   "osm": {
    "via": "https://qlever.dev/api/osm-planet",
@@ -14,7 +14,7 @@
    "name_leads_candidates": 277,
    "malls_with_any_indoor_signal": 103,
    "second_pass": {
-    "clusters_without_position": 78,
+    "clusters_without_position": 79,
     "search_tokens": 42,
     "candidates": 284,
     "kept": 31
@@ -26,7 +26,7 @@
     "name_index": "Complete Wikidata, TTL from https://dumps.wikimedia.org/wikidatawiki/entities (latest-all.ttl.bz2 from 10.08.2026 munged, latest-lexemes.ttl.bz2 from 07.08.2026), updated LIVE"
    },
    "license": "CC0 1.0 — Wikidata",
-   "items": 374
+   "items": 373
   },
   "ayd": {
    "url": "https://ayd.org.tr/alisveris-merkezleri",
@@ -36,13 +36,24 @@
   },
   "wikipedia": {
    "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-   "revision_id": 38148688,
-   "entries": 113
+   "revision_id": 38510027,
+   "entries": 114
   },
   "ibb_acik_veri": {
    "url": "https://data.ibb.gov.tr/",
-   "status": "unreachable from the build environment (connection reset on every attempt)",
-   "used": false
+   "tried_at": "2026-11-30T19:17:13Z",
+   "used": false,
+   "status": "unreachable from the build environment",
+   "detail": "robots.txt request failed: ConnectionError"
+  },
+  "osm_alternatives_tried": {
+   "tried_on": "2026-11-30",
+   "overpass-api.de": "connection dropped during the TLS handshake, every attempt",
+   "download.geofabrik.de": "connection dropped during the TLS handshake, every attempt",
+   "overpass.kumi.systems": "answered after 88 s; its data is dated 2026-07-28, older than the QLever index",
+   "overpass.private.coffee": "front page answers; the API did not answer within 100 s",
+   "download.bbbike.org": "has a weekly İstanbul extract, but robots.txt disallows *.pbf for automated clients",
+   "download.openstreetmap.fr": "robots.txt disallows everything"
   }
  }
 }

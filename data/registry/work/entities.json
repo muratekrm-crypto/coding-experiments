@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-17T15:19:46Z",
+ "built_at": "2026-11-30T19:52:16Z",
  "osm_data_date": "2026-09-21",
  "entities": [
   {
@@ -97,9 +97,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:10",
+     "ref": "wikipedia:bagcilar/212-outlet",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "212 Outlet",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -110,7 +110,7 @@
     "way/288197584",
     "Q28940703",
     "ayd:3374",
-    "wikipedia:10"
+    "wikipedia:bagcilar/212-outlet"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -273,9 +273,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:35",
+     "ref": "wikipedia:beykoz/acrloft",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "AcrLoft",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -284,7 +284,7 @@
    "review_flags": [],
    "_records": [
     "node/3474488527",
-    "wikipedia:35"
+    "wikipedia:beykoz/acrloft"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -298,11 +298,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; Acrloft AVM is mentioned only in real-estate listings as a shopping spot near Acarkent/Kavacık in Beykoz.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No official site in 3 queries. The name appears only in emlakjet.com property ads ('Acrloft AVM, TED Koleji ve eğitim kurumları' near Acarkent, Beykoz; also spelled 'Acroloft AVM') and a neighbourhood-directory result listing 'ACR LOFT AVM' in Acarlar Mah. No own domain or operator page.",
     "fully_searched": true
    }
   },
@@ -491,9 +491,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:18",
+     "ref": "wikipedia:bakirkoy/airport-outlet",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Airport Outlet",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -504,7 +504,7 @@
     "way/201142654",
     "Q28940566",
     "ayd:3378",
-    "wikipedia:18"
+    "wikipedia:bakirkoy/airport-outlet"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -646,9 +646,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:107",
+     "ref": "wikipedia:uskudar/akasya-acibadem",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Akasya Acıbadem",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -659,7 +659,7 @@
     "relation/10098365",
     "Q109120045",
     "ayd:3379",
-    "wikipedia:107"
+    "wikipedia:uskudar/akasya-acibadem"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -774,9 +774,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:45",
+     "ref": "wikipedia:esenyurt/akbati",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Akbatı",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -787,7 +787,7 @@
     "way/178210090",
     "Q28940616",
     "ayd:3380",
-    "wikipedia:45"
+    "wikipedia:esenyurt/akbati"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -900,9 +900,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:33",
+     "ref": "wikipedia:besiktas/akmerkez",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Akmerkez",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -913,7 +913,7 @@
     "way/152827180",
     "Q1972427",
     "ayd:3381",
-    "wikipedia:33"
+    "wikipedia:besiktas/akmerkez"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -1019,9 +1019,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:32",
+     "ref": "wikipedia:bayrampasa/akvaryum",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Akvaryum",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1034,7 +1034,7 @@
     "way/1234702426",
     "Q28940530",
     "ayd:3382",
-    "wikipedia:32"
+    "wikipedia:bayrampasa/akvaryum"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -1142,9 +1142,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:101",
+     "ref": "wikipedia:umraniye/akyaka-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Akyaka Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1154,7 +1154,7 @@
    "_records": [
     "way/500367630",
     "ayd:3383",
-    "wikipedia:101"
+    "wikipedia:umraniye/akyaka-park"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -1232,9 +1232,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:63",
+     "ref": "wikipedia:kartal/anatolium-marmara",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Anatolium Marmara",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1244,7 +1244,7 @@
    "_records": [
     "way/462279225",
     "ayd:3384",
-    "wikipedia:63"
+    "wikipedia:kartal/anatolium-marmara"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -1318,11 +1318,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions an 'Andromeda AVM' in Ataşehir; hits were other Ataşehir malls (Novada, Brandium, Palladium, Metropol İstanbul).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result names an 'Andromeda AVM' in 3 queries. Nearest hit: borsaningundemi.com 'agaoglunun magazalarina yikim karari' (old item) - text says about 20 shops operate on the ground floor of Ağaoğlu's 'Andromeda Projesi' in Ataşehir. Other hits: Brandium, Palladium, Watergarden.",
     "fully_searched": true
    }
   },
@@ -1425,9 +1425,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:19",
+     "ref": "wikipedia:bakirkoy/aqua-florya",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Aqua Florya",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1438,7 +1438,7 @@
     "way/456765038",
     "Q28940493",
     "ayd:3385",
-    "wikipedia:19"
+    "wikipedia:bakirkoy/aqua-florya"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -1533,9 +1533,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:65",
+     "ref": "wikipedia:kucukcekmece/arena-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Arena Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1545,7 +1545,7 @@
    "_records": [
     "way/375580210",
     "ayd:3386",
-    "wikipedia:65"
+    "wikipedia:kucukcekmece/arena-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -1735,9 +1735,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:66",
+     "ref": "wikipedia:kucukcekmece/armonipark-outlet-center",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "ArmoniPark Outlet Center",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1749,7 +1749,7 @@
     "Q20470586",
     "Q28940604",
     "ayd:3387",
-    "wikipedia:66"
+    "wikipedia:kucukcekmece/armonipark-outlet-center"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -1875,9 +1875,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:82",
+     "ref": "wikipedia:sisli/astoria",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Astoria",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -1889,7 +1889,7 @@
     "Q6100263",
     "Q28940503",
     "ayd:3388",
-    "wikipedia:82"
+    "wikipedia:sisli/astoria"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -2052,11 +2052,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; 'Atakent City' appears only as a shopping-centre entry on a Yandex Maps page. Other hits were Arena Park, Tema World and 212 Outlet (different malls).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result mentions 'Atakent City' in three queries. Hits were other Atakent places: ArenaPark (gazetevatan.com, slug 'atakent-in-tek-alisveris-merkezi-arenapark-acildi'), 'Tema World İstanbul 2026' (deal-tr.com) and housing-project pages (emlakkulisi.com, deal-tr.com).",
     "fully_searched": true
    }
   },
@@ -2159,9 +2159,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:20",
+     "ref": "wikipedia:bakirkoy/atakoy-plus-a-plus",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Ataköy Plus (A Plus)",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -2172,7 +2172,7 @@
     "way/183164968",
     "Q28940484",
     "ayd:3376",
-    "wikipedia:20"
+    "wikipedia:bakirkoy/atakoy-plus-a-plus"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -2323,9 +2323,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:25",
+     "ref": "wikipedia:bakirkoy/galleria",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Galleria",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -2337,7 +2337,7 @@
     "Q3404681",
     "Q28940572",
     "ayd:3421",
-    "wikipedia:25"
+    "wikipedia:bakirkoy/galleria"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -2413,11 +2413,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No mall-run site in results; only a Milliyet article ('Ataköy Marina Park, rezidans ve alışveriş merkezinden oluşuyor'), the architect's page (tabanlioglu.com) and hotel/residence listings.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No mall-run site in 3 queries. Results: Milliyet '90’ların gözde mekânı Regata, AVM oldu' and '“GELECEKTE AVM’LER KATEGORiZE OLACAK”', tabanlioglu.com 'atakoy marina park regatta galleria shopping center', hotel portals for the residence. No closure or demolition news found.",
     "fully_searched": true
    }
   },
@@ -2523,9 +2523,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:42",
+     "ref": "wikipedia:buyukcekmece/atirus",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Atirus",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -2537,7 +2537,7 @@
     "Q4815850",
     "Q28940501",
     "ayd:3390",
-    "wikipedia:42"
+    "wikipedia:buyukcekmece/atirus"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -2629,7 +2629,9 @@
      "license": "CC0 1.0"
     }
    ],
-   "review_flags": [],
+   "review_flags": [
+    "status_lead_converted"
+   ],
    "_records": [
     "node/2547264126",
     "Q97832914"
@@ -2648,14 +2650,22 @@
    "include": true,
    "exclusion_reason": null,
    "mall_id": "atlas-pasaji-beyoglu",
-   "status_leads": [],
+   "status_leads": [
+    {
+     "kind": "converted",
+     "summary": "A news item of 17 March 2021 reports that the building reopened after restoration as İstanbul Sinema Müzesi and Atlas Sineması; it does not say whether the arcade's shops still trade.",
+     "source_url": "https://medyascope.tv/2021/03/17/istanbul-sinema-muzesi-ve-atlas-sinemasi-ziyarete-acildi-genel-mudur-ceyhun-tuzcu-taksim-kulturunun-en-onemli-noktalarindan-biri-ozune-uygun-sekilde-yenilendi/",
+     "found": "2026-11-30",
+     "verified": false
+    }
+   ],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No site for the passage itself; hits are Time Out/Cornucopia listings and news about Atlas Sineması and İstanbul Sinema Müzesi at the same address (İstiklal Cad. 131).",
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No site for the passage in 3 queries. Hits: timeout.com 'atlas pasaji', cornucopia.net 'atlas-cinema' listing (shows an e-mail at beyogluatlas.com; no such website in results), Daily Sabah arcade feature. Time Out gives istanbulsinemamuzesi.com for the Sinema Müzesi, not the passage.",
     "fully_searched": true
    }
   },
@@ -2730,9 +2740,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:96",
+     "ref": "wikipedia:sultanbeyli/atlaspark-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "AtlasPark AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -2742,7 +2752,7 @@
    "_records": [
     "way/1046776139",
     "ayd:3391",
-    "wikipedia:96"
+    "wikipedia:sultanbeyli/atlaspark-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -2844,9 +2854,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:21",
+     "ref": "wikipedia:bakirkoy/atrium",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Atrium",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -2857,7 +2867,7 @@
     "way/456765040",
     "Q28940720",
     "ayd:3392",
-    "wikipedia:21"
+    "wikipedia:bakirkoy/atrium"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -3018,9 +3028,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:0",
+     "ref": "wikipedia:arnavutkoy/avlu34",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Avlu34",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -3030,7 +3040,7 @@
    "_records": [
     "way/656998638",
     "ayd:3393",
-    "wikipedia:0"
+    "wikipedia:arnavutkoy/avlu34"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -3124,9 +3134,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:49",
+     "ref": "wikipedia:eyupsultan/axis-istanbul-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Axis İstanbul AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -3136,7 +3146,7 @@
    "_records": [
     "way/495821207",
     "ayd:3394",
-    "wikipedia:49"
+    "wikipedia:eyupsultan/axis-istanbul-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -3225,9 +3235,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:61",
+     "ref": "wikipedia:kagithane/axis-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "AXİS AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -3237,7 +3247,7 @@
    "_records": [
     "way/730274546",
     "ayd:3395",
-    "wikipedia:61"
+    "wikipedia:kagithane/axis-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -3337,9 +3347,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:43",
+     "ref": "wikipedia:buyukcekmece/aymerkez",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Aymerkez",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -3350,7 +3360,7 @@
     "way/454254433",
     "Q28940676",
     "ayd:3396",
-    "wikipedia:43"
+    "wikipedia:buyukcekmece/aymerkez"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -3649,11 +3659,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; 'Başak Center' appears only in a nearby-places list on an e-sehir.com page about Terasium AVM (1.20 km away, Başakşehir Mah.).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain. Only mention: 'Başak Center Nerede Nasıl Gidilir, Başak Center Haritası, Yol Tarifi Öğren' (e-sehir.com map/directions listing, Mevlana Celalettin Rumi Cad.). Other hits: Mall of Istanbul, Olimpa AVM (emlakkulisi.com), emlakjet.com shop ads.",
     "fully_searched": true
    }
   },
@@ -3923,9 +3933,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:36",
+     "ref": "wikipedia:beylikduzu/beylicium",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Beylicium",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -3936,7 +3946,7 @@
     "way/172312345",
     "Q28940520",
     "ayd:3397",
-    "wikipedia:36"
+    "wikipedia:beylikduzu/beylicium"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4026,9 +4036,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:53",
+     "ref": "wikipedia:eyupsultan/biz-cevahir",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Biz Cevahir",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4038,7 +4048,7 @@
    "_records": [
     "way/666884175",
     "ayd:3399",
-    "wikipedia:53"
+    "wikipedia:eyupsultan/biz-cevahir"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4210,9 +4220,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:1",
+     "ref": "wikipedia:atasehir/brandium",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Brandium",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4222,7 +4232,7 @@
    "_records": [
     "way/866790438",
     "ayd:3400",
-    "wikipedia:1"
+    "wikipedia:atasehir/brandium"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4324,9 +4334,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:2",
+     "ref": "wikipedia:atasehir/bulvar-216",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Bulvar 216",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4336,7 +4346,7 @@
    "_records": [
     "way/363154531",
     "ayd:3401",
-    "wikipedia:2"
+    "wikipedia:atasehir/bulvar-216"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4455,9 +4465,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:102",
+     "ref": "wikipedia:umraniye/buyaka",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Buyaka",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4468,7 +4478,7 @@
     "way/244100507",
     "Q137794109",
     "ayd:3402",
-    "wikipedia:102"
+    "wikipedia:umraniye/buyaka"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4680,9 +4690,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:89",
+     "ref": "wikipedia:sancaktepe/camsanpark-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "ÇamsanPark AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4691,7 +4701,7 @@
    "review_flags": [],
    "_records": [
     "way/571706435",
-    "wikipedia:89"
+    "wikipedia:sancaktepe/camsanpark-avm"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -4820,9 +4830,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:103",
+     "ref": "wikipedia:umraniye/canpark",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Canpark",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4834,7 +4844,7 @@
     "way/1199622321",
     "way/914093275",
     "ayd:3404",
-    "wikipedia:103"
+    "wikipedia:umraniye/canpark"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -4964,9 +4974,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:22",
+     "ref": "wikipedia:bakirkoy/capacity",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Capacity",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -4978,7 +4988,7 @@
     "Q6025391",
     "Q28940645",
     "ayd:3405",
-    "wikipedia:22"
+    "wikipedia:bakirkoy/capacity"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -5086,9 +5096,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:108",
+     "ref": "wikipedia:uskudar/capitol-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Capitol AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -5099,7 +5109,7 @@
     "way/866022515",
     "Q3404574",
     "ayd:3406",
-    "wikipedia:108"
+    "wikipedia:uskudar/capitol-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -5133,8 +5143,12 @@
      "source": "Wikidata Q5045568"
     },
     {
+     "name": "Carousel AMV",
+     "source": "Wikidata Q5045568"
+    },
+    {
      "name": "Carousel AVM",
-     "source": "Wikidata Q28940542"
+     "source": "Wikidata Q5045568"
     },
     {
      "name": "CAROUSEL ALISVERIS VE YASAM MERKEZI",
@@ -5170,6 +5184,10 @@
     {
      "year": 1995,
      "source": "AYD #3407"
+    },
+    {
+     "year": 1995,
+     "source": "Wikidata Q5045568 (inception)"
     }
    ],
    "floors": null,
@@ -5213,15 +5231,6 @@
      "license": "CC0 1.0"
     },
     {
-     "source": "wikidata",
-     "ref": "Q28940542",
-     "url": "https://www.wikidata.org/wiki/Q28940542",
-     "classes": [
-      "shopping center"
-     ],
-     "license": "CC0 1.0"
-    },
-    {
      "source": "ayd",
      "ref": "ayd:3407",
      "url": "https://ayd.org.tr/alisveris-merkezleri",
@@ -5230,9 +5239,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:23",
+     "ref": "wikipedia:bakirkoy/carousel",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Carousel",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -5242,9 +5251,8 @@
    "_records": [
     "way/162139987",
     "Q5045568",
-    "Q28940542",
     "ayd:3407",
-    "wikipedia:23"
+    "wikipedia:bakirkoy/carousel"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -5388,7 +5396,8 @@
     }
    ],
    "review_flags": [
-    "no_coordinates"
+    "no_coordinates",
+    "status_lead_not_a_mall"
    ],
    "_records": [
     "Q28940504"
@@ -5406,14 +5415,22 @@
    "include": true,
    "exclusion_reason": null,
    "mall_id": "carrefoursa",
-   "status_leads": [],
+   "status_leads": [
+    {
+     "kind": "not_a_mall",
+     "summary": "Search results show CarrefourSA corporate pages and several CarrefourSA-anchored centres, not one mall of this name; the entry may not describe a distinct mall.",
+     "source_url": "https://www.sozcu.com.tr/turkiye-nin-ilk-hipermarketi-sessiz-sedasiz-kapatildi-p324238",
+     "found": "2026-11-30",
+     "verified": false
+    }
+   ],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No dedicated mall site in results, only CarrefourSA corporate/investor pages, news and map listings. Entry is ambiguous: no district, several CarrefourSA-branded centres in İstanbul.",
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No dedicated 'CarrefourSA AVM' site; results suggest it is not one distinct mall. Shown: carrefoursa.com corporate/investor pages and several CarrefourSA-anchored centres (City's İstanbul AVM in Kozyatağı/İçerenköy, 'CarrefourSA Maltepe Park' on Wikipedia, 'CarrefourSA Ümraniye' on Time Out).",
     "fully_searched": true
    }
   },
@@ -5641,20 +5658,21 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:46",
+     "ref": "wikipedia:esenyurt/city-center",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "City Center",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
     }
    ],
    "review_flags": [
-    "no_coordinates"
+    "no_coordinates",
+    "possibly_same_as_another_entry"
    ],
    "_records": [
     "ayd:3411",
-    "wikipedia:46"
+    "wikipedia:esenyurt/city-center"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -5666,8 +5684,83 @@
    "exclusion_reason": null,
    "mall_id": "city-center-esenyurt",
    "status_leads": [],
-   "possibly_same_as": [],
+   "possibly_same_as": [
+    {
+     "mall_id": "city-center-outlet-esenyurt",
+     "why": "Both are in Esenyurt, and the official site AYD lists for 'City Center' is citycenteroutlet.com. The Wikipedia list carries the two names on separate lines (since revision 38510027); nothing confirms that they are two malls."
+    }
+   ],
    "website_search": null
+  },
+  {
+   "name": "City Center Outlet",
+   "name_source": "Wikipedia (lead)",
+   "aliases": [],
+   "former_names": [],
+   "district": "Esenyurt",
+   "district_source": "Wikipedia (lead) listing (no position to check it against)",
+   "district_conflicts": [],
+   "side": "Avrupa",
+   "address": null,
+   "address_source": null,
+   "lat": null,
+   "lon": null,
+   "coordinates_source": null,
+   "coordinates_note": "No open-licensed position found (not mapped in OSM under this name, no Wikidata coordinates).",
+   "osm_footprint": null,
+   "osm_footprint_area_m2_approx": null,
+   "website_candidates": [],
+   "opening_years": [],
+   "floors": null,
+   "osm_building_levels": null,
+   "status_hints": [],
+   "osm_indoor_signals": {},
+   "sources": [
+    {
+     "source": "wikipedia",
+     "ref": "wikipedia:esenyurt/city-center-outlet",
+     "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
+     "revision_id": 38510027,
+     "name_as_listed": "City Center Outlet",
+     "role": "lead only",
+     "license": "CC BY-SA 4.0"
+    }
+   ],
+   "review_flags": [
+    "no_coordinates",
+    "possibly_same_as_another_entry"
+   ],
+   "_records": [
+    "wikipedia:esenyurt/city-center-outlet"
+   ],
+   "evidence": "lead_only",
+   "evidence_sources": [
+    "Wikipedia (lead)"
+   ],
+   "edge_cases": [
+    {
+     "type": "outlet",
+     "why": "name contains 'outlet' ('outlet')"
+    }
+   ],
+   "include": true,
+   "exclusion_reason": null,
+   "mall_id": "city-center-outlet-esenyurt",
+   "status_leads": [],
+   "possibly_same_as": [
+    {
+     "mall_id": "city-center-esenyurt",
+     "why": "Both are in Esenyurt, and the official site AYD lists for 'City Center' is citycenteroutlet.com. The Wikipedia list carries the two names on separate lines (since revision 38510027); nothing confirms that they are two malls."
+    }
+   ],
+   "website_search": {
+    "searched_on": "2026-11-30",
+    "url": null,
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No own-domain result in 2 queries. Emlak Kulisi items describe 'Esenyurt City Center AVM' (Namık Kemal Mah., Doğan Araslı Cad. No:79). The registry already lists 'City Center' (Esenyurt) with the official site citycenteroutlet.com; this list entry is probably the same mall.",
+    "fully_searched": true
+   }
   },
   {
    "name": "City's İstanbul",
@@ -5701,9 +5794,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:3",
+     "ref": "wikipedia:atasehir/citys-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "City's İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -5715,7 +5808,7 @@
     "possibly_same_as_another_entry"
    ],
    "_records": [
-    "wikipedia:3"
+    "wikipedia:atasehir/citys-istanbul"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -5850,9 +5943,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:84",
+     "ref": "wikipedia:sisli/citys-nisantasi",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "City's Nişantaşı",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -5863,7 +5956,7 @@
     "way/326881813",
     "Q28940594",
     "ayd:3412",
-    "wikipedia:84"
+    "wikipedia:sisli/citys-nisantasi"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -6053,9 +6146,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:39",
+     "ref": "wikipedia:beyoglu/demiroren-istiklal",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Demirören İstiklal",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -6068,7 +6161,7 @@
     "way/571689261",
     "Q28940490",
     "ayd:3413",
-    "wikipedia:39"
+    "wikipedia:beyoglu/demiroren-istiklal"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -6179,9 +6272,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:28",
+     "ref": "wikipedia:basaksehir/deposite-outlet",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Deposite Outlet",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -6192,7 +6285,7 @@
     "way/626017324",
     "Q28940507",
     "ayd:3414",
-    "wikipedia:28"
+    "wikipedia:basaksehir/deposite-outlet"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -6390,9 +6483,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:110",
+     "ref": "wikipedia:uskudar/emaar-square-mall",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Emaar Square Mall",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -6404,7 +6497,7 @@
     "way/352115756",
     "Q141641476",
     "ayd:3416",
-    "wikipedia:110"
+    "wikipedia:uskudar/emaar-square-mall"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -6911,9 +7004,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:52",
+     "ref": "wikipedia:eyupsultan/eyup-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Eyüp Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -6923,7 +7016,7 @@
    "_records": [
     "way/795949730",
     "ayd:3418",
-    "wikipedia:52"
+    "wikipedia:eyupsultan/eyup-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -6995,9 +7088,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:44",
+     "ref": "wikipedia:buyukcekmece/first-avenue-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "First Avenue AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7006,7 +7099,7 @@
    "review_flags": [],
    "_records": [
     "way/1326094387",
-    "wikipedia:44"
+    "wikipedia:buyukcekmece/first-avenue-avm"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -7131,9 +7224,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:24",
+     "ref": "wikipedia:bakirkoy/flyinn",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Flyinn",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7144,7 +7237,7 @@
     "way/508088771",
     "Q28940686",
     "ayd:3419",
-    "wikipedia:24"
+    "wikipedia:bakirkoy/flyinn"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -7277,9 +7370,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:31",
+     "ref": "wikipedia:bayrampasa/forum-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Forum İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7290,7 +7383,7 @@
     "way/401781146",
     "Q6097672",
     "ayd:3420",
-    "wikipedia:31"
+    "wikipedia:bayrampasa/forum-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -7427,9 +7520,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:40",
+     "ref": "wikipedia:beyoglu/galataport",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Galataport",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7441,7 +7534,7 @@
    "_records": [
     "way/1343181477",
     "way/928009755",
-    "wikipedia:40"
+    "wikipedia:beyoglu/galataport"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -7530,9 +7623,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:41",
+     "ref": "wikipedia:beyoglu/grand-pera",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Grand Pera",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7542,7 +7635,7 @@
    "_records": [
     "node/6186105280",
     "ayd:3422",
-    "wikipedia:41"
+    "wikipedia:beyoglu/grand-pera"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -7604,9 +7697,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:68",
+     "ref": "wikipedia:maltepe/grandhaus",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Grandhaus (kapatıldı)",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7615,7 +7708,7 @@
    "review_flags": [],
    "_records": [
     "way/178773181",
-    "wikipedia:68"
+    "wikipedia:maltepe/grandhaus"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -7778,9 +7871,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:11",
+     "ref": "wikipedia:bagcilar/guneslipark",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Güneşlipark",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7790,7 +7883,7 @@
    "_records": [
     "way/571532967",
     "ayd:3423",
-    "wikipedia:11"
+    "wikipedia:bagcilar/guneslipark"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -7884,9 +7977,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:56",
+     "ref": "wikipedia:gungoren/gungoren-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Güngören Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -7896,7 +7989,7 @@
    "_records": [
     "way/1031028928",
     "ayd:3424",
-    "wikipedia:56"
+    "wikipedia:gungoren/gungoren-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -8191,9 +8284,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:69",
+     "ref": "wikipedia:maltepe/hilltown-kucukyali",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Hilltown Küçükyalı",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -8204,7 +8297,7 @@
     "way/660103529",
     "Q139960730",
     "ayd:3426",
-    "wikipedia:69"
+    "wikipedia:maltepe/hilltown-kucukyali"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -8339,9 +8432,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:54",
+     "ref": "wikipedia:fatih/asitane-historia",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Asitane Historia",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -8353,7 +8446,7 @@
     "Q6084137",
     "Q28940592",
     "ayd:3427",
-    "wikipedia:54"
+    "wikipedia:fatih/asitane-historia"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -8529,9 +8622,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:75",
+     "ref": "wikipedia:pendik/home-city",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Home City",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -8541,7 +8634,7 @@
    "_records": [
     "way/596173054",
     "ayd:3429",
-    "wikipedia:75"
+    "wikipedia:pendik/home-city"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -9124,9 +9217,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:83",
+     "ref": "wikipedia:sisli/cevahir",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Cevahir",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9137,7 +9230,7 @@
     "way/46962419",
     "Q1057835",
     "ayd:3432",
-    "wikipedia:83"
+    "wikipedia:sisli/cevahir"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -9365,9 +9458,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:91",
+     "ref": "wikipedia:sariyer/istinye-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "İstinye Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9378,7 +9471,7 @@
     "way/163625174",
     "Q8080241",
     "ayd:3434",
-    "wikipedia:91"
+    "wikipedia:sariyer/istinye-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -9467,9 +9560,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:64",
+     "ref": "wikipedia:kartal/istmarina",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "İstmarina",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9479,7 +9572,7 @@
    "_records": [
     "way/491109460",
     "ayd:3435",
-    "wikipedia:64"
+    "wikipedia:kartal/istmarina"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -9652,9 +9745,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:13",
+     "ref": "wikipedia:bahcelievler/kadir-has",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Kadir Has",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9665,7 +9758,7 @@
     "node/13200890454",
     "Q28940524",
     "ayd:3436",
-    "wikipedia:13"
+    "wikipedia:bahcelievler/kadir-has"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -9778,9 +9871,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:57",
+     "ref": "wikipedia:gungoren/kale-outlet-center",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Kale Outlet Center",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9791,7 +9884,7 @@
     "way/1052805855",
     "Q28940670",
     "ayd:3437",
-    "wikipedia:57"
+    "wikipedia:gungoren/kale-outlet-center"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -9932,9 +10025,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:85",
+     "ref": "wikipedia:sisli/kanyon-levent",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Kanyon Levent",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -9946,7 +10039,7 @@
     "way/152274167",
     "Q1593303",
     "ayd:3438",
-    "wikipedia:85"
+    "wikipedia:sisli/kanyon-levent"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -10099,11 +10192,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Only a directory listing (firmasec: 'TFYCM Kemermall Alışveriş Merkezi', Göktürk/Kemerburgaz) appeared; no own-domain result. Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "Only a directory page in 3 queries: firmasec.com 'tfycm kemermall alisveris merkezi' (Göktürk - Kemerburgaz, İstanbul Caddesi). kemermall.com.tr never appeared, even when quoted in the query. No closure or rename news found; 'Kemer' (Antalya) shopping hits are unrelated.",
     "fully_searched": true
    }
   },
@@ -10174,11 +10267,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result from kentcarsi.com or another own domain; only an Emlak Kulisi item on a Kentplus Ataşehir 'Çarşı'. Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No page from kentcarsi.com or another own domain in results (target notes its robots.txt forbids crawlers, so absence proves little). Emlak Kulisi item (slug 'kentplus-kiralik-dukkan') covers 'Kentplus Çarşı', Batı Ataşehir; a Kentplus result mentions 'Kent Çarşı AVM' nearby.",
     "fully_searched": true
    }
   },
@@ -10253,11 +10346,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Chain site kipaavm.com.tr ('Kipa Alışveriş Merkezleri') is indexed only with old Silivri event pages, e.g. https://www.kipaavm.com.tr/etkinlikler/39; no current Silivri mall page in results",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own/operator site in 3 queries; kipaavm.com.tr never appeared. Hits: bilet.com 'Silivri Kipa Movie Tickets', secretcv.com 'Kipa Silivri Avm İş İlanları', emlakkulisi.com tag page 'silivri-kipa'. t24 'Kipa'dan zararına AVM satışı': result text gives a 2018 Çerkezköy sale, not Silivri.",
     "fully_searched": true
    }
   },
@@ -10287,9 +10380,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:17",
+     "ref": "wikipedia:bahcelievler/koctas-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Koçtaş AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -10299,7 +10392,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:17"
+    "wikipedia:bahcelievler/koctas-avm"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -10317,11 +10410,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No page for a 'Koçtaş AVM' in Bahçelievler in results (only Yandex, Armut, district guides, Emlak Kulisi). Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No mall named 'Koçtaş AVM' in 3 queries; likely not a distinct mall. Only the Koçtaş store chain appears: koctas.com.tr page '/elma-avm/s/5855' with address 'Bahçelievler Mh. D100 Bulvarı No:40, İstanbul, 34893' (Bahçelievler as a mahalle), Armut 'Koçtaş Montaj · Bahçelievler', district guides.",
     "fully_searched": true
    }
   },
@@ -10497,9 +10590,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:58",
+     "ref": "wikipedia:kadikoy/kozzy",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Kozzy",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -10509,7 +10602,7 @@
    "_records": [
     "way/187777789",
     "ayd:3442",
-    "wikipedia:58"
+    "wikipedia:kadikoy/kozzy"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -10551,9 +10644,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:80",
+     "ref": "wikipedia:pendik/lens-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Lens AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -10563,7 +10656,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:80"
+    "wikipedia:pendik/lens-avm"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -10576,11 +10669,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Results confirm Lens AVM / Lens İstanbul AVM in Pendik (job ads, Expedia 'Lens Shopping Center') but show no official site. Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No official site in 3 queries. Hits: expedia/hotels.com 'Lens Shopping Center' (Pendik), kariyer.net job ads 'Lens AVM', turkiyegazetesi.com.tr 'lensistanbul-ilkbahar-kampanyasi-basladi' (Lens Yapı, Kurtköy), steelradar.com press item on 29 Ekim at 'Lens İstanbul Yaşam Merkezi'.",
     "fully_searched": true
    }
   },
@@ -10640,11 +10733,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Nothing relevant in results (one directory mention: 'KİPA Hipermarket Bahçeşehir LOCA'). Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result named 'LOCA İstanbul', no own domain. A 'Loca' in Bahçeşehir appears in 'Bahçeşehir Loca'da Devren Kiralık Restoran' (emlakjet.com ad) and a 2012 Sabah column (sabah.com.tr, slug 'bahcesehirde-ucubelige-neden-devam-ediliyor'); results do not confirm it is the same place.",
     "fully_searched": true
    }
   },
@@ -10698,7 +10791,8 @@
    ],
    "review_flags": [
     "no_coordinates",
-    "district_inferred_from_name"
+    "district_inferred_from_name",
+    "status_lead_may_be_closed"
    ],
    "_records": [
     "ayd:3443"
@@ -10716,14 +10810,22 @@
    "include": true,
    "exclusion_reason": null,
    "mall_id": "m1-kartal-kartal",
-   "status_leads": [],
+   "status_leads": [
+    {
+     "kind": "may_be_closed",
+     "summary": "Undated property-news items say the mall is to be demolished and replaced by a housing project.",
+     "source_url": "https://emlakkulisi.com/guncel/m1-merkez-kartal-avm-son-durum/681137",
+     "found": "2026-11-30",
+     "verified": false
+    }
+   ],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Nothing indexed on m1kartal.com.tr (domain-restricted search returned no results); a neutral search could not be run because the shared WebSearch budget was exhausted",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain in results. Emlak Kulisi item (emlakkulisi.com, slug 'm1-merkez-kartal-avm-son-durum') says M1 Merkez Kartal AVM is to be demolished for housing. Other hits: 'Tepe M1 AVM Nerede Nasıl Gidilir' (e-sehir.com directory), 'M1 Adana AVM' app (apps.apple.com), sikayetvar.com/m1.",
     "fully_searched": true
    }
   },
@@ -10774,7 +10876,7 @@
    ],
    "review_flags": [
     "no_coordinates",
-    "status_lead_sold"
+    "status_lead_may_be_closed"
    ],
    "_records": [
     "Q28940678"
@@ -10794,20 +10896,20 @@
    "mall_id": "m1-meydan-merter",
    "status_leads": [
     {
-     "kind": "sold",
-     "summary": "A newspaper reports Metro Group sold the mall; its current name is not confirmed.",
-     "source_url": "https://www.gazetevatan.com/ekonomi/merter-de-meydan-ayakkabici-ziylan-in-863281",
-     "found": "2026-11-17",
+     "kind": "may_be_closed",
+     "summary": "Undated property-news items say the mall, sold by Metro Group, is to be demolished and replaced by a housing project; its current state is not confirmed.",
+     "source_url": "https://emlakkulisi.com/guncel/merter-meydan-avm-konut-projesi/708276",
+     "found": "2026-11-30",
      "verified": false
     }
    ],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; only architect pages (Tabanlıoğlu, world-architects) and news. Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No official site in 3 open queries: tabanlioglu.com 'm1 merter meydan', world-architects.com 'M1 Meydan Merter', Gazete Vatan, Emlak Kulisi, a Mondaq notice on the mall's sale. meydanmerter.com.tr never appeared; a domain-restricted check of it was not run (3-query cap).",
     "fully_searched": true
    }
   },
@@ -10891,9 +10993,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:29",
+     "ref": "wikipedia:basaksehir/mall-of-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Mall of İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -10903,7 +11005,7 @@
    "_records": [
     "Q28940483",
     "ayd:3444",
-    "wikipedia:29"
+    "wikipedia:basaksehir/mall-of-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -11005,9 +11107,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:70",
+     "ref": "wikipedia:maltepe/maltepe-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Maltepe Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -11018,7 +11120,7 @@
     "way/405937623",
     "Q5046050",
     "ayd:3410",
-    "wikipedia:70"
+    "wikipedia:maltepe/maltepe-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -11094,9 +11196,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:71",
+     "ref": "wikipedia:maltepe/maltepe-piazza",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Maltepe Piazza",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -11107,7 +11209,7 @@
    ],
    "_records": [
     "ayd:3469",
-    "wikipedia:71"
+    "wikipedia:maltepe/maltepe-piazza"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -11184,9 +11286,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:76",
+     "ref": "wikipedia:pendik/marinturk",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Marintürk",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -11197,7 +11299,7 @@
    ],
    "_records": [
     "ayd:3445",
-    "wikipedia:76"
+    "wikipedia:pendik/marinturk"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -11220,12 +11322,13 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
-    "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "searched_on": "2026-11-30",
+    "url": "https://www.marinturkavm.com/tr/magazalar",
+    "kind": "own_site",
+    "confidence": "high",
+    "evidence": "Domain-restricted search returned 10 pages of www.marinturkavm.com, e.g. 'mağazalar - Pendik - Marinturk Alisveris ve Yasam Merkezi' and an 'iletişim' page; address shown: Batı Mah., Sahil Yolu 34890 Pendik. Open queries showed no mall site (marina guides, directories); site root not listed.",
+    "fully_searched": true,
+    "new_domain": false
    }
   },
   {
@@ -11392,9 +11495,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:26",
+     "ref": "wikipedia:bakirkoy/marmara-forum",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Marmara Forum",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -11405,7 +11508,7 @@
     "way/1273541163",
     "Q6095613",
     "ayd:3446",
-    "wikipedia:26"
+    "wikipedia:bakirkoy/marmara-forum"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -11509,9 +11612,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:47",
+     "ref": "wikipedia:esenyurt/marmara-park",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Marmara Park",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -11522,7 +11625,7 @@
     "way/218513250",
     "Q31189189",
     "ayd:3447",
-    "wikipedia:47"
+    "wikipedia:esenyurt/marmara-park"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -11643,12 +11746,12 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "kind": "none_found",
+    "confidence": "medium",
+    "evidence": "No official site in 3 queries; maxi.com.tr never appeared. Hits: timeout.com 'Maxi Shopping City', e-sehir.com 'Maxi AVM Nerede Nasıl Gidilir', hotels.com 'Hotels near Maxi AVM Silivri'. Only listing/travel pages (getoccupi.com 'vega-maxi-avm', Expedia 'Vega AVM Silivri') tie it to the Vega name.",
+    "fully_searched": true
    }
   },
   {
@@ -11731,11 +11834,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Only Time Out listings ('Mayadrom Akatlar', Yıldırım Göker Cad., Akatlar-Etiler) appeared; no own-domain result. Only one query run - search budget exhausted, re-search advised.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "Only timeout.com listings in 3 queries: 'Mayadrom Akatlar' (Yıldırım Göker Caddesi, Akatlar-Etiler; opened 1998) and a separate 'Mayadrom Uptown'. mayadrom.com.tr never appeared, even when quoted in the query. No closure, demolition or rename news found.",
     "fully_searched": true
    }
   },
@@ -11841,12 +11944,12 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain in results. Only Emlak Kulisi items (emlakkulisi.com, slugs 'merkez-kayasehir-gorucuye-cikti', 'avm-icin-sehir-magazalari-siraya-girdi') on Makro İnşaat's project, 'Kayaşehir'in ilk ve tek alışveriş merkezi'. The closure/rename query returned only other malls.",
+    "fully_searched": true
    }
   },
   {
@@ -12249,9 +12352,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:86",
+     "ref": "wikipedia:sisli/metrocity",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Metrocity",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12262,7 +12365,7 @@
     "way/587036059",
     "Q2349895",
     "ayd:3451",
-    "wikipedia:86"
+    "wikipedia:sisli/metrocity"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12350,9 +12453,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:104",
+     "ref": "wikipedia:umraniye/metrocorner",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Metrocorner",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12362,7 +12465,7 @@
    "_records": [
     "way/837572467",
     "ayd:3450",
-    "wikipedia:104"
+    "wikipedia:umraniye/metrocorner"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12452,9 +12555,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:105",
+     "ref": "wikipedia:umraniye/metrogarden",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Metrogarden",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12464,7 +12567,7 @@
    "_records": [
     "way/1059048117",
     "ayd:3452",
-    "wikipedia:105"
+    "wikipedia:umraniye/metrogarden"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12613,9 +12716,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:4",
+     "ref": "wikipedia:atasehir/metropol-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Metropol İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12626,7 +12729,7 @@
     "node/6862325256",
     "way/363642153",
     "ayd:4264",
-    "wikipedia:4"
+    "wikipedia:atasehir/metropol-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12713,9 +12816,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:14",
+     "ref": "wikipedia:bahcelievler/metroport",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Metroport",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12727,7 +12830,7 @@
    "_records": [
     "Q28940715",
     "ayd:3453",
-    "wikipedia:14"
+    "wikipedia:bahcelievler/metroport"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12906,9 +13009,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:106",
+     "ref": "wikipedia:umraniye/meydan-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Meydan İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -12919,7 +13022,7 @@
     "node/10304125235",
     "Q6023117",
     "ayd:3454",
-    "wikipedia:106"
+    "wikipedia:umraniye/meydan-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -12935,12 +13038,13 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
-    "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "searched_on": "2026-11-30",
+    "url": "http://misavm.com/tr/magazalar/kampanyalar",
+    "kind": "own_site",
+    "confidence": "high",
+    "evidence": "Domain-restricted search returned 10 pages of misavm.com, e.g. 'Meydan İstanbul AVM - Kampanyalar' and 'Meydan İstanbul Alışveriş ve Yaşam Merkezi - MAVİ' (all under http://misavm.com/tr/magazalar/). Two open queries showed no mall-run site (IKEA/Tesla store pages, Posta, architecture sites).",
+    "fully_searched": true,
+    "new_domain": false
    }
   },
   {
@@ -13043,9 +13147,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:37",
+     "ref": "wikipedia:beylikduzu/beylikduzu-migros",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Beylikdüzü Migros",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -13056,7 +13160,7 @@
     "way/171559750",
     "Q28940600",
     "ayd:3398",
-    "wikipedia:37"
+    "wikipedia:beylikduzu/beylikduzu-migros"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -13203,11 +13307,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Only 'Misstanbul Evleri' (housing complex, Başak Mah.) appears, via a Yandex Maps listing of a nearby BİM; no mall website. Single search (search budget ran out).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain or operator page. Only 'Vefa Group İnşaat'tan Missistanbul Avm İçinde Dükkanlar' (emlakjet.com real-estate portal; Başakşehir, Başak Mahallesi) and a Yandex Maps BİM review mentioning 'missistanbul evleri'. Other hits were Mall of Istanbul pages.",
     "fully_searched": true
    }
   },
@@ -13276,12 +13380,12 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No official site in 3 queries; mkm-online.com never appeared. Hits: iticket.com.tr 'Mustafa Kemal Kültür Merkezi Atilla İlhan Salonu' (Akat, Uğur Mumcu Cd. No:8 D:5, Beşiktaş) and expedia.com 'MKM Cultural Center Tours'; both show a cultural venue, no shop directory.",
+    "fully_searched": true
    }
   },
   {
@@ -13374,12 +13478,12 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "NOT SEARCHED: the shared WebSearch budget for this turn (200 calls across all agents) was used up before this mall was reached",
-    "fully_searched": false
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain; mozaikcarsi.com not in results. Only mentions: Time Out 'Chicago Bulls' restaurant page (timeout.com) with address 'Mozaik Çarşısı T-14/1, Ataşehir' and a Yandex Maps CarrefourSA listing ('Mozaik Çarşı İş Merkezi'). Other 'Mozaik' hits are unrelated namesakes.",
+    "fully_searched": true
    }
   },
   {
@@ -13499,11 +13603,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Results describe Narcity as a Tepe İnşaat housing project in Başıbüyük, Maltepe, with an Uyum supermarket inside; no shopping-centre website. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No shopping-centre site in 2 queries. Results (emlakkulisi.com Narcity pages, hurriyet.com.tr 'Tepe İnşaat güven veriyor') describe Narcity as a Tepe İnşaat housing project in Maltepe; one item: 'Narcity Uyum ... 1306 konutluk projenin tek marketi'. No 'Narcity AVM' page.",
     "fully_searched": true
    }
   },
@@ -13592,9 +13696,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:77",
+     "ref": "wikipedia:pendik/neomarin",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Neomarin",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -13605,7 +13709,7 @@
     "node/1907466157",
     "way/1055328279",
     "ayd:3457",
-    "wikipedia:77"
+    "wikipedia:pendik/neomarin"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -13762,9 +13866,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:109",
+     "ref": "wikipedia:uskudar/nevcarsi-uskudar",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "NevÇarşı Üsküdar",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -13773,7 +13877,7 @@
    "review_flags": [],
    "_records": [
     "way/1361079596",
-    "wikipedia:109"
+    "wikipedia:uskudar/nevcarsi-uskudar"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -13846,9 +13950,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:5",
+     "ref": "wikipedia:atasehir/novada",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Novada ( Satıldı ) [ 1 ] [ 2 ]",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -13860,7 +13964,7 @@
    ],
    "_records": [
     "ayd:3459",
-    "wikipedia:5"
+    "wikipedia:atasehir/novada"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -13936,9 +14040,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:12",
+     "ref": "wikipedia:bagcilar/oasis-cadde",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Oasis Cadde",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -13949,7 +14053,7 @@
    ],
    "_records": [
     "way/1193664649",
-    "wikipedia:12"
+    "wikipedia:bagcilar/oasis-cadde"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -14078,9 +14182,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:30",
+     "ref": "wikipedia:basaksehir/olimpa",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Olimpa",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14091,7 +14195,7 @@
     "way/733998245",
     "Q28940511",
     "ayd:3460",
-    "wikipedia:30"
+    "wikipedia:basaksehir/olimpa"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -14218,9 +14322,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:111",
+     "ref": "wikipedia:zeytinburnu/olivium-outlet-center",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Olivium Outlet Center",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14232,7 +14336,7 @@
     "Q7088220",
     "Q28940746",
     "ayd:3461",
-    "wikipedia:111"
+    "wikipedia:zeytinburnu/olivium-outlet-center"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -14328,9 +14432,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:15",
+     "ref": "wikipedia:bahcelievler/omur-plaza",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Ömür Plaza",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14340,7 +14444,7 @@
    "_records": [
     "way/1228100542",
     "ayd:3462",
-    "wikipedia:15"
+    "wikipedia:bahcelievler/omur-plaza"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -14525,9 +14629,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:6",
+     "ref": "wikipedia:atasehir/optimum",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Optimum",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14537,7 +14641,7 @@
    "_records": [
     "way/154518844",
     "ayd:3463",
-    "wikipedia:6"
+    "wikipedia:atasehir/optimum"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -14638,9 +14742,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:87",
+     "ref": "wikipedia:sisli/ozdilekpark-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "ÖzdilekPark İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14650,7 +14754,7 @@
    "_records": [
     "way/1467663783",
     "ayd:3464",
-    "wikipedia:87"
+    "wikipedia:sisli/ozdilekpark-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -14738,9 +14842,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:7",
+     "ref": "wikipedia:atasehir/palladium",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Palladium",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -14752,7 +14856,7 @@
    "_records": [
     "way/739733709",
     "ayd:3465",
-    "wikipedia:7"
+    "wikipedia:atasehir/palladium"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -15023,9 +15127,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:9",
+     "ref": "wikipedia:avcilar/pelican-mall",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Pelican Mall",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15036,7 +15140,7 @@
     "way/527742581",
     "Q28940534",
     "ayd:3466",
-    "wikipedia:9"
+    "wikipedia:avcilar/pelican-mall"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -15124,9 +15228,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:78",
+     "ref": "wikipedia:pendik/pendorya",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Pendorya",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15136,7 +15240,7 @@
    "_records": [
     "way/511986294",
     "ayd:3467",
-    "wikipedia:78"
+    "wikipedia:pendik/pendorya"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -15261,9 +15365,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:38",
+     "ref": "wikipedia:beylikduzu/perlavista",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Perlavista",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15274,7 +15378,7 @@
     "way/172313185",
     "Q28940688",
     "ayd:3468",
-    "wikipedia:38"
+    "wikipedia:beylikduzu/perlavista"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -15436,11 +15540,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "Only directory/route pages (e-sehir.com 'Piramit Çarşı Nerede Nasıl Gidilir', arasikackm.com 'Başakşehir 4.etap piramit carsi'); no own website. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "Only a route-finder page mentions it in 2 queries: arasikackm.com 'Başakşehir 4.etap piramit carsi yol tarifi'. No own or operator site and no news. emlakjet.com 'basaksehir merkez carsi' (Park Mavera) is a different project - ignored.",
     "fully_searched": true
    }
   },
@@ -15541,9 +15645,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:97",
+     "ref": "wikipedia:sultanbeyli/plato-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Plato AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15558,7 +15662,7 @@
     "node/4303753015",
     "way/1046776144",
     "ayd:3470",
-    "wikipedia:97"
+    "wikipedia:sultanbeyli/plato-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -15866,9 +15970,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:90",
+     "ref": "wikipedia:sancaktepe/rings-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Rings AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15878,7 +15982,7 @@
    "_records": [
     "relation/16949294",
     "ayd:3473",
-    "wikipedia:90"
+    "wikipedia:sancaktepe/rings-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -15948,9 +16052,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:72",
+     "ref": "wikipedia:maltepe/ritim-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Ritim İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -15961,7 +16065,7 @@
    ],
    "_records": [
     "ayd:3474",
-    "wikipedia:72"
+    "wikipedia:maltepe/ritim-istanbul"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -16155,9 +16259,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:62",
+     "ref": "wikipedia:kagithane/sapphire-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Sapphire İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16170,7 +16274,7 @@
     "way/156828034",
     "Q28940602",
     "ayd:3433",
-    "wikipedia:62"
+    "wikipedia:kagithane/sapphire-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -16251,8 +16355,7 @@
     }
    ],
    "review_flags": [
-    "no_coordinates",
-    "status_lead_location"
+    "no_coordinates"
    ],
    "_records": [
     "ayd:3476"
@@ -16270,22 +16373,14 @@
    "include": true,
    "exclusion_reason": null,
    "mall_id": "selenium-twins",
-   "status_leads": [
-    {
-     "kind": "location",
-     "summary": "A property listing places it in Beşiktaş (Fulya / Dikilitaş).",
-     "source_url": "https://www.spaceistanbul.com/en/development/selenium-twins-besiktas-istanbul/298",
-     "found": "2026-11-17",
-     "verified": false
-    }
-   ],
+   "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results. Results describe Selenium Twins as a residence/commercial complex (2 towers, supermarket, food court) on Hakkı Yeten Cad. No:10, Beşiktaş; not listed as an AVM.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No official site in 3 queries. spaceistanbul.com 'Selenium Twins' page: Fulya, 2 residential blocks, 2 commercial building blocks, supermarket, food court; emlakkulisi.com items: Aşçıoğlu İnşaat 'Selenium Twins Rezidans' project. Nothing presents it as a mall with its own site.",
     "fully_searched": true
    }
   },
@@ -16334,9 +16429,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:94",
+     "ref": "wikipedia:silivri/silivri-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Silivri AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16345,7 +16440,7 @@
    "review_flags": [],
    "_records": [
     "node/12696892131",
-    "wikipedia:94"
+    "wikipedia:silivri/silivri-avm"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -16364,11 +16459,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No page about a Selimpaşa night market or a 'Silivri AVM' site; results were Silivri Köy Pazarı news and hotel listings near Maxi AVM / Vega AVM. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result mentions a Selimpaşa 'Gece Pazarı' or a 'Silivri AVM' site (3 queries). Hits: 'Silivri'de köy pazarına davet var' (gazetebirlik.com), Vega AVM Silivri travel pages (hotels.com, expedia.com), Wikipedia. One summary cites a new Selimpaşa 'Kapalı Pazar ve Etkinlik Alanı' (source unclear).",
     "fully_searched": true
    }
   },
@@ -16431,11 +16526,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions Spotçular Çarşısı; only general Büyükçekmece district pages. Single search (a second one was cut off by the search budget).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result mentions a 'Spotçular Çarşısı' in Büyükçekmece in 3 queries; only general district pages (bcekmece.bel.tr, Wikipedia, travel guides), trovit.com.tr shop-rental listings and unrelated Büyükçekmece fire news. No site and no closure news.",
     "fully_searched": true
    }
   },
@@ -16543,9 +16638,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:16",
+     "ref": "wikipedia:bahcelievler/starcity",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Starcity",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16556,7 +16651,7 @@
     "way/395789449",
     "Q28940773",
     "ayd:3478",
-    "wikipedia:16"
+    "wikipedia:bahcelievler/starcity"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -16673,9 +16768,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:67",
+     "ref": "wikipedia:kucukcekmece/tema-world",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Tema World",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16685,7 +16780,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:67"
+    "wikipedia:kucukcekmece/tema-world"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -16798,9 +16893,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:59",
+     "ref": "wikipedia:kadikoy/tepe-nautilus",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Tepe Nautilus",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16811,7 +16906,7 @@
     "way/51815600",
     "Q7701242",
     "ayd:3480",
-    "wikipedia:59"
+    "wikipedia:kadikoy/tepe-nautilus"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -16960,9 +17055,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:60",
+     "ref": "wikipedia:kadikoy/terminal-kadikoy",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Terminal Kadıköy [ 3 ]",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -16973,7 +17068,7 @@
     "status_lead_rebranded"
    ],
    "_records": [
-    "wikipedia:60"
+    "wikipedia:kadikoy/terminal-kadikoy"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -17136,11 +17231,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions Tınaztepe Çarşı Pasajı; results were general Bakırköy pages and İstiklal arcades. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "Only emlakjet.com Bakırköy shop-listing pages mention it in 2 queries ('Carousel ..., Tınaztepe Çarşı Pasajı ve Capacity ... yürüyüş mesafesindedir'). No own site and no news. cumhuriyet.com.tr item on Zeytinlik Halk Pazarı demolition is about another place - ignored.",
     "fully_searched": true
    }
   },
@@ -17239,9 +17334,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:48",
+     "ref": "wikipedia:esenyurt/torium",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Torium",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17252,7 +17347,7 @@
     "way/176942188",
     "Q28940513",
     "ayd:3482",
-    "wikipedia:48"
+    "wikipedia:esenyurt/torium"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -17374,9 +17469,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:27",
+     "ref": "wikipedia:bakirkoy/town-center-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Town Center AVM (kapatıldı)",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17387,7 +17482,7 @@
     "status_lead_may_be_closed"
    ],
    "_records": [
-    "wikipedia:27"
+    "wikipedia:bakirkoy/town-center-avm"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -17495,9 +17590,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:88",
+     "ref": "wikipedia:sisli/trump",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Trump",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17507,7 +17602,7 @@
    "_records": [
     "way/163629174",
     "ayd:3484",
-    "wikipedia:88"
+    "wikipedia:sisli/trump"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -17554,9 +17649,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:100",
+     "ref": "wikipedia:tuzla/tuzla-port",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Tuzla Port",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17566,7 +17661,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:100"
+    "wikipedia:tuzla/tuzla-port"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -17673,9 +17768,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:93",
+     "ref": "wikipedia:sariyer/uniq-istanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "UNIQ İstanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17685,7 +17780,7 @@
    "_records": [
     "way/544489364",
     "ayd:3485",
-    "wikipedia:93"
+    "wikipedia:sariyer/uniq-istanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -17762,11 +17857,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions Uyum Çarşı; only general Beylikdüzü pages and real-estate ads. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain. Only mention: filler text on an emlakjet.com Beylikdüzü listing page ('Uyum Çarşısı gibi alışveriş merkezleri, halkın ihtiyaçlarını karşılamak için çeşitli mağaza seçenekleri sunmaktadır'). Other hits: 'Migros Beylikdüzü' (timeout.com), Perlavista (Yandex Maps).",
     "fully_searched": true
    }
   },
@@ -17865,9 +17960,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:92",
+     "ref": "wikipedia:sariyer/vadistanbul",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Vadistanbul",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -17878,7 +17973,7 @@
     "way/655013017",
     "Q119167095",
     "ayd:3486",
-    "wikipedia:92"
+    "wikipedia:sariyer/vadistanbul"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -17961,11 +18056,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions Varışlı Plaza; only Beykoz residential-project pages. Single search (a second one was cut off by the search budget).",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result mentions Varışlı Plaza (Özkan Sokak No:2) in 3 queries; only general Beykoz pages, emlakjet/trovit listings, Regus Beykoz and a different building, 'GÜLSAN PLAZA' (gulsanholding.com.tr, Kavacık), ignored as unrelated.",
     "fully_searched": true
    }
   },
@@ -18014,9 +18109,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:95",
+     "ref": "wikipedia:silivri/vega-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Vega AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18025,7 +18120,7 @@
    "review_flags": [],
    "_records": [
     "way/857729229",
-    "wikipedia:95"
+    "wikipedia:silivri/vega-avm"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -18108,9 +18203,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:98",
+     "ref": "wikipedia:sultangazi/vega-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Vega AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18120,7 +18215,7 @@
    "_records": [
     "way/948545270",
     "ayd:4265",
-    "wikipedia:98"
+    "wikipedia:sultangazi/vega-avm"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -18135,11 +18230,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; only third-party mentions (e.g. Sbarro locator 'Istanbul Tem Point Vega AVM'). Other hits were Vega AVM Silivri and Vega Outlet Eskişehir, which are different malls.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No official site in 3 queries. Hits: sbarro.com 'Istanbul Tem Point Vega AVM' (Yunus Emre Lütfi Aykaç Bulvarı No:81 Sultangazi) and benefitsystems.com.tr 'mac-fit-vega' ('Vega AVM Sultangazi 81'). 'Vega AVM Silivri' hits (Expedia, getoccupi.com) are a namesake elsewhere - ignored.",
     "fully_searched": true
    }
   },
@@ -18291,9 +18386,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:55",
+     "ref": "wikipedia:gaziosmanpasa/venezia-mega-outlet",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Venezia Mega Outlet",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18304,7 +18399,7 @@
    ],
    "_records": [
     "ayd:3488",
-    "wikipedia:55"
+    "wikipedia:gaziosmanpasa/venezia-mega-outlet"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -18497,9 +18592,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:50",
+     "ref": "wikipedia:eyupsultan/vialand",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Vialand",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18512,7 +18607,7 @@
     "way/315886958",
     "Q15078111",
     "ayd:3431",
-    "wikipedia:50"
+    "wikipedia:eyupsultan/vialand"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -18610,9 +18705,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:99",
+     "ref": "wikipedia:tuzla/viaport-marina",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Viaport Marina",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18623,7 +18718,7 @@
     "node/4680929404",
     "way/656066203",
     "ayd:3490",
-    "wikipedia:99"
+    "wikipedia:tuzla/viaport-marina"
    ],
    "evidence": "single_source",
    "evidence_sources": [
@@ -18730,9 +18825,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:79",
+     "ref": "wikipedia:pendik/viaport-asya",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Viaport Asya",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18742,7 +18837,7 @@
    "_records": [
     "way/155604980",
     "ayd:3489",
-    "wikipedia:79"
+    "wikipedia:pendik/viaport-asya"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -18851,9 +18946,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:8",
+     "ref": "wikipedia:atasehir/watergarden",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Watergarden",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -18863,7 +18958,7 @@
    "_records": [
     "relation/15745066",
     "ayd:3491",
-    "wikipedia:8"
+    "wikipedia:atasehir/watergarden"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -19054,11 +19149,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No official site in results; White Corner appears only in real-estate news (emlakkulisi: Beyaz İnşaat's White Corner project, Beylikdüzü) and map listings.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No own domain. Only Emlak Kulisi tag pages (emlakkulisi.com/keywords/white-corner; Beyaz İnşaat project, 'White Corner AVM hergün sabah 10:00 ile akşam 22:00 arasında hizmet veriyor'), an emlakjet.com flat ad, wanderlog.com and a Yandex map link. No closure/rename news found.",
     "fully_searched": true
    }
   },
@@ -19138,9 +19233,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:51",
+     "ref": "wikipedia:eyupsultan/white-hill",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "White Hill",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19152,7 +19247,7 @@
    "_records": [
     "Q28940774",
     "ayd:3494",
-    "wikipedia:51"
+    "wikipedia:eyupsultan/white-hill"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -19246,9 +19341,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:74",
+     "ref": "wikipedia:pendik/atlantis",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Atlantis",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19258,7 +19353,7 @@
    "_records": [
     "way/274974484",
     "ayd:3495",
-    "wikipedia:74"
+    "wikipedia:pendik/atlantis"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
@@ -19308,9 +19403,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:73",
+     "ref": "wikipedia:maltepe/yay-ada-avm",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Yay/Ada AVM",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19320,7 +19415,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:73"
+    "wikipedia:maltepe/yay-ada-avm"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -19476,11 +19571,11 @@
    "status_leads": [],
    "possibly_same_as": [],
    "website_search": {
-    "searched_on": "2026-11-17",
+    "searched_on": "2026-11-30",
     "url": null,
-    "kind": null,
-    "confidence": "low",
-    "evidence": "No result mentions Yolaç Plaza; only unrelated Kadıköy real-estate listings. Single search.",
+    "kind": "none_found",
+    "confidence": "high",
+    "evidence": "No result mentions 'Yolaç Plaza' in 3 queries (exact phrase; with Bağdat Caddesi; with Kızıltoprak/Zühtüpaşa). Hits were Bağdat Avenue wiki pages, an emlakjet.com listing 'Bağdat Caddesi Üzeri Vedathan İş Merkezinde Satılık Büro' and unrelated plazas such as Şişli Plaza.",
     "fully_searched": true
    }
   },
@@ -19516,9 +19611,9 @@
    "sources": [
     {
      "source": "wikipedia",
-     "ref": "wikipedia:81",
+     "ref": "wikipedia:pendik/zeruj-mall-anatolia",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Zeruj Mall Anatolia",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19528,7 +19623,7 @@
     "no_coordinates"
    ],
    "_records": [
-    "wikipedia:81"
+    "wikipedia:pendik/zeruj-mall-anatolia"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -19596,9 +19691,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:112",
+     "ref": "wikipedia:zeytinburnu/zeruj-port",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Zeruj Port",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19607,7 +19702,7 @@
    "review_flags": [],
    "_records": [
     "way/566674410",
-    "wikipedia:112"
+    "wikipedia:zeytinburnu/zeruj-port"
    ],
    "evidence": "lead_only",
    "evidence_sources": [
@@ -19709,9 +19804,9 @@
     },
     {
      "source": "wikipedia",
-     "ref": "wikipedia:34",
+     "ref": "wikipedia:besiktas/zorlu-center",
      "url": "https://tr.wikipedia.org/wiki/%C4%B0stanbul%27daki_al%C4%B1%C5%9Fveri%C5%9F_merkezleri_listesi",
-     "revision_id": 38148688,
+     "revision_id": 38510027,
      "name_as_listed": "Zorlu Center",
      "role": "lead only",
      "license": "CC BY-SA 4.0"
@@ -19721,7 +19816,7 @@
    "_records": [
     "relation/4840435",
     "ayd:3497",
-    "wikipedia:34"
+    "wikipedia:besiktas/zorlu-center"
    ],
    "evidence": "corroborated",
    "evidence_sources": [
