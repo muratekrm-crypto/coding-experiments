@@ -60,11 +60,21 @@ STEPS_SPEED_MPS = 0.6
 STEPS_PENALTY_S = 4.0
 
 # Edge kinds a profile must leave out. Mirrored in packages/core/src/routing/astar.ts.
+#   step_free     lifts and ramps only (the brief's wording);
+#   no_escalator  the brief's "avoid escalators (for strollers)": a route that can
+#                 be walked with a stroller, so no stairs or steps either; lifts,
+#                 ramps and travelators remain (DECISIONS.md D-029).
 PROFILE_EXCLUDES = {
     "fastest": set(),
     "step_free": {"stairs", "steps", "escalator", "movingwalkway"},
-    "no_escalator": {"escalator"},
+    "no_escalator": {"escalator", "stairs", "steps"},
 }
+
+# Openings that must never become part of the walking network, whatever else
+# has let them through: the validator and the database already refuse them
+# (IMDF guidance: emergency exits and service doors are not captured), and the
+# brief forbids routing through an emergency exit.
+NEVER_ROUTED_OPENING_CATEGORIES = {"emergencyexit", "service"}
 
 
 class Network:
@@ -230,6 +240,9 @@ def build_network(archive: Archive) -> tuple[Network, dict[str, Any]]:
             mid = line.interpolate(0.5, normalized=True)
             touching = [u["id"] for u in level_units if u["geom"].boundary.distance(mid) < 0.2]
             opening_units[f["id"]] = touching
+            if f["properties"].get("category") in NEVER_ROUTED_OPENING_CATEGORIES:
+                net.warnings.append(f"opening {f['id']} ({f['properties'].get('category')}) left out of the network")
+                continue
             if walkable.distance(mid) > 0.35:
                 # A door between two rooms with no walkway on either side.
                 continue

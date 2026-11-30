@@ -460,3 +460,36 @@ one mall. That was a misreading, corrected on 2026-11-30. Working through the
 three pilot malls one after another is still the proposal — as an order of
 work inside Phase 1, not as a smaller Phase 1.
 
+
+## D-029 — "Avoid escalators" is a stroller route, so it avoids stairs too
+
+**Decision.** The third route option is the brief's "avoid escalators (for
+strollers)". It leaves out escalators, stairs and steps, and uses lifts, ramps
+and travelators. If no such route exists the app says so; it never falls back
+to stairs. Step-free stays "lifts and ramps only", as the brief words it. The
+option is labelled "Bebek arabası / Stroller", and the screen says under the
+options what the selected one uses.
+
+**Why.** The first version left out escalators only, and the independent
+check of 2026-11-30 found it sending a stroller down four floors of stairs.
+An option named for strollers that cannot be walked with one is worse than no
+option.
+
+**For your confirmation.** Travelators are allowed for strollers and not for
+the step-free route. If the option should instead mean plain "no escalators",
+stairs allowed, for people who dislike escalators, say so and it becomes a
+fourth option.
+
+## D-030 — Names posted by the mall are shown as posted, in every language
+
+**Decision.** Floor names, gate names, unit numbers and parking zones are
+shown exactly as the mall posts them, whatever the interface language: English
+reads "Take the lift up to 2. Kat" and "Start: Kapı 1". A second-language name
+(`label_en`, `name.en`) is stored only when the mall itself posts one. Generic
+facility names that the app supplies ("Lift", "Toilets (women)") are
+translated; names of things are not.
+
+**Why.** The sign on the wall is what the visitor has to find, and the
+brief's own example sentence keeps "2. Kat" in English. The sample venue had
+carried invented English floor and gate names since the first pass, which
+demonstrated the opposite of the rule; they were removed on 2026-11-30.

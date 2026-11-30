@@ -49,16 +49,40 @@ def test_step_free_route_between_floors_uses_a_lift_only(built):
     assert cost_fast <= cost
 
 
-def test_avoid_escalators_route_never_rides_one(built):
+def test_stroller_route_rides_no_escalator_and_climbs_no_stairs(built):
+    """The brief's "avoid escalators (for strollers)": a stroller cannot take stairs either."""
     _, net, index, keys = built
     gate1 = door(index, keys, "opening/0/gate-1")
     market = access(index, keys, "unit/-1/HYPER")
     cost_fast, kinds_fast = net.shortest(gate1, market, "fastest")
     cost, kinds = net.shortest(gate1, market, "no_escalator")
     assert "escalator" in kinds_fast
-    assert "escalator" not in kinds
-    assert {"stairs", "elevator"} & set(kinds)
+    assert not {"escalator", "stairs", "steps"} & set(kinds)
+    assert {"elevator", "movingwalkway", "ramp"} & set(kinds)
     assert cost >= cost_fast
+
+
+def test_stroller_profile_reaches_everything_the_step_free_profile_reaches(built):
+    _, net, index, keys = built
+    for key in ("opening/0/gate-1", "opening/0/gate-2", "opening/0/gate-3", "opening/-1/gate-4", "opening/-1/metro-link"):
+        start = door(index, keys, key)
+        assert net.reachable(start, "step_free") <= net.reachable(start, "no_escalator"), key
+
+
+def test_an_emergency_exit_never_becomes_part_of_the_network():
+    """Belt and braces: the validator refuses such an opening; the network builder ignores it as well."""
+    archive = load_archive(DEMO)
+    keys = {rec["key"]: fid for fid, rec in archive.provenance["records"].items()}
+    gate2 = keys["opening/0/gate-2"]
+    opening = next(f for f in archive.features("opening") if f["id"] == gate2)
+    opening["properties"]["category"] = "emergencyexit"
+    net, index = build_network(archive)
+    assert gate2 not in index["opening_node"]
+    assert not [n for n in net.nodes if n.get("ref") == gate2]
+    assert any("emergencyexit" in w for w in net.warnings)
+    # ... and the untouched archive still has the gate.
+    _, plain = build_network(load_archive(DEMO))
+    assert gate2 in plain["opening_node"]
 
 
 def test_escalators_are_one_way(built):
