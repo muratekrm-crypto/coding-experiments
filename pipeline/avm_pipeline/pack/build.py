@@ -27,6 +27,83 @@ from ..network.build import build_network
 from ..vault import REPO_ROOT
 
 DEFAULT_OUT = REPO_ROOT / "apps" / "web" / "public" / "packs"
+FONTS_DIR = REPO_ROOT / "apps" / "web" / "public" / "fonts"
+
+
+def _varint(data: bytes, pos: int) -> tuple[int, int]:
+    value = shift = 0
+    while True:
+        byte = data[pos]
+        pos += 1
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, pos
+        shift += 7
+
+
+def _fields(data: bytes):
+    """(field number, wire type, value) for each field of one protobuf message."""
+    pos = 0
+    while pos < len(data):
+        key, pos = _varint(data, pos)
+        number, wire = key >> 3, key & 7
+        if wire == 0:
+            value, pos = _varint(data, pos)
+        elif wire == 2:
+            length, pos = _varint(data, pos)
+            value, pos = data[pos:pos + length], pos + length
+        elif wire == 1:
+            value, pos = data[pos:pos + 8], pos + 8
+        elif wire == 5:
+            value, pos = data[pos:pos + 4], pos + 4
+        else:
+            raise ValueError(f"unsupported protobuf wire type {wire}")
+        yield number, wire, value
+
+
+def glyph_ids(pbf: bytes) -> set[int]:
+    """Code points that one glyph-range file (the format map label fonts are served in) really contains."""
+    ids: set[int] = set()
+    for number, wire, stack in _fields(pbf):
+        if number != 1 or wire != 2:
+            continue
+        for stack_field, stack_wire, glyph in _fields(stack):
+            if stack_field != 3 or stack_wire != 2:
+                continue
+            for glyph_field, glyph_wire, value in _fields(glyph):
+                if glyph_field == 1 and glyph_wire == 0:
+                    ids.add(value)
+    return ids
+
+
+def hosted_glyphs(fonts_dir: Path = FONTS_DIR) -> set[int]:
+    """Code points the app can draw on the map in *every* font it uses."""
+    per_font = []
+    for font in sorted(d for d in fonts_dir.iterdir() if d.is_dir()):
+        ids: set[int] = set()
+        for path in font.glob("*.pbf"):
+            ids |= glyph_ids(path.read_bytes())
+        per_font.append(ids)
+    return set.intersection(*per_font) if per_font else set()
+
+
+def labels_without_glyphs(places: list[dict[str, Any]], glyphs: set[int]) -> list[str]:
+    """Map labels with a character the app hosts no glyph for.
+
+    The map draws such a label with the character silently missing, which
+    changes a name ("Café" becomes "Caf"). The brief: never alter brand names.
+    """
+    problems = []
+    for place in places:
+        name = place.get("name") or {}
+        for text in (place.get("gate_label"), name.get("tr"), name.get("en"), place.get("unit_number")):
+            if not text:
+                continue
+            missing = sorted({ch for ch in text if not ch.isspace() and ord(ch) not in glyphs})
+            if missing:
+                shown = ", ".join(f"{ch!r} (U+{ord(ch):04X})" for ch in missing)
+                problems.append(f"{text!r} ({place.get('id')}): no hosted glyph for {shown}")
+    return sorted(set(problems))
 
 FOOD = {"restaurant", "cafe", "coffee", "coffee.tea", "tea", "kebab", "pizza", "burgers", "desserts", "waffles",
         "chickenshop", "seafood", "icecream", "fastfood", "sandwiches", "buffet", "foodcourt", "juicebar", "salad"}
@@ -372,6 +449,12 @@ def build_pack(venue_dir: Path, out_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "directory_unmatched": ext.get("directory_unmatched", []),
         "network": net.to_json(),
     }
+    undrawable = labels_without_glyphs(places, hosted_glyphs())
+    if undrawable:
+        raise SystemExit(
+            "refusing to build a pack: the map would draw these labels with characters missing — host the glyph "
+            "range for them first:\n  " + "\n  ".join(undrawable[:20])
+        )
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{pack['venue']['id']}.json"
     out_path.write_text(json.dumps(pack, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

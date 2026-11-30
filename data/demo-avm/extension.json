@@ -67,220 +67,292 @@
    "parking_zone": "P2 – B"
   },
   "38aa4455-f1ac-56c7-bf3c-6a3d16543a9a": {
-   "unit_number": "AZ-01"
+   "unit_number": "AZ-01",
+   "source_area_m2": 1679.9
   },
   "bb9e56c4-dda7-5234-8f05-5ae555acd565": {
-   "unit_number": "AZ-02"
+   "unit_number": "AZ-02",
+   "source_area_m2": 447.0
   },
   "bbb7f57b-e630-575a-bd7c-7dbd626c1462": {
-   "unit_number": "AZ-03"
+   "unit_number": "AZ-03",
+   "source_area_m2": 478.0
   },
   "ac7575cd-e88c-50b0-ba69-5374ed274d51": {
-   "unit_number": "AZ-04"
+   "unit_number": "AZ-04",
+   "source_area_m2": 692.8
   },
   "61ce4e92-618e-595c-a9bf-ad05fa7fcbd1": {
-   "unit_number": "AZ-05"
+   "unit_number": "AZ-05",
+   "source_area_m2": 470.4
   },
   "618d5b2a-4ca2-519a-8ef9-2c01ea6bab08": {
-   "unit_number": "AZ-06"
+   "unit_number": "AZ-06",
+   "source_area_m2": 487.5
   },
   "15bbabff-4b70-5fa6-9a55-38fa5f6a3c24": {
-   "unit_number": "AZ-07"
+   "unit_number": "AZ-07",
+   "source_area_m2": 414.9
   },
   "9aad886d-6b28-5d34-9eb0-6ff9037ad33c": {
-   "unit_number": "AZ-08"
+   "unit_number": "AZ-08",
+   "source_area_m2": 489.8
   },
   "0bf65c13-a572-5ab9-a70c-5a76786740aa": {
-   "unit_number": "AZ-09"
+   "unit_number": "AZ-09",
+   "source_area_m2": 572.9
   },
   "1d2e9ce6-898e-5e85-a05c-cbabf8c6bb9c": {
-   "unit_number": "AZ-10"
+   "unit_number": "AZ-10",
+   "source_area_m2": 628.2
   },
   "bf79229f-5567-5721-a570-99e1268a9127": {
-   "unit_number": "AZ-11"
+   "unit_number": "AZ-11",
+   "source_area_m2": 288.3
   },
   "af9ea643-6d18-5e78-834c-0d011cd611f5": {
-   "unit_number": "AZ-12"
+   "unit_number": "AZ-12",
+   "source_area_m2": 182.0
   },
   "f3732786-861c-578c-b2a4-88167a48f7fd": {
-   "unit_number": "Z-01"
+   "unit_number": "Z-01",
+   "source_area_m2": 424.0
   },
   "46548a33-e7ec-508e-841f-de34ffbaafba": {
-   "unit_number": "Z-02"
+   "unit_number": "Z-02",
+   "source_area_m2": 359.0
   },
   "374fa1a8-010f-5d26-b7cf-550f136f32d2": {
-   "unit_number": "Z-03"
+   "unit_number": "Z-03",
+   "source_area_m2": 390.0
   },
   "b23a3088-3b65-5ad5-a6fa-df53fb386349": {
-   "unit_number": "Z-04"
+   "unit_number": "Z-04",
+   "source_area_m2": 372.0
   },
   "39374b7a-dfd8-5f85-8eb5-1ceeddc6eeeb": {
-   "unit_number": "Z-05"
+   "unit_number": "Z-05",
+   "source_area_m2": 372.0
   },
   "16816cfe-1403-54b7-9b4b-a01587be1c9f": {
-   "unit_number": "Z-06"
+   "unit_number": "Z-06",
+   "source_area_m2": 483.7
   },
   "19c6c8e6-76c7-58e3-b53a-042fab69eb5d": {
-   "unit_number": "Z-07"
+   "unit_number": "Z-07",
+   "source_area_m2": 692.8
   },
   "4552fae1-9249-5191-bdbd-201545d0c713": {
-   "unit_number": "Z-08"
+   "unit_number": "Z-08",
+   "source_area_m2": 470.4
   },
   "165c4f1e-5d0e-55c4-8fd9-7f6e983cfcf7": {
-   "unit_number": "Z-09"
+   "unit_number": "Z-09",
+   "source_area_m2": 487.5
   },
   "1b7594f2-c799-508a-9bf4-0b50e7e29987": {
-   "unit_number": "Z-10"
+   "unit_number": "Z-10",
+   "source_area_m2": 414.9
   },
   "7b5b7e6d-dde6-55c1-bc34-e0931cada62f": {
-   "unit_number": "Z-11"
+   "unit_number": "Z-11",
+   "source_area_m2": 489.8
   },
   "1c6d8cf3-e7c2-5eb5-9b87-ce6a6daf913c": {
-   "unit_number": "Z-12"
+   "unit_number": "Z-12",
+   "source_area_m2": 572.9
   },
   "dc6d8620-5e5a-56a8-8b7c-546ef4f1606f": {
-   "unit_number": "Z-13"
+   "unit_number": "Z-13",
+   "source_area_m2": 628.2
   },
   "e80a4c06-56f0-5372-8df0-f139a6a27b74": {
-   "unit_number": "Z-14"
+   "unit_number": "Z-14",
+   "source_area_m2": 76.2
   },
   "e6e0b688-b3a3-546a-9d3a-5b4e483649ba": {
-   "unit_number": "Z-15"
+   "unit_number": "Z-15",
+   "source_area_m2": 160.0
   },
   "1b1cc8ab-c3d9-5513-8bc8-a06623e90899": {
-   "unit_number": "Z-16"
+   "unit_number": "Z-16",
+   "source_area_m2": 160.0
   },
   "c634f290-8301-5083-b2dc-c5292d04b631": {
-   "unit_number": "Z-17"
+   "unit_number": "Z-17",
+   "source_area_m2": 246.4
   },
   "e2ef5248-9ac1-5f2d-afb8-ac6399f7b315": {
-   "unit_number": "Z-18"
+   "unit_number": "Z-18",
+   "source_area_m2": 140.0
   },
   "72d7ad53-18ea-5006-b1be-f85628f8c82c": {
-   "unit_number": "Z-19"
+   "unit_number": "Z-19",
+   "source_area_m2": 140.0
   },
   "91fd44fa-d017-5dbe-b91b-720c37d68393": {
-   "unit_number": "Z-20"
+   "unit_number": "Z-20",
+   "source_area_m2": 432.0
   },
   "471481aa-711d-5648-92ad-a3e8092dbe69": {
-   "unit_number": "1-21"
+   "unit_number": "1-21",
+   "source_area_m2": 96.0
   },
   "a4fbc18b-7544-5c17-8663-7f9e25729055": {
-   "unit_number": "1-01"
+   "unit_number": "1-01",
+   "source_area_m2": 424.0
   },
   "31688bb1-6c89-5a33-9a64-7e2865986c8e": {
-   "unit_number": "1-02"
+   "unit_number": "1-02",
+   "source_area_m2": 359.0
   },
   "5d120f98-1723-53f5-b2a1-17b8731d27fd": {
-   "unit_number": "1-03"
+   "unit_number": "1-03",
+   "source_area_m2": 390.0
   },
   "500d6d97-d4a4-5e8b-9e36-e0f9e22309a3": {
-   "unit_number": "1-04"
+   "unit_number": "1-04",
+   "source_area_m2": 372.0
   },
   "49b2b4d8-2093-58cc-9092-900de00f6ca2": {
-   "unit_number": "1-05"
+   "unit_number": "1-05",
+   "source_area_m2": 372.0
   },
   "5b34f02b-52cd-5b87-b731-f95394a4bfb8": {
-   "unit_number": "1-06"
+   "unit_number": "1-06",
+   "source_area_m2": 483.7
   },
   "7fd894aa-00c3-503e-842d-1f5d72cf1b3f": {
-   "unit_number": "1-07"
+   "unit_number": "1-07",
+   "source_area_m2": 692.8
   },
   "febb9cd7-3d9b-59d7-9a23-1b4709d000f8": {
-   "unit_number": "1-08"
+   "unit_number": "1-08",
+   "source_area_m2": 470.4
   },
   "84c3c1d5-5ed9-52d6-96a1-b9e935f3a098": {
-   "unit_number": "1-09"
+   "unit_number": "1-09",
+   "source_area_m2": 487.5
   },
   "409038bb-9b0c-5dce-88ac-6cf809b1c716": {
-   "unit_number": "1-10"
+   "unit_number": "1-10",
+   "source_area_m2": 414.9
   },
   "460c76da-33a9-52f8-b019-11f1c2b356c9": {
-   "unit_number": "1-11"
+   "unit_number": "1-11",
+   "source_area_m2": 489.8
   },
   "d3d9eaac-e000-5a4c-8088-d7510f43e8be": {
-   "unit_number": "1-12"
+   "unit_number": "1-12",
+   "source_area_m2": 572.9
   },
   "6e0b36d3-0970-5c8c-bc7f-aaaa777219fe": {
-   "unit_number": "1-13"
+   "unit_number": "1-13",
+   "source_area_m2": 628.2
   },
   "b5d9e5c3-e688-5eea-b885-c18232ac4915": {
-   "unit_number": "1-14"
+   "unit_number": "1-14",
+   "source_area_m2": 76.2
   },
   "73ed2372-d1f9-5837-8ef4-79478af9c68f": {
-   "unit_number": "1-15"
+   "unit_number": "1-15",
+   "source_area_m2": 160.0
   },
   "a993beb1-9182-5dd3-9896-822b3074672e": {
-   "unit_number": "1-16"
+   "unit_number": "1-16",
+   "source_area_m2": 160.0
   },
   "b910bdf4-35f7-5a03-9236-8f36742c0051": {
-   "unit_number": "1-17"
+   "unit_number": "1-17",
+   "source_area_m2": 246.3
   },
   "835e162a-b61b-5357-9888-069c5ddd522f": {
-   "unit_number": "1-18"
+   "unit_number": "1-18",
+   "source_area_m2": 140.0
   },
   "e94056f9-28ee-5490-b4b6-6bd42f81ecb8": {
-   "unit_number": "1-19"
+   "unit_number": "1-19",
+   "source_area_m2": 140.0
   },
   "213c98ea-304d-5841-817c-e8b53149abaa": {
-   "unit_number": "1-20"
+   "unit_number": "1-20",
+   "source_area_m2": 432.0
   },
   "7fb9e483-bd50-568e-95ea-9d4d4c38a717": {
-   "unit_number": "2-01"
+   "unit_number": "2-01",
+   "source_area_m2": 1617.7
   },
   "1db254e0-5d98-55ab-ae76-bc4f0a3f381a": {
-   "unit_number": "2-12"
+   "unit_number": "2-12",
+   "source_area_m2": 207.8
   },
   "0a816676-4fb3-5bc5-a179-96b336fd630b": {
-   "unit_number": "2-13"
+   "unit_number": "2-13",
+   "source_area_m2": 144.0
   },
   "328dd906-3bfe-57a0-9eac-f00fdc208df3": {
-   "unit_number": "2-02"
+   "unit_number": "2-02",
+   "source_area_m2": 424.0
   },
   "8a752d00-c9d7-5cae-8113-2a55416b4862": {
-   "unit_number": "2-03"
+   "unit_number": "2-03",
+   "source_area_m2": 359.0
   },
   "0867c9b9-5b6c-5da3-8e39-3fafd3f8c218": {
-   "unit_number": "2-04"
+   "unit_number": "2-04",
+   "source_area_m2": 692.8
   },
   "394c72cd-3007-5ee1-8f29-399e86fbb533": {
-   "unit_number": "2-05"
+   "unit_number": "2-05",
+   "source_area_m2": 470.4
   },
   "a6621e9d-dba3-5549-9456-25f8eb612927": {
-   "unit_number": "2-06"
+   "unit_number": "2-06",
+   "source_area_m2": 487.5
   },
   "256fa1d3-69b2-5a44-bf30-ab4db2bf7c09": {
-   "unit_number": "2-07"
+   "unit_number": "2-07",
+   "source_area_m2": 414.9
   },
   "b7abeac1-acf8-52d6-81d8-3586b3264944": {
-   "unit_number": "2-08"
+   "unit_number": "2-08",
+   "source_area_m2": 489.8
   },
   "86c6dede-877e-537b-bf45-c540288af31a": {
-   "unit_number": "2-09"
+   "unit_number": "2-09",
+   "source_area_m2": 572.9
   },
   "02ad24f6-f491-5e14-a787-cb851dedcf81": {
-   "unit_number": "2-10"
+   "unit_number": "2-10",
+   "source_area_m2": 628.2
   },
   "9d185277-ecc3-5de0-8953-b351a00d3a5b": {
-   "unit_number": "FC-1"
+   "unit_number": "FC-1",
+   "source_area_m2": 76.2
   },
   "185ac88f-f75b-5ce0-94ba-fd9cb1de7277": {
-   "unit_number": "FC-2"
+   "unit_number": "FC-2",
+   "source_area_m2": 160.0
   },
   "f1d5e516-d5c7-592a-853f-1ce44370db86": {
-   "unit_number": "FC-3"
+   "unit_number": "FC-3",
+   "source_area_m2": 160.0
   },
   "c78f7ff5-6091-592f-a1aa-3613820ec742": {
-   "unit_number": "FC-4"
+   "unit_number": "FC-4",
+   "source_area_m2": 246.3
   },
   "166015ad-c3f7-5638-ba9f-a816439f9d03": {
-   "unit_number": "FC-5"
+   "unit_number": "FC-5",
+   "source_area_m2": 140.0
   },
   "708943be-5009-50ff-8b1c-9da7a86831d0": {
-   "unit_number": "FC-6"
+   "unit_number": "FC-6",
+   "source_area_m2": 140.0
   },
   "b337d525-3a12-5982-b0e7-e97e57d9cb5e": {
-   "unit_number": "2-11"
+   "unit_number": "2-11",
+   "source_area_m2": 432.0
   }
  },
  "openings": {
@@ -1874,5 +1946,222 @@
    "level_label": "Teras",
    "reason": "Kat planı henüz sayısallaştırılmadı / floor plan not digitised yet"
   }
- ]
+ ],
+ "reference_footprint": {
+  "geometry": {
+   "type": "Polygon",
+   "coordinates": [
+    [
+     [
+      28.90055722,
+      40.79984697
+     ],
+     [
+      28.90049704,
+      40.79999655
+     ],
+     [
+      28.90093412,
+      40.80035273
+     ],
+     [
+      28.90093061,
+      40.80042909
+     ],
+     [
+      28.90070529,
+      40.80058877
+     ],
+     [
+      28.9006048,
+      40.8005861
+     ],
+     [
+      28.90034502,
+      40.80037441
+     ],
+     [
+      28.9003147,
+      40.80044977
+     ],
+     [
+      28.89909083,
+      40.80016543
+     ],
+     [
+      28.89899642,
+      40.80003049
+     ],
+     [
+      28.89919737,
+      40.79953103
+     ],
+     [
+      28.89923558,
+      40.79952847
+     ],
+     [
+      28.89927353,
+      40.79952654
+     ],
+     [
+      28.89931124,
+      40.79952521
+     ],
+     [
+      28.89934871,
+      40.79952446
+     ],
+     [
+      28.89938596,
+      40.79952429
+     ],
+     [
+      28.89942297,
+      40.79952469
+     ],
+     [
+      28.89945976,
+      40.79952564
+     ],
+     [
+      28.89949633,
+      40.79952714
+     ],
+     [
+      28.89953268,
+      40.79952918
+     ],
+     [
+      28.89956882,
+      40.79953175
+     ],
+     [
+      28.89960475,
+      40.79953485
+     ],
+     [
+      28.89964047,
+      40.79953847
+     ],
+     [
+      28.89967598,
+      40.7995426
+     ],
+     [
+      28.89971128,
+      40.79954724
+     ],
+     [
+      28.89974639,
+      40.7995524
+     ],
+     [
+      28.89978129,
+      40.79955805
+     ],
+     [
+      28.89981598,
+      40.79956421
+     ],
+     [
+      28.89985048,
+      40.79957086
+     ],
+     [
+      28.89988477,
+      40.79957801
+     ],
+     [
+      28.89991887,
+      40.79958566
+     ],
+     [
+      28.89995277,
+      40.79959381
+     ],
+     [
+      28.89998646,
+      40.79960245
+     ],
+     [
+      28.90001996,
+      40.7996116
+     ],
+     [
+      28.90005325,
+      40.79962123
+     ],
+     [
+      28.90008635,
+      40.79963138
+     ],
+     [
+      28.90011924,
+      40.79964203
+     ],
+     [
+      28.90015192,
+      40.79965318
+     ],
+     [
+      28.90018441,
+      40.79966484
+     ],
+     [
+      28.90021668,
+      40.79967702
+     ],
+     [
+      28.90024874,
+      40.79968972
+     ],
+     [
+      28.9002806,
+      40.79970294
+     ],
+     [
+      28.90031224,
+      40.79971671
+     ],
+     [
+      28.90034366,
+      40.799731
+     ],
+     [
+      28.90037486,
+      40.79974584
+     ],
+     [
+      28.90040584,
+      40.79976124
+     ],
+     [
+      28.90043659,
+      40.79977721
+     ],
+     [
+      28.90046711,
+      40.79979375
+     ],
+     [
+      28.90049739,
+      40.79981088
+     ],
+     [
+      28.90052743,
+      40.79982861
+     ],
+     [
+      28.90055722,
+      40.79984697
+     ]
+    ]
+   ]
+  },
+  "source": "Demo AVM generator (pipeline/avm_pipeline/demo)",
+  "method": "synthetic_sample",
+  "retrieved": null,
+  "note": "Synthetic: there is no real building. Present so that the footprint check runs on the sample venue."
+ }
 }

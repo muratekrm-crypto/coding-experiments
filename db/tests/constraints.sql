@@ -53,6 +53,21 @@ SELECT pg_temp.must_be((SELECT count(*) FROM imdf_feature u JOIN imdf_feature l
                         WHERE u.version_id = :'vid' AND u.feature_type = 'unit'
                           AND ST_Area(ST_Difference(u.geom, l.geom)::geography) > 0.05), 0,
                        'units outside their level (PostGIS)');
+-- … and no unit's area differs by more than 5 % from the area its source lists.
+SELECT pg_temp.must_be((SELECT count(*) FROM unit_ext x WHERE x.version_id = :'vid' AND x.source_area_m2 IS NOT NULL), 72,
+                       'units with a listed area');
+SELECT pg_temp.must_be((SELECT count(*) FROM unit_ext x JOIN imdf_feature u
+                          ON u.version_id = x.version_id AND u.feature_id = x.feature_id
+                        WHERE x.version_id = :'vid' AND x.source_area_m2 IS NOT NULL
+                          AND abs(ST_Area(u.geom::geography) - x.source_area_m2) > 0.05 * x.source_area_m2), 0,
+                       'units more than 5 % off their listed area (PostGIS)');
+-- … and the ground footprint is within 2 m of the reference footprint (metres, UTM 35N).
+SELECT pg_temp.must_be((SELECT count(*) FROM reference_footprint r JOIN imdf_feature f
+                          ON f.version_id = r.version_id AND f.feature_type = 'footprint' AND f.category = 'ground'
+                        WHERE r.version_id = :'vid'
+                          AND ST_HausdorffDistance(ST_Boundary(ST_Transform(f.geom, 32635)),
+                                                   ST_Boundary(ST_Transform(r.geom, 32635)), 0.01) <= 2.0), 1,
+                       'ground footprint within 2 m of the reference (PostGIS)');
 -- The sample venue is not counted as a mall.
 SELECT pg_temp.must_be((SELECT count(*) FROM mall_coverage WHERE mall_id = 'demo-avm'), 0, 'sample venue in mall coverage');
 
@@ -133,6 +148,10 @@ SELECT pg_temp.must_fail(format($q$DELETE FROM feature_provenance WHERE version_
     'deleting provenance of a published version');
 SELECT pg_temp.must_fail(format($q$UPDATE connector SET direction = 'up' WHERE version_id = %L AND direction = 'unknown'$q$, :'vid'),
     'changing an escalator direction in a published version');
+SELECT pg_temp.must_fail(format($q$UPDATE reference_footprint SET geom = ST_Translate(geom, 0.001, 0) WHERE version_id = %L$q$, :'vid'),
+    'moving the reference footprint of a published version');
+SELECT pg_temp.must_fail(format($q$UPDATE unit_ext SET source_area_m2 = source_area_m2 * 2 WHERE version_id = %L$q$, :'vid'),
+    'changing a listed area in a published version');
 SELECT pg_temp.must_fail(format($q$UPDATE dataset_version SET status = 'draft' WHERE id = %L$q$, :'vid'),
     'moving a published version back to draft');
 SELECT pg_temp.must_fail(format($q$DELETE FROM dataset_version WHERE id = %L$q$, :'vid'),

@@ -253,3 +253,84 @@ def test_entrance_behind_steps_is_reported_when_the_ramp_is_gone(venue):
     report = validate(venue)
     gate4 = key_to_id(venue)["opening/-1/gate-4"]
     assert any(w.feature_id == gate4 and "step-free" in w.message for w in report.warnings)
+
+
+# --- check 12: agreement with the source (Rule #1 of the brief) -------------
+
+METRE_LAT = 1 / 111_320  # one metre of latitude, in degrees
+
+
+def test_footprint_within_two_metres_of_the_reference_passes(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["reference_footprint"]["geometry"] = shift(ext["reference_footprint"]["geometry"], dlat=1.0 * METRE_LAT)
+    save_sidecar(venue, "extension.json", ext)
+    report = validate(venue)
+    assert not errors(report, "fidelity")
+    assert 0.8 < report.stats["footprint_deviation_m"] < 1.2
+
+
+def test_footprint_more_than_two_metres_from_the_reference_is_blocked(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["reference_footprint"]["geometry"] = shift(ext["reference_footprint"]["geometry"], dlat=3.0 * METRE_LAT)
+    save_sidecar(venue, "extension.json", ext)
+    report = validate(venue)
+    found = errors(report, "fidelity")
+    assert len(found) == 1 and "deviates" in found[0].message
+    assert 2.8 < report.stats["footprint_deviation_m"] < 3.2
+
+
+def test_a_boxed_in_outline_is_blocked_even_when_its_area_is_close(venue):
+    """A curved façade replaced by its bounding box: the brief's "do not simplify into boxes"."""
+    from shapely.geometry import box, mapping, shape
+
+    ext = sidecar(venue, "extension.json")
+    outline = shape(ext["reference_footprint"]["geometry"])
+    ext["reference_footprint"]["geometry"] = mapping(box(*outline.bounds))
+    save_sidecar(venue, "extension.json", ext)
+    assert errors(validate(venue), "fidelity")
+
+
+def test_sample_venue_without_a_reference_footprint_is_only_warned(venue):
+    ext = sidecar(venue, "extension.json")
+    del ext["reference_footprint"]
+    save_sidecar(venue, "extension.json", ext)
+    report = validate(venue)
+    assert not errors(report, "fidelity")
+    assert any(f.check == "fidelity" and "no reference footprint" in f.message for f in report.warnings)
+    assert report.stats["footprint_deviation_m"] is None
+
+
+def test_real_venue_without_a_reference_footprint_is_blocked(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["venue"]["sample_data"] = False
+    del ext["reference_footprint"]
+    save_sidecar(venue, "extension.json", ext)
+    assert any("no reference footprint" in f.message for f in errors(validate(venue), "fidelity"))
+
+
+def test_sample_venue_cannot_claim_a_real_reference_footprint(venue):
+    ext = sidecar(venue, "extension.json")
+    ext["reference_footprint"]["method"] = "openstreetmap"
+    save_sidecar(venue, "extension.json", ext)
+    assert any("never mix" in f.message for f in errors(validate(venue), "fidelity"))
+
+
+@pytest.mark.parametrize("factor, blocked", [(1.04, False), (0.96, False), (1.10, True), (0.90, True)])
+def test_listed_area_tolerance_is_five_percent(venue, factor, blocked):
+    ext = sidecar(venue, "extension.json")
+    uid = next(u for u, rec in ext["units"].items() if rec.get("source_area_m2"))
+    ext["units"][uid]["source_area_m2"] = round(ext["units"][uid]["source_area_m2"] * factor, 2)
+    save_sidecar(venue, "extension.json", ext)
+    found = [f for f in errors(validate(venue), "fidelity") if f.feature_id == uid]
+    assert bool(found) is blocked
+
+
+def test_listed_area_must_be_a_positive_number_for_an_existing_unit(venue):
+    ext = sidecar(venue, "extension.json")
+    uid = next(u for u, rec in ext["units"].items() if rec.get("source_area_m2"))
+    ext["units"][uid]["source_area_m2"] = 0
+    ext["units"]["00000000-0000-4000-8000-000000000000"] = {"source_area_m2": 50}
+    save_sidecar(venue, "extension.json", ext)
+    messages = [f.message for f in errors(validate(venue), "fidelity")]
+    assert any("positive number" in m for m in messages)
+    assert any("not in the dataset" in m for m in messages)

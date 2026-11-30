@@ -169,6 +169,17 @@ def export(venue: Venue | None = None, out_dir: Path = OUT_DIR) -> dict[str, Any
     add("footprint", feature("footprint", "footprint/ground", geo(RETAIL_OUTLINE), {
         "category": "ground", "name": labels("Demo AVM", "Demo AVM"), "building_ids": [building_id],
     }), "footprint/ground")
+    # What the digitised outline is checked against (validator check 12). For
+    # a real mall this is an official site plan, cadastral data or a checked
+    # OpenStreetMap footprint; the sample venue has no building, so its
+    # reference is synthetic and says so.
+    ext["reference_footprint"] = {
+        "geometry": geo(RETAIL_OUTLINE),
+        "source": "Demo AVM generator (pipeline/avm_pipeline/demo)",
+        "method": "synthetic_sample",
+        "retrieved": None,
+        "note": "Synthetic: there is no real building. Present so that the footprint check runs on the sample venue.",
+    }
     add("footprint", feature("footprint", "footprint/subterranean", geo(largest(union(RETAIL_OUTLINE, PARKING_OUTLINE))), {
         "category": "subterranean", "name": labels("Demo AVM bodrum katlar", "Demo AVM basements"),
         "building_ids": [building_id],
@@ -225,6 +236,9 @@ def export(venue: Venue | None = None, out_dir: Path = OUT_DIR) -> dict[str, Any
             record: dict[str, Any] = {}
             if unit.unit_number:
                 record["unit_number"] = unit.unit_number
+                # A leasing plan usually states each numbered unit's area; the
+                # validator compares it with the digitised area (±5 %).
+                record["source_area_m2"] = round(unit.geom.area, 1)
             record.update(unit.ext)
             if record:
                 ext["units"][uid] = record

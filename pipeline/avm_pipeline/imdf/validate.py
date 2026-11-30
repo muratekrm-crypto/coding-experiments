@@ -23,6 +23,9 @@ Checks, following the brief's list:
  9  orphans       no feature is left unreferenced or unreachable by a door
 10  provenance    every feature has a complete provenance record
 11  guidance      IMDF shopping-centre guidance (no emergency exits, …)
+12  fidelity      agreement with the source (the brief's Rule #1): the ground
+                  footprint lies within 2 m of the reference footprint, and
+                  every unit whose area the source states is within ±5 % of it
 
 Distances and areas are computed in metres in the venue's local frame.
 """
@@ -37,6 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import shapely
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
@@ -53,6 +57,11 @@ CONTAINMENT_TOLERANCE_M2 = 0.05
 ENTRANCE_EDGE_TOLERANCE_M = 0.5
 DOOR_ON_WALL_TOLERANCE_M = 0.25
 STACKING_MIN_OVERLAP = 0.8  # share of the smaller footprint that must be covered
+# Rule #1 of the brief: "aligned to an authoritative footprint … with ≤ 2 m
+# deviation" and "where the source lists unit areas (m²), digitized areas match
+# within ±5%".
+FOOTPRINT_TOLERANCE_M = 2.0
+LISTED_AREA_TOLERANCE = 0.05
 ENTRANCE_CATEGORIES = {"pedestrian.principal", "pedestrian.transit"}
 PROVENANCE_FIELDS = ("source", "retrieved", "method", "verifier", "confidence", "last_verified")
 # How a feature got into the dataset. There is deliberately no "drawn by hand"
@@ -128,6 +137,21 @@ class Report:
             "stats": self.stats,
             "findings": [f.as_dict() for f in self.findings],
         }
+
+
+def boundary_deviation_m(a: BaseGeometry, b: BaseGeometry) -> float:
+    """How far apart two outlines are at their worst point, in metres.
+
+    This is the Hausdorff distance between the two boundaries: the largest
+    distance from any point on one outline to the nearest point on the other,
+    taken both ways. A shifted, rotated, simplified or partly missing outline
+    all show up in it, which a comparison of areas would not catch. The
+    boundaries are densified first because the measure is evaluated at
+    vertices.
+    """
+    ba = shapely.segmentize(a.boundary, 0.25)
+    bb = shapely.segmentize(b.boundary, 0.25)
+    return float(ba.hausdorff_distance(bb))
 
 
 def _labels_ok(value: Any) -> bool:
@@ -594,6 +618,60 @@ def validate(venue_dir: Path) -> Report:
                 if not f["properties"].get(key):
                     report.error("guidance", f"parking unit {uid} must have '{key}'", uid)
 
+    # 12 — fidelity: agreement with the source ----------------------------
+    report.checks_run.append("fidelity")
+    footprint_deviation: float | None = None
+    reference = archive.extension.get("reference_footprint") or {}
+    ground = [frame.project(shape(f["geometry"])) for f in archive.features("footprint")
+              if f["properties"]["category"] == "ground"]
+    if not reference.get("geometry"):
+        message = ("no reference footprint is recorded, so the building outline cannot be checked against "
+                   "an authoritative source (site plan, cadastral data or a checked OpenStreetMap footprint)")
+        if sample:
+            report.warn("fidelity", message)
+        else:
+            report.error("fidelity", message)
+    elif not ground:
+        report.error("fidelity", "the venue has no ground footprint to compare with the reference footprint")
+    else:
+        ref_method = reference.get("method")
+        if not reference.get("source") or ref_method not in PROVENANCE_METHODS:
+            report.error("fidelity", "the reference footprint must name its source and a method from the provenance vocabulary")
+        elif sample != (ref_method == "synthetic_sample"):
+            report.error("fidelity", "a sample venue needs a synthetic reference footprint and a real venue a real one; they never mix")
+        if not sample and not reference.get("retrieved"):
+            report.error("fidelity", "the reference footprint must give the date it was retrieved")
+        footprint_deviation = boundary_deviation_m(unary_union(ground), frame.project(shape(reference["geometry"])))
+        if footprint_deviation > FOOTPRINT_TOLERANCE_M:
+            report.error(
+                "fidelity",
+                f"the ground footprint deviates {footprint_deviation:.2f} m from the reference footprint "
+                f"({reference.get('source')}); the limit is {FOOTPRINT_TOLERANCE_M:.0f} m",
+            )
+    listed_areas = 0
+    worst_area_deviation = 0.0
+    for uid, rec in archive.extension.get("units", {}).items():
+        listed = rec.get("source_area_m2")
+        if listed is None:
+            continue
+        if uid not in unit_geom:
+            report.error("fidelity", f"an area is listed for unit {uid}, which is not in the dataset", uid)
+            continue
+        if isinstance(listed, bool) or not isinstance(listed, (int, float)) or listed <= 0:
+            report.error("fidelity", f"unit {uid}: the listed area must be a positive number of square metres", uid)
+            continue
+        listed_areas += 1
+        digitised = unit_geom[uid].area
+        deviation = abs(digitised - listed) / listed
+        worst_area_deviation = max(worst_area_deviation, deviation)
+        if deviation > LISTED_AREA_TOLERANCE:
+            report.error(
+                "fidelity",
+                f"unit {uid}: digitised area {digitised:.1f} m² differs by {deviation:.1%} from the {listed:.1f} m² "
+                f"the source lists; the limit is {LISTED_AREA_TOLERANCE:.0%}",
+                uid,
+            )
+
     report.stats = {
         "levels": sorted(ordinal.values()),
         "units": len(units),
@@ -607,6 +685,9 @@ def validate(venue_dir: Path) -> Report:
         "public_places": len(with_nodes),
         "places_reachable_step_free": len(with_nodes) - len(not_step_free),
         "connectors_with_unknown_direction": unknown_direction,
+        "footprint_deviation_m": None if footprint_deviation is None else round(footprint_deviation, 3),
+        "units_with_listed_area": listed_areas,
+        "largest_listed_area_deviation_pct": round(worst_area_deviation * 100, 2),
         "sample_data": sample,
     }
     return report

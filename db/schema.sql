@@ -242,6 +242,21 @@ CREATE TABLE unit_ext (
     FOREIGN KEY (version_id, feature_id) REFERENCES imdf_feature (version_id, feature_id) ON DELETE CASCADE
 );
 
+-- What the digitised building outline is checked against (brief, Rule #1:
+-- "aligned to an authoritative footprint … with ≤ 2 m deviation"): an official
+-- site plan, cadastral or municipal data, or a checked OpenStreetMap footprint.
+CREATE TABLE reference_footprint (
+    version_id uuid PRIMARY KEY REFERENCES dataset_version (id) ON DELETE CASCADE,
+    geom       geometry(Geometry, 4326) NOT NULL,
+    source     text NOT NULL,
+    method     text NOT NULL CHECK (method IN (
+                   'official_cad', 'official_bim', 'official_imdf', 'traced_from_official_plan',
+                   'openstreetmap', 'field_survey', 'partner_update', 'synthetic_sample')),
+    retrieved  date,
+    note       text,
+    CHECK (GeometryType(geom) IN ('POLYGON', 'MULTIPOLYGON'))
+);
+
 CREATE TABLE opening_ext (
     version_id   uuid NOT NULL,
     feature_id   uuid NOT NULL,
@@ -388,6 +403,8 @@ CREATE TRIGGER feature_provenance_frozen BEFORE INSERT OR UPDATE OR DELETE ON fe
 CREATE TRIGGER level_ext_frozen BEFORE INSERT OR UPDATE OR DELETE ON level_ext
     FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
 CREATE TRIGGER unit_ext_frozen BEFORE INSERT OR UPDATE OR DELETE ON unit_ext
+    FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
+CREATE TRIGGER reference_footprint_frozen BEFORE INSERT OR UPDATE OR DELETE ON reference_footprint
     FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();
 CREATE TRIGGER opening_ext_frozen BEFORE INSERT OR UPDATE OR DELETE ON opening_ext
     FOR EACH ROW EXECUTE FUNCTION forbid_edit_outside_draft();

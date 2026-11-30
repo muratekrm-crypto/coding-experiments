@@ -132,12 +132,24 @@ def archive_sql(venue_dir: Path) -> str:
             "plan_status": lit(level["plan_status"]),
         }))
 
+    reference = ext.get("reference_footprint")
+    if reference and reference.get("geometry"):
+        out.append(insert("reference_footprint", {
+            "version_id": lit(vid),
+            "geom": f"ST_SetSRID(ST_GeomFromGeoJSON({lit(json.dumps(reference['geometry']))}), 4326)",
+            "source": lit(reference.get("source")),
+            "method": lit(reference.get("method")),
+            "retrieved": lit(reference.get("retrieved")),
+            "note": lit(reference.get("note")),
+        }))
+
     for feature_id, unit in ext.get("units", {}).items():
         out.append(insert("unit_ext", {
             "version_id": lit(vid),
             "feature_id": lit(feature_id),
             "unit_number": lit(unit.get("unit_number")),
             "parking_zone": lit(unit.get("parking_zone")),
+            "source_area_m2": "NULL" if unit.get("source_area_m2") is None else repr(float(unit["source_area_m2"])),
         }))
 
     for feature_id, opening in ext.get("openings", {}).items():
