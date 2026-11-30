@@ -17,8 +17,10 @@ deliverables were checked against the brief line by line. See
   is published; a place without network nodes in the pack; a pictogram, a
   list entry and a legend line in the app, and no directions. Two on the
   sample venue (D-031).
-- **168 end-to-end tests** for what the independent check found (247 in all),
-  and 56 more unit tests in the core package (202 in all).
+- **170 end-to-end tests** for what the independent check found (249 in all),
+  and 57 more unit tests in the core package (203 in all).
+- **A family restroom on the sample venue** ("Aile WC", ground floor): the
+  brief names the type and the sample had none. Units 177.
 - **Terms of use.** A pipeline step that finds and reads each site's terms,
   legal, copyright and privacy pages and quotes the sentences about automated
   access and reuse; run for all 28 malls graded B or C. Result: no site grants

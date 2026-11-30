@@ -49,7 +49,7 @@ prototype on the fictional Demo AVM only (§4), blockers and questions (§8).
 | Mall registry (CSV/JSON) with data-availability grades | `data/registry/` | 205 malls from four sources. Machine-compiled; **0 rows human-verified**. 96 graded, 109 open — each with the specific reason |
 | 3 recommended pilot malls | §3 | İstinyePark, Kanyon, Watergarden — unchanged, re-observed on 2026-11-30 — plus one new strong alternate. Each needs the operator's permission first |
 | Architecture and data-model document | `docs/ARCHITECTURE.md`, `db/schema.sql` | Written; the schema runs on PostgreSQL 16 / PostGIS 3.4 and its rules are tested |
-| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English. An independent check against the brief found 22 defects; §4.1 says what was done about each. 247 end-to-end tests pass. No mobile build, no offline packs |
+| Clickable prototype on the fictional Demo AVM only | `apps/web` | Works in a browser, Turkish and English. An independent check against the brief found 22 defects; §4.1 says what was done about each. 249 end-to-end tests pass. No mobile build, no offline packs |
 | Blockers and questions | §8 | Four need an answer before Phase 1 can start |
 
 No real mall has a floor plan, store position or facility in this repository.
@@ -72,7 +72,7 @@ progress" and "Doğrulanmadı / Not verified".
 | Prototype checked by someone other than its author | no | yes, twice: 22 defects found, then re-checked after the fixes (§4.1) |
 | Emergency exits | a flag that nothing read | a display-only record that cannot enter the walking network; two on the sample venue to prove it |
 | Pipeline tests | 104 | 184 |
-| End-to-end tests | 53 | 247 |
+| End-to-end tests | 53 | 249 |
 | Database checks | 20 refusals, 11 state checks | 26 refusals, 18 state checks |
 
 **Still not possible from here:** the İBB open-data portal, fresher
@@ -453,7 +453,7 @@ search, routing and instructions; the mall list and mall pages; the indoor
 screen — and wrote a test for every fix that fails on the old build. The
 parts where their work meets (the stroller route on screen, category search,
 stores without a position, emergency exits) were wired and tested afterwards.
-247 end-to-end tests pass on the result.
+249 end-to-end tests pass on the result.
 
 The check could not cover: real devices and frame rate (software rendering
 only), screen readers, Firefox and Safari, camera capture, and a live position
@@ -493,10 +493,10 @@ All run on 2026-11-30 in the build environment.
 | Pipeline unit tests (`pytest`) | **184 passed** — Turkish normalisation, robots.txt, grading, survey helpers, terms of use, record references, validator, pack contents and glyphs, routing network |
 | Demo AVM validation | **publishable**: 0 errors in 12 checks, 1 warning (the escalator of unknown direction — intended) |
 | Database (`db/tests/run.sh`) | **passed**: 26 refusals and 18 state checks |
-| Core package (`vitest`) | **202 passed** (146 before the independent check); type-check clean |
+| Core package (`vitest`) | **203 passed** (146 before the independent check); type-check clean |
 | Web app type-check and production build | clean; 210 static pages and a not-found page |
-| End-to-end (`playwright`), desktop and phone viewport | **247 passed** (75 before the independent check): 53 functional as before (among them 3 visual snapshots of rendered floors and 10 checks that no page makes a failed or third-party request), 26 accessibility checks, and 168 written for the defects of §4.1 — 48 for the mall list and mall pages, 92 for the indoor screen, 28 for the places where search, routing and the screen meet |
-| Continuous integration on GitHub | Run 5 passed on commit `009ec7e`: all five jobs (pipeline tests and dataset validation, database rules, core package, dependency audit, web build and end-to-end tests). A commit cannot record its own result; the result for the last commit is in the hand-over message |
+| End-to-end (`playwright`), desktop and phone viewport | **249 passed** (75 before the independent check): 53 functional as before (among them 3 visual snapshots of rendered floors and 10 checks that no page makes a failed or third-party request), 26 accessibility checks, and 170 written for the defects of §4.1 — 48 for the mall list and mall pages, 92 for the indoor screen, 30 for the places where search, routing and the screen meet |
+| Continuous integration on GitHub | Run 13 passed on commit `6c7ea95`: all five jobs (pipeline tests and dataset validation, database rules, core package, dependency audit, web build and end-to-end tests). Of the thirteen runs since 2026-11-17, one failed: run 11, on a new end-to-end test that relied on the map's opening view and behaved differently on the CI machine; the test was corrected. A commit cannot record its own result; the result for the last commit is in the hand-over message |
 | `npm audit` | **0 advisories** |
 
 Not tested: the mobile app (not built); real devices; screen readers.
