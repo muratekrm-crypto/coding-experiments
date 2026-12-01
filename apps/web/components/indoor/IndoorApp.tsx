@@ -113,7 +113,7 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   const [activeStep, setActiveStep] = useState(0);
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
-  const [parked, setParked] = useStored<Parked | null>('avm.parked.demo-avm', null);
+  const [storedParked, setParked] = useStored<Parked | null>('avm.parked.demo-avm', null);
   const [reports, setReports] = useStored<Report[]>('avm.reports', []);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<HTMLElement | null>(null);
@@ -189,6 +189,15 @@ export default function IndoorApp({ packUrl }: { packUrl: string }) {
   );
   const graph = useMemo(() => (pack ? new RoutingGraph(pack.network) : null), [pack]);
   const placeById = useMemo(() => new Map((pack?.places ?? []).map((p) => [p.id, p])), [pack]);
+  // What the device remembers is checked against this venue before it is
+  // used: only a parking zone that a route can reach counts. A record written
+  // by hand, or left over from an older dataset, could otherwise put a place
+  // that must never start a route (an emergency exit) into the start list.
+  const parked = useMemo(() => {
+    if (!storedParked || typeof storedParked !== 'object') return null;
+    const place = placeById.get(storedParked.placeId);
+    return place && place.facility === 'parking' && place.nodes.length > 0 ? storedParked : null;
+  }, [storedParked, placeById]);
   const landmarks = useMemo(() => (pack ? landmarksForNamesakes(pack) : new Map<string, Place>()), [pack]);
   const levelLabel = useCallback(
     (ordinal: number | null) => (ordinal === null || !pack ? '' : l(pack.levels.find((lv) => lv.ordinal === ordinal)?.label)),
@@ -948,6 +957,20 @@ function PlaceDetails(props: {
       </h2>
       <ProvenanceBadge place={place} />
       {emergencyExit && <p className="notice" role="note" data-testid="emergency-exit-note">{t('emergencyExitNote')}</p>}
+      {/* What a visitor opens a place for stands directly under its name: on a
+          phone the panel shows only its first lines, and below the facts the
+          button was out of sight. Not offered at all for an emergency exit: a
+          greyed-out button would still suggest a route exists. */}
+      {!emergencyExit && (
+        <div className="actions" data-testid="place-actions">
+          <button type="button" className="button primary" onClick={onDirections} disabled={!routable} data-testid="directions">
+            <Icon name="right" size={16} /> {t('directionsTo')}
+          </button>
+          <button type="button" className="button" onClick={onStartHere} disabled={!routable} data-testid="start-here">
+            <Icon name="start" size={16} /> {t('startHere')}
+          </button>
+        </div>
+      )}
       <dl className="facts">
         <dt>{t('category')}</dt><dd>{l(categoryLabel(place))}</dd>
         <dt>{t('floor')}</dt><dd>{levelLabel(place.level)}</dd>
@@ -989,17 +1012,6 @@ function PlaceDetails(props: {
         {place.car_park_access && (<><dt>P</dt><dd>{t('carParkAccess')}</dd></>)}
       </dl>
       <div className="actions">
-        {/* Not offered at all for an emergency exit: a greyed-out button would still suggest a route exists. */}
-        {!emergencyExit && (
-          <>
-            <button type="button" className="button primary" onClick={onDirections} disabled={!routable} data-testid="directions">
-              <Icon name="right" size={16} /> {t('directionsTo')}
-            </button>
-            <button type="button" className="button" onClick={onStartHere} disabled={!routable} data-testid="start-here">
-              <Icon name="start" size={16} /> {t('startHere')}
-            </button>
-          </>
-        )}
         <button type="button" className="button" onClick={onReport}>
           <Icon name="flag" size={16} /> {t('reportProblem')}
         </button>

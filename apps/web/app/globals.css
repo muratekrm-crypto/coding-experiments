@@ -87,9 +87,17 @@ textarea {
   color: inherit;
 }
 
+/*
+ * Keyboard focus: a white gap, then a ring. The ring is an outline, not a
+ * shadow: a control that has a shadow of its own (the buttons over the map)
+ * would replace a shadow ring with it and show no focus at all, and outlines
+ * are still drawn where shadows are not (forced colours). Only the white gap
+ * is a shadow; where a control's own shadow replaces it, the ring remains.
+ */
 :focus-visible {
-  outline: none;
-  box-shadow: var(--focus);
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
   border-radius: 0.4rem;
 }
 
@@ -100,6 +108,20 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/*
+ * Visually hidden text is anchored in the control it describes. Left to the
+ * page, each one keeps the place it would have had in the unscrolled list:
+ * 205 hidden grade texts made the window itself 26,000 px tall (the End key
+ * scrolled to an empty screen), and a screen reader that explores by touch
+ * was told they lie far below the screen.
+ */
+.grade,
+.searchbar,
+.filters,
+.header-button {
+  position: relative;
 }
 
 .skip-link {
@@ -114,6 +136,17 @@ textarea {
 
 .skip-link:focus {
   inset-block-start: 0.5rem;
+}
+
+/* Only where list and map are side by side; on a phone the map is a tab. */
+.skip-to-map {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .skip-to-map {
+    display: block;
+  }
 }
 
 .muted {
@@ -631,15 +664,16 @@ select {
   background: transparent;
 }
 
+/*
+ * The key to the letters, over a corner of the overview map. Beside a wide
+ * map it is always open. On a phone it opens on request: open, it covered
+ * two fifths of a 360 px wide map and nine marks in ten.
+ */
 .map-legend {
   position: absolute;
   inset-inline-start: 0.4rem;
   inset-block-start: 0.4rem;
-  list-style: none;
-  margin: 0;
-  padding: 0.4rem 0.55rem;
   display: grid;
-  gap: 0.2rem;
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--line);
   border-radius: 0.6rem;
@@ -648,6 +682,45 @@ select {
   /* Never taller than the map: with enlarged text it scrolls inside its frame. */
   max-block-size: calc(100% - 0.8rem);
   overflow-y: auto;
+}
+
+.map-legend-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: 2.5rem;
+  padding: 0.2rem 0.6rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+/* Inside a frame that clips: the ring is drawn within the button. */
+.map-legend-toggle:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.map-legend-list {
+  padding: 0 0.55rem 0.4rem;
+  gap: 0.2rem;
+}
+
+.map-legend[data-open='false'] .map-legend-list {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .map-legend-toggle {
+    display: none;
+  }
+
+  .map-legend[data-open] .map-legend-list {
+    display: grid;
+    padding-block-start: 0.4rem;
+  }
 }
 
 .map-legend li {
@@ -760,6 +833,13 @@ select {
   flex-direction: column;
 }
 
+/* The map library's own zoom buttons take the app's focus ring; it is drawn
+   inside the button, because their group clips what lies outside it. */
+.maplibregl-ctrl-group button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
 /* MapLibre's own stylesheet sets position: relative on the map element. */
 .discovery-map-wrap .discovery-map,
 .discovery-map-wrap .discovery-map.maplibregl-map {
@@ -809,6 +889,19 @@ select {
   cursor: pointer;
 }
 
+/* Right to left: the map library places its buttons by physical side, the
+   app places the credit by logical side, and the two met in one corner. The
+   buttons move to the other corner, as everything else on the page does. */
+[dir='rtl'] .discovery-map .maplibregl-ctrl-bottom-right {
+  right: auto;
+  left: 0;
+}
+
+[dir='rtl'] .discovery-map .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+  float: left;
+  margin: 0 0 10px 10px;
+}
+
 .map-attribution {
   position: absolute;
   inset-inline-start: 0.4rem;
@@ -836,6 +929,18 @@ select {
   .discovery[data-tab='list'] .discovery-body { flex: none; }
   .discovery[data-tab='list'] .mall-list { overflow-y: visible; }
   .discovery[data-tab='map'] .discovery-body { min-block-size: 18rem; }
+
+  /* On the map tab the page heading gives its line to the map. It is still
+     there for a screen reader (hidden like .sr-only, not removed). */
+  .discovery-controls { position: relative; }
+  .discovery[data-tab='map'] .page-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 60rem) {
@@ -1006,7 +1111,11 @@ article.mall-page h2,
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto auto minmax(min-content, 1fr) auto;
+  /* The results row is max-content: as tall as the list of results (up to
+     its cap), whatever else needs room. As "auto" it got only the height
+     left over, and on a 360 x 640 screen the list then hung out of its row,
+     over the floor bar and half of the map. Now the screen scrolls instead. */
+  grid-template-rows: auto auto auto auto max-content minmax(min-content, 1fr) auto;
   grid-template-areas: 'banner' 'search' 'chips' 'notes' 'results' 'stage' 'sheet';
   overflow-x: hidden;
   overflow-y: auto;
@@ -1017,7 +1126,7 @@ article.mall-page h2,
    down) but never collapses to a strip. */
 .indoor[data-sheet='place'],
 .indoor[data-sheet='route'] {
-  grid-template-rows: auto auto auto auto auto minmax(min-content, 1fr) minmax(12rem, auto);
+  grid-template-rows: auto auto auto auto max-content minmax(min-content, 1fr) minmax(12rem, auto);
 }
 
 .sample-banner {
@@ -1360,6 +1469,12 @@ article.mall-page h2,
   font-weight: 600;
 }
 
+/* A tool has a shadow of its own; the white gap of the focus ring is put
+   back beside it (the ring itself is an outline and needs no help). */
+.tool:focus-visible {
+  box-shadow: 0 0 0 3px #ffffff, var(--shadow);
+}
+
 .tool span {
   display: none;
 }
@@ -1409,9 +1524,9 @@ article.mall-page h2,
 }
 
 /* Search results open where the search is: under the field and the chips.
-   The explicit height (its content, up to the cap) is what gives the row its
-   size: a scrolling box left to "auto" would be squeezed to nothing whenever
-   the screen is too short for everything. */
+   The explicit height (its content, up to the cap) together with the
+   max-content row is what gives the list its room: a scrolling box in an
+   "auto" row is squeezed whenever the screen is too short for everything. */
 .indoor[data-sheet='results'] .sheet {
   grid-area: results;
   block-size: fit-content;
@@ -1456,6 +1571,60 @@ article.mall-page h2,
   }
 
   .indoor[data-sheet='results'] .sheet {
+    max-block-size: max(12rem, 70vh);
+    overflow-y: auto;
+  }
+}
+
+/*
+ * The same layout wherever the two bars above the indoor screen are tall for
+ * the window. That is what enlarged text does on a phone when it scales the
+ * text alone (Android's font size, Safari's text zoom): the screen is no
+ * shorter in rem, so the rule above does not see it, yet at 200 % the bars
+ * took 453 px of an 844 px screen and stayed there. DemoMallPage measures
+ * the bars and marks the page; the rules are those of the short screen.
+ */
+@media (max-width: 59.99rem) {
+  html[data-bars='tall'],
+  html[data-bars='tall'] body {
+    block-size: auto;
+    min-block-size: 100%;
+  }
+
+  html[data-bars='tall'] .demo-page,
+  html[data-bars='tall'] .demo-page .indoor {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  html[data-bars='tall'] .indoor,
+  html[data-bars='tall'] .indoor[data-sheet='place'],
+  html[data-bars='tall'] .indoor[data-sheet='route'] {
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+
+  html[data-bars='tall'] .indoor .stage-map {
+    flex: none;
+    min-block-size: max(12rem, 62vh);
+  }
+
+  html[data-bars='tall'] .indoor .stage-map[data-view='list'] {
+    min-block-size: 12rem;
+  }
+
+  html[data-bars='tall'] .floor-list {
+    flex: none;
+    overflow: visible;
+  }
+
+  html[data-bars='tall'] .sheet {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  html[data-bars='tall'] .indoor[data-sheet='results'] .sheet {
     max-block-size: max(12rem, 70vh);
     overflow-y: auto;
   }
@@ -1514,10 +1683,14 @@ article.mall-page h2,
 
   /* The floor name beside the floor column, the tools in a column at the
      right edge; both float, so the list of a floor can use the full height. */
+  /* It ends above the zoom buttons. Where the tools do not fit in that
+     height (a low window, enlarged text) they form a second column instead
+     of running into the zoom buttons: under them the last tool could not be
+     clicked. */
   .stage-top {
     position: absolute;
     inset-inline: 4.4rem 0.5rem;
-    inset-block-start: 0.5rem;
+    inset-block: 0.5rem 3.75rem;
     padding: 0;
   }
 
@@ -1525,10 +1698,14 @@ article.mall-page h2,
     border-radius: 999px;
   }
 
+  /* wrap-reverse: a second column opens towards the middle of the map, and
+     "start" is the edge of the stage, where the tools are aligned. */
   .tools {
     flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-end;
+    flex-wrap: wrap-reverse;
+    align-items: flex-start;
+    align-content: flex-start;
+    max-block-size: 100%;
   }
 
   .tool span { display: inline; }
@@ -1743,10 +1920,24 @@ article.mall-page h2,
   font-size: 0.85rem;
 }
 
+/* One column that may shrink: the list of starting points is as wide as the
+   panel, not as wide as its longest entry (with text at 200 % that was 505 px
+   on a 390 px screen, and the whole page scrolled sideways). */
 .route-ends {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
   margin-block: 0.5rem;
+}
+
+.route-ends select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.route-to {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .route-ends label {
@@ -1824,7 +2015,9 @@ article.mall-page h2,
   inset-block-start: 0;
   z-index: 1;
   align-items: center;
-  flex-wrap: nowrap;
+  /* One row at ordinary sizes; with enlarged text the two buttons and the
+     counter take a line each rather than run off the panel. */
+  flex-wrap: wrap;
   margin-block-start: 0.3rem;
   padding-block: 0.4rem;
   background: var(--paper);
@@ -1962,6 +2155,8 @@ dialog.dialog::backdrop {
   max-block-size: 88vh;
   overflow-y: auto;
   padding: 0.9rem 1rem 1.2rem;
+  /* Nothing in a dialog may be wider than the dialog: a long word wraps. */
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 40rem) {
@@ -1971,10 +2166,30 @@ dialog.dialog::backdrop {
   }
 }
 
+/*
+ * One column that may shrink. Left to "auto", the column was as wide as the
+ * longest option of the select in it: on a 320 px screen the fields and the
+ * send button of the report form were cut off at the edge of the dialog,
+ * with no way to scroll to them.
+ */
 .form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   margin-block-start: 0.5rem;
+}
+
+.form select,
+.form textarea,
+.form input:not([type='file']) {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.form .button {
+  /* A long label wraps inside the button instead of widening the form. */
+  white-space: normal;
+  min-inline-size: 0;
 }
 
 .form input:not([type='file']),

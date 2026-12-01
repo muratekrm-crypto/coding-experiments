@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { fold, trCollator } from '@avm/core';
+import { fold, isTypoOf, trCollator } from '@avm/core';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from '@/lib/icons';
 import { DEMO_MALL, hasPosition, type Registry, type RegistryMall } from '@/lib/registry';
@@ -47,18 +47,32 @@ export function DiscoveryView() {
     [registry],
   );
 
-  const filtered = useMemo(() => {
+  const { malls: filtered, closeMatches } = useMemo(() => {
     const words = fold(query).split(' ').filter(Boolean);
-    let malls = (registry?.malls ?? []).filter((m) => {
+    const candidates = (registry?.malls ?? []).filter((m) => {
       if (district && m.district !== district) return false;
       if (side && m.side !== side) return false;
       if (grade && m.grade !== grade) return false;
       if (onlyFavourites && !favourites.includes(m.id)) return false;
+      return true;
+    });
+    let malls = candidates.filter((m) => {
       if (!words.length) return true;
       const haystack = fold([m.name, ...m.aliases, m.district ?? '', m.address ?? ''].join(' '));
       const compact = haystack.replace(/ /g, '');
       return words.every((w) => haystack.includes(w) || compact.includes(w));
     });
+    // Nothing matches as typed: a slip of the finger is forgiven, by the same
+    // rule as inside a mall ("kanyn" finds Kanyon). Names, aliases and
+    // districts only, and the list says that these are close matches.
+    let closeMatches = false;
+    if (words.length && malls.length === 0) {
+      malls = candidates.filter((m) => {
+        const known = fold([m.name, ...m.aliases, m.district ?? ''].join(' ')).split(' ').filter(Boolean);
+        return words.every((w) => known.some((k) => k === w || isTypoOf(w, k)));
+      });
+      closeMatches = malls.length > 0;
+    }
     if (position) {
       // Malls without a position cannot be measured: they go to the end, in name order.
       const d = (m: RegistryMall) => (hasPosition(m) ? distanceKm(position, [m.lon, m.lat]) : Infinity);
@@ -70,7 +84,7 @@ export function DiscoveryView() {
     } else {
       malls = [...malls].sort((a, b) => trCollator.compare(a.name, b.name));
     }
-    return malls;
+    return { malls, closeMatches };
   }, [registry, query, district, side, grade, onlyFavourites, favourites, position]);
 
   // Counted from the data on screen, so the note below the map is true for any filter.
@@ -165,10 +179,25 @@ export function DiscoveryView() {
       </section>
 
       <div className="discovery-body" data-tab={tab}>
+        {/* Beside the list on a wide screen the map comes after 205 cards, two
+            keyboard stops each. This link, shown when it has the focus, goes
+            straight to it. (On a phone the map is a tab of its own.) */}
+        <a
+          className="skip-link skip-to-map"
+          href="#overview-map"
+          data-testid="skip-to-map"
+          onClick={(event) => {
+            event.preventDefault();
+            document.querySelector<HTMLElement>('#overview-map canvas')?.focus();
+          }}
+        >
+          {t('skipToMap')}
+        </a>
         <section className="mall-list" aria-label={t('list')}>
           <p className="count-line" aria-live="polite" data-testid="mall-count">
             {/* The fictional sample venue is listed, but it is not counted as a mall. */}
             {registry ? `${filtered.length} ${t('malls')}` : t('loading')}
+            {closeMatches && <span data-testid="close-matches"> · {t('closeMatches')}</span>}
           </p>
           <details className="grade-help" data-testid="grade-help">
             <summary>{t('gradeLegendTitle')}</summary>
@@ -213,7 +242,7 @@ export function DiscoveryView() {
             {t('osmCreditUse')}: <OsmCredit /> (ODbL 1.0){registry?.osm_data_date ? ` · ${t('osmDataDate')} ${registry.osm_data_date}` : ''}
           </p>
         </section>
-        <section className="discovery-map-wrap" aria-label={t('map')}>
+        <section className="discovery-map-wrap" id="overview-map" aria-label={t('map')}>
           <div className="map-frame">
             <DiscoveryMap malls={filtered} showDemo={demoVisible} position={position} />
             <p className="map-attribution" data-testid="map-credit">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, Map as MlMap, MapLayerMouseEvent } from 'maplibre-gl';
@@ -8,7 +8,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/lib/maplibre';
 import { useI18n } from '@/lib/i18n';
 import { DEMO_MALL, hasPosition, type RegistryMall } from '@/lib/registry';
-import { starImage } from '@/lib/icons';
+import { Icon, starImage } from '@/lib/icons';
 import { asset } from '@/lib/store';
 import { GradeLegend } from './CoverageBadge';
 
@@ -49,6 +49,10 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
   const { contrast, lang, t } = useI18n();
   const latest = useRef({ malls, showDemo, position });
   latest.current = { malls, showDemo, position };
+  // The key to the letters. Beside a wide map it is always open; on a phone
+  // it would cover most of a small map, so there it opens on request.
+  const [legendOpen, setLegendOpen] = useState(false);
+  const legendId = useId();
 
   const update = (map: MlMap) => {
     const p = latest.current;
@@ -204,7 +208,8 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
       el?.setAttribute('aria-label', text);
       if (el?.hasAttribute('title')) el.setAttribute('title', text);
     };
-    name('canvas', t('map'));
+    // Not the name of the section around it: two regions called "Harita" could not be told apart.
+    name('canvas', t('discMapCanvas'));
     name('.maplibregl-ctrl-zoom-in', t('discZoomIn'));
     name('.maplibregl-ctrl-zoom-out', t('discZoomOut'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -212,8 +217,20 @@ export default function DiscoveryMap({ malls, showDemo, position }: { malls: Reg
 
   return (
     <>
-      <div ref={container} className="discovery-map" role="application" aria-label={t('map')} data-testid="discovery-map" />
-      <GradeLegend grades={['B', 'C', 'D', 'E', '?']} sample className="map-legend" />
+      <div ref={container} className="discovery-map" role="application" aria-label={t('discMapCanvas')} data-testid="discovery-map" />
+      <div className="map-legend" data-open={legendOpen ? 'true' : 'false'} data-testid="map-legend">
+        <button
+          type="button"
+          className="map-legend-toggle"
+          aria-expanded={legendOpen}
+          aria-controls={legendId}
+          onClick={() => setLegendOpen((open) => !open)}
+          data-testid="map-legend-toggle"
+        >
+          <Icon name="info" size={14} /> {t('legend')} <span aria-hidden="true">{legendOpen ? '▾' : '▸'}</span>
+        </button>
+        <GradeLegend id={legendId} grades={['B', 'C', 'D', 'E', '?']} sample className="map-legend-list" />
+      </div>
     </>
   );
 }

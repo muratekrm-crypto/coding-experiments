@@ -24,10 +24,10 @@ export function CoverageBadge({ grade, compact = false }: { grade: string; compa
  * What each letter means. The mall list and the overview map show the same
  * key, so the letter on a card can be read without opening the map.
  */
-export function GradeLegend({ grades, sample = false, className = '' }: { grades: readonly string[]; sample?: boolean; className?: string }) {
+export function GradeLegend({ grades, sample = false, className = '', id }: { grades: readonly string[]; sample?: boolean; className?: string; id?: string }) {
   const { t } = useI18n();
   return (
-    <ul className={`grade-key ${className}`.trim()} aria-label={t('coverage')}>
+    <ul id={id} className={`grade-key ${className}`.trim()} aria-label={t('coverage')}>
       {grades.map((grade) => (
         <li key={grade} data-grade={grade}>
           <span className={`grade-letter fill-${gradeClass(grade)}`}>{grade}</span>

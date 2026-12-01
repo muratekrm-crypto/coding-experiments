@@ -82,10 +82,13 @@ const EVEN_ODD = new Set([
 
 export function Icon({ name, size = 20, title, className }: { name: string; size?: number; title?: string; className?: string }) {
   const d = ICON_PATH[name] ?? ICON_PATH.unknown!;
+  // Sized in rem: an icon grows with the reader's text size, like the label beside it.
+  const side = `${size / 16}rem`;
   return (
     <svg
       width={size}
       height={size}
+      style={{ inlineSize: side, blockSize: side }}
       viewBox="0 0 24 24"
       className={className}
       role={title ? 'img' : undefined}

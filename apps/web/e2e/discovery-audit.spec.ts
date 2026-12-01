@@ -431,13 +431,14 @@ test.describe('languages', () => {
     const map = page.getByTestId('discovery-map');
     await expect(map.getByRole('button', { name: 'Yakınlaştır' })).toBeVisible();
     await expect(map.getByRole('button', { name: 'Uzaklaştır' })).toBeVisible();
-    await expect(map.locator('canvas')).toHaveAttribute('aria-label', 'Harita');
+    // A name of its own: the section around the map is the one called "Harita".
+    await expect(map.locator('canvas')).toHaveAttribute('aria-label', 'İstanbul AVM haritası');
     const before = await page.evaluate(() => (window as unknown as { __avmDiscoveryMap: { getZoom(): number } }).__avmDiscoveryMap.getZoom());
     await map.getByRole('button', { name: 'Yakınlaştır' }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __avmDiscoveryMap: { getZoom(): number } }).__avmDiscoveryMap.getZoom())).toBeGreaterThan(before + 0.9);
     await page.getByTestId('lang-toggle').click();
     await expect(map.getByRole('button', { name: 'Zoom in' })).toBeVisible();
-    await expect(map.locator('canvas')).toHaveAttribute('aria-label', 'Map');
+    await expect(map.locator('canvas')).toHaveAttribute('aria-label', 'Map of İstanbul malls');
     // The switch renamed the buttons in place: the map kept where the visitor had moved to.
     const after = await page.evaluate(() => (window as unknown as { __avmDiscoveryMap: { getZoom(): number } }).__avmDiscoveryMap.getZoom());
     expect(after).toBeGreaterThan(before + 0.9);
