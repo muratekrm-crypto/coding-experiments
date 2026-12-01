@@ -8,7 +8,7 @@ about a real mall is drawn from memory or guessed. Every feature traces back to
 a cited source; anything missing or unverified is shown as "Doğrulanmadı / Not
 verified" or "Kat planı hazırlanıyor / Floor plan in progress".
 
-## Status — Phase 0 (second pass, 2026-11-30)
+## Status — Phase 0 (second pass, 2026-12-01)
 
 - A registry of **205 malls** compiled from OpenStreetMap, Wikidata, AYD and
   the malls' own websites, twice (2026-11-17 and 2026-11-30). **Compiled by
@@ -18,9 +18,10 @@ verified" or "Kat planı hazırlanıyor / Floor plan in progress".
   fictional venue that is labelled as sample data on every screen.
 - The pipeline, validator, routing, search and database rules are built and
   tested on that sample venue.
-- The prototype was checked against the brief by an agent that had not seen
-  its tests. It found 22 defects; what was done about each, and what is still
-  open, is in the report (§4.1).
+- The prototype was checked against the brief, twice, by an agent that had
+  not seen its tests. It found 22 defects, and seven more on the fixed build;
+  what was done about each, and what is still open, is in the report (§4.1,
+  §4.2).
 
 Read **[docs/PHASE0_REPORT.md](docs/PHASE0_REPORT.md)** first: what was
 delivered, what is and is not verified, the recommended pilot malls, and the

@@ -2,12 +2,14 @@
 
 All notable changes to this project. Dates are UTC.
 
-## 0.2.0 — Phase 0, second pass — 2026-11-30
+## 0.2.0 — Phase 0, second pass — 2026-11-30 and 2026-12-01
 
 Every instruction of the brief was worked through again: what had failed was
 retried, the registry was compiled a second time from scratch, and the
-deliverables were checked against the brief line by line. See
-`docs/PHASE0_REPORT.md` (§1.2 for what changed, §7.2 for what was wrong).
+deliverables were checked against the brief line by line. The prototype was
+checked twice by an agent other than its author. See `docs/PHASE0_REPORT.md`
+(§1.2 for what changed, §4.1 and §4.2 for the two checks, §7.2 for what was
+wrong).
 
 ### Added
 
@@ -17,8 +19,9 @@ deliverables were checked against the brief line by line. See
   is published; a place without network nodes in the pack; a pictogram, a
   list entry and a legend line in the app, and no directions. Two on the
   sample venue (D-031).
-- **170 end-to-end tests** for what the independent check found (249 in all),
-  and 57 more unit tests in the core package (203 in all).
+- **268 end-to-end tests** for what the two independent checks found — 170
+  for the first, 98 for the second — (347 in all), and 64 more unit tests in
+  the core package (210 in all).
 - **A family restroom on the sample venue** ("Aile WC", ground floor): the
   brief names the type and the sample had none. Units 177.
 - **Terms of use.** A pipeline step that finds and reads each site's terms,
@@ -149,6 +152,49 @@ in `docs/PHASE0_REPORT.md` §4.1; the same agent then checked the result.
   and lists what only the operator can supply; the OpenStreetMap credit is a
   link to the licence wherever its data is shown.
 
+### Fixed after the same check was run again (2026-12-01)
+
+The agent that found the 22 defects checked the fixed build: 15 fixed, 7
+fixed in part, and seven new defects — two of them caused by the fixes.
+`docs/PHASE0_REPORT.md` §4.2 has its verdict on each. All seven are fixed;
+the fixes have 49 tests, 41 of which fail on the build it checked.
+
+- **Keyboard focus on the buttons over the indoor map.** Their own shadow
+  replaced the shadow the focus ring was drawn with, so the eight buttons
+  showed no focus at all. The ring is an outline now, on every control
+  (D-037).
+- **The overview map on a phone.** Its legend covered two fifths of the map
+  and nine marks in ten. It is closed on a phone and opens on request; the
+  page heading gives its line to the map.
+- **The report form on a narrow screen** was cut off at the edge of its
+  dialog, send button included. Forms now shrink with their dialog.
+- **The mall list page was 26,000 px tall** on a wide screen: 205 hidden
+  screen-reader texts were positioned against the page. They are anchored
+  in their controls, and a link that appears on focus takes the keyboard
+  from the list straight to the map.
+- **"Yol tarifi al" was below the visible panel on a phone.** The route
+  buttons stand directly under the name of the place.
+- **Text at 200 %.** The tools over the map form a second column instead of
+  running into the zoom buttons; on a phone the page scrolls as a whole when
+  its bars would keep more than a third of the screen; icons grow with the
+  text; the list of starting points no longer widens the page. Tested with
+  the browser's own text-size setting as well as by emulation (D-035).
+- **A phone held sideways** shows the map and the panel side by side (from
+  640 px width), so the map stays on screen while a route's steps are
+  followed. On a tall phone the map keeps about a third of the screen when a
+  panel is open (253 px on an 844 px screen; it was 192 px).
+- **Search results on a small phone** hung over the floor bar and half the
+  map; the screen scrolls instead.
+- **A floor named in a search** ("wc 2. kat", "acil çıkış 1. kat") is
+  understood (D-036). **The mall list forgives a slip of the finger**
+  ("kanyn") and says that the matches are close ones.
+- **Right to left**, the overview map's buttons no longer sit on its credit.
+- A parking record written by hand into the browser's storage can no longer
+  put an emergency exit into the list of starting points.
+- English says "Örnek Sokak (vehicles)" for where the sample car-park
+  entrance opens to; two regions of the mall list page no longer share the
+  name "Harita".
+
 ### Known limitations
 
 - **No row of the registry has been verified by a person**, and no real mall
@@ -163,10 +209,15 @@ in `docs/PHASE0_REPORT.md` §4.1; the same agent then checked the result.
   clients or have a broken certificate, 7 need another look.
 - No permission has been requested from any operator.
 - No mobile app, no admin/editor app, no backend API, no offline caching.
-- Map-ready time in phone emulation is about 2.9 s, still above the 2 s
+- Map-ready time in phone emulation is about 3 s, still above the 2 s
   target; nothing is measured on a real device. Accessibility has had an
-  automated check and an independent click-through, not an audit: no screen
+  automated check and two independent click-throughs, not an audit: no screen
   reader was used.
+- The fixes made after the second independent check have their own tests but
+  have not been checked a third time by the independent agent.
+- A route's destination must be a place; only its start can be any tapped
+  point. A stored choice of English paints Turkish for a moment before it
+  switches. A 568 × 320 screen is too narrow for the side-by-side layout.
 - No offline packs (the brief's Phase 3) and no QR scanner inside the web
   app: a QR code at a partner mall holds a link that the phone's camera opens.
 - Evidence sentences on real-mall pages are English only.

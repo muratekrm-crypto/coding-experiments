@@ -575,3 +575,63 @@ and every phone already reads QR codes. For reports, the brief wants a
 moderation queue; that is the admin app's, in Phase 1. Until it exists, a
 form that claimed to submit would be a lie, and the first version's thanks
 message ("inceleme kuyruğuna") was one.
+
+## D-035 — Enlarged text is supported the two ways it happens, and tested as a browser applies it
+
+**Decision.** The layout is written in rem and has three regimes: wide, narrow,
+and narrow-and-short (the page scrolls as a whole and a panel shows all of its
+content). Enlarged text reaches the third regime in two ways.
+
+- *The browser's own text size* (the default font size) changes what a rem
+  is, so the breakpoints move with it: at 200 % a 390 × 844 phone is 26 rem
+  high and gets the short-screen layout by itself.
+- *Text scaled alone* (Android's font size, Safari's text zoom, a user style)
+  moves no breakpoint. Then the two bars above the indoor screen are
+  measured, and when they need more than a third of the window the page is
+  marked (`data-bars="tall"`) and gets the same layout.
+
+Icons are sized in rem. On a wide screen the tools over the map wrap into a
+second column rather than run into the zoom buttons. A form's column may
+shrink below its longest select option. The tests start a browser with a
+default text size of 32 px and walk every screen and panel at three sizes;
+they also keep the emulation (`:root { font-size: 200% }`) for the second way.
+
+**Why.** The brief asks for dynamic type and WCAG 2.2 AA. The second
+independent check found that at 200 % the bars kept 453 px of an 844 px
+screen and that a tool lay under the zoom buttons — with an emulation that
+scales text without moving breakpoints. Testing the real setting as well
+found a further overflow that the emulation could not show (a select 505 px
+wide on a 390 px screen). Neither way alone covers what users do.
+
+**Not covered.** Nothing was measured on a phone, and no screen reader was
+used.
+
+## D-036 — A floor named in a search is a filter of last resort
+
+**Decision.** A query is first matched as it is written. Only if that finds
+nothing, and the query contains the mall's own name of a floor in two words
+or more ("2. Kat", "Alt Zemin", "-2 Otopark"), is that name taken out and
+used as a filter: "wc 2. kat" lists the toilets of 2. Kat, "acil çıkış
+1. kat" the one exit there. An escalator answers from either of its floors.
+A single-word floor name ("Teras") and the short labels ("Z", "1") are never
+filters. The name of a floor alone is not a search for everything on it —
+that is what the list view of a floor is for.
+
+**Why.** "wc 2. kat" is how people ask, and it found nothing. Reading the
+query as written first means no search that worked before can change. A
+single word such as "Teras" is as likely part of a shop's name ("Teras Kafe"),
+and a short label is as likely part of a unit number.
+
+## D-037 — The focus ring is an outline, on every control
+
+**Decision.** Keyboard focus is shown by a 3 px outline 3 px outside the
+control, with a white gap drawn as a shadow. Controls inside a frame that
+clips (rows of a scrolling panel, the map, the map library's buttons) draw
+the ring inside instead. No control may use `outline: none` without one of
+the two.
+
+**Why.** The ring used to be a shadow. Any control with a shadow of its own
+replaced it and showed no focus at all — the eight buttons over the indoor
+map, found by the second independent check. An outline cannot be lost that
+way, and it is still drawn where shadows are not (forced colours). A test
+tabs through every page and fails on any stop without a ring.
