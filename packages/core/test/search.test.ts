@@ -407,3 +407,70 @@ describe('family restroom', () => {
     expect(search.byConcept('baby_care').some((r) => r.place.facility === 'wc_family')).toBe(true);
   });
 });
+
+describe('a floor named in the query', () => {
+  const levelOf = (ordinal: number) => pack.levels.find((l) => l.ordinal === ordinal)!.label.tr;
+
+  it('"acil çıkış 1. kat" finds the exit on that floor, and only that one', () => {
+    const found = appSearch.search('acil çıkış 1. kat');
+    expect(found).toHaveLength(1);
+    expect(found[0]!.place.facility).toBe('emergency_exit');
+    expect(found[0]!.place.level).toBe(1);
+    expect(appSearch.search('emergency exit 2. Kat').map((r) => r.place.level)).toEqual([2]);
+  });
+
+  it('a facility word and a floor: only that floor is listed', () => {
+    for (const ordinal of [-1, 0, 1, 2]) {
+      const found = appSearch.search(`wc ${levelOf(ordinal)}`);
+      expect(found.length, levelOf(ordinal)).toBeGreaterThan(0);
+      expect([...new Set(found.map((r) => r.place.level))], levelOf(ordinal)).toEqual([ordinal]);
+      // the same toilets as the chip lists for that floor
+      const onFloor = appSearch.byConcept('wc').filter((r) => r.place.level === ordinal);
+      expect(found.map((r) => r.place.id).sort()).toEqual(onFloor.map((r) => r.place.id).sort());
+    }
+  });
+
+  it('the floor may come first, in any case, with or without the dot', () => {
+    const expected = appSearch.search('asansör 2. kat').map((r) => r.place.id).sort();
+    expect(expected.length).toBeGreaterThan(0);
+    for (const query of ['2. Kat asansör', '2 KAT ASANSÖR', 'asansor 2 kat', 'lift 2. kat']) {
+      expect(appSearch.search(query).map((r) => r.place.id).sort(), query).toEqual(expected);
+    }
+  });
+
+  it('a store is found on its floor and not on another', () => {
+    expect(appSearch.search('sinema 2. kat').map((r) => r.place.name?.tr)).toEqual(['Sinema Demo']);
+    expect(appSearch.search('sinema 1. kat')).toEqual([]);
+    expect(appSearch.search('eczane alt zemin').every((r) => r.place.level === -1)).toBe(true);
+  });
+
+  it('an escalator is found from either of its floors', () => {
+    const up = pack.places.find((p) => p.facility === 'escalator' && p.from_level === -1 && p.to_level === 0)!;
+    expect(appSearch.search('yürüyen merdiven alt zemin').map((r) => r.place.id)).toContain(up.id);
+    expect(appSearch.search('yürüyen merdiven zemin kat').map((r) => r.place.id)).toContain(up.id);
+    expect(appSearch.search('yürüyen merdiven 2. kat').map((r) => r.place.id)).not.toContain(up.id);
+  });
+
+  it('changes nothing for a query that was found as written', () => {
+    // A shop whose name contains the words of a floor is still found by them.
+    const places = [fakePlace('Zemin Kat Kitabevi', { id: 'a', level: 2 }), fakePlace('Kitap Köşesi', { id: 'b', level: 0, category: 'books' })];
+    const index = new PlaceSearch(places, pack.levels);
+    expect(index.search('zemin kat kitabevi').map((r) => r.place.id)).toEqual(['a']);
+    // The name of a floor alone, a single-word floor name and a short label are not filters.
+    expect(appSearch.search('2. kat')).toEqual(search.search('2. kat'));
+    expect(appSearch.search('teras kafe').length).toBe(appSearch.search('kafe teras').length);
+    for (const store of pack.places.filter((p) => p.kind === 'tenant').slice(0, 25)) {
+      const name = store.name!.tr ?? '';
+      expect(appSearch.search(name)[0]!.place.id, name).toBe(store.id);
+    }
+  });
+
+  it('a store on a floor without a plan is found with that floor too', () => {
+    const terrace = pack.directory_unmatched[0]!;
+    const index = new PlaceSearch(pack.places, [...pack.levels, { ordinal: 9, label: { tr: 'Çatı Katı', en: 'Çatı Katı' }, short: 'Ç', plan_status: 'in_progress', id: null }], {
+      unplaced: [{ ...terrace, level_ordinal: 9 }],
+    });
+    expect(index.searchUnplaced(`${terrace.name} çatı katı`).map((r) => r.entry.name)).toEqual([terrace.name]);
+    expect(index.searchUnplaced(`${terrace.name} 2. kat`)).toEqual([]);
+  });
+});

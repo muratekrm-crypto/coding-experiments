@@ -67,6 +67,8 @@ export interface SearchIndexOptions {
 interface Entry<T> {
   item: T;
   level: number | null;
+  /** Every floor the place stands on or leads to (an escalator: both ends). */
+  levels: number[];
   sortName: string;
   nameTokens: string[];
   nameCompact: string;
@@ -223,6 +225,8 @@ export class PlaceSearch {
   private unplacedEntries: Array<Entry<UnmatchedDirectoryEntry>>;
   /** Every word this mall's index holds, plus the built-in tables. */
   private vocabulary: Set<string>;
+  /** The mall's own floor names, as word sequences, longest first. */
+  private levelPhrases: Array<{ words: string[]; ordinal: number }>;
 
   /**
    * `new PlaceSearch(places)`, `new PlaceSearch(places, levels)` and
@@ -231,6 +235,21 @@ export class PlaceSearch {
    */
   constructor(places: Place[], levelsOrOptions: PackLevel[] | SearchIndexOptions = [], maybeOptions: SearchIndexOptions = {}) {
     const options = Array.isArray(levelsOrOptions) ? maybeOptions : levelsOrOptions;
+    const levels = Array.isArray(levelsOrOptions) ? levelsOrOptions : [];
+
+    // A floor is recognised in a query by its own name of two words or more
+    // ("2. Kat", "Alt Zemin", "-2 Otopark"). A single word ("Teras") may just
+    // as well be part of a shop's name, and the short labels ("Z", "1") of a
+    // unit number.
+    this.levelPhrases = levels
+      .flatMap((lv) =>
+        [...new Set([lv.label?.tr, lv.label?.en].filter((n): n is string => Boolean(n)).map(fold))].map((name) => ({
+          words: name.split(' ').filter(Boolean),
+          ordinal: lv.ordinal,
+        })),
+      )
+      .filter((phrase) => phrase.words.length >= 2)
+      .sort((a, b) => b.words.length - a.words.length);
 
     this.entries = places.map((place) => {
       const names = [place.name?.tr, place.name?.en, place.gate_label ?? undefined, place.parking_zone ?? undefined]
@@ -240,6 +259,7 @@ export class PlaceSearch {
       return {
         item: place,
         level: place.level,
+        levels: [...new Set([place.level, place.from_level, place.to_level].filter((l): l is number => typeof l === 'number'))],
         sortName: place.name?.tr ?? place.name?.en ?? '',
         nameTokens: [...new Set(names.flatMap((n) => fold(n).split(' ')).filter(Boolean))],
         nameCompact: names.length ? fold(names[0]!).replace(/ /g, '') : '',
@@ -273,6 +293,7 @@ export class PlaceSearch {
       return {
         item,
         level: item.level_ordinal,
+        levels: typeof item.level_ordinal === 'number' ? [item.level_ordinal] : [],
         sortName: item.name,
         nameTokens: [...new Set(fold(item.name).split(' ').filter(Boolean))],
         nameCompact: fold(item.name).replace(/ /g, ''),
@@ -301,7 +322,29 @@ export class PlaceSearch {
   }
 
   search(query: string, options: SearchOptions = {}): SearchResult[] {
-    return rank(match(this.entries, query, this.vocabulary), options).map((h) => ({ place: h.entry.item, score: h.score, matched: h.matched }));
+    return rank(this.matchWithFloor(this.entries, query), options).map((h) => ({ place: h.entry.item, score: h.score, matched: h.matched }));
+  }
+
+  /**
+   * A query may name a floor: "wc 2. kat", "alt zemin eczane". The query is
+   * first read as it stands, so that nothing which was found before is lost.
+   * Only when that finds nothing is the floor's name taken out and used as
+   * what it is: the rest is searched, and only places on that floor (or, for
+   * an escalator, leading to it) are returned.
+   */
+  private matchWithFloor<T>(entries: Array<Entry<T>>, query: string): Array<Hit<T>> {
+    const asWritten = match(entries, query, this.vocabulary);
+    if (asWritten.length || !this.levelPhrases.length) return asWritten;
+    const words = fold(query).split(' ').filter(Boolean);
+    for (const phrase of this.levelPhrases) {
+      const at = indexOfSequence(words, phrase.words, (word, expected) => word === expected);
+      if (at < 0) continue;
+      const rest = [...words.slice(0, at), ...words.slice(at + phrase.words.length)];
+      // The name of a floor alone is not a search for something on it.
+      if (!rest.length) return asWritten;
+      return match(entries, rest.join(' '), this.vocabulary).filter((hit) => hit.entry.levels.includes(phrase.ordinal));
+    }
+    return asWritten;
   }
 
   /**
@@ -311,7 +354,7 @@ export class PlaceSearch {
    * to, and the screen has to present it as such.
    */
   searchUnplaced(query: string, options: SearchOptions = {}): UnplacedSearchResult[] {
-    return rank(match(this.unplacedEntries, query, this.vocabulary), options).map(unplacedResult);
+    return rank(this.matchWithFloor(this.unplacedEntries, query), options).map(unplacedResult);
   }
 
   /** Quick-chip counterpart of `searchUnplaced`: an unplaced café answers to "food". */
