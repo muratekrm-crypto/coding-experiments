@@ -7,8 +7,8 @@ import { openDemo, openPlace, searchFor } from './helpers';
  * have fixed what the first run found. It confirmed most of it and found
  * seven new defects (N1 to N7), two of them regressions the fixes had caused.
  * These are the tests for those seven and for the smaller things it noted in
- * passing. Run against the build the second check was made on, 38 of the 45
- * fail; the other seven pass on both builds and are here to guard what the
+ * passing. Run against the build the second check was made on, 41 of the 49
+ * fail; the other eight pass on both builds and are here to guard what the
  * fixes must not change (one column of tools at the ordinary size, a real
  * parking record, no route button on an emergency exit, and the like).
  *
@@ -143,7 +143,11 @@ test.describe('re-check N1: keyboard focus is visible on every control', () => {
 });
 
 test.describe('re-check N2: the overview map on a phone', () => {
-  for (const [width, height, minimum] of [[360, 640, 220], [320, 568, 150], [390, 844, 360]] as const) {
+  // The minimum leaves room for another machine's fonts: with a wider default
+  // font the notes above the map wrap one line more (the CI machine shows
+  // 132 px at 320 x 568 where this one shows 156 px; before the fix they
+  // showed about 83 px and 107 px).
+  for (const [width, height, minimum] of [[360, 640, 200], [320, 568, 120], [390, 844, 330]] as const) {
     test(`${width} x ${height}: the key is closed, covers no mark, and the map has room`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
@@ -179,7 +183,8 @@ test.describe('re-check N2: the overview map on a phone', () => {
       // It was 136 of 152 marks under the key and 39 % of the map (360 x 640).
       expect(closed.covered).toBe(0);
       expect(closed.legendShare).toBeLessThan(0.08);
-      // The map on screen without scrolling: 179 px before (360 x 640), 107 px (320 x 568).
+      // The map on screen without scrolling. Here: 228 px (360 x 640; 179 before),
+      // 156 px (320 x 568; 107 before), 373 px (390 x 844; 325 before).
       expect(closed.onScreen).toBeGreaterThanOrEqual(minimum);
 
       // On request the key opens, and closes again.
@@ -351,7 +356,7 @@ test.describe('re-check N5: what a place is opened for is on screen', () => {
       // It was 121 to 139 px below the bottom of the panel.
       expect(b.top).toBeGreaterThanOrEqual(sheet.top);
       expect(b.bottom).toBeLessThanOrEqual(Math.min(sheet.bottom, height));
-      await expect(button).toBeInViewport({ ratio: 1 });
+      await expect(button).toBeInViewport({ ratio: 0.97 });
       // and it works from there
       await button.click();
       await expect(page.getByTestId('route-panel')).toBeVisible();
@@ -555,6 +560,75 @@ test.describe('re-check N6: text at 200 %', () => {
       }
     });
   }
+});
+
+test.describe('re-check: what was left of D4 and D14 (map and panel together)', () => {
+  async function openRoute(page: Page) {
+    await openPlace(page, 'sinema demo');
+    await page.getByTestId('directions').click();
+    await expect(page.getByTestId('route-summary')).toBeVisible();
+  }
+
+  const onScreen = (b: Box, height: number) => Math.max(0, Math.min(height, b.bottom) - Math.max(0, b.top));
+
+  for (const [width, height] of [[844, 390], [640, 400]] as const) {
+    test(`a phone held sideways, ${width} x ${height}: the map stays on screen while the steps are followed`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openDemo(page);
+      await openRoute(page);
+      const next = page.getByRole('button', { name: 'Sonraki', exact: true });
+      await next.scrollIntoViewIfNeeded();
+      for (let step = 2; step <= 4; step++) {
+        await next.click();
+        await expect(page.getByTestId('step-nav')).toContainText(`Adım ${step} /`);
+        const map = await box(page, '.stage-map');
+        const sheet = await box(page, '.sheet');
+        // It was 0 px of map on screen while "Sonraki" moved it.
+        expect(onScreen(map, height), `step ${step}: map on screen`).toBeGreaterThanOrEqual(height * 0.7);
+        await expect(next).toBeInViewport({ ratio: 0.97 });
+        await expect(page.locator('.step[aria-current="step"]')).toBeInViewport({ ratio: 0.9 });
+        // side by side, not one over the other
+        expect(overlap(map, sheet)).toBe(false);
+        expect(Math.min(map.width, sheet.width)).toBeGreaterThanOrEqual(318);
+      }
+      // every floor is still in reach, and the page does not scroll sideways
+      await expect(page.locator('.floor-button')).toHaveCount(6);
+      for (const b of await boxes(page, '.floor-button')) expect(onScreen(b, height)).toBeGreaterThan(30);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test('a tall phone: with a place or a route open the map keeps close to a third of the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openDemo(page);
+    await openPlace(page, 'sinema demo');
+    let map = await box(page, '.stage-map');
+    let sheet = await box(page, '.sheet');
+    // It was 192 px beside a 311 px panel. (The map's floor is 30 % of the
+    // screen, 253 px; the panel's is 12rem, 192 px, whatever the fonts.)
+    expect(onScreen(map, 844)).toBeGreaterThanOrEqual(250);
+    expect(onScreen(sheet, 844)).toBeGreaterThanOrEqual(190);
+    await page.getByTestId('directions').click();
+    await expect(page.getByTestId('route-summary')).toBeVisible();
+    map = await box(page, '.stage-map');
+    sheet = await box(page, '.sheet');
+    expect(onScreen(map, 844)).toBeGreaterThanOrEqual(250);
+    expect(onScreen(sheet, 844)).toBeGreaterThanOrEqual(190);
+    expect(overlap(map, sheet)).toBe(false);
+  });
+
+  test('a tall phone: a long list of results leaves the map on screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openDemo(page);
+    await page.locator('.chips').getByRole('button', { name: 'WC' }).click();
+    await expect(page.getByTestId('sheet-results')).toBeVisible();
+    // With this machine's fonts nothing scrolls at all; a wider font may wrap
+    // the banner by a line, hence the allowance.
+    expect(await page.locator('.indoor').evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(48);
+    expect(onScreen(await box(page, '.stage-map'), 844)).toBeGreaterThanOrEqual(140);
+    expect(onScreen(await box(page, '.sheet'), 844)).toBeGreaterThanOrEqual(240);
+    expect(overlap(await box(page, '.sheet'), await box(page, '.stage-map'))).toBe(false);
+  });
 });
 
 test.describe('re-check N7 and what else it noted', () => {

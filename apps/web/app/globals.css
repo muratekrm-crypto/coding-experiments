@@ -1129,6 +1129,14 @@ article.mall-page h2,
   grid-template-rows: auto auto auto auto max-content minmax(min-content, 1fr) minmax(12rem, auto);
 }
 
+/* ... and the map beside it keeps close to a third of a tall screen: left
+   at its 12rem floor it was 192 px of an 844 px screen, a fifth of that
+   under its own buttons, while the panel took all the rest. */
+.indoor[data-sheet='place'] .stage-map,
+.indoor[data-sheet='route'] .stage-map {
+  min-block-size: max(12rem, 30vh);
+}
+
 .sample-banner {
   grid-area: banner;
   margin: 0;
@@ -1530,7 +1538,8 @@ article.mall-page h2,
 .indoor[data-sheet='results'] .sheet {
   grid-area: results;
   block-size: fit-content;
-  max-block-size: 40vh;
+  /* 36 %: on an 844 px phone the list and the map's floor fit without scrolling. */
+  max-block-size: 36vh;
   border-block-start: 0;
   border-block-end: 1px solid var(--line);
   box-shadow: 0 0.3rem 1rem rgba(18, 50, 74, 0.12);
@@ -1560,7 +1569,9 @@ article.mall-page h2,
     grid-auto-rows: auto;
   }
 
-  .indoor .stage-map {
+  .indoor .stage-map,
+  .indoor[data-sheet='place'] .stage-map,
+  .indoor[data-sheet='route'] .stage-map {
     flex: none;
     min-block-size: max(12rem, 62vh);
   }
@@ -1605,7 +1616,9 @@ article.mall-page h2,
     grid-auto-rows: auto;
   }
 
-  html[data-bars='tall'] .indoor .stage-map {
+  html[data-bars='tall'] .indoor .stage-map,
+  html[data-bars='tall'] .indoor[data-sheet='place'] .stage-map,
+  html[data-bars='tall'] .indoor[data-sheet='route'] .stage-map {
     flex: none;
     min-block-size: max(12rem, 62vh);
   }
@@ -1626,6 +1639,53 @@ article.mall-page h2,
 
   html[data-bars='tall'] .indoor[data-sheet='results'] .sheet {
     max-block-size: max(12rem, 70vh);
+    overflow-y: auto;
+  }
+}
+
+/*
+ * A phone held sideways: short, but wide enough for two columns of 320 px.
+ * The map stays on screen in one half while the other half (search, results,
+ * a place, the steps of a route) scrolls with the page. Stacked, the map was
+ * out of sight while "Sonraki" moved it.
+ */
+@media (min-width: 40rem) and (max-width: 59.99rem) and (max-height: 33.99rem) {
+  .indoor,
+  .indoor[data-sheet='place'],
+  .indoor[data-sheet='route'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The last row takes whatever the map's height leaves over. */
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    grid-template-areas:
+      'banner banner'
+      'stage search'
+      'stage chips'
+      'stage notes'
+      'stage results'
+      'stage sheet'
+      'stage .';
+  }
+
+  .indoor-stage {
+    position: sticky;
+    inset-block-start: 0;
+    align-self: start;
+    block-size: 100vh;
+    block-size: 100dvh;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .indoor .stage-map,
+  .indoor[data-sheet='place'] .stage-map,
+  .indoor[data-sheet='route'] .stage-map,
+  .indoor .stage-map[data-view='list'] {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  /* The list of a floor scrolls inside the map's half. */
+  .indoor .floor-list {
+    flex: 1 1 0;
     overflow-y: auto;
   }
 }
