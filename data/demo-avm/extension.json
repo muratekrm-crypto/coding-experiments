@@ -405,6 +405,7 @@
    ],
    "gate_label": "Otopark Girişi",
    "opens_to": "Örnek Sokak (araç)",
+   "opens_to_en": "Örnek Sokak (vehicles)",
    "side": "west",
    "exterior": true
   },

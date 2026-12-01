@@ -497,7 +497,8 @@ def build() -> Venue:
                     name_en="P2 – B pedestrian access")
     venue.edge_door(p2, "vehicle-entrance", "P2-A", _edge((0, 8), (0, 14)), category="automobile", other=None,
                     name="Otopark Girişi / Çıkışı",
-                    ext={"gate_label": "Otopark Girişi", "opens_to": "Örnek Sokak (araç)", "side": "west"})
+                    ext={"gate_label": "Otopark Girişi", "opens_to": "Örnek Sokak (araç)",
+                         "opens_to_en": "Örnek Sokak (vehicles)", "side": "west"})
     venue.amenity(p2, "pay-1", (18.5, 40.2), "cashier", "Otopark Ödeme Noktası", "Parking pay station",
                   ext={"facility": "parking_payment"})
     venue.amenity(p2, "pay-2", (105.5, 59.5), "cashier", "Otopark Ödeme Noktası", "Parking pay station",
