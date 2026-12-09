@@ -9,14 +9,14 @@ def ep(n, act, cover, stretch, en, tr, events, focal, q, hook, s):
                   focal=focal, q=q, hook=hook, s=s))
 
 P, I, II, III, IV, V = "Ön söz", "I", "II", "III", "IV", "V"
-ep(1, P, "bg", "Kasım 1917 – Ocak 1924 (arka plan)", "Armistice, and a letter about Stalin", "Ateşkes ve Stalin hakkında bir mektup",
+ep(1, P, "bg", "Kasım 1917 – Ocak 1924 (arka plan)", "Armistice, and a letter about Stalin", "Mütareke ve Stalin hakkında bir mektup",
    ["Bolşevikler iktidarı alıyor (7 Kasım 1917); 11 Kasım 1918 ateşkesi ve savaşın dört liderinin o gün nerede olduğu",
     "Versay Antlaşması (28 Haziran 1919)",
     "Stalin genel sekreter (Nisan 1922); Sovyetler Birliği'nin kuruluşu (30 Aralık 1922); Lenin'in \"Kongreye Mektup\"u ve 4 Ocak 1923 tarihli eki",
     "Türkiye Cumhuriyeti'nin ilanı (29 Ekim 1923); Lenin'in ölümü (21 Ocak 1924)"],
    "Lenin", "Bitmemiş barışı kim devralacak?",
    "Compiègne ormanındaki vagon (ARŞİV); tarih damgası \"11 Kasım 1918\"; saat motifi: ateşkes 11.00'de başlıyor", 78)
-ep(2, P, "bg", "Şubat 1924 – Ocak 1933 (arka plan)", "Hitler becomes chancellor", "Hitler şansölye oluyor",
+ep(2, P, "bg", "Şubat 1924 – Ocak 1933 (arka plan)", "Hitler appointed chancellor", "Hitler şansölye atanıyor",
    ["Hitler'in darbe davası ve Landsberg (1924)",
     "Stalin'in tek başına iktidarı (1920'lerin sonu)",
     "1929 çöküşü, Büyük Buhran ve Japonya'nın Mançurya'yı işgali (1931)",
