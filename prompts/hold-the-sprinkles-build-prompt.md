@@ -244,13 +244,15 @@ Rules for crew:
 
 **Dollars** come only from sprinkles (base value x multipliers), order tips and a few finds. Because the donut is finite, lifetime income is finite; with the starting values the whole donut is worth about $81 million before multipliers, most of it in the last zones. Prices therefore run from $0.25 at the start to millions at the end. Design the catalog as a budget against that curve.
 
-**The catalog** has about 180 purchasable levels in five branches, plus the one-off tools, crew types and nine certifications:
+**The catalog** is the spine of the game: about 240 purchases in five branches. A starting skeleton follows, with the number of levels in brackets. Rename, merge, split and re-count freely while tuning, as long as every row stays tied to a verb or to a friction the player has felt.
 
-- **Hands**: each tool's speed, size, reach and one special trick.
-- **Carry**: pouch sizes, pour speed, hookup range, the ride-on's hopper.
-- **Legs**: walking speed, skates, number of tube inlets, tube travel, a zipline across the hole.
-- **Crew**: count, rate and range per crew type, route planning.
-- **Paperwork**: certifications, raises (value per sprinkle), tile and zone bonuses, order rewards, the hand-plucked premium.
+| Branch | Items (levels) |
+|---|---|
+| **Hands** | Tweezers: pluck speed (6), snap radius (4), multi-pluck of 2, 3, 5 (3). Brush: unlock, radius (6), stroke rate (5). Scraper: unlock, blade width (6), no slowdown while pushing (4). Vac: unlock, range (5), cone width (4), suction (6). Ride-on: unlock, deck width (6), top speed (5). Fan: unlock, gust length (4), gust width (4), cooldown (5). Fork: unlock, range (3), direction needle (1), distance readout (1). |
+| **Carry** | Pouch in three generations: apron pockets (5), bus tub (5), backpack hopper (5). Funnel: pour rate (5), then instant deposit (1). Hookup: unlock (1), range (5). Ride-on hopper (5). Inlet intake (4). |
+| **Legs** | Walking speed (5). Skates: sprint speed (4). Tube inlet permits: how many can be placed (8). Tube pass: ride between inlets (1). Pager: the catalog anywhere (1). Zipline across the hole (1). |
+| **Crew** | Ants: unlock, colonies (7), marching rate (6), range (5). Busbots: unlock, fleet (7), sweep width (5), speed (5), route planner (1). Suction posts: unlock, posts (7), radius (5), pull (5). Flies: unlock, swarm size (6), flag training (1). |
+| **Paperwork** | Certifications for zones 2 to 10 (9). Raises: value per sprinkle (8). Tile bonus (5). Zone-completion bonus (3). Order tips (4). Hand-plucked premium (5). |
 
 Rules for the catalog (each one answers a documented failure of the genre):
 
@@ -312,7 +314,7 @@ These are targets your balance simulator must measure and your tuning must hit. 
 
 **First minutes**
 
-- First sprinkle plucked within 10 s of gaining control; first sale within 60 s; first purchase within 2 min; the brush within 5 min; first tile finished within 6 min; at least 8 purchases by minute 10 and 22 by minute 30.
+- First sprinkle plucked within 10 s of gaining control; first sale within 60 s; first purchase within 2 min; the brush within 5 min; first tile finished within 6 min; at least 8 purchases by minute 10 and 25 by minute 30.
 - First tube inlet and the zone 2 certificate by about minute 20. First crew between minutes 18 and 30.
 
 **Cumulative share of sprinkles removed (steady active policy)**
@@ -330,24 +332,26 @@ The removal rate is still rising in the last 30 minutes. A fast, well-informed p
 
 **Cadence**
 
-- Purchases: median gap of 45 s or less in the first 30 minutes, 90 s or less up to hour 3, 150 s or less after that. No gap longer than 4 minutes anywhere for a policy that buys the best affordable item.
-- At least 170 purchases in a run.
-- Something new (a tool, a crew type, a zone, a system, a major milestone) at least every 12 minutes, never more than 15 apart. Plan about 40 such beats.
+- Purchases: a median gap of 60 s or less in the first 30 minutes, 90 s or less from there to hour 3, and 120 s or less after that. No gap longer than 4 minutes anywhere for a policy that buys the best affordable item. At least 170 purchases in a run.
+- Something new (a tool, a crew type, a zone, a system, a major milestone): a median gap of 8 minutes or less and no gap longer than 15. Plan about 40 such beats and list them, with their target times, in the balance report.
 - An order ticket about every 5 to 8 minutes; a find, on average, every 10 to 12 minutes for a player who uses the fork.
+- A session of 15 to 45 minutes always contains at least one closed loop bigger than a tile: a zone finished, a tool unlocked, a milestone, a find.
 
 **The player stays the point**
 
-- In every 30-minute window the player's own tools (including the fly swarm, which only works where the player works) account for at least 40% of sprinkles removed.
-- If the player stops giving input at 1:00, the game still progresses but takes at least 3 times as long to finish as active play. A player who never buys crew can still finish, within twice the reference time.
-- Away progress: crew keep working while the game is hidden or closed, for at most 30 minutes of crew time (50% efficiency when closed), and the player gets a "while you were away" receipt. Player tools never run unattended.
+- For the reference policy, in every 30-minute window the player's own tools (including the fly swarm, which only works where the player works) account for at least 40% of sprinkles removed.
+- A "crew manager" policy that stops using hand tools at 1:00 and from then on only buys, places and reassigns crew takes at least twice as long to finish as the reference policy.
+- With no input at all the game does not finish itself: crew stop when their assigned work is done, and the last sprinkle needs a hand.
+- A player who never buys crew can still finish, within twice the reference time.
+- Away progress: crew keep working while the page is hidden or closed, for at most 30 minutes of crew time per absence, and the player gets a "while you were away" receipt on return. Player tools never run unattended.
 
 **Economy health**
 
-- Every catalog level and every perk is bought by the best-payback policy before 95% progress (an item nobody buys is filler).
-- At the moment of purchase, a stat level pays for itself in between 20 seconds and 10 minutes.
+- Every catalog level is bought by the best-payback policy before 95% progress, and every perk is picked by at least one policy: an item nobody buys is filler.
+- For levels that change a rate or a value, the estimated payback at the moment the reference policy buys them lies between 20 seconds and 10 minutes.
 - The whole catalog is affordable by about 92% progress; the last catalog purchase lands between 75% and 92%.
-- No strategy that leaves the intended order (rushing a far zone, hoarding for a late tool, ignoring a branch) beats the reference policy's finish time by more than 25%, and none is more than twice as slow.
-- A policy that picks purchases at random, and one that always buys the cheapest thing, both finish. There is no order of purchases that leaves the player stuck.
+- The fastest policy in the matrix finishes in no less than 75% of the reference policy's time, and no policy that keeps playing (random purchases, cheapest first, hoarding for a late tool, rushing a far zone, ignoring a branch) needs more than twice the reference time.
+- There is no order of purchases that leaves the player stuck: hand work in a certified zone always pays.
 
 </pacing_and_balance>
 
