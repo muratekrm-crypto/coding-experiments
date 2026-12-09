@@ -111,6 +111,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Bosphorus | İstanbul Boğazı |
 | the Straits | Boğazlar |
 | the Black Sea | Karadeniz |
+| the Soviet Union | Sovyetler Birliği |
+| Japan | Japonya |
+| China | Çin |
+| Wall Street | Wall Street |
 | Rethondes (Oise, France) | Rethondes (Oise, Fransa) |
 | Pasewalk | Pasewalk |
 | the Western Front | Batı Cephesi |
@@ -169,3 +173,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Hall of Mirrors (Versailles) | Aynalı Salon |
 | Rabochii i soldat (newspaper) | Raboçiy i Soldat |
 | Turkish Language Association (TDK) | Türk Dil Kurumu (TDK) |
+| the Communist Party (of the Soviet Union) | Komünist Parti |

@@ -22,7 +22,7 @@ ep(2, P, "bg", "Şubat 1924 – Ocak 1933 (arka plan)", "Hitler appointed chance
     "1929 çöküşü, Büyük Buhran ve Japonya'nın Mançurya'yı işgali (1931)",
     "Sovyet kıtlığı (1932–33); Hitler'in şansölye atanması (30 Ocak 1933)"],
    "Hitler", "Başarısız bir darbeci nasıl şansölye olur?",
-   "Berlin, 30 Ocak 1933: ertesi günün gazete manşeti (BELGE); açılış dönemin ileri bir anından", 76)
+   "Berlin, 30 Ocak 1933: o akşamın gazete manşeti (BELGE, kamera hareketiyle; Karar 2'den adı konmuş sapma: o güne ait kataloglu film bulunamadı); açılış dönemin ileri bir anından", 76)
 ep(3, P, "bg", "Şubat 1933 – Kasım 1938 (arka plan)", "Munich Agreement", "Münih Anlaşması",
    ["Diktatörlük ve Yahudilere karşı yasalar (Nürnberg Yasaları, 1935)",
     "Saldırganlar harekete geçiyor: Etiyopya, Ren bölgesi, Çin, Avusturya (1935–1938; tek harita)",
