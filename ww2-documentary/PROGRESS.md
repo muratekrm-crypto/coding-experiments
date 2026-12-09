@@ -1,27 +1,29 @@
 # PROGRESS — WW2 short-film series (rewrite from scratch)
 
 Working notes (English). Reports for the client are in Turkish.
-Last updated: 2026-12-09
+Last updated: 2026-12-09 (late)
 
 ## Stage
 - [x] 0. Access check (archives, platform pages) — first note sent to the client
 - [x] 1. Social media analysis → `01-social-media-analysis.md` (done 2026-12-09: 245 findings, 1,358 passages checked, 31 decisions; decisions summarised in English in tools/HANDBOOK.md §11; findings files with passages stay in `_work/analysis/`, uncommitted)
 - [x] 2. Series plan → `02-series-plan.md` (done 2026-12-09: title "Six Years and a Day" / "Altı Yıl ve Bir Gün"; 45 episodes, 73 months, planned 3426 s = 57:06; map data and checks in `tools/planmap.py` (`check`, `table`, `budget`, `acts`, `titles`); regenerate the tables there if lengths or titles change)
 - [ ] 3. Pilot (episodes 1–3): research, EN + TR, ledger, length check, second check, re-check
-  - All three drafted, committed as drafts (ep01 4682f88, ep02 53b6786, ep03 ba41e06) and second-checked by
-    independent readers: findings in `_work/second-check/ep0N.md` (ep01 13, ep02 22, ep03 20; no invented
-    source and no misquoted passage — the faults were in what the wording, pictures and editing made of the
-    sources). Decisions on each finding: `_work/second-check/ep0N-resolution.md`. Writers applying them.
-  - Then: re-check of what changed (`tools/RECHECK.md`) → `_work/second-check/ep0N-recheck.md`.
-  - Method changes from the pilot: see the list at the top of `tools/EPISODE_WORKFLOW.md` (§6a lessons, §9
-    second check → corrections → re-check), `tools/NAMES.md`, `tools/WRITER_BRIEF.md` (common brief for Stage 4
-    writers; each episode's own brief in `_work/briefs/epNN.md`, made from the plan row, the leads and the
-    director's cautions).
-  - Decision 2 departures so far: ep02 (camera move over the newspaper of 30 January 1933; no catalogued film
-    of the day). ep01 and ep03 depend on whether their catalogued films check out.
-  - Stage 4 plan: batches by act, each second-checked and re-checked before the next begins (brief Part 9):
-    A = ep04–12, B = ep13–22, C = ep23–30, D = ep31–41, E = ep42–45. Briefs for A are written.
-- [ ] 4. Remaining episodes in batches (each batch second-checked before the next)
+  - Second checks found 13 / 22 / 20 faults (no invented source, no misquoted passage: the faults were in what
+    the wording, pictures and editing made of the sources). Writers applied the decisions
+    (`_work/second-check/ep0N-resolution.md`); re-checks (`tools/RECHECK.md`) → `_work/second-check/ep0N-recheck.md`.
+  - ep01 CLOSED (cee03b6): 78 s. ep02 CLOSED (81a6e7f): 76 s.
+  - ep03: re-check findings R1–R7 applied and scene 9 lengthened for reading time → 80 s (ac9d329; plan updated
+    807bde3, total 57:08). Re-check addendum on the changed lines pending; then ep03 and the pilot close.
+  - Method changes from the pilot: the list at the top of `tools/EPISODE_WORKFLOW.md` (§6a lessons, §9 second
+    check → corrections → re-check), `tools/NAMES.md`, `tools/WRITER_BRIEF.md` (common brief for Stage 4 writers;
+    each episode's own brief in `_work/briefs/epNN.md`, made from the plan row, the leads and the director's
+    cautions). Pilot note sent to the client.
+- [ ] 4. Remaining episodes in batches (each batch second-checked and re-checked before the next; brief Part 9):
+  A = ep04–12, B = ep13–22, C = ep23–30, D = ep31–41, E = ep42–45. Briefs for all of ep04–45 are written
+  (`_work/briefs/`, with `cautions-A…E.md`).
+  - Batch A: nine writers started 2026-12-09 ~23:10 UTC. Per episode on report: my review and the three checks →
+    draft commit → independent second check (`tools/SECOND_CHECK.md`, slugs xNN-) → writer meets the findings
+    (§9) → re-check (`tools/RECHECK.md`, slugs yNN-) → close.
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
@@ -70,8 +72,6 @@ partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov w
 university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
 ## Next
-- Pilot: review the writers' corrections; run the re-checks; meet what they find; commit; pilot note to the
-  client (Turkish): method changes, the Lenin-letter wording (fallback naming Khlevniuk and Kotkin: "most
-  historians" not found in a readable accepted source), Decision 2 departures, narrator (Decision 20) vs the
-  TTS-ready block, time per episode.
-- Then batch A (ep04–12): nine writers in parallel → my review → nine second checks → corrections → re-checks.
+- ep03: re-check addendum → close ep03 and the pilot.
+- Batch A (ep04–12): as each writer reports → review, checks, draft commit, second check; then corrections and
+  re-checks; short Turkish note to the client when the batch closes; then batch B.
