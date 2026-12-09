@@ -32,6 +32,10 @@ CHALLENGE_MARKS = (
     "Vercel Security Checkpoint",
     "Access Denied",
     "Attention Required! | Cloudflare",
+    "Making sure you're not a bot",
+    "Verifying you are human",
+    "Verification required",
+    "Human Verification",
 )
 
 

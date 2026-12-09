@@ -12,7 +12,9 @@ Reads episodes/epNN.en.md and episodes/epNN.tr.md and confirms, for both languag
   8. the voice-over block has one line per narrated scene, contains no digits
      (numbers are written as spoken) and the header's word count matches it.
 
-Usage: python3 -I tools/check_lengths.py [--episodes-dir DIR] [--quiet]
+Usage: python3 -I tools/check_lengths.py [--episodes-dir DIR] [--quiet] [--only epNN[,epMM…]]
+With --only, the named episodes are checked on their own (points 1, 2, 4, 5, 6, 8);
+the series total and the month coverage are checked only in a full run.
 Exit status 1 on any failure.
 """
 import glob
@@ -126,12 +128,17 @@ def main() -> int:
     quiet = "--quiet" in sys.argv
     if "--episodes-dir" in sys.argv:
         edir = sys.argv[sys.argv.index("--episodes-dir") + 1]
+    only = None
+    if "--only" in sys.argv:
+        only = {int(x) for x in re.findall(r"(\d+)", sys.argv[sys.argv.index("--only") + 1])}
     errs: list[str] = []
     out: list[str] = []
     totals = {}
     eps = {}
     for lang in ("en", "tr"):
         files = sorted(glob.glob(os.path.join(edir, f"ep[0-9][0-9].{lang}.md")))
+        if only is not None:
+            files = [f for f in files if int(re.search(r"ep(\d\d)\.", os.path.basename(f)).group(1)) in only]
         rows = []
         tot = 0
         eps[lang] = {}
@@ -168,6 +175,17 @@ def main() -> int:
         lb = [sorted(s["ledger"]) for s in b["scenes"]]
         if la != lb:
             errs.append(f"ep{n:02d}: scene LEDGER lines differ between languages")
+    if only is not None:
+        if not quiet:
+            print("\n".join(out))
+        print()
+        if errs:
+            print(f"FAILURES ({len(errs)}):")
+            for e in errs:
+                print("  -", e)
+            return 1
+        print(f"PARTIAL LENGTH CHECK PASSED for episodes {sorted(only)} (series total and month coverage not checked in this mode).")
+        return 0
     if nums and nums != list(range(nums[0], nums[0] + len(nums))):
         errs.append(f"episode numbers are not consecutive: {nums}")
     # 7 month coverage (from the English files; Turkish must state the same)
