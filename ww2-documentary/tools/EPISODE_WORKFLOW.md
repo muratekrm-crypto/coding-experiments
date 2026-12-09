@@ -7,6 +7,15 @@ the record disagree, the record wins — change the episode and say so in your r
 
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
+**Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-09, after the pilot: PDFs saved as reading-order text + layout text + one file per page (§2);
+  `tools/find_passage.py` finds the exact span the check accepts, and sources already saved by other episodes
+  are reused (§2); `tools/tr_skeleton.py` makes the Turkish file from the English one, `--counts` prints the
+  narration line (§4); the length check compares the directions EN/TR word for word and fails on «TR: (§7);
+  `viewed:` lines for what an image shows, in picture-detail and map rows, read on a copy ≥ 1000 px (§5);
+  "Where the sources disagree" block in the ledger (§5); one spelling per name from `tools/NAMES.md`, Turkish
+  capitals with i → İ for every word (§4).
+
 ## 1. What you produce
 
 | File | Content |
@@ -180,6 +189,10 @@ HARİTA · BELGE · ÖZGÜN SÖZLER · ÇEVİRİ. Fluent contemporary Turkish th
     ## Removed (could not be verified)
     - <claim you wanted and cut> — <why: what you looked for, where, what you found>
 
+    ## Where the sources disagree
+    - <the point> — <source A says …; source B says …> — <what the script says and why (the figure all
+      support, a range with whose estimate, or the point left out)> — rows <n.n>
+
     ## Rows
 
     ### 1.1
@@ -201,9 +214,14 @@ What a facsimile, photograph or map image SHOWS (a typed name, a date line, a hi
 where) may rest on the image itself, looked at with the Read tool: under its source line write
 `- viewed: raw.jpg — <exactly what the image shows that the claim needs>` (the file must be in
 `_sources/<slug>/`; for a PDF page, render it there first, e.g.
-`pdftoppm -f 6 -l 6 -r 110 -png _sources/<slug>/raw.pdf _sources/<slug>/page`, and name the file it writes). Allowed only in `kind: picture detail` and `kind: map` rows (for a map: the plate's own labels, lines and
-shading that the scene copies); what a document MEANS, or WHEN and BY WHOM it was made, still needs text sources. Statuses: verified | corrected | cut | open; the finished script
-cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
+`pdftoppm -f 6 -l 6 -r 110 -png _sources/<slug>/raw.pdf _sources/<slug>/page`, and name the file it writes).
+Allowed only in `kind: picture detail` and `kind: map` rows (for a map: the plate's own labels, lines and
+shading that the scene copies); what a document MEANS, or WHEN and BY WHOM it was made, still needs text
+sources. Any line of an image that the scene highlights or quotes must be read on a copy at least 1000 px
+wide (a IIIF region, a full-resolution file, or a PDF page rendered at 200 dpi or more): small screen copies
+cause misreadings. Name that copy in the `viewed:` line.
+
+Statuses: verified | corrected | cut | open; the finished script cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
 (… allowed between parts in order).
 
 ## 6. Writing (brief Part 6; analysis decisions in HANDBOOK §11)
@@ -215,6 +233,8 @@ cites only verified/corrected rows. A `passage:` must be word for word in the sa
 - The opening may show a later moment of the episode's own period with its date on screen; then the order of
   events is kept strictly.
 - Narration ≤ 85% of the episode at 140 / 115 wpm, and each scene's narration fits its seconds (checked).
+  Turkish at 115 wpm is usually the tighter limit: draft each Turkish sentence as soon as its English one is
+  settled and count both (`tr_skeleton.py --counts`), so that the scene is cut once, not twice.
   Leave breathing room; let the picture carry what it can; the narrator never describes what is on screen.
   Concrete, exact sentences, strong verbs, no stock phrases or inflation. Put years on screen rather than in speech.
 - A scene is a unit of meaning of a few seconds (usually 3–10 s). Plan the music's stops.
@@ -237,4 +257,5 @@ Then read both scripts once more, cold, looking for anything that asserts someth
 
 Plain text, short: files written; length (s), EN/TR word counts and shares; number of ledger rows (verified /
 corrected); the Removed list; ARCHIVE scenes still "search for:"; closed sources you met; any place where you
-departed from the plan or from a decision, and why; anything you are unsure of.
+departed from the plan or from a decision, and why; anything you are unsure of; names you used that are not
+in `tools/NAMES.md`, with the forms you chose.

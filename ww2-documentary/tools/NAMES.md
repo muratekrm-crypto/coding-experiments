@@ -43,6 +43,17 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Mao Zedong | Mao Zedong | |
 | Ho Chi Minh | Ho Şi Minh | |
 | Dina Pronicheva | Dina Proniçeva | |
+| Franz von Papen | Franz von Papen | |
+| Paul von Hindenburg | Paul von Hindenburg | |
+| Leon Trotsky | Lev Troçki | |
+| Grigory Zinoviev | Grigori Zinovyev | |
+| Wilhelm Frick | Wilhelm Frick | |
+| Hermann Göring | Hermann Göring | |
+| Heinrich Himmler | Heinrich Himmler | |
+| Joseph Goebbels | Joseph Goebbels | |
+| Reinhard Heydrich | Reinhard Heydrich | |
+| Adolf Eichmann | Adolf Eichmann | |
+| Georg Pahl (photographer) | Georg Pahl | |
 | Oleg Khlevniuk | Oleg Khlevniuk | author: as on the book |
 | Stephen Kotkin | Stephen Kotkin | |
 
@@ -73,6 +84,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Manchuria | Mançurya |
 | Burma | Birmanya |
 | Nanjing | Nankin |
+| Mukden (Shenyang) | Mukden (Şenyang) |
+| Korea | Kore |
+| Landsberg am Lech | Landsberg am Lech |
+| Heston aerodrome | Heston Havaalanı |
+| Compiègne | Compiègne |
+| Gorki (near Moscow) | Gorki (Moskova yakını) |
 | Singapore | Singapur |
 | Crete | Girit |
 | Rhodes | Rodos |
@@ -123,5 +140,25 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Presidency of the Republic of Türkiye | T.C. Cumhurbaşkanlığı |
 | Ministry of Culture and Tourism of Türkiye | T.C. Kültür ve Turizm Bakanlığı |
 | Turkish State Archives | Devlet Arşivleri Başkanlığı |
+| Staatsbibliothek zu Berlin (ZEFYS) | Berlin Devlet Kütüphanesi (ZEFYS) |
+| Russian State Archive of Socio-Political History (RGASPI) | RGASPI (Rusya Devlet Sosyal ve Siyasi Tarih Arşivi) |
+| State Archive of the Russian Federation (GARF) | GARF (Rusya Federasyonu Devlet Arşivi) |
 | Turkish Historical Society | Türk Tarih Kurumu |
 | TDV Encyclopaedia of Islam | TDV İslâm Ansiklopedisi |
+
+## Terms and titles of works (see also HANDBOOK §8)
+| English | Turkish |
+|---|---|
+| Mein Kampf | Kavgam (Mein Kampf) |
+| Vossische Zeitung | Vossische Zeitung |
+| the Reichstag | Reichstag |
+| NSDAP (Nazi Party) | NSDAP (Nazi Partisi) |
+| the Enabling Act | Yetki Kanunu |
+| the Nuremberg Laws | Nürnberg Yasaları |
+| the November 1938 pogrom | Kasım 1938 pogromu |
+| the Munich Agreement | Münih Anlaşması |
+| the Treaty of Versailles | Versay Antlaşması |
+| the League of Nations | Milletler Cemiyeti |
+| the Great Depression | Büyük Buhran |
+| General Secretary (of the party) | genel sekreter |
+| chancellor (Germany) | şansölye |
