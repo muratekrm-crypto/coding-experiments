@@ -62,11 +62,15 @@ Removed (could not be verified):
 - passage: "Wilson appointed him Assistant Secretary of the Navy in 1913, a position he held until 1920."
 - source: miller-fdr-life-in-brief | Miller Center, University of Virginia, "Franklin D. Roosevelt: Life in Brief" | https://millercenter.org/president/fdroosevelt/life-in-brief
 - passage: "In 1913, he joined the Wilson administration as assistant secretary of the Navy and played a key role in readying the United States for entry into the world war."
+- source: miller-fdr-before | Miller Center, University of Virginia, "Franklin D. Roosevelt: Life Before the Presidency" | https://millercenter.org/president/fdroosevelt/life-before-the-presidency
+- passage: "When Wilson's secretary of the Navy, Josephus Daniels, asked Roosevelt to serve as his assistant secretary, FDR accepted without hesitation."
+- passage: "FDR loved being assistant secretary of the Navy."
+- passage: "In 1917, FDR emerged as a forceful advocate of U.S. entry into the conflict. Once in the war, FDR supervised much of the Navy's contribution to the American effort."
 - source: lemo-bio-franklin-d-roosevelt | Deutsches Historisches Museum, LeMO, Biografie Franklin D. Roosevelt | https://www.dhm.de/lemo/biografie/franklin-d-roosevelt
 - passage: "1912 Nach seiner Wiederwahl wird er vom neu gewählten Präsidenten Woodrow Wilson zum Unterstaatssekretär im Marineministerium berufen."
 - support: two independent sources
 - status: corrected
-- note: Narrowed from "(1913–1920)" to "since 1913": the end year 1920 is given only by NPS; the Miller Center (also its "Life Before the Presidency" page, slug miller-fdr-before) says the Democrats made him their vice-presidential candidate in 1920 but gives no end date for the Navy post, and LeMO gives none either. 1913 is in NPS and Miller Center; LeMO files the appointment under 1912 (after his re-election, by the "newly elected" President Wilson) — do not use 1912.
+- note: Narrowed from "(1913–1920)" to "since 1913": the end year 1920 is given only by NPS. Corrected again after F12 of the episode 1 second check: "in 1918" rested on NPS alone, because the Miller Center "Life in Brief" passage stops before the U.S. entered the war; the Miller Center "Life Before the Presidency" page (slug miller-fdr-before, now cited) is the second source for the war years — as assistant secretary of the Navy he argued in 1917 for U.S. entry and, "once in the war", supervised much of the Navy's contribution; the same page says the Democrats made him their vice-presidential candidate in 1920 but gives no end date for the Navy post, and LeMO gives none either. NPS and the Miller Center are on different sites; the two Miller Center pages are one site. 1913 is in NPS and the Miller Center; LeMO files the appointment under 1912 (after his re-election, by the "newly elected" President Wilson) — do not use 1912.
 
 ### S.5
 - claim: Franklin D. Roosevelt was President of the United States from 4 March 1933 until his death at Warm Springs, Georgia, on 12 April 1945.
