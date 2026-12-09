@@ -167,8 +167,10 @@ const FIXTURES: Fixture[] = [
       h.teleport(u0 - 3 / ${R_MAJOR}, v0 + 0.6 / ${R_TUBE});
       h.look(-0.2, -0.45);
       h.overlay('none');
-      h.advance(0.5, 6);
-      if (h.placed().trails < 1) throw new Error('no ant trail drawn');`,
+      // past one refresh of the heads-up rates panel (once a second), which shows once there is a crew
+      h.advance(1.2, 5);
+      if (h.placed().trails < 1) throw new Error('no ant trail drawn');
+      if (document.querySelector('.hud-panel')?.classList.contains('hidden') !== false) throw new Error('no rates panel');`,
   },
   {
     name: 'brush',
@@ -204,18 +206,21 @@ const FIXTURES: Fixture[] = [
       for (let i = 0; i < 3; i++) h.play(6, { yaw: Math.PI, aimYaw: Math.PI, aimPitch: -0.95, mf: 1, buttons: ${BTN_USE} }, 0.1);`,
   },
   {
+    // Two minutes that differ: the player plucks a pouchful and stops, the ants
+    // start a minute in. Both trend arrows show (you down, ants up).
     name: 'timeclock',
     stage: `${PLUCK_N}${BUY}
       h.grant(50_000_000);
       buy('paper.cert'); buy('crew.ants');
       const s0 = h.state();
+      pluckN(20);
+      h.stepTicks(65 * 60 - (h.state().tick - s0.tick), {});
       if (!h.command({ t: 'place', kind: 'colony', u: s0.player.u + 5 / ${R_MAJOR}, v: s0.player.v - 3 / ${R_TUBE} })) throw new Error('colony refused');
-      pluckN(30);
-      h.stepTicks(2400, {});
-      pluckN(30);
+      h.stepTicks(60 * 60, {});
       h.overlay('none');
       h.screen('clock');
-      h.advance(1.2, 4);`,
+      h.advance(1.2, 4);
+      if (document.querySelectorAll('.clock-trend.trend-up svg, .clock-trend.trend-down svg').length !== 2) throw new Error('no trend arrows');`,
   },
 ];
 

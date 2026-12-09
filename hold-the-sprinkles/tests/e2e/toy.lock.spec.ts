@@ -3,8 +3,9 @@
 // pointer lock turns the view, the left button plucks, W walks to the chute and
 // standing there pours. A second trip pays for the first purchase: Tab opens
 // the Supply Locker, a real click buys, and a click on Close takes the pointer
-// back. The hooks are used only to read the state and to pick the mouse
-// sensitivity, never to act.
+// back; then Tab opens it and Tab closes it again, straight back to play. The
+// hooks are used only to read the state and to pick the mouse sensitivity,
+// never to act.
 //
 // Runs in full Chromium's new headless mode (*.lock.spec.ts): the lightweight
 // headless shell does not deliver movement under pointer lock.
@@ -268,4 +269,18 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
   await expect.poll(async () => (await state(page)).locked).toBe(true);
   mark('back at work');
+
+  // Tab opens the Supply Locker and Tab again closes it, straight back to play.
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await state(page)).screen).toBe('catalog');
+  await page.waitForFunction(() => document.pointerLockElement === null, null, { timeout: 10_000 });
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await state(page)).screen).toBe(null);
+  await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
+  const s6 = await state(page);
+  expect(s6.locked).toBe(true);
+  expect(s6.overlay).toBe('none');
+  // nothing was bought on the way through
+  expect(s6.money).toBe(s5.money);
+  mark('Tab, Tab: back in play');
 });
