@@ -213,7 +213,52 @@ script or cutting the claim.
 
 ## 11. Decisions of the social-media analysis
 
-(to be filled in from `01-social-media-analysis.md`, section 4)
+Working summary in English of `01-social-media-analysis.md` §4 (the Turkish text there governs; codes point to its Appendix B). Every episode and every second check is held against this list.
+
+**A. Structure**
+1. 45 episodes (4 background + 41 war); each planned ~70–80 s (lower half of 62–88), total ≤ 58:00; one main event or decision per episode; busy months get their own episode (split if needed), quiet months grouped.
+2. Opening: first frame is moving (archive film, map animation or a moving-camera reconstruction) + one-line on-screen headline (concrete fact or the period's real question) + date stamp; narration starts within 0.5 s; no jargon in the first sentence; no logo, titles, greeting, "Part N", "previously". Scene 1 ≤ 4 s. Only the opening may start on a later moment of its own stretch, date on screen.
+3. Standalone: who/when/where within the first 10 s; nothing assumed from earlier episodes; month strip shows position; never "to be continued".
+4. The promise of title, cover and first line is paid within the first half; the dramatic question is answered by the end; the strongest moment is not saved for the end.
+5. Ending: last 3–5 s = a true forward-pointing fact (date of the next turning point or the documented result of the decision); end card ≤ 1 s; no "follow/like" call; series' first and last images answer each other.
+6. Pace 140 wpm EN / 115 wpm TR; narration ≤ 85% of the episode; the rest (music, sound, silence) is written into the script.
+
+**B. Picture and screen**
+7. Full narration burned in as large (not capitalised) subtitles, word for word, names spelled right; document/map frames never mostly lettering (one highlighted line); upload the caption file on YouTube; switch off platform auto-captions where they would double ours.
+8. Safe box on 1080×1920: all text (subtitles, headline, date stamp, labels, month strip, source credit) inside x 120–888, y 288–1248 px; main subject too.
+9. Archive: no colourisation, AI upscaling/sharpening or animated photographs; vertical crop only if meaning unchanged; no blurred bars, frames or borders (slow pan instead); place + date in small type on every archive shot, plus ARCHIVE label; never cut, reorder or re-time real people's footage to suggest an act they did not do (technical frame-rate correction only).
+10. Reconstructions: stylised (pencil, ink, engraving texture), not photoreal; small burned-in RECONSTRUCTION/CANLANDIRMA label on every such scene; ≤ one third of an episode's running time; no identifiable private people; no fake period look (grain, scratches, sepia).
+11. Real people in reconstructions: no face close-ups, speech, lip movement or voice; hands, figures from behind/afar, objects (desk, pen, telegram, map); dictators never in heroic composition (low angle, back-lit silhouette, slow motion).
+12. Platform AI disclosure switched on on all three platforms for any episode with generated images; provenance metadata (C2PA) never stripped; caption names exactly which scenes are AI-made ("Scenes 3 and 6: AI-generated reconstruction drawings. Archive film and documents are real.").
+13. No generated images at all in Holocaust or other mass-atrocity scenes: ARCHIVE, DOCUMENT, MAP, TITLE only; first-person only through documented words (diary, testimony, letter), labelled and sourced; no "POV", no "if you were…", no voice speaking for the victims.
+
+**C. Words, symbols, violence, Holocaust**
+14. Nazi symbols never in generated images (kept out of frame; no blank or invented emblems); archive shots with the symbol centred are not chosen; if unavoidable: short, and the narration in the same shot says what it is and what it led to; framing line in the caption.
+15. Perpetrators' words (Hitler, Goebbels…): short; on screen who/where/when; immediately followed by the documented consequence; never the last line, the title or the cover; no archive speech audio; never AI-translated or cloned voices.
+16. No glorifying aesthetics: no dictator slideshows, trending or "dark" sounds, reverb beats, neon/"fashwave" palettes, slow-motion hero shots; no dictator portrait on a cover.
+17. Violence: never bodies, wounded bodies, burning people, executions, torture, moment of death — archive included; no burning or exploding vehicles; distant smoke and damaged buildings allowed; war told with maps, documents, moving units/ships/aircraft, ruins, before/after.
+18. Holocaust told fully: defined from zero where it first appears (who did what to whom, where, how many); exact sourced numbers, ranges with whose estimate; named people, documents, maps; no shock survey figures; accept possible age restriction / reduced reach.
+19. Source credit on screen in small type for each episode's key figure and every quotation ("Source: USHMM", "Hansard, 4 June 1940"); when a historian's assessment is used, the historian is named in the narration.
+
+**D. Sound**
+20. One human narrator per language; no synthetic voice, voice clone or AI dubbing.
+21. One original theme changing colour per act; written licence (three platforms, commercial, perpetual) that also bars third-party registration in Content ID/Rights Manager; no platform libraries or trending sounds; music low and sparse under narration; never Nazi marches or period propaganda music; music, narration and effects delivered as separate stems.
+
+**E. Packaging**
+22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout.
+23. Title: the event itself, key word first, plain, ≲ 60 characters; no capitals, exclamation, "shock", withheld curiosity or "what if"; no episode number; digits only where needed for meaning.
+24. Caption order: (1) what, when, where with search words; (2) framing line (neutral, documentary intent clear); (3) reconstruction note (decision 12); (4) "Sources:" line; (5) three hashtags.
+25. Cover: date + 2–4-word headline; 9:16 with text inside the central 1:1.55 crop and away from edges; same layout throughout; no dictator portrait.
+
+**F. Publishing** (user's domain; recorded for the publishing lines)
+26. Separate EN and TR accounts; TR priority Instagram → YouTube → TikTok; EN priority YouTube → Instagram → TikTok.
+27. Upload settings: YouTube private first, publish only if Checks show no copyright match; Shorts series tool; remix off; auto-dubbing off/manual review. Instagram AI label, Link a reel, cover. TikTok AI label, caption language, Content Check Lite + sound pre-check, playlist if available.
+28. Comments: keyword filters in both languages; Holocaust episodes held for approval at first; pinned comment with sources; replies within 7 days; calm sourced answers to wrong "corrections".
+29. Corrections: caption fix + dated pinned "Correction:"; picture/narration error → immediate pinned correction, corrected re-upload, old one removed, note in the next caption; corrections log.
+30. Fixed day and time, EN and TR together; suggestion three episodes a week (~15 weeks).
+
+**G. Türkiye**
+31. Türkiye's war years told in place in the chronology, the same in both languages (alliance with Britain and France, non-aggression treaty with Germany, Struma, Varlık Vergisi, Adana and Cairo talks, end of chrome sales, break with Germany, declaration of war on Germany and Japan); every date verified in its own ledger; TR "savaş dışı", EN "non-belligerent" / "stayed out of the fighting"; no myths (MacArthur "prophecy", unverified Atatürk/İnönü sayings, "Türkiye rescued the Jews" as a generalisation); Atatürk only in documented words.
 
 ## 12. Errors of the kind the client means (a sample, not a checklist — and each needs checking itself)
 

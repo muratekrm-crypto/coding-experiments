@@ -5,7 +5,7 @@ Last updated: 2026-12-09
 
 ## Stage
 - [x] 0. Access check (archives, platform pages) — first note sent to the client
-- [ ] 1. Social media analysis → `01-social-media-analysis.md` (research running)
+- [x] 1. Social media analysis → `01-social-media-analysis.md` (done 2026-12-09: 245 findings, 1,358 passages checked, 31 decisions; decisions summarised in English in tools/HANDBOOK.md §11; findings files with passages stay in `_work/analysis/`, uncommitted)
 - [ ] 2. Series plan → `02-series-plan.md`
 - [ ] 3. Pilot (episodes 1–3): research, EN + TR, ledger, length check, second check
 - [ ] 4. Remaining episodes in batches (each batch second-checked before the next)
