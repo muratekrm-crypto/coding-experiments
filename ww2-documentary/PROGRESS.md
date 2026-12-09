@@ -24,6 +24,16 @@ Last updated: 2026-12-09
 - [ ] 4. Remaining episodes in batches (each batch second-checked before the next)
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
+## For REPORT.md (collected as episodes close)
+- Decision 2 departures: ep02 (camera move over the newspaper of 30 January 1933; no catalogued film of the
+  day). ep01 only if its NARA film cannot be cleared (fallback: the AWM postcard).
+- Highlighted lines read below 1000 px because the edition's full-size file is smaller and the larger copy is
+  behind a login (closed): ep01 rows 1.9 (685 px), 1.15 (978 px), 1.17 (650 px); ep02 row 2.13 (650 px).
+  Order high-resolution scans with the licences.
+- ep02: Khlevniuk's endnote to the 5–7 million figure not read (the script says "according to Khlevniuk").
+- ep01 films (NARA 111-H-1233, 111-H-1243) described from their shot lists only; licences "possibly
+  restricted".
+
 ## How the work is organised
 - `tools/fetch.py` downloads a source and saves its own text to `_sources/<slug>/text.txt` (never committed).
   `--browser` renders JS pages. A manifest is kept at `_sources/manifest.tsv`.
