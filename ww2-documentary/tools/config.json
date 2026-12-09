@@ -1,5 +1,8 @@
 {
-  "wpm": {"en": 140, "tr": 115},
+  "wpm": {
+    "en": 140,
+    "tr": 115
+  },
   "episode_min_s": 62,
   "episode_max_s": 88,
   "series_max_s": 3480,
@@ -9,5 +12,14 @@
   "narration_share_max": 0.85,
   "first_month": "1939-09",
   "last_month": "1945-09",
-  "labels": ["ARCHIVE", "RECONSTRUCTION", "ILLUSTRATIVE", "MAP", "DOCUMENT", "TITLE"]
+  "labels": [
+    "ARCHIVE",
+    "RECONSTRUCTION",
+    "ILLUSTRATIVE",
+    "MAP",
+    "DOCUMENT",
+    "TITLE"
+  ],
+  "scene1_max_s": 4,
+  "reconstruction_share_max": 0.3333333333333333
 }

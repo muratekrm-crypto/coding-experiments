@@ -1,0 +1,217 @@
+# EPISODE WORKFLOW — research, write, ledger, check (one episode)
+
+Working document (English). Read it with `tools/HANDBOOK.md` (the rules; read it FULLY first) and the series
+plan `02-series-plan.md` (Turkish: the episode map in §4, picture identity §7, sound §8, recurring images and
+endings §10.2–10.3). The plan is a plan: every fact in it is unverified until you verify it. Where the plan and
+the record disagree, the record wins — change the episode and say so in your report.
+
+Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
+
+## 1. What you produce
+
+| File | Content |
+|---|---|
+| `episodes/epNN.en.md` | English script of the episode (format §4) |
+| `episodes/epNN.tr.md` | Turkish script: same scenes, timings, labels, ledger numbers; production directions repeated in English, everything the audience hears or reads in Turkish (format §4) |
+| `verification/epNN.md` | Ledger (format §5): one row per claim in the finished episode; the list **Removed (could not be verified)** at the top |
+| `_work/research/epNN-notes.md` | Your working notes (not committed): sources tried, closed doors, open questions |
+
+## 2. Research
+
+- Every claim — narration, on-screen text, picture detail, map, sound that asserts something, hook, ending,
+  title, cover, caption — needs a ledger row (HANDBOOK §2 "Everything is a claim").
+- "What happened" rests on **two independent accepted sources** (HANDBOOK §2). What someone said or wrote
+  rests on the document itself or a scholarly edition (a quotation row). Recurring facts (offices, titles,
+  standing dates) may cite the series ledger `verification/series.md` (`support: series ledger S.n`) — read the
+  row there first and use it only for exactly what it says.
+- Download every source you rely on and work from the saved text:
+      python3 -I tools/fetch.py "<URL>" --id <slug>          (add --browser for JavaScript pages)
+  The text is saved to `_sources/<slug>/text.txt`. Slugs: lowercase, letters/digits/hyphens, prefixed `eNN-`.
+  Copy passages from that file (copy-paste, never retype). A page that answers with a bot challenge, a login
+  wall or "Access Denied" is CLOSED: do not try to get round it; find the same material at another holder.
+- Scholarly books on the Internet Archive: `python3 -I tools/iasearch.py find "<words>"` lists items;
+  `python3 -I tools/iasearch.py IDENTIFIER "exact phrase" --id <slug>` saves the library's own text fragments
+  around the phrase. Fragments are short: a claim resting on them must be equally narrow.
+- Web search finds leads only. Wikipedia, Wikiquote, quote sites, social media, forums, popular blogs and content
+  sites, YouTube and AI text are never sources; present-day journalism is a lead only (HANDBOOK §2).
+- Quotations: verbatim, from the text itself, in the original language in the ledger (`quote-original`), with
+  faithful English and Turkish renderings; label (direct quotation · recollection · reported speech ·
+  document); on-screen reference speaker · occasion · date; "translation" / "çeviri" where translated. For the
+  Turkish script translate from the original language when you can read it. Hitler, Goebbels and other
+  perpetrators: short, attributed, followed at once by the documented consequence (Decision 15).
+- Figures: exact where the record is exact; ranges with whose estimate where historians differ.
+- Titles and offices as held ON THAT DATE. Time zones for clock times.
+
+## 3. Pictures, maps, sound
+
+- **ARCHIVE**: name a real item where you can: institution + catalogue reference, described ONLY as the
+  catalogue entry describes it (we cannot watch film), + `check the licence`. Open catalogues: Bundesarchiv
+  picture database (`https://www.bild.bundesarchiv.de/`, signatures like "Bild 183-H26306"; search pages may need
+  `--browser`), NARA catalogue (`https://catalog.archives.gov/`, use `--browser`), the Library of Congress
+  item pages where they open, national and memorial museum item pages. Where no item is found write
+  `search for: <what the picture must show>` and name the MAP or DOCUMENT shot that replaces it if nothing is
+  found. Never use an image known to be staged, re-filmed or retouched as if it showed the genuine moment
+  (HANDBOOK §12; label it on screen if it is used as what it is).
+- **MAP**: only what a cited map from an accepted source shows for that date. West Point atlas plates are
+  listed in `_work/MAP_INDEX.md`: download the plate (`fetch.py` saves `raw.jpg`) and LOOK at it with the Read
+  tool before citing it; the ledger row is `kind: map`, `support: cited map`, the source is the plate, and the
+  passage is the plate's title as printed in the index line or its caption text.
+- **RECONSTRUCTION**: stylised charcoal/graphite drawing on light grey paper with one muted brick-red accent
+  (plan §7.2–7.3); every visible detail is a claim; frame out what the record does not give (weather,
+  furniture, faces); real people only as hands, figures from behind or far off, objects; no face close-ups, no
+  speech or lip movement; dictators never heroic (low angle, back-lit silhouette, slow motion). At most one
+  third of the episode (checked). No generated images in Holocaust or other mass-death scenes (Decision 13).
+- Generated images never show Nazi symbols (no blank or invented emblem either). No bodies, executions,
+  moment of death, burning or exploding vehicles — archive included (Decision 17).
+- **Sound**: one narrator reads everything; no archive speech tracks; effects/ambience from archive only;
+  sound added to silent archive film must not assert more than the picture shows; music per plan §8.2 (write
+  where it starts AND where it stops); never Nazi marches or songs.
+
+## 4. Episode file format (the checkers parse it — keep the keys exactly)
+
+English file `episodes/epNN.en.md`:
+
+    # EPISODE 01 / 45 · November 1917 – January 1924 · Armistice, and a letter about Stalin
+    - COVERS: background
+    - LENGTH: 78 s
+    - FOCAL FIGURE: Vladimir Lenin
+    - DRAMATIC QUESTION: Who will inherit the unfinished peace?
+    - NARRATION: 141 words · 60.4 s at 140 wpm · 77% of the episode
+    - LEDGER: 1.1 · 1.2
+
+    ## SCENES
+
+    SCENE 1 · 0:00–0:04 · ARCHIVE
+    EXT. FOREST OF COMPIÈGNE, FRANCE — 11 NOVEMBER 1918
+    VISUAL: shot size, angle, camera movement, light; who and what is seen. For ARCHIVE: the item, the institution and its catalogue reference, or "search for: …" with its replacement shot; "check the licence".
+    NARRATOR: …
+    ON-SCREEN TEXT: “11 NOVEMBER 1918” · “ARCHIVE · COMPIÈGNE, FRANCE”
+    MUSIC/SFX: what is heard, and where the music stops
+    TRANSITION: …
+    LEDGER: 1.3 · 1.4
+
+    SCENE 2 · 0:04–0:13 · RECONSTRUCTION
+    …
+    NARRATOR: —                     (a scene without narration)
+    …
+
+    ## VOICE-OVER ONLY
+
+    One line per narrated scene, in scene order: the narration exactly as in the NARRATOR lines but with every
+    number, date and abbreviation written out as spoken, no bracketed notes, and pauses as <break time="0.8s" />.
+    A line made only of break tags is a pause between scenes.
+    Words: 141 · Estimated reading time: 60.4 s
+
+    ## PUBLISHING
+
+    - TITLE: Armistice, and a letter about Stalin
+    - COVER TEXT: 11 November 1918 · <2–4 words>
+    - CAPTION: <what, when, where with search words> <framing line> <reconstruction note, Decision 12> Sources: <institutions/authors>
+    - HASHTAGS: #… #… #…
+    - AI LABEL: on — scenes 2 and 5 are AI-generated reconstruction drawings | off — no generated images
+    - LEDGER: 1.1 · 1.2 · …
+
+- COVERS for a wartime episode: `1939-10 → 1939-12` (single month: `1939-09 → 1939-09`); background: `background`.
+- The narrator line may carry a production note in square brackets after a quotation:
+  `[direct quotation · BBC broadcast, 3 September 1939]` — not read aloud, not counted.
+- Every spoken quotation is in typographic quotes “ ” and must equal the `quote-en` (or `quote-tr`) of a
+  quotation row cited in that scene's LEDGER line.
+- Numbers in NARRATOR lines are written as on screen (digits allowed); in the VOICE-OVER block they are words.
+- NARRATION in the header: words = the voice-over block's word count; seconds = words / wpm × 60; share = seconds / length.
+
+Turkish file `episodes/epNN.tr.md` — same structure; keys in Turkish where shown; production directions in English:
+
+    # BÖLÜM 01 / 45 · Kasım 1917 – Ocak 1924 · Ateşkes ve Stalin hakkında bir mektup
+    - KAPSAM: arka plan                      (wartime: 1939-10 → 1939-12, the same as the English file)
+    - SÜRE: 78 sn
+    - ODAK KİŞİ: Vladimir Lenin
+    - DRAMATİK SORU: …
+    - ANLATIM: 116 kelime · 60,5 sn (dakikada 115 kelime) · bölümün %78'i
+    - LEDGER: 1.1 · 1.2
+
+    ## SAHNELER
+
+    SCENE 1 · 0:00–0:04 · ARCHIVE                (English heading, English VISUAL / MUSIC/SFX / TRANSITION, in full)
+    EXT. FOREST OF COMPIÈGNE, FRANCE — 11 NOVEMBER 1918
+    VISUAL: (the same directions as in the English file, written out in full)
+    ANLATICI: …
+    EKRAN YAZISI: “11 KASIM 1918” · “ARŞİV · COMPIÈGNE, FRANSA”
+    MUSIC/SFX: (as in the English file, in full)
+    TRANSITION: …
+    LEDGER: 1.3 · 1.4
+
+    ## YALNIZCA SESLENDİRME
+    …
+    Kelime: 116 · Tahmini okuma süresi: 60,5 sn
+
+    ## YAYIN SATIRLARI
+    - BAŞLIK: …
+    - KAPAK YAZISI: …
+    - AÇIKLAMA: … Kaynaklar: …
+    - HASHTAG: #… #… #…
+    - YAPAY ZEKÂ ETİKETİ: …
+    - LEDGER: …
+
+Turkish conventions (HANDBOOK §8): "Türkiye"; Kiev, Varşova, Moskova, Münih, Hiroşima, Nagazaki, Mançurya…;
+month names capitalised only in a specific date (22 Haziran 1941'de, Mart 1943'te, but "haziran başında");
+127.000 · %18 · 1,5; times 08.15; the Turkish terms list; on-screen labels ARŞİV · CANLANDIRMA · TEMSİLÎ ·
+HARİTA · BELGE · ÖZGÜN SÖZLER · ÇEVİRİ. Fluent contemporary Turkish that never reads like a translation.
+
+## 5. Ledger format (`verification/epNN.md`)
+
+    # Ledger — Episode 01: Armistice, and a letter about Stalin
+
+    ## Removed (could not be verified)
+    - <claim you wanted and cut> — <why: what you looked for, where, what you found>
+
+    ## Rows
+
+    ### 1.1
+    - claim: <the claim as worded in the English script>
+    - scenes: header | 1, 3 | publishing
+    - kind: fact | quotation | figure | title/date | picture detail | map | judgement
+    - source: <slug> | <institution or author, title> | <url>
+    - passage: "<copied from _sources/<slug>/text.txt, in the source's language>"
+    - source: <second slug> | … | <url>
+    - passage: "<copied>"
+    - support: document itself | two independent sources | dated photograph or film in an institution's collection | cited map | series ledger S.n
+    - status: verified
+    - note: <limits of the support; why the wording says no more than the sources>
+
+Quotation rows add, directly under the source the words come from: `quote-original`, `quote-lang`,
+`quote-en`, `quote-tr`, `label` (HANDBOOK §9). Statuses: verified | corrected | cut | open; the finished script
+cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
+(… allowed between parts in order).
+
+## 6. Writing (brief Part 6; analysis decisions in HANDBOOK §11)
+
+- Scene 1 ≤ 4 s: a moving first frame, a one-line headline, the date stamp; narration starts at once.
+  Who/when/where within 10 s. The hook's promise is paid in the first half; the dramatic question is answered
+  by the end; the last 3–5 s are the true forward-pointing fact (plan §10.3, verified like any claim); end card
+  ≤ 1 s; no "follow"/"to be continued".
+- The opening may show a later moment of the episode's own period with its date on screen; then the order of
+  events is kept strictly.
+- Narration ≤ 85% of the episode at 140 / 115 wpm, and each scene's narration fits its seconds (checked).
+  Leave breathing room; let the picture carry what it can; the narrator never describes what is on screen.
+  Concrete, exact sentences, strong verbs, no stock phrases or inflation. Put years on screen rather than in speech.
+- A scene is a unit of meaning of a few seconds (usually 3–10 s). Plan the music's stops.
+- On screen: date stamp, labels (ARCHIVE place · date; RECONSTRUCTION; MAP · Source: …), name captions
+  ("NEVILLE CHAMBERLAIN · PRIME MINISTER"), source credit for the key figure and every quotation (Decision 19).
+- Holocaust: defined from zero where it appears (who did what to whom, where, how many), sourced numbers, named
+  people, documents, maps; ARCHIVE/DOCUMENT/MAP/TITLE only.
+- Türkiye: told in place, the same in both languages; TR "savaş dışı", EN "non-belligerent" / "stayed out of
+  the fighting"; no myths; Atatürk only in documented words (Decision 31).
+
+## 7. Checks (all must pass before you report)
+
+    python3 -I tools/check_passages.py verification/epNN.md
+    python3 -I tools/check_ledger.py epNN
+    python3 -I tools/check_lengths.py --only epNN
+
+Then read both scripts once more, cold, looking for anything that asserts something without a row.
+
+## 8. Report (your final message)
+
+Plain text, short: files written; length (s), EN/TR word counts and shares; number of ledger rows (verified /
+corrected); the Removed list; ARCHIVE scenes still "search for:"; closed sources you met; any place where you
+departed from the plan or from a decision, and why; anything you are unsure of.

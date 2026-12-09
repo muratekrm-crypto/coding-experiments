@@ -10,10 +10,12 @@ Reads episodes/epNN.en.md and episodes/epNN.tr.md and confirms, for both languag
   6. the two languages have identical scene numbers, timings and picture labels;
   7. the episodes, in order, cover every month from September 1939 to September 1945;
   8. the voice-over block has one line per narrated scene, contains no digits
-     (numbers are written as spoken) and the header's word count matches it.
+     (numbers are written as spoken) and the header's word count matches it;
+  9. scene 1 lasts at most 4 s (analysis Decision 2);
+ 10. RECONSTRUCTION scenes fill at most a third of the episode (analysis Decision 10).
 
 Usage: python3 -I tools/check_lengths.py [--episodes-dir DIR] [--quiet] [--only epNN[,epMM…]]
-With --only, the named episodes are checked on their own (points 1, 2, 4, 5, 6, 8);
+With --only, the named episodes are checked on their own (points 1, 2, 4, 5, 6, 8, 9, 10);
 the series total and the month coverage are checked only in a full run.
 Exit status 1 on any failure.
 """
@@ -88,6 +90,15 @@ def check_episode(ep: dict, lang: str, errs: list, rows: list):
     # 2 limits
     if not (CFG["episode_min_s"] <= total <= CFG["episode_max_s"]):
         errs.append(f"{name}: length {total} s is outside the planning limits {CFG['episode_min_s']}–{CFG['episode_max_s']} s")
+    # 9 opening (analysis Decision 2): scene 1 lasts at most scene1_max_s seconds
+    d1 = sc[0]["end"] - sc[0]["start"]
+    if d1 > CFG["scene1_max_s"]:
+        errs.append(f"{name}: scene 1 lasts {d1} s (Decision 2: at most {CFG['scene1_max_s']} s)")
+    # 10 reconstructions (analysis Decision 10): at most a third of the episode; a mixed scene counts whole
+    rec = sum(s["end"] - s["start"] for s in sc
+              if "RECONSTRUCTION" in [p.strip() for p in s["label"].split("+")])
+    if total and rec > total * CFG["reconstruction_share_max"] + 1e-6:
+        errs.append(f"{name}: RECONSTRUCTION scenes fill {rec} s of {total} s (Decision 10: at most one third)")
     # 4 per-scene narration, 8 voice-over block
     nsc = [s for s in sc if epparse.narrated(s)]
     vo = ep["vo_lines"]
