@@ -35,6 +35,15 @@ Closed (no answer / TLS failure): NHHC (history.navy.mil), fdrlibrary.org, Wilso
 Wayback Machine, afhistory.af.mil, old GHDI host, DVA Australia, LAC Canada, atomicarchive.com.
 Platforms: TikTok/Instagram/YouTube help and policy pages open (TikTok help centre needs --browser);
 YouTube channel pages readable; Instagram profiles behind login (not observed).
+Picture catalogues (for ARCHIVE scenes): Bundesarchiv picture database open (bild.bundesarchiv.de, signatures such
+as "Bild 183-H26306"); NARA catalogue open with `--browser` (catalog.archives.gov). Closed: USHMM collections
+search (418), IWM collections (bot challenge). CriticalPast is a stock reseller, not an institution (lead only).
+Also closed: core.ac.uk PDFs (bot challenge), Project MUSE.
 
 ## Next
 - Collect the six analysis research files in `_work/analysis/`, verify passages, write the report.
+  Done so far: youtube.md (42 findings, 160/160 passages found), instagram.md (46, 169/169); digests in
+  `_work/analysis-notes.md`; draft of report sections 2a/2d in `_work/report-2a-2d-draft.md`.
+- Running in parallel: series ledger `verification/series.md` (recurring offices and dates, S.1–S.31).
+- Ep 1 research notes: `_work/research/ep01-notes.md` ("most historians accept Lenin's letter" not yet
+  found in a readable accepted source; Kotkin's doubt and Khlevniuk's acceptance found).
