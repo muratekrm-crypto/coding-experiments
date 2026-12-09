@@ -115,6 +115,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Japan | Japonya |
 | China | Çin |
 | Wall Street | Wall Street |
+| Wenceslas Square (Prague) | Venceslas Meydanı (Prag) |
+| Magdeburg | Magdeburg |
+| Downing Street | Downing Street |
+| Ethiopia | Etiyopya |
+| Austria | Avusturya |
+| Czechoslovakia | Çekoslovakya |
+| Manchukuo | Mançukuo |
 | Rethondes (Oise, France) | Rethondes (Oise, Fransa) |
 | Pasewalk | Pasewalk |
 | the Western Front | Batı Cephesi |
