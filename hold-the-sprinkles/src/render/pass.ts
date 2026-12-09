@@ -1,0 +1,356 @@
+// The Pass: the home station on top of the donut, built from boxes and lathes.
+// Ordinary diner equipment at human size: the sell chute, the Supply Locker,
+// the ticket rail, the service bell, the Time Clock, the Lost & Found shelf,
+// the jukebox and the plaque board; plus the flag by the last sprinkle and the
+// signs along the edge of the frosting.
+//
+// Each prop is modelled flat in its own frame (x = the way it faces, z = up) and
+// then bent onto the torus with the same mapping the rules use for positions.
+
+import { Mesh, Vector4, type BufferGeometry, type IUniform } from 'three';
+import { PASS_PROPS, type PassProp } from '../content/pass.ts';
+import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, surfaceFrame, surfacePoint } from '../sim/geom.ts';
+import { TAU } from '../sim/dmath.ts';
+import type { World } from '../sim/worldgen.ts';
+import { t } from '../i18n/index.ts';
+import { MeshBuilder } from './build.ts';
+import { enamelPlate, guestCheck, paperNote, type SignAtlas } from './signs.ts';
+import { makeSolidMaterial } from './solid.ts';
+
+const CHROME = '#C9CED6';
+const CHOC = '#3B2218';
+const TEAL = '#1F7A78';
+const CHERRY = '#D7263D';
+const BUTTER = '#FFD25A';
+const MINT = '#BFE3D0';
+const WHITE = '#FAFAF7';
+const NEON_AQUA = '#3FE0D0';
+const NEON_PINK = '#FF4FA3';
+const WOOD = '#7A4B2A';
+
+const _p = new Float64Array(3);
+const _f = new Float64Array(9);
+
+/** Bend a builder's flat model onto the donut around the anchor (u0, v0), turned to face `facing`. */
+function wrapOnto(b: MeshBuilder, u0: number, v0: number, facing: number): void {
+  const c = Math.cos(facing);
+  const s = Math.sin(facing);
+  const ring = ringAt(v0);
+  b.mapVertices((p, n) => {
+    const X = c * p[0] - s * p[1];
+    const Y = s * p[0] + c * p[1];
+    const u = u0 + X / ring;
+    const v = v0 + Y / R_TUBE;
+    surfacePoint(u, v, p[2], _p);
+    surfaceFrame(u, v, _f);
+    const nX = c * n[0] - s * n[1];
+    const nY = s * n[0] + c * n[1];
+    p[0] = _p[0];
+    p[1] = _p[1];
+    p[2] = _p[2];
+    const x = _f[0] * nX + _f[3] * nY + _f[6] * n[2];
+    const y = _f[1] * nX + _f[4] * nY + _f[7] * n[2];
+    const z = _f[2] * nX + _f[5] * nY + _f[8] * n[2];
+    n[0] = x;
+    n[1] = y;
+    n[2] = z;
+  });
+}
+
+/** A sign plate facing +x at height z, centred on y = 0: returns the corners for a textured quad. */
+type Quad = [number[], number[], number[], number[]];
+
+function plateCorners(x: number, zc: number, w: number, h: number): Quad {
+  return [
+    [x, -w / 2, zc - h / 2],
+    [x, w / 2, zc - h / 2],
+    [x, w / 2, zc + h / 2],
+    [x, -w / 2, zc + h / 2],
+  ];
+}
+
+type PropFn = (solid: MeshBuilder, sign: MeshBuilder, atlas: SignAtlas) => void;
+
+const PROPS: Record<PassProp['id'], PropFn> = {
+  chute(b, sg, atlas) {
+    // A chrome pipe out of the glaze, a cherry funnel on top, and a little tally box.
+    b.color(CHROME, 0.92).cyl(0, 0, -0.06, 0.74, 0.13, 14);
+    b.color(CHERRY, 0.7).lathe(
+      [
+        [0.13, 0.72],
+        [0.17, 0.78],
+        [0.44, 1.02],
+        [0.47, 1.02],
+        [0.47, 1.07],
+      ],
+      18,
+      false,
+    );
+    b.color(CHROME, 0.92).lathe(
+      [
+        [0.47, 1.07],
+        [0.49, 1.09],
+        [0.44, 1.09],
+      ],
+      18,
+      false,
+    );
+    // inside of the funnel, seen from above
+    b.color('#5A1420', 0.35).lathe(
+      [
+        [0.44, 1.09],
+        [0.15, 0.82],
+        [0.0, 0.8],
+      ],
+      18,
+      false,
+    );
+    b.color(CHROME, 0.9).lathe(
+      [
+        [0.2, -0.06],
+        [0.2, 0.03],
+        [0.14, 0.06],
+      ],
+      14,
+      false,
+    );
+    b.color(CHOC, 0.3).box(0.2, 0, 0.5, 0.1, 0.3, 0.16);
+    b.color(BUTTER, 2.6).box(0.255, 0, 0.5, 0.01, 0.24, 0.1);
+    // sign on a post behind the funnel
+    b.color(CHROME, 0.9).cyl(-0.42, 0.3, -0.05, 1.72, 0.022, 8);
+    b.color(CHOC, 0.3).box(-0.42, 0.3, 1.6, 0.03, 0.66, 0.24);
+    const r = atlas.add(240, 80, enamelPlate(() => t('sign.chute'), BUTTER, CHOC));
+    sg.color('#FFFFFF', 0.35).push().translate(-0.42, 0.3, 0).texQuad(...plateCorners(0.017, 1.6, 0.62, 0.2), r).pop();
+  },
+
+  locker(b, sg, atlas) {
+    b.color(TEAL, 0.55).box(0, 0, 0.9, 0.5, 0.96, 1.7);
+    b.color('#17605F', 0.5).box(0, 0, 0.02, 0.56, 1.02, 0.1);
+    b.color('#2A8E8B', 0.6).box(0.255, -0.24, 0.9, 0.02, 0.44, 1.5).box(0.255, 0.24, 0.9, 0.02, 0.44, 1.5);
+    b.color(CHROME, 0.92).box(0.28, -0.05, 0.95, 0.03, 0.03, 0.26).box(0.28, 0.05, 0.95, 0.03, 0.03, 0.26);
+    // vents
+    b.color('#17605F', 0.3);
+    for (let i = 0; i < 4; i++) b.box(0.268, -0.24, 1.42 + i * 0.05, 0.006, 0.26, 0.018).box(0.268, 0.24, 1.42 + i * 0.05, 0.006, 0.26, 0.018);
+    b.color(CHOC, 0.3).box(0.05, 0, 1.92, 0.05, 0.8, 0.3);
+    const r = atlas.add(300, 100, enamelPlate(() => t('sign.locker'), BUTTER, CHOC));
+    sg.color('#FFFFFF', 0.35).texQuad(...plateCorners(0.078, 1.92, 0.74, 0.25), r);
+    // the lamp that blinks until the locker has been opened once
+    b.color(CHROME, 0.9).cyl(-0.05, 0.36, 1.75, 1.8, 0.05, 10);
+    b.color(CHERRY, 2.4).sphere(-0.05, 0.36, 1.84, 0.05, 10, 6);
+  },
+
+  rail(b, sg, atlas) {
+    b.color(CHROME, 0.92).cyl(0, -0.82, -0.05, 1.62, 0.028, 10).cyl(0, 0.82, -0.05, 1.62, 0.028, 10);
+    b.color(CHROME, 0.92).box(0, 0, 1.6, 0.035, 1.72, 0.05);
+    b.color(CHROME, 0.9).lathe(
+      [
+        [0.09, -0.05],
+        [0.09, 0.02],
+        [0.03, 0.04],
+      ],
+      10,
+      false,
+    );
+    // the order that started it all, hanging from the rail
+    const r = atlas.add(
+      260,
+      380,
+      guestCheck(
+        () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
+        () => t('ticket.order.stamp'),
+      ),
+    );
+    sg.color('#FFFFFF', 0.12).push().translate(0, -0.42, 0).rotate(2, 0.06).texQuad(...plateCorners(0.022, 1.36, 0.3, 0.44), r).pop();
+    b.color(CHERRY, 0.6).box(0.02, -0.42, 1.585, 0.02, 0.06, 0.03);
+  },
+
+  bell(b) {
+    b.color(MINT, 0.45).cyl(0, 0, -0.05, 0.92, 0.17, 14);
+    b.color(CHROME, 0.9).cyl(0, 0, 0.92, 0.96, 0.2, 14);
+    const dome: [number, number][] = [];
+    for (let i = 0; i <= 5; i++) {
+      const a = (i / 5) * (Math.PI / 2);
+      dome.push([Math.cos(a) * 0.12, 0.985 + Math.sin(a) * 0.085]);
+    }
+    b.color(CHROME, 0.95).cyl(0, 0, 0.96, 0.985, 0.13, 14).lathe(dome, 14, false);
+    b.color(CHOC, 0.4).cyl(0, 0, 1.065, 1.1, 0.018, 8);
+  },
+
+  clock(b, sg, atlas) {
+    b.color(CHOC, 0.3).box(0, 0, 0.55, 0.08, 0.08, 1.2);
+    b.color(CHOC, 0.3).box(0, 0, 0.0, 0.3, 0.3, 0.06);
+    b.color(MINT, 0.5).box(0.02, 0, 1.4, 0.22, 0.44, 0.58);
+    // the face: a white disc with two hands
+    b.push().translate(0.132, 0, 1.5).rotate(1, Math.PI / 2);
+    b.color(WHITE, 0.4).lathe(
+      [
+        [0.15, 0],
+        [0.15, 0.012],
+      ],
+      20,
+    );
+    b.color(CHOC, 0.5).lathe(
+      [
+        [0.165, -0.004],
+        [0.165, 0.008],
+        [0.15, 0.008],
+      ],
+      20,
+      false,
+    );
+    b.pop();
+    b.color(CHOC, 0.3).box(0.147, 0.0, 1.545, 0.006, 0.014, 0.1).box(0.147, 0.035, 1.5, 0.006, 0.08, 0.014);
+    b.color(CHERRY, 0.5).box(0.148, 0, 1.5, 0.008, 0.02, 0.02);
+    b.color(CHOC, 0.2).box(0.132, 0, 1.2, 0.01, 0.2, 0.03);
+    const r = atlas.add(240, 60, enamelPlate(() => t('sign.clock'), CHOC, BUTTER));
+    sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.134, 1.76, 0.4, 0.1), r);
+    b.color(CHOC, 0.3).box(0.11, 0, 1.76, 0.04, 0.44, 0.13);
+  },
+
+  shelf(b, sg, atlas) {
+    b.color(WOOD, 0.22).box(0, -0.46, 0.6, 0.32, 0.04, 1.3).box(0, 0.46, 0.6, 0.32, 0.04, 1.3);
+    b.box(0, 0, 0.26, 0.32, 0.9, 0.035).box(0, 0, 0.68, 0.32, 0.9, 0.035).box(0, 0, 1.1, 0.32, 0.9, 0.035);
+    b.color('#5E381D', 0.18).box(-0.15, 0, 0.6, 0.02, 0.9, 1.3);
+    b.color(CHOC, 0.3).box(0.02, 0, 1.33, 0.05, 0.96, 0.2);
+    const r = atlas.add(300, 64, enamelPlate(() => t('sign.lostfound'), WHITE, CHOC));
+    sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.048, 1.33, 0.9, 0.16), r);
+  },
+
+  jukebox(b, sg, atlas) {
+    b.color(CHERRY, 0.7).box(0, 0, 0.5, 0.46, 0.8, 1.06);
+    // arched top: half a cylinder lying along x
+    const seg = 10;
+    for (let i = 0; i < seg; i++) {
+      const a0 = (i / seg) * Math.PI;
+      const a1 = ((i + 1) / seg) * Math.PI;
+      const y0 = Math.cos(a0) * 0.4;
+      const z0 = 1.03 + Math.sin(a0) * 0.4;
+      const y1 = Math.cos(a1) * 0.4;
+      const z1 = 1.03 + Math.sin(a1) * 0.4;
+      b.color(CHERRY, 0.7).quad([0.23, y0, z0], [-0.23, y0, z0], [-0.23, y1, z1], [0.23, y1, z1]);
+      b.color(BUTTER, 0.5).tri(0.23, 0, 1.03, 0.23, y0, z0, 0.23, y1, z1);
+      b.color('#A81B2E', 0.5).tri(-0.23, 0, 1.03, -0.23, y1, z1, -0.23, y0, z0);
+      // neon tubes along the arch
+      const yy0 = Math.cos(a0) * 0.33;
+      const zz0 = 1.03 + Math.sin(a0) * 0.33;
+      const yy1 = Math.cos(a1) * 0.33;
+      const zz1 = 1.03 + Math.sin(a1) * 0.33;
+      b.color(i % 2 === 0 ? NEON_AQUA : NEON_PINK, 2.7).quad([0.245, yy0 * 0.94, 1.03 + (zz0 - 1.03) * 0.94], [0.245, yy0, zz0], [0.245, yy1, zz1], [0.245, yy1 * 0.94, 1.03 + (zz1 - 1.03) * 0.94]);
+    }
+    b.color(BUTTER, 0.5).box(0.235, 0, 0.62, 0.012, 0.64, 0.66);
+    b.color(CHOC, 0.3);
+    for (let i = 0; i < 6; i++) b.box(0.245, 0, 0.36 + i * 0.07, 0.01, 0.5, 0.03);
+    b.color(CHROME, 0.92).box(0.25, 0, 0.84, 0.02, 0.56, 0.04);
+    b.color('#A81B2E', 0.5).box(0, 0, 0.0, 0.52, 0.86, 0.08);
+    const r = atlas.add(200, 56, enamelPlate(() => t('sign.jukebox'), CHOC, NEON_AQUA));
+    sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.243, 0.95, 0.42, 0.11), r);
+  },
+
+  plaques(b, sg, atlas) {
+    b.color(CHOC, 0.3).box(0, -0.52, 0.5, 0.06, 0.06, 1.1).box(0, 0.52, 0.5, 0.06, 0.06, 1.1);
+    b.color(TEAL, 0.45).box(0, 0, 1.3, 0.05, 1.24, 0.86);
+    b.color(CHOC, 0.3).box(0.01, 0, 1.78, 0.06, 1.3, 0.12);
+    const r = atlas.add(340, 56, enamelPlate(() => t('sign.plaques'), BUTTER, CHOC));
+    sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.042, 1.78, 1.1, 0.1), r);
+    // empty brass plates, waiting
+    b.color('#B08D57', 0.75);
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) b.box(0.03, -0.44 + col * 0.22, 1.02 + row * 0.24, 0.012, 0.17, 0.17);
+  },
+};
+
+export interface PassModel {
+  solid: BufferGeometry;
+  signs: BufferGeometry;
+  /** Soft shadows under the props, for the frosting shader: cell x, cell y, radius, strength. */
+  blobs: Vector4[];
+}
+
+const BLOB_RADIUS: Record<PassProp['id'], number> = { chute: 0.4, locker: 0.62, rail: 0.5, bell: 0.3, clock: 0.3, shelf: 0.6, jukebox: 0.62, plaques: 0.55 };
+
+export function cellCoords(u: number, v: number): [number, number] {
+  let cx = u / DU;
+  cx -= Math.floor(cx / GU) * GU;
+  return [cx, (v + V_MAX) / DV];
+}
+
+export function buildPass(world: World, atlas: SignAtlas): PassModel {
+  const solid = new MeshBuilder();
+  const signs = new MeshBuilder();
+  const blobs: Vector4[] = [];
+  for (const prop of PASS_PROPS) {
+    const b = new MeshBuilder();
+    const sg = new MeshBuilder();
+    PROPS[prop.id](b, sg, atlas);
+    const u0 = prop.x / R_MAJOR;
+    const v0 = prop.y / R_TUBE;
+    wrapOnto(b, u0, v0, prop.facing);
+    wrapOnto(sg, u0, v0, prop.facing);
+    solid.append(b);
+    signs.append(sg);
+    const [cx, cy] = cellCoords(u0, v0);
+    blobs.push(new Vector4(cx, cy, BLOB_RADIUS[prop.id], 0.4));
+  }
+
+  // The flag by the last sprinkle: a toothpick and a paper note.
+  {
+    const cell = world.lastCell;
+    const h = slotHash(cell, world.lastSlot);
+    const u = slotU(cell, world.lastSlot, h);
+    const v = slotV(cell, world.lastSlot, h);
+    const b = new MeshBuilder();
+    const sg = new MeshBuilder();
+    b.color('#E8C89A', 0.25).cyl(0, 0, -0.03, 0.42, 0.007, 6);
+    const r = atlas.add(256, 128, paperNote(() => t('sign.last'), CHERRY));
+    sg.color('#FFFFFF', 0.1).texQuad([0.008, 0.0, 0.25], [0.008, 0.3, 0.25], [0.008, 0.3, 0.4], [0.008, 0.0, 0.4], r);
+    sg.color('#E9E9E2', 0.1).quad([0.006, 0.3, 0.25], [0.006, 0.0, 0.25], [0.006, 0.0, 0.4], [0.006, 0.3, 0.4]);
+    // Stand it just behind the sprinkle, facing the Pass.
+    const du = -u > Math.PI ? -u + TAU : -u;
+    const facing = Math.atan2(-v * R_TUBE, wrapSmall(du) * R_MAJOR);
+    const back = 0.1;
+    const au = u - (Math.cos(facing) * back) / ringAt(v);
+    const av = v - (Math.sin(facing) * back) / R_TUBE;
+    wrapOnto(b, au, av, facing);
+    wrapOnto(sg, au, av, facing);
+    solid.append(b);
+    signs.append(sg);
+  }
+
+  // Signs where the frosting ends, one about every 45 metres along both edges.
+  {
+    const r = atlas.add(360, 200, enamelPlate(() => t('sign.edge'), WHITE, CHERRY));
+    for (const side of [1, -1]) {
+      const v0 = side * (V_MAX - 0.55 / R_TUBE);
+      const count = Math.round((TAU * ringAt(v0)) / 45);
+      for (let i = 0; i < count; i++) {
+        const u0 = ((i + 0.5) / count) * TAU;
+        const b = new MeshBuilder();
+        const sg = new MeshBuilder();
+        b.color(CHOC, 0.3).cyl(0, -0.42, -0.05, 1.5, 0.03, 6).cyl(0, 0.42, -0.05, 1.5, 0.03, 6);
+        b.color(CHOC, 0.3).box(0, 0, 1.2, 0.04, 1.14, 0.66);
+        sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.022, 1.2, 1.08, 0.6), r);
+        // Facing back toward the crest: -v on the +v edge, +v on the -v edge.
+        const facing = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+        wrapOnto(b, u0, v0, facing);
+        wrapOnto(sg, u0, v0, facing);
+        solid.append(b);
+        signs.append(sg);
+      }
+    }
+  }
+  return { solid: solid.geometry(), signs: signs.geometry(), blobs };
+}
+
+function wrapSmall(a: number): number {
+  return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a;
+}
+
+export function makePassMeshes(model: PassModel, shared: Record<string, IUniform>, atlas: SignAtlas, hdr: boolean): Mesh[] {
+  const solid = new Mesh(model.solid, makeSolidMaterial(shared, hdr));
+  const signs = new Mesh(model.signs, makeSolidMaterial(shared, hdr, { map: atlas.texture, doubleSide: true }));
+  for (const m of [solid, signs]) {
+    m.frustumCulled = false;
+    m.matrixAutoUpdate = false;
+    m.renderOrder = 3;
+  }
+  return [solid, signs];
+}

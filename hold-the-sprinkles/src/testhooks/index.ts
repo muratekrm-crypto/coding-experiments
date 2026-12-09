@@ -1,11 +1,50 @@
 // Test hooks: development and test builds only. vite.config.ts defines
 // __TEST_HOOKS__ as false for production, so this module is never bundled
 // there (tests/e2e/smoke.spec.ts proves it).
+//
+// The hooks observe and stage; the real-input tests do not use them to play.
+
+import { generateWorld } from '../sim/worldgen.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, surfDist } from '../sim/geom.ts';
+import { inletInReach } from '../sim/inlets.ts';
+import { hashState } from '../sim/digest.ts';
+import { neutralInput, type InputFrame } from '../sim/state.ts';
+import { applyCommand, step, type Command } from '../sim/step.ts';
+import { passProp } from '../content/pass.ts';
+import type { Settings } from '../platform/settings.ts';
+import type { PresetId } from '../render/renderer.ts';
+import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
+import { Game } from '../app/game.ts';
 
 export interface TestHooks {
   /** Marker string the production-build test searches for. */
   marker: 'hts-test-hooks';
   info: Record<string, unknown>;
+  ready: boolean;
+  state(): Record<string, unknown>;
+  describe(): string;
+  hash(): string;
+  /** Step the simulation directly with a given input (scripted tests only; real-input tests use the keyboard and mouse). */
+  stepTicks(n: number, input?: Partial<InputFrame>): void;
+  /** Run the whole game for this many seconds of game time, frame by frame, without waiting for the display. */
+  advance(seconds: number, fps?: number): void;
+  command(cmd: Command): boolean;
+  /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
+  look(yaw: number, pitch: number): void;
+  lookAt(u: number, v: number): void;
+  /** Move the player (staging only). */
+  teleport(u: number, v: number): void;
+  newGame(seed: number): void;
+  settings(patch: Partial<Settings>): void;
+  preset(id: PresetId): void;
+  locale(loc: Locale): void;
+  render(): Record<string, number>;
+  feedback(): Record<string, unknown>;
+  save(): Promise<boolean>;
+  /** Stop the display loop's own clock: frames happen only through advance(). */
+  freeze(on: boolean): void;
+  /** Show or hide the clock-in overlay without taking the pointer (screenshots only). */
+  overlay(mode: 'start' | 'resume' | 'none'): void;
 }
 
 declare global {
@@ -14,6 +53,134 @@ declare global {
   }
 }
 
-export function installTestHooks(info: Record<string, unknown>): void {
-  window.__hts = { marker: 'hts-test-hooks', info };
+export function installTestHooks(info: Record<string, unknown>, game?: Game): void {
+  const g = game;
+  const need = (): Game => {
+    if (!g) throw new Error('the game did not start');
+    return g;
+  };
+  const hooks: TestHooks = {
+    marker: 'hts-test-hooks',
+    info,
+    ready: !!g,
+    state() {
+      const gm = need();
+      const s = gm.sim.s;
+      const p = s.p;
+      const chute = passProp('chute');
+      return {
+        tick: s.tick,
+        seed: s.seed,
+        remaining: s.remaining,
+        removed: TOTAL_SPRINKLES - s.remaining,
+        money: s.money,
+        earned: s.earned,
+        pouchN: s.pouchN,
+        pouchCap: gm.sim.d.pouchCap,
+        pouring: s.pourInlet >= 0,
+        tool: p.tool,
+        player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist },
+        camera: { yaw: gm.parts.controls.yaw, pitch: gm.parts.controls.pitch },
+        aim: { ok: gm.sim.aim.ok, n: gm.sim.aim.n, reach: gm.sim.aim.reach },
+        atInlet: inletInReach(gm.sim),
+        chuteDistance: surfDist(p.u, p.v, chute.x / R_MAJOR, chute.y / R_TUBE),
+        context: gm.parts.input.context,
+        locked: gm.parts.input.locked,
+        overlay: gm.parts.hud.overlayShown,
+        removedBy: Array.from(s.removedBy),
+      };
+    },
+    describe() {
+      const gm = need();
+      const s = gm.sim.s;
+      const lines = [
+        `${t('hud.remaining')}: ${fmtInt(s.remaining)}`,
+        `${t('hud.money')}: ${fmtMoney(s.money)}`,
+        `${t('hud.pouch')}: ${fmtInt(s.pouchN)} / ${fmtInt(gm.sim.d.pouchCap)}`,
+        `Tool: ${t(toolNameKey(s.p.tool))}`,
+        `Aim: ${gm.sim.aim.ok ? (gm.sim.aim.n > 0 ? `${gm.sim.aim.n} sprinkle(s) under the reticle` : 'glaze within reach') : 'out of reach'}`,
+        `At an inlet: ${inletInReach(gm.sim) >= 0 ? 'yes' : 'no'}${s.pourInlet >= 0 ? ' (pouring)' : ''}`,
+        `Overlay: ${gm.parts.hud.overlayShown}`,
+        `Locale: ${getLocale()}`,
+      ];
+      return lines.join('\n');
+    },
+    hash() {
+      return hashState(need().sim.s);
+    },
+    stepTicks(n, input) {
+      const gm = need();
+      const inp = { ...neutralInput(gm.sim.s.p.yaw), ...input };
+      for (let i = 0; i < n; i++) {
+        step(gm.sim, inp);
+        gm.sim.ev.length = 0;
+      }
+    },
+    advance(seconds, fps = 60) {
+      const gm = need();
+      const frames = Math.round(seconds * fps);
+      for (let i = 0; i < frames; i++) gm.frame(1 / fps);
+    },
+    command(cmd) {
+      return applyCommand(need().sim, cmd);
+    },
+    look(yaw, pitch) {
+      need().parts.controls.setView(yaw, pitch);
+    },
+    lookAt(u, v) {
+      const gm = need();
+      const p = gm.sim.s.p;
+      const out = [0, 0];
+      aimAngles(p.u, p.v, EYE_HEIGHT + p.hop, u, v, out);
+      gm.parts.controls.setView(out[0], out[1]);
+    },
+    teleport(u, v) {
+      const p = need().sim.s.p;
+      p.u = u;
+      p.v = v;
+      p.ve = 0;
+      p.vs = 0;
+    },
+    newGame(seed) {
+      const gm = need();
+      const sim = Game.newSim(generateWorld(seed));
+      gm.setSim(sim, sim.s.p.yaw, -0.4);
+    },
+    settings(patch) {
+      const st = need().parts.settings;
+      for (const [k, v] of Object.entries(patch)) st.set(k as keyof Settings, v as never);
+    },
+    preset(id) {
+      need().parts.renderer.setPreset(id);
+    },
+    locale(loc) {
+      setLocale(loc);
+    },
+    render() {
+      const r = need().parts.renderer;
+      return { ...r.stats, outlined: r.outlined, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
+    },
+    feedback() {
+      const gm = need();
+      const r = gm.parts.renderer;
+      return {
+        flyers: r.fx.fired.flyer,
+        shines: r.fx.fired.shine,
+        jabs: r.hand.jabs,
+        sounds: Object.fromEntries(gm.parts.audio.played),
+        audioRunning: gm.parts.audio.running,
+        counterText: gm.parts.hud.counter.text,
+      };
+    },
+    save() {
+      return need().save();
+    },
+    freeze(on) {
+      need().manualClock = on;
+    },
+    overlay(mode) {
+      need().parts.hud.setOverlay(mode);
+    },
+  };
+  window.__hts = hooks;
 }

@@ -1,0 +1,160 @@
+// The string table in use, and formatting bound to the current language.
+// No DOM in here: the rule and content tests import it under Node.
+
+import { EN, type StrKey } from '../content/strings/en.ts';
+import { TR } from '../content/strings/tr.ts';
+import { TOOLS } from '../content/tools.ts';
+import { TOPPINGS } from '../content/toppings.ts';
+import { ZONES } from '../content/zones.ts';
+import * as F from './format.ts';
+import type { Locale } from './format.ts';
+
+export type { Locale } from './format.ts';
+export type { StrKey } from '../content/strings/en.ts';
+
+export const LOCALES: Locale[] = ['en', 'tr'];
+/** Language names are written in their own language and are not translated. */
+export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', tr: 'Türkçe', pseudo: '[Pseudo]' };
+
+let locale: Locale = 'en';
+let table: Record<string, string> = EN;
+const listeners: (() => void)[] = [];
+
+const PSEUDO_MAP: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', s: 'ş', g: 'ğ', A: 'Á', E: 'É', I: 'İ', O: 'Ö', U: 'Ü', C: 'Ç', S: 'Ş', G: 'Ğ' };
+
+/**
+ * The pseudo-locale used by the screenshot matrix: every string 40% longer,
+ * with accented letters, placeholders kept intact. Test builds only.
+ */
+export function pseudo(s: string): string {
+  let out = '';
+  let letters = 0;
+  let depth = 0;
+  for (const ch of s) {
+    if (ch === '{') depth++;
+    if (depth > 0) {
+      out += ch;
+      if (ch === '}') depth--;
+      continue;
+    }
+    out += PSEUDO_MAP[ch] ?? ch;
+    if (/\p{L}/u.test(ch)) letters++;
+  }
+  const pad = Math.ceil(letters * 0.4);
+  if (pad === 0) return out;
+  // Pad at the end of the first line so that multi-line signs keep their shape.
+  const nl = out.indexOf('\n');
+  const filler = ' ' + 'ıİşğ'.repeat(Math.ceil(pad / 4)).slice(0, Math.max(1, pad - 1));
+  return nl < 0 ? out + filler : out.slice(0, nl) + filler + out.slice(nl);
+}
+
+let pseudoTable: Record<string, string> | null = null;
+
+export function setLocale(next: Locale): void {
+  if (next === locale) return;
+  locale = next;
+  if (next === 'tr') table = TR;
+  else if (next === 'pseudo') {
+    if (!pseudoTable) {
+      pseudoTable = {};
+      for (const k of Object.keys(EN) as StrKey[]) pseudoTable[k] = k.startsWith('fmt.') ? EN[k] : pseudo(EN[k]);
+    }
+    table = pseudoTable;
+  } else table = EN;
+  for (const fn of listeners.slice()) fn();
+}
+
+export function getLocale(): Locale {
+  return locale;
+}
+
+export function onLocaleChange(fn: () => void): () => void {
+  listeners.push(fn);
+  return () => {
+    const i = listeners.indexOf(fn);
+    if (i >= 0) listeners.splice(i, 1);
+  };
+}
+
+/** Pick the starting language from the browser's list of preferred languages. */
+export function detectLocale(languages: readonly string[]): Locale {
+  for (const l of languages) {
+    const code = l.toLowerCase();
+    if (code.startsWith('tr')) return 'tr';
+    if (code.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+export type Params = Record<string, string | number>;
+
+/** Look up a string and fill its {placeholders}. */
+export function t(key: StrKey, params?: Params): string {
+  const s = table[key];
+  if (s === undefined) return key;
+  if (!params) return s;
+  return s.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m));
+}
+
+/** As t(), for a given language regardless of the current one (tests, the language picker). */
+export function tIn(loc: Locale, key: StrKey, params?: Params): string {
+  const prev = locale;
+  const prevTable = table;
+  if (loc !== locale) {
+    locale = loc;
+    table = loc === 'tr' ? TR : EN;
+  }
+  const out = t(key, params);
+  locale = prev;
+  table = prevTable;
+  return out;
+}
+
+export function hasKey(key: string): key is StrKey {
+  return Object.prototype.hasOwnProperty.call(EN, key);
+}
+
+// --- Keys derived from content tables ---------------------------------------
+// Tables hold ids, not text. These helpers are the only places that build a key
+// from an id, so the content tests can list every key the tables imply.
+
+function k(key: string): StrKey {
+  if (!hasKey(key)) throw new Error('missing string key: ' + key);
+  return key;
+}
+
+export const toolNameKey = (tool: number): StrKey => k(`tool.${TOOLS[tool].id}.name`);
+export const zoneNameKey = (zone: number): StrKey => k(`zone.${ZONES[zone - 1].key}.name`);
+export const toppingNameKey = (topping: number): StrKey => k(`topping.${TOPPINGS[topping].id}.name`);
+export const variantNameKey = (topping: number, variant: number): StrKey => k(`variant.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
+
+/** Every key the content tables refer to. */
+export function tableKeys(): StrKey[] {
+  const out: StrKey[] = [];
+  for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
+  for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
+  for (let i = 0; i < TOPPINGS.length; i++) {
+    out.push(toppingNameKey(i));
+    for (let v = 0; v < TOPPINGS[i].variants.length; v++) out.push(variantNameKey(i, v));
+  }
+  return out;
+}
+
+// --- Formatting in the current language --------------------------------------
+
+export const fmtInt = (n: number): string => F.fmtInt(n, locale);
+export const fmtFixed = (x: number, decimals: number): string => F.fmtFixed(x, decimals, locale);
+export const fmtMoney = (mc: number): string => F.fmtMoney(mc, locale);
+export const fmtPrice = (mc: number): string => F.fmtPrice(mc, locale);
+export const fmtCount = (n: number): string => F.fmtCount(n, locale);
+export const fmtRate = (x: number): string => F.fmtRate(x, locale);
+export const fmtPercent = (fraction: number): string => t('fmt.percent', { n: F.fmtPercentNumber(fraction, locale) });
+export const upper = (s: string): string => F.upper(s, locale);
+
+/** "1 min 40 s", "2 h 5 min", "12 s". */
+export function fmtDuration(seconds: number): string {
+  const { h, m, s } = F.durationParts(seconds);
+  if (h > 0) return t('fmt.hm', { h, m });
+  if (m > 0) return t('fmt.ms', { m, s });
+  return t('fmt.s', { s });
+}

@@ -43,7 +43,7 @@ export const WORLD_TABLE_VERSION = 1;
 
 export const WORLD_GEN = {
   /** Radius of the clean glaze pad the Pass stands on, metres. */
-  padRadius: 1.9,
+  padRadius: 3.2,
   /** Small-scale wobble of zone outlines, metres. */
   zoneNoiseNear: 2.2,
   /** Large-scale wobble of zone outlines, as a fraction of distance, capped in metres. */

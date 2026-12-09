@@ -3,7 +3,7 @@
 // ahead" follows the grid, lanes stay parallel, and a full loop around the ring
 // or the tube returns the player exactly to where they started.
 
-import { PASS_PROPS } from '../content/pass.ts';
+import { PASS_PROPS, PLAYER_RADIUS } from '../content/pass.ts';
 import { TOOL_TUNING } from '../content/tools.ts';
 import { PI, TAU, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
 import { R_MAJOR, R_TUBE, V_MAX, ringAt } from './geom.ts';
@@ -12,7 +12,46 @@ import { BTN_HOP, BTN_SPRINT, DT, type InputFrame, type Sim } from './state.ts';
 /** Set false only by the loop-closure test, which walks all the way around the tube. */
 export const movementOptions = { edgeStop: true };
 
-const PROP_RADIUS = 0.42;
+// Each prop's capsule axis (across its front), worked out once with the deterministic sine.
+const PROP_AXES = PASS_PROPS.map((pr) => [-dsin(pr.facing), dcos(pr.facing)] as const);
+
+/**
+ * Push a point (metres from the centre of the Pass) out of every prop's
+ * capsule, inflated by the player's radius. Two passes settle corners where
+ * two props nearly touch.
+ */
+export function pushOutOfProps(px: number, py: number): [number, number] {
+  let x = px;
+  let y = py;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < PASS_PROPS.length; i++) {
+      const pr = PASS_PROPS[i];
+      const [ax, ay] = PROP_AXES[i];
+      // nearest point of the segment to (x, y)
+      let k = (x - pr.x) * ax + (y - pr.y) * ay;
+      if (k > pr.half) k = pr.half;
+      else if (k < -pr.half) k = -pr.half;
+      const cx = pr.x + ax * k;
+      const cy = pr.y + ay * k;
+      const ox = x - cx;
+      const oy = y - cy;
+      const o2 = ox * ox + oy * oy;
+      const r = pr.radius + PLAYER_RADIUS;
+      if (o2 < r * r) {
+        if (o2 > 1e-12) {
+          const o = Math.sqrt(o2);
+          x = cx + (ox / o) * r;
+          y = cy + (oy / o) * r;
+        } else {
+          // dead centre: step out toward the open side of the U
+          x = cx;
+          y = cy + r;
+        }
+      }
+    }
+  }
+  return [x, y];
+}
 
 export function movePlayer(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
@@ -82,20 +121,8 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
     // The furniture of the Pass is solid: slide around it.
     const px = wrapPi(u) * R_MAJOR;
     const py = v * R_TUBE;
-    if (px * px + py * py < 16) {
-      let x = px;
-      let y = py;
-      for (let i = 0; i < PASS_PROPS.length; i++) {
-        const pr = PASS_PROPS[i];
-        const ox = x - pr.x;
-        const oy = y - pr.y;
-        const o2 = ox * ox + oy * oy;
-        if (o2 < PROP_RADIUS * PROP_RADIUS && o2 > 1e-9) {
-          const o = Math.sqrt(o2);
-          x = pr.x + (ox / o) * PROP_RADIUS;
-          y = pr.y + (oy / o) * PROP_RADIUS;
-        }
-      }
+    if (px * px + py * py < 25) {
+      const [x, y] = pushOutOfProps(px, py);
       if (x !== px || y !== py) {
         u = wrapTau(x / R_MAJOR);
         v = y / R_TUBE;

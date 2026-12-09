@@ -196,6 +196,8 @@ export interface Sim {
   ev: SimEvent[];
   fx: FxBuffer;
   dirty: DirtyTiles;
+  /** Save regions (8 x 8 over the grid) changed since the last save. Consumed by the save writer. */
+  saveDirty: Uint8Array;
 }
 
 export function freshDerived(): Derived {
@@ -229,6 +231,7 @@ export function attachSim(world: World, s: GameState): Sim {
     ev: [],
     fx: { n: 0, cells: new Int32Array(4096), masks: new Uint16Array(4096), src: new Uint8Array(4096) },
     dirty: { n: 0, list: new Int32Array(TILES), flag: new Uint8Array(TILES) },
+    saveDirty: new Uint8Array(64).fill(1),
   };
   return sim;
 }
@@ -286,6 +289,8 @@ export function newGameState(world: World, mode: number): GameState {
 }
 
 export function markDirty(sim: Sim, tile: number): void {
+  // save region: 64 tiles across, 16 tiles down
+  sim.saveDirty[((tile >>> 9) >> 4) * 8 + ((tile & 511) >> 6)] = 1;
   const d = sim.dirty;
   if (d.flag[tile] === 0) {
     d.flag[tile] = 1;

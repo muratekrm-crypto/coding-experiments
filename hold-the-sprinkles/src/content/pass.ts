@@ -11,17 +11,25 @@ export interface PassProp {
   facing: number;
   /** Distance within which the prop can be used. */
   range: number;
+  /**
+   * Solid footprint: a capsule whose segment runs across the prop's front,
+   * half metres either side of (x, y), with this radius. The player slides around it.
+   */
+  half: number;
+  radius: number;
 }
 
+// A U of diner equipment that opens toward where a new shift starts, on a clean
+// pad 3.2 m in radius (WORLD_GEN.padRadius), so that nothing stands on sprinkles.
 export const PASS_PROPS: PassProp[] = [
-  { id: 'chute', x: -1.15, y: 0.15, facing: 0.5, range: 1.45 },
-  { id: 'locker', x: 1.2, y: 0.1, facing: 2.6, range: 1.6 },
-  { id: 'rail', x: 0, y: -1.05, facing: 1.5708, range: 1.7 },
-  { id: 'bell', x: 0.35, y: -0.95, facing: 1.5708, range: 1.5 },
-  { id: 'clock', x: 1.3, y: -0.95, facing: 2.2, range: 1.5 },
-  { id: 'shelf', x: -1.35, y: -0.9, facing: 0.9, range: 1.5 },
-  { id: 'jukebox', x: -0.55, y: -1.5, facing: 1.5708, range: 1.5 },
-  { id: 'plaques', x: 0.75, y: -1.55, facing: 1.5708, range: 1.5 },
+  { id: 'chute', x: -1.6, y: -0.5, facing: 0.6435, range: 1.45, half: 0.0, radius: 0.5 },
+  { id: 'locker', x: 1.9, y: -0.6, facing: 2.5415, range: 1.6, half: 0.3, radius: 0.36 },
+  { id: 'rail', x: 0.0, y: -2.0, facing: 1.5708, range: 1.7, half: 0.82, radius: 0.12 },
+  { id: 'bell', x: 0.75, y: -1.8, facing: 1.8623, range: 1.5, half: 0.0, radius: 0.24 },
+  { id: 'clock', x: 2.4, y: 0.9, facing: -3.0585, range: 1.5, half: 0.0, radius: 0.3 },
+  { id: 'shelf', x: -2.4, y: 0.8, facing: -0.0416, range: 1.5, half: 0.4, radius: 0.26 },
+  { id: 'jukebox', x: -1.45, y: -2.1, facing: 1.0930, range: 1.5, half: 0.22, radius: 0.36 },
+  { id: 'plaques', x: 1.55, y: -2.2, facing: 2.0616, range: 1.5, half: 0.55, radius: 0.12 },
 ];
 
 export function passProp(id: PassProp['id']): PassProp {
@@ -30,8 +38,11 @@ export function passProp(id: PassProp['id']): PassProp {
   return p;
 }
 
-/** Where a new shift begins, and which way the new hire faces (toward the Pass). */
-export const SPAWN = { x: 0.05, y: 1.3, yaw: -1.5708 } as const;
+/** Where a new shift begins, and which way the new hire faces (toward the Pass). One step from the nearest sprinkles, with the chute and the Supply Locker in view. */
+export const SPAWN = { x: 0.4, y: 2.45, yaw: -1.5708 } as const;
+
+/** Radius of the player's body for bumping into furniture, metres. */
+export const PLAYER_RADIUS = 0.3;
 
 /** A press of Interact works on things within this distance. */
 export const INTERACT_RANGE = 1.8;

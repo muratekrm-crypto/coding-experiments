@@ -1,0 +1,367 @@
+// The renderer: one WebGL 2 context, the donut, the near field of real
+// sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
+// It reads the simulation and the camera view each frame and decides nothing.
+
+import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform } from 'three';
+import { ZONES } from '../content/zones.ts';
+import type { Settings } from '../platform/settings.ts';
+import { DU, DV, GU, V_MAX, surfaceFrame, surfacePoint, tileOfCell } from '../sim/geom.ts';
+import type { Sim, SimEvent } from '../sim/state.ts';
+import { makeBackdrop, type Backdrop } from './backdrop.ts';
+import { linearRgb } from './build.ts';
+import { makeDonut, type DonutUniforms } from './donut.ts';
+import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
+import { Effects } from './fx.ts';
+import { Hand } from './hand.ts';
+import { buildPass, makePassMeshes } from './pass.ts';
+import { SignAtlas } from './signs.ts';
+import { WorldTextures } from './worldtex.ts';
+
+export type PresetId = 'low' | 'medium' | 'high' | 'test';
+
+export interface QualityPreset {
+  field: FieldQuality;
+  /** Contact shadows and fine glaze detail in the frosting shader, 0..1. */
+  detail: number;
+  /** Highest device pixel ratio rendered at. */
+  maxPixelRatio: number;
+}
+
+export const PRESETS: Record<PresetId, QualityPreset> = {
+  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2 },
+  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5 },
+  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1 },
+  // Software rendering in automated tests: small but still honest (the painted band takes over sooner).
+  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1 },
+};
+
+/** Where the eye is and where it looks. Position is interpolated between ticks; angles are live. */
+export interface View {
+  u: number;
+  v: number;
+  /** Height of the eye above the glaze, metres. */
+  eye: number;
+  yaw: number;
+  pitch: number;
+  /** For the tool in the hand: ground speed and look rates. */
+  speed: number;
+  yawRate: number;
+  pitchRate: number;
+}
+
+export interface RenderStats {
+  calls: number;
+  triangles: number;
+  instances: number;
+  fieldDraws: number;
+  rebuilds: number;
+  uploads: number;
+  texels: number;
+  /** CPU time spent preparing and submitting the frame, milliseconds. */
+  cpuMs: number;
+}
+
+/** Horizontal field of view at a 16:9 reference -> vertical field of view (Hor+ on wide screens). */
+export function verticalFov(hfovDeg: number, aspect: number): number {
+  const t = Math.tan((hfovDeg * Math.PI) / 360);
+  let tv = (t * 9) / 16;
+  // On screens narrower than 4:3, hold the 4:3 horizontal view instead so the sides are not cut away.
+  if (aspect < 4 / 3) tv = (tv * (4 / 3)) / aspect;
+  return (Math.atan(tv) * 360) / Math.PI;
+}
+
+function lightRig(): Record<string, IUniform> {
+  const v3 = (x: number, y: number, z: number): Vector3 => new Vector3(x, y, z);
+  const col = (hex: string, k: number): Vector3 => {
+    const [r, g, b] = linearRgb(hex);
+    return new Vector3(r * k, g * k, b * k);
+  };
+  return {
+    uCamPos: { value: v3(0, 0, 0) },
+    uTime: { value: 0 },
+    uKeyDir: { value: v3(0.32, 0.9, 0.28).normalize() },
+    uKeyCol: { value: col('#FFE1B8', 1.35) },
+    uFillDir: { value: v3(-0.82, 0.32, -0.48).normalize() },
+    uFillCol: { value: col('#BFD8FF', 0.7) },
+    uSkyCol: { value: col('#F3E3CC', 0.62) },
+    uGroundCol: { value: col('#BFE3D0', 0.4) },
+    uFogCol: { value: col('#EAD4B6', 0.62) },
+    uFogDensity: { value: 0.0022 },
+    uExposure: { value: 0.82 },
+    uBrightness: { value: 1 },
+    uNeon: { value: col('#FF4FA3', 0.25) },
+  };
+}
+
+const _p = new Float64Array(3);
+const _f = new Float64Array(9);
+
+export class GameRenderer {
+  readonly canvas: HTMLCanvasElement;
+  readonly gl: WebGLRenderer;
+  readonly scene = new Scene();
+  readonly camera = new PerspectiveCamera(50, 16 / 9, 0.06, 1600);
+  readonly shared: Record<string, IUniform>;
+  readonly tex: WorldTextures;
+  readonly field: SprinkleField;
+  readonly highlight: Highlight;
+  readonly fx: Effects;
+  readonly hand: Hand;
+  readonly atlas = new SignAtlas();
+  readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
+  /** Feedback counters for tests: the aim outline was shown this frame, and on how many sprinkles. */
+  outlined = 0;
+
+  private readonly assets: ToppingAssets[];
+  private readonly donut: DonutUniforms;
+  private readonly backdrop: Backdrop;
+  private passMeshes: ReturnType<typeof makePassMeshes> = [];
+  private presetId: PresetId = 'high';
+  private hfov = 80;
+  private renderScale = 0;
+  private width = 1;
+  private height = 1;
+  private reducedMotion = false;
+  private highContrast = false;
+  private time = 0;
+  private pulse = 0;
+  private readonly camMatrix = new Matrix4();
+  private readonly right = new Vector3();
+  private readonly up = new Vector3();
+  private readonly fwd = new Vector3();
+  private readonly ids = new Uint32Array(8);
+  private lost = false;
+
+  constructor(canvas: HTMLCanvasElement, opts: { antialias: boolean }) {
+    this.canvas = canvas;
+    this.gl = new WebGLRenderer({ canvas, antialias: opts.antialias, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false });
+    this.gl.info.autoReset = false;
+    this.gl.autoClear = false;
+    this.gl.setClearColor(new Color('#EAD4B6'), 1);
+    this.shared = lightRig();
+    this.tex = new WorldTextures(this.gl);
+    this.assets = makeToppingAssets(this.shared, false);
+    const donut = makeDonut(this.shared, this.tex, false);
+    this.donut = donut.uniforms;
+    this.field = new SprinkleField(this.assets, this.tex, PRESETS.high.field);
+    this.highlight = new Highlight(this.assets, false);
+    this.fx = new Effects(this.assets, this.shared, false);
+    this.hand = new Hand(this.shared, false);
+    this.backdrop = makeBackdrop(this.shared, false);
+
+    // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
+    donut.mesh.renderOrder = 3;
+    this.field.group.renderOrder = 1;
+    this.highlight.group.renderOrder = 2;
+    this.fx.group.renderOrder = 4;
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh);
+    this.scene.matrixAutoUpdate = false;
+    this.scene.matrixWorldAutoUpdate = false;
+    this.camera.matrixAutoUpdate = false;
+
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.lost = true;
+    });
+  }
+
+  get isLost(): boolean {
+    return this.lost;
+  }
+
+  /** Load a world: textures, the near field, and the Pass with its signs. */
+  setWorld(sim: Sim): void {
+    this.tex.setWorld(sim);
+    this.field.reset();
+    for (const m of this.passMeshes) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+    }
+    this.atlas.clear();
+    const model = buildPass(sim.world, this.atlas);
+    this.passMeshes = makePassMeshes(model, this.shared, this.atlas, false);
+    for (const m of this.passMeshes) {
+      m.renderOrder = 0;
+      this.scene.add(m);
+    }
+    const blobs = this.donut.uBlob.value as Vector4[];
+    for (let i = 0; i < blobs.length; i++) {
+      if (i < model.blobs.length) blobs[i].copy(model.blobs[i]);
+      else blobs[i].set(0, 0, 1, 0);
+    }
+    this.donut.uBlobCount.value = Math.min(blobs.length, model.blobs.length);
+    this.atlas.redraw();
+  }
+
+  /** The context came back: every GPU object is recreated from what the simulation holds. */
+  restore(sim: Sim): void {
+    this.lost = false;
+    this.tex.restore(sim);
+    this.field.reset();
+    this.atlas.redraw();
+  }
+
+  /** Redraw the text on signs (fonts arrived, or the language changed). */
+  redrawSigns(): void {
+    this.atlas.redraw();
+  }
+
+  applySettings(s: Settings, auto: PresetId): void {
+    const id: PresetId = s.preset === 'auto' ? auto : s.preset;
+    if (id !== this.presetId) {
+      this.presetId = id;
+      this.field.setQuality(PRESETS[id].field);
+    }
+    this.donut.uDetail.value = PRESETS[id].detail;
+    this.hfov = s.fov;
+    this.renderScale = s.renderScale;
+    this.reducedMotion = s.reducedMotion;
+    this.highContrast = s.highContrastReticle;
+    this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
+    this.tex.setPalette(s.colourBlind);
+    setToppingColours(this.assets, s.colourBlind);
+    this.resize(this.width, this.height);
+  }
+
+  get preset(): PresetId {
+    return this.presetId;
+  }
+
+  setPreset(id: PresetId): void {
+    this.presetId = id;
+    this.field.setQuality(PRESETS[id].field);
+    this.donut.uDetail.value = PRESETS[id].detail;
+    this.resize(this.width, this.height);
+  }
+
+  resize(width: number, height: number): void {
+    this.width = Math.max(1, width);
+    this.height = Math.max(1, height);
+    const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+    const ratio = this.renderScale > 0 ? (dpr * this.renderScale) / 100 : Math.min(dpr, PRESETS[this.presetId].maxPixelRatio);
+    this.gl.setPixelRatio(ratio);
+    this.gl.setSize(this.width, this.height, false);
+    const aspect = this.width / this.height;
+    this.camera.aspect = aspect;
+    this.camera.fov = verticalFov(this.hfov, aspect);
+    this.camera.updateProjectionMatrix();
+    this.hand.setAspect(aspect);
+  }
+
+  /** Effects for events the simulation reported this frame. */
+  onEvent(sim: Sim, ev: SimEvent): void {
+    if (ev.t === 'pluck') {
+      const zone = sim.world.tileZone[tileOfCell(ev.cell)];
+      const topping = ZONES[zone - 1].topping;
+      this.fx.pluck(topping, (ev.cell << 4) | ev.slot, ev.index * 0.035);
+      if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
+      this.pulse = 1;
+    }
+  }
+
+  private placeCamera(view: View): void {
+    surfacePoint(view.u, view.v, view.eye, _p);
+    surfaceFrame(view.u, view.v, _f);
+    const cy = Math.cos(view.yaw);
+    const sy = Math.sin(view.yaw);
+    const cp = Math.cos(view.pitch);
+    const sp = Math.sin(view.pitch);
+    // flat forward f = cy Tu + sy Tv, right r = sy Tu - cy Tv, up N
+    const fx = cy * _f[0] + sy * _f[3];
+    const fy = cy * _f[1] + sy * _f[4];
+    const fz = cy * _f[2] + sy * _f[5];
+    this.right.set(sy * _f[0] - cy * _f[3], sy * _f[1] - cy * _f[4], sy * _f[2] - cy * _f[5]);
+    this.fwd.set(cp * fx + sp * _f[6], cp * fy + sp * _f[7], cp * fz + sp * _f[8]);
+    this.up.set(-sp * fx + cp * _f[6], -sp * fy + cp * _f[7], -sp * fz + cp * _f[8]);
+    const r = this.right;
+    const u = this.up;
+    const w = this.fwd;
+    this.camMatrix.set(r.x, u.x, -w.x, _p[0], r.y, u.y, -w.y, _p[1], r.z, u.z, -w.z, _p[2], 0, 0, 0, 1);
+    this.camera.matrix.copy(this.camMatrix);
+    this.camera.matrixWorld.copy(this.camMatrix);
+    this.camera.matrixWorldInverse.copy(this.camMatrix).invert();
+    (this.shared.uCamPos.value as Vector3).set(_p[0], _p[1], _p[2]);
+  }
+
+  /** Draw one frame. dt is the display frame time in seconds. */
+  frame(sim: Sim, view: View, dt: number): void {
+    if (this.lost) return;
+    const t0 = performance.now();
+    this.time += dt;
+    this.shared.uTime.value = this.time % 3600;
+    this.placeCamera(view);
+
+    this.field.update(sim, view.u, view.v);
+    this.tex.sync(sim);
+
+    // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
+    const aim = sim.aim;
+    this.pulse = Math.max(0, this.pulse - dt * 6);
+    const idle = this.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 5.2);
+    const pulse = Math.max(this.pulse, idle * 0.4);
+    let n = 0;
+    let topping = -1;
+    if (aim.ok && aim.n > 0) {
+      for (let i = 0; i < aim.n && i < 8; i++) {
+        const cell = aim.cells[i];
+        const tp = ZONES[sim.world.tileZone[tileOfCell(cell)] - 1].topping;
+        if (topping < 0) topping = tp;
+        if (tp !== topping) continue;
+        this.ids[n++] = (cell << 4) | aim.slots[i];
+      }
+    }
+    this.highlight.set(Math.max(0, topping), this.ids, n, pulse, this.highContrast);
+    this.outlined = n;
+    const ring = this.donut.uRing.value as Vector4;
+    if (aim.ok) {
+      const cx = (((aim.u / DU) % GU) + GU) % GU;
+      ring.set(cx, (aim.v + V_MAX) / DV, sim.d.snapRadius + (sim.d.multiPluck > 1 ? 0.09 : 0), n > 0 ? 0.35 : 0.6);
+    } else {
+      ring.w = 0;
+    }
+
+    // Effects: the pouch sits at the hip, a little to the right.
+    surfaceFrame(view.u, view.v, _f);
+    surfacePoint(view.u, view.v, Math.max(0.3, view.eye - 0.95), _p);
+    (this.fx.uPouch.value as Vector3).set(_p[0], _p[1], _p[2]).addScaledVector(this.right, 0.2).addScaledVector(this.fwd, 0.15);
+    (this.fx.uCamRight.value as Vector3).copy(this.right);
+    (this.fx.uCamUp.value as Vector3).copy(this.up);
+    this.fx.update(dt);
+
+    // Backdrop rays.
+    this.backdrop.uCamRight.value.copy(this.right);
+    this.backdrop.uCamUp.value.copy(this.up);
+    this.backdrop.uCamFwd.value.copy(this.fwd);
+    const tv = Math.tan((this.camera.fov * Math.PI) / 360);
+    this.backdrop.uTan.value.set(tv * this.camera.aspect, tv);
+
+    this.hand.update(dt, this.camMatrix, {
+      speed: view.speed,
+      yawRate: view.yawRate,
+      pitchRate: view.pitchRate,
+      calm: this.reducedMotion ? 1 : 0,
+    });
+
+    const gl = this.gl;
+    gl.info.reset();
+    gl.clear(true, true, false);
+    gl.render(this.scene, this.camera);
+    gl.clearDepth();
+    gl.render(this.hand.scene, this.hand.camera);
+
+    const st = this.stats;
+    st.calls = gl.info.render.calls;
+    st.triangles = gl.info.render.triangles;
+    st.instances = this.field.instances;
+    st.fieldDraws = this.field.draws;
+    st.rebuilds = this.field.rebuilds;
+    st.uploads = this.tex.uploads;
+    st.texels = this.tex.texels;
+    st.cpuMs = performance.now() - t0;
+  }
+
+  dispose(): void {
+    this.tex.dispose();
+    this.gl.dispose();
+  }
+}

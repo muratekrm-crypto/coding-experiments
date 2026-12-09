@@ -1,0 +1,605 @@
+// One input state, written by keyboard, mouse and gamepad together and read as
+// abstract actions. Devices add together (handheld PCs send mouse and gamepad at
+// once). Bindings follow physical key positions (KeyboardEvent.code), so the
+// defaults work on keyboards that are not QWERTY. Only the prompts on screen
+// depend on which device was used last.
+
+export const ACTIONS = [
+  'moveF',
+  'moveB',
+  'moveL',
+  'moveR',
+  'lookL',
+  'lookR',
+  'lookU',
+  'lookD',
+  'use',
+  'steady',
+  'interact',
+  'hop',
+  'sprint',
+  'tool1',
+  'tool2',
+  'tool3',
+  'tool4',
+  'tool5',
+  'tool6',
+  'toolNext',
+  'toolPrev',
+  'fork',
+  'laneLock',
+  'autoWalk',
+  'catalog',
+  'map',
+  'pause',
+  'fullscreen',
+  'perf',
+] as const;
+
+export type Action = (typeof ACTIONS)[number];
+
+/**
+ * Binding codes are strings so that they can live in the settings file:
+ *   key:KeyW   mouse:0   wheel:up   wheel:down   pad:b7   pad:a1-   pad:a0+
+ */
+export const DEFAULT_BINDINGS: Record<Action, string[]> = {
+  moveF: ['key:KeyW', 'key:ArrowUp', 'pad:a1-'],
+  moveB: ['key:KeyS', 'key:ArrowDown', 'pad:a1+'],
+  moveL: ['key:KeyA', 'key:ArrowLeft', 'pad:a0-'],
+  moveR: ['key:KeyD', 'key:ArrowRight', 'pad:a0+'],
+  lookL: ['pad:a2-'],
+  lookR: ['pad:a2+'],
+  lookU: ['pad:a3-'],
+  lookD: ['pad:a3+'],
+  use: ['mouse:0', 'pad:b7'],
+  steady: ['mouse:2', 'pad:b6'],
+  interact: ['key:KeyE', 'pad:b0'],
+  hop: ['key:Space', 'pad:b1'],
+  sprint: ['key:ShiftLeft', 'pad:b10'],
+  tool1: ['key:Digit1'],
+  tool2: ['key:Digit2'],
+  tool3: ['key:Digit3'],
+  tool4: ['key:Digit4'],
+  tool5: ['key:Digit5'],
+  tool6: ['key:Digit6'],
+  toolNext: ['wheel:down', 'pad:b5'],
+  toolPrev: ['wheel:up', 'pad:b4'],
+  fork: ['key:KeyF', 'pad:b12'],
+  laneLock: ['key:KeyC', 'pad:b2'],
+  autoWalk: ['key:KeyZ', 'pad:b13'],
+  catalog: ['key:Tab', 'pad:b3'],
+  map: ['key:KeyM', 'pad:b8'],
+  pause: ['key:Escape', 'pad:b9'],
+  fullscreen: ['key:KeyV'],
+  perf: ['key:Backquote'],
+};
+
+/** Actions whose bindings cannot be removed entirely (the game would become unplayable). */
+export const REQUIRED_ACTIONS: Action[] = ['moveF', 'use', 'interact', 'pause', 'catalog'];
+
+export type Device = 'kbm' | 'pad';
+export type InputContext = 'play' | 'menu';
+
+/** Menu navigation from the gamepad (keyboard menus use the browser's own focus keys). */
+export type UiNav = 'up' | 'down' | 'left' | 'right' | 'accept' | 'back' | 'tabPrev' | 'tabNext' | 'alt';
+
+export interface PadLike {
+  buttons: readonly { pressed: boolean; value: number }[];
+  axes: readonly number[];
+  connected: boolean;
+}
+
+export interface InputOptions {
+  deadZone: () => number;
+  stickCurve: () => number;
+  bindings: () => Record<string, string[]>;
+}
+
+const ACTION_INDEX = new Map<Action, number>(ACTIONS.map((a, i) => [a, i]));
+const N = ACTIONS.length;
+
+export function mergedBindings(overrides: Record<string, string[]>): Record<Action, string[]> {
+  const out = {} as Record<Action, string[]>;
+  for (const a of ACTIONS) out[a] = (overrides[a] ?? DEFAULT_BINDINGS[a]).slice();
+  return out;
+}
+
+/** Other actions that already use this binding code. */
+export function bindingConflicts(bindings: Record<Action, string[]>, action: Action, code: string): Action[] {
+  const out: Action[] = [];
+  for (const a of ACTIONS) if (a !== action && bindings[a].includes(code)) out.push(a);
+  return out;
+}
+
+const KEY_LABELS: Record<string, string> = {
+  Space: 'Space',
+  ShiftLeft: 'Shift',
+  ShiftRight: 'Shift',
+  ControlLeft: 'Ctrl',
+  ControlRight: 'Ctrl',
+  AltLeft: 'Alt',
+  AltRight: 'Alt',
+  Tab: 'Tab',
+  Escape: 'Esc',
+  Enter: 'Enter',
+  Backquote: '`',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  Backspace: 'Bksp',
+  CapsLock: 'Caps',
+};
+
+const PAD_LABELS: Record<string, string> = {
+  b0: 'A',
+  b1: 'B',
+  b2: 'X',
+  b3: 'Y',
+  b4: 'LB',
+  b5: 'RB',
+  b6: 'LT',
+  b7: 'RT',
+  b8: 'View',
+  b9: 'Menu',
+  b10: 'LS',
+  b11: 'RS',
+  b12: 'D↑',
+  b13: 'D↓',
+  b14: 'D←',
+  b15: 'D→',
+  'a0-': 'L←',
+  'a0+': 'L→',
+  'a1-': 'L↑',
+  'a1+': 'L↓',
+  'a2-': 'R←',
+  'a2+': 'R→',
+  'a3-': 'R↑',
+  'a3+': 'R↓',
+};
+
+export class Input {
+  /** Which device the player touched last: decides the glyphs in prompts. */
+  device: Device = 'kbm';
+  context: InputContext = 'menu';
+  /** Pointer is locked to the view. */
+  locked = false;
+  /** Pointer lock was refused or is missing: look by dragging instead. */
+  dragLook = false;
+
+  private readonly el: HTMLElement;
+  private readonly opts: InputOptions;
+  private bindings: Record<Action, string[]>;
+  private codeToActions = new Map<string, number[]>();
+  /** Raw state per source, so that two devices holding the same action add up correctly. */
+  private readonly keyVal = new Float32Array(N);
+  private readonly mouseVal = new Float32Array(N);
+  private readonly padVal = new Float32Array(N);
+  private readonly prevDown = new Uint8Array(N);
+  /** Held when the context last changed: ignored until released, so the click that closes a menu does not also pluck. */
+  private readonly stale = new Uint8Array(N);
+  private readonly heldKeys = new Set<string>();
+  private readonly heldButtons = new Set<number>();
+  private lookDx = 0;
+  private lookDy = 0;
+  private dragging = false;
+  private readonly pressListeners: ((a: Action, ctx: InputContext) => void)[] = [];
+  private readonly navListeners: ((n: UiNav) => void)[] = [];
+  private readonly deviceListeners: ((d: Device) => void)[] = [];
+  private readonly lockListeners: ((locked: boolean, byEscape: boolean) => void)[] = [];
+  private capture: ((code: string | null) => void) | null = null;
+  private readonly padPrev = new Uint8Array(20);
+  private navRepeatAt = 0;
+  private navHeld: UiNav | null = null;
+  private layout: Map<string, string> | null = null;
+  private wantLock = false;
+  private readonly dispose: (() => void)[] = [];
+
+  constructor(el: HTMLElement, opts: InputOptions) {
+    this.el = el;
+    this.opts = opts;
+    this.bindings = mergedBindings(opts.bindings());
+    this.rebuild();
+    const on = <K extends keyof WindowEventMap>(target: Window | Document | HTMLElement, type: K | string, fn: (e: never) => void, options?: AddEventListenerOptions): void => {
+      target.addEventListener(type, fn as EventListener, options);
+      this.dispose.push(() => target.removeEventListener(type, fn as EventListener, options));
+    };
+    on(window, 'keydown', (e: KeyboardEvent) => this.onKey(e, true));
+    on(window, 'keyup', (e: KeyboardEvent) => this.onKey(e, false));
+    on(el, 'mousedown', (e: MouseEvent) => this.onMouseButton(e, true));
+    on(window, 'mouseup', (e: MouseEvent) => this.onMouseButton(e, false));
+    on(window, 'mousemove', (e: MouseEvent) => this.onMouseMove(e));
+    on(el, 'wheel', (e: WheelEvent) => this.onWheel(e), { passive: false });
+    on(el, 'contextmenu', (e: Event) => e.preventDefault());
+    on(window, 'blur', () => this.releaseAll());
+    on(document, 'pointerlockchange', () => this.onLockChange());
+    on(document, 'pointerlockerror', () => {
+      this.wantLock = false;
+      this.dragLook = true;
+      for (const fn of this.lockListeners) fn(false, false);
+    });
+    const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
+    if (kb?.getLayoutMap) {
+      kb.getLayoutMap().then(
+        (m) => {
+          this.layout = m;
+        },
+        () => undefined,
+      );
+    }
+  }
+
+  destroy(): void {
+    for (const d of this.dispose) d();
+    this.dispose.length = 0;
+  }
+
+  // --- bindings ----------------------------------------------------------------
+
+  refreshBindings(): void {
+    this.bindings = mergedBindings(this.opts.bindings());
+    this.rebuild();
+  }
+
+  getBindings(): Record<Action, string[]> {
+    return this.bindings;
+  }
+
+  private rebuild(): void {
+    this.codeToActions.clear();
+    for (const a of ACTIONS) {
+      for (const code of this.bindings[a]) {
+        let list = this.codeToActions.get(code);
+        if (!list) this.codeToActions.set(code, (list = []));
+        list.push(ACTION_INDEX.get(a)!);
+      }
+    }
+  }
+
+  /** The next key, button or pad press is reported here instead of acting. Null means it was cancelled with Escape. */
+  captureNext(fn: (code: string | null) => void): void {
+    this.capture = fn;
+  }
+
+  /** A short label for the action's binding on the device in use ("E", "RT", "LMB"). */
+  glyph(action: Action): string {
+    const list = this.bindings[action];
+    const wantPad = this.device === 'pad';
+    const code = list.find((c) => c.startsWith('pad:') === wantPad) ?? list[0];
+    return code ? this.codeLabel(code) : '?';
+  }
+
+  codeLabel(code: string): string {
+    const [dev, id] = code.split(':');
+    if (dev === 'key') {
+      const fromLayout = this.layout?.get(id);
+      if (fromLayout && fromLayout.trim()) return fromLayout.toUpperCase();
+      if (KEY_LABELS[id]) return KEY_LABELS[id];
+      if (id.startsWith('Key')) return id.slice(3);
+      if (id.startsWith('Digit')) return id.slice(5);
+      if (id.startsWith('Numpad')) return 'Num ' + id.slice(6);
+      return id;
+    }
+    if (dev === 'mouse') return id === '0' ? 'LMB' : id === '1' ? 'MMB' : id === '2' ? 'RMB' : 'M' + (Number(id) + 1);
+    if (dev === 'wheel') return id === 'up' ? 'Wheel↑' : 'Wheel↓';
+    if (dev === 'pad') return PAD_LABELS[id] ?? id;
+    return code;
+  }
+
+  // --- reading -------------------------------------------------------------------
+
+  /** Analog value of an action, 0..1, in the play context. */
+  value(action: Action): number {
+    if (this.context !== 'play') return 0;
+    const i = ACTION_INDEX.get(action)!;
+    if (this.stale[i]) return 0;
+    const v = this.keyVal[i] + this.mouseVal[i] + this.padVal[i];
+    return v > 1 ? 1 : v;
+  }
+
+  down(action: Action): boolean {
+    return this.value(action) > 0.5;
+  }
+
+  /** Raw: is the action held on any device, whatever the context? */
+  rawDown(action: Action): boolean {
+    const i = ACTION_INDEX.get(action)!;
+    return this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5;
+  }
+
+  /** Mouse movement since the last call, in pixels (right and down positive). */
+  takeMouseLook(out: { x: number; y: number }): void {
+    out.x = this.lookDx;
+    out.y = this.lookDy;
+    this.lookDx = 0;
+    this.lookDy = 0;
+  }
+
+  onPress(fn: (a: Action, ctx: InputContext) => void): void {
+    this.pressListeners.push(fn);
+  }
+  onUiNav(fn: (n: UiNav) => void): void {
+    this.navListeners.push(fn);
+  }
+  onDevice(fn: (d: Device) => void): void {
+    this.deviceListeners.push(fn);
+  }
+  onLock(fn: (locked: boolean, byEscape: boolean) => void): void {
+    this.lockListeners.push(fn);
+  }
+
+  setContext(ctx: InputContext): void {
+    if (ctx === this.context) return;
+    this.context = ctx;
+    for (let i = 0; i < N; i++) this.stale[i] = this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5 ? 1 : 0;
+  }
+
+  // --- pointer lock --------------------------------------------------------------
+
+  /** Ask for the pointer. Must be called from a click or key handler. */
+  requestLock(): void {
+    if (this.locked) return;
+    this.wantLock = true;
+    const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | void };
+    if (typeof el.requestPointerLock !== 'function') {
+      this.dragLook = true;
+      return;
+    }
+    const plain = (): void => {
+      try {
+        const p = el.requestPointerLock();
+        if (p && typeof p.catch === 'function') p.catch(() => this.lockFailed());
+      } catch {
+        this.lockFailed();
+      }
+    };
+    try {
+      // Unaccelerated movement can be refused; fall back to the plain request.
+      const p = el.requestPointerLock({ unadjustedMovement: true });
+      if (p && typeof p.catch === 'function') p.catch(() => plain());
+    } catch {
+      plain();
+    }
+  }
+
+  private lockFailed(): void {
+    this.wantLock = false;
+    if (!this.locked) {
+      this.dragLook = true;
+      for (const fn of this.lockListeners) fn(false, false);
+    }
+  }
+
+  /** Give the pointer back (menus do this themselves, so no fresh click is needed to take it again). */
+  releaseLock(): void {
+    this.wantLock = false;
+    if (document.pointerLockElement === this.el) document.exitPointerLock();
+  }
+
+  private onLockChange(): void {
+    const now = document.pointerLockElement === this.el;
+    if (now === this.locked) return;
+    this.locked = now;
+    if (now) this.dragLook = false;
+    // Lost while we still wanted it and the window has focus: that was the Escape key,
+    // which the browser swallows. Treat it as the pause key.
+    const byEscape = !now && this.wantLock && document.hasFocus();
+    if (!now) this.wantLock = false;
+    for (const fn of this.lockListeners) fn(now, byEscape);
+  }
+
+  // --- devices ---------------------------------------------------------------------
+
+  private setDevice(d: Device): void {
+    if (d !== this.device) {
+      this.device = d;
+      for (const fn of this.deviceListeners) fn(d);
+    }
+  }
+
+  private fire(i: number): void {
+    const a = ACTIONS[i];
+    for (const fn of this.pressListeners) fn(a, this.context);
+  }
+
+  private setCode(code: string, store: Float32Array, v: number): void {
+    const list = this.codeToActions.get(code);
+    if (!list) return;
+    for (const i of list) {
+      const before = this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5;
+      store[i] = v;
+      const after = this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5;
+      if (!after) this.stale[i] = 0;
+      if (after && !before) {
+        this.stale[i] = 0;
+        this.fire(i);
+      }
+    }
+  }
+
+  private onKey(e: KeyboardEvent, down: boolean): void {
+    if (e.isComposing) return;
+    const code = 'key:' + e.code;
+    if (down && this.capture) {
+      e.preventDefault();
+      const fn = this.capture;
+      this.capture = null;
+      fn(e.code === 'Escape' ? null : code);
+      return;
+    }
+    const bound = this.codeToActions.has(code);
+    if (bound && !(e.ctrlKey || e.metaKey || e.altKey)) e.preventDefault();
+    if (down) {
+      this.setDevice('kbm');
+      if (e.repeat || this.heldKeys.has(code)) return;
+      this.heldKeys.add(code);
+      this.recount(code, true);
+    } else if (this.heldKeys.delete(code)) {
+      this.recount(code, false);
+    }
+  }
+
+  /** Several keys may be bound to one action: the action is down while any of them is. */
+  private recount(code: string, down: boolean): void {
+    const list = this.codeToActions.get(code);
+    if (!list) return;
+    for (const i of list) {
+      let any = false;
+      if (down) any = true;
+      else {
+        for (const other of this.bindings[ACTIONS[i]]) if (other.startsWith('key:') && this.heldKeys.has(other)) any = true;
+      }
+      const before = this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5;
+      this.keyVal[i] = any ? 1 : 0;
+      const after = this.keyVal[i] + this.mouseVal[i] + this.padVal[i] > 0.5;
+      if (!after) this.stale[i] = 0;
+      if (after && !before) {
+        this.stale[i] = 0;
+        this.fire(i);
+      }
+    }
+  }
+
+  private onMouseButton(e: MouseEvent, down: boolean): void {
+    const code = 'mouse:' + e.button;
+    if (down) {
+      this.setDevice('kbm');
+      if (this.capture) {
+        e.preventDefault();
+        const fn = this.capture;
+        this.capture = null;
+        fn(code);
+        return;
+      }
+      this.heldButtons.add(e.button);
+      if (this.dragLook) this.dragging = true;
+      this.setCode(code, this.mouseVal, 1);
+    } else {
+      if (!this.heldButtons.delete(e.button)) return;
+      if (this.heldButtons.size === 0) this.dragging = false;
+      this.setCode(code, this.mouseVal, 0);
+    }
+  }
+
+  private onMouseMove(e: MouseEvent): void {
+    if (this.locked || (this.dragLook && this.dragging && this.context === 'play')) {
+      this.lookDx += e.movementX;
+      this.lookDy += e.movementY;
+      if (e.movementX !== 0 || e.movementY !== 0) this.setDevice('kbm');
+    }
+  }
+
+  private onWheel(e: WheelEvent): void {
+    e.preventDefault();
+    if (e.deltaY === 0) return;
+    const code = e.deltaY > 0 ? 'wheel:down' : 'wheel:up';
+    if (this.capture) {
+      const fn = this.capture;
+      this.capture = null;
+      fn(code);
+      return;
+    }
+    const list = this.codeToActions.get(code);
+    if (list) for (const i of list) this.fire(i);
+  }
+
+  private releaseAll(): void {
+    this.heldKeys.clear();
+    this.heldButtons.clear();
+    this.dragging = false;
+    this.keyVal.fill(0);
+    this.mouseVal.fill(0);
+    this.stale.fill(0);
+  }
+
+  /** Read the gamepads. Call once per frame, before reading actions. */
+  poll(nowMs: number): void {
+    const pads: (PadLike | null)[] = typeof navigator.getGamepads === 'function' ? (navigator.getGamepads() as (PadLike | null)[]) : [];
+    let pad: PadLike | null = null;
+    for (const p of pads) {
+      if (p && p.connected) {
+        pad = p;
+        break;
+      }
+    }
+    const dead = this.opts.deadZone() / 100;
+    const curve = this.opts.stickCurve();
+    const pv = this.padVal;
+    for (let i = 0; i < N; i++) this.prevDown[i] = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5 ? 1 : 0;
+    pv.fill(0);
+    let nav: UiNav | null = null;
+    if (pad) {
+      let active = false;
+      // Sticks: radial dead zone, then the response curve on the magnitude.
+      const ax = [0, 0, 0, 0];
+      for (let s = 0; s < 2; s++) {
+        const x = pad.axes[s * 2] ?? 0;
+        const y = pad.axes[s * 2 + 1] ?? 0;
+        const mag = Math.hypot(x, y);
+        if (mag > dead && mag > 1e-6) {
+          const m = Math.min(1, (mag - dead) / (1 - dead)) ** curve;
+          ax[s * 2] = (x / mag) * m;
+          ax[s * 2 + 1] = (y / mag) * m;
+          active = true;
+        }
+      }
+      for (let a = 0; a < 4; a++) {
+        if (ax[a] === 0) continue;
+        const list = this.codeToActions.get('pad:a' + a + (ax[a] > 0 ? '+' : '-'));
+        if (list) for (const i of list) pv[i] = Math.max(pv[i], Math.abs(ax[a]));
+      }
+      const nb = Math.min(pad.buttons.length, 17);
+      for (let b = 0; b < nb; b++) {
+        const btn = pad.buttons[b];
+        const pressed = btn.pressed || btn.value > 0.5;
+        if (pressed) {
+          active = true;
+          if (this.capture && !this.padPrev[b]) {
+            const fn = this.capture;
+            this.capture = null;
+            this.padPrev[b] = 1;
+            fn('pad:b' + b);
+            continue;
+          }
+          const list = this.codeToActions.get('pad:b' + b);
+          if (list) for (const i of list) pv[i] = Math.max(pv[i], b === 6 || b === 7 ? Math.max(btn.value, 0.51) : 1);
+        }
+        // Menu navigation is fixed, not rebindable: d-pad or left stick, A accepts, B goes back.
+        if (pressed && !this.padPrev[b]) {
+          if (b === 0) nav = 'accept';
+          else if (b === 1) nav = 'back';
+          else if (b === 2) nav = 'alt';
+          else if (b === 4) nav = 'tabPrev';
+          else if (b === 5) nav = 'tabNext';
+        }
+        this.padPrev[b] = pressed ? 1 : 0;
+      }
+      let dir: UiNav | null = null;
+      if (pad.buttons[12]?.pressed || ax[1] < -0.6) dir = 'up';
+      else if (pad.buttons[13]?.pressed || ax[1] > 0.6) dir = 'down';
+      else if (pad.buttons[14]?.pressed || ax[0] < -0.6) dir = 'left';
+      else if (pad.buttons[15]?.pressed || ax[0] > 0.6) dir = 'right';
+      if (dir !== this.navHeld) {
+        this.navHeld = dir;
+        this.navRepeatAt = nowMs + 380;
+        if (dir) nav = dir;
+      } else if (dir && nowMs >= this.navRepeatAt) {
+        this.navRepeatAt = nowMs + 110;
+        nav = dir;
+      }
+      if (active) this.setDevice('pad');
+    } else {
+      this.padPrev.fill(0);
+      this.navHeld = null;
+    }
+    for (let i = 0; i < N; i++) {
+      const after = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5;
+      if (!after) this.stale[i] = 0;
+      else if (!this.prevDown[i]) {
+        this.stale[i] = 0;
+        this.fire(i);
+      }
+    }
+    if (nav && this.context === 'menu') for (const fn of this.navListeners) fn(nav);
+  }
+}

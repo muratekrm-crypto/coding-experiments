@@ -1,0 +1,599 @@
+// The near field: every sprinkle within a few metres of the camera as real
+// geometry. One instance is one bit of the simulation's mask and carries nothing
+// but its identity, (cell << 4) | slot; position, angle, size and colour are
+// derived in the vertex shader from the same hash the rules use, so what is
+// drawn is exactly what can be plucked.
+//
+// Tiles choose a level of detail by distance. Tiles are grouped in chunks of
+// 4 x 4 so that three.js can cull whole chunks against the view; a chunk has
+// one draw per level of detail and topping present in it, and is rebuilt only
+// when one of its tiles changes.
+
+import {
+  BackSide,
+  BufferGeometry,
+  DoubleSide,
+  DynamicDrawUsage,
+  FrontSide,
+  GLSL3,
+  Group,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  RawShaderMaterial,
+  Sphere,
+  Vector3,
+  type IUniform,
+} from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { TOPPINGS } from '../content/toppings.ts';
+import { ZONES } from '../content/zones.ts';
+import { TAU, wrapPi } from '../sim/dmath.ts';
+import { DU, DV, GU_SHIFT, R_TUBE, TILES, TU, TU_SHIFT, TV, V_MAX, ringAt, surfacePoint } from '../sim/geom.ts';
+import type { Sim } from '../sim/state.ts';
+import { linearRgb } from './build.ts';
+import { MESH_U, MESH_V } from './donut.ts';
+import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { LOD_COUNT, buildSprinkleGeometry, isThinShape } from './shapes.ts';
+import type { WorldTextures } from './worldtex.ts';
+
+export interface FieldQuality {
+  /** Radius within which sprinkles are geometry, metres. */
+  radius: number;
+  /** Outer radius of the two closer levels of detail. */
+  lod0: number;
+  lod1: number;
+}
+
+const CHUNK = 4; // tiles per chunk side
+const CU = TU / CHUNK; // 128
+const CV = TV / CHUNK; // 32
+const CHUNKS = CU * CV;
+// Hard maximum for one draw: 16 tiles x 64 cells x 16 slots. Nothing is ever dropped.
+const DRAW_CAPACITY = CHUNK * CHUNK * 64 * 16;
+const HYST = 0.6;
+
+/** GLSL: where instance (cell, slot) sits and how it is turned. Shared with the effects. */
+export const PLACE = /* glsl */ `
+const float MESH_DU = ${(TAU / MESH_U).toPrecision(10)};
+const float MESH_DV = ${((2 * V_MAX) / MESH_V).toPrecision(10)};
+
+struct Placed { vec3 P; vec3 Tu; vec3 Tv; vec3 N; float rot; uint h; uint h2; };
+
+// The point of the ground mesh (flat facets, two triangles per tile) under a surface coordinate.
+Placed placeAt(float u, float v) {
+  Placed pl;
+  float su = sin(u), cu = cos(u), sv = sin(v), cv = cos(v);
+  pl.N = vec3(sv * cu, cv, sv * su);
+  pl.Tu = vec3(-su, 0.0, cu);
+  pl.Tv = vec3(cv * cu, -sv, cv * su);
+  float ringR = R_MAJOR + R_TUBE * sv;
+  vec3 P = vec3(ringR * cu, R_TUBE * cv, ringR * su);
+  float fu = fract(u / MESH_DU);
+  float fv = fract((v + V_MAX) / MESH_DV);
+  float w = (fu + fv < 1.0) ? fu * fv : (1.0 - fu) * (1.0 - fv);
+  P -= vec3(cu, 0.0, su) * (0.5 * fu * (1.0 - fu) * MESH_DU * MESH_DU * ringR);
+  P -= pl.N * (0.5 * fv * (1.0 - fv) * MESH_DV * MESH_DV * R_TUBE);
+  P -= pl.Tu * (w * MESH_DU * MESH_DV * R_TUBE * cv);
+  pl.P = P;
+  pl.rot = 0.0;
+  pl.h = 0u;
+  pl.h2 = 0u;
+  return pl;
+}
+
+Placed placeSlot(uint id) {
+  uint cell = id >> 4u;
+  uint slot = id & 15u;
+  uint h = slotHash(cell, slot);
+  vec2 sp = slotPos(slot, h);
+  float u = (float(cell & 4095u) + sp.x) * DU;
+  float v = -V_MAX + (float(cell >> 12u) + sp.y) * DV;
+  Placed pl = placeAt(u, v);
+  pl.rot = slotRot(h);
+  pl.h = h;
+  pl.h2 = hash32(h ^ 0x68bc21ebu);
+  return pl;
+}
+`;
+
+const VERT = /* glsl */ `
+${HEADER}
+${TORUS}
+${HASH}
+${PLACE}
+in vec3 position;
+in vec3 normal;
+in uint aSlot;
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform vec3 uVar[6];
+uniform float uVarPattern[6];
+uniform float uVarCount;
+uniform float uScale;
+uniform float uLift;
+out vec3 vN;
+out vec3 vWorld;
+out vec3 vCol;
+out vec3 vLocal;
+out float vPattern;
+void main() {
+  Placed pl = placeSlot(aSlot);
+  float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
+  // A small random lean, so the pieces do not all lie perfectly flat.
+  float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
+  vec3 lp = position * size;
+  lp.z += lp.x * lean;
+  float cr = cos(pl.rot), sr = sin(pl.rot);
+  vec2 xy = vec2(cr * lp.x - sr * lp.y, sr * lp.x + cr * lp.y);
+  vec3 world = pl.P + pl.Tu * xy.x + pl.Tv * xy.y + pl.N * (lp.z + uLift);
+  vec3 ln = normalize(vec3(normal.x - normal.z * lean, normal.y, normal.z + normal.x * lean));
+  vec2 nxy = vec2(cr * ln.x - sr * ln.y, sr * ln.x + cr * ln.y);
+  vN = pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z;
+  vWorld = world;
+  int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
+  vCol = uVar[variant];
+  vPattern = uVarPattern[variant];
+  vLocal = position;
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const FRAG = /* glsl */ `
+${HEADER}
+${LIGHTING}
+in vec3 vN;
+in vec3 vWorld;
+in vec3 vCol;
+in vec3 vLocal;
+in float vPattern;
+out vec4 fragColor;
+uniform float uGloss;
+uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat colour
+uniform float uGlow;
+uniform vec2 uSize;      // length and thickness of the piece, metres
+
+// Colour-blind patterns: every variant gets its own mark as well as its own colour.
+float patternMask(vec3 p, float id) {
+  float x = p.x / uSize.x;
+  if (id < 0.5) return 0.0;
+  if (id < 1.5) return step(0.5, fract(x * 5.0 + 0.25));          // stripes
+  if (id < 2.5) return step(0.62, fract(x * 3.0)) * step(0.0, p.y); // dots along one side
+  if (id < 3.5) return 1.0 - step(0.16, abs(x));                    // one band in the middle
+  if (id < 4.5) return step(0.0, x);                                // two halves
+  return step(0.3, abs(x));                                         // both ends
+}
+
+void main() {
+  vec3 n = normalize(vN);
+  if (!gl_FrontFacing) n = -n;
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 albedo = vCol;
+  if (vPattern > 0.5) albedo = mix(albedo, albedo * 0.22 + 0.02, patternMask(vLocal, vPattern) * 0.85);
+  // Darker where the piece meets the glaze.
+  float contact = mix(0.62, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
+  vec3 col = albedo * diffuseLight(n) * contact;
+  float ndv = max(dot(n, V), 0.0);
+  float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+  col += uKeyCol * specTerm(n, V, uKeyDir, mix(18.0, 140.0, uGloss)) * uGloss * 0.45;
+  col += uFillCol * specTerm(n, V, uFillDir, mix(12.0, 60.0, uGloss)) * uGloss * 0.12;
+  col += envColor(reflect(-V, n)) * fres * uGloss * 0.55 * contact;
+  col += albedo * uGlow;
+  col = applyFog(col, length(uCamPos - vWorld));
+  col = mix(col, uFlat.rgb, uFlat.a);
+  fragColor = finalize(col);
+}
+`;
+
+interface Draw {
+  mesh: Mesh;
+  geo: InstancedBufferGeometry;
+  attr: InstancedBufferAttribute;
+  data: Uint32Array;
+  count: number;
+  chunk: number;
+  key: number;
+}
+
+export interface ToppingAssets {
+  lods: BufferGeometry[];
+  material: RawShaderMaterial;
+  uniforms: Record<string, IUniform>;
+}
+
+/** Geometry and material for each topping, shared by the field, the highlight and the flying pieces. */
+export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean): ToppingAssets[] {
+  return TOPPINGS.map((tp) => {
+    const lods: BufferGeometry[] = [];
+    for (let l = 0; l < LOD_COUNT; l++) lods.push(mergeVertices(buildSprinkleGeometry(tp, l), 1e-5));
+    const vars: Vector3[] = [];
+    const pats: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      vars.push(new Vector3(1, 1, 1));
+      pats.push(0);
+    }
+    const uniforms: Record<string, IUniform> = {
+      ...shared,
+      uVar: { value: vars },
+      uVarPattern: { value: pats },
+      uVarCount: { value: tp.variants.length },
+      uScale: { value: 1 },
+      uLift: { value: 0 },
+      uGloss: { value: tp.gloss },
+      uFlat: { value: [0, 0, 0, 0] },
+      uGlow: { value: 0 },
+      uSize: { value: [tp.length, tp.thickness] },
+    };
+    const material = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: VERT,
+      fragmentShader: FRAG,
+      uniforms,
+      side: isThinShape(tp.shape) ? DoubleSide : FrontSide,
+      defines: hdr ? { HDR_TARGET: 1 } : {},
+    });
+    return { lods, material, uniforms };
+  });
+}
+
+export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean): void {
+  TOPPINGS.forEach((tp, i) => {
+    const vars = assets[i].uniforms.uVar.value as Vector3[];
+    const pats = assets[i].uniforms.uVarPattern.value as number[];
+    tp.variants.forEach((v, k) => {
+      const c = linearRgb(colourBlind ? v.safeColor : v.color);
+      vars[k].set(c[0], c[1], c[2]);
+      pats[k] = colourBlind ? v.pattern : 0;
+    });
+  });
+}
+
+export class SprinkleField {
+  readonly group = new Group();
+  /** Level of detail of each tile, or -1 when it is not drawn as geometry. */
+  readonly tileLod = new Int8Array(TILES).fill(-1);
+  /** Totals for the performance overlay and the tests. */
+  instances = 0;
+  draws = 0;
+  rebuilds = 0;
+
+  private q: FieldQuality;
+  private readonly assets: ToppingAssets[];
+  private readonly tex: WorldTextures;
+  private readonly active = new Int32Array(4096);
+  private nActive = 0;
+  private readonly chunkDraws: (Draw[] | undefined)[] = Array.from({ length: CHUNKS });
+  private readonly chunkDirty = new Uint8Array(CHUNKS);
+  private readonly dirtyList = new Int32Array(CHUNKS);
+  private nDirty = 0;
+  private readonly pool: Draw[] = [];
+  private lastU = 1e9;
+  private lastV = 1e9;
+  private readonly tmp = new Float64Array(3);
+
+  constructor(assets: ToppingAssets[], tex: WorldTextures, quality: FieldQuality) {
+    this.assets = assets;
+    this.tex = tex;
+    this.q = quality;
+    this.group.matrixAutoUpdate = false;
+  }
+
+  setQuality(q: FieldQuality): void {
+    this.q = q;
+    this.lastU = 1e9;
+  }
+
+  /** Forget everything (new world, restored context). */
+  reset(): void {
+    for (let i = 0; i < this.nActive; i++) {
+      const t = this.active[i];
+      this.tileLod[t] = -1;
+      this.tex.setInstanced(t, false);
+    }
+    this.nActive = 0;
+    for (let c = 0; c < CHUNKS; c++) {
+      const list = this.chunkDraws[c];
+      if (list) {
+        for (const d of list) this.release(d);
+        this.chunkDraws[c] = undefined;
+      }
+    }
+    this.chunkDirty.fill(0);
+    this.nDirty = 0;
+    this.lastU = 1e9;
+    this.instances = 0;
+    this.draws = 0;
+  }
+
+  private lodFor(d: number): number {
+    const q = this.q;
+    return d < q.lod0 ? 0 : d < q.lod1 ? 1 : d < q.radius ? 2 : 3;
+  }
+
+  private markChunk(tile: number): void {
+    const c = ((tile >>> TU_SHIFT) >> 2) * CU + ((tile & (TU - 1)) >> 2);
+    if (this.chunkDirty[c] === 0) {
+      this.chunkDirty[c] = 1;
+      this.dirtyList[this.nDirty++] = c;
+    }
+  }
+
+  private setLod(tile: number, lod: number): void {
+    this.tileLod[tile] = lod;
+    this.tex.setInstanced(tile, lod >= 0);
+    this.markChunk(tile);
+  }
+
+  /**
+   * Bring the field up to date: tiles change level as the camera moves, and
+   * tiles the simulation changed are rebuilt. Call before WorldTextures.sync.
+   */
+  update(sim: Sim, camU: number, camV: number): void {
+    const q = this.q;
+    const tileLod = this.tileLod;
+    const du0 = wrapPi(camU - this.lastU);
+    const moved = Math.abs(du0) * ringAt(camV) + Math.abs(camV - this.lastV) * R_TUBE;
+    if (moved > 0.2) {
+      this.lastU = camU;
+      this.lastV = camV;
+      // 1. tiles already drawn: change level or leave
+      let n = 0;
+      for (let i = 0; i < this.nActive; i++) {
+        const t = this.active[i];
+        const d = this.tileDist(t, camU, camV);
+        const cur = tileLod[t];
+        let next = cur;
+        if (!(this.lodFor(d - HYST) <= cur && cur <= this.lodFor(d + HYST))) next = this.lodFor(d);
+        if (next === 3) {
+          this.setLod(t, -1);
+        } else {
+          if (next !== cur) this.setLod(t, next);
+          this.active[n++] = t;
+        }
+      }
+      this.nActive = n;
+      // 2. tiles coming into range
+      const tj0 = Math.floor((camV + V_MAX) / (DV * 8));
+      const nv = Math.ceil(q.radius / (R_TUBE * DV * 8)) + 1;
+      for (let j = tj0 - nv; j <= tj0 + nv; j++) {
+        if (j < 0 || j >= TV) continue;
+        const v = -V_MAX + (j * 8 + 4) * DV;
+        const tileW = ringAt(v) * DU * 8;
+        const nu = Math.ceil(q.radius / tileW) + 1;
+        const ti0 = Math.floor(camU / (DU * 8));
+        for (let di = -nu; di <= nu; di++) {
+          const i = (ti0 + di) & (TU - 1);
+          const t = (j << TU_SHIFT) | i;
+          if (tileLod[t] >= 0) continue;
+          const d = this.tileDist(t, camU, camV);
+          const lod = this.lodFor(d + HYST);
+          if (lod < 3 && this.nActive < this.active.length) {
+            this.setLod(t, lod);
+            this.active[this.nActive++] = t;
+          }
+        }
+      }
+    }
+    // 3. tiles the simulation changed
+    const dirty = sim.dirty;
+    for (let i = 0; i < dirty.n; i++) {
+      const t = dirty.list[i];
+      if (tileLod[t] >= 0) this.markChunk(t);
+    }
+    // 4. rebuild what changed
+    for (let i = 0; i < this.nDirty; i++) {
+      const c = this.dirtyList[i];
+      this.chunkDirty[c] = 0;
+      this.rebuildChunk(sim, c);
+    }
+    this.nDirty = 0;
+  }
+
+  private tileDist(tile: number, camU: number, camV: number): number {
+    const v = -V_MAX + ((tile >>> TU_SHIFT) * 8 + 4) * DV;
+    const u = ((tile & (TU - 1)) * 8 + 4) * DU;
+    const dx = wrapPi(u - camU) * ringAt(0.5 * (v + camV));
+    const dy = (v - camV) * R_TUBE;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  private acquire(chunk: number, key: number): Draw {
+    let d = this.pool.pop();
+    if (!d) {
+      const data = new Uint32Array(DRAW_CAPACITY);
+      const attr = new InstancedBufferAttribute(data, 1);
+      attr.setUsage(DynamicDrawUsage);
+      const geo = new InstancedBufferGeometry();
+      geo.setAttribute('aSlot', attr);
+      const mesh = new Mesh(geo, this.assets[0].material);
+      mesh.matrixAutoUpdate = false;
+      mesh.renderOrder = 2;
+      geo.boundingSphere = new Sphere(new Vector3(), 8);
+      d = { mesh, geo, attr, data, count: 0, chunk: -1, key: -1 };
+    }
+    const lod = key >> 4;
+    const topping = key & 15;
+    const base = this.assets[topping].lods[lod];
+    d.geo.setAttribute('position', base.getAttribute('position'));
+    d.geo.setAttribute('normal', base.getAttribute('normal'));
+    d.geo.setIndex(base.getIndex());
+    d.mesh.material = this.assets[topping].material;
+    d.chunk = chunk;
+    d.key = key;
+    d.count = 0;
+    // Bounding sphere of the chunk, for view culling.
+    const cj = Math.floor(chunk / CU);
+    const ci = chunk % CU;
+    const u = (ci * 32 + 16) * DU;
+    const v = -V_MAX + (cj * 32 + 16) * DV;
+    surfacePoint(u, v, 0, this.tmp);
+    const halfW = ringAt(v) * DU * 16;
+    const halfH = R_TUBE * DV * 16;
+    d.geo.boundingSphere!.center.set(this.tmp[0], this.tmp[1], this.tmp[2]);
+    d.geo.boundingSphere!.radius = Math.sqrt(halfW * halfW + halfH * halfH) + 0.5;
+    this.group.add(d.mesh);
+    return d;
+  }
+
+  private release(d: Draw): void {
+    this.group.remove(d.mesh);
+    this.instances -= d.count;
+    d.count = 0;
+    d.geo.instanceCount = 0;
+    this.pool.push(d);
+  }
+
+  private rebuildChunk(sim: Sim, c: number): void {
+    this.rebuilds++;
+    const w = sim.world;
+    const rem = sim.s.rem;
+    let list = this.chunkDraws[c];
+    if (list) for (const d of list) {
+      this.instances -= d.count;
+      d.count = 0;
+    }
+    const cj = Math.floor(c / CU);
+    const ci = c % CU;
+    for (let tj = cj * CHUNK; tj < cj * CHUNK + CHUNK; tj++) {
+      for (let ti = ci * CHUNK; ti < ci * CHUNK + CHUNK; ti++) {
+        const t = (tj << TU_SHIFT) | ti;
+        const lod = this.tileLod[t];
+        if (lod < 0) continue;
+        const key = (lod << 4) | ZONES[w.tileZone[t] - 1].topping;
+        if (!list) this.chunkDraws[c] = list = [];
+        let d: Draw | undefined;
+        for (const x of list) if (x.key === key) d = x;
+        if (!d) {
+          d = this.acquire(c, key);
+          list.push(d);
+        }
+        const data = d.data;
+        let n = d.count;
+        for (let row = tj * 8; row < tj * 8 + 8; row++) {
+          const base = (row << GU_SHIFT) | (ti * 8);
+          for (let k = 0; k < 8; k++) {
+            const cell = base + k;
+            let m = rem[cell];
+            while (m !== 0) {
+              const bit = m & -m;
+              m ^= bit;
+              data[n++] = (cell << 4) | (31 - Math.clz32(bit));
+            }
+          }
+        }
+        d.count = n;
+      }
+    }
+    if (!list) return;
+    let keep = 0;
+    for (const d of list) {
+      if (d.count === 0) {
+        this.release(d);
+        continue;
+      }
+      d.geo.instanceCount = d.count;
+      d.attr.clearUpdateRanges();
+      d.attr.addUpdateRange(0, d.count);
+      d.attr.needsUpdate = true;
+      this.instances += d.count;
+      list[keep++] = d;
+    }
+    list.length = keep;
+    if (keep === 0) this.chunkDraws[c] = undefined;
+    this.draws = this.group.children.length;
+  }
+
+  /** The instance ids currently drawn for a tile's cells, for the honesty test. */
+  drawnIds(tile: number): number[] {
+    const c = ((tile >>> TU_SHIFT) >> 2) * CU + ((tile & (TU - 1)) >> 2);
+    const out: number[] = [];
+    const list = this.chunkDraws[c];
+    if (!list) return out;
+    const tj = tile >>> TU_SHIFT;
+    const ti = tile & (TU - 1);
+    for (const d of list) {
+      for (let i = 0; i < d.count; i++) {
+        const cell = d.data[i] >>> 4;
+        if ((cell >>> GU_SHIFT) >> 3 === tj && (cell & 4095) >> 3 === ti) out.push(d.data[i]);
+      }
+    }
+    return out;
+  }
+}
+
+/** The outline and glow around the sprinkle the tweezers will take next. */
+export class Highlight {
+  readonly group = new Group();
+  private readonly shells: { mesh: Mesh; glow: Mesh; geo: InstancedBufferGeometry; attr: InstancedBufferAttribute; uniformsShell: Record<string, IUniform>; uniformsGlow: Record<string, IUniform> }[] = [];
+  private current = -1;
+
+  constructor(assets: ToppingAssets[], hdr: boolean) {
+    this.group.matrixAutoUpdate = false;
+    assets.forEach((a) => {
+      const data = new Uint32Array(8);
+      const attr = new InstancedBufferAttribute(data, 1);
+      attr.setUsage(DynamicDrawUsage);
+      const geo = new InstancedBufferGeometry();
+      geo.setAttribute('aSlot', attr);
+      geo.setAttribute('position', a.lods[0].getAttribute('position'));
+      geo.setAttribute('normal', a.lods[0].getAttribute('normal'));
+      geo.setIndex(a.lods[0].getIndex());
+      geo.instanceCount = 0;
+      const mk = (over: Record<string, IUniform>, side: typeof BackSide | typeof FrontSide | typeof DoubleSide): { mesh: Mesh; uniforms: Record<string, IUniform> } => {
+        const uniforms = { ...a.uniforms, ...over };
+        const mat = new RawShaderMaterial({
+          glslVersion: GLSL3,
+          vertexShader: VERT,
+          fragmentShader: FRAG,
+          uniforms,
+          side,
+          defines: hdr ? { HDR_TARGET: 1 } : {},
+        });
+        const mesh = new Mesh(geo, mat);
+        mesh.frustumCulled = false;
+        mesh.matrixAutoUpdate = false;
+        mesh.visible = false;
+        return { mesh, uniforms };
+      };
+      // An inverted hull makes the outline; a slightly lifted, brighter copy sits inside it.
+      const shell = mk({ uScale: { value: 1.32 }, uLift: { value: -0.002 }, uFlat: { value: [1, 1, 1, 1] } }, BackSide);
+      const glow = mk({ uScale: { value: 1.06 }, uLift: { value: 0.004 }, uGlow: { value: 0.35 } }, a.material.side as typeof FrontSide);
+      shell.mesh.renderOrder = 3;
+      glow.mesh.renderOrder = 4;
+      this.group.add(shell.mesh, glow.mesh);
+      this.shells.push({ mesh: shell.mesh, glow: glow.mesh, geo, attr, uniformsShell: shell.uniforms, uniformsGlow: glow.uniforms });
+    });
+  }
+
+  /** Show the outline on these sprinkles (all of one topping), or hide it when n is 0. */
+  set(topping: number, ids: ArrayLike<number>, n: number, pulse: number, highContrast: boolean): void {
+    if (this.current >= 0 && (this.current !== topping || n === 0)) {
+      this.shells[this.current].mesh.visible = false;
+      this.shells[this.current].glow.visible = false;
+      this.current = -1;
+    }
+    if (n === 0) return;
+    const s = this.shells[topping];
+    const data = s.attr.array as Uint32Array;
+    let changed = s.geo.instanceCount !== n;
+    for (let i = 0; i < n && i < 8; i++) {
+      if (data[i] !== ids[i]) {
+        data[i] = ids[i];
+        changed = true;
+      }
+    }
+    if (changed) {
+      s.geo.instanceCount = Math.min(n, 8);
+      s.attr.needsUpdate = true;
+    }
+    s.uniformsShell.uScale.value = 1.3 + pulse * 0.25;
+    const flat = s.uniformsShell.uFlat.value as number[];
+    flat[0] = 1;
+    flat[1] = highContrast ? 1 : 0.97;
+    flat[2] = highContrast ? 0 : 0.86;
+    s.uniformsGlow.uGlow.value = 0.3 + pulse * 0.5;
+    s.mesh.visible = true;
+    s.glow.visible = true;
+    this.current = topping;
+  }
+}
