@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-09, closing the pilot: after the second check comes a re-check (`tools/RECHECK.md`) of what the
+  writer changed: a row is `corrected` only once its new wording has been through it (§9).
 - 2026-12-09, after the pilot's second check: §6a lessons (the cut is a claim; titles on the date shown;
   quotation labels; judgements; mass death; maps; pictures; decisions checked by the clock).
 - 2026-12-09, after the pilot: PDFs saved as reading-order text + layout text + one file per page (§2);
@@ -298,3 +300,15 @@ Plain text, short: files written; length (s), EN/TR word counts and shares; numb
 corrected); the Removed list; ARCHIVE scenes still "search for:"; closed sources you met; any place where you
 departed from the plan or from a decision, and why; anything you are unsure of; names you used that are not
 in `tools/NAMES.md`, with the forms you chose.
+
+## 9. After your report: second check, corrections, re-check
+
+1. An independent reader checks the episode (`tools/SECOND_CHECK.md`) and writes `_work/second-check/epNN.md`.
+2. You meet every finding. The finding's own fix is the default. Choose a different fix only if it is
+   stricter (cuts or narrows more), or if the finding's wording does not fit the scene's seconds or say the
+   same in both languages; say which findings you met differently, and why, in your report. A question of
+   policy that §6a does not settle goes into your report as a question; do not guess.
+3. Every changed claim gets status `corrected`, its new wording, its passages and a note naming the finding
+   ("second check F5"); every claim cut goes to Removed.
+4. Run the three checks of §7 again and report, as in §8, per finding.
+5. A second reader re-checks what you changed (`tools/RECHECK.md`); what that finds is met the same way.

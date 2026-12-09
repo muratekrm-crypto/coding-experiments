@@ -156,11 +156,11 @@ Removed (could not be verified):
 - kind: title/date
 - source: lemo-bio-adolf-hitler | Deutsches Historisches Museum, LeMO, Biografie Adolf Hitler | https://www.dhm.de/lemo/biografie/adolf-hitler
 - passage: "30. Januar: Hitler wird zum Reichskanzler eines national-konservativen Kabinetts ernannt"
-- source: ushmm-hitler-1919-1924 | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Adolf Hitler: 1919-1924" | https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-1919-1924
+- source: ushmm-hitler-1919-1924 | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Adolf Hitler" | https://encyclopedia.ushmm.org/content/en/article/adolf-hitler
 - passage: "Reluctantly, von Hindenburg appointed Hitler Chancellor on January 30, 1933."
 - support: two independent sources
 - status: verified
-- note: USHMM stresses that he was appointed, not elected: "A common misconception about Hitler’s rise to power is that he was voted into office".
+- note: USHMM stresses that he was appointed, not elected: "A common misconception about Hitler’s rise to power is that he was voted into office". (Second check of episode 2, F19: the article's old address, …/adolf-hitler-1919-1924, now leads to the article "Adolf Hitler"; label and URL corrected in S.10 and S.11, the passages are on that page.)
 
 ### S.11
 - claim: When President Hindenburg died on 2 August 1934, the offices of Reich President and Reich Chancellor were merged in Hitler's person, and he took the title "Führer und Reichskanzler" (Leader and Reich Chancellor).
@@ -172,7 +172,7 @@ Removed (could not be verified):
 - passage: "Bezeichnenderweise war es noch vor dem Ableben des Reichspräsidenten von Hindenburg von der Reichsregierung beschlossen worden und trat nach dessen Tod am 2. August 1934 in Kraft."
 - passage: "Das Amt des Reichspräsidenten wird mit dem des Reichskanzlers vereinigt. Infolgedessen gehen die bisherigen Befugnisse des Reichspräsidenten auf den Führer und Reichskanzler Adolf Hitler über."
 - passage: "Ich bitte daher, Vorsorge treffen zu wollen, daß ich im amtlichen und außeramtlichen Verkehr wie bisher nur als Führer und Reichskanzler angesprochen werde."
-- source: ushmm-hitler-1919-1924 | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Adolf Hitler: 1919-1924" | https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-1919-1924
+- source: ushmm-hitler-1919-1924 | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Adolf Hitler" | https://encyclopedia.ushmm.org/content/en/article/adolf-hitler
 - passage: "German president Paul von Hindenburg died in August 1934."
 - support: two independent sources
 - status: verified
