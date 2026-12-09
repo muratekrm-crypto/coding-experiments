@@ -33,6 +33,9 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   with `grep -l "<words>" _sources/<slug>/pages/*` (PDF page index; read the printed page number from
   the page text). A page that answers with a bot challenge, a login
   wall or "Access Denied" is CLOSED: do not try to get round it; find the same material at another holder.
+- Before downloading, look for the page among the sources already saved by other episodes
+  (`grep -i "<words>" _sources/manifest.tsv`) and reuse its slug. To write a passage, find the exact span
+  the check accepts with `python3 -I tools/find_passage.py "<words>" [--in eNN-]` and copy it.
 - Scholarly books on the Internet Archive: `python3 -I tools/iasearch.py find "<words>"` lists items;
   `python3 -I tools/iasearch.py IDENTIFIER "exact phrase" --id <slug>` saves the library's own text fragments
   around the phrase. Fragments are short: a claim resting on them must be equally narrow.
@@ -164,7 +167,8 @@ compares heading, VISUAL, MUSIC/SFX and TRANSITION word for word and fails on an
     - YAPAY ZEKÂ ETİKETİ: …
     - LEDGER: …
 
-Turkish conventions (HANDBOOK §8): "Türkiye"; Kiev, Varşova, Moskova, Münih, Hiroşima, Nagazaki, Mançurya…;
+Names: one spelling per name in both scripts, from `tools/NAMES.md` (people, places, institutions; Turkish
+capitals with i → İ for every word). Turkish conventions (HANDBOOK §8): "Türkiye"; Kiev, Varşova, Moskova, Münih, Hiroşima, Nagazaki, Mançurya…;
 month names capitalised only in a specific date (22 Haziran 1941'de, Mart 1943'te, but "haziran başında");
 127.000 · %18 · 1,5; times 08.15; the Turkish terms list; on-screen labels ARŞİV · CANLANDIRMA · TEMSİLÎ ·
 HARİTA · BELGE · ÖZGÜN SÖZLER · ÇEVİRİ. Fluent contemporary Turkish that never reads like a translation.
@@ -197,8 +201,8 @@ What a facsimile, photograph or map image SHOWS (a typed name, a date line, a hi
 where) may rest on the image itself, looked at with the Read tool: under its source line write
 `- viewed: raw.jpg — <exactly what the image shows that the claim needs>` (the file must be in
 `_sources/<slug>/`; for a PDF page, render it there first, e.g.
-`pdftoppm -f 6 -l 6 -r 110 -png _sources/<slug>/raw.pdf _sources/<slug>/page`, and name the file it writes). Allowed only in `kind: picture detail` rows; what the document MEANS or WHEN and BY
-WHOM it was made still needs text sources. Statuses: verified | corrected | cut | open; the finished script
+`pdftoppm -f 6 -l 6 -r 110 -png _sources/<slug>/raw.pdf _sources/<slug>/page`, and name the file it writes). Allowed only in `kind: picture detail` and `kind: map` rows (for a map: the plate's own labels, lines and
+shading that the scene copies); what a document MEANS, or WHEN and BY WHOM it was made, still needs text sources. Statuses: verified | corrected | cut | open; the finished script
 cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
 (… allowed between parts in order).
 

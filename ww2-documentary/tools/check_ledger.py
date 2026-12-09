@@ -6,7 +6,7 @@ For every episode that has files in episodes/ it confirms:
      verification/epNN.md (or in verification/series.md for S.n rows);
   2. the row's status is `verified` or `corrected` (a finished script may rest on nothing else);
   3. every row has a claim, a kind, a support type and at least one source with a passage
-     (or, for a `picture detail` row only, a `viewed:` line naming the saved image or PDF the
+     (or, for a `picture detail` or `map` row only, a `viewed:` line naming the saved image or PDF the
      writer looked at — `viewed: raw.jpg — <what it shows>` — which must exist in _sources/<slug>/);
      a row resting on "two independent sources" names two sources on different sites;
   4. every passage and every original-language quotation is, word for word, in the saved text
@@ -155,8 +155,8 @@ def main() -> int:
                 for v, ln in s["viewed"]:
                     stats["viewed"] += 1
                     fname = re.split(r"\s+[—–-]\s+", v, maxsplit=1)[0].strip()
-                    if f.get("kind") != "picture detail":
-                        errs.append(f"{label} {rid} (line {ln}): a `viewed:` line supports only a `picture detail` row")
+                    if f.get("kind") not in ("picture detail", "map"):
+                        errs.append(f"{label} {rid} (line {ln}): a `viewed:` line supports only a `picture detail` or `map` row")
                     if not re.search(r"\s[—–-]\s+\S", v):
                         errs.append(f"{label} {rid} (line {ln}): `viewed:` must say what is seen: <file> — <what the image shows>")
                     if not os.path.isfile(os.path.join(ROOT, "_sources", s["slug"], fname)):

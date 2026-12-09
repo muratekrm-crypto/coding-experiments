@@ -1,0 +1,127 @@
+# NAMES — one spelling per name, in both scripts
+
+Working register (English). Use these forms in narration, on-screen text and captions; if a name you need is
+missing, choose a form by the rules below and report it so it can be added. Offices and titles held on a
+given date are NOT here: they are facts, in `verification/series.md` and the episode ledgers.
+
+## Rules
+- English: Kyiv, Kharkiv, Odesa, Lviv; wartime names where the war made them known (Stalingrad, Leningrad,
+  Königsberg, Danzig). Japanese and Chinese names in Western order where the person is known so (Hideki Tojo).
+- Turkish: established Turkish forms (list below); otherwise the spelling used in Turkish reference works,
+  with Turkish letters for Slavic sounds (Jukov, Proniçeva, Vyaçeslav).
+- **Turkish capitals**: on-screen text written in capitals follows Turkish casing for EVERY word, foreign
+  names included: i → İ, ı → I. So “WİNSTON CHURCHİLL”, “NEVİLLE CHAMBERLAİN”, “ADOLF HİTLER”,
+  “FRANKLİN D. ROOSEVELT”, “VLADİMİR LENİN”, “JOSEF STALİN”, “İSMET İNÖNÜ”. In Turkish on-screen text name
+  an institution by its Turkish name from the table below (“ALMAN FEDERAL ARŞİVİ”, “BİRLEŞİK KRALLIK ULUSAL
+  ARŞİVLERİ”) or by an acronym (USHMM, NARA, RGASPI, GARF, LEMO, TBMM), not by a foreign-language name, so
+  that Turkish casing applies cleanly; the caption (normal case) gives the forms in the table.
+
+## People
+| English | Turkish | Note |
+|---|---|---|
+| Winston Churchill | Winston Churchill | |
+| Franklin D. Roosevelt | Franklin D. Roosevelt | |
+| Harry S. Truman | Harry S. Truman | |
+| Joseph Stalin | Josef Stalin | narration: Stalin |
+| Adolf Hitler | Adolf Hitler | |
+| Vladimir Lenin | Vladimir Lenin | |
+| Benito Mussolini | Benito Mussolini | |
+| Hirohito (Emperor) | İmparator Hirohito | |
+| Hideki Tojo | Hideki Tojo | |
+| Neville Chamberlain | Neville Chamberlain | |
+| Clement Attlee | Clement Attlee | |
+| Mustafa Kemal (Atatürk from 1934) | Mustafa Kemal (1934'ten sonra Atatürk) | before 1934: Mustafa Kemal |
+| İsmet İnönü | İsmet İnönü | |
+| Vyacheslav Molotov | Vyaçeslav Molotov | |
+| Joachim von Ribbentrop | Joachim von Ribbentrop | |
+| Georgy Zhukov | Georgi Jukov | |
+| Charles de Gaulle | Charles de Gaulle | |
+| Philippe Pétain | Philippe Pétain | |
+| Dwight D. Eisenhower | Dwight D. Eisenhower | |
+| Douglas MacArthur | Douglas MacArthur | |
+| Chiang Kai-shek | Çan Kay-şek | |
+| Mao Zedong | Mao Zedong | |
+| Ho Chi Minh | Ho Şi Minh | |
+| Dina Pronicheva | Dina Proniçeva | |
+| Oleg Khlevniuk | Oleg Khlevniuk | author: as on the book |
+| Stephen Kotkin | Stephen Kotkin | |
+
+## Places
+| English | Turkish |
+|---|---|
+| Warsaw | Varşova |
+| Moscow | Moskova |
+| Kyiv | Kiev |
+| Kharkiv | Harkov |
+| Odesa | Odessa |
+| Lviv | Lviv |
+| Babyn Yar | Babi Yar |
+| Budapest | Budapeşte |
+| Bucharest | Bükreş |
+| Athens | Atina |
+| London | Londra |
+| Normandy | Normandiya |
+| Munich | Münih |
+| Nuremberg | Nürnberg |
+| Prague | Prag |
+| Vienna | Viyana |
+| Rome | Roma |
+| Belgrade | Belgrad |
+| Versailles | Versay |
+| Hiroshima | Hiroşima |
+| Nagasaki | Nagazaki |
+| Manchuria | Mançurya |
+| Burma | Birmanya |
+| Nanjing | Nankin |
+| Singapore | Singapur |
+| Crete | Girit |
+| Rhodes | Rodos |
+| Sicily | Sicilya |
+| Crimea | Kırım |
+| Sevastopol | Sivastopol |
+| Caucasus | Kafkasya |
+| Tehran | Tahran |
+| Cairo | Kahire |
+| Casablanca | Kazablanka |
+| Katyn | Katin |
+| the Rhineland | Ren bölgesi |
+| the Sudetenland | Südet bölgesi |
+| the Rhine | Ren |
+| the Danube | Tuna |
+| the Vistula | Vistül |
+| the English Channel | Manş Denizi |
+| the Bosphorus | İstanbul Boğazı |
+| the Straits | Boğazlar |
+| the Black Sea | Karadeniz |
+
+## Institutions (the “Sources:” line of captions)
+| English | Turkish |
+|---|---|
+| United States Holocaust Memorial Museum (USHMM) | ABD Holokost Anıt Müzesi (USHMM) |
+| U.S. National Archives | ABD Ulusal Arşivleri |
+| Library of Congress | ABD Kongre Kütüphanesi |
+| U.S. Department of State, Office of the Historian | ABD Dışişleri Bakanlığı Tarih Ofisi |
+| National Park Service | ABD Millî Parklar İdaresi |
+| American Presidency Project (UC Santa Barbara) | American Presidency Project (Kaliforniya Üniversitesi) |
+| West Point atlases (U.S. Military Academy) | West Point atlasları (ABD Kara Harp Akademisi) |
+| Avalon Project, Yale Law School | Avalon Project (Yale Hukuk Fakültesi) |
+| The National Archives (UK) | Birleşik Krallık Ulusal Arşivleri (The National Archives) |
+| Hansard | Hansard (İngiliz Parlamentosu tutanakları) |
+| Imperial War Museums | İngiliz Savaş Müzeleri (Imperial War Museums) |
+| Bundesarchiv | Bundesarchiv (Alman Federal Arşivi) |
+| Deutsches Historisches Museum (LeMO) | Alman Tarih Müzesi (LeMO) |
+| Federal Agency for Civic Education (bpb) | Federal Siyasi Eğitim Merkezi (bpb) |
+| Bayerische Staatsbibliothek (1000 Schlüsseldokumente) | Bavyera Devlet Kütüphanesi (1000 Schlüsseldokumente) |
+| Stadtarchiv Nürnberg | Nürnberg Şehir Arşivi |
+| Australian War Memorial | Avustralya Savaş Anıtı (Australian War Memorial) |
+| Yad Vashem | Yad Vashem |
+| Auschwitz-Birkenau Memorial and Museum | Auschwitz-Birkenau Anıt Müzesi |
+| Anne Frank House | Anne Frank Evi |
+| Hiroshima Peace Memorial Museum | Hiroşima Barış Anıtı Müzesi |
+| Nagasaki Atomic Bomb Museum | Nagazaki Atom Bombası Müzesi |
+| Grand National Assembly of Türkiye | Türkiye Büyük Millet Meclisi |
+| Presidency of the Republic of Türkiye | T.C. Cumhurbaşkanlığı |
+| Ministry of Culture and Tourism of Türkiye | T.C. Kültür ve Turizm Bakanlığı |
+| Turkish State Archives | Devlet Arşivleri Başkanlığı |
+| Turkish Historical Society | Türk Tarih Kurumu |
+| TDV Encyclopaedia of Islam | TDV İslâm Ansiklopedisi |
