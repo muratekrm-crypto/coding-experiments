@@ -23,7 +23,8 @@ const PROP_AXES = PASS_PROPS.map((pr) => [-dsin(pr.facing), dcos(pr.facing)] as 
 export function pushOutOfProps(px: number, py: number): [number, number] {
   let x = px;
   let y = py;
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 4; pass++) {
+    let moved = false;
     for (let i = 0; i < PASS_PROPS.length; i++) {
       const pr = PASS_PROPS[i];
       const [ax, ay] = PROP_AXES[i];
@@ -38,6 +39,7 @@ export function pushOutOfProps(px: number, py: number): [number, number] {
       const o2 = ox * ox + oy * oy;
       const r = pr.radius + PLAYER_RADIUS;
       if (o2 < r * r) {
+        moved = true;
         if (o2 > 1e-12) {
           const o = Math.sqrt(o2);
           x = cx + (ox / o) * r;
@@ -49,7 +51,35 @@ export function pushOutOfProps(px: number, py: number): [number, number] {
         }
       }
     }
+    if (!moved) break;
   }
+  return [x, y];
+}
+
+/** True when the player standing at (x, y) would overlap a prop. */
+export function insideProps(x: number, y: number): boolean {
+  for (let i = 0; i < PASS_PROPS.length; i++) {
+    const pr = PASS_PROPS[i];
+    const [ax, ay] = PROP_AXES[i];
+    let k = (x - pr.x) * ax + (y - pr.y) * ay;
+    if (k > pr.half) k = pr.half;
+    else if (k < -pr.half) k = -pr.half;
+    const ox = x - (pr.x + ax * k);
+    const oy = y - (pr.y + ay * k);
+    const r = pr.radius + PLAYER_RADIUS - 1e-9;
+    if (ox * ox + oy * oy < r * r) return true;
+  }
+  return false;
+}
+
+/**
+ * One step of movement near the Pass, in metres around it: slide around the
+ * furniture, and where two props leave a gap too narrow for the player, stay
+ * where they were. A player who somehow starts inside a prop is let out.
+ */
+export function resolvePropStep(fromX: number, fromY: number, toX: number, toY: number): [number, number] {
+  const [x, y] = pushOutOfProps(toX, toY);
+  if (insideProps(x, y) && !insideProps(fromX, fromY)) return [fromX, fromY];
   return [x, y];
 }
 
@@ -122,13 +152,21 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
     const px = wrapPi(u) * R_MAJOR;
     const py = v * R_TUBE;
     if (px * px + py * py < 25) {
-      const [x, y] = pushOutOfProps(px, py);
+      const [x, y] = resolvePropStep(wrapPi(p.u) * R_MAJOR, p.v * R_TUBE, px, py);
       if (x !== px || y !== py) {
         u = wrapTau(x / R_MAJOR);
         v = y / R_TUBE;
+        // whatever the furniture took away from the step is gone from the velocity too
+        const ke = (wrapPi(u - p.u) * ring) / DT;
+        const ks = ((v - p.v) * R_TUBE) / DT;
+        p.ve = ke * p.ve <= 0 ? 0 : Math.abs(ke) < Math.abs(p.ve) ? ke : p.ve;
+        p.vs = ks * p.vs <= 0 ? 0 : Math.abs(ks) < Math.abs(p.vs) ? ks : p.vs;
       }
     }
-    p.dist += Math.sqrt(p.ve * p.ve + p.vs * p.vs) * DT;
+    // distance actually covered, for the stats
+    const de = wrapPi(u - p.u) * ring;
+    const ds = (v - p.v) * R_TUBE;
+    p.dist += Math.sqrt(de * de + ds * ds);
     p.u = u;
     p.v = v;
   }

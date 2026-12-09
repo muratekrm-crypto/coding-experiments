@@ -78,7 +78,7 @@ export class Hud {
   readonly overlay: HTMLElement;
   private readonly overlayTitle: HTMLElement;
   private readonly overlaySub: HTMLElement;
-  private readonly overlayBtn: HTMLElement;
+  private readonly overlayBtn: HTMLButtonElement;
   private overlayMode: OverlayMode = 'start';
   private readonly rate = new RateMeter();
   private shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '' };
@@ -86,12 +86,15 @@ export class Hud {
   private hintTimer = 0;
   private edgeTimer = 0;
   private first = true;
+  private readonly counterValue: HTMLSpanElement;
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud', parent);
 
+    // The wheels are decoration for assistive technology; the plain number sits beside them.
+    // No live region: the count changes several times a second and would drown everything else.
     const counter = el('div', 'hud-counter', this.root);
-    counter.setAttribute('role', 'status');
+    this.counterValue = el('span', 'sr-only', counter);
     counter.appendChild(this.counter.el);
     this.caption = el('div', 'counter-caption', counter);
     this.pct = el('span', 'pct');
@@ -127,7 +130,8 @@ export class Hud {
     const card = el('div', 'overlay-card tag', this.overlay);
     this.overlayTitle = el('div', 'overlay-title', card);
     this.overlaySub = el('div', 'overlay-sub', card);
-    this.overlayBtn = el('div', 'btn', card);
+    this.overlayBtn = el('button', 'btn', card);
+    this.overlayBtn.type = 'button';
     this.relabel();
   }
 
@@ -182,6 +186,9 @@ export class Hud {
       case 'edge':
         this.edgeTimer = 2.5;
         break;
+      case 'blocked':
+        if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
+        break;
       default:
         break;
     }
@@ -201,7 +208,7 @@ export class Hud {
       this.caption.textContent = t('hud.remaining') + ' · ';
       this.caption.appendChild(this.pct);
       this.pct.textContent = t('hud.done', { pct: fmtPercent(done) });
-      this.counter.el.setAttribute('aria-label', fmtInt(s.remaining));
+      this.counterValue.textContent = fmtInt(s.remaining);
     }
     this.counter.frame(f.dt);
     this.first = false;
@@ -287,9 +294,11 @@ export class Hud {
   }
 
   /** A full-screen notice (no WebGL, lost context). */
-  static notice(parent: HTMLElement, text: string): HTMLElement {
+  /** A message pinned to the screen; with seconds, it removes itself. */
+  static notice(parent: HTMLElement, text: string, seconds = 0): HTMLElement {
     const n = el('div', 'notice tag', parent);
     n.textContent = text;
+    if (seconds > 0) setTimeout(() => n.remove(), seconds * 1000);
     return n;
   }
 }

@@ -1,0 +1,76 @@
+// The string table: every key in both languages, no key unused, placeholders
+// that match, and every character drawable by the bundled fonts.
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import * as fontkit from 'fontkit';
+import { describe, expect, it } from 'vitest';
+import { EN } from '../../src/content/strings/en.ts';
+import { TR } from '../../src/content/strings/tr.ts';
+import { pseudo, tableKeys } from '../../src/i18n/index.ts';
+
+const en = EN as Record<string, string>;
+const tr = TR as Record<string, string>;
+const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+/** Strings that are the same in both languages on purpose. */
+const SAME_IN_BOTH = new Set(['hud.pouchCount']);
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((f) => {
+    const p = join(dir, f);
+    return statSync(p).isDirectory() ? sourceFiles(p) : p.endsWith('.ts') ? [p] : [];
+  });
+}
+
+describe('string table', () => {
+  it('has the same keys in English and Turkish, with the same placeholders, and nothing empty', () => {
+    expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
+    for (const k of Object.keys(en)) {
+      expect(en[k].trim().length, k).toBeGreaterThan(0);
+      expect(tr[k].trim().length, k).toBeGreaterThan(0);
+      expect(en[k], k).toBe(en[k].trim());
+      expect(tr[k], k).toBe(tr[k].trim());
+      expect(placeholders(tr[k]), k).toEqual(placeholders(en[k]));
+    }
+  });
+
+  it('has a Turkish text for every string, apart from the ones meant to be the same', () => {
+    const same = Object.keys(en).filter((k) => en[k] === tr[k] && !SAME_IN_BOTH.has(k));
+    expect(same).toEqual([]);
+  });
+
+  it('uses every key: each one is named in the code or implied by a content table', () => {
+    const literals = new Set<string>();
+    for (const f of sourceFiles('src')) {
+      if (f.includes(join('content', 'strings'))) continue;
+      for (const m of readFileSync(f, 'utf8').matchAll(/['"`]([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)['"`]/g)) literals.add(m[1]);
+    }
+    const implied = new Set<string>(tableKeys());
+    const unused = Object.keys(en).filter((k) => !literals.has(k) && !implied.has(k));
+    expect(unused).toEqual([]);
+  });
+
+  it('can draw every character of every string in every bundled face', () => {
+    const chars = new Set<string>();
+    for (const table of [en, tr]) for (const v of Object.values(table)) for (const ch of v) chars.add(ch);
+    for (const v of Object.values(en)) for (const ch of pseudo(v)) chars.add(ch);
+    chars.delete('\n');
+    const css = readFileSync('src/ui/fonts.css', 'utf8');
+    const faces = new Map<string, string[]>();
+    for (const m of css.matchAll(/font-family: '([^']+)';[\s\S]*?font-weight: (\d+);[\s\S]*?url\('([^']+)'\)/g)) {
+      const key = `${m[1]} ${m[2]}`;
+      const file = join('src/ui', m[3]);
+      faces.set(key, [...(faces.get(key) ?? []), file]);
+    }
+    expect(faces.size).toBeGreaterThanOrEqual(5);
+    for (const [face, files] of faces) {
+      // The linter resolves fontkit's browser build, which has no openSync; Node
+      // loads the node build (package.json "exports"), which does.
+      // oxlint-disable-next-line import/namespace
+      const fonts = files.map((f) => fontkit.openSync(f));
+      const missing = [...chars].filter((ch) => !fonts.some((f) => f.hasGlyphForCodePoint(ch.codePointAt(0)!)));
+      expect(missing, face).toEqual([]);
+    }
+  });
+});

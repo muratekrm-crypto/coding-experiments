@@ -12,6 +12,7 @@ const steps: Step[] = [
   { layer: '2 rules', name: 'rule tests (1000 find seeds)', cmd: 'npx vitest run tests/rules' },
   { layer: '3 content', name: 'content tests', cmd: 'npx vitest run tests/content' },
   { layer: '4 balance', name: 'policy matrix', cmd: 'node tools/balance/run.ts --matrix' },
+  { layer: '10 sound', name: 'sound bank renders offline (not silent, no clipping, no offset)', cmd: 'npx vitest run tests/sound' },
   { layer: '5-11 browser', name: 'all browser tests', cmd: 'npx playwright test' },
 ];
 

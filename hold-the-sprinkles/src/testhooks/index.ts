@@ -5,7 +5,8 @@
 // The hooks observe and stage; the real-input tests do not use them to play.
 
 import { generateWorld } from '../sim/worldgen.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, surfDist } from '../sim/geom.ts';
+import { EYE_HEIGHT, GU, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, surfDist } from '../sim/geom.ts';
+import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
 import { neutralInput, type InputFrame } from '../sim/state.ts';
@@ -28,6 +29,8 @@ export interface TestHooks {
   stepTicks(n: number, input?: Partial<InputFrame>): void;
   /** Run the whole game for this many seconds of game time, frame by frame, without waiting for the display. */
   advance(seconds: number, fps?: number): void;
+  /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
+  draw(): void;
   command(cmd: Command): boolean;
   /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
   look(yaw: number, pitch: number): void;
@@ -45,6 +48,30 @@ export interface TestHooks {
   freeze(on: boolean): void;
   /** Show or hide the clock-in overlay without taking the pointer (screenshots only). */
   overlay(mode: 'start' | 'resume' | 'none'): void;
+  /**
+   * Is the picture honest? Every sprinkle drawn as geometry must be a bit of the
+   * grid and every bit in those tiles must be drawn; the far field's density
+   * texture must hold every cell's count.
+   */
+  honesty(): Honesty;
+}
+
+export interface Honesty {
+  /** Tiles drawn as geometry, and the sprinkle instances in them. */
+  tiles: number;
+  drawn: number;
+  /** All instances the field holds (must equal drawn). */
+  instances: number;
+  /** Bits of the grid in those tiles with no instance, instances with no bit, ids drawn twice. */
+  missing: number;
+  extra: number;
+  twice: number;
+  /** Cells whose CPU density byte is not the grid's count. */
+  densityWrong: number;
+  /** Cells read back from the GPU around the player, and how many disagree with the grid. */
+  gpuChecked: number;
+  gpuMaskWrong: number;
+  gpuDensityWrong: number;
 }
 
 declare global {
@@ -121,6 +148,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
       const frames = Math.round(seconds * fps);
       for (let i = 0; i < frames; i++) gm.frame(1 / fps);
     },
+    draw() {
+      need().frame(0);
+    },
     command(cmd) {
       return applyCommand(need().sim, cmd);
     },
@@ -180,6 +210,56 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
     },
     overlay(mode) {
       need().parts.hud.setOverlay(mode);
+    },
+    honesty() {
+      const gm = need();
+      const r = gm.parts.renderer;
+      const rem = gm.sim.s.rem;
+      const h: Honesty = { tiles: 0, drawn: 0, instances: r.field.instances, missing: 0, extra: 0, twice: 0, densityWrong: 0, gpuChecked: 0, gpuMaskWrong: 0, gpuDensityWrong: 0 };
+      for (let t = 0; t < TILES; t++) {
+        if (r.field.tileLod[t] < 0) continue;
+        h.tiles++;
+        const list = r.field.drawnIds(t);
+        const ids = new Set(list);
+        h.drawn += list.length;
+        h.twice += list.length - ids.size;
+        const tj = t >>> TU_SHIFT;
+        const ti = t & (TU - 1);
+        let found = 0;
+        for (let row = tj * 8; row < tj * 8 + 8; row++) {
+          for (let k = 0; k < 8; k++) {
+            const cell = (row << GU_SHIFT) | (ti * 8 + k);
+            for (let slot = 0; slot < 16; slot++) {
+              if (((rem[cell] >> slot) & 1) === 0) continue;
+              if (ids.has((cell << 4) | slot)) found++;
+              else h.missing++;
+            }
+          }
+        }
+        h.extra += ids.size - found;
+      }
+      for (let c = 0; c < GU * GV; c++) if (r.tex.densityAt(c) !== DENSITY_LUT[rem[c]]) h.densityWrong++;
+      // what the GPU holds, in a block of cells around the player
+      const p = gm.sim.s.p;
+      const W = 512;
+      const H = 256;
+      const here = cellAt(p.u, p.v);
+      const cu = here & (GU - 1);
+      const cv = here >>> GU_SHIFT;
+      const x0 = Math.max(0, Math.min(GU - W, cu - W / 2));
+      const y0 = Math.max(0, Math.min(GV - H, cv - H / 2));
+      const mask = r.tex.readBack('mask', x0, y0, W, H);
+      const dens = r.tex.readBack('density', x0, y0, W, H);
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const cell = ((y0 + y) << GU_SHIFT) | (x0 + x);
+          const i = y * W + x;
+          h.gpuChecked++;
+          if (mask[i] !== rem[cell]) h.gpuMaskWrong++;
+          if (dens[i] !== DENSITY_LUT[rem[cell]]) h.gpuDensityWrong++;
+        }
+      }
+      return h;
     },
   };
   window.__hts = hooks;

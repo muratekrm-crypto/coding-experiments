@@ -479,6 +479,9 @@ body {
 }
 
 .btn {
+  appearance: none;
+  cursor: pointer;
+  line-height: 1.2;
   margin-top: 0.8rem;
   padding: 0.45rem 1.3rem;
   font-family: var(--font-display);
@@ -504,6 +507,11 @@ body {
 .btn:active {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--choc);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--choc);
+  outline-offset: 4px;
 }
 
 .overlay.resume .btn {
@@ -560,4 +568,17 @@ body {
 .reduced-motion .hud-pouch.bounce,
 .reduced-motion .reticle.pulse svg {
   animation: none !important;
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

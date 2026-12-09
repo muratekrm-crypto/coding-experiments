@@ -147,6 +147,12 @@ const nums = (x: unknown, n: number, what: string): number[] => {
   if (!Array.isArray(x) || x.length !== n) throw new SaveError('field', what);
   return x.map((v, i) => num(v, `${what}[${i}]`));
 };
+/** Counts and currencies: whole numbers, never negative. */
+const count = (x: unknown, what: string): number => {
+  const v = num(x, what);
+  if (v < 0 || !Number.isInteger(v)) throw new SaveError('field', what);
+  return v;
+};
 
 /**
  * Rebuild a GameState from a header, the 64 region blobs and the per-tile flags.
@@ -190,7 +196,7 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
   const remaining = num(h.remaining, 'remaining');
   if (total !== remaining) throw new SaveError('counter', `mask holds ${total}, counter says ${remaining}`);
   if (remaining > TOTAL_SPRINKLES || remaining < 0) throw new SaveError('counter');
-  const removedBy = nums(h.removedBy, SRC_COUNT, 'removedBy');
+  const removedBy = nums(h.removedBy, SRC_COUNT, 'removedBy').map((v, i) => count(v, `removedBy[${i}]`));
   let removed = 0;
   for (const x of removedBy) removed += x;
   if (removed + remaining !== TOTAL_SPRINKLES) throw new SaveError('removed', `${removed} + ${remaining}`);
@@ -214,8 +220,7 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
   };
   if (!Array.isArray(h.inlets) || h.inlets.length < 1) throw new SaveError('field', 'inlets');
   const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), load: num(i.load, `inlets[${k}].load`) }));
-  const money = num(h.money, 'money');
-  if (money < 0 || !Number.isInteger(money)) throw new SaveError('field', 'money');
+  const money = count(h.money, 'money');
 
   return {
     schema: STATE_SCHEMA,
@@ -232,17 +237,17 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
     remaining,
     lastAlive,
     removedBy: Float64Array.from(removedBy),
-    tilesDone: num(h.tilesDone, 'tilesDone'),
+    tilesDone: count(h.tilesDone, 'tilesDone'),
     p: player,
-    pouchN: num(h.pouchN, 'pouchN'),
-    pouchMc: num(h.pouchMc, 'pouchMc'),
+    pouchN: count(h.pouchN, 'pouchN'),
+    pouchMc: count(h.pouchMc, 'pouchMc'),
     pourAcc: num(h.pourAcc, 'pourAcc'),
     pourInlet: num(h.pourInlet, 'pourInlet'),
-    pourRunN: num(h.pourRunN, 'pourRunN'),
-    pourRunMc: num(h.pourRunMc, 'pourRunMc'),
+    pourRunN: count(h.pourRunN, 'pourRunN'),
+    pourRunMc: count(h.pourRunMc, 'pourRunMc'),
     money,
-    earned: num(h.earned, 'earned'),
-    valueBy: Float64Array.from(nums(h.valueBy, SRC_COUNT, 'valueBy')),
+    earned: count(h.earned, 'earned'),
+    valueBy: Float64Array.from(nums(h.valueBy, SRC_COUNT, 'valueBy').map((v, i) => count(v, `valueBy[${i}]`))),
     inlets,
   };
 }

@@ -164,6 +164,7 @@ async function boot(): Promise<void> {
     renderer.restore(game.sim);
     lostNote?.remove();
     lostNote = null;
+    Hud.notice(ui, t('app.contextRestored'), 3);
   });
 
   void loadSignFonts().then(() => renderer.redrawSigns());

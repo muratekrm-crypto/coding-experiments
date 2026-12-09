@@ -83,6 +83,7 @@ export class RollingCounter {
   constructor() {
     this.el = document.createElement('div');
     this.el.className = 'wheels';
+    this.el.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < DIGITS; i++) {
       if (i === 2 || i === 5) {
         const sep = document.createElement('div');

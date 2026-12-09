@@ -8,6 +8,7 @@ export { generateWorld, worldSummary, isCandyCell, candySlot, distFromPass, WORL
 export { removeBits, removeBitsFx, canWorkCell, refreshValues, pay } from './removal.ts';
 export { findPluckTargets, variantAt, selectTool } from './tools.ts';
 export { inletInReach } from './inlets.ts';
-export { movementOptions } from './player.ts';
+export { movementOptions, pushOutOfProps, insideProps, resolvePropStep } from './player.ts';
+export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, makeHeader, restoreState, regionOfTile, type SaveHeader } from './serialize.ts';
 export * as geom from './geom.ts';
 export * as dmath from './dmath.ts';

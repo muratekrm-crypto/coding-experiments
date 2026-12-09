@@ -25,14 +25,16 @@ export interface QualityPreset {
   detail: number;
   /** Highest device pixel ratio rendered at. */
   maxPixelRatio: number;
+  /** Samples along the long side of a pixel's footprint where sprinkles are painted one by one (1..4). */
+  aniso: number;
 }
 
 export const PRESETS: Record<PresetId, QualityPreset> = {
-  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2 },
-  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5 },
-  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1 },
+  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3 },
+  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3 },
+  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2 },
   // Software rendering in automated tests: small but still honest (the painted band takes over sooner).
-  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1 },
+  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2 },
 };
 
 /** Where the eye is and where it looks. Position is interpolated between ticks; angles are live. */
@@ -213,6 +215,7 @@ export class GameRenderer {
       this.field.setQuality(PRESETS[id].field);
     }
     this.donut.uDetail.value = PRESETS[id].detail;
+    this.donut.uAniso.value = PRESETS[id].aniso;
     this.hfov = s.fov;
     this.renderScale = s.renderScale;
     this.reducedMotion = s.reducedMotion;
@@ -231,6 +234,7 @@ export class GameRenderer {
     this.presetId = id;
     this.field.setQuality(PRESETS[id].field);
     this.donut.uDetail.value = PRESETS[id].detail;
+    this.donut.uAniso.value = PRESETS[id].aniso;
     this.resize(this.width, this.height);
   }
 

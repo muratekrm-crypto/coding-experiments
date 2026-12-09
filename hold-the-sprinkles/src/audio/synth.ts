@@ -62,15 +62,18 @@ function biquad(buf: Float32Array, type: 'lp' | 'hp' | 'bp', freq: number, q: nu
 }
 
 /** Scale so the loudest sample sits at `peak`, and fade the last few milliseconds to silence. */
-function finish(buf: Float32Array, peak: number, fadeMs = 4): Float32Array {
+function finish(buf: Float32Array, peak: number, fadeMs = 4, inMs = 0.5): Float32Array {
   let m = 0;
   for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
   const k = m > 0 ? peak / m : 0;
   const fade = Math.min(buf.length, Math.floor((SAMPLE_RATE * fadeMs) / 1000));
+  // A ramp of half a millisecond: the attack keeps its bite without a step from silence.
+  const rise = Math.floor((SAMPLE_RATE * inMs) / 1000);
   for (let i = 0; i < buf.length; i++) {
     let g = k;
     const left = buf.length - 1 - i;
     if (left < fade) g *= left / fade;
+    if (i < rise) g *= i / rise;
     buf[i] *= g;
   }
   return buf;
@@ -99,7 +102,8 @@ export function pluckTick(step: number): Float32Array {
 
 /** The pouch is full: a short, soft thump. */
 export function thump(): Float32Array {
-  const buf = new Float32Array(len(0.22));
+  // long enough for the 75 ms decay to reach silence on its own
+  const buf = new Float32Array(len(0.36));
   const n = new Noise(7);
   let phase = 0;
   for (let i = 0; i < buf.length; i++) {

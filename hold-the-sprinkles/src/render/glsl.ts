@@ -79,6 +79,23 @@ float vnoise(vec2 p) {
   float d = hash1(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
+// Value noise with quintic easing and its exact gradient: (value, d/dx, d/dy).
+// Slopes taken from the gradient are continuous, so a glossy surface bent by
+// them shows no lattice.
+vec3 vnoiseD(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 dw = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  float a = hash1(i);
+  float b = hash1(i + vec2(1.0, 0.0));
+  float c = hash1(i + vec2(0.0, 1.0));
+  float d = hash1(i + vec2(1.0, 1.0));
+  float k1 = b - a;
+  float k2 = c - a;
+  float k4 = a - b - c + d;
+  return vec3(a + k1 * w.x + k2 * w.y + k4 * w.x * w.y, dw * vec2(k1 + k4 * w.y, k2 + k4 * w.x));
+}
 `;
 
 /**

@@ -2,6 +2,9 @@
 // each test file builds the house donut once and clones states from it.
 
 import { HOUSE_SEED } from '../../src/content/zones.ts';
+import { TAU } from '../../src/sim/dmath.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, slotHash, slotU, slotV } from '../../src/sim/geom.ts';
+import { BTN_POUR, BTN_USE, findPluckTargets } from '../../src/sim/index.ts';
 import { attachSim, generateWorld, newGameState, refreshDerived, step, type InputFrame, type Sim, type World, neutralInput } from '../../src/sim/index.ts';
 
 const cache = new Map<number, World>();
@@ -62,4 +65,33 @@ export function assertConservation(sim: Sim): void {
   let z = s.lastAlive;
   for (let i = 1; i < s.zoneRem.length; i++) z += s.zoneRem[i];
   if (z !== s.remaining) throw new Error(`zone counts ${z} do not match the counter ${s.remaining}`);
+}
+
+/**
+ * An input that aims the tweezers at the nearest sprinkle within reach, or null
+ * if there is none. Rings of points around the player are probed from radius
+ * `r0` outward (then the nearer rings), each from the angle `turn`; varying the
+ * two spreads the plucks over many cells.
+ */
+export function aimAtNearest(sim: Sim, turn = 0, r0 = 0.6): InputFrame | null {
+  const p = sim.s.p;
+  const radii: number[] = [];
+  for (let r = r0; r <= 2.2 + 1e-9; r += 0.2) radii.push(r);
+  for (let r = 0.6; r < r0 - 1e-9; r += 0.2) radii.push(r);
+  for (const r of radii) {
+    for (let a = turn; a < turn + TAU; a += 0.35) {
+      const u = p.u + (r * Math.cos(a)) / R_MAJOR;
+      const v = p.v + (r * Math.sin(a)) / R_TUBE;
+      findPluckTargets(sim, u, v, 0.2, 1);
+      if (sim.aim.n > 0) {
+        const cell = sim.aim.cells[0];
+        const slot = sim.aim.slots[0];
+        const h = slotHash(cell, slot);
+        const out = [0, 0];
+        aimAngles(p.u, p.v, EYE_HEIGHT, slotU(cell, slot, h), slotV(cell, slot, h), out);
+        return { mf: 0, ms: 0, yaw: p.yaw, aimYaw: out[0], aimPitch: out[1], buttons: BTN_USE | BTN_POUR };
+      }
+    }
+  }
+  return null;
 }

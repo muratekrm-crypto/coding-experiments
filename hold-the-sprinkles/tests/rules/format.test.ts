@@ -1,0 +1,77 @@
+// Number formatting in both languages. Everything rounds down: the screen never
+// shows more sprinkles cleared or more money than the player has.
+
+import { describe, expect, it } from 'vitest';
+import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtPercentNumber, fmtPrice, upper } from '../../src/i18n/format.ts';
+import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+
+const CENT = 1_000; // mc
+
+describe('number formatting', () => {
+  it('groups digits the English and the Turkish way', () => {
+    expect(fmtInt(31_415_926, 'en')).toBe('31,415,926');
+    expect(fmtInt(31_415_926, 'tr')).toBe('31.415.926');
+    expect(fmtInt(0, 'en')).toBe('0');
+    expect(fmtInt(999, 'tr')).toBe('999');
+    expect(fmtInt(1000, 'tr')).toBe('1.000');
+    expect(fmtInt(1234.99, 'en')).toBe('1,234');
+  });
+
+  it('rounds decimals down and uses the right decimal mark', () => {
+    expect(fmtFixed(2.999, 2, 'en')).toBe('2.99');
+    expect(fmtFixed(2.999, 2, 'tr')).toBe('2,99');
+    expect(fmtFixed(0.35, 2, 'en')).toBe('0.35');
+    expect(fmtFixed(1234.5, 1, 'tr')).toBe('1.234,5');
+  });
+
+  it('shows money to the cent, rounded down, and compact from $10,000', () => {
+    expect(fmtMoney(0, 'en')).toBe('$0.00');
+    expect(fmtMoney(CENT - 1, 'en')).toBe('$0.00');
+    expect(fmtMoney(CENT, 'en')).toBe('$0.01');
+    expect(fmtMoney(123_456 * CENT + 999, 'en')).toBe('$1,234.56');
+    expect(fmtMoney(123_456 * CENT, 'tr')).toBe('$1.234,56');
+    expect(fmtMoney(999_999 * CENT, 'en')).toBe('$9,999.99');
+    expect(fmtMoney(1_234_567 * CENT, 'en')).toBe('$12.3K');
+    expect(fmtMoney(1_234_567 * CENT, 'tr')).toBe('$12,3K');
+    expect(fmtMoney(125_000_000 * CENT, 'en')).toBe('$1.25M');
+    expect(fmtPrice(500 * CENT, 'en')).toBe('$5');
+    expect(fmtPrice(550 * CENT, 'tr')).toBe('$5,50');
+  });
+
+  it('compacts large counts to three significant digits, rounding down', () => {
+    expect(fmtCompact(12_345, 'en')).toBe('12.3K');
+    expect(fmtCompact(999_999, 'en')).toBe('999K');
+    expect(fmtCompact(1_000_000, 'en')).toBe('1.00M');
+    expect(fmtCompact(31_415_926, 'tr')).toBe('31,4M');
+  });
+
+  it('moves the progress percentage with the very first sprinkle and never rounds up to done', () => {
+    expect(fmtPercentNumber(0, 'en')).toBe('0');
+    const one = 1 / TOTAL_SPRINKLES;
+    expect(fmtPercentNumber(one, 'en')).toBe('0.000003');
+    expect(fmtPercentNumber(one, 'tr')).toBe('0,000003');
+    expect(fmtPercentNumber(0.5, 'en')).toBe('50.0');
+    expect(fmtPercentNumber((TOTAL_SPRINKLES - 1) / TOTAL_SPRINKLES, 'en')).toBe('99.9');
+    expect(fmtPercentNumber(1, 'en')).toBe('100');
+    // every step of the first hundred sprinkles shows as a different, rising number
+    let prev = -1;
+    let changes = 0;
+    for (let n = 1; n <= 100; n++) {
+      const v = Number(fmtPercentNumber(n / TOTAL_SPRINKLES, 'en'));
+      expect(v).toBeGreaterThanOrEqual(prev);
+      if (v > prev) changes++;
+      prev = v;
+    }
+    expect(changes).toBeGreaterThan(90);
+  });
+
+  it('formats the shift clock and upper-cases Turkish i correctly', () => {
+    expect(fmtClock(0)).toBe('0:00');
+    expect(fmtClock(62)).toBe('1:02');
+    expect(fmtClock(3723)).toBe('1:02:03');
+    expect(upper('kalan şeker', 'tr')).toBe('KALAN ŞEKER');
+    expect(upper('iyi', 'tr')).toBe('İYİ');
+    expect(upper('ılık', 'tr')).toBe('ILIK');
+    expect(upper('iyi', 'en')).toBe('IYI');
+  });
+});

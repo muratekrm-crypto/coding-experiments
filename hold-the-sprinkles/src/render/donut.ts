@@ -6,10 +6,11 @@
 //   - under instanced tiles: only the glaze and the contact shadows of the
 //     sprinkles the geometry pass will draw on top;
 //   - close but beyond the instanced range: each sprinkle as a painted piece,
-//     at the same place, angle and colour as its geometry would have;
-//   - farther: the mean colour at the density the cell bits give;
-//   - far: the same from the per-tile counts.
-// A removed sprinkle disappears from all four at once.
+//     at the same place, angle and colour as its geometry would have, with up
+//     to four samples along the long side of the pixel's footprint;
+//   - farther: the mean colour at the density the cell bits give, read from a
+//     mip-mapped density texture so the hardware averages it over each pixel.
+// A removed sprinkle disappears from all three at once.
 
 import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Sphere, Vector3, Vector4, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
@@ -94,6 +95,8 @@ out vec4 fragColor;
 
 uniform highp usampler2D uMask;
 uniform sampler2D uTileLin;
+uniform sampler2D uTileMean;
+uniform sampler2D uDens;
 uniform sampler2D uTileData;
 uniform sampler2D uPalette;
 uniform vec4 uZoneShape[11];   // painted piece: half-length, radius, height (metres), gloss
@@ -106,6 +109,7 @@ uniform vec4 uRing;            // aim ring: cell x, cell y, radius in metres, st
 uniform vec4 uBlob[8];         // soft shadows under props: cell x, cell y, radius in metres, strength
 uniform int uBlobCount;
 uniform float uDetail;         // 1 = full contact shadows, 0 = cheapest
+uniform float uAniso;          // samples along the long side of a pixel's footprint, 1..4
 
 uint maskAt(int cxi, int cyi) {
   return texelFetch(uMask, ivec2(cxi & 4095, cyi), 0).r;
@@ -117,6 +121,11 @@ vec3 variantColor(uint zone, uint roll) {
 }
 
 void main() {
+  // Screen-space derivatives first, while all four pixels of the quad still run:
+  // everything below that filters uses them through textureGrad.
+  vec2 dcx = dFdx(vCell);
+  vec2 dcy = dFdy(vCell);
+
   float cx = vCell.x;
   float cy = vCell.y;
   float u = cx * DU;
@@ -158,11 +167,17 @@ void main() {
   }
 
   vec2 cc = vec2(cx, onGrid ? cy : (sideA ? GV - 0.001 : 0.0));
-  // Zone colour, with a wobble so that the boundaries between whole tiles look organic.
+  vec2 gx = dcx;
+  vec2 gy = dcy;
+  if (!onGrid) { gx.y = 0.0; gy.y = 0.0; }
+  vec2 inv = 1.0 / vec2(GU, GV);
+  // Zone colours, wobbled and filtered so that the edges between whole tiles look organic and soft.
   vec2 wob = (vec2(vnoise(cc * 0.13), vnoise(cc * 0.13 + 40.0)) - 0.5) * 10.0;
-  vec4 tl = texture(uTileLin, (cc + wob) / vec2(GU, GV));
-  vec3 frost = tl.rgb;
-  float tileFill = texture(uTileLin, cc / vec2(GU, GV)).a;
+  vec2 tuv = (cc + wob) * inv;
+  vec3 frost = textureGrad(uTileLin, tuv, gx * inv, gy * inv).rgb;
+  vec3 colM = textureGrad(uTileMean, tuv, gx * inv, gy * inv).rgb;
+  // Sprinkles per cell, averaged by the hardware over exactly this pixel's footprint.
+  float dens = textureGrad(uDens, cc * inv, gx * inv, gy * inv).r * 16.0;
 
   ivec2 tij = ivec2((int(cc.x) >> 3) & 511, int(cc.y) >> 3);
   vec4 td = texelFetch(uTileData, tij, 0);
@@ -174,18 +189,26 @@ void main() {
   float bRad = shp.y;
   float hgt = shp.z;
 
-  // ---- how much ground one pixel covers ----
-  float fx = length(dFdx(vCell) * m);
-  float fy = length(dFdy(vCell) * m);
-  float pxMin = min(fx, fy);
+  // ---- the pixel's footprint on the surface, metres along (u, v) ----
+  vec2 ex = gx * m;
+  vec2 ey = gy * m;
+  float lx = length(ex);
+  float ly = length(ey);
+  float pxMaj = max(max(lx, ly), 1e-6);
+  float pxMin = clamp(abs(ex.x * ey.y - ex.y * ey.x) / pxMaj, 1e-6, pxMaj);
+  vec2 major = (lx > ly ? ex : ey) / pxMaj;
   float sinE = clamp(dot(V, N), 0.02, 1.0);
   float cotE = min(sqrt(1.0 - sinE * sinE) / sinE, 14.0);
   vec2 toCam2 = vec2(dot(V, Tu), dot(V, Tv));
   toCam2 /= max(length(toCam2), 1e-4);
 
-  // Detail bands: wA = pieces drawn one by one; wC = density from tile counts.
-  float wA = onGrid ? 1.0 - smoothstep(0.016, 0.034, pxMin) : 0.0;
-  float wC = smoothstep(0.12, 0.3, pxMin);
+  // Pieces are drawn one by one only while the footprint, cut into up to uAniso
+  // samples along its long side, stays under about a piece's width. Past that the
+  // filtered density takes over; both read the same bits, so nothing pops.
+  float nS = clamp(ceil(pxMaj / pxMin - 0.25), 1.0, uAniso);
+  float pxEff = max(pxMaj / nS, pxMin);
+  float pr = min(bRad, 0.01);
+  float wA = onGrid ? 1.0 - smoothstep(1.6 * pr, 3.4 * pr, pxEff) : 0.0;
 
   float coverA = 0.0;
   vec3 colA = vec3(0.0);
@@ -195,46 +218,64 @@ void main() {
   float near9 = 0.0;
 
   if (wA > 0.0) {
-    // The nine sub-cells around the point on the ground: contact shadow, and the piece lying here if any.
-    vec2 s4 = cc * 4.0;
-    ivec2 sbase = ivec2(floor(s4));
-    float best = 1e3;
-    uint bestH = 0u;
-    vec2 bestQ = vec2(0.0);
-    for (int j = -1; j <= 1; j++) {
-      for (int i = -1; i <= 1; i++) {
-        ivec2 sc = sbase + ivec2(i, j);
-        int cyi = sc.y >> 2;
-        if (cyi < 0 || cyi >= 1024) continue;
-        int cxi = sc.x >> 2;
-        uint slot = uint((sc.y & 3) * 4 + (sc.x & 3));
-        if (((maskAt(cxi, cyi) >> slot) & 1u) == 0u) continue;
-        near9 += 1.0;
-        uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
-        uint h = slotHash(cell, slot);
-        vec2 d = (cc - (vec2(float(cxi), float(cyi)) + slotPos(slot, h))) * m;
-        float rot = slotRot(h);
-        vec2 ax = vec2(cos(rot), sin(rot));
-        vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
-        float dd = length(q) - bRad;
-        if (dd < best) { best = dd; bestH = h; bestQ = q; }
+    int ns = int(nS);
+    vec3 colSum = vec3(0.0);
+    vec3 nSum = vec3(0.0);
+    for (int k = 0; k < 4; k++) {
+      if (k >= ns) break;
+      vec2 pc = cc + major * (pxMaj * ((float(k) + 0.5) / nS - 0.5)) / m;
+      // The nine sub-cells around the sample: contact shadow, and the piece lying here if any.
+      ivec2 sbase = ivec2(floor(pc * 4.0));
+      float best = 1e3;
+      uint bestH = 0u;
+      vec2 bestQ = vec2(0.0);
+      float found = 0.0;
+      // Tent weights over the nine sub-cells: the local share of occupied slots, without steps.
+      float wAll = 0.0;
+      float wOcc = 0.0;
+      vec2 s4 = pc * 4.0;
+      for (int j = -1; j <= 1; j++) {
+        for (int i = -1; i <= 1; i++) {
+          ivec2 sc = sbase + ivec2(i, j);
+          int cyi = sc.y >> 2;
+          if (cyi < 0 || cyi >= 1024) continue;
+          vec2 off = abs(s4 - (vec2(sc) + 0.5)) / 1.5;
+          float tw = max(0.0, 1.0 - off.x) * max(0.0, 1.0 - off.y);
+          wAll += tw;
+          int cxi = sc.x >> 2;
+          uint slot = uint((sc.y & 3) * 4 + (sc.x & 3));
+          if (((maskAt(cxi, cyi) >> slot) & 1u) == 0u) continue;
+          found += 1.0;
+          wOcc += tw;
+          uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
+          uint h = slotHash(cell, slot);
+          vec2 d = (pc - (vec2(float(cxi), float(cyi)) + slotPos(slot, h))) * m;
+          float rot = slotRot(h);
+          vec2 ax = vec2(cos(rot), sin(rot));
+          vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
+          float dd = length(q) - bRad;
+          if (dd < best) { best = dd; bestH = h; bestQ = q; }
+        }
       }
-    }
-    ao = near9 > 0.0 ? 1.0 - smoothstep(-0.004, 0.03, best) : 0.0;
-    if (!instanced) {
-      if (best < pxMin) {
-        coverA = clamp(0.5 - best / max(pxMin, 1e-4), 0.0, 1.0);
-        colA = variantColor(zone, slotRoll(bestH));
-        float k = clamp(-best / bRad, 0.0, 1.0);
-        nA = normalize(N * (0.45 + k) + (Tu * bestQ.x + Tv * bestQ.y) / bRad * 0.85);
+      near9 += 9.0 * wOcc / max(wAll, 1e-4);
+      ao += found > 0.0 ? 1.0 - smoothstep(-0.004, 0.03, best) : 0.0;
+      if (instanced) continue;
+      float cov = 0.0;
+      vec3 col = vec3(0.0);
+      vec3 nrm = N;
+      if (best < pxEff) {
+        cov = clamp(0.5 - best / pxEff, 0.0, 1.0);
+        col = variantColor(zone, slotRoll(bestH));
+        float kk = clamp(-best / bRad, 0.0, 1.0);
+        nrm = normalize(N * (0.45 + kk) + (Tu * bestQ.x + Tv * bestQ.y) / bRad * 0.85);
       }
       // Pieces have height: at a low angle the ones nearer the camera hide the ground behind them.
       float sweep = hgt * cotE;
       int K = int(clamp(ceil(sweep / 0.04), 0.0, 4.0));
-      for (int k = K; k >= 1; k--) {
-        float f = (float(k) - 0.5) / float(K);
-        vec2 pc = cc + toCam2 * (sweep * f) / m;
-        ivec2 sc = ivec2(floor(pc * 4.0));
+      for (int kk = K; kk >= 1; kk--) {
+        float f = (float(kk) - 0.5) / float(K);
+        vec2 qc = pc + toCam2 * (sweep * f) / m;
+        ivec2 sc = ivec2(floor(qc * 4.0));
         int cyi = sc.y >> 2;
         if (cyi < 0 || cyi >= 1024) continue;
         int cxi = sc.x >> 2;
@@ -242,46 +283,38 @@ void main() {
         if (((maskAt(cxi, cyi) >> slot) & 1u) == 0u) continue;
         uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
         uint h = slotHash(cell, slot);
-        vec2 d = (pc - (vec2(float(cxi), float(cyi)) + slotPos(slot, h))) * m;
+        vec2 d = (qc - (vec2(float(cxi), float(cyi)) + slotPos(slot, h))) * m;
         float rot = slotRot(h);
         vec2 ax = vec2(cos(rot), sin(rot));
         vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
         float rz = bRad * (0.55 + 0.75 * sqrt(max(0.0, 1.0 - (2.0 * f - 1.0) * (2.0 * f - 1.0))));
         if (length(q) < rz) {
-          coverA = 1.0;
-          colA = variantColor(zone, slotRoll(h));
-          nA = normalize(N + (Tu * toCam2.x + Tv * toCam2.y) * 0.5 + (Tu * q.x + Tv * q.y) / bRad * 0.4);
+          cov = 1.0;
+          col = variantColor(zone, slotRoll(h));
+          nrm = normalize(N + (Tu * toCam2.x + Tv * toCam2.y) * 0.5 + (Tu * q.x + Tv * q.y) / bRad * 0.4);
           break;
         }
       }
+      coverA += cov;
+      colSum += col * cov;
+      nSum += nrm * cov;
     }
+    colA = coverA > 1e-4 ? colSum / coverA : vec3(0.0);
+    nA = coverA > 1e-4 ? normalize(nSum) : N;
+    coverA /= nS;
+    near9 /= nS;
+    ao /= nS;
   }
 
   // ---- mean coverage where pieces are too small to draw one by one ----
+  float nPerM2 = dens / (m.x * m.y);
+  float fillM = clamp(nPerM2 / uDensity, 0.0, 1.0);
   float coverM = 0.0;
-  float fillM = tileFill;
-  if (wA < 1.0 && onGrid) {
-    float nPerM2 = tileFill * uDensity;
-    if (wC < 1.0) {
-      vec2 cf = cc - 0.5;
-      ivec2 c0 = ivec2(floor(cf));
-      vec2 w = fract(cf);
-      int y0 = clamp(c0.y, 0, 1023);
-      int y1 = clamp(c0.y + 1, 0, 1023);
-      float f00 = float(popcount16(maskAt(c0.x, y0)));
-      float f10 = float(popcount16(maskAt(c0.x + 1, y0)));
-      float f01 = float(popcount16(maskAt(c0.x, y1)));
-      float f11 = float(popcount16(maskAt(c0.x + 1, y1)));
-      float cnt = mix(mix(f00, f10, w.x), mix(f01, f11, w.x), w.y);
-      float nCell = cnt / (m.x * m.y);
-      nPerM2 = mix(nCell, nPerM2, wC);
-    }
-    fillM = clamp(nPerM2 / uDensity, 0.0, 1.0);
+  if (wA < 1.0 && onGrid && !instanced) {
     float foot = 4.0 * aLen * bRad + PI * bRad * bRad;
     float side = hgt * (1.27 * aLen + 2.0 * bRad) * 0.62;
-    coverM = instanced ? 0.0 : 1.0 - exp(-nPerM2 * (foot + side * cotE));
+    coverM = 1.0 - exp(-nPerM2 * (foot + side * cotE));
   }
-  vec3 colM = texelFetch(uPalette, ivec2(7, int(zone)), 0).rgb;
 
   float cover = mix(coverM, coverA, wA);
   vec3 sprAlbedo = cover > 1e-4 ? (colM * coverM * (1.0 - wA) + colA * coverA * wA) / cover : colM;
@@ -291,8 +324,7 @@ void main() {
   float fill = mix(fillM, clamp(near9 / 4.2, 0.0, 1.0), wA);
   float clean = onGrid ? 1.0 - fill : 1.0;
   // A slow swell on the surface so reflections move; busier where sprinkles sit in it.
-  vec2 wv = vec2(vnoise(cc * 0.31) - 0.5, vnoise(cc * 0.31 + 19.0) - 0.5) * 0.05
-          + vec2(vnoise(cc * 1.7) - 0.5, vnoise(cc * 1.7 + 31.0) - 0.5) * 0.03 * (1.0 - clean) * uDetail;
+  vec2 wv = vnoiseD(cc * 0.31).yz * 0.035 + vnoiseD(cc * 1.7 + 31.0).yz * 0.012 * (1.0 - clean) * uDetail;
   float lipRound = onGrid ? 0.0 : exp(-lip * 0.5);                 // the glaze rolls over at its lip
   vec3 Ng = normalize(N + Tu * wv.x + Tv * (wv.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
   vec3 tint = uZoneTint[zone].rgb;
@@ -330,9 +362,12 @@ void main() {
   if (uRing.w > 0.0) {
     vec2 rd = (cc - uRing.xy) * m;
     rd.x -= GU * m.x * round(rd.x / (GU * m.x));
-    float dr = abs(length(rd) - uRing.z);
-    float wline = max(pxMin * 1.3, 0.004);
-    col = mix(col, vec3(1.0), uRing.w * (1.0 - smoothstep(wline * 0.5, wline, dr)) * 0.75);
+    float rl = max(length(rd), 1e-5);
+    float dr = abs(rl - uRing.z);
+    // How far one pixel step moves across the ring: a line about two pixels wide at any angle.
+    vec2 rn = rd / rl;
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
+    col = mix(col, vec3(1.0), uRing.w * (1.0 - smoothstep(fw * 0.7, fw * 1.4, dr)) * 0.75);
   }
 
   col = applyFog(col, dist);
@@ -362,6 +397,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     ...shared,
     uMask: { value: tex.mask },
     uTileLin: { value: tex.tileLin },
+    uTileMean: { value: tex.tileMean },
+    uDens: { value: tex.density },
     uTileData: { value: tex.tileData },
     uPalette: { value: tex.palette },
     uZoneShape: { value: zoneShape },
@@ -374,6 +411,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uBlob: { value: blobs },
     uBlobCount: { value: 0 },
     uDetail: { value: 1 },
+    uAniso: { value: 3 },
   };
   const material = new RawShaderMaterial({
     glslVersion: GLSL3,

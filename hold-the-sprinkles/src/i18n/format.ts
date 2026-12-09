@@ -107,10 +107,14 @@ export function fmtRate(x: number, locale: Locale): string {
 export function fmtPercentNumber(fraction: number, locale: Locale): string {
   const p = fraction * 100;
   if (p >= 100) return '100';
+  if (p <= 0) return '0';
   if (p >= 10) return fmtFixed(p, 1, locale);
   if (p >= 1) return fmtFixed(p, 2, locale);
-  if (p >= 0.01) return fmtFixed(p, 3, locale);
-  return fmtFixed(p, 5, locale);
+  if (p >= 0.1) return fmtFixed(p, 3, locale);
+  if (p >= 0.01) return fmtFixed(p, 4, locale);
+  if (p >= 0.001) return fmtFixed(p, 5, locale);
+  // One sprinkle is 0.0000032%: six decimals, so that the very first one shows.
+  return fmtFixed(p, 6, locale);
 }
 
 export interface DurationParts {

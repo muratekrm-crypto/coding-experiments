@@ -10,13 +10,15 @@ const CHROME = '#D5DAE1';
 const CHERRY = '#D7263D';
 
 /** Blade length, strip width at the hinge and at the tip, and thickness, metres. */
-const L = 0.23;
-const W0 = 0.0085;
-const W1 = 0.0026;
-const T = 0.0026;
+const L = 0.22;
+const W0 = 0.017;
+const W1 = 0.0055;
+const T = 0.0036;
 /** Half-gap at the tips when open and when pinched, metres. */
-const OPEN = 0.0085;
-const SHUT = 0.0004;
+const OPEN = 0.012;
+const SHUT = 0.0005;
+/** Length of the joined end behind the hinge. */
+const BUTT = 0.022;
 
 /**
  * One blade in the tool's frame: x from the hinge toward the tip, y the side
@@ -29,11 +31,12 @@ function blade(side: 1 | -1): MeshBuilder {
   for (let i = 0; i <= n; i++) {
     const s = i / n;
     const x = s * L;
-    // slight outward bow, then the tip turns back in
-    const bow = Math.sin(s * Math.PI) * 0.0022 - (s > 0.82 ? ((s - 0.82) / 0.18) ** 2 * 0.0016 : 0);
-    const pad = s > 0.34 && s < 0.62;
-    const t = pad ? T * 1.9 : T;
-    pts.push({ x, c: side * (T / 2 + bow), w: W0 + (W1 - W0) * s ** 1.4, t, pad });
+    // the blades leave the joint with a kink, run straight, and the tips turn back in
+    const kink = Math.min(1, s / 0.16);
+    const bow = 0.0026 * kink * kink * (3 - 2 * kink) - (s > 0.84 ? ((s - 0.84) / 0.16) ** 2 * 0.0024 : 0);
+    const pad = s > 0.3 && s < 0.6;
+    const t = pad ? T * 1.55 : T;
+    pts.push({ x, c: side * (T / 2 + bow), w: W0 + (W1 - W0) * s ** 1.6, t, pad });
   }
   for (let i = 0; i < n; i++) {
     const a = pts[i];
@@ -103,8 +106,10 @@ export class Hand {
     const mat = makeSolidMaterial(shared, hdr, { doubleSide: true, noFog: true });
     this.bladeA = new Mesh(blade(1).geometry(), mat);
     this.bladeB = new Mesh(blade(-1).geometry(), mat);
+    // The joined end: both strips welded into one rounded butt.
     const joint = new MeshBuilder();
-    joint.color(CHROME, 0.93).box(-0.008, 0, 0, 0.02, T * 2.2, W0 * 1.05);
+    joint.color(CHROME, 0.93).box(-BUTT / 2 + 0.002, 0, 0, BUTT, T * 2, W0);
+    joint.cyl(-BUTT + 0.002, 0, -W0 / 2, W0 / 2, T, 14);
     const jointMesh = new Mesh(joint.geometry(), mat);
     for (const m of [this.bladeA, this.bladeB, jointMesh]) {
       m.frustumCulled = false;
@@ -148,14 +153,14 @@ export class Hand {
     const bobX = Math.cos(this.walk * 0.5) * 0.004 * this.bobAmp * live;
     const bobY = -Math.abs(Math.sin(this.walk * 0.5)) * 0.005 * this.bobAmp * live;
 
-    // Camera space: x right, y up, -z ahead. The hinge is off the bottom right; the tips sit just under the reticle.
-    this.hinge.set(0.14 + bobX + this.swayX * 0.012 * live, -0.155 + bobY - this.swayY * 0.01 * live, -0.25);
-    this.tips.set(0.032, -0.058 - punch * 0.004, -0.43 - punch * 0.02);
+    // Camera space: x right, y up, -z ahead. The joined end shows at the bottom right; the tips sit under the reticle.
+    this.hinge.set(0.136 + bobX + this.swayX * 0.012 * live, -0.097 + bobY - this.swayY * 0.01 * live, -0.27);
+    this.tips.set(0.036, -0.05 - punch * 0.004, -0.44 - punch * 0.02);
     const ax = this.ax.subVectors(this.tips, this.hinge);
     const len = ax.length();
     ax.multiplyScalar(1 / len);
     // The blades open along a direction between "up" and "toward the eye", so both the V and a face show.
-    const ay = this.ay.set(0, Math.cos(0.6), Math.sin(0.6));
+    const ay = this.ay.set(0, Math.cos(0.7), Math.sin(0.7));
     ay.addScaledVector(ax, -ay.dot(ax)).normalize();
     const az = this.az.crossVectors(ax, ay);
     const s = len / L;

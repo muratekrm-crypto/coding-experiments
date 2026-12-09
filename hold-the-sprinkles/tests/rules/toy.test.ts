@@ -1,31 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { passProp } from '../../src/content/pass.ts';
 import { TOOL_TUNING } from '../../src/content/tools.ts';
-import { TAU } from '../../src/sim/dmath.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, castAim, slotHash, slotU, slotV, surfDist } from '../../src/sim/geom.ts';
-import { BTN_POUR, BTN_USE, hashState, movementOptions, step, type InputFrame, type Sim, neutralInput, findPluckTargets } from '../../src/sim/index.ts';
-import { assertConservation, assertHealthy, newSim, run } from './helpers.ts';
-
-function aimAtNearest(sim: Sim): InputFrame | null {
-  const p = sim.s.p;
-  // look for any sprinkle within reach by probing a ring of points around the player
-  for (let r = 0.6; r <= 2.2; r += 0.2) {
-    for (let a = 0; a < TAU; a += 0.35) {
-      const u = p.u + (r * Math.cos(a)) / R_MAJOR;
-      const v = p.v + (r * Math.sin(a)) / R_TUBE;
-      findPluckTargets(sim, u, v, 0.2, 1);
-      if (sim.aim.n > 0) {
-        const cell = sim.aim.cells[0];
-        const slot = sim.aim.slots[0];
-        const h = slotHash(cell, slot);
-        const out = [0, 0];
-        aimAngles(p.u, p.v, EYE_HEIGHT, slotU(cell, slot, h), slotV(cell, slot, h), out);
-        return { mf: 0, ms: 0, yaw: p.yaw, aimYaw: out[0], aimPitch: out[1], buttons: BTN_USE | BTN_POUR };
-      }
-    }
-  }
-  return null;
-}
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, castAim, surfDist } from '../../src/sim/geom.ts';
+import { BTN_POUR, hashState, movementOptions, step, type Sim, neutralInput } from '../../src/sim/index.ts';
+import { aimAtNearest, assertConservation, assertHealthy, newSim, run } from './helpers.ts';
 
 describe('the toy: walk, pluck, pour', () => {
   it('casts the aim ray onto the surface and back', () => {

@@ -45,3 +45,67 @@ Numbered, newest last. One or two sentences of reasoning each.
 - **D15. Two builds.** `vite build` makes `dist/` (no hooks); `vite build --mode test` makes
   `dist-test/` with `window.__hts`. Browser tests run against built bundles served by `vite preview`,
   which is closer to what ships than the dev server. A test greps `dist/` to prove the hooks are absent.
+- **D16. The sprinkle mask is a raw WebGL 2 texture.** `R16UI`, 4096 x 1024, one texel per cell, made
+  with `texStorage2D` and wrapped in three's `ExternalTexture`. Changed tiles are uploaded as strips
+  eight rows tall with `UNPACK_ROW_LENGTH`/`SKIP_*`, so the cost follows what changed (adjacent dirty
+  tiles merge into one strip); three's `DataTexture` would re-upload the whole 8 MB on any change.
+- **D17. Three bands of sprinkles, all from the grid.** Near the player (the preset's field radius),
+  each sprinkle is an instance whose id is `(cell << 4) | slot`. Further out, the frosting shader draws
+  the sprinkles from the mask while a cell still covers more than about 1.5 pixels (up to four samples
+  along the pixel footprint's long axis, so grazing views do not alias). Beyond that it shows mean
+  coverage `1 - exp(-n (foot + side cot E))` from an R8 density texture (one texel per cell, value
+  `round(popcount * 255 / 16)`), mipmapped and anisotropically filtered by the hardware. The far field
+  therefore still shows where sprinkles remain (brief, "Rendering"), and nothing in any band is
+  invented: the honesty check (D30) compares each band's source with the grid.
+- **D18. The Pass stands on a 3.2 m pad (supersedes the 1.9 m in D9).** Eight props in a U that opens
+  toward the spawn (chute, locker, ticket rail, bell, time clock, shelf, jukebox, plaques), each with a
+  capsule footprint. The pad is big enough that every footprint plus a step of clearance is bare glaze,
+  so no sprinkle hides under or inside furniture. The last sprinkle sits 2.35 m out, in sight of the spawn.
+- **D19. Furniture is solid, and a gap that is too narrow stops the player.** A step is pushed out of
+  the capsules (up to four passes); if it would still end inside one, the player stays where they were
+  instead (`resolvePropStep`). Velocity loses whatever the furniture took away, and walked distance
+  counts only real displacement. Tested at every prop, in the pocket between chute and shelf, and from
+  a start inside a prop.
+- **D20. Field of view is horizontal.** The setting (60 to 110, default 80) is the horizontal angle,
+  as players of PC first-person games expect; the camera's vertical FOV follows from the aspect ratio,
+  so ultrawide screens see more to the sides rather than less above and below.
+- **D21. The percentage moves with the first sprinkle and never rounds up.** It is shown with more
+  decimals the smaller it is (one sprinkle reads 0.000003%), always rounded down, '0' at zero and
+  '100' only when it is exact. The caption reads "{pct} cleared".
+- **D22. Save format.** A JSON header (versions of the save format, world generator and tables; seed;
+  counters; player) plus 64 region blobs of 512 x 128 cells in "swept" form (`0xFFFF` for an empty cell,
+  otherwise `orig & ~rem`), deflated in `src/app/save.ts`. Loading recounts every tile and zone from the
+  mask and refuses a save whose counter does not match, that would put a sprinkle back, or whose counts
+  and currencies are not finite non-negative integers.
+- **D23. All sounds are synthesised in plain JavaScript at start-up.** 48 kHz buffers, peaks limited to
+  -1 dBFS, a 0.5 ms fade-in and a 4 ms fade-out on every buffer (no clicks). The pluck tick climbs one
+  pentatonic step per pluck inside a 0.6 s window and wraps after twelve. The same code renders offline
+  in Node for the sound tests (layer 10), which is how "not silent, no clipping, no offset, right length"
+  is checked without a sound card.
+- **D24. Bundled fonts come from @fontsource packages.** woff2 only, latin and latin-ext subsets, with
+  `src/ui/fonts.css` copied from their weight files so Turkish letters come from latin-ext. A content test
+  opens every face with fontkit and checks that every character of every string (both languages and
+  the pseudo-locale) has a glyph.
+- **D25. The counter is read as a number, not as digit wheels.** The rolling wheels are `aria-hidden`;
+  a visually hidden span holds the plain number. There is deliberately no live region: a value that
+  changes several times a second would flood a screen reader. The clock-in control is a real `<button>`.
+- **D26. Real-input tests run at 50% render scale.** The container renders with SwiftShader (no GPU):
+  about 1.7 frames a second at 1280 x 800 full resolution and about 6 at half. Input is handled per
+  frame, so the closed-loop mouse control in the tests needs frames; half resolution changes nothing
+  the tests check.
+- **D27. The 1,000-seed find test is sharded.** Four test files take every fourth seed, in tests of 25
+  seeds, so vitest runs them in parallel and no single test runs for minutes. `npm run check` sets
+  `HTS_FIND_SEEDS=30`; `npm run verify` runs all 1,000.
+- **D28. Screenshots kept in the repository are JPEG.** Quality 85 at 1280 x 800 is about a tenth of
+  the PNG size, and the documents only need to show what was looked at. Tests that compare pixels read
+  the canvas directly and never use these files.
+- **D29. Test hooks can draw without time passing.** `__hts.draw()` runs one display frame with
+  `dt = 0`: the renderer catches up with the state and nothing ticks. Replays that interleave rendering
+  with recorded inputs (the honesty check) stay exact this way; `advance()` would add game ticks with
+  the game's own idle input.
+- **D30. The honesty check reads the GPU back.** Layer 7's "the picture is honest" is checked in the
+  browser after a recorded shift (plucking, pouring, a long walk): every instance drawn near the player
+  is a bit of the grid and every bit in those tiles is drawn, once; every cell's density byte matches its
+  count; and a 512 x 256-cell block around the player is read back from the GPU mask and density
+  textures through a framebuffer and compared with the grid. Two deliberately broken builds (a field
+  that drops slot 0; density strips never uploaded) both fail it.
