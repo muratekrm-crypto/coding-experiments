@@ -100,7 +100,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Tehran | Tahran |
 | Cairo | Kahire |
 | Casablanca | Kazablanka |
-| Katyn | Katin |
+| Katyn | Katyn |
 | the Rhineland | Ren bölgesi |
 | the Sudetenland | Südet bölgesi |
 | the Rhine | Ren |

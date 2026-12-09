@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-09, after the pilot's second check: §6a lessons (the cut is a claim; titles on the date shown;
+  quotation labels; judgements; mass death; maps; pictures; decisions checked by the clock).
 - 2026-12-09, after the pilot: PDFs saved as reading-order text + layout text + one file per page (§2);
   `tools/find_passage.py` finds the exact span the check accepts, and sources already saved by other episodes
   are reused (§2); `tools/tr_skeleton.py` makes the Turkish file from the English one, `--counts` prints the
@@ -244,6 +246,43 @@ Statuses: verified | corrected | cut | open; the finished script cites only veri
   people, documents, maps; ARCHIVE/DOCUMENT/MAP/TITLE only.
 - Türkiye: told in place, the same in both languages; TR "savaş dışı", EN "non-belligerent" / "stayed out of
   the fighting"; no myths; Atatürk only in documented words (Decision 31).
+
+## 6a. Lessons from the pilot's second check (where the pilot leaked — check each before you report)
+
+The second readers found no false passage in the pilot. Every fault was in what the script made of its sources:
+
+1. **The cut is a claim.** A shot placed under a sentence, a date stamp or a sound cue (a clock that stops, a
+   tick) claims that it shows that moment. Describe every film shot as the archive's own shot list describes it:
+   for NARA films open the production file linked from the catalogue entry ("Download Complete Production File",
+   PDF at `https://catalog.archives.gov/medialz/mopix/<RG>/<series>/production/pdf/<Local ID>.pdf`), render the
+   page and add a `viewed:` line. Unedited footage is used only where a shot list or a viewing identifies the shot.
+   People seen under a sentence must not be mistaken for the people the sentence is about (name or caption them,
+   or choose another picture).
+2. **Titles on the date shown.** A name caption's office must be held on the date in the date stamp of that
+   scene; if it starts later, date it ("… FROM 8 NOVEMBER 1917").
+3. **Quotations.** Every cut is marked with "…", including a cut at the end. The label "direct quotation" needs a
+   contemporary text, transcript or recording that you actually read; words known only from biographies and
+   later books are "reported speech" (credit the books). Translations into Turkish must not tilt a disputed point
+   ("X adına yazılmış" = written on X's behalf: say "X’in adını taşıyan").
+4. **Judgements.** A verb that judges ("give in", "betray", "fail") needs two independent sources that make that
+   judgement, and the historian is named (Decision 19); otherwise use the neutral verb the sources use ("agree").
+5. **Holocaust and mass death.** Never set a definition or a total ("six million") under a single date; say "part
+   of the Holocaust" with "1933–1945". Where sources give the dead (even "hundreds"), say it (Decision 18); give
+   ranges with whose estimate, on screen if not in speech.
+6. **Maps.** The date stamp is the plate's own date for what is drawn (a plate of "drives in 1937" is "1937", not
+   "July 1937"); hatching means occupied; no border, name or area the cited plate does not show for that date
+   (coastlines only elsewhere). Look at the plate before citing it.
+7. **Pictures.** Describe a Bundesarchiv item by its picture-database title and caption (not a gallery caption) and
+   quote the caption in the row. Look at the full-size image for a centred Nazi symbol before choosing it
+   (Decision 14); if one is centred, choose another picture. Never name an edition or reference you have not seen.
+8. **Decisions that are checked by the clock or the frame:**
+   - Decision 2: scene 1 is archive film, a map animation or a moving-camera reconstruction — a camera move over a
+     still or a document is not enough. If none exists, say so in your report (a named departure).
+   - Decision 4: compute when the words that pay the title's promise are heard (scene start + preceding words at
+     140/115 wpm + pauses); they must be heard before half the episode's length, in both languages.
+   - Decision 7: every document frame has one highlighted line; no whole-page frame without one.
+   - Decision 23: the title states the event, key word first (no leading "The"), nothing withheld.
+   - Decision 14: "If a swastika is centred, choose another photograph" — not "keep it brief".
 
 ## 7. Checks (all must pass before you report)
 
