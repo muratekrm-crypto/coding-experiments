@@ -27,7 +27,11 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
 - Download every source you rely on and work from the saved text:
       python3 -I tools/fetch.py "<URL>" --id <slug>          (add --browser for JavaScript pages)
   The text is saved to `_sources/<slug>/text.txt`. Slugs: lowercase, letters/digits/hyphens, prefixed `eNN-`.
-  Copy passages from that file (copy-paste, never retype). A page that answers with a bot challenge, a login
+  Copy passages from that file (copy-paste, never retype). For a PDF, `text.txt` holds the reading-order
+  text first (the columns of a two-column page one after the other) and then, after a marked line, the
+  layout text; `_sources/<slug>/pages/p0001.txt …` hold one PDF page each — find the page a passage is on
+  with `grep -l "<words>" _sources/<slug>/pages/*` (PDF page index; read the printed page number from
+  the page text). A page that answers with a bot challenge, a login
   wall or "Access Denied" is CLOSED: do not try to get round it; find the same material at another holder.
 - Scholarly books on the Internet Archive: `python3 -I tools/iasearch.py find "<words>"` lists items;
   `python3 -I tools/iasearch.py IDENTIFIER "exact phrase" --id <slug>` saves the library's own text fragments
@@ -119,7 +123,15 @@ English file `episodes/epNN.en.md`:
 - Numbers in NARRATOR lines are written as on screen (digits allowed); in the VOICE-OVER block they are words.
 - NARRATION in the header: words = the voice-over block's word count; seconds = words / wpm × 60; share = seconds / length.
 
-Turkish file `episodes/epNN.tr.md` — same structure; keys in Turkish where shown; production directions in English:
+Turkish file `episodes/epNN.tr.md` — same structure; keys in Turkish where shown; production directions in English.
+Make it from the finished English file, never by hand from scratch:
+
+    python3 -I tools/tr_skeleton.py epNN            (writes the skeleton: directions copied word for word,
+                                                     «TR: …» around every text to write in Turkish)
+    python3 -I tools/tr_skeleton.py --counts episodes/epNN.tr.md   (prints the ANLATIM line and the footer)
+
+Replace each «TR: …» whole. If you change a direction later, change it in both files: the length check
+compares heading, VISUAL, MUSIC/SFX and TRANSITION word for word and fails on any «TR: left over.
 
     # BÖLÜM 01 / 45 · Kasım 1917 – Ocak 1924 · Ateşkes ve Stalin hakkında bir mektup
     - KAPSAM: arka plan                      (wartime: 1939-10 → 1939-12, the same as the English file)
@@ -179,7 +191,14 @@ HARİTA · BELGE · ÖZGÜN SÖZLER · ÇEVİRİ. Fluent contemporary Turkish th
     - note: <limits of the support; why the wording says no more than the sources>
 
 Quotation rows add, directly under the source the words come from: `quote-original`, `quote-lang`,
-`quote-en`, `quote-tr`, `label` (HANDBOOK §9). Statuses: verified | corrected | cut | open; the finished script
+`quote-en`, `quote-tr`, `label` (HANDBOOK §9).
+
+What a facsimile, photograph or map image SHOWS (a typed name, a date line, a highlighted line, who stands
+where) may rest on the image itself, looked at with the Read tool: under its source line write
+`- viewed: raw.jpg — <exactly what the image shows that the claim needs>` (the file must be in
+`_sources/<slug>/`; for a PDF page, render it there first, e.g.
+`pdftoppm -f 6 -l 6 -r 110 -png _sources/<slug>/raw.pdf _sources/<slug>/page`, and name the file it writes). Allowed only in `kind: picture detail` rows; what the document MEANS or WHEN and BY
+WHOM it was made still needs text sources. Statuses: verified | corrected | cut | open; the finished script
 cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
 (… allowed between parts in order).
 

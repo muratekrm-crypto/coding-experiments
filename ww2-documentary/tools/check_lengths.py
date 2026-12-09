@@ -7,7 +7,9 @@ Reads episodes/epNN.en.md and episodes/epNN.tr.md and confirms, for both languag
   3. the planned total is within its limit (58:00; hard limit 60:00);
   4. the narration of every scene fits its seconds at the planning pace (speech + marked pauses);
   5. the narration of every episode stays within its share (85% of the episode's seconds);
-  6. the two languages have identical scene numbers, timings and picture labels;
+  6. the two languages have identical scene numbers, timings and picture labels, the same narrated
+     scenes and LEDGER lines, and word-for-word the same production directions (heading, VISUAL,
+     MUSIC/SFX, TRANSITION — written in English in both files);
   7. the episodes, in order, cover every month from September 1939 to September 1945;
   8. the voice-over block has one line per narrated scene, contains no digits
      (numbers are written as spoken) and the header's word count matches it;
@@ -55,11 +57,24 @@ def parse_covers(v: str):
     raise ValueError(f"cannot read COVERS value: {v!r}")
 
 
+def directions(scene: dict) -> dict:
+    """The production directions of a scene (heading, VISUAL, MUSIC/SFX, TRANSITION)."""
+    d = {"heading": scene["heading"]}
+    for line in scene["lines"]:
+        for key in ("VISUAL:", "MUSIC/SFX:", "TRANSITION:"):
+            if line.startswith(key):
+                d[key[:-1]] = line[len(key):].strip()
+    return d
+
+
 def check_episode(ep: dict, lang: str, errs: list, rows: list):
     name = os.path.basename(ep["path"])
     wps = CFG["wpm"][lang] / 60.0
     for e in ep["errors"]:
         errs.append(f"{name}: {e}")
+    left = open(ep["path"], encoding="utf-8").read().count("«TR:")
+    if left:
+        errs.append(f"{name}: {left} untranslated «TR: …» placeholder(s) left from tr_skeleton.py")
     sc = ep["scenes"]
     if not sc:
         errs.append(f"{name}: no scenes found")
@@ -186,6 +201,12 @@ def main() -> int:
         lb = [sorted(s["ledger"]) for s in b["scenes"]]
         if la != lb:
             errs.append(f"ep{n:02d}: scene LEDGER lines differ between languages")
+        # production directions are written in English in both files and must be the same words
+        for sa_, sb_ in zip(a["scenes"], b["scenes"]):
+            da, db = directions(sa_), directions(sb_)
+            for key in da:
+                if da[key] != db.get(key):
+                    errs.append(f"ep{n:02d}: scene {sa_['n']} {key} differs between the English and Turkish files")
     if only is not None:
         if not quiet:
             print("\n".join(out))

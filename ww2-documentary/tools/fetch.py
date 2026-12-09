@@ -76,6 +76,37 @@ def tidy(text: str) -> str:
     return "\n".join(out).strip() + "\n"
 
 
+LAYOUT_MARK = "\n\n===== SAME DOCUMENT, LAYOUT TEXT (pdftotext -layout) =====\n\n"
+
+
+def pdf_text(pdf: str, d: str) -> str:
+    """Text of a PDF, in two forms, plus one file per page.
+
+    text.txt holds first the reading-order text (pdftotext without -layout: the columns of a
+    two-column page come out one after the other, not interleaved), then the layout text after
+    LAYOUT_MARK, so a passage copied from either form is found in text.txt.
+    pages/p0001.txt … hold the reading-order text of each page (PDF page index, not the printed
+    page number): use them to find the page a passage is on.
+    """
+    reading = os.path.join(d, "reading.txt")
+    layout = os.path.join(d, "layout.txt")
+    subprocess.run(["pdftotext", "-enc", "UTF-8", pdf, reading], capture_output=True)
+    subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", pdf, layout], capture_output=True)
+    rd = open(reading, encoding="utf-8", errors="replace").read() if os.path.exists(reading) else ""
+    ly = open(layout, encoding="utf-8", errors="replace").read() if os.path.exists(layout) else ""
+    pages = rd.split("\f")
+    if pages and not pages[-1].strip():
+        pages = pages[:-1]
+    pdir = os.path.join(d, "pages")
+    os.makedirs(pdir, exist_ok=True)
+    for i, pg in enumerate(pages, 1):
+        with open(os.path.join(pdir, f"p{i:04d}.txt"), "w", encoding="utf-8") as f:
+            f.write(tidy(pg) if pg.strip() else "")
+    if not rd.strip() and not ly.strip():
+        return ""
+    return tidy(rd) + LAYOUT_MARK + tidy(ly)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
@@ -133,9 +164,7 @@ def main() -> int:
             new = os.path.join(d, "raw.pdf")
             os.replace(raw_path, new)
             raw_path = new
-            subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", new, os.path.join(d, "layout.txt")], capture_output=True)
-            lp = os.path.join(d, "layout.txt")
-            text = tidy(open(lp, encoding="utf-8", errors="replace").read()) if os.path.exists(lp) else ""
+            text = pdf_text(new, d)
         elif raw[:3] == b"\xff\xd8\xff" or raw[:8] == b"\x89PNG\r\n\x1a\n" or ctype.startswith("image/"):
             ext = "jpg" if raw[:3] == b"\xff\xd8\xff" else ("png" if raw[:4] == b"\x89PNG" else "img")
             new = os.path.join(d, f"raw.{ext}")

@@ -5,7 +5,9 @@ For every episode that has files in episodes/ it confirms:
   1. every LEDGER number in every header, scene and publishing line exists in
      verification/epNN.md (or in verification/series.md for S.n rows);
   2. the row's status is `verified` or `corrected` (a finished script may rest on nothing else);
-  3. every row has a claim, a kind, a support type and at least one source with a passage;
+  3. every row has a claim, a kind, a support type and at least one source with a passage
+     (or, for a `picture detail` row only, a `viewed:` line naming the saved image or PDF the
+     writer looked at — `viewed: raw.jpg — <what it shows>` — which must exist in _sources/<slug>/);
      a row resting on "two independent sources" names two sources on different sites;
   4. every passage and every original-language quotation is, word for word, in the saved text
      of the source it is attributed to (apart from line breaks, spacing and the style of
@@ -79,7 +81,12 @@ def parse_ledger(path: str) -> dict:
         if k == "source":
             parts = [p.strip() for p in v.split("|")]
             url = next((p for p in parts if p.startswith("http")), "")
-            cur["sources"].append({"slug": parts[0], "url": url, "passages": [], "raw": v})
+            cur["sources"].append({"slug": parts[0], "url": url, "passages": [], "viewed": [], "raw": v})
+        elif k == "viewed":
+            if cur["sources"]:
+                cur["sources"][-1]["viewed"].append((v, n))
+            else:
+                cur.setdefault("orphan", []).append(n)
         elif k in ("passage", "quote-original"):
             if cur["sources"]:
                 cur["sources"][-1]["passages"].append((k, unq(v), n))
@@ -113,7 +120,7 @@ def main() -> int:
     if args:
         want = {int(re.search(r"(\d+)", a).group(1)) for a in args}
         nums = [n for n in nums if n in want]
-    stats = {"rows": 0, "verified": 0, "corrected": 0, "cut": 0, "open": 0, "passages": 0, "quotes": 0, "unsaved": 0}
+    stats = {"rows": 0, "verified": 0, "corrected": 0, "cut": 0, "open": 0, "passages": 0, "quotes": 0, "unsaved": 0, "viewed": 0}
 
     def check_rows(rows: dict, label: str):
         for rid, r in rows.items():
@@ -143,8 +150,17 @@ def main() -> int:
                 errs.append(f"{label} {rid}: no source")
                 continue
             for s in r["sources"]:
-                if not s["passages"]:
+                if not s["passages"] and not s["viewed"]:
                     errs.append(f"{label} {rid}: source {s['slug']} has no passage")
+                for v, ln in s["viewed"]:
+                    stats["viewed"] += 1
+                    fname = re.split(r"\s+[—–-]\s+", v, maxsplit=1)[0].strip()
+                    if f.get("kind") != "picture detail":
+                        errs.append(f"{label} {rid} (line {ln}): a `viewed:` line supports only a `picture detail` row")
+                    if not re.search(r"\s[—–-]\s+\S", v):
+                        errs.append(f"{label} {rid} (line {ln}): `viewed:` must say what is seen: <file> — <what the image shows>")
+                    if not os.path.isfile(os.path.join(ROOT, "_sources", s["slug"], fname)):
+                        (warns if allow_missing else errs).append(f"{label} {rid} (line {ln}): viewed file {s['slug']}/{fname} not saved locally")
                 if not s["url"]:
                     errs.append(f"{label} {rid}: source {s['slug']} has no link")
                 for kind, text, ln in s["passages"]:
@@ -217,7 +233,7 @@ def main() -> int:
     for w in warns:
         print("  note:", w)
     print(f"\nLEDGER ROWS: {stats['rows']} · verified {stats['verified']} · corrected {stats['corrected']} · cut {stats['cut']} · open {stats['open']}")
-    print(f"PASSAGES CHECKED AGAINST SAVED SOURCE TEXT: {stats['passages']} (of which source not saved locally: {stats['unsaved']}) · quotation rows: {stats['quotes']}")
+    print(f"PASSAGES CHECKED AGAINST SAVED SOURCE TEXT: {stats['passages']} (of which source not saved locally: {stats['unsaved']}) · quotation rows: {stats['quotes']} · viewed images: {stats['viewed']}")
     if errs:
         print(f"\nFAILURES ({len(errs)}):")
         for e in errs:
