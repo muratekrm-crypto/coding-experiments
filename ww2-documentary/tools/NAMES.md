@@ -56,6 +56,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Georg Pahl (photographer) | Georg Pahl | |
 | Oleg Khlevniuk | Oleg Khlevniuk | author: as on the book |
 | Stephen Kotkin | Stephen Kotkin | |
+| Moshe Lewin | Moshe Lewin | historian |
 
 ## Places
 | English | Turkish |
@@ -110,6 +111,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Bosphorus | İstanbul Boğazı |
 | the Straits | Boğazlar |
 | the Black Sea | Karadeniz |
+| Rethondes (Oise, France) | Rethondes (Oise, Fransa) |
+| Pasewalk | Pasewalk |
+| the Western Front | Batı Cephesi |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -162,3 +166,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Great Depression | Büyük Buhran |
 | General Secretary (of the party) | genel sekreter |
 | chancellor (Germany) | şansölye |
+| the Hall of Mirrors (Versailles) | Aynalı Salon |
+| Rabochii i soldat (newspaper) | Raboçiy i Soldat |
+| Turkish Language Association (TDK) | Türk Dil Kurumu (TDK) |
