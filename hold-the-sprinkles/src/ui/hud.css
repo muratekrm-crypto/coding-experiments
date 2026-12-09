@@ -338,6 +338,142 @@ body {
   font-weight: 700;
 }
 
+/* The tool chip's picture and the owned-tool number slots. */
+.tool-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.tool-pic svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tool-slots {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+}
+
+.tool-slots:empty {
+  display: none;
+}
+
+.slot {
+  min-width: 1.2rem;
+  padding: 0 0.2rem;
+  border: 2px solid var(--choc);
+  border-radius: 5px;
+  background: var(--receipt);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1.2rem;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.slot.current {
+  background: var(--butter);
+  opacity: 1;
+}
+
+/* A purchase: the stat it changed, with its new value, for two seconds. */
+.stat-flash {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 7.6rem;
+  padding: 0.3rem 0.8rem;
+  background: var(--butter);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 100%;
+}
+
+.stat-flash.show {
+  animation: stat-flash 2s var(--ease-out) forwards;
+}
+
+@keyframes stat-flash {
+  0% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  14% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The small Time Clock panel: who removes how much, and the trend. */
+.hud-panel {
+  position: absolute;
+  right: 1.2rem;
+  top: 6.4rem;
+  display: grid;
+  grid-template-columns: auto auto 1rem auto;
+  column-gap: 0.5rem;
+  row-gap: 0.1rem;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-panel.hidden {
+  display: none;
+}
+
+.panel-row {
+  display: contents;
+}
+
+.panel-who {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+.panel-rate,
+.panel-money {
+  text-align: right;
+}
+
+.panel-trend {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+}
+
+.panel-trend svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trend-up {
+  color: var(--teal);
+}
+
+.trend-down {
+  color: var(--cherry);
+}
+
 /* --- reticle and prompts -------------------------------------------------- */
 
 .reticle {
@@ -558,6 +694,9 @@ body {
   .reticle.pulse svg {
     animation: none !important;
   }
+  .stat-flash.show {
+    animation: stat-plain 2s linear forwards !important;
+  }
 }
 
 .reduced-motion .reticle svg,
@@ -582,4 +721,14 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+@keyframes stat-plain {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }

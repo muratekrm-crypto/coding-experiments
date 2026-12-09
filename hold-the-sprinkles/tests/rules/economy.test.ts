@@ -270,8 +270,8 @@ describe('placing inlets and colonies', () => {
     expect(freeToPlace(sim, 'colony')).toBe(1);
     // never on the pad, never at the frosting edge
     const onPad = around(PLACE_TUNING.padClear - 0.3, 0.3);
-    expect(spotRefusal(sim, 'inlet', onPad.u, onPad.v)).toBe('spot');
-    expect(spotRefusal(sim, 'inlet', 1, V_MAX - 1 / R_TUBE)).toBe('spot');
+    expect(spotRefusal(sim, 'inlet', onPad.u, onPad.v)).toBe('pad');
+    expect(spotRefusal(sim, 'inlet', 1, V_MAX - 1 / R_TUBE)).toBe('edge');
     expect(spotRefusal(sim, 'inlet', 1, V_MAX - 2 / R_TUBE)).toBe(null);
     expect(spotRefusal(sim, 'inlet', Number.NaN, 0)).toBe('spot');
     // inlets keep 4 m from each other and from the chute
@@ -279,12 +279,12 @@ describe('placing inlets and colonies', () => {
     for (let d = 3.85; d < 12; d += 0.25) {
       const p = around(d, Math.atan2(chute.v * R_TUBE, wrapPi(chute.u) * R_MAJOR));
       const near = surfDist(p.u, p.v, chute.u, chute.v) < PLACE_TUNING.inletSpacing;
-      if (near) expect(spotRefusal(sim, 'inlet', p.u, p.v)).toBe('spot');
+      if (near) expect(spotRefusal(sim, 'inlet', p.u, p.v)).toBe(surfDist(p.u, p.v, 0, 0) < PLACE_TUNING.padClear ? 'pad' : 'crowded');
     }
     const a = goodSpot(sim, 'inlet');
     expect(applyCommand(sim, { t: 'place', kind: 'inlet', u: a.u, v: a.v })).toBe(true);
     const tooClose = { u: a.u + 3.9 / ringAt(a.v), v: a.v };
-    expect(spotRefusal(sim, 'inlet', tooClose.u, tooClose.v)).toBe('spot');
+    expect(spotRefusal(sim, 'inlet', tooClose.u, tooClose.v)).toBe('crowded');
     const b = goodSpot(sim, 'inlet');
     expect(surfDist(a.u, a.v, b.u, b.v)).toBeGreaterThanOrEqual(PLACE_TUNING.inletSpacing);
     expect(applyCommand(sim, { t: 'place', kind: 'inlet', u: b.u, v: b.v })).toBe(true);
@@ -303,7 +303,7 @@ describe('placing inlets and colonies', () => {
     expect(freeToPlace(sim, 'colony')).toBe(0);
     own(sim, { 'crew.colonies': 1 });
     expect(freeToPlace(sim, 'colony')).toBe(1);
-    expect(spotRefusal(sim, 'colony', c.u + 2.5 / ringAt(c.v), c.v)).toBe('spot');
+    expect(spotRefusal(sim, 'colony', c.u + 2.5 / ringAt(c.v), c.v)).toBe('crowded');
     expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 0 })).toBe(true);
     expect(freeToPlace(sim, 'colony')).toBe(2);
     expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 5 })).toBe(false);

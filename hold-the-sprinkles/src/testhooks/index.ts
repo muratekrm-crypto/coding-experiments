@@ -13,6 +13,7 @@ import { hashState } from '../sim/digest.ts';
 import { neutralInput, type InputFrame } from '../sim/state.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
 import { passProp } from '../content/pass.ts';
+import { CATALOG } from '../content/catalog.ts';
 import type { Settings } from '../platform/settings.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
@@ -41,6 +42,16 @@ export interface TestHooks {
   /** The aim angles from the player's eyes to the nearest pluckable sprinkle within reach, or null. */
   nearestTarget(): { yaw: number; pitch: number } | null;
   command(cmd: Command): boolean;
+  /** Staging only: add money (mc) to the wallet, as if earned. */
+  grant(mc: number): void;
+  /** Open a screen the way the game does, or close the open one (null). */
+  screen(name: 'catalog' | 'clock' | null): void;
+  /** Which screen is open, if any. */
+  openScreen(): string | null;
+  /** Start placing a free inlet or colony (the ghost follows the aim). */
+  startPlacing(kind: 'inlet' | 'colony'): void;
+  /** What the renderer shows of placed things: trails drawn and their length. */
+  placed(): { trails: number; metres: number; ghost: boolean; lane: number };
   /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
   look(yaw: number, pitch: number): void;
   lookAt(u: number, v: number): void;
@@ -89,7 +100,14 @@ declare global {
   }
 }
 
-export function installTestHooks(info: Record<string, unknown>, game?: Game): void {
+/** Screens owned by the entry point, for staging. */
+export interface ScreenHooks {
+  open(name: 'catalog' | 'clock'): void;
+  close(): void;
+  current(): string | null;
+}
+
+export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks): void {
   const g = game;
   const need = (): Game => {
     if (!g) throw new Error('the game did not start');
@@ -124,6 +142,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
         locked: gm.parts.input.locked,
         overlay: gm.parts.hud.overlayShown,
         removedBy: Array.from(s.removedBy),
+        // owned catalog levels by item id (only those above zero)
+        levels: Object.fromEntries(CATALOG.flatMap((c, i) => (s.levels[i] > 0 ? [[c.id, s.levels[i]]] : []))),
+        screen: screens?.current() ?? null,
       };
     },
     describe() {
@@ -163,7 +184,15 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
     play(ticks, input, frameDt = 0) {
       const gm = need();
       for (let i = 0; i < ticks; i++) gm.scriptedTick({ ...neutralInput(gm.sim.s.p.yaw), ...input });
-      gm.frame(frameDt);
+      // The display frame must not tick: a running game would add frameDt worth of
+      // ticks with the (idle) controls' input, and the scripted walk would stop.
+      const was = gm.running;
+      gm.running = false;
+      try {
+        gm.frame(frameDt);
+      } finally {
+        gm.running = was;
+      }
     },
     nearestTarget() {
       const gm = need();
@@ -187,6 +216,29 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
     },
     command(cmd) {
       return applyCommand(need().sim, cmd);
+    },
+    grant(mc) {
+      const s = need().sim.s;
+      const n = Math.max(0, Math.floor(mc));
+      s.money += n;
+      s.earned += n;
+    },
+    screen(name) {
+      if (!screens) throw new Error('no screens');
+      if (name) screens.open(name);
+      else screens.close();
+    },
+    openScreen() {
+      return screens ? screens.current() : null;
+    },
+    startPlacing(kind) {
+      need().interact.start(kind);
+    },
+    placed() {
+      const gm = need();
+      const pl = gm.parts.renderer.placed;
+      // lane: length in metres of the last scraper run the lane guide remembers (0: none)
+      return { trails: pl.trails, metres: pl.trailMetres, ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0 };
     },
     look(yaw, pitch) {
       need().parts.controls.setView(yaw, pitch);

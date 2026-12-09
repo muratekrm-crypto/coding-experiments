@@ -1,0 +1,92 @@
+// Which screen is open over the world, and what that means for input. Opening a
+// screen gives the pointer back (the page releases it, so it can be taken again
+// without a new click) and puts input in the menu context; the world keeps
+// running. One press of Escape or the gamepad's back button closes the screen,
+// and the key that opened a screen closes it again.
+
+import type { Input, UiNav } from '../platform/input.ts';
+import type { Hud } from '../ui/hud.ts';
+import type { Controls } from './controls.ts';
+
+export interface Screen {
+  readonly root: HTMLElement;
+  show(): void;
+  hide(): void;
+  nav(n: UiNav): void;
+}
+
+export class Screens {
+  current: Screen | null = null;
+  private readonly input: Input;
+  private readonly controls: Controls;
+  private readonly hud: Hud;
+  /** Called after a screen closes and play resumes. */
+  onClose: (() => void) | null = null;
+
+  constructor(input: Input, controls: Controls, hud: Hud) {
+    this.input = input;
+    this.controls = controls;
+    this.hud = hud;
+    input.onUiNav((n) => {
+      if (!this.current) return;
+      if (n === 'back') this.close();
+      else this.current.nav(n);
+    });
+  }
+
+  open(screen: Screen): void {
+    if (this.current === screen) return;
+    if (this.current) this.current.hide();
+    this.current = screen;
+    this.controls.release();
+    this.input.setContext('menu');
+    this.hud.setOverlay('none');
+    this.hud.root.classList.add('screen-open');
+    this.input.releaseLock();
+    screen.show();
+  }
+
+  close(): void {
+    const s = this.current;
+    if (!s) return;
+    this.current = null;
+    s.hide();
+    this.hud.root.classList.remove('screen-open');
+    if (this.input.dragLook) this.input.setContext('play');
+    else this.input.requestLock(true);
+    this.onClose?.();
+  }
+
+  toggle(screen: Screen): void {
+    if (this.current === screen) this.close();
+    else this.open(screen);
+  }
+
+  /**
+   * Actions that arrive while a screen is open. Movement keys move through the
+   * menu from the keyboard; the gamepad's stick and d-pad arrive as UiNav instead.
+   */
+  action(a: string): boolean {
+    if (!this.current) return false;
+    if (a.startsWith('move') && this.input.device !== 'kbm') return true;
+    switch (a) {
+      case 'pause':
+        this.close();
+        return true;
+      case 'moveF':
+        this.current.nav('up');
+        return true;
+      case 'moveB':
+        this.current.nav('down');
+        return true;
+      case 'moveL':
+        this.current.nav('left');
+        return true;
+      case 'moveR':
+        this.current.nav('right');
+        return true;
+      default:
+        return false;
+    }
+  }
+}

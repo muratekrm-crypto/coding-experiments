@@ -20,6 +20,9 @@ import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { paintedShape } from './shapes.ts';
+
+/** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
+export const BLOB_SLOTS = 14;
 import type { WorldTextures } from './worldtex.ts';
 
 /** Mesh resolution over the frosting: one quad per tile. The instance shader needs these to sit exactly on the facets. */
@@ -106,13 +109,27 @@ uniform float uCyWrap;
 uniform vec3 uDough;
 uniform vec3 uDoughShadow;
 uniform vec4 uRing;            // aim ring: cell x, cell y, radius in metres, strength
-uniform vec4 uBlob[8];         // soft shadows under props: cell x, cell y, radius in metres, strength
+uniform vec4 uRing2;           // reach of what is being placed: cell x, cell y, radius in metres, strength
+uniform vec3 uRing2Col;
+uniform vec4 uStrip;           // scraper blade footprint: centre cell x, cell y, half width, half length (metres)
+uniform vec4 uStripDir;        // its heading (cos, sin in metres along u, v), strength, 1 while loaded
+uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell x, y) and its heading (cos, sin)
+uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
+uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
 uniform int uBlobCount;
 uniform float uDetail;         // 1 = full contact shadows, 0 = cheapest
 uniform float uAniso;          // samples along the long side of a pixel's footprint, 1..4
 
 uint maskAt(int cxi, int cyi) {
   return texelFetch(uMask, ivec2(cxi & 4095, cyi), 0).r;
+}
+
+// Metres from b to a along the surface, the way the rules measure it (ring radius at the middle row).
+vec2 surfDelta(vec2 a, vec2 b) {
+  float du = a.x - b.x;
+  du -= GU * round(du / GU);
+  float vm = -V_MAX + 0.5 * (a.y + b.y) * DV;
+  return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (a.y - b.y) * CELL_H);
 }
 
 vec3 variantColor(uint zone, uint roll) {
@@ -370,6 +387,43 @@ void main() {
     col = mix(col, vec3(1.0), uRing.w * (1.0 - smoothstep(fw * 0.7, fw * 1.4, dr)) * 0.75);
   }
 
+  // Placing: how far the thing being placed reaches, a coloured ring with a faint wash inside.
+  if (uRing2.w > 0.0) {
+    vec2 rd = surfDelta(cc, uRing2.xy);
+    float rl = max(length(rd), 1e-5);
+    vec2 rn = rd / rl;
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
+    float line = 1.0 - smoothstep(fw * 1.2, fw * 2.4, abs(rl - uRing2.z));
+    float inside = (1.0 - smoothstep(uRing2.z - fw, uRing2.z, rl)) * 0.16;
+    col = mix(col, uRing2Col, uRing2.w * max(line * 0.85, inside));
+  }
+
+  // The scraper's blade on the glaze: where it clears, before and while it acts.
+  if (uStripDir.z > 0.0) {
+    vec2 d = surfDelta(cc, uStrip.xy);
+    vec2 f = uStripDir.xy;
+    vec2 q = abs(vec2(dot(d, f), f.x * d.y - f.y * d.x)) - uStrip.wz;
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
+    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
+    float fill = (1.0 - smoothstep(-fw, 0.0, sd)) * (0.12 + 0.16 * uStripDir.w);
+    col = mix(col, vec3(1.0), uStripDir.z * max(edge * 0.8, fill));
+  }
+
+  // A faint dashed guide along the edge of the previous lane, fading away from the player.
+  if (uGuideS.x > 0.0) {
+    vec2 d = surfDelta(cc, uGuide.xy);
+    vec2 f = uGuide.zw;
+    float across = f.x * d.y - f.y * d.x;
+    float along = dot(d, f);
+    vec2 nrm = vec2(-f.y, f.x);
+    float fw = max(abs(dot(nrm, ex)) + abs(dot(nrm, ey)), 0.002);
+    float line = 1.0 - smoothstep(fw * 0.6, fw * 1.5, abs(across));
+    float dash = smoothstep(0.1, 0.16, fract(along / 0.7)) * (1.0 - smoothstep(0.6, 0.66, fract(along / 0.7)));
+    float near = 1.0 - smoothstep(8.0, 30.0, length(surfDelta(cc, uGuideS.zw)));
+    col = mix(col, vec3(1.0), uGuideS.x * line * dash * near);
+  }
+
   col = applyFog(col, dist);
   fragColor = finalize(col);
 }
@@ -390,7 +444,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     zoneTint.push(new Vector4(t[0], t[1], t[2], tp.variants.length));
   }
   const blobs: Vector4[] = [];
-  for (let i = 0; i < 8; i++) blobs.push(new Vector4(0, 0, 1, 0));
+  for (let i = 0; i < BLOB_SLOTS; i++) blobs.push(new Vector4(0, 0, 1, 0));
   const dough = linearRgb('#D9A05B');
   const doughShadow = linearRgb('#B5793A');
   const uniforms: DonutUniforms = {
@@ -408,6 +462,12 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uDough: { value: new Vector3(dough[0], dough[1], dough[2]) },
     uDoughShadow: { value: new Vector3(doughShadow[0], doughShadow[1], doughShadow[2]) },
     uRing: { value: new Vector4(0, 0, 0, 0) },
+    uRing2: { value: new Vector4(0, 0, 0, 0) },
+    uRing2Col: { value: new Vector3(1, 1, 1) },
+    uStrip: { value: new Vector4(0, 0, 0.5, 0.06) },
+    uStripDir: { value: new Vector4(1, 0, 0, 0) },
+    uGuide: { value: new Vector4(0, 0, 1, 0) },
+    uGuideS: { value: new Vector4(0, 0, 0, 0) },
     uBlob: { value: blobs },
     uBlobCount: { value: 0 },
     uDetail: { value: 1 },

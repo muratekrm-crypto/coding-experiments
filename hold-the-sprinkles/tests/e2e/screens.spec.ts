@@ -7,7 +7,8 @@
 // the world is set up, the game is ticked with scripted inputs through its own
 // path (so effects and sounds fire), and frames are drawn on demand.
 //
-// This file starts with the M1 moments at 1280 x 800; the full matrix of sizes,
+// The M1 moments (the toy) and the M2 moments (the catalog, placing, ants, the
+// brush, the scraper, the Time Clock) at 1280 x 800; the full matrix of sizes,
 // languages and screens grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
@@ -41,6 +42,28 @@ const PLUCK_N = `
       h.play(22, { aimYaw: t.yaw, aimPitch: t.pitch, buttons: ${BTN_USE} }, 0);
     }
   };
+`;
+
+/** Buy through the rules, failing the fixture if a purchase is refused. Runs in the page. */
+const BUY = `
+  const buy = (id, n = 1) => {
+    for (let i = 0; i < n; i++) if (!h.command({ t: 'buy', item: id })) throw new Error('purchase refused: ' + id);
+  };
+`;
+
+/** A few purchases from the first minutes, then the Supply Locker open on its first page. */
+const CATALOG = `${BUY}
+  h.grant(3_000_000);
+  buy('tweezers.speed', 2); buy('carry.apron', 3); buy('carry.funnel'); buy('brush.unlock'); buy('brush.radius');
+  h.overlay('none');
+  h.screen('catalog');
+  h.advance(1.2, 4);`;
+
+/** Stand 7 m out from the Pass and look down the slope. Runs in the page. */
+const OUT_THERE = `
+  const s0 = h.state();
+  const u0 = s0.player.u + 7 / ${R_MAJOR};
+  const v0 = s0.player.v + 1.5 / ${R_TUBE};
 `;
 
 const FIXTURES: Fixture[] = [
@@ -105,6 +128,95 @@ const FIXTURES: Fixture[] = [
       h.draw();`,
     settle: true,
   },
+  // --- M2: the economy ---------------------------------------------------------
+  { name: 'catalog', stage: CATALOG },
+  { name: 'catalog-tr', locale: 'tr', stage: CATALOG },
+  {
+    name: 'placing',
+    stage: `${BUY}${OUT_THERE}
+      h.grant(5_000_000);
+      buy('carry.apron', 4); buy('legs.permits');
+      h.teleport(u0, v0);
+      h.look(0, -0.55);
+      h.overlay('none');
+      h.startPlacing('inlet');
+      h.advance(0.3, 6);
+      if (!h.placed().ghost) throw new Error('no placement ghost');`,
+  },
+  {
+    name: 'inlet',
+    stage: `${BUY}${OUT_THERE}
+      h.grant(5_000_000);
+      buy('carry.apron', 4); buy('legs.permits');
+      if (!h.command({ t: 'place', kind: 'inlet', u: u0 + 3 / ${R_MAJOR}, v: v0 })) throw new Error('inlet refused');
+      h.teleport(u0, v0);
+      h.look(0, -0.3);
+      h.overlay('none');
+      h.advance(0.3, 6);`,
+  },
+  {
+    name: 'ants',
+    stage: `${BUY}
+      h.grant(50_000_000);
+      buy('paper.cert'); buy('crew.ants');
+      const s0 = h.state();
+      const u0 = s0.player.u + 5 / ${R_MAJOR};
+      const v0 = s0.player.v - 3 / ${R_TUBE};
+      if (!h.command({ t: 'place', kind: 'colony', u: u0, v: v0 })) throw new Error('colony refused');
+      h.stepTicks(600, {});
+      h.teleport(u0 - 3 / ${R_MAJOR}, v0 + 0.6 / ${R_TUBE});
+      h.look(-0.2, -0.45);
+      h.overlay('none');
+      h.advance(0.5, 6);
+      if (h.placed().trails < 1) throw new Error('no ant trail drawn');`,
+  },
+  {
+    name: 'brush',
+    stage: `${BUY}
+      h.grant(3_000_000);
+      buy('tweezers.speed'); buy('carry.apron'); buy('brush.unlock');
+      if (!h.command({ t: 'tool', tool: 1 })) throw new Error('brush refused');
+      h.look(0.3, -0.62);
+      h.overlay('none');
+      for (let i = 0; i < 4; i++) h.play(10, { aimYaw: 0.3, aimPitch: -0.62, buttons: ${BTN_USE} }, 1 / 6);
+      h.play(1, { aimYaw: 0.3, aimPitch: -0.62, buttons: ${BTN_USE} }, 0.05);`,
+  },
+  {
+    name: 'scraper',
+    stage: `${BUY}
+      h.grant(900_000_000);
+      buy('paper.cert'); buy('carry.apron', 5); buy('carry.tub', 4); buy('tweezers.speed');
+      buy('brush.unlock'); buy('brush.radius', 4); buy('scraper.unlock');
+      if (!h.command({ t: 'tool', tool: 2 })) throw new Error('scraper refused');
+      const s0 = h.state();
+      h.teleport(s0.player.u + 6 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+      h.overlay('none');
+      // one lane along +u (a frame at the start, two on the way, one at the end) ...
+      const push = { yaw: 0, aimYaw: 0, aimPitch: -0.5, mf: 1, buttons: ${BTN_USE} };
+      h.play(1, push, 0.05);
+      for (let i = 0; i < 3; i++) h.play(56, push, 0.2);
+      h.play(20, { yaw: 0, aimYaw: 0, aimPitch: -0.5 }, 0.05);
+      if (h.placed().lane < 3) throw new Error('the lane guide remembers no lane');
+      // ... then a step across and back the other way, looking down at the blade
+      const s1 = h.state();
+      h.teleport(s1.player.u, s1.player.v + 1.0 / ${R_TUBE});
+      h.look(Math.PI, -0.95);
+      for (let i = 0; i < 3; i++) h.play(6, { yaw: Math.PI, aimYaw: Math.PI, aimPitch: -0.95, mf: 1, buttons: ${BTN_USE} }, 0.1);`,
+  },
+  {
+    name: 'timeclock',
+    stage: `${PLUCK_N}${BUY}
+      h.grant(50_000_000);
+      buy('paper.cert'); buy('crew.ants');
+      const s0 = h.state();
+      if (!h.command({ t: 'place', kind: 'colony', u: s0.player.u + 5 / ${R_MAJOR}, v: s0.player.v - 3 / ${R_TUBE} })) throw new Error('colony refused');
+      pluckN(30);
+      h.stepTicks(2400, {});
+      pluckN(30);
+      h.overlay('none');
+      h.screen('clock');
+      h.advance(1.2, 4);`,
+  },
 ];
 
 /** Layout problems in the interface: text that overflows its box, or anything visible off-screen. */
@@ -124,7 +236,23 @@ async function layoutProblems(page: Page): Promise<string[]> {
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       const label = `${el.className || el.tagName} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
-      if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) out.push(`off-screen: ${label}`);
+      // What of it can be seen: its box cut by every ancestor that clips (a
+      // scrolling list, a card). Rows scrolled out of a list are not off-screen.
+      let l = r.left;
+      let t = r.top;
+      let rr = r.right;
+      let b = r.bottom;
+      for (let a = el.parentElement; a && a !== root; a = a.parentElement) {
+        const acs = getComputedStyle(a);
+        if (acs.overflowX === 'visible' && acs.overflowY === 'visible') continue;
+        const ar = a.getBoundingClientRect();
+        l = Math.max(l, ar.left);
+        t = Math.max(t, ar.top);
+        rr = Math.min(rr, ar.right);
+        b = Math.min(b, ar.bottom);
+      }
+      const seen = rr > l && b > t;
+      if (seen && (l < -1 || t < -1 || rr > vw + 1 || b > vh + 1)) out.push(`off-screen: ${label}`);
       if (cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) {
         out.push(`overflows its box (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}): ${label}`);
       }

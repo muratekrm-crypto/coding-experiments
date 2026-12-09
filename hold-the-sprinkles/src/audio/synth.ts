@@ -232,7 +232,192 @@ export function uiClick(): Float32Array {
   return finish(buf, 0.16);
 }
 
-export type SoundName = 'thump' | 'fill' | 'dull' | 'rattle' | 'tally' | 'register' | 'hop' | 'land' | 'ui' | `tick${number}`;
+/** A purchase, part one: a rubber stamp coming down on paper. */
+export function stamp(): Float32Array {
+  const buf = new Float32Array(len(0.16));
+  const n = new Noise(4242);
+  let phase = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const f = 120 + 90 * Math.exp(-t / 0.012);
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const thud = Math.sin(phase) * Math.exp(-t / 0.03);
+    const paper = n.next() * Math.exp(-t / 0.008) * 0.55;
+    buf[i] = thud + paper;
+  }
+  biquad(buf, 'lp', 2600, 0.7);
+  return finish(buf, 0.42);
+}
+
+/** A purchase, part two: the cash drawer slides out and knocks against its stop. */
+export function drawer(): Float32Array {
+  const buf = new Float32Array(len(0.32));
+  const n = new Noise(5150);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // a rolling rattle that speeds up, then the knock at the end of its travel
+    const roll = t < 0.16 ? n.next() * (0.25 + 0.75 * (t / 0.16)) * (0.6 + 0.4 * Math.sin(2 * Math.PI * (40 + 160 * t) * t)) : 0;
+    const tk = t - 0.17;
+    const knock = tk > 0 ? (Math.sin(2 * Math.PI * 310 * tk) + 0.6 * Math.sin(2 * Math.PI * 1830 * tk) * Math.exp(-tk / 0.01)) * Math.exp(-tk / 0.035) : 0;
+    const coins = tk > 0.01 ? Math.sin(2 * Math.PI * 3520 * tk) * Math.exp(-(tk - 0.01) / 0.06) * 0.22 : 0;
+    buf[i] = roll * 0.35 + knock + coins;
+  }
+  biquad(buf, 'hp', 160, 0.7);
+  return finish(buf, 0.4, 10);
+}
+
+/** One mallet note (a small marimba): a fundamental, a soft fourth partial, a quick decay. */
+function mallet(buf: Float32Array, at: number, freq: number, amp: number, decay: number): void {
+  const start = Math.floor(at * SAMPLE_RATE);
+  for (let i = start; i < buf.length; i++) {
+    const t = (i - start) / SAMPLE_RATE;
+    const env = (1 - Math.exp(-t / 0.0015)) * Math.exp(-t / decay);
+    if (env < 1e-4 && t > 0.05) break;
+    buf[i] += amp * env * (Math.sin(2 * Math.PI * freq * t) + 0.25 * Math.sin(2 * Math.PI * freq * 3.98 * t) * Math.exp(-t / (decay * 0.25)));
+  }
+}
+
+/** A tile is finished: a three-note rising figure. */
+export function tileFigure(): Float32Array {
+  const buf = new Float32Array(len(0.55));
+  mallet(buf, 0, 1046.5, 0.8, 0.09);
+  mallet(buf, 0.065, 1318.5, 0.85, 0.09);
+  mallet(buf, 0.13, 1568, 1, 0.16);
+  return finish(buf, 0.3, 12);
+}
+
+/** Many tiles a second: one bright shimmer, two seconds long and loopable without a seam. */
+export function shimmerLoop(): Float32Array {
+  const total = len(2.0);
+  const buf = new Float32Array(total);
+  const n = new Noise(777);
+  const notes = [1046.5, 1318.5, 1568, 2093, 2637, 3136];
+  for (let k = 0; k < 140; k++) {
+    const at = ((n.next() + 1) / 2) * 2.0;
+    const f = notes[Math.floor(((n.next() + 1) / 2) * notes.length) % notes.length];
+    const amp = 0.3 + 0.7 * ((n.next() + 1) / 2);
+    const start = Math.floor(at * SAMPLE_RATE);
+    const dur = len(0.25);
+    for (let i = 0; i < dur; i++) {
+      const t = i / SAMPLE_RATE;
+      buf[(start + i) % total] += amp * Math.sin(2 * Math.PI * f * t) * (1 - Math.exp(-t / 0.002)) * Math.exp(-t / 0.06);
+    }
+  }
+  let m = 0;
+  for (let i = 0; i < total; i++) m = Math.max(m, Math.abs(buf[i]));
+  for (let i = 0; i < total; i++) buf[i] *= 0.22 / m;
+  return buf;
+}
+
+/** A zone is certified: a slow chord swell, warm and round. */
+export function chordSwell(): Float32Array {
+  const buf = new Float32Array(len(2.2));
+  const chord = [261.63, 329.63, 392.0, 523.25, 587.33];
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = Math.min(1, t / 0.45) ** 2 * Math.exp(-Math.max(0, t - 0.45) / 0.6);
+    const trem = 1 + 0.12 * Math.sin(2 * Math.PI * 5.2 * t);
+    let x = 0;
+    for (let k = 0; k < chord.length; k++) {
+      const f = chord[k];
+      x += (Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * 2 * f * t)) * (k === 4 ? 0.5 : 1);
+    }
+    buf[i] = x * env * trem;
+  }
+  biquad(buf, 'lp', 3200, 0.7);
+  return finish(buf, 0.42, 60);
+}
+
+/** A zone is finished: the longest jingle in the game, a little run up and a held chord. */
+export function jingle(): Float32Array {
+  const buf = new Float32Array(len(3.2));
+  const run: [number, number][] = [
+    [0.0, 392.0],
+    [0.12, 523.25],
+    [0.24, 659.25],
+    [0.36, 783.99],
+    [0.54, 659.25],
+    [0.66, 783.99],
+    [0.84, 1046.5],
+  ];
+  for (const [at, f] of run) mallet(buf, at, f, 1, 0.22);
+  for (const f of [523.25, 659.25, 783.99, 1046.5]) mallet(buf, 1.08, f, 0.7, 0.9);
+  mallet(buf, 1.08, 261.63, 0.8, 1.1);
+  return finish(buf, 0.45, 80);
+}
+
+/** Grains of a dry texture, loopable: the brush (soft bristle swish) and the scraper (gritty push). */
+function grainLoop(seed: number, grains: number, grainMs: number, bp: number, q: number, peak: number): Float32Array {
+  const total = len(1.0);
+  const buf = new Float32Array(total);
+  const n = new Noise(seed);
+  const g = len(grainMs / 1000);
+  for (let k = 0; k < grains; k++) {
+    const at = Math.floor(((n.next() + 1) / 2) * total);
+    const amp = 0.2 + 0.8 * ((n.next() + 1) / 2) ** 2;
+    for (let i = 0; i < g; i++) buf[(at + i) % total] += n.next() * Math.sin((Math.PI * i) / g) * amp;
+  }
+  biquad(buf, 'bp', bp, q);
+  let m = 0;
+  for (let i = 0; i < total; i++) m = Math.max(m, Math.abs(buf[i]));
+  for (let i = 0; i < total; i++) buf[i] *= peak / m;
+  return buf;
+}
+
+export const brushLoop = (): Float32Array => grainLoop(2024, 900, 9, 2600, 0.8, 0.22);
+export const scrapeLoop = (): Float32Array => grainLoop(4048, 1400, 6, 1100, 0.9, 0.26);
+
+/** Something put down on the glaze: two soft knocks. */
+export function setDown(): Float32Array {
+  const buf = new Float32Array(len(0.22));
+  const n = new Noise(61);
+  for (const [at, f, a] of [
+    [0, 140, 1],
+    [0.07, 190, 0.55],
+  ] as const) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    for (let i = start; i < buf.length; i++) {
+      const t = (i - start) / SAMPLE_RATE;
+      buf[i] += a * (Math.sin(2 * Math.PI * f * t) + n.next() * 0.3) * Math.exp(-t / 0.025);
+    }
+  }
+  biquad(buf, 'lp', 1400, 0.7);
+  return finish(buf, 0.3);
+}
+
+/** Something picked up: a short rising blip. */
+export function pickUp(): Float32Array {
+  const buf = new Float32Array(len(0.12));
+  let phase = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    phase += (2 * Math.PI * (420 * 2 ** (t / 0.12))) / SAMPLE_RATE;
+    buf[i] = Math.sin(phase) * Math.sin(Math.PI * (t / 0.12)) ** 2;
+  }
+  return finish(buf, 0.18);
+}
+
+export type SoundName =
+  | 'thump'
+  | 'fill'
+  | 'dull'
+  | 'rattle'
+  | 'tally'
+  | 'register'
+  | 'hop'
+  | 'land'
+  | 'ui'
+  | 'stamp'
+  | 'drawer'
+  | 'tile'
+  | 'shimmer'
+  | 'chord'
+  | 'jingle'
+  | 'brush'
+  | 'scrape'
+  | 'set'
+  | 'pickup'
+  | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
 export function buildAll(): Map<SoundName, Float32Array> {
@@ -247,5 +432,15 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('hop', hop());
   m.set('land', land());
   m.set('ui', uiClick());
+  m.set('stamp', stamp());
+  m.set('drawer', drawer());
+  m.set('tile', tileFigure());
+  m.set('shimmer', shimmerLoop());
+  m.set('chord', chordSwell());
+  m.set('jingle', jingle());
+  m.set('brush', brushLoop());
+  m.set('scrape', scrapeLoop());
+  m.set('set', setDown());
+  m.set('pickup', pickUp());
   return m;
 }

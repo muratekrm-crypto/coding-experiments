@@ -29,13 +29,13 @@ export function freeToPlace(sim: Sim, kind: PlaceKind): number {
 export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number): RefuseReason | null {
   if (!Number.isFinite(u) || !Number.isFinite(v)) return 'spot';
   if (freeToPlace(sim, kind) <= 0) return 'noPermit';
-  if (Math.abs(v) > V_MAX - PLACE_TUNING.edgeClear / R_TUBE) return 'spot';
-  if (surfDist(u, v, 0, 0) < PLACE_TUNING.padClear) return 'spot';
+  if (Math.abs(v) > V_MAX - PLACE_TUNING.edgeClear / R_TUBE) return 'edge';
+  if (surfDist(u, v, 0, 0) < PLACE_TUNING.padClear) return 'pad';
   const s = sim.s;
   if (kind === 'inlet') {
-    for (const i of s.inlets) if (surfDist(u, v, i.u, i.v) < PLACE_TUNING.inletSpacing) return 'spot';
+    for (const i of s.inlets) if (surfDist(u, v, i.u, i.v) < PLACE_TUNING.inletSpacing) return 'crowded';
   } else {
-    for (const c of s.colonies) if (surfDist(u, v, c.u, c.v) < PLACE_TUNING.colonySpacing) return 'spot';
+    for (const c of s.colonies) if (surfDist(u, v, c.u, c.v) < PLACE_TUNING.colonySpacing) return 'crowded';
   }
   return null;
 }

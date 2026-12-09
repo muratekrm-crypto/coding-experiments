@@ -196,4 +196,9 @@ export const STAT_COMBINE: Partial<Record<StatKey, 'add' | 'mul'>> = {
   pouchCap: 'add',
 };
 
+/** Added to a stat when it is shown: the ant unlock brings the first colony, so 'more colonies' 1 means 2 in all. */
+export const STAT_SHOW_ADD: Partial<Record<StatKey, number>> = {
+  antColonies: 1,
+};
+
 export const STAT_KEYS = Object.keys(STAT_DEFAULTS) as StatKey[];

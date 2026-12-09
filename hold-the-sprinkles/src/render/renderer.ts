@@ -3,17 +3,21 @@
 // It reads the simulation and the camera view each frame and decides nothing.
 
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform } from 'three';
+import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
-import { DU, DV, GU, V_MAX, surfaceFrame, surfacePoint, tileOfCell } from '../sim/geom.ts';
-import type { Sim, SimEvent } from '../sim/state.ts';
+import { DU, DV, GU, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint, tileOfCell } from '../sim/geom.ts';
+import type { PlaceKind } from '../sim/place.ts';
+import { BTN_USE, type Sim, type SimEvent } from '../sim/state.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
-import { makeDonut, type DonutUniforms } from './donut.ts';
+import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, POUR_PIECES_PER_FRAME } from './fx.ts';
 import { Hand } from './hand.ts';
+import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes } from './pass.ts';
+import { Placed, standAt } from './placed.ts';
 import { SignAtlas } from './signs.ts';
 import { WorldTextures } from './worldtex.ts';
 
@@ -98,6 +102,15 @@ function lightRig(): Record<string, IUniform> {
 const _p = new Float64Array(3);
 const _f = new Float64Array(9);
 
+/** Cell coordinates for the frosting shader's uniforms. */
+function cellX(u: number): number {
+  const cx = u / DU;
+  return cx - Math.floor(cx / GU) * GU;
+}
+function cellY(v: number): number {
+  return (v + V_MAX) / DV;
+}
+
 export class GameRenderer {
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGLRenderer;
@@ -109,6 +122,8 @@ export class GameRenderer {
   readonly highlight: Highlight;
   readonly fx: Effects;
   readonly hand: Hand;
+  readonly placed: Placed;
+  readonly lanes = new LaneGuide();
   readonly atlas = new SignAtlas();
   readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
   /** Feedback counters for tests: the aim outline was shown this frame, and on how many sprinkles. */
@@ -137,6 +152,12 @@ export class GameRenderer {
   private readonly fwd = new Vector3();
   private readonly ids = new Uint32Array(8);
   private lost = false;
+  /** Shadow slots the Pass props use; placed things take the rest. */
+  private passBlobs = 0;
+  private readonly blobTmp: number[] = [];
+  private readonly feet = new Matrix4();
+  /** Placing something: the tool in the hand rests out of view. */
+  private placing = false;
 
   constructor(canvas: HTMLCanvasElement, opts: { antialias: boolean }) {
     this.canvas = canvas;
@@ -153,6 +174,7 @@ export class GameRenderer {
     this.highlight = new Highlight(this.assets, false);
     this.fx = new Effects(this.assets, this.shared, false);
     this.hand = new Hand(this.shared, false);
+    this.placed = new Placed(this.shared, false);
     this.backdrop = makeBackdrop(this.shared, false);
 
     // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
@@ -160,7 +182,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -191,11 +213,13 @@ export class GameRenderer {
       this.scene.add(m);
     }
     const blobs = this.donut.uBlob.value as Vector4[];
+    this.passBlobs = Math.min(BLOB_SLOTS, model.blobs.length);
     for (let i = 0; i < blobs.length; i++) {
-      if (i < model.blobs.length) blobs[i].copy(model.blobs[i]);
+      if (i < this.passBlobs) blobs[i].copy(model.blobs[i]);
       else blobs[i].set(0, 0, 1, 0);
     }
-    this.donut.uBlobCount.value = Math.min(blobs.length, model.blobs.length);
+    this.donut.uBlobCount.value = this.passBlobs;
+    this.lanes.reset();
     this.atlas.redraw();
   }
 
@@ -265,6 +289,8 @@ export class GameRenderer {
       this.pouchMix[topping]++;
       if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
       this.pulse = 1;
+    } else if (ev.t === 'stroke') {
+      this.hand.stroke(sim.d.brushRate);
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -274,6 +300,25 @@ export class GameRenderer {
       this.pourSeen = 0;
       if (sim.s.pouchN === 0) this.pouchMix.fill(0);
     }
+  }
+
+  /**
+   * While placing: the see-through model at (u, v), tinted when the spot is
+   * refused, and a ring on the glaze showing how far it will reach.
+   */
+  setGhost(kind: PlaceKind | null, u: number, v: number, ok: boolean, radius: number, placing = kind !== null): void {
+    this.placing = placing;
+    this.placed.setGhost(kind, u, v, ok);
+    const ring = this.donut.uRing2.value as Vector4;
+    if (!kind) {
+      ring.w = 0;
+      return;
+    }
+    ring.set(cellX(u), cellY(v), radius, 0.95);
+    // darker than the glaze so the line reads on every frosting colour
+    const col = this.donut.uRing2Col.value as Vector3;
+    if (ok) col.set(0.03, 0.36, 0.33);
+    else col.set(0.75, 0.03, 0.06);
   }
 
   /** Point the pour stream at an inlet's mouth. */
@@ -368,13 +413,51 @@ export class GameRenderer {
     }
     this.highlight.set(Math.max(0, topping), this.ids, n, pulse, this.highContrast);
     this.outlined = n;
+    // The tool's footprint on the glaze, before and while it acts: the tweezers'
+    // catch ring, the brush's disc at the aim, the scraper's blade ahead of the feet.
+    const p = sim.s.p;
+    const tool = p.tool;
     const ring = this.donut.uRing.value as Vector4;
-    if (aim.ok) {
-      const cx = (((aim.u / DU) % GU) + GU) % GU;
-      ring.set(cx, (aim.v + V_MAX) / DV, sim.d.snapRadius + (sim.d.multiPluck > 1 ? 0.09 : 0), n > 0 ? 0.35 : 0.6);
+    if (aim.ok && tool !== TOOL_SCRAPER) {
+      const brush = tool === TOOL_BRUSH;
+      const r = brush ? sim.d.brushRadius : sim.d.snapRadius + (sim.d.multiPluck > 1 ? 0.09 : 0);
+      ring.set(cellX(aim.u), cellY(aim.v), r, brush ? 0.8 : n > 0 ? 0.35 : 0.6);
     } else {
       ring.w = 0;
     }
+    const strip = this.donut.uStrip.value as Vector4;
+    const stripDir = this.donut.uStripDir.value as Vector4;
+    const guide = this.donut.uGuide.value as Vector4;
+    const guideS = this.donut.uGuideS.value as Vector4;
+    const scraping = tool === TOOL_SCRAPER;
+    if (scraping) {
+      const c = Math.cos(p.yaw);
+      const sn = Math.sin(p.yaw);
+      const ahead = TOOL_TUNING.bladeAhead;
+      strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.bladeWidth / 2, 0.07);
+      stripDir.set(c, sn, 0.55, p.load > 0 ? 1 : 0);
+    } else {
+      stripDir.z = 0;
+    }
+    this.lanes.update(view.u, view.v, p.yaw, scraping && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.5, sim.d.bladeWidth / 2);
+    const g = scraping ? this.lanes.guide(view.u, view.v) : null;
+    if (g) {
+      guide.set(cellX(g.u), cellY(g.v), g.cos, g.sin);
+      guideS.set(0.42, 0, cellX(view.u), cellY(view.v));
+    } else {
+      guideS.x = 0;
+    }
+
+    // What the player placed, the ant trails, and soft shadows under the nearest of them.
+    this.placed.update(sim, dt);
+    const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
+    const blobs = this.donut.uBlob.value as Vector4[];
+    const room = Math.min(nb, BLOB_SLOTS - this.passBlobs);
+    for (let i = 0; i < room; i++) {
+      const b = this.blobTmp;
+      blobs[this.passBlobs + i].set(cellX(b[i * 3]), cellY(b[i * 3 + 1]), b[i * 3 + 2], 0.38);
+    }
+    this.donut.uBlobCount.value = this.passBlobs + room;
 
     // Effects: the pouch sits at the hip, a little to the right.
     surfaceFrame(view.u, view.v, _f);
@@ -400,11 +483,18 @@ export class GameRenderer {
     const tv = Math.tan((this.camera.fov * Math.PI) / 360);
     this.backdrop.uTan.value.set(tv * this.camera.aspect, tv);
 
+    standAt(view.u, view.v, p.yaw, this.feet);
     this.hand.update(dt, this.camMatrix, {
       speed: view.speed,
       yawRate: view.yawRate,
       pitchRate: view.pitchRate,
       calm: this.reducedMotion ? 1 : 0,
+      tool,
+      feet: this.feet,
+      bladeAhead: TOOL_TUNING.bladeAhead,
+      bladeWidth: sim.d.bladeWidth,
+      loaded: p.load > 0 ? 1 : 0,
+      resting: this.placing,
     });
 
     const gl = this.gl;
@@ -426,6 +516,7 @@ export class GameRenderer {
   }
 
   dispose(): void {
+    this.placed.dispose();
     this.tex.dispose();
     this.gl.dispose();
   }

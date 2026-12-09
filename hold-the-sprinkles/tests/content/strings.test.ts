@@ -7,14 +7,15 @@ import * as fontkit from 'fontkit';
 import { describe, expect, it } from 'vitest';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
-import { pseudo, tableKeys } from '../../src/i18n/index.ts';
+import { CATALOG } from '../../src/content/catalog.ts';
+import { catKey, pseudo, tableKeys } from '../../src/i18n/index.ts';
 
 const en = EN as Record<string, string>;
 const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 /** Strings that are the same in both languages on purpose. */
-const SAME_IN_BOTH = new Set(['hud.pouchCount']);
+const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'unit.cm', 'unit.m', 'unit.mult', 'unit.deg']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -49,6 +50,21 @@ describe('string table', () => {
     const implied = new Set<string>(tableKeys());
     const unused = Object.keys(en).filter((k) => !literals.has(k) && !implied.has(k));
     expect(unused).toEqual([]);
+  });
+
+  it('keeps catalog text inside its limits: names 22 characters, descriptions two short lines, flavour one line', () => {
+    for (const item of CATALOG) {
+      if (item.planned) continue;
+      for (const table of [en, tr]) {
+        const name = table[catKey(item, 'name')];
+        const desc = table[catKey(item, 'desc')];
+        const flavour = table[catKey(item, 'flavour')];
+        expect([...name].length, item.id).toBeLessThanOrEqual(22);
+        expect([...desc].length, item.id).toBeLessThanOrEqual(120);
+        expect([...flavour].length, item.id).toBeLessThanOrEqual(64);
+        expect(flavour.includes('\n'), item.id).toBe(false);
+      }
+    }
   });
 
   it('can draw every character of every string in every bundled face', () => {

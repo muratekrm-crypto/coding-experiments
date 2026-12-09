@@ -1,11 +1,18 @@
 // The heads-up display. It reads the simulation each frame and touches the DOM
 // only when something it shows has changed. It never changes the game.
 
-import { fmtFixed, fmtInt, fmtMoney, fmtPercent, getLocale, t, toolNameKey, type StrKey } from '../i18n/index.ts';
+import { CATALOG, findItem } from '../content/catalog.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_SCRAPER } from '../content/tools.ts';
+import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
-import type { Sim, SimEvent } from '../sim/state.ts';
+import type { PlaceKind } from '../sim/place.ts';
+import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
+import type { Target } from '../app/interact.ts';
+import { rateRows } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
-import { POUCH, TWEEZERS, keycap } from './icons.ts';
+import { el, fillRich, keyMark } from './dom.ts';
+import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { fmtNum, itemValues } from './values.ts';
 
 export interface HudFrame {
   sim: Sim;
@@ -21,16 +28,28 @@ export interface HudFrame {
   reducedMotion: boolean;
   centreDot: boolean;
   highContrast: boolean;
+  /** Labels of the bindings the prompts name, on the device in use. */
+  useGlyph: string;
+  catalogGlyph: string;
+  /** What Interact would do here (app/interact.ts), and placement mode. */
+  target: Target;
+  placing: PlaceKind | null;
+  placeWhy: RefuseReason | 'far' | null;
+  /** The player stands where the catalog can be opened. */
+  atCatalog: boolean;
+  laneLocked: boolean;
 }
 
-export type OverlayMode = 'start' | 'resume' | 'none';
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: HTMLElement): HTMLElementTagNameMap[K] => {
-  const e = document.createElement(tag);
-  e.className = cls;
-  if (parent) parent.appendChild(e);
-  return e;
+/** Placement refusals the prompt explains. */
+const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
+  pad: 'hud.place.bad.pad',
+  edge: 'hud.place.bad.edge',
+  crowded: 'hud.place.bad.crowded',
+  far: 'hud.place.bad.far',
+  spot: 'hud.place.bad.far',
 };
+
+export type OverlayMode = 'start' | 'resume' | 'none';
 
 /** Money earned per minute over the last minute, on the presentation clock. */
 class RateMeter {
@@ -70,8 +89,16 @@ export class Hud {
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
   private readonly pouchCount: HTMLElement;
+  private readonly tool: HTMLElement;
+  private readonly toolPic: HTMLElement;
   private readonly toolName: HTMLElement;
   private readonly toolFoot: HTMLElement;
+  private readonly toolSlots: HTMLElement;
+  private readonly statFlash: HTMLElement;
+  private statTimer = 0;
+  private readonly panel: HTMLElement;
+  private panelIn = 0;
+  private panelKey = '';
   private readonly reticle: HTMLElement;
   private readonly prompt: HTMLElement;
   private readonly hint: HTMLElement;
@@ -81,7 +108,7 @@ export class Hud {
   private readonly overlayBtn: HTMLButtonElement;
   private overlayMode: OverlayMode = 'start';
   private readonly rate = new RateMeter();
-  private shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '' };
+  private shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
   private popTimer = 0;
   private hintTimer = 0;
   private edgeTimer = 0;
@@ -113,11 +140,17 @@ export class Hud {
     this.pouchCount = el('div', 'pouch-count', ptext);
     this.pouch.addEventListener('animationend', () => this.pouch.classList.remove('bounce'));
 
-    const tool = el('div', 'hud-tool tag', this.root);
-    tool.innerHTML = TWEEZERS;
-    const ttext = el('div', 'tool-text', tool);
+    this.statFlash = el('div', 'stat-flash tag', this.root);
+    this.statFlash.setAttribute('role', 'status');
+    this.panel = el('div', 'hud-panel tag hidden', this.root);
+
+    this.tool = el('div', 'hud-tool tag', this.root);
+    this.toolPic = el('div', 'tool-pic', this.tool);
+    this.toolPic.innerHTML = TWEEZERS;
+    const ttext = el('div', 'tool-text', this.tool);
     this.toolName = el('div', 'tool-name', ttext);
     this.toolFoot = el('div', 'tool-foot', ttext);
+    this.toolSlots = el('div', 'tool-slots', ttext);
 
     this.reticle = el('div', 'reticle', this.root);
     this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="dot" r="2.2"/></svg>';
@@ -143,7 +176,9 @@ export class Hud {
     this.overlayTitle.textContent = t('app.title');
     this.overlaySub.textContent = t('app.diner');
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '' };
+    this.shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+    this.panelIn = 0;
+    this.panelKey = '';
   }
 
   setOverlay(mode: OverlayMode): void {
@@ -159,12 +194,26 @@ export class Hud {
 
   /** A short hint under the counter, gone after a few seconds. */
   showHint(key: StrKey, seconds = 5): void {
-    this.hint.textContent = t(key);
+    this.showText(t(key), seconds);
+  }
+
+  /** As showHint, with text that is already filled in. */
+  showText(text: string, seconds = 5): void {
+    this.hint.textContent = text;
     this.hint.classList.add('show');
     this.hintTimer = seconds;
   }
 
-  event(ev: SimEvent): void {
+  /** After a purchase, the stat it changed shows its new value for two seconds. */
+  flashStat(text: string): void {
+    this.statFlash.textContent = text;
+    this.statFlash.classList.remove('show');
+    void this.statFlash.offsetWidth;
+    this.statFlash.classList.add('show');
+    this.statTimer = 2;
+  }
+
+  event(ev: SimEvent, sim?: Sim): void {
     switch (ev.t) {
       case 'pluck':
         if (ev.index === 0) {
@@ -188,6 +237,23 @@ export class Hud {
         break;
       case 'blocked':
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
+        break;
+      case 'buy': {
+        const idx = findItem(ev.item);
+        if (!sim || idx < 0 || CATALOG[idx].zones) break;
+        const v = itemValues(sim, idx);
+        this.flashStat(t('hud.stat', { item: t(catKey(CATALOG[idx], 'name')), v: v.cur ?? t('cat.new') }));
+        break;
+      }
+      case 'cert':
+        if (ev.credit) this.showText(t('hud.credit'), 7);
+        else this.showText(t('hud.certified', { zone: t(zoneNameKey(ev.zone)) }), 4);
+        break;
+      case 'zoneDone':
+        this.showText(ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) }), 5);
+        break;
+      case 'place':
+        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : 'hud.placed.colony', 3);
         break;
       default:
         break;
@@ -249,32 +315,63 @@ export class Hud {
     if (tool !== sh.tool) {
       sh.tool = tool;
       this.toolName.textContent = t(toolNameKey(tool));
+      this.toolPic.innerHTML = TOOL_ICONS[tool] ?? TWEEZERS;
+      this.tool.style.setProperty('--accent', TOOLS[tool].accent);
     }
-    const foot = t('hud.foot.tweezers', { n: fmtInt(Math.max(1, Math.round(d.multiPluck))), r: fmtFixed(d.snapRadius * 100, 0) });
+    let foot: string;
+    if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
+    else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
+    else foot = t('hud.foot.tweezers', { n: fmtInt(Math.max(1, Math.round(d.multiPluck))), r: fmtNum(d.snapRadius * 100, 1) });
+    if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
     if (foot !== sh.foot) {
       sh.foot = foot;
       this.toolFoot.textContent = foot;
     }
+    // The tools the player owns, by their number key; the one in hand is marked.
+    let slots = '';
+    for (let i = 0; i < TOOLS.length; i++) {
+      const u = TOOLS[i].unlock;
+      if (u === null || d[u] >= 1) slots += `${i}${i === tool ? '*' : ''},`;
+    }
+    if (slots !== sh.slots) {
+      sh.slots = slots;
+      this.toolSlots.textContent = '';
+      const owned = slots.split(',').filter(Boolean);
+      if (owned.length > 1) {
+        for (const o of owned) {
+          const k = el('span', o.endsWith('*') ? 'slot current' : 'slot', this.toolSlots);
+          k.textContent = String(Number.parseInt(o, 10) + 1);
+        }
+      }
+    }
 
     // Contextual prompt: the most useful single line, or nothing.
+    const key = keyMark(f.interactGlyph);
     let prompt = '';
-    if (this.edgeTimer > 0) {
-      this.edgeTimer -= f.dt;
-      prompt = t('hud.edge');
-    } else if (s.pourInlet >= 0) prompt = t('hud.pouring');
-    else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key: '\u0000' });
+    if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
+    if (f.placing) {
+      const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
+      prompt = why ? t(why) : t(f.placing === 'inlet' ? 'hud.place.inlet' : 'hud.place.colony', { use: keyMark(f.useGlyph), back: key });
+    } else if (this.edgeTimer > 0) prompt = t('hud.edge');
+    else if (s.pourInlet >= 0) prompt = f.sim.pourSaturated ? t('hud.saturated', { n: fmtInt(d.inletIntake) }) : t('hud.pouring');
+    else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
     else if (s.pouchN >= cap) prompt = t('hud.pouchFull');
+    else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
+    else if (f.target?.t === 'clock') prompt = t('hud.openClock', { key });
+    else if (f.target?.t === 'pickup') prompt = t(f.target.kind === 'inlet' ? 'hud.pickup.inlet' : 'hud.pickup.colony', { key });
+    else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
+    else if (f.target?.t === 'place') prompt = t(f.target.kind === 'inlet' ? 'hud.place.ready.inlet' : 'hud.place.ready.colony', { key, n: fmtInt(f.target.free) });
     if (prompt !== sh.prompt) {
       sh.prompt = prompt;
-      if (prompt.includes('\u0000')) {
-        const [a, b] = prompt.split('\u0000');
-        this.prompt.textContent = '';
-        this.prompt.append(a);
-        this.prompt.insertAdjacentHTML('beforeend', keycap(f.interactGlyph));
-        this.prompt.append(b);
-      } else if (prompt) this.prompt.textContent = prompt;
+      if (prompt) fillRich(this.prompt, prompt);
       this.prompt.classList.toggle('show', prompt !== '');
     }
+
+    if (this.statTimer > 0) {
+      this.statTimer -= f.dt;
+      if (this.statTimer <= 0) this.statFlash.classList.remove('show');
+    }
+    this.updatePanel(f);
 
     const aim = f.sim.aim;
     const ret = `${aim.ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
@@ -293,7 +390,33 @@ export class Hud {
     }
   }
 
-  /** A full-screen notice (no WebGL, lost context). */
+  /**
+   * The small Time Clock panel: sprinkles a second and dollars a minute for
+   * the player and each crew type, with a trend arrow. Shown once there is a
+   * crew to compare with; refreshed once a second.
+   */
+  private updatePanel(f: HudFrame): void {
+    this.panelIn -= f.dt;
+    if (this.panelIn > 0) return;
+    this.panelIn = 1;
+    const rows = rateRows(f.sim);
+    const show = rows.length > 1;
+    this.panel.classList.toggle('hidden', !show);
+    if (!show) return;
+    const key = rows.map((r) => `${r.who}${fmtRate(r.perSec)}${r.trend}${fmtMoney(r.mcPerMin)}`).join('|');
+    if (key === this.panelKey) return;
+    this.panelKey = key;
+    this.panel.textContent = '';
+    for (const r of rows) {
+      const line = el('div', 'panel-row', this.panel);
+      el('span', 'panel-who', line).textContent = t(r.who === 'you' ? 'hud.panel.you' : 'hud.panel.ants');
+      el('span', 'panel-rate', line).textContent = t('unit.perSec', { v: fmtRate(r.perSec) });
+      const tr = el('span', `panel-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, line);
+      if (r.trend !== 0) tr.innerHTML = arrow(r.trend > 0 ? 'up' : 'down');
+      el('span', 'panel-money', line).textContent = t('fmt.perMin', { v: fmtMoney(r.mcPerMin) });
+    }
+  }
+
   /** A message pinned to the screen; with seconds, it removes itself. */
   static notice(parent: HTMLElement, text: string, seconds = 0): HTMLElement {
     const n = el('div', 'notice tag', parent);

@@ -19,6 +19,8 @@ const MAX_VOICES = 24;
 
 export interface LoopHandle {
   setGain(g: number): void;
+  /** Playback rate: denser and brighter above 1. */
+  setRate(r: number): void;
   stop(): void;
 }
 
@@ -126,7 +128,7 @@ export class AudioEngine {
     this.played.set(name, (this.played.get(name) ?? 0) + 1);
     const ctx = this.ctx;
     const buf = this.buffers.get(name);
-    if (!ctx || !buf || ctx.state !== 'running') return { setGain: () => undefined, stop: () => undefined };
+    if (!ctx || !buf || ctx.state !== 'running') return { setGain: () => undefined, setRate: () => undefined, stop: () => undefined };
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
@@ -140,6 +142,9 @@ export class AudioEngine {
     return {
       setGain: (x: number) => {
         if (!stopped) g.gain.setTargetAtTime(x, ctx.currentTime, 0.05);
+      },
+      setRate: (r: number) => {
+        if (!stopped) src.playbackRate.setTargetAtTime(r, ctx.currentTime, 0.08);
       },
       stop: () => {
         if (stopped) return;

@@ -11,9 +11,18 @@ export const SLOT_KEY = 'slot1';
 export const BACKUP_KEY = 'slot1.backup';
 
 /** Presentation state saved with the game: where the camera looked. */
+/** What the interface remembers between sessions (nothing here changes the rules). */
+export interface UiMemory {
+  /** The Supply Locker has been opened once (it stops blinking). */
+  seenLocker: boolean;
+  /** Catalog branches the player has looked at (their tabs stop blinking). */
+  visited: string[];
+}
+
 export interface SaveExtras {
   yaw: number;
   pitch: number;
+  ui?: UiMemory;
 }
 
 interface Envelope {
@@ -125,7 +134,7 @@ export class SaveManager {
         const pitch = Number(env.extras?.pitch);
         return {
           sim,
-          extras: { yaw: Number.isFinite(yaw) ? yaw : state.p.yaw, pitch: Number.isFinite(pitch) ? pitch : -0.4 },
+          extras: { yaw: Number.isFinite(yaw) ? yaw : state.p.yaw, pitch: Number.isFinite(pitch) ? pitch : -0.4, ui: readUi(env.extras?.ui) },
           savedAt: rec.savedAt,
           fromBackup: key === BACKUP_KEY,
         };
@@ -147,4 +156,12 @@ export class SaveManager {
     await this.store.delete(BACKUP_KEY);
     this.reset();
   }
+}
+
+/** Interface memory from a save, or nothing if it is missing or malformed. */
+export function readUi(raw: unknown): UiMemory | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as { seenLocker?: unknown; visited?: unknown };
+  const visited = Array.isArray(r.visited) ? r.visited.filter((x): x is string => typeof x === 'string').slice(0, 16) : [];
+  return { seenLocker: r.seenLocker === true, visited };
 }

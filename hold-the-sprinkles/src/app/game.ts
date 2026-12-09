@@ -3,11 +3,13 @@
 // from each tick go to the renderer, the sound and the HUD, which only react.
 
 import { EYE_HEIGHT } from '../sim/geom.ts';
+import { atCatalog } from '../sim/catalog.ts';
 import { inletInReach } from '../sim/inlets.ts';
-import { DT, clearDirty, createSim, neutralInput, type InputFrame, type Sim } from '../sim/state.ts';
+import { DT, clearDirty, createSim, neutralInput, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
 import { SPAWN } from '../content/pass.ts';
+import { TOOLS } from '../content/tools.ts';
 import type { AudioEngine } from '../audio/engine.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Input } from '../platform/input.ts';
@@ -15,9 +17,12 @@ import type { SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
 import type { Controls } from './controls.ts';
-import type { SaveManager } from './save.ts';
+import { Interact } from './interact.ts';
+import type { SaveManager, UiMemory } from './save.ts';
 
 const AUTOSAVE_SECONDS = 30;
+/** After a purchase the game is saved this soon (a held buy button saves once, at the end). */
+const SAVE_AFTER_BUY = 1.5;
 
 function wrapPi(a: number): number {
   return a - 2 * Math.PI * Math.floor(a / (2 * Math.PI) + 0.5);
@@ -32,6 +37,14 @@ export interface GameParts {
   sfx: Sfx;
   saves: SaveManager;
   settings: SettingsStore;
+  /** Other listeners for simulation events (screens). */
+  listeners?: ((ev: SimEvent, sim: Sim) => void)[];
+  /** True while a screen is open over the world. */
+  screenOpen?: () => boolean;
+  /** Interface memory to store with the save. */
+  uiMemory?: () => UiMemory;
+  /** Once per display frame, after the HUD (screens over the world). */
+  onFrame?: (dt: number) => void;
 }
 
 export class Game {
@@ -42,6 +55,8 @@ export class Game {
   /** Ticks stepped since boot, and commands applied, for the run log. */
   ticks = 0;
   readonly commandLog: { tick: number; cmd: Command }[] = [];
+  /** What Interact does here, and placement mode. */
+  readonly interact = new Interact();
   /** The player's position before and after the last tick, for interpolation. */
   private prevU = 0;
   private prevV = 0;
@@ -54,6 +69,7 @@ export class Game {
   /** Set by tests that drive the clock themselves. */
   manualClock = false;
   private readonly view: View = { u: 0, v: 0, eye: EYE_HEIGHT, yaw: 0, pitch: 0, speed: 0, yawRate: 0, pitchRate: 0 };
+  private readonly aimOut = { yaw: 0, pitch: 0 };
 
   constructor(sim: Sim, parts: GameParts) {
     this.sim = sim;
@@ -116,19 +132,22 @@ export class Game {
     const sim = this.sim;
     const { controls, renderer, sfx, hud } = this.parts;
     for (const cmd of controls.takeCommands()) {
-      applyCommand(sim, cmd);
+      const ok = applyCommand(sim, cmd);
       this.commandLog.push({ tick: sim.s.tick, cmd });
       if (this.commandLog.length > 4096) this.commandLog.shift();
+      if (ok && cmd.t === 'buy') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     if (scripted) Object.assign(this.inp, scripted);
     else controls.frame(this.inp);
     this.syncPrev();
     step(sim, this.inp);
     this.ticks++;
+    const extra = this.parts.listeners ?? [];
     for (const ev of sim.ev) {
       renderer.onEvent(sim, ev);
       sfx.event(ev, sim);
-      hud.event(ev);
+      hud.event(ev, sim);
+      for (const fn of extra) fn(ev, sim);
     }
     sim.ev.length = 0;
   }
@@ -164,6 +183,16 @@ export class Game {
     clearDirty(this.sim);
 
     const st = settings.s;
+    const it = this.interact;
+    controls.aim(this.aimOut);
+    it.update(this.sim, this.aimOut.yaw, this.aimOut.pitch);
+    controls.suppressUse = it.placing !== null;
+    controls.owns = (tool) => {
+      const u = TOOLS[tool]?.unlock;
+      return u === null || (u !== undefined && this.sim.d[u] >= 1);
+    };
+    controls.currentTool = () => this.sim.s.p.tool;
+    renderer.setGhost(it.ghost.on ? it.placing : null, it.ghost.u, it.ghost.v, it.ghost.ok, it.ghost.radius);
     const tanV = Math.tan((renderer.camera.fov * Math.PI) / 360);
     const tanH = tanV * renderer.camera.aspect;
     const w = window.innerWidth;
@@ -179,8 +208,16 @@ export class Game {
       reducedMotion: st.reducedMotion,
       centreDot: st.centreDot,
       highContrast: st.highContrastReticle,
+      useGlyph: input.glyph('use'),
+      catalogGlyph: input.glyph('catalog'),
+      target: it.target,
+      placing: it.placing,
+      placeWhy: it.placing && it.ghost.why ? it.ghost.why : null,
+      atCatalog: atCatalog(this.sim) && !(this.parts.screenOpen?.() ?? false),
+      laneLocked: controls.laneLocked,
     });
     sfx.frame(this.sim, dt);
+    this.parts.onFrame?.(dt);
 
     if (this.running) {
       this.saveIn -= dt;
@@ -192,6 +229,6 @@ export class Game {
   }
 
   save(): Promise<boolean> {
-    return this.parts.saves.save(this.sim, { yaw: this.parts.controls.yaw, pitch: this.parts.controls.pitch });
+    return this.parts.saves.save(this.sim, { yaw: this.parts.controls.yaw, pitch: this.parts.controls.pitch, ui: this.parts.uiMemory?.() });
   }
 }

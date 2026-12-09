@@ -1,0 +1,798 @@
+/* Screens over the world: the catalog (a laminated diner menu) and the Time
+   Clock. They do not stop the world, so the counter and wages stay in view
+   above them. Sizes are in rem (see ui/scale.ts); 1rem is 16 px at 1280 x 800. */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 6.4rem 1rem 1rem;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(59, 34, 24, 0.22);
+  transition: opacity var(--t-ui) var(--ease-out);
+}
+
+.screen.hidden {
+  display: none;
+}
+
+/* While a screen is open the play prompts step aside; counter and wages stay. */
+.hud.screen-open .reticle,
+.hud.screen-open .hud-prompt,
+.hud.screen-open .hint,
+.hud.screen-open .hud-tool,
+.hud.screen-open .hud-pouch,
+.hud.screen-open .hud-panel,
+.hud.screen-open .stat-flash {
+  visibility: hidden;
+}
+
+/* --- the laminated menu ------------------------------------------------------ */
+
+.menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(58rem, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.32) 44%, rgba(255, 255, 255, 0) 50%),
+    var(--mint);
+  border: 3px solid var(--choc);
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--choc);
+  overflow: hidden;
+  /* Without paint containment Chromium (seen with SwiftShader) culled a strip of
+     the WebGL canvas above the card, and the page background showed through. The
+     card already clips its content, so this changes nothing that can be seen. */
+  contain: paint;
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 0.9rem 0.8rem;
+  background: var(--teal);
+  border-bottom: 3px solid var(--choc);
+}
+
+.menu-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--receipt);
+}
+
+.menu-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.menu-tab {
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  padding: 0.25rem 0.8rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--choc);
+  background: var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--choc);
+  transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
+}
+
+.menu-tab:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.menu-tab.current {
+  background: var(--butter);
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+.menu-tab:focus-visible,
+.cat-buy:focus-visible,
+.cat-place:focus-visible,
+.menu-close:focus-visible {
+  outline: 3px solid var(--cherry);
+  outline-offset: 3px;
+}
+
+.tab-new {
+  display: none;
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--cherry);
+  border: 2px solid var(--choc);
+}
+
+.menu-tab.blink .tab-new {
+  display: block;
+}
+
+/* One of the two interface loops the brief allows: blink until visited. */
+.menu-tab.blink {
+  animation: tab-blink 1.2s steps(2, jump-none) infinite;
+}
+
+@keyframes tab-blink {
+  0% {
+    background: var(--receipt);
+  }
+  100% {
+    background: var(--pink);
+  }
+}
+
+.menu-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.8rem 0.9rem 0.4rem;
+  scrollbar-color: var(--teal) transparent;
+}
+
+.menu-page.hidden,
+.menu-group.hidden,
+.cat-row.hidden {
+  display: none;
+}
+
+.group-title {
+  margin: 0.3rem 0 0.45rem;
+  padding-bottom: 0.15rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--choc);
+  border-bottom: 2px solid var(--cherry);
+}
+
+/* --- a row: picture, text, values, price tag ---------------------------------- */
+
+.cat-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) 12.5rem 8.2rem;
+  grid-template-areas:
+    'pic main side buy'
+    'pic needs needs buy';
+  column-gap: 0.8rem;
+  align-items: center;
+  margin: 0 0 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--receipt);
+  border: 2px solid var(--choc);
+  border-radius: 10px;
+}
+
+.cat-row.focus {
+  box-shadow: 0 0 0 3px var(--choc);
+}
+
+.cat-pic {
+  grid-area: pic;
+  align-self: start;
+}
+
+.cat-pic .icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.cat-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.cat-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.cat-desc {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.cat-flavour {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: rgba(59, 34, 24, 0.75);
+}
+
+.cat-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cat-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.cat-pips i {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  box-sizing: border-box;
+  border: 2px solid var(--choc);
+  border-radius: 50%;
+}
+
+.cat-pips i.on {
+  background: var(--cherry);
+}
+
+.cat-values {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-values .icon-arrow {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--cherry);
+}
+
+.cat-next {
+  color: var(--teal);
+}
+
+.cat-chip {
+  padding: 0 0.45rem;
+  border: 2px solid var(--choc);
+  border-radius: 6px;
+  background: var(--butter);
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cat-payback {
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.cat-payback:empty {
+  display: none;
+}
+
+/* The price tag: an enamel tag with a punched hole. Shape and mark carry the state. */
+.cat-buy {
+  grid-area: buy;
+  position: relative;
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 3.2rem;
+  padding: 0.3rem 0.5rem 0.5rem 1.1rem;
+  color: var(--choc);
+  background: var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: 4px 4px 0 var(--choc);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  touch-action: none;
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
+}
+
+.cat-buy::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.25rem;
+  border: 2px solid var(--choc);
+  border-radius: 50%;
+  background: var(--mint);
+}
+
+.cat-buy .mark {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+}
+
+.cat-row.affordable .cat-buy {
+  background: var(--butter);
+}
+
+.cat-row.affordable .cat-buy:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.cat-row.affordable .cat-buy:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+.cat-row.short .cat-buy,
+.cat-row.near .cat-buy {
+  cursor: default;
+}
+
+.cat-row.short .cat-buy {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.cat-row.locked {
+  background: #e7ece9;
+  border-style: dashed;
+}
+
+.cat-row.locked .cat-pic {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+
+.cat-row.locked .cat-buy {
+  cursor: default;
+  background: var(--chrome);
+  box-shadow: none;
+  color: rgba(59, 34, 24, 0.7);
+}
+
+.cat-row.maxed {
+  background: #d6efe9;
+}
+
+.cat-row.maxed .cat-buy {
+  cursor: default;
+  background: var(--aqua);
+  box-shadow: none;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+}
+
+.cat-bar {
+  position: absolute;
+  left: 1rem;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  height: 0.3rem;
+  border-radius: 2px;
+  background: rgba(59, 34, 24, 0.15);
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--teal);
+}
+
+.cat-row.affordable .cat-bar,
+.cat-row.locked .cat-bar,
+.cat-row.maxed .cat-bar {
+  display: none;
+}
+
+.cat-needs {
+  grid-area: needs;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin-top: 0.2rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  color: var(--cherry);
+}
+
+.cat-needs.empty {
+  display: none;
+}
+
+.cat-row:not(.locked) .cat-needs {
+  color: var(--teal);
+}
+
+.cat-place {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.1rem 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--choc);
+  background: var(--aqua);
+}
+
+.cat-place.hidden {
+  display: none;
+}
+
+/* PAID: a rubber stamp at a slight angle, 140 ms overshoot. */
+.cat-stamp {
+  position: absolute;
+  right: 1.2rem;
+  top: 50%;
+  padding: 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  color: var(--cherry);
+  border: 3px solid var(--cherry);
+  border-radius: 6px;
+  background: rgba(250, 250, 247, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-8deg);
+}
+
+.cat-stamp.show {
+  animation: stamp-in 1.1s linear both;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-8deg) scale(1.7);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  12.7% {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-8deg) scale(0.9);
+  }
+  19% {
+    transform: translateY(-50%) rotate(-8deg) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-50%) rotate(-8deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-8deg) scale(1);
+  }
+}
+
+.reduced-motion .cat-stamp.show {
+  animation-name: stamp-plain;
+}
+
+@keyframes stamp-plain {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.reduced-motion .menu-tab.blink {
+  animation: none;
+  background: var(--pink);
+}
+
+/* --- footer -------------------------------------------------------------------- */
+
+.menu-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0.9rem 0.65rem;
+  border-top: 3px solid var(--choc);
+  background: var(--check);
+}
+
+.menu-wages {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-message {
+  flex: 1 1 10rem;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--cherry);
+}
+
+.menu-help {
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.menu-close {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.2rem 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--choc);
+  background: var(--butter);
+}
+
+.menu-close:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.menu-close:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+/* Narrow or short windows: the row stacks instead of shrinking the text. */
+@media (max-width: 1000px) {
+  .cat-row {
+    grid-template-columns: 3.2rem minmax(0, 1fr) 8.2rem;
+    grid-template-areas:
+      'pic main buy'
+      'pic side buy'
+      'pic needs needs';
+  }
+}
+
+/* --- the Time Clock ------------------------------------------------------------ */
+
+.clock-menu {
+  width: min(52rem, 100%);
+}
+
+.clock-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  padding: 0.9rem 1rem;
+  align-content: start;
+}
+
+@media (max-width: 900px) {
+  .clock-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.clock-card {
+  padding: 0.55rem 0.8rem 0.7rem;
+  background: var(--receipt);
+  border: 2px solid var(--choc);
+  border-radius: 10px;
+}
+
+.clock-card .group-title {
+  margin: 0 0 0.4rem;
+}
+
+.clock-rate-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto 1.2rem;
+  column-gap: 0.9rem;
+  row-gap: 0.25rem;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-h {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.clock-rate-grid .num {
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.clock-who {
+  font-weight: 700;
+}
+
+.clock-rate-grid .total {
+  border-top: 2px dashed rgba(59, 34, 24, 0.35);
+  padding-top: 0.2rem;
+}
+
+/* the total row has no trend: no rule over the empty cell either */
+.clock-rate-grid .total:empty {
+  border-top: none;
+}
+
+.clock-trend {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.clock-trend svg {
+  width: 100%;
+  height: 100%;
+}
+
+.clock-act {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 3.2rem;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.clock-bar {
+  position: relative;
+  height: 0.85rem;
+  border: 2px solid var(--choc);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.clock-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--teal);
+  transition: width var(--t-ui) var(--ease-out);
+}
+
+.act-walk .clock-bar-fill {
+  background: var(--butter);
+}
+
+.act-pour .clock-bar-fill {
+  background: var(--aqua);
+}
+
+.act-full .clock-bar-fill {
+  background: var(--pink);
+}
+
+.act-idle .clock-bar-fill {
+  background: #b9b2a8;
+}
+
+.clock-act-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-suggestion {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.clock-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.clock-legend .swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--choc);
+  border-radius: 3px;
+}
+
+.swatch.you {
+  background: var(--teal);
+}
+
+.swatch.crew {
+  background: var(--butter);
+  margin-left: 0.5rem;
+}
+
+.clock-graph-max {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.clock-graph svg {
+  display: block;
+  width: 100%;
+  height: 7rem;
+}
+
+.clock-graph .bar-you {
+  fill: var(--teal);
+}
+
+.clock-graph .bar-crew {
+  fill: var(--butter);
+}
+
+.clock-graph .graph-base {
+  stroke: var(--choc);
+  stroke-width: 2;
+}
+
+.clock-total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.2rem 0;
+  font-weight: 700;
+}
+
+.clock-total-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-bar-fill {
+    transition: none;
+  }
+}

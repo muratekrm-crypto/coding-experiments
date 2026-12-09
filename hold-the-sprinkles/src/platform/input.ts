@@ -193,6 +193,7 @@ export class Input {
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
   private wantLock = false;
+  private softLock = false;
   private readonly dispose: (() => void)[] = [];
 
   constructor(el: HTMLElement, opts: InputOptions) {
@@ -213,11 +214,7 @@ export class Input {
     on(el, 'contextmenu', (e: Event) => e.preventDefault());
     on(window, 'blur', () => this.releaseAll());
     on(document, 'pointerlockchange', () => this.onLockChange());
-    on(document, 'pointerlockerror', () => {
-      this.wantLock = false;
-      this.dragLook = true;
-      for (const fn of this.lockListeners) fn(false, false);
-    });
+    on(document, 'pointerlockerror', () => this.lockFailed());
     const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
     if (kb?.getLayoutMap) {
       kb.getLayoutMap().then(
@@ -336,10 +333,20 @@ export class Input {
 
   // --- pointer lock --------------------------------------------------------------
 
-  /** Ask for the pointer. Must be called from a click or key handler. */
-  requestLock(): void {
+  /** A gamepad button is held right now (menus: hold A to buy). */
+  padHeld(button: number): boolean {
+    return this.padPrev[button] === 1;
+  }
+
+  /**
+   * Ask for the pointer. Must be called from a click or key handler. A soft
+   * request (taking the pointer back after a screen closes) that the browser
+   * refuses does not switch to drag-to-look: the player clicks to resume.
+   */
+  requestLock(soft = false): void {
     if (this.locked) return;
     this.wantLock = true;
+    this.softLock = soft;
     const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | void };
     if (typeof el.requestPointerLock !== 'function') {
       this.dragLook = true;
@@ -365,7 +372,7 @@ export class Input {
   private lockFailed(): void {
     this.wantLock = false;
     if (!this.locked) {
-      this.dragLook = true;
+      if (!this.softLock) this.dragLook = true;
       for (const fn of this.lockListeners) fn(false, false);
     }
   }

@@ -64,6 +64,31 @@ export function colonyIdle(sim: Sim, i: number): boolean {
 }
 
 /**
+ * The k-th cell (0..63) of tile t in the order a colony at (cu, cv) works it:
+ * row by row from the side nearest the colony, each row from its nearer end.
+ */
+export function antOrderCell(cu: number, cv: number, t: number, k: number): number {
+  const fromLowU = wrapPi(cu - tileCenterU(t)) < 0;
+  const fromLowV = cv < tileCenterV(t);
+  const r = k >> 3;
+  const q = k & 7;
+  const row = fromLowV ? r : 7 - r;
+  return tileOriginCell(t) + (row << GU_SHIFT) + (fromLowU ? q : 7 - q);
+}
+
+/** The cell colony i's ants are working now (for the ant lines), or -1 when they stand idle. */
+export function colonyWorkCell(sim: Sim, i: number): number {
+  const t = sim.colonyTarget[i];
+  const c = sim.s.colonies[i];
+  if (t < 0 || !c) return -1;
+  for (let k = 0; k < 64; k++) {
+    const cell = antOrderCell(c.u, c.v, t, k);
+    if (sim.s.rem[cell] !== 0) return cell;
+  }
+  return -1;
+}
+
+/**
  * Ants of colony i take up to `want` sprinkles from the nearest workable tile
  * (and the next ones, if that tile runs out). Returns how many they took; the
  * stragglers of a Clean Sweep they set off come on top, as for the player.
@@ -82,31 +107,25 @@ function antsWork(sim: Sim, i: number, want: number): number {
     if (s.zoneCert[zone] !== 1) continue;
     target = t;
     // work the tile from the corner nearest the colony
-    const c0 = tileOriginCell(t);
-    const fromLowU = wrapPi(c.u - tileCenterU(t)) < 0;
-    const fromLowV = c.v < tileCenterV(t);
     const val = sim.valTool[zone];
-    for (let r = 0; r < 8 && got < want && s.tileDone[t] === 0; r++) {
-      const row = fromLowV ? r : 7 - r;
-      for (let q = 0; q < 8 && got < want && s.tileDone[t] === 0; q++) {
-        const cell = c0 + (row << GU_SHIFT) + (fromLowU ? q : 7 - q);
-        let m = s.rem[cell];
-        if (m === 0) continue;
-        let bits = 0;
-        let n = 0;
-        while (m !== 0 && n < want - got) {
-          const bit = m & -m;
-          m ^= bit;
-          bits |= bit;
-          n++;
-        }
-        const took = removeBits(sim, cell, bits, SRC_ANTS);
-        if (took > 0) {
-          const mc = val * took;
-          s.valueBy[SRC_ANTS] += mc;
-          pay(sim, mc);
-          got += took;
-        }
+    for (let k = 0; k < 64 && got < want && s.tileDone[t] === 0; k++) {
+      const cell = antOrderCell(c.u, c.v, t, k);
+      let m = s.rem[cell];
+      if (m === 0) continue;
+      let bits = 0;
+      let n = 0;
+      while (m !== 0 && n < want - got) {
+        const bit = m & -m;
+        m ^= bit;
+        bits |= bit;
+        n++;
+      }
+      const took = removeBits(sim, cell, bits, SRC_ANTS);
+      if (took > 0) {
+        const mc = val * took;
+        s.valueBy[SRC_ANTS] += mc;
+        pay(sim, mc);
+        got += took;
       }
     }
   }

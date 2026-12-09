@@ -1,6 +1,9 @@
 // The tool in the hand, seen in first person. No arms: a chunky model with a
 // short, snappy use animation. It lives in its own small scene, drawn after
 // the world with a fixed field of view so the FOV setting never distorts it.
+// The tweezers and the pastry brush are held in view; the bench scraper's blade
+// stands on the glaze where the rules clear (bladeAhead in front of the feet),
+// and its pole runs up to the grip at the bottom of the view.
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { MeshBuilder } from './build.ts';
@@ -8,6 +11,9 @@ import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#D5DAE1';
 const CHERRY = '#D7263D';
+const WOOD = '#B07A4A';
+const BRISTLE = '#F3D9A4';
+const TEAL = '#1F7A78';
 
 /** Blade length, strip width at the hinge and at the tip, and thickness, metres. */
 const L = 0.22;
@@ -70,6 +76,39 @@ function blade(side: 1 | -1): MeshBuilder {
   return b;
 }
 
+/** The pastry brush along +x from the grip end: handle, ferrule, flat bristles. */
+function brushModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  b.push().rotate(1, Math.PI / 2);
+  b.color(WOOD, 0.35).cyl(0, 0, 0, 0.15, 0.0075, 10);
+  b.color(CHERRY, 0.4).cyl(0, 0, 0.0, 0.02, 0.008, 10);
+  b.color(CHROME, 0.93).cyl(0, 0, 0.15, 0.176, 0.0095, 12);
+  b.pop();
+  b.color(BRISTLE, 0.2).box(0.2, 0, 0, 0.05, 0.009, 0.034);
+  b.color('#E9C98C', 0.15).box(0.229, 0, 0, 0.01, 0.007, 0.032);
+  return b;
+}
+
+/** The scraper's blade, one metre across (y) so its width can be set by scaling; it stands on z = 0. */
+function bladeModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  b.color('#AEB6C1', 0.9).box(0, 0, 0.065, 0.012, 1, 0.1);
+  b.color(TEAL, 0.3).box(0, 0, 0.009, 0.018, 1.0, 0.018);
+  b.color(CHERRY, 0.45).box(-0.004, 0, 0.12, 0.03, 1.01, 0.022);
+  return b;
+}
+
+/** The scraper's pole, one metre long along +x from the blade's bracket to the grip. */
+function poleModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  b.push().rotate(1, Math.PI / 2);
+  b.color(CHROME, 0.9).cyl(0, 0, -0.02, 0.06, 0.022, 10);
+  b.color(WOOD, 0.35).cyl(0, 0, 0.06, 0.86, 0.016, 10);
+  b.color(TEAL, 0.3).cyl(0, 0, 0.86, 1.0, 0.02, 10);
+  b.pop();
+  return b;
+}
+
 export interface HandMotion {
   /** Ground speed, metres per second. */
   speed: number;
@@ -78,6 +117,16 @@ export interface HandMotion {
   pitchRate: number;
   /** 0 with full motion effects, 1 when reduced motion is on. */
   calm: number;
+  /** The tool in hand (TOOL_TWEEZERS, TOOL_BRUSH, TOOL_SCRAPER). */
+  tool: number;
+  /** World from the feet: x along the walking heading, z up the normal, origin on the glaze. */
+  feet: Matrix4;
+  /** The scraper: how far ahead of the feet the blade stands, its width, metres; 1 while it is loaded. */
+  bladeAhead: number;
+  bladeWidth: number;
+  loaded: number;
+  /** Something is being placed: the tool rests, lowered out of view. */
+  resting: boolean;
 }
 
 export class Hand {
@@ -86,12 +135,25 @@ export class Hand {
   /** Counter for the feedback tests: use animations started. */
   jabs = 0;
   private readonly tool = new Group();
+  private readonly brush = new Group();
+  private readonly blade: Mesh;
+  private readonly pole: Mesh;
   private readonly bladeA: Mesh;
   private readonly bladeB: Mesh;
   private readonly local = new Matrix4();
   private readonly tmp = new Matrix4();
   private jab = 1;
   private jabDur = 0.16;
+  /** Brush strokes: 0..1 through the current dab. */
+  private dab = 1;
+  private dabDur = 0.2;
+  /** 0..1: lowering out of view and back up when the tool changes. */
+  private swap = 1;
+  private shown = 0;
+  /** 0..1: how far the tool is lowered to rest. */
+  private rest = 0;
+  private readonly grip = new Vector3();
+  private readonly bladeAt = new Vector3();
   private walk = 0;
   private swayX = 0;
   private swayY = 0;
@@ -117,7 +179,28 @@ export class Hand {
     }
     this.tool.matrixAutoUpdate = false;
     this.scene.add(this.tool);
+    const brushMesh = new Mesh(brushModel().geometry(), mat);
+    brushMesh.frustumCulled = false;
+    this.brush.add(brushMesh);
+    this.brush.matrixAutoUpdate = false;
+    this.brush.visible = false;
+    this.scene.add(this.brush);
+    this.blade = new Mesh(bladeModel().geometry(), mat);
+    this.pole = new Mesh(poleModel().geometry(), mat);
+    for (const m of [this.blade, this.pole]) {
+      m.frustumCulled = false;
+      m.matrixAutoUpdate = false;
+      m.visible = false;
+      this.scene.add(m);
+    }
     this.camera.matrixAutoUpdate = false;
+  }
+
+  /** A brush stroke: a quick dab and sweep, shorter as strokes come faster. */
+  stroke(ratePerSec: number): void {
+    this.dab = 0;
+    this.dabDur = Math.min(0.24, Math.max(0.09, 0.7 / Math.max(0.1, ratePerSec)));
+    this.jabs++;
   }
 
   /** A pluck happened: jab and pinch. The animation shortens as the pluck rate rises. */
@@ -137,6 +220,16 @@ export class Hand {
   /** Follow the main camera. worldFromCamera is the main camera's matrixWorld. */
   update(dt: number, worldFromCamera: Matrix4, motion: HandMotion): void {
     const live = 1 - motion.calm;
+    if (motion.tool !== this.shown) {
+      // lower the old tool, then raise the new one
+      if (this.swap >= 1) this.swap = 0;
+      if (this.swap >= 0.5 || motion.calm > 0) this.shown = motion.tool;
+    }
+    if (this.swap < 1) this.swap = Math.min(1, this.swap + dt / (motion.calm > 0 ? 0.001 : 0.26));
+    const restTo = motion.resting ? 1 : 0;
+    this.rest = motion.calm > 0 ? restTo : this.rest + (restTo - this.rest) * Math.min(1, dt * 10);
+    const drop = (this.swap < 1 ? Math.sin(this.swap * Math.PI) * 0.09 : 0) + this.rest * 0.16;
+    if (this.dab < 1) this.dab = Math.min(1, this.dab + dt / this.dabDur);
     if (this.jab < 1) this.jab = Math.min(1, this.jab + dt / this.jabDur);
     // out fast, back slower; the pinch holds in the middle
     const j = this.jab;
@@ -153,9 +246,25 @@ export class Hand {
     const bobX = Math.cos(this.walk * 0.5) * 0.004 * this.bobAmp * live;
     const bobY = -Math.abs(Math.sin(this.walk * 0.5)) * 0.005 * this.bobAmp * live;
 
+    this.tool.visible = this.shown === 0;
+    this.brush.visible = this.shown === 1;
+    this.blade.visible = this.shown === 2;
+    this.pole.visible = this.shown === 2;
+    if (this.shown === 2) {
+      this.poseScraper(worldFromCamera, motion, bobX, bobY - drop, live);
+      this.followCamera(worldFromCamera);
+      return;
+    }
+    const brushing = this.shown === 1;
+    // the dab: down onto the glaze, then a short sweep across
+    const d = this.dab;
+    const down = d >= 1 ? 0 : d < 0.35 ? d / 0.35 : 1 - (d - 0.35) / 0.65;
+    const dab = down * down * (3 - 2 * down);
+    const sweep = d >= 1 ? 0 : Math.sin(d * Math.PI);
     // Camera space: x right, y up, -z ahead. The joined end shows at the bottom right; the tips sit under the reticle.
-    this.hinge.set(0.136 + bobX + this.swayX * 0.012 * live, -0.097 + bobY - this.swayY * 0.01 * live, -0.27);
-    this.tips.set(0.036, -0.05 - punch * 0.004, -0.44 - punch * 0.02);
+    this.hinge.set(0.136 + bobX + this.swayX * 0.012 * live, -0.097 + bobY - this.swayY * 0.01 * live - drop, -0.27);
+    if (brushing) this.tips.set(0.03 + sweep * 0.014, -0.062 - dab * 0.016 - drop, -0.43 - dab * 0.012);
+    else this.tips.set(0.036, -0.05 - punch * 0.004 - drop, -0.44 - punch * 0.02);
     const ax = this.ax.subVectors(this.tips, this.hinge);
     const len = ax.length();
     ax.multiplyScalar(1 / len);
@@ -164,16 +273,50 @@ export class Hand {
     ay.addScaledVector(ax, -ay.dot(ax)).normalize();
     const az = this.az.crossVectors(ax, ay);
     const s = len / L;
-    this.local.set(ax.x * s, ay.x, az.x, this.hinge.x, ax.y * s, ay.y, az.y, this.hinge.y, ax.z * s, ay.z, az.z, this.hinge.z, 0, 0, 0, 1);
-    this.tool.matrix.multiplyMatrices(worldFromCamera, this.local);
-    this.tool.matrixWorldNeedsUpdate = true;
-    const half = OPEN + (SHUT - OPEN) * pinch;
-    const angle = Math.atan(half / L);
-    this.bladeA.rotation.z = angle;
-    this.bladeB.rotation.z = -angle;
+    if (brushing) {
+      // the brush keeps its own length: the tips point the way, the scale stays 1
+      this.local.set(ax.x, ay.x, az.x, this.hinge.x, ax.y, ay.y, az.y, this.hinge.y, ax.z, ay.z, az.z, this.hinge.z, 0, 0, 0, 1);
+      this.brush.matrix.multiplyMatrices(worldFromCamera, this.local);
+      this.brush.matrixWorldNeedsUpdate = true;
+    } else {
+      this.local.set(ax.x * s, ay.x, az.x, this.hinge.x, ax.y * s, ay.y, az.y, this.hinge.y, ax.z * s, ay.z, az.z, this.hinge.z, 0, 0, 0, 1);
+      this.tool.matrix.multiplyMatrices(worldFromCamera, this.local);
+      this.tool.matrixWorldNeedsUpdate = true;
+      const half = OPEN + (SHUT - OPEN) * pinch;
+      const angle = Math.atan(half / L);
+      this.bladeA.rotation.z = angle;
+      this.bladeB.rotation.z = -angle;
+    }
+    this.followCamera(worldFromCamera);
+  }
 
+  private followCamera(worldFromCamera: Matrix4): void {
     this.camera.matrix.copy(worldFromCamera);
     this.camera.matrixWorld.copy(worldFromCamera);
     this.camera.matrixWorldInverse.copy(this.tmp.copy(worldFromCamera).invert());
+  }
+
+  /** The blade on the glaze in the feet's frame; the pole from its bracket up to a grip low in the view. */
+  private poseScraper(worldFromCamera: Matrix4, motion: HandMotion, bobX: number, bobY: number, live: number): void {
+    const shake = motion.loaded * live * Math.sin(performance.now() * 0.19) * 0.004;
+    const f = motion.feet.elements;
+    // blade: x along the heading, scaled to its width across
+    const ahead = motion.bladeAhead + shake;
+    const w = motion.bladeWidth;
+    this.blade.matrix.set(f[0], f[4] * w, f[8], f[12] + f[0] * ahead, f[1], f[5] * w, f[9], f[13] + f[1] * ahead, f[2], f[6] * w, f[10], f[14] + f[2] * ahead, 0, 0, 0, 1);
+    this.blade.matrixWorld.copy(this.blade.matrix);
+    // bracket on top of the blade, a little behind its face
+    this.bladeAt.set(f[12] + f[0] * (ahead - 0.01) + f[8] * 0.13, f[13] + f[1] * (ahead - 0.01) + f[9] * 0.13, f[14] + f[2] * (ahead - 0.01) + f[10] * 0.13);
+    // held at chest height: low in the view when looking ahead, so the pole runs down out of the picture
+    this.grip.set(0.16 + bobX, -0.13 + bobY, -0.34).applyMatrix4(worldFromCamera);
+    const ax = this.ax.subVectors(this.grip, this.bladeAt);
+    const len = ax.length();
+    ax.multiplyScalar(1 / Math.max(1e-6, len));
+    const ay = this.ay.set(f[4], f[5], f[6]);
+    ay.addScaledVector(ax, -ay.dot(ax)).normalize();
+    const az = this.az.crossVectors(ax, ay);
+    const b = this.bladeAt;
+    this.pole.matrix.set(ax.x * len, ay.x, az.x, b.x, ax.y * len, ay.y, az.y, b.y, ax.z * len, ay.z, az.z, b.z, 0, 0, 0, 1);
+    this.pole.matrixWorld.copy(this.pole.matrix);
   }
 }

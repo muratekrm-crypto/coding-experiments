@@ -1,0 +1,136 @@
+// What a press of Interact does where the player stands, and placement mode.
+// Interact opens the Supply Locker or the Time Clock at the Pass, picks up a
+// placed inlet or colony under the reticle (moving is free: everything is
+// refunded), or takes out a free one to put down. While placing, the tool
+// rests; Use sets the thing down where the ghost stands, Interact puts it away.
+// This reads the simulation and returns commands; the rules decide.
+
+import { PASS_PROPS, passProp } from '../content/pass.ts';
+import { PLACE_TUNING } from '../content/place.ts';
+import { atCatalog } from '../sim/catalog.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
+import { inletInReach } from '../sim/inlets.ts';
+import { freeToPlace, spotRefusal, type PlaceKind } from '../sim/place.ts';
+import type { RefuseReason, Sim } from '../sim/state.ts';
+import type { Command } from '../sim/step.ts';
+
+/** How close to a placed inlet or colony the reticle must land to pick it up, metres. */
+export const PICK_RADIUS = 0.9;
+
+export type Target =
+  | { t: 'catalog' }
+  | { t: 'clock' }
+  | { t: 'pickup'; kind: PlaceKind; index: number }
+  | { t: 'place'; kind: PlaceKind; free: number }
+  | null;
+
+export interface Ghost {
+  on: boolean;
+  ok: boolean;
+  u: number;
+  v: number;
+  why: RefuseReason | 'far' | null;
+  /** Radius of what it covers: an inlet's pour range, a colony's ant range. */
+  radius: number;
+}
+
+/** Distance from the player's feet to a prop of the Pass. */
+function propDist(sim: Sim, id: (typeof PASS_PROPS)[number]['id']): number {
+  const p = sim.s.p;
+  const prop = passProp(id);
+  // Props stand in metres around the centre of the pad, as the rules place the chute.
+  return surfDist(p.u, p.v, prop.x / R_MAJOR, prop.y / R_TUBE);
+}
+
+const _hit = new Float64Array(2);
+
+export class Interact {
+  placing: PlaceKind | null = null;
+  readonly ghost: Ghost = { on: false, ok: false, u: 0, v: 0, why: null, radius: 0 };
+  target: Target = null;
+  /** Where the reticle meets the frosting within placing reach (or ok = false). */
+  private readonly aim = { ok: false, u: 0, v: 0 };
+
+  /** Every display frame, after the tick: where the reticle is and what Interact would do. */
+  update(sim: Sim, aimYaw: number, aimPitch: number): void {
+    const p = sim.s.p;
+    const d = castAim(p.u, p.v, EYE_HEIGHT + p.hop, aimYaw, aimPitch, PLACE_TUNING.reach + 4, _hit);
+    this.aim.ok = d >= 0;
+    this.aim.u = _hit[0];
+    this.aim.v = _hit[1];
+    const g = this.ghost;
+    if (this.placing) {
+      if (freeToPlace(sim, this.placing) <= 0) this.placing = null;
+    }
+    if (this.placing) {
+      g.on = this.aim.ok;
+      g.u = this.aim.u;
+      g.v = this.aim.v;
+      g.radius = this.placing === 'inlet' ? PLACE_TUNING.inletRange : sim.d.antRange;
+      if (!this.aim.ok) {
+        g.ok = false;
+        g.why = 'far';
+      } else if (surfDist(p.u, p.v, g.u, g.v) > PLACE_TUNING.reach) {
+        g.ok = false;
+        g.why = 'far';
+      } else {
+        g.why = spotRefusal(sim, this.placing, g.u, g.v);
+        g.ok = g.why === null;
+      }
+      this.target = null;
+      return;
+    }
+    g.on = false;
+    this.target = this.findTarget(sim);
+  }
+
+  private findTarget(sim: Sim): Target {
+    const s = sim.s;
+    const p = s.p;
+    // Pouring comes first: standing at an inlet with something to pour, Interact pours.
+    if (s.pouchN > 0 && inletInReach(sim) >= 0) return null;
+    if (propDist(sim, 'locker') <= passProp('locker').range + 0.4 && atCatalog(sim)) return { t: 'catalog' };
+    if (propDist(sim, 'clock') <= passProp('clock').range + 0.4) return { t: 'clock' };
+    if (this.aim.ok && surfDist(p.u, p.v, this.aim.u, this.aim.v) <= PLACE_TUNING.reach) {
+      let best: Target = null;
+      let bestD = PICK_RADIUS;
+      s.inlets.forEach((inl, i) => {
+        if (inl.kind !== 1) return;
+        const dd = surfDist(this.aim.u, this.aim.v, inl.u, inl.v);
+        if (dd < bestD) {
+          bestD = dd;
+          best = { t: 'pickup', kind: 'inlet', index: i };
+        }
+      });
+      s.colonies.forEach((c, i) => {
+        const dd = surfDist(this.aim.u, this.aim.v, c.u, c.v);
+        if (dd < bestD) {
+          bestD = dd;
+          best = { t: 'pickup', kind: 'colony', index: i };
+        }
+      });
+      if (best) return best;
+    }
+    const inlets = freeToPlace(sim, 'inlet');
+    if (inlets > 0) return { t: 'place', kind: 'inlet', free: inlets };
+    const colonies = freeToPlace(sim, 'colony');
+    if (colonies > 0) return { t: 'place', kind: 'colony', free: colonies };
+    return null;
+  }
+
+  /** Take out a free inlet or colony to put down. */
+  start(kind: PlaceKind): void {
+    this.placing = kind;
+  }
+
+  cancel(): void {
+    this.placing = null;
+    this.ghost.on = false;
+  }
+
+  /** Use while placing: the command that sets it down, or null when the spot is refused. */
+  confirm(): Command | null {
+    if (!this.placing || !this.ghost.on || !this.ghost.ok) return null;
+    return { t: 'place', kind: this.placing, u: this.ghost.u, v: this.ghost.v };
+  }
+}

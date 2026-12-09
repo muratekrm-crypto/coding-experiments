@@ -28,6 +28,17 @@ export class Controls {
   yawRate = 0;
   pitchRate = 0;
   autoWalk = false;
+  /** Lane lock: walking holds the heading it had when the lock went on (the camera still looks around). */
+  laneLocked = false;
+  laneYaw = 0;
+  /** While something is being placed, the tool rests and Use belongs to the placement. */
+  suppressUse = false;
+  /** Which tools the player owns (set by the game from the simulation). */
+  owns: (tool: number) => boolean = (tool) => tool === 0;
+  /** The current tool (set by the game from the simulation). */
+  currentTool: () => number = () => 0;
+  /** A press in play that the interface takes first (placement, Interact); true when it was used. */
+  onPlayPress: ((a: Action) => boolean) | null = null;
   /** Toggle states. */
   private useOn = false;
   private sprintOn = false;
@@ -41,6 +52,8 @@ export class Controls {
   private readonly look = { x: 0, y: 0 };
   /** Called when a press asks for something outside play (open a screen, pause). */
   onAction: ((a: Action) => void) | null = null;
+  /** A tool key was pressed for a tool the player does not own yet. */
+  onToolRefused: ((tool: number) => void) | null = null;
 
   constructor(input: Input, settings: () => Settings) {
     this.input = input;
@@ -64,6 +77,12 @@ export class Controls {
     this.usePressed = false;
     this.hopPressed = false;
     this.autoWalk = false;
+    this.laneLocked = false;
+  }
+
+  /** A command from the interface (the catalog, placement), applied at the next tick. */
+  queue(cmd: Command): void {
+    this.commands.push(cmd);
   }
 
   takeCommands(): Command[] {
@@ -81,9 +100,11 @@ export class Controls {
       this.onAction?.(a);
       return;
     }
+    if (this.onPlayPress?.(a)) return;
     const s = this.settings();
     switch (a) {
       case 'use':
+        if (this.suppressUse) break;
         this.usePressed = true;
         if (s.useMode === 'toggle') this.useOn = !this.useOn;
         break;
@@ -107,8 +128,30 @@ export class Controls {
       case 'tool3':
       case 'tool4':
       case 'tool5':
-      case 'tool6':
-        this.commands.push({ t: 'tool', tool: Number(a.slice(4)) - 1 });
+      case 'tool6': {
+        const tool = Number(a.slice(4)) - 1;
+        if (this.owns(tool)) this.commands.push({ t: 'tool', tool });
+        else this.onToolRefused?.(tool);
+        break;
+      }
+      case 'toolNext':
+      case 'toolPrev': {
+        // Step through the tools the player owns, wrapping round.
+        const dir = a === 'toolNext' ? 1 : -1;
+        const cur = this.currentTool();
+        for (let k = 1; k <= 6; k++) {
+          const tool = (((cur + dir * k) % 6) + 6) % 6;
+          if (this.owns(tool)) {
+            if (tool !== cur) this.commands.push({ t: 'tool', tool });
+            break;
+          }
+        }
+        break;
+      }
+      case 'laneLock':
+        this.laneLocked = !this.laneLocked;
+        this.laneYaw = this.yaw;
+        this.onAction?.(a);
         break;
       default:
         this.onAction?.(a);
@@ -201,7 +244,7 @@ export class Controls {
     const limit = s.speedLimit / 100;
     out.mf = mf * limit;
     out.ms = ms * limit;
-    out.yaw = this.yaw;
+    out.yaw = this.laneLocked ? this.laneYaw : this.yaw;
     this.aim(this.aimOut);
     out.aimYaw = this.aimOut.yaw;
     out.aimPitch = this.aimOut.pitch;
@@ -209,7 +252,7 @@ export class Controls {
     const play = inp.context === 'play';
     if (play) {
       const using = s.useMode === 'toggle' ? this.useOn : inp.down('use');
-      if (using || this.usePressed) b |= BTN_USE;
+      if ((using || this.usePressed) && !this.suppressUse) b |= BTN_USE;
       const sprinting = s.sprintMode === 'toggle' ? this.sprintOn : inp.down('sprint');
       if (sprinting) b |= BTN_SPRINT;
       if (inp.down('hop') || this.hopPressed) b |= BTN_HOP;

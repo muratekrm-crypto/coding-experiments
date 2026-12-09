@@ -1,6 +1,8 @@
 // The string table in use, and formatting bound to the current language.
 // No DOM in here: the rule and content tests import it under Node.
 
+import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/catalog.ts';
+import type { StatUnit } from '../content/stats.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
 import { TR } from '../content/strings/tr.ts';
 import { TOOLS } from '../content/tools.ts';
@@ -128,9 +130,34 @@ export const zoneNameKey = (zone: number): StrKey => k(`zone.${ZONES[zone - 1].k
 export const toppingNameKey = (topping: number): StrKey => k(`topping.${TOPPINGS[topping].id}.name`);
 export const variantNameKey = (topping: number, variant: number): StrKey => k(`variant.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
 
-/** Every key the content tables refer to. */
+/** Catalog rows: name (22 characters), description (two short lines), flavour (one line). */
+export type CatPart = 'name' | 'desc' | 'flavour';
+export const catKey = (item: CatalogItem, part: CatPart): StrKey => k(`cat.${item.id}.${part}`);
+export const branchKey = (b: Branch): StrKey => k(`cat.branch.${b}`);
+export const groupKey = (g: string): StrKey => k(`cat.group.${g}`);
+
+/** The string that prints a value in each unit; null where the bare number is enough. */
+export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
+  flag: null,
+  count: null,
+  sprinkles: null,
+  m: 'unit.m',
+  mps: 'unit.mps',
+  perSec: 'unit.perSec',
+  deg: 'unit.deg',
+  sec: 'unit.sec',
+  mult: 'unit.mult',
+  pct: 'unit.pct',
+};
+
+/** Every key the content tables refer to. Planned catalog rows get their text when their system is built. */
 export function tableKeys(): StrKey[] {
   const out: StrKey[] = [];
+  for (const b of BRANCHES) out.push(branchKey(b));
+  for (const item of CATALOG) {
+    if (item.planned) continue;
+    out.push(catKey(item, 'name'), catKey(item, 'desc'), catKey(item, 'flavour'), groupKey(item.group));
+  }
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {
@@ -149,6 +176,8 @@ export const fmtPrice = (mc: number): string => F.fmtPrice(mc, locale);
 export const fmtCount = (n: number): string => F.fmtCount(n, locale);
 export const fmtRate = (x: number): string => F.fmtRate(x, locale);
 export const fmtPercent = (fraction: number): string => t('fmt.percent', { n: F.fmtPercentNumber(fraction, locale) });
+/** A share rather than progress: "37%", "4.5%". */
+export const fmtShare = (fraction: number): string => t('fmt.percent', { n: F.fmtShareNumber(fraction, locale) });
 export const upper = (s: string): string => F.upper(s, locale);
 
 /** "1 min 40 s", "2 h 5 min", "12 s". */

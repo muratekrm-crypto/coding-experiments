@@ -1,0 +1,245 @@
+// The Time Clock at the Pass, opened with Interact: where the work comes from
+// (the player and each crew type, in sprinkles a second and dollars a minute,
+// with a trend against the minute before), where the time goes (the last five
+// minutes by activity), one plain suggestion, this shift's totals, and a graph
+// of the last ten minutes. It reads the simulation's history and decides nothing.
+
+import { fmtInt, fmtMoney, fmtRate, fmtShare, t, type StrKey } from '../i18n/index.ts';
+import type { UiNav } from '../platform/input.ts';
+import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import type { Sim } from '../sim/state.ts';
+import { activityShares, rateRows, removalSeries, suggestion, type ActivityShares } from './clockdata.ts';
+import { el, setText } from './dom.ts';
+import { arrow } from './icons.ts';
+
+export interface ClockHost {
+  sim(): Sim;
+  close(): void;
+}
+
+const ACTS = ['work', 'walk', 'pour', 'full', 'idle'] as const;
+type Act = (typeof ACTS)[number];
+const ACT_KEYS: Record<Act, StrKey> = {
+  work: 'clock.act.work',
+  walk: 'clock.act.walk',
+  pour: 'clock.act.pour',
+  full: 'clock.act.full',
+  idle: 'clock.act.idle',
+};
+/** The window the activity bars and the report look at, minutes. */
+export const CLOCK_WINDOW_MIN = 5;
+/** Seconds between refreshes while the screen is open. */
+const REFRESH = 1;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const GRAPH_W = 600;
+const GRAPH_H = 120;
+
+export class TimeClockScreen {
+  readonly root: HTMLElement;
+  private readonly host: ClockHost;
+  private readonly list: HTMLElement;
+  private readonly rates: HTMLElement;
+  private readonly actsTitle: HTMLElement;
+  private readonly acts = new Map<Act, { fill: HTMLElement; pct: HTMLElement }>();
+  private readonly report: HTMLElement;
+  private readonly graph: SVGSVGElement;
+  private readonly graphMax: HTMLElement;
+  private readonly removed: HTMLElement;
+  private readonly earned: HTMLElement;
+  private readonly tiles: HTMLElement;
+  private isOpen = false;
+  private refreshIn = 0;
+  private ratesKey = '';
+
+  constructor(parent: HTMLElement, host: ClockHost) {
+    this.host = host;
+    this.root = el('div', 'screen timeclock hidden', parent);
+    this.root.setAttribute('role', 'dialog');
+    this.root.setAttribute('aria-modal', 'false');
+    const menu = el('div', 'menu clock-menu', this.root);
+    const head = el('div', 'menu-head', menu);
+    el('div', 'menu-title', head).dataset.key = 'clock.title';
+    this.list = el('div', 'menu-list clock-body', menu);
+
+    const rates = el('section', 'clock-card clock-rates', this.list);
+    this.rates = el('div', 'clock-rate-grid', rates);
+
+    const acts = el('section', 'clock-card clock-acts', this.list);
+    this.actsTitle = el('h3', 'group-title', acts);
+    for (const a of ACTS) {
+      const row = el('div', `clock-act act-${a}`, acts);
+      el('span', 'clock-act-label', row).dataset.key = ACT_KEYS[a];
+      const bar = el('span', 'clock-bar', row);
+      const fill = el('span', 'clock-bar-fill', bar);
+      const pct = el('span', 'clock-act-pct', row);
+      this.acts.set(a, { fill, pct });
+    }
+
+    const report = el('section', 'clock-card clock-report', this.list);
+    el('h3', 'group-title', report).dataset.key = 'clock.report';
+    this.report = el('p', 'clock-suggestion', report);
+    this.report.setAttribute('role', 'status');
+
+    const graph = el('section', 'clock-card clock-graph', this.list);
+    el('h3', 'group-title', graph).dataset.key = 'clock.graph';
+    const legend = el('div', 'clock-legend', graph);
+    el('span', 'swatch you', legend);
+    el('span', 'legend-label', legend).dataset.key = 'clock.you';
+    el('span', 'swatch crew', legend);
+    el('span', 'legend-label', legend).dataset.key = 'clock.ants';
+    this.graphMax = el('span', 'clock-graph-max', legend);
+    this.graph = document.createElementNS(SVG_NS, 'svg');
+    this.graph.setAttribute('viewBox', `0 0 ${GRAPH_W} ${GRAPH_H}`);
+    this.graph.setAttribute('preserveAspectRatio', 'none');
+    this.graph.setAttribute('aria-hidden', 'true');
+    graph.appendChild(this.graph);
+
+    const shift = el('section', 'clock-card clock-shift', this.list);
+    el('h3', 'group-title', shift).dataset.key = 'clock.shift';
+    const total = (key: StrKey): HTMLElement => {
+      const row = el('div', 'clock-total', shift);
+      el('span', 'clock-total-label', row).dataset.key = key;
+      return el('span', 'clock-total-value', row);
+    };
+    this.removed = total('clock.removed');
+    this.earned = total('clock.earned');
+    this.tiles = total('clock.tiles');
+
+    const foot = el('div', 'menu-foot', menu);
+    el('div', 'menu-help', foot);
+    const close = el('button', 'menu-close tag', foot);
+    close.type = 'button';
+    close.addEventListener('click', () => host.close());
+    this.relabel();
+  }
+
+  get open(): boolean {
+    return this.isOpen;
+  }
+
+  relabel(): void {
+    for (const e of this.root.querySelectorAll<HTMLElement>('[data-key]')) e.textContent = t(e.dataset.key as StrKey);
+    setText(this.actsTitle, t('clock.lastMinutes', { n: CLOCK_WINDOW_MIN }));
+    setText(this.root.querySelector('.menu-close') as HTMLElement, t('cat.close'));
+    this.ratesKey = '';
+    this.refreshIn = 0;
+  }
+
+  show(): void {
+    this.isOpen = true;
+    this.root.classList.remove('hidden');
+    this.list.scrollTop = 0;
+    this.refreshIn = 0;
+    this.frame(0);
+  }
+
+  hide(): void {
+    this.isOpen = false;
+    this.root.classList.add('hidden');
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }
+
+  nav(n: UiNav): void {
+    if (n === 'up') this.list.scrollTop -= 80;
+    else if (n === 'down') this.list.scrollTop += 80;
+  }
+
+  /** Once per display frame; the numbers refresh once a second while the screen is open. */
+  frame(dt: number): void {
+    if (!this.isOpen) return;
+    this.refreshIn -= dt;
+    if (this.refreshIn > 0) return;
+    this.refreshIn = REFRESH;
+    const sim = this.host.sim();
+    this.drawRates(sim);
+    const shares = activityShares(sim, CLOCK_WINDOW_MIN * 60);
+    this.drawActs(shares);
+    const sug = suggestion(sim, shares);
+    setText(this.report, sug.key === null ? t('clock.tooEarly') : t(sug.key, { pct: fmtShare(sug.share) }));
+    this.drawGraph(sim);
+    const s = sim.s;
+    setText(this.removed, fmtInt(TOTAL_SPRINKLES - s.remaining));
+    setText(this.earned, fmtMoney(s.earned));
+    setText(this.tiles, fmtInt(s.tilesDone));
+  }
+
+  private drawRates(sim: Sim): void {
+    const rows = rateRows(sim);
+    let perSec = 0;
+    let mc = 0;
+    for (const r of rows) {
+      perSec += r.perSec;
+      mc += r.mcPerMin;
+    }
+    const key = rows.map((r) => `${r.who}:${fmtRate(r.perSec)}:${fmtMoney(r.mcPerMin)}:${r.trend}`).join('|');
+    if (key === this.ratesKey) return;
+    this.ratesKey = key;
+    const g = this.rates;
+    g.textContent = '';
+    el('span', 'clock-h', g);
+    el('span', 'clock-h num', g).textContent = t('clock.perSec');
+    el('span', 'clock-h num', g).textContent = t('clock.perMin');
+    el('span', 'clock-h', g);
+    for (const r of rows) {
+      el('span', 'clock-who', g).textContent = t(r.who === 'you' ? 'clock.you' : 'clock.ants');
+      el('span', 'num', g).textContent = fmtRate(r.perSec);
+      el('span', 'num', g).textContent = fmtMoney(r.mcPerMin);
+      const tr = el('span', `clock-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, g);
+      if (r.trend !== 0) tr.innerHTML = arrow(r.trend > 0 ? 'up' : 'down');
+    }
+    if (rows.length > 1) {
+      el('span', 'clock-who total', g).textContent = t('clock.total');
+      el('span', 'num total', g).textContent = fmtRate(perSec);
+      el('span', 'num total', g).textContent = fmtMoney(mc);
+      el('span', 'total', g);
+    }
+  }
+
+  private drawActs(shares: ActivityShares): void {
+    for (const a of ACTS) {
+      const parts = this.acts.get(a)!;
+      const v = shares.secs > 0 ? shares[a] : 0;
+      parts.fill.style.width = `${(v * 100).toFixed(1)}%`;
+      setText(parts.pct, fmtShare(v));
+    }
+  }
+
+  /** Stacked bars, one per ten seconds: the player below, crew on top. */
+  private drawGraph(sim: Sim): void {
+    const { you, crew } = removalSeries(sim);
+    let max = 0;
+    for (let i = 0; i < you.length; i++) max = Math.max(max, you[i] + crew[i]);
+    const svg = this.graph;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const base = document.createElementNS(SVG_NS, 'line');
+    base.setAttribute('x1', '0');
+    base.setAttribute('x2', String(GRAPH_W));
+    base.setAttribute('y1', String(GRAPH_H - 0.5));
+    base.setAttribute('y2', String(GRAPH_H - 0.5));
+    base.setAttribute('class', 'graph-base');
+    svg.appendChild(base);
+    setText(this.graphMax, max > 0 ? t('unit.perSec', { v: fmtRate(max) }) : '');
+    if (max <= 0) return;
+    const slots = 60;
+    const w = GRAPH_W / slots;
+    const k = (GRAPH_H - 6) / max;
+    const first = slots - you.length;
+    for (let i = 0; i < you.length; i++) {
+      const x = (first + i) * w + 1;
+      const hy = you[i] * k;
+      const hc = crew[i] * k;
+      if (hy > 0) svg.appendChild(rect(x, GRAPH_H - hy, w - 2, hy, 'bar-you'));
+      if (hc > 0) svg.appendChild(rect(x, GRAPH_H - hy - hc, w - 2, hc, 'bar-crew'));
+    }
+  }
+}
+
+function rect(x: number, y: number, w: number, h: number, cls: string): SVGRectElement {
+  const r = document.createElementNS(SVG_NS, 'rect');
+  r.setAttribute('x', x.toFixed(1));
+  r.setAttribute('y', y.toFixed(1));
+  r.setAttribute('width', w.toFixed(1));
+  r.setAttribute('height', h.toFixed(1));
+  r.setAttribute('class', cls);
+  return r;
+}

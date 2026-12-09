@@ -2,7 +2,7 @@
 // shows more sprinkles cleared or more money than the player has.
 
 import { describe, expect, it } from 'vitest';
-import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtPercentNumber, fmtPrice, upper } from '../../src/i18n/format.ts';
+import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtPercentNumber, fmtPrice, fmtShareNumber, upper } from '../../src/i18n/format.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 
 const CENT = 1_000; // mc
@@ -63,6 +63,19 @@ describe('number formatting', () => {
       prev = v;
     }
     expect(changes).toBeGreaterThan(90);
+  });
+
+  it('shows shares (of time, of a price saved) as whole percent from 10% and one decimal below', () => {
+    expect(fmtShareNumber(0, 'en')).toBe('0');
+    expect(fmtShareNumber(-0.2, 'en')).toBe('0');
+    expect(fmtShareNumber(0.005, 'en')).toBe('0.5');
+    expect(fmtShareNumber(0.045, 'tr')).toBe('4,5');
+    expect(fmtShareNumber(0.0999, 'en')).toBe('9.9');
+    expect(fmtShareNumber(0.1, 'en')).toBe('10');
+    expect(fmtShareNumber(0.376, 'en')).toBe('37');
+    expect(fmtShareNumber(0.999, 'en')).toBe('99');
+    expect(fmtShareNumber(1, 'en')).toBe('100');
+    expect(fmtShareNumber(1.4, 'en')).toBe('100');
   });
 
   it('formats the shift clock and upper-cases Turkish i correctly', () => {

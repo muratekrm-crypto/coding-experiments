@@ -1,8 +1,10 @@
-// The M1 exit test: the toy played through real input only. A real click
-// clocks in (pointer lock and audio need a real gesture), relative mouse
-// movement under pointer lock turns the view, the left button plucks, W walks
-// to the chute and standing there pours. The hooks are used only to read the
-// state and to pick the mouse sensitivity, never to act.
+// The first minutes played through real input only. A real click clocks in
+// (pointer lock and audio need a real gesture), relative mouse movement under
+// pointer lock turns the view, the left button plucks, W walks to the chute and
+// standing there pours. A second trip pays for the first purchase: Tab opens
+// the Supply Locker, a real click buys, and a click on Close takes the pointer
+// back. The hooks are used only to read the state and to pick the mouse
+// sensitivity, never to act.
 //
 // Runs in full Chromium's new headless mode (*.lock.spec.ts): the lightweight
 // headless shell does not deliver movement under pointer lock.
@@ -29,6 +31,8 @@ interface GameState {
   camera: { yaw: number; pitch: number };
   aim: { ok: boolean; n: number; reach: number };
   removedBy: number[];
+  levels: Record<string, number>;
+  screen: string | null;
 }
 interface Feedback {
   flyers: number;
@@ -91,7 +95,46 @@ class Mouse {
   }
 }
 
-test('a first shift through real input: clock in, pluck, walk to the chute, pour, get paid @check', async ({ page }) => {
+/** Hold the left button and sweep the reticle slowly across the sprinkles until the pouch holds n. */
+async function pluckUntil(page: Page, mouse: Mouse, n: number): Promise<void> {
+  await page.mouse.down();
+  let dir = 1;
+  const sweepX0 = mouse.x;
+  for (let i = 0; i < 900; i++) {
+    const s = await state(page);
+    if (s.pouchN >= n) break;
+    const nx = mouse.x + dir * 3;
+    if (Math.abs(nx - sweepX0) > 60) dir = -dir;
+    await mouse.moveTo(mouse.x + dir * 3, mouse.y);
+    await page.waitForTimeout(40);
+  }
+  await page.mouse.up();
+}
+
+/** The angle a - b, the short way round (u wraps at 2 pi). */
+const wrap = (d: number): number => Math.atan2(Math.sin(d), Math.cos(d));
+
+/** Face a point on the donut and hold W until the player stands within `near` metres of it. */
+async function walkTo(page: Page, mouse: Mouse, u: number, v: number, near: number, pitch = -0.3): Promise<void> {
+  const p = (await state(page)).player;
+  await mouse.lookTo(Math.atan2((v - p.v) * R_TUBE, wrap(u - p.u) * R_MAJOR), pitch);
+  await page.keyboard.down('KeyW');
+  try {
+    await expect
+      .poll(
+        async () => {
+          const q = (await state(page)).player;
+          return Math.hypot(wrap(q.u - u) * R_MAJOR, (q.v - v) * R_TUBE);
+        },
+        { timeout: 30_000, intervals: [40] },
+      )
+      .toBeLessThan(near);
+  } finally {
+    await page.keyboard.up('KeyW');
+  }
+}
+
+test('the first minutes through real input: clock in, pluck, pour, get paid, buy from the Supply Locker @check', async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
@@ -128,18 +171,7 @@ test('a first shift through real input: clock in, pluck, walk to the chute, pour
 
   mark('turned to the sprinkles');
   // Hold the left button and sweep the reticle slowly across the sprinkles.
-  await page.mouse.down();
-  let dir = 1;
-  const sweepX0 = mouse.x;
-  for (let i = 0; i < 600; i++) {
-    const s = await state(page);
-    if (s.pouchN >= 10) break;
-    const nx = mouse.x + dir * 3;
-    if (Math.abs(nx - sweepX0) > 60) dir = -dir;
-    await mouse.moveTo(mouse.x + dir * 3, mouse.y);
-    await page.waitForTimeout(40);
-  }
-  await page.mouse.up();
+  await pluckUntil(page, mouse, 10);
 
   const s1 = await state(page);
   mark(`plucked ${s1.pouchN}`);
@@ -184,4 +216,56 @@ test('a first shift through real input: clock in, pluck, walk to the chute, pour
   // the stream: a piece for each sprinkle poured (a fast pour would merge them, but this pouch is small)
   expect(f2.pours).toBe(s1.pouchN);
   await expect(page.locator('.hud-money')).not.toContainText('$0.00');
+
+  // A second trip: back to the sprinkles, enough of them to afford the cheapest item.
+  const PRICE = 25_000; // Forgiving Tips, level 1: $0.25 in mc
+  const perSprinkle = s2.money / s1.pouchN;
+  const need = Math.max(1, Math.ceil((PRICE - s2.money) / perSprinkle));
+  expect(need).toBeLessThanOrEqual(20);
+  await walkTo(page, mouse, s1.player.u, s1.player.v, 0.4);
+  await mouse.lookTo(start.camera.yaw + Math.PI, -0.62);
+  await expect.poll(async () => (await state(page)).aim.ok, { timeout: 10_000 }).toBe(true);
+  await pluckUntil(page, mouse, need);
+  const s3 = await state(page);
+  mark(`plucked ${s3.pouchN} more`);
+  expect(s3.pouchN).toBeGreaterThanOrEqual(need);
+  const q = s3.player;
+  await mouse.lookTo(Math.atan2(chute.y - q.v * R_TUBE, wrap(chute.x / R_MAJOR - q.u) * R_MAJOR), -0.3);
+  await page.keyboard.down('KeyW');
+  await expect.poll(async () => (await state(page)).atInlet, { timeout: 30_000, intervals: [50] }).toBeGreaterThanOrEqual(0);
+  await page.keyboard.up('KeyW');
+  await expect.poll(async () => (await state(page)).pouchN, { timeout: 60_000 }).toBe(0);
+  const s4 = await state(page);
+  mark('poured again');
+  expect(s4.money).toBeGreaterThanOrEqual(PRICE);
+
+  // Tab at the Pass opens the Supply Locker over the running world and gives the pointer back.
+  await page.keyboard.press('Tab');
+  await expect.poll(async () => (await state(page)).screen).toBe('catalog');
+  await page.waitForFunction(() => document.pointerLockElement === null, null, { timeout: 10_000 });
+  const buy = page.getByRole('button', { name: /^Buy Forgiving Tips, \$0\.25$/ });
+  await expect(buy).toBeVisible();
+  const bb = (await buy.boundingBox())!;
+  await page.mouse.click(Math.round(bb.x + bb.width / 2), Math.round(bb.y + bb.height / 2));
+  await expect.poll(async () => (await state(page)).levels['tweezers.snap'] ?? 0).toBe(1);
+  const s5 = await state(page);
+  mark('bought Forgiving Tips');
+  // exactly the price, once: a click is not a hold
+  expect(s5.money).toBe(s4.money - PRICE);
+  expect(s5.remaining).toBe(s4.remaining);
+  await expect(page.locator('.cat-stamp.show')).toHaveCount(1);
+  expect((await feedback(page)).sounds.stamp ?? 0).toBeGreaterThanOrEqual(1);
+  // the next level's price is on the button now
+  await expect(page.getByRole('button', { name: /^Buy Forgiving Tips, \$0\.30$/ })).toBeVisible();
+
+  // A click on Close shuts the screen and takes the pointer back (the click is the gesture it needs).
+  const close = page.getByRole('button', { name: /^close$/i });
+  const cb = (await close.boundingBox())!;
+  mouse.x = Math.round(cb.x + cb.width / 2);
+  mouse.y = Math.round(cb.y + cb.height / 2);
+  await page.mouse.click(mouse.x, mouse.y);
+  await expect.poll(async () => (await state(page)).screen).toBe(null);
+  await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
+  await expect.poll(async () => (await state(page)).locked).toBe(true);
+  mark('back at work');
 });

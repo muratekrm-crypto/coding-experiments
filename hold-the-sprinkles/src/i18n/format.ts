@@ -117,6 +117,16 @@ export function fmtPercentNumber(fraction: number, locale: Locale): string {
   return fmtFixed(p, 6, locale);
 }
 
+/**
+ * A share of something (of the last few minutes, of a price saved up): whole
+ * percent from 10% up, one decimal below, rounded down. Bare number, as above.
+ */
+export function fmtShareNumber(fraction: number, locale: Locale): string {
+  const p = Math.min(1, Math.max(0, fraction)) * 100;
+  if (p <= 0) return '0';
+  return fmtFixed(p, p >= 10 ? 0 : 1, locale);
+}
+
 export interface DurationParts {
   h: number;
   m: number;

@@ -242,8 +242,12 @@ export type SimEvent =
 
 export type SimEventType = SimEvent['t'];
 
-/** Why a command did nothing (shown to the player in plain words). */
-export type RefuseReason = 'money' | 'maxed' | 'locked' | 'planned' | 'notAtPass' | 'noPermit' | 'spot' | 'unknown';
+/**
+ * Why a command did nothing (shown to the player in plain words). Placement:
+ * 'edge' (too near the frosting edge), 'pad' (on the Pass pad), 'crowded' (too
+ * near another of its kind), 'spot' (not a place on the donut at all).
+ */
+export type RefuseReason = 'money' | 'maxed' | 'locked' | 'planned' | 'notAtPass' | 'noPermit' | 'edge' | 'pad' | 'crowded' | 'spot' | 'unknown';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
