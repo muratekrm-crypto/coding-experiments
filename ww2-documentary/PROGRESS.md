@@ -38,7 +38,13 @@ YouTube channel pages readable; Instagram profiles behind login (not observed).
 Picture catalogues (for ARCHIVE scenes): Bundesarchiv picture database open (bild.bundesarchiv.de, signatures such
 as "Bild 183-H26306"); NARA catalogue open with `--browser` (catalog.archives.gov). Closed: USHMM collections
 search (418), IWM collections (bot challenge). CriticalPast is a stock reseller, not an institution (lead only).
-Also closed: core.ac.uk PDFs (bot challenge), Project MUSE.
+Also closed: core.ac.uk PDFs (bot challenge), Project MUSE, prlib.ru (security check), bigenc.ru (401),
+blog.nationalarchives.gov.uk (→ UK Government Web Archive human verification), nls.uk (human verification),
+archiveshub.ac.uk (connection reset), teyit.org (bot challenge), IHRA PDFs (bot challenge), Springer chapters
+(client challenge), Blackwell's (bot challenge). ataturkansiklopedisi.gov.tr renders empty; islamansiklopedisi.org.tr
+partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov works). Michigan State University's
+"Seventeen Moments in Soviet History" (soviethistory.msu.edu, translated documents with named originals) accepted as a
+university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
 ## Next
 - Collect the six analysis research files in `_work/analysis/`, verify passages, write the report.

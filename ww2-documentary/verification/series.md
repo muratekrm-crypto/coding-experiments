@@ -1,7 +1,7 @@
 # Series ledger — recurring facts
 
 Removed (could not be verified):
-- none (no fact dropped; parts narrowed where only one source gives the detail: S.8 day "3 April", S.9 day "6 May", S.24 "signed on 8 May" for Karlshorst — see the notes of those rows)
+- none
 
 ### S.1
 - claim: When the Armistice was signed on 11 November 1918, Winston Churchill was Britain's Minister of Munitions, an office he held from July 1917 to January 1919.
@@ -15,7 +15,7 @@ Removed (could not be verified):
 - passage: "1917/18 Munitionsminister."
 - support: two independent sources
 - status: verified
-- note: The first and last days differ between sources (Churchill Archives Centre: 17 July 1917 to 10 January 1919; ICS list: 16 July 1917 to 15 January 1919; ICS's separate page on the appointment is dated 18 July 1917). Every version includes 11 November 1918, so the claim gives months only.
+- note: The first and last days differ between sources (Churchill Archives Centre: 17 July 1917 to 10 January 1919; ICS list: 16 July 1917 to 15 January 1919; ICS's separate page on the appointment, slug ics-minister-munitions-1917, is dated July 18, 1917). Every version includes 11 November 1918, so the claim gives months only.
 
 ### S.2
 - claim: On 3 September 1939, the day Britain declared war on Germany, Churchill returned to the government as First Lord of the Admiralty, an office he had already held once before (1911–1915).
@@ -28,10 +28,11 @@ Removed (could not be verified):
 - source: ics-political-offices | International Churchill Society, "Churchill's Political Offices, 1906 - 1955" | https://winstonchurchill.org/resources/reference/churchills-political-offices-1906-1955/
 - passage: "First Lord of the Admiralty 25 Oct 11-28 May 15, 3 Sep 39-26 May 40."
 - source: lemo-bio-winston-churchill | Deutsches Historisches Museum, LeMO, Biografie Winston Churchill | https://www.dhm.de/lemo/biografie/winston-churchill
+- passage: "1911-1915 Nachdem keine Einigung mit dem Deutschen Reich über eine Begrenzung der Rüstung erzielt werden kann, treibt Churchill als Erster Lord der Admiralität die britische Flottenrüstung energisch voran."
 - passage: "1939 Churchill wird erneut Erster Lord der Admiralität."
 - support: two independent sources
 - status: verified
-- note: "Again"/"second time" is in ICS and LeMO ("erneut"); the first term (25 Oct 1911 to 28 May 1915) is from the ICS list only, so episodes should say "1911–1915" at most, not the days. The end of the 1939–40 term differs (Churchill Archives Centre: 10 May 1940, when he became Prime Minister; ICS list: 26 May 1940); the claim gives no end date.
+- note: First term 1911–1915 in LeMO and ICS (ICS gives the days, 25 October 1911 to 28 May 1915; one source, so episodes give years only). The end of the 1939–40 term differs (Churchill Archives Centre: 10 May 1940, when he became Prime Minister; ICS list: 26 May 1940); the claim gives no end date.
 
 ### S.3
 - claim: Churchill was Prime Minister from 10 May 1940 until 26 July 1945, when he resigned after the Conservatives' defeat in the general election.
@@ -45,14 +46,16 @@ Removed (could not be verified):
 - passage: "Winston Churchill (replaced on July 26 by Prime Minister Clement Attlee"
 - source: cam-chu-char-resignation-1945 | Churchill Archives Centre, CHAR 20/194B/202, letter from Churchill to Attlee, 26 July 1945 (catalogue entry) | https://archivesearch.lib.cam.ac.uk/repositories/9/archival_objects/1414939
 - passage: "Letter from WSC to Clement Attlee [Leader of the Labour Party] informing him of his intention to tender his resignation to the King [George VI] at seven this evening as a result of the electoral decision recorded today [carbon]. … Creation: 26 Jul 1945"
+- source: lemo-bio-winston-churchill | Deutsches Historisches Museum, LeMO, Biografie Winston Churchill | https://www.dhm.de/lemo/biografie/winston-churchill
+- passage: "Nach der Wahlniederlage der Konservativen muss er als Premierminister zurücktreten."
 - source: chu-intro-churchill-papers | Churchill Archives Centre, "An Introduction to the Churchill Papers" | https://archives.chu.cam.ac.uk/?p=2955
 - passage: "The papers dating from before 27 July 1945, when Churchill’s first term as Prime Minister ended, are known as the Chartwell Papers (catalogue reference CHAR)."
 - support: two independent sources
 - status: verified
-- note: 26 July 1945 rests on ICS, the US State Department and Churchill's own letter of 26 July 1945 (resignation to be tendered at 7 p.m. that evening). Dates that differ, recorded for the editor: the Churchill Archives Centre's introduction says his first term "ended" 27 July 1945 (the cut-off of the Chartwell Papers); the historic Hansard "people" page gives "May 10, 1940 - July 25, 1945" (compiled list, not relied on). On 23 May 1945 the coalition gave way to a Conservative caretaker government with Churchill still Prime Minister (ICS).
+- note: 26 July 1945 rests on ICS, the US State Department and Churchill's own letter of 26 July 1945 (resignation to be tendered at 7 p.m. that evening "as a result of the electoral decision recorded today"). Dates that differ, recorded for the editor: the Churchill Archives Centre's introduction says his first term "ended" 27 July 1945 (cut-off of the Chartwell Papers); the historic Hansard "people" page (slug hansard-people-churchill) gives "May 10, 1940 - July 25, 1945" — a compiled list, not relied on. ICS lists him as head of the coalition until 23 May 1945 and of a Conservative government from then until 26 July 1945.
 
 ### S.4
-- claim: In 1918 Franklin D. Roosevelt was Assistant Secretary of the Navy, a post he held from 1913 to 1920.
+- claim: In 1918 Franklin D. Roosevelt was Assistant Secretary of the Navy, a post he had held since 1913.
 - scenes: series
 - kind: title/date
 - source: nps-fdr-person | U.S. National Park Service, "Franklin D. Roosevelt" | https://www.nps.gov/people/franklin-d-roosevelt.htm
@@ -62,8 +65,8 @@ Removed (could not be verified):
 - source: lemo-bio-franklin-d-roosevelt | Deutsches Historisches Museum, LeMO, Biografie Franklin D. Roosevelt | https://www.dhm.de/lemo/biografie/franklin-d-roosevelt
 - passage: "1912 Nach seiner Wiederwahl wird er vom neu gewählten Präsidenten Woodrow Wilson zum Unterstaatssekretär im Marineministerium berufen."
 - support: two independent sources
-- status: verified
-- note: The end year 1920 is from NPS only (Miller Center says he was the party's vice-presidential candidate in 1920 but gives no end date for the Navy post); 1913 and his service through the First World War are in both. LeMO files the appointment under 1912 (after his re-election, by the "newly elected" President Wilson) — do not use 1912.
+- status: corrected
+- note: Narrowed from "(1913–1920)" to "since 1913": the end year 1920 is given only by NPS; the Miller Center (also its "Life Before the Presidency" page, slug miller-fdr-before) says the Democrats made him their vice-presidential candidate in 1920 but gives no end date for the Navy post, and LeMO gives none either. 1913 is in NPS and Miller Center; LeMO files the appointment under 1912 (after his re-election, by the "newly elected" President Wilson) — do not use 1912.
 
 ### S.5
 - claim: Franklin D. Roosevelt was President of the United States from 4 March 1933 until his death at Warm Springs, Georgia, on 12 April 1945.
@@ -94,7 +97,7 @@ Removed (could not be verified):
 - passage: "VICE PRESIDENT HARRY S. TRUMAN January 20, 1945 … Harry S. Truman was sworn-in as the 34th Vice President of the United States."
 - support: two independent sources
 - status: verified
-- note: "nations'" is the Truman Library's own spelling, copied as is. The hour of the presidential oath is not given by these sources ("within hours" of being summoned on the afternoon of 12 April, Miller Center); the claim gives the date only.
+- note: "nations'" is the Truman Library's own spelling, copied as is. These sources do not give the hour of the presidential oath ("within hours" of being summoned on the afternoon of 12 April, Miller Center); the claim gives the date only.
 
 ### S.7
 - claim: In Lenin's first Soviet government, formed in 1917, Stalin became People's Commissar for Nationalities, a post he held until 1923.
@@ -106,40 +109,46 @@ Removed (could not be verified):
 - passage: "1917-1923 In der bolschewistischen Regierung Lenins wird er zunächst Volkskommissar für Nationalitätenfragen"
 - source: bpb-izpb-sowjetunion | Bundeszentrale für politische Bildung, Informationen zur politischen Bildung Nr. 322/2014, "Sowjetunion I: 1917-1953" (PDF) | https://www.bpb.de/system/files/dokument_pdf/bpb_izpb_Informationen_Sowjetunion_barrierefrei_optimiert_1.pdf
 - passage: "Seit der Oktoberrevolution war Stalin Volkskommissar für … Nationalitätenfragen (1917-1923)"
-- source: ia-kotkin-v1-dates | Stephen Kotkin, Stalin, vol. 1: Paradoxes of Power (Penguin Press, 2014), Internet Archive full-text fragment | https://archive.org/details/stalin0000kotk_v8a9
+- source: ia-kotkin-v1-dates | Stephen Kotkin, Stalin, vol. 1: Paradoxes of Power (New York: Penguin Press, 2014), Internet Archive full-text fragment | https://archive.org/details/stalin0000kotk_v8a9
 - passage: "1923, in the Grand Kremlin Palace—the nationalities commissariat was abolished, so that Sta#n no longer"
 - support: two independent sources
 - status: verified
 - note: The founding decree of 26 October 1917 (Old Style; 8 November New Style) lists him as "chairman for nationality affairs" (German edition: "Vorsitzender für nationale Angelegenheiten"); LeMO, bpb and Kotkin call the post People's Commissar for Nationalities. The bpb passage runs across a column break in the PDF text, hence the "…". Kotkin's fragment is OCR ("Sta#n" = Stalin) and dates the abolition of the commissariat to 1923; no source read gives the day, so the claim gives years only.
 
 ### S.8
-- claim: In April 1922 Stalin became General Secretary of the Communist Party's Central Committee.
+- claim: On 3 April 1922, with Lenin's support, Stalin became General Secretary of the Central Committee of the Russian Communist Party.
 - scenes: series
 - kind: title/date
 - source: lemo-chronik-1922 | Deutsches Historisches Museum, LeMO, Jahreschronik 1922 (entry "3. 4.") | https://www.dhm.de/lemo/jahreschronik/1922
 - passage: "3. 4. Auf Vorschlag von Wladimir I. Lenin wird Josef W. Stalin zum neuen Generalsekretär des Zentralkomitees (ZK) der Kommunistischen Partei (KP) Russlands gewählt."
+- source: msu-17moments-stalin-gensec | Michigan State University, Seventeen Moments in Soviet History (sourcebook of translated primary documents), "Appointment of Stalin as General Secretary" — notice printed in Pravda, 4 April 1922 | https://soviethistory.msu.edu/1924/lenins-succession/lenins-succession-texts/appointment-of-stalin-as-general-secretary/
+- passage: "For the Information of Organizations and Members of the RKP. April 3, 1922"
+- passage: "Pravda, 4 April 1922."
+- passage: "The Central Committee elected by the XI congress of the RKP has confirmed a secretariat of the TsK RKP consisting of: Comrade Stalin (general secretary), Comrade Molotov and Comrade Kuibyshev."
 - source: 1000dok-lenin-testament | 1000 Schlüsseldokumente (Bayerische Staatsbibliothek), "Lenin, V.I., Brief an den Parteitag („Lenins Testament“)", introduction | https://www.1000dokumente.de/Dokumente/Lenin,_V.I.,_Brief_an_den_Parteitag_(%E2%80%9ELenins_Testament%E2%80%9C)
 - passage: "dem erst im April 1922 mit Lenins Unterstützung ernannten Generalsekretär des CK Stalin."
 - source: bpb-izpb-sowjetunion | Bundeszentrale für politische Bildung, Informationen zur politischen Bildung Nr. 322/2014, "Sowjetunion I: 1917-1953" (PDF) | https://www.bpb.de/system/files/dokument_pdf/bpb_izpb_Informationen_Sowjetunion_barrierefrei_optimiert_1.pdf
 - passage: "Stalin war 1922 Generalsekretär der Partei geworden"
 - support: two independent sources
 - status: verified
-- note: Only LeMO gives the day (3 April 1922). Searched without result for a second source giving the day: Kotkin vol. 1 ("April 3, 1922") and Khlevniuk ("April 1922") on the Internet Archive; Robert Service's Stalin (Internet Archive) cites only a "Central Committee plenum, 3 April 1922" in an endnote without saying what was decided. So episodes say "April 1922", not the day.
+- note: The day comes from LeMO and from the party notice dated 3 April 1922 and printed in Pravda on 4 April (English translation by the Seventeen Moments project, which names Molotov and Kuibyshev as the other secretaries). Robert Service's Stalin (Internet Archive fragment, slug ia-service-stalin-dates) also cites "the Central Committee plenum, 3 April 1922" in an endnote. Searches of Kotkin vol. 1 ("April 3, 1922", "April 3") and Khlevniuk ("April 1922") on the Internet Archive found nothing on the appointment day. "With Lenin's support": LeMO ("Auf Vorschlag von Wladimir I. Lenin") and 1000dokumente ("mit Lenins Unterstützung").
 
 ### S.9
-- claim: In May 1941 Stalin took over from Molotov as Chairman of the Council of People's Commissars, becoming officially the head of the Soviet government.
+- claim: In May 1941 Stalin took over from Molotov as Chairman of the Council of People's Commissars and so became, officially, the head of the Soviet government.
 - scenes: series
 - kind: title/date
 - source: lemo-chronik-1941 | Deutsches Historisches Museum, LeMO, Jahreschronik 1941 (entry "6. 5.") | https://www.dhm.de/lemo/jahreschronik/1941
 - passage: "6. 5. Josef W. Stalin wird Vorsitzender des Rats der Volkskommissare und damit auch offiziell Regierungschef der Sowjetunion."
 - source: bpb-izpb-sowjetunion | Bundeszentrale für politische Bildung, Informationen zur politischen Bildung Nr. 322/2014, "Sowjetunion I: 1917-1953" (PDF) | https://www.bpb.de/system/files/dokument_pdf/bpb_izpb_Informationen_Sowjetunion_barrierefrei_optimiert_1.pdf
 - passage: "Nachdem Stalin im Mai 1941 von Molotow den Vorsitz des Rats der Volkskommissare übernommen hatte"
-- source: ia-khlevniuk-dates | Oleg Khlevniuk, Stalin: New Biography of a Dictator (Yale University Press, 2015), Internet Archive full-text fragments | https://archive.org/details/stalinnewbiograp0000khle
+- source: ia-service-stalin-dates2 | Robert Service, Stalin: A Biography (2010 printing), Internet Archive full-text fragment | https://archive.org/details/isbn_9781447201830
+- passage: "Until 6 May 1941, furthermore, he resolutely refused to become Sovnarkom Chairman despite"
+- source: ia-khlevniuk-dates | Oleg Khlevniuk, Stalin: New Biography of a Dictator (New Haven: Yale University Press, 2015), Internet Archive full-text fragments | https://archive.org/details/stalinnewbiograp0000khle
 - passage: "memorandum led to a Politburo decision, dated 4 May 1941."
 - passage: "On 5 May 1941, the day after his appointment as chairman of"
 - support: two independent sources
 - status: corrected
-- note: Changed from "on 6 May 1941" to "in May 1941": LeMO dates it 6 May, while Khlevniuk speaks of 5 May 1941 as "the day after his appointment" (i.e. 4 May, the date of the Politburo decision he quotes; the fragment breaks off after "chairman of"). Robert Service's Stalin (Internet Archive fragment) has "Until 6 May 1941, furthermore, he resolutely refused to …", also cut off. The two days probably reflect party decision (4 May) and state decree (6 May), but no source read says so; episodes should say "in May 1941" or "early May 1941".
+- note: Changed from "on 6 May 1941" to "in May 1941", because accepted sources disagree on the day: 6 May 1941 in LeMO and in Robert Service (he "resolutely refused to become Sovnarkom Chairman" until that day); 4 May 1941 in Oleg Khlevniuk, who calls 5 May "the day after his appointment as chairman" and quotes a Politburo decision dated 4 May 1941 (the fragments break off, so the wording of that decision is not seen here). "Took over from Molotov" is from bpb; Molotov's chairmanship since 1930 is in S.20. Episodes should say "in May 1941".
 
 ### S.10
 - claim: On 30 January 1933 President Paul von Hindenburg appointed Adolf Hitler Reich Chancellor.
@@ -151,22 +160,23 @@ Removed (could not be verified):
 - passage: "Reluctantly, von Hindenburg appointed Hitler Chancellor on January 30, 1933."
 - support: two independent sources
 - status: verified
-- note: USHMM also stresses that Hitler was appointed, not voted into office ("A common misconception about Hitler’s rise to power is that he was voted into office").
+- note: USHMM stresses that he was appointed, not elected: "A common misconception about Hitler’s rise to power is that he was voted into office".
 
 ### S.11
-- claim: When President Hindenburg died on 2 August 1934, a law passed by Hitler's cabinet the day before came into force: the offices of Reich President and Reich Chancellor were merged, and Hitler took the title "Führer und Reichskanzler" (Leader and Reich Chancellor).
+- claim: When President Hindenburg died on 2 August 1934, the offices of Reich President and Reich Chancellor were merged in Hitler's person, and he took the title "Führer und Reichskanzler" (Leader and Reich Chancellor).
 - scenes: series
 - kind: title/date
 - source: lemo-bio-adolf-hitler | Deutsches Historisches Museum, LeMO, Biografie Adolf Hitler | https://www.dhm.de/lemo/biografie/adolf-hitler
 - passage: "2. August: Reichspräsident Hindenburg stirbt. Hitler vereinigt die Ämter von Reichspräsident und Reichskanzler in seiner Person und führt den Titel "Führer und Reichskanzler"."
-- source: 1000dok-gesetz-staatsoberhaupt-1934 | 1000 Schlüsseldokumente zur deutschen Geschichte (Bayerische Staatsbibliothek), "Gesetz über das Staatsoberhaupt des Deutschen Reichs und Erlass des Reichskanzlers zu dessen Vollzug" (law of 1 August 1934, with introduction) | https://www.1000dokumente.de/Dokumente/Gesetz_%C3%BCber_das_Staatsoberhaupt_des_Deutschen_Reichs_und_Erlass_des_Reichskanzlers_zu_dessen_Vollzug
+- source: 1000dok-gesetz-staatsoberhaupt-1934 | 1000 Schlüsseldokumente zur deutschen Geschichte (Bayerische Staatsbibliothek), "Gesetz über das Staatsoberhaupt des Deutschen Reichs und Erlass des Reichskanzlers zu dessen Vollzug" (law of 1 August 1934, decree of 2 August 1934, with introduction) | https://www.1000dokumente.de/Dokumente/Gesetz_%C3%BCber_das_Staatsoberhaupt_des_Deutschen_Reichs_und_Erlass_des_Reichskanzlers_zu_dessen_Vollzug
 - passage: "Bezeichnenderweise war es noch vor dem Ableben des Reichspräsidenten von Hindenburg von der Reichsregierung beschlossen worden und trat nach dessen Tod am 2. August 1934 in Kraft."
 - passage: "Das Amt des Reichspräsidenten wird mit dem des Reichskanzlers vereinigt. Infolgedessen gehen die bisherigen Befugnisse des Reichspräsidenten auf den Führer und Reichskanzler Adolf Hitler über."
+- passage: "Ich bitte daher, Vorsorge treffen zu wollen, daß ich im amtlichen und außeramtlichen Verkehr wie bisher nur als Führer und Reichskanzler angesprochen werde."
 - source: ushmm-hitler-1919-1924 | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "Adolf Hitler: 1919-1924" | https://encyclopedia.ushmm.org/content/en/article/adolf-hitler-1919-1924
 - passage: "German president Paul von Hindenburg died in August 1934."
 - support: two independent sources
 - status: verified
-- note: The law is dated 1 August 1934 and took effect at Hindenburg's death (1000dokumente). In his decree of 2 August 1934 Hitler asked to be addressed only as "Führer und Reichskanzler" (same edition); the title is German and is best kept in German on screen with a translation.
+- note: The merger was made by the law of 1 August 1934, adopted by the Reich government before Hindenburg died and in force at his death (1000dokumente; one source, so the claim does not mention the law). In his decree of 2 August 1934 Hitler asked to be addressed only as "Führer und Reichskanzler" (same edition). LeMO's 1934 chronicle (slug lemo-chronik-1934, same site) has the same facts. Keep the title in German on screen, with a translation.
 
 ### S.12
 - claim: Adolf Hitler killed himself in his bunker in Berlin on 30 April 1945.
@@ -180,10 +190,10 @@ Removed (could not be verified):
 - passage: "Adolf Hitler committed suicide on April 30, 1945 in Berlin."
 - support: two independent sources
 - status: verified
-- note: LeMO adds that his wife (Eva Braun) died with him; the method of suicide is not part of the claim.
+- note: LeMO adds that his wife died with him; the bunker was under the Reich Chancellery (LeMO). The method is not part of the claim.
 
 ### S.13
-- claim: King Victor Emmanuel III appointed Benito Mussolini Prime Minister of Italy on 30 October 1922. On 24–25 July 1943 the Fascist Grand Council deposed him, and on 25 July he was arrested on the King's orders. On 28 April 1945 he was shot by partisans at Mezzegra on Lake Como.
+- claim: King Victor Emmanuel III appointed Benito Mussolini Prime Minister of Italy on 30 October 1922. On 24–25 July 1943 the Fascist Grand Council deposed him, and he was then arrested on the King's orders. On 28 April 1945, after his capture by partisans, he was shot at Mezzegra on Lake Como.
 - scenes: series
 - kind: title/date
 - source: lemo-chronik-1922 | Deutsches Historisches Museum, LeMO, Jahreschronik 1922 (entry "30. 10.") | https://www.dhm.de/lemo/jahreschronik/1922
@@ -196,13 +206,17 @@ Removed (could not be verified):
 - source: lemo-bio-benito-mussolini | Deutsches Historisches Museum, LeMO, Biografie Benito Mussolini | https://www.dhm.de/lemo/biografie/benito-mussolini
 - passage: "24./25. Juli: Mussolini wird durch den "Faschistischen Großen Rat" abgesetzt und auf Anordnung Viktor Emanuels III. verhaftet."
 - passage: "28. April: Benito Mussolini wird mit seiner Geliebten Clara Petacci in Giuliano di Mezzegra (Comer See) erschossen."
+- source: lemo-chronik-1945 | Deutsches Historisches Museum, LeMO, Jahreschronik 1945 (entry "28. 4.") | https://www.dhm.de/lemo/jahreschronik/1945
+- passage: "28. 4. Nach seiner Gefangennahme durch die Partisanen wird Mussolini in Giuliano di Mezzegra am Comer See erschossen."
 - source: idx-ushmm-ww2-keydates | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "World War II: Key Dates" | https://encyclopedia.ushmm.org/content/en/article/world-war-ii-key-dates
 - passage: "July 25, 1943 The Fascist Grand Council deposes Benito Mussolini, enabling Italian Marshall Pietro Badoglio to form a new government."
+- source: idx-nam-ww2 | National Army Museum (London), "Second World War" | https://www.nam.ac.uk/explore/second-world-war
+- passage: "The invasion of Sicily took place in July 1943, leading to the arrest and expulsion of the Italian Fascist leader Benito Mussolini later that month."
 - source: camera-storia-mussolini | Camera dei deputati, Portale storico, "Benito Mussolini" (deputy record) | https://storia.camera.it/deputato/benito-mussolini-18830729
 - passage: "Deceduto a Mezzegra (Como) il 26 aprile 1945"
 - support: two independent sources
 - status: corrected
-- note: Exact date of appointment: 30 October 1922 (LeMO and bpb; bpb adds that the King summoned him on the evening of 29 October). Wording changed from "dismissed and arrested on 25 July": the sources say the Grand Council deposed him (LeMO 24 July or "24./25. Juli"; USHMM 25 July) and that he was arrested on the King's orders on 25 July. Errors and outliers seen: bpb's article dates the arrest "11. Juli 1943" (contradicted by LeMO and USHMM; not used); the Camera dei deputati record gives his death as 26 April 1945, against 28 April in LeMO and bpb — the claim follows LeMO and bpb. LeMO and bpb spell the place "Giuliano di Mezzegra"; the claim says only "Mezzegra on Lake Como", which all three give.
+- note: Exact date of appointment: 30 October 1922 (LeMO and bpb; bpb adds that the King summoned him to Rome on the evening of 29 October). Changed from "dismissed and arrested on 25 July 1943": the Grand Council deposed him on 24–25 July (LeMO 24 July and "24./25. Juli"; USHMM 25 July) and the arrest on the King's orders followed (LeMO; bpb; the National Army Museum says "later that month"). LeMO dates the arrest to 25 July ("einen Tag später"), but no second accepted source giving that day was found: bpb's article dates the arrest "11. Juli 1943", an error contradicted by LeMO and USHMM, and a Carabinieri review page found by search returns 404. Death: 28 April 1945 (LeMO biography and 1945 chronicle, bpb); the Camera dei deputati record says 26 April 1945, an outlier. LeMO and bpb name the place "Giuliano di Mezzegra"; the claim says "Mezzegra on Lake Como", which all three give.
 
 ### S.14
 - claim: Hirohito became Emperor of Japan on 25 December 1926, when his father, Emperor Yoshihito, died.
@@ -210,11 +224,11 @@ Removed (could not be verified):
 - kind: title/date
 - source: lemo-chronik-1926 | Deutsches Historisches Museum, LeMO, Jahreschronik 1926 (entry "25. 12.") | https://www.dhm.de/lemo/jahreschronik/1926
 - passage: "25. 12. Tod des japanischen Kaisers Joschihito (1879-1926). Neuer Tenno wird sein Sohn Hirohito (1901-1989)."
-- source: ia-bix-hirohito | Herbert P. Bix, Hirohito and the Making of Modern Japan (HarperCollins, 2000), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
+- source: ia-bix-hirohito | Herbert P. Bix, Hirohito and the Making of Modern Japan (New York: Perennial, 2001), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
 - passage: "emperor's death in Hayama at 1:25 A.M., December 25, 1926. Hirohito succeeded immediately to the"
 - support: two independent sources
 - status: verified
-- note: Bix gives the time of his father's death (1.25 a.m., Japan time, at Hayama) and says Hirohito succeeded immediately. His father is usually called by his era name, Taishō; LeMO uses the personal name ("Joschihito").
+- note: Bix gives the time of his father's death (1.25 a.m. at Hayama, Japan time) and says Hirohito succeeded immediately. LeMO spells the father's name "Joschihito".
 
 ### S.15
 - claim: Hideki Tojo was Prime Minister of Japan from 18 October 1941 until July 1944, when his cabinet resigned.
@@ -222,14 +236,20 @@ Removed (could not be verified):
 - kind: title/date
 - source: kantei-rekidai-040-tojo | Prime Minister's Office of Japan (首相官邸), 歴代内閣, "第40代 東條 英機" | https://www.kantei.go.jp/jp/rekidainaikaku/040.html
 - passage: "在職期間 昭和16年10月18日 ～昭和19年7月22日"
+- source: jacar-shuhou-19440722 | Japan Center for Asian Historical Records (JACAR, National Archives of Japan), 『写真週報』にみる昭和の世相, 年表解説 (22 July 1944) | https://jacar.go.jp/shuhou/nenpyo/nenpyo19440722.html
+- passage: "昭和１６年（１９４１年）１０月１８日に成立した東条英機内閣は、昭和１９年（１９４４年）７月７日のサイパン島の日本軍守備隊の全滅などの責任を取り、７月２２日に総辞職します。"
+- source: ia-prange-tojo3 | Gordon W. Prange with Donald M. Goldstein and Katherine V. Dillon, At Dawn We Slept (New York: McGraw-Hill, 1981), Internet Archive full-text fragment (list of persons) | https://archive.org/details/atdawnwesleptun00pran
+- passage: "Tojo, Gen. Hideki War minister, Konoye Cabinet; premier, October 18, 1941."
+- source: ndl-modern-koiso-cabinet | National Diet Library, 史料にみる日本の近代, "4-16 小磯内閣（政務官の復活）" | https://www.ndl.go.jp/modern/cha4/description16.html
+- passage: "内閣改造に失敗した東条内閣は、昭和19（1944）年7月18日ついに総辞職し、朝鮮総督の小磯国昭に組閣の大命が下った。"
 - source: ndl-portrait-tojo | National Diet Library, "Portraits of Modern Japanese Historical Figures: TOJO Hideki" | https://www.ndl.go.jp/portrait/e/datas/142/
 - passage: "In 1941, replacing … he became Prime Minister and concurrently held the offices of Minister of War and Minister of Home Affairs."
 - passage: "However, the senior statesmen began to criticize him strongly for deteriorating the war situation, and in July his cabinet resigned en masse."
-- source: ia-bix-tojo-dates | Herbert P. Bix, Hirohito and the Making of Modern Japan (2000), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
+- source: ia-bix-tojo-dates | Herbert P. Bix, Hirohito and the Making of Modern Japan (New York: Perennial, 2001), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
 - passage: "collapse of the entire Tojo cabinet on July 18, 1944."
 - support: two independent sources
 - status: verified
-- note: Shōwa 16 = 1941, Shōwa 19 = 1944. The end has two days: Bix dates the collapse (resignation) of the cabinet to 18 July 1944; the Prime Minister's Office gives his term of office as ending on 22 July 1944. Each day rests on one source, so the claim says "July 1944"; if a day is needed, say "his cabinet resigned on 18 July 1944 (Bix)" or "in office until 22 July 1944 (Prime Minister's Office)". The start day, 18 October 1941, is the Prime Minister's Office's official list; the NDL portrait gives the year. (The NDL text continues "In 1941, replacing Fumimaro Konoe , he became …"; the "…" only skips the name.)
+- note: Shōwa 16 = 1941, Shōwa 19 = 1944. Start, 18 October 1941: Prime Minister's Office, JACAR and Prange. End: all agree on July 1944 but differ on the day. The cabinet resigned on 18 July 1944 according to the National Diet Library (史料にみる日本の近代) and Bix; JACAR puts the resignation on 22 July, the day Koiso Kuniaki's cabinet was formed; the Prime Minister's Office gives Tojo's term as ending on 22 July 1944. If a day is needed, say "his cabinet resigned on 18 July 1944" (NDL, Bix); 22 July is the end of his term in the official list. JACAR links the resignation to the loss of the Saipan garrison (7 July 1944). In the NDL portrait passage the "…" skips only the name ("replacing Fumimaro Konoe , he became").
 
 ### S.16
 - claim: Neville Chamberlain was Prime Minister from 28 May 1937 until 10 May 1940, when he resigned and Winston Churchill succeeded him.
@@ -250,10 +270,10 @@ Removed (could not be verified):
 - passage: "a position held from 3 September 1939 to 10 May 1940 when he became Prime Minister."
 - support: two independent sources
 - status: verified
-- note: GOV.UK gives the months; the days come from USHMM, The National Archives' catalogue title, LeMO (28 May 1937) and LeMO plus the Churchill Archives Centre (10 May 1940, the day Churchill became Prime Minister). GOV.UK ties the resignation to the failed Norway campaign, LeMO to the failure of appeasement; the claim gives no reason.
+- note: GOV.UK gives the months; the days come from USHMM, The National Archives' catalogue title and LeMO (28 May 1937), and from LeMO and the Churchill Archives Centre (10 May 1940, the day Churchill became Prime Minister). GOV.UK ties the resignation to the failed Norway campaign, LeMO to the failure of appeasement; the claim gives no reason.
 
 ### S.17
-- claim: Clement Attlee succeeded Churchill as Prime Minister on 26 July 1945 and held office until 1951.
+- claim: Clement Attlee succeeded Churchill as Prime Minister on 26 July 1945.
 - scenes: series
 - kind: title/date
 - source: state-potsdam-conf | U.S. Department of State, Office of the Historian, Milestones: "The Potsdam Conference, 1945" | https://history.state.gov/milestones/1937-1945/potsdam-conf
@@ -266,7 +286,7 @@ Removed (could not be verified):
 - passage: "informing him of his intention to tender his resignation to the King [George VI] at seven this evening as a result of the electoral decision recorded today [carbon]. … Creation: 26 Jul 1945"
 - support: two independent sources
 - status: verified
-- note: Attlee took over during the Potsdam Conference (State Department). For the 27 July date found in one Churchill Archives Centre text see S.3.
+- note: Attlee took over during the Potsdam Conference (State Department). GOV.UK gives his time in office as 1945 to 1951 (one source, so not in the claim). For the 27 July date in one Churchill Archives Centre text see S.3.
 
 ### S.18
 - claim: Mustafa Kemal Atatürk died at 9.05 a.m. on 10 November 1938 in Dolmabahçe Palace, Istanbul.
@@ -282,7 +302,7 @@ Removed (could not be verified):
 - passage: "died on 10 November 1938 at Dolmabahçe Palace in İstanbul"
 - support: two independent sources
 - status: verified
-- note: Local (Istanbul) time. The TBMM publication also quotes the doctors' final bulletin ("saat dokuzu beş geçe"). Turkish script: "10 Kasım 1938 sabahı saat 09.05'te, İstanbul'da Dolmabahçe Sarayı'nda".
+- note: Local (Istanbul) time. The TBMM publication also prints the doctors' final bulletin, which gives the same time ("saat dokuzu beş geçe"). Turkish wording: "10 Kasım 1938 sabahı saat 09.05'te, İstanbul'da Dolmabahçe Sarayı'nda".
 
 ### S.19
 - claim: On 11 November 1938, the day after Atatürk's death, the Grand National Assembly elected İsmet İnönü President of Türkiye.
@@ -292,6 +312,7 @@ Removed (could not be verified):
 - passage: "Atatürk’ün ölümü üzerine 11 Kasım 1938’de toplanan Türkiye Büyük Millet Meclisi İnönü’yü cumhurbaşkanı seçti."
 - source: tccb-ismet-inonu | T.C. Cumhurbaşkanlığı, "Cumhurbaşkanlarımız: İsmet İnönü" | https://www.tccb.gov.tr/cumhurbaskanlarimiz/ismet_inonu/
 - passage: "Görev Süresi: 11 Kasım 1938 - 22 Mayıs 1950"
+- passage: "Atatürk’ün ölümünden sonra 1938 yılında Türkiye Büyük Millet Meclisi tarafından Türkiye’nin ikinci cumhurbaşkanı olarak seçilen İnönü"
 - support: two independent sources
 - status: verified
 - note: The Presidency gives his term as 11 November 1938 to 22 May 1950.
@@ -304,7 +325,8 @@ Removed (could not be verified):
 - passage: "3. 5. Neuer sowjetischer Volkskommissar des Äußeren wird Wjatscheslaw M. Molotow"
 - source: avalon-ns002-litvinov-dismissal | Avalon Project (Yale Law School), Nazi-Soviet Relations 1939-1941: telegram from the German chargé in Moscow (Tippelskirch) to the German Foreign Office, 4 May 1939 | https://avalon.law.yale.edu/20th_century/ns002.asp
 - passage: "Appointment of Molotov as Foreign Commissar simultaneously retaining his position as Chairman of the Council of People's Commissars is published as ukase of the Presidium of the Supreme Soviet of May 3 by Soviet press with great fanfare."
-- source: ia-khlevniuk-dates2 | Oleg Khlevniuk, Stalin: New Biography of a Dictator (Yale University Press, 2015), Internet Archive full-text fragment | https://archive.org/details/stalinnewbiograp0000khle
+- passage: "Dismissal of Litvinov appears on last page as small notice under "Chronicle.""
+- source: ia-khlevniuk-dates2 | Oleg Khlevniuk, Stalin: New Biography of a Dictator (New Haven: Yale University Press, 2015), Internet Archive full-text fragment | https://archive.org/details/stalinnewbiograp0000khle
 - passage: "In early May 19309, Stalin relieved Litvinov of his duties and put Molotov in charge of foreign"
 - source: lemo-chronik-1930 | Deutsches Historisches Museum, LeMO, Jahreschronik 1930 (entry "19. 12.") | https://www.dhm.de/lemo/jahreschronik/1930
 - passage: "19. 12. In der Sowjetunion wird der Politiker Wjatscheslaw M. Molotow zum Vorsitzenden des Rats der Volkskommissare ernannt."
@@ -312,7 +334,7 @@ Removed (could not be verified):
 - passage: "er 1930 auch den Vorsitzenden des Rats der Volkskommissare Rykow durch seinen engsten Vertrauten Wjatscheslaw Molotow (1890-1986) ersetzt"
 - support: two independent sources
 - status: verified
-- note: The German telegram is a contemporary report of the Soviet press (decree of the Presidium of the Supreme Soviet dated 3 May); LeMO gives the same day. "19309" in the Khlevniuk fragment is an OCR error for 1939. Molotov's appointment as head of government: LeMO 19 December 1930, bpb "1930" — episodes say "since 1930".
+- note: The German telegram is a contemporary report on the Soviet press (decree of the Presidium of the Supreme Soviet dated 3 May); LeMO gives the same day. "19309" in the Khlevniuk fragment is an OCR error for 1939. Molotov as head of government: LeMO 19 December 1930, bpb "1930" — episodes say "since 1930".
 
 ### S.21
 - claim: On 4 February 1938 Joachim von Ribbentrop succeeded Konstantin von Neurath as German Foreign Minister.
@@ -324,10 +346,10 @@ Removed (could not be verified):
 - passage: "On 4th February, 1938, he succeeded von Neurath as Reichsminister for Foreign Affairs as part of the general reshuffle which accompanied the dismissal of von Fritsch and von Blomberg."
 - support: two independent sources
 - status: verified
-- note: Both name the cabinet reshuffle (Blomberg–Fritsch crisis) as the occasion.
+- note: Both name the cabinet reshuffle as the occasion; the Nuremberg judgment links it to the dismissal of von Blomberg and von Fritsch.
 
 ### S.22
-- claim: Germany attacked Poland, without a declaration of war, in the early morning of 1 September 1939; at about 4.45 a.m. the German battleship Schleswig-Holstein opened fire on the Polish military depot on the Westerplatte at Danzig (Gdańsk).
+- claim: Germany attacked Poland in the early morning of 1 September 1939; at about 4.45 a.m. the German battleship Schleswig-Holstein opened fire on the Polish military depot on the Westerplatte at Danzig (Gdańsk).
 - scenes: series
 - kind: fact
 - source: ipn-waw-westerplatte | Instytut Pamięci Narodowej (Institute of National Remembrance), Oddział w Warszawie, "Pamiętamy o żołnierzach broniących Westerplatte" | https://warszawa.ipn.gov.pl/waw/aktualnosci/246969,Pamietamy-o-zolnierzach-broniacych-Westerplatte-Warszawa-Legionowo.html
@@ -338,7 +360,7 @@ Removed (could not be verified):
 - passage: "1. 9. Mit dem Beschuss von polnischen Munitionslagern auf der Westerplatte bei Danzig durch das deutsche Linienschiff "Schleswig-Holstein" beginnt der Überfall auf Polen … Die deutsche Wehrmacht marschiert ohne Kriegserklärung in Polen ein."
 - support: two independent sources
 - status: verified
-- note: 4.45 is the local time given by IPN and 1000dokumente. A PAP article on the Museum of Polish History's portal dzieje.pl (journalism, used only as a lead, slug dzieje-westerplatte) says the ship's log gives 4.48 and that small-arms fire began at 4.17 — not verified in an accepted source; keep "about 4.45". Hitler's claim that day of "returning fire since 5.45" is false on both counts: see S.32.
+- note: 4.45 is local time (IPN; 1000dokumente). LeMO adds that the Wehrmacht marched in without a declaration of war (one source, so not in the claim). A PAP article on dzieje.pl, the Museum of Polish History's portal (journalism, kept only as a lead, slug dzieje-westerplatte), says the ship's log gives 4.48 and that the first small-arms shot at the depot wall came at 4.17 — not found in an accepted source; keep "about 4.45". Hitler's claim that day of "returning fire since 5.45" is false on both counts: see S.32.
 
 ### S.23
 - claim: On 3 September 1939 Britain's ultimatum to Germany expired at 11 a.m. British Summer Time without a German reply, and Britain was at war with Germany; France followed the same day, with a state of war from 5 p.m.
@@ -356,10 +378,10 @@ Removed (could not be verified):
 - passage: "3. 9. Großbritannien und Frankreich erklären Deutschland den Krieg"
 - support: two independent sources
 - status: verified
-- note: The hours are those written in the documents: 11 a.m. British Summer Time (British ultimatum, also read out by Chamberlain in the Commons — Hansard's scan prints "n a.m.", an OCR slip; the Blue Book text of the same speech, Avalon No. 120, has "11 a. m.") and 5 p.m. (French notification; French Yellow Book No. 367 reports Coulondre giving Ribbentrop this time limit in Berlin). The French documents do not name the time zone. That the two countries declared war that day is also in USHMM and LeMO.
+- note: The hours are those written in the documents: 11 a.m. British Summer Time (the British ultimatum, which Chamberlain also read out in the Commons — Hansard's scan prints "n a.m.", an OCR slip; the Blue Book text of the same speech, Avalon No. 120, has "11 a. m.") and 5 p.m. (French notification; in French Yellow Book No. 367, slug avalon-ylbk367, Ambassador Coulondre reports handing Ribbentrop the note with this time limit after being received at 12.30 p.m. in Berlin). The French documents do not name the time zone. USHMM and LeMO confirm that both countries declared war that day.
 
 ### S.24
-- claim: Germany's unconditional surrender was signed at Reims at 2.41 a.m. on 7 May 1945, to take effect at 11.01 p.m. Central European Time on 8 May. It was signed again in Berlin-Karlshorst: that document is dated 8 May 1945 but was signed after midnight, in the night of 8 to 9 May. In Moscow the surrender was announced on 9 May.
+- claim: Germany's unconditional surrender was signed at Reims at 2.41 a.m. on 7 May 1945, to take effect at 11.01 p.m. Central European Time on 8 May. A second surrender document, dated 8 May 1945, was signed at Berlin-Karlshorst in the night of 8 to 9 May. In Moscow it was already 9 May, and the Soviet Union announced its victory on 9 May.
 - scenes: series
 - kind: fact
 - source: avalon-gs3 | Avalon Project (Yale Law School), "Act of Military Surrender Signed at Rheims at 0241 on the 7th day of May, 1945" | https://avalon.law.yale.edu/wwii/gs3.asp
@@ -369,6 +391,7 @@ Removed (could not be verified):
 - passage: "The unconditional surrender of the German Third Reich was signed in the early morning hours of Monday, May 7, 1945, at Supreme Headquarters, Allied Expeditionary Force (SHAEF) at Reims in northeastern France."
 - source: karlshorst-museum-surrender-1945 | Museum Berlin-Karlshorst, "The German Surrender in May 1945" | https://www.museum-karlshorst.de/english-the-german-surrender-in-may-1945/
 - passage: "It took up to around midnight for all parties to gather for the anxiously awaited signing. On May 9 around 0.45 a.m. the German Commanders in Chief of the Army, Navy and Air Force … signed the surrender document, which was dated May 8."
+- passage: "It went into effect on all fronts on May 8, 1945 at 23.01 Central European Time."
 - passage: "Such was the case on May 9 in Moscow, where the surrender was announced only after the signing in Berlin-Karlshorst."
 - source: lemo-chronik-1945 | Deutsches Historisches Museum, LeMO, Jahreschronik 1945 (entries "7. 5." and "8./9.5.") | https://www.dhm.de/lemo/jahreschronik/1945
 - passage: "Die Kapitulation tritt am 9. Mai um 0 Uhr 01 in Kraft."
@@ -380,7 +403,7 @@ Removed (could not be verified):
 - passage: "Signed at BERLIN on the 8th day of May, 1945."
 - support: two independent sources
 - status: corrected
-- note: Changed from "signed in Berlin-Karlshorst on 8 May": the Berlin act is dated 8 May (its own text) but the Museum Berlin-Karlshorst says it was signed around 0.45 a.m. on 9 May (the hour rests on the museum only, so the claim says "after midnight"; LeMO's "8./9.5." agrees). Reims time 02.41 is written in the act itself; NARA and the museum say "early morning hours". Time zones: the acts fix the cease-fire at 23.01 Central European Time on 8 May (USHMM, museum); LeMO's "9. Mai um 0 Uhr 01" is the same moment in German summer time; USHMM: in Moscow it was already 9 May.
+- note: Changed from "signed in Berlin-Karlshorst on 8 May": the Berlin act is dated 8 May (its own text), but LeMO gives "8./9.5." and the Museum Berlin-Karlshorst says the Germans signed around 0.45 a.m. on 9 May (that hour rests on the museum alone). Reims, 02.41: written in the act itself; NARA says "early morning hours". Time zones: the cease-fire was set for 23.01 Central European Time on 8 May (the Reims act, the museum, USHMM); LeMO's "9. Mai um 0 Uhr 01" is the same moment in German summer time; in Moscow it was already after midnight on 9 May (USHMM).
 
 ### S.25
 - claim: Emperor Hirohito's recorded broadcast announcing the end of the war went out at noon Japan time on 15 August 1945.
@@ -389,13 +412,13 @@ Removed (could not be verified):
 - source: nAJ-s20-5-01 | 国立公文書館 (National Archives of Japan), デジタル展示「昭和20年」 (玉音放送) | https://www.archives.go.jp/exhibition/digital/s20/contents/5_01.html
 - passage: "終戦の詔書の文案については、8月14日の閣議で議論され、夜には昭和天皇による詔書朗読の録音が行われます。"
 - passage: "そして、8月15日正午、いわゆる「玉音放送」が行われ、日本国民に対して、戦争が終結したことが告げられました。"
-- source: ia-bix-hirohito | Herbert P. Bix, Hirohito and the Making of Modern Japan (2000), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
+- source: ia-bix-hirohito | Herbert P. Bix, Hirohito and the Making of Modern Japan (New York: Perennial, 2001), Internet Archive full-text fragment | https://archive.org/details/hirohitomakingof00herb
 - passage: "broadcast to the Japanese nation at noon on August 15."
 - source: tna-japanese-instrument-surrender | The National Archives (UK), "Japanese Instrument of Surrender, 1945" | https://www.nationalarchives.gov.uk/explore-the-collection/stories/japanese-instrument-of-surrender-1945
 - passage: "On 15 August, Japanese Emperor Hirohito announced the acceptance of the Potsdam Declaration of July 1945, which had set out the terms in which the Allies would accept a Japanese surrender."
 - support: two independent sources
 - status: verified
-- note: The National Archives of Japan says the Emperor's reading of the rescript was recorded on the night of 14 August and broadcast at noon on 15 August (Japan time); The National Archives (UK) states that the announcement was the acceptance of the Potsdam Declaration.
+- note: The National Archives of Japan says the Emperor's reading of the rescript was recorded on the night of 14 August and broadcast at noon on 15 August (Japan time). The National Archives (UK) says what was announced: acceptance of the Potsdam Declaration.
 
 ### S.26
 - claim: The Japanese Instrument of Surrender was signed aboard USS Missouri in Tokyo Bay on 2 September 1945.
@@ -408,7 +431,7 @@ Removed (could not be verified):
 - passage: "ten days after the first formal surrender had been signed aboard the United States ship USS Missouri in Tokyo Bay on 2 September 1945."
 - support: two independent sources
 - status: verified
-- note: NARA: the Japanese signatures were recorded at 9.04 a.m. ("4 minutes past 9 o'clock", local time). NARA spells Shigemitsu's first name both "Mamora" and "Mamoru" on the same page; the correct form is not needed for the claim.
+- note: NARA: the Japanese signatures were recorded at "4 minutes past 9 o'clock" (local time). NARA spells Shigemitsu's first name both "Mamora" and "Mamoru" on the same page; the claim does not need it.
 
 ### S.27
 - claim: The Japanese air attack on Pearl Harbor began just before 8 a.m. Hawaii time on Sunday, 7 December 1941; in Japan it was already 8 December.
@@ -417,7 +440,7 @@ Removed (could not be verified):
 - source: nps-pearl-harbor-attack | U.S. National Park Service, "The Pearl Harbor Attack" | https://www.nps.gov/articles/pearlattackww2.htm
 - passage: "The fleet was to press forward and attack on Sunday, December 7, 1941, Hawaii time."
 - passage: "With assignments memorized by constant training, the first wave of planes attacked at 7:55 a.m."
-- source: ia-prange-dawn-times | Gordon W. Prange with Donald M. Goldstein and Katherine V. Dillon, At Dawn We Slept (McGraw-Hill, 1981), Internet Archive full-text fragment | https://archive.org/details/atdawnwesleptun00pran
+- source: ia-prange-dawn-times | Gordon W. Prange with Donald M. Goldstein and Katherine V. Dillon, At Dawn We Slept (New York: McGraw-Hill, 1981), Internet Archive full-text fragment | https://archive.org/details/atdawnwesleptun00pran
 - passage: "But just then, about 0755, a torpedo struck the cruiser at Frame 58"
 - source: nAJ-s20-1-01 | 国立公文書館 (National Archives of Japan), デジタル展示「昭和20年」 | https://www.archives.go.jp/exhibition/digital/s20/contents/1_01.html
 - passage: "昭和16年（1941）12月8日、日本はアメリカ、イギリスとの戦争を開始しました。"
@@ -427,7 +450,7 @@ Removed (could not be verified):
 - passage: "On December 7, 1941, the U.S. naval base on the island of Oahu, Hawaii, was subject to an attack that was one of the greatest military surprises in the history of warfare."
 - support: two independent sources
 - status: verified
-- note: NPS gives 7.55 a.m. for the first wave; its minute-by-minute timeline (nps-perl-timeline) also lists a strike on Kaneohe at 0753, and Prange has the bombers off Barber's Point at 0753 — hence "just before 8 a.m." rather than one minute. Earlier events that morning (destroyer Ward's attack on a submarine at 6.30 a.m., radar contact at 7.02 a.m., NPS) are not "the attack". Japan date from the National Archives of Japan and JACAR (both parts of the same institution).
+- note: NPS gives 7.55 a.m. for the first wave; Prange has a torpedo hitting a cruiser "about 0755". NPS's minute-by-minute timeline (slug nps-perl-timeline, same site) lists the attack signal at 0749, the bombing of Wheeler Field at 0751, the strike on Kaneohe at 0753 and the torpedo attack in the harbour at 0755, and Prange has the bombers off Barber's Point at 0753 — hence "just before 8 a.m." rather than one minute. Earlier that morning the destroyer Ward fired on and sank a midget submarine off the harbour entrance (periscope sighted 0637, sunk around 0647) and the Opana radar picked up the incoming aircraft at 0702 (NPS timeline); neither is "the attack". The Japan date is from the National Archives of Japan and its JACAR centre (one institution).
 
 ### S.28
 - claim: Lenin died on 21 January 1924 at Gorki, near Moscow.
@@ -437,14 +460,14 @@ Removed (could not be verified):
 - passage: "1924 21. Januar: Nach schwerem Hirnleiden stirbt Lenin in Gorki (bei Moskau)."
 - source: bpb-izpb-sowjetunion | Bundeszentrale für politische Bildung, Informationen zur politischen Bildung Nr. 322/2014, "Sowjetunion I: 1917-1953" (PDF) | https://www.bpb.de/system/files/dokument_pdf/bpb_izpb_Informationen_Sowjetunion_barrierefrei_optimiert_1.pdf
 - passage: "Am 21. Januar 1924 starb Lenin."
-- source: ia-service-stalin-dates | Robert Service, Stalin: A Biography (Macmillan), Internet Archive full-text fragments | https://archive.org/details/isbn_9781447201830
+- source: ia-service-stalin-dates | Robert Service, Stalin: A Biography (2010 printing), Internet Archive full-text fragments | https://archive.org/details/isbn_9781447201830
 - passage: "Lenin died of a heart attack on 21 January 1924."
 - passage: "Lenin was taken off to the Gorki mansion outside Moscow, never to return."
-- source: ia-kotkin-v1-dates2 | Stephen Kotkin, Stalin, vol. 1 (Penguin Press, 2014), Internet Archive full-text fragment | https://archive.org/details/stalin0000kotk_v8a9
+- source: ia-kotkin-v1-dates2 | Stephen Kotkin, Stalin, vol. 1: Paradoxes of Power (New York: Penguin Press, 2014), Internet Archive full-text fragment | https://archive.org/details/stalin0000kotk_v8a9
 - passage: "On January 21 at 6:50 p.m. comrade Lenin died prematurely"
 - support: two independent sources
 - status: verified
-- note: Place: LeMO says he died "in Gorki (bei Moskau)"; Service says he was taken to the Gorki mansion outside Moscow "never to return". Kotkin quotes a telegram giving the time, 6.50 p.m. The cause is described differently (LeMO "nach schwerem Hirnleiden", Service "heart attack"); the claim gives no cause.
+- note: Place: LeMO says he died "in Gorki (bei Moskau)"; Service says he was taken to the Gorki mansion outside Moscow "never to return". Kotkin quotes a message sent through police channels ("Tell comrade Trotsky") giving the time, 6.50 p.m. The cause is described differently (LeMO "nach schwerem Hirnleiden", Service "heart attack"); the claim gives no cause.
 
 ### S.29
 - claim: The Union of Soviet Socialist Republics (USSR) was founded on 30 December 1922.
@@ -459,7 +482,7 @@ Removed (could not be verified):
 - passage: "25. - 30. 12. Der X. Allrussische Rätekongress in Moskau beschließt die Gründung der Union der Sozialistischen Sowjetrepubliken (UdSSR)."
 - support: two independent sources
 - status: verified
-- note: The Declaration and Treaty were adopted at the First Congress of Soviets of the USSR on 30 December 1922 (1000dokumente); LeMO compresses the steps into one entry for 25–30 December under the Tenth All-Russian Congress of Soviets. Two Russian reference sites tried for a third source were closed (prlib.ru bot check; bigenc.ru 401).
+- note: Stalin presented the Declaration and the Treaty to the First Congress of Soviets of the USSR on 30 December 1922, which adopted the Declaration (1000dokumente); LeMO compresses the steps into one entry for 25–30 December under the Tenth All-Russian Congress of Soviets. Two Russian reference sites tried for a third source were closed (prlib.ru bot check; bigenc.ru 401).
 
 ### S.30
 - claim: The Armistice of 11 November 1918 was signed at about 5 a.m. in a railway carriage in the forest of Compiègne; the fighting on the Western Front stopped at 11 a.m.
@@ -482,30 +505,34 @@ Removed (could not be verified):
 - kind: fact
 - source: avalon-franco-german-armistice-1940 | Avalon Project (Yale Law School), "Franco-German Armistice" | https://avalon.law.yale.edu/wwii/frgearm.asp
 - passage: "This armistice agreement, signed in the Forest of Compiègne, June 22,1940, at 6:50 p.m., German summer time."
+- passage: "This armistice agreement becomes effective as soon as the French Government also has reached an agreement with the Italian Government regarding cessation of hostilities."
 - source: lemo-chronik-1940 | Deutsches Historisches Museum, LeMO, Jahreschronik 1940 (entry "22. 6.") | https://www.dhm.de/lemo/jahreschronik/1940
 - passage: "22. 6. Zur Inszenierung der französischen Kapitulation wird in Compiègne der Eisenbahnwagen benutzt, in dem 1918 die Waffenstillstandsverhandlungen geführt worden sind."
-- source: ia-shirer-berlin-diary-compiegne | William L. Shirer, Berlin Diary (1941; contemporary diary of a correspondent present at Compiègne), Internet Archive full-text fragments | https://archive.org/details/berlindiary0000will_l7v7
+- source: ia-shirer-berlin-diary-compiegne | William L. Shirer, Berlin Diary (1941; diary of an American correspondent present at Compiègne), Internet Archive full-text fragments | https://archive.org/details/berlindiary0000will_l7v7
 - passage: "The armistice is to be signed at Compiégne! In the same wagon-lit coach of Marshal Foch that"
+- passage: "In the same wagon-lit coach of Marshal Foch that wit- nessed the signing of that other armistice"
 - passage: "Even the same table in the rickety old wagon-lit car was used."
 - source: idx-ushmm-ww2-keydates | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "World War II: Key Dates" | https://encyclopedia.ushmm.org/content/en/article/world-war-ii-key-dates
 - passage: "On June 22, France signs an armistice agreement by which the Germans occupy the northern half of the country and the entire Atlantic coastline."
 - support: two independent sources
 - status: verified
-- note: Signed at 6.50 p.m. German summer time (the agreement's own text). Avalon's page title says "June 25, 1940": that is when it took effect — under its Article XXIII only after the Franco-Italian armistice. Shirer's full sentence continues "that witnessed the signing of that other armistice on November 11, 1918" (fragment line-split, OCR "Compiégne").
+- note: Signed at 6.50 p.m. German summer time (the agreement's own text). Avalon's page title says "June 25, 1940": under Article XXIII the agreement took effect only once France had also agreed a cease-fire with Italy. Shirer's fragments are OCR ("Compiégne", "wit- nessed"); another fragment continues "that other armistice on Novem- ber 11, 1918 in Compiégne Forest".
 
 ### S.32
-- claim: In his Reichstag speech on 1 September 1939 Hitler claimed that Polish regular soldiers had fired on German territory and said: "Since 5.45 we have now been returning fire! … And from now on, bomb will be met with bomb!"
+- claim: In his Reichstag speech on 1 September 1939 Hitler claimed that Polish regular soldiers had fired on German territory and said: "Since 5.45 we have now been returning fire! … And from now on, bomb will be repaid with bomb!"
 - scenes: series
 - kind: quotation
 - source: 1000dok-hitler-reichstag-1939-09-01 | 1000 Schlüsseldokumente zur deutschen Geschichte (Bayerische Staatsbibliothek), "Adolf Hitler, Erklärung der Reichsregierung vor dem Deutschen Reichstag", 1 September 1939; text after Verhandlungen des Reichstags, 4. Wahlperiode, Bd. 460, S. 45-48 | https://www.1000dokumente.de/Dokumente/Adolf_Hitler,_Erkl%C3%A4rung_der_Reichsregierung_vor_dem_Deutschen_Reichstag
 - passage: "Polen hat nun heute nacht zum erstenmal auf unserem eigenen Territorium auch durch reguläre Soldaten geschossen."
 - passage: "Hier nach: Verhandlungen des Reichstags. 4. Wahlperiode. Band 460. Stenographische Berichte 1939-1942. 3. Sitzung, Freitag, 1. September 1939, S. 45-48."
 - passage: "Die Passage „Seit 5 Uhr 45 [irrtümlich statt 4 Uhr 45] wird jetzt zurückgeschossen! Und von jetzt ab wird Bombe mit Bombe vergolten!“ gehört heute"
+- passage: "Die Rede selbst, die im Original als Tonaufzeichnung überliefert ist, wurde von Hitler frei gehalten und anschließend in bereinigter Form gedruckt."
+- passage: "Gerade diese von Hitler selbst angeordneten Übergriffe – darunter der fingierte „Überfall“ auf den deutschen Radiosender in Gleiwitz –, meinte er, als er vor dem Reichstag ausführte, Polen habe in der Nacht zuvor wieder 14 Grenzzwischenfälle provoziert"
 - quote-original: "Seit 5 Uhr 45 wird jetzt zurückgeschossen! … Und von jetzt ab wird Bombe mit Bombe vergolten!"
 - quote-lang: de
-- quote-en: "Since 5.45 we have now been returning fire! … And from now on, bomb will be met with bomb!"
+- quote-en: "Since 5.45 we have now been returning fire! … And from now on, bomb will be repaid with bomb!"
 - quote-tr: "Saat 5.45'ten beri artık karşılık ateşi açılıyor! … Ve bundan böyle bombaya bombayla karşılık verilecek!"
 - label: direct quotation
 - support: document itself
 - status: corrected
-- note: Wording corrected: the stenographic record has "Seit 5 Uhr 45 wird jetzt zurückgeschossen!", not "Seit 5.45 Uhr …"; the "…" in the quotation replaces the record's "(Lebhafter Beifall.)" between the two sentences. Both English and Turkish lines are our own translations from the German (on screen: "translation" / "çeviri"). The edition notes that the printed text was cleaned up after a freely spoken speech (a sound recording survives), that "5 Uhr 45" is an error for 4.45, and the claim of Polish shooting was propaganda: the attack began about 4.45 (S.22) and the "Polish attacks" had been staged (handbook §12, Gleiwitz). Never let the quotation stand without that correction on screen.
+- note: Wording corrected: the printed stenographic record has "Seit 5 Uhr 45 wird jetzt zurückgeschossen!", not "Seit 5.45 Uhr …"; the "…" in the quotation replaces the record's "(Lebhafter Beifall.)" between the two sentences. The English and Turkish lines are our own translations from the German (mark them on screen as "translation" / "çeviri"). The edition says the speech was given freely, survives as a sound recording and was printed in a cleaned-up form — so if the sound recording is used, check the spoken words against it; that "5 Uhr 45" is an error for 4.45; and that the "Polish" incidents Hitler cited were attacks he had ordered himself, including the faked "attack" on the Gleiwitz radio station. The attack began about 4.45 (S.22). Never let the quotation stand without that correction on screen.
