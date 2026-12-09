@@ -66,7 +66,7 @@ def counts(path: str) -> int:
     else:
         pct = round(share * 100)
         print(f"- ANLATIM: {words} kelime · {tr_num(secs)} sn (dakikada {CFG['wpm']['tr']} kelime) · "
-              f"bölümün %{pct}'{tr_poss(pct)}")
+              f"bölümün %{pct}’{tr_poss(pct)}")
         print(f"Kelime: {words} · Tahmini okuma süresi: {tr_num(secs)} sn")
     return 0
 
