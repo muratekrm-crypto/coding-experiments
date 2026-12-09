@@ -29,7 +29,7 @@ ep(3, P, "bg", "Şubat 1933 – Kasım 1938 (arka plan)", "Munich Agreement", "M
     "Münih (30 Eylül 1938)",
     "9–10 Kasım pogromu; Atatürk'ün ölümü (10 Kasım) ve İnönü (11 Kasım 1938)"],
    "Neville Chamberlain", "Barış tavizle satın alınabilir mi?",
-   "Heston havaalanı, 30 Eylül 1938: elinde bir kâğıtla Chamberlain (arşiv filmi)", 78)
+   "Heston havaalanı, 30 Eylül 1938: elinde bir kâğıtla Chamberlain (arşiv filmi)", 80)
 ep(4, P, "bg", "Aralık 1938 – Ağustos 1939 (arka plan)", "Nazi–Soviet Pact", "Molotov-Ribbentrop Paktı",
    ["Prag'ın işgali ve Polonya'ya İngiliz güvencesi (Mart 1939); İngiltere ile Türkiye'nin ortak bildirisi (12 Mayıs)",
     "Einstein'ın Roosevelt'e yazdığı mektup (2 Ağustos 1939 tarihli; Roosevelt'e ekimde ulaştı)",
