@@ -109,3 +109,16 @@ Numbered, newest last. One or two sentences of reasoning each.
   count; and a 512 x 256-cell block around the player is read back from the GPU mask and density
   textures through a framebuffer and compared with the grid. Two deliberately broken builds (a field
   that drops slot 0; density strips never uploaded) both fail it.
+- **D31. The pour stream starts at the bottom of the view.** The pouch sits at the hip, which is out of
+  the field of view whenever the player looks at a funnel, so poured pieces come into view from just
+  below the reticle (the pouch held out) and arc into the mouth. One piece per sprinkle poured, at most
+  six a frame; a faster pour makes the stream wider instead (merged, never dropped). Colours follow the
+  toppings that went into the pouch.
+- **D32. Screens are staged through hooks, written outside test-results/.** `__hts.play()` ticks the
+  game with a scripted input through its own path, so effects, sounds and the HUD react as in play
+  (screenshots only; real-input tests never use it); `teleport()` also resets the camera's
+  interpolation. Images go to `artifacts/screens/` (ignored by git) because Playwright empties
+  `test-results/` at the start of every run; the ones that were looked at are copied to `docs/screenshots/`.
+- **D33. Display text gets a line-height of at least 1.2.** Barlow Condensed's glyph box is 1.2 em
+  (ascent 1.0, descent 0.2). A tighter line made the money value and the title overflow their boxes in
+  the layout check, and would let Turkish accents (İ, Ş, Ğ) spill out where a box clips.

@@ -80,7 +80,8 @@ export class Game {
 
   static readonly SPAWN_YAW = SPAWN.yaw;
 
-  private syncPrev(): void {
+  /** Make the drawn view start from the current state (after a load or a staged move). */
+  syncPrev(): void {
     const p = this.sim.s.p;
     this.prevU = p.u;
     this.prevV = p.v;
@@ -102,8 +103,16 @@ export class Game {
     cancelAnimationFrame(this.raf);
   }
 
+  /**
+   * One simulation tick with a given input instead of the controls' (test
+   * staging only: screenshots of effects need the events to reach the renderer).
+   */
+  scriptedTick(input: InputFrame): void {
+    this.tick(input);
+  }
+
   /** One simulation tick with the controls' current input. */
-  private tick(): void {
+  private tick(scripted?: InputFrame): void {
     const sim = this.sim;
     const { controls, renderer, sfx, hud } = this.parts;
     for (const cmd of controls.takeCommands()) {
@@ -111,7 +120,8 @@ export class Game {
       this.commandLog.push({ tick: sim.s.tick, cmd });
       if (this.commandLog.length > 4096) this.commandLog.shift();
     }
-    controls.frame(this.inp);
+    if (scripted) Object.assign(this.inp, scripted);
+    else controls.frame(this.inp);
     this.syncPrev();
     step(sim, this.inp);
     this.ticks++;

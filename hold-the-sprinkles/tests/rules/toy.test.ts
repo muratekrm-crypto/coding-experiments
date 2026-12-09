@@ -47,6 +47,39 @@ describe('the toy: walk, pluck, pour', () => {
     assertHealthy(sim);
   });
 
+  it('stops the tool when the pouch is full and says why', () => {
+    const sim = newSim();
+    const cap = sim.d.pouchCap;
+    let fullEvents = 0;
+    for (let i = 0; i < 60 * 60 && sim.s.pouchN < cap; i++) {
+      const inp = aimAtNearest(sim, i * 0.9, 0.6 + 0.2 * (i % 8));
+      if (!inp) throw new Error('nothing within reach of the spawn');
+      inp.buttons &= ~BTN_POUR;
+      step(sim, inp);
+      for (const ev of sim.ev) if (ev.t === 'pouchFull') fullEvents++;
+      sim.ev.length = 0;
+    }
+    expect(sim.s.pouchN).toBe(cap);
+    expect(fullEvents).toBe(1);
+    // keep pressing at a sprinkle in reach: nothing more comes off, and each press says why
+    const before = sim.s.remaining;
+    const reasons: string[] = [];
+    for (let i = 0; i < 240; i++) {
+      const inp = aimAtNearest(sim)!;
+      inp.buttons &= ~BTN_POUR;
+      if (i % 40 >= 20) inp.buttons = 0; // release between presses
+      step(sim, inp);
+      for (const ev of sim.ev) if (ev.t === 'blocked') reasons.push(ev.why);
+      sim.ev.length = 0;
+    }
+    expect(sim.s.remaining).toBe(before);
+    expect(sim.s.pouchN).toBe(cap);
+    // six presses; the first falls inside the cooldown of the pluck that filled the pouch
+    expect(reasons.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(reasons)).toEqual(new Set(['full']));
+    assertConservation(sim);
+  });
+
   it('pours the pouch at the chute and pays as it pours', () => {
     const sim = newSim();
     const s = sim.s;

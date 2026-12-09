@@ -11,9 +11,9 @@ import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
 import { makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
-import { Effects } from './fx.ts';
+import { Effects, POUR_PIECES_PER_FRAME } from './fx.ts';
 import { Hand } from './hand.ts';
-import { buildPass, makePassMeshes } from './pass.ts';
+import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes } from './pass.ts';
 import { SignAtlas } from './signs.ts';
 import { WorldTextures } from './worldtex.ts';
 
@@ -127,6 +127,10 @@ export class GameRenderer {
   private highContrast = false;
   private time = 0;
   private pulse = 0;
+  /** Sprinkles in the pouch by topping, as far as the plucks seen tell (colours of the pour). */
+  private readonly pouchMix = new Float64Array(16);
+  /** Sprinkles of the current pour run already drawn. */
+  private pourSeen = 0;
   private readonly camMatrix = new Matrix4();
   private readonly right = new Vector3();
   private readonly up = new Vector3();
@@ -258,8 +262,56 @@ export class GameRenderer {
       const zone = sim.world.tileZone[tileOfCell(ev.cell)];
       const topping = ZONES[zone - 1].topping;
       this.fx.pluck(topping, (ev.cell << 4) | ev.slot, ev.index * 0.035);
+      this.pouchMix[topping]++;
       if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
       this.pulse = 1;
+    } else if (ev.t === 'pourStart') {
+      this.pourSeen = 0;
+    } else if (ev.t === 'pourEnd') {
+      // the last pieces of a run that ended between two frames
+      this.aimFunnel(sim, ev.inlet);
+      this.pourPieces(sim, ev.n - this.pourSeen);
+      this.pourSeen = 0;
+      if (sim.s.pouchN === 0) this.pouchMix.fill(0);
+    }
+  }
+
+  /** Point the pour stream at an inlet's mouth. */
+  private aimFunnel(sim: Sim, inlet: number): void {
+    const inl = sim.s.inlets[inlet];
+    if (!inl) return;
+    surfacePoint(inl.u, inl.v, inl.kind === 0 ? CHUTE_MOUTH : PLACED_INLET_MOUTH, _p);
+    surfaceFrame(inl.u, inl.v, _f);
+    (this.fx.uFunnel.value as Vector3).set(_p[0], _p[1], _p[2]);
+    (this.fx.uFunnelN.value as Vector3).set(_f[6], _f[7], _f[8]);
+  }
+
+  /** Draw n poured sprinkles, at most a few a frame; a faster pour makes a wider stream instead. */
+  private pourPieces(sim: Sim, n: number): void {
+    if (n <= 0) return;
+    const pieces = Math.min(n, POUR_PIECES_PER_FRAME);
+    const width = Math.min(0.12, 0.012 + 0.006 * Math.sqrt(sim.d.pourRate));
+    let total = 0;
+    for (let i = 0; i < this.pouchMix.length; i++) total += this.pouchMix[i];
+    for (let k = 0; k < pieces; k++) {
+      // colours in proportion to what went into the pouch
+      let topping = 0;
+      if (total > 0) {
+        let pick = ((k + 0.5) / pieces) * total;
+        for (let i = 0; i < this.pouchMix.length; i++) {
+          pick -= this.pouchMix[i];
+          if (pick < 0) {
+            topping = i;
+            break;
+          }
+        }
+      }
+      this.fx.pour(topping, width, (k / pieces) * (1 / 60));
+    }
+    // what was poured leaves the mix
+    if (total > 0) {
+      const keep = Math.max(0, 1 - n / Math.max(1, sim.s.pouchN + n));
+      for (let i = 0; i < this.pouchMix.length; i++) this.pouchMix[i] *= keep;
     }
   }
 
@@ -328,6 +380,15 @@ export class GameRenderer {
     surfaceFrame(view.u, view.v, _f);
     surfacePoint(view.u, view.v, Math.max(0.3, view.eye - 0.95), _p);
     (this.fx.uPouch.value as Vector3).set(_p[0], _p[1], _p[2]).addScaledVector(this.right, 0.2).addScaledVector(this.fwd, 0.15);
+    // The pour: one piece per sprinkle that went down since the last frame. The
+    // stream comes into view from the bottom edge, where the pouch is held out.
+    surfacePoint(view.u, view.v, view.eye, _p);
+    (this.fx.uPourFrom.value as Vector3).set(_p[0], _p[1], _p[2]).addScaledVector(this.fwd, 0.55).addScaledVector(this.up, -0.27).addScaledVector(this.right, 0.1);
+    if (sim.s.pourInlet >= 0) {
+      this.aimFunnel(sim, sim.s.pourInlet);
+      this.pourPieces(sim, sim.s.pourRunN - this.pourSeen);
+      this.pourSeen = sim.s.pourRunN;
+    }
     (this.fx.uCamRight.value as Vector3).copy(this.right);
     (this.fx.uCamUp.value as Vector3).copy(this.up);
     this.fx.update(dt);

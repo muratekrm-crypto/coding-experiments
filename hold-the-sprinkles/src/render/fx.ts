@@ -3,6 +3,8 @@
 // time, so the cost per frame does not depend on how many have ever been made.
 //
 //   Flyers  a plucked sprinkle pops off the glaze, spins and arcs into the pouch
+//   Pours   while pouring, sprinkles leave the pouch and arc into the inlet's
+//           mouth, one piece per sprinkle poured, in a stream as wide as the rate
 //   Shines  the small glint left on the glaze where it sat
 
 import {
@@ -28,6 +30,10 @@ const SHINE_CAP = 48;
 
 /** Seconds for a plucked sprinkle to reach the pouch (the brief asks for under 180 ms). */
 export const PLUCK_FLIGHT = 0.165;
+/** Seconds for a poured sprinkle to reach the mouth of the inlet. */
+export const POUR_FLIGHT = 0.42;
+/** Poured pieces drawn per display frame at most; a faster pour widens the stream instead. */
+export const POUR_PIECES_PER_FRAME = 6;
 
 const FLYER_VERT = /* glsl */ `
 ${HEADER}
@@ -37,14 +43,17 @@ ${PLACE}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
-in vec4 aAnim;            // birth time, duration, kind, seed
+in vec4 aAnim;            // birth time, duration, kind (0 pluck, 1 + half-width for a pour), seed
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uVar[6];
 uniform float uVarPattern[6];
 uniform float uVarCount;
 uniform float uFxTime;
-uniform vec3 uPouch;      // world position the pieces fly to
+uniform vec3 uPouch;      // world position plucked pieces fly to
+uniform vec3 uPourFrom;   // where poured pieces come into view: the pouch held out, at the bottom of the view
+uniform vec3 uFunnel;     // world position of the mouth being poured into
+uniform vec3 uFunnelN;    // surface normal there
 uniform vec2 uSize;
 out vec3 vN;
 out vec3 vWorld;
@@ -68,12 +77,31 @@ void main() {
   vec3 centreL = vec3(0.0, 0.0, uSize.y * 0.5);
   vec3 lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
   vec3 ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
-  // Pop straight up first, then arc to the pouch.
-  float e = smoothstep(0.18, 1.0, t);
-  e = e * e * (3.0 - 2.0 * e) * 0.35 + e * 0.65;
-  float pop = (0.03 + 0.11 * smoothstep(0.0, 0.3, t)) * (1.0 - e);
-  vec3 start = pl.P + pl.N * (uSize.y * 0.5);
-  vec3 centre = mix(start, uPouch, e) + pl.N * pop;
+  vec3 centre;
+  if (aAnim.z >= 1.0) {
+    // Poured: from the pouch, over a low arc, down into the mouth. The pieces
+    // leave from a disc as wide as the stream and narrow into the funnel.
+    float w = aAnim.z - 1.0;
+    vec3 travel = uFunnel - uPourFrom;
+    vec3 side = normalize(cross(travel, uFunnelN) + vec3(1e-5, 0.0, 0.0));
+    vec3 lift = normalize(cross(side, travel) + vec3(0.0, 1e-5, 0.0));
+    float a = seed * 39.47;
+    float rr = w * sqrt(fract(seed * 17.31));
+    vec3 off = (side * cos(a) + lift * sin(a)) * rr;
+    vec3 start = uPourFrom + off;
+    vec3 end = uFunnel + off * 0.35 - uFunnelN * 0.12;
+    float arc = 0.16 + 0.08 * fract(seed * 5.3);
+    centre = mix(start, end, t) + uFunnelN * (arc * 4.0 * t * (1.0 - t));
+    size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * mix(1.0, 0.7, t);
+    lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
+  } else {
+    // Plucked: pop straight up first, then arc to the pouch.
+    float e = smoothstep(0.18, 1.0, t);
+    e = e * e * (3.0 - 2.0 * e) * 0.35 + e * 0.65;
+    float pop = (0.03 + 0.11 * smoothstep(0.0, 0.3, t)) * (1.0 - e);
+    vec3 start = pl.P + pl.N * (uSize.y * 0.5);
+    centre = mix(start, uPouch, e) + pl.N * pop;
+  }
   vec3 world = centre + pl.Tu * lp.x + pl.Tv * lp.y + pl.N * lp.z;
   vN = pl.Tu * ln.x + pl.Tv * ln.y + pl.N * ln.z;
   vWorld = world;
@@ -192,12 +220,15 @@ export class Effects {
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
   time = 0;
   /** Counters for the feedback tests: how many of each cue have fired. */
-  readonly fired = { flyer: 0, shine: 0 };
+  readonly fired = { flyer: 0, shine: 0, pour: 0 };
   private readonly flyers: (Ring | null)[] = TOPPINGS.map(() => null);
   private readonly shine: Ring;
   private readonly assets: ToppingAssets[];
   private readonly uFxTime: IUniform = { value: 0 };
   readonly uPouch: IUniform = { value: new Vector3() };
+  readonly uPourFrom: IUniform = { value: new Vector3() };
+  readonly uFunnel: IUniform = { value: new Vector3() };
+  readonly uFunnelN: IUniform = { value: new Vector3(0, 1, 0) };
   readonly uCamRight: IUniform = { value: new Vector3(1, 0, 0) };
   readonly uCamUp: IUniform = { value: new Vector3(0, 1, 0) };
   private readonly shared: Record<string, IUniform>;
@@ -234,7 +265,7 @@ export class Effects {
         glslVersion: GLSL3,
         vertexShader: FLYER_VERT,
         fragmentShader: a.material.fragmentShader,
-        uniforms: { ...a.uniforms, uFxTime: this.uFxTime, uPouch: this.uPouch },
+        uniforms: { ...a.uniforms, uFxTime: this.uFxTime, uPouch: this.uPouch, uPourFrom: this.uPourFrom, uFunnel: this.uFunnel, uFunnelN: this.uFunnelN },
         side: a.material.side,
         defines: this.hdr ? { HDR_TARGET: 1 } : {},
       });
@@ -257,6 +288,18 @@ export class Effects {
     emit(this.shine, id, this.time + delay + 0.03, 0.5, 0.07 + this.rnd() * 0.03, this.rnd());
     this.fired.flyer++;
     this.fired.shine++;
+  }
+
+  /**
+   * One poured sprinkle leaves the pouch for the inlet's mouth (uFunnel). Its
+   * colour is one of the topping's variants; width is the stream's half-width
+   * in metres.
+   */
+  pour(topping: number, width: number, delay = 0): void {
+    // any slot of the grid will do: only its variant (colour) and spin are used
+    const id = (Math.floor(this.rnd() * 4096 * 1024) << 4) | Math.floor(this.rnd() * 16);
+    emit(this.flyerRing(topping), id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
+    this.fired.pour++;
   }
 
   update(dt: number): void {

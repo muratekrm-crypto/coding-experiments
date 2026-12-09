@@ -69,6 +69,11 @@ function plateCorners(x: number, zc: number, w: number, h: number): Quad {
   ];
 }
 
+/** Height of the point poured sprinkles aim for: just inside the chute's funnel (rim at 1.09 m). */
+export const CHUTE_MOUTH = 0.98;
+/** The same for inlets the player places (built in a later milestone). */
+export const PLACED_INLET_MOUTH = 0.8;
+
 type PropFn = (solid: MeshBuilder, sign: MeshBuilder, atlas: SignAtlas) => void;
 
 const PROPS: Record<PassProp['id'], PropFn> = {
@@ -116,8 +121,8 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     );
     b.color(CHOC, 0.3).box(0.2, 0, 0.5, 0.1, 0.3, 0.16);
     b.color(BUTTER, 2.6).box(0.255, 0, 0.5, 0.01, 0.24, 0.1);
-    // sign on a post behind the funnel
-    b.color(CHROME, 0.9).cyl(-0.42, 0.3, -0.05, 1.72, 0.022, 8);
+    // sign on a post behind the funnel (the post stands behind the board, not through its face)
+    b.color(CHROME, 0.9).cyl(-0.46, 0.3, -0.05, 1.72, 0.022, 8);
     b.color(CHOC, 0.3).box(-0.42, 0.3, 1.6, 0.03, 0.66, 0.24);
     const r = atlas.add(240, 80, enamelPlate(() => t('sign.chute'), BUTTER, CHOC));
     sg.color('#FFFFFF', 0.35).push().translate(-0.42, 0.3, 0).texQuad(...plateCorners(0.017, 1.6, 0.62, 0.2), r).pop();
@@ -325,7 +330,8 @@ export function buildPass(world: World, atlas: SignAtlas): PassModel {
         const u0 = ((i + 0.5) / count) * TAU;
         const b = new MeshBuilder();
         const sg = new MeshBuilder();
-        b.color(CHOC, 0.3).cyl(0, -0.42, -0.05, 1.5, 0.03, 6).cyl(0, 0.42, -0.05, 1.5, 0.03, 6);
+        // posts behind the board, so they do not cross the lettering
+        b.color(CHOC, 0.3).cyl(-0.05, -0.42, -0.05, 1.5, 0.03, 6).cyl(-0.05, 0.42, -0.05, 1.5, 0.03, 6);
         b.color(CHOC, 0.3).box(0, 0, 1.2, 0.04, 1.14, 0.66);
         sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.022, 1.2, 1.08, 0.6), r);
         // Facing back toward the crest: -v on the +v edge, +v on the -v edge.

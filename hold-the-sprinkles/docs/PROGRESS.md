@@ -14,7 +14,7 @@
 - Real GPU frame rates cannot be measured here; counts and CPU timers are the proxies. Software rendering
   runs about 1.7 frames a second at 1280 x 800 and about 6 at half resolution (D26).
 
-## Current milestone: M1 The toy (exit work in progress)
+## Current milestone: M2 The economy (starting)
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -22,38 +22,34 @@
   world generator with the exact total, zones, finds, candy veins; state, movement, tweezers, pouch,
   pouring, digest).
 
-### Done in M1
+### Done in M1 (exit met 2026-12-09)
 - Renderer: frosting shader with three honest bands of sprinkles (instanced near field, painted from the
   mask, mean coverage from a mipmapped density texture; D16, D17), the Pass and its eight props on a
   clean pad (D18), solid furniture (D19), the tweezers hand, pluck feedback (flyer under 180 ms, shine,
-  reticle pulse, hand jab), backdrop room, quality presets, context loss and restore.
+  reticle pulse, hand jab), a pour stream into the funnel (D31), backdrop room, quality presets,
+  context loss and restore.
 - Input: one input layer for keyboard, mouse and gamepad with hold/toggle; pointer lock and the
   clock-in overlay (a real button).
-- HUD: rolling counter (screen-reader friendly, D25), money, pouch, prompts (pouch full, at the chute,
-  end of frosting, not certified), percentage that moves with the first sprinkle (D21).
-- Strings: key-based table, English and Turkish complete for everything shown so far; tests for same
-  keys, same placeholders, no unused keys, every character drawable in every bundled face (D24).
+- HUD: rolling counter (screen-reader friendly, D25), money, pouch, prompts (pouch full, pouring, end of
+  frosting, not certified), a percentage that moves with the first sprinkle (D21).
+- Strings: key-based table, English and Turkish for everything shown so far; tests for same keys, same
+  placeholders, no unused keys, every character drawable in every bundled face (D24).
 - Settings store (separate from progress) and the save skeleton (region format, validation on load; D22).
 - Audio: synthesised sound bank (D23) with the climbing pentatonic pluck tick.
-- Tests added in M1:
-  - rules: saves round-trip and refuse impossible saves; number/percent formatting in both locales;
-    furniture collision; movement (5 m/s, sprint, hop, sprinkles never block); find placement over 1,000
-    seeds in four shards (D27).
-  - content: string table (keys, placeholders, unused keys, glyph coverage).
-  - sound (layer 10): every buffer not silent, no clipping above -1 dBFS, no DC offset, intended length;
-    the pluck ticks' pitch steps and climb/reset/wrap.
-  - browser: a first shift through real input (clock in, pluck ten, walk to the chute, pour, get paid;
-    `tests/e2e/toy.lock.spec.ts`, about 35 s); Node/browser determinism over 1,500 recorded ticks; the
-    honesty check (layer 7 part; D30), proven to fail on two broken builds.
+- Tests: rules (counter, total, conservation, pouch full, saves, formatting, collision, movement, loop
+  closure, finds over 1,000 seeds), content (tables, strings, glyphs), sound (layer 10), browser (a first
+  shift through real input, Node/browser determinism, the honesty check with GPU read-back proven on two
+  broken builds, screen fixtures with layout checks).
+- Exit evidence: rule tests for the counter and total (`tests/rules/world.test.ts`,
+  `tests/rules/toy.test.ts`); the real-input test `tests/e2e/toy.lock.spec.ts` (clock in, pluck, walk to
+  the chute, pour, get paid); screenshots looked at, listed in `docs/screenshots/m1/README.md`.
 
-### Next (to close M1)
-- Run `npm run check` green, commit and push.
-- Save a set of M1 screenshots under `docs/screenshots/m1/` and look at each one.
-- Record M1 requirements in the ledger with evidence.
-
-### Then: M2 The economy
-- Catalog and purchases, zone certificates, tiles and Clean Sweep, ants, saves wired to autosave and
-  slots, the balance simulator with the reference policy, then the first independent review.
+### Next: M2 The economy
+- Content tables for the whole game with first values (planned rows marked), the catalog and purchases
+  with the PAID stamp, brush and scraper, carry/legs/paperwork branches, tiles and Clean Sweep, zones and
+  certificates (including credit when stuck), the Time Clock, saves wired to slots, backups and autosave,
+  the balance simulator with the three model players; exit on the first-minutes and share bands to 1:00,
+  then the first independent review.
 
 ### Open problems
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.
@@ -62,3 +58,4 @@
 - Far-field colour for multicolour toppings averages to a muted tone (a linear mean of the variants,
   physically right, maybe not the most pleasing); revisit with the art pass in M6.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
+- The tweezers read large in frame at the default 80 degree field of view; revisit with the hand pass (M6).

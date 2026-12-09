@@ -5,7 +5,8 @@
 // The hooks observe and stage; the real-input tests do not use them to play.
 
 import { generateWorld } from '../sim/worldgen.ts';
-import { EYE_HEIGHT, GU, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, surfDist } from '../sim/geom.ts';
+import { EYE_HEIGHT, GU, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, slotHash, slotU, slotV, surfDist } from '../sim/geom.ts';
+import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
@@ -31,6 +32,14 @@ export interface TestHooks {
   advance(seconds: number, fps?: number): void;
   /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
   draw(): void;
+  /**
+   * Staging for screenshots: tick the game with a scripted input through its own
+   * path, so events reach the renderer, the sound and the HUD; then draw one
+   * frame of `frameDt` seconds (effects need display time to move).
+   */
+  play(ticks: number, input: Partial<InputFrame>, frameDt?: number): void;
+  /** The aim angles from the player's eyes to the nearest pluckable sprinkle within reach, or null. */
+  nearestTarget(): { yaw: number; pitch: number } | null;
   command(cmd: Command): boolean;
   /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
   look(yaw: number, pitch: number): void;
@@ -151,6 +160,31 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
     draw() {
       need().frame(0);
     },
+    play(ticks, input, frameDt = 0) {
+      const gm = need();
+      for (let i = 0; i < ticks; i++) gm.scriptedTick({ ...neutralInput(gm.sim.s.p.yaw), ...input });
+      gm.frame(frameDt);
+    },
+    nearestTarget() {
+      const gm = need();
+      const p = gm.sim.s.p;
+      const out = [0, 0];
+      for (let r = 0.8; r <= 2.2; r += 0.2) {
+        for (let a = 0; a < 2 * Math.PI; a += 0.3) {
+          const u = p.u + (r * Math.cos(a + p.yaw)) / R_MAJOR;
+          const v = p.v + (r * Math.sin(a + p.yaw)) / R_TUBE;
+          findPluckTargets(gm.sim, u, v, 0.2, 1);
+          if (gm.sim.aim.n > 0) {
+            const cell = gm.sim.aim.cells[0];
+            const slot = gm.sim.aim.slots[0];
+            const h = slotHash(cell, slot);
+            aimAngles(p.u, p.v, EYE_HEIGHT + p.hop, slotU(cell, slot, h), slotV(cell, slot, h), out);
+            return { yaw: out[0], pitch: out[1] };
+          }
+        }
+      }
+      return null;
+    },
     command(cmd) {
       return applyCommand(need().sim, cmd);
     },
@@ -165,11 +199,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
       gm.parts.controls.setView(out[0], out[1]);
     },
     teleport(u, v) {
-      const p = need().sim.s.p;
+      const gm = need();
+      const p = gm.sim.s.p;
       p.u = u;
       p.v = v;
       p.ve = 0;
       p.vs = 0;
+      // the camera interpolates from the last tick's position: start it here
+      gm.syncPrev();
     },
     newGame(seed) {
       const gm = need();
@@ -196,6 +233,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game): vo
       return {
         flyers: r.fx.fired.flyer,
         shines: r.fx.fired.shine,
+        pours: r.fx.fired.pour,
         jabs: r.hand.jabs,
         sounds: Object.fromEntries(gm.parts.audio.played),
         audioRunning: gm.parts.audio.running,

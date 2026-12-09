@@ -33,6 +33,7 @@ interface GameState {
 interface Feedback {
   flyers: number;
   shines: number;
+  pours: number;
   jabs: number;
   sounds: Record<string, number>;
   audioRunning: boolean;
@@ -180,5 +181,7 @@ test('a first shift through real input: clock in, pluck, walk to the chute, pour
   const f2 = await feedback(page);
   expect(f2.sounds.register ?? 0).toBeGreaterThanOrEqual(1);
   expect(f2.sounds.tally ?? 0).toBeGreaterThanOrEqual(1);
+  // the stream: a piece for each sprinkle poured (a fast pour would merge them, but this pouch is small)
+  expect(f2.pours).toBe(s1.pouchN);
   await expect(page.locator('.hud-money')).not.toContainText('$0.00');
 });
