@@ -25,7 +25,7 @@ How this brief is organised: background first (why this game, what the genre has
 
 ## What is fixed and what is yours
 
-Fixed points (change these only by recording a clear reason, and never silently):
+Fixed points (change one only for a clear reason, and record the change and the reason in `docs/DECISIONS.md`):
 
 1. The premise and the honest counter: exactly 31,415,926 sprinkles, each one individually tracked, and a counter that never goes up.
 2. The design pillars.
@@ -63,14 +63,14 @@ Use this to make the many small decisions the brief does not spell out.
 
 **What players punish**
 
-- Upgrades that run out long before the task does. In the moon-cleaning hit, players bought everything in 5 to 10 hours with 1 to 2% of the moon clean; 48 of 50 sampled negative reviews named this. "Fun for 6 hours, then a waiting game."
+- Upgrades that run out long before the task does. In the moon-cleaning hit, players bought every upgrade in 5 to 9 hours with under 1% of the moon clean and estimated hundreds of hours for the rest; 48 of 50 sampled negative reviews named this.
 - Automation that turns play into waiting, or that makes the title verb irrelevant ("I've completely forgotten about searching for a needle"; "abandons its premise of actually peeling potatoes").
 - Linear growth in a game sold as incremental, and hard throughput caps (a single sell point that limits income).
 - Extra chores stacked on the chore: manual refuelling, energy bars, daily quotas and upkeep were all removed by their developers within days of launch.
 - The last few percent: leftover scraps that are tedious to find. Several games had to patch in glow effects, locators and auto-collection.
 - Dishonest numbers: a game named after a quadrillion that contained about a million.
-- Endings that switch genre or disable the mechanics the player bought, and games with no reason to continue after the ending. "Add an endless mode" is the most upvoted request in the dig-a-hole game.
-- Performance collapse caused by the game's own automation (3 to 30 fps with a few hundred robots), memory leaks over long sessions, lost saves.
+- Endings that switch genre or disable the mechanics the player bought, and games with no reason to continue after the ending. The most-helpful review of the dig-a-hole game asks for an endless mode.
+- Performance collapse caused by the game's own automation (players report falling from 144 fps to single digits as their robot fleets grew), memory leaks over long sessions, lost saves.
 - Missing comfort options on day one: no hold/toggle choice (hand strain is a running joke in reviews), camera motion that causes nausea, no field-of-view slider, no key rebinding, broken controller menus, a forced pause when the window loses focus, text too small on a handheld.
 - A "disable flashing" option that does not disable flashing.
 - Filler upgrades: bonuses too small to notice (0.5%), duplicate perks, a later node that costs less than an earlier one, a 25% bonus priced like a 0.25% one, trap choices that secretly weaken the player.
@@ -81,7 +81,7 @@ Use this to make the many small decisions the brief does not spell out.
 - The best short incrementals deliver a purchase every 20 to 90 seconds and a new zone, tool or system every 7 to 15 minutes. A tree that is too sparse feels grindy; one developer rebuilt a tree from 22 nodes to 222 for this reason.
 - If prices grow by a factor r per purchase and income by a factor m, the wait for the next purchase drifts by q = r/m per purchase. For a game of a few hours q should sit only about 1 to 2% above 1. Prices that outgrow income faster than that produce a wall within a few dozen purchases.
 - A change from 100 to 101 is invisible; 100 to 120 is clearly felt. Each purchase should move something visible by roughly 10 to 20% or add something new on screen.
-- In the hay-searching games the first automation moved to about the 30-minute mark after players quit at an early price jump.
+- One hay-searching game cut its prices after launch until the first automation arrived about 30 minutes in, half the time it had taken, and made that first machine out-earn working by hand.
 
 </genre_research>
 
@@ -108,7 +108,7 @@ When the brief is silent, choose the option that serves these.
 
 *The Tall Order* is a diner whose customers are giants and whose staff are human-sized. Table 7 ordered one glazed donut and said "hold the sprinkles". The kitchen sent it out with all of them: 31,415,926. Remaking it would mean admitting a mistake, so the newest hire (the player) is given a pair of plating tweezers and the instruction to remove them. Management pays one cent per sprinkle. The fancier toppings farther out pay specialist rates that come with each certification, so the contract's arithmetic is a joke that the real numbers soon leave behind.
 
-The voice is deadpan workplace comedy: management speaks only through printed order tickets, an employment contract and an Employee Handbook, and never admits anything is strange. Keep it family-friendly and dry. No voice acting, no fourth-wall jokes, no jokes about the game being software. Sample lines to set the register (write your own in this spirit):
+The voice is deadpan workplace comedy: management speaks only through printed order tickets, an employment contract and an Employee Handbook, and treats all of it as perfectly normal. Keep it family-friendly and dry. No voice acting, no fourth-wall jokes, no jokes about the game being software. Sample lines to set the register (write your own in this spirit):
 
 - Order ticket: `TABLE 7 · 1 DONUT, GLAZED · HOLD THE SPRINKLES`, stamped in red: `SPRINKLES NOT HELD`.
 - Contract: "Compensation: $0.01 per sprinkle. There are 31,415,926 sprinkles. We have done the arithmetic so you do not have to: $314,159.26, before deductions."
@@ -168,7 +168,7 @@ The frosting covers |v| up to about 110 degrees with a wavy drip edge; below it 
 | 9 | Rock Candy Ridge | 30% | Rock-candy crystals | $2.50 |
 | 10 | The Gilded End | 30% | Gold-leaf flakes | $5.00 |
 
-Zone 1 is a circle about 9 m in radius around the Pass; zone 10 is the far side of the donut. Each zone has its own frosting colour so the player can read the map from the ground. A zone can only be worked after its **certification** is bought in the catalog ("Certified Nut Handler. You are now legally permitted to touch nuts."). Before that, tools bounce off with a "not certified" stamp. Certifications are the game's gates; they are plain purchases so that a player can never be locked out by a missing item, and zones 1 and 2 always hold more work than the player can exhaust before the next certificate is affordable.
+Zone 1 is a circle about 9 m in radius around the Pass; zone 10 is the far side of the donut. Each zone has its own frosting colour so the player can read the map from the ground. A zone can only be worked after its **certification** is bought in the catalog ("Certified Nut Handler. You are now legally permitted to touch nuts."). Before that, tools bounce off with a "not certified" stamp. Certifications are the game's gates; they are plain purchases so that a player can never be locked out by a missing item. If a player ever finishes every certified zone without the money for the next certificate, management waives the fee ("a clerical error in your favour"), so the game cannot be stuck.
 
 **Popping candy.** From zone 3 onward, seeded veins of popping candy run through the toppings. Removing one piece sets off a chain reaction along the vein that also knocks out the sprinkles around it, paid in full. Chains are the game's "screen-clearing" moments; they respect the reduced-flashing setting.
 
@@ -188,7 +188,7 @@ The opening is deliberately full of small frictions, and each early purchase rem
 |---|---|
 | Hitting one small sprinkle | Wider snap radius on the tweezers |
 | One sprinkle at a time | The pastry brush (an area), later double and triple plucks |
-| A tiny pouch | Apron pockets, bucket, backpack hopper |
+| A tiny pouch | Apron pockets, bus tub, backpack hopper |
 | Walking back to the Pass | Placeable tube inlets, then riding the tubes between them |
 | Slow pouring | A wider funnel, then instant deposit |
 | Having to pour at all | Hookup: within range of an inlet, collected sprinkles go straight down the tube |
@@ -209,7 +209,7 @@ Starting values and intended arrival times for a steady player:
 
 | Tool | Verb | Arrives | Notes |
 |---|---|---|---|
-| Plating Tweezers | Click or hold to pluck the sprinkle under the reticle | Start | About one pluck per 0.35 s, within 2.5 m. The sprinkle that will be taken is highlighted before the click, with a forgiving snap radius. Upgrades: speed, snap radius, multi-pluck. Hand-plucked sprinkles earn a premium that later upgrades increase, so the first tool never becomes worthless. |
+| Plating Tweezers | Click or hold to pluck the sprinkle under the reticle | Start | About one pluck per 0.35 s, within 2.5 m. The sprinkle that will be taken is highlighted before the click, with a forgiving snap radius. Upgrades: speed, snap radius, multi-pluck. Hand-plucked sprinkles earn a premium that later upgrades increase, so the first tool stays worth picking up for the whole run. |
 | Pastry Brush | Hold to paint a small disc clean | 3 to 5 min | Disc radius about 0.35 m, growing. |
 | Bench Scraper | Walk forward to clear a strip | 40 to 50 min | Lane work. Offer a lane-lock key that holds the heading and a faint guide showing the edge of the previous lane. |
 | Crumb Vac | Hold to pull sprinkles through the air in a cone | 70 to 80 min | Ranged; good for walls, edges and stragglers. |
@@ -228,7 +228,7 @@ Rules for tools:
 | Crew | What it does | The player's job | Arrives |
 |---|---|---|---|
 | Ant colony | Lines of ants carry sprinkles from the nearest unfinished tiles within range back to the colony box | Place colonies well; move them when the area is done | 18 to 30 min |
-| Busbot | Sweeps an assigned block of tiles in lanes and returns to its dock to unload | Assign blocks on the map; a later upgrade lets bots pick the next block themselves | About 1 h 20 |
+| Busbot | Sweeps an assigned block of tiles in lanes and unloads at the nearest tube inlet | Assign blocks on the map and keep inlets close to the work; a later upgrade lets bots pick the next block themselves | About 1 h 20 |
 | Suction post | A fixed post that slowly clears a circle and also acts as a tube inlet | Placement | About 1 h 50 |
 | Trained flies | A swarm that follows the player and multiplies whatever the player's current tool removes; can be parked on a flag instead | Work where you want the swarm | About 3 h |
 
@@ -279,13 +279,13 @@ About 24 objects are hidden under the sprinkles, placed by the seed with fairnes
 
 The **dowsing fork** turns hunting into reading a signal: it ticks and trembles faster as the player nears the closest unfound object, and its upgrades go from vague warmth to a direction and a distance. If the player uses it for a long time without success, quietly widen its range.
 
-Nothing is missable. A find whose tile is cleared by any means lies exposed on the glaze with a sparkle and a map marker until the player collects it.
+A find is uncovered when the sprinkles over it are cleared, by anyone, and is collected by walking up to it and picking it up. Nothing is missable: an uncovered find lies on the glaze with a sparkle and a map marker until the player collects it.
 
-**The Hair.** One extra find is nearly invisible, never gets a marker and can only be located with a fully upgraded fork. If the player has it when the game ends, the customer's review card is five stars; if not, the customer finds it and the card is four stars. Neither outcome is a failure, and a player who finds it after the ending receives an amended review.
+**The Hair.** One extra find is nearly invisible, gets no marker and can only be located with a fully upgraded fork. If the player has it when the game ends, the customer's review card is five stars; if not, the customer finds it and the card is four stars. Neither outcome is a failure, and a player who finds it after the ending receives an amended review.
 
 ## Small moments
 
-Three or four ambient events, positive only, on a cadence of several minutes: the giant hand lifts the coffee mug and a drip dissolves a cluster of tiles for free; a housefly lands and drops a tip when shooed; the lunch rush doubles order tips for three minutes. They exist to give the world a pulse and to make clips; they never take anything away.
+Three or four ambient events, positive only, on a cadence of several minutes: the giant hand lifts the coffee mug and a drip dissolves a cluster of tiles, paid as if the player had cleared them; a housefly lands and drops a tip when shooed; the lunch rush makes the next order ticket pay double. They exist to give the world a pulse and to make clips. They never take anything away and never start a countdown.
 
 ## Endgame, ending and after
 
@@ -300,7 +300,7 @@ About 30, shown as plaques at the Pass. All of them can be earned in one normal 
 
 ## Onboarding
 
-A new shift opens with a wordless cold open of at most 20 seconds, which can be skipped: the ticket prints, the red stamp lands, the camera lifts to show the donut while the counter rolls up to 31,415,926, and a pair of tweezers is put in the player's hand. Control begins facing the Pass, one step from the nearest sprinkles.
+A new shift opens with a wordless cold open of at most 20 seconds, which can be skipped: the ticket prints, the red stamp lands, the camera lifts to show the donut while the counter rolls up to 31,415,926, and a pair of tweezers is put in the player's hand. Control begins at the Pass, one step from the nearest sprinkles, with the chute and the Supply Locker in view.
 
 No tutorial screens. The first four order tickets teach the loop one step at a time (pluck ten; pour them down the chute; buy something from the Supply Locker; finish a tile), each with a one-line prompt that disappears once the action has been done. The Employee Handbook (a help page) explains every system in a few lines each and unlocks its pages as systems appear. The game has a proper title screen, with Continue, New Shift (three save slots, shown as time cards), Settings, Credits and a language switch.
 
@@ -341,8 +341,8 @@ The removal rate is still rising in the last 30 minutes. A fast, well-informed p
 
 - For the reference policy, in every 30-minute window the player's own tools (including the fly swarm, which only works where the player works) account for at least 40% of sprinkles removed.
 - A "crew manager" policy that stops using hand tools at 1:00 and from then on only buys, places and reassigns crew takes at least twice as long to finish as the reference policy.
-- With no input at all the game does not finish itself: crew stop when their assigned work is done, and the last sprinkle needs a hand.
-- A player who never buys crew can still finish, within twice the reference time.
+- With no input at all the game does not finish itself: certificates have to be bought, most crew have to be placed or assigned, and the last sprinkle needs a hand.
+- A player who buys no crew at all can still finish, within twice the reference time.
 - Away progress: crew keep working while the page is hidden or closed, for at most 30 minutes of crew time per absence, and the player gets a "while you were away" receipt on return. Player tools never run unattended.
 
 **Economy health**
@@ -362,6 +362,10 @@ The removal rate is still rising in the last 30 minutes. A fast, well-informed p
 **Look.** Macro food photography crossed with a toy diorama: thick glossy glaze with soft highlights and a hint of translucency, sprinkles as chunky saturated candy with a soft sheen, dough as warm matte sponge. Warm key light from pendant lamps, cool fill from the window, filmic tone mapping, correct colour space, an environment made of gradients and emissive lamp shapes so the glaze has something to reflect, light fog for depth, and a subtle tilt-shift blur at the top and bottom of the frame to sell the scale (off on the low preset). The clean glaze left behind must look markedly better than the sprinkled surface: glossier, smoother, with a visible edge where work stopped. That contrast is the reward.
 
 **Everything is made in code.** Geometry, materials, textures, icons and sounds are procedural or authored by you; fonts are open-licence and bundled. No downloaded models, textures, music or icon packs. This keeps the game legally clean, small and visually consistent, and it lets the honest-disclosure note at the end be simple.
+
+**In the hand.** The current tool is visible in first person as a simple, chunky model with a short, snappy use animation; no arms are needed. Tools are ordinary kitchen and diner equipment pressed into service: a pastry brush used as a broom, a bench scraper pushed like a snow shovel, a table-crumb vacuum, a ride-on floor machine. Each tool has its own silhouette, colour accent and sound so that the player knows what they are holding without reading.
+
+**Readable work.** In every zone and at every time of day the sprinkles stand out from the frosting, the cleaned glaze stands out from the sprinkled, and the edge of the last pass is visible from a distance. The far field has to agree with the near field: no popping, no sprinkles that vanish as the player approaches, no clean-looking ground that turns out to be covered.
 
 **Palette (starting values).** Glaze pink `#FF9EC0`; dough `#D9A05B` with shadow `#B5793A`; counter mint `#BFE3D0`; booth teal `#1F7A78`; cherry red `#D7263D`; butter yellow `#FFD25A`; chocolate (text and dark interface) `#3B2218`; guest-check green `#DCEBD3`; receipt white `#FAFAF7`; chrome `#C9CED6`; neon aqua `#3FE0D0` and neon pink `#FF4FA3`. Rainbow jimmies: `#E8364F`, `#FF8A2B`, `#FFD23F`, `#3DBE6C`, `#3D8BFF`, `#9B5DE5`. Give each zone's frosting its own colour drawn from the same family.
 
@@ -384,7 +388,7 @@ Avoid the generic looks this genre is criticised for and that interface generato
 
 **Heads-up display.** Counter and progress percentage (top centre); dollars and dollars per minute; pouch fill; current tool and its footprint; active ticket; a compass strip with markers for the Pass, inlets, the waypoint and the ticket target; contextual prompts. It scales with the viewport and with a user setting, and it is laid out for 1280 x 800 first.
 
-**Screens.** Title; pause; settings; catalog; map; tickets; Lost & Found; achievements; Time Clock (stats, graphs, efficiency report); Employee Handbook; away receipt; ending and credits. Every screen can be left with one press of Escape or the gamepad's back button, and two presses from anywhere return to play.
+**Screens.** Title; pause; settings; catalog; map; tickets; Lost & Found; achievements; Time Clock (stats, graphs, efficiency report); Employee Handbook; away receipt; ending and credits. Every screen can be left with one press of Escape or the gamepad's back button, and two presses from anywhere return to play. The credits name the tools, libraries and fonts used and leave a clearly marked placeholder for the maker's name; do not invent a studio or a person. The page has a proper title and its own icon.
 
 ## Feedback ("juice") by event
 
@@ -410,7 +414,7 @@ Caps: particles, pop-up numbers and simultaneous sounds all have hard limits, an
 
 ## Sound and music
 
-All audio is synthesised at run time with the Web Audio API; there are no audio files.
+All audio is synthesised at run time with the Web Audio API; there are no audio files. A tiny, permissively licensed synthesis library is acceptable for effects. Keep audio behind a small interface so that the simulation and the Node tests do not depend on it, and build every sound at load time so that the first play does not stall a frame.
 
 - **Mix.** Separate volume controls for master, music, effects, ambience and interface. A limiter on the master. Nothing peaks above -1 dBFS. About 24 voices at most. Start (or resume) the audio context on the first user gesture, and recover it when the page returns from the background.
 - **Effects.** One sound per event only for hand plucks; everything faster uses textures tied to rates. Frequent sounds get small random variations in pitch and timing.
@@ -419,9 +423,10 @@ All audio is synthesised at run time with the Web Audio API; there are no audio 
 
 ## Writing and localisation
 
-- English and Turkish ship complete. Every string goes through a key-based table; no text is built by joining fragments. Turkish is written as natural Turkish, not translated word for word: the title is "Sade Olsun", and the achievement for finding The Hair should play on "samanlıkta iğne aramak".
-- Numbers use the locale's own formatting (31,415,926 in English, 31.415.926 in Turkish; compact forms such as $12.4K above ten thousand). Upper-casing respects Turkish dotted and dotless i.
-- Text is short. An item name fits in 22 characters, a description in two lines of about 60 characters, a flavour line in one. Mechanics are stated exactly ("Brush radius 0.35 m -> 0.45 m"), and the joke goes in the flavour line. If a string does not fit, shorten the string; never shrink the font to make it fit.
+- English and Turkish ship complete. Every string goes through a key-based table; no text is built by joining fragments.
+- Turkish is written as natural Turkish, not translated word for word. The title is **Sade Olsun**, the way one orders a coffee with no sugar, and the whole joke can lean on that pair of phrases: sprinkles are simply "şeker", the opening ticket reads `MASA 7 · 1 DONUT · SADE OLSUN` and is stamped `SADE OLMADI`, and the last ticket reads `MASA 7 · "Aslında... şekerli olsun."` The achievement for finding The Hair should play on the idiom "samanlıkta iğne aramak". Find equivalents of this kind for the other jokes instead of carrying English puns across.
+- Numbers use the locale's own formatting (31,415,926 in English, 31.415.926 in Turkish). Above ten thousand, money takes a compact form such as $12.4K, written the way players of each language know it from other games (in Turkish, K and M with a decimal comma). Upper-casing respects Turkish dotted and dotless i.
+- Text is short. An item name fits in 22 characters, a description in two lines of about 60 characters, a flavour line in one. Mechanics are stated exactly ("Brush radius 0.35 m -> 0.45 m"), and the joke goes in the flavour line. If a string does not fit, shorten the string rather than shrinking the font.
 - The language is chosen from the browser on first run and can be changed on the title screen and in settings.
 
 </presentation>
@@ -435,25 +440,30 @@ All of this is available from the first minute, in settings, and none of it is a
 **Hands**
 
 - Hold or toggle for the tool action, separately for on-foot tools and for the ride-on's throttle. Auto-walk. Lane lock.
-- Full rebinding for keyboard, mouse and gamepad, with conflict warnings and reset to defaults.
+- Full rebinding for keyboard, mouse and gamepad, with conflict warnings and reset to defaults. Bindings follow physical key positions, so the defaults work on keyboards that are not QWERTY.
+- Mouse and gamepad work at the same time and add together, because handheld PCs send both.
+- There is no text entry anywhere in the game.
 - Complete gamepad play, including every menu, the catalog, the map and placement. Glyphs follow the device last used.
 
 **Stomach**
 
-- **Steady Hands mode**: while held (or toggled), the camera stays still and the mouse or stick moves the tool's reticle across the screen; the view pans slowly only when the reticle reaches the edge. This is the single most-requested comfort feature in the genre.
+- **Steady Hands mode**: while held (or toggled), the camera stays still and the mouse or stick moves the tool's reticle across the screen; the view pans slowly only when the reticle reaches the edge. Players of these games ask for this by name, pointing at the washing game that has it; it is what lets motion-sensitive people play for hours.
 - Field of view 60 to 110 degrees (default 80), correct on ultrawide. No head bob, no motion blur, no camera sway by default. A persistent centre dot option.
 - A movement-speed limiter, so that speed upgrades can be turned back down. Ride-on camera recentring is off by default.
+- Travelling by tube is a two-second ride with the option of a plain fade; with reduced motion on it is always a fade.
 - Screen shake 0 to 100%. Reduced motion (removes slow-motion, hit-pause, tilt-shift, confetti and camera moves in menus). Brightness and bloom controls.
 
 **Eyes**
 
 - Reduce flashing: when on, nothing in the game changes brightness quickly over a large area, including popping-candy chains and the fan. Test that it really does this.
 - Colour is never the only carrier of meaning. A colour-blind option switches the jimmies to a safe palette and adds patterns; colour orders also name the colour, and the reticle names the colour it is on.
-- Text scale 80 to 150%. Minimum body text of 16 CSS px at 1280 x 800. A high-contrast reticle option.
+- Text scale 80 to 150%. At 1280 x 800 and 100% scale, body text is at least 16 CSS px and nothing is smaller than 12 px (the handheld platform's own floor of 9 px is too small to read in comfort). The interface scales from that reference with the window; the 3D view always fills the window, including ultrawide.
+- A high-contrast reticle option.
 
 **Attention**
 
 - The game does not pause when the window loses focus (a setting can turn pausing on). Crew keep working in the background and catch up when the tab returns.
+- The catalog and the map do not stop the world; the pause menu does.
 - No information is carried by sound alone or by voice.
 - An optional speedrun clock.
 
@@ -472,13 +482,14 @@ All of this is available from the first minute, in settings, and none of it is a
 | Catalog / map | Tab / M | North button / View |
 | Pause | Escape | Menu |
 
-Mouse look uses pointer lock, with a click-to-resume overlay when the lock is lost and a drag-to-look fallback when it is unavailable.
+Mouse look uses pointer lock, with a click-to-resume overlay when the lock is lost and a drag-to-look fallback when it is unavailable. Menus release the lock and take it back when they close. There is a fullscreen toggle in settings and on a key.
 
 **Saves**
 
 - Three slots. Autosave every 30 s, on every purchase and milestone, and when the page is hidden or closed.
 - A versioned format with migrations, a checksum, and three rolling backups per slot. A damaged save is detected, the newest good backup is offered, and the player is told plainly what happened. A save is never silently discarded.
-- Export to and import from a file. Reset asks for confirmation.
+- Export to and import from a file. Reset asks for confirmation. In a browser the export is a real safeguard, because browsers can clear a site's storage.
+- Settings are stored apart from progress, so that a save moved to another machine does not carry the first machine's graphics and controls with it.
 - Ask the browser for persistent storage. Do not register a service worker: stale caches cause more harm here than offline support is worth.
 
 </comfort_and_accessibility>
@@ -487,39 +498,69 @@ Mouse look uses pointer lock, with a click-to-resume overlay when the lock is lo
 
 ## Technology and architecture
 
-**Stack.** TypeScript in strict mode, Vite, three.js on WebGL 2, the interface in HTML and CSS over the canvas, the Web Audio API, IndexedDB for saves, Vitest for unit tests and Playwright for browser tests. Do not assume WebGPU. Keep dependencies few and pinned, and list their licences in `docs/CREDITS.md`. The production build is static files with relative paths that run from any static host with no server and no network requests, so that it can later be wrapped as a desktop application without changes.
+**Stack.** TypeScript in strict mode, Vite, three.js with its classic `WebGLRenderer` on WebGL 2, the interface in HTML and CSS over the canvas, the Web Audio API, IndexedDB for saves, Vitest for unit tests and Playwright for browser tests. Stay on WebGL 2: in late 2026 three's WebGPU renderer was still called experimental by its own manual, WebGPU was not on by default for AMD graphics on Linux (which is what handheld PCs use), and WebGL 2 is the path a headless browser renders and screenshots without special flags. Keep dependencies few, pin exact versions, and list their licences in `docs/CREDITS.md`. The production build is static files with relative paths that run from any static host with no server and no network requests, so that it can later be wrapped as a desktop application without changes.
 
-**Architecture invariants.** These exist so the game can be tested without a screen and so the balance can be simulated quickly.
+At the time of writing (December 2026) the current releases were three r187, Vite 8, TypeScript 7 (the native compiler; it has no JavaScript API, so lint tooling either avoids the compiler or needs the TypeScript 6 package beside it), Vitest 5 and Playwright 1.65. Check what is current and installed instead of trusting this list.
 
-1. **A pure simulation core** (`src/sim/`). No DOM, no three.js, no wall-clock time, no `Math.random`. It advances in fixed ticks (30 Hz suggested), changes only in response to serialisable commands, and emits events. Given a seed and a command log it always reaches the same state; prove this with a state hash compared between Node and the browser. Keep seed-dependent and saved values away from floating-point functions whose results differ between engines.
-2. **Content as data** (`src/content/`). Tools, catalog items, toppings, zones, crew, perks, tickets, finds, achievements and strings are typed tables. Game rules read them; nothing about a specific item is written into the rules.
+**Browsers.** Current desktop Chromium, Firefox and Safari. Test in what is installed, avoid features only one engine has unless there is a fallback, and list anything untested in `docs/KNOWN_ISSUES.md`. If a WebGL 2 context cannot be created, or is lost while playing, the game says so in plain words and recovers where it can; it does not show a blank page.
+
+**Architecture invariants.** These exist so that the game can be tested without a screen and so that the balance can be simulated quickly.
+
+1. **A pure simulation core** (`src/sim/`). No DOM, no three.js, no wall-clock time, no `Math.random`. It advances in fixed ticks (60 Hz suggested, so that a pluck answers within a frame; crew can update less often), changes only in response to serialisable commands, and emits events. Given a seed and a command log it always reaches the same state; prove this with a state hash compared between Node and the browser. Keep seed-dependent and saved values away from floating-point functions whose results differ between engines, and give purely visual effects their own random source so that they cannot disturb the game's.
+2. **Content as data** (`src/content/`). Tools, catalog items, toppings, zones, crew, perks, tickets, finds, achievements and strings are typed tables that a person can retune by hand. Game rules read them; nothing about a specific item is written into the rules.
 3. **Rendering reads, never decides** (`src/render/`). The scene draws simulation state and plays effects from events. Camera look runs at display rate; simulation state is interpolated.
-4. **Interface** (`src/ui/`), **audio** (`src/audio/`) and **platform** (`src/platform/`: input, storage, settings, visibility) each listen to events and send commands. None of them changes simulation state directly.
+4. **Interface** (`src/ui/`), **audio** (`src/audio/`) and **platform** (`src/platform/`: input, storage, settings, visibility) each listen to events and send commands. None of them changes simulation state directly. One input state is written by keyboard, mouse and gamepad together and read as abstract actions; only the prompts on screen depend on which device was used last.
 5. **Tools for you** (`tools/`): the balance simulator, the bots, the report generator.
 
-**Test hooks.** In development and test builds only (for example behind `?test=1`), expose one object on `window` with: a compact JSON view of the state, a plain-text description of what is on screen, a way to send any command, a way to advance simulated time by a number of milliseconds without waiting, a way to set the seed, and loaders for saved fixtures (5 minutes in, 30 minutes, 2 hours, 4 hours, one sprinkle left). The production build contains none of this; a test proves it.
+**Numbers.** Sprinkle counts are integers. Keep money in integer units small enough for every multiplier (for example thousandths of a cent), or otherwise guarantee that totals cannot drift. Amounts on screen are rounded down, never up, so the game never shows more than the player has. Ordinary double-precision numbers are enough for this economy.
 
-**Drawing tens of millions of sprinkles.** Nothing in the reference games keeps millions of physics objects alive, and neither should you.
+**Time away.** Away progress is computed in bounded time with coarse steps or closed-form rates, gives the same result on every machine, and treats a clock that went backwards or jumped by days as zero or as the cap.
 
-- Near the player (roughly 12 to 20 m), draw real instanced geometry per sprinkle, in chunks that are rebuilt only when their tiles change, with simpler shapes farther out.
+**Test hooks.** In development and test builds only (for example behind `?test=1`, with the seed also settable from the address), expose one object on `window` with: a compact JSON view of the state, a plain-text description of what is on screen, a way to send any command, a way to advance simulated time by a number of milliseconds without waiting, a way to set the seed, and loaders for saved fixtures (5 minutes in, 30 minutes, 2 hours, 4 hours, one sprinkle left). The production build contains none of this; a test proves it.
+
+**For the person with real hardware.** Two things ship in every build, because you cannot see a real screen or sit through a real session:
+
+- A performance overlay behind a key and a setting: frame time (median and 95th percentile), tick time, draw calls, triangles, live instances, long frames.
+- A local run log: the time of every purchase, unlock, zone and milestone, and the rates once a minute. It feeds the Time Clock's graphs and can be exported as a file. It is what a human playtester sends back; nothing is transmitted anywhere.
+
+**Drawing tens of millions of sprinkles.** Nothing in the reference games keeps millions of physics objects alive, and neither should you. The millions live in the grid and the counter; the screen shows a faithful sample.
+
+- Near the player (roughly 12 to 20 m), draw real geometry per sprinkle, instanced or merged per chunk, rebuilt only when a chunk's tiles change, with simpler shapes farther out.
 - Beyond that, draw the sprinkles in the frosting's shader from a density texture with one texel per cell, updated in place as cells change. The far field must still show honestly where sprinkles remain.
 - The map uses the per-tile counts.
 - Removed sprinkles become short-lived pooled particles; nothing accumulates.
-- No per-frame allocation in the hot paths, and no code whose cost grows with lifetime totals.
+- No per-frame allocation in the hot paths, and no code whose cost grows with lifetime totals. Keep visible mesh objects in the low hundreds; everything numerous goes into instanced, merged or texture-driven draws.
+
+**Field notes.** These were measured in a GPU-less Linux container in December 2026 with the versions above. They are here to save you hours; confirm them in your own environment.
+
+- Headless Chromium started by Playwright renders WebGL 2 through a software rasteriser with its default arguments, and a page screenshot captures the canvas correctly. Reading pixels from outside the frame callback returns zeros unless the drawing buffer is preserved; do not turn that on in production for the sake of tests.
+- Software rendering charges per instance: about 20 microseconds each in one measurement, so 100,000 instances took about two seconds a frame, while merged geometry and point sprites were 10 to 30 times cheaper for the same count. Make the near-field radius and density a parameter, run browser tests at a low setting, and judge the full-density path by counts and CPU timers. Frame rate in a headless browser means nothing: the frame callback keeps its rhythm while the real work falls seconds behind.
+- Writing instance data straight into the typed array was about 13 times faster than moving a helper object and copying its matrix for each instance.
+- A custom shader that leaves out the renderer's output colour-space conversion draws too dark. Sampling a pixel of known colour in a screenshot is a cheap regression test for it.
+- Playwright's page clock can pause and fast-forward main-thread time (timers, animation frames, the date), which makes long sessions and time away testable in milliseconds. It does not reach workers, which is one more reason to keep the simulation on the main thread.
+- Script evaluated in the page by a test counts as a user gesture. Audio unlock, pointer lock and fullscreen therefore have to be tested with real mouse and keyboard events.
+- Pointer lock: the request for unaccelerated movement can be refused, so fall back to the plain request. Relative mouse movement under pointer lock reached the page only in the full browser's new headless mode, not in the lightweight headless shell. The Escape key releases the lock before the page sees the key, and a new lock straight after that needs a fresh click; treat "lock lost while the window still has focus" as the pause key and "lock lost because the window lost focus" as not a pause.
+- Gamepads do not exist in a headless browser. Replace `navigator.getGamepads` with a stub pad from an init script to test controller play.
+- IndexedDB stores typed arrays directly. In one measurement a bitset of 16.7 million cells deflated to about 80 KB in about 30 ms, and packing to bits before compressing made it ten times faster. Write the summary record and the changed world data in one transaction so that a crash cannot leave them mismatched.
+- An audio context created before a gesture stays suspended until it is resumed from an input handler. Rendering audio offline is fast (a second of sound in a few milliseconds), so sounds can be checked without speakers.
+- TypeScript written with erasable syntax only (no `enum`, no constructor parameter properties) and explicit `.ts` import extensions ran unchanged under Vite, Vitest and plain Node, which lets the balance tools import the simulation directly.
 
 **Budgets (measure them; they are part of "done")**
 
 | What | Budget |
 |---|---|
 | Simulation tick with every crew type maxed and the fan firing | 1.5 ms average in Node on your machine |
-| One full simulated playthrough of one policy | Under 2 minutes, so the whole policy-by-seed matrix can be rerun in a few minutes |
+| One simulated playthrough of the reference policy | Under 3 minutes of wall time, so that tuning can iterate; the whole policy-by-seed matrix in under 40 minutes using all cores |
+| 30 minutes of time away | Computed in under 250 ms |
 | Draw calls / triangles / live instances in the densest view at the High preset | 200 / 1.2 million / 150,000 |
-| Script time per frame in a scripted late-game scene at the Low preset in headless Chromium | 95th percentile under 8 ms |
+| Script time per frame (update plus render submission, timed on the CPU) in a scripted late-game scene at the Low preset | 95th percentile under 8 ms |
 | Memory | Heap after a second simulated 30 minutes of late game within 10% of the heap after the first |
-| Save file | Under 512 KB at any point in a run |
-| Build | Under 1.5 MB of JavaScript after gzip; interactive within 3 s on localhost |
+| Save | Under 1 MB compressed at any point in a run; an autosave blocks the main thread for at most 8 ms |
+| Build | Under 1.5 MB of JavaScript after gzip; playable within 3 s of opening the page on localhost, with no loading screen to sit through |
 
-Provide Low, Medium and High presets, choose one on first run from a two-second benchmark, and scale the resolution down automatically if frames run long. You cannot measure real frame rates on real graphics hardware from a headless machine; say so in the final report and rely on the counts above as proxies.
+If you add a faster, coarser mode to the simulator to meet its budget, show that it agrees with the exact mode on every band to within 5%, and produce the final balance report in the exact mode.
+
+Provide Low, Medium and High presets, choose one on first run from a two-second benchmark, and scale the resolution down automatically if frames run long. The hardware floor to design for is a handheld PC: a four-core laptop-class processor with integrated graphics at 1280 x 800, where 30 frames per second is the least acceptable and 60 is the aim. You cannot measure real frame rates on real graphics hardware from a headless machine; say so in the final report and rely on the counts above as proxies.
 
 </technology>
 
@@ -529,7 +570,7 @@ Provide Low, Medium and High presets, choose one on first run from a two-second 
 
 Leave these out. Each one is either a known way for this kind of project to end up broad and shallow, or something an unattended build cannot verify.
 
-- Multiplayer or co-op of any kind. (Co-op is the strongest sales multiplier in this genre, and a broken one is the fastest route to bad reviews. Keeping all changes as serialisable commands on a deterministic core leaves the door open.)
+- Multiplayer or co-op of any kind. (Co-op helps games in this genre when progress is shared and sinks them when it is not or when the netcode fails; it is a project of its own. Keeping all changes as serialisable commands on a deterministic core leaves the door open.)
 - Accounts, servers, leaderboards, analytics, telemetry, advertising, in-app purchases.
 - Free-form factory building: conveyor belts, machines to wire together, blueprints. The crew and tube inlets are the whole logistics layer.
 - Combat, enemies, health, any way to lose.
@@ -537,7 +578,7 @@ Leave these out. Each one is either a known way for this kind of project to end 
 - Store-platform integration, mod support, voice acting.
 - Any asset you did not make, other than open-licence fonts.
 
-**Stretch goals**, in this order, only after every check in "Verification" passes: a demo build flag that ends after zone 3 (about 40 minutes) with a "shift's over" card and carries its save into the full game; a desktop wrapper smoke test; a photo mode; a second, re-skinned order ("one everything bagel, hold everything").
+**Stretch goals**, in this order, only after every check in "Verification" passes: a demo build flag that ends after zone 3 (about 40 minutes) with a "shift's over" card and carries its save into the full game; a desktop wrapper smoke test (prefer a shell that bundles its own Chromium; shells that use the system web view can drop WebGL onto a slow path on Linux); a photo mode; a second, re-skinned order ("one everything bagel, hold everything").
 
 </out_of_scope>
 
@@ -565,15 +606,15 @@ You cannot play this game the way a person does, so the definition of "done" is 
 **The layers**
 
 1. **Static.** Type check, lint and production build with no errors and no warnings.
-2. **Rules.** Unit and property tests on the simulation: the counter never increases; removed plus remaining always equals 31,415,926; a new game's masks sum to exactly that; no currency goes negative; no NaN or Infinity anywhere in the state; prices rise along every path; save, load and save again produce identical bytes; number formatting in both locales; the same seed and command log give the same state hash in Node and in the browser.
+2. **Rules.** Unit and property tests on the simulation: the counter never increases; removed plus remaining always equals 31,415,926; a new game's masks sum to exactly that; no currency goes negative; no NaN or Infinity anywhere in the state; prices rise along every path; save, load and save again produce identical bytes; number formatting in both locales; the same seed and command log give the same state hash in Node and in the browser; a full loop around the tube and around the ring returns the player and the camera to where they started; the placement rules for finds hold on a thousand seeds.
 3. **Content.** Every table row is reachable and used: every item can be unlocked and bought, every flag that is set is read somewhere, every unlock has a trigger, every string key exists in both languages and none is unused, every achievement can be earned, every find can be reached. Text length limits are enforced.
-4. **Balance.** A headless simulator runs scripted player policies against the real simulation core across at least five seeds: steady active (the reference), best payback, cheapest first, random, saver, far-zone rusher, tweezers only, no crew, and stops-at-one-hour. Policies act at plausible human speeds, with stated allowances for aiming, lane overlap and time spent shopping. The simulator writes a report (`docs/BALANCE.md` plus CSV) and fails if any band in "Pacing and balance bands" is missed: time to each first, share removed at each checkpoint, finish time, purchase gaps, novelty gaps, the player's share of removal, payback range, items never bought, strategies that break the 25% rule. Keep the previous report and show what changed.
-5. **Real input.** A browser test plays the first 15 minutes through the actual interface with mouse and keyboard events only (no commands injected), follows the tutorial tickets, buys from the real catalog, and checks the first-minutes bands. Its results must agree with the headless reference policy over the same period to within 20%; if they do not, the simulator's model of the player is wrong and its conclusions cannot be trusted. A second test completes the same opening with a simulated gamepad.
+4. **Balance.** A headless simulator runs scripted player policies against the real simulation core across at least five seeds: steady active (the reference), best payback, cheapest first, random purchases, saver (hoards for the next tool), far-zone rusher, branch skipper, no crew, crew manager (no hand tools after 1:00) and completionist (every ticket and find). Policies act at plausible human speeds, with stated allowances for aiming, lane overlap and time spent shopping. The simulator writes a report (`docs/BALANCE.md` plus CSV) and fails if any band in "Pacing and balance bands" is missed: time to each first, share removed at each checkpoint, finish time, purchase gaps, novelty gaps, the player's share of removal, payback range, items never bought, policies that finish too fast or too slowly. Keep the previous report and show what changed.
+5. **Real input.** A browser test plays the first 15 minutes through the actual interface with mouse and keyboard events only (no commands injected), follows the tutorial tickets, buys from the real catalog, and checks the first-minutes bands. Time may be advanced with the browser's fake clock, but every action goes through real input events, in a browser mode where pointer lock delivers mouse movement. Its results must agree with the headless reference policy over the same period to within 20%; if they do not, the simulator's model of the player is wrong and its conclusions cannot be trusted. A second test completes the same opening with a stub gamepad, menus included.
 6. **Whole game.** A test drives a full run to the ending through the command interface with time advanced, then checks the last sprinkle, the bell, the ending, credits, the continued save and a Second Helping start. A random-action test runs for several simulated hours and confirms the game is never stuck: there is always a removable sprinkle the player is allowed to work and a way to be paid for it. An interface monkey test clicks and presses at random for several minutes and confirms there are no uncaught errors and that two presses of Escape always return to play.
-7. **Screens.** Screenshots at 1280 x 720, 1280 x 800, 1366 x 768, 1920 x 1080, 2560 x 1440 and 3440 x 1440, in English, Turkish and a pseudo-locale 40% longer, of every screen and of the fixture moments. Automated checks: no text overflows its box, no two interactive elements overlap, nothing sits off-screen, minimum text sizes hold. Then open the images and look at them against the art direction.
+7. **Screens.** Screenshots at 1280 x 720, 1280 x 800, 1366 x 768, 1920 x 1080, 2560 x 1440 and 3440 x 1440, in English, Turkish and a pseudo-locale 40% longer, of every screen and of the fixture moments. Automated checks: no text overflows its box, no two interactive elements overlap, nothing sits off-screen, minimum text sizes hold. Check also that the picture is honest: the sprinkles drawn near the player are exactly the grid's bits for those cells, and the far field's density matches the grid's counts. Then open a representative set of the images and look at them against the art direction: every screen at 1280 x 800 in both languages, the heads-up display at every size, and the fixture moments.
 8. **Performance and soak.** Measure every budget in the table. Run the late-game fixture for 30 simulated minutes twice and compare memory.
-9. **Console.** Any console error, warning or unhandled rejection during a browser test fails that test.
-10. **Sound.** Render every effect and each music mood offline and check that it is not silent, does not clip, has no constant offset, and lasts as long as intended; check that the voice cap holds under a simulated late-game event rate.
+9. **Console.** Any console error, warning or unhandled rejection during a browser test fails that test, apart from a short written allowlist of messages the headless browser itself produces.
+10. **Feedback and sound.** For every row of the feedback table, trigger the event and check through recording interfaces that its visual cue and its sound cue both fired, and that merging and caps hold at late-game event rates. Render every effect and each music mood offline and check that it is not silent, does not clip, has no constant offset and lasts as long as intended.
 11. **Settings.** For each comfort option, a test that shows it changes what it claims to change (reduce flashing, shake at zero, reduced motion, hold versus toggle, speed limiter, no pause on focus loss, text scale, colour-blind mode).
 
 **Known ways this kind of build goes wrong.** Check for each one deliberately:
@@ -587,6 +628,9 @@ You cannot play this game the way a person does, so the definition of "done" is 
 - Away progress that trusts a clock that has jumped backwards or forwards by a year.
 - Sound that never starts because the audio context was created before a user gesture.
 - A layout that only works at the size you developed it in.
+- A blank page when WebGL is missing or its context is lost.
+- Something that passes when a test calls it directly and fails with a real click or key press.
+- Ground that looks clean from afar and is covered up close, or the reverse.
 
 **Independent review.** At three points (after the economy milestone, after the full-arc milestone, and at the end) have the work reviewed against `docs/SPEC.md` by a reviewer that has not seen how it was built: a fresh subagent if your environment offers one, otherwise a separate pass in which you read only the specification and exercise only the running build. Ask for every requirement to be checked against the build and for gaps that affect correctness or the fixed points; ask it to skip matters of style. Give screenshots to the reviewer as images. Fix what it finds, or record why not.
 
@@ -600,10 +644,10 @@ Each milestone ends with something playable, with its checks green, a commit, an
 
 - **M0. Ground.** Save this brief as `docs/SPEC.md`. Set up the project, the scripts, the test runners, the test hook skeleton and `npm run verify`. Confirm the headless browser renders WebGL 2 and that screenshots capture the canvas; if not, record what you can and cannot verify. Extract the requirements ledger.
 - **M1. The toy.** Walk on the donut; pluck sprinkles with the tweezers; fill the pouch; pour at the Pass; watch money rise and the counter fall. The grid, the exact total, determinism, and the pluck feedback row of the table at finished quality. *Exit:* rule tests for the counter and total; a real-input test that plucks, pours and sees the state change; screenshots you have looked at.
-- **M2. The economy.** Content tables; the catalog; brush and scraper; carry, legs and paperwork branches; tiles and Clean Sweep; zones and certifications; the Time Clock; saves; the balance simulator with the first policies. *Exit:* first-hour bands met in simulation; content checks; save round-trip. *First independent review.*
-- **M3. Logistics and crew.** Tube inlets, hookup, tube travel, placement and moving; ants and busbots; the map; away progress. *Exit:* bands to 2:00; the player's-share rule; soak of crew at scale within the tick budget.
-- **M4. Systems.** Tickets and the tutorial; milestones; stars and perks with refunds; finds and the dowsing fork; popping candy; small moments. *Exit:* content reachability; never-stuck test; novelty-gap band.
-- **M5. The full arc.** Vac, ride-on, fan; suction posts and flies; all ten zones; time of day; Last Call; the last sprinkle; ending and credits; continued save; Second Helping; achievements. *Exit:* every band met for every policy across seeds; the whole-game test. *Second independent review.*
+- **M2. The economy.** Content tables for the whole game with first values; the catalog; brush and scraper; carry, legs and paperwork branches; tiles and Clean Sweep; zones and certifications; the Time Clock; saves; the balance simulator with the first policies. *Exit:* first-hour bands met in simulation; content checks; save round-trip. *First independent review.*
+- **M3. Logistics and crew.** Tube inlets, hookup, tube travel, placement and moving; ants, busbots and suction posts; the vac and the ride-on; the map; away progress. *Exit:* bands to 2:00; the player's-share rule; a soak of crew at scale inside the tick budget.
+- **M4. Systems.** Tickets and the tutorial; milestones; stars and perks with refunds; finds and the dowsing fork; popping candy; small moments. *Exit:* content reachability; the never-stuck test; the novelty-gap band so far.
+- **M5. The full arc.** The fan and the flies; the last zones at full scale; time of day; Last Call; the last sprinkle; ending and credits; continued save; Second Helping; achievements. *Exit:* every band met for every policy across seeds; the whole-game test. *Second independent review.*
 - **M6. Presentation.** Art direction applied everywhere; the diner; interface polish; the full feedback table; music moods; Turkish; settings, comfort options, gamepad; the 1280 x 800 layout. *Exit:* screenshot matrix clean; settings tests; sound checks; real-input and gamepad tests still green.
 - **M7. Hardening.** Budgets; soak; migrations; the known-failure list; the final review; the documents in "Deliverables". *Exit:* `npm run verify` green from a clean clone; the ledger complete.
 
@@ -647,7 +691,7 @@ In the repository when you finish:
 - `docs/SPEC.md`, `docs/requirements.json` (complete), `docs/PROGRESS.md`, `docs/DECISIONS.md`.
 - `docs/BALANCE.md`: the bands, the measured results per policy and seed, the charts or tables behind them, the assumptions about player speed, and what you changed while tuning.
 - `docs/KNOWN_ISSUES.md`: everything that is imperfect, unverified or cut, without softening.
-- `docs/PLAYTEST.md`: a one-page checklist for a human first session covering what only a person can judge: how plucking feels in the first minute, motion comfort in each camera mode, whether the first upgrade was found without help, the first moment of boredom, whether the mix sits under a podcast, whether the jokes land in both languages, frame rate on their machine.
+- `docs/PLAYTEST.md`: a one-page checklist for a human first session covering what only a person can judge: how plucking feels in the first minute, motion comfort in each camera mode, whether the first upgrade was found without help, the first moment of boredom, whether the mix sits under a podcast, whether the jokes land in both languages, frame rate on their machine. It says how to open the performance overlay and export the run log, and which numbers to send back.
 - `docs/CREDITS.md` (dependencies, fonts, licences) and `docs/DISCLOSURE.md`.
 - `docs/STORE_PAGE_DRAFT.md`: a one-line hook, a short description, five feature bullets, the honest expected playtime, and the comfort features, written in the game's voice.
 - `docs/screenshots/`: the matrix, plus a gallery of about a dozen moments that show the game at its best (first pluck, first clean tile, ants at work, the map mid-game, a popping-candy chain, the ride-on leaving a clean lane, the fan, the last sprinkle, the ending).
@@ -669,7 +713,7 @@ Your final message is for a reader who has not seen any of your work. Write it i
 
 ## Start here
 
-1. Save this entire brief, unchanged, as `docs/SPEC.md` in the project directory, and commit it.
+1. Save this entire brief, unchanged, as `docs/SPEC.md` in the project directory, and commit it. If the brief already exists as a file in the repository, copy that file; otherwise write it out in full. Do not shorten or paraphrase it: later sessions will rely on the exact wording.
 2. Check your environment: Node and package-manager versions, whether a headless browser is present, whether it can create a WebGL 2 context and screenshot a canvas. Write what you find at the top of `docs/PROGRESS.md`.
 3. Write `CLAUDE.md` and create `docs/requirements.json` from this brief, `docs/DECISIONS.md` and `docs/PROGRESS.md`.
 4. Set up the project and `npm run verify`, with one trivial passing test in each layer so the pipeline is real from the beginning.
