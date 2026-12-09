@@ -19,12 +19,12 @@ Yapılacak oyun: **Hold the Sprinkles** (Türkçe adı *Sade Olsun*). Devlere hi
 
 - Elinizdeki en yetenekli modeli ve en yüksek düşünme (effort) ayarını seçin. İş uzun ve çok adımlıdır; zayıf bir modelde kalite belirgin biçimde düşer.
 - Her komut için onay istemeyen bir izin modu kullanın, yoksa oturum ilk komutta bekler.
-- İş saatler sürer. Oturum yarıda kalırsa yeni mesaj olarak `Read docs/PROGRESS.md and continue.` yazmanız yeterlidir; prompt ajanın ilerlemesini bu dosyada tutmasını şart koşar.
+- İş saatler sürer. Oturum yarıda kalırsa yeni mesaj olarak `Read hold-the-sprinkles/docs/PROGRESS.md and continue.` yazmanız yeterlidir (depo baştan boşsa dosya doğrudan `docs/PROGRESS.md` yolundadır); prompt ajanın ilerlemesini bu dosyada tutmasını şart koşar.
 - Ortamda Node.js ile başsız (headless) bir Chromium ve Playwright bulunması işi kolaylaştırır. Claude Code'un bulut oturumlarında bunlar hazır gelir.
 
 ## Sonunda ne çıkar
 
-`hold-the-sprinkles/` klasöründe oyunun kaynak kodu, testleri ve belgeleri. Çalıştırma ve doğrulama komutları o klasördeki `README.md` içinde yazar; `npm run verify` bütün denetimleri tek komutla çalıştırır.
+`hold-the-sprinkles/` klasöründe oyunun kaynak kodu, testleri ve belgeleri. Çalıştırma ve doğrulama komutları o klasördeki `README.md` içinde yazar; `npm run verify` bütün denetimleri tek komutla çalıştırır (uzun sürer), `npm run check` ise hızlı alt kümesidir.
 
 Ajanın yargılayamayacağı şeyler için `docs/PLAYTEST.md` adında tek sayfalık bir insan deneme listesi de üretilir: ilk dakikada toplama hissi, kamera rahatlığı, sesin dengesi, esprilerin iki dilde tutup tutmadığı, kendi makinenizdeki kare hızı. Oyunun "eğlenceli" olup olmadığına ancak oynayarak karar verebilirsiniz.
 
