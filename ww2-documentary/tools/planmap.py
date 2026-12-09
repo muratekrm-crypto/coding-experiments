@@ -18,7 +18,7 @@ ep(1, P, "bg", "Kasım 1917 – Ocak 1924 (arka plan)", "Armistice, and a propos
    "Compiègne ormanındaki vagon (ARŞİV); tarih damgası \"11 Kasım 1918\"; saat motifi: ateşkes 11.00'de başlıyor", 78)
 ep(2, P, "bg", "Şubat 1924 – Ocak 1933 (arka plan)", "Hitler appointed chancellor", "Hitler şansölye atanıyor",
    ["Hitler'in darbe davası ve Landsberg (1924)",
-    "Stalin'in tek başına iktidarı (1920'lerin sonu)",
+    "Stalin rakiplerini saf dışı bırakıyor (1927'den)",
     "1929 çöküşü, Büyük Buhran ve Japonya'nın Mançurya'yı işgali (1931)",
     "Sovyet kıtlığı (1932–33); Hitler'in şansölye atanması (30 Ocak 1933)"],
    "Hitler", "Başarısız bir darbeci nasıl şansölye olur?",
