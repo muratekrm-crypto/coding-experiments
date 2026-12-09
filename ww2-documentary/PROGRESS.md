@@ -6,7 +6,7 @@ Last updated: 2026-12-09
 ## Stage
 - [x] 0. Access check (archives, platform pages) — first note sent to the client
 - [x] 1. Social media analysis → `01-social-media-analysis.md` (done 2026-12-09: 245 findings, 1,358 passages checked, 31 decisions; decisions summarised in English in tools/HANDBOOK.md §11; findings files with passages stay in `_work/analysis/`, uncommitted)
-- [ ] 2. Series plan → `02-series-plan.md`
+- [x] 2. Series plan → `02-series-plan.md` (done 2026-12-09: title "Six Years and a Day" / "Altı Yıl ve Bir Gün"; 45 episodes, 73 months, planned 3426 s = 57:06; map data and checks in `tools/planmap.py` (`check`, `table`, `budget`, `acts`, `titles`); regenerate the tables there if lengths or titles change)
 - [ ] 3. Pilot (episodes 1–3): research, EN + TR, ledger, length check, second check
 - [ ] 4. Remaining episodes in batches (each batch second-checked before the next)
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
@@ -47,9 +47,8 @@ partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov w
 university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
 ## Next
-- Collect the six analysis research files in `_work/analysis/`, verify passages, write the report.
-  Done so far: youtube.md (42 findings, 160/160 passages found), instagram.md (46, 169/169); digests in
-  `_work/analysis-notes.md`; draft of report sections 2a/2d in `_work/report-2a-2d-draft.md`.
-- Running in parallel: series ledger `verification/series.md` (recurring offices and dates, S.1–S.31).
+- Stage 3, pilot (episodes 1–3). First add to `tools/check_lengths.py` the two checks the plan promises:
+  scene 1 ≤ 4 s (Decision 2) and RECONSTRUCTION ≤ one third of the episode (Decision 10).
 - Ep 1 research notes: `_work/research/ep01-notes.md` ("most historians accept Lenin's letter" not yet
-  found in a readable accepted source; Kotkin's doubt and Khlevniuk's acceptance found).
+  found in a readable accepted source; Kotkin's doubt and Khlevniuk's acceptance found; try Moshe Lewin).
+- Tell the client in the pilot note: Lenin-letter wording; narrator (Decision 20) vs the TTS-ready block.
