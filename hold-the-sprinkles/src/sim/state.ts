@@ -2,6 +2,7 @@
 // Everything derived or transient (the generated world, derived stats, event
 // queues, scratch buffers) lives beside it in Sim.
 
+import { CATALOG } from '../content/catalog.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
 import { SPAWN, passProp } from '../content/pass.ts';
 import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
@@ -13,7 +14,7 @@ import { generateWorld, type World } from './worldgen.ts';
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
-export const STATE_SCHEMA = 1;
+export const STATE_SCHEMA = 2;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -61,6 +62,41 @@ export function isPlayerSource(src: number): boolean {
   return src <= SRC_FLIES;
 }
 
+// Groups the Time Clock and the payback estimate split rates into.
+export const G_HAND = 0; // the tweezers
+export const G_TOOLS = 1; // the player's other tools, and the swarm while it follows them
+export const G_ANTS = 2;
+export const G_BOTS = 3;
+export const G_POSTS = 4;
+export const G_FLIES = 5; // the swarm parked on a flag
+export const G_OTHER = 6; // the small moments: they count for nobody
+export const G_COUNT = 7;
+const SRC_GROUP = [G_HAND, G_TOOLS, G_TOOLS, G_TOOLS, G_TOOLS, G_TOOLS, G_TOOLS, G_ANTS, G_BOTS, G_POSTS, G_FLIES, G_OTHER];
+export function groupOf(src: number): number {
+  return SRC_GROUP[src];
+}
+
+// What the player was doing in a tick, for the efficiency report.
+export const ACT_WORK = 0; // using a tool (including short steps between patches)
+export const ACT_WALK = 1;
+export const ACT_POUR = 2;
+export const ACT_FULL = 3; // waiting with a full pouch
+export const ACT_IDLE = 4; // standing, shopping, reading
+export const ACT_COUNT = 5;
+/** Ticks after the last use of a tool that still count as working. */
+export const WORK_GRACE = 90;
+
+// History: a snapshot of the cumulative counters every HIST_TICKS, kept for
+// HIST_LEN snapshots (ten minutes). Rates over any recent window are differences.
+export const HIST_TICKS = 600;
+export const HIST_LEN = 61;
+/** Snapshot layout: activity ticks, work ticks per tool, removed per group, value per group. */
+export const H_ACT = 0;
+export const H_TOOL = H_ACT + ACT_COUNT;
+export const H_REM = H_TOOL + 6;
+export const H_VAL = H_REM + G_COUNT;
+export const H_W = H_VAL + G_COUNT;
+
 export interface PlayerState {
   u: number;
   v: number;
@@ -80,6 +116,20 @@ export interface PlayerState {
   dist: number;
   /** Buttons held last tick, for edge detection. */
   prevButtons: number;
+  /** Tick at which the tool button was last held (for the activity split). */
+  lastUse: number;
+  /** Scraper: ticks for which the blade counts as loaded (it slows the walk). */
+  load: number;
+  /** Metres moved along +u and +v in the last tick (the scraper sweeps what the blade passed over). */
+  stepE: number;
+  stepS: number;
+}
+
+export interface Colony {
+  u: number;
+  v: number;
+  /** Fractional sprinkles of work carried between crew updates. */
+  acc: number;
 }
 
 export interface Inlet {
@@ -141,6 +191,22 @@ export interface GameState {
 
   // --- logistics ---
   inlets: Inlet[];
+  /** Ant colonies placed on the donut. */
+  colonies: Colony[];
+
+  // --- the catalog ---
+  /** Levels owned of every catalog item, in CATALOG order. */
+  levels: Uint8Array;
+  /** What is still owed for a certificate issued on credit, mc. Half of each payment goes to it. */
+  debt: number;
+
+  // --- the Time Clock ---
+  /** Lifetime ticks spent in each activity (ACT_*), and working with each tool. */
+  act: Float64Array;
+  toolWork: Float64Array;
+  /** Ring of snapshots (H_W numbers each) taken every HIST_TICKS; histN snapshots written so far. */
+  hist: Float64Array;
+  histN: number;
 }
 
 export interface AimState {
@@ -162,11 +228,22 @@ export type SimEvent =
   | { t: 'pourStart'; inlet: number }
   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
   | { t: 'tool'; tool: number }
+  | { t: 'stroke'; u: number; v: number; r: number; n: number }
+  | { t: 'buy'; item: string; level: number; mc: number }
+  | { t: 'cert'; zone: number; credit: boolean; mc: number }
+  | { t: 'tileDone'; tile: number; src: number; n: number; bonus: number }
+  | { t: 'zoneDone'; zone: number; bonus: number }
+  | { t: 'place'; kind: 'inlet' | 'colony'; index: number }
+  | { t: 'pickup'; kind: 'inlet' | 'colony' }
+  | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
   | { t: 'land' };
 
 export type SimEventType = SimEvent['t'];
+
+/** Why a command did nothing (shown to the player in plain words). */
+export type RefuseReason = 'money' | 'maxed' | 'locked' | 'planned' | 'notAtPass' | 'noPermit' | 'spot' | 'unknown';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
@@ -198,6 +275,15 @@ export interface Sim {
   dirty: DirtyTiles;
   /** Save regions (8 x 8 over the grid) changed since the last save. Consumed by the save writer. */
   saveDirty: Uint8Array;
+  /** Clean Sweep: per tile, the count at or below which the tile is finished. */
+  sweepAt: Uint16Array;
+  /** Per colony: tiles within range, nearest first, and what they were built for. */
+  colonyTiles: Int32Array[];
+  colonyKey: string[];
+  /** Per colony: the tile the ants are working (-1 when idle), for the ant lines. */
+  colonyTarget: Int32Array;
+  /** True while the inlet being poured into takes less than the funnel gives (the HUD says so). */
+  pourSaturated: boolean;
 }
 
 export function freshDerived(): Derived {
@@ -232,6 +318,11 @@ export function attachSim(world: World, s: GameState): Sim {
     fx: { n: 0, cells: new Int32Array(4096), masks: new Uint16Array(4096), src: new Uint8Array(4096) },
     dirty: { n: 0, list: new Int32Array(TILES), flag: new Uint8Array(TILES) },
     saveDirty: new Uint8Array(64).fill(1),
+    sweepAt: new Uint16Array(TILES),
+    colonyTiles: [],
+    colonyKey: [],
+    colonyTarget: new Int32Array(16).fill(-1),
+    pourSaturated: false,
   };
   return sim;
 }
@@ -244,6 +335,9 @@ export function newGameState(world: World, mode: number): GameState {
   const zoneCert = new Uint8Array(ZONES.length + 1);
   zoneCert[1] = 1;
   const chute = passProp('chute');
+  // Tiles that start empty (the Pass pad) are finished from the start, but not counted as work.
+  const tileDone = new Uint8Array(TILES);
+  for (let t = 0; t < TILES; t++) if (world.tileStart[t] === 0) tileDone[t] = 1;
   return {
     schema: STATE_SCHEMA,
     seed: world.seed,
@@ -253,7 +347,7 @@ export function newGameState(world: World, mode: number): GameState {
     rng,
     rem: world.orig.slice(),
     tileRem: world.tileStart.slice(),
-    tileDone: new Uint8Array(TILES),
+    tileDone,
     zoneRem,
     zoneCert,
     remaining: TOTAL_SPRINKLES,
@@ -274,6 +368,10 @@ export function newGameState(world: World, mode: number): GameState {
       cd: 0,
       dist: 0,
       prevButtons: 0,
+      lastUse: -1_000_000,
+      load: 0,
+      stepE: 0,
+      stepS: 0,
     },
     pouchN: 0,
     pouchMc: 0,
@@ -285,6 +383,13 @@ export function newGameState(world: World, mode: number): GameState {
     earned: 0,
     valueBy: new Float64Array(SRC_COUNT),
     inlets: [{ u: wrapTau(chute.x / R_MAJOR), v: chute.y / R_TUBE, kind: 0, load: 0 }],
+    colonies: [],
+    levels: new Uint8Array(CATALOG.length),
+    debt: 0,
+    act: new Float64Array(ACT_COUNT),
+    toolWork: new Float64Array(6),
+    hist: new Float64Array(HIST_LEN * H_W),
+    histN: 1,
   };
 }
 

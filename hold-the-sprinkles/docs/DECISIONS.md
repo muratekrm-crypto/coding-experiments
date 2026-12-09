@@ -122,3 +122,90 @@ Numbered, newest last. One or two sentences of reasoning each.
 - **D33. Display text gets a line-height of at least 1.2.** Barlow Condensed's glyph box is 1.2 em
   (ascent 1.0, descent 0.2). A tighter line made the money value and the title overflow their boxes in
   the layout check, and would let Turkish accents (İ, Ş, Ğ) spill out where a box clips.
+- **D34. Catalog prices are fitted to planned purchase times.** `tools/balance/design.ts` gives every
+  level a target purchase time for the reference player. `tools/balance/fit.ts` plays the steady model on
+  three seeds and moves each price by about exp(-0.6 D/10) for a level bought D minutes late (income grows
+  about e-fold every ten minutes in the first hour), keeps prices rising along every path each round, and
+  rounds to menu numbers at the end. Only levels planned inside the run's horizon are fitted; later levels
+  (tweezers speed 4-6, hopper 3-5, permits 5-8 and the like) are placeholders until their systems exist
+  and the runs reach them. The fit changes prices only, never the model players.
+- **D35. How the bots play the model players.** The model table is followed literally; what it leaves
+  open is decided here. Hands: the share of the raw rate is enforced by rationing, the tweezers in plucks
+  (share x pluck rate) and the area tools in sprinkles (share x raw rate x (1 - overlap); the brush's raw
+  rate already counts the 0.85 of a disc a stroke covers on average, so that factor is divided back out).
+  Up to 3 s of work may be banked while moving between patches. The brush strokes a global hexagonal
+  lattice spaced for the model's overlap and skips spots with less than a third of a disc left; the
+  scraper mows lanes spaced width x (1 - overlap) across runs of up to nine tiles, alternating direction.
+  Travel is at 1/(1 + extra walk) of full speed, sprinting beyond 2.5 m, round the Pass furniture on a
+  visibility graph. A catalog visit costs its base plus per-purchase seconds and is taken only when
+  something is bought; the reading pause comes at the first visit and at the first sight of each unlock,
+  of certificates and of inlets; idle time is taken in blocks (the idle share of every minute). The bot
+  shops whenever it pours at the chute; from elsewhere it walks to the Pass when something it would buy
+  is affordable and the trip is at most 15% of the time since its last visit. It works the nearest
+  workable tile to the inlet it pours into. Inlets and colonies are placed in the world within reach
+  (the map arrives in M3): a free permit is placed at the work when the nearest inlet is over 6 m away;
+  a stale inlet (no workable tile within 12 m) is fetched only when the nearest one is over 15 m away
+  (a fetch costs a walk and two placements); idle colonies are moved to the nearest workable spot clear
+  of the player's work and of the other colonies.
+- **D36. "About 1.5 times ahead" is read on the delivered rate.** A new tool's raw rate jumps far more
+  than 1.5x (tweezers 3.6/s to a new brush 14/s; a full brush 91/s to a new scraper 151/s), because
+  each jump is soon held back by the pouch and the walk. The check is on what the reference player
+  actually removes in the minutes before and after the unlock.
+- **D37. Items whose benefit is not income state a worth.** Convenience levels (snap radius, ant range)
+  carry `worth`, the share of the player's time a level is taken to save; the payback estimate and the
+  policies use it, as the brief asks.
+- **D38. The scraper's slowdown is its own stat.** While the blade is loaded (it took sprinkles in the
+  last 12 ticks) the walk is capped at `pushSpeed`, 1.25 m/s to start (a quarter of walking); the "no
+  slowdown while pushing" levels raise that cap.
+- **D39. Instant deposit bypasses the inlet's intake.** With it the pouch empties at once into any inlet;
+  the intake is an early friction only (the HUD says when an inlet is the limit).
+- **D40. Credit when stuck.** When every certified zone is finished and the next certificate cannot be
+  paid for with wages plus the pouch, management issues it on credit; half of each later payment goes to
+  the debt until it is settled.
+- **D41. Where the catalog is.** Within 4.2 m of the centre of the Pass (the Supply Locker), or anywhere
+  once the pager is owned.
+- **D42. Placement rules.** At the reticle within 4 m; never on the Pass pad (3.8 m from its centre);
+  1.5 m clear of the frosting edge; inlets 4 m from each other and from the chute; colonies 3 m apart.
+  Picking up refunds everything, so moving is free.
+- **D43. Ants.** Each colony carries sprinkles from the nearest unfinished tiles of certified zones within
+  its range, working each tile from the corner nearest its box, at `antRate` sprinkles a second (accrued
+  at 10 Hz). They are paid at once and need no pouch. An idle colony banks nothing. Ants never take the
+  last sprinkle and never pick up finds.
+- **D44. Clean Sweep pays at once.** When a tile being worked drops to 3% of its starting count, the
+  stragglers are removed, credited to whoever set it off and paid at once together with the tile bonus
+  (tile bonus x starting count x zone value).
+- **D45. Activity classes and the history ring.** Every tick is one of work, walk, pour, waiting with a
+  full pouch, or idle. Every 10 s the cumulative counters (activity, removal and value by source group,
+  tool work) are written to a ring of 60 snapshots; any rate over the last ten minutes is a difference of
+  two snapshots. The Time Clock and the payback estimate read the same ring.
+- **D46. The payback estimate.** `src/sim/econ.ts` splits the last 120 s of the player's time and asks
+  what the level would save or add: a tool level shortens tool time by the rate ratio, a pouch level
+  shortens the walks it causes, a pour level shortens pouring, a value level multiplies the income it
+  touches, a colony adds its rate at the value ants are earning, a convenience level adds its stated
+  worth. It gives no estimate for certificates, planned rows or a window shorter than 10 s. The catalog
+  card and the policies use the same function. The expert judges a certificate by what the next zone's
+  sprinkles would add at its current removal rate.
+- **D47. Pouch and pour are sized to the work.** Pour 20/s and intake 40/s to start; funnel 35-450/s;
+  intake 100-1,500/s; the pouch holds 40-260 (apron), 500-2,400 (tub) and 3,500-14,000 (hopper). After
+  each fix a full pouch holds about 10-20 s of the current tool's work and a pour takes 1-3 s, so the
+  trip to the inlet is a rhythm, not a chore. Ants start at 5/s a colony (6-19/s with levels) so the
+  player stays the larger share (over 60% in every 30-minute window of the first hour).
+- **D48. Save format 2.** Adds placed colonies, catalog levels by item id (unknown ids and levels past an
+  item's end are refused), debt, the activity counters, tool work and the history ring. A tile is done
+  exactly when its remaining count is zero; loading checks it, and certificates, placed inlets and
+  colonies against what is owned. Format 1 saves migrate with empty values for the new fields.
+- **D49. The scraper is gated by the pouch.** It requires bus tub level 4 (with the zone 2 certificate
+  and brush radius 4). Under the path rule the unlock's price is the floor of all its upgrades, so an
+  expensive unlock would price its upgrades out of reach; a cheap unlock behind the tub keeps both the
+  arrival (about 41 minutes) and the upgrades where the plan wants them, and a bigger pouch before a
+  faster tool is the order the player needs anyway.
+- **D50. "By about minute 20" is checked as 22:00 at the latest** (first tube inlet placed, zone 2
+  certificate). The brief gives no tolerance; a tenth was taken.
+- **D51. What the balance run gates in M2.** Runs go to 62 minutes on seeds house, 11, 22, 33 and 44 for
+  the three model players. Gated: the first-minutes bands, the share bands at 0:30 and 1:00, and the
+  player's share of removal in every 30-minute window. Reported with their result but not yet gated:
+  cadence and novelty (their beats arrive with tickets, milestones and finds in M4), payback (see the
+  open problems), and the rising removal rate. Each is gated once what it measures exists. Amended:
+  purchase cadence (median gap in the first 30 minutes, median gap after, longest gap) is gated over
+  the horizon of the run, since everything it measures is built; novelty, payback and the tool jumps stay
+  reported.

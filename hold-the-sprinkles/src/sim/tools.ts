@@ -1,10 +1,14 @@
 // What the player's hands do. One function per verb; all of them remove
 // sprinkles through removal.ts.
+//
+// Cooldowns carry over: an action every 1/rate seconds keeps its exact average
+// rate even when the rate does not divide into whole ticks, and nothing is
+// banked while the button is up.
 
 import { TOPPINGS } from '../content/toppings.ts';
-import { TOOL_TUNING, TOOL_TWEEZERS, TOOLS } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
-import { wrapPi } from './dmath.ts';
+import { dcos, dsin, wrapPi } from './dmath.ts';
 import {
   CELL_H,
   DU,
@@ -25,8 +29,8 @@ import {
   tileOfCell,
   variantOfRoll,
 } from './geom.ts';
-import { pay, removeBits, removeLastSprinkle } from './removal.ts';
-import { BTN_USE, DT, SRC_TWEEZERS, type InputFrame, type Sim } from './state.ts';
+import { pay, removeBitsFx, removeBits, removeLastSprinkle } from './removal.ts';
+import { BTN_USE, DT, SRC_BRUSH, SRC_SCRAPER, SRC_TWEEZERS, type InputFrame, type Sim } from './state.ts';
 
 const _hit = new Float64Array(2);
 const _d2 = new Float64Array(8);
@@ -99,19 +103,27 @@ export function findPluckTargets(sim: Sim, au: number, av: number, radius: numbe
   return blocked;
 }
 
+/** How far the current tool reaches, or 0 for tools that do not aim at the ground. */
+export function toolReach(tool: number): number {
+  if (tool === TOOL_TWEEZERS) return TOOL_TUNING.tweezersReach;
+  if (tool === TOOL_BRUSH) return TOOL_TUNING.brushReach;
+  return 0;
+}
+
 /** Where is the reticle on the surface, and is that within the tool's reach? */
 export function updateAim(sim: Sim, inp: InputFrame): void {
   const p = sim.s.p;
   const aim = sim.aim;
   aim.ok = false;
   aim.n = 0;
-  if (p.tool !== TOOL_TWEEZERS) return;
+  const reach = toolReach(p.tool);
+  if (reach <= 0) return;
   const t = castAim(p.u, p.v, EYE_HEIGHT + p.hop, inp.aimYaw, inp.aimPitch, TOOL_TUNING.aimMaxDist, _hit);
   if (t < 0) return;
   aim.u = _hit[0];
   aim.v = _hit[1];
   aim.reach = surfDist(p.u, p.v, aim.u, aim.v);
-  aim.ok = aim.reach <= TOOL_TUNING.tweezersReach;
+  aim.ok = aim.reach <= reach;
 }
 
 function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last'): void {
@@ -121,27 +133,31 @@ function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last'): void {
   }
 }
 
-/** Put freshly removed sprinkles in the pouch (or straight down a tube, later). */
+/** Put freshly removed sprinkles in the pouch. */
 export function collect(sim: Sim, n: number, zone: number, src: number, hand: boolean): void {
   const s = sim.s;
   const mc = (hand ? sim.valHand[zone] : sim.valTool[zone]) * n;
   s.valueBy[src] += mc;
+  const wasFull = s.pouchN >= sim.d.pouchCap;
   s.pouchN += n;
   s.pouchMc += mc;
-  if (s.pouchN >= sim.d.pouchCap) sim.ev.push({ t: 'pouchFull' });
+  if (!wasFull && s.pouchN >= sim.d.pouchCap) sim.ev.push({ t: 'pouchFull' });
 }
 
-function useTweezers(sim: Sim, inp: InputFrame): void {
+/** Multi-pluck looks for more sprinkles within this radius of the reticle. */
+export function pluckCatchment(sim: Sim): number {
+  const k = Math.max(1, Math.round(sim.d.multiPluck));
+  return k > 1 ? sim.d.snapRadius + TOOL_TUNING.multiPluckExtra : sim.d.snapRadius;
+}
+
+function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
   const s = sim.s;
   const p = s.p;
   const d = sim.d;
   const aim = sim.aim;
-  const held = (inp.buttons & BTN_USE) !== 0;
-  const pressed = held && (p.prevButtons & BTN_USE) === 0;
   if (!aim.ok) return;
   const k = Math.max(1, Math.round(d.multiPluck));
-  const radius = k > 1 ? d.snapRadius + TOOL_TUNING.multiPluckExtra : d.snapRadius;
-  const certBlocked = findPluckTargets(sim, aim.u, aim.v, radius, k);
+  const certBlocked = findPluckTargets(sim, aim.u, aim.v, pluckCatchment(sim), k);
   if (!held || p.cd > 0) return;
 
   // The very last sprinkle: by hand, with the tweezers, when it is the only one left.
@@ -154,7 +170,7 @@ function useTweezers(sim: Sim, inp: InputFrame): void {
       s.valueBy[SRC_TWEEZERS] += mc;
       pay(sim, mc);
       sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone: 1, variant: 0, index: 0, toPouch: false });
-      p.cd = 1 / d.pluckRate;
+      p.cd += 1 / d.pluckRate;
     }
     return;
   }
@@ -170,35 +186,228 @@ function useTweezers(sim: Sim, inp: InputFrame): void {
   }
   const take = aim.n < room ? aim.n : room;
   let done = 0;
+  // A Clean Sweep set off by one pluck can take the other targets with it: check each bit first.
   for (let i = 0; i < take; i++) {
     const cell = aim.cells[i];
     const slot = aim.slots[i];
-    if (removeBits(sim, cell, 1 << slot, SRC_TWEEZERS) === 1) {
-      const zone = sim.world.tileZone[tileOfCell(cell)];
-      const h = slotHash(cell, slot);
-      const variant = variantOfRoll(slotRoll(h), TOPPINGS[ZONES[zone - 1].topping].variants.length);
-      sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone, variant, index: done, toPouch: true });
-      collect(sim, 1, zone, SRC_TWEEZERS, true);
-      done++;
-    }
+    if ((s.rem[cell] & (1 << slot)) === 0) continue;
+    if (removeBits(sim, cell, 1 << slot, SRC_TWEEZERS) !== 1) continue;
+    const zone = sim.world.tileZone[tileOfCell(cell)];
+    const h = slotHash(cell, slot);
+    const variant = variantOfRoll(slotRoll(h), TOPPINGS[ZONES[zone - 1].topping].variants.length);
+    collect(sim, 1, zone, SRC_TWEEZERS, true);
+    sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone, variant, index: done, toPouch: true });
+    done++;
   }
   if (done > 0) {
-    p.cd = 1 / d.pluckRate;
+    p.cd += 1 / d.pluckRate;
     aim.n = 0;
   }
 }
 
+// --- area removal ------------------------------------------------------------
+
+const MAX_AREA = 4096;
+const _cand = { n: 0, cell: new Int32Array(MAX_AREA), slot: new Int8Array(MAX_AREA), d2: new Float64Array(MAX_AREA), order: new Int32Array(MAX_AREA) };
+
+/**
+ * Gather the removable sprinkles within `radius` of (au, av) into _cand.
+ * Returns how many were skipped for lack of a certificate.
+ */
+function gatherDisc(sim: Sim, au: number, av: number, radius: number): number {
+  const s = sim.s;
+  const w = sim.world;
+  _cand.n = 0;
+  const ring = ringAt(av);
+  const ri = Math.ceil(radius / (ring * DU)) + 1;
+  const rj = Math.ceil(radius / CELL_H) + 1;
+  const ci = Math.floor(au / DU);
+  const cj = Math.floor((av + V_MAX) / DV);
+  const r2 = radius * radius;
+  let blocked = 0;
+  for (let dj = -rj; dj <= rj; dj++) {
+    const j = cj + dj;
+    if (j < 0 || j >= GV) continue;
+    for (let di = -ri; di <= ri; di++) {
+      const cell = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+      let m = s.rem[cell];
+      if (m === 0) continue;
+      if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+      const certified = s.zoneCert[w.tileZone[tileOfCell(cell)]] === 1;
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        const h = slotHash(cell, slot);
+        const dx = wrapPi(slotU(cell, slot, h) - au) * ring;
+        const dy = (slotV(cell, slot, h) - av) * R_TUBE;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > r2) continue;
+        if (!certified) {
+          blocked++;
+          continue;
+        }
+        if (_cand.n < MAX_AREA) {
+          _cand.cell[_cand.n] = cell;
+          _cand.slot[_cand.n] = slot;
+          _cand.d2[_cand.n] = d2;
+          _cand.n++;
+        }
+      }
+    }
+  }
+  return blocked;
+}
+
+/**
+ * Remove the gathered candidates into the pouch, nearest first, at most `room`
+ * of them. Returns how many came off.
+ */
+function takeCandidates(sim: Sim, room: number, src: number): number {
+  const n = _cand.n;
+  if (n === 0 || room <= 0) return 0;
+  const order = _cand.order;
+  for (let i = 0; i < n; i++) order[i] = i;
+  if (n > room) {
+    const d2 = _cand.d2;
+    // insertion sort is fine: discs and strips hold a few dozen sprinkles
+    for (let i = 1; i < n; i++) {
+      const o = order[i];
+      let j = i - 1;
+      while (j >= 0 && d2[order[j]] > d2[o]) {
+        order[j + 1] = order[j];
+        j--;
+      }
+      order[j + 1] = o;
+    }
+  }
+  const take = n < room ? n : room;
+  const w = sim.world;
+  const s = sim.s;
+  let done = 0;
+  for (let i = 0; i < take; i++) {
+    const k = order[i];
+    const cell = _cand.cell[k];
+    const bit = 1 << _cand.slot[k];
+    if ((s.rem[cell] & bit) === 0) continue;
+    if (removeBitsFx(sim, cell, bit, src) !== 1) continue;
+    collect(sim, 1, w.tileZone[tileOfCell(cell)], src, false);
+    done++;
+  }
+  return done;
+}
+
+function useBrush(sim: Sim, held: boolean, pressed: boolean): void {
+  const s = sim.s;
+  const p = s.p;
+  const d = sim.d;
+  const aim = sim.aim;
+  if (!held || !aim.ok || p.cd > 0) return;
+  const room = d.pouchCap - s.pouchN;
+  if (room <= 0) {
+    blockedEvent(sim, 'full');
+    return;
+  }
+  const blocked = gatherDisc(sim, aim.u, aim.v, d.brushRadius);
+  const n = takeCandidates(sim, room, SRC_BRUSH);
+  if (n === 0 && blocked > 0 && pressed) blockedEvent(sim, 'cert');
+  sim.ev.push({ t: 'stroke', u: aim.u, v: aim.v, r: d.brushRadius, n });
+  p.cd += 1 / d.brushRate;
+}
+
+/**
+ * The scraper: while the button is held and the player walks forward, the blade
+ * (bladeAhead in front of the feet, bladeWidth across) clears the strip it
+ * passes over. A loaded blade slows the walk to pushSpeed (see player.ts).
+ */
+function useScraper(sim: Sim, held: boolean): void {
+  const s = sim.s;
+  const p = s.p;
+  const d = sim.d;
+  if (p.load > 0) p.load--;
+  if (!held) return;
+  const room = d.pouchCap - s.pouchN;
+  if (room <= 0) {
+    blockedEvent(sim, 'full');
+    return;
+  }
+  const cy = dcos(p.yaw);
+  const sy = dsin(p.yaw);
+  const fwd = p.stepE * cy + p.stepS * sy;
+  if (fwd <= 1e-6) return;
+  // the strip the blade crossed this tick: from (blade - fwd) to the blade, bladeWidth across
+  const ring = ringAt(p.v);
+  const ahead = TOOL_TUNING.bladeAhead;
+  const bx = ahead - fwd * 0.5; // centre of the strip, metres ahead of the feet
+  const cu = p.u + (bx * cy) / ring;
+  const cv = p.v + (bx * sy) / R_TUBE;
+  const half = d.bladeWidth * 0.5;
+  const halfLen = fwd * 0.5;
+  // gather sprinkles inside the oriented rectangle
+  const s0 = sim.s;
+  const w = sim.world;
+  _cand.n = 0;
+  const reach = Math.sqrt(half * half + halfLen * halfLen);
+  const ri = Math.ceil(reach / (ring * DU)) + 1;
+  const rj = Math.ceil(reach / CELL_H) + 1;
+  const ci = Math.floor(cu / DU);
+  const cj = Math.floor((cv + V_MAX) / DV);
+  for (let dj = -rj; dj <= rj; dj++) {
+    const j = cj + dj;
+    if (j < 0 || j >= GV) continue;
+    for (let di = -ri; di <= ri; di++) {
+      const cell = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+      let m = s0.rem[cell];
+      if (m === 0) continue;
+      if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+      if (s0.zoneCert[w.tileZone[tileOfCell(cell)]] !== 1) continue;
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        const h = slotHash(cell, slot);
+        const dx = wrapPi(slotU(cell, slot, h) - cu) * ring;
+        const dy = (slotV(cell, slot, h) - cv) * R_TUBE;
+        const a = dx * cy + dy * sy;
+        const b = -dx * sy + dy * cy;
+        if (a < -halfLen || a > halfLen || b < -half || b > half) continue;
+        if (_cand.n < MAX_AREA) {
+          _cand.cell[_cand.n] = cell;
+          _cand.slot[_cand.n] = slot;
+          _cand.d2[_cand.n] = b * b;
+          _cand.n++;
+        }
+      }
+    }
+  }
+  const n = takeCandidates(sim, room, SRC_SCRAPER);
+  if (n > 0) p.load = TOOL_TUNING.bladeLoadTicks;
+}
+
 export function useTool(sim: Sim, inp: InputFrame): void {
-  const p = sim.s.p;
-  if (p.cd > 0) p.cd -= DT;
+  const s = sim.s;
+  const p = s.p;
   if (sim.blockCd > 0) sim.blockCd -= DT;
+  const held = (inp.buttons & BTN_USE) !== 0;
+  const pressed = held && (p.prevButtons & BTN_USE) === 0;
+  if (held) p.lastUse = s.tick;
+  if (p.cd > 0) p.cd -= DT;
+  // Nothing is banked while the button is up: the next action waits at most one interval.
+  if (!held && p.cd < 0) p.cd = 0;
   switch (p.tool) {
     case TOOL_TWEEZERS:
-      useTweezers(sim, inp);
+      useTweezers(sim, held, pressed);
+      break;
+    case TOOL_BRUSH:
+      useBrush(sim, held, pressed);
+      break;
+    case TOOL_SCRAPER:
+      useScraper(sim, held);
       break;
     default:
       break;
   }
+  if (p.cd < -0.25) p.cd = -0.25;
 }
 
 /** Switch tools, if the tool has been unlocked. */
@@ -209,6 +418,7 @@ export function selectTool(sim: Sim, tool: number): boolean {
   if (sim.s.p.tool !== tool) {
     sim.s.p.tool = tool;
     sim.s.p.cd = 0.15;
+    sim.s.p.load = 0;
     sim.ev.push({ t: 'tool', tool });
   }
   return true;

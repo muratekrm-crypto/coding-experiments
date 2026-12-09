@@ -1,0 +1,141 @@
+// First-guess prices for the catalog, from one stated curve. Each level gets a
+// target purchase time for the reference player; the price is the "typical
+// purchase price" at that time (about a minute of the reference player's income)
+// times a weight for how much the level does. The balance simulator then shows
+// when each level is really bought, and the prices in src/content/catalog.ts are
+// retuned by hand from there. This script only prints suggestions.
+//
+//   node tools/balance/design.ts            prints every row of the plan
+//   node tools/balance/design.ts --json     prints { id: prices } for pasting
+
+// Typical purchase price ($) at time T (minutes), interpolated in log space.
+const CURVE: [number, number][] = [
+  [0, 0.2], [0.5, 0.25], [1, 0.3], [2, 0.45], [3, 0.7], [5, 1.5], [8, 3], [10, 4.5], [15, 8], [20, 13], [25, 20],
+  [30, 30], [40, 70], [50, 160], [60, 350], [75, 1_000], [90, 2_500], [105, 6_000], [120, 13_000], [150, 50_000],
+  [180, 180_000], [210, 550_000], [240, 1_500_000], [260, 2_800_000],
+];
+
+export function typicalPrice(t: number): number {
+  if (t <= CURVE[0][0]) return CURVE[0][1];
+  for (let i = 1; i < CURVE.length; i++) {
+    const [t1, p1] = CURVE[i];
+    const [t0, p0] = CURVE[i - 1];
+    if (t <= t1) return Math.exp(Math.log(p0) + ((t - t0) / (t1 - t0)) * (Math.log(p1) - Math.log(p0)));
+  }
+  const [t0, p0] = CURVE[CURVE.length - 2];
+  const [t1, p1] = CURVE[CURVE.length - 1];
+  return Math.exp(Math.log(p1) + ((t - t1) / (t1 - t0)) * (Math.log(p1) - Math.log(p0)));
+}
+
+const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+/** Round a dollar price to a "menu" number (two significant figures on a 1-1.2-1.5-2-2.5-3-4-5-6-8 ladder). */
+export function nice(d: number): number {
+  const e = Math.floor(Math.log10(d));
+  const m = d / 10 ** e;
+  let best = NICE[0];
+  for (const n of NICE) if (Math.abs(Math.log(n / m)) < Math.abs(Math.log(best / m))) best = n;
+  return Math.round(best * 10 ** e * 100) / 100;
+}
+/** The next menu number above a price. */
+function niceAbove(d: number): number {
+  let x = nice(d);
+  let k = 1.001;
+  while (x <= d) x = nice(d * (k += 0.05));
+  return x;
+}
+
+export interface PlanRow {
+  id: string;
+  weight: number;
+  /** Target purchase time of each level for the reference player, minutes. */
+  t: number[];
+}
+
+// Weights: how much a level does, against an ordinary +10-20% level (1).
+export const PLAN: PlanRow[] = [
+  { id: 'tweezers.speed', weight: 1, t: [1, 2.5, 45, 70, 100, 135] },
+  { id: 'tweezers.snap', weight: 0.8, t: [0.3, 2, 55, 90] },
+  { id: 'tweezers.multi', weight: 1.5, t: [75, 110, 150] },
+  { id: 'brush.unlock', weight: 3, t: [3.5] },
+  { id: 'brush.radius', weight: 1, t: [4.5, 6.5, 9, 12, 15.5, 20] },
+  { id: 'brush.rate', weight: 1, t: [5.5, 8, 11, 14, 18] },
+  { id: 'scraper.unlock', weight: 3, t: [40] },
+  { id: 'scraper.width', weight: 1, t: [42, 45, 48, 52, 57, 63] },
+  { id: 'scraper.push', weight: 1, t: [43, 46, 50, 55] },
+  { id: 'vac.unlock', weight: 3, t: [75] },
+  { id: 'vac.range', weight: 1, t: [80, 90, 102, 116, 132] },
+  { id: 'vac.cone', weight: 1, t: [85, 97, 110, 125] },
+  { id: 'vac.suction', weight: 1, t: [82, 92, 104, 118, 134, 150] },
+  { id: 'ride.unlock', weight: 3, t: [118] },
+  { id: 'ride.deck', weight: 1, t: [124, 132, 142, 154, 168, 184] },
+  { id: 'ride.speed', weight: 1, t: [128, 138, 150, 165, 182] },
+  { id: 'fan.unlock', weight: 3, t: [218] },
+  { id: 'fan.length', weight: 1, t: [222, 228, 236, 245] },
+  { id: 'fan.width', weight: 1, t: [224, 231, 239, 248] },
+  { id: 'fan.cooldown', weight: 1, t: [226, 233, 241, 250, 258] },
+  { id: 'fork.unlock', weight: 2, t: [45] },
+  { id: 'fork.range', weight: 1, t: [60, 100, 160] },
+  { id: 'fork.needle', weight: 1.5, t: [80] },
+  { id: 'fork.readout', weight: 1.5, t: [120] },
+  { id: 'carry.apron', weight: 1, t: [0.8, 2, 4, 7, 11] },
+  { id: 'carry.tub', weight: 1, t: [15, 21, 28, 39, 46] },
+  { id: 'carry.hopper', weight: 1, t: [50, 57, 66, 78, 92] },
+  { id: 'carry.funnel', weight: 1, t: [1.5, 4.5, 8, 12, 17] },
+  { id: 'carry.instant', weight: 2, t: [32] },
+  { id: 'carry.hookup', weight: 3, t: [70] },
+  { id: 'carry.hookupRange', weight: 1, t: [76, 88, 102, 120, 145] },
+  { id: 'carry.rideHopper', weight: 1, t: [125, 140, 158, 178, 200] },
+  { id: 'carry.intake', weight: 0.7, t: [6, 11, 16, 24] },
+  { id: 'legs.walk', weight: 1, t: [4, 15, 33, 52, 75] },
+  { id: 'legs.skates', weight: 0.8, t: [24, 45, 65, 90] },
+  { id: 'legs.permits', weight: 1.5, t: [17, 27, 40, 55, 72, 95, 120, 150] },
+  { id: 'legs.tubePass', weight: 2, t: [55] },
+  { id: 'legs.pager', weight: 1.5, t: [50] },
+  { id: 'legs.zipline', weight: 1.5, t: [100] },
+  { id: 'crew.ants', weight: 3, t: [21] },
+  { id: 'crew.colonies', weight: 1.5, t: [24, 31, 39, 48, 58, 72, 92] },
+  { id: 'crew.antRate', weight: 1.2, t: [27, 36, 46, 57, 70, 88] },
+  { id: 'crew.antRange', weight: 1, t: [42, 60, 80, 100, 125] },
+  { id: 'crew.bots', weight: 3, t: [80] },
+  { id: 'crew.fleet', weight: 1.5, t: [86, 95, 106, 120, 136, 155, 175] },
+  { id: 'crew.botWidth', weight: 1, t: [90, 104, 122, 145, 170] },
+  { id: 'crew.botSpeed', weight: 1, t: [93, 110, 132, 158, 185] },
+  { id: 'crew.planner', weight: 1.5, t: [150] },
+  { id: 'crew.posts', weight: 3, t: [110] },
+  { id: 'crew.postCount', weight: 1.5, t: [115, 124, 136, 150, 166, 184, 204] },
+  { id: 'crew.postRadius', weight: 1, t: [120, 135, 155, 178, 205] },
+  { id: 'crew.postPull', weight: 1, t: [122, 140, 162, 188, 215] },
+  { id: 'crew.flies', weight: 3, t: [180] },
+  { id: 'crew.swarm', weight: 1.5, t: [186, 195, 206, 220, 236, 252] },
+  { id: 'crew.flag', weight: 1.5, t: [200] },
+  { id: 'paper.cert', weight: 5, t: [19, 38, 61, 80, 102, 126, 152, 182, 212] },
+  { id: 'paper.raise', weight: 2, t: [8, 17, 28, 42, 57, 75, 98, 128] },
+  { id: 'paper.tileBonus', weight: 1.2, t: [10, 22, 40, 62, 85] },
+  { id: 'paper.zoneBonus', weight: 1.5, t: [25, 60, 110] },
+  { id: 'paper.tips', weight: 1, t: [50, 90, 140, 200] },
+  { id: 'paper.premium', weight: 1, t: [30, 55, 80, 110, 145] },
+];
+
+export function planPrices(row: PlanRow): number[] {
+  const out: number[] = [];
+  for (const t of row.t) {
+    let p = Math.max(0.25, nice(typicalPrice(t) * row.weight));
+    if (out.length && p <= out[out.length - 1]) p = niceAbove(out[out.length - 1]);
+    out.push(p);
+  }
+  return out;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const json = process.argv.includes('--json');
+  const all: Record<string, number[]> = {};
+  let n = 0;
+  for (const row of PLAN) {
+    const prices = planPrices(row);
+    all[row.id] = prices;
+    n += prices.length;
+    if (!json) console.log(row.id.padEnd(22), prices.map((p, i) => `${row.t[i]}m:$${p}`).join('  '));
+  }
+  if (json) console.log(JSON.stringify(all));
+  else console.log(`${n} levels`);
+}

@@ -4,10 +4,10 @@
 // or the tube returns the player exactly to where they started.
 
 import { PASS_PROPS, PLAYER_RADIUS } from '../content/pass.ts';
-import { TOOL_TUNING } from '../content/tools.ts';
+import { TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
 import { PI, TAU, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
 import { R_MAJOR, R_TUBE, V_MAX, ringAt } from './geom.ts';
-import { BTN_HOP, BTN_SPRINT, DT, type InputFrame, type Sim } from './state.ts';
+import { BTN_HOP, BTN_SPRINT, BTN_USE, DT, type InputFrame, type Sim } from './state.ts';
 
 /** Set false only by the loop-closure test, which walks all the way around the tube. */
 export const movementOptions = { edgeStop: true };
@@ -102,7 +102,9 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
   p.aimPitch = inp.aimPitch;
 
   const sprint = (inp.buttons & BTN_SPRINT) !== 0 && mf > 0.1;
-  const speed = d.walkSpeed * (sprint ? d.sprintMult : 1);
+  let speed = d.walkSpeed * (sprint ? d.sprintMult : 1);
+  // A loaded scraper blade slows the walk; its levels win the speed back.
+  if (p.tool === TOOL_SCRAPER && p.load > 0 && (inp.buttons & BTN_USE) !== 0 && speed > d.pushSpeed) speed = d.pushSpeed;
   const cy = dcos(p.yaw);
   const sy = dsin(p.yaw);
   // forward = (cy, sy); right = (sy, -cy) in (east, south) coordinates
@@ -123,6 +125,8 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
     p.vs = 0;
   }
 
+  p.stepE = 0;
+  p.stepS = 0;
   if (p.ve !== 0 || p.vs !== 0) {
     const ring = ringAt(p.v);
     let u = p.u + (p.ve * DT) / ring;
@@ -163,10 +167,12 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
         p.vs = ks * p.vs <= 0 ? 0 : Math.abs(ks) < Math.abs(p.vs) ? ks : p.vs;
       }
     }
-    // distance actually covered, for the stats
+    // distance actually covered, for the stats and the scraper's blade
     const de = wrapPi(u - p.u) * ring;
     const ds = (v - p.v) * R_TUBE;
     p.dist += Math.sqrt(de * de + ds * ds);
+    p.stepE = de;
+    p.stepS = ds;
     p.u = u;
     p.v = v;
   }

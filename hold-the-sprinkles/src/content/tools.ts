@@ -40,8 +40,8 @@ export const TOOL_TUNING = {
   multiPluckExtra: 0.09,
   /** The scraper's blade sits this far in front of the feet. */
   bladeAhead: 0.75,
-  /** The blade only loads (and slows the walk) when there is something in front of it. */
-  bladeLoadedDensity: 0.15,
+  /** After the blade last took something, it counts as loaded (and slows the walk) for this many ticks. */
+  bladeLoadTicks: 12,
   /** The vac nozzle is held this far in front of the feet. */
   vacNozzle: 0.4,
   /** Ride-on: the deck sits this far in front of the seat; steering rate in radians per second. */

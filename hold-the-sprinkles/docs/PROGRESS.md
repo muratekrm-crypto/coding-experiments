@@ -14,7 +14,7 @@
 - Real GPU frame rates cannot be measured here; counts and CPU timers are the proxies. Software rendering
   runs about 1.7 frames a second at 1280 x 800 and about 6 at half resolution (D26).
 
-## Current milestone: M2 The economy (starting)
+## Current milestone: M2 The economy (in progress)
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -44,14 +44,46 @@
   `tests/rules/toy.test.ts`); the real-input test `tests/e2e/toy.lock.spec.ts` (clock in, pluck, walk to
   the chute, pour, get paid); screenshots looked at, listed in `docs/screenshots/m1/README.md`.
 
-### Next: M2 The economy
-- Content tables for the whole game with first values (planned rows marked), the catalog and purchases
-  with the PAID stamp, brush and scraper, carry/legs/paperwork branches, tiles and Clean Sweep, zones and
-  certificates (including credit when stuck), the Time Clock, saves wired to slots, backups and autosave,
-  the balance simulator with the three model players; exit on the first-minutes and share bands to 1:00,
-  then the first independent review.
+### M2 so far
+- Simulation: the catalog table for the whole game (planned rows marked; `src/content/catalog.ts`),
+  purchases and derived stats, certificates with credit when stuck (D40), brush strokes and the scraper
+  with its loaded-blade slowdown (D38), funnel, intake and instant deposit (D39), tube inlets and ant
+  colonies placed and moved for a full refund (D42, D43), tiles and Clean Sweep paid at once (D44), the
+  activity record and history ring behind the Time Clock (D45), the payback estimate (D46), save format 2
+  with migration from format 1 (D48).
+- Balance simulator: the three model players as bots that drive the real simulation through the input
+  frame (D35; `tools/balance/bot.ts`, `policies.ts`, `models.ts`), the bands (`bands.ts`) and the runner
+  (`run.ts`: `--quick` for `npm run check`, the matrix writes `docs/BALANCE.md` and `docs/balance/*.csv`).
+  Prices fitted to planned purchase times (D34; `fit.ts`, `design.ts`); pouch, pour and ant values
+  resized to the work (D47); the scraper gated by the bus tub (D49).
+- Result: every gated band met on all five seeds (share 0.125-0.131% at 0:30, 0.70-0.79% at 1:00;
+  first inlet 19:45-20:31; zone 2 certificate 17:33-18:34; first crew 21:20-22:11; player's own work
+  at least 60% of removal in every 30-minute window).
+- Tuning aids (not in the pipeline): `tools/balance/try.ts` (one run, a line a minute), `probe.ts` (where
+  the time goes in a window), `paybacks.ts` (every open item's payback at a minute), `fit.ts`.
+
+### Next in M2
+- Rule tests for the new rules (catalog, credit, Clean Sweep, ants, placement, conservation with crew,
+  save round-trip with the new fields, migration) and content tests (path rule, 10% rule, strings).
+- The player-facing side: catalog UI at the Supply Locker (cards, PAID stamp, payback line, hold to buy),
+  HUD additions (tool, saturation note, placement), the Time Clock panel and its efficiency hint, render
+  and sound for the brush, scraper, inlets and colonies, tool switching and the lane lock.
+- Saves wired to three slots with backups, checksum, autosave on purchase, export/import, and the title
+  screen; the real-input browser test extended to a purchase.
+- Content tables still missing for the whole game (perks, tickets, finds text, achievements, beats).
+- Exit: `npm run verify`, ledger, then the first independent review.
 
 ### Open problems
+- Payback at purchase (reported, not gated): the median in the first half hour is about 10 minutes where
+  the brief asks for a minute or two, and 13-17 of about 77 levels sit above three times their half
+  hour's median. The outliers are levels with little measured gain when bought: tweezers past the brush,
+  walking and skates while the work is near the Pass, early funnel and intake levels. Options: fewer and
+  stronger early levels, a real job for the tweezers (stragglers, colour orders in M4), a higher hand
+  premium. Revisit once tickets and finds add their income (M4).
+- The casual model reaches only 0.23% by 1:00 (it buys the cheapest item first and gets the brush at
+  9:30). Its finish limit (6:30) is checked once the game is whole; watch it.
+- The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
+  about 90 purchases); a leaner first hour would help if the later bands get tight.
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.
 - The hand-over between instanced sprinkles and the shader's painted ones at the field radius can show
   a faint ring when moving; a dithered cross-fade is the planned fix (M6).

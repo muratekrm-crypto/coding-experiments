@@ -57,7 +57,7 @@ export const STAT_DEFAULTS = {
   /** Sprinkles the pouch holds. Apron, tub and hopper add to it. */
   pouchCap: 20,
   /** Sprinkles per second poured at an inlet. */
-  pourRate: 10,
+  pourRate: 20,
   instantDeposit: 0,
   hookupUnlocked: 0,
   /** Hookup range around an inlet, metres. */
@@ -65,7 +65,7 @@ export const STAT_DEFAULTS = {
   /** Sprinkles the Glazier's hopper holds. */
   hopperCap: 20000,
   /** Sprinkles per second one inlet swallows (0 = no limit). */
-  inletIntake: 30,
+  inletIntake: 40,
   // --- Legs ---
   /** Walking speed, metres per second. */
   walkSpeed: 5,
@@ -78,9 +78,10 @@ export const STAT_DEFAULTS = {
   zipline: 0,
   // --- Crew: ants ---
   antsUnlocked: 0,
+  /** Colonies beyond the first (the unlock brings one). */
   antColonies: 0,
   /** Sprinkles per second per colony. */
-  antRate: 6,
+  antRate: 5,
   /** Colony range, metres. */
   antRange: 8,
   // --- Crew: busbots ---
@@ -114,6 +115,9 @@ export const STAT_DEFAULTS = {
   tipMult: 1,
   /** Multiplier on hand-plucked sprinkles. */
   handPremium: 1.5,
+  // --- Rules that perks change ---
+  /** Clean Sweep: a tile is finished when this share of its starting count or less is left. */
+  sweepShare: 0.03,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -180,6 +184,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   zoneBonus: 'pct',
   tipMult: 'mult',
   handPremium: 'mult',
+  sweepShare: 'pct',
 };
 
 /**

@@ -12,6 +12,7 @@ const steps: Step[] = [
   { layer: '1 static', name: 'build (test)', cmd: 'npm run -s build:test' },
   { layer: '2 rules', name: 'rule tests (30 find seeds)', cmd: 'npx vitest run tests/rules', env: { HTS_FIND_SEEDS: '30' } },
   { layer: '3 content', name: 'content tests', cmd: 'npx vitest run tests/content' },
+  { layer: '4 balance', name: 'model players, policies and band limits match the brief', cmd: 'npx vitest run tests/tools' },
   { layer: '4 balance', name: 'reference policy, one seed', cmd: 'node tools/balance/run.ts --quick' },
   { layer: '10 sound', name: 'sound bank renders offline (not silent, no clipping, no offset)', cmd: 'npx vitest run tests/sound' },
   { layer: '5 real input', name: 'browser tests tagged @check (real input, determinism, honesty)', cmd: 'npx playwright test --grep @check' },

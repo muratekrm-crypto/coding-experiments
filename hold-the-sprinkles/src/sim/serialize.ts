@@ -10,15 +10,24 @@
 // last save need to be encoded again.
 //
 // Counts that follow from the mask (per tile, per zone) are not saved; they are
-// recomputed on load and checked against the saved counter.
+// recomputed on load and checked against the saved counter. A tile is finished
+// exactly when its count is zero (Clean Sweep takes the stragglers), so the
+// saved tile flags are checked against the mask too.
+//
+// Formats: 1 was the toy (M1). 2 adds the catalog levels, the credit debt, ant
+// colonies and the Time Clock's counters. migrateHeader() turns a format 1
+// header into a format 2 one; restoreState() then fixes what a format 1 save
+// could not know (which tiles are finished).
 
+import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
+import { colonyCap, deriveStats } from './catalog.ts';
 import { GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { SRC_COUNT, STATE_SCHEMA, type GameState, type Inlet, type PlayerState } from './state.ts';
+import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type Colony, type GameState, type Inlet, type PlayerState } from './state.ts';
 import { WORLD_GEN_VERSION, type World } from './worldgen.ts';
 
-export const SAVE_FORMAT = 1;
+export const SAVE_FORMAT = 2;
 export const REGIONS = 64;
 export const REGION_W = GU / 8; // 512 cells
 export const REGION_H = GV / 8; // 128 cells
@@ -59,6 +68,14 @@ export interface SaveHeader {
   earned: number;
   valueBy: number[];
   inlets: Inlet[];
+  colonies: Colony[];
+  /** Catalog levels owned, by item id (items at level 0 are left out). */
+  levels: Record<string, number>;
+  debt: number;
+  act: number[];
+  toolWork: number[];
+  hist: number[];
+  histN: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -136,7 +153,48 @@ export function makeHeader(s: GameState): SaveHeader {
     earned: s.earned,
     valueBy: Array.from(s.valueBy),
     inlets: s.inlets.map((i) => ({ ...i })),
+    colonies: s.colonies.map((c) => ({ ...c })),
+    levels: levelsById(s.levels),
+    debt: s.debt,
+    act: Array.from(s.act),
+    toolWork: Array.from(s.toolWork),
+    hist: Array.from(s.hist),
+    histN: s.histN,
   };
+}
+
+function levelsById(levels: Uint8Array): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (let i = 0; i < CATALOG.length; i++) if (levels[i] > 0) out[CATALOG[i].id] = levels[i];
+  return out;
+}
+
+/**
+ * Bring an older header up to the current format. Format 1 (the toy) had no
+ * catalog, colonies, debt or Time Clock: they start empty, exactly as they
+ * would have in a new game. Returns the header and the format it came from.
+ */
+export function migrateHeader(raw: unknown): { header: SaveHeader; from: number } {
+  if (!raw || typeof raw !== 'object') throw new SaveError('header');
+  const h = raw as Record<string, unknown>;
+  const from = h.format;
+  if (from === SAVE_FORMAT) return { header: raw as SaveHeader, from };
+  if (from !== 1) throw new SaveError('format', String(from));
+  const p = (h.p && typeof h.p === 'object' ? h.p : {}) as Record<string, unknown>;
+  const header = {
+    ...h,
+    format: SAVE_FORMAT,
+    schema: STATE_SCHEMA,
+    p: { ...p, lastUse: -1_000_000, load: 0, stepE: 0, stepS: 0 },
+    colonies: [],
+    levels: {},
+    debt: 0,
+    act: new Array<number>(ACT_COUNT).fill(0),
+    toolWork: new Array<number>(6).fill(0),
+    hist: new Array<number>(HIST_LEN * H_W).fill(0),
+    histN: 1,
+  } as unknown as SaveHeader;
+  return { header, from };
 }
 
 const num = (x: unknown, what: string): number => {
@@ -159,14 +217,13 @@ const count = (x: unknown, what: string): number => {
  * Throws SaveError when anything is inconsistent; never returns a state that
  * breaks the counter's invariants.
  */
-export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[], tileDone: Uint8Array): GameState {
-  if (!h || typeof h !== 'object') throw new SaveError('header');
-  if (h.format !== SAVE_FORMAT) throw new SaveError('format', String(h.format));
+export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[], tileFlags: Uint8Array): GameState {
+  const { header: h, from } = migrateHeader(raw);
   if (h.schema !== STATE_SCHEMA) throw new SaveError('schema', String(h.schema));
   if (h.worldGen !== WORLD_GEN_VERSION || h.worldTable !== WORLD_TABLE_VERSION) throw new SaveError('world version');
   if (h.seed !== world.seed) throw new SaveError('seed');
   if (regions.length !== REGIONS) throw new SaveError('regions', String(regions.length));
-  if (tileDone.length !== TILES) throw new SaveError('tile flags');
+  if (tileFlags.length !== TILES) throw new SaveError('tile flags');
 
   const rem = new Uint16Array(GU * GV);
   for (let r = 0; r < REGIONS; r++) decodeRegion(world, rem, r, regions[r]);
@@ -193,6 +250,19 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
     tileRem[t] = n;
     zoneRem[world.tileZone[t]] += n;
   }
+  // A tile is finished exactly when nothing countable is left on it; tiles
+  // that start empty are finished from the start and are not counted as work.
+  const tileDone = tileFlags.slice();
+  let finished = 0;
+  for (let t = 0; t < TILES; t++) {
+    const done = tileRem[t] === 0 ? 1 : 0;
+    if (from === 1) tileDone[t] = (tileDone[t] & ~1) | done;
+    else if ((tileDone[t] & 1) !== done) throw new SaveError('tile flags', `tile ${t}`);
+    if (done && world.tileStart[t] > 0) finished++;
+  }
+  const tilesDone = from === 1 ? finished : count(h.tilesDone, 'tilesDone');
+  if (tilesDone !== finished) throw new SaveError('tile flags', `${tilesDone} finished, mask says ${finished}`);
+
   const remaining = num(h.remaining, 'remaining');
   if (total !== remaining) throw new SaveError('counter', `mask holds ${total}, counter says ${remaining}`);
   if (remaining > TOTAL_SPRINKLES || remaining < 0) throw new SaveError('counter');
@@ -217,9 +287,44 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
     cd: num(p.cd, 'p.cd'),
     dist: num(p.dist, 'p.dist'),
     prevButtons: num(p.prevButtons, 'p.prevButtons'),
+    lastUse: num(p.lastUse, 'p.lastUse'),
+    load: num(p.load, 'p.load'),
+    stepE: num(p.stepE, 'p.stepE'),
+    stepS: num(p.stepS, 'p.stepS'),
   };
+
+  // The catalog: levels by id, inside each item's range; certificates and zone
+  // flags must agree.
+  if (!h.levels || typeof h.levels !== 'object' || Array.isArray(h.levels)) throw new SaveError('field', 'levels');
+  const levels = new Uint8Array(CATALOG.length);
+  for (const [id, lv] of Object.entries(h.levels)) {
+    const idx = findItem(id);
+    if (idx < 0) throw new SaveError('levels', `unknown item ${id}`);
+    const n = count(lv, `levels.${id}`);
+    if (n > levelCount(CATALOG[idx])) throw new SaveError('levels', `${id} at ${n}`);
+    levels[idx] = n;
+  }
+  const certItem = CATALOG[catalogIndex(CERT_ITEM)];
+  const certs = levels[catalogIndex(CERT_ITEM)];
+  const zoneCert = Uint8Array.from(nums(h.zoneCert, ZONES.length + 1, 'zoneCert'));
+  for (let z = 0; z <= ZONES.length; z++) {
+    let want = z === 1 ? 1 : 0;
+    for (let k = 0; k < certs; k++) if (certItem.zones![k] === z) want = 1;
+    if (zoneCert[z] !== want) throw new SaveError('certificates', `zone ${z}`);
+  }
+  const derived = freshDerived();
+  deriveStats(levels, derived);
+
   if (!Array.isArray(h.inlets) || h.inlets.length < 1) throw new SaveError('field', 'inlets');
   const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), load: num(i.load, `inlets[${k}].load`) }));
+  if (inlets[0].kind !== 0) throw new SaveError('field', 'inlets[0]');
+  const placedInlets = inlets.filter((i) => i.kind === 1).length;
+  if (placedInlets > Math.round(derived.inletPermits)) throw new SaveError('inlets', `${placedInlets} placed`);
+  if (!Array.isArray(h.colonies)) throw new SaveError('field', 'colonies');
+  const colonies: Colony[] = h.colonies.map((c, k) => ({ u: num(c.u, `colonies[${k}].u`), v: num(c.v, `colonies[${k}].v`), acc: num(c.acc, `colonies[${k}].acc`) }));
+  if (colonies.length > colonyCap(derived)) throw new SaveError('colonies', `${colonies.length} placed`);
+  const pourInlet = num(h.pourInlet, 'pourInlet');
+  if (!Number.isInteger(pourInlet) || pourInlet < -1 || pourInlet >= inlets.length) throw new SaveError('field', 'pourInlet');
   const money = count(h.money, 'money');
 
   return {
@@ -231,23 +336,30 @@ export function restoreState(world: World, h: SaveHeader, regions: Uint8Array[],
     rng: Uint32Array.from(nums(h.rng, 4, 'rng')),
     rem,
     tileRem,
-    tileDone: tileDone.slice(),
+    tileDone,
     zoneRem,
-    zoneCert: Uint8Array.from(nums(h.zoneCert, ZONES.length + 1, 'zoneCert')),
+    zoneCert,
     remaining,
     lastAlive,
     removedBy: Float64Array.from(removedBy),
-    tilesDone: count(h.tilesDone, 'tilesDone'),
+    tilesDone,
     p: player,
     pouchN: count(h.pouchN, 'pouchN'),
     pouchMc: count(h.pouchMc, 'pouchMc'),
     pourAcc: num(h.pourAcc, 'pourAcc'),
-    pourInlet: num(h.pourInlet, 'pourInlet'),
+    pourInlet,
     pourRunN: count(h.pourRunN, 'pourRunN'),
     pourRunMc: count(h.pourRunMc, 'pourRunMc'),
     money,
     earned: count(h.earned, 'earned'),
     valueBy: Float64Array.from(nums(h.valueBy, SRC_COUNT, 'valueBy').map((v, i) => count(v, `valueBy[${i}]`))),
     inlets,
+    colonies,
+    levels,
+    debt: count(h.debt, 'debt'),
+    act: Float64Array.from(nums(h.act, ACT_COUNT, 'act').map((v, i) => count(v, `act[${i}]`))),
+    toolWork: Float64Array.from(nums(h.toolWork, 6, 'toolWork').map((v, i) => count(v, `toolWork[${i}]`))),
+    hist: Float64Array.from(nums(h.hist, HIST_LEN * H_W, 'hist').map((v, i) => count(v, `hist[${i}]`))),
+    histN: count(h.histN, 'histN'),
   };
 }

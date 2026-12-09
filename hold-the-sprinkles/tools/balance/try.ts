@@ -1,0 +1,67 @@
+// Tuning aid: one model player on one seed, one line a minute (or every N
+// minutes after the first ten). Not part of the check pipeline.
+//
+//   node tools/balance/try.ts [model] [minutes] [seed|house] [every]
+import './override.ts';
+import { HOUSE_SEED } from '../../src/content/zones.ts';
+import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { isPlayerSource } from '../../src/sim/index.ts';
+import { runModel } from './sim-run.ts';
+import type { PolicyId } from './models.ts';
+
+const model = (process.argv[2] ?? 'steady') as PolicyId;
+const mins = Number(process.argv[3] ?? 60);
+const seedArg = process.argv[4];
+const seed = seedArg === undefined || !/^\d+$/.test(seedArg) ? HOUSE_SEED : Number(seedArg);
+const every = Number(process.argv[5] ?? 2);
+let lastT = 0;
+let lastEarned = 0;
+let lastPlayer = 0;
+let lastCrew = 0;
+const lastGoal: Record<string, number> = {};
+const lastStand: Record<string, number> = {};
+const r = runModel(seed, model, mins * 60, (sim, bot) => {
+  const s = sim.s;
+  const m = s.tick / 3600;
+  let player = 0;
+  let crew = 0;
+  for (let src = 0; src < s.removedBy.length; src++) {
+    if (isPlayerSource(src)) player += s.removedBy[src];
+    else crew += s.removedBy[src];
+  }
+  if (m % every === 0 || m <= 10) {
+    const secs = (s.tick - lastT) / 60;
+    const removed = TOTAL_SPRINKLES - s.remaining;
+    const g: Record<string, number> = {};
+    for (const [k, v] of Object.entries(bot.goalTicks)) g[k] = v - (lastGoal[k] ?? 0);
+    Object.assign(lastGoal, bot.goalTicks);
+    const tot = Object.values(g).reduce((a, b) => a + b, 0);
+    const st: string[] = [];
+    for (const [k, v] of Object.entries(bot.standSecs)) {
+      st.push(`${k[0]}${((100 * (v - (lastStand[k] ?? 0))) / secs).toFixed(0)}`);
+      lastStand[k] = v;
+    }
+    const pct = (k: string): string => ((100 * (g[k] ?? 0)) / tot).toFixed(0).padStart(2);
+    console.log(
+      `${String(m).padStart(3)}m ${((removed / TOTAL_SPRINKLES) * 100).toFixed(3).padStart(7)}%` +
+        ` you ${((player - lastPlayer) / secs).toFixed(1).padStart(6)}/s crew ${((crew - lastCrew) / secs).toFixed(1).padStart(5)}/s` +
+        ` $${((s.earned - lastEarned) / 1e5 / (secs / 60)).toFixed(2).padStart(8)}/min earned $${(s.earned / 1e5).toFixed(2).padStart(9)} bank $${(s.money / 1e5).toFixed(2).padStart(8)}` +
+        ` tool ${s.p.tool} cap ${sim.d.pouchCap} z${Array.from(s.zoneCert).join('')} in ${s.inlets.length - 1} col ${s.colonies.length} buys ${bot.purchases.length}` +
+        ` work ${pct('work')} pour ${pct('pour')} ret ${pct('return')} err ${pct('errand')} dw ${pct('dwell')} (${st.join(' ')}) wait ${pct('wait')}`,
+    );
+    lastT = s.tick;
+    lastEarned = s.earned;
+    lastPlayer = player;
+    lastCrew = crew;
+  }
+});
+console.log('firsts', Object.fromEntries(Object.entries(r.firsts).map(([k, v]) => [k, v === null ? null : Number((v / 60).toFixed(2))])), '(minutes)');
+console.log('share', r.share);
+console.log('beats', r.beats.map((b) => `${(b.t / 60).toFixed(1)}m ${b.what}`).join('; '));
+console.log(
+  'purchases',
+  r.purchases
+    .map((p) => `${(p.tick / 3600).toFixed(1)}:${p.item}${p.level}${p.payback !== null && Number.isFinite(p.payback) ? '(' + p.payback.toFixed(0) + 's)' : ''}`)
+    .join(' '),
+);
+console.log('ms', r.ms.toFixed(0));

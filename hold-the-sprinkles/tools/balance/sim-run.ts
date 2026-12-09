@@ -1,0 +1,155 @@
+// One model player playing one seed for a while: the bot drives the real
+// simulation tick by tick, and this records what the bands need.
+
+import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { createSim, generateWorld, isPlayerSource, refreshDerived, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
+import { Bot, type Purchase } from './bot.ts';
+import { MODELS, type PolicyId } from './models.ts';
+
+export interface Sample {
+  t: number;
+  remaining: number;
+  removedPlayer: number;
+  removedCrew: number;
+  money: number;
+  earned: number;
+  pouchCap: number;
+  tool: number;
+  topZone: number;
+  colonies: number;
+  inlets: number;
+  debt: number;
+}
+
+export interface Beat {
+  t: number;
+  what: string;
+}
+
+export interface RunResult {
+  model: PolicyId;
+  seed: number;
+  secs: number;
+  firsts: Record<string, number | null>;
+  purchases: Purchase[];
+  samples: Sample[];
+  beats: Beat[];
+  /** Share of all sprinkles removed at each checkpoint (minutes -> share). */
+  share: Record<number, number>;
+  goalSecs: Record<string, number>;
+  ms: number;
+}
+
+const worlds = new Map<number, World>();
+export function worldOf(seed: number): World {
+  let w = worlds.get(seed);
+  if (!w) {
+    w = generateWorld(seed);
+    worlds.set(seed, w);
+  }
+  return w;
+}
+
+/** Checkpoints (minutes) at which the share removed is recorded. */
+export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
+
+export function runModel(seed: number, model: PolicyId, untilSecs: number, onMinute?: (sim: Sim, bot: Bot) => void): RunResult {
+  const t0 = performance.now();
+  const sim = createSim({ seed, world: worldOf(seed) });
+  refreshDerived(sim);
+  const bot = new Bot(sim, MODELS[model], seed);
+  const firsts: Record<string, number | null> = {
+    pluck: null,
+    sale: null,
+    purchase: null,
+    brush: null,
+    tile: null,
+    inlet: null,
+    cert2: null,
+    crew: null,
+    scraper: null,
+  };
+  const beats: Beat[] = [];
+  const samples: Sample[] = [];
+  const share: Record<number, number> = {};
+  const ticks = Math.round(untilSecs * 60);
+  const s = sim.s;
+  for (let i = 0; i < ticks; i++) {
+    const inp = bot.tick();
+    step(sim, inp);
+    const t = s.tick / 60;
+    for (const e of sim.ev) {
+      switch (e.t) {
+        case 'pluck':
+          if (firsts.pluck === null) firsts.pluck = t;
+          break;
+        case 'buy':
+          if (firsts.purchase === null) firsts.purchase = t;
+          if (e.item === 'brush.unlock') {
+            firsts.brush = t;
+            beats.push({ t, what: 'tool: pastry brush' });
+          } else if (e.item === 'scraper.unlock') {
+            firsts.scraper = t;
+            beats.push({ t, what: 'tool: bench scraper' });
+          } else if (e.item === 'crew.ants') beats.push({ t, what: 'crew: ants' });
+          else if (e.item === 'legs.permits' && e.level === 1) beats.push({ t, what: 'system: tube inlets' });
+          break;
+        case 'cert':
+          if (e.zone === 2 && firsts.cert2 === null) firsts.cert2 = t;
+          beats.push({ t, what: `zone ${e.zone} certified${e.credit ? ' (on credit)' : ''}` });
+          break;
+        case 'tileDone':
+          if (firsts.tile === null) {
+            firsts.tile = t;
+            beats.push({ t, what: 'first tile finished' });
+          }
+          break;
+        case 'zoneDone':
+          beats.push({ t, what: `zone ${e.zone} finished` });
+          break;
+        case 'place':
+          if (e.kind === 'inlet' && firsts.inlet === null) firsts.inlet = t;
+          if (e.kind === 'colony' && firsts.crew === null) firsts.crew = t;
+          break;
+        default:
+          break;
+      }
+    }
+    if (firsts.sale === null && s.earned > 0) firsts.sale = t;
+    bot.observe(sim.ev);
+    sim.ev.length = 0;
+    sim.fx.n = 0;
+    if (sim.dirty.n > 0) {
+      for (let k = 0; k < sim.dirty.n; k++) sim.dirty.flag[sim.dirty.list[k]] = 0;
+      sim.dirty.n = 0;
+    }
+    if (s.tick % 3600 === 0) {
+      let player = 0;
+      let crew = 0;
+      for (let src = 0; src < s.removedBy.length; src++) {
+        if (isPlayerSource(src)) player += s.removedBy[src];
+        else crew += s.removedBy[src];
+      }
+      samples.push({
+        t: s.tick / 60,
+        remaining: s.remaining,
+        removedPlayer: player,
+        removedCrew: crew,
+        money: s.money,
+        earned: s.earned,
+        pouchCap: sim.d.pouchCap,
+        tool: s.p.tool,
+        topZone: topCertified(sim),
+        colonies: s.colonies.length,
+        inlets: s.inlets.length - 1,
+        debt: s.debt,
+      });
+      const min = s.tick / 3600;
+      if (CHECKPOINTS.includes(min)) share[min] = (TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES;
+      onMinute?.(sim, bot);
+    }
+  }
+  const goalSecs: Record<string, number> = {};
+  for (const [k, v] of Object.entries(bot.goalTicks)) goalSecs[k] = v / 60;
+  return { model, seed, secs: untilSecs, firsts, purchases: bot.purchases, samples, beats, share, goalSecs, ms: performance.now() - t0 };
+}

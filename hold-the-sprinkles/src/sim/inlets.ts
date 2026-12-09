@@ -1,12 +1,18 @@
 // Tube inlets: where sprinkles become money. The Pass has one; the player
 // places more. Money arrives as the pouch pours; there is no separate "sell".
+// An inlet's intake only limits a pour as an early friction: the funnel can
+// outrun it, the HUD says so, and the intake is cheap to raise.
 
 import { passProp } from '../content/pass.ts';
+import { PLACE_TUNING } from '../content/place.ts';
 import { surfDist } from './geom.ts';
 import { pay } from './removal.ts';
 import { BTN_POUR, DT, type InputFrame, type Sim } from './state.ts';
 
-const PLACED_INLET_RANGE = 1.7;
+/** How close the player must stand to pour into an inlet of this kind. */
+export function inletRange(kind: number): number {
+  return kind === 0 ? passProp('chute').range : PLACE_TUNING.inletRange;
+}
 
 /** Index of the inlet the player is standing at, or -1. */
 export function inletInReach(sim: Sim): number {
@@ -16,9 +22,8 @@ export function inletInReach(sim: Sim): number {
   let bestD = 1e9;
   for (let i = 0; i < s.inlets.length; i++) {
     const inl = s.inlets[i];
-    const range = inl.kind === 0 ? passProp('chute').range : PLACED_INLET_RANGE;
     const d = surfDist(p.u, p.v, inl.u, inl.v);
-    if (d <= range && d < bestD) {
+    if (d <= inletRange(inl.kind) && d < bestD) {
       bestD = d;
       best = i;
     }
@@ -26,7 +31,14 @@ export function inletInReach(sim: Sim): number {
   return best;
 }
 
-function endRun(sim: Sim): void {
+/** Sprinkles a second the player can pour right now (Infinity with instant deposit). */
+export function pourSpeed(sim: Sim): number {
+  const d = sim.d;
+  if (d.instantDeposit >= 1) return Infinity;
+  return d.inletIntake > 0 ? Math.min(d.pourRate, d.inletIntake) : d.pourRate;
+}
+
+export function endPour(sim: Sim): void {
   const s = sim.s;
   if (s.pourInlet >= 0) {
     sim.ev.push({ t: 'pourEnd', inlet: s.pourInlet, n: s.pourRunN, mc: s.pourRunMc });
@@ -35,29 +47,32 @@ function endRun(sim: Sim): void {
     s.pourRunMc = 0;
     s.pourAcc = 0;
   }
+  sim.pourSaturated = false;
 }
 
 export function updatePour(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
   if (s.pouchN <= 0 || (inp.buttons & BTN_POUR) === 0) {
-    endRun(sim);
+    endPour(sim);
     return;
   }
   const idx = inletInReach(sim);
   if (idx < 0) {
-    endRun(sim);
+    endPour(sim);
     return;
   }
   if (s.pourInlet !== idx) {
-    endRun(sim);
+    endPour(sim);
     s.pourInlet = idx;
     sim.ev.push({ t: 'pourStart', inlet: idx });
   }
+  const speed = pourSpeed(sim);
+  sim.pourSaturated = sim.d.instantDeposit < 1 && sim.d.inletIntake > 0 && sim.d.pourRate > sim.d.inletIntake;
   let k: number;
-  if (sim.d.instantDeposit >= 1) {
+  if (speed === Infinity) {
     k = s.pouchN;
   } else {
-    s.pourAcc += sim.d.pourRate * DT;
+    s.pourAcc += speed * DT;
     k = Math.floor(s.pourAcc);
     if (k > s.pouchN) k = s.pouchN;
     s.pourAcc -= k;
@@ -70,5 +85,5 @@ export function updatePour(sim: Sim, inp: InputFrame): void {
     s.pourRunMc += mc;
     pay(sim, mc);
   }
-  if (s.pouchN === 0) endRun(sim);
+  if (s.pouchN === 0) endPour(sim);
 }
