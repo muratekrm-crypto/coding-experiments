@@ -56,15 +56,21 @@
   (`run.ts`: `--quick` for `npm run check`, the matrix writes `docs/BALANCE.md` and `docs/balance/*.csv`).
   Prices fitted to planned purchase times (D34; `fit.ts`, `design.ts`); pouch, pour and ant values
   resized to the work (D47); the scraper gated by the bus tub (D49).
-- Result: every gated band met on all five seeds (share 0.125-0.131% at 0:30, 0.70-0.79% at 1:00;
-  first inlet 19:45-20:31; zone 2 certificate 17:33-18:34; first crew 21:20-22:11; player's own work
-  at least 60% of removal in every 30-minute window).
+- Result: every gated band met on all five seeds (share 0.121-0.132% at 0:30, 0.70-0.81% at 1:00; first
+  inlet 19:04-19:53; zone 2 certificate 19:16-20:06; first crew 21:07-21:56; player's own work at least
+  59.6% of removal in every 30-minute window). The reference player finishes the oldest zone first (D52):
+  zone 1 is done at about 0:28 and zone 2 at about 0:55.
+- Tests added in M2: `tests/rules/economy.test.ts` (buying and refusals, the path rule, certificates,
+  credit, Clean Sweep, zone bonus, placement, ants, and 45 minutes of the reference player checked every
+  tick), `area-tools.test.ts` (brush discs and stroke rate, scraper strip and slowdown),
+  `timeclock.test.ts` (activity record, snapshot ring, payback estimate), save format 2 round trip,
+  refusals and the format 1 migration (`serialize.test.ts`), `tests/content/catalog.test.ts` (the
+  brief's skeleton, the 10% rule, the surface arithmetic), `tests/tools/yardstick.test.ts` (model players,
+  policies and band limits pinned to the brief).
 - Tuning aids (not in the pipeline): `tools/balance/try.ts` (one run, a line a minute), `probe.ts` (where
   the time goes in a window), `paybacks.ts` (every open item's payback at a minute), `fit.ts`.
 
 ### Next in M2
-- Rule tests for the new rules (catalog, credit, Clean Sweep, ants, placement, conservation with crew,
-  save round-trip with the new fields, migration) and content tests (path rule, 10% rule, strings).
 - The player-facing side: catalog UI at the Supply Locker (cards, PAID stamp, payback line, hold to buy),
   HUD additions (tool, saturation note, placement), the Time Clock panel and its efficiency hint, render
   and sound for the brush, scraper, inlets and colonies, tool switching and the lane lock.
@@ -74,14 +80,17 @@
 - Exit: `npm run verify`, ledger, then the first independent review.
 
 ### Open problems
-- Payback at purchase (reported, not gated): the median in the first half hour is about 10 minutes where
-  the brief asks for a minute or two, and 13-17 of about 77 levels sit above three times their half
+- Payback at purchase (reported, not gated): the median in the first half hour is 9-11 minutes where
+  the brief asks for a minute or two, and 13-15 of about 76 levels sit above three times their half
   hour's median. The outliers are levels with little measured gain when bought: tweezers past the brush,
   walking and skates while the work is near the Pass, early funnel and intake levels. Options: fewer and
   stronger early levels, a real job for the tweezers (stragglers, colour orders in M4), a higher hand
   premium. Revisit once tickets and finds add their income (M4).
-- The casual model reaches only 0.23% by 1:00 (it buys the cheapest item first and gets the brush at
-  9:30). Its finish limit (6:30) is checked once the game is whole; watch it.
+- The casual model reaches only 0.21% by 1:00 (it buys the cheapest item first and gets the brush at
+  9:26). Its finish limit (6:30) is checked once the game is whole; watch it.
+- The scraper arrives at 38:59 on seed 44 (the tool table says 40-50 minutes; 42-44 on the other seeds)
+  and opens only 1.17x ahead of the brush there (1.5-2.0x elsewhere; reported band).
+- The longest novelty gap is 10-12 minutes on four seeds and 15:56 on seed 44 (reported until M4).
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.

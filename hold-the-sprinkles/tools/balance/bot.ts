@@ -311,12 +311,32 @@ export class Bot {
     return s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[this.sim.world.tileZone[t]] === 1 && !this.skip.has(t);
   }
 
+  /**
+   * The next tile to work: the nearest workable tile of the oldest certified zone
+   * that still has work (the reference player finishes a zone before moving on;
+   * working the newest zone is the far-zone rusher's policy), else the nearest
+   * workable tile of any zone.
+   */
   private nextTile(): number {
     const s = this.sim.s;
+    const zoneOf = this.sim.world.tileZone;
     const order = this.order;
     while (this.ptr < order.length && (s.tileDone[order[this.ptr]] !== 0 || s.tileRem[order[this.ptr]] === 0)) this.ptr++;
-    for (let k = this.ptr; k < order.length; k++) if (this.workable(order[k])) return order[k];
-    return -1;
+    let oldest = 0;
+    for (let z = 1; z < s.zoneCert.length; z++) {
+      if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) {
+        oldest = z;
+        break;
+      }
+    }
+    let any = -1;
+    for (let k = this.ptr; k < order.length; k++) {
+      const t = order[k];
+      if (!this.workable(t)) continue;
+      if (zoneOf[t] === oldest) return t;
+      if (any < 0) any = t;
+    }
+    return any;
   }
 
   private standPoint(t: number, out: number[]): void {

@@ -142,7 +142,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   of certificates and of inlets; idle time is taken in blocks (the idle share of every minute). The bot
   shops whenever it pours at the chute; from elsewhere it walks to the Pass when something it would buy
   is affordable and the trip is at most 15% of the time since its last visit. It works the nearest
-  workable tile to the inlet it pours into. Inlets and colonies are placed in the world within reach
+  workable tile to the inlet it pours into, in the oldest certified zone that has work left (D52). Inlets and colonies are placed in the world within reach
   (the map arrives in M3): a free permit is placed at the work when the nearest inlet is over 6 m away;
   a stale inlet (no workable tile within 12 m) is fetched only when the nearest one is over 15 m away
   (a fetch costs a walk and two placements); idle colonies are moved to the nearest workable spot clear
@@ -166,7 +166,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   once the pager is owned.
 - **D42. Placement rules.** At the reticle within 4 m; never on the Pass pad (3.8 m from its centre);
   1.5 m clear of the frosting edge; inlets 4 m from each other and from the chute; colonies 3 m apart.
-  Picking up refunds everything, so moving is free.
+  Picking up refunds everything, so moving is free. The 4 m reach belongs to the interface in the
+  world; the rules check only the spot, so the map (M3) can place anywhere with the same rules.
 - **D43. Ants.** Each colony carries sprinkles from the nearest unfinished tiles of certified zones within
   its range, working each tile from the corner nearest its box, at `antRate` sprinkles a second (accrued
   at 10 Hz). They are paid at once and need no pouch. An idle colony banks nothing. Ants never take the
@@ -209,3 +210,11 @@ Numbered, newest last. One or two sentences of reasoning each.
   purchase cadence (median gap in the first 30 minutes, median gap after, longest gap) is gated over
   the horizon of the run, since everything it measures is built; novelty, payback and the tool jumps stay
   reported.
+- **D52. The reference player finishes a zone before moving on.** The bots work the nearest workable
+  tile of the oldest certified zone that still has work, and only then the next zone. The brief notes
+  that zone 1 is finished around 0:30, and it lists a separate far-zone rusher that "works the newest
+  zone", so the reference player does not. Before this change the bot drifted outward from its inlet
+  once zone 2 opened and zone 1 lingered until about 0:56; now zone 1 is finished at about 0:28 and
+  zone 2 at about 0:55, and the zone-finished beats close the longest novelty gaps (about 10-16 minutes,
+  was 16-19). Prices were refitted to the plan afterwards (D34's procedure); the fit raised inlet permit
+  level 1 back to $12, which made one seed's first inlet late (22:14), so that level stays at $6.

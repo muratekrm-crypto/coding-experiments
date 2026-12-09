@@ -3,15 +3,20 @@
 // anything that would break the counter's invariants.
 
 import { describe, expect, it } from 'vitest';
+import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import {
   REGIONS,
   REGION_BYTES,
+  SAVE_FORMAT,
+  SRC_ANTS,
   SaveError,
   attachSim,
+  clearDirty,
   encodeRegion,
   hashState,
   makeHeader,
+  migrateHeader,
   neutralInput,
   refreshDerived,
   restoreState,
@@ -19,6 +24,8 @@ import {
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
+import { Bot } from '../../tools/balance/bot.ts';
+import { MODELS } from '../../tools/balance/models.ts';
 import { aimAtNearest, assertConservation, assertHealthy, newSim, worldFor } from './helpers.ts';
 
 interface Snapshot {
@@ -124,5 +131,113 @@ describe('saves', () => {
     expectRefused(() => restoreState(w, { ...good.header, lastAlive: 0 }, good.regions, good.tileDone), 'last sprinkle');
     // and the untouched snapshot still loads
     expect(() => load(good)).not.toThrow();
+  });
+});
+
+/** Twenty-six minutes of the reference player: levels, certificates, inlets, colonies and the Time Clock in use. */
+function playedEconomy(): Sim {
+  const sim = newSim();
+  const bot = new Bot(sim, MODELS.steady, HOUSE_SEED);
+  for (let i = 0; i < 26 * 3600; i++) {
+    step(sim, bot.tick());
+    bot.observe(sim.ev);
+    sim.ev.length = 0;
+    sim.fx.n = 0;
+    clearDirty(sim);
+  }
+  return sim;
+}
+
+describe('saves, format 2 (the economy)', () => {
+  const sim = playedEconomy();
+  const good = snapshot(sim);
+  const w = worldFor();
+
+  it('round-trips levels, certificates, inlets, colonies, debt and the history ring', () => {
+    expect(sim.s.colonies.length).toBeGreaterThan(0);
+    expect(sim.s.inlets.length).toBeGreaterThan(1);
+    expect(Object.keys(good.header.levels).length).toBeGreaterThan(10);
+    expect(sim.s.zoneCert[2]).toBe(1);
+    expect(sim.s.histN).toBeGreaterThan(60);
+    const loaded = load(good);
+    expect(hashState(loaded.s)).toBe(hashState(sim.s));
+    expect(snapshot(loaded).json).toBe(good.json);
+    expect(Array.from(loaded.s.levels)).toEqual(Array.from(sim.s.levels));
+    expect(loaded.d).toEqual(sim.d);
+    // the crew carry on exactly as before the save
+    const twin = load(good);
+    for (const x of [twin, loaded]) {
+      for (let i = 0; i < 1200; i++) {
+        step(x, neutralInput(x.s.p.yaw));
+        x.ev.length = 0;
+      }
+    }
+    expect(loaded.s.removedBy[SRC_ANTS]).toBeGreaterThan(sim.s.removedBy[SRC_ANTS]);
+    expect(hashState(loaded.s)).toBe(hashState(twin.s));
+    assertConservation(loaded);
+    assertHealthy(loaded);
+  });
+
+  it('refuses levels, certificates, inlets and colonies that do not add up', () => {
+    const h = good.header;
+    const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, good.regions, good.tileDone);
+    expectRefused(with_({ levels: { ...h.levels, 'no.such.item': 1 } }), 'levels');
+    expectRefused(with_({ levels: { ...h.levels, 'carry.apron': 6 } }), 'levels');
+    expectRefused(with_({ levels: { ...h.levels, 'carry.apron': 1.5 } }), 'field');
+    expectRefused(with_({ levels: [] as unknown as Record<string, number> }), 'field');
+    // a zone flag without its certificate, or a certificate without its zone
+    const zoneCert = h.zoneCert.slice();
+    zoneCert[3] = 1;
+    expectRefused(with_({ zoneCert }), 'certificates');
+    const levels = { ...h.levels };
+    delete levels['paper.cert'];
+    expectRefused(with_({ levels }), 'certificates');
+    // more inlets or colonies than permits and colony levels allow
+    const extraInlet = { u: 1, v: 0, kind: 1, load: 0 };
+    expectRefused(with_({ inlets: [...h.inlets, ...Array.from({ length: 9 }, () => extraInlet)] }), 'inlets');
+    expectRefused(with_({ colonies: [...h.colonies, ...Array.from({ length: 9 }, () => ({ u: 1, v: 0, acc: 0 }))] }), 'colonies');
+    expectRefused(with_({ inlets: [{ ...h.inlets[0], kind: 1 }, ...h.inlets.slice(1)] }), 'field');
+    // the debt and the Time Clock are whole, non-negative numbers
+    expectRefused(with_({ debt: -1 }), 'field');
+    expectRefused(with_({ debt: 0.5 }), 'field');
+    const hist = h.hist.slice();
+    hist[5] = Number.NaN;
+    expectRefused(with_({ hist }), 'field');
+    expectRefused(with_({ act: h.act.slice(1) }), 'field');
+    expect(() => load(good)).not.toThrow();
+  });
+
+  it('migrates a format 1 save (the toy) to an empty catalog, no crew and a fresh Time Clock', () => {
+    const toy = newSim();
+    play(toy, 60 * 8);
+    const snap = snapshot(toy);
+    // exactly the fields format 1 wrote (src/sim/serialize.ts at the M1 exit)
+    const old = JSON.parse(snap.json) as Record<string, unknown>;
+    old.format = 1;
+    old.schema = 1;
+    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN']) delete old[k];
+    const p = old.p as Record<string, unknown>;
+    for (const k of ['lastUse', 'load', 'stepE', 'stepS']) delete p[k];
+    const { header, from } = migrateHeader(old);
+    expect(from).toBe(1);
+    expect(header.format).toBe(SAVE_FORMAT);
+    const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
+    expect(s.remaining).toBe(toy.s.remaining);
+    expect(s.money).toBe(toy.s.money);
+    expect(Array.from(s.removedBy)).toEqual(Array.from(toy.s.removedBy));
+    expect(s.colonies).toEqual([]);
+    expect(s.levels.every((x) => x === 0)).toBe(true);
+    expect(s.debt).toBe(0);
+    expect(s.act.every((x) => x === 0)).toBe(true);
+    // and the migrated game plays on and saves as format 2
+    const sim2 = attachSim(w, s);
+    refreshDerived(sim2);
+    play(sim2, 600);
+    assertConservation(sim2);
+    assertHealthy(sim2);
+    expect(snapshot(sim2).header.format).toBe(SAVE_FORMAT);
+    // a format that never existed is refused
+    expectRefused(() => migrateHeader({ ...old, format: 0 }), 'format');
+    expectRefused(() => migrateHeader(null), 'header');
   });
 });

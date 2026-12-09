@@ -4,24 +4,24 @@ steady house first.sale,10.3 s
 steady house first.purchase,11.4 s
 steady house first.brush,3:21
 steady house first.tile,2:50
-steady house buys.10,20
-steady house buys.30,49
-steady house first.inlet,19:49
-steady house first.cert2,17:55
-steady house first.crew,21:20
-steady house share.0:30,0.129%
-steady house share.1:00,0.774%
-steady house player.share,61.4% (from 32 min)
-steady house cadence.0-30,37 s
-steady house cadence.30+,40 s
-steady house cadence.max,2:56
-steady house novelty.median,3:55
-steady house novelty.max,16:24
+steady house buys.10,19
+steady house buys.30,48
+steady house first.inlet,19:26
+steady house first.cert2,19:43
+steady house first.crew,21:46
+steady house share.0:30,0.128%
+steady house share.1:00,0.705%
+steady house player.share,59.6% (from 32 min)
+steady house cadence.0-30,33 s
+steady house cadence.30+,46 s
+steady house cadence.max,2:16
+steady house novelty.median,7:04
+steady house novelty.max,11:17
 steady house payback.min,99.9 s
-steady house payback.start,0-30 min: 10:18; 30-60 min: 14:32; 60-90 min: 27:18
-steady house payback.outliers,15 of 77
-steady house tool.ahead,"brush 4.70x, scraper 1.43x"
-steady house removal.rising,4.8 < 18.8 < 44.2 < 62.6 < 107.0 < 167.7 /s
+steady house payback.start,0-30 min: 10:57; 30-60 min: 20:33; 60-90 min: 22:59
+steady house payback.outliers,15 of 76
+steady house tool.ahead,"brush 4.48x, scraper 1.59x"
+steady house removal.rising,4.6 < 19.8 < 42.6 < 63.1 < 92.1 < 147.0 /s
 steady 11 first.pluck,1.1 s
 steady 11 first.sale,10.3 s
 steady 11 first.purchase,11.4 s
@@ -29,68 +29,68 @@ steady 11 first.brush,3:22
 steady 11 first.tile,2:57
 steady 11 buys.10,20
 steady 11 buys.30,49
-steady 11 first.inlet,19:50
-steady 11 first.cert2,17:33
-steady 11 first.crew,21:20
+steady 11 first.inlet,19:04
+steady 11 first.cert2,19:16
+steady 11 first.crew,21:32
 steady 11 share.0:30,0.131%
-steady 11 share.1:00,0.749%
-steady 11 player.share,60.9% (from 23 min)
+steady 11 share.1:00,0.805%
+steady 11 player.share,61.2% (from 31 min)
 steady 11 cadence.0-30,35 s
 steady 11 cadence.30+,42 s
-steady 11 cadence.max,2:28
-steady 11 novelty.median,4:16
-steady 11 novelty.max,17:25
+steady 11 cadence.max,2:49
+steady 11 novelty.median,6:15
+steady 11 novelty.max,10:16
 steady 11 payback.min,99.9 s
-steady 11 payback.start,0-30 min: 10:14; 30-60 min: 15:25; 60-90 min: n/a
-steady 11 payback.outliers,13 of 76
-steady 11 tool.ahead,"brush 5.18x, scraper 1.28x"
-steady 11 removal.rising,4.9 < 18.9 < 44.8 < 62.6 < 96.8 < 164.4 /s
+steady 11 payback.start,0-30 min: 8:56; 30-60 min: 18:18; 60-90 min: 23:43
+steady 11 payback.outliers,15 of 77
+steady 11 tool.ahead,"brush 5.01x, scraper 1.94x"
+steady 11 removal.rising,4.8 < 20.2 < 43.8 < 64.8 < 109.6 < 178.2 /s
 steady 22 first.pluck,1.1 s
 steady 22 first.sale,10.3 s
 steady 22 first.purchase,11.4 s
 steady 22 first.brush,3:45
 steady 22 first.tile,3:04
-steady 22 buys.10,18
+steady 22 buys.10,19
 steady 22 buys.30,48
-steady 22 first.inlet,20:31
-steady 22 first.cert2,18:34
-steady 22 first.crew,22:11
-steady 22 share.0:30,0.125%
-steady 22 share.1:00,0.704%
-steady 22 player.share,60.1% (from 31 min)
-steady 22 cadence.0-30,38 s
-steady 22 cadence.30+,42 s
-steady 22 cadence.max,2:59
-steady 22 novelty.median,5:05
-steady 22 novelty.max,16:39
+steady 22 first.inlet,19:53
+steady 22 first.cert2,20:06
+steady 22 first.crew,21:56
+steady 22 share.0:30,0.121%
+steady 22 share.1:00,0.757%
+steady 22 player.share,62.1% (from 31 min)
+steady 22 cadence.0-30,35 s
+steady 22 cadence.30+,44 s
+steady 22 cadence.max,2:34
+steady 22 novelty.median,6:59
+steady 22 novelty.max,11:32
 steady 22 payback.min,2:39
-steady 22 payback.start,0-30 min: 9:03; 30-60 min: 15:14; 60-90 min: 15:54
-steady 22 payback.outliers,17 of 76
-steady 22 tool.ahead,"brush 5.09x, scraper 1.40x"
-steady 22 removal.rising,4.4 < 17.9 < 43.1 < 59.9 < 89.9 < 153.4 /s
+steady 22 payback.start,0-30 min: 8:45; 30-60 min: 15:12; 60-90 min: 41:54
+steady 22 payback.outliers,14 of 77
+steady 22 tool.ahead,"brush 4.80x, scraper 1.79x"
+steady 22 removal.rising,4.2 < 19.5 < 39.5 < 61.6 < 102.0 < 169.6 /s
 steady 33 first.pluck,1.1 s
 steady 33 first.sale,10.3 s
 steady 33 first.purchase,11.4 s
 steady 33 first.brush,3:50
 steady 33 first.tile,3:05
-steady 33 buys.10,19
-steady 33 buys.30,49
-steady 33 first.inlet,20:14
-steady 33 first.cert2,18:25
-steady 33 first.crew,21:37
-steady 33 share.0:30,0.125%
-steady 33 share.1:00,0.761%
-steady 33 player.share,61.8% (from 29 min)
-steady 33 cadence.0-30,37 s
-steady 33 cadence.30+,42 s
-steady 33 cadence.max,2:57
-steady 33 novelty.median,4:26
-steady 33 novelty.max,16:45
+steady 33 buys.10,20
+steady 33 buys.30,48
+steady 33 first.inlet,19:24
+steady 33 first.cert2,19:44
+steady 33 first.crew,21:52
+steady 33 share.0:30,0.126%
+steady 33 share.1:00,0.790%
+steady 33 player.share,61.5% (from 31 min)
+steady 33 cadence.0-30,34 s
+steady 33 cadence.30+,45 s
+steady 33 cadence.max,2:49
+steady 33 novelty.median,6:47
+steady 33 novelty.max,11:35
 steady 33 payback.min,99.9 s
-steady 33 payback.start,0-30 min: 10:40; 30-60 min: 17:09; 60-90 min: n/a
+steady 33 payback.start,0-30 min: 10:19; 30-60 min: 17:52; 60-90 min: n/a
 steady 33 payback.outliers,13 of 76
-steady 33 tool.ahead,"brush 4.95x, scraper 1.68x"
-steady 33 removal.rising,4.4 < 18.2 < 43.0 < 61.9 < 101.2 < 169.8 /s
+steady 33 tool.ahead,"brush 4.93x, scraper 1.42x"
+steady 33 removal.rising,4.4 < 19.8 < 41.6 < 62.1 < 100.6 < 185.0 /s
 steady 44 first.pluck,1.1 s
 steady 44 first.sale,10.3 s
 steady 44 first.purchase,11.4 s
@@ -98,39 +98,39 @@ steady 44 first.brush,3:22
 steady 44 first.tile,2:57
 steady 44 buys.10,20
 steady 44 buys.30,49
-steady 44 first.inlet,19:45
-steady 44 first.cert2,17:37
-steady 44 first.crew,21:24
-steady 44 share.0:30,0.130%
-steady 44 share.1:00,0.792%
-steady 44 player.share,60.3% (from 28 min)
-steady 44 cadence.0-30,35 s
-steady 44 cadence.30+,38 s
-steady 44 cadence.max,2:49
-steady 44 novelty.median,3:09
-steady 44 novelty.max,19:04
+steady 44 first.inlet,19:10
+steady 44 first.cert2,19:19
+steady 44 first.crew,21:07
+steady 44 share.0:30,0.132%
+steady 44 share.1:00,0.761%
+steady 44 player.share,61.7% (from 32 min)
+steady 44 cadence.0-30,34 s
+steady 44 cadence.30+,44 s
+steady 44 cadence.max,2:13
+steady 44 novelty.median,6:17
+steady 44 novelty.max,15:56
 steady 44 payback.min,99.9 s
-steady 44 payback.start,0-30 min: 10:30; 30-60 min: 14:23; 60-90 min: 24:39
-steady 44 payback.outliers,13 of 79
-steady 44 tool.ahead,"brush 5.28x, scraper 1.29x"
-steady 44 removal.rising,5.0 < 18.4 < 44.5 < 60.1 < 104.6 < 181.9 /s
-expert house share.0:30,0.234%
-expert house share.1:00,1.170%
-expert 11 share.0:30,0.216%
-expert 11 share.1:00,1.137%
-expert 22 share.0:30,0.225%
-expert 22 share.1:00,1.162%
-expert 33 share.0:30,0.211%
-expert 33 share.1:00,1.097%
-expert 44 share.0:30,0.210%
-expert 44 share.1:00,1.089%
-casual house share.0:30,0.034%
-casual house share.1:00,0.227%
-casual 11 share.0:30,0.034%
-casual 11 share.1:00,0.228%
+steady 44 payback.start,0-30 min: 10:12; 30-60 min: 16:06; 60-90 min: n/a
+steady 44 payback.outliers,15 of 76
+steady 44 tool.ahead,"brush 4.83x, scraper 1.17x"
+steady 44 removal.rising,4.7 < 21.4 < 43.2 < 66.7 < 107.3 < 155.3 /s
+expert house share.0:30,0.227%
+expert house share.1:00,1.040%
+expert 11 share.0:30,0.226%
+expert 11 share.1:00,1.065%
+expert 22 share.0:30,0.219%
+expert 22 share.1:00,1.074%
+expert 33 share.0:30,0.224%
+expert 33 share.1:00,1.072%
+expert 44 share.0:30,0.221%
+expert 44 share.1:00,1.062%
+casual house share.0:30,0.033%
+casual house share.1:00,0.212%
+casual 11 share.0:30,0.033%
+casual 11 share.1:00,0.215%
 casual 22 share.0:30,0.033%
-casual 22 share.1:00,0.226%
-casual 33 share.0:30,0.034%
-casual 33 share.1:00,0.227%
+casual 22 share.1:00,0.214%
+casual 33 share.0:30,0.033%
+casual 33 share.1:00,0.208%
 casual 44 share.0:30,0.033%
-casual 44 share.1:00,0.228%
+casual 44 share.1:00,0.207%
