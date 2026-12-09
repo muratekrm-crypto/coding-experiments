@@ -1,0 +1,63 @@
+// The six tools (each one a verb) and the dowsing fork. Numbers that upgrades
+// change live in content/stats.ts; the fixed characteristics of each tool live
+// here.
+
+import type { StatKey } from './stats.ts';
+
+export const TOOL_TWEEZERS = 0;
+export const TOOL_BRUSH = 1;
+export const TOOL_SCRAPER = 2;
+export const TOOL_VAC = 3;
+export const TOOL_RIDE = 4;
+export const TOOL_FAN = 5;
+export const TOOL_COUNT = 6;
+
+export interface ToolDef {
+  id: string;
+  /** Stat that must be 1 for the tool to be usable; null for the starting tool. */
+  unlock: StatKey | null;
+  /** Accent colour of the tool's model and interface chip. */
+  accent: string;
+}
+
+export const TOOLS: ToolDef[] = [
+  { id: 'tweezers', unlock: null, accent: '#C9CED6' },
+  { id: 'brush', unlock: 'brushUnlocked', accent: '#FFD25A' },
+  { id: 'scraper', unlock: 'scraperUnlocked', accent: '#3FE0D0' },
+  { id: 'vac', unlock: 'vacUnlocked', accent: '#D7263D' },
+  { id: 'rideon', unlock: 'rideUnlocked', accent: '#1F7A78' },
+  { id: 'fan', unlock: 'fanUnlocked', accent: '#FF4FA3' },
+];
+
+/** Fixed tool characteristics. Distances in metres, times in seconds. */
+export const TOOL_TUNING = {
+  /** How far from the player's feet a hand tool can reach along the surface. */
+  tweezersReach: 2.5,
+  brushReach: 2.6,
+  /** Longest aim ray considered for hand tools. */
+  aimMaxDist: 6,
+  /** Extra radius, beyond the snap radius, in which multi-pluck looks for more sprinkles. */
+  multiPluckExtra: 0.09,
+  /** The scraper's blade sits this far in front of the feet. */
+  bladeAhead: 0.75,
+  /** The blade only loads (and slows the walk) when there is something in front of it. */
+  bladeLoadedDensity: 0.15,
+  /** The vac nozzle is held this far in front of the feet. */
+  vacNozzle: 0.4,
+  /** Ride-on: the deck sits this far in front of the seat; steering rate in radians per second. */
+  deckAhead: 1.6,
+  rideTurnRate: 2.4,
+  rideAccel: 7,
+  /** Within this distance of an inlet the Glazier unloads itself. */
+  rideUnloadRange: 9,
+  rideUnloadRate: 4000,
+  /** Fan: seconds for a gust to travel its length. The swath starts this far ahead. */
+  gustTravel: 1.4,
+  gustStart: 3,
+  /** Walking: acceleration and hop. */
+  walkAccel: 60,
+  hopSpeed: 3.2,
+  gravity: 12,
+  /** The frosting edge: soft stop this many metres before the drip line. */
+  edgeMargin: 1.2,
+} as const;

@@ -1,0 +1,66 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "oxc",
+    "import",
+    "unicorn"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "warn"
+  },
+  "rules": {
+    "eqeqeq": [
+      "error",
+      "always"
+    ],
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-debugger": "error",
+    "no-eval": "error",
+    "no-console": "off",
+    "no-await-in-loop": "off",
+    "no-shadow": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/prefer-add-event-listener": "off",
+    "import/no-unassigned-import": "off",
+    "import/no-named-as-default": "off",
+    "oxc/no-map-spread": "off",
+    "unicorn/no-new-array": "off",
+    "no-new": "off",
+    "no-extend-native": "error",
+    "no-underscore-dangle": "off",
+    "oxc/approx-constant": "off",
+    "unicorn/no-zero-fractions": "off",
+    "no-bitwise": "off",
+    "no-plusplus": "off",
+    "unicorn/number-literal-case": "off",
+    "unicorn/numeric-separators-style": "off",
+    "no-loss-of-precision": "off",
+    "unicorn/prefer-math-trunc": "off",
+    "unicorn/prefer-modern-math-apis": "off",
+    "unicorn/prefer-code-point": "off",
+    "unicorn/prefer-string-slice": "off",
+    "no-self-compare": "off",
+    "unicorn/no-lonely-if": "off",
+    "unicorn/prefer-spread": "off",
+    "typescript/no-non-null-assertion": "off",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/no-array-for-each": "off"
+  },
+  "ignorePatterns": [
+    "dist",
+    "dist-test",
+    "node_modules",
+    "test-results",
+    "playwright-report",
+    "docs",
+    ".cache"
+  ]
+}

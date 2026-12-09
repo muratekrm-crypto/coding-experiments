@@ -1,0 +1,35 @@
+import { defineConfig } from '@playwright/test';
+
+// Browser tests run against built bundles served by `vite preview`:
+//   port 4317: the test build (dist-test/, has window.__hts)
+//   port 4318: the production build (dist/, must not have it)
+// The default project uses the lightweight headless shell. Tests that need
+// relative mouse movement under pointer lock are named *.lock.spec.ts and run
+// in full Chromium's new headless mode (see the field notes in docs/SPEC.md).
+export default defineConfig({
+  testDir: 'tests/e2e',
+  outputDir: 'test-results',
+  timeout: 240_000,
+  expect: { timeout: 20_000 },
+  fullyParallel: true,
+  workers: 3,
+  retries: 0,
+  forbidOnly: true,
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://127.0.0.1:4317/',
+    viewport: { width: 1280, height: 800 },
+    locale: 'en-US',
+    trace: 'off',
+    video: 'off',
+    screenshot: 'off',
+  },
+  projects: [
+    { name: 'shell', testIgnore: /.*\.lock\.spec\.ts/ },
+    { name: 'chromium', testMatch: /.*\.lock\.spec\.ts/, use: { channel: 'chromium' } },
+  ],
+  webServer: [
+    { command: 'npx vite preview --mode test', url: 'http://127.0.0.1:4317/', reuseExistingServer: true, timeout: 60_000 },
+    { command: 'npx vite preview', url: 'http://127.0.0.1:4318/', reuseExistingServer: true, timeout: 60_000 },
+  ],
+});

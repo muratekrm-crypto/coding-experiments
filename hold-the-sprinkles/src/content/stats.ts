@@ -1,0 +1,194 @@
+// Every number the rules read about the player's equipment and crew. Catalog
+// rows (content/catalog.ts) change these by key; the rules in src/sim read them
+// from the derived-stats record and know nothing about individual items.
+//
+// Values here are what a brand-new hire has. Units are in the comments and in
+// STAT_UNITS, which the catalog uses to print "0.35 m -> 0.45 m".
+
+export const STAT_DEFAULTS = {
+  // --- Hands: tweezers ---
+  /** Plucks per second while holding. */
+  pluckRate: 2.86,
+  /** Snap radius around the reticle, metres. */
+  snapRadius: 0.05,
+  /** Sprinkles taken per pluck. */
+  multiPluck: 1,
+  // --- Hands: pastry brush ---
+  brushUnlocked: 0,
+  /** Disc radius per stroke, metres. */
+  brushRadius: 0.2,
+  /** Strokes per second. */
+  brushRate: 1,
+  // --- Hands: bench scraper ---
+  scraperUnlocked: 0,
+  /** Blade width, metres. */
+  bladeWidth: 0.9,
+  /** Walking speed while pushing a loaded blade, metres per second. */
+  pushSpeed: 1.25,
+  // --- Hands: crumb vac ---
+  vacUnlocked: 0,
+  /** Reach of the cone, metres. */
+  vacRange: 4.5,
+  /** Half-angle of the cone, degrees. */
+  vacCone: 16,
+  /** Sprinkles per second pulled in. */
+  vacSuction: 500,
+  // --- Hands: the Glazier ---
+  rideUnlocked: 0,
+  /** Deck width, metres. */
+  deckWidth: 2.5,
+  /** Top speed, metres per second. */
+  rideSpeed: 4.5,
+  // --- Hands: fan remote ---
+  fanUnlocked: 0,
+  /** Gust length, metres. */
+  gustLength: 30,
+  /** Gust width, metres. */
+  gustWidth: 6,
+  /** Seconds between gusts. */
+  fanCooldown: 8,
+  // --- Hands: dowsing fork ---
+  forkUnlocked: 0,
+  /** Range at which the fork starts to tick, metres. */
+  forkRange: 25,
+  forkNeedle: 0,
+  forkReadout: 0,
+  // --- Carry ---
+  /** Sprinkles the pouch holds. Apron, tub and hopper add to it. */
+  pouchCap: 20,
+  /** Sprinkles per second poured at an inlet. */
+  pourRate: 10,
+  instantDeposit: 0,
+  hookupUnlocked: 0,
+  /** Hookup range around an inlet, metres. */
+  hookupRange: 12,
+  /** Sprinkles the Glazier's hopper holds. */
+  hopperCap: 20000,
+  /** Sprinkles per second one inlet swallows (0 = no limit). */
+  inletIntake: 30,
+  // --- Legs ---
+  /** Walking speed, metres per second. */
+  walkSpeed: 5,
+  /** Sprint multiplier on walking speed. */
+  sprintMult: 1.3,
+  /** Placeable tube inlets. */
+  inletPermits: 0,
+  tubePass: 0,
+  pager: 0,
+  zipline: 0,
+  // --- Crew: ants ---
+  antsUnlocked: 0,
+  antColonies: 0,
+  /** Sprinkles per second per colony. */
+  antRate: 6,
+  /** Colony range, metres. */
+  antRange: 8,
+  // --- Crew: busbots ---
+  botsUnlocked: 0,
+  botFleet: 0,
+  /** Sweep width, metres. */
+  botWidth: 0.8,
+  /** Driving speed, metres per second. */
+  botSpeed: 1.2,
+  botPlanner: 0,
+  // --- Crew: suction posts ---
+  postsUnlocked: 0,
+  postCount: 0,
+  /** Radius a post clears, metres. */
+  postRadius: 10,
+  /** Sprinkles per second per post. */
+  postPull: 60,
+  // --- Crew: trained flies ---
+  fliesUnlocked: 0,
+  /** Extra share of the player's tool removal the swarm adds (0.25 = +25%). */
+  flySwarm: 0,
+  flyFlag: 0,
+  // --- Paperwork ---
+  /** Multiplier on the value of every sprinkle. */
+  raiseMult: 1,
+  /** Bonus paid when a tile is finished, as a share of the tile's starting value. */
+  tileBonus: 0,
+  /** Bonus paid when a zone is finished, as a share of the zone's starting value. */
+  zoneBonus: 0,
+  /** Multiplier on order tips. */
+  tipMult: 1,
+  /** Multiplier on hand-plucked sprinkles. */
+  handPremium: 1.5,
+} as const satisfies Record<string, number>;
+
+export type StatKey = keyof typeof STAT_DEFAULTS;
+export type Derived = { -readonly [K in StatKey]: number };
+
+export type StatUnit = 'flag' | 'count' | 'm' | 'mps' | 'perSec' | 'deg' | 'sec' | 'mult' | 'pct' | 'sprinkles';
+
+export const STAT_UNITS: Record<StatKey, StatUnit> = {
+  pluckRate: 'perSec',
+  snapRadius: 'm',
+  multiPluck: 'count',
+  brushUnlocked: 'flag',
+  brushRadius: 'm',
+  brushRate: 'perSec',
+  scraperUnlocked: 'flag',
+  bladeWidth: 'm',
+  pushSpeed: 'mps',
+  vacUnlocked: 'flag',
+  vacRange: 'm',
+  vacCone: 'deg',
+  vacSuction: 'perSec',
+  rideUnlocked: 'flag',
+  deckWidth: 'm',
+  rideSpeed: 'mps',
+  fanUnlocked: 'flag',
+  gustLength: 'm',
+  gustWidth: 'm',
+  fanCooldown: 'sec',
+  forkUnlocked: 'flag',
+  forkRange: 'm',
+  forkNeedle: 'flag',
+  forkReadout: 'flag',
+  pouchCap: 'sprinkles',
+  pourRate: 'perSec',
+  instantDeposit: 'flag',
+  hookupUnlocked: 'flag',
+  hookupRange: 'm',
+  hopperCap: 'sprinkles',
+  inletIntake: 'perSec',
+  walkSpeed: 'mps',
+  sprintMult: 'mult',
+  inletPermits: 'count',
+  tubePass: 'flag',
+  pager: 'flag',
+  zipline: 'flag',
+  antsUnlocked: 'flag',
+  antColonies: 'count',
+  antRate: 'perSec',
+  antRange: 'm',
+  botsUnlocked: 'flag',
+  botFleet: 'count',
+  botWidth: 'm',
+  botSpeed: 'mps',
+  botPlanner: 'flag',
+  postsUnlocked: 'flag',
+  postCount: 'count',
+  postRadius: 'm',
+  postPull: 'perSec',
+  fliesUnlocked: 'flag',
+  flySwarm: 'pct',
+  flyFlag: 'flag',
+  raiseMult: 'mult',
+  tileBonus: 'pct',
+  zoneBonus: 'pct',
+  tipMult: 'mult',
+  handPremium: 'mult',
+};
+
+/**
+ * How several catalog rows that touch the same stat combine. The default is
+ * 'set': one row owns the stat and its current level's value replaces the
+ * default. 'add' rows add to the default; 'mul' rows multiply it.
+ */
+export const STAT_COMBINE: Partial<Record<StatKey, 'add' | 'mul'>> = {
+  pouchCap: 'add',
+};
+
+export const STAT_KEYS = Object.keys(STAT_DEFAULTS) as StatKey[];

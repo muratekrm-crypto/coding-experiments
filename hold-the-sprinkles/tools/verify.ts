@@ -1,0 +1,18 @@
+// npm run verify: every verification layer in docs/SPEC.md. It is allowed to
+// take a long time. Exits non-zero if any step fails. A summary is written to
+// docs/VERIFY_REPORT.txt so the final report can quote it.
+
+import { runPipeline, type Step } from './pipeline.ts';
+
+const steps: Step[] = [
+  { layer: '1 static', name: 'typecheck', cmd: 'npm run -s typecheck' },
+  { layer: '1 static', name: 'lint', cmd: 'npm run -s lint' },
+  { layer: '1 static', name: 'build (production)', cmd: 'npm run -s build' },
+  { layer: '1 static', name: 'build (test)', cmd: 'npm run -s build:test' },
+  { layer: '2 rules', name: 'rule tests (1000 find seeds)', cmd: 'npx vitest run tests/rules' },
+  { layer: '3 content', name: 'content tests', cmd: 'npx vitest run tests/content' },
+  { layer: '4 balance', name: 'policy matrix', cmd: 'node tools/balance/run.ts --matrix' },
+  { layer: '5-11 browser', name: 'all browser tests', cmd: 'npx playwright test' },
+];
+
+runPipeline('verify', steps, 'docs/VERIFY_REPORT.txt');

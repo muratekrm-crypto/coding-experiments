@@ -1,0 +1,311 @@
+// Game state: everything that is saved, hashed and replayed lives in GameState.
+// Everything derived or transient (the generated world, derived stats, event
+// queues, scratch buffers) lives beside it in Sim.
+
+import { ZONES, HOUSE_SEED } from '../content/zones.ts';
+import { SPAWN, passProp } from '../content/pass.ts';
+import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
+import { TOOL_TWEEZERS } from '../content/tools.ts';
+import { wrapTau } from './dmath.ts';
+import { R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES } from './geom.ts';
+import { rngSeed } from './hash.ts';
+import { generateWorld, type World } from './worldgen.ts';
+
+export const TICK_HZ = 60;
+export const DT = 1 / TICK_HZ;
+export const STATE_SCHEMA = 1;
+
+// Buttons in InputFrame.buttons
+export const BTN_USE = 1;
+export const BTN_SPRINT = 2;
+export const BTN_HOP = 4;
+export const BTN_FORK = 8;
+/** Pouring is allowed this tick (auto-pour setting, or the interact key held). */
+export const BTN_POUR = 16;
+
+/** What the player's hands and feet are doing this tick. */
+export interface InputFrame {
+  /** Forward (+) / back (-), -1..1. */
+  mf: number;
+  /** Strafe right (+) / left (-), -1..1. */
+  ms: number;
+  /** Heading the player moves along, radians in the tangent plane. */
+  yaw: number;
+  /** Direction of the tool's aim ray. Equal to the camera's unless Steady Hands is active. */
+  aimYaw: number;
+  aimPitch: number;
+  buttons: number;
+}
+
+export function neutralInput(yaw = 0): InputFrame {
+  return { mf: 0, ms: 0, yaw, aimYaw: yaw, aimPitch: -0.6, buttons: BTN_POUR };
+}
+
+// Who removed a sprinkle. The first six match the tool ids.
+export const SRC_TWEEZERS = 0;
+export const SRC_BRUSH = 1;
+export const SRC_SCRAPER = 2;
+export const SRC_VAC = 3;
+export const SRC_RIDE = 4;
+export const SRC_FAN = 5;
+export const SRC_FLIES = 6; // the swarm while it follows the player
+export const SRC_ANTS = 7;
+export const SRC_BOTS = 8;
+export const SRC_POSTS = 9;
+export const SRC_FLIES_PARKED = 10;
+export const SRC_MOMENT = 11;
+export const SRC_COUNT = 12;
+
+/** True for sources that count as the player's own work (pillar 3 and its band). */
+export function isPlayerSource(src: number): boolean {
+  return src <= SRC_FLIES;
+}
+
+export interface PlayerState {
+  u: number;
+  v: number;
+  /** Velocity along +u and +v, metres per second. */
+  ve: number;
+  vs: number;
+  yaw: number;
+  aimYaw: number;
+  aimPitch: number;
+  /** Height above the glaze during a hop, and vertical speed. */
+  hop: number;
+  hopVel: number;
+  tool: number;
+  /** Seconds until the current tool can act again. */
+  cd: number;
+  /** Metres walked or driven in total. */
+  dist: number;
+  /** Buttons held last tick, for edge detection. */
+  prevButtons: number;
+}
+
+export interface Inlet {
+  u: number;
+  v: number;
+  /** 0 = the Pass chute, 1 = a placed tube inlet, 2 = a suction post. */
+  kind: number;
+  /** Sprinkles swallowed in the current second window, for the intake limit. */
+  load: number;
+}
+
+export interface GameState {
+  schema: number;
+  seed: number;
+  /** 0 = first shift on the house donut, 1 = Second Helping. */
+  mode: number;
+  tick: number;
+  /** Away time credited to the shift clock, in ticks. */
+  awayTicks: number;
+  rng: Uint32Array;
+
+  // --- the donut ---
+  /** Remaining sprinkles: 16 slot bits per cell. */
+  rem: Uint16Array;
+  /** Remaining count per tile (the protected last sprinkle is not counted). */
+  tileRem: Uint16Array;
+  /** Per tile: bit 0 = finished. */
+  tileDone: Uint8Array;
+  /** Remaining count per zone (index 1..10; the last sprinkle is not counted). */
+  zoneRem: Float64Array;
+  /** 1 when the zone's certification is held (index 1..10). */
+  zoneCert: Uint8Array;
+  /** Sprinkles left on the whole donut, the last one included. The counter. */
+  remaining: number;
+  lastAlive: number;
+  /** Lifetime sprinkles removed per source. */
+  removedBy: Float64Array;
+  tilesDone: number;
+
+  // --- the player ---
+  p: PlayerState;
+  /** Sprinkles in the pouch and what they are worth, in mc. */
+  pouchN: number;
+  pouchMc: number;
+  /** Fractional sprinkles of pour progress carried between ticks. */
+  pourAcc: number;
+  /** Inlet being poured into (-1 when not pouring), and the count and value poured in this visit. */
+  pourInlet: number;
+  pourRunN: number;
+  pourRunMc: number;
+
+  // --- money ---
+  /** Dollars in mc (thousandths of a cent). */
+  money: number;
+  /** Lifetime earnings in mc. */
+  earned: number;
+  /** Value of the sprinkles each source has removed (accrued at removal time), mc. */
+  valueBy: Float64Array;
+
+  // --- logistics ---
+  inlets: Inlet[];
+}
+
+export interface AimState {
+  ok: boolean;
+  u: number;
+  v: number;
+  /** Surface distance from the player's feet. */
+  reach: number;
+  /** Pluck candidates this tick (cells and slots), nearest first. */
+  n: number;
+  cells: Int32Array;
+  slots: Int32Array;
+}
+
+export type SimEvent =
+  | { t: 'pluck'; cell: number; slot: number; u: number; v: number; zone: number; variant: number; index: number; toPouch: boolean }
+  | { t: 'pouchFull' }
+  | { t: 'blocked'; why: 'full' | 'cert' | 'last' }
+  | { t: 'pourStart'; inlet: number }
+  | { t: 'pourEnd'; inlet: number; n: number; mc: number }
+  | { t: 'tool'; tool: number }
+  | { t: 'edge' }
+  | { t: 'hop' }
+  | { t: 'land' };
+
+export type SimEventType = SimEvent['t'];
+
+/** Cells changed by area removal since the last drain: hints for particles. */
+export interface FxBuffer {
+  n: number;
+  cells: Int32Array;
+  masks: Uint16Array;
+  src: Uint8Array;
+}
+
+export interface DirtyTiles {
+  n: number;
+  list: Int32Array;
+  flag: Uint8Array;
+}
+
+export interface Sim {
+  /** Seconds until another 'blocked' event may be emitted (presentation only). */
+  blockCd: number;
+  world: World;
+  s: GameState;
+  /** Derived stats: defaults changed by owned catalog levels and perks. */
+  d: Derived;
+  /** Value of one sprinkle per zone (index 1..10) for tools and for hand plucks, in mc. */
+  valTool: Float64Array;
+  valHand: Float64Array;
+  aim: AimState;
+  ev: SimEvent[];
+  fx: FxBuffer;
+  dirty: DirtyTiles;
+}
+
+export function freshDerived(): Derived {
+  return { ...STAT_DEFAULTS };
+}
+
+export interface NewGameOptions {
+  seed?: number;
+  mode?: number;
+  /** Reuse an already generated world for this seed (generation takes a moment). */
+  world?: World;
+}
+
+export function createSim(opts: NewGameOptions = {}): Sim {
+  const seed = (opts.seed ?? HOUSE_SEED) >>> 0;
+  const world = opts.world && opts.world.seed === seed ? opts.world : generateWorld(seed);
+  const s = newGameState(world, opts.mode ?? 0);
+  return attachSim(world, s);
+}
+
+/** Wrap a state (new or loaded) with its world and fresh transient buffers. */
+export function attachSim(world: World, s: GameState): Sim {
+  const sim: Sim = {
+    blockCd: 0,
+    world,
+    s,
+    d: freshDerived(),
+    valTool: new Float64Array(ZONES.length + 1),
+    valHand: new Float64Array(ZONES.length + 1),
+    aim: { ok: false, u: 0, v: 0, reach: 0, n: 0, cells: new Int32Array(8), slots: new Int32Array(8) },
+    ev: [],
+    fx: { n: 0, cells: new Int32Array(4096), masks: new Uint16Array(4096), src: new Uint8Array(4096) },
+    dirty: { n: 0, list: new Int32Array(TILES), flag: new Uint8Array(TILES) },
+  };
+  return sim;
+}
+
+export function newGameState(world: World, mode: number): GameState {
+  const rng = new Uint32Array(4);
+  rngSeed(rng, world.seed ^ 0x9e3779b9);
+  const zoneRem = new Float64Array(ZONES.length + 1);
+  for (let z = 1; z <= ZONES.length; z++) zoneRem[z] = world.zoneStart[z];
+  const zoneCert = new Uint8Array(ZONES.length + 1);
+  zoneCert[1] = 1;
+  const chute = passProp('chute');
+  return {
+    schema: STATE_SCHEMA,
+    seed: world.seed,
+    mode,
+    tick: 0,
+    awayTicks: 0,
+    rng,
+    rem: world.orig.slice(),
+    tileRem: world.tileStart.slice(),
+    tileDone: new Uint8Array(TILES),
+    zoneRem,
+    zoneCert,
+    remaining: TOTAL_SPRINKLES,
+    lastAlive: 1,
+    removedBy: new Float64Array(SRC_COUNT),
+    tilesDone: 0,
+    p: {
+      u: wrapTau(SPAWN.x / R_MAJOR),
+      v: SPAWN.y / R_TUBE,
+      ve: 0,
+      vs: 0,
+      yaw: SPAWN.yaw,
+      aimYaw: SPAWN.yaw,
+      aimPitch: -0.5,
+      hop: 0,
+      hopVel: 0,
+      tool: TOOL_TWEEZERS,
+      cd: 0,
+      dist: 0,
+      prevButtons: 0,
+    },
+    pouchN: 0,
+    pouchMc: 0,
+    pourAcc: 0,
+    pourInlet: -1,
+    pourRunN: 0,
+    pourRunMc: 0,
+    money: 0,
+    earned: 0,
+    valueBy: new Float64Array(SRC_COUNT),
+    inlets: [{ u: wrapTau(chute.x / R_MAJOR), v: chute.y / R_TUBE, kind: 0, load: 0 }],
+  };
+}
+
+export function markDirty(sim: Sim, tile: number): void {
+  const d = sim.dirty;
+  if (d.flag[tile] === 0) {
+    d.flag[tile] = 1;
+    d.list[d.n++] = tile;
+  }
+}
+
+/** Forget the dirty-tile list. Called by whoever consumed it (renderer, map). */
+export function clearDirty(sim: Sim): void {
+  const d = sim.dirty;
+  for (let i = 0; i < d.n; i++) d.flag[d.list[i]] = 0;
+  d.n = 0;
+}
+
+export function pushFx(sim: Sim, cell: number, mask: number, src: number): void {
+  const f = sim.fx;
+  if (f.n < f.cells.length) {
+    f.cells[f.n] = cell;
+    f.masks[f.n] = mask;
+    f.src[f.n] = src;
+    f.n++;
+  }
+}
