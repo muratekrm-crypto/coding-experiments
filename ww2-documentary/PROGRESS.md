@@ -37,6 +37,12 @@ Last updated: 2026-12-10
     units), ep08, ep09, ep10. Re-check fixes with the writers: ep06, ep11; re-checks running: ep04, ep07; ep12
     meeting its second check. Rules added on the way: the opening headline stays in sentence case (lettering rule
     corrected); document frames (a page shown as a band cut straight across it, HANDBOOK §5).
+  - Batch A status 2026-12-10 (later): CLOSED ep04 (4629748), ep05 (341d16e), ep06 (0848972), ep07 (0c74e57),
+    ep08, ep09, ep10, ep11 (4c5642b). ep12: second-check findings met (7b45eec), re-check running. Rules added:
+    Decision 15 gives way to the order of events (eeedbbd); Decision 31 names the treaty of 18 June 1941 by its
+    own title, "treaty of friendship" (605b30f).
+  - Batch B status 2026-12-10: drafts committed and in second check: ep13 (b01d1da), ep21 (25764e1); writers
+    at work on ep14–20 and ep22. Names reported so far are in `tools/NAMES.md` (294e1b4).
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
