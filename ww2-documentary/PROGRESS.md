@@ -7,13 +7,14 @@ Last updated: 2026-12-09 (late)
 - [x] 0. Access check (archives, platform pages) — first note sent to the client
 - [x] 1. Social media analysis → `01-social-media-analysis.md` (done 2026-12-09: 245 findings, 1,358 passages checked, 31 decisions; decisions summarised in English in tools/HANDBOOK.md §11; findings files with passages stay in `_work/analysis/`, uncommitted)
 - [x] 2. Series plan → `02-series-plan.md` (done 2026-12-09: title "Six Years and a Day" / "Altı Yıl ve Bir Gün"; 45 episodes, 73 months, planned 3426 s = 57:06; map data and checks in `tools/planmap.py` (`check`, `table`, `budget`, `acts`, `titles`); regenerate the tables there if lengths or titles change)
-- [ ] 3. Pilot (episodes 1–3): research, EN + TR, ledger, length check, second check, re-check
+- [x] 3. Pilot (episodes 1–3): research, EN + TR, ledger, length check, second check, re-check — CLOSED 2026-12-10
   - Second checks found 13 / 22 / 20 faults (no invented source, no misquoted passage: the faults were in what
     the wording, pictures and editing made of the sources). Writers applied the decisions
     (`_work/second-check/ep0N-resolution.md`); re-checks (`tools/RECHECK.md`) → `_work/second-check/ep0N-recheck.md`.
   - ep01 CLOSED (cee03b6): 78 s. ep02 CLOSED (81a6e7f): 76 s.
-  - ep03: re-check findings R1–R7 applied and scene 9 lengthened for reading time → 80 s (ac9d329; plan updated
-    807bde3, total 57:08). Re-check addendum on the changed lines pending; then ep03 and the pilot close.
+  - ep03 CLOSED: 80 s. Re-check R1–R7 applied, scene 9 lengthened for reading time (ac9d329); two addenda:
+    R8 (Korea hatched with Manchuria and Jehol, on the Library of Congress and the Office of the Historian,
+    056c9c6), R9 (TR count line), R10 (Library of Congress credited in the caption).
   - Method changes from the pilot: the list at the top of `tools/EPISODE_WORKFLOW.md` (§6a lessons, §9 second
     check → corrections → re-check), `tools/NAMES.md`, `tools/WRITER_BRIEF.md` (common brief for Stage 4 writers;
     each episode's own brief in `_work/briefs/epNN.md`, made from the plan row, the leads and the director's
@@ -35,6 +36,12 @@ Last updated: 2026-12-09 (late)
 - ep02: Khlevniuk's endnote to the 5–7 million figure not read (the script says "according to Khlevniuk").
 - ep01 films (NARA 111-H-1233, 111-H-1243) described from their shot lists only; licences "possibly
   restricted".
+- ep03 opening film (NARA MT-MTT-667KKMM) identified from NARA's 720 × 480 access copy with burned-in time
+  code; order a full-resolution copy and confirm the return and Chamberlain on it. If it cannot be cleared or
+  confirmed, the fallback (IWM HU 4255 with a push-in) is a Decision 2 departure.
+- Open archive scenes ("search for:", each with a written replacement): ep02 scene 9 (a catalogued photograph of
+  unemployed people in Germany dated 1932; the Bundesarchiv picture is dated "1932 ca."); ep03 scene 8
+  (Chamberlain at 10 Downing Street, or the crowd there, 30 September 1938).
 
 ## How the work is organised
 - `tools/fetch.py` downloads a source and saves its own text to `_sources/<slug>/text.txt` (never committed).
@@ -72,9 +79,6 @@ partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov w
 university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
 ## Next
-- ep03: re-check addendum found R8 (Korea named but unhatched read as not Japanese-held; now hatched with
-  Manchuria and Jehol on two institutions, 056c9c6) and R9 (TR count line); second addendum confirming them
-  pending → close ep03 and the pilot.
 - Plan §12 item 9 (a longer episode is balanced by a shorter one): ep03 went 78 → 80 s without a balancing cut
   (plan 57:06 → 57:08). Balance at batch A close, from the real lengths of ep01–12, by shortening later
   episodes' planned lengths (and regenerating their briefs).
