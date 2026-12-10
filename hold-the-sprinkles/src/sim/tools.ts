@@ -6,7 +6,7 @@
 // banked while the button is up.
 
 import { TOPPINGS } from '../content/toppings.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC, TOOLS } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC, TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import { DEG, HALF_PI, PI, dcos, dsin, wrapPi } from './dmath.ts';
 import {
@@ -30,8 +30,9 @@ import {
   tileOfCell,
   variantOfRoll,
 } from './geom.ts';
+import { endUnload } from './inlets.ts';
 import { pay, removeBitsFx, removeBits, removeLastSprinkle } from './removal.ts';
-import { BTN_USE, DT, SRC_BRUSH, SRC_SCRAPER, SRC_TWEEZERS, SRC_VAC, type InputFrame, type Sim } from './state.ts';
+import { BTN_USE, DT, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_TWEEZERS, SRC_VAC, type InputFrame, type Sim } from './state.ts';
 
 const _hit = new Float64Array(2);
 const _d2 = new Float64Array(8);
@@ -127,7 +128,7 @@ export function updateAim(sim: Sim, inp: InputFrame): void {
   aim.ok = aim.reach <= reach;
 }
 
-function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last'): void {
+function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last' | 'hopper'): void {
   if (sim.blockCd <= 0) {
     sim.ev.push({ t: 'blocked', why });
     sim.blockCd = 0.6;
@@ -140,13 +141,28 @@ export function pouchRoom(sim: Sim): number {
 }
 const HOOKED_ROOM = 1 << 20;
 
-/** Put freshly removed sprinkles in the pouch, or straight down the tube while hooked up (paid at once). */
+/** Room in the Glazier's hopper, or no limit while hooked up to an inlet. */
+export function hopperRoom(sim: Sim): number {
+  return sim.hooked >= 0 ? HOOKED_ROOM : sim.d.hopperCap - sim.s.hopperN;
+}
+
+/**
+ * Put freshly removed sprinkles in the pouch (the Glazier's in its hopper), or
+ * straight down the tube while hooked up (paid at once).
+ */
 export function collect(sim: Sim, n: number, zone: number, src: number, hand: boolean): void {
   const s = sim.s;
   const mc = (hand ? sim.valHand[zone] : sim.valTool[zone]) * n;
   s.valueBy[src] += mc;
   if (sim.hooked >= 0) {
     pay(sim, mc);
+    return;
+  }
+  if (src === SRC_RIDE) {
+    const was = s.hopperN >= sim.d.hopperCap;
+    s.hopperN += n;
+    s.hopperMc += mc;
+    if (!was && s.hopperN >= sim.d.hopperCap) sim.ev.push({ t: 'hopperFull' });
     return;
   }
   const wasFull = s.pouchN >= sim.d.pouchCap;
@@ -593,13 +609,102 @@ function useVac(sim: Sim, held: boolean, pressed: boolean): void {
   else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
 }
 
+// --- the Glazier -----------------------------------------------------------------
+
+/** The centre of the Glazier's deck on the glaze: writes u, v into out. */
+export function deckCentre(sim: Sim, out: Float64Array | number[]): void {
+  const p = sim.s.p;
+  const ahead = TOOL_TUNING.deckAhead;
+  out[0] = p.u + (ahead * dcos(p.rideYaw)) / ringAt(p.v);
+  out[1] = p.v + (ahead * dsin(p.rideYaw)) / R_TUBE;
+}
+
+const _deck = new Float64Array(2);
+
+/**
+ * The deck (deckWidth across, deckDepth deep, deckAhead in front of the seat)
+ * clears whatever lies under it, into the hopper or, while hooked up, straight
+ * down the tube. Driving forward brings new glaze under it at width x speed.
+ */
+function useRide(sim: Sim): void {
+  const s = sim.s;
+  const p = s.p;
+  const d = sim.d;
+  const w = sim.world;
+  const room = hopperRoom(sim);
+  if (room <= 0) {
+    if (p.rideV > 0.5) blockedEvent(sim, 'hopper');
+    return;
+  }
+  deckCentre(sim, _deck);
+  const cu = _deck[0];
+  const cv = _deck[1];
+  const cy = dcos(p.rideYaw);
+  const sy = dsin(p.rideYaw);
+  const ring = ringAt(cv);
+  const halfW = d.deckWidth * 0.5;
+  const halfD = TOOL_TUNING.deckDepth * 0.5;
+  const reach = Math.sqrt(halfW * halfW + halfD * halfD) + CELL_HALF_DIAG;
+  const ri = Math.ceil(reach / (ring * DU)) + 1;
+  const rj = Math.ceil(reach / CELL_H) + 1;
+  const ci = Math.floor(cu / DU);
+  const cj = Math.floor((cv + V_MAX) / DV);
+  const gw = halfW + CELL_HALF_DIAG;
+  const gd = halfD + CELL_HALF_DIAG;
+  let blocked = 0;
+  _cand.n = 0;
+  for (let dj = -rj; dj <= rj; dj++) {
+    const j = cj + dj;
+    if (j < 0 || j >= GV) continue;
+    const dyc = (ROW_V[j] - cv) * R_TUBE;
+    for (let di = -ri; di <= ri; di++) {
+      const i = ci + di;
+      const cell = (j << GU_SHIFT) | (i & GU_MASK);
+      let m = s.rem[cell];
+      if (m === 0) continue;
+      // the cell's centre must lie under the deck grown by a cell's half-diagonal
+      const dxc = ((i + 0.5) * DU - cu) * ring;
+      const ac = dxc * cy + dyc * sy;
+      if (ac > gd || ac < -gd) continue;
+      const bc = -dxc * sy + dyc * cy;
+      if (bc > gw || bc < -gw) continue;
+      if (s.zoneCert[w.tileZone[tileOfCell(cell)]] !== 1) {
+        blocked++;
+        continue;
+      }
+      if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        const h = slotHash(cell, slot);
+        const dx = wrapPi(slotU(cell, slot, h) - cu) * ring;
+        const dy = (slotV(cell, slot, h) - cv) * R_TUBE;
+        const a = dx * cy + dy * sy;
+        const b = -dx * sy + dy * cy;
+        if (a < -halfD || a > halfD || b < -halfW || b > halfW) continue;
+        if (_cand.n < MAX_AREA) {
+          _cand.cell[_cand.n] = cell;
+          _cand.slot[_cand.n] = slot;
+          _cand.d2[_cand.n] = a * a + b * b;
+          _cand.n++;
+        }
+      }
+    }
+  }
+  const n = takeCandidates(sim, room, SRC_RIDE);
+  if (n > 0) p.lastUse = s.tick;
+  else if (blocked > 0 && p.rideV > 0.5) blockedEvent(sim, 'cert');
+}
+
 export function useTool(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
   const p = s.p;
   if (sim.blockCd > 0) sim.blockCd -= DT;
   const held = (inp.buttons & BTN_USE) !== 0;
   const pressed = held && (p.prevButtons & BTN_USE) === 0;
-  if (held) p.lastUse = s.tick;
+  // The Glazier's deck works whenever it is driven; the hand tools are put away.
+  if (held && p.tool !== TOOL_RIDE) p.lastUse = s.tick;
   if (p.cd > 0) p.cd -= DT;
   // Nothing is banked while the button is up: the next action waits at most one interval.
   if (!held && p.cd < 0) p.cd = 0;
@@ -616,21 +721,43 @@ export function useTool(sim: Sim, inp: InputFrame): void {
     case TOOL_VAC:
       useVac(sim, held, pressed);
       break;
+    case TOOL_RIDE:
+      useRide(sim);
+      break;
     default:
       break;
   }
   if (p.cd < -0.25) p.cd = -0.25;
 }
 
-/** Switch tools, if the tool has been unlocked. */
+/**
+ * Switch tools, if the tool has been unlocked. Choosing the Glazier mounts it
+ * where the player stands, facing where they look; choosing anything else steps
+ * off, and the Glazier (hopper and all) goes with the player, never left behind.
+ */
 export function selectTool(sim: Sim, tool: number): boolean {
   if (tool < 0 || tool >= TOOLS.length || !Number.isInteger(tool)) return false;
   const unlock = TOOLS[tool].unlock;
   if (unlock !== null && sim.d[unlock] < 1) return false;
-  if (sim.s.p.tool !== tool) {
-    sim.s.p.tool = tool;
-    sim.s.p.cd = 0.15;
-    sim.s.p.load = 0;
+  const p = sim.s.p;
+  if (p.tool !== tool) {
+    if (p.tool === TOOL_RIDE) {
+      endUnload(sim);
+      p.rideV = 0;
+      p.ve = 0;
+      p.vs = 0;
+    }
+    if (tool === TOOL_RIDE) {
+      p.rideYaw = p.yaw;
+      p.rideV = 0;
+      p.ve = 0;
+      p.vs = 0;
+      p.hop = 0;
+      p.hopVel = 0;
+    }
+    p.tool = tool;
+    p.cd = 0.15;
+    p.load = 0;
     sim.ev.push({ t: 'tool', tool });
   }
   return true;

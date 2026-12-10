@@ -3,6 +3,7 @@
 // every HIST_TICKS the cumulative counters are written to a ring of snapshots.
 // Rates over any of the last ten minutes are differences of two snapshots.
 
+import { TOOL_RIDE } from '../content/tools.ts';
 import {
   ACT_FULL,
   ACT_IDLE,
@@ -27,12 +28,15 @@ export function recordActivity(sim: Sim): void {
   const s = sim.s;
   const p = s.p;
   const moving = p.ve * p.ve + p.vs * p.vs > 0.25;
-  const full = s.pouchN >= sim.d.pouchCap;
+  const riding = p.tool === TOOL_RIDE;
+  // while hooked up nothing fills: what the tools collect goes straight down the tube
+  const full = sim.hooked < 0 && (riding ? s.hopperN >= sim.d.hopperCap : s.pouchN >= sim.d.pouchCap);
   const using = s.tick - p.lastUse <= WORK_GRACE;
   let a: number;
   if (s.pourInlet >= 0) a = ACT_POUR;
   else if (full && (!moving || s.tick === p.lastUse)) a = ACT_FULL;
   else if (using && !full) a = ACT_WORK;
+  else if (s.unloadInlet >= 0) a = ACT_POUR;
   else if (moving) a = ACT_WALK;
   else a = ACT_IDLE;
   s.act[a]++;

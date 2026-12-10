@@ -7,7 +7,7 @@ import { PLACE_TUNING } from '../content/place.ts';
 import { colonyCap } from './catalog.ts';
 import { wrapTau } from './dmath.ts';
 import { R_TUBE, V_MAX, surfDist } from './geom.ts';
-import { endPour } from './inlets.ts';
+import { endPour, endUnload } from './inlets.ts';
 import type { RefuseReason, Sim } from './state.ts';
 
 export type PlaceKind = 'inlet' | 'colony';
@@ -68,8 +68,13 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
       return false;
     }
     if (s.pourInlet === index) endPour(sim);
+    if (s.unloadInlet === index) endUnload(sim);
     s.inlets.splice(index, 1);
     if (s.pourInlet > index) s.pourInlet--;
+    if (s.unloadInlet > index) s.unloadInlet--;
+    // the hookup is worked out again next tick; until then it must not point at the wrong inlet
+    if (sim.hooked === index) sim.hooked = -1;
+    else if (sim.hooked > index) sim.hooked--;
   } else {
     if (!s.colonies[index]) {
       sim.ev.push({ t: 'refused', why: 'unknown' });

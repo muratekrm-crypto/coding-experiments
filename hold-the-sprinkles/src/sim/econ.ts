@@ -11,7 +11,7 @@
 // levels state the share of time they save (`worth` in the catalog).
 
 import { CATALOG, priceMc } from '../content/catalog.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import type { Derived, StatKey } from '../content/stats.ts';
 import { colonyCap, deriveStats, topCertified } from './catalog.ts';
 import { DENSITY } from './geom.ts';
@@ -47,6 +47,9 @@ export function rawRate(tool: number, d: Derived): number {
     case TOOL_VAC:
       // suction is the limit: swept at walking pace the cone takes in more than it can pull
       return d.vacUnlocked >= 1 ? d.vacSuction : 0;
+    case TOOL_RIDE:
+      // the deck clears what it drives over: width x speed x density
+      return d.rideUnlocked >= 1 ? d.deckWidth * d.rideSpeed * DENSITY : 0;
     default:
       return 0;
   }

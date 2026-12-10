@@ -5,6 +5,7 @@
 
 import { passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
+import { TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
 import { surfDist } from './geom.ts';
 import { pay } from './removal.ts';
 import { BTN_POUR, DT, type InputFrame, type Sim } from './state.ts';
@@ -109,4 +110,71 @@ export function updatePour(sim: Sim, inp: InputFrame): void {
     pay(sim, mc);
   }
   if (s.pouchN === 0) endPour(sim);
+}
+
+/**
+ * Where the Glazier unloads: the inlet it is hooked up to, else the nearest one
+ * within its unloading range of the seat, or -1.
+ */
+export function unloadTarget(sim: Sim): number {
+  if (sim.hooked >= 0) return sim.hooked;
+  const s = sim.s;
+  const p = s.p;
+  let best = -1;
+  let bestD: number = TOOL_TUNING.rideUnloadRange;
+  for (let i = 0; i < s.inlets.length; i++) {
+    const inl = s.inlets[i];
+    const d = surfDist(p.u, p.v, inl.u, inl.v);
+    if (d <= bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
+export function endUnload(sim: Sim): void {
+  const s = sim.s;
+  if (s.unloadInlet >= 0) {
+    sim.ev.push({ t: 'unloadEnd', inlet: s.unloadInlet, n: s.unloadRunN, mc: s.unloadRunMc });
+    s.unloadInlet = -1;
+    s.unloadRunN = 0;
+    s.unloadRunMc = 0;
+    s.unloadAcc = 0;
+  }
+}
+
+/**
+ * The Glazier unloads itself while it is driven near an inlet (or hooked up to
+ * one), at its own rate, paid as it goes. Nobody has to press anything.
+ */
+export function updateHopper(sim: Sim): void {
+  const s = sim.s;
+  if (s.p.tool !== TOOL_RIDE || s.hopperN <= 0) {
+    endUnload(sim);
+    return;
+  }
+  const idx = unloadTarget(sim);
+  if (idx < 0) {
+    endUnload(sim);
+    return;
+  }
+  if (s.unloadInlet !== idx) {
+    endUnload(sim);
+    s.unloadInlet = idx;
+    sim.ev.push({ t: 'unloadStart', inlet: idx });
+  }
+  s.unloadAcc += TOOL_TUNING.rideUnloadRate * DT;
+  let k = Math.floor(s.unloadAcc);
+  if (k > s.hopperN) k = s.hopperN;
+  s.unloadAcc -= k;
+  if (k > 0) {
+    const mc = k === s.hopperN ? s.hopperMc : Math.floor((s.hopperMc * k) / s.hopperN);
+    s.hopperN -= k;
+    s.hopperMc -= mc;
+    s.unloadRunN += k;
+    s.unloadRunMc += mc;
+    pay(sim, mc);
+  }
+  if (s.hopperN === 0) endUnload(sim);
 }

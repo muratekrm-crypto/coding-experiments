@@ -44,10 +44,18 @@ export const TOOL_TUNING = {
   bladeLoadTicks: 12,
   /** The vac nozzle is held this far in front of the feet. */
   vacNozzle: 0.4,
-  /** Ride-on: the deck sits this far in front of the seat; steering rate in radians per second. */
+  /**
+   * Ride-on: the deck sits this far in front of the seat and is this deep; it
+   * clears whatever lies under it. Deep enough that no point of the deck moves
+   * further than that in one tick, even at top speed while turning (0.26 m), so
+   * it leaves no gaps. Steering rate in radians per second; acceleration in m/s
+   * a second; reverse is capped at this share of top speed.
+   */
   deckAhead: 1.6,
+  deckDepth: 0.5,
   rideTurnRate: 2.4,
   rideAccel: 7,
+  rideReverse: 0.4,
   /** Within this distance of an inlet the Glazier unloads itself. */
   rideUnloadRange: 9,
   rideUnloadRate: 4000,

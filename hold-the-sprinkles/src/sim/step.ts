@@ -6,7 +6,7 @@ import { findItem } from '../content/catalog.ts';
 import { buy, checkCredit } from './catalog.ts';
 import { updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
-import { hookupInlet, updatePour } from './inlets.ts';
+import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
 import { pickup, place, type PlaceKind } from './place.ts';
 import { movePlayer } from './player.ts';
 import { type InputFrame, type Sim } from './state.ts';
@@ -43,6 +43,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateAim(sim, inp);
   useTool(sim, inp);
   updatePour(sim, inp);
+  updateHopper(sim);
   updateCrew(sim);
   checkCredit(sim);
   recordActivity(sim);

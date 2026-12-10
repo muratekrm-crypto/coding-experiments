@@ -10,6 +10,7 @@ import {
   REGION_BYTES,
   SAVE_FORMAT,
   SRC_ANTS,
+  STATE_SCHEMA,
   SaveError,
   attachSim,
   clearDirty,
@@ -21,6 +22,7 @@ import {
   refreshDerived,
   restoreState,
   step,
+  unreadable,
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
@@ -215,9 +217,9 @@ describe('saves, format 2 (the economy)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.format = 1;
     old.schema = 1;
-    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN']) delete old[k];
+    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS]) delete old[k];
     const p = old.p as Record<string, unknown>;
-    for (const k of ['lastUse', 'load', 'stepE', 'stepS']) delete p[k];
+    for (const k of ['lastUse', 'load', 'stepE', 'stepS', ...SCHEMA3_PLAYER]) delete p[k];
     const { header, from } = migrateHeader(old);
     expect(from).toBe(1);
     expect(header.format).toBe(SAVE_FORMAT);
@@ -239,5 +241,60 @@ describe('saves, format 2 (the economy)', () => {
     // a format that never existed is refused
     expectRefused(() => migrateHeader({ ...old, format: 0 }), 'format');
     expectRefused(() => migrateHeader(null), 'header');
+  });
+});
+
+/** What schema 3 (M3, the Glazier) added to the header and to the player. */
+const SCHEMA3_FIELDS = ['hopperN', 'hopperMc', 'unloadInlet', 'unloadAcc', 'unloadRunN', 'unloadRunMc'];
+const SCHEMA3_PLAYER = ['rideYaw', 'rideV'];
+
+describe('saves, schema 3 (logistics and crew)', () => {
+  const w = worldFor();
+
+  it('migrates a schema 2 save (the economy) to a parked Glazier with an empty hopper', () => {
+    const sim = newSim();
+    play(sim, 60 * 8);
+    const snap = snapshot(sim);
+    // exactly the fields schema 2 wrote (src/sim/serialize.ts at the M2 exit)
+    const old = JSON.parse(snap.json) as Record<string, unknown>;
+    expect(old.schema).toBe(STATE_SCHEMA);
+    old.schema = 2;
+    for (const k of SCHEMA3_FIELDS) delete old[k];
+    const p = old.p as Record<string, unknown>;
+    for (const k of SCHEMA3_PLAYER) delete p[k];
+    expect(unreadable(old)).toBeNull();
+    const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
+    expect(s.schema).toBe(STATE_SCHEMA);
+    expect(s.hopperN).toBe(0);
+    expect(s.hopperMc).toBe(0);
+    expect(s.unloadInlet).toBe(-1);
+    expect(s.p.rideYaw).toBe(sim.s.p.yaw);
+    expect(s.p.rideV).toBe(0);
+    // everything else is exactly what was saved
+    const back = attachSim(w, s);
+    refreshDerived(back);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    // a schema from the future is not readable, and says so
+    expect(unreadable({ ...old, schema: STATE_SCHEMA + 1 })).toBe(`schema ${STATE_SCHEMA + 1}`);
+  });
+
+  it("round-trips a loaded hopper, the Glazier's heading and an unload in progress", () => {
+    const sim = newSim();
+    sim.s.hopperN = 1234;
+    sim.s.hopperMc = 987_654;
+    sim.s.unloadInlet = 0;
+    sim.s.unloadAcc = 0.25;
+    sim.s.unloadRunN = 40;
+    sim.s.unloadRunMc = 32_000;
+    sim.s.p.rideYaw = 1.25;
+    sim.s.p.rideV = 3.5;
+    const back = load(snapshot(sim));
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    const h = snapshot(sim).header;
+    const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snapshot(sim).regions, sim.s.tileDone.slice());
+    expectRefused(with_({ unloadInlet: 5 }), 'field');
+    expectRefused(with_({ hopperN: -1 }), 'field');
+    expectRefused(with_({ hopperN: 0, hopperMc: 5 }), 'field');
+    expectRefused(with_({ p: { ...h.p, rideYaw: Number.NaN } }), 'field');
   });
 });

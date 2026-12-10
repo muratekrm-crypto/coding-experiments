@@ -14,7 +14,11 @@ import { generateWorld, type World } from './worldgen.ts';
 
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
-export const STATE_SCHEMA = 2;
+/**
+ * Version of the GameState shape. 2: the economy (M2). 3: the Glazier's heading,
+ * speed and hopper (M3). serialize.ts migrates older shapes.
+ */
+export const STATE_SCHEMA = 3;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -123,6 +127,9 @@ export interface PlayerState {
   /** Metres moved along +u and +v in the last tick (the scraper sweeps what the blade passed over). */
   stepE: number;
   stepS: number;
+  /** The Glazier: its own heading (steered; the camera stays free) and its speed along it, m/s (negative in reverse). */
+  rideYaw: number;
+  rideV: number;
 }
 
 export interface Colony {
@@ -180,6 +187,14 @@ export interface GameState {
   pourInlet: number;
   pourRunN: number;
   pourRunMc: number;
+  /** The Glazier's hopper: sprinkles and their worth, mc. It goes where the Glazier goes. */
+  hopperN: number;
+  hopperMc: number;
+  /** Inlet the hopper is unloading into (-1 when not), fractional progress, and this visit's count and value. */
+  unloadInlet: number;
+  unloadAcc: number;
+  unloadRunN: number;
+  unloadRunMc: number;
 
   // --- money ---
   /** Dollars in mc (thousandths of a cent). */
@@ -224,9 +239,12 @@ export interface AimState {
 export type SimEvent =
   | { t: 'pluck'; cell: number; slot: number; u: number; v: number; zone: number; variant: number; index: number; toPouch: boolean }
   | { t: 'pouchFull' }
-  | { t: 'blocked'; why: 'full' | 'cert' | 'last' }
+  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' }
   | { t: 'pourStart'; inlet: number }
   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
+  | { t: 'hopperFull' }
+  | { t: 'unloadStart'; inlet: number }
+  | { t: 'unloadEnd'; inlet: number; n: number; mc: number }
   | { t: 'tool'; tool: number }
   | { t: 'stroke'; u: number; v: number; r: number; n: number }
   | { t: 'buy'; item: string; level: number; mc: number }
@@ -379,6 +397,8 @@ export function newGameState(world: World, mode: number): GameState {
       load: 0,
       stepE: 0,
       stepS: 0,
+      rideYaw: SPAWN.yaw,
+      rideV: 0,
     },
     pouchN: 0,
     pouchMc: 0,
@@ -386,6 +406,12 @@ export function newGameState(world: World, mode: number): GameState {
     pourInlet: -1,
     pourRunN: 0,
     pourRunMc: 0,
+    hopperN: 0,
+    hopperMc: 0,
+    unloadInlet: -1,
+    unloadAcc: 0,
+    unloadRunN: 0,
+    unloadRunMc: 0,
     money: 0,
     earned: 0,
     valueBy: new Float64Array(SRC_COUNT),
