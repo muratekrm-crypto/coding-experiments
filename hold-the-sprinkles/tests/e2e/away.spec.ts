@@ -19,6 +19,39 @@ interface State {
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 const openScreen = (page: Page): Promise<string | null> => page.evaluate(() => window.__hts!.openScreen());
 
+// A headless page cannot be hidden for real (another tab), so the document says
+// it is, and the browser's event is sent as it would be.
+
+/** The page is hidden now; returns the wall-clock time it was hidden. */
+const hide = (page: Page): Promise<number> =>
+  page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return Date.now();
+  });
+
+/** The page is shown again `ms` after it was hidden at `at`. */
+async function show(page: Page, at: number, ms: number): Promise<void> {
+  await page.clock.setSystemTime(at + ms);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+/** A fresh shift two hours in (ants, busbots and posts at work), on screen, and its state. */
+async function twoHoursIn(page: Page): Promise<State> {
+  await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  return (await page.evaluate(() => {
+    const h = window.__hts!;
+    h.fixture('2h');
+    h.overlay('none');
+    return h.state();
+  })) as unknown as State;
+}
+
 /** What the player's own tools removed, and what the crew did. */
 function split(s: State): { player: number; crew: number[] } {
   let player = 0;
@@ -78,27 +111,50 @@ test('a shift continued twenty minutes after its last save: the crew worked mean
 });
 
 test('a page hidden for ten minutes: the crew worked meanwhile, and the player found the receipt on coming back', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
-  await page.goto('./?test=1&fresh&preset=test');
-  await page.waitForFunction(() => window.__hts?.ready === true);
-  const before = (await page.evaluate(() => {
-    const h = window.__hts!;
-    h.fixture('2h');
-    h.overlay('none');
-    return h.state();
-  })) as unknown as State;
-  // The page is hidden (another tab), ten minutes pass, it is shown again. A
-  // headless page cannot be hidden for real, so the document says it is, and
-  // the browser's event is sent as it would be.
-  const at = await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
-    document.dispatchEvent(new Event('visibilitychange'));
-    return Date.now();
-  });
-  await page.clock.setSystemTime(at + 10 * 60_000);
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
+  const before = await twoHoursIn(page);
+  // the page is hidden (another tab), ten minutes pass, it is shown again
+  await show(page, await hide(page), 10 * 60_000);
   await checkAway(page, before, 10);
+});
+
+test('a page hidden and then closed: the time it spent hidden counts as time away too', async ({ page }) => {
+  const before = await twoHoursIn(page);
+  // hidden: the shift is saved then (once a save already under way is done)
+  const at = await hide(page);
+  await expect.poll(() => page.evaluate(() => window.__hts!.saving()?.lastSavedAt ?? 0)).toBeGreaterThanOrEqual(at);
+  const savedAt = await page.evaluate(() => window.__hts!.saving()!.lastSavedAt);
+  // twenty minutes later the hidden page is closed. The browser says so with pagehide; a save
+  // begun then may not outlive the page, so the event is sent first with the page kept, and a
+  // save it began would have finished within the five seconds given (one takes a second or two).
+  await page.clock.setSystemTime(savedAt + 20 * 60_000);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })));
+  await page.waitForTimeout(5000);
+  // the shift was not saved again over the save made when it was hidden
+  expect(await page.evaluate(() => window.__hts!.saving()!.lastSavedAt)).toBe(savedAt);
+  await page.goto('./?test=1&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);
+  // five minutes after that the shift is continued: twenty-five minutes away in all
+  await page.clock.setSystemTime(savedAt + 25 * 60_000);
+  await page.click('.title-btn.continue');
+  await page.waitForFunction(() => window.__hts!.mode() === 'play');
+  await checkAway(page, before, 25);
+});
+
+test('a second absence while the receipt is still up is added to it, and one held to a day reads as at least a day', async ({ page }) => {
+  const before = await twoHoursIn(page);
+  await show(page, await hide(page), 10 * 60_000);
+  await expect.poll(() => openScreen(page)).toBe('away');
+  const receipt = page.locator('.screen.away');
+  const rows = receipt.locator('.receipt-row');
+  await expect(rows.filter({ hasText: 'Away' }).first()).toContainText('10 min');
+  // hidden again with the receipt still up, for three days: the page measures a day of it at most
+  await show(page, await hide(page), 3 * 24 * 3600_000);
+  // still one receipt, now for both absences: ten minutes and at least a day, ten plus thirty minutes credited
+  await expect(rows.filter({ hasText: 'Away' }).first()).toContainText('at least 24 h 10 min');
+  await expect(rows.filter({ hasText: 'Crew time' })).toContainText('40 min');
+  await expect(receipt.locator('.receipt-note').first()).toContainText('at most');
+  expect(await openScreen(page)).toBe('away');
+  const after = await state(page);
+  expect(after.tick - before.tick).toBeGreaterThanOrEqual(40 * 3600);
+  expect(after.tick - before.tick).toBeLessThan(41 * 3600);
 });

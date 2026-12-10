@@ -10,7 +10,7 @@ import { SPAWN } from '../content/pass.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import type { Target } from '../app/interact.ts';
-import { RATE_MIN_SECS, earnRate, rateRows, type Who } from './clockdata.ts';
+import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
@@ -54,6 +54,14 @@ export interface HudFrame {
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
 const COMPASS_HALF = (75 * Math.PI) / 180;
 
+/** A thing on the compass strip; `label` names it (with its distance) or is null for a plain mark. */
+interface CompassMark {
+  kind: string;
+  u: number;
+  v: number;
+  label: StrKey | null;
+}
+
 /** Placement refusals the prompt explains. */
 const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
   pad: 'hud.place.bad.pad',
@@ -66,15 +74,24 @@ const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
 const PLACE_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.inlet', colony: 'hud.place.colony', post: 'hud.place.post' };
 const READY_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.ready.inlet', colony: 'hud.place.ready.colony', post: 'hud.place.ready.post' };
 const PICKUP_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.pickup.inlet', colony: 'hud.pickup.colony', post: 'hud.pickup.post' };
-const PANEL_KEYS: Record<Who, StrKey> = { you: 'hud.panel.you', ants: 'hud.panel.ants', bots: 'hud.panel.bots', posts: 'hud.panel.posts' };
+const PANEL_KEYS: Record<Who, StrKey> = {
+  you: 'hud.panel.you',
+  ants: 'hud.panel.ants',
+  bots: 'hud.panel.bots',
+  posts: 'hud.panel.posts',
+  other: 'hud.panel.other',
+};
 
-export type OverlayMode = 'start' | 'resume' | 'none';
+/**
+ * The cards over play: 'start' the clock-in card (test builds), 'resume' the
+ * break card, which is the pause menu (the world stands still under it), and
+ * 'prompt' a click-to-resume prompt alone (the pointer was lost some other way;
+ * the world keeps running). The card itself does not stop anything: main.ts does.
+ */
+export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
 /** What the break card offers besides getting back to work. */
 export type PauseAction = 'settings' | 'export' | 'leave';
 const PAUSE_KEYS: Record<PauseAction, StrKey> = { settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
-
-/** The rate under the wages is worked out again every this many ticks (and at once for another game). */
-const RATE_EVERY = 30;
 
 /** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
 function owedText(mc: number): string {
@@ -103,13 +120,15 @@ export class Hud {
   private readonly statFlash: HTMLElement;
   private statTimer = 0;
   private readonly panel: HTMLElement;
-  private panelIn = 0;
   private panelKey = '';
   private readonly reticle: HTMLElement;
   private readonly travel: HTMLElement;
   private readonly travelText: HTMLElement;
   private readonly compass: HTMLElement;
   private readonly compassMarks: HTMLElement[] = [];
+  /** What each compass mark is this frame (reused, so the strip makes no garbage) and what each element shows. */
+  private readonly marks: CompassMark[] = [];
+  private readonly marksShown: { kind: string; d: number }[] = [];
   private readonly prompt: HTMLElement;
   private readonly hint: HTMLElement;
   readonly overlay: HTMLElement;
@@ -120,9 +139,8 @@ export class Hud {
   /** The break card's buttons (settings, export, save and clock out). */
   onPause: ((a: PauseAction) => void) | null = null;
   private overlayMode: OverlayMode = 'start';
-  /** The game and tick the rate was last worked out for. */
-  private rateSim: Sim | null = null;
-  private rateTick = 0;
+  /** The rates last shown under the wages and in the panel (one reading for both, D122). */
+  private rates: RateSnapshot | null = null;
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
   private debtSim: Sim | null = null;
   private lastDebt = 0;
@@ -215,21 +233,23 @@ export class Hud {
     this.counter.setSeparator(getLocale() === 'tr' ? '.' : ',');
     this.moneyLabel.textContent = t('hud.money');
     this.pouchLabel.textContent = t('hud.pouch');
-    this.overlayTitle.textContent = t('app.title');
-    this.overlaySub.textContent = t('app.diner');
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
     this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
-    this.rateSim = null;
-    this.panelIn = 0;
+    this.rates = null;
     this.panelKey = '';
+    for (const sh of this.marksShown) sh.kind = '';
   }
 
   setOverlay(mode: OverlayMode): void {
     this.overlayMode = mode;
     this.overlay.classList.toggle('hidden', mode === 'none');
     this.overlay.classList.toggle('resume', mode === 'resume');
-    this.overlayBtn.textContent = t(mode === 'resume' ? 'hud.clickToResume' : 'hud.clickToStart');
+    this.overlay.classList.toggle('prompt', mode === 'prompt');
+    const onBreak = mode === 'resume';
+    this.overlayTitle.textContent = t(onBreak ? 'pause.title' : 'app.title');
+    this.overlaySub.textContent = t(onBreak ? 'pause.sub' : 'app.diner');
+    this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
   }
 
   get overlayShown(): OverlayMode {
@@ -343,17 +363,18 @@ export class Hud {
       this.moneyValue.textContent = fmtMoney(s.money);
       sh.money = s.money;
     }
-    // Earnings a minute, from the shift's own history (saved with it), so a
-    // loaded or new shift shows its real rate at once.
-    if (f.sim !== this.rateSim || s.tick < this.rateTick || s.tick - this.rateTick >= RATE_EVERY) {
-      this.rateSim = f.sim;
-      this.rateTick = s.tick;
-      const r = earnRate(f.sim);
-      const rateText = r.secs >= RATE_MIN_SECS ? t('fmt.perMin', { v: fmtMoney(Math.floor(r.mcPerMin)) }) : '—';
+    // Earnings a minute and the panel's rows, from one reading of the shift's
+    // own history (saved with it): a loaded or new shift shows its real rate at
+    // once, and the wages, the panel and the Time Clock always agree (D122).
+    const rates = rateSnapshot(f.sim);
+    if (rates !== this.rates) {
+      this.rates = rates;
+      const rateText = rates.secs >= RATE_MIN_SECS ? t('fmt.perMin', { v: fmtMoney(Math.floor(rates.mcPerMin)) }) : '—';
       if (rateText !== sh.rate) {
         this.moneyRate.textContent = rateText;
         sh.rate = rateText;
       }
+      this.drawPanel(rates.rows);
     }
     // A certificate on credit: what is still owed stays in view until it is paid off.
     const debtText = s.debt > 0 ? t('hud.debt', { v: owedText(s.debt) }) : '';
@@ -461,7 +482,6 @@ export class Hud {
       this.statTimer -= f.dt;
       if (this.statTimer <= 0) this.statFlash.classList.remove('show');
     }
-    this.updatePanel(f);
 
     const aim = f.sim.aim;
     const ret = `${aim.ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
@@ -499,29 +519,42 @@ export class Hud {
     if (this.travelText.textContent !== text) this.travelText.textContent = text;
   }
 
+  /** The next reused compass mark, filled in. */
+  private mark(n: number, kind: string, u: number, v: number, label: StrKey | null): number {
+    const m = this.marks[n] ?? (this.marks[n] = { kind, u, v, label });
+    m.kind = kind;
+    m.u = u;
+    m.v = v;
+    m.label = label;
+    return n + 1;
+  }
+
   /**
-   * The compass strip: the Pass, every inlet and post, the zipline's anchors
-   * and the waypoint, placed by their bearing from where the camera looks.
-   * Bearings are taken on the frosting unrolled, as the map draws it.
+   * The compass strip: the Pass, every inlet and post, and the waypoint,
+   * placed by their bearing from where the camera looks. Bearings are taken on
+   * the frosting unrolled, as the map draws it. The Pass and the waypoint carry
+   * a name and a distance, written again only when the whole metres change.
    */
   private updateCompass(f: HudFrame): void {
     const s = f.sim.s;
     const p = s.p;
-    const marks: { kind: string; u: number; v: number; label?: string }[] = [];
-    marks.push({ kind: 'pass', u: SPAWN.x / R_MAJOR, v: SPAWN.y / R_TUBE, label: t('hud.compass.pass') });
-    for (let i = 1; i < s.inlets.length; i++) marks.push({ kind: s.inlets[i].kind === 2 ? 'post' : 'inlet', u: s.inlets[i].u, v: s.inlets[i].v });
-    if (f.waypoint) marks.push({ kind: 'waypoint', u: f.waypoint.u, v: f.waypoint.v, label: t('hud.compass.waypoint') });
+    let n = this.mark(0, 'pass', SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE, 'hud.compass.pass');
+    for (let i = 1; i < s.inlets.length; i++) n = this.mark(n, s.inlets[i].kind === 2 ? 'post' : 'inlet', s.inlets[i].u, s.inlets[i].v, null);
+    if (f.waypoint) n = this.mark(n, 'waypoint', f.waypoint.u, f.waypoint.v, 'hud.compass.waypoint');
     const hide = f.trip > 0;
     this.compass.classList.toggle('hidden', hide);
     if (hide) return;
-    while (this.compassMarks.length < marks.length) this.compassMarks.push(el('div', 'compass-mark', this.compass));
+    while (this.compassMarks.length < n) {
+      this.compassMarks.push(el('div', 'compass-mark', this.compass));
+      this.marksShown.push({ kind: '', d: -1 });
+    }
     for (let i = 0; i < this.compassMarks.length; i++) {
       const m = this.compassMarks[i];
-      const mk = marks[i];
-      if (!mk) {
+      if (i >= n) {
         m.classList.add('hidden');
         continue;
       }
+      const mk = this.marks[i];
       const ring = ringAt(0.5 * (p.v + mk.v));
       const dx = wrapPi(mk.u - p.u) * ring;
       const dy = (mk.v - p.v) * R_TUBE;
@@ -534,12 +567,13 @@ export class Hud {
       // turning left (positive yaw) moves things to the right of the strip
       const x = (-rel / COMPASS_HALF) * 50 + 50;
       m.style.left = `${x.toFixed(2)}%`;
-      const text = mk.label ? `${mk.label} ${fmtInt(Math.round(dist))} m` : '';
-      const k = `${mk.kind}|${text}`;
-      if (m.dataset.k !== k) {
-        m.dataset.k = k;
+      const d = mk.label ? Math.round(dist) : -1;
+      const shown = this.marksShown[i];
+      if (shown.kind !== mk.kind || shown.d !== d) {
+        shown.kind = mk.kind;
+        shown.d = d;
         m.className = `compass-mark ${mk.kind}`;
-        m.textContent = text;
+        m.textContent = mk.label ? t(mk.label, { d: t('unit.m', { v: fmtInt(d) }) }) : '';
       }
     }
   }
@@ -547,13 +581,9 @@ export class Hud {
   /**
    * The small Time Clock panel: sprinkles a second and dollars a minute for
    * the player and each crew type, with a trend arrow. Shown once there is a
-   * crew to compare with; refreshed once a second.
+   * crew to compare with; drawn with each new reading of the rates.
    */
-  private updatePanel(f: HudFrame): void {
-    this.panelIn -= f.dt;
-    if (this.panelIn > 0) return;
-    this.panelIn = 1;
-    const rows = rateRows(f.sim);
+  private drawPanel(rows: readonly RateRow[]): void {
     const show = rows.length > 1;
     this.panel.classList.toggle('hidden', !show);
     if (!show) return;

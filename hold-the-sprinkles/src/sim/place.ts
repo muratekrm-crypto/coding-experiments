@@ -63,7 +63,16 @@ export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number, sel
   return null;
 }
 
+/** True for the kinds there are: a command read from a log or a file may say anything. */
+function placeable(kind: unknown): kind is PlaceKind {
+  return kind === 'inlet' || kind === 'colony' || kind === 'post';
+}
+
 export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean {
+  if (!placeable(kind)) {
+    sim.ev.push({ t: 'refused', why: 'unknown' });
+    return false;
+  }
   const why = spotRefusal(sim, kind, u, v);
   if (why) {
     sim.ev.push({ t: 'refused', why });
@@ -83,7 +92,7 @@ export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean 
 
 /** True when `index` names a placed thing of this kind. */
 function isKind(sim: Sim, kind: PlaceKind, index: number): boolean {
-  if (!Number.isInteger(index)) return false;
+  if (!placeable(kind) || !Number.isInteger(index)) return false;
   if (kind === 'colony') return sim.s.colonies[index] !== undefined;
   const inl = sim.s.inlets[index];
   return inl !== undefined && inl.kind === INLET_KIND[kind];
@@ -99,6 +108,9 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
   if (kind === 'colony') {
     s.colonies.splice(index, 1);
     sim.colonyReach.splice(index, 1);
+    // what each colony is working moves down with it, and the last place is empty now
+    sim.colonyTarget.copyWithin(index, index + 1);
+    sim.colonyTarget[s.colonies.length] = -1;
   } else {
     if (s.pourInlet === index) endPour(sim);
     if (s.unloadInlet === index) endUnload(sim);
@@ -110,6 +122,7 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
     if (sim.hooked === index) sim.hooked = -1;
     else if (sim.hooked > index) sim.hooked--;
     sim.inletTarget.copyWithin(index, index + 1);
+    sim.inletTarget[s.inlets.length] = -1;
   }
   sim.ev.push({ t: 'pickup', kind });
   return true;
@@ -137,6 +150,8 @@ export function move(sim: Sim, kind: PlaceKind, index: number, u: number, v: num
     c.u = uu;
     c.v = v;
     c.acc = 0;
+    // the tile it was working is back where it was: nothing until the ants find one from here
+    sim.colonyTarget[index] = -1;
   } else {
     if (s.pourInlet === index) endPour(sim);
     if (s.unloadInlet === index) endUnload(sim);
@@ -144,6 +159,7 @@ export function move(sim: Sim, kind: PlaceKind, index: number, u: number, v: num
     inl.u = uu;
     inl.v = v;
     inl.acc = 0;
+    sim.inletTarget[index] = -1;
   }
   sim.ev.push({ t: 'move', kind, index });
   return true;

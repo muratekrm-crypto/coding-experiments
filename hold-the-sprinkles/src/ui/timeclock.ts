@@ -8,7 +8,7 @@ import { fmtInt, fmtMoney, fmtRate, fmtShare, t, type StrKey } from '../i18n/ind
 import type { UiNav } from '../platform/input.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
-import { activityShares, rateRows, removalSeries, suggestion, type ActivityShares, type Who } from './clockdata.ts';
+import { activityShares, rateSnapshot, removalSeries, suggestion, type ActivityShares, type RateSnapshot, type Who } from './clockdata.ts';
 import { el, setText } from './dom.ts';
 import { arrow } from './icons.ts';
 
@@ -19,7 +19,7 @@ export interface ClockHost {
   exportLog(): void;
 }
 
-const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts' };
+const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts', other: 'clock.other' };
 const ACTS = ['work', 'walk', 'pour', 'full', 'idle'] as const;
 type Act = (typeof ACTS)[number];
 const ACT_KEYS: Record<Act, StrKey> = {
@@ -53,6 +53,8 @@ export class TimeClockScreen {
   private isOpen = false;
   private refreshIn = 0;
   private ratesKey = '';
+  /** The reading of the rates last drawn: the same one the wages and the heads-up panel show (D122). */
+  private reading: RateSnapshot | null = null;
 
   constructor(parent: HTMLElement, host: ClockHost) {
     this.host = host;
@@ -129,6 +131,7 @@ export class TimeClockScreen {
     setText(this.actsTitle, t('clock.lastMinutes', { n: CLOCK_WINDOW_MIN }));
     setText(this.root.querySelector('.menu-close') as HTMLElement, t('cat.close'));
     this.ratesKey = '';
+    this.reading = null;
     this.refreshIn = 0;
   }
 
@@ -151,14 +154,18 @@ export class TimeClockScreen {
     else if (n === 'down') this.list.scrollTop += 80;
   }
 
-  /** Once per display frame; the numbers refresh once a second while the screen is open. */
+  /**
+   * Once per display frame while the screen is open. The rates change with
+   * each new reading, in the same frame as the wages and the heads-up panel;
+   * the rest refreshes once a second.
+   */
   frame(dt: number): void {
     if (!this.isOpen) return;
+    const sim = this.host.sim();
+    this.drawRates(sim);
     this.refreshIn -= dt;
     if (this.refreshIn > 0) return;
     this.refreshIn = REFRESH;
-    const sim = this.host.sim();
-    this.drawRates(sim);
     const shares = activityShares(sim, CLOCK_WINDOW_MIN * 60);
     this.drawActs(shares);
     const sug = suggestion(sim, shares);
@@ -171,14 +178,11 @@ export class TimeClockScreen {
   }
 
   private drawRates(sim: Sim): void {
-    const rows = rateRows(sim);
-    let perSec = 0;
-    let mc = 0;
-    for (const r of rows) {
-      perSec += r.perSec;
-      mc += r.mcPerMin;
-    }
-    const key = rows.map((r) => `${r.who}:${fmtRate(r.perSec)}:${fmtMoney(r.mcPerMin)}:${r.trend}`).join('|');
+    const rates = rateSnapshot(sim);
+    if (rates === this.reading) return;
+    this.reading = rates;
+    const rows = rates.rows;
+    const key = `${rows.map((r) => `${r.who}:${fmtRate(r.perSec)}:${fmtMoney(r.mcPerMin)}:${r.trend}`).join('|')}=${fmtRate(rates.perSec)}:${fmtMoney(rates.mcPerMin)}`;
     if (key === this.ratesKey) return;
     this.ratesKey = key;
     const g = this.rates;
@@ -196,8 +200,8 @@ export class TimeClockScreen {
     }
     if (rows.length > 1) {
       el('span', 'clock-who total', g).textContent = t('clock.total');
-      el('span', 'num total', g).textContent = fmtRate(perSec);
-      el('span', 'num total', g).textContent = fmtMoney(mc);
+      el('span', 'num total', g).textContent = fmtRate(rates.perSec);
+      el('span', 'num total', g).textContent = fmtMoney(rates.mcPerMin);
       el('span', 'total', g);
     }
   }

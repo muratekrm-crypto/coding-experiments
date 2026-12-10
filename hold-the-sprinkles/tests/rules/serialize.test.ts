@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogIndex } from '../../src/content/catalog.ts';
+import { TOOL_RIDE } from '../../src/content/tools.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import {
@@ -13,6 +14,7 @@ import {
   SRC_ANTS,
   STATE_SCHEMA,
   SaveError,
+  applyCommand,
   attachSim,
   clearDirty,
   encodeRegion,
@@ -29,7 +31,7 @@ import {
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, assertConservation, assertHealthy, newSim, worldFor } from './helpers.ts';
+import { aimAtNearest, assertConservation, assertHealthy, newSim, own, worldFor } from './helpers.ts';
 
 interface Snapshot {
   header: SaveHeader;
@@ -307,6 +309,20 @@ describe('saves, schema 3 (logistics and crew)', () => {
     expectRefused(with_({ hopperN: -1 }), 'field');
     expectRefused(with_({ hopperN: 0, hopperMc: 5 }), 'field');
     expectRefused(with_({ p: { ...h.p, rideYaw: Number.NaN } }), 'field');
+  });
+
+  it('round-trips a Glazier parked facing any way to the same hash: a stopped machine moves at +0, not -0', () => {
+    for (const yaw of [2.5, -2.5, -0.5, 0.5]) {
+      const sim = newSim();
+      own(sim, { 'vac.unlock': 1, 'ride.unlock': 1 });
+      sim.s.p.yaw = yaw;
+      expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
+      for (let i = 0; i < 30; i++) step(sim, neutralInput(sim.s.p.yaw));
+      expect(sim.s.p.rideV).toBe(0);
+      // a save writes -0 as 0, so a -0 here would be a different state after loading
+      expect(Object.is(sim.s.p.ve, 0) && Object.is(sim.s.p.vs, 0), `velocity at heading ${yaw}`).toBe(true);
+      expect(hashState(load(snapshot(sim)).s)).toBe(hashState(sim.s));
+    }
   });
 
   it('round-trips posts, busbots mid-lane and a tube ride in progress', () => {

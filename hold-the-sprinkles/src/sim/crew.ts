@@ -349,6 +349,40 @@ export function nextBlock(sim: Sim, from: number, bot: number): number {
   return best;
 }
 
+/** Zones certified so far (certificates are never taken back, so the count says which changed). */
+function certCount(sim: Sim): number {
+  const c = sim.s.zoneCert;
+  let n = 0;
+  for (let z = 0; z < c.length; z++) n += c[z];
+  return n;
+}
+
+/**
+ * nextBlock for planned bot i from its own block, or -1. A look that found
+ * nothing is remembered with what could change that (Sim.planNone), and not
+ * repeated until a zone is certified or a bot's block changes: with every
+ * block taken or finished, eight waiting bots would otherwise each search all
+ * 1,024 blocks once a second, and once a second of every absence.
+ */
+function planNext(sim: Sim, i: number): number {
+  const bots = sim.s.bots;
+  const certs = certCount(sim);
+  const none = sim.planNone[i];
+  if (none !== undefined && none.length === bots.length + 1 && none[0] === certs) {
+    let same = true;
+    for (let o = 0; o < bots.length && same; o++) same = none[o + 1] === bots[o].block;
+    if (same) return -1;
+  }
+  const next = nextBlock(sim, bots[i].block, i);
+  if (next < 0) {
+    const m = none !== undefined && none.length === bots.length + 1 ? none : new Int32Array(bots.length + 1);
+    m[0] = certs;
+    for (let o = 0; o < bots.length; o++) m[o + 1] = bots[o].block;
+    sim.planNone[i] = m;
+  }
+  return next;
+}
+
 /** Add the bots the fleet has grown by (they arrive with no block). */
 export function syncBots(sim: Sim): void {
   const cap = botCap(sim.d);
@@ -385,7 +419,7 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
     }
   }
   if (b.block >= 0 && b.k >= BLOCK_CELLS && replan && sim.d.botPlanner >= 1) {
-    const next = nextBlock(sim, b.block, i);
+    const next = planNext(sim, i);
     if (next >= 0) {
       b.block = next;
       b.k = 0;
@@ -458,7 +492,7 @@ function sweep(sim: Sim, i: number): boolean {
   b.acc = 0;
   if (i < sim.botCell.length) sim.botCell[i] = -1;
   if (sim.d.botPlanner >= 1) {
-    const next = nextBlock(sim, b.block, i);
+    const next = planNext(sim, i);
     if (next >= 0) {
       b.block = next;
       b.k = 0;
@@ -482,9 +516,14 @@ export function assignBot(sim: Sim, i: number, block: number): boolean {
     return false;
   }
   const b = s.bots[i];
-  b.block = block;
-  b.k = 0;
-  b.acc = 0;
+  // the block it is still sweeping: it carries on from where it is rather than starting the
+  // lanes again over cells it has already swept (a finished block is started again: tiles
+  // closed to it before may be open now)
+  if (block !== b.block || b.k >= BLOCK_CELLS) {
+    b.block = block;
+    b.k = 0;
+    b.acc = 0;
+  }
   sim.ev.push({ t: 'assign', bot: i, block, planner: false });
   return true;
 }

@@ -762,3 +762,71 @@ Numbered, newest last. One or two sentences of reasoning each.
   1,500 (1.66x). In the minutes after the Glazier opens the reference player is idle (shopping, at the
   map) a quarter to a third of the time and drives back to unload when out of hookup range, and those
   minutes are what the delivered reading measures; it is judged with the whole arc in M5.
+- **D122. The wages' rate, the heads-up panel and the Time Clock read one reading of the rates.** The
+  M3 screenshots showed the wages at $48.06 a minute over a panel whose only earning row said $48.11,
+  and, two hours in, $81.8K a minute under rows that add up to $82.2K, with the Time Clock's total at
+  $82.1K at the same moment. All three worked out the last minute from the same history, but each on
+  its own clock (the wages every 30 ticks, the panel every real second, the Time Clock on opening and
+  then every second), and that window moves every tick, so they disagreed a little while the world
+  ran and stayed apart while it stood still. `rateSnapshot` (ui/clockdata.ts) now takes one reading at
+  one tick, holds it for a second of play (60 ticks), and starts afresh for another shift or when
+  time goes back; all three displays draw from it in the same frame. Its totals are its rows added up,
+  so a total and its parts differ by rounding on screen at most. Every group of the history belongs to
+  exactly one row (a rules test checks it), and an "Other" row lists, only while it is earning, what
+  has no row of its own: the swarm parked on a flag (crew, which gets its own row when the flies are
+  built in M5) and the small moments, which pay at their zone's rate from M4 and count for nobody.
+- **D123. The break card is the pause menu and stops the world; a click-to-resume prompt does not.**
+  Until now the break card left the world running ("Escape took the pointer: the world keeps
+  running"), which no decision recorded, against the brief's "The catalog and the map do not stop the
+  world; the pause menu does". Now the break card (Settings, Export, Save and clock out, "On break",
+  "The sprinkles will wait.") is a break: the world stands still under it and under a screen opened
+  from it, and the window getting the focus back never ends it. It is taken by the pause key (Escape,
+  the gamepad's Menu), and by the pointer lost while it is still wanted and the window has the focus,
+  which is the browser's Escape (the brief's "Pointer lock" note). The pointer lost any other way (the
+  focus went to another window, a request refused, a screen closed and the pointer not given back) is
+  no break: a small click-to-resume prompt alone ('prompt', no title and no buttons) is left on
+  screen and the world runs on, which is what the brief means by "back in play ... with at most a
+  click-to-resume prompt". The pause key on the break card ends the break: a gamepad, or drag-to-look,
+  goes straight back to work; under pointer lock the world runs at once and the prompt waits for the
+  click a new lock needs (no browser grants one straight after Escape). So two presses from anywhere
+  close every menu and leave the world running. The catalog, the map and the lane lock keys do nothing
+  on the break card (a menu of its own; the catalog and the map stay open over a running world).
+  `game.running` is worked out in one place (main.ts `syncRunning`: at work, not on a break, not
+  leaving the shift, and not blurred while Pause on focus loss is on). An absence that starts during a
+  break is still time away (the page hidden, as the brief measures it); its credit is a command, so it
+  is applied when the break ends. Tests: tests/e2e/pause.spec.ts (the shell: Escape, the break, the
+  map, Settings over the break, a click back) and tests/e2e/pause.lock.spec.ts (full Chromium: the
+  browser's release, the prompt, the focus lost, a refused lock after the map). With `!onBreak` taken
+  out of `syncRunning`, the first fails on "the world is stopped".
+- **D124. Interact on yourself closes the map.** On the map, the Interact key with the cursor on the
+  player's own marker had no use; now it closes the map ("Back to work"), so the key that opens the
+  usual things from the map also leaves it from where the player stands. tests/e2e/map.spec.ts presses
+  it there and checks the hint, the map closed and play.
+- **D125. A second absence is added to an open receipt; an absence held to a day says "at least".**
+  The interface review found that an absence while the receipt of the last one was still up replaced
+  it, and that an absence of three days printed "Away: 24 h 0 min" because the page holds every
+  absence to a day (MAX_ABSENCE_TICKS) before it reaches the rules. Now the receipt adds the second
+  absence to the first (`mergeAway`: times, counts and money summed, the zone lists joined, the note the
+  cap's if either hit it, else the crew's running out of work), and an absence that reached the day
+  prints "at least 24 h 0 min" ("en az 24 sa 0 dk"). A hidden page closed later is not saved again on
+  closing: the save made when it was hidden is the one its time away is measured from, so the time it
+  spent hidden counts too (before, the close restamped the save and that time was lost). Assigning a
+  busbot the block it is still sweeping keeps its place in the block (before, it started the lanes
+  again over cells already swept); a finished block can still be given again. Tests:
+  tests/rules/awayreceipt.test.ts, the three new tests in tests/e2e/away.spec.ts (the close one fails
+  with the old close-time save, lastSavedAt 20 minutes late) and the busbot test in crew3.test.ts.
+- **D126. Waiting busbots remember a search that found nothing.** The simulation review found that a
+  planned busbot with no free block searched all 1,024 blocks on every replan, once a second in play
+  and once a second of every absence. Measured with every tile swept but three bots' blocks, five bots
+  waiting: 178 microseconds a search, and a 6.4-minute absence took 383 ms (median of five), over the
+  250 ms budget for 30 minutes. A block can only be freed by a certificate (zones are only ever
+  certified) or by a bot leaving its block (tiles are only ever finished, sprinkles never put back),
+  so each bot now keeps, with a search that found nothing, the number of zones certified and every
+  bot's block (Sim.planNone, not saved), and skips the search while both are the same. The same
+  absence takes 8.7 ms with the same receipt. A rules test runs two copies, one forgetting every
+  remembered search, through a freed block and a certificate and compares the hash (each half of the
+  check, ignored, fails it), and the away budget has a second case for this staging. Smaller findings
+  fixed with it: a parked Glazier moved at -0, which a save writes as 0, so the hash changed on a
+  round trip (now +0, with a round-trip test); `place` accepted a kind that does not exist (refused
+  now, as pickup and move already did); and picking up or moving a colony or post left the ant lines
+  and the posts' targets pointing at the old one for a moment.

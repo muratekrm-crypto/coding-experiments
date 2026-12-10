@@ -602,8 +602,13 @@ body {
   pointer-events: none;
 }
 
-.overlay.resume {
+.overlay.prompt {
   background: transparent;
+}
+
+/* the break card: the world stands still behind it */
+.overlay.resume {
+  background: rgba(59, 34, 24, 0.3);
 }
 
 .overlay-card {
@@ -615,13 +620,21 @@ body {
   background: var(--receipt);
 }
 
-.overlay.resume .overlay-card {
+.overlay.prompt .overlay-card {
   padding: 0.7rem 1.4rem;
 }
 
-.overlay.resume .overlay-title,
-.overlay.resume .overlay-sub {
+.overlay.resume .overlay-card {
+  padding: 1rem 1.8rem 1.2rem;
+}
+
+.overlay.prompt .overlay-title,
+.overlay.prompt .overlay-sub {
   display: none;
+}
+
+.overlay.resume .overlay-title {
+  font-size: 2.4rem;
 }
 
 .overlay-title {
@@ -676,8 +689,13 @@ body {
   outline-offset: 4px;
 }
 
-.overlay.resume .btn {
+.overlay.prompt .btn {
   margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.overlay.resume .btn {
+  margin-top: 0.3rem;
   font-size: 1.2rem;
 }
 

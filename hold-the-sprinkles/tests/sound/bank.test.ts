@@ -272,4 +272,47 @@ describe('the sound bank', () => {
     expect(running('rattle')).toBe(false);
     expect(played.at(-1)).toBe('register');
   });
+
+  it('gives the pour and the hopper a rattle each: either ends while the other goes on, with its tally', () => {
+    const played: string[] = [];
+    const loops: { name: string; stopped: boolean; gain: number }[] = [];
+    const fake = {
+      play: (name: string) => void played.push(name),
+      loop: (name: string): LoopHandle => {
+        const l = { name, stopped: false, gain: 0 };
+        loops.push(l);
+        return { setGain: (g) => void (l.gain = g), setRate: () => undefined, stop: () => void (l.stopped = true) };
+      },
+    } as unknown as AudioEngine;
+    const sfx = new Sfx(fake);
+    const sim = newSim();
+    const s = sim.s;
+    const rattles = (): number => loops.filter((l) => l.name === 'rattle' && !l.stopped).length;
+    const tallies = (): number => played.filter((n) => n === 'tally').length;
+    // on the Glazier at an inlet with a part-full pouch: the pouch pours and the hopper unloads at once
+    s.pourInlet = 0;
+    s.unloadInlet = 0;
+    sfx.event({ t: 'pourStart', inlet: 0 }, sim);
+    sfx.event({ t: 'unloadStart', inlet: 0 }, sim);
+    expect(rattles()).toBe(2);
+    sfx.frame(sim, 0.1, true);
+    // the pouch empties first: its rattle stops and the register rings; the hopper's goes on
+    s.pourInlet = -1;
+    sfx.event({ t: 'pourEnd', inlet: 0, n: 40, mc: 400 }, sim);
+    expect(played.at(-1)).toBe('register');
+    expect(rattles()).toBe(1);
+    const before = tallies();
+    for (let i = 0; i < 10; i++) sfx.frame(sim, 0.1, true);
+    expect(tallies()).toBeGreaterThan(before);
+    expect(loops.find((l) => l.name === 'rattle' && !l.stopped)!.gain).toBeGreaterThan(0);
+    // no tally while the world stands still
+    const still = tallies();
+    for (let i = 0; i < 10; i++) sfx.frame(sim, 0.1, false);
+    expect(tallies()).toBe(still);
+    // and the hopper's ends with its own register
+    s.unloadInlet = -1;
+    sfx.event({ t: 'unloadEnd', inlet: 0, n: 500, mc: 5000 }, sim);
+    expect(rattles()).toBe(0);
+    expect(played.filter((n) => n === 'register').length).toBe(2);
+  });
 });

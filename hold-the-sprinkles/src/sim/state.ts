@@ -382,6 +382,14 @@ export interface Sim {
   inletTarget: Int32Array;
   /** Per busbot: the cell it is working (-1 when idle), for decoration. */
   botCell: Int32Array;
+  /**
+   * Per busbot: when its route planner last found no free block, the number of
+   * zones certified then and every bot's block, in one array (a cache, as for
+   * the colonies' reach). Tiles are only ever finished and sprinkles never put
+   * back, so only a certificate or a bot leaving a block can free one: until
+   * either happens another look would find nothing too, and is skipped.
+   */
+  planNone: (Int32Array | undefined)[];
 }
 
 /**
@@ -438,6 +446,7 @@ export function attachSim(world: World, s: GameState): Sim {
     postReach: [],
     inletTarget: new Int32Array(32).fill(-1),
     botCell: new Int32Array(16).fill(-1),
+    planNone: [],
   };
   return sim;
 }

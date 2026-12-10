@@ -19,6 +19,7 @@ import {
   G_COUNT,
   G_FLIES,
   G_HAND,
+  G_OTHER,
   G_POSTS,
   G_TOOLS,
   H_ACT,
@@ -30,9 +31,22 @@ import {
   type Sim,
 } from '../sim/state.ts';
 
-/** Who the Time Clock splits the work into: the player, then each crew type built so far. */
-export type Who = 'you' | 'ants' | 'bots' | 'posts';
-export const WHO_GROUPS: Record<Who, readonly number[]> = { you: [G_HAND, G_TOOLS], ants: [G_ANTS], bots: [G_BOTS], posts: [G_POSTS] };
+/** Who the Time Clock splits the work into: the player, then each crew type built so far, then anything else that earned. */
+export type Who = 'you' | 'ants' | 'bots' | 'posts' | 'other';
+/**
+ * Every history group belongs to exactly one row, so the rows add up to the
+ * whole shift. "Other" holds what has no row of its own: the swarm parked on a
+ * flag (crew, which gets a row of its own when the flies are built) and the
+ * small moments, which count for nobody. It is listed only when it removed or
+ * earned something in the window (D122).
+ */
+export const WHO_GROUPS: Record<Who, readonly number[]> = {
+  you: [G_HAND, G_TOOLS],
+  ants: [G_ANTS],
+  bots: [G_BOTS],
+  posts: [G_POSTS],
+  other: [G_FLIES, G_OTHER],
+};
 /** Every crew's work together, for the graph's second line (the swarm parked on a flag is crew too). */
 export const CREW_GROUPS: readonly number[] = [G_ANTS, G_BOTS, G_POSTS, G_FLIES];
 
@@ -67,12 +81,15 @@ function sum(c: Float64Array, base: number, groups: readonly number[]): number {
   return v;
 }
 
-/** Rates for the player and each crew type that exists, over the last minute. */
+/** Rates for the player, each crew type that exists and anything else that earned, over the last minute. */
 export function rateRows(sim: Sim): RateRow[] {
   recent(sim, 60, wNow);
   recent(sim, 120, wTwo);
   const out: RateRow[] = [];
-  for (const who of whoRows(sim)) {
+  const rows = whoRows(sim);
+  const other = WHO_GROUPS.other;
+  if (sum(wNow.c, H_REM, other) > 0 || sum(wNow.c, H_VAL, other) > 0) rows.push('other');
+  for (const who of rows) {
     const g = WHO_GROUPS[who];
     const secs = Math.max(1e-6, wNow.secs);
     const rem = sum(wNow.c, H_REM, g);
@@ -105,6 +122,47 @@ export function earnRate(sim: Sim): { mcPerMin: number; secs: number } {
 
 /** The HUD shows no rate until the window covers this much play. */
 export const RATE_MIN_SECS = 5;
+
+/**
+ * One reading of the rates, taken at one tick and shared by every display that
+ * shows them: the rate under the wages, the heads-up panel and the Time Clock.
+ * The last minute's window moves every tick, so displays that read it on their
+ * own clocks disagreed by a little while the world ran, and stayed apart while
+ * it stood still (D122). The totals are the rows added up, in order, so a total
+ * and its parts differ by display rounding at most.
+ */
+export interface RateSnapshot {
+  readonly tick: number;
+  /** How much play the window covers (less in a young shift). */
+  readonly secs: number;
+  readonly rows: readonly RateRow[];
+  /** Sprinkles a second, every row together. */
+  readonly perSec: number;
+  /** Dollars a minute in mc, every row together. */
+  readonly mcPerMin: number;
+}
+
+/** The rates are read again every this many ticks (a second of play), and at once for another shift. */
+export const RATE_EVERY = 60;
+
+const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot }>();
+
+/** The rates as of the last reading: a new one once RATE_EVERY ticks have passed, the shift has changed or time went back. */
+export function rateSnapshot(sim: Sim): RateSnapshot {
+  const s = sim.s;
+  const h = held.get(sim);
+  if (h !== undefined && h.s === s && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
+  const rows = rateRows(sim);
+  let perSec = 0;
+  let mcPerMin = 0;
+  for (const r of rows) {
+    perSec += r.perSec;
+    mcPerMin += r.mcPerMin;
+  }
+  const snap: RateSnapshot = { tick: s.tick, secs: recent(sim, 60, wNow).secs, rows, perSec, mcPerMin };
+  held.set(sim, { s, snap });
+  return snap;
+}
 
 export interface ActivityShares {
   secs: number;

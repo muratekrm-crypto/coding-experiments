@@ -146,6 +146,19 @@ async function boot(): Promise<void> {
 
   /** Where the player is: on the title, or at work. */
   let mode: 'title' | 'play' = 'title';
+  /**
+   * On a break: the break card (the pause menu) is up, or a screen opened from
+   * it. The world stands still; the catalog and the map do not stop it, and
+   * neither does a click-to-resume prompt (D123).
+   */
+  let onBreak = false;
+  /** Leaving the shift: saving and handing the slot back, nothing more happens. */
+  let halted = false;
+  /** The window does not have the focus (stops the world only with Pause on focus loss). */
+  let blurred = !document.hasFocus();
+  const syncRunning = (): void => {
+    game.running = mode === 'play' && !onBreak && !halted && !(settings.s.pauseOnBlur && blurred);
+  };
   game.running = false;
   game.quiet = true;
   input.setContext('menu');
@@ -181,6 +194,7 @@ async function boot(): Promise<void> {
     close: () => screens.close(),
     device: () => input.device,
     glyph: (a) => input.glyph(a),
+    codeLabel: (code) => input.codeLabel(code),
     interactKey: (code) => input.getBindings().interact.includes(code),
     value: (a) => input.menuValue(a),
     yaw: () => controls.yaw,
@@ -204,6 +218,11 @@ async function boot(): Promise<void> {
     if (mode === 'title' && !title.dialog.open) openOver(which === 'settings' ? settingsScreen : creditsScreen, 'title');
   };
   screens.onClose = (base) => {
+    // back to the break card: still a break
+    if (base === 'pause') {
+      onBreak = true;
+      syncRunning();
+    }
     if (base !== 'title') return;
     title.root.inert = false;
     if (mode === 'title') title.show();
@@ -216,11 +235,15 @@ async function boot(): Promise<void> {
       shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
-      // back from time away: the receipt, when the crew did something worth one
-      if (ev.t === 'away' && mode === 'play' && wantsReceipt(ev)) {
-        it.cancel();
-        awayReceipt.fill(ev, s.d.awayMinutes);
-        screens.open(awayReceipt);
+      // back from time away: the receipt, when the crew did something worth one; an absence
+      // while it is still up is added to it rather than printed over it (D125)
+      if (ev.t === 'away' && mode === 'play') {
+        if (screens.current === awayReceipt) awayReceipt.add(ev);
+        else if (wantsReceipt(ev)) {
+          it.cancel();
+          awayReceipt.fill(ev, s.d.awayMinutes);
+          screens.open(awayReceipt);
+        }
       }
     },
   ];
@@ -286,7 +309,9 @@ async function boot(): Promise<void> {
       title.hide();
       hud.root.classList.remove('title-open');
       mode = 'play';
-      game.running = true;
+      onBreak = false;
+      halted = false;
+      syncRunning();
       game.quiet = false;
       if (skipTitle && !started) {
         // test builds: the clock-in card, as before there was a title
@@ -295,19 +320,22 @@ async function boot(): Promise<void> {
         input.setContext('play');
         hud.setOverlay('none');
         if (input.dragLook) hud.showHint('hud.dragToLook', 6);
-      } else if (!input.lockPending) hud.setOverlay('resume');
+      } else if (!input.lockPending) hud.setOverlay('prompt');
       if (!slots.available) hud.showHint('hud.storageOff', 8);
       else if (fromBackup) hud.showHint('hud.loadedBackup', 8);
       else if (!started && !skipTitle) hud.showHint('hud.pointerHint', 6);
       if (!skipTitle) started = true;
     },
     halt: () => {
-      game.running = false;
+      halted = true;
+      syncRunning();
     },
     ended: () => {
       mode = 'title';
+      onBreak = false;
+      halted = false;
       awayWatch.cancel();
-      game.running = false;
+      syncRunning();
       game.quiet = true;
       it.cancel();
       controls.release();
@@ -342,7 +370,8 @@ async function boot(): Promise<void> {
       return;
     }
     if (!atCatalog(game.sim)) {
-      hud.showHint('hud.catalogFar', 4);
+      // from another screen the key does nothing here, rather than leave a note behind it
+      if (!screens.current) hud.showHint('hud.catalogFar', 4);
       return;
     }
     it.cancel();
@@ -385,7 +414,8 @@ async function boot(): Promise<void> {
         return true;
       case 'pickup':
         controls.queue({ t: 'pickup', kind: target.kind, index: target.index });
-        it.start(target.kind);
+        // in hand at once, though the pickup itself is applied at the next tick
+        it.start(target.kind, game.sim.s.tick);
         return true;
       case 'place':
         it.start(target.kind);
@@ -403,11 +433,7 @@ async function boot(): Promise<void> {
       started = true;
       hud.showHint('hud.pointerHint', 6);
     }
-    if (input.dragLook) {
-      input.setContext('play');
-      hud.setOverlay('none');
-      hud.showHint('hud.dragToLook', 6);
-    }
+    if (input.dragLook) backToWork();
   });
   hud.onPause = (a) => {
     if (mode !== 'play') return;
@@ -415,20 +441,23 @@ async function boot(): Promise<void> {
     else if (a === 'export') void shift?.exportCurrent();
     else void shift?.leave();
   };
-  input.onLock((locked) => {
+  input.onLock((locked, byEscape) => {
     // on the title the pointer is not used; a screen gives it back on purpose
     if (mode !== 'play' || screens.current) return;
     if (locked) {
-      input.setContext('play');
-      hud.setOverlay('none');
+      backToWork();
     } else if (!input.dragLook) {
-      // Escape took the pointer: the world keeps running; the break card offers the way back.
       input.setContext('menu');
       controls.release();
-      hud.setOverlay('resume');
+      // Lost to Escape (the browser keeps that key from the page): the pause key, so a break,
+      // and the world stops. Lost with the focus, or refused: a click-to-resume prompt, and the
+      // world runs on (docs/SPEC.md, "Pointer lock"; D123).
+      if (byEscape) onBreak = true;
+      hud.setOverlay(onBreak ? 'resume' : 'prompt');
+      syncRunning();
     } else {
-      input.setContext('play');
-      hud.setOverlay('none');
+      // the browser refused the pointer: dragging looks around instead, and play goes on
+      backToWork();
       hud.showHint('hud.dragToLook', 6);
     }
   });
@@ -437,23 +466,44 @@ async function boot(): Promise<void> {
   input.passThrough = (code) =>
     (code === 'key:Tab' || code === 'key:Space') &&
     (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || (!screens.current && hud.overlayShown === 'resume'));
-  // The break card: Escape (or the gamepad's Start) shows it, a click gets back to work.
-  const takeBreak = (): void => {
+  // The break card: Escape (or the gamepad's Start) shows it and stops the world; a click
+  // gets back to work.
+  function takeBreak(): void {
+    onBreak = true;
     input.releaseLock();
     input.setContext('menu');
     controls.release();
     hud.setOverlay('resume');
-  };
-  // a gamepad needs no pointer: it goes straight back to work
-  const backToWork = (): void => {
+    syncRunning();
+  }
+  // back to work at once: the pointer is held, or not needed (a gamepad, dragging to look)
+  function backToWork(): void {
+    onBreak = false;
     input.setContext('play');
     hud.setOverlay('none');
+    syncRunning();
+  }
+  // The pause key again on the break card: the break is over and the world runs. A gamepad or
+  // drag-to-look goes straight back to work; the pointer needs a click first (a browser gives
+  // no lock straight after Escape), so a click-to-resume prompt is left on screen.
+  const leaveBreak = (): void => {
+    if (input.device === 'pad' || input.dragLook) {
+      backToWork();
+      return;
+    }
+    onBreak = false;
+    hud.setOverlay('prompt');
+    syncRunning();
   };
   // The gamepad on the title and on the break card (screens take their own navigation).
   input.onUiNav((n) => {
     if (screens.current) return;
     if (mode === 'title') {
       title.nav(n);
+      return;
+    }
+    if (hud.overlayShown === 'prompt') {
+      if (n === 'accept' || n === 'back') backToWork();
       return;
     }
     if (hud.overlayShown !== 'resume') return;
@@ -479,10 +529,12 @@ async function boot(): Promise<void> {
       else if (a === 'moveR') title.nav('right');
       return;
     }
+    // the break card is a menu of its own: the catalog, the map and the lane lock wait for work
+    if (onBreak && (a === 'catalog' || a === 'map' || a === 'laneLock')) return;
     switch (a) {
       case 'pause':
-        if (hud.overlayShown !== 'resume') takeBreak();
-        else if (input.device === 'pad') backToWork();
+        if (onBreak) leaveBreak();
+        else takeBreak();
         break;
       case 'catalog':
         toggleCatalog();
@@ -491,7 +543,8 @@ async function boot(): Promise<void> {
         toggleMap();
         break;
       case 'laneLock':
-        hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3);
+        // toggled only in play; in a menu the same key or button is the menu's own (the map's X)
+        if (input.context === 'play') hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3);
         break;
       case 'fullscreen':
         if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -503,6 +556,7 @@ async function boot(): Promise<void> {
   };
 
   settings.onChange((s, key) => {
+    syncRunning();
     renderer.applySettings(s, autoPreset);
     volumes();
     applyScale(s.textScale);
@@ -545,13 +599,21 @@ async function boot(): Promise<void> {
       refreshTitle();
     }
   });
-  window.addEventListener('pagehide', () => void game.save());
+  // Closing the page saves it, unless it was hidden first: then it was saved when it was hidden
+  // and nothing has moved since, and a second save would restamp the shift with the time it was
+  // closed, so the time it spent hidden would no longer count as time away (D125).
+  window.addEventListener('pagehide', () => {
+    if (document.visibilityState !== 'hidden') void game.save();
+  });
+  // Losing the focus stops the world only with Pause on focus loss; getting it back never ends a break.
   window.addEventListener('blur', () => {
-    if (settings.s.pauseOnBlur) game.running = false;
+    blurred = true;
+    syncRunning();
   });
   window.addEventListener('focus', () => {
-    if (mode === 'play') game.running = true;
-    else refreshTitle();
+    blurred = false;
+    syncRunning();
+    if (mode !== 'play') refreshTitle();
   });
 
   let lostNote: HTMLElement | null = null;
@@ -600,6 +662,12 @@ async function boot(): Promise<void> {
       mapZoom: (z) => map.zoomTo(z),
     }, {
       mode: () => mode,
+      card: (m) => {
+        onBreak = m === 'resume';
+        hud.setOverlay(m);
+        syncRunning();
+      },
+      onBreak: () => onBreak,
       shift: () => shift!,
       begun: () => begun,
       slots,

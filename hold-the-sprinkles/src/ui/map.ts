@@ -19,7 +19,7 @@ import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
 import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
 import { el, fillRich, keyMark, setText } from './dom.ts';
-import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap } from './mapgeom.ts';
+import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap, zoomKey } from './mapgeom.ts';
 
 /** Side of the drawn map in its own pixels (the screen scales it to fit). */
 export const MAP_BASE = 1024;
@@ -76,6 +76,8 @@ export interface MapHost {
   device(): Device;
   /** The key or button an action is bound to, as the prompts show it. */
   glyph(a: Action): string;
+  /** The label of a key by its position code ('key:KeyR'), from the keyboard's own layout. */
+  codeLabel(code: string): string;
   /** True when a binding code ('key:KeyE') is bound to Interact. */
   interactKey(code: string): boolean;
   /** An action's analog value in the menu context, 0..1 (moves the cursor). */
@@ -108,7 +110,8 @@ type Intent =
   | { a: 'assign'; block: number; ok: boolean }
   | { a: 'waypoint'; u: number; v: number; ok: boolean }
   | { a: 'clear' }
-  | { a: 'cancel' };
+  | { a: 'cancel' }
+  | { a: 'close' };
 
 const AT_KEYS: Record<PoiKind, StrKey> = {
   pass: 'map.at.pass',
@@ -640,11 +643,13 @@ export class MapScreen {
       e.preventDefault();
       this.press(false);
     } else if (e.code === 'KeyR' || e.code === 'Backspace' || e.code === 'Delete') {
+      // by position, and labelled from the layout (the help asks codeLabel)
       e.preventDefault();
       this.press(true);
-    } else if (e.code === 'Equal' || e.code === 'NumpadAdd' || e.code === 'Minus' || e.code === 'NumpadSubtract') {
+    } else if (zoomKey(e.key, e.code) !== 0) {
+      // zoom by the character, wherever the layout puts it: the help prints + and −
       e.preventDefault();
-      this.zoomBy(e.code === 'Equal' || e.code === 'NumpadAdd' ? 2 : 0.5, this.cx, this.cy);
+      this.zoomBy(zoomKey(e.key, e.code), this.cx, this.cy);
       this.follow();
     }
   }
@@ -730,7 +735,9 @@ export class MapScreen {
         case 'anchor':
           return this.waypointAt(sim, h.u, h.v);
         case 'you':
-          return { a: 'none' };
+          // the cursor starts here: Interact on yourself closes the map, so the key that
+          // opened it (Interact at an inlet) also closes it (D124)
+          return { a: 'close' };
       }
     }
     if (!this.cursorUv()) return { a: 'none' };
@@ -746,6 +753,9 @@ export class MapScreen {
     const host = this.host;
     switch (it.a) {
       case 'none':
+        return;
+      case 'close':
+        host.close();
         return;
       case 'cancel':
         this.setMode({ m: 'look' });
@@ -1493,7 +1503,7 @@ export class MapScreen {
         this.help,
         pad
           ? t('map.help.pad', { act: keyMark('A'), alt: keyMark('X'), zin: keyMark('RT'), zout: keyMark('LT'), prev: keyMark('LB'), next: keyMark('RB'), back: keyMark('B') })
-          : t('map.help.kbm', { act: keyMark(this.host.glyph('interact')), alt: keyMark('R'), zin: keyMark('+'), zout: keyMark('−'), map: keyMark(this.host.glyph('map')) }),
+          : t('map.help.kbm', { act: keyMark(this.host.glyph('interact')), alt: keyMark(this.host.codeLabel('key:KeyR')), zin: keyMark('+'), zout: keyMark('−'), map: keyMark(this.host.glyph('map')) }),
       );
     }
   }
@@ -1527,6 +1537,9 @@ export class MapScreen {
         break;
       case 'cancel':
         k = 'map.do.cancel';
+        break;
+      case 'close':
+        k = 'map.do.close';
         break;
       case 'none':
         break;

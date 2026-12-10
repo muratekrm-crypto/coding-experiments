@@ -63,6 +63,13 @@ const _hit = new Float64Array(2);
 
 export class Interact {
   placing: PlaceKind | null = null;
+  /**
+   * The tick at which a pickup was queued with the press that started this
+   * placing, or -1. The pickup is applied at the next tick; until a tick has
+   * run, its permit is not free yet, and that must not end the placing (on a
+   * fast display most frames run no tick).
+   */
+  private pickupAt = -1;
   readonly ghost: Ghost = { on: false, ok: false, u: 0, v: 0, why: null, radius: 0 };
   target: Target = null;
   /** Where the reticle meets the frosting within placing reach (or ok = false). */
@@ -77,8 +84,9 @@ export class Interact {
     this.aim.v = _hit[1];
     const g = this.ghost;
     if (this.placing) {
-      // nothing is set down from the Glazier's seat or on the way somewhere
-      if (freeToPlace(sim, this.placing) <= 0 || p.tool === TOOL_RIDE || travelling(sim)) this.placing = null;
+      // nothing is set down from the Glazier's seat or on the way somewhere, nor without a free permit
+      const waiting = this.pickupAt >= 0 && sim.s.tick <= this.pickupAt;
+      if ((!waiting && freeToPlace(sim, this.placing) <= 0) || p.tool === TOOL_RIDE || travelling(sim)) this.placing = null;
     }
     if (this.placing) {
       g.on = this.aim.ok;
@@ -144,9 +152,13 @@ export class Interact {
     return null;
   }
 
-  /** Take out a free inlet, post or colony to put down. */
-  start(kind: PlaceKind): void {
+  /**
+   * Take out a free inlet, post or colony to put down. `pickupAt` is the current tick when a pickup of
+   * the same kind was just queued: until that tick has run, what was picked up stays in hand.
+   */
+  start(kind: PlaceKind, pickupAt = -1): void {
     this.placing = kind;
+    this.pickupAt = pickupAt;
   }
 
   cancel(): void {

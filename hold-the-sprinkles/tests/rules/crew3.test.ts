@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOT_TUNING } from '../../src/content/crew.ts';
 import { GU_MASK, GU_SHIFT, R_TUBE, ROW_AREA, TILES, TU_SHIFT, cellAt, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+import { colonyWorkCell } from '../../src/sim/crew.ts';
 import { removeBits } from '../../src/sim/removal.ts';
 import {
   BLOCKS,
@@ -33,7 +34,11 @@ import {
   postIdle,
   spotRefusal,
   step,
+  hashState,
+  neutralInput,
+  sweepTile,
   syncBots,
+  type PlaceKind,
   type Sim,
 } from '../../src/sim/index.ts';
 import { aimAtNearest, assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, run } from './helpers.ts';
@@ -169,6 +174,36 @@ describe('busbots', () => {
     const full = botRate(sim, b) / botDuty(sim, b);
     expect(sweeping).toBeGreaterThan(full * 0.85);
     expect(sweeping).toBeLessThan(full * 1.15);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('given the block it is sweeping again, carries on from where it is; a finished block it starts again', () => {
+    const sim = botGame();
+    const b = blockAt(sim, 30);
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: b })).toBe(true);
+    run(sim, 600);
+    const bot = sim.s.bots[0];
+    const at = { ...bot };
+    expect(at.k).toBeGreaterThan(0);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: b })).toBe(true);
+    expect(eventsOf(sim, 'assign')).toEqual([{ t: 'assign', bot: 0, block: b, planner: false }]);
+    expect({ ...bot }).toEqual(at);
+    // the same block once it is finished: the lanes from the start
+    bot.k = BLOCK_CELLS;
+    bot.acc = 0;
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: b })).toBe(true);
+    expect(bot.k).toBe(0);
+    expect(bot.block).toBe(b);
+    // another block: from its start, whatever was carried
+    run(sim, 120);
+    const other = blockAt(sim, 60);
+    expect(other).not.toBe(b);
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: other })).toBe(true);
+    expect(bot.block).toBe(other);
+    expect(bot.k).toBe(0);
+    expect(bot.acc).toBe(0);
     assertConservation(sim);
     assertHealthy(sim);
   });
@@ -328,6 +363,54 @@ describe('busbots', () => {
     expect(sim.s.bots[0]).toMatchObject({ block: best, k: 0 });
     expect(eventsOf(sim, 'botDone')).toEqual([]);
     assertConservation(sim);
+  });
+
+  it('a planned bot that found no block looks again only once one may be free, and finds what a fresh look finds', () => {
+    // eight bots with the planner; every tile swept but three blocks and the uncertified last zone
+    const Z = 10;
+    const stage = (): { sim: Sim; open: number[] } => {
+      const sim = botGame({ 'crew.fleet': 7, 'crew.planner': 1 });
+      sim.s.zoneCert[Z] = 0;
+      const open = [blockAt(sim, 30), blockAt(sim, 60), blockAt(sim, 90)];
+      const keep = new Set(open.flatMap(tilesOfBlock));
+      for (let t = 0; t < TILES; t++) if (!keep.has(t) && sim.world.tileZone[t] !== Z) sweepTile(sim, t, SRC_TWEEZERS);
+      for (let i = 0; i < 8; i++) expect(applyCommand(sim, { t: 'assign', bot: i, block: i < 3 ? open[i] : open[0] + 1 + i })).toBe(true);
+      sim.ev.length = 0;
+      return { sim, open };
+    };
+    const a = stage();
+    const b = stage();
+    expect(a.sim.s.bots.length).toBe(8);
+    // b forgets every look that found nothing, so it searches again each time: the slow way
+    const both = (ticks: number): void => {
+      for (let i = 0; i < ticks; i++) {
+        step(a.sim, neutralInput(a.sim.s.p.yaw));
+        b.sim.planNone.length = 0;
+        step(b.sim, neutralInput(b.sim.s.p.yaw));
+      }
+    };
+    both(30 * 60);
+    // five waited, each remembering a look that found nothing; the three swept on
+    expect(eventsOf(a.sim, 'assign')).toEqual([]);
+    expect(a.sim.planNone.filter((x) => x !== undefined).length).toBe(5);
+    expect(hashState(a.sim.s)).toBe(hashState(b.sim.s));
+    // the player takes bot 1 off its block: within a second a waiting bot has it
+    for (const x of [a, b]) expect(applyCommand(x.sim, { t: 'assign', bot: 1, block: -1 })).toBe(true);
+    both(60);
+    const freed = eventsOf(a.sim, 'assign').filter((e) => e.planner);
+    expect(freed.length).toBe(1);
+    expect(freed[0].block).toBe(a.open[1]);
+    // the last zone is certified: within a second the bots still waiting have blocks in it
+    for (const x of [a, b]) x.sim.s.zoneCert[Z] = 1;
+    a.sim.ev.length = 0;
+    both(60);
+    const into = eventsOf(a.sim, 'assign').filter((e) => e.planner);
+    expect(into.length).toBe(4);
+    for (const e of into) expect(tilesOfBlock(e.block).some((t) => a.sim.world.tileZone[t] === Z)).toBe(true);
+    both(30 * 60);
+    expect(hashState(a.sim.s)).toBe(hashState(b.sim.s));
+    assertConservation(a.sim);
+    assertHealthy(a.sim);
   });
 
   it('are given a block by command, or have it taken away; what does not exist is refused', () => {
@@ -495,6 +578,60 @@ describe('moving what has been placed', () => {
     run(sim, 600);
     assertConservation(sim);
     assertHealthy(sim);
+  });
+
+  it('keeps what each colony and post is shown working in step when one is picked up or moved', () => {
+    const sim = newSim();
+    own(sim, { 'crew.ants': 1, 'crew.colonies': 1, 'crew.posts': 1, 'crew.postCount': 1 });
+    certifyAll(sim);
+    for (const [kind, from] of [['colony', 8], ['colony', 20], ['post', 30], ['post', 45]] as const) {
+      const p = goodSpot(sim, kind, from);
+      expect(applyCommand(sim, { t: 'place', kind, u: p.u, v: p.v })).toBe(true);
+    }
+    expect(sim.s.colonies.length).toBe(2);
+    expect(sim.s.inlets.map((x) => x.kind)).toEqual([0, 2, 2]);
+    run(sim, 60);
+    const ants = [sim.colonyTarget[0], sim.colonyTarget[1]];
+    const posts = [sim.inletTarget[1], sim.inletTarget[2]];
+    expect([...ants, ...posts].every((t) => t >= 0)).toBe(true);
+    // picked up: the one after it is shown working what it was working, and the place it leaves is empty
+    expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 0 })).toBe(true);
+    expect([sim.colonyTarget[0], sim.colonyTarget[1]]).toEqual([ants[1], -1]);
+    expect(colonyWorkCell(sim, 1)).toBe(-1);
+    expect(applyCommand(sim, { t: 'pickup', kind: 'post', index: 1 })).toBe(true);
+    expect([sim.inletTarget[1], sim.inletTarget[2]]).toEqual([posts[1], -1]);
+    // moved: nothing is shown until it finds a tile from its new spot
+    const c = goodSpot(sim, 'colony', 60, ['noPermit']);
+    expect(applyCommand(sim, { t: 'move', kind: 'colony', index: 0, u: c.u, v: c.v })).toBe(true);
+    expect(sim.colonyTarget[0]).toBe(-1);
+    const q = goodSpot(sim, 'post', 70, ['noPermit']);
+    expect(applyCommand(sim, { t: 'move', kind: 'post', index: 1, u: q.u, v: q.v })).toBe(true);
+    expect(sim.inletTarget[1]).toBe(-1);
+    run(sim, 60);
+    expect(sim.colonyTarget[0]).toBeGreaterThanOrEqual(0);
+    expect(sim.inletTarget[1]).toBeGreaterThanOrEqual(0);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('refuses a kind of thing there is not, to place, pick up or move, and changes nothing', () => {
+    const sim = newSim();
+    own(sim, { 'legs.permits': 1, 'crew.posts': 1, 'crew.ants': 1 });
+    const a = goodSpot(sim, 'inlet', 8);
+    expect(applyCommand(sim, { t: 'place', kind: 'inlet', u: a.u, v: a.v })).toBe(true);
+    const hash = hashState(sim.s);
+    sim.ev.length = 0;
+    const b = goodSpot(sim, 'post', 20);
+    // a command log or a file may say anything; these are what the type allows only on paper
+    for (const kind of ['banana', 'constructor', '', 'Inlet'] as unknown as PlaceKind[]) {
+      expect(applyCommand(sim, { t: 'place', kind, u: b.u, v: b.v })).toBe(false);
+      expect(applyCommand(sim, { t: 'pickup', kind, index: 1 })).toBe(false);
+      expect(applyCommand(sim, { t: 'move', kind, index: 1, u: b.u, v: b.v })).toBe(false);
+    }
+    expect(eventsOf(sim, 'refused').map((e) => e.why)).toEqual(Array(12).fill('unknown'));
+    expect(sim.s.inlets.length).toBe(2);
+    expect(sim.s.colonies.length).toBe(0);
+    expect(hashState(sim.s)).toBe(hash);
   });
 
   it('ends a pour into an inlet that is moved', () => {

@@ -107,8 +107,9 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
   }
   integrate(sim);
   if (riding) {
-    // whatever the edge or the furniture took away is gone from the Glazier's speed too
-    p.rideV = p.ve * dcos(p.rideYaw) + p.vs * dsin(p.rideYaw);
+    // whatever the edge or the furniture took away is gone from the Glazier's speed too (+ 0:
+    // parked, the products can both be -0, see drive)
+    p.rideV = p.ve * dcos(p.rideYaw) + p.vs * dsin(p.rideYaw) + 0;
     return;
   }
 
@@ -150,8 +151,10 @@ function drive(sim: Sim, inp: InputFrame): void {
   const acc = TOOL_TUNING.rideAccel * DT;
   const dv = want - p.rideV;
   p.rideV += dv > acc ? acc : dv < -acc ? -acc : dv;
-  p.ve = p.rideV * dcos(p.rideYaw);
-  p.vs = p.rideV * dsin(p.rideYaw);
+  // + 0: parked (rideV 0) facing a way whose cosine or sine is negative, the product is -0,
+  // which a save writes as 0; the state must not change by being saved and loaded
+  p.ve = p.rideV * dcos(p.rideYaw) + 0;
+  p.vs = p.rideV * dsin(p.rideYaw) + 0;
 }
 
 function walk(sim: Sim, mf: number, ms: number, mag: number, inp: InputFrame): void {

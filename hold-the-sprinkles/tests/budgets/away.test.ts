@@ -2,8 +2,10 @@
 // computed in under 250 ms. Timed on a plain Node core (a child process, not
 // the test runner; D116) with the whole crew at its caps (8 colonies, 8 posts,
 // 8 busbots with the route planner, every range and rate at its last level)
-// and every zone certified: the most work an absence can ask for. Median of
-// five runs, each on a fresh copy of the game.
+// and every zone certified: the most work an absence can ask for. And with
+// the work in reach nearly done, so that most of the fleet waits for a block:
+// the most looking an absence can ask for. Median of five runs, each on a
+// fresh copy of the game.
 
 import { describe, expect, it } from 'vitest';
 import { timeInNode } from './child.ts';
@@ -27,6 +29,19 @@ describe('budget: time away', () => {
     // the crew worked the whole half hour: this is the full load, not an early stop
     expect(r.end).toBe('back');
     expect(r.ticks).toBe(30 * 3600);
+    expect(r.removed).toBeGreaterThan(0);
+    expect(r.median).toBeLessThan(BUDGET_MS);
+  });
+
+  it('an absence in which five of the eight busbots wait for a block is computed in under 250 ms too', () => {
+    // every tile swept but three busbots' blocks: the other five look for a block once a second of
+    // the absence and find none (a full search of all 1,024 took 383 ms here before it was remembered)
+    const r = timeInNode<AwayTiming>('awayWaiting');
+    console.log(`away with five busbots waiting, ${r.crew} (${r.removed} sprinkles in ${(r.ticks / 3600).toFixed(1)} min): median ${r.median.toFixed(1)} ms (runs ${r.runs.map((x) => x.toFixed(1)).join(', ')})`);
+    expect(r.crew).toBe('8 colonies, 8 posts, 8 busbots');
+    // the three worked until their blocks were done, minutes of it
+    expect(r.end).toBe('idle');
+    expect(r.ticks).toBeGreaterThan(5 * 3600);
     expect(r.removed).toBeGreaterThan(0);
     expect(r.median).toBeLessThan(BUDGET_MS);
   });

@@ -134,7 +134,15 @@ test('the map: real keys and clicks set a waypoint, move an inlet, give a busbot
   expect(await tick(page)).toBeNull();
   expect((await state(page)).context).toBe('play');
 
-  // at inlet A with the tube pass, Interact opens the map; a click on inlet B rides the tube there
+  // at inlet A with the tube pass, Interact opens the map with the cursor on the player, and
+  // Interact again closes it, straight back to play: the key that opened it (D124)
+  await page.keyboard.press('KeyE');
+  expect(await tick(page)).toBe('map');
+  await expect(page.locator('.map-hint').first()).toContainText('Back to work');
+  await page.keyboard.press('KeyE');
+  expect(await tick(page)).toBeNull();
+  expect((await state(page)).context).toBe('play');
+  // open again; a click on inlet B rides the tube there
   await page.keyboard.press('KeyE');
   expect(await tick(page)).toBe('map');
   [x, y] = await thing(page, 'inlet', at.b);

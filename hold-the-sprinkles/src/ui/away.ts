@@ -5,6 +5,7 @@
 // gamepad's back button or its one button closes it.
 
 import { fmtDuration, fmtInt, fmtMoney, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
+import { MAX_ABSENCE_TICKS } from '../platform/away.ts';
 import type { UiNav } from '../platform/input.ts';
 import type { SimEvent } from '../sim/index.ts';
 import { el, setText } from './dom.ts';
@@ -23,6 +24,42 @@ export function wantsReceipt(ev: AwayEvent): boolean {
   return ev.asked >= RECEIPT_MIN_TICKS && ev.ticks > 0;
 }
 
+/**
+ * Two absences on one receipt: a second one that came while the receipt was
+ * still up is added to it, not printed over it. Times and counts add up; the
+ * note says the cap applied if it applied to either, else that the crew ran
+ * out of work if they did either time.
+ */
+export function mergeAway(a: AwayEvent, b: AwayEvent): AwayEvent {
+  return {
+    t: 'away',
+    asked: a.asked + b.asked,
+    ticks: a.ticks + b.ticks,
+    end: a.end === 'cap' || b.end === 'cap' ? 'cap' : a.end === 'idle' || b.end === 'idle' ? 'idle' : 'back',
+    removed: a.removed.map((n, k) => n + b.removed[k]),
+    mc: a.mc.map((n, k) => n + b.mc[k]),
+    repaid: a.repaid + b.repaid,
+    tiles: a.tiles + b.tiles,
+    zones: [...a.zones, ...b.zones],
+    credit: [...a.credit, ...b.credit],
+  };
+}
+
+/**
+ * The time gone, as the receipt prints it. The page measures an absence up to a
+ * day (MAX_ABSENCE_TICKS); one that reached that limit was longer, or the clock
+ * jumped, so it reads "at least" rather than a day exactly.
+ */
+export function goneText(asked: number, long: boolean): string {
+  const d = fmtDuration(asked / 60);
+  return long ? t('away.goneLong', { d }) : d;
+}
+
+/** True when an absence was held to the longest the page measures. */
+export function heldToADay(ev: AwayEvent): boolean {
+  return ev.asked >= MAX_ABSENCE_TICKS;
+}
+
 export class AwayReceipt {
   readonly root: HTMLElement;
   private readonly title: HTMLElement;
@@ -31,6 +68,8 @@ export class AwayReceipt {
   private readonly closeBtn: HTMLButtonElement;
   private ev: AwayEvent | null = null;
   private capMinutes = 30;
+  /** An absence on this receipt reached the longest the page measures (a day): it says "at least". */
+  private long = false;
 
   constructor(parent: HTMLElement, host: { close(): void }) {
     this.root = el('div', 'screen away hidden', parent);
@@ -51,6 +90,15 @@ export class AwayReceipt {
   fill(ev: AwayEvent, capMinutes: number): void {
     this.ev = ev;
     this.capMinutes = capMinutes;
+    this.long = heldToADay(ev);
+    this.print();
+  }
+
+  /** Another absence while the receipt is still up: added to it (D125). */
+  add(ev: AwayEvent): void {
+    if (!this.ev) return;
+    this.ev = mergeAway(this.ev, ev);
+    this.long ||= heldToADay(ev);
     this.print();
   }
 
@@ -76,7 +124,7 @@ export class AwayReceipt {
     const rule = (): void => {
       el('div', 'receipt-rule', b);
     };
-    row(t('away.gone'), fmtDuration(ev.asked / 60));
+    row(t('away.gone'), goneText(ev.asked, this.long));
     row(t('away.credited'), fmtDuration(ev.ticks / 60));
     if (ev.end === 'cap') note(t('away.end.cap', { max: fmtDuration(this.capMinutes * 60) }));
     else if (ev.end === 'idle') note(t('away.end.idle'));

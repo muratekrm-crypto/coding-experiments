@@ -6,23 +6,26 @@
 // game, so the tests start this script as a child process instead (D116).
 
 import { HOUSE_SEED } from '../../src/content/zones.ts';
-import { SRC_ANTS, SRC_BOTS, SRC_POSTS, applyCommand, awayCapTicks, isPlayerSource, step, type SimEvent } from '../../src/sim/index.ts';
+import { SRC_ANTS, SRC_BOTS, SRC_POSTS, applyCommand, awayCapTicks, isPlayerSource, step, type Sim, type SimEvent } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { buildFixture } from '../../tools/balance/fixtures.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { settleTick } from '../../tools/balance/sim-run.ts';
 import { assertConservation, assertHealthy } from '../rules/helpers.ts';
-import { crewAtScale, maxOut } from './scale.ts';
+import { crewAtScale, crewWaiting, maxOut } from './scale.ts';
 
 const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
-/** 30 minutes away with the crew at its caps, on a fresh copy each time: the first run warms up, the next five are timed. */
-export function timeAway(): Record<string, unknown> {
+/**
+ * 30 minutes away with the crew at its caps (or another staging), on a fresh
+ * copy each time: the first run warms up, the next five are timed.
+ */
+export function timeAway(build: () => Sim = crewAtScale): Record<string, unknown> {
   const xs: number[] = [];
   let receipt: Extract<SimEvent, { t: 'away' }> | null = null;
   let crew = '';
   for (let i = 0; i <= 5; i++) {
-    const sim = crewAtScale();
+    const sim = build();
     crew = `${sim.s.colonies.length} colonies, ${sim.s.inlets.filter((x) => x.kind === 2).length} posts, ${sim.s.bots.length} busbots`;
     const t0 = performance.now();
     applyCommand(sim, { t: 'away', ticks: awayCapTicks(sim) });
@@ -78,7 +81,7 @@ export function timeTicks(minutes = 10): Record<string, unknown> {
 
 if (import.meta.main) {
   const which = process.argv[2];
-  const out = which === 'away' ? timeAway() : which === 'tick' ? timeTicks() : null;
-  if (!out) throw new Error('usage: node tests/budgets/time.ts away|tick');
+  const out = which === 'away' ? timeAway() : which === 'awayWaiting' ? timeAway(crewWaiting) : which === 'tick' ? timeTicks() : null;
+  if (!out) throw new Error('usage: node tests/budgets/time.ts away|awayWaiting|tick');
   console.log(JSON.stringify(out));
 }

@@ -21,6 +21,7 @@ import { Game } from '../app/game.ts';
 import type { ShiftManager } from '../app/shift.ts';
 import { slotKey, type Part, type Slots } from '../app/slots.ts';
 import type { SaveRecord } from '../app/save.ts';
+import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
 import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
 
@@ -96,8 +97,11 @@ export interface TestHooks {
   save(): Promise<boolean>;
   /** Stop the display loop's own clock: frames happen only through advance(). */
   freeze(on: boolean): void;
-  /** Show or hide the clock-in overlay without taking the pointer (screenshots only). */
-  overlay(mode: 'start' | 'resume' | 'none'): void;
+  /**
+   * Show a card over play, or none, without taking the pointer (staging). The
+   * break card is a break, as in the game: the world stands still under it.
+   */
+  overlay(mode: OverlayMode): void;
   /**
    * Is the picture honest? Every sprinkle drawn as geometry must be a bit of the
    * grid and every bit in those tiles must be drawn; the far field's density
@@ -195,6 +199,10 @@ export interface ScreenHooks {
 /** The title and the shift manager, owned by the entry point. */
 export interface ShiftHooks {
   mode(): 'title' | 'play';
+  /** Show a card as the game does (the break card stops the world, the others do not). */
+  card(mode: OverlayMode): void;
+  /** On a break: the break card, or a screen opened from it. */
+  onBreak(): boolean;
   shift(): ShiftManager;
   begun(): { tick: number; hash: string; fromBackup: boolean } | null;
   slots: Slots;
@@ -242,6 +250,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         context: gm.parts.input.context,
         locked: gm.parts.input.locked,
         overlay: gm.parts.hud.overlayShown,
+        // the world is running (ticks advance); false on a break, on the title, or blurred with Pause on focus loss
+        running: gm.running,
+        onBreak: shifts?.onBreak() ?? false,
         removedBy: Array.from(s.removedBy),
         // owned catalog levels by item id (only those above zero)
         levels: Object.fromEntries(CATALOG.flatMap((c, i) => (s.levels[i] > 0 ? [[c.id, s.levels[i]]] : []))),
@@ -451,7 +462,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       need().manualClock = on;
     },
     overlay(mode) {
-      need().parts.hud.setOverlay(mode);
+      if (shifts) shifts.card(mode);
+      else need().parts.hud.setOverlay(mode);
     },
     honesty() {
       const gm = need();

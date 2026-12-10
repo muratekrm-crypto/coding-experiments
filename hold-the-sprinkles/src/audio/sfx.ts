@@ -63,13 +63,26 @@ export function nextStep(prev: number, sinceLast: number): number {
   return (prev + 1) % PENTATONIC.length;
 }
 
+/**
+ * A rattle into an inlet with its tally ticks: the pouch's pour and the
+ * Glazier's hopper each have their own, since both can run at once and either
+ * can end while the other goes on.
+ */
+interface Rattle {
+  loop: LoopHandle | null;
+  /** Its level while the world runs (silenced while it does not). */
+  gain: number;
+  /** Seconds it has run, for the tally's speed. */
+  time: number;
+  tallyIn: number;
+}
+
 export class Sfx {
   private readonly audio: AudioEngine;
   private step = -1;
   private lastPluck = -1e9;
-  private pour: LoopHandle | null = null;
-  private pourTime = 0;
-  private tallyIn = 0;
+  private readonly pour: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
+  private readonly unload: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
   private nearFull = false;
   private seed = 12345;
   /** Seconds since start, on the presentation clock. */
@@ -95,8 +108,6 @@ export class Sfx {
   private zipTicks = 0;
   /** Seconds the Glazier has stood still. */
   private idle = 0;
-  /** The pour rattle's level while the world runs (it is silenced while it does not). */
-  private pourGain = 0;
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
@@ -125,18 +136,21 @@ export class Sfx {
         a.play('dull', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
         break;
       case 'pourStart':
-      case 'unloadStart':
-        this.pour?.stop();
-        this.pour = a.loop('rattle');
-        this.pourGain = Math.min(1, 0.45 + sim.d.pourRate / 60);
-        this.pour.setGain(this.pourGain);
-        this.pourTime = 0;
-        this.tallyIn = 0;
+      case 'unloadStart': {
+        const r = ev.t === 'pourStart' ? this.pour : this.unload;
+        r.loop?.stop();
+        r.loop = a.loop('rattle');
+        r.gain = Math.min(1, 0.45 + sim.d.pourRate / 60);
+        r.loop.setGain(r.gain);
+        r.time = 0;
+        r.tallyIn = 0;
         break;
+      }
       case 'pourEnd':
       case 'unloadEnd': {
-        this.pour?.stop();
-        this.pour = null;
+        const r = ev.t === 'pourEnd' ? this.pour : this.unload;
+        r.loop?.stop();
+        r.loop = null;
         const dollars = ev.mc / 100_000;
         const g = Math.min(1, 0.55 + 0.12 * Math.log10(1 + dollars * 10));
         a.play('register', { gain: g, rate: 1 + (this.rnd() - 0.5) * 0.02 });
@@ -275,22 +289,28 @@ export class Sfx {
     this.hum(this.engine, live && still && p.tool === TOOL_RIDE, eng.gain, eng.rate, dt);
     const zip = zipLevel(this.zipTicks > 0 ? 1 - p.travelT / this.zipTicks : 0);
     this.hum(this.pulley, live && p.travelT > 0 && p.travelKind === 1, zip.gain, zip.rate, dt);
-    this.pour?.setGain(live ? this.pourGain : 0);
-    if (this.pour && s.pourInlet >= 0) {
-      this.pourTime += dt;
-      this.tallyIn -= dt;
-      if (this.tallyIn <= 0) {
-        this.audio.play('tally', { gain: 0.7, rate: 1 + (this.rnd() - 0.5) * 0.05 });
-        // speeds up from about 6 to 16 ticks a second over two seconds of pouring
-        this.tallyIn = 0.16 - Math.min(1, this.pourTime / 2) * 0.1;
-      }
-    }
+    this.rattle(this.pour, live, s.pourInlet >= 0, dt);
+    this.rattle(this.unload, live, s.unloadInlet >= 0, dt);
     const fill = s.pouchN / Math.max(1, sim.d.pouchCap);
     if (!this.nearFull && fill >= 0.8 && fill < 1) {
       this.nearFull = true;
       this.audio.play('fill');
     } else if (this.nearFull && fill < 0.5) {
       this.nearFull = false;
+    }
+  }
+
+  /** A rattle's level, and its tally ticks while its pour or unload is still going (and the world is live). */
+  private rattle(r: Rattle, live: boolean, going: boolean, dt: number): void {
+    if (!r.loop) return;
+    r.loop.setGain(live ? r.gain : 0);
+    if (!going || !live) return;
+    r.time += dt;
+    r.tallyIn -= dt;
+    if (r.tallyIn <= 0) {
+      this.audio.play('tally', { gain: 0.7, rate: 1 + (this.rnd() - 0.5) * 0.05 });
+      // speeds up from about 6 to 16 ticks a second over two seconds of pouring
+      r.tallyIn = 0.16 - Math.min(1, r.time / 2) * 0.1;
     }
   }
 }

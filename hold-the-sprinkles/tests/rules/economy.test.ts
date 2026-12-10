@@ -92,6 +92,18 @@ describe('buying from the catalog', () => {
     expect(applyCommand(sim, { t: 'buy', item: 'no.such.item' })).toBe(false);
   });
 
+  it('with the pager, buys out on the frosting what it would buy at the Pass', () => {
+    const sim = newSim();
+    sim.s.money = dollars(1_000);
+    sim.s.p.v = 20 / R_TUBE; // twenty metres out on the frosting
+    expect(buyRefusal(sim, idx('tweezers.speed'))).toBe('notAtPass');
+    own(sim, { 'legs.pager': 1 });
+    expect(buyRefusal(sim, idx('tweezers.speed'))).toBe(null);
+    expect(applyCommand(sim, { t: 'buy', item: 'tweezers.speed' })).toBe(true);
+    expect(sim.s.levels[idx('tweezers.speed')]).toBe(1);
+    assertHealthy(sim);
+  });
+
   it('never makes a later level cheaper than an earlier one, along every path', () => {
     for (const item of CATALOG) {
       for (let k = 1; k < item.price.length; k++) expect(item.price[k], `${item.id} level ${k + 1}`).toBeGreaterThanOrEqual(item.price[k - 1]);

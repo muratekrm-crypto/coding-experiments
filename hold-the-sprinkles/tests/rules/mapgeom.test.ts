@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SPAWN } from '../../src/content/pass.ts';
 import { BLOCKS, blockCenterU, blockCenterV } from '../../src/sim/crew.ts';
 import { R_MAJOR, R_TUBE, TILES, V_MAX, surfDist, tileAt } from '../../src/sim/geom.ts';
-import { blockBounds, fromMap, mapCircle, mapHeading, mapProj, mapRadius, mapScale, pixelTiles, toMap } from '../../src/ui/mapgeom.ts';
+import { blockBounds, fromMap, mapCircle, mapHeading, mapProj, mapRadius, mapScale, pixelTiles, toMap, zoomKey } from '../../src/ui/mapgeom.ts';
 import { MAP_BASE } from '../../src/ui/map.ts';
 
 const TAU = Math.PI * 2;
@@ -129,5 +129,26 @@ describe('map projection', () => {
     const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
     expect(d).toBeGreaterThan(1);
     expect(d).toBeLessThan(12);
+  });
+});
+
+describe('map keys', () => {
+  it('zooms by the character typed, so + and − work wherever the layout puts them', () => {
+    // US: the = key, with or without Shift, and -
+    expect(zoomKey('=', 'Equal')).toBe(2);
+    expect(zoomKey('+', 'Equal')).toBe(2);
+    expect(zoomKey('-', 'Minus')).toBe(0.5);
+    // Turkish Q: the key in the US = position types -, and + is Shift+4
+    expect(zoomKey('-', 'Equal')).toBe(0.5);
+    expect(zoomKey('+', 'Digit4')).toBe(2);
+    // German: + and - have keys of their own; the keys in the US positions type other things
+    expect(zoomKey('+', 'BracketRight')).toBe(2);
+    expect(zoomKey('-', 'Slash')).toBe(0.5);
+    expect(zoomKey('Dead', 'Equal')).toBe(0);
+    expect(zoomKey('ß', 'Minus')).toBe(0);
+    // the number pad on any layout; other keys do nothing
+    expect(zoomKey('+', 'NumpadAdd')).toBe(2);
+    expect(zoomKey('-', 'NumpadSubtract')).toBe(0.5);
+    expect(zoomKey('r', 'KeyR')).toBe(0);
   });
 });

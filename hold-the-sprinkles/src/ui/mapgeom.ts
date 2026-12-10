@@ -128,3 +128,15 @@ export function pixelTiles(p: MapProj): Int32Array {
   }
   return out;
 }
+
+/**
+ * The zoom a key asks for on the map: 2 to zoom in, 0.5 to zoom out, 0 for
+ * none. Read from the character typed, not the key's position, so + and − work
+ * wherever the layout puts them (on Turkish Q and German keyboards they are
+ * not where a US keyboard has them); the number pad's keys work on any layout.
+ */
+export function zoomKey(key: string, code: string): number {
+  if (key === '+' || key === '=' || code === 'NumpadAdd') return 2;
+  if (key === '-' || key === '_' || code === 'NumpadSubtract') return 0.5;
+  return 0;
+}

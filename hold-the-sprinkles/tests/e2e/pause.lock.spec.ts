@@ -1,0 +1,87 @@
+// The pause key under pointer lock (docs/SPEC.md, "Pointer lock"): Escape takes
+// the lock away before the page hears the key, so a lock lost while it is still
+// wanted and the window has the focus is the pause key: the break card, and the
+// world stands still. A lock lost with the focus, or refused, is no pause: a
+// click-to-resume prompt, and the world runs on. Escape on the break card ends
+// the break: the world runs, and since no lock is granted straight after
+// Escape, the prompt waits for the click that takes the pointer again. Runs in
+// full Chromium (*.lock.spec.ts), where the pointer lock is real. D123.
+
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { moving, still, type PauseState } from './pause.ts';
+
+const state = (page: Page): Promise<PauseState> => page.evaluate(() => window.__hts!.state() as unknown as PauseState);
+const overlay = async (page: Page): Promise<string> => (await state(page)).overlay;
+const lockHeld = (page: Page): Promise<unknown> => page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
+
+test('the browser taking the pointer is a break; Escape on the break card leaves a prompt with the world running; focus lost is no break', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.getByRole('button', { name: /clock in/i }).click();
+  await lockHeld(page);
+  await expect.poll(async () => (await state(page)).locked).toBe(true);
+  expect(await state(page)).toMatchObject({ running: true, overlay: 'none' });
+  await moving(page);
+
+  // Escape: the browser takes the pointer and keeps the key. A test cannot press the browser's own
+  // Escape, so the pointer is given back the way the browser does it: still wanted, window focused.
+  await page.evaluate(() => document.exitPointerLock());
+  await expect.poll(() => overlay(page)).toBe('resume');
+  expect((await state(page)).onBreak).toBe(true);
+  await still(page);
+
+  // Escape on the break card reaches the page: the break is over and the world runs; the prompt
+  // waits for the click a new lock needs, and offers nothing else
+  await page.keyboard.press('Escape');
+  await expect.poll(() => overlay(page)).toBe('prompt');
+  expect(await state(page)).toMatchObject({ running: true, onBreak: false, locked: false });
+  await moving(page);
+  const prompt = page.locator('.overlay');
+  await expect(prompt.getByRole('button', { name: 'Click to get back to work' })).toBeVisible();
+  await expect(prompt.locator('.overlay-actions')).toBeHidden();
+  await expect(prompt.locator('.overlay-title')).toBeHidden();
+  // the pause key on the prompt is a break again
+  await page.keyboard.press('Escape');
+  await expect.poll(() => overlay(page)).toBe('resume');
+  await still(page);
+  // a click on the break card takes the pointer and gets back to work
+  await page.click('.overlay .btn');
+  await lockHeld(page);
+  await expect.poll(() => overlay(page)).toBe('none');
+  await moving(page);
+
+  // the pointer lost with the focus (another window came forward): no break, the prompt, the world runs on
+  await page.evaluate(() => {
+    document.hasFocus = () => false;
+    document.exitPointerLock();
+  });
+  await expect.poll(() => overlay(page)).toBe('prompt');
+  expect(await state(page)).toMatchObject({ running: true, onBreak: false });
+  await moving(page);
+  await page.evaluate(() => {
+    delete (document as { hasFocus?: unknown }).hasFocus;
+  });
+  await page.click('.overlay .btn');
+  await lockHeld(page);
+  await expect.poll(() => overlay(page)).toBe('none');
+
+  // the map gives the pointer back and the world runs on; closing it asks for the pointer again,
+  // and when that is refused the prompt is left, the world still running
+  await page.keyboard.press('KeyM');
+  await expect.poll(async () => (await state(page)).screen).toBe('map');
+  expect((await state(page)).running).toBe(true);
+  await moving(page);
+  await page.evaluate(() => {
+    Element.prototype.requestPointerLock = function (): Promise<void> {
+      queueMicrotask(() => document.dispatchEvent(new Event('pointerlockerror')));
+      return Promise.reject(new DOMException('refused for the test', 'NotAllowedError'));
+    } as typeof Element.prototype.requestPointerLock;
+  });
+  await page.keyboard.press('KeyM');
+  await expect.poll(async () => (await state(page)).screen).toBe(null);
+  await expect.poll(() => overlay(page)).toBe('prompt');
+  expect(await state(page)).toMatchObject({ running: true, onBreak: false, locked: false });
+  await moving(page);
+});

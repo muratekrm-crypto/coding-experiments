@@ -10,7 +10,10 @@ import { setLocale } from '../../src/i18n/index.ts';
 import {
   G_ANTS,
   G_BOTS,
+  G_COUNT,
+  G_FLIES,
   G_HAND,
+  G_OTHER,
   G_POSTS,
   G_TOOLS,
   H_ACT,
@@ -20,6 +23,7 @@ import {
   HIST_LEN,
   HIST_TICKS,
   REGIONS,
+  SRC_MOMENT,
   attachSim,
   buy,
   clearDirty,
@@ -35,7 +39,19 @@ import {
   type Sim,
   applyCommand,
 } from '../../src/sim/index.ts';
-import { CREW_GROUPS, REPORT_MIN_SECS, WHO_GROUPS, activityShares, earnRate, rateRows, removalSeries, suggestion, type ActivityShares } from '../../src/ui/clockdata.ts';
+import {
+  CREW_GROUPS,
+  RATE_EVERY,
+  REPORT_MIN_SECS,
+  WHO_GROUPS,
+  activityShares,
+  earnRate,
+  rateRows,
+  rateSnapshot,
+  removalSeries,
+  suggestion,
+  type ActivityShares,
+} from '../../src/ui/clockdata.ts';
 import { fmtAbout, fmtNum, fmtStat, itemValues, paybackText } from '../../src/ui/values.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
@@ -166,6 +182,58 @@ describe('the Time Clock numbers', () => {
     const back = attachSim(sim.world, restoreState(sim.world, header, regions, sim.s.tileDone.slice()));
     refreshDerived(back);
     expect(earnRate(back)).toEqual(r);
+    // and its first reading of the rates is its own, at once
+    expect(rateSnapshot(back).mcPerMin).toBeCloseTo(r.mcPerMin, 6);
+  });
+
+  it('puts every group of the record in exactly one row, so the rows add up to the whole shift', () => {
+    const groups = Object.values(WHO_GROUPS)
+      .flat()
+      .sort((a, b) => a - b);
+    expect(groups).toEqual(Array.from({ length: G_COUNT }, (_, g) => g));
+    expect(WHO_GROUPS.other).toEqual(expect.arrayContaining([G_FLIES, G_OTHER]));
+  });
+
+  it('lists what no row of its own covers as Other, only while it earns, so the rows still add up', () => {
+    const sim = session(150);
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you']);
+    // a small moment pays at its zone's rate (not built yet: its counters are set by hand)
+    sim.s.removedBy[SRC_MOMENT] += 120;
+    sim.s.valueBy[SRC_MOMENT] += 60_000;
+    const rows = rateRows(sim);
+    expect(rows.map((r) => r.who)).toEqual(['you', 'other']);
+    const all = earnRate(sim);
+    expect(rows.reduce((a, x) => a + x.mcPerMin, 0)).toBeCloseTo(all.mcPerMin, 6);
+    const w = recent(sim, 60);
+    expect(rows[1].perSec).toBeCloseTo(120 / w.secs, 9);
+    // a minute and more later it has left the window, and the row with it
+    run(sim, 75 * 60);
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you']);
+  });
+
+  it('gives the wages, the heads-up panel and the Time Clock one reading, taken at one tick, renewed each second of play', () => {
+    const sim = session(150);
+    const a = rateSnapshot(sim);
+    // its totals are its rows added up, and match the whole shift's rate
+    expect(a.mcPerMin).toBe(a.rows.reduce((x, r) => x + r.mcPerMin, 0));
+    expect(a.perSec).toBe(a.rows.reduce((x, r) => x + r.perSec, 0));
+    expect(a.mcPerMin).toBeCloseTo(earnRate(sim).mcPerMin, 6);
+    expect(a.secs).toBe(earnRate(sim).secs);
+    expect(a.tick).toBe(sim.s.tick);
+    // every display asking within the second gets the same reading, so they cannot disagree
+    expect(rateSnapshot(sim)).toBe(a);
+    run(sim, RATE_EVERY - 1);
+    expect(rateSnapshot(sim)).toBe(a);
+    // then a new one, taken at that tick
+    run(sim, 1);
+    const b = rateSnapshot(sim);
+    expect(b).not.toBe(a);
+    expect(b.tick).toBe(a.tick + RATE_EVERY);
+    expect(b.mcPerMin).toBeCloseTo(earnRate(sim).mcPerMin, 6);
+    // another shift gets its own reading at once
+    const fresh = newSim();
+    expect(rateSnapshot(fresh)).toEqual({ tick: 0, secs: 0, rows: [{ who: 'you', perSec: 0, mcPerMin: 0, trend: 0 }], perSec: 0, mcPerMin: 0 });
+    expect(rateSnapshot(sim)).toBe(b);
   });
 
   it('calls a trend only against a whole minute before, and only outside the dead band', () => {
