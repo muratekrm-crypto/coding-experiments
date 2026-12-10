@@ -69,7 +69,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Gerhard L. Weinberg | Gerhard L. Weinberg | historian |
 | Lavrentiy Beria | Lavrenti Beriya | head of the NKVD from 1938 |
 | Paul R. Gregory | Paul R. Gregory | historian (Hoover Institution) |
-| N. S. Lebedeva | N. S. Lebedeva | editor of the Katyn documents (Moscow) |
+| N. S. Lebedeva | N. S. Lebedeva | compiler of the Katyn documents (Moscow, 1999: lead compiler; 2001: responsible compiler) |
 | Wendell Willkie | Wendell Willkie | Republican candidate, 1940 |
 | Albert Einstein | Albert Einstein |  |
 | Haile Selassie | Haile Selassie | Emperor of Ethiopia; capitals HAİLE SELASSİE |
@@ -329,7 +329,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Fighter Command | Avcı Komutanlığı |
 | the NKVD | NKVD |
 | the KGB | KGB |
-| Katyn documents (N. S. Lebedeva et al., eds., Moscow 2001) | Katyn belgeleri (N. S. Lebedeva ve diğerleri, yay. haz., Moskova 2001) |
+| Katyn documents (N. S. Lebedeva and others, comp., Moscow 1999 and 2001) | Katyn belgeleri (N. S. Lebedeva ve diğerleri, yay. haz., Moskova 1999 ve 2001) |
 | Congress (United States) | Kongre |
 | Directive No. 21, ‘Case Barbarossa’ | 21 Numaralı Direktif, ‘Fall Barbarossa’ |
 | fireside chat | ocak başı sohbeti |

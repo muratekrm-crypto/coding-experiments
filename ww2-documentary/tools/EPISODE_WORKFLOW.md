@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A: Decision 15's scope (HANDBOOK §11): perpetrators' words are their own words, verbatim or
+  translated, spoken or shown (the highlighted line of an order, an on-screen rendering of its sentence). A
+  narrator's report in neutral words of what an order set is a claim about the record and may stand at an ending.
 - 2026-12-10, batch A: date stamps (HANDBOOK §5): where the stamp gives a picture's date that differs from the
   date of the event told, it says what it dates ("PHOTOGRAPHED: …" / "FOTOĞRAF: …", "FILMED: …" / "ÇEKİM: …",
   "RELEASED: …" / "GÖSTERİM: …"); the event keeps its own dated line. Covers give a day or a month range within the
