@@ -560,6 +560,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | ADN-Zentralbild (photo agency) | ADN-Zentralbild (capitals ADN-ZENTRALBİLD) |
 | Net-Film (net-film.ru; capitals NET-FILM) | Net-Film (capitals NET-FİLM) |
 | State Museum at Majdanek (Państwowe Muzeum na Majdanku) | Majdanek Devlet Müzesi |
+| bpk-Fotoarchiv (Staatsbibliothek zu Berlin, Abteilung Presse und Bild) | bpk-Fotoarchiv (Berlin Devlet Kütüphanesi); on-screen labels BPK FOTOĞRAF ARŞİVİ. Holds bpk's own analogue collection since bpk-Bildagentur closed (30 June 2026); its online database can be searched without a login; licences are cleared with it |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
