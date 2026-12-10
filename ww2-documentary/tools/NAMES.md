@@ -279,6 +279,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Thames estuary | Thames Halici (capitals THAMES HALİCİ) |
 | the Baltic Sea | Baltık Denizi (on maps “baltık denizi”) |
 | Białystok | Białystok |
+| Łódź (the Łódź ghetto) | Łódź (Łódź gettosu) |
 | Minsk | Minsk |
 | Treblinka | Treblinka |
 | the Volga | Volga |
