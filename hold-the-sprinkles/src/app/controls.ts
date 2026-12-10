@@ -3,6 +3,7 @@
 // InputFrame the simulation steps with. Hold-or-toggle, the speed limiter,
 // auto-walk and Steady Hands live here, so the rules never see a setting.
 
+import { TOOL_RIDE } from '../content/tools.ts';
 import type { Command } from '../sim/step.ts';
 import { BTN_FORK, BTN_HOP, BTN_POUR, BTN_SPRINT, BTN_USE, type InputFrame } from '../sim/state.ts';
 import type { Action, Input, InputContext } from '../platform/input.ts';
@@ -39,8 +40,9 @@ export class Controls {
   currentTool: () => number = () => 0;
   /** A press in play that the interface takes first (placement, Interact); true when it was used. */
   onPlayPress: ((a: Action) => boolean) | null = null;
-  /** Toggle states. */
+  /** Toggle states. Cruise: the Glazier's throttle held open (throttle set to toggle). */
   private useOn = false;
+  private cruise = false;
   private sprintOn = false;
   private steadyOn = false;
   /** Presses since the last frame was built, so a click shorter than a frame still counts. */
@@ -78,6 +80,7 @@ export class Controls {
     this.hopPressed = false;
     this.autoWalk = false;
     this.laneLocked = false;
+    this.cruise = false;
   }
 
   /** A command from the interface (the catalog, placement), applied at the next tick. */
@@ -120,8 +123,13 @@ export class Controls {
       case 'autoWalk':
         this.autoWalk = !this.autoWalk;
         break;
+      case 'moveF':
+        // the Glazier's throttle as a toggle: a press opens it, the next closes it
+        if (s.throttleMode === 'toggle' && this.currentTool() === TOOL_RIDE) this.cruise = !this.cruise;
+        break;
       case 'moveB':
         this.autoWalk = false;
+        this.cruise = false;
         break;
       case 'tool1':
       case 'tool2':
@@ -211,6 +219,18 @@ export class Controls {
     }
   }
 
+  /**
+   * Camera recentring for the ride-on (a setting, off by default): the view
+   * swings round toward a heading, about two thirds of the way in a second.
+   */
+  recentre(heading: number, dt: number): void {
+    let d = heading - this.yaw;
+    d -= 2 * Math.PI * Math.floor(d / (2 * Math.PI) + 0.5);
+    this.yaw += d * Math.min(1, dt * 1.1);
+    if (this.yaw > Math.PI) this.yaw -= 2 * Math.PI;
+    else if (this.yaw < -Math.PI) this.yaw += 2 * Math.PI;
+  }
+
   /** The aim ray's heading and elevation in the tangent frame: the centre of the view, or the reticle. */
   aim(out: { yaw: number; pitch: number }): void {
     if (this.reticleX === 0 && this.reticleY === 0) {
@@ -240,7 +260,9 @@ export class Controls {
     const inp = this.input;
     let mf = inp.value('moveF') - inp.value('moveB');
     const ms = inp.value('moveR') - inp.value('moveL');
-    if (this.autoWalk) mf = Math.max(mf, 1);
+    const riding = this.currentTool() === TOOL_RIDE;
+    if (!riding) this.cruise = false;
+    if (this.autoWalk || (this.cruise && inp.value('moveB') < 0.1)) mf = Math.max(mf, 1);
     const limit = s.speedLimit / 100;
     out.mf = mf * limit;
     out.ms = ms * limit;

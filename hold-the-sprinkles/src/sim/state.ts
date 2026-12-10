@@ -155,13 +155,22 @@ export interface Inlet {
   acc: number;
 }
 
-/** A busbot: the block of tiles it has been given, how far through its lanes it is, and carried work. */
+/**
+ * A busbot: the block of tiles it has been given, how far through its lanes it
+ * is, and carried work; and its hopper: it sweeps until the hopper is full, then
+ * drives to the nearest inlet to unload and back, sweeping nothing meanwhile.
+ */
 export interface BotState {
   /** Block id (see crew.ts), or -1 when it has none. */
   block: number;
   /** Cells of the block worked through, in lane order (0..BLOCK_CELLS). */
   k: number;
   acc: number;
+  /** Seconds of sweeping in the hopper since it was last emptied (0..hopperSecs). */
+  fill: number;
+  /** Seconds left of the round trip to the inlet (0 while sweeping), and the trip's whole length. */
+  trip: number;
+  tripLen: number;
 }
 
 export interface GameState {
@@ -514,6 +523,11 @@ export function clearDirty(sim: Sim): void {
   const d = sim.dirty;
   for (let i = 0; i < d.n; i++) d.flag[d.list[i]] = 0;
   d.n = 0;
+}
+
+/** Forget the particle hints. Called once a frame by whoever drew them (the renderer's caller). */
+export function clearFx(sim: Sim): void {
+  sim.fx.n = 0;
 }
 
 export function pushFx(sim: Sim, cell: number, mask: number, src: number): void {

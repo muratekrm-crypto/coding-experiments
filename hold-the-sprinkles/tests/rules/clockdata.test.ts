@@ -9,7 +9,9 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { setLocale } from '../../src/i18n/index.ts';
 import {
   G_ANTS,
+  G_BOTS,
   G_HAND,
+  G_POSTS,
   G_TOOLS,
   H_ACT,
   H_REM,
@@ -31,12 +33,13 @@ import {
   step,
   type SaveHeader,
   type Sim,
+  applyCommand,
 } from '../../src/sim/index.ts';
-import { REPORT_MIN_SECS, activityShares, earnRate, rateRows, removalSeries, suggestion, type ActivityShares } from '../../src/ui/clockdata.ts';
+import { CREW_GROUPS, REPORT_MIN_SECS, WHO_GROUPS, activityShares, earnRate, rateRows, removalSeries, suggestion, type ActivityShares } from '../../src/ui/clockdata.ts';
 import { fmtAbout, fmtNum, fmtStat, itemValues, paybackText } from '../../src/ui/values.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, newSim, run } from './helpers.ts';
+import { aimAtNearest, goodSpot, newSim, own, run } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
 
@@ -115,6 +118,35 @@ describe('the Time Clock numbers', () => {
     expect(after[1].perSec).toBe(0);
     expect(after[1].trend).toBe(0);
     expect(G_ANTS).not.toBe(G_HAND);
+  });
+
+  it('adds a row for each crew type as it is hired, each read from its own work only', () => {
+    const sim = newSim();
+    own(sim, { 'crew.bots': 1 });
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you', 'bots']);
+    own(sim, { 'crew.ants': 1 });
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you', 'ants', 'bots']);
+    own(sim, { 'crew.posts': 1 });
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you', 'ants', 'bots', 'posts']);
+    // every group is someone's, once: the player's two, then one each
+    expect(WHO_GROUPS.bots).toEqual([G_BOTS]);
+    expect(WHO_GROUPS.posts).toEqual([G_POSTS]);
+    // a post at work for a minute and a bit: its row is its own removal, nobody else's
+    const spot = goodSpot(sim, 'post', 8);
+    expect(applyCommand(sim, { t: 'place', kind: 'post', u: spot.u, v: spot.v })).toBe(true);
+    run(sim, 75 * 60);
+    const rows = rateRows(sim);
+    const w = recent(sim, 60);
+    const posts = rows.find((r) => r.who === 'posts')!;
+    expect(posts.perSec).toBeGreaterThan(0);
+    expect(posts.perSec).toBeCloseTo(w.c[H_REM + G_POSTS] / w.secs, 9);
+    expect(rows.find((r) => r.who === 'bots')!.perSec).toBe(0); // no block yet
+    expect(rows.find((r) => r.who === 'you')!.perSec).toBe(0);
+    // and the graph's second line holds every crew
+    expect(CREW_GROUPS).toEqual(expect.arrayContaining([G_ANTS, G_BOTS, G_POSTS]));
+    const { you, crew } = removalSeries(sim);
+    expect(you.every((y) => y === 0)).toBe(true);
+    expect(crew.some((c) => c > 0)).toBe(true);
   });
 
   it('gives the HUD one rate for the whole shift, from the saved record, so a loaded shift shows the same', () => {

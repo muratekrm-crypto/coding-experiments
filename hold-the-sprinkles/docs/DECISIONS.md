@@ -625,3 +625,44 @@ Numbered, newest last. One or two sentences of reasoning each.
   post is set down on fresh glaze, so its gain is its full pull, as for a new colony; the measured
   utilisation of the posts already placed (low while one finishes its circle) no longer counts against
   it.
+- **D110. Busbots really drive to the inlet.** A bot's rate was a closed form (width x speed x density x
+  its duty), worked continuously at its lane, so a bot drawn driving off to unload would have left the
+  sprinkles at its lane vanishing with nobody there. The rules now run the cycle the closed form
+  describes: a bot sweeps at full width x speed until its hopper holds `hopperSecs` of sweeping, then
+  makes the round trip to the nearest inlet from its block's centre (`botTripSecs`: there and back at
+  `travelMult` times its sweeping speed, plus `unloadSecs`) and sweeps nothing meanwhile. Over each cycle
+  that is exactly `botDuty`, so the rate the map and the Time Clock quote is unchanged as an average, and
+  what is drawn is what happens. A trip under way finishes even if the block is taken away; the hopper
+  is not emptied by a new assignment. Bots carry `fill`, `trip` and `tripLen` in the save (schema 3,
+  which no released build wrote). Balance on four seeds after the change: every gated band still met,
+  share at 2:00 8.1 to 8.5% (was 8.1 to 8.7%).
+- **D111. The map: the frosting unrolled onto a ring, the Pass at six o'clock.** The brief's placemat
+  draws the donut as a ring whose width is proportional to v. The map's radius is linear in v, from 0.15
+  of the sheet at the hole's lip (v = -V_MAX) to 0.485 at the outer lip (v = +V_MAX): the crest sits a
+  little outside the middle of the band, and every tile has real area (the rules test checks that each of
+  the 65,536 tiles owns pixels on the 1,024-pixel base image, and that 3 m on the glaze is 1 to 12 pixels).
+  The angle is u, offset so that the Pass is at six o'clock and turned so that walking along +u goes
+  clockwise, as it does seen from above. The whole donut at once is too small to work on, so the map
+  zooms from 1x to 8x (wheel, + and -, or the pad's triggers) about the pointer and pans by dragging or
+  by bringing the cursor near an edge; it is drawn smoothly only below 1.5x, so tiles read as tiles when
+  close. Coverage is painted per tile from the per-tile counts, in 16 steps: clean tiles are flat glaze,
+  the rest a stipple of topping colours as dense as what is left, and tiles in an uncertified zone are
+  paler and hatched. Zone numbers sit where each zone is widest, kept off the Pass, and are shown only at
+  zooms where they fit.
+- **D112. One click does the obvious thing; the alternative is the right button.** On the map the main
+  action (click, Enter, the Interact key, pad A) takes the readout's first hint and the alternative
+  (right-click, R or Backspace, pad X) its second. In plain looking: a placed inlet, post or colony is
+  picked up to move it (a click on an inlet rides the tube there instead when the player is standing at
+  one with the tube pass); a busbot is selected to give it a block; a waypoint is cleared; anywhere else
+  on the frosting sets a waypoint. In moving, the next click puts the thing down where it is clicked,
+  whatever is near (the rules refuse a crowded spot and say why); snapping to things is off then, as it
+  was what made a short move land back on the thing moved. In choosing a block, only busbots snap (to
+  switch to another bot); any other click is the block under it. The pad cycles the things on the map
+  with LB and RB and moves the cursor with either stick. The Interact key at an inlet with the tube pass
+  opens the map to choose where to ride; the map's own key (M, pad View) closes it straight back to play.
+- **D113. The waypoint is the player's, kept with the interface, not the rules.** A waypoint changes
+  nothing in the simulation (it is a mark on the compass and in the world), so it lives with the screen
+  memory in the save, not in the state the rules hash. It is cleared on arriving within 3 m, on foot or on
+  the Glazier, but not while the tube or the zipline carries the player nor with a screen open, so a ride
+  that passes over it does not count as reaching it. A saved waypoint is restored only if both numbers
+  are finite and v is on the frosting.

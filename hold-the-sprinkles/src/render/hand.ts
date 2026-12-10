@@ -3,7 +3,9 @@
 // the world with a fixed field of view so the FOV setting never distorts it.
 // The tweezers and the pastry brush are held in view; the bench scraper's blade
 // stands on the glaze where the rules clear (bladeAhead in front of the feet),
-// and its pole runs up to the grip at the bottom of the view.
+// and its pole runs up to the grip at the bottom of the view. The table-crumb
+// vac is held low, its nozzle pointing down the cone; while it pulls it hums
+// (a small shake) and its lamp is lit.
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { MeshBuilder } from './build.ts';
@@ -14,6 +16,13 @@ const CHERRY = '#D7263D';
 const WOOD = '#B07A4A';
 const BRISTLE = '#F3D9A4';
 const TEAL = '#1F7A78';
+const CHERRY_DARK = '#A51D2F';
+const RUBBER = '#3A3F47';
+const SMOKE = '#BCCDD8';
+const LAMP = '#6FF0DD';
+
+/** The vac's length from the grip end to its mouth, metres. */
+const VAC_LEN = 0.36;
 
 /** Blade length, strip width at the hinge and at the tip, and thickness, metres. */
 const L = 0.22;
@@ -89,6 +98,49 @@ function brushModel(): MeshBuilder {
   return b;
 }
 
+/** The table-crumb vac along +x from the grip end: rubber grip, cherry body, smoky bin, nozzle, dark mouth. */
+function vacModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  b.push().rotate(1, Math.PI / 2);
+  b.color(CHERRY_DARK, 0.4).cyl(0, 0, 0, 0.1, 0.014, 12);
+  b.color(RUBBER, 0.1).cyl(0, 0, 0.018, 0.076, 0.0152, 12);
+  b.color(CHERRY, 0.5).lathe(
+    [
+      [0.014, 0.094],
+      [0.025, 0.12],
+      [0.036, 0.15],
+      [0.038, 0.185],
+      [0.036, 0.2],
+    ],
+    18,
+    false,
+  );
+  b.color(SMOKE, 0.7).cyl(0, 0, 0.2, 0.255, 0.035, 18);
+  b.color(CHROME, 0.92).cyl(0, 0, 0.255, 0.268, 0.03, 16);
+  b.color('#9AA3AE', 0.85).lathe(
+    [
+      [0.025, 0.268],
+      [0.018, 0.31],
+      [0.013, 0.345],
+      [0.012, VAC_LEN],
+    ],
+    14,
+    false,
+  );
+  b.color('#1A1C20', 0.1).cyl(0, 0, VAC_LEN - 0.003, VAC_LEN, 0.011, 14);
+  b.pop();
+  // the switch on top of the body
+  b.color(RUBBER, 0.2).box(0.12, 0.026, 0, 0.02, 0.01, 0.012);
+  return b;
+}
+
+/** The vac's lamp on top of the body: lit (glowing) or not. */
+function vacLamp(lit: boolean): MeshBuilder {
+  const b = new MeshBuilder();
+  b.color(lit ? LAMP : '#2C5E59', lit ? 2.6 : 0.3).box(0.17, 0.038, 0, 0.014, 0.005, 0.008);
+  return b;
+}
+
 /** The scraper's blade, one metre across (y) so its width can be set by scaling; it stands on z = 0. */
 function bladeModel(): MeshBuilder {
   const b = new MeshBuilder();
@@ -127,6 +179,8 @@ export interface HandMotion {
   loaded: number;
   /** Something is being placed: the tool rests, lowered out of view. */
   resting: boolean;
+  /** 1 while the vac pulls. */
+  pulling: number;
 }
 
 export class Hand {
@@ -138,6 +192,13 @@ export class Hand {
   private readonly brush = new Group();
   private readonly blade: Mesh;
   private readonly pole: Mesh;
+  private readonly vac = new Group();
+  private readonly lampOn: Mesh;
+  private readonly lampOff: Mesh;
+  /** The vac's mouth in the hand camera's space (x right, y up, -z ahead), for pulled pieces to fly into. */
+  readonly mouth = new Vector3(0.03, -0.16, -0.64);
+  /** 0..1: how hard the vac is pulling, eased. */
+  private hum = 0;
   private readonly bladeA: Mesh;
   private readonly bladeB: Mesh;
   private readonly local = new Matrix4();
@@ -185,6 +246,15 @@ export class Hand {
     this.brush.matrixAutoUpdate = false;
     this.brush.visible = false;
     this.scene.add(this.brush);
+    this.lampOn = new Mesh(vacLamp(true).geometry(), mat);
+    this.lampOff = new Mesh(vacLamp(false).geometry(), mat);
+    for (const m of [new Mesh(vacModel().geometry(), mat), this.lampOn, this.lampOff]) {
+      m.frustumCulled = false;
+      this.vac.add(m);
+    }
+    this.vac.matrixAutoUpdate = false;
+    this.vac.visible = false;
+    this.scene.add(this.vac);
     this.blade = new Mesh(bladeModel().geometry(), mat);
     this.pole = new Mesh(poleModel().geometry(), mat);
     for (const m of [this.blade, this.pole]) {
@@ -250,8 +320,15 @@ export class Hand {
     this.brush.visible = this.shown === 1;
     this.blade.visible = this.shown === 2;
     this.pole.visible = this.shown === 2;
+    this.vac.visible = this.shown === 3;
     if (this.shown === 2) {
       this.poseScraper(worldFromCamera, motion, bobX, bobY - drop, live);
+      this.followCamera(worldFromCamera);
+      return;
+    }
+    if (this.shown === 3) {
+      this.hum += ((motion.pulling > 0 ? 1 : 0) - this.hum) * Math.min(1, dt * 14);
+      this.poseVac(worldFromCamera, bobX + this.swayX * 0.012 * live, bobY - this.swayY * 0.01 * live - drop, live);
       this.followCamera(worldFromCamera);
       return;
     }
@@ -294,6 +371,30 @@ export class Hand {
     this.camera.matrix.copy(worldFromCamera);
     this.camera.matrixWorld.copy(worldFromCamera);
     this.camera.matrixWorldInverse.copy(this.tmp.copy(worldFromCamera).invert());
+  }
+
+  /**
+   * The vac held low and to the right, its nozzle pointing ahead and down at the
+   * cone, the mouth low in the middle of the view. While it pulls it leans in a
+   * little and hums (a fine shake, none with reduced motion).
+   */
+  private poseVac(worldFromCamera: Matrix4, bobX: number, bobY: number, live: number): void {
+    const h = this.hum;
+    const t = performance.now() * 0.001;
+    const buzz = h * live * 0.0012;
+    this.hinge.set(0.17 + bobX + Math.sin(t * 91) * buzz, -0.17 + bobY + Math.sin(t * 77 + 1) * buzz, -0.3);
+    this.tips.set(0.03 + bobX * 0.5, -0.16 + bobY - h * 0.008, -0.64 - h * 0.012);
+    const ax = this.ax.subVectors(this.tips, this.hinge).normalize();
+    const ay = this.ay.set(0, 1, 0);
+    ay.addScaledVector(ax, -ay.dot(ax)).normalize();
+    const az = this.az.crossVectors(ax, ay);
+    const g = this.hinge;
+    this.local.set(ax.x, ay.x, az.x, g.x, ax.y, ay.y, az.y, g.y, ax.z, ay.z, az.z, g.z, 0, 0, 0, 1);
+    this.vac.matrix.multiplyMatrices(worldFromCamera, this.local);
+    this.vac.matrixWorldNeedsUpdate = true;
+    this.mouth.copy(g).addScaledVector(ax, VAC_LEN);
+    this.lampOn.visible = h > 0.5;
+    this.lampOff.visible = h <= 0.5;
   }
 
   /** The blade on the glaze in the feet's frame; the pole from its bracket up to a grip low in the view. */

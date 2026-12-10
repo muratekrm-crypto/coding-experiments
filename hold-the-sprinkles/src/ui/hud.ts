@@ -2,13 +2,15 @@
 // only when something it shows has changed. It never changes the game.
 
 import { CATALOG, findItem } from '../content/catalog.ts';
-import { TOOLS, TOOL_BRUSH, TOOL_SCRAPER } from '../content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
-import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
+import { wrapPi } from '../sim/dmath.ts';
+import { SPAWN } from '../content/pass.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import type { Target } from '../app/interact.ts';
-import { RATE_MIN_SECS, earnRate, rateRows } from './clockdata.ts';
+import { RATE_MIN_SECS, earnRate, rateRows, type Who } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
@@ -38,7 +40,19 @@ export interface HudFrame {
   /** The player stands where the catalog can be opened. */
   atCatalog: boolean;
   laneLocked: boolean;
+  /** The camera is behind the Glazier (no reticle). */
+  third: boolean;
+  /** A trip under way (View.trip: 1 tube, 2 zipline, 3 a plain fade) and how far along, 0..1. */
+  trip: number;
+  tripT: number;
+  /** Camera heading, for the compass. */
+  yaw: number;
+  /** The waypoint set on the map, or null. */
+  waypoint: { u: number; v: number } | null;
 }
+
+/** The compass strip shows this much of the horizon either side of the heading, radians. */
+const COMPASS_HALF = (75 * Math.PI) / 180;
 
 /** Placement refusals the prompt explains. */
 const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
@@ -48,6 +62,11 @@ const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
   far: 'hud.place.bad.far',
   spot: 'hud.place.bad.far',
 };
+
+const PLACE_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.inlet', colony: 'hud.place.colony', post: 'hud.place.post' };
+const READY_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.ready.inlet', colony: 'hud.place.ready.colony', post: 'hud.place.ready.post' };
+const PICKUP_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.pickup.inlet', colony: 'hud.pickup.colony', post: 'hud.pickup.post' };
+const PANEL_KEYS: Record<Who, StrKey> = { you: 'hud.panel.you', ants: 'hud.panel.ants', bots: 'hud.panel.bots', posts: 'hud.panel.posts' };
 
 export type OverlayMode = 'start' | 'resume' | 'none';
 /** What the break card offers besides getting back to work. */
@@ -87,6 +106,10 @@ export class Hud {
   private panelIn = 0;
   private panelKey = '';
   private readonly reticle: HTMLElement;
+  private readonly travel: HTMLElement;
+  private readonly travelText: HTMLElement;
+  private readonly compass: HTMLElement;
+  private readonly compassMarks: HTMLElement[] = [];
   private readonly prompt: HTMLElement;
   private readonly hint: HTMLElement;
   readonly overlay: HTMLElement;
@@ -154,6 +177,17 @@ export class Hud {
 
     this.prompt = el('div', 'hud-prompt tag', this.root);
     this.hint = el('div', 'hint tag', this.root);
+
+    // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
+    this.compass = el('div', 'hud-compass', this.root);
+    this.compass.setAttribute('aria-hidden', 'true');
+    el('div', 'compass-tick', this.compass);
+
+    // Tube rides: a short ride down the tube, or a plain fade.
+    this.travel = el('div', 'hud-travel hidden', this.root);
+    const tunnel = el('div', 'travel-tunnel', this.travel);
+    for (let i = 0; i < 6; i++) el('div', 'travel-ring', tunnel).style.setProperty('--k', String(i));
+    this.travelText = el('div', 'travel-text', this.travel);
 
     this.overlay = el('div', 'overlay', this.root);
     const card = el('div', 'overlay-card tag', this.overlay);
@@ -265,7 +299,21 @@ export class Hud {
         this.showText(ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) }), 5);
         break;
       case 'place':
-        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : 'hud.placed.colony', 3);
+        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : 'hud.placed.colony', 3);
+        break;
+      case 'unloadEnd':
+        this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+        if (sim && sim.s.debt > 0) el('div', 'pop-note', this.moneyPop).textContent = t('hud.popCredit');
+        this.moneyPop.classList.add('show');
+        this.popTimer = 2;
+        break;
+      case 'hopperFull':
+        this.pouch.classList.remove('bounce');
+        void this.pouch.offsetWidth;
+        this.pouch.classList.add('bounce');
+        break;
+      case 'tool':
+        if (ev.tool === TOOL_RIDE) this.showHint('hud.rideOn', 3);
         break;
       default:
         break;
@@ -323,12 +371,19 @@ export class Hud {
     }
 
     const cap = Math.max(1, Math.round(d.pouchCap));
-    const pouchText = t('hud.pouchCount', { n: fmtInt(s.pouchN), cap: fmtInt(cap) });
+    // On the Glazier the meter shows its hopper; hooked up, what is collected goes straight down the tube.
+    const riding = s.p.tool === TOOL_RIDE;
+    const hooked = !riding && f.sim.hooked >= 0;
+    const meterN = riding ? s.hopperN : s.pouchN;
+    const meterCap = riding ? Math.max(1, Math.round(d.hopperCap)) : cap;
+    const pouchText = `${riding ? 'r' : hooked ? 'h' : 'p'}${t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) })}`;
     if (pouchText !== sh.pouch) {
-      this.pouchCount.textContent = pouchText;
+      this.pouchLabel.textContent = t(riding ? 'hud.hopper' : hooked ? 'hud.hooked' : 'hud.pouch');
+      this.pouchCount.textContent = pouchText.slice(1);
+      this.pouch.classList.toggle('hooked', hooked);
       sh.pouch = pouchText;
     }
-    const fill = Math.min(1, s.pouchN / cap);
+    const fill = Math.min(1, meterN / meterCap);
     if (fill !== sh.fill) {
       sh.fill = fill;
       // the bag spans y = 14..36 in the icon
@@ -349,6 +404,8 @@ export class Hud {
     let foot: string;
     if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
     else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
+    else if (tool === TOOL_VAC) foot = t('hud.foot.vac', { r: fmtNum(d.vacRange, 2), a: fmtInt(Math.round(d.vacCone * 2)), n: fmtInt(Math.round(d.vacSuction)) });
+    else if (tool === TOOL_RIDE) foot = t('hud.foot.ride', { w: fmtNum(d.deckWidth, 2), s: fmtNum(d.rideSpeed, 2) });
     else foot = t('hud.foot.tweezers', { n: fmtInt(Math.max(1, Math.round(d.multiPluck))), r: fmtNum(d.snapRadius * 100, 1) });
     if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
     if (foot !== sh.foot) {
@@ -377,18 +434,23 @@ export class Hud {
     const key = keyMark(f.interactGlyph);
     let prompt = '';
     if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
-    if (f.placing) {
+    if (f.trip > 0) prompt = '';
+    else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
-      prompt = why ? t(why) : t(f.placing === 'inlet' ? 'hud.place.inlet' : 'hud.place.colony', { use: keyMark(f.useGlyph), back: key });
+      prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: keyMark(f.useGlyph), back: key });
     } else if (this.edgeTimer > 0) prompt = t('hud.edge');
     else if (s.pourInlet >= 0) prompt = t('hud.pouring');
+    else if (s.unloadInlet >= 0) prompt = t('hud.unloading');
     else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
-    else if (s.pouchN >= cap) prompt = t('hud.pouchFull');
+    else if (riding && s.hopperN >= d.hopperCap) prompt = t('hud.hopperFull');
+    else if (!riding && s.pouchN >= cap) prompt = t('hud.pouchFull');
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
     else if (f.target?.t === 'clock') prompt = t('hud.openClock', { key });
-    else if (f.target?.t === 'pickup') prompt = t(f.target.kind === 'inlet' ? 'hud.pickup.inlet' : 'hud.pickup.colony', { key });
+    else if (f.target?.t === 'zip') prompt = t('hud.zip', { key });
+    else if (f.target?.t === 'pickup') prompt = t(PICKUP_PROMPT[f.target.kind], { key });
+    else if (f.target?.t === 'tube') prompt = t('hud.tube', { key });
     else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
-    else if (f.target?.t === 'place') prompt = t(f.target.kind === 'inlet' ? 'hud.place.ready.inlet' : 'hud.place.ready.colony', { key, n: fmtInt(f.target.free) });
+    else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
     if (prompt !== sh.prompt) {
       sh.prompt = prompt;
       if (prompt) fillRich(this.prompt, prompt);
@@ -411,10 +473,74 @@ export class Hud {
       this.reticle.classList.toggle('contrast', f.highContrast);
     }
     this.reticle.style.transform = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
+    // no reticle behind the Glazier (nothing is aimed from the seat) or on the way somewhere
+    this.reticle.classList.toggle('hidden', f.third || f.trip > 0);
+
+    this.updateTravel(f);
+    this.updateCompass(f);
 
     if (this.hintTimer > 0) {
       this.hintTimer -= f.dt;
       if (this.hintTimer <= 0) this.hint.classList.remove('show');
+    }
+  }
+
+  /** A tube ride (or a plain fade): the view goes dark into the tube and comes up at the other end. */
+  private updateTravel(f: HudFrame): void {
+    const covered = f.trip === 1 || f.trip === 3;
+    this.travel.classList.toggle('hidden', !covered);
+    if (!covered) return;
+    this.travel.classList.toggle('fade', f.trip === 3);
+    const tt = f.tripT;
+    // in over the first quarter, out over the last
+    const a = tt < 0.25 ? tt / 0.25 : tt > 0.75 ? (1 - tt) / 0.25 : 1;
+    this.travel.style.opacity = a.toFixed(3);
+    const text = t(f.sim.s.p.travelKind === 0 ? 'hud.travel.tube' : 'hud.travel.zip');
+    if (this.travelText.textContent !== text) this.travelText.textContent = text;
+  }
+
+  /**
+   * The compass strip: the Pass, every inlet and post, the zipline's anchors
+   * and the waypoint, placed by their bearing from where the camera looks.
+   * Bearings are taken on the frosting unrolled, as the map draws it.
+   */
+  private updateCompass(f: HudFrame): void {
+    const s = f.sim.s;
+    const p = s.p;
+    const marks: { kind: string; u: number; v: number; label?: string }[] = [];
+    marks.push({ kind: 'pass', u: SPAWN.x / R_MAJOR, v: SPAWN.y / R_TUBE, label: t('hud.compass.pass') });
+    for (let i = 1; i < s.inlets.length; i++) marks.push({ kind: s.inlets[i].kind === 2 ? 'post' : 'inlet', u: s.inlets[i].u, v: s.inlets[i].v });
+    if (f.waypoint) marks.push({ kind: 'waypoint', u: f.waypoint.u, v: f.waypoint.v, label: t('hud.compass.waypoint') });
+    const hide = f.trip > 0;
+    this.compass.classList.toggle('hidden', hide);
+    if (hide) return;
+    while (this.compassMarks.length < marks.length) this.compassMarks.push(el('div', 'compass-mark', this.compass));
+    for (let i = 0; i < this.compassMarks.length; i++) {
+      const m = this.compassMarks[i];
+      const mk = marks[i];
+      if (!mk) {
+        m.classList.add('hidden');
+        continue;
+      }
+      const ring = ringAt(0.5 * (p.v + mk.v));
+      const dx = wrapPi(mk.u - p.u) * ring;
+      const dy = (mk.v - p.v) * R_TUBE;
+      const dist = Math.hypot(dx, dy);
+      // bearing in the tangent frame, as the camera's yaw measures it (+u is 0, +v is a quarter turn)
+      const rel = wrapPi(Math.atan2(dy, dx) - f.yaw);
+      const show = dist > 2 && Math.abs(rel) <= COMPASS_HALF;
+      m.classList.toggle('hidden', !show);
+      if (!show) continue;
+      // turning left (positive yaw) moves things to the right of the strip
+      const x = (-rel / COMPASS_HALF) * 50 + 50;
+      m.style.left = `${x.toFixed(2)}%`;
+      const text = mk.label ? `${mk.label} ${fmtInt(Math.round(dist))} m` : '';
+      const k = `${mk.kind}|${text}`;
+      if (m.dataset.k !== k) {
+        m.dataset.k = k;
+        m.className = `compass-mark ${mk.kind}`;
+        m.textContent = text;
+      }
     }
   }
 
@@ -437,7 +563,7 @@ export class Hud {
     this.panel.textContent = '';
     for (const r of rows) {
       const line = el('div', 'panel-row', this.panel);
-      el('span', 'panel-who', line).textContent = t(r.who === 'you' ? 'hud.panel.you' : 'hud.panel.ants');
+      el('span', 'panel-who', line).textContent = t(PANEL_KEYS[r.who]);
       el('span', 'panel-rate', line).textContent = t('unit.perSec', { v: fmtRate(r.perSec) });
       const tr = el('span', `panel-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, line);
       if (r.trend !== 0) tr.innerHTML = arrow(r.trend > 0 ? 'up' : 'down');

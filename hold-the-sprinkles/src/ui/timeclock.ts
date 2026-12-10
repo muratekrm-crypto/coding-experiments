@@ -8,7 +8,7 @@ import { fmtInt, fmtMoney, fmtRate, fmtShare, t, type StrKey } from '../i18n/ind
 import type { UiNav } from '../platform/input.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
-import { activityShares, rateRows, removalSeries, suggestion, type ActivityShares } from './clockdata.ts';
+import { activityShares, rateRows, removalSeries, suggestion, type ActivityShares, type Who } from './clockdata.ts';
 import { el, setText } from './dom.ts';
 import { arrow } from './icons.ts';
 
@@ -19,6 +19,7 @@ export interface ClockHost {
   exportLog(): void;
 }
 
+const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts' };
 const ACTS = ['work', 'walk', 'pour', 'full', 'idle'] as const;
 type Act = (typeof ACTS)[number];
 const ACT_KEYS: Record<Act, StrKey> = {
@@ -88,7 +89,7 @@ export class TimeClockScreen {
     el('span', 'swatch you', legend);
     el('span', 'legend-label', legend).dataset.key = 'clock.you';
     el('span', 'swatch crew', legend);
-    el('span', 'legend-label', legend).dataset.key = 'clock.ants';
+    el('span', 'legend-label', legend).dataset.key = 'clock.crew';
     this.graphMax = el('span', 'clock-graph-max', legend);
     this.graph = document.createElementNS(SVG_NS, 'svg');
     this.graph.setAttribute('viewBox', `0 0 ${GRAPH_W} ${GRAPH_H}`);
@@ -187,7 +188,7 @@ export class TimeClockScreen {
     el('span', 'clock-h num', g).textContent = t('clock.perMin');
     el('span', 'clock-h', g);
     for (const r of rows) {
-      el('span', 'clock-who', g).textContent = t(r.who === 'you' ? 'clock.you' : 'clock.ants');
+      el('span', 'clock-who', g).textContent = t(WHO_KEYS[r.who]);
       el('span', 'num', g).textContent = fmtRate(r.perSec);
       el('span', 'num', g).textContent = fmtMoney(r.mcPerMin);
       const tr = el('span', `clock-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, g);

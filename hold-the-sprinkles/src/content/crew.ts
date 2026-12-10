@@ -35,8 +35,8 @@ export interface CrewDef {
 
 export const CREW: readonly CrewDef[] = [
   { id: 'ants', unlock: 'crew.ants', countItem: 'crew.colonies', countStat: 'antColonies', cap: 8, control: 'placed', arrives: [18, 30] },
-  { id: 'bots', unlock: 'crew.bots', countItem: 'crew.fleet', countStat: 'botFleet', cap: 8, control: 'assigned', arrives: [70, 90], planned: true },
-  { id: 'posts', unlock: 'crew.posts', countItem: 'crew.postCount', countStat: 'postCount', cap: 8, control: 'placed', arrives: [100, 120], planned: true },
+  { id: 'bots', unlock: 'crew.bots', countItem: 'crew.fleet', countStat: 'botFleet', cap: 8, control: 'assigned', arrives: [70, 90] },
+  { id: 'posts', unlock: 'crew.posts', countItem: 'crew.postCount', countStat: 'postCount', cap: 8, control: 'placed', arrives: [100, 120] },
   { id: 'flies', unlock: 'crew.flies', cap: 1, control: 'follows', arrives: [170, 190], planned: true },
 ];
 

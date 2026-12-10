@@ -1,15 +1,20 @@
 // What a press of Interact does where the player stands, and placement mode.
-// Interact opens the Supply Locker or the Time Clock at the Pass, picks up a
-// placed inlet or colony under the reticle (moving is free: everything is
-// refunded), or takes out a free one to put down. While placing, the tool
-// rests; Use sets the thing down where the ghost stands, Interact puts it away.
-// This reads the simulation and returns commands; the rules decide.
+// Interact opens the Supply Locker or the Time Clock at the Pass, takes the
+// zipline at one of its anchors, opens the map to ride the tubes at an inlet,
+// picks up a placed inlet, post or colony under the reticle (moving is free:
+// everything is refunded), or takes out a free one to put down. While placing,
+// the tool rests; Use sets the thing down where the ghost stands, Interact puts
+// it away. From the Glazier's seat nothing is picked up or put down (the hand
+// tools are put away); the map still moves things. This reads the simulation
+// and returns commands; the rules decide.
 
 import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
+import { TOOL_RIDE } from '../content/tools.ts';
 import { atCatalog } from '../sim/catalog.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
+import { boardingInlet, travelling, zipAnchorInReach } from '../sim/travel.ts';
 import { freeToPlace, spotRefusal, type PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
@@ -20,9 +25,21 @@ export const PICK_RADIUS = 0.9;
 export type Target =
   | { t: 'catalog' }
   | { t: 'clock' }
+  | { t: 'zip' }
+  | { t: 'tube'; from: number }
   | { t: 'pickup'; kind: PlaceKind; index: number }
   | { t: 'place'; kind: PlaceKind; free: number }
   | null;
+
+/** What can be put down, in the order Interact offers a free one. */
+const PLACE_ORDER: readonly PlaceKind[] = ['inlet', 'post', 'colony'];
+
+/** The radius a thing being placed covers: an inlet's pour range, a post's circle, a colony's ant range. */
+export function placeRadius(sim: Sim, kind: PlaceKind): number {
+  if (kind === 'inlet') return PLACE_TUNING.inletRange;
+  if (kind === 'post') return sim.d.postRadius;
+  return sim.d.antRange;
+}
 
 export interface Ghost {
   on: boolean;
@@ -60,13 +77,14 @@ export class Interact {
     this.aim.v = _hit[1];
     const g = this.ghost;
     if (this.placing) {
-      if (freeToPlace(sim, this.placing) <= 0) this.placing = null;
+      // nothing is set down from the Glazier's seat or on the way somewhere
+      if (freeToPlace(sim, this.placing) <= 0 || p.tool === TOOL_RIDE || travelling(sim)) this.placing = null;
     }
     if (this.placing) {
       g.on = this.aim.ok;
       g.u = this.aim.u;
       g.v = this.aim.v;
-      g.radius = this.placing === 'inlet' ? PLACE_TUNING.inletRange : sim.d.antRange;
+      g.radius = placeRadius(sim, this.placing);
       if (!this.aim.ok) {
         g.ok = false;
         g.why = 'far';
@@ -87,19 +105,26 @@ export class Interact {
   private findTarget(sim: Sim): Target {
     const s = sim.s;
     const p = s.p;
+    if (travelling(sim)) return null;
     // Pouring comes first: standing at an inlet with something to pour, Interact pours.
     if (s.pouchN > 0 && inletInReach(sim) >= 0) return null;
     if (propDist(sim, 'locker') <= passProp('locker').range + 0.4 && atCatalog(sim)) return { t: 'catalog' };
     if (propDist(sim, 'clock') <= passProp('clock').range + 0.4) return { t: 'clock' };
+    if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
+    // at an inlet with the tube pass, Interact opens the map to choose where to go
+    const from = sim.d.tubePass >= 1 && s.inlets.length > 1 ? boardingInlet(sim) : -1;
+    // the hand tools are put away on the Glazier: nothing is picked up or put down from the seat
+    if (p.tool === TOOL_RIDE) return from >= 0 ? { t: 'tube', from } : null;
+    // what the reticle is on comes before the tube: aiming at an inlet picks it up
     if (this.aim.ok && surfDist(p.u, p.v, this.aim.u, this.aim.v) <= PLACE_TUNING.reach) {
       let best: Target = null;
       let bestD = PICK_RADIUS;
       s.inlets.forEach((inl, i) => {
-        if (inl.kind !== 1) return;
+        if (inl.kind !== 1 && inl.kind !== 2) return;
         const dd = surfDist(this.aim.u, this.aim.v, inl.u, inl.v);
         if (dd < bestD) {
           bestD = dd;
-          best = { t: 'pickup', kind: 'inlet', index: i };
+          best = { t: 'pickup', kind: inl.kind === 1 ? 'inlet' : 'post', index: i };
         }
       });
       s.colonies.forEach((c, i) => {
@@ -111,14 +136,15 @@ export class Interact {
       });
       if (best) return best;
     }
-    const inlets = freeToPlace(sim, 'inlet');
-    if (inlets > 0) return { t: 'place', kind: 'inlet', free: inlets };
-    const colonies = freeToPlace(sim, 'colony');
-    if (colonies > 0) return { t: 'place', kind: 'colony', free: colonies };
+    if (from >= 0) return { t: 'tube', from };
+    for (const kind of PLACE_ORDER) {
+      const free = freeToPlace(sim, kind);
+      if (free > 0) return { t: 'place', kind, free };
+    }
     return null;
   }
 
-  /** Take out a free inlet or colony to put down. */
+  /** Take out a free inlet, post or colony to put down. */
   start(kind: PlaceKind): void {
     this.placing = kind;
   }

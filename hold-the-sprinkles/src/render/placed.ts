@@ -1,7 +1,7 @@
 // What the player puts on the donut, drawn from the simulation's own lists:
-// tube inlets and ant colonies, the see-through ghost that shows where the next
-// one would go, and the ant trails between each colony and the tile its ants
-// are working. Everything here reads state; nothing decides.
+// tube inlets, suction posts and ant colonies, the see-through ghost that shows
+// where the next one would go, and the ant trails between each colony and the
+// tile its ants are working. Everything here reads state; nothing decides.
 //
 // The trails are decoration driven by the real rate (the brief: crew are rates
 // over tiles, what the player sees follows those rates and the count of visible
@@ -25,6 +25,7 @@ const KRAFT = '#C9A27A';
 const KRAFT_DARK = '#A97F57';
 const CHOC = '#3B2218';
 const CHERRY = '#D7263D';
+const BUTTER = '#FFD25A';
 
 /** Ant trail: half width (two lanes side by side), height above the glaze, sample spacing, metres. */
 const TRAIL_HALF = 0.036;
@@ -91,6 +92,71 @@ function inletModel(): MeshBuilder {
     20,
     false,
   );
+  return b;
+}
+
+/** Where a suction post's mouth is: the pour aims there, and what it pulls in flies there. */
+export const POST_MOUTH = 0.92;
+
+/**
+ * A suction post: a cherry skirt flat on the glaze with a dark intake ring, a
+ * chrome column, and the same funnel as a tube inlet on top (it is one), in cherry.
+ */
+function postModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  b.color(CHERRY, 0.5).lathe(
+    [
+      [0.44, -0.04],
+      [0.44, 0.02],
+      [0.36, 0.06],
+      [0.16, 0.12],
+      [0.1, 0.13],
+    ],
+    20,
+    false,
+  );
+  // the intake: a dark ring all the way round, just above the glaze
+  b.color(CHOC, 0.15).lathe(
+    [
+      [0.445, 0.0],
+      [0.445, 0.018],
+    ],
+    20,
+    false,
+  );
+  b.color(CHROME, 0.92).cyl(0, 0, 0.1, 0.72, 0.065, 14);
+  b.color(CHROME, 0.92).cyl(0, 0, 0.34, 0.38, 0.08, 14);
+  b.color(CHERRY, 0.55).lathe(
+    [
+      [0.065, 0.7],
+      [0.09, 0.74],
+      [0.3, 0.9],
+      [0.32, 0.9],
+      [0.32, 0.94],
+    ],
+    20,
+    false,
+  );
+  b.color(CHROME, 0.92).lathe(
+    [
+      [0.32, 0.94],
+      [0.335, 0.955],
+      [0.3, 0.955],
+    ],
+    20,
+    false,
+  );
+  b.color('#5A1019', 0.3).lathe(
+    [
+      [0.3, 0.955],
+      [0.08, 0.76],
+      [0.0, 0.74],
+    ],
+    20,
+    false,
+  );
+  // a butter-yellow band on the column, so that it reads apart from an inlet from afar
+  b.color(BUTTER, 0.45).cyl(0, 0, 0.5, 0.56, 0.07, 14);
   return b;
 }
 
@@ -265,12 +331,15 @@ export class Placed {
   trailMetres = 0;
 
   private readonly inletGeo: BufferGeometry;
+  private readonly postGeo: BufferGeometry;
   private readonly colonyGeo: BufferGeometry;
   private readonly solid: RawShaderMaterial;
   private readonly inlets: Mesh[] = [];
+  private readonly posts: Mesh[] = [];
   private readonly colonies: Mesh[] = [];
   private readonly ghostMat: RawShaderMaterial;
   private readonly ghostInlet: Mesh;
+  private readonly ghostPost: Mesh;
   private readonly ghostColony: Mesh;
   private readonly trailMat: RawShaderMaterial;
   private readonly trailMesh: Mesh;
@@ -281,6 +350,7 @@ export class Placed {
   constructor(shared: Record<string, IUniform>, hdr: boolean) {
     this.solid = makeSolidMaterial(shared, hdr);
     this.inletGeo = inletModel().geometry();
+    this.postGeo = postModel().geometry();
     this.colonyGeo = colonyModel().geometry();
     const defines = hdr ? { HDR_TARGET: 1 } : {};
     this.ghostMat = new RawShaderMaterial({
@@ -294,11 +364,12 @@ export class Placed {
       side: DoubleSide,
     });
     this.ghostInlet = this.fixed(new Mesh(this.inletGeo, this.ghostMat));
+    this.ghostPost = this.fixed(new Mesh(this.postGeo, this.ghostMat));
     this.ghostColony = this.fixed(new Mesh(this.colonyGeo, this.ghostMat));
-    this.ghostInlet.visible = false;
-    this.ghostColony.visible = false;
-    this.ghostInlet.renderOrder = 6;
-    this.ghostColony.renderOrder = 6;
+    for (const g of [this.ghostInlet, this.ghostPost, this.ghostColony]) {
+      g.visible = false;
+      g.renderOrder = 6;
+    }
     const ant = linearRgb('#2A1712');
     const crumbs = ['#FF4FA3', '#FFD25A', '#3FE0D0', '#FAFAF7'].map((h) => {
       const c = linearRgb(h);
@@ -317,7 +388,7 @@ export class Placed {
     this.trailMesh = this.fixed(new Mesh(new BufferGeometry(), this.trailMat));
     this.trailMesh.renderOrder = 5;
     this.trailMesh.visible = false;
-    this.group.add(this.ghostInlet, this.ghostColony, this.trailMesh);
+    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.trailMesh);
     this.group.matrixAutoUpdate = false;
   }
 
@@ -341,12 +412,18 @@ export class Placed {
   update(sim: Sim, dt: number): void {
     const s = sim.s;
     let n = 0;
-    for (const inl of s.inlets) if (inl.kind === 1) n++;
-    this.pool(this.inlets, this.inletGeo, n);
-    let k = 0;
+    let np = 0;
     for (const inl of s.inlets) {
-      if (inl.kind !== 1) continue;
-      const m = this.inlets[k++];
+      if (inl.kind === 1) n++;
+      else if (inl.kind === 2) np++;
+    }
+    this.pool(this.inlets, this.inletGeo, n);
+    this.pool(this.posts, this.postGeo, np);
+    let k = 0;
+    let kp = 0;
+    for (const inl of s.inlets) {
+      if (inl.kind !== 1 && inl.kind !== 2) continue;
+      const m = inl.kind === 1 ? this.inlets[k++] : this.posts[kp++];
       standAt(inl.u, inl.v, 0, m.matrix);
       m.matrixWorld.copy(m.matrix);
     }
@@ -447,9 +524,10 @@ export class Placed {
   /** The see-through model of what is being placed, tinted when the spot is refused. */
   setGhost(kind: PlaceKind | null, u: number, v: number, ok: boolean): void {
     this.ghostInlet.visible = kind === 'inlet';
+    this.ghostPost.visible = kind === 'post';
     this.ghostColony.visible = kind === 'colony';
     if (!kind) return;
-    const m = kind === 'inlet' ? this.ghostInlet : this.ghostColony;
+    const m = kind === 'inlet' ? this.ghostInlet : kind === 'post' ? this.ghostPost : this.ghostColony;
     standAt(u, v, 0, _m);
     m.matrix.copy(_m);
     m.matrixWorld.copy(_m);
@@ -458,6 +536,9 @@ export class Placed {
     else col.set(1.0, 0.32, 0.38);
     this.ghostMat.uniforms.uGhostA.value = ok ? 0.62 : 0.5;
   }
+
+  /** Other things standing on the glaze that cast a soft shadow (busbots, the Glazier): u, v, radius per entry. */
+  readonly extraBlobs: number[] = [];
 
   /** Placed things nearest to (u, v), for soft shadows on the glaze: u, v, radius in metres per entry. */
   nearest(sim: Sim, u: number, v: number, out: number[]): number {
@@ -476,8 +557,12 @@ export class Placed {
       best.splice(at * 4, 0, cu, cv, r, d);
       if (best.length > PLACED_BLOBS * 4) best.length = PLACED_BLOBS * 4;
     };
-    for (const inl of s.inlets) if (inl.kind === 1) consider(inl.u, inl.v, 0.28);
+    for (const inl of s.inlets) {
+      if (inl.kind === 1) consider(inl.u, inl.v, 0.28);
+      else if (inl.kind === 2) consider(inl.u, inl.v, 0.5);
+    }
     for (const c of s.colonies) consider(c.u, c.v, 0.42);
+    for (let i = 0; i < this.extraBlobs.length; i += 3) consider(this.extraBlobs[i], this.extraBlobs[i + 1], this.extraBlobs[i + 2]);
     out.length = 0;
     const n = best.length / 4;
     for (let i = 0; i < n; i++) out.push(best[i * 4], best[i * 4 + 1], best[i * 4 + 2]);
@@ -486,6 +571,7 @@ export class Placed {
 
   dispose(): void {
     this.inletGeo.dispose();
+    this.postGeo.dispose();
     this.colonyGeo.dispose();
     this.trailMesh.geometry.dispose();
   }

@@ -304,6 +304,15 @@ export class Input {
     return this.value(action) > 0.5;
   }
 
+  /** Analog value of an action, 0..1, in the menu context (the map's cursor follows the sticks and the movement keys). */
+  menuValue(action: Action): number {
+    if (this.context !== 'menu') return 0;
+    const i = ACTION_INDEX.get(action)!;
+    if (this.stale[i]) return 0;
+    const v = this.keyVal[i] + this.mouseVal[i] + this.padVal[i];
+    return v > 1 ? 1 : v;
+  }
+
   /** Raw: is the action held on any device, whatever the context? */
   rawDown(action: Action): boolean {
     const i = ACTION_INDEX.get(action)!;

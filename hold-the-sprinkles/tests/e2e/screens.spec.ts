@@ -7,14 +7,17 @@
 // the world is set up, the game is ticked with scripted inputs through its own
 // path (so effects and sounds fire), and frames are drawn on demand.
 //
-// The M1 moments (the toy) and the M2 moments (the catalog, placing, ants, the
-// brush, the scraper, the Time Clock) at 1280 x 800; the full matrix of sizes,
-// languages and screens grows into it as the screens are built.
+// The M1 moments (the toy), the M2 moments (the catalog, placing, ants, the
+// brush, the scraper, the Time Clock) and the M3 moments (the vac, the Glazier,
+// a suction post, busbots, the zipline, a tube ride) at 1280 x 800; the full
+// matrix of sizes, languages and screens grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
-import { BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
+import { BLOCKS_U, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
 import { passProp } from '../../src/content/pass.ts';
+import { TRAVEL } from '../../src/content/travel.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
+import { ALL_CERTS, BUY, own } from './stage.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
@@ -28,7 +31,7 @@ interface Fixture {
   settle?: boolean;
 }
 
-const { R_MAJOR, R_TUBE, V_MAX } = geom;
+const { R_MAJOR, R_TUBE, V_MAX, DU, DV, GU } = geom;
 const chute = passProp('chute');
 
 /** Pluck n sprinkles, re-aiming at the nearest one before each. Runs in the page. */
@@ -40,13 +43,6 @@ const PLUCK_N = `
       h.look(t.yaw, t.pitch);
       h.play(22, { aimYaw: t.yaw, aimPitch: t.pitch, buttons: ${BTN_USE} }, 0);
     }
-  };
-`;
-
-/** Buy through the rules, failing the fixture if a purchase is refused. Runs in the page. */
-const BUY = `
-  const buy = (id, n = 1) => {
-    for (let i = 0; i < n; i++) if (!h.command({ t: 'buy', item: id })) throw new Error('purchase refused: ' + id);
   };
 `;
 
@@ -64,6 +60,41 @@ const OUT_THERE = `
   const u0 = s0.player.u + 7 / ${R_MAJOR};
   const v0 = s0.player.v + 1.5 / ${R_TUBE};
 `;
+
+/** The reference player's shift at two hours, with the map open on the whole placemat. Runs in the page. */
+const MAP_OPEN = `
+  h.fixture('2h');
+  h.overlay('none');
+  h.screen('map');
+  h.mapZoom(1);
+  h.advance(0.3, 3);
+  const bot = h.mapFind('bot', 0);
+  if (!bot) throw new Error('no busbot at two hours');`;
+
+/** Then zoomed in four times on the first busbot, chosen, with the cursor on the nearest block with work. */
+const MAP_ASSIGN = `${MAP_OPEN}
+  h.mapPoint(bot.x, bot.y);
+  h.mapZoom(4);
+  h.mapPoke(false);
+  if (h.mapPeek().mode !== 'assign') throw new Error('the busbot was not chosen: ' + JSON.stringify(h.mapPeek()));
+  let found = false;
+  for (let r = 14; r < 80 && !found; r += 4) {
+    for (let a = 0; a < 16 && !found; a++) {
+      h.mapPoint(bot.x + r * Math.cos(a * Math.PI / 8), bot.y + r * Math.sin(a * Math.PI / 8));
+      if (h.mapPeek().act === 'assign:ok') found = true;
+    }
+  }
+  if (!found) throw new Error('no block with work near the busbot');
+  h.advance(0.3, 3);`;
+
+/** The reference player's shift at two hours, with the Time Clock open. Runs in the page. */
+const CLOCK_CREW = `
+  h.fixture('2h');
+  h.overlay('none');
+  h.screen('clock');
+  h.advance(1.2, 4);
+  const who = [...document.querySelectorAll('.clock-who')].map((e) => e.textContent);
+  if (who.length !== 5) throw new Error('the Time Clock rows are ' + JSON.stringify(who));`;
 
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
@@ -220,6 +251,154 @@ const FIXTURES: Fixture[] = [
       h.screen('clock');
       h.advance(1.2, 4);
       if (document.querySelectorAll('.clock-trend.trend-up svg, .clock-trend.trend-down svg').length !== 2) throw new Error('no trend arrows');`,
+  },
+  // --- M3: logistics and crew --------------------------------------------------
+  {
+    // The vac held down for two thirds of a second: the cone on the glaze, the
+    // nearest sprinkles gone, pieces in the air on their way into the nozzle.
+    name: 'vac',
+    stage: `${own([['vac.unlock', 1]])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 6 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+      h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.42 }, 0);
+      if (!h.command({ t: 'tool', tool: 3 })) throw new Error('vac refused');
+      h.look(0, -0.42);
+      h.overlay('none');
+      const pull = { yaw: 0, aimYaw: 0, aimPitch: -0.42, buttons: ${BTN_USE} };
+      for (let i = 0; i < 4; i++) h.play(10, pull, 1 / 6);
+      h.play(1, pull, 0.06);
+      if (h.feedback().pulls < 8) throw new Error('no pulled pieces drawn');`,
+  },
+  {
+    // The Glazier after two seconds of driving, seen from behind (the default camera).
+    name: 'glazier',
+    stage: `${own([['ride.unlock', 1], ALL_CERTS])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 5 / ${R_TUBE});
+      h.play(1, { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.3 }, 0);
+      if (!h.command({ t: 'tool', tool: 4 })) throw new Error('ride refused');
+      h.look(0.25, -0.3);
+      h.overlay('none');
+      const drive = { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.3, mf: 1 };
+      for (let i = 0; i < 6; i++) h.play(20, drive, 1 / 3);
+      h.play(1, drive, 0.05);`,
+  },
+  {
+    // The same from the seat, with the first-person camera chosen in settings.
+    name: 'glazier-seat',
+    stage: `${own([['ride.unlock', 1], ALL_CERTS])}
+      h.settings({ rideCamera: 'first' });
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 5 / ${R_TUBE});
+      h.play(1, { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.45 }, 0);
+      if (!h.command({ t: 'tool', tool: 4 })) throw new Error('ride refused');
+      h.look(0.25, -0.45);
+      h.overlay('none');
+      const drive = { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.45, mf: 1 };
+      for (let i = 0; i < 6; i++) h.play(20, drive, 1 / 3);
+      h.play(1, drive, 0.05);`,
+  },
+  {
+    // A suction post half a minute after it was set down: the cleared circle
+    // growing round it, pieces skidding in to its intake.
+    name: 'post',
+    stage: `${own([['crew.posts', 1]])}
+      const s0 = h.state();
+      const u0 = s0.player.u + 9 / ${R_MAJOR};
+      const v0 = s0.player.v + 3 / ${R_TUBE};
+      if (!h.command({ t: 'place', kind: 'post', u: u0, v: v0 })) throw new Error('post refused');
+      h.stepTicks(1800, {});
+      h.teleport(u0 - 4 / ${R_MAJOR}, v0 - 2.5 / ${R_TUBE});
+      h.look(Math.atan2(2.5, 4), -0.25);
+      h.overlay('none');
+      for (let i = 0; i < 8; i++) h.play(4, {}, 1 / 15);
+      if (h.feedback().pulls < 3) throw new Error('no pieces pulled into the post');`,
+  },
+  {
+    // Two busbots put on the blocks just out from the Pass, sixteen seconds in.
+    name: 'busbots',
+    stage: `${own([['crew.fleet', 2], ALL_CERTS])}
+      const s0 = h.state();
+      const u1 = s0.player.u + 30 / ${R_MAJOR};
+      const col = ((Math.floor(u1 / ${DU}) % ${GU}) + ${GU}) % ${GU};
+      const row = Math.floor((s0.player.v + ${V_MAX}) / ${DV});
+      const b = Math.floor(row / 64) * ${BLOCKS_U} + Math.floor(col / 64);
+      if (!h.command({ t: 'assign', bot: 0, block: b })) throw new Error('assign refused');
+      if (!h.command({ t: 'assign', bot: 1, block: b + 1 })) throw new Error('assign refused');
+      // sixteen seconds in: the hopper is not full yet, so the bot is still on its first lane
+      h.stepTicks(960, {});
+      h.draw();
+      const at = h.crew().bots[0].at;
+      if (!at) throw new Error('bot 0 not drawn');
+      if (h.crew().bots[0].trip > 0) throw new Error('bot 0 already on its way to unload');
+      // stand a few metres ahead of it, looking back down the lane it has swept
+      h.teleport(at.u + 4.5 / ${R_MAJOR}, at.v - 1.6 / ${R_TUBE});
+      h.look(Math.atan2(1.6, -4.5), -0.32);
+      h.overlay('none');
+      for (let i = 0; i < 3; i++) h.play(6, {}, 0.1);`,
+  },
+  {
+    // The zipline's tower on the inner equator, its cable running off across the hole.
+    name: 'zipline',
+    stage: `${own([['legs.zipline', 1]])}
+      const va = ${(TRAVEL.zipAnchors[0].vDeg * Math.PI) / 180};
+      const ua = ${(TRAVEL.zipAnchors[0].uDeg * Math.PI) / 180};
+      const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(va);
+      h.teleport(ua + 9 / ring, va + 3 / ${R_TUBE});
+      h.look(Math.atan2(-3, -9), 0.16);
+      h.overlay('none');
+      h.advance(0.3, 6);`,
+  },
+  {
+    // Forty per cent of the way across the hole on the zipline.
+    name: 'zip-ride',
+    stage: `${own([['legs.zipline', 1]])}
+      const va = ${(TRAVEL.zipAnchors[0].vDeg * Math.PI) / 180};
+      const ua = ${(TRAVEL.zipAnchors[0].uDeg * Math.PI) / 180};
+      const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(va);
+      h.teleport(ua + 1.5 / ring, va);
+      h.look(Math.PI, 0.1);
+      if (!h.command({ t: 'zip' })) throw new Error('zip refused');
+      h.overlay('none');
+      for (let i = 0; i < 4; i++) h.play(24, {}, 0.4);`,
+  },
+  {
+    // The map two hours into the reference shift: the whole placemat, the cursor on the first busbot.
+    name: 'map',
+    stage: `${MAP_OPEN}
+      h.mapPoint(bot.x, bot.y);
+      h.advance(0.3, 3);`,
+  },
+  // Zoomed in, the first busbot being given a block.
+  { name: 'map-assign', stage: MAP_ASSIGN },
+  { name: 'map-assign-tr', locale: 'tr', stage: MAP_ASSIGN },
+  // The Time Clock two hours in: a row for the player and one for each crew at work.
+  { name: 'timeclock-crew', stage: CLOCK_CREW },
+  { name: 'timeclock-crew-tr', locale: 'tr', stage: CLOCK_CREW },
+  // At work two hours in: the heads-up panel with every crew's rate.
+  {
+    name: 'hud-crew',
+    stage: `h.fixture('2h');
+      h.overlay('none');
+      h.advance(1.2, 4);
+      const rows = document.querySelectorAll('.panel-row').length;
+      if (rows !== 4) throw new Error('the panel has ' + rows + ' rows, not the player and three crews');`,
+  },
+  {
+    // Half way down a tube between two placed inlets.
+    name: 'tube-ride',
+    stage: `${own([['legs.tubePass', 1]])}
+      const s0 = h.state();
+      const u0 = s0.player.u + 8 / ${R_MAJOR};
+      const v0 = s0.player.v + 3 / ${R_TUBE};
+      if (!h.command({ t: 'place', kind: 'inlet', u: u0, v: v0 })) throw new Error('inlet refused');
+      if (!h.command({ t: 'place', kind: 'inlet', u: u0 + 60 / ${R_MAJOR}, v: v0 })) throw new Error('inlet refused');
+      h.teleport(u0 - 1.5 / ${R_MAJOR}, v0);
+      h.look(0, -0.2);
+      const to = h.state().inlets - 1;
+      if (!h.command({ t: 'tube', to })) throw new Error('tube refused');
+      h.overlay('none');
+      for (let i = 0; i < 3; i++) h.play(20, {}, 0.33);`,
   },
 ];
 

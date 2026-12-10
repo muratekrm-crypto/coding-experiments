@@ -5,7 +5,7 @@
 // and the key that opened a screen closes it again. A screen opened from the
 // title or the break card (settings, credits) returns there instead of to play.
 
-import type { Input, UiNav } from '../platform/input.ts';
+import type { Action, Input, UiNav } from '../platform/input.ts';
 import type { Hud } from '../ui/hud.ts';
 import type { Controls } from './controls.ts';
 
@@ -14,6 +14,8 @@ export interface Screen {
   show(): void;
   hide(): void;
   nav(n: UiNav): void;
+  /** An action pressed while this screen is open; true when the screen used it (the map uses Interact). */
+  action?(a: Action): boolean;
 }
 
 /** What a screen was opened over, and what closing it returns to. */
@@ -77,8 +79,9 @@ export class Screens {
    * Actions that arrive while a screen is open. Movement keys move through the
    * menu from the keyboard; the gamepad's stick and d-pad arrive as UiNav instead.
    */
-  action(a: string): boolean {
+  action(a: Action): boolean {
     if (!this.current) return false;
+    if (this.current.action?.(a)) return true;
     if (a.startsWith('move') && this.input.device !== 'kbm') return true;
     switch (a) {
       case 'pause':

@@ -12,7 +12,7 @@ import { focusFirst, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts
 
 type NumKey = keyof typeof RANGES;
 type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
-type ChoiceKey = 'language' | 'useMode' | 'sprintMode' | 'steadyMode' | 'preset';
+type ChoiceKey = 'language' | 'useMode' | 'sprintMode' | 'steadyMode' | 'throttleMode' | 'rideCamera' | 'preset';
 
 type Row =
   | { kind: 'choice'; key: ChoiceKey; options: readonly { value: string; label: () => string }[] }
@@ -43,6 +43,7 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
       { kind: 'choice', key: 'useMode', options: holdToggle },
       { kind: 'choice', key: 'sprintMode', options: holdToggle },
       { kind: 'choice', key: 'steadyMode', options: holdToggle },
+      { kind: 'choice', key: 'throttleMode', options: holdToggle },
       { kind: 'toggle', key: 'autoPour' },
       { kind: 'slider', key: 'mouseSens', show: plain },
       { kind: 'toggle', key: 'invertYMouse' },
@@ -60,6 +61,16 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
       { kind: 'slider', key: 'fov', show: (v) => t('unit.deg', { v: fmtInt(v) }) },
       { kind: 'slider', key: 'speedLimit', show: pct },
       { kind: 'toggle', key: 'reducedMotion' },
+      {
+        kind: 'choice',
+        key: 'rideCamera',
+        options: [
+          { value: 'third', label: () => t('set.rideCamera.third') },
+          { value: 'first', label: () => t('set.rideCamera.first') },
+        ],
+      },
+      { kind: 'toggle', key: 'rideRecentre' },
+      { kind: 'toggle', key: 'tubeFade' },
       { kind: 'toggle', key: 'centreDot' },
       { kind: 'toggle', key: 'highContrastReticle' },
       { kind: 'toggle', key: 'colourBlind' },

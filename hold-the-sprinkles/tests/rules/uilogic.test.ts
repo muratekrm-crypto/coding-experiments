@@ -158,6 +158,12 @@ describe('the interface memory in a save', () => {
     expect(readUi({})).toEqual({ seenLocker: false, visited: [] });
     expect(readUi({ seenLocker: true, visited: ['hands', 3, 'crew', null] })).toEqual({ seenLocker: true, visited: ['hands', 'crew'] });
     expect(readUi({ seenLocker: 'yes', visited: 'hands' })).toEqual({ seenLocker: false, visited: [] });
+    // the map's waypoint comes back only when it is a real spot on the frosting
+    expect(readUi({ visited: [], waypoint: [1.5, -0.4] })).toEqual({ seenLocker: false, visited: [], waypoint: [1.5, -0.4] });
+    expect(readUi({ visited: [], waypoint: [1.5, 9] })).toEqual({ seenLocker: false, visited: [] });
+    expect(readUi({ visited: [], waypoint: [NaN, 0] })).toEqual({ seenLocker: false, visited: [] });
+    expect(readUi({ visited: [], waypoint: ['1', 0] })).toEqual({ seenLocker: false, visited: [] });
+    expect(readUi({ visited: [], waypoint: [1, 0, 2] })).toEqual({ seenLocker: false, visited: [] });
     expect(readUi({ visited: Array.from({ length: 40 }, (_, k) => `p${k}`) })!.visited).toHaveLength(16);
   });
 });

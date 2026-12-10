@@ -27,6 +27,7 @@ import {
   botCellOf,
   botDuty,
   botRate,
+  botTripSecs,
   inletInReach,
   nearestInletDist,
   postIdle,
@@ -87,7 +88,7 @@ describe('busbots', () => {
     expect(sim.s.bots).toEqual([]);
     own(sim, { 'crew.bots': 1 });
     run(sim, CREW_EVERY);
-    expect(sim.s.bots).toEqual([{ block: -1, k: 0, acc: 0 }]);
+    expect(sim.s.bots).toEqual([{ block: -1, k: 0, acc: 0, fill: 0, trip: 0, tripLen: 0 }]);
     own(sim, { 'crew.fleet': 2 });
     run(sim, CREW_EVERY);
     expect(sim.s.bots.length).toBe(1 + 2);
@@ -123,7 +124,7 @@ describe('busbots', () => {
     }
   });
 
-  it('sweep at width x speed x their duty, take everything they cover and nothing past it, and are paid at once', () => {
+  it('sweep at width x speed, take everything they cover and nothing past it, and are paid at once', () => {
     const sim = botGame();
     const b = blockAt(sim, 30);
     sim.ev.length = 0;
@@ -133,7 +134,11 @@ describe('busbots', () => {
     const t0 = sim.s.tick;
     run(sim, 600);
     const bot = sim.s.bots[0];
-    const budget = sim.d.botWidth * sim.d.botSpeed * botDuty(sim, b) * crewSteps(t0, 600) * (CREW_EVERY / 60);
+    // ten seconds is half a hopper: all of it went on sweeping
+    const secs = crewSteps(t0, 600) * (CREW_EVERY / 60);
+    const budget = sim.d.botWidth * sim.d.botSpeed * secs;
+    expect(bot.fill).toBeCloseTo(secs, 9);
+    expect(bot.trip).toBe(0);
     let area = 0;
     let taken = 0;
     let value = 0;
@@ -159,8 +164,56 @@ describe('busbots', () => {
     expect(sim.s.valueBy[SRC_BOTS]).toBe(value);
     expect(sim.s.money - money0).toBe(value);
     expect(sim.botCell[0]).toBe(botCellOf(b, bot.k));
-    // the rate the map quotes, against what the sprinkles on those cells came to
-    const rate = taken / 10;
+    // the rate while sweeping, against what the sprinkles on those cells came to
+    const sweeping = taken / secs;
+    const full = botRate(sim, b) / botDuty(sim, b);
+    expect(sweeping).toBeGreaterThan(full * 0.85);
+    expect(sweeping).toBeLessThan(full * 1.15);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('drive to the nearest inlet and back when the hopper is full, sweeping nothing on the way; over each cycle that is their duty', () => {
+    const sim = botGame();
+    const b = blockAt(sim, 30);
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: b })).toBe(true);
+    const bot = sim.s.bots[0];
+    const t = BOT_TUNING;
+    const trip = botTripSecs(sim, b);
+    // the trip: there and back at travelMult times the sweeping speed, and the unloading
+    const dist = nearestInletDist(sim, blockCenterU(b), blockCenterV(b));
+    expect(trip).toBeCloseTo((2 * dist) / (sim.d.botSpeed * t.travelMult) + t.unloadSecs, 12);
+    expect(botDuty(sim, b)).toBeCloseTo(t.hopperSecs / (t.hopperSecs + trip), 12);
+    let ticks = 0;
+    while (bot.trip === 0 && ticks < 30 * 60) {
+      run(sim, 1);
+      ticks++;
+    }
+    // the hopper filled after hopperSecs of sweeping (to the crew step)
+    expect(Math.abs(ticks / 60 - t.hopperSecs)).toBeLessThanOrEqual(CREW_EVERY / 60);
+    expect(bot.fill).toBe(t.hopperSecs);
+    expect(bot.tripLen).toBeCloseTo(trip, 9);
+    expect(bot.trip).toBeLessThanOrEqual(bot.tripLen);
+    const k0 = bot.k;
+    const taken0 = sim.s.removedBy[SRC_BOTS];
+    const cell0 = sim.botCell[0];
+    // on the way: nothing is swept and the lanes wait where they were
+    run(sim, Math.floor((bot.trip - 0.2) * 60));
+    expect(bot.trip).toBeGreaterThan(0);
+    expect(bot.k).toBe(k0);
+    expect(sim.s.removedBy[SRC_BOTS]).toBe(taken0);
+    expect(sim.botCell[0]).toBe(cell0);
+    run(sim, 30);
+    // back: the hopper is empty and the bot sweeps on from where it stopped
+    expect(bot.trip).toBe(0);
+    expect(bot.tripLen).toBe(0);
+    expect(bot.fill).toBeLessThan(0.5);
+    expect(sim.s.removedBy[SRC_BOTS]).toBeGreaterThan(taken0);
+    // over three whole cycles the bot takes what the map quotes (the density of these cells against the average)
+    const before = sim.s.removedBy[SRC_BOTS];
+    const cycle = t.hopperSecs + trip;
+    run(sim, Math.round(3 * cycle * 60));
+    const rate = (sim.s.removedBy[SRC_BOTS] - before) / (3 * cycle);
     expect(rate).toBeGreaterThan(botRate(sim, b) * 0.85);
     expect(rate).toBeLessThan(botRate(sim, b) * 1.15);
     assertConservation(sim);
@@ -294,7 +347,7 @@ describe('busbots', () => {
     run(sim, 120);
     expect(sim.s.removedBy[SRC_BOTS]).toBe(taken);
     expect(sim.botCell[0]).toBe(-1);
-    expect(sim.s.bots[0]).toEqual({ block: -1, k: 0, acc: 0 });
+    expect(sim.s.bots[0]).toMatchObject({ block: -1, k: 0, acc: 0 });
   });
 });
 

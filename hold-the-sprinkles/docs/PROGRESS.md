@@ -160,8 +160,8 @@
   Glazier with its hopper and self-unloading; tube rides between inlets (tube pass), the pager and the
   zipline; suction posts; busbots sweeping blocks in lanes with the duty a trip to the nearest inlet
   leaves them, and the route planner (a waiting planned bot looks again about once a second); moving
-  anything placed in one go; save format 3 with migration from 2. Every M3 catalog row stays planned
-  (not offered) until its interface and its balance are in.
+  anything placed in one go; save format 3 with migration from 2. The M3 catalog rows stayed planned
+  (not offered) until their interface was in; they are now unmarked (below).
 - Away progress (rules): `src/sim/away.ts` credits an absence as crew time a second at a step, at most
   `awayMinutes` (30; the night-shift perk doubles it), stopping early when the crew run out of work;
   the credited time goes on the shift clock and into the Time Clock's record; the player's tools stop.
@@ -185,13 +185,36 @@
   hour and 13-19 minutes after, with no level over three times its half hour's median and a start
   median of 77-108 s; purchase gaps 44-46 s (median) and at most 3:17.
 
+### M3 interface so far
+- Drawn and played: the vac in the hand with its cone on the glaze and pulled pieces flying into the
+  nozzle; the Glazier with its third-person camera (and a seat view), its hopper and self-unloading;
+  tube rides and the zipline seen from inside; suction posts pulling; busbots sweeping their lanes and
+  driving to the inlet to unload (D110); the waypoint on the compass and in the world.
+- The map (D111-D113; `src/ui/map.ts`, `src/ui/mapgeom.ts`): the frosting unrolled onto a placemat ring
+  with the Pass at six o'clock; coverage from the per-tile counts, zone outlines and numbers, inlets,
+  posts and colonies with their reach, busbots with their blocks, the zipline, the waypoint and the
+  player; zoom 1-8x and pan; set and clear a waypoint (kept in the save with the screen memory), move
+  anything placed for a full refund, give a busbot a block, ride the tube to another inlet (Interact at
+  an inlet opens it). Mouse, keyboard and gamepad all work it; M (pad View) closes it straight back to
+  play. The busbot list and a key on the side.
+- The Time Clock and the heads-up panel have a row for each crew hired: ants, busbots, suction posts;
+  the graph's second line is all crew.
+- Every M3 catalog and crew row is unmarked: the shipped game offers them, and a plain
+  `npm run balance` plays them (every gated band met on the house seed in `npm run check`).
+- Tests: `tests/rules/mapgeom.test.ts` (the projection: rims, the Pass at six o'clock, every tile on the
+  image, headings, reach circles, blocks), `tests/e2e/map.spec.ts` (real keys and clicks: a waypoint set
+  and cleared, zoom, an inlet moved, a busbot given a block, M closing to play, a tube ride chosen on
+  the map, the zipline, a waypoint kept with the shift), the Time Clock rows in
+  `tests/rules/clockdata.test.ts`, screen moments for the vac, the Glazier (and its seat), a post,
+  busbots, the zipline and a ride on it, a tube ride, the map (whole, zoomed with a busbot being given a
+  block, in Turkish), the Time Clock and the heads-up panel at two hours.
+
 ### Next in M3
-- Interface: catalog text for the M3 rows, the vac and the Glazier in view (and the Glazier's
-  third-person camera), tube rides and the zipline, posts and busbots drawn, the map (coverage, zones,
-  inlets, crew ranges, assigning bots, moving things), the Time Clock's crew rows, sounds, and the
-  real-input five minutes (D92). Then M3's rows lose their `planned` mark, so the shipped game and a
-  plain `npm run balance` play them.
-- Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots.
+- Sounds for the vac, the Glazier, tube rides, the zipline and busbots; the real-input five minutes
+  (D92) and browser tests for away progress, the third-person view and the M3 prompts; the full balance
+  run and `docs/BALANCE.md` regenerated without `HTS_UNPLAN`.
+- Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots
+  in `docs/screenshots/m3`.
 
 ### Open problems
 - The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.54-1.61 (the

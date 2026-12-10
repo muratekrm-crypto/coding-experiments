@@ -15,8 +15,11 @@ import {
   ACT_WALK,
   ACT_WORK,
   G_ANTS,
+  G_BOTS,
   G_COUNT,
+  G_FLIES,
   G_HAND,
+  G_POSTS,
   G_TOOLS,
   H_ACT,
   H_REM,
@@ -28,8 +31,19 @@ import {
 } from '../sim/state.ts';
 
 /** Who the Time Clock splits the work into: the player, then each crew type built so far. */
-export type Who = 'you' | 'ants';
-export const WHO_GROUPS: Record<Who, readonly number[]> = { you: [G_HAND, G_TOOLS], ants: [G_ANTS] };
+export type Who = 'you' | 'ants' | 'bots' | 'posts';
+export const WHO_GROUPS: Record<Who, readonly number[]> = { you: [G_HAND, G_TOOLS], ants: [G_ANTS], bots: [G_BOTS], posts: [G_POSTS] };
+/** Every crew's work together, for the graph's second line (the swarm parked on a flag is crew too). */
+export const CREW_GROUPS: readonly number[] = [G_ANTS, G_BOTS, G_POSTS, G_FLIES];
+
+/** The player, then each crew type that has been hired, in the order they arrive. */
+export function whoRows(sim: Sim): Who[] {
+  const out: Who[] = ['you'];
+  if (sim.d.antsUnlocked >= 1) out.push('ants');
+  if (sim.d.botsUnlocked >= 1) out.push('bots');
+  if (sim.d.postsUnlocked >= 1) out.push('posts');
+  return out;
+}
 
 export interface RateRow {
   who: Who;
@@ -58,8 +72,7 @@ export function rateRows(sim: Sim): RateRow[] {
   recent(sim, 60, wNow);
   recent(sim, 120, wTwo);
   const out: RateRow[] = [];
-  const whos: Who[] = sim.d.antsUnlocked >= 1 ? ['you', 'ants'] : ['you'];
-  for (const who of whos) {
+  for (const who of whoRows(sim)) {
     const g = WHO_GROUPS[who];
     const secs = Math.max(1e-6, wNow.secs);
     const rem = sum(wNow.c, H_REM, g);
@@ -185,7 +198,7 @@ export function removalSeries(sim: Sim): { you: number[]; crew: number[] } {
     let y = 0;
     let c = 0;
     for (const g of WHO_GROUPS.you) y += s.hist[b * H_W + H_REM + g] - s.hist[a * H_W + H_REM + g];
-    for (const g of WHO_GROUPS.ants) c += s.hist[b * H_W + H_REM + g] - s.hist[a * H_W + H_REM + g];
+    for (const g of CREW_GROUPS) c += s.hist[b * H_W + H_REM + g] - s.hist[a * H_W + H_REM + g];
     you.push(y / step);
     crew.push(c / step);
   }

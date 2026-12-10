@@ -57,10 +57,25 @@ export interface TestHooks {
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
   openScreen(): string | null;
+  /** The map: what it is doing, where its cursor is (map pixels), what a press would do, and the waypoint. */
+  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; waypoint: [number, number] | null };
+  /** Put the map's cursor on map pixel (x, y), as the stick would. */
+  mapPoint(x: number, y: number): void;
+  /** A thing on the map ('inlet', 'bot', ...): where it is drawn (map pixels) and where it lies, or null. */
+  mapFind(kind: string, index: number): { x: number; y: number; u: number; v: number } | null;
+  /** The map pixel a point of the frosting is drawn at, and the page point (CSS pixels) a map pixel is at. */
+  mapPixel(u: number, v: number): [number, number];
+  mapClient(x: number, y: number): [number, number];
+  /** Press at the map's cursor as the pad would (A, or X with alt). */
+  mapPoke(alt: boolean): void;
+  /** Zoom the map to a level (1, 2, 4, 8) about its cursor. */
+  mapZoom(z: number): void;
   /** Start placing a free inlet or colony (the ghost follows the aim). */
-  startPlacing(kind: 'inlet' | 'colony'): void;
+  startPlacing(kind: 'inlet' | 'colony' | 'post'): void;
   /** What the renderer shows of placed things: trails drawn and their length. */
   placed(): { trails: number; metres: number; ghost: boolean; lane: number };
+  /** The busbots as the rules have them, where each is drawn, and how many are out on a trip to an inlet. */
+  crew(): { bots: { block: number; k: number; fill: number; trip: number; tripLen: number; at: { u: number; v: number } | null }[]; drawn: number; onTrip: number };
   /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
   look(yaw: number, pitch: number): void;
   lookAt(u: number, v: number): void;
@@ -115,7 +130,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;
@@ -168,6 +183,13 @@ export interface ScreenHooks {
   open(name: ScreenName): void;
   close(): void;
   current(): string | null;
+  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number };
+  mapPoint(x: number, y: number): void;
+  mapFind(kind: string, index: number): { x: number; y: number; u: number; v: number } | null;
+  mapPixel(u: number, v: number): [number, number];
+  mapClient(x: number, y: number): [number, number];
+  mapPoke(alt: boolean): void;
+  mapZoom(z: number): void;
 }
 
 /** The title and the shift manager, owned by the entry point. */
@@ -209,6 +231,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         pouchN: s.pouchN,
         pouchCap: gm.sim.d.pouchCap,
         pouring: s.pourInlet >= 0,
+        inlets: s.inlets.length,
+        travel: { t: p.travelT, kind: p.travelKind },
         tool: p.tool,
         player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist },
         camera: { yaw: gm.parts.controls.yaw, pitch: gm.parts.controls.pitch },
@@ -314,6 +338,35 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     openScreen() {
       return screens ? screens.current() : null;
     },
+    mapPeek() {
+      if (!screens) throw new Error('no screens');
+      const w = need().waypoint;
+      return { ...screens.mapPeek(), waypoint: w ? [w.u, w.v] : null };
+    },
+    mapPoint(x, y) {
+      if (!screens) throw new Error('no screens');
+      screens.mapPoint(x, y);
+    },
+    mapFind(kind, index) {
+      if (!screens) throw new Error('no screens');
+      return screens.mapFind(kind, index);
+    },
+    mapPixel(u, v) {
+      if (!screens) throw new Error('no screens');
+      return screens.mapPixel(u, v);
+    },
+    mapClient(x, y) {
+      if (!screens) throw new Error('no screens');
+      return screens.mapClient(x, y);
+    },
+    mapPoke(alt) {
+      if (!screens) throw new Error('no screens');
+      screens.mapPoke(alt);
+    },
+    mapZoom(z) {
+      if (!screens) throw new Error('no screens');
+      screens.mapZoom(z);
+    },
     startPlacing(kind) {
       need().interact.start(kind);
     },
@@ -322,6 +375,15 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const pl = gm.parts.renderer.placed;
       // lane: length in metres of the last scraper run the lane guide remembers (0: none)
       return { trails: pl.trails, metres: pl.trailMetres, ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0 };
+    },
+    crew() {
+      const gm = need();
+      const cv = gm.parts.renderer.crew;
+      return {
+        bots: gm.sim.s.bots.map((b, i) => ({ block: b.block, k: b.k, fill: b.fill, trip: b.trip, tripLen: b.tripLen, at: cv.botAt(i) })),
+        drawn: cv.botsDrawn,
+        onTrip: cv.botsOnTrip,
+      };
     },
     look(yaw, pitch) {
       need().parts.controls.setView(yaw, pitch);
@@ -375,6 +437,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         flyers: r.fx.fired.flyer,
         shines: r.fx.fired.shine,
         pours: r.fx.fired.pour,
+        pulls: r.fx.fired.pull,
         jabs: r.hand.jabs,
         sounds: Object.fromEntries(gm.parts.audio.played),
         audioRunning: gm.parts.audio.running,

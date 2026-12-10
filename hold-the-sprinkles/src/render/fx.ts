@@ -5,6 +5,8 @@
 //   Flyers  a plucked sprinkle pops off the glaze, spins and arcs into the pouch
 //   Pours   while pouring, sprinkles leave the pouch and arc into the inlet's
 //           mouth, one piece per sprinkle poured, in a stream as wide as the rate
+//   Pulls   the vac and the suction posts: a sprinkle skids a little way over
+//           the glaze toward the mouth, lifts, and is drawn in, faster and faster
 //   Shines  the small glint left on the glaze where it sat
 
 import {
@@ -25,7 +27,9 @@ import { TOPPINGS } from '../content/toppings.ts';
 import { PLACE, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
-const FLYER_CAP = 96;
+const FLYER_CAP = 160;
+/** Mouths that pulled pieces fly to: 0 is the vac's nozzle, 1..8 the suction posts. */
+export const SUCK_SLOTS = 9;
 const SHINE_CAP = 48;
 
 /** Seconds for a plucked sprinkle to reach the pouch (the brief asks for under 180 ms). */
@@ -34,6 +38,9 @@ export const PLUCK_FLIGHT = 0.165;
 export const POUR_FLIGHT = 0.42;
 /** Poured pieces drawn per display frame at most; a faster pour widens the stream instead. */
 export const POUR_PIECES_PER_FRAME = 6;
+/** Seconds for a pulled sprinkle to reach the vac's nozzle, and a post's mouth. */
+export const VAC_FLIGHT = 0.26;
+export const POST_FLIGHT = 0.6;
 
 const FLYER_VERT = /* glsl */ `
 ${HEADER}
@@ -43,7 +50,7 @@ ${PLACE}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
-in vec4 aAnim;            // birth time, duration, kind (0 pluck, 1 + half-width for a pour), seed
+in vec4 aAnim;            // birth time, duration, kind (0 pluck, 1 + half-width for a pour, -1 - mouth for a pull), seed
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uVar[6];
@@ -54,6 +61,7 @@ uniform vec3 uPouch;      // world position plucked pieces fly to
 uniform vec3 uPourFrom;   // where poured pieces come into view: the pouch held out, at the bottom of the view
 uniform vec3 uFunnel;     // world position of the mouth being poured into
 uniform vec3 uFunnelN;    // surface normal there
+uniform vec3 uSuckTo[${SUCK_SLOTS}]; // mouths that pull: the vac's nozzle, then the posts
 uniform vec2 uSize;
 out vec3 vN;
 out vec3 vWorld;
@@ -78,7 +86,24 @@ void main() {
   vec3 lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
   vec3 ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
   vec3 centre;
-  if (aAnim.z >= 1.0) {
+  if (aAnim.z <= -0.5) {
+    // Pulled: a short skid over the glaze toward the mouth, then up and in,
+    // faster and faster, shrinking as it goes in.
+    vec3 target = uSuckTo[clamp(int(-aAnim.z - 0.5), 0, ${SUCK_SLOTS - 1})];
+    vec3 start = pl.P + pl.N * (uSize.y * 0.5);
+    vec3 dir = target - start;
+    float up = dot(dir, pl.N);
+    vec3 skid = dir - pl.N * up;
+    float e = t * t * (0.35 + 0.65 * t);
+    float lift = smoothstep(0.18, 0.55, t);
+    vec3 side = normalize(cross(pl.N, skid) + vec3(1e-5, 0.0, 0.0));
+    float wob = sin(t * 34.0 + seed * 20.0) * 0.012 * (1.0 - lift);
+    centre = start + skid * (e + 0.06 * (1.0 - lift) * smoothstep(0.0, 0.18, t) / max(1.0, length(skid))) + pl.N * (up * e * lift) + side * wob;
+    size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * mix(1.0, 0.45, t * t);
+    tumble = t * (11.0 + 7.0 * seed);
+    lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
+    ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
+  } else if (aAnim.z >= 1.0) {
     // Poured: from the pouch, over a low arc, down into the mouth. The pieces
     // leave from a disc as wide as the stream and narrow into the funnel.
     float w = aAnim.z - 1.0;
@@ -220,7 +245,7 @@ export class Effects {
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
   time = 0;
   /** Counters for the feedback tests: how many of each cue have fired. */
-  readonly fired = { flyer: 0, shine: 0, pour: 0 };
+  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0 };
   private readonly flyers: (Ring | null)[] = TOPPINGS.map(() => null);
   private readonly shine: Ring;
   private readonly assets: ToppingAssets[];
@@ -229,6 +254,8 @@ export class Effects {
   readonly uPourFrom: IUniform = { value: new Vector3() };
   readonly uFunnel: IUniform = { value: new Vector3() };
   readonly uFunnelN: IUniform = { value: new Vector3(0, 1, 0) };
+  /** World positions of the mouths that pull: 0 the vac's nozzle, 1..8 the suction posts. */
+  readonly uSuckTo: IUniform<Vector3[]> = { value: Array.from({ length: SUCK_SLOTS }, () => new Vector3()) };
   readonly uCamRight: IUniform = { value: new Vector3(1, 0, 0) };
   readonly uCamUp: IUniform = { value: new Vector3(0, 1, 0) };
   private readonly shared: Record<string, IUniform>;
@@ -265,7 +292,15 @@ export class Effects {
         glslVersion: GLSL3,
         vertexShader: FLYER_VERT,
         fragmentShader: a.material.fragmentShader,
-        uniforms: { ...a.uniforms, uFxTime: this.uFxTime, uPouch: this.uPouch, uPourFrom: this.uPourFrom, uFunnel: this.uFunnel, uFunnelN: this.uFunnelN },
+        uniforms: {
+          ...a.uniforms,
+          uFxTime: this.uFxTime,
+          uPouch: this.uPouch,
+          uPourFrom: this.uPourFrom,
+          uFunnel: this.uFunnel,
+          uFunnelN: this.uFunnelN,
+          uSuckTo: this.uSuckTo,
+        },
         side: a.material.side,
         defines: this.hdr ? { HDR_TARGET: 1 } : {},
       });
@@ -300,6 +335,15 @@ export class Effects {
     const id = (Math.floor(this.rnd() * 4096 * 1024) << 4) | Math.floor(this.rnd() * 16);
     emit(this.flyerRing(topping), id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
     this.fired.pour++;
+  }
+
+  /**
+   * A sprinkle is pulled off the glaze into a mouth: 0 the vac's nozzle, 1..8 a
+   * suction post (uSuckTo). id is the sprinkle's slot ((cell << 4) | slot).
+   */
+  pull(topping: number, id: number, mouth: number, flight: number, delay = 0): void {
+    emit(this.flyerRing(topping), id, this.time + delay, flight, -1 - mouth, this.rnd());
+    this.fired.pull++;
   }
 
   update(dt: number): void {

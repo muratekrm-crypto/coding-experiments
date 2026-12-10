@@ -4,7 +4,7 @@
 // and writes save files. The slot writer keeps the compressed regions between
 // saves so that only regions that changed are encoded again.
 
-import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import { TOTAL_SPRINKLES, V_MAX } from '../sim/geom.ts';
 import { REGIONS, SaveError, encodeRegionCells, makeHeader, regionCells, restoreState, type SaveHeader } from '../sim/serialize.ts';
 import { attachSim, type Sim } from '../sim/state.ts';
 import type { World } from '../sim/worldgen.ts';
@@ -18,6 +18,8 @@ export interface UiMemory {
   seenLocker: boolean;
   /** Catalog branches the player has looked at (their tabs stop blinking). */
   visited: string[];
+  /** The waypoint set on the map, [u, v] in radians, if one is set. */
+  waypoint?: [number, number];
 }
 
 /** Presentation state saved with the game: where the camera looked, what the interface remembers. */
@@ -142,9 +144,14 @@ export async function restore(rec: SaveRecord, worldFor: (seed: number) => World
 /** Interface memory from a save, or nothing if it is missing or malformed. */
 export function readUi(raw: unknown): UiMemory | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const r = raw as { seenLocker?: unknown; visited?: unknown };
+  const r = raw as { seenLocker?: unknown; visited?: unknown; waypoint?: unknown };
   const visited = Array.isArray(r.visited) ? r.visited.filter((x): x is string => typeof x === 'string').slice(0, 16) : [];
-  return { seenLocker: r.seenLocker === true, visited };
+  const out: UiMemory = { seenLocker: r.seenLocker === true, visited };
+  const w = r.waypoint;
+  if (Array.isArray(w) && w.length === 2 && typeof w[0] === 'number' && typeof w[1] === 'number' && Number.isFinite(w[0]) && Math.abs(w[1]) <= V_MAX) {
+    out.waypoint = [w[0], w[1]];
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

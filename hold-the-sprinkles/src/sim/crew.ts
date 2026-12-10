@@ -13,7 +13,7 @@ import { BOT_TUNING } from '../content/crew.ts';
 import { botCap } from './catalog.ts';
 import { wrapPi } from './dmath.ts';
 import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
-import { pay, removeBits, tileOriginCell } from './removal.ts';
+import { pay, removeBits, removeBitsFx, tileOriginCell } from './removal.ts';
 import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type Sim } from './state.ts';
 
 /** Crew act every this many ticks (10 Hz). */
@@ -193,7 +193,7 @@ function postWork(sim: Sim, i: number, want: number): number {
         bits |= bit;
         n++;
       }
-      const took = removeBits(sim, cell, bits, SRC_POSTS);
+      const took = removeBitsFx(sim, cell, bits, SRC_POSTS);
       if (took > 0) {
         const mc = val * took;
         s.valueBy[SRC_POSTS] += mc;
@@ -273,13 +273,23 @@ export function nearestInletDist(sim: Sim, u: number, v: number): number {
 }
 
 /**
+ * Seconds a bot working block b takes to drive to the nearest inlet, unload and
+ * come back: measured from the block's centre, so that every trip from a block
+ * is the same length and the map can quote it.
+ */
+export function botTripSecs(sim: Sim, b: number): number {
+  const dist = nearestInletDist(sim, blockCenterU(b), blockCenterV(b));
+  return (2 * dist) / (sim.d.botSpeed * BOT_TUNING.travelMult) + BOT_TUNING.unloadSecs;
+}
+
+/**
  * Share of its time a bot working block b spends sweeping, the rest going on
- * round trips to the nearest inlet and unloading there (BOT_TUNING).
+ * round trips to the nearest inlet and unloading there (BOT_TUNING). A bot
+ * really does sweep for hopperSecs and then make the trip, so this is its
+ * average over each cycle.
  */
 export function botDuty(sim: Sim, b: number): number {
-  const dist = nearestInletDist(sim, blockCenterU(b), blockCenterV(b));
-  const trip = (2 * dist) / (sim.d.botSpeed * BOT_TUNING.travelMult) + BOT_TUNING.unloadSecs;
-  return BOT_TUNING.hopperSecs / (BOT_TUNING.hopperSecs + trip);
+  return BOT_TUNING.hopperSecs / (BOT_TUNING.hopperSecs + botTripSecs(sim, b));
 }
 
 /** Sprinkles a second one bot takes from a fresh block b (the rate the map and the Time Clock quote). */
@@ -330,21 +340,38 @@ export function nextBlock(sim: Sim, from: number, bot: number): number {
 /** Add the bots the fleet has grown by (they arrive with no block). */
 export function syncBots(sim: Sim): void {
   const cap = botCap(sim.d);
-  while (sim.s.bots.length < cap) sim.s.bots.push({ block: -1, k: 0, acc: 0 });
+  while (sim.s.bots.length < cap) sim.s.bots.push({ block: -1, k: 0, acc: 0, fill: 0, trip: 0, tripLen: 0 });
 }
 
+/** Below this many seconds a hopper counts as full and a trip as over (sums of 0.1 s steps are not exact). */
+const BOT_EPS = 1e-9;
+
 /**
- * Bot i sweeps on for `secs` seconds: it covers width x speed x duty square
- * metres of its block's lanes and takes everything on them. Finished tiles and
- * uncertified ones it plans around at no cost. At the end of its block it waits
- * for the player, or, with the route planner, takes the nearest block with work;
- * a planned bot that found none looks again when `replan` is set (about once a
+ * Bot i works on for `secs` seconds. While sweeping it covers width x speed
+ * square metres a second of its block's lanes and takes everything on them;
+ * finished tiles and uncertified ones it plans around at no cost. After
+ * hopperSecs of sweeping its hopper is full and it drives to the nearest inlet
+ * to unload and back (botTripSecs), sweeping nothing on the way; over a cycle
+ * that comes to botDuty of its time. At the end of its block it waits for the
+ * player, or, with the route planner, takes the nearest block with work; a
+ * planned bot that found none looks again when `replan` is set (about once a
  * second), so a zone certified later gets its bots without the player's help.
  */
 function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
   const s = sim.s;
-  const w = sim.world;
   const b = s.bots[i];
+  // a trip under way is finished whatever happens to the block
+  let t = secs;
+  if (b.trip > 0) {
+    const use = Math.min(t, b.trip);
+    b.trip -= use;
+    t -= use;
+    if (b.trip <= BOT_EPS) {
+      b.trip = 0;
+      b.tripLen = 0;
+      b.fill = 0;
+    }
+  }
   if (b.block >= 0 && b.k >= BLOCK_CELLS && replan && sim.d.botPlanner >= 1) {
     const next = nextBlock(sim, b.block, i);
     if (next >= 0) {
@@ -358,7 +385,41 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
     if (i < sim.botCell.length) sim.botCell[i] = -1;
     return;
   }
-  b.acc += sim.d.botWidth * sim.d.botSpeed * botDuty(sim, b.block) * secs;
+  const full = BOT_TUNING.hopperSecs;
+  const perSec = sim.d.botWidth * sim.d.botSpeed;
+  while (t > BOT_EPS && b.trip === 0) {
+    const use = Math.min(t, full - b.fill);
+    t -= use;
+    b.fill += use;
+    b.acc += perSec * use;
+    if (!sweep(sim, i)) return;
+    if (b.fill >= full - BOT_EPS) {
+      // the hopper is full: off to the nearest inlet and back
+      b.fill = full;
+      b.tripLen = botTripSecs(sim, b.block);
+      b.trip = b.tripLen;
+      const ride = Math.min(t, b.trip);
+      b.trip -= ride;
+      t -= ride;
+      if (b.trip <= BOT_EPS) {
+        b.trip = 0;
+        b.tripLen = 0;
+        b.fill = 0;
+      }
+    }
+  }
+  if (i < sim.botCell.length) sim.botCell[i] = b.k < BLOCK_CELLS ? botCellOf(b.block, b.k) : -1;
+}
+
+/**
+ * Bot i takes the cells its carried work (acc, square metres) covers, in lane
+ * order. Returns false when that finished the block (the bot then waits, or
+ * the planner gives it the next one).
+ */
+function sweep(sim: Sim, i: number): boolean {
+  const s = sim.s;
+  const w = sim.world;
+  const b = s.bots[i];
   while (b.k < BLOCK_CELLS) {
     const cell = botCellOf(b.block, b.k);
     const t = tileOfCell(cell);
@@ -380,10 +441,7 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
       pay(sim, mc);
     }
   }
-  if (b.k < BLOCK_CELLS) {
-    if (i < sim.botCell.length) sim.botCell[i] = botCellOf(b.block, b.k);
-    return;
-  }
+  if (b.k < BLOCK_CELLS) return true;
   // the block is done: nothing is banked while the bot waits
   b.acc = 0;
   if (i < sim.botCell.length) sim.botCell[i] = -1;
@@ -393,10 +451,11 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
       b.block = next;
       b.k = 0;
       sim.ev.push({ t: 'assign', bot: i, block: next, planner: true });
-      return;
+      return false;
     }
   }
   sim.ev.push({ t: 'botDone', bot: i, block: b.block });
+  return false;
 }
 
 /** Give bot i a block of tiles to sweep, or take its block away (-1). */

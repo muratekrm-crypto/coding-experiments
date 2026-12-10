@@ -20,6 +20,7 @@
 // could not know (which tiles are finished).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
+import { BOT_TUNING } from '../content/crew.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
@@ -425,7 +426,12 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     const block = num(b.block, `bots[${k}].block`);
     const kk = count(b.k, `bots[${k}].k`);
     if (!Number.isInteger(block) || block < -1 || block >= BLOCKS || kk > BLOCK_CELLS) throw new SaveError('field', `bots[${k}]`);
-    return { block, k: kk, acc: frac(b.acc, `bots[${k}].acc`) };
+    const fill = frac(b.fill, `bots[${k}].fill`);
+    const trip = frac(b.trip, `bots[${k}].trip`);
+    const tripLen = frac(b.tripLen, `bots[${k}].tripLen`);
+    // a hopper holds hopperSecs of sweeping; a trip under way is no longer than itself, and under an hour
+    if (fill > BOT_TUNING.hopperSecs + 1e-6 || trip > tripLen || tripLen > 3600) throw new SaveError('field', `bots[${k}]`);
+    return { block, k: kk, acc: frac(b.acc, `bots[${k}].acc`), fill, trip, tripLen };
   });
   if (bots.length > botCap(derived)) throw new SaveError('bots', `${bots.length} bots`);
   if (!Array.isArray(h.colonies)) throw new SaveError('field', 'colonies');

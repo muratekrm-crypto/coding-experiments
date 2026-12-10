@@ -4,22 +4,24 @@
 
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
 import { DAYLIGHT } from '../content/daylight.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
-import { DU, DV, GU, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint, tileOfCell } from '../sim/geom.ts';
+import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
-import { BTN_USE, type Sim, type SimEvent } from '../sim/state.ts';
+import { BTN_USE, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
-import { Effects, POUR_PIECES_PER_FRAME } from './fx.ts';
+import { Effects, POST_FLIGHT, POUR_PIECES_PER_FRAME, SUCK_SLOTS, VAC_FLIGHT } from './fx.ts';
 import { Hand } from './hand.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes } from './pass.ts';
-import { Placed, standAt } from './placed.ts';
+import { POST_MOUTH, Placed, standAt } from './placed.ts';
+import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
+import { GlazierView } from './vehicles.ts';
 import { WorldTextures } from './worldtex.ts';
 
 export type PresetId = 'low' | 'medium' | 'high' | 'test';
@@ -54,7 +56,28 @@ export interface View {
   speed: number;
   yawRate: number;
   pitchRate: number;
+  /** The aim's heading (with Steady Hands it is not the camera's). */
+  aimYaw: number;
+  /** 0 in first person, 1 behind the Glazier (between while climbing on or off). */
+  third: number;
+  /** How far behind the driver the third-person camera sits, metres. */
+  orbit: number;
+  /** On the Glazier: the first-person eye is in its seat. */
+  riding: boolean;
+  /** The Glazier's heading, interpolated between ticks. */
+  rideYaw: number;
+  /** A trip under way: 0 none, 1 by tube, 2 by zipline; how far along (0..1), and where it ends. */
+  trip: number;
+  tripT: number;
+  tripU: number;
+  tripV: number;
 }
+
+/** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
+const THIRD_LOOK_H = 1.45;
+const THIRD_PITCH_MIN = -1.25;
+const THIRD_PITCH_MAX = 0.12;
+const THIRD_MIN_H = 0.6;
 
 export interface RenderStats {
   calls: number;
@@ -104,6 +127,10 @@ function lightRig(): Record<string, IUniform> {
 
 const _p = new Float64Array(3);
 const _f = new Float64Array(9);
+const _q = new Float64Array(3);
+const _s = new Float64Array(3);
+const _g = new Float64Array(9);
+const _uv = new Float64Array(2);
 
 /** Cell coordinates for the frosting shader's uniforms. */
 function cellX(u: number): number {
@@ -113,6 +140,18 @@ function cellX(u: number): number {
 function cellY(v: number): number {
   return (v + V_MAX) / DV;
 }
+
+const _v3 = new Vector3();
+
+/** The eye in the Glazier's seat: this far behind the player's spot (over the seat) and this high, metres. */
+const SEAT_BACK = 0.2;
+const SEAT_EYE = 1.42;
+
+/** Pulled pieces drawn per display frame at most, for the vac and for all the posts together; the rest are not drawn. */
+const VAC_PIECES_PER_FRAME = 8;
+const POST_PIECES_PER_FRAME = 3;
+/** Posts farther than this from the player draw no pulled pieces, metres. */
+const POST_FX_RANGE = 45;
 
 /** The locker's lamp: lit this long in every period (seconds); well under three flashes a second. */
 const LAMP_PERIOD = 1.2;
@@ -130,6 +169,8 @@ export class GameRenderer {
   readonly fx: Effects;
   readonly hand: Hand;
   readonly placed: Placed;
+  readonly glazier: GlazierView;
+  readonly crew: CrewView;
   readonly lanes = new LaneGuide();
   readonly atlas = new SignAtlas();
   readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
@@ -160,6 +201,8 @@ export class GameRenderer {
   /** Sprinkles of the current pour run already drawn. */
   private pourSeen = 0;
   private readonly camMatrix = new Matrix4();
+  /** Where the camera is this frame (the eye, or behind the Glazier, or on the zipline). */
+  private readonly camAt = new Vector3();
   private readonly right = new Vector3();
   private readonly up = new Vector3();
   private readonly fwd = new Vector3();
@@ -169,6 +212,8 @@ export class GameRenderer {
   private passBlobs = 0;
   private readonly blobTmp: number[] = [];
   private readonly feet = new Matrix4();
+  /** Per inlet, the mouth slot its pulled pieces fly to (1..8), or -1: only posts near the player have one. */
+  private readonly postSlot: number[] = [];
   /** Placing something: the tool in the hand rests out of view. */
   private placing = false;
 
@@ -188,6 +233,8 @@ export class GameRenderer {
     this.fx = new Effects(this.assets, this.shared, false);
     this.hand = new Hand(this.shared, false);
     this.placed = new Placed(this.shared, false);
+    this.glazier = new GlazierView(this.shared, false);
+    this.crew = new CrewView(this.shared, false);
     this.backdrop = makeBackdrop(this.shared, false);
 
     // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
@@ -195,7 +242,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.glazier.group, this.crew.group);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -350,10 +397,77 @@ export class GameRenderer {
   private aimFunnel(sim: Sim, inlet: number): void {
     const inl = sim.s.inlets[inlet];
     if (!inl) return;
-    surfacePoint(inl.u, inl.v, inl.kind === 0 ? CHUTE_MOUTH : PLACED_INLET_MOUTH, _p);
+    surfacePoint(inl.u, inl.v, inl.kind === 0 ? CHUTE_MOUTH : inl.kind === 2 ? POST_MOUTH : PLACED_INLET_MOUTH, _p);
     surfaceFrame(inl.u, inl.v, _f);
     (this.fx.uFunnel.value as Vector3).set(_p[0], _p[1], _p[2]);
     (this.fx.uFunnelN.value as Vector3).set(_f[6], _f[7], _f[8]);
+  }
+
+  /**
+   * Pieces pulled off the glaze since the last frame by the vac (into its
+   * nozzle) and by the suction posts near the player (into their intakes), a few
+   * a frame, nearest first for the vac. The buffer is cleared by the caller.
+   */
+  private pulls(sim: Sim, view: View): void {
+    const to = this.fx.uSuckTo.value as Vector3[];
+    const inl = sim.s.inlets;
+    this.postSlot.length = inl.length;
+    let posts = 0;
+    for (let i = 0; i < inl.length; i++) {
+      this.postSlot[i] = -1;
+      if (inl[i].kind !== 2 || posts >= SUCK_SLOTS - 1) continue;
+      if (surfDist(view.u, view.v, inl[i].u, inl[i].v) > POST_FX_RANGE) continue;
+      posts++;
+      this.postSlot[i] = posts;
+      surfacePoint(inl[i].u, inl[i].v, 0.03, _p);
+      to[posts].set(_p[0], _p[1], _p[2]);
+    }
+    const f = sim.fx;
+    let vac = 0;
+    let post = 0;
+    for (let i = 0; i < f.n && (vac < VAC_PIECES_PER_FRAME || post < POST_PIECES_PER_FRAME); i++) {
+      const isVac = f.src[i] === SRC_VAC;
+      if (isVac ? vac >= VAC_PIECES_PER_FRAME : f.src[i] !== SRC_POSTS || post >= POST_PIECES_PER_FRAME) continue;
+      const cell = f.cells[i];
+      const mouth = isVac ? 0 : this.postFor(sim, cell);
+      if (mouth < 0) continue;
+      const topping = ZONES[sim.world.tileZone[tileOfCell(cell)] - 1].topping;
+      let m = f.masks[i];
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        if (isVac) {
+          this.fx.pull(topping, (cell << 4) | slot, 0, VAC_FLIGHT, vac / VAC_PIECES_PER_FRAME / 60);
+          if (++vac >= VAC_PIECES_PER_FRAME) break;
+        } else {
+          this.fx.pull(topping, (cell << 4) | slot, mouth, POST_FLIGHT, post / POST_PIECES_PER_FRAME / 60);
+          if (++post >= POST_PIECES_PER_FRAME) break;
+        }
+      }
+    }
+  }
+
+  /** The mouth slot of the post that pulled from this cell: the one working its tile, else the nearest in range; -1 for none. */
+  private postFor(sim: Sim, cell: number): number {
+    const tile = tileOfCell(cell);
+    const inl = sim.s.inlets;
+    const target = sim.inletTarget;
+    const cu = ((cell & GU_MASK) + 0.5) * DU;
+    const cv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
+    let best = -1;
+    let bestD = sim.d.postRadius + 1;
+    for (let i = 0; i < inl.length; i++) {
+      const slot = this.postSlot[i];
+      if (slot < 0) continue;
+      if (i < target.length && target[i] === tile) return slot;
+      const d = surfDist(cu, cv, inl[i].u, inl[i].v);
+      if (d < bestD) {
+        bestD = d;
+        best = slot;
+      }
+    }
+    return best;
   }
 
   /** Draw n poured sprinkles, at most a few a frame; a faster pour makes a wider stream instead. */
@@ -386,7 +500,14 @@ export class GameRenderer {
   }
 
   private placeCamera(view: View): void {
-    surfacePoint(view.u, view.v, view.eye, _p);
+    if (view.riding) {
+      // seated on the Glazier: over the seat, a little behind where the player stands, and lower
+      const c = Math.cos(view.rideYaw);
+      const sn = Math.sin(view.rideYaw);
+      surfacePoint(view.u - (SEAT_BACK * c) / ringAt(view.v), view.v - (SEAT_BACK * sn) / R_TUBE, SEAT_EYE, _p);
+    } else {
+      surfacePoint(view.u, view.v, view.eye, _p);
+    }
     surfaceFrame(view.u, view.v, _f);
     const cy = Math.cos(view.yaw);
     const sy = Math.sin(view.yaw);
@@ -399,14 +520,103 @@ export class GameRenderer {
     this.right.set(sy * _f[0] - cy * _f[3], sy * _f[1] - cy * _f[4], sy * _f[2] - cy * _f[5]);
     this.fwd.set(cp * fx + sp * _f[6], cp * fy + sp * _f[7], cp * fz + sp * _f[8]);
     this.up.set(-sp * fx + cp * _f[6], -sp * fy + cp * _f[7], -sp * fz + cp * _f[8]);
+    const at = this.camAt.set(_p[0], _p[1], _p[2]);
+    if (view.third > 0) {
+      // Behind the Glazier: the camera orbits a point over the seat, back
+      // along the way it looks, its elevation held where it stays above the glaze.
+      surfacePoint(view.u, view.v, THIRD_LOOK_H, _q);
+      const op = Math.min(THIRD_PITCH_MAX, Math.max(THIRD_PITCH_MIN, view.pitch));
+      const ocp = Math.cos(op);
+      const osp = Math.sin(op);
+      const dx = ocp * fx + osp * _f[6];
+      const dy = ocp * fy + osp * _f[7];
+      const dz = ocp * fz + osp * _f[8];
+      let x = _q[0] - dx * view.orbit;
+      let y = _q[1] - dy * view.orbit;
+      let z = _q[2] - dz * view.orbit;
+      // never under the frosting: lift it along the normal below the camera
+      uvOfPoint(x, y, z, _uv);
+      surfacePoint(_uv[0], _uv[1], 0, _s);
+      surfaceFrame(_uv[0], _uv[1], _g);
+      const h = (x - _s[0]) * _g[6] + (y - _s[1]) * _g[7] + (z - _s[2]) * _g[8];
+      if (h < THIRD_MIN_H) {
+        x += _g[6] * (THIRD_MIN_H - h);
+        y += _g[7] * (THIRD_MIN_H - h);
+        z += _g[8] * (THIRD_MIN_H - h);
+      }
+      const k = view.third * view.third * (3 - 2 * view.third);
+      at.set(_p[0] + (x - _p[0]) * k, _p[1] + (y - _p[1]) * k, _p[2] + (z - _p[2]) * k);
+    }
+    if (view.trip === 2) this.zipCamera(view);
     const r = this.right;
     const u = this.up;
     const w = this.fwd;
-    this.camMatrix.set(r.x, u.x, -w.x, _p[0], r.y, u.y, -w.y, _p[1], r.z, u.z, -w.z, _p[2], 0, 0, 0, 1);
+    this.camMatrix.set(r.x, u.x, -w.x, at.x, r.y, u.y, -w.y, at.y, r.z, u.z, -w.z, at.z, 0, 0, 0, 1);
     this.camera.matrix.copy(this.camMatrix);
     this.camera.matrixWorld.copy(this.camMatrix);
     this.camera.matrixWorldInverse.copy(this.camMatrix).invert();
-    (this.shared.uCamPos.value as Vector3).set(_p[0], _p[1], _p[2]);
+    (this.shared.uCamPos.value as Vector3).copy(at);
+  }
+
+  /**
+   * On the zipline: from the eye over one anchor, straight across the hole to
+   * the eye over the other, facing along the cable with the donut's axis up;
+   * the view turns onto the cable at the start and back to the player's own
+   * at the end. (With reduced motion the trip is a fade; the HUD covers it.)
+   */
+  private zipCamera(view: View): void {
+    const t = view.tripT;
+    surfacePoint(view.tripU, view.tripV, view.eye, _q);
+    const a = this.camAt;
+    const ex = _q[0] - a.x;
+    const ey = _q[1] - a.y;
+    const ez = _q[2] - a.z;
+    const len = Math.hypot(ex, ey, ez) || 1;
+    // eased travel: speeds up off the anchor, slows down onto the other
+    const e = t * t * (3 - 2 * t);
+    const cx = ex / len;
+    const cyy = ey / len;
+    const cz = ez / len;
+    // the cable's frame: forward along it, up the axis of the donut, right between
+    let ux = 0;
+    let uy = 1;
+    let uz = 0;
+    const dot = ux * cx + uy * cyy + uz * cz;
+    ux -= dot * cx;
+    uy -= dot * cyy;
+    uz -= dot * cz;
+    const ul = Math.hypot(ux, uy, uz) || 1;
+    ux /= ul;
+    uy /= ul;
+    uz /= ul;
+    // how much of the cable's frame is used: turn onto it, ride, turn off it
+    const k = Math.min(1, t / 0.15, (1 - t) / 0.15);
+    const kk = k * k * (3 - 2 * k);
+    const blend = (v: Vector3, x: number, y: number, z: number): void => {
+      v.set(v.x + (x - v.x) * kk, v.y + (y - v.y) * kk, v.z + (z - v.z) * kk).normalize();
+    };
+    if (t > 0.5) {
+      // the second half eases toward the arrival's own view
+      surfaceFrame(view.tripU, view.tripV, _g);
+      const cy = Math.cos(view.yaw);
+      const sy = Math.sin(view.yaw);
+      const cp = Math.cos(view.pitch);
+      const sp = Math.sin(view.pitch);
+      const fx = cy * _g[0] + sy * _g[3];
+      const fy = cy * _g[1] + sy * _g[4];
+      const fz = cy * _g[2] + sy * _g[5];
+      this.fwd.set(cp * fx + sp * _g[6], cp * fy + sp * _g[7], cp * fz + sp * _g[8]);
+      this.up.set(-sp * fx + cp * _g[6], -sp * fy + cp * _g[7], -sp * fz + cp * _g[8]);
+    }
+    blend(this.fwd, cx, cyy, cz);
+    blend(this.up, ux, uy, uz);
+    // keep the frame square
+    const w = this.fwd;
+    const u = this.up;
+    const d2 = u.dot(w);
+    u.addScaledVector(w, -d2).normalize();
+    this.right.crossVectors(w, u).normalize();
+    a.set(a.x + ex * e, a.y + ey * e, a.z + ez * e);
   }
 
   /** Draw one frame. dt is the display frame time in seconds. */
@@ -462,14 +672,51 @@ export class GameRenderer {
     const guide = this.donut.uGuide.value as Vector4;
     const guideS = this.donut.uGuideS.value as Vector4;
     const scraping = tool === TOOL_SCRAPER;
+    const riding = tool === TOOL_RIDE && view.trip === 0;
     if (scraping) {
       const c = Math.cos(p.yaw);
       const sn = Math.sin(p.yaw);
       const ahead = TOOL_TUNING.bladeAhead;
       strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.bladeWidth / 2, 0.07);
       stripDir.set(c, sn, 0.55, p.load > 0 ? 1 : 0);
+    } else if (riding) {
+      // the deck's footprint: what it clears, under and just around the deck
+      const c = Math.cos(view.rideYaw);
+      const sn = Math.sin(view.rideYaw);
+      const ahead = TOOL_TUNING.deckAhead;
+      strip.set(cellX(view.u + (ahead * c) / ringAt(view.v)), cellY(view.v + (ahead * sn) / R_TUBE), sim.d.deckWidth / 2, TOOL_TUNING.deckDepth / 2);
+      stripDir.set(c, sn, 0.4, sim.s.hopperN >= sim.d.hopperCap ? 0 : 1);
     } else {
       stripDir.z = 0;
+    }
+    // the vac's cone: from the nozzle (vacNozzle ahead of the feet, along the aim) out to its range
+    const cone = this.donut.uCone.value as Vector4;
+    const coneDir = this.donut.uConeDir.value as Vector4;
+    const vacking = tool === TOOL_VAC && view.trip === 0 && !this.placing;
+    const pulling = vacking && (p.prevButtons & BTN_USE) !== 0;
+    if (vacking) {
+      const c = Math.cos(view.aimYaw);
+      const sn = Math.sin(view.aimYaw);
+      const noz = TOOL_TUNING.vacNozzle;
+      cone.set(cellX(view.u + (noz * c) / ringAt(view.v)), cellY(view.v + (noz * sn) / R_TUBE), sim.d.vacRange, pulling ? 0.7 : 0.45);
+      coneDir.set(c, sn, (sim.d.vacCone * Math.PI) / 180, pulling && !this.reducedMotion ? 1.3 : 0);
+    } else {
+      cone.w = 0;
+    }
+    if (riding) {
+      this.glazier.update({
+        u: view.u,
+        v: view.v,
+        yaw: view.rideYaw,
+        deckWidth: sim.d.deckWidth,
+        fill: sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0,
+        driver: view.third > 0.35,
+        speed: Math.abs(p.rideV),
+        calm: this.reducedMotion ? 1 : 0,
+        time: this.time,
+      });
+    } else {
+      this.glazier.hide();
     }
     this.lanes.update(view.u, view.v, p.yaw, scraping && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.5, sim.d.bladeWidth / 2);
     const g = scraping ? this.lanes.guide(view.u, view.v) : null;
@@ -480,8 +727,10 @@ export class GameRenderer {
       guideS.x = 0;
     }
 
-    // What the player placed, the ant trails, and soft shadows under the nearest of them.
+    // What the player placed, the ant trails, the busbots, and soft shadows under the nearest of them.
     this.placed.update(sim, dt);
+    this.crew.update(sim, dt, this.placed.extraBlobs);
+    if (riding) this.placed.extraBlobs.push(view.u, view.v, 0.9);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
     const blobs = this.donut.uBlob.value as Vector4[];
     const room = Math.min(nb, BLOB_SLOTS - this.passBlobs);
@@ -504,6 +753,7 @@ export class GameRenderer {
       this.pourPieces(sim, sim.s.pourRunN - this.pourSeen);
       this.pourSeen = sim.s.pourRunN;
     }
+    this.pulls(sim, view);
     (this.fx.uCamRight.value as Vector3).copy(this.right);
     (this.fx.uCamUp.value as Vector3).copy(this.up);
     this.fx.update(dt);
@@ -527,14 +777,25 @@ export class GameRenderer {
       bladeWidth: sim.d.bladeWidth,
       loaded: p.load > 0 ? 1 : 0,
       resting: this.placing,
+      pulling: pulling ? 1 : 0,
     });
+    if (tool === TOOL_VAC) {
+      // The vac's mouth is drawn by the hand camera, whose field of view is fixed:
+      // pulled pieces fly to the point on the main camera's ray through the same spot on screen.
+      const k = Math.tan((this.camera.fov * Math.PI) / 360) / Math.tan((this.hand.camera.fov * Math.PI) / 360);
+      const m = this.hand.mouth;
+      (this.fx.uSuckTo.value as Vector3[])[0].copy(_v3.set(m.x * k, m.y * k, m.z).applyMatrix4(this.camMatrix));
+    }
 
     const gl = this.gl;
     gl.info.reset();
     gl.clear(true, true, false);
     gl.render(this.scene, this.camera);
-    gl.clearDepth();
-    gl.render(this.hand.scene, this.hand.camera);
+    // the tool in the hand: not while riding (the hand tools are put away) or travelling
+    if (tool !== TOOL_RIDE && view.trip === 0) {
+      gl.clearDepth();
+      gl.render(this.hand.scene, this.hand.camera);
+    }
 
     const st = this.stats;
     st.calls = gl.info.render.calls;
@@ -549,6 +810,8 @@ export class GameRenderer {
 
   dispose(): void {
     this.placed.dispose();
+    this.glazier.dispose();
+    this.crew.dispose();
     this.tex.dispose();
     this.gl.dispose();
   }

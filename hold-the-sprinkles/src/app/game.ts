@@ -5,11 +5,12 @@
 import { EYE_HEIGHT } from '../sim/geom.ts';
 import { atCatalog } from '../sim/catalog.ts';
 import { inletInReach } from '../sim/inlets.ts';
-import { DT, clearDirty, createSim, neutralInput, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
+import { DT, clearDirty, clearFx, createSim, neutralInput, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
 import { SPAWN } from '../content/pass.ts';
-import { TOOLS } from '../content/tools.ts';
+import { TOOL_RIDE, TOOLS } from '../content/tools.ts';
+import { TRAVEL } from '../content/travel.ts';
 import type { AudioEngine } from '../audio/engine.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Input } from '../platform/input.ts';
@@ -62,10 +63,15 @@ export class Game {
   readonly commandLog: { tick: number; cmd: Command }[] = [];
   /** What Interact does here, and placement mode. */
   readonly interact = new Interact();
+  /** The waypoint set on the map (interface state, saved with the shift's interface memory). */
+  waypoint: { u: number; v: number } | null = null;
   /** The player's position before and after the last tick, for interpolation. */
   private prevU = 0;
   private prevV = 0;
   private prevHop = 0;
+  private prevRideYaw = 0;
+  /** 0 in first person, 1 behind the Glazier; eased while climbing on or off. */
+  private third = 0;
   private acc = 0;
   private last = -1;
   private readonly inp: InputFrame = neutralInput();
@@ -76,7 +82,25 @@ export class Game {
   /** Nothing is being played (the title is up): draw a few frames a second, not sixty. */
   quiet = false;
   private quietFor = 0;
-  private readonly view: View = { u: 0, v: 0, eye: EYE_HEIGHT, yaw: 0, pitch: 0, speed: 0, yawRate: 0, pitchRate: 0 };
+  private readonly view: View = {
+    u: 0,
+    v: 0,
+    eye: EYE_HEIGHT,
+    yaw: 0,
+    pitch: 0,
+    speed: 0,
+    yawRate: 0,
+    pitchRate: 0,
+    aimYaw: 0,
+    third: 0,
+    orbit: 6,
+    riding: false,
+    rideYaw: 0,
+    trip: 0,
+    tripT: 0,
+    tripU: 0,
+    tripV: 0,
+  };
   private readonly aimOut = { yaw: 0, pitch: 0 };
 
   constructor(sim: Sim, parts: GameParts) {
@@ -112,6 +136,7 @@ export class Game {
     this.prevU = p.u;
     this.prevV = p.v;
     this.prevHop = p.hop;
+    this.prevRideYaw = p.rideYaw;
   }
 
   start(): void {
@@ -190,22 +215,44 @@ export class Game {
     }
     const s = this.sim.s;
     const p = s.p;
+    const st = settings.s;
     const a = this.running ? this.acc / DT : 1;
     const v = this.view;
+    const riding = p.tool === TOOL_RIDE;
+    // with camera recentring on (off by default), the view swings round behind the Glazier as it drives
+    if (riding && st.rideRecentre && Math.abs(p.rideV) > 0.5 && p.travelT === 0) controls.recentre(p.rideYaw, dt);
     v.u = this.prevU + wrapPi(p.u - this.prevU) * a;
     v.v = this.prevV + (p.v - this.prevV) * a;
     v.eye = EYE_HEIGHT + this.prevHop + (p.hop - this.prevHop) * a;
     v.yaw = controls.yaw;
     v.pitch = controls.pitch;
-    v.speed = Math.sqrt(p.ve * p.ve + p.vs * p.vs);
+    v.speed = riding ? Math.abs(p.rideV) : Math.sqrt(p.ve * p.ve + p.vs * p.vs);
     v.yawRate = controls.yawRate;
     v.pitchRate = controls.pitchRate;
+    controls.aim(this.aimOut);
+    v.aimYaw = this.aimOut.yaw;
+    v.rideYaw = this.prevRideYaw + wrapPi(p.rideYaw - this.prevRideYaw) * a;
+    v.riding = riding;
+    const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
+    this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
+    v.third = this.third;
+    v.orbit = 4.6 + this.sim.d.deckWidth * 0.55;
+    if (p.travelT > 0) {
+      const total = p.travelKind === 0 ? TRAVEL.tubeTicks : TRAVEL.zipTicks;
+      const fade = st.reducedMotion || st.tubeFade;
+      v.trip = fade ? 3 : p.travelKind === 0 ? 1 : 2;
+      v.tripT = Math.min(1, Math.max(0, 1 - (p.travelT - a) / total));
+      v.tripU = p.travelU;
+      v.tripV = p.travelV;
+    } else {
+      v.trip = 0;
+      v.tripT = 0;
+    }
     renderer.frame(this.sim, v, dt);
     clearDirty(this.sim);
+    clearFx(this.sim);
 
-    const st = settings.s;
     const it = this.interact;
-    controls.aim(this.aimOut);
     it.update(this.sim, this.aimOut.yaw, this.aimOut.pitch);
     controls.suppressUse = it.placing !== null;
     controls.owns = (tool) => {
@@ -237,6 +284,11 @@ export class Game {
       placeWhy: it.placing && it.ghost.why ? it.ghost.why : null,
       atCatalog: atCatalog(this.sim) && !(this.parts.screenOpen?.() ?? false),
       laneLocked: controls.laneLocked,
+      third: v.third > 0.5,
+      trip: v.trip,
+      tripT: v.tripT,
+      yaw: controls.yaw,
+      waypoint: this.waypoint,
     });
     sfx.frame(this.sim, dt);
     this.parts.onFrame?.(dt);

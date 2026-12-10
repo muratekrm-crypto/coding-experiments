@@ -321,7 +321,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     set('legs.tubePass', 1);
     refreshDerived(sim);
     sim.s.inlets.push({ u: 0.5, v: 0.2, kind: 2, acc: 12.75 });
-    sim.s.bots.push({ block: 17, k: 300, acc: 0.5 }, { block: -1, k: 0, acc: 0 });
+    sim.s.bots.push({ block: 17, k: 300, acc: 0.5, fill: 20, trip: 3.25, tripLen: 7.5 }, { block: -1, k: 0, acc: 0, fill: 4.5, trip: 0, tripLen: 0 });
     sim.s.p.travelT = 30;
     sim.s.p.travelU = 1.5;
     sim.s.p.travelV = -0.25;
@@ -337,11 +337,17 @@ describe('saves, schema 3 (logistics and crew)', () => {
     expectRefused(with_({ inlets: [...h.inlets, post, post, post] }), 'inlets');
     expectRefused(with_({ inlets: [...h.inlets, { ...post, kind: 3 }] }), 'field');
     expectRefused(with_({ inlets: [...h.inlets, { ...post, acc: -1 }] }), 'field');
-    expectRefused(with_({ bots: [...h.bots, { block: 1, k: 0, acc: 0 }] }), 'bots');
-    expectRefused(with_({ bots: [{ block: 99_999, k: 0, acc: 0 }] }), 'field');
-    expectRefused(with_({ bots: [{ block: 3, k: 1.5, acc: 0 }] }), 'field');
-    expectRefused(with_({ bots: [{ block: 3, k: 0, acc: Number.NaN }] }), 'field');
-    expectRefused(with_({ bots: [{ block: 3, k: 0, acc: -2 }] }), 'field');
+    const bot = { block: 3, k: 0, acc: 0, fill: 0, trip: 0, tripLen: 0 };
+    expectRefused(with_({ bots: [...h.bots, bot] }), 'bots');
+    expectRefused(with_({ bots: [{ ...bot, block: 99_999 }] }), 'field');
+    expectRefused(with_({ bots: [{ ...bot, k: 1.5 }] }), 'field');
+    expectRefused(with_({ bots: [{ ...bot, acc: Number.NaN }] }), 'field');
+    expectRefused(with_({ bots: [{ ...bot, acc: -2 }] }), 'field');
+    // the hopper holds 20 s of sweeping; a trip is never longer than itself
+    expectRefused(with_({ bots: [{ ...bot, fill: 21 }] }), 'field');
+    expectRefused(with_({ bots: [{ ...bot, trip: 5, tripLen: 4 }] }), 'field');
+    expectRefused(with_({ bots: [{ ...bot, trip: -1 }] }), 'field');
+    expectRefused(with_({ bots: [{ block: 3, k: 0, acc: 0 } as typeof bot] }), 'field');
     expectRefused(with_({ p: { ...h.p, travelT: 100_000 } }), 'field');
     expectRefused(with_({ p: { ...h.p, travelKind: 2 } }), 'field');
   });

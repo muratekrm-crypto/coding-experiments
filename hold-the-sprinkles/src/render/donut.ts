@@ -113,6 +113,8 @@ uniform vec4 uRing2;           // reach of what is being placed: cell x, cell y,
 uniform vec3 uRing2Col;
 uniform vec4 uStrip;           // scraper blade footprint: centre cell x, cell y, half width, half length (metres)
 uniform vec4 uStripDir;        // its heading (cos, sin in metres along u, v), strength, 1 while loaded
+uniform vec4 uCone;            // the vac's cone: apex cell x, cell y, reach in metres, strength
+uniform vec4 uConeDir;         // its heading (cos, sin in metres along u, v), half-angle in radians, inflow speed (0 when still)
 uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell x, y) and its heading (cos, sin)
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
 uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
@@ -410,6 +412,34 @@ void main() {
     col = mix(col, vec3(1.0), uStripDir.z * max(edge * 0.8, fill));
   }
 
+  // The vac's cone on the glaze: its outline, a faint wash, and while it pulls, arcs drawn in toward the nozzle.
+  if (uCone.w > 0.0) {
+    vec2 d = surfDelta(cc, uCone.xy);
+    vec2 f = uConeDir.xy;
+    vec2 q = vec2(dot(d, f), abs(f.x * d.y - f.y * d.x));
+    float h = uConeDir.z;
+    vec2 e = vec2(cos(h), sin(h));
+    float R = uCone.z;
+    float r = length(q);
+    // distance to the two straight sides, and to the far arc where it is inside the angle
+    float t = clamp(dot(q, e), 0.0, R);
+    float dSide = length(q - e * t);
+    bool within = e.x * q.y - e.y * q.x <= 0.0;
+    float dArc = within ? abs(r - R) : 1e3;
+    bool inside = within && r <= R && q.x > 0.0;
+    float sd = min(dSide, dArc) * (inside ? -1.0 : 1.0);
+    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
+    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
+    float wash = inside ? 0.09 : 0.0;
+    float flow = 0.0;
+    if (inside && uConeDir.w > 0.0) {
+      // arcs travelling in toward the apex
+      float k = fract(r * 2.2 + uTime * uConeDir.w);
+      flow = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.1, 0.22, k)) * 0.22 * smoothstep(0.0, 0.6, r);
+    }
+    col = mix(col, vec3(1.0), uCone.w * max(edge * 0.7, wash + flow));
+  }
+
   // A faint dashed guide along the edge of the previous lane, fading away from the player.
   if (uGuideS.x > 0.0) {
     vec2 d = surfDelta(cc, uGuide.xy);
@@ -468,6 +498,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uStripDir: { value: new Vector4(1, 0, 0, 0) },
     uGuide: { value: new Vector4(0, 0, 1, 0) },
     uGuideS: { value: new Vector4(0, 0, 0, 0) },
+    uCone: { value: new Vector4(0, 0, 1, 0) },
+    uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
     uBlob: { value: blobs },
     uBlobCount: { value: 0 },
     uDetail: { value: 1 },

@@ -868,3 +868,191 @@
 .away-close {
   align-self: center;
 }
+
+/* --- the map: a paper placemat ---------------------------------------------------- */
+
+.map-menu {
+  width: min(82rem, 100%);
+  height: 100%;
+}
+
+.map .menu-head {
+  align-items: baseline;
+}
+
+.map-flavour {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--receipt);
+}
+
+.map-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.map-sheet {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid var(--choc);
+  border-radius: 10px;
+  /* a scalloped paper mat: dotted pulp and a printed red rule inside the edge */
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(59, 34, 24, 0.09) 1px, transparent 1.6px) 0 0 / 13px 13px,
+    #fff6e4;
+}
+
+/* the printed margin and rule lie over the drawing, so they frame it at every zoom; clicks go through */
+.map-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 2px solid rgba(215, 38, 61, 0.45);
+  box-shadow: 0 0 0 7px #fff6e4;
+  pointer-events: none;
+}
+
+.map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.map-side {
+  flex: 0 0 19rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.map-status {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.map-card {
+  padding: 0.45rem 0.75rem 0.6rem;
+  background: var(--receipt);
+  border: 2px solid var(--choc);
+  border-radius: 10px;
+}
+
+.map-card .group-title {
+  margin: 0 0 0.35rem;
+}
+
+.map-info {
+  margin: 0 0 0.35rem;
+  min-height: 1.3em;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.map-hint {
+  margin: 0.15rem 0 0;
+  min-height: 1.35em;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.map-hint.bad {
+  font-weight: 700;
+  color: var(--cherry);
+}
+
+.map-message {
+  margin: 0.25rem 0 0;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.map-message:empty {
+  display: none;
+}
+
+.map-bot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.05rem 0;
+}
+
+.map-bot-state {
+  min-width: 0;
+}
+
+.map-bot-name {
+  display: inline-block;
+  min-width: 1.15rem;
+  padding: 0 0.15rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  line-height: 1.15rem;
+  text-align: center;
+  background: var(--butter);
+  border: 2px solid var(--choc);
+  border-radius: 4px;
+}
+
+.map-bot-state {
+  font-size: 0.88rem;
+}
+
+.map-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.map-note:empty {
+  display: none;
+}
+
+.map-legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.15;
+}
+
+.map-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.map-legend-icon {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+}
+
+.map-bots.hidden,
+.map .menu-link.hidden {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .map-side {
+    flex-basis: 15rem;
+  }
+  .map-legend-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -12,6 +12,7 @@ import { HOUSE_SEED } from './content/zones.ts';
 import { detectLocale, onLocaleChange, setLocale, t, toolNameKey, type Locale } from './i18n/index.ts';
 import { atCatalog } from './sim/catalog.ts';
 import { hashState } from './sim/digest.ts';
+import { surfDist } from './sim/geom.ts';
 import { generateWorld, type World } from './sim/worldgen.ts';
 import { SettingsStore, browserStore } from './platform/settings.ts';
 import { Input, type Action } from './platform/input.ts';
@@ -26,6 +27,7 @@ import { AwayReceipt, wantsReceipt } from './ui/away.ts';
 import { CatalogScreen } from './ui/catalog.ts';
 import { CreditsScreen } from './ui/credits.ts';
 import { Hud } from './ui/hud.ts';
+import { MapScreen, WAYPOINT_REACHED, type PoiKind } from './ui/map.ts';
 import { SettingsScreen } from './ui/settings.ts';
 import { TimeClockScreen } from './ui/timeclock.ts';
 import { TitleScreen } from './ui/title.ts';
@@ -173,6 +175,21 @@ async function boot(): Promise<void> {
     },
   });
   const clock = new TimeClockScreen(ui, { sim: () => game.sim, close: () => screens.close(), exportLog: () => shift?.exportLog() });
+  const map = new MapScreen(ui, {
+    sim: () => game.sim,
+    send: (cmd) => controls.queue(cmd),
+    close: () => screens.close(),
+    device: () => input.device,
+    glyph: (a) => input.glyph(a),
+    interactKey: (code) => input.getBindings().interact.includes(code),
+    value: (a) => input.menuValue(a),
+    yaw: () => controls.yaw,
+    waypoint: () => game.waypoint,
+    setWaypoint: (w) => {
+      game.waypoint = w;
+    },
+    colourBlind: () => settings.s.colourBlind,
+  });
   const settingsScreen = new SettingsScreen(ui, settings, { close: () => screens.close() });
   const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
   const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
@@ -195,6 +212,7 @@ async function boot(): Promise<void> {
   game.parts.listeners = [
     (ev, s) => {
       catalog.event(ev);
+      map.event(ev);
       shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
@@ -207,12 +225,25 @@ async function boot(): Promise<void> {
     },
   ];
   game.parts.screenOpen = () => screens.current !== null;
-  game.parts.uiMemory = () => ({ seenLocker: catalog.seenLocker, visited: [...catalog.visited] });
+  game.parts.uiMemory = () => {
+    const w = game.waypoint;
+    return w ? { seenLocker: catalog.seenLocker, visited: [...catalog.visited], waypoint: [w.u, w.v] } : { seenLocker: catalog.seenLocker, visited: [...catalog.visited] };
+  };
   game.parts.lockerSeen = () => catalog.seenLocker;
   game.parts.onFrame = (dt) => {
     catalog.frame(dt);
     clock.frame(dt);
-    if (mode === 'play') shift?.log.frame(game.sim);
+    map.frame(dt);
+    if (mode === 'play') {
+      shift?.log.frame(game.sim);
+      // a waypoint walked to has done its job
+      const w = game.waypoint;
+      const p = game.sim.s.p;
+      if (w && !screens.current && p.travelT === 0 && surfDist(p.u, p.v, w.u, w.v) <= WAYPOINT_REACHED) {
+        game.waypoint = null;
+        hud.showHint('hud.waypointReached', 3);
+      }
+    }
   };
   game.parts.saveShift = () => (shift && mode === 'play' ? shift.save() : Promise.resolve(false));
 
@@ -244,10 +275,12 @@ async function boot(): Promise<void> {
       it.cancel();
       catalog.seenLocker = false;
       catalog.visited.clear();
+      game.waypoint = null;
       const memory = extras?.ui;
       if (memory) {
         catalog.seenLocker = memory.seenLocker;
         for (const b of memory.visited) if ((BRANCHES as readonly string[]).includes(b)) catalog.visited.add(b as Branch);
+        if (memory.waypoint) game.waypoint = { u: memory.waypoint[0], v: memory.waypoint[1] };
       }
       if (screens.current) screens.close();
       title.hide();
@@ -293,6 +326,16 @@ async function boot(): Promise<void> {
     },
   });
 
+  // The map: M (or the pad's View button) opens and closes it; at an inlet with the tube pass, Interact opens it to ride.
+  const toggleMap = (): void => {
+    if (screens.current === map) {
+      screens.close();
+      return;
+    }
+    it.cancel();
+    screens.open(map);
+  };
+
   const toggleCatalog = (): void => {
     if (screens.current === catalog) {
       screens.close();
@@ -332,6 +375,13 @@ async function boot(): Promise<void> {
       case 'clock':
         it.cancel();
         screens.open(clock);
+        return true;
+      case 'zip':
+        controls.queue({ t: 'zip' });
+        return true;
+      case 'tube':
+        it.cancel();
+        screens.open(map);
         return true;
       case 'pickup':
         controls.queue({ t: 'pickup', kind: target.kind, index: target.index });
@@ -437,6 +487,9 @@ async function boot(): Promise<void> {
       case 'catalog':
         toggleCatalog();
         break;
+      case 'map':
+        toggleMap();
+        break;
       case 'laneLock':
         hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3);
         break;
@@ -461,6 +514,7 @@ async function boot(): Promise<void> {
     hud.relabel();
     catalog.relabel();
     clock.relabel();
+    map.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
@@ -513,6 +567,10 @@ async function boot(): Promise<void> {
 
   void loadSignFonts().then(() => renderer.redrawSigns());
   game.start();
+  // the map's lookup tables are built while nothing much is happening, not on its first opening
+  const idle = (window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle(() => map.prepare(game.sim), { timeout: 4000 });
+  else setTimeout(() => map.prepare(game.sim), 2000);
 
   await slots.migrateLegacy().catch(() => false);
   shift.preparing = false;
@@ -521,7 +579,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
+    const named = { catalog, clock, map, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
@@ -533,6 +591,13 @@ async function boot(): Promise<void> {
         for (const [k, v] of Object.entries(named)) if (screens.current === v) return k;
         return null;
       },
+      mapPeek: () => map.peek(),
+      mapPoint: (x, y) => map.pointTo(x, y),
+      mapFind: (kind, index) => map.find(kind as PoiKind, index),
+      mapPixel: (u, v) => map.pixelOf(u, v),
+      mapClient: (x, y) => map.client(x, y),
+      mapPoke: (alt) => map.poke(alt),
+      mapZoom: (z) => map.zoomTo(z),
     }, {
       mode: () => mode,
       shift: () => shift!,
