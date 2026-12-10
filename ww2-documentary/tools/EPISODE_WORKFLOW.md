@@ -353,7 +353,12 @@ The second readers found no false passage in the pilot. Every fault was in what 
    judgement, and the historian is named (Decision 19); otherwise use the neutral verb the sources use ("agree").
 5. **Holocaust and mass death.** Never set a definition or a total ("six million") under a single date; say "part
    of the Holocaust" with "1933–1945". Where sources give the dead (even "hundreds"), say it (Decision 18); give
-   ranges with whose estimate, on screen if not in speech.
+   ranges with whose estimate, on screen if not in speech. An episode that names the Holocaust speaks the series'
+   definition once, in its words — "the persecution and murder of six million European Jews by Nazi Germany and its
+   collaborators" (Turkish "Nazi Almanyası ve işbirlikçilerinin Avrupa'daki altı milyon Yahudiye karşı yürüttüğü zulüm
+   ve katliam") — over a text-only card stamped 1933–1945 (no month cell outlined, Decision 22), sources USHMM · Yad
+   Vashem, and the caption carries it too: each film may be the only one a viewer sees (decided 2026-12-10, episode 29,
+   lead's item L4; rows 6.7, 21.6, 25.9, 28.20, 29.20 hold the passages).
 6. **Maps.** The date stamp is the plate's own date for what is drawn (a plate of "drives in 1937" is "1937", not
    "July 1937"); hatching means occupied; no border, name or area the cited plate does not show for that date
    (coastlines only elsewhere). Look at the plate before citing it.

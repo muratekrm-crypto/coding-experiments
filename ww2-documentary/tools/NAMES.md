@@ -230,6 +230,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Roman Töppel | Roman Töppel | historian (Dresden, 2010) |
 | Whitman S. Bartley | Whitman S. Bartley | historian (U.S. Marine Corps, Iwo Jima: Amphibious Epic, 1954) |
 | İsmail Soysal | İsmail Soysal | historian (Türkiye’s treaties, 1982) |
+| Konstantin Rokossovsky | Konstantin Rokossovski (capitals KONSTANTİN ROKOSSOVSKİ) | Soviet commander of the 1st Belorussian Front (June 1944) |
+| Norman Longmate | Norman Longmate | historian (The Doodlebugs, 1981) |
+| Philip A. Crowl | Philip A. Crowl | historian (U.S. Army, Campaign in the Marianas, 1960) |
+| Randolph L. Braham | Randolph L. Braham | historian (The Politics of Genocide, 1981) |
+| David Kranzler | David Kranzler | historian (The Man Who Stopped the Trains to Auschwitz, 2000) |
+| S. Woodburn Kirby | S. Woodburn Kirby | historian (UK official history, The War Against Japan) |
 
 ## Places
 | English | Turkish |
@@ -534,6 +540,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Cologne | Köln |
 | Bonn | Bonn |
 | Tokyo | Tokyo |
+| Belarus (Belorussia; a plate’s “White Russia”) | Belarus |
+| Saipan | Saipan |
+| the Mariana Islands | Mariana Adaları (map label mariana adaları) |
+| the Philippine Sea | Filipin Denizi |
+| Switzerland | İsviçre |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -657,6 +668,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Foundation Memorial to the Murdered Jews of Europe (Memorial Museums portal) | Avrupa’da Öldürülen Yahudiler Anıtı Vakfı (Memorial Museums portalı) |
 | Dresden Historians’ Commission (Historikerkommission, 2010) | Dresden Tarihçiler Komisyonu |
 | Associated Press (AP) | Associated Press |
+| English Heritage | English Heritage (kept in English) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -859,3 +871,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Protocol of Proceedings of the Crimea Conference | Kırım Konferansı Görüşmeler Protokolü |
 | A Decade of American Foreign Policy (U.S. Senate, 1950) | A Decade of American Foreign Policy (title kept) |
 | town hall tower (Dresden) | belediye binası kulesi |
+| Operation Bagration (22 June 1944) | Bagration Harekâtı |
+| Army Group Centre (German) | Merkez Ordular Grubu |
+| 1st Belorussian Front | 1. Belarus Cephesi |
+| flying bomb (the V-1) | uçan bomba |
+| Battle of the Philippine Sea | Filipin Denizi Muharebesi |
+| the Auschwitz report (Vrba and Wetzler, 1944) | Auschwitz raporu (capitals AUSCHWİTZ RAPORU) |
