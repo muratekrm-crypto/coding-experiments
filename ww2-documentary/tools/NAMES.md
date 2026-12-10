@@ -272,6 +272,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Kenneth Harris | Kenneth Harris | biographer (Attlee, 1982) |
 | F. G. Gosling | F. G. Gosling | historian (U.S. Department of Energy, The Manhattan Project, 1999) |
 | Virginia Grant | Virginia Grant | author (Los Alamos National Laboratory, 2020) |
+| Mamoru Shigemitsu | Mamoru Shigemitsu | Foreign Minister of Japan; signed the Instrument of Surrender for the Emperor and government, 2 September 1945; capitals MAMORU SHİGEMİTSU (episode 45) |
+| Yoshijiro Umezu | Yoshijiro Umezu | Japanese general; signed for Imperial General Headquarters, 2 September 1945; capitals YOSHİJİRO UMEZU |
+| Yasuji Okamura | Yasuji Okamura | Japanese general, commander of Japan’s armies in China; surrendered at Nanjing, 9 September 1945 (caption, episode 45) |
+| He Yingqin | He Yingqin | Chinese general; accepted the surrender at Nanjing, 9 September 1945 |
+| David G. Marr | David G. Marr | historian (Vietnam 1945, 1995) |
+| Fredrik Logevall | Fredrik Logevall | historian (Embers of War, 2012) |
+| Rana Mitter | Rana Mitter | historian (Forgotten Ally, 2013) |
+| Jonathan D. Spence | Jonathan D. Spence | historian (The Search for Modern China, 1999) |
 
 ## Places
 | English | Turkish |
@@ -605,6 +613,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Kokura | Kokura |
 | Niigata | Niigata |
 | jornada del muerto (map label) | jornada del muerto |
+| Hanoi | Hanoi |
+| Vietnam | Vietnam |
+| Chongqing | Chongqing |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -754,6 +765,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | United Nations | Birleşmiş Milletler |
 | Los Alamos National Laboratory | Los Alamos Ulusal Laboratuvarı |
 | Labour Party (Britain) | İşçi Partisi |
+| United News (newsreel) | United News (on screen UNİTED NEWS) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -992,3 +1004,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Los Alamos laboratory | Los Alamos laboratuvarı |
 | zero point (Trinity test site, map label) | sıfır noktası |
 | north / west / south shelter (Trinity test site, map labels) | kuzey / batı / güney sığınağı |
+| Supreme Commander for the Allied Powers (MacArthur, 1945) | Müttefik Devletler Başkomutanı |
+| Allied Powers (the signatories of 2 September 1945) | Müttefik Devletler |
+| Allied nations (the nine that signed after MacArthur) | Müttefik ülkeler (caption: “dokuz Müttefik ülkenin temsilcileri”) |
+| Foreign Minister (Japan) | Dışişleri Bakanı |
+| Imperial General Headquarters (Japan) | İmparatorluk Genel Karargâhı |
+| American Declaration of Independence | Amerikan Bağımsızlık Bildirgesi |
+| Communist leader / Nationalist leader (China, 1945) | Komünist lider / Milliyetçi lider |
+| Selected Writings (Ho Chi Minh; Hanoi, 1973) | Selected Writings (title kept in English) |
+| Time Runs Out in CBI (Romanus and Sunderland, 1959) | Time Runs Out in CBI (title kept in English) |
