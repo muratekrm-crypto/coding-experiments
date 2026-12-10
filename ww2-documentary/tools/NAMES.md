@@ -208,8 +208,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Alain Colignon | Alain Colignon | historian (CegeSoma, State Archives of Belgium) |
 | Gordon A. Harrison | Gordon A. Harrison | historian (U.S. Army official history, Cross-Channel Attack) |
 | Forrest C. Pogue | Forrest C. Pogue | historian (U.S. Army official history, The Supreme Command) |
-| Ernest F. Fisher | Ernest F. Fisher | historian (U.S. Army official history, Cassino to the Alps) |
-| L. F. Ellis | L. F. Ellis | historian (UK official history, Victory in the West) |
+| Ernest F. Fisher, Jr. | Ernest F. Fisher, Jr. | historian (U.S. Army official history, Cassino to the Alps) |
+| L. F. Ellis | L. F. Ellis | historian (UK official history, Victory in the West; vol. I written with G. R. G. Allen, A. E. Warhurst and J. Robb) |
 | Richard G. Davis | Richard G. Davis | historian (Center for Air Force History) |
 | King Michael (of Romania) | Kral Mihai | king of Romania; with his support Antonescu was overthrown on 23 August 1944 |
 | Ion Antonescu | Ion Antonescu (narration: Antonescu) | Romania’s leader (Conducător) until 23 August 1944 |
