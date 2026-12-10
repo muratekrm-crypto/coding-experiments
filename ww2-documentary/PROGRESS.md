@@ -25,7 +25,9 @@ Last updated: 2026-12-10
   - Batch A: nine writers started 2026-12-09 ~23:10 UTC. Per episode on report: my review and the three checks →
     draft commit → independent second check (`tools/SECOND_CHECK.md`, slugs xNN-) → writer meets the findings
     (§9) → re-check (`tools/RECHECK.md`, slugs yNN-) → close.
-  - Batch A status 2026-12-10: all nine drafts committed and second-checked except ep12 (second check running).
+  - Batch B (ep13–22): ten writers started 2026-12-10, once every batch A episode had been through its second
+    check (brief Part 9). Writer brief updated (model episode ep09).
+  - Batch A status 2026-12-10 (earlier): all nine drafts committed and second-checked except ep12 (second check running).
     Findings met and committed: ep05, ep06 (d2cff16), ep08 (cfbd073), ep09 (1d449b9), ep10 (040fde0); writers
     still meeting findings: ep04, ep07, ep11. Re-checks: ep08 (R1–R5) and ep09 (R1–R3) back, fixes with their
     writers; ep05, ep06, ep10 running. Series rules decided on the way are in the change list of
