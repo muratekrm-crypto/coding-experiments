@@ -251,6 +251,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Melissa Müller | Melissa Müller | author (Anne Frank: The Biography, 1998; episode 37) |
 | Amanda Williams | Amanda Williams | host, MacArthur Memorial Podcast (caption source, episode 35) |
 | Jörn Leonhard | Jörn Leonhard | historian (Aus Politik und Zeitgeschichte, bpb, 2019; episode 1) |
+| Masatomo Araki | Masatomo Araki | owner of the pocket watch in the Hiroshima Peace Memorial Museum (episode 44) |
+| Tomoko Araki | Tomoko Araki | his daughter, who gave the watch to the museum (caption, episode 44) |
+| Richard B. Frank | Richard B. Frank | historian (Downfall, 1999) |
+| Tsuyoshi Hasegawa | Tsuyoshi Hasegawa | historian (Racing the Enemy, 2005) |
 
 ## Places
 | English | Turkish |
@@ -576,6 +580,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Mezzegra | Mezzegra |
 | Dachau (concentration camp) | Dachau |
 | the Brandenburg Gate (Berlin) | Brandenburg Kapısı |
+| Tokyo Bay | Tokyo Körfezi |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -717,6 +722,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Rhodes Jewish Museum (Rhodes Jewish Historical Foundation; accepted as a museum, episode 33 second check) | Rodos Yahudi Müzesi |
 | Lex (Den Store Danske, Denmark’s national encyclopedia; signed articles) | Lex, Danimarka’nın ulusal ansiklopedisi (Den Store Danske) |
 | Joint Army–Navy Assessment Committee (JANAC) | ABD Kara Kuvvetleri–Donanma Ortak Değerlendirme Komitesi (JANAC) |
+| City of Hiroshima | Hiroşima Belediyesi |
+| City of Nagasaki | Nagazaki Belediyesi |
+| Hiroshima Prefecture | Hiroşima İl Yönetimi |
+| Hiroshima Peace Culture Foundation | Hiroşima Barış Kültürü Vakfı |
+| National Archives of Japan | Japonya Ulusal Arşivi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -934,3 +944,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Operation Varsity | Varsity Harekâtı |
 | Treaty of Friendship and Neutrality (Türkiye–Soviet Union, 17 December 1925) | Dostluk ve Tarafsızlık Antlaşması |
 | United Nations Conference on International Organization (San Francisco, 25 April – 26 June 1945) | Birleşmiş Milletler Uluslararası Örgüt Konferansı |
+| Imperial Rescript on the End of the War (14 August 1945) | Savaşın Sona Ermesine Dair İmparatorluk Bildirisi |
+| Instrument of Surrender (Japan, 2 September 1945) | Teslim Belgesi |
+| hypocentre | sıfır noktası |
+| USS Missouri (battleship; the 2 September 1945 signing) | USS Missouri (caption: “USS Missouri’de”) |
+| Enola Gay (the B-29 bomber over Hiroshima) | Enola Gay (“bir Amerikan B-29 bombardıman uçağının, Enola Gay’in”) |
+| the Allied terms (accepted 14 August 1945) | Müttefiklerin şartları |
