@@ -158,6 +158,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Martin Middlebrook | Martin Middlebrook | historian |
 | Richard J. Evans | Richard J. Evans | historian |
 | Emilio Gentile | Emilio Gentile | historian (Dizionario Biografico degli Italiani) |
+| Rudolf Vrba (born Walter Rosenberg) | Rudolf Vrba (doğum adı Walter Rosenberg) | Auschwitz prisoner who escaped with Alfred Wetzler, April 1944 |
+| Alfred Wetzler | Alfred Wetzler | Auschwitz prisoner who escaped with Rudolf Vrba, April 1944 |
+| Numan Menemencioğlu | Numan Menemencioğlu | Foreign Minister of Türkiye (TR “Türkiye Dışişleri Bakanı”) |
+| Robert Rozett | Robert Rozett | historian (Yad Vashem) |
+| Yung-Fa Chen | Yung-Fa Chen | historian |
+| Mücahit Özçelik | Mücahit Özçelik | historian |
 
 ## Places
 | English | Turkish |
@@ -402,6 +408,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Licata | Licata |
 | Messina | Messina |
 | Hamburg | Hamburg |
+| Auschwitz (camp; Auschwitz-Birkenau) | Auschwitz (Auschwitz-Birkenau; capitals AUSCHWİTZ-BİRKENAU) |
+| Birkenau (map label birkenau) | Birkenau |
+| Žilina | Žilina (capitals ŽİLİNA) |
+| Slovakia | Slovakya |
+| Hungary | Macaristan |
+| Cherbourg | Cherbourg |
+| Caen | Caen |
+| Le Havre | Le Havre |
+| the Yellow River (map label yellow river) | Sarı Irmak (map label sarı ırmak) |
+| Chengchow, Hankow (as on the West Point plate) | Chengchow, Hankow |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -635,3 +651,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Fascist Grand Council | Faşist Büyük Konsey |
 | firestorm | ateş fırtınası |
 | envoys (secret Italian envoys, 1943) | temsilciler |
+| the Holocaust | Holokost |
+| the SS | SS |
+| Slovak Jews | Slovak Yahudiler |
+| the Hungarian authorities (1944) | Macar makamları |
+| Operation Ichigo | Ichigo Harekâtı (capitals ICHİGO HAREKÂTI) |
+| Jewish council (Žilina, 1944) | Yahudi konseyi |
+| crematoria (Auschwitz-Birkenau) | krematoryum |
+| camp prisoners | tutsaklar (as in episodes 7 and 25) |
+| the Auschwitz Album | Auschwitz Albümü |
