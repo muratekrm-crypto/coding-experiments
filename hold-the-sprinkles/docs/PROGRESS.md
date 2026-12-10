@@ -14,9 +14,20 @@
 - Real GPU frame rates cannot be measured here; counts and CPU timers are the proxies. Software rendering
   runs about 1.7 frames a second at 1280 x 800 and about 6 at half resolution (D26).
 
-## Current milestone: M3 Logistics and crew (in progress)
+## Current milestone: M4 Systems (in progress)
 
-(M2 is done; its notes follow M1's below.)
+(M3 is done; its notes follow M2's below.)
+
+### Next in M4
+- Tickets and the tutorial: the first four tickets teach the verbs (D85), then one every 7.3 minutes of
+  the planned curve, with the ticket slots, swap and tips; the five-minute real-input test with the
+  tutorial tickets (D115).
+- Milestones (D84): the 1-2-5 ladder, the tenths with their extra shares, the countdown, staged.
+- Stars and perks with refunds: 24 rule-changing perks costing exactly the 154 stars of a complete run.
+- Finds and the dowsing fork; popping candy in its veins; the small moments (mug drip, housefly, lunch
+  rush).
+- Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
+  again, since tips, perks and chains all move the economy.
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -155,7 +166,7 @@
   steps in 792 s (`docs/VERIFY_REPORT.txt`) once the test servers stopped tripping over Vite's lock
   (D94).
 
-### M3 so far
+### Done in M3 (exit met 2026-12-10)
 - Built on a local work branch while M2's exit ran (merged into the main branch next): hookup and the crumb vac; the
   Glazier with its hopper and self-unloading; tube rides between inlets (tube pass), the pager and the
   zipline; suction posts; busbots sweeping blocks in lanes with the duty a trip to the nearest inlet
@@ -185,7 +196,7 @@
   hour and 13-19 minutes after, with no level over three times its half hour's median and a start
   median of 77-108 s; purchase gaps 44-46 s (median) and at most 3:17.
 
-### M3 interface so far
+### The M3 interface
 - Drawn and played: the vac in the hand with its cone on the glaze and pulled pieces flying into the
   nozzle; the Glazier with its third-person camera (and a seat view), its hopper and self-unloading;
   tube rides and the zipline seen from inside; suction posts pulling; busbots sweeping their lanes and
@@ -243,9 +254,32 @@
   1:50) and the Glazier at 117-122 (about 2:00). 25 rows repriced with the payback fit and the path
   rule; nothing bought in the first 53 minutes changes price; every gated band met on every seed.
 
-### Next in M3
-- Exit: `npm run verify`; ledger; screenshots in `docs/screenshots/m3`; an independent review.
-  (The five-minute real-input test comes with the tutorial tickets in M4: D115.)
+### M3 exit
+- Two independent reviews by fresh subagents with no part in the build: one of the simulation and the
+  saves, one of the interface and its glue. Fixed from the interface review: a thing picked up could fall
+  out of the hand when a frame was drawn before the tick that applied the pickup
+  (`tests/rules/interact.test.ts`); the map zooms by the character typed and names its keys by the
+  keyboard's layout; hints no longer appear from behind a menu; Interact on yourself closes the map
+  (D124); the pour and the hopper each have a rattle of their own, so one ending does not stop the other;
+  the compass marks are labelled in both languages and allocate nothing a frame; a second absence is added
+  to a receipt still on screen, and one held to a day reads "at least 24 h 0 min" (D125); a busbot given
+  the block it is sweeping keeps its place (D125). Fixed from the simulation review: a hidden page closed
+  later lost the time it spent hidden (D125); a parked Glazier moved at -0 and changed the hash on a round
+  trip; waiting busbots searched all 1,024 blocks once a second (D126); `place` accepted a kind that does
+  not exist; the ant lines and the posts' targets lagged a pickup or a move (D126).
+- Found while looking at the screenshots: the wages, the heads-up panel and the Time Clock read the
+  rates on three clocks and disagreed by a few cents; now they share one reading (D122). And the break
+  card left the world running, against the brief; now it is the pause menu and stops the world, while
+  the catalog, the map and a click-to-resume prompt leave it running (D123; `tests/e2e/pause.spec.ts`,
+  `tests/e2e/pause.lock.spec.ts`), with the reticle and the play prompt out of the way under it (D127).
+- Budgets at the exit, in Node: 30 minutes away with the crew at its caps (now with every busbot given a
+  block) 72.9 ms, and an absence with five of the eight busbots waiting for a block 8.4 ms (383 ms
+  before D126), both medians of five against 250 ms; the crew soak averages 0.015 ms a tick against
+  1.5 ms.
+- Screens looked at: `docs/screenshots/m3/README.md` (the vac, the Glazier, a post, busbots, the
+  zipline, a tube ride, the map, the Time Clock and the panel two hours in, the away receipt, the break
+  card and the click-to-resume prompt).
+- `npm run verify`: all 12 steps passed in 1,234 s on 2026-12-10 (`docs/VERIFY_REPORT.txt`).
 
 ### Open problems
 - The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.55-1.62 (the

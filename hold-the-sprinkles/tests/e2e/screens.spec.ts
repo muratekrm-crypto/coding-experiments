@@ -9,8 +9,9 @@
 //
 // The M1 moments (the toy), the M2 moments (the catalog, placing, ants, the
 // brush, the scraper, the Time Clock) and the M3 moments (the vac, the Glazier,
-// a suction post, busbots, the zipline, a tube ride) at 1280 x 800; the full
-// matrix of sizes, languages and screens grows into it as the screens are built.
+// a suction post, busbots, the zipline, a tube ride, the map, the away receipt,
+// the break card) at 1280 x 800; the full matrix of sizes, languages and screens
+// grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
 import { BLOCKS_U, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
@@ -105,6 +106,30 @@ const AWAY = `
   if (h.openScreen() !== 'away') throw new Error('no receipt, the open screen is ' + h.openScreen());
   const rows = document.querySelectorAll('.receipt-row').length;
   if (rows < 5) throw new Error('the receipt has ' + rows + ' rows');`;
+
+// Two hours in, on a break: the pause menu over a world that stands still.
+const PAUSE = `
+  h.fixture('2h');
+  h.overlay('resume');
+  h.draw();
+  const s = h.state();
+  if (s.running || !s.onBreak) throw new Error('the world runs under the break card');
+  const shown = [...document.querySelectorAll('.overlay-action')].filter((b) => b.checkVisibility()).length;
+  if (shown !== 3) throw new Error('the break card shows ' + shown + ' of its three actions');
+  for (const q of ['.reticle', '.hud-prompt'])
+    if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows on the break card');`;
+
+// Two hours in, the pointer lost without a break: a click-to-resume prompt alone over a running world.
+const PROMPT = `
+  h.fixture('2h');
+  h.overlay('prompt');
+  h.draw();
+  const s = h.state();
+  if (!s.running || s.onBreak) throw new Error('the world stands still under the prompt');
+  const shown = [...document.querySelectorAll('.overlay-title, .overlay-sub, .overlay-action')].filter((e) => e.checkVisibility()).length;
+  if (shown !== 0) throw new Error('the prompt shows ' + shown + ' things besides its button');
+  for (const q of ['.reticle', '.hud-prompt'])
+    if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows under the prompt');`;
 
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
@@ -396,6 +421,11 @@ const FIXTURES: Fixture[] = [
       const rows = document.querySelectorAll('.panel-row').length;
       if (rows !== 4) throw new Error('the panel has ' + rows + ' rows, not the player and three crews');`,
   },
+  // The break card two hours in: the pause menu, and the world standing still under it (D123).
+  { name: 'pause', stage: PAUSE, settle: true },
+  { name: 'pause-tr', locale: 'tr', stage: PAUSE, settle: true },
+  // The click-to-resume prompt alone: the pointer lost without a break, the world running.
+  { name: 'prompt', stage: PROMPT, settle: true },
   {
     // Half way down a tube between two placed inlets.
     name: 'tube-ride',

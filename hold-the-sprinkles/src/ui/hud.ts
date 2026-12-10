@@ -246,6 +246,8 @@ export class Hud {
     this.overlay.classList.toggle('hidden', mode === 'none');
     this.overlay.classList.toggle('resume', mode === 'resume');
     this.overlay.classList.toggle('prompt', mode === 'prompt');
+    // no play key works under a card or a prompt: what would invite one steps aside
+    this.root.classList.toggle('card-up', mode !== 'none');
     const onBreak = mode === 'resume';
     this.overlayTitle.textContent = t(onBreak ? 'pause.title' : 'app.title');
     this.overlaySub.textContent = t(onBreak ? 'pause.sub' : 'app.diner');

@@ -19,6 +19,14 @@
   display: none;
 }
 
+/* Under the clock-in card, the break card or a click-to-resume prompt no play key works, so
+   what invites one steps aside; the rest of the heads-up display stays. */
+.hud.card-up .reticle,
+.hud.card-up .hud-prompt,
+.hud.card-up .hint {
+  visibility: hidden;
+}
+
 /* While a screen is open the play prompts step aside; counter and wages stay. */
 .hud.screen-open .reticle,
 .hud.screen-open .hud-prompt,

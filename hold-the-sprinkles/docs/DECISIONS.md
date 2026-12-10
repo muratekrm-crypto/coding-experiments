@@ -830,3 +830,12 @@ Numbered, newest last. One or two sentences of reasoning each.
   round trip (now +0, with a round-trip test); `place` accepted a kind that does not exist (refused
   now, as pickup and move already did); and picking up or moving a colony or post left the ant lines
   and the posts' targets pointing at the old one for a moment.
+- **D127. Under a card or a prompt, what invites a play key steps aside.** The first break-card
+  screenshots showed "E Place a tube inlet (1 free)" and the reticle under the card, though no play
+  key works there (the input context is the menu until a click). While the clock-in card, the break
+  card or a click-to-resume prompt is up, the reticle, the contextual prompt and the hints are hidden
+  (the HUD root's `card-up` class, the same way an open screen hides them); the counter, the wages,
+  the tool's chip, the pouch and the rates panel stay, so the break card still shows where the shift
+  stands. The pause and prompt screen moments check that neither the reticle nor the prompt is
+  visible, and they let the interface settle before the picture, as a player would see it (the first
+  pictures had the counter's wheels and the hand's tool swap caught mid-way).
