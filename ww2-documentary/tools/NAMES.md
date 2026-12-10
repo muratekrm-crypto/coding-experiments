@@ -194,6 +194,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Sena Cesur | Sena Cesur | historian, with Nurettin Gülmez (the capital tax in the İzmir press, 2021) |
 | Faik Ökte | Faik Ökte | Istanbul director of finance (defterdar) under the capital tax; memoir published 1951 |
 | C. J. C. Molony | C. J. C. Molony | historian (UK official history, Mediterranean, with I. S. O. Playfair) |
+| Tito (Josip Broz Tito) | Tito (Josip Broz Tito) | leader of the Yugoslav Partisans |
+| Charles B. MacDonald | Charles B. MacDonald | historian (U.S. Army official history, The Siegfried Line Campaign) |
+| M. Hamlin Cannon | M. Hamlin Cannon | historian (U.S. Army official history, Leyte: The Return to the Philippines) |
+| Daria Czarnecka | Daria Czarnecka | historian (ENRS, Warsaw Uprising) |
 
 ## Places
 | English | Turkish |
@@ -461,6 +465,15 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Majdanek | Majdanek |
 | Trawniki | Trawniki (capitals TRAWNİKİ) |
 | Poniatowa | Poniatowa (capitals PONİATOWA) |
+| Arnhem | Arnhem |
+| Leyte | Leyte |
+| Leyte Gulf | Leyte Körfezi |
+| the Ruhr | Ruhr |
+| the Ardennes | Ardennes |
+| Eindhoven (map label eindhoven) | Eindhoven (map label eindhoven) |
+| Nijmegen (map label nijmegen) | Nijmegen (map label nijmegen) |
+| Mindanao (map label mindanao) | Mindanao (map label mindanao) |
+| Philippine Islands (map label philippine islands) | Filipin Adaları (map label filipin adaları) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -571,6 +584,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | State Public Historical Library of Russia (ГПИБ, GPIB) | Rusya Devlet Halk Tarih Kütüphanesi (GPİB) |
 | Russian State Documentary Film and Photo Archive (RGAKFD, Krasnogorsk) | Rusya Devlet Belgesel Film ve Fotoğraf Arşivi (RGAKFD, Krasnogorsk) |
 | Central State Archive of Film, Photo and Sound Documents of St Petersburg (TsGAKFFD) | St. Petersburg Merkezi Devlet Film, Fotoğraf ve Ses Belgeleri Arşivi (TsGAKFFD) |
+| Dulag 121 Museum | Dulag 121 Müzesi |
+| European Network Remembrance and Solidarity (ENRS) | Avrupa Anma ve Dayanışma Ağı (ENRS) |
+| U.S. Army Signal Corps | ABD Kara Kuvvetleri Muhabere Sınıfı (U.S. Army Signal Corps) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -747,3 +763,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Operation Gomorrah (the British and American raids on Hamburg, summer 1943) | Gomora Harekâtı (capitals GOMORA HAREKÂTI; the Turkish form of the biblical city, as Uranüs, Tayfun) |
 | tax lists (capital tax) | vergi listeleri |
 | Allied governments | Müttefik hükümetleri (caption: “on bir Müttefik hükümeti”) |
+| Yugoslav Partisans | Yugoslav partizanları |
+| Polish Home Army | Polonya İç Ordusu |
+| Warsaw Uprising (1944) | Varşova Ayaklanması (1944) |
+| Operation Market Garden | Market Garden Harekâtı |
