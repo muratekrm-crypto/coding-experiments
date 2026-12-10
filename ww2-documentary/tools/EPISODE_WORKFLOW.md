@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 16): caption length (HANDBOOK Decision 24): at most 2,200 characters with the hashtag
+  line (Instagram's limit), aim at 2,100; shorten the retelling of the narration first; never drop the framing line,
+  the note on pictures or a source. Count with Python on the CAPTION/AÇIKLAMA line plus the HASHTAGS/HASHTAG line.
 - 2026-12-10, batch B (episode 22): a photograph whose catalogue names a propaganda unit as its maker (Bundesarchiv
   "PK-Aufnahme", "PK" with a name) is labelled "GERMAN PROPAGANDA COMPANY PHOTO" / "ALMAN PROPAGANDA BÖLÜĞÜ
   FOTOĞRAFI" (HANDBOOK §5). A photograph's release date in Turkish is "YAYIM: …" ("GÖSTERİM: …" is for a film).
