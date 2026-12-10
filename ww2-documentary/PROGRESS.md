@@ -1,7 +1,7 @@
 # PROGRESS — WW2 short-film series (rewrite from scratch)
 
 Working notes (English). Reports for the client are in Turkish.
-Last updated: 2026-12-09 (late)
+Last updated: 2026-12-10
 
 ## Stage
 - [x] 0. Access check (archives, platform pages) — first note sent to the client
@@ -25,6 +25,11 @@ Last updated: 2026-12-09 (late)
   - Batch A: nine writers started 2026-12-09 ~23:10 UTC. Per episode on report: my review and the three checks →
     draft commit → independent second check (`tools/SECOND_CHECK.md`, slugs xNN-) → writer meets the findings
     (§9) → re-check (`tools/RECHECK.md`, slugs yNN-) → close.
+  - Batch A status 2026-12-10: all nine drafts committed and second-checked except ep12 (second check running).
+    Findings met and committed: ep05, ep06 (d2cff16), ep08 (cfbd073), ep09 (1d449b9), ep10 (040fde0); writers
+    still meeting findings: ep04, ep07, ep11. Re-checks: ep08 (R1–R5) and ep09 (R1–R3) back, fixes with their
+    writers; ep05, ep06, ep10 running. Series rules decided on the way are in the change list of
+    `tools/EPISODE_WORKFLOW.md` and its §6b (lessons of batch A's second checks).
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
@@ -42,6 +47,11 @@ Last updated: 2026-12-09 (late)
 - Open archive scenes ("search for:", each with a written replacement): ep02 scene 9 (a catalogued photograph of
   unemployed people in Germany dated 1932; the Bundesarchiv picture is dated "1932 ca."); ep03 scene 8
   (Chamberlain at 10 Downing Street, or the crowd there, 30 September 1938).
+- Archive films still to be viewed before use (batch A; each with a written replacement): ep06 scenes 1, 2, 9
+  (Universal Newsreel vol. 11 release 831, NARA NAID 234272503; release sheet read, film not viewed); ep09 scene 1
+  (NARA 111-ADC-1736, German footage; shot cards read, film not online); ep10 scenes 1 and 5 ("search for:");
+  ep11 (Universal Newsreel vol. 12 release 926, NARA NAID 234272597, not yet online). ep12 to be added after its
+  second check. Final list at batch A close.
 
 ## How the work is organised
 - `tools/fetch.py` downloads a source and saves its own text to `_sources/<slug>/text.txt` (never committed).

@@ -80,6 +80,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Jürgen Rohwer | Jürgen Rohwer | historian (with Gerhard Hümmelchen) |
 | Gerhard Hümmelchen | Gerhard Hümmelchen | historian |
 | Robert O. Paxton | Robert O. Paxton | historian |
+| Robert A. Doughty | Robert A. Doughty | historian (The Breaking Point: Sedan and the Fall of France, 1940) |
 | William L. Shirer | William L. Shirer | American correspondent in Berlin; his Berlin Diary (1941) keeps its English title in both languages |
 
 ## Places
