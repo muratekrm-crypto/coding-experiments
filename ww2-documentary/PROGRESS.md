@@ -90,6 +90,12 @@ Last updated: 2026-12-10
   owners and spans — every count runs past the episode's months and none stops at October 1943; a named departure
   from the director's caution (decisions table).
 - February 1944 (ep29) has no dated event of its own either; add it to the months list above at stage 5.
+- Stage 5 (series-wide): the Turkish Holocaust definition has a comma after "işbirlikçilerinin" in most episodes and none
+  in a few; ep30's second check (F8) asks for none (a genitive subject is not cut from its verb). Normalise all episodes,
+  scripts and ledger claim texts, in one pass.
+- Time allowances granted so far (all on paper ≤ 58:00): ep24 84 s (+6, used), ep28 ≤ 82 s (+8), ep25 ≤ 79 s (+3),
+  ep32 and ep33 at most +2 s each for the scenes episode 30's second check moved to them (the report made public abroad,
+  June 1944; the end of the deportations from Hungary, July 1944). Worst case 3,475 s = 57:55.
 - Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
   licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
   House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
