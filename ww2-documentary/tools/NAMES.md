@@ -238,6 +238,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | S. Woodburn Kirby | S. Woodburn Kirby | historian (UK official history, The War Against Japan) |
 | Harlan F. Stone | Harlan F. Stone (narration: Harlan Stone) | Chief Justice of the United States; swore in Truman on 12 April 1945 |
 | Roy E. Appleman | Roy E. Appleman | historian (U.S. Army, Okinawa: The Last Battle, 1948; with others) |
+| Karl H. Timmermann | Karl Timmermann (capitals KARL H. TİMMERMANN); “Lieutenant” / “Teğmen” | U.S. Army officer, Company A, 27th Armored Infantry Battalion; first officer across the Remagen bridge, 7 March 1945 |
+| Ken Hechler | Ken Hechler | historian (The Bridge at Remagen, 1957) |
+| Kenneth P. Werrell | Kenneth P. Werrell | historian (Blankets of Fire, 1996) |
+| Bruce R. Kuniholm | Bruce R. Kuniholm | historian (The Origins of the Cold War in the Near East) |
+| Gürbüz Arslan | Gürbüz Arslan | historian (Türkiye and the Soviet note of 1945, 2021) |
+| Mehtap Başarır | Mehtap Başarır | historian (Turkish–Soviet relations, 1945) |
+| Selim Sarper | Selim Sarper | Turkish ambassador in Moscow (1945); ledger only |
 
 ## Places
 | English | Turkish |
@@ -553,6 +560,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Buchenwald (concentration camp near Weimar) | Buchenwald |
 | Weimar | Weimar (capitals WEİMAR) |
 | the Oder (river) | Oder (map label oder) |
+| Oppenheim | Oppenheim (Oppenheim’da) |
+| Wesel | Wesel |
+| Linz (am Rhein) | Linz (map label linz) |
+| Naha (Okinawa) | Naha |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -685,6 +696,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | State Highway Department of Georgia | Georgia Eyaleti Karayolları Dairesi |
 | University of Georgia Libraries | Georgia Üniversitesi Kütüphaneleri |
 | International News Photos | International News Photos (kept in English) |
+| Center of the Tokyo Raids and War Damage | Tokyo Hava Saldırıları ve Savaş Hasarları Merkezi (short form Tokyo Hava Saldırıları Merkezi) |
+| Ministry of Internal Affairs and Communications (Japan) | Japonya İçişleri ve İletişim Bakanlığı |
+| U.S. Air Force (as a credit) | ABD Hava Kuvvetleri |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -895,3 +909,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Auschwitz report (Vrba and Wetzler, 1944) | Auschwitz raporu (capitals AUSCHWİTZ RAPORU) |
 | Chief Justice (of the United States) | Yüksek Mahkeme Başkanı |
 | Vice President (of the United States) | Başkan Yardımcısı |
+| Ludendorff railway bridge (Remagen) | Ludendorff demiryolu köprüsü |
+| 9th Armored Division (U.S.) | 9. Zırhlı Tümen (map label 9. zırhlı tümen) |
+| Company A, 27th Armored Infantry Battalion | 27. Zırhlı Piyade Taburu, A Bölüğü |
+| Operation Plunder | Plunder Harekâtı |
+| Operation Varsity | Varsity Harekâtı |
+| Treaty of Friendship and Neutrality (Türkiye–Soviet Union, 17 December 1925) | Dostluk ve Tarafsızlık Antlaşması |
