@@ -211,9 +211,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Ernest F. Fisher | Ernest F. Fisher | historian (U.S. Army official history, Cassino to the Alps) |
 | L. F. Ellis | L. F. Ellis | historian (UK official history, Victory in the West) |
 | Richard G. Davis | Richard G. Davis | historian (Center for Air Force History) |
-| King Michael (of Romania) | Kral Mihai | king of Romania; with opposition politicians overthrew Antonescu on 23 August 1944 |
+| King Michael (of Romania) | Kral Mihai | king of Romania; with his support Antonescu was overthrown on 23 August 1944 |
 | Ion Antonescu | Ion Antonescu (narration: Antonescu) | Romania’s leader (Conducător) until 23 August 1944 |
-| Dietrich von Choltitz | Dietrich von Choltitz (narration: von Choltitz) | German general; commander in Paris from 1 August 1944; surrendered on 25 August 1944 |
+| Dietrich von Choltitz | Dietrich von Choltitz (narration: von Choltitz) | German general; appointed commander in Paris with effect from 1 August 1944 (NDB’s table: 9 August); surrendered on 25 August 1944 |
 | Leclerc | Leclerc | French general; directions and ledger only (the NARA shot card calls him “Lt Gen Jacques Leclerc”) |
 | Carel Blazer | Carel Blazer | Dutch photographer (Prinsengracht 263, around 1947) |
 | Maciej Żuczkowski | Maciej Żuczkowski | historian; author of an IPN article on the Wola massacre (2023) |
