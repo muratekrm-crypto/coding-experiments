@@ -47,9 +47,31 @@ Last updated: 2026-12-10
     ep09 scene 1; ep11 scene 3. The full archive list for REPORT.md is compiled from the episode files at Stage 5.
   - Batch B status 2026-12-10: drafts committed and in second check: ep13 (b01d1da), ep21 (25764e1); writers
     at work on ep14–20 and ep22. Names reported so far are in `tools/NAMES.md` (294e1b4).
+  - Batch B status 2026-12-10 (later): all ten drafts second-checked. CLOSED: ep13 (41f7897, 81 s), ep15 (78 s),
+    ep21 (e3c1cba, 74 s). Findings met and committed, re-check running: ep14 (0527d2a, 74 s), ep16 (c68e6d8, 74 s),
+    ep17 (d2ec183, 80 s; second, narrower re-check), ep20 (7cf4646, 78 s), ep22 (0360561, 84 s). Writers still
+    meeting findings: ep18 (ceiling 80 s), ep19 (ceiling 84 s). Rules added in batch B (HANDBOOK and the change list
+    of `tools/EPISODE_WORKFLOW.md`): captions at most 2,200 characters with the hashtags (Decision 24); reading time
+    of on-screen lines (§7, `tools/check_reading.py`), and lines read in turn need their summed time inside the
+    scene (§7, BY HAND list); Decision 15: a consequence after an episode's last scene is told in the next episode
+    whose months contain it, in its own scene; propaganda-company photographs say so in their label (HANDBOOK §5).
+  - Stage 5 work started early, on files no batch-B agent touches: reading time in the closed episodes 01–12
+    (brief `_work/stage5/reading-fix-brief.md`; then the lead's review of the diff and one short re-check);
+    ep21 TR scene 2 already fixed (1e3a8a3); ep16's two Turkish scenes wait for its re-check. Captions of all
+    closed episodes are under 2,200. ep09 Bild 146-2004-0147: record read, no propaganda-company maker.
+    `tools/report_data.py` gathers REPORT.md's counts and lists.
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
+- Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
+  licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
+  House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
+  Library of Georgia): licence and clean scans.
+- Process deviations in batch B: the ep13 and ep15 second checkers opened the lead's private notes (findings do not
+  rest on them; notes moved; SECOND_CHECK.md names the files to open). Rules decided during batch B were applied
+  back to closed episodes (reading time; captions ≤ 2,200).
+- ep17: the hours of the strikes on Pearl Harbor and in Asia are not claimed (sources disagree; "Where the sources
+  disagree" in its ledger).
 - Decision 2 departures: ep02 (camera move over the newspaper of 30 January 1933; no catalogued film of the
   day). ep01 only if its NARA film cannot be cleared (fallback: the AWM postcard).
 - Highlighted lines read below 1000 px because the edition's full-size file is smaller and the larger copy is
@@ -110,8 +132,9 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Plan §12 item 9 (a longer episode is balanced by a shorter one): ep03 went 78 → 80 s without a balancing cut
-  (plan 57:06 → 57:08). Balance at batch A close, from the real lengths of ep01–12, by shortening later
-  episodes' planned lengths (and regenerating their briefs).
-- Batch A (ep04–12): as each writer reports → review, checks, draft commit, second check; then corrections and
-  re-checks; short Turkish note to the client when the batch closes; then batch B.
+- Batch B: close ep14, ep16, ep17, ep20, ep22 on their re-checks; ep18 and ep19 → commit, re-check, close. Then plan
+  tables with the real lengths and questions (`tools/planmap.py`), this file, a short Turkish note to the client,
+  and batch C (ep23–30; ep23's brief carries the continuity from ep22).
+- Time: written ep01–22 ≈ 28:21 once ep18 and ep19 reach their ceilings; planned ep23–45 1,754 s; projected
+  total ≈ 57:35 (limit 60:00, planning margin 58:00). Batch C aims at or under plan; stage-5 reading fixes add
+  as few seconds as they can (soft cap +10 s for ep01–12).
