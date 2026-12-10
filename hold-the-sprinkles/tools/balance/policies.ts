@@ -168,6 +168,24 @@ function certPayback(sim: Sim, w: Window): number | null {
   return g > 0 ? price(sim, CERT) / g : Infinity;
 }
 
+/**
+ * The payback in seconds the policies judge an item by (certificates as the
+ * expert judges them), for the tests that pin the buying rules to the brief.
+ */
+export function policyPayback(sim: Sim, idx: number, w: Window): number | null {
+  if (idx === CERT) return certPayback(sim, w);
+  const g = gainOf(sim, idx, w);
+  if (g === null) return null;
+  return g > 0 ? price(sim, idx) / g : Infinity;
+}
+
+/** Catalog items the policies may consider now or later: built, not maxed, requirements met. */
+export function openItems(sim: Sim): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < CATALOG.length; i++) if (open(sim, i)) out.push(i);
+  return out;
+}
+
 /** Lowest payback; unknown estimates count as no gain; ties go to the cheaper item. */
 function bestPayback(items: number[], pb: (i: number) => number | null, sim: Sim): number {
   let best = items[0];

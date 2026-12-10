@@ -23,6 +23,8 @@ export interface Sample {
 
 export interface Beat {
   t: number;
+  /** The id of the planned beat it is (content/beats.ts). */
+  id: string;
   what: string;
 }
 
@@ -87,25 +89,25 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           if (firsts.purchase === null) firsts.purchase = t;
           if (e.item === 'brush.unlock') {
             firsts.brush = t;
-            beats.push({ t, what: 'tool: pastry brush' });
+            beats.push({ t, id: 'tool.brush', what: 'tool: pastry brush' });
           } else if (e.item === 'scraper.unlock') {
             firsts.scraper = t;
-            beats.push({ t, what: 'tool: bench scraper' });
-          } else if (e.item === 'crew.ants') beats.push({ t, what: 'crew: ants' });
-          else if (e.item === 'legs.permits' && e.level === 1) beats.push({ t, what: 'system: tube inlets' });
+            beats.push({ t, id: 'tool.scraper', what: 'tool: bench scraper' });
+          } else if (e.item === 'crew.ants') beats.push({ t, id: 'crew.ants', what: 'crew: ants' });
+          else if (e.item === 'legs.permits' && e.level === 1) beats.push({ t, id: 'system.inlets', what: 'system: tube inlets' });
           break;
         case 'cert':
           if (e.zone === 2 && firsts.cert2 === null) firsts.cert2 = t;
-          beats.push({ t, what: `zone ${e.zone} certified${e.credit ? ' (on credit)' : ''}` });
+          beats.push({ t, id: `zone.${e.zone}`, what: `zone ${e.zone} certified${e.credit ? ' (on credit)' : ''}` });
           break;
         case 'tileDone':
           if (firsts.tile === null) {
             firsts.tile = t;
-            beats.push({ t, what: 'first tile finished' });
+            beats.push({ t, id: 'tile.first', what: 'first tile finished' });
           }
           break;
         case 'zoneDone':
-          beats.push({ t, what: `zone ${e.zone} finished` });
+          beats.push({ t, id: `zone.${e.zone}.done`, what: `zone ${e.zone} finished` });
           break;
         case 'place':
           if (e.kind === 'inlet' && firsts.inlet === null) firsts.inlet = t;

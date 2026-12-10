@@ -7,10 +7,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { createSim, refreshDerived, requirementsMet, type Sim } from '../../src/sim/index.ts';
+import { PAYBACK_WINDOW, createSim, recent, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
 import { fmtClock, steadyBands } from '../../tools/balance/bands.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { Policy } from '../../tools/balance/policies.ts';
+import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
 import { runModel, worldOf, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
 
 describe('the model players are the brief\'s fixed yardstick', () => {
@@ -74,6 +74,106 @@ describe('the buying policies follow the brief', () => {
       sim.s.money = 0;
       expect(new Policy(id, 1).next(sim)).toBeNull();
     }
+  });
+
+  // The saving rules, probed at the boundaries on real states: the reference
+  // player's own run is paused each minute and the policies are asked what
+  // they would buy with chosen amounts of money (the money is put back).
+  describe('saving', () => {
+    interface Probe {
+      minute: number;
+      steady?: { at89: number | null; at91: number | null; rest: number[]; picks: Map<number, number>; best: number };
+      expert?: { at179: number | null; at181: number | null; expect181: number };
+    }
+    const probes: Probe[] = [];
+    beforeAll(() => {
+      const w: Window = { secs: 0, c: new Float64Array(64) };
+      runModel(HOUSE_SEED, 'steady', 45 * 60, (sim) => {
+        const minute = Math.round(sim.s.tick / 3600);
+        if (minute < 5) return;
+        recent(sim, PAYBACK_WINDOW, w);
+        const income = incomeRate(w); // mc a second
+        if (!(income > 0)) return;
+        const money = sim.s.money;
+        const items = openItems(sim);
+        const isGate = (i: number): boolean => CATALOG[i].kind === 'unlock' || CATALOG[i].kind === 'cert';
+        const pb = (i: number): number => policyPayback(sim, i, w) ?? Infinity;
+        const probe: Probe = { minute };
+        try {
+          // steady: the cheapest gate 89 s away is saved for; 91 s away it is not
+          const gates = items.filter(isGate).sort((a, b) => priceOf(sim, a) - priceOf(sim, b));
+          if (gates.length > 0) {
+            const g = priceOf(sim, gates[0]);
+            const m91 = Math.floor(g - 91 * income);
+            const rest = items.filter((i) => !isGate(i) && priceOf(sim, i) <= m91);
+            if (m91 > 0 && rest.length >= 2) {
+              sim.s.money = Math.ceil(g - 89 * income);
+              const at89 = new Policy('steady', 7).next(sim)?.idx ?? null;
+              sim.s.money = m91;
+              const policy = new Policy('steady', 7);
+              const at91 = policy.next(sim)?.idx ?? null;
+              const picks = new Map<number, number>();
+              for (let k = 0; k < 2000; k++) {
+                const c = policy.next(sim)!.idx;
+                picks.set(c, (picks.get(c) ?? 0) + 1);
+              }
+              let best = rest[0];
+              for (const i of rest) if (pb(i) < pb(best) || (pb(i) === pb(best) && priceOf(sim, i) < priceOf(sim, best))) best = i;
+              probe.steady = { at89, at91, rest, picks, best };
+            }
+          }
+          // expert: the best buy 179 s away is waited for; 181 s away the best within three minutes is bought
+          const ranked = [...items].sort((a, b) => pb(a) - pb(b) || priceOf(sim, a) - priceOf(sim, b));
+          const top = ranked[0];
+          if (top !== undefined && Number.isFinite(pb(top))) {
+            const p = priceOf(sim, top);
+            const m181 = Math.floor(p - 181 * income);
+            const reach = m181 + 180 * income;
+            const within = ranked.filter((i) => priceOf(sim, i) <= reach);
+            if (m181 > 0 && within.length > 0 && priceOf(sim, within[0]) <= m181) {
+              sim.s.money = Math.ceil(p - 179 * income);
+              const at179 = new Policy('expert', 7).next(sim)?.idx ?? null;
+              sim.s.money = m181;
+              const at181 = new Policy('expert', 7).next(sim)?.idx ?? null;
+              probe.expert = { at179, at181, expect181: within[0] };
+            }
+          }
+        } finally {
+          sim.s.money = money;
+        }
+        if (probe.steady || probe.expert) probes.push(probe);
+      });
+    });
+
+    it('steady saves for an unlock or certificate under 90 s of income away, and not for one further off', () => {
+      const seen = probes.filter((p) => p.steady);
+      expect(seen.length).toBeGreaterThanOrEqual(3);
+      for (const { minute, steady } of seen) {
+        expect(steady!.at89, `minute ${minute}: 89 s away`).toBeNull();
+        expect(steady!.at91, `minute ${minute}: 91 s away`).not.toBeNull();
+        expect(steady!.rest, `minute ${minute}`).toContain(steady!.at91);
+      }
+    });
+
+    it('steady takes the best payback four times in five, and any affordable item otherwise', () => {
+      for (const { minute, steady } of probes.filter((p) => p.steady)) {
+        const { picks, best, rest } = steady!;
+        const n = rest.length;
+        for (const i of picks.keys()) expect(rest, `minute ${minute}`).toContain(i);
+        // the fifth time is a fair draw over every affordable item, the best one included
+        expect(Math.abs(picks.get(best)! / 2000 - (0.8 + 0.2 / n)), `minute ${minute}`).toBeLessThan(0.04);
+        for (const i of rest) if (i !== best) expect(Math.abs((picks.get(i) ?? 0) / 2000 - 0.2 / n), `minute ${minute} ${CATALOG[i].id}`).toBeLessThan(0.04);
+      }
+    });
+
+    it('the expert waits up to three minutes of income for the best buy, and no longer', () => {
+      const seen = probes.filter((p) => p.expert);
+      expect(seen.length).toBeGreaterThanOrEqual(3);
+      for (const { minute, expert } of seen) {
+        expect(expert!.at179, `minute ${minute}: 179 s away`).toBeNull();
+        expect(expert!.at181, `minute ${minute}: 181 s away`).toBe(expert!.expect181);
+      }
+    });
   });
 });
 

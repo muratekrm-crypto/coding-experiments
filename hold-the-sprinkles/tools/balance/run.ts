@@ -14,6 +14,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BEATS } from '../../src/content/beats.ts';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
@@ -33,6 +34,12 @@ const outDir = join(docs, 'balance');
 
 function seedName(seed: number): string {
   return seed === HOUSE_SEED ? 'house' : String(seed);
+}
+
+/** "2:20:17": hours, minutes and seconds. */
+function fmtHms(secs: number): string {
+  const t = Math.round(secs);
+  return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
 
 function fmtMin(secs: number | null): string {
@@ -175,6 +182,17 @@ function matrix(): void {
   L.push('## Beats on the house seed (reference player)', '');
   for (const b of house.beats) L.push(`- ${fmtMin(b.t)} ${b.what}`);
   L.push('', `Gaps: median ${fmtMin(median(beatGaps(house)))}, longest ${fmtMin(Math.max(...beatGaps(house)))}. The beat list grows with tickets, milestones and finds (M4).`, '');
+
+  const planGaps = BEATS.map((b, i) => b.at - (i ? BEATS[i - 1].at : 0));
+  L.push('## Planned beats', '');
+  L.push(`Something new for the reference player, with its target time (src/content/beats.ts: ${BEATS.length} beats; planned gaps ${fmtClock(median(planGaps) * 60)} median, ${fmtClock(Math.max(...planGaps) * 60)} at most). Times are h:mm:ss. The last column is what the house run above measured; a dash means the system is not built yet or lies past the horizon.`, '');
+  L.push('| Target | Beat | Kind | Measured (house) |');
+  L.push('|---|---|---|---|');
+  for (const b of BEATS) {
+    const seen = house.beats.find((x) => x.id === b.id);
+    L.push(`| ${fmtHms(b.at * 60)} | ${b.id} | ${b.kind} | ${seen ? fmtHms(seen.t) : '-'} |`);
+  }
+  L.push('');
 
   L.push('## Purchases on the house seed (reference player)', '');
   L.push('| Time | Item | Level | Price | Payback at purchase |');

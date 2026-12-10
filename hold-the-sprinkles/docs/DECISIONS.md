@@ -379,3 +379,45 @@ Numbered, newest last. One or two sentences of reasoning each.
   the run log's minute totals are read from the same counters (removal and value by source), so what
   the player sees and what the exported CSV says cannot drift apart. The run log is what leaves the
   game as a file; the ring is what the panel needs to draw the last five minutes.
+- **D82. Content tables for systems not built yet.** M2 writes first values for every later table
+  (`src/content/crew.ts`, `finds.ts`, `milestones.ts`, `tickets.ts`, `perks.ts`, `moments.ts`,
+  `achievements.ts`, `beats.ts`), as the brief's M2 asks. Their rows carry `planned: true`, as the
+  catalog's do: no player-facing text yet (it is written in both languages when the system is built,
+  and the strings test would otherwise flag unused keys), and a `note` field in English that is a
+  designer's draft, never shown. `tests/content/systems.test.ts` holds their shapes and their links to
+  the catalog, the stats, the toppings and the world generator (the house donut's finds land in the
+  zones the finds table says). The crew table states each type's cap, control and arrival window, and
+  the display offset of the busbot and post counts now matches the ants' (the unlock brings the first).
+- **D83. The planned progress curve.** Tables placed by progress (ticket deal points, milestone
+  thresholds, the beat list) need times before the late systems exist, so `tools/balance/design.ts`
+  states one curve, `PLAN_SHARE`: the reference player's measured first hour on the house seed, then the
+  geometric middles of the share bands (6.3% at 2:00, 24.7% at 3:00, 66% at 4:00) and a finish at 4:30,
+  log-linear between points. First values are read off it and the content tests check spacing on it.
+  It is a planning tool only: no band is measured against it, and once tickets and milestones exist
+  (M4) the balance simulator measures their cadence on the real runs and the thresholds are chosen
+  again from those.
+- **D84. Milestone thresholds.** The brief names the first rungs (1,000, 2,000, 5,000, 10,000, then
+  the 1-2-5 ladder), then every tenth, then the countdown, and asks for one every 5 to 15 minutes. On
+  the planned curve those cannot all hold: a 2.5x rung takes about 20 minutes around 1:30, and a tenth
+  takes about 30 minutes around 2:30 (the tenths are 15 minutes apart only from 40%). The first values
+  keep every rung and tenth the brief names and add the fewest extra round numbers that keep the gaps
+  under 15 minutes: 300,000, 700,000, 1,500,000 and 2,500,000 on the ladder, and 12.5%, 15%, 25% and
+  35% among the shares (tenths pay two stars, the rest one). The brief's own first rungs come 2 to 5
+  minutes apart in the first quarter hour; they are kept as named, and the test excuses only those
+  from the 5-minute lower bound.
+- **D85. Ticket deck, perks and stars, first values.** Forty tickets: the four tutorial ones (from
+  the management, "table 0"), then one every 7.3 minutes of the planned curve from minute 6 to 4:22,
+  each paying one star and a 30 to 60 s tip. Colour tickets name a variant of the zone being worked at
+  that time and come after its certificate on the plan; tool and chain tickets wait for the tool or
+  for zone 3 (popping candy) and ask for no more than three quarters of the shortest vein in the newest
+  certified zone. Table 7 never orders anything but the donut. One ticket shows until 200,000 removed,
+  two until 3,000,000, then three. Stars: one per ticket, two per find (three for the Hair), one or two
+  per milestone, two per finished zone, 154 in a complete run; the 24 perks cost exactly that, which
+  the content test keeps true whenever a table changes. Perks with nothing to act on yet (`needs`) are
+  held back until the catalog item that brings their system is owned.
+- **D86. Plan times moved for the beat list.** The beat list needs no gap over 15 minutes. Three
+  target times in `tools/balance/design.ts` moved to make room: the zone 5 certificate from 1:20 to
+  1:26 (it shared its minute with the busbots, "about 1 h 20" in the brief), the zipline from 1:40 to
+  1:32, and the bot planner from 2:30 to 2:40. These rows are not built and the plan only prints price
+  suggestions, so no price changed. The balance report now lists the planned beats with their target
+  times and, beside them, what the house run measured.

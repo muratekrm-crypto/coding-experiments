@@ -118,9 +118,26 @@
 - Evidence: see the ledger entries for SAVE-001 to SAVE-013, ONB-006, LOC-012, TECH-026, TECH-040,
   TECH-041 and TECH-051.
 
+- Content tables for the rest of the game, first values, every row marked planned (D82):
+  `src/content/crew.ts` (the four crew types with caps, control and arrival windows), `finds.ts` (24
+  finds in the world generator's zone order plus the Hair, each with stars and a small permanent
+  bonus, three also paying dollars), `milestones.ts` (the 1-2-5 ladder, the tenths with a few extra
+  shares, the countdown; D84), `tickets.ts` (40 tickets: the tutorial four, then one every 7.3 minutes
+  of the planned curve; slots and swap; D85), `perks.ts` (24 rule-changing perks costing exactly the 154
+  stars of a complete run), `moments.ts` (mug drip, housefly, lunch rush), `achievements.ts` (33 plaques
+  and two Second Helping badges), `beats.ts` (46 planned beats with target times, median gap 5 minutes,
+  longest 14). The planned progress curve `PLAN_SHARE` in `tools/balance/design.ts` (D83) places them;
+  three plan times moved to keep the beat gaps under 15 minutes (D86). The balance report lists the
+  planned beats beside the measured ones.
+- Tests added for it: `tests/content/systems.test.ts` (21: shapes, unique ids, planned marks, crew caps
+  against the catalog and the colony rule, finds against the house donut's placements, milestone
+  spacing on the planned curve, ticket pace, certified-zone and tool requirements, the star budget, the
+  beat cadence and its agreement with the plan); `tests/tools/yardstick.test.ts` gained three saving
+  tests that probe the reference run each minute: the reference player saves for a gate 89 s away and
+  not 91 s away, takes the best payback four times in five, and the expert waits 179 s for the best
+  buy and not 181 s (each fails when its number is changed in the policy; checked by mutation).
+
 ### Next in M2
-- Content tables still missing for the whole game (perks, tickets, finds text, achievements, beats),
-  with planned rows marked; policy tests for the saving rules.
 - Exit: `npm run verify`, ledger, then the first independent review.
 
 ### Open problems

@@ -27,6 +27,40 @@ export function typicalPrice(t: number): number {
   return Math.exp(Math.log(p1) + ((t - t1) / (t1 - t0)) * (Math.log(p1) - Math.log(p0)));
 }
 
+// The planned progress curve: share of all sprinkles removed by the reference
+// player at minute T. The first hour is what the reference player measures on
+// the house seed (docs/balance/samples.csv, M2); after that it runs through the
+// geometric middles of the share bands (2:00 4%-10%, 3:00 18%-34%, 4:00 55%-80%)
+// to a finish at 4:30 (the band is 4:15 to 5:00). The first values of the
+// tables placed by progress (tickets, milestones, beats) are read off it, and
+// the content tests check their spacing on it; once those systems exist the
+// balance simulator measures the real curve instead (docs/DECISIONS.md D83).
+export const PLAN_SHARE: readonly (readonly [number, number])[] = [
+  [0, 0], [1, 0.000002], [2, 0.000005], [3, 0.000009], [5, 0.000021], [10, 0.000088], [15, 0.000209], [20, 0.000467],
+  [25, 0.000815], [30, 0.00128], [35, 0.00184], [40, 0.00249], [45, 0.00322], [50, 0.00424], [55, 0.00559], [60, 0.00705],
+  [120, 0.063], [180, 0.247], [240, 0.66], [270, 1],
+];
+
+/** Share removed at minute T on the planned curve (log-linear between points). */
+export function planShareAt(t: number): number {
+  for (let i = 1; i < PLAN_SHARE.length; i++) {
+    const [t1, s1] = PLAN_SHARE[i];
+    const [t0, s0] = PLAN_SHARE[i - 1];
+    if (t <= t1) return s0 === 0 ? (s1 * (t - t0)) / (t1 - t0) : Math.exp(Math.log(s0) + ((t - t0) / (t1 - t0)) * Math.log(s1 / s0));
+  }
+  return 1;
+}
+
+/** Minute at which the planned curve reaches a share (the inverse of planShareAt). */
+export function planMinuteAt(share: number): number {
+  for (let i = 1; i < PLAN_SHARE.length; i++) {
+    const [t1, s1] = PLAN_SHARE[i];
+    const [t0, s0] = PLAN_SHARE[i - 1];
+    if (share <= s1) return s0 === 0 ? t0 + ((t1 - t0) * share) / s1 : t0 + ((t1 - t0) * Math.log(share / s0)) / Math.log(s1 / s0);
+  }
+  return PLAN_SHARE[PLAN_SHARE.length - 1][0];
+}
+
 const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 /** Round a dollar price to a "menu" number (two significant figures on a 1-1.2-1.5-2-2.5-3-4-5-6-8 ladder). */
 export function nice(d: number): number {
@@ -91,7 +125,7 @@ export const PLAN: PlanRow[] = [
   { id: 'legs.permits', weight: 1.5, t: [17, 27, 40, 55, 72, 95, 120, 150] },
   { id: 'legs.tubePass', weight: 2, t: [55] },
   { id: 'legs.pager', weight: 1.5, t: [50] },
-  { id: 'legs.zipline', weight: 1.5, t: [100] },
+  { id: 'legs.zipline', weight: 1.5, t: [92] },
   { id: 'crew.ants', weight: 3, t: [21] },
   { id: 'crew.colonies', weight: 1.5, t: [24, 31, 39, 48, 58, 72, 92] },
   { id: 'crew.antRate', weight: 1.2, t: [27, 36, 46, 57, 70, 88] },
@@ -100,7 +134,7 @@ export const PLAN: PlanRow[] = [
   { id: 'crew.fleet', weight: 1.5, t: [86, 95, 106, 120, 136, 155, 175] },
   { id: 'crew.botWidth', weight: 1, t: [90, 104, 122, 145, 170] },
   { id: 'crew.botSpeed', weight: 1, t: [93, 110, 132, 158, 185] },
-  { id: 'crew.planner', weight: 1.5, t: [150] },
+  { id: 'crew.planner', weight: 1.5, t: [160] },
   { id: 'crew.posts', weight: 3, t: [110] },
   { id: 'crew.postCount', weight: 1.5, t: [115, 124, 136, 150, 166, 184, 204] },
   { id: 'crew.postRadius', weight: 1, t: [120, 135, 155, 178, 205] },
@@ -108,7 +142,7 @@ export const PLAN: PlanRow[] = [
   { id: 'crew.flies', weight: 3, t: [180] },
   { id: 'crew.swarm', weight: 1.5, t: [186, 195, 206, 220, 236, 252] },
   { id: 'crew.flag', weight: 1.5, t: [200] },
-  { id: 'paper.cert', weight: 5, t: [19, 38, 61, 80, 102, 126, 152, 182, 212] },
+  { id: 'paper.cert', weight: 5, t: [19, 38, 61, 86, 102, 126, 152, 182, 212] },
   { id: 'paper.raise', weight: 2, t: [8, 17, 28, 42, 57, 75, 98, 128] },
   { id: 'paper.tileBonus', weight: 1.2, t: [10, 22, 40, 62, 85] },
   { id: 'paper.zoneBonus', weight: 1.5, t: [25, 60, 110] },
