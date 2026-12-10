@@ -19,12 +19,13 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- Tickets and the tutorial: the first four tickets teach the verbs (D85), then one every 7.3 minutes of
-  the planned curve, with the ticket slots, swap and tips; the five-minute real-input test with the
+- The small moments (mug drip, housefly, lunch rush: the next ticket's tip doubled at print) and the
+  remaining perks (botFollow, colonyMove, stragglerGlow, forkCandy).
+- Bots that take tickets, use the fork and pick perks (the fork's catalog rows and paper.tips are sold
+  from then on); then the interface for all of it (the rail and the tutorial prompts, the ticket radar on
+  the compass (its perk is sold from then on), Lost & Found, perk board, ceremonies, handbook), the
+  candy's look and its wave (reduced flashing respected); the 15-minute real-input test following the
   tutorial tickets (D115).
-- The small moments (mug drip, housefly, lunch rush) and the remaining perks (forkCandy among them).
-- Bots that take tickets, use the fork and pick perks (the fork's catalog rows are sold from then on); then the interface for all of it (rail, Lost &
-  Found, perk board, ceremonies, handbook), the candy's look and its wave (reduced flashing respected).
 - Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
   again, since tips, perks and chains all move the economy.
 
@@ -44,8 +45,21 @@
   widens; the Hair only with the full fork. Saves keep the finds, marks, pick-up ticks, the fork's dry
   spell and the tips. Tests: tests/rules/finds.test.ts, the save tests there, the cover check in the
   find placement tests.
+- Order tickets and the tutorial in the rules (D132): the deck dealt by progress into one, two, then
+  three slots (one more with thirdHand); the tutorial four one at a time from tick 0; the player's own
+  work counted (plucks, pours, purchases, their tiles, a tool's removal, colours as they go, the largest
+  chain, finds); a star and a tip fixed at print, paid on completion; replaced at no cost once what is
+  left cannot fill it (exact colour counts per zone, a cached walk over the veins); swapped once a
+  minute, back into the deck next in line; saved with every check. Tests: tests/rules/tickets.test.ts
+  (23 tests; of 57 mutations of the rules and save checks one survives, and it changes no answer).
+- Busbot upgrades judged by the bots at work (D133): the payback estimate for fleet, width and speed
+  takes the bots' modelled rate at their blocks at what their sprinkles earned lately, instead of their
+  income over the window, which trails a fleet that has just grown. Test in tests/rules/crew3.test.ts.
 
 ### Open in M4
+- Tips are early money: the tutorial's three paid tips (about 90 s of income in the first three
+  minutes) bring the reference player's brush to 1:15 on the house seed. The first-minutes bands are
+  re-measured with the balance step; the M4 exit gates them again.
 - The reported longest gap between new things is 20:51 on the house seed (D130); tickets and finds are
   the beats that fill it, and the novelty-gap band is gated at the M4 exit.
 - The fast expert's own share of removal is down to 43.9% on seed 44 (floor 40%; D130): watch it as

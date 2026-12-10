@@ -5,6 +5,7 @@
 import { CATALOG } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
+import { TICKETS } from '../content/tickets.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
 import { SPAWN, passProp } from '../content/pass.ts';
 import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
@@ -279,7 +280,48 @@ export interface GameState {
   forkDry: number;
   /** Money paid as tips (finds that pay dollars, and order tickets), in mc; already in `earned`. */
   tipsMc: number;
+
+  // --- order tickets ---
+  /** The tickets on the rail, in the order they printed (a slot is a place in this list). */
+  rail: RailTicket[];
+  /** Tickets still to be dealt (TICKETS indices), in dealing order; a swapped ticket goes back in, next in line. */
+  deck: number[];
+  /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (replaced: its target ran out). */
+  ticketState: Uint8Array;
+  /** The tick of the last swap (-1: none yet). */
+  swapAt: number;
+  /** Sprinkles plucked with the tweezers (the plucks themselves, not what their chains and sweeps take). */
+  plucked: number;
+  /** Sprinkles the player sent down an inlet: poured from the pouch, unloaded from the Glazier, or straight down the tube while hooked up. */
+  poured: number;
+  /** Levels bought at the Supply Locker. */
+  bought: number;
+  /** Tiles finished by the player's own work (a Clean Sweep one of the player's tools set off). */
+  tilesMine: number;
 }
+
+/**
+ * A ticket on the rail. Most kinds are measured by a counter that only grows
+ * (plucked, poured, bought, tilesMine, a tool's removal, finds picked up):
+ * `base` is its value when the ticket printed and the progress is the
+ * difference. A colour ticket counts its colour as it is removed, and a chain
+ * ticket keeps the largest chain set off since it printed, in `got`.
+ */
+export interface RailTicket {
+  /** The ticket (TICKETS index). */
+  k: number;
+  /** The tick it printed. */
+  at: number;
+  /** The tip printed on it, mc. */
+  tip: number;
+  base: number;
+  got: number;
+}
+
+// A ticket's state.
+export const TICKET_OPEN = 0;
+export const TICKET_DONE = 1;
+export const TICKET_GONE = 2;
 
 // A find's state, and why it is marked on the map.
 export const FIND_BURIED = 0;
@@ -380,6 +422,14 @@ export type SimEvent =
   | { t: 'findMarked'; find: number; why: MarkWhy }
   /** Find `find` was picked up: the stars it paid and any dollars (mc). */
   | { t: 'find'; find: number; stars: number; mc: number }
+  /** A ticket printed onto the rail at `slot`, with the tip it pays (mc). */
+  | { t: 'ticketPrinted'; ticket: number; slot: number; tip: number }
+  /** A ticket was filled: spiked, its star and tip paid. */
+  | { t: 'ticketDone'; ticket: number; slot: number; stars: number; mc: number }
+  /** A ticket's target ran out: it leaves the rail, and another is dealt in its place if one can be. */
+  | { t: 'ticketGone'; ticket: number; slot: number }
+  /** A ticket was swapped back into the deck; its replacement prints at the same slot. */
+  | { t: 'ticketSwapped'; ticket: number; slot: number }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
@@ -398,7 +448,9 @@ export type AwayEnd = 'back' | 'cap' | 'idle';
  * 'edge' (too near the frosting edge), 'pad' (on the Pass pad), 'crowded' (too
  * near another of its kind), 'spot' (not a place on the donut at all). Travel:
  * 'notAtInlet' (a tube ride starts at an inlet), 'notAtZip' (the zipline at
- * one of its anchors), 'travelling' (already on the way).
+ * one of its anchors), 'travelling' (already on the way). Finds: 'buried',
+ * 'taken', 'tooFar'. Tickets: 'tooSoon' (a swap within a minute of the last),
+ * 'noOther' (no other ticket to swap it for).
  */
 export type RefuseReason =
   | 'money'
@@ -418,7 +470,9 @@ export type RefuseReason =
   | 'travelling'
   | 'buried'
   | 'taken'
-  | 'tooFar';
+  | 'tooFar'
+  | 'tooSoon'
+  | 'noOther';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
@@ -474,6 +528,35 @@ export interface Sim {
   planNone: (Int32Array | undefined)[];
   /** What the dowsing fork feels this tick (presentation reads it; worked out in fork.ts). */
   fork: ForkSignal;
+  /**
+   * Per zone (1..10): how many sprinkles of each colour of its topping are still
+   * on the donut, counted exactly the first time it is needed and kept exact by
+   * every removal after that (colours.ts); null until then. Worked out from the
+   * mask, never saved.
+   */
+  colours: (Float64Array | null)[];
+  /** Per zone: the colours (a bitmask of variants) whose removal by the player tickets on the rail are counting. */
+  colourWatch: Uint16Array;
+  /** The rail has changed since colourWatch was worked out. */
+  watchStale: boolean;
+  /** Pieces of popping candy removed since this Sim was attached: tells tickets.ts that a vein has changed. */
+  candyGone: number;
+  /** What tickets.ts last learned about the chains that could still be set off. */
+  chainLook: ChainLook;
+}
+
+/**
+ * What the last walk over the veins learned (tickets.ts): with the zones
+ * certified (`cert`, a bitmask) and the fuse's reach as they were, no chain
+ * bigger than `upper` can be set off (removing pieces only shrinks chains), and
+ * while `candyGone` is still `lowerAt` one of `lower` pieces can.
+ */
+export interface ChainLook {
+  cert: number;
+  reach: number;
+  upper: number;
+  lower: number;
+  lowerAt: number;
 }
 
 /**
@@ -551,6 +634,11 @@ export function attachSim(world: World, s: GameState): Sim {
     botCell: new Int32Array(16).fill(-1),
     planNone: [],
     fork: { out: false, target: -1, dist: 0, heat: 0, bearing: 0, u: 0, v: 0, range: 0 },
+    colours: new Array<Float64Array | null>(ZONES.length + 1).fill(null),
+    colourWatch: new Uint16Array(ZONES.length + 1),
+    watchStale: true,
+    candyGone: 0,
+    chainLook: { cert: -1, reach: 0, upper: Infinity, lower: 0, lowerAt: -1 },
   };
   return sim;
 }
@@ -642,6 +730,14 @@ export function newGameState(world: World, mode: number): GameState {
     findAt: new Float64Array(FINDS.length),
     forkDry: 0,
     tipsMc: 0,
+    rail: [],
+    deck: TICKETS.map((_, k) => k),
+    ticketState: new Uint8Array(TICKETS.length),
+    swapAt: -1,
+    plucked: 0,
+    poured: 0,
+    bought: 0,
+    tilesMine: 0,
   };
 }
 

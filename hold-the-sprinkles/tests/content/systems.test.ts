@@ -222,7 +222,6 @@ describe('ticket deck', () => {
       expect(t.tipSecs, t.id).toBeLessThanOrEqual(60);
       expect(Number.isInteger(t.count) && t.count >= 1, t.id).toBe(true);
       expect(t.note.length, t.id).toBeGreaterThan(0);
-      expect(t.planned, t.id).toBe(true);
       // Table 7 orders the donut and nothing else; the management orders only the tutorial
       expect(t.table, t.id).not.toBe(7);
       expect(t.table, t.id).toBeGreaterThanOrEqual(0);

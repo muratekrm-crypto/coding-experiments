@@ -113,6 +113,7 @@ export function updatePour(sim: Sim, inp: InputFrame): void {
     const mc = k === s.pouchN ? s.pouchMc : Math.floor((s.pouchMc * k) / s.pouchN);
     s.pouchN -= k;
     s.pouchMc -= mc;
+    s.poured += k;
     s.pourRunN += k;
     s.pourRunMc += mc;
     pay(sim, mc);
@@ -187,6 +188,7 @@ export function updateHopper(sim: Sim): void {
     const mc = k === s.hopperN ? s.hopperMc : Math.floor((s.hopperMc * k) / s.hopperN);
     s.hopperN -= k;
     s.hopperMc -= mc;
+    s.poured += k;
     s.unloadRunN += k;
     s.unloadRunMc += mc;
     pay(sim, mc);

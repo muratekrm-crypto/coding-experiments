@@ -10,13 +10,17 @@
 // zone (colour tickets name their zone; tool and chain tickets wait for what
 // they need), and one whose target has run out is replaced at no cost.
 //
+// A ticket counts the player's own work only (the crew fill no orders): plucks
+// for the hand tickets, pours, purchases, tiles the player's tools finished,
+// the player's removal of a colour or with a tool, a chain the player set off,
+// a find picked up. The rules are in src/sim/tickets.ts (D132).
+//
 // First values: `at` is the planned curve's removal at a ticket every 7.3
 // minutes from minute 6 (tools/balance/design.ts, PLAN_SHARE), to three
 // significant figures; counts are about two minutes of the player's planned
 // removal rate at that time, and a chain asks for no more than three quarters
-// of the shortest vein in the newest certified zone.
-// Planned (M4): the ticket text is written in both languages when the system
-// is built; `note` is a designer's draft in English, never shown.
+// of the shortest vein in the newest certified zone. `note` is a designer's
+// draft in English, never shown: what a ticket says is in the strings table.
 
 import type { ToolDef } from './tools.ts';
 
@@ -51,11 +55,10 @@ export interface TicketDef {
   tipSecs: number;
   tutorial?: boolean;
   note: string;
-  planned?: boolean;
 }
 
-type Row = Omit<TicketDef, 'stars' | 'planned'>;
-const row = (r: Row): TicketDef => ({ ...r, stars: 1, planned: true });
+type Row = Omit<TicketDef, 'stars'>;
+const row = (r: Row): TicketDef => ({ ...r, stars: 1 });
 const CANDY: readonly [string, number] = ['paper.cert', 2];
 
 export const TICKETS: readonly TicketDef[] = [

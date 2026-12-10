@@ -945,3 +945,99 @@ Numbered, newest last. One or two sentences of reasoning each.
   each save check) each fail one or more of them; the ten that first survived gave the tests they now
   fail. Measuring them also showed the hands rule needed no exception for the Glazier: its deck works
   whenever it is driven and never reads the use button.
+- **D132. Order tickets and the tutorial in the rules.** The deck (content/tickets.ts, 40 tickets) is
+  dealt by progress: a ticket may be dealt once the counter has passed its `at`, it waits for any
+  catalog item it names (`needs`), and what it asks for must exist in a certified zone in the amount it
+  asks for. The rail holds one ticket from the start, two from 200,000 removed and three from 3,000,000
+  (TICKET_SLOTS), plus one with the thirdHand perk (a perk that changes one of the brief's rules, as the
+  brief's own perk examples change Clean Sweep's 3% and how long the crew work while the player is
+  away); when the perk goes back, a ticket it made room for stays until it is done, and nothing new is
+  dealt into that room. A save may hold at most four.
+  Filling is checked every tick, so a ticket is spiked the moment it is done; running out and dealing
+  are checked once a second, on ticks that are multiples of 60, so the first ticket prints on tick 0.
+  The deck is dealt in table order (by `at`, the tutorial first); a ticket that cannot be dealt now is
+  skipped and stays in the deck, and one that never can again (a colour whose zone has been cleared)
+  simply stays there.
+  A ticket counts the player's own work only (the crew fill no orders): the pluck and hand kinds count
+  the tweezers' plucks (`plucked`, colour-chain plucks included, not the chains or sweeps they set
+  off); pour counts what the player sends down an inlet (`poured`: from the pouch, unloaded from the
+  Glazier, or straight down the tube while hooked up); buy counts levels bought at the Supply Locker
+  (`bought`; a certificate issued on credit is not bought); tiles counts tiles a Clean Sweep set off by
+  the player's tools finished (`tilesMine`); a tool ticket counts that tool's removal (chains it lit
+  included); a find ticket counts finds picked up. These counters only grow; a ticket keeps the value at
+  print (`base`). A colour ticket counts its colour as the player removes it, by any tool (`got`); a
+  chain ticket keeps the largest chain the player set off since it printed, counted when the chain
+  finishes (a chain the suction posts set off with their perk is the crew's).
+  The reward is one star and the printed tip: `tipSecs` (30 to 60) times the income per second over the
+  ten minutes before it printed (every sprinkle's value, whoever removed it; over the whole shift when
+  the shift is younger, as for the finds that pay dollars), times `tipMult`, rounded down to whole mc.
+  It is paid on completion, into money and `earned`, and counted in `tipsMc`. The first tutorial
+  ticket prints before anything has been earned, so its tip is nothing; the interface shows only its
+  star.
+  "A ticket only ever asks for something that exists in a certified zone": sprinkles left in the
+  certified zones for the pluck, hand and tool kinds (plus the pouch for pour); unfinished tiles there
+  for tiles; finds not yet picked up there, by where the world put them, the Hair only with the full
+  fork; anything still sold and not at its last level for buy; for colour, the colour's count in the
+  named zone (src/sim/colours.ts keeps every zone's count by colour exactly: counted from the mask the
+  first time it is needed, at most about 60 ms for the two largest zones, then kept by both removal
+  paths; never saved, so a loaded game counts again and decides exactly as the uninterrupted one); for
+  chain, the largest group of pieces still in place in the certified zones that a fuse could reach (the
+  same neighbourhood as fuse.ts), found by a walk over the veins that stops at the first group big
+  enough, newest zone first; what it learns is kept while it cannot be wrong (removing pieces only
+  shrinks groups, so a "no" holds until a zone is certified or the jump perk changes, and a "yes" until
+  a piece goes). Once a second a ticket on the rail that can no longer be done with what is left (what
+  it still needs; a chain ticket needs one chain of its whole count) is replaced at no cost: marked gone,
+  no star or tip, and the next ticket that can be dealt prints in its slot (or the slot empties).
+  A ticket can be swapped for free once 60 s have passed since the last swap (the first at any time; no
+  wait with the swapAnytime perk), from anywhere, since the rail is mirrored on the heads-up display: the
+  next ticket that can be dealt prints in its place and the swapped one goes back into the deck where
+  that one was, next in line, its progress lost; it prints anew later with a new tip. Refused: an
+  unknown slot, a tutorial ticket ('locked'), within the minute ('tooSoon'), nothing else to deal
+  ('noOther').
+  The tutorial is the deck's first four tickets (pluck ten; pour them; buy something; finish a tile),
+  dealt one at a time and in order: a tutorial ticket waits while an earlier one is open, even with a
+  free slot. They are never swapped and never expire; nothing else waits for them except the deck behind
+  them in the first slot.
+  Saves stay schema 4, extended with the rail, the deck in order, each ticket's state (open, done or
+  gone), the tick of the last swap and the four counters. A schema 3 save loads with the whole deck, an
+  empty rail and counters at zero, so the tutorial deals on its first tick (a player from M3 meets the
+  four tutorial tickets, each a few seconds' work). Loading refuses a ticket in the deck twice, in both
+  the deck and on the rail, open but in neither, or done or gone but in either; more than four on the
+  rail; one printed after the save's tick, with a fractional or negative tip, a base past its counter,
+  `got` on a counter kind or `base` on a colour or chain kind, more colour than its zone has lost, a
+  colour ticket for an uncertified zone, one whose `needs` is not owned, or a tutorial ticket ahead of
+  an open one; ticket stars that do not match the tickets done; a swap clock outside the shift; and
+  counters that cannot be (plucks above the tweezers' removal, pours above the player's, purchases above
+  the levels owned, the player's tiles above the tiles finished).
+  The thirdHand and swapAnytime perks are sold from now on; ticketRadar waits for the compass that shows
+  it (the interface step). Three earlier tests changed with the rules, none weakened: the toy's pour test
+  expects the pour's value plus the tutorial's tips; the payback test reads the first minute of the
+  reference player, since tips bring the brush forward (bought at 1:15 on the house seed, before the
+  2:30 that test used to read); and the schema 2 migration test expects what schema 4 added to start as
+  in a new game. Tests: tests/rules/tickets.test.ts (23 tests). 57 mutations of the rules and the save
+  checks (dealing early, out of order, past what a ticket needs or what is left, at the wrong slot
+  boundary, without the perk's slot, off the once-a-second phase; counting what the crew, a sweep or
+  another tool did, or nothing, or from zero; the tip without its multiplier, over the last minute, or
+  unpaid; no star; filling one late; never running out, running out on the whole count, a chain ticket
+  asking only for the rest of its count; swaps of the tutorial, without the wait or the perk, with
+  nothing to deal, to the back of the deck, or without setting the clock; the posts' chains filling
+  orders; the chain cache keeping a stale answer; the Hair counted in zone 0 or without the fork; the
+  colour counts not kept, not refreshed, or counting the last sprinkle or the crew; each counter not
+  kept; each save check) each fail one or more of the tests, but one. The four that first survived (a
+  tool ticket dealt without its tool, a hand ticket counting the tweezers' sweeps, the tip read over the
+  last minute, a chain ticket asking only for the rest of its count) gave the tests they now fail. The
+  one that survives loosens the chain cache's "no" by one piece: it changes only how often the exact
+  walk runs, never an answer.
+- **D133. Busbot upgrades are judged by the bots at work.** The estimate behind the catalog's payback
+  text and the payback bands judged busbot width and speed by the bots' income over the two-minute
+  window. That income trails a fleet that has just grown (two bots set to work a minute before read at
+  about half their rate) and swings with the trips to the inlet (0.4 to 1.6 times the modelled rate
+  from one minute to the next, with one bot). The estimate now takes what the bots at work would sweep
+  more each second (their modelled rate at their blocks, the one the map and the Time Clock quote, D110)
+  at what a sprinkle the bots took in the window earned, bonuses included, as the ants' and posts'
+  estimates already did; one more bot sweeps what each bot at work sweeps. Found when the tutorial's
+  tips moved the reference run's second hour by about a minute: busbot speed 1, bought a minute after
+  the second and third bots, read 68.7 minutes, 3.1 times its half hour's median (the band's limit is
+  3); it now reads 37.9 minutes (2.0 times; 33.4 before the tickets). The purchases themselves did not
+  change. Test: tests/rules/crew3.test.ts 'have their upgrades judged by the bots at work: what they
+  would sweep more, at what a sprinkle of theirs earned lately'.

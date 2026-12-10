@@ -8,6 +8,7 @@ import { GU_MASK, GU_SHIFT, GV, tileOfCell } from './geom.ts';
 import { quietFuses } from './fuse.ts';
 import { pay, removeBitsFx, sweepTile } from './removal.ts';
 import { SRC_TWEEZERS, type Chain, type Sim } from './state.ts';
+import { noteChain } from './tickets.ts';
 
 /** Pop every piece whose ring is due this tick. A chain's own blasts light nothing. */
 export function updateChains(sim: Sim): void {
@@ -82,5 +83,6 @@ function popCell(sim: Sim, cell: number, id: number): void {
   if (ch.left <= 0) {
     sim.ev.push({ t: 'chain', chain: id, src: ch.src, pieces: ch.pieces, removed: ch.removed, mc: ch.mc });
     s.chains.splice(s.chains.indexOf(ch), 1);
+    noteChain(sim, ch.src, ch.pieces);
   }
 }

@@ -12,10 +12,11 @@ import { ZONE_STARS } from '../content/perks.ts';
 import { ZONES } from '../content/zones.ts';
 import { GU_SHIFT, TILE_SHIFT, TILES, TU, TU_SHIFT, TV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
+import { noteColours } from './colours.ts';
 import { maybeLight } from './fuse.ts';
 import { checkUncover } from './uncover.ts';
 import { addStars } from './stars.ts';
-import { markDirty, pushFx, type Sim } from './state.ts';
+import { isPlayerSource, markDirty, pushFx, type Sim } from './state.ts';
 
 /** Recompute the per-zone sprinkle values from the derived stats. */
 export function refreshValues(sim: Sim): void {
@@ -60,6 +61,7 @@ export function removeBits(sim: Sim, cell: number, bits: number, src: number): n
   s.remaining -= n;
   s.removedBy[src] += n;
   markDirty(sim, tile);
+  noteColours(sim, cell, m, zone, src);
   maybeLight(sim, cell, m, src);
   if (w.tileFinds[tile] !== 0) checkUncover(sim, tile, src);
   if (s.tileDone[tile] === 0 && s.tileRem[tile] <= sim.sweepAt[tile]) sweepTile(sim, tile, src);
@@ -85,6 +87,7 @@ export function sweepTile(sim: Sim, tile: number, src: number): void {
   if (s.tileDone[tile] !== 0) return;
   s.tileDone[tile] = 1;
   s.tilesDone++;
+  if (isPlayerSource(src)) s.tilesMine++;
   const zone = w.tileZone[tile];
   let n = 0;
   const c0 = tileOriginCell(tile);
@@ -99,6 +102,7 @@ export function sweepTile(sim: Sim, tile: number, src: number): void {
       s.rem[cell] &= ~m;
       n += popcount16(m);
       pushFx(sim, cell, m, src);
+      noteColours(sim, cell, m, zone, src);
       maybeLight(sim, cell, m, src);
     }
   }

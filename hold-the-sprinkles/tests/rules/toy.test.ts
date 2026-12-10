@@ -114,8 +114,9 @@ describe('the toy: walk, pluck, pour', () => {
     expect(sawPartial).toBe(true); // money arrives as it pours, not in one lump
     expect(s.pouchN).toBe(0);
     expect(s.pouchMc).toBe(0);
-    expect(s.money).toBe(value);
-    expect(s.earned).toBe(value);
+    // the pour, and the tips of the tutorial's order tickets (pluck ten; pour them), paid on top
+    expect(s.money - s.tipsMc).toBe(value);
+    expect(s.earned - s.tipsMc).toBe(value);
     assertConservation(sim);
     assertHealthy(sim);
   });

@@ -39,12 +39,13 @@ const _ring: number[] = [];
 
 /**
  * `bits` were just removed from `cell` by `src`: if they took the cell's candy
- * piece and the source lights fuses, plan the chain.
+ * piece, count it gone, and if the source lights fuses, plan the chain.
  */
 export function maybeLight(sim: Sim, cell: number, bits: number, src: number): void {
-  if (_quiet > 0 || !isCandyCell(sim.world, cell)) return;
+  if (!isCandyCell(sim.world, cell)) return;
   if (((bits >> candySlot(sim.world, cell)) & 1) === 0) return;
-  if (!setsOff(sim, src)) return;
+  sim.candyGone++; // a piece went, however it went (tickets.ts reads this)
+  if (_quiet > 0 || !setsOff(sim, src)) return;
   lightFuse(sim, cell, src);
 }
 

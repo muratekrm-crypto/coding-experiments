@@ -258,16 +258,20 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'botsUnlocked':
       return botsRate(sim, n) * frontierValue;
     case 'botFleet': {
-      // one more bot earns what the bots at work earn each (or what one would where the player works)
+      // one more bot sweeps what the bots at work sweep each (or what one would where the player
+      // works), at what a sprinkle the bots took lately earned, as for the ants: their income over
+      // the window trails a fleet that has just grown, and comes in bursts between trips (D133)
       const working = sim.s.bots.filter((b) => b.block >= 0).length;
-      const per = nBots > 0 && working > 0 ? vBots / T / working : botsRate(sim, n) * frontierValue;
-      return (botCap(n) - botCap(d)) * per;
+      const value = nBots > 0 ? vBots / nBots : frontierValue;
+      const each = working > 0 ? botsRate(sim, d) / working : botsRate(sim, n);
+      return (botCap(n) - botCap(d)) * each * value;
     }
     case 'botWidth':
     case 'botSpeed': {
-      // the bots' measured income grows with their sweep (speed shortens their trips too)
-      const r0 = botsRate(sim, d);
-      return r0 > 0 ? (vBots / T) * (botsRate(sim, n) / r0 - 1) : 0;
+      // the bots at work sweep more (speed shortens their trips too), at what a sprinkle the bots
+      // took lately earned (D133)
+      const value = nBots > 0 ? vBots / nBots : frontierValue;
+      return (botsRate(sim, n) - botsRate(sim, d)) * value;
     }
     case 'postsUnlocked':
       return n.postPull * frontierValue;

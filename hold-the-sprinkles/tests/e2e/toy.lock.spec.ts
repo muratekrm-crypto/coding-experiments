@@ -21,6 +21,7 @@ interface GameState {
   remaining: number;
   removed: number;
   money: number;
+  tipsMc: number;
   pouchN: number;
   pouring: boolean;
   atInlet: number;
@@ -220,7 +221,8 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
 
   // A second trip: back to the sprinkles, enough of them to afford the cheapest item.
   const PRICE = 25_000; // Forgiving Tips, level 1: $0.25 in mc
-  const perSprinkle = s2.money / s1.pouchN;
+  // what a sprinkle poured paid (the tutorial's tickets pay tips on top)
+  const perSprinkle = (s2.money - s2.tipsMc) / s1.pouchN;
   const need = Math.max(1, Math.ceil((PRICE - s2.money) / perSprinkle));
   expect(need).toBeLessThanOrEqual(20);
   await walkTo(page, mouse, s1.player.u, s1.player.v, 0.4);
@@ -251,8 +253,9 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   await expect.poll(async () => (await state(page)).levels['tweezers.snap'] ?? 0).toBe(1);
   const s5 = await state(page);
   mark('bought Forgiving Tips');
-  // exactly the price, once: a click is not a hold
-  expect(s5.money).toBe(s4.money - PRICE);
+  // exactly the price, once: a click is not a hold (the tutorial's "buy something" ticket pays its tip on top)
+  expect(s5.tipsMc).toBeGreaterThan(s4.tipsMc);
+  expect(s5.money).toBe(s4.money - PRICE + (s5.tipsMc - s4.tipsMc));
   expect(s5.remaining).toBe(s4.remaining);
   await expect(page.locator('.cat-stamp.show')).toHaveCount(1);
   expect((await feedback(page)).sounds.stamp ?? 0).toBeGreaterThanOrEqual(1);

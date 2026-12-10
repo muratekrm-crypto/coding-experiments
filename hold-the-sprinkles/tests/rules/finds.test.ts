@@ -530,7 +530,7 @@ describe('saves with finds', () => {
     uncover(sim, A, SRC_ANTS);
     const { header, regions, tileDone } = snap(sim);
     const old = { ...header, schema: 3 } as Record<string, unknown>;
-    for (const k of ['starsBy', 'milestone', 'perks', 'chains', 'pops', 'chainSeq', 'finds', 'findMark', 'findAt', 'forkDry', 'tipsMc']) delete old[k];
+    for (const k of ['starsBy', 'milestone', 'perks', 'chains', 'pops', 'chainSeq', 'finds', 'findMark', 'findAt', 'forkDry', 'tipsMc', 'rail', 'deck', 'ticketState', 'swapAt', 'plucked', 'poured', 'bought', 'tilesMine']) delete old[k];
     const s = restoreState(w, old as unknown as SaveHeader, regions, tileDone.slice());
     expect(s.finds[A]).toBe(FIND_OUT);
     expect(s.finds[B]).toBe(FIND_BURIED);

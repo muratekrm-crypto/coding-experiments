@@ -127,7 +127,8 @@ describe('the payback estimate', () => {
   });
 
   it('counts only what the level would change in what the player has been doing', () => {
-    const sim = session(150);
+    // the first minute: the tweezers only (the brush is bought a little later)
+    const sim = session(60);
     expect(sim.s.levels[idx('brush.unlock')]).toBe(0);
     // nothing in the window used the brush: its radius would change nothing
     sim.s.levels[idx('brush.unlock')] = 1;

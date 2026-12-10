@@ -142,6 +142,7 @@ export function buy(sim: Sim, idx: number): boolean {
   const mc = priceMc(item, level);
   s.money -= mc;
   s.levels[idx] = level;
+  s.bought++;
   if (item.zones) {
     const zone = item.zones[level - 1];
     s.zoneCert[zone] = 1;

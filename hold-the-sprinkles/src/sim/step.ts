@@ -16,6 +16,7 @@ import { move, pickup, place, type PlaceKind } from './place.ts';
 import { setPerk } from './perks.ts';
 import { movePlayer } from './player.ts';
 import { checkMilestones } from './stars.ts';
+import { swapTicket, updateTickets } from './tickets.ts';
 import { BTN_USE, type InputFrame, type Sim } from './state.ts';
 import { selectTool, updateAim, useTool } from './tools.ts';
 import { rideTube, rideZip, travelling, updateTravel } from './travel.ts';
@@ -35,6 +36,8 @@ export type Command =
   | { t: 'perk'; id: string; on: boolean }
   /** Pick up find `find` (FINDS order), lying uncovered within reach. */
   | { t: 'takeFind'; find: number }
+  /** Swap the ticket at `slot` on the rail for the next one in the deck (free once a minute). */
+  | { t: 'swapTicket'; slot: number }
   /** The page was hidden or closed for `ticks` (measured by the app): the crew work on. */
   | { t: 'away'; ticks: number };
 
@@ -68,6 +71,8 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
       return setPerk(sim, perkIndex(cmd.id), cmd.on);
     case 'takeFind':
       return takeFind(sim, cmd.find);
+    case 'swapTicket':
+      return swapTicket(sim, cmd.slot);
     case 'away': {
       const ok = creditAway(sim, cmd.ticks);
       checkMilestones(sim);
@@ -117,6 +122,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateCrew(sim);
   updateChains(sim);
   updateFinds(sim);
+  updateTickets(sim);
   checkCredit(sim);
   checkMilestones(sim);
   recordActivity(sim);

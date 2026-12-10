@@ -235,6 +235,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         removed: TOTAL_SPRINKLES - s.remaining,
         money: s.money,
         earned: s.earned,
+        // tips paid (order tickets, finds that pay dollars), already in money and earned
+        tipsMc: s.tipsMc,
         debt: s.debt,
         pouchN: s.pouchN,
         pouchCap: gm.sim.d.pouchCap,

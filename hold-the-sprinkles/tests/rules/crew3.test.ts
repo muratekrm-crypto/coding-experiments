@@ -6,6 +6,7 @@
 // Placed things can be moved in one go, keeping every index.
 
 import { describe, expect, it } from 'vitest';
+import { catalogIndex } from '../../src/content/catalog.ts';
 import { BOT_TUNING } from '../../src/content/crew.ts';
 import { GU_MASK, GU_SHIFT, R_TUBE, ROW_AREA, TILES, TU_SHIFT, cellAt, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
 import { colonyWorkCell } from '../../src/sim/crew.ts';
@@ -17,6 +18,10 @@ import {
   BTN_POUR,
   BTN_USE,
   CREW_EVERY,
+  G_BOTS,
+  H_REM,
+  H_VAL,
+  PAYBACK_WINDOW,
   SRC_BOTS,
   SRC_POSTS,
   SRC_TWEEZERS,
@@ -29,9 +34,12 @@ import {
   botDuty,
   botRate,
   botTripSecs,
+  estimateGain,
   inletInReach,
   nearestInletDist,
   postIdle,
+  recent,
+  refreshDerived,
   spotRefusal,
   step,
   hashState,
@@ -283,6 +291,44 @@ describe('busbots', () => {
     expect(placed).toBe(true);
     expect(nearestInletDist(sim, blockCenterU(far), blockCenterV(far))).toBeLessThanOrEqual(6 + 1e-9);
     expect(botRate(sim, far) / before).toBeGreaterThanOrEqual(1.1);
+  });
+
+  it('have their upgrades judged by the bots at work: what they would sweep more, at what a sprinkle of theirs earned lately', () => {
+    const sim = botGame({ 'crew.fleet': 2 });
+    expect(sim.s.bots.length).toBe(3);
+    const blocks = [blockAt(sim, 30), blockAt(sim, 60), blockAt(sim, 90)];
+    expect(applyCommand(sim, { t: 'assign', bot: 0, block: blocks[0] })).toBe(true);
+    run(sim, 60 * 150); // the payback window has seen this one bot at work
+    const speed = catalogIndex('crew.botSpeed');
+    const fleet = catalogIndex('crew.fleet');
+    /** What the bots at work sweep a second, from fresh glaze (the rate the map quotes). */
+    const atWork = (): number => sim.s.bots.reduce((a, b) => a + (b.block >= 0 ? botRate(sim, b.block) : 0), 0);
+    /** What they would sweep more with one more level of `item`. */
+    const more = (item: number): number => {
+      const now = atWork();
+      sim.s.levels[item]++;
+      refreshDerived(sim);
+      const next = atWork();
+      sim.s.levels[item]--;
+      refreshDerived(sim);
+      return next - now;
+    };
+    /** What a sprinkle the bots took in the window earned, bonuses included. */
+    const earned = (): number => {
+      const w = recent(sim, PAYBACK_WINDOW);
+      return w.c[H_VAL + G_BOTS] / w.c[H_REM + G_BOTS];
+    };
+    const one = estimateGain(sim, speed)!;
+    expect(one).toBeGreaterThan(0);
+    expect(one).toBeCloseTo(more(speed) * earned(), 6);
+    // two more bots set to work ten seconds ago: their few seconds in the window do not hide them
+    for (const k of [1, 2]) expect(applyCommand(sim, { t: 'assign', bot: k, block: blocks[k] })).toBe(true);
+    run(sim, 60 * 10);
+    const three = estimateGain(sim, speed)!;
+    expect(three).toBeCloseTo(more(speed) * earned(), 6);
+    expect(three / one).toBeGreaterThan(2);
+    // one more bot sweeps what each bot at work sweeps, at what their sprinkles earned
+    expect(estimateGain(sim, fleet)!).toBeCloseTo((atWork() / 3) * earned(), 6);
   });
 
   it('stop at uncertified zones, never take the last sprinkle, and bank nothing at the end of their block', () => {

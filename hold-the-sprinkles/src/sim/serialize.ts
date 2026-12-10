@@ -19,20 +19,22 @@
 // header into a format 2 one; restoreState() then fixes what a format 1 save
 // could not know (which tiles are finished). Inside format 2, the state schema
 // grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones,
-// perks, popping candy and finds (M4).
+// perks, popping candy, finds and order tickets (M4).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
+import { TICKETS } from '../content/tickets.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { MILESTONE_ORDER } from './stars.ts';
+import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop } from './state.ts';
+import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
 import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
@@ -106,6 +108,16 @@ export interface SaveHeader {
   findAt: number[];
   forkDry: number;
   tipsMc: number;
+  /** Order tickets: the rail, the deck still to deal (in order), each ticket's state, the tick of the last swap. */
+  rail: RailTicket[];
+  deck: number[];
+  ticketState: number[];
+  swapAt: number;
+  /** The counters tickets are measured by. */
+  plucked: number;
+  poured: number;
+  bought: number;
+  tilesMine: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -223,6 +235,14 @@ export function makeHeader(s: GameState): SaveHeader {
     findAt: Array.from(s.findAt),
     forkDry: s.forkDry,
     tipsMc: s.tipsMc,
+    rail: s.rail.map((t) => ({ ...t })),
+    deck: s.deck.slice(),
+    ticketState: Array.from(s.ticketState),
+    swapAt: s.swapAt,
+    plucked: s.plucked,
+    poured: s.poured,
+    bought: s.bought,
+    tilesMine: s.tilesMine,
   };
 }
 
@@ -272,6 +292,9 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
  * announced, on the first tick. The stars for zones already finished are
  * counted from the mask by restoreState(), and so are the finds already
  * uncovered (lying where they were, unmarked: nobody was looking for them).
+ * The ticket deck is whole and the rail empty, as in a new game: the first
+ * tick deals by the counter, starting with the tutorial's four, and the
+ * counters tickets read start at zero.
  */
 function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -288,6 +311,14 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
     findAt: [],
     forkDry: 0,
     tipsMc: 0,
+    rail: [],
+    deck: TICKETS.map((_, k) => k),
+    ticketState: new Array<number>(TICKETS.length).fill(0),
+    swapAt: -1,
+    plucked: 0,
+    poured: 0,
+    bought: 0,
+    tilesMine: 0,
   };
 }
 
@@ -553,6 +584,54 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   const tipsMc = count(h.tipsMc, 'tipsMc');
   if (tipsMc > count(h.earned, 'earned')) throw new SaveError('field', 'tipsMc');
 
+  // Order tickets: an open ticket is either on the rail or in the deck, once; a ticket done or
+  // replaced is in neither. The rail holds no more than it ever can, each ticket printed at a tick
+  // of this shift, in a certified zone, with what it waits for owned, the tutorial's in order. The
+  // counters agree with what they count, and a ticket's counter has not gone back past its print.
+  // The ticket stars are those of the tickets done.
+  const plucked = count(h.plucked, 'plucked');
+  const poured = count(h.poured, 'poured');
+  const bought = count(h.bought, 'bought');
+  const tilesMine = count(h.tilesMine, 'tilesMine');
+  let byPlayer = 0;
+  for (let src = 0; src < SRC_COUNT; src++) if (isPlayerSource(src)) byPlayer += removedBy[src];
+  let levelSum = 0;
+  for (const lv of levels) levelSum += lv;
+  if (plucked > removedBy[0] || poured > byPlayer || bought > levelSum || tilesMine > tilesDone) throw new SaveError('tickets', 'counters');
+  const counters = { plucked, poured, bought, tilesMine, removedBy, finds };
+  const nt = TICKETS.length;
+  const ticketState = Uint8Array.from(nums(h.ticketState, nt, 'ticketState').map((v, k) => count(v, `ticketState[${k}]`)));
+  if (!Array.isArray(h.deck) || !Array.isArray(h.rail)) throw new SaveError('field', 'tickets');
+  const placed = new Uint8Array(nt);
+  const deck = h.deck.map((v: unknown, i: number) => count(v, `deck[${i}]`));
+  for (const k of deck) {
+    if (k >= nt || placed[k] !== 0) throw new SaveError('tickets', `deck holds ${k}`);
+    placed[k] = 1;
+  }
+  if (h.rail.length > RAIL_MAX) throw new SaveError('tickets', `${h.rail.length} on the rail`);
+  const rail: RailTicket[] = h.rail.map((t: RailTicket, i: number) => {
+    const r = { k: count(t.k, `rail[${i}].k`), at: count(t.at, `rail[${i}].at`), tip: count(t.tip, `rail[${i}].tip`), base: count(t.base, `rail[${i}].base`), got: count(t.got, `rail[${i}].got`) };
+    if (r.k >= nt || placed[r.k] !== 0 || r.at > tick) throw new SaveError('tickets', `rail[${i}]`);
+    placed[r.k] = 1;
+    const def = TICKETS[r.k];
+    const c = counterIn(counters, r.k);
+    if (c >= 0 ? r.base > c || r.got !== 0 : r.base !== 0) throw new SaveError('tickets', `rail[${i}] counted ${r.base}, ${r.got}`);
+    if (def.kind === 'colour' && (zoneCert[def.zone!] !== 1 || r.got > world.zoneStart[def.zone!] - zoneRem[def.zone!])) throw new SaveError('tickets', `rail[${i}] colour`);
+    if (def.kind === 'chain' && r.got > world.veinCells) throw new SaveError('tickets', `rail[${i}] chain`);
+    if (TICKET_NEEDS[r.k] >= 0 && levels[TICKET_NEEDS[r.k]] < def.needs![1]) throw new SaveError('tickets', `rail[${i}] needs ${def.needs![0]}`);
+    if (def.tutorial) for (let j = 0; j < r.k; j++) if (TICKETS[j].tutorial && ticketState[j] === TICKET_OPEN) throw new SaveError('tickets', `rail[${i}] before the tutorial's ${j}`);
+    return r;
+  });
+  let ticketStars = 0;
+  for (let k = 0; k < nt; k++) {
+    const st = ticketState[k];
+    if (st > TICKET_GONE || (st === TICKET_OPEN) !== (placed[k] !== 0)) throw new SaveError('tickets', `ticket ${k}`);
+    if (st === TICKET_DONE) ticketStars += TICKETS[k].stars;
+  }
+  if (starsBy[2] !== ticketStars) throw new SaveError('stars', `${starsBy[2]} from tickets, ${ticketStars} expected`);
+  const swapAt = num(h.swapAt, 'swapAt');
+  if (!Number.isInteger(swapAt) || swapAt < -1 || swapAt > tick) throw new SaveError('field', 'swapAt');
+
   const derived = freshDerived();
   deriveStats(levels, derived, perks, finds);
 
@@ -641,5 +720,13 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     findAt,
     forkDry,
     tipsMc,
+    rail,
+    deck,
+    ticketState,
+    swapAt,
+    plucked,
+    poured,
+    bought,
+    tilesMine,
   };
 }

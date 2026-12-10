@@ -23,11 +23,13 @@ import {
   makeHeader,
   migrateHeader,
   neutralInput,
+  newGameState,
   refreshDerived,
   restoreState,
   step,
   sweepTile,
   unreadable,
+  type GameState,
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
@@ -253,7 +255,27 @@ describe('saves, format 2 (the economy)', () => {
 /** What schema 3 (M3, logistics and crew) added to the header and to the player. */
 const SCHEMA3_FIELDS = ['hopperN', 'hopperMc', 'unloadInlet', 'unloadAcc', 'unloadRunN', 'unloadRunMc', 'bots'];
 /** What schema 4 (M4, Gold Stars and perks) added to the header. */
-const SCHEMA4_FIELDS = ['starsBy', 'milestone', 'perks', 'chains', 'pops', 'chainSeq', 'finds', 'findMark', 'findAt', 'forkDry', 'tipsMc'];
+const SCHEMA4_FIELDS = [
+  'starsBy',
+  'milestone',
+  'perks',
+  'chains',
+  'pops',
+  'chainSeq',
+  'finds',
+  'findMark',
+  'findAt',
+  'forkDry',
+  'tipsMc',
+  'rail',
+  'deck',
+  'ticketState',
+  'swapAt',
+  'plucked',
+  'poured',
+  'bought',
+  'tilesMine',
+];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
 
 /** Turn a schema 3 header's inlets back into what schema 2 wrote (an unused 'load' where 'acc' is now). */
@@ -287,10 +309,15 @@ describe('saves, schema 3 (logistics and crew)', () => {
     expect(s.p.travelT).toBe(0);
     expect(s.bots).toEqual([]);
     expect(s.inlets.every((i) => i.acc === 0 && !('load' in i))).toBe(true);
-    // everything else is exactly what was saved
+    // everything else is exactly what was saved, and what schema 4 added starts as in a new game
+    // (the tutorial's first ticket, already on the rail and done in those 8 seconds, is not)
     const back = attachSim(w, s);
     refreshDerived(back);
-    expect(hashState(back.s)).toBe(hashState(sim.s));
+    const fresh = newGameState(w, sim.s.mode) as unknown as Record<string, unknown>;
+    const want = { ...sim.s } as unknown as Record<string, unknown>;
+    for (const k of SCHEMA4_FIELDS) want[k] = fresh[k];
+    expect(sim.s.rail.length + sim.s.plucked).toBeGreaterThan(0);
+    expect(hashState(back.s)).toBe(hashState(want as unknown as GameState));
     // a schema from the future is not readable, and says so
     expect(unreadable({ ...old, schema: STATE_SCHEMA + 1 })).toBe(`schema ${STATE_SCHEMA + 1}`);
   });

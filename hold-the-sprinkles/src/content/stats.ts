@@ -142,6 +142,12 @@ export const STAT_DEFAULTS = {
   glintRange: 4,
   /** A find the crew uncover is marked on the map at once. */
   crewReports: 0,
+  /** Tickets the rail holds beyond the slots progress opens. */
+  ticketSlots: 0,
+  /** Tickets can be swapped with no wait. */
+  ticketSwapFree: 0,
+  /** The compass marks the nearest place each active ticket can be worked (presentation reads it). */
+  ticketRadar: 0,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -221,6 +227,9 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   postCandy: 'flag',
   glintRange: 'm',
   crewReports: 'flag',
+  ticketSlots: 'count',
+  ticketSwapFree: 'flag',
+  ticketRadar: 'flag',
 };
 
 /**

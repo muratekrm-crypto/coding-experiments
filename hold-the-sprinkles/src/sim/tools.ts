@@ -156,6 +156,8 @@ export function collect(sim: Sim, n: number, zone: number, src: number, hand: bo
   const mc = (hand ? sim.valHand[zone] : sim.valTool[zone]) * n;
   s.valueBy[src] += mc;
   if (sim.hooked >= 0) {
+    // straight down the tube: poured as it is collected
+    s.poured += n;
     pay(sim, mc);
     return;
   }
@@ -195,6 +197,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     if (removeLastSprinkle(sim, SRC_TWEEZERS)) {
       const h = slotHash(cell, slot);
       const mc = sim.valHand[1];
+      s.plucked++;
       s.valueBy[SRC_TWEEZERS] += mc;
       pay(sim, mc);
       sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone: 1, variant: 0, index: 0, toPouch: false });
@@ -237,6 +240,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     }
   }
   if (done > 0) {
+    s.plucked += done;
     p.cd += 1 / d.pluckRate;
     aim.n = 0;
   }
