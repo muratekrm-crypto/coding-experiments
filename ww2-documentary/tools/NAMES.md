@@ -58,6 +58,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Stephen Kotkin | Stephen Kotkin | |
 | Moshe Lewin | Moshe Lewin | historian |
 | Georg Elser (Johann Georg Elser) | Georg Elser (Johann Georg Elser) | carried out the bomb attack of 8 November 1939 |
+| Tadeusz Kutrzeba | Tadeusz Kutrzeba | Polish general; signed the surrender of Warsaw |
 
 ## Places
 | English | Turkish |
@@ -144,6 +145,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Lake Ladoga | Ladoga Gölü |
 | the Bürgerbräukeller (Munich) | Bürgerbräukeller |
 | Ankara | Ankara |
+| the Westerplatte (Danzig) | Westerplatte |
+| Danzig | Danzig |
+| Gleiwitz | Gleiwitz |
+| Kock | Kock |
+| Brest (on the Bug; as on the West Point plate) | Brest |
+| the Saarland | Saar bölgesi |
+| East Prussia | Doğu Prusya |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -191,6 +199,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | League of Nations Treaty Series | Milletler Cemiyeti Antlaşmalar Dizisi |
 | Ministry for Foreign Affairs of Finland | Finlandiya Dışişleri Bakanlığı |
 | Universal Newsreel (USA) | Universal Haber Filmi (ABD) |
+| Institute of National Remembrance (IPN, Poland) | Polonya Ulusal Anma Enstitüsü (IPN) |
+| Political Archive of the German Foreign Office | Alman Dışişleri Bakanlığı Siyasi Arşivi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -217,3 +227,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Directive No. 16 | 16 Numaralı Direktif |
 | the Phoney War | Tuhaf Savaş |
 | the Winter War | Kış Savaşı |
+| Schleswig-Holstein (battleship) | Schleswig-Holstein |
+| the Wehrmacht | Wehrmacht |
+| First Lord of the Admiralty | Amirallik Birinci Lordu |
+| German–Soviet Boundary and Friendship Treaty (28 September 1939) | Alman-Sovyet Sınır ve Dostluk Antlaşması |
+| the Reichstag stenographic record | Reichstag tutanakları |
