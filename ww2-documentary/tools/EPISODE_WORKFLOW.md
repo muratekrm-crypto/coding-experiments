@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, stage 5 (episode 44): a date stamp whose span runs past the month strip's last cell (September 1945)
+  outlines no cell (Decision 22); a label identifies the picture and is not counted, while facts about a person beyond
+  that (age, workplace, distance) make a name line, which is counted (HANDBOOK §7).
 - 2026-12-10, stage 5: the caption's framing line names the episode, not the series: "A documentary series on the
   Second World War; this episode is told with …" / "İkinci Dünya Savaşı üzerine bir belgesel dizi; bu bölüm …
   anlatılıyor." (§6c.12); every closed episode brought to it.

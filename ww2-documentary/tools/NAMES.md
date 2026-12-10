@@ -251,7 +251,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Melissa Müller | Melissa Müller | author (Anne Frank: The Biography, 1998; episode 37) |
 | Amanda Williams | Amanda Williams | host, MacArthur Memorial Podcast (caption source, episode 35) |
 | Jörn Leonhard | Jörn Leonhard | historian (Aus Politik und Zeitgeschichte, bpb, 2019; episode 1) |
-| Masatomo Araki | Masatomo Araki | owner of the pocket watch in the Hiroshima Peace Memorial Museum (episode 44) |
+| Masatomo Araki | Masatomo Araki | had on him the pocket watch now in the Hiroshima Peace Memorial Museum (museum entry: “in his possession”; episode 44) |
 | Tomoko Araki | Tomoko Araki | his daughter, who gave the watch to the museum (caption, episode 44) |
 | Richard B. Frank | Richard B. Frank | historian (Downfall, 1999) |
 | Tsuyoshi Hasegawa | Tsuyoshi Hasegawa | historian (Racing the Enemy, 2005) |
