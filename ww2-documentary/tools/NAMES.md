@@ -189,6 +189,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Manfred Wichmann | Manfred Wichmann | historian; author of LeMO's chronicle (Deutsches Historisches Museum) |
 | Albert C. Todd | Albert C. Todd | editor, with Max Hayward, of Twentieth Century Russian Poetry (1993) |
 | Max Hayward | Max Hayward | editor, with Albert C. Todd, of Twentieth Century Russian Poetry (1993) |
+| İbrahim İnci | İbrahim İnci | historian (capital tax, 2012); on screen İNCİ |
+| Nurettin Gülmez | Nurettin Gülmez | historian, with Sena Cesur (the capital tax in the İzmir press, 2021) |
+| Sena Cesur | Sena Cesur | historian, with Nurettin Gülmez (the capital tax in the İzmir press, 2021) |
+| Faik Ökte | Faik Ökte | Istanbul director of finance (defterdar) under the capital tax; memoir published 1951 |
+| C. J. C. Molony | C. J. C. Molony | historian (UK official history, Mediterranean, with I. S. O. Playfair) |
 
 ## Places
 | English | Turkish |
@@ -740,3 +745,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The Memory of Catastrophe (2004) | The Memory of Catastrophe |
 | Stilwell’s Command Problems (U.S. Army, 1956; first printing, CMH Pub 9-2) | Stilwell’s Command Problems (ABD Kara Kuvvetleri, 1956) |
 | Operation Gomorrah (the British and American raids on Hamburg, summer 1943) | Gomora Harekâtı (capitals GOMORA HAREKÂTI; the Turkish form of the biblical city, as Uranüs, Tayfun) |
+| tax lists (capital tax) | vergi listeleri |
+| Allied governments | Müttefik hükümetleri (caption: “on bir Müttefik hükümeti”) |
