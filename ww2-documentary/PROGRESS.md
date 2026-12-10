@@ -55,6 +55,10 @@ Last updated: 2026-12-10
     of on-screen lines (§7, `tools/check_reading.py`), and lines read in turn need their summed time inside the
     scene (§7, BY HAND list); Decision 15: a consequence after an episode's last scene is told in the next episode
     whose months contain it, in its own scene; propaganda-company photographs say so in their label (HANDBOOK §5).
+  - Batch B status 2026-12-10 (latest): CLOSED also ep14 (47f2123, 74 s), ep16 (6715edf, 74 s), ep17 (d2ec183, 80 s), ep20 (455024c,
+    78 s), ep22 (4a64867, 84 s): 8 of 10. Method: batch B lessons in EPISODE_WORKFLOW §6c; status after the second
+    check (§9.3: `corrected` for a claim that says something new or different; a row only shortened keeps
+    `verified` with a note); WRITER_BRIEF (model episode ep21; from batch C, at or under the planned length).
   - Stage 5 work started early, on files no batch-B agent touches: reading time in the closed episodes 01–12
     (brief `_work/stage5/reading-fix-brief.md`; then the lead's review of the diff and one short re-check);
     ep21 TR scene 2 already fixed (1e3a8a3); ep16's two Turkish scenes wait for its re-check. Captions of all
@@ -132,9 +136,10 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Batch B: close ep14, ep16, ep17, ep20, ep22 on their re-checks; ep18 and ep19 → commit, re-check, close. Then plan
-  tables with the real lengths and questions (`tools/planmap.py`), this file, a short Turkish note to the client,
-  and batch C (ep23–30; ep23's brief carries the continuity from ep22).
-- Time: written ep01–22 ≈ 28:21 once ep18 and ep19 reach their ceilings; planned ep23–45 1,754 s; projected
-  total ≈ 57:35 (limit 60:00, planning margin 58:00). Batch C aims at or under plan; stage-5 reading fixes add
-  as few seconds as they can (soft cap +10 s for ep01–12).
+- Batch B: ep18 (re-check running) and ep19 (writer meeting F1–F9 and the reading rule; ceiling 84 s) → commit,
+  re-check, close. Then the batch B entry above is marked CLOSED.
+- Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
+  report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
+- Stage 5 reading fixes for ep01–12: fixer still running; then the lead's review of the diff and one short re-check.
+- Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Batch C–E are
+  written at or under plan; the stage-5 reading fixes add as few seconds as they can (soft cap +10 s for ep01–12).
