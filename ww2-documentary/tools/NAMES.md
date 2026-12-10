@@ -64,7 +64,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Richard Overy | Richard Overy | historian |
 | Stephen Bungay | Stephen Bungay | historian |
 | Juliet Gardiner | Juliet Gardiner | historian |
-| Ian Kershaw | Ian Kershaw | historian |
+| Ian Kershaw | Ian Kershaw | historian (Turkish suffixes follow the pronunciation: Kershaw’ya, Kershaw’nun) |
 | MacGregor Knox | MacGregor Knox | historian |
 | Gerhard L. Weinberg | Gerhard L. Weinberg | historian |
 | Lavrentiy Beria | Lavrenti Beriya | head of the NKVD from 1938 |
@@ -351,3 +351,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Yugoslav (adjective) | Yugoslav |
 | the battleship Bismarck | Alman zırhlısı Bismarck |
 | HMS Hood (battlecruiser) | HMS Hood (muharebe kruvazörü) |
+| the battle for Crete (May 1941) | Girit Muharebesi |
+| cruiser | kruvazör |
+| destroyer | muhrip |
