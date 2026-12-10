@@ -247,6 +247,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Tulagi | Tulagi |
 | Florida Island | Florida Adası |
 | the Solomon Islands | Solomon Adaları |
+| Newfoundland | Newfoundland |
+| Iran | İran (on maps “iran”) |
+| the Caspian Sea | Hazar Denizi |
+| the Persian Gulf | Basra Körfezi |
+| the Gulf of Finland | Finlandiya Körfezi |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -316,9 +321,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | National Parliamentary Library of Georgia | Gürcistan Ulusal Parlamento Kütüphanesi |
 | Max Planck Institute (ZaöRV) | Max Planck Enstitüsü (ZaöRV) |
 | Origins (Ohio State University) | Origins (Ohio Eyalet Üniversitesi) |
-| U.S. Army Center of Military History | ABD Ordusu Askerî Tarih Merkezi |
+| U.S. Army Center of Military History | ABD Kara Kuvvetleri Askerî Tarih Merkezi (not “ABD Ordusu”: the Army, not all the forces) |
 | Russian Historical Society, Electronic Library of Historical Documents | Rus Tarih Kurumu, Tarihî Belgeler Elektronik Kütüphanesi |
 | Science Journal of Volgograd State University | Volgograd Devlet Üniversitesi Bilim Dergisi |
+| Department of State Bulletin | ABD Dışişleri Bakanlığı Bülteni (Department of State Bulletin) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -391,3 +397,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Order No. 227 (28 July 1942) | 227 Sayılı Emir |
 | People’s Commissar of Defence | Savunma Halk Komiseri |
 | People’s Commissar for Foreign Affairs | Dışişleri Halk Komiseri |
+| the Atlantic Charter (joint declaration, 14 August 1941) | Atlantik Bildirisi |
+| State Defence Committee (USSR) | Devlet Savunma Komitesi |
+| HMS Prince of Wales (battleship) | HMS Prince of Wales (capitals HMS PRİNCE OF WALES) |
+| USS Augusta (cruiser) | ABD kruvazörü Augusta |
+| Sochineniya (Stalin’s collected works) | Soçineniya |
