@@ -349,6 +349,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | European Holocaust Research Infrastructure (EHRI) | Avrupa Holokost Araştırma Altyapısı (EHRI) |
 | Ukrainian Historical Journal | Ukrayna Tarih Dergisi |
 | Japan Center for Asian Historical Records (JACAR) | Japonya Asya Tarihi Kayıtları Merkezi (JACAR) |
+| Official Gazette of the Republic of Türkiye (Resmî Gazete) | Resmî Gazete (capitals RESMÎ GAZETE) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -412,7 +413,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the battle for Crete (May 1941) | Girit Muharebesi |
 | cruiser | kruvazör |
 | destroyer | muhrip |
-| Turkish–German Treaty of Friendship (18 June 1941) | Türk-Alman Dostluk Antlaşması |
+| Turkish–German Treaty of Friendship (18 June 1941; the German official title) | Türk-Alman Dostluk Antlaşması (the Turkish text says only “Muahede”) |
 | Einsatzgruppen | Einsatzgruppen (capitals EİNSATZGRUPPEN) |
 | Roma (the people) | Romanlar (not “Roma”, which is Rome) |
 | Zarya Vostoka (newspaper, Tbilisi) | Zarya Vostoka |

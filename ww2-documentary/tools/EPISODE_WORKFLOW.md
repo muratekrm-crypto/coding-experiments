@@ -13,7 +13,9 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   defence (Molotov 22 June 1941, Stalin 3 July 1941) is not a perpetrator there: no consequence needed, but short,
   verbatim, labelled (who, when, occasion), no archive audio, never the last line, title or cover (Decision 16).
 - 2026-12-10, batch B (episode 13): Decision 31 (HANDBOOK §11, analysis): the treaty of 18 June 1941 is
-  named by its own title, "treaty of friendship" / "dostluk antlaşması", as in the plan; not "non-aggression treaty".
+  named "treaty of friendship" / "dostluk antlaşması", as in the plan (the title of its German official text; the
+  Turkish text calls it only "Muahede"); not "non-aggression treaty". Quote a treaty's Turkish words from its Turkish
+  original (Resmî Gazete), not translated back from another language (episode 13, F1).
 - 2026-12-10, batch A (episode 7): Decision 15 and the order of events (HANDBOOK §11): where a perpetrator's words
   are quoted and their consequence lies beyond scenes that must come between, follow the words in their own scene
   with the consequence that falls within that scene's time (the order approved, signed, issued); tell the later

@@ -296,7 +296,7 @@ Working summary in English of `01-social-media-analysis.md` §4 (the Turkish tex
 30. Fixed day and time, EN and TR together; suggestion three episodes a week (~15 weeks).
 
 **G. Türkiye**
-31. Türkiye's war years told in place in the chronology, the same in both languages (alliance with Britain and France, treaty of friendship with Germany (18 June 1941: named by its own title; corrected 2026-12-10, episode 13), Struma, Varlık Vergisi, Adana and Cairo talks, end of chrome sales, break with Germany, declaration of war on Germany and Japan); every date verified in its own ledger; TR "savaş dışı", EN "non-belligerent" / "stayed out of the fighting"; no myths (MacArthur "prophecy", unverified Atatürk/İnönü sayings, "Türkiye rescued the Jews" as a generalisation); Atatürk only in documented words.
+31. Türkiye's war years told in place in the chronology, the same in both languages (alliance with Britain and France, treaty of friendship with Germany (18 June 1941: the title of its German official text; the Turkish text, of equal value, calls it only "Muahede" and speaks of "samimî dostluk"; not "non-aggression treaty"; corrected 2026-12-10, episode 13), Struma, Varlık Vergisi, Adana and Cairo talks, end of chrome sales, break with Germany, declaration of war on Germany and Japan); every date verified in its own ledger; TR "savaş dışı", EN "non-belligerent" / "stayed out of the fighting"; no myths (MacArthur "prophecy", unverified Atatürk/İnönü sayings, "Türkiye rescued the Jews" as a generalisation); Atatürk only in documented words.
 
 ## 12. Errors of the kind the client means (a sample, not a checklist — and each needs checking itself)
 
