@@ -81,6 +81,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Gerhard Hümmelchen | Gerhard Hümmelchen | historian |
 | Robert O. Paxton | Robert O. Paxton | historian |
 | Robert A. Doughty | Robert A. Doughty | historian (The Breaking Point: Sedan and the Fall of France, 1940) |
+| Gavin Long | Gavin Long | historian (Australian official history; To Benghazi, 1952, keeps its English title) |
 | William L. Shirer | William L. Shirer | American correspondent in Berlin; his Berlin Diary (1941) keeps its English title in both languages |
 
 ## Places
@@ -299,6 +300,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Reichstag | Reichstag |
 | NSDAP (Nazi Party) | NSDAP (Nazi Partisi) |
 | the Enabling Act | Yetki Kanunu |
+| British and Indian troops (North Africa, 1940–41) | İngiliz ve Hint birlikleri |
 | the Nuremberg Laws | Nürnberg Yasaları |
 | the November 1938 pogrom | Kasım 1938 pogromu |
 | the Munich Agreement | Münih Anlaşması |

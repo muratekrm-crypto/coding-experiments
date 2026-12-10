@@ -84,7 +84,7 @@ ep(11, I, "1940-11..1941-03", "Kasım 1940 – Mart 1941", "Lend-Lease", "Ödün
     "Barbarossa direktifi (18 Aralık 1940)",
     "\"Demokrasinin cephaneliği\" konuşması (29 Aralık 1940)",
     "Ödünç Verme ve Kiralama Yasası (11 Mart 1941)"],
-   "Franklin D. Roosevelt", "Amerika savaşmadan İngiltere'yi ayakta tutabilir mi?",
+   "Franklin D. Roosevelt", "Amerika savaşa girmeden İngiltere’ye malzeme sağlayabilir mi?",
    "Radyo başında dinleyenler, 29 Aralık 1940 (arşiv); radyo motifi", 74)
 ep(12, I, "1941-04..1941-05", "Nisan – Mayıs 1941", "Balkans and Crete", "Balkanlar ve Girit",
    ["Yugoslavya ve Yunanistan'ın işgali (6 Nisan)",
