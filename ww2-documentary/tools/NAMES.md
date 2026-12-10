@@ -79,6 +79,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | S. W. Roskill | S. W. Roskill | historian (UK official history) |
 | Jürgen Rohwer | Jürgen Rohwer | historian (with Gerhard Hümmelchen) |
 | Gerhard Hümmelchen | Gerhard Hümmelchen | historian |
+| William L. Shirer | William L. Shirer | American correspondent in Berlin; his Berlin Diary (1941) keeps its English title in both languages |
 
 ## Places
 | English | Turkish |
@@ -284,6 +285,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | OSTI (U.S. Department of Energy, Office of Scientific and Technical Information) | ABD Enerji Bakanlığı Bilimsel ve Teknik Bilgi Ofisi (OSTI) |
 | Atomic Heritage Foundation | Atomic Heritage Foundation |
 | Historical Archives of Belgrade | Belgrad Tarih Arşivi |
+| Fondation de la France Libre | Özgür Fransa Vakfı (Fondation de la France Libre) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |

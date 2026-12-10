@@ -250,7 +250,7 @@ Working summary in English of `01-social-media-analysis.md` §4 (the Turkish tex
 21. One original theme changing colour per act; written licence (three platforms, commercial, perpetual) that also bars third-party registration in Content ID/Rights Manager; no platform libraries or trending sounds; music low and sparse under narration; never Nazi marches or period propaganda music; music, narration and effects delivered as separate stems.
 
 **E. Packaging**
-22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout.
+22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout. A scene whose date stamp falls outside the episode's months outlines that month's cell, the episode's own months staying lit (decided 2026-12-10).
 23. Title: the event itself, key word first, plain, ≲ 60 characters; no capitals, exclamation, "shock", withheld curiosity or "what if"; no episode number; digits only where needed for meaning.
 24. Caption order: (1) what, when, where with search words; (2) framing line (neutral, documentary intent clear); (3) reconstruction note (decision 12); (4) "Sources:" line; (5) three hashtags.
 25. Cover: date + 2–4-word headline; 9:16 with text inside the central 1:1.55 crop and away from edges; same layout throughout; no dictator portrait.

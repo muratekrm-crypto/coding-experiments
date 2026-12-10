@@ -256,7 +256,7 @@ Her cephe ve her kurban grubu, savaştaki gerçek payına yakın bir ağırlıkl
 
 | Öğe | Yeri | Not |
 |---|---|---|
-| Ay şeridi | Kutunun en üstü (y 288–316); altında küçük yıllar | 73 hücre (Eylül 1939 – Eylül 1945); bölümün ayları perdenin vurgu rengiyle yanıyor. Ön sözde bunun yerine 1917–1939 yıl şeridi (Karar 22). |
+| Ay şeridi | Kutunun en üstü (y 288–316); altında küçük yıllar | 73 hücre (Eylül 1939 – Eylül 1945); bölümün ayları perdenin vurgu rengiyle yanıyor. Tarih damgası bölümün aylarının dışına düşen sahnede o ayın hücresinin yalnızca çerçevesi çiziliyor; bölümün kendi ayları yanmaya devam ediyor (karar, 10 Aralık 2026). Ön sözde bunun yerine 1917–1939 yıl şeridi (Karar 22). |
 | Tarih damgası | Şeridin altında, solda (y ≈ 340–390) | Her açılışta ve zamanın atladığı her sahnede. |
 | Görüntü etiketi | Aynı satırda, sağda | ARŞİV · CANLANDIRMA · TEMSİLÎ · HARİTA · BELGE; arşivde yer ve tarihle. |
 | Açılış manşeti | y ≈ 420–560 | Yalnızca sahne 1'de; tek satır, gerekirse iki. |

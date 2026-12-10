@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A: month strip (Decision 22): a scene whose date stamp falls outside the episode's months
+  outlines that month's cell; the episode's own months stay lit.
 - 2026-12-10, batch A: map fills (HANDBOOK §5, plan §7.5): a neutral country that is invaded is drawn in the
   colour of the paper from the day of the invasion — not beige, not Allied blue — until a cited plate marks it
   occupied (hatched in the occupier's colour) or a cited source puts it on a side.
