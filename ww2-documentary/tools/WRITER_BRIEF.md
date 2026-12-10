@@ -13,8 +13,8 @@ Today is 9 December 2026.
 
 1. `tools/HANDBOOK.md`: the rules (truth standard, quotations, pictures, maps, sound, respect, time,
    language, ledger format) and the 31 decisions of the social-media analysis (§11).
-2. `tools/EPISODE_WORKFLOW.md`: the method. Read the change list at the top and §6a, which lists where the
-   pilot leaked; check each point before you report. §9 says what happens after your report.
+2. `tools/EPISODE_WORKFLOW.md`: the method. Read the change list at the top, §6a (where the pilot leaked) and
+   §6b (where batch A leaked); check each point before you report. §9 says what happens after your report.
 3. `tools/NAMES.md`: one spelling per name in English and Turkish, and the Turkish capitals.
 4. `02-series-plan.md` (in Turkish):
    - §4: your episode's row and its neighbours;

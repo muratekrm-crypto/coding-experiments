@@ -8,6 +8,7 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, closing batch A: §6b lists the lessons of batch A's second checks: read it before you write.
 - 2026-12-10, batch A: sources (HANDBOOK §2): a government website counts only for its official history pages and
   the documents it publishes; press-office pages and blogs are leads.
 - 2026-12-10, batch A: Decision 15's scope (HANDBOOK §11): perpetrators' words are their own words, verbatim or
@@ -317,6 +318,50 @@ The second readers found no false passage in the pilot. Every fault was in what 
    - Decision 7: every document frame has one highlighted line; no whole-page frame without one.
    - Decision 23: the title states the event, key word first (no leading "The"), nothing withheld.
    - Decision 14: "If a swastika is centred, choose another photograph" — not "keep it brief".
+
+## 6b. Lessons from batch A's second checks (episodes 4–12 — check each before you report)
+
+Again no ledger passage was false; about a hundred findings were in what the scripts made of their sources:
+
+1. **Order inside the episode.** No sentence, on-screen line, stamp or label may tell an event from outside the run
+   of the scenes around it: not "Moscow will blame the Germans until 1990", not "it reaches him only in October", not
+   "the Phoney War lasts until May 1940", not a stamp "September–October" before a scene of 27 September. A later fact
+   goes into the caption or into the episode that tells it. A deadline or plan set earlier may be named at the end only
+   as a deadline already set ("In December, Hitler had set …"), never by cutting back to the earlier document.
+2. **Keep every qualifier the source gives.** "The first Nazi ghetto", not "the first ghetto"; "the longer
+   preparations", not "the preparations"; "on the Western Front", not "in the West" (there was a war at sea); "in the
+   event of", not "is to be split"; "is to occupy", not "occupies"; "troops", not "tanks", where the sources say
+   infantry crossed first. A list after a colon reads as complete: write "among them". A duration takes no shorter
+   span than the sources allow ("in April and May", not "about six weeks").
+3. **Figures.** Where institutions give different figures, give the range and whose each figure is. Compare like with
+   like: the same scope, the same period (not all German aircraft against RAF fighters only). Label a perpetrators'
+   own count as such, however many later works repeat it. A figure known from one source only is cut, not shown with
+   that source's name: attribution is not a second source.
+4. **Sources that are not what they seem.** Read a museum page's own source list: a passage copied from Wikipedia is
+   not accepted. Government press-office pages and blogs are leads (HANDBOOK §2). Quote a translated document in the
+   established scholarly edition and name it on screen ("TRANSLATION: …"), not a teaching site's version.
+5. **Maps.** A traced line, a fill or a lit area under a sentence reads as what the sentence says (a partition line, a
+   landing area, an unoccupied country). Light a name instead of tracing a whole river; draw no frontier, perimeter
+   or area that the cited plate does not date to the stamp; fills follow HANDBOOK §5. A plate's 1939 frontiers are not
+   Germany's border in 1940.
+6. **Pictures under sentences.** Add the catalogue's own words where the picture could be taken for the act told
+   ("AFTER THE SIGNING"); frame out people who could be taken for those the sentence names. A newsreel's commentary is
+   its claim: shots are placed only by a viewing or a shot list. Every search-for and VISUAL of war footage excludes,
+   in writing: Nazi symbols (the Finnish air force's blue swastika roundel of 1939–1940 too), the dead and wounded,
+   burning or exploding vehicles (Decisions 14 and 17).
+7. **Hooks.** A picture whose catalogue gives no date is not stamped with one; a drawing of "no particular set or
+   listener" is ILLUSTRATIVE, not a RECONSTRUCTION of a dated evening. A film not yet viewed keeps a named moving
+   replacement (a map beat with its own label, stamp and row).
+8. **Perpetrators' words** (Decision 15 as scoped in HANDBOOK §11): the documented consequence follows in the same
+   scene, with who, where and when on screen; never the episode's last text.
+9. **The dramatic question** is one the episode answers by its end.
+10. **Lettering.** Every word on a map or card (place names, unit names, labels) is listed in the ON-SCREEN TEXT of both
+    files, in each language's form from `tools/NAMES.md`.
+11. **Turkish.** Idiom, not calque ("yargısız", "ağır sivil kayıplar veren"); put the object first where a long
+    possessive would mislead the ear ("savunmasını Başkan’ın … hayati saydığı"); TDK spelling ("dâhil"); times as
+    05.45; the same scope as the English ("bir saldırı Akdeniz’de savaşa yol açarsa").
+12. **The new series rules** of 10 December (list "Changes to this method" above): map fills, month strip, date stamps
+    that name a picture's date, cover dates, Decision 15's scope, government websites.
 
 ## 7. Checks (all must pass before you report)
 

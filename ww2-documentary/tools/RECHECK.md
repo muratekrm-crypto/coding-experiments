@@ -9,7 +9,7 @@ did, and nothing that was confirmed there needs to be checked again.
 
 You did not write these episodes or their findings. Work in `/home/user/coding-experiments/ww2-documentary`;
 always run Python with `-I`. Read `tools/HANDBOOK.md` (in full), `tools/SECOND_CHECK.md` (the passes and
-the output format you will reuse), and `tools/EPISODE_WORKFLOW.md` §5 and §6a (rules added after the pilot).
+the output format you will reuse), and `tools/EPISODE_WORKFLOW.md` §5, §6a and §6b (rules added after the pilot and batch A).
 
 ## What to read
 
