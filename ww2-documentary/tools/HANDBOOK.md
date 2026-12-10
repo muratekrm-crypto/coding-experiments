@@ -184,6 +184,12 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   each number counting as one word. In a scene without narration, count every line except the date stamp, labels
   and small source credits. These are the lines that carry a figure, a name or a quotation, which Decisions 18
   and 19 require; a line too brief to read is not told. Cut words before adding seconds.
+- Lines on screen at the same time are read in turn (decided 2026-12-10, episode 22): the time they stay on
+  screen together covers all their words, unless the VISUAL gives each line its own time (a line that appears
+  after an earlier one has had its time gets its own from its appearance). Name captions count: they carry a
+  name. A quotation the narrator reads aloud at the same moment is read along with the voice and is not counted
+  again. `check_reading.py` lists the scenes whose lines together need more than the scene as BY HAND; the
+  writer answers each in the report (appearance times in the VISUAL, words cut, or seconds added).
 - Check by calculation: `python3 -I tools/check_lengths.py --only epNN` (full run without `--only`).
 
 ## 8. Language

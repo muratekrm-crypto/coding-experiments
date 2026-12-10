@@ -8,6 +8,12 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 22): lines on screen together are read in turn (HANDBOOK §7): their words add up,
+  unless the VISUAL gives each line its own time. Name captions count; a quotation the narrator reads aloud at the
+  same moment does not count again. `tools/check_reading.py` now also prints BY HAND for each narrated scene whose
+  lines together need more than the scene: answer each in your report (appearance times in the VISUAL, words cut,
+  or seconds added). A second date item ("OCTOBER 1942") counts as a stamp; "SOURCES:" / "KAYNAKLAR:", "DIRECT
+  QUOTATION" and "DOĞRUDAN ALINTI" are credits or labels.
 - 2026-12-10, batch B (episode 19): reading time (HANDBOOK §7). A headline, figure line or quotation on screen stays
   at least its words ÷ the narration pace (EN 140, TR 115 words a minute; a number is one word). A silent scene
   counts all its lines except stamp, labels and small credits. Cut words before adding seconds.

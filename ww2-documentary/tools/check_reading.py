@@ -6,14 +6,18 @@ the date stamp, labels and small source credits.
 
 This check is a necessary condition only: it compares each line with the whole scene's length, because the script does
 not time each line's appearance. A line flagged here cannot be read in its scene; a line not flagged may still appear
-too late. Lines are classified from the ON-SCREEN TEXT entry:
-  - the first quoted item is the date stamp (not counted);
+too late. Lines on screen at the same time are read in turn (HANDBOOK §7, decided 2026-12-10, episode 22): a narrated
+scene whose counted lines together need more than the scene is listed BY HAND (it does not fail the check: only the
+VISUAL can say whether the lines appear together or one after another). A line whose words the narration speaks
+(an on-screen quotation read aloud) is read along with the voice and not counted. Lines are classified from the
+ON-SCREEN TEXT entry:
+  - the first quoted item is the date stamp, and so is any item that is only a date ("OCTOBER 1942") (not counted);
   - an item that starts with a label word (ARCHIVE, MAP, DOCUMENT, RECONSTRUCTION, TITLE, PHOTOGRAPHED, FILMED, and
-    their Turkish forms) is a label (not counted);
+    their Turkish forms, DIRECT QUOTATION / DOĞRUDAN ALINTI) is a label (not counted);
   - an item of at most four words with no capital letter, not starting with a quotation mark or an ellipsis, is a map
     label (not counted); a lower-case quotation ("‘…mutually to respect…’") is counted;
-  - in any other item, only the words before "SOURCE:" / "KAYNAK:" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE METİN" are
-    counted, and an item that starts with one of those is a credit (not counted).
+  - in any other item, only the words before "SOURCE(S):" / "KAYNAK(LAR):" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE
+    METİN" are counted, and an item that starts with one of those is a credit (not counted).
 
 Usage: python3 -I tools/check_reading.py [--only 19,21] [--quiet]
 """
@@ -30,12 +34,31 @@ QUOTE_RE = re.compile(r"“([^”]*)”")
 LABEL_WORDS = (
     "ARCHIVE", "MAP", "DOCUMENT", "RECONSTRUCTION", "TITLE", "PHOTOGRAPHED", "PHOTOGRAPH:", "FILMED", "RELEASED",
     "ARŞİV", "HARİTA", "BELGE", "CANLANDIRMA", "BAŞLIK", "FOTOĞRAF", "ÇEKİM", "GÖSTERİM", "YAYIM",
+    "DIRECT QUOTATION", "DOĞRUDAN ALINTI",
 )
-CREDIT_RE = re.compile(r"\b(?:(?:SOURCE|KAYNAK|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)")
+CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)")
+MONTHS = ("JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|"
+          "OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK")
+# A second date item (“OCTOBER 1942”, “31 JULY 1932”, “1933–1945”) is a stamp, not a line to read.
+DATE_RE = re.compile(r"^(?:(?:\d{1,2}(?:[–-]\d{1,2})? )?(?:%s)(?: \d{4})?|\d{4}(?:[–-]\d{4})?)$" % MONTHS)
 # A map label is a short place or date name in lower case; a quotation in lower case
 # (“‘…mutually to respect…’”) starts with a quotation mark or an ellipsis and is counted.
 QUOTE_START = ("‘", "’", "'", '"', "…", "...")
 MAP_MAX_WORDS = 4
+
+
+def _norm(t: str) -> str:
+    t = re.sub(r"\[[^\]]*\]", " ", t)          # drop [direct quotation · …] tags of the narration
+    t = re.sub(r"[^\w\s]", " ", t.lower())
+    return " ".join(t.split())
+
+
+def spoken(item: str, narration: str) -> bool:
+    """A line the narrator reads aloud at the same time (an on-screen quotation) is read along with the voice:
+    the narration's own timing gives it its time, so it is not counted again."""
+    m = CREDIT_RE.search(item)
+    body = _norm(item[: m.start()] if m else item)
+    return len(body.split()) >= 3 and body in _norm(narration)
 
 
 def counted_words(item: str) -> int:
@@ -52,7 +75,7 @@ def classify(items: list[str]) -> list[tuple[str, str, int]]:
     out = []
     for i, it in enumerate(items):
         s = it.strip()
-        if i == 0:
+        if i == 0 or DATE_RE.match(s.upper()):
             out.append(("stamp", s, 0))
         elif s.upper().startswith(LABEL_WORDS):
             out.append(("label", s, 0))
@@ -66,7 +89,7 @@ def classify(items: list[str]) -> list[tuple[str, str, int]]:
     return out
 
 
-def check(path: str, pace: int) -> list[str]:
+def check(path: str, pace: int, hand: list | None = None) -> list[str]:
     ep = epparse.parse(path)
     flags = []
     for sc in ep["scenes"]:
@@ -75,7 +98,7 @@ def check(path: str, pace: int) -> list[str]:
         if not text or text in ("—", "-"):
             continue
         items = QUOTE_RE.findall(text)
-        lines = [c for c in classify(items) if c[0] == "line" and c[2] > 0]
+        lines = [c for c in classify(items) if c[0] == "line" and c[2] > 0 and not spoken(c[1], sc["narr"])]
         if not lines:
             continue
         if epparse.narrated(sc):
@@ -83,6 +106,13 @@ def check(path: str, pace: int) -> list[str]:
                 need = w * 60.0 / pace
                 if need > dur + 1e-9:
                     flags.append(f"scene {sc['n']} ({dur} s, narrated): “{s[:70]}” {w} words need {need:.1f} s")
+            if len(lines) > 1 and hand is not None:
+                w = sum(c[2] for c in lines)
+                need = w * 60.0 / pace
+                if need > dur + 1e-9:
+                    hand.append(f"scene {sc['n']} ({dur} s, narrated): {len(lines)} lines, {w} words together need "
+                                f"{need:.1f} s — the VISUAL must time them so that lines on screen together get "
+                                f"their summed time (or cut words)")
         else:
             w = sum(c[2] for c in lines)
             need = w * 60.0 / pace
@@ -99,6 +129,7 @@ def main(argv: list[str]) -> int:
     cfg = json.load(open(os.path.join(ROOT, "tools", "config.json"), encoding="utf-8"))
     pace = {"en": cfg.get("wpm_en", 140), "tr": cfg.get("wpm_tr", 115)}
     total = 0
+    by_hand = 0
     for n in range(1, 46):
         if only and n not in only:
             continue
@@ -106,12 +137,19 @@ def main(argv: list[str]) -> int:
             p = os.path.join(ROOT, "episodes", f"ep{n:02d}.{lang}.md")
             if not os.path.exists(p):
                 continue
-            flags = check(p, pace[lang])
+            hand: list[str] = []
+            flags = check(p, pace[lang], hand)
             total += len(flags)
+            by_hand += len(hand)
             for f in flags:
                 print(f"ep{n:02d}.{lang}: {f}")
-            if not flags and not quiet:
+            for h in hand:
+                print(f"ep{n:02d}.{lang}: BY HAND {h}")
+            if not flags and not hand and not quiet:
                 print(f"ep{n:02d}.{lang}: ok")
+    if by_hand:
+        print(f"TO TIME BY HAND: {by_hand} narrated scene(s) whose lines together need more than the scene; "
+              f"answer each in the report (appearance times in the VISUAL, words cut, or seconds added)")
     print(f"READING-TIME CHECK: {total} line(s) or silent scene(s) too short to read" if total
           else "READING-TIME CHECK PASSED (necessary condition: each counted line fits its scene)")
     return 1 if total else 0
