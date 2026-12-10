@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 13): Decision 31 (HANDBOOK §11, analysis): the treaty of 18 June 1941 is
+  named by its own title, "treaty of friendship" / "dostluk antlaşması", as in the plan; not "non-aggression treaty".
 - 2026-12-10, batch A (episode 7): Decision 15 and the order of events (HANDBOOK §11): where a perpetrator's words
   are quoted and their consequence lies beyond scenes that must come between, follow the words in their own scene
   with the consequence that falls within that scene's time (the order approved, signed, issued); tell the later
