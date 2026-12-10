@@ -187,6 +187,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Jürgen Stroop | Jürgen Stroop (capitals JÜRGEN STROOP) | SS commander who crushed the Warsaw ghetto uprising, 1943; his report is Nuremberg document 1061-PS; on screen “SS GENERAL JÜRGEN STROOP” / “SS GENERALİ JÜRGEN STROOP” |
 | Dorlis Blume | Dorlis Blume | historian; author of LeMO's chronicle (Deutsches Historisches Museum) |
 | Manfred Wichmann | Manfred Wichmann | historian; author of LeMO's chronicle (Deutsches Historisches Museum) |
+| Albert C. Todd | Albert C. Todd | editor, with Max Hayward, of Twentieth Century Russian Poetry (1993) |
+| Max Hayward | Max Hayward | editor, with Albert C. Todd, of Twentieth Century Russian Poetry (1993) |
 
 ## Places
 | English | Turkish |
@@ -561,6 +563,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Net-Film (net-film.ru; capitals NET-FILM) | Net-Film (capitals NET-FİLM) |
 | State Museum at Majdanek (Państwowe Muzeum na Majdanku) | Majdanek Devlet Müzesi |
 | bpk-Fotoarchiv (Staatsbibliothek zu Berlin, Abteilung Presse und Bild) | bpk-Fotoarchiv (Berlin Devlet Kütüphanesi); on-screen labels BPK FOTOĞRAF ARŞİVİ. Holds bpk's own analogue collection since bpk-Bildagentur closed (30 June 2026); its online database can be searched without a login; licences are cleared with it |
+| State Public Historical Library of Russia (ГПИБ, GPIB) | Rusya Devlet Halk Tarih Kütüphanesi (GPİB) |
+| Russian State Documentary Film and Photo Archive (RGAKFD, Krasnogorsk) | Rusya Devlet Belgesel Film ve Fotoğraf Arşivi (RGAKFD, Krasnogorsk) |
+| Central State Archive of Film, Photo and Sound Documents of St Petersburg (TsGAKFFD) | St. Petersburg Merkezi Devlet Film, Fotoğraf ve Ses Belgeleri Arşivi (TsGAKFFD) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -733,5 +738,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The Battle for Leningrad (Glantz, 2002) | The Battle for Leningrad (capitals THE BATTLE FOR LENİNGRAD) |
 | The Leningrad Blockade, 1941–1944 (Bidlack and Lomagin, 2012) | The Leningrad Blockade, 1941–1944 |
 | The Memory of Catastrophe (2004) | The Memory of Catastrophe |
-| Stilwell’s Command Problems (U.S. Army) | Stilwell’s Command Problems (ABD Kara Kuvvetleri) |
+| Stilwell’s Command Problems (U.S. Army, 1956; first printing, CMH Pub 9-2) | Stilwell’s Command Problems (ABD Kara Kuvvetleri, 1956) |
 | Operation Gomorrah (the British and American raids on Hamburg, summer 1943) | Gomora Harekâtı (capitals GOMORA HAREKÂTI; the Turkish form of the biblical city, as Uranüs, Tayfun) |
