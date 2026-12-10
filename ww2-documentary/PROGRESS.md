@@ -67,6 +67,15 @@ Last updated: 2026-12-10
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
+- Left out, for the decisions table (leads, not verified): LeMO's chronicle for 3 November 1943, 17,000 Jewish
+  forced labourers murdered in Lublin on Himmler's orders (possibly the killings called "Aktion Erntefest"; not
+  checked), and for 1 December 1943, Mussolini's order to arrest all Jews and send them to camps. One source each
+  (found by the ep28 writer); in no episode: the plan's Holocaust episodes do not include ep28 or ep29. Adding one
+  would take a second source and about 8 s. The user may want either added.
+- Batch C rights and leads (so far): ep26's Hamburg photograph, bpk-Bildagentur no. 30018945 (licence from bpk;
+  GHDI serves only 1,200 px, so order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is
+  still "search for:" (Istituto Luce answered "Access Denied"; IWM and British Pathé untried); GHDI's aerial film
+  of Hamburg (Bundesarchiv B 114282-1) not viewed, a possible replacement for ep26 scene 7.
 - Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
   licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
   House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
@@ -140,6 +149,9 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   commit, re-check, close. Then the batch B entry above is marked CLOSED.
 - Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
   report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
+  Drafts committed: ep28 (b1ba53c, 74 s), ep27 (0599619, 72 s), ep23 and ep25 (12d2085, 78 s and 76 s), ep26
+  (76 s; series row S.13 corrected with it); their second checks are running or next. ep24: writer adding
+  the first Aşkale departures, 27 January 1943 (Decision 31; at most 84 s). ep29, ep30: writing.
 - Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
   cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
   One independent re-check of the diff 1529fef..9f2efad is running (`_work/second-check/stage5-reading-recheck.md`).

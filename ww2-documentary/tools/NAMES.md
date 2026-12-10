@@ -153,6 +153,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Sabit Dokuyan | Sabit Dokuyan | historian (capital tax) |
 | Nevin Coşar | Nevin Coşar | historian (capital tax) |
 | Antony Beevor | Antony Beevor | historian |
+| Victor Emmanuel III | III. Vittorio Emanuele | King of Italy; on screen “KING VICTOR EMMANUEL III” / “KRAL III. VİTTORİO EMANUELE” |
+| Pietro Badoglio | Pietro Badoglio (Mareşal; capitals MAREŞAL PİETRO BADOGLİO) | Italian marshal; head of government from 25 July 1943 |
+| Martin Middlebrook | Martin Middlebrook | historian |
+| Richard J. Evans | Richard J. Evans | historian |
+| Emilio Gentile | Emilio Gentile | historian (Dizionario Biografico degli Italiani) |
 
 ## Places
 | English | Turkish |
@@ -392,6 +397,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Belgorod | Belgorod |
 | Miła 18 (Warsaw) | Miła 18 |
 | Tłomackie Street (Warsaw) | Tłomackie Sokağı |
+| Lisbon | Lizbon |
+| Syracuse (Sicily) | Siraküza |
+| Licata | Licata |
+| Messina | Messina |
+| Hamburg | Hamburg |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -488,6 +498,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Foreign Relations of the United States (FRUS; U.S. Department of State) | FRUS (ABD Dışişleri Bakanlığı) |
 | Famine Inquiry Commission (India, 1945) | Kıtlık Soruşturma Komisyonu |
 | Jewish Historical Institute (ŻIH, Warsaw) | Yahudi Tarih Enstitüsü (ŻIH, Varşova) |
+| bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz) | bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz); on-screen labels BPK RESİM AJANSI |
+| Treccani (Istituto della Enciclopedia Italiana: Dizionario Biografico degli Italiani, Enciclopedia Italiana) | Treccani (capitals TRECCANİ) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -620,3 +632,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Jewish Military Union (ŻZW) | Yahudi Askerî Birliği (ŻZW) |
 | the Great Synagogue (Warsaw) | Büyük Sinagog |
 | U-boats | denizaltılar (Alman denizaltıları) |
+| the Fascist Grand Council | Faşist Büyük Konsey |
+| firestorm | ateş fırtınası |
+| envoys (secret Italian envoys, 1943) | temsilciler |

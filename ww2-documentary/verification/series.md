@@ -197,7 +197,7 @@ Removed (could not be verified):
 - note: LeMO adds that his wife died with him; the bunker was under the Reich Chancellery (LeMO). The method is not part of the claim.
 
 ### S.13
-- claim: King Victor Emmanuel III appointed Benito Mussolini Prime Minister of Italy on 30 October 1922. On 24–25 July 1943 the Fascist Grand Council deposed him, and he was then arrested on the King's orders. On 28 April 1945, after his capture by partisans, he was shot at Mezzegra on Lake Como.
+- claim: King Victor Emmanuel III appointed Benito Mussolini Prime Minister of Italy on 30 October 1922. In the night of 24–25 July 1943 the Fascist Grand Council voted against him; on 25 July the King dismissed him and had him arrested. On 28 April 1945, after his capture by partisans, he was shot at Mezzegra on Lake Como.
 - scenes: series
 - kind: title/date
 - source: lemo-chronik-1922 | Deutsches Historisches Museum, LeMO, Jahreschronik 1922 (entry "30. 10.") | https://www.dhm.de/lemo/jahreschronik/1922
@@ -214,13 +214,20 @@ Removed (could not be verified):
 - passage: "28. 4. Nach seiner Gefangennahme durch die Partisanen wird Mussolini in Giuliano di Mezzegra am Comer See erschossen."
 - source: idx-ushmm-ww2-keydates | United States Holocaust Memorial Museum, Holocaust Encyclopedia, "World War II: Key Dates" | https://encyclopedia.ushmm.org/content/en/article/world-war-ii-key-dates
 - passage: "July 25, 1943 The Fascist Grand Council deposes Benito Mussolini, enabling Italian Marshall Pietro Badoglio to form a new government."
+- source: e26-treccani-dbi-mussolini | Emilio Gentile, "Mussolini, Benito", Dizionario Biografico degli Italiani, vol. 77 (Istituto della Enciclopedia Italiana Treccani, 2012) | https://www.treccani.it/enciclopedia/benito-mussolini_(Dizionario-Biografico)/
+- passage: "Il regime fascista crollò all'indomani del 25 luglio 1943, quando il duce, sconfessato dalla maggioranza dei gerarchi del Gran Consiglio, fu destituito dal re, arrestato"
+- source: e26-ia-garland-smyth-sicily | Albert N. Garland and Howard McGaw Smyth, Sicily and the Surrender of Italy (Washington, D.C.: Office of the Chief of Military History, U.S. Army, 1965), Internet Archive text | https://archive.org/download/SicilyAndTheSurrenderOfItaly/SicilyAndTheSurrenderOfItaly_djvu.txt
+- passage: "When Mussolini saw the King after the fateful poll, he told the monarch that the Grand Council vote did not require his resignation. The King would not listen. Coldly he told Mussolini that he had to resign — Marshal Badoglio would take his place."
+- passage: "Not until later did he realize that he was under arrest."
+- source: e26-treccani-dbi-badoglio | Piero Pieri, "Badoglio, Pietro", Dizionario Biografico degli Italiani, vol. 5 (Treccani, 1963) | https://www.treccani.it/enciclopedia/pietro-badoglio_(Dizionario-Biografico)/
+- passage: "il 25 luglio 1943, alla caduta di Mussolini e al suo arresto"
 - source: idx-nam-ww2 | National Army Museum (London), "Second World War" | https://www.nam.ac.uk/explore/second-world-war
 - passage: "The invasion of Sicily took place in July 1943, leading to the arrest and expulsion of the Italian Fascist leader Benito Mussolini later that month."
 - source: camera-storia-mussolini | Camera dei deputati, Portale storico, "Benito Mussolini" (deputy record) | https://storia.camera.it/deputato/benito-mussolini-18830729
 - passage: "Deceduto a Mezzegra (Como) il 26 aprile 1945"
 - support: two independent sources
 - status: corrected
-- note: Exact date of appointment: 30 October 1922 (LeMO and bpb; bpb adds that the King summoned him to Rome on the evening of 29 October). Changed from "dismissed and arrested on 25 July 1943": the Grand Council deposed him on 24–25 July (LeMO 24 July and "24./25. Juli"; USHMM 25 July) and the arrest on the King's orders followed (LeMO; bpb; the National Army Museum says "later that month"). LeMO dates the arrest to 25 July ("einen Tag später"), but no second accepted source giving that day was found: bpb's article dates the arrest "11. Juli 1943", an error contradicted by LeMO and USHMM, and a Carabinieri review page found by search returns 404. Death: 28 April 1945 (LeMO biography and 1945 chronicle, bpb); the Camera dei deputati record says 26 April 1945, an outlier. LeMO and bpb name the place "Giuliano di Mezzegra"; the claim says "Mezzegra on Lake Como", which all three give.
+- note: Exact date of appointment: 30 October 1922 (LeMO and bpb; bpb adds that the King summoned him to Rome on the evening of 29 October). Changed from "dismissed and arrested on 25 July 1943": the Grand Council deposed him on 24–25 July (LeMO 24 July and "24./25. Juli"; USHMM 25 July) and the arrest on the King's orders followed (LeMO; bpb; the National Army Museum says "later that month"). LeMO dates the arrest to 25 July ("einen Tag später"), but no second accepted source giving that day was found: bpb's article dates the arrest "11. Juli 1943", an error contradicted by LeMO and USHMM, and a Carabinieri review page found by search returns 404. Death: 28 April 1945 (LeMO biography and 1945 chronicle, bpb); the Camera dei deputati record says 26 April 1945, an outlier. LeMO and bpb name the place "Giuliano di Mezzegra"; the claim says "Mezzegra on Lake Como", which all three give. Changed again with episode 26 (2026-12-10): "deposed" (LeMO, USHMM) shortens what happened. The Council voted against him in the night of 24–25 July (Gentile: "sconfessato dalla maggioranza dei gerarchi del Gran Consiglio"; Garland and Smyth: the vote about 03.00 on 25 July), and the King dismissed him (Gentile: "destituito dal re"; Garland and Smyth: the King told him he had to resign) and had him arrested on 25 July (LeMO, "einen Tag später"; Gentile; Pieri; Garland and Smyth), so the day of the arrest now has more than one accepted source (rows 26.11, 26.12).
 
 ### S.14
 - claim: Hirohito became Emperor of Japan on 25 December 1926, when his father, Emperor Yoshihito, died.
