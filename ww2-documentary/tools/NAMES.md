@@ -138,6 +138,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Byron Fairchild | Byron Fairchild | historian (U.S. Army Center of Military History) |
 | Maurice Matloff | Maurice Matloff | historian (U.S. Army official history) |
 | Yuluğ Tekin Kurat | Yuluğ Tekin Kurat | historian (Belleten, Türk Tarih Kurumu) |
+| Georg Ferdinand Duckwitz | Georg Ferdinand Duckwitz | German diplomat in Copenhagen; capitals GEORG FERDİNAND DUCKWİTZ |
+| Hans Kirchhoff | Hans Kirchhoff | historian |
+| Amartya Sen | Amartya Sen | economist |
+| Cormac Ó Gráda | Cormac Ó Gráda | economic historian |
+| Piero Pieri | Piero Pieri | historian (Dizionario Biografico degli Italiani) |
+| Albert N. Garland and Howard McGaw Smyth | Garland ve Smyth (caption) | historians (U.S. Army official history) |
 
 ## Places
 | English | Turkish |
@@ -356,6 +362,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Argentia (Newfoundland) | Argentia (on maps “argentia”) |
 | Mena House (Cairo) | Mena House |
 | the Soviet Embassy, Tehran | Sovyet Büyükelçiliği, Tahran |
+| Theresienstadt (ghetto) | Theresienstadt gettosu (capitals THERESİENSTADT) |
+| Posen (Poznań; the name of 1943) | Posen |
+| the Øresund (map label øresund) | Öresund (map label öresund) |
+| India | Hindistan |
+| Bengal | Bengal (narration: Hindistan’ın Bengal eyaleti) |
+| Calcutta (the name of the time) | Kalküta |
+| the Bay of Bengal (West Point plates: “Gulf of Bengal”) | Bengal Körfezi |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -450,6 +463,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Soviet Foreign Ministry | SSCB Dışişleri Bakanlığı |
 | National Diet Library (Japan) | Japonya Ulusal Parlamento Kütüphanesi |
 | Foreign Relations of the United States (FRUS; U.S. Department of State) | FRUS (ABD Dışişleri Bakanlığı) |
+| Famine Inquiry Commission (India, 1945) | Kıtlık Soruşturma Komisyonu |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -572,3 +586,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Operation Overlord | Overlord Harekâtı |
 | the Cairo Conference | Kahire Konferansı |
 | Military Conclusions of the Tehran Conference | Tahran Konferansı’nın Askerî Sonuçları |
+| head of the SS (Reichsführer SS) | SS şefi |
