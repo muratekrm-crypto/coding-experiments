@@ -93,6 +93,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Magna E. Bauer | Magna E. Bauer | historian (U.S. Army Center of Military History) |
 | John Erickson | John Erickson | historian |
 | John Miller, jr. | John Miller, jr. | historian (U.S. Army in World War II) |
+| William E. Leuchtenburg | William E. Leuchtenburg | historian (Miller Center); capitals WİLLİAM E. LEUCHTENBURG |
+| Gordon W. Prange | Gordon W. Prange | historian |
+| David M. Glantz | David M. Glantz | historian |
+| Louis Morton | Louis Morton | historian (U.S. Army in World War II) |
+| Martin Gilbert | Martin Gilbert | historian; capitals MARTİN GİLBERT |
+| Karel C. Berkhoff | Karel C. Berkhoff | historian |
+| David Stahel | David Stahel | historian |
 
 ## Places
 | English | Turkish |
@@ -252,6 +259,19 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Caspian Sea | Hazar Denizi |
 | the Persian Gulf | Basra Körfezi |
 | the Gulf of Finland | Finlandiya Körfezi |
+| Ukraine | Ukrayna (on maps “ukrayna”) |
+| Pearl Harbor | Pearl Harbor |
+| Hawaii; the Hawaiian Islands | Hawaii; Hawaii Adaları (on maps “hawaii adaları”) |
+| Malaya | Malaya |
+| Hong Kong | Hong Kong |
+| the Philippines | Filipinler |
+| Kota Bharu | Kota Bharu |
+| Klin | Klin |
+| Tula | Tula |
+| Squantum, Massachusetts | Squantum (Massachusetts) |
+| Chełmno (Kulmhof) | Chełmno (Kulmhof) |
+| Koło | Koło |
+| Berlin-Wannsee; Wannsee | Berlin-Wannsee; Wannsee (capitals BERLİN-WANNSEE) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -325,6 +345,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Russian Historical Society, Electronic Library of Historical Documents | Rus Tarih Kurumu, Tarihî Belgeler Elektronik Kütüphanesi |
 | Science Journal of Volgograd State University | Volgograd Devlet Üniversitesi Bilim Dergisi |
 | Department of State Bulletin | ABD Dışişleri Bakanlığı Bülteni (Department of State Bulletin) |
+| National Historical and Memorial Reserve “Babyn Yar” | “Babi Yar” Ulusal Tarih ve Anıt Koruma Alanı (capitals ‘BABİ YAR’ ULUSAL TARİH VE ANIT KORUMA ALANI) |
+| European Holocaust Research Infrastructure (EHRI) | Avrupa Holokost Araştırma Altyapısı (EHRI) |
+| Ukrainian Historical Journal | Ukrayna Tarih Dergisi |
+| Japan Center for Asian Historical Records (JACAR) | Japonya Asya Tarihi Kayıtları Merkezi (JACAR) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -402,3 +426,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | HMS Prince of Wales (battleship) | HMS Prince of Wales (capitals HMS PRİNCE OF WALES) |
 | USS Augusta (cruiser) | ABD kruvazörü Augusta |
 | Sochineniya (Stalin’s collected works) | Soçineniya |
+| the Red Army | Kızıl Ordu |
+| Einsatzgruppe C (singular) | Einsatzgruppe C |
+| Chief of the Security Police and the SD | Güvenlik Polisi ve SD Şefi |
