@@ -72,6 +72,11 @@ partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov w
 university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
 ## Next
-- ep03: re-check addendum → close ep03 and the pilot.
+- ep03: re-check addendum found R8 (Korea named but unhatched read as not Japanese-held; now hatched with
+  Manchuria and Jehol on two institutions, 056c9c6) and R9 (TR count line); second addendum confirming them
+  pending → close ep03 and the pilot.
+- Plan §12 item 9 (a longer episode is balanced by a shorter one): ep03 went 78 → 80 s without a balancing cut
+  (plan 57:06 → 57:08). Balance at batch A close, from the real lengths of ep01–12, by shortening later
+  episodes' planned lengths (and regenerating their briefs).
 - Batch A (ep04–12): as each writer reports → review, checks, draft commit, second check; then corrections and
   re-checks; short Turkish note to the client when the batch closes; then batch B.
