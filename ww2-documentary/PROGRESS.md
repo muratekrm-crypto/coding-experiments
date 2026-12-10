@@ -88,7 +88,7 @@ Last updated: 2026-12-10
 - Months with no dated event of their own (month coverage passes on the episodes' spans): January 1940 (ep07),
   January–February 1941 (ep11), March 1943 (ep25); June 1943 depends on ep26 and February 1944 on ep29 — confirm
   at stage 5.
-- ep23/ep24: the day the capital-tax lists were posted is in no source read; no episode claims it.
+- ep23: the Istanbul capital-tax lists were posted on 17 December 1942 (two sources; scene 8, row 23.25).
 - ep27 (decision on F3 of its second check): the Bengal famine's death estimates are in the caption only, with their
   owners and spans — every count runs past the episode's months and none stops at October 1943; a named departure
   from the director's caution (decisions table).
@@ -110,8 +110,8 @@ Last updated: 2026-12-10
   both scenes; ep31 stays at 70). As written (ep01–41) 3,151 s plus the plan for ep42–45 (314 s): 3,465 s = 57:45;
   worst case (ep34 at 84) 3,471 s = 57:51.
 - Named departures so far for REPORT's decisions table (besides those listed above): ep26's opening replacement (a camera
-  move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
-  without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
+  move over a still map until the Rome film is found; Decision 2). (ep23's case b was not needed: two sources date
+  the Istanbul lists, case a.)
 - Captions above the 2,100 aim (Decision 24; all within the 2,200 limit), so far: ep13 EN 2,104; ep23 TR 2,119 (lead
   trimmed it from 2,193); ep24 EN 2,165, TR 2,179; ep25 TR 2,106; ep28 EN 2,139, TR 2,138; also, as `tools/check_captions.py` (added 2026-12-10) shows, ep17 TR 2,141, ep18 TR 2,136, ep19 TR 2,148. Stage 5: run `tools/check_captions.py` on every episode and list its output in REPORT.
 - Sources lines (ep25 re-check R6, decisions table): a page that names no author is cited by its institution with no

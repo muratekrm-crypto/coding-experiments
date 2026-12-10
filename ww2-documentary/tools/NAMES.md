@@ -281,6 +281,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Rana Mitter | Rana Mitter | historian (Forgotten Ally, 2013) |
 | Jonathan D. Spence | Jonathan D. Spence | historian (The Search for Modern China, 1999) |
 | Herbert P. Bix | Herbert P. Bix | historian (Hirohito and the Making of Modern Japan, 2001) |
+| Charles S. Nichols | Charles S. Nichols | historian (U.S. Marine Corps, Okinawa: Victory in the Pacific, 1955, with Henry I. Shaw) |
+| Henry I. Shaw | Henry I. Shaw | historian (U.S. Marine Corps; co-author with Nichols, 1955, and with Benis M. Frank, 1968) |
+| Benis M. Frank | Benis M. Frank | historian (U.S. Marine Corps, Victory and Occupation, 1968, with Henry I. Shaw) |
 
 ## Places
 | English | Turkish |
@@ -768,6 +771,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Labour Party (Britain) | İşçi Partisi |
 | United News (newsreel) | United News (on screen UNİTED NEWS) |
 | U.S. Department of Energy | ABD Enerji Bakanlığı (on screen ABD ENERJİ BAKANLIĞI; episode 44) |
+| U.S. Marine Corps (as publisher of its histories) | ABD Deniz Piyadeleri (as in “(ABD Deniz Piyadeleri, 1955)”) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
