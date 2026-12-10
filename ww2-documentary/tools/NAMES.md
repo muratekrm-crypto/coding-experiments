@@ -711,6 +711,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Dachau Concentration Camp Memorial Site (on screen DACHAU MEMORIAL SITE) | Dachau Toplama Kampı Anıt Yeri (on screen DACHAU ANIT YERİ) |
 | UN Photo | BM Fotoğrafı |
 | Rhodes Jewish Museum (Rhodes Jewish Historical Foundation; accepted as a museum, episode 33 second check) | Rodos Yahudi Müzesi |
+| Lex (Den Store Danske, Denmark’s national encyclopedia; signed articles) | Lex, Danimarka’nın ulusal ansiklopedisi (Den Store Danske) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
