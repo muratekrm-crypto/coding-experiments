@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, stage 5: the caption's framing line names the episode, not the series: "A documentary series on the
+  Second World War; this episode is told with …" / "İkinci Dünya Savaşı üzerine bir belgesel dizi; bu bölüm …
+  anlatılıyor." (§6c.12); every closed episode brought to it.
 - 2026-12-10, stage 5: Turkish apostrophes made consistent across the series (§6b.11): none before a suffix on the
   name of an institution, body or committee (TDK); place names and military formations keep it.
 - 2026-12-10, batch D (episode 38): `tools/check_reading.py` reads an on-screen item from its “ to the ” that
@@ -484,7 +487,9 @@ No passage was false again; about 110 findings were in what the scripts and ledg
     exist (no volume 15 in Moscow in 1967); a signature's form needs the page that carries it; every quotation has
     speaker · occasion · date on screen; quote a treaty's Turkish words from its Turkish original.
 12. **Captions and publishing lines.** At most 2,200 characters with the hashtag line (Decision 24); every source
-    with its author(s) and year, described as what it is; the framing line says only what is shown; the publishing
+    with its author(s) and year, described as what it is; the framing line says only what is shown, in the form "A documentary series on the Second World War; this episode is
+    told with …" / "İkinci Dünya Savaşı üzerine bir belgesel dizi; bu bölüm … anlatılıyor." (stage 5: "…, told from …"
+    read as a description of the whole series); the publishing
     LEDGER line lists every row the caption, cover and maps rest on. A cover names whose (Japanese carriers, not
     "four carriers": five were hit that day).
 13. **Turkish.** armistice → mütareke; killings → katliamlar; an offensive "başlıyor", not "açılıyor"; "ithaf" is a
