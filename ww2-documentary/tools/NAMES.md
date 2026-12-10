@@ -128,6 +128,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | I. S. O. Playfair | I. S. O. Playfair | historian (UK official history, Mediterranean) |
 | John L. Zimmerman | John L. Zimmerman | historian (U.S. Marine Corps) |
 | T. H. Vail Motter | T. H. Vail Motter | historian (U.S. Army Center of Military History) |
+| Rafael Scharf | Rafael Scharf |
 
 ## Places
 | English | Turkish |
@@ -418,6 +419,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Prime Minister’s Office of Japan | Japonya Başbakanlık Ofisi |
 | Lidice Memorial | Lidice Anıtı |
 | NSA Center for Cryptologic History | NSA Kriptoloji Tarihi Merkezi |
+| Boris Yeltsin Presidential Library | Boris Yeltsin Başkanlık Kütüphanesi |
+| Ghetto Fighters’ House Museum (Beit Lohamei Haghetaot) | Getto Savaşçıları Evi Müzesi (Beit Lohamei Haghetaot) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -507,7 +510,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the battle of the Coral Sea | Mercan Denizi Muharebesi |
 | the Doolittle raid | Doolittle Baskını |
 | the Bataan Death March | Bataan Ölüm Yürüyüşü |
-| killing centre | ölüm merkezi |
+| killing centre | öldürme merkezi (USHMM’s Turkish pages; not “ölüm merkezi”) |
 | USS Hornet, USS Lexington, USS Yorktown (carriers) | USS Hornet, USS Lexington, USS Yorktown |
 | Akagi, Kaga, Soryu, Hiryu, Shoho (Japanese carriers) | Akagi, Kaga, Soryu, Hiryu, Shoho |
 | Reich Security Main Office (RSHA) | Reich Güvenlik Ana Dairesi (RSHA) |
