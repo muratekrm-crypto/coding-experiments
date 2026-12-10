@@ -403,6 +403,9 @@ export type SimEvent =
   | { t: 'place'; kind: 'inlet' | 'colony' | 'post'; index: number }
   | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' }
   | { t: 'move'; kind: 'inlet' | 'colony' | 'post'; index: number }
+  /** Colony `index` had nothing left in reach and moved itself (the colonyMove perk). */
+  | { t: 'colonyMoved'; index: number }
+  /** Bot `bot` was given `block`: by the player, or (planner) it took it itself, with the route planner or following the player. */
   | { t: 'assign'; bot: number; block: number; planner: boolean }
   | { t: 'botDone'; bot: number; block: number }
   | { t: 'travelStart'; kind: 'tube' | 'zip'; fromU: number; fromV: number; toU: number; toV: number; ticks: number }
@@ -598,7 +601,10 @@ export interface ChainLook {
  */
 export interface ForkSignal {
   out: boolean;
+  /** The find the fork points at, or -1. */
   target: number;
+  /** The popping-candy cell it points at instead (perk forkCandy), or -1. */
+  candy: number;
   dist: number;
   heat: number;
   bearing: number;
@@ -662,7 +668,7 @@ export function attachSim(world: World, s: GameState): Sim {
     inletTarget: new Int32Array(32).fill(-1),
     botCell: new Int32Array(16).fill(-1),
     planNone: [],
-    fork: { out: false, target: -1, dist: 0, heat: 0, bearing: 0, u: 0, v: 0, range: 0 },
+    fork: { out: false, target: -1, candy: -1, dist: 0, heat: 0, bearing: 0, u: 0, v: 0, range: 0 },
     colours: new Array<Float64Array | null>(ZONES.length + 1).fill(null),
     colourWatch: new Uint16Array(ZONES.length + 1),
     watchStale: true,

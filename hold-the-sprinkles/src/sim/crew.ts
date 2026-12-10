@@ -12,7 +12,8 @@
 import { BOT_TUNING } from '../content/crew.ts';
 import { botCap } from './catalog.ts';
 import { wrapPi } from './dmath.ts';
-import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
+import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
+import { spotRefusal } from './place.ts';
 import { pay, removeBits, removeBitsFx, tileOriginCell } from './removal.ts';
 import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type ReachCache, type Sim } from './state.ts';
 
@@ -155,6 +156,67 @@ function antsWork(sim: Sim, i: number, want: number): number {
   }
   sim.colonyTarget[i] = target;
   return got;
+}
+
+/** Idle colonies look for new ground once in this many ticks of crew time (ten seconds), with the perk. */
+export const COLONY_MOVE_EVERY = 600;
+/** Is there an open tile in some certified zone? */
+function openCertified(sim: Sim): boolean {
+  const s = sim.s;
+  for (let z = 1; z < s.zoneRem.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return true;
+  return false;
+}
+
+/**
+ * The open tile nearest colony i, in a certified zone, at whose middle a colony
+ * may stand (the placing rules: off the pad and the edge, clear of the other
+ * colonies), the lower tile of two as near, or -1. Every open tile of the
+ * certified zones is measured: well under a millisecond, where a search in
+ * widening rings took a hundred times that when nothing anywhere would do.
+ */
+export function colonySpot(sim: Sim, i: number): number {
+  const s = sim.s;
+  const w = sim.world;
+  const c = s.colonies[i];
+  let best = -1;
+  let bestD = Infinity;
+  for (let z = 1; z < w.zoneTileCount.length; z++) {
+    if (s.zoneCert[z] !== 1) continue;
+    const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
+    for (let k = w.zoneTileOffset[z]; k < end; k++) {
+      const t = w.tilesByZone[k];
+      if (s.tileRem[t] === 0) continue;
+      const u = tileCenterU(t);
+      const v = tileCenterV(t);
+      const d = surfDist(c.u, c.v, u, v);
+      if ((d < bestD || (d === bestD && t < best)) && spotRefusal(sim, 'colony', u, v, i) === null) {
+        best = t;
+        bestD = d;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Colonies on the Move (perk colonyMove): a colony with nothing left in reach
+ * moves itself to the middle of the nearest open tile it may stand at, and its
+ * ants carry on from there. Nothing moves when no certified zone has work left.
+ */
+function moveIdleColonies(sim: Sim): void {
+  const s = sim.s;
+  if (sim.d.colonyMove < 1 || s.colonies.length === 0 || !openCertified(sim)) return;
+  for (let i = 0; i < s.colonies.length; i++) {
+    if (!colonyIdle(sim, i)) continue;
+    const t = colonySpot(sim, i);
+    if (t < 0) continue;
+    const c = s.colonies[i];
+    c.u = tileCenterU(t);
+    c.v = tileCenterV(t);
+    c.acc = 0;
+    sim.colonyTarget[i] = -1;
+    sim.ev.push({ t: 'colonyMoved', index: i });
+  }
 }
 
 // --- suction posts -----------------------------------------------------------------
@@ -358,13 +420,15 @@ function certCount(sim: Sim): number {
 }
 
 /**
- * nextBlock for planned bot i from its own block, or -1. A look that found
- * nothing is remembered with what could change that (Sim.planNone), and not
- * repeated until a zone is certified or a bot's block changes: with every
- * block taken or finished, eight waiting bots would otherwise each search all
- * 1,024 blocks once a second, and once a second of every absence.
+ * nextBlock for bot i from block `from` (its own, or the player's for the bot
+ * that follows them), or -1. A look that found nothing is remembered with what
+ * could change that (Sim.planNone), and not repeated until a zone is certified
+ * or a bot's block changes: with every block taken or finished, eight waiting
+ * bots would otherwise each search all 1,024 blocks once a second, and once a
+ * second of every absence. Where it looks from does not matter to that: a look
+ * that finds nothing has looked at every block.
  */
-function planNext(sim: Sim, i: number): number {
+function planNext(sim: Sim, i: number, from: number): number {
   const bots = sim.s.bots;
   const certs = certCount(sim);
   const none = sim.planNone[i];
@@ -373,7 +437,7 @@ function planNext(sim: Sim, i: number): number {
     for (let o = 0; o < bots.length && same; o++) same = none[o + 1] === bots[o].block;
     if (same) return -1;
   }
-  const next = nextBlock(sim, bots[i].block, i);
+  const next = nextBlock(sim, from, i);
   if (next < 0) {
     const m = none !== undefined && none.length === bots.length + 1 ? none : new Int32Array(bots.length + 1);
     m[0] = certs;
@@ -381,6 +445,26 @@ function planNext(sim: Sim, i: number): number {
     sim.planNone[i] = m;
   }
   return next;
+}
+
+/** The block the player stands in. */
+export function playerBlock(sim: Sim): number {
+  return blockOfTile(tileAt(sim.s.p.u, sim.s.p.v));
+}
+
+/**
+ * Does bot i follow the player (perk botFollow)? The first bot does: whenever
+ * it has nothing to sweep it takes the block the player is in, or the nearest
+ * block to it with work that no other bot has, instead of waiting (or, with the
+ * route planner, instead of the one nearest its own block).
+ */
+export function botFollows(sim: Sim, i: number): boolean {
+  return i === 0 && sim.d.botFollow >= 1;
+}
+
+/** Where bot i looks for its next block from, when it takes one itself. */
+function lookFrom(sim: Sim, i: number): number {
+  return botFollows(sim, i) ? playerBlock(sim) : sim.s.bots[i].block;
 }
 
 /** Add the bots the fleet has grown by (they arrive with no block). */
@@ -418,8 +502,9 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
       b.fill = 0;
     }
   }
-  if (b.block >= 0 && b.k >= BLOCK_CELLS && replan && sim.d.botPlanner >= 1) {
-    const next = planNext(sim, i);
+  const idle = b.block < 0 || b.k >= BLOCK_CELLS;
+  if (idle && replan && (botFollows(sim, i) || (b.block >= 0 && sim.d.botPlanner >= 1))) {
+    const next = planNext(sim, i, lookFrom(sim, i));
     if (next >= 0) {
       b.block = next;
       b.k = 0;
@@ -491,8 +576,8 @@ function sweep(sim: Sim, i: number): boolean {
   // the block is done: nothing is banked while the bot waits
   b.acc = 0;
   if (i < sim.botCell.length) sim.botCell[i] = -1;
-  if (sim.d.botPlanner >= 1) {
-    const next = planNext(sim, i);
+  if (botFollows(sim, i) || sim.d.botPlanner >= 1) {
+    const next = planNext(sim, i, lookFrom(sim, i));
     if (next >= 0) {
       b.block = next;
       b.k = 0;
@@ -546,6 +631,9 @@ export function updateCrew(sim: Sim): void {
 export function crewWork(sim: Sim, secs: number, replan: boolean): number {
   const s = sim.s;
   const before = s.remaining;
+  // in play this runs every CREW_EVERY ticks, and an absence works in steps that start on whole
+  // seconds, so both pass every tick that is a multiple of ten seconds
+  if (s.tick % COLONY_MOVE_EVERY === 0) moveIdleColonies(sim);
   const step = sim.d.antRate * secs;
   for (let i = 0; i < s.colonies.length; i++) {
     const c = s.colonies[i];
@@ -575,11 +663,16 @@ export function crewWork(sim: Sim, secs: number, replan: boolean): number {
  * True when some crew unit has work it can reach: a colony or a post with a
  * workable tile in range, or a bot with workable tiles left in its block (a
  * bot that has none waits for the player, or the planner gives it a block the
- * next time it works).
+ * next time it works); with the perks, also a colony that has open ground to
+ * move to, and the bot that follows the player when there is a block with
+ * work for it.
  */
 export function crewHasWork(sim: Sim): boolean {
   const s = sim.s;
   for (let i = 0; i < s.colonies.length; i++) if (!colonyIdle(sim, i)) return true;
+  if (sim.d.colonyMove >= 1 && s.colonies.length > 0 && openCertified(sim)) {
+    for (let i = 0; i < s.colonies.length; i++) if (colonySpot(sim, i) >= 0) return true;
+  }
   for (let i = 0; i < s.inlets.length; i++) if (s.inlets[i].kind === 2 && !postIdle(sim, i)) return true;
   for (const b of s.bots) {
     if (b.block >= 0 && b.k < BLOCK_CELLS && blockWorkable(sim, b.block)) return true;
@@ -590,6 +683,7 @@ export function crewHasWork(sim: Sim): boolean {
       if (b.block >= 0 && nextBlock(sim, b.block, i) >= 0) return true;
     }
   }
+  if (s.bots.length > 0 && botFollows(sim, 0) && nextBlock(sim, playerBlock(sim), 0) >= 0) return true;
   return false;
 }
 

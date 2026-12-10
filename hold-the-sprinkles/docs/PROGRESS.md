@@ -19,11 +19,10 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The remaining perks in the rules (colonyMove, botFollow, forkCandy; stragglerGlow and ticketRadar with
-  the interface that shows them).
 - Bots that take tickets, use the fork and pick perks (the fork's catalog rows and paper.tips are sold
   from then on); then the interface for all of it (the rail and the tutorial prompts, the ticket radar on
-  the compass (its perk is sold from then on), Lost & Found, perk board, ceremonies, handbook), the
+  the compass and the straggler glow (their perks, whose stats are in, are sold from then on), Lost &
+  Found, perk board, ceremonies, handbook, a colony on the move and the fork pointing at candy), the
   candy's look and its wave (reduced flashing respected); the 15-minute real-input test following the
   tutorial tickets (D115).
 - Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
@@ -62,6 +61,12 @@
   runs count the moments for nobody. Tests: tests/rules/moments.test.ts (19 tests; of 70 mutations
   of the rules and save checks one survives, and it changes only which random draws a fly spends while
   a tube ride holds the player still).
+- The last M4 perks in the rules (D135): Colonies on the Move (an idle colony moves itself, every ten
+  seconds of play or absence, to the nearest open tile where a colony may stand), the busbot that
+  follows (the first bot, out of work, takes the player's block or the nearest with work to it) and the
+  fork that feels popping candy (the nearest piece in place takes the needle when nearer than any find;
+  never pinned). Nothing new in the save. Tests: tests/rules/perks2.test.ts (25 tests; of 43 changes to
+  the three rules, three survive, and none of them can change an answer).
 
 ### Open in M4
 - The drip's share of income and the moments' thresholds are measured in the balance step; at the

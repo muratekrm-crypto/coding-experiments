@@ -1084,3 +1084,44 @@ Numbered, newest last. One or two sentences of reasoning each.
     the guard stays so that nothing happens around a player in a tube. Two more mutants were equivalent,
     and the drip's tile test lost the condition behind them: a tile is finished exactly when nothing is
     left on it, so "unfinished" said nothing that "something left on it" did not.
+- **D135. The last M4 perks in the rules: Colonies on the Move, the busbot that follows, the fork that
+  feels popping candy.** None adds anything to a save: colonies already save their spots, the follower's
+  block is a bot's block, and the fork's needle is worked out afresh each tick from the state.
+  - *Colonies on the Move* (colonyMove, 5 stars). At every ten-second mark, in play and in an absence
+    alike, each colony with nothing left in reach moves itself to the middle of the nearest open tile
+    (something left on it, in a certified zone) where a colony may stand by the placing rules (clear of
+    the frosting's edge and the pad, 3 m from any other colony), the lower tile of two as near, and its
+    ants carry on from there. Nothing moves while no certified zone has work left. An absence counts a
+    colony with somewhere to go as work, so it does not end for want of work while a move is coming. An
+    open tile where no colony may stand is not a destination: a colony beside it reaches it, and so does
+    the player. The search measures every open tile of the certified zones (0.6 ms with six zones open);
+    the first draft searched in widening rings and took 160 ms a colony when nothing anywhere would do.
+  - *The busbot that follows* (botFollow, 8 stars). The first busbot, whenever it has no block or has
+    finished its block, takes the block the player is in, or, when that one has nothing to sweep or
+    another bot has it, the nearest block to it with work (the route planner's own search, from the
+    player's block instead of the bot's). It never leaves a block half done: while it sweeps, the player
+    may walk where they like. With the route planner, the other bots go on planning from their own
+    blocks. An absence counts a block for the follower as work. Why blocks and not a bot that drives
+    behind the player: the lanes (D100), the trips to the inlet (D110), absences and saves all stay as
+    they are, and nothing new is kept.
+  - *The fork that feels popping candy* (forkCandy, 5 stars). With the fork out, the piece of popping
+    candy still in place in a certified zone nearest the player, when it is nearer than every find in
+    range (strictly: a find as near wins), takes the needle; the readout and the warmth work as for a
+    find. Candy is never pinned, the quiet widening still counts only finds, and a find within pinning
+    reach is pinned all the same, whatever the needle points at. The search takes tile rows outward from
+    the player and passes over whole tiles by their centres with an exact bound (CELL_SLACK, 3.14 m: how
+    much nearer to anyone a cell can be than its tile's centre), so it gives what a look at every piece
+    would (checked at 1,800 spots with a third of the pieces gone) in 36 microseconds a tick with every
+    zone certified, against 170 for a pass over every candy tile.
+  - *stragglerGlow and ticketRadar* have their stats now and stay planned until the interface that shows
+    them.
+  - *Tests.* tests/rules/perks2.test.ts (25 tests). Mutation testing (43 changes to the three rules,
+    each run against the perk, crew, absence and find tests) leaves three alive, and none of them can
+    change an answer: the candy search sent past the nearest find, or along every tile row, only looks
+    at more (a find as near still wins, and the bound already stops where nothing nearer can lie); and
+    half the slack still covers every spot within the fork's widest reach (150 m: seen from there, a
+    cell's centre is at most 1.50 m nearer than its tile's, against half the slack's 1.57 m), so the
+    slack stays whole, as derived, rather than tied to the fork's range. Ties of distance are real:
+    about half of all pairs of neighbouring tiles are exactly as far from a tile's centre, so both
+    tie-breaks are tested with the search meeting the lower one first and the higher one first. A
+    colony that moves takes no part of a sprinkle with it and leaves its old target behind.

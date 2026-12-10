@@ -142,6 +142,14 @@ export const STAT_DEFAULTS = {
   glintRange: 4,
   /** A find the crew uncover is marked on the map at once. */
   crewReports: 0,
+  /** An ant colony with nothing left in reach moves itself to the nearest open ground. */
+  colonyMove: 0,
+  /** The first busbot, whenever it has nothing to sweep, takes the block the player is in, or the nearest with work. */
+  botFollow: 0,
+  /** The dowsing fork also feels popping candy still in place. */
+  forkCandy: 0,
+  /** Stragglers glow in every tile with 10% or less left, not only at Last Call (presentation reads it). */
+  stragglerGlow: 0,
   /** Tickets the rail holds beyond the slots progress opens. */
   ticketSlots: 0,
   /** Tickets can be swapped with no wait. */
@@ -229,6 +237,10 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   postCandy: 'flag',
   glintRange: 'm',
   crewReports: 'flag',
+  colonyMove: 'flag',
+  botFollow: 'flag',
+  forkCandy: 'flag',
+  stragglerGlow: 'flag',
   ticketSlots: 'count',
   ticketSwapFree: 'flag',
   ticketRadar: 'flag',
