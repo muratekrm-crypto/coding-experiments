@@ -547,7 +547,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Foreign Relations of the United States (FRUS; U.S. Department of State) | FRUS (ABD Dışişleri Bakanlığı) |
 | Famine Inquiry Commission (India, 1945) | Kıtlık Soruşturma Komisyonu |
 | Jewish Historical Institute (ŻIH, Warsaw) | Yahudi Tarih Enstitüsü (ŻIH, Varşova) |
-| bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz) | bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz); on-screen labels BPK RESİM AJANSI |
+| bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz) | bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz); on-screen labels BPK RESİM AJANSI. The agency closed on 30 June 2026 (its notice, read at episode 26's second check): its own analogue collection is now the bpk-Fotoarchiv of the Staatsbibliothek zu Berlin, and pictures of partner institutions are licensed by those institutions. Do not name it as a picture's present holder |
 | Treccani (Istituto della Enciclopedia Italiana: Dizionario Biografico degli Italiani, Enciclopedia Italiana) | Treccani (capitals TRECCANİ) |
 | International Military Tribunal for the Far East (the Tokyo tribunal) | Tokyo Mahkemesi (capitals TOKYO MAHKEMESİ) |
 | Department of the Army (U.S.) | ABD Kara Kuvvetleri Bakanlığı |
