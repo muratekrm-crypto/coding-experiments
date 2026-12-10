@@ -57,6 +57,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Oleg Khlevniuk | Oleg Khlevniuk | author: as on the book |
 | Stephen Kotkin | Stephen Kotkin | |
 | Moshe Lewin | Moshe Lewin | historian |
+| Georg Elser (Johann Georg Elser) | Georg Elser (Johann Georg Elser) | carried out the bomb attack of 8 November 1939 |
 
 ## Places
 | English | Turkish |
@@ -137,6 +138,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Italy | İtalya |
 | Britain; England | İngiltere |
 | the Atlantic coast (of France) | Atlantik kıyısı |
+| Piotrków Trybunalski | Piotrków Trybunalski |
+| Helsinki | Helsinki |
+| Viipuri (as on the West Point plate) | Viipuri |
+| Lake Ladoga | Ladoga Gölü |
+| the Bürgerbräukeller (Munich) | Bürgerbräukeller |
+| Ankara | Ankara |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -180,6 +187,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Archives nationales (France) | Fransa Ulusal Arşivleri (Archives nationales) |
 | INA (Institut national de l’audiovisuel) | Fransa Ulusal Görsel-İşitsel Enstitüsü (INA) |
 | Ministère des Armées (Chemins de mémoire) | Fransa Silahlı Kuvvetler Bakanlığı (Chemins de mémoire) |
+| German Resistance Memorial Center (GDW) | Alman Direniş Anıt Merkezi (GDW) |
+| League of Nations Treaty Series | Milletler Cemiyeti Antlaşmalar Dizisi |
+| Ministry for Foreign Affairs of Finland | Finlandiya Dışişleri Bakanlığı |
+| Universal Newsreel (USA) | Universal Haber Filmi (ABD) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -204,3 +215,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Operation Dynamo | Dinamo Harekâtı |
 | the House of Commons | Avam Kamarası |
 | Directive No. 16 | 16 Numaralı Direktif |
+| the Phoney War | Tuhaf Savaş |
+| the Winter War | Kış Savaşı |

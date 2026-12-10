@@ -49,9 +49,24 @@ def unq(s: str) -> str:
     return s
 
 
+# Hosts that carry many separate publications (books, articles) by different authors: there the "site" is
+# the item, so two books read on archive.org can be two sources. Whether they are independent is still the
+# checker's judgement.
+REPOSITORIES = {"archive.org": ("details", "stream", "download", "embed"),
+                "dergipark.org.tr": ("article-file", "pub")}
+
+
 def site(url: str) -> str:
-    h = urlparse(url.strip()).netloc.lower()
+    u = urlparse(url.strip())
+    h = u.netloc.lower()
     h = re.sub(r"^www\d?\.", "", h)
+    for repo, markers in REPOSITORIES.items():
+        if h == repo or h.endswith("." + repo):
+            segs = [x for x in u.path.split("/") if x]
+            for i, seg in enumerate(segs[:-1]):
+                if seg in markers:
+                    return f"{repo}/{segs[i + 1]}" if seg != "pub" else f"{repo}/{'/'.join(segs[i + 1:])}"
+            return repo
     parts = h.split(".")
     if len(parts) >= 3 and parts[-2] in ("co", "ac", "gov", "gouv", "gob", "go", "govt", "gc", "org", "com", "edu", "net") and len(parts[-1]) == 2:
         return ".".join(parts[-3:])
