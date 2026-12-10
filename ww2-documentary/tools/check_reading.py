@@ -6,9 +6,10 @@ the date stamp, labels and small source credits.
 
 This check is a necessary condition only: it compares each line with the whole scene's length, because the script does
 not time each line's appearance. A line flagged here cannot be read in its scene; a line not flagged may still appear
-too late. Lines on screen at the same time are read in turn (HANDBOOK §7, decided 2026-12-10, episode 22): a narrated
-scene whose counted lines together need more than the scene is listed BY HAND (it does not fail the check: only the
-VISUAL can say whether the lines appear together or one after another). A line whose words the narration speaks
+too late. Lines are read in turn (HANDBOOK §7, decided 2026-12-10, episode 22), so all the counted lines of a scene
+need their summed time inside it, whatever their order: a narrated scene whose lines together need more than the scene
+is listed BY HAND. It does not fail the check, because only the VISUAL can say whether a line is carried across a cut
+and read partly in the next or the previous scene. A line whose words the narration speaks
 (an on-screen quotation read aloud) is read along with the voice and not counted. Lines are classified from the
 ON-SCREEN TEXT entry:
   - the first quoted item is the date stamp, and so is any item that is only a date ("OCTOBER 1942") (not counted);
@@ -111,8 +112,8 @@ def check(path: str, pace: int, hand: list | None = None) -> list[str]:
                 need = w * 60.0 / pace
                 if need > dur + 1e-9:
                     hand.append(f"scene {sc['n']} ({dur} s, narrated): {len(lines)} lines, {w} words together need "
-                                f"{need:.1f} s — the VISUAL must time them so that lines on screen together get "
-                                f"their summed time (or cut words)")
+                                f"{need:.1f} s — read in turn, they need their summed time inside the scene: cut "
+                                f"words or add seconds, unless the VISUAL carries a line across a cut")
         else:
             w = sum(c[2] for c in lines)
             need = w * 60.0 / pace
@@ -148,8 +149,8 @@ def main(argv: list[str]) -> int:
             if not flags and not hand and not quiet:
                 print(f"ep{n:02d}.{lang}: ok")
     if by_hand:
-        print(f"TO TIME BY HAND: {by_hand} narrated scene(s) whose lines together need more than the scene; "
-              f"answer each in the report (appearance times in the VISUAL, words cut, or seconds added)")
+        print(f"TO ANSWER BY HAND: {by_hand} narrated scene(s) whose lines together need more than the scene; "
+              f"answer each in the report (words cut, seconds added, or a line carried across a cut)")
     print(f"READING-TIME CHECK: {total} line(s) or silent scene(s) too short to read" if total
           else "READING-TIME CHECK PASSED (necessary condition: each counted line fits its scene)")
     return 1 if total else 0

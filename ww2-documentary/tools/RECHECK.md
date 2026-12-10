@@ -45,8 +45,8 @@ Run the mechanical checks and report their result:
     python3 -I tools/check_lengths.py --only epNN
     python3 -I tools/check_reading.py --only NN
 
-For each scene `check_reading.py` lists BY HAND (lines on screen together, HANDBOOK §7), read the VISUAL: if it
-does not give the lines times in which all of them can be read, that is a finding.
+For each scene `check_reading.py` lists BY HAND (lines read in turn, HANDBOOK §7), read the VISUAL: unless it carries
+a line across a cut so that all the lines can be read, that is a finding.
 
 ## Output
 
