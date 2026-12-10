@@ -772,6 +772,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | United News (newsreel) | United News (on screen UNİTED NEWS) |
 | U.S. Department of Energy | ABD Enerji Bakanlığı (on screen ABD ENERJİ BAKANLIĞI; episode 44) |
 | U.S. Marine Corps (as publisher of its histories) | ABD Deniz Piyadeleri (as in “(ABD Deniz Piyadeleri, 1955)”) |
+| Okinawa Prefectural Archives | Okinawa İl Arşivi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
