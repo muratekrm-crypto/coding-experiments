@@ -245,6 +245,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Gürbüz Arslan | Gürbüz Arslan | historian (Türkiye and the Soviet note of 1945, 2021) |
 | Mehtap Başarır | Mehtap Başarır | historian (Turkish–Soviet relations, 1945) |
 | Selim Sarper | Selim Sarper | Turkish ambassador in Moscow (1945); ledger only |
+| Ivan Shagin | İvan Şagin | Soviet photographer (Brandenburg Gate, 2 or 3 May 1945) |
+| Sidney Blau | Sidney Blau | U.S. Army Signal Corps photographer (Dachau, 30 April 1945) |
 
 ## Places
 | English | Turkish |
@@ -564,6 +566,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Wesel | Wesel |
 | Linz (am Rhein) | Linz (map label linz) |
 | Naha (Okinawa) | Naha |
+| Torgau | Torgau |
+| Strehla | Strehla |
+| the Elbe (river) | Elbe (map label elbe) |
+| Mezzegra | Mezzegra |
+| Dachau (concentration camp) | Dachau |
+| the Brandenburg Gate (Berlin) | Brandenburg Kapısı |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -699,6 +707,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Center of the Tokyo Raids and War Damage | Tokyo Hava Saldırıları ve Savaş Hasarları Merkezi (short form Tokyo Hava Saldırıları Merkezi) |
 | Ministry of Internal Affairs and Communications (Japan) | Japonya İçişleri ve İletişim Bakanlığı |
 | U.S. Air Force (as a credit) | ABD Hava Kuvvetleri |
+| Museum Berlin-Karlshorst | Berlin-Karlshorst Müzesi |
+| Dachau Concentration Camp Memorial Site (on screen DACHAU MEMORIAL SITE) | Dachau Toplama Kampı Anıt Yeri (on screen DACHAU ANIT YERİ) |
+| UN Photo | BM Fotoğrafı |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -915,3 +926,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Operation Plunder | Plunder Harekâtı |
 | Operation Varsity | Varsity Harekâtı |
 | Treaty of Friendship and Neutrality (Türkiye–Soviet Union, 17 December 1925) | Dostluk ve Tarafsızlık Antlaşması |
+| United Nations Conference on International Organization (San Francisco, 25 April – 26 June 1945) | Birleşmiş Milletler Uluslararası Örgüt Konferansı |
