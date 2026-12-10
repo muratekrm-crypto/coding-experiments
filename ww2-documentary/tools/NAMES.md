@@ -307,6 +307,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Blitz | Blitz |
 | the Tripartite Pact | Üçlü Pakt |
 | Operation Sea Lion | Deniz Aslanı Harekâtı |
+| the British Expeditionary Force (1939–1940) | İngiliz Seferî Kuvveti |
+| the French First Army (1940) | Fransız 1. Ordusu |
+| the Belgian Army (1940) | Belçika Ordusu |
 | the Luftwaffe | Luftwaffe |
 | the RAF | RAF (İngiliz Kraliyet Hava Kuvvetleri) on screen; “İngiliz hava kuvvetleri” in narration |
 | Fighter Command | Avcı Komutanlığı |

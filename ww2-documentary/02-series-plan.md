@@ -301,6 +301,7 @@ Canlandırmalarda ışık tek bir kaynaktan geliyor (pencere, lamba), yandan. Di
 - Tek üslup, üç çerçeve: Avrupa ve Akdeniz; Asya ve Pasifik; dünya (Bölüm 17 ve 45). Her çerçeve hep aynı izdüşüm ve ölçekte açılıyor; gerekirse bölgeye yaklaşıyor. İzleyici, haritanın bölümden bölüme değiştiğini görüyor.
 - Zemin açık gri kâğıt; kıyılar kömür grisi çizgi; ülke adları küçük harfli yazıyla.
 - Renkler: Müttefikler mavi; Mihver koyu gri; Sovyetler Birliği kendi rengi olan pas renginde (Haziran 1941'e kadar ayrı bir taraf, sonra Müttefik lejantında); tarafsız ülkeler bej; işgal altındaki topraklar işgalcinin renginde taranmış. Taraf değiştiren ülke o tarihten itibaren renk değiştiriyor (İtalya 1943, Romanya ve Bulgaristan 1944, Türkiye'nin savaş ilanı 1945).
+- İşgal edilen tarafsız ülke (karar, 10 Aralık 2026): işgal başladığı gün bej rengini kaybediyor ve kâğıt renginde kalıyor; Müttefik mavisine boyanmıyor. Kaynak gösterilen bir harita onu işgal altında gösterdiğinde işgalcinin renginde taranıyor; kaynak gösterilen bir kaynak onu bir tarafa koyduğunda o tarafın rengini alıyor. O tarih için hiçbir kaynak bir dolguyu desteklemiyorsa ülke kâğıt renginde kalıyor.
 - Cephe hattı kalın kömür grisi çizgi; taarruz okları tarihli.
 - Her harita yalnızca, kabul edilen bir kaynaktaki bir haritanın o tarih için gösterdiğini gösteriyor (ana kaynak West Point askerî tarih atlasları); kaynak ekranda: "HARİTA · Kaynak: …".
 - Savaş bölümlerinin hepsinde en az bir harita sahnesi var.

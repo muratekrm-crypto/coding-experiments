@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A: map fills (HANDBOOK §5, plan §7.5): a neutral country that is invaded is drawn in the
+  colour of the paper from the day of the invasion — not beige, not Allied blue — until a cited plate marks it
+  occupied (hatched in the occupier's colour) or a cited source puts it on a side.
 - 2026-12-10, batch A: `check_ledger.py` now tells state institutions apart under gouv.fr, go.jp, gob.*,
   govt.nz and gc.ca (e.g. the Archives nationales and the Ministère des Armées are two sites), and counts each
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two

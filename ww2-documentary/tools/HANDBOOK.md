@@ -101,6 +101,11 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   A dated photograph or film in an institution's collection can support a picture detail by itself.
 - A **map** shows only what a cited map from an accepted source shows for that date (one such map is enough;
   what it does not show stays off ours). Main source: West Point atlases, https://dhc.westpoint.edu/atlases/ .
+- **Map fills** (plan §7.5; decided 2026-12-10). A fill is a claim. Allies blue, Axis dark grey, the Soviet Union
+  rust, neutral countries beige, each only from the date a cited source supports. A neutral country that is
+  invaded loses its beige on the day of the invasion and is drawn in the colour of the paper (no side; not Allied
+  blue) until a cited plate marks it occupied (then hatched in the occupier's colour) or a cited source puts it
+  on a side. Where nothing cited supports a fill for the date shown, the country stays in the colour of the paper.
 - **ARCHIVE scenes**: find the real item where possible and give the holding institution and its catalogue
   reference; describe an item ONLY as its catalogue entry describes it (we cannot watch film). Where no item is
   found write `search for:` — what the picture must show to be usable — and name the MAP or DOCUMENT shot that
