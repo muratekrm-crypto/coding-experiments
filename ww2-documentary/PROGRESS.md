@@ -100,7 +100,11 @@ Last updated: 2026-12-10
   ep23 ≤ 80 s (+2, only if its capital-tax assessments get a dated scene of their own; ≤ 79 s otherwise), ep32 and ep33
   at most +2 s each for the scenes episode 30's second check moved to them (the report made public abroad, June 1944; the
   end of the deportations from Hungary, July 1944). As written plus plan: 3,468 s = 57:48; worst case 3,477 s = 57:57.
-  No more seconds can be granted.
+  No more seconds can be granted. Update 2026-12-10 (batch D drafts): batch D came in 32 s under its plan (ep31 70 of
+  80, ep36 71 of 72, ep39 69 of 72, ep41 76 of 78; ep32 76 with its +2, ep37 80 with +2 for its second check), so
+  allowances for second-check fixes were granted again within the margin: ep34 ≤ 80 (+2, F1 and F2), ep36 ≤ 72 (+1),
+  ep31 ≤ 72 (+2, only for reading time). As written (ep01–41, 3,146 s) plus the plan for ep42–45 (314 s): 3,460 s =
+  57:40; worst case with these allowances 3,465 s = 57:45.
 - Named departures so far for REPORT's decisions table (besides those listed above): ep26's opening replacement (a camera
   move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
   without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
