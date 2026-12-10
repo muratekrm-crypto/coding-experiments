@@ -15,7 +15,8 @@ import type { Action, Device, UiNav } from '../platform/input.ts';
 import { BLOCK_CELLS, blockCenterU, blockCenterV, blockOfTile, blockWorkable, botRate, botTripSecs } from '../sim/crew.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, TILES, V_MAX, surfDist, tileAt } from '../sim/geom.ts';
 import { spotRefusal, type PlaceKind } from '../sim/place.ts';
-import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
+import { findU, findV } from '../sim/finds.ts';
+import { FIND_TAKEN, MARK_NONE, type RefuseReason, type Sim, type SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
 import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
 import { el, fillRich, keyMark, setText } from './dom.ts';
@@ -67,6 +68,7 @@ const COL = {
   aqua: '#3fe0d0',
   ant: '#8a5536',
   ok: '#2e8b57',
+  manila: '#ecd2a6',
 };
 
 export interface MapHost {
@@ -90,7 +92,7 @@ export interface MapHost {
 }
 
 type Mode = { m: 'look' } | { m: 'move'; kind: PlaceKind; index: number } | { m: 'assign'; bot: number };
-export type PoiKind = 'pass' | 'inlet' | 'post' | 'colony' | 'bot' | 'anchor' | 'waypoint' | 'you';
+export type PoiKind = 'pass' | 'inlet' | 'post' | 'colony' | 'bot' | 'anchor' | 'find' | 'waypoint' | 'you';
 interface Poi {
   kind: PoiKind;
   index: number;
@@ -120,6 +122,7 @@ const AT_KEYS: Record<PoiKind, StrKey> = {
   colony: 'map.at.colony',
   bot: 'map.at.bot',
   anchor: 'map.at.anchor',
+  find: 'map.at.find',
   waypoint: 'map.at.waypoint',
   you: 'map.at.you',
 };
@@ -136,6 +139,7 @@ const LEGEND: readonly { kind: PoiKind | 'clean' | 'sprinkled' | 'locked' | 'ran
   { kind: 'post', key: 'map.at.post' },
   { kind: 'colony', key: 'map.at.colony' },
   { kind: 'bot', key: 'map.legend.bot' },
+  { kind: 'find', key: 'map.legend.find' },
   { kind: 'waypoint', key: 'map.at.waypoint' },
   { kind: 'range', key: 'map.legend.range' },
   { kind: 'clean', key: 'map.legend.clean' },
@@ -242,6 +246,27 @@ export function drawMarker(ctx: CanvasRenderingContext2D, kind: PoiKind, x: numb
       ctx.fillRect(-3.5, -3.5, 7, 7);
       ctx.fillStyle = COL.paper;
       ctx.fillRect(-1.2, -1.2, 2.4, 2.4);
+      break;
+    case 'find':
+      // a luggage tag, as on the Lost & Found shelf, with its eyelet and a question mark
+      ctx.fillStyle = COL.manila;
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.lineTo(-4.5, -5.5);
+      ctx.lineTo(8, -5.5);
+      ctx.lineTo(8, 5.5);
+      ctx.lineTo(-4.5, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = COL.ink;
+      ctx.beginPath();
+      ctx.arc(-4, 0, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '800 9px "Barlow Condensed", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?', 2.5, 0.5);
       break;
     case 'waypoint':
       ctx.fillStyle = COL.cherry;
@@ -733,6 +758,7 @@ export class MapScreen {
         case 'waypoint':
           return { a: 'clear' };
         case 'anchor':
+        case 'find':
           return this.waypointAt(sim, h.u, h.v);
         case 'you':
           // the cursor starts here: Interact on yourself closes the map, so the key that
@@ -874,6 +900,10 @@ export class MapScreen {
         const a = zipAnchor(k);
         this.poi('anchor', k, a.u, a.v);
       }
+    }
+    // the finds the player has come close to or pinned with the fork (the Hair is never marked)
+    for (let k = 0; k < sim.world.finds.length; k++) {
+      if (s.finds[k] !== FIND_TAKEN && s.findMark[k] !== MARK_NONE) this.poi('find', k, findU(sim, k), findV(sim, k));
     }
     const w = this.host.waypoint();
     if (w) this.poi('waypoint', 0, w.u, w.v);

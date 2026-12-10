@@ -32,6 +32,7 @@ import { SettingsScreen } from './ui/settings.ts';
 import { TimeClockScreen } from './ui/timeclock.ts';
 import { TicketsScreen } from './ui/tickets.ts';
 import { PerksScreen } from './ui/perks.ts';
+import { LostFoundScreen } from './ui/lostfound.ts';
 import { TitleScreen } from './ui/title.ts';
 import { applyScale } from './ui/scale.ts';
 import { moveFocus } from './ui/focusnav.ts';
@@ -204,6 +205,12 @@ async function boot(): Promise<void> {
     device: () => input.device,
     glyph: (a) => input.glyph(a),
   });
+  const lostFound = new LostFoundScreen(ui, {
+    sim: () => game.sim,
+    close: () => screens.close(),
+    device: () => input.device,
+    glyph: (a) => input.glyph(a),
+  });
   const map = new MapScreen(ui, {
     sim: () => game.sim,
     send: (cmd) => controls.queue(cmd),
@@ -277,6 +284,7 @@ async function boot(): Promise<void> {
     map.frame(dt);
     tickets.frame(dt);
     perks.frame(dt);
+    lostFound.frame(dt);
     if (mode === 'play') {
       shift?.log.frame(game.sim);
       // a waypoint walked to has done its job
@@ -442,8 +450,15 @@ async function boot(): Promise<void> {
         it.cancel();
         screens.open(perks);
         return true;
+      case 'finds':
+        it.cancel();
+        screens.open(lostFound);
+        return true;
       case 'zip':
         controls.queue({ t: 'zip' });
+        return true;
+      case 'find':
+        controls.queue({ t: 'takeFind', find: target.find });
         return true;
       case 'tube':
         it.cancel();
@@ -611,6 +626,7 @@ async function boot(): Promise<void> {
     map.relabel();
     tickets.relabel();
     perks.relabel();
+    lostFound.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
@@ -683,7 +699,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, perks, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
+    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();

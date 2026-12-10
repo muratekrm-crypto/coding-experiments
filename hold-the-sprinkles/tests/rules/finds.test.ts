@@ -445,7 +445,7 @@ describe('the dowsing fork', () => {
     expect(sim.s.starsBy[3]).toBe(FINDS[H].stars);
   });
 
-  it('while it is held the hand tools are put away; the Glazier drives on', () => {
+  it('while it is held the hand tools are put away; the Glazier drives on, and the fork works from its seat', () => {
     const pluck = (fork: boolean): number => {
       const sim = newSim();
       own(sim, { 'fork.unlock': 1 });
@@ -467,6 +467,17 @@ describe('the dowsing fork', () => {
     const withFork = drive(true);
     expect(withFork).toBeGreaterThan(0);
     expect(withFork).toBe(drive(false));
+    // and from the seat the fork feels for finds as it does on foot
+    const sim = newSim();
+    own(sim, { 'paper.cert': 2, 'fork.unlock': 1, 'ride.unlock': 1 });
+    only(sim, A);
+    stand(sim, A, 12);
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
+    dowse(sim, 2);
+    expect(sim.s.p.tool).toBe(TOOL_RIDE);
+    expect(sim.fork.out).toBe(true);
+    expect(sim.fork.target).toBe(A);
+    expect(sim.fork.dist).toBeCloseTo(12, 0);
   });
 });
 

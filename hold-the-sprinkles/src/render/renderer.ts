@@ -20,6 +20,7 @@ import { Hand } from './hand.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
+import { FindsView } from './finds.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { GlazierView } from './vehicles.ts';
@@ -72,6 +73,10 @@ export interface View {
   tripT: number;
   tripU: number;
   tripV: number;
+  /** The dowsing fork: held (1) or not (0), how warm it is (0..1), and whether it ticked this frame. */
+  fork: number;
+  forkHeat: number;
+  forkTick: boolean;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -170,6 +175,7 @@ export class GameRenderer {
   readonly fx: Effects;
   readonly hand: Hand;
   readonly placed: Placed;
+  readonly finds: FindsView;
   readonly glazier: GlazierView;
   readonly crew: CrewView;
   readonly lanes = new LaneGuide();
@@ -238,6 +244,7 @@ export class GameRenderer {
     this.fx = new Effects(this.assets, this.shared, false);
     this.hand = new Hand(this.shared, false);
     this.placed = new Placed(this.shared, false);
+    this.finds = new FindsView(this.shared, false);
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
     this.backdrop = makeBackdrop(this.shared, false);
@@ -247,7 +254,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.glazier.group, this.crew.group);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.glazier.group, this.crew.group);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -413,6 +420,8 @@ export class GameRenderer {
       this.pulse = 1;
     } else if (ev.t === 'stroke') {
       this.hand.stroke(sim.d.brushRate);
+    } else if (ev.t === 'find') {
+      this.finds.pickUp(ev.find);
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -790,6 +799,7 @@ export class GameRenderer {
 
     // What the player placed, the ant trails, the busbots, and soft shadows under the nearest of them.
     this.placed.update(sim, dt);
+    this.finds.update(sim, dt, { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: this.reduceFlashing, reducedMotion: this.reducedMotion });
     this.crew.update(sim, dt, this.placed.extraBlobs);
     if (riding) this.placed.extraBlobs.push(view.u, view.v, 0.9);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
@@ -839,6 +849,11 @@ export class GameRenderer {
       loaded: p.load > 0 ? 1 : 0,
       resting: this.placing,
       pulling: pulling ? 1 : 0,
+      fork: view.fork,
+      forkHeat: view.forkHeat,
+      forkTick: view.forkTick,
+      // with the needle, the fork leans toward what it feels
+      forkLean: sim.d.forkNeedle >= 1 && (sim.fork.target >= 0 || sim.fork.candy >= 0) ? sim.fork.bearing : 0,
     });
     if (tool === TOOL_VAC) {
       // The vac's mouth is drawn by the hand camera, whose field of view is fixed:
@@ -852,8 +867,9 @@ export class GameRenderer {
     gl.info.reset();
     gl.clear(true, true, false);
     gl.render(this.scene, this.camera);
-    // the tool in the hand: not while riding (the hand tools are put away) or travelling
-    if (tool !== TOOL_RIDE && view.trip === 0) {
+    // the tool in the hand: not while riding (the hand tools are put away; the fork is held out from the
+    // seat in first person) or travelling
+    if (view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0))) {
       gl.clearDepth();
       gl.render(this.hand.scene, this.hand.camera);
     }
@@ -871,6 +887,7 @@ export class GameRenderer {
 
   dispose(): void {
     this.placed.dispose();
+    this.finds.dispose();
     this.glazier.dispose();
     this.crew.dispose();
     this.tex.dispose();

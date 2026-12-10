@@ -3,7 +3,7 @@
 
 import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
-import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
+import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
 import { wrapPi } from '../sim/dmath.ts';
@@ -16,6 +16,9 @@ import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who 
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { FindCard } from './findcard.ts';
+import { ForkGauge } from './forkgauge.ts';
+import { findsTaken } from './finddata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { ticketTarget, tutorialPrompt } from './ticketdata.ts';
@@ -29,6 +32,8 @@ export interface HudFrame {
   autoPour: boolean;
   /** Label of the interact binding on the device in use ("E", "A"). */
   interactGlyph: string;
+  /** Label of the fork's binding ("F", "D-pad up"). */
+  forkGlyph: string;
   /** Steady Hands reticle offset from the centre of the screen, in CSS pixels. */
   reticleX: number;
   reticleY: number;
@@ -133,6 +138,8 @@ export class Hud {
   private readonly bannerTitle: HTMLElement;
   private readonly bannerLine: HTMLElement;
   private bannerTimer = 0;
+  /** A find's card, while one shows. */
+  readonly findCard: FindCard;
   private readonly pouch: HTMLElement;
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
@@ -176,6 +183,11 @@ export class Hud {
   private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
   private popTimer = 0;
   private hintTimer = 0;
+  /** Hints waiting for the one on screen to go, oldest first (queueHint). */
+  private readonly hintQueue: { key: StrKey; secs: number; params?: Params }[] = [];
+  /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
+  private forkHintDue = false;
+  readonly forkGauge: ForkGauge;
   private edgeTimer = 0;
   private first = true;
   private readonly counterValue: HTMLSpanElement;
@@ -240,6 +252,9 @@ export class Hud {
     this.bannerStars = el('span', 'banner-stars check-stars', bh);
     this.bannerTitle = el('div', 'banner-title', this.banner);
     this.bannerLine = el('div', 'banner-line', this.banner);
+    // A find picked up: its lost-property tag slides in at the side.
+    this.findCard = new FindCard(this.root);
+    this.forkGauge = new ForkGauge(this.root);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
     this.compass = el('div', 'hud-compass', this.root);
@@ -308,6 +323,18 @@ export class Hud {
   /** A short hint under the counter, gone after a few seconds. */
   showHint(key: StrKey, seconds = 5): void {
     this.showText(t(key), seconds);
+  }
+
+  /**
+   * A hint that waits its turn: shown at the end of this frame if nothing else
+   * is on screen by then, or once what is there has gone (the first find's
+   * hint must not be lost under the first star's, which comes with it). Queued
+   * hints show one after another in the order they came; one already waiting is
+   * not queued twice.
+   */
+  queueHint(key: StrKey, seconds = 5, params?: Params): void {
+    if (this.hintQueue.some((q) => q.key === key)) return;
+    this.hintQueue.push({ key, secs: seconds, params });
   }
 
   /** As showHint, with text that is already filled in. */
@@ -383,6 +410,7 @@ export class Hud {
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
         break;
       case 'buy': {
+        if (ev.item === 'fork.unlock') this.forkHintDue = true;
         const idx = findItem(ev.item);
         if (!sim || idx < 0 || CATALOG[idx].zones) break;
         const v = itemValues(sim, idx);
@@ -425,6 +453,21 @@ export class Hud {
         break;
       case 'ticketGone':
         this.showHint('hud.ticketGone', 5);
+        break;
+      case 'findMarked':
+        // the fork pinned one, or (with the house rule) the crew turned one up: it is on the map now
+        if (ev.why === 'pinned') this.showHint('hud.pinned', 4);
+        else if (ev.why === 'reported') this.showHint('hud.reported', 5);
+        break;
+      case 'find':
+        // its card slides in at the side; any dollars it paid also pop under the wages
+        this.findCard.show(ev.find, ev.stars, ev.mc);
+        if (ev.mc >= MC_PER_DOLLAR / 100) {
+          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+          this.moneyPop.classList.add('show');
+          this.popTimer = 2;
+        }
+        if (sim && findsTaken(sim) === 1) this.queueHint('hint.firstFind', 6);
         break;
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
@@ -488,6 +531,8 @@ export class Hud {
       if (this.popTimer <= 0) this.moneyPop.classList.remove('show');
     }
     this.updateStars(f.sim, f.dt);
+    this.findCard.update(f.dt);
+    this.forkGauge.update(f.sim);
     if (this.bannerTimer > 0) {
       this.bannerTimer -= f.dt;
       if (this.bannerTimer <= 0) {
@@ -576,10 +621,12 @@ export class Hud {
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
     else if (f.target?.t === 'clock') prompt = t('hud.openClock', { key });
     else if (f.target?.t === 'zip') prompt = t('hud.zip', { key });
+    else if (f.target?.t === 'find') prompt = t('hud.find', { key });
     else if (f.target?.t === 'pickup') prompt = t(PICKUP_PROMPT[f.target.kind], { key });
     else if (f.target?.t === 'tube') prompt = t('hud.tube', { key });
     else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
     else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
+    else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
     else if (tp?.lead) prompt = tutorial;
     else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
     else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
@@ -616,6 +663,14 @@ export class Hud {
       this.hintTimer -= f.dt;
       if (this.hintTimer <= 0) this.hint.classList.remove('show');
     }
+    // the fork bought: how to hold it, once whatever hint the purchase brought has had its turn
+    if (this.forkHintDue) {
+      this.forkHintDue = false;
+      this.queueHint('hint.fork', 8, { key: f.forkGlyph });
+    }
+    // a hint that waits for its turn shows once the one on screen has gone
+    const next = this.hintTimer <= 0 ? this.hintQueue.shift() : undefined;
+    if (next) this.showText(t(next.key, next.params), next.secs);
   }
 
   /** The stars tag: free stars, shown from the first star on; the first star earned in a game says where to spend it. */

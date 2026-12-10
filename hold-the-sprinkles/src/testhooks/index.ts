@@ -5,12 +5,14 @@
 // The hooks observe and stage; the real-input tests do not use them to play.
 
 import { generateWorld } from '../sim/worldgen.ts';
-import { EYE_HEIGHT, GU, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, slotHash, slotU, slotV, surfDist } from '../sim/geom.ts';
+import { EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, slotHash, slotU, slotV, surfDist } from '../sim/geom.ts';
 import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { SRC_ANTS, TICKET_DONE, neutralInput, type InputFrame } from '../sim/state.ts';
+import { FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame } from '../sim/state.ts';
+import { COVER } from '../sim/uncover.ts';
+import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
 import { passProp } from '../content/pass.ts';
@@ -62,6 +64,15 @@ export interface TestHooks {
    * removal, whole cells at a time from the far tiles of the certified zones (the Pass keeps its own).
    */
   crewRemove(n: number): void;
+  /**
+   * Staging: take every sprinkle over find `k` through the rules' removal, credited to the hand (tweezers)
+   * or the crew (ants), which uncovers it as any removal would. Throws if it stays covered (an uncertified zone).
+   */
+  uncoverFind(k: number, by?: 'hand' | 'crew'): void;
+  /** Staging only: mark find `k` on the map as if the fork had pinned it, so the fork feels past it. */
+  markFind(k: number): void;
+  /** What the renderer shows of the finds: drawn on the glaze, glints, rising, standing on the shelf; and where find `k` is drawn (world). */
+  findsView(k?: number): { drawn: number; glints: number; lifting: number; shelved: number; at: [number, number, number] | null; lies: [number, number] | null };
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
@@ -145,7 +156,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;
@@ -277,6 +288,11 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         stars: { free: starsFree(s), earned: starsEarned(s) },
         perks: PERKS.flatMap((pk, i) => (s.perks[i] === 1 ? [pk.id] : [])),
         milestones: s.milestone,
+        // finds: each one's state (0 buried, 1 out, 2 taken) and mark (0 none, 1 seen, 2 pinned, 3 reported, 4 Last Call)
+        finds: Array.from(s.finds),
+        findMarks: Array.from(s.findMark),
+        // what the dowsing fork feels this tick
+        fork: { ...gm.sim.fork },
       };
     },
     describe() {
@@ -375,6 +391,32 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
       }
       throw new Error('not that many sprinkles left in the certified zones');
+    },
+    uncoverFind(k, by = 'hand') {
+      const sim = need().sim;
+      const place = sim.world.finds[k];
+      if (!place) throw new Error(`no find ${k}`);
+      const ci = place.cell & GU_MASK;
+      const cj = place.cell >>> GU_SHIFT;
+      for (let dj = -COVER; dj <= COVER; dj++) {
+        for (let di = -COVER; di <= COVER; di++) {
+          const cell = ((cj + dj) << GU_SHIFT) | ((ci + di) & GU_MASK);
+          if (sim.s.rem[cell] !== 0) removeBits(sim, cell, 0xffff, by === 'crew' ? SRC_ANTS : SRC_TWEEZERS);
+        }
+      }
+      if (sim.s.finds[k] === FIND_BURIED) throw new Error(`find ${k} is still covered (its zone is not certified?)`);
+    },
+    markFind(k) {
+      const sim = need().sim;
+      if (!sim.world.finds[k]) throw new Error(`no find ${k}`);
+      if (sim.s.findMark[k] === MARK_NONE) sim.s.findMark[k] = MARK_PINNED;
+    },
+    findsView(k) {
+      const fv = need().parts.renderer.finds;
+      const at = k === undefined ? null : fv.drawnAt(k);
+      const sim = need().sim;
+      const lies: [number, number] | null = k === undefined || !sim.world.finds[k] ? null : [findU(sim, k), findV(sim, k)];
+      return { drawn: fv.drawn, glints: fv.glints, lifting: fv.lifting, shelved: fv.shelved, at: at ? [at.x, at.y, at.z] : null, lies };
     },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));

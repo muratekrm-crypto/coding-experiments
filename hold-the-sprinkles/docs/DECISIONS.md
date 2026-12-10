@@ -1327,3 +1327,52 @@ Numbered, newest last. One or two sentences of reasoning each.
     compositor frame after any fixed wait (the compass's fade was caught at its start, at full
     opacity); a still shows where it was going. Keyframe animations, such as the banner's stay, are left
     where they are.
+- **D140. Finds, the Lost & Found and the dowsing fork on screen.** What a maintainer would otherwise
+  have to guess (M4, task 53).
+  - *On the glaze:* an uncovered find is drawn where it was hidden as a small model of the object
+    itself (src/render/finds.ts; the Hair as thin as a hair). Its glint shows within `glintRange` of the
+    player, the same distance at which the rules mark it seen, so a glint on screen always means the
+    rules can see it; it flares once every 1.7 s, each find at its own moment, and holds steady with
+    reduced flashing. The Hair has no glint.
+  - *Picking up:* Interact offers an uncovered find within reach, nearest first, after the Pass props and
+    the zipline, by hand or from the Glazier's seat (reaching down; nothing else is picked up from the
+    seat). The find rises off the glaze on a small arc to a spot in front of the eye, turning two and a
+    half times over 0.9 s, and shrinks into the pocket; with reduced motion it only rises a little and
+    goes. The world and its effects run at 0.6 of the pace for 0.6 s; the camera does not, so the look
+    stays the player's. Reduced motion keeps the pace.
+  - *The card:* a manila lost-property tag slides in at the right for 6 s (fades in and out with
+    reduced motion): LOST & FOUND, the stars, the name, its one line, the bonus in plain words to the
+    nearest tenth of a percent, and dollars when it paid any (a cent or more). The sound is a short
+    sting. The first find's hint ("It goes on the Lost & Found shelf...") waits for the first star's,
+    which comes with it: hints that wait show one after another in the order they came, none twice.
+  - *The shelf:* the finds picked up stand on the Lost & Found shelf at the Pass, each in its own place
+    in table order (nine, nine and seven places on the three boards, 0.1 m apart, the Hair last). Each
+    is shown as large as its place allows as it stands: at most 7.2 cm wide along the board (the end
+    places are 4 cm from the sides), 10 cm tall and 24 cm deep; flat ones lean back 1 rad so their face
+    is seen, the others are turned each its own way; the Hair is taped to a white card. A manila label
+    hangs under each. tests/rules/shelf.test.ts checks that every find fits and none touches another.
+  - *The screen:* Interact at the shelf opens LOST & FOUND: the count of the 24 listed finds, the
+    bonuses in effect (one chip per stat, the finds on it multiplied), then the zones in order, each find
+    a tag. Picked up: its name, stars, line and bonus. Not yet: a "?" and where it stands, "Marked on the
+    map." (seen, pinned, reported or Last Call), "Somewhere in here." (zone certified) or "Not certified
+    yet." A last section, "Not on the list", holds the Hair: never its zone or place, only whether a
+    fully upgraded fork can feel it. It is not counted in "n of 24".
+  - *The fork in the hand:* held on F (pad: d-pad up), it comes out from the bottom right corner with its
+    tines up and in toward the reticle and its face to the eye, placed so the tines stay clear of the
+    gauge even at its full lean. It trembles faster and harder the warmer it is and dips on each tick
+    (neither with reduced motion), and with the needle its tips lean toward what it feels.
+  - *The ticks:* one clock for the sound and the hand (src/app/forkticks.ts), so the fork dips on the
+    tick it is heard to make: 1.2 ticks a second at the edge of its range, rising with the square of the
+    warmth to 12 on top of a find, silent with nothing felt; the first tick comes a quarter of an
+    interval after it is taken out; a slow frame plays one tick, not a burst. It runs on world time, so
+    the pickup's slower moment and a pause slow and stop it too. The sound is a small high "tink" whose
+    pitch rises a little with the warmth.
+  - *The gauge:* a tag above the prompt line, shown while the fork is out. The fork alone: a word
+    (Faint below 0.3, Warm below 0.6, Warmer below 0.85, then Hot; "Nothing nearby"; "Popping candy" for
+    a chain) and a bar of five segments, at least one lit for anything felt. The needle adds a dial whose
+    arrow points the way, relative to where the player faces; the readout adds the distance, in tenths
+    within ten metres and whole metres beyond. A find pinned within six metres says "Pinned. It is marked
+    on the map."; one the crew turn up, "The crew turned something up...". Buying the fork queues how to
+    hold it, with its key.
+  - *The map:* each find marked and not yet picked up shows as a small manila tag with a "?"; choosing it
+    sets a waypoint there, as for a zipline anchor. The Hair is never marked, so never on the map.

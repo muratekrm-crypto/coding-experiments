@@ -3,9 +3,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { Interact } from '../../src/app/interact.ts';
+import { FINDS, FIND_TUNING } from '../../src/content/finds.ts';
 import { SPAWN, passProp } from '../../src/content/pass.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, surfDist } from '../../src/sim/geom.ts';
-import { SHOP_RANGE, applyCommand, freeToPlace, neutralInput, step, type Command, type Sim } from '../../src/sim/index.ts';
+import { TOOL_RIDE } from '../../src/content/tools.ts';
+import { wrapTau } from '../../src/sim/dmath.ts';
+import { EYE_HEIGHT, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, aimAngles, ringAt, surfDist } from '../../src/sim/geom.ts';
+import { FIND_OUT, SHOP_RANGE, SRC_ANTS, applyCommand, findU, findV, freeToPlace, neutralInput, removeBits, step, type Command, type Sim } from '../../src/sim/index.ts';
 import { assertHealthy, goodSpot, newSim, own } from './helpers.ts';
 
 /** An inlet set down fourteen metres out (clear of the Pass's props), and the player two metres short of it, looking at it. */
@@ -123,5 +126,45 @@ describe('Interact', () => {
     // the walk out of its back crosses the edge of the Pass within its reach
     expect(inside).toBeGreaterThan(0);
     expect(outside).toBeGreaterThan(0);
+  });
+  it('offers the Lost & Found at the shelf, and nothing behind it outside its reach', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const shelf = passProp('shelf');
+    const at = (d: number, ang: number): string | null => {
+      sim.s.p.u = (shelf.x + d * Math.cos(ang)) / R_MAJOR;
+      sim.s.p.v = (shelf.y + d * Math.sin(ang)) / R_TUBE;
+      it.update(sim, 0, -0.3);
+      return it.target?.t ?? null;
+    };
+    for (const d of [0.5, 0.9, shelf.range]) expect(at(d, shelf.facing), `${d} m in front`).toBe('finds');
+    expect(at(shelf.range + 0.6, shelf.facing)).not.toBe('finds');
+  });
+
+  it('offers an uncovered find within reach, by hand and from the seat of the Glazier, and nothing buried or out of reach', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 4, 'ride.unlock': 1 });
+    const it = new Interact();
+    const k = FINDS.findIndex((f) => f.id === 'fortuneSlip');
+    const stand = (d: number): string | null => {
+      sim.s.p.u = wrapTau(findU(sim, k) + d / ringAt(findV(sim, k)));
+      sim.s.p.v = findV(sim, k);
+      it.update(sim, 0, -0.3);
+      return it.target?.t === 'find' ? `find ${it.target.find}` : (it.target?.t ?? null);
+    };
+    expect(stand(0.5)).toBe(null);
+    const cell = sim.world.finds[k].cell;
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) removeBits(sim, (((cell >>> GU_SHIFT) + dj) << GU_SHIFT) | (((cell & GU_MASK) + di) & GU_MASK), 0xffff, SRC_ANTS);
+    }
+    expect(sim.s.finds[k]).toBe(FIND_OUT);
+    expect(stand(0.5)).toBe(`find ${k}`);
+    expect(stand(FIND_TUNING.reach - 0.1)).toBe(`find ${k}`);
+    expect(stand(FIND_TUNING.reach + 0.3)).toBe(null);
+    sim.s.p.tool = TOOL_RIDE;
+    expect(stand(0.5)).toBe(`find ${k}`);
+    // and what it offers is what the rules take
+    expect(applyCommand(sim, { t: 'takeFind', find: k })).toBe(true);
+    expect(stand(0.5)).toBe(null);
   });
 });

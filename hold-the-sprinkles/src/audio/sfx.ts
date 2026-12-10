@@ -209,6 +209,9 @@ export class Sfx {
       case 'ticketDone':
         a.play('bell');
         break;
+      case 'find':
+        a.play('sting');
+        break;
       case 'perk':
         // chalk on the board for a rule taken, the eraser for one put back
         a.play(ev.on ? 'chalk' : 'erase', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
@@ -243,6 +246,11 @@ export class Sfx {
   /** A placement the rules would refuse: the same dull note as a blocked tool. */
   refused(): void {
     this.audio.play('dull');
+  }
+
+  /** A tick of the dowsing fork: a little higher the warmer it is. */
+  forkTick(heat: number): void {
+    this.audio.play('dowse', { rate: 0.94 + 0.16 * Math.min(1, Math.max(0, heat)) });
   }
 
   private tilesPerSec(): number {

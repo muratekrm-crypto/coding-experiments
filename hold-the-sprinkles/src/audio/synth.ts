@@ -176,6 +176,23 @@ export function tally(): Float32Array {
   return finish(buf, 0.18);
 }
 
+/**
+ * The dowsing fork: the tink of a dinner fork's tines, short and high, with the
+ * bar's far overtone on the strike. Played faster and a little higher as the
+ * fork warms (sfx.ts).
+ */
+export function dowse(): Float32Array {
+  const buf = new Float32Array(len(0.12));
+  const n = new Noise(4243);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const tone = Math.sin(2 * Math.PI * 2093 * t) * Math.exp(-t / 0.035) + 0.3 * Math.sin(2 * Math.PI * 2093 * 6.27 * t) * Math.exp(-t / 0.006);
+    const click = n.next() * Math.exp(-t / 0.0007) * 0.35;
+    buf[i] = tone + click;
+  }
+  return finish(buf, 0.2, 6);
+}
+
 /** The cash register: a drawer and a bell. Bigger sales play it louder (see sfx.ts). */
 export function register(): Float32Array {
   const buf = new Float32Array(len(1.0));
@@ -657,6 +674,30 @@ export function erase(): Float32Array {
   return finish(buf, 0.18, 20);
 }
 
+/**
+ * A find picked up: the discovery sting. A soft glide up, then a bright bell
+ * chord rolled upwards over a low note, ringing on a little: curious, not
+ * triumphant, and unlike the tile's three-note figure or the zone's jingle.
+ */
+export function sting(): Float32Array {
+  const buf = new Float32Array(len(1.2));
+  const glide = len(0.13);
+  let ph = 0;
+  for (let i = 0; i < glide; i++) {
+    const x = i / glide;
+    const f = 660 * 2 ** x;
+    ph += (2 * Math.PI * f) / SAMPLE_RATE;
+    buf[i] += 0.35 * Math.sin(ph) * Math.sin(Math.PI * x) ** 0.7;
+  }
+  mallet(buf, 0.12, 329.63, 0.55, 0.5);
+  const chord = [1318.5, 1661.2, 1975.5, 2637.0];
+  for (let k = 0; k < chord.length; k++) mallet(buf, 0.12 + k * 0.035, chord[k], 0.75 - k * 0.08, 0.55);
+  // a faint shimmer on the top note: the same note a hair sharp
+  mallet(buf, 0.225, 2641.5, 0.25, 0.7);
+  biquad(buf, 'lp', 6000, 0.7);
+  return finish(buf, 0.36, 40);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -690,6 +731,8 @@ export type SoundName =
   | 'ratchet'
   | 'chalk'
   | 'erase'
+  | 'sting'
+  | 'dowse'
   | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
@@ -728,5 +771,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('ratchet', ratchet());
   m.set('chalk', chalk());
   m.set('erase', erase());
+  m.set('sting', sting());
+  m.set('dowse', dowse());
   return m;
 }

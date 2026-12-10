@@ -21,11 +21,12 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the rest of the M4 systems: finds, Lost & Found and the fork's needle and readout
-  (task 53); the ticket radar on the compass and the straggler glow (their perks, whose stats are in,
-  are sold from then on), the candy's look and its wave (reduced flashing respected), the moments on
-  screen, a colony on the move, the fork pointing at candy and the handbook (task 54); the 15-minute
+- The interface for the rest of the M4 systems (task 54): the ticket radar on the compass and the
+  straggler glow (their perks, whose stats are in, are sold from then on), the candy's look and its
+  wave (reduced flashing respected), the moments on screen (the rush stamp among them), a colony on the
+  move, the fork pointing at candy ("Popping candy" on the gauge is in) and the handbook; the 15-minute
   real-input test following the tutorial tickets (D115).
+- At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
 ### Done in M4 so far
@@ -121,7 +122,30 @@
   'milestone' and 'pass-board' (docs/screenshots/m4/, all eight retaken), the four new sounds in
   tests/sound/bank.test.ts.
 
+- Finds, the Lost & Found and the dowsing fork on screen (D140): each uncovered find drawn where it was
+  hidden as a small model of the object, its glint within the glint range, where the rules mark it
+  seen; picked up with Interact on foot or from the Glazier's seat: it rises toward the eye and turns,
+  a manila lost-property card slides in (name, line, stars, the bonus to a tenth of a percent, any
+  dollars), a sting plays and the world runs at 0.6 of the pace for 0.6 s (not with reduced motion);
+  hints that wait now queue in order, so the first find's follows the first star's. The finds stand on
+  the Lost & Found shelf at the Pass, each in its own place, as large as the place allows; Interact at
+  the shelf opens the Lost & Found screen (the count of 24, the bonuses in effect per stat, the zones
+  with a tag per find and where the rest stand; the Hair apart, never placed). The fork on F comes out
+  from the bottom right corner with its tines up toward the reticle, trembles and dips on each tick;
+  one tick clock serves the sound (a small "tink" rising with the warmth) and the hand; its gauge says
+  the warmth in a word and five segments, with the needle a dial and with the readout the distance; a
+  pin and a crew report are said on screen; marked finds show on the map as manila tags. Tests:
+  tests/rules/finddata.test.ts (15: the card, the screen, the bonuses, the gauge, the ticks),
+  tests/rules/shelf.test.ts (every find fits its place; the first version let a die stand 3 cm into
+  the side of the shelf and neighbours overlap, now fixed), tests/rules/interact.test.ts (the shelf,
+  the pickup on foot and from the seat), the fork from the seat in tests/rules/finds.test.ts,
+  tests/e2e/finds.spec.ts (real keys; 1.3 min with two workers), the screens 'find-card', 'lostfound',
+  'lostfound-tr', 'pass-shelf', 'fork' and 'map-find' (docs/screenshots/m4/, opened), the sting and the
+  tick in tests/sound/bank.test.ts.
+
 ### Open in M4
+- The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the
+  interface pass in M6 may show the fork there instead.
 - A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the

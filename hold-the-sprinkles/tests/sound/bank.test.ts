@@ -57,6 +57,8 @@ const LENGTH: Record<string, [number, number]> = {
   ratchet: [0.25, 0.6],
   chalk: [0.2, 0.6],
   erase: [0.2, 0.6],
+  sting: [0.6, 1.6],
+  dowse: [0.05, 0.2],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */

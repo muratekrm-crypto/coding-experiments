@@ -1,6 +1,8 @@
 // What a press of Interact does where the player stands, and placement mode.
-// Interact opens the Supply Locker, the Time Clock or the order tickets (at the
-// ticket rail) at the Pass, takes the zipline at one of its anchors, opens the
+// Interact opens the Supply Locker, the Time Clock, the order tickets (at the
+// ticket rail), the house rules (at the chalkboard) or Lost & Found (at the
+// shelf) at the Pass, takes the zipline at one of its anchors, picks up an
+// uncovered find within reach (from the Glazier's seat too), opens the
 // map to ride the tubes at an inlet, picks up a placed inlet, post or colony
 // under the reticle (moving is free: everything is refunded), or takes out a
 // free one to put down. While placing, the tool rests; Use sets the thing down
@@ -13,6 +15,7 @@ import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
 import { TOOL_RIDE } from '../content/tools.ts';
 import { atCatalog, atPass } from '../sim/catalog.ts';
+import { findInReach } from '../sim/finds.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { boardingInlet, travelling, zipAnchorInReach } from '../sim/travel.ts';
@@ -28,7 +31,9 @@ export type Target =
   | { t: 'clock' }
   | { t: 'tickets' }
   | { t: 'perks' }
+  | { t: 'finds' }
   | { t: 'zip' }
+  | { t: 'find'; find: number }
   | { t: 'tube'; from: number }
   | { t: 'pickup'; kind: PlaceKind; index: number }
   | { t: 'place'; kind: PlaceKind; free: number }
@@ -68,6 +73,7 @@ const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['clock', { t: 'clock' }],
   ['rail', { t: 'tickets' }],
   ['board', { t: 'perks' }],
+  ['shelf', { t: 'finds' }],
 ];
 
 const _hit = new Float64Array(2);
@@ -144,6 +150,9 @@ export class Interact {
     }
     if (prop) return prop;
     if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
+    // an uncovered find within reach, the nearest: picked up by hand, or reached down for from the seat
+    const find = findInReach(sim);
+    if (find >= 0) return { t: 'find', find };
     // at an inlet with the tube pass, Interact opens the map to choose where to go
     const from = sim.d.tubePass >= 1 && s.inlets.length > 1 ? boardingInlet(sim) : -1;
     // the hand tools are put away on the Glazier: nothing is picked up or put down from the seat

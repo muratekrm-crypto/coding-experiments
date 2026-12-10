@@ -5,7 +5,10 @@
 // stands on the glaze where the rules clear (bladeAhead in front of the feet),
 // and its pole runs up to the grip at the bottom of the view. The table-crumb
 // vac is held low, its nozzle pointing down the cone; while it pulls it hums
-// (a small shake) and its lamp is lit.
+// (a small shake) and its lamp is lit. The dowsing fork, while it is held,
+// replaces them all: a dinner fork held out low with its tines ahead, trembling
+// harder the warmer it is and dipping on each tick (none of that with reduced
+// motion); with the needle it leans toward what it feels.
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { MeshBuilder } from './build.ts';
@@ -20,6 +23,38 @@ const CHERRY_DARK = '#A51D2F';
 const RUBBER = '#3A3F47';
 const SMOKE = '#BCCDD8';
 const LAMP = '#6FF0DD';
+
+/** What the hand shows while the fork is held (the tools are 0 to 5). */
+const SHOWN_FORK = 9;
+
+/** A tapered flat bar along x, from width w0 at x0 to w1 at x1, thickness t, centred on y = yc. */
+function taper(b: MeshBuilder, x0: number, w0: number, x1: number, w1: number, t: number, yc = 0): void {
+  const h = t / 2;
+  const a0 = yc - w0 / 2;
+  const a1 = yc + w0 / 2;
+  const c0 = yc - w1 / 2;
+  const c1 = yc + w1 / 2;
+  b.quad([x0, a0, h], [x1, c0, h], [x1, c1, h], [x0, a1, h]);
+  b.quad([x0, a1, -h], [x1, c1, -h], [x1, c0, -h], [x0, a0, -h]);
+  b.quad([x0, a0, -h], [x1, c0, -h], [x1, c0, h], [x0, a0, h]);
+  b.quad([x0, a1, h], [x1, c1, h], [x1, c1, -h], [x0, a1, -h]);
+  b.quad([x0, a0, h], [x0, a1, h], [x0, a1, -h], [x0, a0, -h]);
+  b.quad([x1, c1, h], [x1, c0, h], [x1, c0, -h], [x1, c1, -h]);
+}
+
+/** A dinner fork in its own frame: x from the end of the handle to the tips of the tines, y across, z through. */
+function forkModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  const t = 0.0026;
+  b.color(CHROME, 0.95);
+  taper(b, 0, 0.019, 0.05, 0.016, t);
+  taper(b, 0.05, 0.016, 0.115, 0.008, t);
+  taper(b, 0.115, 0.008, 0.135, 0.0075, t);
+  taper(b, 0.135, 0.0075, 0.155, 0.024, t);
+  // four tines, each a little narrower at the tip
+  for (let i = 0; i < 4; i++) taper(b, 0.155, 0.0042, 0.203, 0.0026, t, (i - 1.5) * 0.0066);
+  return b;
+}
 
 /** The vac's length from the grip end to its mouth, metres. */
 const VAC_LEN = 0.36;
@@ -181,6 +216,11 @@ export interface HandMotion {
   resting: boolean;
   /** 1 while the vac pulls. */
   pulling: number;
+  /** The dowsing fork: held (1) or not, its warmth 0..1, whether it ticked this frame, and where it leans (radians, + right). */
+  fork: number;
+  forkHeat: number;
+  forkTick: boolean;
+  forkLean: number;
 }
 
 export class Hand {
@@ -193,6 +233,10 @@ export class Hand {
   private readonly blade: Mesh;
   private readonly pole: Mesh;
   private readonly vac = new Group();
+  private readonly fork: Mesh;
+  /** The fork's dip on a tick, 1 at the tick and easing back to 0. */
+  private twitch = 0;
+  private lean = 0;
   private readonly lampOn: Mesh;
   private readonly lampOff: Mesh;
   /** The vac's mouth in the hand camera's space (x right, y up, -z ahead), for pulled pieces to fly into. */
@@ -255,6 +299,11 @@ export class Hand {
     this.vac.matrixAutoUpdate = false;
     this.vac.visible = false;
     this.scene.add(this.vac);
+    this.fork = new Mesh(forkModel().geometry(), mat);
+    this.fork.frustumCulled = false;
+    this.fork.matrixAutoUpdate = false;
+    this.fork.visible = false;
+    this.scene.add(this.fork);
     this.blade = new Mesh(bladeModel().geometry(), mat);
     this.pole = new Mesh(poleModel().geometry(), mat);
     for (const m of [this.blade, this.pole]) {
@@ -290,10 +339,11 @@ export class Hand {
   /** Follow the main camera. worldFromCamera is the main camera's matrixWorld. */
   update(dt: number, worldFromCamera: Matrix4, motion: HandMotion): void {
     const live = 1 - motion.calm;
-    if (motion.tool !== this.shown) {
+    const want = motion.fork > 0 ? SHOWN_FORK : motion.tool;
+    if (want !== this.shown) {
       // lower the old tool, then raise the new one
       if (this.swap >= 1) this.swap = 0;
-      if (this.swap >= 0.5 || motion.calm > 0) this.shown = motion.tool;
+      if (this.swap >= 0.5 || motion.calm > 0) this.shown = want;
     }
     if (this.swap < 1) this.swap = Math.min(1, this.swap + dt / (motion.calm > 0 ? 0.001 : 0.26));
     const restTo = motion.resting ? 1 : 0;
@@ -321,6 +371,14 @@ export class Hand {
     this.blade.visible = this.shown === 2;
     this.pole.visible = this.shown === 2;
     this.vac.visible = this.shown === 3;
+    this.fork.visible = this.shown === SHOWN_FORK;
+    if (this.shown === SHOWN_FORK) {
+      this.twitch = motion.forkTick && live > 0 ? 1 : Math.max(0, this.twitch - dt / 0.09);
+      this.lean += (motion.forkLean - this.lean) * Math.min(1, dt * 6);
+      this.poseFork(worldFromCamera, motion.forkHeat, bobX + this.swayX * 0.012 * live, bobY - this.swayY * 0.01 * live - drop, live);
+      this.followCamera(worldFromCamera);
+      return;
+    }
     if (this.shown === 2) {
       this.poseScraper(worldFromCamera, motion, bobX, bobY - drop, live);
       this.followCamera(worldFromCamera);
@@ -395,6 +453,36 @@ export class Hand {
     this.mouth.copy(g).addScaledVector(ax, VAC_LEN);
     this.lampOn.visible = h > 0.5;
     this.lampOff.visible = h <= 0.5;
+  }
+
+  /**
+   * The fork held out from the bottom right corner, its tines up and in toward the
+   * reticle and its face turned to the eye, so all four tines show above the gauge.
+   * It trembles, faster and harder the warmer it is, and dips on each tick; with the
+   * needle its tips swing toward what it feels.
+   */
+  private poseFork(worldFromCamera: Matrix4, heat: number, bobX: number, bobY: number, live: number): void {
+    const h = Math.min(1, Math.max(0, heat));
+    const t = performance.now() * 0.001;
+    const amp = live * (0.0005 + 0.003 * h * h);
+    const f = 9 + 22 * h;
+    const shake = Math.sin(t * f * 2 * Math.PI) * amp;
+    const shake2 = Math.sin(t * f * 1.7 * 2 * Math.PI + 1.3) * amp;
+    const dip = this.twitch * this.twitch * 0.007;
+    const lean = Math.max(-0.7, Math.min(0.7, this.lean));
+    // On the 52 degree hand camera the tines land right of and below the reticle, clear of the
+    // gauge's box under it even at the full lean, and the handle runs out past the bottom right corner.
+    this.hinge.set(0.17 + bobX, -0.135 + bobY, -0.27);
+    this.tips.set(0.07 + bobX * 0.5 + Math.sin(lean) * 0.05 + shake, -0.03 + bobY - dip + shake2, -0.44 + (1 - Math.cos(lean)) * 0.03);
+    const ax = this.ax.subVectors(this.tips, this.hinge).normalize();
+    // the tines spread across the handle as it shows on screen: right and up
+    const ay = this.ay.set(Math.SQRT1_2, Math.SQRT1_2, 0);
+    ay.addScaledVector(ax, -ay.dot(ax)).normalize();
+    const az = this.az.crossVectors(ax, ay);
+    const g = this.hinge;
+    this.local.set(ax.x, ay.x, az.x, g.x, ax.y, ay.y, az.y, g.y, ax.z, ay.z, az.z, g.z, 0, 0, 0, 1);
+    this.fork.matrix.multiplyMatrices(worldFromCamera, this.local);
+    this.fork.matrixWorldNeedsUpdate = true;
   }
 
   /** The blade on the glaze in the feet's frame; the pole from its bracket up to a grip low in the view. */

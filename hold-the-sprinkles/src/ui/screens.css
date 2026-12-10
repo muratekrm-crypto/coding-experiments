@@ -1333,3 +1333,160 @@
 .perk-btn:focus-visible {
   outline-color: var(--butter);
 }
+
+/* --- Lost & Found -------------------------------------------------------------------- */
+
+.lf-menu {
+  width: min(62rem, 100%);
+}
+
+.lf-count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--receipt);
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-sub {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.lf-effect,
+.lf-zone {
+  margin-bottom: 0.7rem;
+}
+
+.lf-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+}
+
+.lf-bonus {
+  padding: 0.15rem 0.6rem;
+  background: var(--teal);
+  color: var(--receipt);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.lf-none {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.lf-zone .group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.lf-zone-n {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.lf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.7rem;
+  align-items: stretch;
+}
+
+/* each find is a luggage tag: manila when it is on the shelf, blank card while it is still out there */
+.lf-tag {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 5.6rem;
+  padding: 0.5rem 0.85rem 0.6rem 2.2rem;
+  background: #ecd2a6;
+  color: var(--choc);
+  font-family: var(--font-mono);
+  clip-path: polygon(1.2rem 0, 100% 0, 100% 100%, 1.2rem 100%, 0 calc(100% - 1.2rem), 0 1.2rem);
+}
+
+.lf-tag::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  width: 0.58rem;
+  height: 0.58rem;
+  margin-top: -0.29rem;
+  border-radius: 50%;
+  background: rgba(59, 34, 24, 0.8);
+  box-shadow: 0 0 0 0.2rem #f6ead2;
+}
+
+.lf-tag.marked,
+.lf-tag.out,
+.lf-tag.locked {
+  background: #e9e4da;
+  color: #6b5a50;
+}
+
+.lf-tag:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--choc);
+}
+
+.lf-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 2px dashed rgba(59, 34, 24, 0.4);
+}
+
+.lf-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.lf-stars {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.lf-stars .icon-star {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.lf-line,
+.lf-where {
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.lf-bonus-line {
+  margin-top: auto;
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--teal);
+}
+
+.lf-tag.marked .lf-where {
+  font-weight: 700;
+  color: var(--cherry);
+}

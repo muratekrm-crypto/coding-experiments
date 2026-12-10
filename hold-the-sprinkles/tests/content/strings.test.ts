@@ -16,8 +16,8 @@ const en = EN as Record<string, string>;
 const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-/** Strings that are the same in both languages on purpose. */
-const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'unit.cm', 'unit.m', 'unit.mult', 'unit.deg']);
+/** Strings that are the same in both languages on purpose: templates with no words of their own (their numbers are formatted for each language). */
+const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'unit.cm', 'unit.m', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {

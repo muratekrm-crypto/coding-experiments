@@ -2,9 +2,10 @@
 // No DOM in here: the rule and content tests import it under Node.
 
 import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/catalog.ts';
+import { FINDS } from '../content/finds.ts';
 import { MILESTONES } from '../content/milestones.ts';
 import { PERKS } from '../content/perks.ts';
-import type { StatUnit } from '../content/stats.ts';
+import type { StatKey, StatUnit } from '../content/stats.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
 import { TR } from '../content/strings/tr.ts';
 import { TICKETS } from '../content/tickets.ts';
@@ -157,6 +158,12 @@ export function milestoneLineKey(index: number): StrKey {
   return k(`milestone.line.${m.kind === 'countdown' ? 'left' : m.kind}.${n}`);
 }
 
+/** Finds: the object's name and the one dry line on its card. */
+export type FindPart = 'name' | 'line';
+export const findKey = (find: number, part: FindPart): StrKey => k(`find.${FINDS[find].id}.${part}`);
+/** A stat that a find's small bonus raises, in plain words ("Pluck rate"). */
+export const statNameKey = (stat: StatKey): StrKey => k(`stat.${stat}`);
+
 /** The string that prints a value in each unit; null where the bare number is enough. */
 export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   flag: null,
@@ -184,6 +191,7 @@ export function tableKeys(): StrKey[] {
   // planned perks and milestones get their text when their system is built
   for (let i = 0; i < PERKS.length; i++) if (!PERKS[i].planned) out.push(perkKey(i, 'name'), perkKey(i, 'rule'), perkKey(i, 'flavour'));
   for (let i = 0; i < MILESTONES.length; i++) if (!MILESTONES[i].planned) out.push(milestoneLineKey(i));
+  for (let i = 0; i < FINDS.length; i++) out.push(findKey(i, 'name'), findKey(i, 'line'), statNameKey(FINDS[i].bonus.stat));
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {

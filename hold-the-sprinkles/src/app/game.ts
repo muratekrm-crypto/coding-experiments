@@ -19,6 +19,7 @@ import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
 import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
+import { ForkTicks } from './forkticks.ts';
 import { Interact } from './interact.ts';
 import type { UiMemory } from './save.ts';
 
@@ -29,6 +30,9 @@ const QUIET_FRAME = 0.125;
 const SAVE_AFTER_BUY = 1.5;
 /** A milestone's full ceremony holds the world still for this long, seconds (the feedback table's hit-pause). */
 export const HIT_PAUSE = 0.08;
+/** A find picked up slows the world to this share of its speed for this long, display seconds (the feedback table). */
+export const FIND_SLOW = 0.6;
+export const FIND_SLOW_SECONDS = 0.6;
 
 function wrapPi(a: number): number {
   return a - 2 * Math.PI * Math.floor(a / (2 * Math.PI) + 0.5);
@@ -70,6 +74,8 @@ export class Game {
   readonly ceremonies = new Ceremonies();
   /** Seconds the world still holds still after a milestone (the hit-pause); the camera turns meanwhile. */
   private hitPause = 0;
+  /** Display seconds the world still runs slowed after a find was picked up. */
+  private slowFor = 0;
   /** The waypoint set on the map (interface state, saved with the shift's interface memory). */
   waypoint: { u: number; v: number } | null = null;
   /** The player's position before and after the last tick, for interpolation. */
@@ -107,7 +113,12 @@ export class Game {
     tripT: 0,
     tripU: 0,
     tripV: 0,
+    fork: 0,
+    forkHeat: 0,
+    forkTick: false,
   };
+  /** The fork's ticks: one clock for the sound and the hand. */
+  readonly forkTicks = new ForkTicks();
   private readonly aimOut = { yaw: 0, pitch: 0 };
 
   constructor(sim: Sim, parts: GameParts) {
@@ -127,6 +138,7 @@ export class Game {
     this.parts.controls.takeCommands();
     this.acc = 0;
     this.hitPause = 0;
+    this.slowFor = 0;
     this.ceremonies.reset();
     this.syncPrev();
   }
@@ -202,8 +214,11 @@ export class Game {
       hud.event(ev, sim);
       for (const fn of extra) fn(ev, sim);
       if (ev.t === 'milestone') this.ceremony(ev.index);
-      // milestones (and certificates and finished zones) are saved soon after, like purchases; so is a perk taken or put back
-      if (ev.t === 'cert' || ev.t === 'zoneDone' || ev.t === 'milestone' || ev.t === 'perk') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
+      // a find picked up: time slows for a moment while it rises (not with reduced motion)
+      if (ev.t === 'find' && !this.parts.settings.s.reducedMotion) this.slowFor = FIND_SLOW_SECONDS;
+      // milestones (and certificates and finished zones) are saved soon after, like purchases; so is a perk
+      // taken or put back, and a find picked up
+      if (ev.t === 'cert' || ev.t === 'zoneDone' || ev.t === 'milestone' || ev.t === 'perk' || ev.t === 'find') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     sim.ev.length = 0;
   }
@@ -228,9 +243,13 @@ export class Game {
     controls.updateLook(dt);
     // during a hit-pause the world (the rules and the effects) holds still; the camera still turns
     const held = this.running && this.hitPause > 0;
+    // after a find, the world (the rules and the effects) runs slowed for a moment; the camera does not
+    const slowed = this.running && !held && this.slowFor > 0;
+    if (slowed) this.slowFor -= dt;
+    const worldDt = held ? 0 : slowed ? dt * FIND_SLOW : dt;
     if (held) this.hitPause -= dt;
     else if (this.running) {
-      this.acc = Math.min(this.acc + dt, 0.25);
+      this.acc = Math.min(this.acc + worldDt, 0.25);
       let n = 0;
       // a milestone's hit-pause starts at once: the ticks still owed wait for it
       while (this.acc >= DT && this.hitPause <= 0) {
@@ -260,6 +279,12 @@ export class Game {
     v.aimYaw = this.aimOut.yaw;
     v.rideYaw = this.prevRideYaw + wrapPi(p.rideYaw - this.prevRideYaw) * a;
     v.riding = riding;
+    // the fork ticks while the world runs, faster the warmer it is; the hand twitches on the tick it plays
+    const fork = this.sim.fork;
+    v.fork = fork.out ? 1 : 0;
+    v.forkHeat = fork.heat;
+    v.forkTick = this.running && !held && this.forkTicks.update(worldDt, fork);
+    if (v.forkTick) sfx.forkTick(fork.heat);
     const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
@@ -275,7 +300,7 @@ export class Game {
       v.trip = 0;
       v.tripT = 0;
     }
-    renderer.frame(this.sim, v, held ? 0 : dt);
+    renderer.frame(this.sim, v, worldDt);
     clearDirty(this.sim);
     clearFx(this.sim);
 
@@ -299,6 +324,7 @@ export class Game {
       atInlet: s.pouchN > 0 ? inletInReach(this.sim) : -1,
       autoPour: st.autoPour,
       interactGlyph: input.glyph('interact'),
+      forkGlyph: input.glyph('fork'),
       reticleX: (Math.tan(controls.reticleX) / tanH) * (w / 2),
       reticleY: (-Math.tan(controls.reticleY) / tanV) * (h / 2),
       reducedMotion: st.reducedMotion,

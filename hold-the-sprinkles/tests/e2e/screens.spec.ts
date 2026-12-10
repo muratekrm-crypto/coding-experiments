@@ -14,7 +14,8 @@
 // grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
-import { BLOCKS_U, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
+import { BLOCKS_U, BTN_FORK, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
+import { FINDS } from '../../src/content/finds.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
@@ -159,6 +160,30 @@ const PERKS_OPEN = `${TICKET_WAITING}
   const held = document.querySelectorAll('.perk-card.held').length;
   if (held !== st.perks.length) throw new Error('the screen shows ' + held + ' rules in force, not ' + st.perks.length);
   if (st.stars.earned === 0) throw new Error('no stars two hours in');`;
+
+/** Two hours in, at the Pass, the Lost & Found screen open: what has turned up, zone by zone, and the bonuses in effect. */
+const LOSTFOUND_OPEN = `${TICKET_WAITING}
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+  h.teleport(0, ${0.6 / R_TUBE});
+  h.overlay('none');
+  h.screen('lostfound');
+  h.advance(0.5, 3);
+  const st = h.state();
+  const listed = st.finds.slice(0, -1);
+  const taken = listed.filter((f) => f === 2).length;
+  const shown = document.querySelectorAll('.lf-zone:not(.lf-unlisted) .lf-tag.taken').length;
+  if (shown !== taken) throw new Error('the screen shows ' + shown + ' finds picked up, not ' + taken);
+  if (taken === 0) throw new Error('nothing found two hours in');`;
+
+/** A find of zone 3, away from the Pass. */
+const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
+/** Uncover find A and stand `d` metres from it, looking at it, the world drawn on. */
+const BY_FIND_A = (d: number): string => `
+  h.uncoverFind(${FIND_A});
+  const [fu, fv] = h.findsView(${FIND_A}).lies;
+  h.teleport(fu + ${d} / (${R_MAJOR} + ${R_TUBE} * Math.sin(fv)), fv);
+  h.lookAt(fu, fv);
+  h.advance(0.3, 10);`;
 
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
@@ -508,6 +533,61 @@ const FIXTURES: Fixture[] = [
       // just out of its reach (no prompt over it), looking down at the slate
       h.teleport(${(passProp('board').x + 2.0 * Math.cos(passProp('board').facing)) / R_MAJOR}, ${(passProp('board').y + 2.0 * Math.sin(passProp('board').facing)) / R_TUBE});
       h.look(${passProp('board').facing + Math.PI}, -0.42);
+      h.advance(0.5, 3);`,
+  },
+  // A find just picked up: the Lost & Found card sliding in, the find rising toward the eye and turning.
+  {
+    name: 'find-card',
+    stage: `${own([ALL_CERTS])}
+      h.overlay('none');
+      ${BY_FIND_A(1.2)}
+      if (!h.command({ t: 'takeFind', find: ${FIND_A} })) throw new Error('could not pick it up');
+      h.advance(0.45, 20);
+      if (!document.querySelector('.find-card.show')) throw new Error('no card');
+      if (h.findsView().lifting !== 1) throw new Error('nothing rising');`,
+  },
+  // Two hours in, the Lost & Found screen: what has turned up so far, zone by zone, the bonuses in effect.
+  { name: 'lostfound', stage: LOSTFOUND_OPEN },
+  { name: 'lostfound-tr', locale: 'tr', stage: LOSTFOUND_OPEN },
+  // The shelf at the Pass two hours in, with what has been picked up so far standing on it.
+  {
+    name: 'pass-shelf',
+    stage: `${TICKET_WAITING}
+      if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+      h.overlay('none');
+      // just out of its reach (no prompt over it), looking at the boards
+      h.teleport(${(passProp('shelf').x + 2.0 * Math.cos(passProp('shelf').facing)) / R_MAJOR}, ${(passProp('shelf').y + 2.0 * Math.sin(passProp('shelf').facing)) / R_TUBE});
+      h.look(${passProp('shelf').facing + Math.PI}, -0.36);
+      h.advance(0.5, 3);
+      const fv = h.findsView();
+      if (fv.shelved < 5) throw new Error('only ' + fv.shelved + ' finds on the shelf two hours in');`,
+  },
+  // The dowsing fork, fully upgraded but for its reach, held out nine metres from a find with the find
+  // off to the right: the gauge warm, the needle pointing, the distance; the fork in the hand.
+  {
+    name: 'fork',
+    stage: `${own([ALL_CERTS, ['fork.range', 1], ['fork.needle', 1], ['fork.readout', 1]])}
+      h.overlay('none');
+      const n = h.state().finds.length;
+      for (let k = 0; k < n; k++) if (k !== ${FIND_A}) h.markFind(k);
+      const [fu, fv] = h.findsView(${FIND_A}).lies;
+      h.teleport(fu + 9 / (${R_MAJOR} + ${R_TUBE} * Math.sin(fv)), fv);
+      h.lookAt(fu, fv);
+      const c = h.state().camera;
+      h.look(c.yaw + 0.6, -0.3);
+      h.advance(0.3, 10);
+      for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);
+      const st = h.state();
+      if (!st.fork.out || st.fork.target !== ${FIND_A}) throw new Error('the fork feels nothing');
+      if (!document.querySelector('.hud-fork.show')) throw new Error('no gauge');`,
+  },
+  // The map with a find marked on it, as the fork's pin, a sighting or the crew leave it.
+  {
+    name: 'map-find',
+    stage: `${own([ALL_CERTS])}
+      h.overlay('none');
+      h.markFind(${FIND_A});
+      h.screen('map');
       h.advance(0.5, 3);`,
   },
   {

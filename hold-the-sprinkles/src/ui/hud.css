@@ -406,6 +406,234 @@ body {
   line-height: 1.35;
 }
 
+/* --- a find: a lost-property tag slides in at the right-hand side ------------------- */
+
+.find-card {
+  z-index: 1;
+  position: absolute;
+  right: 1.2rem;
+  top: 38%;
+  width: min(21rem, 44vw);
+  filter: drop-shadow(0 3px 2px rgba(59, 34, 24, 0.45));
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(calc(100% + 2rem));
+  pointer-events: none;
+}
+
+.find-card.show {
+  visibility: visible;
+  animation: find-slide 6s var(--ease-out) forwards;
+}
+
+@keyframes find-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(calc(100% + 2rem));
+  }
+  5% {
+    opacity: 1;
+    transform: translateX(-0.4rem);
+  }
+  8% {
+    transform: translateX(0);
+  }
+  92% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(100% + 2rem));
+  }
+}
+
+/* the tag itself: manila card, the left end cut to a point round a reinforced eyelet */
+.find-tag {
+  position: relative;
+  box-sizing: border-box;
+  padding: 0.5rem 0.95rem 0.65rem 2.3rem;
+  background: #ecd2a6;
+  color: var(--choc);
+  font-family: var(--font-mono);
+  clip-path: polygon(1.3rem 0, 100% 0, 100% 100%, 1.3rem 100%, 0 calc(100% - 1.3rem), 0 1.3rem);
+}
+
+.find-tag::before {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-top: -0.31rem;
+  border-radius: 50%;
+  background: rgba(59, 34, 24, 0.8);
+  box-shadow: 0 0 0 0.2rem #f6ead2;
+}
+
+.find-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 2px dashed rgba(59, 34, 24, 0.45);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.find-stars {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.find-stars .icon-star {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.find-title {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+
+.find-line {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.find-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 0.8rem;
+  margin-top: 0.4rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.find-bonus {
+  color: var(--teal);
+}
+
+.find-cash {
+  color: var(--choc);
+}
+
+/* --- the dowsing fork's gauge: a word and a bar for warmth; a dial with the needle; the distance with the readout */
+.hud-fork {
+  position: absolute;
+  left: 50%;
+  bottom: 8.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.85rem;
+  opacity: 0;
+  transform: translate(-50%, 0.4rem);
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    transform var(--t-ui) var(--ease-out);
+  pointer-events: none;
+}
+
+.hud-fork.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.fork-dial {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+
+.fork-dial.hidden,
+.fork-dist.hidden {
+  display: none;
+}
+
+.fork-dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fork-dial .dial-face {
+  fill: var(--receipt);
+  stroke: var(--choc);
+  stroke-width: 2.5;
+}
+
+.fork-dial .dial-pin,
+.fork-dial .dial-needle {
+  fill: var(--cherry);
+}
+
+.fork-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 8rem;
+}
+
+.fork-word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hud-fork[data-word='hot'] .fork-word {
+  color: var(--cherry);
+}
+
+.fork-bar {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.fork-seg {
+  flex: 1;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: rgba(59, 34, 24, 0.16);
+}
+
+/* cold to hot */
+.fork-seg.lit.s0 {
+  background: #6fa8c7;
+}
+.fork-seg.lit.s1 {
+  background: #8fc39a;
+}
+.fork-seg.lit.s2 {
+  background: var(--butter);
+}
+.fork-seg.lit.s3 {
+  background: #f39a3d;
+}
+.fork-seg.lit.s4 {
+  background: var(--cherry);
+}
+
+.fork-dist {
+  min-width: 3.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* while the banner hangs there, a hint waits below it and the compass steps aside (it is wider than
    the banner and would show at both ends) */
 .hud.banner-up .hint {
@@ -916,6 +1144,9 @@ body {
   .hud-banner.show {
     animation-name: banner-fade !important;
   }
+  .find-card.show {
+    animation-name: find-fade !important;
+  }
 }
 
 .reduced-motion .reticle svg,
@@ -930,6 +1161,12 @@ body {
 }
 .reduced-motion .hud-banner.show {
   animation-name: banner-fade !important;
+}
+.reduced-motion .find-card.show {
+  animation-name: find-fade !important;
+}
+.reduced-motion .hud-fork {
+  transition: none !important;
 }
 .reduced-motion .stars-pop {
   transition: none !important;
@@ -948,6 +1185,22 @@ body {
   100% {
     opacity: 0;
     transform: translate(-50%, 0);
+  }
+}
+
+@keyframes find-fade {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  5%,
+  92% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(0);
   }
 }
 

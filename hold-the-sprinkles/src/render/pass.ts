@@ -33,7 +33,7 @@ const _p = new Float64Array(3);
 const _f = new Float64Array(9);
 
 /** Bend a builder's flat model onto the donut around the anchor (u0, v0), turned to face `facing`. */
-function wrapOnto(b: MeshBuilder, u0: number, v0: number, facing: number): void {
+export function wrapOnto(b: MeshBuilder, u0: number, v0: number, facing: number): void {
   const c = Math.cos(facing);
   const s = Math.sin(facing);
   const ring = ringAt(v0);
