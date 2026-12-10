@@ -104,6 +104,11 @@ Last updated: 2026-12-10
 - Named departures so far for REPORT's decisions table (besides those listed above): ep26's opening replacement (a camera
   move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
   without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
+- Captions above the 2,100 aim (Decision 24; all within the 2,200 limit), so far: ep13 EN 2,104; ep24 EN 2,165, TR 2,187;
+  ep25 TR 2,106; ep28 EN 2,139, TR 2,138. Stage 5: run caplen on every episode and list them in REPORT.
+- Sources lines (ep25 re-check R6, decisions table): a page that names no author is cited by its institution with no
+  year; pages that name their authors keep author and year. Institution names in the NAMES form (USHMM's full English
+  name corrected in ep13, ep25, ep28); stage 5: check every Sources line against NAMES.
 - Decision 4 as applied (decisions table): the promise of title, cover and first line is paid before half the length,
   by the clock; a headline that is the period's question (Decision 2) is the episode's dramatic question and is
   answered by the end. Ruled at episode 11's second check, applied at episodes 21, 28 (re-check point: the
