@@ -48,8 +48,10 @@ Today is 10 December 2026.
     ledger and say so in your report.
   - Do not commit or push.
 - **Length.** Stay within ±4 s of the planned length, and never outside 62–88 s. From batch C on, aim at or
-  under the planned length: the series total is close to its 58:00 planning limit. If the material truly needs
-  more, say why in your report.
+  under the planned length: the series total is close to its 58:00 planning limit. From batch D on (episodes 31–45)
+  the series has no seconds left: write at or under the planned length, never over it. The only exceptions are those
+  the lead has granted in your brief (episodes 32 and 33: at most +2 s each, for the scene their cautions add). If the
+  material truly needs more, cut words or a lesser event and say what you cut in your report.
 - **Checks.** Run the checks in EPISODE_WORKFLOW §7 until all pass. Then reread both scripts cold, looking for
   anything asserted without a row.
 
