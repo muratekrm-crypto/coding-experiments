@@ -118,12 +118,14 @@ export const STAT_DEFAULTS = {
   // --- Rules that perks change ---
   /** Clean Sweep: a tile is finished when this share of its starting count or less is left. */
   sweepShare: 0.03,
+  /** Most crew time one absence is credited with, minutes (docs/SPEC.md, "Pacing"). */
+  awayMinutes: 30,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
 export type Derived = { -readonly [K in StatKey]: number };
 
-export type StatUnit = 'flag' | 'count' | 'm' | 'mps' | 'perSec' | 'deg' | 'sec' | 'mult' | 'pct' | 'sprinkles';
+export type StatUnit = 'flag' | 'count' | 'm' | 'mps' | 'perSec' | 'deg' | 'sec' | 'min' | 'mult' | 'pct' | 'sprinkles';
 
 export const STAT_UNITS: Record<StatKey, StatUnit> = {
   pluckRate: 'perSec',
@@ -185,6 +187,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   tipMult: 'mult',
   handPremium: 'mult',
   sweepShare: 'pct',
+  awayMinutes: 'min',
 };
 
 /**

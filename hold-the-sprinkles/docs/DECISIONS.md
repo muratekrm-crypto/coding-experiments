@@ -504,3 +504,70 @@ Numbered, newest last. One or two sentences of reasoning each.
   read a median of 8.86 ms against 8 ms while one of my own test runs overlapped it; alone it reads
   5.45 ms (runs 5.45, 4.61, 5.28, 6.10, 6.07), as at M2 (5.6 ms). The budget stays 8 ms; verify was rerun
   with nothing else running, which is the rule for every timed layer.
+- **D95. Hookup is a range around any inlet.** With the hookup bought, the nearest inlet of any kind (the
+  Pass chute, a placed inlet, a suction post) within `hookupRange` of the player takes whatever the
+  player's tools collect, paid at once, and the pouch drains into it as at an inlet while the pour button
+  is held (`src/sim/inlets.ts`, `hookupInlet`). Nothing fills while hooked up, so the activity record
+  never counts a full pouch then. It is worked out each tick after the player moves and is off while
+  travelling. A range rather than a cable: the brief's friction is "having to pour at all".
+- **D96. The crumb vac is a cone that pulls the nearest sprinkles first, at its suction.** The cone starts
+  at the nozzle, 0.4 m in front of the feet along the aim's heading, reaches `vacRange` and opens
+  `vacCone` degrees to each side; held down, it takes up to `vacSuction` sprinkles a second, nearest
+  first, each costing 1/suction seconds of the same cooldown the tweezers use, never past a missing
+  certificate and never the last sprinkle (`useVac`, `gatherCone`). Its raw rate is its suction: swept at
+  walking pace the cone holds more than it can pull (500 to 1,400 against the brief's 500 to 1,500). Range
+  and cone width reach edges and stragglers without a step; they do not change the rate.
+- **D97. The Glazier drives like a floor machine and turns on the spot.** Choosing it mounts it where the
+  player stands; forward and back are the throttle (reverse capped at 40% of top speed, 7 m/s² either
+  way), left and right steer at 2.4 rad/s even when stopped. The deck sits 1.6 m ahead of the seat,
+  `deckWidth` wide and 0.5 m deep (deep enough that no point of it jumps further in a tick, so it leaves
+  no gaps), and clears what lies under it into the hopper, or straight down the tube while hooked up.
+  The hopper unloads itself at 4,000 a second within 9 m of an inlet or while hooked up; nobody presses
+  anything. Raw rate: deck width x top speed x 134 a square metre (1,512 new to 4,371 fully upgraded;
+  the brief: 1,500 to 4,000).
+- **D98. Tube rides and the zipline are fixed-length trips.** With the tube pass the player boards at the
+  inlet they stand at (within 3 m; the Glazier's seat counts) and rides to any other in 2 s; the zipline
+  crosses the hole in 4 s between its anchors on the inner equator below the Pass and straight across
+  from it. Where a trip ends is fixed when it starts (beside the inlet, a step toward the crest; at the
+  Pass, where a shift starts), so moving an inlet meanwhile changes nothing. On the way the player does
+  nothing, the crew work on, and the Glazier comes along (`src/sim/travel.ts`, `src/content/travel.ts`).
+- **D99. A suction post is a tube inlet.** Posts are stored with the inlets (kind 2): the player pours
+  into one and hooks up to one, bots unload at the nearest, and posts keep the inlets' spacing. A post
+  clears the nearest workable tiles within `postRadius` at `postPull` a second, cell by cell in the ants'
+  order, and is idle when none is left in its circle (the player should move it).
+- **D100. Busbots sweep blocks of 4 x 4 tiles in lanes, and their trips are a duty factor.** The frosting
+  is cut into 128 x 32 blocks; a bot sweeps its block in lanes four cell rows tall, a column at a time,
+  each lane the other way, and plans around finished and uncertified tiles at no cost. Its rate is width
+  x speed x 134 x duty, where duty = 20 s of hopper / (20 s + the round trip to the nearest inlet at
+  three times its sweeping speed + 2 s of unloading): a rate over tiles, as the brief asks, with inlets
+  near the work paying off (`botDuty`). At the end of its block a bot waits for the player; with the
+  route planner it takes the nearest block with work that no other bot has (searched ring by ring), and
+  a planned bot that found none looks again about once a second, so a zone certified later gets its bots
+  without the player's help.
+- **D101. Moving is one command.** A placed inlet, post or colony moves in one go by the placing rules
+  (a thing does not crowd itself, and no free permit is needed); every index is kept, so assignments and
+  references survive, and a pour or an unloading into a moved inlet ends.
+- **D102. Save format 3.** The state grew the hopper, the trip in progress, the bots and their blocks, the
+  posts (as inlets) and the credited away time; format 2 saves migrate by adding them empty. The world
+  tables are unchanged (`WORLD_TABLE_VERSION` 1).
+- **D103. Away progress: one command, crew time only, on the shift clock.** The page measures an absence
+  on the wall clock (`src/platform/away.ts`): from hidden to visible while the shift is open, and from the
+  newest save's time to a Continue when the page was closed (a backup gives no credit; an imported shift
+  is stamped with the import time). A clock that went backwards counts as nothing, an absence under a
+  second is not sent, and a jump is held to a day. The page sends one `away` command; the rules
+  (`src/sim/away.ts`) credit crew time a second at a step for at most `awayMinutes` (30; the night-shift
+  perk doubles it) and stop at the first second in which no crew took anything and none has work left in
+  reach, so an absence is never charged for nothing. Every credited second moves the shift clock (the
+  Time Clock's ring gets its snapshots, but no activity is counted), so stepping away is never faster
+  than staying. The player's tools stop the moment the page is hidden: the controls are released,
+  toggles included. Zones finished and certificates issued on credit meanwhile are reported as usual;
+  the rest is folded into the receipt, which is shown for an absence of a minute or more with credited
+  time and lists each crew's sprinkles and money, tiles, zones, credit taken and repaid. A stat unit for
+  minutes ('min') came with it.
+- **D104. Rule tests share their setup helpers; `node_modules` is ignored as a link too.** `own`,
+  `eventsOf`, `aroundPass` and `goodSpot` (which can accept named refusals, so a spot for a move needs
+  the placement rules but no free permit) live in `tests/rules/helpers.ts` instead of a copy per file.
+  M3's first systems were built on a separate worktree whose `node_modules` was a link to the main
+  checkout; `node_modules/` matches directories only, so the link was committed and, on merging,
+  replaced the installed packages. The ignore rule is now `node_modules`, the link was removed from the
+  work branch's history before the merge, and the packages were reinstalled with `npm ci`.

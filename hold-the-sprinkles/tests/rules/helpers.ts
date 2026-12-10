@@ -1,10 +1,11 @@
 // Shared helpers for rule tests. Generating a world takes about 0.15 s, so
 // each test file builds the house donut once and clones states from it.
 
+import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TAU } from '../../src/sim/dmath.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, slotHash, slotU, slotV } from '../../src/sim/geom.ts';
-import { BTN_POUR, BTN_USE, findPluckTargets } from '../../src/sim/index.ts';
+import { BTN_POUR, BTN_USE, findPluckTargets, spotRefusal, type PlaceKind, type RefuseReason, type SimEvent } from '../../src/sim/index.ts';
 import { attachSim, generateWorld, newGameState, refreshDerived, step, type InputFrame, type Sim, type World, neutralInput } from '../../src/sim/index.ts';
 
 const cache = new Map<number, World>();
@@ -94,4 +95,38 @@ export function aimAtNearest(sim: Sim, turn = 0, r0 = 0.6): InputFrame | null {
     }
   }
   return null;
+}
+
+/** Set catalog levels as a save would, with the certificates they imply, and refresh the derived stats. */
+export function own(sim: Sim, levels: Record<string, number>): void {
+  for (const [id, lv] of Object.entries(levels)) sim.s.levels[catalogIndex(id)] = lv;
+  const cert = catalogIndex(CERT_ITEM);
+  for (let k = 0; k < sim.s.levels[cert]; k++) sim.s.zoneCert[CATALOG[cert].zones![k]] = 1;
+  refreshDerived(sim);
+}
+
+/** The events of one type waiting in sim.ev. */
+export function eventsOf<T extends SimEvent['t']>(sim: Sim, t: T): Extract<SimEvent, { t: T }>[] {
+  return sim.ev.filter((e): e is Extract<SimEvent, { t: T }> => e.t === t);
+}
+
+/** A point `dist` metres from the Pass centre in direction `ang` (0 = along +u). */
+export function aroundPass(dist: number, ang: number): { u: number; v: number } {
+  return { u: (dist * Math.cos(ang)) / R_MAJOR, v: (dist * Math.sin(ang)) / R_TUBE };
+}
+
+/**
+ * A spot where `kind` may be placed now, searched outward from `from` metres
+ * from the Pass. A refusal listed in `allow` counts as no refusal (a spot for
+ * a move needs the placement rules, not a free permit).
+ */
+export function goodSpot(sim: Sim, kind: PlaceKind, from = 5, allow: readonly RefuseReason[] = []): { u: number; v: number } {
+  for (let d = from; d < from + 40; d += 0.5) {
+    for (let a = 0; a < 6.28; a += 0.2) {
+      const p = aroundPass(d, a);
+      const why = spotRefusal(sim, kind, p.u, p.v);
+      if (why === null || allow.includes(why)) return p;
+    }
+  }
+  throw new Error('no spot found');
 }

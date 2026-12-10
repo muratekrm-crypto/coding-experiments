@@ -17,10 +17,12 @@ import { SettingsStore, browserStore } from './platform/settings.ts';
 import { Input, type Action } from './platform/input.ts';
 import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
+import { AwayWatch, absenceTicks } from './platform/away.ts';
 import { GameRenderer, type PresetId } from './render/renderer.ts';
 import { loadSignFonts } from './render/signs.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
+import { AwayReceipt, wantsReceipt } from './ui/away.ts';
 import { CatalogScreen } from './ui/catalog.ts';
 import { CreditsScreen } from './ui/credits.ts';
 import { Hud } from './ui/hud.ts';
@@ -173,6 +175,9 @@ async function boot(): Promise<void> {
   const clock = new TimeClockScreen(ui, { sim: () => game.sim, close: () => screens.close(), exportLog: () => shift?.exportLog() });
   const settingsScreen = new SettingsScreen(ui, settings, { close: () => screens.close() });
   const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
+  const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
+  /** When the shift was left (the page hidden), to credit the crew's time on return. */
+  const awayWatch = new AwayWatch();
   // Settings and Credits open over the title or the break card and go back there.
   const openOver = (screen: SettingsScreen | CreditsScreen, base: 'title' | 'pause'): void => {
     if (base === 'title') title.root.inert = true;
@@ -193,6 +198,12 @@ async function boot(): Promise<void> {
       shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
+      // back from time away: the receipt, when the crew did something worth one
+      if (ev.t === 'away' && mode === 'play' && wantsReceipt(ev)) {
+        it.cancel();
+        awayReceipt.fill(ev, s.d.awayMinutes);
+        screens.open(awayReceipt);
+      }
     },
   ];
   game.parts.screenOpen = () => screens.current !== null;
@@ -223,9 +234,13 @@ async function boot(): Promise<void> {
     newSim: (w) => Game.newSim(w),
     gesture: takePointer,
     releasePointer: () => input.releaseLock(),
-    began: ({ sim: next, extras, fromBackup }) => {
+    began: ({ sim: next, extras, fromBackup, savedAt }) => {
       if (__TEST_HOOKS__) begun = { tick: next.s.tick, hash: hashState(next.s), fromBackup };
       game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : -0.32);
+      // the time since the save it came from was time away: the crew worked on
+      awayWatch.cancel();
+      const gone = savedAt !== null ? absenceTicks(savedAt, Date.now()) : 0;
+      if (gone > 0) controls.queue({ t: 'away', ticks: gone });
       it.cancel();
       catalog.seenLocker = false;
       catalog.visited.clear();
@@ -258,6 +273,7 @@ async function boot(): Promise<void> {
     },
     ended: () => {
       mode = 'title';
+      awayWatch.cancel();
       game.running = false;
       game.quiet = true;
       it.cancel();
@@ -447,6 +463,7 @@ async function boot(): Promise<void> {
     clock.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
+    awayReceipt.relabel();
     title.relabel();
     renderer.redrawSigns();
   });
@@ -461,8 +478,18 @@ async function boot(): Promise<void> {
   document.addEventListener('visibilitychange', () => {
     const hidden = document.visibilityState === 'hidden';
     audio.suspend(hidden);
-    if (hidden) void game.save();
-    else refreshTitle();
+    if (hidden) {
+      if (mode === 'play') {
+        // the player's own tools stop now, whatever was toggled or locked; the crew work on
+        controls.release();
+        awayWatch.leave();
+      }
+      void game.save();
+    } else {
+      const gone = awayWatch.back();
+      if (gone > 0 && mode === 'play') controls.queue({ t: 'away', ticks: gone });
+      refreshTitle();
+    }
   });
   window.addEventListener('pagehide', () => void game.save());
   window.addEventListener('blur', () => {
@@ -494,7 +521,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, settings: settingsScreen, credits: creditsScreen } as const;
+    const named = { catalog, clock, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();

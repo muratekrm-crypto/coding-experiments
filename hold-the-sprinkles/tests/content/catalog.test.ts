@@ -4,7 +4,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, catalogIndex, levelCount } from '../../src/content/catalog.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TWEEZERS } from '../../src/content/tools.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { DEG } from '../../src/sim/dmath.ts';
 import { DENSITY } from '../../src/sim/geom.ts';
 import { deriveStats, freshDerived, rawRate } from '../../src/sim/index.ts';
 import { PLAN } from '../../tools/balance/design.ts';
@@ -125,5 +126,26 @@ describe('the catalog table', () => {
     expect(within(rawRate(TOOL_SCRAPER, s0), 150, 150)).toBe(true);
     expect(within(rawRate(TOOL_SCRAPER, s1), 500, 500)).toBe(true);
     expect(s1.pushSpeed).toBeGreaterThan(s0.pushSpeed);
+    // crumb vac: its suction, 500 to 1,500; swept at walking pace the cone (as wide as
+    // it is at the far end) passes over more than that, so suction is the limit
+    const v0 = owned(['vac.unlock'], false);
+    const v1 = owned(['vac.unlock', 'vac.range', 'vac.cone', 'vac.suction'], true);
+    expect(rawRate(TOOL_VAC, v0)).toBe(v0.vacSuction);
+    expect(within(rawRate(TOOL_VAC, v0), 500, 500), `vac new ${rawRate(TOOL_VAC, v0)}`).toBe(true);
+    expect(within(rawRate(TOOL_VAC, v1), 1500, 1500), `vac full ${rawRate(TOOL_VAC, v1)}`).toBe(true);
+    const swept = (d: typeof v0): number => 2 * d.vacRange * Math.sin(d.vacCone * DEG) * d.walkSpeed * DENSITY;
+    expect(swept(v0)).toBeGreaterThan(v0.vacSuction);
+    expect(swept(v1)).toBeGreaterThan(v1.vacSuction);
+    // the Glazier: a deck about 2.5 m wide at 4.5 m/s to start; width x speed x density, 1,500 to 4,000
+    const r0 = owned(['ride.unlock'], false);
+    const r1 = owned(['ride.unlock', 'ride.deck', 'ride.speed'], true);
+    expect(r0.deckWidth).toBe(2.5);
+    expect(r0.rideSpeed).toBe(4.5);
+    expect(rawRate(TOOL_RIDE, r0)).toBeCloseTo(r0.deckWidth * r0.rideSpeed * DENSITY, 9);
+    expect(within(rawRate(TOOL_RIDE, r0), 1500, 1500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
+    expect(within(rawRate(TOOL_RIDE, r1), 4000, 4000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
+    // each new tool opens clearly ahead of the one before it, never behind (raw rates, new)
+    expect(rawRate(TOOL_VAC, v0)).toBeGreaterThan(rawRate(TOOL_SCRAPER, s0));
+    expect(rawRate(TOOL_RIDE, r0)).toBeGreaterThan(rawRate(TOOL_VAC, v0));
   });
 });

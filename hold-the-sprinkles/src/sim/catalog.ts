@@ -33,6 +33,16 @@ export function colonyCap(d: Derived): number {
   return d.antsUnlocked >= 1 ? 1 + Math.round(d.antColonies) : 0;
 }
 
+/** How many busbots there are (the unlock brings the first). */
+export function botCap(d: Derived): number {
+  return d.botsUnlocked >= 1 ? 1 + Math.round(d.botFleet) : 0;
+}
+
+/** How many suction posts may be placed (the unlock brings the first). */
+export function postCap(d: Derived): number {
+  return d.postsUnlocked >= 1 ? 1 + Math.round(d.postCount) : 0;
+}
+
 /** Bring every derived record up to date (after a load or a purchase). */
 export function refreshDerived(sim: Sim): void {
   deriveStats(sim.s.levels, sim.d);

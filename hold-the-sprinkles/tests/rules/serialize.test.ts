@@ -3,6 +3,7 @@
 // anything that would break the counter's invariants.
 
 import { describe, expect, it } from 'vitest';
+import { catalogIndex } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import {
@@ -10,6 +11,7 @@ import {
   REGION_BYTES,
   SAVE_FORMAT,
   SRC_ANTS,
+  STATE_SCHEMA,
   SaveError,
   attachSim,
   clearDirty,
@@ -21,6 +23,7 @@ import {
   refreshDerived,
   restoreState,
   step,
+  unreadable,
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
@@ -193,7 +196,7 @@ describe('saves, format 2 (the economy)', () => {
     delete levels['paper.cert'];
     expectRefused(with_({ levels }), 'certificates');
     // more inlets or colonies than permits and colony levels allow
-    const extraInlet = { u: 1, v: 0, kind: 1, load: 0 };
+    const extraInlet = { u: 1, v: 0, kind: 1, acc: 0 };
     expectRefused(with_({ inlets: [...h.inlets, ...Array.from({ length: 9 }, () => extraInlet)] }), 'inlets');
     expectRefused(with_({ colonies: [...h.colonies, ...Array.from({ length: 9 }, () => ({ u: 1, v: 0, acc: 0 }))] }), 'colonies');
     expectRefused(with_({ inlets: [{ ...h.inlets[0], kind: 1 }, ...h.inlets.slice(1)] }), 'field');
@@ -215,9 +218,10 @@ describe('saves, format 2 (the economy)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.format = 1;
     old.schema = 1;
-    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN']) delete old[k];
+    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS]) delete old[k];
+    schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
-    for (const k of ['lastUse', 'load', 'stepE', 'stepS']) delete p[k];
+    for (const k of ['lastUse', 'load', 'stepE', 'stepS', ...SCHEMA3_PLAYER]) delete p[k];
     const { header, from } = migrateHeader(old);
     expect(from).toBe(1);
     expect(header.format).toBe(SAVE_FORMAT);
@@ -239,5 +243,106 @@ describe('saves, format 2 (the economy)', () => {
     // a format that never existed is refused
     expectRefused(() => migrateHeader({ ...old, format: 0 }), 'format');
     expectRefused(() => migrateHeader(null), 'header');
+  });
+});
+
+/** What schema 3 (M3, logistics and crew) added to the header and to the player. */
+const SCHEMA3_FIELDS = ['hopperN', 'hopperMc', 'unloadInlet', 'unloadAcc', 'unloadRunN', 'unloadRunMc', 'bots'];
+const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
+
+/** Turn a schema 3 header's inlets back into what schema 2 wrote (an unused 'load' where 'acc' is now). */
+function schema2Inlets(h: Record<string, unknown>): void {
+  h.inlets = (h.inlets as Record<string, unknown>[]).map(({ acc: _acc, ...rest }) => ({ ...rest, load: 0 }));
+}
+
+describe('saves, schema 3 (logistics and crew)', () => {
+  const w = worldFor();
+
+  it('migrates a schema 2 save (the economy) to a parked Glazier with an empty hopper', () => {
+    const sim = newSim();
+    play(sim, 60 * 8);
+    const snap = snapshot(sim);
+    // exactly the fields schema 2 wrote (src/sim/serialize.ts at the M2 exit)
+    const old = JSON.parse(snap.json) as Record<string, unknown>;
+    expect(old.schema).toBe(STATE_SCHEMA);
+    old.schema = 2;
+    for (const k of SCHEMA3_FIELDS) delete old[k];
+    schema2Inlets(old);
+    const p = old.p as Record<string, unknown>;
+    for (const k of SCHEMA3_PLAYER) delete p[k];
+    expect(unreadable(old)).toBeNull();
+    const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
+    expect(s.schema).toBe(STATE_SCHEMA);
+    expect(s.hopperN).toBe(0);
+    expect(s.hopperMc).toBe(0);
+    expect(s.unloadInlet).toBe(-1);
+    expect(s.p.rideYaw).toBe(sim.s.p.yaw);
+    expect(s.p.rideV).toBe(0);
+    expect(s.p.travelT).toBe(0);
+    expect(s.bots).toEqual([]);
+    expect(s.inlets.every((i) => i.acc === 0 && !('load' in i))).toBe(true);
+    // everything else is exactly what was saved
+    const back = attachSim(w, s);
+    refreshDerived(back);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    // a schema from the future is not readable, and says so
+    expect(unreadable({ ...old, schema: STATE_SCHEMA + 1 })).toBe(`schema ${STATE_SCHEMA + 1}`);
+  });
+
+  it("round-trips a loaded hopper, the Glazier's heading and an unload in progress", () => {
+    const sim = newSim();
+    sim.s.hopperN = 1234;
+    sim.s.hopperMc = 987_654;
+    sim.s.unloadInlet = 0;
+    sim.s.unloadAcc = 0.25;
+    sim.s.unloadRunN = 40;
+    sim.s.unloadRunMc = 32_000;
+    sim.s.p.rideYaw = 1.25;
+    sim.s.p.rideV = 3.5;
+    const back = load(snapshot(sim));
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    const h = snapshot(sim).header;
+    const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snapshot(sim).regions, sim.s.tileDone.slice());
+    expectRefused(with_({ unloadInlet: 5 }), 'field');
+    expectRefused(with_({ hopperN: -1 }), 'field');
+    expectRefused(with_({ hopperN: 0, hopperMc: 5 }), 'field');
+    expectRefused(with_({ p: { ...h.p, rideYaw: Number.NaN } }), 'field');
+  });
+
+  it('round-trips posts, busbots mid-lane and a tube ride in progress', () => {
+    const sim = newSim();
+    const set = (id: string, lv: number): void => {
+      sim.s.levels[catalogIndex(id)] = lv;
+    };
+    set('crew.posts', 1);
+    set('crew.postCount', 2);
+    set('crew.bots', 1);
+    set('crew.fleet', 1);
+    set('legs.tubePass', 1);
+    refreshDerived(sim);
+    sim.s.inlets.push({ u: 0.5, v: 0.2, kind: 2, acc: 12.75 });
+    sim.s.bots.push({ block: 17, k: 300, acc: 0.5 }, { block: -1, k: 0, acc: 0 });
+    sim.s.p.travelT = 30;
+    sim.s.p.travelU = 1.5;
+    sim.s.p.travelV = -0.25;
+    sim.s.p.travelKind = 1;
+    const back = load(snapshot(sim));
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    expect(back.s.bots).toEqual(sim.s.bots);
+    expect(back.s.inlets[1]).toEqual({ u: 0.5, v: 0.2, kind: 2, acc: 12.75 });
+    // what a damaged or edited save could claim, refused with a reason
+    const h = snapshot(sim).header;
+    const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snapshot(sim).regions, sim.s.tileDone.slice());
+    const post = { u: 1, v: 0, kind: 2, acc: 0 };
+    expectRefused(with_({ inlets: [...h.inlets, post, post, post] }), 'inlets');
+    expectRefused(with_({ inlets: [...h.inlets, { ...post, kind: 3 }] }), 'field');
+    expectRefused(with_({ inlets: [...h.inlets, { ...post, acc: -1 }] }), 'field');
+    expectRefused(with_({ bots: [...h.bots, { block: 1, k: 0, acc: 0 }] }), 'bots');
+    expectRefused(with_({ bots: [{ block: 99_999, k: 0, acc: 0 }] }), 'field');
+    expectRefused(with_({ bots: [{ block: 3, k: 1.5, acc: 0 }] }), 'field');
+    expectRefused(with_({ bots: [{ block: 3, k: 0, acc: Number.NaN }] }), 'field');
+    expectRefused(with_({ bots: [{ block: 3, k: 0, acc: -2 }] }), 'field');
+    expectRefused(with_({ p: { ...h.p, travelT: 100_000 } }), 'field');
+    expectRefused(with_({ p: { ...h.p, travelKind: 2 } }), 'field');
   });
 });

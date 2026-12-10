@@ -20,11 +20,13 @@
 // could not know (which tiles are finished).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
+import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
-import { colonyCap, deriveStats } from './catalog.ts';
+import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
+import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type Colony, type GameState, type Inlet, type PlayerState } from './state.ts';
+import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Colony, type GameState, type Inlet, type PlayerState } from './state.ts';
 import { WORLD_GEN_VERSION, type World } from './worldgen.ts';
 
 export const SAVE_FORMAT = 2;
@@ -64,11 +66,18 @@ export interface SaveHeader {
   pourInlet: number;
   pourRunN: number;
   pourRunMc: number;
+  hopperN: number;
+  hopperMc: number;
+  unloadInlet: number;
+  unloadAcc: number;
+  unloadRunN: number;
+  unloadRunMc: number;
   money: number;
   earned: number;
   valueBy: number[];
   inlets: Inlet[];
   colonies: Colony[];
+  bots: BotState[];
   /** Catalog levels owned, by item id (items at level 0 are left out). */
   levels: Record<string, number>;
   debt: number;
@@ -164,11 +173,18 @@ export function makeHeader(s: GameState): SaveHeader {
     pourInlet: s.pourInlet,
     pourRunN: s.pourRunN,
     pourRunMc: s.pourRunMc,
+    hopperN: s.hopperN,
+    hopperMc: s.hopperMc,
+    unloadInlet: s.unloadInlet,
+    unloadAcc: s.unloadAcc,
+    unloadRunN: s.unloadRunN,
+    unloadRunMc: s.unloadRunMc,
     money: s.money,
     earned: s.earned,
     valueBy: Array.from(s.valueBy),
     inlets: s.inlets.map((i) => ({ ...i })),
     colonies: s.colonies.map((c) => ({ ...c })),
+    bots: s.bots.map((b) => ({ ...b })),
     levels: levelsById(s.levels),
     debt: s.debt,
     act: Array.from(s.act),
@@ -184,32 +200,70 @@ function levelsById(levels: Uint8Array): Record<string, number> {
   return out;
 }
 
+/** State schemas this build can bring up to date (the current one needs nothing). */
+const MIGRATABLE_SCHEMAS = new Set([2, STATE_SCHEMA]);
+
 /**
- * Bring an older header up to the current format. Format 1 (the toy) had no
- * catalog, colonies, debt or Time Clock: they start empty, exactly as they
- * would have in a new game. Returns the header and the format it came from.
+ * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
+ * starts the way a new game would have it: the Glazier parked facing where the
+ * player faces, with an empty hopper; nobody travelling; no busbots. An inlet's
+ * 'load' (never read) became 'acc', a suction post's carried work.
+ */
+function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
+  const p = (h.p && typeof h.p === 'object' ? h.p : {}) as Record<string, unknown>;
+  const inlets = Array.isArray(h.inlets)
+    ? h.inlets.map((i: unknown) => {
+        if (!i || typeof i !== 'object') return i;
+        const { load: _load, ...rest } = i as Record<string, unknown>;
+        return { ...rest, acc: 0 };
+      })
+    : h.inlets;
+  return {
+    ...h,
+    schema: 3,
+    p: { ...p, rideYaw: p.yaw, rideV: 0, travelT: 0, travelU: 0, travelV: 0, travelKind: 0 },
+    inlets,
+    bots: [],
+    hopperN: 0,
+    hopperMc: 0,
+    unloadInlet: -1,
+    unloadAcc: 0,
+    unloadRunN: 0,
+    unloadRunMc: 0,
+  };
+}
+
+/**
+ * Bring an older header up to the current format and schema. Format 1 (the
+ * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
+ * as they would have in a new game. Each later schema step adds what arrived
+ * with it, as a new game would have it. Returns the header and the format it
+ * came from.
  */
 export function migrateHeader(raw: unknown): { header: SaveHeader; from: number } {
   if (!raw || typeof raw !== 'object') throw new SaveError('header');
-  const h = raw as Record<string, unknown>;
+  let h = raw as Record<string, unknown>;
   const from = h.format;
-  if (from === SAVE_FORMAT) return { header: raw as SaveHeader, from };
-  if (from !== 1) throw new SaveError('format', String(from));
-  const p = (h.p && typeof h.p === 'object' ? h.p : {}) as Record<string, unknown>;
-  const header = {
-    ...h,
-    format: SAVE_FORMAT,
-    schema: STATE_SCHEMA,
-    p: { ...p, lastUse: -1_000_000, load: 0, stepE: 0, stepS: 0 },
-    colonies: [],
-    levels: {},
-    debt: 0,
-    act: new Array<number>(ACT_COUNT).fill(0),
-    toolWork: new Array<number>(6).fill(0),
-    hist: new Array<number>(HIST_LEN * H_W).fill(0),
-    histN: 1,
-  } as unknown as SaveHeader;
-  return { header, from };
+  if (from === 1) {
+    const p = (h.p && typeof h.p === 'object' ? h.p : {}) as Record<string, unknown>;
+    h = {
+      ...h,
+      format: SAVE_FORMAT,
+      schema: 2,
+      p: { ...p, lastUse: -1_000_000, load: 0, stepE: 0, stepS: 0 },
+      colonies: [],
+      levels: {},
+      debt: 0,
+      act: new Array<number>(ACT_COUNT).fill(0),
+      toolWork: new Array<number>(6).fill(0),
+      hist: new Array<number>(HIST_LEN * H_W).fill(0),
+      histN: 1,
+    };
+  } else if (from !== SAVE_FORMAT) {
+    throw new SaveError('format', String(from));
+  }
+  if (h.schema === 2) h = schema2to3(h);
+  return { header: h as unknown as SaveHeader, from };
 }
 
 /**
@@ -221,7 +275,7 @@ export function unreadable(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object') return 'header';
   const h = raw as Record<string, unknown>;
   if (h.format !== 1 && h.format !== SAVE_FORMAT) return `format ${String(h.format)}`;
-  if (h.format === SAVE_FORMAT && h.schema !== STATE_SCHEMA) return `schema ${String(h.schema)}`;
+  if (h.format === SAVE_FORMAT && !MIGRATABLE_SCHEMAS.has(h.schema as number)) return `schema ${String(h.schema)}`;
   if (h.worldGen !== WORLD_GEN_VERSION || h.worldTable !== WORLD_TABLE_VERSION) return 'world version';
   return null;
 }
@@ -233,6 +287,12 @@ const num = (x: unknown, what: string): number => {
 const nums = (x: unknown, n: number, what: string): number[] => {
   if (!Array.isArray(x) || x.length !== n) throw new SaveError('field', what);
   return x.map((v, i) => num(v, `${what}[${i}]`));
+};
+/** Accumulated fractional work (posts, busbots): never negative. */
+const frac = (x: unknown, what: string): number => {
+  const v = num(x, what);
+  if (v < 0) throw new SaveError('field', what);
+  return v;
 };
 /** Counts and currencies: whole numbers, never negative. */
 const count = (x: unknown, what: string): number => {
@@ -320,7 +380,15 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     load: num(p.load, 'p.load'),
     stepE: num(p.stepE, 'p.stepE'),
     stepS: num(p.stepS, 'p.stepS'),
+    rideYaw: num(p.rideYaw, 'p.rideYaw'),
+    rideV: num(p.rideV, 'p.rideV'),
+    travelT: count(p.travelT, 'p.travelT'),
+    travelU: num(p.travelU, 'p.travelU'),
+    travelV: num(p.travelV, 'p.travelV'),
+    travelKind: num(p.travelKind, 'p.travelKind'),
   };
+  if (player.travelT > Math.max(TRAVEL.tubeTicks, TRAVEL.zipTicks)) throw new SaveError('field', 'p.travelT');
+  if (player.travelKind !== 0 && player.travelKind !== 1) throw new SaveError('field', 'p.travelKind');
 
   // The catalog: levels by id, inside each item's range; certificates and zone
   // flags must agree.
@@ -345,15 +413,31 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   deriveStats(levels, derived);
 
   if (!Array.isArray(h.inlets) || h.inlets.length < 1) throw new SaveError('field', 'inlets');
-  const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), load: num(i.load, `inlets[${k}].load`) }));
+  const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), acc: frac(i.acc, `inlets[${k}].acc`) }));
   if (inlets[0].kind !== 0) throw new SaveError('field', 'inlets[0]');
+  for (let k = 1; k < inlets.length; k++) if (inlets[k].kind !== 1 && inlets[k].kind !== 2) throw new SaveError('field', `inlets[${k}].kind`);
   const placedInlets = inlets.filter((i) => i.kind === 1).length;
   if (placedInlets > Math.round(derived.inletPermits)) throw new SaveError('inlets', `${placedInlets} placed`);
+  const posts = inlets.filter((i) => i.kind === 2).length;
+  if (posts > postCap(derived)) throw new SaveError('inlets', `${posts} posts`);
+  if (!Array.isArray(h.bots)) throw new SaveError('field', 'bots');
+  const bots: BotState[] = h.bots.map((b, k) => {
+    const block = num(b.block, `bots[${k}].block`);
+    const kk = count(b.k, `bots[${k}].k`);
+    if (!Number.isInteger(block) || block < -1 || block >= BLOCKS || kk > BLOCK_CELLS) throw new SaveError('field', `bots[${k}]`);
+    return { block, k: kk, acc: frac(b.acc, `bots[${k}].acc`) };
+  });
+  if (bots.length > botCap(derived)) throw new SaveError('bots', `${bots.length} bots`);
   if (!Array.isArray(h.colonies)) throw new SaveError('field', 'colonies');
   const colonies: Colony[] = h.colonies.map((c, k) => ({ u: num(c.u, `colonies[${k}].u`), v: num(c.v, `colonies[${k}].v`), acc: num(c.acc, `colonies[${k}].acc`) }));
   if (colonies.length > colonyCap(derived)) throw new SaveError('colonies', `${colonies.length} placed`);
   const pourInlet = num(h.pourInlet, 'pourInlet');
   if (!Number.isInteger(pourInlet) || pourInlet < -1 || pourInlet >= inlets.length) throw new SaveError('field', 'pourInlet');
+  const unloadInlet = num(h.unloadInlet, 'unloadInlet');
+  if (!Number.isInteger(unloadInlet) || unloadInlet < -1 || unloadInlet >= inlets.length) throw new SaveError('field', 'unloadInlet');
+  const hopperN = count(h.hopperN, 'hopperN');
+  const hopperMc = count(h.hopperMc, 'hopperMc');
+  if (hopperN === 0 && hopperMc !== 0) throw new SaveError('field', 'hopperMc');
   const money = count(h.money, 'money');
 
   return {
@@ -379,11 +463,18 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     pourInlet,
     pourRunN: count(h.pourRunN, 'pourRunN'),
     pourRunMc: count(h.pourRunMc, 'pourRunMc'),
+    hopperN,
+    hopperMc,
+    unloadInlet,
+    unloadAcc: num(h.unloadAcc, 'unloadAcc'),
+    unloadRunN: count(h.unloadRunN, 'unloadRunN'),
+    unloadRunMc: count(h.unloadRunMc, 'unloadRunMc'),
     money,
     earned: count(h.earned, 'earned'),
     valueBy: Float64Array.from(nums(h.valueBy, SRC_COUNT, 'valueBy').map((v, i) => count(v, `valueBy[${i}]`))),
     inlets,
     colonies,
+    bots,
     levels,
     debt: count(h.debt, 'debt'),
     act: Float64Array.from(nums(h.act, ACT_COUNT, 'act').map((v, i) => count(v, `act[${i}]`))),

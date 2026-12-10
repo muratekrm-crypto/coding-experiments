@@ -9,7 +9,7 @@
 
 import { G_COUNT, G_OTHER, groupOf, type Sim, type SimEvent } from '../sim/state.ts';
 
-export type LogKind = 'session' | 'buy' | 'cert' | 'zone' | 'total';
+export type LogKind = 'session' | 'buy' | 'cert' | 'zone' | 'away' | 'total';
 
 export interface LogEntry {
   /** Shift tick. */
@@ -19,6 +19,8 @@ export interface LogEntry {
   d: string;
   /**
    * buy: level, price (mc). cert: price (mc), 1 when on credit. zone: bonus (mc).
+   * away (d: how it ended): ticks gone, ticks credited, removed by ants, bots and
+   * posts, earned (mc) by the same, credit paid off (mc), tiles finished.
    * total: remaining, money, earned, then removal and value (mc) by source group.
    */
   n: number[];
@@ -28,7 +30,7 @@ export interface LogEntry {
 export const TOTAL_EVERY = 3600;
 /** The log never grows past this many lines (a whole shift needs about a tenth of it). */
 export const LOG_CAP = 20_000;
-const KINDS: ReadonlySet<string> = new Set<LogKind>(['session', 'buy', 'cert', 'zone', 'total']);
+const KINDS: ReadonlySet<string> = new Set<LogKind>(['session', 'buy', 'cert', 'zone', 'away', 'total']);
 
 export class RunLog {
   readonly entries: LogEntry[] = [];
@@ -83,6 +85,9 @@ export class RunLog {
         break;
       case 'zoneDone':
         this.add({ t, k: 'zone', d: String(ev.zone), n: [ev.bonus] });
+        break;
+      case 'away':
+        this.add({ t, k: 'away', d: ev.end, n: [ev.asked, ev.ticks, ...ev.removed, ...ev.mc, ev.repaid, ev.tiles] });
         break;
       default:
         break;

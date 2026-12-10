@@ -3,6 +3,7 @@
 // every HIST_TICKS the cumulative counters are written to a ring of snapshots.
 // Rates over any of the last ten minutes are differences of two snapshots.
 
+import { TOOL_RIDE } from '../content/tools.ts';
 import {
   ACT_FULL,
   ACT_IDLE,
@@ -27,17 +28,33 @@ export function recordActivity(sim: Sim): void {
   const s = sim.s;
   const p = s.p;
   const moving = p.ve * p.ve + p.vs * p.vs > 0.25;
-  const full = s.pouchN >= sim.d.pouchCap;
+  const riding = p.tool === TOOL_RIDE;
+  // while hooked up nothing fills: what the tools collect goes straight down the tube
+  const full = sim.hooked < 0 && (riding ? s.hopperN >= sim.d.hopperCap : s.pouchN >= sim.d.pouchCap);
   const using = s.tick - p.lastUse <= WORK_GRACE;
   let a: number;
-  if (s.pourInlet >= 0) a = ACT_POUR;
+  if (p.travelT > 0) a = ACT_WALK; // getting somewhere, if faster than walking
+  else if (s.pourInlet >= 0) a = ACT_POUR;
   else if (full && (!moving || s.tick === p.lastUse)) a = ACT_FULL;
   else if (using && !full) a = ACT_WORK;
+  else if (s.unloadInlet >= 0) a = ACT_POUR;
   else if (moving) a = ACT_WALK;
   else a = ACT_IDLE;
   s.act[a]++;
   if (a === ACT_WORK) s.toolWork[p.tool]++;
   if ((s.tick + 1) % HIST_TICKS === 0) snapshot(sim);
+}
+
+/**
+ * Move the shift clock on by `n` ticks with nobody at the controls (an absence,
+ * away.ts): no activity is counted, and the ring gets a snapshot at every
+ * HIST_TICKS boundary passed, as if those ticks had been stepped.
+ */
+export function passTicks(sim: Sim, n: number): void {
+  const s = sim.s;
+  const from = s.tick;
+  s.tick += n;
+  for (let k = Math.floor(from / HIST_TICKS) + 1; k * HIST_TICKS <= s.tick; k++) snapshot(sim);
 }
 
 /** Write the cumulative counters into the ring (also used to read "now"). */

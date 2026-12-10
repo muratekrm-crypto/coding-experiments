@@ -4,8 +4,8 @@
 // or the tube returns the player exactly to where they started.
 
 import { PASS_PROPS, PLAYER_RADIUS } from '../content/pass.ts';
-import { TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
-import { PI, TAU, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
+import { TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
+import { PI, TAU, clamp, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
 import { R_MAJOR, R_TUBE, V_MAX, ringAt } from './geom.ts';
 import { BTN_HOP, BTN_SPRINT, BTN_USE, DT, type InputFrame, type Sim } from './state.ts';
 
@@ -86,7 +86,6 @@ export function resolvePropStep(fromX: number, fromY: number, toX: number, toY: 
 export function movePlayer(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
   const p = s.p;
-  const d = sim.d;
   let mf = inp.mf;
   let ms = inp.ms;
   if (mf !== mf) mf = 0;
@@ -100,7 +99,64 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
   p.yaw = wrapPi(inp.yaw);
   p.aimYaw = wrapPi(inp.aimYaw);
   p.aimPitch = inp.aimPitch;
+  const riding = p.tool === TOOL_RIDE;
+  if (riding) {
+    drive(sim, inp);
+  } else {
+    walk(sim, mf, ms, mag, inp);
+  }
+  integrate(sim);
+  if (riding) {
+    // whatever the edge or the furniture took away is gone from the Glazier's speed too
+    p.rideV = p.ve * dcos(p.rideYaw) + p.vs * dsin(p.rideYaw);
+    return;
+  }
 
+  // The hop: it exists only because it feels good.
+  if (p.hop > 0 || p.hopVel > 0) {
+    p.hop += p.hopVel * DT;
+    p.hopVel -= TOOL_TUNING.gravity * DT;
+    if (p.hop <= 0) {
+      p.hop = 0;
+      p.hopVel = 0;
+      sim.ev.push({ t: 'land' });
+    }
+  } else if ((inp.buttons & BTN_HOP) !== 0 && (p.prevButtons & BTN_HOP) === 0) {
+    p.hopVel = TOOL_TUNING.hopSpeed;
+    p.hop = 1e-4;
+    sim.ev.push({ t: 'hop' });
+  }
+}
+
+/**
+ * The Glazier: forward and back are the throttle, left and right steer. Its
+ * heading is its own, so the camera can look anywhere while it drives.
+ */
+function drive(sim: Sim, inp: InputFrame): void {
+  const p = sim.s.p;
+  const d = sim.d;
+  let mf = inp.mf;
+  let ms = inp.ms;
+  if (mf !== mf) mf = 0;
+  if (ms !== ms) ms = 0;
+  mf = clamp(mf, -1, 1);
+  ms = clamp(ms, -1, 1);
+  // right (ms > 0) turns toward the right-hand side, which is a smaller heading
+  p.rideYaw = wrapPi(p.rideYaw - ms * TOOL_TUNING.rideTurnRate * DT);
+  const top = d.rideSpeed;
+  let want = mf * top;
+  const back = -TOOL_TUNING.rideReverse * top;
+  if (want < back) want = back;
+  const acc = TOOL_TUNING.rideAccel * DT;
+  const dv = want - p.rideV;
+  p.rideV += dv > acc ? acc : dv < -acc ? -acc : dv;
+  p.ve = p.rideV * dcos(p.rideYaw);
+  p.vs = p.rideV * dsin(p.rideYaw);
+}
+
+function walk(sim: Sim, mf: number, ms: number, mag: number, inp: InputFrame): void {
+  const p = sim.s.p;
+  const d = sim.d;
   const sprint = (inp.buttons & BTN_SPRINT) !== 0 && mf > 0.1;
   let speed = d.walkSpeed * (sprint ? d.sprintMult : 1);
   // A loaded scraper blade slows the walk; its levels win the speed back.
@@ -124,7 +180,11 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
     p.ve = 0;
     p.vs = 0;
   }
+}
 
+/** Move by the velocity for one tick: the frosting edge stops, the furniture of the Pass slides. */
+function integrate(sim: Sim): void {
+  const p = sim.s.p;
   p.stepE = 0;
   p.stepS = 0;
   if (p.ve !== 0 || p.vs !== 0) {
@@ -175,20 +235,5 @@ export function movePlayer(sim: Sim, inp: InputFrame): void {
     p.stepS = ds;
     p.u = u;
     p.v = v;
-  }
-
-  // The hop: it exists only because it feels good.
-  if (p.hop > 0 || p.hopVel > 0) {
-    p.hop += p.hopVel * DT;
-    p.hopVel -= TOOL_TUNING.gravity * DT;
-    if (p.hop <= 0) {
-      p.hop = 0;
-      p.hopVel = 0;
-      sim.ev.push({ t: 'land' });
-    }
-  } else if ((inp.buttons & BTN_HOP) !== 0 && (p.prevButtons & BTN_HOP) === 0) {
-    p.hopVel = TOOL_TUNING.hopSpeed;
-    p.hop = 1e-4;
-    sim.ev.push({ t: 'hop' });
   }
 }
