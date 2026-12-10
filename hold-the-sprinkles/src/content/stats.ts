@@ -130,6 +130,14 @@ export const STAT_DEFAULTS = {
   glazeSkate: 1,
   /** The Glazier empties its whole hopper at once at any inlet it passes. */
   rideOnPour: 0,
+  /** Popping-candy chains jump gaps of up to this many cells to the next vein. */
+  candyGap: 0,
+  /** A chain finishes every tile it passes through with this share or less left (0: never). */
+  chainSweep: 0,
+  /** A chain set off with the tweezers is paid as hand-plucked. */
+  handChains: 0,
+  /** Suction posts light the popping candy inside their circle. */
+  postCandy: 0,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -203,6 +211,10 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   sweepSpread: 'pct',
   glazeSkate: 'mult',
   rideOnPour: 'flag',
+  candyGap: 'count',
+  chainSweep: 'pct',
+  handChains: 'flag',
+  postCandy: 'flag',
 };
 
 /**

@@ -6,6 +6,7 @@ import { findItem } from '../content/catalog.ts';
 import { perkIndex } from '../content/perks.ts';
 import { buy, checkCredit } from './catalog.ts';
 import { creditAway } from './away.ts';
+import { updateChains } from './candy.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
@@ -89,6 +90,7 @@ export function step(sim: Sim, inp: InputFrame): void {
     updateHopper(sim);
   }
   updateCrew(sim);
+  updateChains(sim);
   checkCredit(sim);
   checkMilestones(sim);
   recordActivity(sim);

@@ -29,10 +29,10 @@ import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { MILESTONE_ORDER } from './stars.ts';
-import { GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
+import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Colony, type GameState, type Inlet, type PlayerState } from './state.ts';
-import { WORLD_GEN_VERSION, type World } from './worldgen.ts';
+import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop } from './state.ts';
+import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
 export const SAVE_FORMAT = 2;
 export const REGIONS = 64;
@@ -95,6 +95,9 @@ export interface SaveHeader {
   milestone: number;
   /** Perks held, by id. */
   perks: string[];
+  chains: Chain[];
+  pops: Pop[];
+  chainSeq: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -204,6 +207,9 @@ export function makeHeader(s: GameState): SaveHeader {
     starsBy: Array.from(s.starsBy),
     milestone: s.milestone,
     perks: PERKS.filter((_, i) => s.perks[i] === 1).map((p) => p.id),
+    chains: s.chains.map((c) => ({ ...c })),
+    pops: s.pops.map((p) => ({ ...p })),
+    chainSeq: s.chainSeq,
   };
 }
 
@@ -247,13 +253,14 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Schema 3 to 4: Gold Stars, milestones and perks arrived. No perks are held
- * and the milestone cursor starts at the beginning, so the milestones already
- * passed are paid, and announced, on the first tick. The stars for zones
- * already finished are counted from the mask by restoreState().
+ * Schema 3 to 4: Gold Stars, milestones, perks and popping candy arrived. No
+ * perks are held, no chain is burning, and the milestone cursor starts at the
+ * beginning, so the milestones already passed are paid, and announced, on the
+ * first tick. The stars for zones already finished are counted from the mask
+ * by restoreState().
  */
 function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
-  return { ...h, schema: 4, starsBy: new Array<number>(STAR_SOURCES.length).fill(0), milestone: 0, perks: [] };
+  return { ...h, schema: 4, starsBy: new Array<number>(STAR_SOURCES.length).fill(0), milestone: 0, perks: [], chains: [], pops: [], chainSeq: 0 };
 }
 
 /**
@@ -462,6 +469,29 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   for (const x of starsBy) earnedStars += x;
   if (spent > earnedStars) throw new SaveError('perks', `${spent} stars held in perks, ${earnedStars} earned`);
 
+  // Popping candy: every planned pop is a vein cell, due now or later, on a chain that is burning;
+  // each chain has exactly as many pops planned as it has pieces left.
+  const tick = num(h.tick, 'tick');
+  const chainSeq = count(h.chainSeq, 'chainSeq');
+  if (!Array.isArray(h.chains) || !Array.isArray(h.pops)) throw new SaveError('field', 'chains');
+  const chains: Chain[] = h.chains.map((c, k) => {
+    const src = count(c.src, `chains[${k}].src`);
+    if (src >= SRC_COUNT) throw new SaveError('field', `chains[${k}].src`);
+    return { id: count(c.id, `chains[${k}].id`), src, left: count(c.left, `chains[${k}].left`), pieces: count(c.pieces, `chains[${k}].pieces`), removed: count(c.removed, `chains[${k}].removed`), mc: count(c.mc, `chains[${k}].mc`) };
+  });
+  const pops: Pop[] = h.pops.map((p, k) => ({ at: count(p.at, `pops[${k}].at`), cell: count(p.cell, `pops[${k}].cell`), chain: count(p.chain, `pops[${k}].chain`) }));
+  const left = new Map<number, number>();
+  for (const c of chains) {
+    if (c.id >= chainSeq || left.has(c.id) || c.left < 1) throw new SaveError('chains', `chain ${c.id}`);
+    left.set(c.id, c.left);
+  }
+  for (const p of pops) {
+    const n = left.get(p.chain);
+    if (n === undefined || p.cell >= CELLS || !isCandyCell(world, p.cell) || p.at < tick) throw new SaveError('chains', `pop at cell ${p.cell}`);
+    left.set(p.chain, n - 1);
+  }
+  for (const [id, n] of left) if (n !== 0) throw new SaveError('chains', `chain ${id} has ${n} pops missing or extra`);
+
   const derived = freshDerived();
   deriveStats(levels, derived, perks);
 
@@ -542,5 +572,8 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     starsBy: Float64Array.from(starsBy),
     milestone,
     perks,
+    chains,
+    pops,
+    chainSeq,
   };
 }

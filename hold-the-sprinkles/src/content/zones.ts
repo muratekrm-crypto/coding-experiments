@@ -66,3 +66,9 @@ export const WORLD_GEN = {
 
 /** The house donut: every first shift uses this seed. */
 export const HOUSE_SEED = 0x7ab1e7;
+
+/**
+ * Popping candy as it burns: a chain reaches one more ring of its vein about
+ * every 40 ms (docs/SPEC.md, the feedback table), that is every 2.4 ticks.
+ */
+export const CANDY = { ringTicks: 2.4 } as const;

@@ -182,7 +182,8 @@ describe('perks', () => {
     check('earlySweep', true, 'stars');
     check('earlySweep', false, 'unknown'); // not held: nothing to put back
     check('nightShift', true, 'locked'); // needs the ants
-    check('candyJump', true, 'planned');
+    const planned = PERKS.find((q) => q.planned === true); // whichever is still to be built
+    if (planned !== undefined) check(planned.id, true, 'planned');
     check('noSuchPerk', true, 'unknown');
     giveStars(sim, 1);
     expect(applyCommand(sim, { t: 'perk', id: 'earlySweep', on: true })).toBe(true);

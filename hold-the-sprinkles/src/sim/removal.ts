@@ -12,6 +12,7 @@ import { ZONE_STARS } from '../content/perks.ts';
 import { ZONES } from '../content/zones.ts';
 import { GU_SHIFT, TILE_SHIFT, TILES, TU, TU_SHIFT, TV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
+import { maybeLight } from './fuse.ts';
 import { addStars } from './stars.ts';
 import { markDirty, pushFx, type Sim } from './state.ts';
 
@@ -58,6 +59,7 @@ export function removeBits(sim: Sim, cell: number, bits: number, src: number): n
   s.remaining -= n;
   s.removedBy[src] += n;
   markDirty(sim, tile);
+  maybeLight(sim, cell, m, src);
   if (s.tileDone[tile] === 0 && s.tileRem[tile] <= sim.sweepAt[tile]) sweepTile(sim, tile, src);
   return n;
 }
@@ -95,6 +97,7 @@ export function sweepTile(sim: Sim, tile: number, src: number): void {
       s.rem[cell] &= ~m;
       n += popcount16(m);
       pushFx(sim, cell, m, src);
+      maybeLight(sim, cell, m, src);
     }
   }
   if (n > 0) {

@@ -862,3 +862,43 @@ Numbered, newest last. One or two sentences of reasoning each.
   stars counted from the mask, and the milestone cursor at the start, so the milestones already passed
   are paid and announced on the first tick; loading refuses a cursor ahead of the counter, milestone or
   zone stars that do not match it, and perks that cost more than was earned.
+- **D129. Popping candy: the player's verb, planned when lit, popped ring by ring.** A piece of popping
+  candy is the lowest starting sprinkle of a vein cell, one of the 31,415,926 like any other. When the
+  player's tools take one (a pluck, the brush, the scraper, the vac, the Glazier, the fan, the flies, or a
+  Clean Sweep any of these set off), its fuse is lit. The crew take pieces quietly, so a chain is always
+  the player's own doing and the active player stays the largest contributor (pillar 3); the postCandy perk
+  lets suction posts light them. The chain is planned the moment it is lit: a breadth-first walk over the
+  vein's pieces still in place, in certified zones, one cell apart (the candyJump perk: up to four, a gap of
+  three), each ring popping `CANDY.ringTicks` = 2.4 ticks (40 ms) after the one before, the lit piece in the
+  same tick. Each pop takes every sprinkle in the 5 by 5 square around its cell, paid at once at the
+  zone's tool rate (no pouch), credited to the source that lit it; handChains pays a chain lit by the
+  tweezers at the hand rate, and chainSweep finishes every tile a blast touches that has 10% or less left.
+  A chain follows its own vein: its blasts take other veins' pieces quietly (they light nothing), a piece
+  already planned is not lit again, and it stops at a zone with no certificate, so one light never runs
+  over the donut and the size of a chain is what the vein shows. Planning once and popping from a list
+  keeps the wave exact, the save small (the remaining pops and the chain's tallies, schema 4) and the
+  outcome independent of what else happens while it burns. On the house donut, lighting every vein once
+  from its first piece (a one-off measurement) gives chains averaging 51 pieces and 2,460 sprinkles in zone 3,
+  rising to 280 pieces and 14,558 in zone 10 (largest 1,161 pieces, 57,192 sprinkles, 21 s of burning
+  where veins cross), and 4.8% of the donut altogether, as the world generator's 4.5% area share planned.
+  Tests: tests/rules/candy.test.ts (11 tests; thirteen mutations of the rules, from dropping a light hook
+  to letting blasts light, each fail one or more of them).
+- **D130. Popping candy moves the second hour: the vac's suction levels are repriced.** With chains in
+  the rules the reference player lights 44 chains by 2:00 on the house seed, 3% to 6% of the income of
+  each ten minutes from 0:50 on, and chain money comes at once, in lumps, not by the pouch. The player
+  therefore affords the 60-90 levels a little sooner (paying back slower when bought: scraper width 6
+  at 21:32, against 14:32 with every fuse held quiet) and the 90-120 levels pay back faster, so the
+  house seed missed "median payback rises smoothly" (90-120 at 17:01 against 21:20 for 60-90, under the
+  four fifths the band allows); the other four seeds met it. The vac's suction levels, bought from 1:35,
+  paid back in 9 to 22 minutes against a target of about 20 at that hour (design.ts `paybackTarget`), and
+  the payback fit (`tools/balance/fit.ts`, payback mode from minute 60, every row but rate and value
+  rows held) also wants them dearer: levels 2 to 6 go from $15,000, $20,000, $25,000, $30,000, $50,000
+  to $20,000, $30,000, $40,000, $60,000, $100,000 (level 1 stays at the vac's own price). The fit's
+  other suggestions (tile and zone bonuses at a quarter to a thirteenth of their prices, cheaper
+  first-hour rows) were not taken: its error barely fell over twelve rounds, and the full refit belongs
+  to the M4 balance pass, after tips, finds and perks have moved the economy too. With the change every
+  gated band is met on every seed of the matrix (50 runs): the 90-120 medians are 16:11 to 19:55, the
+  share at 2:00 6.6-7.3%, the player's own share of removal 53.6-57.2% for the reference player and
+  43.9-58.7% for the fast expert (it was 52.6-55.9%: a slower vac leaves more to the crew; the band's
+  floor is 40%). The reported longest gap between new things grew to 20:51 on the house seed (was 12:41);
+  tickets and finds are the beats that fill those gaps, and the novelty-gap band is gated at the M4 exit.

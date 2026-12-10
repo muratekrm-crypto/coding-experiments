@@ -73,7 +73,7 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'vac.unlock', branch: 'hands', group: 'vac', stat: 'vacUnlocked', kind: 'unlock', values: [1], price: [12_000], requires: [['scraper.width', 3]] },
   { id: 'vac.range', branch: 'hands', group: 'vac', stat: 'vacRange', kind: 'convenience', values: [5.2, 6, 7, 8.2, 9.5], price: [12_000, 15_000, 20_000, 50_000, 100_000], requires: [['vac.unlock', 1]], worth: 0.05 },
   { id: 'vac.cone', branch: 'hands', group: 'vac', stat: 'vacCone', kind: 'convenience', values: [19, 22, 26, 30], price: [12_000, 15_000, 20_000, 80_000], requires: [['vac.unlock', 1]], worth: 0.04 },
-  { id: 'vac.suction', branch: 'hands', group: 'vac', stat: 'vacSuction', kind: 'rate', values: [720, 800, 880, 970, 1200, 1500], price: [12_000, 15_000, 20_000, 25_000, 30_000, 50_000], requires: [['vac.unlock', 1]] },
+  { id: 'vac.suction', branch: 'hands', group: 'vac', stat: 'vacSuction', kind: 'rate', values: [720, 800, 880, 970, 1200, 1500], price: [12_000, 20_000, 30_000, 40_000, 60_000, 100_000], requires: [['vac.unlock', 1]] },
   { id: 'ride.unlock', branch: 'hands', group: 'ride', stat: 'rideUnlocked', kind: 'unlock', values: [1], price: [150_000], requires: [['vac.suction', 3]] },
   { id: 'ride.deck', branch: 'hands', group: 'ride', stat: 'deckWidth', kind: 'rate', values: [3.65, 4.02, 4.43, 4.88, 5.37], price: [200_000, 250_000, 300_000, 400_000, 500_000], requires: [['ride.unlock', 1]] },
   { id: 'ride.speed', branch: 'hands', group: 'ride', stat: 'rideSpeed', kind: 'rate', values: [6.2, 6.85, 7.55, 8.35], price: [200_000, 250_000, 300_000, 400_000], requires: [['ride.unlock', 1]] },

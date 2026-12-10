@@ -259,6 +259,31 @@ export interface GameState {
   milestone: number;
   /** Perks held, in PERKS order: 1 = held. What they cost is out of the stars until put back. */
   perks: Uint8Array;
+
+  // --- popping candy ---
+  /** Chains burning, and the pops planned for them (in the order planned). */
+  chains: Chain[];
+  pops: Pop[];
+  /** The id the next chain gets. */
+  chainSeq: number;
+}
+
+/** A popping-candy chain that is burning: who lit it, the pieces still to pop, and what it has done so far. */
+export interface Chain {
+  id: number;
+  src: number;
+  left: number;
+  pieces: number;
+  removed: number;
+  /** Paid so far, mc. */
+  mc: number;
+}
+
+/** One planned pop: a vein cell, the tick it pops at, and the chain it belongs to. */
+export interface Pop {
+  at: number;
+  cell: number;
+  chain: number;
 }
 
 export interface AimState {
@@ -315,6 +340,12 @@ export type SimEvent =
   | { t: 'milestone'; index: number; stars: number }
   /** Stars arrived (`from` indexes STAR_SOURCES). */
   | { t: 'stars'; from: number; n: number }
+  /** A popping-candy fuse was lit at `cell`: the chain will pop `pieces` pieces. */
+  | { t: 'fuse'; chain: number; cell: number; src: number; pieces: number }
+  /** A piece popped, taking `n` sprinkles around it. */
+  | { t: 'pop'; cell: number; chain: number; n: number }
+  /** A chain has burnt out: its size and what it earned. */
+  | { t: 'chain'; chain: number; src: number; pieces: number; removed: number; mc: number }
   /** A perk was taken (on) or put back for its refund (off) at the Pass. */
   | { t: 'perk'; id: string; on: boolean }
   | { t: 'refused'; why: RefuseReason }
@@ -546,6 +577,9 @@ export function newGameState(world: World, mode: number): GameState {
     starsBy: new Float64Array(STAR_SOURCES.length),
     milestone: 0,
     perks: new Uint8Array(PERKS.length),
+    chains: [],
+    pops: [],
+    chainSeq: 0,
   };
 }
 

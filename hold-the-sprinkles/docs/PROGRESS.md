@@ -19,15 +19,32 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
+- Finds and the dowsing fork (rules): uncovering, glints, picking up, stars and bonuses, the fork's
+  warmth, needle and distance, pinning, quiet widening, the Hair; perks glintRange, crewReports,
+  forkCandy.
 - Tickets and the tutorial: the first four tickets teach the verbs (D85), then one every 7.3 minutes of
   the planned curve, with the ticket slots, swap and tips; the five-minute real-input test with the
   tutorial tickets (D115).
-- Milestones (D84): the 1-2-5 ladder, the tenths with their extra shares, the countdown, staged.
-- Stars and perks with refunds: 24 rule-changing perks costing exactly the 154 stars of a complete run.
-- Finds and the dowsing fork; popping candy in its veins; the small moments (mug drip, housefly, lunch
-  rush).
+- The small moments (mug drip, housefly, lunch rush) and the remaining perks.
+- Bots that take tickets, use the fork and pick perks; then the interface for all of it (rail, Lost &
+  Found, perk board, ceremonies, handbook), the candy's look and its wave (reduced flashing respected).
 - Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
   again, since tips, perks and chains all move the economy.
+
+### Done in M4 so far
+- Gold Stars, milestones and perks in the rules (D128): stars by source, the milestone cursor, perks set
+  stats and are put back for their full price at the Pass; schema 4 saves. Tests:
+  tests/rules/stars.test.ts, the schema 4 tests in tests/rules/serialize.test.ts.
+- Popping candy in the rules (D129): fuses lit by the player's tools, chains planned at lighting and
+  popped ring by ring every 40 ms, paid at once; perks candyJump, chainSweep, handChains, postCandy;
+  chains saved mid-burn. Tests: tests/rules/candy.test.ts. Chains moved the second hour's paybacks; the
+  vac's suction levels were repriced (D130), and every gated band is met on every seed again.
+
+### Open in M4
+- The reported longest gap between new things is 20:51 on the house seed (D130); tickets and finds are
+  the beats that fill it, and the novelty-gap band is gated at the M4 exit.
+- The fast expert's own share of removal is down to 43.9% on seed 44 (floor 40%; D130): watch it as
+  perks and crew rows change.
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
