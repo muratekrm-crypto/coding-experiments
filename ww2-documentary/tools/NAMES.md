@@ -133,6 +133,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Bernard Wasserstein | Bernard Wasserstein | historian |
 | Çağhan Sarı | Çağhan Sarı | historian (BELLEK, 2021) |
 | Alan Stripp | Alan Stripp | co-editor (Codebreakers, with F. H. Hinsley) |
+| C. P. Stacey | C. P. Stacey | historian (Canadian Army official history) |
+| Stetson Conn | Stetson Conn | historian (U.S. Army Center of Military History) |
+| Byron Fairchild | Byron Fairchild | historian (U.S. Army Center of Military History) |
 
 ## Places
 | English | Turkish |
@@ -348,6 +351,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Romania | Romanya |
 | Palestine (British Mandate) | Filistin |
 | European Türkiye | Türkiye’nin Avrupa kısmı |
+| Argentia (Newfoundland) | Argentia (on maps “argentia”) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -437,6 +441,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Commission on Wartime Relocation and Internment of Civilians (CWRIC), Personal Justice Denied (1982) | Savaş Döneminde Sivillerin Yeniden Yerleştirilmesi ve Enterne Edilmesi Komisyonu (CWRIC), Personal Justice Denied (1982) |
 | House of the Wannsee Conference | Wannsee Konferansı Evi (House of the Wannsee Conference) |
 | MacArthur Memorial | MacArthur Anıt Müzesi (MacArthur Memorial) |
+| U.S. Navy | ABD Donanması (capitals ABD DONANMASI) |
+| Canadian Army official history | Kanada Kara Kuvvetleri resmî tarihi (capitals KANADA KARA KUVVETLERİ RESMÎ TARİHİ) |
+| Soviet Foreign Ministry | SSCB Dışişleri Bakanlığı |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -551,3 +558,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Warsaw ghetto | Varşova gettosu (capitals VARŞOVA GETTOSU) |
 | carrier (aircraft carrier) | uçak gemisi |
 | dive bomber | pike bombardıman uçağı |
+| Building the Navy’s Bases in World War II | Building the Navy’s Bases in World War II (title kept in English) |
+| Six Years of War | Six Years of War |
+| The Framework of Hemisphere Defense | The Framework of Hemisphere Defense |
+| Perepiska (the Soviet Foreign Ministry’s edition of Stalin’s wartime correspondence with the British and U.S. leaders) | Perepiska |
+| British, Indian and Soviet troops (Iran, 1941) | İngiliz, Hint ve Sovyet birlikleri |
