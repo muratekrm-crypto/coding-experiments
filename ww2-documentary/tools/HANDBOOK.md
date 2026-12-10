@@ -46,6 +46,10 @@ in the script says no more than the source does.
   The rule is about ministries' and governments' press offices: a state historical institute, archive or museum
   (the IPN, the Bundesarchiv, a national archive) counts as institutional on any of its pages, its branches' articles
   included, whatever its domain (decided 2026-12-10, episode 5).
+  A publication its own institution has retired is not accepted: the U.S. Office of the Historian's essays
+  "Milestones in the History of U.S. Foreign Relations" (history.state.gov/milestones; the Office's notice: "has been
+  retired", "no longer being maintained") count for no claim; Foreign Relations of the United States (FRUS, its
+  documents edition) stays accepted (decided 2026-12-10, episode 38).
 - **Independent** = different authors and institutions, and neither gives the other as its source for the fact.
 - When good sources disagree: follow the scholarly consensus, give a figure as a RANGE and say whose estimate
   it is; where there is no consensus say it is disputed or leave it out. A judgement ("the turning point") is
