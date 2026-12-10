@@ -6,7 +6,7 @@
 import { PASS_PROPS, PLAYER_RADIUS } from '../content/pass.ts';
 import { TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
 import { PI, TAU, clamp, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
-import { R_MAJOR, R_TUBE, V_MAX, ringAt } from './geom.ts';
+import { R_MAJOR, R_TUBE, V_MAX, cellAt, ringAt, tileOfCell } from './geom.ts';
 import { BTN_HOP, BTN_SPRINT, BTN_USE, DT, type InputFrame, type Sim } from './state.ts';
 
 /** Set false only by the loop-closure test, which walks all the way around the tube. */
@@ -162,6 +162,8 @@ function walk(sim: Sim, mf: number, ms: number, mag: number, inp: InputFrame): v
   const d = sim.d;
   const sprint = (inp.buttons & BTN_SPRINT) !== 0 && mf > 0.1;
   let speed = d.walkSpeed * (sprint ? d.sprintMult : 1);
+  // On a finished tile the player skates when the perk is held: clean glaze is for skating.
+  if (d.glazeSkate !== 1 && sim.s.tileDone[tileOfCell(cellAt(p.u, p.v))] !== 0) speed *= d.glazeSkate;
   // A loaded scraper blade slows the walk; its levels win the speed back.
   if (p.tool === TOOL_SCRAPER && p.load > 0 && (inp.buttons & BTN_USE) !== 0 && speed > d.pushSpeed) speed = d.pushSpeed;
   const cy = dcos(p.yaw);

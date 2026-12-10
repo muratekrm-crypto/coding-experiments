@@ -17,14 +17,18 @@
 // Formats: 1 was the toy (M1). 2 adds the catalog levels, the credit debt, ant
 // colonies and the Time Clock's counters. migrateHeader() turns a format 1
 // header into a format 2 one; restoreState() then fixes what a format 1 save
-// could not know (which tiles are finished).
+// could not know (which tiles are finished). Inside format 2, the state schema
+// grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones and
+// perks (M4).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
+import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
+import { MILESTONE_ORDER } from './stars.ts';
 import { GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
 import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Colony, type GameState, type Inlet, type PlayerState } from './state.ts';
@@ -86,6 +90,11 @@ export interface SaveHeader {
   toolWork: number[];
   hist: number[];
   histN: number;
+  /** Stars earned, by source (STAR_SOURCES order). */
+  starsBy: number[];
+  milestone: number;
+  /** Perks held, by id. */
+  perks: string[];
 }
 
 export function regionOfTile(tile: number): number {
@@ -192,6 +201,9 @@ export function makeHeader(s: GameState): SaveHeader {
     toolWork: Array.from(s.toolWork),
     hist: Array.from(s.hist),
     histN: s.histN,
+    starsBy: Array.from(s.starsBy),
+    milestone: s.milestone,
+    perks: PERKS.filter((_, i) => s.perks[i] === 1).map((p) => p.id),
   };
 }
 
@@ -202,7 +214,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -235,13 +247,23 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 3 to 4: Gold Stars, milestones and perks arrived. No perks are held
+ * and the milestone cursor starts at the beginning, so the milestones already
+ * passed are paid, and announced, on the first tick. The stars for zones
+ * already finished are counted from the mask by restoreState().
+ */
+function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
+  return { ...h, schema: 4, starsBy: new Array<number>(STAR_SOURCES.length).fill(0), milestone: 0, perks: [] };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
  * with it, as a new game would have it. Returns the header and the format it
  * came from.
  */
-export function migrateHeader(raw: unknown): { header: SaveHeader; from: number } {
+export function migrateHeader(raw: unknown): { header: SaveHeader; from: number; fromSchema: number } {
   if (!raw || typeof raw !== 'object') throw new SaveError('header');
   let h = raw as Record<string, unknown>;
   const from = h.format;
@@ -263,8 +285,10 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number 
   } else if (from !== SAVE_FORMAT) {
     throw new SaveError('format', String(from));
   }
+  const fromSchema = h.schema as number;
   if (h.schema === 2) h = schema2to3(h);
-  return { header: h as unknown as SaveHeader, from };
+  if (h.schema === 3) h = schema3to4(h);
+  return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
 /**
@@ -308,7 +332,7 @@ const count = (x: unknown, what: string): number => {
  * breaks the counter's invariants.
  */
 export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[], tileFlags: Uint8Array): GameState {
-  const { header: h, from } = migrateHeader(raw);
+  const { header: h, from, fromSchema } = migrateHeader(raw);
   if (h.schema !== STATE_SCHEMA) throw new SaveError('schema', String(h.schema));
   if (h.worldGen !== WORLD_GEN_VERSION || h.worldTable !== WORLD_TABLE_VERSION) throw new SaveError('world version');
   if (h.seed !== world.seed) throw new SaveError('seed');
@@ -410,8 +434,36 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     for (let k = 0; k < certs; k++) if (certItem.zones![k] === z) want = 1;
     if (zoneCert[z] !== want) throw new SaveError('certificates', `zone ${z}`);
   }
+  // Gold Stars: the milestone cursor never runs ahead of the counter and its stars match it;
+  // the zone stars match the zones finished; the perks held cost no more than was earned.
+  const starsBy = nums(h.starsBy, STAR_SOURCES.length, 'starsBy').map((v, i) => count(v, `starsBy[${i}]`));
+  const milestone = count(h.milestone, 'milestone');
+  const removedNow = TOTAL_SPRINKLES - remaining;
+  let passed = 0;
+  let milestoneStars = 0;
+  while (passed < MILESTONE_ORDER.length && MILESTONE_ORDER[passed].at <= removedNow) passed++;
+  if (milestone > passed) throw new SaveError('milestone', `${milestone} reached, the counter allows ${passed}`);
+  for (let k = 0; k < milestone; k++) milestoneStars += MILESTONE_ORDER[k].def.stars;
+  if (starsBy[0] !== milestoneStars) throw new SaveError('stars', `${starsBy[0]} from milestones, ${milestoneStars} expected`);
+  let zonesDone = 0;
+  for (let z = 1; z <= ZONES.length; z++) if (zoneRem[z] === 0 && world.zoneStart[z] > 0) zonesDone++;
+  if (fromSchema < 4) starsBy[1] = ZONE_STARS * zonesDone;
+  else if (starsBy[1] !== ZONE_STARS * zonesDone) throw new SaveError('stars', `${starsBy[1]} from zones, ${zonesDone} zones finished`);
+  if (!Array.isArray(h.perks)) throw new SaveError('field', 'perks');
+  const perks = new Uint8Array(PERKS.length);
+  let spent = 0;
+  for (const id of h.perks) {
+    const i = typeof id === 'string' ? perkIndex(id) : -1;
+    if (i < 0 || perks[i] === 1) throw new SaveError('perks', `perk ${String(id)}`);
+    perks[i] = 1;
+    spent += PERKS[i].price;
+  }
+  let earnedStars = 0;
+  for (const x of starsBy) earnedStars += x;
+  if (spent > earnedStars) throw new SaveError('perks', `${spent} stars held in perks, ${earnedStars} earned`);
+
   const derived = freshDerived();
-  deriveStats(levels, derived);
+  deriveStats(levels, derived, perks);
 
   if (!Array.isArray(h.inlets) || h.inlets.length < 1) throw new SaveError('field', 'inlets');
   const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), acc: frac(i.acc, `inlets[${k}].acc`) }));
@@ -487,5 +539,8 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     toolWork: Float64Array.from(nums(h.toolWork, 6, 'toolWork').map((v, i) => count(v, `toolWork[${i}]`))),
     hist: Float64Array.from(nums(h.hist, HIST_LEN * H_W, 'hist').map((v, i) => count(v, `hist[${i}]`))),
     histN: count(h.histN, 'histN'),
+    starsBy: Float64Array.from(starsBy),
+    milestone,
+    perks,
   };
 }

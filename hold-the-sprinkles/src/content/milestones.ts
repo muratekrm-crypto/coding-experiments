@@ -11,10 +11,8 @@
 // stretches with 3-and-7 rungs and with 12.5%, 15%, 25% and 35%: see
 // docs/DECISIONS.md D84. tests/content/systems.test.ts checks the spacing on
 // the planned curve (tools/balance/design.ts); the balance simulator measures
-// it on the real one once milestones are built (M4), and the thresholds are
-// chosen again from that.
-//
-// Planned (M4): first values; the ceremony text is written when the system is built.
+// it on the real one (docs/BALANCE.md), and the thresholds are chosen from that.
+// The rules pay them in the order they come (src/sim/stars.ts).
 
 export type MilestoneKind = 'ladder' | 'share' | 'countdown';
 
@@ -26,10 +24,10 @@ export interface MilestoneDef {
   planned?: boolean;
 }
 
-const ladder = (n: number): MilestoneDef => ({ kind: 'ladder', n, stars: 1, planned: true });
+const ladder = (n: number): MilestoneDef => ({ kind: 'ladder', n, stars: 1 });
 /** Tenths of the donut pay two stars; the shares between them pay one. */
-const share = (n: number): MilestoneDef => ({ kind: 'share', n, stars: Math.round(n * 1000) % 100 === 0 ? 2 : 1, planned: true });
-const left = (n: number): MilestoneDef => ({ kind: 'countdown', n, stars: 1, planned: true });
+const share = (n: number): MilestoneDef => ({ kind: 'share', n, stars: Math.round(n * 1000) % 100 === 0 ? 2 : 1 });
+const left = (n: number): MilestoneDef => ({ kind: 'countdown', n, stars: 1 });
 
 export const MILESTONES: readonly MilestoneDef[] = [
   ...[1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 300_000, 500_000, 700_000, 1_000_000, 1_500_000, 2_000_000, 2_500_000].map(ladder),

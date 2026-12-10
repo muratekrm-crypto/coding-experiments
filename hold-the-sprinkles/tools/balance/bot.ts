@@ -72,6 +72,7 @@ import {
   blockWorkable,
   colonyIdle,
   freeToPlace,
+  hookupReach,
   hopperRoom,
   inletInReach,
   postIdle,
@@ -1601,7 +1602,7 @@ export class Bot {
     }
     // an inlet at the work: a new one where the player stands, or a stale one moved there on the map
     const hook = sim.d.hookupUnlocked >= 1;
-    const placeAt = hook ? sim.d.hookupRange - HOOK_MARGIN : PLACE_DIST;
+    const placeAt = hook ? hookupReach(sim) - HOOK_MARGIN : PLACE_DIST;
     const moveAt = hook ? placeAt : FETCH_DIST;
     let moveInlet = -1;
     if (this.tile >= 0 || this.lanes) {

@@ -283,15 +283,25 @@ describe('perks', () => {
     expect(PERKS.length).toBeLessThanOrEqual(28);
     expectUnique(PERKS.map((p) => p.id));
     for (const id of ['colourChain', 'earlySweep', 'candyJump', 'nightShift']) expect(PERKS.map((p) => p.id)).toContain(id);
+    const setBy = new Map<string, string>();
     for (const p of PERKS) {
       expect(Number.isInteger(p.price) && p.price >= 1, p.id).toBe(true);
       expectNeeds(p.needs, p.id);
-      expect(p.planned, p.id).toBe(true);
+      if (p.planned) continue;
+      // a built perk changes the rules through stats they read, and no two perks set the same one
+      const keys = Object.keys(p.sets ?? {});
+      expect(keys.length, p.id).toBeGreaterThan(0);
+      for (const k of keys) {
+        expect(STAT_KEYS as string[], p.id).toContain(k);
+        expect(setBy.get(k), `${p.id} and ${setBy.get(k)} both set ${k}`).toBeUndefined();
+        setBy.set(k, p.id);
+        expect(p.sets![k as keyof typeof p.sets], p.id).not.toBe(STAT_DEFAULTS[k as keyof typeof STAT_DEFAULTS]);
+      }
     }
     // "Clean Sweep triggers at 6% instead of 3%"; "crew keep working twice as long while the player is away"
     expect(STAT_DEFAULTS.sweepShare).toBe(0.03);
-    expect(PERKS.find((p) => p.id === 'earlySweep')!.params).toEqual({ sweepShare: 0.06 });
-    expect(PERKS.find((p) => p.id === 'nightShift')!.params).toEqual({ awayMinutes: 2 * 30 });
+    expect(PERKS.find((p) => p.id === 'earlySweep')!.sets).toEqual({ sweepShare: 0.06 });
+    expect(PERKS.find((p) => p.id === 'nightShift')!.sets).toEqual({ awayMinutes: 2 * 30 });
   });
 
   it('costs, all together, exactly what a complete run earns: every ticket, find, milestone and zone', () => {

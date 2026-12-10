@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogIndex } from '../../src/content/catalog.ts';
+import { ZONE_STARS, perkIndex } from '../../src/content/perks.ts';
 import { TOOL_RIDE } from '../../src/content/tools.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
@@ -25,6 +26,7 @@ import {
   refreshDerived,
   restoreState,
   step,
+  sweepTile,
   unreadable,
   type SaveHeader,
   type Sim,
@@ -220,7 +222,7 @@ describe('saves, format 2 (the economy)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.format = 1;
     old.schema = 1;
-    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS]) delete old[k];
+    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
     for (const k of ['lastUse', 'load', 'stepE', 'stepS', ...SCHEMA3_PLAYER]) delete p[k];
@@ -250,6 +252,8 @@ describe('saves, format 2 (the economy)', () => {
 
 /** What schema 3 (M3, logistics and crew) added to the header and to the player. */
 const SCHEMA3_FIELDS = ['hopperN', 'hopperMc', 'unloadInlet', 'unloadAcc', 'unloadRunN', 'unloadRunMc', 'bots'];
+/** What schema 4 (M4, Gold Stars and perks) added to the header. */
+const SCHEMA4_FIELDS = ['starsBy', 'milestone', 'perks'];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
 
 /** Turn a schema 3 header's inlets back into what schema 2 wrote (an unused 'load' where 'acc' is now). */
@@ -268,7 +272,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     expect(old.schema).toBe(STATE_SCHEMA);
     old.schema = 2;
-    for (const k of SCHEMA3_FIELDS) delete old[k];
+    for (const k of [...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
     for (const k of SCHEMA3_PLAYER) delete p[k];
@@ -366,5 +370,76 @@ describe('saves, schema 3 (logistics and crew)', () => {
     expectRefused(with_({ bots: [{ block: 3, k: 0, acc: 0 } as typeof bot] }), 'field');
     expectRefused(with_({ p: { ...h.p, travelT: 100_000 } }), 'field');
     expectRefused(with_({ p: { ...h.p, travelKind: 2 } }), 'field');
+  });
+});
+
+describe('saves, schema 4 (Gold Stars and perks)', () => {
+  const w = worldFor();
+
+  /** Zone 1 finished by the ants (its stars and the first rungs paid), and the wide chute held. */
+  function starred(): Sim {
+    const sim = newSim();
+    for (let t = 0; t < sim.world.tileZone.length; t++) if (sim.world.tileZone[t] === 1 && sim.s.tileDone[t] === 0) sweepTile(sim, t, SRC_ANTS);
+    step(sim, neutralInput(sim.s.p.yaw));
+    expect(sim.s.milestone).toBeGreaterThanOrEqual(4);
+    expect(sim.s.starsBy[1]).toBe(ZONE_STARS);
+    expect(applyCommand(sim, { t: 'perk', id: 'wideChute', on: true })).toBe(true);
+    sim.ev.length = 0;
+    return sim;
+  }
+
+  it('round-trips the stars by source, the milestone cursor and the perks held', () => {
+    const sim = starred();
+    const back = load(snapshot(sim));
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    expect(back.s.perks[perkIndex('wideChute')]).toBe(1);
+    expect(back.d.inletReach).toBe(2);
+    expect(snapshot(back).json).toBe(snapshot(sim).json);
+    // and it plays on: no milestone is paid twice
+    step(back, neutralInput(back.s.p.yaw));
+    expect(back.ev.filter((e) => e.t === 'milestone')).toEqual([]);
+  });
+
+  it('migrates a schema 3 save: the zone stars counted from the mask, the milestones passed paid on the first tick, no perks', () => {
+    const sim = starred();
+    expect(applyCommand(sim, { t: 'perk', id: 'wideChute', on: false })).toBe(true);
+    const snap = snapshot(sim);
+    // exactly the fields schema 3 wrote (src/sim/serialize.ts at the M3 exit)
+    const old = JSON.parse(snap.json) as Record<string, unknown>;
+    old.schema = 3;
+    for (const k of SCHEMA4_FIELDS) delete old[k];
+    expect(unreadable(old)).toBeNull();
+    const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
+    expect(s.schema).toBe(STATE_SCHEMA);
+    expect(Array.from(s.starsBy)).toEqual([0, ZONE_STARS, 0, 0]);
+    expect(s.milestone).toBe(0);
+    expect(s.perks.every((x) => x === 0)).toBe(true);
+    const back = attachSim(w, s);
+    refreshDerived(back);
+    step(back, neutralInput(back.s.p.yaw));
+    expect(back.ev.filter((e) => e.t === 'milestone').length).toBe(sim.s.milestone);
+    expect(Array.from(back.s.starsBy)).toEqual(Array.from(sim.s.starsBy));
+  });
+
+  it('refuses stars and perks that do not add up', () => {
+    const sim = starred();
+    const snap = snapshot(sim);
+    const h = snap.header;
+    const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snap.regions, snap.tileDone);
+    // the cursor cannot run ahead of the counter, and its stars must match it
+    expectRefused(with_({ milestone: h.milestone + 1 }), 'milestone');
+    expectRefused(with_({ starsBy: [h.starsBy[0] + 1, h.starsBy[1], h.starsBy[2], h.starsBy[3]] }), 'stars');
+    // the zone stars must match the zones finished
+    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1] + ZONE_STARS, h.starsBy[2], h.starsBy[3]] }), 'stars');
+    // perks: known, held once, and costing no more than was earned
+    expectRefused(with_({ perks: ['wideChute', 'wideChute'] }), 'perks');
+    expectRefused(with_({ perks: ['noSuchPerk'] }), 'perks');
+    expectRefused(with_({ perks: ['wideChute', 'earlySweep', 'colourChain'] }), 'perks');
+    // malformed fields
+    expectRefused(with_({ starsBy: [1, 2] }), 'field');
+    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1], -1, 0] }), 'field');
+    expectRefused(with_({ milestone: 0.5 }), 'field');
+    expectRefused(with_({ perks: 'wideChute' as unknown as string[] }), 'field');
+    expect(() => load(snap)).not.toThrow();
   });
 });

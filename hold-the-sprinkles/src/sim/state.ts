@@ -3,6 +3,7 @@
 // queues, scratch buffers) lives beside it in Sim.
 
 import { CATALOG } from '../content/catalog.ts';
+import { PERKS, STAR_SOURCES } from '../content/perks.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
 import { SPAWN, passProp } from '../content/pass.ts';
 import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
@@ -20,7 +21,7 @@ export const DT = 1 / TICK_HZ;
  * (an inlet's unused 'load' became 'acc'); busbots. serialize.ts migrates older
  * shapes.
  */
-export const STATE_SCHEMA = 3;
+export const STATE_SCHEMA = 4;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -250,6 +251,14 @@ export interface GameState {
   /** Ring of snapshots (H_W numbers each) taken every HIST_TICKS; histN snapshots written so far. */
   hist: Float64Array;
   histN: number;
+
+  // --- Gold Stars and perks ---
+  /** Stars earned so far, by where they came from (STAR_SOURCES order). Spent stars stay counted here. */
+  starsBy: Float64Array;
+  /** How many milestones have been reached (an index into the milestones in the order they come). */
+  milestone: number;
+  /** Perks held, in PERKS order: 1 = held. What they cost is out of the stars until put back. */
+  perks: Uint8Array;
 }
 
 export interface AimState {
@@ -302,6 +311,12 @@ export type SimEvent =
       zones: number[];
       credit: number[];
     }
+  /** A milestone was reached: `index` into MILESTONES, and the stars it pays. */
+  | { t: 'milestone'; index: number; stars: number }
+  /** Stars arrived (`from` indexes STAR_SOURCES). */
+  | { t: 'stars'; from: number; n: number }
+  /** A perk was taken (on) or put back for its refund (off) at the Pass. */
+  | { t: 'perk'; id: string; on: boolean }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
@@ -324,6 +339,7 @@ export type AwayEnd = 'back' | 'cap' | 'idle';
  */
 export type RefuseReason =
   | 'money'
+  | 'stars'
   | 'maxed'
   | 'locked'
   | 'planned'
@@ -527,6 +543,9 @@ export function newGameState(world: World, mode: number): GameState {
     toolWork: new Float64Array(6),
     hist: new Float64Array(HIST_LEN * H_W),
     histN: 1,
+    starsBy: new Float64Array(STAR_SOURCES.length),
+    milestone: 0,
+    perks: new Uint8Array(PERKS.length),
   };
 }
 

@@ -5,6 +5,7 @@
 // rate even when the rate does not divide into whole ticks, and nothing is
 // banked while the button is up.
 
+import { PERK_TUNING } from '../content/perks.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC, TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
@@ -213,11 +214,14 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
   }
   const take = aim.n < room ? aim.n : room;
   let done = 0;
+  let chained = 0;
+  const chainCap = d.colourChain >= 1 ? PERK_TUNING.colourChain.cap : 0;
   // A Clean Sweep set off by one pluck can take the other targets with it: check each bit first.
   for (let i = 0; i < take; i++) {
     const cell = aim.cells[i];
     const slot = aim.slots[i];
     if ((s.rem[cell] & (1 << slot)) === 0) continue;
+    if (chained > 0 && pouchRoom(sim) <= 0) break; // a chain filled the pouch
     if (removeBits(sim, cell, 1 << slot, SRC_TWEEZERS) !== 1) continue;
     const zone = sim.world.tileZone[tileOfCell(cell)];
     const h = slotHash(cell, slot);
@@ -225,11 +229,84 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     collect(sim, 1, zone, SRC_TWEEZERS, true);
     sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone, variant, index: done, toPouch: sim.hooked < 0 });
     done++;
+    if (chained < chainCap) {
+      const left = Math.min(chainCap - chained, pouchRoom(sim));
+      const n = colourChain(sim, cell, slot, zone, variant, left, done);
+      chained += n;
+      done += n;
+    }
   }
   if (done > 0) {
     p.cd += 1 / d.pluckRate;
     aim.n = 0;
   }
+}
+
+const _chainCell = new Int32Array(64);
+const _chainSlot = new Int8Array(64);
+
+/**
+ * The same-colour perk: the sprinkles of the same topping and colour touching
+ * a plucked one go with it, and those touching them, up to `max` of them. Two
+ * touch when their centres lie within the topping's length (times the perk's
+ * `touch`). Each is a pluck: hand-plucked, into the pouch. Returns how many.
+ */
+function colourChain(sim: Sim, cell0: number, slot0: number, zone: number, variant: number, max: number, index: number): number {
+  if (max <= 0) return 0;
+  const s = sim.s;
+  const w = sim.world;
+  const top = TOPPINGS[ZONES[zone - 1].topping];
+  const nv = top.variants.length;
+  const touch = top.length * PERK_TUNING.colourChain.touch;
+  const t2 = touch * touch;
+  let head = 0;
+  let tail = 0;
+  _chainCell[tail] = cell0;
+  _chainSlot[tail++] = slot0;
+  let taken = 0;
+  while (head < tail && taken < max) {
+    const c = _chainCell[head];
+    const k = _chainSlot[head++];
+    const h0 = slotHash(c, k);
+    const u0 = slotU(c, k, h0);
+    const v0 = slotV(c, k, h0);
+    const ring = ringAt(v0);
+    const ri = Math.ceil(touch / (ring * DU));
+    const rj = Math.ceil(touch / CELL_H);
+    const ci = c & GU_MASK;
+    const cj = c >>> GU_SHIFT;
+    for (let dj = -rj; dj <= rj && taken < max; dj++) {
+      const j = cj + dj;
+      if (j < 0 || j >= GV) continue;
+      for (let di = -ri; di <= ri && taken < max; di++) {
+        const cell = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+        let m = s.rem[cell];
+        if (m === 0 || w.tileZone[tileOfCell(cell)] !== zone) continue;
+        if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+        while (m !== 0 && taken < max) {
+          const bit = m & -m;
+          m ^= bit;
+          const slot = 31 - Math.clz32(bit);
+          const h = slotHash(cell, slot);
+          if (variantOfRoll(slotRoll(h), nv) !== variant) continue;
+          const u = slotU(cell, slot, h);
+          const v = slotV(cell, slot, h);
+          const dx = wrapPi(u - u0) * ring;
+          const dy = (v - v0) * R_TUBE;
+          if (dx * dx + dy * dy > t2) continue;
+          if (removeBits(sim, cell, bit, SRC_TWEEZERS) !== 1) continue;
+          collect(sim, 1, zone, SRC_TWEEZERS, true);
+          sim.ev.push({ t: 'pluck', cell, slot, u, v, zone, variant, index: index + taken, toPouch: sim.hooked < 0 });
+          taken++;
+          if (tail < _chainCell.length) {
+            _chainCell[tail] = cell;
+            _chainSlot[tail++] = slot;
+          }
+        }
+      }
+    }
+  }
+  return taken;
 }
 
 // --- area removal ------------------------------------------------------------

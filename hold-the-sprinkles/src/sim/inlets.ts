@@ -10,9 +10,19 @@ import { surfDist } from './geom.ts';
 import { pay } from './removal.ts';
 import { BTN_POUR, DT, type InputFrame, type Sim } from './state.ts';
 
-/** How close the player must stand to pour into an inlet of this kind. */
+/** How close the player must stand to pour into an inlet of this kind (before any perk). */
 export function inletRange(kind: number): number {
   return kind === 0 ? passProp('chute').range : PLACE_TUNING.inletRange;
+}
+
+/** How close the player must stand to pour into an inlet of this kind now (the wide-chute perk doubles it). */
+export function pourRange(sim: Sim, kind: number): number {
+  return inletRange(kind) * sim.d.inletReach;
+}
+
+/** How far the hookup reaches now (0 before it is bought). */
+export function hookupReach(sim: Sim): number {
+  return sim.d.hookupUnlocked >= 1 ? sim.d.hookupRange * sim.d.inletReach : 0;
 }
 
 /** Index of the inlet the player is standing at, or -1. */
@@ -24,7 +34,7 @@ export function inletInReach(sim: Sim): number {
   for (let i = 0; i < s.inlets.length; i++) {
     const inl = s.inlets[i];
     const d = surfDist(p.u, p.v, inl.u, inl.v);
-    if (d <= inletRange(inl.kind) && d < bestD) {
+    if (d <= pourRange(sim, inl.kind) && d < bestD) {
       bestD = d;
       best = i;
     }
@@ -42,7 +52,7 @@ export function hookupInlet(sim: Sim): number {
   const s = sim.s;
   const p = s.p;
   let best = -1;
-  let bestD = sim.d.hookupRange;
+  let bestD = hookupReach(sim);
   for (let i = 0; i < s.inlets.length; i++) {
     const inl = s.inlets[i];
     const d = surfDist(p.u, p.v, inl.u, inl.v);
@@ -162,10 +172,17 @@ export function updateHopper(sim: Sim): void {
     s.unloadInlet = idx;
     sim.ev.push({ t: 'unloadStart', inlet: idx });
   }
-  s.unloadAcc += TOOL_TUNING.rideUnloadRate * DT;
-  let k = Math.floor(s.unloadAcc);
-  if (k > s.hopperN) k = s.hopperN;
-  s.unloadAcc -= k;
+  let k: number;
+  if (sim.d.rideOnPour >= 1) {
+    // the perk: the whole hopper at once, without slowing down
+    k = s.hopperN;
+    s.unloadAcc = 0;
+  } else {
+    s.unloadAcc += TOOL_TUNING.rideUnloadRate * DT;
+    k = Math.floor(s.unloadAcc);
+    if (k > s.hopperN) k = s.hopperN;
+    s.unloadAcc -= k;
+  }
   if (k > 0) {
     const mc = k === s.hopperN ? s.hopperMc : Math.floor((s.hopperMc * k) / s.hopperN);
     s.hopperN -= k;

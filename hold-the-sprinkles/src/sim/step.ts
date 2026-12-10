@@ -3,13 +3,16 @@
 // applyCommand(), so a seed plus a command log always reaches the same state.
 
 import { findItem } from '../content/catalog.ts';
+import { perkIndex } from '../content/perks.ts';
 import { buy, checkCredit } from './catalog.ts';
 import { creditAway } from './away.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
 import { move, pickup, place, type PlaceKind } from './place.ts';
+import { setPerk } from './perks.ts';
 import { movePlayer } from './player.ts';
+import { checkMilestones } from './stars.ts';
 import { type InputFrame, type Sim } from './state.ts';
 import { selectTool, updateAim, useTool } from './tools.ts';
 import { rideTube, rideZip, travelling, updateTravel } from './travel.ts';
@@ -25,6 +28,8 @@ export type Command =
   | { t: 'assign'; bot: number; block: number }
   | { t: 'tube'; to: number }
   | { t: 'zip' }
+  /** Take a perk (on) or put it back for its stars (off), at the Pass. */
+  | { t: 'perk'; id: string; on: boolean }
   /** The page was hidden or closed for `ticks` (measured by the app): the crew work on. */
   | { t: 'away'; ticks: number };
 
@@ -54,8 +59,13 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
       return rideTube(sim, cmd.to);
     case 'zip':
       return rideZip(sim);
-    case 'away':
-      return creditAway(sim, cmd.ticks);
+    case 'perk':
+      return setPerk(sim, perkIndex(cmd.id), cmd.on);
+    case 'away': {
+      const ok = creditAway(sim, cmd.ticks);
+      checkMilestones(sim);
+      return ok;
+    }
     default:
       return false;
   }
@@ -80,6 +90,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   }
   updateCrew(sim);
   checkCredit(sim);
+  checkMilestones(sim);
   recordActivity(sim);
   s.p.prevButtons = inp.buttons;
   s.tick++;

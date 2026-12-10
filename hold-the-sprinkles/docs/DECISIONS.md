@@ -839,3 +839,26 @@ Numbered, newest last. One or two sentences of reasoning each.
   stands. The pause and prompt screen moments check that neither the reticle nor the prompt is
   visible, and they let the interface settle before the picture, as a player would see it (the first
   pictures had the counter's wheels and the hand's tool swap caught mid-way).
+- **D128. Gold Stars, milestones and perks: how the rules hold them.** Stars are kept by source
+  (milestones, zones, tickets, finds; `starsBy`) and never spent from a balance: the stars free are what
+  was earned minus the prices of the perks held, so putting a perk back returns exactly its price and no
+  rounding or order of swaps can lose or make a star. Milestones are paid in the order they come
+  (`MILESTONE_ORDER`, by sprinkles removed) through a cursor checked after every tick and after an
+  absence; when the counter jumps past several (a long absence, a big sweep) each is paid and announced.
+  A finished zone pays its stars where Clean Sweep finishes it. Perks change rules through stats, as the
+  catalog does: a held perk sets the stats its row names (`sets`), so the rules read `sim.d` and know
+  nothing about single perks. Perks are taken and put back at the Pass, on foot (the pager brings the
+  catalog anywhere, not the perk board): the brief puts the refund "at the Pass". Two drafted perks had
+  nothing to change in the rules as built: pouring already works on the move (an inlet takes a pour from
+  anyone passing within its range) and every tube ride starts at an inlet, where the pouch has already
+  poured; so "pour on the move" and "tube deposit" became **sweepSpread** (5 stars: when Clean Sweep
+  finishes a tile, every neighbour with 10% or less left goes too, and so on outward, credited to the
+  same source) and **glazeSkate** (8 stars: on finished tiles the walk is half as fast again), keeping
+  the total at 154. The wide chute doubles the hookup's reach as well as the pour range, so it stays
+  worth holding after the hookup. Two sprinkles "touch" for the same-colour chain when their centres lie
+  within one length of their topping; on the house donut that makes a pluck take 1.1 to 3.4 sprinkles
+  on average, depending on the topping (largest seen 15 in 300 tries a zone), so the cap of 24 is
+  a guard, not a limit anyone meets. Saves are schema 4: a schema 3 save loads with no perks, the zone
+  stars counted from the mask, and the milestone cursor at the start, so the milestones already passed
+  are paid and announced on the first tick; loading refuses a cursor ahead of the counter, milestone or
+  zone stars that do not match it, and perks that cost more than was earned.

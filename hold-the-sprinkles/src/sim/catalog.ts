@@ -2,7 +2,8 @@
 // The rules know nothing about single items: they read the CATALOG table.
 
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc, type CatalogItem } from '../content/catalog.ts';
-import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, type Derived } from '../content/stats.ts';
+import { PERKS } from '../content/perks.ts';
+import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, type Derived, type StatKey } from '../content/stats.ts';
 import { ZONES } from '../content/zones.ts';
 import { surfDist } from './geom.ts';
 import { refreshValues } from './removal.ts';
@@ -13,8 +14,11 @@ const CERT = catalogIndex(CERT_ITEM);
 /** Within this distance of the centre of the Pass, the Supply Locker's catalog is at hand. */
 export const SHOP_RANGE = 4.2;
 
-/** Recompute every derived stat from the levels owned (perks join in M4). */
-export function deriveStats(levels: Uint8Array, out: Derived): void {
+/**
+ * Recompute every derived stat from the catalog levels owned and, when given,
+ * the perks held (a held perk sets the stats its row names, after the catalog).
+ */
+export function deriveStats(levels: Uint8Array, out: Derived, perks?: Uint8Array): void {
   for (const k of STAT_KEYS) out[k] = STAT_DEFAULTS[k];
   for (let i = 0; i < CATALOG.length; i++) {
     const lv = levels[i];
@@ -25,6 +29,13 @@ export function deriveStats(levels: Uint8Array, out: Derived): void {
     if (how === 'add') out[item.stat] += v;
     else if (how === 'mul') out[item.stat] *= v;
     else out[item.stat] = v;
+  }
+  if (perks) {
+    for (let i = 0; i < PERKS.length; i++) {
+      const sets = PERKS[i].sets;
+      if (perks[i] !== 1 || !sets) continue;
+      for (const k of Object.keys(sets) as StatKey[]) out[k] = sets[k]!;
+    }
   }
 }
 
@@ -45,7 +56,7 @@ export function postCap(d: Derived): number {
 
 /** Bring every derived record up to date (after a load or a purchase). */
 export function refreshDerived(sim: Sim): void {
-  deriveStats(sim.s.levels, sim.d);
+  deriveStats(sim.s.levels, sim.d, sim.s.perks);
   refreshValues(sim);
   const share = sim.d.sweepShare;
   const start = sim.world.tileStart;

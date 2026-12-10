@@ -115,11 +115,21 @@ export const STAT_DEFAULTS = {
   tipMult: 1,
   /** Multiplier on hand-plucked sprinkles. */
   handPremium: 1.5,
-  // --- Rules that perks change ---
+  // --- Rules that perks change (content/perks.ts sets these while a perk is held) ---
   /** Clean Sweep: a tile is finished when this share of its starting count or less is left. */
   sweepShare: 0.03,
   /** Most crew time one absence is credited with, minutes (docs/SPEC.md, "Pacing"). */
   awayMinutes: 30,
+  /** A pluck also takes the sprinkles of the same colour touching it, and those touching them. */
+  colourChain: 0,
+  /** Inlets take a pour, and the hookup reaches, this many times as far. */
+  inletReach: 1,
+  /** When Clean Sweep finishes a tile, a neighbouring tile with this share or less left is swept too (0: never). */
+  sweepSpread: 0,
+  /** Walking speed is multiplied by this on finished tiles: clean glaze is for skating. */
+  glazeSkate: 1,
+  /** The Glazier empties its whole hopper at once at any inlet it passes. */
+  rideOnPour: 0,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -188,6 +198,11 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   handPremium: 'mult',
   sweepShare: 'pct',
   awayMinutes: 'min',
+  colourChain: 'flag',
+  inletReach: 'mult',
+  sweepSpread: 'pct',
+  glazeSkate: 'mult',
+  rideOnPour: 'flag',
 };
 
 /**

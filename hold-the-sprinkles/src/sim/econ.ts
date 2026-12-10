@@ -122,7 +122,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
   // the stats after buying
   const levels = sim.s.levels.slice();
   levels[idx] = lv + 1;
-  deriveStats(levels, _next);
+  deriveStats(levels, _next, sim.s.perks);
   const n = _next;
 
   const vHand = c[H_VAL + G_HAND];

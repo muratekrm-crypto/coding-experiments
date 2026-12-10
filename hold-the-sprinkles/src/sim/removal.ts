@@ -8,9 +8,11 @@
 // sweep threshold (3% of its starting count), the stragglers jump to the
 // collector, are paid for at once, and the tile is finished.
 
+import { ZONE_STARS } from '../content/perks.ts';
 import { ZONES } from '../content/zones.ts';
-import { GU_SHIFT, TILE_SHIFT, TU, TU_SHIFT, tileOfCell } from './geom.ts';
+import { GU_SHIFT, TILE_SHIFT, TILES, TU, TU_SHIFT, TV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
+import { addStars } from './stars.ts';
 import { markDirty, pushFx, type Sim } from './state.ts';
 
 /** Recompute the per-zone sprinkle values from the derived stats. */
@@ -112,7 +114,52 @@ export function sweepTile(sim: Sim, tile: number, src: number): void {
     s.valueBy[src] += zb;
     pay(sim, zb);
     sim.ev.push({ t: 'zoneDone', zone, bonus: zb });
+    addStars(sim, 'zone', ZONE_STARS);
   }
+  if (sim.d.sweepSpread > 0) spreadSweep(sim, tile, src);
+}
+
+// The spreading sweep (a perk): tiles waiting to be swept, and whether a sweep is already spreading.
+const _spread = new Int32Array(TILES);
+const _queued = new Uint8Array(TILES);
+let _spreadN = 0;
+let _spreading = false;
+
+/** Would the spreading sweep take this tile now (unfinished, certified, little enough left)? */
+function spreadTakes(sim: Sim, t: number): boolean {
+  const s = sim.s;
+  return s.tileDone[t] === 0 && s.zoneCert[sim.world.tileZone[t]] === 1 && s.tileRem[t] <= Math.floor(sim.d.sweepSpread * sim.world.tileStart[t]);
+}
+
+/**
+ * When Clean Sweep finishes a tile, each tile beside it (eight neighbours)
+ * with the perk's share or less left is swept too, credited to the same
+ * source, and so on outward. A stack, not recursion, so a large clean area
+ * cannot run out of call depth.
+ */
+function spreadSweep(sim: Sim, tile: number, src: number): void {
+  const ti = tile & (TU - 1);
+  const tj = tile >>> TU_SHIFT;
+  for (let dj = -1; dj <= 1; dj++) {
+    const j = tj + dj;
+    if (j < 0 || j >= TV) continue;
+    for (let di = -1; di <= 1; di++) {
+      if (di === 0 && dj === 0) continue;
+      const t = (j << TU_SHIFT) | ((ti + di) & (TU - 1));
+      if (_queued[t] === 0 && spreadTakes(sim, t)) {
+        _queued[t] = 1;
+        _spread[_spreadN++] = t;
+      }
+    }
+  }
+  if (_spreading) return;
+  _spreading = true;
+  while (_spreadN > 0) {
+    const t = _spread[--_spreadN];
+    _queued[t] = 0;
+    if (spreadTakes(sim, t)) sweepTile(sim, t, src);
+  }
+  _spreading = false;
 }
 
 /**
