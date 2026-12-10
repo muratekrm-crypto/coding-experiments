@@ -206,6 +206,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Roger Cirillo | Roger Cirillo | historian (U.S. Army Center of Military History, Ardennes-Alsace) |
 | James J. Weingartner | James J. Weingartner | historian (the Malmedy killings) |
 | Alain Colignon | Alain Colignon | historian (CegeSoma, State Archives of Belgium) |
+| Gordon A. Harrison | Gordon A. Harrison | historian (U.S. Army official history, Cross-Channel Attack) |
+| Forrest C. Pogue | Forrest C. Pogue | historian (U.S. Army official history, The Supreme Command) |
+| Ernest F. Fisher | Ernest F. Fisher | historian (U.S. Army official history, Cassino to the Alps) |
+| L. F. Ellis | L. F. Ellis | historian (UK official history, Victory in the West) |
+| Richard G. Davis | Richard G. Davis | historian (Center for Air Force History) |
 
 ## Places
 | English | Turkish |
@@ -491,6 +496,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Dinant | Dinant |
 | Sandomierz | Sandomierz |
 | Antwerp | Anvers |
+| the Tyrrhenian Sea | Tiren Denizi (map label tiren denizi) |
+| Utah, Omaha, Gold, Juno, Sword (the Normandy beaches) | Utah, Omaha, Gold, Juno, Sword |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -607,6 +614,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | U.S. Senate | ABD Senatosu |
 | State Archives of Belgium (CegeSoma) | Belçika Devlet Arşivleri (CegeSoma) |
 | Eisenhower Presidential Library | Eisenhower Başkanlık Kütüphanesi |
+| Center for Air Force History | ABD Hava Kuvvetleri Tarih Merkezi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -794,3 +802,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Brigadier General (U.S.) | Tuğgeneral |
 | prisoners of war | savaş esirleri |
 | the Battle of the Bulge | Ardennes Taarruzu |
+| Supreme Allied Commander | Müttefik Başkomutanı |
+| U.S. 101st Airborne Division | ABD 101. Hava İndirme Tümeni |
+| V-1 (flying bomb) | V-1 (spoken EN “V-one”, TR “V-bir”) |
+| “In Case of Failure” message (Eisenhower, 5 June 1944) | “başarısızlık hâlinde” mesajı |
