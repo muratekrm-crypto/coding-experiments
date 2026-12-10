@@ -23,6 +23,11 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
 - 2026-12-10, batch A: map fills (HANDBOOK §5, plan §7.5): a neutral country that is invaded is drawn in the
   colour of the paper from the day of the invasion — not beige, not Allied blue — until a cited plate marks it
   occupied (hatched in the occupier's colour) or a cited source puts it on a side.
+- 2026-12-10, batch A: hatching, contradicted fills, lines and dates on maps (HANDBOOK §5, plan §7.5): land
+  annexed or occupied from March 1938 on is hatched (Germany within its 1937 frontiers, the Rhineland included,
+  is solid); a country attacked while on a side keeps its colour on the day of the attack; a fill the plate
+  for the date contradicts drops to the colour of the paper; lines of a country in paper colour are charcoal;
+  a map of coasts, names and dots only may carry the narration's date, anything dated carries the plate's.
 - 2026-12-10, batch A: `check_ledger.py` now tells state institutions apart under gouv.fr, go.jp, gob.*,
   govt.nz and gc.ca (e.g. the Archives nationales and the Ministère des Armées are two sites), and counts each
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two

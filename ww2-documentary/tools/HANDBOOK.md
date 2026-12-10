@@ -108,6 +108,16 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   invaded loses its beige on the day of the invasion and is drawn in the colour of the paper (no side; not Allied
   blue) until a cited plate marks it occupied (then hatched in the occupier's colour) or a cited source puts it
   on a side. Where nothing cited supports a fill for the date shown, the country stays in the colour of the paper.
+- **Hatching, contradicted fills, lines and dates on maps** (plan §7.5; decided 2026-12-10, episodes 5 and 6).
+  Land a power annexed or occupied from March 1938 on (Austria, the Sudetenland, Bohemia–Moravia, Memel; later
+  its conquests) is hatched in that power's colour; Germany within its 1937 frontiers, the Rhineland included,
+  is solid. Where the plate for the date draws such land inside Germany without a frontier, its edge comes from
+  another cited plate and it is hatched all the same. A country attacked while it is on a side keeps that side's
+  colour on the day of the attack (Poland is Allied blue on 1 September 1939, its side resting on a cited source).
+  A fill that the cited plate for the date shown contradicts (a country filled whole while the plate shows it
+  partly overrun) drops to the colour of the paper. Frontiers, fortified lines and fronts of a country in the
+  colour of the paper are drawn in charcoal. A map that draws only coasts, names and dots may carry the date the
+  narration gives; anything dated on it (a front, a frontier, a fill, an arrow) carries the cited plate's date.
 - **ARCHIVE scenes**: find the real item where possible and give the holding institution and its catalogue
   reference; describe an item ONLY as its catalogue entry describes it (we cannot watch film). Where no item is
   found write `search for:` — what the picture must show to be usable — and name the MAP or DOCUMENT shot that
@@ -257,7 +267,7 @@ Working summary in English of `01-social-media-analysis.md` §4 (the Turkish tex
 21. One original theme changing colour per act; written licence (three platforms, commercial, perpetual) that also bars third-party registration in Content ID/Rights Manager; no platform libraries or trending sounds; music low and sparse under narration; never Nazi marches or period propaganda music; music, narration and effects delivered as separate stems.
 
 **E. Packaging**
-22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout. A scene whose date stamp falls outside the episode's months outlines that month's cell, the episode's own months staying lit (decided 2026-12-10).
+22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout. A scene whose date stamp falls outside the episode's months outlines that month's cell, the episode's own months staying lit (decided 2026-12-10). A stamp that gives a span of years, not a month, outlines no cell.
 23. Title: the event itself, key word first, plain, ≲ 60 characters; no capitals, exclamation, "shock", withheld curiosity or "what if"; no episode number; digits only where needed for meaning.
 24. Caption order: (1) what, when, where with search words; (2) framing line (neutral, documentary intent clear); (3) reconstruction note (decision 12); (4) "Sources:" line; (5) three hashtags.
 25. Cover: date + 2–4-word headline; 9:16 with text inside the central 1:1.55 crop and away from edges; same layout throughout; no dictator portrait. The date is a day or a month range within the episode's months (no seasons), and the cover frame comes from a scene inside those months (decided 2026-12-10).

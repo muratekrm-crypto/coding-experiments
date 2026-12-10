@@ -288,6 +288,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Atomic Heritage Foundation | Atomic Heritage Foundation |
 | Historical Archives of Belgrade | Belgrad Tarih Arşivi |
 | Fondation de la France Libre | Özgür Fransa Vakfı (Fondation de la France Libre) |
+| German History in Documents and Images (GHDI, German Historical Institute Washington) | Belgeler ve Görsellerle Alman Tarihi (GHDI, Washington Alman Tarih Enstitüsü) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
