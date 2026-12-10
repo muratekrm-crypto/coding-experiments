@@ -338,7 +338,7 @@ Removed (could not be verified):
 - passage: "er 1930 auch den Vorsitzenden des Rats der Volkskommissare Rykow durch seinen engsten Vertrauten Wjatscheslaw Molotow (1890-1986) ersetzt"
 - support: two independent sources
 - status: verified
-- note: The German telegram is a contemporary report on the Soviet press (decree of the Presidium of the Supreme Soviet dated 3 May); LeMO gives the same day. "19309" in the Khlevniuk fragment is an OCR error for 1939. Molotov as head of government: LeMO 19 December 1930, bpb "1930" — episodes say "since 1930".
+- note: The German telegram is a contemporary report on the Soviet press (decree of the Presidium of the Supreme Soviet dated 3 May); LeMO gives the same day. "19309" in the Khlevniuk fragment is an OCR error for 1939. Molotov as head of government: LeMO 19 December 1930, bpb "1930" — episodes say "since 1930". He held that office only until May 1941, when Stalin took it over (row S.9): episodes set after May 1941 do not call Molotov head of government or chairman, and name only his foreign-affairs office (episode 13, row 13.12, where the heading of his radio address of 22 June 1941 calls him deputy chairman; one source, so not used on screen).
 
 ### S.21
 - claim: On 4 February 1938 Joachim von Ribbentrop succeeded Konstantin von Neurath as German Foreign Minister.
