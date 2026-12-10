@@ -72,6 +72,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | N. S. Lebedeva | N. S. Lebedeva | editor of the Katyn documents (Moscow) |
 | Wendell Willkie | Wendell Willkie | Republican candidate, 1940 |
 | Albert Einstein | Albert Einstein |  |
+| Haile Selassie | Haile Selassie | Emperor of Ethiopia; capitals HAİLE SELASSİE |
+| Stevan K. Pavlowitch | Stevan K. Pavlowitch | historian |
+| Bahru Zewde | Bahru Zewde | historian |
+| Harold G. Marcus | Harold G. Marcus | historian |
+| S. W. Roskill | S. W. Roskill | historian (UK official history) |
+| Jürgen Rohwer | Jürgen Rohwer | historian (with Gerhard Hümmelchen) |
+| Gerhard Hümmelchen | Gerhard Hümmelchen | historian |
 
 ## Places
 | English | Turkish |
@@ -211,6 +218,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Katowice | Katowice |
 | Gliwice (Gleiwitz) | Gliwice |
 | the Kremlin | Kremlin |
+| Addis Ababa | Addis Ababa |
+| Yugoslavia | Yugoslavya |
+| Maleme | Maleme |
+| the Balkans | Balkanlar |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -272,6 +283,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Muzeum w Gliwicach | Gliwice Müzesi (Muzeum w Gliwicach) |
 | OSTI (U.S. Department of Energy, Office of Scientific and Technical Information) | ABD Enerji Bakanlığı Bilimsel ve Teknik Bilgi Ofisi (OSTI) |
 | Atomic Heritage Foundation | Atomic Heritage Foundation |
+| Historical Archives of Belgrade | Belgrad Tarih Arşivi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -325,3 +337,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Lend-Lease Act | Ödünç Verme ve Kiralama Yasası (Lend-Lease) |
 | U.S.S.R. | SSCB |
 | the secret additional protocol (23 August 1939) | gizli ek protokol |
+| the Axis | Mihver |
+| Yugoslav (adjective) | Yugoslav |
+| the battleship Bismarck | Alman zırhlısı Bismarck |
+| HMS Hood (battlecruiser) | HMS Hood (muharebe kruvazörü) |
