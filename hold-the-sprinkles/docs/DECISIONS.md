@@ -1271,3 +1271,59 @@ Numbered, newest last. One or two sentences of reasoning each.
     paid quietly. The first-minutes real-input test (toy.lock.spec.ts) caught the "+$0.00" pop.
   - *The compass* hides every mark within 2 m, the ticket target's too: standing in a colour ticket's
     zone, the nearest unfinished tile is usually underfoot and the strip shows nothing for it.
+- **D139. Gold Stars, the house rules chalkboard and the milestone ceremonies on screen.** What a
+  maintainer would otherwise have to guess (M4, task 52).
+  - *Names:* on screen a perk is a "house rule" (HOUSE RULES on the board and on its screen; a rule is
+    taken and put back): the diner's word for what the brief makes a perk, a changed rule rather than
+    a number. The tables, commands, events and tests keep "perk".
+  - *The chalkboard:* an A-frame on the open side of the Pass at (-1.75, 2.05) m, facing the middle of
+    the Pass (`board` in src/content/pass.ts). Its reach does not cover the spot where a shift starts
+    (2.19 m off; Interact reaches 1.8 m), so it never takes the first Interact of a shift or comes
+    ahead of the tutorial's prompts (tests/rules/interact.test.ts 'keeps the house rules chalkboard out
+    of reach where a shift starts'). Interact offers it only at the Pass (the rules' 4.2 m): behind the
+    board its reach runs about 0.3 m past the edge of the Pass, where it would open a screen of
+    refusals ('offers the chalkboard only at the Pass'). The slate shows the stars free to spend and
+    the rules in force by name (five, or four and "+n"), redrawn when either changes, not every frame.
+  - *Furniture the rules know:* like every prop at the Pass the board is solid, and the bots' route
+    planner goes round it (tools/balance/nav.ts). That moved the reference player's game: its two-hour
+    fixture now prints TABLE 6 at 2:06:33 instead of 2:04:30 (state hash e2411e5e38dde1ce; without the
+    board it is the previous head's eb84f614730b6a49, checked by removing the row before the rules and
+    the planner load), so every M4 screenshot was retaken. A Glazier test ran up to the last sprinkle,
+    which lies on the open side of the Pass, along the lane where the board now stands; it runs up from
+    the frosting beyond it instead, every expectation unchanged (tests/rules/ride.test.ts 'never takes
+    the last sprinkle'). The check's balance steps pass with the board.
+  - *Rule text from the table:* a rule's text has placeholders ({to}, {from}, {x}, {n}) filled from its
+    row's value and its stat's default (src/ui/perkdata.ts, no DOM), so retuning the table changes the
+    text and the text never names a number the rules do not use (tests/rules/perkdata.test.ts).
+  - *The screen:* the stars free to spend at the top and the stars earned by source; the rules in
+    force, then on offer, then still to come (each with what brings it), in table order within each
+    group. Each button says what pressing it would do, or why it would not work.
+  - *Stars on the HUD:* a tag beside the wages, hidden until the first star is earned, showing the stars
+    free to spend and popping "+n" as they come. The first star brings a hint about the chalkboard.
+  - *Ceremonies:* the game decides each milestone's ceremony once (`Ceremonies` in
+    src/ui/milestonedata.ts), so the picture and the sound agree. The full one: a check under the
+    counter for 4.5 s (MILESTONE, its stars, the milestone and a flavour line), every counter wheel
+    turning once, right to left 35 ms apart, settling with the counter's own small overshoot, a short
+    fanfare and an 80 ms hit-pause. A milestone less than 60 s of play after the last one, whatever
+    that one got, gets the flourish only: the wheels turn and a ratchet sounds. Two in one tick get one
+    of each. Play time, so a pause does not count; a shift's first milestone always gets the full one.
+  - *The hit-pause:* the rules and the effects hold still for 80 ms while the camera still turns; ticks
+    owed when it starts wait for it, and the time inside it is not made up (about two seconds over a
+    run). Reduced motion removes it, as the brief's comfort list says; then the banner fades in and out
+    instead of dropping, and the wheels glow instead of turning. The game reads the setting once per
+    ceremony and hands it to the HUD with the ceremony, so a setting changed in the same frame cannot
+    give a ceremony without a hit-pause but with the drop and the spin.
+  - *Deferred:* "the light shifts if a time-of-day step was crossed" comes with the time-of-day stages
+    (M5); nothing shifts yet.
+  - *Saves:* a milestone, and a rule taken or put back, ask for a save soon after, as a purchase, a
+    certificate and a finished zone do.
+  - *Layers:* the HUD is a stacking context of its own (`.hud { isolation: isolate }`): the counter over
+    the banner, the banner over the compass, all of it under any screen. The banner is hidden while a
+    screen is open; the compass, wider than the banner, steps aside while it hangs.
+  - *Sounds:* a fanfare (full ceremony), a ratchet (flourish), chalk (a rule taken) and a felt eraser
+    (put back), synthesised like the rest (lengths in tests/sound/bank.test.ts).
+  - *Screenshots:* before each shot the screenshot test finishes every CSS transition still running.
+    Under software rendering a transition set off by the stage can still be waiting for its first
+    compositor frame after any fixed wait (the compass's fade was caught at its start, at full
+    opacity); a still shows where it was going. Keyframe animations, such as the banner's stay, are left
+    where they are.

@@ -3,9 +3,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { Interact } from '../../src/app/interact.ts';
-import { passProp } from '../../src/content/pass.ts';
+import { SPAWN, passProp } from '../../src/content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, surfDist } from '../../src/sim/geom.ts';
-import { applyCommand, freeToPlace, neutralInput, step, type Command, type Sim } from '../../src/sim/index.ts';
+import { SHOP_RANGE, applyCommand, freeToPlace, neutralInput, step, type Command, type Sim } from '../../src/sim/index.ts';
 import { assertHealthy, goodSpot, newSim, own } from './helpers.ts';
 
 /** An inlet set down fourteen metres out (clear of the Pass's props), and the player two metres short of it, looking at it. */
@@ -62,10 +62,10 @@ describe('Interact', () => {
     it.update(sim, yaw, pitch);
     expect(it.placing).toBe(null);
   });
-  it('offers the nearest of the Pass props with a screen when their reaches overlap: the locker, the clock or the rail', () => {
+  it('offers the nearest of the Pass props with a screen when their reaches overlap: the locker, the clock, the rail or the chalkboard', () => {
     const sim = newSim();
     const it = new Interact();
-    const open = { locker: 'catalog', clock: 'clock', rail: 'tickets' } as const;
+    const open = { locker: 'catalog', clock: 'clock', rail: 'tickets', board: 'perks' } as const;
     const at = (x: number, y: number): string | null => {
       sim.s.p.u = x / R_MAJOR;
       sim.s.p.v = y / R_TUBE;
@@ -73,7 +73,7 @@ describe('Interact', () => {
       return it.target?.t ?? null;
     };
     // in front of each, and half way between the rail and the locker, where both reach
-    for (const id of ['locker', 'clock', 'rail'] as const) {
+    for (const id of ['locker', 'clock', 'rail', 'board'] as const) {
       const p = passProp(id);
       expect(at(p.x + 0.9 * Math.cos(p.facing), p.y + 0.9 * Math.sin(p.facing)), id).toBe(open[id]);
     }
@@ -91,5 +91,37 @@ describe('Interact', () => {
       expect(at(x, y), `at ${f.toFixed(1)}`).toBe(dr < dl ? 'tickets' : 'catalog');
     }
     expect(both).toBeGreaterThan(2);
+  });
+
+  it('keeps the house rules chalkboard out of reach where a shift starts, so the first Interact there is not taken by it', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const board = passProp('board');
+    expect(surfDist(SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE, board.x / R_MAJOR, board.y / R_TUBE)).toBeGreaterThan(board.range + 0.4);
+    sim.s.p.u = SPAWN.x / R_MAJOR;
+    sim.s.p.v = SPAWN.y / R_TUBE;
+    it.update(sim, SPAWN.yaw, -0.3);
+    expect(it.target?.t ?? null).not.toBe('perks');
+  });
+
+  it('offers the chalkboard only at the Pass, where house rules change: behind it, outside the Pass, nothing', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const board = passProp('board');
+    const back = board.facing + Math.PI;
+    let inside = 0;
+    let outside = 0;
+    for (let d = 0.2; d <= board.range + 0.4; d += 0.1) {
+      sim.s.p.u = (board.x + d * Math.cos(back)) / R_MAJOR;
+      sim.s.p.v = (board.y + d * Math.sin(back)) / R_TUBE;
+      it.update(sim, 0, -0.3);
+      const atPass = surfDist(sim.s.p.u, sim.s.p.v, 0, 0) <= SHOP_RANGE;
+      if (atPass) inside++;
+      else outside++;
+      expect(it.target?.t ?? null, `${d.toFixed(1)} m behind the board`).toBe(atPass ? 'perks' : null);
+    }
+    // the walk out of its back crosses the edge of the Pass within its reach
+    expect(inside).toBeGreaterThan(0);
+    expect(outside).toBeGreaterThan(0);
   });
 });

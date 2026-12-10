@@ -16,6 +16,8 @@ import { applyCommand, step, type Command } from '../sim/step.ts';
 import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
 import { TICKETS } from '../content/tickets.ts';
+import { PERKS } from '../content/perks.ts';
+import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import type { PresetId } from '../render/renderer.ts';
@@ -143,7 +145,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;
@@ -271,6 +273,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // order tickets: the ids on the rail, slot by slot, and how many have been filled
         rail: s.rail.map((rt) => TICKETS[rt.k].id),
         filled: s.ticketState.filter((x) => x === TICKET_DONE).length,
+        // Gold Stars free to spend and earned in all, the perks held (ids), and the milestones passed
+        stars: { free: starsFree(s), earned: starsEarned(s) },
+        perks: PERKS.flatMap((pk, i) => (s.perks[i] === 1 ? [pk.id] : [])),
+        milestones: s.milestone,
       };
     },
     describe() {

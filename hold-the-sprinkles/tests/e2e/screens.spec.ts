@@ -148,6 +148,18 @@ const TICKETS_OPEN = `${TICKET_WAITING}
   const filled = document.querySelectorAll('.spindle-row').length;
   if (cards !== st.rail.length || filled !== st.filled) throw new Error('the screen shows ' + cards + ' tickets on the rail and ' + filled + ' on the spindle, not ' + st.rail.length + ' and ' + st.filled);`;
 
+/** Two hours in, at the Pass, the house rules screen open: stars earned, rules in force and on offer. */
+const PERKS_OPEN = `${TICKET_WAITING}
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+  h.teleport(0, ${0.6 / R_TUBE});
+  h.overlay('none');
+  h.screen('perks');
+  h.advance(0.5, 3);
+  const st = h.state();
+  const held = document.querySelectorAll('.perk-card.held').length;
+  if (held !== st.perks.length) throw new Error('the screen shows ' + held + ' rules in force, not ' + st.perks.length);
+  if (st.stars.earned === 0) throw new Error('no stars two hours in');`;
+
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
@@ -469,6 +481,35 @@ const FIXTURES: Fixture[] = [
       h.look(${-Math.PI / 2}, -0.12);
       h.advance(0.5, 3);`,
   },
+  // The house rules screen two hours in: the stars to spend, the rules in force, on offer and still to come.
+  { name: 'perks', stage: PERKS_OPEN },
+  { name: 'perks-tr', locale: 'tr', stage: PERKS_OPEN },
+  // The first milestone: the ticket banner under the counter, the first star beside the wages, and the
+  // hint about the chalkboard waiting below the banner.
+  {
+    name: 'milestone',
+    stage: `h.overlay('none');
+      h.crewRemove(1000);
+      h.advance(0.6, 10);
+      const banner = document.querySelector('.hud-banner');
+      if (!banner.checkVisibility({ visibilityProperty: true })) throw new Error('no banner');
+      const hint = document.querySelector('.hint.show');
+      if (!hint) throw new Error('no hint about the first star');
+      const b = banner.getBoundingClientRect();
+      const k = hint.getBoundingClientRect();
+      if (k.top < b.bottom) throw new Error('the hint is under the banner');`,
+  },
+  // The house rules chalkboard at the Pass two hours in: the stars to spend and the rules in force, chalked.
+  {
+    name: 'pass-board',
+    stage: `${TICKET_WAITING}
+      if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+      h.overlay('none');
+      // just out of its reach (no prompt over it), looking down at the slate
+      h.teleport(${(passProp('board').x + 2.0 * Math.cos(passProp('board').facing)) / R_MAJOR}, ${(passProp('board').y + 2.0 * Math.sin(passProp('board').facing)) / R_TUBE});
+      h.look(${passProp('board').facing + Math.PI}, -0.42);
+      h.advance(0.5, 3);`,
+  },
   {
     // Half way down a tube between two placed inlets.
     name: 'tube-ride',
@@ -509,6 +550,10 @@ for (const f of FIXTURES) {
       const h = window.__hts!;
       if (settle) h.advance(0.75, 4);
       else h.draw();
+      // A transition the stage set off can still be waiting for its first compositor frame here (the
+      // software GPU is busy with the frames just drawn), whatever the wait: show where it was going,
+      // as a player sees it a moment later. Keyframe animations (a banner's stay) are left where they are.
+      for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
     }, !!f.settle);
     await page.screenshot({ path: `${OUT}/${f.name}-1280x800${f.locale ? '-' + f.locale : ''}.jpg`, type: 'jpeg', quality: 85 });
     expect(await layoutProblems(page)).toEqual([]);

@@ -9,6 +9,7 @@ import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
+import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
@@ -270,7 +271,7 @@ export class GameRenderer {
       m.geometry.dispose();
     }
     this.atlas.clear();
-    this.syncRail(sim);
+    this.syncLive(sim);
     const model = buildPass(sim.world, this.atlas, this.passLive);
     const pass = makePassMeshes(model, this.shared, this.atlas, false);
     this.passMeshes = pass.all;
@@ -303,7 +304,39 @@ export class GameRenderer {
     this.atlas.redraw();
   }
 
-  /** Copy the rules' rail into what the Pass shows; true when a place changed. */
+  /** Copy what the Pass shows from the rules (the rail, the chalkboard); true when any of it changed. */
+  private syncLive(sim: Sim): boolean {
+    const rail = this.syncRail(sim);
+    return this.syncBoard(sim) || rail;
+  }
+
+  /** The chalkboard: stars free to spend and the rules in force, in the table's order. */
+  private syncBoard(sim: Sim): boolean {
+    const board = this.passLive.perks;
+    const perks = sim.s.perks;
+    let changed = false;
+    const free = starsFree(sim.s);
+    if (board.free !== free) {
+      board.free = free;
+      changed = true;
+    }
+    let n = 0;
+    for (let i = 0; i < perks.length; i++) {
+      if (perks[i] !== 1) continue;
+      if (board.held[n] !== i) {
+        board.held[n] = i;
+        changed = true;
+      }
+      n++;
+    }
+    if (board.held.length !== n) {
+      board.held.length = n;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** The tickets on the rail, one per place; true when a place changed. */
   private syncRail(sim: Sim): boolean {
     const rail = sim.s.rail;
     const live = this.passLive.rail;
@@ -663,7 +696,7 @@ export class GameRenderer {
 
     this.field.update(sim, view.u, view.v);
     this.tex.sync(sim);
-    if (this.syncRail(sim)) this.atlas.redraw();
+    if (this.syncLive(sim)) this.atlas.redraw();
 
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
     const aim = sim.aim;

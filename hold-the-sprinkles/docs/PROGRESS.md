@@ -13,18 +13,19 @@
   A page screenshot captures the canvas correctly (probe: cleared to (255,0,128), read back (255,0,128)).
 - Real GPU frame rates cannot be measured here; counts and CPU timers are the proxies. Software rendering
   runs about 1.7 frames a second at 1280 x 800 and about 6 at half resolution (D26).
+- The image viewer in this environment can show an earlier copy of a file already opened under the
+  same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
 ## Current milestone: M4 Systems (in progress)
 
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the rest of the M4 systems: stars on the HUD, the perk board at the Pass and the
-  milestone ceremonies (task 52); finds, Lost & Found and the fork's needle and readout (task 53); the
-  ticket radar on the compass and the straggler glow (their perks, whose stats are in, are sold from
-  then on), the candy's look and its wave (reduced flashing respected), the moments on screen, a colony
-  on the move, the fork pointing at candy and the handbook (task 54); the 15-minute real-input test
-  following the tutorial tickets (D115).
+- The interface for the rest of the M4 systems: finds, Lost & Found and the fork's needle and readout
+  (task 53); the ticket radar on the compass and the straggler glow (their perks, whose stats are in,
+  are sold from then on), the candy's look and its wave (reduced flashing respected), the moments on
+  screen, a colony on the move, the fork pointing at candy and the handbook (task 54); the 15-minute
+  real-input test following the tutorial tickets (D115).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
 ### Done in M4 so far
@@ -104,7 +105,25 @@
   (docs/screenshots/m4/), and the printer and bell in tests/sound/bank.test.ts. A tip under a cent is paid
   without a "+$0.00" pop (the first-minutes real-input test caught it).
 
+- Gold Stars, house rules and milestone ceremonies on screen (D139): the stars tag beside the wages
+  (hidden until the first star; the stars free to spend; "+n" as they come; the first star's hint about
+  the chalkboard); the house rules chalkboard, an A-frame on the open side of the Pass whose slate shows
+  the free stars and the rules in force (Interact offers it at the Pass only, and never where a shift
+  starts); its screen (in force, on offer, still to come; each rule's text with the numbers from its
+  row; take and put back by click or Enter, the button saying why not; chalk and eraser sounds); the
+  milestone ceremonies (a check banner under the counter, every wheel turning once, a fanfare and an
+  80 ms hit-pause; less than a minute after the last, only the wheels and a ratchet; with reduced
+  motion no hit-pause, a fade and a glow); a save soon after a milestone or a rule. The board is solid
+  and changed the reference player's path at the Pass, so its fixtures and every M4 screenshot changed,
+  and a Glazier test now runs up to the last sprinkle from the far side (D139). Tests:
+  tests/rules/perkdata.test.ts, tests/rules/milestonedata.test.ts, tests/rules/interact.test.ts (the
+  board's reach), tests/e2e/perks.spec.ts (real keys; 57 s alone), the screens 'perks', 'perks-tr',
+  'milestone' and 'pass-board' (docs/screenshots/m4/, all eight retaken), the four new sounds in
+  tests/sound/bank.test.ts.
+
 ### Open in M4
+- A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
+  with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
 - The first ant rate level reads up to 2.9 times its half hour's median payback (limit about 3) and the

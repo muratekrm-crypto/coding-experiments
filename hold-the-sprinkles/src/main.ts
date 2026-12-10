@@ -31,6 +31,7 @@ import { MapScreen, WAYPOINT_REACHED, type PoiKind } from './ui/map.ts';
 import { SettingsScreen } from './ui/settings.ts';
 import { TimeClockScreen } from './ui/timeclock.ts';
 import { TicketsScreen } from './ui/tickets.ts';
+import { PerksScreen } from './ui/perks.ts';
 import { TitleScreen } from './ui/title.ts';
 import { applyScale } from './ui/scale.ts';
 import { moveFocus } from './ui/focusnav.ts';
@@ -196,6 +197,13 @@ async function boot(): Promise<void> {
     device: () => input.device,
     glyph: (a) => input.glyph(a),
   });
+  const perks = new PerksScreen(ui, {
+    sim: () => game.sim,
+    send: (cmd) => controls.queue(cmd),
+    close: () => screens.close(),
+    device: () => input.device,
+    glyph: (a) => input.glyph(a),
+  });
   const map = new MapScreen(ui, {
     sim: () => game.sim,
     send: (cmd) => controls.queue(cmd),
@@ -241,6 +249,7 @@ async function boot(): Promise<void> {
       catalog.event(ev);
       map.event(ev);
       tickets.event(ev);
+      perks.event(ev);
       shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
@@ -267,6 +276,7 @@ async function boot(): Promise<void> {
     clock.frame(dt);
     map.frame(dt);
     tickets.frame(dt);
+    perks.frame(dt);
     if (mode === 'play') {
       shift?.log.frame(game.sim);
       // a waypoint walked to has done its job
@@ -427,6 +437,10 @@ async function boot(): Promise<void> {
       case 'tickets':
         it.cancel();
         screens.open(tickets);
+        return true;
+      case 'perks':
+        it.cancel();
+        screens.open(perks);
         return true;
       case 'zip':
         controls.queue({ t: 'zip' });
@@ -596,6 +610,7 @@ async function boot(): Promise<void> {
     clock.relabel();
     map.relabel();
     tickets.relabel();
+    perks.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
@@ -668,7 +683,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
+    const named = { catalog, clock, map, tickets, perks, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();

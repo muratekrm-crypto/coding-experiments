@@ -4,7 +4,7 @@
 // read this table.
 
 export interface PassProp {
-  id: 'chute' | 'locker' | 'rail' | 'clock' | 'shelf' | 'jukebox' | 'bell' | 'plaques';
+  id: 'chute' | 'locker' | 'rail' | 'clock' | 'shelf' | 'jukebox' | 'bell' | 'plaques' | 'board';
   x: number;
   y: number;
   /** Facing of the prop, radians in the tangent plane (0 = +u). */
@@ -30,6 +30,8 @@ export const PASS_PROPS: PassProp[] = [
   { id: 'shelf', x: -2.4, y: 0.8, facing: -0.0416, range: 1.5, half: 0.4, radius: 0.26 },
   { id: 'jukebox', x: -1.45, y: -2.1, facing: 1.0930, range: 1.5, half: 0.22, radius: 0.36 },
   { id: 'plaques', x: 1.55, y: -2.2, facing: 2.0616, range: 1.5, half: 0.55, radius: 0.12 },
+  // the house rules chalkboard (perks), an A-frame on the open side, out of reach from where a shift starts
+  { id: 'board', x: -1.75, y: 2.05, facing: -0.8636, range: 1.4, half: 0.34, radius: 0.22 },
 ];
 
 export function passProp(id: PassProp['id']): PassProp {

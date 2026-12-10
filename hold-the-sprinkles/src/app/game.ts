@@ -17,6 +17,7 @@ import type { Input } from '../platform/input.ts';
 import type { SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
+import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
 import { Interact } from './interact.ts';
 import type { UiMemory } from './save.ts';
@@ -26,6 +27,8 @@ const AUTOSAVE_SECONDS = 30;
 const QUIET_FRAME = 0.125;
 /** After a purchase or a milestone the game is saved this soon (a held buy button saves once, at the end). */
 const SAVE_AFTER_BUY = 1.5;
+/** A milestone's full ceremony holds the world still for this long, seconds (the feedback table's hit-pause). */
+export const HIT_PAUSE = 0.08;
 
 function wrapPi(a: number): number {
   return a - 2 * Math.PI * Math.floor(a / (2 * Math.PI) + 0.5);
@@ -63,6 +66,10 @@ export class Game {
   readonly commandLog: { tick: number; cmd: Command }[] = [];
   /** What Interact does here, and placement mode. */
   readonly interact = new Interact();
+  /** How big each milestone's ceremony is (a second one within a minute gets only a flourish). */
+  readonly ceremonies = new Ceremonies();
+  /** Seconds the world still holds still after a milestone (the hit-pause); the camera turns meanwhile. */
+  private hitPause = 0;
   /** The waypoint set on the map (interface state, saved with the shift's interface memory). */
   waypoint: { u: number; v: number } | null = null;
   /** The player's position before and after the last tick, for interpolation. */
@@ -119,6 +126,8 @@ export class Game {
     // a command meant for the game that was on screen does not carry over
     this.parts.controls.takeCommands();
     this.acc = 0;
+    this.hitPause = 0;
+    this.ceremonies.reset();
     this.syncPrev();
   }
 
@@ -192,10 +201,24 @@ export class Game {
       sfx.event(ev, sim);
       hud.event(ev, sim);
       for (const fn of extra) fn(ev, sim);
-      // milestones are saved soon after, like purchases
-      if (ev.t === 'cert' || ev.t === 'zoneDone') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
+      if (ev.t === 'milestone') this.ceremony(ev.index);
+      // milestones (and certificates and finished zones) are saved soon after, like purchases; so is a perk taken or put back
+      if (ev.t === 'cert' || ev.t === 'zoneDone' || ev.t === 'milestone' || ev.t === 'perk') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     sim.ev.length = 0;
+  }
+
+  /**
+   * A milestone was passed: the game decides its ceremony once, so the heads-up
+   * display and the sound agree. The full one also holds the world still for a
+   * moment (not with reduced motion).
+   */
+  private ceremony(index: number): void {
+    const kind = this.ceremonies.next(this.sim.s.tick);
+    const reduced = this.parts.settings.s.reducedMotion;
+    this.parts.hud.milestone(index, kind, reduced);
+    this.parts.sfx.milestone(kind);
+    if (kind === 'full' && !reduced) this.hitPause = HIT_PAUSE;
   }
 
   /** Everything that happens in one display frame of dt seconds. */
@@ -203,10 +226,14 @@ export class Game {
     const { input, controls, renderer, hud, sfx, settings } = this.parts;
     input.poll(performance.now());
     controls.updateLook(dt);
-    if (this.running) {
+    // during a hit-pause the world (the rules and the effects) holds still; the camera still turns
+    const held = this.running && this.hitPause > 0;
+    if (held) this.hitPause -= dt;
+    else if (this.running) {
       this.acc = Math.min(this.acc + dt, 0.25);
       let n = 0;
-      while (this.acc >= DT) {
+      // a milestone's hit-pause starts at once: the ticks still owed wait for it
+      while (this.acc >= DT && this.hitPause <= 0) {
         this.tick();
         this.acc -= DT;
         n++;
@@ -248,7 +275,7 @@ export class Game {
       v.trip = 0;
       v.tripT = 0;
     }
-    renderer.frame(this.sim, v, dt);
+    renderer.frame(this.sim, v, held ? 0 : dt);
     clearDirty(this.sim);
     clearFx(this.sim);
 

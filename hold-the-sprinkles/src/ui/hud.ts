@@ -10,11 +10,13 @@ import { wrapPi } from '../sim/dmath.ts';
 import { SPAWN } from '../content/pass.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
+import { starsEarned, starsFree } from '../sim/stars.ts';
 import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
-import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { fmtNum, itemValues } from './values.ts';
@@ -58,6 +60,8 @@ export interface HudFrame {
 const COMPASS_HALF = (75 * Math.PI) / 180;
 /** Seconds between two searches for the ticket's target (the nearest unfinished tile of a zone, a marked find). */
 const TARGET_EVERY = 0.5;
+/** How long a milestone's ticket banner hangs under the counter, seconds. */
+const BANNER_SECONDS = 4.5;
 
 /** A thing on the compass strip; `label` names it (with its distance) or is null for a plain mark. */
 interface CompassMark {
@@ -113,6 +117,22 @@ export class Hud {
   private readonly moneyRate: HTMLElement;
   private readonly moneyDebt: HTMLElement;
   private readonly moneyPop: HTMLElement;
+  /** Gold Stars to spend, left of the wages; there from the first star on. */
+  private readonly stars: HTMLElement;
+  private readonly starsValue: HTMLElement;
+  private readonly starsLabel: HTMLElement;
+  private readonly starsPop: HTMLElement;
+  private starsPopN = 0;
+  private starsPopTimer = 0;
+  /** The stars last shown, and in which game (the first star earned in a game brings a hint). */
+  private readonly starsShown = { sim: null as Sim | null, earned: -1, free: -1, lang: '' };
+  /** A milestone's ticket banner under the counter. */
+  private readonly banner: HTMLElement;
+  private readonly bannerHead: HTMLElement;
+  private readonly bannerStars: HTMLElement;
+  private readonly bannerTitle: HTMLElement;
+  private readonly bannerLine: HTMLElement;
+  private bannerTimer = 0;
   private readonly pouch: HTMLElement;
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
@@ -177,6 +197,12 @@ export class Hud {
     this.moneyRate = el('div', 'money-rate', money);
     this.moneyDebt = el('div', 'money-debt hidden', money);
     this.moneyPop = el('div', 'money-pop', money);
+    this.stars = el('div', 'hud-stars tag hidden', money);
+    el('span', 'stars-icon', this.stars).innerHTML = STAR;
+    this.starsValue = el('span', 'stars-value', this.stars);
+    this.starsValue.setAttribute('aria-hidden', 'true');
+    this.starsLabel = el('span', 'sr-only', this.stars);
+    this.starsPop = el('div', 'stars-pop', this.stars);
 
     this.pouch = el('div', 'hud-pouch tag', this.root);
     this.pouch.innerHTML = POUCH;
@@ -205,6 +231,15 @@ export class Hud {
     this.prompt = el('div', 'hud-prompt tag', this.root);
     this.hint = el('div', 'hint tag', this.root);
     this.rail = new TicketRail(this.root);
+
+    // A milestone: a guest check drops from under the counter and hangs there a few seconds.
+    this.banner = el('div', 'hud-banner', this.root);
+    this.banner.setAttribute('role', 'status');
+    const bh = el('div', 'banner-head', this.banner);
+    this.bannerHead = el('span', 'banner-kind', bh);
+    this.bannerStars = el('span', 'banner-stars check-stars', bh);
+    this.bannerTitle = el('div', 'banner-title', this.banner);
+    this.bannerLine = el('div', 'banner-line', this.banner);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
     this.compass = el('div', 'hud-compass', this.root);
@@ -247,6 +282,7 @@ export class Hud {
     this.setOverlay(this.overlayMode);
     this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
     this.rates = null;
+    this.starsShown.lang = '';
     this.panelKey = '';
     for (const sh of this.marksShown) sh.kind = '';
     this.rail.relabel();
@@ -290,8 +326,37 @@ export class Hud {
     this.statTimer = 2;
   }
 
+  /**
+   * A milestone, with the ceremony the game decided for it: the counter's
+   * wheels spin a turn either way; the full ceremony also drops a ticket
+   * banner under the counter (the fanfare and the hit-pause are the game's).
+   * Reduced motion comes with it, as the game read it for the hit-pause, so
+   * a setting changed since the last frame cannot split the ceremony.
+   */
+  milestone(index: number, kind: CeremonyKind, reducedMotion: boolean): void {
+    this.root.classList.toggle('reduced-motion', reducedMotion);
+    this.counter.flourish(reducedMotion);
+    if (kind !== 'full') return;
+    const tx = milestoneText(index);
+    this.bannerHead.textContent = tx.head;
+    this.bannerStars.innerHTML = `${STAR}<b>+${fmtInt(tx.stars)}</b>`;
+    this.bannerTitle.textContent = tx.title;
+    this.bannerLine.textContent = tx.line;
+    this.banner.classList.remove('show');
+    void this.banner.offsetWidth;
+    this.banner.classList.add('show');
+    this.root.classList.add('banner-up');
+    this.bannerTimer = BANNER_SECONDS;
+  }
+
   event(ev: SimEvent, sim?: Sim): void {
     switch (ev.t) {
+      case 'stars':
+        this.starsPopN += ev.n;
+        this.starsPop.textContent = '+' + fmtInt(this.starsPopN);
+        this.starsPop.classList.add('show');
+        this.starsPopTimer = 2;
+        break;
       case 'pluck':
         if (ev.index === 0) {
           this.reticle.classList.remove('pulse');
@@ -422,6 +487,14 @@ export class Hud {
       this.popTimer -= f.dt;
       if (this.popTimer <= 0) this.moneyPop.classList.remove('show');
     }
+    this.updateStars(f.sim, f.dt);
+    if (this.bannerTimer > 0) {
+      this.bannerTimer -= f.dt;
+      if (this.bannerTimer <= 0) {
+        this.banner.classList.remove('show');
+        this.root.classList.remove('banner-up');
+      }
+    }
 
     const cap = Math.max(1, Math.round(d.pouchCap));
     // On the Glazier the meter shows its hopper; hooked up, what is collected goes straight down the tube.
@@ -506,6 +579,7 @@ export class Hud {
     else if (f.target?.t === 'pickup') prompt = t(PICKUP_PROMPT[f.target.kind], { key });
     else if (f.target?.t === 'tube') prompt = t('hud.tube', { key });
     else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
+    else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
     else if (tp?.lead) prompt = tutorial;
     else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
     else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
@@ -541,6 +615,32 @@ export class Hud {
     if (this.hintTimer > 0) {
       this.hintTimer -= f.dt;
       if (this.hintTimer <= 0) this.hint.classList.remove('show');
+    }
+  }
+
+  /** The stars tag: free stars, shown from the first star on; the first star earned in a game says where to spend it. */
+  private updateStars(sim: Sim, dt: number): void {
+    const s = sim.s;
+    const st = this.starsShown;
+    const earned = starsEarned(s);
+    const free = starsFree(s);
+    const lang = getLocale();
+    if (st.sim === sim && st.earned === 0 && earned > 0) this.showHint('hint.firstStar', 7);
+    if (st.sim !== sim || earned !== st.earned || free !== st.free || lang !== st.lang) {
+      st.sim = sim;
+      st.earned = earned;
+      st.free = free;
+      st.lang = lang;
+      this.stars.classList.toggle('hidden', earned === 0);
+      this.starsValue.textContent = fmtInt(free);
+      this.starsLabel.textContent = t('hud.stars', { n: fmtInt(free) });
+    }
+    if (this.starsPopTimer > 0) {
+      this.starsPopTimer -= dt;
+      if (this.starsPopTimer <= 0) {
+        this.starsPop.classList.remove('show');
+        this.starsPopN = 0;
+      }
     }
   }
 

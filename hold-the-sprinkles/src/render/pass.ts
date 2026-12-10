@@ -1,8 +1,8 @@
 // The Pass: the home station on top of the donut, built from boxes and lathes.
 // Ordinary diner equipment at human size: the sell chute, the Supply Locker,
 // the ticket rail, the service bell, the Time Clock, the Lost & Found shelf,
-// the jukebox and the plaque board; plus the flag by the last sprinkle and the
-// signs along the edge of the frosting.
+// the jukebox, the plaque board and the house rules chalkboard; plus the flag
+// by the last sprinkle and the signs along the edge of the frosting.
 //
 // Each prop is modelled flat in its own frame (x = the way it faces, z = up) and
 // then bent onto the torus with the same mapping the rules use for positions.
@@ -15,7 +15,7 @@ import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
 import { t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
-import { enamelPlate, guestCheck, paperNote, railCheck, type SignAtlas } from './signs.ts';
+import { chalkBoard, enamelPlate, guestCheck, paperNote, railCheck, type BoardLive, type SignAtlas } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#C9CED6';
@@ -77,17 +77,25 @@ export const PLACED_INLET_MOUTH = 0.8;
 
 /**
  * What the props show that changes in play: the tickets on the rail, one per
- * place (null: an empty place). The renderer fills it in from the rules' rail
- * and redraws the sign atlas when it changes; the checks write their text when
- * drawn, so a change of language reaches them too.
+ * place (null: an empty place), and the chalkboard's stars and rules in force.
+ * The renderer fills it in from the rules' state and redraws the sign atlas
+ * when it changes; the text is written when drawn, so a change of language
+ * reaches it too.
  */
 export interface PassLive {
   rail: ({ k: number; tip: number } | null)[];
+  perks: BoardLive;
 }
 
 export function newPassLive(): PassLive {
-  return { rail: Array.from({ length: RAIL_MAX }, () => null) };
+  return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] } };
 }
+
+/** The chalkboard's panels: slant height, width, and how far each leans back from upright (radians). */
+const BOARD_H = 1.0;
+const BOARD_W = 0.64;
+const BOARD_TILT = 0.2;
+const SLATE = '#2E3B32';
 
 type PropFn = (solid: MeshBuilder, sign: MeshBuilder, atlas: SignAtlas, live: PassLive) => void;
 
@@ -284,6 +292,36 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color('#B08D57', 0.75);
     for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) b.box(0.03, -0.44 + col * 0.22, 1.02 + row * 0.24, 0.012, 0.17, 0.17);
   },
+
+  board(b, sg, atlas, live) {
+    // An A-frame chalkboard, the kind that stands on the pavement outside a
+    // diner: two framed slates leaning together, the same chalk on both, so it
+    // reads from either side. Each panel is modelled upright facing +x, then
+    // leaned back onto its foot; the back panel is the front turned round.
+    const r = atlas.add(240, 318, chalkBoard(() => live.perks));
+    const foot = BOARD_H * Math.sin(BOARD_TILT);
+    const hw = BOARD_W / 2;
+    for (const side of [1, -1]) {
+      for (const m of [b, sg]) {
+        m.push().translate(side * foot, 0, 0).rotate(1, -side * BOARD_TILT);
+        if (side < 0) m.rotate(2, Math.PI);
+      }
+      b.color(WOOD, 0.22).box(0, -hw, BOARD_H / 2, 0.04, 0.05, BOARD_H).box(0, hw, BOARD_H / 2, 0.04, 0.05, BOARD_H);
+      b.box(0, 0, BOARD_H - 0.025, 0.04, BOARD_W + 0.05, 0.05).box(0, 0, 0.15, 0.04, BOARD_W + 0.05, 0.05);
+      b.color(SLATE, 0.08).box(0, 0, 0.5625, 0.024, BOARD_W - 0.04, 0.775);
+      sg.color('#FFFFFF', 0.06).texQuad(...plateCorners(0.0135, 0.5625, BOARD_W - 0.07, 0.755), r);
+      if (side > 0) {
+        // a ledge on the front with a stick of chalk on it
+        b.color(WOOD, 0.22).box(0.035, 0, 0.17, 0.05, BOARD_W * 0.6, 0.015);
+        b.color(WHITE, 0.1).box(0.045, 0.12, 0.185, 0.014, 0.08, 0.014);
+      }
+      b.pop();
+      sg.pop();
+    }
+    // the hinge along the top and a chain each side holding the feet apart
+    b.color(WOOD, 0.22).box(0, 0, BOARD_H * Math.cos(BOARD_TILT) + 0.005, 0.07, BOARD_W + 0.05, 0.03);
+    b.color(CHROME, 0.9).box(0, -hw + 0.01, 0.3, 2 * (foot - 0.3 * Math.tan(BOARD_TILT)), 0.012, 0.012).box(0, hw - 0.01, 0.3, 2 * (foot - 0.3 * Math.tan(BOARD_TILT)), 0.012, 0.012);
+  },
 };
 
 export interface PassModel {
@@ -296,7 +334,7 @@ export interface PassModel {
   blobs: Vector4[];
 }
 
-const BLOB_RADIUS: Record<PassProp['id'], number> = { chute: 0.4, locker: 0.62, rail: 0.5, bell: 0.3, clock: 0.3, shelf: 0.6, jukebox: 0.62, plaques: 0.55 };
+const BLOB_RADIUS: Record<PassProp['id'], number> = { chute: 0.4, locker: 0.62, rail: 0.5, bell: 0.3, clock: 0.3, shelf: 0.6, jukebox: 0.62, plaques: 0.55, board: 0.45 };
 
 export function cellCoords(u: number, v: number): [number, number] {
   let cx = u / DU;

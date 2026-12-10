@@ -209,9 +209,18 @@ export class Sfx {
       case 'ticketDone':
         a.play('bell');
         break;
+      case 'perk':
+        // chalk on the board for a rule taken, the eraser for one put back
+        a.play(ev.on ? 'chalk' : 'erase', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        break;
       default:
         break;
     }
+  }
+
+  /** A milestone, with the ceremony the game decided: the fanfare, or for a flourish only the counter's wheels. */
+  milestone(kind: 'full' | 'flourish'): void {
+    this.audio.play(kind === 'full' ? 'fanfare' : 'ratchet');
   }
 
   /** Keep a hum going while `on`, at this level; let it fade and stop a little after. */

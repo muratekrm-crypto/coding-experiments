@@ -297,8 +297,12 @@ describe('the Glazier', () => {
     const h = slotHash(w.lastCell, w.lastSlot);
     const lu = slotU(w.lastCell, w.lastSlot, h);
     const lv = slotV(w.lastCell, w.lastSlot, h);
-    sim.s.p.u = lu - 5 / ringAt(lv);
+    // The last sprinkle lies on the open side of the Pass: run up from the frosting beyond it, back
+    // towards the Pass, so that no furniture stands in the lane (the chalkboard does from the near side).
+    sim.s.p.u = lu + 5 / ringAt(lv);
     sim.s.p.v = lv;
+    sim.s.p.yaw = Math.PI;
+    sim.s.p.aimYaw = Math.PI;
     expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
     drive(sim, 120, 1);
     expect(surfDist(lu, lv, sim.s.p.u, sim.s.p.v)).toBeGreaterThan(2);

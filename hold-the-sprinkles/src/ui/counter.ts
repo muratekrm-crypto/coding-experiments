@@ -1,9 +1,12 @@
 // The mechanical sprinkle counter: eight number wheels that roll like a real
 // tally counter. Each wheel follows a spring toward its target so that digits
 // roll in about 400 ms with a slight overshoot; counting down rolls the wheel
-// backwards, so 0 turns over to 9 the short way, as on the real thing.
+// backwards, so 0 turns over to 9 the short way, as on the real thing. At a
+// milestone every wheel spins one whole turn and lands where it was.
 
 const DIGITS = 8;
+/** A milestone's flourish: each wheel starts its turn this long after the one to its right, seconds. */
+const SPIN_STAGGER = 0.035;
 
 class Wheel {
   readonly el: HTMLElement;
@@ -11,6 +14,8 @@ class Wheel {
   private pos = 0;
   private vel = 0;
   private target = 0;
+  /** Seconds until a flourish turns this wheel, or -1. */
+  private spinIn = -1;
   digit = 0;
 
   constructor() {
@@ -42,8 +47,19 @@ class Wheel {
     }
   }
 
-  /** Advance the spring. Returns true while the wheel is still moving. */
+  /** One whole turn after `delay` seconds, landing on the digit it shows now. */
+  spin(delay: number): void {
+    this.spinIn = delay;
+  }
+
+  /** Advance the spring. Returns true while the wheel is still moving (or about to). */
   step(dt: number): boolean {
+    let pending = false;
+    if (this.spinIn >= 0) {
+      this.spinIn -= dt;
+      if (this.spinIn < 0) this.target -= 10;
+      else pending = true;
+    }
     const x = this.pos - this.target;
     if (Math.abs(x) < 0.002 && Math.abs(this.vel) < 0.01) {
       if (this.pos !== this.target) {
@@ -51,7 +67,7 @@ class Wheel {
         this.vel = 0;
         this.render();
       }
-      return false;
+      return pending;
     }
     // Slightly under-damped: settles in about 0.4 s with a small overshoot.
     const k = 160;
@@ -114,6 +130,21 @@ export class RollingCounter {
       this.wheels[i].el.classList.toggle('lead', lead);
     }
     this.moving = !instant;
+  }
+
+  /**
+   * A milestone: every wheel spins one whole turn, the last digit first, and
+   * lands where it was. With reduced motion the wheels stay still and glow.
+   */
+  flourish(reducedMotion: boolean): void {
+    if (reducedMotion) {
+      this.el.classList.remove('glow');
+      void this.el.offsetWidth;
+      this.el.classList.add('glow');
+      return;
+    }
+    for (let i = 0; i < DIGITS; i++) this.wheels[i].spin((DIGITS - 1 - i) * SPIN_STAGGER);
+    this.moving = true;
   }
 
   frame(dt: number): void {

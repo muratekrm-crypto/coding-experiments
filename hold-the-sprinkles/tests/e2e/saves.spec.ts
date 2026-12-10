@@ -137,7 +137,7 @@ test('an autosave keeps the main thread at most 8 ms at a stretch (median of sev
   }
 });
 
-test('the shift is saved soon after a purchase, and at once when the page is hidden', async ({ page }) => {
+test('the shift is saved soon after a purchase and after a milestone, and at once when the page is hidden', async ({ page }) => {
   await openTitle(page);
   await clockIn(page, '.title-btn.new');
   await page.waitForFunction(() => (window.__hts!.saving()?.saves ?? 0) >= 1);
@@ -155,6 +155,15 @@ test('the shift is saved soon after a purchase, and at once when the page is hid
   await page.evaluate(() => window.__hts!.advance(2, 10)); // two seconds of play, ten frames a second
   await page.waitForFunction((n) => window.__hts!.saving()!.saves > n, beforeBuy);
   expect(await page.evaluate(() => (window.__hts!.state().levels as Record<string, number>)['tweezers.speed'])).toBe(1);
+  // the first milestone (1,000 removed): saved soon after as well
+  const beforeMilestone = await saves();
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.crewRemove(1000);
+    h.advance(2, 10);
+  });
+  await page.waitForFunction((n) => window.__hts!.saving()!.saves > n, beforeMilestone);
+  expect(await page.evaluate(() => window.__hts!.state().milestones)).toBe(1);
   // work without a save, then the page is hidden: the work is saved at once
   const tick = await page.evaluate(() => {
     const h = window.__hts!;

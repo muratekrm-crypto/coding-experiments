@@ -92,9 +92,18 @@ body {
   vertical-align: 0.05em;
 }
 
+/* The heads-up display is a layer of its own: what it stacks inside (the counter over a milestone's
+   banner, the banner over the compass) stays under the screens opened over it. */
+.hud {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
 /* --- the sprinkle counter -------------------------------------------------- */
 
 .hud-counter {
+  z-index: 2;
   position: absolute;
   top: 0.9rem;
   left: 50%;
@@ -254,6 +263,170 @@ body {
   font-size: 0.75rem;
   line-height: 1.2;
   padding-bottom: 0.15rem;
+}
+
+/* --- Gold Stars to spend, left of the wages ------------------------------------ */
+
+.hud-stars {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 0.7rem);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.45rem;
+  background: var(--receipt);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hud-stars.hidden {
+  display: none;
+}
+
+.stars-icon .icon-star {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.stars-pop {
+  position: absolute;
+  right: 0.2rem;
+  top: calc(100% + 0.25rem);
+  padding: 0 0.4rem;
+  font-size: 1.2rem;
+  color: var(--choc);
+  background: var(--butter);
+  border: 2px solid var(--choc);
+  border-radius: 8px;
+  opacity: 0;
+  transform: translateY(-0.4rem);
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    transform var(--t-ui) var(--ease-out);
+}
+
+.stars-pop.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- a milestone: a guest check hanging under the counter --------------------------- */
+
+.hud-banner {
+  --tooth: 0.45rem;
+  z-index: 1;
+  position: absolute;
+  top: 6.1rem;
+  left: 50%;
+  width: min(25rem, 80vw);
+  box-sizing: border-box;
+  padding: 0.45rem 0.9rem calc(0.6rem + var(--tooth));
+  background: var(--check);
+  color: var(--choc);
+  font-family: var(--font-mono);
+  text-align: center;
+  filter: drop-shadow(0 3px 2px rgba(59, 34, 24, 0.45));
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -1.2rem);
+  pointer-events: none;
+}
+
+.hud-banner.show {
+  visibility: visible;
+  animation: banner-drop 4.5s var(--ease-out) forwards;
+}
+
+@keyframes banner-drop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -1.2rem);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(-50%, 0.25rem);
+  }
+  10% {
+    transform: translate(-50%, 0);
+  }
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -0.6rem);
+  }
+}
+
+.banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 4px double var(--cherry);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.banner-stars {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.banner-stars .icon-star {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.banner-title {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.banner-line {
+  margin-top: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+/* while the banner hangs there, a hint waits below it and the compass steps aside (it is wider than
+   the banner and would show at both ends) */
+.hud.banner-up .hint {
+  top: 14.2rem;
+}
+.hud.banner-up .hud-compass {
+  opacity: 0;
+}
+
+/* the counter's flourish with reduced motion: the wheels stay put and glow once */
+.wheels.glow .wheel {
+  animation: wheel-glow 900ms ease-out;
+}
+
+@keyframes wheel-glow {
+  0% {
+    box-shadow: inset 0 0 0 2em rgba(255, 210, 90, 0.95);
+  }
+  100% {
+    box-shadow: inset 0 0 0 2em rgba(255, 210, 90, 0);
+  }
 }
 
 /* --- pouch and tool ------------------------------------------------------- */
@@ -740,6 +913,9 @@ body {
   .stat-flash.show {
     animation: stat-plain 2s linear forwards !important;
   }
+  .hud-banner.show {
+    animation-name: banner-fade !important;
+  }
 }
 
 .reduced-motion .reticle svg,
@@ -751,6 +927,28 @@ body {
 .reduced-motion .hud-pouch.bounce,
 .reduced-motion .reticle.pulse svg {
   animation: none !important;
+}
+.reduced-motion .hud-banner.show {
+  animation-name: banner-fade !important;
+}
+.reduced-motion .stars-pop {
+  transition: none !important;
+}
+
+@keyframes banner-fade {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+  6%,
+  90% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
 }
 
 /* Text for screen readers only. */
@@ -789,6 +987,7 @@ body {
   background: rgba(59, 34, 24, 0.55);
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 250ms ease-out;
 }
 .hud-compass.hidden {
   display: none;

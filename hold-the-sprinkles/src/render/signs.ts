@@ -4,7 +4,7 @@
 
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
 import { TICKETS } from '../content/tickets.ts';
-import { fmtInt, fmtMoney, t, ticketOrderKey, zoneNameKey } from '../i18n/index.ts';
+import { fmtInt, fmtMoney, perkKey, t, ticketOrderKey, zoneNameKey } from '../i18n/index.ts';
 
 export interface AtlasRect {
   u0: number;
@@ -289,6 +289,73 @@ export function railCheck(get: () => { k: number; tip: number } | null): DrawFn 
     g.textAlign = 'left';
     g.fillText(tip, left + star * 2.6, h * 0.82);
     tornEdge(g, w, h);
+  };
+}
+
+/** What the house rules chalkboard shows: the stars free to spend and the rules in force (perk indices). */
+export interface BoardLive {
+  free: number;
+  held: number[];
+}
+
+/** Rule names written on the chalkboard before the rest are summed up as "+n". */
+const BOARD_LINES = 5;
+
+/**
+ * The house rules chalkboard at the Pass: the title, a star with the number
+ * free to spend, and the names of the rules in force, chalked one under the
+ * other. Written when the atlas is drawn, in the language of that moment.
+ */
+export function chalkBoard(get: () => BoardLive): DrawFn {
+  return (g, w, h) => {
+    const live = get();
+    // slate, a little lighter where it has been wiped
+    g.fillStyle = '#2E3B32';
+    g.fillRect(0, 0, w, h);
+    const wipe = g.createRadialGradient(w * 0.45, h * 0.55, 4, w * 0.45, h * 0.55, w * 0.8);
+    wipe.addColorStop(0, 'rgba(255,255,255,0.07)');
+    wipe.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = wipe;
+    g.fillRect(0, 0, w, h);
+    const chalk = 'rgba(244,241,232,0.92)';
+    fitText(g, t('sign.perks'), w, h * 0.17, { font: FONT_DISPLAY, weight: 800, color: chalk, maxSize: h * 0.12, pad: 10 });
+    g.strokeStyle = 'rgba(244,241,232,0.7)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(w * 0.14, h * 0.165);
+    g.lineTo(w * 0.86, h * 0.17);
+    g.stroke();
+    // the stars there are to spend
+    const free = fmtInt(live.free);
+    const ss = Math.floor(h * 0.085);
+    g.font = `800 ${ss}px ${FONT_DISPLAY}`;
+    const star = ss * 0.42;
+    const tw = g.measureText(free).width;
+    const left = (w - (tw + star * 2.6)) / 2;
+    drawStar(g, left + star, h * 0.25, star);
+    g.fillStyle = chalk;
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.fillText(free, left + star * 2.6, h * 0.25 + 1);
+    // the rules in force, one per line, each after a chalk dot
+    const names = live.held.slice(0, live.held.length > BOARD_LINES ? BOARD_LINES - 1 : BOARD_LINES).map((i) => t(perkKey(i, 'name')));
+    if (live.held.length > names.length) names.push('+' + fmtInt(live.held.length - names.length));
+    const top = h * 0.36;
+    const step = (h * 0.6) / BOARD_LINES;
+    let size = Math.floor(step * 0.62);
+    for (; size > 6; size--) {
+      g.font = `700 ${size}px ${FONT_DISPLAY}`;
+      if (names.every((n) => g.measureText(n).width <= w - 40)) break;
+    }
+    for (let i = 0; i < names.length; i++) {
+      const y = top + (i + 0.5) * step;
+      g.fillStyle = chalk;
+      g.beginPath();
+      g.arc(18, y, 3, 0, Math.PI * 2);
+      g.fill();
+      g.font = `700 ${size}px ${FONT_DISPLAY}`;
+      g.fillText(names[i], 28, y + 1);
+    }
   };
 }
 

@@ -571,6 +571,92 @@ export function serviceBell(): Float32Array {
   return finish(buf, 0.42, 40);
 }
 
+/**
+ * A milestone: a short brass fanfare, da-da-DAAH, shorter than the zone's
+ * jingle. Each note is a sum of harmonics whose upper partials open up just
+ * after the attack, the way a horn speaks, then a lowpass rounds it off.
+ */
+export function fanfare(): Float32Array {
+  const buf = new Float32Array(len(1.25));
+  const notes: [number, number, number, number][] = [
+    // start (s), frequency (Hz), length (s), level
+    [0.0, 392.0, 0.11, 0.75],
+    [0.12, 523.25, 0.11, 0.8],
+    [0.24, 659.25, 0.85, 1],
+  ];
+  for (const [at, f, dur, amp] of notes) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    const end = Math.min(buf.length, start + len(dur + 0.12));
+    for (let i = start; i < end; i++) {
+      const t = (i - start) / SAMPLE_RATE;
+      const env = Math.min(1, t / 0.018) * (t < dur ? 1 - 0.25 * Math.min(1, t / 0.25) : 0.75 * Math.exp(-(t - dur) / 0.04));
+      const open = 1 - Math.exp(-t / 0.03);
+      const vib = dur > 0.5 ? 1 + 0.004 * Math.sin(2 * Math.PI * 5.5 * Math.max(0, t - 0.2)) : 1;
+      let x = 0;
+      for (let k = 1; k <= 8; k++) x += (Math.sin(2 * Math.PI * f * k * vib * t) / k) * (k === 1 ? 1 : open ** (k / 2));
+      buf[i] += amp * env * x;
+    }
+  }
+  biquad(buf, 'lp', 2600, 0.6);
+  return finish(buf, 0.4, 30);
+}
+
+/** The counter's flourish: every wheel spinning a turn, a run of small clicks that slows as they settle. */
+export function ratchet(): Float32Array {
+  const buf = new Float32Array(len(0.42));
+  const n = new Noise(8128);
+  let at = 0;
+  let gap = 0.024;
+  for (let k = 0; k < 11; k++) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    for (let i = 0; i < len(0.012) && start + i < buf.length; i++) {
+      const t = i / SAMPLE_RATE;
+      buf[start + i] += (n.next() * 0.6 + Math.sin(2 * Math.PI * 2900 * t) * 0.5) * Math.exp(-t / 0.0022) * (k === 10 ? 1.2 : 0.8);
+    }
+    at += gap;
+    gap *= 1.13;
+  }
+  biquad(buf, 'bp', 2800, 0.9);
+  return finish(buf, 0.2, 8);
+}
+
+/** A house rule taken: two soft taps of chalk on slate and a short dry stroke, never a squeak. */
+export function chalk(): Float32Array {
+  const buf = new Float32Array(len(0.4));
+  const n = new Noise(1312);
+  for (const at of [0, 0.07]) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    for (let i = 0; i < len(0.03); i++) {
+      const t = i / SAMPLE_RATE;
+      buf[start + i] += n.next() * Math.exp(-t / 0.004) * 0.9;
+    }
+  }
+  const s0 = Math.floor(0.13 * SAMPLE_RATE);
+  const sl = len(0.22);
+  for (let i = 0; i < sl && s0 + i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // a scratch is many tiny catches of the stick on the board: noise, chopped at about 90 per second
+    const catches = 0.55 + 0.45 * Math.sin(2 * Math.PI * 90 * t) ** 2;
+    buf[s0 + i] += n.next() * Math.sin((Math.PI * i) / sl) * catches * 0.5;
+  }
+  biquad(buf, 'bp', 2100, 0.7);
+  biquad(buf, 'lp', 4500, 0.7);
+  return finish(buf, 0.2, 10);
+}
+
+/** A house rule put back: a felt eraser wiped across the slate, a soft swish. */
+export function erase(): Float32Array {
+  const buf = new Float32Array(len(0.38));
+  const n = new Noise(2718);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / buf.length;
+    buf[i] = n.next() * Math.sin(Math.PI * t) ** 1.5;
+  }
+  biquad(buf, 'lp', 1500, 0.6);
+  biquad(buf, 'hp', 300, 0.7);
+  return finish(buf, 0.18, 20);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -600,6 +686,10 @@ export type SoundName =
   | 'beep'
   | 'printer'
   | 'bell'
+  | 'fanfare'
+  | 'ratchet'
+  | 'chalk'
+  | 'erase'
   | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
@@ -634,5 +724,9 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('beep', beep());
   m.set('printer', printer());
   m.set('bell', serviceBell());
+  m.set('fanfare', fanfare());
+  m.set('ratchet', ratchet());
+  m.set('chalk', chalk());
+  m.set('erase', erase());
   return m;
 }

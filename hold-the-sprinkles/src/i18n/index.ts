@@ -2,6 +2,8 @@
 // No DOM in here: the rule and content tests import it under Node.
 
 import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/catalog.ts';
+import { MILESTONES } from '../content/milestones.ts';
+import { PERKS } from '../content/perks.ts';
 import type { StatUnit } from '../content/stats.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
 import { TR } from '../content/strings/tr.ts';
@@ -141,6 +143,20 @@ export const groupKey = (g: string): StrKey => k(`cat.group.${g}`);
 export const ticketOrderKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ticket].id}.order`);
 export const ticketNoteKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ticket].id}.note`);
 
+/**
+ * Perks, shown as house rules: a short name, the rule in plain words (its numbers are filled in from
+ * the perk's row, so retuning the table cannot leave the text behind) and a one-line flavour.
+ */
+export type PerkPart = 'name' | 'rule' | 'flavour';
+export const perkKey = (perk: number, part: PerkPart): StrKey => k(`perk.${PERKS[perk].id}.${part}`);
+
+/** A milestone's one-line flavour, by kind and threshold: ladder.1000, share.125 (12.5%, in thousandths), left.10. */
+export function milestoneLineKey(index: number): StrKey {
+  const m = MILESTONES[index];
+  const n = m.kind === 'share' ? Math.round(m.n * 1000) : m.n;
+  return k(`milestone.line.${m.kind === 'countdown' ? 'left' : m.kind}.${n}`);
+}
+
 /** The string that prints a value in each unit; null where the bare number is enough. */
 export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   flag: null,
@@ -165,6 +181,9 @@ export function tableKeys(): StrKey[] {
     out.push(catKey(item, 'name'), catKey(item, 'desc'), catKey(item, 'flavour'), groupKey(item.group));
   }
   for (let i = 0; i < TICKETS.length; i++) out.push(ticketOrderKey(i), ticketNoteKey(i));
+  // planned perks and milestones get their text when their system is built
+  for (let i = 0; i < PERKS.length; i++) if (!PERKS[i].planned) out.push(perkKey(i, 'name'), perkKey(i, 'rule'), perkKey(i, 'flavour'));
+  for (let i = 0; i < MILESTONES.length; i++) if (!MILESTONES[i].planned) out.push(milestoneLineKey(i));
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {

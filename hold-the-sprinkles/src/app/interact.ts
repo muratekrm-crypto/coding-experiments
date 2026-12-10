@@ -12,7 +12,7 @@
 import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
 import { TOOL_RIDE } from '../content/tools.ts';
-import { atCatalog } from '../sim/catalog.ts';
+import { atCatalog, atPass } from '../sim/catalog.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { boardingInlet, travelling, zipAnchorInReach } from '../sim/travel.ts';
@@ -27,6 +27,7 @@ export type Target =
   | { t: 'catalog' }
   | { t: 'clock' }
   | { t: 'tickets' }
+  | { t: 'perks' }
   | { t: 'zip' }
   | { t: 'tube'; from: number }
   | { t: 'pickup'; kind: PlaceKind; index: number }
@@ -66,6 +67,7 @@ const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['locker', { t: 'catalog' }],
   ['clock', { t: 'clock' }],
   ['rail', { t: 'tickets' }],
+  ['board', { t: 'perks' }],
 ];
 
 const _hit = new Float64Array(2);
@@ -131,6 +133,9 @@ export class Interact {
     let near = Infinity;
     for (const [id, target] of PROP_TARGETS) {
       if (id === 'locker' && !atCatalog(sim)) continue;
+      // House rules are taken and put back at the Pass only: the chalkboard's reach runs past the
+      // Pass behind it, and there it offers nothing rather than a screen of refusals.
+      if (id === 'board' && !atPass(sim)) continue;
       const d = propDist(sim, id);
       if (d <= passProp(id).range + 0.4 && d < near) {
         near = d;
