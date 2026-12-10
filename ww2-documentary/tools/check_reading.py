@@ -12,14 +12,16 @@ is listed BY HAND. It does not fail the check, because only the VISUAL can say w
 and read partly in the next or the previous scene. A line whose words the narration speaks
 (an on-screen quotation read aloud) is read along with the voice and not counted. Lines are classified from the
 ON-SCREEN TEXT entry:
-  - the first quoted item is the date stamp, and so is any item that is only a date ("OCTOBER 1942") (not counted);
+  - the first quoted item is the date stamp when it carries a year or a month, and so is any item that is only a date
+    ("OCTOBER 1942") (not counted);
   - an item that starts with a label word (ARCHIVE, MAP, DOCUMENT, RECONSTRUCTION, TITLE, PHOTOGRAPHED, FILMED, and
     their Turkish forms, DIRECT QUOTATION / DOĞRUDAN ALINTI) is a label (not counted);
   - an item of at most four words with no capital letter, not starting with a quotation mark or an ellipsis, is a map
     label (not counted); a lower-case quotation ("‘…mutually to respect…’") is counted;
   - in any other item, only the words before "SOURCE(S):" / "KAYNAK(LAR):" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE
     METİN", or before a closing "· TRANSLATION" / "· ÇEVİRİ" marker, are counted, and an item that starts with one of
-    those is a credit (not counted).
+    those is a credit (not counted); the closing marker may name the language ("· ALMANCADAN ÇEVİRİ").
+  - Turkish capitals are folded ("İ", "I" → "i") when a line is compared with the narration.
 
 Usage: python3 -I tools/check_reading.py [--only 19,21] [--quiet]
 """
@@ -38,7 +40,8 @@ LABEL_WORDS = (
     "ARŞİV", "HARİTA", "BELGE", "CANLANDIRMA", "BAŞLIK", "FOTOĞRAF", "ÇEKİM", "GÖSTERİM", "YAYIM",
     "DIRECT QUOTATION", "DOĞRUDAN ALINTI",
 )
-CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)|·\s*(?:TRANSLATION|ÇEVİRİ)\s*$")
+CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)"
+                       r"|·\s*(?:[A-ZÇĞİÖŞÜ]+(?:DAN|DEN|TAN|TEN)\s+)?(?:TRANSLATION|ÇEVİRİ)\s*$")
 MONTHS = ("JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|"
           "OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK")
 # A second date item (“OCTOBER 1942”, “31 JULY 1932”, “1933–1945”) is a stamp, not a line to read.
@@ -51,7 +54,10 @@ MAP_MAX_WORDS = 4
 
 def _norm(t: str) -> str:
     t = re.sub(r"\[[^\]]*\]", " ", t)          # drop [direct quotation · …] tags of the narration
-    t = re.sub(r"[^\w\s]", " ", t.lower())
+    # Turkish capitals: "İ".lower() is "i" + U+0307, and "ı" is lower-case "I"; fold both to "i" so that a line in
+    # capitals matches the narration's spelling.
+    t = t.lower().replace("\u0307", "").replace("ı", "i")
+    t = re.sub(r"[^\w\s]", " ", t)
     return " ".join(t.split())
 
 
@@ -77,7 +83,9 @@ def classify(items: list[str]) -> list[tuple[str, str, int]]:
     out = []
     for i, it in enumerate(items):
         s = it.strip()
-        if i == 0 or DATE_RE.match(s.upper()):
+        # The first item is the date stamp when it carries a year or a month ("C. 1932", "MID-NOVEMBER 1942");
+        # an opening item without one (a scene that has no stamp of its own) is read like any other line.
+        if (i == 0 and re.search(r"\d{4}|\b(?:%s)\b" % MONTHS, s.upper())) or DATE_RE.match(s.upper()):
             out.append(("stamp", s, 0))
         elif s.upper().startswith(LABEL_WORDS):
             out.append(("label", s, 0))
