@@ -109,6 +109,10 @@ Last updated: 2026-12-10
 - Sources lines (ep25 re-check R6, decisions table): a page that names no author is cited by its institution with no
   year; pages that name their authors keep author and year. Institution names in the NAMES form (USHMM's full English
   name corrected in ep13, ep25, ep28); stage 5: check every Sources line against NAMES.
+- Turkish spelling of the Holocaust definition (ep29 re-check R3, decisions table): "işbirlikçileri" stays in the
+  closed form, USHMM's own Turkish wording, in every episode; TDK writes "iş birlikçi"; recorded in NAMES (Terms).
+- Turkish month names: "martta", "nisanda" etc. without a day are common nouns (no apostrophe), capitalised only at
+  the start of a sentence (ep29 re-check note; HANDBOOK §8).
 - Decision 4 as applied (decisions table): the promise of title, cover and first line is paid before half the length,
   by the clock; a headline that is the period's question (Decision 2) is the episode's dramatic question and is
   answered by the end. Ruled at episode 11's second check, applied at episodes 21, 28 (re-check point: the
