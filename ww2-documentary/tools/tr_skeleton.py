@@ -159,7 +159,11 @@ def main() -> int:
     if args and args[0] == "--counts" and len(args) == 2:
         return counts(args[1])
     if args and args[0] == "--fix-counts" and len(args) == 2:
-        return fix_counts(re.sub(r"^ep", "", args[1]))
+        m = re.search(r"(?:^|ep)(\d{2})(?:\D|$)", os.path.basename(args[1]))
+        if not m:
+            print("give the episode as epNN, NN or a path such as episodes/epNN.en.md")
+            return 2
+        return fix_counts(m.group(1))
     nn = next((a for a in args if not a.startswith("--")), "")
     nn = re.sub(r"^ep", "", nn)
     if not re.fullmatch(r"\d{2}", nn):
