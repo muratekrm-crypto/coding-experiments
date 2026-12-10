@@ -65,7 +65,7 @@ Last updated: 2026-12-10
     ep21 TR scene 2 already fixed (1e3a8a3); ep16's two Turkish scenes wait for its re-check. Captions of all
     closed episodes are under 2,200. ep09 Bild 146-2004-0147: record read, no propaganda-company maker.
     `tools/report_data.py` gathers REPORT.md's counts and lists.
-- [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
+- [x] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md` (done 2026-12-10: 18bf935 scripts; ac4a2cd REPORT)
 
 ## For REPORT.md (collected as episodes close)
 - Holocaust events found after the plan (decisions table): LeMO's chronicle for 3 November 1943 (17,000 Jewish forced
@@ -214,4 +214,14 @@ university scholarly project (used in S.8). Internet Archive full-text search so
 - 2026-12-10 (late): ep45 CLOSED after its re-check (a29fb00: R1 Turkish word order; R2 shot (1) from 4:48.5, cut
   at 0:06.5). All 45 episodes closed. Whole-series checks passed again (lengths 57:46, captions, ledger, reading);
   scripts assembled with `assemble.py --docx` (18bf935: SCRIPT_EN.md/.docx, SENARYO_TR.md/.docx, 487 scenes each).
-- Still to do: REPORT.md (Turkish), built from `_work/report/` with `tools/report_data.py`.
+- 2026-12-10 (end): `verification/REPORT.md` (Turkish) built from `_work/report/` (parts, removed-tr, REPORT-draft) and
+  committed (ac4a2cd). Checked against fresh runs: the length output in §2 is identical to `check_lengths.py`; the
+  counts table in §3 is identical to `report_data.py counts` (984 episode rows: 539 verified, 434 corrected, 11 cut,
+  0 open; plus 32 series rows = 1,016); `check_passages.py` over the 45 ledgers and series.md: 6,086 found, 0 not
+  found; `check_ledger`, `check_captions`, `check_reading` PASSED. `assemble.py --docx` re-run: no change to the
+  scripts (the .docx differed only in their timestamps and were left as committed). The appendix's Turkish removed
+  list has 756 bullets for the ledgers' 718 entries (long entries split for reading; said in the appendix).
+- Stage 5 done. Left for the client (REPORT §4 "Size bırakılanlar", §5, §7): licences and masters; the films
+  described from catalogue records to be viewed before use; positions to be re-measured on the masters and with
+  the final type; three titles the client may restore (ep01, ep12, ep43); Mussolini's order of 1 December 1943
+  (one source); Khlevniuk's footnote not read; six months without a dated scene of their own.
