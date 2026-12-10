@@ -132,6 +132,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | David Stoliar | David Stoliar (capitals DAVİD STOLİAR) | the Struma's one survivor |
 | Bernard Wasserstein | Bernard Wasserstein | historian |
 | Çağhan Sarı | Çağhan Sarı | historian (BELLEK, 2021) |
+| Alan Stripp | Alan Stripp | co-editor (Codebreakers, with F. H. Hinsley) |
 
 ## Places
 | English | Turkish |
