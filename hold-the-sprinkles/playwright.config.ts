@@ -32,8 +32,11 @@ export default defineConfig({
     { name: 'shell', testIgnore: /.*\.lock\.spec\.ts/ },
     { name: 'chromium', testMatch: /.*\.lock\.spec\.ts/, use: { channel: 'chromium' } },
   ],
+  // --bypass-lock: Vite's duplicate-server lock takes a preview server killed by
+  // the run before for a live one until the container's init reaps it, and
+  // fails the next run; the strict ports already rule out a second server.
   webServer: [
-    { command: 'npx vite preview --mode test', url: 'http://127.0.0.1:4317/', reuseExistingServer: true, timeout: 60_000 },
-    { command: 'npx vite preview', url: 'http://127.0.0.1:4318/', reuseExistingServer: true, timeout: 60_000 },
+    { command: 'npx vite preview --mode test --bypass-lock', url: 'http://127.0.0.1:4317/', reuseExistingServer: true, timeout: 60_000 },
+    { command: 'npx vite preview --bypass-lock', url: 'http://127.0.0.1:4318/', reuseExistingServer: true, timeout: 60_000 },
   ],
 });

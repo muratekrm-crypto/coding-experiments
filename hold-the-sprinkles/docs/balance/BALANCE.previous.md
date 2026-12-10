@@ -96,6 +96,59 @@ Why some bands are reported but not gated yet:
 
 Gaps: median 7:04, longest 11:17. The beat list grows with tickets, milestones and finds (M4).
 
+## Planned beats
+
+Something new for the reference player, with its target time (src/content/beats.ts: 46 beats; planned gaps 5:00 median, 14:00 at most). Times are h:mm:ss. The last column is what the house run above measured; a dash means the system is not built yet or lies past the horizon.
+
+| Target | Beat | Kind | Measured (house) |
+|---|---|---|---|
+| 0:03:00 | tile.first | system | 0:02:50 |
+| 0:03:30 | tool.brush | tool | 0:03:21 |
+| 0:06:00 | system.tickets | system | - |
+| 0:10:00 | system.perks | system | - |
+| 0:14:00 | system.finds | system | - |
+| 0:17:00 | system.inlets | system | 0:12:28 |
+| 0:19:00 | zone.2 | zone | 0:19:43 |
+| 0:21:00 | crew.ants | crew | 0:21:21 |
+| 0:25:00 | system.moments | system | - |
+| 0:30:00 | zone.1.done | zone | 0:29:11 |
+| 0:38:00 | zone.3 | zone | 0:37:05 |
+| 0:39:00 | system.candy | system | - |
+| 0:40:00 | tool.scraper | tool | 0:43:49 |
+| 0:45:00 | tool.fork | tool | - |
+| 0:50:00 | system.pager | system | - |
+| 0:55:00 | system.tubePass | system | - |
+| 1:01:00 | zone.4 | zone | - |
+| 1:10:00 | system.hookup | system | - |
+| 1:15:00 | tool.vac | tool | - |
+| 1:20:00 | crew.bots | crew | - |
+| 1:26:00 | zone.5 | zone | - |
+| 1:32:00 | system.zipline | system | - |
+| 1:42:00 | zone.6 | zone | - |
+| 1:50:00 | crew.posts | crew | - |
+| 1:58:00 | tool.ride | tool | - |
+| 2:06:00 | zone.7 | zone | - |
+| 2:20:00 | milestone.10 | milestone | - |
+| 2:32:00 | zone.8 | zone | - |
+| 2:40:00 | system.planner | system | - |
+| 2:51:00 | milestone.20 | milestone | - |
+| 3:00:00 | crew.flies | crew | - |
+| 3:02:00 | zone.9 | zone | - |
+| 3:12:00 | milestone.30 | milestone | - |
+| 3:20:00 | system.flag | system | - |
+| 3:29:00 | milestone.40 | milestone | - |
+| 3:32:00 | zone.10 | zone | - |
+| 3:38:00 | tool.fan | tool | - |
+| 3:43:00 | milestone.50 | milestone | - |
+| 3:54:00 | milestone.60 | milestone | - |
+| 4:04:00 | milestone.70 | milestone | - |
+| 4:14:00 | milestone.80 | milestone | - |
+| 4:18:00 | system.staffParty | system | - |
+| 4:22:00 | milestone.90 | milestone | - |
+| 4:28:00 | milestone.countdown | milestone | - |
+| 4:29:30 | system.lastCall | system | - |
+| 4:30:00 | ending | ending | - |
+
 ## Purchases on the house seed (reference player)
 
 | Time | Item | Level | Price | Payback at purchase |
@@ -193,51 +246,8 @@ Median gap between purchases: 33 s in the first 30 minutes, 46 s after. Median p
 
 | Measure | Before | Now |
 |---|---|---|
-| steady house share.1:00 | 0.697% | 0.705% |
-| steady house player.share | 59.8% (from 32 min) | 59.6% (from 32 min) |
-| steady house novelty.median | 7:00 | 7:04 |
-| steady house novelty.max | 11:26 | 11:17 |
-| steady house payback.start | 0-30 min: 10:57; 30-60 min: 20:34; 60-90 min: 26:10 | 0-30 min: 10:57; 30-60 min: 20:33; 60-90 min: 22:59 |
-| steady house tool.ahead | "brush 4.48x, scraper 1.51x" | brush 4.48x, scraper 1.59x |
-| steady house removal.rising | 4.6 < 19.8 < 42.6 < 63.0 < 90.0 < 144.7 /s | 4.6 < 19.8 < 42.6 < 63.1 < 92.1 < 147.0 /s |
-| steady 11 share.1:00 | 0.806% | 0.805% |
-| steady 11 player.share | 61.6% (from 29 min) | 61.2% (from 31 min) |
-| steady 11 cadence.30+ | 41 s | 42 s |
-| steady 11 cadence.max | 2:41 | 2:49 |
-| steady 11 novelty.max | 10:09 | 10:16 |
-| steady 11 payback.start | 0-30 min: 8:56; 30-60 min: 18:19; 60-90 min: 22:58 | 0-30 min: 8:56; 30-60 min: 18:18; 60-90 min: 23:43 |
-| steady 11 tool.ahead | "brush 5.01x, scraper 1.97x" | brush 5.01x, scraper 1.94x |
-| steady 11 removal.rising | 4.8 < 20.2 < 43.8 < 64.8 < 111.0 < 177.5 /s | 4.8 < 20.2 < 43.8 < 64.8 < 109.6 < 178.2 /s |
-| steady 22 share.1:00 | 0.758% | 0.757% |
-| steady 22 player.share | 61.9% (from 30 min) | 62.1% (from 31 min) |
-| steady 22 cadence.30+ | 45 s | 44 s |
-| steady 22 novelty.median | 6:22 | 6:59 |
-| steady 22 novelty.max | 12:08 | 11:32 |
-| steady 22 payback.start | 0-30 min: 8:45; 30-60 min: 16:15; 60-90 min: n/a | 0-30 min: 8:45; 30-60 min: 15:12; 60-90 min: 41:54 |
-| steady 22 payback.outliers | 14 of 76 | 14 of 77 |
-| steady 22 tool.ahead | "brush 4.80x, scraper 1.67x" | brush 4.80x, scraper 1.79x |
-| steady 22 removal.rising | 4.2 < 19.5 < 39.5 < 61.5 < 99.7 < 172.3 /s | 4.2 < 19.5 < 39.5 < 61.6 < 102.0 < 169.6 /s |
-| steady 33 share.1:00 | 0.785% | 0.790% |
-| steady 33 player.share | 60.4% (from 32 min) | 61.5% (from 31 min) |
-| steady 33 cadence.30+ | 42 s | 45 s |
-| steady 33 cadence.max | 2:22 | 2:49 |
-| steady 33 novelty.median | 7:18 | 6:47 |
-| steady 33 novelty.max | 11:12 | 11:35 |
-| steady 33 payback.start | 0-30 min: 10:19; 30-60 min: 18:49; 60-90 min: 40:42 | 0-30 min: 10:19; 30-60 min: 17:52; 60-90 min: n/a |
-| steady 33 payback.outliers | 13 of 77 | 13 of 76 |
-| steady 33 tool.ahead | "brush 4.93x, scraper 1.48x" | brush 4.93x, scraper 1.42x |
-| steady 33 removal.rising | 4.4 < 19.8 < 41.6 < 62.2 < 101.8 < 181.0 /s | 4.4 < 19.8 < 41.6 < 62.1 < 100.6 < 185.0 /s |
-| steady 44 share.1:00 | 0.765% | 0.761% |
-| steady 44 player.share | 61.8% (from 32 min) | 61.7% (from 32 min) |
-| steady 44 cadence.max | 2:12 | 2:13 |
-| steady 44 novelty.median | 6:35 | 6:17 |
-| steady 44 novelty.max | 15:48 | 15:56 |
-| steady 44 payback.start | 0-30 min: 10:12; 30-60 min: 16:43; 60-90 min: n/a | 0-30 min: 10:12; 30-60 min: 16:06; 60-90 min: n/a |
-| steady 44 payback.outliers | 13 of 76 | 15 of 76 |
+| steady house tool.ahead | "brush 4.48x, scraper 1.59x" | brush 4.48x, scraper 1.59x |
+| steady 11 tool.ahead | "brush 5.01x, scraper 1.94x" | brush 5.01x, scraper 1.94x |
+| steady 22 tool.ahead | "brush 4.80x, scraper 1.79x" | brush 4.80x, scraper 1.79x |
+| steady 33 tool.ahead | "brush 4.93x, scraper 1.42x" | brush 4.93x, scraper 1.42x |
 | steady 44 tool.ahead | "brush 4.83x, scraper 1.17x" | brush 4.83x, scraper 1.17x |
-| steady 44 removal.rising | 4.7 < 21.4 < 43.2 < 66.6 < 104.6 < 160.1 /s | 4.7 < 21.4 < 43.2 < 66.7 < 107.3 < 155.3 /s |
-| expert house share.1:00 | 1.054% | 1.040% |
-| expert 11 share.1:00 | 1.064% | 1.065% |
-| expert 22 share.1:00 | 1.068% | 1.074% |
-| expert 33 share.1:00 | 1.070% | 1.072% |
-| expert 44 share.1:00 | 1.072% | 1.062% |

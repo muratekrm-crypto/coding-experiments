@@ -14,7 +14,9 @@
 - Real GPU frame rates cannot be measured here; counts and CPU timers are the proxies. Software rendering
   runs about 1.7 frames a second at 1280 x 800 and about 6 at half resolution (D26).
 
-## Current milestone: M2 The economy (in progress)
+## Current milestone: M3 Logistics and crew (in progress)
+
+(M2 is done; its notes follow M1's below.)
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -44,7 +46,7 @@
   `tests/rules/toy.test.ts`); the real-input test `tests/e2e/toy.lock.spec.ts` (clock in, pluck, walk to
   the chute, pour, get paid); screenshots looked at, listed in `docs/screenshots/m1/README.md`.
 
-### M2 so far
+### Done in M2 (exit met 2026-12-10)
 - Simulation: the catalog table for the whole game (planned rows marked; `src/content/catalog.ts`),
   purchases and derived stats, certificates with credit when stuck (D40), brush strokes and the scraper
   with its loaded-blade slowdown (D38), funnel, intake and instant deposit (D39), tube inlets and ant
@@ -146,8 +148,37 @@
   fixtures share their per-tick bookkeeping (`settleTick`), and the 5- and 30-minute fixtures are, hash
   for hash, the states of the reference run (skipping the bot's bookkeeping breaks the test).
 
-### Next in M2
-- Exit: `npm run verify`, ledger, then the first independent review.
+- Exit: the first independent review (a fresh subagent with no part in the build) found five things,
+  all fixed in 982088ef: the HUD's dollars a minute after a Continue (D89), the credit in view (D89),
+  the Supply Locker's lamp (D90), the scraper's notice at an uncertified zone (D91), and the early
+  paybacks, which are repriced in M3 (D93; reported, not gated, in M2). `npm run verify` passed all 12
+  steps in 792 s (`docs/VERIFY_REPORT.txt`) once the test servers stopped tripping over Vite's lock
+  (D94).
+
+### M3 so far
+- Built on a local work branch while M2's exit ran (merged into the main branch next): hookup and the crumb vac; the
+  Glazier with its hopper and self-unloading; tube rides between inlets (tube pass), the pager and the
+  zipline; suction posts; busbots sweeping blocks in lanes with the duty a trip to the nearest inlet
+  leaves them, and the route planner (a waiting planned bot looks again about once a second); moving
+  anything placed in one go; save format 3 with migration from 2. Every M3 catalog row stays planned
+  (not offered) until its interface and its balance are in.
+- Away progress (rules): `src/sim/away.ts` credits an absence as crew time a second at a step, at most
+  `awayMinutes` (30; the night-shift perk doubles it), stopping early when the crew run out of work;
+  the credited time goes on the shift clock and into the Time Clock's record; the player's tools stop.
+  The page measures the absence on the wall clock (`src/platform/away.ts`: hidden to visible, and the
+  last save to a Continue; a clock that went backwards counts as nothing, a jump is held to a day and
+  then capped by the rules) and sends one `away` command; the "while you were away" receipt
+  (`src/ui/away.ts`) prints what the crew did. An imported shift is stamped with the import time.
+
+### Next in M3
+- Balance: the model players learn the vac, the Glazier, hookup, tube rides, posts and busbots; the
+  rest of the policy matrix; the bands to 2:00, the player's-share rule, and the payback bands gated
+  (D93's repricing first).
+- Interface: catalog text for the M3 rows, the vac and the Glazier in view (and the Glazier's
+  third-person camera), tube rides and the zipline, posts and busbots drawn, the map (coverage, zones,
+  inlets, crew ranges, assigning bots, moving things), the Time Clock's crew rows, sounds, and the
+  real-input five minutes (D92).
+- Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots.
 
 ### Open problems
 - Payback at purchase (reported, not gated): the median in the first half hour is 9-11 minutes where

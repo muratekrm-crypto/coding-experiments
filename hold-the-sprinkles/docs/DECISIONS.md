@@ -494,3 +494,13 @@ Numbered, newest last. One or two sentences of reasoning each.
   from the M3 exit on. Also noted for then: the scraper's step over the brush is 1.17x on seed 44 (the
   rule is 1.1x), the longest gap without anything new is 15:56 on seed 44 (novelty beats arrive in M4),
   and the casual player is about 21 minutes behind the reference at 1:00.
+- **D94. The test servers pass `--bypass-lock` to Vite; a budget read under contention is rerun, not
+  loosened.** Vite 8 records each preview server in `node_modules/.vite/lock` and refuses to start another
+  while the recorded process still answers `kill(pid, 0)`. Playwright kills its preview servers at the end
+  of a run; in this container a killed server lingers as a zombie until the init process reaps it, so the
+  second Playwright run in `npm run verify` (the timed tests) could not start its servers. The servers bind
+  fixed strict ports (4317, 4318), which already rule out a second server, so their commands bypass the
+  lock (`playwright.config.ts`). In the same verify the Node budget "making those parts on the title screen"
+  read a median of 8.86 ms against 8 ms while one of my own test runs overlapped it; alone it reads
+  5.45 ms (runs 5.45, 4.61, 5.28, 6.10, 6.07), as at M2 (5.6 ms). The budget stays 8 ms; verify was rerun
+  with nothing else running, which is the rule for every timed layer.

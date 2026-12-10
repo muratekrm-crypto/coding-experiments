@@ -1,12 +1,13 @@
-verify: FAIL  (10/11 steps, 887 s)
-  ok    1 static               typecheck                                        0.9 s
+verify: PASS  (12/12 steps, 792 s)
+  ok    1 static               typecheck                                        1.0 s
   ok    1 static               lint                                             0.2 s
-  ok    1 static               build (production)                               0.5 s
-  ok    1 static               build (test)                                     0.7 s
-  ok    2 rules                rule tests (1000 find seeds)                   197.2 s
+  ok    1 static               build (production)                               0.6 s
+  ok    1 static               build (test)                                     0.8 s
+  ok    2 rules                rule tests (1000 find seeds)                   186.7 s
   ok    3 content              content tests                                    1.1 s
-  ok    4 balance              model players, policies and band limits match the brief     7.9 s
-  ok    4 balance              policy matrix                                   15.2 s
-  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)     3.1 s
-  ok    8 budgets              budgets timed in Node (saving), one file at a time     3.6 s
-  FAIL  5-11 browser           all browser tests                              656.2 s
+  ok    4 balance              model players, policies and band limits match the brief     7.6 s
+  ok    4 balance              policy matrix                                   14.4 s
+  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)     3.0 s
+  ok    8 budgets              budgets timed in Node (saving), one file at a time     3.5 s
+  ok    5-11 browser           all browser tests but the timed ones           522.3 s
+  ok    8 budgets              budgets timed in the browser, alone on one worker    50.4 s
