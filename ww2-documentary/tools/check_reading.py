@@ -10,9 +10,10 @@ too late. Lines are classified from the ON-SCREEN TEXT entry:
   - the first quoted item is the date stamp (not counted);
   - an item that starts with a label word (ARCHIVE, MAP, DOCUMENT, RECONSTRUCTION, TITLE, PHOTOGRAPHED, FILMED, and
     their Turkish forms) is a label (not counted);
-  - an item with no capital letter is a map label (not counted);
-  - in any other item, only the words before "SOURCE:" / "KAYNAK:" / "TRANSLATION:" / "ÇEVİRİ:" are counted, and an item
-    that starts with one of those is a credit (not counted).
+  - an item of at most four words with no capital letter, not starting with a quotation mark or an ellipsis, is a map
+    label (not counted); a lower-case quotation ("‘…mutually to respect…’") is counted;
+  - in any other item, only the words before "SOURCE:" / "KAYNAK:" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE METİN" are
+    counted, and an item that starts with one of those is a credit (not counted).
 
 Usage: python3 -I tools/check_reading.py [--only 19,21] [--quiet]
 """
@@ -30,7 +31,11 @@ LABEL_WORDS = (
     "ARCHIVE", "MAP", "DOCUMENT", "RECONSTRUCTION", "TITLE", "PHOTOGRAPHED", "PHOTOGRAPH:", "FILMED", "RELEASED",
     "ARŞİV", "HARİTA", "BELGE", "CANLANDIRMA", "BAŞLIK", "FOTOĞRAF", "ÇEKİM", "GÖSTERİM", "YAYIM",
 )
-CREDIT_RE = re.compile(r"\b(SOURCE|KAYNAK|TRANSLATION|ÇEVİRİ)\s*:")
+CREDIT_RE = re.compile(r"\b(?:(?:SOURCE|KAYNAK|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)")
+# A map label is a short place or date name in lower case; a quotation in lower case
+# (“‘…mutually to respect…’”) starts with a quotation mark or an ellipsis and is counted.
+QUOTE_START = ("‘", "’", "'", '"', "…", "...")
+MAP_MAX_WORDS = 4
 
 
 def counted_words(item: str) -> int:
@@ -51,7 +56,8 @@ def classify(items: list[str]) -> list[tuple[str, str, int]]:
             out.append(("stamp", s, 0))
         elif s.upper().startswith(LABEL_WORDS):
             out.append(("label", s, 0))
-        elif not re.search(r"[A-ZÀ-ÞİĞÜŞÖÇ]", s):
+        elif (not re.search(r"[A-ZÀ-ÞİĞÜŞÖÇ]", s) and not s.startswith(QUOTE_START)
+              and len(s.split()) <= MAP_MAX_WORDS):
             out.append(("map", s, 0))
         elif CREDIT_RE.match(s):
             out.append(("credit", s, 0))
