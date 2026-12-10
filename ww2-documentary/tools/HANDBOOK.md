@@ -111,6 +111,11 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   found write `search for:` — what the picture must show to be usable — and name the MAP or DOCUMENT shot that
   replaces it if nothing is found. Add `check the licence` to every archive item. Never use an image known to
   be staged or manipulated as if it showed the genuine moment.
+- **Date stamp and picture date** (decided 2026-12-10). A date stamp under a sentence reads as the date of what
+  the sentence tells. Where the stamp gives the date of the picture instead, and that differs from the date of the
+  event told (a photograph taken the next day, a film released weeks later), the stamp says so: "PHOTOGRAPHED:
+  9 NOVEMBER 1939" / "FOTOĞRAF: 9 KASIM 1939", "FILMED: …" / "ÇEKİM: …", "RELEASED: …" / "GÖSTERİM: …"; the event
+  keeps its own dated line.
 - **Sound**: one narrator reads everything, including the documented words of the characters, and says each
   time whose words they are. No actors, no imitation of voices or accents, no cloned voices. Archive film with
   speech is used without its speech track and without lip-sync; only effects and ambience come from archive.
@@ -253,7 +258,7 @@ Working summary in English of `01-social-media-analysis.md` §4 (the Turkish tex
 22. Recurring devices: 73-cell month strip (Sep 1939–Sep 1945, the episode's months lit; a year strip in background episodes), same date stamp, map style and cover layout throughout. A scene whose date stamp falls outside the episode's months outlines that month's cell, the episode's own months staying lit (decided 2026-12-10).
 23. Title: the event itself, key word first, plain, ≲ 60 characters; no capitals, exclamation, "shock", withheld curiosity or "what if"; no episode number; digits only where needed for meaning.
 24. Caption order: (1) what, when, where with search words; (2) framing line (neutral, documentary intent clear); (3) reconstruction note (decision 12); (4) "Sources:" line; (5) three hashtags.
-25. Cover: date + 2–4-word headline; 9:16 with text inside the central 1:1.55 crop and away from edges; same layout throughout; no dictator portrait.
+25. Cover: date + 2–4-word headline; 9:16 with text inside the central 1:1.55 crop and away from edges; same layout throughout; no dictator portrait. The date is a day or a month range within the episode's months (no seasons), and the cover frame comes from a scene inside those months (decided 2026-12-10).
 
 **F. Publishing** (user's domain; recorded for the publishing lines)
 26. Separate EN and TR accounts; TR priority Instagram → YouTube → TikTok; EN priority YouTube → Instagram → TikTok.
