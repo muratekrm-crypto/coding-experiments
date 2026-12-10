@@ -199,7 +199,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | M. Hamlin Cannon | M. Hamlin Cannon | historian (U.S. Army official history, Leyte: The Return to the Philippines) |
 | Daria Czarnecka | Daria Czarnecka | historian (ENRS, Warsaw Uprising) |
 | George S. Patton | George S. Patton | U.S. general, Third Army |
-| Anthony C. McAuliffe | Anthony C. McAuliffe (on screen McAULİFFE) | U.S. brigadier general at Bastogne |
+| Anthony C. McAuliffe | Anthony C. McAuliffe (on screen McAULİFFE); narration: Anthony McAuliffe (decided 2026-12-10, episode 36 second check F14) | U.S. brigadier general at Bastogne |
 | Thomas E. Dewey | Thomas E. Dewey | Republican candidate, 1944 U.S. election |
 | Hugh M. Cole | Hugh M. Cole | historian (U.S. Army official history, The Ardennes, 1965) |
 | S. L. A. Marshall | S. L. A. Marshall | historian (Bastogne: The First Eight Days, 1946) |
