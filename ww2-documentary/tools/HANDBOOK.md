@@ -124,8 +124,10 @@ Holocaust and the home fronts get weight in proportion to their real part in the
 - **Map lettering** (plan §7.5; decided 2026-12-10). Names written on a map at their place (countries, regions,
   cities, seas, rivers, units, and a date written along a line) are lower case in both languages (“poland”,
   “english channel”, “13 may”; Turkish lower case: I → ı, İ → i, so “polonya”, “manş denizi”). Text lines set on a
-  map (a name joined to a date or an event, such as “MEMEL · MARCH 1939”), the date stamp, headlines and the
-  “MAP · SOURCE: …” label are capitals, like all on-screen text.
+  map (a name joined to a date or an event, such as “MEMEL · MARCH 1939”), the date stamp and the
+  “MAP · SOURCE: …” label are capitals, like the other labels and lines on screen. The opening headline,
+  quotations and the subtitles are not: they are in sentence case (Decision 7; corrected 2026-12-10 after
+  episode 5's re-check).
 - **ARCHIVE scenes**: find the real item where possible and give the holding institution and its catalogue
   reference; describe an item ONLY as its catalogue entry describes it (we cannot watch film). Where no item is
   found write `search for:` — what the picture must show to be usable — and name the MAP or DOCUMENT shot that
@@ -136,6 +138,12 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   event told (a photograph taken the next day, a film released weeks later), the stamp says so: "PHOTOGRAPHED:
   9 NOVEMBER 1939" / "FOTOĞRAF: 9 KASIM 1939", "FILMED: …" / "ÇEKİM: …", "RELEASED: …" / "GÖSTERİM: …"; the event
   keeps its own dated line.
+- **Document frames** (decided 2026-12-10, episode 11). A DOCUMENT scene keeps its main subject (the one
+  highlighted line) inside the safe box (Decision 8). Where a full-frame crop of the page cannot do that without
+  bringing into frame lines the scene must keep out (a perpetrator's sentence under Decision 15, say), the page
+  is shown as a band cut straight across it and laid on the series' light grey paper inside the safe box. The cut
+  is plain (no mask, blur, shadow or border); nothing beyond the cut is ever in frame, camera moves included; the
+  VISUAL says where the cut runs ("top of page 1, cut above the first paragraph").
 - **Sound**: one narrator reads everything, including the documented words of the characters, and says each
   time whose words they are. No actors, no imitation of voices or accents, no cloned voices. Archive film with
   speech is used without its speech track and without lip-sync; only effects and ambience come from archive.

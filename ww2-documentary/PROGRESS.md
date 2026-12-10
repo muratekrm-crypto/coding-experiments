@@ -32,6 +32,11 @@ Last updated: 2026-12-10
     still meeting findings: ep04, ep07, ep11. Re-checks: ep08 (R1–R5) and ep09 (R1–R3) back, fixes with their
     writers; ep05, ep06, ep10 running. Series rules decided on the way are in the change list of
     `tools/EPISODE_WORKFLOW.md` and its §6b (lessons of batch A's second checks).
+  - 2026-12-10: every agent stopped on the account's weekly usage limit (~02:26 UTC) and was resumed after the
+    client's "continue" (~04:29 UTC); nothing was lost. Closed: ep05 (re-check R1–R3 met; the Kock line names the
+    units), ep08, ep09, ep10. Re-check fixes with the writers: ep06, ep11; re-checks running: ep04, ep07; ep12
+    meeting its second check. Rules added on the way: the opening headline stays in sentence case (lettering rule
+    corrected); document frames (a page shown as a band cut straight across it, HANDBOOK §5).
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)

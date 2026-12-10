@@ -8,6 +8,11 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A (episode 11): document frames (HANDBOOK §5, plan §7.2): the one highlighted line stays in
+  the safe box; where a full-frame crop of the page would bring into frame lines the scene must keep out
+  (Decision 15), show the page as a band cut straight across it, on the series' paper, inside the safe box.
+- 2026-12-10, batch A (episode 5): map lettering corrected: the opening headline, quotations and subtitles are
+  in sentence case, as in every episode so far; capitals are for the date stamp, labels and text lines on maps.
 - 2026-12-10, closing batch A: §6b lists the lessons of batch A's second checks: read it before you write.
 - 2026-12-10, batch A: sources (HANDBOOK §2): a government website counts only for its official history pages and
   the documents it publishes; press-office pages and blogs are leads.
@@ -29,8 +34,8 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   for the date contradicts drops to the colour of the paper; lines of a country in paper colour are charcoal;
   a map of coasts, names and dots only may carry the narration's date, anything dated carries the plate's.
 - 2026-12-10, batch A: map lettering (HANDBOOK §5, plan §7.5): names written on a map at their place are lower
-  case in both languages; text lines set on a map (a name joined to a date or an event), the date stamp,
-  headlines and the “MAP · SOURCE” label are capitals.
+  case in both languages; text lines set on a map (a name joined to a date or an event), the date stamp and
+  the “MAP · SOURCE” label are capitals (the opening headline is not: see the correction above).
 - 2026-12-10, batch A: `check_ledger.py` now tells state institutions apart under gouv.fr, go.jp, gob.*,
   govt.nz and gc.ca (e.g. the Archives nationales and the Ministère des Armées are two sites), and counts each
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two
