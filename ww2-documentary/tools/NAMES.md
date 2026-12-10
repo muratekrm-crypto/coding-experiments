@@ -267,7 +267,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Hasan Saka | Hasan Saka | Foreign Minister of Türkiye; signed the United Nations Charter for Türkiye, 26 June 1945 |
 | J. Robert Oppenheimer | J. Robert Oppenheimer | director of the Los Alamos laboratory (caption, episode 43) |
 | Carl Spaatz | Carl Spaatz | U.S. Army Air Forces general; addressee of the order of 25 July 1945 |
-| McLain | McLain | UN photographer (credit “UN Photo/McLain”) |
+| McLain | McLain | UN photographer (credit “UN Photo/McLain”; capitals McLAIN / McLAİN) |
 | Vincent C. Jones | Vincent C. Jones | historian (U.S. Army Center of Military History, Manhattan: The Army and the Atomic Bomb, 1985) |
 | Kenneth Harris | Kenneth Harris | biographer (Attlee, 1982) |
 | F. G. Gosling | F. G. Gosling | historian (U.S. Department of Energy, The Manhattan Project, 1999) |
@@ -1013,3 +1013,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Communist leader / Nationalist leader (China, 1945) | Komünist lider / Milliyetçi lider |
 | Selected Writings (Ho Chi Minh; Hanoi, 1973) | Selected Writings (title kept in English) |
 | Time Runs Out in CBI (Romanus and Sunderland, 1959) | Time Runs Out in CBI (title kept in English) |
+| War Department (U.S.) | Savaş Bakanlığı |
