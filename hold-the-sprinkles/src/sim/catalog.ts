@@ -128,8 +128,9 @@ export function topCertified(sim: Sim): number {
 
 /**
  * Never stuck: when every certified zone is finished and the next certificate
- * cannot be paid for (wages plus what is in the pouch), management issues it on
- * credit. Half of each payment then goes to the debt until it is settled.
+ * cannot be paid for (wages plus what is in the pouch and the Glazier's
+ * hopper), management issues it on credit. Half of each payment then goes to
+ * the debt until it is settled.
  */
 export function checkCredit(sim: Sim): void {
   const s = sim.s;
@@ -140,7 +141,7 @@ export function checkCredit(sim: Sim): void {
   const level = s.levels[CERT] + 1;
   if (level > levelCount(item)) return;
   const mc = priceMc(item, level);
-  if (s.money + s.pouchMc >= mc) return;
+  if (s.money + s.pouchMc + s.hopperMc >= mc) return;
   const zone = item.zones![level - 1];
   s.levels[CERT] = level;
   s.zoneCert[zone] = 1;

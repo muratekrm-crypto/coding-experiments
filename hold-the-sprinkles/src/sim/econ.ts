@@ -8,15 +8,19 @@
 // that makes one of those faster does the same work in less time; the income
 // gain is V/T' - V/T. Value levels scale the money directly. Crew levels add
 // their own rate. Certificates are gates and have no payback; convenience
-// levels state the share of time they save (`worth` in the catalog).
+// levels state the share of time they save (`worth` in the catalog), of all the
+// work or of the part they help (the vac's reach helps the vac's).
 
 import { CATALOG, priceMc } from '../content/catalog.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import type { Derived, StatKey } from '../content/stats.ts';
-import { colonyCap, deriveStats, topCertified } from './catalog.ts';
+import { BOT_TUNING } from '../content/crew.ts';
+import { botCap, colonyCap, deriveStats, postCap, topCertified } from './catalog.ts';
+import { blockCenterU, blockCenterV, nearestInletDist } from './crew.ts';
 import { DENSITY } from './geom.ts';
 import { recent, type Window } from './history.ts';
 import { pourSpeed } from './inlets.ts';
+import { placedPosts } from './place.ts';
 import { ACT_FULL, ACT_POUR, ACT_WALK, G_ANTS, G_BOTS, G_COUNT, G_FLIES, G_HAND, G_POSTS, G_TOOLS, H_ACT, H_REM, H_TOOL, H_VAL, type Sim } from './state.ts';
 import { TOOL_TUNING } from '../content/tools.ts';
 
@@ -55,8 +59,50 @@ export function rawRate(tool: number, d: Derived): number {
   }
 }
 
+/**
+ * What a tool clears a second while it works, at the same skill: its raw rate,
+ * less the width lane tools lose to overlap between lanes. For comparing one
+ * tool with another (a new tool against the one in use).
+ */
+export function workRate(tool: number, d: Derived): number {
+  const r = rawRate(tool, d);
+  return tool === TOOL_SCRAPER || tool === TOOL_RIDE ? r * (1 - TOOL_TUNING.laneOverlap) : r;
+}
+
 const _w: Window = { secs: 0, c: new Float64Array(64) };
 const _next = {} as Derived;
+
+/** The tool each unlock opens. */
+const UNLOCK_TOOL: Partial<Record<StatKey, number>> = {
+  brushUnlocked: TOOL_BRUSH,
+  scraperUnlocked: TOOL_SCRAPER,
+  vacUnlocked: TOOL_VAC,
+  rideUnlocked: TOOL_RIDE,
+};
+
+/** A bot's sweeping share of its time with stats x, `dist` metres from the nearest inlet (crew.ts, botDuty). */
+function dutyAt(x: Derived, dist: number): number {
+  const trip = (2 * dist) / (x.botSpeed * BOT_TUNING.travelMult) + BOT_TUNING.unloadSecs;
+  return BOT_TUNING.hopperSecs / (BOT_TUNING.hopperSecs + trip);
+}
+
+/**
+ * Sprinkles a second the bots with blocks would take from fresh glaze with
+ * stats x (each at the duty its block's trip leaves it); with no bot at work,
+ * one bot working where the player stands.
+ */
+function botsRate(sim: Sim, x: Derived): number {
+  let r = 0;
+  let n = 0;
+  for (const b of sim.s.bots) {
+    if (b.block < 0) continue;
+    r += x.botWidth * x.botSpeed * DENSITY * dutyAt(x, nearestInletDist(sim, blockCenterU(b.block), blockCenterV(b.block)));
+    n++;
+  }
+  if (n > 0) return r;
+  const p = sim.s.p;
+  return x.botWidth * x.botSpeed * DENSITY * dutyAt(x, nearestInletDist(sim, p.u, p.v));
+}
 
 /**
  * Income a level would add, in mc a second, judged from the window; null for
@@ -85,9 +131,19 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
   for (let g = 0; g < G_COUNT; g++) vAll += c[H_VAL + g];
   const vAnts = c[H_VAL + G_ANTS];
   const nAnts = c[H_REM + G_ANTS];
-  const vCrew = vAnts + c[H_VAL + G_BOTS] + c[H_VAL + G_POSTS] + c[H_VAL + G_FLIES];
+  const vBots = c[H_VAL + G_BOTS];
+  const nBots = c[H_REM + G_BOTS];
+  const vPosts = c[H_VAL + G_POSTS];
+  const nPosts = c[H_REM + G_POSTS];
+  const vCrew = vAnts + vBots + vPosts + c[H_VAL + G_FLIES];
   const secs = (k: number): number => c[H_ACT + k] / 60;
   const tool = (k: number): number => c[H_TOOL + k] / 60;
+  /** Share of the working time spent with tool k in hand. */
+  const workShare = (k: number): number => {
+    let all = 0;
+    for (let t = 0; t < 6; t++) all += tool(t);
+    return all > 0 ? tool(k) / all : 0;
+  };
   /** Income gained when the player's same work takes `saved` seconds less. */
   const timeGain = (saved: number): number => {
     if (saved <= 0 || vYou <= 0) return 0;
@@ -112,14 +168,25 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'bladeWidth':
     case 'pushSpeed':
       return timeGain(tool(TOOL_SCRAPER) * (1 - rawRate(TOOL_SCRAPER, d) / rawRate(TOOL_SCRAPER, n)));
+    case 'vacSuction':
+      return timeGain(tool(TOOL_VAC) * (1 - rawRate(TOOL_VAC, d) / rawRate(TOOL_VAC, n)));
+    case 'deckWidth':
+    case 'rideSpeed':
+      return timeGain(tool(TOOL_RIDE) * (1 - rawRate(TOOL_RIDE, d) / rawRate(TOOL_RIDE, n)));
+    case 'vacRange':
+    case 'vacCone':
+      // reach, not rate: edges and stragglers taken without a step; a stated share of what the vac earns
+      return (item.worth ?? 0) * (c[H_VAL + G_TOOLS] / T) * workShare(TOOL_VAC);
     case 'brushUnlocked':
-    case 'scraperUnlocked': {
+    case 'scraperUnlocked':
+    case 'vacUnlocked':
+    case 'rideUnlocked': {
       // a new tool: judged against the tool used most in the window, at the same skill
-      const t = stat === 'brushUnlocked' ? TOOL_BRUSH : TOOL_SCRAPER;
+      const t = UNLOCK_TOOL[stat]!;
       let main = TOOL_TWEEZERS;
       for (let k = 0; k < 6; k++) if (tool(k) > tool(main)) main = k;
-      const rMain = rawRate(main, d);
-      const rNew = rawRate(t, n);
+      const rMain = workRate(main, d);
+      const rNew = workRate(t, n);
       if (rNew <= rMain) return 0;
       return timeGain(tool(main) * (1 - rMain / rNew));
     }
@@ -127,6 +194,16 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       const ratio = d.pouchCap / n.pouchCap;
       return timeGain((secs(ACT_WALK) + secs(ACT_FULL)) * (1 - ratio));
     }
+    case 'hopperCap':
+      // the Glazier's own pouch: fewer trips to unload, for the share of the work it does
+      return timeGain((secs(ACT_WALK) + secs(ACT_FULL)) * workShare(TOOL_RIDE) * (1 - d.hopperCap / n.hopperCap));
+    case 'hookupUnlocked':
+      // no more pouring: the time at inlets, waiting with a full pouch, and the walks to an
+      // inlet and back (taken as half the walking)
+      return timeGain(secs(ACT_POUR) + secs(ACT_FULL) + 0.5 * secs(ACT_WALK));
+    case 'hookupRange':
+      // hooked up over more of the glaze: the pouring left shrinks with the area the range covers
+      return timeGain((secs(ACT_POUR) + secs(ACT_FULL)) * (1 - (d.hookupRange * d.hookupRange) / (n.hookupRange * n.hookupRange)));
     case 'pourRate':
     case 'inletIntake':
     case 'instantDeposit': {
@@ -163,6 +240,34 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       const per = nAnts > 0 ? vAnts / nAnts : frontierValue;
       const util = nAnts > 0 ? Math.min(1, nAnts / (placed * d.antRate * T)) : 1;
       return placed * (n.antRate - d.antRate) * per * util;
+    }
+    case 'botsUnlocked':
+      return botsRate(sim, n) * frontierValue;
+    case 'botFleet': {
+      // one more bot earns what the bots at work earn each (or what one would where the player works)
+      const working = sim.s.bots.filter((b) => b.block >= 0).length;
+      const per = nBots > 0 && working > 0 ? vBots / T / working : botsRate(sim, n) * frontierValue;
+      return (botCap(n) - botCap(d)) * per;
+    }
+    case 'botWidth':
+    case 'botSpeed': {
+      // the bots' measured income grows with their sweep (speed shortens their trips too)
+      const r0 = botsRate(sim, d);
+      return r0 > 0 ? (vBots / T) * (botsRate(sim, n) / r0 - 1) : 0;
+    }
+    case 'postsUnlocked':
+      return n.postPull * frontierValue;
+    case 'postCount': {
+      const placed = placedPosts(sim);
+      const per = nPosts > 0 ? vPosts / nPosts : frontierValue;
+      const util = nPosts > 0 && placed > 0 ? Math.min(1, nPosts / (placed * d.postPull * T)) : 1;
+      return (postCap(n) - postCap(d)) * n.postPull * per * util;
+    }
+    case 'postPull': {
+      const placed = Math.max(1, placedPosts(sim));
+      const per = nPosts > 0 ? vPosts / nPosts : frontierValue;
+      const util = nPosts > 0 ? Math.min(1, nPosts / (placed * d.postPull * T)) : 1;
+      return placed * (n.postPull - d.postPull) * per * util;
     }
     default:
       if (item.kind === 'convenience') return (item.worth ?? 0) * ((vYou + vCrew) / T);

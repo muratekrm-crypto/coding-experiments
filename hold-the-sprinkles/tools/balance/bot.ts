@@ -1,28 +1,38 @@
 // A model player that plays the real simulation through the same doors as a
 // person: an input frame every tick (move, look, use, pour) and the commands
-// the interface sends (choose a tool, buy, place, pick up). It never touches
-// the state directly. The model's numbers (docs/SPEC.md, models.ts) shape how
-// well it plays:
+// the interface sends (choose a tool, buy, place, move on the map, assign a
+// bot). It never touches the state directly. The model's numbers (docs/SPEC.md,
+// models.ts) shape how well it plays:
 //
 //  - share of raw rate: actions are rationed to that share of the tool's
 //    maximum while it works (moving between nearby patches included);
-//  - overlap: brush strokes sit on a lattice and scraper lanes on a spacing
-//    that lose that share of width (strokes can never lose less than the 17%
-//    that discs need to cover a plane);
+//  - overlap: brush strokes sit on a lattice, and scraper and Glazier lanes on
+//    a spacing, that lose that share of width (strokes can never lose less than
+//    the 17% that discs need to cover a plane; the vac's suction is its limit,
+//    so its lanes lose nothing but walking);
 //  - extra distance: travel goes at 1 / (1 + extra) of the speed;
-//  - catalog visits, reading pauses and idle blocks are spent standing still.
+//  - catalog visits, map visits, reading pauses and idle blocks are spent
+//    standing still.
 //
 // Where it works: every tile sorted by distance from its "anchor" (the inlet it
-// pours into), nearest unfinished certified tile first. It places a tube inlet
-// at the work when the nearest one is far, and ant colonies just beyond it, and
-// moves them when their area is done. Placing and picking up happen in the
-// world, within reach, as the M2 interface allows.
+// pours into), nearest unfinished certified tile of the oldest zone with work
+// first. It places a tube inlet at the work when the nearest one is far (with
+// the hookup: when the work is about to leave its range), and ant colonies and
+// suction posts just beyond the work; it moves them on the map when their area
+// is done, and gives each waiting busbot the nearest block with work clear of
+// its own. Placing a new thing happens in the world, within reach; moving
+// happens on the map, from anywhere. With the pager it shops where it stands.
+//
+// Tools: the one that takes the most a second in the model's hands. The
+// Glazier works tiles that still hold most of their sprinkles, in driven lanes
+// with U-turns at the ends; whatever it leaves is cleaned up on foot.
 
 import { CATALOG } from '../../src/content/catalog.ts';
+import { BOT_TUNING } from '../../src/content/crew.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { PLACE_TUNING } from '../../src/content/place.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS } from '../../src/content/tools.ts';
-import { PI, datan2, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { DEG, PI, datan2, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
 import {
   CELL_H,
   DENSITY,
@@ -37,6 +47,7 @@ import {
   TILES,
   TU,
   TU_SHIFT,
+  TV,
   V_MAX,
   aimAngles,
   ringAt,
@@ -48,19 +59,29 @@ import {
   tileCenterV,
 } from '../../src/sim/geom.ts';
 import {
+  BLOCK_CELLS,
   BTN_POUR,
   BTN_SPRINT,
   BTN_USE,
   DT,
   applyCommand,
+  BLOCKS_U,
+  blockCenterU,
+  blockCenterV,
+  blockOfTile,
+  blockWorkable,
   colonyIdle,
   freeToPlace,
+  hopperRoom,
   inletInReach,
+  postIdle,
   rawRate,
   spotRefusal,
   tilesInRange,
+  unloadTarget,
   type Command,
   type InputFrame,
+  type PlaceKind,
   type Sim,
   type SimEvent,
 } from '../../src/sim/index.ts';
@@ -74,8 +95,33 @@ const BANK_SECS = 3;
 const PLACE_DIST = 6;
 /** An inlet with no workable tile this close is "stale" and may be moved. */
 const STALE_DIST = 12;
-/** Fetch a stale inlet only when the nearest one is this far from the work (a fetch costs a walk and two placements). */
+/** Without the hookup, move a stale inlet only when the nearest one is this far from the work. */
 const FETCH_DIST = 15;
+/** With the hookup, keep the work this far inside the hookup range of the nearest inlet. */
+const HOOK_MARGIN = 3;
+/** With the pager, the catalog is opened where the player stands at most this often, seconds. */
+const PAGER_EVERY = 30;
+/** Map work that can wait (idle crew, a waiting bot) is done at most this often, seconds. */
+const MAP_EVERY = 60;
+/** Busbots get blocks whose centre is at least this far from the player's own work, metres. */
+const BOT_CLEAR = 18;
+/** The Glazier works tiles with at least this share of their sprinkles left; leftovers are cleaned up on foot. */
+const RIDE_FRESH = 0.6;
+/** Scraper runs reach at most this many tiles either side of the tile they start from. */
+const RUN_REACH = 4;
+/** Vac and Glazier lanes reach this far either side: long lanes keep the walk back and the turns rare. */
+const LANE_REACH: Record<number, number> = { [TOOL_VAC]: 8, [TOOL_RIDE]: 12 };
+/** Seconds the Glazier takes to get from one lane plan to the start of the next (a short drive and a turn on the spot). */
+const RIDE_APPROACH = 4;
+/** A waiting bot is given the fullest of this many blocks near the work. */
+const BLOCK_CHOICES = 12;
+/** Fresh tiles tried as the start of a Glazier plan per look for work (a pocket costs one try). */
+const RIDE_TRIES = 40;
+/** The Glazier looks for its next stretch this many tile columns and rows around it first (about 40 m by 35 m). */
+const NEAR_COLS = 15;
+const NEAR_ROWS = 20;
+/** A lane plan that has not finished in this many seconds is given up (should not happen). */
+const PLAN_LIMIT = 300;
 /** Where the bot stands to pour into the Pass chute and to open the catalog (inside the chute's reach). */
 const CHUTE_STAND = { x: -0.9, y: 0.35 };
 if (Math.hypot(CHUTE_STAND.x - passProp('chute').x, CHUTE_STAND.y - passProp('chute').y) > passProp('chute').range - 0.2) throw new Error('chute stand point out of reach');
@@ -83,6 +129,10 @@ if (Math.hypot(CHUTE_STAND.x - passProp('chute').x, CHUTE_STAND.y - passProp('ch
 const V_LIMIT = V_MAX - (TOOL_TUNING.edgeMargin + 0.35) / R_TUBE;
 /** A purchase visit never buys more than this many levels. */
 const MAX_BUYS = 40;
+/** Purchases besides the unlocks whose first sight earns a reading pause: a new system. */
+const NEW_SYSTEMS = new Set(['carry.hookup', 'legs.pager', 'legs.tubePass', 'legs.zipline', 'crew.planner']);
+/** Height of a row of tiles, metres. */
+const ROW_H = 8 * CELL_H;
 
 export interface Purchase {
   tick: number;
@@ -96,12 +146,8 @@ type Goal =
   | { k: 'work' }
   | { k: 'pour'; u: number; v: number; inlet: number; shop: boolean; poured: boolean }
   | { k: 'return' }
-  | { k: 'errand'; steps: ErrandStep[]; since: number }
+  | { k: 'errand'; what: PlaceKind; u: number; v: number; since: number }
   | { k: 'wait' };
-
-type ErrandStep =
-  | { k: 'pickup'; what: 'inlet' | 'colony'; u: number; v: number }
-  | { k: 'place'; what: 'inlet' | 'colony'; u: number; v: number };
 
 interface ScrapePlan {
   tj: number;
@@ -115,6 +161,31 @@ interface ScrapePlan {
   x0: number;
 }
 
+/** Lanes over a band of tile rows, walked with the vac or driven with the Glazier. */
+interface LanePlan {
+  tool: number;
+  ti0: number; // west end column of the run
+  n: number; // tile columns in the run
+  lanes: number[]; // v of each lane
+  lane: number;
+  dir: number; // +1 east, -1 west
+  phase: 'approach' | 'go' | 'turn';
+  /** Position along the run (metres from its west end) to resume the lane from; NaN for its start. */
+  x0: number;
+  /** The vac: half the width of the strip its lane covers, metres. */
+  half: number;
+  since: number;
+}
+
+/** A band of tile rows and the run of columns a lane plan covers, with the sprinkles left in it. */
+interface Band {
+  tj0: number;
+  rows: number;
+  a: number; // west end column (may be negative before wrapping)
+  n: number;
+  take: number;
+}
+
 const _aim = [0, 0];
 const _a = [0, 0];
 const _b = [0, 0];
@@ -123,6 +194,10 @@ const _wp = [0, 0];
 function passXY(u: number, v: number, out: number[]): void {
   out[0] = wrapPi(u) * R_MAJOR;
   out[1] = v * R_TUBE;
+}
+
+function clamp(x: number, lo: number, hi: number): number {
+  return x < lo ? lo : x > hi ? hi : x;
 }
 
 export class Bot {
@@ -134,6 +209,8 @@ export class Bot {
   readonly goalTicks: Record<string, number> = { work: 0, pour: 0, return: 0, errand: 0, wait: 0, dwell: 0 };
   /** Seconds spent standing still, by reason. */
   readonly standSecs: Record<string, number> = {};
+  /** Map actions, by kind (for the report). */
+  readonly mapActs: Record<string, number> = { inlet: 0, colony: 0, post: 0, bot: 0, visits: 0 };
 
   private readonly inp: InputFrame = { mf: 0, ms: 0, yaw: 0, aimYaw: 0, aimPitch: -0.6, buttons: BTN_POUR };
   private goal: Goal = { k: 'work' };
@@ -141,6 +218,7 @@ export class Bot {
   private idleDue = 0;
   private seen = new Set<string>();
   private lastVisit = -1e9;
+  private lastMap = -1e9;
 
   // where to work
   private anchorU = 0;
@@ -151,6 +229,10 @@ export class Bot {
   private tileSince = 0;
   private tileRemAt = 0;
   private skip = new Set<number>();
+  /** Fresh tiles in pockets too small for the Glazier: worked on foot. */
+  private onFoot = new Set<number>();
+  /** The zone the Glazier is working: where the last search found a stretch worth driving. */
+  private rideZone = 0;
   private noWorkUntil = 0;
 
   // tool plans
@@ -164,11 +246,15 @@ export class Bot {
   private litCounted = -1;
   private aimedLattice = -1;
   private scrape: ScrapePlan | null = null;
+  private lanes: LanePlan | null = null;
   private allow = 0;
   private done = 0;
   private remTool = -1;
   private remSeen = 0;
   private nextChecks = 0;
+  /** The vac: sprinkles it took in the last tick, and for how many ticks in a row the trigger has been held. */
+  private vacTook = 0;
+  private useTicks = 0;
 
   constructor(sim: Sim, model: ModelPlayer, seed: number) {
     this.sim = sim;
@@ -198,29 +284,31 @@ export class Bot {
     if (this.dwell > 0) {
       this.dwell -= DT;
       this.goalTicks.dwell++;
+      this.useTicks = 0;
       return inp;
     }
     this.goalTicks[this.goal.k]++;
     switch (this.goal.k) {
       case 'pour':
         this.doPour(this.goal);
-        return inp;
+        break;
       case 'return':
         this.doReturn();
-        return inp;
+        break;
       case 'errand':
         this.doErrand(this.goal);
-        return inp;
+        break;
       case 'wait':
         if (s.tick >= this.noWorkUntil) {
           this.goal = { k: 'work' };
           if (this.nextTile() < 0) this.visit();
         }
-        return inp;
+        break;
       default:
         this.doWork();
-        return inp;
     }
+    this.useTicks = (inp.buttons & BTN_USE) !== 0 ? this.useTicks + 1 : 0;
+    return inp;
   }
 
   /** Stand still for a while, for a reason (the report adds them up). */
@@ -234,10 +322,14 @@ export class Bot {
   observe(ev: readonly SimEvent[]): void {
     const s = this.sim.s;
     const tool = s.p.tool;
-    if (tool === TOOL_BRUSH || tool === TOOL_SCRAPER) {
+    this.vacTook = 0;
+    if (tool === TOOL_BRUSH || tool === TOOL_SCRAPER || tool === TOOL_VAC || tool === TOOL_RIDE) {
       // area tools: count sprinkles taken (Clean Sweep's stragglers included)
       const n = s.removedBy[tool];
-      if (this.remTool === tool) this.done += n - this.remSeen;
+      if (this.remTool === tool) {
+        this.done += n - this.remSeen;
+        if (tool === TOOL_VAC) this.vacTook = n - this.remSeen;
+      }
       this.remTool = tool;
       this.remSeen = n;
     } else this.remTool = -1;
@@ -259,9 +351,9 @@ export class Bot {
   // moving
 
   /**
-   * Head for (tu, tv): set the heading and the stick. Near the Pass the bot
-   * walks around the furniture and enters from the open side. Returns the
-   * distance left to the destination.
+   * Head for (tu, tv): set the heading and the stick (on the Glazier, the
+   * steering and the throttle). Near the Pass the bot walks around the
+   * furniture and enters from the open side. Returns the distance left.
    */
   private walk(tu: number, tv: number, travel: boolean): number {
     const p = this.sim.s.p;
@@ -283,9 +375,21 @@ export class Bot {
     const ds = (wv - p.v) * R_TUBE;
     const leg = Math.sqrt(de * de + ds * ds);
     if (leg < 1e-6) return dist;
-    inp.yaw = datan2(ds, de);
+    const heading = datan2(ds, de);
+    const last = wu === tu && wv === tv;
+    if (p.tool === TOOL_RIDE) {
+      // the Glazier turns on the spot, so a big turn is made standing
+      const err = wrapPi(heading - p.rideYaw);
+      inp.ms = clamp(-err * 3, -1, 1);
+      const ae = Math.abs(err);
+      let mf = ae < 0.3 ? 1 : ae < 1 ? 0.35 : 0;
+      if (last && leg < 2) mf = Math.min(mf, leg / 2);
+      inp.mf = mf;
+      return dist;
+    }
+    inp.yaw = heading;
     let mf = travel ? 1 / (1 + this.m.extraWalk) : 1;
-    if (wu === tu && wv === tv && leg < 0.6) mf = Math.min(mf, leg / 0.6);
+    if (last && leg < 0.6) mf = Math.min(mf, leg / 0.6);
     inp.mf = mf;
     if (travel && leg > 2.5) inp.buttons |= BTN_SPRINT;
     return dist;
@@ -312,6 +416,20 @@ export class Bot {
   }
 
   /**
+   * A tile for the Glazier: it still holds most of its sprinkles, enough that
+   * the deck takes more there than the best tool on foot would.
+   */
+  private fresh(t: number): boolean {
+    const f = this.sim.s.tileRem[t] / this.sim.world.tileStart[t];
+    return f >= RIDE_FRESH && f * this.areaRate(TOOL_RIDE) > this.areaRate(this.bestTool());
+  }
+
+  /** The Glazier is unlocked and, on fresh glaze, beats every tool on foot. */
+  private rideBest(): boolean {
+    return this.sim.d.rideUnlocked >= 1 && this.areaRate(TOOL_RIDE) > this.areaRate(this.bestTool());
+  }
+
+  /**
    * The next tile to work: the nearest workable tile of the oldest certified zone
    * that still has work (the reference player finishes a zone before moving on;
    * working the newest zone is the far-zone rusher's policy), else the nearest
@@ -329,6 +447,31 @@ export class Bot {
         break;
       }
     }
+    // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
+    // (the next stretch near where the last one ended, when there is one)
+    if (oldest > 0 && this.rideBest()) {
+      if (this.rideZone >= oldest) {
+        const near = this.rideNear(this.rideZone);
+        if (near >= 0) return near;
+      }
+      let tries = 0;
+      for (let z = oldest; z < s.zoneCert.length && tries < RIDE_TRIES; z++) {
+        if (s.zoneCert[z] !== 1 || s.zoneRem[z] === 0) continue;
+        for (let k = this.ptr; k < order.length && tries < RIDE_TRIES; k++) {
+          const t = order[k];
+          if (zoneOf[t] !== z || this.onFoot.has(t) || !this.workable(t) || !this.fresh(t)) continue;
+          tries++;
+          const plan = this.buildLanes(t, TOOL_RIDE);
+          if (plan) {
+            this.lanes = plan;
+            this.rideZone = z;
+            return t;
+          }
+          // a pocket: left for later, on foot
+          this.onFoot.add(t);
+        }
+      }
+    }
     let any = -1;
     for (let k = this.ptr; k < order.length; k++) {
       const t = order[k];
@@ -337,6 +480,43 @@ export class Bot {
       if (any < 0) any = t;
     }
     return any;
+  }
+
+  /**
+   * A stretch for the Glazier near the player (zones up to `maxZone`), nearest
+   * first: the tile it starts from, with the plan set, or -1.
+   */
+  private rideNear(maxZone: number): number {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const zoneOf = sim.world.tileZone;
+    const ci = Math.floor(wrapTau(p.u) / (8 * DU));
+    const cj = Math.floor((p.v + V_MAX) / (8 * DV));
+    const cand: number[] = [];
+    const dist: number[] = [];
+    for (let dj = -NEAR_ROWS; dj <= NEAR_ROWS; dj++) {
+      const j = cj + dj;
+      if (j < 0 || j >= TV) continue;
+      for (let di = -NEAR_COLS; di <= NEAR_COLS; di++) {
+        const t = (j << TU_SHIFT) | ((ci + di) & (TU - 1));
+        if (zoneOf[t] > maxZone || this.onFoot.has(t) || !this.workable(t) || !this.fresh(t)) continue;
+        cand.push(t);
+        dist.push(surfDist(p.u, p.v, tileCenterU(t), tileCenterV(t)));
+      }
+    }
+    const idx = cand.map((_, k) => k).sort((a, b) => dist[a] - dist[b] || cand[a] - cand[b]);
+    let tries = 0;
+    for (const k of idx) {
+      if (tries++ >= RIDE_TRIES) break;
+      const t = cand[k];
+      const plan = this.buildLanes(t, TOOL_RIDE);
+      if (plan) {
+        this.lanes = plan;
+        return t;
+      }
+      this.onFoot.add(t);
+    }
+    return -1;
   }
 
   private standPoint(t: number, out: number[]): void {
@@ -356,13 +536,31 @@ export class Bot {
     out[1] = v;
   }
 
-  /** The best tool the player owns (by raw rate). */
+  /**
+   * Sprinkles a second the model achieves with a tool while it works, before
+   * the share: the raw rate, less the overlap for tools that sweep an area
+   * (the brush's raw rate already counts the discs' own overlap). The vac's
+   * limit is its suction, so overlapping lanes cost it nothing.
+   */
+  private areaRate(tool: number): number {
+    const raw = rawRate(tool, this.sim.d);
+    switch (tool) {
+      case TOOL_BRUSH:
+        return (raw / 0.85) * (1 - this.m.overlap);
+      case TOOL_SCRAPER:
+      case TOOL_RIDE:
+        return raw * (1 - this.m.overlap);
+      default:
+        return raw;
+    }
+  }
+
+  /** The best tool the player owns for work on foot (by what it takes a second in the model's hands). */
   private bestTool(): number {
-    const d = this.sim.d;
     let best = TOOL_TWEEZERS;
-    let r = rawRate(TOOL_TWEEZERS, d);
-    for (const t of [TOOL_BRUSH, TOOL_SCRAPER]) {
-      const x = rawRate(t, d);
+    let r = this.areaRate(TOOL_TWEEZERS);
+    for (const t of [TOOL_BRUSH, TOOL_SCRAPER, TOOL_VAC]) {
+      const x = this.areaRate(t);
       if (x > r) {
         r = x;
         best = t;
@@ -371,19 +569,34 @@ export class Bot {
     return best;
   }
 
+  /** The tool for a tile: the Glazier on fresh glaze when it is the fastest, else the best tool on foot. */
+  private toolFor(t: number): number {
+    const hand = this.bestTool();
+    if (this.sim.d.rideUnlocked >= 1 && this.fresh(t) && !this.onFoot.has(t)) return TOOL_RIDE;
+    return hand;
+  }
+
   private send(cmd: Command): boolean {
     return applyCommand(this.sim, cmd);
+  }
+
+  private hasPager(): boolean {
+    return this.sim.d.pager >= 1;
   }
 
   private needPour(): boolean {
     const sim = this.sim;
     const d = sim.d;
+    if (sim.hooked >= 0) return false;
+    if (sim.s.p.tool === TOOL_RIDE) return hopperRoom(sim) < rawRate(TOOL_RIDE, d);
     const room = d.pouchCap - sim.s.pouchN;
     switch (sim.s.p.tool) {
       case TOOL_BRUSH:
         return room < 0.4 * Math.PI * d.brushRadius * d.brushRadius * DENSITY;
       case TOOL_SCRAPER:
         return room < 0.5 * rawRate(TOOL_SCRAPER, d);
+      case TOOL_VAC:
+        return room < 0.5 * d.vacSuction;
       default:
         return room < Math.max(1, Math.round(d.multiPluck));
     }
@@ -402,9 +615,10 @@ export class Bot {
     if (this.allow > cap) this.allow = cap;
   }
 
-  /** Sprinkles a second the model achieves with an area tool while it works, before the share. */
-  private areaRate(tool: number): number {
-    return rawRate(tool, this.sim.d) / (tool === TOOL_BRUSH ? 0.85 : 1) * (1 - this.m.overlap);
+  private dropPlans(): void {
+    this.scrape = null;
+    this.lanes = null;
+    this.lattice = [];
   }
 
   private doWork(): void {
@@ -413,7 +627,7 @@ export class Bot {
     const p = s.p;
     const tick = s.tick;
 
-    // the pouch first
+    // the pouch (or the Glazier's hopper) first
     if (this.needPour()) {
       this.startPour(false);
       return;
@@ -425,39 +639,50 @@ export class Bot {
       this.stand(block, 'idle');
       return;
     }
-    // the right tool in hand
-    const tool = this.bestTool();
-    if (p.tool !== tool) {
-      this.send({ t: 'tool', tool });
-      this.scrape = null;
-      this.lattice = [];
-      this.tile = -1;
-      this.allow = 0;
-      this.done = 0;
-      return;
-    }
-    // now and then: shopping, inlets, colonies
+    // now and then: shopping, inlets, crew
     if (tick >= this.nextChecks) {
       this.nextChecks = tick + 60;
       if (this.housekeeping()) return;
     }
-    // a tile to work
-    if (this.tile < 0 || !this.workable(this.tile)) {
-      this.scrape = null;
-      this.lattice = [];
+    // a tile to work (a lane plan carries on over its band until its lanes are done)
+    if (this.lanes === null && (this.tile < 0 || !this.workable(this.tile))) {
+      this.dropPlans();
       this.tile = this.nextTile();
       this.tileSince = tick;
       this.tileRemAt = this.tile >= 0 ? s.tileRem[this.tile] : 0;
       if (this.tile < 0) {
-        // nothing certified is left: off to the Pass (the next certificate is there)
+        // nothing certified is left: the next certificate (or the credit for it) is next
         this.goal = { k: 'wait' };
         this.noWorkUntil = tick + 60;
-        if (surfDist(p.u, p.v, 0, 0) > 4 || s.pouchN > 0) this.startPour(true);
+        if (this.hasPager()) this.visit();
+        else if (surfDist(p.u, p.v, 0, 0) > 4 || s.pouchN > 0) this.startPour(true);
         return;
       }
     }
-    // a tile that will not finish is left behind (should not happen; counted in the report)
-    if (tick - this.tileSince > 60 * 90) {
+    // the right tool for it
+    const tool = this.lanes ? this.lanes.tool : this.toolFor(this.tile);
+    if (p.tool !== tool) {
+      if (!this.send({ t: 'tool', tool })) {
+        this.lanes = null;
+        return;
+      }
+      this.scrape = null;
+      this.lattice = [];
+      this.allow = 0;
+      this.done = 0;
+      return;
+    }
+    if (this.lanes) {
+      // a plan that never ends is given up (should not happen; counted in the report)
+      if (tick - this.lanes.since > 60 * PLAN_LIMIT) {
+        this.standSecs.lostPlans = (this.standSecs.lostPlans ?? 0) + 1;
+        this.lanes = null;
+        if (this.tile >= 0) this.skip.add(this.tile);
+        this.tile = -1;
+        return;
+      }
+    } else if (tick - this.tileSince > 60 * 90) {
+      // a tile that will not finish is left behind (should not happen; counted in the report)
       if (s.tileRem[this.tile] === this.tileRemAt) {
         this.skip.add(this.tile);
         this.tile = -1;
@@ -472,6 +697,12 @@ export class Bot {
         break;
       case TOOL_SCRAPER:
         this.workScraper();
+        break;
+      case TOOL_VAC:
+        this.workVac();
+        break;
+      case TOOL_RIDE:
+        this.workRide();
         break;
       default:
         this.workTweezers();
@@ -688,10 +919,10 @@ export class Bot {
     let a = ti;
     let b = ti;
     const row = tj << TU_SHIFT;
-    while (b - ti < 4 && this.workable(row | ((b + 1) & (TU - 1)))) b++;
-    while (ti - a < 4 && this.workable(row | ((a - 1 + TU) & (TU - 1)))) a--;
+    while (b - ti < RUN_REACH && this.workable(row | ((b + 1) & (TU - 1)))) b++;
+    while (ti - a < RUN_REACH && this.workable(row | ((a - 1 + TU) & (TU - 1)))) a--;
     const v0 = -V_MAX + tj * 8 * DV;
-    const height = 8 * CELL_H;
+    const height = ROW_H;
     const w = d.bladeWidth;
     const spacing = w * (1 - this.m.overlap);
     const lanes: number[] = [];
@@ -759,6 +990,354 @@ export class Bot {
   }
 
   // --------------------------------------------------------------------------
+  // the vac and the Glazier: lanes over bands of rows
+
+  /**
+   * A band of `k` tile rows around tile t (on a fixed grid of rows, so that
+   * neighbouring plans meet edge to edge) and the run of tile columns around t
+   * where the band has work: for the Glazier, fresh glaze.
+   */
+  private band(t: number, k: number, tool: number): Band {
+    const sim = this.sim;
+    const rem = sim.s.tileRem;
+    const start = sim.world.tileStart;
+    const tj = t >>> TU_SHIFT;
+    const ti = t & (TU - 1);
+    const tj0 = Math.floor(tj / k) * k;
+    const tj1 = Math.min(TV - 1, tj0 + k - 1);
+    const colLeft = (c: number): number => {
+      const col = c & (TU - 1);
+      let any = false;
+      let left = 0;
+      let all = 0;
+      for (let j = tj0; j <= tj1; j++) {
+        const tt = (j << TU_SHIFT) | col;
+        if (this.workable(tt)) {
+          any = true;
+          left += rem[tt];
+        }
+        all += start[tt];
+      }
+      return any && (tool !== TOOL_RIDE || left >= RIDE_FRESH * all) ? left : -1;
+    };
+    const reach = LANE_REACH[tool];
+    let take = Math.max(0, colLeft(ti));
+    let a = ti;
+    let b = ti;
+    for (let x: number; b - ti < reach && (x = colLeft(b + 1)) >= 0; b++) take += x;
+    for (let x: number; ti - a < reach && (x = colLeft(a - 1)) >= 0; a--) take += x;
+    return { tj0, rows: tj1 - tj0 + 1, a, n: b - a + 1, take };
+  }
+
+  /**
+   * Lanes over a band of rows around tile t. The vac walks one lane down the
+   * middle of a strip as wide as its cone reaches across (less the model's
+   * overlap), a whole number of rows. The Glazier drives lanes no further apart
+   * than its deck is wide less the overlap; it tries every band height up to
+   * eight rows and keeps the one that clears the most a second (the glaze left
+   * in the band over the time its lanes, turns and the approach take). Null
+   * when even that is no better than the best tool on foot: a pocket of fresh
+   * glaze among finished tiles is cleaned up on foot. The first lane starts at
+   * the end of the run nearer the player (and the nearer edge of the band).
+   */
+  private buildLanes(t: number, tool: number): LanePlan | null {
+    const sim = this.sim;
+    const d = sim.d;
+    const p = sim.s.p;
+    let band: Band;
+    let half = 0;
+    const lanes: number[] = [];
+    if (tool === TOOL_VAC) {
+      const across = 2 * d.vacRange * dsin(d.vacCone * DEG) * (1 - this.m.overlap);
+      band = this.band(t, Math.max(1, Math.floor(across / ROW_H)), tool);
+      const H = band.rows * ROW_H;
+      lanes.push(-V_MAX + band.tj0 * 8 * DV + H / 2 / R_TUBE);
+      half = H / 2;
+    } else {
+      const w = d.deckWidth;
+      const S = w * (1 - this.m.overlap);
+      const speed = d.rideSpeed;
+      const ends = 2 * (TOOL_TUNING.deckAhead + TOOL_TUNING.deckDepth / 2);
+      let best: Band | null = null;
+      let bestRate = 0;
+      let bestN = 1;
+      for (let k = 1; k <= 8; k++) {
+        const b = this.band(t, k, tool);
+        const H = b.rows * ROW_H;
+        const n = H <= w ? 1 : Math.ceil((H - w) / S - 1e-9) + 1;
+        const len = b.n * 8 * DU * ringAt(-V_MAX + b.tj0 * 8 * DV + H / 2 / R_TUBE);
+        const r = n > 1 ? Math.max(0.3, (H - w) / (n - 1) / 2) : 0.3;
+        const vt = Math.min(speed, r * TOOL_TUNING.rideTurnRate);
+        // half a circle, and the braking before it and the pull away after it
+        const turn = (Math.PI * r) / vt + (speed - vt) / TOOL_TUNING.rideAccel;
+        const secs = (n * (len + ends)) / speed + (n - 1) * turn + RIDE_APPROACH;
+        const rate = b.take / secs;
+        if (rate > bestRate) {
+          bestRate = rate;
+          best = b;
+          bestN = n;
+        }
+      }
+      // the model's hands take their share of either tool's rate; the plan's own geometry may limit the deck further
+      if (!best || Math.min(bestRate, this.m.share * this.areaRate(TOOL_RIDE)) <= this.m.share * this.areaRate(this.bestTool())) return null;
+      band = best;
+      const H = band.rows * ROW_H;
+      const v0 = -V_MAX + band.tj0 * 8 * DV;
+      if (bestN === 1) lanes.push(v0 + H / 2 / R_TUBE);
+      else {
+        const sp = (H - w) / (bestN - 1);
+        for (let k = 0; k < bestN; k++) lanes.push(v0 + (w / 2 + k * sp) / R_TUBE);
+      }
+    }
+    const lv = lanes.map((v) => (v > V_LIMIT ? V_LIMIT : v < -V_LIMIT ? -V_LIMIT : v));
+    const ti0 = (band.a + TU) & (TU - 1);
+    const n = band.n;
+    // start at the nearer end (and the nearer edge of the band)
+    const ring = ringAt(lv[0]);
+    const x = wrapPi(p.u - ti0 * 8 * DU) * ring;
+    const len = n * 8 * DU * ring;
+    const dir = x > len / 2 ? -1 : 1;
+    if (lv.length > 1 && Math.abs(p.v - lv[lv.length - 1]) < Math.abs(p.v - lv[0])) lv.reverse();
+    return { tool, ti0, n, lanes: lv, lane: 0, dir, phase: 'approach', x0: NaN, half, since: sim.s.tick };
+  }
+
+  /** Where a lane plan was left, to pick it up again after a pour, a visit or an errand. */
+  private leaveLanes(): void {
+    const plan = this.lanes;
+    if (!plan || plan.lane >= plan.lanes.length) return;
+    if (plan.phase === 'approach') return;
+    const p = this.sim.s.p;
+    if (plan.phase === 'turn') {
+      // the turn is abandoned: the next lane from its start
+      plan.lane++;
+      plan.dir = -plan.dir;
+      plan.phase = 'approach';
+      plan.x0 = NaN;
+      if (plan.lane >= plan.lanes.length) this.lanes = null;
+      return;
+    }
+    const ring = ringAt(plan.lanes[plan.lane]);
+    // the vac steps back half a metre; the Glazier drives on from where it stopped (its deck is ahead of the seat)
+    const back = plan.tool === TOOL_RIDE ? 0 : 0.5;
+    plan.x0 = wrapPi(p.u - plan.ti0 * 8 * DU) * ring - plan.dir * back;
+    plan.phase = 'approach';
+  }
+
+  /** Where a lane starts, metres from the run's west end. */
+  private laneStart(plan: LanePlan, ring: number): number {
+    const len = plan.n * 8 * DU * ring;
+    if (plan.tool === TOOL_VAC) {
+      // the strip's edges come into the cone this far ahead of the nozzle
+      const lead = TOOL_TUNING.vacNozzle + plan.half / Math.tan(this.sim.d.vacCone * DEG);
+      return plan.dir > 0 ? -lead : len + lead;
+    }
+    // the deck's leading edge on the run's end
+    const reach = TOOL_TUNING.deckAhead + TOOL_TUNING.deckDepth / 2;
+    return plan.dir > 0 ? -reach : len + reach;
+  }
+
+  /** The point a lane plan is to be picked up at (for the walk back to it); false without one. */
+  private lanePoint(out: number[]): boolean {
+    const plan = this.lanes;
+    if (!plan || plan.lane >= plan.lanes.length) return false;
+    const v = plan.lanes[plan.lane];
+    const ring = ringAt(v);
+    const x = plan.x0 === plan.x0 ? plan.x0 : this.laneStart(plan, ring);
+    out[0] = wrapTau(plan.ti0 * 8 * DU + x / ring);
+    out[1] = v;
+    return true;
+  }
+
+  /** Walk or drive to the start of the current lane and face along it; true once there. */
+  private approachLane(plan: LanePlan): boolean {
+    const p = this.sim.s.p;
+    const v = plan.lanes[plan.lane];
+    const ring = ringAt(v);
+    const sx = plan.x0 === plan.x0 ? plan.x0 : this.laneStart(plan, ring);
+    const tu = plan.ti0 * 8 * DU + sx / ring;
+    const left = surfDist(p.u, p.v, tu, v);
+    const heading = plan.dir > 0 ? 0 : PI;
+    if (plan.tool === TOOL_RIDE) {
+      if (left > 0.5) {
+        this.walk(tu, v, left > 6);
+        return false;
+      }
+      // stopped on the spot, turn to face along the lane
+      const err = wrapPi(heading - p.rideYaw);
+      if (Math.abs(err) > 0.06 || Math.abs(p.rideV) > 0.3) {
+        this.inp.ms = clamp(-err * 3, -1, 1);
+        this.inp.mf = 0;
+        return false;
+      }
+    } else if (left > 0.3) {
+      this.walk(tu, v, left > 6);
+      return false;
+    }
+    plan.phase = 'go';
+    plan.x0 = NaN;
+    return true;
+  }
+
+  private workVac(): void {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const d = sim.d;
+    if (!this.lanes) {
+      if (this.sim.s.tileRem[this.tile] < RIDE_FRESH * this.sim.world.tileStart[this.tile]) {
+        this.vacCleanup();
+        return;
+      }
+      this.lanes = this.buildLanes(this.tile, TOOL_VAC)!;
+    }
+    const plan = this.lanes;
+    if (plan.lane >= plan.lanes.length) {
+      this.lanes = null;
+      this.tile = -1;
+      return;
+    }
+    this.accrue(this.areaRate(TOOL_VAC));
+    if (plan.phase === 'approach' && !this.approachLane(plan)) return;
+    const v = plan.lanes[plan.lane];
+    const ring = ringAt(v);
+    const len = plan.n * 8 * DU * ring;
+    const noz = TOOL_TUNING.vacNozzle;
+    // the lane ends when the nozzle reaches the run's far end
+    const xEnd = plan.dir > 0 ? len - noz : noz;
+    const x = wrapPi(p.u - plan.ti0 * 8 * DU) * ring;
+    const heading = plan.dir > 0 ? 0 : PI;
+    this.inp.yaw = heading;
+    this.inp.aimYaw = heading;
+    this.inp.aimPitch = -0.35;
+    const off = (v - p.v) * R_TUBE;
+    this.inp.ms = clamp(-off * plan.dir * 2, -0.3, 0.3);
+    if ((x - xEnd) * plan.dir >= 0) {
+      plan.lane++;
+      plan.dir = -plan.dir;
+      plan.phase = 'approach';
+      plan.x0 = NaN;
+      this.inp.ms = 0;
+      if (plan.lane >= plan.lanes.length) {
+        this.lanes = null;
+        this.tile = -1;
+      }
+      return;
+    }
+    if (this.allow - this.done >= 0) {
+      this.inp.buttons |= BTN_USE;
+      // walk on at the pace the strip feeds the model's rate; faster where the cone finds nothing
+      const starved = this.useTicks >= 2 && this.vacTook < 0.5 * d.vacSuction * DT;
+      const pace = (this.m.share * d.vacSuction) / (2 * plan.half * DENSITY);
+      this.inp.mf = starved ? 1 : Math.min(1, pace / d.walkSpeed);
+    } else this.inp.ms = 0;
+  }
+
+  /** Leftovers: point the cone at what is left in the tile until Clean Sweep takes the rest. */
+  private vacCleanup(): void {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const d = sim.d;
+    const k = this.findSprinkle(this.tile);
+    if (k < 0) {
+      this.tile = -1;
+      return;
+    }
+    const cell = Math.floor(k / 16);
+    const slot = k & 15;
+    const h = slotHash(cell, slot);
+    const tu = slotU(cell, slot, h);
+    const tv = slotV(cell, slot, h);
+    this.accrue(this.areaRate(TOOL_VAC));
+    const dist = surfDist(p.u, p.v, tu, tv);
+    const want = Math.min(2.5, d.vacRange - 1);
+    if (dist > want) {
+      this.walk(tu, tv, dist > 6);
+      return;
+    }
+    const de = wrapPi(tu - p.u) * ringAt(0.5 * (p.v + tv));
+    const ds = (tv - p.v) * R_TUBE;
+    const heading = datan2(ds, de);
+    this.inp.aimYaw = heading;
+    this.inp.aimPitch = -0.35;
+    if (dist < TOOL_TUNING.vacNozzle + 0.15) {
+      // too close for the nozzle: a step back
+      this.inp.yaw = heading + PI;
+      this.inp.mf = 0.5;
+      return;
+    }
+    if (this.allow - this.done >= 0) this.inp.buttons |= BTN_USE;
+  }
+
+  private workRide(): void {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const d = sim.d;
+    if (!this.lanes) {
+      this.lanes = this.buildLanes(this.tile, TOOL_RIDE);
+      if (!this.lanes) {
+        // a pocket too small for the Glazier: this tile on foot
+        this.onFoot.add(this.tile);
+        return;
+      }
+    }
+    const plan = this.lanes;
+    if (plan.lane >= plan.lanes.length) {
+      this.lanes = null;
+      this.tile = -1;
+      return;
+    }
+    this.accrue(this.areaRate(TOOL_RIDE));
+    if (plan.phase === 'approach' && !this.approachLane(plan)) return;
+    const v = plan.lanes[plan.lane];
+    const ring = ringAt(v);
+    const len = plan.n * 8 * DU * ring;
+    const reach = TOOL_TUNING.deckAhead + TOOL_TUNING.deckDepth / 2;
+    // driven until the seat is where the next lane starts, the deck past the run's end
+    const xEnd = plan.dir > 0 ? len + reach : -reach;
+    const x = wrapPi(p.u - plan.ti0 * 8 * DU) * ring;
+    const heading = plan.dir > 0 ? 0 : PI;
+    const rate = TOOL_TUNING.rideTurnRate;
+    if (plan.phase === 'turn') {
+      // a U-turn onto the next lane: half a circle as wide as the lanes are apart
+      const next = plan.lane + 1;
+      const r = Math.max(0.3, (Math.abs(plan.lanes[next] - v) * R_TUBE) / 2);
+      const speed = Math.min(d.rideSpeed, r * rate);
+      const toward = plan.lanes[next] > v ? 1 : -1;
+      // toward larger v: heading east the turn is to the left (a larger heading), heading west to the right
+      this.inp.ms = -plan.dir * toward * clamp(speed / (r * rate), 0, 1);
+      this.inp.mf = speed / d.rideSpeed;
+      const after = plan.dir > 0 ? PI : 0;
+      if (Math.abs(wrapPi(p.rideYaw - after)) < 0.08) {
+        plan.lane = next;
+        plan.dir = -plan.dir;
+        plan.phase = 'go';
+      }
+      return;
+    }
+    // along the lane, a small correction across it
+    const err = (v - p.v) * R_TUBE;
+    const want = heading + plan.dir * clamp(0.4 * err, -0.25, 0.25);
+    this.inp.ms = clamp(-wrapPi(want - p.rideYaw) * 3, -1, 1);
+    const toGo = (xEnd - x) * plan.dir;
+    if (toGo <= 0) {
+      if (plan.lane + 1 < plan.lanes.length) plan.phase = 'turn';
+      else {
+        this.lanes = null;
+        this.tile = -1;
+      }
+      return;
+    }
+    let mf = this.allow - this.done >= 0 ? 1 : 0;
+    if (mf > 0 && plan.lane + 1 < plan.lanes.length) {
+      // slow down for the U-turn in time
+      const r = Math.max(0.3, (Math.abs(plan.lanes[plan.lane + 1] - v) * R_TUBE) / 2);
+      const vt = Math.min(d.rideSpeed, r * rate);
+      const brake = (p.rideV * p.rideV - vt * vt) / (2 * TOOL_TUNING.rideAccel) + 0.2;
+      if (toGo < brake) mf = vt / d.rideSpeed;
+    }
+    this.inp.mf = mf;
+  }
+
+  // --------------------------------------------------------------------------
   // pouring and shopping
 
   private startPour(forceShop: boolean): void {
@@ -772,6 +1351,7 @@ export class Bot {
       this.scrape.x0 = wrapPi(p.u - this.scrape.ti0 * 8 * DU) * ring - this.scrape.dir * 0.6;
       this.scrape.phase = 'approach';
     }
+    this.leaveLanes();
     let best = 0;
     let bestD = Infinity;
     for (let i = 0; i < s.inlets.length; i++) {
@@ -782,8 +1362,10 @@ export class Bot {
         best = i;
       }
     }
-    let shop = forceShop || best === 0;
-    if (!shop && this.shopDue()) shop = true;
+    // with the pager the catalog comes along; without it, shopping is at the Pass
+    const pager = this.hasPager();
+    let shop = !pager && (forceShop || best === 0);
+    if (!shop && !pager && this.shopDue()) shop = true;
     if (shop) best = 0;
     const inl = s.inlets[best];
     let u = inl.u;
@@ -805,20 +1387,40 @@ export class Bot {
     return this.policy.peek(sim, s.pouchMc);
   }
 
+  /** With the pager: something to buy now, and the last look at the catalog was a while ago. */
+  private pagerDue(): boolean {
+    const sim = this.sim;
+    if (!this.hasPager()) return false;
+    if ((sim.s.tick - this.lastVisit) / 60 < PAGER_EVERY) return false;
+    return this.policy.peek(sim, 0);
+  }
+
   private doPour(g: Extract<Goal, { k: 'pour' }>): void {
     const sim = this.sim;
     const s = sim.s;
     const p = s.p;
     if (!g.poured) {
-      const at = inletInReach(sim);
-      if (at !== g.inlet || surfDist(p.u, p.v, g.u, g.v) > 0.35) {
-        if (at === g.inlet && s.pouchN > 0 && surfDist(p.u, p.v, g.u, g.v) < 1.0) return; // close enough: pour
-        this.walk(g.u, g.v, true);
-        return;
+      if (p.tool === TOOL_RIDE) {
+        // the Glazier unloads itself near an inlet (or hooked up): drive there and wait
+        if (unloadTarget(sim) < 0 || (g.shop && surfDist(p.u, p.v, g.u, g.v) > 3)) {
+          this.walk(g.u, g.v, true);
+          return;
+        }
+        if (s.hopperN > 0 || (s.pouchN > 0 && sim.hooked >= 0)) return;
+      } else if (sim.hooked >= 0 && !g.shop) {
+        // hooked up: the pouch drains where the player stands
+        if (s.pouchN > 0) return;
+      } else {
+        const at = inletInReach(sim);
+        if (at !== g.inlet || surfDist(p.u, p.v, g.u, g.v) > 0.35) {
+          if (at === g.inlet && s.pouchN > 0 && surfDist(p.u, p.v, g.u, g.v) < 1.0) return; // close enough: pour
+          this.walk(g.u, g.v, true);
+          return;
+        }
+        if (s.pouchN > 0) return; // standing at the inlet, pouring
       }
-      if (s.pouchN > 0) return; // standing at the inlet, pouring
       g.poured = true;
-      if (g.shop) {
+      if (g.shop || this.pagerDue()) {
         this.visit();
         return;
       }
@@ -847,7 +1449,8 @@ export class Bot {
       if (!this.send({ t: 'buy', item: item.id })) break;
       this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback });
       n++;
-      const thing = item.kind === 'unlock' ? item.id : item.kind === 'cert' ? 'certificates' : item.stat === 'inletPermits' ? 'inlets' : '';
+      const thing =
+        item.kind === 'unlock' || NEW_SYSTEMS.has(item.id) ? item.id : item.kind === 'cert' ? 'certificates' : item.stat === 'inletPermits' ? 'inlets' : '';
       if (thing && !this.seen.has(thing)) {
         this.seen.add(thing);
         read++;
@@ -862,7 +1465,10 @@ export class Bot {
     const p = sim.s.p;
     let tu = this.anchorU;
     let tv = this.anchorV;
-    if (this.tile >= 0) {
+    if (this.lanePoint(this._sp)) {
+      tu = this._sp[0];
+      tv = this._sp[1];
+    } else if (this.tile >= 0) {
       if (this.scrape && this.scrape.lane < this.scrape.lanes.length) {
         const v = this.scrape.lanes[this.scrape.lane];
         const ring = ringAt(v);
@@ -890,14 +1496,25 @@ export class Bot {
   }
 
   // --------------------------------------------------------------------------
-  // housekeeping: shopping trips, inlets, colonies
+  // housekeeping: shopping, inlets, crew
+
+  /** Where the player's own work is: the lane plan's resume point, the tile's stand point, or the feet. */
+  private workPoint(out: number[]): void {
+    const p = this.sim.s.p;
+    if (this.lanePoint(out)) return;
+    if (this.tile >= 0) {
+      this.standPoint(this.tile, out);
+      return;
+    }
+    out[0] = p.u;
+    out[1] = p.v;
+  }
 
   /** Returns true when it started something that takes the bot away from the work. */
   private housekeeping(): boolean {
     const sim = this.sim;
     const s = sim.s;
     const p = s.p;
-    // a shopping trip when the work is far from the Pass
     let nearest = Infinity;
     let nearestIdx = 0;
     for (let i = 0; i < s.inlets.length; i++) {
@@ -907,52 +1524,107 @@ export class Bot {
         nearestIdx = i;
       }
     }
-    if (nearestIdx !== 0 && this.shopDue()) {
+    // shopping: with the pager where the player stands, without it a trip when the work is far from the Pass
+    if (this.hasPager()) {
+      if (this.pagerDue()) {
+        this.leaveLanes();
+        this.visit();
+        return true;
+      }
+    } else if (nearestIdx !== 0 && this.shopDue()) {
       this.startPour(true);
       return true;
     }
-    // an inlet at the work
-    if (this.tile >= 0 && nearest > PLACE_DIST) {
-      if (freeToPlace(sim, 'inlet') > 0) {
+    // an inlet at the work: a new one where the player stands, or a stale one moved there on the map
+    const hook = sim.d.hookupUnlocked >= 1;
+    const placeAt = hook ? sim.d.hookupRange - HOOK_MARGIN : PLACE_DIST;
+    const moveAt = hook ? placeAt : FETCH_DIST;
+    let moveInlet = -1;
+    if (this.tile >= 0 || this.lanes) {
+      if (nearest > placeAt && freeToPlace(sim, 'inlet') > 0) {
         if (spotRefusal(sim, 'inlet', p.u, p.v) === null && this.send({ t: 'place', kind: 'inlet', u: p.u, v: p.v })) {
+          this.leaveLanes();
           this.stand(this.m.visitPer, 'placing');
           this.setAnchor(p.u, p.v);
           return true;
         }
-      } else if (nearest > FETCH_DIST) {
-        const stale = this.staleInlet();
-        if (stale >= 0) {
-          const inl = s.inlets[stale];
-          this.goal = { k: 'errand', steps: [{ k: 'pickup', what: 'inlet', u: inl.u, v: inl.v }], since: s.tick };
-          return true;
-        }
-      }
+      } else if (nearest > moveAt) moveInlet = this.staleInlet();
     }
-    // ant colonies: place the free ones, move the idle ones
-    if (freeToPlace(sim, 'colony') > 0) {
-      const spot = this.colonySpot(-1);
+    // the map: the inlet now; idle crew and waiting bots at most every MAP_EVERY seconds
+    if (this.mapWork(moveInlet)) return true;
+    // new colonies and posts are carried out and placed in the world
+    for (const kind of ['colony', 'post'] as const) {
+      if (freeToPlace(sim, kind) <= 0) continue;
+      const spot = this.crewSpot(kind, -1);
       if (spot) {
-        this.goal = { k: 'errand', steps: [{ k: 'place', what: 'colony', u: spot[0], v: spot[1] }], since: s.tick };
-        return true;
-      }
-    } else {
-      for (let i = 0; i < s.colonies.length; i++) {
-        if (!colonyIdle(sim, i)) continue;
-        const spot = this.colonySpot(i);
-        if (!spot) break;
-        const c = s.colonies[i];
-        this.goal = {
-          k: 'errand',
-          steps: [
-            { k: 'pickup', what: 'colony', u: c.u, v: c.v },
-            { k: 'place', what: 'colony', u: spot[0], v: spot[1] },
-          ],
-          since: s.tick,
-        };
+        this.leaveLanes();
+        this.goal = { k: 'errand', what: kind, u: spot[0], v: spot[1], since: s.tick };
         return true;
       }
     }
     return false;
+  }
+
+  /**
+   * The map, from wherever the player stands: move a stale inlet to the work
+   * (when `inlet` names one), idle colonies and posts to new work, and give
+   * waiting bots blocks. Opened for the inlet at once, for the rest at most
+   * every MAP_EVERY seconds; everything due is done in the one visit.
+   */
+  private mapWork(inlet: number): boolean {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    const due = (s.tick - this.lastMap) / 60 >= MAP_EVERY;
+    if (inlet < 0 && !due) return false;
+    let n = 0;
+    if (inlet >= 0 && spotRefusal(sim, 'inlet', p.u, p.v, inlet) === null && this.send({ t: 'move', kind: 'inlet', index: inlet, u: p.u, v: p.v })) {
+      this.setAnchor(p.u, p.v);
+      this.mapActs.inlet++;
+      n++;
+    }
+    if (due || n > 0) {
+      for (let i = 0; i < s.colonies.length; i++) {
+        if (!colonyIdle(sim, i)) continue;
+        const spot = this.crewSpot('colony', i);
+        if (spot && this.send({ t: 'move', kind: 'colony', index: i, u: spot[0], v: spot[1] })) {
+          this.mapActs.colony++;
+          n++;
+        }
+      }
+      for (let i = 1; i < s.inlets.length; i++) {
+        if (s.inlets[i].kind !== 2 || !postIdle(sim, i)) continue;
+        const spot = this.crewSpot('post', i);
+        if (spot && this.send({ t: 'move', kind: 'post', index: i, u: spot[0], v: spot[1] })) {
+          this.mapActs.post++;
+          n++;
+        }
+      }
+      if (sim.d.botPlanner < 1) {
+        for (let i = 0; i < s.bots.length; i++) {
+          const b = s.bots[i];
+          if (b.block >= 0 && b.k < BLOCK_CELLS) continue;
+          const block = this.botBlock(i);
+          if (block >= 0 && this.send({ t: 'assign', bot: i, block })) {
+            this.mapActs.bot++;
+            n++;
+          }
+        }
+      }
+    }
+    if (due) this.lastMap = s.tick;
+    if (n === 0) return false;
+    this.lastMap = s.tick;
+    this.mapActs.visits++;
+    this.leaveLanes();
+    let read = 0;
+    if (!this.seen.has('map')) {
+      this.seen.add('map');
+      read++;
+    }
+    this.stand(this.m.visitBase + this.m.visitPer * n, 'map');
+    this.stand(this.m.readPause * read, 'reading');
+    return true;
   }
 
   /** A placed inlet with no work near it and far from the current work, or -1. */
@@ -973,22 +1645,19 @@ export class Bot {
   }
 
   /**
-   * Where to put a colony: the nearest workable tile (from the anchor) that is
-   * clear of the player's work by more than the colony's range and of the other
-   * colonies by one and a half ranges. `moving` is the colony being moved.
+   * Where to put a colony or a post: the nearest workable tile (from the
+   * anchor) that is clear of the player's work by more than its range and of
+   * the others of its kind by one and a half ranges, by the placing rules.
+   * `moving` is the one being moved (a colony index, or a post's inlet index).
    */
-  private colonySpot(moving: number): [number, number] | null {
+  private crewSpot(kind: 'colony' | 'post', moving: number): [number, number] | null {
     const sim = this.sim;
     const s = sim.s;
-    const range = sim.d.antRange;
+    const range = kind === 'colony' ? sim.d.antRange : sim.d.postRadius;
     const sp = this._sp;
-    let wu = s.p.u;
-    let wv = s.p.v;
-    if (this.tile >= 0) {
-      this.standPoint(this.tile, sp);
-      wu = sp[0];
-      wv = sp[1];
-    }
+    this.workPoint(sp);
+    const wu = sp[0];
+    const wv = sp[1];
     const order = this.order;
     let tried = 0;
     for (let k = this.ptr; k < order.length && tried < 4000; k++) {
@@ -1000,53 +1669,94 @@ export class Bot {
       if (surfDist(u, v, wu, wv) < range + 2) continue;
       if (surfDist(u, v, s.p.u, s.p.v) > 45) continue;
       let ok = true;
-      for (let i = 0; i < s.colonies.length && ok; i++) {
-        if (i === moving) continue;
-        if (surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < 1.5 * range) ok = false;
+      if (kind === 'colony') {
+        for (let i = 0; i < s.colonies.length && ok; i++) {
+          if (i !== moving && surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < 1.5 * range) ok = false;
+        }
+      } else {
+        for (let i = 1; i < s.inlets.length && ok; i++) {
+          if (i !== moving && s.inlets[i].kind === 2 && surfDist(u, v, s.inlets[i].u, s.inlets[i].v) < 1.5 * range) ok = false;
+        }
       }
       if (!ok) continue;
-      if (!this.colonySpotOk(u, v, moving)) continue;
+      if (spotRefusal(sim, kind, u, v, moving) !== null) continue;
       return [u, v];
     }
     return null;
   }
 
-  /** The placement rules for a colony (sim/place.ts), with the colony being moved left out. */
-  private colonySpotOk(u: number, v: number, moving: number): boolean {
-    const s = this.sim.s;
-    if (Math.abs(v) > V_MAX - PLACE_TUNING.edgeClear / R_TUBE) return false;
-    if (surfDist(u, v, 0, 0) < PLACE_TUNING.padClear) return false;
-    for (let i = 0; i < s.colonies.length; i++) {
-      if (i !== moving && surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < PLACE_TUNING.colonySpacing) return false;
+  /**
+   * A block for a waiting bot: of the first few blocks with work (in the order
+   * the player works, nearest the anchor first) that no other bot has and that
+   * are clear of the player's own work, the one with the most glaze left (a
+   * bot sent to a few scraps is back on the map a minute later), or -1.
+   */
+  private botBlock(bot: number): number {
+    const sim = this.sim;
+    const s = sim.s;
+    const taken = new Set<number>();
+    for (let i = 0; i < s.bots.length; i++) {
+      const b = s.bots[i];
+      if (i !== bot && b.block >= 0 && b.k < BLOCK_CELLS) taken.add(b.block);
     }
-    return true;
+    const sp = this._sp;
+    this.workPoint(sp);
+    const wu = sp[0];
+    const wv = sp[1];
+    const order = this.order;
+    const tried = new Set<number>();
+    let best = -1;
+    let bestLeft = 0;
+    let found = 0;
+    for (let k = this.ptr; k < order.length && found < BLOCK_CHOICES; k++) {
+      const t = order[k];
+      if (!this.workable(t)) continue;
+      const b = blockOfTile(t);
+      if (taken.has(b) || tried.has(b)) continue;
+      tried.add(b);
+      if (surfDist(blockCenterU(b), blockCenterV(b), wu, wv) < BOT_CLEAR) continue;
+      if (!blockWorkable(sim, b)) continue;
+      found++;
+      const left = this.blockLeft(b);
+      if (left > bestLeft) {
+        bestLeft = left;
+        best = b;
+      }
+    }
+    return best;
+  }
+
+  /** Sprinkles left in a block's workable tiles. */
+  private blockLeft(b: number): number {
+    const s = this.sim.s;
+    const bi = b % BLOCKS_U;
+    const bj = Math.floor(b / BLOCKS_U);
+    const side = BOT_TUNING.blockTiles;
+    let n = 0;
+    for (let tj = bj * side; tj < (bj + 1) * side; tj++) {
+      for (let ti = bi * side; ti < (bi + 1) * side; ti++) {
+        const t = (tj << TU_SHIFT) | ti;
+        if (this.workable(t)) n += s.tileRem[t];
+      }
+    }
+    return n;
   }
 
   private doErrand(g: Extract<Goal, { k: 'errand' }>): void {
     const sim = this.sim;
     const s = sim.s;
     const p = s.p;
-    if (g.steps.length === 0 || s.tick - g.since > 60 * 90) {
+    if (s.tick - g.since > 60 * 90) {
       this.goal = { k: 'return' };
       return;
     }
-    const step = g.steps[0];
-    const left = surfDist(p.u, p.v, step.u, step.v);
+    const left = surfDist(p.u, p.v, g.u, g.v);
     if (left > PLACE_TUNING.reach - 0.5) {
-      this.walk(step.u, step.v, true);
+      this.walk(g.u, g.v, true);
       return;
     }
-    if (step.k === 'pickup') {
-      const list = step.what === 'inlet' ? s.inlets : s.colonies;
-      let idx = -1;
-      for (let i = 0; i < list.length; i++) if (Math.abs(wrapPi(list[i].u - step.u)) < 1e-9 && Math.abs(list[i].v - step.v) < 1e-9) idx = i;
-      if (idx >= 0) this.send({ t: 'pickup', kind: step.what, index: idx });
-    } else {
-      this.send({ t: 'place', kind: step.what, u: step.u, v: step.v });
-    }
+    this.send({ t: 'place', kind: g.what, u: g.u, v: g.v });
     this.stand(this.m.visitPer, 'placing');
-    g.steps.shift();
-    if (g.steps.length === 0) this.goal = { k: 'return' };
+    this.goal = { k: 'return' };
   }
 }
-

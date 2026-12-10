@@ -31,8 +31,8 @@ export const STAT_DEFAULTS = {
   vacRange: 4.5,
   /** Half-angle of the cone, degrees. */
   vacCone: 16,
-  /** Sprinkles per second pulled in. */
-  vacSuction: 500,
+  /** Sprinkles per second pulled in (650 to start: it opens about 1.5 times ahead of a fully upgraded scraper, D106). */
+  vacSuction: 650,
   // --- Hands: the Glazier ---
   rideUnlocked: 0,
   /** Deck width, metres. */
@@ -88,9 +88,9 @@ export const STAT_DEFAULTS = {
   botsUnlocked: 0,
   botFleet: 0,
   /** Sweep width, metres. */
-  botWidth: 0.8,
-  /** Driving speed, metres per second. */
-  botSpeed: 1.2,
+  botWidth: 0.6,
+  /** Sweeping speed, metres per second (it drives to the inlet at BOT_TUNING.travelMult times this). */
+  botSpeed: 0.62,
   botPlanner: 0,
   // --- Crew: suction posts ---
   postsUnlocked: 0,
@@ -98,7 +98,7 @@ export const STAT_DEFAULTS = {
   /** Radius a post clears, metres. */
   postRadius: 10,
   /** Sprinkles per second per post. */
-  postPull: 60,
+  postPull: 40,
   // --- Crew: trained flies ---
   fliesUnlocked: 0,
   /** Extra share of the player's tool removal the swarm adds (0.25 = +25%). */

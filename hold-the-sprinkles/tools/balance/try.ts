@@ -3,6 +3,7 @@
 //
 //   node tools/balance/try.ts [model] [minutes] [seed|house] [every]
 import './override.ts';
+import './unplan.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { isPlayerSource } from '../../src/sim/index.ts';
@@ -18,6 +19,8 @@ let lastT = 0;
 let lastEarned = 0;
 let lastPlayer = 0;
 let lastCrew = 0;
+const lastSrc = new Float64Array(12);
+const lastMap: Record<string, number> = {};
 const lastGoal: Record<string, number> = {};
 const lastStand: Record<string, number> = {};
 const r = runModel(seed, model, mins * 60, (sim, bot) => {
@@ -49,6 +52,12 @@ const r = runModel(seed, model, mins * 60, (sim, bot) => {
         ` tool ${s.p.tool} cap ${sim.d.pouchCap} z${Array.from(s.zoneCert).join('')} in ${s.inlets.length - 1} col ${s.colonies.length} buys ${bot.purchases.length}` +
         ` work ${pct('work')} pour ${pct('pour')} ret ${pct('return')} err ${pct('errand')} dw ${pct('dwell')} (${st.join(' ')}) wait ${pct('wait')}`,
     );
+    // by source (a second): vac, ride, ants, bots, posts; map actions since the last line
+    const src = (k: number): string => ((s.removedBy[k] - lastSrc[k]) / secs).toFixed(0);
+    const mp = Object.entries(bot.mapActs).map(([k, v]) => `${k[0]}${v - (lastMap[k] ?? 0)}`).join(' ');
+    console.log(`      sc ${src(2)} vac ${src(3)} ride ${src(4)} ants ${src(7)} bots ${src(8)} posts ${src(9)} | map ${mp} | bots ${s.bots.length} posts ${s.inlets.filter((i) => i.kind === 2).length}`);
+    lastSrc.set(s.removedBy);
+    Object.assign(lastMap, bot.mapActs);
     lastT = s.tick;
     lastEarned = s.earned;
     lastPlayer = player;

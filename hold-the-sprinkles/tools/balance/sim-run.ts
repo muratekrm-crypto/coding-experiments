@@ -1,6 +1,7 @@
 // One model player playing one seed for a while: the bot drives the real
 // simulation tick by tick, and this records what the bands need.
 
+import { BEATS } from '../../src/content/beats.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { createSim, generateWorld, isPlayerSource, refreshDerived, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
 import { Bot, type Purchase } from './bot.ts';
@@ -68,6 +69,28 @@ export function settleTick(sim: Sim, bot: Bot): void {
   }
 }
 
+/** The planned beats bought from the catalog, by item and level (zones are counted at their certificates). */
+const BUY_BEATS = new Map(BEATS.filter((b) => b.item && b.kind !== 'zone').map((b) => [`${b.item}#${b.level ?? 1}`, b]));
+const BEAT_TEXT: Record<string, string> = {
+  'tool.brush': 'tool: pastry brush',
+  'tool.scraper': 'tool: bench scraper',
+  'tool.fork': 'tool: dowsing fork',
+  'tool.vac': 'tool: crumb vac',
+  'tool.ride': 'tool: the Glazier',
+  'tool.fan': 'tool: fan remote',
+  'crew.ants': 'crew: ants',
+  'crew.bots': 'crew: busbots',
+  'crew.posts': 'crew: suction posts',
+  'crew.flies': 'crew: trained flies',
+  'system.inlets': 'system: tube inlets',
+  'system.pager': 'system: pager',
+  'system.tubePass': 'system: tube travel',
+  'system.hookup': 'system: hookup',
+  'system.zipline': 'system: zipline',
+  'system.planner': 'system: route planner',
+  'system.flag': 'system: the swarm flag',
+};
+
 /** Checkpoints (minutes) at which the share removed is recorded. */
 export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
@@ -86,6 +109,8 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     cert2: null,
     crew: null,
     scraper: null,
+    vac: null,
+    ride: null,
   };
   const beats: Beat[] = [];
   const samples: Sample[] = [];
@@ -101,17 +126,17 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
         case 'pluck':
           if (firsts.pluck === null) firsts.pluck = t;
           break;
-        case 'buy':
+        case 'buy': {
           if (firsts.purchase === null) firsts.purchase = t;
-          if (e.item === 'brush.unlock') {
-            firsts.brush = t;
-            beats.push({ t, id: 'tool.brush', what: 'tool: pastry brush' });
-          } else if (e.item === 'scraper.unlock') {
-            firsts.scraper = t;
-            beats.push({ t, id: 'tool.scraper', what: 'tool: bench scraper' });
-          } else if (e.item === 'crew.ants') beats.push({ t, id: 'crew.ants', what: 'crew: ants' });
-          else if (e.item === 'legs.permits' && e.level === 1) beats.push({ t, id: 'system.inlets', what: 'system: tube inlets' });
+          if (e.item === 'brush.unlock') firsts.brush = t;
+          else if (e.item === 'scraper.unlock') firsts.scraper = t;
+          else if (e.item === 'vac.unlock') firsts.vac = t;
+          else if (e.item === 'ride.unlock') firsts.ride = t;
+          // a planned beat bought from the catalog (zones come from their certificates)
+          const def = BUY_BEATS.get(`${e.item}#${e.level}`);
+          if (def) beats.push({ t, id: def.id, what: BEAT_TEXT[def.id] ?? def.id });
           break;
+        }
         case 'cert':
           if (e.zone === 2 && firsts.cert2 === null) firsts.cert2 = t;
           beats.push({ t, id: `zone.${e.zone}`, what: `zone ${e.zone} certified${e.credit ? ' (on credit)' : ''}` });

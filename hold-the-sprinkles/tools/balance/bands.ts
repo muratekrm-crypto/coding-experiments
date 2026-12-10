@@ -129,6 +129,8 @@ export function steadyBands(r: RunResult): BandResult[] {
   if (s30 !== undefined) out.push({ id: 'share.0:30', text: 'share removed at 0:30 between 0.1% and 0.3%', value: pct(s30), pass: s30 >= 0.001 && s30 <= 0.003, gate: true });
   const s60 = r.share[60];
   if (s60 !== undefined) out.push({ id: 'share.1:00', text: 'share removed at 1:00 between 0.6% and 1.6%', value: pct(s60), pass: s60 >= 0.006 && s60 <= 0.016, gate: true });
+  const s120 = r.share[120];
+  if (s120 !== undefined) out.push({ id: 'share.2:00', text: 'share removed at 2:00 between 4% and 10%', value: pct(s120), pass: s120 >= 0.04 && s120 <= 0.1, gate: true });
   const ps = playerShareMin(r);
   out.push({ id: 'player.share', text: "player's own work at least 40% of removal in every 30-minute window", value: `${(ps.min * 100).toFixed(1)}% (from ${ps.at} min)`, pass: ps.min >= 0.4, gate: true });
 
@@ -169,7 +171,7 @@ export function steadyBands(r: RunResult): BandResult[] {
   const rate = (a: number, b: number): number => (a < 0 || b >= player.length ? NaN : (player[b] - player[a]) / ((b - a) * 60));
   const ahead: string[] = [];
   let aheadOk = true;
-  for (const [key, name] of [['brush', 'brush'], ['scraper', 'scraper']] as const) {
+  for (const [key, name] of [['brush', 'brush'], ['scraper', 'scraper'], ['vac', 'vac'], ['ride', 'Glazier']] as const) {
     const t = r.firsts[key];
     if (t === null) continue;
     const m = Math.floor(t / 60);

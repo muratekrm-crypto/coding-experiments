@@ -7,7 +7,7 @@ import { CATALOG, catalogIndex, levelCount } from '../../src/content/catalog.ts'
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG } from '../../src/sim/dmath.ts';
 import { DENSITY } from '../../src/sim/geom.ts';
-import { deriveStats, freshDerived, rawRate } from '../../src/sim/index.ts';
+import { deriveStats, freshDerived, rawRate, workRate } from '../../src/sim/index.ts';
 import { PLAN } from '../../tools/balance/design.ts';
 
 /** The brief's starting skeleton: rows and their levels (planned rows included). */
@@ -126,12 +126,13 @@ describe('the catalog table', () => {
     expect(within(rawRate(TOOL_SCRAPER, s0), 150, 150)).toBe(true);
     expect(within(rawRate(TOOL_SCRAPER, s1), 500, 500)).toBe(true);
     expect(s1.pushSpeed).toBeGreaterThan(s0.pushSpeed);
-    // crumb vac: its suction, 500 to 1,500; swept at walking pace the cone (as wide as
-    // it is at the far end) passes over more than that, so suction is the limit
+    // crumb vac: its suction, 650 (the brief's 500 is raised so that it opens about 1.5 times
+    // ahead of a fully upgraded scraper, D106) to 1,500; swept at walking pace the cone (as
+    // wide as it is at the far end) passes over more than that, so suction is the limit
     const v0 = owned(['vac.unlock'], false);
     const v1 = owned(['vac.unlock', 'vac.range', 'vac.cone', 'vac.suction'], true);
     expect(rawRate(TOOL_VAC, v0)).toBe(v0.vacSuction);
-    expect(within(rawRate(TOOL_VAC, v0), 500, 500), `vac new ${rawRate(TOOL_VAC, v0)}`).toBe(true);
+    expect(within(rawRate(TOOL_VAC, v0), 650, 650), `vac new ${rawRate(TOOL_VAC, v0)}`).toBe(true);
     expect(within(rawRate(TOOL_VAC, v1), 1500, 1500), `vac full ${rawRate(TOOL_VAC, v1)}`).toBe(true);
     const swept = (d: typeof v0): number => 2 * d.vacRange * Math.sin(d.vacCone * DEG) * d.walkSpeed * DENSITY;
     expect(swept(v0)).toBeGreaterThan(v0.vacSuction);
@@ -144,8 +145,28 @@ describe('the catalog table', () => {
     expect(rawRate(TOOL_RIDE, r0)).toBeCloseTo(r0.deckWidth * r0.rideSpeed * DENSITY, 9);
     expect(within(rawRate(TOOL_RIDE, r0), 1500, 1500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
     expect(within(rawRate(TOOL_RIDE, r1), 4000, 4000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
-    // each new tool opens clearly ahead of the one before it, never behind (raw rates, new)
-    expect(rawRate(TOOL_VAC, v0)).toBeGreaterThan(rawRate(TOOL_SCRAPER, s0));
-    expect(rawRate(TOOL_RIDE, r0)).toBeGreaterThan(rawRate(TOOL_VAC, v0));
+  });
+
+  it('opens each new tool about 1.5 times ahead of the tool in use when it arrives', () => {
+    // the stats of the plan's purchases before (or up to) a minute (tools/balance/design.ts)
+    const at = (mins: number, upTo: boolean): ReturnType<typeof freshDerived> => {
+      const lv = new Uint8Array(CATALOG.length);
+      for (const row of PLAN) lv[catalogIndex(row.id)] = row.t.filter((t) => (upTo ? t <= mins : t < mins)).length;
+      const d = freshDerived();
+      deriveStats(lv, d);
+      return d;
+    };
+    const steps: [number, number, string][] = [
+      [TOOL_TWEEZERS, TOOL_BRUSH, 'brush.unlock'],
+      [TOOL_BRUSH, TOOL_SCRAPER, 'scraper.unlock'],
+      [TOOL_SCRAPER, TOOL_VAC, 'vac.unlock'],
+      [TOOL_VAC, TOOL_RIDE, 'ride.unlock'],
+    ];
+    for (const [old, tool, id] of steps) {
+      const t = PLAN.find((r) => r.id === id)!.t[0];
+      // compared at the width each really clears (lane tools lose their overlap)
+      const ratio = workRate(tool, at(t, true)) / workRate(old, at(t, false));
+      expect(ratio, `${id} at ${t} min: ${ratio.toFixed(2)} times the tool in use`).toBeGreaterThanOrEqual(1.35);
+    }
   });
 });

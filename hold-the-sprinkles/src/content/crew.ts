@@ -49,17 +49,20 @@ export const INLET_CAP = 8;
  * (width x speed x density) for hopperSecs, then the round trip to the nearest
  * inlet at travelMult times their sweeping speed, then unloadSecs. So keeping
  * an inlet near the work pays: the base bot spends 81% of its time sweeping
- * with an inlet 5 m away, 60% at 20 m and 36% at 60 m.
+ * with an inlet 5 m away, 61% at 20 m and 37% at 60 m.
  */
 export const BOT_TUNING = {
-  /** A block is this many tiles on a side: 4 x 4 tiles, about 8 m by 7 m on the crest. */
-  blockTiles: 4,
-  /** Cell rows one pass of a lane clears (about 0.85 m, the starting sweep width). */
+  /**
+   * A block is this many tiles on a side: 8 x 8 tiles, about 22 m by 14 m on the
+   * crest (11 m by 14 m on the inner equator), several minutes of a bot's work.
+   */
+  blockTiles: 8,
+  /** Cell rows in one lane of the order a bot sweeps its block in (about 0.85 m; the rate comes from botWidth, not from this). */
   laneRows: 4,
   /** A bot's hopper holds this many seconds of sweeping. */
   hopperSecs: 20,
-  /** Driving to and from the inlet, a bot goes this many times its sweeping speed. */
-  travelMult: 3,
+  /** Driving to and from the inlet, a bot goes this many times its sweeping speed (it sweeps slowly). */
+  travelMult: 6,
   /** Unloading at the inlet takes this long, seconds. */
   unloadSecs: 2,
 } as const;

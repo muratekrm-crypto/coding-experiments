@@ -11,6 +11,7 @@
 // exist the runs stop at HORIZON_MIN, and only the bands that can be measured
 // that far are gated; the rest are reported (see docs/BALANCE.md).
 
+import { MILESTONE_ROWS } from './unplan.ts';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +23,13 @@ import { beatGaps, fmtClock, median, paybacks, playerShareMin, purchaseGaps, ste
 import type { PolicyId } from './models.ts';
 import { runModel, type RunResult } from './sim-run.ts';
 
-/** How far the runs go while the game is built (milestone M2: the first hour). */
-export const HORIZON_MIN = 62;
+/**
+ * How far the runs go while the game is built: to 2:00 once the rows of
+ * milestone M3 are built (or unmarked with HTS_UNPLAN=m3), the first hour
+ * before that (milestone M2).
+ */
+const M3_BUILT = MILESTONE_ROWS.m3.catalog.every((id) => !CATALOG[CATALOG_INDEX.get(id)!].planned);
+export const HORIZON_MIN = M3_BUILT ? 122 : 62;
 /** The seeds of the matrix; the house seed is the one every first shift uses. */
 export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
 const MODELS_RUN: PolicyId[] = ['steady', 'expert', 'casual'];

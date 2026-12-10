@@ -7,12 +7,16 @@
 // every ten minutes in the first hour, so a level bought D minutes late gets
 // cheaper by about exp(-D/10) (damped). Levels planned after the horizon are
 // left alone unless they are bought early. The result is rounded to menu
-// numbers and made to rise along every path, then played once more.
+// numbers and made to rise along every path, then played once more. The game
+// is chaotic (a cheaper certificate moves every later purchase), so the steps
+// shrink each round and the prices of the best round are kept, not the last.
 //
 //   node tools/balance/fit.ts [rounds] [minutes] [seeds,comma,separated]
-//   (writes the fitted prices as JSON to the path in HTS_FIT_OUT if set)
+//   (writes the fitted prices as JSON to the path in HTS_FIT_OUT if set;
+//   HTS_FIT_FROM=<minute> leaves levels planned before that minute alone)
 
 import './override.ts';
+import './unplan.ts';
 import { writeFileSync } from 'node:fs';
 import { CATALOG, CATALOG_INDEX } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
@@ -26,6 +30,8 @@ const DAMP = 0.6;
 /** Items whose price is held (their timing comes from a requirement, not their price). */
 const FIXED = new Set((process.env.HTS_FIT_FIXED ?? '').split(',').filter(Boolean));
 const TAU = 10;
+/** Levels planned before this minute keep their prices (they are still reported). */
+const FROM = Number(process.env.HTS_FIT_FROM ?? 0);
 
 const target = new Map<string, number[]>();
 for (const r of PLAN) target.set(r.id, r.t);
@@ -78,7 +84,7 @@ function report(seen: Map<string, Seen>, label: string): number {
   return rms;
 }
 
-function step(seen: Map<string, Seen>): void {
+function step(seen: Map<string, Seen>, damp: number): void {
   for (const item of CATALOG) {
     if (item.planned || FIXED.has(item.id)) continue;
     const t = target.get(item.id);
@@ -86,6 +92,7 @@ function step(seen: Map<string, Seen>): void {
     const pr = prices(item.id);
     for (let k = 0; k < pr.length; k++) {
       const want = t[k];
+      if (want < FROM) continue;
       const e = seen.get(`${item.id}#${k + 1}`);
       let d: number;
       if (e && e.t.length === seeds.length) d = e.t.reduce((a, b) => a + b, 0) / e.t.length - want;
@@ -94,7 +101,7 @@ function step(seen: Map<string, Seen>): void {
       else continue;
       if (want > mins && d > 0) continue;
       const x = Math.max(-1, Math.min(1, d / TAU));
-      pr[k] = Math.max(0.25, pr[k] * Math.exp(-DAMP * x));
+      pr[k] = Math.max(0.25, pr[k] * Math.exp(-damp * x));
     }
   }
 }
@@ -121,14 +128,31 @@ function nextNice(p: number): number {
   return x;
 }
 
+function snapshot(): number[][] {
+  return CATALOG.map((item) => [...item.price]);
+}
+function restore(snap: number[][]): void {
+  CATALOG.forEach((item, i) => {
+    const pr = item.price as number[];
+    for (let k = 0; k < pr.length; k++) pr[k] = snap[i][k];
+  });
+}
+
 let seen = play();
-report(seen, 'start');
+let best = report(seen, 'start');
+let bestSnap = snapshot();
 for (let i = 1; i <= rounds; i++) {
-  step(seen);
+  step(seen, DAMP * 0.9 ** (i - 1));
   floors(false);
   seen = play();
-  report(seen, `round ${i}`);
+  const rms = report(seen, `round ${i}`);
+  if (rms < best) {
+    best = rms;
+    bestSnap = snapshot();
+  }
 }
+restore(bestSnap);
+console.log(`keeping the best round: rms ${best.toFixed(2)}`);
 floors(true);
 seen = play();
 report(seen, 'tidied');

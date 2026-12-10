@@ -52,14 +52,14 @@ function tilesOfBlock(b: number): number[] {
   return out;
 }
 
-/** A block about `metres` along +u from the Pass whose tiles are all in `zone` and all hold sprinkles. */
-function blockIn(sim: Sim, zone: number, metres: number): number {
+/** A block about `metres` along +u from the Pass whose tiles all lie in zones up to `maxZone` and all hold sprinkles. */
+function blockIn(sim: Sim, maxZone: number, metres: number): number {
   const v = 0.25;
   for (let m = metres; m < metres + 120; m += 2) {
     const b = blockOfTile(tileOfCell(cellAt(m / ringAt(v), v)));
-    if (tilesOfBlock(b).every((t) => sim.world.tileZone[t] === zone && sim.world.tileStart[t] >= 300 && sim.s.tileDone[t] === 0)) return b;
+    if (tilesOfBlock(b).every((t) => sim.world.tileZone[t] <= maxZone && sim.world.tileStart[t] >= 300 && sim.s.tileDone[t] === 0)) return b;
   }
-  throw new Error(`no block of zone ${zone} near ${metres} m`);
+  throw new Error(`no block within zone ${maxZone} near ${metres} m`);
 }
 
 /** The block with the most sprinkles whose tiles all lie in zones up to `maxZone`, at least one of them in that zone. */
@@ -82,11 +82,11 @@ function blockUpTo(sim: Sim, maxZone: number): number {
 /** One of each crew type at work near the Pass: a colony, a post and a bot with a block (zones 1 to 4 certified). */
 function crewGame(): Sim {
   const sim = newSim();
-  own(sim, { 'paper.cert': 3, 'crew.ants': 1, 'crew.bots': 1, 'crew.posts': 1 });
+  own(sim, { 'paper.cert': 4, 'crew.ants': 1, 'crew.bots': 1, 'crew.posts': 1 });
   expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony', 6) })).toBe(true);
   expect(applyCommand(sim, { t: 'place', kind: 'post', ...goodSpot(sim, 'post', 25) })).toBe(true);
   syncBots(sim);
-  expect(applyCommand(sim, { t: 'assign', bot: 0, block: blockIn(sim, sim.world.tileZone[tileOfCell(cellAt(30 / ringAt(0.25), 0.25))], 30) })).toBe(true);
+  expect(applyCommand(sim, { t: 'assign', bot: 0, block: blockIn(sim, 5, 30) })).toBe(true);
   sim.ev.length = 0;
   return sim;
 }
@@ -225,27 +225,27 @@ describe('time away', () => {
 
   it('a planned bot that ran out of work takes a block in the zone the credit opens, all while the player is away', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 1, 'crew.bots': 1, 'crew.planner': 1 });
+    own(sim, { 'paper.cert': 2, 'crew.bots': 1, 'crew.planner': 1 });
     syncBots(sim);
     const s = sim.s;
-    // the last work in zones 1 and 2 is one block near the Pass
-    const b = blockUpTo(sim, 2);
+    // the last work in zones 1 to 3 is one block near the Pass
+    const b = blockUpTo(sim, 3);
     const mine = new Set(tilesOfBlock(b));
-    for (let t = 0; t < s.tileDone.length; t++) if (sim.world.tileZone[t] <= 2 && !mine.has(t)) sweepTile(sim, t, SRC_TWEEZERS);
+    for (let t = 0; t < s.tileDone.length; t++) if (sim.world.tileZone[t] <= 3 && !mine.has(t)) sweepTile(sim, t, SRC_TWEEZERS);
     s.money = 0;
     expect(applyCommand(sim, { t: 'assign', bot: 0, block: b })).toBe(true);
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'away', ticks: 45 * MIN })).toBe(true);
     const r = eventsOf(sim, 'away')[0];
-    // the block, the zone (zone 1 too, if the block held some of it), a certificate on credit for the next one, and on into it
+    // the block, the zone (and the zones before it, where the block held some of them), a certificate on credit for the next one, and on into it
     const done = eventsOf(sim, 'zoneDone').map((e) => e.zone);
-    expect(done[done.length - 1]).toBe(2);
-    expect(eventsOf(sim, 'cert')).toMatchObject([{ zone: 3, credit: true }]);
+    expect(done[done.length - 1]).toBe(3);
+    expect(eventsOf(sim, 'cert')).toMatchObject([{ zone: 4, credit: true }]);
     expect(s.bots[0].block).not.toBe(b);
-    expect(tilesOfBlock(s.bots[0].block).some((t) => sim.world.tileZone[t] === 3)).toBe(true);
+    expect(tilesOfBlock(s.bots[0].block).some((t) => sim.world.tileZone[t] === 4)).toBe(true);
     expect(r.end).toBe('cap');
     expect(r.zones).toEqual(done);
-    expect(r.credit).toEqual([3]);
+    expect(r.credit).toEqual([4]);
     // the credit taken on meanwhile is being paid off from the bot's wages
     const borrowed = eventsOf(sim, 'cert')[0].mc;
     expect(r.repaid).toBe(borrowed - s.debt);
@@ -253,7 +253,7 @@ describe('time away', () => {
     // the per-tile chatter is folded into the receipt
     expect(eventsOf(sim, 'tileDone')).toEqual([]);
     expect(eventsOf(sim, 'assign')).toEqual([]);
-    expect(r.tiles).toBeGreaterThan(16);
+    expect(r.tiles).toBeGreaterThan(32);
     assertConservation(sim);
     assertHealthy(sim);
   });

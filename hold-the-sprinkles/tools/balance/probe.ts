@@ -1,6 +1,7 @@
 // Tuning aid: where does the time go in a window of play? Not part of the pipeline.
 //   node tools/balance/probe.ts [model] [from minute] [length in minutes]
 import './override.ts';
+import './unplan.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { ACT_FULL, ACT_IDLE, ACT_POUR, ACT_WALK, ACT_WORK, createSim, refreshDerived, step } from '../../src/sim/index.ts';
 import { Bot } from './bot.ts';

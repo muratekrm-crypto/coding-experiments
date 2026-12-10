@@ -151,7 +151,7 @@ describe('busbots', () => {
     }
     // ten seconds is under one lane, and a tile needs two: nothing was swept up besides
     expect(eventsOf(sim, 'tileDone')).toEqual([]);
-    expect(bot.k).toBeGreaterThan(50);
+    expect(bot.k).toBeGreaterThan(15);
     expect(area + bot.acc).toBeCloseTo(budget, 9);
     expect(bot.acc).toBeGreaterThanOrEqual(0);
     expect(bot.acc).toBeLessThan(ROW_AREA[botCellOf(b, bot.k) >>> GU_SHIFT]);
@@ -173,8 +173,8 @@ describe('busbots', () => {
     const duty = (d: number): number => t.hopperSecs / (t.hopperSecs + (2 * d) / (sim.d.botSpeed * t.travelMult) + t.unloadSecs);
     // the starting speed's numbers, as the tuning table states them
     expect(duty(5)).toBeCloseTo(0.81, 2);
-    expect(duty(20)).toBeCloseTo(0.6, 2);
-    expect(duty(60)).toBeCloseTo(0.36, 2);
+    expect(duty(20)).toBeCloseTo(0.61, 2);
+    expect(duty(60)).toBeCloseTo(0.37, 2);
     let prev = 2;
     for (const m of [20, 45, 80]) {
       const b = blockAt(sim, m);
@@ -310,7 +310,7 @@ describe('suction posts', () => {
   it('clear the tiles within their radius, nearest first, at their pull, paid at once', () => {
     const { sim, at, u, v } = postGame();
     expect(sim.s.inlets[at]).toMatchObject({ kind: 2, acc: 0 });
-    expect(sim.d.postPull).toBe(60);
+    expect(sim.d.postPull).toBe(40);
     const money0 = sim.s.money;
     sim.ev.length = 0;
     const t0 = sim.s.tick;

@@ -56,6 +56,13 @@ export const TOOL_TUNING = {
   rideTurnRate: 2.4,
   rideAccel: 7,
   rideReverse: 0.4,
+  /**
+   * Lane tools (the scraper and the Glazier) lose about this share of their
+   * width to overlap between lanes; tools are compared at the width they really
+   * clear (the brush's raw rate already counts its discs' overlap, and the vac
+   * and the tweezers do not work in lanes).
+   */
+  laneOverlap: 0.15,
   /** Within this distance of an inlet the Glazier unloads itself. */
   rideUnloadRange: 9,
   rideUnloadRate: 4000,

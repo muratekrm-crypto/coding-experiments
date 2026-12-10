@@ -205,6 +205,13 @@ describe('credit when stuck', () => {
     sim.s.pouchMc = 1000;
     checkCredit(sim); // the pouch makes up the rest
     expect(sim.s.levels[CERT]).toBe(0);
+    sim.s.pouchMc = 0;
+    sim.s.hopperN = 10;
+    sim.s.hopperMc = 1000;
+    checkCredit(sim); // so does the Glazier's hopper
+    expect(sim.s.levels[CERT]).toBe(0);
+    sim.s.hopperN = 0;
+    sim.s.hopperMc = 0;
     sim.s.money = 0;
     sim.s.pouchMc = 0;
     sim.s.pouchN = 0;

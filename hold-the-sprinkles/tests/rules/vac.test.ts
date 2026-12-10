@@ -86,7 +86,7 @@ describe('the crumb vac', () => {
     own(sim, { 'vac.unlock': 1 });
     expect(applyCommand(sim, { t: 'tool', tool: TOOL_VAC })).toBe(true);
     expect(rawRate(TOOL_VAC, sim.d)).toBe(sim.d.vacSuction);
-    expect(sim.d.vacSuction).toBe(500);
+    expect(sim.d.vacSuction).toBe(650);
   });
 
   it('pulls at its suction rate while the cone holds enough', () => {
