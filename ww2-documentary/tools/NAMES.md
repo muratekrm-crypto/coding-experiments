@@ -534,7 +534,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The Diary of Anne Frank: The Critical Edition (1989) | The Diary of Anne Frank: The Critical Edition (1989) |
 | Reports of General MacArthur | Reports of General MacArthur (title kept in English) |
 | Eighth Army (British) | 8. Ordu (narration: Sekizinci Ordu) |
-| 62nd Army (Soviet) | 62. Ordu (narration: Altmış İkinci Ordu) |
+| the Soviet 62nd Army (62nd Army) | Sovyet 62. Ordusu (62. Ordu; narration: Altmış İkinci Ordu) |
 | 9th Australian Division | 9. Avustralya Tümeni |
 | Operation Uranus | Uranüs Harekâtı |
 | tractor factory (Stalingrad) | traktör fabrikası |
@@ -547,3 +547,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Struma (ship) | Struma |
 | Shch-213 (Soviet submarine) | Şç-213 (capitals ŞÇ-213) |
 | the Wannsee Conference | Wannsee Konferansı |
+| the Warsaw ghetto | Varşova gettosu (capitals VARŞOVA GETTOSU) |
