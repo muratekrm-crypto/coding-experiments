@@ -136,6 +136,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | C. P. Stacey | C. P. Stacey | historian (Canadian Army official history) |
 | Stetson Conn | Stetson Conn | historian (U.S. Army Center of Military History) |
 | Byron Fairchild | Byron Fairchild | historian (U.S. Army Center of Military History) |
+| Maurice Matloff | Maurice Matloff | historian (U.S. Army official history) |
+| Yuluğ Tekin Kurat | Yuluğ Tekin Kurat | historian (Belleten, Türk Tarih Kurumu) |
 
 ## Places
 | English | Turkish |
@@ -352,6 +354,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Palestine (British Mandate) | Filistin |
 | European Türkiye | Türkiye’nin Avrupa kısmı |
 | Argentia (Newfoundland) | Argentia (on maps “argentia”) |
+| Mena House (Cairo) | Mena House |
+| the Soviet Embassy, Tehran | Sovyet Büyükelçiliği, Tahran |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -444,6 +448,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | U.S. Navy | ABD Donanması (capitals ABD DONANMASI) |
 | Canadian Army official history | Kanada Kara Kuvvetleri resmî tarihi (capitals KANADA KARA KUVVETLERİ RESMÎ TARİHİ) |
 | Soviet Foreign Ministry | SSCB Dışişleri Bakanlığı |
+| National Diet Library (Japan) | Japonya Ulusal Parlamento Kütüphanesi |
+| Foreign Relations of the United States (FRUS; U.S. Department of State) | FRUS (ABD Dışişleri Bakanlığı) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -563,3 +569,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The Framework of Hemisphere Defense | The Framework of Hemisphere Defense |
 | Perepiska (the Soviet Foreign Ministry’s edition of Stalin’s wartime correspondence with the British and U.S. leaders) | Perepiska |
 | British, Indian and Soviet troops (Iran, 1941) | İngiliz, Hint ve Sovyet birlikleri |
+| Operation Overlord | Overlord Harekâtı |
+| the Cairo Conference | Kahire Konferansı |
+| Military Conclusions of the Tehran Conference | Tahran Konferansı’nın Askerî Sonuçları |
