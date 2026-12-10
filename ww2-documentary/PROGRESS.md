@@ -136,10 +136,13 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Batch B: ep18 (re-check running) and ep19 (writer meeting F1–F9 and the reading rule; ceiling 84 s) → commit,
-  re-check, close. Then the batch B entry above is marked CLOSED.
+- Batch B: ep18 CLOSED (e8f4182, 1529fef). ep19: writer meeting F1–F9 and the reading rule (ceiling 84 s) →
+  commit, re-check, close. Then the batch B entry above is marked CLOSED.
 - Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
   report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
-- Stage 5 reading fixes for ep01–12: fixer still running; then the lead's review of the diff and one short re-check.
+- Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
+  cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
+  One independent re-check of the diff 1529fef..9f2efad is running (`_work/second-check/stage5-reading-recheck.md`).
+  check_reading.py: stamp only with a date, language-named translation markers, Turkish capitals (ef35bf1).
 - Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Batch C–E are
-  written at or under plan; the stage-5 reading fixes add as few seconds as they can (soft cap +10 s for ep01–12).
+  written at or under plan; the stage-5 reading fixes for ep01–12 added no seconds.
