@@ -43,6 +43,9 @@ in the script says no more than the source does.
   forums, popular blogs and content sites, YouTube videos, AI-generated text. Present-day journalism is a lead.
   A government website counts as institutional only for its official history pages and the documents it
   publishes; its press-office pages and blogs are leads, like journalism (decided 2026-12-10).
+  The rule is about ministries' and governments' press offices: a state historical institute, archive or museum
+  (the IPN, the Bundesarchiv, a national archive) counts as institutional on any of its pages, its branches' articles
+  included, whatever its domain (decided 2026-12-10, episode 5).
 - **Independent** = different authors and institutions, and neither gives the other as its source for the fact.
 - When good sources disagree: follow the scholarly consensus, give a figure as a RANGE and say whose estimate
   it is; where there is no consensus say it is disputed or leave it out. A judgement ("the turning point") is

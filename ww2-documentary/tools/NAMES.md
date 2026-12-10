@@ -58,7 +58,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Stephen Kotkin | Stephen Kotkin | |
 | Moshe Lewin | Moshe Lewin | historian |
 | Georg Elser (Johann Georg Elser) | Georg Elser (Johann Georg Elser) | carried out the bomb attack of 8 November 1939 |
-| Tadeusz Kutrzeba | Tadeusz Kutrzeba | Polish general; signed the surrender of Warsaw |
+| Tadeusz Kutrzeba | Tadeusz Kutrzeba | Polish general; led the Polish envoys at the surrender of Warsaw, September 1939 (Bundesarchiv) |
 | Francisco Franco | Francisco Franco | Spain’s dictator |
 | Basil Collier | Basil Collier | historian (UK official history) |
 | Richard Overy | Richard Overy | historian |
