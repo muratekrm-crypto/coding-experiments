@@ -8,6 +8,10 @@
 // 4 x 4 so that three.js can cull whole chunks against the view; a chunk has
 // one draw per level of detail and topping present in it, and is rebuilt only
 // when one of its tiles changes.
+//
+// A piece of popping candy is the same instance as any other sprinkle (its
+// cell's candy slot, where the rules have it); it is only drawn in its own
+// draw, with its own model and material (CANDY_ASSET).
 
 import {
   BackSide,
@@ -26,15 +30,16 @@ import {
   type IUniform,
 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { TOPPINGS } from '../content/toppings.ts';
-import { ZONES } from '../content/zones.ts';
+import { POPPING_CANDY, TOPPINGS } from '../content/toppings.ts';
+import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { TAU, wrapPi } from '../sim/dmath.ts';
-import { DU, DV, GU_SHIFT, R_TUBE, TILES, TU, TU_SHIFT, TV, V_MAX, ringAt, surfacePoint } from '../sim/geom.ts';
+import { DU, DV, GU_SHIFT, R_TUBE, TILES, TU, TU_SHIFT, TV, V_MAX, ringAt, surfacePoint, tileOfCell } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
+import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
-import { LOD_COUNT, buildSprinkleGeometry, isThinShape } from './shapes.ts';
+import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
@@ -117,6 +122,9 @@ out vec3 vWorld;
 out vec3 vCol;
 out vec3 vLocal;
 out float vPattern;
+#ifdef CANDY
+out float vSeed;
+#endif
 void main() {
   Placed pl = placeSlot(aSlot);
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
@@ -135,8 +143,39 @@ void main() {
   vCol = uVar[variant];
   vPattern = uVarPattern[variant];
   vLocal = position;
+#ifdef CANDY
+  vSeed = float(pl.h2 >> 16u) / 65535.0;
+#endif
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
 }
+`;
+
+/** GLSL for popping candy (with CANDY defined): its granules' colours and the fizz. Shared with the effects. */
+export const CANDY_GLSL = /* glsl */ `
+#ifdef CANDY
+in float vSeed;
+uniform vec3 uCandy[${CANDY_GRANULES.length}];
+uniform float uFizz;
+const vec2 CANDY_AT[${CANDY_GRANULES.length}] = vec2[${CANDY_GRANULES.length}](${CANDY_GRANULES.map(([x, y]) => `vec2(${x.toFixed(4)}, ${y.toFixed(4)})`).join(', ')});
+// The granule a point of the model belongs to: the nearest centre.
+int candyGranule(vec3 p) {
+  int gi = 0;
+  float gd = 1e9;
+  for (int k = 0; k < ${CANDY_GRANULES.length}; k++) {
+    vec2 d = p.xy - CANDY_AT[k];
+    float d2 = dot(d, d);
+    if (d2 < gd) { gd = d2; gi = k; }
+  }
+  return gi;
+}
+// Now and then one facet of a granule catches a glint: brief, small, and gentler with reduced flashing (uFizz).
+vec3 candyFizz(vec3 n, int gi) {
+  float fh = fract(sin(dot(floor(n * 5.0 + 0.5), vec3(12.9898, 78.233, 37.719)) + float(gi) * 3.1) * 43758.5453);
+  float beat = fract(uTime * (0.55 + 0.5 * fh) + vSeed * 7.0 + fh);
+  float tw = smoothstep(0.0, 0.03, beat) * (1.0 - smoothstep(0.03, 0.14, beat)) * step(0.6, fh);
+  return vec3(1.0, 0.96, 1.0) * tw * uFizz;
+}
+#endif
 `;
 
 const FRAG = /* glsl */ `
@@ -152,6 +191,7 @@ uniform float uGloss;
 uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat colour
 uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
+${CANDY_GLSL}
 
 // Colour-blind patterns: every variant gets its own mark as well as its own colour.
 float patternMask(vec3 p, float id) {
@@ -169,6 +209,10 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(uCamPos - vWorld);
   vec3 albedo = vCol;
+#ifdef CANDY
+  int gi = candyGranule(vLocal);
+  albedo = uCandy[gi];
+#endif
   if (vPattern > 0.5) albedo = mix(albedo, albedo * 0.22 + 0.02, patternMask(vLocal, vPattern) * 0.85);
   // Darker where the piece meets the glaze.
   float contact = mix(0.62, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
@@ -179,6 +223,9 @@ void main() {
   col += uFillCol * specTerm(n, V, uFillDir, mix(12.0, 60.0, uGloss)) * uGloss * 0.12;
   col += envColor(reflect(-V, n)) * fres * uGloss * 0.55 * contact;
   col += albedo * uGlow;
+#ifdef CANDY
+  col += candyFizz(n, gi);
+#endif
   col = applyFog(col, length(uCamPos - vWorld));
   col = mix(col, uFlat.rgb, uFlat.a);
   fragColor = finalize(col);
@@ -201,9 +248,21 @@ export interface ToppingAssets {
   uniforms: Record<string, IUniform>;
 }
 
-/** Geometry and material for each topping, shared by the field, the highlight and the flying pieces. */
+/** Popping candy's model and material, after the ten toppings' in the list of assets. */
+export const CANDY_ASSET = TOPPINGS.length;
+
+/** The model a piece is drawn with: popping candy's for a candy cell's candy slot, else its zone's topping. */
+export function pieceAsset(world: World, cell: number, slot: number): number {
+  if (isCandyCell(world, cell) && candySlot(world, cell) === slot) return CANDY_ASSET;
+  return ZONES[world.tileZone[tileOfCell(cell)] - 1].topping;
+}
+
+/**
+ * Geometry and material for each topping, and then popping candy's
+ * (CANDY_ASSET), shared by the field, the highlight and the flying pieces.
+ */
 export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean): ToppingAssets[] {
-  return TOPPINGS.map((tp) => {
+  const assets = TOPPINGS.map((tp) => {
     const lods: BufferGeometry[] = [];
     for (let l = 0; l < LOD_COUNT; l++) lods.push(mergeVertices(buildSprinkleGeometry(tp, l), 1e-5));
     const vars: Vector3[] = [];
@@ -234,7 +293,46 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
     });
     return { lods, material, uniforms };
   });
+  assets.push(makeCandyAsset(shared, hdr));
+  return assets;
 }
+
+function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): ToppingAssets {
+  const lods: BufferGeometry[] = [];
+  for (let l = 0; l < LOD_COUNT; l++) lods.push(mergeVertices(buildCandyGeometry(l), 1e-5));
+  const uniforms: Record<string, IUniform> = {
+    ...shared,
+    uVar: { value: Array.from({ length: 6 }, () => new Vector3(1, 1, 1)) },
+    uVarPattern: { value: [0, 0, 0, 0, 0, 0] },
+    uVarCount: { value: 1 },
+    uScale: { value: 1 },
+    uLift: { value: 0 },
+    uGloss: { value: POPPING_CANDY.gloss },
+    uFlat: { value: [0, 0, 0, 0] },
+    uGlow: { value: 0 },
+    uSize: { value: [POPPING_CANDY.length, POPPING_CANDY.thickness] },
+    uCandy: { value: POPPING_CANDY.granules.map((h) => new Vector3(...linearRgb(h))) },
+    uFizz: { value: 1 },
+  };
+  const material = new RawShaderMaterial({
+    glslVersion: GLSL3,
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    uniforms,
+    side: FrontSide,
+    defines: hdr ? { HDR_TARGET: 1, CANDY: 1 } : { CANDY: 1 },
+  });
+  return { lods, material, uniforms };
+}
+
+/** The fizz on popping candy: full, or gentler with reduced flashing. */
+export function setCandyFizz(assets: ToppingAssets[], reduceFlashing: boolean): void {
+  assets[CANDY_ASSET].uniforms.uFizz.value = reduceFlashing ? CANDY_FIZZ_CALM : CANDY_FIZZ;
+}
+
+/** How bright the fizz's glint is, normally and with reduced flashing (added linear light). */
+export const CANDY_FIZZ = 1.4;
+export const CANDY_FIZZ_CALM = 0.35;
 
 export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean): void {
   TOPPINGS.forEach((tp, i) => {
@@ -435,6 +533,14 @@ export class SprinkleField {
     return d;
   }
 
+  /** The chunk's draw for this level of detail and model, taken from the pool the first time. */
+  private drawFor(list: Draw[], chunk: number, key: number): Draw {
+    for (const x of list) if (x.key === key) return x;
+    const d = this.acquire(chunk, key);
+    list.push(d);
+    return d;
+  }
+
   private release(d: Draw): void {
     this.group.remove(d.mesh);
     this.instances -= d.count;
@@ -459,21 +565,28 @@ export class SprinkleField {
         const t = (tj << TU_SHIFT) | ti;
         const lod = this.tileLod[t];
         if (lod < 0) continue;
-        const key = (lod << 4) | ZONES[w.tileZone[t] - 1].topping;
+        const zone = w.tileZone[t];
+        const key = (lod << 4) | ZONES[zone - 1].topping;
         if (!list) this.chunkDraws[c] = list = [];
-        let d: Draw | undefined;
-        for (const x of list) if (x.key === key) d = x;
-        if (!d) {
-          d = this.acquire(c, key);
-          list.push(d);
-        }
+        const d = this.drawFor(list, c, key);
         const data = d.data;
         let n = d.count;
+        // popping candy runs through the toppings from its first zone on: its pieces go in their own draw
+        const veins = zone >= WORLD_GEN.candyFirstZone;
+        let dc: Draw | null = null;
         for (let row = tj * 8; row < tj * 8 + 8; row++) {
           const base = (row << GU_SHIFT) | (ti * 8);
           for (let k = 0; k < 8; k++) {
             const cell = base + k;
             let m = rem[cell];
+            if (veins && m !== 0 && isCandyCell(w, cell)) {
+              const cs = candySlot(w, cell);
+              if ((m >> cs) & 1) {
+                m &= ~(1 << cs);
+                dc ??= this.drawFor(list, c, (lod << 4) | CANDY_ASSET);
+                dc.data[dc.count++] = (cell << 4) | cs;
+              }
+            }
             while (m !== 0) {
               const bit = m & -m;
               m ^= bit;
@@ -501,6 +614,13 @@ export class SprinkleField {
     list.length = keep;
     if (keep === 0) this.chunkDraws[c] = undefined;
     this.draws = this.group.children.length;
+  }
+
+  /** Pieces drawn as popping candy right now (tests). */
+  candyDrawn(): number {
+    let n = 0;
+    for (const list of this.chunkDraws) if (list) for (const d of list) if ((d.key & 15) === CANDY_ASSET) n += d.count;
+    return n;
   }
 
   /** The instance ids currently drawn for a tile's cells, for the honesty test. */
@@ -547,7 +667,8 @@ export class Highlight {
           fragmentShader: FRAG,
           uniforms,
           side,
-          defines: hdr ? { HDR_TARGET: 1 } : {},
+          // popping candy's outline is its own model's, coloured by its own shader
+          defines: { ...a.material.defines, ...(hdr ? { HDR_TARGET: 1 } : {}) },
         });
         const mesh = new Mesh(geo, mat);
         mesh.frustumCulled = false;
@@ -565,7 +686,7 @@ export class Highlight {
     });
   }
 
-  /** Show the outline on these sprinkles (all of one topping), or hide it when n is 0. */
+  /** Show the outline on these sprinkles (all drawn with one model: a topping, or popping candy), or hide it when n is 0. */
   set(topping: number, ids: ArrayLike<number>, n: number, pulse: number, highContrast: boolean): void {
     if (this.current >= 0 && (this.current !== topping || n === 0)) {
       this.shells[this.current].mesh.visible = false;

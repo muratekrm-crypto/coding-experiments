@@ -169,3 +169,20 @@ export const TOPPINGS: ToppingDef[] = [
     ],
   },
 ];
+
+/**
+ * How a piece of popping candy looks (docs/SPEC.md, "Popping candy": a piece is
+ * one of the 31,415,926 like any other sprinkle; only its look and its fuse
+ * differ). A small cluster of fused granules, largest first, each in its own
+ * colour, that now and then fizzes with a glint. Beyond the range where pieces
+ * are models it is painted in the mix of its granules' colours, weighted by
+ * their size (src/render/shapes.ts), so nothing changes as the player walks up.
+ */
+export const POPPING_CANDY = {
+  /** Across the cluster and its height, metres. */
+  length: 0.078,
+  thickness: 0.027,
+  gloss: 0.95,
+  /** One colour per granule, largest granule first, sRGB hex. */
+  granules: ['#FF2E88', '#2F86FF', '#FF7AB8', '#FFF3F8'],
+} as const;

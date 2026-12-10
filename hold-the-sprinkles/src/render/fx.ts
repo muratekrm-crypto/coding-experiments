@@ -8,6 +8,11 @@
 //   Pulls   the vac and the suction posts: a sprinkle skids a little way over
 //           the glaze toward the mouth, lifts, and is drawn in, faster and faster
 //   Shines  the small glint left on the glaze where it sat
+//   Blasts  a piece of popping candy goes: the sprinkles around it are blown
+//           up and away from it, tumbling and shrinking to nothing
+//   Sparks  short bright streaks thrown out of a popping piece, and a burst
+//           where it sat; both have hard caps, and past them fewer, larger
+//           sparks stand for more (the renderer decides how many)
 
 import {
   AdditiveBlending,
@@ -23,14 +28,24 @@ import {
   Vector3,
   type IUniform,
 } from 'three';
-import { TOPPINGS } from '../content/toppings.ts';
 import { PLACE, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
-const FLYER_CAP = 160;
+/** Flying pieces alive at once, per model: plucks, pours, pulls and pieces blown off by popping candy share it. */
+export const FLYER_CAP = 384;
 /** Mouths that pulled pieces fly to: 0 is the vac's nozzle, 1..8 the suction posts. */
 export const SUCK_SLOTS = 9;
 const SHINE_CAP = 48;
+/** Hard caps on sparks and bursts alive at once (the renderer keeps under them by rate). */
+export const SPARK_CAP = 384;
+export const BURST_CAP = 40;
+
+/** Seconds a spark flies, a burst glows, and a blown-off piece takes to go. */
+export const SPARK_LIFE = 0.42;
+/** A spark's life is jittered up to this factor either way of SPARK_LIFE (1.25: from 0.75 to 1.25 of it). */
+export const SPARK_LIFE_JITTER = 1.25;
+export const BURST_LIFE = 0.16;
+export const BLAST_FLIGHT = 0.5;
 
 /** Seconds for a plucked sprinkle to reach the pouch (the brief asks for under 180 ms). */
 export const PLUCK_FLIGHT = 0.165;
@@ -50,7 +65,7 @@ ${PLACE}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
-in vec4 aAnim;            // birth time, duration, kind (0 pluck, 1 + half-width for a pour, -1 - mouth for a pull), seed
+in vec4 aAnim;            // birth time, duration, kind (0 pluck, 1 + half-width for a pour, -1 - mouth for a pull, 0.5 blown off), seed
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uVar[6];
@@ -68,6 +83,9 @@ out vec3 vWorld;
 out vec3 vCol;
 out vec3 vLocal;
 out float vPattern;
+#ifdef CANDY
+out float vSeed;
+#endif
 
 vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 vec3 rotZ(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z); }
@@ -119,6 +137,20 @@ void main() {
     centre = mix(start, end, t) + uFunnelN * (arc * 4.0 * t * (1.0 - t));
     size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * mix(1.0, 0.7, t);
     lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
+  } else if (aAnim.z > 0.25) {
+    // Blown off by a piece of popping candy going: up and away from it (the seed
+    // is the direction, a turn), tumbling fast, shrinking to nothing as it goes.
+    float az = seed * 6.2831853;
+    vec3 away = pl.Tu * cos(az) + pl.Tv * sin(az);
+    float secs = t * aAnim.y;
+    float upV = 1.0 + 0.7 * fract(seed * 17.31);
+    float outV = 0.45 + 0.55 * fract(seed * 29.17);
+    vec3 start = pl.P + pl.N * (uSize.y * 0.5);
+    centre = start + away * (outV * secs) + pl.N * max(0.0, upV * secs - 4.9 * secs * secs);
+    size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * (1.0 - t) * (1.0 - t * 0.3);
+    tumble = t * (14.0 + 9.0 * fract(seed * 7.7));
+    lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
+    ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
   } else {
     // Plucked: pop straight up first, then arc to the pouch.
     float e = smoothstep(0.18, 1.0, t);
@@ -134,7 +166,103 @@ void main() {
   vCol = uVar[variant];
   vPattern = uVarPattern[variant];
   vLocal = position;
+#ifdef CANDY
+  vSeed = float(pl.h2 >> 16u) / 65535.0;
+#endif
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const SPARK_VERT = /* glsl */ `
+${HEADER}
+${TORUS}
+${HASH}
+${PLACE}
+in vec3 position;
+in uint aSlot;
+in vec4 aAnim;            // birth, duration, width in metres, seed
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform float uFxTime;
+uniform vec3 uCamRight;
+uniform vec3 uCamPos;
+out vec2 vP;
+out float vLife;
+out float vHue;
+void main() {
+  float t = (uFxTime - aAnim.x) / aAnim.y;
+  if (t < 0.0 || t >= 1.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  Placed pl = placeSlot(aSlot);
+  float seed = aAnim.w;
+  // Thrown out of the piece, mostly upward, then falling back; it slides on once it reaches the glaze.
+  float az = seed * 43.98;
+  float up = 0.5 + 0.45 * fract(seed * 13.7);
+  float speed = 1.3 + 1.7 * fract(seed * 31.1);
+  vec3 dir = (pl.Tu * cos(az) + pl.Tv * sin(az)) * sqrt(1.0 - up * up) + pl.N * up;
+  float secs = t * aAnim.y;
+  vec3 P = pl.P + pl.N * 0.015 + dir * (speed * secs) - pl.N * (4.9 * secs * secs);
+  float h = dot(P - pl.P, pl.N);
+  if (h < 0.004) P += pl.N * (0.004 - h);
+  vec3 vel = dir * speed - pl.N * (9.8 * secs);
+  // A short streak along its flight, as seen from the camera.
+  vec3 view = normalize(P - uCamPos);
+  vec3 along = vel - view * dot(vel, view);
+  float la = length(along);
+  vec3 ax = la > 1e-4 ? along / la : uCamRight;
+  vec3 ay = normalize(cross(view, ax));
+  float w = aAnim.z * (1.0 - 0.5 * t);
+  float l = w + la * 0.03;
+  vec3 world = P + ax * (position.x * l) + ay * (position.y * w);
+  vP = position.xy;
+  vLife = t;
+  vHue = fract(seed * 5.31);
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const SPARK_FRAG = /* glsl */ `
+${HEADER}
+${LIGHTING}
+in vec2 vP;
+in float vLife;
+in float vHue;
+out vec4 fragColor;
+uniform float uSparkGain;  // lower with reduced flashing
+void main() {
+  float core = exp(-dot(vP, vP) * 4.5);
+  float fade = (1.0 - vLife) * (1.0 - vLife);
+  vec3 hot = vHue < 0.55 ? vec3(1.0, 0.36, 0.66) : vHue < 0.8 ? vec3(0.45, 0.72, 1.0) : vec3(1.0, 0.9, 0.55);
+  vec3 col = mix(hot, vec3(1.0), 0.5 * core) * core * fade * 2.6 * uSparkGain;
+#ifdef HDR_TARGET
+  fragColor = vec4(col, 1.0);
+#else
+  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), 1.0);
+#endif
+}
+`;
+
+const BURST_FRAG = /* glsl */ `
+${HEADER}
+${LIGHTING}
+in vec2 vP;
+in float vLife;
+out vec4 fragColor;
+void main() {
+  // A soft pink puff with six short rays, brightest at once and gone in a moment.
+  float r = length(vP);
+  float a = atan(vP.y, vP.x);
+  float rays = pow(max(0.0, cos(a * 3.0)), 18.0) * max(0.0, 1.0 - r) * 0.8;
+  float core = exp(-r * r * 9.0);
+  float fade = (1.0 - vLife) * (1.0 - vLife);
+  vec3 col = mix(vec3(1.0, 0.42, 0.7), vec3(1.0), core * 0.6) * (core + rays) * fade * 1.8;
+#ifdef HDR_TARGET
+  fragColor = vec4(col, 1.0);
+#else
+  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), 1.0);
+#endif
 }
 `;
 
@@ -245,9 +373,14 @@ export class Effects {
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
   time = 0;
   /** Counters for the feedback tests: how many of each cue have fired. */
-  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0 };
-  private readonly flyers: (Ring | null)[] = TOPPINGS.map(() => null);
+  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0, spark: 0, burst: 0, blast: 0 };
+  /** One pool of flying pieces per model (the toppings', then popping candy's), made when first needed. */
+  private readonly flyers: (Ring | null)[];
   private readonly shine: Ring;
+  private readonly sparks: Ring;
+  private readonly bursts: Ring;
+  /** Sparks are dimmer with reduced flashing. */
+  readonly uSparkGain: IUniform = { value: 1 };
   private readonly assets: ToppingAssets[];
   private readonly uFxTime: IUniform = { value: 0 };
   readonly uPouch: IUniform = { value: new Vector3() };
@@ -264,6 +397,7 @@ export class Effects {
 
   constructor(assets: ToppingAssets[], shared: Record<string, IUniform>, hdr: boolean) {
     this.assets = assets;
+    this.flyers = assets.map(() => null);
     this.shared = shared;
     this.hdr = hdr;
     this.group.matrixAutoUpdate = false;
@@ -282,6 +416,20 @@ export class Effects {
     });
     this.shine = ring(SHINE_CAP, quad, mat, 6);
     this.group.add(this.shine.mesh);
+    const glow = (vert: string, frag: string, extra: Record<string, IUniform>): RawShaderMaterial =>
+      new RawShaderMaterial({
+        glslVersion: GLSL3,
+        vertexShader: vert,
+        fragmentShader: frag,
+        uniforms: { ...shared, uFxTime: this.uFxTime, uCamRight: this.uCamRight, uCamUp: this.uCamUp, ...extra },
+        blending: AdditiveBlending,
+        depthWrite: false,
+        transparent: true,
+        defines: hdr ? { HDR_TARGET: 1 } : {},
+      });
+    this.sparks = ring(SPARK_CAP, quad, glow(SPARK_VERT, SPARK_FRAG, { uSparkGain: this.uSparkGain }), 7);
+    this.bursts = ring(BURST_CAP, quad, glow(SHINE_VERT, BURST_FRAG, {}), 6);
+    this.group.add(this.sparks.mesh, this.bursts.mesh);
   }
 
   private flyerRing(topping: number): Ring {
@@ -302,7 +450,8 @@ export class Effects {
           uSuckTo: this.uSuckTo,
         },
         side: a.material.side,
-        defines: this.hdr ? { HDR_TARGET: 1 } : {},
+        // popping candy flies as itself, coloured by its own shader
+        defines: { ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(this.hdr ? { HDR_TARGET: 1 } : {}) },
       });
       r = ring(FLYER_CAP, a.lods[0], mat, 5);
       this.flyers[topping] = r;
@@ -346,8 +495,31 @@ export class Effects {
     this.fired.pull++;
   }
 
+  /**
+   * A piece blown off the glaze by a piece of popping candy going: from where
+   * it sat, up and away along `azimuth` (radians from +u toward +v). `asset` is
+   * its model (a topping's, or popping candy's for another vein's piece).
+   */
+  blast(asset: number, id: number, azimuth: number, delay = 0): void {
+    const turn = azimuth / (2 * Math.PI);
+    emit(this.flyerRing(asset), id, this.time + delay, BLAST_FLIGHT, 0.5, turn - Math.floor(turn));
+    this.fired.blast++;
+  }
+
+  /** A spark thrown out of the popping piece `id`; `width` in metres (larger when it stands for several). */
+  spark(id: number, width: number, delay = 0): void {
+    emit(this.sparks, id, this.time + delay, SPARK_LIFE * (1 + (2 * this.rnd() - 1) * (SPARK_LIFE_JITTER - 1)), width, this.rnd());
+    this.fired.spark++;
+  }
+
+  /** A burst where the popping piece `id` sat; `size` in metres. */
+  burst(id: number, size: number): void {
+    emit(this.bursts, id, this.time, BURST_LIFE, size, this.rnd());
+    this.fired.burst++;
+  }
+
   update(dt: number): void {
-    let alive = this.shine.until > this.time;
+    let alive = this.shine.until > this.time || this.sparks.until > this.time || this.bursts.until > this.time;
     for (const r of this.flyers) if (r && r.until > this.time) alive = true;
     if (!alive) {
       // Everything has finished: hide the pools and rewind the clock.
@@ -361,6 +533,8 @@ export class Effects {
           r.anim.needsUpdate = true;
         };
         rewind(this.shine);
+        rewind(this.sparks);
+        rewind(this.bursts);
         for (const r of this.flyers) if (r) rewind(r);
       }
     } else {

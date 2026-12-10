@@ -1376,3 +1376,46 @@ Numbered, newest last. One or two sentences of reasoning each.
     hold it, with its key.
   - *The map:* each find marked and not yet picked up shows as a small manila tag with a "?"; choosing it
     sets a waypoint there, as for a zipline anchor. The Hair is never marked, so never on the map.
+
+- **D141. Popping candy on screen: the pieces, the chain's wave, its caps, its sound and the flash
+  test.** What a maintainer would otherwise have to guess (M4, task 54a).
+  - *The pieces:* a piece of popping candy is drawn as its own model among the toppings: four fused,
+    faceted granules (hot pink, blue, light pink, white, largest first; about 7.7 cm across, the size of
+    the toppings around it; src/render/shapes.ts, POPPING_CANDY in src/content/toppings.ts). The field
+    routes each candy cell's candy slot to a draw of its own, keyed with model index `TOPPINGS.length`
+    (a content test keeps every topping and candy inside the field's four-bit model key). It is the very
+    instance the rules count, so the honesty check sees it once like any other piece. Now and then a
+    facet glints (the fizz, 1.4; 0.35 with reduced flashing). Beyond the model range the far field
+    paints it in its granules' colours mixed in linear light by size squared, read from a per-world R8UI
+    texture of candy slots (4 MB, uploaded once a world), so nothing changes colour at the boundary.
+  - *The wave:* the rules pop a vein ring by ring, 40 ms apart, each piece emptying the 5 x 5 cells
+    around it (the rules and their tests: tests/rules/candy.test.ts). On screen each pop within 40 m of
+    the eye throws three sparks (ballistic streaks kept above the glaze) and a burst (a pink puff with
+    six short rays, 0.16 s), and the pieces its blast took are blown off up and away from it: an even
+    sample of what was taken, at most 450 a second (the rest are gone at once, under the bursts). Pieces
+    a blast took are never also shown flying into the vac or a post. A vein of 41 at 1.1 m: 2,014
+    sprinkles over 1.35 s, 123 sparks, 41 bursts, 240 pieces blown off.
+  - *The caps:* sparks at most 600 a second and bursts at most 120, so their pools (384 and 40) cannot
+    overflow at any frame rate: a tenth of a second banked, plus one, plus the longest life fits
+    (`capsHold`). Over a cap, effects are merged, not dropped (JUICE-015): what a frame has no room for
+    is drawn as fewer, larger sparks and bursts (each √ of what it stands for times as large), and the
+    drawn ones stand for all that were wanted (tests/rules/pops.test.ts, at 240, 60, 30 and 8 frames a
+    second). Pieces blown off may fill three quarters of a model's pool of flying pieces, raised from
+    160 to 384, leaving the rest to plucks, pours and pulls.
+  - *The sound:* each pop is heard on its own (four takes of a short dry crack, quieter with distance:
+    1.15 − m/40 between 0.2 and 1, at most two a frame) while the pops come at 12 a second or fewer;
+    above that a crackle loop takes over whose level and pitch follow pops a second (on a log scale) and
+    the nearest pop's distance, and which stops 0.4 s after the last pop.
+  - *Reduced flashing:* no bursts, sparks at 0.35 of their brightness and 0.7 of their width, a gentler
+    fizz. It is tested on captured frames (tests/e2e/candy.spec.ts): the brief's reference view of 1024
+    x 768, the camera still, 96 frames at 60 a second while a vein of 41 goes off 1.6 m away. The meter
+    (tools/flash.ts) follows each pixel's relative luminance: a pixel swings when it has moved 0.1 from
+    its last turning point, the other way from its last swing; a 341 x 256 window swings when more than
+    a quarter of it swung the same way within 0.1 s; a flash is a pair of window swings; at most three
+    in any second. WCAG's exemption for bright images (the darker one above 0.8) is not applied, since
+    the brief's wording has none, so the test is the stricter one. Measured: 2 window swings in a second
+    (1 flash) with the setting on, 4 (2 flashes) with it off; the largest share of a window swinging
+    together is the patch of glaze the chain clears (54%), which changes once. The meter itself is
+    checked on made frames (tests/tools/flash.test.ts: a large area blinking 10, 4 and 2 times a second,
+    a small one, a faint one, a one-off change and a spreading wave), and the frames are read by a small
+    PNG reader (tools/png.ts) checked against every row filter. The gust half of the test is M5's.

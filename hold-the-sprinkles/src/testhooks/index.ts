@@ -4,8 +4,9 @@
 //
 // The hooks observe and stage; the real-input tests do not use them to play.
 
-import { generateWorld } from '../sim/worldgen.ts';
-import { EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, aimAngles, cellAt, slotHash, slotU, slotV, surfDist } from '../sim/geom.ts';
+import { candySlot, generateWorld, isCandyCell } from '../sim/worldgen.ts';
+import { pieceInPlace } from '../sim/fuse.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileOfCell } from '../sim/geom.ts';
 import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
@@ -71,6 +72,14 @@ export interface TestHooks {
   uncoverFind(k: number, by?: 'hand' | 'crew'): void;
   /** Staging only: mark find `k` on the map as if the fork had pinned it, so the fork feels past it. */
   markFind(k: number): void;
+  /**
+   * The nearest piece of popping candy still in place to (u, v), in a certified
+   * zone, whose fuse would pop at least `min` pieces (counted as the rules walk
+   * a vein, without lighting it): its cell, slot, where it lies and that count; or null.
+   */
+  candyPiece(u: number, v: number, min?: number): { cell: number; slot: number; u: number; v: number; chain: number } | null;
+  /** Popping candy as the renderer has drawn it: sparks, bursts and pieces blown off so far, and pieces drawn as candy now. */
+  candyView(): { sparks: number; bursts: number; blasts: number; drawn: number };
   /** What the renderer shows of the finds: drawn on the glaze, glints, rising, standing on the shelf; and where find `k` is drawn (world). */
   findsView(k?: number): { drawn: number; glints: number; lifting: number; shelved: number; at: [number, number, number] | null; lies: [number, number] | null };
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
@@ -405,6 +414,63 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
       }
       if (sim.s.finds[k] === FIND_BURIED) throw new Error(`find ${k} is still covered (its zone is not certified?)`);
+    },
+    candyPiece(u, v, min = 1) {
+      const sim = need().sim;
+      const w = sim.world;
+      const s = sim.s;
+      const certified = (cell: number): boolean => s.zoneCert[w.tileZone[tileOfCell(cell)]] === 1;
+      const found: { cell: number; d: number }[] = [];
+      for (let b = 0; b < w.candy.length; b++) {
+        if (w.candy[b] === 0) continue;
+        for (let k = 0; k < 8; k++) {
+          const cell = b * 8 + k;
+          if (!isCandyCell(w, cell) || !pieceInPlace(sim, cell) || !certified(cell)) continue;
+          const cu = ((cell & GU_MASK) + 0.5) * DU;
+          const cv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
+          found.push({ cell, d: surfDist(u, v, cu, cv) });
+        }
+      }
+      found.sort((a, b) => a.d - b.d);
+      // the pieces a fuse lit here would plan: the rules' walk (fuse.ts), read only
+      const reach = 1 + Math.max(0, Math.round(sim.d.candyGap));
+      const chainFrom = (start: number): number => {
+        const seen = new Set<number>([start]);
+        let ring = [start];
+        let n = 0;
+        while (ring.length > 0) {
+          n += ring.length;
+          const next: number[] = [];
+          for (const c of ring) {
+            const ci = c & GU_MASK;
+            const cj = c >>> GU_SHIFT;
+            for (let dj = -reach; dj <= reach; dj++) {
+              const j = cj + dj;
+              if (j < 0 || j >= GV) continue;
+              for (let di = -reach; di <= reach; di++) {
+                const nc = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+                if (seen.has(nc) || !isCandyCell(w, nc)) continue;
+                seen.add(nc);
+                if (pieceInPlace(sim, nc) && certified(nc)) next.push(nc);
+              }
+            }
+          }
+          ring = next;
+        }
+        return n;
+      };
+      for (const f of found.slice(0, 400)) {
+        const chain = chainFrom(f.cell);
+        if (chain < min) continue;
+        const slot = candySlot(w, f.cell);
+        const h = slotHash(f.cell, slot);
+        return { cell: f.cell, slot, u: slotU(f.cell, slot, h), v: slotV(f.cell, slot, h), chain };
+      }
+      return null;
+    },
+    candyView() {
+      const r = need().parts.renderer;
+      return { sparks: r.fx.fired.spark, bursts: r.fx.fired.burst, blasts: r.fx.fired.blast, drawn: r.field.candyDrawn() };
     },
     markFind(k) {
       const sim = need().sim;

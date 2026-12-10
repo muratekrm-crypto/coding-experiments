@@ -14,6 +14,8 @@
 //             toppings, for the far field (filtered, so zone edges are soft).
 //   palette   8 x 16, sRGB: row = zone id, column = variant colour; column 7 is
 //             the mean colour used where sprinkles are too far to tell apart.
+//   candy     4096 x 1024, R8UI: 1 + the slot of each cell's piece of popping
+//             candy, 0 where there is none. Fixed for a world: sent once.
 
 import {
   ClampToEdgeWrapping,
@@ -33,6 +35,7 @@ import { ZONES } from '../content/zones.ts';
 import { popcount16 } from '../sim/hash.ts';
 import { GU, GV, TILES, TU, TU_SHIFT, TV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
+import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
@@ -53,6 +56,7 @@ function hexBytes(hex: string): [number, number, number] {
 export class WorldTextures {
   readonly mask: ExternalTexture;
   readonly density: ExternalTexture;
+  readonly candy: ExternalTexture;
   readonly tileLin: DataTexture;
   readonly tileMean: DataTexture;
   readonly tileData: DataTexture;
@@ -61,6 +65,9 @@ export class WorldTextures {
   private readonly renderer: WebGLRenderer;
   private glMask!: WebGLTexture;
   private glDens!: WebGLTexture;
+  private glCandy!: WebGLTexture;
+  /** The world whose candy is in the texture (it never changes for a world). */
+  private candyWorld: World | null = null;
   private readonly densBytes = new Uint8Array(GU * GV);
   private readonly linBytes = new Uint8Array(TILES * 4);
   private readonly meanBytes = new Uint8Array(TILES * 4);
@@ -79,6 +86,7 @@ export class WorldTextures {
     this.renderer = renderer;
     this.mask = new ExternalTexture(null);
     this.density = new ExternalTexture(null);
+    this.candy = new ExternalTexture(null);
     this.tileLin = new DataTexture(this.linBytes, TU, TV, RGBAFormat, UnsignedByteType);
     this.tileLin.colorSpace = SRGBColorSpace;
     this.tileLin.wrapS = RepeatWrapping;
@@ -105,6 +113,40 @@ export class WorldTextures {
     this.palette.minFilter = NearestFilter;
     this.createMask();
     this.createDensity();
+    this.createCandy();
+  }
+
+  private createCandy(): void {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const tex = gl.createTexture();
+    if (!tex) throw new Error('could not create the popping candy texture');
+    this.glCandy = tex;
+    this.renderer.state.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8UI, GU, GV);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.candy.sourceTexture = tex;
+    this.candy.needsUpdate = true;
+    this.candyWorld = null;
+  }
+
+  /** Send where the popping candy is: 1 + its slot per cell (worlds are generated once, so this is too). */
+  private uploadCandy(world: World): void {
+    if (this.candyWorld === world) return;
+    this.candyWorld = world;
+    const bytes = candyBytes(world);
+    const gl = this.renderer.getContext() as WebGL2RenderingContext;
+    const st = this.renderer.state;
+    st.bindTexture(gl.TEXTURE_2D, this.glCandy);
+    st.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    st.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    st.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GU, GV, gl.RED_INTEGER, gl.UNSIGNED_BYTE, bytes);
+    st.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    this.uploads++;
+    this.texels += GU * GV;
   }
 
   private createDensity(): void {
@@ -226,6 +268,7 @@ export class WorldTextures {
     this.uploadMask(sim, 0, 0, GU, GV);
     this.uploadDensity(0, 0, GU, GV);
     this.mipDensity();
+    this.uploadCandy(w);
   }
 
   setInstanced(tile: number, on: boolean): void {
@@ -384,6 +427,7 @@ export class WorldTextures {
   restore(sim: Sim): void {
     this.createMask();
     this.createDensity();
+    this.createCandy();
     this.setWorld(sim);
     this.palette.needsUpdate = true;
   }
@@ -392,9 +436,24 @@ export class WorldTextures {
     const gl = this.renderer.getContext();
     if (this.glMask) gl.deleteTexture(this.glMask);
     if (this.glDens) gl.deleteTexture(this.glDens);
+    if (this.glCandy) gl.deleteTexture(this.glCandy);
     this.tileLin.dispose();
     this.tileMean.dispose();
     this.tileData.dispose();
     this.palette.dispose();
   }
+}
+
+/** One byte per cell: 1 + the slot of its piece of popping candy, 0 where there is none. */
+export function candyBytes(world: World): Uint8Array {
+  const out = new Uint8Array(GU * GV);
+  const bits = world.candy;
+  for (let b = 0; b < bits.length; b++) {
+    if (bits[b] === 0) continue;
+    for (let k = 0; k < 8; k++) {
+      const cell = b * 8 + k;
+      if (isCandyCell(world, cell)) out[cell] = 1 + candySlot(world, cell);
+    }
+  }
+  return out;
 }

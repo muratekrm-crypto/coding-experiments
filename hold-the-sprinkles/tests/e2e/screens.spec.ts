@@ -590,6 +590,27 @@ const FIXTURES: Fixture[] = [
       h.screen('map');
       h.advance(0.5, 3);`,
   },
+  // A popping-candy chain 0.15 s after the pluck that set it off, two metres away: pieces popping ring
+  // by ring with bursts and sparks, the pieces around them blown off, the clean glaze behind the wave.
+  {
+    name: 'candy-chain',
+    stage: `${own([ALL_CERTS])}
+      h.overlay('none');
+      h.advance(0.3, 10);
+      const pc = h.candyPiece(0, 0, 40);
+      if (!pc) throw new Error('no vein of popping candy 40 pieces long');
+      h.teleport(pc.u + 2 / (${R_MAJOR} + ${R_TUBE} * Math.sin(pc.v)), pc.v);
+      h.lookAt(pc.u, pc.v);
+      h.advance(0.3, 10);
+      const c = h.state().camera;
+      const r0 = h.state().removed;
+      for (let i = 0; i < 30 && h.state().removed === r0; i++) h.play(1, { aimYaw: c.yaw, aimPitch: c.pitch, buttons: ${BTN_USE} }, 1 / 60);
+      if (h.state().removed === r0) throw new Error('the pluck did not land');
+      h.look(c.yaw, c.pitch + 0.3);
+      h.advance(0.15, 60);
+      const v = h.candyView();
+      if (v.bursts === 0 || v.blasts === 0) throw new Error('no chain on screen');`,
+  },
   {
     // Half way down a tube between two placed inlets.
     name: 'tube-ride',

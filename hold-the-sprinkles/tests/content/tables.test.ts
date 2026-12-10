@@ -24,6 +24,11 @@ describe('content tables', () => {
     }
   });
 
+  it('fits every topping and popping candy into the four bits the field keys its draws with', () => {
+    // src/render/field.ts keys a draw (lod << 4) | model, and popping candy's model follows the toppings'
+    expect(TOPPINGS.length + 1).toBeLessThanOrEqual(16);
+  });
+
   it('gives every stat a unit', () => {
     for (const k of STAT_KEYS) {
       expect(STAT_UNITS[k]).toBeDefined();

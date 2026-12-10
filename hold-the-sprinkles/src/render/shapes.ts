@@ -3,8 +3,9 @@
 // surface. Sizes come from content/toppings.ts in metres.
 
 import { BufferAttribute, BufferGeometry } from 'three';
-import type { ToppingDef } from '../content/toppings.ts';
+import { POPPING_CANDY, type ToppingDef } from '../content/toppings.ts';
 import { hash32, unit } from '../sim/hash.ts';
+import { linearRgb } from './build.ts';
 
 class Tri {
   readonly pos: number[] = [];
@@ -211,6 +212,66 @@ function lump(t: Tri, len: number, width: number, height: number, sides: number,
     t.quad(base[k], base[k1], mid[k1], mid[k]);
     t.add(mid[k], mid[k1], top);
   }
+}
+
+/**
+ * Where the granules of a piece of popping candy sit and how big each is:
+ * x, y (metres from the piece's centre) and size, largest first. The candy
+ * shader colours each fragment by the nearest centre; the far levels of detail
+ * keep the first few, at the same places.
+ */
+export const CANDY_GRANULES: readonly (readonly [number, number, number])[] = [
+  [0.006, 0.004, 0.037],
+  [-0.023, -0.013, 0.03],
+  [0.026, -0.017, 0.026],
+  [-0.012, 0.025, 0.025],
+];
+
+/**
+ * The colour a piece of popping candy is painted in beyond the range where it
+ * is a model: its granules' colours mixed in linear light, each weighted by
+ * how much of the piece it is from above (its size squared).
+ */
+export function candyFarColour(): [number, number, number] {
+  const out: [number, number, number] = [0, 0, 0];
+  let total = 0;
+  CANDY_GRANULES.forEach(([, , size], k) => {
+    const c = linearRgb(POPPING_CANDY.granules[k]);
+    const w = size * size;
+    out[0] += c[0] * w;
+    out[1] += c[1] * w;
+    out[2] += c[2] * w;
+    total += w;
+  });
+  return [out[0] / total, out[1] / total, out[2] / total];
+}
+
+/**
+ * A piece of popping candy: a few small faceted granules fused in a cluster,
+ * each turned its own way and sunk a little into the glaze. Four granules up
+ * close, three a little farther, two low pyramids farthest.
+ */
+export function buildCandyGeometry(lod: number): BufferGeometry {
+  const t = new Tri();
+  const n = lod === 0 ? 4 : lod === 1 ? 3 : 2;
+  for (let k = 0; k < n; k++) {
+    const [cx, cy, size] = CANDY_GRANULES[k];
+    const g = new Tri();
+    if (lod < 2) lump(g, size, size * 0.86, size * 0.74, lod === 0 ? 6 : 5, 71 + k * 13, false);
+    else pyramid(g, size * 0.5, size * 0.62);
+    const a = k * 2.1 + 0.4;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    for (let i = 0; i < g.pos.length; i += 3) {
+      const x = g.pos[i];
+      const y = g.pos[i + 1];
+      t.pos.push(cx + c * x - s * y, cy + s * x + c * y, g.pos[i + 2] - 0.0015);
+      const nx = g.nor[i];
+      const ny = g.nor[i + 1];
+      t.nor.push(c * nx - s * ny, s * nx + c * ny, g.nor[i + 2]);
+    }
+  }
+  return t.geometry();
 }
 
 /** A thin curved ribbon (coconut curls), bent upward in the middle. Double-sided in the shader. */

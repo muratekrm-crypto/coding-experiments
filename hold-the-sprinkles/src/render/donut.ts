@@ -10,7 +10,8 @@
 //     to four samples along the long side of the pixel's footprint;
 //   - farther: the mean colour at the density the cell bits give, read from a
 //     mip-mapped density texture so the hardware averages it over each pixel.
-// A removed sprinkle disappears from all three at once.
+// A removed sprinkle disappears from all three at once. A piece of popping
+// candy is painted in its own colour (the candy texture says which slot it is).
 
 import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Sphere, Vector3, Vector4, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
@@ -19,7 +20,7 @@ import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
-import { paintedShape } from './shapes.ts';
+import { candyFarColour, paintedShape } from './shapes.ts';
 
 /** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
 export const BLOB_SLOTS = 14;
@@ -97,6 +98,8 @@ in vec3 vWorld;
 out vec4 fragColor;
 
 uniform highp usampler2D uMask;
+uniform highp usampler2D uCandy;   // 1 + the slot of the cell's piece of popping candy, 0 for none
+uniform vec3 uCandyFar;            // the colour a piece of popping candy is painted in
 uniform sampler2D uTileLin;
 uniform sampler2D uTileMean;
 uniform sampler2D uDens;
@@ -124,6 +127,10 @@ uniform float uAniso;          // samples along the long side of a pixel's footp
 
 uint maskAt(int cxi, int cyi) {
   return texelFetch(uMask, ivec2(cxi & 4095, cyi), 0).r;
+}
+
+bool isCandy(int cxi, int cyi, uint slot) {
+  return texelFetch(uCandy, ivec2(cxi & 4095, cyi), 0).r == slot + 1u;
 }
 
 // Metres from b to a along the surface, the way the rules measure it (ring radius at the middle row).
@@ -248,6 +255,7 @@ void main() {
       float best = 1e3;
       uint bestH = 0u;
       vec2 bestQ = vec2(0.0);
+      ivec3 bestCS = ivec3(0);   // the nearest piece's cell and slot
       float found = 0.0;
       // Tent weights over the nine sub-cells: the local share of occupied slots, without steps.
       float wAll = 0.0;
@@ -273,7 +281,7 @@ void main() {
           vec2 ax = vec2(cos(rot), sin(rot));
           vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
           float dd = length(q) - bRad;
-          if (dd < best) { best = dd; bestH = h; bestQ = q; }
+          if (dd < best) { best = dd; bestH = h; bestQ = q; bestCS = ivec3(cxi, cyi, int(slot)); }
         }
       }
       near9 += 9.0 * wOcc / max(wAll, 1e-4);
@@ -284,7 +292,7 @@ void main() {
       vec3 nrm = N;
       if (best < pxEff) {
         cov = clamp(0.5 - best / pxEff, 0.0, 1.0);
-        col = variantColor(zone, slotRoll(bestH));
+        col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH));
         float kk = clamp(-best / bRad, 0.0, 1.0);
         nrm = normalize(N * (0.45 + kk) + (Tu * bestQ.x + Tv * bestQ.y) / bRad * 0.85);
       }
@@ -309,7 +317,7 @@ void main() {
         float rz = bRad * (0.55 + 0.75 * sqrt(max(0.0, 1.0 - (2.0 * f - 1.0) * (2.0 * f - 1.0))));
         if (length(q) < rz) {
           cov = 1.0;
-          col = variantColor(zone, slotRoll(h));
+          col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h));
           nrm = normalize(N + (Tu * toCam2.x + Tv * toCam2.y) * 0.5 + (Tu * q.x + Tv * q.y) / bRad * 0.4);
           break;
         }
@@ -480,6 +488,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
   const uniforms: DonutUniforms = {
     ...shared,
     uMask: { value: tex.mask },
+    uCandy: { value: tex.candy },
+    uCandyFar: { value: new Vector3(...candyFarColour()) },
     uTileLin: { value: tex.tileLin },
     uTileMean: { value: tex.tileMean },
     uDens: { value: tex.density },

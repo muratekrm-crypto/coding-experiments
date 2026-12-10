@@ -21,11 +21,11 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the rest of the M4 systems (task 54): the ticket radar on the compass and the
-  straggler glow (their perks, whose stats are in, are sold from then on), the candy's look and its
-  wave (reduced flashing respected), the moments on screen (the rush stamp among them), a colony on the
-  move, the fork pointing at candy ("Popping candy" on the gauge is in) and the handbook; the 15-minute
-  real-input test following the tutorial tickets (D115).
+- The interface for the rest of the M4 systems (task 54): the moments on screen (the mug and its drip,
+  the housefly; the rush stamp is in), the ticket radar on the compass and the straggler glow (their
+  perks, whose stats are in, are sold from then on), a colony on the move, the fork pointing at candy
+  ("Popping candy" on the gauge is in) and the handbook; the 15-minute real-input test following the
+  tutorial tickets (D115).
 - At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
@@ -142,6 +142,21 @@
   tests/e2e/finds.spec.ts (real keys; 1.3 min with two workers), the screens 'find-card', 'lostfound',
   'lostfound-tr', 'pass-shelf', 'fork' and 'map-find' (docs/screenshots/m4/, opened), the sting and the
   tick in tests/sound/bank.test.ts.
+
+- Popping candy on screen (D141): each piece drawn as its own model among the toppings (four fused
+  granules, pink, blue and white, the size of the toppings around it, a glint now and then) and painted
+  in their mixed colour in the far field; a chain's wave: per pop three sparks and a burst, and pieces
+  its blast took blown off up and away; sparks, bursts and blown-off pieces held to rates under their
+  pools, merging what is over a cap into fewer, larger effects; each pop heard on its own up to 12 a
+  second, then a crackle that follows the pops a second; with reduced flashing no bursts, dimmer sparks
+  and a gentler glint. The flash test: frames captured at 60 a second with the camera still while a
+  chain fires, measured by a meter of the brief's flash definition (tools/flash.ts; 1 flash a second
+  with the setting on, 2 with it off; the limit is 3). Fixed on the way: the spark shader did not
+  compile (an undeclared camera uniform). Tests: tests/rules/pops.test.ts (the caps at four frame
+  rates, merging, the blast square), tests/tools/flash.test.ts (the meter on made frames and the PNG
+  reader), tests/e2e/candy.spec.ts (the chain and the flash test; about 1.2 min and 1 min), the
+  candy model key in tests/content/tables.test.ts, the pops and the crackle in tests/sound/bank.test.ts,
+  the screen 'candy-chain' (docs/screenshots/m4/, opened).
 
 ### Open in M4
 - The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the

@@ -7,20 +7,25 @@ import type { AudioEngine, LoopHandle } from '../../src/audio/engine.ts';
 import {
   BUY_CLIMB_WINDOW,
   CLIMB_WINDOW,
+  CRACKLE_ABOVE,
   ENGINE_IDLE_AFTER,
   ENGINE_IDLE_FLOOR,
+  POPS_PER_FRAME,
   SHIMMER_ABOVE,
   Sfx,
   buyRate,
+  crackleLevel,
   engineLevel,
   nextStep,
+  popGain,
   textureLevel,
   zipLevel,
 } from '../../src/audio/sfx.ts';
 import { TOOL_RIDE, TOOL_VAC } from '../../src/content/tools.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { newSim } from '../rules/helpers.ts';
-import { PEAK_LIMIT, PENTATONIC, SAMPLE_RATE, buildAll, type SoundName } from '../../src/audio/synth.ts';
+import { CANDY_POPS, PEAK_LIMIT, PENTATONIC, SAMPLE_RATE, buildAll, type SoundName } from '../../src/audio/synth.ts';
+import { GU_SHIFT } from '../../src/sim/geom.ts';
 
 /** Intended length of each sound, seconds: [min, max]. */
 const LENGTH: Record<string, [number, number]> = {
@@ -59,10 +64,15 @@ const LENGTH: Record<string, [number, number]> = {
   erase: [0.2, 0.6],
   sting: [0.6, 1.6],
   dowse: [0.05, 0.2],
+  pop: [0.03, 0.12],
+  crackle: [1, 1],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */
-const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip']);
+const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle']);
+
+/** The kind of a sound: the numbered ones (the pluck ticks, the candy pops) share one. */
+const kindOf = (name: string): string => (name.startsWith('tick') ? 'tick' : /^pop\d+$/.test(name) ? 'pop' : name);
 
 /** The one-shots that must stay short: everything that can repeat while the player works. */
 const ONE_SHOTS = Object.keys(LENGTH).filter((k) => !LOOPS.has(k));
@@ -89,11 +99,11 @@ describe('the sound bank', () => {
 
   it('builds every sound: no clipping above -1 dBFS, not silent, no constant offset, the intended length', () => {
     // every sound in the bank has an intended length here, and every length here a sound
-    const kinds = new Set([...bank.keys()].map((n) => (n.startsWith('tick') ? 'tick' : n)));
+    const kinds = new Set([...bank.keys()].map(kindOf));
     expect([...kinds].sort()).toEqual(Object.keys(LENGTH).sort());
-    expect(bank.size).toBe(PENTATONIC.length + Object.keys(LENGTH).length - 1);
+    expect(bank.size).toBe(PENTATONIC.length + CANDY_POPS + Object.keys(LENGTH).length - 2);
     for (const [name, buf] of bank) {
-      const kind = name.startsWith('tick') ? 'tick' : name;
+      const kind = kindOf(name);
       let peak = 0;
       let sum = 0;
       let sq = 0;
@@ -129,10 +139,11 @@ describe('the sound bank', () => {
   it('keeps the zone jingle the longest one-shot in the game (the feedback table)', () => {
     const jingle = bank.get('jingle')!.length;
     for (const k of ONE_SHOTS) {
-      if (k === 'jingle' || k === 'tick') continue;
+      if (k === 'jingle' || k === 'tick' || k === 'pop') continue;
       expect(bank.get(k as SoundName)!.length, k).toBeLessThan(jingle);
     }
     expect(bank.get('tick0')!.length).toBeLessThan(jingle);
+    for (let i = 0; i < CANDY_POPS; i++) expect(bank.get(`pop${i}` as SoundName)!.length).toBeLessThan(jingle);
   });
 
   it('tunes the twelve pluck ticks one pentatonic step apart, rising', () => {
@@ -322,5 +333,73 @@ describe('the sound bank', () => {
     sfx.event({ t: 'unloadEnd', inlet: 0, n: 500, mc: 5000 }, sim);
     expect(rattles()).toBe(0);
     expect(played.filter((n) => n === 'register').length).toBe(2);
+  });
+
+  it('pops each piece of a chain on its own, then merges them into a crackle that follows the pops a second', () => {
+    const played: { name: string; gain: number }[] = [];
+    const loops: { name: string; stopped: boolean; gain: number; rate: number }[] = [];
+    const fake = {
+      play: (name: string, o?: { gain?: number }) => void played.push({ name, gain: o?.gain ?? 1 }),
+      loop: (name: string): LoopHandle => {
+        const l = { name, stopped: false, gain: 0, rate: 1 };
+        loops.push(l);
+        return { setGain: (g) => void (l.gain = g), setRate: (r) => void (l.rate = r), stop: () => void (l.stopped = true) };
+      },
+    } as unknown as AudioEngine;
+    const sfx = new Sfx(fake);
+    const sim = newSim();
+    const p = sim.s.p;
+    // a cell under the player's feet, and one 60 m round the ring
+    const cellAt = (du: number): number => (Math.floor(p.v / ((220 * Math.PI) / 180 / 1024) + 512) << GU_SHIFT) | ((Math.floor(p.u / ((2 * Math.PI) / 4096)) + du) & 4095);
+    const near = cellAt(0);
+    const far = cellAt(1200);
+    const pops = (): number => played.filter((x) => /^pop\d$/.test(x.name)).length;
+    const crackle = (): (typeof loops)[number] | undefined => loops.find((l) => l.name === 'crackle' && !l.stopped);
+
+    // a short chain, a few pops a frame: each its own pop, at most two a frame, in turn through the variants
+    for (let f = 0; f < 3; f++) {
+      for (let i = 0; i < 3; i++) sfx.event({ t: 'pop', cell: near, chain: 0, n: 20 }, sim);
+      sfx.frame(sim, 0.1, true);
+    }
+    expect(POPS_PER_FRAME).toBe(2);
+    expect(pops()).toBe(6);
+    expect(new Set(played.map((x) => x.name)).size).toBe(Math.min(CANDY_POPS, 6));
+    expect(crackle()).toBeUndefined();
+    // far away it is quieter
+    expect(popGain(0)).toBe(1);
+    expect(popGain(60)).toBeLessThan(0.5);
+    expect(popGain(1e4)).toBe(0.2);
+    played.length = 0;
+    for (let f = 0; f < 12; f++) sfx.frame(sim, 0.1, true); // the last second's pops are forgotten
+    sfx.event({ t: 'pop', cell: far, chain: 1, n: 20 }, sim);
+    expect(played[0].gain).toBeLessThan(0.5);
+
+    // a long chain: past twelve a second the single pops stop and one crackle carries them
+    expect(CRACKLE_ABOVE).toBe(12);
+    played.length = 0;
+    for (let f = 0; f < 10; f++) {
+      for (let i = 0; i < 4; i++) sfx.event({ t: 'pop', cell: near, chain: 2, n: 20 }, sim);
+      sfx.frame(sim, 0.05, true);
+    }
+    expect(crackle()).toBeDefined();
+    expect(crackle()!.gain).toBeGreaterThan(0);
+    const fewer = pops();
+    expect(fewer).toBeLessThan(10); // forty pops, most of them in the crackle
+    // its level and rate rise with the rate, to a ceiling
+    let prev = crackleLevel(CRACKLE_ABOVE + 1);
+    for (const r of [20, 40, 80, 160, 1000]) {
+      const l = crackleLevel(r);
+      expect(l.gain).toBeGreaterThanOrEqual(prev.gain);
+      expect(l.rate).toBeGreaterThanOrEqual(prev.rate);
+      expect(l.gain).toBeLessThanOrEqual(0.85);
+      expect(l.rate).toBeLessThanOrEqual(1.4);
+      prev = l;
+    }
+    expect(crackleLevel(CRACKLE_ABOVE).gain).toBe(0);
+    // silent while the world stands still, and gone soon after the chain ends
+    sfx.frame(sim, 0.05, false);
+    expect(crackle()!.gain).toBe(0);
+    for (let f = 0; f < 30; f++) sfx.frame(sim, 0.1, true);
+    expect(crackle()).toBeUndefined();
   });
 });

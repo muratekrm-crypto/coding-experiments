@@ -81,6 +81,9 @@ function finish(buf: Float32Array, peak: number, fadeMs = 4, inMs = 0.5): Float3
 
 const len = (seconds: number): number => Math.max(1, Math.floor(seconds * SAMPLE_RATE));
 
+/** How many variants of the candy pop there are (pop0, pop1, ...), played in turn so a chain does not repeat itself. */
+export const CANDY_POPS = 4;
+
 /** Pentatonic steps for the pluck tick, in semitones above the root (12 steps, then it wraps). */
 export const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26];
 
@@ -698,6 +701,48 @@ export function sting(): Float32Array {
   return finish(buf, 0.36, 40);
 }
 
+/**
+ * One piece of popping candy going: a few dry crackles within 40 ms, bright
+ * and tiny, the way the candy pops on the tongue. `seed` gives a few variants.
+ */
+export function candyPop(seed = 0): Float32Array {
+  const buf = new Float32Array(len(0.07));
+  const n = new Noise(5150 + seed * 97);
+  const cracks = 3 + (seed % 2);
+  for (let k = 0; k < cracks; k++) {
+    const at = Math.floor(((k === 0 ? 0 : (n.next() + 1) / 2) * 0.04) * SAMPLE_RATE);
+    const amp = k === 0 ? 1 : 0.35 + 0.5 * ((n.next() + 1) / 2);
+    const tau = 0.0006 + 0.0012 * ((n.next() + 1) / 2);
+    for (let i = 0; at + i < buf.length; i++) {
+      const t = i / SAMPLE_RATE;
+      buf[at + i] += n.next() * amp * Math.exp(-t / tau);
+    }
+  }
+  biquad(buf, 'hp', 1800, 0.7);
+  biquad(buf, 'bp', 4200, 0.9);
+  return finish(buf, 0.3, 6, 0.1);
+}
+
+/**
+ * A chain burning fast: dense crackle, one second and loopable without a
+ * seam. Its playback rate and level follow the pops a second (sfx.ts).
+ */
+export function crackleLoop(): Float32Array {
+  const total = len(1.0);
+  const buf = new Float32Array(total);
+  const n = new Noise(6262);
+  for (let k = 0; k < 520; k++) {
+    const at = Math.floor(((n.next() + 1) / 2) * total);
+    const amp = 0.15 + 0.85 * ((n.next() + 1) / 2) ** 3;
+    const tau = 0.0004 + 0.001 * ((n.next() + 1) / 2);
+    const dur = Math.floor(tau * 6 * SAMPLE_RATE);
+    for (let i = 0; i < dur; i++) buf[(at + i) % total] += n.next() * amp * Math.exp(-i / SAMPLE_RATE / tau);
+  }
+  loopFilter(buf, 'hp', 1500, 0.7);
+  loopFilter(buf, 'bp', 3800, 0.8);
+  return level(buf, 0.3);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -733,6 +778,8 @@ export type SoundName =
   | 'erase'
   | 'sting'
   | 'dowse'
+  | 'crackle'
+  | `pop${number}`
   | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
@@ -773,5 +820,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('erase', erase());
   m.set('sting', sting());
   m.set('dowse', dowse());
+  for (let i = 0; i < CANDY_POPS; i++) m.set(`pop${i}`, candyPop(i));
+  m.set('crackle', crackleLoop());
   return m;
 }

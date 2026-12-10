@@ -4,9 +4,10 @@
 // the end, scaled to the amount.
 
 import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
 import { BTN_USE, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
-import { PENTATONIC, type SoundName } from './synth.ts';
+import { CANDY_POPS, PENTATONIC, type SoundName } from './synth.ts';
 
 /** Within this many seconds of the last pluck the tick climbs a step; after a longer pause it starts again. */
 export const CLIMB_WINDOW = 0.6;
@@ -15,6 +16,22 @@ export const CLIMB_WINDOW = 0.6;
 export const BUY_CLIMB_WINDOW = 3;
 /** Above this many tiles a second the rising figures merge into one shimmer. */
 export const SHIMMER_ABOVE = 4;
+/** Above this many candy pops a second the single pops merge into one crackle whose rate and level follow them. */
+export const CRACKLE_ABOVE = 12;
+/** Single pops played in one display frame at most; more in a frame are carried by the crackle. */
+export const POPS_PER_FRAME = 2;
+
+/** A candy pop this far from the player (metres along the surface) is quieter: full up close, a fifth at the farthest. */
+export function popGain(metres: number): number {
+  return Math.min(1, Math.max(0.2, 1.15 - metres / 40));
+}
+
+/** The crackle's level and playback rate for a chain popping this many pieces a second (0 gain below the threshold). */
+export function crackleLevel(perSec: number): { gain: number; rate: number } {
+  if (perSec <= CRACKLE_ABOVE) return { gain: 0, rate: 1 };
+  const over = Math.log2(perSec / CRACKLE_ABOVE);
+  return { gain: Math.min(0.85, 0.4 + 0.16 * over), rate: 1 + Math.min(0.4, 0.12 * over) };
+}
 
 /**
  * The Glazier's engine: quieter and lower at a standstill, up a few semitones
@@ -93,6 +110,14 @@ export class Sfx {
   private readonly tiles: number[] = [];
   private shimmer: LoopHandle | null = null;
   private shimmerQuiet = 0;
+  /** Presentation times of recent candy pops (the last second), the single pops played this frame, the next variant, the crackle. */
+  private readonly pops: number[] = [];
+  private popsNow = 0;
+  private popNext = 0;
+  private crackle: LoopHandle | null = null;
+  private crackleQuiet = 0;
+  /** The level of the nearest pop of the last second, for the crackle. */
+  private popNear = 0;
   /** Removal rates of the area tools, smoothed, and their textures. */
   private readonly tex = [
     { src: SRC_BRUSH, name: 'brush' as SoundName, last: -1, rate: 0, loop: null as LoopHandle | null, quiet: 0 },
@@ -212,6 +237,19 @@ export class Sfx {
       case 'find':
         a.play('sting');
         break;
+      case 'pop': {
+        // a piece of popping candy went: its own little crackle, until so many go that the crackle takes over
+        this.pops.push(this.now);
+        const p = sim.s.p;
+        const g = popGain(surfDist(p.u, p.v, ((ev.cell & GU_MASK) + 0.5) * DU, -V_MAX + ((ev.cell >>> GU_SHIFT) + 0.5) * DV));
+        this.popNear = Math.max(this.popNear, g);
+        if (this.popsPerSec() <= CRACKLE_ABOVE && !this.crackle && this.popsNow < POPS_PER_FRAME) {
+          this.popsNow++;
+          a.play(`pop${this.popNext}` as SoundName, { gain: g, rate: 1 + (this.rnd() - 0.5) * 0.12 });
+          this.popNext = (this.popNext + 1) % CANDY_POPS;
+        }
+        break;
+      }
       case 'perk':
         // chalk on the board for a rule taken, the eraser for one put back
         a.play(ev.on ? 'chalk' : 'erase', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
@@ -258,6 +296,11 @@ export class Sfx {
     return this.tiles.length;
   }
 
+  private popsPerSec(): number {
+    while (this.pops.length > 0 && this.now - this.pops[0] > 1) this.pops.shift();
+    return this.pops.length;
+  }
+
   /**
    * Once per display frame: the pour's tally ticks, the pouch's fill warning,
    * the textures and the hums. `live` is false while the world is stopped (the
@@ -279,6 +322,24 @@ export class Sfx {
       if (this.shimmerQuiet > 0.5) {
         this.shimmer.stop();
         this.shimmer = null;
+      }
+    }
+    // A chain popping fast: one crackle whose rate and level follow the pops a second.
+    this.popsNow = 0;
+    const pps = this.popsPerSec();
+    if (pps === 0) this.popNear = 0;
+    const cr = crackleLevel(pps);
+    if (cr.gain > 0) {
+      if (!this.crackle) this.crackle = this.audio.loop('crackle');
+      this.crackle.setGain(live ? cr.gain * Math.max(0.2, this.popNear) : 0);
+      this.crackle.setRate(cr.rate);
+      this.crackleQuiet = 0;
+    } else if (this.crackle) {
+      this.crackleQuiet += dt;
+      this.crackle.setGain(0);
+      if (this.crackleQuiet > 0.4) {
+        this.crackle.stop();
+        this.crackle = null;
       }
     }
     // The brush and the scraper: a texture whose density follows sprinkles a second.

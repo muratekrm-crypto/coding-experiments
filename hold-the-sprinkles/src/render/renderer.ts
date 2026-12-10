@@ -11,11 +11,13 @@ import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surface
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
-import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
+import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, POST_FLIGHT, POUR_PIECES_PER_FRAME, SUCK_SLOTS, VAC_FLIGHT } from './fx.ts';
+import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand } from './hand.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
@@ -158,6 +160,9 @@ const VAC_PIECES_PER_FRAME = 8;
 const POST_PIECES_PER_FRAME = 3;
 /** Posts farther than this from the player draw no pulled pieces, metres. */
 const POST_FX_RANGE = 45;
+/** Sparks are this bright with reduced flashing (1 without), and a little narrower; there are no bursts. */
+const CALM_SPARKS = 0.35;
+const CALM_SPARK_WIDTH = 0.7;
 
 /** The locker's lamp: lit this long in every period (seconds); well under three flashes a second. */
 const LAMP_PERIOD = 1.2;
@@ -218,6 +223,15 @@ export class GameRenderer {
   private readonly up = new Vector3();
   private readonly fwd = new Vector3();
   private readonly ids = new Uint32Array(8);
+  /** Popping candy: the pieces that popped since the last frame, those near enough to draw, and the caps on what they get. */
+  private readonly popsNew: number[] = [];
+  private readonly popsNear: number[] = [];
+  private readonly sparkCap = new RateCap(SPARK_RATE);
+  private readonly burstCap = new RateCap(BURST_RATE);
+  private readonly blastRate = new Rate(BLAST_RATE);
+  private readonly planned: Planned[] = [];
+  /** Per entry of the frame's removals (sim.fx): 1 + the near pop whose blast took it, 255 for a pop too far to draw, 0 for none. */
+  private readonly blastOf = new Uint8Array(4096);
   private lost = false;
   /** Shadow slots the Pass props use; placed things take the rest. */
   private passBlobs = 0;
@@ -273,6 +287,9 @@ export class GameRenderer {
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
     this.field.reset();
+    this.popsNew.length = 0;
+    this.sparkCap.reset();
+    this.burstCap.reset();
     for (const m of this.passMeshes) {
       this.scene.remove(m);
       m.geometry.dispose();
@@ -380,6 +397,8 @@ export class GameRenderer {
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
     this.tex.setPalette(s.colourBlind);
     setToppingColours(this.assets, s.colourBlind);
+    setCandyFizz(this.assets, s.reduceFlashing);
+    this.fx.uSparkGain.value = s.reduceFlashing ? CALM_SPARKS : 1;
     this.resize(this.width, this.height);
   }
 
@@ -414,7 +433,8 @@ export class GameRenderer {
     if (ev.t === 'pluck') {
       const zone = sim.world.tileZone[tileOfCell(ev.cell)];
       const topping = ZONES[zone - 1].topping;
-      this.fx.pluck(topping, (ev.cell << 4) | ev.slot, ev.index * 0.035);
+      // a piece of popping candy flies as itself; what is poured later is counted with its zone's topping
+      this.fx.pluck(pieceAsset(sim.world, ev.cell, ev.slot), (ev.cell << 4) | ev.slot, ev.index * 0.035);
       this.pouchMix[topping]++;
       if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
       this.pulse = 1;
@@ -422,6 +442,8 @@ export class GameRenderer {
       this.hand.stroke(sim.d.brushRate);
     } else if (ev.t === 'find') {
       this.finds.pickUp(ev.find);
+    } else if (ev.t === 'pop') {
+      this.popsNew.push(ev.cell);
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -472,6 +494,92 @@ export class GameRenderer {
   }
 
   /**
+   * Popping candy that went since the last frame: sparks out of each piece and
+   * a burst where it sat (none with reduced flashing), and some of the
+   * sprinkles its blast took blown up and away from it. Every kind is held to
+   * its rate (pops.ts); past it, fewer and larger sparks stand for more. Pops
+   * too far from the eye draw nothing, but what their blasts took is still
+   * marked so the vac and the posts do not pull it in.
+   */
+  private candyPops(sim: Sim, view: View, dt: number): void {
+    const w = sim.world;
+    const f = sim.fx;
+    const near = this.popsNear;
+    near.length = 0;
+    const mark = this.blastOf;
+    mark.fill(0, 0, f.n);
+    const all = this.popsNew;
+    if (all.length > 0) {
+      for (const cell of all) {
+        const u = ((cell & GU_MASK) + 0.5) * DU;
+        const v = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
+        if (surfDist(view.u, view.v, u, v) <= POP_FX_RANGE && near.length < 254) near.push(cell);
+      }
+      for (let i = 0; i < f.n; i++) {
+        const cell = f.cells[i];
+        for (let k = 0; k < near.length; k++) {
+          if (inBlast(near[k], cell)) {
+            mark[i] = k + 1;
+            break;
+          }
+        }
+        if (mark[i] !== 0) continue;
+        for (const pop of all) {
+          if (inBlast(pop, cell)) {
+            mark[i] = 255;
+            break;
+          }
+        }
+      }
+      all.length = 0;
+    }
+    const calm = this.reduceFlashing;
+    const idOf = (cell: number): number => (cell << 4) | candySlot(w, cell);
+    this.sparkCap.add(near, SPARKS_PER_POP);
+    if (!calm) this.burstCap.add(near, 1);
+    const out = this.planned;
+    this.sparkCap.take(dt, out);
+    for (let i = 0; i < out.length; i++) {
+      this.fx.spark(idOf(out[i].cell), SPARK_WIDTH * out[i].scale * (calm ? CALM_SPARK_WIDTH : 1), (i / Math.max(1, out.length)) * 0.016);
+    }
+    this.burstCap.take(dt, out);
+    for (const b of out) this.fx.burst(idOf(b.cell), BURST_SIZE * b.scale);
+    // pieces blown off: an even sample of what the near blasts took, as many as the rate allows
+    if (near.length === 0) return;
+    let pieces = 0;
+    for (let i = 0; i < f.n; i++) {
+      const k = mark[i];
+      if (k === 0 || k === 255) continue;
+      let m = f.masks[i];
+      while (m !== 0) {
+        m &= m - 1;
+        pieces++;
+      }
+    }
+    const n = this.blastRate.take(pieces, dt);
+    if (n === 0) return;
+    const every = pieces / n;
+    let seen = 0;
+    let next = 0;
+    for (let i = 0; i < f.n && next < n; i++) {
+      const k = mark[i];
+      if (k === 0 || k === 255) continue;
+      const cell = f.cells[i];
+      const pop = near[k - 1];
+      let m = f.masks[i];
+      while (m !== 0 && next < n) {
+        const bit = m & -m;
+        m ^= bit;
+        if (seen++ < Math.floor(next * every)) continue;
+        const slot = 31 - Math.clz32(bit);
+        const az = blastAzimuth(pop, cell) + (cell === pop ? next * 2.4 : (((cell * 7 + slot * 13) % 17) / 17 - 0.5) * 0.6);
+        this.fx.blast(pieceAsset(w, cell, slot), (cell << 4) | slot, az, (next / n) * 0.016);
+        next++;
+      }
+    }
+  }
+
+  /**
    * Pieces pulled off the glaze since the last frame by the vac (into its
    * nozzle) and by the suction posts near the player (into their intakes), a few
    * a frame, nearest first for the vac. The buffer is cleared by the caller.
@@ -494,17 +602,19 @@ export class GameRenderer {
     let vac = 0;
     let post = 0;
     for (let i = 0; i < f.n && (vac < VAC_PIECES_PER_FRAME || post < POST_PIECES_PER_FRAME); i++) {
+      // what a candy blast took was blown off, not pulled in (a chain the vac or a post set off)
+      if (this.blastOf[i] !== 0) continue;
       const isVac = f.src[i] === SRC_VAC;
       if (isVac ? vac >= VAC_PIECES_PER_FRAME : f.src[i] !== SRC_POSTS || post >= POST_PIECES_PER_FRAME) continue;
       const cell = f.cells[i];
       const mouth = isVac ? 0 : this.postFor(sim, cell);
       if (mouth < 0) continue;
-      const topping = ZONES[sim.world.tileZone[tileOfCell(cell)] - 1].topping;
       let m = f.masks[i];
       while (m !== 0) {
         const bit = m & -m;
         m ^= bit;
         const slot = 31 - Math.clz32(bit);
+        const topping = pieceAsset(sim.world, cell, slot);
         if (isVac) {
           this.fx.pull(topping, (cell << 4) | slot, 0, VAC_FLIGHT, vac / VAC_PIECES_PER_FRAME / 60);
           if (++vac >= VAC_PIECES_PER_FRAME) break;
@@ -717,7 +827,7 @@ export class GameRenderer {
     if (aim.ok && aim.n > 0) {
       for (let i = 0; i < aim.n && i < 8; i++) {
         const cell = aim.cells[i];
-        const tp = ZONES[sim.world.tileZone[tileOfCell(cell)] - 1].topping;
+        const tp = pieceAsset(sim.world, cell, aim.slots[i]);
         if (topping < 0) topping = tp;
         if (tp !== topping) continue;
         this.ids[n++] = (cell << 4) | aim.slots[i];
@@ -824,6 +934,7 @@ export class GameRenderer {
       this.pourPieces(sim, sim.s.pourRunN - this.pourSeen);
       this.pourSeen = sim.s.pourRunN;
     }
+    this.candyPops(sim, view, dt);
     this.pulls(sim, view);
     (this.fx.uCamRight.value as Vector3).copy(this.right);
     (this.fx.uCamUp.value as Vector3).copy(this.up);

@@ -36,3 +36,13 @@ shelf are the reference player's game at 2:00, with twelve finds picked up by th
 | `pass-shelf-1280x800.jpg` | Two metres in front of the Lost & Found shelf at the Pass, two hours in | The shelf under its enamel sign: nine finds on the top board and three on the middle one, each in its own place, as large as the place allows and clear of its neighbours (flat ones leaning back to show their face), a manila label under each; the bottom board empty; out of reach, so the prompt is the chute's |
 | `fork-1280x800.jpg` | The dowsing fork held out nine metres from a find off to the right, with the needle and the readout | The fork in the hand from the bottom right corner, its four tines up and in, clear of the gauge; the gauge: a dial with its arrow up and to the right, WARMER, four of five segments lit, "9 m"; the reticle free |
 | `map-find-1280x800.jpg` | The map with a find marked on it | A manila tag with a "?" beside the player's arrow near the Pass; "A find, marked" in the key with the same tag |
+
+## Popping candy
+
+One more, made the same way with the build that put popping candy on screen (D141), opened and looked
+at on 2026-12-10: a fresh shift with every zone certified, two metres from a vein of 41 pieces (zone 4,
+Hundreds & Thousands), 0.15 s after the pluck that set it off, the view raised a little after the pluck.
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `candy-chain-1280x800.jpg` | A popping-candy chain 0.15 s after the pluck | Below the reticle a patch of clean pink glaze cleared out of the confetti, its edge square where the blasts stopped; a row of bursts (pink-white puffs with short rays) where the pieces are popping; sparks and pieces blown off flying up and away over the patch; further pieces of popping candy (small clusters of pink, blue and white granules) in the confetti at the right, not yet reached; the counter rolling and "0.00140% cleared"; the pouch at 1 (the chain is paid without it) |
