@@ -53,7 +53,7 @@ def site(url: str) -> str:
     h = urlparse(url.strip()).netloc.lower()
     h = re.sub(r"^www\d?\.", "", h)
     parts = h.split(".")
-    if len(parts) >= 3 and parts[-2] in ("co", "ac", "gov", "org", "com", "edu", "net") and len(parts[-1]) == 2:
+    if len(parts) >= 3 and parts[-2] in ("co", "ac", "gov", "gouv", "gob", "go", "govt", "gc", "org", "com", "edu", "net") and len(parts[-1]) == 2:
         return ".".join(parts[-3:])
     return ".".join(parts[-2:]) if len(parts) >= 2 else h
 

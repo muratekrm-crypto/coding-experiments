@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A: `check_ledger.py` now tells state institutions apart under gouv.fr, go.jp, gob.*,
+  govt.nz and gc.ca (e.g. the Archives nationales and the Ministère des Armées are two sites); `find_passage.py`
+  is quick only with `--in <prefix>`: give the slug prefix of the sources you mean.
 - 2026-12-09, closing the pilot: after the second check comes a re-check (`tools/RECHECK.md`) of what the
   writer changed: a row is `corrected` only once its new wording has been through it (§9).
 - 2026-12-09, after the pilot's second check: §6a lessons (the cut is a claim; titles on the date shown;
