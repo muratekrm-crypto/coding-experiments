@@ -211,6 +211,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Ernest F. Fisher | Ernest F. Fisher | historian (U.S. Army official history, Cassino to the Alps) |
 | L. F. Ellis | L. F. Ellis | historian (UK official history, Victory in the West) |
 | Richard G. Davis | Richard G. Davis | historian (Center for Air Force History) |
+| King Michael (of Romania) | Kral Mihai | king of Romania; with opposition politicians overthrew Antonescu on 23 August 1944 |
+| Ion Antonescu | Ion Antonescu (narration: Antonescu) | Romania’s leader (Conducător) until 23 August 1944 |
+| Dietrich von Choltitz | Dietrich von Choltitz (narration: von Choltitz) | German general; commander in Paris from 1 August 1944; surrendered on 25 August 1944 |
+| Leclerc | Leclerc | French general; directions and ledger only (the NARA shot card calls him “Lt Gen Jacques Leclerc”) |
+| Carel Blazer | Carel Blazer | Dutch photographer (Prinsengracht 263, around 1947) |
+| Maciej Żuczkowski | Maciej Żuczkowski | historian; author of an IPN article on the Wola massacre (2023) |
+| Axel Bangert | Axel Bangert | curator, Deutsches Historisches Museum; author of a DHM journal article (2025) |
+| Winfried Heinemann | Winfried Heinemann | historian; author of the NDB-online article on von Choltitz |
 
 ## Places
 | English | Turkish |
@@ -498,6 +506,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Antwerp | Anvers |
 | the Tyrrhenian Sea | Tiren Denizi (map label tiren denizi) |
 | Utah, Omaha, Gold, Juno, Sword (the Normandy beaches) | Utah, Omaha, Gold, Juno, Sword |
+| Wola (district of Warsaw) | Wola (Varşova’nın Wola semti) |
+| Westerbork (transit camp; map label westerbork) | Westerbork (Westerbork kampı) |
+| Prinsengracht 263 (Amsterdam) | Prinsengracht 263 (capitals PRİNSENGRACHT 263) |
+| the Eiffel Tower | Eyfel Kulesi (capitals EYFEL KULESİ) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -615,6 +627,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | State Archives of Belgium (CegeSoma) | Belçika Devlet Arşivleri (CegeSoma) |
 | Eisenhower Presidential Library | Eisenhower Başkanlık Kütüphanesi |
 | Center for Air Force History | ABD Hava Kuvvetleri Tarih Merkezi |
+| Maria Austria Instituut (MAI), Amsterdam | Maria Austria Instituut (MAI) (directions only) |
+| NDB-online (Neue Deutsche Biographie) | NDB-online (Neue Deutsche Biographie) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
