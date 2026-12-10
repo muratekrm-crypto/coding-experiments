@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch D (episode 38): `tools/check_reading.py` reads an on-screen item from its “ to the ” that
+  matches it, so a quotation nested inside an item (“‘…by the term “Associated Nations” was meant…’”) is counted
+  whole; write nested quotations with the usual marks.
 - 2026-12-10, batch D (episode 38): the Office of the Historian's "Milestones" essays are retired and count for no
   claim (HANDBOOK §2); FRUS stays accepted. Episodes that cited them are being given other sources at stage 5.
 - 2026-12-10, batch D (episode 31): `tools/check_reading.py` now counts a headline carried across a cut as the rule

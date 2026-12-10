@@ -26,6 +26,9 @@ episode 31). Lines are classified from the ON-SCREEN TEXT entry:
     METİN", or before a closing "· TRANSLATION" / "· ÇEVİRİ" marker, are counted, and an item that starts with one of
     those is a credit (not counted); the closing marker may name the language ("· ALMANCADAN ÇEVİRİ").
   - Turkish capitals are folded ("İ", "I" → "i") when a line is compared with the narration.
+  - An item may quote inside itself (“‘…by the term “Associated Nations” was meant…’”): a “ inside an item opens a
+    nested quotation and its ” closes it, so the item runs to the ” that matches its own “ (decided 2026-12-10,
+    episode 38).
 
 Usage: python3 -I tools/check_reading.py [--only 19,21] [--quiet]
 """
@@ -38,7 +41,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import epparse  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QUOTE_RE = re.compile(r"“([^”]*)”")
 CARRY_RE = re.compile(r"headline stays on (?:over|across) the cut and fades out at (\d+):(\d{2}(?:\.\d+)?)")
 LABEL_WORDS = (
     "ARCHIVE", "MAP", "DOCUMENT", "RECONSTRUCTION", "TITLE", "PHOTOGRAPHED", "PHOTOGRAPH:", "FILMED", "RELEASED",
@@ -55,6 +57,27 @@ DATE_RE = re.compile(r"^(?:(?:\d{1,2}(?:[–-]\d{1,2})? )?(?:%s)(?: \d{4})?|\d{4
 # (“‘…mutually to respect…’”) starts with a quotation mark or an ellipsis and is counted.
 QUOTE_START = ("‘", "’", "'", '"', "…", "...")
 MAP_MAX_WORDS = 4
+
+
+def screen_items(text: str) -> list[str]:
+    """The ON-SCREEN TEXT items: each runs from its “ to the ” that matches it, so a quotation nested inside an item
+    stays in it. Text outside any item is ignored."""
+    out, buf, depth = [], [], 0
+    for ch in text:
+        if ch == "“":
+            if depth:
+                buf.append(ch)
+            depth += 1
+        elif ch == "”" and depth:
+            depth -= 1
+            if depth:
+                buf.append(ch)
+            else:
+                out.append("".join(buf))
+                buf = []
+        elif depth:
+            buf.append(ch)
+    return out
 
 
 def _norm(t: str) -> str:
@@ -113,7 +136,7 @@ def check(path: str, pace: int, hand: list | None = None) -> list[str]:
         text = sc["text"].strip()
         if not text or text in ("—", "-"):
             continue
-        items = QUOTE_RE.findall(text)
+        items = screen_items(text)
         lines = [c for c in classify(items) if c[0] == "line" and c[2] > 0 and not spoken(c[1], sc["narr"])]
         if not lines:
             continue
@@ -125,7 +148,7 @@ def check(path: str, pace: int, hand: list | None = None) -> list[str]:
                 t = int(m.group(1)) * 60 + float(m.group(2))
                 if t > sc["end"]:
                     fade = t
-        nxt = QUOTE_RE.findall(scenes[k + 1]["text"]) if k + 1 < len(scenes) else []
+        nxt = screen_items(scenes[k + 1]["text"]) if k + 1 < len(scenes) else []
         carried = {s for _, s, _ in lines if fade is not None and s in nxt}
         extra = (fade - sc["end"]) if carried else 0.0
         if epparse.narrated(sc):
