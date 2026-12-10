@@ -288,6 +288,8 @@ export interface Sim {
   colonyTarget: Int32Array;
   /** True while the inlet being poured into takes less than the funnel gives (the HUD says so). */
   pourSaturated: boolean;
+  /** Hookup: the inlet the player's collected sprinkles go straight down this tick, or -1. */
+  hooked: number;
 }
 
 export function freshDerived(): Derived {
@@ -327,6 +329,7 @@ export function attachSim(world: World, s: GameState): Sim {
     colonyKey: [],
     colonyTarget: new Int32Array(16).fill(-1),
     pourSaturated: false,
+    hooked: -1,
   };
   return sim;
 }

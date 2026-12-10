@@ -6,9 +6,9 @@
 // banked while the button is up.
 
 import { TOPPINGS } from '../content/toppings.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOLS } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC, TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
-import { dcos, dsin, wrapPi } from './dmath.ts';
+import { DEG, HALF_PI, PI, dcos, dsin, wrapPi } from './dmath.ts';
 import {
   CELL_H,
   DU,
@@ -17,6 +17,7 @@ import {
   GU_MASK,
   GU_SHIFT,
   GV,
+  ROW_V,
   R_TUBE,
   V_MAX,
   castAim,
@@ -30,7 +31,7 @@ import {
   variantOfRoll,
 } from './geom.ts';
 import { pay, removeBitsFx, removeBits, removeLastSprinkle } from './removal.ts';
-import { BTN_USE, DT, SRC_BRUSH, SRC_SCRAPER, SRC_TWEEZERS, type InputFrame, type Sim } from './state.ts';
+import { BTN_USE, DT, SRC_BRUSH, SRC_SCRAPER, SRC_TWEEZERS, SRC_VAC, type InputFrame, type Sim } from './state.ts';
 
 const _hit = new Float64Array(2);
 const _d2 = new Float64Array(8);
@@ -133,11 +134,21 @@ function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last'): void {
   }
 }
 
-/** Put freshly removed sprinkles in the pouch. */
+/** Room for what the tools collect: the pouch's, or no limit while hooked up to an inlet. */
+export function pouchRoom(sim: Sim): number {
+  return sim.hooked >= 0 ? HOOKED_ROOM : sim.d.pouchCap - sim.s.pouchN;
+}
+const HOOKED_ROOM = 1 << 20;
+
+/** Put freshly removed sprinkles in the pouch, or straight down the tube while hooked up (paid at once). */
 export function collect(sim: Sim, n: number, zone: number, src: number, hand: boolean): void {
   const s = sim.s;
   const mc = (hand ? sim.valHand[zone] : sim.valTool[zone]) * n;
   s.valueBy[src] += mc;
+  if (sim.hooked >= 0) {
+    pay(sim, mc);
+    return;
+  }
   const wasFull = s.pouchN >= sim.d.pouchCap;
   s.pouchN += n;
   s.pouchMc += mc;
@@ -179,7 +190,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     if (pressed && certBlocked > 0) blockedEvent(sim, 'cert');
     return;
   }
-  const room = d.pouchCap - s.pouchN;
+  const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
     return;
@@ -196,7 +207,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     const h = slotHash(cell, slot);
     const variant = variantOfRoll(slotRoll(h), TOPPINGS[ZONES[zone - 1].topping].variants.length);
     collect(sim, 1, zone, SRC_TWEEZERS, true);
-    sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone, variant, index: done, toPouch: true });
+    sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone, variant, index: done, toPouch: sim.hooked < 0 });
     done++;
   }
   if (done > 0) {
@@ -260,39 +271,57 @@ function gatherDisc(sim: Sim, au: number, av: number, radius: number): number {
 }
 
 /**
- * Remove the gathered candidates into the pouch, nearest first, at most `room`
- * of them. Returns how many came off.
+ * Remove up to `room` of the gathered candidates, nearest first. A Clean Sweep
+ * set off along the way can take some of the chosen ones with it; the next
+ * nearest are then taken in their place, so no tool spends its rate on
+ * sprinkles a sweep already removed. Returns how many came off by the tool's
+ * own action (the sweep's stragglers are credited separately).
  */
 function takeCandidates(sim: Sim, room: number, src: number): number {
   const n = _cand.n;
   if (n === 0 || room <= 0) return 0;
-  const order = _cand.order;
-  for (let i = 0; i < n; i++) order[i] = i;
-  if (n > room) {
-    const d2 = _cand.d2;
-    // insertion sort is fine: discs and strips hold a few dozen sprinkles
-    for (let i = 1; i < n; i++) {
-      const o = order[i];
-      let j = i - 1;
-      while (j >= 0 && d2[order[j]] > d2[o]) {
-        order[j + 1] = order[j];
-        j--;
-      }
-      order[j + 1] = o;
-    }
-  }
-  const take = n < room ? n : room;
-  const w = sim.world;
   const s = sim.s;
+  const w = sim.world;
+  const order = _cand.order;
+  const d2 = _cand.d2;
   let done = 0;
-  for (let i = 0; i < take; i++) {
-    const k = order[i];
-    const cell = _cand.cell[k];
-    const bit = 1 << _cand.slot[k];
-    if ((s.rem[cell] & bit) === 0) continue;
-    if (removeBitsFx(sim, cell, bit, src) !== 1) continue;
-    collect(sim, 1, w.tileZone[tileOfCell(cell)], src, false);
-    done++;
+  for (let pass = 0; pass < 8 && done < room; pass++) {
+    const want = room - done;
+    let k = 0;
+    const all = n <= want;
+    if (all) {
+      // everything fits: take it all, in the order gathered
+      for (let i = 0; i < n; i++) order[k++] = i;
+    } else {
+      // the nearest `want` still on the glaze, in order (a bounded insertion)
+      for (let i = 0; i < n; i++) {
+        if ((s.rem[_cand.cell[i]] & (1 << _cand.slot[i])) === 0) continue;
+        const di = d2[i];
+        if (k === want) {
+          if (di >= d2[order[k - 1]]) continue;
+          k--;
+        }
+        let j = k++;
+        while (j > 0 && d2[order[j - 1]] > di) {
+          order[j] = order[j - 1];
+          j--;
+        }
+        order[j] = i;
+      }
+    }
+    let skipped = 0;
+    for (let q = 0; q < k; q++) {
+      const c = order[q];
+      const cell = _cand.cell[c];
+      const bit = 1 << _cand.slot[c];
+      if ((s.rem[cell] & bit) === 0 || removeBitsFx(sim, cell, bit, src) !== 1) {
+        skipped++;
+        continue;
+      }
+      collect(sim, 1, w.tileZone[tileOfCell(cell)], src, false);
+      done++;
+    }
+    if (all || skipped === 0 || k < want) break;
   }
   return done;
 }
@@ -303,7 +332,7 @@ function useBrush(sim: Sim, held: boolean, pressed: boolean): void {
   const d = sim.d;
   const aim = sim.aim;
   if (!held || !aim.ok || p.cd > 0) return;
-  const room = d.pouchCap - s.pouchN;
+  const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
     return;
@@ -326,7 +355,7 @@ function useScraper(sim: Sim, held: boolean): void {
   const d = sim.d;
   if (p.load > 0) p.load--;
   if (!held) return;
-  const room = d.pouchCap - s.pouchN;
+  const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
     return;
@@ -384,6 +413,186 @@ function useScraper(sim: Sim, held: boolean): void {
   if (n > 0) p.load = TOOL_TUNING.bladeLoadTicks;
 }
 
+// --- the crumb vac -------------------------------------------------------------
+//
+// The cone lies on the glaze: its apex is the nozzle, vacNozzle in front of the
+// feet along the aim heading; it opens vacCone degrees to either side and
+// reaches vacRange metres. (The donut is large: over 9.5 m the surface bends by
+// less than 0.8 m, so a cone on the surface is what a cone through the air would
+// cover.) It pulls the nearest sprinkles first, vacSuction a second.
+//
+// Cells are gathered in distance bands from the apex, and gathering stops one
+// band after enough sprinkles are found. A band is wider than twice a cell's
+// half-diagonal, so every sprinkle nearer than the last one taken has been seen:
+// nearest first is exact, and a full cone costs a few cells a tick, not thousands
+// of sprinkles.
+
+/** Width of a distance band, metres: at least twice the largest cell half-diagonal. */
+const BAND_W = 0.5;
+/** Largest cell half-diagonal on the glaze, metres (outer rows: 0.35 m by 0.21 m cells). */
+const CELL_HALF_DIAG = 0.21;
+const MAX_BANDS = 64;
+const MAX_CONE_CELLS = 1 << 14;
+const _cone = {
+  n: 0,
+  cell: new Int32Array(MAX_CONE_CELLS),
+  band: new Uint8Array(MAX_CONE_CELLS),
+  order: new Int32Array(MAX_CONE_CELLS),
+  start: new Int32Array(MAX_BANDS + 1),
+};
+
+/** The vac's nozzle on the glaze: writes u, v into out. */
+export function vacNozzle(sim: Sim, out: Float64Array | number[]): void {
+  const p = sim.s.p;
+  const noz = TOOL_TUNING.vacNozzle;
+  out[0] = p.u + (noz * dcos(p.aimYaw)) / ringAt(p.v);
+  out[1] = p.v + (noz * dsin(p.aimYaw)) / R_TUBE;
+}
+
+const _noz = new Float64Array(2);
+
+/**
+ * Gather into _cand the sprinkles in the vac's cone, at least the nearest `want`
+ * of them (fewer only if the cone holds fewer). Returns how many cells in the
+ * cone were skipped for lack of a certificate.
+ */
+function gatherCone(sim: Sim, want: number): number {
+  const s = sim.s;
+  const w = sim.world;
+  const d = sim.d;
+  _cand.n = 0;
+  _cone.n = 0;
+  vacNozzle(sim, _noz);
+  const au = _noz[0];
+  const av = _noz[1];
+  const yaw = s.p.aimYaw;
+  const cy = dcos(yaw);
+  const sy = dsin(yaw);
+  const ring = ringAt(av);
+  const reach = d.vacRange;
+  const half = d.vacCone * DEG;
+  const cosH = dcos(half);
+  const tanH = dsin(half) / cosH;
+  // bounding box of the sector, in metres from the apex
+  let x0 = 0;
+  let x1 = 0;
+  let y0 = 0;
+  let y1 = 0;
+  for (let k = 0; k < 7; k++) {
+    // the two edges, the axis, and the four compass headings that fall inside the cone
+    let a: number;
+    if (k < 3) a = yaw + (k - 1) * half;
+    else {
+      a = (k - 3) * HALF_PI - PI;
+      const off = wrapPi(a - yaw);
+      if (off > half || off < -half) continue;
+    }
+    const x = reach * dcos(a);
+    const y = reach * dsin(a);
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+  }
+  const pad = CELL_HALF_DIAG;
+  const i0 = Math.floor((au + (x0 - pad) / ring) / DU);
+  const i1 = Math.floor((au + (x1 + pad) / ring) / DU);
+  let j0 = Math.floor((av + (y0 - pad) / R_TUBE + V_MAX) / DV);
+  let j1 = Math.floor((av + (y1 + pad) / R_TUBE + V_MAX) / DV);
+  if (j0 < 0) j0 = 0;
+  if (j1 > GV - 1) j1 = GV - 1;
+  const far = (reach + pad) * (reach + pad);
+  const side = pad / cosH;
+  let blocked = 0;
+  const count = _cone.start;
+  count.fill(0);
+  // the cells the cone touches, each with its distance band
+  for (let j = j0; j <= j1; j++) {
+    const dy = (ROW_V[j] - av) * R_TUBE;
+    for (let i = i0; i <= i1; i++) {
+      const cell = (j << GU_SHIFT) | (i & GU_MASK);
+      if (s.rem[cell] === 0) continue;
+      const dx = ((i + 0.5) * DU - au) * ring;
+      const a = dx * cy + dy * sy;
+      if (a < -pad) continue;
+      const b = -dx * sy + dy * cy;
+      const r2 = a * a + b * b;
+      if (r2 > far) continue;
+      if ((b < 0 ? -b : b) - a * tanH > side) continue;
+      if (s.zoneCert[w.tileZone[tileOfCell(cell)]] !== 1) {
+        blocked++;
+        continue;
+      }
+      if (_cone.n >= MAX_CONE_CELLS) continue;
+      let band = Math.floor(Math.sqrt(r2) / BAND_W);
+      if (band >= MAX_BANDS) band = MAX_BANDS - 1;
+      _cone.cell[_cone.n] = cell;
+      _cone.band[_cone.n] = band;
+      _cone.n++;
+      count[band + 1]++;
+    }
+  }
+  // order the cells by band (a counting sort)
+  for (let b = 1; b <= MAX_BANDS; b++) count[b] += count[b - 1];
+  for (let k = 0; k < _cone.n; k++) _cone.order[count[_cone.band[k]]++] = k;
+  // count[b] now marks the end of band b; walk the bands outward
+  const r2max = reach * reach;
+  let k = 0;
+  let extra = false;
+  for (let band = 0; band < MAX_BANDS && k < _cone.n; band++) {
+    const end = count[band];
+    for (; k < end; k++) {
+      const cell = _cone.cell[_cone.order[k]];
+      let m = s.rem[cell];
+      if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        const h = slotHash(cell, slot);
+        const dx = wrapPi(slotU(cell, slot, h) - au) * ring;
+        const dy = (slotV(cell, slot, h) - av) * R_TUBE;
+        const a = dx * cy + dy * sy;
+        if (a <= 0) continue;
+        const b = -dx * sy + dy * cy;
+        const d2 = a * a + b * b;
+        if (d2 > r2max || (b < 0 ? -b : b) > a * tanH) continue;
+        if (_cand.n < MAX_AREA) {
+          _cand.cell[_cand.n] = cell;
+          _cand.slot[_cand.n] = slot;
+          _cand.d2[_cand.n] = d2;
+          _cand.n++;
+        }
+      }
+    }
+    if (_cand.n >= want) {
+      if (extra) break;
+      extra = true;
+    }
+  }
+  return blocked;
+}
+
+/** The crumb vac: hold to pull the sprinkles in the cone, nearest first. */
+function useVac(sim: Sim, held: boolean, pressed: boolean): void {
+  const p = sim.s.p;
+  const d = sim.d;
+  if (!held || p.cd > 0) return;
+  const room = pouchRoom(sim);
+  if (room <= 0) {
+    blockedEvent(sim, 'full');
+    return;
+  }
+  // as many as the time owed allows: each sprinkle costs 1/vacSuction s
+  let want = Math.floor(-p.cd * d.vacSuction) + 1;
+  if (want > room) want = room;
+  if (want > MAX_AREA) want = MAX_AREA;
+  const blocked = gatherCone(sim, want);
+  const n = takeCandidates(sim, want, SRC_VAC);
+  if (n > 0) p.cd += n / d.vacSuction;
+  else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
+}
+
 export function useTool(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
   const p = s.p;
@@ -403,6 +612,9 @@ export function useTool(sim: Sim, inp: InputFrame): void {
       break;
     case TOOL_SCRAPER:
       useScraper(sim, held);
+      break;
+    case TOOL_VAC:
+      useVac(sim, held, pressed);
       break;
     default:
       break;

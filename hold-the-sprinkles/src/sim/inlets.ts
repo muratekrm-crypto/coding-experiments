@@ -31,6 +31,28 @@ export function inletInReach(sim: Sim): number {
   return best;
 }
 
+/**
+ * Hookup: the nearest inlet within hookup range of the player, or -1 (also -1
+ * before the hookup is bought). Whatever the player's tools collect goes
+ * straight down it, paid at once, and the pouch drains into it as at an inlet.
+ */
+export function hookupInlet(sim: Sim): number {
+  if (sim.d.hookupUnlocked < 1) return -1;
+  const s = sim.s;
+  const p = s.p;
+  let best = -1;
+  let bestD = sim.d.hookupRange;
+  for (let i = 0; i < s.inlets.length; i++) {
+    const inl = s.inlets[i];
+    const d = surfDist(p.u, p.v, inl.u, inl.v);
+    if (d <= bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
 /** Sprinkles a second the player can pour right now (Infinity with instant deposit). */
 export function pourSpeed(sim: Sim): number {
   const d = sim.d;
@@ -56,7 +78,8 @@ export function updatePour(sim: Sim, inp: InputFrame): void {
     endPour(sim);
     return;
   }
-  const idx = inletInReach(sim);
+  const near = inletInReach(sim);
+  const idx = near >= 0 ? near : sim.hooked;
   if (idx < 0) {
     endPour(sim);
     return;
