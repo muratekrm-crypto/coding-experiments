@@ -18,7 +18,8 @@ ON-SCREEN TEXT entry:
   - an item of at most four words with no capital letter, not starting with a quotation mark or an ellipsis, is a map
     label (not counted); a lower-case quotation ("‘…mutually to respect…’") is counted;
   - in any other item, only the words before "SOURCE(S):" / "KAYNAK(LAR):" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE
-    METİN" are counted, and an item that starts with one of those is a credit (not counted).
+    METİN", or before a closing "· TRANSLATION" / "· ÇEVİRİ" marker, are counted, and an item that starts with one of
+    those is a credit (not counted).
 
 Usage: python3 -I tools/check_reading.py [--only 19,21] [--quiet]
 """
@@ -37,7 +38,7 @@ LABEL_WORDS = (
     "ARŞİV", "HARİTA", "BELGE", "CANLANDIRMA", "BAŞLIK", "FOTOĞRAF", "ÇEKİM", "GÖSTERİM", "YAYIM",
     "DIRECT QUOTATION", "DOĞRUDAN ALINTI",
 )
-CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)")
+CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)|·\s*(?:TRANSLATION|ÇEVİRİ)\s*$")
 MONTHS = ("JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|"
           "OCAK|ŞUBAT|MART|NİSAN|MAYIS|HAZİRAN|TEMMUZ|AĞUSTOS|EYLÜL|EKİM|KASIM|ARALIK")
 # A second date item (“OCTOBER 1942”, “31 JULY 1932”, “1933–1945”) is a stamp, not a line to read.
