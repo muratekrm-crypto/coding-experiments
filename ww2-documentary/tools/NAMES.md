@@ -262,6 +262,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Stumpff | Stumpff | signed at Berlin-Karlshorst, 8–9 May 1945 (first name not used; ep42) |
 | Arthur Tedder | Arthur Tedder | signed at Berlin-Karlshorst for the Western Allies (rank not used; ep42) |
 | Timofey Melnik | Timofey Melnik (capitals TİMOFEY MELNİK) | photographer, as the Museum Berlin-Karlshorst credits him |
+| Henry L. Stimson | Henry L. Stimson | U.S. Secretary of War 1940–1945 (episode 43) |
+| George L. Harrison | George L. Harrison | special consultant to the Secretary of War; sender of the cable of 16 July 1945 |
+| Hasan Saka | Hasan Saka | Foreign Minister of Türkiye; signed the United Nations Charter for Türkiye, 26 June 1945 |
+| J. Robert Oppenheimer | J. Robert Oppenheimer | director of the Los Alamos laboratory (caption, episode 43) |
+| Carl Spaatz | Carl Spaatz | U.S. Army Air Forces general; addressee of the order of 25 July 1945 |
+| McLain | McLain | UN photographer (credit “UN Photo/McLain”) |
+| Vincent C. Jones | Vincent C. Jones | historian (U.S. Army Center of Military History, Manhattan: The Army and the Atomic Bomb, 1985) |
+| Kenneth Harris | Kenneth Harris | biographer (Attlee, 1982) |
+| F. G. Gosling | F. G. Gosling | historian (U.S. Department of Energy, The Manhattan Project, 1999) |
+| Virginia Grant | Virginia Grant | author (Los Alamos National Laboratory, 2020) |
 
 ## Places
 | English | Turkish |
@@ -590,6 +600,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Tokyo Bay | Tokyo Körfezi |
 | Reims | Reims (capitals REİMS) |
 | Berlin-Karlshorst | Berlin-Karlshorst |
+| New Mexico | New Mexico |
+| Cecilienhof Palace (Potsdam) | Cecilienhof Sarayı |
+| Kokura | Kokura |
+| Niigata | Niigata |
+| jornada del muerto (map label) | jornada del muerto |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -736,6 +751,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Hiroshima Prefecture | Hiroşima İl Yönetimi |
 | Hiroshima Peace Culture Foundation | Hiroşima Barış Kültürü Vakfı |
 | National Archives of Japan | Japonya Ulusal Arşivi |
+| United Nations | Birleşmiş Milletler |
+| Los Alamos National Laboratory | Los Alamos Ulusal Laboratuvarı |
+| Labour Party (Britain) | İşçi Partisi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -966,3 +984,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Central European Time | Orta Avrupa saati |
 | undertaking (Reims, 7 May 1945) | taahhüt |
 | Soviet headquarters | Sovyet karargâhı |
+| Secretary of War (U.S.) | Savaş Bakanı |
+| Potsdam Conference (17 July – 2 August 1945) | Potsdam Konferansı |
+| Potsdam Declaration (26 July 1945) | Potsdam Bildirisi |
+| Charter of the United Nations | Birleşmiş Milletler Şartı |
+| Trinity test (16 July 1945) | Trinity denemesi |
+| Los Alamos laboratory | Los Alamos laboratuvarı |
+| zero point (Trinity test site, map label) | sıfır noktası |
+| north / west / south shelter (Trinity test site, map labels) | kuzey / batı / güney sığınağı |
