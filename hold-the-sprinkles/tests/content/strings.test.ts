@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
-import { catKey, pseudo, tableKeys } from '../../src/i18n/index.ts';
+import { catKey, detectLocale, pseudo, tableKeys } from '../../src/i18n/index.ts';
+import { SETTING_SECTIONS } from '../../src/ui/settings.ts';
 
 const en = EN as Record<string, string>;
 const tr = TR as Record<string, string>;
@@ -25,6 +26,15 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('string table', () => {
+  it('starts in the first language of the browser it has, and in English otherwise', () => {
+    expect(detectLocale(['tr-TR', 'en-US'])).toBe('tr');
+    expect(detectLocale(['TR'])).toBe('tr');
+    expect(detectLocale(['de-DE', 'tr', 'en'])).toBe('tr');
+    expect(detectLocale(['en-GB', 'tr-TR'])).toBe('en');
+    expect(detectLocale(['de-DE', 'fr-FR'])).toBe('en');
+    expect(detectLocale([])).toBe('en');
+  });
+
   it('has the same keys in English and Turkish, with the same placeholders, and nothing empty', () => {
     expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
     for (const k of Object.keys(en)) {
@@ -47,7 +57,8 @@ describe('string table', () => {
       if (f.includes(join('content', 'strings'))) continue;
       for (const m of readFileSync(f, 'utf8').matchAll(/['"`]([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)['"`]/g)) literals.add(m[1]);
     }
-    const implied = new Set<string>(tableKeys());
+    // the settings screen labels each row from its setting's name
+    const implied = new Set<string>([...tableKeys(), ...SETTING_SECTIONS.flatMap((sec) => sec.rows.map((r) => `set.${r.key}`))]);
     const unused = Object.keys(en).filter((k) => !literals.has(k) && !implied.has(k));
     expect(unused).toEqual([]);
   });

@@ -18,10 +18,12 @@ import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
 import type { Controls } from './controls.ts';
 import { Interact } from './interact.ts';
-import type { SaveManager, UiMemory } from './save.ts';
+import type { UiMemory } from './save.ts';
 
 const AUTOSAVE_SECONDS = 30;
-/** After a purchase the game is saved this soon (a held buy button saves once, at the end). */
+/** Seconds between drawn frames while quiet. */
+const QUIET_FRAME = 0.125;
+/** After a purchase or a milestone the game is saved this soon (a held buy button saves once, at the end). */
 const SAVE_AFTER_BUY = 1.5;
 
 function wrapPi(a: number): number {
@@ -35,8 +37,9 @@ export interface GameParts {
   hud: Hud;
   audio: AudioEngine;
   sfx: Sfx;
-  saves: SaveManager;
   settings: SettingsStore;
+  /** Write the open shift (the shift manager); absent while no shift is open. */
+  saveShift?: () => Promise<boolean>;
   /** Other listeners for simulation events (screens). */
   listeners?: ((ev: SimEvent, sim: Sim) => void)[];
   /** True while a screen is open over the world. */
@@ -68,6 +71,9 @@ export class Game {
   private raf = 0;
   /** Set by tests that drive the clock themselves. */
   manualClock = false;
+  /** Nothing is being played (the title is up): draw a few frames a second, not sixty. */
+  quiet = false;
+  private quietFor = 0;
   private readonly view: View = { u: 0, v: 0, eye: EYE_HEIGHT, yaw: 0, pitch: 0, speed: 0, yawRate: 0, pitchRate: 0 };
   private readonly aimOut = { yaw: 0, pitch: 0 };
 
@@ -108,8 +114,17 @@ export class Game {
     const loop = (now: number): void => {
       this.raf = requestAnimationFrame(loop);
       if (this.manualClock) return;
-      const dt = this.last < 0 ? 1 / 60 : Math.min(0.1, (now - this.last) / 1000);
+      let dt = this.last < 0 ? 1 / 60 : Math.min(0.1, (now - this.last) / 1000);
       this.last = now;
+      if (this.quiet) {
+        // A still picture behind the title: the gamepad is read every frame,
+        // the world is drawn a few times a second (it is not moving).
+        this.parts.input.poll(now);
+        this.quietFor += dt;
+        if (this.quietFor < QUIET_FRAME) return;
+        dt = Math.min(0.1, this.quietFor);
+        this.quietFor = 0;
+      }
       this.frame(dt);
     };
     this.raf = requestAnimationFrame(loop);
@@ -148,6 +163,8 @@ export class Game {
       sfx.event(ev, sim);
       hud.event(ev, sim);
       for (const fn of extra) fn(ev, sim);
+      // milestones are saved soon after, like purchases
+      if (ev.t === 'cert' || ev.t === 'zoneDone') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     sim.ev.length = 0;
   }
@@ -229,6 +246,12 @@ export class Game {
   }
 
   save(): Promise<boolean> {
-    return this.parts.saves.save(this.sim, { yaw: this.parts.controls.yaw, pitch: this.parts.controls.pitch, ui: this.parts.uiMemory?.() });
+    this.saveIn = AUTOSAVE_SECONDS;
+    return this.parts.saveShift ? this.parts.saveShift() : Promise.resolve(false);
+  }
+
+  /** What a save keeps besides the simulation: where the camera looks, what the interface remembers. */
+  extras(): { yaw: number; pitch: number; ui?: UiMemory } {
+    return { yaw: this.parts.controls.yaw, pitch: this.parts.controls.pitch, ui: this.parts.uiMemory?.() };
   }
 }

@@ -18,6 +18,10 @@ import type { Settings } from '../platform/settings.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
+import type { ShiftManager } from '../app/shift.ts';
+import { slotKey, type Part, type Slots } from '../app/slots.ts';
+import type { SaveRecord } from '../app/save.ts';
+import type { TitleScreen } from '../ui/title.ts';
 
 export interface TestHooks {
   /** Marker string the production-build test searches for. */
@@ -45,7 +49,7 @@ export interface TestHooks {
   /** Staging only: add money (mc) to the wallet, as if earned. */
   grant(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
-  screen(name: 'catalog' | 'clock' | null): void;
+  screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
   openScreen(): string | null;
   /** Start placing a free inlet or colony (the ghost follows the aim). */
@@ -74,6 +78,54 @@ export interface TestHooks {
    * texture must hold every cell's count.
    */
   honesty(): Honesty;
+  /** On the title, or at work. */
+  mode(): 'title' | 'play';
+  /** The open slot, or null on the title. */
+  slot(): number | null;
+  /** The state the open shift began with (tick and hash, before any tick was played), or null. */
+  begun(): { tick: number; hash: string; fromBackup: boolean } | null;
+  /** The time cards as the title last showed them. */
+  cards(): CardView[];
+  /** The title's reachable buttons, in focus order: data-key (cards), class name otherwise. */
+  titleControls(): string[];
+  /** The open shift's saving so far. */
+  saving(): SavingView | null;
+  /** The untouched world's save parts have been made (new shifts start from them). */
+  savePartsReady(): boolean;
+  /**
+   * Staging: damage a stored part of a slot the way a bad disk would (one byte
+   * of one region changed, the checksums left as they were). Part defaults to
+   * the newest save.
+   */
+  damage(slot: number, part?: Part): Promise<boolean>;
+  /** Keys held in storage (null when storage is unavailable). */
+  stored(): Promise<string[] | null>;
+  /** Re-read the slots and redraw the title. */
+  refresh(): Promise<void>;
+}
+
+export type ScreenName = 'catalog' | 'clock' | 'settings' | 'credits';
+
+export interface CardView {
+  slot: number;
+  state: 'empty' | 'ok' | 'damaged' | 'foreign';
+  tick: number | null;
+  remaining: number | null;
+  why: string | null;
+  busy: boolean;
+  hasDamaged: boolean;
+}
+
+export interface SavingView {
+  saves: number;
+  /** The longest stretch of main-thread work in the last save, and over every save of this shift since it was opened. */
+  lastBlockMs: number;
+  longestBlockMs: number;
+  lastSavedAt: number;
+  trouble: string | null;
+  stored: boolean;
+  ticks: { main: number | null; stage: number | null; ten: number | null; session: number | null };
+  logEntries: number;
 }
 
 export interface Honesty {
@@ -102,16 +154,29 @@ declare global {
 
 /** Screens owned by the entry point, for staging. */
 export interface ScreenHooks {
-  open(name: 'catalog' | 'clock'): void;
+  open(name: ScreenName): void;
   close(): void;
   current(): string | null;
 }
 
-export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks): void {
+/** The title and the shift manager, owned by the entry point. */
+export interface ShiftHooks {
+  mode(): 'title' | 'play';
+  shift(): ShiftManager;
+  begun(): { tick: number; hash: string; fromBackup: boolean } | null;
+  slots: Slots;
+  title: TitleScreen;
+}
+
+export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks, shifts?: ShiftHooks): void {
   const g = game;
   const need = (): Game => {
     if (!g) throw new Error('the game did not start');
     return g;
+  };
+  const needShifts = (): ShiftHooks => {
+    if (!shifts) throw new Error('no shifts');
+    return shifts;
   };
   const hooks: TestHooks = {
     marker: 'hts-test-hooks',
@@ -350,6 +415,71 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
       }
       return h;
+    },
+    mode() {
+      return needShifts().mode();
+    },
+    slot() {
+      return needShifts().shift().slot;
+    },
+    begun() {
+      return needShifts().begun();
+    },
+    cards() {
+      return needShifts()
+        .shift()
+        .cards.map((c) => {
+          const st = c.state;
+          const info = st.t === 'empty' ? null : st.info;
+          return {
+            slot: c.slot,
+            state: st.t,
+            tick: info ? info.tick : null,
+            remaining: info ? info.remaining : null,
+            why: st.t === 'damaged' || st.t === 'foreign' ? st.why : null,
+            busy: c.busy,
+            hasDamaged: c.hasDamaged,
+          };
+        });
+    },
+    titleControls() {
+      return needShifts()
+        .title.controls()
+        .map((b) => b.dataset.key ?? b.dataset.locale ?? b.className);
+    },
+    saving() {
+      const sh = needShifts().shift();
+      const w = sh.writer;
+      if (!w) return null;
+      return { saves: w.saves, lastBlockMs: w.lastBlockMs, longestBlockMs: w.longestBlockMs, lastSavedAt: w.lastSavedAt, trouble: w.trouble, stored: w.stored, ticks: w.ticks(), logEntries: sh.log.entries.length };
+    },
+    savePartsReady() {
+      return needShifts().slots.pristine !== null;
+    },
+    async damage(slot, part) {
+      const store = needShifts().slots.store;
+      if (!store) return false;
+      let p: Part | undefined = part;
+      if (!p) {
+        const meta = (await store.get(slotKey(slot, 'meta'))) as { main?: Part } | null;
+        p = meta?.main;
+      }
+      if (!p) return false;
+      const rec = (await store.get(slotKey(slot, p))) as SaveRecord | null;
+      if (!rec || !Array.isArray(rec.regions) || rec.regions.length === 0) return false;
+      const regions = rec.regions.map((r) => new Uint8Array(r));
+      const r = regions[Math.min(3, regions.length - 1)];
+      r[r.length >> 1] ^= 0x5a;
+      const bad: SaveRecord = { ...rec, regions };
+      await store.commit([bad]);
+      return true;
+    },
+    async stored() {
+      const store = needShifts().slots.store;
+      return store ? (await store.keys()).sort() : null;
+    },
+    refresh() {
+      return needShifts().shift().refresh();
     },
   };
   window.__hts = hooks;

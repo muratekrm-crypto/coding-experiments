@@ -1,0 +1,265 @@
+// The title screen: Continue, New shift, Settings, Credits and the language on
+// the left; the three save slots as time cards on the right. It shows what the
+// slots hold and passes the player's choices on; the shift manager decides
+// what happens (app/shift.ts). Dialogs for confirmations and for telling the
+// player what happened to a save appear over it.
+
+import type { Card } from '../app/slots.ts';
+import { ZONES } from '../content/zones.ts';
+import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, t, type Locale } from '../i18n/index.ts';
+import type { UiNav } from '../platform/input.ts';
+import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import { Dialog, type DialogButton } from './dialog.ts';
+import { el, setText } from './dom.ts';
+import { focusFirst, focusables, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
+
+export type CardAction = 'play' | 'export' | 'import' | 'clear' | 'exportDamaged';
+
+export interface TitleHost {
+  continue(): void;
+  newShift(): void;
+  settings(): void;
+  credits(): void;
+  language(l: Locale): void;
+  card(slot: number, action: CardAction): void;
+}
+
+export interface TitleState {
+  cards: Card[];
+  /** The slot Continue opens (the newest intact save), or null for none. */
+  continueSlot: number | null;
+  storage: 'ok' | 'off' | 'full';
+  /** The donut is still being made: the slot buttons wait. */
+  preparing: boolean;
+}
+
+/** Shift time on a card, from ticks. */
+export function shiftTime(ticks: number): string {
+  return fmtDuration(Math.floor(ticks / 60));
+}
+
+export class TitleScreen {
+  readonly root: HTMLElement;
+  private readonly host: TitleHost;
+  private readonly main: HTMLElement;
+  private readonly name: HTMLElement;
+  private readonly diner: HTMLElement;
+  private readonly btnContinue: HTMLButtonElement;
+  private readonly continueSub: HTMLElement;
+  private readonly btnNew: HTMLButtonElement;
+  private readonly btnSettings: HTMLButtonElement;
+  private readonly btnCredits: HTMLButtonElement;
+  private readonly lang: HTMLElement;
+  private readonly note: HTMLElement;
+  private readonly cardsTitle: HTMLElement;
+  private readonly cardList: HTMLElement;
+  readonly dialog: Dialog;
+  private state: TitleState = { cards: [], continueSlot: null, storage: 'ok', preparing: true };
+  private shown = false;
+  /** The control that last had the focus, to go back to after Settings or Credits. */
+  private lastFocus: HTMLElement | null = null;
+  /** Where show() put the focus, while the player has not moved it. */
+  private autoFocus: HTMLElement | null = null;
+
+  constructor(parent: HTMLElement, host: TitleHost) {
+    this.host = host;
+    this.root = el('div', 'title-screen hidden', parent);
+    this.main = el('div', 'title-layout', this.root);
+    const left = el('div', 'title-left', this.main);
+    this.name = el('h1', 'title-name', left);
+    this.diner = el('p', 'title-diner', left);
+    const menu = el('nav', 'title-menu', left);
+    const button = (cls: string, fn: () => void): HTMLButtonElement => {
+      const b = el('button', `title-btn ${cls}`, menu);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      return b;
+    };
+    this.btnContinue = button('continue', () => host.continue());
+    this.continueSub = document.createElement('small');
+    this.btnNew = button('new', () => host.newShift());
+    this.btnSettings = button('settings', () => host.settings());
+    this.btnCredits = button('credits', () => host.credits());
+    this.lang = el('div', 'title-lang', left);
+    this.lang.setAttribute('role', 'radiogroup');
+    for (const l of LOCALES) {
+      const b = el('button', 'title-lang-btn', this.lang);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.lang = l;
+      b.dataset.locale = l;
+      b.textContent = LOCALE_NAMES[l];
+      b.addEventListener('click', () => host.language(l));
+    }
+    this.note = el('p', 'title-note', left);
+    this.note.setAttribute('role', 'status');
+
+    const right = el('section', 'title-cards', this.main);
+    this.cardsTitle = el('h2', 'title-cards-head', right);
+    this.cardList = el('div', 'title-card-list', right);
+    this.dialog = new Dialog(this.root, this.main);
+    this.main.addEventListener('focusin', (e) => {
+      if (e.target instanceof HTMLElement) this.lastFocus = e.target;
+    });
+    this.relabel();
+  }
+
+  get open(): boolean {
+    return this.shown;
+  }
+
+  /** Show the title; the focus goes back where it was if that control is still there. */
+  show(): void {
+    this.shown = true;
+    this.root.classList.remove('hidden');
+    const back = this.lastFocus;
+    if (back && back.isConnected && !(back as HTMLButtonElement).disabled && !back.closest('.hidden')) back.focus({ preventScroll: true });
+    else this.focusDefault();
+  }
+
+  /** Continue when there is a shift to continue, otherwise New shift (the first enabled control while the donut is made). */
+  private focusDefault(): void {
+    focusFirst(this.main, this.btnContinue.disabled ? this.btnNew : this.btnContinue);
+    this.autoFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  hide(): void {
+    this.shown = false;
+    this.dialog.cancel();
+    this.root.classList.add('hidden');
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }
+
+  relabel(): void {
+    setText(this.name, t('app.title'));
+    setText(this.diner, t('app.diner'));
+    this.btnNew.textContent = t('title.newShift');
+    this.btnSettings.textContent = t('title.settings');
+    this.btnCredits.textContent = t('title.credits');
+    this.lang.setAttribute('aria-label', t('set.language'));
+    setText(this.cardsTitle, t('title.cards'));
+    this.render(this.state);
+  }
+
+  /** Show what the slots hold now. */
+  render(state: TitleState): void {
+    const ready = this.state.preparing && !state.preparing;
+    this.state = state;
+    const cont = state.continueSlot !== null ? state.cards.find((c) => c.slot === state.continueSlot) : undefined;
+    this.btnContinue.textContent = t('title.continue');
+    this.btnContinue.disabled = !cont || state.preparing;
+    this.btnContinue.classList.toggle('hidden', !cont);
+    if (cont && cont.state.t === 'ok') {
+      this.continueSub.textContent = t('title.continueSlot', { slot: cont.slot, time: shiftTime(cont.state.info.tick) });
+      this.btnContinue.appendChild(this.continueSub);
+    }
+    this.btnNew.disabled = state.preparing;
+    const here = getLocale();
+    for (const b of this.lang.querySelectorAll<HTMLElement>('[role="radio"]')) b.setAttribute('aria-checked', String(b.dataset.locale === here));
+    const note = state.preparing ? t('title.preparing') : state.storage === 'off' ? t('title.storageOff') : state.storage === 'full' ? t('title.storageFull') : '';
+    setText(this.note, note);
+    this.note.classList.toggle('warn', !state.preparing && state.storage !== 'ok');
+
+    // Rebuild the cards, keeping the focus on the same button if it was on one.
+    const focused = document.activeElement as HTMLElement | null;
+    const keep = focused && this.cardList.contains(focused) ? `${focused.dataset.slot}:${focused.dataset.action}` : null;
+    this.cardList.textContent = '';
+    for (const c of state.cards) this.drawCard(c, state);
+    if (keep) this.cardList.querySelector<HTMLElement>(`[data-key="${keep}"]`)?.focus({ preventScroll: true });
+    // The donut is ready and the buttons with it: the focus moves to Continue or
+    // New shift, unless the player has already put it somewhere.
+    if (ready && this.shown && !this.dialog.open) {
+      const now = document.activeElement;
+      if (!now || now === document.body || !this.main.contains(now) || now === this.autoFocus) this.focusDefault();
+    }
+  }
+
+  private drawCard(c: Card, state: TitleState): void {
+    const st = c.state;
+    const card = el('article', `timecard state-${st.t}${c.busy ? ' busy' : ''}`, this.cardList);
+    card.dataset.slot = String(c.slot);
+    const stub = el('div', 'tc-stub', card);
+    stub.setAttribute('aria-hidden', 'true');
+    el('span', 'tc-num', stub).textContent = String(c.slot);
+    const body = el('div', 'tc-body', card);
+    const head = el('div', 'tc-head', body);
+    const title = el('h3', 'tc-title', head);
+    title.textContent = t('card.slot', { n: c.slot });
+    title.id = `tc-title-${c.slot}`;
+    card.setAttribute('aria-labelledby', title.id);
+    if (st.t === 'damaged') el('span', 'tc-stamp', head).textContent = t('card.damaged');
+    if (st.t === 'foreign') el('span', 'tc-stamp other', head).textContent = t('card.foreign');
+    if (c.busy) el('span', 'tc-busy', head).textContent = t('card.busy');
+
+    const info = st.t === 'empty' ? null : st.info;
+    if (st.t === 'empty') el('p', 'tc-empty', body).textContent = t('card.empty');
+    else if (info) {
+      const dl = el('dl', 'tc-lines', body);
+      const line = (k: Parameters<typeof t>[0], v: string, cls = ''): void => {
+        const row = el('div', `tc-line ${cls}`, dl);
+        el('dt', '', row).textContent = t(k);
+        el('dd', '', row).textContent = v;
+      };
+      line('card.shiftTime', shiftTime(info.tick));
+      const cleared = 1 - info.remaining / TOTAL_SPRINKLES;
+      line('card.cleared', `${fmtPercent(cleared)} · ${t('card.left', { n: fmtInt(info.remaining) })}`);
+      line('card.earned', fmtMoney(info.earned));
+      line('card.zones', t('card.zonesValue', { n: info.zones, total: ZONES.length }));
+      line('card.lastPunch', fmtWhen(info.savedAt), 'when');
+    }
+    if (st.t === 'damaged') el('p', 'tc-note', body).textContent = t('card.damagedNote');
+    if (st.t === 'foreign') el('p', 'tc-note', body).textContent = t('card.foreignNote');
+
+    const actions = el('div', 'tc-actions', body);
+    const act = (action: CardAction, label: string, main = false, enabled = true): void => {
+      const b = el('button', main ? 'tc-main' : 'tc-small', actions);
+      b.type = 'button';
+      b.textContent = label;
+      b.dataset.slot = String(c.slot);
+      b.dataset.action = action;
+      b.dataset.key = `${c.slot}:${action}`;
+      b.disabled = !enabled;
+      b.setAttribute('aria-describedby', title.id);
+      b.addEventListener('click', () => this.host.card(c.slot, action));
+    };
+    const canPlay = !state.preparing && !c.busy;
+    const stored = state.storage !== 'off';
+    if (st.t === 'empty') act('play', t('card.start'), true, canPlay);
+    else if (st.t === 'ok') act('play', t('card.clockIn'), true, canPlay);
+    else if (st.t === 'damaged') act('play', t('card.open'), true, canPlay);
+    if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
+    if (st.t === 'damaged' || c.hasDamaged) act('exportDamaged', t('card.exportDamaged'));
+    act('import', t('card.import'), false, stored && !c.busy && !state.preparing);
+    if (st.t !== 'empty' || c.hasDamaged) act('clear', t('card.clear'), false, !c.busy);
+  }
+
+  /** Ask something over the title. */
+  ask(lines: readonly string[], buttons: readonly DialogButton[], cancelId = 'cancel'): Promise<string> {
+    return this.dialog.ask(lines, buttons, cancelId);
+  }
+
+  /** Tell the player something; resolves when they close it. */
+  async say(lines: readonly string[]): Promise<void> {
+    await this.dialog.ask(lines, [{ id: 'close', label: t('ui.close'), primary: true }], 'close');
+  }
+
+  nav(n: UiNav): void {
+    if (this.dialog.open) {
+      this.dialog.nav(n);
+      return;
+    }
+    if (n === 'up') moveFocus(this.main, -1);
+    else if (n === 'down') moveFocus(this.main, 1);
+    else if (n === 'left' || n === 'right') {
+      const dir = n === 'left' ? -1 : 1;
+      if (!nudgeFocused(this.main, dir)) moveFocus(this.main, dir);
+    } else if (n === 'accept') {
+      if (!pressFocused(this.main)) focusFirst(this.main);
+    }
+  }
+
+  /** Buttons that can be reached, for tests and the gamepad. */
+  controls(): HTMLElement[] {
+    return focusables(this.main);
+  }
+}

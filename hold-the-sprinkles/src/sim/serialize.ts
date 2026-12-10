@@ -86,18 +86,33 @@ const LITTLE_ENDIAN = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
 
 /** Encode one region of the mask. The result is little-endian 16-bit words. */
 export function encodeRegion(world: World, s: GameState, r: number): Uint8Array {
+  return encodeRegionCells(world, regionCells(s.rem, r), r);
+}
+
+/** A copy of one region's remaining-sprinkle masks, row by row (much quicker than encoding them). */
+export function regionCells(rem: Uint16Array, r: number): Uint16Array {
   const out = new Uint16Array(REGION_W * REGION_H);
   const c0 = (r & 7) * REGION_W;
   const r0 = (r >> 3) * REGION_H;
-  const rem = s.rem;
+  for (let row = 0; row < REGION_H; row++) {
+    const base = ((r0 + row) << GU_SHIFT) + c0;
+    out.set(rem.subarray(base, base + REGION_W), row * REGION_W);
+  }
+  return out;
+}
+
+/** Encode one region from a copy of its masks made by regionCells. */
+export function encodeRegionCells(world: World, cells: Uint16Array, r: number): Uint8Array {
+  const out = new Uint16Array(REGION_W * REGION_H);
+  const c0 = (r & 7) * REGION_W;
+  const r0 = (r >> 3) * REGION_H;
   const orig = world.orig;
   let k = 0;
   for (let row = r0; row < r0 + REGION_H; row++) {
     const base = row << GU_SHIFT;
     for (let col = c0; col < c0 + REGION_W; col++) {
-      const cell = base | col;
-      const m = rem[cell];
-      out[k++] = m === 0 ? 0xffff : orig[cell] & ~m;
+      const m = cells[k];
+      out[k++] = m === 0 ? 0xffff : orig[base | col] & ~m;
     }
   }
   const bytes = new Uint8Array(out.buffer);
@@ -195,6 +210,20 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number 
     histN: 1,
   } as unknown as SaveHeader;
   return { header, from };
+}
+
+/**
+ * Why this build cannot read a header at all (a format, state schema or world
+ * version it does not know), or null when it can try. A save this build cannot
+ * read is kept and reported, never taken for damage.
+ */
+export function unreadable(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'object') return 'header';
+  const h = raw as Record<string, unknown>;
+  if (h.format !== 1 && h.format !== SAVE_FORMAT) return `format ${String(h.format)}`;
+  if (h.format === SAVE_FORMAT && h.schema !== STATE_SCHEMA) return `schema ${String(h.schema)}`;
+  if (h.worldGen !== WORLD_GEN_VERSION || h.worldTable !== WORLD_TABLE_VERSION) return 'world version';
+  return null;
 }
 
 const num = (x: unknown, what: string): number => {

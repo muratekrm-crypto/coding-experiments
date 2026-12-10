@@ -2,7 +2,8 @@
 // screen gives the pointer back (the page releases it, so it can be taken again
 // without a new click) and puts input in the menu context; the world keeps
 // running. One press of Escape or the gamepad's back button closes the screen,
-// and the key that opened a screen closes it again.
+// and the key that opened a screen closes it again. A screen opened from the
+// title or the break card (settings, credits) returns there instead of to play.
 
 import type { Input, UiNav } from '../platform/input.ts';
 import type { Hud } from '../ui/hud.ts';
@@ -15,13 +16,18 @@ export interface Screen {
   nav(n: UiNav): void;
 }
 
+/** What a screen was opened over, and what closing it returns to. */
+export type ScreenBase = 'play' | 'title' | 'pause';
+
 export class Screens {
   current: Screen | null = null;
+  /** What the current screen was opened over. */
+  base: ScreenBase = 'play';
   private readonly input: Input;
   private readonly controls: Controls;
   private readonly hud: Hud;
-  /** Called after a screen closes and play resumes. */
-  onClose: (() => void) | null = null;
+  /** Called after a screen closes, with what it returned to. */
+  onClose: ((base: ScreenBase) => void) | null = null;
 
   constructor(input: Input, controls: Controls, hud: Hud) {
     this.input = input;
@@ -34,9 +40,10 @@ export class Screens {
     });
   }
 
-  open(screen: Screen): void {
+  open(screen: Screen, base: ScreenBase = 'play'): void {
     if (this.current === screen) return;
     if (this.current) this.current.hide();
+    else this.base = base;
     this.current = screen;
     this.controls.release();
     this.input.setContext('menu');
@@ -52,9 +59,13 @@ export class Screens {
     this.current = null;
     s.hide();
     this.hud.root.classList.remove('screen-open');
-    if (this.input.dragLook) this.input.setContext('play');
-    else this.input.requestLock(true);
-    this.onClose?.();
+    const base = this.base;
+    this.base = 'play';
+    if (base === 'play') {
+      if (this.input.dragLook) this.input.setContext('play');
+      else this.input.requestLock(true);
+    } else if (base === 'pause') this.hud.setOverlay('resume');
+    this.onClose?.(base);
   }
 
   toggle(screen: Screen): void {

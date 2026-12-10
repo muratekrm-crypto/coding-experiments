@@ -14,6 +14,6 @@ export { place, pickup, spotRefusal, freeToPlace, placedInlets, type PlaceKind }
 export { updateCrew, colonyIdle, tilesInRange, CREW_EVERY } from './crew.ts';
 export { recent, fillCounters, type Window } from './history.ts';
 export { estimateGain, paybackSeconds, rawRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
-export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, makeHeader, migrateHeader, restoreState, regionOfTile, type SaveHeader } from './serialize.ts';
+export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, encodeRegionCells, regionCells, makeHeader, migrateHeader, restoreState, regionOfTile, unreadable, type SaveHeader } from './serialize.ts';
 export * as geom from './geom.ts';
 export * as dmath from './dmath.ts';

@@ -218,3 +218,164 @@ Numbered, newest last. One or two sentences of reasoning each.
   zone 2 at about 0:55, and the zone-finished beats close the longest novelty gaps (about 10-16 minutes,
   was 16-19). Prices were refitted to the plan afterwards (D34's procedure); the fit raised inlet permit
   level 1 back to $12, which made one seed's first inlet late (22:14), so that level stays at $6.
+- **D53. The Supply Locker screen.** Rows follow the table order within each branch. A row is maxed,
+  planned (not built yet), locked (requirement missing), affordable, near (the money covers 70% of the
+  price) or short. At most two locked items are shown per group, so the next goals are visible without
+  a wall of padlocks. Holding the buy button (mouse, Enter or the pad's A) buys again after 0.35 s and
+  then every 0.12 s; each purchase stamps PAID on its row (1.1 s, fades in the last 28%). A branch's tab
+  blinks from the moment the branch opens until the player looks at it, whether or not the screen is
+  open. The game saves 1.5 s after a purchase (a burst of purchases is one save).
+- **D54. What Interact does, in order.** (1) Standing at an inlet with something in the pouch: pour.
+  (2) At the Supply Locker: open the catalog. (3) At the Time Clock: open it. (4) The reticle within
+  0.9 m of a placed inlet or colony (within placing reach): pick it up, refunded in full. (5) Owning an
+  inlet or colony not yet placed: take it out to place (inlets first). While placing, the tool rests
+  out of view, a ghost shows the spot and its range (green or red with the reason), Use sets it down
+  and Interact puts it away. The order puts the frequent action first and never makes a pickup happen
+  by accident at the Pass.
+- **D55. The lane lock holds the walking heading, not the view.** C (or the pad's X) toggles it; the
+  heading at the press is kept for movement while the view and the aim stay free, so a straight lane
+  can be pushed while looking at the edge of the last one. The HUD foot line says it is on. The faint
+  lane guide remembers the last straight run of the scraper at least 3 m long (a turn of more than
+  0.5 rad from its direction ends a run) and draws the edge of that lane on the player's side.
+- **D56. Ant trails are honest about the rate.** Ants march from the colony to the cell it works with
+  spacing and speed chosen so that ants passing a point per second equal the colony's sprinkles per
+  second (speed 0.22 m/s, gap 0.22 / rate); past 55 a second the gap stays at 4.5 cm and the speed is
+  capped at 2.5 m/s, so the trail looks busy instead of streaking. At most 400 trail metres are drawn
+  in all, colonies in the order they were placed; the six placed things nearest the player cast a soft
+  shadow on the glaze.
+- **D57. Shares and progress are formatted differently.** Progress (the percentage removed) keeps many
+  decimals and never rounds up (D21). A share of time or income (Time Clock, payback saving) shows a
+  whole percent at 10% and above and one decimal below, also rounded down: "37%", "4.5%".
+- **D58. The rates panel appears with the first crew.** The heads-up rates panel (you and each crew
+  type, sprinkles a second and money a minute, with a trend arrow) is hidden until a crew exists,
+  since a one-line comparison with nothing is noise, and it refreshes once a second so the numbers can
+  be read.
+- **D59. Menus use paint containment.** In Chromium with SwiftShader a strip of the WebGL canvas above
+  a floating menu card was culled by the compositor and the page background showed through. `contain:
+  paint` on `.menu` (which already clips its content) stops it; nothing visible changes otherwise.
+- **D60. `__hts.play()` draws without ticking (amends D32).** It runs its ticks through the scripted
+  input, then draws one frame with the game paused. Before, the drawn frame also ticked with the idle
+  controls' input, which stopped a scripted walk and hid the lane guide in staged screens.
+- **D61. The layout check is clip-aware.** The screen fixtures flag an element only for the part of it
+  that is actually visible: its box is intersected with every ancestor that clips (overflow not
+  visible) before it is compared with the viewport. A row scrolled out of a list is not off-screen
+  text. This corrects a false alarm; nothing that can be seen escapes the check.
+- **D62. Sounds added in M2 and how they are checked.** Stamp, drawer, tile, shimmer, chord, jingle,
+  brush, scrape, set and pickup are synthesised like the rest (D23). The sound-bank test lists every
+  kind with its length band, checks that the bank holds exactly those kinds, that the four loops
+  (rattle, shimmer, brush, scrape) have no seam, that the zone jingle is the longest one-shot, that the
+  buy sound climbs in ten 0.7-semitone steps and stops, and that the brush and scrape texture follows
+  the stroke rate with a capped gain and pitch.
+- **D63. Gloss wipes and the colour wave wait for M6.** A finished tile is marked by its sound and by
+  the clean glaze itself (the glaze gets glossier as a cell empties); a finished zone by its jingle and
+  a HUD line with the bonus. The travelling colour wave over a finished zone and the gloss wipe over a
+  finished tile are not drawn yet, and the M2 screenshots show tiles and zones finishing without them.
+  They come with the art pass in M6.
+- **D64. Slot layout and backup ages.** Each slot keeps `n/a` and `n/b` (the newest save and the one
+  before it: a save goes to the older of the two and the index `n/meta` flips to it in the same
+  IndexedDB transaction), `n/stage` and `n/ten` (the ten-minute backup), `n/session` (the save the
+  session started from) and `n/meta` (which of a and b is newest, the backups' ticks, and what the time
+  card shows, so the title never opens a save to draw a card). Ages are measured in ticks of play, not
+  wall-clock time: the stage copy is promoted to `n/ten` once the newest save is 36,000 ticks (ten
+  minutes) past it, so the ten-minute backup is between ten and twenty minutes of play old. A shift
+  left open on a paused machine therefore does not age its backups.
+- **D65. Checksums and what counts as damage.** Every part of a save (each of the 64 mask regions, the
+  tile flags, the header and the run log) carries a CRC-32, and the record carries a CRC-32 over the
+  compression flag and those sums. A save is damaged when its shape or any sum is wrong, or when it
+  passes the sums but cannot be rebuilt (a count that disagrees with the mask, a region that does not
+  decompress). A save written by a newer format, schema or world version is called foreign, kept as it
+  is, and never offered for repair; the card says it needs a newer version of the game.
+- **D66. Recovery never deletes.** Opening a damaged slot offers the newest backup that passes the same
+  checks, says plainly what failed and how far into the shift the backup was taken, and offers the
+  damaged save for export. Carrying on from the backup moves the damaged save to `n/damaged` (it stays
+  exportable from the card) in the same transaction that makes the backup the newest save. The only
+  ways a save leaves storage are Clear (after a confirmation that names the slot, its time on shift
+  and how much is cleared) and an import over it (after a confirmation that suggests exporting it
+  first).
+- **D67. The save file.** An exported shift is JSON: `game` ("hold-the-sprinkles"), `kind` ("shift"),
+  `file` (1), then the record with its binary parts in base64 and every sum, so an import is checked
+  exactly like a stored save. The name carries the slot and the time on shift
+  (`hold-the-sprinkles-slot-2-1h05m.json`). A file that is not ours, damaged or foreign is refused
+  with a plain message and changes nothing.
+- **D68. The run log.** Kept with the save (its own checksum), capped at 20,000 lines (a whole shift
+  needs about a tenth). Lines: session start (the only wall-clock date in the file), purchase (item,
+  level, price), certificate (price, on credit or not), zone finished (bonus) and a total once a minute
+  of play (remaining, money, earned, removal and value by source group). The CSV export gives seconds,
+  h:mm:ss and sprinkles a second for the tweezers, the other tools and the crew between totals.
+  Milestones join the log when they exist (M4). Nothing is ever sent anywhere.
+- **D69. Autosave moments.** Every 30 s of an open shift; 1.5 s after a purchase, a certificate or a
+  finished zone (one save for a burst); when the page is hidden or closed; and before leaving to the
+  title. A save in progress queues at most one more, which captures the state when it starts. When
+  saving starts to fail, the HUD says so once (storage full, or a plain failure), not on every try.
+- **D70. How a save stays inside its 8 ms budget.** The slot writer keeps each region's compressed
+  bytes and sum and encodes again only regions whose cells changed since the last save. The game is
+  captured in one go (header, tile flags, log, and the masks of the regions to encode) and play goes
+  on while the record is finished: up to four changed regions are encoded at once; more are copied
+  first (a copy is several times quicker than encoding) and encoded a slice at a time, the page
+  getting a turn whenever a stretch reaches 4 ms. A game with nothing removed yet is read from the
+  world's own masks, which never change, so it needs no copy; and the untouched world's parts are
+  made once while the title is up (`pristineParts`), so the first save of a new shift encodes nothing.
+  Compression of all parts runs side by side, and slot reads too: in software rendering every stream
+  step waits for a frame, and 64 steps in a row took about 90 s per save. While the page is hidden a
+  save runs straight through, since hidden pages draw nothing and their timers may fire once a second.
+  Measured (median of five, `tests/budgets/save.test.ts`, Node): an ordinary autosave 0.6 ms at the
+  longest stretch, the first save of a new shift 0.3 ms with the parts made (4.8 ms without), every
+  region changed 5.2 ms, making the parts 5.6 ms. In the browser test build under software rendering
+  (`saves.spec.ts`): 0.7 ms and 2.3 ms. The commit's copy of the records for the database counts too.
+- **D71. One slot, one tab.** A Web Lock named `hold-the-sprinkles/slot-N` is taken with
+  `ifAvailable` before a slot is opened and held while it is open; a slot whose lock is taken shows
+  "open in another tab" on its card, its buttons are off, and a stale click says so in a dialog.
+  Leaving a shift releases the lock and waits until the browser confirms it before the title is
+  redrawn (otherwise the slot just left still read as busy). Where Web Locks do not exist, slots open
+  without them.
+- **D72. When storage is missing or full.** If IndexedDB cannot be opened, the title says so, Import
+  is off, a new shift plays from memory, and export works from the break card, which is the only way
+  to keep it; a hint says this at the start of the shift. A write that fails for quota says "storage is
+  full" in the HUD; the game keeps running and export keeps working. Persistent storage is asked for
+  once, on the first click that starts or opens a shift (a user gesture, so the browser may grant it
+  without a prompt).
+- **D73. The title flow.** Continue opens the slot saved most recently; New shift takes the first empty
+  slot, and when all three hold a shift it says so and points to Continue or Clear (nothing is ever
+  replaced from New shift). Each time card shows time on shift, cleared (percent and sprinkles left),
+  earned, zones open and the last punch. The title draws the Pass behind it with the clock stopped and
+  a frame every 0.125 s (input is still read every frame), so the title costs little on a slow machine. The cards are read again when the
+  page becomes visible or gets focus, so a slot closed in another tab frees up without a reload.
+- **D74. Older saves move into slot 1.** The single save written before slots existed (`slot1` and its
+  backup) becomes slot 1's newest save and session backup, re-sealed with sums, in one transaction
+  that also removes the old keys. It runs once at boot and does nothing after.
+- **D75. Settings shows only what already works.** The screen is built from a table listing settings
+  the game acts on today (language; hold or toggle for use, sprint and steady aim; pour on arrival;
+  mouse and stick sensitivity, inversion, dead zone and curve; field of view, a speed limit, reduced
+  motion, the reticle options, colour-blind colours, brightness and text size; pausing when the window
+  loses focus; payback estimates; volumes; quality and render scale); the rest of the comfort set is
+  added as the things it adjusts arrive (M6). A change is
+  stored at once, apart from saves. Its rows are styled as `.set-row.kind-*`; the earlier `set-<kind>`
+  classes collided with the button classes.
+- **D76. Menus give Tab and Space back to the browser.** While the title, settings, credits or the
+  break card is up, Tab and Space are not captured by the game's input, so keyboard focus moves and
+  buttons press the way they do on any page. During play they keep their game meaning.
+- **D77. The break card without pointer lock.** Escape (or the pad's Start) opens the break card even
+  when the pointer is not locked (drag-to-look, or a browser that refused the lock), and the pad's
+  Start or B closes it; the pad's stick and d-pad move between its buttons and A presses the focused
+  one. On the title the pad navigates the buttons and cards the same way.
+- **D78. A pointer lock that arrives too late is handed back.** Chromium can grant a lock after the
+  page has stopped wanting it (the request was still pending when a dialog opened). The input layer
+  remembers that it gave the lock up while a request was pending and exits a lock that arrives after
+  that, so the cursor never disappears over a dialog. A lock that arrives after the browser reported
+  the request as failed is kept, since the player did ask for it.
+- **D79. `?fresh` in test builds.** With test hooks on, `?fresh` skips the title, clears slot 1 and
+  starts a new shift there, so the older browser tests (which expect to land in a shift) keep working
+  and every test starts from an empty slot. Production builds ignore it.
+- **D80. Where budgets are measured.** Layer 8 starts with the save budget. `tests/budgets/` times
+  the same code in Node, which the brief reads as the target for a laptop-class core: the median of
+  five runs after one warm-up must meet the budget itself; `npm run verify` runs these files one at a
+  time so other tests do not compete for the cores. The browser figures come from the test build under
+  software rendering, which shares the cores with the page: as the brief says, they fail only when
+  the median misses by more than double, and a smaller miss is flagged on the test (an annotation) to
+  be written into `docs/KNOWN_ISSUES.md`. The other budgets join this layer with the late-game
+  fixture (M7).
+- **D81. The Time Clock's graphs and the run log agree by construction.** The Time Clock draws from the
+  simulation's own history ring (D45: saved with the game, deterministic, finer than a minute), and
+  the run log's minute totals are read from the same counters (removal and value by source), so what
+  the player sees and what the exported CSV says cannot drift apart. The run log is what leaves the
+  game as a file; the ring is what the panel needs to draw the last five minutes.

@@ -69,14 +69,58 @@
   policies and band limits pinned to the brief).
 - Tuning aids (not in the pipeline): `tools/balance/try.ts` (one run, a line a minute), `probe.ts` (where
   the time goes in a window), `paybacks.ts` (every open item's payback at a minute), `fit.ts`.
+- The player-facing side (commits dc7bd797, bd8fe454): the Supply Locker catalog screen (cards with
+  state, payback line, PAID stamp, hold to buy, blinking branch tabs; D53), the Interact order and
+  placement mode with a ghost (D54), tool switching and the lane lock with the scraper's lane guide
+  (D55), inlets and colonies drawn with honest ant trails (D56), the brush and the scraper blade in
+  view, the Time Clock (activity shares, rates by source with trend arrows, removal sparkline, one
+  suggestion; D45, D57), the heads-up rates panel once a crew exists (D58), ten new synthesised sounds
+  (D62). Autosave 1.5 s after a purchase.
+- Tests added for it: `tests/rules/clockdata.test.ts` and `uilogic.test.ts` (Time Clock data, card
+  values and stat formats, row states, visible items, ant march, lane guide), the real-input test now
+  buys an item at the Supply Locker and comes back to play (`tests/e2e/toy.lock.spec.ts`, @check), eight
+  new staged screens with layout checks (`tests/e2e/screens.spec.ts`), the sound bank test covers every
+  kind (D62). Screens looked at: `docs/screenshots/m2/README.md`.
+
+- Saves and the title screen: three slots, each with its newest save and three backups of different
+  ages (the previous save, one 10-20 minutes of play old, the session's start; D64), CRC-32 sums per part
+  and per record, damage detected and the newest good backup offered with a plain explanation, the
+  damaged save kept and exportable (D65, D66), a Web Lock per slot (D71), export and import as a file
+  (D67), Clear with a confirmation, persistent storage asked on the first shift click, a plain note and
+  working export when storage is missing or full (D72), the older single save moved into slot 1 (D74),
+  autosave every 30 s, after purchases, certificates and finished zones, and when the page is hidden
+  (D69). A save keeps the main thread at most a few ms at a stretch: only changed regions are encoded,
+  many are copied and encoded a slice at a time, and the untouched world's parts are made while the
+  title is up so a new shift's first save encodes nothing (D70). The run log with CSV export from the
+  Time Clock (D68, D81).
+  The title screen with Continue, New shift, three time cards, Settings, Credits and a language switch
+  (D73); the settings screen built from a table of what already works (D75); credits naming every tool,
+  library and font with its licence and a marked placeholder for the maker. Break card actions
+  (settings, export, leave to the title), keyboard and pad navigation of every menu (D76, D77), and the
+  late pointer lock handed back (D78).
+- Tests added for it: `tests/rules/slots.test.ts` (19: CRC-32 and base64, every part sealed, only
+  changed regions encoded again, a new shift's first save from the prepared parts, the game captured
+  at once while play goes on, the save file round trip and refusals with no settings inside it, backup rotation and ages over
+  50 minutes, the session backup, time cards, damage by checksum and by numbers that do not add up,
+  recovery keeping the damaged save, no good backup, foreign saves kept, a slot open in another tab, a
+  full disk, import into another slot, the legacy move, the run log), and `tests/e2e/saves.spec.ts` in
+  the browser: the save round trip through real
+  clicks with persistent storage asked on that click (@check, an M2 exit item), a save soon after a
+  purchase clicked at the Supply Locker and at once when the page is hidden, the autosave budget
+  (median of several saves), a damaged save recovered from its backup, two tabs on one slot, export
+  and import (including a junk file), Clear with its confirmation, play without storage, the run-log
+  CSV, a Turkish browser starting in Turkish with the language changed on the title and in settings,
+  the title by keyboard alone, and the title, settings and credits screens in English and Turkish with
+  the layout check. A credits test checks that every package the game is built with is credited with
+  the licence it declares; `strings.test.ts` checks the language picked from the browser's list.
+  Screens looked at: `docs/screenshots/m2/README.md`.
+- Layer 8 begins: `tests/budgets/save.test.ts` times saving in Node (D80), run by `npm run verify`.
+- Evidence: see the ledger entries for SAVE-001 to SAVE-013, ONB-006, LOC-012, TECH-026, TECH-040,
+  TECH-041 and TECH-051.
 
 ### Next in M2
-- The player-facing side: catalog UI at the Supply Locker (cards, PAID stamp, payback line, hold to buy),
-  HUD additions (tool, saturation note, placement), the Time Clock panel and its efficiency hint, render
-  and sound for the brush, scraper, inlets and colonies, tool switching and the lane lock.
-- Saves wired to three slots with backups, checksum, autosave on purchase, export/import, and the title
-  screen; the real-input browser test extended to a purchase.
-- Content tables still missing for the whole game (perks, tickets, finds text, achievements, beats).
+- Content tables still missing for the whole game (perks, tickets, finds text, achievements, beats),
+  with planned rows marked; policy tests for the saving rules.
 - Exit: `npm run verify`, ledger, then the first independent review.
 
 ### Open problems

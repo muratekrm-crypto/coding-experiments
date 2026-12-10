@@ -1,30 +1,40 @@
 // Entry point: settings and language first, then the renderer (with a plain
-// message if WebGL 2 is missing), the world, the saved game if there is one,
-// and the loop. Nothing here decides anything about the game itself.
+// message if WebGL 2 is missing), the title screen (up while the donut is
+// made), the world, and the loop. A shift is opened from the title and the
+// shift manager saves it; nothing here decides anything about the game itself.
 
 import './ui/fonts.css';
 import './ui/hud.css';
 import './ui/screens.css';
+import './ui/title.css';
 import { BRANCHES, type Branch } from './content/catalog.ts';
 import { HOUSE_SEED } from './content/zones.ts';
 import { detectLocale, onLocaleChange, setLocale, t, toolNameKey, type Locale } from './i18n/index.ts';
 import { atCatalog } from './sim/catalog.ts';
-import { generateWorld } from './sim/worldgen.ts';
+import { hashState } from './sim/digest.ts';
+import { generateWorld, type World } from './sim/worldgen.ts';
 import { SettingsStore, browserStore } from './platform/settings.ts';
 import { Input, type Action } from './platform/input.ts';
-import { SaveStore } from './platform/storage.ts';
+import { WebLocks } from './platform/locks.ts';
+import { IdbRecords } from './platform/storage.ts';
 import { GameRenderer, type PresetId } from './render/renderer.ts';
 import { loadSignFonts } from './render/signs.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
 import { CatalogScreen } from './ui/catalog.ts';
+import { CreditsScreen } from './ui/credits.ts';
 import { Hud } from './ui/hud.ts';
+import { SettingsScreen } from './ui/settings.ts';
 import { TimeClockScreen } from './ui/timeclock.ts';
+import { TitleScreen } from './ui/title.ts';
 import { applyScale } from './ui/scale.ts';
+import { moveFocus } from './ui/focusnav.ts';
 import { Controls } from './app/controls.ts';
 import { Game } from './app/game.ts';
-import { SaveManager } from './app/save.ts';
 import { Screens } from './app/screens.ts';
+import { ShiftManager } from './app/shift.ts';
+import { Slots } from './app/slots.ts';
+import { pristineParts } from './app/save.ts';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -44,6 +54,11 @@ function softwareRenderer(r: GameRenderer): boolean {
   const ext = gl.getExtension('WEBGL_debug_renderer_info');
   const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   return /swiftshader|llvmpipe|software|basic render/i.test(name);
+}
+
+/** Two animation frames: whatever was just put on the page has been painted. */
+function painted(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 }
 
 async function boot(): Promise<void> {
@@ -70,11 +85,47 @@ async function boot(): Promise<void> {
   renderer.applySettings(settings.s, autoPreset);
   renderer.resize(window.innerWidth, window.innerHeight);
 
-  const seed = __TEST_HOOKS__ && params.has('seed') ? Number(params.get('seed')) >>> 0 : HOUSE_SEED;
-  const world = generateWorld(seed);
-  const saves = new SaveManager(await SaveStore.open());
-  const loaded = params.has('fresh') ? null : await saves.load(world);
-  const sim = loaded ? loaded.sim : Game.newSim(world);
+  // The title goes up first and stays while the donut is made (about a second).
+  // `?fresh` (test builds only) skips it and starts a new shift in slot 1 at once.
+  const skipTitle = __TEST_HOOKS__ && params.has('fresh');
+  let shift: ShiftManager | null = null;
+  // set once the screens exist; the title's buttons wait (disabled) until then
+  let openFromTitle: ((which: 'settings' | 'credits') => void) | null = null;
+  const title = new TitleScreen(ui, {
+    continue: () => shift?.continue(),
+    newShift: () => shift?.newShift(),
+    settings: () => openFromTitle?.('settings'),
+    credits: () => openFromTitle?.('credits'),
+    language: (l) => {
+      if (l === 'en' || l === 'tr') settings.set('language', l);
+    },
+    card: (slot, action) => shift?.card(slot, action),
+  });
+  if (!skipTitle) {
+    title.render({ cards: [], continueSlot: null, storage: 'ok', preparing: true });
+    title.show();
+    await painted();
+  }
+
+  const newSeed = __TEST_HOOKS__ && params.has('seed') ? Number(params.get('seed')) >>> 0 : HOUSE_SEED;
+  const worlds = new Map<number, World>();
+  const worldFor = (seed: number): World => {
+    let w = worlds.get(seed);
+    if (!w) {
+      // one donut is kept at a time: a world is tens of megabytes of masks
+      worlds.clear();
+      w = generateWorld(seed);
+      worlds.set(seed, w);
+    }
+    return w;
+  };
+  const sim = Game.newSim(worldFor(newSeed));
+  const slots = new Slots(await IdbRecords.open(), WebLocks.create());
+  // the parts a new shift's first save is made of, prepared a slice at a time while the title is up
+  void pristineParts(sim.world).then(
+    (p) => (slots.pristine = p),
+    () => undefined,
+  );
 
   const input = new Input(canvas, {
     deadZone: () => settings.s.deadZone,
@@ -83,18 +134,25 @@ async function boot(): Promise<void> {
   });
   const controls = new Controls(input, () => settings.s);
   const hud = new Hud(ui);
+  ui.appendChild(title.root); // the title sits above the HUD
   const audio = new AudioEngine();
   const sfx = new Sfx(audio);
-  const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, saves, settings });
-  game.setSim(sim, loaded ? loaded.extras.yaw : Game.SPAWN_YAW, loaded ? loaded.extras.pitch : -0.32);
+  const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, settings });
+  game.setSim(sim, Game.SPAWN_YAW, -0.32);
+
+  /** Where the player is: on the title, or at work. */
+  let mode: 'title' | 'play' = 'title';
+  game.running = false;
+  game.quiet = true;
+  input.setContext('menu');
+  hud.setOverlay('none');
+  hud.root.classList.add('title-open');
 
   const volumes = (): void => {
     const s = settings.s;
     audio.setVolumes({ master: s.volMaster / 100, music: s.volMusic / 100, sfx: s.volSfx / 100, ambience: s.volAmbience / 100, ui: s.volUi / 100 });
   };
   volumes();
-  if (!saves.available) hud.showHint('hud.storageOff', 8);
-  else if (loaded?.fromBackup) hud.showHint('hud.loadedBackup', 8);
 
   // Screens over the world (the world keeps running), and what Interact and Use
   // do away from the tool: open the Supply Locker, pick up and put down.
@@ -112,15 +170,27 @@ async function boot(): Promise<void> {
       it.start(kind);
     },
   });
-  const clock = new TimeClockScreen(ui, { sim: () => game.sim, close: () => screens.close() });
-  const memory = loaded?.extras.ui;
-  if (memory) {
-    catalog.seenLocker = memory.seenLocker;
-    for (const b of memory.visited) if ((BRANCHES as readonly string[]).includes(b)) catalog.visited.add(b as Branch);
-  }
+  const clock = new TimeClockScreen(ui, { sim: () => game.sim, close: () => screens.close(), exportLog: () => shift?.exportLog() });
+  const settingsScreen = new SettingsScreen(ui, settings, { close: () => screens.close() });
+  const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
+  // Settings and Credits open over the title or the break card and go back there.
+  const openOver = (screen: SettingsScreen | CreditsScreen, base: 'title' | 'pause'): void => {
+    if (base === 'title') title.root.inert = true;
+    screens.open(screen, base);
+  };
+  openFromTitle = (which) => {
+    if (mode === 'title' && !title.dialog.open) openOver(which === 'settings' ? settingsScreen : creditsScreen, 'title');
+  };
+  screens.onClose = (base) => {
+    if (base !== 'title') return;
+    title.root.inert = false;
+    if (mode === 'title') title.show();
+  };
+
   game.parts.listeners = [
-    (ev) => {
+    (ev, s) => {
       catalog.event(ev);
+      shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
     },
@@ -130,7 +200,78 @@ async function boot(): Promise<void> {
   game.parts.onFrame = (dt) => {
     catalog.frame(dt);
     clock.frame(dt);
+    if (mode === 'play') shift?.log.frame(game.sim);
   };
+  game.parts.saveShift = () => (shift && mode === 'play' ? shift.save() : Promise.resolve(false));
+
+  /** The first shift of this visit has been clocked into (the pointer hint shows once). */
+  let started = false;
+  /** Test builds: the state a shift began with, as it came out of its save. */
+  let begun: { tick: number; hash: string; fromBackup: boolean } | null = null;
+  /** Called inside the click that starts or resumes work: take the pointer, start the sound. */
+  const takePointer = (): void => {
+    audio.start();
+    input.requestLock();
+  };
+
+  shift = new ShiftManager({
+    slots,
+    title,
+    worldFor,
+    newSeed: () => newSeed,
+    newSim: (w) => Game.newSim(w),
+    gesture: takePointer,
+    releasePointer: () => input.releaseLock(),
+    began: ({ sim: next, extras, fromBackup }) => {
+      if (__TEST_HOOKS__) begun = { tick: next.s.tick, hash: hashState(next.s), fromBackup };
+      game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : -0.32);
+      it.cancel();
+      catalog.seenLocker = false;
+      catalog.visited.clear();
+      const memory = extras?.ui;
+      if (memory) {
+        catalog.seenLocker = memory.seenLocker;
+        for (const b of memory.visited) if ((BRANCHES as readonly string[]).includes(b)) catalog.visited.add(b as Branch);
+      }
+      if (screens.current) screens.close();
+      title.hide();
+      hud.root.classList.remove('title-open');
+      mode = 'play';
+      game.running = true;
+      game.quiet = false;
+      if (skipTitle && !started) {
+        // test builds: the clock-in card, as before there was a title
+        hud.setOverlay('start');
+      } else if (input.locked || input.dragLook) {
+        input.setContext('play');
+        hud.setOverlay('none');
+        if (input.dragLook) hud.showHint('hud.dragToLook', 6);
+      } else if (!input.lockPending) hud.setOverlay('resume');
+      if (!slots.available) hud.showHint('hud.storageOff', 8);
+      else if (fromBackup) hud.showHint('hud.loadedBackup', 8);
+      else if (!started && !skipTitle) hud.showHint('hud.pointerHint', 6);
+      if (!skipTitle) started = true;
+    },
+    ended: () => {
+      mode = 'title';
+      game.running = false;
+      game.quiet = true;
+      it.cancel();
+      controls.release();
+      if (screens.current) screens.close();
+      input.releaseLock();
+      input.setContext('menu');
+      hud.setOverlay('none');
+      hud.root.classList.add('title-open');
+      title.show();
+    },
+    extras: () => game.extras(),
+    sim: () => game.sim,
+    trouble: (kind) => {
+      if (kind === 'full') hud.showHint('hud.storageFull', 10);
+      else if (kind === 'failed') hud.showHint('hud.saveFailed', 10);
+    },
+  });
 
   const toggleCatalog = (): void => {
     if (screens.current === catalog) {
@@ -184,11 +325,10 @@ async function boot(): Promise<void> {
   };
   controls.onToolRefused = (tool) => hud.showText(t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4);
 
-  // Clock in: take the pointer, start the sound, hand the controls over.
-  let started = false;
+  // The clock-in card (test builds) and the break card: a click gets back to work.
   hud.overlay.addEventListener('click', () => {
-    audio.start();
-    input.requestLock();
+    if (mode !== 'play') return;
+    takePointer();
     if (!started) {
       started = true;
       hud.showHint('hud.pointerHint', 6);
@@ -199,14 +339,20 @@ async function boot(): Promise<void> {
       hud.showHint('hud.dragToLook', 6);
     }
   });
+  hud.onPause = (a) => {
+    if (mode !== 'play') return;
+    if (a === 'settings') openOver(settingsScreen, 'pause');
+    else if (a === 'export') void shift?.exportCurrent();
+    else void shift?.leave();
+  };
   input.onLock((locked) => {
-    // a screen gives the pointer back on purpose: nothing to resume
-    if (screens.current) return;
+    // on the title the pointer is not used; a screen gives it back on purpose
+    if (mode !== 'play' || screens.current) return;
     if (locked) {
       input.setContext('play');
       hud.setOverlay('none');
     } else if (!input.dragLook) {
-      // Escape took the pointer: the world keeps running; a click brings the player back.
+      // Escape took the pointer: the world keeps running; the break card offers the way back.
       input.setContext('menu');
       controls.release();
       hud.setOverlay('resume');
@@ -216,9 +362,58 @@ async function boot(): Promise<void> {
       hud.showHint('hud.dragToLook', 6);
     }
   });
+  // Menus that are forms (the title, settings, credits, dialogs, the break card)
+  // leave Tab and Space to the browser: Tab moves the focus, Space presses.
+  input.passThrough = (code) =>
+    (code === 'key:Tab' || code === 'key:Space') &&
+    (mode === 'title' || screens.current === settingsScreen || screens.current === creditsScreen || (!screens.current && hud.overlayShown === 'resume'));
+  // The break card: Escape (or the gamepad's Start) shows it, a click gets back to work.
+  const takeBreak = (): void => {
+    input.releaseLock();
+    input.setContext('menu');
+    controls.release();
+    hud.setOverlay('resume');
+  };
+  // a gamepad needs no pointer: it goes straight back to work
+  const backToWork = (): void => {
+    input.setContext('play');
+    hud.setOverlay('none');
+  };
+  // The gamepad on the title and on the break card (screens take their own navigation).
+  input.onUiNav((n) => {
+    if (screens.current) return;
+    if (mode === 'title') {
+      title.nav(n);
+      return;
+    }
+    if (hud.overlayShown !== 'resume') return;
+    const card = hud.overlay;
+    if (n === 'back') backToWork();
+    else if (n === 'left' || n === 'up') moveFocus(card, -1);
+    else if (n === 'right' || n === 'down') moveFocus(card, 1);
+    else if (n === 'accept') {
+      const f = document.activeElement;
+      if (f instanceof HTMLElement && card.contains(f) && f.matches('.overlay-action')) f.click();
+      else backToWork();
+    }
+  });
   controls.onAction = (a) => {
     if (screens.action(a)) return;
+    if (mode === 'title') {
+      // the stick also arrives as navigation; the keyboard's movement keys move the focus
+      if (a.startsWith('move') && input.device !== 'kbm') return;
+      if (a === 'pause') title.dialog.cancel();
+      else if (a === 'moveF') title.nav('up');
+      else if (a === 'moveB') title.nav('down');
+      else if (a === 'moveL') title.nav('left');
+      else if (a === 'moveR') title.nav('right');
+      return;
+    }
     switch (a) {
+      case 'pause':
+        if (hud.overlayShown !== 'resume') takeBreak();
+        else if (input.device === 'pad') backToWork();
+        break;
       case 'catalog':
         toggleCatalog();
         break;
@@ -246,23 +441,32 @@ async function boot(): Promise<void> {
     hud.relabel();
     catalog.relabel();
     clock.relabel();
+    settingsScreen.relabel();
+    creditsScreen.relabel();
+    title.relabel();
     renderer.redrawSigns();
   });
   window.addEventListener('resize', () => {
     renderer.resize(window.innerWidth, window.innerHeight);
     applyScale(settings.s.textScale);
   });
+  // Back on the title after a while: another tab may have opened or closed a slot.
+  const refreshTitle = (): void => {
+    if (mode === 'title' && shift && !shift.preparing && !title.dialog.open) void shift.refresh();
+  };
   document.addEventListener('visibilitychange', () => {
     const hidden = document.visibilityState === 'hidden';
     audio.suspend(hidden);
     if (hidden) void game.save();
+    else refreshTitle();
   });
   window.addEventListener('pagehide', () => void game.save());
   window.addEventListener('blur', () => {
     if (settings.s.pauseOnBlur) game.running = false;
   });
   window.addEventListener('focus', () => {
-    game.running = true;
+    if (mode === 'play') game.running = true;
+    else refreshTitle();
   });
 
   let lostNote: HTMLElement | null = null;
@@ -279,15 +483,31 @@ async function boot(): Promise<void> {
   void loadSignFonts().then(() => renderer.redrawSigns());
   game.start();
 
+  await slots.migrateLegacy().catch(() => false);
+  shift.preparing = false;
+  if (skipTitle) await shift.startNow(1);
+  else await shift.refresh();
+
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), loaded: !!loaded, notices: saves.notices }, game, {
+    const named = { catalog, clock, settings: settingsScreen, credits: creditsScreen } as const;
+    m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
-        screens.open(name === 'catalog' ? catalog : clock);
+        if (name === 'settings' || name === 'credits') openOver(named[name], mode === 'title' ? 'title' : 'pause');
+        else screens.open(named[name]);
       },
       close: () => screens.close(),
-      current: () => (screens.current === catalog ? 'catalog' : screens.current === clock ? 'clock' : null),
+      current: () => {
+        for (const [k, v] of Object.entries(named)) if (screens.current === v) return k;
+        return null;
+      },
+    }, {
+      mode: () => mode,
+      shift: () => shift!,
+      begun: () => begun,
+      slots,
+      title,
     });
   }
 }

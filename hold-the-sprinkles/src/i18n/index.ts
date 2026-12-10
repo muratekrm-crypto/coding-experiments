@@ -180,6 +180,12 @@ export const fmtPercent = (fraction: number): string => t('fmt.percent', { n: F.
 export const fmtShare = (fraction: number): string => t('fmt.percent', { n: F.fmtShareNumber(fraction, locale) });
 export const upper = (s: string): string => F.upper(s, locale);
 
+/** A wall-clock moment for the time cards: "9 Dec 2026, 14:02" / "9 Ara 2026 14:02". */
+export function fmtWhen(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
+}
+
 /** "1 min 40 s", "2 h 5 min", "12 s". */
 export function fmtDuration(seconds: number): string {
   const { h, m, s } = F.durationParts(seconds);

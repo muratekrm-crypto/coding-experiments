@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CREDITS, CREDIT_GROUPS } from '../../src/content/credits.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_UNITS } from '../../src/content/stats.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
@@ -26,6 +28,20 @@ describe('content tables', () => {
     for (const k of STAT_KEYS) {
       expect(STAT_UNITS[k]).toBeDefined();
       expect(Number.isFinite(STAT_DEFAULTS[k])).toBe(true);
+    }
+  });
+
+  it('credits every package the game is built with, with the licence the package declares', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const used = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
+    const credited = new Set(CREDITS.flatMap((c) => c.packages));
+    for (const name of used) expect(credited.has(name), name).toBe(true);
+    for (const c of CREDITS) {
+      expect(CREDIT_GROUPS).toContain(c.group);
+      // the line's own package (its first) says which licence it is under
+      const own = JSON.parse(readFileSync(`node_modules/${c.packages[0]}/package.json`, 'utf8')) as { license?: string };
+      expect(own.license, c.name).toBe(c.licence);
+      for (const p of c.packages) expect(used, `${c.name}: ${p}`).toContain(p);
     }
   });
 });

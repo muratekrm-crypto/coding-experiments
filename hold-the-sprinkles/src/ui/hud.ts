@@ -50,6 +50,9 @@ const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
 };
 
 export type OverlayMode = 'start' | 'resume' | 'none';
+/** What the break card offers besides getting back to work. */
+export type PauseAction = 'settings' | 'export' | 'leave';
+const PAUSE_KEYS: Record<PauseAction, StrKey> = { settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
 
 /** Money earned per minute over the last minute, on the presentation clock. */
 class RateMeter {
@@ -106,6 +109,9 @@ export class Hud {
   private readonly overlayTitle: HTMLElement;
   private readonly overlaySub: HTMLElement;
   private readonly overlayBtn: HTMLButtonElement;
+  private readonly pauseBtns = new Map<PauseAction, HTMLButtonElement>();
+  /** The break card's buttons (settings, export, save and clock out). */
+  onPause: ((a: PauseAction) => void) | null = null;
   private overlayMode: OverlayMode = 'start';
   private readonly rate = new RateMeter();
   private shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
@@ -165,6 +171,18 @@ export class Hud {
     this.overlaySub = el('div', 'overlay-sub', card);
     this.overlayBtn = el('button', 'btn', card);
     this.overlayBtn.type = 'button';
+    // The break card: a click anywhere else gets back to work; these do not.
+    const row = el('div', 'overlay-actions', card);
+    for (const a of ['settings', 'export', 'leave'] as const) {
+      const b = el('button', 'overlay-action', row);
+      b.type = 'button';
+      b.dataset.pause = a;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.onPause?.(a);
+      });
+      this.pauseBtns.set(a, b);
+    }
     this.relabel();
   }
 
@@ -175,6 +193,7 @@ export class Hud {
     this.pouchLabel.textContent = t('hud.pouch');
     this.overlayTitle.textContent = t('app.title');
     this.overlaySub.textContent = t('app.diner');
+    for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
     this.shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
     this.panelIn = 0;

@@ -1,0 +1,657 @@
+/* The title screen (menu on the left, the three save slots as punch-clock time
+   cards on the right), the dialogs that appear over it, the Settings and Credits
+   screens, and the break card's buttons. Sizes are in rem (see ui/scale.ts). */
+
+/* --- the title ---------------------------------------------------------------- */
+
+.title-screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  user-select: none;
+  overflow-y: auto;
+  /* the donut stays in view on the right, behind the time cards */
+  background: linear-gradient(90deg, rgba(234, 212, 182, 0.96) 0%, rgba(234, 212, 182, 0.9) 40%, rgba(234, 212, 182, 0.45) 75%, rgba(234, 212, 182, 0.3) 100%);
+}
+
+.title-screen.hidden {
+  display: none;
+}
+
+/* While the title is up the HUD (counter, wages, cards) is not shown at all. */
+.hud.title-open {
+  visibility: hidden;
+}
+
+.title-layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 27rem) minmax(20rem, 34rem);
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem 3rem;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 2.5rem 4.5rem;
+}
+
+.title-left {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.title-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 5rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--choc);
+  text-shadow: 4px 4px 0 var(--butter);
+}
+
+.title-diner {
+  margin: 0.8rem 0 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+}
+
+.title-btn {
+  appearance: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.45rem 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--choc);
+  background: var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--choc);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+.title-btn.continue,
+.title-btn.new {
+  background: var(--butter);
+}
+
+.title-btn small {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.title-btn.hidden {
+  display: none;
+}
+
+.title-btn:hover:not(:disabled),
+.tc-main:hover:not(:disabled),
+.tc-small:hover:not(:disabled),
+.dialog-btn:hover,
+.title-lang-btn:hover,
+.set-switch:hover,
+.set-choice:hover,
+.overlay-action:hover {
+  transform: translate(-1px, -1px);
+}
+
+.title-btn:active:not(:disabled),
+.tc-main:active:not(:disabled),
+.tc-small:active:not(:disabled),
+.dialog-btn:active,
+.title-lang-btn:active,
+.set-switch:active,
+.set-choice:active,
+.overlay-action:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+.title-btn:disabled,
+.tc-main:disabled,
+.tc-small:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.title-btn:focus-visible,
+.title-lang-btn:focus-visible,
+.tc-main:focus-visible,
+.tc-small:focus-visible,
+.dialog-btn:focus-visible,
+.set-slider:focus-visible,
+.set-switch:focus-visible,
+.set-choice:focus-visible,
+.overlay-action:focus-visible,
+.menu-link:focus-visible {
+  outline: 3px solid var(--cherry);
+  outline-offset: 3px;
+}
+
+.title-lang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+
+.title-lang-btn,
+.set-choice,
+.set-switch,
+.overlay-action {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.2rem 0.75rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--choc);
+  background: var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--choc);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+.title-lang-btn[aria-checked='true'],
+.set-choice[aria-checked='true'] {
+  background: var(--butter);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+.title-note {
+  margin: 1.2rem 0 0;
+  min-height: 1.4em;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.title-note.warn {
+  padding: 0.5rem 0.8rem;
+  color: var(--cherry);
+  background: var(--receipt);
+  border: 3px solid var(--cherry);
+  border-radius: 8px;
+}
+
+/* --- the time cards ------------------------------------------------------------ */
+
+.title-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.title-cards-head {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.timecard {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr);
+  overflow: hidden;
+  /* ruled card stock */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 1.55rem, rgba(31, 122, 120, 0.16) 1.55rem 1.62rem),
+    var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--choc);
+}
+
+.timecard.busy {
+  opacity: 0.75;
+}
+
+.tc-stub {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.5rem;
+  background: var(--teal);
+  border-right: 3px dashed var(--choc);
+}
+
+.tc-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.3rem;
+  line-height: 1;
+  color: var(--receipt);
+}
+
+.timecard.state-empty .tc-stub {
+  background: var(--check);
+}
+
+.timecard.state-empty .tc-num {
+  color: var(--choc);
+}
+
+.timecard.state-damaged .tc-stub {
+  background: var(--cherry);
+}
+
+.timecard.state-foreign .tc-stub {
+  background: var(--chrome);
+}
+
+.timecard.state-foreign .tc-num {
+  color: var(--choc);
+}
+
+.tc-body {
+  min-width: 0;
+  padding: 0.55rem 0.9rem 0.75rem;
+}
+
+.tc-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.7rem;
+}
+
+.tc-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tc-stamp {
+  padding: 0 0.4rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cherry);
+  border: 2px solid var(--cherry);
+  border-radius: 4px;
+  transform: rotate(-4deg);
+}
+
+.tc-stamp.other {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+.tc-busy {
+  padding: 0 0.4rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  background: var(--butter);
+  border-radius: 4px;
+}
+
+.tc-lines {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.05rem 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+.tc-line {
+  display: contents;
+}
+
+.tc-line dt {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.85rem;
+  line-height: 1.55rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tc-line dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tc-empty {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.55rem;
+}
+
+.tc-note {
+  margin: 0.45rem 0 0;
+  padding-left: 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  border-left: 4px solid var(--cherry);
+}
+
+.timecard.state-foreign .tc-note {
+  border-left-color: var(--teal);
+}
+
+.tc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.tc-main,
+.tc-small,
+.dialog-btn {
+  appearance: none;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--choc);
+  border: 3px solid var(--choc);
+  border-radius: 8px;
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+.tc-main {
+  padding: 0.25rem 1rem;
+  font-size: 1.25rem;
+  background: var(--butter);
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.tc-small {
+  padding: 0.1rem 0.6rem;
+  font-size: 1rem;
+  background: var(--receipt);
+  box-shadow: 2px 2px 0 var(--choc);
+}
+
+/* --- dialogs ------------------------------------------------------------------- */
+
+.dialog {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: rgba(59, 34, 24, 0.35);
+}
+
+.dialog.hidden {
+  display: none;
+}
+
+.dialog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1.2rem 1.4rem 1.1rem;
+}
+
+.dialog-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.dialog-line {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.dialog-line:first-child {
+  font-weight: 700;
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.dialog-btn {
+  padding: 0.25rem 1rem;
+  font-size: 1.2rem;
+  background: var(--receipt);
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.dialog-btn.primary {
+  background: var(--butter);
+}
+
+/* --- Settings and Credits ------------------------------------------------------ */
+
+/* Over the title the HUD counter is not shown, so they sit higher. */
+.hud.title-open ~ .screen.settings,
+.hud.title-open ~ .screen.credits {
+  padding-top: 2rem;
+}
+
+.settings-menu {
+  width: min(46rem, 100%);
+}
+
+.credits-menu {
+  width: min(40rem, 100%);
+}
+
+.set-section + .set-section,
+.credit-section + .credit-section {
+  margin-top: 0.9rem;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.4rem 0.2rem;
+  border-bottom: 2px dashed rgba(59, 34, 24, 0.22);
+}
+
+.set-row.kind-slider {
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 15rem) minmax(4.6rem, auto);
+}
+
+.set-label {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.set-slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.set-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-switch {
+  min-width: 5rem;
+}
+
+.set-switch[aria-checked='true'] {
+  color: var(--receipt);
+  background: var(--teal);
+}
+
+.set-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.credit-maker {
+  margin: 0.2rem 0 0;
+  padding: 0.5rem 0.7rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 1rem;
+  background: var(--receipt);
+  border: 2px dashed var(--choc);
+  border-radius: 6px;
+}
+
+.credit-list {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credit-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0.2rem;
+  border-bottom: 2px dashed rgba(59, 34, 24, 0.22);
+}
+
+.credit-name {
+  font-weight: 700;
+}
+
+.credit-licence {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.credit-note {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* --- the break card and the Time Clock's export -------------------------------- */
+
+.overlay-actions {
+  display: none;
+}
+
+.overlay.resume .overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.4rem;
+}
+
+.overlay-action {
+  font-size: 0.95rem;
+}
+
+.menu-link {
+  appearance: none;
+  cursor: pointer;
+  padding: 0.1rem 0.2rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--teal);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Narrow or short windows: the cards go under the menu and the page scrolls. */
+@media (max-width: 960px) {
+  .title-layout {
+    grid-template-columns: minmax(0, 34rem);
+    justify-content: center;
+    padding: 2rem 1.2rem;
+  }
+  .title-name {
+    font-size: 3.8rem;
+  }
+  .set-row.kind-slider {
+    grid-template-columns: minmax(0, 1fr) minmax(4.6rem, auto);
+  }
+  .set-row.kind-slider .set-slider {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-btn,
+  .tc-main,
+  .tc-small,
+  .dialog-btn,
+  .title-lang-btn,
+  .set-switch,
+  .set-choice,
+  .overlay-action {
+    transition: none;
+  }
+}

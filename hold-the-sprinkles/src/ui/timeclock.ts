@@ -15,6 +15,8 @@ import { arrow } from './icons.ts';
 export interface ClockHost {
   sim(): Sim;
   close(): void;
+  /** Download the shift's run log. */
+  exportLog(): void;
 }
 
 const ACTS = ['work', 'walk', 'pour', 'full', 'idle'] as const;
@@ -107,6 +109,10 @@ export class TimeClockScreen {
 
     const foot = el('div', 'menu-foot', menu);
     el('div', 'menu-help', foot);
+    const log = el('button', 'menu-link', foot);
+    log.type = 'button';
+    log.dataset.key = 'clock.exportLog';
+    log.addEventListener('click', () => host.exportLog());
     const close = el('button', 'menu-close tag', foot);
     close.type = 'button';
     close.addEventListener('click', () => host.close());

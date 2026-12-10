@@ -12,10 +12,9 @@
 // languages and screens grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
-import type { Page } from '@playwright/test';
 import { BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
 import { passProp } from '../../src/content/pass.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, layoutProblems, test } from './fixtures.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
@@ -223,50 +222,6 @@ const FIXTURES: Fixture[] = [
       if (document.querySelectorAll('.clock-trend.trend-up svg, .clock-trend.trend-down svg').length !== 2) throw new Error('no trend arrows');`,
   },
 ];
-
-/** Layout problems in the interface: text that overflows its box, or anything visible off-screen. */
-async function layoutProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const out: string[] = [];
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const root = document.getElementById('ui');
-    if (!root) return ['no #ui root'];
-    for (const el of root.querySelectorAll<HTMLElement>('*')) {
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-      if (el.closest('.hidden, [aria-hidden="true"], .sr-only')) continue;
-      const hasText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
-      if (!hasText) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      const label = `${el.className || el.tagName} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
-      // What of it can be seen: its box cut by every ancestor that clips (a
-      // scrolling list, a card). Rows scrolled out of a list are not off-screen.
-      let l = r.left;
-      let t = r.top;
-      let rr = r.right;
-      let b = r.bottom;
-      for (let a = el.parentElement; a && a !== root; a = a.parentElement) {
-        const acs = getComputedStyle(a);
-        if (acs.overflowX === 'visible' && acs.overflowY === 'visible') continue;
-        const ar = a.getBoundingClientRect();
-        l = Math.max(l, ar.left);
-        t = Math.max(t, ar.top);
-        rr = Math.min(rr, ar.right);
-        b = Math.min(b, ar.bottom);
-      }
-      const seen = rr > l && b > t;
-      if (seen && (l < -1 || t < -1 || rr > vw + 1 || b > vh + 1)) out.push(`off-screen: ${label}`);
-      if (cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) {
-        out.push(`overflows its box (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}): ${label}`);
-      }
-      const size = parseFloat(cs.fontSize);
-      if (size < 12) out.push(`text smaller than 12 px (${size}): ${label}`);
-    }
-    return out;
-  });
-}
 
 for (const f of FIXTURES) {
   test(`screen: ${f.name} at 1280 x 800${f.locale === 'tr' ? ', Turkish' : ''}`, async ({ page }) => {

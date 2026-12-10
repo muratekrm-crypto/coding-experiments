@@ -193,6 +193,8 @@ export class Input {
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
   private wantLock = false;
+  /** Given back while the browser was still deciding (see onLockChange). */
+  private givenBack = false;
   private softLock = false;
   private readonly dispose: (() => void)[] = [];
 
@@ -346,6 +348,7 @@ export class Input {
   requestLock(soft = false): void {
     if (this.locked) return;
     this.wantLock = true;
+    this.givenBack = false;
     this.softLock = soft;
     const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | void };
     if (typeof el.requestPointerLock !== 'function') {
@@ -377,14 +380,28 @@ export class Input {
     }
   }
 
+  /** The pointer has been asked for and the browser has not answered yet. */
+  get lockPending(): boolean {
+    return this.wantLock && !this.locked;
+  }
+
   /** Give the pointer back (menus do this themselves, so no fresh click is needed to take it again). */
   releaseLock(): void {
+    // still being asked for: if the browser grants it after all, it goes straight back
+    if (this.wantLock && !this.locked) this.givenBack = true;
     this.wantLock = false;
     if (document.pointerLockElement === this.el) document.exitPointerLock();
   }
 
   private onLockChange(): void {
     const now = document.pointerLockElement === this.el;
+    if (now && this.givenBack && !this.locked) {
+      // Granted after it was given back (a dialog came up while the browser was
+      // still deciding): return it at once, so the cursor stays over the dialog.
+      this.givenBack = false;
+      document.exitPointerLock();
+      return;
+    }
     if (now === this.locked) return;
     this.locked = now;
     if (now) this.dragLook = false;
@@ -424,9 +441,16 @@ export class Input {
     }
   }
 
+  /**
+   * Keys left to the browser (no action, no preventDefault), asked on every key:
+   * form-like menus let Tab move the focus and Space press a button.
+   */
+  passThrough: ((code: string) => boolean) | null = null;
+
   private onKey(e: KeyboardEvent, down: boolean): void {
     if (e.isComposing) return;
     const code = 'key:' + e.code;
+    if (!this.capture && this.passThrough?.(code) && !this.heldKeys.has(code)) return;
     if (down && this.capture) {
       e.preventDefault();
       const fn = this.capture;

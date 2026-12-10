@@ -1,21 +1,35 @@
-// Where saves live: IndexedDB, one record per key. Region blobs are deflated
+// Where saves live: IndexedDB, one value per key. A write is a commit of several
+// puts and deletes in one transaction, so the newest save, its index and any
+// backup copied with it land together or not at all. Region blobs are deflated
 // with the browser's CompressionStream when it exists. Everything here is
 // asynchronous and failure-tolerant: when storage is refused the game still
 // runs, and says so.
+//
+// MemoryRecords keeps the same interface in memory, for rule tests under Node
+// and for a browser that refuses storage altogether.
 
-export interface SaveRecord {
+/** Anything stored: a value with its own key (saves, slot indexes). */
+export interface Keyed {
   key: string;
-  /** Wall-clock milliseconds when written (for the slot list and away time). */
-  savedAt: number;
-  /** JSON of the sim's SaveHeader plus presentation extras (camera, tool), as text. */
-  header: string;
-  /** 64 region blobs and the tile flags, each deflated when `deflated` is true. */
-  regions: Uint8Array[];
-  tileDone: Uint8Array;
-  deflated: boolean;
+}
+
+export interface RecordStore {
+  get(key: string): Promise<unknown>;
+  /** Puts and deletes in one transaction: all of them happen, or none. */
+  commit(puts: readonly Keyed[], deletes?: readonly string[]): Promise<void>;
+  keys(): Promise<string[]>;
+}
+
+/** Why storage refused a write, in a form the interface can explain. */
+export type StorageTrouble = 'full' | 'failed';
+
+export function troubleOf(e: unknown): StorageTrouble {
+  const name = e && typeof e === 'object' && 'name' in e ? String((e as { name: unknown }).name) : '';
+  return name === 'QuotaExceededError' ? 'full' : 'failed';
 }
 
 const DB_NAME = 'hold-the-sprinkles';
+const DB_VERSION = 1;
 const STORE = 'saves';
 
 function req<T>(r: IDBRequest<T>): Promise<T> {
@@ -25,57 +39,98 @@ function req<T>(r: IDBRequest<T>): Promise<T> {
   });
 }
 
-export class SaveStore {
-  private db: IDBDatabase | null = null;
+function done(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error('save failed'));
+    tx.onabort = () => reject(tx.error ?? new Error('save aborted'));
+  });
+}
 
-  static async open(): Promise<SaveStore | null> {
-    if (typeof indexedDB === 'undefined') return null;
+export class IdbRecords implements RecordStore {
+  private readonly db: IDBDatabase;
+
+  private constructor(db: IDBDatabase) {
+    this.db = db;
+  }
+
+  /** Open the database, or null when this browser refuses storage. */
+  static async open(): Promise<IdbRecords | null> {
+    if (typeof indexedDB === 'undefined' || indexedDB === null) return null;
     try {
-      const open = indexedDB.open(DB_NAME, 1);
+      const open = indexedDB.open(DB_NAME, DB_VERSION);
       open.onupgradeneeded = () => {
         const db = open.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'key' });
       };
-      const db = await req(open);
-      const s = new SaveStore();
-      s.db = db;
-      return s;
+      return new IdbRecords(await req(open));
     } catch {
       return null;
     }
   }
 
-  private tx(mode: IDBTransactionMode): IDBObjectStore {
-    if (!this.db) throw new Error('save store is closed');
-    return this.db.transaction(STORE, mode).objectStore(STORE);
+  async get(key: string): Promise<unknown> {
+    return (await req(this.db.transaction(STORE, 'readonly').objectStore(STORE).get(key))) ?? null;
   }
 
-  async put(rec: SaveRecord): Promise<void> {
-    const store = this.tx('readwrite');
-    await req(store.put(rec));
-    await new Promise<void>((resolve, reject) => {
-      store.transaction.oncomplete = () => resolve();
-      store.transaction.onerror = () => reject(store.transaction.error ?? new Error('save failed'));
-      store.transaction.onabort = () => reject(store.transaction.error ?? new Error('save aborted'));
-    });
-  }
-
-  async get(key: string): Promise<SaveRecord | null> {
-    const r = await req(this.tx('readonly').get(key));
-    return (r as SaveRecord | undefined) ?? null;
-  }
-
-  async delete(key: string): Promise<void> {
-    await req(this.tx('readwrite').delete(key));
+  async commit(puts: readonly Keyed[], deletes: readonly string[] = []): Promise<void> {
+    const tx = this.db.transaction(STORE, 'readwrite');
+    const finished = done(tx);
+    const store = tx.objectStore(STORE);
+    try {
+      for (const k of deletes) store.delete(k);
+      for (const v of puts) store.put(v);
+    } catch (e) {
+      // a put that throws (a value that cannot be stored) abandons the whole commit
+      try {
+        tx.abort();
+      } catch {
+        // already finished
+      }
+      await finished.catch(() => undefined);
+      throw e;
+    }
+    await finished;
   }
 
   async keys(): Promise<string[]> {
-    const r = await req(this.tx('readonly').getAllKeys());
+    const r = await req(this.db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys());
     return r.map(String);
   }
 }
 
-const canDeflate = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
+/** The same interface in memory. Values are copied in and out, as IndexedDB would. */
+export class MemoryRecords implements RecordStore {
+  readonly data = new Map<string, unknown>();
+  /** Tests set this to make the next commit fail the way a full disk does. */
+  failNext: StorageTrouble | null = null;
+
+  get(key: string): Promise<unknown> {
+    const v = this.data.get(key);
+    return Promise.resolve(v === undefined ? null : structuredClone(v));
+  }
+
+  commit(puts: readonly Keyed[], deletes: readonly string[] = []): Promise<void> {
+    if (this.failNext) {
+      const why = this.failNext;
+      this.failNext = null;
+      const e = new Error(why === 'full' ? 'quota exceeded' : 'write failed');
+      e.name = why === 'full' ? 'QuotaExceededError' : 'UnknownError';
+      return Promise.reject(e);
+    }
+    const copies = puts.map((v) => structuredClone(v));
+    for (const k of deletes) this.data.delete(k);
+    for (const v of copies) this.data.set(v.key, v);
+    return Promise.resolve();
+  }
+
+  keys(): Promise<string[]> {
+    return Promise.resolve([...this.data.keys()]);
+  }
+}
+
+/** True where this browser can compress and decompress (every current one). */
+export const canDeflate = typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined';
 
 async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   const blob = new Blob([bytes as Uint8Array<ArrayBuffer>]);
@@ -92,4 +147,29 @@ export async function inflate(bytes: Uint8Array, deflated: boolean): Promise<Uin
   if (!deflated) return bytes;
   if (!canDeflate) throw new Error('this browser cannot read compressed saves');
   return pipe(bytes, new DecompressionStream('deflate-raw'));
+}
+
+/** Ask the browser to keep this site's storage when space runs low. True when it will. */
+export async function askPersistent(): Promise<boolean> {
+  const s = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+  if (!s || typeof s.persist !== 'function') return false;
+  try {
+    if (typeof s.persisted === 'function' && (await s.persisted())) return true;
+    return await s.persist();
+  } catch {
+    return false;
+  }
+}
+
+/** Share of the site's quota in use (0..1), or null when the browser does not say. */
+export async function storageUse(): Promise<number | null> {
+  const s = typeof navigator !== 'undefined' ? navigator.storage : undefined;
+  if (!s || typeof s.estimate !== 'function') return null;
+  try {
+    const e = await s.estimate();
+    if (!e.quota || e.usage === undefined) return null;
+    return e.usage / e.quota;
+  } catch {
+    return null;
+  }
 }
