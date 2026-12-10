@@ -144,6 +144,15 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Cormac Ó Gráda | Cormac Ó Gráda | economic historian |
 | Piero Pieri | Piero Pieri | historian (Dizionario Biografico degli Italiani) |
 | Albert N. Garland and Howard McGaw Smyth | Garland ve Smyth (caption) | historians (U.S. Army official history) |
+| Friedrich Paulus | Friedrich Paulus | German general, field marshal from 30 January 1943; capitals FRİEDRİCH PAULUS |
+| Mordechai Anielewicz | Mordechai Anielewicz | commander, Jewish Combat Organization (ŻOB); capitals MORDECHAİ ANİELEWİCZ |
+| Yitzhak Zuckerman | Yitzhak Zuckerman | ŻOB; capitals YİTZHAK ZUCKERMAN |
+| Havi Dreifuss | Havi Dreifuss | historian |
+| Justyna Majewska | Justyna Majewska | historian (Jewish Historical Institute) |
+| Bernard Lewis | Bernard Lewis | historian |
+| Sabit Dokuyan | Sabit Dokuyan | historian (capital tax) |
+| Nevin Coşar | Nevin Coşar | historian (capital tax) |
+| Antony Beevor | Antony Beevor | historian |
 
 ## Places
 | English | Turkish |
@@ -369,6 +378,20 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Bengal | Bengal (narration: Hindistan’ın Bengal eyaleti) |
 | Calcutta (the name of the time) | Kalküta |
 | the Bay of Bengal (West Point plates: “Gulf of Bengal”) | Bengal Körfezi |
+| Kalach (on the Don) | Kalaç (map label kalaç) |
+| Morocco | Fas |
+| Algeria | Cezayir |
+| Aşkale | Aşkale |
+| Tunisia | Tunus |
+| Iceland | İzlanda |
+| Ireland | İrlanda |
+| Bougainville | Bougainville |
+| Buin (Bougainville) | Buin |
+| the Solomon Sea | Solomon Denizi |
+| Orel | Orel |
+| Belgorod | Belgorod |
+| Miła 18 (Warsaw) | Miła 18 |
+| Tłomackie Street (Warsaw) | Tłomackie Sokağı |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -464,6 +487,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | National Diet Library (Japan) | Japonya Ulusal Parlamento Kütüphanesi |
 | Foreign Relations of the United States (FRUS; U.S. Department of State) | FRUS (ABD Dışişleri Bakanlığı) |
 | Famine Inquiry Commission (India, 1945) | Kıtlık Soruşturma Komisyonu |
+| Jewish Historical Institute (ŻIH, Warsaw) | Yahudi Tarih Enstitüsü (ŻIH, Varşova) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -587,3 +611,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Cairo Conference | Kahire Konferansı |
 | Military Conclusions of the Tehran Conference | Tahran Konferansı’nın Askerî Sonuçları |
 | head of the SS (Reichsführer SS) | SS şefi |
+| the Sixth Army (German) | 6. Ordu (spoken “Altıncı Ordu”; map label 6. ordu) |
+| Operation Torch | Meşale Harekâtı |
+| Deputy Supreme Commander (Zhukov, from August 1942) | Başkomutan Yardımcısı |
+| the capital tax (Varlık Vergisi, Law no. 4305, 11 November 1942) | Varlık Vergisi |
+| link-up (map line) | BİRLEŞME |
+| the Jewish Combat Organization (ŻOB) | Yahudi Muharebe Örgütü (ŻOB) |
+| the Jewish Military Union (ŻZW) | Yahudi Askerî Birliği (ŻZW) |
+| the Great Synagogue (Warsaw) | Büyük Sinagog |
+| U-boats | denizaltılar (Alman denizaltıları) |
