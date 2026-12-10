@@ -8,6 +8,10 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episodes 13–14): whose words fall under Decision 15 (HANDBOOK §11): words that order, plan,
+  justify or announce a crime or aggression, whoever speaks them. A leader of a state under attack speaking of its
+  defence (Molotov 22 June 1941, Stalin 3 July 1941) is not a perpetrator there: no consequence needed, but short,
+  verbatim, labelled (who, when, occasion), no archive audio, never the last line, title or cover (Decision 16).
 - 2026-12-10, batch B (episode 13): Decision 31 (HANDBOOK §11, analysis): the treaty of 18 June 1941 is
   named by its own title, "treaty of friendship" / "dostluk antlaşması", as in the plan; not "non-aggression treaty".
 - 2026-12-10, batch A (episode 7): Decision 15 and the order of events (HANDBOOK §11): where a perpetrator's words
