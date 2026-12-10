@@ -70,6 +70,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Lavrentiy Beria | Lavrenti Beriya | head of the NKVD from 1938 |
 | Paul R. Gregory | Paul R. Gregory | historian (Hoover Institution) |
 | N. S. Lebedeva | N. S. Lebedeva | editor of the Katyn documents (Moscow) |
+| Wendell Willkie | Wendell Willkie | Republican candidate, 1940 |
 
 ## Places
 | English | Turkish |
@@ -186,6 +187,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Bergen | Bergen |
 | Trondheim | Trondheim |
 | Narvik | Narvik |
+| Hyde Park, New York | Hyde Park, New York |
+| the White House | Beyaz Saray |
+| Washington | Washington |
+| North Africa | Kuzey Afrika |
+| Egypt | Mısır |
+| Libya | Libya |
+| the Mediterranean Sea | Akdeniz |
+| Mersa Matruh (as on the West Point plate) | Mersa Matruh |
+| Sidi Barrani | Sidi Barrani |
+| Sallum (as on the West Point plate) | Sallum |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -241,6 +252,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Archive of the President of the Russian Federation (APRF) | Rusya Federasyonu Devlet Başkanlığı Arşivi (APRF) |
 | Hoover Institution | Hoover Enstitüsü |
 | Seventeen Moments in Soviet History (Michigan State University) | Seventeen Moments in Soviet History (Michigan Eyalet Üniversitesi) |
+| FDR Library (Franklin D. Roosevelt Presidential Library) | FDR Kütüphanesi; in captions Franklin D. Roosevelt Başkanlık Kütüphanesi |
+| Miller Center (University of Virginia) | Miller Center (Virginia Üniversitesi) |
+| U.S. Government Publishing Office (GovInfo, GPO) | ABD Devlet Yayın Ofisi (GovInfo, GPO) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -282,3 +296,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the NKVD | NKVD |
 | the KGB | KGB |
 | Katyn documents (N. S. Lebedeva et al., eds., Moscow 2001) | Katyn belgeleri (N. S. Lebedeva ve diğerleri, yay. haz., Moskova 2001) |
+| Congress (United States) | Kongre |
+| Directive No. 21, ‘Case Barbarossa’ | 21 Numaralı Direktif, ‘Fall Barbarossa’ |
+| fireside chat | ocak başı sohbeti |
+| U.S. Statutes at Large | ABD Kanun Derlemesi (Statutes at Large) |
+| cash and carry | ‘cash and carry’ (peşin öde, kendin taşı) |
+| electoral votes | seçiciler kurulu oyları |
+| the Lend-Lease Act | Ödünç Verme ve Kiralama Yasası (Lend-Lease) |
