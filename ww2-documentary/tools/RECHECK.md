@@ -27,6 +27,9 @@ counts as met only if the problem it names is gone from both languages, from the
 directions, the publishing lines and the ledger.
 
 **2. Each row whose status is `corrected`, each new row, and each row whose sources or passages changed.**
+Also compare each row's `claim:` with the version the second check read (`git show <BASE>:…`): a claim that now says
+something new or different must be `corrected` (EPISODE_WORKFLOW §9.3); a row only shortened, renumbered or given one
+more source may stay `verified` if its note says what changed. A wrong status is a finding.
 Refute it as in SECOND_CHECK.md pass 1: download the source again with your own slug (`yNN-<short>`), quote the
 passage you found, and compare it with the new wording in the script (both languages), not only with the
 row's `claim:` line. A `viewed:` line: look at the named image yourself (≥ 1000 px wide for a highlighted line).

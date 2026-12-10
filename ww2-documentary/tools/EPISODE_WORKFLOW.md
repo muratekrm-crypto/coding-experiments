@@ -8,6 +8,10 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 20): status after the second check (§9.3): `corrected` for a claim that now says
+  something new or different and for every new row; a row only shortened, renumbered or given one more source keeps
+  `verified`, with a note saying what changed. §6c lists the lessons of batch B's second checks: read it before you
+  write.
 - 2026-12-10, batch B (episode 22): lines are read in turn (HANDBOOK §7): the counted lines of a scene need their
   summed time inside it, whatever their order; only a line carried across a cut (say so in the VISUAL) may be read
   partly in another scene. Name captions count; a quotation the narrator reads aloud at the same moment does not
@@ -409,6 +413,67 @@ Again no ledger passage was false; about a hundred findings were in what the scr
 12. **The new series rules** of 10 December (list "Changes to this method" above): map fills, month strip, date stamps
     that name a picture's date, cover dates, Decision 15's scope, government websites.
 
+## 6c. Lessons from batch B's second checks (episodes 13–22 — check each before you report)
+
+No passage was false again; about 110 findings were in what the scripts and ledgers made of their sources:
+
+1. **Follow the footnote: is the second source independent?** Read whom a source cites and who wrote it. Spector's
+   Bataan figures are Falk's (his note 58); a brochure written by Falk's assistant is not a third voice; two accounts
+   by one witness, published by two institutions, are one source; a page that follows another institution's article
+   point by point is that article; FRUS and the Department of State Bulletin are one department; MacArthur's Reports
+   were "prepared by his general staff", not the U.S. Army's account. A primary document shows what its author
+   wrote, not that the world was as it says (HANDBOOK §2). A communiqué's "met at sea" is what was claimed; the ships
+   lay at anchor.
+2. **Clocks and calendars.** Find the time zone of every time you cite (Morton gives Tokyo time; Parker gives GMT,
+   "Z") and convert before you compare or date: the episode uses local dates, and a relation between two times
+   ("hours later", "already 8 December in Asia") needs both in one zone, with the conversion in the note. A colon or a
+   single date before a list dates every item in it: give each item's day (Hiryu was scuttled on 5 June, not 4).
+3. **What a figure counts.** The dead of the whole attack on Oahu are not "the dead at Pearl Harbor"; 780 who
+   boarded are not 780 dead; a ghetto's population at its height is not its population when the deportations begin;
+   two camps' totals each with its camp; two institutions' totals each with its owner and span, never joined into one
+   range. Say what each number counts, where and when, in the row and on screen.
+4. **Qualifiers, again (§6b.2).** "Ethnic group", not "group"; "light carrier"; "mostly Indian brigades"; "first in
+   the Pacific"; "to break into the centre of the city"; "most of the women"; "probably"; "company to division
+   commanders"; "most of the nine held permits". A list of perpetrators or places reads as complete: add the army
+   where a source names it, or write "among them". Give every aim the sources give, in their order (Yamamoto's
+   island and his fleet battle), and the reason the documents give, not the one assumed.
+5. **Pictures that can be taken for what they are not (§6a.1, §6b.6).** Under a sentence and a stamp a picture reads
+   as that place and day: an industrial ruin under the tractor-factory sentence; an orphanage group under "All are
+   murdered" (who in it was deported?); two men in an unidentified film named as the two leaders; an indoor photo under
+   an EXT heading; a catalogue date for one sentence carried to the next shot. Describe each item by its catalogue
+   entry's own caption, not an encyclopedia's. A Bundesarchiv "PK-Aufnahme" is labelled as propaganda (HANDBOOK §5).
+6. **Frame it on the scan before you write it.** A full-height 9:16 window is the image height × 9/16 wide; work out
+   where the subject and every face fall in the 1080 × 1920 frame and keep them inside the safe box (x 120–888,
+   y 288–1248; Decision 8), with no bars (Decision 9). Look at what enters at the end of a pan (a boat packed with
+   people). Write the crop as pixel spans of the named scan.
+7. **Reading time (HANDBOOK §7).** The counted lines of a scene are read in turn and need their summed time inside
+   it; name captions count; a line belongs to the shot its picture is in. A map or card is not mostly lettering
+   (Decision 7): move figures to the caption. Run `check_reading.py` and answer every BY HAND line.
+8. **Standalone (Decision 3) and the question (Decision 4).** Name the side, army and front ("the Soviet 62nd Army";
+   "in the south" of what?); tell the premise of the question in this episode; the headline is a fact or the
+   period's question, never the episode's question answered by later historians; the answer is heard before half
+   the length, by the clock.
+9. **Hooks (Decision 2).** A push over a still map with one dot is a camera move over a still; a hook film the
+   director's caution names is searched for, and while it is not found, viewed and cleared, a named moving
+   replacement stands with every search recorded as "where · what · result".
+10. **Consequences in their own scene (Decision 15, §6b.1).** A consequence that falls after the episode is told by
+    the episode whose months hold it, in its own scene (the end of the Warsaw deportations on 21 September, episode
+    22): a caption alone is not enough, and the earlier episode's ledger points to that scene.
+11. **Quotations.** Mark every cut, the last one too; a cut that changes what the words belong to is a misquotation;
+    quote a Russian order from its text in an accepted edition, not from an edition's title; name only editions that
+    exist (no volume 15 in Moscow in 1967); a signature's form needs the page that carries it; every quotation has
+    speaker · occasion · date on screen; quote a treaty's Turkish words from its Turkish original.
+12. **Captions and publishing lines.** At most 2,200 characters with the hashtag line (Decision 24); every source
+    with its author(s) and year, described as what it is; the framing line says only what is shown; the publishing
+    LEDGER line lists every row the caption, cover and maps rest on. A cover names whose (Japanese carriers, not
+    "four carriers": five were hit that day).
+13. **Turkish.** armistice → mütareke; killings → katliamlar; an offensive "başlıyor", not "açılıyor"; "ithaf" is a
+    dedication, not an inscription; one subject keeps one verb number; months lower case except in a specific date;
+    institutions as NAMES.md gives them (ABD Kara Kuvvetleri Askerî Tarih Merkezi).
+14. **The ledger says what was done.** "Where the sources disagree" quotes the decisions as they now stand; a Removed
+    entry says what a search found and within which window; a row claims only what its passages show; after the
+    second check, status follows §9.3.
+
 ## 7. Checks (all must pass before you report)
 
     python3 -I tools/check_passages.py verification/epNN.md
@@ -433,6 +498,9 @@ in `tools/NAMES.md`, with the forms you chose.
    same in both languages; say which findings you met differently, and why, in your report. A question of
    policy that §6a does not settle goes into your report as a question; do not guess.
 3. Every changed claim gets status `corrected`, its new wording, its passages and a note naming the finding
-   ("second check F5"); every claim cut goes to Removed.
+   ("second check F5"); every claim cut goes to Removed. A changed claim is one that now says something new or
+   different, and every new row. A row only shortened (words cut, nothing added: for the caption's length, say),
+   only renumbered (scenes) or given one more source keeps `verified`, and its note says what changed and why
+   (decided 2026-12-10, episode 20 re-check R2).
 4. Run the three checks of §7 again and report, as in §8, per finding.
 5. A second reader re-checks what you changed (`tools/RECHECK.md`); what that finds is met the same way.

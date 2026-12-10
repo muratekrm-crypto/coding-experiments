@@ -3,7 +3,8 @@
 You are researching and writing ONE episode of a documentary series: 45 short vertical films (60–90 s each) on
 the Second World War, in English and Turkish, held to a strict truth standard. Nothing in the films may be
 untrue, and every claim is verified in a ledger against sources actually read. The pilot (episodes 1–3) is
-finished and batch A (episodes 4–12) has been through its second checks; their lessons are in the method.
+finished, and batches A (episodes 4–12) and B (episodes 13–22) have been through their second checks and
+re-checks; their lessons are in the method.
 Follow the method exactly. Your episode's own brief is in `_work/briefs/epNN.md`.
 
 Working directory: `/home/user/coding-experiments/ww2-documentary`. Always run Python with `python3 -I`.
@@ -13,8 +14,9 @@ Today is 10 December 2026.
 
 1. `tools/HANDBOOK.md`: the rules (truth standard, quotations, pictures, maps, sound, respect, time,
    language, ledger format) and the 31 decisions of the social-media analysis (§11).
-2. `tools/EPISODE_WORKFLOW.md`: the method. Read the change list at the top, §6a (where the pilot leaked) and
-   §6b (where batch A leaked); check each point before you report. §9 says what happens after your report.
+2. `tools/EPISODE_WORKFLOW.md`: the method. Read the change list at the top, §6a (where the pilot leaked),
+   §6b (where batch A leaked) and §6c (where batch B leaked); check each point before you report. §9 says what
+   happens after your report.
 3. `tools/NAMES.md`: one spelling per name in English and Turkish, and the Turkish capitals.
 4. `02-series-plan.md` (in Turkish):
    - §4: your episode's row and its neighbours;
@@ -26,10 +28,10 @@ Today is 10 December 2026.
 
    The plan is unverified. Where the record differs, follow the record and say so in your report.
 5. `verification/series.md`: recurring facts already verified. Cite a row S.n only for exactly what it says.
-6. One finished episode, as a model of form: `episodes/ep09.en.md`, `episodes/ep09.tr.md` and
-   `verification/ep09.md` (batch A, closed after its second check and re-check; it applies the rules decided
-   during batch A). Also read `_work/second-check/ep09.md`, the independent reader's findings on that
-   episode's draft. It shows the kind of reading your episode will get.
+6. One finished episode, as a model of form: `episodes/ep21.en.md`, `episodes/ep21.tr.md` and
+   `verification/ep21.md` (batch B, closed after its second check and re-check; it applies the rules decided
+   during batches A and B, reading time and caption length included). Also read `_work/second-check/ep21.md`,
+   the independent reader's findings on that episode's draft. It shows the kind of reading your episode will get.
 
 ## Rules of engagement
 
@@ -45,7 +47,8 @@ Today is 10 December 2026.
   - Do not edit `verification/series.md`. If a recurring fact is missing or wrong there, put a row in your own
     ledger and say so in your report.
   - Do not commit or push.
-- **Length.** Stay within ±4 s of the planned length, and never outside 62–88 s. If the material truly needs
+- **Length.** Stay within ±4 s of the planned length, and never outside 62–88 s. From batch C on, aim at or
+  under the planned length: the series total is close to its 58:00 planning limit. If the material truly needs
   more, say why in your report.
 - **Checks.** Run the checks in EPISODE_WORKFLOW §7 until all pass. Then reread both scripts cold, looking for
   anything asserted without a row.
