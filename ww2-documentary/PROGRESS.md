@@ -104,6 +104,10 @@ Last updated: 2026-12-10
 - Named departures so far for REPORT's decisions table (besides those listed above): ep26's opening replacement (a camera
   move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
   without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
+- Decision 4 as applied (decisions table): the promise of title, cover and first line is paid before half the length,
+  by the clock; a headline that is the period's question (Decision 2) is the episode's dramatic question and is
+  answered by the end. Ruled at episode 11's second check, applied at episodes 21, 28 (re-check point: the
+  answer at 0:49.1 of 82 s) and 29; EPISODE_WORKFLOW §6c.8 reworded to say so (629ddcd).
 - Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
   licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
   House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
