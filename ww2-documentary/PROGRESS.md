@@ -80,7 +80,7 @@ Last updated: 2026-12-10
   Staatsbibliothek zu Berlin, record no. 30018945, row 26.17; GHDI serves only 1,200 px, so order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is still "search for:" (Istituto Luce
   answered "Access Denied"; IWM and British Pathé untried; NARA NAID 14199, 111-ADC-392, "BOMBING OF ROME (ITALIAN
   FILM)", catalogued "Circa 1943", lists street demonstrations "Down with Mussolini" on its shot-list card: to be viewed); GHDI's aerial film
-  of Hamburg (Bundesarchiv B 114282-1) not viewed, a possible replacement for ep26 scene 7. ep30: USHMM's scan of
+  of Hamburg (Bundesarchiv B 114282-1) was not viewed and is not a stand-in for ep26 scene 7 (stage 5 ruling). ep30: USHMM's scan of
   the Birkenau plan; TBMM minutes page 98 (scan and licence); photograph 77227 (USHMM / Yad Vashem). ep28: NARA
   films 111-ADC-310, -301, -335; USHMM's map "Aktion 'Erntefest', November 3, 1943" (online only 859 px: order a scan). ep27: Yad Vashem's Duckwitz portrait; USHMM map. ep25: USHMM ghetto map. ep24:
   DHM F 52/1073a (also akg-images and Stadtarchiv Ulm) and F 60/635 (full-resolution scans; F 60/1691 was dropped,
@@ -211,5 +211,7 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   (planning limit 58:00), every episode 62–88 s, all 73 months covered; check_captions PASSED (90 captions, none over
   2,200, 35 above the 2,100 aim); check_ledger PASSED (1,016 rows: 566 verified, 439 corrected, 11 cut, 0 open;
   6,029 passages found word for word in the saved sources).
-- Still to do at stage 5: close ep45 after its re-check; the checks again; `assemble.py --docx`; REPORT.md (Turkish),
-  built from `_work/report/` with `tools/report_data.py`.
+- 2026-12-10 (late): ep45 CLOSED after its re-check (a29fb00: R1 Turkish word order; R2 shot (1) from 4:48.5, cut
+  at 0:06.5). All 45 episodes closed. Whole-series checks passed again (lengths 57:46, captions, ledger, reading);
+  scripts assembled with `assemble.py --docx` (18bf935: SCRIPT_EN.md/.docx, SENARYO_TR.md/.docx, 487 scenes each).
+- Still to do: REPORT.md (Turkish), built from `_work/report/` with `tools/report_data.py`.
