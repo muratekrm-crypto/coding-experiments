@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 22): a photograph whose catalogue names a propaganda unit as its maker (Bundesarchiv
+  "PK-Aufnahme", "PK" with a name) is labelled "GERMAN PROPAGANDA COMPANY PHOTO" / "ALMAN PROPAGANDA BÖLÜĞÜ
+  FOTOĞRAFI" (HANDBOOK §5). A photograph's release date in Turkish is "YAYIM: …" ("GÖSTERİM: …" is for a film).
 - 2026-12-10, batch B (episodes 13–14): whose words fall under Decision 15 (HANDBOOK §11): words that order, plan,
   justify or announce a crime or aggression, whoever speaks them. A leader of a state under attack speaking of its
   defence (Molotov 22 June 1941, Stalin 3 July 1941) is not a perpetrator there: no consequence needed, but short,

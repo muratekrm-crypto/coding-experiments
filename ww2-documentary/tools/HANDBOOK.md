@@ -97,7 +97,9 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   moment or person, still accurate to place and period) · **MAP** · **DOCUMENT** · **TITLE** (text card only).
   A scene that mixes kinds names each (`ARCHIVE + MAP`) and each shot says which it is. The first three labels
   are shown on screen in small type. Propaganda footage and staged or retouched photographs are labelled as
-  such on screen.
+  such on screen. A photograph whose catalogue names a propaganda unit as its maker (the Bundesarchiv's
+  "PK-Aufnahme", or "PK" with a name) carries that maker on its label: "GERMAN PROPAGANDA COMPANY PHOTO" /
+  "ALMAN PROPAGANDA BÖLÜĞÜ FOTOĞRAFI" (decided 2026-12-10, episode 22).
 - A viewer must always be able to tell a re-created or generated image from a real one. Reconstructions are
   stylised and labelled; a generated image is never dressed up as period footage.
 - In a reconstruction **every visible detail is a claim**. Show what the record gives (place, people present,
@@ -136,7 +138,7 @@ Holocaust and the home fronts get weight in proportion to their real part in the
 - **Date stamp and picture date** (decided 2026-12-10). A date stamp under a sentence reads as the date of what
   the sentence tells. Where the stamp gives the date of the picture instead, and that differs from the date of the
   event told (a photograph taken the next day, a film released weeks later), the stamp says so: "PHOTOGRAPHED:
-  9 NOVEMBER 1939" / "FOTOĞRAF: 9 KASIM 1939", "FILMED: …" / "ÇEKİM: …", "RELEASED: …" / "GÖSTERİM: …"; the event
+  9 NOVEMBER 1939" / "FOTOĞRAF: 9 KASIM 1939", "FILMED: …" / "ÇEKİM: …", "RELEASED: …" / "GÖSTERİM: …" (a film; a photograph's release: "YAYIM: …"); the event
   keeps its own dated line.
 - **Document frames** (decided 2026-12-10, episode 11). A DOCUMENT scene keeps its main subject (the one
   highlighted line) inside the safe box (Decision 8). Where a full-frame crop of the page cannot do that without
@@ -201,7 +203,7 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   battleship → zırhlı (zırhlı savaş gemisi where it could be taken for an armoured vehicle) · destroyer →
   muhrip · torpedo → torpil.
 - **Turkish on-screen labels**: ARCHIVE → ARŞİV · RECONSTRUCTION → CANLANDIRMA · ILLUSTRATIVE → TEMSİLÎ ·
-  MAP → HARİTA · DOCUMENT → BELGE · ORIGINAL WORDS → ÖZGÜN SÖZLER · PROPAGANDA FOOTAGE → PROPAGANDA ÇEKİMİ ·
+  MAP → HARİTA · DOCUMENT → BELGE · ORIGINAL WORDS → ÖZGÜN SÖZLER · PROPAGANDA FOOTAGE → PROPAGANDA ÇEKİMİ · GERMAN PROPAGANDA COMPANY PHOTO → ALMAN PROPAGANDA BÖLÜĞÜ FOTOĞRAFI ·
   STAGED AT THE TIME → DÖNEMİNDE SAHNELENMİŞ · RETOUCHED → RÖTUŞLU · direct quotation → doğrudan alıntı ·
   recollection → hatıra · reported speech → aktarılan söz · document → belge · translation → çeviri.
 
