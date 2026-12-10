@@ -164,6 +164,17 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Robert Rozett | Robert Rozett | historian (Yad Vashem) |
 | Yung-Fa Chen | Yung-Fa Chen | historian |
 | Mücahit Özçelik | Mücahit Özçelik | historian |
+| Sophie Scholl | Sophie Scholl | member of the White Rose; 9 May 1921 – 22 February 1943; capitals SOPHİE SCHOLL |
+| Hans Scholl | Hans Scholl | member of the White Rose; Sophie Scholl’s elder brother (TR “ağabeyi”) |
+| Christoph Probst | Christoph Probst | member of the White Rose; capitals CHRİSTOPH PROBST |
+| Kurt Huber | Kurt Huber | professor at Munich University; drafted the White Rose’s sixth leaflet; on screen “PROFESSOR KURT HUBER” / “PROFESÖR KURT HUBER” |
+| George (Jürgen) Wittenstein | George (Jürgen) Wittenstein | photographer (DHM F 52/1073a); capitals GEORGE (JÜRGEN) WİTTENSTEİN |
+| Ulvi Ufuk Tosun | Ulvi Ufuk Tosun | historian (capital tax) |
+| Halil İbrahim Demir | Halil İbrahim Demir | historian (capital tax; review of Faik Ökte’s memoir) |
+| Vefa Kurban | Vefa Kurban | historian (Adana talks); in captions “Kurban and Mat” / “Kurban ve Mat” |
+| Gülben Mat | Gülben Mat | historian (Adana talks) |
+| Osman Yalçın | Osman Yalçın | historian (Adana talks) |
+| İzzet Öztoprak | İzzet Öztoprak | historian (Adana talks) |
 
 ## Places
 | English | Turkish |
@@ -419,6 +430,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Yellow River (map label yellow river) | Sarı Irmak (map label sarı ırmak) |
 | Chengchow, Hankow (as on the West Point plate) | Chengchow, Hankow |
 | San Francisco | San Francisco (capitals SAN FRANCİSCO) |
+| Adana | Adana |
+| Munich University (Ludwig Maximilian University, LMU) | Münih Üniversitesi (capitals MÜNİH ÜNİVERSİTESİ) |
+| the atrium (Lichthof) of Munich University | iç avlu (Lichthof); capitals İÇ AVLU (LİCHTHOF) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -519,6 +533,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Treccani (Istituto della Enciclopedia Italiana: Dizionario Biografico degli Italiani, Enciclopedia Italiana) | Treccani (capitals TRECCANİ) |
 | International Military Tribunal for the Far East (the Tokyo tribunal) | Tokyo Mahkemesi (capitals TOKYO MAHKEMESİ) |
 | Department of the Army (U.S.) | ABD Kara Kuvvetleri Bakanlığı |
+| Weiße Rose Stiftung (capitals WEISSE ROSE STIFTUNG) | Beyaz Gül Vakfı (Weiße Rose Stiftung); capitals BEYAZ GÜL VAKFI (WEİSSE ROSE STİFTUNG) |
+| White Rose Project (University of Oxford) | Oxford Üniversitesi Beyaz Gül Projesi; on screen OXFORD ÜNİVERSİTESİ |
+| LMU Munich | LMU Münih |
+| ADN-Zentralbild (photo agency) | ADN-Zentralbild (capitals ADN-ZENTRALBİLD) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -663,3 +681,19 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | crematoria (Auschwitz-Birkenau) | krematoryum |
 | camp prisoners | tutsaklar (as in episodes 7 and 25) |
 | the Auschwitz Album | Auschwitz Albümü |
+| the White Rose (student resistance group, Munich) | Beyaz Gül (Münih’te öğrenci direniş grubu) |
+| the People’s Court (in narration “the Nazi People’s Court”) | Halk Mahkemesi (in narration “Nazilerin Halk Mahkemesi”) |
+| the Gestapo | Gestapo |
+| the sixth leaflet (of the White Rose) | altıncı bildiri |
+| unconditional surrender | kayıtsız şartsız teslim |
+| Casablanca Conference | Kazablanka Konferansı |
+| the Adana talks (30–31 January 1943) | Adana görüşmeleri |
+| the presidential train (Türkiye) | Cumhurbaşkanlığı treni |
+| non-Muslims | gayrimüslimler (the sources’ own word) |
+| defaulters (capital tax) | ödemeyenler (Varlık Vergisi’ni ödemeyenler) |
+| compulsory labour | zorunlu çalışma |
+| the first group (sent to Aşkale) | ilk kafile |
+| caretaker (Munich University) | hademe |
+| field marshal | mareşal |
+| Soviet figure (of prisoners) | Sovyet rakamı |
+| Churchill, The Hinge of Fate (1950) | Churchill, The Hinge of Fate (1950) |
