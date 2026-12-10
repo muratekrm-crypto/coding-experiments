@@ -76,14 +76,15 @@ Last updated: 2026-12-10
   user may want it added).
 - Batch C rights and leads (so far): ep26's Hamburg photograph, bpk no. 30018945 (bpk-Bildagentur closed on 30 June
   2026: its own analogue collection is now the bpk-Fotoarchiv of the Staatsbibliothek zu Berlin, and partner
-  institutions license their own pictures, so the present holder must be found first; GHDI serves only 1,200 px, so
-  order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is still "search for:" (Istituto Luce
+  institutions license their own pictures; the second check found the present holder, the bpk-Fotoarchiv of the
+  Staatsbibliothek zu Berlin, record no. 30018945, row 26.17; GHDI serves only 1,200 px, so order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is still "search for:" (Istituto Luce
   answered "Access Denied"; IWM and British Pathé untried; NARA NAID 14199, 111-ADC-392, "BOMBING OF ROME (ITALIAN
   FILM)", catalogued "Circa 1943", lists street demonstrations "Down with Mussolini" on its shot-list card: to be viewed); GHDI's aerial film
   of Hamburg (Bundesarchiv B 114282-1) not viewed, a possible replacement for ep26 scene 7. ep30: USHMM's scan of
   the Birkenau plan; TBMM minutes page 98 (scan and licence); photograph 77227 (USHMM / Yad Vashem). ep28: NARA
   films 111-ADC-310, -301, -335; USHMM's map "Aktion 'Erntefest', November 3, 1943" (online only 859 px: order a scan). ep27: Yad Vashem's Duckwitz portrait; USHMM map. ep25: USHMM ghetto map. ep24:
-  DHM F 52/1073a (also akg-images and Stadtarchiv Ulm), F 60/635 and F 60/1691 (full-resolution scans). ep23:
+  DHM F 52/1073a (also akg-images and Stadtarchiv Ulm) and F 60/635 (full-resolution scans; F 60/1691 was dropped,
+  row 24.20). ep23:
   Resmî Gazete page (licence).
 - Months with no dated event of their own (month coverage passes on the episodes' spans): January 1940 (ep07),
   January–February 1941 (ep11), March 1943 (ep25); June 1943 depends on ep26 and February 1944 on ep29 — confirm
