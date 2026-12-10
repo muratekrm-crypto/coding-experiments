@@ -129,6 +129,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | John L. Zimmerman | John L. Zimmerman | historian (U.S. Marine Corps) |
 | T. H. Vail Motter | T. H. Vail Motter | historian (U.S. Army Center of Military History) |
 | Rafael Scharf | Rafael Scharf |
+| David Stoliar | David Stoliar (capitals DAVİD STOLİAR) | the Struma's one survivor |
+| Bernard Wasserstein | Bernard Wasserstein | historian |
+| Çağhan Sarı | Çağhan Sarı | historian (BELLEK, 2021) |
 
 ## Places
 | English | Turkish |
@@ -339,6 +342,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Pacific (theatre of war) | Pasifik |
 | Oahu | Oahu |
 | the West Coast (of the United States) | Batı Kıyısı |
+| Istanbul | İstanbul |
+| Romania | Romanya |
+| Palestine (British Mandate) | Filistin |
+| European Türkiye | Türkiye’nin Avrupa kısmı |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -426,6 +433,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Hacı Veli Gök, Vakanüvis (2021) | Hacı Veli Gök, Vakanüvis (2021) |
 | F. Rezzan Ünalp, Karadeniz Uluslararası Bilimsel Dergi (2020) | F. Rezzan Ünalp, Karadeniz Uluslararası Bilimsel Dergi (2020) |
 | Commission on Wartime Relocation and Internment of Civilians (CWRIC), Personal Justice Denied (1982) | Savaş Döneminde Sivillerin Yeniden Yerleştirilmesi ve Enterne Edilmesi Komisyonu (CWRIC), Personal Justice Denied (1982) |
+| House of the Wannsee Conference | Wannsee Konferansı Evi (House of the Wannsee Conference) |
+| MacArthur Memorial | MacArthur Anıt Müzesi (MacArthur Memorial) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -534,3 +543,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | c. (circa, on screen: “PHOTOGRAPHED: c. 1930”) | YAKLAŞIK, spelled out (“FOTOĞRAF: YAKLAŞIK 1930”; not “y.”, which reads as “yıl”) |
 | Japanese Americans | Japon kökenli Amerikalılar |
 | Executive Order 9066 | 9066 sayılı kararname |
+| the Struma (ship) | Struma |
+| Shch-213 (Soviet submarine) | Şç-213 (capitals ŞÇ-213) |
+| the Wannsee Conference | Wannsee Konferansı |
