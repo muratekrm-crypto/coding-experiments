@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, stage 5: Turkish apostrophes made consistent across the series (§6b.11): none before a suffix on the
+  name of an institution, body or committee (TDK); place names and military formations keep it.
 - 2026-12-10, batch D (episode 38): `tools/check_reading.py` reads an on-screen item from its “ to the ” that
   matches it, so a quotation nested inside an item (“‘…by the term “Associated Nations” was meant…’”) is counted
   whole; write nested quotations with the usual marks.
@@ -422,7 +424,11 @@ Again no ledger passage was false; about a hundred findings were in what the scr
     files, in each language's form from `tools/NAMES.md`.
 11. **Turkish.** Idiom, not calque ("yargısız", "ağır sivil kayıplar veren"); put the object first where a long
     possessive would mislead the ear ("savunmasını Başkan’ın … hayati saydığı"); TDK spelling ("dâhil"); times as
-    05.45; the same scope as the English ("bir saldırı Akdeniz’de savaşa yol açarsa").
+    05.45; the same scope as the English ("bir saldırı Akdeniz’de savaşa yol açarsa"). No apostrophe before a suffix on
+    the name of an institution, body or committee (TDK, "Kesme İşareti": "Hiroşima Belediyesinin", "Münih
+    Üniversitesinde", "Merkez Komitesinden"); place names and the names of military formations (armies, army groups,
+    fronts, fleets, divisions), which that rule does not name, keep it as proper names ("Batı Cephesi’nde", "6.
+    Ordusu’nu", "Pasifik Filosu’na") (stage 5, 10 December 2026).
 12. **The new series rules** of 10 December (list "Changes to this method" above): map fills, month strip, date stamps
     that name a picture's date, cover dates, Decision 15's scope, government websites.
 
