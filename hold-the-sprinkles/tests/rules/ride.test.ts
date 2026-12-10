@@ -3,23 +3,11 @@
 // unloads itself near an inlet; choosing another tool steps off.
 
 import { describe, expect, it } from 'vitest';
-import { CATALOG, catalogIndex } from '../../src/content/catalog.ts';
 import { TOOL_RIDE, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { wrapPi } from '../../src/sim/dmath.ts';
 import { CELL_H, DENSITY, DU, DV, GU_MASK, GU_SHIFT, GV, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, surfDist } from '../../src/sim/geom.ts';
-import { BTN_USE, SRC_RIDE, SRC_TWEEZERS, applyCommand, rawRate, refreshDerived, step, type InputFrame, type Sim, type SimEvent } from '../../src/sim/index.ts';
-import { assertConservation, assertHealthy, newSim } from './helpers.ts';
-
-function own(sim: Sim, levels: Record<string, number>): void {
-  for (const [id, lv] of Object.entries(levels)) sim.s.levels[catalogIndex(id)] = lv;
-  const cert = catalogIndex('paper.cert');
-  for (let k = 0; k < sim.s.levels[cert]; k++) sim.s.zoneCert[CATALOG[cert].zones![k]] = 1;
-  refreshDerived(sim);
-}
-
-function eventsOf<T extends SimEvent['t']>(sim: Sim, t: T): Extract<SimEvent, { t: T }>[] {
-  return sim.ev.filter((e): e is Extract<SimEvent, { t: T }> => e.t === t);
-}
+import { BTN_USE, SRC_RIDE, SRC_TWEEZERS, applyCommand, rawRate, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
+import { assertConservation, assertHealthy, eventsOf, newSim, own } from './helpers.ts';
 
 /** Every zone certified (a test-only shortcut), the Glazier owned, the player `metres` from the Pass along the ring, facing +u. */
 function rideSim(metres = 30, extra: Record<string, number> = {}): Sim {

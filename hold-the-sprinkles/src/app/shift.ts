@@ -28,7 +28,12 @@ export interface ShiftParts {
   /** Give the pointer back (a dialog is about to ask something). */
   releasePointer(): void;
   /** A shift begins: hand the simulation to the game and leave the title. */
-  began(b: { slot: number; sim: Sim; extras: SaveExtras | null; fromBackup: boolean }): void;
+  /**
+   * A shift is on screen. `savedAt` is the wall-clock time of the save it came
+   * from, when its time since then counts as time away (a normal load; not a
+   * new shift and not a backup).
+   */
+  began(b: { slot: number; sim: Sim; extras: SaveExtras | null; fromBackup: boolean; savedAt: number | null }): void;
   /** The shift is ending: the world stops at once, so the last save holds the last tick. */
   halt(): void;
   /** Back on the title. */
@@ -237,7 +242,7 @@ export class ShiftManager {
     const sim = restored ? restored.sim : this.p.newSim(this.p.worldFor(this.p.newSeed()));
     this.log = restored ? RunLog.parse(restored.log, sim.s.tick) : new RunLog();
     this.log.session(sim, new Date());
-    this.p.began({ slot, sim, extras: restored ? restored.extras : null, fromBackup });
+    this.p.began({ slot, sim, extras: restored ? restored.extras : null, fromBackup, savedAt: restored && !fromBackup ? restored.record.savedAt : null });
     // a new shift is written at once, so the slot holds it from the first minute
     if (!restored) void this.save();
   }

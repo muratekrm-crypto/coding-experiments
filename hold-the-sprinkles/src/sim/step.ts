@@ -4,6 +4,7 @@
 
 import { findItem } from '../content/catalog.ts';
 import { buy, checkCredit } from './catalog.ts';
+import { creditAway } from './away.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
@@ -23,13 +24,19 @@ export type Command =
   | { t: 'move'; kind: PlaceKind; index: number; u: number; v: number }
   | { t: 'assign'; bot: number; block: number }
   | { t: 'tube'; to: number }
-  | { t: 'zip' };
+  | { t: 'zip' }
+  /** The page was hidden or closed for `ticks` (measured by the app): the crew work on. */
+  | { t: 'away'; ticks: number };
 
 export function applyCommand(sim: Sim, cmd: Command): boolean {
   switch (cmd.t) {
     case 'tool':
-      // tools are not changed inside a tube
-      return travelling(sim) ? false : selectTool(sim, cmd.tool);
+      // tools are not changed on the way
+      if (travelling(sim)) {
+        sim.ev.push({ t: 'refused', why: 'travelling' });
+        return false;
+      }
+      return selectTool(sim, cmd.tool);
     case 'buy': {
       const ok = buy(sim, findItem(cmd.item));
       if (ok) syncBots(sim);
@@ -47,6 +54,8 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
       return rideTube(sim, cmd.to);
     case 'zip':
       return rideZip(sim);
+    case 'away':
+      return creditAway(sim, cmd.ticks);
     default:
       return false;
   }

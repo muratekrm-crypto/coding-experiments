@@ -23,18 +23,16 @@ import {
   freeToPlace,
   nextPrice,
   pay,
-  refreshDerived,
   removeBits,
   spotRefusal,
   step,
   sweepTile,
   neutralInput,
-  type SimEvent,
   type Sim,
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { assertConservation, assertHealthy, newSim, run } from './helpers.ts';
+import { aroundPass, assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, run } from './helpers.ts';
 
 const CERT = catalogIndex(CERT_ITEM);
 const idx = (id: string): number => catalogIndex(id);
@@ -51,33 +49,6 @@ function cellsOfTile(t: number): number[] {
   const out: number[] = [];
   for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) out.push(c0 + (r << GU_SHIFT) + q);
   return out;
-}
-
-/** Set levels as a save would, with the certificates they imply, and refresh the derived stats. */
-function own(sim: Sim, levels: Record<string, number>): void {
-  for (const [id, lv] of Object.entries(levels)) sim.s.levels[idx(id)] = lv;
-  for (let k = 0; k < sim.s.levels[CERT]; k++) sim.s.zoneCert[CATALOG[CERT].zones![k]] = 1;
-  refreshDerived(sim);
-}
-
-function eventsOf<T extends SimEvent['t']>(sim: Sim, t: T): Extract<SimEvent, { t: T }>[] {
-  return sim.ev.filter((e): e is Extract<SimEvent, { t: T }> => e.t === t);
-}
-
-/** A point at `dist` metres from the Pass centre in direction `ang` (0 = along +u). */
-function around(dist: number, ang: number): { u: number; v: number } {
-  return { u: (dist * Math.cos(ang)) / R_MAJOR, v: (dist * Math.sin(ang)) / R_TUBE };
-}
-
-/** A spot where `kind` may be placed now, searched outward from the Pass. */
-function goodSpot(sim: Sim, kind: 'inlet' | 'colony', from = 5): { u: number; v: number } {
-  for (let d = from; d < 30; d += 0.5) {
-    for (let a = 0; a < 6.28; a += 0.2) {
-      const p = around(d, a);
-      if (spotRefusal(sim, kind, p.u, p.v) === null) return p;
-    }
-  }
-  throw new Error('no spot found');
 }
 
 describe('buying from the catalog', () => {
@@ -262,14 +233,14 @@ describe('credit when stuck', () => {
 describe('placing inlets and colonies', () => {
   it('follows the placement rules, and picking up gives the permit back', () => {
     const sim = newSim();
-    const probe = around(6, 0.3);
+    const probe = aroundPass(6, 0.3);
     expect(spotRefusal(sim, 'inlet', probe.u, probe.v)).toBe('noPermit');
     expect(spotRefusal(sim, 'colony', probe.u, probe.v)).toBe('noPermit');
     own(sim, { 'carry.apron': 4, 'legs.permits': 2, 'paper.cert': 1, 'crew.ants': 1 });
     expect(freeToPlace(sim, 'inlet')).toBe(2);
     expect(freeToPlace(sim, 'colony')).toBe(1);
     // never on the pad, never at the frosting edge
-    const onPad = around(PLACE_TUNING.padClear - 0.3, 0.3);
+    const onPad = aroundPass(PLACE_TUNING.padClear - 0.3, 0.3);
     expect(spotRefusal(sim, 'inlet', onPad.u, onPad.v)).toBe('pad');
     expect(spotRefusal(sim, 'inlet', 1, V_MAX - 1 / R_TUBE)).toBe('edge');
     expect(spotRefusal(sim, 'inlet', 1, V_MAX - 2 / R_TUBE)).toBe(null);
@@ -277,7 +248,7 @@ describe('placing inlets and colonies', () => {
     // inlets keep 4 m from each other and from the chute
     const chute = sim.s.inlets[0];
     for (let d = 3.85; d < 12; d += 0.25) {
-      const p = around(d, Math.atan2(chute.v * R_TUBE, wrapPi(chute.u) * R_MAJOR));
+      const p = aroundPass(d, Math.atan2(chute.v * R_TUBE, wrapPi(chute.u) * R_MAJOR));
       const near = surfDist(p.u, p.v, chute.u, chute.v) < PLACE_TUNING.inletSpacing;
       if (near) expect(spotRefusal(sim, 'inlet', p.u, p.v)).toBe(surfDist(p.u, p.v, 0, 0) < PLACE_TUNING.padClear ? 'pad' : 'crowded');
     }

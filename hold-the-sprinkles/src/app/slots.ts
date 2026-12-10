@@ -485,8 +485,10 @@ export class Slots {
     const no = unreadable(envelopeOf(rec).sim);
     if (no) throw new SaveError('foreign', no);
     await restore(rec, worldFor);
-    const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a') };
-    const meta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick: null, tenTick: null, sessionTick: null, card: cardOfRecord(rec) };
+    // Stamped with the time of the import: a shift that sat in a file was not
+    // away, so its first Continue credits no crew time for those days.
+    const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a'), savedAt: Date.now() };
+    const meta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick: null, tenTick: null, sessionTick: null, card: cardOfRecord(stored) };
     await this.store.commit([stored, meta], PARTS.map((p) => slotKey(slot, p)));
   }
 

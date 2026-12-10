@@ -277,12 +277,34 @@ export type SimEvent =
   | { t: 'botDone'; bot: number; block: number }
   | { t: 'travelStart'; kind: 'tube' | 'zip'; fromU: number; fromV: number; toU: number; toV: number; ticks: number }
   | { t: 'travelEnd'; kind: 'tube' | 'zip' }
+  | {
+      t: 'away';
+      /** Ticks the player was gone, as measured, and ticks credited (crew time, on the shift clock). */
+      asked: number;
+      ticks: number;
+      end: AwayEnd;
+      /** Removed and earned (gross mc) meanwhile by ants, busbots and posts. */
+      removed: number[];
+      mc: number[];
+      /** Paid off the credit meanwhile, mc. */
+      repaid: number;
+      tiles: number;
+      /** Zones finished meanwhile, and zones certified on credit meanwhile. */
+      zones: number[];
+      credit: number[];
+    }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
   | { t: 'land' };
 
 export type SimEventType = SimEvent['t'];
+
+/**
+ * How an absence's credit ended: the player came back, the cap was reached,
+ * or the crew ran out of work first.
+ */
+export type AwayEnd = 'back' | 'cap' | 'idle';
 
 /**
  * Why a command did nothing (shown to the player in plain words). Placement:

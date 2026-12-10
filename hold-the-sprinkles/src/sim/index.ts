@@ -12,7 +12,8 @@ export { travelling, boardingInlet, zipAnchor, zipAnchorInReach } from './travel
 export { movementOptions, pushOutOfProps, insideProps, resolvePropStep } from './player.ts';
 export { buy, buyRefusal, itemState, nextPrice, atCatalog, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
 export { place, pickup, move, spotRefusal, freeToPlace, placedInlets, placedPosts, type PlaceKind } from './place.ts';
-export { updateCrew, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, nextBlock, nearestInletDist, assignBot, syncBots } from './crew.ts';
+export { creditAway, awayCapTicks, AWAY_STEP } from './away.ts';
+export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, nextBlock, nearestInletDist, assignBot, syncBots } from './crew.ts';
 export { recent, fillCounters, type Window } from './history.ts';
 export { estimateGain, paybackSeconds, rawRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
 export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, encodeRegionCells, regionCells, makeHeader, migrateHeader, restoreState, regionOfTile, unreadable, type SaveHeader } from './serialize.ts';

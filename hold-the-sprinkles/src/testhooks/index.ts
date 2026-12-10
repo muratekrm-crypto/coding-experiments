@@ -113,7 +113,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'settings' | 'credits';
+export type ScreenName = 'catalog' | 'clock' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;

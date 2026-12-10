@@ -146,6 +146,7 @@ export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   perSec: 'unit.perSec',
   deg: 'unit.deg',
   sec: 'unit.sec',
+  min: 'unit.min',
   mult: 'unit.mult',
   pct: 'unit.pct',
 };

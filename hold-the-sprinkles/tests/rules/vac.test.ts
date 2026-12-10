@@ -3,19 +3,11 @@
 // certificate and never the last sprinkle.
 
 import { describe, expect, it } from 'vitest';
-import { CATALOG, catalogIndex } from '../../src/content/catalog.ts';
 import { TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG, wrapPi } from '../../src/sim/dmath.ts';
 import { CELL_H, DU, DV, GU_MASK, GU_SHIFT, GV, R_TUBE, TILES, V_MAX, ringAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
-import { BTN_USE, SRC_VAC, applyCommand, rawRate, refreshDerived, step, vacNozzle, type InputFrame, type Sim } from '../../src/sim/index.ts';
-import { assertConservation, assertHealthy, newSim } from './helpers.ts';
-
-function own(sim: Sim, levels: Record<string, number>): void {
-  for (const [id, lv] of Object.entries(levels)) sim.s.levels[catalogIndex(id)] = lv;
-  const cert = catalogIndex('paper.cert');
-  for (let k = 0; k < sim.s.levels[cert]; k++) sim.s.zoneCert[CATALOG[cert].zones![k]] = 1;
-  refreshDerived(sim);
-}
+import { BTN_USE, SRC_VAC, applyCommand, rawRate, step, vacNozzle, type InputFrame, type Sim } from '../../src/sim/index.ts';
+import { assertConservation, assertHealthy, newSim, own } from './helpers.ts';
 
 /** A sim with the vac in hand, hooked up to the Pass chute (so the pouch never limits it), facing +u on fresh glaze. */
 function vacSim(extra: Record<string, number> = {}): Sim {

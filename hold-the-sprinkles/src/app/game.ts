@@ -90,6 +90,8 @@ export class Game {
     this.parts.renderer.setWorld(sim);
     this.parts.controls.setView(yaw, pitch);
     this.parts.controls.release();
+    // a command meant for the game that was on screen does not carry over
+    this.parts.controls.takeCommands();
     this.acc = 0;
     this.syncPrev();
   }

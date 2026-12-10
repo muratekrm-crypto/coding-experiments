@@ -337,12 +337,23 @@ export function syncBots(sim: Sim): void {
  * Bot i sweeps on for `secs` seconds: it covers width x speed x duty square
  * metres of its block's lanes and takes everything on them. Finished tiles and
  * uncertified ones it plans around at no cost. At the end of its block it waits
- * for the player, or, with the route planner, takes the nearest block with work.
+ * for the player, or, with the route planner, takes the nearest block with work;
+ * a planned bot that found none looks again when `replan` is set (about once a
+ * second), so a zone certified later gets its bots without the player's help.
  */
-function botWork(sim: Sim, i: number, secs: number): void {
+function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
   const s = sim.s;
   const w = sim.world;
   const b = s.bots[i];
+  if (b.block >= 0 && b.k >= BLOCK_CELLS && replan && sim.d.botPlanner >= 1) {
+    const next = nextBlock(sim, b.block, i);
+    if (next >= 0) {
+      b.block = next;
+      b.k = 0;
+      b.acc = 0;
+      sim.ev.push({ t: 'assign', bot: i, block: next, planner: true });
+    }
+  }
   if (b.block < 0 || b.k >= BLOCK_CELLS) {
     if (i < sim.botCell.length) sim.botCell[i] = -1;
     return;
@@ -407,10 +418,24 @@ export function assignBot(sim: Sim, i: number, block: number): boolean {
   return true;
 }
 
+/** Waiting planned bots look for a block once in this many ticks (a second). */
+const REPLAN_EVERY = 60;
+
 export function updateCrew(sim: Sim): void {
+  const tick = sim.s.tick;
+  if (tick % CREW_EVERY !== 0) return;
+  crewWork(sim, CREW_EVERY * DT, tick % REPLAN_EVERY === 0);
+}
+
+/**
+ * The crew's work for `secs` seconds: every colony, post and bot takes its
+ * rate's worth. Returns how many sprinkles they removed (Clean Sweep stragglers
+ * included). Called every CREW_EVERY ticks in play, and a second at a time for
+ * an absence (away.ts).
+ */
+export function crewWork(sim: Sim, secs: number, replan: boolean): number {
   const s = sim.s;
-  if (s.tick % CREW_EVERY !== 0) return;
-  const secs = CREW_EVERY * DT;
+  const before = s.remaining;
   const step = sim.d.antRate * secs;
   for (let i = 0; i < s.colonies.length; i++) {
     const c = s.colonies[i];
@@ -432,6 +457,29 @@ export function updateCrew(sim: Sim): void {
     inl.acc = got < want ? 0 : inl.acc - want;
   }
   syncBots(sim);
-  for (let i = 0; i < s.bots.length; i++) botWork(sim, i, secs);
+  for (let i = 0; i < s.bots.length; i++) botWork(sim, i, secs, replan);
+  return before - s.remaining;
+}
+
+/**
+ * True when some crew unit has work it can reach: a colony or a post with a
+ * workable tile in range, or a bot with workable tiles left in its block (a
+ * bot that has none waits for the player, or the planner gives it a block the
+ * next time it works).
+ */
+export function crewHasWork(sim: Sim): boolean {
+  const s = sim.s;
+  for (let i = 0; i < s.colonies.length; i++) if (!colonyIdle(sim, i)) return true;
+  for (let i = 0; i < s.inlets.length; i++) if (s.inlets[i].kind === 2 && !postIdle(sim, i)) return true;
+  for (const b of s.bots) {
+    if (b.block >= 0 && b.k < BLOCK_CELLS && blockWorkable(sim, b.block)) return true;
+  }
+  if (sim.d.botPlanner >= 1) {
+    for (let i = 0; i < s.bots.length; i++) {
+      const b = s.bots[i];
+      if (b.block >= 0 && nextBlock(sim, b.block, i) >= 0) return true;
+    }
+  }
+  return false;
 }
 

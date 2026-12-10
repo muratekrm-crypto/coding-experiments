@@ -45,6 +45,18 @@ export function recordActivity(sim: Sim): void {
   if ((s.tick + 1) % HIST_TICKS === 0) snapshot(sim);
 }
 
+/**
+ * Move the shift clock on by `n` ticks with nobody at the controls (an absence,
+ * away.ts): no activity is counted, and the ring gets a snapshot at every
+ * HIST_TICKS boundary passed, as if those ticks had been stepped.
+ */
+export function passTicks(sim: Sim, n: number): void {
+  const s = sim.s;
+  const from = s.tick;
+  s.tick += n;
+  for (let k = Math.floor(from / HIST_TICKS) + 1; k * HIST_TICKS <= s.tick; k++) snapshot(sim);
+}
+
 /** Write the cumulative counters into the ring (also used to read "now"). */
 export function fillCounters(sim: Sim, out: Float64Array, o: number): void {
   const s = sim.s;

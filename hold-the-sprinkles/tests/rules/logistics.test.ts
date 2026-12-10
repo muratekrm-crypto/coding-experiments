@@ -2,17 +2,9 @@
 // nearest inlet within its range, paid at once, and drains the pouch there.
 
 import { describe, expect, it } from 'vitest';
-import { CATALOG, catalogIndex } from '../../src/content/catalog.ts';
 import { ringAt, surfDist } from '../../src/sim/geom.ts';
-import { BTN_POUR, BTN_USE, SRC_TWEEZERS, refreshDerived, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
-import { aimAtNearest, assertConservation, assertHealthy, newSim } from './helpers.ts';
-
-function own(sim: Sim, levels: Record<string, number>): void {
-  for (const [id, lv] of Object.entries(levels)) sim.s.levels[catalogIndex(id)] = lv;
-  const cert = catalogIndex('paper.cert');
-  for (let k = 0; k < sim.s.levels[cert]; k++) sim.s.zoneCert[CATALOG[cert].zones![k]] = 1;
-  refreshDerived(sim);
-}
+import { BTN_POUR, BTN_USE, SRC_TWEEZERS, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
+import { aimAtNearest, assertConservation, assertHealthy, newSim, own } from './helpers.ts';
 
 /** Stand `metres` from the Pass chute along the ring, on zone 1's glaze. */
 function standFromChute(sim: Sim, metres: number): void {
