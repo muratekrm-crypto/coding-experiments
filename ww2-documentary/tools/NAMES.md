@@ -125,6 +125,18 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Rethondes (Oise, France) | Rethondes (Oise, Fransa) |
 | Pasewalk | Pasewalk |
 | the Western Front | Batı Cephesi |
+| the Netherlands | Hollanda |
+| Belgium | Belçika |
+| Luxembourg | Lüksemburg |
+| Sedan | Sedan |
+| the Meuse (river) | Meuse Nehri |
+| Rotterdam | Rotterdam |
+| Dunkirk | Dunkirk |
+| Abbeville | Abbeville |
+| Paris | Paris |
+| Italy | İtalya |
+| Britain; England | İngiltere |
+| the Atlantic coast (of France) | Atlantik kıyısı |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -160,6 +172,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | State Archive of the Russian Federation (GARF) | GARF (Rusya Federasyonu Devlet Arşivi) |
 | Turkish Historical Society | Türk Tarih Kurumu |
 | TDV Encyclopaedia of Islam | TDV İslâm Ansiklopedisi |
+| National Army Museum | İngiliz Ulusal Ordu Müzesi (National Army Museum) |
+| The London Gazette | The London Gazette (İngiliz resmî gazetesi) |
+| Churchill Archives Centre | Churchill Arşiv Merkezi (Churchill Archives Centre) |
+| GOV.UK | GOV.UK (İngiliz hükümeti) |
+| BBC | BBC |
+| Archives nationales (France) | Fransa Ulusal Arşivleri (Archives nationales) |
+| INA (Institut national de l’audiovisuel) | Fransa Ulusal Görsel-İşitsel Enstitüsü (INA) |
+| Ministère des Armées (Chemins de mémoire) | Fransa Silahlı Kuvvetler Bakanlığı (Chemins de mémoire) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -181,3 +201,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Rabochii i soldat (newspaper) | Raboçiy i Soldat |
 | Turkish Language Association (TDK) | Türk Dil Kurumu (TDK) |
 | the Communist Party (of the Soviet Union) | Komünist Parti |
+| Operation Dynamo | Dinamo Harekâtı |
+| the House of Commons | Avam Kamarası |
+| Directive No. 16 | 16 Numaralı Direktif |
