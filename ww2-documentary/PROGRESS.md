@@ -104,7 +104,11 @@ Last updated: 2026-12-10
   80, ep36 71 of 72, ep39 69 of 72, ep41 76 of 78; ep32 76 with its +2, ep37 80 with +2 for its second check), so
   allowances for second-check fixes were granted again within the margin: ep34 ≤ 80 (+2, F1 and F2), ep36 ≤ 72 (+1),
   ep31 ≤ 72 (+2, only for reading time). As written (ep01–41, 3,146 s) plus the plan for ep42–45 (314 s): 3,460 s =
-  57:40; worst case with these allowances 3,465 s = 57:45.
+  57:40; worst case with these allowances 3,465 s = 57:45. Update 2026-12-10 (batch D second checks): ep33 ≤ 80 (+4;
+  its Rhodes deportees' fate moved to ep34), ep34 ≤ 84 (+6 in all, with the Rhodes deportees' arrival at Auschwitz in
+  a scene of its own, 16 August), ep36 at 72; ep31's +2 is not needed (the headline carried across the cut counts in
+  both scenes; ep31 stays at 70). As written (ep01–41) 3,151 s plus the plan for ep42–45 (314 s): 3,465 s = 57:45;
+  worst case (ep34 at 84) 3,471 s = 57:51.
 - Named departures so far for REPORT's decisions table (besides those listed above): ep26's opening replacement (a camera
   move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
   without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
