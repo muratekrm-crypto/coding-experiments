@@ -79,6 +79,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | S. W. Roskill | S. W. Roskill | historian (UK official history) |
 | Jürgen Rohwer | Jürgen Rohwer | historian (with Gerhard Hümmelchen) |
 | Gerhard Hümmelchen | Gerhard Hümmelchen | historian |
+| Robert O. Paxton | Robert O. Paxton | historian |
 | William L. Shirer | William L. Shirer | American correspondent in Berlin; his Berlin Diary (1941) keeps its English title in both languages |
 
 ## Places
@@ -223,6 +224,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Yugoslavia | Yugoslavya |
 | Maleme | Maleme |
 | the Balkans | Balkanlar |
+| the Thames estuary | Thames Halici (capitals THAMES HALİCİ) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |

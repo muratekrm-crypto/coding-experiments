@@ -8,6 +8,8 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch A: sources (HANDBOOK §2): a government website counts only for its official history pages and
+  the documents it publishes; press-office pages and blogs are leads.
 - 2026-12-10, batch A: Decision 15's scope (HANDBOOK §11): perpetrators' words are their own words, verbatim or
   translated, spoken or shown (the highlighted line of an order, an on-screen rendering of its sentence). A
   narrator's report in neutral words of what an order set is a claim about the record and may stand at an ending.

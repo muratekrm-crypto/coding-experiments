@@ -41,6 +41,8 @@ in the script says no more than the source does.
      that publish signed, documented work. An institution's own channel counts as the institution.
 - **Not accepted**: Wikipedia, Wikiquote and other user-edited encyclopedias, quotation sites, social media,
   forums, popular blogs and content sites, YouTube videos, AI-generated text. Present-day journalism is a lead.
+  A government website counts as institutional only for its official history pages and the documents it
+  publishes; its press-office pages and blogs are leads, like journalism (decided 2026-12-10).
 - **Independent** = different authors and institutions, and neither gives the other as its source for the fact.
 - When good sources disagree: follow the scholarly consensus, give a figure as a RANGE and say whose estimate
   it is; where there is no consensus say it is disputed or leave it out. A judgement ("the turning point") is
