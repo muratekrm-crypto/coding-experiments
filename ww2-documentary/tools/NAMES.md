@@ -100,6 +100,27 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Martin Gilbert | Martin Gilbert | historian; capitals MARTİN GİLBERT |
 | Karel C. Berkhoff | Karel C. Berkhoff | historian |
 | David Stahel | David Stahel | historian |
+| Alan Turing | Alan Turing | capitals ALAN TURİNG; signature A.M. TURİNG |
+| Gordon Welchman | Gordon Welchman | signature W.G. WELCHMAN |
+| Hugh Alexander | Hugh Alexander | signature C.H.O’D. ALEXANDER |
+| Stuart Milner-Barry | Stuart Milner-Barry | signature P.S. MİLNER-BARRY |
+| General Hastings Ismay | General Ismay | capitals GENERAL İSMAY |
+| Rodric Braithwaite | Rodric Braithwaite | historian |
+| Jonathan M. House | Jonathan M. House | historian (with David M. Glantz) |
+| Andrew Hodges | Andrew Hodges | Turing’s biographer |
+| F. H. Hinsley | F. H. Hinsley | historian (British intelligence official history) |
+| Jonathan Wainwright | Jonathan Wainwright | U.S. general; narration: General Wainwright |
+| Stanley L. Falk | Stanley L. Falk | historian |
+| Ronald H. Spector | Ronald H. Spector | historian |
+| D. Clayton James | D. Clayton James | historian |
+| Samuel Eliot Morison | Samuel Eliot Morison | historian (U.S. naval history) |
+| Wesley Frank Craven and James Lea Cate | Wesley Frank Craven ve James Lea Cate | historians (U.S. Army Air Forces history) |
+| Yitzhak Arad | Yitzhak Arad | historian; capitals YİTZHAK ARAD |
+| Chester Nimitz | Chester Nimitz | narration: Admiral Chester Nimitz; capitals CHESTER NİMİTZ |
+| Isoroku Yamamoto | İsoroku Yamamoto | capitals İSOROKU YAMAMOTO |
+| Anne Frank | Anne Frank | |
+| Frederick D. Parker | Frederick D. Parker | historian (NSA Center for Cryptologic History) |
+| Niall Barr | Niall Barr | historian |
 
 ## Places
 | English | Turkish |
@@ -272,6 +293,35 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Chełmno (Kulmhof) | Chełmno (Kulmhof) |
 | Koło | Koło |
 | Berlin-Wannsee; Wannsee | Berlin-Wannsee; Wannsee (capitals BERLİN-WANNSEE) |
+| Vyazma | Vyazma |
+| Bryansk | Bryansk |
+| Kuibyshev (today Samara) | Kuybışev (bugünkü Samara) |
+| Red Square | Kızıl Meydan |
+| Bletchley Park | Bletchley Park |
+| Bataan | Bataan |
+| Corregidor | Corregidor |
+| Bełżec | Bełżec (capitals BEŁŻEC) |
+| Sobibór | Sobibór (capitals SOBİBÓR) |
+| Lublin | Lublin (capitals LUBLİN) |
+| the Coral Sea | Mercan Denizi (on maps “mercan denizi”) |
+| New Guinea | Yeni Gine |
+| Port Moresby | Port Moresby |
+| Rabaul | Rabaul |
+| Midway | Midway |
+| Manila | Manila |
+| Mariveles | Mariveles |
+| San Fernando (Pampanga) | San Fernando (Pampanga) |
+| Melbourne | Melbourne |
+| Luzon | Luzon |
+| Lidice | Lidice |
+| Tobruk | Tobruk |
+| Amsterdam | Amsterdam |
+| the Pacific Ocean | Pasifik Okyanusu (on maps “pasifik okyanusu”) |
+| Kursk | Kursk |
+| Taganrog | Taganrog |
+| the Caucasus Mountains | Kafkas Dağları (on maps “kafkas dağları”) |
+| Ravensbrück | Ravensbrück |
+| Bergen-Belsen | Bergen-Belsen |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -350,6 +400,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Ukrainian Historical Journal | Ukrayna Tarih Dergisi |
 | Japan Center for Asian Historical Records (JACAR) | Japonya Asya Tarihi Kayıtları Merkezi (JACAR) |
 | Official Gazette of the Republic of Türkiye (Resmî Gazete) | Resmî Gazete (capitals RESMÎ GAZETE) |
+| International Churchill Society (Finest Hour) | Uluslararası Churchill Derneği (International Churchill Society, Finest Hour) |
+| Prime Minister’s Office of Japan | Japonya Başbakanlık Ofisi |
+| Lidice Memorial | Lidice Anıtı |
+| NSA Center for Cryptologic History | NSA Kriptoloji Tarihi Merkezi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -430,3 +484,20 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Red Army | Kızıl Ordu |
 | Einsatzgruppe C (singular) | Einsatzgruppe C |
 | Chief of the Security Police and the SD | Güvenlik Polisi ve SD Şefi |
+| Operation Typhoon | Tayfun Harekâtı |
+| Enigma | Enigma |
+| codebreakers | şifre çözücüler |
+| Hut 6, Hut 8 (Bletchley Park) | Hut 6, Hut 8 |
+| ‘Action this day’ (Churchill’s red label) | ‘ACTİON THİS DAY’ (BUGÜN GEREĞİ YAPILSIN) |
+| Moscow Strikes Back (film, 1942) | ‘Moscow Strikes Back’ (film; title not translated) |
+| the battle of the Coral Sea | Mercan Denizi Muharebesi |
+| the Doolittle raid | Doolittle Baskını |
+| the Bataan Death March | Bataan Ölüm Yürüyüşü |
+| killing centre | ölüm merkezi |
+| USS Hornet, USS Lexington, USS Yorktown (carriers) | USS Hornet, USS Lexington, USS Yorktown |
+| Akagi, Kaga, Soryu, Hiryu, Shoho (Japanese carriers) | Akagi, Kaga, Soryu, Hiryu, Shoho |
+| Reich Security Main Office (RSHA) | Reich Güvenlik Ana Dairesi (RSHA) |
+| Combined Fleet (Japan) | Birleşik Filo |
+| U.S. Pacific Fleet | ABD Pasifik Filosu |
+| The Diary of Anne Frank: The Critical Edition (1989) | The Diary of Anne Frank: The Critical Edition (1989) |
+| Reports of General MacArthur | Reports of General MacArthur (title kept in English) |
