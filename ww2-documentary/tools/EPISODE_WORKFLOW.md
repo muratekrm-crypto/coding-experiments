@@ -481,6 +481,7 @@ No passage was false again; about 110 findings were in what the scripts and ledg
     python3 -I tools/check_ledger.py epNN
     python3 -I tools/check_lengths.py --only epNN
     python3 -I tools/check_reading.py --only NN
+    python3 -I tools/check_captions.py --only NN    (caption + hashtags: limit 2,200, aim 2,100; Decision 24)
 
 Then read both scripts once more, cold, looking for anything that asserts something without a row.
 

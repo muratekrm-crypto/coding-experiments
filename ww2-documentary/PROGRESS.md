@@ -105,7 +105,7 @@ Last updated: 2026-12-10
   move over a still map until the Rome film is found; Decision 2); ep23's capital-tax assessments told after the law
   without a day, if no source dates them (case b of `_work/second-check/ep23-resolution.md`).
 - Captions above the 2,100 aim (Decision 24; all within the 2,200 limit), so far: ep13 EN 2,104; ep23 TR 2,119 (lead
-  trimmed it from 2,193); ep24 EN 2,165, TR 2,179; ep25 TR 2,106; ep28 EN 2,139, TR 2,138. Stage 5: run caplen on every episode and list them in REPORT.
+  trimmed it from 2,193); ep24 EN 2,165, TR 2,179; ep25 TR 2,106; ep28 EN 2,139, TR 2,138; also, as `tools/check_captions.py` (added 2026-12-10) shows, ep17 TR 2,141, ep18 TR 2,136, ep19 TR 2,148. Stage 5: run `tools/check_captions.py` on every episode and list its output in REPORT.
 - Sources lines (ep25 re-check R6, decisions table): a page that names no author is cited by its institution with no
   year; pages that name their authors keep author and year. Institution names in the NAMES form (USHMM's full English
   name corrected in ep13, ep25, ep28); stage 5: check every Sources line against NAMES.
