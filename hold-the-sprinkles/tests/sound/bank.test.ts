@@ -3,7 +3,23 @@
 // pitch rule is checked here too.
 
 import { describe, expect, it } from 'vitest';
-import { BUY_CLIMB_WINDOW, CLIMB_WINDOW, SHIMMER_ABOVE, buyRate, nextStep, textureLevel } from '../../src/audio/sfx.ts';
+import type { AudioEngine, LoopHandle } from '../../src/audio/engine.ts';
+import {
+  BUY_CLIMB_WINDOW,
+  CLIMB_WINDOW,
+  ENGINE_IDLE_AFTER,
+  ENGINE_IDLE_FLOOR,
+  SHIMMER_ABOVE,
+  Sfx,
+  buyRate,
+  engineLevel,
+  nextStep,
+  textureLevel,
+  zipLevel,
+} from '../../src/audio/sfx.ts';
+import { TOOL_RIDE, TOOL_VAC } from '../../src/content/tools.ts';
+import { BTN_USE } from '../../src/sim/state.ts';
+import { newSim } from '../rules/helpers.ts';
 import { PEAK_LIMIT, PENTATONIC, SAMPLE_RATE, buildAll, type SoundName } from '../../src/audio/synth.ts';
 
 /** Intended length of each sound, seconds: [min, max]. */
@@ -28,10 +44,17 @@ const LENGTH: Record<string, [number, number]> = {
   scrape: [1, 1],
   set: [0.08, 0.4],
   pickup: [0.05, 0.25],
+  vac: [1, 1],
+  vacMotor: [1, 1],
+  engine: [1, 1],
+  deck: [1, 1],
+  whoosh: [0.4, 1.2],
+  zip: [1, 1],
+  beep: [0.08, 0.3],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */
-const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape']);
+const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip']);
 
 /** The one-shots that must stay short: everything that can repeat while the player works. */
 const ONE_SHOTS = Object.keys(LENGTH).filter((k) => !LOOPS.has(k));
@@ -154,5 +177,99 @@ describe('the sound bank', () => {
       expect(l.rate).toBeLessThanOrEqual(1.35);
       prev = l;
     }
+  });
+
+  it('raises the Glazier engine with its speed, and lets it settle when it stands', () => {
+    const top = 6;
+    let prev = engineLevel(0, top);
+    for (const v of [1, 2, 4, 6, 9]) {
+      const l = engineLevel(v, top);
+      expect(l.gain).toBeGreaterThanOrEqual(prev.gain);
+      expect(l.rate).toBeGreaterThanOrEqual(prev.rate);
+      prev = l;
+    }
+    expect(engineLevel(-3, top)).toEqual(engineLevel(3, top)); // reversing sounds the same
+    expect(engineLevel(0, top, ENGINE_IDLE_AFTER)).toEqual(engineLevel(0, top)); // not yet
+    const settled = engineLevel(0, top, ENGINE_IDLE_AFTER + 60);
+    expect(settled.gain).toBeCloseTo(engineLevel(0, top).gain * ENGINE_IDLE_FLOOR, 9);
+    expect(settled.rate).toBe(engineLevel(0, top).rate);
+    expect(settled.gain).toBeGreaterThan(0); // a murmur, not silence: the engine is still on
+  });
+
+  it('runs the zipline pulley up and down over the ride', () => {
+    const start = zipLevel(0);
+    const mid = zipLevel(0.5);
+    expect(zipLevel(1).gain).toBeCloseTo(start.gain, 9);
+    expect(mid.gain).toBeGreaterThan(start.gain);
+    expect(mid.rate).toBeGreaterThan(start.rate);
+    expect(zipLevel(0.25).rate).toBeCloseTo(zipLevel(0.75).rate, 9);
+    expect(zipLevel(-1)).toEqual(start);
+    expect(zipLevel(2)).toEqual(zipLevel(1));
+  });
+
+  it('plays each M3 cue for its event, and keeps a hum only while its machine runs and the world is live', () => {
+    const played: string[] = [];
+    const loops = new Map<string, { stopped: boolean; gain: number }>();
+    const fake = {
+      play: (name: string) => void played.push(name),
+      loop: (name: string): LoopHandle => {
+        const l = { stopped: false, gain: 0 };
+        loops.set(name, l);
+        return { setGain: (g) => void (l.gain = g), setRate: () => undefined, stop: () => void (l.stopped = true) };
+      },
+    } as unknown as AudioEngine;
+    const sfx = new Sfx(fake);
+    const sim = newSim();
+    const p = sim.s.p;
+    const running = (name: string): boolean => loops.has(name) && !loops.get(name)!.stopped;
+    const frames = (n: number, live = true): void => {
+      for (let i = 0; i < n; i++) sfx.frame(sim, 0.1, live);
+    };
+
+    sfx.event({ t: 'travelStart', kind: 'tube', fromU: 0, fromV: 0, toU: 1, toV: 0, ticks: 120 }, sim);
+    sfx.event({ t: 'travelEnd', kind: 'tube' }, sim);
+    sfx.event({ t: 'assign', bot: 0, block: 3, planner: false }, sim);
+    sfx.event({ t: 'botDone', bot: 0, block: 3 }, sim);
+    sfx.event({ t: 'hopperFull' }, sim);
+    expect(played).toEqual(['whoosh', 'land', 'beep', 'beep', 'thump']);
+
+    // the vac's motor: while it pulls, not after
+    p.tool = TOOL_VAC;
+    p.prevButtons = BTN_USE;
+    frames(2);
+    expect(running('vacMotor')).toBe(true);
+    p.prevButtons = 0;
+    frames(5);
+    expect(running('vacMotor')).toBe(false);
+
+    // the Glazier's engine: on while it is the tool, off when the world stops
+    p.tool = TOOL_RIDE;
+    frames(2);
+    expect(running('engine')).toBe(true);
+    frames(5, false);
+    expect(running('engine')).toBe(false);
+
+    // the zipline's pulley: for the ride, then gone
+    p.tool = 0;
+    sfx.event({ t: 'travelStart', kind: 'zip', fromU: 0, fromV: 0, toU: 1, toV: 0, ticks: 240 }, sim);
+    p.travelT = 200;
+    p.travelKind = 1;
+    frames(2);
+    expect(running('zip')).toBe(true);
+    p.travelT = 0;
+    sfx.event({ t: 'travelEnd', kind: 'zip' }, sim);
+    frames(5);
+    expect(running('zip')).toBe(false);
+
+    // unloading the hopper rattles like a pour and rings the register; the rattle is silent while the world stops
+    sfx.event({ t: 'unloadStart', inlet: 0 }, sim);
+    expect(running('rattle')).toBe(true);
+    frames(1, false);
+    expect(loops.get('rattle')!.gain).toBe(0);
+    frames(1);
+    expect(loops.get('rattle')!.gain).toBeGreaterThan(0);
+    sfx.event({ t: 'unloadEnd', inlet: 0, n: 500, mc: 5000 }, sim);
+    expect(running('rattle')).toBe(false);
+    expect(played.at(-1)).toBe('register');
   });
 });

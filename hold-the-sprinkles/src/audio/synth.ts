@@ -397,6 +397,130 @@ export function pickUp(): Float32Array {
   return finish(buf, 0.18);
 }
 
+/**
+ * Filter one period of a loop as if it had been playing for a period already:
+ * the filter runs over two copies and the second is kept, so the seam is part
+ * of a steady signal and does not click.
+ */
+function loopFilter(buf: Float32Array, type: 'lp' | 'hp' | 'bp', freq: number, q: number): void {
+  const two = new Float32Array(buf.length * 2);
+  two.set(buf, 0);
+  two.set(buf, buf.length);
+  biquad(two, type, freq, q);
+  buf.set(two.subarray(buf.length));
+}
+
+/** Scale a loop so its loudest sample sits at `peak` (no fades: it has no ends). */
+function level(buf: Float32Array, peak: number): Float32Array {
+  let m = 0;
+  for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+  const k = m > 0 ? peak / m : 0;
+  for (let i = 0; i < buf.length; i++) buf[i] *= k;
+  return buf;
+}
+
+/** Periodic noise for a one-second loop, filtered seamlessly. */
+function loopNoise(seed: number, type: 'lp' | 'hp' | 'bp', freq: number, q: number): Float32Array {
+  const buf = new Float32Array(len(1.0));
+  const n = new Noise(seed);
+  for (let i = 0; i < buf.length; i++) buf[i] = n.next();
+  loopFilter(buf, type, freq, q);
+  return buf;
+}
+
+/** The crumb vac's motor while it pulls: a small fan's whine over rushing air. Every tone fits whole cycles in the second. */
+export function vacMotorLoop(): Float32Array {
+  const air = loopNoise(9090, 'bp', 1900, 0.55);
+  const buf = new Float32Array(air.length);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const whine = Math.sin(2 * Math.PI * 440 * t) + 0.35 * Math.sin(2 * Math.PI * 880 * t) + 0.12 * Math.sin(2 * Math.PI * 1760 * t);
+    buf[i] = air[i] * 0.8 + whine * 0.05 * (1 + 0.15 * Math.sin(2 * Math.PI * 6 * t));
+  }
+  loopFilter(buf, 'hp', 220, 0.7);
+  return level(buf, 0.24);
+}
+
+/** What the vac pulls in: tiny hard grains rattling up the hose (a texture: its density follows sprinkles a second). */
+export const vacLoop = (): Float32Array => grainLoop(6060, 1700, 3, 3600, 1.0, 0.2);
+
+/** The Glazier's engine: a low two-stroke putter and the drum's whirr. Rate follows its speed (see sfx.ts). */
+export function engineLoop(): Float32Array {
+  const whirr = loopNoise(7070, 'bp', 1200, 0.8);
+  const buf = new Float32Array(whirr.length);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // 25 firings a second: a pulse train on a 50 Hz body with a few harmonics
+    const fire = 0.5 + 0.5 * Math.cos(2 * Math.PI * 25 * t);
+    const body = Math.sin(2 * Math.PI * 50 * t) + 0.5 * Math.sin(2 * Math.PI * 100 * t) + 0.25 * Math.sin(2 * Math.PI * 150 * t);
+    const drum = whirr[i] * (0.6 + 0.4 * Math.sin(2 * Math.PI * 8 * t));
+    buf[i] = body * fire ** 3 * 0.9 + drum * 0.35;
+  }
+  loopFilter(buf, 'lp', 2400, 0.7);
+  return level(buf, 0.3);
+}
+
+/** The Glazier's deck taking up sprinkles: a soft, rumbling sweep (a texture). */
+export const deckLoop = (): Float32Array => grainLoop(8080, 1100, 12, 700, 0.7, 0.26);
+
+/** A ride down the tube: air drawn in, rising as the capsule goes, then gone. */
+export function whoosh(): Float32Array {
+  const dur = 0.75;
+  const buf = new Float32Array(len(dur));
+  const n = new Noise(3131);
+  let low = 0;
+  let band = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const x = t / dur;
+    // the band sweeps up to 2.4 kHz at two thirds of the way, then falls back
+    const fc = x < 0.66 ? 300 + 2100 * (x / 0.66) ** 2 : 2400 - 1700 * ((x - 0.66) / 0.34);
+    const f = 2 * Math.sin((Math.PI * fc) / SAMPLE_RATE);
+    const high = n.next() - low - 0.55 * band;
+    band += f * high;
+    low += f * band;
+    const env = Math.sin(Math.PI * Math.min(1, x)) ** 1.6;
+    buf[i] = band * env;
+  }
+  return finish(buf, 0.3, 30, 2);
+}
+
+/** The zipline's pulley: a buzzing roll along the cable with a hiss. Rate follows the ride (see sfx.ts). */
+export function zipLoop(): Float32Array {
+  const hiss = loopNoise(5151, 'bp', 3200, 0.9);
+  const buf = new Float32Array(hiss.length);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    let saw = 0;
+    for (let k = 1; k <= 8; k++) saw += Math.sin(2 * Math.PI * 120 * k * t) / k;
+    // the cable's strands knock the wheel sixteen times a second
+    const strands = 0.75 + 0.25 * Math.cos(2 * Math.PI * 16 * t);
+    buf[i] = saw * strands * 0.35 + hiss[i] * 0.5;
+  }
+  loopFilter(buf, 'lp', 4200, 0.7);
+  return level(buf, 0.22);
+}
+
+/** A busbot acknowledges: two quick rising notes, soft. */
+export function beep(): Float32Array {
+  const buf = new Float32Array(len(0.17));
+  for (const [at, f] of [
+    [0, 880],
+    [0.075, 1318.5],
+  ] as const) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    const n = len(0.06);
+    for (let i = 0; i < n && start + i < buf.length; i++) {
+      const t = i / SAMPLE_RATE;
+      const env = Math.min(1, t / 0.003) * Math.exp(-t / 0.03);
+      const sq = Math.sin(2 * Math.PI * f * t) + 0.3 * Math.sin(2 * Math.PI * 3 * f * t) + 0.12 * Math.sin(2 * Math.PI * 5 * f * t);
+      buf[start + i] += sq * env;
+    }
+  }
+  biquad(buf, 'lp', 3500, 0.7);
+  return finish(buf, 0.2, 8);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -417,6 +541,13 @@ export type SoundName =
   | 'scrape'
   | 'set'
   | 'pickup'
+  | 'vac'
+  | 'vacMotor'
+  | 'engine'
+  | 'deck'
+  | 'whoosh'
+  | 'zip'
+  | 'beep'
   | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
@@ -442,5 +573,12 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('scrape', scrapeLoop());
   m.set('set', setDown());
   m.set('pickup', pickUp());
+  m.set('vac', vacLoop());
+  m.set('vacMotor', vacMotorLoop());
+  m.set('engine', engineLoop());
+  m.set('deck', deckLoop());
+  m.set('whoosh', whoosh());
+  m.set('zip', zipLoop());
+  m.set('beep', beep());
   return m;
 }

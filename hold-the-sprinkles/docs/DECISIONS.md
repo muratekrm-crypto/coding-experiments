@@ -666,3 +666,23 @@ Numbered, newest last. One or two sentences of reasoning each.
   the Glazier, but not while the tube or the zipline carries the player nor with a screen open, so a ride
   that passes over it does not count as reaching it. A saved waypoint is restored only if both numbers
   are finite and v is on the frosting.
+- **D114. The M3 sounds: textures for removal, hums for machines, one-shots for moments.** The brief's
+  rule for the brush, scraper and vac (a granular texture whose density follows sprinkles a second) is
+  kept for the vac and for the Glazier's deck. A machine that runs also has its own hum, so each tool has
+  its own sound even before it takes anything: the vac's motor while the trigger is held, the Glazier's
+  engine while it is the tool (higher and louder with speed; after two seconds standing it settles to a
+  third of its idle level, so a parked Glazier does not drone for an hour), and the zipline's pulley for
+  the ride (gathering speed and slowing at the far tower). A tube ride starts with a whoosh; both rides
+  end with a soft landing. A busbot chirps when it is given a block and lower when it finishes one;
+  bots unloading at inlets are silent (too frequent, often far away). The Glazier's hopper reuses the
+  pouch's cues: a thump when full, the pour's rattle while unloading, the register at the end. While the
+  world is stopped (the title, a window left with pause-on-blur) every hum stops and the rattle is
+  silenced. Loops are one second, with every tone a whole number of cycles in it and their noise filtered
+  over two periods, so the seam does not click.
+- **D115. The five-minute real-input test comes with the tutorial tickets (M4), not in M3.** D92 put it
+  in M3. But the brief's real-input layer is one test: the first 15 minutes through the real interface,
+  following the tutorial tickets, agreeing with the reference policy within 20% at minutes 5, 10 and 15,
+  and the quick gate runs its first five minutes. The tutorial tickets arrive in M4 and change both the
+  script of the opening (what the player is told to do) and its economy (their rewards), so an opening
+  scripted now would be rewritten, and its numbers retuned, a milestone later. The quick gate keeps the
+  66-second real-input test until then; VER-003 stays 'doing'.

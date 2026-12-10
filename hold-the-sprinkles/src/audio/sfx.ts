@@ -3,7 +3,8 @@
 // follows the pour rate, tally ticks that speed up, and one register ring at
 // the end, scaled to the amount.
 
-import { SRC_BRUSH, SRC_SCRAPER, type Sim, type SimEvent } from '../sim/state.ts';
+import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
+import { BTN_USE, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
 import { PENTATONIC, type SoundName } from './synth.ts';
 
@@ -14,6 +15,35 @@ export const CLIMB_WINDOW = 0.6;
 export const BUY_CLIMB_WINDOW = 3;
 /** Above this many tiles a second the rising figures merge into one shimmer. */
 export const SHIMMER_ABOVE = 4;
+
+/**
+ * The Glazier's engine: quieter and lower at a standstill, up a few semitones
+ * at its top speed. `speed` over `top`, both in metres a second.
+ */
+export function engineLevel(speed: number, top: number, idleSecs = 0): { gain: number; rate: number } {
+  const x = Math.min(1, Math.abs(speed) / Math.max(0.1, top));
+  // left standing, it settles to a murmur after a few seconds rather than droning on
+  const settle = Math.max(ENGINE_IDLE_FLOOR, 1 - Math.max(0, idleSecs - ENGINE_IDLE_AFTER) / 4);
+  return { gain: (0.32 + 0.3 * x) * settle, rate: 0.82 + 0.4 * x };
+}
+
+/** Seconds the Glazier stands still before its engine settles, and the share of its idle level it settles to. */
+export const ENGINE_IDLE_AFTER = 2;
+export const ENGINE_IDLE_FLOOR = 0.35;
+
+/** The zipline's pulley along the ride (0 at the tower, 1 at the far one): it gathers speed and slows at the end. */
+export function zipLevel(progress: number): { gain: number; rate: number } {
+  const x = Math.min(1, Math.max(0, progress));
+  const pace = Math.sin(Math.PI * x);
+  return { gain: 0.3 + 0.35 * pace, rate: 0.75 + 0.55 * pace };
+}
+
+/** A sound that runs while something is going on, fading out when it stops. */
+interface Hum {
+  name: SoundName;
+  loop: LoopHandle | null;
+  quiet: number;
+}
 
 /** Playback rate of a purchase that is the n-th in a quick run (0 = the first). */
 export function buyRate(streak: number): number {
@@ -54,7 +84,19 @@ export class Sfx {
   private readonly tex = [
     { src: SRC_BRUSH, name: 'brush' as SoundName, last: -1, rate: 0, loop: null as LoopHandle | null, quiet: 0 },
     { src: SRC_SCRAPER, name: 'scrape' as SoundName, last: -1, rate: 0, loop: null as LoopHandle | null, quiet: 0 },
+    { src: SRC_VAC, name: 'vac' as SoundName, last: -1, rate: 0, loop: null as LoopHandle | null, quiet: 0 },
+    { src: SRC_RIDE, name: 'deck' as SoundName, last: -1, rate: 0, loop: null as LoopHandle | null, quiet: 0 },
   ];
+  /** The vac's motor while it pulls, the Glazier's engine while it is driven, the zipline's pulley on a ride. */
+  private readonly motor: Hum = { name: 'vacMotor', loop: null, quiet: 0 };
+  private readonly engine: Hum = { name: 'engine', loop: null, quiet: 0 };
+  private readonly pulley: Hum = { name: 'zip', loop: null, quiet: 0 };
+  /** Ticks of the zipline ride under way (from its start event). */
+  private zipTicks = 0;
+  /** Seconds the Glazier has stood still. */
+  private idle = 0;
+  /** The pour rattle's level while the world runs (it is silenced while it does not). */
+  private pourGain = 0;
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
@@ -76,19 +118,23 @@ export class Sfx {
         break;
       }
       case 'pouchFull':
+      case 'hopperFull':
         a.play('thump');
         break;
       case 'blocked':
         a.play('dull', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
         break;
       case 'pourStart':
+      case 'unloadStart':
         this.pour?.stop();
         this.pour = a.loop('rattle');
-        this.pour.setGain(Math.min(1, 0.45 + sim.d.pourRate / 60));
+        this.pourGain = Math.min(1, 0.45 + sim.d.pourRate / 60);
+        this.pour.setGain(this.pourGain);
         this.pourTime = 0;
         this.tallyIn = 0;
         break;
-      case 'pourEnd': {
+      case 'pourEnd':
+      case 'unloadEnd': {
         this.pour?.stop();
         this.pour = null;
         const dollars = ev.mc / 100_000;
@@ -130,8 +176,38 @@ export class Sfx {
       case 'land':
         a.play('land', { rate: 1 + (this.rnd() - 0.5) * 0.08 });
         break;
+      case 'travelStart':
+        if (ev.kind === 'tube') a.play('whoosh', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
+        else this.zipTicks = ev.ticks;
+        break;
+      case 'travelEnd':
+        a.play('land', { rate: ev.kind === 'tube' ? 1.15 : 0.9 });
+        break;
+      case 'assign':
+        a.play('beep');
+        break;
+      case 'botDone':
+        a.play('beep', { rate: 0.75, gain: 0.8 });
+        break;
       default:
         break;
+    }
+  }
+
+  /** Keep a hum going while `on`, at this level; let it fade and stop a little after. */
+  private hum(h: Hum, on: boolean, gain: number, rate: number, dt: number): void {
+    if (on) {
+      if (!h.loop) h.loop = this.audio.loop(h.name);
+      h.loop.setGain(gain);
+      h.loop.setRate(rate);
+      h.quiet = 0;
+    } else if (h.loop) {
+      h.quiet += dt;
+      h.loop.setGain(0);
+      if (h.quiet > 0.3) {
+        h.loop.stop();
+        h.loop = null;
+      }
     }
   }
 
@@ -145,8 +221,12 @@ export class Sfx {
     return this.tiles.length;
   }
 
-  /** Once per display frame: the pour's tally ticks, and the pouch's fill warning. */
-  frame(sim: Sim, dt: number): void {
+  /**
+   * Once per display frame: the pour's tally ticks, the pouch's fill warning,
+   * the textures and the hums. `live` is false while the world is stopped (the
+   * title, a window left with pause-on-blur): then nothing runs on.
+   */
+  frame(sim: Sim, dt: number, live = true): void {
     this.now += dt;
     const s = sim.s;
     // Many tiles a second: one shimmer whose brightness follows the rate.
@@ -187,6 +267,15 @@ export class Sfx {
         }
       }
     }
+    const p = s.p;
+    const still = p.travelT === 0;
+    this.hum(this.motor, live && still && p.tool === TOOL_VAC && (p.prevButtons & BTN_USE) !== 0, 0.5, 1, dt);
+    this.idle = Math.abs(p.rideV) < 0.2 ? this.idle + dt : 0;
+    const eng = engineLevel(p.rideV, sim.d.rideSpeed, this.idle);
+    this.hum(this.engine, live && still && p.tool === TOOL_RIDE, eng.gain, eng.rate, dt);
+    const zip = zipLevel(this.zipTicks > 0 ? 1 - p.travelT / this.zipTicks : 0);
+    this.hum(this.pulley, live && p.travelT > 0 && p.travelKind === 1, zip.gain, zip.rate, dt);
+    this.pour?.setGain(live ? this.pourGain : 0);
     if (this.pour && s.pourInlet >= 0) {
       this.pourTime += dt;
       this.tallyIn -= dt;

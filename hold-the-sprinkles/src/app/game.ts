@@ -290,7 +290,7 @@ export class Game {
       yaw: controls.yaw,
       waypoint: this.waypoint,
     });
-    sfx.frame(this.sim, dt);
+    sfx.frame(this.sim, dt, this.running && !this.quiet);
     this.parts.onFrame?.(dt);
 
     if (this.running) {

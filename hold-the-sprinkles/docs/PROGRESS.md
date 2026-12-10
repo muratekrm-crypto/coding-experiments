@@ -209,10 +209,16 @@
   busbots, the zipline and a ride on it, a tube ride, the map (whole, zoomed with a busbot being given a
   block, in Turkish), the Time Clock and the heads-up panel at two hours.
 
+- Sounds (D114): the vac's motor and a texture for what it pulls, the Glazier's engine (by speed,
+  settling when parked) and its deck, a whoosh for a tube ride, the zipline's pulley, busbot chirps,
+  and the pouch's cues reused for the Glazier's hopper; every hum stops while the world is stopped.
+  `tests/sound/bank.test.ts` renders each one and drives the cues through a recording stand-in for the
+  audio engine.
+
 ### Next in M3
-- Sounds for the vac, the Glazier, tube rides, the zipline and busbots; the real-input five minutes
-  (D92) and browser tests for away progress, the third-person view and the M3 prompts; the full balance
-  run and `docs/BALANCE.md` regenerated without `HTS_UNPLAN`.
+- Browser tests for away progress, the third-person view and the M3 prompts; the full balance run and
+  `docs/BALANCE.md` regenerated without `HTS_UNPLAN`. (The five-minute real-input test comes with the
+  tutorial tickets in M4: D115.)
 - Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots
   in `docs/screenshots/m3`.
 
