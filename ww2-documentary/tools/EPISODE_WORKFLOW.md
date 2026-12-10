@@ -8,6 +8,12 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, batch B (episode 19): reading time (HANDBOOK §7). A headline, figure line or quotation on screen stays
+  at least its words ÷ the narration pace (EN 140, TR 115 words a minute; a number is one word). A silent scene
+  counts all its lines except stamp, labels and small credits. Cut words before adding seconds.
+- 2026-12-10, batch B (episodes 18–19): Decision 15. Where the documented consequence of perpetrators' words falls
+  after the episode's last scene, the next episode whose months contain it tells it in its own scene, in order. A
+  caption alone is not enough.
 - 2026-12-10, batch B (episode 16): caption length (HANDBOOK Decision 24): at most 2,200 characters with the hashtag
   line (Instagram's limit), aim at 2,100; shorten the retelling of the narration first; never drop the framing line,
   the note on pictures or a source. Count with Python on the CAPTION/AÇIKLAMA line plus the HASHTAGS/HASHTAG line.
