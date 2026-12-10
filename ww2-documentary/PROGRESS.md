@@ -105,6 +105,10 @@ partly (some entries JS-only). senate.gov main pages 404 (inaugural.senate.gov w
 "Seventeen Moments in Soviet History" (soviethistory.msu.edu, translated documents with named originals) accepted as a
 university scholarly project (used in S.8). Internet Archive full-text search sometimes returns no JSON: retry.
 
+- Process note (batch B): the ep13 second checker opened the series lead's private notes file by mistake (it was in
+  `_work/second-check/`); its findings do not rest on it. Notes moved to `_work/lead-notes/`; SECOND_CHECK.md now
+  tells the reader to open only the files it names.
+
 ## Next
 - Plan §12 item 9 (a longer episode is balanced by a shorter one): ep03 went 78 → 80 s without a balancing cut
   (plan 57:06 → 57:08). Balance at batch A close, from the real lengths of ep01–12, by shortening later
