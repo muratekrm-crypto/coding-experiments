@@ -250,6 +250,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Ole Ventegodt | Ole Ventegodt | author of Lex’s signed article “Wilhelm Gustloff” (Den Store Danske; episode 37) |
 | Melissa Müller | Melissa Müller | author (Anne Frank: The Biography, 1998; episode 37) |
 | Amanda Williams | Amanda Williams | host, MacArthur Memorial Podcast (caption source, episode 35) |
+| Jörn Leonhard | Jörn Leonhard | historian (Aus Politik und Zeitgeschichte, bpb, 2019; episode 1) |
 
 ## Places
 | English | Turkish |

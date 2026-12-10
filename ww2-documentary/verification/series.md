@@ -42,17 +42,18 @@ Removed (could not be verified):
 - passage: "a position held from 3 September 1939 to 10 May 1940 when he became Prime Minister."
 - source: ics-political-offices | International Churchill Society, "Churchill's Political Offices, 1906 - 1955" | https://winstonchurchill.org/resources/reference/churchills-political-offices-1906-1955/
 - passage: "Coalition PM 10 May 40-23 May 45; Conservative PM 23 May 45-26 Jul 45"
-- source: state-potsdam-conf | U.S. Department of State, Office of the Historian, Milestones: "The Potsdam Conference, 1945" | https://history.state.gov/milestones/1937-1945/potsdam-conf
-- passage: "Winston Churchill (replaced on July 26 by Prime Minister Clement Attlee"
 - source: cam-chu-char-resignation-1945 | Churchill Archives Centre, CHAR 20/194B/202, letter from Churchill to Attlee, 26 July 1945 (catalogue entry) | https://archivesearch.lib.cam.ac.uk/repositories/9/archival_objects/1414939
 - passage: "Letter from WSC to Clement Attlee [Leader of the Labour Party] informing him of his intention to tender his resignation to the King [George VI] at seven this evening as a result of the electoral decision recorded today [carbon]. … Creation: 26 Jul 1945"
 - source: lemo-bio-winston-churchill | Deutsches Historisches Museum, LeMO, Biografie Winston Churchill | https://www.dhm.de/lemo/biografie/winston-churchill
 - passage: "Nach der Wahlniederlage der Konservativen muss er als Premierminister zurücktreten."
 - source: chu-intro-churchill-papers | Churchill Archives Centre, "An Introduction to the Churchill Papers" | https://archives.chu.cam.ac.uk/?p=2955
 - passage: "The papers dating from before 27 July 1945, when Churchill’s first term as Prime Minister ended, are known as the Chartwell Papers (catalogue reference CHAR)."
+- source: s5m-frus-berlin-v02-persons-mentioned | Foreign Relations of the United States, Diplomatic Papers, The Conference of Berlin (The Potsdam Conference), 1945, Volume II, list of persons mentioned | https://history.state.gov/historicaldocuments/frus1945Berlinv02/persons-mentioned
+- passage: "The Conference of Berlin (The Potsdam Conference), 1945, Volume II"
+- passage: "Churchill , Winston S. , British Prime Minister, First Lord of the Treasury, and Minister of Defence (to July 26)."
 - support: two independent sources
 - status: verified
-- note: 26 July 1945 rests on ICS, the US State Department and Churchill's own letter of 26 July 1945 (resignation to be tendered at 7 p.m. that evening "as a result of the electoral decision recorded today"). Dates that differ, recorded for the editor: the Churchill Archives Centre's introduction says his first term "ended" 27 July 1945 (cut-off of the Chartwell Papers); the historic Hansard "people" page (slug hansard-people-churchill) gives "May 10, 1940 - July 25, 1945" — a compiled list, not relied on. ICS lists him as head of the coalition until 23 May 1945 and of a Conservative government from then until 26 July 1945.
+- note: Churchill's own letter of 26 July 1945: resignation to be tendered at 7 p.m. that evening "as a result of the electoral decision recorded today". Dates that differ, recorded for the editor: the Churchill Archives Centre's introduction says his first term "ended" 27 July 1945 (cut-off of the Chartwell Papers); the historic Hansard "people" page (slug hansard-people-churchill) gives "May 10, 1940 - July 25, 1945" — a compiled list, not relied on. ICS lists him as head of the coalition until 23 May 1945 and of a Conservative government from then until 26 July 1945. Milestones in the History of U.S. Foreign Relations (Office of the Historian) removed from the support: the Office has retired it (stage 5, 2026-12-10). Added in its place (stage 5, 2026-12-10), the claim unchanged: FRUS, The Conference of Berlin (The Potsdam Conference), 1945, vol. II, list of persons mentioned: Churchill "British Prime Minister … (to July 26)". 26 July 1945 now rests on ICS, FRUS and Churchill's own letter.
 
 ### S.4
 - claim: In 1918 Franklin D. Roosevelt was Assistant Secretary of the Navy, a post he had held since 1913.
@@ -288,17 +289,19 @@ Removed (could not be verified):
 - claim: Clement Attlee succeeded Churchill as Prime Minister on 26 July 1945.
 - scenes: series
 - kind: title/date
-- source: state-potsdam-conf | U.S. Department of State, Office of the Historian, Milestones: "The Potsdam Conference, 1945" | https://history.state.gov/milestones/1937-1945/potsdam-conf
-- passage: "Winston Churchill (replaced on July 26 by Prime Minister Clement Attlee"
 - source: ics-resigns-1945 | International Churchill Society, "Resigns as Prime Minister" (dated July 26, 1945) | https://winstonchurchill.org/life-of-churchill/war-leader/resigns-as-prime-minister/
 - passage: "July 26, 1945 … He would resign the office of Prime Minister to make way for Clement Attlee and the Labour Party."
 - source: govuk-pm-attlee | GOV.UK, History, Past Prime Ministers: "Clement Attlee" | https://www.gov.uk/government/history/past-prime-ministers/clement-attlee
 - passage: "Clement Attlee was leader of the Labour Party from 1935 to 1955, and served as Britain’s Prime Minister from 1945 to 1951."
 - source: cam-chu-char-resignation-1945 | Churchill Archives Centre, CHAR 20/194B/202, letter from Churchill to Attlee, 26 July 1945 (catalogue entry) | https://archivesearch.lib.cam.ac.uk/repositories/9/archival_objects/1414939
 - passage: "informing him of his intention to tender his resignation to the King [George VI] at seven this evening as a result of the electoral decision recorded today [carbon]. … Creation: 26 Jul 1945"
+- source: s5m-frus-berlin-v02-persons-mentioned | Foreign Relations of the United States, Diplomatic Papers, The Conference of Berlin (The Potsdam Conference), 1945, Volume II, list of persons mentioned | https://history.state.gov/historicaldocuments/frus1945Berlinv02/persons-mentioned
+- passage: "The Conference of Berlin (The Potsdam Conference), 1945, Volume II"
+- passage: "Attlee , Clement R. , Chairman, British Parliamentary Labour Party; also (from July 26) Prime Minister and First Lord of the Treasury."
+- passage: "Churchill , Winston S. , British Prime Minister, First Lord of the Treasury, and Minister of Defence (to July 26)."
 - support: two independent sources
 - status: verified
-- note: Attlee took over during the Potsdam Conference (State Department). GOV.UK gives his time in office as 1945 to 1951 (one source, so not in the claim). For the 27 July date in one Churchill Archives Centre text see S.3.
+- note: Attlee took over during the Potsdam Conference (FRUS's list of persons, below). GOV.UK gives his time in office as 1945 to 1951 (one source, so not in the claim). For the 27 July date in one Churchill Archives Centre text see S.3. Milestones in the History of U.S. Foreign Relations (Office of the Historian) removed from the support: the Office has retired it (stage 5, 2026-12-10). Added in its place (stage 5, 2026-12-10), the claim unchanged: FRUS, The Conference of Berlin (The Potsdam Conference), 1945, vol. II, list of persons mentioned: Attlee "(from July 26) Prime Minister", Churchill Prime Minister "(to July 26)". 26 July 1945 rests on ICS, FRUS and Churchill's letter.
 
 ### S.18
 - claim: Mustafa Kemal Atatürk died at 9.05 a.m. on 10 November 1938 in Dolmabahçe Palace, Istanbul.
