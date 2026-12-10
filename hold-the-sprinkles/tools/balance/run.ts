@@ -208,10 +208,10 @@ async function matrix(): Promise<void> {
     for (const p of r.purchases)
       buyRows.push([r.model, seedName(r.seed), (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.why]);
   writeFileSync(join(outDir, 'purchases.csv'), csv(buyRows));
-  const sampleRows: (string | number)[][] = [['model', 'seed', 'minute', 'share', 'removed_player', 'removed_crew', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
+  const sampleRows: (string | number)[][] = [['model', 'seed', 'minute', 'share', 'removed_player', 'removed_crew', 'removed_nobody', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
   for (const r of all)
     for (const s of r.samples)
-      sampleRows.push([r.model, seedName(r.seed), s.t / 60, ((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES).toFixed(6), s.removedPlayer, s.removedCrew, (s.earned / 100_000).toFixed(2), (s.money / 100_000).toFixed(2), s.tool, s.topZone, s.colonies, s.inlets]);
+      sampleRows.push([r.model, seedName(r.seed), s.t / 60, ((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES).toFixed(6), s.removedPlayer, s.removedCrew, s.removedNobody, (s.earned / 100_000).toFixed(2), (s.money / 100_000).toFixed(2), s.tool, s.topZone, s.colonies, s.inlets]);
   writeFileSync(join(outDir, 'samples.csv'), csv(sampleRows));
   const mins = (m: number | null): string | number => (m === null ? '' : Number(m.toFixed(1)));
   const polRows: (string | number)[][] = [['model', 'seed', 'share_30', 'share_60', 'share_120', 'share_120_vs_reference', 'reach_reference_60_min', 'reach_reference_120_min', 'removed_60_120_vs_reference']];

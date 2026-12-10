@@ -275,6 +275,13 @@ const SCHEMA4_FIELDS = [
   'poured',
   'bought',
   'tilesMine',
+  'momentLeft',
+  'momentN',
+  'fly',
+  'flyU',
+  'flyV',
+  'flyMc',
+  'rush',
 ];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
 

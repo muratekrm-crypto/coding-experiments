@@ -19,8 +19,8 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The small moments (mug drip, housefly, lunch rush: the next ticket's tip doubled at print) and the
-  remaining perks (botFollow, colonyMove, stragglerGlow, forkCandy).
+- The remaining perks in the rules (colonyMove, botFollow, forkCandy; stragglerGlow and ticketRadar with
+  the interface that shows them).
 - Bots that take tickets, use the fork and pick perks (the fork's catalog rows and paper.tips are sold
   from then on); then the interface for all of it (the rail and the tutorial prompts, the ticket radar on
   the compass (its perk is sold from then on), Lost & Found, perk board, ceremonies, handbook), the
@@ -55,8 +55,17 @@
 - Busbot upgrades judged by the bots at work (D133): the payback estimate for fleet, width and speed
   takes the bots' modelled rate at their blocks at what their sprinkles earned lately, instead of their
   income over the window, which trails a fleet that has just grown. Test in tests/rules/crew3.test.ts.
+- The small moments in the rules (D134): the mug drip (four open tiles near the player, paid at their
+  zone's rate, counted for nobody), the housefly (lands a few steps off on certified ground with a tip
+  fixed as it lands, waits, follows, tips when walked up to) and the lunch rush (the next ticket's tip
+  doubled); clocks of play time drawn from the seed; the Lucky Mug perk; saved in schema 4. The balance
+  runs count the moments for nobody. Tests: tests/rules/moments.test.ts (19 tests; of 70 mutations
+  of the rules and save checks one survives, and it changes only which random draws a fly spends while
+  a tube ride holds the player still).
 
 ### Open in M4
+- The drip's share of income and the moments' thresholds are measured in the balance step; at the
+  ending (M5) the moments stop with everything else when one sprinkle is left.
 - Tips are early money: the tutorial's three paid tips (about 90 s of income in the first three
   minutes) bring the reference player's brush to 1:15 on the house seed. The first-minutes bands are
   re-measured with the balance step; the M4 exit gates them again.

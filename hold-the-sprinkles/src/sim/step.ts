@@ -12,6 +12,7 @@ import { updateChains } from './candy.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
+import { updateMoments } from './moments.ts';
 import { move, pickup, place, type PlaceKind } from './place.ts';
 import { setPerk } from './perks.ts';
 import { movePlayer } from './player.ts';
@@ -123,6 +124,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateChains(sim);
   updateFinds(sim);
   updateTickets(sim);
+  updateMoments(sim);
   checkCredit(sim);
   checkMilestones(sim);
   recordActivity(sim);

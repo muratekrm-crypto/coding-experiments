@@ -327,8 +327,24 @@ describe('small moments', () => {
       expect(m.every[0], m.id).toBeGreaterThanOrEqual(3);
       expect(m.every[1], m.id).toBeGreaterThanOrEqual(m.every[0]);
       expect(m.from, m.id).toBeGreaterThanOrEqual(0);
-      expect(m.planned, m.id).toBe(true);
+      expect(m.planned, m.id).toBeUndefined();
+      // a clock's rate is a stat that is 1 until something raises it
+      if (m.rate !== undefined) expect(STAT_DEFAULTS[m.rate], m.id).toBe(1);
     }
+  });
+
+  it('drips a cluster near the player, lands a fly a few steps off, and doubles one tip', () => {
+    const [mug, fly, rush] = MOMENTS;
+    expect(mug.params.tiles).toBeGreaterThanOrEqual(2);
+    expect(mug.params.clusterMetres).toBeGreaterThan(0);
+    expect(mug.params.nearMetres).toBeGreaterThan(mug.params.clusterMetres);
+    // the fly lands out of reach of a shoo, within a few steps, and follows only a player who has left
+    expect(fly.params.shooMetres).toBeGreaterThan(0);
+    expect(fly.params.landMin).toBeGreaterThan(fly.params.shooMetres);
+    expect(fly.params.landMetres).toBeGreaterThan(fly.params.landMin);
+    expect(fly.params.followMetres).toBeGreaterThan(2 * fly.params.landMetres);
+    expect(fly.params.tipSecs).toBeGreaterThan(0);
+    expect(rush.params.tipMult).toBe(2);
   });
 });
 

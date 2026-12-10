@@ -7,7 +7,7 @@
 
 import { FINDS } from '../content/finds.ts';
 import { GU_MASK, GU_SHIFT } from './geom.ts';
-import { FIND_BURIED, FIND_OUT, MARK_NONE, MARK_REPORTED, isPlayerSource, type Sim } from './state.ts';
+import { FIND_BURIED, FIND_OUT, MARK_NONE, MARK_REPORTED, isCrewSource, type Sim } from './state.ts';
 
 /** Half the side of the square of cells over a find (the world generator's cover). */
 export const COVER = 1;
@@ -40,7 +40,7 @@ export function checkUncover(sim: Sim, tile: number, src: number): void {
     if (!coverClear(sim, placed[k].cell)) continue;
     s.finds[k] = FIND_OUT;
     sim.ev.push({ t: 'findUncovered', find: k, src });
-    if (sim.d.crewReports >= 1 && !isPlayerSource(src) && !FINDS[k].hair && s.findMark[k] === MARK_NONE) {
+    if (sim.d.crewReports >= 1 && isCrewSource(src) && !FINDS[k].hair && s.findMark[k] === MARK_NONE) {
       s.findMark[k] = MARK_REPORTED;
       sim.ev.push({ t: 'findMarked', find: k, why: 'reported' });
     }

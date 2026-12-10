@@ -304,9 +304,9 @@ describe('the band limits are the brief\'s', () => {
     expect(fmtClock(3599.6)).toBe('60:00');
   });
 
-  it('the run is honest: shares come from the counter', () => {
+  it('the run is honest: shares come from the counter, and each sprinkle removed is the player’s, the crew’s or (the small moments’) nobody’s', () => {
     const last = base.samples[base.samples.length - 1];
     expect(base.share[60]).toBeCloseTo((TOTAL_SPRINKLES - base.samples[59].remaining) / TOTAL_SPRINKLES, 9);
-    expect(last.removedPlayer + last.removedCrew).toBe(TOTAL_SPRINKLES - last.remaining);
+    expect(last.removedPlayer + last.removedCrew + last.removedNobody).toBe(TOTAL_SPRINKLES - last.remaining);
   });
 });

@@ -1041,3 +1041,46 @@ Numbered, newest last. One or two sentences of reasoning each.
   3); it now reads 37.9 minutes (2.0 times; 33.4 before the tickets). The purchases themselves did not
   change. Test: tests/rules/crew3.test.ts 'have their upgrades judged by the bots at work: what they
   would sweep more, at what a sprinkle of theirs earned lately'.
+- **D134. The small moments: the mug drip, the housefly and the lunch rush.** Each moment has a clock
+  that counts ticks of play: it starts once the counter has passed the moment's threshold, a spacing
+  drawn from the run's stream between the table's two numbers (the drip every 6 to 10 minutes from
+  5,000 removed, the fly every 5 to 9 from 1,000, the rush every 15 to 25 from 20,000); time away does
+  not count, and the same seed and inputs bring the same moments. When one finds nothing to do (no open
+  tile within reach, no income to tip from, the player in a tube) it looks again a minute later. The
+  rules are in src/sim/moments.ts, the numbers in src/content/moments.ts.
+  - *The drip* lands on an open tile (something left on it, in a certified zone) drawn among
+    those within 30 m of the player, and dissolves it and the open tiles nearest it within 4 m, four in
+    all, each finished as by Clean Sweep and paid at its zone's rate with the tile bonus. What it takes
+    counts for nobody (SRC_MOMENT, isCrewSource and isPlayerSource both false): not the player's share
+    nor the crew's in the balance runs (their samples keep it apart as removedNobody, and the yardstick
+    test still finds every sprinkle removed in one of the three), not a ticket, not tilesMine, and Crew
+    Reports does not mark a find it uncovers. The Lucky Mug perk (4 stars, the dripRate stat) runs its
+    clock twice as fast. In the reference run's first 62 minutes the drip took 11,674 of 324,654
+    sprinkles (3.6%).
+  - *The housefly* lands 3 to 6 m from the player on certified frosting (the first of eight spots drawn
+    that is; none, and it tries again a minute later), carrying a tip of 20 seconds of the last ten
+    minutes' income times the tip multiplier, fixed as it lands, as a ticket's tip is fixed at print.
+    With nothing earned in ten minutes it does not land: a fly never leaves nothing. It waits as long
+    as it takes, and the next fly's clock stands still meanwhile. Walking within 1.5 m of it shoos it
+    and pays the tip (the verb is walking: no new button, a small detour that makes a clip). A player
+    who goes beyond 20 m is followed: it lands near them again, once they stand on certified ground.
+    Nothing lands while the player is in a tube.
+  - *The lunch rush* doubles the tip of the next ticket to print with a tip (the tip only; the star
+    stays one). A ticket printed without a tip (nothing earned in ten minutes) leaves the rush waiting,
+    and a rush that comes due while one waits adds nothing.
+  - *Why these choices.* The brief: positive only, never a countdown, and "the small moments stop at the
+    border", with nothing paying for or pointing at anything beyond the certified line; hence the drip's
+    and the fly's certified ground, and the waiting fly and rush. The spacings put each moment a few
+    minutes apart and keep the drip a garnish (its share of income is measured in the balance step).
+  - *Saves.* Schema 4 carries each clock, how often each moment has happened, the fly (where it sits and
+    its tip) and the rush. Refused: a clock above its longest spacing, below -1, or started before its
+    threshold; counts that are not counts; two flies or two rushes; a fly off the frosting, beyond the
+    certified line, without a tip or before its clock started; a rush before its clock started. A
+    schema 3 save starts with every clock unstarted, as a new game does.
+  - *Tests.* tests/rules/moments.test.ts (19 tests). Of 70 mutations of the moments' rules and save
+    checks, one survives: without the tube guard on a waiting fly, a fly that found no spot near a player
+    on certified ground goes on drawing spots during the ride, around the spot the ride holds the player
+    at. That spends other random draws in a case no test can set up, and nothing a player sees changes;
+    the guard stays so that nothing happens around a player in a tube. Two more mutants were equivalent,
+    and the drip's tile test lost the condition behind them: a tile is finished exactly when nothing is
+    left on it, so "unfinished" said nothing that "something left on it" did not.

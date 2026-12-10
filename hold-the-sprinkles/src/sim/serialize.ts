@@ -24,15 +24,18 @@
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
+import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
+import { MOMENT_FLY, MOMENT_RUSH, momentLeftMax } from './moments.ts';
 import { MILESTONE_ORDER } from './stars.ts';
 import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
-import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
+import { TAU } from './dmath.ts';
+import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, tileAt, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
 import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
@@ -118,6 +121,14 @@ export interface SaveHeader {
   poured: number;
   bought: number;
   tilesMine: number;
+  /** Small moments: each clock (ticks of play; -1 before its threshold), how often each has happened, the fly, the rush. */
+  momentLeft: number[];
+  momentN: number[];
+  fly: number;
+  flyU: number;
+  flyV: number;
+  flyMc: number;
+  rush: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -243,6 +254,13 @@ export function makeHeader(s: GameState): SaveHeader {
     poured: s.poured,
     bought: s.bought,
     tilesMine: s.tilesMine,
+    momentLeft: Array.from(s.momentLeft),
+    momentN: Array.from(s.momentN),
+    fly: s.fly,
+    flyU: s.flyU,
+    flyV: s.flyV,
+    flyMc: s.flyMc,
+    rush: s.rush,
   };
 }
 
@@ -294,7 +312,9 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
  * uncovered (lying where they were, unmarked: nobody was looking for them).
  * The ticket deck is whole and the rail empty, as in a new game: the first
  * tick deals by the counter, starting with the tutorial's four, and the
- * counters tickets read start at zero.
+ * counters tickets read start at zero. The small moments' clocks have not
+ * started (each starts on the first tick once the counter is past its
+ * threshold), and no fly or rush is waiting.
  */
 function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -319,6 +339,13 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
     poured: 0,
     bought: 0,
     tilesMine: 0,
+    momentLeft: MOMENTS.map(() => -1),
+    momentN: MOMENTS.map(() => 0),
+    fly: 0,
+    flyU: 0,
+    flyV: 0,
+    flyMc: 0,
+    rush: 0,
   };
 }
 
@@ -632,6 +659,26 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   const swapAt = num(h.swapAt, 'swapAt');
   if (!Number.isInteger(swapAt) || swapAt < -1 || swapAt > tick) throw new SaveError('field', 'swapAt');
 
+  // Small moments: a clock is -1 until the counter has passed its moment's threshold (a save from
+  // before them has every clock at -1: they start on the first tick), then no more than the moment's
+  // longest spacing. A fly waits on the frosting of a certified zone once its clock has started, with a
+  // tip to leave, or there is none (at 0, 0, with none); the rush waits or not, once its clock has started.
+  const momentLeft = Float64Array.from(nums(h.momentLeft, MOMENTS.length, 'momentLeft'));
+  for (let k = 0; k < MOMENTS.length; k++) {
+    const v = momentLeft[k];
+    if (v === -1) continue;
+    if (!(v >= 0 && v <= momentLeftMax(k)) || removedNow < MOMENTS[k].from) throw new SaveError('field', `momentLeft[${k}]`);
+  }
+  const momentN = Float64Array.from(nums(h.momentN, MOMENTS.length, 'momentN').map((v, k) => count(v, `momentN[${k}]`)));
+  const fly = count(h.fly, 'fly');
+  const flyU = num(h.flyU, 'flyU');
+  const flyV = num(h.flyV, 'flyV');
+  const flyMc = count(h.flyMc, 'flyMc');
+  if (fly > 1) throw new SaveError('field', 'fly');
+  if (fly === 0 ? flyU !== 0 || flyV !== 0 || flyMc !== 0 : momentLeft[MOMENT_FLY] < 0 || flyMc === 0 || !(flyU >= 0 && flyU < TAU && Math.abs(flyV) <= V_MAX) || zoneCert[world.tileZone[tileAt(flyU, flyV)]] !== 1) throw new SaveError('field', 'fly');
+  const rush = count(h.rush, 'rush');
+  if (rush > 1 || (rush === 1 && momentLeft[MOMENT_RUSH] < 0)) throw new SaveError('field', 'rush');
+
   const derived = freshDerived();
   deriveStats(levels, derived, perks, finds);
 
@@ -728,5 +775,12 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     poured,
     bought,
     tilesMine,
+    momentLeft,
+    momentN,
+    fly,
+    flyU,
+    flyV,
+    flyMc,
+    rush,
   };
 }

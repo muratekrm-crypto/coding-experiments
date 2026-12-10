@@ -148,6 +148,8 @@ export const STAT_DEFAULTS = {
   ticketSwapFree: 0,
   /** The compass marks the nearest place each active ticket can be worked (presentation reads it). */
   ticketRadar: 0,
+  /** How fast the mug's clock runs (small moments): 2 drips twice as often. */
+  dripRate: 1,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -230,6 +232,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   ticketSlots: 'count',
   ticketSwapFree: 'flag',
   ticketRadar: 'flag',
+  dripRate: 'mult',
 };
 
 /**

@@ -3,7 +3,7 @@
 
 import { BEATS } from '../../src/content/beats.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { createSim, generateWorld, isPlayerSource, refreshDerived, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
+import { createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
 import { Bot, type Purchase } from './bot.ts';
 import { MODELS, type PolicyId } from './models.ts';
 
@@ -12,6 +12,8 @@ export interface Sample {
   remaining: number;
   removedPlayer: number;
   removedCrew: number;
+  /** Removed by the small moments, which count for nobody (docs/SPEC.md, the player's share). */
+  removedNobody: number;
   money: number;
   earned: number;
   pouchCap: number;
@@ -163,15 +165,18 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     if (s.tick % 3600 === 0) {
       let player = 0;
       let crew = 0;
+      let nobody = 0;
       for (let src = 0; src < s.removedBy.length; src++) {
         if (isPlayerSource(src)) player += s.removedBy[src];
-        else crew += s.removedBy[src];
+        else if (isCrewSource(src)) crew += s.removedBy[src];
+        else nobody += s.removedBy[src];
       }
       samples.push({
         t: s.tick / 60,
         remaining: s.remaining,
         removedPlayer: player,
         removedCrew: crew,
+        removedNobody: nobody,
         money: s.money,
         earned: s.earned,
         pouchCap: sim.d.pouchCap,

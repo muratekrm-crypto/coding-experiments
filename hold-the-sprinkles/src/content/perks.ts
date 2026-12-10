@@ -53,7 +53,7 @@ export const PERKS: readonly PerkDef[] = [
   { id: 'botFollow', price: 8, needs: ['crew.bots', 1], note: 'An idle busbot follows you and sweeps behind you.', planned: true },
   { id: 'colonyMove', price: 5, needs: ['crew.ants', 1], note: 'A colony whose area is done moves itself to the nearest unfinished tiles.', planned: true },
   { id: 'postCandy', price: 5, needs: ['crew.posts', 1], sets: { postCandy: 1 }, note: 'Suction posts set off the popping candy inside their circle.' },
-  { id: 'luckyMug', price: 4, note: 'The mug drips twice as often.', planned: true },
+  { id: 'luckyMug', price: 4, sets: { dripRate: 2 }, note: 'The mug drips twice as often.' },
   { id: 'earlyLastCall', price: 8, note: 'Last Call starts with 2% left instead of 0.5%.', planned: true },
 ];
 

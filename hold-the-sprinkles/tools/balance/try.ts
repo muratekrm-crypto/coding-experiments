@@ -6,7 +6,7 @@ import './override.ts';
 import './unplan.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { isPlayerSource } from '../../src/sim/index.ts';
+import { isCrewSource, isPlayerSource } from '../../src/sim/index.ts';
 import { runModel } from './sim-run.ts';
 import type { PolicyId } from './models.ts';
 
@@ -30,7 +30,7 @@ const r = runModel(seed, model, mins * 60, (sim, bot) => {
   let crew = 0;
   for (let src = 0; src < s.removedBy.length; src++) {
     if (isPlayerSource(src)) player += s.removedBy[src];
-    else crew += s.removedBy[src];
+    else if (isCrewSource(src)) crew += s.removedBy[src];
   }
   if (m % every === 0 || m <= 10) {
     const secs = (s.tick - lastT) / 60;

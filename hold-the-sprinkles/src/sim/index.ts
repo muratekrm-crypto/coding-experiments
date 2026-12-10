@@ -22,6 +22,7 @@ export { findDist, findInReach, findRefusal, findU, findV, forkFull, recentIncom
 export { forkFeels, forkHeld, forkRange, updateFork } from './fork.ts';
 export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, nextInDeck, noteChain, swapRefusal, swapTicket, swapWait, ticketCounter, ticketProgress, ticketSlots, updateTickets } from './tickets.ts';
 export { TICKET_VARIANT, zoneColours } from './colours.ts';
+export { MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, rushMult, updateMoments } from './moments.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots } from './crew.ts';
 export { recent, fillCounters, type Window } from './history.ts';
 export { estimateGain, paybackSeconds, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';

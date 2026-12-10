@@ -28,6 +28,7 @@ import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
 import { forkFull, recentIncome } from './finds.ts';
 import { pieceInPlace } from './fuse.ts';
+import { rushMult, serveRush } from './moments.ts';
 import { CELLS, GU_MASK, GU_SHIFT, GV, TOTAL_SPRINKLES, tileOfCell } from './geom.ts';
 import { pay } from './removal.ts';
 import { addStars } from './stars.ts';
@@ -306,13 +307,15 @@ export function nextInDeck(sim: Sim): number {
 /** Print ticket `k` at `slot` (the end of the rail, or in place of the ticket there). Its tip is fixed now. */
 function print(sim: Sim, k: number, slot: number): void {
   const s = sim.s;
-  const tip = Math.floor(TICKETS[k].tipSecs * recentIncome(sim, 600) * sim.d.tipMult);
+  // seconds of the last ten minutes' income, times the tip multiplier, doubled while the lunch rush waits
+  const tip = Math.floor(TICKETS[k].tipSecs * recentIncome(sim, 600) * sim.d.tipMult * rushMult(sim));
   const c = ticketCounter(sim, k);
   const t: RailTicket = { k, at: s.tick, tip, base: c < 0 ? 0 : c, got: 0 };
   if (slot === s.rail.length) s.rail.push(t);
   else s.rail[slot] = t;
   sim.watchStale = true;
   sim.ev.push({ t: 'ticketPrinted', ticket: k, slot, tip });
+  serveRush(sim, k, slot, tip);
 }
 
 /** Take the deck's ticket at `pos` and print it at `slot`. */

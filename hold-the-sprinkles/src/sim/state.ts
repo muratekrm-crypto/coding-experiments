@@ -4,6 +4,7 @@
 
 import { CATALOG } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
+import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
@@ -69,6 +70,11 @@ export const SRC_COUNT = 12;
 /** True for sources that count as the player's own work (pillar 3 and its band). */
 export function isPlayerSource(src: number): boolean {
   return src <= SRC_FLIES;
+}
+
+/** True for the crew's sources. The small moments are neither the player's nor the crew's: they count for nobody. */
+export function isCrewSource(src: number): boolean {
+  return src > SRC_FLIES && src < SRC_MOMENT;
 }
 
 // Groups the Time Clock and the payback estimate split rates into.
@@ -298,6 +304,19 @@ export interface GameState {
   bought: number;
   /** Tiles finished by the player's own work (a Clean Sweep one of the player's tools set off). */
   tilesMine: number;
+
+  // --- small moments ---
+  /** Per moment (MOMENTS order): ticks of play until it is next due; -1 until the counter passes its `from`. */
+  momentLeft: Float64Array;
+  /** Per moment: how often it has happened (a drip fallen, a fly shooed, a rush served). */
+  momentN: Float64Array;
+  /** 1 while a housefly waits to be shooed, at (flyU, flyV), with the tip it will leave (flyMc, fixed when it landed); 0 (at 0, 0, no tip) when there is none. */
+  fly: number;
+  flyU: number;
+  flyV: number;
+  flyMc: number;
+  /** 1 while the lunch rush waits for the next ticket to print. */
+  rush: number;
 }
 
 /**
@@ -430,6 +449,16 @@ export type SimEvent =
   | { t: 'ticketGone'; ticket: number; slot: number }
   /** A ticket was swapped back into the deck; its replacement prints at the same slot. */
   | { t: 'ticketSwapped'; ticket: number; slot: number }
+  /** The mug dripped: these tiles dissolved, n sprinkles in all, paid mc (to nobody's account). */
+  | { t: 'drip'; tiles: number[]; n: number; mc: number }
+  /** A housefly landed at (u, v) with a tip of mc: a new one, or one following the player. */
+  | { t: 'flyLanded'; u: number; v: number; mc: number }
+  /** The housefly was shooed and left a tip (mc). */
+  | { t: 'flyShooed'; mc: number }
+  /** The lunch rush: the next ticket to print pays a double tip. */
+  | { t: 'lunchRush' }
+  /** Ticket `ticket` printed at `slot` while the lunch rush waited: its tip is doubled. */
+  | { t: 'rushServed'; ticket: number; slot: number }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
@@ -738,6 +767,13 @@ export function newGameState(world: World, mode: number): GameState {
     poured: 0,
     bought: 0,
     tilesMine: 0,
+    momentLeft: new Float64Array(MOMENTS.length).fill(-1),
+    momentN: new Float64Array(MOMENTS.length),
+    fly: 0,
+    flyU: 0,
+    flyV: 0,
+    flyMc: 0,
+    rush: 0,
   };
 }
 
