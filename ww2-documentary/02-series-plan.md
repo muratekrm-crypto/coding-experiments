@@ -8,6 +8,8 @@
 
 **A grubundan sonra (10 Aralık 2026):** Bölüm 11’in dramatik sorusu, bölümün gerçekte cevapladığı soru oldu: "Can America supply Britain without going to war?" / "Amerika savaşa girmeden İngiltere’ye malzeme sağlayabilir mi?"; bitişi de belgenin kapsamıyla yazıldı (10.3). Bölüm 12’nin başlığı olayı söylüyor (Karar 23): "Germany invades Yugoslavia, Greece and Crete" / "Almanya Yugoslavya, Yunanistan ve Girit’i işgal ediyor". Harita, dolgu, tarama ve harita yazısı kuralları 7.5’te. A grubu kapandı ve gerçek süreler tablolara işlendi: Bölüm 4 77 sn, Bölüm 6 76 sn, Bölüm 7 68 sn, Bölüm 10 77 sn. Toplam 57:04 oldu. Bölüm 1, 2, 8 ve 9’un dramatik soruları, bölümlerin cevapladığı biçimiyle güncellendi. Bölüm 12 kataloglu bir filmle değil, Girit haritasıyla açılıyor, çünkü film izlenemedi. 18 Haziran 1941 antlaşması kendi adıyla anılıyor: Türk-Alman Dostluk Antlaşması (Karar 31).
 
+**B grubundan sonra (10 Aralık 2026):** 13–22. bölümler ikinci okumadan geçti (18 ve 19’un son denetimi sürüyor). Haritadaki süreler bölümlerin gerçek süreleri oldu (13: 81, 15: 78, 18: 80, 20: 78, 22: 84 sn; 19 için tavan, 84 sn; diğerleri planlandığı gibi); dramatik sorular da bölümlerin cevapladığı sorular (13, 18, 19, 20 ve 21). Sekiz bölüm hareketli bir haritayla açılıyor; Karar 2 buna izin veriyor (arşiv filmi, hareketli harita ya da hareketli kamerayla canlandırma). 22. bölümde planlanan film bulunup izlenene dek yerine harita duruyor. Bölüm 21’in başlığı olayı söylüyor (Karar 23): "Germany drives toward Stalingrad" / "Almanya Stalingrad’a doğru ilerliyor". Toplam 57:35 (sınır 58:00); bu yüzden 23–45. bölümler planlanan süreye ya da altına yazılıyor.
+
 ## 1. Başlık
 
 | | İngilizce | Türkçe | Değerlendirme |
@@ -46,7 +48,7 @@ Perdeler savaşın gerçek dönüm noktalarında kesiliyor. Her perdenin süresi
 |---|---|---|---|---|---|
 | Ön söz: Bitmemiş Barış · *The Unfinished Peace* | Kasım 1917 – Ağustos 1939 | 1–4 | 5:11 | 1918'deki ateşkes neden kalıcı bir barışa dönüşmedi? | Sovyet-Alman paktı (23 Ağustos 1939): Polonya'ya saldırının önündeki son engel kalkıyor. |
 | I. perde: Avrupa'nın İşgali · *The Occupation of Europe* | Eylül 1939 – Mayıs 1941 | 5–12 | 10:03 | Almanya Avrupa'da durdurulabilir mi? | Fransa'nın çöküşü (Haziran 1940) ve İngiltere'nin savaşı sürdürmesi. Perde, Yugoslavya ve Yunanistan düştükten sonra Girit'e hava indirmesiyle biter. |
-| II. perde: Savaş Dünyaya Yayılıyor · *The War Goes Global* | Haziran 1941 – Ekim 1942 | 13–22 | 12:36 | Savaş Sovyetler Birliği'ne, Amerika'ya ve Pasifik'e yayılınca ne olacak? | Barbarossa (Haziran 1941), Pearl Harbor (Aralık 1941), Midway (Haziran 1942); Holokost toplu öldürmeye dönüşüyor. Perde, Mihver Stalingrad'da, El Alamein'de ve Guadalcanal'da durdurulmak üzereyken biter. |
+| II. perde: Savaş Dünyaya Yayılıyor · *The War Goes Global* | Haziran 1941 – Ekim 1942 | 13–22 | 13:07 | Savaş Sovyetler Birliği'ne, Amerika'ya ve Pasifik'e yayılınca ne olacak? | Barbarossa (Haziran 1941), Pearl Harbor (Aralık 1941), Midway (Haziran 1942); Holokost toplu öldürmeye dönüşüyor. Perde, Mihver Stalingrad'da, El Alamein'de ve Guadalcanal'da durdurulmak üzereyken biter. |
 | III. perde: Dönüm · *The Turn* | Kasım 1942 – Mayıs 1944 | 23–30 | 10:02 | Müttefikler üstünlüğü ele geçirebilecek mi? | Stalingrad, Kuzey Afrika, Kursk, İtalya'nın ateşkesi, Tahran. Perde, Normandiya'dan hemen önce, Macar Yahudilerinin sürgünüyle biter. |
 | IV. perde: Kurtuluş ve Yıkım · *Liberation and Ruin* | Haziran 1944 – Nisan 1945 | 31–41 | 13:58 | Savaş nasıl ve hangi bedelle bitecek? | D Günü ve Bagration (Haziran 1944), kampların kurtarılması, Yalta, Roosevelt'in ölümü. Perde Hitler'in intiharıyla (30 Nisan 1945) biter. |
 | V. perde: Son Yaz · *The Last Summer* | Mayıs – Eylül 1945 | 42–45 | 5:14 | Savaş Avrupa'da ve Asya'da nasıl son bulacak? | Almanya'nın teslimi (7–8 Mayıs), Hiroşima ve Nagazaki (6 ve 9 Ağustos), USS Missouri'de imza (2 Eylül 1945). |
@@ -81,16 +83,16 @@ Sütunlar: bölüm numarası, kapsadığı dönem, İngilizce ve Türkçe başl�
 
 | # | Dönem | Başlık (EN / TR) | Olaylar | Odak kişi | Dramatik soru | Kanca (açılış) | Süre |
 |---|---|---|---|---|---|---|---|
-| 13 | Haziran 1941 | *Germany invades the Soviet Union* / Almanya Sovyetler Birliği'ne saldırıyor | 1. Türkiye-Almanya dostluk antlaşması (18 Haziran)<br>2. Barbarossa (22 Haziran)<br>3. Molotov'un radyo konuşması (22 Haziran öğle)<br>4. Einsatzgruppen cinayetlerinin başlaması | Stalin (ve Molotov) | Sovyetler Birliği ilk darbeyi atlatabilecek mi? | 22 Haziran 1941 şafak: sınırda topçu ateşi (arşiv filmi) | 80 sn |
-| 14 | Temmuz – Ağustos 1941 | *Atlantic Charter* / Atlantik Bildirisi | 1. Stalin'in radyo konuşması (3 Temmuz)<br>2. Smolensk muharebesi<br>3. Roosevelt ve Churchill'in Atlantik Bildirisi (14 Ağustos)<br>4. İran'ın İngiliz-Sovyet işgali (25 Ağustos) | Roosevelt ve Churchill | Sovyetler Birliği'nin yanında kim duracak? | Placentia Körfezi, Ağustos 1941: gemi güvertesinde iki lider (arşiv filmi) | 74 sn |
-| 15 | Eylül 1941 | *Leningrad, Kyiv and Babyn Yar* / Leningrad, Kiev ve Babi Yar | 1. Leningrad kuşatmasının başlaması (8 Eylül)<br>2. Kiev'in düşmesi (19 Eylül)<br>3. Babi Yar katliamı (29–30 Eylül) | Dina Proniçeva (Babi Yar'dan sağ kurtulan tanık) | Cephenin arkasında neler oluyor? | Kiev, Eylül 1941: duvarlara asılan duyuru (BELGE; üretilmiş görüntü yok) | 76 sn |
+| 13 | Haziran 1941 | *Germany invades the Soviet Union* / Almanya Sovyetler Birliği'ne saldırıyor | 1. Türkiye-Almanya dostluk antlaşması (18 Haziran)<br>2. Barbarossa (22 Haziran)<br>3. Molotov'un radyo konuşması (22 Haziran öğle)<br>4. Einsatzgruppen cinayetlerinin başlaması | Stalin (ve Molotov) | Savaşın geldiğini Sovyet halkına kim duyuracak? | 22 Haziran 1941: Sovyet sınırı (hareketli harita) | 81 sn |
+| 14 | Temmuz – Ağustos 1941 | *Atlantic Charter* / Atlantik Bildirisi | 1. Stalin'in radyo konuşması (3 Temmuz)<br>2. Smolensk muharebesi<br>3. Roosevelt ve Churchill'in Atlantik Bildirisi (14 Ağustos)<br>4. İran'ın İngiliz-Sovyet işgali (25 Ağustos) | Roosevelt ve Churchill | Sovyetler Birliği’nin yanında kim duracak? | 9–12 Ağustos 1941: Newfoundland ve Argentia (hareketli harita) | 74 sn |
+| 15 | Eylül 1941 | *Leningrad, Kyiv and Babyn Yar* / Leningrad, Kiev ve Babi Yar | 1. Leningrad kuşatmasının başlaması (8 Eylül)<br>2. Kiev'in düşmesi (19 Eylül)<br>3. Babi Yar katliamı (29–30 Eylül) | Dina Proniçeva (Babi Yar'dan sağ kurtulan tanık) | Cephenin arkasında neler oluyor? | Eylül 1941: Sovyetler Birliği (hareketli harita) | 78 sn |
 | 16 | Ekim – Kasım 1941 | *Battle for Moscow* / Moskova Muharebesi | 1. Tayfun Harekâtı, Jukov'un atanması ve Moskova'da panik (2–16 Ekim)<br>2. Japonya'da Tojo başbakan (18 Ekim)<br>3. Bletchley Park'ın dört şifre çözücüsü Churchill'e yazıyor: Turing ve "ACTION THIS DAY" (21–22 Ekim)<br>4. Kızıl Meydan'da geçit (7 Kasım) | Georgi Jukov | Moskova düşecek mi? | Kızıl Meydan, 7 Kasım 1941: kar altında geçen birlikler (arşiv filmi) | 74 sn |
-| 17 | Aralık 1941 | *Pearl Harbor* / Pearl Harbor | 1. Moskova önünde karşı taarruz (5 Aralık)<br>2. Pearl Harbor (7 Aralık) ve Roosevelt'in Kongre konuşması (8 Aralık)<br>3. Chełmno'da gazla öldürmelerin başlaması (8 Aralık)<br>4. Almanya'nın ABD'ye savaş ilanı (11 Aralık) | Franklin D. Roosevelt | Savaş artık bir dünya savaşı mı? | 7 Aralık 1941 sabahı Pearl Harbor'dan çıkan mesaj (BELGE, telgraf motifi) | 80 sn |
-| 18 | Ocak – Şubat 1942 | *Wannsee and the Struma* / Wannsee ve Struma | 1. Wannsee Konferansı (20 Ocak)<br>2. Singapur'un düşmesi (15 Şubat)<br>3. 9066 sayılı kararname: Japon kökenli Amerikalılar (19 Şubat)<br>4. Struma'nın batışı (24 Şubat) | David Stoliar (Struma'dan kurtulan tek kişi) | Avrupa'nın Yahudilerine kaçacak yer kaldı mı? | Wannsee'deki villa ve protokolün bir sayfası (ARŞİV, BELGE) | 76 sn |
-| 19 | Mart – Mayıs 1942 | *Bataan and the Coral Sea* / Bataan ve Mercan Denizi | 1. MacArthur Filipinler'den ayrılıyor (11 Mart)<br>2. Bełżec'te öldürmelerin başlaması (17 Mart)<br>3. Bataan'ın teslimi ve Doolittle akını (9 ve 18 Nisan)<br>4. Mercan Denizi Muharebesi (4–8 Mayıs); Sobibór'da öldürmelerin başlaması (mayıs) | Douglas MacArthur | Japonya'nın ilerleyişi durdurulabilir mi? | 18 Nisan 1942: uçak gemisinden kalkan bombardıman uçakları (arşiv filmi) | 72 sn |
-| 20 | Haziran 1942 | *Midway* / Midway | 1. Midway Muharebesi (4–7 Haziran)<br>2. Heydrich'in ölümü (4 Haziran) ve Lidice (10 Haziran)<br>3. Anne Frank günlüğünü alıyor (12 Haziran)<br>4. Tobruk'un düşmesi (21 Haziran) | Chester Nimitz (karşısında Yamamoto) | Daha az uçak gemisiyle kazanılabilir mi? | Midway, 4 Haziran 1942: uçak gemisi güvertesi (arşiv filmi) | 76 sn |
-| 21 | Temmuz – Ağustos 1942 | *Toward Stalingrad* / Stalingrad'a doğru | 1. Varşova'dan Treblinka'ya sürgünler (22 Temmuz'dan itibaren)<br>2. 227 sayılı emir (28 Temmuz)<br>3. Janusz Korczak ve yetimhanesinin çocukları (ağustos başı)<br>4. Guadalcanal çıkarması (7 Ağustos); Stalingrad'ın bombalanması (23 Ağustos) | Janusz Korczak | Alman yaz taarruzu nerede duracak? | Ağustos 1942: Don ve Volga arasında ilerleyen birlikler (arşiv filmi) | 74 sn |
-| 22 | Eylül – Ekim 1942 | *Stalingrad and El Alamein* / Stalingrad ve El Alamein | 1. Stalingrad'da şehir savaşı<br>2. Guadalcanal'da süren çarpışmalar<br>3. El Alamein'in başlaması (23 Ekim) | Vasili Çuykov ve Bernard Montgomery | Mihver Volga'da ve Mısır'da durdurulabilecek mi? | Stalingrad yıkıntıları, Ekim 1942 (arşiv filmi, insan bedeni görünmeyen plan) | 74 sn |
+| 17 | Aralık 1941 | *Pearl Harbor* / Pearl Harbor | 1. Moskova önünde karşı taarruz (5 Aralık)<br>2. Pearl Harbor (7 Aralık) ve Roosevelt'in Kongre konuşması (8 Aralık)<br>3. Chełmno'da gazla öldürmelerin başlaması (8 Aralık)<br>4. Almanya'nın ABD'ye savaş ilanı (11 Aralık) | Franklin D. Roosevelt | Savaş artık bir dünya savaşı mı? | 7 Aralık 1941: Pearl Harbor (hareketli harita) | 80 sn |
+| 18 | Ocak – Şubat 1942 | *Wannsee and the Struma* / Wannsee ve Struma | 1. Wannsee Konferansı (20 Ocak)<br>2. Singapur'un düşmesi (15 Şubat)<br>3. 9066 sayılı kararname: Japon kökenli Amerikalılar (19 Şubat)<br>4. Struma'nın batışı (24 Şubat) | David Stoliar (Struma'dan kurtulan tek kişi) | Struma’daki mültecilerin gidebileceği bir yer kaldı mı? | 20 Ocak 1942: Berlin (hareketli harita) | 80 sn |
+| 19 | Mart – Mayıs 1942 | *Bataan and the Coral Sea* / Bataan ve Mercan Denizi | 1. MacArthur Filipinler'den ayrılıyor (11 Mart)<br>2. Bełżec'te öldürmelerin başlaması (17 Mart)<br>3. Bataan'ın teslimi ve Doolittle akını (9 ve 18 Nisan)<br>4. Mercan Denizi Muharebesi (4–8 Mayıs); Sobibór'da öldürmelerin başlaması (mayıs) | Douglas MacArthur | Japon çıkarma kuvveti Port Moresby’ye ulaşacak mı? | 6–8 Mayıs 1942: Mercan Denizi (hareketli harita) | 84 sn |
+| 20 | Haziran 1942 | *Midway* / Midway | 1. Midway Muharebesi (4–7 Haziran)<br>2. Heydrich'in ölümü (4 Haziran) ve Lidice (10 Haziran)<br>3. Anne Frank günlüğünü alıyor (12 Haziran)<br>4. Tobruk'un düşmesi (21 Haziran) | Chester Nimitz (karşısında Yamamoto) | Japonya Midway’i alacak mı? | 4 Haziran 1942: orta Pasifik ve Midway (hareketli harita) | 78 sn |
+| 21 | Temmuz – Ağustos 1942 | *Germany drives toward Stalingrad* / Almanya Stalingrad’a doğru ilerliyor | 1. Varşova'dan Treblinka'ya sürgünler (22 Temmuz'dan itibaren)<br>2. 227 sayılı emir (28 Temmuz)<br>3. Janusz Korczak ve yetimhanesinin çocukları (ağustos başı)<br>4. Guadalcanal çıkarması (7 Ağustos); Stalingrad'ın bombalanması (23 Ağustos) | Janusz Korczak | Alman yaz taarruzu Volga’ya ulaşacak mı? | 24 Temmuz 1942: Güney Rusya (hareketli harita) | 74 sn |
+| 22 | Eylül – Ekim 1942 | *Stalingrad and El Alamein* / Stalingrad ve El Alamein | 1. Stalingrad'da şehir savaşı<br>2. Guadalcanal'da süren çarpışmalar<br>3. El Alamein'in başlaması (23 Ekim) | Vasili Çuykov ve Bernard Montgomery | Mihver Volga'da ve Mısır'da durdurulabilecek mi? | Stalingrad yıkıntıları, Ekim 1942 (arşiv filmi, insan bedeni görünmeyen plan) — bulunup izlenene dek yerine hareketli harita | 84 sn |
 
 ### III. perde: Dönüm (Kasım 1942 – Mayıs 1944)
 
@@ -130,7 +132,7 @@ Sütunlar: bölüm numarası, kapsadığı dönem, İngilizce ve Türkçe başl�
 | 44 | Ağustos 1945 | *Hiroshima and Nagasaki* / Hiroşima ve Nagazaki | 1. Hiroşima (6 Ağustos)<br>2. Sovyetler Birliği'nin savaş ilanı ve Mançurya (8–9 Ağustos)<br>3. Nagazaki (9 Ağustos)<br>4. İmparator Hirohito'nun radyo yayını (15 Ağustos) | Hirohito (ve Truman) | Japonya teslim olacak mı? | Hiroşima Barış Anıtı Müzesi'nde 08.15'te durmuş bir saat (arşiv nesnesi); saat motifi | 80 sn |
 | 45 | Eylül 1945 | *Surrender on the USS Missouri* / USS Missouri'de teslim | 1. USS Missouri'de teslim (2 Eylül)<br>2. Hanoi'de Ho Şi Minh'in bağımsızlık bildirisi (2 Eylül)<br>3. Çin'de Japon teslimi, Nankin (9 Eylül); Chongqing'de Mao ve Çan Kay-şek görüşmeleri<br>4. Bilanço: altı yıl ve bir gün | Douglas MacArthur (ve imza masasındaki herkes) | Altı yıl ve bir günün sonunda geriye ne kaldı? | Tokyo Körfezi, 2 Eylül 1945: güvertede imza masası (arşiv filmi); Bölüm 1'in vagonuna cevap | 80 sn |
 
-**Toplam: 3424 saniye = 57 dakika 04 saniye** (sınır 58:00; payımız 56 saniye; bir saatlik üst sınıra 176 saniye).
+**Toplam: 3455 saniye = 57 dakika 35 saniye** (sınır 58:00; payımız 25 saniye; bir saatlik üst sınıra 145 saniye).
 
 **Ay kapsamı.** Eylül 1939'dan Eylül 1945'e kadar 73 ayın her biri bir bölümün içinde. 15 ay kendi bölümünü aldı: Eylül 1939; Mayıs ve Haziran 1940; Haziran, Eylül ve Aralık 1941; Haziran 1942; Temmuz ve Ağustos 1944; Ocak, Şubat, Mart, Mayıs, Ağustos ve Eylül 1945. Haziran 1944 (D Günü ve Bagration) ile Nisan 1945 (Roosevelt'in ölümü ve Berlin) ikişer ardışık bölüme bölündü. Kalan 56 ay, iki ile beş ay arası 22 bölümde toplandı. Harita bir betikle denetlendi (ay kapsamı, sıra, 62–88 sn sınırı, olay sayısı, toplam): 45 bölüm, 73 ay, 3426 sn = 57:06; en kısa bölüm 72, en uzunu 80 sn.
 
@@ -139,12 +141,14 @@ Sütunlar: bölüm numarası, kapsadığı dönem, İngilizce ve Türkçe başl�
 | Planlanan süre | İngilizce anlatım üst sınırı (140 kel/dk, %85) | Türkçe anlatım üst sınırı (115 kel/dk, %85) | Bölüm sayısı |
 |---|---|---|---|
 | 68 sn | 134 kelime | 110 kelime | 1 |
-| 72 sn | 142 kelime | 117 kelime | 6 |
-| 74 sn | 146 kelime | 120 kelime | 8 |
-| 76 sn | 150 kelime | 123 kelime | 10 |
+| 72 sn | 142 kelime | 117 kelime | 5 |
+| 74 sn | 146 kelime | 120 kelime | 7 |
+| 76 sn | 150 kelime | 123 kelime | 7 |
 | 77 sn | 152 kelime | 125 kelime | 2 |
-| 78 sn | 154 kelime | 127 kelime | 11 |
+| 78 sn | 154 kelime | 127 kelime | 13 |
 | 80 sn | 158 kelime | 130 kelime | 7 |
+| 81 sn | 160 kelime | 131 kelime | 1 |
+| 84 sn | 166 kelime | 136 kelime | 2 |
 
 ## 5. Kişiler
 
@@ -357,7 +361,7 @@ Müziğin nerede durduğu senaryoda başladığı yer kadar özenle yazılıyor:
 
 | Karar | Bu planda nasıl uygulanıyor | Nerede denetleniyor |
 |---|---|---|
-| 1. Bölüm sayısı, süre, gruplama | 45 bölüm (4 + 41); 68–80 sn; toplam 57:04; her bölüm tek ana olay ya da karar etrafında, başlık onu söylüyor; 15 yoğun ay kendi bölümünü aldı, iki ay ikiye bölündü, sakin aylar gruplandı. | Harita betikle denetlendi (Bölüm 4); senaryoda `tools/check_lengths.py` |
+| 1. Bölüm sayısı, süre, gruplama | 45 bölüm (4 + 41); 68–84 sn; toplam 57:35; her bölüm tek ana olay ya da karar etrafında, başlık onu söylüyor; 15 yoğun ay kendi bölümünü aldı, iki ay ikiye bölündü, sakin aylar gruplandı. | Harita betikle denetlendi (Bölüm 4); senaryoda `tools/check_lengths.py` |
 | 2. Açılış | Her kanca hareketli bir ilk kare + tek satır manşet + tarih damgası; sahne 1 en çok 4 sn; anlatım ilk yarım saniyede başlıyor; logo, jenerik, "Bölüm N" yok; ileri bir andan açılış yalnızca tarih damgasıyla. | `check_lengths.py` (sahne 1 süresi; bu denetim pilottan önce eklenecek); ikinci okuma |
 | 3. Tek başına anlaşılır | İlk 10 sn'de kim, ne zaman, nerede; ay şeridi; Holokost'un tek cümlelik tanımı her Holokost bölümünde yeniden; "devam edecek" yok. | İkinci okuma (her bölüm tek başına okunuyor) |
 | 4. Kancanın karşılanması | Kancanın vaadi ilk yarıda karşılanıyor; dramatik soru sonda cevaplanıyor; en güçlü an sona saklanmıyor. | İkinci okuma |
@@ -457,6 +461,6 @@ Her bölümün son 3–5 saniyesi, bir sonraki döneme işaret eden doğru bir o
 6. **Anne Frank'ın ölüm tarihi:** elimizdeki ipucu, Anne Frank Evi'nin araştırmasının tarihi Şubat 1945 olarak verdiği. Tarih ancak kaynağı okunduktan sonra ve "Anne Frank Evi'ne göre" diye kullanılacak.
 7. **Yaş sınırı ve erişim:** Holokost bölümleri yaş sınırı alabilir ya da akışta daha az gösterilebilir; Karar 18 bunu kabul ediyor.
 8. **Yoğun bölümler:** Bölüm 1, 3 ve 16 birkaç ayrı iplik taşıyor. Süreye sığmazsa önce yan olay çıkıyor, ana olay kalıyor.
-9. **Süre payı:** plan 57:04; 58:00'a 56 sn, bir saate 2:56 kalıyor. Bir bölüm uzarsa bir başkası kısalıyor; toplam aşılmıyor.
+9. **Süre payı:** plan 57:35; 58:00'a 25 sn, bir saate 2:25 kalıyor. Bir bölüm uzarsa bir başkası kısalıyor; toplam aşılmıyor.
 10. **Erişilemeyen kaynaklar:** bot denetimi ya da giriş duvarı olan siteler kapalı sayılıyor ve aşılmıyor. Böyle bir arşiv sahnesi "search for:" ve yedek sahneyle yazılıyor.
 11. **Kendi hesaplarınızın verileri:** gönderirseniz önce Karar 1, 2, 23, 25 ve 30'u yeniden değerlendireceğim.

@@ -99,21 +99,21 @@ ep(13, II, "1941-06", "Haziran 1941", "Germany invades the Soviet Union", "Alman
     "Barbarossa (22 Haziran)",
     "Molotov'un radyo konuşması (22 Haziran öğle)",
     "Einsatzgruppen cinayetlerinin başlaması"],
-   "Stalin (ve Molotov)", "Sovyetler Birliği ilk darbeyi atlatabilecek mi?",
-   "22 Haziran 1941 şafak: sınırda topçu ateşi (arşiv filmi)", 80)
+   "Stalin (ve Molotov)", "Savaşın geldiğini Sovyet halkına kim duyuracak?",
+   "22 Haziran 1941: Sovyet sınırı (hareketli harita)", 81)
 ep(14, II, "1941-07..1941-08", "Temmuz – Ağustos 1941", "Atlantic Charter", "Atlantik Bildirisi",
    ["Stalin'in radyo konuşması (3 Temmuz)",
     "Smolensk muharebesi",
     "Roosevelt ve Churchill'in Atlantik Bildirisi (14 Ağustos)",
     "İran'ın İngiliz-Sovyet işgali (25 Ağustos)"],
-   "Roosevelt ve Churchill", "Sovyetler Birliği'nin yanında kim duracak?",
-   "Placentia Körfezi, Ağustos 1941: gemi güvertesinde iki lider (arşiv filmi)", 74)
+   "Roosevelt ve Churchill", "Sovyetler Birliği’nin yanında kim duracak?",
+   "9–12 Ağustos 1941: Newfoundland ve Argentia (hareketli harita)", 74)
 ep(15, II, "1941-09", "Eylül 1941", "Leningrad, Kyiv and Babyn Yar", "Leningrad, Kiev ve Babi Yar",
    ["Leningrad kuşatmasının başlaması (8 Eylül)",
     "Kiev'in düşmesi (19 Eylül)",
     "Babi Yar katliamı (29–30 Eylül)"],
    "Dina Proniçeva (Babi Yar'dan sağ kurtulan tanık)", "Cephenin arkasında neler oluyor?",
-   "Kiev, Eylül 1941: duvarlara asılan duyuru (BELGE; üretilmiş görüntü yok)", 76)
+   "Eylül 1941: Sovyetler Birliği (hareketli harita)", 78)
 ep(16, II, "1941-10..1941-11", "Ekim – Kasım 1941", "Battle for Moscow", "Moskova Muharebesi",
    ["Tayfun Harekâtı, Jukov'un atanması ve Moskova'da panik (2–16 Ekim)",
     "Japonya'da Tojo başbakan (18 Ekim)",
@@ -127,42 +127,41 @@ ep(17, II, "1941-12", "Aralık 1941", "Pearl Harbor", "Pearl Harbor",
     "Chełmno'da gazla öldürmelerin başlaması (8 Aralık)",
     "Almanya'nın ABD'ye savaş ilanı (11 Aralık)"],
    "Franklin D. Roosevelt", "Savaş artık bir dünya savaşı mı?",
-   "7 Aralık 1941 sabahı Pearl Harbor'dan çıkan mesaj (BELGE, telgraf motifi)", 80)
+   "7 Aralık 1941: Pearl Harbor (hareketli harita)", 80)
 ep(18, II, "1942-01..1942-02", "Ocak – Şubat 1942", "Wannsee and the Struma", "Wannsee ve Struma",
    ["Wannsee Konferansı (20 Ocak)",
     "Singapur'un düşmesi (15 Şubat)",
     "9066 sayılı kararname: Japon kökenli Amerikalılar (19 Şubat)",
     "Struma'nın batışı (24 Şubat)"],
-   "David Stoliar (Struma'dan kurtulan tek kişi)", "Avrupa'nın Yahudilerine kaçacak yer kaldı mı?",
-   "Wannsee'deki villa ve protokolün bir sayfası (ARŞİV, BELGE)", 76)
+   "David Stoliar (Struma'dan kurtulan tek kişi)", "Struma’daki mültecilerin gidebileceği bir yer kaldı mı?",
+   "20 Ocak 1942: Berlin (hareketli harita)", 80)
 ep(19, II, "1942-03..1942-05", "Mart – Mayıs 1942", "Bataan and the Coral Sea", "Bataan ve Mercan Denizi",
    ["MacArthur Filipinler'den ayrılıyor (11 Mart)",
     "Bełżec'te öldürmelerin başlaması (17 Mart)",
     "Bataan'ın teslimi ve Doolittle akını (9 ve 18 Nisan)",
     "Mercan Denizi Muharebesi (4–8 Mayıs); Sobibór'da öldürmelerin başlaması (mayıs)"],
-   "Douglas MacArthur", "Japonya'nın ilerleyişi durdurulabilir mi?",
-   "18 Nisan 1942: uçak gemisinden kalkan bombardıman uçakları (arşiv filmi)", 72)
+   "Douglas MacArthur", "Japon çıkarma kuvveti Port Moresby’ye ulaşacak mı?",
+   "6–8 Mayıs 1942: Mercan Denizi (hareketli harita)", 84)
 ep(20, II, "1942-06", "Haziran 1942", "Midway", "Midway",
    ["Midway Muharebesi (4–7 Haziran)",
     "Heydrich'in ölümü (4 Haziran) ve Lidice (10 Haziran)",
     "Anne Frank günlüğünü alıyor (12 Haziran)",
     "Tobruk'un düşmesi (21 Haziran)"],
-   "Chester Nimitz (karşısında Yamamoto)", "Daha az uçak gemisiyle kazanılabilir mi?",
-   "Midway, 4 Haziran 1942: uçak gemisi güvertesi (arşiv filmi)", 76)
-ep(21, II, "1942-07..1942-08", "Temmuz – Ağustos 1942", "Toward Stalingrad", "Stalingrad'a doğru",
+   "Chester Nimitz (karşısında Yamamoto)", "Japonya Midway’i alacak mı?",
+   "4 Haziran 1942: orta Pasifik ve Midway (hareketli harita)", 78)
+ep(21, II, "1942-07..1942-08", "Temmuz – Ağustos 1942", "Germany drives toward Stalingrad", "Almanya Stalingrad’a doğru ilerliyor",
    ["Varşova'dan Treblinka'ya sürgünler (22 Temmuz'dan itibaren)",
     "227 sayılı emir (28 Temmuz)",
     "Janusz Korczak ve yetimhanesinin çocukları (ağustos başı)",
     "Guadalcanal çıkarması (7 Ağustos); Stalingrad'ın bombalanması (23 Ağustos)"],
-   "Janusz Korczak", "Alman yaz taarruzu nerede duracak?",
-   "Ağustos 1942: Don ve Volga arasında ilerleyen birlikler (arşiv filmi)", 74)
+   "Janusz Korczak", "Alman yaz taarruzu Volga’ya ulaşacak mı?",
+   "24 Temmuz 1942: Güney Rusya (hareketli harita)", 74)
 ep(22, II, "1942-09..1942-10", "Eylül – Ekim 1942", "Stalingrad and El Alamein", "Stalingrad ve El Alamein",
    ["Stalingrad'da şehir savaşı",
     "Guadalcanal'da süren çarpışmalar",
     "El Alamein'in başlaması (23 Ekim)"],
    "Vasili Çuykov ve Bernard Montgomery", "Mihver Volga'da ve Mısır'da durdurulabilecek mi?",
-   "Stalingrad yıkıntıları, Ekim 1942 (arşiv filmi, insan bedeni görünmeyen plan)", 74)
-
+   "Stalingrad yıkıntıları, Ekim 1942 (arşiv filmi, insan bedeni görünmeyen plan) — bulunup izlenene dek yerine hareketli harita", 84)
 ep(23, III, "1942-11..1942-12", "Kasım – Aralık 1942", "Encirclement at Stalingrad", "Stalingrad'da kuşatma",
    ["El Alamein zaferi ve Meşale Harekâtı (4–8 Kasım)",
     "Türkiye'de Varlık Vergisi (11 Kasım)",
