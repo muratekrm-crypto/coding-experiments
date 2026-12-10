@@ -13,6 +13,9 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two
   sources; whether they are independent is still judged); `find_passage.py`
   is quick only with `--in <prefix>`: give the slug prefix of the sources you mean.
+- 2026-12-10, batch A: `tr_skeleton.py --sync-directions epNN` copies every production direction from the
+  English file into the Turkish one, keeping the Turkish narration and on-screen lines: edit directions in the
+  English file only, then run it.
 - 2026-12-10, batch A: a highlighted line in an image smaller than 1000 px is read on the largest copy the
   holding institution serves, with its size stated, and listed as a scan to order (§5).
 - 2026-12-10, batch A: `tr_skeleton.py --fix-counts epNN` writes the NARRATION/ANLATIM line and the
@@ -154,6 +157,7 @@ Make it from the finished English file, never by hand from scratch:
     python3 -I tools/tr_skeleton.py epNN            (writes the skeleton: directions copied word for word,
                                                      «TR: …» around every text to write in Turkish)
     python3 -I tools/tr_skeleton.py --counts episodes/epNN.tr.md   (prints the ANLATIM line and the footer)
+    python3 -I tools/tr_skeleton.py --sync-directions epNN   (copies the directions EN → TR)
     python3 -I tools/tr_skeleton.py --fix-counts epNN   (writes the count lines of BOTH files in place; run it
                                                      after every narration change — the length check fails on stale counts)
 

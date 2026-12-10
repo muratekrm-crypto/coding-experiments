@@ -71,6 +71,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Paul R. Gregory | Paul R. Gregory | historian (Hoover Institution) |
 | N. S. Lebedeva | N. S. Lebedeva | editor of the Katyn documents (Moscow) |
 | Wendell Willkie | Wendell Willkie | Republican candidate, 1940 |
+| Albert Einstein | Albert Einstein |  |
 
 ## Places
 | English | Turkish |
@@ -197,6 +198,19 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Mersa Matruh (as on the West Point plate) | Mersa Matruh |
 | Sidi Barrani | Sidi Barrani |
 | Sallum (as on the West Point plate) | Sallum |
+| Bohemia and Moravia | Bohemya ve Moravya |
+| Memel | Memel |
+| the Narew (river) | Narew Nehri |
+| the Vistula (river) | Vistül Nehri |
+| the San (river) | San Nehri |
+| Bessarabia | Besarabya |
+| Estonia | Estonya |
+| Latvia | Letonya |
+| Lithuania | Litvanya |
+| Upper Silesia | Yukarı Silezya |
+| Katowice | Katowice |
+| Gliwice (Gleiwitz) | Gliwice |
+| the Kremlin | Kremlin |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -255,6 +269,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | FDR Library (Franklin D. Roosevelt Presidential Library) | FDR Kütüphanesi; in captions Franklin D. Roosevelt Başkanlık Kütüphanesi |
 | Miller Center (University of Virginia) | Miller Center (Virginia Üniversitesi) |
 | U.S. Government Publishing Office (GovInfo, GPO) | ABD Devlet Yayın Ofisi (GovInfo, GPO) |
+| Muzeum w Gliwicach | Gliwice Müzesi (Muzeum w Gliwicach) |
+| OSTI (U.S. Department of Energy, Office of Scientific and Technical Information) | ABD Enerji Bakanlığı Bilimsel ve Teknik Bilgi Ofisi (OSTI) |
+| Atomic Heritage Foundation | Atomic Heritage Foundation |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -303,3 +320,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | cash and carry | ‘cash and carry’ (peşin öde, kendin taşı) |
 | electoral votes | seçiciler kurulu oyları |
 | the Lend-Lease Act | Ödünç Verme ve Kiralama Yasası (Lend-Lease) |
+| U.S.S.R. | SSCB |
+| the secret additional protocol (23 August 1939) | gizli ek protokol |

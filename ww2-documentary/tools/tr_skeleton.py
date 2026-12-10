@@ -13,6 +13,11 @@
         Prints the NARRATION / ANLATIM header line and the voice-over footer computed from the file's
         voice-over block, to paste in place of the old ones.
 
+    python3 -I tools/tr_skeleton.py --sync-directions epNN
+        Copies every production direction (scene line, heading, VISUAL, MUSIC/SFX, TRANSITION, LEDGER) of the
+        English file into the Turkish file, scene by scene, keeping its ANLATICI and EKRAN YAZISI lines. Edit the
+        directions in the English file only, then run this.
+
     python3 -I tools/tr_skeleton.py --fix-counts epNN
         Writes those two lines into both files (English and Turkish) in place. Run it after every change
         to the narration; the length check fails while either line is out of date.
@@ -154,10 +159,67 @@ def skeleton(nn: str, force: bool) -> int:
     return 0
 
 
+def _scene_blocks(lines: list, start_head: str, end_heads: tuple) -> tuple:
+    """(index of the first scene line, index after the last scene line, list of scene blocks) of a file."""
+    i0 = lines.index(start_head) + 1
+    i1 = next((k for k in range(i0, len(lines)) if lines[k].strip() in end_heads), len(lines))
+    blocks, cur = [], None
+    for k in range(i0, i1):
+        if re.match(r"^SCENE \d+ · ", lines[k]):
+            cur = [k]
+            blocks.append(cur)
+        elif cur is not None:
+            cur.append(k)
+    return i0, i1, blocks
+
+
+def sync_directions(nn: str) -> int:
+    """Copy every production direction of the English file into the Turkish one, scene by scene, keeping the
+    Turkish ANLATICI and EKRAN YAZISI lines where they are."""
+    en_p = os.path.join(ROOT, "episodes", f"ep{nn}.en.md")
+    tr_p = os.path.join(ROOT, "episodes", f"ep{nn}.tr.md")
+    en = open(en_p, encoding="utf-8").read().split("\n")
+    tr_ = open(tr_p, encoding="utf-8").read().split("\n")
+    _, _, eb = _scene_blocks(en, "## SCENES", ("## VOICE-OVER ONLY", "## PUBLISHING"))
+    t0, t1, tb = _scene_blocks(tr_, "## SAHNELER", ("## YALNIZCA SESLENDİRME", "## YAYIN SATIRLARI"))
+    if len(eb) != len(tb):
+        print(f"scene count differs: EN {len(eb)}, TR {len(tb)}; nothing changed")
+        return 1
+    out, changed = [], 0
+    for e, t in zip(eb, tb):
+        tl = [tr_[k] for k in t]
+        anl = [x for x in tl if x.startswith("ANLATICI:")]
+        eky = [x for x in tl if x.startswith("EKRAN YAZISI:")]
+        if len(anl) != 1 or len(eky) != 1:
+            print(f"{tl[0][:40]}: the Turkish scene needs exactly one ANLATICI and one EKRAN YAZISI line; nothing changed")
+            return 1
+        block = []
+        for k in e:
+            x = en[k]
+            if x.startswith("NARRATOR:"):
+                block.append(anl[0])
+            elif x.startswith("ON-SCREEN TEXT:"):
+                block.append(eky[0])
+            else:
+                block.append(x)
+        changed += sum(1 for a, b in zip(block, tl) if a != b) + abs(len(block) - len(tl))
+        out.extend(block)
+    new = tr_[:tb[0][0]] + out + tr_[t1:]
+    open(tr_p, "w", encoding="utf-8").write("\n".join(new))
+    print(f"{tr_p}: directions copied from the English file ({changed} line(s) changed)")
+    return 0
+
+
 def main() -> int:
     args = sys.argv[1:]
     if args and args[0] == "--counts" and len(args) == 2:
         return counts(args[1])
+    if args and args[0] == "--sync-directions" and len(args) == 2:
+        m = re.search(r"(?:^|ep)(\d{2})(?:\D|$)", os.path.basename(args[1]))
+        if not m:
+            print("give the episode as epNN, NN or a path such as episodes/epNN.en.md")
+            return 2
+        return sync_directions(m.group(1))
     if args and args[0] == "--fix-counts" and len(args) == 2:
         m = re.search(r"(?:^|ep)(\d{2})(?:\D|$)", os.path.basename(args[1]))
         if not m:
