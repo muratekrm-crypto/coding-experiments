@@ -7,6 +7,11 @@
 // and record why in docs/DECISIONS.md.
 
 import { CATALOG_INDEX, CATALOG } from '../../src/content/catalog.ts';
+import { FINDS } from '../../src/content/finds.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
+import { ZONE_STARS } from '../../src/content/perks.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
+import { ZONES } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { LATER_PURPOSE, laterPurpose } from './design.ts';
 import type { RunResult } from './sim-run.ts';
@@ -92,17 +97,77 @@ export function beatGaps(r: RunResult): number[] {
   return out;
 }
 
-/** Paybacks (seconds) at purchase for levels that change a rate or a value (gates and convenience left out). */
-export function paybacks(r: RunResult, later = false): { t: number; item: string; level: number; s: number }[] {
-  const out: { t: number; item: string; level: number; s: number }[] = [];
+/** Gaps between events at times `ts` (seconds), from the start of the shift to the end of the run. */
+export function gapsFromStart(ts: number[], end: number): number[] {
+  const a = [0, ...ts].sort((p, q) => p - q);
+  const out: number[] = [];
+  for (let i = 1; i < a.length; i++) out.push(a[i] - a[i - 1]);
+  out.push(end - a[a.length - 1]);
+  return out;
+}
+
+/** Stars a complete run earns: every ticket, find, milestone and zone (what the perks cost together, D85). */
+export const COMPLETE_STARS =
+  TICKETS.reduce((n, t) => n + t.stars, 0) + FINDS.reduce((n, f) => n + f.stars, 0) + MILESTONES.reduce((n, m) => n + m.stars, 0) + ZONE_STARS * ZONES.length;
+
+/** The bands of the M4 systems for one run of the reference player: tickets, finds, closed loops, stars. */
+export function systemBands(r: RunResult): BandResult[] {
+  const out: BandResult[] = [];
+  const end = fmtClock(r.secs);
+  // tickets of the deck as they first print (a swapped ticket printing again is not a new one)
+  const dealt = r.dealt.map((d) => d.t);
+  const tMean = dealt.length > 1 ? (dealt[dealt.length - 1] - dealt[0]) / (dealt.length - 1) : Infinity;
+  out.push({
+    id: 'tickets.pace',
+    text: 'an order ticket about every 5 to 8 minutes (the deck after the tutorial, as each first prints)',
+    value: dealt.length > 1 ? `${dealt.length} by ${end}, one every ${fmtClock(tMean)}; ${r.ticketsDone.length} done` : `${dealt.length} by ${end}`,
+    pass: tMean >= 5 * MIN && tMean <= 8 * MIN,
+    gate: true,
+  });
+  // finds: an average over the run, so read over the whole game (M5)
+  const fMean = r.finds.length > 0 ? r.secs / r.finds.length : Infinity;
+  out.push({
+    id: 'finds.pace',
+    text: 'a find, on average, every 10 to 12 minutes for a player who uses the fork (an average over the whole run: reported until M5)',
+    value: `${r.finds.length} by ${end}, one every ${Number.isFinite(fMean) ? fmtClock(fMean) : '-'}`,
+    pass: fMean >= 10 * MIN && fMean <= 12 * MIN,
+    gate: false,
+  });
+  // closed loops bigger than a tile: a ticket done, a find, a milestone, a tool unlocked, a zone finished
+  const g15 = Math.max(...gapsFromStart(r.loops.map((l) => l.t), r.secs));
+  out.push({ id: 'loops.15', text: 'every 15 minutes hold a closed loop bigger than a tile (ticket, find, milestone, tool, zone)', value: `longest gap ${fmtClock(g15)}`, pass: g15 <= 15 * MIN, gate: true });
+  const big = r.loops.filter((l) => l.kind === 'milestone' || l.kind === 'tool' || l.kind === 'zone').map((l) => l.t);
+  const g45 = Math.max(...gapsFromStart(big, r.secs));
+  out.push({ id: 'loops.45', text: 'every 45 minutes hold a milestone, a new tool or a finished zone', value: `longest gap ${fmtClock(g45)}`, pass: g45 <= 45 * MIN, gate: true });
+  // stars: two thirds to three quarters of a complete run, over the whole run (M5)
+  out.push({
+    id: 'stars.share',
+    text: `the reference earns about two thirds to three quarters of a complete run's ${COMPLETE_STARS} stars (over the whole run: reported until M5)`,
+    value: `${r.stars} by ${end} (${((r.stars / COMPLETE_STARS) * 100).toFixed(0)}%); ${r.perks.length} perks taken`,
+    pass: r.stars >= (2 / 3) * COMPLETE_STARS && r.stars <= 0.75 * COMPLETE_STARS,
+    gate: false,
+  });
+  return out;
+}
+
+/**
+ * Paybacks (seconds) at purchase for levels that change a rate or a value (gates and convenience left
+ * out). 'judged': the band's levels. 'later': levels whose worth is not income (the late tweezers
+ * and the hand premium: D107, D136). 'unseen': levels bought with no payback in view, because what they raise had no part in
+ * the last two minutes of play; the catalog card shows none for them either (src/ui/values.ts), so the
+ * band has no payback to judge (D136).
+ */
+export function paybacks(r: RunResult, which: 'judged' | 'later' | 'unseen' = 'judged'): { t: number; item: string; level: number; s: number; why: string }[] {
+  const out: { t: number; item: string; level: number; s: number; why: string }[] = [];
   for (const p of r.purchases) {
     const item = CATALOG[CATALOG_INDEX.get(p.item)!];
     // the brief's band covers levels that change a rate or a value (friction levels save time: D107)
     if (item.kind !== 'rate' && item.kind !== 'value') continue;
     if (p.payback === null) continue;
-    // levels whose purpose comes with a later milestone are judged then (D107)
-    if (laterPurpose(p.item, p.level) !== later) continue;
-    out.push({ t: p.tick / 60, item: p.item, level: p.level, s: p.payback });
+    const later = laterPurpose(p.item, p.level);
+    const kind = later ? 'later' : Number.isFinite(p.payback) ? 'judged' : 'unseen';
+    if (kind !== which) continue;
+    out.push({ t: p.tick / 60, item: p.item, level: p.level, s: p.payback, why: p.why });
   }
   return out;
 }
@@ -149,9 +214,27 @@ export function paybackBands(r: RunResult): BandResult[] {
     pass: outliers === 0,
     gate: true,
   });
-  const later = paybacks(r, true);
-  const why = [...new Set(LATER_PURPOSE.map((x) => `${x.why}, ${x.until.toUpperCase()}`))].join('; ');
-  out.push({ id: 'payback.later', text: `levels whose purpose comes later are not judged yet (${why})`, value: `${later.length} bought`, pass: true, gate: false });
+  const later = paybacks(r, 'later');
+  const why = [...new Set(LATER_PURPOSE.map((x) => x.why))].join('; ');
+  out.push({
+    id: 'payback.later',
+    text: `levels whose worth is not income are not judged by payback (${why}: stars and tips)`,
+    value: `${later.length} bought${later.length ? ', ' + later.filter((p) => p.why === 'random').length + ' of them on the random fifth' : ''}`,
+    pass: true,
+    gate: false,
+  });
+  // bought with no payback in view: only the reference's fifth, random, buy may do that, since the
+  // best-payback choice never picks a level with none (D107); listed so that a level that keeps
+  // turning up here (a tool put away for good, say) is seen
+  const unseen = paybacks(r, 'unseen');
+  const chosen = unseen.filter((p) => p.why !== 'random');
+  out.push({
+    id: 'payback.unseen',
+    text: 'levels bought with no payback in view (what they raise had no part in the last two minutes) are random buys only',
+    value: `${unseen.length} bought${unseen.length ? ': ' + unseen.map((p) => `${p.item} ${p.level} at ${fmtClock(p.t)} (${p.why})`).join(', ') : ''}`,
+    pass: chosen.length === 0,
+    gate: true,
+  });
   return out;
 }
 
@@ -195,12 +278,12 @@ export function steadyBands(r: RunResult): BandResult[] {
   out.push({ id: 'cadence.30+', text: 'median gap between purchases 90 s or less from 0:30', value: `${m2.toFixed(0)} s`, pass: m2 <= 90, gate: true });
   const gmax = Math.max(...purchaseGaps(r, 0, r.secs));
   out.push({ id: 'cadence.max', text: 'no gap between purchases longer than 4 minutes', value: fmtSecs(gmax), pass: gmax <= 240, gate: true });
-  // reported: novelty, tool jumps, rising removal
+  // novelty: gated from M4, whose tickets, milestones and finds bring the beats between the tools (D136)
   const bg = beatGaps(r);
   const bm = median(bg);
   const bx = Math.max(...bg);
-  out.push({ id: 'novelty.median', text: 'something new: median gap 8 minutes or less', value: fmtSecs(bm), pass: bm <= 8 * MIN, gate: false });
-  out.push({ id: 'novelty.max', text: 'something new: no gap longer than 15 minutes', value: fmtSecs(bx), pass: bx <= 15 * MIN, gate: false });
+  out.push({ id: 'novelty.median', text: 'something new: median gap 8 minutes or less', value: fmtSecs(bm), pass: bm <= 8 * MIN, gate: true });
+  out.push({ id: 'novelty.max', text: 'something new: no gap longer than 15 minutes', value: fmtSecs(bx), pass: bx <= 15 * MIN, gate: true });
   // payback: gated from M3 (D93, D107)
   out.push(...paybackBands(r));
   // a new tool opens ahead of the old one (D36): the player's own removal in the
@@ -226,5 +309,6 @@ export function steadyBands(r: RunResult): BandResult[] {
   let rising = true;
   for (let i = 1; i < rates.length; i++) if (rates[i] < rates[i - 1]) rising = false;
   out.push({ id: 'removal.rising', text: 'removal rate rises from each ten-minute window to the next', value: rates.map((x) => x.toFixed(1)).join(' < ') + ' /s', pass: rising, gate: false });
+  out.push(...systemBands(r));
   return out;
 }

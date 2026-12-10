@@ -92,18 +92,20 @@ export function paybackTarget(t: number): number {
 }
 
 /**
- * Levels whose purpose arrives with a later milestone: the reference player has
- * no use for them yet, so their payback is not judged until then (D107). The
- * tweezers past their opening levels and the hand premium are for colour
- * orders, which come with tickets in M4.
+ * Levels whose worth is not income, so that a payback from income cannot judge
+ * them (D107, D136). The tweezers past their opening levels, the multi-pluck and
+ * the hand premium are for the hand orders and the last sprinkle: once the
+ * brush is in hand the reference player plucks only for those, and what they
+ * pay is stars and tips. In a full reference run 11 of their 12 levels are
+ * bought on the random fifth, eight with no payback in view at all.
  */
-export const LATER_PURPOSE: readonly { id: string; from: number; until: string; why: string }[] = [
-  { id: 'tweezers.speed', from: 3, until: 'm4', why: 'colour orders (tickets)' },
-  { id: 'tweezers.multi', from: 1, until: 'm4', why: 'colour orders (tickets)' },
-  { id: 'paper.premium', from: 1, until: 'm4', why: 'colour orders (tickets)' },
+export const LATER_PURPOSE: readonly { id: string; from: number; why: string }[] = [
+  { id: 'tweezers.speed', from: 3, why: 'hand orders and the last sprinkle' },
+  { id: 'tweezers.multi', from: 1, why: 'hand orders and the last sprinkle' },
+  { id: 'paper.premium', from: 1, why: 'hand orders and the last sprinkle' },
 ];
 
-/** Is this level's payback judged yet? */
+/** Is this level left out of the payback band (its worth is not income)? */
 export function laterPurpose(id: string, level: number): boolean {
   return LATER_PURPOSE.some((r) => r.id === id && level >= r.from);
 }

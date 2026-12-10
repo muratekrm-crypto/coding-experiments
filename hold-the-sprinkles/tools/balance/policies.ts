@@ -26,8 +26,16 @@
 //  - manager: the reference rule; from 1:00 only crew, certificates and
 //    paperwork (and it puts its tools down).
 //  - casual: the cheapest affordable item.
+//  - completionist: the reference rule.
+//
+// Perks (Gold Stars) are taken at the Pass, in each player's own order of
+// taste (PERK_TASTE): no perk has a payback a policy could read, since each
+// changes a rule. The cheapest-first players take the cheapest perk offered,
+// the random player any it can afford; the rest save for the first perk on
+// their list that is offered and not yet held. None puts a perk back.
 
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src/content/catalog.ts';
+import { PERKS, perkIndex } from '../../src/content/perks.ts';
 import type { StatKey } from '../../src/content/stats.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import {
@@ -36,8 +44,10 @@ import {
   H_VAL,
   PAYBACK_WINDOW,
   estimateGain,
-  recent,
+  perkOffered,
+  playWindow,
   requirementsMet,
+  starsFree,
   topCertified,
   type Sim,
   type Window,
@@ -113,6 +123,48 @@ function gainOf(sim: Sim, idx: number, w: Window): number | null {
 
 const _w: Window = { secs: 0, c: new Float64Array(64) };
 
+/**
+ * The order in which each player takes perks. The reference takes what speeds
+ * up all of its work first (tiles that finish sooner, shorter walks to pour,
+ * crew that find their own work), then what makes tickets and finds easier,
+ * then the rest; the expert puts the crew and the Glazier first; the crew
+ * manager its crew; the completionist what helps with tickets and finds. The
+ * fork that feels candy comes late (its needle then points at candy as well as
+ * finds), and a perk for being away last: none of them leaves.
+ */
+const REFERENCE_TASTE = [
+  'earlySweep',
+  'sweepSpread',
+  'wideChute',
+  'colonyMove',
+  'thirdHand',
+  'glintRange',
+  'crewReports',
+  'chainSweep',
+  'candyJump',
+  'luckyMug',
+  'botFollow',
+  'swapAnytime',
+  'glazeSkate',
+  'rideOnPour',
+  'postCandy',
+  'colourChain',
+  'handChains',
+  'forkCandy',
+  'nightShift',
+] as const;
+export const PERK_TASTE: Readonly<Record<'reference' | 'expert' | 'manager' | 'completionist', readonly string[]>> = {
+  reference: REFERENCE_TASTE,
+  expert: ['earlySweep', 'colonyMove', 'botFollow', 'rideOnPour', 'sweepSpread', 'chainSweep', 'candyJump', 'postCandy', 'wideChute', 'glazeSkate', 'luckyMug', 'thirdHand', 'swapAnytime', 'glintRange', 'crewReports', 'forkCandy', 'colourChain', 'handChains', 'nightShift'],
+  manager: ['colonyMove', 'botFollow', 'postCandy', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['colonyMove', 'botFollow', 'postCandy', 'crewReports'].includes(id))],
+  completionist: ['thirdHand', 'swapAnytime', 'glintRange', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['thirdHand', 'swapAnytime', 'glintRange', 'crewReports'].includes(id))],
+};
+
+/** A perk the player could take: built, offered, not held. */
+function perkWanted(sim: Sim, idx: number): boolean {
+  return !PERKS[idx].planned && sim.s.perks[idx] === 0 && perkOffered(sim, idx);
+}
+
 /** Unlocks of tools that take sprinkles off: what the saver hoards for. */
 const TOOL_UNLOCKS: ReadonlySet<StatKey> = new Set<StatKey>(['brushUnlocked', 'scraperUnlocked', 'vacUnlocked', 'rideUnlocked', 'fanUnlocked']);
 
@@ -145,13 +197,46 @@ export class Policy {
     return this.decide(sim, sim.s.money, extra, stuck, () => this.coin.next());
   }
 
+  /**
+   * The perk this player takes next (a PERKS index), or -1: nothing it wants is
+   * within the stars it has free. Taken at the Pass, one at a time.
+   */
+  nextPerk(sim: Sim): number {
+    return this.perkChoice(sim, () => this.coin.next());
+  }
+
+  /** Would this player take a perk now, if it stood at the Pass? (No coin is flipped.) */
+  wantsPerk(sim: Sim): boolean {
+    return this.perkChoice(sim, () => 0) >= 0;
+  }
+
+  private perkChoice(sim: Sim, flip: () => number): number {
+    const free = starsFree(sim.s);
+    if (this.id === 'casual' || this.id === 'cheapest' || this.id === 'random') {
+      const open: number[] = [];
+      for (let i = 0; i < PERKS.length; i++) if (perkWanted(sim, i) && PERKS[i].price <= free) open.push(i);
+      if (open.length === 0) return -1;
+      if (this.id === 'random') return open[Math.floor(flip() * open.length)];
+      let best = open[0];
+      for (const i of open) if (PERKS[i].price < PERKS[best].price) best = i;
+      return best;
+    }
+    // the first perk on its list that is offered and not held, once it can afford it
+    const taste = this.id === 'expert' || this.id === 'manager' || this.id === 'completionist' ? PERK_TASTE[this.id] : PERK_TASTE.reference;
+    for (const id of taste) {
+      const i = perkIndex(id);
+      if (perkWanted(sim, i)) return PERKS[i].price <= free ? i : -1;
+    }
+    return -1;
+  }
+
   /** Would this player buy something now if the pouch were already poured? (No coin is flipped.) */
   peek(sim: Sim, extra = 0): boolean {
     return this.decide(sim, sim.s.money + extra, 0, false, () => 0) !== null;
   }
 
   private decide(sim: Sim, money: number, extra: number, stuck: boolean, flip: () => number): Choice | null {
-    const w = recent(sim, PAYBACK_WINDOW, _w);
+    const w = playWindow(sim, PAYBACK_WINDOW, _w);
     const items: number[] = [];
     for (let i = 0; i < CATALOG.length; i++) if (open(sim, i) && this.allowed(sim, i)) items.push(i);
     if (items.length === 0) return null;

@@ -18,6 +18,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BEATS } from '../../src/content/beats.ts';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
+import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { beatGaps, fmtClock, median, paybacks, playerShareMin, purchaseGaps, steadyBands } from './bands.ts';
@@ -255,8 +256,7 @@ async function matrix(): Promise<void> {
   }
   L.push('');
   L.push('Why some bands are reported but not gated yet:', '');
-  L.push('- Novelty: the beats from tickets, milestones and finds arrive in M4. (Purchase cadence is gated over the horizon of the run.)');
-  L.push('- Payback is gated (D93, D107, D108) except for levels whose purpose comes later (tools/balance/design.ts, `LATER_PURPOSE`), which are counted and shown.');
+  L.push('- Payback is gated (D93, D107, D108) except for levels whose worth is not income (the late tweezers and the hand premium, for the hand orders and the last sprinkle: tools/balance/design.ts, `LATER_PURPOSE`, D136) and levels bought on the random fifth with no payback in view, which the catalog card does not estimate either (D136); both are counted and shown.');
   L.push('- A new tool about 1.5 times ahead is read on the delivered rate (D36): five minutes of the player\'s own removal before the unlock against five minutes from two minutes after. It is shown, not gated: those minutes also hold whatever else the player was doing (D109).');
   L.push('- Finish time, the expert and casual finish limits and the finishing bands of the policy matrix need the whole game (M5); the matrix below reads them early.', '');
 
@@ -287,6 +287,18 @@ async function matrix(): Promise<void> {
     const pv = policyPreview(model, rows);
     L.push(`| ${MODELS[model].label} | ${spread(rows.map((x) => x.s120), pct3)} | ${spread(rows.map((x) => x.vsRef), times)} | ${spread(r60, times)}${miss60 ? `; over ${(HORIZON_MIN / 60).toFixed(2)}x on ${miss60}` : ''} | ${spread(r120, times)}${miss120 ? `; over ${(HORIZON_MIN / 120).toFixed(2)}x on ${miss120}` : ''} | ${spread(rows.map((x) => x.after60), times)} | ${pv.text} | ${pv.pass ? 'met' : 'not met (reported)'} |`);
   }
+  L.push('');
+
+  // ---- perks: each built perk taken by at least one player (PACE-053); the whole game decides, so reported until M5
+  const takers = new Map<string, Set<string>>();
+  for (const perk of PERKS) if (!perk.planned) takers.set(perk.id, new Set());
+  for (const r of all) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
+  const untaken = [...takers].filter(([, who]) => who.size === 0).map(([id]) => id);
+  L.push('## Perks (to 2:00)', '');
+  L.push(`Every built perk should be taken by at least one player of the matrix: a perk nobody takes is filler. Read over the whole game (M5), so reported, not gated: ${untaken.length === 0 ? '**every built perk was taken**' : `not taken by anyone yet: ${untaken.join(', ')}`}.`, '');
+  L.push('| Perk | Stars | Taken by |');
+  L.push('|---|---|---|');
+  for (const [id, who] of takers) L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} |`);
   L.push('');
 
   const house = steady.find((r) => r.seed === HOUSE_SEED)!;

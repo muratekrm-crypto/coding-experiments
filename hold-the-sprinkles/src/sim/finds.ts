@@ -80,13 +80,19 @@ export function findRefusal(sim: Sim, k: number): RefuseReason | null {
 
 const _w: Window = { secs: 0, c: new Float64Array(H_W) };
 
-/** Income per second (mc) over about the last `secs` seconds: every sprinkle's value, whoever removed it. */
+/**
+ * Income per second (mc) averaged over about the last `secs` seconds: every
+ * sprinkle's value, whoever removed it. A shift younger than that counts the
+ * time before it began as earning nothing, so a tip printed in the first
+ * minutes is worth what the brief says, seconds of income "averaged over the
+ * ten minutes before it prints", not seconds of the first few plucks.
+ */
 export function recentIncome(sim: Sim, secs: number): number {
   const w = recent(sim, secs, _w);
   if (w.secs <= 0) return 0;
   let v = 0;
   for (let g = 0; g < G_COUNT; g++) v += w.c[H_VAL + g];
-  return v / w.secs;
+  return v / Math.max(w.secs, secs);
 }
 
 /** Pick up find `k`. Returns false (with a 'refused' event) when it cannot be. */

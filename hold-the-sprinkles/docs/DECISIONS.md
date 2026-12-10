@@ -1125,3 +1125,105 @@ Numbered, newest last. One or two sentences of reasoning each.
     about half of all pairs of neighbouring tiles are exactly as far from a tile's centre, so both
     tie-breaks are tested with the search meeting the lower one first and the higher one first. A
     colony that moves takes no part of a sprinkle with it and leaves its old target behind.
+- **D136. M4 balance: the model players take tickets, use the fork, shoo flies and pick perks.** The
+  brief's model table gives each player a habit for tickets and finds; the bots (tools/balance/bot.ts)
+  now play them, and the bands of the M4 systems are read from their runs.
+  - *Habits* (tools/balance/models.ts). Tickets: 'area' (the reference, and every policy of the matrix,
+    which share its hands) keeps the tickets that lie in the area it works and swaps the rest; 'pays'
+    (the fast expert) keeps those that pay for their time, which for a player who takes no detours are
+    the same ones, except that a hand or tool order is worked only when the seconds it costs in a worse
+    tool are worth less than its tip; 'all' (casual, completionist) never swaps and works towards every
+    ticket (the zone of a colour order first, the tool a tool order names, the tweezers for a hand
+    order). Finds: 'seen' (casual) picks up the finds it sees; 'fork' (reference, expert) also takes the
+    fork out for 1.5 s every 90 s of work once it has the needle, and goes after a find it feels within
+    about 60 m (by the readout, or without one by how warm the fork is); 'all' (completionist) looks
+    twice as often and goes after every find the fork feels. A find seen within 30 m is always fetched,
+    a known find lying out within 60 m on the 'fork' habit; a buried find is uncovered by working its
+    tile first; a trip is given up after three minutes. Everyone walks over to a housefly within 10 m.
+    The completionist joins the policy matrix with the reference's hands (SPEC: "every ticket and
+    find").
+  - *What lies in the area.* Tiles orders and the tutorial's four anywhere; a hand or tool order when
+    the tool is owned; a colour order in its zone; a chain order where there is candy in reach; a find
+    order with the fork in use. A swap is made at most once a minute, and a ticket swapped away that
+    comes back within ten minutes is kept: the deck has nothing better to give for now.
+  - *Perks* are taken at the Pass in each player's order of taste (tools/balance/policies.ts,
+    PERK_TASTE; the cheapest-first players take the cheapest, the random player any), on the way past
+    or on a trip made for them when stars are waiting and the walk there and back is at most 15% of the
+    time since the last visit. On such a trip only perks are taken: what there was to buy was bought
+    where the player stood, and a card read at the end of a walk would judge the tools by a window spent
+    walking. tests/tools/policies.test.ts keeps every list to the built perks, each once.
+    PACE-053 (every perk taken by some policy) is listed in BALANCE.md and reported until M5: it is
+    read over the whole game.
+  - *The fork's four rows and the tip jar (paper.tips) are built*: their rules were done (D131, D132)
+    and their cards now have their text in both languages. The fork's needle and readout on screen come
+    with the M4 interface.
+  - *Tips are worth what the brief says from the first minute.* recentIncome (src/sim/finds.ts) counts
+    the time before a shift younger than ten minutes as earning nothing: a tip is seconds of the income
+    "averaged over the ten minutes before it prints", and a tip printed at 0:20 was otherwise 30 to 60
+    seconds of the first few plucks' rate. Two tests had bought the Tweezers' first level with the
+    tutorial's pour tip alone; they now pluck and pour until it is affordable.
+  - *The tip jar is judged by the share of income tips have had.* The estimate (src/sim/econ.ts,
+    tipMult) takes everyone's income times the share tips have had of it over the shift so far, times
+    the level's rise. That share, on the house seed: 2.1% at 0:10, 4.7% at 0:30, 7.8% at 0:40, 15.4% at
+    0:50, 9.5% at 1:00, 15.7% at 1:10, 16.1% at 1:30 and 36% at 1:50 (a lunch-rush find order, a find
+    that pays dollars and a housefly in ten minutes). So the first jar is weak before about an hour: it
+    now asks for the third certificate and costs $3,000 and $6,000 for its first two levels (was the
+    second certificate, $400 and $2,500), and is bought at 63.7 to 65.7 minutes (payback 19 to 29
+    minutes) and 68.8 to 76.3 (28 to 53 minutes). The late share of about a third is for M5 to weigh.
+  - *Payback bands.* The late Tweezers levels, the multi-pluck and the hand premium stay out of the band
+    for good (LATER_PURPOSE in tools/balance/design.ts): what they pay is stars and tips for hand orders
+    and the last sprinkle, not income, and 11 of their 12 levels in a full reference run are bought on
+    the random fifth. A level bought with no payback in view (what it raises had no part in the last
+    two minutes of play) has no payback to judge; the catalog card shows none for it either
+    (src/ui/values.ts). Such levels are counted apart, and a gated band checks they are random buys
+    only.
+  - *Prices.* The brush unlock and the first levels of its radius and rate are $3 (were $2.50; a level
+    never costs less than the level it requires, SPEC "price follows benefit"); the brush arrives at
+    3:06 to 3:37. Brush rate 4 is $5 (was $8), vac suction 3 to 5 are $25,000, $30,000 and $50,000
+    (were $30,000, $40,000 and $60,000): each was its half hour's outlier.
+  - *Novelty is gated from M4*: tickets, milestones and finds bring the beats between the tools. The
+    reference's median gap is 2:37 to 4:16 and its longest 11:39 to 13:38 (band: 8 and 15 minutes).
+    The pace of finds and the share of stars are averages over the whole run and stay reported until
+    M5 (a find every 10:10 to 12:12; 42 to 45% of a complete run's stars by 2:00).
+  - *The route planner leaves a spot it is wedged in.* On seed 11 the reference stood still from 11:30
+    to the end: wedged between the chute and the shelf, inside the margins the planner keeps around the
+    Pass furniture, it found no route and walked straight into the corner. A way now may start inside a
+    piece's margin when it leads away from it, and a second search with thin margins runs when the
+    first finds none (tools/balance/nav.ts; tests/tools/nav.test.ts walks out from every spot around the
+    Pass the body can stand on).
+  - *Never stuck* (PACE-062, tests/rules/stuck.test.ts): twelve games buying at random, a third never
+    buying a certificate before they must, play to the last sprinkle; hand work in a certified zone
+    always pays (straight down the tube when hooked up to an inlet in range), and with every certified
+    zone done the next certificate is there, on credit if need be. It runs in 8 seconds. It found that
+    lighting a fuse built a set of every pop still to come, so a burst of fuses in one tick was
+    quadratic: sweeping the whole donut in one tick took 34 seconds. The cells planned to pop are now a
+    cache on the Sim (popCells), kept by the planner as it plans and by the chains as they pop, and
+    worked out afresh when it is out of step with the list (a load, a test that edits it); the same
+    sweep takes 0.09 seconds and every run gives the same results (tests/rules/candy.test.ts 'keeps the
+    cells planned to pop in step with the list', which catches each of three mutants of the cache).
+  - *Every flag that is set is read* (VER-018, tests/content/flags.test.ts): each stat a built catalog
+    row, a built perk or a find sets is read outside the tables (by name, or through the tool table's
+    unlock flags and the moments' rates); each tool's flag has the row that unlocks it; built rows and
+    perks wait only on built rows; tickets, milestones and moments start before the donut runs out.
+- **D137. The payback estimate reads the player's last two minutes of play.** The catalog card, the
+  Time Clock hint and the policies estimated a level's gain from the last two minutes of the shift.
+  Those two minutes held 17 to 60% standing still (the catalog, the map, reading a card, a pause;
+  median about 27% for the reference's purchases), and the estimate was about quadratic in that share:
+  on seed 11 the reference bought scraper push 3 at 44:10 with 72 of the 120 seconds spent standing
+  (32 s at the catalog, 30 reading, 8 at the map, 6 idle) and read a payback of 59 minutes, 4.2 times
+  its half hour's median. The card's paybacks also rose every second while the catalog was open.
+  - *Now:* the window reaches back until it holds two minutes of play, anything but standing still, at
+    most the ten minutes the history keeps (src/sim/history.ts, playWindow). The share of the last ten
+    minutes spent at play (src/sim/econ.ts, playShare) turns the player's income at play into income
+    per second of the shift, and a level that saves seconds of play shortens the whole loop of work and
+    the standing that goes with it. The crew's income is read over the window's whole time, as before.
+  - *Why the standing scales with the work:* of the reference's 39 minutes standing in two hours, 22.6
+    are at the catalog, 5.0 at the map, 6.1 idle, 4.0 reading, 0.8 placing crew and 0.6 at finds: three
+    quarters (the catalog, the map, placing, finds) comes with what the work earns. A first draft that
+    left the standing as it was (a gain at play times the share) made tool levels look 1.4 times better
+    than value and crew levels and put five seeds' value and crew levels over the band's limit.
+  - *Results:* every gated band is met on every seed; the highest ratio to a half hour's median is 2.9
+    (ant rate 1, bought at about 23 minutes, the random fifth) and the median payback of the first five
+    minutes is 77 to 108 seconds. Tests: tests/rules/timeclock.test.ts 'reads the player's last two
+    minutes of play: standing still stretches the window back' and 'judges a faster tool by the work,
+    not by a pause just taken (D137)'; the yardstick probes and the crew tests read the same window.

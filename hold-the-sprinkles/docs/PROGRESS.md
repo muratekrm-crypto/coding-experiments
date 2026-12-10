@@ -19,14 +19,12 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- Bots that take tickets, use the fork and pick perks (the fork's catalog rows and paper.tips are sold
-  from then on); then the interface for all of it (the rail and the tutorial prompts, the ticket radar on
-  the compass and the straggler glow (their perks, whose stats are in, are sold from then on), Lost &
-  Found, perk board, ceremonies, handbook, a colony on the move and the fork pointing at candy), the
-  candy's look and its wave (reduced flashing respected); the 15-minute real-input test following the
-  tutorial tickets (D115).
-- Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
-  again, since tips, perks and chains all move the economy.
+- The interface for the M4 systems: the rail and the tutorial prompts, the ticket radar on the compass
+  and the straggler glow (their perks, whose stats are in, are sold from then on), Lost & Found, the perk
+  board, ceremonies, the handbook, the fork's needle and readout, a colony on the move and the fork
+  pointing at candy, the candy's look and its wave (reduced flashing respected); the 15-minute
+  real-input test following the tutorial tickets (D115).
+- Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
 ### Done in M4 so far
 - Gold Stars, milestones and perks in the rules (D128): stars by source, the milestone cursor, perks set
@@ -68,16 +66,37 @@
   never pinned). Nothing new in the save. Tests: tests/rules/perks2.test.ts (25 tests; of 43 changes to
   the three rules, three survive, and none of them can change an answer).
 
+- The M4 balance step (D136, D137): the model players take tickets by their habits (the reference
+  keeps what lies in its area and swaps the rest, the expert what pays for its time, casual and the
+  completionist work every ticket), use the fork and its needle, fetch finds, shoo the housefly and take
+  perks at the Pass in their own order of taste; the completionist joins the policy matrix. The fork's
+  four rows and the tip jar are sold (the jar from the third certificate, $3,000 and $6,000). A tip is
+  seconds of the income of the ten minutes before it prints, the time before a young shift counted as
+  nothing. The payback estimate reads the player's last two minutes of play, and the standing of the
+  last ten minutes (D137). The bots' route planner leaves a spot it is wedged in beside the Pass
+  furniture. Result (docs/BALANCE.md): every gated band met on every seed; the novelty gap is gated now
+  (median 2:37-4:16, longest 11:39-13:38); a ticket every 6:34-6:42; the brush at 3:06-3:37; the worst
+  payback 2.9 times its half hour's median (limit about 3).
+- Tests added in the step: tests/rules/stuck.test.ts (no order of purchases leaves the player stuck:
+  twelve random games to the last sprinkle, 8 s), tests/content/flags.test.ts (every flag set is read,
+  every unlock has a trigger), tests/tools/policies.test.ts (perk tastes), tests/tools/nav.test.ts (the
+  planner gets out from every standable spot around the Pass), the habits in
+  tests/tools/yardstick.test.ts, the play window in tests/rules/timeclock.test.ts, the planned-cells
+  cache in tests/rules/candy.test.ts. The never-stuck test found that lighting a fuse rebuilt a set of
+  every pop still to come, quadratic in a burst of fuses; the planned cells are now a cache kept by the
+  planner and the popper (sweeping the whole donut in one tick: 34 s before, 0.09 s now; the balance
+  runs' purchases are identical byte for byte).
+
 ### Open in M4
-- The drip's share of income and the moments' thresholds are measured in the balance step; at the
+- The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
-- Tips are early money: the tutorial's three paid tips (about 90 s of income in the first three
-  minutes) bring the reference player's brush to 1:15 on the house seed. The first-minutes bands are
-  re-measured with the balance step; the M4 exit gates them again.
-- The reported longest gap between new things is 20:51 on the house seed (D130); tickets and finds are
-  the beats that fill it, and the novelty-gap band is gated at the M4 exit.
-- The fast expert's own share of removal is down to 43.9% on seed 44 (floor 40%; D130): watch it as
-  perks and crew rows change.
+- The first ant rate level reads up to 2.9 times its half hour's median payback (limit about 3) and the
+  first zone bonus 2.5: close; M5 tunes the whole economy against every band.
+- Tips are about a third of the house seed's income late in the second hour (a lunch-rush find order, a
+  find that pays dollars and the housefly in ten minutes): M5 weighs the tip jar's last two levels.
+- Reported until M5 (read over the whole run): a find every 10:10-12:12 (band 10 to 12 minutes), stars
+  42-45% of a complete run by 2:00 (band two thirds to three quarters over the run), and every built
+  perk taken by some player (by 2:00 all but Colour Chain, the dearest at 10 stars; docs/BALANCE.md).
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -332,13 +351,14 @@
 - `npm run verify`: all 12 steps passed in 1,234 s on 2026-12-10 (`docs/VERIFY_REPORT.txt`).
 
 ### Open problems
-- The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.55-1.62 (the
-  policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in 4:15-5:00
-  the reference finishes. Its pace closes up over the run (about 2.2 at 0:40) because crew work does
-  not depend on the hands, so the early reading is the harsher one; judged when the game is whole (M5).
-  The expert's pace at 2:00 is 0.76-0.81 (its limit is 0.75): close, watch it.
-- A new tool's delivered lead (reported, D109, D121): the vac opens 1.17-1.37 times ahead of the full
-  scraper and the Glazier 0.90-1.16 times ahead of the full vac (runs to 2:10), against 1.35-1.5 and
+- The casual model reaches 0.26-0.29% by 1:00 and the reference's 1:00 share at a pace of 1.52-1.59
+  (the policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in
+  4:15-5:00 the reference finishes. Its pace closes up over the run because crew work does not depend
+  on the hands, so the early reading is the harsher one; judged when the game is whole (M5). The
+  expert's pace at 2:00 is 0.72-0.76 (its limit is 0.75, not met on some seeds, reported): with tickets,
+  finds and perks the expert pulls further ahead; judged with the whole game (M5).
+- A new tool's delivered lead (reported, D109, D121): the vac opens 1.25-1.64 times ahead of the full
+  scraper and the Glazier 0.69-1.84 times ahead of the full vac (runs to 2:02), against 1.35-1.5 and
   1.66 by work rate. The five minutes after the unlock hold shopping, map visits to bring an inlet
   along and drives back to unload out of hookup range: on seed 33 the reference player is idle a
   quarter to a third of each of those minutes. A model player that moved the inlet to the middle of the
@@ -346,12 +366,11 @@
 - Friction levels are partly bought by the reference player's random fifth purchase, where the brief
   wants them bought "at a sensible moment and not by accident"; their stated worths are judged with the
   whole matrix in M5 (every level bought by the best-payback policy before 95%).
-- The best-payback policy (which never saves for a certificate) falls to 0.68-0.79 of the reference's
+- The best-payback policy (which never saves for a certificate) falls to 0.77-0.87 of the reference's
   share by 2:00: well within the matrix's limit of twice the reference time, but the plainest policy is not
   the strongest one; look at it with the certificates of the late game.
-- The scraper arrives at 38-41 minutes (the tool table says 40-50).
-- The longest novelty gap is 12:28-12:58 on three seeds and 16:25 and 16:52 on seeds 11 and 22, from the
-  zipline to the posts (reported until M4, whose tickets and finds fill such gaps; D121).
+- The scraper arrives at 37-39 minutes on four seeds and at 29:21 on seed 44 (the tool table says
+  40-50): tips, finds and the first perks bring the money forward; M5 tunes the gates.
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.

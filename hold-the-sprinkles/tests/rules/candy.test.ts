@@ -23,9 +23,11 @@ import {
   isCandyCell,
   makeHeader,
   pieceInPlace,
+  plannedCells,
   refreshDerived,
   removeBits,
   restoreState,
+  sweepTile,
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
@@ -385,6 +387,60 @@ describe('popping candy', () => {
     expect(bad({ pops: header.pops.slice(1) })).toBe('chains');
     expect(bad({ chains: [] })).toBe('chains');
     expect(bad({ pops: header.pops.map((p) => ({ ...p, at: header.tick - 1 })) })).toBe('chains');
+  });
+
+  it('keeps the cells planned to pop in step with the list: a burst of fuses in one tick, the pops, a load and an edited list', () => {
+    const sim = candySim();
+    const w = sim.world;
+    const popCells = (x: Sim): number[] => x.s.pops.map((p) => p.cell).sort((a, b) => a - b);
+    const inStep = (x: Sim, kept = true): void => {
+      const cells = popCells(x);
+      expect(new Set(cells).size).toBe(cells.length); // each cell planned once
+      if (kept) {
+        // kept in step by the rules as they plan and pop, not worked out again
+        expect(x.popCells.pops).toBe(x.s.pops);
+        expect(x.popCells.cells.size).toBe(cells.length);
+      }
+      expect([...plannedCells(x)].sort((a, b) => a - b)).toEqual(cells);
+    };
+    // half of zone 8's tiles swept in one tick: every fuse they hold lit at once
+    sim.ev.length = 0;
+    const n = w.zoneTileCount[8];
+    for (let k = 0; k < n; k += 2) sweepTile(sim, w.tilesByZone[w.zoneTileOffset[8] + k], SRC_TWEEZERS);
+    const fuses = eventsOf(sim, 'fuse');
+    expect(fuses.length).toBeGreaterThan(5);
+    expect(sim.s.pops.length).toBe(fuses.reduce((m, f) => m + f.pieces, 0));
+    for (const c of sim.s.chains) expect(sim.s.pops.filter((p) => p.chain === c.id).length).toBe(c.left);
+    inStep(sim);
+    // part burnt: the pops that went are no longer planned
+    run(sim, 5);
+    expect(sim.s.pops.length).toBeGreaterThan(0);
+    inStep(sim);
+    // loaded mid-chain: worked out from the list that was loaded, and both burn out the same
+    const wf = worldFor();
+    const regions: Uint8Array[] = [];
+    for (let r = 0; r < REGIONS; r++) regions.push(encodeRegion(wf, sim.s, r));
+    const back = attachSim(wf, restoreState(wf, JSON.parse(JSON.stringify(makeHeader(sim.s))) as SaveHeader, regions, sim.s.tileDone.slice()));
+    refreshDerived(back);
+    inStep(back, false);
+    for (let k = 1; k < n; k += 2) {
+      sweepTile(sim, w.tilesByZone[w.zoneTileOffset[8] + k], SRC_TWEEZERS);
+      sweepTile(back, w.tilesByZone[w.zoneTileOffset[8] + k], SRC_TWEEZERS);
+    }
+    inStep(sim);
+    inStep(back);
+    burn(sim);
+    burn(back);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    expect(plannedCells(sim).size).toBe(0);
+    // a list edited from outside the rules is read afresh
+    light(sim, candyCells(sim, 3).find((c) => pieceInPlace(sim, c))!, SRC_TWEEZERS);
+    expect(sim.s.pops.length).toBeGreaterThan(3);
+    inStep(sim);
+    sim.s.pops.length = 3;
+    inStep(sim, false);
+    sim.s.pops = sim.s.pops.slice(1);
+    inStep(sim, false);
   });
 
   it('takes no more than about 40 ms a ring', () => {

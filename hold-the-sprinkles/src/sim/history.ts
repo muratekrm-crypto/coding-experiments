@@ -5,6 +5,7 @@
 
 import { TOOL_RIDE } from '../content/tools.ts';
 import {
+  ACT_COUNT,
   ACT_FULL,
   ACT_IDLE,
   ACT_POUR,
@@ -92,15 +93,54 @@ const _now = new Float64Array(H_W);
  * ring. The window is shorter when the shift is younger or the ring shorter.
  */
 export function recent(sim: Sim, secs: number, out: Window = { secs: 0, c: new Float64Array(H_W) }): Window {
+  fillCounters(sim, _now, 0);
+  return since(sim, Math.min(bucketsFor(secs), oldest(sim)), out);
+}
+
+/**
+ * Counter totals over the window ending now that holds about `playSecs` seconds
+ * of play: ticks spent working, walking, pouring or waiting with a full pouch.
+ * Standing still (reading the catalog or the map, a pause) stretches the window
+ * back instead of filling it, as far as the ring reaches; it is never shorter
+ * than recent(sim, playSecs). The payback estimate reads the player's own last
+ * two minutes of play this way (D137).
+ */
+export function playWindow(sim: Sim, playSecs: number, out: Window = { secs: 0, c: new Float64Array(H_W) }): Window {
   const s = sim.s;
   fillCounters(sim, _now, 0);
-  const buckets = Math.max(1, Math.round((secs * 60) / HIST_TICKS));
-  const avail = Math.min(s.histN, HIST_LEN) - 1; // snapshots before the newest one
-  const back = Math.min(buckets, avail);
-  // newest snapshot index and the one `back` snapshots before it
+  const avail = oldest(sim);
+  const need = playSecs * 60;
   const newest = s.histN - 1;
-  const idx = newest - back;
-  const o = (((idx % HIST_LEN) + HIST_LEN) % HIST_LEN) * H_W;
+  let back = Math.min(bucketsFor(playSecs), avail);
+  for (; back < avail; back++) {
+    const o = ring(newest - back);
+    let play = 0;
+    for (let k = 0; k < ACT_COUNT; k++) if (k !== ACT_IDLE) play += _now[H_ACT + k] - s.hist[o + H_ACT + k];
+    if (play >= need) break;
+  }
+  return since(sim, back, out);
+}
+
+/** Whole snapshots a window of `secs` seconds reaches back (at least one). */
+function bucketsFor(secs: number): number {
+  return Math.max(1, Math.round((secs * 60) / HIST_TICKS));
+}
+
+/** How many snapshots back the oldest one the ring still holds lies. */
+function oldest(sim: Sim): number {
+  return Math.min(sim.s.histN, HIST_LEN) - 1; // snapshots before the newest one
+}
+
+/** Offset in the ring of snapshot number `idx`. */
+function ring(idx: number): number {
+  return (((idx % HIST_LEN) + HIST_LEN) % HIST_LEN) * H_W;
+}
+
+/** Totals from the snapshot `back` before the newest one up to now (`_now` filled). */
+function since(sim: Sim, back: number, out: Window): Window {
+  const s = sim.s;
+  const newest = s.histN - 1;
+  const o = ring(newest - back);
   const sinceNewest = (s.tick - newest * HIST_TICKS) / 60;
   out.secs = back * (HIST_TICKS / 60) + sinceNewest;
   for (let k = 0; k < H_W; k++) out.c[k] = _now[k] - s.hist[o + k];

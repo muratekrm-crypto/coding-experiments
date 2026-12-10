@@ -254,7 +254,10 @@ describe('finds', () => {
     stand(sim, k, 1);
     const want = Math.floor(FINDS[k].cashSecs! * recentIncome(sim, 600));
     expect(want).toBeGreaterThan(0);
-    expect(want / FINDS[k].cashSecs!).toBeGreaterThan(60_000_000 / (sim.s.tick / 60) * 0.9); // all of it, over the time it came in
+    // all of it, over ten minutes: a shift younger than that counts the time before it began as earning nothing
+    expect(sim.s.tick).toBeLessThan(600 * 60);
+    expect(want / FINDS[k].cashSecs!).toBeGreaterThan((60_000_000 / 600) * 0.99);
+    expect(want / FINDS[k].cashSecs!).toBeLessThan((60_000_000 / 600) * 1.05);
     const money0 = sim.s.money;
     const earned0 = sim.s.earned;
     expect(take(k)).toBe('ok');

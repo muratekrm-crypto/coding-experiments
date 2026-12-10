@@ -12,16 +12,20 @@ import {
   ACT_WORK,
   G_COUNT,
   G_HAND,
+  G_TOOLS,
   H_ACT,
   H_REM,
   H_VAL,
   HIST_LEN,
   HIST_TICKS,
   PAYBACK_MIN_SECS,
+  PAYBACK_WINDOW,
   clearDirty,
   estimateGain,
   neutralInput,
   paybackSeconds,
+  playShare,
+  playWindow,
   recent,
   step,
   type Sim,
@@ -121,7 +125,11 @@ describe('the payback estimate', () => {
     let v = 0;
     for (let g = 0; g < G_COUNT; g++) v += w.c[H_VAL + g];
     expect(v).toBeGreaterThan(0);
-    const want = (v / w.secs) * (CATALOG[raise].values![lv] / sim.d.raiseMult - 1);
+    // the player's money over the loop of play and the standing that goes with it (the time at
+    // play over the share of the last ten minutes spent at play), everyone else's over the window
+    const you = w.c[H_VAL + G_HAND] + w.c[H_VAL + G_TOOLS];
+    const loop = (w.secs - w.c[H_ACT + ACT_IDLE] / 60) / playShare(sim);
+    const want = (you / loop + (v - you) / w.secs) * (CATALOG[raise].values![lv] / sim.d.raiseMult - 1);
     expect(estimateGain(sim, raise, w)).toBeCloseTo(want, 9);
     expect(paybackSeconds(sim, raise, w)).toBeCloseTo(priceMc(CATALOG[raise], lv + 1) / want, 6);
   });
@@ -141,5 +149,55 @@ describe('the payback estimate', () => {
     run(idle, 150 * 60);
     expect(estimateGain(idle, idx('carry.apron'))).toBe(0);
     expect(estimateGain(idle, idx('legs.walk'))).toBe(0);
+  });
+
+  it('reads the player\'s last two minutes of play: standing still stretches the window back', () => {
+    const sim = session(6 * 60);
+    const play = (w: { secs: number; c: Float64Array }): number => w.secs - w.c[H_ACT + ACT_IDLE] / 60;
+    const before = playWindow(sim, PAYBACK_WINDOW);
+    expect(play(before)).toBeGreaterThanOrEqual(PAYBACK_WINDOW);
+    expect(before.secs).toBeGreaterThanOrEqual(recent(sim, PAYBACK_WINDOW).secs);
+    const len = before.secs;
+    // the player stops and reads for 45 s: two minutes of the clock now hold 45 s less play,
+    // two minutes of play reach 45 s (and the 10-s snapshot they start on) further back
+    run(sim, 45 * 60);
+    expect(play(recent(sim, PAYBACK_WINDOW))).toBeLessThan(PAYBACK_WINDOW - 40);
+    const after = playWindow(sim, PAYBACK_WINDOW);
+    expect(play(after)).toBeGreaterThanOrEqual(PAYBACK_WINDOW);
+    expect(after.secs).toBeGreaterThanOrEqual(len + 45 - 10);
+    expect(after.secs).toBeLessThanOrEqual(len + 45 + 10);
+    // the card (no window given) and the policies read this window, not the last two minutes of the clock
+    const radius = idx('brush.radius');
+    expect(estimateGain(sim, radius)).toBe(estimateGain(sim, radius, playWindow(sim, PAYBACK_WINDOW)));
+    expect(estimateGain(sim, radius)).not.toBe(estimateGain(sim, radius, recent(sim, PAYBACK_WINDOW)));
+    // a young shift's window is the whole shift, however little of it was play
+    const young = newSim();
+    run(young, 30 * 60);
+    expect(playWindow(young, PAYBACK_WINDOW).secs).toBeCloseTo(30, 6);
+  });
+
+  it('judges a faster tool by the work, not by a pause just taken (D137)', () => {
+    // eight minutes of the reference player: the brush is the work
+    const sim = session(8 * 60);
+    const level = idx('brush.radius');
+    expect(sim.s.levels[idx('brush.unlock')]).toBe(1);
+    expect(sim.s.levels[level]).toBeLessThan(levelCount(CATALOG[level]));
+    const gain0 = estimateGain(sim, level)!;
+    const share0 = playShare(sim);
+    expect(gain0).toBeGreaterThan(0);
+    // a long look at the catalog: 40 s standing still
+    run(sim, 40 * 60);
+    const gain1 = estimateGain(sim, level)!;
+    const share1 = playShare(sim);
+    // only the share of the last ten minutes spent at play moved (the loop is the play over that
+    // share, and the gain goes with the square of the loop), not the two minutes of play read
+    expect(share1).toBeLessThan(share0);
+    expect(gain1 / gain0).toBeCloseTo((share1 / share0) ** 2, 1);
+    expect(gain1 / gain0).toBeGreaterThan(0.8);
+    // the two minutes of the clock would have read the same work in 40 s less time (the old rule:
+    // the gain went with the square of the window's own play share)
+    const w = recent(sim, PAYBACK_WINDOW);
+    const clockShare = 1 - w.c[H_ACT + ACT_IDLE] / 60 / w.secs;
+    expect(clockShare ** 2).toBeLessThan(0.75 * (share1 ** 2));
   });
 });

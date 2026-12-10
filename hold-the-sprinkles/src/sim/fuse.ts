@@ -37,6 +37,18 @@ export function pieceInPlace(sim: Sim, cell: number): boolean {
 
 const _ring: number[] = [];
 
+/** The cells planned to pop (sim.popCells), worked out afresh from `s.pops` when out of step with it. */
+export function plannedCells(sim: Sim): Set<number> {
+  const pc = sim.popCells;
+  const pops = sim.s.pops;
+  if (pc.pops !== pops || pc.cells.size !== pops.length) {
+    pc.pops = pops;
+    pc.cells.clear();
+    for (const p of pops) pc.cells.add(p.cell);
+  }
+  return pc.cells;
+}
+
 /**
  * `bits` were just removed from `cell` by `src`: if they took the cell's candy
  * piece, count it gone, and if the source lights fuses, plan the chain.
@@ -58,8 +70,7 @@ export function maybeLight(sim: Sim, cell: number, bits: number, src: number): v
 export function lightFuse(sim: Sim, cell: number, src: number): void {
   const s = sim.s;
   const w = sim.world;
-  const planned = new Set<number>();
-  for (const p of s.pops) planned.add(p.cell);
+  const planned = plannedCells(sim);
   if (planned.has(cell)) return;
   const reach = 1 + Math.max(0, Math.round(sim.d.candyGap));
   const seen = new Set<number>([cell]);
@@ -72,6 +83,7 @@ export function lightFuse(sim: Sim, cell: number, src: number): void {
     const at = start + Math.round(k * CANDY.ringTicks);
     for (const c of ring) {
       s.pops.push({ at, cell: c, chain: id });
+      planned.add(c);
       pieces++;
     }
     _ring.length = 0;

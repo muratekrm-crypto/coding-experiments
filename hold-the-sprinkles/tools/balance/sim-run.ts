@@ -2,9 +2,11 @@
 // simulation tick by tick, and this records what the bands need.
 
 import { BEATS } from '../../src/content/beats.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
-import { Bot, type Purchase } from './bot.ts';
+import { createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, starsEarned, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
+import { Bot, type PerkTaken, type Purchase } from './bot.ts';
 import { MODELS, type PolicyId } from './models.ts';
 
 export interface Sample {
@@ -31,6 +33,12 @@ export interface Beat {
   what: string;
 }
 
+/** A loop closed that is bigger than a tile (docs/SPEC.md, "Cadence"), seconds into the shift. */
+export interface Loop {
+  t: number;
+  kind: 'ticket' | 'find' | 'milestone' | 'tool' | 'zone';
+}
+
 export interface RunResult {
   model: PolicyId;
   seed: number;
@@ -39,6 +47,17 @@ export interface RunResult {
   purchases: Purchase[];
   samples: Sample[];
   beats: Beat[];
+  /** Tickets of the deck (not the tutorial's) the first time each printed, seconds. */
+  dealt: { t: number; k: number }[];
+  /** Tickets done (the tutorial's too), finds picked up and milestones reached, seconds. */
+  ticketsDone: { t: number; k: number }[];
+  finds: { t: number; k: number }[];
+  milestones: { t: number; index: number }[];
+  loops: Loop[];
+  /** Stars earned by the end, and the perks taken (in order). */
+  stars: number;
+  perks: PerkTaken[];
+  habits: Bot['habits'];
   /** Share of all sprinkles removed at each checkpoint (minutes -> share). */
   share: Record<number, number>;
   goalSecs: Record<string, number>;
@@ -93,6 +112,15 @@ const BEAT_TEXT: Record<string, string> = {
   'system.flag': 'system: the swarm flag',
 };
 
+/** The milestones that are beats (something new): the tenths of the donut and the start of the countdown (content/beats.ts). */
+const MILESTONE_BEATS = new Map(
+  BEATS.filter((b) => b.kind === 'milestone' && b.share !== undefined).map((b) => {
+    const i = MILESTONES.findIndex((m) => (m.kind === 'share' && Math.abs(m.n - b.share!) < 1e-9) || (m.kind === 'countdown' && Math.abs(1 - m.n / TOTAL_SPRINKLES - b.share!) < 1e-9));
+    if (i < 0) throw new Error(`no milestone for beat ${b.id}`);
+    return [i, b] as const;
+  }),
+);
+
 /** Checkpoints (minutes) at which the share removed is recorded. */
 export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
@@ -116,6 +144,16 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
   };
   const beats: Beat[] = [];
   const samples: Sample[] = [];
+  const dealt: { t: number; k: number }[] = [];
+  const ticketsDone: { t: number; k: number }[] = [];
+  const finds: { t: number; k: number }[] = [];
+  const milestones: { t: number; index: number }[] = [];
+  const loops: Loop[] = [];
+  const printed = new Set<number>();
+  // the first of each M4 system (content/beats.ts names them)
+  const firstOf = (id: string, t: number, what: string): void => {
+    if (!beats.some((b) => b.id === id)) beats.push({ t, id, what });
+  };
   const share: Record<number, number> = {};
   const ticks = Math.round(untilSecs * 60);
   const s = sim.s;
@@ -134,6 +172,8 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           else if (e.item === 'scraper.unlock') firsts.scraper = t;
           else if (e.item === 'vac.unlock') firsts.vac = t;
           else if (e.item === 'ride.unlock') firsts.ride = t;
+          // a tool unlocked closes a loop (the fork is a tool too)
+          if (/^(brush|scraper|vac|ride|fan|fork)\.unlock$/.test(e.item)) loops.push({ t, kind: 'tool' });
           // a planned beat bought from the catalog (zones come from their certificates)
           const def = BUY_BEATS.get(`${e.item}#${e.level}`);
           if (def) beats.push({ t, id: def.id, what: BEAT_TEXT[def.id] ?? def.id });
@@ -151,6 +191,41 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           break;
         case 'zoneDone':
           beats.push({ t, id: `zone.${e.zone}.done`, what: `zone ${e.zone} finished` });
+          loops.push({ t, kind: 'zone' });
+          break;
+        case 'ticketPrinted':
+          if (!TICKETS[e.ticket].tutorial && !printed.has(e.ticket)) {
+            printed.add(e.ticket);
+            dealt.push({ t, k: e.ticket });
+            firstOf('system.tickets', t, 'system: order tickets (the first from a table)');
+          }
+          break;
+        case 'ticketDone':
+          ticketsDone.push({ t, k: e.ticket });
+          loops.push({ t, kind: 'ticket' });
+          break;
+        case 'find':
+          finds.push({ t, k: e.find });
+          loops.push({ t, kind: 'find' });
+          firstOf('system.finds', t, 'system: the first find');
+          break;
+        case 'milestone': {
+          milestones.push({ t, index: e.index });
+          loops.push({ t, kind: 'milestone' });
+          const b = MILESTONE_BEATS.get(e.index);
+          if (b) beats.push({ t, id: b.id, what: b.id === 'milestone.countdown' ? 'milestone: the countdown begins' : `milestone: ${Math.round(b.share! * 100)}% of the donut` });
+          break;
+        }
+        case 'perk':
+          if (e.on) firstOf('system.perks', t, 'system: the first perk');
+          break;
+        case 'drip':
+        case 'flyLanded':
+        case 'lunchRush':
+          firstOf('system.moments', t, 'system: the first small moment');
+          break;
+        case 'chain':
+          if (isPlayerSource(e.src)) firstOf('system.candy', t, 'system: the first popping-candy chain');
           break;
         case 'place':
           if (e.kind === 'inlet' && firsts.inlet === null) firsts.inlet = t;
@@ -193,5 +268,25 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
   }
   const goalSecs: Record<string, number> = {};
   for (const [k, v] of Object.entries(bot.goalTicks)) goalSecs[k] = v / 60;
-  return { model, seed, secs: untilSecs, firsts, purchases: bot.purchases, samples, beats, share, goalSecs, ms: performance.now() - t0 };
+  beats.sort((a, b) => a.t - b.t);
+  return {
+    model,
+    seed,
+    secs: untilSecs,
+    firsts,
+    purchases: bot.purchases,
+    samples,
+    beats,
+    dealt,
+    ticketsDone,
+    finds,
+    milestones,
+    loops,
+    stars: starsEarned(s),
+    perks: bot.perks,
+    habits: bot.habits,
+    share,
+    goalSecs,
+    ms: performance.now() - t0,
+  };
 }

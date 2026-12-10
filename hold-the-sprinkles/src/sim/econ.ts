@@ -18,13 +18,13 @@ import { BOT_TUNING } from '../content/crew.ts';
 import { botCap, colonyCap, deriveStats, postCap, topCertified } from './catalog.ts';
 import { blockCenterU, blockCenterV, nearestInletDist } from './crew.ts';
 import { DENSITY } from './geom.ts';
-import { recent, type Window } from './history.ts';
+import { playWindow, recent, type Window } from './history.ts';
 import { pourSpeed } from './inlets.ts';
 import { placedPosts } from './place.ts';
-import { ACT_FULL, ACT_POUR, ACT_WALK, G_ANTS, G_BOTS, G_COUNT, G_FLIES, G_HAND, G_POSTS, G_TOOLS, H_ACT, H_REM, H_TOOL, H_VAL, type Sim } from './state.ts';
+import { ACT_FULL, ACT_IDLE, ACT_POUR, ACT_WALK, G_ANTS, G_BOTS, G_COUNT, G_FLIES, G_HAND, G_POSTS, G_TOOLS, H_ACT, H_REM, H_TOOL, H_VAL, HIST_LEN, HIST_TICKS, type Sim } from './state.ts';
 import { TOOL_TUNING } from '../content/tools.ts';
 
-/** The payback window: the player's own last two minutes. */
+/** The payback window: the player's own last two minutes of play (history.ts playWindow, D137). */
 export const PAYBACK_WINDOW = 120;
 /** Below this much play there is not enough to judge from. */
 export const PAYBACK_MIN_SECS = 10;
@@ -70,6 +70,21 @@ export function workRate(tool: number, d: Derived): number {
 }
 
 const _w: Window = { secs: 0, c: new Float64Array(64) };
+const _ring: Window = { secs: 0, c: new Float64Array(64) };
+/** The whole ring: the share of the shift spent at play is read over the last ten minutes. */
+const SHARE_SECS = ((HIST_LEN - 1) * HIST_TICKS) / 60;
+
+/**
+ * The share of the shift lately spent at play (working, walking, pouring, waiting
+ * with a full pouch) rather than standing still, over the last ten minutes; 1
+ * before there is any history. A gain per second of play times this is a gain
+ * per second of the shift (D137).
+ */
+export function playShare(sim: Sim): number {
+  const w = recent(sim, SHARE_SECS, _ring);
+  if (w.secs <= 0) return 1;
+  return Math.max(0, 1 - w.c[H_ACT + ACT_IDLE] / 60 / w.secs);
+}
 const _next = {} as Derived;
 
 /** The tool each unlock opens. */
@@ -114,7 +129,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
   if (item.planned || item.kind === 'cert' || !item.stat || !item.values) return null;
   const lv = sim.s.levels[idx];
   if (lv >= item.values.length) return null;
-  const win = w ?? recent(sim, PAYBACK_WINDOW, _w);
+  const win = w ?? playWindow(sim, PAYBACK_WINDOW, _w);
   const T = win.secs;
   if (T < PAYBACK_MIN_SECS) return null;
   const c = win.c;
@@ -156,11 +171,25 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     if (main === k || workRate(k, d) <= workRate(main, d)) return tool(k);
     return Math.max(tool(k), tool(main));
   };
-  /** Income gained when the player's same work takes `saved` seconds less. */
+  // The player's work is read from the window's time at play (Tp), and the standing that goes
+  // with it (the catalog, the map, reading, a pause) at the share of the last ten minutes spent
+  // at play: the window's own standing comes in bursts (a reading pause, a long look at the
+  // catalog), and read as the player's usual share it swung a level's estimate by up to three
+  // times. Most of the standing is shopping, which grows with what the work earns, so a faster
+  // tool shortens the whole loop of work and shopping alike (Tl), as before. The crew's income
+  // is over the whole window (D137).
+  const Tp = T - secs(ACT_IDLE);
+  const share = playShare(sim);
+  const Tl = share > 0 ? Tp / share : 0;
+  /** The player's income per second of the shift, from `v` earned in the window's play. */
+  const youRate = (v: number): number => (Tl > 0 ? v / Tl : 0);
+  /** Everyone's income per second of the shift: the player's at play, the crew's and the rest over the window. */
+  const allRate = youRate(vYou) + (vAll - vYou) / T;
+  /** Income gained (a second of the shift) when the player's same work takes `saved` seconds of play less. */
   const timeGain = (saved: number): number => {
-    if (saved <= 0 || vYou <= 0) return 0;
-    const t2 = Math.max(T * 0.1, T - saved);
-    return vYou / t2 - vYou / T;
+    if (saved <= 0 || vYou <= 0 || Tl <= 0) return 0;
+    const t2 = Math.max(Tl * 0.1, Tl - saved);
+    return vYou / t2 - vYou / Tl;
   };
   const stat: StatKey = item.stat;
   const frontierValue = sim.valTool[topCertified(sim)];
@@ -169,7 +198,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'pluckRate':
     case 'multiPluck':
     case 'snapRadius': {
-      if (item.kind === 'convenience') return (item.worth ?? 0) * (vHand / T);
+      if (item.kind === 'convenience') return (item.worth ?? 0) * youRate(vHand);
       const r0 = rawRate(TOOL_TWEEZERS, d);
       const r1 = rawRate(TOOL_TWEEZERS, n);
       return timeGain(tool(TOOL_TWEEZERS) * (1 - r0 / r1));
@@ -188,7 +217,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'vacRange':
     case 'vacCone':
       // reach, not rate: edges and stragglers taken without a step; a stated share of what the vac earns
-      return (item.worth ?? 0) * (c[H_VAL + G_TOOLS] / T) * workShare(TOOL_VAC);
+      return (item.worth ?? 0) * youRate(c[H_VAL + G_TOOLS]) * workShare(TOOL_VAC);
     case 'brushUnlocked':
     case 'scraperUnlocked':
     case 'vacUnlocked':
@@ -215,7 +244,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       return timeGain(secs(ACT_POUR) + secs(ACT_FULL) + 0.5 * secs(ACT_WALK));
     case 'hookupRange':
       // reach, not rate: inlets need moving less often; a stated share of the player's own work
-      return (item.worth ?? 0) * (vYou / T);
+      return (item.worth ?? 0) * youRate(vYou);
     case 'pourRate':
     case 'inletIntake':
     case 'instantDeposit': {
@@ -236,13 +265,22 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       return timeGain(secs(ACT_WALK) * (w / (1 + w * d.inletPermits)));
     }
     case 'raiseMult':
-      return (vAll / T) * (n.raiseMult / d.raiseMult - 1);
+      return allRate * (n.raiseMult / d.raiseMult - 1);
+    case 'tipMult': {
+      // a tip (an order's, the housefly's) is seconds of recent income, so tips keep the share of
+      // income they have had over the shift so far, and the level raises that share; the dollars
+      // a few finds pay are counted with them (s.tipsMc), a small part the level does not raise
+      const s = sim.s;
+      const base = s.earned - s.tipsMc;
+      if (base <= 0 || s.tipsMc <= 0) return 0;
+      return allRate * (s.tipsMc / base) * (n.tipMult / d.tipMult - 1);
+    }
     case 'handPremium':
-      return (vHand / T) * (n.handPremium / d.handPremium - 1);
+      return youRate(vHand) * (n.handPremium / d.handPremium - 1);
     case 'tileBonus':
-      return (vAll / T) * ((n.tileBonus - d.tileBonus) / (1 + d.tileBonus));
+      return allRate * ((n.tileBonus - d.tileBonus) / (1 + d.tileBonus));
     case 'zoneBonus':
-      return (vAll / T) * (n.zoneBonus - d.zoneBonus) * 0.5;
+      return allRate * (n.zoneBonus - d.zoneBonus) * 0.5;
     case 'antsUnlocked':
       return n.antRate * frontierValue;
     case 'antColonies': {
@@ -288,7 +326,7 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       return placed * (n.postPull - d.postPull) * per * util;
     }
     default:
-      if (item.kind === 'convenience') return (item.worth ?? 0) * ((vYou + vCrew) / T);
+      if (item.kind === 'convenience') return (item.worth ?? 0) * (youRate(vYou) + vCrew / T);
       return 0;
   }
 }

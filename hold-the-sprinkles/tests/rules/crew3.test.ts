@@ -38,7 +38,7 @@ import {
   inletInReach,
   nearestInletDist,
   postIdle,
-  recent,
+  playWindow,
   refreshDerived,
   spotRefusal,
   step,
@@ -313,9 +313,9 @@ describe('busbots', () => {
       refreshDerived(sim);
       return next - now;
     };
-    /** What a sprinkle the bots took in the window earned, bonuses included. */
+    /** What a sprinkle the bots took in the window earned, bonuses included (the estimate's window: two minutes of play, D137). */
     const earned = (): number => {
-      const w = recent(sim, PAYBACK_WINDOW);
+      const w = playWindow(sim, PAYBACK_WINDOW);
       return w.c[H_VAL + G_BOTS] / w.c[H_REM + G_BOTS];
     };
     const one = estimateGain(sim, speed)!;

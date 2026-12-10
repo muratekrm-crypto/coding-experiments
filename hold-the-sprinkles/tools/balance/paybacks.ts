@@ -4,7 +4,7 @@
 import './override.ts';
 import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
-import { PAYBACK_WINDOW, estimateGain, recent, requirementsMet, type Window } from '../../src/sim/index.ts';
+import { PAYBACK_WINDOW, estimateGain, playWindow, requirementsMet, type Window } from '../../src/sim/index.ts';
 import { incomeRate } from './policies.ts';
 import { runModel } from './sim-run.ts';
 import type { PolicyId } from './models.ts';
@@ -15,7 +15,7 @@ const seed = process.argv[4] && /^\d+$/.test(process.argv[4]) ? Number(process.a
 const w: Window = { secs: 0, c: new Float64Array(64) };
 runModel(seed, model, at * 60, (sim) => {
   if (sim.s.tick !== at * 3600) return;
-  recent(sim, PAYBACK_WINDOW, w);
+  playWindow(sim, PAYBACK_WINDOW, w);
   const perMin = (mcPerSec: number): number => (mcPerSec * 60) / 1e5;
   console.log(`minute ${at}: income $${perMin(incomeRate(w)).toFixed(2)}/min, bank $${(sim.s.money / 1e5).toFixed(2)}, window ${w.secs.toFixed(0)} s`);
   const rows: [number, string][] = [];

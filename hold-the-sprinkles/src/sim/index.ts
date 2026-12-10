@@ -15,7 +15,7 @@ export { place, pickup, move, spotRefusal, freeToPlace, placedInlets, placedPost
 export { creditAway, awayCapTicks, AWAY_STEP } from './away.ts';
 export { MILESTONE_ORDER, addStars, checkMilestones, starsEarned, starsFree, starsSpent, type MilestoneStep } from './stars.ts';
 export { perkOffered, perkRefusal, setPerk } from './perks.ts';
-export { pieceInPlace, setsOff } from './fuse.ts';
+export { pieceInPlace, plannedCells, setsOff } from './fuse.ts';
 export { updateChains } from './candy.ts';
 export { coverClear, checkUncover, COVER } from './uncover.ts';
 export { findDist, findInReach, findRefusal, findU, findV, forkFull, recentIncome, takeFind, updateFinds } from './finds.ts';
@@ -24,8 +24,8 @@ export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, nextInDeck, noteChain, 
 export { TICKET_VARIANT, zoneColours } from './colours.ts';
 export { MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, rushMult, updateMoments } from './moments.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots, colonySpot, playerBlock, botFollows, COLONY_MOVE_EVERY } from './crew.ts';
-export { recent, fillCounters, type Window } from './history.ts';
-export { estimateGain, paybackSeconds, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
+export { playWindow, recent, fillCounters, type Window } from './history.ts';
+export { estimateGain, paybackSeconds, playShare, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
 export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, encodeRegionCells, regionCells, makeHeader, migrateHeader, restoreState, regionOfTile, unreadable, type SaveHeader } from './serialize.ts';
 export * as geom from './geom.ts';
 export * as dmath from './dmath.ts';

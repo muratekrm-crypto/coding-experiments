@@ -575,6 +575,14 @@ export interface Sim {
   candyGone: number;
   /** What tickets.ts last learned about the chains that could still be set off. */
   chainLook: ChainLook;
+  /**
+   * The cells of `s.pops` (each is planned at most once), kept by fuse.ts as it
+   * plans and by candy.ts as it pops, and worked out afresh when it is out of
+   * step with the list (a loaded game, a test that edits the list). A cache:
+   * working it out from every pop still to come for each fuse lit made a burst
+   * of fuses quadratic.
+   */
+  popCells: { pops: Pop[] | null; cells: Set<number> };
 }
 
 /**
@@ -674,6 +682,7 @@ export function attachSim(world: World, s: GameState): Sim {
     watchStale: true,
     candyGone: 0,
     chainLook: { cert: -1, reach: 0, upper: Infinity, lower: 0, lowerAt: -1 },
+    popCells: { pops: null, cells: new Set<number>() },
   };
   return sim;
 }

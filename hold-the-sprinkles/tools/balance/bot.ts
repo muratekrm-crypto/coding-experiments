@@ -26,12 +26,28 @@
 // Tools: the one that takes the most a second in the model's hands. The
 // Glazier works tiles that still hold most of their sprinkles, in driven lanes
 // with U-turns at the ends; whatever it leaves is cleaned up on foot.
+//
+// Tickets, finds and the small moments (the model's habits, models.ts): with
+// the 'area' and 'pays' habits it swaps a ticket that does not lie in the area
+// it works whenever a swap is free; with 'all' it never swaps and works towards
+// its tickets (the zone of a colour order, the tool a tool order names, the
+// tweezers for hand-plucking). Everyone walks over to a find it has seen (or
+// that the map shows lying out within reach of a short detour) and to a housefly
+// that lands nearby. With the fork and its needle, the 'fork' and 'all' habits
+// take it out now and then, follow the needle to a find (within about 60 m for
+// 'fork'), uncover it if it is buried, and pick it up. Perks are taken at the
+// Pass, in the policy's order of taste, on the way past or on a trip made for
+// them when stars are waiting.
 
 import { CATALOG } from '../../src/content/catalog.ts';
 import { BOT_TUNING } from '../../src/content/crew.ts';
+import { FINDS, FIND_TUNING } from '../../src/content/finds.ts';
+import { PERKS } from '../../src/content/perks.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
+import { WORLD_GEN } from '../../src/content/zones.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { PLACE_TUNING } from '../../src/content/place.ts';
-import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG, PI, datan2, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
 import {
   CELL_H,
@@ -55,16 +71,30 @@ import {
   slotU,
   slotV,
   surfDist,
+  tileAt,
   tileCenterU,
   tileCenterV,
 } from '../../src/sim/geom.ts';
 import {
   BLOCK_CELLS,
+  BTN_FORK,
   BTN_POUR,
   BTN_SPRINT,
   BTN_USE,
   DT,
+  FIND_BURIED,
+  FIND_OUT,
+  MARK_NONE,
+  MARK_PINNED,
   applyCommand,
+  atPass,
+  chainPossible,
+  findU,
+  findV,
+  forkFull,
+  swapRefusal,
+  swapWait,
+  ticketProgress,
   BLOCKS_U,
   blockCenterU,
   blockCenterV,
@@ -83,6 +113,7 @@ import {
   type Command,
   type InputFrame,
   type PlaceKind,
+  type RailTicket,
   type Sim,
   type SimEvent,
 } from '../../src/sim/index.ts';
@@ -138,6 +169,20 @@ const MANAGE_LOOK = 30;
 const MANAGE_WAIT = 5;
 /** Height of a row of tiles, metres. */
 const ROW_H = 8 * CELL_H;
+/** A housefly is walked over to when it sits within this many metres (it lands 3 to 6 m away). */
+const FLY_DETOUR = 10;
+/** A find lying out that the player knows of is fetched within this many metres (the brief's "about 60 m"). */
+export const FIND_DETOUR = 60;
+/** Seen finds are always fetched within this many metres, whatever the habit. */
+const FIND_NEAR = 30;
+/** With the fork and its needle: a look every this many seconds of work ('all': twice as often). */
+const DOWSE_EVERY = 90;
+/** Seconds the fork is held out for a look. */
+const DOWSE_LOOK = 1.5;
+/** A walk after a find, a fly or a dowse is given up after this many seconds. */
+const TRIP_LIMIT = 180;
+/** A ticket is swapped at most once a minute, whatever the rules allow, and a ticket swapped away is kept if it comes back within this many minutes. */
+const SWAP_AGAIN = 10;
 
 export interface Purchase {
   tick: number;
@@ -149,9 +194,18 @@ export interface Purchase {
   why: Why;
 }
 
+/** A perk taken at the Pass. */
+export interface PerkTaken {
+  tick: number;
+  id: string;
+}
+
 type Goal =
+  | { k: 'fly'; since: number }
+  | { k: 'find'; find: number; since: number }
+  | { k: 'dowse'; find: number; look: number; since: number }
   | { k: 'work' }
-  | { k: 'pour'; u: number; v: number; inlet: number; shop: boolean; poured: boolean }
+  | { k: 'pour'; u: number; v: number; inlet: number; shop: boolean; poured: boolean; perks?: boolean }
   | { k: 'return' }
   | { k: 'errand'; what: PlaceKind; u: number; v: number; since: number }
   | { k: 'wait' };
@@ -213,7 +267,10 @@ export class Bot {
   readonly policy: Policy;
   readonly purchases: Purchase[] = [];
   /** Ticks spent on each goal, for the report. */
-  readonly goalTicks: Record<string, number> = { work: 0, pour: 0, return: 0, errand: 0, wait: 0, dwell: 0 };
+  readonly goalTicks: Record<string, number> = { work: 0, pour: 0, return: 0, errand: 0, wait: 0, dwell: 0, fly: 0, find: 0, dowse: 0 };
+  readonly perks: PerkTaken[] = [];
+  /** Tickets swapped away, looks with the fork, finds gone after (for the report). */
+  readonly habits = { swaps: 0, dowses: 0, findTrips: 0, flyTrips: 0 };
   /** Seconds spent standing still, by reason. */
   readonly standSecs: Record<string, number> = {};
   /** Map actions, by kind (for the report). */
@@ -225,7 +282,17 @@ export class Bot {
   private idleDue = 0;
   private seen = new Set<string>();
   private lastVisit = -1e9;
+  private lastPass = -1e9;
   private lastMap = -1e9;
+  private lastDowse = 0;
+  /** A buried find being uncovered: its tile is worked first. */
+  private findTile = -1;
+  private findFor = -1;
+  /** Finds a trip could not get to (out of reach of the feet, or refused): not tried again. */
+  private readonly lostFinds = new Set<number>();
+  /** When each ticket was last swapped away, and when the last swap was. */
+  private readonly swappedAt = new Map<number, number>();
+  private lastSwap = -1e9;
 
   // where to work
   private anchorU = 0;
@@ -304,6 +371,15 @@ export class Bot {
         break;
       case 'errand':
         this.doErrand(this.goal);
+        break;
+      case 'fly':
+        this.doFly(this.goal);
+        break;
+      case 'find':
+        this.doFind(this.goal);
+        break;
+      case 'dowse':
+        this.doDowse(this.goal);
         break;
       case 'wait':
         if (s.tick >= this.noWorkUntil) {
@@ -455,9 +531,12 @@ export class Bot {
         if (this.m.work !== 'newest') break;
       }
     }
+    // working towards a colour order: its zone first
+    const ordered = this.orderZone();
+    if (ordered > 0) oldest = ordered;
     // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
     // (the next stretch near where the last one ended, when there is one)
-    if (oldest > 0 && this.rideBest()) {
+    if (oldest > 0 && this.rideBest() && this.ticketTool() < 0) {
       if (this.rideZone >= oldest) {
         const near = this.rideNear(this.rideZone);
         if (near >= 0) return near;
@@ -579,6 +658,8 @@ export class Bot {
 
   /** The tool for a tile: the Glazier on fresh glaze when it is the fastest, else the best tool on foot. */
   private toolFor(t: number): number {
+    const asked = this.ticketTool();
+    if (asked >= 0) return asked;
     const hand = this.bestTool();
     if (this.sim.d.rideUnlocked >= 1 && this.fresh(t) && !this.onFoot.has(t)) return TOOL_RIDE;
     return hand;
@@ -655,6 +736,21 @@ export class Bot {
     if (tick >= this.nextChecks) {
       this.nextChecks = tick + 60;
       if (this.housekeeping()) return;
+    }
+    // a fly that landed nearby, a find lying out, a look with the fork
+    if (this.sideTrip()) return;
+    // a buried find being uncovered: its tile first
+    if (this.findTile >= 0) {
+      if (s.finds[this.findFor] !== FIND_BURIED || !this.workable(this.findTile)) {
+        this.findTile = -1;
+        this.findFor = -1;
+      } else if (this.lanes === null && this.tile !== this.findTile) {
+        this.dropPlans();
+        this.onFoot.add(this.findTile);
+        this.tile = this.findTile;
+        this.tileSince = tick;
+        this.tileRemAt = s.tileRem[this.tile];
+      }
     }
     // a tile to work (a lane plan carries on over its band until its lanes are done)
     if (this.lanes === null && (this.tile < 0 || !this.workable(this.tile))) {
@@ -1352,7 +1448,7 @@ export class Bot {
   // --------------------------------------------------------------------------
   // pouring and shopping
 
-  private startPour(forceShop: boolean): void {
+  private startPour(forceShop: boolean, toPass = false): void {
     const sim = this.sim;
     const s = sim.s;
     const p = s.p;
@@ -1376,7 +1472,7 @@ export class Bot {
     }
     // with the pager the catalog comes along; without it, shopping is at the Pass
     const pager = this.hasPager();
-    let shop = !pager && (forceShop || best === 0);
+    let shop = toPass || (!pager && (forceShop || best === 0));
     if (!shop && !pager && this.shopDue()) shop = true;
     if (shop) best = 0;
     const inl = s.inlets[best];
@@ -1386,7 +1482,7 @@ export class Bot {
       u = wrapTau(CHUTE_STAND.x / R_MAJOR);
       v = CHUTE_STAND.y / R_TUBE;
     }
-    this.goal = { k: 'pour', u, v, inlet: best, shop, poured: false };
+    this.goal = { k: 'pour', u, v, inlet: best, shop, poured: false, perks: toPass && pager };
   }
 
   /** Worth a trip to the Pass: something to buy, and the trip is a small share of the time since the last one. */
@@ -1396,7 +1492,17 @@ export class Bot {
     const p = s.p;
     const trip = (2 * surfDist(p.u, p.v, 0, 0)) / (sim.d.walkSpeed * sim.d.sprintMult);
     if ((s.tick - this.lastVisit) / 60 < trip / 0.15) return false;
-    return this.policy.peek(sim, s.pouchMc);
+    return this.policy.peek(sim, s.pouchMc) || this.policy.wantsPerk(sim);
+  }
+
+  /** Stars are waiting for a perk, and a trip to the Pass is a small share of the time since the last one. */
+  private perkTripDue(): boolean {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    if (atPass(sim) || !this.policy.wantsPerk(sim)) return false;
+    const trip = (2 * surfDist(p.u, p.v, 0, 0)) / (sim.d.walkSpeed * sim.d.sprintMult);
+    return (s.tick - this.lastPass) / 60 >= trip / 0.15;
   }
 
   /** With the pager: something to buy now, and the last look at the catalog was a while ago. */
@@ -1433,15 +1539,20 @@ export class Bot {
       }
       g.poured = true;
       if (g.shop || this.pagerDue()) {
-        this.visit();
+        this.visit(g.perks === true);
         return;
       }
     }
     this.goal = { k: 'return' };
   }
 
-  /** At the catalog: buy what the policy wants, then stand there for the visit's time. */
-  private visit(): void {
+  /**
+   * At the catalog: buy what the policy wants, then stand there for the visit's
+   * time. On a trip made for a perk (with the pager) only the perks are taken:
+   * the shopping was done where the player stood before setting off, and a card
+   * read at the end of the walk would judge the tools by a window spent walking.
+   */
+  private visit(perksOnly = false): void {
     const sim = this.sim;
     const s = sim.s;
     this.lastVisit = s.tick;
@@ -1452,7 +1563,7 @@ export class Bot {
       read++;
     }
     const stuck = this.nextTile() < 0;
-    for (let k = 0; k < MAX_BUYS; k++) {
+    for (let k = 0; k < (perksOnly ? 0 : MAX_BUYS); k++) {
       const c: Choice | null = this.policy.next(sim, 0, stuck);
       if (!c) break;
       const item = CATALOG[c.idx];
@@ -1466,6 +1577,20 @@ export class Bot {
       if (thing && !this.seen.has(thing)) {
         this.seen.add(thing);
         read++;
+      }
+    }
+    // perks, at the Pass (the board stands beside the catalog)
+    if (atPass(sim)) {
+      this.lastPass = s.tick;
+      for (let k = 0; k < PERKS.length; k++) {
+        const i = this.policy.nextPerk(sim);
+        if (i < 0 || !this.send({ t: 'perk', id: PERKS[i].id, on: true })) break;
+        this.perks.push({ tick: s.tick, id: PERKS[i].id });
+        n++;
+        if (!this.seen.has('perks')) {
+          this.seen.add('perks');
+          read++;
+        }
       }
     }
     this.stand(n > 0 ? this.m.visitBase + this.m.visitPer * n : 0, 'catalog');
@@ -1589,11 +1714,20 @@ export class Bot {
         nearestIdx = i;
       }
     }
+    // tickets that do not lie in the area being worked are swapped away when a swap is free
+    this.swapTickets();
     // shopping: with the pager where the player stands, without it a trip when the work is far from the Pass
     if (this.hasPager()) {
       if (this.pagerDue()) {
         this.leaveLanes();
         this.visit();
+        return true;
+      }
+      if (this.perkTripDue()) {
+        // what there is to buy is bought where the player stands, then the walk to the board
+        this.leaveLanes();
+        if (this.policy.peek(sim, 0)) this.visit();
+        this.startPour(true, true);
         return true;
       }
     } else if (nearestIdx !== 0 && this.shopDue()) {
@@ -1823,5 +1957,266 @@ export class Bot {
     this.send({ t: 'place', kind: g.what, u: g.u, v: g.v });
     this.stand(this.m.visitPer, 'placing');
     this.goal = { k: 'return' };
+  }
+
+  // --------------------------------------------------------------------------
+  // tickets
+
+  /** The zone the player works now: its tile's, or the one the next tile would be in. */
+  private workZone(): number {
+    const sim = this.sim;
+    if (this.tile >= 0) return sim.world.tileZone[this.tile];
+    const s = sim.s;
+    for (let z = 1; z < s.zoneCert.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
+    return 0;
+  }
+
+  /** Does the player use the fork to look for finds? */
+  private dowses(): boolean {
+    return this.m.finds !== 'seen' && this.sim.d.forkUnlocked >= 1 && this.sim.d.forkNeedle >= 1;
+  }
+
+  /**
+   * Does ticket r lie in the area being worked? Hand and tool orders lie in
+   * every area (the player only changes tools where they stand), when the tool
+   * is owned; for the expert, only when they pay for their time. A colour order
+   * lies in its zone, a chain where there is candy in reach, a find order with
+   * the fork in use; the rest (tiles, the tutorial's four) anywhere.
+   */
+  private inArea(r: RailTicket): boolean {
+    const def = TICKETS[r.k];
+    const sim = this.sim;
+    switch (def.kind) {
+      case 'hand':
+      case 'tool': {
+        const t = Bot.orderTool(r.k);
+        if (t < 0 || !this.owns(t)) return false;
+        return this.m.tickets !== 'pays' || this.pays(r, t);
+      }
+      case 'colour':
+        return def.zone === this.workZone();
+      case 'chain':
+        return this.workZone() >= WORLD_GEN.candyFirstZone && chainPossible(sim, def.count);
+      case 'find':
+        return this.dowses();
+      default:
+        return true;
+    }
+  }
+
+  /** The tool a hand or tool order asks for (hand-plucking: the tweezers), or -1. */
+  private static orderTool(k: number): number {
+    const def = TICKETS[k];
+    if (def.kind === 'hand') return TOOL_TWEEZERS;
+    if (def.kind !== 'tool' || def.tool === undefined) return -1;
+    return TOOLS.findIndex((t) => t.id === def.tool);
+  }
+
+  /** Is tool t owned? */
+  private owns(t: number): boolean {
+    const unlock = TOOLS[t].unlock;
+    return unlock === null || this.sim.d[unlock] >= 1;
+  }
+
+  /**
+   * The expert's sum for order r in tool t: the seconds lost doing what is
+   * left of it with t rather than with the best tool here, against the
+   * seconds of income its tip is worth. The star comes on top.
+   */
+  private pays(r: RailTicket, t: number): boolean {
+    const left = TICKETS[r.k].count - ticketProgress(this.sim, r);
+    if (left <= 0) return true;
+    const rate = this.areaRate(t);
+    const best = this.areaRate(this.bestTool());
+    if (rate <= 0) return false;
+    const lost = left / rate - (best > 0 ? left / best : 0);
+    return lost <= TICKETS[r.k].tipSecs;
+  }
+
+  /**
+   * With the 'area' and 'pays' habits: swap one ticket that does not lie in the
+   * area, when a swap is free and the last was a minute ago. A ticket swapped
+   * away that comes back within SWAP_AGAIN minutes is kept: the deck has
+   * nothing better to give for now.
+   */
+  private swapTickets(): void {
+    if (this.m.tickets === 'all') return;
+    const sim = this.sim;
+    const s = sim.s;
+    if (swapWait(sim) > 0 || s.tick - this.lastSwap < 3600) return;
+    const rail = s.rail;
+    for (let slot = 0; slot < rail.length; slot++) {
+      const k = rail[slot].k;
+      if (this.inArea(rail[slot]) || swapRefusal(sim, slot) !== null) continue;
+      if (s.tick - (this.swappedAt.get(k) ?? -1e9) < SWAP_AGAIN * 3600) continue;
+      if (this.send({ t: 'swapTicket', slot })) {
+        this.habits.swaps++;
+        this.swappedAt.set(k, s.tick);
+        this.lastSwap = s.tick;
+      }
+      return;
+    }
+  }
+
+  /**
+   * The tool an order on the rail asks for, to be worked with now (hand
+   * orders: the tweezers), or -1. Every habit does hand and tool orders where
+   * it stands; the expert only those that pay. The Glazier is driven where it
+   * is the best tool anyway, so an order for it changes nothing.
+   */
+  private ticketTool(): number {
+    for (const r of this.sim.s.rail) {
+      const t = Bot.orderTool(r.k);
+      if (t < 0 || t === TOOL_RIDE || !this.inArea(r)) continue;
+      return t;
+    }
+    return -1;
+  }
+
+  /** With the 'all' habit: the certified zone a colour order on the rail is for, when it has work left; else 0. */
+  private orderZone(): number {
+    if (this.m.tickets !== 'all') return 0;
+    const s = this.sim.s;
+    for (const r of s.rail) {
+      const z = TICKETS[r.k].zone;
+      if (TICKETS[r.k].kind === 'colour' && z !== undefined && s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
+    }
+    return 0;
+  }
+
+  // --------------------------------------------------------------------------
+  // finds, the fork and the fly
+
+  /** A side trip to start now: a fly nearby, a known find lying out, a look with the fork. True when one started. */
+  private sideTrip(): boolean {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    // on the Glazier, only between lane plans (a plan is not broken off); the deck works on the way
+    const riding = p.tool === TOOL_RIDE;
+    if (riding && this.lanes !== null) return false;
+    if (s.fly === 1 && surfDist(p.u, p.v, s.flyU, s.flyV) <= FLY_DETOUR) {
+      this.leaveLanes();
+      this.habits.flyTrips++;
+      this.goal = { k: 'fly', since: s.tick };
+      return true;
+    }
+    if (!riding && s.tick % 30 !== 0) return false;
+    const k = this.knownFind();
+    if (k >= 0) {
+      this.leaveLanes();
+      this.habits.findTrips++;
+      this.goal = { k: 'find', find: k, since: s.tick };
+      return true;
+    }
+    const every = (this.m.finds === 'all' ? DOWSE_EVERY / 2 : DOWSE_EVERY) * 60;
+    if (this.findTile < 0 && this.dowses() && s.tick - this.lastDowse >= every) {
+      this.lastDowse = s.tick;
+      this.leaveLanes();
+      this.habits.dowses++;
+      this.goal = { k: 'dowse', find: -1, look: Math.round(DOWSE_LOOK * 60), since: s.tick };
+      return true;
+    }
+    return false;
+  }
+
+  /** The nearest find lying out whose place the player knows (seen, pinned, reported), within the habit's detour; -1 if none. */
+  private knownFind(): number {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    const far = this.m.finds === 'all' ? Infinity : this.m.finds === 'fork' ? FIND_DETOUR : FIND_NEAR;
+    let best = -1;
+    let bestD = far;
+    for (let k = 0; k < FINDS.length; k++) {
+      if (s.finds[k] !== FIND_OUT || s.findMark[k] === MARK_NONE || this.lostFinds.has(k)) continue;
+      if (FINDS[k].hair && !forkFull(sim)) continue;
+      const d = surfDist(p.u, p.v, findU(sim, k), findV(sim, k));
+      if (d <= bestD) {
+        best = k;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  /** Walk over to the fly: walking close enough shoos it. */
+  private doFly(g: Extract<Goal, { k: 'fly' }>): void {
+    const s = this.sim.s;
+    if (s.fly !== 1 || s.tick - g.since > 60 * TRIP_LIMIT) {
+      this.goal = { k: 'return' };
+      return;
+    }
+    this.walk(s.flyU, s.flyV, true);
+  }
+
+  /** Walk to a find lying out and pick it up. */
+  private doFind(g: Extract<Goal, { k: 'find' }>): void {
+    const sim = this.sim;
+    const s = sim.s;
+    if (s.finds[g.find] !== FIND_OUT) {
+      this.goal = { k: 'return' };
+      return;
+    }
+    if (s.tick - g.since > 60 * TRIP_LIMIT) {
+      this.lostFinds.add(g.find);
+      this.goal = { k: 'return' };
+      return;
+    }
+    const u = findU(sim, g.find);
+    const v = findV(sim, g.find);
+    if (this.walk(u, v, true) > FIND_TUNING.reach - 0.5) return;
+    if (this.send({ t: 'takeFind', find: g.find })) this.stand(this.m.visitPer, 'finds');
+    else this.lostFinds.add(g.find);
+    this.goal = { k: 'return' };
+  }
+
+  /**
+   * The fork: held out for a look; when it feels a find (within about 60 m by
+   * the readout or, without one, by how warm it is), followed with the needle
+   * until the find is pinned, then picked up, or uncovered first if buried.
+   */
+  private doDowse(g: Extract<Goal, { k: 'dowse' }>): void {
+    const sim = this.sim;
+    const s = sim.s;
+    const f = sim.fork;
+    this.inp.buttons = (this.inp.buttons & ~BTN_USE) | BTN_FORK;
+    if (s.tick - g.since > 60 * TRIP_LIMIT) {
+      this.goal = { k: 'return' };
+      return;
+    }
+    if (g.look > 0) {
+      g.look--;
+      if (g.look > 0 || !f.out) return;
+      if (f.target < 0) {
+        this.goal = { k: 'return' };
+        return;
+      }
+      const est = sim.d.forkReadout >= 1 ? f.dist : (1 - f.heat) * sim.d.forkRange;
+      if (this.m.finds === 'fork' && est > FIND_DETOUR) {
+        this.goal = { k: 'return' };
+        return;
+      }
+      g.find = f.target;
+    }
+    if (s.findMark[g.find] === MARK_PINNED || s.finds[g.find] !== FIND_BURIED) {
+      // found: lying out, it is picked up; buried, its tile is worked until it is
+      if (s.finds[g.find] === FIND_OUT) this.goal = { k: 'find', find: g.find, since: s.tick };
+      else {
+        if (s.finds[g.find] === FIND_BURIED) {
+          this.findFor = g.find;
+          this.findTile = tileAt(findU(sim, g.find), findV(sim, g.find));
+        }
+        this.goal = { k: 'return' };
+      }
+      return;
+    }
+    if (f.target < 0) {
+      this.goal = { k: 'return' };
+      return;
+    }
+    // the needle points the way (it may turn to a nearer find on the way)
+    g.find = f.target;
+    this.walk(f.u, f.v, true);
   }
 }

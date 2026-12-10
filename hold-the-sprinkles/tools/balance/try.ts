@@ -6,7 +6,7 @@ import './override.ts';
 import './unplan.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { isCrewSource, isPlayerSource } from '../../src/sim/index.ts';
+import { FIND_TAKEN, TICKET_DONE, isCrewSource, isPlayerSource, starsEarned, starsSpent } from '../../src/sim/index.ts';
 import { runModel } from './sim-run.ts';
 import type { PolicyId } from './models.ts';
 
@@ -56,6 +56,12 @@ const r = runModel(seed, model, mins * 60, (sim, bot) => {
     const src = (k: number): string => ((s.removedBy[k] - lastSrc[k]) / secs).toFixed(0);
     const mp = Object.entries(bot.mapActs).map(([k, v]) => `${k[0]}${v - (lastMap[k] ?? 0)}`).join(' ');
     console.log(`      sc ${src(2)} vac ${src(3)} ride ${src(4)} ants ${src(7)} bots ${src(8)} posts ${src(9)} | map ${mp} | bots ${s.bots.length} posts ${s.inlets.filter((i) => i.kind === 2).length}`);
+    const done = s.ticketState.filter((x) => x === TICKET_DONE).length;
+    const found = s.finds.filter((x) => x === FIND_TAKEN).length;
+    console.log(
+      `      tickets ${done} rail ${s.rail.map((r) => r.k).join(',')} finds ${found} stars ${starsEarned(s)}/${starsSpent(s)} perks ${bot.perks.map((x) => x.id).join(',')}` +
+        ` | swaps ${bot.habits.swaps} dowses ${bot.habits.dowses} findTrips ${bot.habits.findTrips} flyTrips ${bot.habits.flyTrips} moments ${Array.from(s.momentN).join('/')}`,
+    );
     lastSrc.set(s.removedBy);
     Object.assign(lastMap, bot.mapActs);
     lastT = s.tick;

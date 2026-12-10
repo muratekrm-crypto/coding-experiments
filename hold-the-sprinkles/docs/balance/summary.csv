@@ -2,185 +2,220 @@ metric,value
 steady house first.pluck,1.1 s
 steady house first.sale,10.3 s
 steady house first.purchase,11.4 s
-steady house first.brush,2:42
-steady house first.tile,2:32
+steady house first.brush,3:37
+steady house first.tile,2:45
 steady house buys.10,21
 steady house buys.30,50
-steady house first.inlet,17:55
-steady house first.cert2,18:14
-steady house first.crew,20:16
-steady house share.0:30,0.147%
-steady house share.1:00,0.764%
-steady house share.2:00,6.616%
-steady house player.share,57.2% (from 92 min)
-steady house cadence.0-30,31 s
-steady house cadence.30+,52 s
-steady house cadence.max,2:48
-steady house novelty.median,5:32
-steady house novelty.max,20:51
+steady house first.inlet,18:28
+steady house first.cert2,18:35
+steady house first.crew,20:35
+steady house share.0:30,0.158%
+steady house share.1:00,0.906%
+steady house share.2:00,8.235%
+steady house player.share,56.7% (from 91 min)
+steady house cadence.0-30,32 s
+steady house cadence.30+,45 s
+steady house cadence.max,2:53
+steady house novelty.median,4:16
+steady house novelty.max,12:44
 steady house payback.min,34.0 s
 steady house payback.start,77.3 s
-steady house payback.rise,0-30: 6:11; 30-60: 15:26; 60-90: 21:20; 90-120: 19:55
-steady house payback.outliers,0 of 65
-steady house payback.later,7 bought
-steady house tool.ahead,"brush 5.50x, scraper 1.64x, vac 1.38x"
-steady house removal.rising,5.6 < 24.2 < 47.1 < 66.4 < 102.1 < 154.6 < 239.2 < 353.7 < 437.6 < 533.2 < 632.8 < 867.5 /s
+steady house payback.rise,0-30: 7:35; 30-60: 16:42; 60-90: 20:05; 90-120: 20:55
+steady house payback.outliers,0 of 73
+steady house payback.later,"7 bought, 7 of them on the random fifth"
+steady house payback.unseen,0 bought
+steady house tool.ahead,"brush 4.40x, scraper 1.57x, vac 1.45x, Glazier 1.84x"
+steady house removal.rising,5.0 < 23.0 < 54.6 < 65.9 < 122.2 < 203.7 < 290.8 < 418.8 < 508.5 < 566.3 < 782.5 < 1270.5 /s
+steady house tickets.pace,"18 by 122:00, one every 6:41; 22 done"
+steady house finds.pace,"12 by 122:00, one every 10:10"
+steady house loops.15,longest gap 8:02
+steady house loops.45,longest gap 14:05
+steady house stars.share,69 by 122:00 (45%); 10 perks taken
 steady 11 first.pluck,1.1 s
 steady 11 first.sale,10.3 s
 steady 11 first.purchase,11.4 s
-steady 11 first.brush,2:34
-steady 11 first.tile,2:29
-steady 11 buys.10,22
-steady 11 buys.30,50
-steady 11 first.inlet,18:04
-steady 11 first.cert2,18:20
+steady 11 first.brush,3:12
+steady 11 first.tile,2:36
+steady 11 buys.10,21
+steady 11 buys.30,52
+steady 11 first.inlet,18:40
+steady 11 first.cert2,18:51
 steady 11 first.crew,20:23
-steady 11 share.0:30,0.146%
-steady 11 share.1:00,0.892%
-steady 11 share.2:00,7.280%
-steady 11 player.share,56.5% (from 91 min)
-steady 11 cadence.0-30,32 s
-steady 11 cadence.30+,47 s
-steady 11 cadence.max,2:59
-steady 11 novelty.median,4:32
-steady 11 novelty.max,14:40
+steady 11 share.0:30,0.161%
+steady 11 share.1:00,1.034%
+steady 11 share.2:00,8.679%
+steady 11 player.share,54.9% (from 92 min)
+steady 11 cadence.0-30,35 s
+steady 11 cadence.30+,42 s
+steady 11 cadence.max,2:15
+steady 11 novelty.median,3:05
+steady 11 novelty.max,11:39
 steady 11 payback.min,93.8 s
 steady 11 payback.start,100.1 s
-steady 11 payback.rise,0-30: 6:59; 30-60: 16:30; 60-90: 14:22; 90-120: 16:11
-steady 11 payback.outliers,0 of 65
-steady 11 payback.later,9 bought
-steady 11 tool.ahead,"brush 4.88x, scraper 2.52x, vac 1.51x"
-steady 11 removal.rising,5.3 < 24.5 < 46.7 < 66.7 < 129.7 < 194.3 < 275.9 < 354.7 < 511.6 < 531.9 < 676.0 < 994.6 /s
+steady 11 payback.rise,0-30: 6:44; 30-60: 16:24; 60-90: 18:31; 90-120: 18:20
+steady 11 payback.outliers,0 of 74
+steady 11 payback.later,"8 bought, 6 of them on the random fifth"
+steady 11 payback.unseen,0 bought
+steady 11 tool.ahead,"brush 3.96x, scraper 2.05x, vac 1.64x, Glazier 1.12x"
+steady 11 removal.rising,5.0 < 25.6 < 53.5 < 77.3 < 144.8 < 235.0 < 310.8 < 437.2 < 519.6 < 598.9 < 956.0 < 1180.7 /s
+steady 11 tickets.pace,"18 by 122:00, one every 6:34; 21 done"
+steady 11 finds.pace,"12 by 122:00, one every 10:10"
+steady 11 loops.15,longest gap 8:29
+steady 11 loops.45,longest gap 11:04
+steady 11 stars.share,68 by 122:00 (44%); 10 perks taken
 steady 22 first.pluck,1.1 s
 steady 22 first.sale,10.3 s
 steady 22 first.purchase,11.4 s
 steady 22 first.brush,3:06
 steady 22 first.tile,2:37
-steady 22 buys.10,21
+steady 22 buys.10,20
 steady 22 buys.30,50
-steady 22 first.inlet,17:52
-steady 22 first.cert2,18:07
-steady 22 first.crew,20:10
-steady 22 share.0:30,0.147%
-steady 22 share.1:00,0.867%
-steady 22 share.2:00,7.095%
-steady 22 player.share,55.0% (from 92 min)
-steady 22 cadence.0-30,33 s
-steady 22 cadence.30+,48 s
-steady 22 cadence.max,2:57
-steady 22 novelty.median,5:50
-steady 22 novelty.max,14:20
+steady 22 first.inlet,19:10
+steady 22 first.cert2,18:11
+steady 22 first.crew,20:05
+steady 22 share.0:30,0.146%
+steady 22 share.1:00,0.930%
+steady 22 share.2:00,8.145%
+steady 22 player.share,55.9% (from 92 min)
+steady 22 cadence.0-30,35 s
+steady 22 cadence.30+,38 s
+steady 22 cadence.max,2:33
+steady 22 novelty.median,2:59
+steady 22 novelty.max,13:11
 steady 22 payback.min,101.5 s
 steady 22 payback.start,108.2 s
-steady 22 payback.rise,0-30: 6:30; 30-60: 16:43; 60-90: 17:25; 90-120: 18:16
-steady 22 payback.outliers,0 of 65
-steady 22 payback.later,10 bought
-steady 22 tool.ahead,"brush 4.47x, scraper 1.84x, vac 1.36x"
-steady 22 removal.rising,5.5 < 24.4 < 47.2 < 66.2 < 121.4 < 189.5 < 265.5 < 369.5 < 495.7 < 552.8 < 627.9 < 949.4 /s
+steady 22 payback.rise,0-30: 6:56; 30-60: 14:23; 60-90: 18:46; 90-120: 18:58
+steady 22 payback.outliers,0 of 71
+steady 22 payback.later,"10 bought, 9 of them on the random fifth"
+steady 22 payback.unseen,0 bought
+steady 22 tool.ahead,"brush 3.95x, scraper 1.63x, vac 1.36x, Glazier 1.37x"
+steady 22 removal.rising,4.9 < 20.7 < 50.6 < 68.4 < 131.4 < 210.8 < 273.6 < 407.0 < 518.0 < 580.4 < 774.8 < 1224.1 /s
+steady 22 tickets.pace,"18 by 122:00, one every 6:42; 21 done"
+steady 22 finds.pace,"12 by 122:00, one every 10:10"
+steady 22 loops.15,longest gap 9:03
+steady 22 loops.45,longest gap 13:53
+steady 22 stars.share,70 by 122:00 (45%); 10 perks taken
 steady 33 first.pluck,1.1 s
 steady 33 first.sale,10.3 s
 steady 33 first.purchase,11.4 s
-steady 33 first.brush,2:33
-steady 33 first.tile,2:29
-steady 33 buys.10,22
-steady 33 buys.30,49
-steady 33 first.inlet,18:33
-steady 33 first.cert2,18:44
-steady 33 first.crew,20:46
-steady 33 share.0:30,0.140%
-steady 33 share.1:00,0.847%
-steady 33 share.2:00,7.220%
-steady 33 player.share,53.6% (from 92 min)
-steady 33 cadence.0-30,34 s
-steady 33 cadence.30+,51 s
-steady 33 cadence.max,2:41
-steady 33 novelty.median,4:55
-steady 33 novelty.max,15:00
+steady 33 first.brush,3:13
+steady 33 first.tile,2:39
+steady 33 buys.10,21
+steady 33 buys.30,50
+steady 33 first.inlet,14:42
+steady 33 first.cert2,18:21
+steady 33 first.crew,20:09
+steady 33 share.0:30,0.165%
+steady 33 share.1:00,0.974%
+steady 33 share.2:00,8.571%
+steady 33 player.share,55.9% (from 82 min)
+steady 33 cadence.0-30,32 s
+steady 33 cadence.30+,45 s
+steady 33 cadence.max,2:20
+steady 33 novelty.median,3:09
+steady 33 novelty.max,11:40
 steady 33 payback.min,93.8 s
 steady 33 payback.start,97.3 s
-steady 33 payback.rise,0-30: 5:56; 30-60: 15:53; 60-90: 13:30; 90-120: 18:30
-steady 33 payback.outliers,0 of 65
-steady 33 payback.later,3 bought
-steady 33 tool.ahead,"brush 4.85x, scraper 1.86x, vac 1.25x"
-steady 33 removal.rising,5.3 < 21.9 < 46.0 < 66.8 < 118.9 < 184.8 < 269.3 < 366.4 < 508.3 < 529.7 < 688.3 < 974.9 /s
+steady 33 payback.rise,0-30: 6:59; 30-60: 14:50; 60-90: 19:41; 90-120: 17:01
+steady 33 payback.outliers,0 of 71
+steady 33 payback.later,"11 bought, 9 of them on the random fifth"
+steady 33 payback.unseen,1 bought: vac.suction 6 at 121:27 (random)
+steady 33 tool.ahead,"brush 4.23x, scraper 1.65x, vac 1.26x, Glazier 1.54x"
+steady 33 removal.rising,5.2 < 25.6 < 55.8 < 69.8 < 137.8 < 216.0 < 305.0 < 431.2 < 503.8 < 621.1 < 887.6 < 1229.2 /s
+steady 33 tickets.pace,"18 by 122:00, one every 6:35; 21 done"
+steady 33 finds.pace,"11 by 122:00, one every 11:05"
+steady 33 loops.15,longest gap 7:44
+steady 33 loops.45,longest gap 13:25
+steady 33 stars.share,66 by 122:00 (43%); 10 perks taken
 steady 44 first.pluck,1.1 s
 steady 44 first.sale,10.3 s
 steady 44 first.purchase,11.4 s
-steady 44 first.brush,2:34
-steady 44 first.tile,2:29
+steady 44 first.brush,3:12
+steady 44 first.tile,2:37
 steady 44 buys.10,21
 steady 44 buys.30,50
-steady 44 first.inlet,17:54
-steady 44 first.cert2,18:17
-steady 44 first.crew,20:22
-steady 44 share.0:30,0.145%
-steady 44 share.1:00,0.864%
-steady 44 share.2:00,6.983%
-steady 44 player.share,56.7% (from 92 min)
+steady 44 first.inlet,18:39
+steady 44 first.cert2,18:06
+steady 44 first.crew,19:47
+steady 44 share.0:30,0.151%
+steady 44 share.1:00,0.997%
+steady 44 share.2:00,8.265%
+steady 44 player.share,55.7% (from 92 min)
 steady 44 cadence.0-30,32 s
-steady 44 cadence.30+,46 s
-steady 44 cadence.max,2:55
-steady 44 novelty.median,5:11
-steady 44 novelty.max,16:30
+steady 44 cadence.30+,40 s
+steady 44 cadence.max,2:56
+steady 44 novelty.median,2:37
+steady 44 novelty.max,13:38
 steady 44 payback.min,93.8 s
-steady 44 payback.start,106.4 s
-steady 44 payback.rise,0-30: 7:34; 30-60: 15:01; 60-90: 17:07; 90-120: 19:52
-steady 44 payback.outliers,0 of 65
-steady 44 payback.later,10 bought
-steady 44 tool.ahead,"brush 4.78x, scraper 1.47x, vac 1.38x"
-steady 44 removal.rising,5.5 < 24.7 < 45.9 < 66.1 < 121.3 < 188.8 < 271.4 < 345.4 < 483.9 < 532.5 < 696.0 < 874.5 /s
-expert house share.0:30,0.266%
-expert house share.1:00,1.871%
-expert 11 share.0:30,0.269%
-expert 11 share.1:00,1.787%
-expert 22 share.0:30,0.276%
-expert 22 share.1:00,1.622%
-expert 33 share.0:30,0.279%
-expert 33 share.1:00,1.738%
-expert 44 share.0:30,0.271%
-expert 44 share.1:00,1.756%
-casual house share.0:30,0.042%
-casual house share.1:00,0.238%
-casual 11 share.0:30,0.042%
-casual 11 share.1:00,0.239%
-casual 22 share.0:30,0.041%
-casual 22 share.1:00,0.240%
-casual 33 share.0:30,0.042%
-casual 33 share.1:00,0.233%
-casual 44 share.0:30,0.041%
-casual 44 share.1:00,0.231%
-best house share.2:00 vs reference,0.84x
-best 11 share.2:00 vs reference,0.75x
-best 22 share.2:00 vs reference,0.73x
-best 33 share.2:00 vs reference,0.75x
-best 44 share.2:00 vs reference,0.75x
-cheapest house share.2:00 vs reference,0.69x
-cheapest 11 share.2:00 vs reference,0.61x
-cheapest 22 share.2:00 vs reference,0.65x
-cheapest 33 share.2:00 vs reference,0.62x
-cheapest 44 share.2:00 vs reference,0.63x
-random house share.2:00 vs reference,0.67x
-random 11 share.2:00 vs reference,0.65x
-random 22 share.2:00 vs reference,0.62x
-random 33 share.2:00 vs reference,0.61x
+steady 44 payback.start,100.1 s
+steady 44 payback.rise,0-30: 8:02; 30-60: 14:32; 60-90: 20:53; 90-120: 18:16
+steady 44 payback.outliers,0 of 71
+steady 44 payback.later,"10 bought, 7 of them on the random fifth"
+steady 44 payback.unseen,0 bought
+steady 44 tool.ahead,"brush 4.23x, scraper 1.18x, vac 1.25x, Glazier 0.69x"
+steady 44 removal.rising,5.2 < 22.4 < 51.2 < 83.5 < 143.9 < 215.6 < 291.9 < 431.1 < 514.5 < 621.9 < 878.0 < 1068.1 /s
+steady 44 tickets.pace,"18 by 122:00, one every 6:36; 21 done"
+steady 44 finds.pace,"10 by 122:00, one every 12:12"
+steady 44 loops.15,longest gap 10:08
+steady 44 loops.45,longest gap 13:49
+steady 44 stars.share,64 by 122:00 (42%); 10 perks taken
+expert house share.0:30,0.325%
+expert house share.1:00,2.233%
+expert 11 share.0:30,0.314%
+expert 11 share.1:00,2.242%
+expert 22 share.0:30,0.323%
+expert 22 share.1:00,2.332%
+expert 33 share.0:30,0.313%
+expert 33 share.1:00,2.158%
+expert 44 share.0:30,0.306%
+expert 44 share.1:00,2.130%
+casual house share.0:30,0.035%
+casual house share.1:00,0.271%
+casual 11 share.0:30,0.041%
+casual 11 share.1:00,0.285%
+casual 22 share.0:30,0.037%
+casual 22 share.1:00,0.264%
+casual 33 share.0:30,0.041%
+casual 33 share.1:00,0.279%
+casual 44 share.0:30,0.036%
+casual 44 share.1:00,0.265%
+best house share.2:00 vs reference,0.81x
+best 11 share.2:00 vs reference,0.77x
+best 22 share.2:00 vs reference,0.84x
+best 33 share.2:00 vs reference,0.78x
+best 44 share.2:00 vs reference,0.87x
+cheapest house share.2:00 vs reference,0.68x
+cheapest 11 share.2:00 vs reference,0.67x
+cheapest 22 share.2:00 vs reference,0.69x
+cheapest 33 share.2:00 vs reference,0.71x
+cheapest 44 share.2:00 vs reference,0.70x
+random house share.2:00 vs reference,0.65x
+random 11 share.2:00 vs reference,0.68x
+random 22 share.2:00 vs reference,0.76x
+random 33 share.2:00 vs reference,0.63x
 random 44 share.2:00 vs reference,0.66x
-saver house share.2:00 vs reference,0.95x
-saver 11 share.2:00 vs reference,0.86x
-saver 22 share.2:00 vs reference,0.93x
-saver 33 share.2:00 vs reference,0.89x
-saver 44 share.2:00 vs reference,0.96x
-rusher house share.2:00 vs reference,1.07x
-rusher 11 share.2:00 vs reference,0.95x
-rusher 22 share.2:00 vs reference,0.93x
-rusher 33 share.2:00 vs reference,0.91x
-rusher 44 share.2:00 vs reference,0.95x
-nocrew house share.2:00 vs reference,0.61x
-nocrew 11 share.2:00 vs reference,0.61x
-nocrew 22 share.2:00 vs reference,0.63x
-nocrew 33 share.2:00 vs reference,0.63x
-nocrew 44 share.2:00 vs reference,0.61x
-manager house share.2:00 vs reference,0.28x
-manager 11 share.2:00 vs reference,0.31x
+saver house share.2:00 vs reference,0.93x
+saver 11 share.2:00 vs reference,0.96x
+saver 22 share.2:00 vs reference,0.94x
+saver 33 share.2:00 vs reference,0.98x
+saver 44 share.2:00 vs reference,0.89x
+rusher house share.2:00 vs reference,1.09x
+rusher 11 share.2:00 vs reference,0.94x
+rusher 22 share.2:00 vs reference,1.03x
+rusher 33 share.2:00 vs reference,1.07x
+rusher 44 share.2:00 vs reference,1.05x
+nocrew house share.2:00 vs reference,0.54x
+nocrew 11 share.2:00 vs reference,0.55x
+nocrew 22 share.2:00 vs reference,0.62x
+nocrew 33 share.2:00 vs reference,0.54x
+nocrew 44 share.2:00 vs reference,0.47x
+manager house share.2:00 vs reference,0.34x
+manager 11 share.2:00 vs reference,0.30x
 manager 22 share.2:00 vs reference,0.33x
 manager 33 share.2:00 vs reference,0.32x
-manager 44 share.2:00 vs reference,0.27x
+manager 44 share.2:00 vs reference,0.31x
+completionist house share.2:00 vs reference,0.97x
+completionist 11 share.2:00 vs reference,0.93x
+completionist 22 share.2:00 vs reference,1.04x
+completionist 33 share.2:00 vs reference,0.91x
+completionist 44 share.2:00 vs reference,0.95x

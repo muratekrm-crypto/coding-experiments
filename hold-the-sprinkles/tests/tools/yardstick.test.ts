@@ -7,21 +7,27 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { PAYBACK_WINDOW, createSim, recent, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
+import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
 import { fmtClock, steadyBands } from '../../tools/balance/bands.ts';
+import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
 import { runModel, worldOf, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
 
 describe('the model players are the brief\'s fixed yardstick', () => {
-  it('steady active (the reference)', () => {
-    expect(MODELS.steady).toMatchObject({ share: 0.75, overlap: 0.15, extraWalk: 0.1, visitBase: 5, visitPer: 3, readPause: 15, idle: 0.05, policy: 'steady' });
+  it('steady active (the reference): tickets that lie in the area being worked, the fork when a find is within about 60 m', () => {
+    expect(MODELS.steady).toMatchObject({ share: 0.75, overlap: 0.15, extraWalk: 0.1, visitBase: 5, visitPer: 3, readPause: 15, idle: 0.05, policy: 'steady', tickets: 'area', finds: 'fork' });
+    expect(FIND_DETOUR).toBe(60);
   });
-  it('fast expert', () => {
-    expect(MODELS.expert).toMatchObject({ share: 0.95, overlap: 0.05, extraWalk: 0, visitBase: 2, visitPer: 1, readPause: 5, idle: 0, policy: 'expert' });
+  it('fast expert: only the tickets that pay for their time', () => {
+    expect(MODELS.expert).toMatchObject({ share: 0.95, overlap: 0.05, extraWalk: 0, visitBase: 2, visitPer: 1, readPause: 5, idle: 0, policy: 'expert', tickets: 'pays', finds: 'fork' });
   });
-  it('casual', () => {
-    expect(MODELS.casual).toMatchObject({ share: 0.6, overlap: 0.25, extraWalk: 0.25, visitBase: 10, visitPer: 5, readPause: 30, idle: 0.15, policy: 'casual' });
+  it('casual: every ticket offered, finds as they turn up', () => {
+    expect(MODELS.casual).toMatchObject({ share: 0.6, overlap: 0.25, extraWalk: 0.25, visitBase: 10, visitPer: 5, readPause: 30, idle: 0.15, policy: 'casual', tickets: 'all', finds: 'seen' });
+  });
+  it('the completionist of the policy matrix: the reference\'s hands, every ticket and every find', () => {
+    const { id: _id, label: _label, policy: _policy, tickets: _tickets, finds: _finds, ...hands } = MODELS.steady;
+    expect(MODELS.completionist).toMatchObject({ ...hands, policy: 'completionist', tickets: 'all', finds: 'all' });
   });
 });
 
@@ -114,7 +120,7 @@ describe('the buying policies follow the brief', () => {
       runModel(HOUSE_SEED, 'steady', 45 * 60, (sim) => {
         const minute = Math.round(sim.s.tick / 3600);
         if (minute < 5) return;
-        recent(sim, PAYBACK_WINDOW, w);
+        playWindow(sim, PAYBACK_WINDOW, w); // the window the policies read (D137)
         const income = incomeRate(w); // mc a second
         if (!(income > 0)) return;
         const money = sim.s.money;
@@ -271,6 +277,22 @@ describe('the band limits are the brief\'s', () => {
     expect(gate({ ...base, purchases: buys(60, 92, 240) }, 'cadence.30+')).toBe(false);
     expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.max')).toBe(true);
     expect(gate({ ...base, purchases: buys(60, 90, 241) }, 'cadence.max')).toBe(false);
+  });
+
+  it('something new: a median gap of 8 minutes or less, and none longer than 15', () => {
+    // beats at the given minutes of the 62-minute run; the gaps run from the start to its end
+    const beats = (mins: number[]): RunResult => ({ ...base, beats: mins.map((m) => ({ t: m * 60, id: `beat${m}`, what: 'something new' })) });
+    const every = (step: number): number[] => {
+      const out: number[] = [];
+      for (let m = step; m < 62; m += step) out.push(m);
+      return out;
+    };
+    // every 8 minutes: gaps of 8 and a last one of 6
+    expect(gate(beats(every(8)), 'novelty.median')).toBe(true);
+    expect(gate(beats(every(8.02)), 'novelty.median')).toBe(false);
+    // short gaps around one of exactly 15 minutes, then a second longer
+    expect(gate(beats([5, 10, 15, 20, 35, 40, 45, 50, 55, 60]), 'novelty.max')).toBe(true);
+    expect(gate(beats([5, 10, 15, 20, 35.02, 40, 45, 50, 55, 60]), 'novelty.max')).toBe(false);
   });
 
   it('share removed: 0.1-0.3% at 0:30, 0.6-1.6% at 1:00', () => {

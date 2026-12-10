@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { passProp } from '../../src/content/pass.ts';
 import { perkIndex } from '../../src/content/perks.ts';
+import { CATALOG } from '../../src/content/catalog.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
@@ -35,6 +36,7 @@ import {
   isCandyCell,
   makeHeader,
   neutralInput,
+  nextPrice,
   pieceInPlace,
   recentIncome,
   refreshDerived,
@@ -156,6 +158,20 @@ function pluck(sim: Sim, n: number): void {
   expect(sim.s.plucked).toBe(want);
 }
 
+/**
+ * Pluck and pour until `item`'s next level is affordable. The first plucks pay
+ * about a cent each, and a tip printed in the first minutes is seconds of the
+ * income averaged over ten minutes, so it does not buy anything on its own.
+ */
+function earnFor(sim: Sim, item: string): void {
+  const price = nextPrice(sim, CATALOG.findIndex((i) => i.id === item));
+  for (let i = 0; i < 40 && sim.s.money < price; i++) {
+    pluck(sim, 5);
+    pourAll(sim);
+  }
+  expect(sim.s.money).toBeGreaterThanOrEqual(price);
+}
+
 /** Walk to the chute and pour the pouch. */
 function pourAll(sim: Sim): void {
   const s = sim.s;
@@ -258,6 +274,8 @@ describe('order tickets: the tutorial', () => {
     throughCheck(sim);
     expect(railIds(sim)).toEqual(['tut.buy']);
     const buyTip = sim.s.rail[0].tip;
+    earnFor(sim, 'tweezers.speed');
+    expect(sim.s.rail[0].tip).toBe(buyTip); // fixed at print, whatever comes in after
     expect(applyCommand(sim, { t: 'buy', item: 'tweezers.speed' })).toBe(true);
     run(sim, 1);
     expect(sim.s.ticketState[T('tut.buy')]).toBe(TICKET_DONE);
@@ -709,6 +727,7 @@ describe('order tickets: saves', () => {
     throughCheck(sim);
     pourAll(sim);
     throughCheck(sim);
+    earnFor(sim, 'tweezers.speed');
     expect(applyCommand(sim, { t: 'buy', item: 'tweezers.speed' })).toBe(true);
     throughCheck(sim);
     finishTile(sim, 1, SRC_TWEEZERS);

@@ -15,11 +15,16 @@ interface Capsule {
   y1: number;
   r: number;
 }
-const CAPS: Capsule[] = PASS_PROPS.map((pr) => {
-  const ax = -dsin(pr.facing);
-  const ay = dcos(pr.facing);
-  return { x0: pr.x - ax * pr.half, y0: pr.y - ay * pr.half, x1: pr.x + ax * pr.half, y1: pr.y + ay * pr.half, r: pr.radius + PLAYER_RADIUS + MARGIN };
-});
+function capsules(margin: number): Capsule[] {
+  return PASS_PROPS.map((pr) => {
+    const ax = -dsin(pr.facing);
+    const ay = dcos(pr.facing);
+    return { x0: pr.x - ax * pr.half, y0: pr.y - ay * pr.half, x1: pr.x + ax * pr.half, y1: pr.y + ay * pr.half, r: pr.radius + PLAYER_RADIUS + margin };
+  });
+}
+const CAPS = capsules(MARGIN);
+/** The furniture as the body meets it (a hair over): for the gaps narrower than the margin. */
+const TIGHT = capsules(0.01);
 
 /** Beyond this distance from the centre of the Pass there is nothing to walk around. */
 export const NAV_RADIUS = 12;
@@ -49,6 +54,38 @@ function segSegDist2(ax: number, ay: number, bx: number, by: number, cx: number,
 /** Can the body walk straight from A to B without touching the furniture? */
 export function clearPath(ax: number, ay: number, bx: number, by: number): boolean {
   for (const c of CAPS) if (segSegDist2(ax, ay, bx, by, c.x0, c.y0, c.x1, c.y1) < c.r * c.r) return false;
+  return true;
+}
+
+/** Does the way from A towards B start by drawing away from capsule c (or along it)? */
+function leaves(c: Capsule, ax: number, ay: number, bx: number, by: number): boolean {
+  const l = Math.hypot(bx - ax, by - ay);
+  if (l < 1e-9) return true;
+  const h = Math.min(0.05, l) / l;
+  return segPointDist2(c.x0, c.y0, c.x1, c.y1, ax + (bx - ax) * h, ay + (by - ay) * h) >= segPointDist2(c.x0, c.y0, c.x1, c.y1, ax, ay);
+}
+
+/**
+ * clearPath for a way whose ends may stand within the margin around a piece of
+ * furniture (pouring at the chute, say, wedged beside the shelf): a capsule that
+ * holds an end does not block a way that leads away from it at that end. The
+ * distance to a capsule along a straight line is convex, so a way that starts
+ * by drawing away from it never comes back; without this, a start inside the
+ * margin had no way out at all, and the body walked straight into a corner
+ * between two pieces and stayed there.
+ */
+export function clearWay(ax: number, ay: number, bx: number, by: number, caps: readonly Capsule[] = CAPS): boolean {
+  for (const c of caps) {
+    const r2 = c.r * c.r;
+    const inA = segPointDist2(c.x0, c.y0, c.x1, c.y1, ax, ay) < r2;
+    const inB = segPointDist2(c.x0, c.y0, c.x1, c.y1, bx, by) < r2;
+    if (inA || inB) {
+      // an end inside: clear of this one if the way leads away from it at each end inside
+      if ((inA && !leaves(c, ax, ay, bx, by)) || (inB && !leaves(c, bx, by, ax, ay))) return false;
+      continue;
+    }
+    if (segSegDist2(ax, ay, bx, by, c.x0, c.y0, c.x1, c.y1) < r2) return false;
+  }
   return true;
 }
 
@@ -101,12 +138,26 @@ for (let k = 0; k < RING_N; k++) {
 /**
  * The next point to head for on the way from A to B (metres around the Pass).
  * Straight to B when the way is clear; otherwise the first corner of the
- * shortest way through the ring.
+ * shortest way through the ring. The ways keep the margin from the furniture
+ * where they can; from a spot that pieces close in with gaps narrower than the
+ * margin (between the bell, the plaques and the locker, say), they take the
+ * gaps the body itself fits through.
  */
 export function nextWaypoint(ax: number, ay: number, bx: number, by: number, out: number[]): void {
   out[0] = bx;
   out[1] = by;
-  if (clearPath(ax, ay, bx, by)) return;
+  if (route(ax, ay, bx, by, CAPS, out)) return;
+  route(ax, ay, bx, by, TIGHT, out);
+  // no way found at all: head straight and let the furniture slide us
+}
+
+/** Set `out` to the next point on the shortest way from A to B past `caps`; false (and `out` untouched) when there is none. */
+function route(ax: number, ay: number, bx: number, by: number, caps: readonly Capsule[], out: number[]): boolean {
+  if (clearWay(ax, ay, bx, by, caps)) {
+    out[0] = bx;
+    out[1] = by;
+    return true;
+  }
   // Dijkstra over [start, ring..., goal]
   const n = RING_N + 2;
   const xs = new Float64Array(n);
@@ -135,7 +186,7 @@ export function nextWaypoint(ax: number, ay: number, bx: number, by: number, out
       if (ring) {
         const k = Math.abs(u - v);
         if (k !== 1 && k !== RING_N - 1) continue;
-      } else if (!clearPath(xs[u], ys[u], xs[v], ys[v])) continue;
+      } else if (!clearWay(xs[u], ys[u], xs[v], ys[v], caps)) continue;
       const d = dist[u] + Math.hypot(xs[v] - xs[u], ys[v] - ys[u]);
       if (d < dist[v]) {
         dist[v] = d;
@@ -143,9 +194,10 @@ export function nextWaypoint(ax: number, ay: number, bx: number, by: number, out
       }
     }
   }
-  if (prev[n - 1] < 0) return; // no way found: head straight and let the furniture slide us
+  if (prev[n - 1] < 0) return false;
   let v = n - 1;
   while (prev[v] !== 0 && prev[v] >= 0) v = prev[v];
   out[0] = xs[v];
   out[1] = ys[v];
+  return true;
 }

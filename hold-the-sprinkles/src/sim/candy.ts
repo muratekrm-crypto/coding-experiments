@@ -14,6 +14,8 @@ import { noteChain } from './tickets.ts';
 export function updateChains(sim: Sim): void {
   const s = sim.s;
   if (s.pops.length === 0) return;
+  // the planned cells (fuse.ts) follow the list while they are in step with it
+  const planned = sim.popCells.pops === s.pops && sim.popCells.cells.size === s.pops.length ? sim.popCells.cells : null;
   quietFuses(true);
   try {
     let keep = 0;
@@ -23,6 +25,7 @@ export function updateChains(sim: Sim): void {
         s.pops[keep++] = p;
         continue;
       }
+      planned?.delete(p.cell);
       popCell(sim, p.cell, p.chain);
     }
     s.pops.length = keep;
