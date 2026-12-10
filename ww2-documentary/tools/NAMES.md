@@ -716,6 +716,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | UN Photo | BM Fotoğrafı |
 | Rhodes Jewish Museum (Rhodes Jewish Historical Foundation; accepted as a museum, episode 33 second check) | Rodos Yahudi Müzesi |
 | Lex (Den Store Danske, Denmark’s national encyclopedia; signed articles) | Lex, Danimarka’nın ulusal ansiklopedisi (Den Store Danske) |
+| Joint Army–Navy Assessment Committee (JANAC) | ABD Kara Kuvvetleri–Donanma Ortak Değerlendirme Komitesi (JANAC) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
