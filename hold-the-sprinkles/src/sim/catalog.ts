@@ -52,11 +52,15 @@ export function refreshDerived(sim: Sim): void {
   for (let t = 0; t < start.length; t++) sim.sweepAt[t] = Math.floor(share * start[t]);
 }
 
-/** True when the player can reach the catalog: at the Pass, or anywhere with the pager. */
-export function atCatalog(sim: Sim): boolean {
-  if (sim.d.pager >= 1) return true;
+/** Standing at the Pass, within reach of the Supply Locker on foot. */
+export function atPass(sim: Sim): boolean {
   const p = sim.s.p;
   return surfDist(p.u, p.v, 0, 0) <= SHOP_RANGE;
+}
+
+/** The Supply Locker can be opened: at the Pass, or anywhere with the pager. */
+export function atCatalog(sim: Sim): boolean {
+  return sim.d.pager >= 1 || atPass(sim);
 }
 
 export function requirementsMet(sim: Sim, item: CatalogItem): boolean {

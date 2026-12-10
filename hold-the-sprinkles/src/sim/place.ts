@@ -98,12 +98,12 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
   }
   if (kind === 'colony') {
     s.colonies.splice(index, 1);
-    sim.colonyTiles.splice(index, 1);
-    sim.colonyKey.splice(index, 1);
+    sim.colonyReach.splice(index, 1);
   } else {
     if (s.pourInlet === index) endPour(sim);
     if (s.unloadInlet === index) endUnload(sim);
     s.inlets.splice(index, 1);
+    sim.postReach.splice(index, 1);
     if (s.pourInlet > index) s.pourInlet--;
     if (s.unloadInlet > index) s.unloadInlet--;
     // the hookup is worked out again next tick; until then it must not point at the wrong inlet

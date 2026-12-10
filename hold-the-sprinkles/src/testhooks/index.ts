@@ -234,7 +234,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         inlets: s.inlets.length,
         travel: { t: p.travelT, kind: p.travelKind },
         tool: p.tool,
-        player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist },
+        player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist, rideYaw: p.rideYaw, rideV: p.rideV },
         camera: { yaw: gm.parts.controls.yaw, pitch: gm.parts.controls.pitch },
         aim: { ok: gm.sim.aim.ok, n: gm.sim.aim.n, reach: gm.sim.aim.reach },
         atInlet: inletInReach(gm.sim),
@@ -428,7 +428,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
     },
     feedback() {
       const gm = need();

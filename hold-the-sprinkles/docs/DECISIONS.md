@@ -686,3 +686,38 @@ Numbered, newest last. One or two sentences of reasoning each.
   script of the opening (what the player is told to do) and its economy (their rewards), so an opening
   scripted now would be rewritten, and its numbers retuned, a milestone later. The quick gate keeps the
   66-second real-input test until then; VER-003 stays 'doing'.
+- **D116. The Node budgets are timed in plain Node, in a child process the budget test starts.** The brief
+  times its Node budgets "on a plain Node core". Inside the test runner every import becomes a getter on a
+  module object, and the crew's hot loops (millions of calls across modules) ran three to five times slower
+  there than in plain Node, or than in the bundled game, which has no module boundaries left: 30 minutes
+  away measured 160 to 270 ms in the runner against 60 to 145 ms in plain Node, on the same state with the
+  same result. So `tests/budgets/time.ts` does the timed work as a plain Node script and prints one line
+  of JSON, and the budget tests (`away.test.ts`, `tick.test.ts`) start it as a child process and check the
+  figures. The save budgets stay timed inside the runner: their margins are wide, and the runner only makes
+  them look slower. The same measurement found two string-keyed caches in the crew's hot path (a key built
+  from three doubles on every call) and a scan of each unit's tiles from the nearest one each time; they
+  became a numeric cache per unit with a cursor past the tiles finished for good (done or emptied, which
+  never comes back), which halved the absence again. The state hashes of a 30-minute absence at the caps
+  and of ten minutes of crew-heavy play (with a colony moved and a post picked up) are the same before and
+  after: the caches change speed only.
+- **D117. The crew soak starts from the reference player's game at 2:00, raised to every cap.** A soak from
+  a new game with everything bought put the Glazier, the best tool, among fresh tiles all round the Pass,
+  where the bot drove into the furniture and stayed: a state no player reaches, since by the time the
+  Glazier arrives the frosting near the Pass is worked. The soak instead builds the 2:00 fixture (the
+  steady model's own game), raises every crew row and every built tool row to its last level, places every
+  colony, post and inlet up to its cap, and lets the same model carry on for ten minutes; only the rules'
+  step is timed. The player and every crew type must still be removing in the last minute, so the figure
+  is a full load, not a crew that ran out of work.
+- **D118. The render hook reports how far the camera sits from the eye.** The Glazier's camera options
+  (behind by default, from the seat when chosen, turning with the Glazier only when that is set) are
+  checked in the browser by reading the camera's distance from the eye each frame (`render().camAway`),
+  and the state hook now gives the Glazier's own heading and speed, so the test can tell the camera's
+  heading from the vehicle's. Test builds only, like every hook.
+- **D119. With the pager, the Supply Locker opens anywhere, but its key's reminder shows only at the Pass.**
+  The HUD's prompt line shows the most useful single line or nothing, and the locker's line ("Tab Supply
+  Locker") was the fallback whenever nothing else applied. Once the pager made the locker reachable
+  everywhere, that fallback stayed on screen for the rest of the game and said nothing. The rules keep one
+  question for "can the locker open" (`atCatalog`: at the Pass, or anywhere with the pager) and gain
+  `atPass` for "standing at the Pass"; the HUD asks the second. The pager's own card already tells the
+  player the key works anywhere. Checked in the browser (`ride.spec.ts`, the M3 lines): with the pager,
+  thirty metres out, the prompt does not offer the locker; with the old rule the same check fails.

@@ -370,19 +370,33 @@ export interface Sim {
   saveDirty: Uint8Array;
   /** Clean Sweep: per tile, the count at or below which the tile is finished. */
   sweepAt: Uint16Array;
-  /** Per colony: tiles within range, nearest first, and what they were built for. */
-  colonyTiles: Int32Array[];
-  colonyKey: string[];
+  /** Per colony: the tiles within its range, nearest first (a cache; see ReachCache in crew.ts). */
+  colonyReach: (ReachCache | undefined)[];
   /** Per colony: the tile the ants are working (-1 when idle), for the ant lines. */
   colonyTarget: Int32Array;
   /** Hookup: the inlet the player's collected sprinkles go straight down this tick, or -1. */
   hooked: number;
-  /** Suction posts: the tiles each one clears, nearest first, by position and radius. */
-  postTiles: Map<string, Int32Array>;
+  /** Per inlet: the tiles a suction post there clears, nearest first (a cache, as for colonies). */
+  postReach: (ReachCache | undefined)[];
   /** Per inlet: the tile a suction post is working (-1 when idle or not a post), for decoration. */
   inletTarget: Int32Array;
   /** Per busbot: the cell it is working (-1 when idle), for decoration. */
   botCell: Int32Array;
+}
+
+/**
+ * A crew unit's tiles within reach, nearest first, worked out for one spot and
+ * reach (u, v, r) and rebuilt when any of them changes. `skip` counts the
+ * leading tiles finished for good (done, or emptied: nothing is ever put back),
+ * so the next look starts after them. A cache only: it never changes what the
+ * crew do, only how quickly the next workable tile is found.
+ */
+export interface ReachCache {
+  u: number;
+  v: number;
+  r: number;
+  tiles: Int32Array;
+  skip: number;
 }
 
 export function freshDerived(): Derived {
@@ -418,11 +432,10 @@ export function attachSim(world: World, s: GameState): Sim {
     dirty: { n: 0, list: new Int32Array(TILES), flag: new Uint8Array(TILES) },
     saveDirty: new Uint8Array(64).fill(1),
     sweepAt: new Uint16Array(TILES),
-    colonyTiles: [],
-    colonyKey: [],
+    colonyReach: [],
     colonyTarget: new Int32Array(16).fill(-1),
     hooked: -1,
-    postTiles: new Map(),
+    postReach: [],
     inletTarget: new Int32Array(32).fill(-1),
     botCell: new Int32Array(16).fill(-1),
   };

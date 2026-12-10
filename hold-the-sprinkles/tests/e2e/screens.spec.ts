@@ -96,6 +96,16 @@ const CLOCK_CREW = `
   const who = [...document.querySelectorAll('.clock-who')].map((e) => e.textContent);
   if (who.length !== 5) throw new Error('the Time Clock rows are ' + JSON.stringify(who));`;
 
+// Back from twenty minutes away, two hours in: the receipt of what each crew did meanwhile.
+const AWAY = `
+  h.fixture('2h');
+  h.overlay('none');
+  if (!h.command({ t: 'away', ticks: 20 * 3600 })) throw new Error('the absence was refused');
+  h.advance(0.5, 4);
+  if (h.openScreen() !== 'away') throw new Error('no receipt, the open screen is ' + h.openScreen());
+  const rows = document.querySelectorAll('.receipt-row').length;
+  if (rows < 5) throw new Error('the receipt has ' + rows + ' rows');`;
+
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
@@ -375,6 +385,8 @@ const FIXTURES: Fixture[] = [
   // The Time Clock two hours in: a row for the player and one for each crew at work.
   { name: 'timeclock-crew', stage: CLOCK_CREW },
   { name: 'timeclock-crew-tr', locale: 'tr', stage: CLOCK_CREW },
+  { name: 'away', stage: AWAY },
+  { name: 'away-tr', locale: 'tr', stage: AWAY },
   // At work two hours in: the heads-up panel with every crew's rate.
   {
     name: 'hud-crew',

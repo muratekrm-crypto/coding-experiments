@@ -10,7 +10,7 @@ export { findPluckTargets, variantAt, selectTool, toolReach, pluckCatchment, pou
 export { inletInReach, inletRange, pourSpeed, hookupInlet, unloadTarget } from './inlets.ts';
 export { travelling, boardingInlet, zipAnchor, zipAnchorInReach } from './travel.ts';
 export { movementOptions, pushOutOfProps, insideProps, resolvePropStep } from './player.ts';
-export { buy, buyRefusal, itemState, nextPrice, atCatalog, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
+export { buy, buyRefusal, itemState, nextPrice, atCatalog, atPass, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
 export { place, pickup, move, spotRefusal, freeToPlace, placedInlets, placedPosts, type PlaceKind } from './place.ts';
 export { creditAway, awayCapTicks, AWAY_STEP } from './away.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots } from './crew.ts';

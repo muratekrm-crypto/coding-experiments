@@ -143,6 +143,9 @@ test('the map: real keys and clicks set a waypoint, move an inlet, give a busbot
   const riding = await state(page);
   expect(riding.travel.kind).toBe(0);
   expect(riding.travel.t).toBeGreaterThan(0);
+  // the ride covers the view, with a line that says where the player is
+  await expect(page.locator('.hud-travel')).not.toHaveClass(/hidden/);
+  await expect(page.locator('.hud-travel')).toContainText('Down the tube');
   await tick(page, TRAVEL.tubeTicks / 60 + 0.5);
   const arrived = await state(page);
   expect(arrived.travel.t).toBe(0);

@@ -14,7 +14,7 @@ import { botCap } from './catalog.ts';
 import { wrapPi } from './dmath.ts';
 import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { pay, removeBits, removeBitsFx, tileOriginCell } from './removal.ts';
-import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type Sim } from './state.ts';
+import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type ReachCache, type Sim } from './state.ts';
 
 /** Crew act every this many ticks (10 Hz). */
 export const CREW_EVERY = 6;
@@ -48,22 +48,38 @@ export function tilesInRange(u: number, v: number, range: number): Int32Array {
   return Int32Array.from(order.map((i) => list[i]));
 }
 
-function colonyTiles(sim: Sim, i: number): Int32Array {
-  const c = sim.s.colonies[i];
-  const key = `${c.u}|${c.v}|${sim.d.antRange}`;
-  if (sim.colonyKey[i] !== key) {
-    sim.colonyTiles[i] = tilesInRange(c.u, c.v, sim.d.antRange);
-    sim.colonyKey[i] = key;
+/** Unit i's reach in `cache`, rebuilt if the spot or the reach changed. */
+function reachOf(cache: (ReachCache | undefined)[], i: number, u: number, v: number, r: number): ReachCache {
+  let c = cache[i];
+  if (c === undefined || c.u !== u || c.v !== v || c.r !== r) {
+    c = { u, v, r, tiles: tilesInRange(u, v, r), skip: 0 };
+    cache[i] = c;
   }
-  return sim.colonyTiles[i];
+  return c;
+}
+
+/** Move the reach's cursor past the leading tiles that can never be worked again, and return it. */
+function firstOpen(sim: Sim, c: ReachCache): number {
+  const s = sim.s;
+  const tiles = c.tiles;
+  let k = c.skip;
+  while (k < tiles.length && (s.tileDone[tiles[k]] !== 0 || s.tileRem[tiles[k]] === 0)) k++;
+  c.skip = k;
+  return k;
+}
+
+function colonyReach(sim: Sim, i: number): ReachCache {
+  const c = sim.s.colonies[i];
+  return reachOf(sim.colonyReach, i, c.u, c.v, sim.d.antRange);
 }
 
 /** True when colony i has nothing left to carry (the player should move it). */
 export function colonyIdle(sim: Sim, i: number): boolean {
   const s = sim.s;
   const w = sim.world;
-  const tiles = colonyTiles(sim, i);
-  for (let k = 0; k < tiles.length; k++) {
+  const reach = colonyReach(sim, i);
+  const tiles = reach.tiles;
+  for (let k = firstOpen(sim, reach); k < tiles.length; k++) {
     const t = tiles[k];
     if (s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[w.tileZone[t]] === 1) return false;
   }
@@ -103,11 +119,12 @@ export function colonyWorkCell(sim: Sim, i: number): number {
 function antsWork(sim: Sim, i: number, want: number): number {
   const s = sim.s;
   const w = sim.world;
-  const tiles = colonyTiles(sim, i);
+  const reach = colonyReach(sim, i);
+  const tiles = reach.tiles;
   const c = s.colonies[i];
   let got = 0;
   let target = -1;
-  for (let k = 0; k < tiles.length && got < want; k++) {
+  for (let k = firstOpen(sim, reach); k < tiles.length && got < want; k++) {
     const t = tiles[k];
     if (s.tileDone[t] !== 0 || s.tileRem[t] === 0) continue;
     const zone = w.tileZone[t];
@@ -142,24 +159,18 @@ function antsWork(sim: Sim, i: number, want: number): number {
 
 // --- suction posts -----------------------------------------------------------------
 
-function postTiles(sim: Sim, u: number, v: number): Int32Array {
-  const key = `${u}|${v}|${sim.d.postRadius}`;
-  let tiles = sim.postTiles.get(key);
-  if (!tiles) {
-    if (sim.postTiles.size >= 64) sim.postTiles.clear();
-    tiles = tilesInRange(u, v, sim.d.postRadius);
-    sim.postTiles.set(key, tiles);
-  }
-  return tiles;
+function postReach(sim: Sim, i: number): ReachCache {
+  const inl = sim.s.inlets[i];
+  return reachOf(sim.postReach, i, inl.u, inl.v, sim.d.postRadius);
 }
 
 /** True when the post at inlet index i has nothing left to clear. */
 export function postIdle(sim: Sim, i: number): boolean {
   const s = sim.s;
   const w = sim.world;
-  const inl = s.inlets[i];
-  const tiles = postTiles(sim, inl.u, inl.v);
-  for (let k = 0; k < tiles.length; k++) {
+  const reach = postReach(sim, i);
+  const tiles = reach.tiles;
+  for (let k = firstOpen(sim, reach); k < tiles.length; k++) {
     const t = tiles[k];
     if (s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[w.tileZone[t]] === 1) return false;
   }
@@ -171,10 +182,11 @@ function postWork(sim: Sim, i: number, want: number): number {
   const s = sim.s;
   const w = sim.world;
   const inl = s.inlets[i];
-  const tiles = postTiles(sim, inl.u, inl.v);
+  const reach = postReach(sim, i);
+  const tiles = reach.tiles;
   let got = 0;
   let target = -1;
-  for (let k = 0; k < tiles.length && got < want; k++) {
+  for (let k = firstOpen(sim, reach); k < tiles.length && got < want; k++) {
     const t = tiles[k];
     if (s.tileDone[t] !== 0 || s.tileRem[t] === 0) continue;
     const zone = w.tileZone[t];

@@ -3,7 +3,7 @@
 // from each tick go to the renderer, the sound and the HUD, which only react.
 
 import { EYE_HEIGHT } from '../sim/geom.ts';
-import { atCatalog } from '../sim/catalog.ts';
+import { atPass } from '../sim/catalog.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { DT, clearDirty, clearFx, createSim, neutralInput, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
@@ -282,7 +282,9 @@ export class Game {
       target: it.target,
       placing: it.placing,
       placeWhy: it.placing && it.ghost.why ? it.ghost.why : null,
-      atCatalog: atCatalog(this.sim) && !(this.parts.screenOpen?.() ?? false),
+      // the key's reminder shows at the Pass; with the pager the key works anywhere, but a
+      // reminder that never left the screen would say nothing
+      atCatalog: atPass(this.sim) && !(this.parts.screenOpen?.() ?? false),
       laneLocked: controls.laneLocked,
       third: v.third > 0.5,
       trip: v.trip,

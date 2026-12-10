@@ -214,15 +214,39 @@
   and the pouch's cues reused for the Glazier's hopper; every hum stops while the world is stopped.
   `tests/sound/bank.test.ts` renders each one and drives the cues through a recording stand-in for the
   audio engine.
+- Browser tests for away progress (`tests/e2e/away.spec.ts`: a shift continued twenty minutes after
+  its last save, and a page hidden for ten minutes, both credited to the crew only, with the receipt
+  read and closed) and for the Glazier and the M3 lines (`tests/e2e/ride.spec.ts`: its key climbs on
+  with the hint on climbing off; the camera sits behind it by default, does not turn with it unless
+  that option is on, sits in the seat when chosen; another tool's key climbs off; hooked up near an
+  inlet, the tube prompt at an inlet with the pass, the zipline prompt at its tower). The map spec
+  also reads the tube ride's travel line. The balance report is regenerated with the M3 rows as
+  shipped.
+- Budgets (D116, D117): 30 minutes away with the crew at its caps takes 54 ms (median of five; budget
+  250 ms), and the crew soak, ten minutes of the reference player's game at 2:00 raised to every cap
+  (8 inlets, 8 colonies, 8 posts, 8 busbots, every tool row maxed), averages 0.010 ms a tick (budget
+  1.5 ms), with the player and every crew type still removing in the last minute and the count
+  conserved every minute. Both timed in plain Node in a child process (`tests/budgets/time.ts`). The
+  crew's tile caches became numeric with a cursor past finished tiles, which halved the absence; the
+  state hashes are unchanged.
+- With the pager the Supply Locker still opens anywhere, but the "Tab Supply Locker" reminder shows
+  only at the Pass instead of for the rest of the game (D119; checked in `ride.spec.ts`).
 
 ### Next in M3
-- Browser tests for away progress, the third-person view and the M3 prompts; the full balance run and
-  `docs/BALANCE.md` regenerated without `HTS_UNPLAN`. (The five-minute real-input test comes with the
-  tutorial tickets in M4: D115.)
-- Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots
-  in `docs/screenshots/m3`.
+- Exit: `npm run verify`; ledger; screenshots in `docs/screenshots/m3`; an independent review.
+  (The five-minute real-input test comes with the tutorial tickets in M4: D115.)
 
 ### Open problems
+- Twice in one afternoon a browser test's Chromium (headless shell, software GL) grew to about 10 GB and
+  was killed for memory, both times running the Glazier test of `tests/e2e/ride.spec.ts` (once a probe
+  copy of it that logged each step) and both times with
+  the audio service reporting a starved audio thread ("SyncReader::Read timed out", glitch counts in the
+  tens). The game's own JS heap stayed near 100 MB; the growth was native, about 90 MB a second, and the
+  kernel's report names the renderer's audio worker thread as the allocator at the kill. Nine runs since
+  (six of them in a row, with per-process memory logged) peaked at 1.4 GB with no audio glitches. Not
+  reproduced, so not fixed: if it comes back, run the spec with the AudioContext never started to see
+  whether audio is the cause; the M7 memory soak (TECH-049) should log native memory as well as the
+  heap.
 - The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.54-1.61 (the
   policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in 4:15-5:00
   the reference finishes. Its pace closes up over the run (about 2.2 at 0:40) because crew work does

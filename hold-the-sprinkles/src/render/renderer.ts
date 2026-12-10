@@ -178,6 +178,8 @@ export class GameRenderer {
   outlined = 0;
   /** The Supply Locker's lamp is lit this frame. */
   lampLit = false;
+  /** For tests: how far the camera sits from the eye this frame, metres (0 in the seat, several behind the Glazier). */
+  camAway = 0;
 
   private readonly assets: ToppingAssets[];
   private readonly donut: DonutUniforms;
@@ -547,6 +549,7 @@ export class GameRenderer {
       const k = view.third * view.third * (3 - 2 * view.third);
       at.set(_p[0] + (x - _p[0]) * k, _p[1] + (y - _p[1]) * k, _p[2] + (z - _p[2]) * k);
     }
+    this.camAway = Math.hypot(at.x - _p[0], at.y - _p[1], at.z - _p[2]);
     if (view.trip === 2) this.zipCamera(view);
     const r = this.right;
     const u = this.up;
