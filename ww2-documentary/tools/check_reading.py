@@ -10,12 +10,16 @@ too late. Lines are read in turn (HANDBOOK §7, decided 2026-12-10, episode 22),
 need their summed time inside it, whatever their order: a narrated scene whose lines together need more than the scene
 is listed BY HAND. It does not fail the check, because only the VISUAL can say whether a line is carried across a cut
 and read partly in the next or the previous scene. A line whose words the narration speaks
-(an on-screen quotation read aloud) is read along with the voice and not counted. Lines are classified from the
-ON-SCREEN TEXT entry:
+(an on-screen quotation read aloud) is read along with the voice and not counted. A headline carried across a cut
+(EPISODE_WORKFLOW, episode 19: "say so in the VISUAL and count its time across both") is given the time from its
+scene's start to its fade when the scene's TRANSITION says "the headline stays on over the cut and fades out at M:SS",
+that time falls after the scene's end, and the next scene's ON-SCREEN TEXT lists the same line (decided 2026-12-10,
+episode 31). Lines are classified from the ON-SCREEN TEXT entry:
   - the first quoted item is the date stamp when it carries a year or a month, and so is any item that is only a date
     ("OCTOBER 1942") (not counted);
   - an item that starts with a label word (ARCHIVE, MAP, DOCUMENT, RECONSTRUCTION, TITLE, PHOTOGRAPHED, FILMED, and
-    their Turkish forms, DIRECT QUOTATION / DOĞRUDAN ALINTI) is a label (not counted);
+    their Turkish forms, and the quotation labels of HANDBOOK §3: DIRECT QUOTATION / DOĞRUDAN ALINTI, RECOLLECTION /
+    HATIRA, REPORTED SPEECH / AKTARILAN SÖZ; the last two added 2026-12-10, episode 36) is a label (not counted);
   - an item of at most four words with no capital letter, not starting with a quotation mark or an ellipsis, is a map
     label (not counted); a lower-case quotation ("‘…mutually to respect…’") is counted;
   - in any other item, only the words before "SOURCE(S):" / "KAYNAK(LAR):" / "TRANSLATION:" / "ÇEVİRİ:" / "TÜRKÇE
@@ -35,10 +39,11 @@ import epparse  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUOTE_RE = re.compile(r"“([^”]*)”")
+CARRY_RE = re.compile(r"headline stays on (?:over|across) the cut and fades out at (\d+):(\d{2}(?:\.\d+)?)")
 LABEL_WORDS = (
     "ARCHIVE", "MAP", "DOCUMENT", "RECONSTRUCTION", "TITLE", "PHOTOGRAPHED", "PHOTOGRAPH:", "FILMED", "RELEASED",
     "ARŞİV", "HARİTA", "BELGE", "CANLANDIRMA", "BAŞLIK", "FOTOĞRAF", "ÇEKİM", "GÖSTERİM", "YAYIM",
-    "DIRECT QUOTATION", "DOĞRUDAN ALINTI",
+    "DIRECT QUOTATION", "DOĞRUDAN ALINTI", "RECOLLECTION", "HATIRA", "REPORTED SPEECH", "AKTARILAN SÖZ",
 )
 CREDIT_RE = re.compile(r"\b(?:(?:SOURCES?|KAYNAK(?:LAR)?|TRANSLATION|ÇEVİRİ)\s*:|TÜRKÇE METİN\b)"
                        r"|·\s*(?:[A-ZÇĞİÖŞÜ]+(?:DAN|DEN|TAN|TEN)\s+)?(?:TRANSLATION|ÇEVİRİ)\s*$")
@@ -102,7 +107,8 @@ def classify(items: list[str]) -> list[tuple[str, str, int]]:
 def check(path: str, pace: int, hand: list | None = None) -> list[str]:
     ep = epparse.parse(path)
     flags = []
-    for sc in ep["scenes"]:
+    scenes = ep["scenes"]
+    for k, sc in enumerate(scenes):
         dur = sc["end"] - sc["start"]
         text = sc["text"].strip()
         if not text or text in ("—", "-"):
@@ -111,15 +117,27 @@ def check(path: str, pace: int, hand: list | None = None) -> list[str]:
         lines = [c for c in classify(items) if c[0] == "line" and c[2] > 0 and not spoken(c[1], sc["narr"])]
         if not lines:
             continue
+        # A headline carried across the cut: its time runs from this scene's start to its fade.
+        fade = None
+        for ln in sc["lines"]:
+            m = CARRY_RE.search(ln) if ln.startswith("TRANSITION:") else None
+            if m:
+                t = int(m.group(1)) * 60 + float(m.group(2))
+                if t > sc["end"]:
+                    fade = t
+        nxt = QUOTE_RE.findall(scenes[k + 1]["text"]) if k + 1 < len(scenes) else []
+        carried = {s for _, s, _ in lines if fade is not None and s in nxt}
+        extra = (fade - sc["end"]) if carried else 0.0
         if epparse.narrated(sc):
             for _, s, w in lines:
                 need = w * 60.0 / pace
-                if need > dur + 1e-9:
+                avail = (fade - sc["start"]) if s in carried else dur
+                if need > avail + 1e-9:
                     flags.append(f"scene {sc['n']} ({dur} s, narrated): “{s[:70]}” {w} words need {need:.1f} s")
             if len(lines) > 1 and hand is not None:
                 w = sum(c[2] for c in lines)
                 need = w * 60.0 / pace
-                if need > dur + 1e-9:
+                if need > dur + extra + 1e-9:
                     hand.append(f"scene {sc['n']} ({dur} s, narrated): {len(lines)} lines, {w} words together need "
                                 f"{need:.1f} s — read in turn, they need their summed time inside the scene: cut "
                                 f"words or add seconds, unless the VISUAL carries a line across a cut")
