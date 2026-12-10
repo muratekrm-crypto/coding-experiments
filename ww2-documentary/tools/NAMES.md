@@ -301,6 +301,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | NSDAP (Nazi Party) | NSDAP (Nazi Partisi) |
 | the Enabling Act | Yetki Kanunu |
 | British and Indian troops (North Africa, 1940–41) | İngiliz ve Hint birlikleri |
+| British Commonwealth forces | İngiliz Milletler Topluluğu kuvvetleri |
+| the Royal Navy | Kraliyet Donanması |
 | the Nuremberg Laws | Nürnberg Yasaları |
 | the November 1938 pogrom | Kasım 1938 pogromu |
 | the Munich Agreement | Münih Anlaşması |
