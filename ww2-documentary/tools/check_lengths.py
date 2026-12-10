@@ -30,6 +30,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import epparse  # noqa: E402
+from tr_skeleton import count_lines  # noqa: E402
 
 CFG = json.load(open(os.path.join(HERE, "config.json")))
 ROOT = os.path.dirname(HERE)
@@ -145,6 +146,13 @@ def check_episode(ep: dict, lang: str, errs: list, rows: list):
         errs.append(f"{name}: header NARRATION line has no word count")
     elif int(m.group(1)) != wtotal:
         errs.append(f"{name}: header says {m.group(1)} words, voice-over block has {wtotal}")
+    head, foot = count_lines(ep["path"])
+    if ep["header"].get("narration", "") and ep["header"]["narration"] != head.split(": ", 1)[1]:
+        errs.append(f"{name}: header narration line is out of date; it should read \"{head[2:]}\" "
+                    f"(run tools/tr_skeleton.py --fix-counts)")
+    if ep.get("vo_footer", "") != foot:
+        errs.append(f"{name}: voice-over footer is out of date; it should read \"{foot}\" "
+                    f"(run tools/tr_skeleton.py --fix-counts)")
     rows.append((name, total, len(sc), wtotal, speech_total, share))
     return total
 

@@ -12,6 +12,10 @@
     python3 -I tools/tr_skeleton.py --counts episodes/epNN.en.md | episodes/epNN.tr.md
         Prints the NARRATION / ANLATIM header line and the voice-over footer computed from the file's
         voice-over block, to paste in place of the old ones.
+
+    python3 -I tools/tr_skeleton.py --fix-counts epNN
+        Writes those two lines into both files (English and Turkish) in place. Run it after every change
+        to the narration; the length check fails while either line is out of date.
 """
 import json
 import os
@@ -53,7 +57,8 @@ def tr_poss(n: int) -> str:
     return tens[(n // 10) % 10]
 
 
-def counts(path: str) -> int:
+def count_lines(path: str) -> tuple:
+    """The header narration line and the voice-over footer line the file should carry."""
     ep = epparse.parse(path)
     lang = "tr" if path.endswith(".tr.md") else "en"
     words = sum(v["words"] for v in ep["vo_lines"])
@@ -61,13 +66,33 @@ def counts(path: str) -> int:
     length = ep["scenes"][-1]["end"] if ep["scenes"] else 0
     share = secs / length if length else 0
     if lang == "en":
-        print(f"- NARRATION: {words} words · {secs:.1f} s at {CFG['wpm']['en']} wpm · {share:.0%} of the episode")
-        print(f"Words: {words} · Estimated reading time: {secs:.1f} s")
-    else:
-        pct = round(share * 100)
-        print(f"- ANLATIM: {words} kelime · {tr_num(secs)} sn (dakikada {CFG['wpm']['tr']} kelime) · "
-              f"bölümün %{pct}’{tr_poss(pct)}")
-        print(f"Kelime: {words} · Tahmini okuma süresi: {tr_num(secs)} sn")
+        return (f"- NARRATION: {words} words · {secs:.1f} s at {CFG['wpm']['en']} wpm · {share:.0%} of the episode",
+                f"Words: {words} · Estimated reading time: {secs:.1f} s")
+    pct = round(share * 100)
+    return (f"- ANLATIM: {words} kelime · {tr_num(secs)} sn (dakikada {CFG['wpm']['tr']} kelime) · "
+            f"bölümün %{pct}’{tr_poss(pct)}",
+            f"Kelime: {words} · Tahmini okuma süresi: {tr_num(secs)} sn")
+
+
+def counts(path: str) -> int:
+    for line in count_lines(path):
+        print(line)
+    return 0
+
+
+def fix_counts(nn: str) -> int:
+    """Rewrite the header narration line and the voice-over footer of both files in place."""
+    for lang in ("en", "tr"):
+        path = os.path.join(ROOT, "episodes", f"ep{nn}.{lang}.md")
+        if not os.path.exists(path):
+            print(f"{path}: not found"); continue
+        head, foot = count_lines(path)
+        text = open(path, encoding="utf-8").read()
+        new = re.sub(r"(?m)^- (?:NARRATION|ANLATIM): .*$", lambda m: head, text, count=1)
+        new = re.sub(r"(?m)^(?:Words|Kelime): .*$", lambda m: foot, new, count=1)
+        if new != text:
+            open(path, "w", encoding="utf-8").write(new)
+        print(f"{path}: {head[2:]} | {foot}" + ("" if new != text else " (unchanged)"))
     return 0
 
 
@@ -133,6 +158,8 @@ def main() -> int:
     args = sys.argv[1:]
     if args and args[0] == "--counts" and len(args) == 2:
         return counts(args[1])
+    if args and args[0] == "--fix-counts" and len(args) == 2:
+        return fix_counts(re.sub(r"^ep", "", args[1]))
     nn = next((a for a in args if not a.startswith("--")), "")
     nn = re.sub(r"^ep", "", nn)
     if not re.fullmatch(r"\d{2}", nn):
