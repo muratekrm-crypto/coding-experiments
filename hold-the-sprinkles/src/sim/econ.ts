@@ -144,6 +144,18 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     for (let t = 0; t < 6; t++) all += tool(t);
     return all > 0 ? tool(k) / all : 0;
   };
+  /**
+   * Seconds with tool k in hand, for judging its upgrades: what the window saw,
+   * or, when k now out-works the tool used most in the window (it was just
+   * unlocked), that tool's time, since k is about to take it over (D108). Without
+   * this, a new tool's first levels read as nearly worthless for two minutes.
+   */
+  const toolTime = (k: number): number => {
+    let main = TOOL_TWEEZERS;
+    for (let j = 0; j < 6; j++) if (tool(j) > tool(main)) main = j;
+    if (main === k || workRate(k, d) <= workRate(main, d)) return tool(k);
+    return Math.max(tool(k), tool(main));
+  };
   /** Income gained when the player's same work takes `saved` seconds less. */
   const timeGain = (saved: number): number => {
     if (saved <= 0 || vYou <= 0) return 0;
@@ -164,15 +176,15 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     }
     case 'brushRadius':
     case 'brushRate':
-      return timeGain(tool(TOOL_BRUSH) * (1 - rawRate(TOOL_BRUSH, d) / rawRate(TOOL_BRUSH, n)));
+      return timeGain(toolTime(TOOL_BRUSH) * (1 - rawRate(TOOL_BRUSH, d) / rawRate(TOOL_BRUSH, n)));
     case 'bladeWidth':
     case 'pushSpeed':
-      return timeGain(tool(TOOL_SCRAPER) * (1 - rawRate(TOOL_SCRAPER, d) / rawRate(TOOL_SCRAPER, n)));
+      return timeGain(toolTime(TOOL_SCRAPER) * (1 - rawRate(TOOL_SCRAPER, d) / rawRate(TOOL_SCRAPER, n)));
     case 'vacSuction':
-      return timeGain(tool(TOOL_VAC) * (1 - rawRate(TOOL_VAC, d) / rawRate(TOOL_VAC, n)));
+      return timeGain(toolTime(TOOL_VAC) * (1 - rawRate(TOOL_VAC, d) / rawRate(TOOL_VAC, n)));
     case 'deckWidth':
     case 'rideSpeed':
-      return timeGain(tool(TOOL_RIDE) * (1 - rawRate(TOOL_RIDE, d) / rawRate(TOOL_RIDE, n)));
+      return timeGain(toolTime(TOOL_RIDE) * (1 - rawRate(TOOL_RIDE, d) / rawRate(TOOL_RIDE, n)));
     case 'vacRange':
     case 'vacCone':
       // reach, not rate: edges and stragglers taken without a step; a stated share of what the vac earns
@@ -202,13 +214,13 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       // inlet and back (taken as half the walking)
       return timeGain(secs(ACT_POUR) + secs(ACT_FULL) + 0.5 * secs(ACT_WALK));
     case 'hookupRange':
-      // hooked up over more of the glaze: the pouring left shrinks with the area the range covers
-      return timeGain((secs(ACT_POUR) + secs(ACT_FULL)) * (1 - (d.hookupRange * d.hookupRange) / (n.hookupRange * n.hookupRange)));
+      // reach, not rate: inlets need moving less often; a stated share of the player's own work
+      return (item.worth ?? 0) * (vYou / T);
     case 'pourRate':
     case 'inletIntake':
     case 'instantDeposit': {
       const s0 = pourSpeed(sim);
-      const s1 = n.instantDeposit >= 1 ? Infinity : n.inletIntake > 0 ? Math.min(n.pourRate, n.inletIntake) : n.pourRate;
+      const s1 = n.instantDeposit >= 1 ? Infinity : n.pourRate * n.inletIntake;
       if (s1 <= s0) return 0;
       return timeGain(secs(ACT_POUR) * (1 - (s1 === Infinity ? 0 : s0 / s1)));
     }
@@ -218,9 +230,11 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       const v1 = n.walkSpeed * n.sprintMult;
       return timeGain(secs(ACT_WALK) * (1 - v0 / v1));
     }
-    case 'inletPermits':
-      // an inlet near the work cuts the walk back; each further one cuts less
-      return timeGain(secs(ACT_WALK) * (0.5 / (1 + 0.5 * d.inletPermits)));
+    case 'inletPermits': {
+      // a stated worth (D107): an inlet near the work cuts the walk back by `worth`; each further one cuts less
+      const w = item.worth ?? 0;
+      return timeGain(secs(ACT_WALK) * (w / (1 + w * d.inletPermits)));
+    }
     case 'raiseMult':
       return (vAll / T) * (n.raiseMult / d.raiseMult - 1);
     case 'handPremium':
@@ -258,10 +272,10 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'postsUnlocked':
       return n.postPull * frontierValue;
     case 'postCount': {
-      const placed = placedPosts(sim);
+      // a new post is set down on fresh glaze and pulls in full, as a new colony does, however
+      // little the posts already placed have found lately (one finishing its circle; D109)
       const per = nPosts > 0 ? vPosts / nPosts : frontierValue;
-      const util = nPosts > 0 && placed > 0 ? Math.min(1, nPosts / (placed * d.postPull * T)) : 1;
-      return (postCap(n) - postCap(d)) * n.postPull * per * util;
+      return (postCap(n) - postCap(d)) * n.postPull * per;
     }
     case 'postPull': {
       const placed = Math.max(1, placedPosts(sim));

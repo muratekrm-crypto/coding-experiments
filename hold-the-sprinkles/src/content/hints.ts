@@ -6,7 +6,7 @@
 export type HintAct = 'walk' | 'pour' | 'full' | 'work' | 'idle';
 
 /** Conditions on what the player owns or how the pour is going. */
-export type HintWhen = 'always' | 'noPermit' | 'freePermit' | 'havePermit' | 'legsLeft' | 'saturated' | 'funnelLeft' | 'pouchLeft';
+export type HintWhen = 'always' | 'noPermit' | 'freePermit' | 'havePermit' | 'legsLeft' | 'funnelLeft' | 'intakeLeft' | 'pouchLeft';
 
 export interface HintRow {
   act: HintAct;
@@ -31,8 +31,8 @@ export const EFFICIENCY_HINTS: readonly HintRow[] = [
   { act: 'walk', min: 0.3, when: 'freePermit', key: 'hint.walk.place' },
   { act: 'walk', min: 0.3, when: 'havePermit', key: 'hint.walk.move' },
   { act: 'walk', min: 0.3, when: 'legsLeft', key: 'hint.walk.legs' },
-  { act: 'pour', min: 0.15, when: 'saturated', key: 'hint.pour.intake' },
   { act: 'pour', min: 0.15, when: 'funnelLeft', key: 'hint.pour.funnel' },
+  { act: 'pour', min: 0.15, when: 'intakeLeft', key: 'hint.pour.intake' },
   { act: 'full', min: 0.1, when: 'pouchLeft', key: 'hint.full.pouch' },
   { act: 'full', min: 0.1, when: 'always', key: 'hint.full.inlet' },
   { act: 'idle', min: 0.4, when: 'always', key: 'hint.idle' },

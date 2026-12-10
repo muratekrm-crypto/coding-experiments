@@ -190,7 +190,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   intake 100-1,500/s; the pouch holds 40-260 (apron), 500-2,400 (tub) and 3,500-14,000 (hopper). After
   each fix a full pouch holds about 10-20 s of the current tool's work and a pour takes 1-3 s, so the
   trip to the inlet is a rhythm, not a chore. Ants start at 5/s a colony (6-19/s with levels) so the
-  player stays the larger share (over 60% in every 30-minute window of the first hour).
+  player stays the larger share (over 60% in every 30-minute window of the first hour). (Amended by
+  D107: the intake now multiplies the pour instead of capping it.)
 - **D48. Save format 2.** Adds placed colonies, catalog levels by item id (unknown ids and levels past an
   item's end are refused), debt, the activity counters, tool work and the history ring. A tile is done
   exactly when its remaining count is zero; loading checks it, and certificates, placed inlets and
@@ -493,7 +494,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   reprices these rows while it extends the bands to 2:00, and gates the payback bands over that horizon
   from the M3 exit on. Also noted for then: the scraper's step over the brush is 1.17x on seed 44 (the
   rule is 1.1x), the longest gap without anything new is 15:56 on seed 44 (novelty beats arrive in M4),
-  and the casual player is about 21 minutes behind the reference at 1:00.
+  and the casual player is about 21 minutes behind the reference at 1:00. (Done in M3: D107 and D108;
+  the payback bands are gated over two hours.)
 - **D94. The test servers pass `--bypass-lock` to Vite; a budget read under contention is rerun, not
   loosened.** Vite 8 records each preview server in `node_modules/.vite/lock` and refuses to start another
   while the recorded process still answers `kill(pid, 0)`. Playwright kills its preview servers at the end
@@ -524,7 +526,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   no gaps), and clears what lies under it into the hopper, or straight down the tube while hooked up.
   The hopper unloads itself at 4,000 a second within 9 m of an inlet or while hooked up; nobody presses
   anything. Raw rate: deck width x top speed x 134 a square metre (1,512 new to 4,371 fully upgraded;
-  the brief: 1,500 to 4,000).
+  the brief: 1,500 to 4,000). (Amended by D109: 3.3 m at 5.6 m/s, about 2,480 new to 6,010 full.)
 - **D98. Tube rides and the zipline are fixed-length trips.** With the tube pass the player boards at the
   inlet they stand at (within 3 m; the Glazier's seat counts) and rides to any other in 2 s; the zipline
   crosses the hole in 4 s between its anchors on the inner equator below the Pass and straight across
@@ -539,7 +541,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   is cut into 128 x 32 blocks; a bot sweeps its block in lanes four cell rows tall, a column at a time,
   each lane the other way, and plans around finished and uncertified tiles at no cost. Its rate is width
   x speed x 134 x duty, where duty = 20 s of hopper / (20 s + the round trip to the nearest inlet at
-  three times its sweeping speed + 2 s of unloading): a rate over tiles, as the brief asks, with inlets
+  three times its sweeping speed + 2 s of unloading; D105: blocks of 8 x 8 tiles, six times): a rate over tiles, as the brief asks, with inlets
   near the work paying off (`botDuty`). At the end of its block a bot waits for the player; with the
   route planner it takes the nearest block with work that no other bot has (searched ring by ring), and
   a planned bot that found none looks again about once a second, so a zone certified later gets its bots
@@ -571,3 +573,55 @@ Numbered, newest last. One or two sentences of reasoning each.
   checkout; `node_modules/` matches directories only, so the link was committed and, on merging,
   replaced the installed packages. The ignore rule is now `node_modules`, the link was removed from the
   work branch's history before the merge, and the packages were reinstalled with `npm ci`.
+- **D105. M3's crew as tuned, and how the balance tools play rows still being made.** Busbot blocks are
+  8 x 8 tiles (D100 said 4 x 4: that was a minute of a bot's work, so the player was back on the map
+  every minute); bots start 0.6 m wide at 0.62 m/s and drive to the inlet at six times that (D100: three);
+  a suction post pulls 40 a second. The vac's range and cone are convenience rows with a stated worth
+  (reach and aim), its suction is its rate. The balance tools can play milestone rows whose rules are
+  built while their cards and screens are still being made (`tools/balance/unplan.ts`,
+  `HTS_UNPLAN=m3`), and a run's horizon follows the rows that are built: two hours once M3's are. The
+  model player opens the map for an inlet to move at once and for idle crew and waiting bots at most
+  once a minute (`MAP_EVERY`), and gives a waiting bot the fullest of the next twelve blocks with work,
+  so that a bot sent to a few scraps is not back on the map a minute later.
+- **D106. Each new tool opens about 1.5 times ahead of the full tool before it.** The brief's starting
+  values put a new vac (500 a second) level with a full scraper (500): the vac starts at 650. Tools are
+  compared by `workRate`, the rate at the width each really clears (lane tools, the scraper and the
+  Glazier, lose `laneOverlap`, 0.15, to overlapping lanes), and a content test checks the ratio at the
+  plan's arrival times (`tools/balance/design.ts`, `PLAN`): at least 1.35. Prices of 36 rows were
+  fitted to that plan of purchase times. The Glazier plans bands of several lanes over the freshest
+  glaze it can reach; certificate credit is not issued while the Glazier's hopper holds enough to pay.
+- **D107. Friction levels sit outside the payback band, and rows that earn nothing state a worth.** The
+  brief's payback band covers "levels that change a rate or a value". Levels that remove a friction the
+  player has felt (the pouch, the funnel, the intake, the hopper, instant deposit, walking speed, the
+  skates) save the player's own time: they are kind `friction`, priced by their place in the plan, and
+  not judged by payback (their measured time gains are ten to forty times smaller than their prices,
+  and they were most of the outliers). Rows whose benefit is not income state a worth, as the brief
+  asks (seconds saved per minute, `worth`): inlet permits (0.5 of the walk, less for each further one),
+  the hookup's range, tube travel, the pager. The hookup itself is an unlock. The intake now multiplies
+  the pour (1.25 to 2.2 times) instead of capping it (D47's 100 to 1,500 a second), so every level is
+  felt at every inlet. The best-payback choice never picks a row with no payback. The payback bands are
+  gated from M3 over the run's horizon, except for levels whose purpose comes later (the tweezers past
+  the brush, the hand premium; `LATER_PURPOSE`), which are counted and shown. The target the prices were
+  fitted to rises from a minute at the start to about 40 minutes late (`paybackTarget`).
+- **D108. "A minute or two at the start" is the first five minutes.** The brief's own arithmetic (earned
+  so far over income now) is under about four only in the first five minutes; after the brush, levels
+  bound by "a later level never costs less" cannot pay back in a minute or two, and the reference player
+  spends a third to a half of the opening at the catalog. So `payback.start` is the median of the first
+  five minutes (77 to 108 s on the five seeds). Tweezers speed 1 and 2 cost $0.20 each (+35% and +30%),
+  and the multi-pluck tops out at 4 (the full tweezers stay near the brief's 25 a second). A new tool's
+  levels are judged at the time the tool will get once it is the best one (`toolTime` in the estimate),
+  not at the few seconds it had in the window. Payback medians are taken over full half hours only.
+  Busbot width and speed need two more bots first, post pull needs three more posts, and the first
+  scraper levels are +20% steps under the path floor (the top rate kept): each of these was a level
+  bought at over three times its half hour's median.
+- **D109. The Glazier starts faster, and a new post is judged at full pull.** With the hookup, a full vac
+  delivers about as much as the brief's starting Glazier (2.5 m at 4.5 m/s, about 1,500 a second), so
+  the ride arrived level with the tool it replaced (0.86 times by work rate at its planned arrival; 0.88
+  to 1.24 times delivered). The Glazier now starts 3.3 m wide at 5.6 m/s (about 2,500 a second raw, 1.4
+  times a full vac by work rate) and has five deck and four speed levels of about 10% each, ending near
+  6,000 a second: about four times a full vac, the brief's jump. Delivered over the five minutes after
+  the unlock it is 1.06 to 1.58 times the vac's (the rule's reading, D36, stays reported: those minutes
+  also hold the first trips to fresh glaze and the map visits to bring an inlet along). A new suction
+  post is set down on fresh glaze, so its gain is its full pull, as for a new colony; the measured
+  utilisation of the posts already placed (low while one finishes its circle) no longer counts against
+  it.

@@ -139,10 +139,10 @@ export function hintHolds(sim: Sim, when: HintWhen): boolean {
       return sim.d.inletPermits >= 1;
     case 'legsLeft':
       return !maxed(sim, 'legs.walk');
-    case 'saturated':
-      return sim.d.instantDeposit < 1 && sim.d.inletIntake > 0 && sim.d.pourRate > sim.d.inletIntake;
     case 'funnelLeft':
       return !maxed(sim, 'carry.funnel') || !maxed(sim, 'carry.instant');
+    case 'intakeLeft':
+      return sim.d.instantDeposit < 1 && !maxed(sim, 'carry.intake');
     case 'pouchLeft':
       return !maxed(sim, 'carry.hopper');
     default:

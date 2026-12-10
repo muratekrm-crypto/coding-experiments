@@ -9,9 +9,26 @@
 //  - expert: always the best payback, saving up to 3 minutes of income for a
 //    better buy. Certificates are judged by what the next zone's sprinkles add
 //    at the current removal rate.
+//  An item that never pays for itself (no gain, or no estimate yet) is not the
+//  best payback of anything: when nothing affordable pays back, the best-payback
+//  rule buys nothing that time (D107).
+//
+// The rest of the matrix (models.ts):
+//  - best: always the best payback among affordable items, certificates judged
+//    as the expert judges them; it never saves.
+//  - cheapest: the cheapest affordable item (the casual player's rule).
+//  - random: any affordable item, each as likely.
+//  - saver: while a new tool can be bought (its requirements met), it buys
+//    nothing else and saves for it; otherwise the reference rule.
+//  - rusher: the next certificate as soon as it is affordable; otherwise the
+//    reference rule (and it works the newest zone).
+//  - nocrew: the reference rule over everything but the crew branch.
+//  - manager: the reference rule; from 1:00 only crew, certificates and
+//    paperwork (and it puts its tools down).
 //  - casual: the cheapest affordable item.
 
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src/content/catalog.ts';
+import type { StatKey } from '../../src/content/stats.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import {
   G_COUNT,
@@ -47,10 +64,14 @@ export class Coin {
   }
 }
 
+/** Why a policy chose what it bought: a gate it saves for, its best payback, its random pick, the cheapest item, or a certificate it needs to go on. */
+export type Why = 'gate' | 'best' | 'random' | 'cheapest' | 'stuck';
+
 export interface Choice {
   idx: number;
   /** Payback in seconds as estimated when it was bought (null for gates and unknowns). */
   payback: number | null;
+  why: Why;
 }
 
 /** Income over the window, mc a second (value of everything removed). */
@@ -92,12 +113,26 @@ function gainOf(sim: Sim, idx: number, w: Window): number | null {
 
 const _w: Window = { secs: 0, c: new Float64Array(64) };
 
+/** Unlocks of tools that take sprinkles off: what the saver hoards for. */
+const TOOL_UNLOCKS: ReadonlySet<StatKey> = new Set<StatKey>(['brushUnlocked', 'scraperUnlocked', 'vacUnlocked', 'rideUnlocked', 'fanUnlocked']);
+
 export class Policy {
   readonly id: PolicyId;
   private readonly coin: Coin;
-  constructor(id: PolicyId, seed: number) {
+  /** The crew manager's minute from which it buys only crew, certificates and paperwork. */
+  private readonly handsUntil: number;
+  constructor(id: PolicyId, seed: number, handsUntil = Infinity) {
     this.id = id;
     this.coin = new Coin(seed * 31 + id.length);
+    this.handsUntil = handsUntil;
+  }
+
+  /** May this player buy the item at all (now)? */
+  private allowed(sim: Sim, idx: number): boolean {
+    const item = CATALOG[idx];
+    if (this.id === 'nocrew') return item.branch !== 'crew';
+    if (this.id === 'manager' && sim.s.tick >= this.handsUntil * 3600) return item.branch === 'crew' || item.branch === 'paperwork';
+    return true;
   }
 
   /**
@@ -118,7 +153,7 @@ export class Policy {
   private decide(sim: Sim, money: number, extra: number, stuck: boolean, flip: () => number): Choice | null {
     const w = recent(sim, PAYBACK_WINDOW, _w);
     const items: number[] = [];
-    for (let i = 0; i < CATALOG.length; i++) if (open(sim, i)) items.push(i);
+    for (let i = 0; i < CATALOG.length; i++) if (open(sim, i) && this.allowed(sim, i)) items.push(i);
     if (items.length === 0) return null;
     const affordable = items.filter((i) => price(sim, i) <= money);
     const pb = (i: number): number | null => {
@@ -126,30 +161,47 @@ export class Policy {
       if (g === null) return null;
       return g > 0 ? price(sim, i) / g : Infinity;
     };
-    const choice = (i: number): Choice => ({ idx: i, payback: i === CERT ? null : pb(i) });
-    if (stuck && affordable.includes(CERT)) return choice(CERT);
+    const choice = (i: number, why: Why): Choice => ({ idx: i, payback: i === CERT ? null : pb(i), why });
+    if (stuck && affordable.includes(CERT)) return choice(CERT, 'stuck');
 
-    if (this.id === 'casual') {
+    if (this.id === 'casual' || this.id === 'cheapest') {
       if (affordable.length === 0) return null;
       let best = affordable[0];
       for (const i of affordable) if (price(sim, i) < price(sim, best)) best = i;
-      return choice(best);
+      return choice(best, 'cheapest');
     }
+    if (this.id === 'random') {
+      if (affordable.length === 0) return null;
+      return choice(affordable[Math.floor(flip() * affordable.length)], 'random');
+    }
+    if (this.id === 'best') {
+      const best = bestPayback(affordable, (i) => (i === CERT ? certPayback(sim, w) : pb(i)), sim);
+      return best >= 0 ? choice(best, 'best') : null;
+    }
+    if (this.id === 'saver') {
+      const tool = items.find((i) => CATALOG[i].kind === 'unlock' && TOOL_UNLOCKS.has(CATALOG[i].stat!));
+      if (tool !== undefined) return price(sim, tool) <= money ? choice(tool, 'gate') : null;
+    }
+    if (this.id === 'rusher' && affordable.includes(CERT)) return choice(CERT, 'gate');
 
     const income = incomeRate(w);
-    if (this.id === 'steady') {
+    if (this.id !== 'expert') {
+      // the reference rule (steady, and the matrix policies that fall back on it)
       const gates = items.filter((i) => CATALOG[i].kind === 'unlock' || CATALOG[i].kind === 'cert');
       const gateNow = gates.filter((i) => price(sim, i) <= money);
       if (gateNow.length > 0) {
         let best = gateNow[0];
         for (const i of gateNow) if (price(sim, i) < price(sim, best)) best = i;
-        return choice(best);
+        return choice(best, 'gate');
       }
       for (const i of gates) if (price(sim, i) <= money + extra + income * 90) return null;
       const rest = affordable.filter((i) => CATALOG[i].kind !== 'unlock' && CATALOG[i].kind !== 'cert');
       if (rest.length === 0) return null;
-      if (flip() < 0.8) return choice(bestPayback(rest, pb, sim));
-      return choice(rest[Math.floor(flip() * rest.length)]);
+      if (flip() < 0.8) {
+        const best = bestPayback(rest, pb, sim);
+        return best >= 0 ? choice(best, 'best') : null;
+      }
+      return choice(rest[Math.floor(flip() * rest.length)], 'random');
     }
 
     // expert: the best payback among everything within three minutes of income
@@ -157,7 +209,7 @@ export class Policy {
     const within = items.filter((i) => price(sim, i) <= reach);
     if (within.length === 0) return null;
     const best = bestPayback(within, (i) => (i === CERT ? certPayback(sim, w) : pb(i)), sim);
-    if (price(sim, best) <= money) return choice(best);
+    if (best >= 0 && price(sim, best) <= money) return choice(best, 'best');
     return null;
   }
 }
@@ -186,13 +238,18 @@ export function openItems(sim: Sim): number[] {
   return out;
 }
 
-/** Lowest payback; unknown estimates count as no gain; ties go to the cheaper item. */
+/**
+ * Lowest payback, ties to the cheaper item; -1 when nothing pays for itself at
+ * all (no gain, or no estimate): an item that never pays back is not the best
+ * payback of anything (D107).
+ */
 function bestPayback(items: number[], pb: (i: number) => number | null, sim: Sim): number {
-  let best = items[0];
+  let best = -1;
   let bestPb = Infinity;
   let bestPrice = Infinity;
   for (const i of items) {
     const p = pb(i) ?? Infinity;
+    if (!Number.isFinite(p)) continue;
     const c = price(sim, i);
     if (p < bestPb || (p === bestPb && c < bestPrice)) {
       best = i;

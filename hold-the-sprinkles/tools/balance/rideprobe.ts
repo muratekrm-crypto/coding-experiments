@@ -1,5 +1,5 @@
 // Scratch tuning aid (not part of the pipeline): where the Glazier's time goes.
-//   node tools/balance/rideprobe.ts [model] [from minute] [length in minutes]
+//   node tools/balance/rideprobe.ts [model] [from minute] [length in minutes]   (HTS_SEED=n for another seed)
 import './override.ts';
 import './unplan.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
@@ -12,9 +12,10 @@ import { worldOf } from './sim-run.ts';
 const model = (process.argv[2] ?? 'steady') as PolicyId;
 const from = Number(process.argv[3] ?? 116) * 3600;
 const len = Number(process.argv[4] ?? 6) * 3600;
-const sim = createSim({ seed: HOUSE_SEED, world: worldOf(HOUSE_SEED) });
+const seed = Number(process.env.HTS_SEED ?? HOUSE_SEED);
+const sim = createSim({ seed, world: worldOf(seed) });
 refreshDerived(sim);
-const bot = new Bot(sim, MODELS[model], HOUSE_SEED);
+const bot = new Bot(sim, MODELS[model], seed);
 const B = bot as unknown as { goal: { k: string }; dwell: number; lanes: null | { phase: string; n: number; lanes: number[]; lane: number; tool: number }; allow: number; done: number };
 const ticks: Record<string, number> = {};
 const take: Record<string, number> = {};
@@ -30,11 +31,13 @@ let r0 = 0;
 let app: { t0: number; d: number; kind: string } | null = null;
 const apps: Record<string, { n: number; secs: number; dist: number }> = {};
 let v0 = 0;
+let stand0: Record<string, number> = {};
 for (let i = 0; i < from + len; i++) {
   const inp = bot.tick();
   const before = sim.s.removedBy[SRC_RIDE] + sim.s.removedBy[SRC_VAC];
   step(sim, inp);
   if (i === from) {
+    stand0 = { ...bot.standSecs };
     r0 = sim.s.removedBy[SRC_RIDE];
     v0 = sim.s.removedBy[SRC_VAC];
   }
@@ -101,5 +104,5 @@ for (const k of Object.keys(ticks).sort()) {
 }
 const avg = (a: number[]): string => (a.reduce((x, y) => x + y, 0) / Math.max(1, a.length)).toFixed(1);
 console.log(`plans ${plans}, tiles a run ${avg(planN)}, lanes ${avg(planL)}; throttled in go ${((throttled / len) * 100).toFixed(1)}%`);
-console.log('stand', bot.standSecs);
+console.log('stand in the window', Object.fromEntries(Object.entries(bot.standSecs).map(([k, v]) => [k, Math.round(v - (stand0[k] ?? 0))])));
 for (const [k, a] of Object.entries(apps)) console.log(`approach ${k}: ${a.n} times, ${(a.secs / a.n).toFixed(1)} s each, ${(a.dist / a.n).toFixed(1)} m each`);

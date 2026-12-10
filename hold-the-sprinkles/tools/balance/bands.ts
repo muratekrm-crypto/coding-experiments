@@ -8,6 +8,7 @@
 
 import { CATALOG_INDEX, CATALOG } from '../../src/content/catalog.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { LATER_PURPOSE, laterPurpose } from './design.ts';
 import type { RunResult } from './sim-run.ts';
 
 export interface BandResult {
@@ -92,14 +93,65 @@ export function beatGaps(r: RunResult): number[] {
 }
 
 /** Paybacks (seconds) at purchase for levels that change a rate or a value (gates and convenience left out). */
-export function paybacks(r: RunResult): { t: number; item: string; level: number; s: number }[] {
+export function paybacks(r: RunResult, later = false): { t: number; item: string; level: number; s: number }[] {
   const out: { t: number; item: string; level: number; s: number }[] = [];
   for (const p of r.purchases) {
     const item = CATALOG[CATALOG_INDEX.get(p.item)!];
-    if (item.kind === 'cert' || item.kind === 'convenience' || item.kind === 'unlock') continue;
+    // the brief's band covers levels that change a rate or a value (friction levels save time: D107)
+    if (item.kind !== 'rate' && item.kind !== 'value') continue;
     if (p.payback === null) continue;
+    // levels whose purpose comes with a later milestone are judged then (D107)
+    if (laterPurpose(p.item, p.level) !== later) continue;
     out.push({ t: p.tick / 60, item: p.item, level: p.level, s: p.payback });
   }
+  return out;
+}
+
+/** The payback bands (D107): what the brief asks of the levels that change a rate or a value. */
+export function paybackBands(r: RunResult): BandResult[] {
+  const out: BandResult[] = [];
+  const pb = paybacks(r);
+  const lo = pb.length ? Math.min(...pb.map((p) => p.s)) : NaN;
+  out.push({ id: 'payback.min', text: 'no payback under 20 s at purchase', value: fmtSecs(lo), pass: !(lo < 20), gate: true });
+  // "a minute or two at the start": the first five minutes, while everything earned so far is
+  // still only a few minutes of income (the brief's own arithmetic; D108)
+  const start = median(pb.filter((p) => p.t < 5 * MIN).map((p) => p.s));
+  out.push({ id: 'payback.start', text: 'median payback a minute or two at the start (first 5 minutes)', value: fmtSecs(start), pass: start <= 2 * MIN, gate: true });
+  // half-hour medians: rising smoothly (never more than a fifth below the highest so far), at most about 40 minutes
+  const halves: string[] = [];
+  const meds: number[] = [];
+  let outliers = 0;
+  const worst: string[] = [];
+  // half-hours the run covers in full (a run to 2:02 has four; the stub after them is no half hour)
+  for (let h = 0; (h + 1) * 30 * MIN <= r.secs; h++) {
+    const inHalf = pb.filter((p) => p.t >= h * 30 * MIN && p.t < (h + 1) * 30 * MIN);
+    const med = median(inHalf.map((p) => p.s));
+    if (!Number.isFinite(med)) continue;
+    meds.push(med);
+    halves.push(`${h * 30}-${(h + 1) * 30}: ${fmtClock(med)}`);
+    for (const p of inHalf) {
+      if (p.s <= 3 * med) continue;
+      outliers++;
+      worst.push(`${p.item} ${p.level} at ${fmtClock(p.t)} ${p.s === Infinity ? 'never' : (p.s / med).toFixed(1) + 'x'}`);
+    }
+  }
+  let smooth = true;
+  let high = 0;
+  for (const m of meds) {
+    if (m < 0.8 * high) smooth = false;
+    high = Math.max(high, m);
+  }
+  out.push({ id: 'payback.rise', text: 'median payback rises smoothly by half hour, to no more than about 40 minutes', value: halves.join('; ') || 'n/a', pass: smooth && high <= 44 * MIN, gate: true });
+  out.push({
+    id: 'payback.outliers',
+    text: 'no level over 3x the median payback of its half hour',
+    value: `${outliers} of ${pb.length}${worst.length ? ': ' + worst.slice(0, 6).join(', ') + (worst.length > 6 ? ', ...' : '') : ''}`,
+    pass: outliers === 0,
+    gate: true,
+  });
+  const later = paybacks(r, true);
+  const why = [...new Set(LATER_PURPOSE.map((x) => `${x.why}, ${x.until.toUpperCase()}`))].join('; ');
+  out.push({ id: 'payback.later', text: `levels whose purpose comes later are not judged yet (${why})`, value: `${later.length} bought`, pass: true, gate: false });
   return out;
 }
 
@@ -143,28 +195,14 @@ export function steadyBands(r: RunResult): BandResult[] {
   out.push({ id: 'cadence.30+', text: 'median gap between purchases 90 s or less from 0:30', value: `${m2.toFixed(0)} s`, pass: m2 <= 90, gate: true });
   const gmax = Math.max(...purchaseGaps(r, 0, r.secs));
   out.push({ id: 'cadence.max', text: 'no gap between purchases longer than 4 minutes', value: fmtSecs(gmax), pass: gmax <= 240, gate: true });
-  // reported: novelty, payback, tool jumps, rising removal
+  // reported: novelty, tool jumps, rising removal
   const bg = beatGaps(r);
   const bm = median(bg);
   const bx = Math.max(...bg);
   out.push({ id: 'novelty.median', text: 'something new: median gap 8 minutes or less', value: fmtSecs(bm), pass: bm <= 8 * MIN, gate: false });
   out.push({ id: 'novelty.max', text: 'something new: no gap longer than 15 minutes', value: fmtSecs(bx), pass: bx <= 15 * MIN, gate: false });
-  const pb = paybacks(r);
-  const finite = pb.filter((p) => Number.isFinite(p.s));
-  const lo = finite.length ? Math.min(...finite.map((p) => p.s)) : NaN;
-  out.push({ id: 'payback.min', text: 'no payback under 20 s at purchase', value: fmtSecs(lo), pass: !(lo < 20), gate: false });
-  const halves: string[] = [];
-  let outliers = 0;
-  let startOk = true;
-  for (let h = 0; h * 30 * MIN < r.secs; h++) {
-    const inHalf = pb.filter((p) => p.t >= h * 30 * MIN && p.t < (h + 1) * 30 * MIN);
-    const med = median(inHalf.map((p) => p.s));
-    halves.push(`${h * 30}-${(h + 1) * 30} min: ${Number.isFinite(med) ? fmtSecs(med) : 'n/a'}`);
-    for (const p of inHalf) if (!(p.s <= 3 * med)) outliers++;
-    if (h === 0 && !(med <= 2 * MIN)) startOk = false;
-  }
-  out.push({ id: 'payback.start', text: 'median payback a minute or two at the start (first half hour)', value: halves.join('; '), pass: startOk, gate: false });
-  out.push({ id: 'payback.outliers', text: 'no level over 3x the median payback of its half hour', value: `${outliers} of ${pb.length}`, pass: outliers === 0, gate: false });
+  // payback: gated from M3 (D93, D107)
+  out.push(...paybackBands(r));
   // a new tool opens ahead of the old one (D36): the player's own removal in the
   // five minutes before the unlock against five minutes starting two minutes after
   const player = [0, ...r.samples.map((s) => s.removedPlayer)];

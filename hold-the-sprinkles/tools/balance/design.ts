@@ -78,6 +78,36 @@ function niceAbove(d: number): number {
   return x;
 }
 
+/**
+ * The payback the catalog aims at for a rate, value or capacity level bought at
+ * minute t, in seconds. It follows the brief's "money stays scarce" figure
+ * (everything earned so far over what is earned a minute now), which the
+ * reference run measures at about 2 min at 0:02, 4 at 0:05, 8 at 0:30, 15 at
+ * 1:00 and 22 at 2:00, kept a little under it in the opening so that the first
+ * ten minutes pay back in a minute or two, and it levels off under 40 minutes
+ * (D107). `tools/balance/fit.ts` with HTS_FIT_MODE=payback prices toward it.
+ */
+export function paybackTarget(t: number): number {
+  return 60 * (1 + 40 * (1 - Math.exp(-t / 150)) * (t / (t + 8)));
+}
+
+/**
+ * Levels whose purpose arrives with a later milestone: the reference player has
+ * no use for them yet, so their payback is not judged until then (D107). The
+ * tweezers past their opening levels and the hand premium are for colour
+ * orders, which come with tickets in M4.
+ */
+export const LATER_PURPOSE: readonly { id: string; from: number; until: string; why: string }[] = [
+  { id: 'tweezers.speed', from: 3, until: 'm4', why: 'colour orders (tickets)' },
+  { id: 'tweezers.multi', from: 1, until: 'm4', why: 'colour orders (tickets)' },
+  { id: 'paper.premium', from: 1, until: 'm4', why: 'colour orders (tickets)' },
+];
+
+/** Is this level's payback judged yet? */
+export function laterPurpose(id: string, level: number): boolean {
+  return LATER_PURPOSE.some((r) => r.id === id && level >= r.from);
+}
+
 export interface PlanRow {
   id: string;
   weight: number;
@@ -99,10 +129,10 @@ export const PLAN: PlanRow[] = [
   { id: 'vac.unlock', weight: 3, t: [75] },
   { id: 'vac.range', weight: 1, t: [80, 90, 102, 116, 132] },
   { id: 'vac.cone', weight: 1, t: [85, 97, 110, 125] },
-  { id: 'vac.suction', weight: 1, t: [82, 92, 104, 118, 134, 150] },
+  { id: 'vac.suction', weight: 1, t: [80, 86, 93, 100, 106, 112] },
   { id: 'ride.unlock', weight: 3, t: [118] },
-  { id: 'ride.deck', weight: 1, t: [124, 132, 142, 154, 168, 184] },
-  { id: 'ride.speed', weight: 1, t: [128, 138, 150, 165, 182] },
+  { id: 'ride.deck', weight: 1, t: [124, 134, 146, 160, 176] },
+  { id: 'ride.speed', weight: 1, t: [128, 140, 154, 170] },
   { id: 'fan.unlock', weight: 3, t: [218] },
   { id: 'fan.length', weight: 1, t: [222, 228, 236, 245] },
   { id: 'fan.width', weight: 1, t: [224, 231, 239, 248] },
@@ -132,13 +162,13 @@ export const PLAN: PlanRow[] = [
   { id: 'crew.antRange', weight: 1, t: [42, 60, 80, 100, 125] },
   { id: 'crew.bots', weight: 3, t: [80] },
   { id: 'crew.fleet', weight: 1.5, t: [86, 95, 106, 120, 136, 155, 175] },
-  { id: 'crew.botWidth', weight: 1, t: [90, 104, 122, 145, 170] },
-  { id: 'crew.botSpeed', weight: 1, t: [93, 110, 132, 158, 185] },
+  { id: 'crew.botWidth', weight: 1, t: [98, 106, 122, 145, 170] },
+  { id: 'crew.botSpeed', weight: 1, t: [98, 110, 132, 158, 185] },
   { id: 'crew.planner', weight: 1.5, t: [160] },
   { id: 'crew.posts', weight: 3, t: [110] },
   { id: 'crew.postCount', weight: 1.5, t: [115, 124, 136, 150, 166, 184, 204] },
   { id: 'crew.postRadius', weight: 1, t: [120, 135, 155, 178, 205] },
-  { id: 'crew.postPull', weight: 1, t: [122, 140, 162, 188, 215] },
+  { id: 'crew.postPull', weight: 1, t: [140, 155, 172, 195, 215] },
   { id: 'crew.flies', weight: 3, t: [180] },
   { id: 'crew.swarm', weight: 1.5, t: [186, 195, 206, 220, 236, 252] },
   { id: 'crew.flag', weight: 1.5, t: [200] },

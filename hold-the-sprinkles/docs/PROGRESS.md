@@ -169,29 +169,48 @@
   last save to a Continue; a clock that went backwards counts as nothing, a jump is held to a day and
   then capped by the rules) and sends one `away` command; the "while you were away" receipt
   (`src/ui/away.ts`) prints what the crew did. An imported shift is stamped with the import time.
+- Balance to 2:00 (D105-D109). The model players use the vac, the Glazier (bands of lanes over fresh
+  glaze), hookup, tube rides, the pager, posts and busbots, and move inlets and crew on the map. The
+  payback pass: friction levels (pouch, funnel, intake, hopper, walking, skates) are their own kind,
+  outside the payback band; rows that earn nothing state a worth; the start of the band is the first
+  five minutes; a new tool's levels are judged at the time the tool will get; crew levels wait for the
+  crew they improve; the Glazier starts at 3.3 m and 5.6 m/s so that it opens ahead of a full vac; a
+  new post is judged at its full pull. The rest of the policy matrix (best payback, cheapest first,
+  random, the saver, the far-zone rusher, no crew, the crew manager) runs beside the three model
+  players, one worker thread a core (`tools/balance/pool.ts`; 50 runs of 2:02 in about 50 s), and the
+  report reads the matrix's finishing bands early, as a pace against the reference
+  (`docs/balance/policies.csv`). With the M3 rows played as built (`HTS_UNPLAN=m3 npm run balance`)
+  every gated band is met on all five seeds: 0.75-0.86% removed at 1:00 and 8.1-8.7% at 2:00; the
+  player's own work at least 54% of every half hour; payback medians of 6-8 minutes in the first half
+  hour and 13-19 minutes after, with no level over three times its half hour's median and a start
+  median of 77-108 s; purchase gaps 44-46 s (median) and at most 3:17.
 
 ### Next in M3
-- Balance: the model players learn the vac, the Glazier, hookup, tube rides, posts and busbots; the
-  rest of the policy matrix; the bands to 2:00, the player's-share rule, and the payback bands gated
-  (D93's repricing first).
 - Interface: catalog text for the M3 rows, the vac and the Glazier in view (and the Glazier's
   third-person camera), tube rides and the zipline, posts and busbots drawn, the map (coverage, zones,
   inlets, crew ranges, assigning bots, moving things), the Time Clock's crew rows, sounds, and the
-  real-input five minutes (D92).
+  real-input five minutes (D92). Then M3's rows lose their `planned` mark, so the shipped game and a
+  plain `npm run balance` play them.
 - Exit: a soak of the crew at their caps inside the tick budget; `npm run verify`; ledger; screenshots.
 
 ### Open problems
-- Payback at purchase (reported, not gated): the median in the first half hour is 9-11 minutes where
-  the brief asks for a minute or two, and 13-15 of about 76 levels sit above three times their half
-  hour's median. The outliers are levels with little measured gain when bought: tweezers past the brush,
-  walking and skates while the work is near the Pass, early funnel and intake levels. Options: fewer and
-  stronger early levels, a real job for the tweezers (stragglers, colour orders in M4), a higher hand
-  premium. Revisit once tickets and finds add their income (M4).
-- The casual model reaches only 0.21% by 1:00 (it buys the cheapest item first and gets the brush at
-  9:26). Its finish limit (6:30) is checked once the game is whole; watch it.
-- The scraper arrives at 38:59 on seed 44 (the tool table says 40-50 minutes; 42-44 on the other seeds)
-  and opens only 1.17x ahead of the brush there (1.5-2.0x elsewhere; reported band).
-- The longest novelty gap is 10-12 minutes on four seeds and 15:56 on seed 44 (reported until M4).
+- The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.54-1.61 (the
+  policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in 4:15-5:00
+  the reference finishes. Its pace closes up over the run (about 2.2 at 0:40) because crew work does
+  not depend on the hands, so the early reading is the harsher one; judged when the game is whole (M5).
+  The expert's pace at 2:00 is 0.77-0.80 (its limit is 0.75): close, watch it.
+- The Glazier opens 1.06-1.58 times ahead of the full vac, delivered (reported, D109; 1.4 times by work
+  rate). The five minutes after the unlock hold the first drives to fresh glaze and map visits to bring
+  an inlet along: on seed 33 the bot stood at the map for 22% of them. A model player that moved the
+  inlet to the middle of the stretch it is about to drive would need fewer visits.
+- Friction levels are partly bought by the reference player's random fifth purchase, where the brief
+  wants them bought "at a sensible moment and not by accident"; their stated worths are judged with the
+  whole matrix in M5 (every level bought by the best-payback policy before 95%).
+- The best-payback policy (which never saves for a certificate) falls to 0.79 of the reference's share
+  by 2:00: well within the matrix's limit of twice the reference time, but the plainest policy is not
+  the strongest one; look at it with the certificates of the late game.
+- The scraper arrives at 38-41 minutes (the tool table says 40-50).
+- The longest novelty gap is 11:45-13:17 on four seeds and 15:03 on seed 22 (reported until M4).
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.

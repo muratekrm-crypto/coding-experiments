@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { ringAt, surfDist } from '../../src/sim/geom.ts';
-import { BTN_POUR, BTN_USE, SRC_TWEEZERS, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
+import { BTN_POUR, BTN_USE, SRC_TWEEZERS, pourSpeed, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
 import { aimAtNearest, assertConservation, assertHealthy, newSim, own } from './helpers.ts';
 
 /** Stand `metres` from the Pass chute along the ring, on zone 1's glaze. */
@@ -90,5 +90,30 @@ describe('hookup', () => {
     standFromChute(sim, (r0 + sim.d.hookupRange) / 2);
     step(sim, { mf: 0, ms: 0, yaw: sim.s.p.yaw, aimYaw: sim.s.p.yaw, aimPitch: -0.6, buttons: 0 });
     expect(sim.hooked).toBe(0);
+  });
+});
+
+describe('pouring', () => {
+  it("pours at the funnel's rate times the inlet's intake, so every level of either is felt; instant deposit empties the pouch at once (D107)", () => {
+    const sim = newSim();
+    expect(pourSpeed(sim)).toBe(20);
+    let last = pourSpeed(sim);
+    for (let k = 1; k <= 5; k++) {
+      own(sim, { 'carry.funnel': k });
+      expect(pourSpeed(sim)).toBeGreaterThanOrEqual(last * 1.1);
+      last = pourSpeed(sim);
+    }
+    for (let k = 1; k <= 4; k++) {
+      own(sim, { 'carry.intake': k });
+      expect(pourSpeed(sim)).toBeGreaterThanOrEqual(last * 1.1);
+      last = pourSpeed(sim);
+    }
+    expect(pourSpeed(sim)).toBeCloseTo(sim.d.pourRate * sim.d.inletIntake, 9);
+    // an intake level helps with any funnel, the first one included
+    const fresh = newSim();
+    own(fresh, { 'carry.intake': 1 });
+    expect(pourSpeed(fresh)).toBeGreaterThan(20);
+    own(sim, { 'carry.instant': 1 });
+    expect(pourSpeed(sim)).toBe(Infinity);
   });
 });

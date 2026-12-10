@@ -381,7 +381,7 @@ export class Hud {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
       prompt = why ? t(why) : t(f.placing === 'inlet' ? 'hud.place.inlet' : 'hud.place.colony', { use: keyMark(f.useGlyph), back: key });
     } else if (this.edgeTimer > 0) prompt = t('hud.edge');
-    else if (s.pourInlet >= 0) prompt = f.sim.pourSaturated ? t('hud.saturated', { n: fmtInt(d.inletIntake) }) : t('hud.pouring');
+    else if (s.pourInlet >= 0) prompt = t('hud.pouring');
     else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
     else if (s.pouchN >= cap) prompt = t('hud.pouchFull');
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });

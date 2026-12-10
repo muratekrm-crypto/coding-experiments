@@ -58,7 +58,7 @@ export function hookupInlet(sim: Sim): number {
 export function pourSpeed(sim: Sim): number {
   const d = sim.d;
   if (d.instantDeposit >= 1) return Infinity;
-  return d.inletIntake > 0 ? Math.min(d.pourRate, d.inletIntake) : d.pourRate;
+  return d.pourRate * d.inletIntake;
 }
 
 export function endPour(sim: Sim): void {
@@ -70,7 +70,6 @@ export function endPour(sim: Sim): void {
     s.pourRunMc = 0;
     s.pourAcc = 0;
   }
-  sim.pourSaturated = false;
 }
 
 export function updatePour(sim: Sim, inp: InputFrame): void {
@@ -91,7 +90,6 @@ export function updatePour(sim: Sim, inp: InputFrame): void {
     sim.ev.push({ t: 'pourStart', inlet: idx });
   }
   const speed = pourSpeed(sim);
-  sim.pourSaturated = sim.d.instantDeposit < 1 && sim.d.inletIntake > 0 && sim.d.pourRate > sim.d.inletIntake;
   let k: number;
   if (speed === Infinity) {
     k = s.pouchN;

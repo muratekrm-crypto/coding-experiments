@@ -36,9 +36,9 @@ export const STAT_DEFAULTS = {
   // --- Hands: the Glazier ---
   rideUnlocked: 0,
   /** Deck width, metres. */
-  deckWidth: 2.5,
+  deckWidth: 3.3,
   /** Top speed, metres per second. */
-  rideSpeed: 4.5,
+  rideSpeed: 5.6,
   // --- Hands: fan remote ---
   fanUnlocked: 0,
   /** Gust length, metres. */
@@ -64,8 +64,8 @@ export const STAT_DEFAULTS = {
   hookupRange: 12,
   /** Sprinkles the Glazier's hopper holds. */
   hopperCap: 20000,
-  /** Sprinkles per second one inlet swallows (0 = no limit). */
-  inletIntake: 40,
+  /** How hard an inlet draws: the pour is the funnel's rate times this (D107). */
+  inletIntake: 1,
   // --- Legs ---
   /** Walking speed, metres per second. */
   walkSpeed: 5,
@@ -158,7 +158,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   hookupUnlocked: 'flag',
   hookupRange: 'm',
   hopperCap: 'sprinkles',
-  inletIntake: 'perSec',
+  inletIntake: 'mult',
   walkSpeed: 'mps',
   sprintMult: 'mult',
   inletPermits: 'count',

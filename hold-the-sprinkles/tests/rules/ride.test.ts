@@ -150,7 +150,7 @@ describe('the Glazier', () => {
   });
 
   it('turning at speed leaves no gaps', () => {
-    const sim = rideSim(40, { 'ride.speed': 5, 'ride.deck': 6 });
+    const sim = rideSim(40, { 'ride.speed': 4, 'ride.deck': 5 });
     expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
     drive(sim, 40, 1);
     // a full-lock turn at top speed: every sprinkle the deck's outer corner passed over is gone
@@ -199,8 +199,9 @@ describe('the Glazier', () => {
   it('its raw rate is deck width x speed x density', () => {
     const sim = rideSim();
     expect(rawRate(TOOL_RIDE, sim.d)).toBeCloseTo(sim.d.deckWidth * sim.d.rideSpeed * DENSITY, 9);
-    expect(sim.d.deckWidth).toBe(2.5);
-    expect(sim.d.rideSpeed).toBe(4.5);
+    // the brief's 2.5 m at 4.5 m/s, raised so that it opens ahead of a full vac (D109)
+    expect(sim.d.deckWidth).toBe(3.3);
+    expect(sim.d.rideSpeed).toBe(5.6);
   });
 
   it('puts the hand tools away while driving', () => {
@@ -291,7 +292,7 @@ describe('the Glazier', () => {
   });
 
   it('never takes the last sprinkle, and stops at an uncertified zone', () => {
-    const sim = rideSim(30, { 'ride.deck': 6 });
+    const sim = rideSim(30, { 'ride.deck': 5 });
     const w = sim.world;
     const h = slotHash(w.lastCell, w.lastSlot);
     const lu = slotU(w.lastCell, w.lastSlot, h);

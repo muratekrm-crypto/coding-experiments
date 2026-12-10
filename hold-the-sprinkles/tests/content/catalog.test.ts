@@ -17,7 +17,7 @@ const SKELETON: Record<string, number> = {
   'brush.unlock': 1, 'brush.radius': 6, 'brush.rate': 5,
   'scraper.unlock': 1, 'scraper.width': 6, 'scraper.push': 4,
   'vac.unlock': 1, 'vac.range': 5, 'vac.cone': 4, 'vac.suction': 6,
-  'ride.unlock': 1, 'ride.deck': 6, 'ride.speed': 5,
+  'ride.unlock': 1, 'ride.deck': 5, 'ride.speed': 4, // re-counted round a faster start (D109)
   'fan.unlock': 1, 'fan.length': 4, 'fan.width': 4, 'fan.cooldown': 5,
   'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1,
   // Carry
@@ -137,14 +137,18 @@ describe('the catalog table', () => {
     const swept = (d: typeof v0): number => 2 * d.vacRange * Math.sin(d.vacCone * DEG) * d.walkSpeed * DENSITY;
     expect(swept(v0)).toBeGreaterThan(v0.vacSuction);
     expect(swept(v1)).toBeGreaterThan(v1.vacSuction);
-    // the Glazier: a deck about 2.5 m wide at 4.5 m/s to start; width x speed x density, 1,500 to 4,000
+    // the Glazier: width x speed x density. The brief starts it at a deck about 2.5 m wide at
+    // 4.5 m/s, 1,500 to 4,000; that is no faster than a full vac (1,500), so it starts at 3.3 m
+    // and 5.6 m/s, about 2,500, and ends about four times a full vac, the power budget's jump (D109)
     const r0 = owned(['ride.unlock'], false);
     const r1 = owned(['ride.unlock', 'ride.deck', 'ride.speed'], true);
-    expect(r0.deckWidth).toBe(2.5);
-    expect(r0.rideSpeed).toBe(4.5);
+    expect(r0.deckWidth).toBe(3.3);
+    expect(r0.rideSpeed).toBe(5.6);
     expect(rawRate(TOOL_RIDE, r0)).toBeCloseTo(r0.deckWidth * r0.rideSpeed * DENSITY, 9);
-    expect(within(rawRate(TOOL_RIDE, r0), 1500, 1500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
-    expect(within(rawRate(TOOL_RIDE, r1), 4000, 4000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
+    expect(within(rawRate(TOOL_RIDE, r0), 2500, 2500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
+    expect(within(rawRate(TOOL_RIDE, r1), 6000, 6000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
+    expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeGreaterThan(3.2);
+    expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeLessThan(4.8);
   });
 
   it('opens each new tool about 1.5 times ahead of the tool in use when it arrives', () => {

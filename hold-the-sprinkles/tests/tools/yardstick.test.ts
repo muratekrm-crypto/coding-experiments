@@ -68,6 +68,29 @@ describe('the buying policies follow the brief', () => {
     expect(priceOf(sim, pick!.idx)).toBe(Math.min(...gates.map((i) => priceOf(sim, i))));
   });
 
+  it('an item that never pays for itself is never the best payback: with nothing that pays back, steady buys only on its random fifth', () => {
+    // a fresh shift has no play to judge from, so no item has a payback yet
+    const sim = freshShift();
+    sim.s.money = 0.35 * 100_000;
+    const can = openAffordable(sim).filter((i) => CATALOG[i].kind !== 'unlock' && CATALOG[i].kind !== 'cert');
+    expect(can.length).toBeGreaterThanOrEqual(2);
+    const policy = new Policy('steady', 7);
+    let none = 0;
+    const picks = new Map<number, number>();
+    for (let k = 0; k < 2000; k++) {
+      const c = policy.next(sim);
+      if (c === null) none++;
+      else {
+        expect(c.why).toBe('random');
+        picks.set(c.idx, (picks.get(c.idx) ?? 0) + 1);
+      }
+    }
+    expect(Math.abs(none / 2000 - 0.8)).toBeLessThan(0.04);
+    for (const i of can) expect(Math.abs((picks.get(i) ?? 0) / 2000 - 0.2 / can.length), CATALOG[i].id).toBeLessThan(0.04);
+    // the expert, which always buys the best payback, buys nothing
+    expect(new Policy('expert', 7).next(sim)).toBeNull();
+  });
+
   it('no policy buys what it cannot pay for', () => {
     for (const id of ['steady', 'expert', 'casual'] as const) {
       const sim = freshShift();
@@ -114,12 +137,16 @@ describe('the buying policies follow the brief', () => {
               const at91 = policy.next(sim)?.idx ?? null;
               const picks = new Map<number, number>();
               for (let k = 0; k < 2000; k++) {
-                const c = policy.next(sim)!.idx;
+                const c = policy.next(sim)?.idx ?? -1;
                 picks.set(c, (picks.get(c) ?? 0) + 1);
               }
-              let best = rest[0];
-              for (const i of rest) if (pb(i) < pb(best) || (pb(i) === pb(best) && priceOf(sim, i) < priceOf(sim, best))) best = i;
-              probe.steady = { at89, at91, rest, picks, best };
+              // the best payback among items that pay for themselves at all
+              let best = -1;
+              for (const i of rest) {
+                if (!Number.isFinite(pb(i))) continue;
+                if (best < 0 || pb(i) < pb(best) || (pb(i) === pb(best) && priceOf(sim, i) < priceOf(sim, best))) best = i;
+              }
+              if (best >= 0) probe.steady = { at89, at91, rest, picks, best };
             }
           }
           // expert: the best buy 179 s away is waited for; 181 s away the best within three minutes is bought
@@ -156,7 +183,9 @@ describe('the buying policies follow the brief', () => {
     });
 
     it('steady takes the best payback four times in five, and any affordable item otherwise', () => {
-      for (const { minute, steady } of probes.filter((p) => p.steady)) {
+      const seen = probes.filter((p) => p.steady);
+      expect(seen.length).toBeGreaterThanOrEqual(3);
+      for (const { minute, steady } of seen) {
         const { picks, best, rest } = steady!;
         const n = rest.length;
         for (const i of picks.keys()) expect(rest, `minute ${minute}`).toContain(i);

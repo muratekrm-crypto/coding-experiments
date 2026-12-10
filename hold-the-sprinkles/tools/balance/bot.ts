@@ -87,7 +87,7 @@ import {
 } from '../../src/sim/index.ts';
 import { IDLE_PERIOD, type ModelPlayer } from './models.ts';
 import { NAV_RADIUS, clearSpot, freeSpot, nextWaypoint } from './nav.ts';
-import { Policy, type Choice } from './policies.ts';
+import { Policy, type Choice, type Why } from './policies.ts';
 
 /** Seconds of tool actions that may be banked while moving between patches. */
 const BANK_SECS = 3;
@@ -131,6 +131,10 @@ const V_LIMIT = V_MAX - (TOOL_TUNING.edgeMargin + 0.35) / R_TUBE;
 const MAX_BUYS = 40;
 /** Purchases besides the unlocks whose first sight earns a reading pause: a new system. */
 const NEW_SYSTEMS = new Set(['carry.hookup', 'legs.pager', 'legs.tubePass', 'legs.zipline', 'crew.planner']);
+/** The crew manager, hands down: how often it looks at the catalog while it waits at the Pass (seconds). */
+const MANAGE_LOOK = 30;
+/** ... and how long it waits between looks (seconds). */
+const MANAGE_WAIT = 5;
 /** Height of a row of tiles, metres. */
 const ROW_H = 8 * CELL_H;
 
@@ -140,6 +144,8 @@ export interface Purchase {
   level: number;
   mc: number;
   payback: number | null;
+  /** Why the policy chose it. */
+  why: Why;
 }
 
 type Goal =
@@ -259,7 +265,7 @@ export class Bot {
   constructor(sim: Sim, model: ModelPlayer, seed: number) {
     this.sim = sim;
     this.m = model;
-    this.policy = new Policy(model.policy, seed);
+    this.policy = new Policy(model.policy, seed, model.handsUntil);
     const chute = sim.s.inlets[0];
     this.setAnchor(chute.u, chute.v);
   }
@@ -440,11 +446,12 @@ export class Bot {
     const zoneOf = this.sim.world.tileZone;
     const order = this.order;
     while (this.ptr < order.length && (s.tileDone[order[this.ptr]] !== 0 || s.tileRem[order[this.ptr]] === 0)) this.ptr++;
+    // the zone worked first: the oldest certified zone with work left (the far-zone rusher: the newest)
     let oldest = 0;
     for (let z = 1; z < s.zoneCert.length; z++) {
       if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) {
         oldest = z;
-        break;
+        if (this.m.work !== 'newest') break;
       }
     }
     // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
@@ -627,6 +634,10 @@ export class Bot {
     const p = s.p;
     const tick = s.tick;
 
+    if (this.handsOff()) {
+      this.manage();
+      return;
+    }
     // the pouch (or the Glazier's hopper) first
     if (this.needPour()) {
       this.startPour(false);
@@ -1447,7 +1458,7 @@ export class Bot {
       const level = s.levels[c.idx] + 1;
       const before = s.money;
       if (!this.send({ t: 'buy', item: item.id })) break;
-      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback });
+      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback, why: c.why });
       n++;
       const thing =
         item.kind === 'unlock' || NEW_SYSTEMS.has(item.id) ? item.id : item.kind === 'cert' ? 'certificates' : item.stat === 'inletPermits' ? 'inlets' : '';
@@ -1463,6 +1474,11 @@ export class Bot {
   private doReturn(): void {
     const sim = this.sim;
     const p = sim.s.p;
+    if (this.handsOff()) {
+      // no work to go back to: the manager's place is the Pass (manage)
+      this.goal = { k: 'work' };
+      return;
+    }
     let tu = this.anchorU;
     let tv = this.anchorV;
     if (this.lanePoint(this._sp)) {
@@ -1493,6 +1509,54 @@ export class Bot {
       return;
     }
     this.walk(tu, tv, true);
+  }
+
+  // --------------------------------------------------------------------------
+  // the crew manager
+
+  /** Has this player put its hand tools down for good (the crew manager after 1:00)? */
+  private handsOff(): boolean {
+    const until = this.m.handsUntil;
+    return until !== undefined && this.sim.s.tick >= until * 3600;
+  }
+
+  /**
+   * The crew manager with its hands down: it empties what it carries, then only
+   * buys, places and reassigns crew (the brief's "only buys, places and
+   * reassigns crew"). It waits at the Pass, where the catalog is, and looks at
+   * it every MANAGE_LOOK seconds; with the pager it waits where it stands.
+   */
+  private manage(): void {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    if (this.lanes || this.tile >= 0) {
+      this.leaveLanes();
+      this.dropPlans();
+      this.tile = -1;
+    }
+    if (p.tool !== TOOL_TWEEZERS) {
+      // off the Glazier, tools down
+      this.send({ t: 'tool', tool: TOOL_TWEEZERS });
+      return;
+    }
+    if (s.pouchN > 0) {
+      this.startPour(true);
+      return;
+    }
+    if (s.tick >= this.nextChecks) {
+      this.nextChecks = s.tick + 60;
+      if (this.housekeeping()) return;
+    }
+    const pager = this.hasPager();
+    const su = wrapTau(CHUTE_STAND.x / R_MAJOR);
+    const sv = CHUTE_STAND.y / R_TUBE;
+    if (!pager && surfDist(p.u, p.v, su, sv) > 1) {
+      this.walk(su, sv, true);
+      return;
+    }
+    if ((s.tick - this.lastVisit) / 60 >= MANAGE_LOOK && this.policy.peek(sim, 0)) this.visit();
+    else this.stand(MANAGE_WAIT, 'managing');
   }
 
   // --------------------------------------------------------------------------
