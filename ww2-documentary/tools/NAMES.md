@@ -219,6 +219,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Maciej Żuczkowski | Maciej Żuczkowski | historian; author of an IPN article on the Wola massacre (2023) |
 | Axel Bangert | Axel Bangert | curator, Deutsches Historisches Museum; author of a DHM journal article (2025) |
 | Winfried Heinemann | Winfried Heinemann | historian; author of the NDB-online article on von Choltitz |
+| Claus von Stauffenberg | Claus von Stauffenberg (on screen GDW’s full form, capitals CLAUS SCHENK GRAF VON STAUFFENBERG) | German army officer (colonel on 20 July 1944); planted the bomb of 20 July 1944 |
+| Werner von Haeften | Werner von Haeften | German army officer; shot with Stauffenberg at the Bendlerblock, night of 20–21 July 1944 |
+| Albrecht Ritter Mertz von Quirnheim | Albrecht Ritter Mertz von Quirnheim (capitals ALBRECHT RİTTER MERTZ VON QUİRNHEİM) | German army officer; GDW’s spelling (LeMO also writes “Merz” and “Alfred”); shot the night of 20–21 July 1944 |
+| Friedrich Olbricht | Friedrich Olbricht (capitals FRİEDRİCH OLBRİCHT) | German general; shot the night of 20–21 July 1944 |
+| Miklós Horthy | Miklós Horthy | regent of Hungary (Turkish “Macaristan naibi”) |
+| Selahattin Ülkümen | Selahattin Ülkümen | Turkish consul general on Rhodes (Turkish “Türk başkonsolosu”); recognised by Yad Vashem as Righteous Among the Nations (1989) |
 
 ## Places
 | English | Turkish |
@@ -510,6 +516,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Westerbork (transit camp; map label westerbork) | Westerbork (Westerbork kampı) |
 | Prinsengracht 263 (Amsterdam) | Prinsengracht 263 (capitals PRİNSENGRACHT 263) |
 | the Eiffel Tower | Eyfel Kulesi (capitals EYFEL KULESİ) |
+| the Wolf’s Lair (Wolfsschanze), near Rastenburg | Kurt İni (captions add “Wolfsschanze”) |
+| Rastenburg (East Prussia) | Rastenburg (map label rastenburg) |
+| Königsberg | Königsberg (map label königsberg) |
+| the Bendlerblock (Berlin) | Bendlerblock |
+| Türkiye (map label) | Türkiye (map label türkiye, for a plate’s “TURKEY”) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -629,6 +640,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Center for Air Force History | ABD Hava Kuvvetleri Tarih Merkezi |
 | Maria Austria Instituut (MAI), Amsterdam | Maria Austria Instituut (MAI) (directions only) |
 | NDB-online (Neue Deutsche Biographie) | NDB-online (Neue Deutsche Biographie) |
+| Gedenkstätte Stille Helden (Silent Heroes Memorial Center, Berlin) | Sessiz Kahramanlar Anıt Merkezi (Gedenkstätte Stille Helden) |
+| Foundation Memorial to the Murdered Jews of Europe (Memorial Museums portal) | Avrupa’da Öldürülen Yahudiler Anıtı Vakfı (Memorial Museums portalı) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -820,3 +833,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | U.S. 101st Airborne Division | ABD 101. Hava İndirme Tümeni |
 | V-1 (flying bomb) | V-1 (spoken EN “V-one”, TR “V-bir”) |
 | “In Case of Failure” message (Eisenhower, 5 June 1944) | “başarısızlık hâlinde” mesajı |
+| Righteous Among the Nations | Uluslararası Dürüst (USHMM’s Turkish encyclopedia: “Uluslararası Dürüstler”), with the English in brackets |
+| regent (of Hungary) | naip (Macaristan naibi) |
+| consul general | başkonsolos |
