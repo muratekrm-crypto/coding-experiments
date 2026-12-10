@@ -42,3 +42,24 @@ export const CREW: readonly CrewDef[] = [
 
 /** Tube inlets are not crew, but they share the cap rule: at most this many placed (legs.permits). */
 export const INLET_CAP = 8;
+
+/**
+ * Busbots work a block of tiles in lanes, then drive to the nearest tube inlet
+ * to unload and come back. Their rate is a closed form of that cycle: sweeping
+ * (width x speed x density) for hopperSecs, then the round trip to the nearest
+ * inlet at travelMult times their sweeping speed, then unloadSecs. So keeping
+ * an inlet near the work pays: the base bot spends 81% of its time sweeping
+ * with an inlet 5 m away, 60% at 20 m and 36% at 60 m.
+ */
+export const BOT_TUNING = {
+  /** A block is this many tiles on a side: 4 x 4 tiles, about 8 m by 7 m on the crest. */
+  blockTiles: 4,
+  /** Cell rows one pass of a lane clears (about 0.85 m, the starting sweep width). */
+  laneRows: 4,
+  /** A bot's hopper holds this many seconds of sweeping. */
+  hopperSecs: 20,
+  /** Driving to and from the inlet, a bot goes this many times its sweeping speed. */
+  travelMult: 3,
+  /** Unloading at the inlet takes this long, seconds. */
+  unloadSecs: 2,
+} as const;

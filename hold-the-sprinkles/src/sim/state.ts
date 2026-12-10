@@ -15,8 +15,10 @@ import { generateWorld, type World } from './worldgen.ts';
 export const TICK_HZ = 60;
 export const DT = 1 / TICK_HZ;
 /**
- * Version of the GameState shape. 2: the economy (M2). 3: the Glazier's heading,
- * speed and hopper (M3). serialize.ts migrates older shapes.
+ * Version of the GameState shape. 2: the economy (M2). 3: logistics and crew
+ * (M3): the Glazier's heading, speed and hopper; travel; suction posts' work
+ * (an inlet's unused 'load' became 'acc'); busbots. serialize.ts migrates older
+ * shapes.
  */
 export const STATE_SCHEMA = 3;
 
@@ -130,6 +132,11 @@ export interface PlayerState {
   /** The Glazier: its own heading (steered; the camera stays free) and its speed along it, m/s (negative in reverse). */
   rideYaw: number;
   rideV: number;
+  /** Travel by tube or zipline: ticks left (0 when not travelling), where it ends, and how (0 tube, 1 zipline). */
+  travelT: number;
+  travelU: number;
+  travelV: number;
+  travelKind: number;
 }
 
 export interface Colony {
@@ -144,8 +151,17 @@ export interface Inlet {
   v: number;
   /** 0 = the Pass chute, 1 = a placed tube inlet, 2 = a suction post. */
   kind: number;
-  /** Sprinkles swallowed in the current second window, for the intake limit. */
-  load: number;
+  /** Suction posts: fractional sprinkles of work carried between crew updates (0 for other inlets). */
+  acc: number;
+}
+
+/** A busbot: the block of tiles it has been given, how far through its lanes it is, and carried work. */
+export interface BotState {
+  /** Block id (see crew.ts), or -1 when it has none. */
+  block: number;
+  /** Cells of the block worked through, in lane order (0..BLOCK_CELLS). */
+  k: number;
+  acc: number;
 }
 
 export interface GameState {
@@ -205,9 +221,12 @@ export interface GameState {
   valueBy: Float64Array;
 
   // --- logistics ---
+  /** The Pass chute first, then placed tube inlets and suction posts, in the order placed. */
   inlets: Inlet[];
   /** Ant colonies placed on the donut. */
   colonies: Colony[];
+  /** Busbots, one per unit owned. */
+  bots: BotState[];
 
   // --- the catalog ---
   /** Levels owned of every catalog item, in CATALOG order. */
@@ -251,8 +270,13 @@ export type SimEvent =
   | { t: 'cert'; zone: number; credit: boolean; mc: number }
   | { t: 'tileDone'; tile: number; src: number; n: number; bonus: number }
   | { t: 'zoneDone'; zone: number; bonus: number }
-  | { t: 'place'; kind: 'inlet' | 'colony'; index: number }
-  | { t: 'pickup'; kind: 'inlet' | 'colony' }
+  | { t: 'place'; kind: 'inlet' | 'colony' | 'post'; index: number }
+  | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' }
+  | { t: 'move'; kind: 'inlet' | 'colony' | 'post'; index: number }
+  | { t: 'assign'; bot: number; block: number; planner: boolean }
+  | { t: 'botDone'; bot: number; block: number }
+  | { t: 'travelStart'; kind: 'tube' | 'zip'; fromU: number; fromV: number; toU: number; toV: number; ticks: number }
+  | { t: 'travelEnd'; kind: 'tube' | 'zip' }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
@@ -263,9 +287,25 @@ export type SimEventType = SimEvent['t'];
 /**
  * Why a command did nothing (shown to the player in plain words). Placement:
  * 'edge' (too near the frosting edge), 'pad' (on the Pass pad), 'crowded' (too
- * near another of its kind), 'spot' (not a place on the donut at all).
+ * near another of its kind), 'spot' (not a place on the donut at all). Travel:
+ * 'notAtInlet' (a tube ride starts at an inlet), 'notAtZip' (the zipline at
+ * one of its anchors), 'travelling' (already on the way).
  */
-export type RefuseReason = 'money' | 'maxed' | 'locked' | 'planned' | 'notAtPass' | 'noPermit' | 'edge' | 'pad' | 'crowded' | 'spot' | 'unknown';
+export type RefuseReason =
+  | 'money'
+  | 'maxed'
+  | 'locked'
+  | 'planned'
+  | 'notAtPass'
+  | 'noPermit'
+  | 'edge'
+  | 'pad'
+  | 'crowded'
+  | 'spot'
+  | 'unknown'
+  | 'notAtInlet'
+  | 'notAtZip'
+  | 'travelling';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
@@ -308,6 +348,12 @@ export interface Sim {
   pourSaturated: boolean;
   /** Hookup: the inlet the player's collected sprinkles go straight down this tick, or -1. */
   hooked: number;
+  /** Suction posts: the tiles each one clears, nearest first, by position and radius. */
+  postTiles: Map<string, Int32Array>;
+  /** Per inlet: the tile a suction post is working (-1 when idle or not a post), for decoration. */
+  inletTarget: Int32Array;
+  /** Per busbot: the cell it is working (-1 when idle), for decoration. */
+  botCell: Int32Array;
 }
 
 export function freshDerived(): Derived {
@@ -348,6 +394,9 @@ export function attachSim(world: World, s: GameState): Sim {
     colonyTarget: new Int32Array(16).fill(-1),
     pourSaturated: false,
     hooked: -1,
+    postTiles: new Map(),
+    inletTarget: new Int32Array(32).fill(-1),
+    botCell: new Int32Array(16).fill(-1),
   };
   return sim;
 }
@@ -399,6 +448,10 @@ export function newGameState(world: World, mode: number): GameState {
       stepS: 0,
       rideYaw: SPAWN.yaw,
       rideV: 0,
+      travelT: 0,
+      travelU: 0,
+      travelV: 0,
+      travelKind: 0,
     },
     pouchN: 0,
     pouchMc: 0,
@@ -415,8 +468,9 @@ export function newGameState(world: World, mode: number): GameState {
     money: 0,
     earned: 0,
     valueBy: new Float64Array(SRC_COUNT),
-    inlets: [{ u: wrapTau(chute.x / R_MAJOR), v: chute.y / R_TUBE, kind: 0, load: 0 }],
+    inlets: [{ u: wrapTau(chute.x / R_MAJOR), v: chute.y / R_TUBE, kind: 0, acc: 0 }],
     colonies: [],
+    bots: [],
     levels: new Uint8Array(CATALOG.length),
     debt: 0,
     act: new Float64Array(ACT_COUNT),

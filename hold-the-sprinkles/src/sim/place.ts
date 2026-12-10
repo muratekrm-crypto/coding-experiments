@@ -1,41 +1,64 @@
-// Placing and picking up what the player puts on the donut: tube inlets (one
-// per permit) and ant colonies (one per colony level). Moving is free: picking
-// something up gives its permit back in full. Placement is checked here, so the
-// map, the world and the bots all follow the same rules.
+// Placing, moving and picking up what the player puts on the donut: tube
+// inlets (one per permit), ant colonies (one per colony level) and suction
+// posts (one per post level; a post is also a tube inlet). Moving is free, and
+// so is picking something up: its permit can be used again at once. Placement
+// is checked here, so the map, the world and the bots all follow the same rules.
 
 import { PLACE_TUNING } from '../content/place.ts';
-import { colonyCap } from './catalog.ts';
+import { colonyCap, postCap } from './catalog.ts';
 import { wrapTau } from './dmath.ts';
 import { R_TUBE, V_MAX, surfDist } from './geom.ts';
 import { endPour, endUnload } from './inlets.ts';
 import type { RefuseReason, Sim } from './state.ts';
 
-export type PlaceKind = 'inlet' | 'colony';
+export type PlaceKind = 'inlet' | 'colony' | 'post';
 
-/** Placed tube inlets (the Pass chute is not one of them). */
-export function placedInlets(sim: Sim): number {
+/** The inlet kind a placed thing is stored as (colonies are not inlets). */
+const INLET_KIND: Record<PlaceKind, number> = { inlet: 1, colony: -1, post: 2 };
+
+/** Placed things of an inlet kind (the Pass chute is not one of them). */
+function countKind(sim: Sim, kind: number): number {
   let n = 0;
-  for (const i of sim.s.inlets) if (i.kind === 1) n++;
+  for (const i of sim.s.inlets) if (i.kind === kind) n++;
   return n;
+}
+
+/** Placed tube inlets (the Pass chute and suction posts are not counted). */
+export function placedInlets(sim: Sim): number {
+  return countKind(sim, 1);
+}
+
+/** Placed suction posts. */
+export function placedPosts(sim: Sim): number {
+  return countKind(sim, 2);
 }
 
 /** How many more of a kind may be placed. */
 export function freeToPlace(sim: Sim, kind: PlaceKind): number {
   if (kind === 'inlet') return Math.round(sim.d.inletPermits) - placedInlets(sim);
+  if (kind === 'post') return postCap(sim.d) - placedPosts(sim);
   return colonyCap(sim.d) - sim.s.colonies.length;
 }
 
-/** Why (u, v) is not a good spot for a new one, or null when it is. */
-export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number): RefuseReason | null {
+/**
+ * Why (u, v) is not a good spot for a new one (or for moving one there, when
+ * `self` names the one being moved, which does not crowd itself), or null when
+ * it is. Posts are inlets: they keep the inlets' spacing from every inlet.
+ */
+export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number, self = -1): RefuseReason | null {
   if (!Number.isFinite(u) || !Number.isFinite(v)) return 'spot';
-  if (freeToPlace(sim, kind) <= 0) return 'noPermit';
+  if (self < 0 && freeToPlace(sim, kind) <= 0) return 'noPermit';
   if (Math.abs(v) > V_MAX - PLACE_TUNING.edgeClear / R_TUBE) return 'edge';
   if (surfDist(u, v, 0, 0) < PLACE_TUNING.padClear) return 'pad';
   const s = sim.s;
-  if (kind === 'inlet') {
-    for (const i of s.inlets) if (surfDist(u, v, i.u, i.v) < PLACE_TUNING.inletSpacing) return 'crowded';
+  if (kind === 'colony') {
+    for (let k = 0; k < s.colonies.length; k++) {
+      if (k !== self && surfDist(u, v, s.colonies[k].u, s.colonies[k].v) < PLACE_TUNING.colonySpacing) return 'crowded';
+    }
   } else {
-    for (const c of s.colonies) if (surfDist(u, v, c.u, c.v) < PLACE_TUNING.colonySpacing) return 'crowded';
+    for (let k = 0; k < s.inlets.length; k++) {
+      if (k !== self && surfDist(u, v, s.inlets[k].u, s.inlets[k].v) < PLACE_TUNING.inletSpacing) return 'crowded';
+    }
   }
   return null;
 }
@@ -48,25 +71,36 @@ export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean 
   }
   const s = sim.s;
   const uu = wrapTau(u);
-  if (kind === 'inlet') {
-    s.inlets.push({ u: uu, v, kind: 1, load: 0 });
-    sim.ev.push({ t: 'place', kind, index: s.inlets.length - 1 });
-  } else {
+  if (kind === 'colony') {
     s.colonies.push({ u: uu, v, acc: 0 });
     sim.ev.push({ t: 'place', kind, index: s.colonies.length - 1 });
+  } else {
+    s.inlets.push({ u: uu, v, kind: INLET_KIND[kind], acc: 0 });
+    sim.ev.push({ t: 'place', kind, index: s.inlets.length - 1 });
   }
   return true;
 }
 
-/** Pick up a placed inlet or colony, for free; its permit can be used again at once. */
+/** True when `index` names a placed thing of this kind. */
+function isKind(sim: Sim, kind: PlaceKind, index: number): boolean {
+  if (!Number.isInteger(index)) return false;
+  if (kind === 'colony') return sim.s.colonies[index] !== undefined;
+  const inl = sim.s.inlets[index];
+  return inl !== undefined && inl.kind === INLET_KIND[kind];
+}
+
+/** Pick up a placed inlet, colony or post, for free; its permit can be used again at once. */
 export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
   const s = sim.s;
-  if (kind === 'inlet') {
-    const inl = s.inlets[index];
-    if (!inl || inl.kind !== 1) {
-      sim.ev.push({ t: 'refused', why: 'unknown' });
-      return false;
-    }
+  if (!isKind(sim, kind, index)) {
+    sim.ev.push({ t: 'refused', why: 'unknown' });
+    return false;
+  }
+  if (kind === 'colony') {
+    s.colonies.splice(index, 1);
+    sim.colonyTiles.splice(index, 1);
+    sim.colonyKey.splice(index, 1);
+  } else {
     if (s.pourInlet === index) endPour(sim);
     if (s.unloadInlet === index) endUnload(sim);
     s.inlets.splice(index, 1);
@@ -75,15 +109,42 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
     // the hookup is worked out again next tick; until then it must not point at the wrong inlet
     if (sim.hooked === index) sim.hooked = -1;
     else if (sim.hooked > index) sim.hooked--;
-  } else {
-    if (!s.colonies[index]) {
-      sim.ev.push({ t: 'refused', why: 'unknown' });
-      return false;
-    }
-    s.colonies.splice(index, 1);
-    sim.colonyTiles.splice(index, 1);
-    sim.colonyKey.splice(index, 1);
+    sim.inletTarget.copyWithin(index, index + 1);
   }
   sim.ev.push({ t: 'pickup', kind });
+  return true;
+}
+
+/**
+ * Move a placed inlet, colony or post to (u, v) in one go (from the map, say):
+ * the same rules as placing, without needing a free permit, and every index
+ * stays as it was. A pour or an unload into a moved inlet ends.
+ */
+export function move(sim: Sim, kind: PlaceKind, index: number, u: number, v: number): boolean {
+  const s = sim.s;
+  if (!isKind(sim, kind, index)) {
+    sim.ev.push({ t: 'refused', why: 'unknown' });
+    return false;
+  }
+  const why = spotRefusal(sim, kind, u, v, index);
+  if (why) {
+    sim.ev.push({ t: 'refused', why });
+    return false;
+  }
+  const uu = wrapTau(u);
+  if (kind === 'colony') {
+    const c = s.colonies[index];
+    c.u = uu;
+    c.v = v;
+    c.acc = 0;
+  } else {
+    if (s.pourInlet === index) endPour(sim);
+    if (s.unloadInlet === index) endUnload(sim);
+    const inl = s.inlets[index];
+    inl.u = uu;
+    inl.v = v;
+    inl.acc = 0;
+  }
+  sim.ev.push({ t: 'move', kind, index });
   return true;
 }

@@ -33,7 +33,8 @@ export function recordActivity(sim: Sim): void {
   const full = sim.hooked < 0 && (riding ? s.hopperN >= sim.d.hopperCap : s.pouchN >= sim.d.pouchCap);
   const using = s.tick - p.lastUse <= WORK_GRACE;
   let a: number;
-  if (s.pourInlet >= 0) a = ACT_POUR;
+  if (p.travelT > 0) a = ACT_WALK; // getting somewhere, if faster than walking
+  else if (s.pourInlet >= 0) a = ACT_POUR;
   else if (full && (!moving || s.tick === p.lastUse)) a = ACT_FULL;
   else if (using && !full) a = ACT_WORK;
   else if (s.unloadInlet >= 0) a = ACT_POUR;

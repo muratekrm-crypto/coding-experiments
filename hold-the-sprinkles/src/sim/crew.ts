@@ -1,13 +1,20 @@
-// Crew, simulated as rates over tiles (never as thousands of objects). M2 has
-// the ants: each colony carries sprinkles from the nearest unfinished tiles
-// within its range back to its box, where they are paid for at once. Crew stop
-// at uncertified zones, never take the last sprinkle and never pick up finds.
-// What the player sees (ant lines) is decoration driven by colonyTarget.
+// Crew, simulated as rates over tiles (never as thousands of objects):
+//  - ants: each colony carries sprinkles from the nearest unfinished tiles
+//    within its range back to its box, where they are paid for at once;
+//  - suction posts: each post (an inlet of kind 2) clears the tiles within its
+//    radius, nearest first, straight down its own tube;
+//  - busbots: each bot sweeps the block of tiles it was given, lane by lane, and
+//    drives to the nearest inlet to unload (a closed form: see BOT_TUNING).
+// Crew stop at uncertified zones, never take the last sprinkle and never pick
+// up finds. What the player sees (ant lines, posts pulling, bots in their lanes)
+// is decoration driven by colonyTarget, inletTarget and botCell.
 
+import { BOT_TUNING } from '../content/crew.ts';
+import { botCap } from './catalog.ts';
 import { wrapPi } from './dmath.ts';
-import { CELL_H, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX, surfDist, tileCenterU, tileCenterV } from './geom.ts';
+import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { pay, removeBits, tileOriginCell } from './removal.ts';
-import { DT, SRC_ANTS, type Sim } from './state.ts';
+import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type Sim } from './state.ts';
 
 /** Crew act every this many ticks (10 Hz). */
 export const CREW_EVERY = 6;
@@ -133,10 +140,278 @@ function antsWork(sim: Sim, i: number, want: number): number {
   return got;
 }
 
+// --- suction posts -----------------------------------------------------------------
+
+function postTiles(sim: Sim, u: number, v: number): Int32Array {
+  const key = `${u}|${v}|${sim.d.postRadius}`;
+  let tiles = sim.postTiles.get(key);
+  if (!tiles) {
+    if (sim.postTiles.size >= 64) sim.postTiles.clear();
+    tiles = tilesInRange(u, v, sim.d.postRadius);
+    sim.postTiles.set(key, tiles);
+  }
+  return tiles;
+}
+
+/** True when the post at inlet index i has nothing left to clear. */
+export function postIdle(sim: Sim, i: number): boolean {
+  const s = sim.s;
+  const w = sim.world;
+  const inl = s.inlets[i];
+  const tiles = postTiles(sim, inl.u, inl.v);
+  for (let k = 0; k < tiles.length; k++) {
+    const t = tiles[k];
+    if (s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[w.tileZone[t]] === 1) return false;
+  }
+  return true;
+}
+
+/** The post at inlet index i pulls up to `want` sprinkles from the nearest workable tiles in its circle. */
+function postWork(sim: Sim, i: number, want: number): number {
+  const s = sim.s;
+  const w = sim.world;
+  const inl = s.inlets[i];
+  const tiles = postTiles(sim, inl.u, inl.v);
+  let got = 0;
+  let target = -1;
+  for (let k = 0; k < tiles.length && got < want; k++) {
+    const t = tiles[k];
+    if (s.tileDone[t] !== 0 || s.tileRem[t] === 0) continue;
+    const zone = w.tileZone[t];
+    if (s.zoneCert[zone] !== 1) continue;
+    target = t;
+    const val = sim.valTool[zone];
+    for (let q = 0; q < 64 && got < want && s.tileDone[t] === 0; q++) {
+      const cell = antOrderCell(inl.u, inl.v, t, q);
+      let m = s.rem[cell];
+      if (m === 0) continue;
+      let bits = 0;
+      let n = 0;
+      while (m !== 0 && n < want - got) {
+        const bit = m & -m;
+        m ^= bit;
+        bits |= bit;
+        n++;
+      }
+      const took = removeBits(sim, cell, bits, SRC_POSTS);
+      if (took > 0) {
+        const mc = val * took;
+        s.valueBy[SRC_POSTS] += mc;
+        pay(sim, mc);
+        got += took;
+      }
+    }
+  }
+  if (i < sim.inletTarget.length) sim.inletTarget[i] = target;
+  return got;
+}
+
+// --- busbots ---------------------------------------------------------------------
+
+const BT = BOT_TUNING.blockTiles;
+/** Blocks around the ring and across the tube, and in all. */
+export const BLOCKS_U = TU / BT;
+export const BLOCKS_V = TV / BT;
+export const BLOCKS = BLOCKS_U * BLOCKS_V;
+const SIDE = BT * 8; // cells on a block's side
+/** Cells in a block, worked in lane order. */
+export const BLOCK_CELLS = SIDE * SIDE;
+const LANE_ROWS = BOT_TUNING.laneRows;
+const LANE_CELLS = LANE_ROWS * SIDE;
+
+export function blockOfTile(t: number): number {
+  return Math.floor((t >>> TU_SHIFT) / BT) * BLOCKS_U + Math.floor((t & (TU - 1)) / BT);
+}
+export function blockCenterU(b: number): number {
+  return ((b % BLOCKS_U) * SIDE + SIDE / 2) * DU;
+}
+export function blockCenterV(b: number): number {
+  return -V_MAX + (Math.floor(b / BLOCKS_U) * SIDE + SIDE / 2) * DV;
+}
+
+/**
+ * The k-th cell (0..BLOCK_CELLS-1) of block b in the order a bot sweeps it: in
+ * lanes LANE_ROWS cells tall across the block, each lane the other way from the
+ * one before, a column of the lane at a time.
+ */
+export function botCellOf(b: number, k: number): number {
+  const bi = b % BLOCKS_U;
+  const bj = Math.floor(b / BLOCKS_U);
+  const lane = Math.floor(k / LANE_CELLS);
+  const rest = k - lane * LANE_CELLS;
+  const col = Math.floor(rest / LANE_ROWS);
+  const r = rest - col * LANE_ROWS;
+  const j = bj * SIDE + lane * LANE_ROWS + r;
+  const i = bi * SIDE + ((lane & 1) === 0 ? col : SIDE - 1 - col);
+  return (j << GU_SHIFT) | i;
+}
+
+/** True when a tile is waiting for crew: unfinished, not empty, in a certified zone. */
+function workableTile(sim: Sim, t: number): boolean {
+  const s = sim.s;
+  return s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[sim.world.tileZone[t]] === 1;
+}
+
+/** True when a block holds any tile waiting for crew. */
+export function blockWorkable(sim: Sim, b: number): boolean {
+  const bi = b % BLOCKS_U;
+  const bj = Math.floor(b / BLOCKS_U);
+  for (let tj = bj * BT; tj < (bj + 1) * BT; tj++) {
+    for (let ti = bi * BT; ti < (bi + 1) * BT; ti++) if (workableTile(sim, (tj << TU_SHIFT) | ti)) return true;
+  }
+  return false;
+}
+
+/** Surface distance from (u, v) to the nearest tube inlet of any kind. */
+export function nearestInletDist(sim: Sim, u: number, v: number): number {
+  let best = Infinity;
+  for (const inl of sim.s.inlets) {
+    const d = surfDist(u, v, inl.u, inl.v);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/**
+ * Share of its time a bot working block b spends sweeping, the rest going on
+ * round trips to the nearest inlet and unloading there (BOT_TUNING).
+ */
+export function botDuty(sim: Sim, b: number): number {
+  const dist = nearestInletDist(sim, blockCenterU(b), blockCenterV(b));
+  const trip = (2 * dist) / (sim.d.botSpeed * BOT_TUNING.travelMult) + BOT_TUNING.unloadSecs;
+  return BOT_TUNING.hopperSecs / (BOT_TUNING.hopperSecs + trip);
+}
+
+/** Sprinkles a second one bot takes from a fresh block b (the rate the map and the Time Clock quote). */
+export function botRate(sim: Sim, b: number): number {
+  return sim.d.botWidth * sim.d.botSpeed * DENSITY * botDuty(sim, b);
+}
+
+/**
+ * The nearest block to block `from` that holds work and that no other bot has,
+ * or -1. Searched ring by ring outward; a ring can be stopped at once it is
+ * further than the best candidate so far.
+ */
+export function nextBlock(sim: Sim, from: number, bot: number): number {
+  const bots = sim.s.bots;
+  const fi = from % BLOCKS_U;
+  const fj = Math.floor(from / BLOCKS_U);
+  const fu = blockCenterU(from);
+  const fv = blockCenterV(from);
+  // the narrowest a block gets (on the hole side), metres
+  const minSide = Math.min(SIDE * DU * (R_MAJOR - R_TUBE), SIDE * CELL_H);
+  let best = -1;
+  let bestD = Infinity;
+  const maxR = Math.max(BLOCKS_U / 2, BLOCKS_V);
+  for (let r = 0; r <= maxR; r++) {
+    if ((r - 1) * minSide > bestD) break;
+    for (let dj = -r; dj <= r; dj++) {
+      const bj = fj + dj;
+      if (bj < 0 || bj >= BLOCKS_V) continue;
+      const edge = dj === -r || dj === r;
+      for (let di = -r; di <= r; di += edge ? 1 : 2 * r) {
+        const bi = (((fi + di) % BLOCKS_U) + BLOCKS_U) % BLOCKS_U;
+        const b = bj * BLOCKS_U + bi;
+        if (b === from && r > 0) continue;
+        let taken = false;
+        for (let o = 0; o < bots.length; o++) if (o !== bot && bots[o].block === b) taken = true;
+        if (taken || !blockWorkable(sim, b)) continue;
+        const d = surfDist(fu, fv, blockCenterU(b), blockCenterV(b));
+        if (d < bestD || (d === bestD && b < best)) {
+          bestD = d;
+          best = b;
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/** Add the bots the fleet has grown by (they arrive with no block). */
+export function syncBots(sim: Sim): void {
+  const cap = botCap(sim.d);
+  while (sim.s.bots.length < cap) sim.s.bots.push({ block: -1, k: 0, acc: 0 });
+}
+
+/**
+ * Bot i sweeps on for `secs` seconds: it covers width x speed x duty square
+ * metres of its block's lanes and takes everything on them. Finished tiles and
+ * uncertified ones it plans around at no cost. At the end of its block it waits
+ * for the player, or, with the route planner, takes the nearest block with work.
+ */
+function botWork(sim: Sim, i: number, secs: number): void {
+  const s = sim.s;
+  const w = sim.world;
+  const b = s.bots[i];
+  if (b.block < 0 || b.k >= BLOCK_CELLS) {
+    if (i < sim.botCell.length) sim.botCell[i] = -1;
+    return;
+  }
+  b.acc += sim.d.botWidth * sim.d.botSpeed * botDuty(sim, b.block) * secs;
+  while (b.k < BLOCK_CELLS) {
+    const cell = botCellOf(b.block, b.k);
+    const t = tileOfCell(cell);
+    if (!workableTile(sim, t)) {
+      b.k++;
+      continue;
+    }
+    const area = ROW_AREA[cell >>> GU_SHIFT];
+    if (b.acc < area) break;
+    b.acc -= area;
+    b.k++;
+    let m = s.rem[cell];
+    if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+    if (m === 0) continue;
+    const took = removeBits(sim, cell, m, SRC_BOTS);
+    if (took > 0) {
+      const mc = sim.valTool[w.tileZone[t]] * took;
+      s.valueBy[SRC_BOTS] += mc;
+      pay(sim, mc);
+    }
+  }
+  if (b.k < BLOCK_CELLS) {
+    if (i < sim.botCell.length) sim.botCell[i] = botCellOf(b.block, b.k);
+    return;
+  }
+  // the block is done: nothing is banked while the bot waits
+  b.acc = 0;
+  if (i < sim.botCell.length) sim.botCell[i] = -1;
+  if (sim.d.botPlanner >= 1) {
+    const next = nextBlock(sim, b.block, i);
+    if (next >= 0) {
+      b.block = next;
+      b.k = 0;
+      sim.ev.push({ t: 'assign', bot: i, block: next, planner: true });
+      return;
+    }
+  }
+  sim.ev.push({ t: 'botDone', bot: i, block: b.block });
+}
+
+/** Give bot i a block of tiles to sweep, or take its block away (-1). */
+export function assignBot(sim: Sim, i: number, block: number): boolean {
+  const s = sim.s;
+  if (!Number.isInteger(i) || i < 0 || i >= s.bots.length) {
+    sim.ev.push({ t: 'refused', why: 'unknown' });
+    return false;
+  }
+  if (!Number.isInteger(block) || block < -1 || block >= BLOCKS) {
+    sim.ev.push({ t: 'refused', why: 'spot' });
+    return false;
+  }
+  const b = s.bots[i];
+  b.block = block;
+  b.k = 0;
+  b.acc = 0;
+  sim.ev.push({ t: 'assign', bot: i, block, planner: false });
+  return true;
+}
+
 export function updateCrew(sim: Sim): void {
   const s = sim.s;
   if (s.tick % CREW_EVERY !== 0) return;
-  const step = sim.d.antRate * CREW_EVERY * DT;
+  const secs = CREW_EVERY * DT;
+  const step = sim.d.antRate * secs;
   for (let i = 0; i < s.colonies.length; i++) {
     const c = s.colonies[i];
     c.acc += step;
@@ -146,5 +421,17 @@ export function updateCrew(sim: Sim): void {
     // nothing left in range: the colony stands idle and banks nothing
     c.acc = got < want ? 0 : c.acc - want;
   }
+  const pull = sim.d.postPull * secs;
+  for (let i = 0; i < s.inlets.length; i++) {
+    const inl = s.inlets[i];
+    if (inl.kind !== 2) continue;
+    inl.acc += pull;
+    const want = Math.floor(inl.acc);
+    if (want <= 0) continue;
+    const got = postWork(sim, i, want);
+    inl.acc = got < want ? 0 : inl.acc - want;
+  }
+  syncBots(sim);
+  for (let i = 0; i < s.bots.length; i++) botWork(sim, i, secs);
 }
 
