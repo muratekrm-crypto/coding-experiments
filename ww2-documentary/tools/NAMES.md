@@ -548,3 +548,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Shch-213 (Soviet submarine) | Şç-213 (capitals ŞÇ-213) |
 | the Wannsee Conference | Wannsee Konferansı |
 | the Warsaw ghetto | Varşova gettosu (capitals VARŞOVA GETTOSU) |
+| carrier (aircraft carrier) | uçak gemisi |
+| dive bomber | pike bombardıman uçağı |
