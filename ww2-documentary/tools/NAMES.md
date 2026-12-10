@@ -249,6 +249,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Sidney Blau | Sidney Blau | U.S. Army Signal Corps photographer (Dachau, 30 April 1945) |
 | Ole Ventegodt | Ole Ventegodt | author of Lex’s signed article “Wilhelm Gustloff” (Den Store Danske; episode 37) |
 | Melissa Müller | Melissa Müller | author (Anne Frank: The Biography, 1998; episode 37) |
+| Amanda Williams | Amanda Williams | host, MacArthur Memorial Podcast (caption source, episode 35) |
 
 ## Places
 | English | Turkish |
