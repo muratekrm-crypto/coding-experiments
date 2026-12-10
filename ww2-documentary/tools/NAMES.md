@@ -225,6 +225,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Friedrich Olbricht | Friedrich Olbricht (capitals FRİEDRİCH OLBRİCHT) | German general; shot the night of 20–21 July 1944 |
 | Miklós Horthy | Miklós Horthy | regent of Hungary (Turkish “Macaristan naibi”) |
 | Selahattin Ülkümen | Selahattin Ülkümen | Turkish consul general on Rhodes (Turkish “Türk başkonsolosu”); recognised by Yad Vashem as Righteous Among the Nations (1989) |
+| Joe Rosenthal | Joe Rosenthal | Associated Press photographer; photographed the second flag-raising on Mount Suribachi, 23 February 1945 |
+| G. Beyer | G. Beyer | photographer (ADN-ZB), as the Bundesarchiv credits the Dresden photograph |
+| Roman Töppel | Roman Töppel | historian (Dresden, 2010) |
+| Whitman S. Bartley | Whitman S. Bartley | historian (U.S. Marine Corps, Iwo Jima: Amphibious Epic, 1954) |
+| İsmail Soysal | İsmail Soysal | historian (Türkiye’s treaties, 1982) |
 
 ## Places
 | English | Turkish |
@@ -521,6 +526,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Königsberg | Königsberg (map label königsberg) |
 | the Bendlerblock (Berlin) | Bendlerblock |
 | Türkiye (map label) | Türkiye (map label türkiye, for a plate’s “TURKEY”) |
+| Yalta (Crimea) | Yalta |
+| Dresden | Dresden |
+| Iwo Jima | Iwo Jima (capitals IWO JİMA) |
+| Mount Suribachi (Iwo Jima) | Suribachi Dağı (capitals SURİBACHİ DAĞI) |
+| Remagen | Remagen |
+| Cologne | Köln |
+| Bonn | Bonn |
+| Tokyo | Tokyo |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -642,6 +655,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | NDB-online (Neue Deutsche Biographie) | NDB-online (Neue Deutsche Biographie) |
 | Gedenkstätte Stille Helden (Silent Heroes Memorial Center, Berlin) | Sessiz Kahramanlar Anıt Merkezi (Gedenkstätte Stille Helden) |
 | Foundation Memorial to the Murdered Jews of Europe (Memorial Museums portal) | Avrupa’da Öldürülen Yahudiler Anıtı Vakfı (Memorial Museums portalı) |
+| Dresden Historians’ Commission (Historikerkommission, 2010) | Dresden Tarihçiler Komisyonu |
+| Associated Press (AP) | Associated Press |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -836,3 +851,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Righteous Among the Nations | Uluslararası Dürüst (USHMM’s Turkish encyclopedia: “Uluslararası Dürüstler”), with the English in brackets |
 | regent (of Hungary) | naip (Macaristan naibi) |
 | consul general | başkonsolos |
+| Yalta Conference (4–11 February 1945) | Yalta Konferansı |
+| the Big Three | Üç Büyükler |
+| U.S. Marines | ABD deniz piyadeleri |
+| Associated Nations (Yalta protocol) | Ortak Milletler (the term of the Assembly’s minutes) |
+| Declaration by United Nations (1 January 1942) | Birleşmiş Milletler Beyannamesi |
+| Protocol of Proceedings of the Crimea Conference | Kırım Konferansı Görüşmeler Protokolü |
+| A Decade of American Foreign Policy (U.S. Senate, 1950) | A Decade of American Foreign Policy (title kept) |
+| town hall tower (Dresden) | belediye binası kulesi |
