@@ -77,7 +77,15 @@ Last updated: 2026-12-10
 - Batch C rights and leads (so far): ep26's Hamburg photograph, bpk-Bildagentur no. 30018945 (licence from bpk;
   GHDI serves only 1,200 px, so order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is
   still "search for:" (Istituto Luce answered "Access Denied"; IWM and British Pathé untried); GHDI's aerial film
-  of Hamburg (Bundesarchiv B 114282-1) not viewed, a possible replacement for ep26 scene 7.
+  of Hamburg (Bundesarchiv B 114282-1) not viewed, a possible replacement for ep26 scene 7. ep30: USHMM's scan of
+  the Birkenau plan; TBMM minutes page 98 (scan and licence); photograph 77227 (USHMM / Yad Vashem). ep28: NARA
+  films 111-ADC-310, -301, -335. ep27: Yad Vashem's Duckwitz portrait; USHMM map. ep25: USHMM ghetto map. ep24:
+  DHM F 52/1073a (also akg-images and Stadtarchiv Ulm), F 60/635 and F 60/1691 (full-resolution scans). ep23:
+  Resmî Gazete page (licence).
+- Months with no dated event of their own (month coverage passes on the episodes' spans): January 1940 (ep07),
+  January–February 1941 (ep11), March 1943 (ep25); June 1943 depends on ep26 and February 1944 on ep29 — confirm
+  at stage 5.
+- ep23/ep24: the day the capital-tax lists were posted is in no source read; no episode claims it.
 - Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
   licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
   House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
@@ -152,8 +160,9 @@ university scholarly project (used in S.8). Internet Archive full-text search so
 - Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
   report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
   Drafts committed: ep28 (b1ba53c, 74 s), ep27 (0599619, 72 s), ep23 and ep25 (12d2085, 78 s and 76 s), ep26
-  (76 s; series row S.13 corrected with it); their second checks are running or next. ep24: writer adding
-  the first Aşkale departures, 27 January 1943 (Decision 31; at most 84 s). ep29, ep30: writing.
+  (76 s; series row S.13 corrected with it), ep30 (d471cb7, 74 s), ep24 (2789938, 84 s: the first departures for
+  Aşkale, 27 January 1943, as a scene of its own; Decision 31); their second checks are running. ep28 is being
+  revised after its second check (F1–F8; the Lublin-district shootings, at most 82 s). ep29: writing.
 - Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
   cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
   Its independent re-check (`_work/second-check/stage5-reading-recheck.md`) found 16 points, R1–R16 (scope words lost
@@ -162,5 +171,5 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   no word); ep05's Churchill line moved from the card to the caption.
   check_reading.py: stamp only with a date, language-named translation markers, Turkish capitals (ef35bf1).
 - Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Since then:
-  ep28 74 s (−2), ep10 78 s (+1): 3454 s = 57:34. Allowed on top: ep24 up to 84 s (+6, the Aşkale scene) and ep28 up
-  to 82 s (+8, Erntefest): at most 3468 s = 57:48. Batches D–E are written at or under plan.
+  ep28 74 s (−2), ep10 78 s (+1), ep24 84 s (+6, the Aşkale scene): 3460 s = 57:40. Allowed on top: ep28 up to
+  82 s (+8, Erntefest): at most 3468 s = 57:48. Batches D–E are written at or under plan.
