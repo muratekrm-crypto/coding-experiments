@@ -17,6 +17,8 @@ the output format you will reuse), and `tools/EPISODE_WORKFLOW.md` §5, §6a and
 - What changed: `git diff <commit> -- episodes/epNN.en.md episodes/epNN.tr.md verification/epNN.md
   verification/series.md`, where `<commit>` is the version the second check read (given in your task).
 - The current files in full: the changes have to fit the whole episode (timings, order, both languages).
+- Read only the files these instructions and your task name: not the series lead's private notes
+  (`_work/lead-notes/`), not another episode's findings, resolutions or re-checks.
 
 ## Three passes
 
