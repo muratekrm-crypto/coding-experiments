@@ -444,6 +444,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Imphal | İmphal (map “imphal”) |
 | Kohima | Kohima |
 | the Chindwin (river) | Chindwin |
+| the Atlantic Ocean | Atlantik Okyanusu (map “atlantik okyanusu”) |
+| the North Atlantic | Kuzey Atlantik |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |

@@ -86,6 +86,10 @@ Last updated: 2026-12-10
   January–February 1941 (ep11), March 1943 (ep25); June 1943 depends on ep26 and February 1944 on ep29 — confirm
   at stage 5.
 - ep23/ep24: the day the capital-tax lists were posted is in no source read; no episode claims it.
+- ep27 (decision on F3 of its second check): the Bengal famine's death estimates are in the caption only, with their
+  owners and spans — every count runs past the episode's months and none stops at October 1943; a named departure
+  from the director's caution (decisions table).
+- February 1944 (ep29) has no dated event of its own either; add it to the months list above at stage 5.
 - Batch B rights and fees: Bundesarchiv Bild 183-B22631 and Bild 183-J20503 (ep22) are not free of charge (order and
   licence both); ep21's Warsaw ghetto photograph (USHMM pa19592) needs the USHMM licence and the Ghetto Fighters'
   House agency agreement; ep13's ZaöRV page (© Max-Planck-Institut) and Zarya Vostoka page (National Parliamentary
@@ -162,7 +166,9 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   Drafts committed: ep28 (b1ba53c, 74 s), ep27 (0599619, 72 s), ep23 and ep25 (12d2085, 78 s and 76 s), ep26
   (76 s; series row S.13 corrected with it), ep30 (d471cb7, 74 s), ep24 (2789938, 84 s: the first departures for
   Aşkale, 27 January 1943, as a scene of its own; Decision 31); their second checks are running. ep28 is being
-  revised after its second check (F1–F8; the Lublin-district shootings, at most 82 s). ep29: writing.
+  revised after its second check (F1–F8; the Lublin-district shootings, at most 82 s). ep29 (b7c4c1c, 72 s): second
+  check running. ep25 (8 findings) and ep27 (9 findings) back from their second checks; writers meeting them (ep25 at
+  most 79 s: the Warsaw counts are SS commander Stroop's own and must be labelled so).
 - Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
   cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
   Its independent re-check (`_work/second-check/stage5-reading-recheck.md`) found 16 points, R1–R16 (scope words lost
