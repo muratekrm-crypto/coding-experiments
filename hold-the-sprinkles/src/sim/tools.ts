@@ -343,10 +343,11 @@ function useScraper(sim: Sim, held: boolean): void {
   const cv = p.v + (bx * sy) / R_TUBE;
   const half = d.bladeWidth * 0.5;
   const halfLen = fwd * 0.5;
-  // gather sprinkles inside the oriented rectangle
+  // gather sprinkles inside the oriented rectangle; those in uncertified zones are only counted
   const s0 = sim.s;
   const w = sim.world;
   _cand.n = 0;
+  let blocked = 0;
   const reach = Math.sqrt(half * half + halfLen * halfLen);
   const ri = Math.ceil(reach / (ring * DU)) + 1;
   const rj = Math.ceil(reach / CELL_H) + 1;
@@ -360,7 +361,7 @@ function useScraper(sim: Sim, held: boolean): void {
       let m = s0.rem[cell];
       if (m === 0) continue;
       if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
-      if (s0.zoneCert[w.tileZone[tileOfCell(cell)]] !== 1) continue;
+      const certified = s0.zoneCert[w.tileZone[tileOfCell(cell)]] === 1;
       while (m !== 0) {
         const bit = m & -m;
         m ^= bit;
@@ -371,6 +372,10 @@ function useScraper(sim: Sim, held: boolean): void {
         const a = dx * cy + dy * sy;
         const b = -dx * sy + dy * cy;
         if (a < -halfLen || a > halfLen || b < -half || b > half) continue;
+        if (!certified) {
+          blocked++;
+          continue;
+        }
         if (_cand.n < MAX_AREA) {
           _cand.cell[_cand.n] = cell;
           _cand.slot[_cand.n] = slot;
@@ -382,6 +387,7 @@ function useScraper(sim: Sim, held: boolean): void {
   }
   const n = takeCandidates(sim, room, SRC_SCRAPER);
   if (n > 0) p.load = TOOL_TUNING.bladeLoadTicks;
+  else if (blocked > 0) blockedEvent(sim, 'cert');
 }
 
 export function useTool(sim: Sim, inp: InputFrame): void {

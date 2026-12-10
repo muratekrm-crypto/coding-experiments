@@ -46,6 +46,8 @@ export interface GameParts {
   screenOpen?: () => boolean;
   /** Interface memory to store with the save. */
   uiMemory?: () => UiMemory;
+  /** The Supply Locker has been opened at least once in this shift. */
+  lockerSeen?: () => boolean;
   /** Once per display frame, after the HUD (screens over the world). */
   onFrame?: (dt: number) => void;
 }
@@ -210,6 +212,7 @@ export class Game {
     };
     controls.currentTool = () => this.sim.s.p.tool;
     renderer.setGhost(it.ghost.on ? it.placing : null, it.ghost.u, it.ghost.v, it.ghost.ok, it.ghost.radius);
+    renderer.setLockerCall(this.parts.lockerSeen ? !this.parts.lockerSeen() : false);
     const tanV = Math.tan((renderer.camera.fov * Math.PI) / 360);
     const tanH = tanV * renderer.camera.aspect;
     const w = window.innerWidth;

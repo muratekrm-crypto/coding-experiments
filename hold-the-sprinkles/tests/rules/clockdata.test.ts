@@ -17,15 +17,22 @@ import {
   H_W,
   HIST_LEN,
   HIST_TICKS,
+  REGIONS,
+  attachSim,
   buy,
   clearDirty,
   deriveStats,
+  encodeRegion,
+  makeHeader,
   neutralInput,
   recent,
+  refreshDerived,
+  restoreState,
   step,
+  type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
-import { REPORT_MIN_SECS, activityShares, rateRows, removalSeries, suggestion, type ActivityShares } from '../../src/ui/clockdata.ts';
+import { REPORT_MIN_SECS, activityShares, earnRate, rateRows, removalSeries, suggestion, type ActivityShares } from '../../src/ui/clockdata.ts';
 import { fmtAbout, fmtNum, fmtStat, itemValues, paybackText } from '../../src/ui/values.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
@@ -108,6 +115,25 @@ describe('the Time Clock numbers', () => {
     expect(after[1].perSec).toBe(0);
     expect(after[1].trend).toBe(0);
     expect(G_ANTS).not.toBe(G_HAND);
+  });
+
+  it('gives the HUD one rate for the whole shift, from the saved record, so a loaded shift shows the same', () => {
+    expect(earnRate(newSim())).toEqual({ mcPerMin: 0, secs: 0 });
+    const sim = session(150);
+    const r = earnRate(sim);
+    expect(r.secs).toBeGreaterThanOrEqual(60);
+    expect(r.mcPerMin).toBeGreaterThan(0);
+    expect(r.mcPerMin).toBeCloseTo(
+      rateRows(sim).reduce((a, x) => a + x.mcPerMin, 0),
+      6,
+    );
+    // what Continue shows: the same shift, loaded from its save, has exactly the same rate
+    const regions: Uint8Array[] = [];
+    for (let k = 0; k < REGIONS; k++) regions.push(encodeRegion(sim.world, sim.s, k));
+    const header = JSON.parse(JSON.stringify(makeHeader(sim.s))) as SaveHeader;
+    const back = attachSim(sim.world, restoreState(sim.world, header, regions, sim.s.tileDone.slice()));
+    refreshDerived(back);
+    expect(earnRate(back)).toEqual(r);
   });
 
   it('calls a trend only against a whole minute before, and only outside the dead band', () => {

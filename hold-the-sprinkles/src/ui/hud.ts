@@ -8,7 +8,7 @@ import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import type { Target } from '../app/interact.ts';
-import { rateRows } from './clockdata.ts';
+import { RATE_MIN_SECS, earnRate, rateRows } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
@@ -54,29 +54,12 @@ export type OverlayMode = 'start' | 'resume' | 'none';
 export type PauseAction = 'settings' | 'export' | 'leave';
 const PAUSE_KEYS: Record<PauseAction, StrKey> = { settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
 
-/** Money earned per minute over the last minute, on the presentation clock. */
-class RateMeter {
-  private readonly times: number[] = [];
-  private readonly values: number[] = [];
-  private clock = 0;
-  private nextSample = 0;
-  rate = 0;
-  ready = false;
+/** The rate under the wages is worked out again every this many ticks (and at once for another game). */
+const RATE_EVERY = 30;
 
-  update(dt: number, earned: number): void {
-    this.clock += dt;
-    if (this.clock < this.nextSample) return;
-    this.nextSample = this.clock + 1;
-    this.times.push(this.clock);
-    this.values.push(earned);
-    while (this.times.length > 2 && this.clock - this.times[0] > 60) {
-      this.times.shift();
-      this.values.shift();
-    }
-    const span = this.clock - this.times[0];
-    this.ready = span >= 5;
-    this.rate = span > 0 ? ((earned - this.values[0]) / span) * 60 : 0;
-  }
+/** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
+function owedText(mc: number): string {
+  return fmtMoney(Math.ceil(mc / 1000) * 1000);
 }
 
 export class Hud {
@@ -87,6 +70,7 @@ export class Hud {
   private readonly moneyLabel: HTMLElement;
   private readonly moneyValue: HTMLElement;
   private readonly moneyRate: HTMLElement;
+  private readonly moneyDebt: HTMLElement;
   private readonly moneyPop: HTMLElement;
   private readonly pouch: HTMLElement;
   private readonly pouchFill: SVGRectElement;
@@ -113,8 +97,13 @@ export class Hud {
   /** The break card's buttons (settings, export, save and clock out). */
   onPause: ((a: PauseAction) => void) | null = null;
   private overlayMode: OverlayMode = 'start';
-  private readonly rate = new RateMeter();
-  private shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+  /** The game and tick the rate was last worked out for. */
+  private rateSim: Sim | null = null;
+  private rateTick = 0;
+  /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
+  private debtSim: Sim | null = null;
+  private lastDebt = 0;
+  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
   private popTimer = 0;
   private hintTimer = 0;
   private edgeTimer = 0;
@@ -136,6 +125,7 @@ export class Hud {
     this.moneyLabel = el('div', 'money-label', money);
     this.moneyValue = el('div', 'money-value', money);
     this.moneyRate = el('div', 'money-rate', money);
+    this.moneyDebt = el('div', 'money-debt hidden', money);
     this.moneyPop = el('div', 'money-pop', money);
 
     this.pouch = el('div', 'hud-pouch tag', this.root);
@@ -195,7 +185,8 @@ export class Hud {
     this.overlaySub.textContent = t('app.diner');
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+    this.rateSim = null;
     this.panelIn = 0;
     this.panelKey = '';
   }
@@ -248,6 +239,8 @@ export class Hud {
         break;
       case 'pourEnd':
         this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+        // still paying off a credit: half of what was just earned went to it
+        if (sim && sim.s.debt > 0) el('div', 'pop-note', this.moneyPop).textContent = t('hud.popCredit');
         this.moneyPop.classList.add('show');
         this.popTimer = 2;
         break;
@@ -302,12 +295,28 @@ export class Hud {
       this.moneyValue.textContent = fmtMoney(s.money);
       sh.money = s.money;
     }
-    this.rate.update(f.dt, s.earned);
-    const rateText = this.rate.ready ? t('fmt.perMin', { v: fmtMoney(Math.floor(this.rate.rate)) }) : '—';
-    if (rateText !== sh.rate) {
-      this.moneyRate.textContent = rateText;
-      sh.rate = rateText;
+    // Earnings a minute, from the shift's own history (saved with it), so a
+    // loaded or new shift shows its real rate at once.
+    if (f.sim !== this.rateSim || s.tick < this.rateTick || s.tick - this.rateTick >= RATE_EVERY) {
+      this.rateSim = f.sim;
+      this.rateTick = s.tick;
+      const r = earnRate(f.sim);
+      const rateText = r.secs >= RATE_MIN_SECS ? t('fmt.perMin', { v: fmtMoney(Math.floor(r.mcPerMin)) }) : '—';
+      if (rateText !== sh.rate) {
+        this.moneyRate.textContent = rateText;
+        sh.rate = rateText;
+      }
     }
+    // A certificate on credit: what is still owed stays in view until it is paid off.
+    const debtText = s.debt > 0 ? t('hud.debt', { v: owedText(s.debt) }) : '';
+    if (debtText !== sh.debt) {
+      this.moneyDebt.textContent = debtText;
+      this.moneyDebt.classList.toggle('hidden', debtText === '');
+      sh.debt = debtText;
+    }
+    if (f.sim === this.debtSim && this.lastDebt > 0 && s.debt === 0) this.showHint('hud.creditPaid', 4);
+    this.debtSim = f.sim;
+    this.lastDebt = s.debt;
     if (this.popTimer > 0) {
       this.popTimer -= f.dt;
       if (this.popTimer <= 0) this.moneyPop.classList.remove('show');

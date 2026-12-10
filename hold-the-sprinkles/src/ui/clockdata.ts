@@ -15,6 +15,7 @@ import {
   ACT_WALK,
   ACT_WORK,
   G_ANTS,
+  G_COUNT,
   G_HAND,
   G_TOOLS,
   H_ACT,
@@ -75,6 +76,22 @@ export function rateRows(sim: Sim): RateRow[] {
   }
   return out;
 }
+
+/**
+ * What the whole shift (the player and every crew) is earning a minute, over
+ * the last minute of the history ring: the HUD's rate. A pure function of the
+ * saved state, so it is right the moment a shift starts or a save is loaded.
+ * `secs` is how much play the window covers (less in a young shift).
+ */
+export function earnRate(sim: Sim): { mcPerMin: number; secs: number } {
+  recent(sim, 60, wNow);
+  let val = 0;
+  for (let g = 0; g < G_COUNT; g++) val += wNow.c[H_VAL + g];
+  return { mcPerMin: wNow.secs > 0 ? (val / wNow.secs) * 60 : 0, secs: wNow.secs };
+}
+
+/** The HUD shows no rate until the window covers this much play. */
+export const RATE_MIN_SECS = 5;
 
 export interface ActivityShares {
   secs: number;

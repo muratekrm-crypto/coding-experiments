@@ -51,6 +51,8 @@ export interface TestHooks {
   command(cmd: Command): boolean;
   /** Staging only: add money (mc) to the wallet, as if earned. */
   grant(mc: number): void;
+  /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
+  owe(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
@@ -203,6 +205,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         removed: TOTAL_SPRINKLES - s.remaining,
         money: s.money,
         earned: s.earned,
+        debt: s.debt,
         pouchN: s.pouchN,
         pouchCap: gm.sim.d.pouchCap,
         pouring: s.pourInlet >= 0,
@@ -300,6 +303,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       s.money += n;
       s.earned += n;
     },
+    owe(mc) {
+      need().sim.s.debt += Math.max(0, Math.floor(mc));
+    },
     screen(name) {
       if (!screens) throw new Error('no screens');
       if (name) screens.open(name);
@@ -360,7 +366,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
     },
     feedback() {
       const gm = need();

@@ -197,6 +197,7 @@ async function boot(): Promise<void> {
   ];
   game.parts.screenOpen = () => screens.current !== null;
   game.parts.uiMemory = () => ({ seenLocker: catalog.seenLocker, visited: [...catalog.visited] });
+  game.parts.lockerSeen = () => catalog.seenLocker;
   game.parts.onFrame = (dt) => {
     catalog.frame(dt);
     clock.frame(dt);

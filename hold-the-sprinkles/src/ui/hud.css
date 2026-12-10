@@ -211,10 +211,23 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.money-debt {
+  max-width: 11rem;
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.money-debt.hidden {
+  display: none;
+}
+
 .money-pop {
   position: absolute;
   right: 0.6rem;
-  bottom: -1.9rem;
+  top: calc(100% + 0.1rem);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.3rem;
@@ -233,6 +246,14 @@ body {
 .money-pop.show {
   opacity: 1;
   transform: translateY(0);
+}
+
+.pop-note {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding-bottom: 0.15rem;
 }
 
 /* --- pouch and tool ------------------------------------------------------- */

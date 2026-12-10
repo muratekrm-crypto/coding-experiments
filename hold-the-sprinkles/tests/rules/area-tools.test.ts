@@ -232,6 +232,18 @@ describe('the bench scraper', () => {
     expect(speeds[1] / speeds[0]).toBeGreaterThanOrEqual(1.1);
   });
 
+  it('never touches an uncertified zone, and says why', () => {
+    const sim = newSim();
+    own(sim, { 'scraper.unlock': 1, 'carry.apron': 5 });
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_SCRAPER })).toBe(true);
+    standInZone(sim, 2, 12);
+    expect(sim.s.zoneCert[2]).toBe(0);
+    for (let i = 0; i < 30; i++) step(sim, { mf: 1, ms: 0, yaw: 0, aimYaw: 0, aimPitch: -0.6, buttons: BTN_USE });
+    expect(Math.hypot(sim.s.p.ve, sim.s.p.vs)).toBeGreaterThan(1);
+    expect(eventsOf(sim, 'blocked')).toEqual([{ t: 'blocked', why: 'cert' }]);
+    expect(sim.s.remaining).toBe(31_415_926);
+  });
+
   it('takes nothing while standing still or walking backwards', () => {
     const sim = scraperGame(0, 0);
     for (let i = 0; i < 60; i++) step(sim, { mf: 0, ms: 0, yaw: 0, aimYaw: 0, aimPitch: -0.6, buttons: BTN_USE });

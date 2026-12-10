@@ -453,3 +453,44 @@ Numbered, newest last. One or two sentences of reasoning each.
   that order and fails on the old code); and clocking out showed the title before the time cards were
   read again, so for a moment they were stale and clickable (the world now stops first, then the save,
   the slot's release and the new cards, then the title).
+- **D89. The rate under the wages comes from the shift's own record, and a credit stays in view.** The
+  first independent review found the HUD's dollars a minute far too high for about a minute after
+  every Continue ($6,491.96 against about $28): the meter sampled the wallet's earnings on the
+  presentation clock and was never reset when another game was swapped in, so it compared the loaded
+  shift with whatever the HUD had seen before. The rate is now worked out from the Time Clock's history
+  ring (`earnRate` in `src/ui/clockdata.ts`: every group's value over the last minute), which is saved
+  with the shift, so it is right the moment a shift starts or loads and it equals the sum of the Time
+  Clock's rows (`tests/rules/clockdata.test.ts` 'gives the HUD one rate...', and
+  `tests/e2e/money.spec.ts` 'after Continue...', which fails on the old meter). The rate is the work's
+  earnings, before a credit takes its half: showing it net would need a new saved counter, and a
+  credit is rare, short and now always in view. While a certificate issued on credit is being paid
+  off, a line under the wages says what is still owed and that half of each payment goes to it (owed
+  amounts round up to the cent, so the line never reads $0.00 while something is owed), a pour's pop
+  adds "half went to the credit", and paying it off is announced (`tests/e2e/money.spec.ts` 'while a
+  credit is paid off...', staged with a test-only `owe` hook).
+- **D90. The Supply Locker's lamp.** The bulb on the locker is its own mesh, lit or unlit: it blinks
+  (0.7 s lit in every 1.2 s) until the locker has been opened once, then stays dark; with reduced
+  flashing it glows steadily instead of blinking. The bulb is a few pixels on screen, far below the
+  brief's flash area, but the setting promises no blinking and this keeps it simple. The memory was
+  already saved with the shift (`seenLocker`); the renderer only reads it
+  (`tests/e2e/locker.spec.ts`).
+- **D91. The scraper says why, like the brush.** The blade counts the sprinkles it passes over in an
+  uncertified zone; when it took nothing because of them, it sends the same 'cert' notice as the brush
+  and the tweezers (`tests/rules/area-tools.test.ts` 'never touches an uncertified zone, and says why').
+- **D92. The quick gate's real-input test reaches the five minutes in M3.** `npm run check` plays the
+  first 66 seconds through real input (clock in, pluck, pour, paid, the first purchase, back to work);
+  the brief asks for the first five minutes. Played at real speed that test would take about six
+  minutes on this machine's software rendering, every commit. It is extended in M3 to five minutes of
+  play (the apron, the tweezers, the brush and the first finished tile), with the test build's clock
+  running four times faster than the wall clock (`__TEST_HOOKS__` only; input stays real), so the gate
+  stays quick. VER-003 stays 'doing' until then. Not part of the M2 exit, which asks for the
+  first-minutes bands, the share bands to 1:00, content checks and the save round trip.
+- **D93. Early paybacks are repriced in M3's balance pass.** The review measured, at purchase, a
+  first-half-hour median payback of about 10 to 11 minutes (the brief: a minute or two at the start)
+  and 13 to 15 levels of 76 over three times their half hour's median; the worst are
+  `carry.funnel` 2 (3,822 s), `legs.walk` 1 (3,911 s) and `carry.apron` 4 (4,243 s). Both payback bands
+  are reported, not gated, in M2 (its exit gates the first-minutes and share bands). M3's balance pass
+  reprices these rows while it extends the bands to 2:00, and gates the payback bands over that horizon
+  from the M3 exit on. Also noted for then: the scraper's step over the brush is 1.17x on seed 44 (the
+  rule is 1.1x), the longest gap without anything new is 15:56 on seed 44 (novelty beats arrive in M4),
+  and the casual player is about 21 minutes behind the reference at 1:00.

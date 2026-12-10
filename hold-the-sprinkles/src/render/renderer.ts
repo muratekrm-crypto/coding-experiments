@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform } from 'three';
+import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
@@ -114,6 +114,10 @@ function cellY(v: number): number {
   return (v + V_MAX) / DV;
 }
 
+/** The locker's lamp: lit this long in every period (seconds); well under three flashes a second. */
+const LAMP_PERIOD = 1.2;
+const LAMP_LIT = 0.7;
+
 export class GameRenderer {
   readonly canvas: HTMLCanvasElement;
   readonly gl: WebGLRenderer;
@@ -131,11 +135,17 @@ export class GameRenderer {
   readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
   /** Feedback counters for tests: the aim outline was shown this frame, and on how many sprinkles. */
   outlined = 0;
+  /** The Supply Locker's lamp is lit this frame. */
+  lampLit = false;
 
   private readonly assets: ToppingAssets[];
   private readonly donut: DonutUniforms;
   private readonly backdrop: Backdrop;
-  private passMeshes: ReturnType<typeof makePassMeshes> = [];
+  private passMeshes: Mesh[] = [];
+  private lamp: { on: Mesh; off: Mesh } | null = null;
+  /** The locker has not been opened yet: its lamp calls for attention. */
+  private lockerCall = false;
+  private reduceFlashing = false;
   private presetId: PresetId = 'high';
   private hfov = 80;
   private renderScale = 0;
@@ -210,7 +220,9 @@ export class GameRenderer {
     }
     this.atlas.clear();
     const model = buildPass(sim.world, this.atlas);
-    this.passMeshes = makePassMeshes(model, this.shared, this.atlas, false);
+    const pass = makePassMeshes(model, this.shared, this.atlas, false);
+    this.passMeshes = pass.all;
+    this.lamp = { on: pass.lampOn, off: pass.lampOff };
     for (const m of this.passMeshes) {
       m.renderOrder = 0;
       this.scene.add(m);
@@ -250,6 +262,7 @@ export class GameRenderer {
     this.hfov = s.fov;
     this.renderScale = s.renderScale;
     this.reducedMotion = s.reducedMotion;
+    this.reduceFlashing = s.reduceFlashing;
     this.highContrast = s.highContrastReticle;
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
     this.tex.setPalette(s.colourBlind);
@@ -309,6 +322,15 @@ export class GameRenderer {
    * While placing: the see-through model at (u, v), tinted when the spot is
    * refused, and a ring on the glaze showing how far it will reach.
    */
+  /**
+   * Whether the Supply Locker still calls for attention (it has not been opened
+   * once). Its lamp then blinks slowly, or glows steadily with reduced flashing;
+   * afterwards it is off.
+   */
+  setLockerCall(on: boolean): void {
+    this.lockerCall = on;
+  }
+
   setGhost(kind: PlaceKind | null, u: number, v: number, ok: boolean, radius: number, placing = kind !== null): void {
     this.placing = placing;
     this.placed.setGhost(kind, u, v, ok);
@@ -394,6 +416,13 @@ export class GameRenderer {
     this.time += dt;
     this.shared.uTime.value = this.time % 3600;
     this.placeCamera(view);
+
+    if (this.lamp) {
+      const lit = this.lockerCall && (this.reduceFlashing || this.time % LAMP_PERIOD < LAMP_LIT);
+      this.lamp.on.visible = lit;
+      this.lamp.off.visible = !lit;
+      this.lampLit = lit;
+    }
 
     this.field.update(sim, view.u, view.v);
     this.tex.sync(sim);

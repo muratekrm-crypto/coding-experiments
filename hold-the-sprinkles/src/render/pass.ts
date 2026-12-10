@@ -139,9 +139,8 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color(CHOC, 0.3).box(0.05, 0, 1.92, 0.05, 0.8, 0.3);
     const r = atlas.add(300, 100, enamelPlate(() => t('sign.locker'), BUTTER, CHOC));
     sg.color('#FFFFFF', 0.35).texQuad(...plateCorners(0.078, 1.92, 0.74, 0.25), r);
-    // the lamp that blinks until the locker has been opened once
+    // the lamp that blinks until the locker has been opened once: its holder here, the bulb in lockerLamp()
     b.color(CHROME, 0.9).cyl(-0.05, 0.36, 1.75, 1.8, 0.05, 10);
-    b.color(CHERRY, 2.4).sphere(-0.05, 0.36, 1.84, 0.05, 10, 6);
   },
 
   rail(b, sg, atlas) {
@@ -266,6 +265,9 @@ const PROPS: Record<PassProp['id'], PropFn> = {
 export interface PassModel {
   solid: BufferGeometry;
   signs: BufferGeometry;
+  /** The Supply Locker's bulb, lit and unlit: the renderer shows one or the other. */
+  lampOn: BufferGeometry;
+  lampOff: BufferGeometry;
   /** Soft shadows under the props, for the frosting shader: cell x, cell y, radius, strength. */
   blobs: Vector4[];
 }
@@ -278,9 +280,16 @@ export function cellCoords(u: number, v: number): [number, number] {
   return [cx, (v + V_MAX) / DV];
 }
 
+/** The Supply Locker's bulb in the locker's own frame: a glowing lamp, or red glass when it is off. */
+function lockerLamp(lit: boolean): MeshBuilder {
+  return new MeshBuilder().color(CHERRY, lit ? 2.4 : 0.5).sphere(-0.05, 0.36, 1.84, 0.05, 10, 6);
+}
+
 export function buildPass(world: World, atlas: SignAtlas): PassModel {
   const solid = new MeshBuilder();
   const signs = new MeshBuilder();
+  const lampOn = lockerLamp(true);
+  const lampOff = lockerLamp(false);
   const blobs: Vector4[] = [];
   for (const prop of PASS_PROPS) {
     const b = new MeshBuilder();
@@ -292,6 +301,10 @@ export function buildPass(world: World, atlas: SignAtlas): PassModel {
     wrapOnto(sg, u0, v0, prop.facing);
     solid.append(b);
     signs.append(sg);
+    if (prop.id === 'locker') {
+      wrapOnto(lampOn, u0, v0, prop.facing);
+      wrapOnto(lampOff, u0, v0, prop.facing);
+    }
     const [cx, cy] = cellCoords(u0, v0);
     blobs.push(new Vector4(cx, cy, BLOB_RADIUS[prop.id], 0.4));
   }
@@ -343,20 +356,32 @@ export function buildPass(world: World, atlas: SignAtlas): PassModel {
       }
     }
   }
-  return { solid: solid.geometry(), signs: signs.geometry(), blobs };
+  return { solid: solid.geometry(), signs: signs.geometry(), lampOn: lampOn.geometry(), lampOff: lampOff.geometry(), blobs };
 }
 
 function wrapSmall(a: number): number {
   return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a;
 }
 
-export function makePassMeshes(model: PassModel, shared: Record<string, IUniform>, atlas: SignAtlas, hdr: boolean): Mesh[] {
-  const solid = new Mesh(model.solid, makeSolidMaterial(shared, hdr));
+export interface PassMeshes {
+  all: Mesh[];
+  /** The Supply Locker's bulb, lit and unlit (exactly one is visible). */
+  lampOn: Mesh;
+  lampOff: Mesh;
+}
+
+export function makePassMeshes(model: PassModel, shared: Record<string, IUniform>, atlas: SignAtlas, hdr: boolean): PassMeshes {
+  const material = makeSolidMaterial(shared, hdr);
+  const solid = new Mesh(model.solid, material);
   const signs = new Mesh(model.signs, makeSolidMaterial(shared, hdr, { map: atlas.texture, doubleSide: true }));
-  for (const m of [solid, signs]) {
+  const lampOn = new Mesh(model.lampOn, material);
+  const lampOff = new Mesh(model.lampOff, material);
+  lampOn.visible = false;
+  const all = [solid, signs, lampOn, lampOff];
+  for (const m of all) {
     m.frustumCulled = false;
     m.matrixAutoUpdate = false;
     m.renderOrder = 3;
   }
-  return [solid, signs];
+  return { all, lampOn, lampOff };
 }
