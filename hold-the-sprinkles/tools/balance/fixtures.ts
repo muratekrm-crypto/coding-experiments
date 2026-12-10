@@ -32,8 +32,16 @@ export interface Fixture {
   input: InputFrame;
 }
 
-/** Play the reference player (the steady model) from a fresh game on `seed` to the fixture's point. */
-export function buildFixture(name: FixtureName, seed: number = HOUSE_SEED): Fixture {
+/** The longest a fixture plays on past its point for a ticket to print (game seconds). */
+export const TICKET_CAP_SECS = 20 * 60;
+
+/**
+ * Play the reference player (the steady model) from a fresh game on `seed` to
+ * the fixture's point. With `ticket`, play on from there until an order ticket
+ * is on the rail (the reference player fills each within minutes, so at a
+ * given moment the rail is as often empty as not): for staging a screen.
+ */
+export function buildFixture(name: FixtureName, seed: number = HOUSE_SEED, opts: { ticket?: boolean } = {}): Fixture {
   const until = FIXTURES[name];
   const sim = createSim({ seed, world: generateWorld(seed) });
   refreshDerived(sim);
@@ -61,6 +69,15 @@ export function buildFixture(name: FixtureName, seed: number = HOUSE_SEED): Fixt
       step(sim, input);
       settleTick(sim, bot);
     }
+  }
+  if (opts.ticket) {
+    const cap = s.tick + TICKET_CAP_SECS * 60;
+    while (s.rail.length === 0 && s.tick < cap) {
+      input = bot.tick();
+      step(sim, input);
+      settleTick(sim, bot);
+    }
+    if (s.rail.length === 0) throw new Error(`fixture '${name}': no order ticket printed in the ${TICKET_CAP_SECS / 60} minutes after it`);
   }
   return { sim, input: input ?? neutralInput(s.p.yaw) };
 }

@@ -17,7 +17,7 @@ import { Highlight, SprinkleField, makeToppingAssets, setToppingColours, type Fi
 import { Effects, POST_FLIGHT, POUR_PIECES_PER_FRAME, SUCK_SLOTS, VAC_FLIGHT } from './fx.ts';
 import { Hand } from './hand.ts';
 import { LaneGuide } from './lanes.ts';
-import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes } from './pass.ts';
+import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
@@ -173,6 +173,8 @@ export class GameRenderer {
   readonly crew: CrewView;
   readonly lanes = new LaneGuide();
   readonly atlas = new SignAtlas();
+  /** What the checks hanging on the Pass rail show; redrawn when the rules' rail changes. */
+  private readonly passLive = newPassLive();
   readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
   /** Feedback counters for tests: the aim outline was shown this frame, and on how many sprinkles. */
   outlined = 0;
@@ -268,7 +270,8 @@ export class GameRenderer {
       m.geometry.dispose();
     }
     this.atlas.clear();
-    const model = buildPass(sim.world, this.atlas);
+    this.syncRail(sim);
+    const model = buildPass(sim.world, this.atlas, this.passLive);
     const pass = makePassMeshes(model, this.shared, this.atlas, false);
     this.passMeshes = pass.all;
     this.lamp = { on: pass.lampOn, off: pass.lampOff };
@@ -298,6 +301,27 @@ export class GameRenderer {
   /** Redraw the text on signs (fonts arrived, or the language changed). */
   redrawSigns(): void {
     this.atlas.redraw();
+  }
+
+  /** Copy the rules' rail into what the Pass shows; true when a place changed. */
+  private syncRail(sim: Sim): boolean {
+    const rail = sim.s.rail;
+    const live = this.passLive.rail;
+    let changed = false;
+    for (let i = 0; i < live.length; i++) {
+      const rt = i < rail.length ? rail[i] : null;
+      const cur = live[i];
+      if (rt === null) {
+        if (cur !== null) {
+          live[i] = null;
+          changed = true;
+        }
+      } else if (cur === null || cur.k !== rt.k || cur.tip !== rt.tip) {
+        live[i] = { k: rt.k, tip: rt.tip };
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   applySettings(s: Settings, auto: PresetId): void {
@@ -639,6 +663,7 @@ export class GameRenderer {
 
     this.field.update(sim, view.u, view.v);
     this.tex.sync(sim);
+    if (this.syncRail(sim)) this.atlas.redraw();
 
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
     const aim = sim.aim;

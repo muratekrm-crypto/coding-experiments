@@ -3,7 +3,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { Interact } from '../../src/app/interact.ts';
-import { EYE_HEIGHT, R_MAJOR, aimAngles } from '../../src/sim/geom.ts';
+import { passProp } from '../../src/content/pass.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, surfDist } from '../../src/sim/geom.ts';
 import { applyCommand, freeToPlace, neutralInput, step, type Command, type Sim } from '../../src/sim/index.ts';
 import { assertHealthy, goodSpot, newSim, own } from './helpers.ts';
 
@@ -60,5 +61,35 @@ describe('Interact', () => {
     it.start('inlet');
     it.update(sim, yaw, pitch);
     expect(it.placing).toBe(null);
+  });
+  it('offers the nearest of the Pass props with a screen when their reaches overlap: the locker, the clock or the rail', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const open = { locker: 'catalog', clock: 'clock', rail: 'tickets' } as const;
+    const at = (x: number, y: number): string | null => {
+      sim.s.p.u = x / R_MAJOR;
+      sim.s.p.v = y / R_TUBE;
+      it.update(sim, 0, -0.3);
+      return it.target?.t ?? null;
+    };
+    // in front of each, and half way between the rail and the locker, where both reach
+    for (const id of ['locker', 'clock', 'rail'] as const) {
+      const p = passProp(id);
+      expect(at(p.x + 0.9 * Math.cos(p.facing), p.y + 0.9 * Math.sin(p.facing)), id).toBe(open[id]);
+    }
+    const rail = passProp('rail');
+    const locker = passProp('locker');
+    const reach = (id: 'rail' | 'locker', x: number, y: number): boolean => surfDist(x / R_MAJOR, y / R_TUBE, passProp(id).x / R_MAJOR, passProp(id).y / R_TUBE) <= passProp(id).range + 0.4;
+    let both = 0;
+    for (let f = 0.1; f < 1; f += 0.1) {
+      const x = rail.x + (locker.x - rail.x) * f;
+      const y = rail.y + 0.8 + (locker.y - rail.y) * f;
+      if (!reach('rail', x, y) || !reach('locker', x, y)) continue;
+      both++;
+      const dr = surfDist(x / R_MAJOR, y / R_TUBE, rail.x / R_MAJOR, rail.y / R_TUBE);
+      const dl = surfDist(x / R_MAJOR, y / R_TUBE, locker.x / R_MAJOR, locker.y / R_TUBE);
+      expect(at(x, y), `at ${f.toFixed(1)}`).toBe(dr < dl ? 'tickets' : 'catalog');
+    }
+    expect(both).toBeGreaterThan(2);
   });
 });

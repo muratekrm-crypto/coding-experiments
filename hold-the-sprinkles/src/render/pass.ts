@@ -9,12 +9,13 @@
 
 import { Mesh, Vector4, type BufferGeometry, type IUniform } from 'three';
 import { PASS_PROPS, type PassProp } from '../content/pass.ts';
+import { RAIL_MAX } from '../sim/tickets.ts';
 import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
 import { t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
-import { enamelPlate, guestCheck, paperNote, type SignAtlas } from './signs.ts';
+import { enamelPlate, guestCheck, paperNote, railCheck, type SignAtlas } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#C9CED6';
@@ -74,7 +75,21 @@ export const CHUTE_MOUTH = 0.98;
 /** The same for inlets the player places (built in a later milestone). */
 export const PLACED_INLET_MOUTH = 0.8;
 
-type PropFn = (solid: MeshBuilder, sign: MeshBuilder, atlas: SignAtlas) => void;
+/**
+ * What the props show that changes in play: the tickets on the rail, one per
+ * place (null: an empty place). The renderer fills it in from the rules' rail
+ * and redraws the sign atlas when it changes; the checks write their text when
+ * drawn, so a change of language reaches them too.
+ */
+export interface PassLive {
+  rail: ({ k: number; tip: number } | null)[];
+}
+
+export function newPassLive(): PassLive {
+  return { rail: Array.from({ length: RAIL_MAX }, () => null) };
+}
+
+type PropFn = (solid: MeshBuilder, sign: MeshBuilder, atlas: SignAtlas, live: PassLive) => void;
 
 const PROPS: Record<PassProp['id'], PropFn> = {
   chute(b, sg, atlas) {
@@ -143,7 +158,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color(CHROME, 0.9).cyl(-0.05, 0.36, 1.75, 1.8, 0.05, 10);
   },
 
-  rail(b, sg, atlas) {
+  rail(b, sg, atlas, live) {
     b.color(CHROME, 0.92).cyl(0, -0.82, -0.05, 1.62, 0.028, 10).cyl(0, 0.82, -0.05, 1.62, 0.028, 10);
     b.color(CHROME, 0.92).box(0, 0, 1.6, 0.035, 1.72, 0.05);
     b.color(CHROME, 0.9).lathe(
@@ -155,17 +170,26 @@ const PROPS: Record<PassProp['id'], PropFn> = {
       10,
       false,
     );
-    // the order that started it all, hanging from the rail
-    const r = atlas.add(
-      260,
-      380,
-      guestCheck(
-        () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
-        () => t('ticket.order.stamp'),
-      ),
-    );
-    sg.color('#FFFFFF', 0.12).push().translate(0, -0.42, 0).rotate(2, 0.06).texQuad(...plateCorners(0.022, 1.36, 0.3, 0.44), r).pop();
-    b.color(CHERRY, 0.6).box(0.02, -0.42, 1.585, 0.02, 0.06, 0.03);
+    // Checks hang along the rail: the order that started it all at one end,
+    // then a place for each ticket the rail can hold (empty places draw nothing).
+    const places = 1 + live.rail.length;
+    for (let i = 0; i < places; i++) {
+      const y = -0.7 + (1.4 * i) / (places - 1);
+      const r =
+        i === 0
+          ? atlas.add(
+              180,
+              260,
+              guestCheck(
+                () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
+                () => t('ticket.order.stamp'),
+              ),
+            )
+          : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
+      const tilt = (((i * 3) % 5) - 2) * 0.025;
+      sg.color('#FFFFFF', 0.12).push().translate(0, y, 0).rotate(2, tilt).texQuad(...plateCorners(0.022, 1.37, 0.27, 0.39), r).pop();
+      b.color(CHERRY, 0.6).box(0.02, y, 1.585, 0.02, 0.06, 0.03);
+    }
   },
 
   bell(b) {
@@ -285,7 +309,7 @@ function lockerLamp(lit: boolean): MeshBuilder {
   return new MeshBuilder().color(CHERRY, lit ? 2.4 : 0.5).sphere(-0.05, 0.36, 1.84, 0.05, 10, 6);
 }
 
-export function buildPass(world: World, atlas: SignAtlas): PassModel {
+export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPassLive()): PassModel {
   const solid = new MeshBuilder();
   const signs = new MeshBuilder();
   const lampOn = lockerLamp(true);
@@ -294,7 +318,7 @@ export function buildPass(world: World, atlas: SignAtlas): PassModel {
   for (const prop of PASS_PROPS) {
     const b = new MeshBuilder();
     const sg = new MeshBuilder();
-    PROPS[prop.id](b, sg, atlas);
+    PROPS[prop.id](b, sg, atlas, live);
     const u0 = prop.x / R_MAJOR;
     const v0 = prop.y / R_TUBE;
     wrapOnto(b, u0, v0, prop.facing);

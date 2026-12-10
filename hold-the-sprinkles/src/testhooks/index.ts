@@ -10,10 +10,13 @@ import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { neutralInput, type InputFrame } from '../sim/state.ts';
+import { SRC_ANTS, TICKET_DONE, neutralInput, type InputFrame } from '../sim/state.ts';
+import { removeBits, tileOriginCell } from '../sim/removal.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
 import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
+import { TICKETS } from '../content/tickets.ts';
+import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
@@ -52,6 +55,11 @@ export interface TestHooks {
   command(cmd: Command): boolean;
   /** Staging only: add money (mc) to the wallet, as if earned. */
   grant(mc: number): void;
+  /**
+   * Staging only: remove at least `n` more sprinkles as the ants would, through the rules' own
+   * removal, whole cells at a time from the far tiles of the certified zones (the Pass keeps its own).
+   */
+  crewRemove(n: number): void;
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
@@ -86,9 +94,10 @@ export interface TestHooks {
   /**
    * Load a fixture: the reference player's shift on the house seed (or `seed`) at 5 minutes, 30 minutes,
    * 2 hours, 4 hours, or with one sprinkle left, built by playing its policy from a fresh game every time
-   * (tools/balance/fixtures.ts). The view looks where the player was looking. Returns where it stopped.
+   * (tools/balance/fixtures.ts). With `ticket`, the reference player plays on until an order ticket is on
+   * the rail. The view looks where the player was looking. Returns where it stopped.
    */
-  fixture(name: FixtureName, seed?: number): { tick: number; remaining: number; hash: string };
+  fixture(name: FixtureName, seed?: number, opts?: { ticket?: boolean }): { tick: number; remaining: number; hash: string };
   settings(patch: Partial<Settings>): void;
   preset(id: PresetId): void;
   locale(loc: Locale): void;
@@ -134,7 +143,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;
@@ -259,6 +268,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // owned catalog levels by item id (only those above zero)
         levels: Object.fromEntries(CATALOG.flatMap((c, i) => (s.levels[i] > 0 ? [[c.id, s.levels[i]]] : []))),
         screen: screens?.current() ?? null,
+        // order tickets: the ids on the rail, slot by slot, and how many have been filled
+        rail: s.rail.map((rt) => TICKETS[rt.k].id),
+        filled: s.ticketState.filter((x) => x === TICKET_DONE).length,
       };
     },
     describe() {
@@ -339,6 +351,24 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const n = Math.max(0, Math.floor(mc));
       s.money += n;
       s.earned += n;
+    },
+    crewRemove(n) {
+      const sim = need().sim;
+      const s = sim.s;
+      const w = sim.world;
+      const goal = TOTAL_SPRINKLES - s.remaining + Math.max(0, Math.floor(n));
+      for (let z = ZONES.length; z >= 1; z--) {
+        if (s.zoneCert[z] !== 1) continue;
+        for (let i = w.zoneTileCount[z] - 1; i >= 0; i--) {
+          const c0 = tileOriginCell(w.tilesByZone[w.zoneTileOffset[z] + i]);
+          for (let q = 0; q < 64; q++) {
+            if (TOTAL_SPRINKLES - s.remaining >= goal) return;
+            const cell = c0 + ((q >> 3) << GU_SHIFT) + (q & 7);
+            if (s.rem[cell] !== 0) removeBits(sim, cell, 0xffff, SRC_ANTS);
+          }
+        }
+      }
+      throw new Error('not that many sprinkles left in the certified zones');
     },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));
@@ -423,9 +453,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const sim = Game.newSim(generateWorld(seed));
       gm.setSim(sim, sim.s.p.yaw, -0.4);
     },
-    fixture(name, seed) {
+    fixture(name, seed, opts) {
       const gm = need();
-      const { sim, input } = buildFixture(name, seed);
+      const { sim, input } = buildFixture(name, seed, opts);
       gm.setSim(sim, input.aimYaw, input.aimPitch);
       return { tick: sim.s.tick, remaining: sim.s.remaining, hash: hashState(sim.s) };
     },

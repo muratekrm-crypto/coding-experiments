@@ -34,6 +34,7 @@
 .hud.screen-open .hud-tool,
 .hud.screen-open .hud-pouch,
 .hud.screen-open .hud-panel,
+.hud.screen-open .hud-rail,
 .hud.screen-open .stat-flash {
   visibility: hidden;
 }
@@ -1063,4 +1064,138 @@
   .map-legend-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* --- order tickets ---------------------------------------------------------------- */
+
+.tickets-menu {
+  width: min(62rem, 100%);
+}
+
+.tickets-count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--receipt);
+  font-variant-numeric: tabular-nums;
+}
+
+.tickets-sub,
+.tickets-rule {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.tickets-rule {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.tickets-rush {
+  margin: 0 0 0.8rem;
+  padding: 0.35rem 0.7rem;
+  border: 3px solid var(--cherry);
+  border-radius: 10px;
+  background: var(--receipt);
+  color: var(--cherry);
+  font-weight: 700;
+}
+
+.tickets-rush.hidden,
+.tickets-empty.hidden {
+  display: none;
+}
+
+.tickets-empty {
+  margin: 0.4rem 0;
+  font-size: 1rem;
+}
+
+.tickets-rail {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+  /* paper casts a soft shadow that follows the torn edges */
+  filter: drop-shadow(0 3px 3px rgba(59, 34, 24, 0.4));
+}
+
+.ticket-card {
+  --tooth: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.9rem calc(0.8rem + var(--tooth));
+  background: var(--check);
+  color: var(--choc);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 90deg, #0000 91deg) bottom / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+}
+
+.ticket-card .check-reward {
+  font-size: 0.9rem;
+}
+
+.card-order {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.card-where,
+.card-note {
+  font-size: 0.9rem;
+}
+
+.card-swap {
+  align-self: flex-end;
+  margin-top: 0.35rem;
+  padding: 0.3rem 0.9rem;
+  font-size: 1.05rem;
+}
+
+.card-swap:disabled {
+  cursor: default;
+  background: var(--chrome);
+  box-shadow: none;
+  transform: none;
+}
+
+.tickets-spindle {
+  margin-top: 0.6rem;
+}
+
+.spindle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.spindle-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  background: var(--check);
+  border-left: 4px solid var(--cherry);
+}
+
+.spindle-table {
+  font-weight: 700;
+}
+
+.spindle-empty {
+  margin: 0;
+  font-size: 0.95rem;
 }

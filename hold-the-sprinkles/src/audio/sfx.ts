@@ -203,6 +203,12 @@ export class Sfx {
       case 'botDone':
         a.play('beep', { rate: 0.75, gain: 0.8 });
         break;
+      case 'ticketPrinted':
+        a.play('printer', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        break;
+      case 'ticketDone':
+        a.play('bell');
+        break;
       default:
         break;
     }

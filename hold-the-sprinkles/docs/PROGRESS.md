@@ -19,11 +19,12 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the M4 systems: the rail and the tutorial prompts, the ticket radar on the compass
-  and the straggler glow (their perks, whose stats are in, are sold from then on), Lost & Found, the perk
-  board, ceremonies, the handbook, the fork's needle and readout, a colony on the move and the fork
-  pointing at candy, the candy's look and its wave (reduced flashing respected); the 15-minute
-  real-input test following the tutorial tickets (D115).
+- The interface for the rest of the M4 systems: stars on the HUD, the perk board at the Pass and the
+  milestone ceremonies (task 52); finds, Lost & Found and the fork's needle and readout (task 53); the
+  ticket radar on the compass and the straggler glow (their perks, whose stats are in, are sold from
+  then on), the candy's look and its wave (reduced flashing respected), the moments on screen, a colony
+  on the move, the fork pointing at candy and the handbook (task 54); the 15-minute real-input test
+  following the tutorial tickets (D115).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
 ### Done in M4 so far
@@ -86,6 +87,22 @@
   every pop still to come, quadratic in a burst of fuses; the planned cells are now a cache kept by the
   planner and the popper (sweeping the whole donut in one tick: 34 s before, 0.09 s now; the balance
   runs' purchases are identical byte for byte).
+
+- Order tickets on screen (D138): the rail at the top left of the HUD (pale green guest checks with
+  red rules, typewritten, a torn edge; each prints in 250 ms in six steps, is spiked when filled and
+  dropped when swapped or gone; reduced motion fades instead), its progress, star and tip; the tutorial
+  prompts (pluck, pour, buy and tile, each until its action has been done once; the first three ahead
+  of the Pass's locker reminder); the tickets screen (T, the pad's RS, or Interact at the rail): the
+  rail as cards with the order, the zone, the note, progress and a Swap button that counts down its
+  minute, then the spindle of filled tickets; the compass marks the nearest work for the first ticket
+  with a target (a colour ticket's zone, a marked find); the printer's chatter as a ticket prints and
+  the service bell as one is filled; the checks hanging at the Pass show the rail live. Interact at the
+  Pass offers the nearest prop where their reaches overlap. Tests: tests/rules/ticketdata.test.ts (the
+  text of every ticket in both languages, prompts, targets, the swap button), the ticket limits in
+  tests/content/strings.test.ts, tests/rules/interact.test.ts (the nearest prop), tests/e2e/tickets.spec.ts
+  (real keys and clicks; passes in 2.8 min), the screens 'rail', 'tickets', 'tickets-tr' and 'pass-rail'
+  (docs/screenshots/m4/), and the printer and bell in tests/sound/bank.test.ts. A tip under a cent is paid
+  without a "+$0.00" pop (the first-minutes real-input test caught it).
 
 ### Open in M4
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the

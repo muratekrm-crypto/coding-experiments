@@ -5,6 +5,7 @@ import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/cat
 import type { StatUnit } from '../content/stats.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
 import { TR } from '../content/strings/tr.ts';
+import { TICKETS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
@@ -136,6 +137,10 @@ export const catKey = (item: CatalogItem, part: CatPart): StrKey => k(`cat.${ite
 export const branchKey = (b: Branch): StrKey => k(`cat.branch.${b}`);
 export const groupKey = (g: string): StrKey => k(`cat.group.${g}`);
 
+/** Order tickets: what the ticket asks for, plainly (its count is {n}), and the table's one-line note. */
+export const ticketOrderKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ticket].id}.order`);
+export const ticketNoteKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ticket].id}.note`);
+
 /** The string that prints a value in each unit; null where the bare number is enough. */
 export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   flag: null,
@@ -159,6 +164,7 @@ export function tableKeys(): StrKey[] {
     if (item.planned) continue;
     out.push(catKey(item, 'name'), catKey(item, 'desc'), catKey(item, 'flavour'), groupKey(item.group));
   }
+  for (let i = 0; i < TICKETS.length; i++) out.push(ticketOrderKey(i), ticketNoteKey(i));
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {

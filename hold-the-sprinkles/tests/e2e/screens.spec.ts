@@ -131,6 +131,23 @@ const PROMPT = `
   for (const q of ['.reticle', '.hud-prompt'])
     if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows under the prompt');`;
 
+/**
+ * Two hours into the reference shift, played on until the next ticket prints:
+ * the reference player fills each within minutes, so the rail is as often
+ * empty as not.
+ */
+const TICKET_WAITING = `h.fixture('2h', undefined, { ticket: true });`;
+
+/** ... and the order tickets screen open on it. */
+const TICKETS_OPEN = `${TICKET_WAITING}
+  h.overlay('none');
+  h.screen('tickets');
+  h.advance(0.5, 3);
+  const st = h.state();
+  const cards = document.querySelectorAll('.ticket-card').length;
+  const filled = document.querySelectorAll('.spindle-row').length;
+  if (cards !== st.rail.length || filled !== st.filled) throw new Error('the screen shows ' + cards + ' tickets on the rail and ' + filled + ' on the spindle, not ' + st.rail.length + ' and ' + st.filled);`;
+
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
@@ -426,6 +443,32 @@ const FIXTURES: Fixture[] = [
   { name: 'pause-tr', locale: 'tr', stage: PAUSE, settle: true },
   // The click-to-resume prompt alone: the pointer lost without a break, the world running.
   { name: 'prompt', stage: PROMPT, settle: true },
+  // --- M4: systems ---------------------------------------------------------------
+  // The first seconds of a shift: the tutorial's first ticket on the rail, and its prompt.
+  {
+    name: 'rail',
+    stage: `h.overlay('none');
+      h.play(2, {}, 0);
+      h.advance(0.6, 4);
+      const checks = document.querySelectorAll('.hud-rail .check').length;
+      if (checks !== 1) throw new Error('the rail shows ' + checks + ' tickets, not the first one');
+      const prompt = document.querySelector('.hud-prompt');
+      if (!prompt.checkVisibility({ visibilityProperty: true }) || !/pluck/.test(prompt.textContent)) throw new Error('no prompt for the first ticket: ' + prompt.textContent);`,
+  },
+  // Two hours in: the rail as it stands, a swap button on each ticket, the spindle below.
+  { name: 'tickets', stage: TICKETS_OPEN },
+  { name: 'tickets-tr', locale: 'tr', stage: TICKETS_OPEN },
+  // The checks hanging at the Pass two hours in: the order that started it all, then the rail.
+  {
+    name: 'pass-rail',
+    stage: `${TICKET_WAITING}
+      // off the Glazier, on foot in front of the rail
+      if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+      h.overlay('none');
+      h.teleport(0, ${-0.7 / R_TUBE});
+      h.look(${-Math.PI / 2}, -0.12);
+      h.advance(0.5, 3);`,
+  },
   {
     // Half way down a tube between two placed inlets.
     name: 'tube-ride',

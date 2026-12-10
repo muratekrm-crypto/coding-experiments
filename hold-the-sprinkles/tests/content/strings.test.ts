@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
-import { catKey, detectLocale, pseudo, tableKeys } from '../../src/i18n/index.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
+import { catKey, detectLocale, pseudo, tableKeys, ticketNoteKey, ticketOrderKey } from '../../src/i18n/index.ts';
 import { SETTING_SECTIONS } from '../../src/ui/settings.ts';
 
 const en = EN as Record<string, string>;
@@ -16,7 +17,7 @@ const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 /** Strings that are the same in both languages on purpose. */
-const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'unit.cm', 'unit.m', 'unit.mult', 'unit.deg']);
+const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'unit.cm', 'unit.m', 'unit.mult', 'unit.deg']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -74,6 +75,20 @@ describe('string table', () => {
         expect([...desc].length, item.id).toBeLessThanOrEqual(120);
         expect([...flavour].length, item.id).toBeLessThanOrEqual(64);
         expect(flavour.includes('\n'), item.id).toBe(false);
+      }
+    }
+  });
+
+  it('keeps ticket text inside its limits: the order two lines of the check, the note one line', () => {
+    for (let k = 0; k < TICKETS.length; k++) {
+      const def = TICKETS[k];
+      for (const table of [en, tr]) {
+        // the count as printed, with its thousands separators
+        const order = table[ticketOrderKey(k)].replace('{n}', def.count.toLocaleString('en-US'));
+        const note = table[ticketNoteKey(k)];
+        expect([...order].length, def.id).toBeLessThanOrEqual(48);
+        expect([...note].length, def.id).toBeLessThanOrEqual(64);
+        expect(order.includes('\n') || note.includes('\n'), def.id).toBe(false);
       }
     }
   });

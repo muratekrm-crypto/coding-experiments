@@ -3,6 +3,8 @@
 // redrawn when the fonts have loaded and whenever the language changes.
 
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
+import { TICKETS } from '../content/tickets.ts';
+import { fmtInt, fmtMoney, t, ticketOrderKey, zoneNameKey } from '../i18n/index.ts';
 
 export interface AtlasRect {
   u0: number;
@@ -128,27 +130,45 @@ export function enamelPlate(text: () => string, bg: string, fg: string): DrawFn 
   };
 }
 
+/** Pale green guest-check paper with its red double rule under the header and faint ruled lines. */
+function checkPaper(g: CanvasRenderingContext2D, w: number, h: number): void {
+  g.fillStyle = '#DCEBD3';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#D7263D';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(8, h * 0.2);
+  g.lineTo(w - 8, h * 0.2);
+  g.moveTo(8, h * 0.2 + 5);
+  g.lineTo(w - 8, h * 0.2 + 5);
+  g.stroke();
+  g.strokeStyle = 'rgba(31,122,120,0.35)';
+  g.lineWidth = 1;
+  for (let y = h * 0.34; y < h - 10; y += h * 0.13) {
+    g.beginPath();
+    g.moveTo(8, y);
+    g.lineTo(w - 8, y);
+    g.stroke();
+  }
+}
+
+/** The torn zigzag edge along the bottom: the teeth are cut out of the paper (left transparent). */
+function tornEdge(g: CanvasRenderingContext2D, w: number, h: number, teeth = 12): void {
+  g.fillStyle = '#000';
+  g.globalCompositeOperation = 'destination-out';
+  g.beginPath();
+  g.moveTo(0, h);
+  for (let i = 0; i <= teeth; i++) g.lineTo((i / teeth) * w, h - (i % 2 === 0 ? 0 : 7));
+  g.lineTo(w, h);
+  g.closePath();
+  g.fill();
+  g.globalCompositeOperation = 'source-over';
+}
+
 /** A guest check: pale green paper, red rules, typewritten lines, optionally a red stamp across it. */
 export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn {
   return (g, w, h) => {
-    g.fillStyle = '#DCEBD3';
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#D7263D';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(8, h * 0.2);
-    g.lineTo(w - 8, h * 0.2);
-    g.moveTo(8, h * 0.2 + 5);
-    g.lineTo(w - 8, h * 0.2 + 5);
-    g.stroke();
-    g.strokeStyle = 'rgba(31,122,120,0.35)';
-    g.lineWidth = 1;
-    for (let y = h * 0.34; y < h - 10; y += h * 0.13) {
-      g.beginPath();
-      g.moveTo(8, y);
-      g.lineTo(w - 8, y);
-      g.stroke();
-    }
+    checkPaper(g, w, h);
     const ls = lines();
     g.fillStyle = '#3B2218';
     g.textAlign = 'center';
@@ -182,17 +202,93 @@ export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn 
       g.fillText(text, 0, 1);
       g.restore();
     }
-    // The torn zigzag edge along the bottom.
-    g.fillStyle = '#000';
-    g.globalCompositeOperation = 'destination-out';
-    g.beginPath();
-    const teeth = 12;
-    g.moveTo(0, h);
-    for (let i = 0; i <= teeth; i++) g.lineTo((i / teeth) * w, h - (i % 2 === 0 ? 0 : 7));
-    g.lineTo(w, h);
-    g.closePath();
-    g.fill();
-    g.globalCompositeOperation = 'source-over';
+    tornEdge(g, w, h);
+  };
+}
+
+/** Words of `text` in lines no wider than `max` at the current font (a word longer than a line stands alone). */
+function wrapWords(g: CanvasRenderingContext2D, text: string, max: number): string[] {
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && g.measureText(next).width > max) {
+      out.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+/** A five-pointed star centred at (x, y) with outer radius r: butter yellow, chocolate outline. */
+function drawStar(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    if (i === 0) g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    else g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  g.closePath();
+  g.fillStyle = '#FFD25A';
+  g.fill();
+  g.strokeStyle = '#3B2218';
+  g.lineWidth = Math.max(1.5, r * 0.18);
+  g.lineJoin = 'round';
+  g.stroke();
+}
+
+/**
+ * A ticket on the rail at the Pass: the table, what it asks for (wrapped to
+ * three lines at most), the zone of a colour ticket, and the reward printed on
+ * it. An empty place on the rail draws nothing. The text is written when the
+ * atlas is drawn, in the language of that moment.
+ */
+export function railCheck(get: () => { k: number; tip: number } | null): DrawFn {
+  return (g, w, h) => {
+    const rt = get();
+    if (!rt) return;
+    const def = TICKETS[rt.k];
+    checkPaper(g, w, h);
+    g.fillStyle = '#3B2218';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `700 ${Math.floor(h * 0.1)}px ${FONT_MONO}`;
+    g.fillText(def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }), w / 2, h * 0.11);
+    const order = t(ticketOrderKey(rt.k), { n: fmtInt(def.count) });
+    let size = Math.floor(h * 0.085);
+    let lines: string[] = [];
+    for (; size > 6; size--) {
+      g.font = `500 ${size}px ${FONT_MONO}`;
+      lines = wrapWords(g, order, w - 16);
+      if (lines.length <= 3 && lines.every((l) => g.measureText(l).width <= w - 16)) break;
+    }
+    for (let i = 0; i < lines.length; i++) g.fillText(lines[i], w / 2, h * (0.31 + i * 0.11));
+    if (def.kind === 'colour' && def.zone !== undefined) {
+      const where = t(zoneNameKey(def.zone));
+      let ws = Math.floor(h * 0.07);
+      for (; ws > 6; ws--) {
+        g.font = `400 ${ws}px ${FONT_MONO}`;
+        if (g.measureText(where).width <= w - 16) break;
+      }
+      g.fillText(where, w / 2, h * (0.31 + lines.length * 0.11 + 0.01));
+    }
+    // the reward along the bottom: a star, then the tip
+    const tip = rt.tip > 0 ? t('ticket.tip', { tip: fmtMoney(rt.tip) }) : t('ticket.noTip');
+    let ts = Math.floor(h * 0.075);
+    const star = h * 0.045;
+    for (; ts > 6; ts--) {
+      g.font = `500 ${ts}px ${FONT_MONO}`;
+      if (g.measureText(tip).width + star * 2.6 <= w - 16) break;
+    }
+    const tw = g.measureText(tip).width;
+    const left = (w - (tw + star * 2.6)) / 2;
+    drawStar(g, left + star, h * 0.82, star);
+    g.fillStyle = '#3B2218';
+    g.textAlign = 'left';
+    g.fillText(tip, left + star * 2.6, h * 0.82);
+    tornEdge(g, w, h);
   };
 }
 

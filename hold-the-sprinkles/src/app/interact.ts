@@ -1,12 +1,13 @@
 // What a press of Interact does where the player stands, and placement mode.
-// Interact opens the Supply Locker or the Time Clock at the Pass, takes the
-// zipline at one of its anchors, opens the map to ride the tubes at an inlet,
-// picks up a placed inlet, post or colony under the reticle (moving is free:
-// everything is refunded), or takes out a free one to put down. While placing,
-// the tool rests; Use sets the thing down where the ghost stands, Interact puts
-// it away. From the Glazier's seat nothing is picked up or put down (the hand
-// tools are put away); the map still moves things. This reads the simulation
-// and returns commands; the rules decide.
+// Interact opens the Supply Locker, the Time Clock or the order tickets (at the
+// ticket rail) at the Pass, takes the zipline at one of its anchors, opens the
+// map to ride the tubes at an inlet, picks up a placed inlet, post or colony
+// under the reticle (moving is free: everything is refunded), or takes out a
+// free one to put down. While placing, the tool rests; Use sets the thing down
+// where the ghost stands, Interact puts it away. From the Glazier's seat
+// nothing is picked up or put down (the hand tools are put away); the map
+// still moves things. This reads the simulation and returns commands; the
+// rules decide.
 
 import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
@@ -25,6 +26,7 @@ export const PICK_RADIUS = 0.9;
 export type Target =
   | { t: 'catalog' }
   | { t: 'clock' }
+  | { t: 'tickets' }
   | { t: 'zip' }
   | { t: 'tube'; from: number }
   | { t: 'pickup'; kind: PlaceKind; index: number }
@@ -58,6 +60,13 @@ function propDist(sim: Sim, id: (typeof PASS_PROPS)[number]['id']): number {
   // Props stand in metres around the centre of the pad, as the rules place the chute.
   return surfDist(p.u, p.v, prop.x / R_MAJOR, prop.y / R_TUBE);
 }
+
+/** The props at the Pass that open a screen, and what Interact does at each. */
+const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
+  ['locker', { t: 'catalog' }],
+  ['clock', { t: 'clock' }],
+  ['rail', { t: 'tickets' }],
+];
 
 const _hit = new Float64Array(2);
 
@@ -116,8 +125,19 @@ export class Interact {
     if (travelling(sim)) return null;
     // Pouring comes first: standing at an inlet with something to pour, Interact pours.
     if (s.pouchN > 0 && inletInReach(sim) >= 0) return null;
-    if (propDist(sim, 'locker') <= passProp('locker').range + 0.4 && atCatalog(sim)) return { t: 'catalog' };
-    if (propDist(sim, 'clock') <= passProp('clock').range + 0.4) return { t: 'clock' };
+    // The props at the Pass with something to open: the nearest within reach
+    // (the reaches of the locker, the clock and the rail overlap).
+    let prop: Target = null;
+    let near = Infinity;
+    for (const [id, target] of PROP_TARGETS) {
+      if (id === 'locker' && !atCatalog(sim)) continue;
+      const d = propDist(sim, id);
+      if (d <= passProp(id).range + 0.4 && d < near) {
+        near = d;
+        prop = target;
+      }
+    }
+    if (prop) return prop;
     if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
     // at an inlet with the tube pass, Interact opens the map to choose where to go
     const from = sim.d.tubePass >= 1 && s.inlets.length > 1 ? boardingInlet(sim) : -1;

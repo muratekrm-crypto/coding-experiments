@@ -4,6 +4,7 @@
 import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
+import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { SPAWN } from '../content/pass.ts';
@@ -14,6 +15,8 @@ import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who 
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { POUCH, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { TicketRail } from './rail.ts';
+import { ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { fmtNum, itemValues } from './values.ts';
 
 export interface HudFrame {
@@ -53,6 +56,8 @@ export interface HudFrame {
 
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
 const COMPASS_HALF = (75 * Math.PI) / 180;
+/** Seconds between two searches for the ticket's target (the nearest unfinished tile of a zone, a marked find). */
+const TARGET_EVERY = 0.5;
 
 /** A thing on the compass strip; `label` names it (with its distance) or is null for a plain mark. */
 interface CompassMark {
@@ -131,6 +136,10 @@ export class Hud {
   private readonly marksShown: { kind: string; d: number }[] = [];
   private readonly prompt: HTMLElement;
   private readonly hint: HTMLElement;
+  /** The ticket rail, mirrored at the top left. */
+  readonly rail: TicketRail;
+  /** Where the first ticket with a target wants the player (searched twice a second), and in which game. */
+  private readonly target = { on: false, u: 0, v: 0, in: 0, sim: null as Sim | null };
   readonly overlay: HTMLElement;
   private readonly overlayTitle: HTMLElement;
   private readonly overlaySub: HTMLElement;
@@ -195,6 +204,7 @@ export class Hud {
 
     this.prompt = el('div', 'hud-prompt tag', this.root);
     this.hint = el('div', 'hint tag', this.root);
+    this.rail = new TicketRail(this.root);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
     this.compass = el('div', 'hud-compass', this.root);
@@ -239,6 +249,7 @@ export class Hud {
     this.rates = null;
     this.panelKey = '';
     for (const sh of this.marksShown) sh.kind = '';
+    this.rail.relabel();
   }
 
   setOverlay(mode: OverlayMode): void {
@@ -336,6 +347,25 @@ export class Hud {
         break;
       case 'tool':
         if (ev.tool === TOOL_RIDE) this.showHint('hud.rideOn', 3);
+        break;
+      case 'ticketDone':
+        // money is shown rounded down to the cent: a tip under a cent (an early ticket, printed when
+        // the last ten minutes had earned next to nothing) would pop as +$0.00, so it is paid quietly
+        if (ev.mc >= MC_PER_DOLLAR / 100) {
+          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popTip');
+          this.moneyPop.classList.add('show');
+          this.popTimer = 2;
+        }
+        break;
+      case 'ticketGone':
+        this.showHint('hud.ticketGone', 5);
+        break;
+      case 'lunchRush':
+        this.showHint('hud.lunchRush', 5);
+        break;
+      case 'rushServed':
+        if (sim) this.rail.event(ev, sim);
         break;
       default:
         break;
@@ -456,6 +486,9 @@ export class Hud {
     // Contextual prompt: the most useful single line, or nothing.
     const key = keyMark(f.interactGlyph);
     let prompt = '';
+    // the tutorial ticket's one line, until its action has been done once
+    const tp = tutorialPrompt(f.sim, f.autoPour);
+    const tutorial = tp ? t(tp.key, { key: keyMark(tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph) }) : '';
     if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
     if (f.trip > 0) prompt = '';
     else if (f.placing) {
@@ -472,8 +505,11 @@ export class Hud {
     else if (f.target?.t === 'zip') prompt = t('hud.zip', { key });
     else if (f.target?.t === 'pickup') prompt = t(PICKUP_PROMPT[f.target.kind], { key });
     else if (f.target?.t === 'tube') prompt = t('hud.tube', { key });
+    else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
+    else if (tp?.lead) prompt = tutorial;
     else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
     else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
+    else prompt = tutorial;
     if (prompt !== sh.prompt) {
       sh.prompt = prompt;
       if (prompt) fillRich(this.prompt, prompt);
@@ -500,6 +536,7 @@ export class Hud {
 
     this.updateTravel(f);
     this.updateCompass(f);
+    this.rail.update(f.sim, f.dt, f.reducedMotion);
 
     if (this.hintTimer > 0) {
       this.hintTimer -= f.dt;
@@ -543,6 +580,15 @@ export class Hud {
     let n = this.mark(0, 'pass', SPAWN.x / R_MAJOR, SPAWN.y / R_TUBE, 'hud.compass.pass');
     for (let i = 1; i < s.inlets.length; i++) n = this.mark(n, s.inlets[i].kind === 2 ? 'post' : 'inlet', s.inlets[i].u, s.inlets[i].v, null);
     if (f.waypoint) n = this.mark(n, 'waypoint', f.waypoint.u, f.waypoint.v, 'hud.compass.waypoint');
+    const tg = this.target;
+    tg.in -= f.dt;
+    if (tg.in <= 0 || tg.sim !== f.sim) {
+      tg.in = TARGET_EVERY;
+      tg.sim = f.sim;
+      tg.on = false;
+      for (const rt of s.rail) if ((tg.on = ticketTarget(f.sim, rt, tg))) break;
+    }
+    if (tg.on) n = this.mark(n, 'ticket', tg.u, tg.v, 'hud.compass.ticket');
     const hide = f.trip > 0;
     this.compass.classList.toggle('hidden', hide);
     if (hide) return;

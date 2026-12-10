@@ -55,7 +55,11 @@ void main() {
   float gloss = vColor.a;
 #ifdef USE_MAP
   vec4 tx = texture(uMap, vUv);
-  albedo *= tx.rgb;
+  // Paper cut out of the atlas (the torn teeth, an empty place on the rail)
+  // shows what is behind it. Transparent texels are black, so the colour at a
+  // cut edge is divided back out of the filtered alpha.
+  if (tx.a < 0.5) discard;
+  albedo *= tx.rgb / tx.a;
 #endif
   vec3 col;
   if (gloss > 1.5) {

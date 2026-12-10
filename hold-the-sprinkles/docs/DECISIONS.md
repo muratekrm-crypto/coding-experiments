@@ -1227,3 +1227,47 @@ Numbered, newest last. One or two sentences of reasoning each.
     minutes is 77 to 108 seconds. Tests: tests/rules/timeclock.test.ts 'reads the player's last two
     minutes of play: standing still stretches the window back' and 'judges a faster tool by the work,
     not by a pause just taken (D137)'; the yardstick probes and the crew tests read the same window.
+- **D138. Order tickets on screen: the rail, the tickets screen, the prompts and the checks at the
+  Pass.** What a maintainer would otherwise have to guess about how tickets are shown (M4, task 51).
+  - *Text:* every ticket has one order line and one note line per language (`ticket.<id>.order`,
+    `ticket.<id>.note`); nothing is built from fragments. A colour ticket's zone is a line of its own
+    (the zone's name), not part of the order. Limits: the order 48 characters with its count printed,
+    the note 64, one line each (tests/content/strings.test.ts 'keeps ticket text inside its limits').
+    The interface reads tickets through src/ui/ticketdata.ts, which has no DOM, so Node tests check it
+    against the rules (tests/rules/ticketdata.test.ts).
+  - *Prompts:* the tutorial's pluck, pour and buy prompts come before the Pass's standing reminder of
+    the Supply Locker, which would otherwise hide them for the whole first minute (the shift opens at
+    the Pass); each goes as soon as its action has been done once (its counter has moved since it
+    printed), while the ticket stays on the rail. The tile prompt can stand for minutes, so it comes
+    after every other prompt and never hides the locker or a free inlet.
+  - *Keys:* the tickets screen opens with T or the pad's right stick press (RS); the d-pad was not used
+    because menus move with it. Interact at the rail opens it too. Where the reaches of the locker, the
+    Time Clock and the rail overlap, Interact offers the nearest of them (src/app/interact.ts), so that
+    standing at the rail never offers the locker (tests/rules/interact.test.ts 'offers the nearest of
+    the Pass props').
+  - *The rail on the HUD* is hidden while a screen is open (the screen says the same and more). The
+    lunch-rush stamp on a ticket served in a rush is remembered by the interface only, and is gone
+    after a reload; the rules keep the payment, not the stamp.
+  - *The checks at the Pass:* the rail holds the order that started it all and a place for each slot
+    the rail can ever have (three, and one with the perk). A place is redrawn only when the rules'
+    rail changes (a ticket printed, filled, swapped or gone), not every frame. The sign shader now
+    discards texels with alpha under one half and divides the colour by alpha at a cut edge, so the
+    torn teeth and an empty place show what is behind them instead of black.
+  - *Shadows:* paper casts a soft shadow that follows its torn edge; the hard offset shadow of the
+    chrome interface drew the teeth as a row of diamonds on the light screen.
+  - *Staging:* the reference player fills each ticket within 0 to 9 minutes of it printing (the rail
+    holds one 40% of the time over the first three hours), so a fixture's moment is as often empty as
+    not. `buildFixture(name, seed, { ticket: true })` plays the reference player on until a ticket is
+    on the rail (at most 20 minutes), for screens; the fixtures themselves are unchanged. Along the
+    reference's path a swap never has anything to give (each ticket is filled before the next can be
+    dealt), so the browser test stages one with `crewRemove(n)`, a staging hook that removes sprinkles
+    as the ants would, through the rules' own removal. The deck deals at each whole second, which can
+    fall inside the ticks of the pluck that fills a ticket, so the test notes each check as it starts
+    to print (a mutation observer) instead of expecting the rail to stand empty first.
+  - *Small tips:* money is shown rounded down to the cent, and the income behind a tip is averaged over
+    ten minutes even in the shift's first minutes (D132), so an early tutorial ticket can carry a tip of
+    a fraction of a cent. The check prints it as it would print any amount ("$0.00 tip"), but the
+    wages do not pop "+$0.00": a filled ticket's tip pops only from a cent up, and a smaller one is
+    paid quietly. The first-minutes real-input test (toy.lock.spec.ts) caught the "+$0.00" pop.
+  - *The compass* hides every mark within 2 m, the ticket target's too: standing in a colour ticket's
+    zone, the nearest unfinished tile is usually underfoot and the strip shows nothing for it.

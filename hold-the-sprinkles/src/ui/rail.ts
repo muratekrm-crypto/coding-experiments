@@ -1,0 +1,173 @@
+// The ticket rail on the heads-up display: the tickets hanging on the rail at
+// the Pass, mirrored at the top left. A ticket prints in from the top in six
+// steps (250 ms); filled, it is stamped and spiked; replaced or swapped, it
+// drops away. Progress is redrawn only when it changes. It reads the
+// simulation and plays what it sees; it never changes the game.
+
+import { TICKETS } from '../content/tickets.ts';
+import { t } from '../i18n/index.ts';
+import { TICKET_DONE, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
+import { ticketProgress } from '../sim/tickets.ts';
+import { el, setText } from './dom.ts';
+import { STAR } from './icons.ts';
+import { progressText, ticketText } from './ticketdata.ts';
+
+/** How long a filled ticket stays to be spiked, and a dropped one to fade, seconds (the CSS animations' lengths, plus a margin). */
+const SPIKE_SECS = 0.75;
+const DROP_SECS = 0.2;
+
+interface Check {
+  /** The ticket and the tick it printed: a swapped-in copy of the same ticket is another check. */
+  id: string;
+  k: number;
+  root: HTMLElement;
+  table: HTMLElement;
+  stars: HTMLElement;
+  tip: HTMLElement;
+  order: HTMLElement;
+  where: HTMLElement;
+  fill: HTMLElement;
+  count: HTMLElement;
+  rush: HTMLElement;
+  /** Progress last drawn, and in which language (-1: draw again). */
+  got: number;
+  lang: number;
+  /** Taken off the rail (spiked or dropped), and the seconds left before it is removed. */
+  out: boolean;
+  outIn: number;
+}
+
+const idOf = (rt: RailTicket): string => `${rt.k}:${rt.at}`;
+
+export class TicketRail {
+  readonly root: HTMLElement;
+  private readonly list: HTMLElement;
+  private checks: Check[] = [];
+  private sim: Sim | null = null;
+  /** Tickets that printed while the lunch rush waited (their tip is doubled): stamped while on the rail. */
+  private readonly rushed = new Set<string>();
+  private lang = 0;
+
+  constructor(parent: HTMLElement) {
+    this.root = el('div', 'hud-rail', parent);
+    // The tickets screen is the readable list; the rail is a picture of it.
+    this.root.setAttribute('aria-hidden', 'true');
+    el('div', 'rail-bar', this.root);
+    this.list = el('div', 'rail-list', this.root);
+  }
+
+  /** The language changed: every check is written again. */
+  relabel(): void {
+    this.lang++;
+  }
+
+  event(ev: SimEvent, sim: Sim): void {
+    if (ev.t === 'rushServed') {
+      const rt = sim.s.rail[ev.slot];
+      if (!rt || rt.k !== ev.ticket) return;
+      const id = idOf(rt);
+      this.rushed.add(id);
+      // its check may already be drawn: draw it again with the stamp
+      const c = this.checks.find((x) => x.id === id && !x.out);
+      if (c) c.got = -1;
+    }
+  }
+
+  /** Every display frame. */
+  update(sim: Sim, dt: number, reduced: boolean): void {
+    // another game (a new shift, a loaded save): its rail appears as it is, with no printing
+    const fresh = sim !== this.sim;
+    if (fresh) {
+      for (const c of this.checks) c.root.remove();
+      this.checks = [];
+      this.rushed.clear();
+      this.sim = sim;
+    }
+    const rail = sim.s.rail;
+    // checks whose ticket has left the rail: filled ones are spiked, the others drop away
+    for (const c of this.checks) {
+      if (c.out) c.outIn -= dt;
+      else if (!rail.some((rt) => idOf(rt) === c.id)) this.leave(c, sim.s.ticketState[c.k] === TICKET_DONE, reduced);
+    }
+    this.checks = this.checks.filter((c) => {
+      if (!c.out || c.outIn > 0) return true;
+      c.root.remove();
+      this.rushed.delete(c.id);
+      return false;
+    });
+    // tickets on the rail without a check print now, in rail order
+    let prev: HTMLElement | null = null;
+    for (const rt of rail) {
+      const id = idOf(rt);
+      let c = this.checks.find((x) => x.id === id && !x.out);
+      if (!c) {
+        c = this.make(rt);
+        this.checks.push(c);
+        if (!fresh && !reduced) c.root.classList.add('print');
+      }
+      // keep the live checks in rail order (leaving ones are out of the flow)
+      const want: ChildNode | null = prev ? prev.nextSibling : this.list.firstChild;
+      if (want !== c.root) this.list.insertBefore(c.root, want);
+      prev = c.root;
+      this.draw(sim, c, rt);
+    }
+    this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0);
+  }
+
+  private make(rt: RailTicket): Check {
+    const root = el('div', 'check');
+    const head = el('div', 'check-head', root);
+    const table = el('span', 'check-table', head);
+    const reward = el('span', 'check-reward', head);
+    const stars = el('span', 'check-stars', reward);
+    const tip = el('span', 'check-tip', reward);
+    const order = el('div', 'check-order', root);
+    const where = el('div', 'check-where', root);
+    const meter = el('div', 'check-meter', root);
+    const bar = el('span', 'check-bar', meter);
+    const fill = el('span', 'check-fill', bar);
+    const count = el('span', 'check-count', meter);
+    el('div', 'check-stamp', root);
+    const rush = el('div', 'check-rush', root);
+    root.addEventListener('animationend', (e) => {
+      if (e.animationName === 'check-print') root.classList.remove('print');
+    });
+    return { id: idOf(rt), k: rt.k, root, table, stars, tip, order, where, fill, count, rush, got: -1, lang: -1, out: false, outIn: 0 };
+  }
+
+  private draw(sim: Sim, c: Check, rt: RailTicket): void {
+    const got = Math.max(0, Math.min(TICKETS[rt.k].count, ticketProgress(sim, rt)));
+    if (got === c.got && c.lang === this.lang) return;
+    const tx = ticketText(sim, rt);
+    if (c.lang !== this.lang) {
+      setText(c.table, tx.table);
+      c.stars.innerHTML = `${STAR}<b>${tx.stars}</b>`;
+      setText(c.tip, tx.tip);
+      setText(c.order, tx.order);
+      setText(c.where, tx.where);
+      c.where.classList.toggle('hidden', tx.where === '');
+      setText(c.root.querySelector('.check-stamp') as HTMLElement, t('ticket.filled'));
+      setText(c.rush, t('ticket.rush'));
+      c.lang = this.lang;
+    }
+    c.rush.classList.toggle('hidden', !this.rushed.has(c.id));
+    setText(c.count, tx.progress);
+    c.fill.style.width = `${(tx.frac * 100).toFixed(1)}%`;
+    c.got = got;
+  }
+
+  /** Take a check off the rail: stamped and spiked when filled, dropped otherwise. */
+  private leave(c: Check, filled: boolean, reduced: boolean): void {
+    // out of the flow where it stands, so the others close up beneath it
+    c.root.style.top = `${c.root.offsetTop}px`;
+    c.root.classList.remove('print');
+    c.root.classList.add('leaving', filled ? 'spiked' : 'dropped');
+    if (reduced) c.root.classList.add('still');
+    if (filled) {
+      c.fill.style.width = '100%';
+      setText(c.count, progressText(c.k, TICKETS[c.k].count));
+    }
+    c.out = true;
+    c.outIn = filled ? SPIKE_SECS : DROP_SECS;
+  }
+}

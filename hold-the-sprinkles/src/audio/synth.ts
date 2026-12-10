@@ -521,6 +521,56 @@ export function beep(): Float32Array {
   return finish(buf, 0.2, 8);
 }
 
+/**
+ * A ticket printing: a dot-matrix head chattering across six lines in 250 ms
+ * (the ticket appears in six steps), then the paper advancing with a thunk.
+ */
+export function printer(): Float32Array {
+  const head = new Float32Array(len(0.34));
+  const n = new Noise(6161);
+  const line = 0.25 / 6;
+  for (let i = 0; i < head.length; i++) {
+    const t = i / SAMPLE_RATE;
+    if (t >= 0.25) break;
+    const k = Math.floor(t / line);
+    // the head strikes for most of each line, a buzz of needle hits, a little louder on some lines
+    const on = t - k * line < line * 0.78 ? 1 : 0;
+    const hit = (0.5 + 0.5 * Math.cos(2 * Math.PI * 1150 * t)) ** 6;
+    head[i] = on * hit * (0.65 + 0.35 * (((k * 37) % 5) / 4)) * n.next();
+  }
+  biquad(head, 'bp', 3200, 0.8);
+  const buf = new Float32Array(head.length);
+  for (let i = 0; i < buf.length; i++) {
+    const tf = i / SAMPLE_RATE - 0.25;
+    const feed = tf > 0 ? Math.sin(2 * Math.PI * 170 * tf) * Math.exp(-tf / 0.018) * 0.35 : 0;
+    buf[i] = head[i] + feed;
+  }
+  return finish(buf, 0.22, 10);
+}
+
+/** The service bell: a bright strike and a ring that dies away. A filled ticket; at the end, the last order. */
+export function serviceBell(): Float32Array {
+  const buf = new Float32Array(len(1.6));
+  const n = new Noise(1975);
+  const base = 1975;
+  // a small struck bell: inharmonic partials, the higher ones dying first; two close fundamentals beat slowly
+  const partials: [number, number, number][] = [
+    [1, 0.55, 0.55],
+    [1.0021, 0.45, 0.5],
+    [2.32, 0.32, 0.3],
+    [3.86, 0.18, 0.17],
+    [5.6, 0.09, 0.1],
+  ];
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    let ring = 0;
+    for (const [r, a, d] of partials) ring += a * Math.sin(2 * Math.PI * base * r * t) * Math.exp(-t / d);
+    const strike = n.next() * Math.exp(-t / 0.0025) * 0.5;
+    buf[i] = ring + strike;
+  }
+  return finish(buf, 0.42, 40);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -548,6 +598,8 @@ export type SoundName =
   | 'whoosh'
   | 'zip'
   | 'beep'
+  | 'printer'
+  | 'bell'
   | `tick${number}`;
 
 /** Build every sound once. Takes a few milliseconds; done at load, never during play. */
@@ -580,5 +632,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('whoosh', whoosh());
   m.set('zip', zipLoop());
   m.set('beep', beep());
+  m.set('printer', printer());
+  m.set('bell', serviceBell());
   return m;
 }

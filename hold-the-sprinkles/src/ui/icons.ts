@@ -164,6 +164,13 @@ export const ROSETTE = svg(
 // State marks on the price tag: shape carries the meaning as well as colour.
 
 /** Affordable: a full coin. */
+/** A five-pointed star: the stars a ticket, a find or a milestone pays (butter yellow, chocolate outline). */
+export const STAR = svg(
+  '0 0 24 24',
+  '<path d="M12 2.6 L14.7 8.8 L21.4 9.4 L16.3 13.8 L17.9 20.4 L12 16.9 L6.1 20.4 L7.7 13.8 L2.6 9.4 L9.3 8.8 Z" fill="#FFD25A" stroke="#3B2218" stroke-width="2" stroke-linejoin="round"/>',
+  'icon-star',
+);
+
 export const MARK_AFFORD = svg('0 0 24 24', '<circle cx="12" cy="12" r="8.5" fill="#FFD25A" stroke="#3B2218" stroke-width="2.4"/><path d="M8 12.5 L11 15.5 L16.5 9" fill="none" stroke="#3B2218" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>', 'mark');
 /** Nearly affordable: a half coin. */
 export const MARK_NEAR = svg('0 0 24 24', '<circle cx="12" cy="12" r="8.5" fill="#FAFAF7" stroke="#3B2218" stroke-width="2.4"/><path d="M12 3.5 A8.5 8.5 0 0 1 12 20.5 Z" fill="#FFD25A" stroke="#3B2218" stroke-width="1.6"/>', 'mark');
