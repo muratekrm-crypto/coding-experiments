@@ -723,6 +723,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | firestorm | ateş fırtınası |
 | envoys (secret Italian envoys, 1943) | temsilciler |
 | the Holocaust | Holokost |
+| collaborators (in the Holocaust definition) | işbirlikçileri: the closed form, as in USHMM’s Turkish definition (“müttefikleri ve işbirlikçileri”); TDK writes “iş birlikçi”, but the series keeps the closed form throughout (episode 29 re-check R3) |
 | the SS | SS |
 | Slovak Jews | Slovak Yahudiler |
 | the Hungarian authorities (1944) | Macar makamları |
