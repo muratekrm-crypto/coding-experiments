@@ -8,6 +8,9 @@ the record disagree, the record wins — change the episode and say so in your r
 Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
+- 2026-12-10, stage 5: every ARCHIVE or DOCUMENT scene says "check the licence" in its VISUAL line (the brief);
+  15 scenes in 13 episodes that lacked the words now have them, and a scene that shows again an item of an earlier
+  scene names that scene ("Check the licence (the item of scene 1).").
 - 2026-12-10, stage 5 (episode 44): a date stamp whose span runs past the month strip's last cell (September 1945)
   outlines no cell (Decision 22); a label identifies the picture and is not counted, while facts about a person beyond
   that (age, workplace, distance) make a name line, which is counted (HANDBOOK §7).
