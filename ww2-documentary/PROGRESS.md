@@ -68,11 +68,12 @@ Last updated: 2026-12-10
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
 
 ## For REPORT.md (collected as episodes close)
-- Left out, for the decisions table (leads, not verified): LeMO's chronicle for 3 November 1943, 17,000 Jewish
-  forced labourers murdered in Lublin on Himmler's orders (possibly the killings called "Aktion Erntefest"; not
-  checked), and for 1 December 1943, Mussolini's order to arrest all Jews and send them to camps. One source each
-  (found by the ep28 writer); in no episode: the plan's Holocaust episodes do not include ep28 or ep29. Adding one
-  would take a second source and about 8 s. The user may want either added.
+- Holocaust events found after the plan (decisions table): LeMO's chronicle for 3 November 1943 (17,000 Jewish forced
+  labourers murdered in Lublin on Himmler's orders) and for 1 December 1943 (Mussolini's order to arrest all Jews and
+  send them to camps), found by the ep28 writer and raised again by its second checker (F8, Decision 18). Director's
+  decision: the shootings of 3–4 November 1943 in the Lublin district ("Erntefest") go into ep28 in a scene of their
+  own if two independent accepted sources hold (ep28 at most 82 s); Mussolini's order is left out (one source; the
+  user may want it added).
 - Batch C rights and leads (so far): ep26's Hamburg photograph, bpk-Bildagentur no. 30018945 (licence from bpk;
   GHDI serves only 1,200 px, so order a larger scan); ep26's opening film of crowds in Rome, 25–26 July 1943, is
   still "search for:" (Istituto Luce answered "Access Denied"; IWM and British Pathé untried); GHDI's aerial film
@@ -155,7 +156,11 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   the first Aşkale departures, 27 January 1943 (Decision 31; at most 84 s). ep29, ep30: writing.
 - Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
   cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
-  One independent re-check of the diff 1529fef..9f2efad is running (`_work/second-check/stage5-reading-recheck.md`).
+  Its independent re-check (`_work/second-check/stage5-reading-recheck.md`) found 16 points, R1–R16 (scope words lost
+  in two lines, appearance times, stale ledger text); all met by the lead
+  (`_work/second-check/stage5-reading-recheck-resolution.md`). ep10 is now 78 s (+1 s: its Turkish card could lose
+  no word); ep05's Churchill line moved from the card to the caption.
   check_reading.py: stamp only with a date, language-named translation markers, Turkish capitals (ef35bf1).
-- Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Batch C–E are
-  written at or under plan; the stage-5 reading fixes for ep01–12 added no seconds.
+- Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Since then:
+  ep28 74 s (−2), ep10 78 s (+1): 3454 s = 57:34. Allowed on top: ep24 up to 84 s (+6, the Aşkale scene) and ep28 up
+  to 82 s (+8, Erntefest): at most 3468 s = 57:48. Batches D–E are written at or under plan.

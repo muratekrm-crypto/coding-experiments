@@ -194,7 +194,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Nanjing | Nankin |
 | Mukden (Shenyang) | Mukden (Şenyang) |
 | Korea | Kore |
-| Landsberg am Lech | Landsberg am Lech |
+| Landsberg am Lech (short form on screen LANDSBERG where the scene heading names the town: episode 2) | Landsberg am Lech (on screen LANDSBERG, the same) |
 | Heston aerodrome | Heston Havaalanı |
 | Compiègne | Compiègne |
 | Gorki (near Moscow) | Gorki (Moskova yakını) |
@@ -523,7 +523,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
 |---|---|
-| Mein Kampf | Kavgam (Mein Kampf) |
+| Mein Kampf | Kavgam (Mein Kampf); in narration and in a line with no room, Kavgam (on screen KAVGAM: episode 2) |
 | Vossische Zeitung | Vossische Zeitung |
 | the Reichstag | Reichstag |
 | NSDAP (Nazi Party) | NSDAP (Nazi Partisi) |
