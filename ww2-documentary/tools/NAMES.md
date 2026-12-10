@@ -184,6 +184,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Riley Sunderland | Riley Sunderland | historian (U.S. Army) |
 | Atilla Çetin | Atilla Çetin (capitals ATİLLA ÇETİN) | historian; author of the TDV İslâm Ansiklopedisi entry on İnönü |
 | Arnulf Scriba | Arnulf Scriba (capitals ARNULF SCRİBA) | historian; author of LeMO articles (Deutsches Historisches Museum) |
+| Jürgen Stroop | Jürgen Stroop (capitals JÜRGEN STROOP) | SS commander who crushed the Warsaw ghetto uprising, 1943; his report is Nuremberg document 1061-PS; on screen “SS GENERAL JÜRGEN STROOP” / “SS GENERALİ JÜRGEN STROOP” |
+| Dorlis Blume | Dorlis Blume | historian; author of LeMO's chronicle (Deutsches Historisches Museum) |
+| Manfred Wichmann | Manfred Wichmann | historian; author of LeMO's chronicle (Deutsches Historisches Museum) |
 
 ## Places
 | English | Turkish |
