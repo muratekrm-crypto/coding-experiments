@@ -138,6 +138,10 @@ export const STAT_DEFAULTS = {
   handChains: 0,
   /** Suction posts light the popping candy inside their circle. */
   postCandy: 0,
+  /** An uncovered find's glint is seen, and the find marked on the map, from this far away (metres). */
+  glintRange: 4,
+  /** A find the crew uncover is marked on the map at once. */
+  crewReports: 0,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -215,6 +219,8 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   chainSweep: 'pct',
   handChains: 'flag',
   postCandy: 'flag',
+  glintRange: 'm',
+  crewReports: 'flag',
 };
 
 /**

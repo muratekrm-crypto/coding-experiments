@@ -76,3 +76,22 @@ export const TOOL_TUNING = {
   /** The frosting edge: soft stop this many metres before the drip line. */
   edgeMargin: 1.2,
 } as const;
+
+/**
+ * The dowsing fork (docs/SPEC.md, "Finds"). While it is held it feels for the
+ * nearest find not yet picked up or marked, in a certified zone, within its
+ * range (the forkRange stat), and ticks faster the nearer it is. Within
+ * `pinRange` it pins that find: a marker on the map (never for the Hair). While
+ * it is held with nothing in range, every `widenEvery` seconds its range
+ * quietly grows by `widenStep` of itself, up to `widenMax` times, until it next
+ * pins a find or one is picked up. Only the fully upgraded fork feels the Hair:
+ * the needle, the readout, and a range of at least `hairRange` (the top level
+ * of fork.range; a content test keeps the two equal).
+ */
+export const FORK_TUNING = {
+  pinRange: 6,
+  widenEvery: 30,
+  widenStep: 0.25,
+  widenMax: 3,
+  hairRange: 50,
+} as const;

@@ -11,14 +11,14 @@ import { BEATS } from '../../src/content/beats.ts';
 import { CATALOG, catalogIndex, findItem, levelCount } from '../../src/content/catalog.ts';
 import { CREW, INLET_CAP } from '../../src/content/crew.ts';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
-import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
+import { FINDS, FIND_TUNING, HAIR_INDEX } from '../../src/content/finds.ts';
 import { MILESTONES, NAMED_RUNGS, milestoneRemoved } from '../../src/content/milestones.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
 import { PARTY } from '../../src/content/party.ts';
 import { PERKS, ZONE_STARS } from '../../src/content/perks.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_SHOW_ADD, STAT_UNITS } from '../../src/content/stats.ts';
 import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../../src/content/tickets.ts';
-import { TOOLS } from '../../src/content/tools.ts';
+import { FORK_TUNING, TOOLS } from '../../src/content/tools.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { HOUSE_SEED, WORLD_GEN, ZONES } from '../../src/content/zones.ts';
 import { colonyCap, deriveStats } from '../../src/sim/catalog.ts';
@@ -118,6 +118,17 @@ describe('finds table', () => {
     expectUnique(FINDS.map((f) => f.id));
   });
 
+  it('the fork: the Hair asks for its top range; it pins inside its first range; a find in reach has been seen', () => {
+    const ranges = CATALOG[findItem('fork.range')].values ?? [];
+    expect(ranges.length).toBe(3);
+    expect(FORK_TUNING.hairRange).toBe(ranges[ranges.length - 1]);
+    expect(ranges[0]).toBeGreaterThan(STAT_DEFAULTS.forkRange);
+    expect(FORK_TUNING.pinRange).toBeLessThan(STAT_DEFAULTS.forkRange);
+    expect(FIND_TUNING.reach).toBeLessThan(STAT_DEFAULTS.glintRange);
+    expect(FORK_TUNING.widenMax).toBeGreaterThan(1);
+    expect(FORK_TUNING.widenStep).toBeGreaterThan(0);
+  });
+
   it('matches the world generator: on the house donut each placed find lies in its row\'s zone', () => {
     const w = generateWorld(HOUSE_SEED);
     expect(w.finds.length).toBe(FINDS.length);
@@ -143,7 +154,6 @@ describe('finds table', () => {
         expect(f.cashSecs, f.id).toBeLessThanOrEqual(180);
       }
       expect(f.note.length, f.id).toBeGreaterThan(0);
-      expect(f.planned, f.id).toBe(true);
     }
     const paying = FINDS.filter((f) => f.cashSecs !== undefined).length;
     expect(paying).toBeGreaterThanOrEqual(2);

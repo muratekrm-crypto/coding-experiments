@@ -18,11 +18,12 @@
 // colonies and the Time Clock's counters. migrateHeader() turns a format 1
 // header into a format 2 one; restoreState() then fixes what a format 1 save
 // could not know (which tiles are finished). Inside format 2, the state schema
-// grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones and
-// perks (M4).
+// grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones,
+// perks, popping candy and finds (M4).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
+import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
@@ -31,7 +32,8 @@ import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { MILESTONE_ORDER } from './stars.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, H_W, HIST_LEN, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop } from './state.ts';
+import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, freshDerived, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop } from './state.ts';
+import { coverClearIn } from './uncover.ts';
 import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
 export const SAVE_FORMAT = 2;
@@ -98,6 +100,12 @@ export interface SaveHeader {
   chains: Chain[];
   pops: Pop[];
   chainSeq: number;
+  /** Per find (FINDS order): buried, uncovered or picked up; why it is marked; the tick it was picked up. */
+  finds: number[];
+  findMark: number[];
+  findAt: number[];
+  forkDry: number;
+  tipsMc: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -210,6 +218,11 @@ export function makeHeader(s: GameState): SaveHeader {
     chains: s.chains.map((c) => ({ ...c })),
     pops: s.pops.map((p) => ({ ...p })),
     chainSeq: s.chainSeq,
+    finds: Array.from(s.finds),
+    findMark: Array.from(s.findMark),
+    findAt: Array.from(s.findAt),
+    forkDry: s.forkDry,
+    tipsMc: s.tipsMc,
   };
 }
 
@@ -253,14 +266,29 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
- * Schema 3 to 4: Gold Stars, milestones, perks and popping candy arrived. No
- * perks are held, no chain is burning, and the milestone cursor starts at the
- * beginning, so the milestones already passed are paid, and announced, on the
- * first tick. The stars for zones already finished are counted from the mask
- * by restoreState().
+ * Schema 3 to 4: Gold Stars, milestones, perks, popping candy and finds
+ * arrived. No perks are held, no chain is burning, and the milestone cursor
+ * starts at the beginning, so the milestones already passed are paid, and
+ * announced, on the first tick. The stars for zones already finished are
+ * counted from the mask by restoreState(), and so are the finds already
+ * uncovered (lying where they were, unmarked: nobody was looking for them).
  */
 function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
-  return { ...h, schema: 4, starsBy: new Array<number>(STAR_SOURCES.length).fill(0), milestone: 0, perks: [], chains: [], pops: [], chainSeq: 0 };
+  return {
+    ...h,
+    schema: 4,
+    starsBy: new Array<number>(STAR_SOURCES.length).fill(0),
+    milestone: 0,
+    perks: [],
+    chains: [],
+    pops: [],
+    chainSeq: 0,
+    finds: [],
+    findMark: [],
+    findAt: [],
+    forkDry: 0,
+    tipsMc: 0,
+  };
 }
 
 /**
@@ -492,8 +520,41 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   }
   for (const [id, n] of left) if (n !== 0) throw new SaveError('chains', `chain ${id} has ${n} pops missing or extra`);
 
+  // Finds: a find is uncovered exactly when every sprinkle over it is gone (nothing is put back);
+  // a 'seen' or 'reported' marker needs an uncovered find; the Hair is never marked; the find
+  // stars are those of the finds picked up, each picked up at a tick of this shift.
+  const nf = FINDS.length;
+  let finds: Uint8Array;
+  let findMark: Uint8Array;
+  let findAt: Float64Array;
+  if (fromSchema < 4) {
+    finds = new Uint8Array(nf);
+    for (let k = 0; k < nf; k++) finds[k] = coverClearIn(rem, world.finds[k].cell) ? FIND_OUT : FIND_BURIED;
+    findMark = new Uint8Array(nf);
+    findAt = new Float64Array(nf);
+  } else {
+    finds = Uint8Array.from(nums(h.finds, nf, 'finds').map((v, k) => count(v, `finds[${k}]`)));
+    findMark = Uint8Array.from(nums(h.findMark, nf, 'findMark').map((v, k) => count(v, `findMark[${k}]`)));
+    findAt = Float64Array.from(nums(h.findAt, nf, 'findAt').map((v, k) => count(v, `findAt[${k}]`)));
+  }
+  let findStars = 0;
+  for (let k = 0; k < nf; k++) {
+    const st = finds[k];
+    const mark = findMark[k];
+    if (st > FIND_TAKEN || mark > MARK_LAST_CALL) throw new SaveError('finds', `find ${k}`);
+    if ((st !== FIND_BURIED) !== coverClearIn(rem, world.finds[k].cell)) throw new SaveError('finds', `find ${k} uncovered: ${st !== FIND_BURIED}`);
+    if (st === FIND_BURIED && mark !== MARK_NONE && mark !== MARK_PINNED && mark !== MARK_LAST_CALL) throw new SaveError('finds', `find ${k} marked unseen`);
+    if (k === HAIR_INDEX && mark !== MARK_NONE) throw new SaveError('finds', 'the Hair is marked');
+    if ((st === FIND_TAKEN) !== (findAt[k] > 0) || findAt[k] > tick) throw new SaveError('finds', `find ${k} picked up at ${findAt[k]}`);
+    if (st === FIND_TAKEN) findStars += FINDS[k].stars;
+  }
+  if (fromSchema >= 4 && starsBy[3] !== findStars) throw new SaveError('stars', `${starsBy[3]} from finds, ${findStars} expected`);
+  const forkDry = count(h.forkDry, 'forkDry');
+  const tipsMc = count(h.tipsMc, 'tipsMc');
+  if (tipsMc > count(h.earned, 'earned')) throw new SaveError('field', 'tipsMc');
+
   const derived = freshDerived();
-  deriveStats(levels, derived, perks);
+  deriveStats(levels, derived, perks, finds);
 
   if (!Array.isArray(h.inlets) || h.inlets.length < 1) throw new SaveError('field', 'inlets');
   const inlets: Inlet[] = h.inlets.map((i, k) => ({ u: num(i.u, `inlets[${k}].u`), v: num(i.v, `inlets[${k}].v`), kind: num(i.kind, `inlets[${k}].kind`), acc: frac(i.acc, `inlets[${k}].acc`) }));
@@ -575,5 +636,10 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     chains,
     pops,
     chainSeq,
+    finds,
+    findMark,
+    findAt,
+    forkDry,
+    tipsMc,
   };
 }

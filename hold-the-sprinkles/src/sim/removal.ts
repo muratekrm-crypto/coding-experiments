@@ -13,6 +13,7 @@ import { ZONES } from '../content/zones.ts';
 import { GU_SHIFT, TILE_SHIFT, TILES, TU, TU_SHIFT, TV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
 import { maybeLight } from './fuse.ts';
+import { checkUncover } from './uncover.ts';
 import { addStars } from './stars.ts';
 import { markDirty, pushFx, type Sim } from './state.ts';
 
@@ -60,6 +61,7 @@ export function removeBits(sim: Sim, cell: number, bits: number, src: number): n
   s.removedBy[src] += n;
   markDirty(sim, tile);
   maybeLight(sim, cell, m, src);
+  if (w.tileFinds[tile] !== 0) checkUncover(sim, tile, src);
   if (s.tileDone[tile] === 0 && s.tileRem[tile] <= sim.sweepAt[tile]) sweepTile(sim, tile, src);
   return n;
 }
@@ -107,6 +109,7 @@ export function sweepTile(sim: Sim, tile: number, src: number): void {
     s.removedBy[src] += n;
   }
   markDirty(sim, tile);
+  if (w.tileFinds[tile] !== 0) checkUncover(sim, tile, src);
   const value = sim.valTool[zone] * n;
   const bonus = Math.floor(sim.d.tileBonus * w.tileStart[tile] * sim.valTool[zone]);
   s.valueBy[src] += value + bonus;

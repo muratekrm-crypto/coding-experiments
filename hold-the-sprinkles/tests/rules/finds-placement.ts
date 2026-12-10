@@ -33,6 +33,8 @@ function checkSeed(k: number): void {
         expect(w.tileZone[tileOfCell(c2)]).toBe(f.zone);
         expect(w.tileFinds[tileOfCell(c2)] & (1 << idx)).not.toBe(0);
         expect(c2).not.toBe(w.lastCell);
+        // every cell over a find starts with sprinkles, so every find starts buried
+        expect(w.orig[c2]).not.toBe(0);
       }
     }
     if (idx < expected - 1) perZone[f.zone]++;
@@ -63,7 +65,7 @@ export function findPlacementSuite(file: number): void {
   describe(`find placement, seeds ${file} mod ${FIND_FILES} of ${FIND_SEEDS}`, () => {
     for (let c = 0; c < mine.length; c += CHUNK) {
       const ks = mine.slice(c, c + CHUNK);
-      it(`places at least two finds per zone, spaced out, away from the Pass, wholly inside their zone (seed indices ${ks[0]}..${ks[ks.length - 1]})`, () => {
+      it(`places at least two finds per zone, spaced out, away from the Pass, wholly inside their zone and buried (seed indices ${ks[0]}..${ks[ks.length - 1]})`, () => {
         for (const k of ks) checkSeed(k);
       });
     }

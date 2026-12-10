@@ -79,7 +79,7 @@ export function itemValues(sim: Sim, idx: number): ItemValues {
   if (maxed) return { cur, next: null, chip: null };
   scratchLevels.set(sim.s.levels);
   scratchLevels[idx] = lv + 1;
-  deriveStats(scratchLevels, scratch);
+  deriveStats(scratchLevels, scratch, sim.s.perks, sim.s.finds);
   return { cur, next: fmtStat(stat, scratch[stat]), chip: null };
 }
 

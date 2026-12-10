@@ -3,6 +3,7 @@
 // queues, scratch buffers) lives beside it in Sim.
 
 import { CATALOG } from '../content/catalog.ts';
+import { FINDS } from '../content/finds.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
 import { SPAWN, passProp } from '../content/pass.ts';
@@ -266,7 +267,32 @@ export interface GameState {
   pops: Pop[];
   /** The id the next chain gets. */
   chainSeq: number;
+
+  // --- finds and the dowsing fork ---
+  /** Per find (FINDS order): FIND_BURIED, FIND_OUT (uncovered, lying on the glaze) or FIND_TAKEN. */
+  finds: Uint8Array;
+  /** Per find: why it has a map marker (MARK_*), or MARK_NONE. The Hair is never marked. */
+  findMark: Uint8Array;
+  /** Per find: the tick it was picked up (0 until then). */
+  findAt: Float64Array;
+  /** Ticks the fork has been held with nothing in range since it last pinned a find or one was picked up. */
+  forkDry: number;
+  /** Money paid as tips (finds that pay dollars, and order tickets), in mc; already in `earned`. */
+  tipsMc: number;
 }
+
+// A find's state, and why it is marked on the map.
+export const FIND_BURIED = 0;
+export const FIND_OUT = 1;
+export const FIND_TAKEN = 2;
+export const MARK_NONE = 0;
+export const MARK_SEEN = 1;
+export const MARK_PINNED = 2;
+export const MARK_REPORTED = 3;
+export const MARK_LAST_CALL = 4;
+/** The reasons in MARK_* order (from MARK_SEEN), as event payloads. */
+export const MARK_WHY = ['seen', 'pinned', 'reported', 'lastCall'] as const;
+export type MarkWhy = (typeof MARK_WHY)[number];
 
 /** A popping-candy chain that is burning: who lit it, the pieces still to pop, and what it has done so far. */
 export interface Chain {
@@ -348,6 +374,12 @@ export type SimEvent =
   | { t: 'chain'; chain: number; src: number; pieces: number; removed: number; mc: number }
   /** A perk was taken (on) or put back for its refund (off) at the Pass. */
   | { t: 'perk'; id: string; on: boolean }
+  /** The last sprinkle over find `find` went (removed by `src`): it lies on the glaze. */
+  | { t: 'findUncovered'; find: number; src: number }
+  /** Find `find` got a map marker. */
+  | { t: 'findMarked'; find: number; why: MarkWhy }
+  /** Find `find` was picked up: the stars it paid and any dollars (mc). */
+  | { t: 'find'; find: number; stars: number; mc: number }
   | { t: 'refused'; why: RefuseReason }
   | { t: 'edge' }
   | { t: 'hop' }
@@ -383,7 +415,10 @@ export type RefuseReason =
   | 'unknown'
   | 'notAtInlet'
   | 'notAtZip'
-  | 'travelling';
+  | 'travelling'
+  | 'buried'
+  | 'taken'
+  | 'tooFar';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
@@ -437,6 +472,27 @@ export interface Sim {
    * either happens another look would find nothing too, and is skipped.
    */
   planNone: (Int32Array | undefined)[];
+  /** What the dowsing fork feels this tick (presentation reads it; worked out in fork.ts). */
+  fork: ForkSignal;
+}
+
+/**
+ * The dowsing fork this tick. `target` is the find it feels (-1: none), at
+ * `dist` metres, at (`u`, `v`); `heat` runs from 0 at the edge of its `range`
+ * to 1 on the spot; `bearing` is the direction to it from where the player
+ * faces (radians, positive to the right). The needle and the readout show
+ * `bearing` and `dist` once their upgrades are owned (sim.d.forkNeedle,
+ * sim.d.forkReadout).
+ */
+export interface ForkSignal {
+  out: boolean;
+  target: number;
+  dist: number;
+  heat: number;
+  bearing: number;
+  u: number;
+  v: number;
+  range: number;
 }
 
 /**
@@ -494,6 +550,7 @@ export function attachSim(world: World, s: GameState): Sim {
     inletTarget: new Int32Array(32).fill(-1),
     botCell: new Int32Array(16).fill(-1),
     planNone: [],
+    fork: { out: false, target: -1, dist: 0, heat: 0, bearing: 0, u: 0, v: 0, range: 0 },
   };
   return sim;
 }
@@ -580,6 +637,11 @@ export function newGameState(world: World, mode: number): GameState {
     chains: [],
     pops: [],
     chainSeq: 0,
+    finds: new Uint8Array(FINDS.length),
+    findMark: new Uint8Array(FINDS.length),
+    findAt: new Float64Array(FINDS.length),
+    forkDry: 0,
+    tipsMc: 0,
   };
 }
 

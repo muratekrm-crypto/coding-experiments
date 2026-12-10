@@ -6,6 +6,8 @@ import { findItem } from '../content/catalog.ts';
 import { perkIndex } from '../content/perks.ts';
 import { buy, checkCredit } from './catalog.ts';
 import { creditAway } from './away.ts';
+import { takeFind, updateFinds } from './finds.ts';
+import { forkHeld, updateFork } from './fork.ts';
 import { updateChains } from './candy.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
@@ -14,7 +16,7 @@ import { move, pickup, place, type PlaceKind } from './place.ts';
 import { setPerk } from './perks.ts';
 import { movePlayer } from './player.ts';
 import { checkMilestones } from './stars.ts';
-import { type InputFrame, type Sim } from './state.ts';
+import { BTN_USE, type InputFrame, type Sim } from './state.ts';
 import { selectTool, updateAim, useTool } from './tools.ts';
 import { rideTube, rideZip, travelling, updateTravel } from './travel.ts';
 
@@ -31,6 +33,8 @@ export type Command =
   | { t: 'zip' }
   /** Take a perk (on) or put it back for its stars (off), at the Pass. */
   | { t: 'perk'; id: string; on: boolean }
+  /** Pick up find `find` (FINDS order), lying uncovered within reach. */
+  | { t: 'takeFind'; find: number }
   /** The page was hidden or closed for `ticks` (measured by the app): the crew work on. */
   | { t: 'away'; ticks: number };
 
@@ -62,6 +66,8 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
       return rideZip(sim);
     case 'perk':
       return setPerk(sim, perkIndex(cmd.id), cmd.on);
+    case 'takeFind':
+      return takeFind(sim, cmd.find);
     case 'away': {
       const ok = creditAway(sim, cmd.ticks);
       checkMilestones(sim);
@@ -72,6 +78,19 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
   }
 }
 
+const _hands: InputFrame = { mf: 0, ms: 0, yaw: 0, aimYaw: 0, aimPitch: 0, buttons: 0 };
+
+/** The input with the use button let go. */
+function withoutUse(inp: InputFrame): InputFrame {
+  _hands.mf = inp.mf;
+  _hands.ms = inp.ms;
+  _hands.yaw = inp.yaw;
+  _hands.aimYaw = inp.aimYaw;
+  _hands.aimPitch = inp.aimPitch;
+  _hands.buttons = inp.buttons & ~BTN_USE;
+  return _hands;
+}
+
 export function step(sim: Sim, inp: InputFrame): void {
   const s = sim.s;
   if (sim.ev.length > 8192) sim.ev.length = 0; // nobody is listening; do not grow without bound
@@ -80,17 +99,24 @@ export function step(sim: Sim, inp: InputFrame): void {
     sim.hooked = -1;
     sim.aim.ok = false;
     sim.aim.n = 0;
+    updateFork(sim, false);
     updateTravel(sim);
   } else {
-    movePlayer(sim, inp);
+    // while the fork is held the hand tools are put away; the Glazier's deck
+    // works whenever it is driven (tools.ts), so it drives on with the fork out
+    const fork = forkHeld(sim, inp);
+    const hands = fork ? withoutUse(inp) : inp;
+    movePlayer(sim, hands);
     sim.hooked = hookupInlet(sim);
-    updateAim(sim, inp);
-    useTool(sim, inp);
+    updateAim(sim, hands);
+    useTool(sim, hands);
     updatePour(sim, inp);
     updateHopper(sim);
+    updateFork(sim, fork);
   }
   updateCrew(sim);
   updateChains(sim);
+  updateFinds(sim);
   checkCredit(sim);
   checkMilestones(sim);
   recordActivity(sim);

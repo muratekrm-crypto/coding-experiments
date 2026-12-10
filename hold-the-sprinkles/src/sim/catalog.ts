@@ -2,8 +2,9 @@
 // The rules know nothing about single items: they read the CATALOG table.
 
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc, type CatalogItem } from '../content/catalog.ts';
+import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
-import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, type Derived, type StatKey } from '../content/stats.ts';
+import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
 import { ZONES } from '../content/zones.ts';
 import { surfDist } from './geom.ts';
 import { refreshValues } from './removal.ts';
@@ -18,7 +19,15 @@ export const SHOP_RANGE = 4.2;
  * Recompute every derived stat from the catalog levels owned and, when given,
  * the perks held (a held perk sets the stats its row names, after the catalog).
  */
-export function deriveStats(levels: Uint8Array, out: Derived, perks?: Uint8Array): void {
+/** FIND_TAKEN (state.ts), repeated here so that this file needs nothing from the state module. */
+const TAKEN = 2;
+
+/**
+ * Work out the derived stats: the defaults, then the catalog levels owned,
+ * then the perks held (each sets its stats), then the bonus of every find
+ * picked up (each multiplies its stat). Counts of sprinkles stay whole.
+ */
+export function deriveStats(levels: Uint8Array, out: Derived, perks?: Uint8Array, finds?: Uint8Array): void {
   for (const k of STAT_KEYS) out[k] = STAT_DEFAULTS[k];
   for (let i = 0; i < CATALOG.length; i++) {
     const lv = levels[i];
@@ -36,6 +45,15 @@ export function deriveStats(levels: Uint8Array, out: Derived, perks?: Uint8Array
       if (perks[i] !== 1 || !sets) continue;
       for (const k of Object.keys(sets) as StatKey[]) out[k] = sets[k]!;
     }
+  }
+  if (finds) {
+    let any = false;
+    for (let i = 0; i < FINDS.length; i++) {
+      if (finds[i] !== TAKEN) continue;
+      out[FINDS[i].bonus.stat] *= FINDS[i].bonus.mult;
+      any = true;
+    }
+    if (any) for (const k of STAT_KEYS) if (STAT_UNITS[k] === 'sprinkles') out[k] = Math.floor(out[k]);
   }
 }
 
@@ -56,7 +74,7 @@ export function postCap(d: Derived): number {
 
 /** Bring every derived record up to date (after a load or a purchase). */
 export function refreshDerived(sim: Sim): void {
-  deriveStats(sim.s.levels, sim.d, sim.s.perks);
+  deriveStats(sim.s.levels, sim.d, sim.s.perks, sim.s.finds);
   refreshValues(sim);
   const share = sim.d.sweepShare;
   const start = sim.world.tileStart;

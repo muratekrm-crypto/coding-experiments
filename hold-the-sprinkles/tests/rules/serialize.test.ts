@@ -253,7 +253,7 @@ describe('saves, format 2 (the economy)', () => {
 /** What schema 3 (M3, logistics and crew) added to the header and to the player. */
 const SCHEMA3_FIELDS = ['hopperN', 'hopperMc', 'unloadInlet', 'unloadAcc', 'unloadRunN', 'unloadRunMc', 'bots'];
 /** What schema 4 (M4, Gold Stars and perks) added to the header. */
-const SCHEMA4_FIELDS = ['starsBy', 'milestone', 'perks'];
+const SCHEMA4_FIELDS = ['starsBy', 'milestone', 'perks', 'chains', 'pops', 'chainSeq', 'finds', 'findMark', 'findAt', 'forkDry', 'tipsMc'];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
 
 /** Turn a schema 3 header's inlets back into what schema 2 wrote (an unused 'load' where 'acc' is now). */

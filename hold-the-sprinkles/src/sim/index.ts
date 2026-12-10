@@ -17,6 +17,9 @@ export { MILESTONE_ORDER, addStars, checkMilestones, starsEarned, starsFree, sta
 export { perkOffered, perkRefusal, setPerk } from './perks.ts';
 export { pieceInPlace, setsOff } from './fuse.ts';
 export { updateChains } from './candy.ts';
+export { coverClear, checkUncover, COVER } from './uncover.ts';
+export { findDist, findInReach, findRefusal, findU, findV, forkFull, recentIncome, takeFind, updateFinds } from './finds.ts';
+export { forkFeels, forkHeld, forkRange, updateFork } from './fork.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots } from './crew.ts';
 export { recent, fillCounters, type Window } from './history.ts';
 export { estimateGain, paybackSeconds, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';

@@ -19,14 +19,11 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- Finds and the dowsing fork (rules): uncovering, glints, picking up, stars and bonuses, the fork's
-  warmth, needle and distance, pinning, quiet widening, the Hair; perks glintRange, crewReports,
-  forkCandy.
 - Tickets and the tutorial: the first four tickets teach the verbs (D85), then one every 7.3 minutes of
   the planned curve, with the ticket slots, swap and tips; the five-minute real-input test with the
   tutorial tickets (D115).
-- The small moments (mug drip, housefly, lunch rush) and the remaining perks.
-- Bots that take tickets, use the fork and pick perks; then the interface for all of it (rail, Lost &
+- The small moments (mug drip, housefly, lunch rush) and the remaining perks (forkCandy among them).
+- Bots that take tickets, use the fork and pick perks (the fork's catalog rows are sold from then on); then the interface for all of it (rail, Lost &
   Found, perk board, ceremonies, handbook), the candy's look and its wave (reduced flashing respected).
 - Exit: content reachability; the never-stuck test; the novelty-gap band so far; the earlier bands
   again, since tips, perks and chains all move the economy.
@@ -39,6 +36,14 @@
   popped ring by ring every 40 ms, paid at once; perks candyJump, chainSweep, handChains, postCandy;
   chains saved mid-burn. Tests: tests/rules/candy.test.ts. Chains moved the second hour's paybacks; the
   vac's suction levels were repriced (D130), and every gated band is met on every seed again.
+- Finds and the dowsing fork in the rules (D131): uncovered by anyone through both removal paths, seen
+  from 4 m (30 m with glintRange), reported by the crew only with crewReports, picked up within 2.5 m
+  for stars, a permanent bonus folded into the derived stats and, for three finds, seconds of the last
+  ten minutes' income; the fork (held, hand tools put away, the Glazier drives on) feels the nearest
+  unmarked find in a certified zone, warmer nearer, with needle and readout, pins within 6 m and quietly
+  widens; the Hair only with the full fork. Saves keep the finds, marks, pick-up ticks, the fork's dry
+  spell and the tips. Tests: tests/rules/finds.test.ts, the save tests there, the cover check in the
+  find placement tests.
 
 ### Open in M4
 - The reported longest gap between new things is 20:51 on the house seed (D130); tickets and finds are

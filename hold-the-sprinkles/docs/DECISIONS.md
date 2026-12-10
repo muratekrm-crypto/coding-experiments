@@ -902,3 +902,46 @@ Numbered, newest last. One or two sentences of reasoning each.
   43.9-58.7% for the fast expert (it was 52.6-55.9%: a slower vac leaves more to the crew; the band's
   floor is 40%). The reported longest gap between new things grew to 20:51 on the house seed (was 12:41);
   tickets and finds are the beats that fill those gaps, and the novelty-gap band is gated at the M4 exit.
+- **D131. Finds and the dowsing fork in the rules.** A find is buried, out or picked up (`s.finds`) and,
+  separately, unmarked, seen, pinned, reported or marked at Last Call (`s.findMark`; Last Call is M5). It
+  is uncovered the moment the 3 by 3 cells over it are empty, whoever takes the last sprinkle: both
+  removal paths (`removeBits` and Clean Sweep's `sweepTile`) check the finds whose cover touches the
+  tile, and every write to the mask goes through one of them (the last sprinkle, never under a find,
+  aside), so no cover is cleared unseen, an absence included. Every cell over a find starts with
+  sprinkles (now checked on the thousand seeds), so every find starts buried. An uncovered find is seen,
+  and marked on the map, once the player comes within 4 m (the brief's "a few metres"; the glintRange
+  perk makes it 30 m). The crew report nothing; with the crewReports perk what they uncover is marked at
+  once. A find is picked up by the `takeFind` command within 2.5 m (the interact prompt offers the
+  nearest); it is refused while travelling, when buried, taken or too far. Picking one up pays its stars,
+  folds its bonus into the derived stats at once (`deriveStats` multiplies the stat of each find taken,
+  then floors every stat counted in sprinkles, so counts stay whole), and for the three finds with
+  `cashSecs` pays that many seconds of the last ten minutes' income from every source, counted with the
+  order tips (`tipsMc`, part of `earned`).
+  The fork is held (F), not chosen: while it is held the hand tools are put away (their use button is
+  ignored), but the Glazier drives on and the fork works from the seat, as the brief says. It feels the
+  nearest find not picked up and not marked, in a certified zone, within its range (25 m; 32, 40 and 50 m
+  with the range levels), buried ones included, which is what it is for; a marked find is already found,
+  so after a pin it moves on to the next. Its warmth is one minus the distance over the range; the needle
+  gives the bearing from where the player faces (positive to the right) and the readout the distance,
+  each shown only once owned. It reads where the player stands and faces after the tick's movement.
+  Within 6 m it pins the find (a map marker). Held for 30 s at a time with nothing in range, its range
+  widens by a quarter, up to three times, until it next pins a find or a find is picked up (`forkDry`
+  counts those ticks and is saved). The Hair is felt only by the full fork (needle, readout and the 50 m
+  range), is never seen, reported or pinned, and is picked up only with the full fork (refused as
+  locked otherwise), so "can only be located with a fully upgraded fork" holds even for a player who
+  stumbles on it.
+  Saves stay schema 4, extended (saves made by development builds between M3 and this step are refused
+  for the missing fields; no released build wrote them). A schema 3 save loads with each find out or
+  buried as its cover reads, none marked or taken. Loading refuses unknown codes, a find whose state does
+  not match its cover, a buried find marked as seen or reported, a marked Hair, pick-up ticks that do
+  not match the state or lie ahead of the clock, find stars that do not match the finds taken, and tips
+  above what was earned. The fork's catalog rows stay planned (unsold) until the model players use the
+  fork in the balance step, so this step leaves the bands as D130 measured them.
+  Tests: tests/rules/finds.test.ts (14 tests), the fork's tuning against its catalog rows in
+  tests/content/systems.test.ts, and the find placement tests (every cover starts full). 48 mutations of
+  the rules and the save checks (dropping either uncover hook, a report without the perk or of the Hair,
+  a find uncovered twice, the Hair felt, seen, pinned or picked up without the full fork, the needle
+  mirrored, no widening or no reset, the wrong income window, hands not put away, no floor on counts,
+  each save check) each fail one or more of them; the ten that first survived gave the tests they now
+  fail. Measuring them also showed the hands rule needed no exception for the Glazier: its deck works
+  whenever it is driven and never reads the use button.
