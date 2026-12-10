@@ -451,8 +451,9 @@ No passage was false again; about 110 findings were in what the scripts and ledg
    (Decision 7): move figures to the caption. Run `check_reading.py` and answer every BY HAND line.
 8. **Standalone (Decision 3) and the question (Decision 4).** Name the side, army and front ("the Soviet 62nd Army";
    "in the south" of what?); tell the premise of the question in this episode; the headline is a fact or the
-   period's question, never the episode's question answered by later historians; the answer is heard before half
-   the length, by the clock.
+   period's question, never the episode's question answered by later historians. By the clock (§6a.8): the promise of
+   the title, the cover and the first line is paid before half the length; a headline that is the period's question
+   is the episode's dramatic question and is answered by the end (Decision 4, as ruled at episodes 11, 21 and 28).
 9. **Hooks (Decision 2).** A push over a still map with one dot is a camera move over a still; a hook film the
    director's caution names is searched for, and while it is not found, viewed and cleared, a named moving
    replacement stands with every search recorded as "where · what · result".
