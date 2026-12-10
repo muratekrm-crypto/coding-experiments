@@ -5,7 +5,7 @@ plan `02-series-plan.md` (Turkish: the episode map in §4, picture identity §7,
 endings §10.2–10.3). The plan is a plan: every fact in it is unverified until you verify it. Where the plan and
 the record disagree, the record wins — change the episode and say so in your report.
 
-Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
+Today is 10 December 2026. Work in `/home/user/coding-experiments/ww2-documentary`. Always run Python with `-I`.
 
 **Changes to this method** (newest first; if you started before a change, re-check what it names):
 - 2026-12-10, batch B (episode 20): status after the second check (§9.3): `corrected` for a claim that now says
