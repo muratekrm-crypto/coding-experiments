@@ -193,8 +193,10 @@ export class Input {
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
   private wantLock = false;
-  /** Given back while the browser was still deciding (see onLockChange). */
-  private givenBack = false;
+  /** Numbers each request for the pointer; a request that is no longer the latest one is ignored. */
+  private lockSeq = 0;
+  /** The latest request's failure comes back through its promise, so the error event (which names no request) is not needed. */
+  private lockByPromise = false;
   private softLock = false;
   private readonly dispose: (() => void)[] = [];
 
@@ -216,7 +218,9 @@ export class Input {
     on(el, 'contextmenu', (e: Event) => e.preventDefault());
     on(window, 'blur', () => this.releaseAll());
     on(document, 'pointerlockchange', () => this.onLockChange());
-    on(document, 'pointerlockerror', () => this.lockFailed());
+    on(document, 'pointerlockerror', () => {
+      if (!this.lockByPromise) this.lockFailed(this.lockSeq);
+    });
     const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
     if (kb?.getLayoutMap) {
       kb.getLayoutMap().then(
@@ -348,31 +352,37 @@ export class Input {
   requestLock(soft = false): void {
     if (this.locked) return;
     this.wantLock = true;
-    this.givenBack = false;
     this.softLock = soft;
+    const seq = ++this.lockSeq;
     const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | void };
     if (typeof el.requestPointerLock !== 'function') {
       this.dragLook = true;
       return;
     }
     const plain = (): void => {
+      // given back (or asked for again) while the first request was pending: do not ask
+      if (seq !== this.lockSeq || !this.wantLock) return;
       try {
         const p = el.requestPointerLock();
-        if (p && typeof p.catch === 'function') p.catch(() => this.lockFailed());
+        this.lockByPromise = !!p && typeof p.catch === 'function';
+        if (p && typeof p.catch === 'function') p.catch(() => this.lockFailed(seq));
       } catch {
-        this.lockFailed();
+        this.lockFailed(seq);
       }
     };
     try {
       // Unaccelerated movement can be refused; fall back to the plain request.
       const p = el.requestPointerLock({ unadjustedMovement: true });
+      this.lockByPromise = !!p && typeof p.catch === 'function';
       if (p && typeof p.catch === 'function') p.catch(() => plain());
     } catch {
       plain();
     }
   }
 
-  private lockFailed(): void {
+  /** The request numbered `seq` failed; a failure of an older request changes nothing. */
+  private lockFailed(seq: number): void {
+    if (seq !== this.lockSeq) return;
     this.wantLock = false;
     if (!this.locked) {
       if (!this.softLock) this.dragLook = true;
@@ -387,18 +397,18 @@ export class Input {
 
   /** Give the pointer back (menus do this themselves, so no fresh click is needed to take it again). */
   releaseLock(): void {
-    // still being asked for: if the browser grants it after all, it goes straight back
-    if (this.wantLock && !this.locked) this.givenBack = true;
+    // a request still pending is dropped: if the browser grants it after all, it goes straight back
+    this.lockSeq++;
     this.wantLock = false;
     if (document.pointerLockElement === this.el) document.exitPointerLock();
   }
 
   private onLockChange(): void {
     const now = document.pointerLockElement === this.el;
-    if (now && this.givenBack && !this.locked) {
-      // Granted after it was given back (a dialog came up while the browser was
-      // still deciding): return it at once, so the cursor stays over the dialog.
-      this.givenBack = false;
+    if (now && !this.wantLock && !this.locked) {
+      // Granted when nobody wants it any more (a dialog came up while the
+      // browser was still deciding): return it at once, so the cursor stays
+      // over the dialog.
       document.exitPointerLock();
       return;
     }

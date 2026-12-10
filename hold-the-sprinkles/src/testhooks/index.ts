@@ -22,6 +22,7 @@ import type { ShiftManager } from '../app/shift.ts';
 import { slotKey, type Part, type Slots } from '../app/slots.ts';
 import type { SaveRecord } from '../app/save.ts';
 import type { TitleScreen } from '../ui/title.ts';
+import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
 
 export interface TestHooks {
   /** Marker string the production-build test searches for. */
@@ -35,6 +36,8 @@ export interface TestHooks {
   stepTicks(n: number, input?: Partial<InputFrame>): void;
   /** Run the whole game for this many seconds of game time, frame by frame, without waiting for the display. */
   advance(seconds: number, fps?: number): void;
+  /** The same in milliseconds of game time. */
+  advanceMs(ms: number, fps?: number): void;
   /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
   draw(): void;
   /**
@@ -62,6 +65,12 @@ export interface TestHooks {
   /** Move the player (staging only). */
   teleport(u: number, v: number): void;
   newGame(seed: number): void;
+  /**
+   * Load a fixture: the reference player's shift on the house seed (or `seed`) at 5 minutes, 30 minutes,
+   * 2 hours, 4 hours, or with one sprinkle left, built by playing its policy from a fresh game every time
+   * (tools/balance/fixtures.ts). The view looks where the player was looking. Returns where it stopped.
+   */
+  fixture(name: FixtureName, seed?: number): { tick: number; remaining: number; hash: string };
   settings(patch: Partial<Settings>): void;
   preset(id: PresetId): void;
   locale(loc: Locale): void;
@@ -243,6 +252,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const frames = Math.round(seconds * fps);
       for (let i = 0; i < frames; i++) gm.frame(1 / fps);
     },
+    advanceMs(ms, fps = 60) {
+      hooks.advance(ms / 1000, fps);
+    },
     draw() {
       need().frame(0);
     },
@@ -329,6 +341,12 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const gm = need();
       const sim = Game.newSim(generateWorld(seed));
       gm.setSim(sim, sim.s.p.yaw, -0.4);
+    },
+    fixture(name, seed) {
+      const gm = need();
+      const { sim, input } = buildFixture(name, seed);
+      gm.setSim(sim, input.aimYaw, input.aimPitch);
+      return { tick: sim.s.tick, remaining: sim.s.remaining, hash: hashState(sim.s) };
     },
     settings(patch) {
       const st = need().parts.settings;

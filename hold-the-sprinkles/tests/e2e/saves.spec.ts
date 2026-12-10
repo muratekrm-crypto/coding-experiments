@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
+import { lockName } from '../../src/app/slots.ts';
 import { BTN_USE } from '../../src/sim/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 
@@ -105,10 +106,11 @@ test('a shift is saved in its slot and continues exactly where it was after a re
   expect(await page.evaluate(() => window.__hts!.begun())).toEqual({ tick: saved.tick, hash, fromBackup: false });
 });
 
-test('an autosave keeps the main thread at most 8 ms at a stretch (median of several saves)', async ({ page }) => {
+test('an autosave keeps the main thread at most 8 ms at a stretch (median of several saves) @budget', async ({ page }) => {
   // Software rendering shares the cores with the page here, so a stretch can be stretched by the
   // machine; as the brief says, a browser timing fails only when it misses by more than double,
   // and a smaller miss is written down in docs/KNOWN_ISSUES.md. The Node figures: tests/budgets.
+  // Tagged @budget: verify times it alone, on one worker, after the other browser tests (D88).
   const BUDGET = 8;
   const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
   const lastBlock = async (): Promise<number> => (await page.evaluate(() => window.__hts!.saving()))!.lastBlockMs;
@@ -219,6 +221,59 @@ test('a slot open in another tab is refused with a plain message, and New shift 
   await other.evaluate(() => window.__hts!.save());
   expect((await cards(page))[1]).toMatchObject({ state: 'ok', busy: true });
   await other.close();
+});
+
+test('a pointer the browser grants after the busy message came up is given back at once, so the message can be answered', async ({ page }) => {
+  // The race the two-tab test met now and then, made certain: the browser refuses the first request
+  // for the pointer at once (unaccelerated movement is not supported) and reports it with an error
+  // event too, and grants the plain request only once the busy message is up. Slot 1 is held through
+  // its Web Lock by the page itself, as another tab would hold it.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __grant: string };
+    w.__grant = 'none';
+    const real = Element.prototype.requestPointerLock;
+    const shown = (): boolean => document.querySelector('.dialog:not(.hidden)') !== null;
+    Element.prototype.requestPointerLock = function (this: Element, opts?: { unadjustedMovement?: boolean }): Promise<void> {
+      if (opts?.unadjustedMovement) {
+        queueMicrotask(() => document.dispatchEvent(new Event('pointerlockerror')));
+        return Promise.reject(new DOMException('unadjusted movement is not supported here', 'NotSupportedError'));
+      }
+      return new Promise<void>((resolve, reject) => {
+        const go = (): void => {
+          w.__grant = 'asked';
+          Promise.resolve(real.call(this)).then(
+            () => {
+              w.__grant = 'granted';
+              resolve();
+            },
+            (e: unknown) => {
+              w.__grant = 'refused';
+              reject(e as Error);
+            },
+          );
+        };
+        if (shown()) return go();
+        const mo = new MutationObserver(() => {
+          if (!shown()) return;
+          mo.disconnect();
+          go();
+        });
+        mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      });
+    } as typeof Element.prototype.requestPointerLock;
+  });
+  await openTitle(page);
+  await page.evaluate((name) => {
+    void navigator.locks.request(name, () => new Promise<void>(() => undefined));
+  }, lockName(1));
+  await page.click('[data-key="1:play"]');
+  await expect(dialog(page)).toContainText(fill(EN['dlg.busy'], { n: 1 }));
+  await page.waitForFunction(() => ['granted', 'refused'].includes((window as unknown as { __grant: string }).__grant));
+  expect(await page.evaluate(() => (window as unknown as { __grant: string }).__grant), 'the browser granted the late request').toBe('granted');
+  await expect.poll(() => page.evaluate(() => document.pointerLockElement === null)).toBe(true);
+  await page.click('.dialog-btn[data-answer="close"]', { timeout: 10_000 });
+  await expect(dialog(page)).toBeHidden();
+  expect(await page.evaluate(() => window.__hts!.mode())).toBe('title');
 });
 
 test('a shift exported to a file comes back into another slot the same; importing over a shift asks first', async ({ page }, testInfo) => {

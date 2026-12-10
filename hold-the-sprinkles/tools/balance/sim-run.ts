@@ -52,6 +52,22 @@ export function worldOf(seed: number): World {
   return w;
 }
 
+/**
+ * After each tick of a model player: it sees the tick's events (its income
+ * windows and goals read them), then the events, effects and dirty tiles that a
+ * display would have consumed are dropped. Every runner of a model player
+ * calls this, so that the balance runs and the fixtures play the same shift.
+ */
+export function settleTick(sim: Sim, bot: Bot): void {
+  bot.observe(sim.ev);
+  sim.ev.length = 0;
+  sim.fx.n = 0;
+  if (sim.dirty.n > 0) {
+    for (let k = 0; k < sim.dirty.n; k++) sim.dirty.flag[sim.dirty.list[k]] = 0;
+    sim.dirty.n = 0;
+  }
+}
+
 /** Checkpoints (minutes) at which the share removed is recorded. */
 export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
@@ -118,13 +134,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
       }
     }
     if (firsts.sale === null && s.earned > 0) firsts.sale = t;
-    bot.observe(sim.ev);
-    sim.ev.length = 0;
-    sim.fx.n = 0;
-    if (sim.dirty.n > 0) {
-      for (let k = 0; k < sim.dirty.n; k++) sim.dirty.flag[sim.dirty.list[k]] = 0;
-      sim.dirty.n = 0;
-    }
+    settleTick(sim, bot);
     if (s.tick % 3600 === 0) {
       let player = 0;
       let crew = 0;

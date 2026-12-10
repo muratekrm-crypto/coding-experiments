@@ -29,6 +29,8 @@ export interface ShiftParts {
   releasePointer(): void;
   /** A shift begins: hand the simulation to the game and leave the title. */
   began(b: { slot: number; sim: Sim; extras: SaveExtras | null; fromBackup: boolean }): void;
+  /** The shift is ending: the world stops at once, so the last save holds the last tick. */
+  halt(): void;
   /** Back on the title. */
   ended(): void;
   /** What the save keeps besides the simulation (camera, interface memory). */
@@ -255,22 +257,27 @@ export class ShiftManager {
     return ok;
   }
 
-  /** Break menu: save, give the slot back, and go to the title. */
+  /**
+   * Break menu: stop the world, save, give the slot back, read the time cards
+   * again, and only then show the title, so that it never shows the cards as
+   * they were before the shift (they would be stale, and clickable).
+   */
   async leave(): Promise<void> {
     if (this.slot === null || this.leaving) return;
     this.leaving = true;
+    this.p.halt();
     try {
       await this.save();
       const slot = this.slot;
       // nothing more is written for this shift: the slot is given back last
       this.slot = null;
       this.writer = null;
-      this.p.ended();
       await this.p.slots.release(slot);
+      await this.refresh();
     } finally {
       this.leaving = false;
+      this.p.ended();
     }
-    await this.refresh();
   }
 
   /** Break menu: the open shift as a file (works when storage does not). */

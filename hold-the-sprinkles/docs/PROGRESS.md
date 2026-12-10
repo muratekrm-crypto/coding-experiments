@@ -136,6 +136,15 @@
   tests that probe the reference run each minute: the reference player saves for a gate 89 s away and
   not 91 s away, takes the best payback four times in five, and the expert waits 179 s for the best
   buy and not 181 s (each fails when its number is changed in the policy; checked by mutation).
+- Two more planned tables: `src/content/daylight.ts` (the four time-of-day stages; the renderer now
+  reads its light from the morning row, values unchanged) and `party.ts` (the Staff Party Fund's eight
+  decorations). Their tests check the thresholds, that no stage is darker than nine tenths of the
+  morning (a deliberately dimmed stage fails it), and the fund's rising totals.
+- Fixtures (D87): `tools/balance/fixtures.ts` plays the reference player from a fresh house-seed game
+  to 5 minutes, 30 minutes, 2 hours, 4 hours or one sprinkle left; the test hooks load them in the page
+  (`__hts.fixture`) and take game time in milliseconds (`advanceMs`). The balance runner and the
+  fixtures share their per-tick bookkeeping (`settleTick`), and the 5- and 30-minute fixtures are, hash
+  for hash, the states of the reference run (skipping the bot's bookkeeping breaks the test).
 
 ### Next in M2
 - Exit: `npm run verify`, ledger, then the first independent review.

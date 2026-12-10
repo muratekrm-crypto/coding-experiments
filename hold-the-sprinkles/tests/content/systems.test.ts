@@ -1,5 +1,6 @@
 // Content checks for the tables of systems built after M2 (crew, finds,
-// milestones, tickets, perks, small moments, achievements, the planned beats).
+// milestones, tickets, perks, small moments, achievements, the planned beats,
+// the time of day and the Staff Party Fund).
 // Their rows are planned: these tests hold the shapes, the cross-references
 // and the first values' arithmetic against the brief; the balance simulator
 // measures the timing once the systems exist.
@@ -9,9 +10,11 @@ import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { BEATS } from '../../src/content/beats.ts';
 import { CATALOG, catalogIndex, findItem, levelCount } from '../../src/content/catalog.ts';
 import { CREW, INLET_CAP } from '../../src/content/crew.ts';
+import { DAYLIGHT } from '../../src/content/daylight.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
 import { MILESTONES, NAMED_RUNGS, milestoneRemoved } from '../../src/content/milestones.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
+import { PARTY } from '../../src/content/party.ts';
 import { PERKS, ZONE_STARS } from '../../src/content/perks.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_SHOW_ADD, STAT_UNITS } from '../../src/content/stats.ts';
 import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../../src/content/tickets.ts';
@@ -393,5 +396,48 @@ describe('planned beats', () => {
     for (let lv = 1; lv <= 9; lv++) expect(items).toContain(`paper.cert ${lv}`);
     for (let k = 1; k <= 9; k++) expect(BEATS.some((b) => b.kind === 'milestone' && b.share === k / 10), `${k}0%`).toBe(true);
     expect(BEATS[BEATS.length - 1].kind).toBe('ending');
+  });
+});
+
+
+describe('time of day', () => {
+  it('follows progress: morning to 1%, lunch to 10%, golden hour to 50%, closing time after', () => {
+    expect(DAYLIGHT.map((d) => [d.id, d.until])).toEqual([
+      ['morning', 0.01],
+      ['lunch', 0.1],
+      ['golden', 0.5],
+      ['closing', 1],
+    ]);
+    // the morning is the light drawn today; the other stages come with the full arc
+    expect(DAYLIGHT.map((d) => !!d.planned)).toEqual([false, true, true, true]);
+  });
+
+  it('keeps every stage at least nine tenths as bright as the morning: there is no darkness to manage', () => {
+    const lin = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const lum = ([hex, k]: readonly [string, number]): number => {
+      const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255));
+      return k * (0.2126 * r + 0.7152 * g + 0.0722 * b);
+    };
+    const light = (d: (typeof DAYLIGHT)[number]): number => (lum(d.key) + lum(d.fill) + lum(d.sky)) * d.exposure;
+    for (const d of DAYLIGHT) {
+      for (const [hex] of [d.key, d.fill, d.sky, d.fog]) expect(hex, d.id).toMatch(/^#[0-9A-F]{6}$/);
+      expect(light(d) / light(DAYLIGHT[0]), d.id).toBeGreaterThanOrEqual(0.9);
+    }
+    // the neon comes up toward closing time
+    for (let i = 1; i < DAYLIGHT.length; i++) expect(DAYLIGHT[i].neon).toBeGreaterThanOrEqual(DAYLIGHT[i - 1].neon);
+    expect(DAYLIGHT[DAYLIGHT.length - 1].neon).toBe(1);
+  });
+});
+
+describe('Staff Party Fund', () => {
+  it('puts up decorations at rising totals, the first one sooner than the dearest catalog level', () => {
+    expect(PARTY.length).toBeGreaterThanOrEqual(5);
+    expectUnique(PARTY.map((p) => p.id));
+    for (let i = 1; i < PARTY.length; i++) expect(PARTY[i].at).toBeGreaterThan(PARTY[i - 1].at);
+    for (const p of PARTY) {
+      expect(p.planned, p.id).toBe(true);
+      expect(p.note.length, p.id).toBeGreaterThan(0);
+    }
+    expect(PARTY[0].at).toBeLessThanOrEqual(Math.max(...CATALOG.flatMap((c) => c.price)));
   });
 });

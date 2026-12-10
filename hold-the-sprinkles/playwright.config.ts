@@ -1,3 +1,4 @@
+import { cpus } from 'node:os';
 import { defineConfig } from '@playwright/test';
 
 // Browser tests run against built bundles served by `vite preview`:
@@ -6,13 +7,16 @@ import { defineConfig } from '@playwright/test';
 // The default project uses the lightweight headless shell. Tests that need
 // relative mouse movement under pointer lock are named *.lock.spec.ts and run
 // in full Chromium's new headless mode (see the field notes in docs/SPEC.md).
+// Each browser draws WebGL in software here and keeps about two cores busy (the
+// page and the renderer), so the workers are half the cores: more only makes
+// every test slower (D88).
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
   timeout: 240_000,
   expect: { timeout: 20_000 },
   fullyParallel: true,
-  workers: 3,
+  workers: Math.max(1, Math.floor(cpus().length / 2)),
   retries: 0,
   forbidOnly: true,
   reporter: [['list']],

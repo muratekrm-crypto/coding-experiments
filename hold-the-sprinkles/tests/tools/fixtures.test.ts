@@ -1,0 +1,38 @@
+// Fixtures are the reference player's shift at fixed points, built by playing
+// its policy from a fresh game every time: they must be the very states the
+// balance simulator's reference run passes through.
+
+import { describe, expect, it } from 'vitest';
+import { HOUSE_SEED } from '../../src/content/zones.ts';
+import { hashState } from '../../src/sim/index.ts';
+import { FIXTURES, buildFixture } from '../../tools/balance/fixtures.ts';
+import { runModel } from '../../tools/balance/sim-run.ts';
+
+describe('fixtures', () => {
+  it('stop at the five points the brief names', () => {
+    expect(FIXTURES).toEqual({ '5min': 300, '30min': 1800, '2h': 7200, '4h': 14_400, last: 'last' });
+  });
+
+  it('are the reference run on the house seed at 5 and 30 minutes, hash for hash', () => {
+    const at: Record<number, string> = {};
+    runModel(HOUSE_SEED, 'steady', 30 * 60, (sim) => {
+      const min = sim.s.tick / 3600;
+      if (min === 5 || min === 30) at[min] = hashState(sim.s);
+    });
+    const five = buildFixture('5min');
+    const thirty = buildFixture('30min');
+    expect(five.sim.s.tick).toBe(5 * 3600);
+    expect(thirty.sim.s.tick).toBe(30 * 3600);
+    expect(hashState(five.sim.s)).toBe(at[5]);
+    expect(hashState(thirty.sim.s)).toBe(at[30]);
+    // a shift in progress: sprinkles gone, money earned, things bought
+    expect(five.sim.s.remaining).toBeLessThan(31_415_926);
+    expect(thirty.sim.s.remaining).toBeLessThan(five.sim.s.remaining);
+    expect(thirty.sim.s.earned).toBeGreaterThan(five.sim.s.earned);
+    expect(thirty.sim.s.levels.some((l) => l > 0)).toBe(true);
+  });
+
+  it('are rebuilt the same every time', () => {
+    expect(hashState(buildFixture('5min').sim.s)).toBe(hashState(buildFixture('5min').sim.s));
+  });
+});

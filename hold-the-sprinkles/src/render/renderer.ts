@@ -3,6 +3,7 @@
 // It reads the simulation and the camera view each frame and decides nothing.
 
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform } from 'three';
+import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_TUNING } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
@@ -82,20 +83,22 @@ function lightRig(): Record<string, IUniform> {
     const [r, g, b] = linearRgb(hex);
     return new Vector3(r * k, g * k, b * k);
   };
+  // the morning light; time of day follows progress once the full arc is built (content/daylight.ts)
+  const day = DAYLIGHT[0];
   return {
     uCamPos: { value: v3(0, 0, 0) },
     uTime: { value: 0 },
     uKeyDir: { value: v3(0.32, 0.9, 0.28).normalize() },
-    uKeyCol: { value: col('#FFE1B8', 1.35) },
+    uKeyCol: { value: col(...day.key) },
     uFillDir: { value: v3(-0.82, 0.32, -0.48).normalize() },
-    uFillCol: { value: col('#BFD8FF', 0.7) },
-    uSkyCol: { value: col('#F3E3CC', 0.62) },
+    uFillCol: { value: col(...day.fill) },
+    uSkyCol: { value: col(...day.sky) },
     uGroundCol: { value: col('#BFE3D0', 0.4) },
-    uFogCol: { value: col('#EAD4B6', 0.62) },
+    uFogCol: { value: col(...day.fog) },
     uFogDensity: { value: 0.0022 },
-    uExposure: { value: 0.82 },
+    uExposure: { value: day.exposure },
     uBrightness: { value: 1 },
-    uNeon: { value: col('#FF4FA3', 0.25) },
+    uNeon: { value: col('#FF4FA3', day.neon) },
   };
 }
 

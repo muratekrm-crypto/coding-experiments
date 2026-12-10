@@ -252,6 +252,9 @@ async function boot(): Promise<void> {
       else if (!started && !skipTitle) hud.showHint('hud.pointerHint', 6);
       if (!skipTitle) started = true;
     },
+    halt: () => {
+      game.running = false;
+    },
     ended: () => {
       mode = 'title';
       game.running = false;

@@ -388,6 +388,10 @@ Numbered, newest last. One or two sentences of reasoning each.
   the catalog, the stats, the toppings and the world generator (the house donut's finds land in the
   zones the finds table says). The crew table states each type's cap, control and arrival window, and
   the display offset of the busbot and post counts now matches the ants' (the unlock brings the first).
+  Two more follow the same rule: `daylight.ts` (the four time-of-day stages by share removed; the
+  morning row is the light the renderer draws today, so it is not planned, and every later stage stays
+  at least nine tenths as bright, since the brief allows no darkness to manage) and `party.ts` (the
+  Staff Party Fund's decorations, in dollars of fund total, cosmetic only).
 - **D83. The planned progress curve.** Tables placed by progress (ticket deal points, milestone
   thresholds, the beat list) need times before the late systems exist, so `tools/balance/design.ts`
   states one curve, `PLAN_SHARE`: the reference player's measured first hour on the house seed, then the
@@ -421,3 +425,31 @@ Numbered, newest last. One or two sentences of reasoning each.
   1:32, and the bot planner from 2:30 to 2:40. These rows are not built and the plan only prints price
   suggestions, so no price changed. The balance report now lists the planned beats with their target
   times and, beside them, what the house run measured.
+- **D87. Fixtures are played, not stored.** `tools/balance/fixtures.ts` builds each fixture the brief
+  names (5 minutes, 30 minutes, 2 hours, 4 hours, one sprinkle left) by playing the reference model
+  player from a fresh game on the house seed to that point, and the test hooks call it in the page
+  (`__hts.fixture(name, seed?)`), so the bot is bundled into the test build only (the production build
+  has no hooks, and the smoke test proves it). Playing the policy is the same as replaying its command
+  log: its choices come from the state and a generator seeded like the world, and the per-tick
+  bookkeeping is one function shared with the balance runner (`settleTick`), so a fixture is, hash for
+  hash, the state the reference run passes through (`tests/tools/fixtures.test.ts`, and
+  `tests/e2e/game-fixtures.spec.ts` in the page). The 2-hour, 4-hour and last-sprinkle fixtures load
+  today but mean something only once the late systems exist; `last` stops with an error when the
+  reference player cannot reach one sprinkle left within six hours of game time. The hooks also take
+  time in milliseconds (`advanceMs`), the unit the brief names; `advance(seconds)` stays for the
+  existing tests.
+- **D88. Browser tests get the cores they need, and timings are taken alone.** The first full verify of
+  M2 failed three save tests while three browser workers shared four cores (load average 12): every
+  browser draws WebGL in software here and keeps about two cores busy, so the save tests ran four to
+  six times slower than alone (up to 4 minutes, the timeout), and the autosave's longest stretch
+  measured 17-20 ms instead of 1.4-2.4 ms. A budget belongs to the game, not to the test machine's
+  other work: browser tests tagged `@budget` now run in their own verify step on one worker after the
+  rest, and the worker count is half the cores (two here). The band itself (8 ms, failing past double)
+  is unchanged. The same run found two real faults, fixed: a pointer granted late (after a busy-slot
+  message came up) stayed locked under the message, so it could not be answered (the error event of
+  a refused first request cleared "wanted" while the plain request was still pending; requests are now
+  numbered, a stale failure changes nothing, and a grant nobody wants is returned at once;
+  `tests/e2e/saves.spec.ts` 'a pointer the browser grants after the busy message came up...' forces
+  that order and fails on the old code); and clocking out showed the title before the time cards were
+  read again, so for a moment they were stale and clickable (the world now stops first, then the save,
+  the slot's release and the new cards, then the title).
