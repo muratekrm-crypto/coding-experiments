@@ -255,6 +255,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Tomoko Araki | Tomoko Araki | his daughter, who gave the watch to the museum (caption, episode 44) |
 | Richard B. Frank | Richard B. Frank | historian (Downfall, 1999) |
 | Tsuyoshi Hasegawa | Tsuyoshi Hasegawa | historian (Racing the Enemy, 2005) |
+| Alfred Jodl | Alfred Jodl | signed the act of military surrender at Reims, 7 May 1945, for the German High Command (office not used; ep42) |
+| Wilhelm Keitel | Wilhelm Keitel | Field Marshal (Mareşal); signed at Berlin-Karlshorst, 8–9 May 1945 |
+| General Weidling | General Weidling | surrendered Berlin to the Red Army, 2 May 1945 (first name not used: Ziemke and Erickson differ; ep42) |
+| Hans-Georg von Friedeburg | Hans-Georg von Friedeburg | signed at Berlin-Karlshorst, 8–9 May 1945 |
+| Stumpff | Stumpff | signed at Berlin-Karlshorst, 8–9 May 1945 (first name not used; ep42) |
+| Arthur Tedder | Arthur Tedder | signed at Berlin-Karlshorst for the Western Allies (rank not used; ep42) |
+| Timofey Melnik | Timofey Melnik (capitals TİMOFEY MELNİK) | photographer, as the Museum Berlin-Karlshorst credits him |
 
 ## Places
 | English | Turkish |
@@ -581,6 +588,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Dachau (concentration camp) | Dachau |
 | the Brandenburg Gate (Berlin) | Brandenburg Kapısı |
 | Tokyo Bay | Tokyo Körfezi |
+| Reims | Reims (capitals REİMS) |
+| Berlin-Karlshorst | Berlin-Karlshorst |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -950,3 +959,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | USS Missouri (battleship; the 2 September 1945 signing) | USS Missouri (caption: “USS Missouri’de”) |
 | Enola Gay (the B-29 bomber over Hiroshima) | Enola Gay (“bir Amerikan B-29 bombardıman uçağının, Enola Gay’in”) |
 | the Allied terms (accepted 14 August 1945) | Müttefiklerin şartları |
+| V-E Day | Avrupa’da Zafer Günü |
+| Act of Military Surrender (Reims, 7 May; Berlin, 8 May 1945) | Askerî Teslim Senedi |
+| German High Command | Alman Yüksek Komutanlığı |
+| Western Allies | Batılı Müttefikler |
+| Central European Time | Orta Avrupa saati |
+| undertaking (Reims, 7 May 1945) | taahhüt |
+| Soviet headquarters | Sovyet karargâhı |
