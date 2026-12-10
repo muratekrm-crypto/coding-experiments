@@ -127,6 +127,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Leslie Morshead | Leslie Morshead | Australian general |
 | I. S. O. Playfair | I. S. O. Playfair | historian (UK official history, Mediterranean) |
 | John L. Zimmerman | John L. Zimmerman | historian (U.S. Marine Corps) |
+| T. H. Vail Motter | T. H. Vail Motter | historian (U.S. Army Center of Military History) |
 
 ## Places
 | English | Turkish |
