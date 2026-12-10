@@ -194,25 +194,15 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Batch B: CLOSED (all ten). ep19 closed after its re-check (R1–R6 and the lead's L1–L2 met by the lead;
-  `_work/second-check/ep19-recheck-resolution.md`); ep18's ledger item and notes fixed with it.
-- Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
-  report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
-  Drafts committed: ep28 (b1ba53c, 74 s), ep27 (0599619, 72 s), ep23 and ep25 (12d2085, 78 s and 76 s), ep26
-  (76 s; series row S.13 corrected with it), ep30 (d471cb7, 74 s), ep24 (2789938, 84 s: the first departures for
-  Aşkale, 27 January 1943, as a scene of its own; Decision 31); their second checks are running. ep28 met its
-  second check (07b6b89, 82 s: the Lublin-district murders of 3–4 November 1943 and the Holocaust definition card);
-  its re-check is running. ep27 met its second check (830388d, 72 s); re-check running. ep29 (b7c4c1c, 72 s): second
-  check running. Writers meeting their second checks: ep25 (8 findings; at most 79 s: the Warsaw counts are SS
-  commander Stroop's own and must be labelled so), ep30 (8), ep26 (11), ep23 (17), ep24 (10; stays 84 s).
-- Stage 5 reading fixes for ep01–12: done, no episode longer (9f2efad: the fixer's cuts, reviewed, plus the lead's
-  cuts for the 13 scenes it left; ep01 moves one second from scene 5 to scene 3; ep12's title part runs 0:55–1:03).
-  Its independent re-check (`_work/second-check/stage5-reading-recheck.md`) found 16 points, R1–R16 (scope words lost
-  in two lines, appearance times, stale ledger text); all met by the lead
-  (`_work/second-check/stage5-reading-recheck-resolution.md`). ep10 is now 78 s (+1 s: its Turkish card could lose
-  no word); ep05's Churchill line moved from the card to the caption.
-  check_reading.py: stamp only with a date, language-named translation markers, Turkish capitals (ef35bf1).
-- Time: the plan with batch B's real lengths totals 3455 s = 57:35 (0d863f9; ep19 at its 84-s ceiling). Since then:
-  ep28 74 s (−2), ep10 78 s (+1), ep24 84 s (+6, the Aşkale scene): 3460 s = 57:40; ep28 82 s (+8, Erntefest):
-  3468 s = 57:48. Open allowances (ep25, ep23, ep32, ep33): at most 3477 s = 57:57. Batches D–E are written at or
-  under plan.
+- Status 2026-12-10 (latest): CLOSED ep01–31, ep35, ep36, ep37 and ep39 (35 episodes; each after its second check,
+  the writer's phase 2 and an independent re-check whose new points the lead met: `_work/second-check/epNN-*`).
+  Re-checks running: ep32 (1f7979a), ep33 (ba8ff0c), ep34 (4405b9d), ep38 (714fa40), ep41 (4960806). ep40: writer
+  meeting its second check (F1–F6). Batch E (ep42–45): writers drafting, at or under plan (78/76/80/80 s).
+- Stage 5 done so far: the retired Milestones essays removed from the support of 20 rows (91d26fd; report and lead's
+  review `_work/lead-notes/milestones-sweep-report.md`); reading fixes for ep01–12 (9f2efad); check_reading.py counts
+  carried headlines (16e756b), quotation labels as labels, and nested quotations (714fa40).
+- Time: as written, ep01–41 total 3,157 s (ep34 at its 84-s allowance); with ep44's draft (76 s) and the plan for
+  ep42, ep43 and ep45 (78 + 76 + 80 s) the series comes to 3,467 s = 57:47, under the 58:00 planning limit.
+- Still to do at stage 5: the framing lines of all captions against what each episode shows (§6c.12); Sources lines
+  against NAMES.md; check_captions on all; full check_lengths; `assemble.py --docx`; `verification/series.md`
+  review; REPORT.md (Turkish) with `tools/report_data.py`.
