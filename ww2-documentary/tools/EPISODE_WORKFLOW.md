@@ -28,6 +28,9 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   is solid); a country attacked while on a side keeps its colour on the day of the attack; a fill the plate
   for the date contradicts drops to the colour of the paper; lines of a country in paper colour are charcoal;
   a map of coasts, names and dots only may carry the narration's date, anything dated carries the plate's.
+- 2026-12-10, batch A: map lettering (HANDBOOK §5, plan §7.5): names written on a map at their place are lower
+  case in both languages; text lines set on a map (a name joined to a date or an event), the date stamp,
+  headlines and the “MAP · SOURCE” label are capitals.
 - 2026-12-10, batch A: `check_ledger.py` now tells state institutions apart under gouv.fr, go.jp, gob.*,
   govt.nz and gc.ca (e.g. the Archives nationales and the Ministère des Armées are two sites), and counts each
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two

@@ -118,6 +118,11 @@ Holocaust and the home fronts get weight in proportion to their real part in the
   partly overrun) drops to the colour of the paper. Frontiers, fortified lines and fronts of a country in the
   colour of the paper are drawn in charcoal. A map that draws only coasts, names and dots may carry the date the
   narration gives; anything dated on it (a front, a frontier, a fill, an arrow) carries the cited plate's date.
+- **Map lettering** (plan §7.5; decided 2026-12-10). Names written on a map at their place (countries, regions,
+  cities, seas, rivers, units, and a date written along a line) are lower case in both languages (“poland”,
+  “english channel”, “13 may”; Turkish lower case: I → ı, İ → i, so “polonya”, “manş denizi”). Text lines set on a
+  map (a name joined to a date or an event, such as “MEMEL · MARCH 1939”), the date stamp, headlines and the
+  “MAP · SOURCE: …” label are capitals, like all on-screen text.
 - **ARCHIVE scenes**: find the real item where possible and give the holding institution and its catalogue
   reference; describe an item ONLY as its catalogue entry describes it (we cannot watch film). Where no item is
   found write `search for:` — what the picture must show to be usable — and name the MAP or DOCUMENT shot that
