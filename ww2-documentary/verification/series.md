@@ -418,7 +418,7 @@ Removed (could not be verified):
 - passage: "Signed at BERLIN on the 8th day of May, 1945."
 - support: two independent sources
 - status: corrected
-- note: Changed from "signed in Berlin-Karlshorst on 8 May": the Berlin act is dated 8 May (its own text), but LeMO gives "8./9.5." and the Museum Berlin-Karlshorst says the Germans signed around 0.45 a.m. on 9 May (that hour rests on the museum alone). Reims, 02.41: written in the act itself; NARA says "early morning hours". Time zones: the cease-fire was set for 23.01 Central European Time on 8 May (the Reims act, the museum, USHMM); LeMO's "9. Mai um 0 Uhr 01" is the same moment in German summer time; in Moscow it was already after midnight on 9 May (USHMM).
+- note: Changed from "signed in Berlin-Karlshorst on 8 May": the Berlin act is dated 8 May (its own text), but LeMO gives "8./9.5." and the Museum Berlin-Karlshorst says the Germans signed around 0.45 a.m. on 9 May (that hour rests on the museum alone; Pogue, The Supreme Command, has the Germans completing their signatures “at approximately 2330 hours”, and Ziemke, Stalingrad to Berlin, has the formal ratification completed in Berlin “a half hour before midnight on 8 May”: no hour is claimed, and the claim says only “in the night of 8 to 9 May”; noted 10 December 2026 from episode 42's research). Reims, 02.41: written in the act itself; NARA says "early morning hours". Time zones: the cease-fire was set for 23.01 Central European Time on 8 May (the Reims act, the museum, USHMM); LeMO's "9. Mai um 0 Uhr 01" is the same moment in German summer time; in Moscow it was already after midnight on 9 May (USHMM).
 
 ### S.25
 - claim: Emperor Hirohito's recorded broadcast announcing the end of the war went out at noon Japan time on 15 August 1945.
