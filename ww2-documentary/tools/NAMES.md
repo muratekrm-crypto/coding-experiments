@@ -83,6 +83,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Robert A. Doughty | Robert A. Doughty | historian (The Breaking Point: Sedan and the Fall of France, 1940) |
 | Gavin Long | Gavin Long | historian (Australian official history; To Benghazi, 1952, keeps its English title) |
 | William L. Shirer | William L. Shirer | American correspondent in Berlin; his Berlin Diary (1941) keeps its English title in both languages |
+| Janusz Korczak | Janusz Korczak | |
+| Willy Georg | Willy Georg | capitals WİLLY GEORG |
+| Şükrü Saracoğlu | Şükrü Saracoğlu | capitals ŞÜKRÜ SARACOĞLU |
+| Benjamin B. Fischer | Benjamin B. Fischer | historian (History Staff, CIA Center for the Study of Intelligence); caption only |
+| G. G. Matishov | G. G. Matişov | historian (with V. I. Afanasenko) |
+| V. I. Afanasenko | V. İ. Afanasenko | historian |
+| Earl F. Ziemke | Earl F. Ziemke | historian (U.S. Army Center of Military History) |
+| Magna E. Bauer | Magna E. Bauer | historian (U.S. Army Center of Military History) |
+| John Erickson | John Erickson | historian |
+| John Miller, jr. | John Miller, jr. | historian (U.S. Army in World War II) |
 
 ## Places
 | English | Turkish |
@@ -227,6 +237,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Maleme | Maleme |
 | the Balkans | Balkanlar |
 | the Thames estuary | Thames Halici (capitals THAMES HALİCİ) |
+| the Baltic Sea | Baltık Denizi (on maps “baltık denizi”) |
+| Białystok | Białystok |
+| Minsk | Minsk |
+| Treblinka | Treblinka |
+| the Volga | Volga |
+| the Don | Don |
+| Guadalcanal | Guadalcanal |
+| Tulagi | Tulagi |
+| Florida Island | Florida Adası |
+| the Solomon Islands | Solomon Adaları |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -291,6 +311,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Historical Archives of Belgrade | Belgrad Tarih Arşivi |
 | Fondation de la France Libre | Özgür Fransa Vakfı (Fondation de la France Libre) |
 | German History in Documents and Images (GHDI, German Historical Institute Washington) | Belgeler ve Görsellerle Alman Tarihi (GHDI, Washington Alman Tarih Enstitüsü) |
+| Sybir Memorial Museum (Białystok) | Sibirya Anma Müzesi (Białystok); on screen SİBİRYA ANMA MÜZESİ |
+| CIA Center for the Study of Intelligence | CIA İstihbarat Araştırmaları Merkezi |
+| National Parliamentary Library of Georgia | Gürcistan Ulusal Parlamento Kütüphanesi |
+| Max Planck Institute (ZaöRV) | Max Planck Enstitüsü (ZaöRV) |
+| Origins (Ohio State University) | Origins (Ohio Eyalet Üniversitesi) |
+| U.S. Army Center of Military History | ABD Ordusu Askerî Tarih Merkezi |
+| Russian Historical Society, Electronic Library of Historical Documents | Rus Tarih Kurumu, Tarihî Belgeler Elektronik Kütüphanesi |
+| Science Journal of Volgograd State University | Volgograd Devlet Üniversitesi Bilim Dergisi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -354,3 +382,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the battle for Crete (May 1941) | Girit Muharebesi |
 | cruiser | kruvazör |
 | destroyer | muhrip |
+| Turkish–German Treaty of Friendship (18 June 1941) | Türk-Alman Dostluk Antlaşması |
+| Einsatzgruppen | Einsatzgruppen (capitals EİNSATZGRUPPEN) |
+| Roma (the people) | Romanlar (not “Roma”, which is Rome) |
+| Zarya Vostoka (newspaper, Tbilisi) | Zarya Vostoka |
+| ZaöRV (Zeitschrift für ausländisches öffentliches Recht und Völkerrecht) | ZaöRV |
+| Army Group North / Centre / South (on maps “north” · “centre” · “south”) | Kuzey / Merkez / Güney Ordular Grubu (on maps “kuzey” · “merkez” · “güney”) |
+| Order No. 227 (28 July 1942) | 227 Sayılı Emir |
+| People’s Commissar of Defence | Savunma Halk Komiseri |
+| People’s Commissar for Foreign Affairs | Dışişleri Halk Komiseri |
