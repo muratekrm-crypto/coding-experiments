@@ -41,6 +41,10 @@ Last updated: 2026-12-10
     ep08, ep09, ep10, ep11 (4c5642b). ep12: second-check findings met (7b45eec), re-check running. Rules added:
     Decision 15 gives way to the order of events (eeedbbd); Decision 31 names the treaty of 18 June 1941 by its
     own title, "treaty of friendship" (605b30f).
+  - **Batch A CLOSED 2026-12-10**: ep12 closed a4a2d8f (re-check R1–R3 met). Plan updated with the real lengths,
+    questions and the ep12 opening (5fd59f1): total 3424 s = 57:04. Open archive scenes in batch A ("search for:",
+    each with a written replacement): ep10 scenes 1 and 5. Films still to be viewed before use: ep06 scenes 1, 2, 9;
+    ep09 scene 1; ep11 scene 3. The full archive list for REPORT.md is compiled from the episode files at Stage 5.
   - Batch B status 2026-12-10: drafts committed and in second check: ep13 (b01d1da), ep21 (25764e1); writers
     at work on ep14–20 and ep22. Names reported so far are in `tools/NAMES.md` (294e1b4).
 - [ ] 5. Whole-series check, assembly (`SCRIPT_EN.md`, `SENARYO_TR.md`, .docx), `verification/REPORT.md`
