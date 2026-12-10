@@ -11,6 +11,9 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
 - 2026-12-10, batch B (episode 19): reading time (HANDBOOK §7). A headline, figure line or quotation on screen stays
   at least its words ÷ the narration pace (EN 140, TR 115 words a minute; a number is one word). A silent scene
   counts all its lines except stamp, labels and small credits. Cut words before adding seconds.
+  `tools/check_reading.py --only NN` flags every line that cannot be read within its whole scene (a necessary
+  condition: a line that appears late can still fail). A headline that stays on into the next scene: say so in the
+  VISUAL and count its time across both.
 - 2026-12-10, batch B (episodes 18–19): Decision 15. Where the documented consequence of perpetrators' words falls
   after the episode's last scene, the next episode whose months contain it tells it in its own scene, in order. A
   caption alone is not enough.
@@ -405,6 +408,7 @@ Again no ledger passage was false; about a hundred findings were in what the scr
     python3 -I tools/check_passages.py verification/epNN.md
     python3 -I tools/check_ledger.py epNN
     python3 -I tools/check_lengths.py --only epNN
+    python3 -I tools/check_reading.py --only NN
 
 Then read both scripts once more, cold, looking for anything that asserts something without a row.
 

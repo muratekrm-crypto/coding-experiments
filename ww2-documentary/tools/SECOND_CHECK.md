@@ -40,6 +40,7 @@ Run the mechanical checks too and report their result:
 
     python3 -I tools/check_ledger.py epNN
     python3 -I tools/check_lengths.py --only epNN
+    python3 -I tools/check_reading.py --only NN
 
 ## Output
 

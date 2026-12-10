@@ -43,6 +43,7 @@ Run the mechanical checks and report their result:
     python3 -I tools/check_passages.py verification/epNN.md
     python3 -I tools/check_ledger.py epNN
     python3 -I tools/check_lengths.py --only epNN
+    python3 -I tools/check_reading.py --only NN
 
 ## Output
 
