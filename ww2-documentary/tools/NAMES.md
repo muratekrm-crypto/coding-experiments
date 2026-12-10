@@ -182,6 +182,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Lisa A. Kirschenbaum | Lisa A. Kirschenbaum | historian |
 | Charles F. Romanus | Charles F. Romanus | historian (U.S. Army); in captions “Romanus and Sunderland” / “Romanus ve Sunderland” |
 | Riley Sunderland | Riley Sunderland | historian (U.S. Army) |
+| Atilla Çetin | Atilla Çetin (capitals ATİLLA ÇETİN) | historian; author of the TDV İslâm Ansiklopedisi entry on İnönü |
+| Arnulf Scriba | Arnulf Scriba (capitals ARNULF SCRİBA) | historian; author of LeMO articles (Deutsches Historisches Museum) |
 
 ## Places
 | English | Turkish |
@@ -446,6 +448,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Chindwin (river) | Chindwin |
 | the Atlantic Ocean | Atlantik Okyanusu (map “atlantik okyanusu”) |
 | the North Atlantic | Kuzey Atlantik |
+| Majdanek | Majdanek |
+| Trawniki | Trawniki (capitals TRAWNİKİ) |
+| Poniatowa | Poniatowa (capitals PONİATOWA) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -551,6 +556,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | LMU Munich | LMU Münih |
 | ADN-Zentralbild (photo agency) | ADN-Zentralbild (capitals ADN-ZENTRALBİLD) |
 | Net-Film (net-film.ru; capitals NET-FILM) | Net-Film (capitals NET-FİLM) |
+| State Museum at Majdanek (Państwowe Muzeum na Majdanku) | Majdanek Devlet Müzesi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -724,3 +730,4 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The Leningrad Blockade, 1941–1944 (Bidlack and Lomagin, 2012) | The Leningrad Blockade, 1941–1944 |
 | The Memory of Catastrophe (2004) | The Memory of Catastrophe |
 | Stilwell’s Command Problems (U.S. Army) | Stilwell’s Command Problems (ABD Kara Kuvvetleri) |
+| Operation Gomorrah (the British and American raids on Hamburg, summer 1943) | Gomora Harekâtı (capitals GOMORA HAREKÂTI; the Turkish form of the biblical city, as Uranüs, Tayfun) |
