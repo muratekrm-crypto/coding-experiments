@@ -238,7 +238,7 @@ Sözlerini taşıyan belge (günlük, mektup, tanıklık, kayıt) bölüm yazıl
 
 ### 5.7 Diktatörler ve failler
 
-Hitler, Stalin, Mussolini ve öteki failler yüceltilmiyor: kahramanlaştıran açı (alttan çekim, ters ışıkta siluet), ağır çekim, epik müzik ve "edit" estetiği yok (Karar 11, 16). Sözleri kısa tutuluyor; ekranda kimin, nerede ve ne zaman söylediği yazıyor; hemen ardından belgelenmiş sonucu geliyor; bu sözler hiçbir zaman bölümün son cümlesi, başlığı ya da kapağı olmuyor (Karar 15). Kapakta diktatör portresi yok (Karar 25). Hiçbir lider ya da millet karikatürleştirilmiyor.
+Hitler, Stalin, Mussolini ve öteki failler yüceltilmiyor: kahramanlaştıran açı (alttan çekim, ters ışıkta siluet), ağır çekim, epik müzik ve "edit" estetiği yok (Karar 11, 16). Sözleri kısa tutuluyor; ekranda kimin, nerede ve ne zaman söylediği yazıyor; hemen ardından belgelenmiş sonucu geliyor; bu sözler hiçbir zaman bölümün son cümlesi, başlığı ya da kapağı olmuyor (Karar 15). Olayların sırası önce gelir (brif): sonuç, araya girmesi gereken sahnelerden sonraysa sözün kendi sahnesinde o sahnenin zamanına düşen belgelenmiş sonuç veriliyor (emrin onaylanması, imzalanması, birliklere verilmesi); sonraki sonuç kendi sahnesinde, sırasında anlatılıyor; hiçbir satır sonraki bir olayı kendi sahnesinden önce söylemiyor (karar, 10 Aralık 2026; Bölüm 7). Kapakta diktatör portresi yok (Karar 25). Hiçbir lider ya da millet karikatürleştirilmiyor.
 
 ## 6. Denge: savaşın bütün cepheleri
 
