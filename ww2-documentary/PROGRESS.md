@@ -195,16 +195,21 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Status 2026-12-10 (evening): CLOSED ep01–39 and ep41 (40 episodes; each after its second check, the writer's phase 2
-  and an independent re-check whose new points the lead met: `_work/second-check/epNN-*`). ep40: writer meeting its
-  second check (F1–F6). ep44: drafted (bf40a7b), second check running. ep42, ep43, ep45: writers drafting, at or under
-  plan (78/76/80 s).
+- Status 2026-12-10 (late): CLOSED ep01–44 (44 episodes; each after its second check, the writer's phase 2
+  and an independent re-check whose new points the lead met: `_work/second-check/epNN-*`; ep42 needed a third
+  phase and a second, narrow re-check for its Okinawa ending, 9a898f7). ep45: the writer met its second check
+  (f3954ed); the independent re-check is running.
 - Stage 5 done so far: the retired Milestones essays removed from the support of 20 rows (91d26fd; report and lead's
   review `_work/lead-notes/milestones-sweep-report.md`); reading fixes for ep01–12 (9f2efad); check_reading.py counts
   carried headlines (16e756b), quotation labels as labels, and nested quotations (714fa40); Turkish apostrophes made
   consistent (ed64962; §6b.11); every caption's framing line names the episode (824c1f8; §6c.12); Sources lines checked
   against NAMES.md (institutions all listed; authors and titles stay in the original language).
-- Time: as written, ep01–44 total 3,387 s (ep42 and ep43 as drafted so far); with the plan for ep45 (80 s) the series
-  comes to 3,467 s = 57:47, under the 58:00 planning limit.
-- Still to do at stage 5: check_captions and the full check_lengths once ep45 is in; `assemble.py --docx`;
-  `verification/series.md` review; REPORT.md (Turkish) with `tools/report_data.py`.
+- Stage 5, later: "Check the licence" added to the 17 ARCHIVE/DOCUMENT scenes in 14 episodes that lacked it
+  (d317b5d, f3954ed); front matter: on-screen positions are pixels in the plan's bands, and no text may cross a face
+  (94e7bd8).
+- Checks on the whole series (2026-12-10, late; ep45 as of f3954ed): check_lengths PASSED, total 3,466 s = 57:46
+  (planning limit 58:00), every episode 62–88 s, all 73 months covered; check_captions PASSED (90 captions, none over
+  2,200, 35 above the 2,100 aim); check_ledger PASSED (1,016 rows: 566 verified, 439 corrected, 11 cut, 0 open;
+  6,029 passages found word for word in the saved sources).
+- Still to do at stage 5: close ep45 after its re-check; the checks again; `assemble.py --docx`; REPORT.md (Turkish),
+  built from `_work/report/` with `tools/report_data.py`.
