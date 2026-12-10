@@ -67,6 +67,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Ian Kershaw | Ian Kershaw | historian |
 | MacGregor Knox | MacGregor Knox | historian |
 | Gerhard L. Weinberg | Gerhard L. Weinberg | historian |
+| Lavrentiy Beria | Lavrenti Beriya | head of the NKVD from 1938 |
+| Paul R. Gregory | Paul R. Gregory | historian (Hoover Institution) |
+| N. S. Lebedeva | N. S. Lebedeva | editor of the Katyn documents (Moscow) |
 
 ## Places
 | English | Turkish |
@@ -168,6 +171,21 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Spain | İspanya |
 | Germany | Almanya |
 | France | Fransa |
+| Katyn forest | Katyn Ormanı |
+| Smolensk | Smolensk |
+| Kalinin (today Tver) | Kalinin (bugünkü Tver) |
+| Poland | Polonya |
+| Finland | Finlandiya |
+| Denmark | Danimarka |
+| Norway | Norveç |
+| Sweden | İsveç |
+| Copenhagen | Kopenhag |
+| Oslo | Oslo |
+| Kristiansand | Kristiansand |
+| Stavanger | Stavanger |
+| Bergen | Bergen |
+| Trondheim | Trondheim |
+| Narvik | Narvik |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -220,6 +238,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | RAF Museum | RAF Müzesi (İngiliz Kraliyet Hava Kuvvetleri Müzesi) |
 | Musée de la Résistance en ligne | Musée de la Résistance en ligne (Fransız Direniş Müzesi, çevrim içi); on screen “FRANSIZ DİRENİŞ MÜZESİ (ÇEVRİM İÇİ)” |
 | UK official history (History of the Second World War, UK Military Series) | İngiliz resmî savaş tarihi |
+| Archive of the President of the Russian Federation (APRF) | Rusya Federasyonu Devlet Başkanlığı Arşivi (APRF) |
+| Hoover Institution | Hoover Enstitüsü |
+| Seventeen Moments in Soviet History (Michigan State University) | Seventeen Moments in Soviet History (Michigan Eyalet Üniversitesi) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -258,3 +279,6 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Luftwaffe | Luftwaffe |
 | the RAF | RAF (İngiliz Kraliyet Hava Kuvvetleri) on screen; “İngiliz hava kuvvetleri” in narration |
 | Fighter Command | Avcı Komutanlığı |
+| the NKVD | NKVD |
+| the KGB | KGB |
+| Katyn documents (N. S. Lebedeva et al., eds., Moscow 2001) | Katyn belgeleri (N. S. Lebedeva ve diğerleri, yay. haz., Moskova 2001) |

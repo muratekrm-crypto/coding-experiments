@@ -13,6 +13,8 @@ Today is 9 December 2026. Work in `/home/user/coding-experiments/ww2-documentary
   item on archive.org and each DergiPark article as its own site (two books read on archive.org can be two
   sources; whether they are independent is still judged); `find_passage.py`
   is quick only with `--in <prefix>`: give the slug prefix of the sources you mean.
+- 2026-12-10, batch A: a highlighted line in an image smaller than 1000 px is read on the largest copy the
+  holding institution serves, with its size stated, and listed as a scan to order (§5).
 - 2026-12-10, batch A: `tr_skeleton.py --fix-counts epNN` writes the NARRATION/ANLATIM line and the
   voice-over footer of both files; `check_lengths.py` now fails when either line is out of date.
 - 2026-12-09, closing the pilot: after the second check comes a re-check (`tools/RECHECK.md`) of what the
@@ -232,7 +234,10 @@ Allowed only in `kind: picture detail` and `kind: map` rows (for a map: the plat
 shading that the scene copies); what a document MEANS, or WHEN and BY WHOM it was made, still needs text
 sources. Any line of an image that the scene highlights or quotes must be read on a copy at least 1000 px
 wide (a IIIF region, a full-resolution file, or a PDF page rendered at 200 dpi or more): small screen copies
-cause misreadings. Name that copy in the `viewed:` line.
+cause misreadings. Name that copy in the `viewed:` line. If the holding institution serves no copy that
+wide, use the largest one it serves, give its size in the `viewed:` line, and list it in your report as a scan
+to order; do not look for a larger copy elsewhere. The reading must still agree with a text source (an edition
+or the institution's transcription).
 
 Statuses: verified | corrected | cut | open; the finished script cites only verified/corrected rows. A `passage:` must be word for word in the saved text of the source above it
 (… allowed between parts in order).
