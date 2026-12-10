@@ -59,6 +59,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Moshe Lewin | Moshe Lewin | historian |
 | Georg Elser (Johann Georg Elser) | Georg Elser (Johann Georg Elser) | carried out the bomb attack of 8 November 1939 |
 | Tadeusz Kutrzeba | Tadeusz Kutrzeba | Polish general; signed the surrender of Warsaw |
+| Francisco Franco | Francisco Franco | Spain’s dictator |
+| Basil Collier | Basil Collier | historian (UK official history) |
+| Richard Overy | Richard Overy | historian |
+| Stephen Bungay | Stephen Bungay | historian |
+| Juliet Gardiner | Juliet Gardiner | historian |
+| Ian Kershaw | Ian Kershaw | historian |
+| MacGregor Knox | MacGregor Knox | historian |
+| Gerhard L. Weinberg | Gerhard L. Weinberg | historian |
 
 ## Places
 | English | Turkish |
@@ -152,6 +160,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Brest (on the Bug; as on the West Point plate) | Brest |
 | the Saarland | Saar bölgesi |
 | East Prussia | Doğu Prusya |
+| Hendaye | Hendaye |
+| Montoire | Montoire |
+| Vichy | Vichy |
+| Greece | Yunanistan |
+| Albania | Arnavutluk |
+| Spain | İspanya |
+| Germany | Almanya |
+| France | Fransa |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -201,6 +217,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Universal Newsreel (USA) | Universal Haber Filmi (ABD) |
 | Institute of National Remembrance (IPN, Poland) | Polonya Ulusal Anma Enstitüsü (IPN) |
 | Political Archive of the German Foreign Office | Alman Dışişleri Bakanlığı Siyasi Arşivi |
+| RAF Museum | RAF Müzesi (İngiliz Kraliyet Hava Kuvvetleri Müzesi) |
+| Musée de la Résistance en ligne | Musée de la Résistance en ligne (Fransız Direniş Müzesi, çevrim içi); on screen “FRANSIZ DİRENİŞ MÜZESİ (ÇEVRİM İÇİ)” |
+| UK official history (History of the Second World War, UK Military Series) | İngiliz resmî savaş tarihi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -232,3 +251,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | First Lord of the Admiralty | Amirallik Birinci Lordu |
 | German–Soviet Boundary and Friendship Treaty (28 September 1939) | Alman-Sovyet Sınır ve Dostluk Antlaşması |
 | the Reichstag stenographic record | Reichstag tutanakları |
+| the Battle of Britain | Britanya Muharebesi |
+| the Blitz | Blitz |
+| the Tripartite Pact | Üçlü Pakt |
+| Operation Sea Lion | Deniz Aslanı Harekâtı |
+| the Luftwaffe | Luftwaffe |
+| the RAF | RAF (İngiliz Kraliyet Hava Kuvvetleri) on screen; “İngiliz hava kuvvetleri” in narration |
+| Fighter Command | Avcı Komutanlığı |
