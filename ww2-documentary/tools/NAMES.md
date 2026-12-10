@@ -224,7 +224,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Albrecht Ritter Mertz von Quirnheim | Albrecht Ritter Mertz von Quirnheim (capitals ALBRECHT RİTTER MERTZ VON QUİRNHEİM) | German army officer; GDW’s spelling (LeMO also writes “Merz” and “Alfred”); shot the night of 20–21 July 1944 |
 | Friedrich Olbricht | Friedrich Olbricht (capitals FRİEDRİCH OLBRİCHT) | German general; shot the night of 20–21 July 1944 |
 | Miklós Horthy | Miklós Horthy | regent of Hungary (Turkish “Macaristan naibi”) |
-| Selahattin Ülkümen | Selahattin Ülkümen | Turkish consul general on Rhodes (Turkish “Türk başkonsolosu”); recognised by Yad Vashem as Righteous Among the Nations (1989) |
+| Selahattin Ülkümen | Selahattin Ülkümen | Turkish consul general on Rhodes (Turkish “Türk başkonsolosu”); recognised by Yad Vashem as Righteous Among the Nations (1989 in Yad Vashem’s record, 1990 in USHMM’s and the Rhodes Jewish Museum’s; no year in the scripts) |
 | Joe Rosenthal | Joe Rosenthal | Associated Press photographer; photographed the second flag-raising on Mount Suribachi, 23 February 1945 |
 | G. Beyer | G. Beyer | photographer (ADN-ZB), as the Bundesarchiv credits the Dresden photograph |
 | Roman Töppel | Roman Töppel | historian (Dresden, 2010) |
