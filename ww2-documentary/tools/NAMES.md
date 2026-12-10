@@ -121,6 +121,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Anne Frank | Anne Frank | |
 | Frederick D. Parker | Frederick D. Parker | historian (NSA Center for Cryptologic History) |
 | Niall Barr | Niall Barr | historian |
+| Vasily Chuikov | Vasili Çuykov | source lists: V. I. Chuikov / V. İ. Çuykov |
+| Bernard Montgomery | Bernard Montgomery | narration: Montgomery |
+| Erwin Rommel | Erwin Rommel | narration: Rommel |
+| Leslie Morshead | Leslie Morshead | Australian general |
+| I. S. O. Playfair | I. S. O. Playfair | historian (UK official history, Mediterranean) |
+| John L. Zimmerman | John L. Zimmerman | historian (U.S. Marine Corps) |
 
 ## Places
 | English | Turkish |
@@ -322,6 +328,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Caucasus Mountains | Kafkas Dağları (on maps “kafkas dağları”) |
 | Ravensbrück | Ravensbrück |
 | Bergen-Belsen | Bergen-Belsen |
+| El Alamein | El Alamein (capitals EL ALAMEİN; on maps “el alamein”) |
+| Tel el Eisa | Tel el Eisa (capitals TEL EL EİSA) |
+| Alam Halfa | Alam Halfa |
+| Henderson Field | Henderson Field (on maps “henderson field”) |
+| Lunga Point | Lunga Burnu (on maps “lunga burnu”) |
+| Serafimovich | Serafimoviç (on maps “serafimoviç”) |
+| the Pacific (theatre of war) | Pasifik |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -337,7 +350,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | The National Archives (UK) | Birleşik Krallık Ulusal Arşivleri (The National Archives) |
 | Hansard | Hansard (İngiliz Parlamentosu tutanakları) |
 | Imperial War Museums | İngiliz Savaş Müzeleri (Imperial War Museums) |
-| Bundesarchiv | Bundesarchiv (Alman Federal Arşivi) |
+| Bundesarchiv | Bundesarchiv (Alman Federal Arşivi); on-screen labels ALMAN FEDERAL ARŞİVİ |
 | Deutsches Historisches Museum (LeMO) | Alman Tarih Müzesi (LeMO) |
 | Federal Agency for Civic Education (bpb) | Federal Siyasi Eğitim Merkezi (bpb) |
 | Bayerische Staatsbibliothek (1000 Schlüsseldokumente) | Bavyera Devlet Kütüphanesi (1000 Schlüsseldokumente) |
@@ -501,3 +514,11 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | U.S. Pacific Fleet | ABD Pasifik Filosu |
 | The Diary of Anne Frank: The Critical Edition (1989) | The Diary of Anne Frank: The Critical Edition (1989) |
 | Reports of General MacArthur | Reports of General MacArthur (title kept in English) |
+| Eighth Army (British) | 8. Ordu (narration: Sekizinci Ordu) |
+| 62nd Army (Soviet) | 62. Ordu (narration: Altmış İkinci Ordu) |
+| 9th Australian Division | 9. Avustralya Tümeni |
+| Operation Uranus | Uranüs Harekâtı |
+| tractor factory (Stalingrad) | traktör fabrikası |
+| Lieutenant-General | Korgeneral |
+| the opening barrage | taarruzu açan baraj ateşi |
+| RELEASED: (date a photograph was released) | YAYIM: (a film’s release: GÖSTERİM:) |
