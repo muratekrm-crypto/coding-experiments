@@ -175,6 +175,13 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Gülben Mat | Gülben Mat | historian (Adana talks) |
 | Osman Yalçın | Osman Yalçın | historian (Adana talks) |
 | İzzet Öztoprak | İzzet Öztoprak | historian (Adana talks) |
+| Olga Berggolts | Olga Berggolts | poet; broadcast on Leningrad radio during the siege; on screen “OLGA BERGGOLTS, POET” / “OLGA BERGGOLTS, ŞAİR” |
+| Daniel Weissbort | Daniel Weissbort | translator (Twentieth Century Russian Poetry, 1993) |
+| Richard Bidlack | Richard Bidlack | historian; in captions “Bidlack and Lomagin” / “Bidlack ve Lomagin” |
+| Nikita Lomagin | Nikita Lomagin | historian |
+| Lisa A. Kirschenbaum | Lisa A. Kirschenbaum | historian |
+| Charles F. Romanus | Charles F. Romanus | historian (U.S. Army); in captions “Romanus and Sunderland” / “Romanus ve Sunderland” |
+| Riley Sunderland | Riley Sunderland | historian (U.S. Army) |
 
 ## Places
 | English | Turkish |
@@ -433,6 +440,10 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Adana | Adana |
 | Munich University (Ludwig Maximilian University, LMU) | Münih Üniversitesi (capitals MÜNİH ÜNİVERSİTESİ) |
 | the atrium (Lichthof) of Munich University | iç avlu (Lichthof); capitals İÇ AVLU (LİCHTHOF) |
+| Anzio | Anzio |
+| Imphal | İmphal (map “imphal”) |
+| Kohima | Kohima |
+| the Chindwin (river) | Chindwin |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -537,6 +548,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | White Rose Project (University of Oxford) | Oxford Üniversitesi Beyaz Gül Projesi; on screen OXFORD ÜNİVERSİTESİ |
 | LMU Munich | LMU Münih |
 | ADN-Zentralbild (photo agency) | ADN-Zentralbild (capitals ADN-ZENTRALBİLD) |
+| Net-Film (net-film.ru; capitals NET-FILM) | Net-Film (capitals NET-FİLM) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -697,3 +709,16 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | field marshal | mareşal |
 | Soviet figure (of prisoners) | Sovyet rakamı |
 | Churchill, The Hinge of Fate (1950) | Churchill, The Hinge of Fate (1950) |
+| Japan’s 15th Army (in narration “Japan’s Fifteenth Army”) | Japon 15. Ordusu |
+| Finnish troops | Fin birlikleri |
+| Allied troops | Müttefik birlikleri |
+| the siege of Leningrad | Leningrad kuşatması |
+| fireworks | havai fişek |
+| concentration camp | toplama kampı |
+| “Conversation with a Neighbor” (Berggolts, poem dated 5 December 1941) | “Komşu Kadınla Konuşma” |
+| Leningradskaya tetrad (Berggolts, 1942) | Leningradskaya tetrad (capitals LENİNGRADSKAYA TETRAD) |
+| Twentieth Century Russian Poetry (1993) | Twentieth Century Russian Poetry (capitals TWENTİETH CENTURY RUSSİAN POETRY) |
+| The Battle for Leningrad (Glantz, 2002) | The Battle for Leningrad (capitals THE BATTLE FOR LENİNGRAD) |
+| The Leningrad Blockade, 1941–1944 (Bidlack and Lomagin, 2012) | The Leningrad Blockade, 1941–1944 |
+| The Memory of Catastrophe (2004) | The Memory of Catastrophe |
+| Stilwell’s Command Problems (U.S. Army) | Stilwell’s Command Problems (ABD Kara Kuvvetleri) |
