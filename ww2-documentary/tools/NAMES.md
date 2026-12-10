@@ -418,6 +418,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Le Havre | Le Havre |
 | the Yellow River (map label yellow river) | Sarı Irmak (map label sarı ırmak) |
 | Chengchow, Hankow (as on the West Point plate) | Chengchow, Hankow |
+| San Francisco | San Francisco (capitals SAN FRANCİSCO) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -516,6 +517,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Jewish Historical Institute (ŻIH, Warsaw) | Yahudi Tarih Enstitüsü (ŻIH, Varşova) |
 | bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz) | bpk-Bildagentur (Bildarchiv Preußischer Kulturbesitz); on-screen labels BPK RESİM AJANSI |
 | Treccani (Istituto della Enciclopedia Italiana: Dizionario Biografico degli Italiani, Enciclopedia Italiana) | Treccani (capitals TRECCANİ) |
+| International Military Tribunal for the Far East (the Tokyo tribunal) | Tokyo Mahkemesi (capitals TOKYO MAHKEMESİ) |
+| Department of the Army (U.S.) | ABD Kara Kuvvetleri Bakanlığı |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |

@@ -59,6 +59,7 @@ Last updated: 2026-12-10
     78 s), ep22 (4a64867, 84 s): 8 of 10. Method: batch B lessons in EPISODE_WORKFLOW §6c; status after the second
     check (§9.3: `corrected` for a claim that says something new or different; a row only shortened keeps
     `verified` with a note); WRITER_BRIEF (model episode ep21; from batch C, at or under the planned length).
+  - Batch B CLOSED 2026-12-10: ep18 (80 s) and ep19 (84 s) closed after their re-checks; 10 of 10.
   - Stage 5 work started early, on files no batch-B agent touches: reading time in the closed episodes 01–12
     (brief `_work/stage5/reading-fix-brief.md`; then the lead's review of the diff and one short re-check);
     ep21 TR scene 2 already fixed (1e3a8a3); ep16's two Turkish scenes wait for its re-check. Captions of all
@@ -145,8 +146,8 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Batch B: ep18 CLOSED (e8f4182, 1529fef). ep19: writer meeting F1–F9 and the reading rule (ceiling 84 s) →
-  commit, re-check, close. Then the batch B entry above is marked CLOSED.
+- Batch B: CLOSED (all ten). ep19 closed after its re-check (R1–R6 and the lead's L1–L2 met by the lead;
+  `_work/second-check/ep19-recheck-resolution.md`); ep18's ledger item and notes fixed with it.
 - Batch C (ep23–30): eight writers started 2026-12-10 after every batch B episode was second-checked; per episode on
   report: review and checks → draft commit → second check (slugs xNN-) → findings met → re-check (yNN-) → close.
   Drafts committed: ep28 (b1ba53c, 74 s), ep27 (0599619, 72 s), ep23 and ep25 (12d2085, 78 s and 76 s), ep26
