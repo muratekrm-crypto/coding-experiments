@@ -710,6 +710,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Museum Berlin-Karlshorst | Berlin-Karlshorst Müzesi |
 | Dachau Concentration Camp Memorial Site (on screen DACHAU MEMORIAL SITE) | Dachau Toplama Kampı Anıt Yeri (on screen DACHAU ANIT YERİ) |
 | UN Photo | BM Fotoğrafı |
+| Rhodes Jewish Museum (Rhodes Jewish Historical Foundation; accepted as a museum, episode 33 second check) | Rodos Yahudi Müzesi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
