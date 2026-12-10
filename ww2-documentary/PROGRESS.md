@@ -194,15 +194,16 @@ university scholarly project (used in S.8). Internet Archive full-text search so
   tells the reader to open only the files it names.
 
 ## Next
-- Status 2026-12-10 (latest): CLOSED ep01–31, ep35, ep36, ep37 and ep39 (35 episodes; each after its second check,
-  the writer's phase 2 and an independent re-check whose new points the lead met: `_work/second-check/epNN-*`).
-  Re-checks running: ep32 (1f7979a), ep33 (ba8ff0c), ep34 (4405b9d), ep38 (714fa40), ep41 (4960806). ep40: writer
-  meeting its second check (F1–F6). Batch E (ep42–45): writers drafting, at or under plan (78/76/80/80 s).
+- Status 2026-12-10 (evening): CLOSED ep01–39 and ep41 (40 episodes; each after its second check, the writer's phase 2
+  and an independent re-check whose new points the lead met: `_work/second-check/epNN-*`). ep40: writer meeting its
+  second check (F1–F6). ep44: drafted (bf40a7b), second check running. ep42, ep43, ep45: writers drafting, at or under
+  plan (78/76/80 s).
 - Stage 5 done so far: the retired Milestones essays removed from the support of 20 rows (91d26fd; report and lead's
   review `_work/lead-notes/milestones-sweep-report.md`); reading fixes for ep01–12 (9f2efad); check_reading.py counts
-  carried headlines (16e756b), quotation labels as labels, and nested quotations (714fa40).
-- Time: as written, ep01–41 total 3,157 s (ep34 at its 84-s allowance); with ep44's draft (76 s) and the plan for
-  ep42, ep43 and ep45 (78 + 76 + 80 s) the series comes to 3,467 s = 57:47, under the 58:00 planning limit.
-- Still to do at stage 5: the framing lines of all captions against what each episode shows (§6c.12); Sources lines
-  against NAMES.md; check_captions on all; full check_lengths; `assemble.py --docx`; `verification/series.md`
-  review; REPORT.md (Turkish) with `tools/report_data.py`.
+  carried headlines (16e756b), quotation labels as labels, and nested quotations (714fa40); Turkish apostrophes made
+  consistent (ed64962; §6b.11); every caption's framing line names the episode (824c1f8; §6c.12); Sources lines checked
+  against NAMES.md (institutions all listed; authors and titles stay in the original language).
+- Time: as written, ep01–44 total 3,387 s (ep42 and ep43 as drafted so far); with the plan for ep45 (80 s) the series
+  comes to 3,467 s = 57:47, under the 58:00 planning limit.
+- Still to do at stage 5: check_captions and the full check_lengths once ep45 is in; `assemble.py --docx`;
+  `verification/series.md` review; REPORT.md (Turkish) with `tools/report_data.py`.
