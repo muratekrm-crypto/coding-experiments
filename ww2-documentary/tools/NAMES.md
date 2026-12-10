@@ -280,6 +280,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Fredrik Logevall | Fredrik Logevall | historian (Embers of War, 2012) |
 | Rana Mitter | Rana Mitter | historian (Forgotten Ally, 2013) |
 | Jonathan D. Spence | Jonathan D. Spence | historian (The Search for Modern China, 1999) |
+| Herbert P. Bix | Herbert P. Bix | historian (Hirohito and the Making of Modern Japan, 2001) |
 
 ## Places
 | English | Turkish |
@@ -766,6 +767,7 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Los Alamos National Laboratory | Los Alamos Ulusal Laboratuvarı |
 | Labour Party (Britain) | İşçi Partisi |
 | United News (newsreel) | United News (on screen UNİTED NEWS) |
+| U.S. Department of Energy | ABD Enerji Bakanlığı (on screen ABD ENERJİ BAKANLIĞI; episode 44) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
