@@ -1,6 +1,8 @@
-// Shared Playwright fixture. Every browser test fails on any console error,
+// Shared Playwright fixtures. Every browser test fails on any console error,
 // warning or unhandled rejection (verification layer 9), apart from the short
-// allowlist of messages the headless browser itself produces.
+// allowlist of messages the headless browser itself produces. In the headless
+// shell the browser refuses pointer lock, so the game looks around by dragging
+// (D120); the lock itself is tested in full Chromium (*.lock.spec.ts).
 
 import { test as base, expect, type Page } from '@playwright/test';
 
@@ -15,7 +17,38 @@ export interface ConsoleWatch {
   problems: string[];
 }
 
-export const test = base.extend<{ watch: ConsoleWatch }>({
+export interface Options {
+  /**
+   * Leave the pointer to the headless shell's own pointer lock. Off by default:
+   * while it holds the pointer the shell floods the page with input messages
+   * (about 50,000 a second), and under CPU load the page cannot keep up and
+   * grows by gigabytes until the system kills it (D120). Only a test that needs
+   * the browser's own grant turns it on, and gives the pointer back at once.
+   */
+  shellLock: boolean;
+}
+
+/**
+ * Every request for the pointer is refused, as in a browser without pointer
+ * lock: the promise is rejected and pointerlockerror fires. Runs in the page.
+ */
+function refusePointerLock(): void {
+  Element.prototype.requestPointerLock = function (): Promise<void> {
+    queueMicrotask(() => document.dispatchEvent(new Event('pointerlockerror')));
+    return Promise.reject(new DOMException('pointer lock is off in the headless shell', 'NotSupportedError'));
+  } as typeof Element.prototype.requestPointerLock;
+}
+
+export const test = base.extend<{ watch: ConsoleWatch; lockOff: void } & Options>({
+  shellLock: [false, { option: true }],
+  lockOff: [
+    async ({ context, shellLock }, use, testInfo) => {
+      // every page of the test, a second tab included
+      if (testInfo.project.name === 'shell' && !shellLock) await context.addInitScript(refusePointerLock);
+      await use();
+    },
+    { auto: true },
+  ],
   watch: [
     async ({ page }, use) => {
       const problems: string[] = [];

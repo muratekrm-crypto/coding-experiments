@@ -721,3 +721,44 @@ Numbered, newest last. One or two sentences of reasoning each.
   `atPass` for "standing at the Pass"; the HUD asks the second. The pager's own card already tells the
   player the key works anywhere. Checked in the browser (`ride.spec.ts`, the M3 lines): with the pager,
   thirty metres out, the prompt does not offer the locker; with the old rule the same check fails.
+- **D120. In the headless shell the browser refuses pointer lock; the lock is tested in full Chromium.**
+  The browser tests' occasional out-of-memory kills (a page at about 10 GB twice in the Glazier test, then
+  two in one verify run at 4.2 and 7.1 GB) came from the headless shell's emulated pointer lock: while a
+  page holds the pointer, the shell sends it input messages without pause (465,095 in ten seconds of idle
+  play; 286,170 in five seconds for a bare canvas with no game on it), and when the machine is busy the
+  page cannot drain them, so its native memory grows by 12 to 50 MB a second until the system kills it.
+  Full Chromium in its new headless mode sends none to the same bare canvas. It is not the game: the
+  growth was the same with the AudioContext never started and with the game's whole frame skipped, and
+  it stopped (flat at 263 MB) once the lock could not be granted. The audio threads were named in the
+  kernel's reports only because they allocate on a fixed schedule. So the shared fixture
+  (`tests/e2e/fixtures.ts`) makes every request for the pointer in the shell project fail as it does in a
+  browser without pointer lock (the promise is refused and pointerlockerror fires), and the game looks
+  around by dragging, its own fallback, which the shell tests now cover. The one test about the
+  browser's own grant (`saves.spec.ts`, a grant that arrives after the busy message) turns this off with
+  `shellLock` and gives the pointer back at once. Relative mouse movement under the lock stays tested in
+  full Chromium (`*.lock.spec.ts`). Checked: the locker test beside three busy loops, which grew to 6 GB
+  in 72 seconds before, stayed between 253 and 314 MB and passed.
+- **D121. The second hour's unlocks are priced to arrive when the tool and crew tables say.** With the
+  M3 prices the reference player bought the crumb vac at 66-69 minutes (the tool table says 70 to 80),
+  busbots at 72-75 (about 1:20), suction posts at 96-101 (about 1:50) and the Glazier at 109-111 (about
+  2:00): income doubles every 8 to 10 minutes in the second hour, so every unlock came a few minutes
+  early. `tools/balance/fit.ts` in payback mode (from minute 60, rate and value rows held, seeds house, 11
+  and 22) priced them toward the planned minutes, and its floors applied the brief's path rule, so the
+  vac's, the Glazier's, the busbots' and the posts' own rows now start at their unlock's price. Its two
+  changes to the tweezers rows were left out, so no level bought in the first 53 minutes changes price.
+  25 rows changed: the vac $8,000 to $12,000, the Glazier $120,000 to $150,000, busbots $12,000 to
+  $15,000, posts $60,000 to $80,000, the hookup $2,000 to $6,000, the zipline $10,000 to $12,000, the
+  zone 4 certificate $2,500 to $3,000, and later levels of the hopper, hookup range, Glazier hopper, the
+  fifth walking level, skates, permits, ant range, and the vac, Glazier, busbot and post rows. The
+  reference player now buys the vac at 71-75 minutes, busbots at 77-81, posts at 105-110 and the
+  Glazier at 117-122 (five seeds), and every gated band is met on every seed of the matrix; the share
+  at 2:00 is 6.9-7.6% (band 4-10%), the fast expert's pace at 2:00 0.76-0.81 (limit 0.75). Two
+  reported readings moved the wrong way. The longest gap between new things is 16:25 and 16:52 on two
+  seeds, because the posts now come 16 minutes after the zipline (reported until M4, whose tickets and
+  finds are what fill such gaps). And the delivered lead of a new tool shrank: the vac 1.17-1.37 (was
+  1.34-1.76), the Glazier 0.90-1.16 on runs to 2:10 (was 1.01-1.54), since it now opens against a fully
+  upgraded vac. By work rate the leads are what they were: the vac 650 a second against the full
+  scraper's 480 (1.35x, 1.5x with its first suction level), the Glazier 2,483 against the full vac's
+  1,500 (1.66x). In the minutes after the Glazier opens the reference player is idle (shopping, at the
+  map) a quarter to a third of the time and drives back to unload when out of hookup range, and those
+  minutes are what the delivered reading measures; it is judged with the whole arc in M5.

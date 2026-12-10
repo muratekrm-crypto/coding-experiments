@@ -231,39 +231,43 @@
   state hashes are unchanged.
 - With the pager the Supply Locker still opens anywhere, but the "Tab Supply Locker" reminder shows
   only at the Pass instead of for the rest of the game (D119; checked in `ride.spec.ts`).
+- The browser tests' occasional out-of-memory kills are explained and gone (D120). The headless shell's
+  emulated pointer lock sends a page that holds the pointer about 50,000 input messages a second; on a
+  busy machine the page could not drain them and grew by gigabytes (not the game, and not audio: the
+  same with the frame skipped and the AudioContext never started). In the shell project the browser
+  now refuses the lock and the game looks around by dragging, its own fallback; the lock is still
+  tested in full Chromium. The locker test beside three busy loops, which reached 6 GB in 72 s before,
+  stayed under 320 MB.
+- The second hour's unlocks arrive when the tables say (D121): the reference player buys the vac at
+  71-75 minutes (was 66-69; table 70-80), busbots at 77-81 (about 1:20), suction posts at 105-110 (about
+  1:50) and the Glazier at 117-122 (about 2:00). 25 rows repriced with the payback fit and the path
+  rule; nothing bought in the first 53 minutes changes price; every gated band met on every seed.
 
 ### Next in M3
 - Exit: `npm run verify`; ledger; screenshots in `docs/screenshots/m3`; an independent review.
   (The five-minute real-input test comes with the tutorial tickets in M4: D115.)
 
 ### Open problems
-- Twice in one afternoon a browser test's Chromium (headless shell, software GL) grew to about 10 GB and
-  was killed for memory, both times running the Glazier test of `tests/e2e/ride.spec.ts` (once a probe
-  copy of it that logged each step) and both times with
-  the audio service reporting a starved audio thread ("SyncReader::Read timed out", glitch counts in the
-  tens). The game's own JS heap stayed near 100 MB; the growth was native, about 90 MB a second, and the
-  kernel's report names the renderer's audio worker thread as the allocator at the kill. Nine runs since
-  (six of them in a row, with per-process memory logged) peaked at 1.4 GB with no audio glitches. Not
-  reproduced, so not fixed: if it comes back, run the spec with the AudioContext never started to see
-  whether audio is the cause; the M7 memory soak (TECH-049) should log native memory as well as the
-  heap.
-- The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.54-1.61 (the
+- The casual model reaches 0.24% by 1:00 and the reference's 1:00 share at a pace of 1.55-1.62 (the
   policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in 4:15-5:00
   the reference finishes. Its pace closes up over the run (about 2.2 at 0:40) because crew work does
   not depend on the hands, so the early reading is the harsher one; judged when the game is whole (M5).
-  The expert's pace at 2:00 is 0.77-0.80 (its limit is 0.75): close, watch it.
-- The Glazier opens 1.06-1.58 times ahead of the full vac, delivered (reported, D109; 1.4 times by work
-  rate). The five minutes after the unlock hold the first drives to fresh glaze and map visits to bring
-  an inlet along: on seed 33 the bot stood at the map for 22% of them. A model player that moved the
-  inlet to the middle of the stretch it is about to drive would need fewer visits.
+  The expert's pace at 2:00 is 0.76-0.81 (its limit is 0.75): close, watch it.
+- A new tool's delivered lead (reported, D109, D121): the vac opens 1.17-1.37 times ahead of the full
+  scraper and the Glazier 0.90-1.16 times ahead of the full vac (runs to 2:10), against 1.35-1.5 and
+  1.66 by work rate. The five minutes after the unlock hold shopping, map visits to bring an inlet
+  along and drives back to unload out of hookup range: on seed 33 the reference player is idle a
+  quarter to a third of each of those minutes. A model player that moved the inlet to the middle of the
+  stretch it is about to drive would need fewer visits; judged with the whole arc (M5).
 - Friction levels are partly bought by the reference player's random fifth purchase, where the brief
   wants them bought "at a sensible moment and not by accident"; their stated worths are judged with the
   whole matrix in M5 (every level bought by the best-payback policy before 95%).
-- The best-payback policy (which never saves for a certificate) falls to 0.79 of the reference's share
-  by 2:00: well within the matrix's limit of twice the reference time, but the plainest policy is not
+- The best-payback policy (which never saves for a certificate) falls to 0.68-0.79 of the reference's
+  share by 2:00: well within the matrix's limit of twice the reference time, but the plainest policy is not
   the strongest one; look at it with the certificates of the late game.
 - The scraper arrives at 38-41 minutes (the tool table says 40-50).
-- The longest novelty gap is 11:45-13:17 on four seeds and 15:03 on seed 22 (reported until M4).
+- The longest novelty gap is 12:28-12:58 on three seeds and 16:25 and 16:52 on seeds 11 and 22, from the
+  zipline to the posts (reported until M4, whose tickets and finds fill such gaps; D121).
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.
