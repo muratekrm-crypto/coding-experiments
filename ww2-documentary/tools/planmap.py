@@ -14,14 +14,14 @@ ep(1, P, "bg", "Kasım 1917 – Ocak 1924 (arka plan)", "Armistice, and a propos
     "Versay Antlaşması (28 Haziran 1919)",
     "Stalin genel sekreter (Nisan 1922); Sovyetler Birliği'nin kuruluşu (30 Aralık 1922); Lenin'in \"Kongreye Mektup\"u ve 4 Ocak 1923 tarihli eki",
     "Türkiye Cumhuriyeti'nin ilanı (29 Ekim 1923); Lenin'in ölümü (21 Ocak 1924)"],
-   "Lenin", "Bitmemiş barışı kim devralacak?",
+   "Lenin", "Lenin’in adını taşıyan bir mektubun önerdiği gibi Stalin genel sekreterlikten alınacak mı?",
    "Compiègne ormanındaki vagon (ARŞİV); tarih damgası \"11 Kasım 1918\"; saat motifi: ateşkes 11.00'de başlıyor", 78)
 ep(2, P, "bg", "Şubat 1924 – Ocak 1933 (arka plan)", "Hitler appointed chancellor", "Hitler şansölye atanıyor",
    ["Hitler'in darbe davası ve Landsberg (1924)",
     "Stalin rakiplerini saf dışı bırakıyor (1927'den)",
     "1929 çöküşü, Büyük Buhran ve Japonya'nın Mançurya'yı işgali (1931)",
     "Sovyet kıtlığı (1932–33); Hitler'in şansölye atanması (30 Ocak 1933)"],
-   "Hitler", "Başarısız bir darbeci nasıl şansölye olur?",
+   "Hitler", "1924’te vatana ihanetten mahkûm edilen bir adam, 1933’te nasıl Almanya’nın şansölyesi oluyor?",
    "Berlin, 30 Ocak 1933: o akşamın gazete manşeti (BELGE, kamera hareketiyle; Karar 2'den adı konmuş sapma: o güne ait kataloglu film bulunamadı); açılış dönemin ileri bir anından", 76)
 ep(3, P, "bg", "Şubat 1933 – Kasım 1938 (arka plan)", "Munich Agreement", "Münih Anlaşması",
    ["Diktatörlük ve Yahudilere karşı yasalar (Nürnberg Yasaları, 1935)",
@@ -36,7 +36,7 @@ ep(4, P, "bg", "Aralık 1938 – Ağustos 1939 (arka plan)", "Nazi–Soviet Pact
     "Sovyet-Alman saldırmazlık paktı ve gizli protokol (23 Ağustos)",
     "Gleiwitz düzmecesi (31 Ağustos)"],
    "Stalin (ve Molotov)", "İki düşman neden anlaşma imzalar?",
-   "Moskova, 23 Ağustos 1939 gecesi: imza masası (arşiv fotoğrafı)", 78)
+   "Moskova, 23 Ağustos 1939 gecesi: imza masası (arşiv fotoğrafı)", 77)
 
 ep(5, I, "1939-09", "Eylül 1939", "Germany invades Poland", "Almanya Polonya'ya saldırıyor",
    ["1 Eylül sabahı saldırı (Westerplatte, 04.45 sularında) ve Hitler'in \"5.45\" sözü",
@@ -51,26 +51,26 @@ ep(6, I, "1939-10..1939-12", "Ekim – Aralık 1939", "Phoney War and Winter War
     "Georg Elser'in Hitler'e suikast girişimi (8 Kasım)",
     "Kış Savaşı başlıyor (30 Kasım)"],
    "Stalin", "Batı'da savaş gerçekten başladı mı?",
-   "Karlı ormanda kayaklı Fin askerleri (arşiv filmi, Aralık 1939)", 74)
+   "Karlı ormanda kayaklı Fin askerleri (arşiv filmi, Aralık 1939)", 76)
 ep(7, I, "1940-01..1940-04", "Ocak – Nisan 1940", "Katyn and Norway", "Katyn ve Norveç",
    ["Katyn kararı (5 Mart)",
     "Kış Savaşı'nın sonu (13 Mart)",
     "Katyn infazları başlıyor (nisan başı); Danimarka ve Norveç işgal ediliyor (9 Nisan)"],
    "Stalin", "Kış bittiğinde savaş nereye yayılacak?",
-   "5 Mart 1940 tarihli belge üzerinde kamera hareketi (BELGE)", 74)
+   "5 Mart 1940 tarihli belge üzerinde kamera hareketi (BELGE)", 68)
 ep(8, I, "1940-05", "Mayıs 1940", "Churchill becomes prime minister", "Churchill başbakan oluyor",
    ["10 Mayıs: Batı'ya saldırı ve Churchill'in başbakanlığı",
     "13 Mayıs: \"kan, emek, gözyaşı ve ter\" konuşması",
     "Sedan'da yarılma (13–15 Mayıs)",
     "Dunkirk tahliyesinin başlaması (26 Mayıs)"],
-   "Winston Churchill", "İngiltere tek başına kalırsa savaşmaya devam edecek mi?",
+   "Winston Churchill", "Batı’daki muharebe kaybedilirse İngiltere savaşmayı sürdürecek mi?",
    "10 Mayıs 1940 sabahı Hollanda üzerinde Alman uçakları (arşiv filmi); manşet \"aynı gün iki başlangıç\"", 78)
 ep(9, I, "1940-06", "Haziran 1940", "Fall of France", "Fransa'nın çöküşü",
    ["Dunkirk'ün sonu (4 Haziran)",
     "İtalya savaşa giriyor (10 Haziran); Paris (14 Haziran); Pétain ateşkes istiyor",
     "de Gaulle'ün radyo çağrısı (18 Haziran)",
     "Compiègne'de ateşkes, 1918'in vagonunda (22 Haziran)"],
-   "Charles de Gaulle", "Fransa teslim olunca savaş biter mi?",
+   "Charles de Gaulle", "Fransa mütareke imzalayınca savaş biter mi?",
    "Compiègne, 21–22 Haziran 1940: aynı vagon (arşiv filmi); Bölüm 1'in açılışına cevap", 78)
 ep(10, I, "1940-07..1940-10", "Temmuz – Ekim 1940", "Battle of Britain", "Britanya Muharebesi",
    ["Britanya Muharebesi (10 Temmuz'dan itibaren)",
@@ -78,7 +78,7 @@ ep(10, I, "1940-07..1940-10", "Temmuz – Ekim 1940", "Battle of Britain", "Brit
     "Üçlü Pakt (27 Eylül)",
     "Hendaye ve Montoire: Franco ve Pétain Hitler'le görüşüyor (23–24 Ekim); İtalya Yunanistan'a saldırıyor (28 Ekim)"],
    "Winston Churchill", "Almanya İngiltere'nin göklerine hâkim olabilecek mi?",
-   "Londra semalarında uçak izleri (arşiv filmi, Eylül 1940)", 76)
+   "Londra semalarında uçak izleri (arşiv filmi, Eylül 1940)", 77)
 ep(11, I, "1940-11..1941-03", "Kasım 1940 – Mart 1941", "Lend-Lease", "Ödünç Verme ve Kiralama Yasası",
    ["Roosevelt'in üçüncü seçimi (5 Kasım 1940)",
     "Barbarossa direktifi (18 Aralık 1940)",
@@ -92,7 +92,7 @@ ep(12, I, "1941-04..1941-05", "Nisan – Mayıs 1941", "Germany invades Yugoslav
     "Girit'e hava indirmesi (20 Mayıs)",
     "Bismarck'ın batışı (27 Mayıs)"],
    "Haile Selassie", "Mihver her yerde kazanıyor mu?",
-   "Girit, 20 Mayıs 1941: gökyüzünde paraşütler (arşiv filmi)", 72)
+   "Girit, 20 Mayıs 1941: West Point haritasındaki paraşüt işaretleri adaya iniyor (HARİTA, hareketli; kataloglu film izlenemedi)", 72)
 
 ep(13, II, "1941-06", "Haziran 1941", "Germany invades the Soviet Union", "Almanya Sovyetler Birliği'ne saldırıyor",
    ["Türkiye-Almanya dostluk antlaşması (18 Haziran)",
