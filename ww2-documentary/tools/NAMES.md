@@ -236,6 +236,8 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Randolph L. Braham | Randolph L. Braham | historian (The Politics of Genocide, 1981) |
 | David Kranzler | David Kranzler | historian (The Man Who Stopped the Trains to Auschwitz, 2000) |
 | S. Woodburn Kirby | S. Woodburn Kirby | historian (UK official history, The War Against Japan) |
+| Harlan F. Stone | Harlan F. Stone (narration: Harlan Stone) | Chief Justice of the United States; swore in Truman on 12 April 1945 |
+| Roy E. Appleman | Roy E. Appleman | historian (U.S. Army, Okinawa: The Last Battle, 1948; with others) |
 
 ## Places
 | English | Turkish |
@@ -545,6 +547,12 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | the Mariana Islands | Mariana Adaları (map label mariana adaları) |
 | the Philippine Sea | Filipin Denizi |
 | Switzerland | İsviçre |
+| Warm Springs, Georgia | Georgia’daki Warm Springs (capitals WARM SPRİNGS, GEORGİA) |
+| Okinawa | Okinawa |
+| Hagushi (Okinawa) | Hagushi |
+| Buchenwald (concentration camp near Weimar) | Buchenwald |
+| Weimar | Weimar (capitals WEİMAR) |
+| the Oder (river) | Oder (map label oder) |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -669,6 +677,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Dresden Historians’ Commission (Historikerkommission, 2010) | Dresden Tarihçiler Komisyonu |
 | Associated Press (AP) | Associated Press |
 | English Heritage | English Heritage (kept in English) |
+| Buchenwald Memorial (Gedenkstätte Buchenwald) | Buchenwald Anıt Yeri |
+| Bergen-Belsen Memorial (Gedenkstätte Bergen-Belsen) | Bergen-Belsen Anıt Yeri |
+| Harry S. Truman Library (Harry S. Truman Presidential Library and Museum) | Harry S. Truman Kütüphanesi (capitals HARRY S. TRUMAN KÜTÜPHANESİ); in captions Harry S. Truman Başkanlık Kütüphanesi |
+| Public Papers of the Presidents | ABD Başkanlarının Resmî Belgeleri (Public Papers) |
+| Joint Congressional Committee on Inaugural Ceremonies (U.S. Senate) | ABD Kongresi Yemin Törenleri Ortak Komitesi |
+| State Highway Department of Georgia | Georgia Eyaleti Karayolları Dairesi |
+| University of Georgia Libraries | Georgia Üniversitesi Kütüphaneleri |
+| International News Photos | International News Photos (kept in English) |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -877,3 +893,5 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | flying bomb (the V-1) | uçan bomba |
 | Battle of the Philippine Sea | Filipin Denizi Muharebesi |
 | the Auschwitz report (Vrba and Wetzler, 1944) | Auschwitz raporu (capitals AUSCHWİTZ RAPORU) |
+| Chief Justice (of the United States) | Yüksek Mahkeme Başkanı |
+| Vice President (of the United States) | Başkan Yardımcısı |
