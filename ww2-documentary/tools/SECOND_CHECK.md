@@ -4,7 +4,7 @@ You did not write these episodes. Your job is to find what is wrong with them. A
 true until you have seen the source say it. Work in `/home/user/coding-experiments/ww2-documentary`; always
 run Python with `-I`. Read `tools/HANDBOOK.md` fully first (the rules and, in §11, the 31 numbered decisions
 of the analysis). Then, for each episode you are given, read `episodes/epNN.en.md`, `episodes/epNN.tr.md` and
-the ledger `verification/epNN.md` (and any `verification/series.md` rows it cites).
+the ledger `verification/epNN.md` (and any `verification/series.md` rows it cites). Read only the files these instructions name: not the series lead's private notes (`_work/lead-notes/`), not another episode's findings or resolutions, so that your reading stays independent.
 
 ## Three passes
 
