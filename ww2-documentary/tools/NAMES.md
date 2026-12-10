@@ -198,6 +198,14 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Charles B. MacDonald | Charles B. MacDonald | historian (U.S. Army official history, The Siegfried Line Campaign) |
 | M. Hamlin Cannon | M. Hamlin Cannon | historian (U.S. Army official history, Leyte: The Return to the Philippines) |
 | Daria Czarnecka | Daria Czarnecka | historian (ENRS, Warsaw Uprising) |
+| George S. Patton | George S. Patton | U.S. general, Third Army |
+| Anthony C. McAuliffe | Anthony C. McAuliffe (on screen McAULİFFE) | U.S. brigadier general at Bastogne |
+| Thomas E. Dewey | Thomas E. Dewey | Republican candidate, 1944 U.S. election |
+| Hugh M. Cole | Hugh M. Cole | historian (U.S. Army official history, The Ardennes, 1965) |
+| S. L. A. Marshall | S. L. A. Marshall | historian (Bastogne: The First Eight Days, 1946) |
+| Roger Cirillo | Roger Cirillo | historian (U.S. Army Center of Military History, Ardennes-Alsace) |
+| James J. Weingartner | James J. Weingartner | historian (the Malmedy killings) |
+| Alain Colignon | Alain Colignon | historian (CegeSoma, State Archives of Belgium) |
 
 ## Places
 | English | Turkish |
@@ -474,6 +482,15 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Nijmegen (map label nijmegen) | Nijmegen (map label nijmegen) |
 | Mindanao (map label mindanao) | Mindanao (map label mindanao) |
 | Philippine Islands (map label philippine islands) | Filipin Adaları (map label filipin adaları) |
+| Bastogne | Bastogne |
+| Malmedy | Malmedy |
+| Baugnez | Baugnez |
+| Wirtzfeld | Wirtzfeld (on screen WİRTZFELD) |
+| Elsenborn | Elsenborn |
+| Celles | Celles |
+| Dinant | Dinant |
+| Sandomierz | Sandomierz |
+| Antwerp | Anvers |
 
 ## Institutions (the “Sources:” line of captions)
 | English | Turkish |
@@ -587,6 +604,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Dulag 121 Museum | Dulag 121 Müzesi |
 | European Network Remembrance and Solidarity (ENRS) | Avrupa Anma ve Dayanışma Ağı (ENRS) |
 | U.S. Army Signal Corps | ABD Kara Kuvvetleri Muhabere Sınıfı (U.S. Army Signal Corps) |
+| U.S. Senate | ABD Senatosu |
+| State Archives of Belgium (CegeSoma) | Belçika Devlet Arşivleri (CegeSoma) |
+| Eisenhower Presidential Library | Eisenhower Başkanlık Kütüphanesi |
 
 ## Terms and titles of works (see also HANDBOOK §8)
 | English | Turkish |
@@ -768,3 +788,9 @@ given date are NOT here: they are facts, in `verification/series.md` and the epi
 | Polish Home Army | Polonya İç Ordusu |
 | Warsaw Uprising (1944) | Varşova Ayaklanması (1944) |
 | Operation Market Garden | Market Garden Harekâtı |
+| Kampfgruppe Peiper | Kampfgruppe Peiper |
+| Third Army (U.S.) | 3. Ordu |
+| 4th Armored Division (U.S.) | 4. Zırhlı Tümen (map label 4. zırhlı tümen) |
+| Brigadier General (U.S.) | Tuğgeneral |
+| prisoners of war | savaş esirleri |
+| the Battle of the Bulge | Ardennes Taarruzu |
