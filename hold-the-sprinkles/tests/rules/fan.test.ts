@@ -13,7 +13,7 @@ import { assertConservation, assertHealthy, eventsOf, newSim, own } from './help
 /** Every zone certified, the fan owned, the player `metres` from the Pass along the ring, aiming along +u. */
 function fanSim(metres = 30, extra: Record<string, number> = {}): Sim {
   const sim = newSim();
-  own(sim, { 'vac.unlock': 1, 'ride.unlock': 1, 'ride.deck': 4, 'fan.unlock': 1, ...extra });
+  own(sim, { 'vac.unlock': 1, 'ride.unlock': 1, 'ride.deck': 3, 'fan.unlock': 1, ...extra });
   for (let z = 1; z < sim.s.zoneCert.length; z++) sim.s.zoneCert[z] = 1;
   const chute = sim.s.inlets[0];
   sim.s.p.u = chute.u + metres / ringAt(chute.v);
@@ -121,7 +121,7 @@ describe('the Fan Remote', () => {
   });
 
   it('travels its length in gustTravel seconds, whatever its length', () => {
-    for (const extra of [{}, { 'fan.length': 3 }] as Record<string, number>[]) {
+    for (const extra of [{}, { 'fan.length': 2 }] as Record<string, number>[]) {
       const sim = fanSim(30, extra);
       hold(sim, 1, BTN_GUST);
       let ticks = 1;
@@ -223,7 +223,7 @@ describe('the Fan Remote', () => {
 
   it('leaves the last sprinkle alone', () => {
     const sim = newSim();
-    own(sim, { 'fan.unlock': 1, 'fan.width': 3 });
+    own(sim, { 'fan.unlock': 1, 'fan.width': 2 });
     const w = sim.world;
     const h = slotHash(w.lastCell, w.lastSlot);
     const lu = slotU(w.lastCell, w.lastSlot, h);

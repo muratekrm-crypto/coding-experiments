@@ -4,9 +4,11 @@
 // Each round plays the reference (steady) model player on a few seeds with the
 // prices so far, sees when each level is really bought, and moves each price
 // by how far its purchase landed from the target: income grows by about e
-// every ten minutes in the first hour, so a level bought D minutes late gets
-// cheaper by about exp(-D/10) (damped). Levels planned after the horizon are
-// left alone unless they are bought early. The result is rounded to menu
+// every ten minutes in the first hour and more slowly later (tauAt), so a
+// level bought D minutes late gets cheaper by about exp(-D/tau) (damped).
+// Levels planned after the end of the shortest run (the horizon, or the
+// finish: a run stops at the bell) are left alone unless they are bought
+// early. The result is rounded to menu
 // numbers and made to rise along every path, then played once more. The game
 // is chaotic (a cheaper certificate moves every later purchase), so the steps
 // shrink each round and the prices of the best round are kept, not the last.
@@ -27,7 +29,8 @@
 //
 //   node tools/balance/fit.ts [rounds] [minutes] [seeds,comma,separated]
 //   (writes the fitted prices as JSON to the path in HTS_FIT_OUT if set;
-//   HTS_FIT_FROM=<minute> leaves levels planned before that minute alone)
+//   HTS_FIT_FROM=<minute> leaves levels planned before that minute alone;
+//   HTS_FIT_TIME_FROM=<minute> fits levels planned from that minute to their times)
 
 import './override.ts';
 import './unplan.ts';
@@ -44,7 +47,16 @@ const seeds = (process.argv[4] ?? `${HOUSE_SEED},11,22`).split(',').map(Number);
 const DAMP = 0.6;
 /** Items whose price is held (their timing comes from a requirement, not their price). */
 const FIXED = new Set((process.env.HTS_FIT_FIXED ?? '').split(',').filter(Boolean));
-const TAU = 10;
+/**
+ * Minutes in which the reference player's income grows by e around minute t:
+ * about ten in the first hour (M2), about 15 at 2:00, 20 at 3:00 and 25 at
+ * 4:00 on the whole-game runs (M5, D158).
+ */
+function tauAt(t: number): number {
+  return Math.max(10, 10 + (t - 60) / 12);
+}
+/** Minutes at which each seed's last run ended (the horizon, or the bell). */
+let ends: number[] = [];
 /** Levels planned before this minute keep their prices (they are still reported). */
 const FROM = Number(process.env.HTS_FIT_FROM ?? 0);
 const BY_PAYBACK = process.env.HTS_FIT_MODE === 'payback';
@@ -52,12 +64,32 @@ const BY_PAYBACK = process.env.HTS_FIT_MODE === 'payback';
 const KAPPA = Number(process.env.HTS_FIT_KAPPA ?? 1.5);
 /** Share of the way a payback level's price moves each round. */
 const PAY_DAMP = 0.85;
+/**
+ * HTS_FIT_AT=buy: a payback level is moved by how far its payback at purchase was from KAPPA
+ * times the target, wherever it was bought (a fixed point: fair at the minute it is bought),
+ * instead of toward the price that is fair at its opening; a level not bought falls back on
+ * the opening rule, then on its time.
+ */
+const AT_BUY = process.env.HTS_FIT_AT === 'buy';
 /** Minutes on offer over which a level's gain is judged. */
 const OPEN_MINUTES = 5;
 
+/**
+ * Levels planned at or after this minute are fitted to their planned time even in payback mode
+ * (HTS_FIT_TIME_FROM). A payback level is priced to be fair the minute it opens, so it is bought
+ * soon after: the late crew and ride levels, opened in the second hour, would all be bought by
+ * then, and the last hour would have little left to buy (D159).
+ */
+const TIME_FROM = Number(process.env.HTS_FIT_TIME_FROM ?? Infinity);
+
 /** Is this level fitted to a payback (rather than a time)? */
+/** Items priced by payback whatever their planned times (HTS_FIT_PAY, comma-separated ids). */
+const PAY_IDS = new Set((process.env.HTS_FIT_PAY ?? '').split(',').filter(Boolean));
 function byPayback(kind: string, id: string, level: number): boolean {
-  return BY_PAYBACK && (kind === 'rate' || kind === 'value') && !laterPurpose(id, level);
+  if (!BY_PAYBACK || (kind !== 'rate' && kind !== 'value') || laterPurpose(id, level)) return false;
+  if (PAY_IDS.has(id)) return true;
+  const t = target.get(id)?.[level - 1];
+  return t === undefined || t < TIME_FROM;
 }
 
 const target = new Map<string, number[]>();
@@ -82,6 +114,7 @@ function play(): Map<string, Seen> {
     if (!e) seen.set(key, (e = { t: [], x: [], fair: [] }));
     return e;
   };
+  ends = [];
   for (const seed of seeds) {
     // each payback level's first minutes on offer: when it opened and the gains the estimate gave it
     const opened = new Map<string, { t: number; g: number[] }>();
@@ -102,6 +135,7 @@ function play(): Map<string, Seen> {
         }
       }
     });
+    ends.push(r.secs / 60);
     for (const [key, o] of opened) {
       const g = o.g.length ? Math.max(...o.g) : 0;
       if (g > 0) get(key).fair.push((KAPPA * paybackTarget(o.t) * g) / 100_000);
@@ -116,6 +150,7 @@ function play(): Map<string, Seen> {
 }
 
 function report(seen: Map<string, Seen>, label: string): number {
+  const end = Math.min(...ends);
   let err = 0;
   let n = 0;
   let perr = 0;
@@ -139,11 +174,11 @@ function report(seen: Map<string, Seen>, label: string): number {
         lines.push(`${(item.id + ' ' + (k + 1)).padEnd(20)} payback x${Math.exp(x).toFixed(2).padStart(6)} of target at ${got.toFixed(1).padStart(5)} min $${item.price[k]}`);
         continue;
       }
-      if (want > mins) continue;
       const e = seen.get(`${item.id}#${k + 1}`);
+      if (want > end && !e) continue;
       const got = e ? e.t.reduce((a, b) => a + b, 0) / e.t.length : null;
       const missing = e ? seeds.length - e.t.length : seeds.length;
-      const d = got === null ? mins - want + 5 : got - want;
+      const d = (got === null ? end - want + 5 : got - want) / (tauAt(want) / 10);
       err += d * d;
       n++;
       lines.push(`${(item.id + ' ' + (k + 1)).padEnd(20)} want ${String(want).padStart(5)} got ${got === null ? '  -  ' : got.toFixed(1).padStart(5)}${missing ? ` (missing ${missing})` : ''} $${item.price[k]}`);
@@ -152,14 +187,15 @@ function report(seen: Map<string, Seen>, label: string): number {
   const rms = Math.sqrt(err / Math.max(1, n));
   const prms = Math.sqrt(perr / Math.max(1, pn));
   if (BY_PAYBACK) {
-    console.log(`${label}: rms ${rms.toFixed(2)} min over ${n} timed levels; payback rms x${Math.exp(prms).toFixed(2)} over ${pn} levels, ${over} buys over 3x target`);
-  } else console.log(`${label}: rms ${rms.toFixed(2)} min over ${n} levels`);
+    console.log(`${label}: rms ${rms.toFixed(2)} min over ${n} timed levels; payback rms x${Math.exp(prms).toFixed(2)} over ${pn} levels, ${over} buys over 3x target; runs ended ${ends.map((x) => x.toFixed(0)).join(', ')} min`);
+  } else console.log(`${label}: rms ${rms.toFixed(2)} min over ${n} levels; runs ended ${ends.map((x) => x.toFixed(0)).join(', ')} min`);
   if (label === 'tidied') console.log(lines.join('\n'));
-  // one score: a level ten minutes off its time weighs as much as a payback e times off its target
-  return BY_PAYBACK ? rms / TAU + prms : rms;
+  // one score: a level ten minutes off its time (more later: tauAt) weighs as much as a payback e times off its target
+  return BY_PAYBACK ? rms / 10 + prms : rms;
 }
 
 function step(seen: Map<string, Seen>, damp: number): void {
+  const end = Math.min(...ends);
   for (const item of CATALOG) {
     if (item.planned || FIXED.has(item.id)) continue;
     const t = target.get(item.id);
@@ -169,6 +205,12 @@ function step(seen: Map<string, Seen>, damp: number): void {
       const want = t[k];
       if (want < FROM) continue;
       const e = seen.get(`${item.id}#${k + 1}`);
+      if (AT_BUY && byPayback(item.kind, item.id, k + 1) && e && e.x.length > 0) {
+        // fair at the minute it is bought: KAPPA target paybacks at purchase
+        const x = Math.max(-3, Math.min(3, e.x.reduce((a, b) => a + b, 0) / e.x.length - Math.log(KAPPA)));
+        pr[k] = Math.max(0.01, pr[k] * Math.exp(-PAY_DAMP * x));
+        continue;
+      }
       if (byPayback(item.kind, item.id, k + 1) && e && e.fair.length > 0) {
         // toward the price that is fair from the minute it opens (geometric mean over the seeds)
         const fair = Math.exp(e.fair.reduce((a, b) => a + Math.log(b), 0) / e.fair.length);
@@ -184,11 +226,11 @@ function step(seen: Map<string, Seen>, damp: number): void {
       }
       let d: number;
       if (e && e.t.length === seeds.length) d = e.t.reduce((a, b) => a + b, 0) / e.t.length - want;
-      else if (want <= mins - 2) d = Math.max(3, mins - want);
+      else if (want <= end - 2) d = Math.max(3, end - want);
       else if (e) d = e.t.reduce((a, b) => a + b, 0) / e.t.length - want; // early buy of a late level
       else continue;
-      if (want > mins && d > 0) continue;
-      const x = Math.max(-1, Math.min(1, d / TAU));
+      if (want > end && d > 0) continue;
+      const x = Math.max(-1, Math.min(1, d / tauAt(want)));
       pr[k] = Math.max(BY_PAYBACK ? 0.01 : 0.25, pr[k] * Math.exp(-damp * x));
     }
   }

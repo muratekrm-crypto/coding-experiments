@@ -41,13 +41,25 @@
   stops at the ending and records Last Call, the last sprinkle alone and the finish. A whole game plays
   in about 11 s (`node tools/balance/try.ts steady 480 house 10`).
 
+- M5a so far (D157-D160): the runs go to the bell, with the finishing bands gated (D158); a fan order
+  is filled by the gusts (D157); the late catalog re-planned in fewer, bigger levels (the Glazier, the
+  fan, the late busbots, posts and swarm, tips; D159) and refitted to the planned times. Reference,
+  five seeds: the bell at 4:21 to 4:30, 29.0% to 31.2% at 3:00 and 70.4% to 79.3% at 4:00, the
+  catalog bought out between 89.1% and 91.8% of the donut (both near their bands' edges), the
+  player's own work at 53% or more in every half hour; payback medians 18 to 22 minutes from 3:30 to
+  4:00 (they were about 50).
+
 ### Next in M5
-- M5a: the late economy to the finish: zones 7 to 10 at full scale, the last catalog rows, every band
-  to the end of the game. Measured with the bots of D156 (reference, house seed): 8.05% at 2:00 (band
-  4-10%), 46.4% at 3:00 (band 18-34%), Last Call at 3:51, the finish at 3:52:34 (band 4:15-5:00). All
-  ten zones are open by 2:50 (zone 10 planned for 3:32), the fan is bought at 2:31 (planned 3:38), the
-  catalog is bought out by 2:55 and $425M lies unspent at the end: income runs about 7 times the plan's
-  price curve at 2:00 and 17 times at 3:00. The late catalog is priced again from the whole game.
+- M5a, the five whole-game bands still open (D160; `npm run check` shows them, `npm run balance` gates
+  them): no purchase gap over 4 minutes (5:53 to 8:58 now: the menu is thin between 2:20 and 2:50 and
+  after the fan's levels); no gap over 15 minutes between new things (19 to 22 now: after the route
+  planner and between the 30% and 40% milestones); payback medians at 2:00 to 3:00 of 39 to 55 minutes
+  (the posts and the Glazier's levels add 2% to 4% of income where they are bought, and the menu has
+  too few levels there, so each costs 2 to 3 minutes of income: densify the plan between 2:00 and 3:00
+  with levels that add 5% or more); the removal rate dips in a few ten-minute windows (zone changes,
+  crew moves, the Glazier's arrival at 0.82 times the vac's delivered rate); the reference takes 97% to
+  100% of the stars (the ticket deck and the star weights need redoing so that about a third lies
+  outside the reference's way).
 - M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.

@@ -40,6 +40,74 @@ export function fmtClock(secs: number): string {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 }
 
+/** Hours, minutes and seconds ("4:31:07"), rounded to the second first. */
+export function fmtHms(secs: number): string {
+  const t = Math.round(secs);
+  return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Share of the donut removed by second `secs` of a run: between the minute samples in a straight
+ * line, and all of it once the bell has ended the shift.
+ */
+export function shareAtSec(r: RunResult, secs: number): number {
+  if (r.finish !== null && secs >= r.finish) return 1;
+  let t0 = 0;
+  let s0 = 0;
+  for (const smp of r.samples) {
+    const s1 = (TOTAL_SPRINKLES - smp.remaining) / TOTAL_SPRINKLES;
+    if (smp.t >= secs) return s0 + ((secs - t0) / Math.max(1e-9, smp.t - t0)) * (s1 - s0);
+    t0 = smp.t;
+    s0 = s1;
+  }
+  return s0;
+}
+
+/** Share removed at checkpoint minute m (sim-run.ts CHECKPOINTS): all of it if the shift ended before; undefined past the run. */
+export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
+  return r.share[m] ?? (r.finish !== null && r.finish <= m * MIN ? 1 : undefined);
+}
+
+/**
+ * Bands read over the whole game: a run cut off before the bell cannot meet them (the yardstick
+ * tests play a shorter run and check these at their limits instead).
+ */
+export const WHOLE_GAME_BANDS: readonly string[] = ['share.3:00', 'share.4:00', 'finish', 'catalog.last', 'finds.pace', 'stars.share'];
+
+/** One run of the matrix against the reference on the same seed: when each rang the bell (seconds, null: not within its cap) and how far the run went. */
+export interface FinishPair {
+  finish: number | null;
+  secs: number;
+  ref: number | null;
+}
+
+/**
+ * The finishing bands of the matrix (docs/SPEC.md "Pacing and balance bands"), each run against the
+ * reference on the same seed: the fast expert finishes in no less than 3:15 and no less than 75% of
+ * the reference's time; the casual player within 6:30; the crew manager takes at least twice as long
+ * (a run cut off at its cap counts when the cap is at least twice the reference's time); every other
+ * policy, with the reference's hands and only buying differently, finishes within twice it.
+ */
+export function finishBand(model: string, pairs: readonly FinishPair[]): { text: string; pass: boolean } {
+  if (model === 'expert') {
+    return {
+      text: 'finishes in no less than 3:15 and no less than 75% of the reference time',
+      pass: pairs.every((x) => x.finish !== null && x.ref !== null && x.finish >= 195 * MIN && x.finish >= 0.75 * x.ref),
+    };
+  }
+  if (model === 'casual') return { text: 'finishes within 6:30', pass: pairs.every((x) => x.finish !== null && x.finish <= 390 * MIN) };
+  if (model === 'manager') {
+    return {
+      text: 'takes at least twice as long as the reference',
+      pass: pairs.every((x) => x.ref !== null && (x.finish === null ? x.secs >= 2 * x.ref : x.finish >= 2 * x.ref)),
+    };
+  }
+  return { text: 'finishes within twice the reference time', pass: pairs.every((x) => x.finish !== null && x.ref !== null && x.finish <= 2 * x.ref) };
+}
+
+/** Every built catalog level, as "item#level". */
+export const CATALOG_LEVELS: readonly string[] = CATALOG.filter((it) => !it.planned).flatMap((it) => it.price.map((_, k) => `${it.id}#${k + 1}`));
+
 function pct(x: number): string {
   return `${(x * 100).toFixed(3)}%`;
 }
@@ -124,14 +192,14 @@ export function systemBands(r: RunResult): BandResult[] {
     pass: tMean >= 5 * MIN && tMean <= 8 * MIN,
     gate: true,
   });
-  // finds: an average over the run, so read over the whole game (M5)
+  // finds: an average over the whole run (gated from M5, when the runs reach the bell)
   const fMean = r.finds.length > 0 ? r.secs / r.finds.length : Infinity;
   out.push({
     id: 'finds.pace',
-    text: 'a find, on average, every 10 to 12 minutes for a player who uses the fork (an average over the whole run: reported until M5)',
+    text: 'a find, on average, every 10 to 12 minutes for a player who uses the fork (over the whole run)',
     value: `${r.finds.length} by ${end}, one every ${Number.isFinite(fMean) ? fmtClock(fMean) : '-'}`,
     pass: fMean >= 10 * MIN && fMean <= 12 * MIN,
-    gate: false,
+    gate: true,
   });
   // closed loops bigger than a tile: a ticket done, a find, a milestone, a tool unlocked, a zone finished
   const g15 = Math.max(...gapsFromStart(r.loops.map((l) => l.t), r.secs));
@@ -139,13 +207,13 @@ export function systemBands(r: RunResult): BandResult[] {
   const big = r.loops.filter((l) => l.kind === 'milestone' || l.kind === 'tool' || l.kind === 'zone').map((l) => l.t);
   const g45 = Math.max(...gapsFromStart(big, r.secs));
   out.push({ id: 'loops.45', text: 'every 45 minutes hold a milestone, a new tool or a finished zone', value: `longest gap ${fmtClock(g45)}`, pass: g45 <= 45 * MIN, gate: true });
-  // stars: two thirds to three quarters of a complete run, over the whole run (M5)
+  // stars: two thirds to three quarters of a complete run, over the whole run (gated from M5)
   out.push({
     id: 'stars.share',
-    text: `the reference earns about two thirds to three quarters of a complete run's ${COMPLETE_STARS} stars (over the whole run: reported until M5)`,
+    text: `the reference earns about two thirds to three quarters of a complete run's ${COMPLETE_STARS} stars (over the whole run)`,
     value: `${r.stars} by ${end} (${((r.stars / COMPLETE_STARS) * 100).toFixed(0)}%); ${r.perks.length} perks taken`,
     pass: r.stars >= (2 / 3) * COMPLETE_STARS && r.stars <= 0.75 * COMPLETE_STARS,
-    gate: false,
+    gate: true,
   });
   return out;
 }
@@ -278,6 +346,18 @@ export function steadyBands(r: RunResult): BandResult[] {
   if (s60 !== undefined) out.push({ id: 'share.1:00', text: 'share removed at 1:00 between 0.6% and 1.6%', value: pct(s60), pass: s60 >= 0.006 && s60 <= 0.016, gate: true });
   const s120 = r.share[120];
   if (s120 !== undefined) out.push({ id: 'share.2:00', text: 'share removed at 2:00 between 4% and 10%', value: pct(s120), pass: s120 >= 0.04 && s120 <= 0.1, gate: true });
+  // the rest of the share table and the finish: the runs go to the bell (M5)
+  const s180 = shareAtCheckpoint(r, 180);
+  out.push({ id: 'share.3:00', text: 'share removed at 3:00 between 18% and 34%', value: s180 === undefined ? 'n/a' : pct(s180), pass: s180 !== undefined && s180 >= 0.18 && s180 <= 0.34, gate: true });
+  const s240 = shareAtCheckpoint(r, 240);
+  out.push({ id: 'share.4:00', text: 'share removed at 4:00 between 55% and 80%', value: s240 === undefined ? 'n/a' : pct(s240), pass: s240 !== undefined && s240 >= 0.55 && s240 <= 0.8, gate: true });
+  out.push({
+    id: 'finish',
+    text: 'the finish (the bell) between 4:15 and 5:00',
+    value: r.finish === null ? `not by ${fmtHms(r.secs)}` : fmtHms(r.finish),
+    pass: r.finish !== null && r.finish >= 255 * MIN && r.finish <= 300 * MIN,
+    gate: true,
+  });
   const ps = playerShareMin(r);
   out.push({ id: 'player.share', text: "player's own work at least 40% of removal in every 30-minute window", value: `${(ps.min * 100).toFixed(1)}% (from ${ps.at} min)`, pass: ps.min >= 0.4, gate: true });
 
@@ -285,11 +365,27 @@ export function steadyBands(r: RunResult): BandResult[] {
   const g1 = purchaseGaps(r, 0, 30 * MIN);
   const m1 = median(g1);
   out.push({ id: 'cadence.0-30', text: 'median gap between purchases 60 s or less in the first 30 minutes', value: `${m1.toFixed(0)} s`, pass: m1 <= 60, gate: true });
-  const g2 = purchaseGaps(r, 30 * MIN, r.secs);
+  const g2 = purchaseGaps(r, 30 * MIN, 180 * MIN);
   const m2 = median(g2);
-  out.push({ id: 'cadence.30+', text: 'median gap between purchases 90 s or less from 0:30', value: `${m2.toFixed(0)} s`, pass: m2 <= 90, gate: true });
+  out.push({ id: 'cadence.30-180', text: 'median gap between purchases 90 s or less from 0:30 to 3:00', value: `${m2.toFixed(0)} s`, pass: m2 <= 90, gate: true });
+  // after 3:00, until the catalog is bought out (a gap is counted from the purchase that opens it)
+  const g3 = purchaseGaps(r, 180 * MIN, r.secs);
+  const m3 = median(g3);
+  out.push({ id: 'cadence.180+', text: 'median gap between purchases 120 s or less from 3:00 until the catalog is bought out', value: g3.length ? `${m3.toFixed(0)} s` : 'no purchases after 3:00', pass: g3.length === 0 || m3 <= 120, gate: true });
   const gmax = Math.max(...purchaseGaps(r, 0, r.secs));
-  out.push({ id: 'cadence.max', text: 'no gap between purchases longer than 4 minutes', value: fmtSecs(gmax), pass: gmax <= 240, gate: true });
+  out.push({ id: 'cadence.max', text: 'no gap between purchases longer than 4 minutes until the catalog is bought out', value: fmtSecs(gmax), pass: gmax <= 240, gate: true });
+  // the catalog bought out by the reference, the last purchase late: between 75% and 92% of the donut
+  const bought = new Set(r.purchases.map((p) => `${p.item}#${p.level}`));
+  const missing = CATALOG_LEVELS.filter((k) => !bought.has(k));
+  const lastT = r.purchases.length ? Math.max(...r.purchases.map((p) => p.tick / 60)) : 0;
+  const lastShare = shareAtSec(r, lastT);
+  out.push({
+    id: 'catalog.last',
+    text: 'the catalog bought out, the last purchase between 75% and 92% of the donut',
+    value: `${CATALOG_LEVELS.length - missing.length} of ${CATALOG_LEVELS.length} levels${missing.length ? ` (not ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? ', ...' : ''})` : ''}; the last at ${fmtHms(lastT)}, ${pct(lastShare)}`,
+    pass: missing.length === 0 && lastShare >= 0.75 && lastShare <= 0.92,
+    gate: true,
+  });
   // novelty: gated from M4, whose tickets, milestones and finds bring the beats between the tools (D136)
   const bg = beatGaps(r);
   const bm = median(bg);
@@ -314,13 +410,20 @@ export function steadyBands(r: RunResult): BandResult[] {
     if (ratio < 1.3) aheadOk = false;
   }
   out.push({ id: 'tool.ahead', text: 'a new tool opens about 1.5x ahead of the old one (delivered rate)', value: ahead.join(', ') || 'n/a', pass: aheadOk, gate: false });
-  // removal rate over ten-minute windows keeps rising
+  // removal rate over ten-minute windows keeps rising until Last Call begins (windows that end before it)
   const removed = [0, ...r.samples.map((s) => TOTAL_SPRINKLES - s.remaining)];
+  const stop = r.lastCall ?? r.secs;
   const rates: number[] = [];
-  for (let a = 0; a + 10 < removed.length; a += 10) rates.push((removed[a + 10] - removed[a]) / 600);
+  for (let a = 0; a + 10 < removed.length && (a + 10) * MIN <= stop; a += 10) rates.push((removed[a + 10] - removed[a]) / 600);
   let rising = true;
   for (let i = 1; i < rates.length; i++) if (rates[i] < rates[i - 1]) rising = false;
-  out.push({ id: 'removal.rising', text: 'removal rate rises from each ten-minute window to the next', value: rates.map((x) => x.toFixed(1)).join(' < ') + ' /s', pass: rising, gate: false });
+  out.push({
+    id: 'removal.rising',
+    text: 'removal rate rises from each ten-minute window to the next until Last Call',
+    value: rates.map((x, i) => (i && x < rates[i - 1] ? '**' + x.toFixed(0) + '**' : x.toFixed(0))).join(' < ') + ' /s',
+    pass: rising,
+    gate: true,
+  });
   out.push(...systemBands(r));
   return out;
 }

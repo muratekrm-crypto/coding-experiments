@@ -18,8 +18,8 @@ const SKELETON: Record<string, number> = {
   'brush.unlock': 1, 'brush.radius': 6, 'brush.rate': 5,
   'scraper.unlock': 1, 'scraper.width': 6, 'scraper.push': 4,
   'vac.unlock': 1, 'vac.range': 5, 'vac.cone': 4, 'vac.suction': 6,
-  'ride.unlock': 1, 'ride.deck': 5, 'ride.speed': 4, // re-counted round a faster start (D109)
-  'fan.unlock': 1, 'fan.length': 3, 'fan.width': 3, 'fan.cooldown': 4, // re-counted to fit 3,000 to 8,000 a second at 10% a level (D150)
+  'ride.unlock': 1, 'ride.deck': 3, 'ride.speed': 3, // re-counted round a faster start (D109), then into bigger steps (D159)
+  'fan.unlock': 1, 'fan.length': 2, 'fan.width': 2, 'fan.cooldown': 3, // re-counted to fit 3,000 to 8,000 a second (D150), then into steps of a quarter (D159)
   'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1,
   // Carry
   'carry.apron': 5, 'carry.tub': 5, 'carry.hopper': 5, 'carry.funnel': 5, 'carry.instant': 1,
@@ -28,11 +28,11 @@ const SKELETON: Record<string, number> = {
   'legs.walk': 5, 'legs.skates': 4, 'legs.permits': 8, 'legs.tubePass': 1, 'legs.pager': 1, 'legs.zipline': 1,
   // Crew
   'crew.ants': 1, 'crew.colonies': 7, 'crew.antRate': 6, 'crew.antRange': 5,
-  'crew.bots': 1, 'crew.fleet': 7, 'crew.botWidth': 5, 'crew.botSpeed': 5, 'crew.planner': 1,
-  'crew.posts': 1, 'crew.postCount': 7, 'crew.postRadius': 5, 'crew.postPull': 5,
-  'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1,
+  'crew.bots': 1, 'crew.fleet': 6, 'crew.botWidth': 4, 'crew.botSpeed': 4, 'crew.planner': 1, // fewer, bigger late levels (D159)
+  'crew.posts': 1, 'crew.postCount': 5, 'crew.postRadius': 5, 'crew.postPull': 3, // the same (D159)
+  'crew.flies': 1, 'crew.swarm': 4, 'crew.flag': 1, // bigger swarm steps (D159)
   // Paperwork
-  'paper.cert': 9, 'paper.raise': 8, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
+  'paper.cert': 9, 'paper.raise': 10 /* two late raises, D159 */, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
 };
 
 describe('the catalog table', () => {

@@ -12,7 +12,7 @@ const model = (process.argv[4] ?? 'steady') as PolicyId;
 const r = runModel(seed, model, mins * 60);
 const bands = steadyBands(r);
 const bad = bands.filter((b) => b.gate && !b.pass).map((b) => `${b.id}=${b.value}`);
-const info = ['share.1:00', 'share.2:00', 'player.share', 'cadence.30+', 'cadence.max', 'payback.min', 'payback.start', 'payback.rise', 'payback.outliers', 'payback.later', 'tool.ahead', 'novelty.max']
+const info = ['share.1:00', 'share.2:00', 'share.3:00', 'share.4:00', 'finish', 'catalog.last', 'player.share', 'cadence.30-180', 'cadence.180+', 'cadence.max', 'payback.min', 'payback.start', 'payback.rise', 'payback.outliers', 'payback.later', 'tool.ahead', 'novelty.max']
   .map((id) => bands.find((b) => b.id === id))
   .filter((b) => b)
   .map((b) => `${b!.id} ${b!.value}${b!.pass ? '' : ' (miss)'}`);

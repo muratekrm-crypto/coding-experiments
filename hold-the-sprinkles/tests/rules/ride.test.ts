@@ -150,7 +150,7 @@ describe('the Glazier', () => {
   });
 
   it('turning at speed leaves no gaps', () => {
-    const sim = rideSim(40, { 'ride.speed': 4, 'ride.deck': 5 });
+    const sim = rideSim(40, { 'ride.speed': 3, 'ride.deck': 3 });
     expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
     drive(sim, 40, 1);
     // a full-lock turn at top speed: every sprinkle the deck's outer corner passed over is gone
@@ -292,7 +292,7 @@ describe('the Glazier', () => {
   });
 
   it('never takes the last sprinkle, and stops at an uncertified zone', () => {
-    const sim = rideSim(30, { 'ride.deck': 5 });
+    const sim = rideSim(30, { 'ride.deck': 3 });
     const w = sim.world;
     const h = slotHash(w.lastCell, w.lastSlot);
     const lu = slotU(w.lastCell, w.lastSlot, h);

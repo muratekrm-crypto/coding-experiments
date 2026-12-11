@@ -64,8 +64,8 @@ describe('the swarm that follows the player', () => {
     expect(swarmFollow(sim, 1)).toBe(1);
     expect(sim.s.swarmAcc).toBeCloseTo(0.2, 9);
     // trained, it grows
-    own(sim, { 'crew.swarm': 3 });
-    expect(sim.d.flySwarm).toBe(0.6);
+    own(sim, { 'crew.swarm': 2 });
+    expect(sim.d.flySwarm).toBe(0.75);
     // everything it took is within its reach of the player
     for (const t of new Set(changedCells(newSim().s.rem, sim.s.rem).map(tileOfCell))) {
       expect(tileRel(sim, t, 0).dist).toBeLessThanOrEqual(FLY_TUNING.reach);
@@ -90,7 +90,7 @@ describe('the swarm that follows the player', () => {
 
   it('follows the Glazier into its hopper, keeping out of the way it drives (behind it in reverse)', () => {
     for (const rev of [false, true]) {
-      const sim = fliesSim(30, { 'ride.deck': 4 });
+      const sim = fliesSim(30, { 'ride.deck': 3 });
       sim.d.hopperCap = 1_000_000;
       sim.s.p.tool = TOOL_RIDE;
       sim.s.p.rideYaw = 0;
@@ -189,7 +189,7 @@ describe('the flag', () => {
   });
 
   it('keeps working while the player is away; picked up, the swarm follows again', () => {
-    const sim = fliesSim(30, { 'crew.swarm': 2, 'crew.flag': 1 });
+    const sim = fliesSim(30, { 'crew.swarm': 1, 'crew.flag': 1 });
     expect(applyCommand(sim, { t: 'place', kind: 'flag', ...goodSpot(sim, 'flag', 20) })).toBe(true);
     expect(applyCommand(sim, { t: 'away', ticks: 5 * 60 * TICK_HZ })).toBe(true);
     const took = sim.s.removedBy[SRC_FLIES_PARKED];

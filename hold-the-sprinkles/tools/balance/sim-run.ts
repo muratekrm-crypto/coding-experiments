@@ -228,12 +228,14 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           break;
         case 'lastCall':
           lastCall = t;
+          firstOf('system.lastCall', t, 'system: Last Call');
           break;
         case 'lastOne':
           lastOne = t;
           break;
         case 'ending':
           finish = t;
+          firstOf('ending', t, 'the last sprinkle and the bell');
           break;
         case 'mugLifted':
         case 'flyLanded':

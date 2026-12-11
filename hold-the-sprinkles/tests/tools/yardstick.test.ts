@@ -8,7 +8,7 @@ import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
-import { fmtClock, steadyBands } from '../../tools/balance/bands.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, finishBand, fmtClock, fmtHms, steadyBands } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
@@ -226,8 +226,10 @@ describe('the band limits are the brief\'s', () => {
   };
   const withFirst = (key: string, secs: number): RunResult => ({ ...base, firsts: { ...base.firsts, [key]: secs } });
 
-  it('the reference run meets every gated band', () => {
-    const missed = steadyBands(base).filter((b) => b.gate && !b.pass).map((b) => `${b.id} ${b.value}`);
+  it('the reference run meets every gated band it can measure (the whole-game bands need the bell)', () => {
+    const missed = steadyBands(base)
+      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id))
+      .map((b) => `${b.id} ${b.value}`);
     expect(missed).toEqual([]);
   });
 
@@ -273,8 +275,8 @@ describe('the band limits are the brief\'s', () => {
     };
     expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.0-30')).toBe(true);
     expect(gate({ ...base, purchases: buys(61, 90, 240) }, 'cadence.0-30')).toBe(false);
-    expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.30+')).toBe(true);
-    expect(gate({ ...base, purchases: buys(60, 92, 240) }, 'cadence.30+')).toBe(false);
+    expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.30-180')).toBe(true);
+    expect(gate({ ...base, purchases: buys(60, 92, 240) }, 'cadence.30-180')).toBe(false);
     expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.max')).toBe(true);
     expect(gate({ ...base, purchases: buys(60, 90, 241) }, 'cadence.max')).toBe(false);
   });
@@ -318,6 +320,111 @@ describe('the band limits are the brief\'s', () => {
       expect(gate(at(min, hi), id)).toBe(true);
       expect(gate(at(min, lo * 0.99), id)).toBe(false);
       expect(gate(at(min, hi * 1.01), id)).toBe(false);
+    }
+  });
+
+  it('purchase cadence after 3:00: a median gap of 120 s until the catalog is bought out', () => {
+    // a purchase a minute to 3:00, then one every `late` seconds for twenty minutes, then none
+    const buys = (late: number): RunResult['purchases'] => {
+      const ts: number[] = [];
+      for (let t = 60; t < 10_800; t += 60) ts.push(t);
+      for (let t = 10_800; t < 12_000; t += late) ts.push(t);
+      return ts.map((t) => ({ ...base.purchases[0], tick: t * 60 }));
+    };
+    expect(gate({ ...base, secs: 15_000, purchases: buys(120) }, 'cadence.180+')).toBe(true);
+    expect(gate({ ...base, secs: 15_000, purchases: buys(121) }, 'cadence.180+')).toBe(false);
+  });
+
+  /** A whole run of `mins` minutes whose share removed grows as `shareAt(minute)`, sampled each minute. */
+  const whole = (mins: number, shareAt: (m: number) => number, extra: Partial<RunResult> = {}): RunResult => ({
+    ...base,
+    secs: mins * 60,
+    samples: Array.from({ length: mins }, (_, k) => ({ ...base.samples[0], t: (k + 1) * 60, remaining: TOTAL_SPRINKLES * (1 - shareAt(k + 1)) })),
+    ...extra,
+  });
+
+  it('share removed: 18-34% at 3:00, 55-80% at 4:00', () => {
+    const at = (min: number, share: number): RunResult => ({ ...base, share: { ...base.share, [min]: share } });
+    for (const [id, min, lo, hi] of [['share.3:00', 180, 0.18, 0.34], ['share.4:00', 240, 0.55, 0.8]] as const) {
+      expect(gate(at(min, lo), id)).toBe(true);
+      expect(gate(at(min, hi), id)).toBe(true);
+      expect(gate(at(min, lo * 0.99), id)).toBe(false);
+      expect(gate(at(min, hi * 1.01), id)).toBe(false);
+    }
+    // a shift that ended before 4:00 has removed it all by then
+    expect(gate({ ...base, finish: 230 * 60 }, 'share.4:00')).toBe(false);
+  });
+
+  it('the finish between 4:15 and 5:00', () => {
+    expect(gate({ ...base, finish: 255 * 60 }, 'finish')).toBe(true);
+    expect(gate({ ...base, finish: 300 * 60 }, 'finish')).toBe(true);
+    expect(gate({ ...base, finish: 255 * 60 - 0.05 }, 'finish')).toBe(false);
+    expect(gate({ ...base, finish: 300 * 60 + 0.05 }, 'finish')).toBe(false);
+    expect(gate({ ...base, finish: null }, 'finish')).toBe(false);
+    expect(fmtHms(4 * 3600 + 31 * 60 + 7.4)).toBe('4:31:07');
+  });
+
+  it('the catalog bought out, the last purchase between 75% and 92% of the donut', () => {
+    // a share of m/300 at minute m; every level bought, the last at `lastMin`
+    const run = (lastMin: number, skip = 0): RunResult =>
+      whole(300, (m) => m / 300, {
+        purchases: CATALOG_LEVELS.slice(skip).map((key, i, all) => {
+          const [item, level] = key.split('#');
+          return { ...base.purchases[0], item, level: Number(level), tick: (i === all.length - 1 ? lastMin : 10 + i * 0.5) * 3600 };
+        }),
+      });
+    expect(gate(run(225.3), 'catalog.last')).toBe(true);
+    expect(gate(run(275.7), 'catalog.last')).toBe(true);
+    expect(gate(run(224.7), 'catalog.last')).toBe(false);
+    expect(gate(run(276.3), 'catalog.last')).toBe(false);
+    expect(gate(run(250, 1), 'catalog.last')).toBe(false);
+  });
+
+  it('the removal rate rises from each ten-minute window to the next until Last Call', () => {
+    // removed grows as m^2 (a rising rate), except that the window from 100 to 110 minutes is slower than the one before
+    const dip = (m: number): number => (m <= 100 ? m * m : m <= 110 ? 10_000 + (m - 100) * 150 : 11_500 + (m * m - 110 * 110));
+    const share = (f: (m: number) => number) => (m: number): number => f(m) / 1e5;
+    expect(gate(whole(200, share((m) => m * m)), 'removal.rising')).toBe(true);
+    expect(gate(whole(200, share(dip)), 'removal.rising')).toBe(false);
+    // Last Call at 1:45: the window that falls ends after it begins, so it is not read
+    expect(gate(whole(200, share(dip), { lastCall: 105 * 60 }), 'removal.rising')).toBe(true);
+  });
+
+  it('finds: one every 10 to 12 minutes over the whole run', () => {
+    const finds = (n: number): RunResult => ({ ...base, secs: 270 * 60, finds: Array.from({ length: n }, (_, k) => ({ t: k, k })) });
+    expect(gate(finds(27), 'finds.pace')).toBe(true);
+    expect(gate(finds(23), 'finds.pace')).toBe(true);
+    expect(gate(finds(28), 'finds.pace')).toBe(false);
+    expect(gate(finds(22), 'finds.pace')).toBe(false);
+  });
+
+  it("stars: two thirds to three quarters of a complete run's", () => {
+    const lo = Math.ceil((2 / 3) * COMPLETE_STARS);
+    const hi = Math.floor(0.75 * COMPLETE_STARS);
+    expect(gate({ ...base, stars: lo }, 'stars.share')).toBe(true);
+    expect(gate({ ...base, stars: hi }, 'stars.share')).toBe(true);
+    expect(gate({ ...base, stars: lo - 1 }, 'stars.share')).toBe(false);
+    expect(gate({ ...base, stars: hi + 1 }, 'stars.share')).toBe(false);
+  });
+
+  it('the matrix: the expert no sooner than 3:15 and 75%, the casual within 6:30, the manager twice as long, the rest within twice', () => {
+    const one = (model: string, finish: number | null, ref: number | null, secs = 600 * 60): boolean => finishBand(model, [{ finish, secs, ref }]).pass;
+    const ref = 4.5 * 3600;
+    expect(one('expert', 0.75 * ref, ref)).toBe(true);
+    expect(one('expert', 0.75 * ref - 1, ref)).toBe(false);
+    expect(one('expert', 195 * 60, 255 * 60)).toBe(true);
+    expect(one('expert', 195 * 60 - 1, 255 * 60)).toBe(false);
+    expect(one('casual', 390 * 60, ref)).toBe(true);
+    expect(one('casual', 390 * 60 + 1, ref)).toBe(false);
+    expect(one('casual', null, ref)).toBe(false);
+    expect(one('manager', 2 * ref, ref)).toBe(true);
+    expect(one('manager', 2 * ref - 1, ref)).toBe(false);
+    expect(one('manager', null, ref, 2 * ref)).toBe(true);
+    expect(one('manager', null, ref, 2 * ref - 1)).toBe(false);
+    for (const p of ['best', 'cheapest', 'random', 'saver', 'rusher', 'nocrew', 'completionist']) {
+      expect(one(p, 2 * ref, ref), p).toBe(true);
+      expect(one(p, 2 * ref + 1, ref), p).toBe(false);
+      expect(one(p, null, ref), p).toBe(false);
     }
   });
 

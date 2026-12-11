@@ -8,11 +8,11 @@
 //   node tools/balance/run.ts --quick    the reference player on the house seed
 //                                        (for npm run check); writes nothing
 //
-// Exit code 1 when a gated band is missed on any seed. Until the later systems
-// exist the runs stop at HORIZON_MIN, and only the bands that can be measured
-// that far are gated; the rest are reported (see docs/BALANCE.md).
+// Exit code 1 when a gated band is missed on any seed. Every run goes to the
+// bell (the whole game, M5), cut off at capMin if it has not rung it; the bands
+// that are still reported say why (see docs/BALANCE.md).
 
-import { MILESTONE_ROWS } from './unplan.ts';
+import './unplan.ts';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,18 +21,39 @@ import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { beatGaps, fmtClock, median, paybacks, playerShareMin, purchaseGaps, steadyBands } from './bands.ts';
+import { CATALOG_LEVELS, beatGaps, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { runAll, type Job } from './pool.ts';
 import { runModel, type RunResult } from './sim-run.ts';
 
 /**
- * How far the runs go while the game is built: to 2:00 once the rows of
- * milestone M3 are built (or unmarked with HTS_UNPLAN=m3), the first hour
- * before that (milestone M2).
+ * How far a run may go, in minutes: every run stops at the bell and is cut off
+ * here if it has not rung it (D158). The reference and the expert get 5:30 (the
+ * finish band ends at 5:00), the casual player 7:00 (its band ends at 6:30),
+ * every policy of the matrix 10:00: twice the latest finish the reference may
+ * have, as far as "within twice the reference time" and the crew manager's "at
+ * least twice as long" can need.
  */
-const M3_BUILT = MILESTONE_ROWS.m3.catalog.every((id) => !CATALOG[CATALOG_INDEX.get(id)!].planned);
-export const HORIZON_MIN = M3_BUILT ? 122 : 62;
+export function capMin(model: PolicyId): number {
+  if (model === 'steady' || model === 'expert') return 330;
+  if (model === 'casual') return 420;
+  return 600;
+}
+/**
+ * Whole-game bands the reference does not meet yet while M5 tunes the late
+ * game (D160). `--quick` (npm run check, for every commit) prints them, and
+ * gates the ones that were gated before the runs reached the bell on the first
+ * two hours, as it did then; the full run (npm run balance, inside npm run
+ * verify) gates all of them on the whole game, so the M5 exit cannot pass while
+ * one is open. An id leaves this list once its band is met on every seed; the
+ * list is empty at the M5 exit.
+ */
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise', 'removal.rising', 'stars.share']);
+/** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
+const TWO_HOURS_MIN = 122;
+/** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
+const GATED_TO_TWO_HOURS = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise']);
+
 /** The seeds of the matrix; the house seed is the one every first shift uses. */
 export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
 const MODELS_RUN: PolicyId[] = ['steady', 'expert', 'casual'];
@@ -45,12 +66,6 @@ function seedName(seed: number): string {
   return seed === HOUSE_SEED ? 'house' : String(seed);
 }
 
-/** "2:20:17": hours, minutes and seconds. */
-function fmtHms(secs: number): string {
-  const t = Math.round(secs);
-  return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-}
-
 function fmtMin(secs: number | null): string {
   return secs === null ? '-' : fmtClock(secs);
 }
@@ -61,15 +76,30 @@ function usd(mc: number): string {
 }
 
 function quick(): void {
-  const r = runModel(HOUSE_SEED, 'steady', HORIZON_MIN * 60);
+  const r = runModel(HOUSE_SEED, 'steady', capMin('steady') * 60);
   const bands = steadyBands(r);
   let failed = 0;
+  let open = 0;
   for (const b of bands) {
     if (!b.gate) continue;
+    if (!b.pass && OPEN_UNTIL_M5_EXIT.has(b.id)) {
+      open++;
+      console.log(`open  ${b.text}: ${b.value} (to meet by the M5 exit, D160)`);
+      continue;
+    }
     if (!b.pass) failed++;
     console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}: ${b.value}`);
   }
-  console.log(`balance --quick: reference player, house seed, ${HORIZON_MIN} min in ${(r.ms / 1000).toFixed(1)} s; ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}`);
+  // the open bands that were gated before the runs reached the bell: still gated on the first two hours
+  const early = runModel(HOUSE_SEED, 'steady', TWO_HOURS_MIN * 60);
+  for (const b of steadyBands(early)) {
+    if (!GATED_TO_TWO_HOURS.has(b.id)) continue;
+    if (!b.pass) failed++;
+    console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}, to ${TWO_HOURS_MIN} min: ${b.value}`);
+  }
+  const ending = r.finish === null ? `no bell by ${fmtHms(r.secs)}` : `the bell at ${fmtHms(r.finish)}`;
+  const opened = open ? `; ${open} band(s) open until the M5 exit` : '';
+  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
   process.exit(failed ? 1 : 0);
 }
 
@@ -126,6 +156,11 @@ interface PolicyRow {
   reach120: number | null;
   /** What it removed from 1:00 to 2:00 over what the reference removed. */
   after60: number;
+  /** When it rang the bell (seconds; null: not within its cap) and how far its run went. */
+  finish: number | null;
+  secs: number;
+  /** Its finish over the reference's on the same seed (null when either did not finish). */
+  vsRefFinish: number | null;
 }
 
 function policyRow(r: RunResult, ref: RunResult): PolicyRow {
@@ -140,33 +175,10 @@ function policyRow(r: RunResult, ref: RunResult): PolicyRow {
     reach60: reachMin(r, s(ref, 60)),
     reach120: reachMin(r, s(ref, 120)),
     after60: (s(r, 120) - s(r, 60)) / Math.max(1e-12, s(ref, 120) - s(ref, 60)),
+    finish: r.finish,
+    secs: r.secs,
+    vsRefFinish: r.finish !== null && ref.finish !== null ? r.finish / ref.finish : null,
   };
-}
-
-/**
- * The finishing bands of the matrix, read early (reported until the whole game
- * exists, M5) as a pace: the time a player takes to reach the share the
- * reference had at 1:00 (or 2:00), over that time. A player whose pace held to
- * the end would finish in pace x the reference's time. Every policy with the
- * reference's hands finishes within twice it (pace at most 2); the expert in no
- * less than 75% of it (pace at 2:00 at least 0.75); the casual within 6:30,
- * which against a reference finish of 4:15 to 5:00 is a pace of at most 1.53 to
- * 1.3 (crew work does not depend on the hands, so a slow player's pace closes
- * up over the run and the early reading is the harsher one); the crew manager
- * takes at least twice as long once its hands are off at 1:00, read as removing
- * at most half of what the reference does from 1:00 to 2:00.
- */
-function policyPreview(model: PolicyId, rows: PolicyRow[]): { text: string; pass: boolean } {
-  if (model === 'expert') {
-    return { text: 'pace at 2:00 at least 0.75 (finishes in no less than 75% of the reference time)', pass: rows.every((x) => x.reach120 === null || x.reach120 / 120 >= 0.75) };
-  }
-  if (model === 'manager') {
-    return { text: 'removes at most half of what the reference does from 1:00 to 2:00 (takes at least twice as long)', pass: rows.every((x) => x.after60 <= 0.5) };
-  }
-  if (model === 'casual') {
-    return { text: 'pace at 1:00 at most 1.53 (finishes within 6:30 against a reference finish of 4:15; 1.3 against 5:00)', pass: rows.every((x) => x.reach60 !== null && x.reach60 / 60 <= 1.53) };
-  }
-  return { text: 'pace at 1:00 at most 2 (finishes within twice the reference time)', pass: rows.every((x) => x.reach60 !== null && x.reach60 / 60 <= 2) };
 }
 
 function spread(xs: number[], f: (x: number) => string): string {
@@ -179,8 +191,10 @@ async function matrix(): Promise<void> {
   const t0 = performance.now();
   const players: PolicyId[] = [...MODELS_RUN, ...MATRIX_POLICIES];
   const jobs: Job[] = [];
-  for (const model of players) for (const seed of MATRIX_SEEDS) jobs.push({ seed, model, secs: HORIZON_MIN * 60 });
-  const all = await runAll(jobs);
+  for (const model of players) for (const seed of MATRIX_SEEDS) jobs.push({ seed, model, secs: capMin(model) * 60 });
+  // in the order of the jobs, whatever order the workers finished in (the CSV and the report are stable)
+  const order = new Map(jobs.map((j, i) => [`${j.model}/${j.seed}`, i]));
+  const all = (await runAll(jobs)).sort((a, b) => order.get(`${a.model}/${a.seed}`)! - order.get(`${b.model}/${b.seed}`)!);
   const runs = all.filter((r) => MODELS_RUN.includes(r.model));
   const steady = runs.filter((r) => r.model === 'steady');
   const refOf = (seed: number): RunResult => steady.find((r) => r.seed === seed)!;
@@ -189,6 +203,34 @@ async function matrix(): Promise<void> {
   const ids = bandsBySeed[0].map((b) => b.id);
   let failed = 0;
   for (const bs of bandsBySeed) for (const b of bs) if (b.gate && !b.pass) failed++;
+  // the matrix: finishing bands by player; every level bought by the best-payback policy before 95% of the donut
+  const finishBands = new Map<PolicyId, { text: string; pass: boolean }>();
+  for (const model of players) {
+    if (model === 'steady') continue;
+    const fb = finishBand(
+      model,
+      policyRows.filter((x) => x.model === model).map((x) => ({ finish: x.finish, secs: x.secs, ref: refOf(x.seed).finish })),
+    );
+    finishBands.set(model, fb);
+    if (!fb.pass) failed++;
+  }
+  const bestLate: string[] = [];
+  for (const r of all.filter((x) => x.model === 'best')) {
+    const by = new Map<string, number>();
+    for (const p of r.purchases) {
+      const k = `${p.item}#${p.level}`;
+      if (!by.has(k)) by.set(k, p.tick / 60);
+    }
+    const late = CATALOG_LEVELS.filter((k) => !by.has(k) || shareAtSec(r, by.get(k)!) >= 0.95);
+    if (late.length) bestLate.push(`${seedName(r.seed)}: ${late.slice(0, 5).join(', ')}${late.length > 5 ? ` and ${late.length - 5} more` : ''}`);
+  }
+  if (bestLate.length) failed++;
+  // every built perk taken by at least one player of the matrix
+  const takers = new Map<string, Set<string>>();
+  for (const perk of PERKS) if (!perk.planned) takers.set(perk.id, new Set());
+  for (const r of all) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
+  const untaken = [...takers].filter(([, who]) => who.size === 0).map(([id]) => id);
+  if (untaken.length) failed++;
 
   mkdirSync(outDir, { recursive: true });
   const summaryFile = join(outDir, 'summary.csv');
@@ -197,14 +239,15 @@ async function matrix(): Promise<void> {
 
   // ---- CSV
   const runRows: (string | number)[][] = [
-    ['model', 'seed', 'first_pluck_s', 'first_sale_s', 'first_purchase_s', 'brush_s', 'first_tile_s', 'first_inlet_s', 'zone2_cert_s', 'first_crew_s', 'scraper_s', 'buys_10', 'buys_30', 'share_30', 'share_60', 'player_share_min', 'ms'],
+    ['model', 'seed', 'first_pluck_s', 'first_sale_s', 'first_purchase_s', 'brush_s', 'first_tile_s', 'first_inlet_s', 'zone2_cert_s', 'first_crew_s', 'scraper_s', 'buys_10', 'buys_30', 'share_30', 'share_60', 'share_120', 'share_180', 'share_240', 'last_call_s', 'finish_s', 'run_s', 'player_share_min', 'ms'],
   ];
   const n = (v: number | null): string | number => (v === null ? '' : Number(v.toFixed(2)));
   for (const r of all) {
     const f = r.firsts;
     const b10 = r.purchases.filter((p) => p.tick < 600 * 60).length;
     const b30 = r.purchases.filter((p) => p.tick < 1800 * 60).length;
-    runRows.push([r.model, seedName(r.seed), n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, (r.share[30] ?? 0).toFixed(6), (r.share[60] ?? 0).toFixed(6), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
+    const sh = (m: number): string => (r.share[m] ?? (r.finish !== null && r.finish <= m * 60 ? 1 : 0)).toFixed(6);
+    runRows.push([r.model, seedName(r.seed), n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, sh(30), sh(60), sh(120), sh(180), sh(240), n(r.lastCall), n(r.finish), n(r.secs), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
   }
   writeFileSync(join(outDir, 'runs.csv'), csv(runRows));
   const buyRows: (string | number)[][] = [['model', 'seed', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'why']];
@@ -218,8 +261,8 @@ async function matrix(): Promise<void> {
       sampleRows.push([r.model, seedName(r.seed), s.t / 60, ((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES).toFixed(6), s.removedPlayer, s.removedCrew, s.removedNobody, (s.earned / 100_000).toFixed(2), (s.money / 100_000).toFixed(2), s.tool, s.topZone, s.colonies, s.inlets]);
   writeFileSync(join(outDir, 'samples.csv'), csv(sampleRows));
   const mins = (m: number | null): string | number => (m === null ? '' : Number(m.toFixed(1)));
-  const polRows: (string | number)[][] = [['model', 'seed', 'share_30', 'share_60', 'share_120', 'share_120_vs_reference', 'reach_reference_60_min', 'reach_reference_120_min', 'removed_60_120_vs_reference']];
-  for (const x of policyRows) polRows.push([x.model, seedName(x.seed), x.s30.toFixed(6), x.s60.toFixed(6), x.s120.toFixed(6), x.vsRef.toFixed(3), mins(x.reach60), mins(x.reach120), x.after60.toFixed(3)]);
+  const polRows: (string | number)[][] = [['model', 'seed', 'share_30', 'share_60', 'share_120', 'share_120_vs_reference', 'reach_reference_60_min', 'reach_reference_120_min', 'removed_60_120_vs_reference', 'finish_min', 'finish_vs_reference']];
+  for (const x of policyRows) polRows.push([x.model, seedName(x.seed), x.s30.toFixed(6), x.s60.toFixed(6), x.s120.toFixed(6), x.vsRef.toFixed(3), mins(x.reach60), mins(x.reach120), x.after60.toFixed(3), mins(x.finish === null ? null : x.finish / 60), x.vsRefFinish === null ? '' : x.vsRefFinish.toFixed(3)]);
   writeFileSync(join(outDir, 'policies.csv'), csv(polRows));
 
   // ---- summary (what the next report compares against)
@@ -231,6 +274,7 @@ async function matrix(): Promise<void> {
     summary[`${r.model} ${seedName(r.seed)} share.1:00`] = `${((r.share[60] ?? 0) * 100).toFixed(3)}%`;
   }
   for (const x of policyRows) {
+    summary[`${x.model} ${seedName(x.seed)} finish`] = x.finish === null ? `not by ${fmtHms(x.secs)}` : fmtHms(x.finish);
     if (MODELS_RUN.includes(x.model)) continue;
     summary[`${x.model} ${seedName(x.seed)} share.2:00 vs reference`] = `${x.vsRef.toFixed(2)}x`;
   }
@@ -240,7 +284,7 @@ async function matrix(): Promise<void> {
   const L: string[] = [];
   L.push('# Balance report', '');
   L.push(`Written by \`npm run balance\` (tools/balance/run.ts). The model players of docs/SPEC.md ("Pacing and balance bands") play the real simulation core; nothing here is estimated by hand.`, '');
-  L.push(`- Horizon: **${HORIZON_MIN} minutes** of play. Each milestone's runs reach as far as the systems built so far: the first hour with M2, two hours with M3.`);
+  L.push(`- Horizon: **the whole game**. Every run goes to the bell; one that has not rung it is cut off at ${fmtHms(capMin('steady') * 60)} (the reference and the expert), ${fmtHms(capMin('casual') * 60)} (the casual player) or ${fmtHms(capMin('best') * 60)} (the policies of the matrix), past the latest finish its band allows (D158).`);
   const unplanned = (process.env.HTS_UNPLAN ?? '').split(',').filter(Boolean);
   if (unplanned.length) L.push(`- Played with the rows of ${unplanned.join(', ').toUpperCase()} as built (\`HTS_UNPLAN=${unplanned.join(',')}\`): their rules are done and their cards and screens are still being made, so the shipped tables still mark them planned.`);
   L.push(`- Seeds: ${MATRIX_SEEDS.map(seedName).join(', ')}. Model players: ${MODELS_RUN.join(', ')}. Policies of the matrix: ${MATRIX_POLICIES.join(', ')} (the completionist comes with tickets and finds, M4).`);
@@ -254,30 +298,31 @@ async function matrix(): Promise<void> {
     const cells = bandsBySeed.map((bs) => bs.find((b) => b.id === id)!);
     const b0 = cells[0];
     const ok = cells.every((c) => c.pass);
-    const result = ok ? 'met' : b0.gate ? '**MISSED**' : 'not met (reported)';
+    const result = ok ? 'met' : b0.gate ? (OPEN_UNTIL_M5_EXIT.has(b0.id) ? '**MISSED** (open until the M5 exit, D160)' : '**MISSED**') : 'not met (reported)';
     L.push(`| ${b0.text}${b0.gate ? '' : ' *(reported)*'} | ${cells.map((c) => c.value).join(' | ')} | ${result} |`);
   }
   L.push('');
   L.push('Why some bands are reported but not gated yet:', '');
   L.push('- Payback is gated (D93, D107, D108) except for levels whose worth is not income (the late tweezers and the hand premium, for the hand orders and the last sprinkle: tools/balance/design.ts, `LATER_PURPOSE`, D136) and levels bought on the random fifth with no payback in view, which the catalog card does not estimate either (D136); both are counted and shown.');
   L.push('- A new tool about 1.5 times ahead is read on the delivered rate (D36): five minutes of the player\'s own removal before the unlock against five minutes from two minutes after. It is shown, not gated: those minutes also hold whatever else the player was doing (D109).');
-  L.push('- Finish time, the expert and casual finish limits and the finishing bands of the policy matrix need the whole game (M5); the matrix below reads them early.', '');
+  L.push('- The removal rate is read in ten-minute windows that end before Last Call begins; a window that falls is shown in bold.', '');
 
   L.push('## All three model players', '');
-  L.push('| Model | Seed | Brush | First tile | Zone 2 | First crew | Scraper | Buys by 10 / 30 min | Share 0:30 | Share 1:00 | Player share (worst 30 min) |');
-  L.push('|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push('| Model | Seed | Brush | First tile | Zone 2 | First crew | Scraper | Buys by 10 / 30 min | Share 0:30 | Share 1:00 | Share 3:00 | Last Call | Finish | Player share (worst 30 min) |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of runs) {
     const f = r.firsts;
     const b10 = r.purchases.filter((p) => p.tick < 600 * 60).length;
     const b30 = r.purchases.filter((p) => p.tick < 1800 * 60).length;
-    L.push(`| ${r.model} | ${seedName(r.seed)} | ${fmtMin(f.brush)} | ${fmtMin(f.tile)} | ${fmtMin(f.cert2)} | ${fmtMin(f.crew)} | ${fmtMin(f.scraper)} | ${b10} / ${b30} | ${((r.share[30] ?? 0) * 100).toFixed(3)}% | ${((r.share[60] ?? 0) * 100).toFixed(3)}% | ${(playerShareMin(r).min * 100).toFixed(1)}% |`);
+    const s3 = r.share[180] ?? (r.finish !== null && r.finish <= 180 * 60 ? 1 : null);
+    L.push(`| ${r.model} | ${seedName(r.seed)} | ${fmtMin(f.brush)} | ${fmtMin(f.tile)} | ${fmtMin(f.cert2)} | ${fmtMin(f.crew)} | ${fmtMin(f.scraper)} | ${b10} / ${b30} | ${((r.share[30] ?? 0) * 100).toFixed(3)}% | ${((r.share[60] ?? 0) * 100).toFixed(3)}% | ${s3 === null ? '-' : (s3 * 100).toFixed(1) + '%'} | ${r.lastCall === null ? '-' : fmtHms(r.lastCall)} | ${r.finish === null ? `not by ${fmtHms(r.secs)}` : fmtHms(r.finish)} | ${(playerShareMin(r).min * 100).toFixed(1)}% |`);
   }
   L.push('');
 
-  L.push('## Policy matrix (to 2:00)', '');
-  L.push("Every player against the reference player on the same seed: the median of the seeds, with the lowest and highest. *Pace* is the time a player takes to reach the share the reference had at 1:00 (or 2:00), over that time: a player whose pace held to the end would finish in pace times the reference's time. The finishing bands need the whole game (M5), so they are read early from the pace and reported, not gated. The crew manager's hands are off from 1:00, so it is read from what it removes from 1:00 to 2:00.", '');
-  L.push('| Player | Share at 2:00 | Against the reference at 2:00 | Pace at the reference\'s 1:00 share | Pace at its 2:00 share | Removed 1:00 to 2:00, against the reference | Read early | Result |');
-  L.push('|---|---|---|---|---|---|---|---|');
+  L.push('## Policy matrix', '');
+  L.push("Every player against the reference player on the same seed: the median of the seeds, with the lowest and highest. The finish is the bell; a run cut off at its cap shows how far it went. *Pace* is the time a player takes to reach the share the reference had at 1:00 (or 2:00), over that time.", '');
+  L.push('| Player | Finish | Against the reference\'s finish | Share at 2:00 | Against the reference at 2:00 | Pace at the reference\'s 1:00 share | Pace at its 2:00 share | Band | Result |');
+  L.push('|---|---|---|---|---|---|---|---|---|');
   const pct3 = (x: number): string => `${(x * 100).toFixed(2)}%`;
   const times = (x: number): string => `${x.toFixed(2)}x`;
   for (const model of players) {
@@ -287,18 +332,18 @@ async function matrix(): Promise<void> {
     const r120 = rows.map((x) => x.reach120).filter((x): x is number => x !== null).map((x) => x / 120);
     const miss60 = rows.length - r60.length;
     const miss120 = rows.length - r120.length;
-    const pv = policyPreview(model, rows);
-    L.push(`| ${MODELS[model].label} | ${spread(rows.map((x) => x.s120), pct3)} | ${spread(rows.map((x) => x.vsRef), times)} | ${spread(r60, times)}${miss60 ? `; over ${(HORIZON_MIN / 60).toFixed(2)}x on ${miss60}` : ''} | ${spread(r120, times)}${miss120 ? `; over ${(HORIZON_MIN / 120).toFixed(2)}x on ${miss120}` : ''} | ${spread(rows.map((x) => x.after60), times)} | ${pv.text} | ${pv.pass ? 'met' : 'not met (reported)'} |`);
+    const fb = finishBands.get(model)!;
+    const fins = rows.map((x) => x.finish).filter((x): x is number => x !== null);
+    const cut = rows.length - fins.length;
+    const vs = rows.map((x) => x.vsRefFinish).filter((x): x is number => x !== null);
+    L.push(`| ${MODELS[model].label} | ${spread(fins, fmtHms)}${cut ? `; ${cut} cut off at ${fmtHms(capMin(model) * 60)}` : ''} | ${spread(vs, times)} | ${spread(rows.map((x) => x.s120), pct3)} | ${spread(rows.map((x) => x.vsRef), times)} | ${spread(r60, times)}${miss60 ? `; not reached on ${miss60}` : ''} | ${spread(r120, times)}${miss120 ? `; not reached on ${miss120}` : ''} | ${fb.text} | ${fb.pass ? 'met' : '**MISSED**'} |`);
   }
   L.push('');
+  L.push(`Every catalog level is bought by the best-payback policy before 95% of the donut: ${bestLate.length === 0 ? '**met on every seed**' : `**MISSED**: ${bestLate.join('; ')}`}.`, '');
 
-  // ---- perks: each built perk taken by at least one player (PACE-053); the whole game decides, so reported until M5
-  const takers = new Map<string, Set<string>>();
-  for (const perk of PERKS) if (!perk.planned) takers.set(perk.id, new Set());
-  for (const r of all) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
-  const untaken = [...takers].filter(([, who]) => who.size === 0).map(([id]) => id);
-  L.push('## Perks (to 2:00)', '');
-  L.push(`Every built perk should be taken by at least one player of the matrix: a perk nobody takes is filler. Read over the whole game (M5), so reported, not gated: ${untaken.length === 0 ? '**every built perk was taken**' : `not taken by anyone yet: ${untaken.join(', ')}`}.`, '');
+  // ---- perks: each built perk taken by at least one player (PACE-053), over the whole game (gated from M5)
+  L.push('## Perks', '');
+  L.push(`Every built perk is taken by at least one player of the matrix: a perk nobody takes is filler. ${untaken.length === 0 ? '**Every built perk was taken.**' : `**MISSED**: not taken by anyone: ${untaken.join(', ')}.`}`, '');
   L.push('| Perk | Stars | Taken by |');
   L.push('|---|---|---|');
   for (const [id, who] of takers) L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} |`);
@@ -360,7 +405,10 @@ async function matrix(): Promise<void> {
 
   for (let i = 0; i < steady.length; i++)
     for (const b of bandsBySeed[i]) if (b.gate && !b.pass) console.log(`MISSED  ${seedName(steady[i].seed)}: ${b.text}: ${b.value}`);
-  console.log(`balance: ${all.length} runs of ${HORIZON_MIN} min in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`);
+  for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}`);
+  if (bestLate.length) console.log(`MISSED  best: every level before 95% of the donut: ${bestLate.join('; ')}`);
+  if (untaken.length) console.log(`MISSED  perks nobody takes: ${untaken.join(', ')}`);
+  console.log(`balance: ${all.length} runs to the bell in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`);
   process.exit(failed ? 1 : 0);
 }
 

@@ -57,7 +57,7 @@ import { TICKETS } from '../../src/content/tickets.ts';
 import { WORLD_GEN } from '../../src/content/zones.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { PLACE_TUNING } from '../../src/content/place.ts';
-import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG, PI, datan2, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
 import {
   CELL_H,
@@ -349,12 +349,14 @@ export function ticketInArea(sim: Sim, r: RailTicket, zone: number, dowses: bool
  * The tool an order on the rail asks for, to be worked with now (hand orders:
  * the tweezers), or -1: the first hand or tool order in the area. Every habit
  * does hand and tool orders where it stands. The Glazier is driven where it is
- * the best tool anyway, so an order for it changes nothing.
+ * the best tool anyway, so an order for it changes nothing; nor does one for
+ * the fan, whose gusts are called with the gust key from whatever is in hand
+ * and fill the order as the work goes on (D157).
  */
 export function railTool(sim: Sim, inArea: (r: RailTicket) => boolean): number {
   for (const r of sim.s.rail) {
     const t = orderTool(r.k);
-    if (t < 0 || t === TOOL_RIDE || !inArea(r)) continue;
+    if (t < 0 || t === TOOL_RIDE || t === TOOL_FAN || !inArea(r)) continue;
     return t;
   }
   return -1;
@@ -2251,7 +2253,8 @@ export class Bot {
     if (this.m.tickets === 'pays' && (kind === 'hand' || kind === 'tool')) {
       const t = orderTool(r.k);
       if (t < 0 || !ownsTool(this.sim, t)) return false;
-      return this.pays(r, t);
+      // the gusts fill a fan order whatever is in hand: it costs no time
+      return t === TOOL_FAN || this.pays(r, t);
     }
     return ticketInArea(this.sim, r, this.workZone(), this.dowses());
   }
