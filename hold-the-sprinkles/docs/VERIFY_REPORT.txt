@@ -1,13 +1,13 @@
-verify: PASS  (12/12 steps, 1234 s)
+verify: PASS  (12/12 steps, 2113 s)
   ok    1 static               typecheck                                        1.2 s
   ok    1 static               lint                                             0.4 s
-  ok    1 static               build (production)                               0.6 s
-  ok    1 static               build (test)                                     0.8 s
-  ok    2 rules                rule tests (1000 find seeds)                   215.1 s
-  ok    3 content              content tests                                    1.4 s
-  ok    4 balance              model players, policies and band limits match the brief     8.7 s
-  ok    4 balance              policy matrix                                   52.7 s
-  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)     5.2 s
-  ok    8 budgets              budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time    10.9 s
-  ok    5-11 browser           all browser tests but the timed ones           863.2 s
-  ok    8 budgets              budgets timed in the browser, alone on one worker    73.7 s
+  ok    1 static               build (production)                               0.7 s
+  ok    1 static               build (test)                                     0.9 s
+  ok    2 rules                rule tests (1000 find seeds)                   179.6 s
+  ok    3 content              content tests                                    1.1 s
+  ok    4 balance              model players, policies and band limits match the brief    14.0 s
+  ok    4 balance              policy matrix                                   52.2 s
+  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)     6.3 s
+  ok    8 budgets              budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time    10.7 s
+  ok    5-11 browser           all browser tests but the timed ones          1788.8 s
+  ok    8 budgets              budgets timed in the browser, alone on one worker    57.4 s

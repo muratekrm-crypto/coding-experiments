@@ -16,14 +16,273 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
-## Current milestone: M4 Systems (in progress)
+## Current milestone: M5 The full arc (in progress)
 
-(M3 is done; its notes follow M2's below.)
+(M4 is done; its notes follow M3's below.)
 
-### Next in M4
-- Exit: `npm run verify` and the ledger. The two independent reviews are done and their findings fixed.
+### Next in M5
+- M5b: the Fan Remote and the trained flies, rules first, then the screen, the ear and the HUD, then
+  the balance bots that use them.
+- M5a: the late economy to the finish: zones 7 to 10 at full scale, the last catalog rows, every band
+  to the end of the game. With the current rules everything is bought by 2:38 and the removal rate goes
+  flat after that, so the late catalog is planned again.
+- M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
+- M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
+- M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
 
-### Done in M4 so far
+### Done in M0
+- `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
+  requirements ledger (661 entries); simulation foundations (deterministic math, hashing, torus grid,
+  world generator with the exact total, zones, finds, candy veins; state, movement, tweezers, pouch,
+  pouring, digest).
+
+### Done in M1 (exit met 2026-12-09)
+- Renderer: frosting shader with three honest bands of sprinkles (instanced near field, painted from the
+  mask, mean coverage from a mipmapped density texture; D16, D17), the Pass and its eight props on a
+  clean pad (D18), solid furniture (D19), the tweezers hand, pluck feedback (flyer under 180 ms, shine,
+  reticle pulse, hand jab), a pour stream into the funnel (D31), backdrop room, quality presets,
+  context loss and restore.
+- Input: one input layer for keyboard, mouse and gamepad with hold/toggle; pointer lock and the
+  clock-in overlay (a real button).
+- HUD: rolling counter (screen-reader friendly, D25), money, pouch, prompts (pouch full, pouring, end of
+  frosting, not certified), a percentage that moves with the first sprinkle (D21).
+- Strings: key-based table, English and Turkish for everything shown so far; tests for same keys, same
+  placeholders, no unused keys, every character drawable in every bundled face (D24).
+- Settings store (separate from progress) and the save skeleton (region format, validation on load; D22).
+- Audio: synthesised sound bank (D23) with the climbing pentatonic pluck tick.
+- Tests: rules (counter, total, conservation, pouch full, saves, formatting, collision, movement, loop
+  closure, finds over 1,000 seeds), content (tables, strings, glyphs), sound (layer 10), browser (a first
+  shift through real input, Node/browser determinism, the honesty check with GPU read-back proven on two
+  broken builds, screen fixtures with layout checks).
+- Exit evidence: rule tests for the counter and total (`tests/rules/world.test.ts`,
+  `tests/rules/toy.test.ts`); the real-input test `tests/e2e/toy.lock.spec.ts` (clock in, pluck, walk to
+  the chute, pour, get paid); screenshots looked at, listed in `docs/screenshots/m1/README.md`.
+
+### Done in M2 (exit met 2026-12-10)
+- Simulation: the catalog table for the whole game (planned rows marked; `src/content/catalog.ts`),
+  purchases and derived stats, certificates with credit when stuck (D40), brush strokes and the scraper
+  with its loaded-blade slowdown (D38), funnel, intake and instant deposit (D39), tube inlets and ant
+  colonies placed and moved for a full refund (D42, D43), tiles and Clean Sweep paid at once (D44), the
+  activity record and history ring behind the Time Clock (D45), the payback estimate (D46), save format 2
+  with migration from format 1 (D48).
+- Balance simulator: the three model players as bots that drive the real simulation through the input
+  frame (D35; `tools/balance/bot.ts`, `policies.ts`, `models.ts`), the bands (`bands.ts`) and the runner
+  (`run.ts`: `--quick` for `npm run check`, the matrix writes `docs/BALANCE.md` and `docs/balance/*.csv`).
+  Prices fitted to planned purchase times (D34; `fit.ts`, `design.ts`); pouch, pour and ant values
+  resized to the work (D47); the scraper gated by the bus tub (D49).
+- Result: every gated band met on all five seeds (share 0.121-0.132% at 0:30, 0.70-0.81% at 1:00; first
+  inlet 19:04-19:53; zone 2 certificate 19:16-20:06; first crew 21:07-21:56; player's own work at least
+  59.6% of removal in every 30-minute window). The reference player finishes the oldest zone first (D52):
+  zone 1 is done at about 0:28 and zone 2 at about 0:55.
+- Tests added in M2: `tests/rules/economy.test.ts` (buying and refusals, the path rule, certificates,
+  credit, Clean Sweep, zone bonus, placement, ants, and 45 minutes of the reference player checked every
+  tick), `area-tools.test.ts` (brush discs and stroke rate, scraper strip and slowdown),
+  `timeclock.test.ts` (activity record, snapshot ring, payback estimate), save format 2 round trip,
+  refusals and the format 1 migration (`serialize.test.ts`), `tests/content/catalog.test.ts` (the
+  brief's skeleton, the 10% rule, the surface arithmetic), `tests/tools/yardstick.test.ts` (model players,
+  policies and band limits pinned to the brief).
+- Tuning aids (not in the pipeline): `tools/balance/try.ts` (one run, a line a minute), `probe.ts` (where
+  the time goes in a window), `paybacks.ts` (every open item's payback at a minute), `fit.ts`.
+- The player-facing side (commits dc7bd797, bd8fe454): the Supply Locker catalog screen (cards with
+  state, payback line, PAID stamp, hold to buy, blinking branch tabs; D53), the Interact order and
+  placement mode with a ghost (D54), tool switching and the lane lock with the scraper's lane guide
+  (D55), inlets and colonies drawn with honest ant trails (D56), the brush and the scraper blade in
+  view, the Time Clock (activity shares, rates by source with trend arrows, removal sparkline, one
+  suggestion; D45, D57), the heads-up rates panel once a crew exists (D58), ten new synthesised sounds
+  (D62). Autosave 1.5 s after a purchase.
+- Tests added for it: `tests/rules/clockdata.test.ts` and `uilogic.test.ts` (Time Clock data, card
+  values and stat formats, row states, visible items, ant march, lane guide), the real-input test now
+  buys an item at the Supply Locker and comes back to play (`tests/e2e/toy.lock.spec.ts`, @check), eight
+  new staged screens with layout checks (`tests/e2e/screens.spec.ts`), the sound bank test covers every
+  kind (D62). Screens looked at: `docs/screenshots/m2/README.md`.
+
+- Saves and the title screen: three slots, each with its newest save and three backups of different
+  ages (the previous save, one 10-20 minutes of play old, the session's start; D64), CRC-32 sums per part
+  and per record, damage detected and the newest good backup offered with a plain explanation, the
+  damaged save kept and exportable (D65, D66), a Web Lock per slot (D71), export and import as a file
+  (D67), Clear with a confirmation, persistent storage asked on the first shift click, a plain note and
+  working export when storage is missing or full (D72), the older single save moved into slot 1 (D74),
+  autosave every 30 s, after purchases, certificates and finished zones, and when the page is hidden
+  (D69). A save keeps the main thread at most a few ms at a stretch: only changed regions are encoded,
+  many are copied and encoded a slice at a time, and the untouched world's parts are made while the
+  title is up so a new shift's first save encodes nothing (D70). The run log with CSV export from the
+  Time Clock (D68, D81).
+  The title screen with Continue, New shift, three time cards, Settings, Credits and a language switch
+  (D73); the settings screen built from a table of what already works (D75); credits naming every tool,
+  library and font with its licence and a marked placeholder for the maker. Break card actions
+  (settings, export, leave to the title), keyboard and pad navigation of every menu (D76, D77), and the
+  late pointer lock handed back (D78).
+- Tests added for it: `tests/rules/slots.test.ts` (19: CRC-32 and base64, every part sealed, only
+  changed regions encoded again, a new shift's first save from the prepared parts, the game captured
+  at once while play goes on, the save file round trip and refusals with no settings inside it, backup rotation and ages over
+  50 minutes, the session backup, time cards, damage by checksum and by numbers that do not add up,
+  recovery keeping the damaged save, no good backup, foreign saves kept, a slot open in another tab, a
+  full disk, import into another slot, the legacy move, the run log), and `tests/e2e/saves.spec.ts` in
+  the browser: the save round trip through real
+  clicks with persistent storage asked on that click (@check, an M2 exit item), a save soon after a
+  purchase clicked at the Supply Locker and at once when the page is hidden, the autosave budget
+  (median of several saves), a damaged save recovered from its backup, two tabs on one slot, export
+  and import (including a junk file), Clear with its confirmation, play without storage, the run-log
+  CSV, a Turkish browser starting in Turkish with the language changed on the title and in settings,
+  the title by keyboard alone, and the title, settings and credits screens in English and Turkish with
+  the layout check. A credits test checks that every package the game is built with is credited with
+  the licence it declares; `strings.test.ts` checks the language picked from the browser's list.
+  Screens looked at: `docs/screenshots/m2/README.md`.
+- Layer 8 begins: `tests/budgets/save.test.ts` times saving in Node (D80), run by `npm run verify`.
+- Evidence: see the ledger entries for SAVE-001 to SAVE-013, ONB-006, LOC-012, TECH-026, TECH-040,
+  TECH-041 and TECH-051.
+
+- Content tables for the rest of the game, first values, every row marked planned (D82):
+  `src/content/crew.ts` (the four crew types with caps, control and arrival windows), `finds.ts` (24
+  finds in the world generator's zone order plus the Hair, each with stars and a small permanent
+  bonus, three also paying dollars), `milestones.ts` (the 1-2-5 ladder, the tenths with a few extra
+  shares, the countdown; D84), `tickets.ts` (40 tickets: the tutorial four, then one every 7.3 minutes
+  of the planned curve; slots and swap; D85), `perks.ts` (24 rule-changing perks costing exactly the 154
+  stars of a complete run), `moments.ts` (mug drip, housefly, lunch rush), `achievements.ts` (33 plaques
+  and two Second Helping badges), `beats.ts` (46 planned beats with target times, median gap 5 minutes,
+  longest 14). The planned progress curve `PLAN_SHARE` in `tools/balance/design.ts` (D83) places them;
+  three plan times moved to keep the beat gaps under 15 minutes (D86). The balance report lists the
+  planned beats beside the measured ones.
+- Tests added for it: `tests/content/systems.test.ts` (21: shapes, unique ids, planned marks, crew caps
+  against the catalog and the colony rule, finds against the house donut's placements, milestone
+  spacing on the planned curve, ticket pace, certified-zone and tool requirements, the star budget, the
+  beat cadence and its agreement with the plan); `tests/tools/yardstick.test.ts` gained three saving
+  tests that probe the reference run each minute: the reference player saves for a gate 89 s away and
+  not 91 s away, takes the best payback four times in five, and the expert waits 179 s for the best
+  buy and not 181 s (each fails when its number is changed in the policy; checked by mutation).
+- Two more planned tables: `src/content/daylight.ts` (the four time-of-day stages; the renderer now
+  reads its light from the morning row, values unchanged) and `party.ts` (the Staff Party Fund's eight
+  decorations). Their tests check the thresholds, that no stage is darker than nine tenths of the
+  morning (a deliberately dimmed stage fails it), and the fund's rising totals.
+- Fixtures (D87): `tools/balance/fixtures.ts` plays the reference player from a fresh house-seed game
+  to 5 minutes, 30 minutes, 2 hours, 4 hours or one sprinkle left; the test hooks load them in the page
+  (`__hts.fixture`) and take game time in milliseconds (`advanceMs`). The balance runner and the
+  fixtures share their per-tick bookkeeping (`settleTick`), and the 5- and 30-minute fixtures are, hash
+  for hash, the states of the reference run (skipping the bot's bookkeeping breaks the test).
+
+- Exit: the first independent review (a fresh subagent with no part in the build) found five things,
+  all fixed in 982088ef: the HUD's dollars a minute after a Continue (D89), the credit in view (D89),
+  the Supply Locker's lamp (D90), the scraper's notice at an uncertified zone (D91), and the early
+  paybacks, which are repriced in M3 (D93; reported, not gated, in M2). `npm run verify` passed all 12
+  steps in 792 s (`docs/VERIFY_REPORT.txt`) once the test servers stopped tripping over Vite's lock
+  (D94).
+
+### Done in M3 (exit met 2026-12-10)
+- Built on a local work branch while M2's exit ran (merged into the main branch next): hookup and the crumb vac; the
+  Glazier with its hopper and self-unloading; tube rides between inlets (tube pass), the pager and the
+  zipline; suction posts; busbots sweeping blocks in lanes with the duty a trip to the nearest inlet
+  leaves them, and the route planner (a waiting planned bot looks again about once a second); moving
+  anything placed in one go; save format 3 with migration from 2. The M3 catalog rows stayed planned
+  (not offered) until their interface was in; they are now unmarked (below).
+- Away progress (rules): `src/sim/away.ts` credits an absence as crew time a second at a step, at most
+  `awayMinutes` (30; the night-shift perk doubles it), stopping early when the crew run out of work;
+  the credited time goes on the shift clock and into the Time Clock's record; the player's tools stop.
+  The page measures the absence on the wall clock (`src/platform/away.ts`: hidden to visible, and the
+  last save to a Continue; a clock that went backwards counts as nothing, a jump is held to a day and
+  then capped by the rules) and sends one `away` command; the "while you were away" receipt
+  (`src/ui/away.ts`) prints what the crew did. An imported shift is stamped with the import time.
+- Balance to 2:00 (D105-D109). The model players use the vac, the Glazier (bands of lanes over fresh
+  glaze), hookup, tube rides, the pager, posts and busbots, and move inlets and crew on the map. The
+  payback pass: friction levels (pouch, funnel, intake, hopper, walking, skates) are their own kind,
+  outside the payback band; rows that earn nothing state a worth; the start of the band is the first
+  five minutes; a new tool's levels are judged at the time the tool will get; crew levels wait for the
+  crew they improve; the Glazier starts at 3.3 m and 5.6 m/s so that it opens ahead of a full vac; a
+  new post is judged at its full pull. The rest of the policy matrix (best payback, cheapest first,
+  random, the saver, the far-zone rusher, no crew, the crew manager) runs beside the three model
+  players, one worker thread a core (`tools/balance/pool.ts`; 50 runs of 2:02 in about 50 s), and the
+  report reads the matrix's finishing bands early, as a pace against the reference
+  (`docs/balance/policies.csv`). With the M3 rows played as built (`HTS_UNPLAN=m3 npm run balance`)
+  every gated band is met on all five seeds: 0.75-0.86% removed at 1:00 and 8.1-8.7% at 2:00; the
+  player's own work at least 54% of every half hour; payback medians of 6-8 minutes in the first half
+  hour and 13-19 minutes after, with no level over three times its half hour's median and a start
+  median of 77-108 s; purchase gaps 44-46 s (median) and at most 3:17.
+
+### The M3 interface
+- Drawn and played: the vac in the hand with its cone on the glaze and pulled pieces flying into the
+  nozzle; the Glazier with its third-person camera (and a seat view), its hopper and self-unloading;
+  tube rides and the zipline seen from inside; suction posts pulling; busbots sweeping their lanes and
+  driving to the inlet to unload (D110); the waypoint on the compass and in the world.
+- The map (D111-D113; `src/ui/map.ts`, `src/ui/mapgeom.ts`): the frosting unrolled onto a placemat ring
+  with the Pass at six o'clock; coverage from the per-tile counts, zone outlines and numbers, inlets,
+  posts and colonies with their reach, busbots with their blocks, the zipline, the waypoint and the
+  player; zoom 1-8x and pan; set and clear a waypoint (kept in the save with the screen memory), move
+  anything placed for a full refund, give a busbot a block, ride the tube to another inlet (Interact at
+  an inlet opens it). Mouse, keyboard and gamepad all work it; M (pad View) closes it straight back to
+  play. The busbot list and a key on the side.
+- The Time Clock and the heads-up panel have a row for each crew hired: ants, busbots, suction posts;
+  the graph's second line is all crew.
+- Every M3 catalog and crew row is unmarked: the shipped game offers them, and a plain
+  `npm run balance` plays them (every gated band met on the house seed in `npm run check`).
+- Tests: `tests/rules/mapgeom.test.ts` (the projection: rims, the Pass at six o'clock, every tile on the
+  image, headings, reach circles, blocks), `tests/e2e/map.spec.ts` (real keys and clicks: a waypoint set
+  and cleared, zoom, an inlet moved, a busbot given a block, M closing to play, a tube ride chosen on
+  the map, the zipline, a waypoint kept with the shift), the Time Clock rows in
+  `tests/rules/clockdata.test.ts`, screen moments for the vac, the Glazier (and its seat), a post,
+  busbots, the zipline and a ride on it, a tube ride, the map (whole, zoomed with a busbot being given a
+  block, in Turkish), the Time Clock and the heads-up panel at two hours.
+
+- Sounds (D114): the vac's motor and a texture for what it pulls, the Glazier's engine (by speed,
+  settling when parked) and its deck, a whoosh for a tube ride, the zipline's pulley, busbot chirps,
+  and the pouch's cues reused for the Glazier's hopper; every hum stops while the world is stopped.
+  `tests/sound/bank.test.ts` renders each one and drives the cues through a recording stand-in for the
+  audio engine.
+- Browser tests for away progress (`tests/e2e/away.spec.ts`: a shift continued twenty minutes after
+  its last save, and a page hidden for ten minutes, both credited to the crew only, with the receipt
+  read and closed) and for the Glazier and the M3 lines (`tests/e2e/ride.spec.ts`: its key climbs on
+  with the hint on climbing off; the camera sits behind it by default, does not turn with it unless
+  that option is on, sits in the seat when chosen; another tool's key climbs off; hooked up near an
+  inlet, the tube prompt at an inlet with the pass, the zipline prompt at its tower). The map spec
+  also reads the tube ride's travel line. The balance report is regenerated with the M3 rows as
+  shipped.
+- Budgets (D116, D117): 30 minutes away with the crew at its caps takes 54 ms (median of five; budget
+  250 ms), and the crew soak, ten minutes of the reference player's game at 2:00 raised to every cap
+  (8 inlets, 8 colonies, 8 posts, 8 busbots, every tool row maxed), averages 0.010 ms a tick (budget
+  1.5 ms), with the player and every crew type still removing in the last minute and the count
+  conserved every minute. Both timed in plain Node in a child process (`tests/budgets/time.ts`). The
+  crew's tile caches became numeric with a cursor past finished tiles, which halved the absence; the
+  state hashes are unchanged.
+- With the pager the Supply Locker still opens anywhere, but the "Tab Supply Locker" reminder shows
+  only at the Pass instead of for the rest of the game (D119; checked in `ride.spec.ts`).
+- The browser tests' occasional out-of-memory kills are explained and gone (D120). The headless shell's
+  emulated pointer lock sends a page that holds the pointer about 50,000 input messages a second; on a
+  busy machine the page could not drain them and grew by gigabytes (not the game, and not audio: the
+  same with the frame skipped and the AudioContext never started). In the shell project the browser
+  now refuses the lock and the game looks around by dragging, its own fallback; the lock is still
+  tested in full Chromium. The locker test beside three busy loops, which reached 6 GB in 72 s before,
+  stayed under 320 MB.
+- The second hour's unlocks arrive when the tables say (D121): the reference player buys the vac at
+  71-75 minutes (was 66-69; table 70-80), busbots at 77-81 (about 1:20), suction posts at 105-110 (about
+  1:50) and the Glazier at 117-122 (about 2:00). 25 rows repriced with the payback fit and the path
+  rule; nothing bought in the first 53 minutes changes price; every gated band met on every seed.
+
+### M3 exit
+- Two independent reviews by fresh subagents with no part in the build: one of the simulation and the
+  saves, one of the interface and its glue. Fixed from the interface review: a thing picked up could fall
+  out of the hand when a frame was drawn before the tick that applied the pickup
+  (`tests/rules/interact.test.ts`); the map zooms by the character typed and names its keys by the
+  keyboard's layout; hints no longer appear from behind a menu; Interact on yourself closes the map
+  (D124); the pour and the hopper each have a rattle of their own, so one ending does not stop the other;
+  the compass marks are labelled in both languages and allocate nothing a frame; a second absence is added
+  to a receipt still on screen, and one held to a day reads "at least 24 h 0 min" (D125); a busbot given
+  the block it is sweeping keeps its place (D125). Fixed from the simulation review: a hidden page closed
+  later lost the time it spent hidden (D125); a parked Glazier moved at -0 and changed the hash on a round
+  trip; waiting busbots searched all 1,024 blocks once a second (D126); `place` accepted a kind that does
+  not exist; the ant lines and the posts' targets lagged a pickup or a move (D126).
+- Found while looking at the screenshots: the wages, the heads-up panel and the Time Clock read the
+  rates on three clocks and disagreed by a few cents; now they share one reading (D122). And the break
+  card left the world running, against the brief; now it is the pause menu and stops the world, while
+  the catalog, the map and a click-to-resume prompt leave it running (D123; `tests/e2e/pause.spec.ts`,
+  `tests/e2e/pause.lock.spec.ts`), with the reticle and the play prompt out of the way under it (D127).
+- Budgets at the exit, in Node: 30 minutes away with the crew at its caps (now with every busbot given a
+  block) 72.9 ms, and an absence with five of the eight busbots waiting for a block 8.4 ms (383 ms
+  before D126), both medians of five against 250 ms; the crew soak averages 0.015 ms a tick against
+  1.5 ms.
+- Screens looked at: `docs/screenshots/m3/README.md` (the vac, the Glazier, a post, busbots, the
+  zipline, a tube ride, the map, the Time Clock and the panel two hours in, the away receipt, the break
+  card and the click-to-resume prompt).
+- `npm run verify`: all 12 steps passed in 1,234 s on 2026-12-10 (`docs/VERIFY_REPORT.txt`).
+
+### Done in M4 (exit met 2026-12-11)
 - Gold Stars, milestones and perks in the rules (D128): stars by source, the milestone cursor, perks set
   stats and are put back for their full price at the Pass; schema 4 saves. Tests:
   tests/rules/stars.test.ts, the schema 4 tests in tests/rules/serialize.test.ts.
@@ -295,7 +554,19 @@
   - Two screen stages had drifted with the 2:00 fixture: its last minute has the flies earning, so the
     panel and the Time Clock show "Other"; the rows carry `data-who` and the stages check them by who.
 
-### Open in M4
+### M4 exit
+- The two independent reviews (fresh subagents with no part in the build, one of the rules and saves,
+  one of the interface and glue) and their fixes are listed under "Done in M4" above (D149; commit
+  8225a154).
+- Screens looked at: `docs/screenshots/m4/README.md` (tickets and the rail, the perk board, a milestone,
+  finds, the fork, the Hair, the Lost & Found shelf, candy, the moments, the handbook; Turkish copies).
+- `npm run verify`: all 12 steps passed in 2,113 s on 2026-12-11 (`docs/VERIFY_REPORT.txt`): 401 rule
+  tests with 1,000 find seeds, the content tests, the model players and the policy matrix with every
+  gated band met, the sound bank, the budgets in Node and in the browser, and 115 browser tests. The
+  balance step reproduced the committed `docs/BALANCE.md` exactly (only run times and row order in
+  `docs/balance/runs.csv` differed), so the committed report stands.
+
+### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
   2% later (6,251 and 6,218 removed at minute 15; D148).
   - Pointer-locked mouse moves reach the page before the next frame (a probe: 60 of 60).
@@ -328,260 +599,6 @@
 - Reported until M5 (read over the whole run): a find every 10:10-12:12 (band 10 to 12 minutes), stars
   42-45% of a complete run by 2:00 (band two thirds to three quarters over the run), and every built
   perk taken by some player (by 2:00 all but Colour Chain, the dearest at 10 stars; docs/BALANCE.md).
-
-### Done in M0
-- `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
-  requirements ledger (661 entries); simulation foundations (deterministic math, hashing, torus grid,
-  world generator with the exact total, zones, finds, candy veins; state, movement, tweezers, pouch,
-  pouring, digest).
-
-### Done in M1 (exit met 2026-12-09)
-- Renderer: frosting shader with three honest bands of sprinkles (instanced near field, painted from the
-  mask, mean coverage from a mipmapped density texture; D16, D17), the Pass and its eight props on a
-  clean pad (D18), solid furniture (D19), the tweezers hand, pluck feedback (flyer under 180 ms, shine,
-  reticle pulse, hand jab), a pour stream into the funnel (D31), backdrop room, quality presets,
-  context loss and restore.
-- Input: one input layer for keyboard, mouse and gamepad with hold/toggle; pointer lock and the
-  clock-in overlay (a real button).
-- HUD: rolling counter (screen-reader friendly, D25), money, pouch, prompts (pouch full, pouring, end of
-  frosting, not certified), a percentage that moves with the first sprinkle (D21).
-- Strings: key-based table, English and Turkish for everything shown so far; tests for same keys, same
-  placeholders, no unused keys, every character drawable in every bundled face (D24).
-- Settings store (separate from progress) and the save skeleton (region format, validation on load; D22).
-- Audio: synthesised sound bank (D23) with the climbing pentatonic pluck tick.
-- Tests: rules (counter, total, conservation, pouch full, saves, formatting, collision, movement, loop
-  closure, finds over 1,000 seeds), content (tables, strings, glyphs), sound (layer 10), browser (a first
-  shift through real input, Node/browser determinism, the honesty check with GPU read-back proven on two
-  broken builds, screen fixtures with layout checks).
-- Exit evidence: rule tests for the counter and total (`tests/rules/world.test.ts`,
-  `tests/rules/toy.test.ts`); the real-input test `tests/e2e/toy.lock.spec.ts` (clock in, pluck, walk to
-  the chute, pour, get paid); screenshots looked at, listed in `docs/screenshots/m1/README.md`.
-
-### Done in M2 (exit met 2026-12-10)
-- Simulation: the catalog table for the whole game (planned rows marked; `src/content/catalog.ts`),
-  purchases and derived stats, certificates with credit when stuck (D40), brush strokes and the scraper
-  with its loaded-blade slowdown (D38), funnel, intake and instant deposit (D39), tube inlets and ant
-  colonies placed and moved for a full refund (D42, D43), tiles and Clean Sweep paid at once (D44), the
-  activity record and history ring behind the Time Clock (D45), the payback estimate (D46), save format 2
-  with migration from format 1 (D48).
-- Balance simulator: the three model players as bots that drive the real simulation through the input
-  frame (D35; `tools/balance/bot.ts`, `policies.ts`, `models.ts`), the bands (`bands.ts`) and the runner
-  (`run.ts`: `--quick` for `npm run check`, the matrix writes `docs/BALANCE.md` and `docs/balance/*.csv`).
-  Prices fitted to planned purchase times (D34; `fit.ts`, `design.ts`); pouch, pour and ant values
-  resized to the work (D47); the scraper gated by the bus tub (D49).
-- Result: every gated band met on all five seeds (share 0.121-0.132% at 0:30, 0.70-0.81% at 1:00; first
-  inlet 19:04-19:53; zone 2 certificate 19:16-20:06; first crew 21:07-21:56; player's own work at least
-  59.6% of removal in every 30-minute window). The reference player finishes the oldest zone first (D52):
-  zone 1 is done at about 0:28 and zone 2 at about 0:55.
-- Tests added in M2: `tests/rules/economy.test.ts` (buying and refusals, the path rule, certificates,
-  credit, Clean Sweep, zone bonus, placement, ants, and 45 minutes of the reference player checked every
-  tick), `area-tools.test.ts` (brush discs and stroke rate, scraper strip and slowdown),
-  `timeclock.test.ts` (activity record, snapshot ring, payback estimate), save format 2 round trip,
-  refusals and the format 1 migration (`serialize.test.ts`), `tests/content/catalog.test.ts` (the
-  brief's skeleton, the 10% rule, the surface arithmetic), `tests/tools/yardstick.test.ts` (model players,
-  policies and band limits pinned to the brief).
-- Tuning aids (not in the pipeline): `tools/balance/try.ts` (one run, a line a minute), `probe.ts` (where
-  the time goes in a window), `paybacks.ts` (every open item's payback at a minute), `fit.ts`.
-- The player-facing side (commits dc7bd797, bd8fe454): the Supply Locker catalog screen (cards with
-  state, payback line, PAID stamp, hold to buy, blinking branch tabs; D53), the Interact order and
-  placement mode with a ghost (D54), tool switching and the lane lock with the scraper's lane guide
-  (D55), inlets and colonies drawn with honest ant trails (D56), the brush and the scraper blade in
-  view, the Time Clock (activity shares, rates by source with trend arrows, removal sparkline, one
-  suggestion; D45, D57), the heads-up rates panel once a crew exists (D58), ten new synthesised sounds
-  (D62). Autosave 1.5 s after a purchase.
-- Tests added for it: `tests/rules/clockdata.test.ts` and `uilogic.test.ts` (Time Clock data, card
-  values and stat formats, row states, visible items, ant march, lane guide), the real-input test now
-  buys an item at the Supply Locker and comes back to play (`tests/e2e/toy.lock.spec.ts`, @check), eight
-  new staged screens with layout checks (`tests/e2e/screens.spec.ts`), the sound bank test covers every
-  kind (D62). Screens looked at: `docs/screenshots/m2/README.md`.
-
-- Saves and the title screen: three slots, each with its newest save and three backups of different
-  ages (the previous save, one 10-20 minutes of play old, the session's start; D64), CRC-32 sums per part
-  and per record, damage detected and the newest good backup offered with a plain explanation, the
-  damaged save kept and exportable (D65, D66), a Web Lock per slot (D71), export and import as a file
-  (D67), Clear with a confirmation, persistent storage asked on the first shift click, a plain note and
-  working export when storage is missing or full (D72), the older single save moved into slot 1 (D74),
-  autosave every 30 s, after purchases, certificates and finished zones, and when the page is hidden
-  (D69). A save keeps the main thread at most a few ms at a stretch: only changed regions are encoded,
-  many are copied and encoded a slice at a time, and the untouched world's parts are made while the
-  title is up so a new shift's first save encodes nothing (D70). The run log with CSV export from the
-  Time Clock (D68, D81).
-  The title screen with Continue, New shift, three time cards, Settings, Credits and a language switch
-  (D73); the settings screen built from a table of what already works (D75); credits naming every tool,
-  library and font with its licence and a marked placeholder for the maker. Break card actions
-  (settings, export, leave to the title), keyboard and pad navigation of every menu (D76, D77), and the
-  late pointer lock handed back (D78).
-- Tests added for it: `tests/rules/slots.test.ts` (19: CRC-32 and base64, every part sealed, only
-  changed regions encoded again, a new shift's first save from the prepared parts, the game captured
-  at once while play goes on, the save file round trip and refusals with no settings inside it, backup rotation and ages over
-  50 minutes, the session backup, time cards, damage by checksum and by numbers that do not add up,
-  recovery keeping the damaged save, no good backup, foreign saves kept, a slot open in another tab, a
-  full disk, import into another slot, the legacy move, the run log), and `tests/e2e/saves.spec.ts` in
-  the browser: the save round trip through real
-  clicks with persistent storage asked on that click (@check, an M2 exit item), a save soon after a
-  purchase clicked at the Supply Locker and at once when the page is hidden, the autosave budget
-  (median of several saves), a damaged save recovered from its backup, two tabs on one slot, export
-  and import (including a junk file), Clear with its confirmation, play without storage, the run-log
-  CSV, a Turkish browser starting in Turkish with the language changed on the title and in settings,
-  the title by keyboard alone, and the title, settings and credits screens in English and Turkish with
-  the layout check. A credits test checks that every package the game is built with is credited with
-  the licence it declares; `strings.test.ts` checks the language picked from the browser's list.
-  Screens looked at: `docs/screenshots/m2/README.md`.
-- Layer 8 begins: `tests/budgets/save.test.ts` times saving in Node (D80), run by `npm run verify`.
-- Evidence: see the ledger entries for SAVE-001 to SAVE-013, ONB-006, LOC-012, TECH-026, TECH-040,
-  TECH-041 and TECH-051.
-
-- Content tables for the rest of the game, first values, every row marked planned (D82):
-  `src/content/crew.ts` (the four crew types with caps, control and arrival windows), `finds.ts` (24
-  finds in the world generator's zone order plus the Hair, each with stars and a small permanent
-  bonus, three also paying dollars), `milestones.ts` (the 1-2-5 ladder, the tenths with a few extra
-  shares, the countdown; D84), `tickets.ts` (40 tickets: the tutorial four, then one every 7.3 minutes
-  of the planned curve; slots and swap; D85), `perks.ts` (24 rule-changing perks costing exactly the 154
-  stars of a complete run), `moments.ts` (mug drip, housefly, lunch rush), `achievements.ts` (33 plaques
-  and two Second Helping badges), `beats.ts` (46 planned beats with target times, median gap 5 minutes,
-  longest 14). The planned progress curve `PLAN_SHARE` in `tools/balance/design.ts` (D83) places them;
-  three plan times moved to keep the beat gaps under 15 minutes (D86). The balance report lists the
-  planned beats beside the measured ones.
-- Tests added for it: `tests/content/systems.test.ts` (21: shapes, unique ids, planned marks, crew caps
-  against the catalog and the colony rule, finds against the house donut's placements, milestone
-  spacing on the planned curve, ticket pace, certified-zone and tool requirements, the star budget, the
-  beat cadence and its agreement with the plan); `tests/tools/yardstick.test.ts` gained three saving
-  tests that probe the reference run each minute: the reference player saves for a gate 89 s away and
-  not 91 s away, takes the best payback four times in five, and the expert waits 179 s for the best
-  buy and not 181 s (each fails when its number is changed in the policy; checked by mutation).
-- Two more planned tables: `src/content/daylight.ts` (the four time-of-day stages; the renderer now
-  reads its light from the morning row, values unchanged) and `party.ts` (the Staff Party Fund's eight
-  decorations). Their tests check the thresholds, that no stage is darker than nine tenths of the
-  morning (a deliberately dimmed stage fails it), and the fund's rising totals.
-- Fixtures (D87): `tools/balance/fixtures.ts` plays the reference player from a fresh house-seed game
-  to 5 minutes, 30 minutes, 2 hours, 4 hours or one sprinkle left; the test hooks load them in the page
-  (`__hts.fixture`) and take game time in milliseconds (`advanceMs`). The balance runner and the
-  fixtures share their per-tick bookkeeping (`settleTick`), and the 5- and 30-minute fixtures are, hash
-  for hash, the states of the reference run (skipping the bot's bookkeeping breaks the test).
-
-- Exit: the first independent review (a fresh subagent with no part in the build) found five things,
-  all fixed in 982088ef: the HUD's dollars a minute after a Continue (D89), the credit in view (D89),
-  the Supply Locker's lamp (D90), the scraper's notice at an uncertified zone (D91), and the early
-  paybacks, which are repriced in M3 (D93; reported, not gated, in M2). `npm run verify` passed all 12
-  steps in 792 s (`docs/VERIFY_REPORT.txt`) once the test servers stopped tripping over Vite's lock
-  (D94).
-
-### Done in M3 (exit met 2026-12-10)
-- Built on a local work branch while M2's exit ran (merged into the main branch next): hookup and the crumb vac; the
-  Glazier with its hopper and self-unloading; tube rides between inlets (tube pass), the pager and the
-  zipline; suction posts; busbots sweeping blocks in lanes with the duty a trip to the nearest inlet
-  leaves them, and the route planner (a waiting planned bot looks again about once a second); moving
-  anything placed in one go; save format 3 with migration from 2. The M3 catalog rows stayed planned
-  (not offered) until their interface was in; they are now unmarked (below).
-- Away progress (rules): `src/sim/away.ts` credits an absence as crew time a second at a step, at most
-  `awayMinutes` (30; the night-shift perk doubles it), stopping early when the crew run out of work;
-  the credited time goes on the shift clock and into the Time Clock's record; the player's tools stop.
-  The page measures the absence on the wall clock (`src/platform/away.ts`: hidden to visible, and the
-  last save to a Continue; a clock that went backwards counts as nothing, a jump is held to a day and
-  then capped by the rules) and sends one `away` command; the "while you were away" receipt
-  (`src/ui/away.ts`) prints what the crew did. An imported shift is stamped with the import time.
-- Balance to 2:00 (D105-D109). The model players use the vac, the Glazier (bands of lanes over fresh
-  glaze), hookup, tube rides, the pager, posts and busbots, and move inlets and crew on the map. The
-  payback pass: friction levels (pouch, funnel, intake, hopper, walking, skates) are their own kind,
-  outside the payback band; rows that earn nothing state a worth; the start of the band is the first
-  five minutes; a new tool's levels are judged at the time the tool will get; crew levels wait for the
-  crew they improve; the Glazier starts at 3.3 m and 5.6 m/s so that it opens ahead of a full vac; a
-  new post is judged at its full pull. The rest of the policy matrix (best payback, cheapest first,
-  random, the saver, the far-zone rusher, no crew, the crew manager) runs beside the three model
-  players, one worker thread a core (`tools/balance/pool.ts`; 50 runs of 2:02 in about 50 s), and the
-  report reads the matrix's finishing bands early, as a pace against the reference
-  (`docs/balance/policies.csv`). With the M3 rows played as built (`HTS_UNPLAN=m3 npm run balance`)
-  every gated band is met on all five seeds: 0.75-0.86% removed at 1:00 and 8.1-8.7% at 2:00; the
-  player's own work at least 54% of every half hour; payback medians of 6-8 minutes in the first half
-  hour and 13-19 minutes after, with no level over three times its half hour's median and a start
-  median of 77-108 s; purchase gaps 44-46 s (median) and at most 3:17.
-
-### The M3 interface
-- Drawn and played: the vac in the hand with its cone on the glaze and pulled pieces flying into the
-  nozzle; the Glazier with its third-person camera (and a seat view), its hopper and self-unloading;
-  tube rides and the zipline seen from inside; suction posts pulling; busbots sweeping their lanes and
-  driving to the inlet to unload (D110); the waypoint on the compass and in the world.
-- The map (D111-D113; `src/ui/map.ts`, `src/ui/mapgeom.ts`): the frosting unrolled onto a placemat ring
-  with the Pass at six o'clock; coverage from the per-tile counts, zone outlines and numbers, inlets,
-  posts and colonies with their reach, busbots with their blocks, the zipline, the waypoint and the
-  player; zoom 1-8x and pan; set and clear a waypoint (kept in the save with the screen memory), move
-  anything placed for a full refund, give a busbot a block, ride the tube to another inlet (Interact at
-  an inlet opens it). Mouse, keyboard and gamepad all work it; M (pad View) closes it straight back to
-  play. The busbot list and a key on the side.
-- The Time Clock and the heads-up panel have a row for each crew hired: ants, busbots, suction posts;
-  the graph's second line is all crew.
-- Every M3 catalog and crew row is unmarked: the shipped game offers them, and a plain
-  `npm run balance` plays them (every gated band met on the house seed in `npm run check`).
-- Tests: `tests/rules/mapgeom.test.ts` (the projection: rims, the Pass at six o'clock, every tile on the
-  image, headings, reach circles, blocks), `tests/e2e/map.spec.ts` (real keys and clicks: a waypoint set
-  and cleared, zoom, an inlet moved, a busbot given a block, M closing to play, a tube ride chosen on
-  the map, the zipline, a waypoint kept with the shift), the Time Clock rows in
-  `tests/rules/clockdata.test.ts`, screen moments for the vac, the Glazier (and its seat), a post,
-  busbots, the zipline and a ride on it, a tube ride, the map (whole, zoomed with a busbot being given a
-  block, in Turkish), the Time Clock and the heads-up panel at two hours.
-
-- Sounds (D114): the vac's motor and a texture for what it pulls, the Glazier's engine (by speed,
-  settling when parked) and its deck, a whoosh for a tube ride, the zipline's pulley, busbot chirps,
-  and the pouch's cues reused for the Glazier's hopper; every hum stops while the world is stopped.
-  `tests/sound/bank.test.ts` renders each one and drives the cues through a recording stand-in for the
-  audio engine.
-- Browser tests for away progress (`tests/e2e/away.spec.ts`: a shift continued twenty minutes after
-  its last save, and a page hidden for ten minutes, both credited to the crew only, with the receipt
-  read and closed) and for the Glazier and the M3 lines (`tests/e2e/ride.spec.ts`: its key climbs on
-  with the hint on climbing off; the camera sits behind it by default, does not turn with it unless
-  that option is on, sits in the seat when chosen; another tool's key climbs off; hooked up near an
-  inlet, the tube prompt at an inlet with the pass, the zipline prompt at its tower). The map spec
-  also reads the tube ride's travel line. The balance report is regenerated with the M3 rows as
-  shipped.
-- Budgets (D116, D117): 30 minutes away with the crew at its caps takes 54 ms (median of five; budget
-  250 ms), and the crew soak, ten minutes of the reference player's game at 2:00 raised to every cap
-  (8 inlets, 8 colonies, 8 posts, 8 busbots, every tool row maxed), averages 0.010 ms a tick (budget
-  1.5 ms), with the player and every crew type still removing in the last minute and the count
-  conserved every minute. Both timed in plain Node in a child process (`tests/budgets/time.ts`). The
-  crew's tile caches became numeric with a cursor past finished tiles, which halved the absence; the
-  state hashes are unchanged.
-- With the pager the Supply Locker still opens anywhere, but the "Tab Supply Locker" reminder shows
-  only at the Pass instead of for the rest of the game (D119; checked in `ride.spec.ts`).
-- The browser tests' occasional out-of-memory kills are explained and gone (D120). The headless shell's
-  emulated pointer lock sends a page that holds the pointer about 50,000 input messages a second; on a
-  busy machine the page could not drain them and grew by gigabytes (not the game, and not audio: the
-  same with the frame skipped and the AudioContext never started). In the shell project the browser
-  now refuses the lock and the game looks around by dragging, its own fallback; the lock is still
-  tested in full Chromium. The locker test beside three busy loops, which reached 6 GB in 72 s before,
-  stayed under 320 MB.
-- The second hour's unlocks arrive when the tables say (D121): the reference player buys the vac at
-  71-75 minutes (was 66-69; table 70-80), busbots at 77-81 (about 1:20), suction posts at 105-110 (about
-  1:50) and the Glazier at 117-122 (about 2:00). 25 rows repriced with the payback fit and the path
-  rule; nothing bought in the first 53 minutes changes price; every gated band met on every seed.
-
-### M3 exit
-- Two independent reviews by fresh subagents with no part in the build: one of the simulation and the
-  saves, one of the interface and its glue. Fixed from the interface review: a thing picked up could fall
-  out of the hand when a frame was drawn before the tick that applied the pickup
-  (`tests/rules/interact.test.ts`); the map zooms by the character typed and names its keys by the
-  keyboard's layout; hints no longer appear from behind a menu; Interact on yourself closes the map
-  (D124); the pour and the hopper each have a rattle of their own, so one ending does not stop the other;
-  the compass marks are labelled in both languages and allocate nothing a frame; a second absence is added
-  to a receipt still on screen, and one held to a day reads "at least 24 h 0 min" (D125); a busbot given
-  the block it is sweeping keeps its place (D125). Fixed from the simulation review: a hidden page closed
-  later lost the time it spent hidden (D125); a parked Glazier moved at -0 and changed the hash on a round
-  trip; waiting busbots searched all 1,024 blocks once a second (D126); `place` accepted a kind that does
-  not exist; the ant lines and the posts' targets lagged a pickup or a move (D126).
-- Found while looking at the screenshots: the wages, the heads-up panel and the Time Clock read the
-  rates on three clocks and disagreed by a few cents; now they share one reading (D122). And the break
-  card left the world running, against the brief; now it is the pause menu and stops the world, while
-  the catalog, the map and a click-to-resume prompt leave it running (D123; `tests/e2e/pause.spec.ts`,
-  `tests/e2e/pause.lock.spec.ts`), with the reticle and the play prompt out of the way under it (D127).
-- Budgets at the exit, in Node: 30 minutes away with the crew at its caps (now with every busbot given a
-  block) 72.9 ms, and an absence with five of the eight busbots waiting for a block 8.4 ms (383 ms
-  before D126), both medians of five against 250 ms; the crew soak averages 0.015 ms a tick against
-  1.5 ms.
-- Screens looked at: `docs/screenshots/m3/README.md` (the vac, the Glazier, a post, busbots, the
-  zipline, a tube ride, the map, the Time Clock and the panel two hours in, the away receipt, the break
-  card and the click-to-resume prompt).
-- `npm run verify`: all 12 steps passed in 1,234 s on 2026-12-10 (`docs/VERIFY_REPORT.txt`).
-
-### Open problems
 - The casual model reaches 0.26-0.29% by 1:00 and the reference's 1:00 share at a pace of 1.52-1.59
   (the policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in
   4:15-5:00 the reference finishes. Its pace closes up over the run because crew work does not depend
