@@ -2559,3 +2559,151 @@ Numbered, newest last. One or two sentences of reasoning each.
   stars." The receipt, reprinted, shows five stars and the five-star line. The browser test checks this
   with the real key on the reference shift, where Last Call never points to the Hair, so the card is
   four stars at the bell.
+- **D178. Achievements are conditions on the state, earned once and kept (M5, task M5d).**
+  - *What earns one.* Each row of `src/content/achievements.ts` names a condition on the state: a kind,
+    and where needed a count or a catalog row. `src/sim/achieve.ts` looks at every condition after every
+    tick and every command. Each one that has come true is earned once: the tick goes into the save
+    (`s.ach[i] = tick + 1`) with an `achievement` event, and nothing is ever taken back. Reading the state
+    rather than the events means that nothing is missed when events are folded together (time away). It
+    also means that a save from before the plaques (schema 6) catches up quietly as it loads, with no
+    card or sound for what it had already earned.
+  - *Thirty-three plaques and two badges.* The plaques are:
+    - the first pluck, pour, purchase and clean tile;
+    - each new tool, the first inlet and each of the four crew types;
+    - one, five and ten zones; one find and all 24 (the Hair is not counted), and the Hair itself;
+    - five tickets and all forty (the tutorial's four count);
+    - a first popping-candy chain, and one of 150 pieces;
+    - a perk taken, and a perk put back; a housefly shooed;
+    - half the donut, the catalog bought out, the Staff Party Fund's first decoration, Last Call and the
+      bell.
+
+    None asks for speed, perfection, a count of repetitions or idle hours: every count is either "all of"
+    a table (zones, finds, tickets) or one deed (one chain of 150). The two Second Helping badges (finish
+    one; finish one with No Crew) are kept apart from the plaques, as the brief asks, and a first shift's
+    bell earns neither.
+  - *New counts in the save (schema 7).* The largest chain, counted once it has burnt out; the perks taken
+    and put back; the fund's opening and the decorations up. The schema 6 migration counts one piece for a
+    chain that has already gone off and takes the perks held as taken.
+  - *In one normal first playthrough.* The balance report now records each run's plaques. Every plaque but
+    two must be earned by some run of the policy matrix by the bell (gated, "Plaques" in
+    `docs/BALANCE.md`). On the house seed the reference earns 30 of 33 (the bell at 4:27) and the
+    completionist 31 (the bell at 4:17). The two left out of the gate ask for one deliberate act, and no
+    model player is written to do either: the Hair, which only the fully upgraded fork finds and which can
+    also be found after the ending (14 of the 55 runs of the matrix still happen on it before the bell,
+    though the reference on the house seed does not); and a perk put back on the perk board, which is free
+    at any time. `tests/rules/achieve.test.ts` earns both by those acts, and `tests/e2e/ending.spec.ts`
+    picks up the Hair by the real key.
+  - *Test.* `tests/rules/achieve.test.ts` (each condition, once, with its event; a count one short earns
+    nothing; the badges only on a Second Helping; kept ones not earned again; schema 7 round trip,
+    refusals and migration), `tests/content/systems.test.ts` (about thirty plaques; every count within its
+    table).
+- **D179. The Staff Party Fund (M5, task M5d).**
+  - *What it is.* Once the catalog is bought out (every row offered on the shift at its last level),
+    nothing is left to spend wages on, and the money in hand is the fund. Nothing is taken from it and
+    nothing is spent: each of eight totals the money passes puts up one decoration at the Pass for good.
+    In order, from $10M to $430M: bunting over the counter, balloons tied to the service bell, string
+    lights along the ticket rail, a WELL DONE banner on a gantry over the back of the Pass, a cake on the
+    Time Clock, new records in the jukebox window, confetti, and a mirror ball that turns slowly. The
+    confetti waits for the bell and falls over the Pass at the ending.
+  - *Cosmetic only.* It changes no number and gates nothing, and any money still in hand is the player's
+    as before. The totals follow the income measured after the buy-out (tens of millions of dollars a
+    minute). On the house seed the reference opens the fund at 4:13 and puts up all eight before its
+    bell at 4:27; the completionist opens it at 4:02. The expert rings the bell at 3:27, before buying the
+    catalog out, and never sees it: the fund is a treat for a player who keeps going, not a step on the
+    way.
+  - *On screen and in the ear.* The opening and each decoration have a notice under the counter and a
+    party horn, rising a little with each decoration. The money box is labelled "Staff Party Fund" and
+    shows the total for the next decoration. The receipt lists the decorations up at the bell.
+  - *Saved* in schema 7 (`fundAt`, `party`); `src/sim/party.ts` opens it and puts the decorations up
+    after every tick and every command. Test: `tests/rules/achieve.test.ts` ("the Staff Party Fund":
+    opens only at the buy-out, once; each decoration in order; no money taken; opens on the last
+    purchase itself).
+- **D180. The continued save, the Second Helping and No Crew (M5, task M5d).**
+  - *After the bell* the shift stays open on the clean donut. The player can walk, look, pick up the Hair
+    and reprint the receipt. A save loaded after its ending stages nothing again (D174).
+  - *A Second Helping* is offered from the receipt ("Second Helping…") and from a finished shift's time
+    card on the title screen. It is a new state, not the old one emptied:
+    - a new donut from a new seed, drawn from the browser's random source at the edge (never the house
+      seed; the simulation itself never draws anything);
+    - the catalog, money, tickets, finds and zones start again;
+    - the perks held at the bell are kept with the stars they cost, booked to a new `kept` source so that
+      each can still be put back for its stars;
+    - the plaques and badges earned are kept (`ACH_KEPT`) and stay up at the Pass; only the missing ones
+      can be earned.
+  - *Where it goes.* Into the first empty slot. When there is none, and only if the player says so, it
+    goes into the finished shift's own slot; its best time stays on the device and its plaques come
+    along. Nothing is overwritten without asking.
+  - *No Crew* closes the crew branch. Its tab is hidden, its rows are refused with a reason, and the
+    buy-out (and so the fund) needs only the rows offered. Its plaques say "No crew on this shift" and
+    cannot be earned there, but the ones kept from an earlier shift stay up. Finishing a No Crew shift
+    earns both badges.
+  - *Test hook.* In test builds `?seed2=` fixes the Second Helping's donut.
+  - *Test.* `tests/rules/achieve.test.ts` ("the Second Helping", "No Crew"), `tests/rules/receiptdata.test.ts`
+    (the kind of shift, the plaques and badges, the fund), `tests/e2e/seconds.spec.ts` (from the receipt
+    to a No Crew shift in the next slot, the crew tab gone, the title's cards, the card's own offer),
+    `tests/e2e/ending.spec.ts` (after the ending the Hair is picked up by the real key and its plaque goes
+    up).
+- **D181. Best times are kept on the device, per kind of shift (M5, task M5d).** The brief keeps best
+  times per mode on the device. They live beside the settings (`hts.best.v1` in local storage), not in a
+  save, so that clearing or replacing a slot never takes one away. A best time is the shift clock at the
+  bell (`endTick`, which includes credited away time; the shift clock the brief's best times use). One is
+  recorded when the bell rings, when a finished shift is opened and when a Second Helping starts from
+  one, so a shift finished on an older build still counts. The receipt names the kind of shift, the best
+  for it and, when this shift set it, says so. Test: `tests/e2e/seconds.spec.ts` (the record after the
+  bell, and on the receipt).
+- **D182. Plaques on screen and in the ear (M5, task M5d).**
+  - *The card.* A plaque earned slides in on a brass card at the right for 4.5 s; a badge is cherry red.
+    Several at once wait their turn, three at most; the last one counts any more ("+2 more on the board
+    at the Pass"). The card hangs clear of the rate panel, and clear of a find's tag when the two come
+    together (the first find earns a plaque). When the panel opens or grows while a card is up (hiring
+    the first crew earns a plaque), the card moves below it. With reduced motion it fades where it hangs.
+  - *The board at the Pass.* Brass plates on a teal board at the back of the Pass, beside the service
+    bell, 7 across and 5 down, with an empty place for each plaque not yet earned and cherry medallions for
+    the badges. The plates are built as geometry rather than as signs in the sign atlas, which is full, and
+    rebuilt only when one is earned.
+  - *The board of commendations.* Interact at the board opens a screen of every plaque. Each one says how
+    it is earned from the start, so none is a guess; its joke line appears once it is earned, with when
+    it was earned on the shift clock ("Earned 1:02:03 into the shift"). A kept plaque says "Earned on an
+    earlier shift", and a crew plaque under No Crew "No crew on this shift". The badges have their own
+    section.
+  - *Sounds.* A plaque: two taps on metal and a brass mallet, at most one every 0.6 s however many come
+    at once. A party horn for the fund (see D179).
+  - *Names in Turkish*, written as Turkish rather than translated:
+    - Second Helping: "Bir Tabak Daha"; No Crew: "ekipsiz";
+    - the Staff Party Fund: "Personel Partisi Kumbarası" ("Parti kumbarası" on the heads-up display);
+    - the board: "Takdirnameler";
+    - the Hair's plaque: "Samanlıkta İğne", on "samanlıkta iğne aramak", as the brief asks.
+  - *The run log stays economic.* Plaques, the fund and its decorations are not logged; each plaque
+    carries its own tick in the save.
+  - *Found by the tests and fixed.*
+    - The crew tab stayed visible under No Crew: the hidden class had no style on tabs.
+    - The plaque card's kind line was 11.5 px, under the 12 px floor.
+    - The mirror ball was drawn at the donut's centre. The scene does not update world matrices by itself
+      (`renderer.ts`), so a mesh placed by its matrix must copy it to its world matrix, as the other views
+      do. The render probe now measures the world matrix the shader draws with, so the test fails without
+      the fix.
+  - *Test.* `tests/rules/plaquedata.test.ts`, `tests/rules/interact.test.ts` (the board offered in front
+    of it only), `tests/sound/bank.test.ts`, `tests/e2e/seconds.spec.ts` (the card, the plate, the board of
+    commendations by the real key, in Turkish; the cards clear of the panel and of each other); screens
+    `plaque-card`, `plaques` (and Turkish), `pass-plaques`, `ending-party`, `ending-receipt-party` (and
+    Turkish) looked at.
+- **D183. A Second Helping is faster, and No Crew can be finished (M5, task M5d).**
+  - *Where the speed comes from.* The brief says a new seed, with the perks kept and the catalog reset,
+    "makes for a faster and different run". The perks are the only head start: every perk held at the bell
+    works from the first minute, and the new shift's stars pick the rest. Everything else starts again.
+    The new seed makes another donut: other zone borders, other places for the sprinkles, the candy veins
+    and the finds, and another last sprinkle. No price, table or band changes for a Second Helping.
+  - *Measured and gated.* The balance report plays a Second Helping on every matrix seed but the house
+    seed. Each starts from the 17 perks the reference held at its bell on the house seed ("Second Helping"
+    in `docs/BALANCE.md`). The reference rings the bell 12 to 18 minutes sooner than on its first shift on
+    the same donut: 4:06:47 to 4:11:20 against 4:22:09 to 4:25:57, 4.6% to 6.9% faster. The no-crew
+    policy finishes a No Crew Second Helping in 6:14:54 to 6:34:47, inside twice the reference's first
+    shift there (8:44:18 to 8:51:55), the brief's band for a player who buys no crew. The report fails if
+    a Second Helping is not faster on any seed, or a No Crew one takes longer than that.
+  - *No other modifiers.* The brief allows more only if every pillar stays true under them; none is
+    added. A longer donut with the same catalog breaks pillar 5, as the brief says. A time to beat would
+    be a timer (pillar 4), and best times are already kept without one. Taking tools away would take away
+    the verbs that make purchases felt (pillar 2) and keep the verb the player's (pillar 3).
+  - *Test.* `tools/balance/run.ts` (the gate above, in `npm run verify`); `tests/rules/achieve.test.ts`
+    ("the Second Helping": a new donut, the catalog, money and finds reset, the perks kept with their
+    stars, the achievements kept; it follows only a finished shift).

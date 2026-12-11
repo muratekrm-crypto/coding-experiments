@@ -4,6 +4,7 @@
 
 import { findItem } from '../content/catalog.ts';
 import { perkIndex } from '../content/perks.ts';
+import { checkAchievements } from './achieve.ts';
 import { buy, checkCredit } from './catalog.ts';
 import { creditAway } from './away.ts';
 import { takeFind, updateFinds } from './finds.ts';
@@ -18,6 +19,7 @@ import { updateMoments } from './moments.ts';
 import { move, pickup, place, type PlaceKind } from './place.ts';
 import { setPerk } from './perks.ts';
 import { movePlayer } from './player.ts';
+import { updateParty } from './party.ts';
 import { checkMilestones } from './stars.ts';
 import { swapTicket, updateTickets } from './tickets.ts';
 import { BTN_USE, type InputFrame, type Sim } from './state.ts';
@@ -48,7 +50,21 @@ export type Command =
   /** Ring the service bell at the Pass (on a clean donut, the ending). */
   | { t: 'bell' };
 
+/**
+ * Apply one command from the player. A command that did something is followed
+ * by the same bookkeeping as a tick: the Staff Party Fund, and any achievement
+ * the change has earned.
+ */
 export function applyCommand(sim: Sim, cmd: Command): boolean {
+  const ok = command(sim, cmd);
+  if (ok) {
+    updateParty(sim);
+    checkAchievements(sim);
+  }
+  return ok;
+}
+
+function command(sim: Sim, cmd: Command): boolean {
   switch (cmd.t) {
     case 'tool':
       // tools are not changed on the way
@@ -141,6 +157,8 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateEndgame(sim);
   checkCredit(sim);
   checkMilestones(sim);
+  updateParty(sim);
+  checkAchievements(sim);
   recordActivity(sim);
   s.p.prevButtons = inp.buttons;
   s.tick++;

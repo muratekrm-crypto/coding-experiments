@@ -63,9 +63,15 @@ export const PERKS: readonly PerkDef[] = [
 /** Stars paid for finishing a zone (each of the ten). */
 export const ZONE_STARS = 2;
 
-/** Where stars come from, in the order GameState.starsBy keeps them. */
-export const STAR_SOURCES = ['milestone', 'zone', 'ticket', 'find'] as const;
+/**
+ * Where stars come from, in the order GameState.starsBy keeps them. 'kept':
+ * a Second Helping brings the perks held at the end of the shift it follows,
+ * with the stars they cost, so that each can still be put back for them.
+ */
+export const STAR_SOURCES = ['milestone', 'zone', 'ticket', 'find', 'kept'] as const;
 export type StarSource = (typeof STAR_SOURCES)[number];
+/** The index of 'kept' in STAR_SOURCES: the stars a Second Helping's kept perks cost. */
+export const STAR_KEPT = STAR_SOURCES.indexOf('kept');
 
 /**
  * The numbers inside the perks' rules. colourChain: two sprinkles touch when

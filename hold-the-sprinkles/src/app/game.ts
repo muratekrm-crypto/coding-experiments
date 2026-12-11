@@ -5,7 +5,8 @@
 import { EYE_HEIGHT } from '../sim/geom.ts';
 import { atPass } from '../sim/catalog.ts';
 import { inletInReach } from '../sim/inlets.ts';
-import { DT, clearDirty, clearFx, createSim, neutralInput, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
+import { DT, attachSim, clearDirty, clearFx, createSim, neutralInput, type GameState, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
+import { secondHelping } from '../sim/seconds.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
 import { SPAWN } from '../content/pass.ts';
@@ -168,6 +169,13 @@ export class Game {
     return sim;
   }
 
+  /** A Second Helping of `mode` on `world` after the finished shift `prev`. */
+  static secondsSim(prev: GameState, world: World, mode: number): Sim {
+    const sim = attachSim(world, secondHelping(prev, world, mode));
+    refreshDerived(sim);
+    return sim;
+  }
+
   static readonly SPAWN_YAW = SPAWN.yaw;
 
   /** Make the drawn view start from the current state (after a load or a staged move). */
@@ -239,8 +247,8 @@ export class Game {
       // a find picked up: time slows for a moment while it rises (not with reduced motion)
       if (ev.t === 'find' && !this.parts.settings.s.reducedMotion) this.slowFor = FIND_SLOW_SECONDS;
       // milestones (and certificates and finished zones) are saved soon after, like purchases; so is a perk
-      // taken or put back, and a find picked up
-      if (ev.t === 'cert' || ev.t === 'zoneDone' || ev.t === 'milestone' || ev.t === 'perk' || ev.t === 'find') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
+      // taken or put back, a find picked up, a plaque earned and the Staff Party Fund opening
+      if (ev.t === 'cert' || ev.t === 'zoneDone' || ev.t === 'milestone' || ev.t === 'perk' || ev.t === 'find' || ev.t === 'achievement' || ev.t === 'fundOpen') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     sim.ev.length = 0;
   }

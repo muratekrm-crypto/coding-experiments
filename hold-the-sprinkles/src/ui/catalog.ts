@@ -9,6 +9,7 @@ import type { StatKey } from '../content/stats.ts';
 import { branchKey, catKey, fmtMoney, fmtPrice, fmtShare, groupKey, t, zoneNameKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
 import { itemState, nextPrice, requirementsMet } from '../sim/catalog.ts';
+import { rowOffered } from '../sim/modes.ts';
 import { freeToPlace, type PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
@@ -32,7 +33,7 @@ export type RowState = 'affordable' | 'near' | 'short' | 'locked' | 'maxed';
 /** The state a row shows: the rules' item state, with "nearly affordable" split out. */
 export function rowState(sim: Sim, idx: number): RowState {
   const st = itemState(sim, idx);
-  if (st === 'planned' || st === 'locked') return 'locked';
+  if (st === 'planned' || st === 'closed' || st === 'locked') return 'locked';
   if (st === 'maxed' || st === 'affordable') return st;
   return sim.s.money >= NEAR_SHARE * nextPrice(sim, idx) ? 'near' : 'short';
 }
@@ -41,7 +42,7 @@ export function rowState(sim: Sim, idx: number): RowState {
 export function branchOpen(sim: Sim, b: Branch): boolean {
   for (let i = 0; i < CATALOG.length; i++) {
     const item = CATALOG[i];
-    if (item.branch === b && !item.planned && requirementsMet(sim, item)) return true;
+    if (item.branch === b && rowOffered(sim.s.mode, item) && requirementsMet(sim, item)) return true;
   }
   return false;
 }
@@ -53,7 +54,8 @@ export function visibleItems(sim: Sim, b: Branch): number[] {
     let locked = 0;
     for (let i = 0; i < CATALOG.length; i++) {
       const item = CATALOG[i];
-      if (item.branch !== b || item.group !== g || item.planned) continue;
+      // planned rows, and the crew under the No Crew modifier, are not offered at all
+      if (item.branch !== b || item.group !== g || !rowOffered(sim.s.mode, item)) continue;
       if (!requirementsMet(sim, item)) {
         if (locked >= LOCKED_SHOWN) continue;
         locked++;
@@ -260,6 +262,10 @@ export class CatalogScreen {
     this.isOpen = true;
     this.seenLocker = true;
     this.root.classList.remove('hidden');
+    // a branch this shift offers nothing from (the crew, under the No Crew modifier) has no tab
+    const mode = this.host.sim().s.mode;
+    for (const [b, tab] of this.tabs) tab.classList.toggle('hidden', !CATALOG.some((c) => c.branch === b && rowOffered(mode, c)));
+    if (this.tabs.get(this.page)?.classList.contains('hidden')) this.page = BRANCHES.find((b) => !this.tabs.get(b)?.classList.contains('hidden')) ?? this.page;
     this.showPage(this.page, false);
     this.paybackIn = 0;
     this.frame(0);
@@ -333,7 +339,7 @@ export class CatalogScreen {
   private buyOnce(row: Row, first: boolean): void {
     const sim = this.host.sim();
     const st = itemState(sim, row.idx);
-    if (st === 'maxed' || st === 'locked' || st === 'planned') return;
+    if (st === 'maxed' || st === 'locked' || st === 'planned' || st === 'closed') return;
     // Repeats stop quietly when the money runs out; the first press says why.
     if (st !== 'affordable' && !first) return;
     this.host.send({ t: 'buy', item: row.item.id });
@@ -353,6 +359,15 @@ export class CatalogScreen {
     else if (!down) this.stopHold('key');
   }
 
+  /** The next branch with a tab shown, going `dir` from branch `i` round the row. */
+  private nextTab(i: number, dir: 1 | -1): Branch {
+    for (let k = 1; k <= BRANCHES.length; k++) {
+      const b = BRANCHES[(i + dir * k + BRANCHES.length * k) % BRANCHES.length];
+      if (!this.tabs.get(b)?.classList.contains('hidden')) return b;
+    }
+    return BRANCHES[i];
+  }
+
   /** Gamepad and keyboard navigation from the screen manager. */
   nav(n: UiNav): void {
     if (!this.isOpen) return;
@@ -367,11 +382,11 @@ export class CatalogScreen {
       }
       case 'left':
       case 'tabPrev':
-        this.showPage(BRANCHES[(i + BRANCHES.length - 1) % BRANCHES.length], true);
+        this.showPage(this.nextTab(i, -1), true);
         break;
       case 'right':
       case 'tabNext':
-        this.showPage(BRANCHES[(i + 1) % BRANCHES.length], true);
+        this.showPage(this.nextTab(i, 1), true);
         break;
       case 'accept': {
         const row = this.order[this.focus];

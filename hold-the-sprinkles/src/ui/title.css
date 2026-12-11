@@ -319,6 +319,14 @@
   border-color: var(--teal);
 }
 
+/* a Second Helping says so on its card */
+.tc-stamp.mode {
+  font-size: 0.85rem;
+  color: var(--choc);
+  border-color: var(--choc);
+  transform: rotate(-2deg);
+}
+
 .tc-busy {
   padding: 0 0.4rem;
   font-family: var(--font-mono);
@@ -356,6 +364,10 @@
   line-height: 1.55rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.tc-line.finished dd {
+  color: var(--cherry);
 }
 
 .tc-empty {

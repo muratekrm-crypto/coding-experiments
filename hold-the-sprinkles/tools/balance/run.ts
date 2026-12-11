@@ -16,11 +16,13 @@ import './unplan.ts';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { BEATS } from '../../src/content/beats.ts';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
 import { CATALOG_LEVELS, beatGaps, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { runAll, type Job } from './pool.ts';
@@ -48,7 +50,8 @@ export function capMin(model: PolicyId): number {
  * one is open. An id leaves this list once its band is met on every seed; the
  * list is empty at the M5 exit.
  */
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise', 'removal.rising', 'stars.share']);
+// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%)
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise', 'removal.rising']);
 /** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
 const TWO_HOURS_MIN = 122;
 /** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
@@ -75,6 +78,23 @@ function usd(mc: number): string {
   return d >= 100 ? `$${Math.round(d).toLocaleString('en-US')}` : `$${d.toFixed(2)}`;
 }
 
+/**
+ * The plaques that ask for one deliberate act which no model player is written to do (D178): the Hair, which only
+ * the fully upgraded fork finds, looked for on purpose, and a perk put back on the perk board. Every other plaque
+ * must be earned by some player of the matrix by the bell; these two are earned by those acts in the rules tests
+ * (tests/rules/achieve.test.ts).
+ */
+const PLAQUES_BY_CHOICE: ReadonlySet<string> = new Set(['theHair', 'refund']);
+
+/** The plaques (not the Second Helping badges) with their index in the table. */
+const PLAQUE_ROWS = ACHIEVEMENTS.map((a, i) => ({ id: a.id, i, badge: a.badge === true })).filter((x) => !x.badge);
+
+/** A run's plaques by the bell: how many, and which are missing. */
+function plaquesOf(r: RunResult): { n: number; missing: string[] } {
+  const missing = PLAQUE_ROWS.filter((p) => r.plaques[p.i] < 0).map((p) => p.id);
+  return { n: PLAQUE_ROWS.length - missing.length, missing };
+}
+
 function quick(): void {
   const r = runModel(HOUSE_SEED, 'steady', capMin('steady') * 60);
   const bands = steadyBands(r);
@@ -97,6 +117,8 @@ function quick(): void {
     if (!b.pass) failed++;
     console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}, to ${TWO_HOURS_MIN} min: ${b.value}`);
   }
+  const pl = plaquesOf(r);
+  console.log(`note  plaques by the bell: ${pl.n} of ${PLAQUE_ROWS.length}${pl.missing.length ? ` (not: ${pl.missing.join(', ')})` : ''}; the matrix gates them`);
   const ending = r.finish === null ? `no bell by ${fmtHms(r.secs)}` : `the bell at ${fmtHms(r.finish)}`;
   const opened = open ? `; ${open} band(s) open until the M5 exit` : '';
   console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
@@ -231,6 +253,39 @@ async function matrix(): Promise<void> {
   for (const r of all) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
   const untaken = [...takers].filter(([, who]) => who.size === 0).map(([id]) => id);
   if (untaken.length) failed++;
+  // every plaque earned by at least one run of the matrix by the bell, but the two earned by choice (D178)
+  const earners = PLAQUE_ROWS.map((p) => {
+    const by = all.filter((r) => r.plaques[p.i] >= 0);
+    return { id: p.id, runs: by.length, first: by.length ? Math.min(...by.map((r) => r.plaques[p.i])) : null, players: new Set(by.map((r) => r.model)).size };
+  });
+  const unearned = earners.filter((e) => e.runs === 0 && !PLAQUES_BY_CHOICE.has(e.id)).map((e) => e.id);
+  if (unearned.length) failed++;
+  // Second Helpings (D183): from the reference's house shift, its perks kept, on every other matrix seed: the
+  // reference's is faster than its first shift on the same donut ("a faster and different run"), and No Crew
+  // finishes within twice the reference's first shift there (the brief's band for a player who buys no crew)
+  const houseShift = steady.find((r) => r.seed === HOUSE_SEED)!;
+  const helpSeeds = MATRIX_SEEDS.filter((x) => x !== HOUSE_SEED);
+  const helpJobs: Job[] = [];
+  for (const seed of helpSeeds) {
+    helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, from: { mode: MODE_SECONDS, perks: houseShift.perksHeld } });
+    helpJobs.push({ seed, model: 'nocrew', secs: capMin('nocrew') * 60, from: { mode: MODE_NO_CREW, perks: houseShift.perksHeld } });
+  }
+  const helps = await runAll(helpJobs);
+  const helpRows = helpSeeds.map((seed) => {
+    const first = refOf(seed).finish;
+    const again = helps.find((r) => r.seed === seed && r.model === 'steady')!;
+    const solo = helps.find((r) => r.seed === seed && r.model === 'nocrew')!;
+    return {
+      seed,
+      first,
+      again: again.finish,
+      solo: solo.finish,
+      faster: first !== null && again.finish !== null && again.finish < first,
+      soloIn: first !== null && solo.finish !== null && solo.finish <= 2 * first,
+    };
+  });
+  const helpMissed = helpRows.filter((x) => !x.faster || !x.soloIn);
+  if (helpMissed.length) failed++;
 
   mkdirSync(outDir, { recursive: true });
   const summaryFile = join(outDir, 'summary.csv');
@@ -349,6 +404,29 @@ async function matrix(): Promise<void> {
   for (const [id, who] of takers) L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} |`);
   L.push('');
 
+  // ---- Second Helping: faster than the first shift; No Crew within twice the reference (D183)
+  L.push('## Second Helping', '');
+  L.push(`A Second Helping starts from the reference's house shift, with the ${houseShift.perksHeld.filter((x) => x === 1).length} perks it held at the bell, on each other seed of the matrix. The reference's must ring the bell before its first shift on the same donut does (the brief: "a faster and different run"), and the no-crew policy's No Crew Second Helping within twice the reference's first shift there (the brief's band for a player who buys no crew). ${helpMissed.length === 0 ? '**Met on every seed.**' : `**MISSED** on ${helpMissed.map((x) => seedName(x.seed)).join(', ')}.`}`, '');
+  L.push('| Seed | First shift (reference) | Second Helping (reference) | Change | No Crew (no-crew policy) | Twice the first shift |');
+  L.push('|---|---|---|---|---|---|');
+  for (const x of helpRows) {
+    const change = x.first !== null && x.again !== null ? `${(((x.again - x.first) / x.first) * 100).toFixed(1)}%` : '-';
+    L.push(`| ${seedName(x.seed)} | ${fmtMin(x.first)} | ${fmtMin(x.again)}${x.faster ? '' : ' **MISSED**'} | ${change} | ${fmtMin(x.solo)}${x.soloIn ? '' : ' **MISSED**'} | ${x.first === null ? '-' : fmtMin(2 * x.first)} |`);
+  }
+  L.push('');
+
+  // ---- plaques: each earned in a normal first playthrough (ACH-001), over the whole game
+  const houseRef = houseShift;
+  L.push('## Plaques', '');
+  L.push(`Every plaque is earned by at least one run of the matrix by the bell, except the ${PLAQUES_BY_CHOICE.size} that ask for one deliberate act no model player is written to do (${[...PLAQUES_BY_CHOICE].join(', ')}; D178). ${unearned.length === 0 ? '**Every other plaque was earned.**' : `**MISSED**: earned by nobody: ${unearned.join(', ')}.`} The reference earns ${plaquesOf(houseRef).n} of ${PLAQUE_ROWS.length} on the house seed.`, '');
+  L.push('| Plaque | Runs that earn it | Players | Earliest | Reference, house seed |');
+  L.push('|---|---|---|---|---|');
+  for (const e of earners) {
+    const ref = houseRef.plaques[PLAQUE_ROWS.find((p) => p.id === e.id)!.i];
+    L.push(`| ${e.id} | ${e.runs} of ${all.length}${e.runs === 0 && PLAQUES_BY_CHOICE.has(e.id) ? ' (by choice)' : ''} | ${e.players} of ${players.length} | ${fmtMin(e.first)} | ${ref < 0 ? '-' : fmtMin(ref)} |`);
+  }
+  L.push('');
+
   const house = steady.find((r) => r.seed === HOUSE_SEED)!;
   L.push('## Reference player on the house seed, minute by minute', '');
   L.push('| Minute | Share | You /s | Crew /s | Income $/min | Earned | Tool | Pouch | Top zone | Inlets | Colonies |');
@@ -408,6 +486,8 @@ async function matrix(): Promise<void> {
   for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}`);
   if (bestLate.length) console.log(`MISSED  best: every level before 95% of the donut: ${bestLate.join('; ')}`);
   if (untaken.length) console.log(`MISSED  perks nobody takes: ${untaken.join(', ')}`);
+  if (unearned.length) console.log(`MISSED  plaques nobody earns: ${unearned.join(', ')}`);
+  for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${fmtMin(x.again)} against the first shift's ${fmtMin(x.first)}; No Crew ${fmtMin(x.solo)}`);
   console.log(`balance: ${all.length} runs to the bell in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`);
   process.exit(failed ? 1 : 0);
 }

@@ -1,10 +1,12 @@
 // The string table in use, and formatting bound to the current language.
 // No DOM in here: the rule and content tests import it under Node.
 
+import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { CONTROL_ROWS, HANDBOOK } from '../content/handbook.ts';
 import { MILESTONES } from '../content/milestones.ts';
+import { PARTY } from '../content/party.ts';
 import { PERKS } from '../content/perks.ts';
 import type { StatKey, StatUnit } from '../content/stats.ts';
 import { EN, type StrKey } from '../content/strings/en.ts';
@@ -13,6 +15,7 @@ import { TICKETS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
+import { MODE_NO_CREW } from '../sim/modes.ts';
 import * as F from './format.ts';
 import type { Locale } from './format.ts';
 
@@ -162,6 +165,13 @@ export function milestoneLineKey(index: number): StrKey {
 /** Finds: the object's name and the one dry line on its card. */
 export type FindPart = 'name' | 'line';
 export const findKey = (find: number, part: FindPart): StrKey => k(`find.${FINDS[find].id}.${part}`);
+/** A plaque or badge: its name, its one line, and how it is earned in plain words. */
+export type AchPart = 'name' | 'line' | 'how';
+export const achKey = (ach: number, part: AchPart): StrKey => k(`ach.${ACHIEVEMENTS[ach].id}.${part}`);
+/** The words for a kind of shift other than the first (sim/modes.ts). */
+export const modeKey = (mode: number): StrKey => (mode === MODE_NO_CREW ? 'mode.noCrew' : 'mode.seconds');
+/** A Staff Party decoration: its name and its one line. */
+export const partyKey = (item: number, part: 'name' | 'line'): StrKey => k(`party.${PARTY[item].id}.${part}`);
 /** A stat that a find's small bonus raises, in plain words ("Pluck rate"). */
 export const statNameKey = (stat: StatKey): StrKey => k(`stat.${stat}`);
 
@@ -201,6 +211,8 @@ export function tableKeys(): StrKey[] {
   for (let i = 0; i < PERKS.length; i++) if (!PERKS[i].planned) out.push(perkKey(i, 'name'), perkKey(i, 'rule'), perkKey(i, 'flavour'));
   for (let i = 0; i < MILESTONES.length; i++) if (!MILESTONES[i].planned) out.push(milestoneLineKey(i));
   for (let i = 0; i < FINDS.length; i++) out.push(findKey(i, 'name'), findKey(i, 'line'), statNameKey(FINDS[i].bonus.stat));
+  for (let i = 0; i < ACHIEVEMENTS.length; i++) out.push(achKey(i, 'name'), achKey(i, 'line'), achKey(i, 'how'));
+  for (let i = 0; i < PARTY.length; i++) out.push(partyKey(i, 'name'), partyKey(i, 'line'));
   for (let i = 0; i < HANDBOOK.length; i++) {
     out.push(hbTitleKey(i));
     for (let l = 1; l <= HANDBOOK[i].lines; l++) out.push(hbLineKey(i, l));

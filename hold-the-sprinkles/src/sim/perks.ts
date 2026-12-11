@@ -43,6 +43,8 @@ export function setPerk(sim: Sim, idx: number, on: boolean): boolean {
     return false;
   }
   sim.s.perks[idx] = on ? 1 : 0;
+  if (on) sim.s.perksTaken++;
+  else sim.s.perksBack++;
   refreshDerived(sim);
   sim.ev.push({ t: 'perk', id: PERKS[idx].id, on });
   return true;

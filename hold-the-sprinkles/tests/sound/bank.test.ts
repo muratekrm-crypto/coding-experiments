@@ -73,6 +73,8 @@ const LENGTH: Record<string, [number, number]> = {
   splash: [1, 2],
   gust: [1.2, 2],
   swarm: [1, 1],
+  plaque: [0.6, 1.2],
+  horn: [0.4, 0.9],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */

@@ -45,6 +45,8 @@ export interface CardInfo {
   zones: number;
   /** Wall-clock milliseconds of the save. */
   savedAt: number;
+  /** The tick the bell ended the shift on (-1: not yet); a finished shift can be followed by a Second Helping. */
+  endTick: number;
 }
 
 export interface SlotMeta extends Keyed {
@@ -108,7 +110,8 @@ function infoOf(rec: SaveRecord): CardInfo | null {
     const h = envelopeOf(rec).sim as unknown as Record<string, unknown>;
     const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
     const certs = Array.isArray(h.zoneCert) ? (h.zoneCert as unknown[]).slice(1).filter((x) => x === 1).length : 0;
-    return { seed: n(h.seed), mode: n(h.mode), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt };
+    const endTick = typeof h.endTick === 'number' && Number.isFinite(h.endTick) ? h.endTick : -1;
+    return { seed: n(h.seed), mode: n(h.mode), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt, endTick };
   } catch {
     return null;
   }
@@ -544,5 +547,5 @@ export class Slots {
 }
 
 function cardOfRecord(rec: SaveRecord): CardInfo {
-  return infoOf(rec) ?? { seed: 0, mode: 0, tick: rec.tick, remaining: 0, money: 0, earned: 0, zones: 1, savedAt: rec.savedAt };
+  return infoOf(rec) ?? { seed: 0, mode: 0, tick: rec.tick, remaining: 0, money: 0, earned: 0, zones: 1, savedAt: rec.savedAt, endTick: -1 };
 }

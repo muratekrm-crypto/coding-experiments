@@ -141,6 +141,27 @@ describe('Interact', () => {
     expect(at(shelf.range + 0.6, shelf.facing)).not.toBe('finds');
   });
 
+  it('offers the board of commendations in front of the plaques, and not from across the Pass', () => {
+    const sim = newSim();
+    const it = new Interact();
+    const plaques = passProp('plaques');
+    const at = (d: number, ang: number): string | null => {
+      sim.s.p.u = (plaques.x + d * Math.cos(ang)) / R_MAJOR;
+      sim.s.p.v = (plaques.y + d * Math.sin(ang)) / R_TUBE;
+      it.update(sim, 0, -0.3);
+      return it.target?.t ?? null;
+    };
+    // close in front of it the board is the nearest thing to open (further back, the Supply Locker is)
+    for (const d of [0.3, 0.6, 0.9]) expect(at(d, plaques.facing), `${d} m in front`).toBe('plaques');
+    expect(at(plaques.range + 0.6, plaques.facing)).not.toBe('plaques');
+    // the ticket rail and the shelf still open from in front of them
+    const rail = passProp('rail');
+    sim.s.p.u = (rail.x + 0.6 * Math.cos(rail.facing)) / R_MAJOR;
+    sim.s.p.v = (rail.y + 0.6 * Math.sin(rail.facing)) / R_TUBE;
+    it.update(sim, 0, -0.3);
+    expect(it.target?.t ?? null).toBe('tickets');
+  });
+
   it('offers an uncovered find within reach, by hand and from the seat of the Glazier, and nothing buried or out of reach', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 4, 'ride.unlock': 1 });

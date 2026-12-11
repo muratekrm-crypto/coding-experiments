@@ -16,6 +16,8 @@ import { hashState } from './sim/digest.ts';
 import { surfDist } from './sim/geom.ts';
 import { generateWorld, type World } from './sim/worldgen.ts';
 import { SettingsStore, browserStore } from './platform/settings.ts';
+import { BestTimes } from './platform/best.ts';
+import { drawSeed } from './platform/seed.ts';
 import { Input, type Action } from './platform/input.ts';
 import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
@@ -35,6 +37,7 @@ import { TimeClockScreen } from './ui/timeclock.ts';
 import { TicketsScreen } from './ui/tickets.ts';
 import { PerksScreen } from './ui/perks.ts';
 import { LostFoundScreen } from './ui/lostfound.ts';
+import { PlaquesScreen } from './ui/plaques.ts';
 import { HandbookScreen } from './ui/handbook.ts';
 import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
@@ -74,6 +77,8 @@ function painted(): Promise<void> {
 
 async function boot(): Promise<void> {
   const settings = new SettingsStore(browserStore());
+  // best times per kind of shift, on this device (platform/best.ts)
+  const bestTimes = new BestTimes(browserStore());
   setLocale(chooseLocale(settings.s.language));
   const relabelPage = (): void => {
     document.documentElement.lang = t('app.title') === 'Sade Olsun' ? 'tr' : 'en';
@@ -195,7 +200,13 @@ async function boot(): Promise<void> {
     },
   });
   // the receipt of the shift: printed a few seconds after the bell, and again from the Time Clock (ui/ending.ts)
-  const endingScreen = new EndingScreen(ui, { sim: () => game.sim, close: () => screens.close(), reducedMotion: () => settings.s.reducedMotion });
+  const endingScreen = new EndingScreen(ui, {
+    sim: () => game.sim,
+    close: () => screens.close(),
+    reducedMotion: () => settings.s.reducedMotion,
+    best: (m) => bestTimes.get(m),
+    seconds: () => void shift?.secondsAfterShift(),
+  });
   const clock = new TimeClockScreen(ui, {
     sim: () => game.sim,
     close: () => screens.close(),
@@ -217,6 +228,12 @@ async function boot(): Promise<void> {
     glyph: (a) => input.glyph(a),
   });
   const lostFound = new LostFoundScreen(ui, {
+    sim: () => game.sim,
+    close: () => screens.close(),
+    device: () => input.device,
+    glyph: (a) => input.glyph(a),
+  });
+  const plaques = new PlaquesScreen(ui, {
     sim: () => game.sim,
     close: () => screens.close(),
     device: () => input.device,
@@ -288,6 +305,8 @@ async function boot(): Promise<void> {
         if (surfDist(s.s.p.u, s.s.p.v, at.u, at.v) > WAYPOINT_REACHED) game.waypoint = at;
       }
       if (ev.t === 'cleared') game.waypoint = null;
+      // the bell: the shift clock stops, and this kind of shift may have a new best time
+      if (ev.t === 'ending') bestTimes.record(s.s.mode, s.s.endTick);
       // back from time away: the receipt, when the crew did something worth one; an absence
       // while it is still up is added to it rather than printed over it (D125)
       if (ev.t === 'away' && mode === 'play') {
@@ -315,6 +334,7 @@ async function boot(): Promise<void> {
     tickets.frame(dt);
     perks.frame(dt);
     lostFound.frame(dt);
+    plaques.frame(dt);
     handbook.frame(dt);
     endingScreen.frame(dt);
     if (mode === 'play') {
@@ -364,11 +384,20 @@ async function boot(): Promise<void> {
     title,
     worldFor,
     newSeed: () => newSeed,
+    // test builds: `?seed2=` fixes the Second Helping's donut
+    drawSeed: () => (__TEST_HOOKS__ && params.has('seed2') ? Number(params.get('seed2')) >>> 0 : drawSeed(HOUSE_SEED)),
     newSim: (w) => Game.newSim(w),
+    secondsSim: (prev, w, m) => {
+      // the finished shift's time is kept before its slot may be given to the new one
+      if (prev.endTick >= 0) bestTimes.record(prev.mode, prev.endTick);
+      return Game.secondsSim(prev, w, m);
+    },
     gesture: takePointer,
     releasePointer: () => input.releaseLock(),
     began: ({ sim: next, extras, fromBackup, savedAt }) => {
       if (__TEST_HOOKS__) begun = { tick: next.s.tick, hash: hashState(next.s), fromBackup };
+      // a finished shift opened again: its time counts (it may have been finished in an earlier version)
+      if (next.s.endTick >= 0) bestTimes.record(next.s.mode, next.s.endTick);
       game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : -0.32);
       // the time since the save it came from was time away: the crew worked on
       awayWatch.cancel();
@@ -519,6 +548,10 @@ async function boot(): Promise<void> {
       case 'finds':
         it.cancel();
         screens.open(lostFound);
+        return true;
+      case 'plaques':
+        it.cancel();
+        screens.open(plaques);
         return true;
       case 'zip':
         controls.queue({ t: 'zip' });
@@ -707,6 +740,7 @@ async function boot(): Promise<void> {
     tickets.relabel();
     perks.relabel();
     lostFound.relabel();
+    plaques.relabel();
     handbook.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
@@ -781,7 +815,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen } as const;
+    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, plaques, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();

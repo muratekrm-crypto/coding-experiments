@@ -768,6 +768,56 @@ export function sting(): Float32Array {
 }
 
 /**
+ * A plaque goes up at the Pass: two small taps of metal on brass, the screws
+ * going in, then the plate's own short ring, bright and quiet. Softer than the
+ * find's sting: it often arrives with a purchase or a finished zone.
+ */
+export function plaque(): Float32Array {
+  const buf = new Float32Array(len(0.95));
+  const n = new Noise(1873);
+  for (const at of [0, 0.12]) {
+    const i0 = Math.floor(at * SAMPLE_RATE);
+    const m = len(0.05);
+    for (let i = 0; i < m; i++) {
+      const t = i / SAMPLE_RATE;
+      const env = Math.exp(-t / 0.006);
+      buf[i0 + i] += env * (0.45 * n.next() + 0.5 * Math.sin(2 * Math.PI * 3720 * t) + 0.25 * Math.sin(2 * Math.PI * 5410 * t));
+    }
+  }
+  // the plate: a small brass bar struck once, its two lowest modes a little inharmonic
+  mallet(buf, 0.26, 1567.98, 0.7, 0.32);
+  mallet(buf, 0.26, 1567.98 * 2.76, 0.16, 0.12);
+  mallet(buf, 0.3, 2093.0, 0.4, 0.28);
+  biquad(buf, 'lp', 7500, 0.7);
+  return finish(buf, 0.3, 40);
+}
+
+/**
+ * The Staff Party Fund: a paper party blower, unrolled and let go. A reedy
+ * buzz that rises as it unrolls, wavers, and sags at the end. Played quietly:
+ * it is a joke, not a fanfare.
+ */
+export function partyHorn(): Float32Array {
+  const buf = new Float32Array(len(0.62));
+  const n = new Noise(1999);
+  let ph = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const rise = Math.min(1, t / 0.09);
+    const sag = t > 0.42 ? (t - 0.42) / 0.2 : 0;
+    const f = 392 + 70 * rise - 90 * sag * sag + 6 * Math.sin(2 * Math.PI * 7 * t);
+    ph += f / SAMPLE_RATE;
+    const saw = 2 * (ph - Math.floor(ph + 0.5));
+    const env = Math.min(1, t / 0.02) * (t > 0.5 ? Math.max(0, 1 - (t - 0.5) / 0.12) : 1);
+    buf[i] = env * (saw + 0.08 * n.next());
+  }
+  // the paper tube: a kazoo's nasal formant, and nothing above it
+  biquad(buf, 'bp', 1150, 1.4);
+  biquad(buf, 'lp', 3200, 0.7);
+  return finish(buf, 0.32, 30);
+}
+
+/**
  * One piece of popping candy going: a few dry crackles within 40 ms, bright
  * and tiny, the way the candy pops on the tongue. `seed` gives a few variants.
  */
@@ -955,6 +1005,8 @@ export type SoundName =
   | 'splash'
   | 'gust'
   | 'swarm'
+  | 'plaque'
+  | 'horn'
   | `pop${number}`
   | `tick${number}`;
 
@@ -1004,5 +1056,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('splash', splash());
   m.set('gust', gustRush());
   m.set('swarm', swarmLoop());
+  m.set('plaque', plaque());
+  m.set('horn', partyHorn());
   return m;
 }

@@ -6,14 +6,15 @@
 
 import type { Card } from '../app/slots.ts';
 import { ZONES } from '../content/zones.ts';
-import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, t, type Locale } from '../i18n/index.ts';
+import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, modeKey, t, type Locale } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import { MODE_FIRST } from '../sim/modes.ts';
 import { Dialog, type DialogButton } from './dialog.ts';
 import { el, setText } from './dom.ts';
 import { focusFirst, focusables, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
 
-export type CardAction = 'play' | 'export' | 'import' | 'clear' | 'exportDamaged';
+export type CardAction = 'play' | 'export' | 'import' | 'clear' | 'exportDamaged' | 'seconds';
 
 export interface TitleHost {
   continue(): void;
@@ -192,6 +193,8 @@ export class TitleScreen {
     if (c.busy) el('span', 'tc-busy', head).textContent = t('card.busy');
 
     const info = st.t === 'empty' ? null : st.info;
+    // a Second Helping says so on its card
+    if (st.t === 'ok' && st.info.mode !== MODE_FIRST) el('span', 'tc-stamp mode', head).textContent = t(modeKey(st.info.mode));
     if (st.t === 'empty') el('p', 'tc-empty', body).textContent = t('card.empty');
     else if (info) {
       const dl = el('dl', 'tc-lines', body);
@@ -201,6 +204,7 @@ export class TitleScreen {
         el('dd', '', row).textContent = v;
       };
       line('card.shiftTime', shiftTime(info.tick));
+      if (info.endTick >= 0) line('card.finished', shiftTime(info.endTick), 'finished');
       const cleared = 1 - info.remaining / TOTAL_SPRINKLES;
       line('card.cleared', `${fmtPercent(cleared)} · ${t('card.left', { n: fmtInt(info.remaining) })}`);
       line('card.earned', fmtMoney(info.earned));
@@ -227,6 +231,8 @@ export class TitleScreen {
     if (st.t === 'empty') act('play', t('card.start'), true, canPlay);
     else if (st.t === 'ok') act('play', t('card.clockIn'), true, canPlay);
     else if (st.t === 'damaged') act('play', t('card.open'), true, canPlay);
+    // a finished shift can be followed by a Second Helping
+    if (st.t === 'ok' && st.info.endTick >= 0) act('seconds', t('card.seconds'), false, canPlay);
     if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
     if (st.t === 'damaged' || c.hasDamaged) act('exportDamaged', t('card.exportDamaged'));
     act('import', t('card.import'), false, stored && !c.busy && !state.preparing);

@@ -11,6 +11,15 @@ import { attachSim, generateWorld, newGameState, refreshDerived, step, type Inpu
 
 const cache = new Map<number, World>();
 
+/** What schema 7 (M5: achievements, the Staff Party Fund, the Second Helping) added to the save header. */
+export const SCHEMA7_FIELDS = ['ach', 'bigChain', 'perksTaken', 'perksBack', 'fundAt', 'party'];
+
+/** Turn a header back into what a schema 6 build wrote: no schema 7 fields, and four sources of stars. */
+export function before7(h: Record<string, unknown>): void {
+  for (const k of SCHEMA7_FIELDS) delete h[k];
+  if (Array.isArray(h.starsBy)) h.starsBy = h.starsBy.slice(0, 4);
+}
+
 export function worldFor(seed: number = HOUSE_SEED): World {
   let w = cache.get(seed);
   if (!w) {

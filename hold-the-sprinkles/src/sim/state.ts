@@ -5,6 +5,7 @@
 import { CATALOG } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
+import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { PERKS, STAR_SOURCES } from '../content/perks.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { ZONES, HOUSE_SEED } from '../content/zones.ts';
@@ -24,9 +25,11 @@ export const DT = 1 / TICK_HZ;
  * (an inlet's unused 'load' became 'acc'); busbots. 4: the systems (M4): stars,
  * perks, popping candy, finds, tickets, the small moments. 5: the full arc
  * (M5): the fan and its gust, the swarm and its flag, Last Call, the last
- * sprinkle and the ending. serialize.ts migrates older shapes.
+ * sprinkle and the ending. 6: the progress record and the receipt's figures.
+ * 7: achievements, the Staff Party Fund, and the stars a Second Helping keeps.
+ * serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 6;
+export const STATE_SCHEMA = 7;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -222,7 +225,7 @@ export interface Flag {
 export interface GameState {
   schema: number;
   seed: number;
-  /** 0 = first shift on the house donut, 1 = Second Helping. */
+  /** MODE_FIRST (the first shift, on the house donut), MODE_SECONDS (a Second Helping) or MODE_NO_CREW (one with the No Crew modifier). */
   mode: number;
   tick: number;
   /** Away time credited to the shift clock, in ticks. */
@@ -390,7 +393,30 @@ export interface GameState {
   progEvery: number;
   /** At the bell, for the receipt: wages earned over the shift, money left, metres walked or driven (empty before it). */
   endStats: number[];
+
+  // --- achievements ---
+  /**
+   * Per achievement (ACHIEVEMENTS order): 0 until earned; the tick it was
+   * earned plus one; or ACH_KEPT, earned on an earlier shift and brought along
+   * by a Second Helping.
+   */
+  ach: Float64Array;
+  /** The most pieces one popping-candy chain has had (a chain counts once it has burnt out). */
+  bigChain: number;
+  /** Perks taken, and perks put back, over the shift. */
+  perksTaken: number;
+  perksBack: number;
+
+  // --- the Staff Party Fund ---
+  /** The tick the catalog was bought out, from when spare wages go to the fund, or -1. */
+  fundAt: number;
+  /** Decorations up (PARTY order): the fund has passed this many of their thresholds. */
+  party: number;
 }
+
+export { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from './modes.ts';
+/** An achievement earned on an earlier shift (state `ach`). */
+export const ACH_KEPT = -1;
 
 /**
  * A ticket on the rail. Most kinds are measured by a counter that only grows
@@ -498,6 +524,12 @@ export type SimEvent =
   | { t: 'reviewAmended' }
   /** The service bell rang without ending anything. */
   | { t: 'bell' }
+  /** Achievement `index` (ACHIEVEMENTS order) was earned: a plaque at the Pass, or a Second Helping badge. */
+  | { t: 'achievement'; index: number }
+  /** The catalog is bought out: from now on spare wages go to the Staff Party Fund. */
+  | { t: 'fundOpen' }
+  /** The fund passed decoration `index`'s threshold (PARTY order): it goes up at the Pass. */
+  | { t: 'party'; index: number }
   /** Colony `index` had nothing left in reach and moved itself (the colonyMove perk). */
   | { t: 'colonyMoved'; index: number }
   /** Bot `bot` was given `block`: by the player, or (planner) it took it itself, with the route planner or following the player. */
@@ -580,7 +612,8 @@ export type AwayEnd = 'back' | 'cap' | 'idle';
  * 'notAtInlet' (a tube ride starts at an inlet), 'notAtZip' (the zipline at
  * one of its anchors), 'travelling' (already on the way). Finds: 'buried',
  * 'taken', 'tooFar'. Tickets: 'tooSoon' (a swap within a minute of the last),
- * 'noOther' (no other ticket to swap it for).
+ * 'noOther' (no other ticket to swap it for). The catalog: 'noCrew' (a crew row
+ * on a shift with the No Crew modifier).
  */
 export type RefuseReason =
   | 'money'
@@ -588,6 +621,7 @@ export type RefuseReason =
   | 'maxed'
   | 'locked'
   | 'planned'
+  | 'noCrew'
   | 'notAtPass'
   | 'noPermit'
   | 'edge'
@@ -909,6 +943,12 @@ export function newGameState(world: World, mode: number): GameState {
     prog: [],
     progEvery: PROG_TICKS,
     endStats: [],
+    ach: new Float64Array(ACHIEVEMENTS.length),
+    bigChain: 0,
+    perksTaken: 0,
+    perksBack: 0,
+    fundAt: -1,
+    party: 0,
   };
 }
 

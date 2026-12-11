@@ -149,13 +149,17 @@ export interface RateSnapshot {
 /** The rates are read again every this many ticks (a second of play), and at once for another shift. */
 export const RATE_EVERY = 60;
 
-const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot }>();
+const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: string }>();
 
-/** The rates as of the last reading: a new one once RATE_EVERY ticks have passed, the shift has changed or time went back. */
+/**
+ * The rates as of the last reading: a new one once RATE_EVERY ticks have passed, the shift has changed, time
+ * went back, or a crew type has been hired (its row comes at once, with the plaque for hiring it).
+ */
 export function rateSnapshot(sim: Sim): RateSnapshot {
   const s = sim.s;
   const h = held.get(sim);
-  if (h !== undefined && h.s === s && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
+  const crew = whoRows(sim).join();
+  if (h !== undefined && h.s === s && h.crew === crew && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
   const rows = rateRows(sim);
   let perSec = 0;
   let mcPerMin = 0;
@@ -164,7 +168,7 @@ export function rateSnapshot(sim: Sim): RateSnapshot {
     mcPerMin += r.mcPerMin;
   }
   const snap: RateSnapshot = { tick: s.tick, secs: recent(sim, 60, wNow).secs, rows, perSec, mcPerMin };
-  held.set(sim, { s, snap });
+  held.set(sim, { s, snap, crew });
   return snap;
 }
 

@@ -3,9 +3,10 @@
 // speed, perfection, raw repetition counts or idle hours. Second Helping modes
 // get their own badges, kept apart from the plaques.
 //
-// `when` says what earns it; the simulation checks it from its own events and
-// state. Planned (M5): plaque text in both languages is written when the system
-// is built; `note` is a designer's draft of the plaque.
+// `when` says what earns it: a condition on the state, which the simulation
+// looks at after every tick and every command (sim/achieve.ts). The plaque's
+// name, line and how-to are in the strings table in both languages
+// (ach.<id>.name, .line, .how); `note` is a designer's draft of the line.
 
 export type AchievementWhen =
   | { kind: 'pluck' | 'pour' | 'buy' | 'tile' | 'inlet' | 'chain' | 'perk' | 'refund' | 'shoo' | 'lastCall' | 'catalogOut' | 'party' | 'bell' | 'hair' }
@@ -30,11 +31,9 @@ export interface AchievementDef {
   /** A Second Helping badge rather than a plaque. */
   badge?: boolean;
   note: string;
-  planned?: boolean;
 }
 
-type Row = Omit<AchievementDef, 'planned'>;
-const row = (r: Row): AchievementDef => ({ ...r, planned: true });
+const row = (r: AchievementDef): AchievementDef => r;
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   row({ id: 'firstPluck', when: { kind: 'pluck' }, note: 'One down.' }),

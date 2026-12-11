@@ -6,6 +6,7 @@
 // part of the save (sim/history.ts). No DOM: src/ui/ending.ts prints it, and
 // tests/rules/receiptdata.test.ts checks it against the rules.
 
+import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import type { StrKey } from '../i18n/index.ts';
@@ -82,6 +83,18 @@ export interface Receipt {
   graph: GraphPoint[];
   /** The customer's review card (0 before the ending). */
   review: number;
+  /** The shift clock at the bell (or now), ticks: what a best time is kept in. */
+  ticks: number;
+  /** The kind of shift (sim/modes.ts). */
+  mode: number;
+  /** Plaques held (earned on this shift or kept from an earlier one), and how many there are. */
+  plaques: number;
+  plaquesTotal: number;
+  /** The Second Helping badges held, as indices into ACHIEVEMENTS. */
+  badges: number[];
+  /** The Staff Party Fund: open (the catalog is bought out), and how many decorations are up. */
+  fund: boolean;
+  party: number;
 }
 
 /** Read the receipt of a shift from its state. */
@@ -121,6 +134,13 @@ export function receiptOf(sim: Sim): Receipt {
     walked: ended ? s.endStats[2] : s.p.dist,
     graph,
     review: s.review,
+    ticks: end,
+    mode: s.mode,
+    plaques: ACHIEVEMENTS.filter((a, i) => !a.badge && s.ach[i] !== 0).length,
+    plaquesTotal: ACHIEVEMENTS.filter((a) => !a.badge).length,
+    badges: ACHIEVEMENTS.flatMap((a, i) => (a.badge && s.ach[i] !== 0 ? [i] : [])),
+    fund: s.fundAt >= 0,
+    party: s.party,
   };
 }
 

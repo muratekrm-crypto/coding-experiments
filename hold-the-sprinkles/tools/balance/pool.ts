@@ -6,12 +6,14 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
 import type { PolicyId } from './models.ts';
-import type { RunResult } from './sim-run.ts';
+import type { HelpingFrom, RunResult } from './sim-run.ts';
 
 export interface Job {
   seed: number;
   model: PolicyId;
   secs: number;
+  /** A Second Helping, not a first shift. */
+  from?: HelpingFrom;
 }
 
 /** Run every job on up to `threads` workers (default: one a core). */

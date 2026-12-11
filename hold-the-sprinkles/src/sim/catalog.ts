@@ -7,8 +7,9 @@ import { PERKS } from '../content/perks.ts';
 import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
 import { ZONES } from '../content/zones.ts';
 import { surfDist } from './geom.ts';
+import { rowOffered } from './modes.ts';
 import { refreshValues } from './removal.ts';
-import type { RefuseReason, Sim } from './state.ts';
+import type { GameState, RefuseReason, Sim } from './state.ts';
 
 const CERT = catalogIndex(CERT_ITEM);
 
@@ -98,12 +99,17 @@ export function requirementsMet(sim: Sim, item: CatalogItem): boolean {
   return true;
 }
 
-export type ItemState = 'planned' | 'locked' | 'maxed' | 'affordable' | 'short';
+/**
+ * Where an item stands for the player right now. 'closed': a crew row on a
+ * shift with the No Crew modifier (it is not offered at all).
+ */
+export type ItemState = 'planned' | 'closed' | 'locked' | 'maxed' | 'affordable' | 'short';
 
 /** Where an item stands for the player right now. */
 export function itemState(sim: Sim, idx: number): ItemState {
   const item = CATALOG[idx];
   if (item.planned) return 'planned';
+  if (!rowOffered(sim.s.mode, item)) return 'closed';
   const lv = sim.s.levels[idx];
   if (lv >= levelCount(item)) return 'maxed';
   if (!requirementsMet(sim, item)) return 'locked';
@@ -122,6 +128,7 @@ export function buyRefusal(sim: Sim, idx: number): RefuseReason | null {
   if (idx < 0 || idx >= CATALOG.length) return 'unknown';
   const st = itemState(sim, idx);
   if (st === 'planned') return 'planned';
+  if (st === 'closed') return 'noCrew';
   if (st === 'maxed') return 'maxed';
   if (st === 'locked') return 'locked';
   if (!atCatalog(sim)) return 'notAtPass';
@@ -150,6 +157,18 @@ export function buy(sim: Sim, idx: number): boolean {
   }
   refreshDerived(sim);
   sim.ev.push({ t: 'buy', item: item.id, level, mc });
+  return true;
+}
+
+/**
+ * The catalog is bought out: every row this shift offers is at its last level.
+ * From then on spare wages go to the Staff Party Fund (party.ts).
+ */
+export function boughtOut(s: Pick<GameState, 'mode' | 'levels'>): boolean {
+  for (let i = 0; i < CATALOG.length; i++) {
+    const item = CATALOG[i];
+    if (rowOffered(s.mode, item) && s.levels[i] < levelCount(item)) return false;
+  }
   return true;
 }
 

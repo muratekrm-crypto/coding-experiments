@@ -4,6 +4,9 @@
 
 import type { Page } from '@playwright/test';
 import { CATALOG as ROWS, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
+import { passProp } from '../../src/content/pass.ts';
+import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { BTN_USE } from '../../src/sim/state.ts';
 
 /** Buy through the rules, failing the stage if a purchase is refused. Runs in the page. */
 export const BUY = `
@@ -90,3 +93,34 @@ export async function hintsDone(page: Page, maxSecs = 40): Promise<void> {
   }, maxSecs);
   if (!done) throw new Error(`the hint line was still busy after ${maxSecs} s`);
 }
+
+/** The reference shift at its last sprinkle: called home, and the ride home taken. */
+export const LAST_ONE = `
+  h.freeze(true);
+  h.fixture('last');
+  h.command({ t: 'tool', tool: 0 });
+  if (h.state().remaining !== 1) throw new Error('not one left: ' + h.state().remaining);
+  if (h.state().chuteDistance > 6) {
+    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
+    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
+  }`;
+
+/**
+ * ... the last one plucked through the rules, the silence and the bell's own call (with its hint, the
+ * player being away from the bell); then standing in front of the bell, facing it.
+ */
+export const PLUCK = `
+  const at = h.state().lastAt;
+  h.lookAt(at[0], at[1], 0.12);
+  h.advance(0.5, 10);
+  const tg = h.nearestTarget();
+  if (!tg) throw new Error('the last one is not within reach');
+  h.look(tg.yaw, tg.pitch);
+  h.advance(0.2, 10);
+  h.play(30, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
+  if (h.state().remaining !== 0) throw new Error('the last one is still there');
+  h.advance(1.8, 18);
+  if (!h.state().bellDue) throw new Error('the bell is not due');
+  h.teleport(${passProp('bell').x / R_MAJOR}, ${(passProp('bell').y + 1.2) / R_TUBE});
+  h.look(-Math.PI / 2, 0.1);
+  h.advance(0.2, 10);`;

@@ -10,7 +10,11 @@ export { findPluckTargets, variantAt, selectTool, toolReach, pluckCatchment, pou
 export { inletInReach, inletRange, pourRange, hookupReach, pourSpeed, hookupInlet, unloadTarget } from './inlets.ts';
 export { travelling, boardingInlet, zipAnchor, zipAnchorInReach } from './travel.ts';
 export { movementOptions, pushOutOfProps, insideProps, propAt, resolvePropStep } from './player.ts';
-export { buy, buyRefusal, itemState, nextPrice, atCatalog, atPass, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
+export { buy, buyRefusal, boughtOut, itemState, nextPrice, atCatalog, atPass, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
+export { achievementMet, achievementOpen, checkAchievements, earnAchievements, findsTaken, ticketsDone, zonesDone } from './achieve.ts';
+export { updateParty } from './party.ts';
+export { secondHelping, secondHelpingFrom, secondsOpen } from './seconds.ts';
+export { CREW_BRANCH, MODES, rowOffered } from './modes.ts';
 export { place, pickup, move, spotRefusal, freeToPlace, placedInlets, placedPosts, type PlaceKind } from './place.ts';
 export { creditAway, awayCapTicks, AWAY_STEP } from './away.ts';
 export { MILESTONE_ORDER, addStars, checkMilestones, starsEarned, starsFree, starsSpent, type MilestoneStep } from './stars.ts';

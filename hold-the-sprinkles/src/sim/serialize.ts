@@ -19,26 +19,32 @@
 // header into a format 2 one; restoreState() then fixes what a format 1 save
 // could not know (which tiles are finished). Inside format 2, the state schema
 // grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones,
-// perks, popping candy, finds and order tickets (M4).
+// perks, popping candy, finds and order tickets (M4), 5 the fan, the flies and
+// the end of the shift, 6 the progress record, 7 achievements, the Staff Party
+// Fund and the Second Helping (M5).
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
+import { ACHIEVEMENTS } from '../content/achievements.ts';
+import { PARTY } from '../content/party.ts';
 import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
-import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
+import { PERKS, STAR_KEPT, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
-import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
+import { earnAchievements } from './achieve.ts';
+import { botCap, boughtOut, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax } from './moments.ts';
 import { MILESTONE_ORDER } from './stars.ts';
+import { MODE_FIRST, MODES } from './modes.ts';
 import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { TAU } from './dmath.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, PROG_CAP, PROG_TICKS, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type Flag, type GameState, type Gust, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
+import { ACH_KEPT, ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, PROG_CAP, PROG_TICKS, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type Flag, type GameState, type Gust, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
 import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
@@ -150,6 +156,15 @@ export interface SaveHeader {
   progEvery: number;
   /** At the bell: wages earned, money left, metres walked (empty before it). */
   endStats: number[];
+  /** Achievements earned, by id: the tick earned plus one, or ACH_KEPT (from an earlier shift). */
+  ach: Record<string, number>;
+  /** The largest popping-candy chain so far, in pieces; perks taken and put back. */
+  bigChain: number;
+  perksTaken: number;
+  perksBack: number;
+  /** The Staff Party Fund: the tick it opened (-1: not yet), and the decorations up. */
+  fundAt: number;
+  party: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -296,7 +311,19 @@ export function makeHeader(s: GameState): SaveHeader {
     prog: s.prog.slice(),
     progEvery: s.progEvery,
     endStats: s.endStats.slice(),
+    ach: achById(s.ach),
+    bigChain: s.bigChain,
+    perksTaken: s.perksTaken,
+    perksBack: s.perksBack,
+    fundAt: s.fundAt,
+    party: s.party,
   };
+}
+
+function achById(ach: Float64Array): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (let i = 0; i < ACHIEVEMENTS.length; i++) if (ach[i] !== 0) out[ACHIEVEMENTS[i].id] = ach[i];
+  return out;
 }
 
 function levelsById(levels: Uint8Array): Record<string, number> {
@@ -306,7 +333,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -355,7 +382,8 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
   return {
     ...h,
     schema: 4,
-    starsBy: new Array<number>(STAR_SOURCES.length).fill(0),
+    // the four sources of schema 4: milestones, zones, tickets, finds
+    starsBy: [0, 0, 0, 0],
     milestone: 0,
     perks: [],
     chains: [],
@@ -429,6 +457,32 @@ function schema5to6(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 6 to 7: achievements, the Staff Party Fund and the Second Helping
+ * arrived. The achievements a save has already earned are given as it loads,
+ * quietly (restoreState): no ceremony for what happened before them. The
+ * largest chain was not kept: it counts as one piece if a chain has burnt out,
+ * which earns the first chain's plaque and leaves the big one to a new chain.
+ * Perks held count as taken, none as put back. The fund opens on the first tick
+ * if the catalog is already bought out, and its decorations go up as they would
+ * have. A first shift keeps no stars from an earlier one.
+ */
+function schema6to7(h: Record<string, unknown>): Record<string, unknown> {
+  const burning = Array.isArray(h.chains) ? h.chains.length : 0;
+  const started = typeof h.chainSeq === 'number' ? h.chainSeq : 0;
+  return {
+    ...h,
+    schema: 7,
+    starsBy: Array.isArray(h.starsBy) ? [...(h.starsBy as unknown[]), 0] : h.starsBy,
+    ach: {},
+    bigChain: started > burning ? 1 : 0,
+    perksTaken: Array.isArray(h.perks) ? h.perks.length : 0,
+    perksBack: 0,
+    fundAt: -1,
+    party: 0,
+  };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -462,6 +516,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 3) h = schema3to4(h);
   if (h.schema === 4) h = schema4to5(h);
   if (h.schema === 5) h = schema5to6(h);
+  if (h.schema === 6) h = schema6to7(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -845,11 +900,26 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   if (endTick < 0 ? review !== 0 : review !== (finds[HAIR_INDEX] === FIND_TAKEN ? 5 : 4)) throw new SaveError('field', 'review');
   const { prog, progEvery } = readProgress(h.prog, h.progEvery, tick, remaining, endTick);
   const endStats = readEndStats(h.endStats, endTick, count(h.earned, 'earned'), player.dist);
+  // A first shift keeps no stars from an earlier one; a Second Helping keeps those of its perks.
+  const mode = num(h.mode, 'mode');
+  if (!MODES.includes(mode)) throw new SaveError('field', 'mode');
+  if (mode === MODE_FIRST && starsBy[STAR_KEPT] !== 0) throw new SaveError('stars', `${starsBy[STAR_KEPT]} kept on a first shift`);
+  // Achievements: known ones, earned by now (or kept from an earlier shift); the largest chain, and
+  // perks taken and put back; the fund opened only on a bought-out catalog, decorations only with it.
+  const ach = readAch(h.ach, tick);
+  const bigChain = count(h.bigChain, 'bigChain');
+  if (bigChain > 0 && chainSeq === 0) throw new SaveError('field', 'bigChain');
+  const perksTaken = count(h.perksTaken, 'perksTaken');
+  const perksBack = count(h.perksBack, 'perksBack');
+  const fundAt = num(h.fundAt, 'fundAt');
+  if (!tickOk(fundAt) || (fundAt >= 0 && !boughtOut({ mode, levels }))) throw new SaveError('field', 'fundAt');
+  const party = count(h.party, 'party');
+  if (party > PARTY.length || (party > 0 && fundAt < 0)) throw new SaveError('field', 'party');
 
-  return {
+  const state: GameState = {
     schema: STATE_SCHEMA,
     seed: world.seed,
-    mode: num(h.mode, 'mode'),
+    mode,
     tick: num(h.tick, 'tick'),
     awayTicks: num(h.awayTicks, 'awayTicks'),
     rng: Uint32Array.from(nums(h.rng, 4, 'rng')),
@@ -927,7 +997,30 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     prog,
     progEvery,
     endStats,
+    ach,
+    bigChain,
+    perksTaken,
+    perksBack,
+    fundAt,
+    party,
   };
+  // a save from before the achievements gets those it has already earned, quietly
+  if (fromSchema < 7) earnAchievements(state, null);
+  return state;
+}
+
+/** Achievements by id: each one known, earned at a tick no later than the save's, or kept from an earlier shift. */
+function readAch(raw: unknown, tick: number): Float64Array {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new SaveError('field', 'ach');
+  const ach = new Float64Array(ACHIEVEMENTS.length);
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    const i = ACHIEVEMENTS.findIndex((a) => a.id === id);
+    if (i < 0) throw new SaveError('field', `ach ${id}`);
+    const at = num(v, `ach ${id}`);
+    if (at !== ACH_KEPT && !(Number.isInteger(at) && at >= 1 && at <= tick + 1)) throw new SaveError('field', `ach ${id}`);
+    ach[i] = at;
+  }
+  return ach;
 }
 
 /** The receipt's numbers at the bell: none before it; after it, wages and walking no more than there are now. */

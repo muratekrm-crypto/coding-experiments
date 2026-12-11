@@ -7,15 +7,19 @@
 // until the player scrolls it themselves or it reaches the end; with reduced
 // motion it stays still. It is a screen like the others: Escape, the gamepad's
 // back button or its one button closes it, and the world goes on behind it.
+// Once the shift is over it also offers a Second Helping (docs/SPEC.md, "After
+// the ending"), and prints the best time for this kind of shift on this device,
+// the plaques held and the Staff Party Fund's decorations.
 
 import { CREDITS, CREDIT_GROUPS, type CreditGroup } from '../content/credits.ts';
-import { fmtFixed, fmtInt, fmtMoney, t, upper, type StrKey } from '../i18n/index.ts';
+import { achKey, fmtFixed, fmtInt, fmtMoney, modeKey, partyKey, t, upper, type StrKey } from '../i18n/index.ts';
 import { fmtClock } from '../i18n/format.ts';
 import type { UiNav } from '../platform/input.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
-import type { Sim } from '../sim/state.ts';
+import { MODE_FIRST } from '../sim/modes.ts';
+import { TICK_HZ, type Sim } from '../sim/state.ts';
 import { el, setText } from './dom.ts';
-import { focusFirst } from './focusnav.ts';
+import { focusFirst, moveFocus } from './focusnav.ts';
 import { STAR } from './icons.ts';
 import { graphPath, receiptOf, type Receipt } from './receiptdata.ts';
 
@@ -31,6 +35,17 @@ const GROUP_KEYS: Record<CreditGroup, StrKey> = { code: 'credits.code', type: 'c
 const GRAPH_W = 300;
 const GRAPH_H = 120;
 
+/** What the receipt asks of the game around it. */
+export interface EndingHost {
+  sim(): Sim;
+  close(): void;
+  reducedMotion(): boolean;
+  /** The best time for a kind of shift on this device, ticks of the shift clock, or null. */
+  best(mode: number): number | null;
+  /** A Second Helping after this finished shift. */
+  seconds(): void;
+}
+
 /** Metres walked or driven, as the receipt prints them: metres under a kilometre, then kilometres to one place. */
 export function walkedText(m: number): string {
   return m < 1000 ? t('unit.m', { v: fmtInt(Math.floor(m)) }) : t('unit.km', { v: fmtFixed(Math.floor(m / 100) / 10, 1) });
@@ -41,13 +56,15 @@ export class EndingScreen {
   private readonly paper: HTMLElement;
   private readonly body: HTMLElement;
   private readonly closeBtn: HTMLButtonElement;
-  private readonly host: { sim(): Sim; close(): void; reducedMotion(): boolean };
+  private readonly secondsBtn: HTMLButtonElement;
+  private readonly actions: HTMLElement;
+  private readonly host: EndingHost;
   private open = false;
   /** The roll: seconds until it starts, and where it has scrolled the paper to (-1: stopped). */
   private wait = 0;
   private rollAt = -1;
 
-  constructor(parent: HTMLElement, host: { sim(): Sim; close(): void; reducedMotion(): boolean }) {
+  constructor(parent: HTMLElement, host: EndingHost) {
     this.host = host;
     this.root = el('div', 'screen ending hidden', parent);
     this.root.setAttribute('role', 'dialog');
@@ -56,9 +73,13 @@ export class EndingScreen {
     this.paper = el('div', 'receipt ending-paper', roll);
     this.paper.tabIndex = -1;
     this.body = el('div', 'receipt-body', this.paper);
-    this.closeBtn = el('button', 'menu-close tag ending-close', roll);
+    this.actions = el('div', 'ending-actions', roll);
+    this.closeBtn = el('button', 'menu-close tag ending-close', this.actions);
     this.closeBtn.type = 'button';
     this.closeBtn.addEventListener('click', () => host.close());
+    this.secondsBtn = el('button', 'menu-close tag ending-seconds hidden', this.actions);
+    this.secondsBtn.type = 'button';
+    this.secondsBtn.addEventListener('click', () => host.seconds());
     // the player's own hand on the paper stops the roll
     const stop = (): void => {
       this.rollAt = -1;
@@ -74,13 +95,17 @@ export class EndingScreen {
 
   relabel(): void {
     setText(this.closeBtn, t('receipt.close'));
+    setText(this.secondsBtn, t('receipt.seconds'));
     if (this.open) this.print(receiptOf(this.host.sim()));
   }
 
   show(): void {
     this.open = true;
     this.root.classList.remove('hidden');
-    this.print(receiptOf(this.host.sim()));
+    const r = receiptOf(this.host.sim());
+    this.print(r);
+    // a Second Helping follows a finished shift
+    this.secondsBtn.classList.toggle('hidden', !r.ended);
     this.paper.scrollTop = 0;
     this.wait = ROLL_WAIT;
     this.rollAt = this.host.reducedMotion() ? -1 : 0;
@@ -98,7 +123,12 @@ export class EndingScreen {
     if (n === 'up' || n === 'down') {
       this.rollAt = -1;
       this.paper.scrollTop += n === 'up' ? -STEP : STEP;
-    } else if (n === 'accept') this.closeBtn.click();
+    } else if (n === 'left' || n === 'right') moveFocus(this.actions, n === 'left' ? -1 : 1);
+    else if (n === 'accept') {
+      const at = document.activeElement;
+      if (at === this.secondsBtn && !this.secondsBtn.classList.contains('hidden')) this.secondsBtn.click();
+      else this.closeBtn.click();
+    }
   }
 
   /** Every display frame: the roll. */
@@ -149,6 +179,12 @@ export class EndingScreen {
     rule();
     row(t('receipt.shift'), fmtClock(r.secs));
     line('receipt-note', t('receipt.shiftNote'));
+    if (r.mode !== MODE_FIRST) row(t('receipt.mode'), t(modeKey(r.mode)));
+    const best = r.ended ? this.host.best(r.mode) : null;
+    if (best !== null) {
+      row(t('receipt.best'), fmtClock(best / TICK_HZ));
+      if (best === r.ticks) line('receipt-note', t('receipt.bestMine'));
+    }
     rule();
 
     // the sprinkles: every one accounted for, by type and by who took them
@@ -172,6 +208,14 @@ export class EndingScreen {
     row(t('receipt.walked'), walkedText(r.walked));
     rule();
 
+    // the Staff Party Fund, once the catalog is bought out: the decorations up so far
+    if (r.fund) {
+      head('receipt.party');
+      if (r.party === 0) line('receipt-note', t('receipt.partyNone'));
+      for (let i = 0; i < r.party; i++) line('receipt-party', t(partyKey(i, 'name')));
+      rule();
+    }
+
     // the graph: sprinkles left over the shift, in dots
     head('receipt.graph');
     const g = el('div', 'receipt-graph', b);
@@ -192,6 +236,12 @@ export class EndingScreen {
       s.innerHTML = STAR;
     }
     line('receipt-quote', r.review >= 5 ? t('receipt.review.5') : t('receipt.review.4'));
+    rule();
+
+    // the plaques at the Pass, and a Second Helping's badges
+    head('receipt.plaques');
+    row(t('receipt.plaquesHeld'), t('receipt.plaquesValue', { n: r.plaques, total: r.plaquesTotal }));
+    for (const i of r.badges) row(t('receipt.badge'), t(achKey(i, 'name')));
     rule();
 
     // the credits, rolling up over the foot of it

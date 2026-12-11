@@ -14,7 +14,7 @@ import { DAYLIGHT } from '../../src/content/daylight.ts';
 import { FINDS, FIND_TUNING, HAIR_INDEX } from '../../src/content/finds.ts';
 import { MILESTONES, NAMED_RUNGS, milestoneRemoved } from '../../src/content/milestones.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
-import { PARTY } from '../../src/content/party.ts';
+import { PARTY, partyMc } from '../../src/content/party.ts';
 import { PERKS, ZONE_STARS } from '../../src/content/perks.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_SHOW_ADD, STAT_UNITS } from '../../src/content/stats.ts';
 import { PARTY_STARS, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../../src/content/tickets.ts';
@@ -398,7 +398,7 @@ describe('achievements', () => {
   it('asks only for what one normal first playthrough reaches', () => {
     for (const a of ACHIEVEMENTS) {
       const w = a.when;
-      expect(a.planned, a.id).toBe(true);
+      expect(a.note.length, a.id).toBeGreaterThan(0);
       switch (w.kind) {
         case 'item':
           expect(findItem(w.item), a.id).toBeGreaterThanOrEqual(0);
@@ -505,9 +505,10 @@ describe('Staff Party Fund', () => {
     expectUnique(PARTY.map((p) => p.id));
     for (let i = 1; i < PARTY.length; i++) expect(PARTY[i].at).toBeGreaterThan(PARTY[i - 1].at);
     for (const p of PARTY) {
-      expect(p.planned, p.id).toBe(true);
+      expect(Number.isInteger(p.at) && p.at > 0, p.id).toBe(true);
       expect(p.note.length, p.id).toBeGreaterThan(0);
     }
     expect(PARTY[0].at).toBeLessThanOrEqual(Math.max(...CATALOG.flatMap((c) => c.price)));
+    expect(partyMc(PARTY.length - 1)).toBe(PARTY[PARTY.length - 1].at * 100_000);
   });
 });

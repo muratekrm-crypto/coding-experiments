@@ -167,6 +167,7 @@
 
 .menu-page.hidden,
 .menu-group.hidden,
+.menu-tab.hidden,
 .cat-row.hidden {
   display: none;
 }
@@ -1021,8 +1022,29 @@
   text-align: center;
 }
 
-.ending-close {
+.ending-actions {
+  display: flex;
   flex: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.ending-close,
+.ending-seconds {
+  flex: none;
+}
+
+.ending-seconds.hidden {
+  display: none;
+}
+
+.receipt-party {
+  padding-left: 1ch;
+}
+
+.receipt-party::before {
+  content: '* ';
 }
 
 /* --- the map: a paper placemat ---------------------------------------------------- */
@@ -1663,6 +1685,134 @@
 .lf-tag.marked .lf-where {
   font-weight: 700;
   color: var(--cherry);
+}
+
+/* --- the board of commendations ------------------------------------------------------ */
+
+.plq-menu {
+  width: min(62rem, 100%);
+}
+
+.plq-count {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--receipt);
+  font-variant-numeric: tabular-nums;
+}
+
+.plq-sub {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.plq-badges {
+  margin-top: 0.9rem;
+}
+
+.plq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.7rem;
+  align-items: stretch;
+}
+
+/* each plaque is a brass plate screwed to the board: polished once it is up, dull until then */
+.plq-plate {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 5.6rem;
+  padding: 0.5rem 1.5rem 0.55rem;
+  color: var(--choc);
+  background: linear-gradient(170deg, #f4dc98 0%, #d9b45e 45%, #c49a45 55%, #ecd087 100%);
+  border: 3px solid #8a6a32;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.plq-plate::before,
+.plq-plate::after {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #8a6a32;
+  box-shadow: inset 0 0 0 0.1rem #c49a45;
+}
+
+.plq-plate::before {
+  left: 0.45rem;
+}
+
+.plq-plate::after {
+  right: 0.45rem;
+}
+
+.plq-plate.open,
+.plq-plate.closed {
+  color: #f6ead2;
+  background: #6b5634;
+  border-color: #4d3d24;
+}
+
+.plq-plate.open::before,
+.plq-plate.open::after,
+.plq-plate.closed::before,
+.plq-plate.closed::after {
+  background: #4d3d24;
+  box-shadow: inset 0 0 0 0.1rem #85704b;
+}
+
+/* a Second Helping badge: cherry enamel in a brass rim once it is earned */
+.plq-plate.badge.earned,
+.plq-plate.badge.kept {
+  color: var(--receipt);
+  background: var(--cherry);
+  border-color: #c49a45;
+}
+
+.plq-plate:focus-visible {
+  outline: 3px solid var(--butter);
+  outline-offset: 2px;
+}
+
+.plq-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.plq-line {
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.plq-how {
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.plq-note {
+  margin-top: auto;
+  padding-top: 0.2rem;
+  border-top: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.plq-plate.closed .plq-note {
+  font-weight: 700;
 }
 
 /* --- the Employee Handbook ------------------------------------------------------------ */

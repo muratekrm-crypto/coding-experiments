@@ -24,7 +24,10 @@ import {
   type Sim,
 } from '../../src/sim/index.ts';
 import { SOURCE_LINES, graphPath, receiptOf, type GraphPoint } from '../../src/ui/receiptdata.ts';
-import { newSim, own } from './helpers.ts';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
+import { PARTY } from '../../src/content/party.ts';
+import { attachSim, MODE_FIRST, MODE_NO_CREW, refreshDerived, secondHelping } from '../../src/sim/index.ts';
+import { newSim, own, worldFor } from './helpers.ts';
 
 /** Every zone certified, the tiles swept by the ants (every third by the busbots) but the protected sprinkle's, and one tick run. */
 function lastOneLeft(): Sim {
@@ -124,6 +127,33 @@ describe('the receipt at the ending', () => {
     // time goes on after the bell; the receipt does not
     for (let i = 0; i < 4000; i++) step(sim, neutralInput(sim.s.p.yaw));
     expect(receiptOf(sim)).toEqual(r);
+  });
+
+  it('names the kind of shift, the plaques and badges up, and the Staff Party Fund once it is open', () => {
+    const fresh = receiptOf(newSim());
+    expect([fresh.ticks, fresh.mode, fresh.plaques, fresh.badges, fresh.fund, fresh.party]).toEqual([0, MODE_FIRST, 0, [], false, 0]);
+    expect(fresh.plaquesTotal).toBe(ACHIEVEMENTS.filter((a) => !a.badge).length);
+    const sim = rungUp();
+    const r = receiptOf(sim);
+    // the best time is kept in the shift clock's ticks at the bell
+    expect(r.ticks).toBe(sim.s.endTick);
+    const held = ACHIEVEMENTS.flatMap((a, i) => (!a.badge && sim.s.ach[i] !== 0 ? [a.id] : []));
+    expect(held).toContain('bell');
+    expect(r.plaques).toBe(held.length);
+    expect(r.badges).toEqual([]);
+    // a Second Helping: the plaques brought along count from the start; a badge waits for its own bell
+    const w = worldFor(0x5eed_0002);
+    const next = attachSim(w, secondHelping(sim.s, w, MODE_NO_CREW));
+    refreshDerived(next);
+    const r2 = receiptOf(next);
+    expect([r2.mode, r2.plaques, r2.badges, r2.ended, r2.fund]).toEqual([MODE_NO_CREW, held.length, [], false, false]);
+    // the badges by their place in the table, once up; the fund and its decorations as they stand
+    const badges = ACHIEVEMENTS.flatMap((a, i) => (a.badge ? [i] : []));
+    next.s.ach[badges[1]] = 99;
+    next.s.fundAt = 1200;
+    next.s.party = PARTY.length;
+    const r3 = receiptOf(next);
+    expect([r3.badges, r3.fund, r3.party, r3.plaques]).toEqual([[badges[1]], true, PARTY.length, held.length]);
   });
 
   it('reads up to now before the bell', () => {

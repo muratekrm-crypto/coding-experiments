@@ -15,6 +15,8 @@ export const CLIMB_WINDOW = 0.6;
 
 /** Purchases closer together than this many seconds climb in pitch. */
 export const BUY_CLIMB_WINDOW = 3;
+/** Plaques that go up within this many seconds of each other are heard as one. */
+export const PLAQUE_GAP = 0.6;
 /** Above this many tiles a second the rising figures merge into one shimmer. */
 export const SHIMMER_ABOVE = 4;
 /** Above this many candy pops a second the single pops merge into one crackle whose rate and level follow them. */
@@ -133,6 +135,8 @@ export class Sfx {
   /** Seconds since start, on the presentation clock. */
   private now = 0;
   private lastBuy = -1e9;
+  /** When a plaque's sound last played: plaques that go up together are heard once. */
+  private lastPlaque = -1e9;
   private buyStreak = 0;
   /** Presentation times of recent finished tiles (the last second). */
   private readonly tiles: number[] = [];
@@ -337,6 +341,19 @@ export class Sfx {
       case 'flyShooed':
         // the tip it leaves
         a.play('register', { gain: 0.55, rate: 1.12 });
+        break;
+      case 'achievement':
+        // a plaque goes up at the Pass, after whatever earned it has been heard
+        if (this.now - this.lastPlaque > PLAQUE_GAP) a.play('plaque', { delay: 0.18 });
+        this.lastPlaque = this.now;
+        break;
+      case 'fundOpen':
+        // the catalog bought out: the spare wages go to the staff party from here on
+        a.play('horn', { delay: 0.7, gain: 0.8 });
+        break;
+      case 'party':
+        // a decoration goes up: the blower again, pitched by how many are up
+        a.play('horn', { rate: 1 + 0.04 * ev.index, gain: 0.7 });
         break;
       case 'colonyMoved': {
         // the box picked up, lower and softer than the player's own pick-up; only heard near it

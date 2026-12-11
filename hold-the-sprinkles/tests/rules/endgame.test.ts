@@ -3,6 +3,7 @@
 // hand, the bell and the review; and saves made on the way there.
 
 import { describe, expect, it } from 'vitest';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
 import { FORK_TUNING, TOOL_BRUSH } from '../../src/content/tools.ts';
@@ -52,7 +53,10 @@ import {
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
-import { assertConservation, assertHealthy, eventsOf, goodSpot, newSim, worldFor, own } from './helpers.ts';
+import { assertConservation, assertHealthy, before7, eventsOf, goodSpot, newSim, worldFor, own } from './helpers.ts';
+
+/** The bell's plaque, earned as the bell ends the shift. */
+const BELL_PLAQUE = { t: 'achievement', index: ACHIEVEMENTS.findIndex((a) => a.id === 'bell') } as const;
 
 const MIN = 60 * TICK_HZ;
 
@@ -290,7 +294,7 @@ describe('the bell', () => {
     toBell(sim);
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'bell' })).toBe(true);
-    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }]);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }, BELL_PLAQUE]);
     expect(sim.s.endTick).toBe(sim.s.tick);
     expect(sim.s.review).toBe(4);
     sim.ev.length = 0;
@@ -329,7 +333,7 @@ describe('the bell', () => {
     toBell(sim);
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'bell' })).toBe(true);
-    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }]);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }, BELL_PLAQUE]);
     expect(sim.s.rail).toEqual([]);
     for (const k of hung) expect(sim.s.ticketState[k]).toBe(TICKET_GONE);
     tick(sim, 5 * MIN);
@@ -344,7 +348,7 @@ describe('the bell', () => {
     toBell(sim);
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'bell' })).toBe(true);
-    expect(sim.ev).toEqual([{ t: 'ending', review: 5 }]);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 5 }, BELL_PLAQUE]);
   });
 });
 
@@ -415,6 +419,7 @@ describe('saves at the end of the shift (schema 5)', () => {
     const x = snap(sim);
     const old = JSON.parse(x.json) as Record<string, unknown>;
     old.schema = 4;
+    before7(old);
     for (const k of ['fanCd', 'gust', 'gusts', 'swarmAcc', 'flag', 'lastCall', 'lastOne', 'endTick', 'review', 'prog', 'progEvery', 'endStats']) delete old[k];
     expect(unreadable(old)).toBeNull();
     const s = restoreState(w, old as unknown as SaveHeader, x.regions, x.tileDone);
@@ -545,6 +550,7 @@ describe('the progress record, for the receipt (schema 6)', () => {
       const x = snap(sim);
       const old = JSON.parse(x.json) as Record<string, unknown>;
       old.schema = 5;
+      before7(old);
       delete old.prog;
       delete old.progEvery;
       delete old.endStats;

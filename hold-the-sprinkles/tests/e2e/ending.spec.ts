@@ -6,19 +6,19 @@
 // it. All of it plays with the mechanics intact: the player walks and changes
 // tools meanwhile. One press of Escape puts the receipt away; the Time Clock
 // prints it again. The Hair found after the ending amends the review to five
-// stars. With reduced motion the plate stays down and the credits do not roll.
+// stars and earns its plaque: the shift carries on after the bell. With reduced
+// motion the plate stays down and the credits do not roll.
 // The hooks stage the reference shift's last minutes and positions and read
 // the results; every action that belongs to the ending is a real key or click.
 
 import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { HAIR_INDEX } from '../../src/content/finds.ts';
-import { passProp } from '../../src/content/pass.ts';
 import { tIn } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { BTN_USE } from '../../src/sim/state.ts';
 import { ROLL_SPEED, ROLL_WAIT } from '../../src/ui/ending.ts';
 import { expect, test } from './fixtures.ts';
+import { LAST_ONE, PLUCK } from './stage.ts';
 
 interface State {
   context: string;
@@ -30,6 +30,7 @@ interface State {
   lastTicket: boolean;
   review: number;
   finds: number[];
+  ach: string[];
   player: { u: number; v: number; dist: number };
 }
 interface Drawn {
@@ -55,39 +56,6 @@ async function hold(page: Page, key: string, secs: number): Promise<void> {
   await tick(page, 0.1);
 }
 const paperTop = (page: Page): Promise<number> => page.evaluate(() => document.querySelector('.ending-paper')!.scrollTop);
-
-const bell = passProp('bell');
-
-/** The reference shift at its last sprinkle: called home, and the ride home taken. */
-const LAST_ONE = `
-  h.freeze(true);
-  h.fixture('last');
-  h.command({ t: 'tool', tool: 0 });
-  if (h.state().remaining !== 1) throw new Error('not one left: ' + h.state().remaining);
-  if (h.state().chuteDistance > 6) {
-    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
-    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
-  }`;
-
-/**
- * ... the last one plucked through the rules, the silence and the bell's own call (with its hint, the
- * player being away from the bell); then standing in front of the bell, facing it.
- */
-const PLUCK = `
-  const at = h.state().lastAt;
-  h.lookAt(at[0], at[1], 0.12);
-  h.advance(0.5, 10);
-  const tg = h.nearestTarget();
-  if (!tg) throw new Error('the last one is not within reach');
-  h.look(tg.yaw, tg.pitch);
-  h.advance(0.2, 10);
-  h.play(30, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
-  if (h.state().remaining !== 0) throw new Error('the last one is still there');
-  h.advance(1.8, 18);
-  if (!h.state().bellDue) throw new Error('the bell is not due');
-  h.teleport(${bell.x / R_MAJOR}, ${(bell.y + 1.2) / R_TUBE});
-  h.look(-Math.PI / 2, 0.1);
-  h.advance(0.2, 10);`;
 
 /** Stage the shift, be at work (the hint the click brings goes under what follows), then pluck the last one. */
 async function begin(page: Page, stage: string): Promise<void> {
@@ -216,8 +184,10 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
   await page.evaluate(() => window.__hts!.locale('en'));
   await tick(page, 0.1);
 
-  // the Hair, found after the ending: the review is amended to five stars, said once
+  // the Hair, found after the ending: the review is amended to five stars, said once, and its plaque goes up
+  // on the shift that carries on
   {
+    expect((await state(page)).ach).not.toContain('theHair');
     await page.evaluate(
       ([k, rm, rt]) => {
         const h = window.__hts!;
@@ -235,13 +205,21 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
     const amended = await state(page);
     expect(amended.finds[HAIR_INDEX]).toBe(2);
     expect(amended.review).toBe(5);
-    // the find's own card and hints come first; the amended review is said among them
+    expect(amended.ach).toContain('theHair');
+    // the find's own card and hints come first; the amended review is said among them, and the plaque's card
+    // comes up in its turn
     let said = false;
-    for (let i = 0; i < 40 && !said; i++) {
-      said = (await page.locator('.hint.show').textContent())?.includes(t('hud.reviewAmended')) ?? false;
-      if (!said) await tick(page, 0.5);
+    let plaque = false;
+    for (let i = 0; i < 40 && !(said && plaque); i++) {
+      said ||= (await page.locator('.hint.show').textContent())?.includes(t('hud.reviewAmended')) ?? false;
+      plaque ||= await page.evaluate(
+        (name) => document.querySelector('.plaque-card.show .plaque-title')?.textContent === name,
+        t('ach.theHair.name'),
+      );
+      if (!(said && plaque)) await tick(page, 0.5);
     }
     expect(said).toBe(true);
+    expect(plaque).toBe(true);
     await page.evaluate(() => window.__hts!.screen('ending'));
     await tick(page, 0.1);
     await expect(paper.locator('.receipt-star:not(.off)')).toHaveCount(5);

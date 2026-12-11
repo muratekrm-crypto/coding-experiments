@@ -28,6 +28,7 @@ import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView } from './finds.ts';
 import { MomentsView, type DripView, type FlyPose } from './moments.ts';
 import { EndingView } from './ending.ts';
+import { PartyView } from './party.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { GlazierView } from './vehicles.ts';
@@ -251,6 +252,8 @@ export class GameRenderer {
   readonly moments: MomentsView;
   /** The ending: the giant hand that takes the plate, and the room while the plate is up. */
   readonly ending: EndingView;
+  /** The plaques earned on the board at the Pass, and the Staff Party's decorations. */
+  readonly party: PartyView;
   /** The key light's colour before the mug dims it. */
   private readonly keyBase: Vector3;
   /** Last Call: a column of light over every unfinished tile. */
@@ -358,6 +361,7 @@ export class GameRenderer {
     this.finds = new FindsView(this.shared, false);
     this.moments = new MomentsView(this.shared, this.donut, false);
     this.ending = new EndingView(this.shared, false);
+    this.party = new PartyView(this.shared, false);
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
@@ -370,7 +374,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -397,6 +401,7 @@ export class GameRenderer {
     this.field.reset();
     this.moments.reset();
     this.ending.reset();
+    this.party.reset();
     this.finds.reset();
     this.popsNew.length = 0;
     this.sparkCap.reset();
@@ -459,11 +464,13 @@ export class GameRenderer {
     this.tex.restore(sim);
     this.field.reset();
     this.atlas.redraw();
+    this.party.redraw();
   }
 
   /** Redraw the text on signs (fonts arrived, or the language changed). */
   redrawSigns(): void {
     this.atlas.redraw();
+    this.party.redraw();
   }
 
   /** Copy what the Pass shows from the rules (the rail, the chalkboard); true when any of it changed. */
@@ -1217,6 +1224,7 @@ export class GameRenderer {
 
     // The ending: the giant hand at the rim, and the room seen from the plate while it is up.
     this.ending.update(view.ending, this.camAt, this.fwd, this.up, this.reducedMotion);
+    this.party.update(sim, view.ending, dt, this.reducedMotion);
     this.backdrop.uRoomRot.value.copy(this.ending.roomRot);
     this.backdrop.uRoomLift.value = this.ending.roomLift;
     this.backdrop.uRoomDrop.value = this.ending.roomDrop;
@@ -1282,6 +1290,7 @@ export class GameRenderer {
     this.finds.dispose();
     this.moments.dispose();
     this.ending.dispose();
+    this.party.dispose();
     this.glazier.dispose();
     this.crew.dispose();
     this.swarm.dispose();

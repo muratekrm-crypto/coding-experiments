@@ -39,6 +39,7 @@ export type Target =
   | { t: 'tickets' }
   | { t: 'perks' }
   | { t: 'finds' }
+  | { t: 'plaques' }
   | { t: 'zip' }
   | { t: 'find'; find: number }
   | { t: 'tube'; from: number }
@@ -84,6 +85,7 @@ const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['rail', { t: 'tickets' }],
   ['board', { t: 'perks' }],
   ['shelf', { t: 'finds' }],
+  ['plaques', { t: 'plaques' }],
 ];
 
 const _hit = new Float64Array(2);

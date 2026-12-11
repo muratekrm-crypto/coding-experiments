@@ -1,11 +1,12 @@
 // One model player playing one seed for a while: the bot drives the real
 // simulation tick by tick, and this records what the bands need.
 
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { BEATS } from '../../src/content/beats.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, starsEarned, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
+import { attachSim, createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, secondHelpingFrom, starsEarned, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
 import { Bot, type PerkTaken, type Purchase } from './bot.ts';
 import { MODELS, type PolicyId } from './models.ts';
 
@@ -54,6 +55,11 @@ export interface RunResult {
   finds: { t: number; k: number }[];
   milestones: { t: number; index: number }[];
   loops: Loop[];
+  /** When each achievement was earned, seconds into the shift (-1: not by the end), in the table's order. */
+  plaques: number[];
+  /** The kind of shift (sim/modes.ts), and the perks held at the end (1: held), which a Second Helping keeps. */
+  mode: number;
+  perksHeld: number[];
   /** Stars earned by the end, and the perks taken (in order). */
   stars: number;
   perks: PerkTaken[];
@@ -128,9 +134,16 @@ const MILESTONE_BEATS = new Map(
 /** Checkpoints (minutes) at which the share removed is recorded. */
 export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
-export function runModel(seed: number, model: PolicyId, untilSecs: number, onMinute?: (sim: Sim, bot: Bot) => void): RunResult {
+/** A Second Helping to start from instead of a first shift: its mode, and the perks the shift before held at its end. */
+export interface HelpingFrom {
+  mode: number;
+  perks: number[];
+}
+
+export function runModel(seed: number, model: PolicyId, untilSecs: number, onMinute?: (sim: Sim, bot: Bot) => void, from?: HelpingFrom): RunResult {
   const t0 = performance.now();
-  const sim = createSim({ seed, world: worldOf(seed) });
+  const world = worldOf(seed);
+  const sim = from ? attachSim(world, secondHelpingFrom(world, from.mode, from.perks, ACHIEVEMENTS.map(() => 0))) : createSim({ seed, world });
   refreshDerived(sim);
   const bot = new Bot(sim, MODELS[model], seed);
   const firsts: Record<string, number | null> = {
@@ -230,6 +243,9 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           lastCall = t;
           firstOf('system.lastCall', t, 'system: Last Call');
           break;
+        case 'fundOpen':
+          firstOf('system.staffParty', t, 'system: the catalog bought out opens the Staff Party Fund');
+          break;
         case 'lastOne':
           lastOne = t;
           break;
@@ -300,6 +316,9 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     finds,
     milestones,
     loops,
+    plaques: ACHIEVEMENTS.map((_, i) => (s.ach[i] > 0 ? (s.ach[i] - 1) / 60 : -1)),
+    mode: s.mode,
+    perksHeld: Array.from(s.perks),
     stars: starsEarned(s),
     perks: bot.perks,
     habits: bot.habits,

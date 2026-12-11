@@ -27,6 +27,7 @@ import {
   refreshDerived,
   restoreState,
   step,
+  earnAchievements,
   sweepTile,
   unreadable,
   type GameState,
@@ -35,7 +36,7 @@ import {
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, assertConservation, assertHealthy, newSim, own, worldFor } from './helpers.ts';
+import { SCHEMA7_FIELDS, aimAtNearest, assertConservation, assertHealthy, before7, newSim, own, worldFor } from './helpers.ts';
 
 interface Snapshot {
   header: SaveHeader;
@@ -224,6 +225,7 @@ describe('saves, format 2 (the economy)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.format = 1;
     old.schema = 1;
+    before7(old);
     for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
@@ -305,6 +307,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     expect(old.schema).toBe(STATE_SCHEMA);
     old.schema = 2;
+    before7(old);
     for (const k of [...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
@@ -326,7 +329,10 @@ describe('saves, schema 3 (logistics and crew)', () => {
     refreshDerived(back);
     const fresh = newGameState(w, sim.s.mode) as unknown as Record<string, unknown>;
     const want = { ...sim.s } as unknown as Record<string, unknown>;
-    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) want[k] = fresh[k];
+    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS, ...SCHEMA7_FIELDS]) want[k] = fresh[k];
+    // the achievements the migrated state already meets are earned as it loads, quietly
+    want.ach = new Float64Array(fresh.ach as Float64Array);
+    earnAchievements(want as unknown as GameState, null);
     expect(sim.s.rail.length + sim.s.plucked).toBeGreaterThan(0);
     expect(hashState(back.s)).toBe(hashState(want as unknown as GameState));
     // a schema from the future is not readable, and says so
@@ -446,11 +452,12 @@ describe('saves, schema 4 (Gold Stars and perks)', () => {
     // exactly the fields schema 3 wrote (src/sim/serialize.ts at the M3 exit)
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.schema = 3;
+    before7(old);
     for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     expect(unreadable(old)).toBeNull();
     const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
     expect(s.schema).toBe(STATE_SCHEMA);
-    expect(Array.from(s.starsBy)).toEqual([0, ZONE_STARS, 0, 0]);
+    expect(Array.from(s.starsBy)).toEqual([0, ZONE_STARS, 0, 0, 0]);
     expect(s.milestone).toBe(0);
     expect(s.perks.every((x) => x === 0)).toBe(true);
     const back = attachSim(w, s);
@@ -467,16 +474,18 @@ describe('saves, schema 4 (Gold Stars and perks)', () => {
     const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snap.regions, snap.tileDone);
     // the cursor cannot run ahead of the counter, and its stars must match it
     expectRefused(with_({ milestone: h.milestone + 1 }), 'milestone');
-    expectRefused(with_({ starsBy: [h.starsBy[0] + 1, h.starsBy[1], h.starsBy[2], h.starsBy[3]] }), 'stars');
+    expectRefused(with_({ starsBy: [h.starsBy[0] + 1, h.starsBy[1], h.starsBy[2], h.starsBy[3], 0] }), 'stars');
     // the zone stars must match the zones finished
-    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1] + ZONE_STARS, h.starsBy[2], h.starsBy[3]] }), 'stars');
+    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1] + ZONE_STARS, h.starsBy[2], h.starsBy[3], 0] }), 'stars');
+    // a first shift keeps no stars from an earlier one
+    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1], h.starsBy[2], h.starsBy[3], 3] }), 'stars');
     // perks: known, held once, and costing no more than was earned
     expectRefused(with_({ perks: ['wideChute', 'wideChute'] }), 'perks');
     expectRefused(with_({ perks: ['noSuchPerk'] }), 'perks');
     expectRefused(with_({ perks: ['wideChute', 'earlySweep', 'colourChain'] }), 'perks');
     // malformed fields
     expectRefused(with_({ starsBy: [1, 2] }), 'field');
-    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1], -1, 0] }), 'field');
+    expectRefused(with_({ starsBy: [h.starsBy[0], h.starsBy[1], -1, 0, 0] }), 'field');
     expectRefused(with_({ milestone: 0.5 }), 'field');
     expectRefused(with_({ perks: 'wideChute' as unknown as string[] }), 'field');
     expect(() => load(snap)).not.toThrow();

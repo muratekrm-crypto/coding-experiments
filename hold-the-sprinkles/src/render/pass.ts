@@ -8,6 +8,7 @@
 // then bent onto the torus with the same mapping the rules use for positions.
 
 import { Mesh, Vector4, type BufferGeometry, type IUniform } from 'three';
+import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { PASS_PROPS, type PassProp } from '../content/pass.ts';
 import { RAIL_MAX } from '../sim/tickets.ts';
 import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, surfaceFrame, surfacePoint } from '../sim/geom.ts';
@@ -91,6 +92,28 @@ export interface PassLive {
 
 export function newPassLive(): PassLive {
   return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] }, last: false };
+}
+
+/**
+ * The plaque board: a place for every plaque and badge (content/achievements.ts),
+ * PLAQUE_COLS across and as many rows as it takes, in the board's own frame
+ * (it faces +x; its face is at x = PLAQUE_FACE). An empty place is a dull
+ * plate here; render/party.ts puts the polished one over it once earned.
+ */
+export const PLAQUE_COLS = 7;
+export const PLAQUE_ROWS = Math.ceil(ACHIEVEMENTS.length / PLAQUE_COLS);
+export const PLAQUE_FACE = 0.025;
+export const PLAQUE_W = 0.13;
+export const PLAQUE_H = 0.12;
+export const PLAQUE_BADGE_R = 0.062;
+const PLAQUE_STEP_Y = 0.177;
+const PLAQUE_STEP_Z = 0.172;
+
+/** Where place `i` on the plaque board is: across (y) and up (z), its centre. */
+export function plaqueCell(i: number): { y: number; z: number } {
+  const col = i % PLAQUE_COLS;
+  const row = Math.floor(i / PLAQUE_COLS);
+  return { y: (col - (PLAQUE_COLS - 1) / 2) * PLAQUE_STEP_Y, z: 1.3 + ((PLAQUE_ROWS - 1) / 2 - row) * PLAQUE_STEP_Z };
 }
 
 /** The chalkboard's panels: slant height, width, and how far each leans back from upright (radians). */
@@ -288,9 +311,13 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color(CHOC, 0.3).box(0.01, 0, 1.78, 0.06, 1.3, 0.12);
     const r = atlas.add(340, 56, enamelPlate(() => t('sign.plaques'), BUTTER, CHOC));
     sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.042, 1.78, 1.1, 0.1), r);
-    // empty brass plates, waiting
-    b.color('#B08D57', 0.75);
-    for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) b.box(0.03, -0.44 + col * 0.22, 1.02 + row * 0.24, 0.012, 0.17, 0.17);
+    // a dull place for every plaque and badge, waiting
+    for (let i = 0; i < ACHIEVEMENTS.length; i++) {
+      const { y, z } = plaqueCell(i);
+      if (ACHIEVEMENTS[i].badge) {
+        b.color('#6B5634', 0.35).push().translate(PLAQUE_FACE, y, z).rotate(1, Math.PI / 2).cyl(0, 0, 0, 0.006, PLAQUE_BADGE_R, 16).pop();
+      } else b.color('#6B5634', 0.35).box(PLAQUE_FACE + 0.003, y, z, 0.006, PLAQUE_W, PLAQUE_H);
+    }
   },
 
   board(b, sg, atlas, live) {

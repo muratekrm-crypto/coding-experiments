@@ -255,6 +255,16 @@ describe('the Time Clock numbers', () => {
     const fresh = newSim();
     expect(rateSnapshot(fresh)).toEqual({ tick: 0, secs: 0, rows: [{ who: 'you', perSec: 0, mcPerMin: 0, trend: 0 }], perSec: 0, mcPerMin: 0 });
     expect(rateSnapshot(sim)).toBe(b);
+    // and a crew hired within the second gets its row at once, in a new reading taken at that tick
+    run(sim, 10);
+    expect(rateSnapshot(sim)).toBe(b);
+    const hired = sim.d.antsUnlocked >= 1 ? 'crew.bots' : 'crew.ants';
+    own(sim, { [hired]: 1 });
+    const c = rateSnapshot(sim);
+    expect(c).not.toBe(b);
+    expect(c.tick).toBe(sim.s.tick);
+    expect(c.rows.map((r) => r.who)).toContain(hired === 'crew.ants' ? 'ants' : 'bots');
+    expect(rateSnapshot(sim)).toBe(c);
   });
 
   it('calls a trend only against a whole minute before, and only outside the dead band', () => {

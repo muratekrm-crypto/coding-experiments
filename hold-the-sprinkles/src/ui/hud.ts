@@ -3,7 +3,7 @@
 
 import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
-import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
+import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
 import { wrapPi } from '../sim/dmath.ts';
@@ -19,6 +19,8 @@ import { el, fillRich, keyMark } from './dom.ts';
 import { enqueue, type Waiting } from './hintqueue.ts';
 import { POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
+import { PlaqueCard } from './plaquecard.ts';
+import { PARTY, partyMc } from '../content/party.ts';
 import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
@@ -91,6 +93,9 @@ const BANNER_RANK: Record<BannerKind, number> = { milestone: 0, lastCall: 1, las
 /** How long the call to ring the bell stays up when the player is not at it, seconds. */
 const RING_HINT_SECONDS = 8;
 
+/** Pixels kept between a card that slides in at the right and the panel or card above it. */
+const CARD_GAP = 10;
+
 /** A thing on the compass strip; `label` names it (with its distance, and `n` if it has one) or is null for a plain mark. */
 interface CompassMark {
   kind: string;
@@ -161,6 +166,8 @@ export class Hud {
   private readonly moneyValue: HTMLElement;
   private readonly moneyRate: HTMLElement;
   private readonly moneyDebt: HTMLElement;
+  /** Once the catalog is bought out: when the Staff Party Fund's next decoration goes up. */
+  private readonly moneyFund: HTMLElement;
   private readonly moneyPop: HTMLElement;
   /** Gold Stars to spend, left of the wages; there from the first star on. */
   private readonly stars: HTMLElement;
@@ -180,6 +187,8 @@ export class Hud {
   private bannerTimer = 0;
   /** A find's card, while one shows. */
   readonly findCard: FindCard;
+  /** A plaque or badge earned slides in at the top right. */
+  readonly plaqueCard: PlaqueCard;
   private readonly pouch: HTMLElement;
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
@@ -196,6 +205,8 @@ export class Hud {
   private statTimer = 0;
   private readonly panel: HTMLElement;
   private panelKey = '';
+  /** Rows in the rate panel as last drawn (0: hidden): when it changes, a card that is up is put clear of it again. */
+  private panelRows = 0;
   private readonly reticle: HTMLElement;
   private readonly travel: HTMLElement;
   private readonly travelText: HTMLElement;
@@ -244,7 +255,7 @@ export class Hud {
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
   private debtSim: Sim | null = null;
   private lastDebt = 0;
-  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '' };
   private popTimer = 0;
   private hintTimer = 0;
   /** Hints waiting for the one on screen to go, in the order they show (queueHint, queueNotice). */
@@ -279,6 +290,7 @@ export class Hud {
     this.moneyValue = el('div', 'money-value', money);
     this.moneyRate = el('div', 'money-rate', money);
     this.moneyDebt = el('div', 'money-debt hidden', money);
+    this.moneyFund = el('div', 'money-fund hidden', money);
     this.moneyPop = el('div', 'money-pop', money);
     this.stars = el('div', 'hud-stars tag hidden', money);
     el('span', 'stars-icon', this.stars).innerHTML = STAR;
@@ -325,6 +337,8 @@ export class Hud {
     this.bannerLine = el('div', 'banner-line', this.banner);
     // A find picked up: its lost-property tag slides in at the side.
     this.findCard = new FindCard(this.root);
+    this.plaqueCard = new PlaqueCard(this.root);
+    this.plaqueCard.onShow = () => this.placeCard(this.plaqueCard.el, this.findCard.find >= 0 ? this.findCard.el : null);
     this.forkGauge = new ForkGauge(this.root);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
@@ -366,7 +380,7 @@ export class Hud {
     this.pouchLabel.textContent = t('hud.pouch');
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
+    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '' };
     this.rates = null;
     this.starsShown.lang = '';
     this.panelKey = '';
@@ -428,12 +442,37 @@ export class Hud {
    * showing, belong to it, so they go.
    */
   newShift(): void {
+    this.plaqueCard.clear();
     this.hintQueue.length = 0;
     this.bellCalled = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
     this.hintTimer = 0;
     this.hint.classList.remove('show');
+  }
+
+  /**
+   * A card about to slide in at the right (a find's tag, a plaque) hangs where its style puts it, or lower:
+   * clear of the rate panel when that is open, and clear of the other card if that one is up (the first find
+   * also earns a plaque, so the two can come together).
+   */
+  private placeCard(card: HTMLElement, other: HTMLElement | null): void {
+    card.style.top = '';
+    let top = card.offsetTop;
+    if (!this.panel.classList.contains('hidden')) top = Math.max(top, this.panel.offsetTop + this.panel.offsetHeight + CARD_GAP);
+    if (other) {
+      const oTop = other.offsetTop;
+      const oBottom = oTop + other.offsetHeight;
+      if (top < oBottom + CARD_GAP && top + card.offsetHeight + CARD_GAP > oTop) top = oBottom + CARD_GAP;
+    }
+    card.style.top = `${Math.round(top)}px`;
+  }
+
+  /** The cards that are up, put clear of the rate panel again: the plaque's first, then the find's clear of it. */
+  private replaceCards(): void {
+    const plaque = this.plaqueCard.index >= 0;
+    if (plaque) this.placeCard(this.plaqueCard.el, null);
+    if (this.findCard.find >= 0) this.placeCard(this.findCard.el, plaque ? this.plaqueCard.el : null);
   }
 
   /** As showHint, with text that is already filled in. */
@@ -592,6 +631,7 @@ export class Hud {
       case 'find':
         // its card slides in at the side; any dollars it paid also pop under the wages
         this.findCard.show(ev.find, ev.stars, ev.mc);
+        this.placeCard(this.findCard.el, this.plaqueCard.index >= 0 ? this.plaqueCard.el : null);
         if (ev.mc >= MC_PER_DOLLAR / 100) {
           this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
           this.moneyPop.classList.add('show');
@@ -601,6 +641,15 @@ export class Hud {
         break;
       case 'reviewAmended':
         this.showHint('hud.reviewAmended', 6);
+        break;
+      case 'achievement':
+        this.plaqueCard.add(ev.index);
+        break;
+      case 'fundOpen':
+        this.showText(t('party.open'), 7);
+        break;
+      case 'party':
+        this.showText(t('party.up', { name: t(partyKey(ev.index, 'name')) }), 5);
         break;
       case 'ending':
         // the bell has been rung: the call to ring it is done with
@@ -674,6 +723,19 @@ export class Hud {
       this.moneyValue.textContent = fmtMoney(s.money);
       sh.money = s.money;
     }
+    // once the catalog is bought out, the wages are the Staff Party Fund, and the next decoration is in view
+    const fund = s.fundAt >= 0;
+    const label = t(fund ? 'hud.fund' : 'hud.money');
+    if (label !== sh.label) {
+      this.moneyLabel.textContent = label;
+      sh.label = label;
+    }
+    const nextText = fund && s.party < PARTY.length ? t('party.next', { money: fmtMoney(partyMc(s.party)) }) : '';
+    if (nextText !== sh.fund) {
+      this.moneyFund.textContent = nextText;
+      this.moneyFund.classList.toggle('hidden', nextText === '');
+      sh.fund = nextText;
+    }
     // Earnings a minute and the panel's rows, from one reading of the shift's
     // own history (saved with it): a loaded or new shift shows its real rate at
     // once, and the wages, the panel and the Time Clock always agree (D122).
@@ -703,6 +765,7 @@ export class Hud {
     }
     this.updateStars(f.sim, f.dt);
     this.findCard.update(f.dt);
+    this.plaqueCard.update(f.dt);
     this.forkGauge.update(f.sim);
     if (this.bannerTimer > 0) {
       this.bannerTimer -= f.dt;
@@ -822,6 +885,7 @@ export class Hud {
     else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
     else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
     else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
+    else if (f.target?.t === 'plaques') prompt = t('hud.openPlaques', { key });
     else if (s.remaining === 1 && s.lastOne >= 0 && f.sim.aim.ok && f.sim.aim.n > 0) prompt = t('hud.pluckLast', { key: keyMark(f.useGlyph) });
     else if (tp?.lead) prompt = tutorial;
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
@@ -1129,7 +1193,16 @@ export class Hud {
   private drawPanel(rows: readonly RateRow[]): void {
     const show = rows.length > 1;
     this.panel.classList.toggle('hidden', !show);
-    if (!show) return;
+    if (show) this.fillPanel(rows);
+    const n = show ? rows.length : 0;
+    if (n !== this.panelRows) {
+      this.panelRows = n;
+      // the panel came, went or grew (a crew hired: often the moment a plaque is earned)
+      this.replaceCards();
+    }
+  }
+
+  private fillPanel(rows: readonly RateRow[]): void {
     const key = rows.map((r) => `${r.who}${fmtRate(r.perSec)}${r.trend}${fmtMoney(r.mcPerMin)}`).join('|');
     if (key === this.panelKey) return;
     this.panelKey = key;

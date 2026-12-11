@@ -25,6 +25,8 @@ import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { LOCALES, t, tIn } from '../../src/i18n/index.ts';
 import { tilesInRange } from '../../src/sim/crew.ts';
 import { CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
+import { PARTY, partyMc } from '../../src/content/party.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { ALL_CERTS, BUY, COMPASS_CLEAR, own } from './stage.ts';
 
@@ -251,6 +253,14 @@ const RUNG = (secs: number, view = '', facing = 0): string => `${PLUCKED}
   ${view}
   h.advance(${secs - 0.1}, 20);`;
 
+/** ... the receipt of a shift whose fund paid for every decoration, scrolled to them. */
+const PARTY_RECEIPT = `${RUNG(11, `h.grant(${partyMc(PARTY.length - 1)});`)}
+  if (h.openScreen() !== 'ending') throw new Error('no receipt after the ending: ' + h.openScreen());
+  if (document.querySelectorAll('.receipt-party').length !== ${PARTY.length}) throw new Error('the receipt lists ' + document.querySelectorAll('.receipt-party').length + ' decorations');
+  if (document.querySelector('.ending-seconds').classList.contains('hidden')) throw new Error('no Second Helping offered');
+  document.querySelector('.receipt-party').scrollIntoView({ block: 'start' });
+  h.advance(0.1, 10);`;
+
 /** ... the receipt, come up by itself; `at` names a part of it to scroll to. */
 const RECEIPT = (at = ''): string => `${RUNG(11)}
   if (h.openScreen() !== 'ending') throw new Error('no receipt after the ending: ' + h.openScreen());
@@ -328,6 +338,19 @@ const LOSTFOUND_OPEN = `${TICKET_WAITING}
   const shown = document.querySelectorAll('.lf-zone:not(.lf-unlisted) .lf-tag.taken').length;
   if (shown !== taken) throw new Error('the screen shows ' + shown + ' finds picked up, not ' + taken);
   if (taken === 0) throw new Error('nothing found two hours in');`;
+
+/** Two hours in, at the Pass, the board of commendations open. */
+const PLAQUES_OPEN = `${TICKET_WAITING}
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+  h.teleport(0, ${0.6 / geom.R_TUBE});
+  h.overlay('none');
+  h.screen('plaques');
+  h.advance(0.5, 3);
+  const badges = ${JSON.stringify(ACHIEVEMENTS.flatMap((a) => (a.badge ? [a.id] : [])))};
+  const up = h.state().ach.filter((id) => !badges.includes(id)).length;
+  const shown = document.querySelectorAll('.plq-grid .plq-plate.earned').length;
+  if (shown !== up) throw new Error('the board shows ' + shown + ' plaques up, not ' + up);
+  if (up < 10) throw new Error('only ' + up + ' plaques two hours in');`;
 
 /** A find of zone 3, away from the Pass. */
 const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
@@ -503,6 +526,23 @@ const FIXTURES: Fixture[] = [
   { name: 'ending-receipt-tr', locale: 'tr', stage: RECEIPT() },
   { name: 'ending-graph', stage: RECEIPT('.receipt-graph') },
   { name: 'ending-credits', stage: RECEIPT('.receipt-credit-maker') },
+  // The bell rung with every decoration the Staff Party Fund pays for up: bunting, balloons on the bell,
+  // lights along the rail, the banner and the mirror ball on their gantry, the cake on the Time Clock,
+  // records in the jukebox, and the confetti thrown, seen from the open side of the Pass (the bell rung
+  // facing away, so the hand comes down behind the camera).
+  {
+    name: 'ending-party',
+    stage: RUNG(
+      1.5,
+      `h.grant(${partyMc(PARTY.length - 1)});
+      h.teleport(${-0.3 / geom.R_MAJOR}, ${1.9 / geom.R_TUBE});
+      h.look(-Math.PI / 2 + 0.1, 0.22);`,
+      Math.PI,
+    ),
+  },
+  // ... and the receipt: the decorations listed under the fund, the plaques, and a Second Helping offered.
+  { name: 'ending-receipt-party', stage: PARTY_RECEIPT },
+  { name: 'ending-receipt-party-tr', locale: 'tr', stage: PARTY_RECEIPT },
   {
     name: 'edge',
     stage: `h.overlay('none');
@@ -830,6 +870,36 @@ const FIXTURES: Fixture[] = [
   // Two hours in, the Lost & Found screen: what has turned up so far, zone by zone, the bonuses in effect.
   { name: 'lostfound', stage: LOSTFOUND_OPEN },
   { name: 'lostfound-tr', locale: 'tr', stage: LOSTFOUND_OPEN },
+  // The first sprinkle plucked: its plaque slides in at the top right on a brass plate.
+  {
+    name: 'plaque-card',
+    stage: `h.overlay('none');
+      for (let i = 0; i < 20 && h.state().removed === 0; i++) {
+        const tg = h.nearestTarget();
+        if (!tg) throw new Error('nothing within reach');
+        h.look(tg.yaw, tg.pitch);
+        h.play(22, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
+      }
+      h.advance(0.5, 20);
+      if (!document.querySelector('.plaque-card.show')) throw new Error('no plaque card');`,
+  },
+  // Two hours in, the board of commendations: the plaques up so far with their lines, the rest saying how.
+  { name: 'plaques', stage: PLAQUES_OPEN },
+  { name: 'plaques-tr', locale: 'tr', stage: PLAQUES_OPEN },
+  // The board at the Pass two hours in: a brass plate for each plaque up, the dull places still waiting.
+  {
+    name: 'pass-plaques',
+    stage: `${TICKET_WAITING}
+      if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+      h.overlay('none');
+      // just out of its reach (no prompt over it), looking at the board
+      h.teleport(${(passProp('plaques').x + 2.1 * Math.cos(passProp('plaques').facing)) / geom.R_MAJOR}, ${(passProp('plaques').y + 2.1 * Math.sin(passProp('plaques').facing)) / geom.R_TUBE});
+      h.look(${passProp('plaques').facing + Math.PI}, 0.02);
+      h.advance(0.5, 3);
+      const up = h.state().ach.length;
+      if (h.render().plates !== up) throw new Error(h.render().plates + ' plates drawn for ' + up + ' plaques');
+      if (up < 10) throw new Error('only ' + up + ' plaques two hours in');`,
+  },
   // The shelf at the Pass two hours in, with what has been picked up so far standing on it.
   {
     name: 'pass-shelf',

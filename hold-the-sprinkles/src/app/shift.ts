@@ -1,11 +1,13 @@
 // Which shift is open, and everything the title screen asks for: continue,
 // start a new shift, open a slot (and what to do when its save is damaged),
-// import, export and clear. While a shift is open it saves it (autosave, after
-// purchases and milestones, when the page is hidden) and keeps its run log.
-// Rules are untouched here: a shift is a simulation handed to the game.
+// import, export and clear, and a Second Helping after a finished shift. While
+// a shift is open it saves it (autosave, after purchases and milestones, when
+// the page is hidden) and keeps its run log. Rules are untouched here: a shift
+// is a simulation handed to the game.
 
+import { MODE_NO_CREW, MODE_SECONDS } from '../sim/modes.ts';
 import { SaveError, unreadable } from '../sim/serialize.ts';
-import type { Sim } from '../sim/state.ts';
+import type { GameState, Sim } from '../sim/state.ts';
 import type { World } from '../sim/worldgen.ts';
 import { fmtPercent, t, type StrKey } from '../i18n/index.ts';
 import { downloadText, pickTextFile, shiftFileName } from '../platform/files.ts';
@@ -22,7 +24,11 @@ export interface ShiftParts {
   worldFor(seed: number): World;
   /** The seed of a new shift. */
   newSeed(): number;
+  /** The seed of a Second Helping's donut: a new one each time. */
+  drawSeed(): number;
   newSim(world: World): Sim;
+  /** A Second Helping on `world` after the finished shift `prev` (sim/seconds.ts). */
+  secondsSim(prev: GameState, world: World, mode: number): Sim;
   /** Called synchronously inside the click that starts a shift: take the pointer, start the sound. */
   gesture(): void;
   /** Give the pointer back (a dialog is about to ask something). */
@@ -135,7 +141,94 @@ export class ShiftManager {
       case 'clear':
         void this.clearSlot(slot);
         break;
+      case 'seconds':
+        void this.offerSeconds(slot, null);
+        break;
     }
+  }
+
+  /**
+   * The receipt of a finished shift: a Second Helping after it. The shift is
+   * saved and left first; the choice is made over the title, as from its card.
+   */
+  async secondsAfterShift(): Promise<void> {
+    if (this.slot === null || this.leaving) return;
+    const prev = this.p.sim().s;
+    if (prev.endTick < 0) return;
+    const from = this.slot;
+    await this.leave();
+    await this.offerSeconds(from, prev);
+  }
+
+  /**
+   * A Second Helping after the finished shift in slot `from` (`prev`: its state
+   * when it was open, or null to read it from the slot). The player picks the
+   * kind; it goes in the first empty slot, or, when there is none and they say
+   * so, in place of the finished shift (its plaques come along, and its best
+   * time is kept on the device).
+   */
+  private async offerSeconds(from: number, prev: GameState | null): Promise<void> {
+    if (this.busy || this.preparing) return;
+    const title = this.p.title;
+    const kind = await title.ask([t('dlg.seconds'), t('dlg.secondsNoCrew')], [
+      { id: 'seconds', label: t('dlg.secondsGo'), primary: true },
+      { id: 'noCrew', label: t('dlg.secondsNoCrewGo') },
+      { id: 'cancel', label: t('ui.cancel') },
+    ]);
+    if (kind !== 'seconds' && kind !== 'noCrew') return;
+    let to = this.cards.find((c) => c.state.t === 'empty' && !c.busy && !c.hasDamaged)?.slot ?? null;
+    if (to === null) {
+      const ans = await title.ask([t('dlg.secondsReplace', { n: from })], [
+        { id: 'yes', label: t('dlg.secondsReplaceYes') },
+        { id: 'cancel', label: t('ui.cancel'), primary: true },
+      ]);
+      if (ans !== 'yes') return;
+      to = from;
+    }
+    if (this.busy) return;
+    this.startGesture();
+    this.busy = true;
+    try {
+      await this.startSeconds(from, to, prev, kind === 'noCrew' ? MODE_NO_CREW : MODE_SECONDS);
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  private async startSeconds(from: number, to: number, prev: GameState | null, mode: number): Promise<void> {
+    const title = this.p.title;
+    const sl = this.p.slots;
+    let s = prev;
+    if (!s) {
+      // the finished shift is read, not opened: its perks and plaques are what comes along
+      if (!(await sl.claim(from))) {
+        this.p.releasePointer();
+        await title.say([t('dlg.busy', { n: from })]);
+        await this.refresh();
+        return;
+      }
+      try {
+        const res = sl.available ? await sl.load(from, (seed) => this.p.worldFor(seed)) : null;
+        s = res && res.t === 'ok' && res.restored.sim.s.endTick >= 0 ? res.restored.sim.s : null;
+      } finally {
+        await sl.release(from);
+      }
+      if (!s) {
+        this.p.releasePointer();
+        await title.say([t('dlg.secondsUnread', { n: from })]);
+        await this.refresh();
+        return;
+      }
+    }
+    if (!(await sl.claim(to))) {
+      this.p.releasePointer();
+      await title.say([t('dlg.busy', { n: to })]);
+      await this.refresh();
+      return;
+    }
+    if (sl.available) await sl.clear(to).catch(() => undefined);
+    const sim = this.p.secondsSim(s, this.p.worldFor(this.p.drawSeed()), mode);
+    this.begin(to, null, sl.fresh(to), false, sim);
   }
 
   /**
@@ -235,11 +328,12 @@ export class ShiftManager {
     await this.refresh();
   }
 
-  private begin(slot: number, restored: Restored | null, writer: SlotWriter, fromBackup: boolean): void {
+  /** A shift on screen: the one restored, or `start` (a Second Helping), or a new first shift. */
+  private begin(slot: number, restored: Restored | null, writer: SlotWriter, fromBackup: boolean, start: Sim | null = null): void {
     this.slot = slot;
     this.writer = writer;
     this.lastTrouble = null;
-    const sim = restored ? restored.sim : this.p.newSim(this.p.worldFor(this.p.newSeed()));
+    const sim = restored ? restored.sim : (start ?? this.p.newSim(this.p.worldFor(this.p.newSeed())));
     this.log = restored ? RunLog.parse(restored.log, sim.s.tick) : new RunLog();
     this.log.session(sim, new Date());
     this.p.began({ slot, sim, extras: restored ? restored.extras : null, fromBackup, savedAt: restored && !fromBackup ? restored.record.savedAt : null });

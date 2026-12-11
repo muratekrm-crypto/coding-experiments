@@ -9,5 +9,5 @@ import { runModel } from './sim-run.ts';
 parentPort!.on('message', (m: { i: number; job: Job }) => {
   // a worker thread's port, not a window: there is no target origin to give
   // oxlint-disable-next-line unicorn/require-post-message-target-origin
-  parentPort!.postMessage({ i: m.i, r: runModel(m.job.seed, m.job.model, m.job.secs) });
+  parentPort!.postMessage({ i: m.i, r: runModel(m.job.seed, m.job.model, m.job.secs, undefined, m.job.from) });
 });

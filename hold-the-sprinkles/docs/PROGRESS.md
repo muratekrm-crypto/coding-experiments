@@ -99,8 +99,29 @@
   `ending-ticket` (and Turkish), `ending-receipt` (and Turkish), `ending-graph` and `ending-credits`
   looked at.
 
+- M5d, the continued save, Second Helping, the Staff Party Fund and achievements (D178-D183). 33
+  plaques and two Second Helping badges, each a condition on the state, earned once and kept (save
+  schema 7, with its quiet catch-up for older saves; D178). The fund opens at the buy-out and puts up eight
+  decorations at the Pass as the wages pass their totals: bunting, balloons, string lights, a WELL DONE
+  banner, a cake, records, confetti for the ending, a mirror ball. It takes no money (D179). After the bell
+  the save continues; a Second Helping starts on a new donut with the perks and plaques kept and the
+  catalog reset. It goes into the first empty slot, or in place of the finished shift if the player says
+  so, optionally with No Crew (D180). Best times are kept per mode on the device (D181). On screen: a
+  brass card that keeps clear of the rate panel and of a find's tag, plates on a board at the Pass, the
+  board of commendations by Interact, a plaque chime and a party horn (D182). A Second Helping is faster
+  than the first shift on the same donut, and No Crew finishes within twice the reference (D183, gated in
+  the balance report, as is every plaque earned by some run of the matrix). Tests:
+  `tests/rules/achieve.test.ts`, `plaquedata.test.ts`, `receiptdata.test.ts`, `seed.test.ts`,
+  `clockdata.test.ts` (a crew hired gets its row at once), `tests/e2e/seconds.spec.ts` (three tests:
+  the card and the board of commendations; the cards clear of the panel and of each other; the fund, the
+  receipt, the best time and a No Crew Second Helping from the receipt and from the title),
+  `tests/e2e/ending.spec.ts` (the Hair picked up after the ending earns its plaque). Screens
+  `plaque-card`, `plaques` (and Turkish), `pass-plaques`, `ending-party`, `ending-receipt-party` (and
+  Turkish) looked at.
+
 ### Next in M5
-- M5a, the whole-game bands across seeds (task 92d; D160 keeps five open until the M5 exit). On twelve
+- M5a, the whole-game bands across seeds (task 92d; D160 keeps them open until the M5 exit: four now, as
+  the stars' share left the list in M5d, met on every seed of the matrix at 71% to 75%). On twelve
   seeds after D166-D167 (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell): the
   longest purchase gap over 4 minutes on 9 of 12 (4:01 to 4:43); the longest gap between new things
   over 15 minutes on 8 of 12 (15:04 to 18:13; on the house seed from zone 7 at 1:55 to the Glazier at
@@ -110,10 +131,21 @@
   (D143's random first buy). Vac suction 3 to 6 come at about 1:49 to 1:55 against a plan of 1:33 to
   1:52. The expert and casual players have not been measured over a whole game since D163. Then task
   82c: the finishing bands in `docs/BALANCE.md`.
+  The first full matrix to the bell (`npm run balance`, during M5d) misses 14 gated results. Thirteen are
+  the open bands above: the purchase gap on seeds 11, 22, 33 and 44 (4:01 to 4:40), the novelty gap on
+  the house seed, 11 and 22 (15:31 to 15:55), the removal rate dipping on all five seeds, and the payback
+  medians on seed 22. One was not listed before: the best-payback policy never buys the flag
+  (`crew.flag`) on any seed. That one is older than M5d: at the last commit before it, the best-payback
+  policy does not buy the flag on the house seed or on seed 11 either, and both runs finish on the same
+  tick as now.
 - UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
   the interface polish.
-- M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
+  The whole-game test must check the continued save and a Second Helping start (VER-034).
+- At the M5 exit, copy the M5 screens to `docs/screenshots/m5/` with a README of what each was checked
+  for (as for M4).
+- M6, the comfort set: the optional on-screen shift clock (`settings.shiftClock` exists; nothing shows
+  it and the settings screen has no switch for it yet). Best times already use the shift clock (D181).
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the

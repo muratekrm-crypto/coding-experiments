@@ -11,7 +11,7 @@ import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket } from '../sim/state.ts';
+import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
@@ -20,6 +20,7 @@ import { applyCommand, step, type Command } from '../sim/step.ts';
 import { printFromDeck, swapWait } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
+import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { PERKS } from '../content/perks.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
@@ -250,7 +251,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending';
 
 export interface CardView {
   slot: number;
@@ -442,6 +443,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         ending: gm.ending.t,
         lastTicket: gm.ending.ticket,
         review: s.review,
+        // the kind of shift (0 first, 1 Second Helping, 2 No Crew)
+        mode: s.mode,
+        // the plaques and badges up (ids; those brought along from an earlier shift too) and the ones brought along
+        ach: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] !== 0 ? [a.id] : [])),
+        achKept: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] === ACH_KEPT ? [a.id] : [])),
+        // the Staff Party Fund: the tick it opened (-1: not yet), and the decorations up
+        fundAt: s.fundAt,
+        party: s.party,
       };
     },
     describe() {
@@ -868,7 +877,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift };
+      const party = r.party.probe();
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
     },
     feedback() {
       const gm = need();
