@@ -16,6 +16,7 @@
 import { writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { SPAWN } from '../../src/content/pass.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
@@ -69,6 +70,20 @@ const atThePass = (page: Page, id: string, on: boolean): Promise<boolean> =>
     [id, on, R_TUBE] as const,
   );
 
+/**
+ * Sprinkles to remove the ants' way (far off in the last zone) for the ladder milestones, a star each, to
+ * have paid at least `stars`, with room to spare: read from the tables, so the stars follow the perk's price.
+ */
+function removalFor(stars: number): number {
+  let paid = 0;
+  for (const m of MILESTONES) {
+    if (m.kind !== 'ladder') continue;
+    paid += m.stars;
+    if (paid >= stars) return m.n + 10_000;
+  }
+  throw new Error(`the ladder pays fewer than ${stars} stars`);
+}
+
 /** How warm a box of the frame is: the mean of red less blue (-255..255), centred at (cx, cy), w x h pixels. */
 function meanWarmth(img: Image, cx: number, cy: number, w: number, h: number): number {
   let sum = 0;
@@ -100,12 +115,12 @@ function meanDiff(a: Image, b: Image, cx: number, cy: number, w: number, h: numb
 test('straggler glow: taken at the Pass, a tile with a tenth or less left lights its last sprinkles from a distance; put back, it does not', async ({ page }) => {
   await begin(page);
   const glow = PERKS.find((p) => p.id === 'stragglerGlow')!;
-  // stars for it: the milestones up to 50,000 sprinkles removed, the ants' way, far off in the last zone
-  await page.evaluate(() => {
+  // stars for it: the ladder milestones up to its price, removed the ants' way, far off in the last zone
+  await page.evaluate((n) => {
     const h = window.__hts!;
-    h.crewRemove(60_000);
+    h.crewRemove(n);
     h.advance(6, 4);
-  });
+  }, removalFor(glow.price));
   const s0 = await state(page);
   expect(s0.stars.free).toBeGreaterThanOrEqual(glow.price);
   expect(s0.perks).not.toContain('stragglerGlow');
@@ -265,12 +280,12 @@ test('colonies on the move: taken at the Pass, a colony with nothing left in rea
   const cu = 30 / R_MAJOR;
   const cv = 0.05;
   const reach = [...tilesInRange(cu, cv, STAT_DEFAULTS.antRange)];
-  // the first stars, and the hints they bring (the stars', the handbook's notice of new pages), have had their turn
-  await page.evaluate(() => {
+  // stars enough for the rule, and the hints they bring (the stars', the handbook's notice of new pages), have had their turn
+  await page.evaluate((n) => {
     const h = window.__hts!;
-    h.crewRemove(60_000);
+    h.crewRemove(n);
     h.advance(6, 4);
-  });
+  }, removalFor(PERKS.find((p) => p.id === 'colonyMove')!.price));
   await hintsDone(page);
   await page.evaluate(
     ([cu, cv, rt, ring, reach]) => {
@@ -345,11 +360,11 @@ test('the fork at popping candy: with the rule and every find already marked, he
   await begin(page, [['fork.unlock', 1], ['fork.needle', 1], ['fork.readout', 1]]);
   type Fork = { out: boolean; target: number; candy: number; dist: number; bearing: number; u: number; v: number };
   type Held = { fork: Fork; nearest: number; word: string; dial: boolean; needle: string; opacity: string; dist: string };
-  // every find marked (the fork feels only unmarked ones); four metres from popping candy 40 m round from the Pass
+  // stars enough for the rule; every find marked (the fork feels only unmarked ones); four metres from popping candy 40 m round from the Pass
   await page.evaluate(
-    ([u, v, rt, rm]) => {
+    ([u, v, rt, rm, need]) => {
       const h = window.__hts!;
-      h.crewRemove(60_000);
+      h.crewRemove(need);
       h.advance(6, 4);
       const n = (h.state() as unknown as { finds: unknown[] }).finds.length;
       for (let k = 0; k < n; k++) h.markFind(k);
@@ -359,7 +374,7 @@ test('the fork at popping candy: with the rule and every find already marked, he
       h.lookAt(p.u, p.v);
       h.advance(0.3, 10);
     },
-    [40 / R_MAJOR, 0.05, R_TUBE, R_MAJOR] as const,
+    [40 / R_MAJOR, 0.05, R_TUBE, R_MAJOR, removalFor(PERKS.find((p) => p.id === 'forkCandy')!.price)] as const,
   );
   // held out for two thirds of a second; what the rules feel, the nearest candy still in place, and the gauge
   const hold = (): Promise<Held> =>
