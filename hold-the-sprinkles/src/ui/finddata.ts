@@ -76,6 +76,8 @@ export interface ShelfZone {
   name: string;
   taken: number;
   entries: ShelfEntry[];
+  /** "taken / listed" for the zone's heading, from the strings table. */
+  count: string;
 }
 
 export interface ShelfView {
@@ -145,13 +147,14 @@ export function shelfView(sim: Sim): ShelfView {
     const zone = sim.world.finds[k].zone;
     let z = zones.find((q) => q.zone === zone);
     if (!z) {
-      z = { zone, name: t(zoneNameKey(zone)), taken: 0, entries: [] };
+      z = { zone, name: t(zoneNameKey(zone)), taken: 0, entries: [], count: '' };
       zones.push(z);
     }
     z.entries.push(e);
     if (e.state === 'taken') z.taken++;
   }
   zones.sort((a, b) => a.zone - b.zone);
+  for (const z of zones) z.count = t('lf.zoneCount', { n: fmtInt(z.taken), total: fmtInt(z.entries.length) });
   if (!hair) throw new Error('the Hair is not in the world');
   return { count: t('lf.count', { n: fmtInt(taken), total: fmtInt(listed) }), bonuses: shelfBonuses(sim), zones, hair };
 }

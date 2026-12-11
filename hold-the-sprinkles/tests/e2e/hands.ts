@@ -55,6 +55,22 @@ const STEP_TRIES = 6;
 
 const TOTAL = 31_415_926;
 
+/**
+ * The most ticks one display frame can run: the game's clock carries at most a quarter of a second
+ * (src/app/game.ts), which a frame reaches only just after a milestone's hit-pause.
+ */
+const MAX_FRAME_TICKS = 15;
+/** A minute's totals are read at the first frame that reaches the minute, so at most this many ticks past it. */
+export const MINUTE_SLACK = MAX_FRAME_TICKS;
+
+/** The shift's totals read at the first frame that reached a minute. */
+export interface MinuteTotals {
+  tick: number;
+  removed: number;
+  earned: number;
+  purchases: number;
+}
+
 /** What the player reads after every frame. */
 export interface Snap {
   tick: number;
@@ -100,6 +116,8 @@ interface Look {
   d: Record<string, number> | null;
   inletsAt: [number, number, number][];
   tix: { tool: number; swap: string | null };
+  /** The totals at each minute reached in the call (see frames). */
+  read: { tick: number; remaining: number; earned: number; purchases: number }[];
 }
 
 /** What the player did, for the test's report and its checks. */
@@ -149,8 +167,11 @@ export class Hands {
     inletsPlaced: 0,
     brush: { strokes: 0, lattice: 0, stragglers: 0, taken: 0, stepsBack: 0, passed: 0 },
   };
-  /** Called after every frame (the test samples minutes from it). */
+  /** Called after every frame. */
   onFrame: ((s: Snap) => void) | null = null;
+  /** Totals at each minute of the shift (index 1 is minute 1), read where the minute falls, not where a step ends. */
+  readonly minuteTotals: MinuteTotals[] = [];
+  private nextMinute = 1;
 
   // the real input as it stands
   private x = W / 2;
@@ -212,10 +233,35 @@ export class Hands {
   private async frames(k: number, n: number, dwell = false): Promise<void> {
     const prev = this.snap as Snap | undefined;
     const wantD = !prev || this.levelsKey(prev) !== this.lastLevelsKey;
+    // A call that may reach the next minute runs up to it in parts and reads the totals at the first frame
+    // that reaches it (a frame runs at most MAX_FRAME_TICKS). The frames run are the same either way.
+    const minute = this.nextMinute;
+    const most = MAX_FRAME_TICKS;
+    const near = !prev || prev.tick + n * most >= minute * 3600;
     const r: Look = await this.page.evaluate(
-      ({ k, n, tile, wantD }) => {
+      ({ k, n, tile, wantD, near, minute, most }) => {
         const h = window.__hts!;
-        if (n > 0) h.advance((k * n) / 60, 60 / k);
+        const read: { tick: number; remaining: number; earned: number; purchases: number }[] = [];
+        if (!near) {
+          if (n > 0) h.advance((k * n) / 60, 60 / k);
+        } else {
+          const view = () => h.state() as unknown as { tick: number; remaining: number; earned: number; levels: Record<string, number> };
+          let left = n;
+          let due = minute * 3600;
+          let st = view();
+          for (;;) {
+            if (st.tick >= due) {
+              read.push({ tick: st.tick, remaining: st.remaining, earned: st.earned, purchases: Object.values(st.levels).reduce((a, b) => a + b, 0) });
+              due += 3600;
+              continue;
+            }
+            if (left === 0) break;
+            const run = Math.min(left, Math.max(1, Math.floor((due - st.tick - 1) / most)));
+            h.advance((k * run) / 60, 60 / k);
+            left -= run;
+            st = view();
+          }
+        }
         return {
           st: h.state() as never,
           cells: tile >= 0 ? h.tileCells(tile) : null,
@@ -223,10 +269,15 @@ export class Hands {
           d: wantD ? h.derived() : null,
           inletsAt: h.inletsAt(),
           tix: h.adviseTickets(tile),
+          read,
         };
       },
-      { k, n, tile: this.tile, wantD },
+      { k, n, tile: this.tile, wantD, near, minute, most },
     );
+    for (const m of r.read) {
+      this.minuteTotals[this.nextMinute] = { tick: m.tick, removed: TOTAL - m.remaining, earned: m.earned, purchases: m.purchases };
+      this.nextMinute++;
+    }
     this.snap = r.st;
     if (r.d) {
       this.d = r.d as unknown as Derived;

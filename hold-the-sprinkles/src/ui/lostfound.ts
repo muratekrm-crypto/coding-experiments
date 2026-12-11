@@ -124,7 +124,7 @@ export class LostFoundScreen {
       const sec = el('section', 'lf-zone', this.zones);
       const h = el('h3', 'group-title', sec);
       el('span', 'lf-zone-name', h).textContent = z.name;
-      el('span', 'lf-zone-n', h).textContent = `${z.taken} / ${z.entries.length}`;
+      el('span', 'lf-zone-n', h).textContent = z.count;
       const grid = el('div', 'lf-grid', sec);
       for (const e of z.entries) this.tag(grid, e);
     }

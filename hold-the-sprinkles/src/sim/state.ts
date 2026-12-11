@@ -290,9 +290,9 @@ export interface GameState {
   // --- order tickets ---
   /** The tickets on the rail, in the order they printed (a slot is a place in this list). */
   rail: RailTicket[];
-  /** Tickets still to be dealt (TICKETS indices), in dealing order; a swapped ticket goes back in, next in line. */
+  /** Tickets still to be dealt (TICKETS indices), in dealing order; a swapped ticket, or one whose target ran out, goes back in, next in line. */
   deck: number[];
-  /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (replaced: its target ran out). */
+  /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (taken off the rail: its target can never come back). */
   ticketState: Uint8Array;
   /** The tick of the last swap (-1: none yet). */
   swapAt: number;
@@ -330,7 +330,9 @@ export interface GameState {
  * (plucked, poured, bought, tilesMine, a tool's removal, finds picked up):
  * `base` is its value when the ticket printed and the progress is the
  * difference. A colour ticket counts its colour as it is removed, and a chain
- * ticket keeps the largest chain set off since it printed, in `got`.
+ * ticket keeps the largest chain set off since it printed, in `got`; its
+ * `base` is the number the next fuse lit would get when it printed (chainSeq),
+ * and only chains numbered from there count (a colour ticket's is 0).
  */
 export interface RailTicket {
   /** The ticket (TICKETS index). */
@@ -456,6 +458,7 @@ export type SimEvent =
   | { t: 'ticketDone'; ticket: number; slot: number; stars: number; mc: number }
   /** A ticket's target ran out: it leaves the rail, and another is dealt in its place if one can be. */
   | { t: 'ticketGone'; ticket: number; slot: number }
+  | { t: 'ticketBack'; ticket: number; slot: number }
   /** A ticket was swapped back into the deck; its replacement prints at the same slot. */
   | { t: 'ticketSwapped'; ticket: number; slot: number }
   /** The giant hand lifted the mug: a drip falls on (u, v), the middle of the first of these tiles, and lands in `ticks`. */

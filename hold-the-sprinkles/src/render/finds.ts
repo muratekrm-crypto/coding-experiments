@@ -717,6 +717,12 @@ export class FindsView {
     if (k >= 0 && k < this.lift.length) this.lift[k] = 0;
   }
 
+  /** A new shift or a save loaded: a find still rising belonged to the last one. */
+  reset(): void {
+    this.lift.fill(-1);
+    this.lifting = 0;
+  }
+
   /** The shelf follows the finds picked up (a new shift or a save loaded changes them all at once). */
   private updateShelf(sim: Sim): void {
     const s = sim.s;

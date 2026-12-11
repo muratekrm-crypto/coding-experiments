@@ -649,7 +649,7 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     placed[r.k] = 1;
     const def = TICKETS[r.k];
     const c = counterIn(counters, r.k);
-    if (c >= 0 ? r.base > c || r.got !== 0 : r.base !== 0) throw new SaveError('tickets', `rail[${i}] counted ${r.base}, ${r.got}`);
+    if (c >= 0 ? r.base > c || r.got !== 0 : r.base > (def.kind === 'chain' ? chainSeq : 0)) throw new SaveError('tickets', `rail[${i}] counted ${r.base}, ${r.got}`);
     if (def.kind === 'colour' && (zoneCert[def.zone!] !== 1 || r.got > world.zoneStart[def.zone!] - zoneRem[def.zone!])) throw new SaveError('tickets', `rail[${i}] colour`);
     if (def.kind === 'chain' && r.got > world.veinCells) throw new SaveError('tickets', `rail[${i}] chain`);
     if (TICKET_NEEDS[r.k] >= 0 && levels[TICKET_NEEDS[r.k]] < def.needs![1]) throw new SaveError('tickets', `rail[${i}] needs ${def.needs![0]}`);

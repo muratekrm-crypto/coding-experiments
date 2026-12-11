@@ -400,6 +400,17 @@ export class Hud {
     enqueue(this.hintQueue, { id, secs: seconds, make, low: true });
   }
 
+  /**
+   * A new shift (a new game or a save loaded): hints and notices still waiting from the last one, or
+   * showing, belong to it, so they go.
+   */
+  newShift(): void {
+    this.hintQueue.length = 0;
+    this.forkHintDue = false;
+    this.hintTimer = 0;
+    this.hint.classList.remove('show');
+  }
+
   /** As showHint, with text that is already filled in. */
   showText(text: string, seconds = 5): void {
     this.hint.textContent = text;
@@ -516,6 +527,9 @@ export class Hud {
         break;
       case 'ticketGone':
         this.showHint('hud.ticketGone', 5);
+        break;
+      case 'ticketBack':
+        this.showHint('hud.ticketBack', 5);
         break;
       case 'findMarked':
         // the fork pinned one, or (with the house rule) the crew turned one up: it is on the map now
@@ -1027,6 +1041,7 @@ export class Hud {
     this.panel.textContent = '';
     for (const r of rows) {
       const line = el('div', 'panel-row', this.panel);
+      line.dataset.who = r.who;
       el('span', 'panel-who', line).textContent = t(PANEL_KEYS[r.who]);
       el('span', 'panel-rate', line).textContent = t('unit.perSec', { v: fmtRate(r.perSec) });
       const tr = el('span', `panel-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, line);

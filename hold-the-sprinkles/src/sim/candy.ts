@@ -86,6 +86,6 @@ function popCell(sim: Sim, cell: number, id: number): void {
   if (ch.left <= 0) {
     sim.ev.push({ t: 'chain', chain: id, src: ch.src, pieces: ch.pieces, removed: ch.removed, mc: ch.mc });
     s.chains.splice(s.chains.indexOf(ch), 1);
-    noteChain(sim, ch.src, ch.pieces);
+    noteChain(sim, ch.id, ch.src, ch.pieces);
   }
 }

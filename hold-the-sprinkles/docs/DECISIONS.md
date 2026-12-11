@@ -988,6 +988,9 @@ Numbered, newest last. One or two sentences of reasoning each.
   a piece goes). Once a second a ticket on the rail that can no longer be done with what is left (what
   it still needs; a chain ticket needs one chain of its whole count) is replaced at no cost: marked gone,
   no star or tip, and the next ticket that can be dealt prints in its slot (or the slot empties).
+  *Changed by D149 at the M4 exit:* such a ticket goes back into the deck, next in line, and is dealt
+  again once its target is back in the certified zones; it is marked gone only when its target can never
+  come back. A chain ticket counts only chains lit after it printed.
   A ticket can be swapped for free once 60 s have passed since the last swap (the first at any time; no
   wait with the swapAnytime perk), from anywhere, since the rail is mirrored on the heads-up display: the
   next ticket that can be dealt prints in its place and the swapped one goes back into the deck where
@@ -1946,3 +1949,95 @@ Numbered, newest last. One or two sentences of reasoning each.
       - The margins are wide against 20%, so it is recorded, not chased (docs/PROGRESS.md).
   - *The gate.* `npm run check` runs the five-minute part (@check). The M1 toy test keeps its tag, and
     its own checks of the first pay and the first buy. `npm run verify` runs both, with the fifteen.
+- **D149. The M4 review's fixes: a ticket that runs out goes back in the deck, and a chain ticket counts
+  from its print (M4 exit, task 55b).** Two independent reviews read the M4 work (247850b1..7008911a):
+  one the simulation rules, saves and balance tools, one the interface and glue.
+  - *A ticket that runs out goes back in the deck (supersedes the run-out rule of D132).*
+    - The brief: "Tickets never expire ... one whose target has since run out is replaced at no cost",
+      and '"every ticket" is a number'. Under D132 a ticket whose target had run out in the certified
+      zones was marked gone for good, even when the next certificate (bought, or issued on credit a few
+      ticks later) brought the same target back: a player with $600 lost hand50 the tick zone 1 was
+      finished, one $50 certificate away from 94,014 more sprinkles. The review's example from a model
+      run (casual's chain30 on the house seed, taken down at 92.8 min with zones 1 to 3 certified,
+      though zone 4, certified at 97.4 min, held a vein of thirty) turned out, traced after the fix, to
+      be the burning chain below: the player's own chain was burning through the last vein of thirty,
+      and the new rules fill the ticket 22 ticks later.
+    - Now, once a second, a ticket on the rail that can no longer be done with what is in the certified
+      zones is still replaced at no cost, but it goes back into the deck next in line, as a swapped one
+      does (without the swap's clock): the next ticket that can be dealt prints in its place and it goes
+      where that one was, or, when nothing can be dealt, to the head of the deck behind any tutorial
+      ticket still there. Its progress is lost, and it is dealt again, with a new tip, once its target is
+      back in the certified zones. The heads-up display says so (`hud.ticketBack`), and the handbook's
+      tickets page says it in its second line.
+    - It is marked gone only when its target can never come back: with every zone certified, the fork
+      whole and the fuse at its longest reach, there would still be too few sprinkles left on the whole
+      donut (with the pouch, for a pour ticket), too few unfinished tiles or finds, its colour short in
+      its zone, nothing left to buy, or no vein of its count. The longest reach is worked out from the
+      tables (the largest gap any catalog level or perk sets, times what finds multiply it by); too long
+      a reach would only keep a ticket in the deck. A gone ticket says so (`hud.ticketGone`, reworded:
+      "An order asked for more than the donut has left. It has been taken down.").
+    - A tutorial ticket stays on the rail and waits while its target can come back. D132 said they never
+      expire; the loop did not exempt them (reachable only from a schema 3 save at a zone boundary).
+    - A chain ticket is not run out while a chain the player lit since it printed burns with pieces
+      enough to fill it: those pieces are no longer counted as a chain to come (below), and without
+      this the ticket would go back to the deck a moment before the chain filled it.
+    - For the M5 plaque for every ticket (achievements.ts, n = 40), this makes "every ticket" possible
+      for a player who does each one when it is offered; a ticket is lost only when the whole donut
+      can no longer give what it asks for (the expert reference loses hand300, hand500 and hand1k at
+      3:30 with fewer than 1,000 sprinkles left; that is M5's to look at with the late economy).
+  - *A chain ticket counts only chains lit after it printed.* D132 says it "keeps the largest chain the
+    player set off since it printed"; it counted any chain that finished while it was on the rail, one
+    lit before it printed included, and the pieces of a vein already burning counted as a chain to
+    come, so a ticket could be dealt, or swapped in, on the strength of the very chain that then filled
+    it (the review: a 53-piece vein lit at tick 30, chain30 printed at tick 60 and was done at tick 140;
+    light a big vein, swap, collect).
+    - At print a chain ticket's `base` is the number the next fuse will get (`chainSeq`), and
+      `noteChain` counts only chains numbered from there.
+    - The pieces planned on a burning chain are not in play for `chainPossible` and the radar's
+      `chainSite`; lighting a fuse forgets the cached "yes" (fuse.ts).
+    - Saves keep their format. A chain ticket's `base` may now be anything up to the save's `chainSeq`
+      (it had to be 0), so every older save loads as before; an older save's chain ticket counts from
+      chain 0, which can only differ for a chain burning when it was saved.
+  - *A filled ticket is not swapped.* Filling is checked in the tick, so a swap command in the same frame
+    as the command that filled a ticket (a find picked up, a purchase) found it still on the rail and
+    sent it back to the deck. `swapRefusal` now answers 'maxed' for a filled ticket, which is spiked on
+    the next tick; its button reads as any other refused swap for that one frame.
+  - *Left as they are, with reasons.* The bots judge whether a chain ticket lies in the area being
+    worked by the global `chainPossible`, and see a far find's state at once; both are small and do not
+    move the bands. A save's ticket tips, the fly's tip and the pops' ticks are checked for being whole
+    and in range but not bounded; saves carry a checksum, and an edited save can only flatter its editor.
+  - *The interface review's fixes.*
+    - The real-input test read its minute totals at whatever tick a step ended on, up to half a minute
+      late after a visit to the Pass, and compared them with the reference's exact minute. The hands now
+      record the totals inside their frames the first time the tick reaches each minute, never more than
+      one frame late (15 ticks, the game clock's most), and the test asserts that bound.
+    - The Lost & Found zone headings built their "taken / total" count outside the string table; it is
+      `lf.zoneCount` now, in both languages, with grouped digits.
+    - Hints still queued at the end of a shift showed in the next one (`hud.newShift`); a find rising
+      when a save was loaded kept rising in the new world (`FindsView.reset`); bursts of popping candy
+      banked just before reduced flashing was turned on still played (the cap is emptied instead).
+    - The layout check passed over everything under `aria-hidden`. Hidden from screen readers is not
+      hidden from eyes: the rail, the compass, the fork's gauge and the counter must still be on screen
+      and at least 12 px; only the overflow test passes them over (the counter's digit strips and the
+      compass strip run past their boxes by design, clipped).
+    - Not changed: the fork's tick counter on a new shift (a new shift starts with the fork put away);
+      the rush stamp on a new sim's first tick (not reproduced); a find card keeping its language until
+      it leaves the screen; the hands losing wall time, not ticks, to a hit-pause.
+  - *Two screen tests whose stage had drifted.* The 2:00 fixture now has the flies or a small moment
+    earning in its last minute, so the heads-up panel and the Time Clock show an "Other" row the stages
+    did not expect. The rows carry `data-who` now, and the stages check the player, the three crews and
+    "Other" only when it is there, in order.
+  - *The balance after the fixes.* `npm run balance` (55 runs of 122 minutes) meets every gated band on
+    every seed. No ticket ran out in the steady or casual runs on the house seed, 33 or 44 to 2:02 (a
+    probe of their ticket events), so the return to the deck does not show yet; the two chain fixes do.
+    On seed 33 the old rules took chain30 down at 49:07, while the player's chain was burning through
+    the last vein of thirty, one second before it would have filled it; it is filled now. On seed 44,
+    chain40 was filled two ticks after it printed, by a chain lit before it; the next chain the player
+    lights fills it now, a minute later. The reference plays exactly as before on the house seed and
+    seeds 11 and 22. On 33 and 44 it moves a little from there: share at 2:00 8.79% to 8.02% and 7.84%
+    to 7.64%; the player's worst half hour 58.0% to 52.2% and 58.0% to 56.1%; tickets done 21 to 22
+    and 21 to 20. The other players move by a few hundredths against the reference (the report's list
+    of changes). The fast expert's 2:00 share against the reference reads 3.43x (3.19x), because the
+    reference fell on those two seeds; casual's reported pace at the reference's 1:00 share is 1.54x
+    (1.51x to 1.58x; 1.55x before) against the 1.53 limit. Night Shift is now taken by the random
+    buyer, so Colour Chain is the only perk nobody takes by 2:00.

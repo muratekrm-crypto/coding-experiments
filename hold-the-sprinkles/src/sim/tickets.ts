@@ -22,12 +22,13 @@
 import { CATALOG, catalogIndex, levelCount } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
+import { STAT_DEFAULTS } from '../content/stats.ts';
 import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
 import { forkFull, recentIncome } from './finds.ts';
-import { pieceInPlace } from './fuse.ts';
+import { pieceInPlace, plannedCells } from './fuse.ts';
 import { rushMult, serveRush } from './moments.ts';
 import { TAU } from './dmath.ts';
 import { DU, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, ROW_V, TOTAL_SPRINKLES, surfDist, tileOfCell } from './geom.ts';
@@ -104,34 +105,38 @@ export function ticketProgress(sim: Sim, t: RailTicket): number {
 
 // --- does what a ticket asks for exist? -------------------------------------------
 
-/** Sprinkles left in the certified zones (the protected last sprinkle is not in the zone counts). */
-function certifiedLeft(sim: Sim): number {
+/** Sprinkles left in the certified zones, or in every zone (the protected last sprinkle is not in the zone counts). */
+function sprinklesLeft(sim: Sim, anyZone: boolean): number {
   const s = sim.s;
   let n = 0;
-  for (let z = 1; z <= ZONES.length; z++) if (s.zoneCert[z] === 1) n += s.zoneRem[z];
+  for (let z = 1; z <= ZONES.length; z++) if (anyZone || s.zoneCert[z] === 1) n += s.zoneRem[z];
   return n;
 }
 
-/** Are there `need` unfinished tiles in the certified zones? */
-function tilesLeft(sim: Sim, need: number): boolean {
+/** Are there `need` unfinished tiles in the certified zones, or in every zone? */
+function tilesLeft(sim: Sim, need: number, anyZone: boolean): boolean {
   const s = sim.s;
   const w = sim.world;
   let n = 0;
   for (let z = 1; z <= ZONES.length; z++) {
-    if (s.zoneCert[z] !== 1) continue;
+    if (!anyZone && s.zoneCert[z] !== 1) continue;
     const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
     for (let i = w.zoneTileOffset[z]; i < end; i++) if (s.tileDone[w.tilesByZone[i]] === 0 && ++n >= need) return true;
   }
   return false;
 }
 
-/** Finds that can still be picked up in the certified zones (the Hair, wherever it was put, only with the full fork). */
-function findsLeft(sim: Sim): number {
+/**
+ * Finds that can still be picked up in the certified zones (the Hair, wherever
+ * it was put, only with the full fork), or anywhere once every zone is
+ * certified and the fork is whole.
+ */
+function findsLeft(sim: Sim, anyZone: boolean): number {
   const s = sim.s;
   let n = 0;
   for (let k = 0; k < FINDS.length; k++) {
-    if (s.finds[k] === FIND_TAKEN || s.zoneCert[sim.world.finds[k].zone] !== 1) continue;
-    if (FINDS[k].hair && !forkFull(sim)) continue;
+    if (s.finds[k] === FIND_TAKEN) continue;
+    if (!anyZone && (s.zoneCert[sim.world.finds[k].zone] !== 1 || (FINDS[k].hair && !forkFull(sim)))) continue;
     n++;
   }
   return n;
@@ -143,36 +148,50 @@ function anythingToBuy(sim: Sim): boolean {
   return false;
 }
 
-/** Can ticket `k` still be done with `need` more of what it counts (a chain ticket: one chain of `need` pieces)? */
-function enough(sim: Sim, k: number, need: number): boolean {
+/**
+ * Can ticket `k` be done with `need` more of what it counts (a chain ticket:
+ * one chain of `need` pieces), with what is in the certified zones now? With
+ * `ever`: could it be once every zone is certified, the fork is whole and the
+ * fuse reaches its furthest; false only when its target is gone for good (too
+ * few sprinkles, tiles or finds left on the whole donut, its colour short in
+ * its zone, nothing left to buy, no vein that big anywhere).
+ */
+function enough(sim: Sim, k: number, need: number, ever = false): boolean {
   if (need <= 0) return true;
   const def = TICKETS[k];
   switch (def.kind) {
     case 'pluck':
     case 'hand':
     case 'tool':
-      return certifiedLeft(sim) >= need;
+      return sprinklesLeft(sim, ever) >= need;
     case 'pour':
-      return certifiedLeft(sim) + sim.s.pouchN >= need;
+      return sprinklesLeft(sim, ever) + sim.s.pouchN >= need;
     case 'buy':
       return anythingToBuy(sim);
     case 'tiles':
-      return tilesLeft(sim, need);
+      return tilesLeft(sim, need, ever);
     case 'colour': {
       const z = def.zone!;
-      return sim.s.zoneCert[z] === 1 && zoneColours(sim, z)[TICKET_VARIANT[k]] >= need;
+      return (ever || sim.s.zoneCert[z] === 1) && zoneColours(sim, z)[TICKET_VARIANT[k]] >= need;
     }
     case 'chain':
-      return chainPossible(sim, need);
+      return ever ? chainEver(sim, need) : chainPossible(sim, need);
     case 'find':
-      return findsLeft(sim) >= need;
+      return findsLeft(sim, ever) >= need;
   }
 }
 
-/** What a ticket on the rail still needs, in the units `enough` takes. */
-function stillNeeded(sim: Sim, t: RailTicket): number {
+/**
+ * Can the ticket on the rail still be done: with what is left in the certified
+ * zones, or (a chain ticket) by a chain the player lit since it printed and
+ * that is burning now, big enough? (A chain ticket needs one chain of its
+ * whole count.)
+ */
+function doable(sim: Sim, t: RailTicket): boolean {
   const def = TICKETS[t.k];
-  return def.kind === 'chain' ? def.count : def.count - ticketProgress(sim, t);
+  if (def.kind !== 'chain') return enough(sim, t.k, def.count - ticketProgress(sim, t));
+  for (const ch of sim.s.chains) if (ch.id >= t.base && isPlayerSource(ch.src) && ch.pieces + ch.left >= def.count) return true;
+  return chainPossible(sim, def.count);
 }
 
 // --- popping-candy chains that could still be set off --------------------------------
@@ -381,16 +400,20 @@ function lodesOf(w: World, reach: number): Lodes {
   return lodes;
 }
 
-/** Is the piece at place `a` in play: in place, in a certified zone? */
-function inPlay(sim: Sim, L: Lodes, a: number): boolean {
-  return sim.s.zoneCert[L.zone[a]] === 1 && pieceInPlace(sim, L.cells[a]);
+/**
+ * Is the piece at place `a` in play: in place, not on a chain already burning
+ * (`planned`: that chain will take it), and in a certified zone, or in any zone
+ * when `anyZone`?
+ */
+function inPlay(sim: Sim, L: Lodes, a: number, planned: Set<number>, anyZone: boolean): boolean {
+  return (anyZone || sim.s.zoneCert[L.zone[a]] === 1) && pieceInPlace(sim, L.cells[a]) && !planned.has(L.cells[a]);
 }
 
 /**
  * Walk the vein in play from place `first` (in play, unmarked): mark its
  * places and list them in L.marked from `at`. Returns where the list ends.
  */
-function veinFrom(sim: Sim, L: Lodes, first: number, at: number): number {
+function veinFrom(sim: Sim, L: Lodes, first: number, at: number, planned: Set<number>, anyZone: boolean): number {
   const { off, adj, mark, stack, marked } = L;
   mark[first] = 1;
   marked[at++] = first;
@@ -400,7 +423,7 @@ function veinFrom(sim: Sim, L: Lodes, first: number, at: number): number {
     const a = stack[--sp];
     for (let e = off[a]; e < off[a + 1]; e++) {
       const b = adj[e];
-      if (mark[b] !== 0 || !inPlay(sim, L, b)) continue;
+      if (mark[b] !== 0 || !inPlay(sim, L, b, planned, anyZone)) continue;
       mark[b] = 1;
       marked[at++] = b;
       stack[sp++] = b;
@@ -414,12 +437,52 @@ function unmark(L: Lodes, n: number): void {
   for (let i = 0; i < n; i++) L.mark[L.marked[i]] = 0;
 }
 
+/** What the last walk over the veins found: the biggest chain, and the biggest lode passed over as too small. */
+const _walk = { best: 0, cap: 0 };
+
+/**
+ * Walk the veins in play (in the certified zones, or in every zone when
+ * `anyZone`) in L's lodes big enough for `need`, largest lode first, and stop
+ * at the first chain of `need`. Sets _walk.best to the biggest chain found
+ * (at least `need` when one was), and _walk.cap to the biggest lode passed
+ * over as too small (no chain in it is bigger).
+ */
+function walkVeins(sim: Sim, L: Lodes, need: number, anyZone: boolean): void {
+  const planned = plannedCells(sim);
+  let best = 0;
+  let cap = 0;
+  let n = 0;
+  try {
+    for (const k of L.bySize) {
+      const size = L.start[k + 1] - L.start[k];
+      if (size < need) {
+        cap = size;
+        break;
+      }
+      for (let x = L.start[k]; x < L.start[k + 1] && best < need; x++) {
+        const a = L.order[x];
+        if (L.mark[a] !== 0 || !inPlay(sim, L, a, planned, anyZone)) continue;
+        const from = n;
+        n = veinFrom(sim, L, a, n, planned, anyZone);
+        if (n - from > best) best = n - from;
+      }
+      if (best >= need) break;
+    }
+  } finally {
+    unmark(L, n);
+  }
+  _walk.best = best;
+  _walk.cap = cap;
+}
+
 /**
  * Could the player still set off a chain of `need` pieces in the certified
  * zones? A walk over the veins in the lodes big enough, largest lode first,
- * that stops at the first chain big enough. What it learns is kept until it
- * could be wrong: removing pieces only shrinks chains, so a "no" holds until a
- * zone is certified or the jump perk changes; a "yes" holds until a piece goes.
+ * that stops at the first chain big enough; the pieces of a chain already
+ * burning are not counted (that chain takes them). What it learns is kept
+ * until it could be wrong: removing pieces only shrinks chains, so a "no"
+ * holds until a zone is certified or the jump perk changes; a "yes" holds
+ * until a piece goes or a fuse is lit (fuse.ts forgets it then).
  */
 export function chainPossible(sim: Sim, need: number): boolean {
   const s = sim.s;
@@ -435,37 +498,35 @@ export function chainPossible(sim: Sim, need: number): boolean {
   }
   if (need > look.upper) return false;
   if (look.lowerAt === sim.candyGone && look.lower >= need) return true;
-  const L = lodesOf(sim.world, reach);
-  let best = 0; // the biggest chain found
-  let cap = 0; // the biggest lode passed over as too small: no chain in it is bigger
-  let n = 0;
-  try {
-    for (const k of L.bySize) {
-      const size = L.start[k + 1] - L.start[k];
-      if (size < need) {
-        cap = size;
-        break;
-      }
-      for (let x = L.start[k]; x < L.start[k + 1]; x++) {
-        const a = L.order[x];
-        if (L.mark[a] !== 0 || !inPlay(sim, L, a)) continue;
-        const from = n;
-        n = veinFrom(sim, L, a, n);
-        if (n - from > best) best = n - from;
-        if (best >= need) {
-          look.lower = best;
-          look.lowerAt = sim.candyGone;
-          return true;
-        }
-      }
-    }
-    look.upper = Math.max(best, cap);
-    look.lower = best;
-    look.lowerAt = sim.candyGone;
-    return false;
-  } finally {
-    unmark(L, n);
-  }
+  walkVeins(sim, lodesOf(sim.world, reach), need, false);
+  look.lower = _walk.best;
+  look.lowerAt = sim.candyGone;
+  if (_walk.best >= need) return true;
+  look.upper = Math.max(_walk.best, _walk.cap);
+  return false;
+}
+
+/**
+ * The longest reach a fuse can ever have: one, and the largest gap that any
+ * catalog level or perk sets (a gap is set, not added), times what the finds
+ * multiply it by. Too long a reach here only keeps a ticket in the deck.
+ */
+const REACH_MAX = (() => {
+  let gap: number = STAT_DEFAULTS.candyGap;
+  for (const c of CATALOG) if (c.stat === 'candyGap' && c.values) for (const v of c.values) gap = Math.max(gap, v);
+  for (const p of PERKS) gap = Math.max(gap, p.sets?.candyGap ?? 0);
+  for (const f of FINDS) if (f.bonus.stat === 'candyGap') gap *= Math.max(1, f.bonus.mult);
+  return 1 + Math.max(0, Math.round(gap));
+})();
+
+/**
+ * Could a chain of `need` pieces ever be set off again: with every zone
+ * certified and the fuse's longest reach? Asked only when a chain ticket runs
+ * out, so nothing is kept.
+ */
+function chainEver(sim: Sim, need: number): boolean {
+  walkVeins(sim, lodesOf(sim.world, Math.max(REACH_MAX, reachOf(sim))), need, true);
+  return _walk.best >= need;
 }
 
 /** The inner equator's ring: no ring round the donut is smaller. */
@@ -488,7 +549,7 @@ function lodeBound(L: Lodes, k: number, u: number, v: number): number {
 
 /**
  * Where a chain of `need` pieces could be set off nearest (u, v): of the pieces
- * in place in the veins of the certified zones that would chain at least `need`
+ * in play in the veins of the certified zones that would chain at least `need`
  * (the walk above), the one nearest the point by surfDist (the lower cell of
  * two as near); its cell, or -1 when no vein is that big. For the ticket radar
  * on the compass, which asks twice a second while a chain ticket is on the
@@ -511,6 +572,7 @@ export function chainSite(sim: Sim, need: number, u: number, v: number): number 
     }
     near[q] = k;
   }
+  const planned = plannedCells(sim);
   let best = -1;
   let bestD = Infinity;
   let n = 0;
@@ -520,9 +582,9 @@ export function chainSite(sim: Sim, need: number, u: number, v: number): number 
       if (bound[k] > bestD) break;
       for (let x = start[k]; x < start[k + 1]; x++) {
         const a = L.order[x];
-        if (L.mark[a] !== 0 || !inPlay(sim, L, a)) continue;
+        if (L.mark[a] !== 0 || !inPlay(sim, L, a, planned, false)) continue;
         const from = n;
-        n = veinFrom(sim, L, a, n);
+        n = veinFrom(sim, L, a, n, planned, false);
         if (n - from < need) continue;
         for (let i = from; i < n; i++) {
           const c = L.cells[L.marked[i]];
@@ -565,8 +627,9 @@ function print(sim: Sim, k: number, slot: number): void {
   const s = sim.s;
   // seconds of the last ten minutes' income, times the tip multiplier, doubled while the lunch rush waits
   const tip = Math.floor(TICKETS[k].tipSecs * recentIncome(sim, 600) * sim.d.tipMult * rushMult(sim));
+  // a counter kind keeps its counter; a chain ticket the number the next fuse lit will get
   const c = ticketCounter(sim, k);
-  const t: RailTicket = { k, at: s.tick, tip, base: c < 0 ? 0 : c, got: 0 };
+  const t: RailTicket = { k, at: s.tick, tip, base: c >= 0 ? c : TICKETS[k].kind === 'chain' ? s.chainSeq : 0, got: 0 };
   if (slot === s.rail.length) s.rail.push(t);
   else s.rail[slot] = t;
   sim.watchStale = true;
@@ -614,7 +677,22 @@ function finish(sim: Sim, slot: number): void {
   sim.ev.push({ t: 'ticketDone', ticket: t.k, slot, stars: def.stars, mc: t.tip });
 }
 
-/** Spike the tickets that are done; once a second, replace those whose target has run out and deal into free slots. */
+/** Where a ticket goes back into the deck next in line when nothing prints in its place: the head, behind the tutorial. */
+function deckHead(deck: readonly number[]): number {
+  let i = 0;
+  while (i < deck.length && TICKETS[deck[i]].tutorial) i++;
+  return i;
+}
+
+/**
+ * Spike the tickets that are done; once a second, replace those whose target
+ * has run out and deal into free slots. A ticket that has run out goes back
+ * into the deck, next in line and its progress lost, as a swapped one does
+ * (without the swap's clock): the next ticket that can be dealt prints in its
+ * place, and it is dealt again, with a new tip, once its target is back. Only
+ * when its target can never come back is it marked gone. A tutorial ticket
+ * stays on the rail and waits for its target.
+ */
 export function updateTickets(sim: Sim): void {
   const s = sim.s;
   for (let i = 0; i < s.rail.length; i++) {
@@ -624,11 +702,26 @@ export function updateTickets(sim: Sim): void {
   if (s.tick % 60 !== 0) return;
   for (let i = 0; i < s.rail.length; i++) {
     const t = s.rail[i];
-    if (enough(sim, t.k, stillNeeded(sim, t))) continue;
-    s.ticketState[t.k] = TICKET_GONE;
+    if (doable(sim, t)) continue;
+    const def = TICKETS[t.k];
+    const back = enough(sim, t.k, def.count, true);
+    if (back && def.tutorial) continue;
     sim.watchStale = true;
-    sim.ev.push({ t: 'ticketGone', ticket: t.k, slot: i });
     const pos = nextInDeck(sim);
+    if (back) {
+      sim.ev.push({ t: 'ticketBack', ticket: t.k, slot: i });
+      if (pos >= 0) {
+        const k = s.deck[pos];
+        s.deck[pos] = t.k;
+        print(sim, k, i);
+      } else {
+        s.rail.splice(i--, 1);
+        s.deck.splice(deckHead(s.deck), 0, t.k);
+      }
+      continue;
+    }
+    s.ticketState[t.k] = TICKET_GONE;
+    sim.ev.push({ t: 'ticketGone', ticket: t.k, slot: i });
     if (pos >= 0) deal(sim, pos, i);
     else s.rail.splice(i--, 1);
   }
@@ -646,7 +739,10 @@ export function updateTickets(sim: Sim): void {
 export function swapRefusal(sim: Sim, slot: number): RefuseReason | null {
   const s = sim.s;
   if (!Number.isInteger(slot) || slot < 0 || slot >= s.rail.length) return 'unknown';
-  if (TICKETS[s.rail[slot].k].tutorial) return 'locked';
+  const t = s.rail[slot];
+  if (TICKETS[t.k].tutorial) return 'locked';
+  // filled by a command this frame and spiked on the next tick: nothing to swap
+  if (ticketProgress(sim, t) >= TICKETS[t.k].count) return 'maxed';
   if (sim.d.ticketSwapFree < 1 && s.swapAt >= 0 && s.tick - s.swapAt < SWAP_TICKS) return 'tooSoon';
   if (nextInDeck(sim) < 0) return 'noOther';
   return null;
@@ -683,8 +779,11 @@ export function swapWait(sim: Sim): number {
 
 // --- what the rules report ---------------------------------------------------------
 
-/** A chain set off by `src` has finished with `pieces` pieces: the player's own count toward chain tickets. */
-export function noteChain(sim: Sim, src: number, pieces: number): void {
+/**
+ * Chain `id`, set off by `src`, has finished with `pieces` pieces: the player's
+ * own count toward the chain tickets that printed before it was lit.
+ */
+export function noteChain(sim: Sim, id: number, src: number, pieces: number): void {
   if (!isPlayerSource(src)) return;
-  for (const t of sim.s.rail) if (TICKETS[t.k].kind === 'chain' && pieces > t.got) t.got = pieces;
+  for (const t of sim.s.rail) if (TICKETS[t.k].kind === 'chain' && id >= t.base && pieces > t.got) t.got = pieces;
 }

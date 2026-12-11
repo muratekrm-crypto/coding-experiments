@@ -192,7 +192,9 @@ export class TimeClockScreen {
     el('span', 'clock-h num', g).textContent = t('clock.perMin');
     el('span', 'clock-h', g);
     for (const r of rows) {
-      el('span', 'clock-who', g).textContent = t(WHO_KEYS[r.who]);
+      const who = el('span', 'clock-who', g);
+      who.textContent = t(WHO_KEYS[r.who]);
+      who.dataset.who = r.who;
       el('span', 'num', g).textContent = fmtRate(r.perSec);
       el('span', 'num', g).textContent = fmtMoney(r.mcPerMin);
       const tr = el('span', `clock-trend trend-${r.trend > 0 ? 'up' : r.trend < 0 ? 'down' : 'flat'}`, g);

@@ -20,7 +20,7 @@ import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { BUYS_BY_10, FIRST_MINUTES } from '../../tools/balance/bands.ts';
 import { runModel, type RunResult } from '../../tools/balance/sim-run.ts';
 import { expect, test } from './fixtures.ts';
-import { Hands, SENS } from './hands.ts';
+import { Hands, MINUTE_SLACK, SENS, type MinuteTotals } from './hands.ts';
 
 /** The brief's tolerance between the real-input run and the headless reference. */
 const AGREE = 0.2;
@@ -61,7 +61,7 @@ async function playOpening(page: Page, mins: number): Promise<void> {
   const hands = new Hands(page);
   // the tutorial tickets as the rail shows them, in the order they come
   const tutorial: string[] = [];
-  const minutes: Totals[] = [];
+  const minutes: MinuteTotals[] = [];
   hands.onFrame = (s) => {
     for (const id of s.rail) if (id.startsWith('tut.') && !tutorial.includes(id)) tutorial.push(id);
   };
@@ -69,11 +69,15 @@ async function playOpening(page: Page, mins: number): Promise<void> {
   await hands.clockIn();
   for (let m = 1; m <= mins; m++) {
     await hands.playUntil(m * 60);
-    const tot = hands.totals();
+    // read at the first frame that reached the minute, not where the step that crossed it ended
+    const tot = hands.minuteTotals[m];
+    expect(tot, `no totals read at minute ${m}`).toBeDefined();
+    expect(tot.tick - m * 3600, `minute ${m} read at tick ${tot.tick}`).toBeGreaterThanOrEqual(0);
+    expect(tot.tick - m * 3600, `minute ${m} read at tick ${tot.tick}`).toBeLessThanOrEqual(MINUTE_SLACK);
     minutes.push(tot);
     const r = refAt(ref, m);
     console.log(
-      `${m}:00  removed ${tot.removed} (ref ${r.removed})  earned ${money(tot.earned)} (ref ${money(r.earned)})  purchases ${tot.purchases} (ref ${r.purchases})  [${((Date.now() - t0) / 1000).toFixed(0)} s]`,
+      `${m}:00  removed ${tot.removed} (ref ${r.removed})  earned ${money(tot.earned)} (ref ${money(r.earned)})  purchases ${tot.purchases} (ref ${r.purchases})  [read ${tot.tick - m * 3600} ticks past; ${((Date.now() - t0) / 1000).toFixed(0)} s]`,
     );
   }
 
@@ -105,7 +109,7 @@ async function playOpening(page: Page, mins: number): Promise<void> {
   if (mins >= 10) expect(log.buys.filter((b) => b.t <= 600).length, `buys.10: at least ${BUYS_BY_10} purchases by minute 10`).toBeGreaterThanOrEqual(BUYS_BY_10);
 
   // Every purchase was a click in the Supply Locker: the levels owned are exactly the purchases logged.
-  expect(minutes[mins - 1].purchases).toBe(log.buys.length);
+  expect(hands.totals().purchases).toBe(log.buys.length);
 
   // Agreement with the headless reference at every five minutes, within 20%.
   for (let m = 5; m <= mins; m += 5) {

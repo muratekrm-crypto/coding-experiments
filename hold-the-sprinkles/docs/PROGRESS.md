@@ -21,7 +21,7 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- Exit: the two independent reviews (running), their fixes, `npm run verify`, the ledger.
+- Exit: `npm run verify` and the ledger. The two independent reviews are done and their findings fixed.
 
 ### Done in M4 so far
 - Gold Stars, milestones and perks in the rules (D128): stars by source, the milestone cursor, perks set
@@ -271,6 +271,30 @@
   gated over the 122-minute horizon) is done. MS-013 and MS-014, missed at the M3 exit, carry its
   evidence.
 
+- The M4 exit's two independent reviews and their fixes (D149):
+  - The simulation rules, saves and balance tools: no defect in saves (459 save-and-load round trips in
+    full bot runs, none diverged), the count, money, stars or perks; two in the ticket rules, fixed.
+    - A ticket whose target ran out in the certified zones was taken down for good, though the next
+      certificate brought the target back. It now goes back into the deck next in line and is dealt
+      again once its target is back; it is taken down only when the whole donut can never give it.
+      Tutorial tickets wait on the rail.
+    - A chain ticket counted a chain lit before it printed, and was taken down while the player's own
+      chain burned through the last vein big enough. It now counts chains from the fuse number at its
+      print, and a burning chain big enough keeps it on the rail; burning pieces are not counted as a
+      chain to come.
+    - A filled ticket can no longer be swapped in the frame it was filled.
+    - Tests: tests/rules/tickets.test.ts, 28 (five new; each of them fails on the old rules).
+    - The balance: every gated band met on every seed. Traced run by run, the two chain fixes are what
+      moved it (seed 33's chain30 is filled by the chain that was burning, seed 44's chain40 by the next
+      chain instead of an older one, and the review's own example, casual's chain30 at 92.8 min on the
+      house seed, is filled 22 ticks later); no ticket ran out in the steady or casual runs to 2:02.
+  - The interface and glue: two low findings and four suspicions fixed (the real-input test's minute
+    totals read on time and asserted; the Lost & Found count through the string table; hints, a rising
+    find and banked candy bursts cleared on a new shift, a load or reduced flashing; the layout check
+    now holds aria-hidden parts to the 12 px floor and the screen).
+  - Two screen stages had drifted with the 2:00 fixture: its last minute has the flies earning, so the
+    panel and the Time Clock show "Other"; the rows carry `data-who` and the stages check them by who.
+
 ### Open in M4
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
   2% later (6,251 and 6,218 removed at minute 15; D148).
@@ -285,8 +309,8 @@
 - The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D
   direction they are off by up to 3.4 degrees at 20 m and 13 to 14 at 80 m (D144). M6's interface pass
   may blend toward the 3D direction.
-- The casual player's pace at the reference's 1:00 share is 1.56x to 1.60x against a limit of 1.53
-  (reported until M5; 1.51x to 1.56x before it took the radar and the glow, D144).
+- The casual player's pace at the reference's 1:00 share is 1.54x (1.51x to 1.58x over the five seeds)
+  against a limit of 1.53 (reported until M5, which measures the casual finish itself; D149).
 - A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the

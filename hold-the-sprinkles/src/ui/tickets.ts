@@ -125,8 +125,8 @@ export class TicketsScreen {
   }
 
   event(ev: SimEvent): void {
-    // a swap, a new ticket or a filled one: the swap buttons are read again at once
-    if (ev.t === 'ticketSwapped' || ev.t === 'ticketPrinted' || ev.t === 'ticketDone' || ev.t === 'ticketGone') this.swapIn = 0;
+    // a swap, a new ticket, a filled one or one taken off the rail: the swap buttons are read again at once
+    if (ev.t === 'ticketSwapped' || ev.t === 'ticketPrinted' || ev.t === 'ticketDone' || ev.t === 'ticketGone' || ev.t === 'ticketBack') this.swapIn = 0;
   }
 
   /** Every display frame while open: the cards follow the rail, progress follows the counters. */

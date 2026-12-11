@@ -317,6 +317,7 @@ export class GameRenderer {
     this.tex.setWorld(sim);
     this.field.reset();
     this.moments.reset();
+    this.finds.reset();
     this.popsNew.length = 0;
     this.sparkCap.reset();
     this.burstCap.reset();
@@ -576,8 +577,12 @@ export class GameRenderer {
     for (let i = 0; i < out.length; i++) {
       this.fx.spark(idOf(out[i].cell), SPARK_WIDTH * out[i].scale * (calm ? CALM_SPARK_WIDTH : 1), (i / Math.max(1, out.length)) * 0.016);
     }
-    this.burstCap.take(dt, out);
-    for (const b of out) this.fx.burst(idOf(b.cell), BURST_SIZE * b.scale);
+    // with reduced flashing no burst plays, not even one that was waiting when it was switched on
+    if (calm) this.burstCap.reset();
+    else {
+      this.burstCap.take(dt, out);
+      for (const b of out) this.fx.burst(idOf(b.cell), BURST_SIZE * b.scale);
+    }
     // pieces blown off: an even sample of what the near blasts took, as many as the rate allows
     if (near.length === 0) return;
     let pieces = 0;

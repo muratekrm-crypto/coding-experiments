@@ -134,7 +134,11 @@ describe('the Lost & Found screen', () => {
     const v2 = shelfView(sim);
     expect(v2.zones.flatMap((z) => z.entries).find((e) => e.find === a)!.state).toBe('taken');
     expect(v2.count).toBe(`1 of ${FINDS.length - 1} found`);
-    expect(v2.zones.find((z) => z.zone === sim.world.finds[a].zone)!.taken).toBe(1);
+    const za = v2.zones.find((z) => z.zone === sim.world.finds[a].zone)!;
+    expect(za.taken).toBe(1);
+    // each zone's heading counts through the strings table: picked up of listed
+    expect(za.count).toBe(`1 / ${za.entries.length}`);
+    for (const z of v2.zones) if (z !== za) expect(z.count).toBe(`0 / ${z.entries.length}`);
     setLocale('tr');
     expect(shelfView(sim).count).toBe(`${FINDS.length - 1} eşyadan 1 tanesi bulundu`);
   });

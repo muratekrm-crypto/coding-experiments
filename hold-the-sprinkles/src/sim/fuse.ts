@@ -107,5 +107,6 @@ export function lightFuse(sim: Sim, cell: number, src: number): void {
     k++;
   }
   s.chains.push({ id, src, left: pieces, pieces: 0, removed: 0, mc: 0 });
+  sim.chainLook.lowerAt = -1; // the pieces now burning no longer count toward a chain to come (tickets.ts)
   sim.ev.push({ t: 'fuse', chain: id, cell, src, pieces });
 }

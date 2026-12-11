@@ -102,8 +102,10 @@ const CLOCK_CREW = `
   h.overlay('none');
   h.screen('clock');
   h.advance(1.2, 4);
-  const who = [...document.querySelectorAll('.clock-who')].map((e) => e.textContent);
-  if (who.length !== 5) throw new Error('the Time Clock rows are ' + JSON.stringify(who));`;
+  // the player and the three crews, "Other" only when the flies or a small moment earned in the last minute, then the total
+  const who = [...document.querySelectorAll('.clock-who')].map((e) => e.dataset.who ?? 'total');
+  const want = ['you', 'ants', 'bots', 'posts', ...(who.includes('other') ? ['other'] : []), 'total'];
+  if (JSON.stringify(who) !== JSON.stringify(want)) throw new Error('the Time Clock rows are ' + JSON.stringify(who));`;
 
 // Back from twenty minutes away, two hours in: the receipt of what each crew did meanwhile.
 const AWAY = `
@@ -587,8 +589,10 @@ const FIXTURES: Fixture[] = [
     stage: `h.fixture('2h');
       h.overlay('none');
       h.advance(1.2, 4);
-      const rows = document.querySelectorAll('.panel-row').length;
-      if (rows !== 4) throw new Error('the panel has ' + rows + ' rows, not the player and three crews');`,
+      // the player and the three crews, and "Other" only when the flies or a small moment earned in the last minute
+      const who = [...document.querySelectorAll('.panel-row')].map((e) => e.dataset.who);
+      const want = ['you', 'ants', 'bots', 'posts', ...(who.includes('other') ? ['other'] : [])];
+      if (JSON.stringify(who) !== JSON.stringify(want)) throw new Error('the panel rows are ' + JSON.stringify(who));`,
   },
   // The break card two hours in: the pause menu, and the world standing still under it (D123).
   { name: 'pause', stage: PAUSE, settle: true },

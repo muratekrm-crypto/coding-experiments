@@ -101,7 +101,12 @@ export async function layoutProblems(page: Page): Promise<string[]> {
     for (const el of root.querySelectorAll<HTMLElement>('*')) {
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-      if (el.closest('.hidden, [aria-hidden="true"], .sr-only')) continue;
+      if (el.closest('.hidden, .sr-only')) continue;
+      // Hidden from screen readers is not hidden from eyes: the rail, the compass, the fork's gauge and the
+      // counter are aria-hidden (their words are given another way), and their text must still be on screen
+      // and large enough. Only the overflow test passes them over: the counter's digit strips and the
+      // compass strip run past their boxes by design, clipped.
+      const decorative = el.closest('[aria-hidden="true"]') !== null;
       const hasText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
       if (!hasText) continue;
       const r = el.getBoundingClientRect();
@@ -124,7 +129,7 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       }
       const seen = rr > l && b > t;
       if (seen && (l < -1 || t < -1 || rr > vw + 1 || b > vh + 1)) out.push(`off-screen: ${label}`);
-      if (cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) {
+      if (!decorative && cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) {
         out.push(`overflows its box (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}): ${label}`);
       }
       const size = parseFloat(cs.fontSize);

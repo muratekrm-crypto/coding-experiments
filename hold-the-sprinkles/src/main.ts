@@ -363,6 +363,8 @@ async function boot(): Promise<void> {
         if (memory.waypoint) game.waypoint = { u: memory.waypoint[0], v: memory.waypoint[1] };
       }
       handbook.begin(memory?.read ?? []);
+      // the last shift's hints and notices, waiting or showing, are not this one's
+      hud.newShift();
       if (screens.current) screens.close();
       title.hide();
       hud.root.classList.remove('title-open');
