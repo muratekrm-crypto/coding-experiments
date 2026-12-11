@@ -3,6 +3,7 @@
 // can never promise what the game does not do.
 
 import { CATALOG, CERT_ITEM, levelCount, type CatalogItem } from '../content/catalog.ts';
+import { CREW } from '../content/crew.ts';
 import { STAT_DEFAULTS, STAT_SHOW_ADD, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
 import { UNIT_KEYS, fmtDuration, fmtFixed, fmtInt, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { deriveStats } from '../sim/catalog.ts';
@@ -60,7 +61,8 @@ export interface ItemValues {
 }
 
 function chipFor(item: CatalogItem): StrKey {
-  if (item.kind === 'unlock') return item.branch === 'crew' ? 'cat.newCrew' : 'cat.newTool';
+  // a crew unlock that brings a crew type says "New crew"; one that teaches the crew a new trick (the flag) is just new
+  if (item.kind === 'unlock') return item.branch !== 'crew' ? 'cat.newTool' : CREW.some((c) => c.unlock === item.id) ? 'cat.newCrew' : 'cat.new';
   return 'cat.new';
 }
 

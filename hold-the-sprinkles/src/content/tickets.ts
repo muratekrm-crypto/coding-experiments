@@ -1,8 +1,11 @@
 // Order tickets (docs/SPEC.md, "Order tickets"): a fixed deck of small optional
-// jobs, dealt by progress rather than by the clock. A ticket joins the rail
-// once `at` sprinkles have been removed and a slot is free; it never expires,
-// can be swapped once a minute (it goes back into the deck), and never gates
-// anything. The first four are the tutorial and are dealt one after another.
+// jobs, dealt by progress rather than by the clock, from the top: a ticket
+// joins the rail once `at` sprinkles have been removed and a slot is free (one
+// whose `at` has not come holds back the rest, so the table is kept in `at`
+// order). A ticket never expires, can be swapped once a minute (it goes to the
+// bottom of the deck, so it comes round again only at the end), and never
+// gates anything. The first four are the tutorial and are dealt one after
+// another.
 //
 // The reward is printed on the ticket: `stars` and a tip worth `tipSecs`
 // seconds of the player's income, averaged over the ten minutes before it
@@ -10,17 +13,29 @@
 // zone (colour tickets name their zone; tool and chain tickets wait for what
 // they need), and one whose target has run out is replaced at no cost.
 //
+// Two sorts (D162). Most tickets ask for something a player finds wherever
+// they work: plucks, tiles, chains, finds, a tool they own; each pays a star.
+// Party orders ask for a colour in the newest zone, dealt as its certificate
+// is bought, and pay PARTY_STARS: a player who keeps to the oldest zone with
+// work left swaps them away, so they hold the stars that a complete run earns
+// and the reference player does not (the brief's two thirds to three quarters).
+//
 // A ticket counts the player's own work only (the crew fill no orders): plucks
 // for the hand tickets, pours, purchases, tiles the player's tools finished,
 // the player's removal of a colour or with a tool, a chain the player set off,
 // a find picked up. The rules are in src/sim/tickets.ts (D132).
 //
-// First values: `at` is the planned curve's removal at a ticket every 7.3
-// minutes from minute 6 (tools/balance/design.ts, PLAN_SHARE), to three
-// significant figures; counts are about two minutes of the player's planned
-// removal rate at that time, and a chain asks for no more than three quarters
-// of the shortest vein in the newest certified zone. `note` is a designer's
-// draft in English, never shown: what a ticket says is in the strings table.
+// First values: `at` is the planned curve's removal (tools/balance/design.ts,
+// PLAN_SHARE) to three significant figures: a party order's five minutes
+// before its zone's planned certificate, and the others spaced between them
+// so that one is dealt every 6 to 10 planned minutes from minute 6, the last
+// just before Last Call. Counts are about two minutes of the player's planned removal rate
+// at that time, and a chain asks for no more than three quarters of the
+// shortest vein in the newest certified zone. A find ticket waits for the
+// fork's needle, and the first chain ticket comes after more has been removed
+// than the zones before the candy hold, so that both lie where a player works
+// when they print. `note` is a designer's draft in English,
+// never shown: what a ticket says is in the strings table.
 
 import type { ToolDef } from './tools.ts';
 
@@ -54,11 +69,23 @@ export interface TicketDef {
   /** Tip as seconds of the player's recent income (30 to 60). */
   tipSecs: number;
   tutorial?: boolean;
+  /**
+   * A party order (D162): a colour order for a zone, dealt as that zone is
+   * certified (its `at` comes a little before the planned certificate), and
+   * worth PARTY_STARS. It asks the player to go to the newest zone; a player
+   * who keeps to the oldest zone with work left swaps it away.
+   */
+  party?: boolean;
   note: string;
 }
 
-type Row = Omit<TicketDef, 'stars'>;
+/** Stars printed on a party order (D162: set so that the reference earns about 70% of a complete run's stars). */
+export const PARTY_STARS = 9;
+
+type Row = Omit<TicketDef, 'stars' | 'party'>;
 const row = (r: Row): TicketDef => ({ ...r, stars: 1 });
+/** A party order: a colour order from the newest zone, worth PARTY_STARS (D162). */
+const party = (r: Row): TicketDef => ({ ...r, stars: PARTY_STARS, party: true });
 const CANDY: readonly [string, number] = ['paper.cert', 2];
 
 export const TICKETS: readonly TicketDef[] = [
@@ -67,43 +94,44 @@ export const TICKETS: readonly TicketDef[] = [
   row({ id: 'tut.pour', kind: 'pour', count: 10, at: 0, table: 0, tipSecs: 30, tutorial: true, note: 'Pour them down the chute. - Mgmt.' }),
   row({ id: 'tut.buy', kind: 'buy', count: 1, at: 0, table: 0, tipSecs: 30, tutorial: true, note: 'Buy something from the Supply Locker. - Mgmt.' }),
   row({ id: 'tut.tile', kind: 'tiles', count: 1, at: 0, table: 0, tipSecs: 30, tutorial: true, note: 'Finish a tile. - Mgmt.' }),
-  // the deck
+  // the deck, in `at` order (party orders wait for their zone's certificate: D162)
   row({ id: 'hand50', kind: 'hand', count: 50, at: 879, table: 4, tipSecs: 40, note: 'Table 4 wants fifty, picked by hand. They can tell.' }),
   row({ id: 'red200', kind: 'colour', count: 200, zone: 1, variant: 'red', at: 4890, table: 3, tipSecs: 45, note: '200 red sprinkles for a birthday at Table 3.' }),
-  row({ id: 'tiles4', kind: 'tiles', count: 4, at: 15_700, table: 9, tipSecs: 50, note: 'Table 9 would like four tiles cleared. For the view.' }),
-  row({ id: 'dark2k', kind: 'colour', count: 2_000, zone: 2, variant: 'dark', at: 33_300, table: 2, tipSecs: 45, note: 'Table 2: dark chocolate for a mocha. A lot of mocha.' }),
-  row({ id: 'hand100', kind: 'hand', count: 100, at: 58_500, table: 11, tipSecs: 40, note: 'Table 11 asks for a hundred by hand. Gently.' }),
-  row({ id: 'chain30', kind: 'chain', count: 30, at: 89_000, needs: CANDY, table: 5, tipSecs: 45, note: 'Table 5 wants to hear one go off. A chain of thirty.' }),
-  row({ id: 'find1', kind: 'find', count: 1, at: 132_000, table: 8, tipSecs: 60, note: 'Table 8 lost something. Anything you find will do.' }),
-  row({ id: 'mint4k', kind: 'colour', count: 4_000, zone: 3, variant: 'mint', at: 194_000, table: 1, tipSecs: 45, note: 'Table 1: mint, for a milkshake that has gone too far.' }),
-  row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 260_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. Not brushed. Scraped.' }),
-  row({ id: 'tiles8', kind: 'tiles', count: 8, at: 339_000, table: 10, tipSecs: 50, note: 'Table 10 is expecting a photographer. Eight clean tiles.' }),
-  row({ id: 'blue6k', kind: 'colour', count: 6_000, zone: 4, variant: 'blue', at: 443_000, table: 12, tipSecs: 45, note: 'Table 12: blue, for a cake that is no longer a surprise.' }),
-  row({ id: 'hand200', kind: 'hand', count: 200, at: 578_000, table: 4, tipSecs: 40, note: 'Table 4 again. Two hundred by hand. They can still tell.' }),
-  row({ id: 'chain40', kind: 'chain', count: 40, at: 755_000, needs: CANDY, table: 9, tipSecs: 45, note: 'Table 9 liked the noise. A chain of forty.' }),
-  row({ id: 'yellow18k', kind: 'colour', count: 18_000, zone: 5, variant: 'yellow', at: 986_000, table: 3, tipSecs: 45, note: 'Table 3: yellow stars for a lemon tart with ambitions.' }),
-  row({ id: 'vac90k', kind: 'tool', count: 90_000, tool: 'vac', at: 1_290_000, needs: ['vac.unlock', 1], table: 2, tipSecs: 40, note: 'Table 2 wants to hear the crumb vac. From here.' }),
-  row({ id: 'find2', kind: 'find', count: 1, at: 1_680_000, table: 11, tipSecs: 60, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
-  row({ id: 'blush30k', kind: 'colour', count: 30_000, zone: 6, variant: 'blush', at: 2_110_000, table: 5, tipSecs: 45, note: 'Table 5: blush pearls for an anniversary. The forty-first.' }),
-  row({ id: 'tiles20', kind: 'tiles', count: 20, at: 2_490_000, table: 1, tipSecs: 50, note: 'Table 1 would like twenty tiles to dance on. Figuratively.' }),
-  row({ id: 'chain60', kind: 'chain', count: 60, at: 2_940_000, needs: CANDY, table: 6, tipSecs: 45, note: 'Table 6 heard about the candy. A chain of sixty.' }),
-  row({ id: 'pistachio50k', kind: 'colour', count: 50_000, zone: 7, variant: 'pistachio', at: 3_470_000, table: 8, tipSecs: 45, note: 'Table 8: pistachio. Shelled, please.' }),
-  row({ id: 'hand300', kind: 'hand', count: 300, at: 4_100_000, table: 10, tipSecs: 40, note: 'Table 10: three hundred by hand. For the photographer.' }),
-  row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 4_840_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 40, note: 'Table 12 would like to see the Glazier do a lap.' }),
-  row({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 5_720_000, table: 4, tipSecs: 45, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
-  row({ id: 'find3', kind: 'find', count: 1, at: 6_750_000, table: 2, tipSecs: 60, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
-  row({ id: 'chain90', kind: 'chain', count: 90, at: 7_910_000, needs: CANDY, table: 11, tipSecs: 45, note: 'Table 11: a chain of ninety. They brought earplugs.' }),
-  row({ id: 'aqua70k', kind: 'colour', count: 70_000, zone: 9, variant: 'aqua', at: 8_920_000, table: 9, tipSecs: 45, note: 'Table 9: aqua rock candy, to match the neon.' }),
-  row({ id: 'tiles40', kind: 'tiles', count: 40, at: 10_100_000, table: 3, tipSecs: 50, note: 'Table 3 would like forty tiles. The birthday has grown.' }),
-  row({ id: 'hand500', kind: 'hand', count: 500, at: 11_300_000, table: 6, tipSecs: 40, note: 'Table 6: five hundred, picked one by one. Or five by five.' }),
-  row({ id: 'rose100k', kind: 'colour', count: 100_000, zone: 9, variant: 'rose', at: 12_800_000, table: 1, tipSecs: 45, note: 'Table 1: rose rock candy. The milkshake is back.' }),
-  row({ id: 'find4', kind: 'find', count: 1, at: 14_400_000, table: 5, tipSecs: 60, note: 'Table 5 is sure something is down there. Bring it up.' }),
-  row({ id: 'fan200k', kind: 'tool', count: 200_000, tool: 'fan', at: 16_200_000, needs: ['fan.unlock', 1], table: 10, tipSecs: 40, note: 'Table 10 wants a gust. The photographer is ready.' }),
-  row({ id: 'gold200k', kind: 'colour', count: 200_000, zone: 10, variant: 'gold', at: 18_300_000, table: 12, tipSecs: 45, note: 'Table 12: gold leaf, for a cake that is now a wedding.' }),
-  row({ id: 'chain150', kind: 'chain', count: 150, at: 20_600_000, needs: CANDY, table: 8, tipSecs: 45, note: 'Table 8: the biggest chain you can find. A hundred and fifty, at least.' }),
-  row({ id: 'rosegold200k', kind: 'colour', count: 200_000, zone: 10, variant: 'rosegold', at: 22_800_000, table: 2, tipSecs: 45, note: 'Table 2: rose gold. The mocha has gone upmarket.' }),
-  row({ id: 'tiles60', kind: 'tiles', count: 60, at: 25_200_000, table: 4, tipSecs: 50, note: 'Table 4 would like sixty tiles. They have stopped asking how.' }),
-  row({ id: 'hand1k', kind: 'hand', count: 1_000, at: 27_900_000, table: 11, tipSecs: 40, note: 'Table 11: a thousand by hand, to say thank you. Somehow.' }),
+  party({ id: 'dark2k', kind: 'colour', count: 2_000, zone: 2, variant: 'dark', at: 5_520, table: 2, tipSecs: 45, note: 'Table 2: dark chocolate for a mocha. A lot of mocha.' }),
+  row({ id: 'tiles4', kind: 'tiles', count: 4, at: 26_800, table: 9, tipSecs: 50, note: 'Table 9 would like four tiles cleared. For the view.' }),
+  row({ id: 'hand100', kind: 'hand', count: 100, at: 46_500, table: 11, tipSecs: 40, note: 'Table 11 asks for a hundred by hand. Gently.' }),
+  party({ id: 'mint4k', kind: 'colour', count: 4_000, zone: 3, variant: 'mint', at: 50_000, table: 1, tipSecs: 45, note: 'Table 1: mint, for a milkshake that has gone too far.' }),
+  row({ id: 'tiles8', kind: 'tiles', count: 8, at: 104_000, table: 10, tipSecs: 50, note: 'Table 10 is expecting a photographer. Eight clean tiles.' }),
+  row({ id: 'hand200', kind: 'hand', count: 200, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Two hundred by hand. They can still tell.' }),
+  party({ id: 'blue6k', kind: 'colour', count: 6_000, zone: 4, variant: 'blue', at: 184_000, table: 12, tipSecs: 45, note: 'Table 12: blue, for a cake that is no longer a surprise.' }),
+  row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 308_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. Not brushed. Scraped.' }),
+  row({ id: 'chain30', kind: 'chain', count: 30, at: 420_000, needs: CANDY, table: 5, tipSecs: 45, note: 'Table 5 wants to hear one go off. A chain of thirty.' }),
+  party({ id: 'yellow18k', kind: 'colour', count: 18_000, zone: 5, variant: 'yellow', at: 477_000, table: 3, tipSecs: 45, note: 'Table 3: yellow stars for a lemon tart with ambitions.' }),
+  row({ id: 'find1', kind: 'find', count: 1, at: 712_000, needs: ['fork.needle', 1], table: 8, tipSecs: 60, note: 'Table 8 lost something. Anything you find will do.' }),
+  party({ id: 'blush30k', kind: 'colour', count: 30_000, zone: 6, variant: 'blush', at: 739_000, table: 5, tipSecs: 45, note: 'Table 5: blush pearls for an anniversary. The forty-first.' }),
+  row({ id: 'vac90k', kind: 'tool', count: 90_000, tool: 'vac', at: 1_140_000, needs: ['vac.unlock', 1], table: 2, tipSecs: 40, note: 'Table 2 wants to hear the crumb vac. From here.' }),
+  row({ id: 'tiles20', kind: 'tiles', count: 20, at: 1_430_000, table: 1, tipSecs: 50, note: 'Table 1 would like twenty tiles to dance on. Figuratively.' }),
+  party({ id: 'pistachio50k', kind: 'colour', count: 50_000, zone: 7, variant: 'pistachio', at: 1_530_000, table: 8, tipSecs: 45, note: 'Table 8: pistachio. Shelled, please.' }),
+  row({ id: 'chain40', kind: 'chain', count: 40, at: 2_070_000, needs: CANDY, table: 9, tipSecs: 45, note: 'Table 9 liked the noise. A chain of forty.' }),
+  row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 2_430_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 40, note: 'Table 12 would like to see the Glazier do a lap.' }),
+  row({ id: 'find2', kind: 'find', count: 1, at: 2_790_000, needs: ['fork.needle', 1], table: 11, tipSecs: 60, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
+  row({ id: 'hand300', kind: 'hand', count: 300, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: three hundred by hand. For the photographer.' }),
+  party({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 3_580_000, table: 4, tipSecs: 45, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
+  row({ id: 'chain60', kind: 'chain', count: 60, at: 4_290_000, needs: CANDY, table: 6, tipSecs: 45, note: 'Table 6 heard about the candy. A chain of sixty.' }),
+  row({ id: 'find3', kind: 'find', count: 1, at: 5_030_000, needs: ['fork.needle', 1], table: 2, tipSecs: 60, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
+  party({ id: 'aqua70k', kind: 'colour', count: 70_000, zone: 9, variant: 'aqua', at: 5_270_000, table: 9, tipSecs: 45, note: 'Table 9: aqua rock candy, to match the neon.' }),
+  row({ id: 'tiles40', kind: 'tiles', count: 40, at: 6_920_000, table: 3, tipSecs: 50, note: 'Table 3 would like forty tiles. The birthday has grown.' }),
+  row({ id: 'chain90', kind: 'chain', count: 90, at: 8_020_000, needs: CANDY, table: 11, tipSecs: 45, note: 'Table 11: a chain of ninety. They brought earplugs.' }),
+  party({ id: 'gold200k', kind: 'colour', count: 200_000, zone: 10, variant: 'gold', at: 8_560_000, table: 12, tipSecs: 45, note: 'Table 12: gold leaf, for a cake that is now a wedding.' }),
+  row({ id: 'hand500', kind: 'hand', count: 500, at: 10_300_000, table: 6, tipSecs: 40, note: 'Table 6: five hundred, picked one by one. Or five by five.' }),
+  row({ id: 'tiles50', kind: 'tiles', count: 50, at: 11_500_000, table: 1, tipSecs: 50, note: 'Table 1 would like fifty tiles. The milkshake is back, with friends.' }),
+  row({ id: 'find4', kind: 'find', count: 1, at: 12_900_000, needs: ['fork.needle', 1], table: 5, tipSecs: 60, note: 'Table 5 is sure something is down there. Bring it up.' }),
+  row({ id: 'fan200k', kind: 'tool', count: 200_000, tool: 'fan', at: 15_100_000, needs: ['fan.unlock', 1], table: 10, tipSecs: 40, note: 'Table 10 wants a gust. The photographer is ready.' }),
+  row({ id: 'chain150', kind: 'chain', count: 150, at: 16_800_000, needs: CANDY, table: 8, tipSecs: 45, note: 'Table 8: the biggest chain you can find. A hundred and fifty, at least.' }),
+  row({ id: 'tiles60', kind: 'tiles', count: 60, at: 18_800_000, table: 4, tipSecs: 50, note: 'Table 4 would like sixty tiles. They have stopped asking how.' }),
+  row({ id: 'fan1m', kind: 'tool', count: 1_000_000, tool: 'fan', at: 21_000_000, needs: ['fan.unlock', 1], table: 2, tipSecs: 40, note: 'Table 2 wants the fan on full. The mocha has gone upmarket.' }),
+  row({ id: 'hand1k', kind: 'hand', count: 1_000, at: 23_200_000, table: 11, tipSecs: 40, note: 'Table 11: a thousand by hand, to say thank you. Somehow.' }),
+  // the last of the deck: just before Last Call, so a swapped ticket comes round again only then (D162)
 ];
 
 /** Slots on the rail: one early, up to three later (by sprinkles removed). */

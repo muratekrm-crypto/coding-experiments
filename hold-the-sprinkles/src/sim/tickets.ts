@@ -1,13 +1,16 @@
-// Order tickets (docs/SPEC.md, "Order tickets" and "Onboarding"; D132). A
-// fixed deck (content/tickets.ts) is dealt by progress: a ticket is offered
-// once the counter has passed its `at`, a slot on the rail is free, and what it
-// asks for exists in a certified zone. One slot early, up to three later (one
-// more with a perk). The reward is printed on the ticket: its stars, and a tip
-// of `tipSecs` seconds of the income of the ten minutes before it printed,
-// fixed then. A ticket never expires; one whose target has since run out is
-// replaced at no cost; a ticket can be swapped once a minute and goes back
-// into the deck, next in line. The first four are the tutorial: dealt one at
-// a time, in order, and never swapped. Tickets gate nothing.
+// Order tickets (docs/SPEC.md, "Order tickets" and "Onboarding"; D132, D162).
+// A fixed deck (content/tickets.ts) is dealt by progress, from the top: a
+// ticket is offered once the counter has passed its `at`, a slot on the rail
+// is free, and what it asks for exists in a certified zone; a ticket whose
+// `at` has not come holds back every ticket behind it. One slot early, up to
+// three later (one more with a perk). The reward is printed on the ticket:
+// its stars, and a tip of `tipSecs` seconds of the income of the ten minutes
+// before it printed, fixed then. A ticket never expires; one whose target has
+// since run out is replaced at no cost and goes back next in line; a ticket
+// can be swapped once a minute and goes to the bottom of the deck, so it comes
+// round again only after the rest of the deck (D162). The first four are the
+// tutorial: dealt one at a time, in order, and never swapped. Tickets gate
+// nothing.
 //
 // A ticket counts the player's own work only. Most kinds read a counter that
 // only grows (plucks, pours, purchases, tiles the player's tools finished, a
@@ -614,12 +617,28 @@ function dealable(sim: Sim, k: number, removed: number): boolean {
   return enough(sim, k, def.count);
 }
 
-/** The place in the deck of the next ticket that may be dealt now, or -1. */
+/**
+ * The place in the deck of the next ticket that may be dealt now, or -1. The
+ * deck is dealt from the top: a ticket whose progress point has not come
+ * stops the search, so a ticket swapped to the bottom waits for the rest of
+ * the deck; one whose point has come but that waits for something else (a
+ * tool, a certified zone, its target) is passed over.
+ */
 export function nextInDeck(sim: Sim): number {
   const removed = TOTAL_SPRINKLES - sim.s.remaining;
   const deck = sim.s.deck;
-  for (let i = 0; i < deck.length; i++) if (dealable(sim, deck[i], removed)) return i;
+  for (let i = 0; i < deck.length; i++) {
+    if (removed < TICKETS[deck[i]].at) return -1;
+    if (dealable(sim, deck[i], removed)) return i;
+  }
   return -1;
+}
+
+/** Does the deck hold a ticket whose progress point has not come yet (one that is sure to be dealt later)? */
+function deckHasMore(sim: Sim): boolean {
+  const removed = TOTAL_SPRINKLES - sim.s.remaining;
+  for (const k of sim.s.deck) if (removed < TICKETS[k].at) return true;
+  return false;
 }
 
 /** Print ticket `k` at `slot` (the end of the rail, or in place of the ticket there). Its tip is fixed now. */
@@ -687,11 +706,11 @@ function deckHead(deck: readonly number[]): number {
 /**
  * Spike the tickets that are done; once a second, replace those whose target
  * has run out and deal into free slots. A ticket that has run out goes back
- * into the deck, next in line and its progress lost, as a swapped one does
- * (without the swap's clock): the next ticket that can be dealt prints in its
- * place, and it is dealt again, with a new tip, once its target is back. Only
- * when its target can never come back is it marked gone. A tutorial ticket
- * stays on the rail and waits for its target.
+ * into the deck next in line (not to the bottom, as a swapped one does), its
+ * progress lost: the next ticket that can be dealt prints in its place, and it
+ * is dealt again, with a new tip, once its target is back. Only when its
+ * target can never come back is it marked gone. A tutorial ticket stays on the
+ * rail and waits for its target.
  */
 export function updateTickets(sim: Sim): void {
   const s = sim.s;
@@ -737,7 +756,12 @@ export function updateTickets(sim: Sim): void {
 
 // --- swapping ---------------------------------------------------------------------
 
-/** Why the ticket at `slot` cannot be swapped now, or null if it can. */
+/**
+ * Why the ticket at `slot` cannot be swapped now, or null if it can. A swap
+ * needs something else to come: a ticket the deck can deal now, or one whose
+ * progress point is still ahead (until then the slot stands empty). With
+ * neither, the swapped ticket would only come straight back.
+ */
 export function swapRefusal(sim: Sim, slot: number): RefuseReason | null {
   const s = sim.s;
   if (!Number.isInteger(slot) || slot < 0 || slot >= s.rail.length) return 'unknown';
@@ -746,14 +770,14 @@ export function swapRefusal(sim: Sim, slot: number): RefuseReason | null {
   // filled by a command this frame and spiked on the next tick: nothing to swap
   if (ticketProgress(sim, t) >= TICKETS[t.k].count) return 'maxed';
   if (sim.d.ticketSwapFree < 1 && s.swapAt >= 0 && s.tick - s.swapAt < SWAP_TICKS) return 'tooSoon';
-  if (nextInDeck(sim) < 0) return 'noOther';
+  if (nextInDeck(sim) < 0 && !deckHasMore(sim)) return 'noOther';
   return null;
 }
 
 /**
- * Swap the ticket at `slot` for the next one the deck can deal: the new one
- * prints in its place, and the old one goes back into the deck where the new
- * one was. Free, once a minute.
+ * Swap the ticket at `slot`: it goes to the bottom of the deck, and the next
+ * ticket the deck can deal prints in its place, or, when none can yet, the
+ * slot stands empty until one is due. Free, once a minute (D162).
  */
 export function swapTicket(sim: Sim, slot: number): boolean {
   const why = swapRefusal(sim, slot);
@@ -764,11 +788,14 @@ export function swapTicket(sim: Sim, slot: number): boolean {
   const s = sim.s;
   const old = s.rail[slot].k;
   const pos = nextInDeck(sim);
-  const k = s.deck[pos];
-  s.deck[pos] = old;
   s.swapAt = s.tick;
   sim.ev.push({ t: 'ticketSwapped', ticket: old, slot });
-  print(sim, k, slot);
+  if (pos >= 0) deal(sim, pos, slot);
+  else {
+    s.rail.splice(slot, 1);
+    sim.watchStale = true;
+  }
+  s.deck.push(old);
   return true;
 }
 

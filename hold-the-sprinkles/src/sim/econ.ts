@@ -285,6 +285,8 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     }
     case 'raiseMult':
       return allRate * (n.raiseMult / d.raiseMult - 1);
+    case 'seniorityMult':
+      return allRate * (n.seniorityMult / d.seniorityMult - 1);
     case 'tipMult': {
       // a tip (an order's, the housefly's) is seconds of recent income, so tips keep the share of
       // income they have had over the shift so far, and the level raises that share; the dollars

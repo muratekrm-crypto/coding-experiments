@@ -32,7 +32,7 @@ import {
   type InputFrame,
   type Sim,
 } from '../../src/sim/index.ts';
-import { aimAtNearest, assertConservation, assertHealthy, eventsOf, newSim, own, run } from './helpers.ts';
+import { aimAtNearest, assertConservation, assertHealthy, eventsOf, newSim, own, perkPrice, run } from './helpers.ts';
 
 const removed = (sim: Sim): number => TOTAL_SPRINKLES - sim.s.remaining;
 
@@ -149,21 +149,22 @@ describe('perks', () => {
 
   it('are taken at the Pass for their stars and put back there for all of them, at any time', () => {
     const sim = newSim();
-    giveStars(sim, 10);
+    const n = PERKS[EARLY].price + 2;
+    giveStars(sim, n);
     const at0 = Array.from(sim.sweepAt);
     expect(sim.d.sweepShare).toBe(0.03);
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'perk', id: 'earlySweep', on: true })).toBe(true);
     expect(sim.s.perks[EARLY]).toBe(1);
     expect(eventsOf(sim, 'perk')).toEqual([{ t: 'perk', id: 'earlySweep', on: true }]);
-    expect(starsFree(sim.s)).toBe(10 - PERKS[EARLY].price);
-    expect(starsEarned(sim.s)).toBe(10);
+    expect(starsFree(sim.s)).toBe(2);
+    expect(starsEarned(sim.s)).toBe(n);
     // the rule changed: Clean Sweep at 6% of each tile instead of 3%
     expect(sim.d.sweepShare).toBe(0.06);
     for (let t = 0; t < TILES; t += 997) expect(sim.sweepAt[t]).toBe(Math.floor(0.06 * sim.world.tileStart[t]));
     expect(applyCommand(sim, { t: 'perk', id: 'earlySweep', on: false })).toBe(true);
     expect(sim.s.perks[EARLY]).toBe(0);
-    expect(starsFree(sim.s)).toBe(10);
+    expect(starsFree(sim.s)).toBe(n);
     expect(sim.d.sweepShare).toBe(0.03);
     expect(Array.from(sim.sweepAt)).toEqual(at0);
   });
@@ -198,7 +199,7 @@ describe('perks', () => {
   it('nightShift: the crew work an hour while you are away, not half an hour', () => {
     const sim = newSim();
     own(sim, { 'crew.ants': 1 });
-    giveStars(sim, 8);
+    giveStars(sim, perkPrice('nightShift'));
     expect(awayCapTicks(sim)).toBe(30 * 3600);
     expect(applyCommand(sim, { t: 'perk', id: 'nightShift', on: true })).toBe(true);
     expect(awayCapTicks(sim)).toBe(60 * 3600);
@@ -212,7 +213,7 @@ describe('perks', () => {
     sim.s.p.v = chute.v + 2.0 / R_TUBE; // the chute takes a pour from 1.45 m
     expect(inletInReach(sim)).toBe(-1);
     const reach = hookupReach(sim);
-    giveStars(sim, 4);
+    giveStars(sim, perkPrice('wideChute'));
     // the perk is taken at the Pass, which the chute is part of
     expect(applyCommand(sim, { t: 'perk', id: 'wideChute', on: true })).toBe(true);
     expect(inletInReach(sim)).toBe(0);
@@ -224,7 +225,7 @@ describe('perks', () => {
       const sim = newSim();
       if (clean) for (const t of tilesOf(sim, 1)) sweepTile(sim, t, SRC_ANTS);
       if (perk) {
-        giveStars(sim, 8);
+        giveStars(sim, perkPrice('glazeSkate'));
         expect(applyCommand(sim, { t: 'perk', id: 'glazeSkate', on: true })).toBe(true);
       }
       sim.s.p.u = 4.5 / ringAt(0); // just off the pad, heading round the ring
@@ -243,7 +244,7 @@ describe('perks', () => {
     const run1 = (perk: boolean): { sim: Sim; a: number; b: number; c: number } => {
       const sim = newSim();
       if (perk) {
-        giveStars(sim, 5);
+        giveStars(sim, perkPrice('sweepSpread'));
         expect(applyCommand(sim, { t: 'perk', id: 'sweepSpread', on: true })).toBe(true);
       }
       // three tiles in a row along the ring inside zone 1, all full
@@ -281,7 +282,7 @@ describe('perks', () => {
 
   it('colourChain: a pluck takes the touching sprinkles of its colour too, and only those, into the pouch as hand-plucked', () => {
     const sim = newSim();
-    giveStars(sim, 10);
+    giveStars(sim, perkPrice('colourChain'));
     expect(applyCommand(sim, { t: 'perk', id: 'colourChain', on: true })).toBe(true);
     let chains = 0;
     for (let k = 0; k < 40; k++) {
@@ -329,7 +330,7 @@ describe('perks', () => {
   it('rideOnPour: the Glazier empties its whole hopper at an inlet it passes, in one go', () => {
     const sim = newSim();
     own(sim, { 'vac.unlock': 1, 'ride.unlock': 1 });
-    giveStars(sim, 5);
+    giveStars(sim, perkPrice('rideOnPour'));
     expect(applyCommand(sim, { t: 'perk', id: 'rideOnPour', on: true })).toBe(true);
     const chute = sim.s.inlets[0];
     sim.s.p.u = chute.u + 6 / ringAt(chute.v);

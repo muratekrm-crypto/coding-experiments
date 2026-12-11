@@ -7,6 +7,7 @@ import { CERT_ITEM } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { perkIndex } from '../../src/content/perks.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
 import { PLACE_TUNING } from '../../src/content/place.ts';
 import { TAU, wrapTau } from '../../src/sim/dmath.ts';
 import { findU, findV } from '../../src/sim/finds.ts';
@@ -22,6 +23,7 @@ import {
   REGIONS,
   SRC_ANTS,
   SRC_BOTS,
+  TICKET_DONE,
   applyCommand,
   attachSim,
   blockCenterU,
@@ -50,7 +52,7 @@ import {
   type Sim,
 } from '../../src/sim/index.ts';
 import { DT } from '../../src/sim/state.ts';
-import { assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, run, worldFor } from './helpers.ts';
+import { assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, perkPrice, run, worldFor } from './helpers.ts';
 
 const MIN = 3600;
 
@@ -693,11 +695,16 @@ describe('the last perks in a save', () => {
     own(sim, { 'crew.ants': 1, 'crew.colonies': 1, 'crew.bots': 1, 'crew.fleet': 1, [CERT_ITEM]: 4, 'fork.unlock': 1 });
     syncBots(sim);
     expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony', 6) })).toBe(true);
-    // the first four zones finished, for the stars the three perks cost; the crew must go out to zone 5
+    // the first four zones finished and zone 2's party order filled, for the stars the three perks cost; the crew must go out to zone 5
     for (let t = 0; t < TILES; t++) if (w.tileZone[t] <= 4 && sim.s.tileRem[t] > 0) sweepTile(sim, t, SRC_ANTS);
+    const party = TICKETS.findIndex((t) => t.party === true && t.zone === 2);
+    sim.s.ticketState[party] = TICKET_DONE;
+    sim.s.deck = sim.s.deck.filter((k) => k !== party);
+    sim.s.starsBy[2] += TICKETS[party].stars;
     run(sim, 1);
-    expect(Array.from(sim.s.starsBy).reduce((a, x) => a + x, 0)).toBeGreaterThanOrEqual(18);
-    for (const id of ['colonyMove', 'botFollow', 'forkCandy']) withPerk(sim, id);
+    const three = ['colonyMove', 'botFollow', 'forkCandy'];
+    expect(Array.from(sim.s.starsBy).reduce((a, x) => a + x, 0)).toBeGreaterThanOrEqual(three.reduce((n, id) => n + perkPrice(id), 0));
+    for (const id of three) withPerk(sim, id);
     sim.ev.length = 0;
     run(sim, 30 * 60 + 17, { buttons: BTN_FORK });
     expect(eventsOf(sim, 'colonyMoved')).toHaveLength(1);

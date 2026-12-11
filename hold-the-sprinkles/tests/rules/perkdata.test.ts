@@ -122,7 +122,8 @@ describe('the house rules board', () => {
     own(sim, { 'crew.ants': 1 });
     expect(perkView(sim, P('nightShift')).group).toBe('open');
     // stars enough for one: Take; once taken, Put back, and the stars are spent
-    sim.s.starsBy[2] = 9;
+    const price = PERKS[P('thirdHand')].price;
+    sim.s.starsBy[2] = price;
     expect(perkView(sim, P('thirdHand'))).toMatchObject({ ok: true, button: 'Take', on: true });
     expect(applyCommand(sim, { t: 'perk', id: 'thirdHand', on: true })).toBe(true);
     expect(starsFree(sim.s)).toBe(0);
@@ -133,7 +134,7 @@ describe('the house rules board', () => {
     sim.s.p.u = 0;
     // putting it back gives every star back
     expect(applyCommand(sim, { t: 'perk', id: 'thirdHand', on: false })).toBe(true);
-    expect(starsFree(sim.s)).toBe(9);
+    expect(starsFree(sim.s)).toBe(price);
     expect(perkView(sim, P('thirdHand')).button).toBe('Take');
   });
 
@@ -144,16 +145,17 @@ describe('the house rules board', () => {
     sim.s.starsBy.set([3, 4, 2, 1]);
     expect(starLines(sim)).toEqual({ free: '10 to spend', earned: '10 earned: 3 from milestones, 4 from zones, 2 from tickets, 1 from finds' });
     expect(applyCommand(sim, { t: 'perk', id: 'luckyMug', on: true })).toBe(true);
-    expect(starLines(sim).free).toBe('6 to spend');
+    const left = 10 - PERKS[P('luckyMug')].price;
+    expect(starLines(sim).free).toBe(`${left} to spend`);
     setLocale('tr');
-    expect(starLines(sim)).toEqual({ free: 'Harcanacak 6', earned: 'Kazanılan 10: kilometre taşlarından 3, bölgelerden 4, fişlerden 2, buluntulardan 1' });
+    expect(starLines(sim)).toEqual({ free: `Harcanacak ${left}`, earned: 'Kazanılan 10: kilometre taşlarından 3, bölgelerden 4, fişlerden 2, buluntulardan 1' });
   });
 
   it('changes its drawing key when a star is earned or a rule taken, and only then', () => {
     const sim = newSim();
     const k0 = perkKeyOf(sim);
     expect(perkKeyOf(sim)).toBe(k0);
-    sim.s.starsBy[1] = 4;
+    sim.s.starsBy[1] = PERKS[P('luckyMug')].price;
     const k1 = perkKeyOf(sim);
     expect(k1).not.toBe(k0);
     expect(applyCommand(sim, { t: 'perk', id: 'luckyMug', on: true })).toBe(true);

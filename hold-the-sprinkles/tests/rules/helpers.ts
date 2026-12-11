@@ -2,6 +2,7 @@
 // each test file builds the house donut once and clones states from it.
 
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
+import { PERKS, perkIndex } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TAU } from '../../src/sim/dmath.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, slotHash, slotU, slotV } from '../../src/sim/geom.ts';
@@ -98,6 +99,11 @@ export function aimAtNearest(sim: Sim, turn = 0, r0 = 0.6): InputFrame | null {
 }
 
 /** Set catalog levels as a save would, with the certificates they imply, and refresh the derived stats. */
+/** What perk `id` costs, in stars (tests give exactly that many, so that a price change does not break them). */
+export function perkPrice(id: string): number {
+  return PERKS[perkIndex(id)].price;
+}
+
 export function own(sim: Sim, levels: Record<string, number>): void {
   for (const [id, lv] of Object.entries(levels)) sim.s.levels[catalogIndex(id)] = lv;
   const cert = catalogIndex(CERT_ITEM);

@@ -6,7 +6,9 @@
 // Prices: all the perks together cost exactly what a complete run earns (every
 // ticket, every find, every milestone and every zone; tests/content/systems.test.ts
 // keeps the two equal), and the reference run is meant to earn two thirds to
-// three quarters of that, which the balance simulator measures.
+// three quarters of that, which the balance simulator measures. The party
+// orders' stars (content/tickets.ts) are what a complete run earns and the
+// reference does not; the prices were scaled up with them (D162).
 //
 // `sets` names the stats (content/stats.ts) the perk sets while it is held: the
 // rules read those stats and know nothing about single perks, as with the
@@ -31,31 +33,31 @@ export interface PerkDef {
 const CANDY: readonly [string, number] = ['paper.cert', 2];
 
 export const PERKS: readonly PerkDef[] = [
-  { id: 'colourChain', price: 10, sets: { colourChain: 1 }, note: 'A pluck also takes every sprinkle of the same colour touching it, and every one touching those.' },
-  { id: 'earlySweep', price: 8, sets: { sweepShare: 0.06 }, note: 'Clean Sweep finishes a tile at 6% left instead of 3%.' },
-  { id: 'candyJump', price: 8, needs: CANDY, sets: { candyGap: 3 }, note: 'Popping-candy chains jump gaps of up to three cells to the next vein.' },
-  { id: 'nightShift', price: 8, needs: ['crew.ants', 1], sets: { awayMinutes: 60 }, note: 'Crew keep working for an hour while you are away, not half an hour.' },
-  { id: 'sweepSpread', price: 5, sets: { sweepSpread: 0.1 }, note: 'When Clean Sweep finishes a tile, every tile beside it with 10% or less left goes too.' },
-  { id: 'wideChute', price: 4, sets: { inletReach: 2 }, note: 'Inlets take a pour from twice as far away, and the hookup reaches twice as far.' },
-  { id: 'glazeSkate', price: 8, sets: { glazeSkate: 1.5 }, note: 'On finished tiles you skate: half as fast again.' },
-  { id: 'crewReports', price: 6, needs: ['crew.ants', 1], sets: { crewReports: 1 }, note: 'A find the crew uncovers gets a map marker at once.' },
-  { id: 'forkCandy', price: 5, needs: ['fork.unlock', 1], sets: { forkCandy: 1 }, note: 'The fork also ticks near popping candy still in place, and points at the nearest piece.' },
-  { id: 'stragglerGlow', price: 5, sets: { stragglerGlow: 0.1 }, note: 'Stragglers glow in every tile with 10% or less left, not only at Last Call.' },
-  { id: 'thirdHand', price: 9, sets: { ticketSlots: 1 }, note: 'One more ticket on the rail.' },
-  { id: 'ticketRadar', price: 4, sets: { ticketRadar: 1 }, note: 'The compass marks the nearest place each active ticket can be worked.' },
-  { id: 'swapAnytime', price: 3, sets: { ticketSwapFree: 1 }, note: 'Tickets can be swapped with no wait.' },
-  { id: 'chainSweep', price: 9, needs: CANDY, sets: { chainSweep: 0.1 }, note: 'A chain finishes every tile it passes through that has 10% or less left.' },
-  { id: 'handChains', price: 6, needs: CANDY, sets: { handChains: 1 }, note: 'A chain set off with the tweezers is paid as hand-plucked.' },
-  { id: 'glintRange', price: 5, sets: { glintRange: 30 }, note: 'Uncovered finds glint from 30 m instead of a few metres.' },
-  { id: 'rideOnPour', price: 5, needs: ['ride.unlock', 1], sets: { rideOnPour: 1 }, note: 'The Glazier empties its whole hopper at any inlet it drives past, without slowing down.' },
-  { id: 'fanBounce', price: 8, needs: ['fan.unlock', 1], sets: { fanBounce: 1 }, note: 'A gust that reaches the frosting edge comes back once.' },
-  { id: 'swarmSplit', price: 8, needs: ['crew.flag', 1], sets: { swarmSplit: 1 }, note: 'The swarm can split: half on the flag, half with you.' },
-  { id: 'botFollow', price: 8, needs: ['crew.bots', 1], sets: { botFollow: 1 }, note: 'Your first busbot, whenever it runs out of work, comes over to the block you are in.' },
-  { id: 'colonyMove', price: 5, needs: ['crew.ants', 1], sets: { colonyMove: 1 }, note: 'A colony whose area is done moves itself to the nearest unfinished tiles.' },
-  { id: 'postCandy', price: 5, needs: ['crew.posts', 1], sets: { postCandy: 1 }, note: 'Suction posts set off the popping candy inside their circle.' },
-  { id: 'luckyMug', price: 4, sets: { dripRate: 2 }, note: 'The mug drips twice as often.' },
+  { id: 'colourChain', price: 14, sets: { colourChain: 1 }, note: 'A pluck also takes every sprinkle of the same colour touching it, and every one touching those.' },
+  { id: 'earlySweep', price: 12, sets: { sweepShare: 0.06 }, note: 'Clean Sweep finishes a tile at 6% left instead of 3%.' },
+  { id: 'candyJump', price: 12, needs: CANDY, sets: { candyGap: 3 }, note: 'Popping-candy chains jump gaps of up to three cells to the next vein.' },
+  { id: 'nightShift', price: 12, needs: ['crew.ants', 1], sets: { awayMinutes: 60 }, note: 'Crew keep working for an hour while you are away, not half an hour.' },
+  { id: 'sweepSpread', price: 8, sets: { sweepSpread: 0.1 }, note: 'When Clean Sweep finishes a tile, every tile beside it with 10% or less left goes too.' },
+  { id: 'wideChute', price: 5, sets: { inletReach: 2 }, note: 'Inlets take a pour from twice as far away, and the hookup reaches twice as far.' },
+  { id: 'glazeSkate', price: 12, sets: { glazeSkate: 1.5 }, note: 'On finished tiles you skate: half as fast again.' },
+  { id: 'crewReports', price: 9, needs: ['crew.ants', 1], sets: { crewReports: 1 }, note: 'A find the crew uncovers gets a map marker at once.' },
+  { id: 'forkCandy', price: 8, needs: ['fork.unlock', 1], sets: { forkCandy: 1 }, note: 'The fork also ticks near popping candy still in place, and points at the nearest piece.' },
+  { id: 'stragglerGlow', price: 7, sets: { stragglerGlow: 0.1 }, note: 'Stragglers glow in every tile with 10% or less left, not only at Last Call.' },
+  { id: 'thirdHand', price: 13, sets: { ticketSlots: 1 }, note: 'One more ticket on the rail.' },
+  { id: 'ticketRadar', price: 5, sets: { ticketRadar: 1 }, note: 'The compass marks the nearest place each active ticket can be worked.' },
+  { id: 'swapAnytime', price: 4, sets: { ticketSwapFree: 1 }, note: 'Tickets can be swapped with no wait.' },
+  { id: 'chainSweep', price: 13, needs: CANDY, sets: { chainSweep: 0.1 }, note: 'A chain finishes every tile it passes through that has 10% or less left.' },
+  { id: 'handChains', price: 9, needs: CANDY, sets: { handChains: 1 }, note: 'A chain set off with the tweezers is paid as hand-plucked.' },
+  { id: 'glintRange', price: 8, sets: { glintRange: 30 }, note: 'Uncovered finds glint from 30 m instead of a few metres.' },
+  { id: 'rideOnPour', price: 8, needs: ['ride.unlock', 1], sets: { rideOnPour: 1 }, note: 'The Glazier empties its whole hopper at any inlet it drives past, without slowing down.' },
+  { id: 'fanBounce', price: 12, needs: ['fan.unlock', 1], sets: { fanBounce: 1 }, note: 'A gust that reaches the frosting edge comes back once.' },
+  { id: 'swarmSplit', price: 12, needs: ['crew.flag', 1], sets: { swarmSplit: 1 }, note: 'The swarm can split: half on the flag, half with you.' },
+  { id: 'botFollow', price: 12, needs: ['crew.bots', 1], sets: { botFollow: 1 }, note: 'Your first busbot, whenever it runs out of work, comes over to the block you are in.' },
+  { id: 'colonyMove', price: 7, needs: ['crew.ants', 1], sets: { colonyMove: 1 }, note: 'A colony whose area is done moves itself to the nearest unfinished tiles.' },
+  { id: 'postCandy', price: 8, needs: ['crew.posts', 1], sets: { postCandy: 1 }, note: 'Suction posts set off the popping candy inside their circle.' },
+  { id: 'luckyMug', price: 5, sets: { dripRate: 2 }, note: 'The mug drips twice as often.' },
   // offered once the last zone is certified: before that the end is hours away and the perk would do nothing
-  { id: 'earlyLastCall', price: 8, needs: ['paper.cert', 9], sets: { lastCallShare: 0.02 }, note: 'Last Call starts with 2% left instead of 0.5%.' },
+  { id: 'earlyLastCall', price: 11, needs: ['paper.cert', 9], sets: { lastCallShare: 0.02 }, note: 'Last Call starts with 2% left instead of 0.5%.' },
 ];
 
 /** Stars paid for finishing a zone (each of the ten). */

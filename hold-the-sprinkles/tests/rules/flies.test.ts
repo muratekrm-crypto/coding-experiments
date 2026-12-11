@@ -65,7 +65,7 @@ describe('the swarm that follows the player', () => {
     expect(sim.s.swarmAcc).toBeCloseTo(0.2, 9);
     // trained, it grows
     own(sim, { 'crew.swarm': 2 });
-    expect(sim.d.flySwarm).toBe(0.75);
+    expect(sim.d.flySwarm).toBe(0.7);
     // everything it took is within its reach of the player
     for (const t of new Set(changedCells(newSim().s.rem, sim.s.rem).map(tileOfCell))) {
       expect(tileRel(sim, t, 0).dist).toBeLessThanOrEqual(FLY_TUNING.reach);

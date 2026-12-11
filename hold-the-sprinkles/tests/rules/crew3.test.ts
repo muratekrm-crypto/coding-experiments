@@ -415,7 +415,7 @@ describe('busbots', () => {
     // eight bots with the planner; every tile swept but three blocks and the uncertified last zone
     const Z = 10;
     const stage = (): { sim: Sim; open: number[] } => {
-      const sim = botGame({ 'crew.fleet': 6, 'crew.planner': 1 });
+      const sim = botGame({ 'crew.fleet': 5, 'crew.planner': 1 });
       sim.s.zoneCert[Z] = 0;
       const open = [blockAt(sim, 30), blockAt(sim, 60), blockAt(sim, 90)];
       const keep = new Set(open.flatMap(tilesOfBlock));

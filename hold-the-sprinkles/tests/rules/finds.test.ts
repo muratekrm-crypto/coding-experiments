@@ -45,7 +45,7 @@ import {
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
-import { aimAtNearest, assertHealthy, eventsOf, newSim, own, run, worldFor } from './helpers.ts';
+import { aimAtNearest, assertHealthy, eventsOf, newSim, own, perkPrice, run, worldFor } from './helpers.ts';
 
 const FULL_FORK = { 'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1 };
 /** Two finds of zone 3, well away from the Pass (FINDS order). */
@@ -169,7 +169,7 @@ describe('finds', () => {
   it('crewReports: a find the crew uncover is marked at once; one the player uncovers is not', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 2, 'crew.ants': 1 });
-    sim.s.starsBy[2] += 6; // a test shortcut for stars
+    sim.s.starsBy[2] += perkPrice('crewReports'); // a test shortcut for stars
     expect(applyCommand(sim, { t: 'perk', id: 'crewReports', on: true })).toBe(true);
     stand(sim, A, 20);
     sim.ev.length = 0;
@@ -198,7 +198,7 @@ describe('finds', () => {
     const sp = newSim().s.p; // the Pass, where perks are taken
     sim.s.p.u = sp.u;
     sim.s.p.v = sp.v;
-    sim.s.starsBy[2] += 5;
+    sim.s.starsBy[2] += perkPrice('glintRange');
     expect(applyCommand(sim, { t: 'perk', id: 'glintRange', on: true })).toBe(true);
     sim.s.p.u = back;
     sim.s.p.v = findV(sim, A);

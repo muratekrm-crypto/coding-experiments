@@ -319,7 +319,7 @@ export interface GameState {
   // --- order tickets ---
   /** The tickets on the rail, in the order they printed (a slot is a place in this list). */
   rail: RailTicket[];
-  /** Tickets still to be dealt (TICKETS indices), in dealing order; a swapped ticket, or one whose target ran out, goes back in, next in line. */
+  /** Tickets still to be dealt (TICKETS indices), in dealing order: one whose target ran out goes back in next in line, a swapped one at the bottom (D162). */
   deck: number[];
   /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (taken off the rail: its target can never come back). */
   ticketState: Uint8Array;
@@ -530,7 +530,7 @@ export type SimEvent =
   /** A ticket's target ran out: it leaves the rail, and another is dealt in its place if one can be. */
   | { t: 'ticketGone'; ticket: number; slot: number }
   | { t: 'ticketBack'; ticket: number; slot: number }
-  /** A ticket was swapped back into the deck; its replacement prints at the same slot. */
+  /** A ticket was swapped to the bottom of the deck; its replacement prints at the same slot, or the slot closes when none can be dealt yet (D162). */
   | { t: 'ticketSwapped'; ticket: number; slot: number }
   /** The giant hand lifted the mug: a drip falls on (u, v), the middle of the first of these tiles, and lands in `ticks`. */
   | { t: 'mugLifted'; tiles: number[]; u: number; v: number; ticks: number }

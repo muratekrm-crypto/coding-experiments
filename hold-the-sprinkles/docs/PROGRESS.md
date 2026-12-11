@@ -49,17 +49,27 @@
   player's own work at 53% or more in every half hour; payback medians 18 to 22 minutes from 3:30 to
   4:00 (they were about 50).
 
+- M5a since (D161-D165): seniority, a second pay item, posts two at a time and the fan back in the
+  brief's 3,000 to 8,000 a second (D161); party orders and a deck dealt from the top, so that about a
+  quarter of a complete run's stars lie off the reference's way (D162); the second half re-planned
+  around the brief's arrival times (the Glazier at 2:06, the flies at 3:00, the fan at 3:40) with more
+  late levels, prices refitted, the tip jar back on the zone 4 certificate in bigger steps, party orders
+  at 9 stars (D163); the reference rides the tubes and the zipline (D164) and finishes a zone's last
+  pockets on foot before the Glazier drives on (D165). House seed (`npm run check`): the bell at 4:18,
+  30.7% at 3:00 and 79.5% at 4:00, the catalog bought out at 83.7%, every gated band met; the open
+  bands are payback.rise and removal.rising.
+
 ### Next in M5
-- M5a, the five whole-game bands still open (D160; `npm run check` shows them, `npm run balance` gates
-  them): no purchase gap over 4 minutes (5:53 to 8:58 now: the menu is thin between 2:20 and 2:50 and
-  after the fan's levels); no gap over 15 minutes between new things (19 to 22 now: after the route
-  planner and between the 30% and 40% milestones); payback medians at 2:00 to 3:00 of 39 to 55 minutes
-  (the posts and the Glazier's levels add 2% to 4% of income where they are bought, and the menu has
-  too few levels there, so each costs 2 to 3 minutes of income: densify the plan between 2:00 and 3:00
-  with levels that add 5% or more); the removal rate dips in a few ten-minute windows (zone changes,
-  crew moves, the Glazier's arrival at 0.82 times the vac's delivered rate); the reference takes 97% to
-  100% of the stars (the ticket deck and the star weights need redoing so that about a third lies
-  outside the reference's way).
+- M5a, the whole-game bands across seeds (task 92d; D160 keeps five open until the M5 exit). On twelve
+  seeds (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell) the misses before the
+  tip jar change were: the purchase gap over 4 minutes on 9 of 12 seeds (4:05 to 5:45, the waits before the
+  zone 8 and zone 9 certificates and the fan); gaps between new things of 16 to 19 minutes on 4; the
+  half-hour payback medians not rising smoothly on all (a trough at 3:00 to 3:30, a peak at 2:00 to
+  2:30); single levels at 4 to 8 times their half hour's median on most of the extra seeds (ride deck
+  3, ride speed 2, the tip jar, swarm levels; this band is gated); the early payback median at 2:28 to
+  2:51 on seeds 2, 4 and 6 (D143's random first buy); the removal rate dipping in 2 to 5 ten-minute
+  windows (on-foot finishing, the Glazier's late take). Levels planned from 1:20 to 1:35 come 15 to 20
+  minutes late (the 40% ramp of D163): refit those too.
 - M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.

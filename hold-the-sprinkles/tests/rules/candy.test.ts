@@ -31,7 +31,7 @@ import {
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
-import { assertConservation, assertHealthy, eventsOf, newSim, own, run, worldFor } from './helpers.ts';
+import { assertConservation, assertHealthy, eventsOf, newSim, own, perkPrice, run, worldFor } from './helpers.ts';
 
 /** A sim holding every certificate, and the given catalog levels. */
 function candySim(levels: Record<string, number> = {}): Sim {
@@ -144,7 +144,7 @@ describe('popping candy', () => {
     expect(light(sim, cells[0], SRC_ANTS)).toBeUndefined();
     expect(light(sim, cells[40], SRC_POSTS)).toBeUndefined();
     expect(sim.s.chains).toEqual([]);
-    sim.s.starsBy[2] += 5; // a test shortcut for stars
+    sim.s.starsBy[2] += perkPrice('postCandy'); // a test shortcut for stars
     expect(applyCommand(sim, { t: 'perk', id: 'postCandy', on: true })).toBe(true);
     expect(light(sim, cells[cells.length - 1], SRC_POSTS)).toBeDefined();
   });
@@ -277,7 +277,7 @@ describe('popping candy', () => {
     const go = (perk: boolean): number => {
       const sim = candySim();
       if (perk) {
-        sim.s.starsBy[2] += 8;
+        sim.s.starsBy[2] += perkPrice('candyJump');
         expect(applyCommand(sim, { t: 'perk', id: 'candyJump', on: true })).toBe(true);
       }
       for (const c of gap) expect(light(sim, c, SRC_ANTS)).toBeUndefined(); // the ants took these quietly
@@ -294,7 +294,7 @@ describe('popping candy', () => {
     const pay = (perk: boolean): { mc: number; removed: number } => {
       const sim = candySim();
       if (perk) {
-        sim.s.starsBy[2] += 6;
+        sim.s.starsBy[2] += perkPrice('handChains');
         expect(applyCommand(sim, { t: 'perk', id: 'handChains', on: true })).toBe(true);
       }
       light(sim, candyCells(sim, 3)[10], SRC_TWEEZERS);
@@ -335,7 +335,7 @@ describe('popping candy', () => {
     const go = (perk: boolean): boolean => {
       const sim = candySim();
       if (perk) {
-        sim.s.starsBy[2] += 9;
+        sim.s.starsBy[2] += perkPrice('chainSweep');
         expect(applyCommand(sim, { t: 'perk', id: 'chainSweep', on: true })).toBe(true);
       }
       // the grazed corner is already bare; the rest is thinned to about 7%, still above its own 3%

@@ -2241,3 +2241,102 @@ Numbered, newest last. One or two sentences of reasoning each.
   met on every seed, the list must be empty at the M5 exit, and the M5 exit needs `npm run verify`. The
   reason is practical: the late catalog is being reworked over several sittings, and the work in
   between has to be committed.
+- **D161. Seniority, posts two at a time, and the fan back inside the brief's range (M5, task M5a).**
+  - *Seniority.* A second pay item, `paper.seniority` ("time served"), multiplies the value of every
+    sprinkle as the raises do (the two multiply: `seniorityMult` beside `raiseMult`, read by
+    `refreshValues` and by the payback estimate). It opens with the zone 7 certificate. Why: late in the
+    shift income comes from several sources at once (D159), so a step on one source adds little, while a
+    step on the value of every sprinkle adds its whole size to all of them; a value item is the one late
+    purchase whose payback the price can steer. One more pay item keeps the late cadence without
+    stretching the raises past the brief's "cap most items at 3 to 8 levels".
+  - *Crew.* The busbot fleet in 5 levels (1, 2, 3, 5, 7: the last two bring two busbots each); sweep
+    width and speed in 3 levels each of about +40% (0.78, 1.1, 1.6 and 0.8, 1.12, 1.6), so a late level
+    is felt; the route planner needs fleet 3. Suction posts open with the busbots (not fleet 2), cost
+    80,000 and come two at a time (1, 3, 5, 7 in 4 levels); pull 62, 96, 150 needs post count 2. The
+    flies need post count 2 and the zone 9 certificate; the flag is an unlock of its own (a new trick
+    for the swarm, so its card says "New", not "New crew") and needs the flies.
+  - *The Glazier* needs the zone 7 certificate as well as full suction, so it cannot come before the
+    zone it is meant for. Order tips need the zone 5 certificate (D163 put them back on the zone 4
+    certificate, with a bigger first step).
+  - *The fan* in 3 levels of length (33.3, 37, 41 m), width (6.6, 7.3, 8.1 m) and cooldown (7.1, 6.3,
+    5.6 s), opening at 15,000,000: new it removes about 3,000 a second averaged over its cooldown and
+    fully upgraded about 8,000 (D159's +25% steps had taken it to 9,400 in all; the brief's row says 3,000
+    to 8,000). `tests/content/catalog.test.ts` checks both ends.
+  - *Strings.* The seniority card and its flavour line in English and Turkish; the handbook's flies page
+    also opens with the flag.
+- **D162. Party orders and a deck dealt from the top (M5, task M5a).**
+  - *The problem.* The brief wants the reference to earn two thirds to three quarters of a complete
+    run's stars. With every ticket worth one star and the deck dealt to whoever asks, the reference
+    earned 90% and more: nothing it does is optional enough to miss.
+  - *Party orders.* A colour order for the newest zone, dealt as that zone's certificate is bought (its
+    `at` a little before the planned certificate), pays `PARTY_STARS` = 7 (9 since D163). The reference keeps to the
+    oldest zone with work left (D52) and swaps these away, so they are the stars a complete run earns
+    and the reference does not; a player who goes to the new zone at once gets them. The perk prices
+    were scaled up by the same share, so all the perks together still cost exactly a complete run
+    (`tests/content/systems.test.ts`).
+  - *Dealing.* The deck is dealt from the top: a ticket whose `at` has not come holds back every ticket
+    behind it, so the table is kept in `at` order and the pace is the table's; a ticket whose `at` has
+    come but which waits for something else (a tool, a certified zone, its target) is passed over. A
+    swapped ticket goes to the bottom of the deck, so it comes round again only after the rest (it used
+    to come straight back next in line, and a swap was a way to keep an order forever). A swap is
+    refused only when nothing else can come: no ticket dealable now and none whose `at` is still ahead;
+    when one is ahead, the slot stands empty until it comes. A ticket whose target ran out still goes
+    back next in line, as before.
+  - *Placement.* Each ticket's `at` is the planned curve's removal at its planned minute
+    (tools/balance/design.ts), spaced so that one is dealt every 6 to 10 planned minutes from minute 6
+    to just before Last Call; `tests/content/systems.test.ts` checks the planned pace (5 to 8 minutes on
+    average, no gap over 10) and that each party order's point lies in the ten minutes before its
+    certificate.
+- **D163. The second half re-planned around the brief's arrivals, with more late levels (M5, task M5a).**
+  - *Why.* Whole-game runs after D159 and D161 showed the late plan bunched: after 3:00 the reference
+    bought 4 to 9 things a half hour, gaps between purchases passed four minutes, gaps between new
+    things passed 15 minutes, and the half-hour payback median after 3:30 was 46 to 61 minutes (the
+    fan's levels, each adding a small share of income).
+  - *Arrivals* (`tools/balance/design.ts`, `src/content/beats.ts`). The zipline at 1:34, the posts at
+    1:47, the Glazier at 2:06 (the brief's "about 2:00"), the route planner at 2:20, zone 8 at 2:32,
+    zone 9 at 2:46, the flies at 3:00, zone 10 at 3:09, the flag at 3:24 and the fan at 3:40, as the
+    brief's table has them. They are placed so that the beats stay under 15 minutes apart both on the
+    planned curve and in the runs, where the share runs about ten minutes ahead of the planned curve
+    between 2:10 and 3:40 (the milestones land early, the purchases on time).
+  - *Late levels.* Raises in 13 levels (about +10% each from 2.5; the last six from 2:55 to 4:16),
+    seniority in 6 (1.15 to 2.3), the swarm back to the brief's six (0.5, 0.7, 0.85, 1.0, 1.15, 1.3:
+    even steps, so that no level is an outlier by payback), the fan and its nine upgrades from 3:40 to
+    4:11. With the party orders and the countdown they keep a purchase about every two minutes to the
+    last one at about 84% of the donut.
+  - *Prices.* Levels planned from 1:35 on are fitted to the planned times by the method of
+    `tools/balance/fit.ts` (time mode), four seeds a round, run in parallel. Levels planned from 0:50 to
+    1:35 are the committed prices raised along a ramp, from nothing at 0:50 to about 40% at 1:35 (an
+    earlier whole-game round, against a second hour that came early); earlier levels keep their
+    prices. The path rule ("a later level never costs less than an earlier one") lifts any price below
+    its floor.
+  - *The tip jar* opens with the zone 4 certificate again, in bigger first steps: 1.5, 2.0, 2.5, 3.0
+    (were 1.25, 1.5, 2.0, 3.0), the first at $3,900. On the zone 5 certificate (D161) the path rule
+    put its first level at the certificate's $19,000, five times the fitted price, and it paid back at
+    4.6 times its half hour's median; on the zone 4 certificate at +25% the reference bought it as its
+    best buy at 66 to 70 minutes, at up to 3.2 times. At +50% the same purchase pays back in 17 to 32
+    minutes on the matrix seeds.
+  - *The deck* follows: tickets re-timed so that one is dealt every 2 to 10 planned minutes, each party
+    order's point in the ten minutes before its zone's planned certificate.
+  - *Party orders pay 9 stars* (D162 said 7): the reference finishes the zone 9 and zone 10 party
+    orders when the deck deals them again at its end, which put it at 74% to 80% of a complete run.
+    A complete run is now 226 stars and the perks cost 226 together
+    (`tests/content/systems.test.ts`).
+- **D164. The reference player rides the tubes and the zipline (M5, task M5a).** Before this the model
+  players walked everywhere, and late in the shift, with the zones 60 to 100 metres from the Pass, a
+  trip to shop or to pour cost a minute each way: the reference's share of time on the road grew to a
+  fifth and its shopping trips came too seldom for the cadence bands. A player who owns the tube pass
+  and the zipline uses them, so the reference does too: for every trip longer than 20 m (`SHORTCUT_MIN`)
+  it compares going straight with a tube ride from the inlet nearest it to the inlet nearest the goal,
+  and with the zipline from either anchor, each with 3 seconds for boarding (`BOARD_SECS`), and takes a
+  ride only when it saves a quarter of the trip (`SHORTCUT_GAIN`). The trip to the Pass that decides
+  when shopping and perk trips are due (D35, D136) is timed the same way. `tools/balance/bot.ts`
+  (`bestTrip`, `walk`, `steer`).
+- **D165. The reference finishes a zone's last pockets on foot before the Glazier drives on (M5, task
+  M5a).** D52 has the reference finish the oldest zone with work left before moving on. With the Glazier
+  that rule leaked: the Glazier works only fresh stretches long enough to plan a lane through
+  (`RIDE_FRESH`), so the oldest zone's last pockets waited while it drove on to the next zone, and the
+  zones lingered at about 1% left for 20 to 35 minutes; the zone-completion beats and bonuses came late
+  and in bunches. Now, when what is left in the oldest zone (the colour order's zone first) would take
+  the best tool on foot two minutes or less (`FINISH_SECS`), the reference finishes it on foot first. On
+  the house seed zones 6, 7 and 8 were finished at 2:30, 2:58 and 3:34 (were 3:08, 3:12 and 4:04), and
+  the bell came 6 minutes later (4:25), since the on-foot finish is slower than the Glazier's lanes.

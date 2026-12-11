@@ -21,7 +21,7 @@ import { isPlayerSource, markDirty, pushFx, type Sim } from './state.ts';
 /** Recompute the per-zone sprinkle values from the derived stats. */
 export function refreshValues(sim: Sim): void {
   const d = sim.d;
-  const raise = Math.round(d.raiseMult * 1000);
+  const raise = Math.round(d.raiseMult * d.seniorityMult * 1000);
   const premium = Math.round(d.handPremium * 1000);
   for (let z = 1; z <= ZONES.length; z++) {
     const base = ZONES[z - 1].valueMc;

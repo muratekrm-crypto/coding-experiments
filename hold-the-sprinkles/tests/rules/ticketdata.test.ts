@@ -97,7 +97,9 @@ describe('order ticket text', () => {
         for (const tip of [0, 4_270]) {
           const rt = fresh(sim, k, tip);
           const x = ticketText(sim, rt);
-          expect(x.table, def.id).toBe(def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }));
+          // a party order names its party, by its stars (D162)
+          expect(x.table, def.id).toBe(def.table === 0 ? t('ticket.mgmt') : def.party ? t('ticket.party', { n: def.table, p: def.stars }) : t('ticket.table', { n: def.table }));
+          if (def.party) expect(x.table, def.id).toContain(String(def.stars));
           expect(x.order.length, def.id).toBeGreaterThan(0);
           if (table[ticketOrderKey(k)].includes('{n}')) expect(x.order, def.id).toContain(fmtInt(def.count));
           expect(x.where, def.id).toBe(def.kind === 'colour' ? t(zoneNameKey(def.zone ?? 0)) : '');
@@ -429,8 +431,12 @@ describe('the swap button', () => {
     pastTutorial(sim);
     sim.s.rail = [fresh(sim, T('hand50'))];
     sim.s.deck = sim.s.deck.filter((k) => k !== T('hand50'));
-    // the deck deals by progress: early on, nothing else can be dealt yet
+    // nothing else can be dealt now, and nothing is still to come: a swap would bring it straight back
+    const rest = sim.s.deck;
+    sim.s.deck = [];
     expect(swapState(sim, 0)).toEqual({ ok: false, text: t('tickets.swap.noOther') });
+    // with tickets still to come, it can be swapped (the slot stands empty until one is due: D162)
+    sim.s.deck = rest;
     removeUntil(sim, 5_000);
     expect(swapState(sim, 0)).toEqual({ ok: true, text: t('tickets.swap') });
     expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);

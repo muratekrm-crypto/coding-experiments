@@ -11,17 +11,21 @@
 //    the 17% that discs need to cover a plane; the vac's suction is its limit,
 //    so its lanes lose nothing but walking);
 //  - extra distance: travel goes at 1 / (1 + extra) of the speed;
+//  - trips: with the tube pass or the zipline, a long trip rides when the ride
+//    (boarding included) saves a quarter of the walk (D164);
 //  - catalog visits, map visits, reading pauses and idle blocks are spent
 //    standing still.
 //
 // Where it works: every tile sorted by distance from its "anchor" (the inlet it
 // pours into), nearest unfinished certified tile of the oldest zone with work
-// first. It places a tube inlet at the work when the nearest one is far (with
-// the hookup: when the work is about to leave its range), and ant colonies and
-// suction posts just beyond the work; it moves them on the map when their area
-// is done, and gives each waiting busbot the nearest block with work clear of
-// its own. Placing a new thing happens in the world, within reach; moving
-// happens on the map, from anywhere. With the pager it shops where it stands.
+// first; a zone's last pockets that the best tool takes on foot in two minutes
+// or less are finished before the Glazier drives on (D165). It places a tube
+// inlet at the work when the nearest one is far (with the hookup: when the
+// work is about to leave its range), and ant colonies and suction posts just
+// beyond the work; it moves them on the map when their area is done, and gives
+// each waiting busbot the nearest block with work clear of its own. Placing a
+// new thing happens in the world, within reach; moving happens on the map, from
+// anywhere. With the pager it shops where it stands.
 //
 // Tools: the one that takes the most a second in the model's hands. The
 // Glazier works tiles that still hold most of their sprinkles, in driven lanes
@@ -57,6 +61,7 @@ import { TICKETS } from '../../src/content/tickets.ts';
 import { WORLD_GEN } from '../../src/content/zones.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { PLACE_TUNING } from '../../src/content/place.ts';
+import { TRAVEL } from '../../src/content/travel.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG, PI, datan2, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
 import {
@@ -105,6 +110,9 @@ import {
   fanReady,
   flagIdle,
   travelling,
+  boardingInlet,
+  zipAnchor,
+  zipAnchorInReach,
   findU,
   findV,
   forkFull,
@@ -155,6 +163,11 @@ const MAP_EVERY = 60;
 const BOT_CLEAR = 18;
 /** The Glazier works tiles with at least this share of their sprinkles left; leftovers are cleaned up on foot. */
 const RIDE_FRESH = 0.6;
+/**
+ * The oldest zone with work left is finished on foot before the Glazier drives on when what is
+ * left there would take the best tool on foot no longer than this, seconds (D52, D165).
+ */
+const FINISH_SECS = 120;
 /** Scraper runs reach at most this many tiles either side of the tile they start from. */
 const RUN_REACH = 4;
 /** Vac and Glazier lanes reach this far either side: long lanes keep the walk back and the turns rare. */
@@ -170,6 +183,16 @@ const NEAR_COLS = 15;
 const NEAR_ROWS = 20;
 /** A lane plan that has not finished in this many seconds is given up (should not happen). */
 const PLAN_LIMIT = 300;
+/** Trips shorter than this (metres) are made straight, without looking for a tube or the zipline. */
+const SHORTCUT_MIN = 20;
+/** A tube ride or the zipline is taken when the trip by it takes less than this share of going straight. */
+const SHORTCUT_GAIN = 0.75;
+/** Seconds a boarding costs besides the ride (slowing down, lining up, stepping out). */
+const BOARD_SECS = 3;
+/** How a trip goes: straight, by tube, by the zipline. */
+const VIA_NONE = 0;
+const VIA_TUBE = 1;
+const VIA_ZIP = 2;
 /** Where the bot stands to pour into the Pass chute and to open the catalog (inside the chute's reach). */
 export const CHUTE_STAND = { x: -0.9, y: 0.35 };
 if (Math.hypot(CHUTE_STAND.x - passProp('chute').x, CHUTE_STAND.y - passProp('chute').y) > passProp('chute').range - 0.2) throw new Error('chute stand point out of reach');
@@ -715,11 +738,104 @@ export class Bot {
   // moving
 
   /**
-   * Head for (tu, tv): set the heading and the stick (on the Glazier, the
-   * steering and the throttle). Near the Pass the bot walks around the
-   * furniture and enters from the open side. Returns the distance left.
+   * Head for (tu, tv) the quickest way: straight there, or by tube or zipline
+   * when that is clearly shorter (bestTrip), boarding when at the inlet or the
+   * anchor. Returns the distance left to (tu, tv) itself.
    */
   private walk(tu: number, tv: number, travel: boolean): number {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const dist = surfDist(p.u, p.v, tu, tv);
+    if (travelling(sim)) return dist;
+    this.bestTrip(tu, tv);
+    const via = this.via;
+    if (via.kind === VIA_TUBE) {
+      const at = boardingInlet(sim);
+      if (at >= 0 && at !== via.to && this.send({ t: 'tube', to: via.to })) return dist;
+      if (at < 0) {
+        this.steer(via.u, via.v, true);
+        return dist;
+      }
+    } else if (via.kind === VIA_ZIP) {
+      if (zipAnchorInReach(sim) === via.to && this.send({ t: 'zip' })) return dist;
+      if (zipAnchorInReach(sim) < 0) {
+        this.steer(via.u, via.v, true);
+        return dist;
+      }
+    }
+    this.steer(tu, tv, travel);
+    return dist;
+  }
+
+  /**
+   * The quickest way from the player to (tu, tv), in seconds: straight there,
+   * by tube from the nearest inlet to the inlet nearest the end (with the tube
+   * pass), or by the zipline across the hole. A tube or the zipline is taken
+   * only when it saves a clear share of the trip. `via` is left saying where to
+   * board first (its kind, the spot, and the inlet or anchor boarded at), or
+   * VIA_NONE for straight there.
+   */
+  private bestTrip(tu: number, tv: number): number {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    const via = this.via;
+    via.kind = VIA_NONE;
+    const speed = p.tool === TOOL_RIDE ? sim.d.rideSpeed : sim.d.walkSpeed * sim.d.sprintMult;
+    const far = surfDist(p.u, p.v, tu, tv);
+    const straight = far / speed;
+    if (far < SHORTCUT_MIN) return straight;
+    let best = straight * SHORTCUT_GAIN;
+    if (sim.d.tubePass >= 1 && s.inlets.length > 1) {
+      let a = -1;
+      let da = Infinity;
+      let b = -1;
+      let db = Infinity;
+      for (let i = 0; i < s.inlets.length; i++) {
+        const inl = s.inlets[i];
+        const d0 = surfDist(p.u, p.v, inl.u, inl.v);
+        if (d0 < da) {
+          da = d0;
+          a = i;
+        }
+        const d1 = surfDist(tu, tv, inl.u, inl.v);
+        if (d1 < db) {
+          db = d1;
+          b = i;
+        }
+      }
+      const t = (da + db) / speed + TRAVEL.tubeTicks / 60 + BOARD_SECS;
+      if (a !== b && t < best) {
+        best = t;
+        via.kind = VIA_TUBE;
+        via.u = s.inlets[a].u;
+        via.v = s.inlets[a].v;
+        via.to = b;
+      }
+    }
+    if (sim.d.zipline >= 1) {
+      for (let k = 0; k < 2; k++) {
+        const from = zipAnchor(k);
+        const to = zipAnchor(1 - k);
+        const t = (surfDist(p.u, p.v, from.u, from.v) + surfDist(to.u, to.v, tu, tv)) / speed + TRAVEL.zipTicks / 60 + BOARD_SECS;
+        if (t < best) {
+          best = t;
+          via.kind = VIA_ZIP;
+          via.u = from.u;
+          via.v = from.v;
+          via.to = k;
+        }
+      }
+    }
+    return via.kind === VIA_NONE ? straight : best;
+  }
+
+  /**
+   * Steer straight for (tu, tv): set the heading and the stick (on the Glazier,
+   * the steering and the throttle). Near the Pass the bot walks around the
+   * furniture and enters from the open side. Returns the distance left.
+   */
+  private steer(tu: number, tv: number, travel: boolean): number {
     const p = this.sim.s.p;
     const inp = this.inp;
     const dist = surfDist(p.u, p.v, tu, tv);
@@ -815,9 +931,12 @@ export class Bot {
     // working towards a colour order: its zone first
     const ordered = this.orderZone();
     if (ordered > 0) oldest = ordered;
+    // the leftovers of the zone being finished (the pockets the Glazier left behind) are worked on
+    // foot before the Glazier drives on, when they are a couple of minutes' work (D165)
+    const leftovers = oldest > 0 && s.zoneRem[oldest] <= FINISH_SECS * rawRate(this.bestTool(), this.sim.d);
     // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
     // (the next stretch near where the last one ended, when there is one)
-    if (oldest > 0 && this.rideBest() && this.ticketTool() < 0) {
+    if (oldest > 0 && !leftovers && this.rideBest() && this.ticketTool() < 0) {
       if (this.rideZone >= oldest) {
         const near = this.rideNear(this.rideZone);
         if (near >= 0) return near;
@@ -1124,6 +1243,8 @@ export class Bot {
   }
 
   private readonly _sp = [0, 0];
+  /** The first leg of the trip in hand (bestTrip): how, where to board, and the inlet or anchor boarded at. */
+  private readonly via = { kind: VIA_NONE, u: 0, v: 0, to: 0 };
 
   private workTweezers(): void {
     const sim = this.sim;
@@ -1738,12 +1859,16 @@ export class Bot {
     this.goal = { k: 'pour', u, v, inlet: best, shop, poured: false, perks: toPass && pager };
   }
 
+  /** Seconds to the chute at the Pass the quickest way (bestTrip). */
+  private passTrip(): number {
+    return this.bestTrip(wrapTau(CHUTE_STAND.x / R_MAJOR), CHUTE_STAND.y / R_TUBE);
+  }
+
   /** Worth a trip to the Pass: something to buy, and the trip is a small share of the time since the last one. */
   private shopDue(): boolean {
     const sim = this.sim;
     const s = sim.s;
-    const p = s.p;
-    const trip = (2 * surfDist(p.u, p.v, 0, 0)) / (sim.d.walkSpeed * sim.d.sprintMult);
+    const trip = 2 * this.passTrip();
     if ((s.tick - this.lastVisit) / 60 < trip / 0.15) return false;
     return this.policy.peek(sim, s.pouchMc) || this.policy.wantsPerk(sim);
   }
@@ -1752,9 +1877,8 @@ export class Bot {
   private perkTripDue(): boolean {
     const sim = this.sim;
     const s = sim.s;
-    const p = s.p;
     if (atPass(sim) || !this.policy.wantsPerk(sim)) return false;
-    const trip = (2 * surfDist(p.u, p.v, 0, 0)) / (sim.d.walkSpeed * sim.d.sprintMult);
+    const trip = 2 * this.passTrip();
     return (s.tick - this.lastPass) / 60 >= trip / 0.15;
   }
 

@@ -46,7 +46,7 @@ export function ticketText(sim: Sim, rt: RailTicket): TicketText {
   const need = def.count;
   const got = Math.max(0, Math.min(need, ticketProgress(sim, rt)));
   return {
-    table: def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }),
+    table: def.table === 0 ? t('ticket.mgmt') : def.party ? t('ticket.party', { n: def.table, p: def.stars }) : t('ticket.table', { n: def.table }),
     order: t(ticketOrderKey(rt.k), { n: fmtInt(need) }),
     where: def.kind === 'colour' && def.zone !== undefined ? t(zoneNameKey(def.zone)) : '',
     note: t(ticketNoteKey(rt.k)),

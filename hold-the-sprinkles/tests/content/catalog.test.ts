@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, catalogIndex, levelCount } from '../../src/content/catalog.ts';
 import { STAT_LOWER_BETTER } from '../../src/content/stats.ts';
-import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG } from '../../src/sim/dmath.ts';
 import { DENSITY } from '../../src/sim/geom.ts';
 import { deriveStats, freshDerived, rawRate, workRate } from '../../src/sim/index.ts';
@@ -19,7 +19,7 @@ const SKELETON: Record<string, number> = {
   'scraper.unlock': 1, 'scraper.width': 6, 'scraper.push': 4,
   'vac.unlock': 1, 'vac.range': 5, 'vac.cone': 4, 'vac.suction': 6,
   'ride.unlock': 1, 'ride.deck': 3, 'ride.speed': 3, // re-counted round a faster start (D109), then into bigger steps (D159)
-  'fan.unlock': 1, 'fan.length': 2, 'fan.width': 2, 'fan.cooldown': 3, // re-counted to fit 3,000 to 8,000 a second (D150), then into steps of a quarter (D159)
+  'fan.unlock': 1, 'fan.length': 3, 'fan.width': 3, 'fan.cooldown': 3, // re-counted to fit 3,000 to 8,000 a second (D150), then for the last half hour (D161)
   'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1,
   // Carry
   'carry.apron': 5, 'carry.tub': 5, 'carry.hopper': 5, 'carry.funnel': 5, 'carry.instant': 1,
@@ -28,11 +28,11 @@ const SKELETON: Record<string, number> = {
   'legs.walk': 5, 'legs.skates': 4, 'legs.permits': 8, 'legs.tubePass': 1, 'legs.pager': 1, 'legs.zipline': 1,
   // Crew
   'crew.ants': 1, 'crew.colonies': 7, 'crew.antRate': 6, 'crew.antRange': 5,
-  'crew.bots': 1, 'crew.fleet': 6, 'crew.botWidth': 4, 'crew.botSpeed': 4, 'crew.planner': 1, // fewer, bigger late levels (D159)
-  'crew.posts': 1, 'crew.postCount': 5, 'crew.postRadius': 5, 'crew.postPull': 3, // the same (D159)
-  'crew.flies': 1, 'crew.swarm': 4, 'crew.flag': 1, // bigger swarm steps (D159)
+  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 3, 'crew.planner': 1, // fewer, bigger levels (D159, D161)
+  'crew.posts': 1, 'crew.postCount': 4, 'crew.postRadius': 5, 'crew.postPull': 3, // posts two at a time (D161)
+  'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1, // the brief's six (D163)
   // Paperwork
-  'paper.cert': 9, 'paper.raise': 10 /* two late raises, D159 */, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
+  'paper.cert': 9, 'paper.raise': 13 /* five late raises, D159, D163 */, 'paper.seniority': 6 /* the late pay, D161, D163 */, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
 };
 
 describe('the catalog table', () => {
@@ -150,6 +150,14 @@ describe('the catalog table', () => {
     expect(rawRate(TOOL_RIDE, r0)).toBeCloseTo(r0.deckWidth * r0.rideSpeed * DENSITY, 9);
     expect(within(rawRate(TOOL_RIDE, r0), 2500, 2500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
     expect(within(rawRate(TOOL_RIDE, r1), 6000, 6000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
+    // the fan: a gust's swath, length x width x density, once a cooldown; the brief's 3,000 to 8,000
+    // averaged over the cooldown, and fully upgraded no more than "about" 8,000 (D150, D163)
+    const f0 = owned(['fan.unlock'], false);
+    const f1 = owned(['fan.unlock', 'fan.length', 'fan.width', 'fan.cooldown'], true);
+    expect(rawRate(TOOL_FAN, f0)).toBeCloseTo((f0.gustLength * f0.gustWidth * DENSITY) / f0.fanCooldown, 9);
+    expect(within(rawRate(TOOL_FAN, f0), 3000, 3000), `fan new ${rawRate(TOOL_FAN, f0)}`).toBe(true);
+    expect(within(rawRate(TOOL_FAN, f1), 8000, 8000), `fan full ${rawRate(TOOL_FAN, f1)}`).toBe(true);
+    expect(rawRate(TOOL_FAN, f1), 'fan full').toBeLessThanOrEqual(8000 * 1.05);
     expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeGreaterThan(3.2);
     expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeLessThan(4.8);
   });

@@ -17,7 +17,7 @@ import { MOMENTS } from '../../src/content/moments.ts';
 import { PARTY } from '../../src/content/party.ts';
 import { PERKS, ZONE_STARS } from '../../src/content/perks.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_SHOW_ADD, STAT_UNITS } from '../../src/content/stats.ts';
-import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../../src/content/tickets.ts';
+import { PARTY_STARS, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../../src/content/tickets.ts';
 import { FORK_TUNING, TOOLS } from '../../src/content/tools.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
 import { HOUSE_SEED, WORLD_GEN, ZONES } from '../../src/content/zones.ts';
@@ -212,12 +212,12 @@ describe('ticket deck', () => {
     }
   });
 
-  it('holds about forty tickets, each paying a star and a tip of 30 to 60 seconds of income', () => {
+  it('holds about forty tickets, each paying a star (a party order more) and a tip of 30 to 60 seconds of income', () => {
     expect(TICKETS.length).toBeGreaterThanOrEqual(35);
     expect(TICKETS.length).toBeLessThanOrEqual(45);
     expectUnique(TICKETS.map((t) => t.id));
     for (const t of TICKETS) {
-      expect(t.stars, t.id).toBe(1);
+      expect(t.stars, t.id).toBe(t.party ? PARTY_STARS : 1);
       expect(t.tipSecs, t.id).toBeGreaterThanOrEqual(30);
       expect(t.tipSecs, t.id).toBeLessThanOrEqual(60);
       expect(Number.isInteger(t.count) && t.count >= 1, t.id).toBe(true);
@@ -231,11 +231,35 @@ describe('ticket deck', () => {
     }
   });
 
-  it('is dealt by progress, at a pace of one every 5 to 8 minutes for the reference player', () => {
-    const ats = deck.map((t) => t.at);
+  it('has one party order for each zone from the second, a colour from its topping, waiting for its certificate (D162)', () => {
+    const parties = deck.filter((t) => t.party);
+    expect(parties.map((t) => t.zone)).toEqual(ZONES.slice(1).map((z) => z.id));
+    expect(PARTY_STARS).toBeGreaterThan(1);
+    for (const t of parties) {
+      expect(t.kind, t.id).toBe('colour');
+      expect(t.needs, t.id).toBeUndefined();
+      // its progress point comes a little before its zone's planned certificate: it is dealt as the zone opens
+      const cert = planTime('paper.cert', t.zone! - 1);
+      expect(minuteOf(t.at), t.id).toBeLessThanOrEqual(cert);
+      expect(minuteOf(t.at), t.id).toBeGreaterThanOrEqual(cert - 10);
+    }
+    // the other colour order is in the first zone, the only one there is when it prints
+    expect(deck.filter((t) => t.kind === 'colour' && !t.party).map((t) => t.zone)).toEqual([1]);
+  });
+
+  it('is dealt by progress, from the top, at a pace of one every 5 to 8 minutes for the reference player', () => {
+    // the deck is dealt from the top and a ticket whose point has not come holds back the rest: the table is in `at` order
+    const ats = TICKETS.map((t) => t.at);
     expect(ats).toEqual([...ats].sort((a, b) => a - b));
-    expect(ats[0]).toBeGreaterThan(0);
-    const ts = deck.map((t) => minuteOf(t.at));
+    expect(deck[0].at).toBeGreaterThan(0);
+    // planned minute each is dealt: its point, or later the certificate or the item it waits for
+    const dealtAt = (t: (typeof deck)[number]): number => {
+      let m = minuteOf(t.at);
+      if (t.party) m = Math.max(m, planTime('paper.cert', t.zone! - 1));
+      if (t.needs) m = Math.max(m, planTime(t.needs[0], t.needs[1]));
+      return m;
+    };
+    const ts = deck.map(dealtAt).sort((a, b) => a - b);
     const g = median(gaps(ts));
     expect(g).toBeGreaterThanOrEqual(5);
     expect(g).toBeLessThanOrEqual(8);
@@ -252,7 +276,8 @@ describe('ticket deck', () => {
         expect(t.zone, t.id).toBeDefined();
         const z = ZONES[t.zone! - 1];
         expect(TOPPINGS[z.topping].variants.map((v) => v.key), t.id).toContain(t.variant);
-        expect(when, t.id).toBeGreaterThanOrEqual(certAt(t.zone!));
+        // a party order waits in the deck for its zone's certificate (the rules deal a colour only in a certified zone)
+        if (!t.party) expect(when, t.id).toBeGreaterThanOrEqual(certAt(t.zone!));
       } else {
         expect(t.zone ?? t.variant, t.id).toBeUndefined();
       }
@@ -263,10 +288,20 @@ describe('ticket deck', () => {
         expect(t.needs, t.id).toEqual([unlock!.id, 1]);
         expect(when, t.id).toBeGreaterThanOrEqual(planTime(unlock!.id, 1));
       } else expect(t.tool, t.id).toBeUndefined();
+      if (t.kind === 'find') {
+        // a find order waits for the fork's needle: it lies wherever a player who dowses works (D162)
+        expect(t.needs, t.id).toEqual(['fork.needle', 1]);
+        expect(when, t.id).toBeGreaterThanOrEqual(planTime('fork.needle', 1));
+      }
       if (t.kind === 'chain') {
-        // popping candy starts in zone 3
-        expect(t.needs, t.id).toEqual(['paper.cert', WORLD_GEN.candyFirstZone - 1]);
+        // popping candy starts in zone 3: a chain order waits for its certificate, and comes only once more has
+        // been removed than the zones before it hold, so that the candy lies where the player works (D162)
+        expect(t.needs?.[0], t.id).toBe('paper.cert');
+        expect(t.needs![1], t.id).toBeGreaterThanOrEqual(WORLD_GEN.candyFirstZone - 1);
         expect(when, t.id).toBeGreaterThanOrEqual(certAt(WORLD_GEN.candyFirstZone));
+        expect(when, t.id).toBeGreaterThanOrEqual(certAt(t.needs![1] + 1));
+        const before = ZONES.slice(0, WORLD_GEN.candyFirstZone - 1).reduce((n, z) => n + z.share * TOTAL_SPRINKLES, 0);
+        expect(t.at, t.id).toBeGreaterThan(before);
         // a vein runs 0.8 to 1.2 times its zone's length: ask for no more than most of the shortest one there is
         let longest = 0;
         for (let z = WORLD_GEN.candyFirstZone; z <= ZONES.length; z++) if (certAt(z) <= when) longest = Math.max(longest, WORLD_GEN.candyLen[z]);

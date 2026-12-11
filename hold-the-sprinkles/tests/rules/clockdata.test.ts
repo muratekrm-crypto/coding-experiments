@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount } from '../../src/content/catalog.ts';
+import { CREW } from '../../src/content/crew.ts';
 import { STAT_UNITS } from '../../src/content/stats.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { setLocale } from '../../src/i18n/index.ts';
@@ -359,8 +360,10 @@ describe('the values the catalog prints', () => {
       const item = CATALOG[i];
       if (item.planned || !item.stat || item.zones || item.id === CERT_ITEM) continue;
       if (STAT_UNITS[item.stat] === 'flag') {
-        // a switch prints no numbers, only a chip: a new tool or crew, or just "New"
-        const want = item.kind === 'unlock' ? (item.branch === 'crew' ? 'New crew' : 'New tool') : 'New';
+        // a switch prints no numbers, only a chip: a new tool or crew type, or just "New" (the flag
+        // is an unlock on the crew branch that teaches the flies a trick, not a crew type)
+        const crewType = CREW.some((c) => c.unlock === item.id);
+        const want = item.kind === 'unlock' ? (item.branch !== 'crew' ? 'New tool' : crewType ? 'New crew' : 'New') : 'New';
         expect(itemValues(sim, i), item.id).toEqual({ cur: null, next: null, chip: want });
         continue;
       }

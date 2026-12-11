@@ -107,6 +107,8 @@ export const STAT_DEFAULTS = {
   // --- Paperwork ---
   /** Multiplier on the value of every sprinkle. */
   raiseMult: 1,
+  /** A second multiplier on the value of every sprinkle, for time served (the late game's pay; D161). */
+  seniorityMult: 1,
   /** Bonus paid when a tile is finished, as a share of the tile's starting value. */
   tileBonus: 0,
   /** Bonus paid when a zone is finished, as a share of the zone's starting value. */
@@ -226,6 +228,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   flySwarm: 'pct',
   flyFlag: 'flag',
   raiseMult: 'mult',
+  seniorityMult: 'mult',
   tileBonus: 'pct',
   zoneBonus: 'pct',
   tipMult: 'mult',

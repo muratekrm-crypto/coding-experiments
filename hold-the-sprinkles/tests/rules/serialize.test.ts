@@ -390,7 +390,8 @@ describe('saves, schema 3 (logistics and crew)', () => {
     const h = snapshot(sim).header;
     const with_ = (patch: Partial<SaveHeader>): (() => unknown) => () => restoreState(w, { ...h, ...patch }, snapshot(sim).regions, sim.s.tileDone.slice());
     const post = { u: 1, v: 0, kind: 2, acc: 0 };
-    expectRefused(with_({ inlets: [...h.inlets, post, post, post] }), 'inlets');
+    // more posts than the two levels own (one with the unlock, three with the count)
+    expectRefused(with_({ inlets: [...h.inlets, post, post, post, post] }), 'inlets');
     expectRefused(with_({ inlets: [...h.inlets, { ...post, kind: 3 }] }), 'field');
     expectRefused(with_({ inlets: [...h.inlets, { ...post, acc: -1 }] }), 'field');
     const bot = { block: 3, k: 0, acc: 0, fill: 0, trip: 0, tripLen: 0 };

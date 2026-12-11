@@ -1,9 +1,10 @@
-// Order tickets (M4, D132): a fixed deck dealt by progress, one slot early and
-// up to three later; each pays a star and a tip fixed when it prints (seconds
-// of the income of the ten minutes before); never expires; swapped once a
-// minute (back into the deck, next in line); replaced at no cost when what it
-// asks for has run out; counts the player's own work only. The first four
-// are the tutorial: pluck ten, pour them, buy something, finish a tile.
+// Order tickets (M4, D132, D162): a fixed deck dealt by progress from the
+// top, one slot early and up to three later; each pays its stars and a tip
+// fixed when it prints (seconds of the income of the ten minutes before);
+// never expires; swapped once a minute (to the bottom of the deck); replaced at
+// no cost when what it asks for has run out (back into the deck, next in
+// line); counts the player's own work only. The first four are the tutorial:
+// pluck ten, pour them, buy something, finish a tile.
 
 import { describe, expect, it } from 'vitest';
 import { passProp } from '../../src/content/pass.ts';
@@ -78,6 +79,13 @@ function pastTutorial(sim: Sim): void {
 function dealFirst(sim: Sim, ...ids: string[]): void {
   const ks = ids.map(T);
   sim.s.deck = [...ks, ...sim.s.deck.filter((k) => !ks.includes(k))];
+}
+
+/** As if every ticket in the deck but these had been dealt and done: the deck cut down to them, in its order. */
+function onlyInDeck(sim: Sim, ...ids: string[]): void {
+  const keep = new Set(ids.map(T));
+  for (const k of sim.s.deck) if (!keep.has(k)) sim.s.ticketState[k] = TICKET_DONE;
+  sim.s.deck = sim.s.deck.filter((k) => keep.has(k));
 }
 
 /** Step through the next once-a-second ticket check (it runs in the step of a tick that is a multiple of 60). */
@@ -265,6 +273,19 @@ function chains(sim: Sim): number[][] {
 /** The largest chain the player could set off now. */
 const largestChain = (sim: Sim): number => chains(sim).reduce((m, c) => Math.max(m, c.length), 0);
 
+/**
+ * The first chain ticket's point, reached with zones 1 to 4 certified: zones 1
+ * and 2 (no candy) and the far side of zone 4 go, quietly (the crew light no
+ * fuse); zone 3 and its veins are untouched, and `ids` come first in the deck.
+ */
+function toChainTicket(sim: Sim, ...ids: string[]): void {
+  own(sim, { 'paper.cert': 3 });
+  pastTutorial(sim);
+  dealFirst(sim, ...ids);
+  removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2, 4]);
+  expect(sim.s.zoneRem[3]).toBe(sim.world.zoneStart[3]);
+}
+
 /** Step until no chain is burning. */
 function burn(sim: Sim): void {
   for (let i = 0; i < 60 * 60 && (sim.s.chains.length > 0 || sim.s.pops.length > 0); i++) run(sim, 1);
@@ -387,18 +408,22 @@ describe('order tickets: dealing', () => {
     expect(railIds(sim)).toEqual(['red200']);
   });
 
-  it('waits for what a ticket needs: a chain ticket only once zone 3 is certified', () => {
+  it('waits for what a ticket needs: a find ticket only once the fork has its needle, passed over meanwhile', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 1 });
+    own(sim, { 'paper.cert': 4, 'fork.unlock': 1 });
     pastTutorial(sim);
-    dealFirst(sim, 'chain30', 'hand50');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [2, 1]);
+    dealFirst(sim, 'find1', 'hand50', 'tiles4', 'hand100');
+    removeUntil(sim, TICKETS[T('find1')].at, SRC_ANTS, [5]);
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['hand50']);
+    // its point has come but not its needle: it stays at the head of the deck while the next ones are dealt
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4']);
+    expect(sim.s.deck[0]).toBe(T('find1'));
+    own(sim, { 'fork.needle': 1 });
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4']); // the rail is full
     pluck(sim, 50);
-    own(sim, { 'paper.cert': 2 });
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['tiles4', 'find1']);
   });
 });
 
@@ -497,22 +522,22 @@ describe('order tickets: the player’s own work', () => {
 
   it('a tool ticket waits for its tool, then counts that tool’s removal only', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
+    own(sim, { 'paper.cert': 3 });
     pastTutorial(sim);
     dealFirst(sim, 'scraper20k');
     removeUntil(sim, TICKETS[T('scraper20k')].at, SRC_ANTS, [1, 2, 3]);
     throughCheck(sim);
     // no scraper yet: the ticket waits at the head of the deck while the next ones are dealt
-    expect(sim.s.rail.length).toBe(2); // 260,000 removed opens a second slot
+    expect(sim.s.rail.length).toBe(2); // 200,000 removed opens a second slot
     expect(railIds(sim)).not.toContain('scraper20k');
     expect(sim.s.deck[0]).toBe(T('scraper20k'));
     own(sim, { 'scraper.unlock': 1 });
     applyCommand(sim, { t: 'swapTicket', slot: 0 }); // the first swap is free
     expect(railIds(sim)[0]).toBe('scraper20k');
-    removeUntil(sim, removed(sim) + 5000, SRC_BRUSH, [3]);
+    removeUntil(sim, removed(sim) + 5000, SRC_BRUSH, [4]);
     expect(ticketProgress(sim, sim.s.rail[0])).toBe(0);
     const before = sim.s.removedBy[SRC_SCRAPER];
-    removeUntil(sim, removed(sim) + 5000, SRC_SCRAPER, [3]);
+    removeUntil(sim, removed(sim) + 5000, SRC_SCRAPER, [4]);
     expect(ticketProgress(sim, sim.s.rail[0])).toBe(sim.s.removedBy[SRC_SCRAPER] - before);
   });
 });
@@ -581,12 +606,9 @@ describe('order tickets: running out', () => {
 
   it('puts a chain ticket back in the deck once no chain that big is left in the certified zones, whatever smaller chains went off, and deals it again when a zone opens one', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
-    pastTutorial(sim);
-    dealFirst(sim, 'chain30', 'hand50');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2]);
+    toChainTicket(sim, 'chain30', 'hand50', 'tiles4');
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     // the player sets off a chain short of thirty: the ticket keeps its size and still wants one of thirty
     const all = chains(sim);
     const short = all.filter((c) => c.length >= 15 && c.length < 30).sort((a, b) => b.length - a.length);
@@ -596,7 +618,7 @@ describe('order tickets: running out', () => {
     burn(sim);
     expect(sim.s.rail[0].got).toBe(k);
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     // the crew quietly take every group of thirty or more: chains as long as the rest of thirty are left, none of thirty
     for (const c of all) if (c.length >= 30) for (const cell of c) removeBits(sim, cell, 1 << candySlot(sim.world, cell), SRC_ANTS);
     const left = largestChain(sim);
@@ -606,30 +628,28 @@ describe('order tickets: running out', () => {
     const stars = sim.s.starsBy[2];
     sim.ev.length = 0;
     throughCheck(sim);
-    // replaced at no cost, and back in the deck next in line (where hand50 was), not gone: zone 4 has veins
+    // replaced at no cost by the next in the deck, and back in the deck next in line (where tiles4 was), not gone: zone 5 has veins
     expect(eventsOf(sim, 'ticketBack')).toEqual([{ t: 'ticketBack', ticket: T('chain30'), slot: 0 }]);
     expect(eventsOf(sim, 'ticketGone')).toEqual([]);
     expect(sim.s.ticketState[T('chain30')]).toBe(TICKET_OPEN);
-    expect(railIds(sim)).toEqual(['hand50']);
+    expect(railIds(sim)).toEqual(['tiles4', 'hand50']);
     expect(sim.s.deck[0]).toBe(T('chain30'));
     expect(sim.s.money).toBe(money);
     expect(sim.s.starsBy[2]).toBe(stars);
-    // zone 4 opens: it is dealt again (by a swap here) as new, counting only chains lit from now on
-    own(sim, { 'paper.cert': 3 });
+    // zone 5 opens: it is dealt again (by a swap here: tiles4 goes to the bottom) as new, counting only chains lit from now on
+    own(sim, { 'paper.cert': 4 });
     expect(chainPossible(sim, 30)).toBe(true);
     expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
+    expect(sim.s.deck.at(-1)).toBe(T('tiles4'));
     expect(sim.s.rail[0]).toMatchObject({ base: sim.s.chainSeq, got: 0 });
   });
 
   it('takes a ticket down for good only when what it asks for can never come back', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
-    pastTutorial(sim);
-    dealFirst(sim, 'chain30', 'hand50');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2]);
+    toChainTicket(sim, 'chain30', 'hand50', 'tiles4');
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     // every zone is certified and every piece of candy on the donut goes: no chain of thirty can ever be set off again
     own(sim, { 'paper.cert': ZONES.length - 1 });
     for (let z = 1; z <= ZONES.length; z++) {
@@ -641,7 +661,7 @@ describe('order tickets: running out', () => {
     expect(eventsOf(sim, 'ticketBack')).toEqual([]);
     expect(sim.s.ticketState[T('chain30')]).toBe(TICKET_GONE);
     expect(sim.s.deck).not.toContain(T('chain30'));
-    expect(railIds(sim)).toEqual(['hand50']);
+    expect(railIds(sim)).toEqual(['tiles4', 'hand50']);
   });
 
   it('puts a ticket back in the deck when the certified zones run out of what it asks for, and deals it again, as new, once a certificate brings more', () => {
@@ -715,12 +735,9 @@ describe('order tickets: chains and finds', () => {
 
   it('a chain ticket is filled by a chain the player sets off, not by one the suction posts set off', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
-    pastTutorial(sim);
-    dealFirst(sim, 'chain30');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2]);
+    toChainTicket(sim, 'chain30', 'hand50');
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     sim.d.postCandy = 1;
     const cells = candyCells(sim, 3);
     const big = (min: number): number => {
@@ -751,10 +768,7 @@ describe('order tickets: chains and finds', () => {
 
   it('a chain ticket counts only chains lit after it printed, and a vein already burning neither deals it nor counts as one to come', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
-    pastTutorial(sim);
-    dealFirst(sim, 'chain30');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2]);
+    toChainTicket(sim, 'chain30', 'hand50');
     const veins = chains(sim).sort((a, b) => b.length - a.length);
     expect(veins[1].length).toBeGreaterThanOrEqual(30);
     // the biggest vein is lit before the ticket prints; while it burns, only the others count as chains to come
@@ -765,7 +779,7 @@ describe('order tickets: chains and finds', () => {
     expect(chainPossible(sim, veins[1].length + 1)).toBe(false); // the burning one is not counted
     throughCheck(sim);
     expect(sim.s.chains.length).toBe(1); // still burning when it printed
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     expect(sim.s.rail[0].base).toBe(sim.s.chainSeq);
     burn(sim);
     expect(sim.s.rail[0].got).toBe(0);
@@ -778,12 +792,9 @@ describe('order tickets: chains and finds', () => {
 
   it('keeps a chain ticket on the rail while the chain that will fill it burns through the last vein big enough', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 2 });
-    pastTutorial(sim);
-    dealFirst(sim, 'chain30', 'hand50');
-    removeUntil(sim, TICKETS[T('chain30')].at, SRC_ANTS, [1, 2]);
+    toChainTicket(sim, 'chain30', 'hand50');
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     // the crew take every vein of thirty but the biggest
     const veins = chains(sim).sort((a, b) => b.length - a.length);
     for (const c of veins.slice(1)) if (c.length >= 30) for (const cell of c) removeBits(sim, cell, 1 << candySlot(sim.world, cell), SRC_ANTS);
@@ -796,25 +807,26 @@ describe('order tickets: chains and finds', () => {
     throughCheck(sim);
     expect(sim.s.chains.length).toBe(1);
     expect(eventsOf(sim, 'ticketBack')).toEqual([]);
-    expect(railIds(sim)).toEqual(['chain30']);
+    expect(railIds(sim)).toEqual(['chain30', 'hand50']);
     burn(sim);
     expect(sim.s.ticketState[T('chain30')]).toBe(TICKET_DONE);
   });
 
   it('a find ticket is dealt while a find is left to pick up in a certified zone, the Hair only with the full fork', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 9 });
+    own(sim, { 'paper.cert': 9, 'fork.unlock': 1, 'fork.needle': 1 });
     pastTutorial(sim);
     dealFirst(sim, 'find1');
-    removeUntil(sim, TICKETS[T('find1')].at, SRC_ANTS, [1, 2, 3]);
+    removeUntil(sim, TICKETS[T('find1')].at, SRC_ANTS, [1, 2, 3, 4]);
     const hair = sim.world.finds.length - 1;
     for (let k = 0; k < hair; k++) sim.s.finds[k] = FIND_TAKEN;
     throughCheck(sim);
+    // the needle, but only the Hair is left, and the fork is not whole
     expect(railIds(sim)).not.toContain('find1');
-    own(sim, { 'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1 });
+    own(sim, { 'fork.range': 3, 'fork.readout': 1 });
     sim.s.rail = [];
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['find1']);
+    expect(railIds(sim)[0]).toBe('find1');
     sim.s.finds[hair] = FIND_TAKEN; // picked up
     run(sim, 1);
     expect(sim.s.ticketState[T('find1')]).toBe(TICKET_DONE);
@@ -822,7 +834,7 @@ describe('order tickets: chains and finds', () => {
 });
 
 describe('order tickets: swapping', () => {
-  it('swaps for free once a minute: the next ticket prints in its place, the old one goes back next in line', () => {
+  it('swaps for free once a minute: the next ticket prints in its place, the old one goes to the bottom of the deck', () => {
     const sim = newSim();
     pastTutorial(sim);
     removeUntil(sim, 5000, SRC_ANTS);
@@ -837,16 +849,25 @@ describe('order tickets: swapping', () => {
       { t: 'ticketPrinted', ticket: T('red200'), slot: 0, tip: sim.s.rail[0].tip },
     ]);
     expect(railIds(sim)).toEqual(['red200']);
-    expect(sim.s.deck).toEqual([T('hand50'), ...deck.slice(1)]);
+    expect(sim.s.deck).toEqual([...deck.slice(1), T('hand50')]);
     expect(sim.s.ticketState[T('hand50')]).toBe(TICKET_OPEN);
     expect(swapRefusal(sim, 0)).toBe('tooSoon');
     run(sim, 60 * 60 - 1);
     expect(swapRefusal(sim, 0)).toBe('tooSoon');
     run(sim, 1);
     expect(swapRefusal(sim, 0)).toBeNull();
-    // the old one comes back as new: a fresh tip, counted from now
+    // the next ticket's point (dark2k's) has not come: the slot stands empty, and hand50 waits behind the rest of the deck
     pluck(sim, 10);
+    sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    expect(sim.ev.filter((e) => e.t !== 'stars')).toEqual([{ t: 'ticketSwapped', ticket: T('red200'), slot: 0 }]);
+    expect(railIds(sim)).toEqual([]);
+    expect(sim.s.deck.slice(-2)).toEqual([T('hand50'), T('red200')]);
+    run(sim, 60 * 60);
+    expect(railIds(sim)).toEqual([]);
+    // once the deck above it has gone, the old one comes back as new: a fresh tip, counted from now
+    onlyInDeck(sim, 'hand50', 'red200');
+    throughCheck(sim);
     expect(railIds(sim)).toEqual(['hand50']);
     expect(ticketProgress(sim, sim.s.rail[0])).toBe(0);
     expect(swapRefusal(sim, 1)).toBe('unknown');
@@ -862,19 +883,43 @@ describe('order tickets: swapping', () => {
     expect(sim.s.ticketState[T('hand50')]).toBe(TICKET_DONE);
   });
 
-  it('swaps with no wait with the perk, and refuses when no other ticket can be dealt', () => {
+  it('swaps with no wait with the perk, each ticket to the bottom, until the next point has not come and the slot stands empty', () => {
     const sim = newSim();
+    own(sim, { 'paper.cert': 2 });
     pastTutorial(sim);
-    removeUntil(sim, 1000, SRC_ANTS);
+    removeUntil(sim, TICKETS[T('mint4k')].at, SRC_ANTS, [3]);
     throughCheck(sim);
     expect(railIds(sim)).toEqual(['hand50']);
-    expect(swapRefusal(sim, 0)).toBe('noOther'); // red200 waits for 4,890 removed
-    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(false);
-    removeUntil(sim, 5000, SRC_ANTS);
     sim.s.perks[perkIndex('swapAnytime')] = 1;
     refreshDerived(sim);
-    for (let i = 0; i < 4; i++) expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    const due = ['hand50', 'red200', 'dark2k', 'tiles4', 'hand100', 'mint4k'];
+    for (let i = 1; i < due.length; i++) {
+      expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+      expect(railIds(sim)).toEqual([due[i]]);
+    }
+    // tiles8's point has not come: the slot stands empty, and the swapped ones wait behind it, in the order they went
+    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    expect(railIds(sim)).toEqual([]);
+    expect(sim.s.deck.slice(-due.length)).toEqual(due.map(T));
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual([]);
+  });
+
+  it('refuses a swap only when nothing else could come: no ticket can be dealt now and no point is still ahead', () => {
+    const sim = newSim();
+    pastTutorial(sim);
+    removeUntil(sim, TICKETS[T('dark2k')].at, SRC_ANTS);
+    onlyInDeck(sim, 'hand50', 'dark2k');
+    throughCheck(sim);
     expect(railIds(sim)).toEqual(['hand50']);
+    // dark2k asks for zone 2, not certified: nothing can be dealt, and nothing is still to come
+    expect(swapRefusal(sim, 0)).toBe('noOther');
+    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(false);
+    expect(eventsOf(sim, 'refused').at(-1)).toEqual({ t: 'refused', why: 'noOther' });
+    own(sim, { 'paper.cert': 1 });
+    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    expect(railIds(sim)).toEqual(['dark2k']);
+    expect(sim.s.deck).toEqual([T('hand50')]);
   });
 });
 
@@ -902,9 +947,9 @@ describe('order tickets: saves', () => {
     removeUntil(sim, 200_000, SRC_ANTS, [3, 2]);
     throughCheck(sim);
     expect(railIds(sim)).toEqual(['hand50', 'red200']);
-    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    expect(applyCommand(sim, { t: 'swapTicket', slot: 1 })).toBe(true);
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['tiles4', 'red200']);
+    expect(railIds(sim)).toEqual(['hand50', 'dark2k']);
     return sim;
   }
 

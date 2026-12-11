@@ -71,7 +71,7 @@ export const HANDBOOK: readonly HandbookPage[] = [
   { id: 'zipline', opens: [{ stat: 'zipline' }], lines: 2, rule: true },
   { id: 'posts', opens: [{ stat: 'postsUnlocked' }], lines: 3, rule: true },
   { id: 'glazier', opens: [{ stat: 'rideUnlocked' }], lines: 4, rule: true },
-  { id: 'flies', opens: [{ stat: 'fliesUnlocked' }], lines: 4, rule: true },
+  { id: 'flies', opens: [{ stat: 'fliesUnlocked' }, { stat: 'flyFlag' }], lines: 4, rule: true },
   { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 4, rule: true },
 ];
 
