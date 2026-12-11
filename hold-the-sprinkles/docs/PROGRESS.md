@@ -22,9 +22,6 @@
 
 ### Next in M4
 - The 15-minute real-input test following the tutorial tickets (D115).
-- The balance refit D121 left to this pass and D143 diagnosed, after 54c's perks: unlocks and
-  certificates to their planned times, rate and value rows to the payback target from the minute they
-  open, judged on seeds 101 to 120 as well as the matrix's five (`tools/balance/fit.ts`).
 - At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
@@ -216,6 +213,24 @@
   lets the Glazier stop first, with every check kept. The moments tests and the colony test now wait
   for the hint line to clear after their purchases (`hintsDone` in tests/e2e/stage.ts). Then all 112
   browser tests passed (27.5 minutes), and `npm run check` (10 of 10 steps, 181 s).
+- The balance refit before the exit (D147). Rows changed:
+  - tile bonus 2 $9 (was $12), tip jar 2 $3,000 (was $4,000), zone 6's certificate $55,000 (was
+    $40,000), scraper width 4 $350 (was $400);
+  - the suction posts need three busbots (was two), and post count runs $80,000 to $500,000 (was
+    $100,000 to $600,000);
+  - the Glazier needs vac suction 5 (was 3).
+
+  Also in this pass:
+  - The payback estimate judges the fastest tool on foot on all the window's time on foot. A new
+    brush's levels no longer read half as well while it takes over from the tweezers.
+  - The start band now gates both ends of "a minute or two" (60 to 120 s). Cheaper first tweezers
+    levels had opened at 24.6 s and passed the old band, which checked only the top. The tweezers stay
+    at $0.20.
+  - The D137 test compares each rule with itself across the pause, and a new test covers the takeover.
+
+  Result: `npm run balance` meets every gated band on every seed (two misses on seed 33 before). The
+  longest gap between new things is 13:18 at most (was 18:48). Seeds 101 to 120: 14 of 20 meet every
+  gated band (11 before).
 
 ### Open in M4
 - The mouse's key labels (LMB, RMB, MMB, Wheel) are English in Turkish too, wherever a key is named
@@ -231,10 +246,14 @@
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
-- The matrix misses on seed 33 (D143), and on 20 more seeds 9 of 20 miss a gated band: the start
-  median when the first buy is random, levels that open long before their time, the second hour's
-  income outgrowing its prices, the stretch between the zipline and the Glazier, a tool's levels after
-  it is put away. The refit before the M4 exit takes them on.
+- On seeds 101 to 120, 6 of 20 miss a gated band (D147):
+  - five open at a start median of 2:51, because their first buy is random and the two speed levels
+    then come before the apron;
+  - seed 107 buys vac suction 4 at 13.6 times its half hour's median, and seed 110 busbot speed 1 at
+    3.5 times.
+
+  Two weak spots remain for the runs over the whole game (M5): the 90-120 median sits level with or
+  under the 60-90 one, and 1:30 to 2:00 holds only zone 6, the posts, the Glazier and sometimes zone 7.
 - Tips are about a third of the house seed's income late in the second hour (a lunch-rush find order, a
   find that pays dollars and the housefly in ten minutes): M5 weighs the tip jar's last two levels.
 - Reported until M5 (read over the whole run): a find every 10:10-12:12 (band 10 to 12 minutes), stars

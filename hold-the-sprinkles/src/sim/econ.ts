@@ -69,6 +69,9 @@ export function workRate(tool: number, d: Derived): number {
   return tool === TOOL_SCRAPER || tool === TOOL_RIDE ? r * (1 - TOOL_TUNING.laneOverlap) : r;
 }
 
+/** The tools used on foot, the tweezers to the vac (the Glazier is ridden). */
+const ON_FOOT: readonly number[] = [TOOL_TWEEZERS, TOOL_BRUSH, TOOL_SCRAPER, TOOL_VAC];
+
 const _w: Window = { secs: 0, c: new Float64Array(64) };
 const _ring: Window = { secs: 0, c: new Float64Array(64) };
 /** The whole ring: the share of the shift spent at play is read over the last ten minutes. */
@@ -160,16 +163,28 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     return all > 0 ? tool(k) / all : 0;
   };
   /**
-   * Seconds with tool k in hand, for judging its upgrades: what the window saw,
-   * or, when k now out-works the tool used most in the window (it was just
-   * unlocked), that tool's time, since k is about to take it over (D108). Without
-   * this, a new tool's first levels read as nearly worthless for two minutes.
+   * Seconds with tool k in hand, for judging its upgrades: the time k will get
+   * once it is the best one (D108). The best tool on foot does all the work on
+   * foot, so it is judged on the window's time with every tool on foot: a new
+   * tool takes over the old one's work, and its own time passing the old one's
+   * changes nothing (D147: that crossing halved a new brush's levels for a minute).
+   * Any other tool on foot keeps only its own time. The Glazier takes fresh glaze
+   * only, not the pockets left on foot: it is judged on the most used tool's time
+   * while it is behind that tool (it was just unlocked), else on its own.
    */
   const toolTime = (k: number): number => {
-    let main = TOOL_TWEEZERS;
-    for (let j = 0; j < 6; j++) if (tool(j) > tool(main)) main = j;
-    if (main === k || workRate(k, d) <= workRate(main, d)) return tool(k);
-    return Math.max(tool(k), tool(main));
+    if (k === TOOL_RIDE) {
+      let main = TOOL_TWEEZERS;
+      for (let j = 0; j < 6; j++) if (tool(j) > tool(main)) main = j;
+      if (main === k || workRate(k, d) <= workRate(main, d)) return tool(k);
+      return Math.max(tool(k), tool(main));
+    }
+    let best = TOOL_TWEEZERS;
+    for (const j of ON_FOOT) if (workRate(j, d) > workRate(best, d)) best = j;
+    if (best !== k) return tool(k);
+    let t = 0;
+    for (const j of ON_FOOT) t += tool(j);
+    return t;
   };
   // The player's work is read from the window's time at play (Tp), and the standing that goes
   // with it (the catalog, the map, reading, a pause) at the share of the last ten minutes spent

@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src/content/catalog.ts';
+import { TOOL_BRUSH, TOOL_TWEEZERS } from '../../src/content/tools.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import {
   ACT_COUNT,
@@ -15,6 +16,7 @@ import {
   G_TOOLS,
   H_ACT,
   H_REM,
+  H_TOOL,
   H_VAL,
   HIST_LEN,
   HIST_TICKS,
@@ -48,6 +50,12 @@ function session(secs: number): Sim {
     clearDirty(sim);
   }
   return sim;
+}
+
+/** The play share of the clock's last two minutes, which the old rule read the loop from (D137). */
+function clockShare(sim: Sim): number {
+  const w = recent(sim, PAYBACK_WINDOW);
+  return 1 - w.c[H_ACT + ACT_IDLE] / 60 / w.secs;
 }
 
 function actTotal(sim: Sim): number {
@@ -184,6 +192,7 @@ describe('the payback estimate', () => {
     expect(sim.s.levels[level]).toBeLessThan(levelCount(CATALOG[level]));
     const gain0 = estimateGain(sim, level)!;
     const share0 = playShare(sim);
+    const clock0 = clockShare(sim);
     expect(gain0).toBeGreaterThan(0);
     // a long look at the catalog: 40 s standing still
     run(sim, 40 * 60);
@@ -194,10 +203,36 @@ describe('the payback estimate', () => {
     expect(share1).toBeLessThan(share0);
     expect(gain1 / gain0).toBeCloseTo((share1 / share0) ** 2, 1);
     expect(gain1 / gain0).toBeGreaterThan(0.8);
-    // the two minutes of the clock would have read the same work in 40 s less time (the old rule:
-    // the gain went with the square of the window's own play share)
-    const w = recent(sim, PAYBACK_WINDOW);
-    const clockShare = 1 - w.c[H_ACT + ACT_IDLE] / 60 / w.secs;
-    expect(clockShare ** 2).toBeLessThan(0.75 * (share1 ** 2));
+    // the old rule: the gain went with the square of the play share of the clock's last two minutes,
+    // which lost the pause's 40 s; its reading would have fallen by over a third where this one keeps
+    // over four fifths (each rule against itself before the pause: the session before it is the
+    // reference player's and moves with every retune, D147)
+    expect((clockShare(sim) / clock0) ** 2).toBeLessThan(0.7);
+  });
+
+  it('judges the best tool on foot on all the work on foot, however far it has taken over (D147)', () => {
+    // five minutes of the reference player: the brush bought at about 3:00, the tweezers before it
+    const sim = session(5 * 60);
+    expect(sim.s.levels[idx('brush.unlock')]).toBe(1);
+    const w = playWindow(sim, PAYBACK_WINDOW);
+    const onFoot = w.c[H_TOOL + TOOL_TWEEZERS] + w.c[H_TOOL + TOOL_BRUSH];
+    expect(onFoot).toBeGreaterThan(0);
+    // the same window with its time on foot split between the tweezers and the brush
+    const split = (brush: number): { secs: number; c: Float64Array } => {
+      const c = w.c.slice();
+      c[H_TOOL + TOOL_BRUSH] = onFoot * brush;
+      c[H_TOOL + TOOL_TWEEZERS] = onFoot * (1 - brush);
+      return { secs: w.secs, c };
+    };
+    const shares = [0.1, 0.4, 0.5, 0.6, 0.9];
+    // the brush is the faster: its levels count every second on foot, before its own time passes
+    // the tweezers' and after (judged on the larger of the two, a level read half as well around
+    // the crossing, for a minute or more)
+    const brush = shares.map((b) => estimateGain(sim, idx('brush.radius'), split(b))!);
+    expect(brush[0]).toBeGreaterThan(0);
+    for (const g of brush) expect(g).toBeCloseTo(brush[0], 9);
+    // the tweezers keep their own time: their level is worth less the less they are used
+    const tweezers = shares.map((b) => estimateGain(sim, idx('tweezers.speed'), split(b))!);
+    for (let k = 1; k < shares.length; k++) expect(tweezers[k]).toBeLessThan(tweezers[k - 1]);
   });
 });

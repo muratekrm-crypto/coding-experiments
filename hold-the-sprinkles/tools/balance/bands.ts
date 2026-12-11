@@ -180,9 +180,10 @@ export function paybackBands(r: RunResult): BandResult[] {
   const lo = pb.length ? Math.min(...pb.map((p) => p.s)) : NaN;
   out.push({ id: 'payback.min', text: 'no payback under 20 s at purchase', value: fmtSecs(lo), pass: !(lo < 20), gate: true });
   // "a minute or two at the start": the first five minutes, while everything earned so far is
-  // still only a few minutes of income (the brief's own arithmetic; D108)
+  // still only a few minutes of income (the brief's own arithmetic; D108). Both ends: an opening
+  // that pays back in half a minute is not "a minute or two" either (D147)
   const start = median(pb.filter((p) => p.t < 5 * MIN).map((p) => p.s));
-  out.push({ id: 'payback.start', text: 'median payback a minute or two at the start (first 5 minutes)', value: fmtSecs(start), pass: start <= 2 * MIN, gate: true });
+  out.push({ id: 'payback.start', text: 'median payback a minute or two at the start (first 5 minutes)', value: fmtSecs(start), pass: start >= MIN && start <= 2 * MIN, gate: true });
   // half-hour medians: rising smoothly (never more than a fifth below the highest so far), at most about 40 minutes
   const halves: string[] = [];
   const meds: number[] = [];

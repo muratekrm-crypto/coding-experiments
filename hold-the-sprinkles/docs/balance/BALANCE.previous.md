@@ -64,11 +64,11 @@ Why some bands are reported but not gated yet:
 | expert | 22 | 1:59 | 1:44 | 10:55 | 15:09 | 33:05 | 27 / 58 | 0.302% | 2.062% | 53.4% |
 | expert | 33 | 1:59 | 1:45 | 10:53 | 14:49 | 26:25 | 27 / 65 | 0.334% | 2.276% | 58.0% |
 | expert | 44 | 1:59 | 1:44 | 11:04 | 14:55 | 33:31 | 27 / 58 | 0.292% | 2.254% | 60.8% |
-| casual | house | 11:33 | 5:40 | 39:02 | 41:50 | 56:54 | 13 / 35 | 0.032% | 0.265% | 49.3% |
-| casual | 11 | 11:33 | 5:40 | 38:19 | 40:20 | 55:39 | 13 / 35 | 0.037% | 0.272% | 49.5% |
-| casual | 22 | 11:33 | 5:40 | 38:50 | 42:12 | 56:11 | 13 / 35 | 0.032% | 0.257% | 49.1% |
-| casual | 33 | 11:33 | 5:41 | 38:40 | 40:58 | 55:43 | 13 / 36 | 0.038% | 0.264% | 50.4% |
-| casual | 44 | 11:33 | 5:41 | 38:43 | 42:30 | 56:24 | 13 / 35 | 0.033% | 0.262% | 50.4% |
+| casual | house | 11:33 | 5:40 | 39:48 | 41:52 | 56:21 | 13 / 35 | 0.032% | 0.254% | 54.0% |
+| casual | 11 | 11:33 | 5:40 | 38:26 | 41:42 | 55:56 | 13 / 35 | 0.037% | 0.260% | 49.2% |
+| casual | 22 | 11:33 | 5:40 | 39:36 | 42:38 | 56:58 | 13 / 35 | 0.032% | 0.249% | 52.0% |
+| casual | 33 | 11:33 | 5:41 | 39:17 | 42:45 | 56:21 | 13 / 36 | 0.038% | 0.246% | 54.3% |
+| casual | 44 | 11:33 | 5:41 | 39:47 | 43:17 | 56:37 | 13 / 35 | 0.033% | 0.259% | 50.2% |
 
 ## Policy matrix (to 2:00)
 
@@ -77,10 +77,10 @@ Every player against the reference player on the same seed: the median of the se
 | Player | Share at 2:00 | Against the reference at 2:00 | Pace at the reference's 1:00 share | Pace at its 2:00 share | Removed 1:00 to 2:00, against the reference | Read early | Result |
 |---|---|---|---|---|---|---|---|
 | Fast expert | 25.61% (24.51% to 28.77%) | 3.11x (2.85x to 3.49x) | 0.77x (0.73x to 0.78x) | 0.74x (0.71x to 0.75x) | 3.18x (2.95x to 3.62x) | pace at 2:00 at least 0.75 (finishes in no less than 75% of the reference time) | not met (reported) |
-| Casual | 2.19% (2.09% to 2.22%) | 0.26x (0.25x to 0.27x) | 1.52x (1.51x to 1.56x) | -; over 1.02x on 5 | 0.26x (0.25x to 0.26x) | pace at 1:00 at most 1.53 (finishes within 6:30 against a reference finish of 4:15; 1.3 against 5:00) | not met (reported) |
+| Casual | 1.98% (1.90% to 2.04%) | 0.24x (0.23x to 0.25x) | 1.59x (1.56x to 1.60x) | -; over 1.02x on 5 | 0.23x (0.23x to 0.24x) | pace at 1:00 at most 1.53 (finishes within 6:30 against a reference finish of 4:15; 1.3 against 5:00) | not met (reported) |
 | Best payback | 8.16% (7.03% to 8.36%) | 0.97x (0.84x to 1.02x) | 1.00x (0.98x to 1.02x) | 1.00x (1.00x to 1.01x); over 1.02x on 2 | 0.97x (0.83x to 1.01x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
-| Cheapest first | 5.98% (5.80% to 6.50%) | 0.72x (0.71x to 0.75x) | 1.05x (1.05x to 1.07x) | -; over 1.02x on 5 | 0.71x (0.70x to 0.74x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
-| Random purchases | 5.92% (5.67% to 6.34%) | 0.71x (0.66x to 0.77x) | 1.06x (1.02x to 1.08x) | -; over 1.02x on 5 | 0.70x (0.65x to 0.75x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
+| Cheapest first | 5.48% (5.19% to 5.71%) | 0.66x (0.62x to 0.69x) | 1.07x (1.06x to 1.08x) | -; over 1.02x on 5 | 0.64x (0.60x to 0.67x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
+| Random purchases | 5.18% (4.80% to 5.47%) | 0.63x (0.56x to 0.68x) | 1.08x (1.05x to 1.13x) | -; over 1.02x on 5 | 0.61x (0.54x to 0.66x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
 | Saver (hoards for the next tool) | 8.23% (7.77% to 8.94%) | 0.99x (0.90x to 1.12x) | 1.06x (1.04x to 1.09x) | 0.99x (0.97x to 1.00x); over 1.02x on 2 | 1.00x (0.91x to 1.14x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
 | Far-zone rusher | 8.44% (8.08% to 8.67%) | 1.02x (0.97x to 1.05x) | 0.97x (0.97x to 1.00x) | 0.99x (0.99x to 1.01x) | 1.01x (0.97x to 1.05x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
 | No crew | 5.10% (4.90% to 5.39%) | 0.61x (0.57x to 0.67x) | 1.10x (1.07x to 1.12x) | -; over 1.02x on 5 | 0.60x (0.55x to 0.65x) | pace at 1:00 at most 2 (finishes within twice the reference time) | met |
@@ -95,22 +95,24 @@ Every built perk should be taken by at least one player of the matrix: a perk no
 |---|---|---|
 | colourChain | 10 | - |
 | earlySweep | 8 | Steady active (the reference), Fast expert, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
-| candyJump | 8 | Steady active (the reference), Fast expert, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
+| candyJump | 8 | Steady active (the reference), Fast expert, Best payback, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
 | nightShift | 8 | Random purchases |
 | sweepSpread | 5 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
 | wideChute | 4 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
 | glazeSkate | 8 | Fast expert, Random purchases |
 | crewReports | 6 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
 | forkCandy | 5 | Casual, Cheapest first, Random purchases |
-| thirdHand | 9 | Steady active (the reference), Fast expert, Best payback, Saver (hoards for the next tool), Far-zone rusher, No crew, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
+| stragglerGlow | 5 | Casual, Cheapest first, Random purchases |
+| thirdHand | 9 | Steady active (the reference), Fast expert, Best payback, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
+| ticketRadar | 4 | Casual, Cheapest first, Random purchases |
 | swapAnytime | 3 | Fast expert, Casual, Cheapest first, Random purchases, No crew, Completionist (every ticket and find) |
-| chainSweep | 9 | Steady active (the reference), Fast expert, Best payback, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
-| handChains | 6 | Casual, Cheapest first, Random purchases |
+| chainSweep | 9 | Steady active (the reference), Fast expert, Best payback, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
+| handChains | 6 | Cheapest first, Random purchases |
 | glintRange | 5 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
 | rideOnPour | 5 | Fast expert |
-| botFollow | 8 | Fast expert |
+| botFollow | 8 | Fast expert, Random purchases |
 | colonyMove | 5 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, Crew manager (no hand tools after 1:00), Completionist (every ticket and find) |
-| postCandy | 5 | Fast expert, Cheapest first, Random purchases |
+| postCandy | 5 | Fast expert |
 | luckyMug | 4 | Steady active (the reference), Fast expert, Casual, Best payback, Cheapest first, Random purchases, Saver (hoards for the next tool), Far-zone rusher, No crew, Completionist (every ticket and find) |
 
 ## Reference player on the house seed, minute by minute
@@ -410,211 +412,18 @@ Median gap between purchases: 34 s in the first 30 minutes, 47 s after. Median p
 
 | Measure | Before | Now |
 |---|---|---|
-| steady house first.pluck | 1.1 s | 1.3 s |
-| steady house first.sale | 10.3 s | 11.1 s |
-| steady house first.purchase | 11.4 s | 12.1 s |
-| steady house first.brush | 3:37 | 3:00 |
-| steady house first.tile | 2:45 | 2:32 |
-| steady house buys.10 | 21 | 20 |
-| steady house buys.30 | 50 | 49 |
-| steady house first.inlet | 18:28 | 19:12 |
-| steady house first.cert2 | 18:35 | 19:17 |
-| steady house first.crew | 20:35 | 21:11 |
-| steady house share.0:30 | 0.158% | 0.144% |
-| steady house share.1:00 | 0.906% | 0.905% |
-| steady house share.2:00 | 8.235% | 8.001% |
-| steady house player.share | 56.7% (from 91 min) | 57.0% (from 82 min) |
-| steady house cadence.0-30 | 32 s | 34 s |
-| steady house cadence.30+ | 45 s | 47 s |
-| steady house cadence.max | 2:53 | 2:22 |
-| steady house novelty.median | 4:16 | 3:46 |
-| steady house novelty.max | 12:44 | 11:28 |
-| steady house payback.min | 34.0 s | 38.2 s |
-| steady house payback.start | 77.3 s | 84.0 s |
-| steady house payback.rise | 0-30: 7:35; 30-60: 16:42; 60-90: 20:05; 90-120: 20:55 | 0-30: 6:21; 30-60: 17:49; 60-90: 18:58; 90-120: 16:41 |
-| steady house payback.outliers | 0 of 73 | 0 of 71 |
-| steady house payback.later | "7 bought, 7 of them on the random fifth" | 8 bought, 8 of them on the random fifth |
-| steady house tool.ahead | "brush 4.40x, scraper 1.57x, vac 1.45x, Glazier 1.84x" | brush 4.72x, scraper 1.78x, vac 1.75x, Glazier 1.73x |
-| steady house removal.rising | 5.0 < 23.0 < 54.6 < 65.9 < 122.2 < 203.7 < 290.8 < 418.8 < 508.5 < 566.3 < 782.5 < 1270.5 /s | 4.8 < 19.9 < 50.8 < 65.9 < 130.4 < 201.7 < 267.7 < 362.2 < 496.4 < 584.8 < 802.5 < 1202.1 /s |
-| steady house tickets.pace | "18 by 122:00, one every 6:41; 22 done" | 18 by 122:00, one every 6:44; 21 done |
-| steady house finds.pace | "12 by 122:00, one every 10:10" | 12 by 122:00, one every 10:10 |
-| steady house loops.15 | longest gap 8:02 | longest gap 7:39 |
-| steady house loops.45 | longest gap 14:05 | longest gap 11:41 |
-| steady house stars.share | 69 by 122:00 (45%); 10 perks taken | 68 by 122:00 (44%); 10 perks taken |
-| steady 11 first.pluck | 1.1 s | 1.3 s |
-| steady 11 first.sale | 10.3 s | 11.1 s |
-| steady 11 first.purchase | 11.4 s | 12.1 s |
-| steady 11 first.brush | 3:12 | 3:16 |
-| steady 11 first.tile | 2:36 | 2:40 |
-| steady 11 buys.10 | 21 | 20 |
-| steady 11 buys.30 | 52 | 50 |
-| steady 11 first.inlet | 18:40 | 16:07 |
-| steady 11 first.cert2 | 18:51 | 19:17 |
-| steady 11 first.crew | 20:23 | 21:15 |
-| steady 11 share.0:30 | 0.161% | 0.151% |
-| steady 11 share.1:00 | 1.034% | 1.003% |
-| steady 11 share.2:00 | 8.679% | 8.616% |
-| steady 11 player.share | 54.9% (from 92 min) | 54.4% (from 92 min) |
-| steady 11 cadence.0-30 | 35 s | 33 s |
-| steady 11 novelty.median | 3:05 | 2:49 |
-| steady 11 novelty.max | 11:39 | 10:26 |
-| steady 11 payback.min | 93.8 s | 99.4 s |
-| steady 11 payback.start | 100.1 s | 106.0 s |
-| steady 11 payback.rise | 0-30: 6:44; 30-60: 16:24; 60-90: 18:31; 90-120: 18:20 | 0-30: 7:02; 30-60: 14:37; 60-90: 21:01; 90-120: 18:02 |
-| steady 11 payback.outliers | 0 of 74 | 0 of 75 |
-| steady 11 payback.later | "8 bought, 6 of them on the random fifth" | 8 bought, 7 of them on the random fifth |
-| steady 11 tool.ahead | "brush 3.96x, scraper 2.05x, vac 1.64x, Glazier 1.12x" | brush 3.82x, scraper 1.71x, vac 1.66x, Glazier 1.21x |
-| steady 11 removal.rising | 5.0 < 25.6 < 53.5 < 77.3 < 144.8 < 235.0 < 310.8 < 437.2 < 519.6 < 598.9 < 956.0 < 1180.7 /s | 4.7 < 20.9 < 53.5 < 69.4 < 147.9 < 228.8 < 267.0 < 421.7 < 552.3 < 612.4 < 896.1 < 1236.5 /s |
-| steady 11 tickets.pace | "18 by 122:00, one every 6:34; 21 done" | 18 by 122:00, one every 6:35; 22 done |
-| steady 11 finds.pace | "12 by 122:00, one every 10:10" | 11 by 122:00, one every 11:05 |
-| steady 11 loops.15 | longest gap 8:29 | longest gap 7:54 |
-| steady 11 loops.45 | longest gap 11:04 | longest gap 12:25 |
-| steady 11 stars.share | 68 by 122:00 (44%); 10 perks taken | 67 by 122:00 (44%); 10 perks taken |
-| steady 22 first.pluck | 1.1 s | 1.3 s |
-| steady 22 first.sale | 10.3 s | 11.1 s |
-| steady 22 first.purchase | 11.4 s | 12.1 s |
-| steady 22 first.brush | 3:06 | 3:11 |
-| steady 22 first.tile | 2:37 | 2:40 |
-| steady 22 first.inlet | 19:10 | 19:47 |
-| steady 22 first.cert2 | 18:11 | 18:50 |
-| steady 22 first.crew | 20:05 | 20:48 |
-| steady 22 share.0:30 | 0.146% | 0.137% |
-| steady 22 share.1:00 | 0.930% | 0.926% |
-| steady 22 share.2:00 | 8.145% | 8.305% |
-| steady 22 player.share | 55.9% (from 92 min) | 55.5% (from 92 min) |
-| steady 22 cadence.30+ | 38 s | 43 s |
-| steady 22 cadence.max | 2:33 | 2:16 |
-| steady 22 novelty.median | 2:59 | 4:12 |
-| steady 22 novelty.max | 13:11 | 10:34 |
-| steady 22 payback.min | 101.5 s | 108.5 s |
-| steady 22 payback.start | 108.2 s | 115.7 s |
-| steady 22 payback.rise | 0-30: 6:56; 30-60: 14:23; 60-90: 18:46; 90-120: 18:58 | 0-30: 6:52; 30-60: 12:09; 60-90: 21:14; 90-120: 17:54 |
-| steady 22 payback.outliers | 0 of 71 | 0 of 72 |
-| steady 22 payback.later | "10 bought, 9 of them on the random fifth" | 10 bought, 9 of them on the random fifth |
-| steady 22 tool.ahead | "brush 3.95x, scraper 1.63x, vac 1.36x, Glazier 1.37x" | brush 3.79x, scraper 1.79x, vac 1.44x, Glazier 1.41x |
-| steady 22 removal.rising | 4.9 < 20.7 < 50.6 < 68.4 < 131.4 < 210.8 < 273.6 < 407.0 < 518.0 < 580.4 < 774.8 < 1224.1 /s | 4.6 < 19.8 < 47.1 < 66.6 < 138.5 < 208.0 < 297.1 < 426.2 < 540.4 < 595.3 < 858.7 < 1146.2 /s |
-| steady 22 tickets.pace | "18 by 122:00, one every 6:42; 21 done" | 18 by 122:00, one every 6:37; 21 done |
-| steady 22 finds.pace | "12 by 122:00, one every 10:10" | 12 by 122:00, one every 10:10 |
-| steady 22 loops.15 | longest gap 9:03 | longest gap 7:28 |
-| steady 22 loops.45 | longest gap 13:53 | longest gap 10:34 |
-| steady 22 stars.share | 70 by 122:00 (45%); 10 perks taken | 68 by 122:00 (44%); 10 perks taken |
-| steady 33 first.pluck | 1.1 s | 1.3 s |
-| steady 33 first.sale | 10.3 s | 11.1 s |
-| steady 33 first.purchase | 11.4 s | 12.1 s |
-| steady 33 first.brush | 3:13 | 3:18 |
-| steady 33 first.tile | 2:39 | 2:43 |
-| steady 33 first.inlet | 14:42 | 19:07 |
-| steady 33 first.cert2 | 18:21 | 19:18 |
-| steady 33 first.crew | 20:09 | 20:21 |
-| steady 33 share.0:30 | 0.165% | 0.152% |
-| steady 33 share.1:00 | 0.974% | 0.924% |
-| steady 33 share.2:00 | 8.571% | 8.243% |
-| steady 33 player.share | 55.9% (from 82 min) | 52.6% (from 90 min) |
-| steady 33 cadence.0-30 | 32 s | 33 s |
-| steady 33 cadence.30+ | 45 s | 43 s |
-| steady 33 cadence.max | 2:20 | 2:36 |
-| steady 33 novelty.median | 3:09 | 3:18 |
-| steady 33 novelty.max | 11:40 | 18:48 |
-| steady 33 payback.min | 93.8 s | 99.4 s |
-| steady 33 payback.start | 97.3 s | 103.2 s |
-| steady 33 payback.rise | 0-30: 6:59; 30-60: 14:50; 60-90: 19:41; 90-120: 17:01 | 0-30: 7:25; 30-60: 16:04; 60-90: 18:40; 90-120: 21:27 |
-| steady 33 payback.outliers | 0 of 71 | 1 of 70: paper.tileBonus 2 at 14:22 3.1x |
-| steady 33 payback.later | "11 bought, 9 of them on the random fifth" | 11 bought, 10 of them on the random fifth |
-| steady 33 payback.unseen | 1 bought: vac.suction 6 at 121:27 (random) | 0 bought |
-| steady 33 tool.ahead | "brush 4.23x, scraper 1.65x, vac 1.26x, Glazier 1.54x" | brush 4.07x, scraper 1.62x, vac 1.25x, Glazier 1.23x |
-| steady 33 removal.rising | 5.2 < 25.6 < 55.8 < 69.8 < 137.8 < 216.0 < 305.0 < 431.2 < 503.8 < 621.1 < 887.6 < 1229.2 /s | 4.8 < 22.1 < 52.8 < 69.6 < 131.6 < 202.8 < 324.1 < 428.6 < 525.4 < 636.3 < 876.9 < 1040.9 /s |
-| steady 33 tickets.pace | "18 by 122:00, one every 6:35; 21 done" | 18 by 122:00, one every 6:43; 21 done |
-| steady 33 finds.pace | "11 by 122:00, one every 11:05" | 12 by 122:00, one every 10:10 |
-| steady 33 loops.15 | longest gap 7:44 | longest gap 9:03 |
-| steady 33 loops.45 | longest gap 13:25 | longest gap 9:46 |
-| steady 33 stars.share | 66 by 122:00 (43%); 10 perks taken | 68 by 122:00 (44%); 10 perks taken |
-| steady 44 first.pluck | 1.1 s | 1.3 s |
-| steady 44 first.sale | 10.3 s | 11.1 s |
-| steady 44 first.purchase | 11.4 s | 12.1 s |
-| steady 44 first.brush | 3:12 | 3:16 |
-| steady 44 first.tile | 2:37 | 2:41 |
-| steady 44 buys.30 | 50 | 49 |
-| steady 44 first.inlet | 18:39 | 19:26 |
-| steady 44 first.cert2 | 18:06 | 18:58 |
-| steady 44 first.crew | 19:47 | 20:45 |
-| steady 44 share.0:30 | 0.151% | 0.144% |
-| steady 44 share.1:00 | 0.997% | 0.952% |
-| steady 44 share.2:00 | 8.265% | 8.382% |
-| steady 44 player.share | 55.7% (from 92 min) | 54.8% (from 92 min) |
-| steady 44 cadence.0-30 | 32 s | 34 s |
-| steady 44 cadence.30+ | 40 s | 46 s |
-| steady 44 cadence.max | 2:56 | 2:34 |
-| steady 44 novelty.median | 2:37 | 2:56 |
-| steady 44 novelty.max | 13:38 | 12:58 |
-| steady 44 payback.min | 93.8 s | 99.4 s |
-| steady 44 payback.start | 100.1 s | 106.0 s |
-| steady 44 payback.rise | 0-30: 8:02; 30-60: 14:32; 60-90: 20:53; 90-120: 18:16 | 0-30: 8:15; 30-60: 13:33; 60-90: 18:57; 90-120: 20:49 |
-| steady 44 payback.outliers | 0 of 71 | 0 of 72 |
-| steady 44 payback.later | "10 bought, 7 of them on the random fifth" | 10 bought, 7 of them on the random fifth |
-| steady 44 tool.ahead | "brush 4.23x, scraper 1.18x, vac 1.25x, Glazier 0.69x" | brush 3.86x, scraper 1.69x, vac 1.23x, Glazier 0.98x |
-| steady 44 removal.rising | 5.2 < 22.4 < 51.2 < 83.5 < 143.9 < 215.6 < 291.9 < 431.1 < 514.5 < 621.9 < 878.0 < 1068.1 /s | 4.7 < 21.7 < 49.1 < 67.6 < 134.7 < 220.9 < 334.7 < 424.6 < 581.8 < 629.5 < 881.6 < 1037.8 /s |
-| steady 44 tickets.pace | "18 by 122:00, one every 6:36; 21 done" | 18 by 122:00, one every 6:35; 22 done |
-| steady 44 finds.pace | "10 by 122:00, one every 12:12" | 11 by 122:00, one every 11:05 |
-| steady 44 loops.15 | longest gap 10:08 | longest gap 9:29 |
-| steady 44 loops.45 | longest gap 13:49 | longest gap 9:29 |
-| steady 44 stars.share | 64 by 122:00 (42%); 10 perks taken | 67 by 122:00 (44%); 10 perks taken |
-| expert house share.0:30 | 0.325% | 0.301% |
-| expert house share.1:00 | 2.233% | 2.279% |
-| expert 11 share.0:30 | 0.314% | 0.296% |
-| expert 11 share.1:00 | 2.242% | 2.024% |
-| expert 22 share.0:30 | 0.323% | 0.302% |
-| expert 22 share.1:00 | 2.332% | 2.062% |
-| expert 33 share.0:30 | 0.313% | 0.334% |
-| expert 33 share.1:00 | 2.158% | 2.276% |
-| expert 44 share.0:30 | 0.306% | 0.292% |
-| expert 44 share.1:00 | 2.130% | 2.254% |
-| casual house share.0:30 | 0.035% | 0.032% |
-| casual house share.1:00 | 0.271% | 0.265% |
-| casual 11 share.0:30 | 0.041% | 0.037% |
-| casual 11 share.1:00 | 0.285% | 0.272% |
-| casual 22 share.0:30 | 0.037% | 0.032% |
-| casual 22 share.1:00 | 0.264% | 0.257% |
-| casual 33 share.0:30 | 0.041% | 0.038% |
-| casual 33 share.1:00 | 0.279% | 0.264% |
-| casual 44 share.0:30 | 0.036% | 0.033% |
-| casual 44 share.1:00 | 0.265% | 0.262% |
-| best house share.2:00 vs reference | 0.81x | 1.02x |
-| best 11 share.2:00 vs reference | 0.77x | 0.97x |
-| best 22 share.2:00 vs reference | 0.84x | 0.98x |
-| best 33 share.2:00 vs reference | 0.78x | 0.90x |
-| best 44 share.2:00 vs reference | 0.87x | 0.84x |
-| cheapest house share.2:00 vs reference | 0.68x | 0.73x |
-| cheapest 11 share.2:00 vs reference | 0.67x | 0.75x |
-| cheapest 22 share.2:00 vs reference | 0.69x | 0.72x |
-| cheapest 33 share.2:00 vs reference | 0.71x | 0.72x |
-| cheapest 44 share.2:00 vs reference | 0.70x | 0.71x |
-| random house share.2:00 vs reference | 0.65x | 0.75x |
-| random 11 share.2:00 vs reference | 0.68x | 0.66x |
-| random 22 share.2:00 vs reference | 0.76x | 0.71x |
-| random 33 share.2:00 vs reference | 0.63x | 0.77x |
-| random 44 share.2:00 vs reference | 0.66x | 0.68x |
-| saver house share.2:00 vs reference | 0.93x | 1.12x |
-| saver 11 share.2:00 vs reference | 0.96x | 0.90x |
-| saver 22 share.2:00 vs reference | 0.94x | 0.99x |
-| saver 33 share.2:00 vs reference | 0.98x | 1.02x |
-| saver 44 share.2:00 vs reference | 0.89x | 0.94x |
-| rusher house share.2:00 vs reference | 1.09x | 1.05x |
-| rusher 11 share.2:00 vs reference | 0.94x | 1.01x |
-| rusher 22 share.2:00 vs reference | 1.03x | 0.97x |
-| rusher 33 share.2:00 vs reference | 1.07x | 1.02x |
-| rusher 44 share.2:00 vs reference | 1.05x | 1.03x |
-| nocrew house share.2:00 vs reference | 0.54x | 0.67x |
-| nocrew 11 share.2:00 vs reference | 0.55x | 0.57x |
-| nocrew 22 share.2:00 vs reference | 0.62x | 0.61x |
-| nocrew 33 share.2:00 vs reference | 0.54x | 0.61x |
-| nocrew 44 share.2:00 vs reference | 0.47x | 0.61x |
-| manager house share.2:00 vs reference | 0.34x | 0.35x |
-| manager 11 share.2:00 vs reference | 0.30x | 0.33x |
-| manager 22 share.2:00 vs reference | 0.33x | 0.31x |
-| manager 33 share.2:00 vs reference | 0.32x | 0.34x |
-| manager 44 share.2:00 vs reference | 0.31x | 0.30x |
-| completionist house share.2:00 vs reference | 0.97x | 1.03x |
-| completionist 11 share.2:00 vs reference | 0.93x | 0.89x |
-| completionist 22 share.2:00 vs reference | 1.04x | 1.01x |
-| completionist 33 share.2:00 vs reference | 0.91x | 0.96x |
-| completionist 44 share.2:00 vs reference | 0.95x | 0.91x |
+| casual house share.1:00 | 0.265% | 0.254% |
+| casual 11 share.1:00 | 0.272% | 0.260% |
+| casual 22 share.1:00 | 0.257% | 0.249% |
+| casual 33 share.1:00 | 0.264% | 0.246% |
+| casual 44 share.1:00 | 0.262% | 0.259% |
+| cheapest house share.2:00 vs reference | 0.73x | 0.69x |
+| cheapest 11 share.2:00 vs reference | 0.75x | 0.66x |
+| cheapest 22 share.2:00 vs reference | 0.72x | 0.62x |
+| cheapest 33 share.2:00 vs reference | 0.72x | 0.67x |
+| cheapest 44 share.2:00 vs reference | 0.71x | 0.64x |
+| random house share.2:00 vs reference | 0.75x | 0.68x |
+| random 11 share.2:00 vs reference | 0.66x | 0.56x |
+| random 22 share.2:00 vs reference | 0.71x | 0.65x |
+| random 33 share.2:00 vs reference | 0.77x | 0.63x |
+| random 44 share.2:00 vs reference | 0.68x | 0.59x |

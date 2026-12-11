@@ -1757,3 +1757,99 @@ Numbered, newest last. One or two sentences of reasoning each.
     (tests/e2e/stage.ts, `hintsDone`) before the moment they test, so the hint they look for has the
     line. The order itself is in D145.
   - *Result.* With these, all 112 browser tests pass (27.5 minutes).
+- **D147. The balance refit before the M4 exit: five rows repriced, two requirements moved, the start
+  band's missing floor, and a new tool judged on the work it takes over (M4, task 65).** D143 diagnosed
+  what the matrix and 20 more seeds missed and left the refit to this pass.
+  - *Before* (b6238e77). The matrix missed twice, both on seed 33:
+    - the longest gap between new things, 18:48 (the posts at 1:34:38, the Glazier at 1:53:26);
+    - tile bonus 2 at 14:22, at 3.1 times its half hour's median.
+
+    Of seeds 101 to 120 (the reference player to 2:02, `node tools/balance/seedcheck.ts <seed> 122`),
+    11 met every gated band.
+  - *How.*
+    - A whole-table fit came first (`tools/balance/fit.ts`, by time and by payback). Its table met the
+      payback bands on the five seeds, left a 16:02 gap between new things on seed 44, and moved every
+      later purchase.
+    - The refit then changed only the rows D143's diagnosis names. Eleven variants were each judged on
+      the matrix and on the 20 extra seeds. The first nine also had the cheaper tweezers below, so their
+      results compare among themselves.
+    - The runs are chaotic: one price moves every later purchase, and which extra seeds miss changes by
+      about two in twenty from variant to variant. The variant kept is the one that meets every gated
+      band on the matrix's five seeds with the fewest misses on the twenty.
+  - *The start band had no floor.*
+    - The brief asks for a median payback of "a minute or two at the start". The band gated only the
+      two-minute end (D108).
+    - The first nine variants cut tweezers speed 1 and 2 from $0.20 to $0.12. That cleared the 2:51
+      starts on five extra seeds (D143's fourth cause), but those runs opened at a median of 24.6 s on
+      the house seed and on 9 of the 20 extra seeds, with a shortest payback of 22.9 s.
+    - The band (tools/balance/bands.ts) now gates both ends, 60 to 120 s. tests/tools/yardstick.test.ts
+      pins both ('payback: a median of a minute or two in the first five minutes'). The tweezers stay
+      at D108's $0.20.
+  - *Rows changed.*
+    - *Tile bonus 2: $12 to $9.* The first half hour's poorest buy (seed 33, 3.1 times).
+    - *Tip jar 2: $4,000 to $3,000,* level 1's price, which is its floor on the path. Both open with the
+      zone 4 certificate. Level 2 adds a fifth to the tips where level 1 adds a quarter, so it now pays
+      back 1.25 times slower than level 1, not 1.67 times. It had read 3.7 times on an extra seed.
+    - *Zone 6's certificate: $40,000 to $55,000.* Zone 6 came 10 to 19 minutes before its planned 1:42
+      (82.8 minutes on seed 33, 86.1 on seed 11). It now comes at 90.2 to 93.4 minutes on the five
+      seeds. At $100,000 the reference player finished zone 5 first and was then certified on credit,
+      which held back the posts too (gaps of 16:31 and 16:11).
+    - *The suction posts need three busbots, not two; post count $80,000, $80,000, $100,000, $150,000,
+      $200,000, $250,000, $500,000 (was $100,000 to $600,000).*
+      - Three busbots first move the posts toward their planned 1:50: on seed 33 from 1:34:36 to
+        1:41:54. On the five seeds they now come at 1:41 to 1:47, between zone 6 and the Glazier.
+      - A post pulls 40 a second and pays back in about an hour at $80,000. The first one cost $100,000,
+        over the $80,000 unlock, and a random buy of it read 3.0 times (D143). It now costs the unlock's
+        price, its floor on the path.
+      - Posts at $60,000 (post count from $60,000) brought them back toward zone 6. On seed 22 they then
+        came at 1:39:14 and the Glazier at 1:55:40, a gap of 16:26.
+    - *The Glazier needs vac suction 5, not 3.* A tool's levels stay on offer after it is put away
+      (D143's fifth cause: vac suction 5 at 10.6 times on seed 113, bought after the Glazier). Now the
+      vac's levels up to 5 come while the vac is the work. The Glazier still comes when 90 s of income
+      cover its $150,000: 1:46 to 1:57 on the five seeds (1:50 to 1:53 before).
+    - *Scraper width 4: $400 to $350.* It adds 10.7% for a third more than width 3, and it is bought in
+      the late forties. In the variant before this one it read 23.6 to 30.6 minutes on four seeds and
+      59.4 (4.2 times) on the house seed. There the reference player, which finishes the oldest zone
+      first (tools/balance/bot.ts), was finishing zone 2 from 42:00 to 52:00 (39% left, then 1%). Its
+      last scattered tiles took much walking, so the player's own earnings in the window halved ($957 at
+      46:00, $380 at 49:00), and every tool level bought then read low.
+  - *A new tool is judged on the work it takes over* (`toolTime` in src/sim/econ.ts).
+    - Before: a tool faster than the most used one was judged on the larger of the two tools' times in
+      the window. While the brush took over from the tweezers, that larger time fell to half the window
+      at the crossing and only then grew back. For a minute or more each brush level read up to half as
+      well as before or after (brush rate 1 at 6:21 on seed 104, 3.3 times).
+    - Now: the fastest tool on foot is judged on all the window's time on foot, since it will do all
+      that work. Any other tool on foot keeps its own time. The Glazier keeps the old rule: it takes
+      fresh glaze only, not the pockets left for the tools on foot.
+    - tests/rules/timeclock.test.ts 'judges the best tool on foot on all the work on foot, however far
+      it has taken over (D147)' moves the time on foot between the tweezers and the brush in one window.
+      The brush's reading stays the same, and the tweezers' falls with their own time. With the old
+      rule the brush's reading at a 40/60 split was 0.65 of that at 10/90, and the test fails.
+  - *A demonstration redone.*
+    - The D137 test ('judges a faster tool by the work, not by a pause just taken') ended by comparing
+      the old rule's reading after a 40 s pause with the new rule's reading after it. That mixes in how
+      much of the earlier session was play. The session is the reference player's first eight minutes
+      and moves with every retune. With the $0.12 tweezers it read 0.81 of the new rule against a limit
+      of 0.75; with the final catalog it reads 0.68.
+    - It now sets each rule against itself before the pause, which is what the test's name claims. The
+      old rule's reading falls to 0.47 of itself (limit 0.7), because the clock's last two minutes lose
+      the 40 s. The new rule keeps 0.85 (limit 0.8, unchanged).
+    - The new form passes at b6238e77 as well.
+  - *Result.*
+    - `npm run balance`: every gated band met on every seed (55 runs of 2:02). On the five seeds:
+      - the longest gap between new things is 11:01 to 13:18 (was up to 18:48);
+      - the start median is 84 to 116 s;
+      - no level is over three times its half hour's median;
+      - the lowest half hour against the highest before it is 0.84 (house seed, 19:30 after 23:09).
+    - Seeds 101 to 120: 14 of 20 meet every gated band (11 before).
+  - *What the 20 seeds still miss.*
+    - Seeds 102, 104, 106, 108 and 110: the start median 2:51 (D143's fourth cause, as before). The
+      first buy is a random one, so the two speed levels come at about 0:47 and 1:08, before the apron.
+      The window then holds as much walking to the hopper as plucking, and the two levels read 2:43 and
+      2:59. No price puts these and the house seed's first buy at 0:12 (38 s) both in a minute or two.
+    - Seed 107: vac suction 4 at 1:45:29, 13.6 times, its best affordable buy. The window held 55 s of
+      walking to 66 s of vacuuming in zone 5, which still had 30% left.
+    - Seed 110: busbot speed 1 at 1:38:10, 3.5 times.
+    - Still open: the 90 to 120 median sits level with or under the 60 to 90 one (D143's second cause),
+      and the stretch from 1:30 to 2:00 holds only zone 6, the posts, the Glazier and sometimes zone 7.
+      Both are read again when the runs reach the whole game (M5).

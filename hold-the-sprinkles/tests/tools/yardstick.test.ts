@@ -295,6 +295,22 @@ describe('the band limits are the brief\'s', () => {
     expect(gate(beats([5, 10, 15, 20, 35.02, 40, 45, 50, 55, 60]), 'novelty.max')).toBe(false);
   });
 
+  it('payback: a median of a minute or two in the first five minutes', () => {
+    // two rate levels bought in the first five minutes, both paying back in `secs`, and one after
+    const at = (secs: number): RunResult => ({
+      ...base,
+      purchases: [
+        { ...base.purchases[0], item: 'tweezers.speed', level: 1, tick: 60 * 60, payback: secs, why: 'best' },
+        { ...base.purchases[0], item: 'tweezers.speed', level: 2, tick: 120 * 60, payback: secs, why: 'best' },
+        { ...base.purchases[0], item: 'brush.radius', level: 1, tick: 300 * 60, payback: 1000, why: 'best' },
+      ],
+    });
+    expect(gate(at(60), 'payback.start')).toBe(true);
+    expect(gate(at(120), 'payback.start')).toBe(true);
+    expect(gate(at(59.9), 'payback.start')).toBe(false);
+    expect(gate(at(120.1), 'payback.start')).toBe(false);
+  });
+
   it('share removed: 0.1-0.3% at 0:30, 0.6-1.6% at 1:00', () => {
     const at = (min: number, share: number): RunResult => ({ ...base, share: { ...base.share, [min]: share } });
     for (const [id, min, lo, hi] of [['share.0:30', 30, 0.001, 0.003], ['share.1:00', 60, 0.006, 0.016]] as const) {
