@@ -35,13 +35,19 @@
   the Time Clock and the away receipt. Tests: `tests/e2e/fan.spec.ts` (a gust by real keys and a click,
   the key's charge, the refusal), `tests/sound/bank.test.ts`, the away and rate-row tests; screens
   `gust`, `ceiling-fan`, `swarm`, `flag` looked at.
+- M5b balance (D156): the model players call their share of the gusts the cooldown allows along the
+  fullest strip ahead, keep the swarm with their hands, plant the flag with the swarmSplit perk or once
+  their hands are down, and at the end ride home, pluck the last sprinkle and ring the bell; the runner
+  stops at the ending and records Last Call, the last sprinkle alone and the finish. A whole game plays
+  in about 11 s (`node tools/balance/try.ts steady 480 house 10`).
 
 ### Next in M5
-- M5b: the balance bots that use the fan (gusts along open lanes, from the Glazier's seat by holding
-  use), the flag, the ride home and the bell, so a model player finishes the game.
 - M5a: the late economy to the finish: zones 7 to 10 at full scale, the last catalog rows, every band
-  to the end of the game. With the current rules everything is bought by 2:38 and the removal rate goes
-  flat after that, so the late catalog is planned again.
+  to the end of the game. Measured with the bots of D156 (reference, house seed): 8.05% at 2:00 (band
+  4-10%), 46.4% at 3:00 (band 18-34%), Last Call at 3:51, the finish at 3:52:34 (band 4:15-5:00). All
+  ten zones are open by 2:50 (zone 10 planned for 3:32), the fan is bought at 2:31 (planned 3:38), the
+  catalog is bought out by 2:55 and $425M lies unspent at the end: income runs about 7 times the plan's
+  price curve at 2:00 and 17 times at 3:00. The late catalog is priced again from the whole game.
 - M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.

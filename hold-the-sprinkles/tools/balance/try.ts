@@ -55,7 +55,10 @@ const r = runModel(seed, model, mins * 60, (sim, bot) => {
     // by source (a second): vac, ride, ants, bots, posts; map actions since the last line
     const src = (k: number): string => ((s.removedBy[k] - lastSrc[k]) / secs).toFixed(0);
     const mp = Object.entries(bot.mapActs).map(([k, v]) => `${k[0]}${v - (lastMap[k] ?? 0)}`).join(' ');
-    console.log(`      sc ${src(2)} vac ${src(3)} ride ${src(4)} ants ${src(7)} bots ${src(8)} posts ${src(9)} | map ${mp} | bots ${s.bots.length} posts ${s.inlets.filter((i) => i.kind === 2).length}`);
+    console.log(
+      `      sc ${src(2)} vac ${src(3)} ride ${src(4)} fan ${src(5)} flies ${src(6)} ants ${src(7)} bots ${src(8)} posts ${src(9)} flag ${src(10)} | map ${mp} | bots ${s.bots.length} posts ${s.inlets.filter((i) => i.kind === 2).length}` +
+        ` | gusts ${bot.habits.gusts} flags ${bot.habits.flags}`,
+    );
     const done = s.ticketState.filter((x) => x === TICKET_DONE).length;
     const found = s.finds.filter((x) => x === FIND_TAKEN).length;
     console.log(
@@ -72,6 +75,8 @@ const r = runModel(seed, model, mins * 60, (sim, bot) => {
 });
 console.log('firsts', Object.fromEntries(Object.entries(r.firsts).map(([k, v]) => [k, v === null ? null : Number((v / 60).toFixed(2))])), '(minutes)');
 console.log('share', r.share);
+const hm = (t: number | null): string => (t === null ? '-' : `${Math.floor(t / 3600)}:${String(Math.floor((t % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
+console.log(`last call ${hm(r.lastCall)}, last sprinkle alone ${hm(r.lastOne)}, finish ${hm(r.finish)}`);
 console.log('beats', r.beats.map((b) => `${(b.t / 60).toFixed(1)}m ${b.what}`).join('; '));
 console.log(
   'purchases',

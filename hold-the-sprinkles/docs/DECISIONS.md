@@ -2151,3 +2151,21 @@ Numbered, newest last. One or two sentences of reasoning each.
   "Flies on the flag"), listed once flag training is bought; before, its work fell into "Other" and the
   away receipt left it out although it works while the player is away. The following swarm stays in the
   player's row. "Other" now holds only the small moments.
+- **D156. The model players use the fan, the flag, the ride home and the bell (M5, task M5b).**
+  - *Gusts.* A model player calls its share of the gusts the cooldown allows: the brief's "share of a
+    tool's raw rate actually achieved" (75% steady, 95% expert, 60% casual) is the share of the cooldown
+    cadence it uses. It banks at most one gust, presses the gust key only while working (not while
+    travelling, pouring or on an errand), and its hands go on with the work, which is what the brief asks
+    of a remote used from the Glazier's seat. It looks for a strip at most twice a second: the way the
+    work is going (the Glazier's heading, else the aim) and the eight points of the compass, each strip
+    sampled every 1.5 m along and at a third of its width either side, stopping where a gust would die.
+    The way ahead wins unless a point of the compass is fuller by 0.1 (no turning round to call a gust),
+    and no gust is called when the best strip is under 35% glaze.
+  - *The swarm and the flag.* The swarm follows the hands, where it multiplies the player's own take.
+    The flag is planted only with the swarmSplit perk (half the swarm stays with the hands) or once the
+    hands are down (the crew manager), at the nearest workable tile by the placing rules with the flag's
+    range, and moved on the map like the other crew when it has nothing left in reach.
+  - *The end.* When the protected sprinkle is the only one left, the bot drops its lanes and plans,
+    takes the free ride home unless it is at the Pass, takes the tweezers, walks within reach, plucks
+    it, walks to the bell and rings it. The runner stops at the ending and records when Last Call began,
+    when the last sprinkle was left alone and when the bell ended the shift.

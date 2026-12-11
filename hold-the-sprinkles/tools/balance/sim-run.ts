@@ -60,6 +60,10 @@ export interface RunResult {
   habits: Bot['habits'];
   /** Share of all sprinkles removed at each checkpoint (minutes -> share). */
   share: Record<number, number>;
+  /** When Last Call began, when the last sprinkle was the only one left, and when the bell ended the shift (seconds), or null. */
+  lastCall: number | null;
+  lastOne: number | null;
+  finish: number | null;
   goalSecs: Record<string, number>;
   ms: number;
 }
@@ -155,9 +159,12 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     if (!beats.some((b) => b.id === id)) beats.push({ t, id, what });
   };
   const share: Record<number, number> = {};
+  let lastCall: number | null = null;
+  let lastOne: number | null = null;
+  let finish: number | null = null;
   const ticks = Math.round(untilSecs * 60);
   const s = sim.s;
-  for (let i = 0; i < ticks; i++) {
+  for (let i = 0; i < ticks && finish === null; i++) {
     const inp = bot.tick();
     step(sim, inp);
     const t = s.tick / 60;
@@ -219,6 +226,15 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
         case 'perk':
           if (e.on) firstOf('system.perks', t, 'system: the first perk');
           break;
+        case 'lastCall':
+          lastCall = t;
+          break;
+        case 'lastOne':
+          lastOne = t;
+          break;
+        case 'ending':
+          finish = t;
+          break;
         case 'mugLifted':
         case 'flyLanded':
         case 'lunchRush':
@@ -272,7 +288,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
   return {
     model,
     seed,
-    secs: untilSecs,
+    secs: s.tick / 60,
     firsts,
     purchases: bot.purchases,
     samples,
@@ -286,6 +302,9 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     perks: bot.perks,
     habits: bot.habits,
     share,
+    lastCall,
+    lastOne,
+    finish,
     goalSecs,
     ms: performance.now() - t0,
   };

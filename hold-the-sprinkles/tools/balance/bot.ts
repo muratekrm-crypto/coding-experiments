@@ -38,9 +38,19 @@
 // 'fork'), uncover it if it is buried, and pick it up. Perks are taken at the
 // Pass, in the policy's order of taste, on the way past or on a trip made for
 // them when stars are waiting.
+//
+// The Fan Remote: it calls the model's share of the gusts the cooldown allows
+// (the brief's share of a tool's raw rate), with the gust key, along the way
+// the work is going or the point of the compass whose strip holds the most
+// glaze, when that strip is worth a gust; the hands go on with the work. The
+// swarm follows the player while the hands work (it multiplies their own
+// take); the flag is planted with the swarmSplit perk (half the swarm stays)
+// or by the crew manager, whose hands are down, and moved on the map when it
+// has nothing left in reach. At the end: the free ride home, the tweezers, the
+// last pluck and the bell.
 
 import { CATALOG } from '../../src/content/catalog.ts';
-import { BOT_TUNING } from '../../src/content/crew.ts';
+import { BOT_TUNING, FLY_TUNING } from '../../src/content/crew.ts';
 import { FINDS, FIND_TUNING } from '../../src/content/finds.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
@@ -66,6 +76,7 @@ import {
   TV,
   V_MAX,
   aimAngles,
+  cellAt,
   ringAt,
   slotHash,
   slotU,
@@ -78,6 +89,7 @@ import {
 import {
   BLOCK_CELLS,
   BTN_FORK,
+  BTN_GUST,
   BTN_POUR,
   BTN_SPRINT,
   BTN_USE,
@@ -87,8 +99,12 @@ import {
   MARK_NONE,
   MARK_PINNED,
   applyCommand,
+  atBell,
   atPass,
   chainPossible,
+  fanReady,
+  flagIdle,
+  travelling,
   findU,
   findV,
   forkFull,
@@ -183,6 +199,14 @@ const DOWSE_LOOK = 1.5;
 const TRIP_LIMIT = 180;
 /** A ticket is swapped at most once a minute, whatever the rules allow, and a ticket swapped away is kept if it comes back within this many minutes. */
 const SWAP_AGAIN = 10;
+/** The fan: a strip is worth a gust when at least this share of it still holds glaze. */
+const GUST_FILL = 0.35;
+/** ... the way the work is going wins over a point of the compass by this much (no turning round to call it). */
+const GUST_AHEAD = 0.1;
+/** ... the strip is sampled every this many metres along, three across. */
+const GUST_STEP = 1.5;
+/** ... and looked at no more often than this, ticks. */
+const GUST_LOOK = 30;
 
 export interface Purchase {
   tick: number;
@@ -208,7 +232,8 @@ type Goal =
   | { k: 'pour'; u: number; v: number; inlet: number; shop: boolean; poured: boolean; perks?: boolean }
   | { k: 'return' }
   | { k: 'errand'; what: PlaceKind; u: number; v: number; since: number }
-  | { k: 'wait' };
+  | { k: 'wait' }
+  | { k: 'end' };
 
 interface ScrapePlan {
   tj: number;
@@ -382,14 +407,14 @@ export class Bot {
   readonly policy: Policy;
   readonly purchases: Purchase[] = [];
   /** Ticks spent on each goal, for the report. */
-  readonly goalTicks: Record<string, number> = { work: 0, pour: 0, return: 0, errand: 0, wait: 0, dwell: 0, fly: 0, find: 0, dowse: 0 };
+  readonly goalTicks: Record<string, number> = { work: 0, pour: 0, return: 0, errand: 0, wait: 0, dwell: 0, fly: 0, find: 0, dowse: 0, end: 0 };
   readonly perks: PerkTaken[] = [];
   /** Tickets swapped away, looks with the fork, finds gone after (for the report). */
-  readonly habits = { swaps: 0, dowses: 0, findTrips: 0, flyTrips: 0 };
+  readonly habits = { swaps: 0, dowses: 0, findTrips: 0, flyTrips: 0, gusts: 0, flags: 0 };
   /** Seconds spent standing still, by reason. */
   readonly standSecs: Record<string, number> = {};
   /** Map actions, by kind (for the report). */
-  readonly mapActs: Record<string, number> = { inlet: 0, colony: 0, post: 0, bot: 0, visits: 0 };
+  readonly mapActs: Record<string, number> = { inlet: 0, colony: 0, post: 0, flag: 0, bot: 0, visits: 0 };
 
   private readonly inp: InputFrame = { mf: 0, ms: 0, yaw: 0, aimYaw: 0, aimPitch: -0.6, buttons: BTN_POUR };
   private goal: Goal = { k: 'work' };
@@ -444,6 +469,11 @@ export class Bot {
   /** The vac: sprinkles it took in the last tick, and for how many ticks in a row the trigger has been held. */
   private vacTook = 0;
   private useTicks = 0;
+  /** The fan: gusts the model's share of the cooldown allows (one banked at most), and when it looks for a strip next. */
+  private fanBudget = 0;
+  private nextGustLook = 0;
+  /** The free ride home has been asked for. */
+  private rodeHome = false;
 
   constructor(sim: Sim, model: ModelPlayer, seed: number) {
     this.sim = sim;
@@ -470,11 +500,21 @@ export class Bot {
     inp.buttons = BTN_POUR;
     this.idleDue += this.m.idle * DT;
 
+    // the shift is over: the bot stands where it rang the bell
+    if (s.endTick >= 0) return inp;
     if (this.dwell > 0) {
       this.dwell -= DT;
       this.goalTicks.dwell++;
       this.useTicks = 0;
       return inp;
+    }
+    // the protected sprinkle is the only one left: everything else has stopped
+    if (s.lastOne >= 0 && this.goal.k !== 'end') {
+      this.leaveLanes();
+      this.dropPlans();
+      this.lanes = null;
+      this.tile = -1;
+      this.goal = { k: 'end' };
     }
     this.goalTicks[this.goal.k]++;
     switch (this.goal.k) {
@@ -496,6 +536,9 @@ export class Bot {
       case 'dowse':
         this.doDowse(this.goal);
         break;
+      case 'end':
+        this.doEnd();
+        break;
       case 'wait':
         if (s.tick >= this.noWorkUntil) {
           this.goal = { k: 'work' };
@@ -505,8 +548,129 @@ export class Bot {
       default:
         this.doWork();
     }
+    if (this.goal.k === 'work') this.maybeGust();
     this.useTicks = (inp.buttons & BTN_USE) !== 0 ? this.useTicks + 1 : 0;
     return inp;
+  }
+
+  // --------------------------------------------------------------------------
+  // the fan
+
+  /**
+   * The Fan Remote: the model calls its share of the gusts the cooldown allows,
+   * at most one banked, with the gust key along the heading gustHeading picks.
+   * The hands go on with the work (the aim turns for the one tick of the press).
+   */
+  private maybeGust(): void {
+    const sim = this.sim;
+    const s = sim.s;
+    const d = sim.d;
+    if (d.fanUnlocked < 1 || this.handsOff()) return;
+    this.fanBudget = Math.min(1, this.fanBudget + (this.m.share * DT) / Math.max(0.5, d.fanCooldown));
+    if (this.fanBudget < 1 || s.tick < this.nextGustLook || !fanReady(sim) || travelling(sim)) return;
+    this.nextGustLook = s.tick + GUST_LOOK;
+    const yaw = this.gustHeading();
+    if (yaw === null) return;
+    this.inp.aimYaw = yaw;
+    this.inp.buttons |= BTN_GUST;
+    this.fanBudget -= 1;
+    this.habits.gusts++;
+  }
+
+  /**
+   * The heading for a gust: the way the work is going (the Glazier's heading,
+   * else the aim) unless a point of the compass has a strip fuller by
+   * GUST_AHEAD; null when the best strip is less than GUST_FILL glaze.
+   */
+  private gustHeading(): number | null {
+    const p = this.sim.s.p;
+    const ahead = p.tool === TOOL_RIDE ? (p.rideV < 0 ? p.rideYaw + PI : p.rideYaw) : p.aimYaw;
+    let best = this.gustFill(ahead) + GUST_AHEAD;
+    let yaw = ahead;
+    for (let k = 0; k < 8; k++) {
+      const f = this.gustFill((k * PI) / 4);
+      if (f > best) {
+        best = f;
+        yaw = (k * PI) / 4;
+      }
+    }
+    if (yaw === ahead) best -= GUST_AHEAD;
+    return best >= GUST_FILL ? yaw : null;
+  }
+
+  /**
+   * Share of a gust's strip along `yaw` that still holds glaze, sampled every
+   * GUST_STEP metres along it, at its middle and a third of its width either
+   * side; the strip ends where a gust would die (the frosting's edge, an
+   * uncertified zone), and what lies beyond counts as bare.
+   */
+  private gustFill(yaw: number): number {
+    const sim = this.sim;
+    const s = sim.s;
+    const w = sim.world;
+    const p = s.p;
+    const cy = Math.cos(yaw);
+    const sy = Math.sin(yaw);
+    const side = sim.d.gustWidth / 3;
+    const start = TOOL_TUNING.gustStart;
+    const steps = Math.max(1, Math.floor(sim.d.gustLength / GUST_STEP));
+    let full = 0;
+    let u = p.u;
+    let v = p.v;
+    for (let i = 0; i <= steps; i++) {
+      const a = i === 0 ? start : GUST_STEP;
+      u = wrapTau(u + (a * cy) / ringAt(v));
+      v += (a * sy) / R_TUBE;
+      if (v <= -V_MAX || v >= V_MAX || s.zoneCert[w.tileZone[tileAt(u, v)]] !== 1) break;
+      for (let j = -1; j <= 1; j++) {
+        const vv = v + (j * side * cy) / R_TUBE;
+        if (vv <= -V_MAX || vv >= V_MAX) continue;
+        const uu = wrapTau(u - (j * side * sy) / ringAt(vv));
+        if (s.rem[cellAt(uu, vv)] !== 0) full++;
+      }
+    }
+    return full / (3 * (steps + 1));
+  }
+
+  // --------------------------------------------------------------------------
+  // the end of the shift
+
+  /**
+   * The protected sprinkle is the only one left: the free ride home (unless
+   * already at the Pass), the tweezers, the last pluck; then the bell.
+   */
+  private doEnd(): void {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    const w = sim.world;
+    if (travelling(sim)) return;
+    if (s.remaining > 0) {
+      if (!this.rodeHome) {
+        this.rodeHome = true;
+        if (!atPass(sim) && this.send({ t: 'home' })) return;
+      }
+      if (p.tool !== TOOL_TWEEZERS) {
+        this.send({ t: 'tool', tool: TOOL_TWEEZERS });
+        return;
+      }
+      const h = slotHash(w.lastCell, w.lastSlot);
+      const tu = slotU(w.lastCell, w.lastSlot, h);
+      const tv = slotV(w.lastCell, w.lastSlot, h);
+      if (surfDist(p.u, p.v, tu, tv) > TOOL_TUNING.tweezersReach - 0.15) {
+        this.walk(tu, tv, false);
+        return;
+      }
+      this.aimAt(tu, tv);
+      this.inp.buttons |= BTN_USE;
+      return;
+    }
+    if (!atBell(sim)) {
+      const bell = passProp('bell');
+      this.walk(wrapTau(bell.x / R_MAJOR), bell.y / R_TUBE, false);
+      return;
+    }
+    this.send({ t: 'bell' });
   }
 
   /** Stand still for a while, for a reason (the report adds them up). */
@@ -1838,9 +2002,9 @@ export class Bot {
     }
     // the map: the inlet now; idle crew and waiting bots at most every MAP_EVERY seconds
     if (this.mapWork(moveInlet)) return true;
-    // new colonies and posts are carried out and placed in the world
-    for (const kind of ['colony', 'post'] as const) {
-      if (freeToPlace(sim, kind) <= 0) continue;
+    // new colonies and posts are carried out and placed in the world, and the flag when the model plants it
+    for (const kind of ['colony', 'post', 'flag'] as const) {
+      if (freeToPlace(sim, kind) <= 0 || (kind === 'flag' && !this.wantsFlag())) continue;
       const spot = this.crewSpot(kind, -1);
       if (spot) {
         this.leaveLanes();
@@ -1883,6 +2047,13 @@ export class Bot {
         const spot = this.crewSpot('post', i);
         if (spot && this.send({ t: 'move', kind: 'post', index: i, u: spot[0], v: spot[1] })) {
           this.mapActs.post++;
+          n++;
+        }
+      }
+      if (s.flag !== null && flagIdle(sim)) {
+        const spot = this.crewSpot('flag', 0);
+        if (spot && this.send({ t: 'move', kind: 'flag', index: 0, u: spot[0], v: spot[1] })) {
+          this.mapActs.flag++;
           n++;
         }
       }
@@ -1931,15 +2102,27 @@ export class Bot {
   }
 
   /**
-   * Where to put a colony or a post: the nearest workable tile (from the
-   * anchor) that is clear of the player's work by more than its range and of
-   * the others of its kind by one and a half ranges, by the placing rules.
-   * `moving` is the one being moved (a colony index, or a post's inlet index).
+   * Does the model plant the flag? While its hands work, the swarm stays with
+   * them (it multiplies their own take); the flag goes down with the swarmSplit
+   * perk, which keeps half the swarm with the hands, or once the hands are down
+   * (the crew manager).
    */
-  private crewSpot(kind: 'colony' | 'post', moving: number): [number, number] | null {
+  private wantsFlag(): boolean {
+    const d = this.sim.d;
+    return d.fliesUnlocked >= 1 && d.flyFlag >= 1 && (d.swarmSplit >= 1 || this.handsOff());
+  }
+
+  /**
+   * Where to put a colony, a post or the flag: the nearest workable tile (from
+   * the anchor) that is clear of the player's work by more than its range and
+   * of the others of its kind by one and a half ranges, by the placing rules.
+   * `moving` is the one being moved (a colony index, a post's inlet index, 0
+   * for the flag).
+   */
+  private crewSpot(kind: 'colony' | 'post' | 'flag', moving: number): [number, number] | null {
     const sim = this.sim;
     const s = sim.s;
-    const range = kind === 'colony' ? sim.d.antRange : sim.d.postRadius;
+    const range = kind === 'colony' ? sim.d.antRange : kind === 'post' ? sim.d.postRadius : FLY_TUNING.flagRange;
     const sp = this._sp;
     this.workPoint(sp);
     const wu = sp[0];
@@ -1959,7 +2142,7 @@ export class Bot {
         for (let i = 0; i < s.colonies.length && ok; i++) {
           if (i !== moving && surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < 1.5 * range) ok = false;
         }
-      } else {
+      } else if (kind === 'post') {
         for (let i = 1; i < s.inlets.length && ok; i++) {
           if (i !== moving && s.inlets[i].kind === 2 && surfDist(u, v, s.inlets[i].u, s.inlets[i].v) < 1.5 * range) ok = false;
         }
@@ -2041,7 +2224,7 @@ export class Bot {
       this.walk(g.u, g.v, true);
       return;
     }
-    this.send({ t: 'place', kind: g.what, u: g.u, v: g.v });
+    if (this.send({ t: 'place', kind: g.what, u: g.u, v: g.v }) && g.what === 'flag') this.habits.flags++;
     this.stand(this.m.visitPer, 'placing');
     this.goal = { k: 'return' };
   }
