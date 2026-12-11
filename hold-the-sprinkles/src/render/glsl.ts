@@ -117,6 +117,14 @@ uniform float uFogDensity;
 uniform float uExposure;
 uniform float uBrightness;
 uniform vec3 uNeon;
+uniform vec4 uShade;    // a soft round shadow from something falling onto the glaze: world centre, radius in metres
+uniform float uShadeK;  // how dark at its middle (0: none)
+
+// The falling drip's shadow (render/moments.ts): 1 away from it, darker toward its middle.
+float shadeAt(vec3 p) {
+  if (uShadeK <= 0.0) return 1.0;
+  return 1.0 - uShadeK * (1.0 - smoothstep(uShade.w * 0.3, uShade.w, length(p - uShade.xyz)));
+}
 
 vec3 srgbToLinear(vec3 c) { return pow(c, vec3(2.2)); }
 

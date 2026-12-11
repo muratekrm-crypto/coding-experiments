@@ -21,6 +21,7 @@ import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
 import { ForkTicks } from './forkticks.ts';
 import { Interact } from './interact.ts';
+import { DripClock, FlyClock } from './moments.ts';
 import type { UiMemory } from './save.ts';
 
 const AUTOSAVE_SECONDS = 30;
@@ -95,6 +96,9 @@ export class Game {
   /** Nothing is being played (the title is up): draw a few frames a second, not sixty. */
   quiet = false;
   private quietFor = 0;
+  /** The drip on its way and the housefly: one clock each for the picture and the sound (before the view, which holds them). */
+  readonly drip = new DripClock();
+  readonly fly = new FlyClock();
   private readonly view: View = {
     u: 0,
     v: 0,
@@ -116,6 +120,9 @@ export class Game {
     fork: 0,
     forkHeat: 0,
     forkTick: false,
+    sub: 0,
+    drip: this.drip,
+    fly: this.fly.pose,
   };
   /** The fork's ticks: one clock for the sound and the hand. */
   readonly forkTicks = new ForkTicks();
@@ -140,6 +147,8 @@ export class Game {
     this.hitPause = 0;
     this.slowFor = 0;
     this.ceremonies.reset();
+    this.drip.reset();
+    this.fly.reset();
     this.syncPrev();
   }
 
@@ -210,6 +219,7 @@ export class Game {
     const extra = this.parts.listeners ?? [];
     for (const ev of sim.ev) {
       renderer.onEvent(sim, ev);
+      this.fly.event(ev, sim);
       sfx.event(ev, sim);
       hud.event(ev, sim);
       for (const fn of extra) fn(ev, sim);
@@ -285,6 +295,10 @@ export class Game {
     v.forkHeat = fork.heat;
     v.forkTick = this.running && !held && this.forkTicks.update(worldDt, fork);
     if (v.forkTick) sfx.forkTick(fork.heat);
+    // the drip on its way (heard to fall as the drop lets go) and the housefly (heard while its wings beat)
+    v.sub = a;
+    if (this.drip.update(this.sim, a) && this.running && !held) sfx.dripFalls(this.drip.u, this.drip.v, p.u, p.v);
+    this.fly.update(worldDt, this.sim);
     const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
@@ -346,6 +360,7 @@ export class Game {
       waypoint: this.waypoint,
     });
     sfx.frame(this.sim, dt, this.running && !this.quiet);
+    sfx.fly(this.fly.pose, p.u, p.v, dt, this.running && !this.quiet && !held);
     this.parts.onFrame?.(dt);
 
     if (this.running) {

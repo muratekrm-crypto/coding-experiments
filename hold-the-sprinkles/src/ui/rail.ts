@@ -42,6 +42,9 @@ const idOf = (rt: RailTicket): string => `${rt.k}:${rt.at}`;
 export class TicketRail {
   readonly root: HTMLElement;
   private readonly list: HTMLElement;
+  /** The lunch rush waiting for the next ticket: a tag clipped under the rail until that ticket prints. */
+  private readonly rushTag: HTMLElement;
+  private rushLang = -1;
   private checks: Check[] = [];
   private sim: Sim | null = null;
   /** Tickets that printed while the lunch rush waited (their tip is doubled): stamped while on the rail. */
@@ -53,6 +56,7 @@ export class TicketRail {
     // The tickets screen is the readable list; the rail is a picture of it.
     this.root.setAttribute('aria-hidden', 'true');
     el('div', 'rail-bar', this.root);
+    this.rushTag = el('div', 'rail-rush hidden', this.root);
     this.list = el('div', 'rail-list', this.root);
   }
 
@@ -84,6 +88,12 @@ export class TicketRail {
       this.sim = sim;
     }
     const rail = sim.s.rail;
+    const rush = sim.s.rush !== 0;
+    if (rush && this.rushLang !== this.lang) {
+      setText(this.rushTag, t('rail.rush'));
+      this.rushLang = this.lang;
+    }
+    this.rushTag.classList.toggle('hidden', !rush);
     // checks whose ticket has left the rail: filled ones are spiked, the others drop away
     for (const c of this.checks) {
       if (c.out) c.outIn -= dt;
@@ -111,7 +121,7 @@ export class TicketRail {
       prev = c.root;
       this.draw(sim, c, rt);
     }
-    this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0);
+    this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0 && !rush);
   }
 
   private make(rt: RailTicket): Check {

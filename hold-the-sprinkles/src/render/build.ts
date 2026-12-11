@@ -298,3 +298,53 @@ export class MeshBuilder {
     return g;
   }
 }
+
+/** A rod from a to c (local points), radius r. */
+export function rod(b: MeshBuilder, a: readonly number[], c: readonly number[], r: number, seg = 8): void {
+  const dx = c[0] - a[0];
+  const dy = c[1] - a[1];
+  const dz = c[2] - a[2];
+  const len = Math.hypot(dx, dy, dz);
+  if (len <= 1e-9) return;
+  b.push().translate(a[0], a[1], a[2]).rotate(2, Math.atan2(dy, dx)).rotate(1, Math.acos(Math.max(-1, Math.min(1, dz / len))));
+  b.cyl(0, 0, 0, len, r, seg);
+  b.pop();
+}
+
+/** A bent wire through the points, radius r, with round joints. */
+export function wire(b: MeshBuilder, pts: readonly (readonly number[])[], r: number, seg = 6): void {
+  for (let i = 0; i + 1 < pts.length; i++) rod(b, pts[i], pts[i + 1], r, seg);
+  for (let i = 1; i + 1 < pts.length; i++) b.sphere(pts[i][0], pts[i][1], pts[i][2], r, seg, 3);
+}
+
+/**
+ * An ellipsoid with half axes (rx, ry, rz) about (cx, cy, cz), smooth shaded
+ * with its true normals (the builder's own scale would bend them).
+ */
+export function ellipsoid(b: MeshBuilder, cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, segments = 12, rings = 7): void {
+  const pt = (i: number, k: number): number[] => {
+    const a = -Math.PI / 2 + (i / rings) * Math.PI;
+    const t = (k / segments) * Math.PI * 2;
+    const c = i === 0 || i === rings ? 0 : Math.cos(a);
+    return [Math.cos(t) * c, Math.sin(t) * c, Math.sin(a)];
+  };
+  const p = (q: number[]): number[] => [cx + q[0] * rx, cy + q[1] * ry, cz + q[2] * rz];
+  const n = (q: number[]): number[] => {
+    const x = q[0] / rx;
+    const y = q[1] / ry;
+    const z = q[2] / rz;
+    const l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  };
+  for (let i = 0; i < rings; i++) {
+    for (let k = 0; k < segments; k++) {
+      const q00 = pt(i, k);
+      const q01 = pt(i, k + 1);
+      const q10 = pt(i + 1, k);
+      const q11 = pt(i + 1, k + 1);
+      const [a, bb, c, d] = [p(q00), p(q01), p(q10), p(q11)];
+      if (i > 0) b.tri(a[0], a[1], a[2], bb[0], bb[1], bb[2], d[0], d[1], d[2], [...n(q00), ...n(q01), ...n(q11)]);
+      if (i < rings - 1) b.tri(a[0], a[1], a[2], d[0], d[1], d[2], c[0], c[1], c[2], [...n(q00), ...n(q11), ...n(q10)]);
+    }
+  }
+}

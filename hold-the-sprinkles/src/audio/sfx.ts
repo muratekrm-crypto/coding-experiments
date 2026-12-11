@@ -6,6 +6,7 @@
 import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
 import { BTN_USE, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import type { FlyPose } from '../render/moments.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
 import { CANDY_POPS, PENTATONIC, type SoundName } from './synth.ts';
 
@@ -24,6 +25,17 @@ export const POPS_PER_FRAME = 2;
 /** A candy pop this far from the player (metres along the surface) is quieter: full up close, a fifth at the farthest. */
 export function popGain(metres: number): number {
   return Math.min(1, Math.max(0.2, 1.15 - metres / 40));
+}
+
+/** A drip this far from the player (metres along the glaze) is quieter: full within a few metres, two fifths at the farthest it lands. */
+export function dripGain(metres: number): number {
+  return Math.min(1, Math.max(0.4, 1.1 - metres / 50));
+}
+
+/** The housefly's buzz this far away (metres): full beside it, gone beyond about twelve (it is a fly). */
+export function buzzGain(metres: number): number {
+  const x = Math.max(0, 1 - metres / 12);
+  return x * x;
 }
 
 /** The crackle's level and playback rate for a chain popping this many pieces a second (0 gain below the threshold). */
@@ -133,6 +145,12 @@ export class Sfx {
   private zipTicks = 0;
   /** Seconds the Glazier has stood still. */
   private idle = 0;
+  /** The housefly's buzz while its wings beat; where the drip on its way lands. */
+  private readonly buzz: Hum = { name: 'buzz', loop: null, quiet: 0 };
+  /** The buzz's level this frame (for the tests). */
+  buzzLevel = 0;
+  private dripU = 0;
+  private dripV = 0;
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
@@ -254,6 +272,26 @@ export class Sfx {
         // chalk on the board for a rule taken, the eraser for one put back
         a.play(ev.on ? 'chalk' : 'erase', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
         break;
+      case 'mugLifted':
+        // the giant hand lifts the mug: heard wherever the drip will land, it is that big
+        this.dripU = ev.u;
+        this.dripV = ev.v;
+        a.play('mug', { gain: 0.8 });
+        break;
+      case 'drip': {
+        const p = sim.s.p;
+        a.play('splash', { gain: dripGain(surfDist(p.u, p.v, this.dripU, this.dripV)), rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        break;
+      }
+      case 'lunchRush':
+        // the bell at the Pass rung twice: the rush is on
+        a.play('bell', { rate: 1.19, gain: 0.75 });
+        a.play('bell', { rate: 1.19, gain: 0.6, delay: 0.16 });
+        break;
+      case 'flyShooed':
+        // the tip it leaves
+        a.play('register', { gain: 0.55, rate: 1.12 });
+        break;
       default:
         break;
     }
@@ -284,6 +322,18 @@ export class Sfx {
   /** A placement the rules would refuse: the same dull note as a blocked tool. */
   refused(): void {
     this.audio.play('dull');
+  }
+
+  /** The drop lets go of the mug (the drip clock says when): its whistle down, quieter the farther it lands. */
+  dripFalls(u: number, v: number, pu: number, pv: number): void {
+    this.audio.play('dripFall', { gain: dripGain(surfDist(pu, pv, u, v)) });
+  }
+
+  /** Once a display frame: the housefly buzzes while its wings beat (the fly clock), louder the nearer it is. */
+  fly(pose: FlyPose, pu: number, pv: number, dt: number, live: boolean): void {
+    const g = pose.on !== 0 ? pose.buzz * buzzGain(surfDist(pu, pv, pose.u, pose.v) + pose.h) : 0;
+    this.buzzLevel = live && g > 0.005 ? g * 0.9 : 0;
+    this.hum(this.buzz, this.buzzLevel > 0, this.buzzLevel, 0.96 + 0.08 * pose.buzz, dt);
   }
 
   /** A tick of the dowsing fork: a little higher the warmer it is. */

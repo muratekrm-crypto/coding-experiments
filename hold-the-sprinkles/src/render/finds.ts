@@ -17,7 +17,7 @@ import { passProp } from '../content/pass.ts';
 import { findDist, findU, findV } from '../sim/finds.ts';
 import { R_MAJOR, R_TUBE, surfacePoint } from '../sim/geom.ts';
 import { FIND_OUT, FIND_TAKEN, type Sim } from '../sim/state.ts';
-import { MeshBuilder } from './build.ts';
+import { MeshBuilder, wire } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { wrapOnto } from './pass.ts';
 import { standAt } from './placed.ts';
@@ -31,24 +31,6 @@ const INK = '#2A1712';
 const CHERRY = '#D7263D';
 const TEAL = '#1F7A78';
 const BUTTER = '#FFD25A';
-
-/** A rod from a to c (local points), radius r. */
-function rod(b: MeshBuilder, a: readonly number[], c: readonly number[], r: number, seg = 8): void {
-  const dx = c[0] - a[0];
-  const dy = c[1] - a[1];
-  const dz = c[2] - a[2];
-  const len = Math.hypot(dx, dy, dz);
-  if (len <= 1e-9) return;
-  b.push().translate(a[0], a[1], a[2]).rotate(2, Math.atan2(dy, dx)).rotate(1, Math.acos(Math.max(-1, Math.min(1, dz / len))));
-  b.cyl(0, 0, 0, len, r, seg);
-  b.pop();
-}
-
-/** A bent wire through the points, radius r, with round joints. */
-function wire(b: MeshBuilder, pts: readonly (readonly number[])[], r: number, seg = 6): void {
-  for (let i = 0; i + 1 < pts.length; i++) rod(b, pts[i], pts[i + 1], r, seg);
-  for (let i = 1; i + 1 < pts.length; i++) b.sphere(pts[i][0], pts[i][1], pts[i][2], r, seg, 3);
-}
 
 /** Points along an arc in the plane z = h, from angle a0 to a1 (radians), n steps. */
 function arc(cx: number, cy: number, rad: number, a0: number, a1: number, n: number, h: number): number[][] {

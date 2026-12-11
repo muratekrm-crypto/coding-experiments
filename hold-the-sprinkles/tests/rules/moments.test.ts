@@ -8,14 +8,16 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
+import { PASS_PROPS, PLAYER_RADIUS, SPAWN } from '../../src/content/pass.ts';
 import { perkIndex } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { tilesInRange } from '../../src/sim/crew.ts';
-import { TAU, wrapTau } from '../../src/sim/dmath.ts';
-import { GU_SHIFT, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+import { TAU, dcos, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
+import { GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
 import { sweepTile, tileOriginCell } from '../../src/sim/removal.ts';
 import {
+  DRIP_FALL_TICKS,
   MOMENT_FLY,
   MOMENT_MUG,
   FIND_OUT,
@@ -37,6 +39,7 @@ import {
   isPlayerSource,
   makeHeader,
   momentLeftMax,
+  propAt,
   recentIncome,
   refreshDerived,
   removeBits,
@@ -97,6 +100,24 @@ function readyGame(): Sim {
 function due(sim: Sim, k: number): void {
   sim.s.momentLeft[k] = 1;
   sim.ev.length = 0;
+}
+
+/** Lift the mug (it comes due on the next tick), and return where its drip will land. */
+function lift(sim: Sim): Extract<Sim['ev'][number], { t: 'mugLifted' }> {
+  due(sim, MOMENT_MUG);
+  run(sim, 1);
+  const lifted = eventsOf(sim, 'mugLifted');
+  expect(lifted).toHaveLength(1);
+  return lifted[0];
+}
+
+/** Lift the mug and let its drip land: the 'drip' event. */
+function drip(sim: Sim): Extract<Sim['ev'][number], { t: 'drip' }> {
+  lift(sim);
+  run(sim, DRIP_FALL_TICKS);
+  const drips = eventsOf(sim, 'drip');
+  expect(drips).toHaveLength(1);
+  return drips[0];
 }
 
 /** Land a fly near the player (at the Pass) and return the tip it carries. */
@@ -205,11 +226,26 @@ describe('small moments: the mug drip', () => {
     const [money, earned, tilesDone, tilesMine, plucked] = [s.money, s.earned, s.tilesDone, s.tilesMine, s.plucked];
     const progress = s.rail.map((t) => ticketProgress(sim, t));
     expect(s.debt).toBe(0);
-    due(sim, MOMENT_MUG);
+    // the mug is lifted: the drip falls, and nothing goes until it lands
+    const lifted = lift(sim);
+    expect(DRIP_FALL_TICKS).toBe(Math.round(MUG.params.landSecs * 60));
+    expect(lifted.ticks).toBe(DRIP_FALL_TICKS);
+    expect([lifted.u, lifted.v]).toEqual([tileCenterU(lifted.tiles[0]), tileCenterV(lifted.tiles[0])]);
+    expect(s.dripTiles).toEqual(lifted.tiles);
+    const spaced = s.momentLeft[MOMENT_MUG];
+    expectSpacing(spaced, MOMENT_MUG);
+    run(sim, DRIP_FALL_TICKS - 1);
+    expect(eventsOf(sim, 'drip')).toHaveLength(0);
+    expect([s.remaining, s.money, s.dripLeft]).toEqual([TOTAL_SPRINKLES - removed(sim), money, 1]);
+    expect(s.tileRem).toEqual(remBefore);
+    // and the mug's clock stands still while it falls
+    expect(s.momentLeft[MOMENT_MUG]).toBe(spaced);
     run(sim, 1);
     const drips = eventsOf(sim, 'drip');
     expect(drips).toHaveLength(1);
     const { tiles, n, mc } = drips[0];
+    expect(tiles).toEqual(lifted.tiles);
+    expect([s.dripTiles, s.dripLeft]).toEqual([[], 0]);
     expect(tiles).toHaveLength(MUG.params.tiles);
     expect(new Set(tiles).size).toBe(tiles.length);
     // each was open, with something on it, in a certified zone, and is finished now
@@ -246,9 +282,37 @@ describe('small moments: the mug drip', () => {
     expect([s.tilesMine, s.plucked]).toEqual([tilesMine, plucked]);
     expect(s.rail.map((t) => ticketProgress(sim, t))).toEqual(progress);
     expect(s.momentN[MOMENT_MUG]).toBe(1);
-    expectSpacing(s.momentLeft[MOMENT_MUG], MOMENT_MUG);
+    // its clock runs again from the tick it lands
+    expect(s.momentLeft[MOMENT_MUG]).toBe(spaced - 1);
+    run(sim, 1);
+    expect(s.momentLeft[MOMENT_MUG]).toBe(spaced - 2);
     assertConservation(sim);
     assertHealthy(sim);
+  });
+
+  it('takes only what is still open when it lands, and lands even on nothing', () => {
+    const sim = readyGame();
+    const s = sim.s;
+    // the player finishes one of its tiles while it falls: the drip takes the others
+    const lifted = lift(sim);
+    const [gone, ...rest] = lifted.tiles;
+    const remBefore = s.tileRem.slice();
+    sweepTile(sim, gone, SRC_ANTS);
+    const v0 = s.valueBy[SRC_MOMENT];
+    run(sim, DRIP_FALL_TICKS);
+    const [d] = eventsOf(sim, 'drip');
+    expect(d.tiles).toEqual(rest);
+    expect(d.n).toBe(rest.reduce((a, t) => a + remBefore[t], 0));
+    expect(d.mc).toBe(s.valueBy[SRC_MOMENT] - v0);
+    expect(s.momentN[MOMENT_MUG]).toBe(1);
+    // all of them finished meanwhile: it lands on nothing, takes nothing and pays nothing, and has still fallen
+    const again = lift(sim);
+    for (const t of again.tiles) sweepTile(sim, t, SRC_ANTS);
+    const [r, m] = [s.remaining, s.money];
+    run(sim, DRIP_FALL_TICKS);
+    expect(eventsOf(sim, 'drip')).toEqual([{ t: 'drip', tiles: [], n: 0, mc: 0 }]);
+    expect([s.remaining, s.money, s.momentN[MOMENT_MUG]]).toEqual([r, m, 2]);
+    assertConservation(sim);
   });
 
   it('lands within reach of the player, whatever else is open farther off', () => {
@@ -260,10 +324,10 @@ describe('small moments: the mug drip', () => {
     );
     expect(far.length).toBeGreaterThan(100);
     for (let i = 0; i < 12; i++) {
-      due(sim, MOMENT_MUG);
-      run(sim, 1);
-      const [d] = eventsOf(sim, 'drip');
-      expect(fromPlayer(sim, tileCenterU(d.tiles[0]), tileCenterV(d.tiles[0]))).toBeLessThanOrEqual(MUG.params.nearMetres);
+      const d = lift(sim);
+      expect(fromPlayer(sim, d.u, d.v)).toBeLessThanOrEqual(MUG.params.nearMetres);
+      run(sim, DRIP_FALL_TICKS);
+      expect(eventsOf(sim, 'drip')[0].tiles[0]).toBe(d.tiles[0]);
     }
   });
 
@@ -280,8 +344,9 @@ describe('small moments: the mug drip', () => {
       const nearest = Array.from(tilesInRange(s.p.u, s.p.v, MUG.params.nearMetres)).find(open);
       due(sim, MOMENT_MUG);
       run(sim, 1);
+      if (eventsOf(sim, 'mugLifted').length === 0) break;
+      run(sim, DRIP_FALL_TICKS);
       const d = eventsOf(sim, 'drip');
-      if (d.length === 0) break;
       drips++;
       const [first] = d[0].tiles;
       if (first === nearest) nearestFirst++;
@@ -504,6 +569,37 @@ describe('small moments: the housefly', () => {
     expect(landed).toBeGreaterThan(8);
   });
 
+  it('never lands among the furniture of the Pass, inside a prop where it could be neither seen nor walked up to', () => {
+    const sim = readyGame();
+    const s = sim.s;
+    // at the spawn, a few steps off is all around the U of the Pass
+    let byTheProps = 0;
+    for (let i = 0; i < 80; i++) {
+      s.p.u = wrapTau(SPAWN.x / R_MAJOR);
+      s.p.v = SPAWN.y / R_TUBE;
+      due(sim, MOMENT_FLY);
+      run(sim, 1);
+      expect(s.fly).toBe(1);
+      expect(propAt(s.flyU, s.flyV)).toBe(false);
+      // somewhere a player can stand: clear of every prop's footprint by the player's own radius
+      const x = wrapPi(s.flyU) * R_MAJOR;
+      const y = s.flyV * R_TUBE;
+      const clear = PASS_PROPS.map((pr) => {
+        const [ax, ay] = [-dsin(pr.facing), dcos(pr.facing)];
+        const k = Math.max(-pr.half, Math.min(pr.half, (x - pr.x) * ax + (y - pr.y) * ay));
+        return Math.hypot(x - (pr.x + ax * k), y - (pr.y + ay * k)) - pr.radius - PLAYER_RADIUS;
+      });
+      expect(Math.min(...clear), `a fly at (${x.toFixed(2)}, ${y.toFixed(2)}) m from the Pass`).toBeGreaterThanOrEqual(0);
+      // many of them close by the furniture, where spots among it were there to be drawn
+      if (Math.min(...clear) < 1) byTheProps++;
+      s.p.u = s.flyU;
+      s.p.v = s.flyV;
+      run(sim, 1);
+      expect(s.fly).toBe(0);
+    }
+    expect(byTheProps).toBeGreaterThan(10);
+  });
+
   it('lands only when there is a tip to leave, and not while the player rides a tube; nor does the mug drip then', () => {
     const sim = newSim();
     own(sim, { 'carry.apron': 4, 'legs.permits': 3, 'legs.tubePass': 1 });
@@ -624,9 +720,7 @@ describe('small moments: counted for nobody', () => {
     sweepTile(crew, findTile, SRC_ANTS);
     expect([crew.s.finds[k], crew.s.findMark[k]]).toEqual([FIND_OUT, MARK_REPORTED]);
     const sim = setup();
-    due(sim, MOMENT_MUG);
-    run(sim, 1);
-    expect(eventsOf(sim, 'drip').map((e) => e.tiles)).toEqual([[findTile]]);
+    expect(drip(sim).tiles).toEqual([findTile]);
     expect([sim.s.finds[k], sim.s.findMark[k]]).toEqual([FIND_OUT, MARK_NONE]);
   });
 });
@@ -679,24 +773,30 @@ describe('small moments: saves', () => {
     return { header: JSON.parse(JSON.stringify(makeHeader(sim.s))) as SaveHeader, regions, tileDone: sim.s.tileDone.slice() };
   };
 
-  /** Clocks running, a fly waiting, a rush waiting, a drip fallen. */
+  /** Clocks running, a fly waiting, a rush waiting, a drip fallen and another on its way. */
   function busyGame(): Sim {
     const sim = readyGame();
     landFly(sim);
     due(sim, MOMENT_RUSH);
     run(sim, 1);
-    due(sim, MOMENT_MUG);
-    run(sim, 1);
-    expect([sim.s.fly, sim.s.rush, sim.s.momentN[MOMENT_MUG]]).toEqual([1, 1, 1]);
+    drip(sim);
+    lift(sim);
+    run(sim, 30);
+    expect([sim.s.fly, sim.s.rush, sim.s.momentN[MOMENT_MUG], sim.s.dripLeft]).toEqual([1, 1, 1, DRIP_FALL_TICKS - 30]);
     return sim;
   }
 
-  it('keep the clocks, the fly with its tip, and the rush, and play on the same', () => {
+  it('keep the clocks, the fly with its tip, the rush and the drip on its way, and play on the same', () => {
     const sim = busyGame();
     const { header, regions, tileDone } = snap(sim);
     const back = attachSim(w, restoreState(w, header, regions, tileDone));
     refreshDerived(back);
     expect(hashState(back.s)).toBe(hashState(sim.s));
+    // the drip lands after the load where it would have without one
+    run(sim, DRIP_FALL_TICKS - 30);
+    run(back, DRIP_FALL_TICKS - 30);
+    expect(eventsOf(back, 'drip')).toEqual(eventsOf(sim, 'drip'));
+    expect(eventsOf(back, 'drip')).toHaveLength(1);
     run(sim, 20 * MIN);
     run(back, 20 * MIN);
     expect(hashState(back.s)).toBe(hashState(sim.s));
@@ -734,6 +834,35 @@ describe('small moments: saves', () => {
     expect(bad({ rush: 0 })).toBe('loaded');
     expect(bad({ momentLeft: at(header.momentLeft, MOMENT_RUSH, -1) })).toBe('field');
     expect(bad({ momentLeft: at(header.momentLeft, MOMENT_RUSH, -1), rush: 0 })).toBe('loaded');
+    // the drip on its way: one to four distinct tiles of a cluster in certified zones, landing within the fall
+    const dt = header.dripTiles;
+    expect(dt.length).toBeGreaterThan(1);
+    expect(bad({ dripLeft: 0 })).toBe('field');
+    expect(bad({ dripLeft: 0, dripTiles: [] })).toBe('loaded');
+    expect(bad({ dripTiles: [] })).toBe('field');
+    expect(bad({ dripLeft: DRIP_FALL_TICKS + 1 })).toBe('field');
+    expect(bad({ dripLeft: DRIP_FALL_TICKS })).toBe('loaded');
+    expect(bad({ dripLeft: 0.5 })).toBe('field');
+    expect(bad({ dripTiles: [dt[0], dt[0]] })).toBe('field');
+    expect(bad({ dripTiles: [dt[0], -1] })).toBe('field');
+    expect(bad({ dripTiles: [dt[0], 65_536] })).toBe('field');
+    const [fu, fv] = [tileCenterU(dt[0]), tileCenterV(dt[0])];
+    const certified = (t: number): boolean => sim.s.zoneCert[w.tileZone[t]] === 1;
+    const cluster = Array.from(tilesInRange(fu, fv, MUG.params.clusterMetres)).filter(certified);
+    expect(cluster.length).toBeGreaterThan(MUG.params.tiles);
+    expect(bad({ dripTiles: cluster.slice(0, MUG.params.tiles) })).toBe('loaded');
+    expect(bad({ dripTiles: cluster.slice(0, MUG.params.tiles + 1) })).toBe('field');
+    const across = tileAt(wrapTau(fu + Math.PI), 0); // across the donut, beyond the line
+    expect(certified(across)).toBe(false);
+    expect(bad({ dripTiles: [dt[0], across] })).toBe('field');
+    const outOfReach = Array.from(tilesInRange(fu, fv, 3 * MUG.params.clusterMetres)).find(
+      (t) => certified(t) && surfDist(fu, fv, tileCenterU(t), tileCenterV(t)) > MUG.params.clusterMetres,
+    );
+    expect(outOfReach).toBeDefined();
+    expect(bad({ dripTiles: [dt[0], outOfReach!] })).toBe('field');
+    expect(bad({ dripTiles: [dt[0]] })).toBe('loaded');
+    expect(bad({ dripTiles: 'x' as unknown as number[] })).toBe('field');
+    expect(bad({ momentLeft: at(header.momentLeft, MOMENT_MUG, -1) })).toBe('field');
     // a clock cannot have started before the counter passed its moment's threshold
     const early = newSim();
     sweepUntil(early, FLY.from);

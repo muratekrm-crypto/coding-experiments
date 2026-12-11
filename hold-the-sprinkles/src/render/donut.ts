@@ -122,6 +122,8 @@ uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
 uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
 uniform int uBlobCount;
+uniform vec4 uSpill[4];        // coffee from a drip, one rectangle per tile it fell for: centre cell x, cell y, half extents in metres (u, v)
+uniform vec4 uSpillK;          // how wet it still is (1..0), how dark the ring it dries to (1..0), how many rectangles, a seed for its edge
 uniform float uDetail;         // 1 = full contact shadows, 0 = cheapest
 uniform float uAniso;          // samples along the long side of a pixel's footprint, 1..4
 
@@ -385,6 +387,36 @@ void main() {
   spr += envColor(reflect(-V, sprN)) * (0.04 + 0.5 * pow(1.0 - max(dot(sprN, V), 0.0), 5.0)) * glossA * 0.5;
   vec3 col = mix(glaze, spr, cover);
 
+  // Coffee from the mug's drip: one splashed puddle over the tiles it took, wet and glossy, drying to
+  // the darker ring a drop leaves at its edge, which fades after it.
+  if (uSpillK.z > 0.5) {
+    float d = 1e5;
+    for (int i = 0; i < 4; i++) {
+      if (float(i) >= uSpillK.z) break;
+      vec2 q = abs(surfDelta(cc, uSpill[i].xy)) - uSpill[i].zw + 0.85;
+      float di = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.85;
+      // a smooth union, so neighbouring tiles make one puddle
+      float k = 1.2;
+      float hh = clamp(0.5 + 0.5 * (di - d) / k, 0.0, 1.0);
+      d = mix(di, d, hh) - k * hh * (1.0 - hh);
+    }
+    vec2 sp = surfDelta(cc, uSpill[0].xy);
+    d += (vnoise(sp * 0.9 + uSpillK.w) - 0.5) * 1.1 + (vnoise(sp * 3.1 + uSpillK.w * 1.9) - 0.5) * 0.35;
+    float fw = max(length(ex) + length(ey), 0.002);
+    float inside = 1.0 - smoothstep(-fw, fw, d);
+    // Black diner coffee, read as coffee from across the glaze: its sky reflection is kept low and warm,
+    // or at a glancing look the puddle turns the colour of the backdrop.
+    vec3 coffee = vec3(0.16, 0.075, 0.03);
+    float fc = pow(1.0 - max(dot(N, V), 0.0), 5.0);
+    vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColor(reflect(-V, N)) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
+                + uKeyCol * specTerm(N, V, uKeyDir, 240.0) * 0.6;
+    col = mix(col, wetCol, inside * uSpillK.x * 0.94);
+    // the ring a drying drop leaves, wide enough to see from a few metres off at a glancing look
+    float ring = exp(-pow((d + 0.3) / 0.3, 2.0)) * inside;
+    col = mix(col, coffee * diffuseLight(N) * 0.8, ring * uSpillK.y * 0.75);
+  }
+  col *= shadeAt(vWorld);
+
   // Aim ring on the surface.
   if (uRing.w > 0.0) {
     vec2 rd = (cc - uRing.xy) * m;
@@ -512,6 +544,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
     uBlob: { value: blobs },
     uBlobCount: { value: 0 },
+    uSpill: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 1, 1)) },
+    uSpillK: { value: new Vector4(0, 0, 0, 0) },
     uDetail: { value: 1 },
     uAniso: { value: 3 },
   };

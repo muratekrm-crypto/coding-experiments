@@ -226,6 +226,7 @@ void main() {
 #ifdef CANDY
   col += candyFizz(n, gi);
 #endif
+  col *= shadeAt(vWorld);
   col = applyFog(col, length(uCamPos - vWorld));
   col = mix(col, uFlat.rgb, uFlat.a);
   fragColor = finalize(col);

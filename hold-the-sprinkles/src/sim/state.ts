@@ -317,6 +317,12 @@ export interface GameState {
   flyMc: number;
   /** 1 while the lunch rush waits for the next ticket to print. */
   rush: number;
+  /**
+   * A drip on its way: the tiles it will take (the first is where it lands) and
+   * the ticks until it lands; none ([] and 0) between drips.
+   */
+  dripTiles: number[];
+  dripLeft: number;
 }
 
 /**
@@ -452,7 +458,9 @@ export type SimEvent =
   | { t: 'ticketGone'; ticket: number; slot: number }
   /** A ticket was swapped back into the deck; its replacement prints at the same slot. */
   | { t: 'ticketSwapped'; ticket: number; slot: number }
-  /** The mug dripped: these tiles dissolved, n sprinkles in all, paid mc (to nobody's account). */
+  /** The giant hand lifted the mug: a drip falls on (u, v), the middle of the first of these tiles, and lands in `ticks`. */
+  | { t: 'mugLifted'; tiles: number[]; u: number; v: number; ticks: number }
+  /** The drip landed: these tiles dissolved (those still open of the ones it fell for), n sprinkles in all, paid mc (to nobody's account). */
   | { t: 'drip'; tiles: number[]; n: number; mc: number }
   /** A housefly landed at (u, v) with a tip of mc: a new one, or one following the player. */
   | { t: 'flyLanded'; u: number; v: number; mc: number }
@@ -789,6 +797,8 @@ export function newGameState(world: World, mode: number): GameState {
     flyV: 0,
     flyMc: 0,
     rush: 0,
+    dripTiles: [],
+    dripLeft: 0,
   };
 }
 

@@ -154,8 +154,9 @@ export function systemBands(r: RunResult): BandResult[] {
  * Paybacks (seconds) at purchase for levels that change a rate or a value (gates and convenience left
  * out). 'judged': the band's levels. 'later': levels whose worth is not income (the late tweezers
  * and the hand premium: D107, D136). 'unseen': levels bought with no payback in view, because what they raise had no part in
- * the last two minutes of play; the catalog card shows none for them either (src/ui/values.ts), so the
- * band has no payback to judge (D136).
+ * the last two minutes of play (the catalog card shows none for them either: src/ui/values.ts), or because they would take
+ * longer than a whole game to pay for themselves (NEVER_SECS; the card says "over an hour"), so the band has no payback
+ * to judge (D136, D143).
  */
 export function paybacks(r: RunResult, which: 'judged' | 'later' | 'unseen' = 'judged'): { t: number; item: string; level: number; s: number; why: string }[] {
   const out: { t: number; item: string; level: number; s: number; why: string }[] = [];
@@ -230,7 +231,7 @@ export function paybackBands(r: RunResult): BandResult[] {
   const chosen = unseen.filter((p) => p.why !== 'random');
   out.push({
     id: 'payback.unseen',
-    text: 'levels bought with no payback in view (what they raise had no part in the last two minutes) are random buys only',
+    text: 'levels bought with no payback in view (what they raise had no part in the last two minutes, or it would take longer than a whole game) are random buys only',
     value: `${unseen.length} bought${unseen.length ? ': ' + unseen.map((p) => `${p.item} ${p.level} at ${fmtClock(p.t)} (${p.why})`).join(', ') : ''}`,
     pass: chosen.length === 0,
     gate: true,

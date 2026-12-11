@@ -11,6 +11,7 @@ import { SPAWN } from '../content/pass.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
+import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
@@ -187,6 +188,8 @@ export class Hud {
   private readonly hintQueue: { key: StrKey; secs: number; params?: Params }[] = [];
   /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
   private forkHintDue = false;
+  /** The first housefly's hint has been shown (once a session). */
+  private flyHinted = false;
   readonly forkGauge: ForkGauge;
   private edgeTimer = 0;
   private first = true;
@@ -471,6 +474,30 @@ export class Hud {
         break;
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
+        break;
+      case 'flyLanded':
+        // the first fly of the shift: what it is for
+        if (sim && sim.s.momentN[MOMENT_FLY] === 0 && !this.flyHinted) {
+          this.flyHinted = true;
+          this.queueHint('hint.firstFly', 6);
+        }
+        break;
+      case 'flyShooed':
+        if (ev.mc >= MC_PER_DOLLAR / 100) {
+          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popTip');
+          this.moneyPop.classList.add('show');
+          this.popTimer = 2;
+        }
+        break;
+      case 'drip':
+        if (ev.mc >= MC_PER_DOLLAR / 100) {
+          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popDrip');
+          this.moneyPop.classList.add('show');
+          this.popTimer = 2;
+        }
+        if (sim && sim.s.momentN[MOMENT_MUG] === 1 && ev.n > 0) this.queueHint('hint.firstDrip', 6);
         break;
       case 'rushServed':
         if (sim) this.rail.event(ev, sim);

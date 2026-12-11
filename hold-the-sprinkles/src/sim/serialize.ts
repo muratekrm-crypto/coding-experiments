@@ -31,11 +31,11 @@ import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { botCap, colonyCap, deriveStats, postCap } from './catalog.ts';
 import { BLOCK_CELLS, BLOCKS } from './crew.ts';
-import { MOMENT_FLY, MOMENT_RUSH, momentLeftMax } from './moments.ts';
+import { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax } from './moments.ts';
 import { MILESTONE_ORDER } from './stars.ts';
 import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { TAU } from './dmath.ts';
-import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, tileAt, tileOfCell } from './geom.ts';
+import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
 import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
@@ -129,6 +129,9 @@ export interface SaveHeader {
   flyV: number;
   flyMc: number;
   rush: number;
+  /** A drip on its way: the tiles it will take, and ticks until it lands ([] and 0 between drips). */
+  dripTiles: number[];
+  dripLeft: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -261,6 +264,8 @@ export function makeHeader(s: GameState): SaveHeader {
     flyV: s.flyV,
     flyMc: s.flyMc,
     rush: s.rush,
+    dripTiles: s.dripTiles.slice(),
+    dripLeft: s.dripLeft,
   };
 }
 
@@ -314,7 +319,7 @@ function schema2to3(h: Record<string, unknown>): Record<string, unknown> {
  * tick deals by the counter, starting with the tutorial's four, and the
  * counters tickets read start at zero. The small moments' clocks have not
  * started (each starts on the first tick once the counter is past its
- * threshold), and no fly or rush is waiting.
+ * threshold), no fly or rush is waiting, and no drip is on its way.
  */
 function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
   return {
@@ -346,6 +351,8 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
     flyV: 0,
     flyMc: 0,
     rush: 0,
+    dripTiles: [],
+    dripLeft: 0,
   };
 }
 
@@ -678,6 +685,25 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   if (fly === 0 ? flyU !== 0 || flyV !== 0 || flyMc !== 0 : momentLeft[MOMENT_FLY] < 0 || flyMc === 0 || !(flyU >= 0 && flyU < TAU && Math.abs(flyV) <= V_MAX) || zoneCert[world.tileZone[tileAt(flyU, flyV)]] !== 1) throw new SaveError('field', 'fly');
   const rush = count(h.rush, 'rush');
   if (rush > 1 || (rush === 1 && momentLeft[MOMENT_RUSH] < 0)) throw new SaveError('field', 'rush');
+  // A drip on its way falls toward one to four distinct tiles in certified zones, the first within its
+  // cluster's reach of the others, and lands within the fall's ticks; between drips there is none.
+  const dripLeft = count(h.dripLeft, 'dripLeft');
+  if (!Array.isArray(h.dripTiles)) throw new SaveError('field', 'dripTiles');
+  const dripTiles = h.dripTiles.map((t, k) => count(t, `dripTiles[${k}]`));
+  const dripP = MOMENTS[MOMENT_MUG].params;
+  if (
+    dripLeft === 0
+      ? dripTiles.length !== 0
+      : dripLeft > DRIP_FALL_TICKS ||
+        momentLeft[MOMENT_MUG] < 0 ||
+        dripTiles.length < 1 ||
+        dripTiles.length > dripP.tiles ||
+        new Set(dripTiles).size !== dripTiles.length ||
+        dripTiles.some(
+          (t) => t >= TILES || zoneCert[world.tileZone[t]] !== 1 || surfDist(tileCenterU(dripTiles[0]), tileCenterV(dripTiles[0]), tileCenterU(t), tileCenterV(t)) > dripP.clusterMetres,
+        )
+  )
+    throw new SaveError('field', 'dripTiles');
 
   const derived = freshDerived();
   deriveStats(levels, derived, perks, finds);
@@ -782,5 +808,7 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     flyV,
     flyMc,
     rush,
+    dripTiles,
+    dripLeft,
   };
 }

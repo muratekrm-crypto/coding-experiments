@@ -186,7 +186,9 @@ describe('tiles and Clean Sweep', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 1, 'paper.zoneBonus': 1 });
     const tiles = tilesOfZone(sim, 1);
-    const zoneValue = Math.floor(0.1 * sim.world.zoneStart[1] * sim.valTool[1]);
+    const share = CATALOG[idx('paper.zoneBonus')].values![0];
+    expect(sim.d.zoneBonus).toBe(share);
+    const zoneValue = Math.floor(share * sim.world.zoneStart[1] * sim.valTool[1]);
     sim.ev.length = 0;
     for (const t of tiles.slice(0, -1)) sweepTile(sim, t, SRC_TWEEZERS);
     expect(eventsOf(sim, 'zoneDone')).toEqual([]);

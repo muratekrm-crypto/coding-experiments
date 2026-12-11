@@ -72,6 +72,16 @@ export function insideProps(x: number, y: number): boolean {
   return false;
 }
 
+/** Within this distance of the centre of the Pass (squared, square metres) the furniture is looked at; every prop stands well inside it. */
+const PROPS_NEAR2 = 25;
+
+/** True when a player could not stand at (u, v) because the furniture of the Pass is there. */
+export function propAt(u: number, v: number): boolean {
+  const x = wrapPi(u) * R_MAJOR;
+  const y = v * R_TUBE;
+  return x * x + y * y < PROPS_NEAR2 && insideProps(x, y);
+}
+
 /**
  * One step of movement near the Pass, in metres around it: slide around the
  * furniture, and where two props leave a gap too narrow for the player, stay
@@ -220,7 +230,7 @@ function integrate(sim: Sim): void {
     // The furniture of the Pass is solid: slide around it.
     const px = wrapPi(u) * R_MAJOR;
     const py = v * R_TUBE;
-    if (px * px + py * py < 25) {
+    if (px * px + py * py < PROPS_NEAR2) {
       const [x, y] = resolvePropStep(wrapPi(p.u) * R_MAJOR, p.v * R_TUBE, px, py);
       if (x !== px || y !== py) {
         u = wrapTau(x / R_MAJOR);

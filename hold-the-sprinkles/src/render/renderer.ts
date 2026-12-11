@@ -23,6 +23,7 @@ import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView } from './finds.ts';
+import { MomentsView, type DripView, type FlyPose } from './moments.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { GlazierView } from './vehicles.ts';
@@ -79,6 +80,11 @@ export interface View {
   fork: number;
   forkHeat: number;
   forkTick: boolean;
+  /** How far the world is into its next tick (0..1). */
+  sub: number;
+  /** The small moments: the drip on its way and the housefly (app/moments.ts). */
+  drip: DripView;
+  fly: FlyPose;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -130,6 +136,8 @@ function lightRig(): Record<string, IUniform> {
     uExposure: { value: day.exposure },
     uBrightness: { value: 1 },
     uNeon: { value: col('#FF4FA3', day.neon) },
+    uShade: { value: new Vector4(0, 0, 0, 1) },
+    uShadeK: { value: 0 },
   };
 }
 
@@ -181,6 +189,10 @@ export class GameRenderer {
   readonly hand: Hand;
   readonly placed: Placed;
   readonly finds: FindsView;
+  /** The small moments: the mug and its drip, the housefly. */
+  readonly moments: MomentsView;
+  /** The key light's colour before the mug dims it. */
+  private readonly keyBase: Vector3;
   readonly glazier: GlazierView;
   readonly crew: CrewView;
   readonly lanes = new LaneGuide();
@@ -259,6 +271,8 @@ export class GameRenderer {
     this.hand = new Hand(this.shared, false);
     this.placed = new Placed(this.shared, false);
     this.finds = new FindsView(this.shared, false);
+    this.moments = new MomentsView(this.shared, this.donut, false);
+    this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
     this.backdrop = makeBackdrop(this.shared, false);
@@ -268,7 +282,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.glazier.group, this.crew.group);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -287,6 +301,7 @@ export class GameRenderer {
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
     this.field.reset();
+    this.moments.reset();
     this.popsNew.length = 0;
     this.sparkCap.reset();
     this.burstCap.reset();
@@ -442,6 +457,8 @@ export class GameRenderer {
       this.hand.stroke(sim.d.brushRate);
     } else if (ev.t === 'find') {
       this.finds.pickUp(ev.find);
+    } else if (ev.t === 'drip') {
+      this.moments.landed(ev.tiles);
     } else if (ev.t === 'pop') {
       this.popsNew.push(ev.cell);
     } else if (ev.t === 'pourStart') {
@@ -912,6 +929,11 @@ export class GameRenderer {
     this.finds.update(sim, dt, { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: this.reduceFlashing, reducedMotion: this.reducedMotion });
     this.crew.update(sim, dt, this.placed.extraBlobs);
     if (riding) this.placed.extraBlobs.push(view.u, view.v, 0.9);
+    // the small moments: the mug and its drip, the housefly and its shadow; the light dims while the mug is overhead
+    this.moments.update(view.drip, view.fly, dt, { playerU: view.u, playerV: view.v, time: this.time });
+    const flyShadow = this.moments.flyShadow(view.fly);
+    if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
+    (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
     const blobs = this.donut.uBlob.value as Vector4[];
     const room = Math.min(nb, BLOB_SLOTS - this.passBlobs);
@@ -999,6 +1021,7 @@ export class GameRenderer {
   dispose(): void {
     this.placed.dispose();
     this.finds.dispose();
+    this.moments.dispose();
     this.glazier.dispose();
     this.crew.dispose();
     this.tex.dispose();

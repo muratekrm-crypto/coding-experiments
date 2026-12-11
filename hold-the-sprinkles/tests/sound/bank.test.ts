@@ -66,10 +66,14 @@ const LENGTH: Record<string, [number, number]> = {
   dowse: [0.05, 0.2],
   pop: [0.03, 0.12],
   crackle: [1, 1],
+  buzz: [1, 1],
+  mug: [1.2, 2],
+  dripFall: [0.8, 1.3],
+  splash: [1, 2],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */
-const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle']);
+const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle', 'buzz']);
 
 /** The kind of a sound: the numbered ones (the pluck ticks, the candy pops) share one. */
 const kindOf = (name: string): string => (name.startsWith('tick') ? 'tick' : /^pop\d+$/.test(name) ? 'pop' : name);

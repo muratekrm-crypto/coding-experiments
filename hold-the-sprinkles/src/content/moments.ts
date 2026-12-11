@@ -20,15 +20,26 @@ export interface MomentDef {
   planned?: boolean;
 }
 
+/**
+ * How the drip is shown and heard, in seconds from the mug being lifted (it
+ * lands at the drip's landSecs): the giant hand brings the mug in over the spot
+ * (`mugIn`), a drop swells at its rim from `swell` and lets go at `detach`;
+ * after it lands the mug is taken away (`mugOut` seconds), and the coffee on the
+ * glaze dries (`puddle` seconds) leaving a ring that fades a little later
+ * (`ring`). Presentation only: the rules read none of it.
+ */
+export const DRIP_SHOW = { mugIn: 1.2, swell: 0.85, detach: 1.4, mugOut: 2.4, puddle: 4, ring: 7 } as const;
+
 export const MOMENTS: readonly MomentDef[] = [
   {
     id: 'mugDrip',
     every: [6, 10],
     from: 5_000,
     rate: 'dripRate',
-    // a drip lands on one of the open tiles within nearMetres of the player, and takes the nearest
-    // open tiles around it (within clusterMetres of it), `tiles` in all
-    params: { tiles: 4, nearMetres: 30, clusterMetres: 4 },
+    // the mug is lifted and a drip falls on one of the open tiles within nearMetres of the player;
+    // landSecs later it lands and takes that tile and the nearest open tiles around it (within
+    // clusterMetres of it), `tiles` in all
+    params: { tiles: 4, nearMetres: 30, clusterMetres: 4, landSecs: 2.5 },
     note: 'The giant hand lifts the mug; a drip lands in a certified zone near the player and dissolves a cluster of up to four tiles, paid at that zone rate.',
   },
   {

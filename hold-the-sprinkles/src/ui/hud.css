@@ -1396,6 +1396,28 @@ body {
   background: linear-gradient(var(--receipt), var(--chrome) 55%, #9aa1ab);
 }
 
+/* the lunch rush waiting for the next ticket to print: a tag clipped under the rail */
+.rail-rush {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0.2rem 0.5rem 0.35rem auto;
+  padding: 0.05rem 0.45rem;
+  border: 2px solid var(--cherry);
+  border-radius: 0.2rem;
+  background: var(--check);
+  color: var(--cherry);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  transform: rotate(-2deg);
+}
+
+.rail-rush.hidden {
+  display: none;
+}
+
 .rail-list {
   position: relative;
   display: flex;

@@ -92,6 +92,18 @@ export function paybackTarget(t: number): number {
 }
 
 /**
+ * A payback longer than a whole game (the brief's four to five hours) is never
+ * recouped: a level that would take that long is judged as one that never pays
+ * for itself, like one with no gain in view, so it is nobody's best buy and the
+ * band has no payback to judge it by (D107, D136, D143). The band's own limit
+ * stays far below it: three times a half hour's median of at most about 40
+ * minutes. On seed 11 the reference had just put the vac away for the Glazier
+ * when it bought vac suction 6 as its best payback, 70 hours, for half a second
+ * of the vac in its two minutes of play.
+ */
+export const NEVER_SECS = 5 * 3600;
+
+/**
  * Levels whose worth is not income, so that a payback from income cannot judge
  * them (D107, D136). The tweezers past their opening levels, the multi-pluck and
  * the hand premium are for the hand orders and the last sprinkle: once the
@@ -192,7 +204,9 @@ export function planPrices(row: PlanRow): number[] {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script (`node tools/balance/design.ts [--json]`): print the planned prices. The test build's
+// hooks reach this module through the bot's policies (NEVER_SECS), and a page has no `process`.
+if (typeof process !== 'undefined' && import.meta.url === `file://${process.argv[1]}`) {
   const json = process.argv.includes('--json');
   const all: Record<string, number[]> = {};
   let n = 0;

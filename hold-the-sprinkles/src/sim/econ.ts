@@ -16,7 +16,7 @@ import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '..
 import type { Derived, StatKey } from '../content/stats.ts';
 import { BOT_TUNING } from '../content/crew.ts';
 import { botCap, colonyCap, deriveStats, postCap, topCertified } from './catalog.ts';
-import { blockCenterU, blockCenterV, nearestInletDist } from './crew.ts';
+import { blockCenterU, blockCenterV, colonyIdle, nearestInletDist } from './crew.ts';
 import { DENSITY } from './geom.ts';
 import { playWindow, recent, type Window } from './history.ts';
 import { pourSpeed } from './inlets.ts';
@@ -288,10 +288,16 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       return (colonyCap(n) - colonyCap(d)) * n.antRate * per;
     }
     case 'antRate': {
-      const placed = Math.max(1, sim.s.colonies.length);
+      // a faster rate speeds the colonies that have work in reach now (the first one, before it is
+      // placed); one that stands idle gains nothing until it is moved. Judged from now rather than
+      // from the ants' take over the window, which counts a colony placed partway through it as idle
+      // for the time before it was placed, and so read the first levels, bought soon after a new
+      // colony, as up to a fifth worse than they are (D143)
       const per = nAnts > 0 ? vAnts / nAnts : frontierValue;
-      const util = nAnts > 0 ? Math.min(1, nAnts / (placed * d.antRate * T)) : 1;
-      return placed * (n.antRate - d.antRate) * per * util;
+      const cols = sim.s.colonies.length;
+      let working = cols === 0 ? 1 : 0;
+      for (let i = 0; i < cols; i++) if (!colonyIdle(sim, i)) working++;
+      return working * (n.antRate - d.antRate) * per;
     }
     case 'botsUnlocked':
       return botsRate(sim, n) * frontierValue;

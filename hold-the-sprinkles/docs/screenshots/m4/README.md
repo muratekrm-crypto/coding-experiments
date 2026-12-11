@@ -46,3 +46,17 @@ Hundreds & Thousands), 0.15 s after the pluck that set it off, the view raised a
 | File | Moment | Looked for |
 | --- | --- | --- |
 | `candy-chain-1280x800.jpg` | A popping-candy chain 0.15 s after the pluck | Below the reticle a patch of clean pink glaze cleared out of the confetti, its edge square where the blasts stopped; a row of bursts (pink-white puffs with short rays) where the pieces are popping; sparks and pieces blown off flying up and away over the patch; further pieces of popping candy (small clusters of pink, blue and white granules) in the confetti at the right, not yet reached; the counter rolling and "0.00140% cleared"; the pouch at 1 (the chain is paid without it) |
+
+## Small moments
+
+Three more, made the same way with the build that put the small moments on screen (D142), opened and
+looked at on 2026-12-11: a fresh shift with every zone certified and 21,000 sprinkles taken by the crew
+(so every moment's clock has started), the moment brought due through the test hooks, and the player
+stood off the spot it chose, looking at it. The drip came down 21 m from the Pass; the mug comes in on the
+bearing from where the player stood when it was lifted, with the handle on their right.
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `drip-fall-1280x800.jpg` | The mug's drip 2.1 s after the mug was lifted, from 35 m off, round on the side of the handle, looking up | The coffee mug overhead seen from below, the size of a silo: its cream bottom inside a tan foot ring, tilted toward the player; the giant hand gripping the handle, fingers through the loop and the thumb on top, a white cuff and a grey sleeve running down off the bottom right behind the tweezers; a dark teardrop of coffee with a highlight just under the near rim, let go and falling; nothing taken yet (the counter at 31,394,920, the wages at $1,830.00); "Pass 21 m" on the compass |
+| `drip-1280x800.jpg` | The same drip 0.12 s after it lands, from 7 m | A brown coffee puddle over the tiles it took, its edges square where the tiles end, glaze showing at its corners; a crown of coffee droplets in the air over it; "Coffee from the mug: those tiles are cleared, and paid for." under the counter; the counter rolling down from 31,394,920 (0.0728% cleared, from 0.0668%) and the wages up by $75.16 to $1,905.16 |
+| `fly-1280x800.jpg` | A housefly come down on the frosting 14 m round from the Pass, 9.5 s later, from 2.3 m | A small housefly sitting at the reticle on the chocolate sprinkles: a dark body, two red eyes, pale wings folded back in a V, thin black legs; nothing on screen asks anything of the player or counts down (it waits as long as it takes); "Pass 11 m" on the compass |

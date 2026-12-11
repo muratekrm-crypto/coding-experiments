@@ -21,11 +21,13 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the rest of the M4 systems (task 54): the moments on screen (the mug and its drip,
-  the housefly; the rush stamp is in), the ticket radar on the compass and the straggler glow (their
-  perks, whose stats are in, are sold from then on), a colony on the move, the fork pointing at candy
-  ("Popping candy" on the gauge is in) and the handbook; the 15-minute real-input test following the
-  tutorial tickets (D115).
+- The interface for the rest of the M4 systems (task 54): the ticket radar on the compass and the
+  straggler glow (their perks, whose stats are in, are sold from then on), a colony on the move, the
+  fork pointing at candy ("Popping candy" on the gauge is in) and the handbook; the 15-minute
+  real-input test following the tutorial tickets (D115).
+- The balance refit D121 left to this pass and D143 diagnosed, after 54c's perks: unlocks and
+  certificates to their planned times, rate and value rows to the payback target from the minute they
+  open, judged on seeds 101 to 120 as well as the matrix's five (`tools/balance/fit.ts`).
 - At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
@@ -158,6 +160,26 @@
   candy model key in tests/content/tables.test.ts, the pops and the crackle in tests/sound/bank.test.ts,
   the screen 'candy-chain' (docs/screenshots/m4/, opened).
 
+- The small moments on screen (D142): the giant hand brings the coffee mug in over a spot near the
+  player and the key light dims; a drop swells at the rim, lets go and falls with its shadow gathering,
+  and splashes into a crown of droplets and a coffee puddle over the tiles it took, which dries to a ring
+  and fades; the drip now falls in the rules too (it lands 150 ticks after the lift; schema 4 keeps a
+  drip on its way). The housefly (0.24 m) flies in buzzing, lands a few steps off, sits and fidgets as
+  long as it takes, and flies off when walked up to, leaving its tip; a fly never lands among the Pass
+  furniture (a rule change: `propAt`). The lunch rush hangs a tag under the rail until the ticket it
+  doubles prints, stamped, and rings the bell twice. HUD pops and a first hint for the drip and the fly;
+  nothing counts down. Tests: tests/rules/moments.test.ts (21), tests/e2e/moments.spec.ts (the drip, the
+  fly walked up to with the W key, the rush, each checking that nothing on the HUD reads like a clock;
+  2.7 min), the sounds in tests/sound/bank.test.ts, the screens 'drip-fall' (the giant hand and the mug
+  overhead, the drop under the rim), 'drip' and 'fly' (docs/screenshots/m4/, opened). MOM-001 to 005 are
+  done.
+- Balance after the moments (D143): a payback longer than a whole game counts as none; the ant rate is
+  judged from the colonies with work in reach now; tip jar 2 $4,000 (was $6,000), the zone bonus 20%,
+  30%, 40% (was 10%, 20%, 30%), tile bonus 2 $12 (was $15). The house seed meets every gated band; the
+  matrix misses on seed 33 only (the posts-to-Glazier gap, 18:48, and tile bonus 2 at 3.1 times; at
+  eb07dd01 it missed on 33 and 44); 11 of 20 more seeds meet every band (9 before). The five causes
+  of what is left are in D143 and are the refit's job.
+
 ### Open in M4
 - The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the
   interface pass in M6 may show the fork there instead.
@@ -165,8 +187,10 @@
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
-- The first ant rate level reads up to 2.9 times its half hour's median payback (limit about 3) and the
-  first zone bonus 2.5: close; M5 tunes the whole economy against every band.
+- The matrix misses on seed 33 (D143), and on 20 more seeds 9 of 20 miss a gated band: the start
+  median when the first buy is random, levels that open long before their time, the second hour's
+  income outgrowing its prices, the stretch between the zipline and the Glazier, a tool's levels after
+  it is put away. The refit before the M4 exit takes them on.
 - Tips are about a third of the house seed's income late in the second hour (a lunch-rush find order, a
   find that pays dollars and the housefly in ten minutes): M5 weighs the tip jar's last two levels.
 - Reported until M5 (read over the whole run): a find every 10:10-12:12 (band 10 to 12 minutes), stars

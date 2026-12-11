@@ -22,6 +22,9 @@ import { TICKETS } from '../content/tickets.ts';
 import { PERKS } from '../content/perks.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
+import { MOMENTS } from '../content/moments.ts';
+import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
+import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
@@ -82,6 +85,35 @@ export interface TestHooks {
   candyView(): { sparks: number; bursts: number; blasts: number; drawn: number };
   /** What the renderer shows of the finds: drawn on the glaze, glints, rising, standing on the shelf; and where find `k` is drawn (world). */
   findsView(k?: number): { drawn: number; glints: number; lifting: number; shelved: number; at: [number, number, number] | null; lies: [number, number] | null };
+  /**
+   * Staging: bring small moment `id` ('mugDrip', 'housefly', 'lunchRush') due on the next tick, as its
+   * clock running out would. Throws if its clock has not started (the counter is below its threshold), or
+   * while a fly waits (for the fly) or a drip is on its way (for the drip).
+   */
+  momentNow(id: string): void;
+  /**
+   * The small moments as shown and heard: the drip (seconds since the mug was lifted, -1 for none, where it
+   * lands, and
+   * what the renderer drew: the mug, the drop, its shadow's darkness, how wet the puddle is, droplets in
+   * the air, how much the light is dimmed), the fly (its pose, whether it is drawn flying or rubbing its
+   * legs, its clock's flights and fidgets so far) and the level of its buzz.
+   */
+  momentsView(): {
+    since: number;
+    dripAt: [number, number];
+    mug: boolean;
+    drop: boolean;
+    shade: number;
+    puddle: number;
+    splash: number;
+    dim: number;
+    fly: FlyPose;
+    drawn: boolean;
+    flying: boolean;
+    rubbing: boolean;
+    counts: { in: number; follow: number; out: number; hops: number; turns: number; rubs: number };
+    buzz: number;
+  };
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
@@ -290,8 +322,13 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // owned catalog levels by item id (only those above zero)
         levels: Object.fromEntries(CATALOG.flatMap((c, i) => (s.levels[i] > 0 ? [[c.id, s.levels[i]]] : []))),
         screen: screens?.current() ?? null,
+        // small moments: a fly waiting (1: yes) and the tip it carries, the lunch rush waiting (1: yes)
+        fly: s.fly,
+        flyMc: s.flyMc,
+        rush: s.rush,
         // order tickets: the ids on the rail, slot by slot, and how many have been filled
         rail: s.rail.map((rt) => TICKETS[rt.k].id),
+        railTips: s.rail.map((rt) => rt.tip),
         filled: s.ticketState.filter((x) => x === TICKET_DONE).length,
         // Gold Stars free to spend and earned in all, the perks held (ids), and the milestones passed
         stars: { free: starsFree(s), earned: starsEarned(s) },
@@ -483,6 +520,35 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const sim = need().sim;
       const lies: [number, number] | null = k === undefined || !sim.world.finds[k] ? null : [findU(sim, k), findV(sim, k)];
       return { drawn: fv.drawn, glints: fv.glints, lifting: fv.lifting, shelved: fv.shelved, at: at ? [at.x, at.y, at.z] : null, lies };
+    },
+    momentNow(id) {
+      const s = need().sim.s;
+      const k = MOMENTS.findIndex((m) => m.id === id);
+      if (k < 0) throw new Error(`no moment ${id}`);
+      if (s.momentLeft[k] < 0) throw new Error(`moment ${id} has not started: fewer than ${MOMENTS[k].from} sprinkles removed`);
+      if (k === MOMENT_FLY && s.fly !== 0) throw new Error('a fly is already waiting');
+      if (k === MOMENT_MUG && s.dripLeft !== 0) throw new Error('a drip is already on its way');
+      s.momentLeft[k] = 1;
+    },
+    momentsView() {
+      const game = need();
+      const m = game.parts.renderer.moments;
+      return {
+        since: game.drip.since,
+        dripAt: [game.drip.u, game.drip.v],
+        mug: m.seen.mug,
+        drop: m.seen.drop,
+        shade: m.seen.shade,
+        puddle: m.seen.puddle,
+        splash: m.seen.splash,
+        dim: m.dim,
+        fly: { ...game.fly.pose },
+        drawn: m.seen.fly,
+        flying: m.seen.flying,
+        rubbing: m.seen.rubbing,
+        counts: { ...game.fly.counts },
+        buzz: game.parts.sfx.buzzLevel,
+      };
     },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));

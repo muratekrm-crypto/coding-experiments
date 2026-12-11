@@ -219,7 +219,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
         case 'perk':
           if (e.on) firstOf('system.perks', t, 'system: the first perk');
           break;
-        case 'drip':
+        case 'mugLifted':
         case 'flyLanded':
         case 'lunchRush':
           firstOf('system.moments', t, 'system: the first small moment');

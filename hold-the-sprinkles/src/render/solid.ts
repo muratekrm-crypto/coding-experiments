@@ -5,7 +5,7 @@
 //   gloss 0..1     matte to shiny; above 0.8 the surface reads as metal (chrome)
 //   gloss 2..3     unlit and glowing (neon, lamps): brightness is gloss - 1
 
-import { DoubleSide, FrontSide, GLSL3, RawShaderMaterial, type IUniform, type Texture } from 'three';
+import { DoubleSide, FrontSide, GLSL3, RawShaderMaterial, Vector3, type IUniform, type Texture } from 'three';
 import { HEADER, LIGHTING } from './glsl.ts';
 
 const VERT = /* glsl */ `
@@ -46,6 +46,12 @@ in vec2 vUv;
 uniform sampler2D uMap;
 #endif
 uniform float uFogScale;
+#ifdef USE_BOUNCE
+// Light the glaze throws back up at something hanging over it (the giant's mug): the way down to the
+// glaze, and the colour.
+uniform vec3 uBounceDir;
+uniform vec3 uBounceCol;
+#endif
 out vec4 fragColor;
 void main() {
   vec3 n = normalize(vN);
@@ -70,23 +76,36 @@ void main() {
     float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
     vec3 env = envColor(reflect(-V, n));
     vec3 diff = albedo * diffuseLight(n);
+#ifdef USE_BOUNCE
+    float bw = max(dot(n, uBounceDir) * 0.7 + 0.3, 0.0);
+    diff += albedo * uBounceCol * bw * bw;
+#endif
     vec3 spec = uKeyCol * specTerm(n, V, uKeyDir, mix(14.0, 200.0, gloss)) * gloss * 0.5
               + uFillCol * specTerm(n, V, uFillDir, mix(10.0, 80.0, gloss)) * gloss * 0.15;
     vec3 dielectric = diff + spec + env * fres * gloss * 0.6;
     vec3 metallic = albedo * (env * 1.15 + diff * 0.25) + spec * albedo;
-    col = mix(dielectric, metallic, metal);
+    col = mix(dielectric, metallic, metal) * shadeAt(vWorld);
   }
   col = applyFog(col, length(uCamPos - vWorld) * uFogScale);
   fragColor = finalize(col);
 }
 `;
 
-export function makeSolidMaterial(shared: Record<string, IUniform>, hdr: boolean, opts: { map?: Texture; doubleSide?: boolean; noFog?: boolean } = {}): RawShaderMaterial {
+export function makeSolidMaterial(
+  shared: Record<string, IUniform>,
+  hdr: boolean,
+  opts: { map?: Texture; doubleSide?: boolean; noFog?: boolean; bounce?: boolean } = {},
+): RawShaderMaterial {
   const defines: Record<string, number> = {};
   if (hdr) defines.HDR_TARGET = 1;
   if (opts.map) defines.USE_MAP = 1;
+  if (opts.bounce) defines.USE_BOUNCE = 1;
   const uniforms: Record<string, IUniform> = { ...shared, uFogScale: { value: opts.noFog ? 0 : 1 } };
   if (opts.map) uniforms.uMap = { value: opts.map };
+  if (opts.bounce) {
+    uniforms.uBounceDir = { value: new Vector3(0, -1, 0) };
+    uniforms.uBounceCol = { value: new Vector3(0, 0, 0) };
+  }
   return new RawShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: VERT,

@@ -118,9 +118,9 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'convenience', values: [1], price: [600_000], requires: [['crew.swarm', 2]], worth: 0.03, planned: true },
   { id: 'paper.cert', branch: 'paperwork', group: 'certs', kind: 'cert', zones: [2, 3, 4, 5, 6, 7, 8, 9, 10], price: [50, 400, 3000, 15_000, 40_000, 300_000, 800_000, 1_200_000, 4_000_000] },
   { id: 'paper.raise', branch: 'paperwork', group: 'pay', stat: 'raiseMult', kind: 'value', values: [1.2, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75], price: [3, 15, 60, 150, 800, 3000, 12_000, 100_000], requires: [['brush.unlock', 1]] },
-  { id: 'paper.tileBonus', branch: 'paperwork', group: 'pay', stat: 'tileBonus', kind: 'value', values: [0.1, 0.15, 0.2, 0.25, 0.3], price: [3, 15, 200, 1000, 8000], requires: [['brush.radius', 1]] },
-  { id: 'paper.zoneBonus', branch: 'paperwork', group: 'pay', stat: 'zoneBonus', kind: 'value', values: [0.1, 0.2, 0.3], price: [50, 600, 20_000], requires: [['paper.cert', 1]] },
-  { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.25, 1.5, 1.8, 2.2], price: [3000, 6000, 30_000, 400_000], requires: [['paper.cert', 3]] },
+  { id: 'paper.tileBonus', branch: 'paperwork', group: 'pay', stat: 'tileBonus', kind: 'value', values: [0.1, 0.15, 0.2, 0.25, 0.3], price: [3, 12, 200, 1000, 8000], requires: [['brush.radius', 1]] },
+  { id: 'paper.zoneBonus', branch: 'paperwork', group: 'pay', stat: 'zoneBonus', kind: 'value', values: [0.2, 0.3, 0.4], price: [50, 600, 20_000], requires: [['paper.cert', 1]] },
+  { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.25, 1.5, 1.8, 2.2], price: [3000, 4000, 30_000, 400_000], requires: [['paper.cert', 3]] },
   { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 500, 4000, 15_000, 80_000], requires: [['tweezers.speed', 3]] },
 ];
 

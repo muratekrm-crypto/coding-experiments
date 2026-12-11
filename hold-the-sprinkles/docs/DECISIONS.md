@@ -1419,3 +1419,116 @@ Numbered, newest last. One or two sentences of reasoning each.
     checked on made frames (tests/tools/flash.test.ts: a large area blinking 10, 4 and 2 times a second,
     a small one, a faint one, a one-off change and a spreading wave), and the frames are read by a small
     PNG reader (tools/png.ts) checked against every row filter. The gust half of the test is M5's.
+- **D142. The small moments on screen: the mug and its drip, the housefly, the lunch rush.** What a
+  maintainer would otherwise have to guess (M4, task 54b). The rules are D134's; this is how they are
+  seen and heard, and the two rule changes the picture needed.
+  - *The drip falls in the rules.* The mug being lifted is an event of its own (`mugLifted`, with where
+    the drip will land), and the drip lands `landSecs` (2.5 s, 150 ticks) later (`drip`): the tiles go,
+    paid, on the tick the drop splashes, so the counter drops with the splash and not before. Meanwhile
+    the state holds the drip on its way (`dripTiles`, `dripLeft`), and it takes only what is still open
+    when it lands. Schema 4 has not been released, so it gained the two fields in place rather than
+    becoming 5: a schema 3 save starts with no drip on its way; refused are a drip with no tiles, more
+    than four, repeats, tiles outside certified zones or beyond the cluster's 4 m of the first, a fall
+    longer than 150 ticks, or one before the clock started.
+  - *The show* (presentation only, DRIP_SHOW in src/content/moments.ts, seconds from the lift): the
+    giant hand brings the mug in over the spot (1.2 s) and the key light dims by 16% while it is
+    overhead; a drop swells at the rim from 0.85 s and lets go at 1.4 s, its shadow gathering on the
+    glaze as it falls (one shared shade uniform darkens the glaze, the sprinkles and the props under
+    it); at 2.5 s it splashes into a crown of twenty droplets (9 to 23 cm across) and a coffee puddle drawn in the
+    donut's own shader over the tiles it took (a smooth union of their rectangles with a noisy edge);
+    the mug is taken away, the puddle dries in 4 s to a darker ring that fades by 7 s. The coffee's
+    reflection of the sky is kept low and warm, so that it reads as coffee at a glancing look and not as
+    grey water. The hand and the mug are built now (M4), not in M6, because the moment is nothing
+    without them. The mug alone is lit with a bounce from the glaze below it (its underside was the cold
+    ground colour of the fill light) and has an unglazed foot ring, as a mug has.
+  - *The housefly* is 0.24 m long: a true housefly would be invisible on a donut whose sprinkles are 7.7
+    cm, and this size reads from six metres and is still a fly. It flies in from 5 m off and 3.2 m up in
+    1.1 s, sits with its wings folded, and every 1.1 to 3.4 s turns, rubs its front legs or hops a
+    step; shooed, it flies off and up in 1.5 s; following the player, it flies to where the rules put
+    it down at 7 m/s. Its buzz plays exactly while its wings beat, louder the nearer (gone beyond about
+    12 m), and its tip rings the register.
+  - *One clock each.* The drip and the fly between ticks are two small clocks in src/app/moments.ts
+    (DripClock, FlyClock) that turn the rules' few numbers into where things are this frame; the picture
+    and the sound both read them, so the drop is heard to fall as it is seen to let go and the fly is
+    heard exactly while its wings beat. They run on world time and decide nothing.
+  - *A fly never lands among the furniture of the Pass* (a rule change): a spot where a player could not
+    stand (`propAt`, the props' footprints grown by the player's radius) is passed over like a spot
+    beyond the certified line, because a fly there sat inside a prop, out of sight and out of reach.
+    Every other spot can be walked up to: the props are all narrower than the 1.5 m that shoos it.
+  - *The lunch rush* hangs a tag under the rail, LUNCH RUSH · next ticket ×2, until the ticket it
+    doubles prints, stamped; the bell at the Pass rings twice as it starts.
+  - *The HUD:* the drip's money pops with "the drip", the fly's with "tip"; the first drip and the first
+    fly each bring a one-line hint. Nothing counts down.
+  - *Tests.* tests/rules/moments.test.ts (21; new: the drip falls before it lands, takes what is still
+    open, saves with a drip on its way, a fly never lands among the furniture) and
+    tests/e2e/moments.spec.ts (the drip from the lift to the faded ring, the fly from flying in to its
+    tip by walking up to it with the W key, the rush's tag, bells and stamped ticket). Under the
+    software renderer a frame costs 0.25 to 0.75 s at 1280 x 720, so the browser tests render the slow
+    stretches at a few frames a second; the fly test stands the player out on the open frosting first,
+    so that the walk up to the fly can be a straight one.
+- **D143. Two payback estimates fixed, four levels repriced or re-weighted, and what the matrix still
+  misses.** The small moments (D142) delay the drip by 150 ticks, which reshuffles every run, and the
+  matrix had not been run since the M4 systems went in: at eb07dd01 it already missed on seed 33 (tile
+  bonus 2 at 3.3 times its half hour's median) and seed 44 (the median rise: 19:57 for 60-90, 15:18 for
+  90-120). With the moments it missed on the house seed (zone bonus 1, 3.3 times), seed 11 (vac suction
+  6, 212 times) and seed 33.
+  - *A payback longer than a whole game is no payback* (`NEVER_SECS`, five hours, in
+    tools/balance/design.ts): the reference's choices and the band treat it as none in view. Seed 11 had
+    put the vac away for the Glazier when it bought vac suction 6 as its best payback: 4,240 minutes,
+    from half a second of the vac in its two minutes of play. The catalog card already says "over an
+    hour" past 3,600 s.
+  - *The ant rate is judged from the colonies that have work in reach now* (src/sim/econ.ts), not from
+    the ants' take over the window divided by every colony's capacity for the whole window: that read a
+    colony placed partway through the window as idle for the time before it was placed, and so the
+    first rate levels, bought soon after a new colony, as up to a fifth worse than they are. Seed 22's
+    ant rate 1 at 24:58 read 23.5 minutes (3.5 times); it now reads 18.5. A colony with nothing in
+    reach still counts for nothing, and before the first is placed one is assumed.
+  - *Tip jar level 2: $6,000 to $4,000.* It opens the moment level 1 is bought and adds a fifth to the
+    tips where level 1 added a quarter, so at twice the price it paid back two and a half times slower
+    than level 1 at its opening. Seed 44 bought it at 1:10:03 as the best of what it could afford
+    (everything better cost $8,000 or more): 58.6 minutes, 3.0 times. At $4,000 it is about 1.7 times
+    level 1's.
+  - *Zone bonus: 10%, 20%, 30% to 20%, 30%, 40%.* Level 1 cannot cost less than the $50 zone 2
+    certificate it requires (the brief's path rule, tests/rules/economy.test.ts; a $25 price was tried
+    and is refused by that test), and at 10% it paid for itself in 22 to 30 minutes when it opens at 19
+    to 22 minutes, where the half hour's median is 6.5 to 9: the house seed's random buy at 21:29 was
+    3.4 times. On the house seed a zone bonus of 10% paid $50 for zone 1 at 0:29 and $384 for zone 2 at
+    0:53: a tenth of a zone is 0.6 to 0.8 minutes of income, once. The next levels keep their 10-point
+    steps. (20%, 35%, 50% was tried: the faster second hour made the 90-120 median fall below four
+    fifths of the 60-90 one on seeds 11 and 22.)
+  - *Tile bonus level 2: $15 to $12*, the first half hour's poorest buy (seed 33's random buy at 14:22
+    was 3.2 times; it is now 3.1, still a miss). Tile bonus 3 at $100 was tried and dropped: with $142
+    in hand at 28:24 and nothing else affordable, it became the house seed's best payback, 27 minutes,
+    4.1 times.
+  - *Results.* The house seed meets every gated band (`npm run check`). The matrix (55 runs) misses
+    twice, both on seed 33: the longest gap between new things, 18:48 (suction posts at 1:34:38, the
+    Glazier at 1:53:26), and tile bonus 2 at 14:22, 3.1 times. On 20 more seeds (101 to 120, the
+    reference to 2:02) 11 meet every gated band; at eb07dd01, 9.
+  - *What is left, for the refit at the M4 exit* (after 54c, whose perks move the economy again). The
+    misses on the extra seeds have five causes, and none is one level's price:
+    1. The random fifth buys levels that open long before their planned time (tile bonus 2 and 3, the
+       zone bonus, tip jar 2, ant rate 1 and 2). A level that adds 4 or 5% of income, affordable with one
+       to three minutes of income in hand, pays back in 25 to 75 minutes, against three times a first-hour
+       median of 20 to 40.
+    2. From about 1:30 income outgrows the second hour's prices (the Glazier, the posts, the busbots'
+       levels): the 90-120 median falls below four fifths of the 60-90 one on 2 of the 20 seeds. A zone
+       bonus paid inside the two-minute window also shortens every estimate in it (with the 20/35/50%
+       zone bonus, leaving zone bonuses out of the window cleared the rise on four of the five runs
+       that missed it and brought three new misses elsewhere).
+    3. Between the zipline (1:23 to 1:29 on the matrix's seeds) and the Glazier (1:50 to 1:53) there
+       are only zone 6 and the posts, and zone 6 comes 10 to 19 minutes before its planned 1:42: the
+       posts-to-Glazier gap is 16:35 on seed 119 and 18:48 on seed 33. D121 expected tickets and finds
+       to fill such gaps, but the band counts only the first of each (the brief's "something new");
+       they fill the closed-loop band instead.
+    4. The start band's median is the mean of two levels when the first purchase is a random one: 2:51
+       on 5 of 20 seeds, as at eb07dd01.
+    5. A tool's levels stay on offer after the tool is put away (vac suction 5 after the Glazier: 10.6
+       times on seed 113). The other outliers on the 20 seeds are brush radius 1 at 5:57 (3.5 times),
+       scraper width 2 at 40:15 (3.2) and suction posts 1 at 1:56:41 (3.0), all random buys.
+    The planned remedy is the refit D121 left to this pass: `tools/balance/fit.ts` with unlocks and
+    certificates priced to their planned times and rate and value rows to the payback target from the
+    minute they open, judged on these 20 seeds as well as the matrix's five.
+  - *The test build reaches tools/balance/design.ts now* (the hooks' fixtures play the bot, whose
+    policies read `NEVER_SECS`), and its script block read `process.argv` as the module loaded: every
+    page of the test build stopped with "process is not defined" (the boot smoke test caught it). The
+    block now runs only where there is a `process`.

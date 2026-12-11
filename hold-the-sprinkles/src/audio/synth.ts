@@ -743,6 +743,110 @@ export function crackleLoop(): Float32Array {
   return level(buf, 0.3);
 }
 
+/**
+ * The housefly's buzz: a reedy hum at its wingbeat, about 190 a second, that
+ * wavers in pitch and level. One second, loopable without a seam: every tone
+ * and every wobble fits whole cycles in it.
+ */
+export function buzzLoop(): Float32Array {
+  const buf = new Float32Array(len(1.0));
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const ph = 2 * Math.PI * 190 * t + 0.9 * Math.sin(2 * Math.PI * 3 * t) + 0.4 * Math.sin(2 * Math.PI * 7 * t + 0.6);
+    let saw = 0;
+    for (let k = 1; k <= 12; k++) saw += Math.sin(k * ph) / k ** 0.9;
+    const am = 0.75 + 0.15 * Math.sin(2 * Math.PI * 11 * t) + 0.1 * Math.sin(2 * Math.PI * 23 * t + 1.3);
+    buf[i] = saw * am;
+  }
+  loopFilter(buf, 'bp', 700, 0.5);
+  loopFilter(buf, 'lp', 3800, 0.7);
+  return level(buf, 0.26);
+}
+
+/**
+ * The giant hand lifts the mug: a deep knock of china leaving the counter,
+ * the air of something very large passing over, and the coffee sloshing.
+ */
+export function mugLift(): Float32Array {
+  const dur = 1.7;
+  const buf = new Float32Array(len(dur));
+  const n = new Noise(4242);
+  let low = 0;
+  let band = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // china: a low knock with a few inharmonic partials ringing briefly
+    const f = 92;
+    const knock = (Math.sin(2 * Math.PI * f * t) + 0.45 * Math.sin(2 * Math.PI * f * 2.76 * t) * Math.exp(-t / 0.12) + 0.25 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t / 0.06)) * Math.exp(-t / 0.22);
+    // the air: low noise swelling and settling over the second that follows
+    const fc = 180 + 260 * Math.sin(Math.PI * Math.min(1, t / 1.3));
+    const g = 2 * Math.sin((Math.PI * fc) / SAMPLE_RATE);
+    const high = n.next() - low - 0.7 * band;
+    band += g * high;
+    low += g * band;
+    const air = band * Math.sin(Math.PI * Math.min(1, t / 1.5)) ** 2 * 0.9;
+    // the coffee: a slosh in slow waves
+    const slosh = t > 0.15 ? n.next() * (0.5 + 0.5 * Math.sin(2 * Math.PI * 2.3 * t)) * Math.exp(-(t - 0.15) / 0.45) * 0.35 : 0;
+    buf[i] = knock * 0.9 + air + slosh;
+  }
+  biquad(buf, 'lp', 1800, 0.7);
+  return finish(buf, 0.42, 60, 1);
+}
+
+/** The drop lets go: a soft falling whistle, the length of its fall. */
+export function dripFall(): Float32Array {
+  const dur = 1.05;
+  const buf = new Float32Array(len(dur));
+  let phase = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const x = t / dur;
+    const f = 1500 * (520 / 1500) ** (x * x) * (1 + 0.012 * Math.sin(2 * Math.PI * 6 * t));
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const env = Math.min(1, t / 0.08) * (0.7 + 0.3 * x);
+    buf[i] = (Math.sin(phase) + 0.08 * Math.sin(2 * phase)) * env;
+  }
+  return finish(buf, 0.2, 45, 2);
+}
+
+/**
+ * The drop lands: a deep plop, the splatter of it, a few droplets coming
+ * down, and the coffee fizzing into the glaze.
+ */
+export function splash(): Float32Array {
+  const dur = 1.6;
+  const buf = new Float32Array(len(dur));
+  const n = new Noise(5353);
+  let phase = 0;
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // the plop: a bubble's tone rising as it closes
+    const f = 170 + 280 * (1 - Math.exp(-t / 0.05));
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const plop = Math.sin(phase) * (1 - Math.exp(-t / 0.002)) * Math.exp(-t / 0.09);
+    const splat = n.next() * Math.exp(-t / 0.07) * 0.8;
+    const fizz = n.next() * Math.min(1, t / 0.15) * Math.exp(-t / 0.5) * 0.12;
+    buf[i] = plop + splat + fizz;
+  }
+  biquad(buf, 'lp', 5200, 0.7);
+  // droplets landing round about
+  for (const [at, fq, a] of [
+    [0.16, 1350, 0.35],
+    [0.23, 1720, 0.25],
+    [0.31, 1180, 0.3],
+    [0.42, 1960, 0.18],
+    [0.55, 1500, 0.14],
+  ] as const) {
+    const start = Math.floor(at * SAMPLE_RATE);
+    for (let i = start; i < buf.length; i++) {
+      const t = (i - start) / SAMPLE_RATE;
+      if (t > 0.06) break;
+      buf[i] += a * Math.sin(2 * Math.PI * fq * (1 + 2 * t) * t) * Math.exp(-t / 0.012);
+    }
+  }
+  return finish(buf, 0.5, 40, 0.5);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -779,6 +883,10 @@ export type SoundName =
   | 'sting'
   | 'dowse'
   | 'crackle'
+  | 'buzz'
+  | 'mug'
+  | 'dripFall'
+  | 'splash'
   | `pop${number}`
   | `tick${number}`;
 
@@ -822,5 +930,9 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('dowse', dowse());
   for (let i = 0; i < CANDY_POPS; i++) m.set(`pop${i}`, candyPop(i));
   m.set('crackle', crackleLoop());
+  m.set('buzz', buzzLoop());
+  m.set('mug', mugLift());
+  m.set('dripFall', dripFall());
+  m.set('splash', splash());
   return m;
 }

@@ -11,8 +11,9 @@ import { TAU, dcos, dsin, wrapTau } from './dmath.ts';
 import { recentIncome } from './finds.ts';
 import { R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileAt, tileCenterU, tileCenterV } from './geom.ts';
 import { rngFloat, rngInt } from './hash.ts';
+import { propAt } from './player.ts';
 import { pay, sweepTile } from './removal.ts';
-import { SRC_MOMENT, type Sim } from './state.ts';
+import { SRC_MOMENT, TICK_HZ, type Sim } from './state.ts';
 import { travelling } from './travel.ts';
 
 /** The three moments' places in the table. */
@@ -25,7 +26,7 @@ const TICKS_PER_MIN = 3600;
 const RETRY_TICKS = TICKS_PER_MIN;
 /** Keeps a landing fly off the very edge of the frosting (radians of v). */
 const EDGE = 0.01;
-/** How many spots a fly tries before it gives up landing this time (a spot must be on certified ground). */
+/** How many spots a fly tries before it gives up landing this time (a spot must be on certified ground, clear of the furniture). */
 const LAND_TRIES = 8;
 
 /** Ticks of play until moment k comes due again: its spacing, drawn between its two numbers. */
@@ -39,9 +40,13 @@ export function momentLeftMax(k: number): number {
   return Math.round(MOMENTS[k].every[1] * TICKS_PER_MIN);
 }
 
-/** One tick of play: the clocks run, a moment that is due happens, a fly waiting is watched. */
+/** Ticks from the mug being lifted to its drip landing. */
+export const DRIP_FALL_TICKS = Math.round(MOMENTS[MOMENT_MUG].params.landSecs * TICK_HZ);
+
+/** One tick of play: a drip on its way falls, the clocks run, a moment that is due happens, a fly waiting is watched. */
 export function updateMoments(sim: Sim): void {
   const s = sim.s;
+  if (s.dripLeft > 0 && --s.dripLeft === 0) landDrip(sim);
   const removed = TOTAL_SPRINKLES - s.remaining;
   for (let k = 0; k < MOMENTS.length; k++) {
     const m = MOMENTS[k];
@@ -50,8 +55,9 @@ export function updateMoments(sim: Sim): void {
       if (removed >= m.from) s.momentLeft[k] = spacing(sim, k);
       continue;
     }
-    // the next fly waits until this one has been shooed
+    // the next fly waits until this one has been shooed, the next drip until this one has landed
     if (k === MOMENT_FLY && s.fly !== 0) continue;
+    if (k === MOMENT_MUG && s.dripLeft !== 0) continue;
     s.momentLeft[k] = Math.max(0, s.momentLeft[k] - (m.rate === undefined ? 1 : sim.d[m.rate]));
     if (s.momentLeft[k] > 0) continue;
     s.momentLeft[k] = happen(sim, k) ? spacing(sim, k) : RETRY_TICKS;
@@ -60,7 +66,7 @@ export function updateMoments(sim: Sim): void {
 }
 
 function happen(sim: Sim, k: number): boolean {
-  if (k === MOMENT_MUG) return drip(sim);
+  if (k === MOMENT_MUG) return lift(sim);
   if (k === MOMENT_FLY) return land(sim);
   return rush(sim);
 }
@@ -72,13 +78,13 @@ function dripTakes(sim: Sim, t: number): boolean {
 }
 
 /**
- * The giant hand lifts the mug: a drip lands on a tile the drip may take within
- * `nearMetres` of the player (any of them, by the stream), and dissolves it and
- * the nearest such tiles around it, `tiles` in all, each finished as by Clean
- * Sweep and paid at its zone's rate, to nobody's account (SRC_MOMENT). With no
- * such tile near (or the player in a tube), it looks again a minute later.
+ * The giant hand lifts the mug: a drip falls toward a tile the drip may take
+ * within `nearMetres` of the player (any of them, by the stream), for it and the
+ * nearest such tiles around it, `tiles` in all. It lands `landSecs` later
+ * (landDrip). With no such tile near (or the player in a tube), it looks again
+ * a minute later.
  */
-function drip(sim: Sim): boolean {
+function lift(sim: Sim): boolean {
   const s = sim.s;
   if (travelling(sim)) return false;
   const p = MOMENTS[MOMENT_MUG].params;
@@ -90,12 +96,27 @@ function drip(sim: Sim): boolean {
     if (tiles.length >= p.tiles) break;
     if (t !== first && dripTakes(sim, t)) tiles.push(t);
   }
+  s.dripTiles = tiles;
+  s.dripLeft = DRIP_FALL_TICKS;
+  sim.ev.push({ t: 'mugLifted', tiles: tiles.slice(), u: tileCenterU(first), v: tileCenterV(first), ticks: DRIP_FALL_TICKS });
+  return true;
+}
+
+/**
+ * The drip lands: each of its tiles that is still open (the player may have
+ * finished one meanwhile) is finished as by Clean Sweep and paid at its zone's
+ * rate, to nobody's account (SRC_MOMENT). It lands even when none is: the drip
+ * has fallen, and that is all.
+ */
+function landDrip(sim: Sim): void {
+  const s = sim.s;
   const r0 = s.remaining;
   const v0 = s.valueBy[SRC_MOMENT];
+  const tiles = s.dripTiles.filter((t) => dripTakes(sim, t));
   for (const t of tiles) sweepTile(sim, t, SRC_MOMENT);
+  s.dripTiles = [];
   s.momentN[MOMENT_MUG]++;
   sim.ev.push({ t: 'drip', tiles, n: r0 - s.remaining, mc: s.valueBy[SRC_MOMENT] - v0 });
-  return true;
 }
 
 /**
@@ -121,8 +142,10 @@ function certifiedAt(sim: Sim, u: number, v: number): boolean {
 
 /**
  * Put the fly down between `landMin` and `landMetres` from the player, on the
- * frosting of a certified zone (nothing points at anything beyond the line):
- * the first of a few spots drawn from the stream that is both. False when none was.
+ * frosting of a certified zone (nothing points at anything beyond the line),
+ * and somewhere the player can stand, not among the furniture of the Pass,
+ * where it would sit inside a prop, out of sight and out of reach: the first of
+ * a few spots drawn from the stream that is all three. False when none was.
  */
 function placeFly(sim: Sim): boolean {
   const s = sim.s;
@@ -133,7 +156,7 @@ function placeFly(sim: Sim): boolean {
     const v = s.p.v + (d * dsin(a)) / R_TUBE;
     if (Math.abs(v) > V_MAX - EDGE) continue;
     const u = wrapTau(s.p.u + (d * dcos(a)) / ringAt(0.5 * (s.p.v + v)));
-    if (!certifiedAt(sim, u, v)) continue;
+    if (!certifiedAt(sim, u, v) || propAt(u, v)) continue;
     s.fly = 1;
     s.flyU = u;
     s.flyV = v;

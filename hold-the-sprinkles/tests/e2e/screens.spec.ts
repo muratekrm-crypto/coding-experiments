@@ -16,6 +16,9 @@
 import { mkdirSync } from 'node:fs';
 import { BLOCKS_U, BTN_FORK, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
 import { FINDS } from '../../src/content/finds.ts';
+import { DRIP_SHOW, MOMENTS } from '../../src/content/moments.ts';
+import { DRIP_FALL_TICKS } from '../../src/sim/moments.ts';
+import { TICK_HZ } from '../../src/sim/state.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
@@ -177,6 +180,34 @@ const LOSTFOUND_OPEN = `${TICKET_WAITING}
 
 /** A find of zone 3, away from the Pass. */
 const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
+
+/**
+ * Every zone certified (bought at the Pass), `prep` run, enough sprinkles gone for the small moments'
+ * clocks to have started, the first stars' hints gone, and moment `id` brought due and started (`settle`
+ * seconds on: the drip's clock picks it up a few ticks after the rules start it). Then the player is stood
+ * `metres` off the spot the moment chose (the drip's, or where the fly came down), on the line back to
+ * where they were turned `turn` radians about the spot, looking at it. The mug keeps the bearing it came
+ * in on from where the player was when the drip began. Runs in the page.
+ */
+const momentStage = (id: string, settle: number, metres: number, prep = '', turn = 0): string => `${own([ALL_CERTS])}
+  h.overlay('none');
+  ${prep}
+  h.crewRemove(${Math.max(...MOMENTS.map((m) => m.from)) + 1_000});
+  h.advance(9, 2);
+  h.momentNow('${id}');
+  h.advance(${settle}, 20);
+  const mv = h.momentsView();
+  ${id === 'mugDrip' ? "if (mv.since < 0) throw new Error('the drip has not begun');" : "if (mv.fly.on === 0) throw new Error('no fly has come down');"}
+  const [mu, mvv] = ${id === 'mugDrip' ? 'mv.dripAt' : '[mv.fly.u, mv.fly.v]'};
+  const p0 = h.state().player;
+  const rc = ${R_MAJOR} + ${R_TUBE} * Math.sin(mvv);
+  const du = (p0.u - mu) - 2 * Math.PI * Math.round((p0.u - mu) / (2 * Math.PI));
+  const dx = du * rc, dy = (p0.v - mvv) * ${R_TUBE};
+  const d = Math.hypot(dx, dy);
+  if (d < 0.01) throw new Error('the player is standing on it');
+  const tx = dx * Math.cos(${turn}) - dy * Math.sin(${turn}), ty = dx * Math.sin(${turn}) + dy * Math.cos(${turn});
+  h.teleport(mu + (tx / d) * ${metres} / rc, mvv + (ty / d) * ${metres} / ${R_TUBE});
+  h.lookAt(mu, mvv);`;
 /** Uncover find A and stand `d` metres from it, looking at it, the world drawn on. */
 const BY_FIND_A = (d: number): string => `
   h.uncoverFind(${FIND_A});
@@ -610,6 +641,38 @@ const FIXTURES: Fixture[] = [
       h.advance(0.15, 60);
       const v = h.candyView();
       if (v.bursts === 0 || v.blasts === 0) throw new Error('no chain on screen');`,
+  },
+  // The mug's drip on its way, seen from 35 m off, round on the side of the handle: the giant hand has
+  // brought the coffee mug in over a spot, the light has dimmed, and the drop has let go of the rim.
+  {
+    name: 'drip-fall',
+    stage: `${momentStage('mugDrip', 0.1, 35, '', -0.61)}
+      const c = h.state().camera;
+      h.look(c.yaw - 0.3, c.pitch + 0.42);
+      h.advance(${DRIP_SHOW.detach + 0.7} - h.momentsView().since, 12);
+      const m = h.momentsView();
+      if (!m.mug || !m.drop || m.dim <= 0) throw new Error('no mug or no drop drawn');`,
+  },
+  // The drip a moment after it lands, from 7 m: the crown of droplets, the coffee puddle over the tiles it
+  // took and the money they paid.
+  {
+    name: 'drip',
+    stage: `${momentStage('mugDrip', 0.1, 7)}
+      const c = h.state().camera;
+      h.look(c.yaw, c.pitch + 0.15);
+      h.advance(${DRIP_FALL_TICKS / TICK_HZ + 0.12} - h.momentsView().since, 12);
+      const m = h.momentsView();
+      if (m.splash <= 0 || m.puddle <= 0.5) throw new Error('no splash drawn');`,
+  },
+  // A housefly sitting on the frosting a couple of metres off, as long as it takes; walked up to, it
+  // leaves a tip. Out on the open frosting, clear of the Pass.
+  {
+    name: 'fly',
+    stage: `${momentStage('housefly', 1.5, 2.3, `h.teleport(${14 / R_MAJOR}, 0);`)}
+      h.advance(8, 2);
+      const m = h.momentsView();
+      if (!m.drawn || m.flying) throw new Error('no fly sitting on screen');
+      if (h.state().fly !== 1) throw new Error('the fly left');`,
   },
   {
     // Half way down a tube between two placed inlets.

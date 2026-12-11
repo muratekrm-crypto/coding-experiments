@@ -282,6 +282,8 @@ const SCHEMA4_FIELDS = [
   'flyV',
   'flyMc',
   'rush',
+  'dripTiles',
+  'dripLeft',
 ];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
 

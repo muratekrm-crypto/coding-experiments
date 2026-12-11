@@ -52,6 +52,7 @@ import {
   type Sim,
   type Window,
 } from '../../src/sim/index.ts';
+import { NEVER_SECS } from './design.ts';
 import type { PolicyId } from './models.ts';
 
 const CERT = catalogIndex(CERT_ITEM);
@@ -109,6 +110,17 @@ function open(sim: Sim, idx: number): boolean {
 
 function price(sim: Sim, idx: number): number {
   return priceMc(CATALOG[idx], sim.s.levels[idx] + 1);
+}
+
+/**
+ * Seconds a cost takes to pay for itself at a gain of g mc a second: never
+ * (Infinity) with no gain, or when it would take longer than a whole game
+ * (NEVER_SECS).
+ */
+function payIn(cost: number, g: number): number {
+  if (!(g > 0)) return Infinity;
+  const s = cost / g;
+  return s > NEVER_SECS ? Infinity : s;
 }
 
 /** Gain in mc a second the policies credit an item with (certificates included). */
@@ -244,7 +256,7 @@ export class Policy {
     const pb = (i: number): number | null => {
       const g = gainOf(sim, i, w);
       if (g === null) return null;
-      return g > 0 ? price(sim, i) / g : Infinity;
+      return payIn(price(sim, i), g);
     };
     const choice = (i: number, why: Why): Choice => ({ idx: i, payback: i === CERT ? null : pb(i), why });
     if (stuck && affordable.includes(CERT)) return choice(CERT, 'stuck');
@@ -302,7 +314,7 @@ export class Policy {
 function certPayback(sim: Sim, w: Window): number | null {
   const g = gainOf(sim, CERT, w);
   if (g === null) return null;
-  return g > 0 ? price(sim, CERT) / g : Infinity;
+  return payIn(price(sim, CERT), g);
 }
 
 /**
@@ -313,7 +325,7 @@ export function policyPayback(sim: Sim, idx: number, w: Window): number | null {
   if (idx === CERT) return certPayback(sim, w);
   const g = gainOf(sim, idx, w);
   if (g === null) return null;
-  return g > 0 ? price(sim, idx) / g : Infinity;
+  return payIn(price(sim, idx), g);
 }
 
 /** Catalog items the policies may consider now or later: built, not maxed, requirements met. */
