@@ -122,9 +122,9 @@ import { NAV_RADIUS, clearSpot, freeSpot, nextWaypoint } from './nav.ts';
 import { Policy, type Choice, type Why } from './policies.ts';
 
 /** Seconds of tool actions that may be banked while moving between patches. */
-const BANK_SECS = 3;
+export const BANK_SECS = 3;
 /** Place a new inlet when the nearest one is farther than this from the work. */
-const PLACE_DIST = 6;
+export const PLACE_DIST = 6;
 /** An inlet with no workable tile this close is "stale" and may be moved. */
 const STALE_DIST = 12;
 /** Without the hookup, move a stale inlet only when the nearest one is this far from the work. */
@@ -155,14 +155,14 @@ const NEAR_ROWS = 20;
 /** A lane plan that has not finished in this many seconds is given up (should not happen). */
 const PLAN_LIMIT = 300;
 /** Where the bot stands to pour into the Pass chute and to open the catalog (inside the chute's reach). */
-const CHUTE_STAND = { x: -0.9, y: 0.35 };
+export const CHUTE_STAND = { x: -0.9, y: 0.35 };
 if (Math.hypot(CHUTE_STAND.x - passProp('chute').x, CHUTE_STAND.y - passProp('chute').y) > passProp('chute').range - 0.2) throw new Error('chute stand point out of reach');
 /** The movable band of v (the player stops short of the frosting's edge). */
-const V_LIMIT = V_MAX - (TOOL_TUNING.edgeMargin + 0.35) / R_TUBE;
+export const V_LIMIT = V_MAX - (TOOL_TUNING.edgeMargin + 0.35) / R_TUBE;
 /** A purchase visit never buys more than this many levels. */
-const MAX_BUYS = 40;
+export const MAX_BUYS = 40;
 /** Purchases besides the unlocks whose first sight earns a reading pause: a new system. */
-const NEW_SYSTEMS = new Set(['carry.hookup', 'legs.pager', 'legs.tubePass', 'legs.zipline', 'crew.planner']);
+export const NEW_SYSTEMS = new Set(['carry.hookup', 'legs.pager', 'legs.tubePass', 'legs.zipline', 'crew.planner']);
 /** The crew manager, hands down: how often it looks at the catalog while it waits at the Pass (seconds). */
 const MANAGE_LOOK = 30;
 /** ... and how long it waits between looks (seconds). */
@@ -170,7 +170,7 @@ const MANAGE_WAIT = 5;
 /** Height of a row of tiles, metres. */
 const ROW_H = 8 * CELL_H;
 /** A housefly is walked over to when it sits within this many metres (it lands 3 to 6 m away). */
-const FLY_DETOUR = 10;
+export const FLY_DETOUR = 10;
 /** A find lying out that the player knows of is fetched within this many metres (the brief's "about 60 m"). */
 export const FIND_DETOUR = 60;
 /** Seen finds are always fetched within this many metres, whatever the habit. */
@@ -259,6 +259,121 @@ function passXY(u: number, v: number, out: number[]): void {
 
 function clamp(x: number, lo: number, hi: number): number {
   return x < lo ? lo : x > hi ? hi : x;
+}
+
+// ----------------------------------------------------------------------------
+// The ticket habits and the brush's count of a disc, as plain functions: the
+// bot uses them, and so do the real-input player's hands in the browser test
+// (through read-only test hooks, src/testhooks/index.ts), so both follow one rule.
+
+/** The tool a hand or tool order asks for (hand-plucking: the tweezers), or -1. */
+export function orderTool(k: number): number {
+  const def = TICKETS[k];
+  if (def.kind === 'hand') return TOOL_TWEEZERS;
+  if (def.kind !== 'tool' || def.tool === undefined) return -1;
+  return TOOLS.findIndex((t) => t.id === def.tool);
+}
+
+/** Is tool t owned? */
+export function ownsTool(sim: Sim, t: number): boolean {
+  const unlock = TOOLS[t].unlock;
+  return unlock === null || sim.d[unlock] >= 1;
+}
+
+/** The zone a player works: the tile's (when a tile is being worked), else the oldest certified zone with work left; 0 if none. */
+export function workZoneOf(sim: Sim, tile: number): number {
+  if (tile >= 0) return sim.world.tileZone[tile];
+  const s = sim.s;
+  for (let z = 1; z < s.zoneCert.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
+  return 0;
+}
+
+/** Does a player of model m use the fork to look for finds? */
+export function modelDowses(sim: Sim, m: ModelPlayer): boolean {
+  return m.finds !== 'seen' && sim.d.forkUnlocked >= 1 && sim.d.forkNeedle >= 1;
+}
+
+/**
+ * Does ticket r lie in the area of a player working zone `zone`? Hand and tool
+ * orders lie in every area (the player only changes tools where they stand),
+ * when the tool is owned. A colour order lies in its zone, a chain where there
+ * is candy in reach, a find order with the fork in use; the rest (tiles, the
+ * tutorial's four) anywhere. (The expert's own sum for hand and tool orders is
+ * the bot's.)
+ */
+export function ticketInArea(sim: Sim, r: RailTicket, zone: number, dowses: boolean): boolean {
+  const def = TICKETS[r.k];
+  switch (def.kind) {
+    case 'hand':
+    case 'tool': {
+      const t = orderTool(r.k);
+      return t >= 0 && ownsTool(sim, t);
+    }
+    case 'colour':
+      return def.zone === zone;
+    case 'chain':
+      return zone >= WORLD_GEN.candyFirstZone && chainPossible(sim, def.count);
+    case 'find':
+      return dowses;
+    default:
+      return true;
+  }
+}
+
+/**
+ * The tool an order on the rail asks for, to be worked with now (hand orders:
+ * the tweezers), or -1: the first hand or tool order in the area. Every habit
+ * does hand and tool orders where it stands. The Glazier is driven where it is
+ * the best tool anyway, so an order for it changes nothing.
+ */
+export function railTool(sim: Sim, inArea: (r: RailTicket) => boolean): number {
+  for (const r of sim.s.rail) {
+    const t = orderTool(r.k);
+    if (t < 0 || t === TOOL_RIDE || !inArea(r)) continue;
+    return t;
+  }
+  return -1;
+}
+
+/** The rail slots holding a ticket that does not lie in the area and may be swapped now, in order (the 'area' and 'pays' habits swap the first). */
+export function swapCandidates(sim: Sim, inArea: (r: RailTicket) => boolean): number[] {
+  const out: number[] = [];
+  const rail = sim.s.rail;
+  for (let slot = 0; slot < rail.length; slot++) if (!inArea(rail[slot]) && swapRefusal(sim, slot) === null) out.push(slot);
+  return out;
+}
+
+/** Sprinkles left under a disc of radius r at (u, v), whatever tile they lie in (never the protected last one), up to `stop`. */
+export function discCount(sim: Sim, u: number, v: number, r: number, stop: number): number {
+  const s = sim.s;
+  const w = sim.world;
+  const ring = ringAt(v);
+  const ci = Math.floor(wrapTau(u) / DU);
+  const cj = Math.floor((v + V_MAX) / DV);
+  const ri = Math.ceil(r / (ring * DU)) + 1;
+  const rj = Math.ceil(r / CELL_H) + 1;
+  const r2 = r * r;
+  let n = 0;
+  for (let dj = -rj; dj <= rj; dj++) {
+    const j = cj + dj;
+    if (j < 0 || j >= GV) continue;
+    for (let di = -ri; di <= ri; di++) {
+      const cell = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+      let m = s.rem[cell];
+      if (m === 0) continue;
+      if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
+      while (m !== 0) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        const h = slotHash(cell, slot);
+        const dx = wrapPi(slotU(cell, slot, h) - u) * ring;
+        const dy = (slotV(cell, slot, h) - v) * R_TUBE;
+        if (dx * dx + dy * dy <= r2 && ++n >= stop) return n;
+      }
+    }
+  }
+  return n;
 }
 
 export class Bot {
@@ -936,35 +1051,7 @@ export class Bot {
 
   /** Sprinkles left under a disc (the protected last one not counted), up to `stop`. */
   private countDisc(u: number, v: number, r: number, stop: number): number {
-    const s = this.sim.s;
-    const w = this.sim.world;
-    const ring = ringAt(v);
-    const ci = Math.floor(wrapTau(u) / DU);
-    const cj = Math.floor((v + V_MAX) / DV);
-    const ri = Math.ceil(r / (ring * DU)) + 1;
-    const rj = Math.ceil(r / CELL_H) + 1;
-    const r2 = r * r;
-    let n = 0;
-    for (let dj = -rj; dj <= rj; dj++) {
-      const j = cj + dj;
-      if (j < 0 || j >= GV) continue;
-      for (let di = -ri; di <= ri; di++) {
-        const cell = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
-        let m = s.rem[cell];
-        if (m === 0) continue;
-        if (cell === w.lastCell) m &= ~(1 << w.lastSlot);
-        while (m !== 0) {
-          const bit = m & -m;
-          m ^= bit;
-          const slot = 31 - Math.clz32(bit);
-          const h = slotHash(cell, slot);
-          const dx = wrapPi(slotU(cell, slot, h) - u) * ring;
-          const dy = (slotV(cell, slot, h) - v) * R_TUBE;
-          if (dx * dx + dy * dy <= r2 && ++n >= stop) return n;
-        }
-      }
-    }
-    return n;
+    return discCount(this.sim, u, v, r, stop);
   }
 
   private workBrush(): void {
@@ -1964,59 +2051,29 @@ export class Bot {
 
   /** The zone the player works now: its tile's, or the one the next tile would be in. */
   private workZone(): number {
-    const sim = this.sim;
-    if (this.tile >= 0) return sim.world.tileZone[this.tile];
-    const s = sim.s;
-    for (let z = 1; z < s.zoneCert.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
-    return 0;
+    return workZoneOf(this.sim, this.tile);
   }
 
   /** Does the player use the fork to look for finds? */
   private dowses(): boolean {
-    return this.m.finds !== 'seen' && this.sim.d.forkUnlocked >= 1 && this.sim.d.forkNeedle >= 1;
+    return modelDowses(this.sim, this.m);
   }
 
   /**
-   * Does ticket r lie in the area being worked? Hand and tool orders lie in
-   * every area (the player only changes tools where they stand), when the tool
-   * is owned; for the expert, only when they pay for their time. A colour order
-   * lies in its zone, a chain where there is candy in reach, a find order with
-   * the fork in use; the rest (tiles, the tutorial's four) anywhere.
+   * Does ticket r lie in the area being worked (ticketInArea)? For the expert,
+   * hand and tool orders lie in the area only when they pay for their time.
    */
   private inArea(r: RailTicket): boolean {
-    const def = TICKETS[r.k];
-    const sim = this.sim;
-    switch (def.kind) {
-      case 'hand':
-      case 'tool': {
-        const t = Bot.orderTool(r.k);
-        if (t < 0 || !this.owns(t)) return false;
-        return this.m.tickets !== 'pays' || this.pays(r, t);
-      }
-      case 'colour':
-        return def.zone === this.workZone();
-      case 'chain':
-        return this.workZone() >= WORLD_GEN.candyFirstZone && chainPossible(sim, def.count);
-      case 'find':
-        return this.dowses();
-      default:
-        return true;
+    const kind = TICKETS[r.k].kind;
+    if (this.m.tickets === 'pays' && (kind === 'hand' || kind === 'tool')) {
+      const t = orderTool(r.k);
+      if (t < 0 || !ownsTool(this.sim, t)) return false;
+      return this.pays(r, t);
     }
+    return ticketInArea(this.sim, r, this.workZone(), this.dowses());
   }
 
-  /** The tool a hand or tool order asks for (hand-plucking: the tweezers), or -1. */
-  private static orderTool(k: number): number {
-    const def = TICKETS[k];
-    if (def.kind === 'hand') return TOOL_TWEEZERS;
-    if (def.kind !== 'tool' || def.tool === undefined) return -1;
-    return TOOLS.findIndex((t) => t.id === def.tool);
-  }
-
-  /** Is tool t owned? */
-  private owns(t: number): boolean {
-    const unlock = TOOLS[t].unlock;
-    return unlock === null || this.sim.d[unlock] >= 1;
-  }
+  private readonly inAreaFn = (r: RailTicket): boolean => this.inArea(r);
 
   /**
    * The expert's sum for order r in tool t: the seconds lost doing what is
@@ -2044,10 +2101,8 @@ export class Bot {
     const sim = this.sim;
     const s = sim.s;
     if (swapWait(sim) > 0 || s.tick - this.lastSwap < 3600) return;
-    const rail = s.rail;
-    for (let slot = 0; slot < rail.length; slot++) {
-      const k = rail[slot].k;
-      if (this.inArea(rail[slot]) || swapRefusal(sim, slot) !== null) continue;
+    for (const slot of swapCandidates(sim, this.inAreaFn)) {
+      const k = s.rail[slot].k;
       if (s.tick - (this.swappedAt.get(k) ?? -1e9) < SWAP_AGAIN * 3600) continue;
       if (this.send({ t: 'swapTicket', slot })) {
         this.habits.swaps++;
@@ -2058,19 +2113,9 @@ export class Bot {
     }
   }
 
-  /**
-   * The tool an order on the rail asks for, to be worked with now (hand
-   * orders: the tweezers), or -1. Every habit does hand and tool orders where
-   * it stands; the expert only those that pay. The Glazier is driven where it
-   * is the best tool anyway, so an order for it changes nothing.
-   */
+  /** The tool an order on the rail asks for, to be worked with now, or -1 (railTool; the expert: only orders that pay). */
   private ticketTool(): number {
-    for (const r of this.sim.s.rail) {
-      const t = Bot.orderTool(r.k);
-      if (t < 0 || t === TOOL_RIDE || !this.inArea(r)) continue;
-      return t;
-    }
-    return -1;
+    return railTool(this.sim, this.inAreaFn);
   }
 
   /** With the 'all' habit: the certified zone a colour order on the rail is for, when it has work left; else 0. */

@@ -21,7 +21,6 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The 15-minute real-input test following the tutorial tickets (D115).
 - At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
 - Exit: `npm run verify`, an independent review, screenshots, the ledger.
 
@@ -231,8 +230,48 @@
   Result: `npm run balance` meets every gated band on every seed (two misses on seed 33 before). The
   longest gap between new things is 13:18 at most (was 18:48). Seeds 101 to 120: 14 of 20 meet every
   gated band (11 before).
+- The real-input layer (D148): `tests/e2e/opening.lock.spec.ts` plays the first 15 minutes of the house
+  seed through the real interface, and `npm run check` plays its first five.
+  - The player is `tests/e2e/hands.ts`, the reference bot's plan on foot, acting with Playwright mouse
+    and keyboard events only:
+    - pointer-locked aim, the left button, W, Shift and S, the number keys;
+    - Tab and clicks on Buy in the Supply Locker;
+    - E and clicks at the house rules board.
+  - Time: the display loop is frozen, and a hook runs the game's own frame function a set number of
+    times.
+  - The hands read the shift through read-only hooks. They ask the reference rules what to buy, which
+    perk to take, which tool a ticket asks for, and how much a brush disc covers. The ticket habit and
+    the disc count became plain functions in `tools/balance/bot.ts`; four runs gave the same
+    fingerprint before and after.
+  - Human time is the model's (share, bank, idle, visits, reading). Where the view cannot look down at
+    the feet, the hands step back.
+  - The test follows the tutorial tickets in order and checks the first-minutes bands (now one table in
+    `tools/balance/bands.ts`, `FIRST_MINUTES`).
+  - Against the reference at minutes 5, 10 and 15:
+
+    | Minute | Removed | Earned | Purchases |
+    | --- | --- | --- | --- |
+    | 5 | 758 / 795 | $9.28 / $9.30 | 12 / 12 |
+    | 10 | 2,825 / 2,900 | $34.27 / $34.73 | 20 / 20 |
+    | 15 | 6,251 / 6,381 | $85.19 / $85.70 | 29 / 30 |
+
+    The brief allows 20%. earlySweep was taken at the board at 13:21 (reference 13:12).
+  - The first runs found three places where the hands had left the bot's plan:
+    - the hand order on the rail;
+    - the disc count over the tile's edge;
+    - moving on after a stroke that took nothing.
+
+    All three are fixed in the hands.
+  - Wall time: 2.9 minutes for the fifteen, 1.4 for the five. The stub-gamepad opening (VER-033) comes
+    with M6's gamepad pass.
 
 ### Open in M4
+- Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
+  2% later (6,251 and 6,218 removed at minute 15; D148).
+  - Pointer-locked mouse moves reach the page before the next frame (a probe: 60 of 60).
+  - The source is not found. A suspect is the first movement reported when pointer lock returns after a
+    screen closes.
+  - The margins against the brief's 20% are wide.
 - The mouse's key labels (LMB, RMB, MMB, Wheel) are English in Turkish too, wherever a key is named
   (prompts, hints, the handbook's controls page); M6's Turkish pass decides on them.
 - The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the

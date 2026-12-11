@@ -1853,3 +1853,96 @@ Numbered, newest last. One or two sentences of reasoning each.
     - Still open: the 90 to 120 median sits level with or under the 60 to 90 one (D143's second cause),
       and the stretch from 1:30 to 2:00 holds only zone 6, the posts, the Glazier and sometimes zone 7.
       Both are read again when the runs reach the whole game (M5).
+- **D148. The real-input layer: the reference player's hands on the real interface (M4, task 55a).**
+  The brief's layer 5 is one browser test: the first 15 minutes through the actual interface, following
+  the tutorial tickets and buying from the real catalog. Removed, earned and purchases at minutes 5, 10
+  and 15 must agree with the headless reference policy within 20%. `npm run check` runs its first five
+  minutes. It is `tests/e2e/opening.lock.spec.ts`. The player in it is `tests/e2e/hands.ts`, a port of
+  the reference bot's plan on foot (`tools/balance/bot.ts`) that acts only through real input events.
+  - *Time.* The brief allows the browser's fake clock. It does not use Playwright's `page.clock`, which
+    would run the game's display loop and render 60 frames for every second of play. In software WebGL
+    at 1280 x 800 a frame costs 27 ms at render scale 5 and 200 ms at 50, so 15 minutes would take
+    between 25 minutes and 3 hours.
+    - Instead the display loop is frozen (hook `freeze`), and `advance(seconds, fps)` runs the game's own
+      frame function a set number of times. Each call polls input, turns the view, runs the ticks,
+      renders and updates the HUD, as a display frame does.
+    - The hands run 6 ticks a frame with the tweezers, 12 with the brush and while walking, and 1 at the
+      catalog.
+    - Every action is a real Playwright mouse or keyboard event:
+      - a click clocks in, and movement under pointer lock aims;
+      - the left button plucks and strokes;
+      - W, Shift and S walk, and the number keys change tools;
+      - Tab and clicks on Buy (with the wheel to scroll) shop;
+      - E at the board and clicks take a perk, and a click on Close leaves it.
+    - It runs in full Chromium's new headless mode (`*.lock.spec.ts`), where pointer lock delivers
+      movement. No command is injected.
+  - *Deciding without acting.*
+    - The hands read the shift through read-only hooks: state, a tile's cells, tiles' progress, derived
+      stats, the inlets.
+    - They ask the reference rules what to do:
+      - `advise`, the steady buying rule with its own seeded coin;
+      - `advisePerk` and `adviseWants`;
+      - `adviseTickets`, the 'area' ticket habit;
+      - `discCounts`, the brush's count of a disc.
+    - The rules are plain functions in `tools/balance/` that the bot uses too, so both follow one rule.
+      Moving the ticket habit and the disc count out of the Bot class changed no run: four runs (steady,
+      expert and casual to 50 minutes, completionist to 40, covering all three ticket habits) gave the
+      same fingerprint before and after.
+    - A listener in the hooks counts the brush's strokes. It only counts.
+  - *Human time is the model's.* The tool is rationed to 0.75 of its raw rate with a 3-second bank. An
+    idle block takes 3 s a minute. A visit takes 5 s, plus 3 s a purchase, with the catalog open. A first
+    sight of something new adds 15 s of reading. So the test compares the interface with the simulator's
+    model of a player, not a fast bot with a slow one.
+  - *What the interface does not allow, the hands do as a person would.*
+    - The view stops at a pitch of -1.45, so nothing nearer the feet than about 0.2 m can be aimed at.
+      The rules let the bot aim straight down.
+    - The hands therefore step back, facing it, from a lattice point nearer than 0.3 m (27 times in 15
+      minutes). After six steps back from one point it is passed over and counted; none was. They step
+      back from stragglers too. The tweezers take the first sprinkle in the tile's order that is at least
+      0.3 m away.
+    - The hands walk at full speed with W and Shift, where the model adds a tenth to walking.
+  - *Settings.* Mouse sensitivity 200 and render scale 10 (a frame then costs about 44 ms) are set
+    through the hook before clocking in, as a saved preference, as the M1 toy test does. Driving the
+    settings screen with real input is M6's settings work.
+  - *Not ported, and why.*
+    - *Ticket swaps.* The reference swaps none in the house seed's first 15 minutes. A run that meets
+      one stops with a message.
+    - *Inlets after the permit.* Placing an inlet is ported but not exercised: the reference places none
+      in 15 minutes.
+    - *The fork and finds.* None in 15 minutes.
+    - *The scraper and later tools.* The hands stop with a message if one is asked for.
+  - *What the first runs showed (fixed in the hands; the bands and the policy are untouched).*
+    - The hands ignored the ticket rail. They never took up the tweezers for hand50 (5:15 to 5:28 in the
+      reference), so they were one star short of earlySweep at 8. They now work with the tool an order
+      asks for (`adviseTickets`).
+    - They counted a disc with the tile's own sprinkles only. Points near the tile's edge then looked
+      not worth a stroke and were left as stragglers: 140 straggler strokes against the reference's 26
+      in 15 minutes. They now read the bot's count through `discCounts`.
+    - A lattice point moved on only when its stroke took something. A disc whose count included glaze
+      the brush cannot take (uncertified, over a zone border) was stroked again and again until the
+      tile's 90-second limit; earned was 22.8% short at minute 15. Now any stroke moves on, as the bot's
+      `observe` does.
+  - *Result* (house seed; browser against reference):
+
+    | Minute | Removed | Earned | Purchases |
+    | --- | --- | --- | --- |
+    | 5 | 758 / 795 | $9.28 / $9.30 | 12 / 12 |
+    | 10 | 2,825 / 2,900 | $34.27 / $34.73 | 20 / 20 |
+    | 15 | 6,251 / 6,381 | $85.19 / $85.70 | 29 / 30 |
+
+    - Firsts: pluck 0:02, sale 0:12, purchase 0:13, tile 2:35, brush 3:03 (reference 0:01, 0:11, 0:12,
+      2:32, 2:59).
+    - The brush made 333 strokes at 17.6 sprinkles a stroke, against the reference's 338 at 17.3.
+    - Work took 445 s in both; pouring took 105 s against the reference's 99.
+    - earlySweep was taken at the board at 13:21 (reference 13:12).
+    - Wall time: 168 s for 15 minutes, 77 s for five.
+    - *A second run of the same code.* It differs by a sprinkle at minute 4 (512 against 513) and by up
+      to 2% later. At minute 15 it had 6,218 removed, $85.43 and 30 purchases.
+    - *Where the difference comes from is not found.*
+      - Not mouse movement: a probe moved the mouse under pointer lock and advanced one frame at once,
+        and 60 of 60 moves had reached the page.
+      - A suspect is the first movement Chromium reports when pointer lock returns after a screen
+        closes.
+      - The margins are wide against 20%, so it is recorded, not chased (docs/PROGRESS.md).
+  - *The gate.* `npm run check` runs the five-minute part (@check). The M1 toy test keeps its tag, and
+    its own checks of the first pay and the first buy. `npm run verify` runs both, with the fifteen.

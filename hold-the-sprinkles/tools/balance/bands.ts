@@ -240,6 +240,20 @@ export function paybackBands(r: RunResult): BandResult[] {
   return out;
 }
 
+/**
+ * The first-minutes bands (docs/SPEC.md, "Pacing and balance bands"): a first of the shift and the
+ * latest second it may come. The real-input test checks the same table in the browser.
+ */
+export const FIRST_MINUTES: readonly { id: string; text: string; key: string; limit: number }[] = [
+  { id: 'first.pluck', text: 'first sprinkle plucked within 10 s', key: 'pluck', limit: 10 },
+  { id: 'first.sale', text: 'first sale within 60 s', key: 'sale', limit: 60 },
+  { id: 'first.purchase', text: 'first purchase within 2 min', key: 'purchase', limit: 2 * MIN },
+  { id: 'first.brush', text: 'the brush within 5 min', key: 'brush', limit: 5 * MIN },
+  { id: 'first.tile', text: 'first tile finished within 6 min', key: 'tile', limit: 6 * MIN },
+];
+/** ... and at least this many purchases by minute 10. */
+export const BUYS_BY_10 = 8;
+
 /** Every band for one run of the reference (steady) player. */
 export function steadyBands(r: RunResult): BandResult[] {
   const f = r.firsts;
@@ -248,13 +262,9 @@ export function steadyBands(r: RunResult): BandResult[] {
     const v = f[key];
     out.push({ id, text, value: fmtSecs(v), pass: v !== null && v <= limit, gate });
   };
-  first('first.pluck', 'first sprinkle plucked within 10 s', 'pluck', 10);
-  first('first.sale', 'first sale within 60 s', 'sale', 60);
-  first('first.purchase', 'first purchase within 2 min', 'purchase', 2 * MIN);
-  first('first.brush', 'the brush within 5 min', 'brush', 5 * MIN);
-  first('first.tile', 'first tile finished within 6 min', 'tile', 6 * MIN);
+  for (const b of FIRST_MINUTES) first(b.id, b.text, b.key, b.limit);
   const b10 = buysBetween(r, 0, 10 * MIN);
-  out.push({ id: 'buys.10', text: 'at least 8 purchases by minute 10', value: String(b10), pass: b10 >= 8, gate: true });
+  out.push({ id: 'buys.10', text: `at least ${BUYS_BY_10} purchases by minute 10`, value: String(b10), pass: b10 >= BUYS_BY_10, gate: true });
   const b30 = buysBetween(r, 0, 30 * MIN);
   out.push({ id: 'buys.30', text: 'at least 25 purchases by minute 30', value: String(b30), pass: b30 >= 25, gate: true });
   // "by about minute 20": read as no later than 22:00 (D50)

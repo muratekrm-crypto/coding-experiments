@@ -11,12 +11,12 @@ import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame } from '../sim/state.ts';
+import { FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
-import { printFromDeck } from '../sim/tickets.ts';
+import { printFromDeck, swapWait } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
 import { TICKETS } from '../content/tickets.ts';
@@ -37,6 +37,10 @@ import type { SaveRecord } from '../app/save.ts';
 import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
 import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
+import { Policy } from '../../tools/balance/policies.ts';
+import { discCount, modelDowses, railTool, swapCandidates, ticketInArea, workZoneOf } from '../../tools/balance/bot.ts';
+import { MODELS } from '../../tools/balance/models.ts';
+import { nextPrice } from '../sim/catalog.ts';
 
 export interface TestHooks {
   /** Marker string the production-build test searches for. */
@@ -62,6 +66,36 @@ export interface TestHooks {
   play(ticks: number, input: Partial<InputFrame>, frameDt?: number): void;
   /** The aim angles from the player's eyes to the nearest pluckable sprinkle within reach, or null. */
   nearestTarget(): { yaw: number; pitch: number } | null;
+  /** The equipment stats the rules read now (the derived record), as plain numbers. */
+  derived(): Record<string, number>;
+  /**
+   * The 64 cells of tile `t`, row by row (8 rows of 8 cells along u): each cell's bits of the sprinkles
+   * still on the glaze, the protected last sprinkle left out. Read by the real-input player to choose
+   * where to aim; it reads, it never acts.
+   */
+  tileCells(t: number): number[];
+  /** Tiles' progress: one [sprinkles left, sprinkles at the start, finished (1 or 0), zone, zone certified (1 or 0)] per tile asked for. */
+  tiles(list: number[]): number[][];
+  /**
+   * What the reference player's buying rule (tools/balance/policies.ts, 'steady') would buy next on the
+   * shift as it stands, or null. Only the rule's own coin moves; the shift is not touched. The real-input
+   * tests buy what it names from the Supply Locker, by real clicks (D148).
+   */
+  advise(): { id: string; level: number; price: number; why: string } | null;
+  /** The perk the reference player would take next at the board (its id), or null. */
+  advisePerk(): string | null;
+  /** Would the reference player buy something, or take a perk, if it stood at the Pass with `extraMc` more (no coin is flipped)? */
+  adviseWants(extraMc: number): { buy: boolean; perk: boolean };
+  /**
+   * What the reference player's ticket habit ('area', tools/balance/bot.ts) makes of the rail now, for a
+   * player working tile `tile` (-1: none): the tool an order there asks to be worked with (-1 if none), and
+   * the ticket it would swap away now if it had swapped none before (null if none).
+   */
+  adviseTickets(tile: number): { tool: number; swap: string | null };
+  /** Sprinkles left under a disc of radius r at each point (u, v pairs), up to `stop` (the reference brush's count, whatever tile they lie in). */
+  discCounts(points: number[], r: number, stop: number): number[];
+  /** Where the inlets stand and what each is: [u, v, kind] (0 the chute, 1 a tube inlet, 2 a suction post). */
+  inletsAt(): [number, number, number][];
   command(cmd: Command): boolean;
   /** Staging only: add money (mc) to the wallet, as if earned. */
   grant(mc: number): void;
@@ -299,6 +333,31 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     if (!shifts) throw new Error('no shifts');
     return shifts;
   };
+  // The reference player's buying rule, one per shift (a new game, a fixture or a load starts a new one),
+  // seeded as the balance runs seed it, so its coin falls the same way for the same choices.
+  const advisors = new WeakMap<object, Policy>();
+  const advisor = (): Policy => {
+    const sim = need().sim;
+    let pol = advisors.get(sim);
+    if (!pol) {
+      pol = new Policy('steady', sim.s.seed);
+      advisors.set(sim, pol);
+    }
+    return pol;
+  };
+  // The brush's strokes as the rules report them, per shift: the real-input player tells a stroke that took
+  // nothing (it moves on, as the reference does) from no stroke at all. A listener only counts.
+  const strokes = new WeakMap<object, { n: number; dry: number }>();
+  g?.parts.listeners?.push((ev, sim) => {
+    if (ev.t !== 'stroke') return;
+    let c = strokes.get(sim);
+    if (!c) {
+      c = { n: 0, dry: 0 };
+      strokes.set(sim, c);
+    }
+    c.n++;
+    if (ev.n === 0) c.dry++;
+  });
   const hooks: TestHooks = {
     marker: 'hts-test-hooks',
     info,
@@ -320,6 +379,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         debt: s.debt,
         pouchN: s.pouchN,
         pouchCap: gm.sim.d.pouchCap,
+        // what the pouch is worth when poured (mc), and plucks made by hand so far
+        pouchMc: s.pouchMc,
+        plucked: s.plucked,
+        tilesDone: s.tilesDone,
         pouring: s.pourInlet >= 0,
         inlets: s.inlets.length,
         colonies: s.colonies.map((c) => ({ u: c.u, v: c.v })),
@@ -343,6 +406,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // small moments: a fly waiting (1: yes) and the tip it carries, the lunch rush waiting (1: yes)
         fly: s.fly,
         flyMc: s.flyMc,
+        flyAt: [s.flyU, s.flyV],
+        strokes: strokes.get(gm.sim)?.n ?? 0,
+        dryStrokes: strokes.get(gm.sim)?.dry ?? 0,
         rush: s.rush,
         // order tickets: the ids on the rail, slot by slot, and how many have been filled
         rail: s.rail.map((rt) => TICKETS[rt.k].id),
@@ -428,6 +494,68 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
       }
       return null;
+    },
+    derived() {
+      return { ...(need().sim.d as unknown as Record<string, number>) };
+    },
+    tileCells(t) {
+      const sim = need().sim;
+      const ti = t & (TU - 1);
+      const tj = t >>> TU_SHIFT;
+      const out: number[] = [];
+      for (let r = 0; r < 8; r++) {
+        const base = ((tj * 8 + r) << GU_SHIFT) | (ti * 8);
+        for (let q = 0; q < 8; q++) {
+          const cell = base + q;
+          let m = sim.s.rem[cell];
+          if (cell === sim.world.lastCell) m &= ~(1 << sim.world.lastSlot);
+          out.push(m >>> 0);
+        }
+      }
+      return out;
+    },
+    tiles(list) {
+      const sim = need().sim;
+      const s = sim.s;
+      return list.map((t) => {
+        const z = sim.world.tileZone[t];
+        return [s.tileRem[t], sim.world.tileStart[t], s.tileDone[t] !== 0 ? 1 : 0, z, s.zoneCert[z] === 1 ? 1 : 0];
+      });
+    },
+    advise() {
+      const sim = need().sim;
+      const s = sim.s;
+      // stuck: no certified zone has work left (the reference then buys the next certificate first)
+      let stuck = true;
+      for (let z = 1; z < s.zoneCert.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) stuck = false;
+      const c = advisor().next(sim, 0, stuck);
+      if (!c) return null;
+      return { id: CATALOG[c.idx].id, level: s.levels[c.idx] + 1, price: nextPrice(sim, c.idx), why: c.why };
+    },
+    advisePerk() {
+      const i = advisor().nextPerk(need().sim);
+      return i < 0 ? null : PERKS[i].id;
+    },
+    inletsAt() {
+      return need().sim.s.inlets.map((inl) => [inl.u, inl.v, inl.kind] as [number, number, number]);
+    },
+    adviseWants(extraMc) {
+      const sim = need().sim;
+      return { buy: advisor().peek(sim, extraMc), perk: advisor().wantsPerk(sim) };
+    },
+    adviseTickets(tile) {
+      const sim = need().sim;
+      const zone = workZoneOf(sim, tile);
+      const dowses = modelDowses(sim, MODELS.steady);
+      const inArea = (r: RailTicket): boolean => ticketInArea(sim, r, zone, dowses);
+      const swaps = swapWait(sim) > 0 ? [] : swapCandidates(sim, inArea);
+      return { tool: railTool(sim, inArea), swap: swaps.length > 0 ? TICKETS[sim.s.rail[swaps[0]].k].id : null };
+    },
+    discCounts(points, r, stop) {
+      const sim = need().sim;
+      const out: number[] = [];
+      for (let i = 0; i + 1 < points.length; i += 2) out.push(discCount(sim, points[i], points[i + 1], r, stop));
+      return out;
     },
     command(cmd) {
       return applyCommand(need().sim, cmd);
