@@ -22,7 +22,7 @@ import { TICK_HZ } from '../../src/sim/state.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
-import { t } from '../../src/i18n/index.ts';
+import { LOCALES, t, tIn } from '../../src/i18n/index.ts';
 import { tilesInRange } from '../../src/sim/crew.ts';
 import { CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
@@ -224,7 +224,7 @@ const PLUCKED = `${SPOTLIT}
   h.look(tg.yaw, tg.pitch);
   h.advance(0.2, 10);
   const say = document.querySelector('.hud-prompt').textContent;
-  if (!say.includes(${JSON.stringify(t('hud.pluckLast', { key: '' }).trim())})) throw new Error('the prompt says ' + say);
+  if (!${JSON.stringify(LOCALES.map((l) => tIn(l, 'hud.pluckLast', { key: '' }).trim()))}.some((w) => say.includes(w))) throw new Error('the prompt says ' + say);
   const bells0 = h.feedback().sounds.bell ?? 0;
   h.play(30, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
   if (h.state().remaining !== 0) throw new Error('the last one is still there');
@@ -234,6 +234,28 @@ const PLUCKED = `${SPOTLIT}
   h.advance(0.9, 18);
   if ((h.feedback().sounds.bell ?? 0) !== bells0 + 1) throw new Error('the bell did not ring after the silence');
   if (!h.state().bellDue) throw new Error('the bell is not due');`;
+
+/**
+ * ... and the bell rung from in front of it, facing it (`facing` turns away from it), so that the hand
+ * comes down to the rim that way: across the hole, or out over the donut from the Pass (render/ending.ts);
+ * then `view` sets the camera and the ending plays on to `secs` seconds from the bell (content/ending.ts).
+ */
+const RUNG = (secs: number, view = '', facing = 0): string => `${PLUCKED}
+  h.teleport(${0.75 / R_MAJOR}, ${-0.6 / R_TUBE});
+  h.look(${-Math.PI / 2 + facing}, 0.1);
+  h.draw();
+  if (!h.command({ t: 'bell' })) throw new Error('the bell was refused');
+  h.advance(0.1, 20);
+  const rung = h.state();
+  if (rung.endTick < 0 || !(rung.ending > 0)) throw new Error('the bell did not end the shift: ' + rung.endTick + ', ' + rung.ending);
+  ${view}
+  h.advance(${secs - 0.1}, 20);`;
+
+/** ... the receipt, come up by itself; `at` names a part of it to scroll to. */
+const RECEIPT = (at = ''): string => `${RUNG(11)}
+  if (h.openScreen() !== 'ending') throw new Error('no receipt after the ending: ' + h.openScreen());
+  ${at ? `document.querySelector(${JSON.stringify(at)}).scrollIntoView({ block: 'start' });` : ''}
+  h.advance(0.1, 10);`;
 
 /**
  * Two hours into the reference shift, played on until the next ticket prints:
@@ -453,9 +475,34 @@ const FIXTURES: Fixture[] = [
   { name: 'last-call-map', stage: LAST_CALL_MAP, settle: true },
   { name: 'last-call-map-tr', locale: 'tr', stage: LAST_CALL_MAP, settle: true },
   // the last sprinkle: called home; the light narrowed to a spotlight and the counter at 1; plucked, the silence, the bell
+  // the protected sprinkle and its sign, there from the first minute of a new shift
+  {
+    name: 'last-sign',
+    stage: `h.overlay('none');
+      const at = h.state().lastAt;
+      h.lookAt(at[0], at[1], 0.04);
+      h.advance(0.5, 10);
+      if (h.state().tick > 60 * ${TICK_HZ}) throw new Error('not in the first minute: tick ' + h.state().tick);
+      if (h.state().remaining !== ${geom.TOTAL_SPRINKLES}) throw new Error('not a new shift');`,
+    settle: true,
+  },
   { name: 'last-one', stage: CALL_HOME, settle: true },
   { name: 'last-spot', stage: SPOTLIT, settle: true },
   { name: 'last-plucked', stage: PLUCKED, settle: true },
+  // the ending: the hand comes down to the rim, the plate goes up (the room drops away round it), the last
+  // ticket prints, and the receipt comes up with the credits on it
+  { name: 'ending-reach', stage: RUNG(1.6, 'h.look(-Math.PI / 2, 0.15);') },
+  { name: 'ending-held', stage: RUNG(4.0, 'h.look(-Math.PI / 2, 0.1);') },
+  { name: 'ending-lift', stage: RUNG(5.5, 'h.look(-Math.PI / 2 + 0.25, 0.1);') },
+  { name: 'ending-letgo', stage: RUNG(9.0, 'h.look(-Math.PI / 2, 0.25);') },
+  // rung facing out over the donut: the rim is close, and the hand is drawn smaller to look the same size
+  { name: 'ending-near', stage: RUNG(2.0, 'h.look(Math.PI / 2, 0.25);', Math.PI) },
+  { name: 'ending-ticket', stage: RUNG(9.4, 'h.look(-Math.PI / 2 + 0.05, -0.3);') },
+  { name: 'ending-ticket-tr', locale: 'tr', stage: RUNG(9.4, 'h.look(-Math.PI / 2 + 0.05, -0.3);') },
+  { name: 'ending-receipt', stage: RECEIPT() },
+  { name: 'ending-receipt-tr', locale: 'tr', stage: RECEIPT() },
+  { name: 'ending-graph', stage: RECEIPT('.receipt-graph') },
+  { name: 'ending-credits', stage: RECEIPT('.receipt-credit-maker') },
   {
     name: 'edge',
     stage: `h.overlay('none');

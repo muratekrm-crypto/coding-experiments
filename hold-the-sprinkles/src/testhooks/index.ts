@@ -250,7 +250,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'handbook' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending';
 
 export interface CardView {
   slot: number;
@@ -438,6 +438,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         lastAt: [lastSprinkleAt(gm.sim.world).u, lastSprinkleAt(gm.sim.world).v],
         hush: gm.finale.hush,
         bellDue: gm.finale.bellDue,
+        // the ending (app/ending.ts): seconds since the bell (-1 before it), the last ticket up, the card's stars
+        ending: gm.ending.t,
+        lastTicket: gm.ending.ticket,
+        review: s.review,
       };
     },
     describe() {
@@ -864,7 +868,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift };
     },
     feedback() {
       const gm = need();

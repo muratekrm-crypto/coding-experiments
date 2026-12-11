@@ -80,6 +80,25 @@
   `day-lunch`, `day-golden`, `day-closing`, `last-call`, `last-call-map` (and Turkish), `last-one`,
   `last-spot`, `last-plucked` looked at.
 
+- M5c, the ending (D172-D177): the progress record and the receipt's figures kept at the bell, in save
+  schema 6 (D173). The ending is staged with the mechanics intact (D174). The giant hand comes down to
+  the rim on the side the player faces, sized by its distance. The plate goes up, turned, and is set
+  down: the room moves round the fixed plate, and with reduced motion it stays still. The bell goes
+  first at Interact while it is due, and its call is taken down once it is rung. At the bell the rail's
+  tickets come down as gone, and the last ticket, TABLE 7 with the customer's line, prints on the
+  heads-up rail and the Pass's rail (D175). The receipt of the run comes up at 10.5 s with the credits
+  rolling over it. It holds the order and its stamp, the shift clock, the ledger, the sprinkles by type
+  and by source, wages and distance, the dotted graph, the review card and the credits with the maker's
+  placeholder. Escape puts it away and the Time Clock reprints it; the compass steps aside under every
+  screen (D176). The Hair found after the ending amends the review (D177). D172 checks the
+  waiting-busbots budget's floor by its purpose. Tests: `tests/rules/ending.test.ts`,
+  `receiptdata.test.ts`, `finale.test.ts`, `endgame.test.ts`, `serialize.test.ts`;
+  `tests/e2e/ending.spec.ts` (the bell, the hand, the lift, the ticket, the receipt and its roll,
+  Escape, the reprint, Turkish, the Hair after, by real keys and clicks; reduced motion). Screens
+  `last-sign`, `ending-reach`, `ending-held`, `ending-lift`, `ending-letgo`, `ending-near`,
+  `ending-ticket` (and Turkish), `ending-receipt` (and Turkish), `ending-graph` and `ending-credits`
+  looked at.
+
 ### Next in M5
 - M5a, the whole-game bands across seeds (task 92d; D160 keeps five open until the M5 exit). On twelve
   seeds after D166-D167 (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell): the
@@ -91,10 +110,8 @@
   (D143's random first buy). Vac suction 3 to 6 come at about 1:49 to 1:55 against a plan of 1:33 to
   1:52. The expert and casual players have not been measured over a whole game since D163. Then task
   82c: the finishing bands in `docs/BALANCE.md`.
-- M5c, the ending (task 84d): the bell rung, the giant hand takes the plate, the TABLE 7 ticket prints,
-  and the credits roll over a receipt of the run (time, sprinkles by type and by source, money, distance
-  walked, a graph of progress over time, the review card); then play goes on, on the clean donut. Then
-  84e: tests, screens, decisions, ledger, commit.
+- UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
+  the interface polish.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
 

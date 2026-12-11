@@ -38,7 +38,7 @@ import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { TAU } from './dmath.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type Flag, type GameState, type Gust, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
+import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, PROG_CAP, PROG_TICKS, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type Flag, type GameState, type Gust, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
 import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
@@ -145,6 +145,11 @@ export interface SaveHeader {
   lastOne: number;
   endTick: number;
   review: number;
+  /** The progress record for the receipt: [tick, left] pairs, and the ticks between samples. */
+  prog: number[];
+  progEvery: number;
+  /** At the bell: wages earned, money left, metres walked (empty before it). */
+  endStats: number[];
 }
 
 export function regionOfTile(tile: number): number {
@@ -288,6 +293,9 @@ export function makeHeader(s: GameState): SaveHeader {
     lastOne: s.lastOne,
     endTick: s.endTick,
     review: s.review,
+    prog: s.prog.slice(),
+    progEvery: s.progEvery,
+    endStats: s.endStats.slice(),
   };
 }
 
@@ -298,7 +306,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -403,6 +411,24 @@ function schema4to5(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 5 to 6: the progress record arrived. What came before the save is not
+ * known, so the record starts empty, and the next tick samples where the shift
+ * is (the receipt draws from the full donut at the start of the shift). A save
+ * already past the bell gets the bell's own pair, which ends every record.
+ */
+function schema5to6(h: Record<string, unknown>): Record<string, unknown> {
+  const endTick = typeof h.endTick === 'number' ? h.endTick : -1;
+  return {
+    ...h,
+    schema: 6,
+    prog: endTick >= 0 ? [endTick, 0] : [],
+    progEvery: PROG_TICKS,
+    // the receipt's numbers at the bell were not kept: those at the save are the nearest there are
+    endStats: endTick >= 0 ? [h.earned, h.money, (h.p as Record<string, unknown> | undefined)?.dist] : [],
+  };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -435,6 +461,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 2) h = schema2to3(h);
   if (h.schema === 3) h = schema3to4(h);
   if (h.schema === 4) h = schema4to5(h);
+  if (h.schema === 5) h = schema5to6(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -816,6 +843,8 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   if (!tickOk(lastOne) || (lastOne >= 0 && (remaining > 1 || hopperN !== 0 || count(h.pouchN, 'pouchN') !== 0 || gust !== null))) throw new SaveError('field', 'lastOne');
   if (!tickOk(endTick) || (endTick >= 0 && (remaining !== 0 || lastOne < 0 || endTick < lastOne))) throw new SaveError('field', 'endTick');
   if (endTick < 0 ? review !== 0 : review !== (finds[HAIR_INDEX] === FIND_TAKEN ? 5 : 4)) throw new SaveError('field', 'review');
+  const { prog, progEvery } = readProgress(h.prog, h.progEvery, tick, remaining, endTick);
+  const endStats = readEndStats(h.endStats, endTick, count(h.earned, 'earned'), player.dist);
 
   return {
     schema: STATE_SCHEMA,
@@ -895,7 +924,44 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     lastOne,
     endTick,
     review,
+    prog,
+    progEvery,
+    endStats,
   };
+}
+
+/** The receipt's numbers at the bell: none before it; after it, wages and walking no more than there are now. */
+function readEndStats(raw: unknown, endTick: number, earned: number, dist: number): number[] {
+  if (!Array.isArray(raw) || raw.length !== (endTick >= 0 ? 3 : 0)) throw new SaveError('field', 'endStats');
+  if (endTick < 0) return [];
+  const e = count(raw[0], 'endStats[0]');
+  const m = count(raw[1], 'endStats[1]');
+  const d = num(raw[2], 'endStats[2]');
+  if (e > earned || !(d >= 0 && d <= dist)) throw new SaveError('field', 'endStats');
+  return [e, m, d];
+}
+
+/**
+ * The progress record, read back. The stretch is a minute doubled a whole number
+ * of times; the pairs fit the record, their ticks never go back and are not in
+ * the future, the count left never rises and is never below what is left now,
+ * and a record of a shift that has ended ends on the bell with none left.
+ */
+function readProgress(rawProg: unknown, rawEvery: unknown, tick: number, remaining: number, endTick: number): { prog: number[]; progEvery: number } {
+  const progEvery = count(rawEvery, 'progEvery');
+  let every = PROG_TICKS;
+  while (every < progEvery && every < 2 ** 40) every *= 2;
+  if (every !== progEvery) throw new SaveError('field', 'progEvery');
+  if (!Array.isArray(rawProg) || rawProg.length % 2 !== 0 || rawProg.length > PROG_CAP * 2) throw new SaveError('field', 'prog');
+  const prog = rawProg.map((v, i) => count(v, `prog[${i}]`));
+  for (let i = 0; i < prog.length; i += 2) {
+    const t = prog[i];
+    const left = prog[i + 1];
+    if (t > tick || left > TOTAL_SPRINKLES || left < remaining) throw new SaveError('field', 'prog');
+    if (i > 0 && (t < prog[i - 2] || left > prog[i - 1])) throw new SaveError('field', 'prog');
+  }
+  if (endTick >= 0 && (prog.length < 2 || prog[prog.length - 2] !== endTick || prog[prog.length - 1] !== 0)) throw new SaveError('field', 'prog');
+  return { prog, progEvery };
 }
 
 /** A gust on its way, read back: on the frosting, heading somewhere, no longer or wider than the remote can call. */

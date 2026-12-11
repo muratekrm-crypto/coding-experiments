@@ -27,6 +27,7 @@ import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView } from './finds.ts';
 import { MomentsView, type DripView, type FlyPose } from './moments.ts';
+import { EndingView } from './ending.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { GlazierView } from './vehicles.ts';
@@ -89,6 +90,10 @@ export interface View {
   /** The small moments: the drip on its way and the housefly (app/moments.ts). */
   drip: DripView;
   fly: FlyPose;
+  /** Seconds since the bell ended the shift (app/ending.ts): -1 before it, Infinity for an ending not staged here. */
+  ending: number;
+  /** The last ticket hangs on the rail at the Pass. */
+  lastTicket: boolean;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -244,6 +249,8 @@ export class GameRenderer {
   readonly finds: FindsView;
   /** The small moments: the mug and its drip, the housefly. */
   readonly moments: MomentsView;
+  /** The ending: the giant hand that takes the plate, and the room while the plate is up. */
+  readonly ending: EndingView;
   /** The key light's colour before the mug dims it. */
   private readonly keyBase: Vector3;
   /** Last Call: a column of light over every unfinished tile. */
@@ -350,6 +357,7 @@ export class GameRenderer {
     this.placed = new Placed(this.shared, false);
     this.finds = new FindsView(this.shared, false);
     this.moments = new MomentsView(this.shared, this.donut, false);
+    this.ending = new EndingView(this.shared, false);
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
@@ -362,7 +370,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -388,6 +396,7 @@ export class GameRenderer {
     this.beacons.reset();
     this.field.reset();
     this.moments.reset();
+    this.ending.reset();
     this.finds.reset();
     this.popsNew.length = 0;
     this.sparkCap.reset();
@@ -397,7 +406,8 @@ export class GameRenderer {
       m.geometry.dispose();
     }
     this.atlas.clear();
-    this.syncLive(sim);
+    // a game loaded after its ending has the last ticket up already (app/ending.ts)
+    this.syncLive(sim, sim.s.endTick >= 0);
     const model = buildPass(sim.world, this.atlas, this.passLive);
     const pass = makePassMeshes(model, this.shared, this.atlas, false);
     this.passMeshes = pass.all;
@@ -457,9 +467,11 @@ export class GameRenderer {
   }
 
   /** Copy what the Pass shows from the rules (the rail, the chalkboard); true when any of it changed. */
-  private syncLive(sim: Sim): boolean {
+  private syncLive(sim: Sim, lastTicket: boolean): boolean {
     const rail = this.syncRail(sim);
-    return this.syncBoard(sim) || rail;
+    const last = this.passLive.last !== lastTicket;
+    this.passLive.last = lastTicket;
+    return this.syncBoard(sim) || rail || last;
   }
 
   /** The chalkboard: stars free to spend and the rules in force, in the table's order. */
@@ -1066,7 +1078,7 @@ export class GameRenderer {
     // stragglers glow where the tile flags say, swelling slowly
     const swell = this.reduceFlashing ? 0 : STRAGGLER_SWELL * (0.5 + 0.5 * Math.cos((2 * Math.PI * this.time) / STRAGGLER_PERIOD));
     (this.shared.uStraggler.value as Vector3).set(STRAGGLER_PIECE * (1 - swell), STRAGGLER_HALO * (1 - swell), STRAGGLER_FAR * (1 - swell));
-    if (this.syncLive(sim)) this.atlas.redraw();
+    if (this.syncLive(sim, view.lastTicket)) this.atlas.redraw();
 
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
     const aim = sim.aim;
@@ -1203,6 +1215,12 @@ export class GameRenderer {
     (this.fx.uCamUp.value as Vector3).copy(this.up);
     this.fx.update(dt);
 
+    // The ending: the giant hand at the rim, and the room seen from the plate while it is up.
+    this.ending.update(view.ending, this.camAt, this.fwd, this.up, this.reducedMotion);
+    this.backdrop.uRoomRot.value.copy(this.ending.roomRot);
+    this.backdrop.uRoomLift.value = this.ending.roomLift;
+    this.backdrop.uRoomDrop.value = this.ending.roomDrop;
+
     // Backdrop rays.
     this.backdrop.uCamRight.value.copy(this.right);
     this.backdrop.uCamUp.value.copy(this.up);
@@ -1263,6 +1281,7 @@ export class GameRenderer {
     this.placed.dispose();
     this.finds.dispose();
     this.moments.dispose();
+    this.ending.dispose();
     this.glazier.dispose();
     this.crew.dispose();
     this.swarm.dispose();

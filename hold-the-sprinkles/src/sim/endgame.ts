@@ -17,8 +17,11 @@
 // The ending: with nothing left, the player rings the service bell at the
 // Pass ('bell'). The customer's review card is five stars with the Hair in
 // hand and four without; finding the Hair afterwards amends it to five
-// (finds.ts). The save goes on, on the clean donut, with every mechanic as it
-// was. Before then the bell just rings.
+// (finds.ts). Tickets still on the rail come down as gone: none can be filled
+// on a clean donut. The save goes on, on the clean donut, with every mechanic
+// as it was. The bell's own pair ends the progress record the receipt draws
+// (history.ts).
+// Before then the bell just rings.
 
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { passProp, SPAWN } from '../content/pass.ts';
@@ -26,8 +29,9 @@ import { TRAVEL } from '../content/travel.ts';
 import { wrapPi, wrapTau } from './dmath.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, slotHash, slotU, slotV } from './geom.ts';
 import { atPass } from './catalog.ts';
+import { pushProgress } from './history.ts';
 import { pay } from './removal.ts';
-import { FIND_TAKEN, MARK_LAST_CALL, MARK_NONE, type RefuseReason, type Sim } from './state.ts';
+import { FIND_TAKEN, MARK_LAST_CALL, MARK_NONE, TICKET_GONE, type RefuseReason, type Sim } from './state.ts';
 import { depart, travelling } from './travel.ts';
 import type { World } from './worldgen.ts';
 
@@ -133,6 +137,15 @@ export function ringBell(sim: Sim): boolean {
   if (s.remaining === 0 && s.endTick < 0) {
     s.endTick = s.tick;
     s.review = s.finds[HAIR_INDEX] === FIND_TAKEN ? 5 : 4;
+    // the progress record ends on the bell: not one left, at the time the shift ended
+    pushProgress(s, s.tick, 0);
+    // and the rest of the receipt, as the shift stood: the save goes on, and so do the wages and the walking
+    s.endStats = [s.earned, s.money, s.p.dist];
+    // the order is up: a ticket still on the rail can never be filled on the clean donut (none
+    // could from the last one on), so it comes down as gone, and the rail waits for the last ticket
+    for (const rt of s.rail) s.ticketState[rt.k] = TICKET_GONE;
+    s.rail = [];
+    sim.watchStale = true;
     sim.ev.push({ t: 'ending', review: s.review });
     return true;
   }

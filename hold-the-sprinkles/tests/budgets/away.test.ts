@@ -19,6 +19,8 @@ interface AwayTiming {
   end: string;
   ticks: number;
   removed: number;
+  /** Sprinkles left when the absence ended (on the last run). */
+  left: number;
 }
 
 describe('budget: time away', () => {
@@ -39,9 +41,12 @@ describe('budget: time away', () => {
     const r = timeInNode<AwayTiming>('awayWaiting');
     console.log(`away with five busbots waiting, ${r.crew} (${r.removed} sprinkles in ${(r.ticks / 3600).toFixed(1)} min): median ${r.median.toFixed(1)} ms (runs ${r.runs.map((x) => x.toFixed(1)).join(', ')})`);
     expect(r.crew).toBe('8 colonies, 8 posts, 8 busbots');
-    // the three worked until their blocks were done, minutes of it
+    // the three worked until their blocks were done, minutes of it: everything in reach was swept and
+    // only the protected sprinkle is left (D172: since the busbots' last speed level they take about
+    // four minutes, where the five-minute floor this asked for was set by the slower fleet of M3)
     expect(r.end).toBe('idle');
-    expect(r.ticks).toBeGreaterThan(5 * 3600);
+    expect(r.left).toBe(1);
+    expect(r.ticks).toBeGreaterThan(3 * 3600);
     expect(r.removed).toBeGreaterThan(0);
     expect(r.median).toBeLessThan(BUDGET_MS);
   });

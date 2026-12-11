@@ -12,7 +12,7 @@ import { updateChains } from './candy.ts';
 import { ringBell, rideHome, updateEndgame } from './endgame.ts';
 import { updateFan } from './fan.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
-import { recordActivity } from './history.ts';
+import { recordActivity, sampleProgress } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
 import { updateMoments } from './moments.ts';
 import { move, pickup, place, type PlaceKind } from './place.ts';
@@ -144,4 +144,5 @@ export function step(sim: Sim, inp: InputFrame): void {
   recordActivity(sim);
   s.p.prevButtons = inp.buttons;
   s.tick++;
+  sampleProgress(sim);
 }

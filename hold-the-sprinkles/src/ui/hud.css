@@ -1578,6 +1578,12 @@ body {
   transform: translate(-50%, -50%) rotate(-12deg) scale(1.6);
 }
 
+/* the last ticket, after the bell: TABLE 7 again, in the customer's own words */
+.check-quote {
+  font-style: italic;
+  max-width: 15rem;
+}
+
 /* printing: the ticket appears from the top down, in six steps over 250 ms */
 .check.print {
   animation: check-print 250ms steps(6, end);

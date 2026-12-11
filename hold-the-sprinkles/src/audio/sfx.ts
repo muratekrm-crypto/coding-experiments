@@ -415,6 +415,19 @@ export class Sfx {
   }
 
   /**
+   * The ending's beats (app/ending.ts): the giant hand takes the plate up off the counter
+   * (the mug's own sound, lower: the plate is bigger), sets it back down (two deep knocks
+   * of china), and a new ticket prints at the Pass; then the receipt prints.
+   */
+  ending(beat: 'lift' | 'down' | 'ticket' | 'receipt'): void {
+    const a = this.audio;
+    if (beat === 'lift') a.play('mug', { rate: 0.72, gain: 0.85 });
+    else if (beat === 'down') a.play('set', { rate: 0.42, gain: 1 });
+    else if (beat === 'ticket') a.play('printer');
+    else a.play('printer', { rate: 0.9, gain: 0.8 });
+  }
+
+  /**
    * Once per display frame: the pour's tally ticks, the pouch's fill warning,
    * the textures and the hums. `live` is false while the world is stopped (the
    * title, a window left with pause-on-blur): then nothing runs on.

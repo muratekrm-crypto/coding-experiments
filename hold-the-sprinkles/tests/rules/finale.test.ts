@@ -98,6 +98,36 @@ describe('the last sprinkle, staged', () => {
     expect(it.target?.t).not.toBe('bell');
   });
 
+  it('offers the bell before a nearer prop once the donut is clean, until the order is up', () => {
+    const b = passProp('bell');
+    const locker = passProp('locker');
+    // in front of the bell, a little nearer the Supply Locker than the bell
+    const at = (sim: Sim): void => {
+      sim.s.p.u = b.x / R_MAJOR;
+      sim.s.p.v = (b.y + 1.2) / R_TUBE;
+    };
+    const sim = lastOneLeft();
+    const it = new Interact();
+    at(sim);
+    expect(atBell(sim)).toBe(true);
+    const dBell = surfDist(sim.s.p.u, sim.s.p.v, b.x / R_MAJOR, b.y / R_TUBE);
+    const dLocker = surfDist(sim.s.p.u, sim.s.p.v, locker.x / R_MAJOR, locker.y / R_TUBE);
+    expect(dLocker).toBeLessThan(dBell);
+    // one left: the nearest prop, the locker
+    it.update(sim, 0, -0.3);
+    expect(it.target).toEqual({ t: 'catalog' });
+    // plucked: the bell
+    pluckLast(sim);
+    at(sim);
+    it.update(sim, 0, -0.3);
+    expect(it.target).toEqual({ t: 'bell' });
+    // rung: the nearest again
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.s.endTick).toBeGreaterThanOrEqual(0);
+    it.update(sim, 0, -0.3);
+    expect(it.target).toEqual({ t: 'catalog' });
+  });
+
   it('keeps 1.2 s of silence after the pluck, then the bell is due once, until it is rung', () => {
     const sim = lastOneLeft();
     const clock = new FinaleClock();

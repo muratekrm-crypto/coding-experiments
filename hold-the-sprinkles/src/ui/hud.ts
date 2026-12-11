@@ -68,6 +68,8 @@ export interface HudFrame {
   hush: boolean;
   /** The donut is clean and the bell has not been rung yet. */
   bellDue: boolean;
+  /** After the bell: the last ticket has printed and hangs on the rail (app/ending.ts). */
+  lastTicket: boolean;
 }
 
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
@@ -597,6 +599,16 @@ export class Hud {
         }
         if (sim && findsTaken(sim) === 1) this.queueHint('hint.firstFind', 6);
         break;
+      case 'reviewAmended':
+        this.showHint('hud.reviewAmended', 6);
+        break;
+      case 'ending':
+        // the bell has been rung: the call to ring it is done with
+        if (this.hintTimer > 0 && this.hint.textContent === t('hud.ringBell')) {
+          this.hintTimer = 0;
+          this.hint.classList.remove('show');
+        }
+        break;
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
         break;
@@ -842,7 +854,7 @@ export class Hud {
 
     this.updateTravel(f);
     this.updateCompass(f);
-    this.rail.update(f.sim, f.dt, f.reducedMotion);
+    this.rail.update(f.sim, f.dt, f.reducedMotion, f.lastTicket);
 
     if (this.hintTimer > 0) {
       this.hintTimer -= f.dt;

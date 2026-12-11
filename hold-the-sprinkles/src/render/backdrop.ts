@@ -6,9 +6,11 @@
 // above the plate: it turns lazily, and a gust called with the Fan Remote spins
 // it up. Its blades blur into a faint disc as it speeds up, so it never
 // flickers (the brief's flash threshold), and with reduced flashing they blur
-// sooner and fainter.
+// sooner and fainter. At the ending, while the giant hand has the plate up
+// (render/ending.ts), the room and the counter are seen turned and dropped
+// away around the plate; the plate itself does not move.
 
-import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, GLSL3, Matrix3, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { HASH, HEADER, LIGHTING } from './glsl.ts';
@@ -20,6 +22,9 @@ const c = (hex: string, k = 1): string => {
 
 export const PLATE_Y = -R_TUBE - 0.25;
 export const COUNTER_Y = -R_TUBE - 4.5;
+/** The plate's rim: where the flat part ends, and its edge. */
+export const PLATE_FLAT = R_MAJOR + R_TUBE + 38;
+export const PLATE_R = R_MAJOR + R_TUBE + 92;
 
 const VERT = /* glsl */ `
 ${HEADER}
@@ -46,11 +51,14 @@ uniform vec3 uWindowCol;   // the street through the window (time of day)
 uniform vec3 uRoomTint;    // the light on the room's walls and booths (time of day)
 uniform float uFanAngle;   // the ceiling fan's turn, radians
 uniform float uFanBlur;    // 0 blades seen sharp .. 1 a faint even disc
+uniform mat3 uRoomRot;     // the room as the plate sees it (the identity unless the plate is up)
+uniform float uRoomLift;   // how far the plate is up off the counter, metres
+uniform float uRoomDrop;   // ... and how far the room's horizon has dropped with it (a slope)
 
 const float PLATE_Y = ${PLATE_Y.toFixed(3)};
 const float COUNTER_Y = ${COUNTER_Y.toFixed(3)};
-const float PLATE_FLAT = ${(R_MAJOR + R_TUBE + 38).toFixed(1)};
-const float PLATE_R = ${(R_MAJOR + R_TUBE + 92).toFixed(1)};
+const float PLATE_FLAT = ${PLATE_FLAT.toFixed(1)};
+const float PLATE_R = ${PLATE_R.toFixed(1)};
 const float R_MAJOR = ${R_MAJOR.toFixed(1)};
 const float R_TUBE = ${R_TUBE.toFixed(1)};
 
@@ -131,22 +139,29 @@ vec3 room(vec3 d) {
 void main() {
   vec3 d = normalize(vDir);
   vec3 o = uCamPos;
-  vec3 col = room(d);
-  if (d.y < -1e-4) {
+  // the room and the counter as the plate sees them (they move while the plate is up; the plate does not)
+  vec3 dr = uRoomRot * d;
+  vec3 orr = uRoomRot * o + vec3(0.0, uRoomLift, 0.0);
+  vec3 col = room(normalize(vec3(dr.x, dr.y + uRoomDrop, dr.z)));
+  float tc = -1.0;
+  if (dr.y < -1e-4) {
     // the counter: mint laminate with a fine fleck, fading into the room's haze
-    float tc = (COUNTER_Y - o.y) / d.y;
-    vec3 pc = o + d * tc;
+    tc = (COUNTER_Y - orr.y) / dr.y;
+    vec3 pc = orr + dr * tc;
     float fleck = vnoise(pc.xz * 0.35) * 0.5 + vnoise(pc.xz * 0.045) * 0.5;
     vec3 counter = C_COUNTER * (0.9 + 0.14 * fleck);
     float rc = length(pc.xz);
-    // contact shadow of the plate
-    counter *= 1.0 - 0.3 * (1.0 - smoothstep(PLATE_R - 6.0, PLATE_R + 34.0, rc));
+    // contact shadow of the plate, softer and fainter as it goes up
+    float shade = 0.3 * (1.0 - 0.7 * clamp(uRoomLift / 170.0, 0.0, 1.0));
+    counter *= 1.0 - shade * (1.0 - smoothstep(PLATE_R - 6.0 - uRoomLift * 0.3, PLATE_R + 34.0 + uRoomLift * 0.6, rc));
     counter *= diffuseLight(vec3(0.0, 1.0, 0.0)) * 0.62;
     // a soft sheen from the lamps
-    counter += uKeyCol * 0.05 * pow(max(dot(reflect(d, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
+    counter += uKeyCol * 0.05 * pow(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
     float keep = exp(-tc * 0.00035);
     col = mix(mix(C_BOOTH * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
-
+  }
+  bool onPlate = false;
+  if (d.y < -1e-4) {
     // the plate
     float tp = (PLATE_Y - o.y) / d.y;
     vec3 pp = o + d * tp;
@@ -166,11 +181,11 @@ void main() {
       plate += envColor(refl) * fres * 0.35;
       plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
       float edge = 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r);
-      col = mix(col, applyFog(plate, tp), edge);
-    } else {
-      col = applyFog(col, tc * 0.5);
+      col = mix(tc > 0.0 ? col : applyFog(col, tp), applyFog(plate, tp), edge);
+      onPlate = true;
     }
   }
+  if (!onPlate && tc > 0.0) col = applyFog(col, tc * 0.5);
   // under the spotlight on the last sprinkle the room goes down (render/spotlight.ts)
   col *= spotRoom();
   fragColor = finalize(col);
@@ -188,6 +203,9 @@ export interface Backdrop {
   uRoomTint: IUniform<Vector3>;
   uFanAngle: IUniform<number>;
   uFanBlur: IUniform<number>;
+  uRoomRot: IUniform<Matrix3>;
+  uRoomLift: IUniform<number>;
+  uRoomDrop: IUniform<number>;
 }
 
 export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Backdrop {
@@ -202,11 +220,14 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   const uRoomTint = { value: new Vector3(1, 1, 1) };
   const uFanAngle = { value: 0 };
   const uFanBlur = { value: 0 };
+  const uRoomRot = { value: new Matrix3() };
+  const uRoomLift = { value: 0 };
+  const uRoomDrop = { value: 0 };
   const material = new RawShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur },
+    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     depthWrite: false,
   });
@@ -214,5 +235,5 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 9;
-  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur };
+  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop };
 }

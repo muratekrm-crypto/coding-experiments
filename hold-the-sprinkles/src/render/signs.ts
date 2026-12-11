@@ -206,6 +206,27 @@ export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn 
   };
 }
 
+/** A guest check with the table across the top and a line in the customer's own words below, wrapped, in italics. */
+export function quoteCheck(table: () => string, quote: () => string): DrawFn {
+  return (g, w, h) => {
+    checkPaper(g, w, h);
+    g.fillStyle = '#3B2218';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `700 ${Math.floor(h * 0.1)}px ${FONT_MONO}`;
+    g.fillText(table(), w / 2, h * 0.11);
+    const text = quote();
+    let lines: string[] = [];
+    for (let size = Math.floor(h * 0.085); size > 6; size--) {
+      g.font = `italic 500 ${size}px ${FONT_MONO}`;
+      lines = wrapWords(g, text, w - 20);
+      if (lines.length <= 5 && lines.every((l) => g.measureText(l).width <= w - 20)) break;
+    }
+    for (let i = 0; i < lines.length; i++) g.fillText(lines[i], w / 2, h * (0.34 + i * 0.13));
+    tornEdge(g, w, h);
+  };
+}
+
 /** Words of `text` in lines no wider than `max` at the current font (a word longer than a line stands alone). */
 function wrapWords(g: CanvasRenderingContext2D, text: string, max: number): string[] {
   const out: string[] = [];

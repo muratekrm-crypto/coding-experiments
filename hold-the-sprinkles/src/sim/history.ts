@@ -19,8 +19,10 @@ import {
   H_W,
   HIST_LEN,
   HIST_TICKS,
+  PROG_CAP,
   WORK_GRACE,
   groupOf,
+  type GameState,
   type Sim,
 } from './state.ts';
 
@@ -56,6 +58,32 @@ export function passTicks(sim: Sim, n: number): void {
   const from = s.tick;
   s.tick += n;
   for (let k = Math.floor(from / HIST_TICKS) + 1; k * HIST_TICKS <= s.tick; k++) snapshot(sim);
+  sampleProgress(sim);
+}
+
+/**
+ * The progress record (state.ts, PROG_TICKS): once the shift clock is a
+ * stretch past the last sample, how many are left now. Called after the clock
+ * has moved on (the end of step(), a stretch of away time); nothing is sampled
+ * after the bell, whose pair ends the record (endgame.ts).
+ */
+export function sampleProgress(sim: Sim): void {
+  const s = sim.s;
+  if (s.endTick >= 0) return;
+  const n = s.prog.length;
+  if (n > 0 && s.tick < s.prog[n - 2] + s.progEvery) return;
+  pushProgress(s, s.tick, s.remaining);
+}
+
+/** Add a pair to the progress record; a full record is first thinned to every other pair, the stretch doubled. */
+export function pushProgress(s: GameState, tick: number, left: number): void {
+  if (s.prog.length >= PROG_CAP * 2) {
+    const kept: number[] = [];
+    for (let i = 0; i < s.prog.length; i += 4) kept.push(s.prog[i], s.prog[i + 1]);
+    s.prog = kept;
+    s.progEvery *= 2;
+  }
+  s.prog.push(tick, left);
 }
 
 /** Write the cumulative counters into the ring (also used to read "now"). */

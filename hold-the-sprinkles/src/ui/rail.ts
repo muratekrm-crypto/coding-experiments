@@ -1,8 +1,11 @@
 // The ticket rail on the heads-up display: the tickets hanging on the rail at
 // the Pass, mirrored at the top left. A ticket prints in from the top in six
 // steps (250 ms); filled, it is stamped and spiked; replaced or swapped, it
-// drops away. Progress is redrawn only when it changes. It reads the
-// simulation and plays what it sees; it never changes the game.
+// drops away. Progress is redrawn only when it changes. After the bell the
+// last ticket hangs at its head (docs/SPEC.md, "The ending"): TABLE 7 again,
+// asking for sprinkles after all. It is printed when the ending's clock says
+// (app/ending.ts), and is not one of the rules' tickets: there is nothing to
+// fill. It reads the simulation and plays what it sees; it never changes the game.
 
 import { TICKETS } from '../content/tickets.ts';
 import { t } from '../i18n/index.ts';
@@ -50,6 +53,8 @@ export class TicketRail {
   /** Tickets that printed while the lunch rush waited (their tip is doubled): stamped while on the rail. */
   private readonly rushed = new Set<string>();
   private lang = 0;
+  /** The last ticket, once it has printed. */
+  private last: { root: HTMLElement; table: HTMLElement; quote: HTMLElement; lang: number } | null = null;
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud-rail', parent);
@@ -77,8 +82,8 @@ export class TicketRail {
     }
   }
 
-  /** Every display frame. */
-  update(sim: Sim, dt: number, reduced: boolean): void {
+  /** Every display frame. `lastTicket`: the last ticket hangs on the rail (app/ending.ts). */
+  update(sim: Sim, dt: number, reduced: boolean, lastTicket = false): void {
     // another game (a new shift, a loaded save): its rail appears as it is, with no printing
     const fresh = sim !== this.sim;
     if (fresh) {
@@ -86,6 +91,25 @@ export class TicketRail {
       this.checks = [];
       this.rushed.clear();
       this.sim = sim;
+      this.last?.root.remove();
+      this.last = null;
+    }
+    // the last ticket, at the head of the rail
+    if (lastTicket && !this.last) {
+      this.last = this.makeLast();
+      if (!fresh && !reduced) this.last.root.classList.add('print');
+    } else if (!lastTicket && this.last) {
+      this.last.root.remove();
+      this.last = null;
+    }
+    const last = this.last;
+    if (last) {
+      if (this.list.firstChild !== last.root) this.list.insertBefore(last.root, this.list.firstChild);
+      if (last.lang !== this.lang) {
+        setText(last.table, t('ticket.order.table'));
+        setText(last.quote, t('ticket.last.line'));
+        last.lang = this.lang;
+      }
     }
     const rail = sim.s.rail;
     // the lunch rush waits for the next ticket; from the end on no ticket comes, so it is not promised
@@ -106,8 +130,8 @@ export class TicketRail {
       this.rushed.delete(c.id);
       return false;
     });
-    // tickets on the rail without a check print now, in rail order
-    let prev: HTMLElement | null = null;
+    // tickets on the rail without a check print now, in rail order (after the last ticket, if it hangs)
+    let prev: HTMLElement | null = last ? last.root : null;
     for (const rt of rail) {
       const id = idOf(rt);
       let c = this.checks.find((x) => x.id === id && !x.out);
@@ -122,7 +146,18 @@ export class TicketRail {
       prev = c.root;
       this.draw(sim, c, rt);
     }
-    this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0 && !rush);
+    this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0 && !rush && !last);
+  }
+
+  private makeLast(): { root: HTMLElement; table: HTMLElement; quote: HTMLElement; lang: number } {
+    const root = el('div', 'check check-last');
+    const head = el('div', 'check-head', root);
+    const table = el('span', 'check-table', head);
+    const quote = el('div', 'check-order check-quote', root);
+    root.addEventListener('animationend', (e) => {
+      if (e.animationName === 'check-print') root.classList.remove('print');
+    });
+    return { root, table, quote, lang: -1 };
   }
 
   private make(rt: RailTicket): Check {

@@ -15,7 +15,7 @@ import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
 import { t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
-import { chalkBoard, enamelPlate, guestCheck, paperNote, railCheck, type BoardLive, type SignAtlas } from './signs.ts';
+import { chalkBoard, enamelPlate, guestCheck, paperNote, quoteCheck, railCheck, type BoardLive, type SignAtlas } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#C9CED6';
@@ -85,10 +85,12 @@ export const PLACED_INLET_MOUTH = 0.8;
 export interface PassLive {
   rail: ({ k: number; tip: number } | null)[];
   perks: BoardLive;
+  /** After the bell: the last ticket hangs where the order that started it all did. */
+  last: boolean;
 }
 
 export function newPassLive(): PassLive {
-  return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] } };
+  return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] }, last: false };
 }
 
 /** The chalkboard's panels: slant height, width, and how far each leans back from upright (radians). */
@@ -178,22 +180,20 @@ const PROPS: Record<PassProp['id'], PropFn> = {
       10,
       false,
     );
-    // Checks hang along the rail: the order that started it all at one end,
-    // then a place for each ticket the rail can hold (empty places draw nothing).
+    // Checks hang along the rail: the order that started it all at one end (after the bell, the
+    // last ticket in its place), then a place for each ticket the rail can hold (empty places draw nothing).
     const places = 1 + live.rail.length;
+    const order = guestCheck(
+      () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
+      () => t('ticket.order.stamp'),
+    );
+    const last = quoteCheck(
+      () => t('ticket.order.table'),
+      () => t('ticket.last.line'),
+    );
     for (let i = 0; i < places; i++) {
       const y = -0.7 + (1.4 * i) / (places - 1);
-      const r =
-        i === 0
-          ? atlas.add(
-              180,
-              260,
-              guestCheck(
-                () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
-                () => t('ticket.order.stamp'),
-              ),
-            )
-          : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
+      const r = i === 0 ? atlas.add(180, 260, (g, w, h) => (live.last ? last : order)(g, w, h)) : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
       const tilt = (((i * 3) % 5) - 2) * 0.025;
       sg.color('#FFFFFF', 0.12).push().translate(0, y, 0).rotate(2, tilt).texQuad(...plateCorners(0.022, 1.37, 0.27, 0.39), r).pop();
       b.color(CHERRY, 0.6).box(0.02, y, 1.585, 0.02, 0.06, 0.03);

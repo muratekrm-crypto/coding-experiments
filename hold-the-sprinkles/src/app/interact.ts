@@ -158,8 +158,11 @@ export class Interact {
         prop = target;
       }
     }
-    // the service bell from the end on, within the rules' own reach of it
-    if (s.lastOne >= 0 && atBell(sim) && propDist(sim, 'bell') < near) prop = { t: 'bell' };
+    // the service bell from the end on, within the rules' own reach of it: the nearest prop goes first,
+    // but with the donut clean and the order not yet up, ringing it is all there is to do, so the bell
+    // does (the Supply Locker beside it is nearer from some of the places a player rings it from)
+    const orderUp = s.remaining === 0 && s.endTick < 0;
+    if (s.lastOne >= 0 && atBell(sim) && (orderUp || propDist(sim, 'bell') < near)) prop = { t: 'bell' };
     if (prop) return prop;
     if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
     // an uncovered find within reach, the nearest: picked up by hand, or reached down for from the seat

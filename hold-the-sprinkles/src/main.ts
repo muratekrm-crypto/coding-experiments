@@ -25,6 +25,7 @@ import { loadSignFonts } from './render/signs.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
 import { AwayReceipt, wantsReceipt } from './ui/away.ts';
+import { EndingScreen } from './ui/ending.ts';
 import { CatalogScreen } from './ui/catalog.ts';
 import { CreditsScreen } from './ui/credits.ts';
 import { Hud } from './ui/hud.ts';
@@ -193,7 +194,14 @@ async function boot(): Promise<void> {
       it.start(kind);
     },
   });
-  const clock = new TimeClockScreen(ui, { sim: () => game.sim, close: () => screens.close(), exportLog: () => shift?.exportLog() });
+  // the receipt of the shift: printed a few seconds after the bell, and again from the Time Clock (ui/ending.ts)
+  const endingScreen = new EndingScreen(ui, { sim: () => game.sim, close: () => screens.close(), reducedMotion: () => settings.s.reducedMotion });
+  const clock = new TimeClockScreen(ui, {
+    sim: () => game.sim,
+    close: () => screens.close(),
+    exportLog: () => shift?.exportLog(),
+    receipt: () => screens.open(endingScreen),
+  });
   const tickets = new TicketsScreen(ui, {
     sim: () => game.sim,
     send: (cmd) => controls.queue(cmd),
@@ -308,7 +316,13 @@ async function boot(): Promise<void> {
     perks.frame(dt);
     lostFound.frame(dt);
     handbook.frame(dt);
+    endingScreen.frame(dt);
     if (mode === 'play') {
+      // the receipt, a few seconds after the bell (app/ending.ts); a screen the player has open goes first
+      if (game.ending.receiptDue && !screens.current && game.ending.takeReceipt()) {
+        it.cancel();
+        screens.open(endingScreen);
+      }
       shift?.log.frame(game.sim);
       // A page issued in the Employee Handbook: a dot on the break card's Handbook button until
       // it has been opened, and a notice naming it. The notice waits behind any hint about what
@@ -697,6 +711,7 @@ async function boot(): Promise<void> {
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
+    endingScreen.relabel();
     title.relabel();
     renderer.redrawSigns();
   });
@@ -766,7 +781,7 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
+    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();

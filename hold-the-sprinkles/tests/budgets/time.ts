@@ -24,6 +24,7 @@ export function timeAway(build: () => Sim = crewAtScale): Record<string, unknown
   const xs: number[] = [];
   let receipt: Extract<SimEvent, { t: 'away' }> | null = null;
   let crew = '';
+  let left = 0;
   for (let i = 0; i <= 5; i++) {
     const sim = build();
     crew = `${sim.s.colonies.length} colonies, ${sim.s.inlets.filter((x) => x.kind === 2).length} posts, ${sim.s.bots.length} busbots`;
@@ -31,9 +32,10 @@ export function timeAway(build: () => Sim = crewAtScale): Record<string, unknown
     applyCommand(sim, { t: 'away', ticks: awayCapTicks(sim) });
     const ms = performance.now() - t0;
     receipt = sim.ev.find((e): e is Extract<SimEvent, { t: 'away' }> => e.t === 'away') ?? null;
+    left = sim.s.remaining;
     if (i > 0) xs.push(ms);
   }
-  return { crew, runs: xs, median: median(xs), end: receipt?.end, ticks: receipt?.ticks, removed: receipt ? receipt.removed.reduce((a, b) => a + b, 0) : 0 };
+  return { crew, runs: xs, median: median(xs), end: receipt?.end, ticks: receipt?.ticks, removed: receipt ? receipt.removed.reduce((a, b) => a + b, 0) : 0, left };
 }
 
 /**

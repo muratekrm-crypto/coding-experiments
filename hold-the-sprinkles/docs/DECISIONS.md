@@ -2472,3 +2472,90 @@ Numbered, newest last. One or two sentences of reasoning each.
     card names the one it leaves out (D169).
   - *Test.* `tests/rules/finale.test.ts` (the ride home, no placing until the bell, the spotlight's
     narrowing, holding and opening); screens `last-one`, `last-spot` and `last-plucked` looked at.
+- **D172. The floor of the waiting-busbots budget is checked by its purpose (M5, task M5c).** One budget
+  times an absence in which five of the eight busbots wait for a block while three sweep theirs
+  (`tests/budgets/away.test.ts`). The test also asked that the absence last more than five minutes, a
+  floor set by the slower fleet of M3. Since the busbots' fourth speed level (D166), the three finish
+  their blocks in 4.2 minutes, so that floor failed. The budget itself was met: a median of 9 ms
+  against 250 ms. The check now asks what the floor stood for: the absence ends because the crew ran
+  out of work, with everything in reach swept (only the protected sprinkle left), after more than
+  three minutes of it. The 250 ms budget is unchanged.
+- **D173. The progress record, and the receipt's figures kept at the bell: save schema 6 (M5, task M5c).**
+  - *The record.* The rules write one pair, the tick and the sprinkles left, each simulated minute
+    (`PROG_TICKS`), up to 1,024 pairs. A full record is thinned to every other pair and the stretch
+    doubled, so a run of any length fits in the save and the graph keeps its shape. The bell adds the
+    last pair (that tick, none left), and nothing is written after it.
+  - *The figures at the bell* (`endStats`): wages earned over the shift, money left in the apron, and
+    metres walked or driven. The save goes on after the ending, and so do the wages and the walking. The
+    receipt reads these, so it says what the shift was and does not change when reprinted.
+  - *Schema 6.* The header gains `prog`, `progEvery` and `endStats`. A schema 5 save starts its record
+    when it is loaded, and the graph draws a straight line from clock-in to its first point. A schema 5
+    save made after the bell has a record of the bell alone and the figures as saved; the receipt's
+    figures at the bell were never kept, and those at the save are the nearest there are. The loader
+    refuses figures that disagree with the rest of the save (more earned than in all, further walked
+    than in all, or any before the bell).
+  - *Test.* `tests/rules/receiptdata.test.ts`, `tests/rules/endgame.test.ts` (the figures kept as they
+    stood at the bell; the round trip, the refusals and both migrations), `tests/rules/serialize.test.ts`.
+- **D174. The ending, staged with the mechanics intact (M5, task M5c).**
+  - *The timeline* (`src/content/ending.ts`, seconds from the bell). The hand comes down at 0.8 s and
+    takes the rim at 3.0. The plate goes up from 3.4 to 4.8, is held there and turned out and back until
+    6.2, and is down again at 7.6. The hand lets go at 8.0 and is gone at 10.0. The last ticket prints at
+    8.4; the receipt comes up at 10.5. `src/app/ending.ts` keeps the time with the world's clock, so a
+    break holds it. A game loaded after its ending stages nothing: the ticket is up and no receipt is
+    pushed at the player.
+  - *Nothing is taken away.* The world keeps running throughout. The player walks, looks and changes
+    tools. The camera is never taken over, and the heads-up display stays.
+  - *The hand* (`src/render/ending.ts`) takes the rim on the side the player faces when the bell rings,
+    which from in front of the bell is across the hole. Its size is 1.8 times the model's across the
+    hole from the Pass, and in step with the distance for a nearer rim, down to 0.55 of that. Without
+    this, a rim 149 m off makes the hand a wall that fills the view; a hand at the model's own size,
+    across the hole, is all behind the donut while it holds the plate. The hand comes once, so the
+    difference in size never shows. Its sleeve ends at a fixed point, within the camera's 1,600 m reach.
+  - *The room moves, not the plate.* Lifting the plate would carry the donut and everything on it
+    somewhere the rules do not have them. So the backdrop turns the room and lets it drop around the
+    fixed plate. The room is tipped 0.05 rad toward the hand, turned 0.12 rad and back, and its counter
+    drops 170 m, its horizon 0.085 rad. The donut, the player and the crew stay where the rules have
+    them. With reduced motion the room stays still and the hand only comes and goes.
+  - *In the ear.* The mug's lift sound, slowed, plays for the lift; the set-down, slowed further, for the
+    set-down; the printer for the ticket and again for the receipt.
+  - *The bell first.* From in front of the bell the Supply Locker is a few centimetres nearer, so
+    Interact offered the locker (found by the browser test). While the bell is due (donut clean, order
+    not yet up), Interact offers the bell before any nearer prop; before and after that, the nearest
+    prop wins as before.
+  - *The call to ring the bell* is taken down as soon as it is rung.
+  - *Test.* `tests/rules/ending.test.ts` (beats in order and each once, the hand's phases, the lift's
+    smoothness, the rim ahead, the hand's size), `tests/rules/finale.test.ts` (the bell before a nearer
+    prop), `tests/e2e/ending.spec.ts` (real keys; reduced motion), screens `ending-*` looked at.
+- **D175. The rail at the bell, and the last ticket (M5, task M5c).** At the bell, a ticket still on
+  the rail comes down as gone (`TICKET_GONE`): none can be filled on the clean donut, and none could
+  from the last one on. No event goes with it, as the ending is the event. The rail then shows only the
+  last ticket, `TABLE 7 · "Actually... could I get sprinkles on that?"`: on the heads-up display's rail,
+  printed out at 8.4 s, and on the Pass's rail in its first place, in the player's language. It has no
+  reward and nothing fills it; it is what Second Helping answers (M5d).
+- **D176. The receipt and the credits (M5, task M5c).**
+  - *One screen* (`src/ui/ending.ts`, figures from `src/ui/receiptdata.ts`), on the thermal paper of the
+    away receipt (D103). In order, it shows:
+    - the diner, the order and its stamp, `SPRINKLES HELD`;
+    - the shift clock (time played plus credited away time);
+    - the ledger: on the donut at clock-in, removed, added back (always 0), left;
+    - the sprinkles by type, and by who took them (every source, those with none left out);
+    - the wages earned and left, and the distance walked or driven;
+    - the graph of sprinkles left over the shift, dotted, from clock-in to "Order up" at the shift clock;
+    - the review card's stars and the customer's line;
+    - the credits: the maker's name as a marked placeholder, the tools, libraries and typefaces with
+      their licences (no studio or person invented);
+    - a flavour line and the thanks.
+  - *The roll.* After 1.6 s the credits roll up the paper at 26 px a second. The first wheel, touch,
+    pointer press or key, or the paper moved more than 3 px by anything else, hands the paper to the
+    player for good, so the roll never fights them. With reduced motion there is no roll.
+  - *Coming and going.* It comes up by itself at 10.5 s. If another screen is open, it waits for that
+    screen to close. One press of Escape, or "Back to the donut", puts it away. After the bell, the Time
+    Clock has "Reprint the receipt", which prints it again from the figures at the bell, with the review
+    as it now stands.
+  - *The compass steps aside under every screen*, like the play prompts. It peeked out above the
+    receipt's top edge; under the other screens it was hidden behind them anyway.
+- **D177. The Hair after the ending (M5, task M5c).** Picking up the Hair after the bell amends the
+  review to five stars (D152). The heads-up display says so: "The customer has amended the review: five
+  stars." The receipt, reprinted, shows five stars and the five-star line. The browser test checks this
+  with the real key on the reference shift, where Last Call never points to the Hair, so the card is
+  four stars at the bell.

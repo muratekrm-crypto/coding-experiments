@@ -224,7 +224,7 @@ describe('saves, format 2 (the economy)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.format = 1;
     old.schema = 1;
-    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS]) delete old[k];
+    for (const k of ['colonies', 'levels', 'debt', 'act', 'toolWork', 'hist', 'histN', ...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
     for (const k of ['lastUse', 'load', 'stepE', 'stepS', ...SCHEMA3_PLAYER]) delete p[k];
@@ -286,6 +286,8 @@ const SCHEMA4_FIELDS = [
   'dripLeft',
 ];
 const SCHEMA3_PLAYER = ['rideYaw', 'rideV', 'travelT', 'travelU', 'travelV', 'travelKind'];
+/** What schema 6 (M5, the receipt at the ending) added to the header. */
+const SCHEMA6_FIELDS = ['prog', 'progEvery', 'endStats'];
 
 /** Turn a schema 3 header's inlets back into what schema 2 wrote (an unused 'load' where 'acc' is now). */
 function schema2Inlets(h: Record<string, unknown>): void {
@@ -303,7 +305,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     expect(old.schema).toBe(STATE_SCHEMA);
     old.schema = 2;
-    for (const k of [...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS]) delete old[k];
+    for (const k of [...SCHEMA3_FIELDS, ...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     schema2Inlets(old);
     const p = old.p as Record<string, unknown>;
     for (const k of SCHEMA3_PLAYER) delete p[k];
@@ -324,7 +326,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     refreshDerived(back);
     const fresh = newGameState(w, sim.s.mode) as unknown as Record<string, unknown>;
     const want = { ...sim.s } as unknown as Record<string, unknown>;
-    for (const k of SCHEMA4_FIELDS) want[k] = fresh[k];
+    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) want[k] = fresh[k];
     expect(sim.s.rail.length + sim.s.plucked).toBeGreaterThan(0);
     expect(hashState(back.s)).toBe(hashState(want as unknown as GameState));
     // a schema from the future is not readable, and says so
@@ -444,7 +446,7 @@ describe('saves, schema 4 (Gold Stars and perks)', () => {
     // exactly the fields schema 3 wrote (src/sim/serialize.ts at the M3 exit)
     const old = JSON.parse(snap.json) as Record<string, unknown>;
     old.schema = 3;
-    for (const k of SCHEMA4_FIELDS) delete old[k];
+    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS]) delete old[k];
     expect(unreadable(old)).toBeNull();
     const s = restoreState(w, old as unknown as SaveHeader, snap.regions, snap.tileDone);
     expect(s.schema).toBe(STATE_SCHEMA);

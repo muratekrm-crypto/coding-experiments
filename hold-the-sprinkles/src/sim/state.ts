@@ -26,7 +26,7 @@ export const DT = 1 / TICK_HZ;
  * (M5): the fan and its gust, the swarm and its flag, Last Call, the last
  * sprinkle and the ending. serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 5;
+export const STATE_SCHEMA = 6;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -115,6 +115,14 @@ export const H_TOOL = H_ACT + ACT_COUNT;
 export const H_REM = H_TOOL + 6;
 export const H_VAL = H_REM + G_COUNT;
 export const H_W = H_VAL + G_COUNT;
+
+// The progress record, for the receipt's graph at the ending: how many sprinkles
+// were left, sampled once each progEvery ticks of the shift clock (a minute to
+// begin with) until the bell, whose own pair ends it. A record that reaches
+// PROG_CAP pairs is thinned to every other pair and the stretch doubled, so it
+// never grows past that however long a shift runs.
+export const PROG_TICKS = 3600;
+export const PROG_CAP = 1024;
 
 export interface PlayerState {
   u: number;
@@ -376,6 +384,12 @@ export interface GameState {
   endTick: number;
   /** The customer's review card: 0 before the ending, then 5 stars with the Hair in hand, 4 without (5 once it is found after). */
   review: number;
+  /** The progress record: [tick, sprinkles left] pairs, flat, oldest first; the bell's pair ends it. */
+  prog: number[];
+  /** Ticks of the shift clock between two samples of the progress record. */
+  progEvery: number;
+  /** At the bell, for the receipt: wages earned over the shift, money left, metres walked or driven (empty before it). */
+  endStats: number[];
 }
 
 /**
@@ -892,6 +906,9 @@ export function newGameState(world: World, mode: number): GameState {
     lastOne: -1,
     endTick: -1,
     review: 0,
+    prog: [],
+    progEvery: PROG_TICKS,
+    endStats: [],
   };
 }
 

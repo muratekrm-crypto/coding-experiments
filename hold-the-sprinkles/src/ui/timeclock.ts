@@ -2,7 +2,8 @@
 // (the player and each crew type, in sprinkles a second and dollars a minute,
 // with a trend against the minute before), where the time goes (the last five
 // minutes by activity), one plain suggestion, this shift's totals, and a graph
-// of the last ten minutes. It reads the simulation's history and decides nothing.
+// of the last ten minutes. After the bell it reprints the receipt of the shift
+// (ui/ending.ts). It reads the simulation's history and decides nothing.
 
 import { fmtInt, fmtMoney, fmtRate, fmtShare, t, type StrKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
@@ -17,6 +18,8 @@ export interface ClockHost {
   close(): void;
   /** Download the shift's run log. */
   exportLog(): void;
+  /** After the bell: the receipt of the shift, again. */
+  receipt(): void;
 }
 
 const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts', flies: 'clock.flies', other: 'clock.other' };
@@ -55,6 +58,9 @@ export class TimeClockScreen {
   private ratesKey = '';
   /** The reading of the rates last drawn: the same one the wages and the heads-up panel show (D122). */
   private reading: RateSnapshot | null = null;
+
+  /** Reprint the receipt: there from the bell on. */
+  private readonly reprint: HTMLButtonElement;
 
   constructor(parent: HTMLElement, host: ClockHost) {
     this.host = host;
@@ -112,6 +118,10 @@ export class TimeClockScreen {
 
     const foot = el('div', 'menu-foot', menu);
     el('div', 'menu-help', foot);
+    this.reprint = el('button', 'menu-link hidden', foot);
+    this.reprint.type = 'button';
+    this.reprint.dataset.key = 'clock.reprint';
+    this.reprint.addEventListener('click', () => host.receipt());
     const log = el('button', 'menu-link', foot);
     log.type = 'button';
     log.dataset.key = 'clock.exportLog';
@@ -162,6 +172,7 @@ export class TimeClockScreen {
   frame(dt: number): void {
     if (!this.isOpen) return;
     const sim = this.host.sim();
+    this.reprint.classList.toggle('hidden', sim.s.endTick < 0);
     this.drawRates(sim);
     this.refreshIn -= dt;
     if (this.refreshIn > 0) return;

@@ -7,7 +7,9 @@ import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
 import { FORK_TUNING, TOOL_BRUSH } from '../../src/content/tools.ts';
 import { passProp } from '../../src/content/pass.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, aimAngles, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, aimAngles, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
+import { passTicks } from '../../src/sim/history.ts';
+import { printFromDeck } from '../../src/sim/tickets.ts';
 import {
   BTN_GUST,
   BTN_USE,
@@ -15,11 +17,14 @@ import {
   FIND_TAKEN,
   MARK_LAST_CALL,
   MARK_NONE,
+  PROG_CAP,
+  PROG_TICKS,
   REGIONS,
   SRC_ANTS,
   SRC_TWEEZERS,
   STATE_SCHEMA,
   SaveError,
+  TICKET_GONE,
   TICK_HZ,
   applyCommand,
   atBell,
@@ -39,6 +44,7 @@ import {
   restoreState,
   step,
   sweepTile,
+  ticketSlots,
   tilesInRange,
   travelling,
   unreadable,
@@ -308,6 +314,29 @@ describe('the bell', () => {
     assertHealthy(sim);
   });
 
+  it('takes the tickets still on the rail down as gone when it ends the shift, quietly; none prints after', () => {
+    const sim = lastOneLeft();
+    // tickets hang on the rail when the end begins: from then on they stay there, unfilled, until the bell
+    sim.s.rail = [];
+    for (let slot = 0; slot < ticketSlots(sim) && slot < 2; slot++) expect(printFromDeck(sim, sim.s.deck[0], slot)).toBe(true);
+    const hung = sim.s.rail.map((rt) => rt.k);
+    expect(hung.length).toBeGreaterThan(0);
+    tick(sim, MIN);
+    expect(sim.s.rail.map((rt) => rt.k)).toEqual(hung);
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    tick(sim, MIN);
+    expect(sim.s.rail.map((rt) => rt.k)).toEqual(hung);
+    toBell(sim);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }]);
+    expect(sim.s.rail).toEqual([]);
+    for (const k of hung) expect(sim.s.ticketState[k]).toBe(TICKET_GONE);
+    tick(sim, 5 * MIN);
+    expect(sim.s.rail).toEqual([]);
+    assertHealthy(sim);
+  });
+
   it('gives five stars at once when the Hair was found first', () => {
     const sim = lastOneLeft();
     sim.s.finds[HAIR_INDEX] = FIND_TAKEN;
@@ -386,7 +415,7 @@ describe('saves at the end of the shift (schema 5)', () => {
     const x = snap(sim);
     const old = JSON.parse(x.json) as Record<string, unknown>;
     old.schema = 4;
-    for (const k of ['fanCd', 'gust', 'gusts', 'swarmAcc', 'flag', 'lastCall', 'lastOne', 'endTick', 'review']) delete old[k];
+    for (const k of ['fanCd', 'gust', 'gusts', 'swarmAcc', 'flag', 'lastCall', 'lastOne', 'endTick', 'review', 'prog', 'progEvery', 'endStats']) delete old[k];
     expect(unreadable(old)).toBeNull();
     const s = restoreState(w, old as unknown as SaveHeader, x.regions, x.tileDone);
     expect(s.schema).toBe(STATE_SCHEMA);
@@ -398,5 +427,138 @@ describe('saves at the end of the shift (schema 5)', () => {
     step(back, neutralInput(back.s.p.yaw));
     expect(back.s.lastCall).toBeGreaterThanOrEqual(0);
     expect(eventsOf(back, 'lastCall')).toHaveLength(1);
+  });
+});
+
+describe('the progress record, for the receipt (schema 6)', () => {
+  const w = worldFor();
+  const snap = (sim: Sim): { json: string; regions: Uint8Array[]; tileDone: Uint8Array } => {
+    const regions: Uint8Array[] = [];
+    for (let r = 0; r < REGIONS; r++) regions.push(encodeRegion(sim.world, sim.s, r));
+    return { json: JSON.stringify(makeHeader(sim.s)), regions, tileDone: sim.s.tileDone.slice() };
+  };
+  const load = (x: { json: string; regions: Uint8Array[]; tileDone: Uint8Array }, patch: Record<string, unknown> = {}): Sim => {
+    const sim = attachSim(w, restoreState(w, { ...(JSON.parse(x.json) as SaveHeader), ...patch } as SaveHeader, x.regions, x.tileDone));
+    refreshDerived(sim);
+    return sim;
+  };
+  const refused = (fn: () => unknown): void => {
+    let err: unknown = null;
+    try {
+      fn();
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBeInstanceOf(SaveError);
+    expect((err as SaveError).reason).toBe('field');
+  };
+  /** The shift ended: the last one plucked and the bell rung. */
+  const rung = (): Sim => {
+    const sim = lastOneLeft();
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    toBell(sim);
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    return sim;
+  };
+
+  it('samples what is left once a minute of the shift clock from the first tick, and where a stretch of away time ends', () => {
+    const sim = newSim();
+    tick(sim, 1);
+    expect(sim.s.prog).toEqual([1, TOTAL_SPRINKLES]);
+    sweepDownTo(sim, TOTAL_SPRINKLES - 5000);
+    tick(sim, PROG_TICKS - 1);
+    expect(sim.s.prog).toHaveLength(2);
+    tick(sim, 1);
+    expect(sim.s.prog).toEqual([1, TOTAL_SPRINKLES, 1 + PROG_TICKS, sim.s.remaining]);
+    expect(sim.s.remaining).toBeLessThan(TOTAL_SPRINKLES - 5000);
+    passTicks(sim, 5 * PROG_TICKS);
+    expect(sim.s.prog.slice(-2)).toEqual([sim.s.tick, sim.s.remaining]);
+  });
+
+  it('is thinned to every other pair, its stretch doubled, when full: never more than PROG_CAP pairs', () => {
+    const sim = newSim();
+    const s = sim.s;
+    for (let k = 0; k < PROG_CAP; k++) s.prog.push(k * PROG_TICKS, TOTAL_SPRINKLES);
+    s.tick = PROG_CAP * PROG_TICKS - 1;
+    tick(sim, 1);
+    expect(s.progEvery).toBe(2 * PROG_TICKS);
+    expect(s.prog).toHaveLength(PROG_CAP + 2);
+    for (let i = 2; i < s.prog.length - 2; i += 2) expect(s.prog[i] - s.prog[i - 2]).toBe(2 * PROG_TICKS);
+    expect(s.prog.slice(-2)).toEqual([PROG_CAP * PROG_TICKS, s.remaining]);
+  });
+
+  it('ends on the bell with none left, and samples nothing after it', () => {
+    const sim = rung();
+    const prog = sim.s.prog;
+    expect(prog.slice(-2)).toEqual([sim.s.endTick, 0]);
+    for (let i = 2; i < prog.length; i += 2) {
+      expect(prog[i]).toBeGreaterThanOrEqual(prog[i - 2]);
+      expect(prog[i + 1]).toBeLessThanOrEqual(prog[i - 1]);
+    }
+    const n = prog.length;
+    tick(sim, 3 * PROG_TICKS);
+    expect(sim.s.prog).toHaveLength(n);
+  });
+
+  it('keeps the rest of the receipt as it stood at the bell: wages earned, money left, metres walked', () => {
+    const sim = rung();
+    expect(sim.s.endStats).toEqual([sim.s.earned, sim.s.money, sim.s.p.dist]);
+    const at = [...sim.s.endStats];
+    tick(sim, MIN, { mf: 1 });
+    expect(sim.s.p.dist).toBeGreaterThan(at[2]);
+    expect(sim.s.endStats).toEqual(at);
+    expect(newSim().s.endStats).toEqual([]);
+  });
+
+  it('round-trips the record, and refuses one that cannot be', () => {
+    const sim = rung();
+    const x = snap(sim);
+    const back = load(x);
+    expect(back.s.prog).toEqual(sim.s.prog);
+    expect(back.s.endStats).toEqual(sim.s.endStats);
+    expect(back.s.progEvery).toBe(PROG_TICKS);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    const end = sim.s.endTick;
+    const prog = sim.s.prog;
+    refused(() => load(x, { progEvery: 3 * PROG_TICKS }));
+    refused(() => load(x, { prog: prog.slice(0, -1) }));
+    refused(() => load(x, { prog: prog.slice(0, -2) }));
+    refused(() => load(x, { prog: [sim.s.tick + 1, 0] }));
+    refused(() => load(x, { prog: [5, 10, 3, 9, end, 0] }));
+    refused(() => load(x, { prog: [1, 10, 2, 11, end, 0] }));
+    refused(() => load(x, { prog: [1, TOTAL_SPRINKLES + 1, end, 0] }));
+    const [e, m, d] = sim.s.endStats;
+    refused(() => load(x, { endStats: [] }));
+    refused(() => load(x, { endStats: [e, m] }));
+    refused(() => load(x, { endStats: [e + 1, m, d] }));
+    refused(() => load(x, { endStats: [e, m, d + 1] }));
+    refused(() => load(x, { endStats: [e, -1, d] }));
+    refused(() => load(x, { endStats: [e, m + 0.5, d] }));
+    // and before the bell there is nothing to keep
+    const going = certified();
+    tick(going, 10);
+    refused(() => load(snap(going), { endStats: [0, 0, 0] }));
+  });
+
+  it("migrates a schema 5 save: an empty record, or the bell's own pair once it has rung", () => {
+    const old5 = (sim: Sim): { s: ReturnType<typeof restoreState> } => {
+      const x = snap(sim);
+      const old = JSON.parse(x.json) as Record<string, unknown>;
+      old.schema = 5;
+      delete old.prog;
+      delete old.progEvery;
+      delete old.endStats;
+      expect(unreadable(old)).toBeNull();
+      return { s: restoreState(w, old as unknown as SaveHeader, x.regions, x.tileDone) };
+    };
+    const going = certified();
+    tick(going, 10);
+    const a = old5(going).s;
+    expect(a.schema).toBe(STATE_SCHEMA);
+    expect([a.prog, a.progEvery, a.endStats]).toEqual([[], PROG_TICKS, []]);
+    const ended = rung();
+    const b = old5(ended).s;
+    expect(b.prog).toEqual([ended.s.endTick, 0]);
+    expect(b.endStats).toEqual([ended.s.earned, ended.s.money, ended.s.p.dist]);
   });
 });
