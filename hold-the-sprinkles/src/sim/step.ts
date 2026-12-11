@@ -9,6 +9,8 @@ import { creditAway } from './away.ts';
 import { takeFind, updateFinds } from './finds.ts';
 import { forkHeld, updateFork } from './fork.ts';
 import { updateChains } from './candy.ts';
+import { ringBell, rideHome, updateEndgame } from './endgame.ts';
+import { updateFan } from './fan.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
 import { recordActivity } from './history.ts';
 import { hookupInlet, updateHopper, updatePour } from './inlets.ts';
@@ -40,7 +42,11 @@ export type Command =
   /** Swap the ticket at `slot` on the rail for the next one in the deck (free once a minute). */
   | { t: 'swapTicket'; slot: number }
   /** The page was hidden or closed for `ticks` (measured by the app): the crew work on. */
-  | { t: 'away'; ticks: number };
+  | { t: 'away'; ticks: number }
+  /** With only the protected sprinkle left: the free tube ride back to the Pass. */
+  | { t: 'home' }
+  /** Ring the service bell at the Pass (on a clean donut, the ending). */
+  | { t: 'bell' };
 
 export function applyCommand(sim: Sim, cmd: Command): boolean {
   switch (cmd.t) {
@@ -76,9 +82,14 @@ export function applyCommand(sim: Sim, cmd: Command): boolean {
       return swapTicket(sim, cmd.slot);
     case 'away': {
       const ok = creditAway(sim, cmd.ticks);
+      updateEndgame(sim);
       checkMilestones(sim);
       return ok;
     }
+    case 'home':
+      return rideHome(sim);
+    case 'bell':
+      return ringBell(sim);
     default:
       return false;
   }
@@ -106,6 +117,7 @@ export function step(sim: Sim, inp: InputFrame): void {
     sim.aim.ok = false;
     sim.aim.n = 0;
     updateFork(sim, false);
+    updateFan(sim, null);
     updateTravel(sim);
   } else {
     // while the fork is held the hand tools are put away; the Glazier's deck
@@ -116,6 +128,7 @@ export function step(sim: Sim, inp: InputFrame): void {
     sim.hooked = hookupInlet(sim);
     updateAim(sim, hands);
     useTool(sim, hands);
+    updateFan(sim, hands);
     updatePour(sim, inp);
     updateHopper(sim);
     updateFork(sim, fork);
@@ -125,6 +138,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateFinds(sim);
   updateTickets(sim);
   updateMoments(sim);
+  updateEndgame(sim);
   checkCredit(sim);
   checkMilestones(sim);
   recordActivity(sim);

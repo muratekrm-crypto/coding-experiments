@@ -32,6 +32,7 @@ import {
   variantOfRoll,
 } from './geom.ts';
 import { endUnload } from './inlets.ts';
+import { swarmFollow } from './swarm.ts';
 import { pay, removeBitsFx, removeBits, removeLastSprinkle } from './removal.ts';
 import { BTN_USE, DT, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_TWEEZERS, SRC_VAC, type InputFrame, type Sim } from './state.ts';
 
@@ -148,10 +149,11 @@ export function hopperRoom(sim: Sim): number {
 }
 
 /**
- * Put freshly removed sprinkles in the pouch (the Glazier's in its hopper), or
- * straight down the tube while hooked up (paid at once).
+ * Put freshly removed sprinkles in the pouch (the Glazier's in its hopper, and
+ * the swarm's in the hopper while it follows the Glazier), or straight down
+ * the tube while hooked up (paid at once).
  */
-export function collect(sim: Sim, n: number, zone: number, src: number, hand: boolean): void {
+export function collect(sim: Sim, n: number, zone: number, src: number, hand: boolean, hopper = src === SRC_RIDE): void {
   const s = sim.s;
   const mc = (hand ? sim.valHand[zone] : sim.valTool[zone]) * n;
   s.valueBy[src] += mc;
@@ -161,7 +163,7 @@ export function collect(sim: Sim, n: number, zone: number, src: number, hand: bo
     pay(sim, mc);
     return;
   }
-  if (src === SRC_RIDE) {
+  if (hopper) {
     const was = s.hopperN >= sim.d.hopperCap;
     s.hopperN += n;
     s.hopperMc += mc;
@@ -180,15 +182,15 @@ export function pluckCatchment(sim: Sim): number {
   return k > 1 ? sim.d.snapRadius + TOOL_TUNING.multiPluckExtra : sim.d.snapRadius;
 }
 
-function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
+function useTweezers(sim: Sim, held: boolean, pressed: boolean): number {
   const s = sim.s;
   const p = s.p;
   const d = sim.d;
   const aim = sim.aim;
-  if (!aim.ok) return;
+  if (!aim.ok) return 0;
   const k = Math.max(1, Math.round(d.multiPluck));
   const certBlocked = findPluckTargets(sim, aim.u, aim.v, pluckCatchment(sim), k);
-  if (!held || p.cd > 0) return;
+  if (!held || p.cd > 0) return 0;
 
   // The very last sprinkle: by hand, with the tweezers, when it is the only one left.
   if (s.remaining === 1 && s.lastAlive === 1 && aim.n > 0 && aim.cells[0] === sim.world.lastCell && aim.slots[0] === sim.world.lastSlot) {
@@ -203,17 +205,17 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
       sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone: 1, variant: 0, index: 0, toPouch: false });
       p.cd += 1 / d.pluckRate;
     }
-    return;
+    return 0;
   }
 
   if (aim.n === 0) {
     if (pressed && certBlocked > 0) blockedEvent(sim, 'cert');
-    return;
+    return 0;
   }
   const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
-    return;
+    return 0;
   }
   const take = aim.n < room ? aim.n : room;
   let done = 0;
@@ -244,6 +246,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): void {
     p.cd += 1 / d.pluckRate;
     aim.n = 0;
   }
+  return done;
 }
 
 const _chainCell = new Int32Array(64);
@@ -423,22 +426,23 @@ function takeCandidates(sim: Sim, room: number, src: number): number {
   return done;
 }
 
-function useBrush(sim: Sim, held: boolean, pressed: boolean): void {
+function useBrush(sim: Sim, held: boolean, pressed: boolean): number {
   const s = sim.s;
   const p = s.p;
   const d = sim.d;
   const aim = sim.aim;
-  if (!held || !aim.ok || p.cd > 0) return;
+  if (!held || !aim.ok || p.cd > 0) return 0;
   const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
-    return;
+    return 0;
   }
   const blocked = gatherDisc(sim, aim.u, aim.v, d.brushRadius);
   const n = takeCandidates(sim, room, SRC_BRUSH);
   if (n === 0 && blocked > 0 && pressed) blockedEvent(sim, 'cert');
   sim.ev.push({ t: 'stroke', u: aim.u, v: aim.v, r: d.brushRadius, n });
   p.cd += 1 / d.brushRate;
+  return n;
 }
 
 /**
@@ -446,21 +450,21 @@ function useBrush(sim: Sim, held: boolean, pressed: boolean): void {
  * (bladeAhead in front of the feet, bladeWidth across) clears the strip it
  * passes over. A loaded blade slows the walk to pushSpeed (see player.ts).
  */
-function useScraper(sim: Sim, held: boolean): void {
+function useScraper(sim: Sim, held: boolean): number {
   const s = sim.s;
   const p = s.p;
   const d = sim.d;
   if (p.load > 0) p.load--;
-  if (!held) return;
+  if (!held) return 0;
   const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
-    return;
+    return 0;
   }
   const cy = dcos(p.yaw);
   const sy = dsin(p.yaw);
   const fwd = p.stepE * cy + p.stepS * sy;
-  if (fwd <= 1e-6) return;
+  if (fwd <= 1e-6) return 0;
   // the strip the blade crossed this tick: from (blade - fwd) to the blade, bladeWidth across
   const ring = ringAt(p.v);
   const ahead = TOOL_TUNING.bladeAhead;
@@ -514,6 +518,7 @@ function useScraper(sim: Sim, held: boolean): void {
   const n = takeCandidates(sim, room, SRC_SCRAPER);
   if (n > 0) p.load = TOOL_TUNING.bladeLoadTicks;
   else if (blocked > 0) blockedEvent(sim, 'cert');
+  return n;
 }
 
 // --- the crumb vac -------------------------------------------------------------
@@ -677,14 +682,14 @@ function gatherCone(sim: Sim, want: number): number {
 }
 
 /** The crumb vac: hold to pull the sprinkles in the cone, nearest first. */
-function useVac(sim: Sim, held: boolean, pressed: boolean): void {
+function useVac(sim: Sim, held: boolean, pressed: boolean): number {
   const p = sim.s.p;
   const d = sim.d;
-  if (!held || p.cd > 0) return;
+  if (!held || p.cd > 0) return 0;
   const room = pouchRoom(sim);
   if (room <= 0) {
     blockedEvent(sim, 'full');
-    return;
+    return 0;
   }
   // as many as the time owed allows: each sprinkle costs 1/vacSuction s
   let want = Math.floor(-p.cd * d.vacSuction) + 1;
@@ -694,6 +699,7 @@ function useVac(sim: Sim, held: boolean, pressed: boolean): void {
   const n = takeCandidates(sim, want, SRC_VAC);
   if (n > 0) p.cd += n / d.vacSuction;
   else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
+  return n;
 }
 
 // --- the Glazier -----------------------------------------------------------------
@@ -713,7 +719,7 @@ const _deck = new Float64Array(2);
  * clears whatever lies under it, into the hopper or, while hooked up, straight
  * down the tube. Driving forward brings new glaze under it at width x speed.
  */
-function useRide(sim: Sim): void {
+function useRide(sim: Sim): number {
   const s = sim.s;
   const p = s.p;
   const d = sim.d;
@@ -721,7 +727,7 @@ function useRide(sim: Sim): void {
   const room = hopperRoom(sim);
   if (room <= 0) {
     if (p.rideV > 0.5) blockedEvent(sim, 'hopper');
-    return;
+    return 0;
   }
   deckCentre(sim, _deck);
   const cu = _deck[0];
@@ -782,6 +788,7 @@ function useRide(sim: Sim): void {
   const n = takeCandidates(sim, room, SRC_RIDE);
   if (n > 0) p.lastUse = s.tick;
   else if (blocked > 0 && p.rideV > 0.5) blockedEvent(sim, 'cert');
+  return n;
 }
 
 export function useTool(sim: Sim, inp: InputFrame): void {
@@ -795,26 +802,30 @@ export function useTool(sim: Sim, inp: InputFrame): void {
   if (p.cd > 0) p.cd -= DT;
   // Nothing is banked while the button is up: the next action waits at most one interval.
   if (!held && p.cd < 0) p.cd = 0;
+  let took = 0;
   switch (p.tool) {
     case TOOL_TWEEZERS:
-      useTweezers(sim, held, pressed);
+      took = useTweezers(sim, held, pressed);
       break;
     case TOOL_BRUSH:
-      useBrush(sim, held, pressed);
+      took = useBrush(sim, held, pressed);
       break;
     case TOOL_SCRAPER:
-      useScraper(sim, held);
+      took = useScraper(sim, held);
       break;
     case TOOL_VAC:
-      useVac(sim, held, pressed);
+      took = useVac(sim, held, pressed);
       break;
     case TOOL_RIDE:
-      useRide(sim);
+      took = useRide(sim);
       break;
     default:
+      // the Fan Remote calls gusts (fan.ts); it takes nothing from the hand
       break;
   }
   if (p.cd < -0.25) p.cd = -0.25;
+  // the swarm, while it follows the player, takes its share of what the tool took
+  if (took > 0 && sim.d.fliesUnlocked >= 1) swarmFollow(sim, took);
 }
 
 /**

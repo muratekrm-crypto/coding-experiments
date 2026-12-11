@@ -4,18 +4,24 @@
 //  - suction posts: each post (an inlet of kind 2) clears the tiles within its
 //    radius, nearest first, straight down its own tube;
 //  - busbots: each bot sweeps the block of tiles it was given, lane by lane, and
-//    drives to the nearest inlet to unload (a closed form: see BOT_TUNING).
+//    drives to the nearest inlet to unload (a closed form: see BOT_TUNING);
+//  - the swarm parked on its flag (swarm.ts): the nearest unfinished tiles
+//    within flagRange of the flag, paid at once.
 // Crew stop at uncertified zones, never take the last sprinkle and never pick
-// up finds. What the player sees (ant lines, posts pulling, bots in their lanes)
-// is decoration driven by colonyTarget, inletTarget and botCell.
+// up finds. What the player sees (ant lines, posts pulling, bots in their lanes,
+// the swarm over the flag) is decoration driven by colonyTarget, inletTarget,
+// botCell and flagTarget. At Last Call the crew retarget themselves: a colony
+// or the flag with nothing left in reach moves to the nearest open ground, and
+// a bot with nothing to sweep takes the nearest block with work.
 
-import { BOT_TUNING } from '../content/crew.ts';
+import { BOT_TUNING, FLY_TUNING } from '../content/crew.ts';
 import { botCap } from './catalog.ts';
 import { wrapPi } from './dmath.ts';
 import { CELL_H, DENSITY, DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, TU, TU_SHIFT, TV, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { spotRefusal } from './place.ts';
 import { pay, removeBits, removeBitsFx, tileOriginCell } from './removal.ts';
-import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type ReachCache, type Sim } from './state.ts';
+import { DT, SRC_ANTS, SRC_BOTS, SRC_FLIES_PARKED, SRC_POSTS, type ReachCache, type Sim } from './state.ts';
+import { flagRate } from './swarm.ts';
 
 /** Crew act every this many ticks (10 Hz). */
 export const CREW_EVERY = 6;
@@ -112,17 +118,20 @@ export function colonyWorkCell(sim: Sim, i: number): number {
   return -1;
 }
 
+/** The tile the last takeNearest() worked (-1: none). */
+let _target = -1;
+
 /**
- * Ants of colony i take up to `want` sprinkles from the nearest workable tile
- * (and the next ones, if that tile runs out). Returns how many they took; the
- * stragglers of a Clean Sweep they set off come on top, as for the player.
+ * A crew unit at (cu, cv) takes up to `want` sprinkles from the nearest
+ * workable tile in its reach (and the next ones, if that tile runs out), each
+ * tile from the corner nearest the unit, paid at once and credited to `src`.
+ * Returns how many it took; the stragglers of a Clean Sweep it set off come on
+ * top, as for the player. `fx` leaves particle hints for the renderer.
  */
-function antsWork(sim: Sim, i: number, want: number): number {
+function takeNearest(sim: Sim, reach: ReachCache, cu: number, cv: number, want: number, src: number, fx: boolean): number {
   const s = sim.s;
   const w = sim.world;
-  const reach = colonyReach(sim, i);
   const tiles = reach.tiles;
-  const c = s.colonies[i];
   let got = 0;
   let target = -1;
   for (let k = firstOpen(sim, reach); k < tiles.length && got < want; k++) {
@@ -131,10 +140,9 @@ function antsWork(sim: Sim, i: number, want: number): number {
     const zone = w.tileZone[t];
     if (s.zoneCert[zone] !== 1) continue;
     target = t;
-    // work the tile from the corner nearest the colony
     const val = sim.valTool[zone];
-    for (let k = 0; k < 64 && got < want && s.tileDone[t] === 0; k++) {
-      const cell = antOrderCell(c.u, c.v, t, k);
+    for (let q = 0; q < 64 && got < want && s.tileDone[t] === 0; q++) {
+      const cell = antOrderCell(cu, cv, t, q);
       let m = s.rem[cell];
       if (m === 0) continue;
       let bits = 0;
@@ -145,16 +153,24 @@ function antsWork(sim: Sim, i: number, want: number): number {
         bits |= bit;
         n++;
       }
-      const took = removeBits(sim, cell, bits, SRC_ANTS);
+      const took = fx ? removeBitsFx(sim, cell, bits, src) : removeBits(sim, cell, bits, src);
       if (took > 0) {
         const mc = val * took;
-        s.valueBy[SRC_ANTS] += mc;
+        s.valueBy[src] += mc;
         pay(sim, mc);
         got += took;
       }
     }
   }
-  sim.colonyTarget[i] = target;
+  _target = target;
+  return got;
+}
+
+/** Ants of colony i take up to `want` sprinkles from the nearest workable tiles. */
+function antsWork(sim: Sim, i: number, want: number): number {
+  const c = sim.s.colonies[i];
+  const got = takeNearest(sim, colonyReach(sim, i), c.u, c.v, want, SRC_ANTS, false);
+  sim.colonyTarget[i] = _target;
   return got;
 }
 
@@ -198,14 +214,20 @@ export function colonySpot(sim: Sim, i: number): number {
   return best;
 }
 
+/** Do the crew retarget themselves now: at Last Call, every one of them does. */
+export function retargeting(sim: Sim): boolean {
+  return sim.s.lastCall >= 0;
+}
+
 /**
- * Colonies on the Move (perk colonyMove): a colony with nothing left in reach
- * moves itself to the middle of the nearest open tile it may stand at, and its
- * ants carry on from there. Nothing moves when no certified zone has work left.
+ * Colonies on the Move (perk colonyMove, and everyone at Last Call): a colony
+ * with nothing left in reach moves itself to the middle of the nearest open
+ * tile it may stand at, and its ants carry on from there. Nothing moves when no
+ * certified zone has work left.
  */
 function moveIdleColonies(sim: Sim): void {
   const s = sim.s;
-  if (sim.d.colonyMove < 1 || s.colonies.length === 0 || !openCertified(sim)) return;
+  if ((sim.d.colonyMove < 1 && !retargeting(sim)) || s.colonies.length === 0 || !openCertified(sim)) return;
   for (let i = 0; i < s.colonies.length; i++) {
     if (!colonyIdle(sim, i)) continue;
     const t = colonySpot(sim, i);
@@ -241,42 +263,87 @@ export function postIdle(sim: Sim, i: number): boolean {
 
 /** The post at inlet index i pulls up to `want` sprinkles from the nearest workable tiles in its circle. */
 function postWork(sim: Sim, i: number, want: number): number {
+  const inl = sim.s.inlets[i];
+  const got = takeNearest(sim, postReach(sim, i), inl.u, inl.v, want, SRC_POSTS, true);
+  if (i < sim.inletTarget.length) sim.inletTarget[i] = _target;
+  return got;
+}
+
+// --- the swarm on its flag -----------------------------------------------------------
+
+function flagReach(sim: Sim): ReachCache {
+  const f = sim.s.flag!;
+  let c = sim.flagReach;
+  if (c === undefined || c.u !== f.u || c.v !== f.v || c.r !== FLY_TUNING.flagRange) {
+    c = { u: f.u, v: f.v, r: FLY_TUNING.flagRange, tiles: tilesInRange(f.u, f.v, FLY_TUNING.flagRange), skip: 0 };
+    sim.flagReach = c;
+  }
+  return c;
+}
+
+/** True when the swarm on the flag has nothing left in reach (or there is no flag). */
+export function flagIdle(sim: Sim): boolean {
+  const s = sim.s;
+  if (s.flag === null) return true;
+  const w = sim.world;
+  const reach = flagReach(sim);
+  const tiles = reach.tiles;
+  for (let k = firstOpen(sim, reach); k < tiles.length; k++) {
+    const t = tiles[k];
+    if (s.tileDone[t] === 0 && s.tileRem[t] > 0 && s.zoneCert[w.tileZone[t]] === 1) return false;
+  }
+  return true;
+}
+
+/** The open tile nearest the flag, in a certified zone, at whose middle a flag may stand, or -1. */
+function flagSpot(sim: Sim): number {
   const s = sim.s;
   const w = sim.world;
-  const inl = s.inlets[i];
-  const reach = postReach(sim, i);
-  const tiles = reach.tiles;
-  let got = 0;
-  let target = -1;
-  for (let k = firstOpen(sim, reach); k < tiles.length && got < want; k++) {
-    const t = tiles[k];
-    if (s.tileDone[t] !== 0 || s.tileRem[t] === 0) continue;
-    const zone = w.tileZone[t];
-    if (s.zoneCert[zone] !== 1) continue;
-    target = t;
-    const val = sim.valTool[zone];
-    for (let q = 0; q < 64 && got < want && s.tileDone[t] === 0; q++) {
-      const cell = antOrderCell(inl.u, inl.v, t, q);
-      let m = s.rem[cell];
-      if (m === 0) continue;
-      let bits = 0;
-      let n = 0;
-      while (m !== 0 && n < want - got) {
-        const bit = m & -m;
-        m ^= bit;
-        bits |= bit;
-        n++;
-      }
-      const took = removeBitsFx(sim, cell, bits, SRC_POSTS);
-      if (took > 0) {
-        const mc = val * took;
-        s.valueBy[SRC_POSTS] += mc;
-        pay(sim, mc);
-        got += took;
+  const f = s.flag!;
+  let best = -1;
+  let bestD = Infinity;
+  for (let z = 1; z < w.zoneTileCount.length; z++) {
+    if (s.zoneCert[z] !== 1) continue;
+    const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
+    for (let k = w.zoneTileOffset[z]; k < end; k++) {
+      const t = w.tilesByZone[k];
+      if (s.tileRem[t] === 0) continue;
+      const u = tileCenterU(t);
+      const v = tileCenterV(t);
+      const d = surfDist(f.u, f.v, u, v);
+      if ((d < bestD || (d === bestD && t < best)) && spotRefusal(sim, 'flag', u, v, 0) === null) {
+        best = t;
+        bestD = d;
       }
     }
   }
-  if (i < sim.inletTarget.length) sim.inletTarget[i] = target;
+  return best;
+}
+
+/** At Last Call a flag with nothing left in reach moves itself to the nearest open tile. */
+function moveIdleFlag(sim: Sim): void {
+  const s = sim.s;
+  if (s.flag === null || !retargeting(sim) || !flagIdle(sim) || !openCertified(sim)) return;
+  const t = flagSpot(sim);
+  if (t < 0) return;
+  s.flag.u = tileCenterU(t);
+  s.flag.v = tileCenterV(t);
+  s.flag.acc = 0;
+  sim.flagTarget = -1;
+  sim.ev.push({ t: 'flagMoved' });
+}
+
+/** The parked swarm works for `secs` seconds; returns how many it took. */
+function flagWork(sim: Sim, secs: number): number {
+  const f = sim.s.flag;
+  if (f === null) return 0;
+  f.acc += flagRate(sim) * secs;
+  const want = Math.floor(f.acc);
+  if (want <= 0) return 0;
+  const got = takeNearest(sim, flagReach(sim), f.u, f.v, want, SRC_FLIES_PARKED, true);
+  sim.flagTarget = _target;
+  // nothing left in reach: the swarm hovers and banks nothing
+  f.acc = got < want ? 0 : f.acc - want;
   return got;
 }
 
@@ -462,9 +529,10 @@ export function botFollows(sim: Sim, i: number): boolean {
   return i === 0 && sim.d.botFollow >= 1;
 }
 
-/** Where bot i looks for its next block from, when it takes one itself. */
+/** Where bot i looks for its next block from, when it takes one itself: the player's block for one that follows them or has never had one. */
 function lookFrom(sim: Sim, i: number): number {
-  return botFollows(sim, i) ? playerBlock(sim) : sim.s.bots[i].block;
+  const b = sim.s.bots[i].block;
+  return botFollows(sim, i) || b < 0 ? playerBlock(sim) : b;
 }
 
 /** Add the bots the fleet has grown by (they arrive with no block). */
@@ -503,7 +571,7 @@ function botWork(sim: Sim, i: number, secs: number, replan: boolean): void {
     }
   }
   const idle = b.block < 0 || b.k >= BLOCK_CELLS;
-  if (idle && replan && (botFollows(sim, i) || (b.block >= 0 && sim.d.botPlanner >= 1))) {
+  if (idle && replan && (botFollows(sim, i) || retargeting(sim) || (b.block >= 0 && sim.d.botPlanner >= 1))) {
     const next = planNext(sim, i, lookFrom(sim, i));
     if (next >= 0) {
       b.block = next;
@@ -576,7 +644,7 @@ function sweep(sim: Sim, i: number): boolean {
   // the block is done: nothing is banked while the bot waits
   b.acc = 0;
   if (i < sim.botCell.length) sim.botCell[i] = -1;
-  if (botFollows(sim, i) || sim.d.botPlanner >= 1) {
+  if (botFollows(sim, i) || retargeting(sim) || sim.d.botPlanner >= 1) {
     const next = planNext(sim, i, lookFrom(sim, i));
     if (next >= 0) {
       b.block = next;
@@ -630,10 +698,15 @@ export function updateCrew(sim: Sim): void {
  */
 export function crewWork(sim: Sim, secs: number, replan: boolean): number {
   const s = sim.s;
+  // with one sprinkle left there is nothing any crew may take
+  if (s.lastOne >= 0) return 0;
   const before = s.remaining;
   // in play this runs every CREW_EVERY ticks, and an absence works in steps that start on whole
   // seconds, so both pass every tick that is a multiple of ten seconds
-  if (s.tick % COLONY_MOVE_EVERY === 0) moveIdleColonies(sim);
+  if (s.tick % COLONY_MOVE_EVERY === 0) {
+    moveIdleColonies(sim);
+    moveIdleFlag(sim);
+  }
   const step = sim.d.antRate * secs;
   for (let i = 0; i < s.colonies.length; i++) {
     const c = s.colonies[i];
@@ -654,6 +727,7 @@ export function crewWork(sim: Sim, secs: number, replan: boolean): number {
     const got = postWork(sim, i, want);
     inl.acc = got < want ? 0 : inl.acc - want;
   }
+  flagWork(sim, secs);
   syncBots(sim);
   for (let i = 0; i < s.bots.length; i++) botWork(sim, i, secs, replan);
   return before - s.remaining;
@@ -669,18 +743,24 @@ export function crewWork(sim: Sim, secs: number, replan: boolean): number {
  */
 export function crewHasWork(sim: Sim): boolean {
   const s = sim.s;
+  if (s.lastOne >= 0) return false;
+  const lc = retargeting(sim);
   for (let i = 0; i < s.colonies.length; i++) if (!colonyIdle(sim, i)) return true;
-  if (sim.d.colonyMove >= 1 && s.colonies.length > 0 && openCertified(sim)) {
+  if ((sim.d.colonyMove >= 1 || lc) && s.colonies.length > 0 && openCertified(sim)) {
     for (let i = 0; i < s.colonies.length; i++) if (colonySpot(sim, i) >= 0) return true;
   }
   for (let i = 0; i < s.inlets.length; i++) if (s.inlets[i].kind === 2 && !postIdle(sim, i)) return true;
+  if (s.flag !== null && flagRate(sim) > 0) {
+    if (!flagIdle(sim)) return true;
+    if (lc && openCertified(sim) && flagSpot(sim) >= 0) return true;
+  }
   for (const b of s.bots) {
     if (b.block >= 0 && b.k < BLOCK_CELLS && blockWorkable(sim, b.block)) return true;
   }
-  if (sim.d.botPlanner >= 1) {
+  if (sim.d.botPlanner >= 1 || lc) {
     for (let i = 0; i < s.bots.length; i++) {
       const b = s.bots[i];
-      if (b.block >= 0 && nextBlock(sim, b.block, i) >= 0) return true;
+      if ((b.block >= 0 || lc) && nextBlock(sim, b.block >= 0 ? b.block : playerBlock(sim), i) >= 0) return true;
     }
   }
   if (s.bots.length > 0 && botFollows(sim, 0) && nextBlock(sim, playerBlock(sim), 0) >= 0) return true;

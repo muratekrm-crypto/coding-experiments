@@ -695,6 +695,8 @@ function deckHead(deck: readonly number[]): number {
  */
 export function updateTickets(sim: Sim): void {
   const s = sim.s;
+  // with one sprinkle left, everything else stops (endgame.ts)
+  if (s.lastOne >= 0) return;
   for (let i = 0; i < s.rail.length; i++) {
     const t = s.rail[i];
     if (ticketProgress(sim, t) >= TICKETS[t.k].count) finish(sim, i--);

@@ -1,5 +1,5 @@
 // What the player puts on the donut, drawn from the simulation's own lists:
-// tube inlets, suction posts and ant colonies, the see-through ghost that shows
+// tube inlets, suction posts, ant colonies and the flies' flag, the see-through ghost that shows
 // where the next one would go, and the ant trails between each colony and the
 // tile its ants are working. Everything here reads state; nothing decides.
 //
@@ -30,6 +30,10 @@ const KRAFT_DARK = '#A97F57';
 const CHOC = '#3B2218';
 const CHERRY = '#D7263D';
 const BUTTER = '#FFD25A';
+const PICK = '#E8C89A';
+const SUGAR = '#FAFAF7';
+/** The flag's pennant flies this high, metres (the swarm hovers about it when it has nothing to do). */
+export const FLAG_TOP = 1.75;
 
 /** Ant trail: half width (two lanes side by side), height above the glaze, sample spacing, metres. */
 const TRAIL_HALF = 0.036;
@@ -204,6 +208,34 @@ function colonyModel(): MeshBuilder {
   return b;
 }
 
+/**
+ * The flies' flag: a tall cocktail pick standing in a sugar cube, with an aqua
+ * pennant and a cherry band, tall enough to be seen over the glaze from afar.
+ */
+function flagModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  const cube = 0.24;
+  b.color(SUGAR, 0.2).box(0, 0, cube / 2, cube, cube, cube);
+  b.color(PICK, 0.25).cyl(0, 0, cube - 0.02, FLAG_TOP + 0.12, 0.016, 8);
+  b.color(CHERRY, 0.5).sphere(0, 0, FLAG_TOP + 0.13, 0.04, 10, 6);
+  // the pennant, both faces, and a cherry band across it
+  const z0 = FLAG_TOP - 0.42;
+  const z1 = FLAG_TOP + 0.06;
+  const zm = (z0 + z1) / 2;
+  const len = 0.62;
+  b.color(AQUA, 0.35);
+  b.tri(0, 0, z0, len, 0, zm, 0, 0, z1);
+  b.tri(0, 0, z1, len, 0, zm, 0, 0, z0);
+  b.color(CHERRY, 0.4);
+  const f = 0.42;
+  const zb0 = z0 + (zm - z0) * f;
+  const zb1 = z1 - (z1 - zm) * f;
+  // each band just off its face of the pennant, wound to face away from it
+  b.quad([len * f - 0.06, -0.002, zb0 + 0.02], [len * f + 0.06, -0.002, zb0 + 0.055], [len * f + 0.06, -0.002, zb1 - 0.055], [len * f - 0.06, -0.002, zb1 - 0.02]);
+  b.quad([len * f - 0.06, 0.002, zb1 - 0.02], [len * f + 0.06, 0.002, zb1 - 0.055], [len * f + 0.06, 0.002, zb0 + 0.055], [len * f - 0.06, 0.002, zb0 + 0.02]);
+  return b;
+}
+
 const GHOST_VERT = /* glsl */ `
 ${HEADER}
 in vec3 position;
@@ -318,6 +350,17 @@ const _f = new Float64Array(9);
 const _m = new Matrix4();
 
 /** World matrix for a model standing at (u, v) (or `lift` metres off the glaze), its x axis turned `facing` from +u toward +v. */
+/**
+ * The facing (standAt's) that turns the flag's pennant, which flies along the
+ * model's x, square to the line from the player at (pu, pv), to their right as
+ * they look at it; `last` while they stand at the pick.
+ */
+function facePennant(u: number, v: number, pu: number, pv: number, last: number): number {
+  const du = wrapPi(pu - u) * ringAt(v);
+  const dv = (pv - v) * R_TUBE;
+  return du * du + dv * dv < 0.25 ? last : Math.atan2(dv, du) + Math.PI / 2;
+}
+
 export function standAt(u: number, v: number, facing: number, out: Matrix4, lift = 0): Matrix4 {
   surfacePoint(u, v, lift, _p);
   surfaceFrame(u, v, _f);
@@ -350,6 +393,9 @@ export class Placed {
   private readonly inletGeo: BufferGeometry;
   private readonly postGeo: BufferGeometry;
   private readonly colonyGeo: BufferGeometry;
+  private readonly flagGeo: BufferGeometry;
+  private readonly flag: Mesh;
+  private readonly ghostFlag: Mesh;
   private readonly solid: RawShaderMaterial;
   private readonly inlets: Mesh[] = [];
   private readonly posts: Mesh[] = [];
@@ -377,12 +423,17 @@ export class Placed {
   /** For tests: boxes being carried, and how high the first of them rides (metres). */
   carried = 0;
   carryLift = 0;
+  /** Where the player stood at the last update (u, v), and the way the flag faces (it turns its pennant to them). */
+  private eyeU = 0;
+  private eyeV = 0;
+  private flagFacing = 0;
 
   constructor(shared: Record<string, IUniform>, hdr: boolean) {
     this.solid = makeSolidMaterial(shared, hdr);
     this.inletGeo = inletModel().geometry();
     this.postGeo = postModel().geometry();
     this.colonyGeo = colonyModel().geometry();
+    this.flagGeo = flagModel().geometry();
     const defines = hdr ? { HDR_TARGET: 1 } : {};
     this.ghostMat = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -397,7 +448,10 @@ export class Placed {
     this.ghostInlet = this.fixed(new Mesh(this.inletGeo, this.ghostMat));
     this.ghostPost = this.fixed(new Mesh(this.postGeo, this.ghostMat));
     this.ghostColony = this.fixed(new Mesh(this.colonyGeo, this.ghostMat));
-    for (const g of [this.ghostInlet, this.ghostPost, this.ghostColony]) {
+    this.ghostFlag = this.fixed(new Mesh(this.flagGeo, this.ghostMat));
+    this.flag = this.fixed(new Mesh(this.flagGeo, this.solid));
+    this.flag.visible = false;
+    for (const g of [this.ghostInlet, this.ghostPost, this.ghostColony, this.ghostFlag]) {
       g.visible = false;
       g.renderOrder = 6;
     }
@@ -437,7 +491,7 @@ export class Placed {
     this.carryMesh = this.fixed(new Mesh(cg, this.trailMat));
     this.carryMesh.renderOrder = 5;
     this.carryMesh.visible = false;
-    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.trailMesh, this.carryMesh);
+    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.ghostFlag, this.flag, this.trailMesh, this.carryMesh);
     this.group.matrixAutoUpdate = false;
   }
 
@@ -475,6 +529,15 @@ export class Placed {
       const m = inl.kind === 1 ? this.inlets[k++] : this.posts[kp++];
       standAt(inl.u, inl.v, 0, m.matrix);
       m.matrixWorld.copy(m.matrix);
+    }
+    // the flies' flag turns on its pick to show the player the face of its pennant (edge-on it would vanish)
+    this.eyeU = s.p.u;
+    this.eyeV = s.p.v;
+    this.flag.visible = s.flag !== null;
+    if (s.flag !== null) {
+      this.flagFacing = facePennant(s.flag.u, s.flag.v, s.p.u, s.p.v, this.flagFacing);
+      standAt(s.flag.u, s.flag.v, this.flagFacing, this.flag.matrix);
+      this.flag.matrixWorld.copy(this.flag.matrix);
     }
     this.pool(this.colonies, this.colonyGeo, s.colonies.length);
     // another game, or a colony taken away (the others' places in the list may have shifted): every box stands where it is
@@ -676,9 +739,10 @@ export class Placed {
     this.ghostInlet.visible = kind === 'inlet';
     this.ghostPost.visible = kind === 'post';
     this.ghostColony.visible = kind === 'colony';
+    this.ghostFlag.visible = kind === 'flag';
     if (!kind) return;
-    const m = kind === 'inlet' ? this.ghostInlet : kind === 'post' ? this.ghostPost : this.ghostColony;
-    standAt(u, v, 0, _m);
+    const m = kind === 'inlet' ? this.ghostInlet : kind === 'post' ? this.ghostPost : kind === 'flag' ? this.ghostFlag : this.ghostColony;
+    standAt(u, v, kind === 'flag' ? facePennant(u, v, this.eyeU, this.eyeV, 0) : 0, _m);
     m.matrix.copy(_m);
     m.matrixWorld.copy(_m);
     const col = this.ghostMat.uniforms.uGhostCol.value as Vector3;
@@ -713,6 +777,7 @@ export class Placed {
     }
     // a box being carried casts its shadow where it is drawn
     for (let i = 0; i < s.colonies.length; i++) consider(this.drawnU[i] ?? s.colonies[i].u, this.drawnV[i] ?? s.colonies[i].v, 0.42);
+    if (s.flag !== null) consider(s.flag.u, s.flag.v, 0.22);
     for (let i = 0; i < this.extraBlobs.length; i += 3) consider(this.extraBlobs[i], this.extraBlobs[i + 1], this.extraBlobs[i + 2]);
     out.length = 0;
     const n = best.length / 4;
@@ -724,6 +789,7 @@ export class Placed {
     this.inletGeo.dispose();
     this.postGeo.dispose();
     this.colonyGeo.dispose();
+    this.flagGeo.dispose();
     this.trailMesh.geometry.dispose();
     this.carryMesh.geometry.dispose();
   }

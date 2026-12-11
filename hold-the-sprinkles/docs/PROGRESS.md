@@ -20,9 +20,25 @@
 
 (M4 is done; its notes follow M3's below.)
 
+### Done in M5 so far
+- M5b rules (D150-D153): the Fan Remote (a gust down a strip ahead, called by G or by holding use with
+  the remote or from the Glazier's seat; a cooldown, not a resource), the trained flies (the swarm that
+  follows multiplies the tool's own take from beside and behind; flag training parks it on a flag as
+  crew, also while away; the swarmSplit perk), Last Call, the last sprinkle and the ride home, the bell
+  and the review, save schema 5 with its migration. Tests: `tests/rules/fan.test.ts`, `flies.test.ts`,
+  `endgame.test.ts`, the schema 5 round trip and refusals.
+- M5b screen and ear (D154): the gust drawn (wind strips, the spray off the whole width, the fan's
+  blades blurring overhead; the camera can now look straight up at it), the swarm and the flag drawn
+  (flies seen from above; the pennant turns to face the player), the fan's key filling on the tool bar
+  as it comes round, plain refusals, the fan hint, icons for every tool and late group, the gust rush
+  and the swarm's loop. The parked swarm is crew on every report (D155): its own row on the rate panel,
+  the Time Clock and the away receipt. Tests: `tests/e2e/fan.spec.ts` (a gust by real keys and a click,
+  the key's charge, the refusal), `tests/sound/bank.test.ts`, the away and rate-row tests; screens
+  `gust`, `ceiling-fan`, `swarm`, `flag` looked at.
+
 ### Next in M5
-- M5b: the Fan Remote and the trained flies, rules first, then the screen, the ear and the HUD, then
-  the balance bots that use them.
+- M5b: the balance bots that use the fan (gusts along open lanes, from the Glazier's seat by holding
+  use), the flag, the ride home and the bell, so a model player finishes the game.
 - M5a: the late economy to the finish: zones 7 to 10 at full scale, the last catalog rows, every band
   to the end of the game. With the current rules everything is bought by 2:38 and the removal rate goes
   flat after that, so the late catalog is planned again.

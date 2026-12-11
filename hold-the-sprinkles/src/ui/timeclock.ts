@@ -19,7 +19,7 @@ export interface ClockHost {
   exportLog(): void;
 }
 
-const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts', other: 'clock.other' };
+const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts', flies: 'clock.flies', other: 'clock.other' };
 const ACTS = ['work', 'walk', 'pour', 'full', 'idle'] as const;
 type Act = (typeof ACTS)[number];
 const ACT_KEYS: Record<Act, StrKey> = {

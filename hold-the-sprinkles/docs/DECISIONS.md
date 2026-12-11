@@ -2041,3 +2041,113 @@ Numbered, newest last. One or two sentences of reasoning each.
     reference fell on those two seeds; casual's reported pace at the reference's 1:00 share is 1.54x
     (1.51x to 1.58x; 1.55x before) against the 1.53 limit. Night Shift is now taken by the random
     buyer, so Colour Chain is the only perk nobody takes by 2:00.
+- **D150. The Fan Remote (M5, task M5b).**
+  - *The rows re-counted: gust length 3 levels, gust width 3, cooldown 4 (the skeleton has 4, 4 and 5).*
+    The brief fixes the fan's rate at "3,000 to 8,000, averaged over its cooldown", and every rate level
+    must change its shown number by a tenth or more (pillar 2). Thirteen such levels multiply the rate by
+    at least 1.1^13 = 3.45, so from 3,000 the fan would end above 10,350. Ten levels are the most that fit:
+    a gust starts 30 m long and 6 m wide every 8 s (30 x 6 x 134.4 / 8 = 3,024 a second), and ends
+    40 m by 8.1 m every 5.2 s (8,374 a second). With every step exactly a tenth the least it could end
+    on is 8,165; nine levels would end near 7,400 and leave the fan's last purchase hour thin. The
+    cooldown keeps the most levels because more gusts is what a player feels most. Rates are over
+    fresh frosting, as for every tool; in play part of a swath lands on cleared ground, and the payback
+    estimates assume 70% fresh (`TOOL_TUNING.gustFresh`, to be measured in M5a).
+  - *How a gust works.* Called along the aim's heading, its swath starts 3 m ahead of the player and is
+    the gust's width across; its front runs the gust's length in 1.4 s, a slab of the swath a tick, and
+    takes everything it crosses. It is paid at once at the tool value, like a popping-candy chain: a
+    gust of thirty thousand sprinkles fits no pouch, and a fan that stopped at a full pouch would be a
+    chore. It is the player's own work (`SRC_FAN`, in the tools' history group): it uncovers finds,
+    lights popping candy and sets off Clean Sweep, and its tally (the `gustEnd` event) counts the
+    stragglers and bonuses of the tiles it finished. It stops at the frosting's edge (or, with the
+    fanBounce perk, comes back once, mirrored across the edge), at the border of an uncertified zone,
+    and leaves the last sprinkle alone. A gust that would start off the frosting or on uncertified
+    ground is refused with a stamp and costs nothing. The cooldown starts at the call; a gust already
+    called blows on while its caller rides a tube.
+  - *Calling it.* The gust key (G) calls one whatever is in hand. The use button calls one with the
+    remote in hand, and from the Glazier's seat, where the hands are on the wheel and have nothing else
+    to do: the brief asks that calling a gust from the seat be effortless. Held, the use button calls
+    the next gust the moment the fan is cool, so a player driving lanes holds one button. On the pad the
+    use trigger does the same; there is no extra button to learn.
+- **D151. Trained flies (M5, task M5b).**
+  - *Following.* For every sprinkle the tool in hand (or the Glazier's deck) takes by its own action,
+    the swarm takes flySwarm more: 0.3 at first, 0.35 to 1.1 with training, fractions carried from tick to
+    tick. Not multiplied: what the tool's stragglers, chains and sweeps take, and the gust (flies keep out
+    of a gale). What it takes goes where the tool's take goes (the pouch, the hopper on the Glazier, or
+    down the tube while hooked up). It is the player's own work (`SRC_FLIES`, as the brief's share rule
+    says), so it does not need to be a separate verb to stay in the player's hands.
+  - *Where it works.* The open tiles nearest the player within 8 m, in certified zones, whole cells at a
+    time from the side nearest, as the ants work; but the path the tool is about to sweep (from 1 m behind
+    the player, straight ahead along the heading, half the tool's swath plus 0.5 m to either side) ranks
+    after everything else in reach. A swarm that ate the lane ahead would multiply nothing: the Glazier
+    and the scraper would only find their own next metre gone. Working beside and behind, where a lane's
+    edges leave tiles half done, it adds to the take. On foot the heading is the aim; on the Glazier it is
+    the Glazier's heading, turned round in reverse.
+  - *Nothing is banked.* What finds no open tile in reach or no room is let go, as idle crew bank nothing.
+  - *The flag.* Flag training gives one flag, placed for free wherever a flag may stand (clear of the
+    edge and the pad; there is only one, so no spacing). The swarm parks on it and works as crew
+    (`SRC_FLIES_PARKED`, the brief's "a swarm parked on a flag counts as crew"): 1,800 sprinkles a second
+    per unit of swarm size from the open tiles nearest the flag within 30 m, paid at once, also while the
+    player is away. Picking the flag up calls the swarm back. With the swarmSplit perk half the swarm
+    stays with the player and half works the flag. A flag with nothing left in reach stands idle until
+    Last Call, when it moves itself to the nearest open ground like a colony. The parked rate is a
+    starting figure for M5a to refit against the bands, so that following stays worth more to a player
+    at work and the flag pays while they are busy elsewhere or away.
+- **D152. Last Call, the last sprinkle, the ride home, the bell and the review (M5, task M5b; the screen
+  and sound for them are M5c).**
+  - *Last Call* begins on the tick fewer than 0.5% of the sprinkles are left (2% with the earlyLastCall
+    perk; the share is the stat `lastCallShare`). The perk is offered once the last zone is certified:
+    before that the end is hours away, and a perk taken then would do nothing it could be felt for. Every find still out there and not yet marked, the Hair
+    aside, is marked (`MARK_LAST_CALL`), so nothing is missable. The crew retarget themselves: a colony or
+    the flag with nothing left in reach moves to the nearest open ground, perk or no perk, and an idle bot
+    takes the next block with work.
+  - *The last sprinkle.* When the protected sprinkle is the only one left, everything else stops (the
+    `lastOne` tick): the pouch and the Glazier's hopper are emptied and paid (they count as poured), a gust
+    on its way dies, the fan cannot be called, the swarm has nothing to take, and the crew, tickets and
+    small moments rest. The command `home` is a free tube ride to the Pass from wherever the player
+    stands, refused before then, at the Pass and after the ending; it may be taken again if the player
+    wanders off, since a ride that could be used up would be a way to be stuck. The brief's "one tube
+    ride" is read as one ride there, with no inlets in between. Only the tweezers can take it: the
+    other tools pass over it.
+  - *The bell.* The command `bell` rings it from within 1.5 m. On a clean donut the first ring ends the
+    shift (`endTick`) with the customer's review: five stars with the Hair in hand, four without. Finding
+    the Hair afterwards amends the review to five (`reviewAmended`). Any other ring is just a ring (the
+    `bell` event, a sound). After the ending the save goes on, on the clean donut, everything as it was.
+- **D153. Save schema 5 (M5, task M5b).** The header gains the fan's cooldown, a gust on its way, the
+  count of gusts called, the swarm's carried fraction, the flag, and the Last Call, last-sprinkle and
+  ending ticks with the review. Loading refuses what cannot be: a cooldown or a gust without the fan, a
+  gust larger than the fan makes, a flag without flag training or off the frosting, a carried fraction of
+  a whole sprinkle, an end tick in the future, the last-sprinkle tick with more than one sprinkle left or
+  anything in the pouch or hopper, an ending with sprinkles left, a review that does not match the Hair.
+  A schema 4 save migrates to no gust, no flag and the end not begun; Last Call, or the stop for the last
+  sprinkle, begins on the first tick if it is due. Every catalog row is built now, so the three rules
+  tests that need a planned row mark one for their own length (`withPlanned`).
+- **D154. The fan and the flies on screen and in the ear (M5, task M5b).**
+  - *Looking up.* The camera's pitch limit is ±1.45 rad (it was ±1.2, with no reason recorded): the
+    diner's ceiling fan hangs straight overhead and the player must be able to look at it. It stops short
+    of straight up so the heading stays steady.
+  - *The fan's key.* The fan's slot on the tool bar fills from the bottom as its cooldown runs ("coming
+    round") and takes a cherry border when a gust is ready, so the cooldown can be read without a timer.
+    Its footer gives the gust's length, width and cooldown. A refused gust says why in plain words
+    ("still coming round", "needs frosting ahead"). Buying the remote queues one hint, with the gust key
+    on keyboard and mouse ("press G") or "take the remote" on a pad, where holding use calls a gust.
+  - *Pictures.* Every tool slot and every catalog group has its own icon (vac, Glazier, remote, flies,
+    busbots, posts, fork, hose); the vac and the Glazier used to show the tweezers, and the late groups a
+    coin.
+  - *The gust drawn.* The wind streaks are curved double-sided strips: the first version used single
+    quads that faced away from the camera and were culled, so no wind had ever been drawn. The blown
+    pieces are owed by display time under a per-frame cap and sampled across the whole strip (every k-th
+    cell), so the spray comes off the full width rather than one edge.
+  - *The flies drawn.* A fly is a card a sprinkle long showing a fly from above (red eyes, thorax, a
+    banded abdomen, two wings swept back and beating) in the housefly's colours, on a heading of its own.
+    The housefly of the small moments stays the larger set piece. The flag turns on its pick so that its
+    pennant faces the player: a pennant along a fixed direction vanished edge-on whenever the player
+    looked along the ring.
+  - *Sounds.* A gust is a falling rush of air with two blade beats; its bounce off an edge is a lower
+    whoosh. The swarm is a quiet loop of six detuned voices whose level follows what the swarm takes, and
+    it is silent when it takes nothing.
+- **D155. The swarm on the flag is crew on every report (M5, task M5b).** The brief counts the swarm
+  that follows the player as the player's own work and the swarm parked on a flag as crew. The HUD's
+  rate panel, the Time Clock and the away receipt now give the parked swarm a row of its own ("Flies";
+  "Flies on the flag"), listed once flag training is bought; before, its work fell into "Other" and the
+  away receipt left it out although it works while the player is away. The following swarm stays in the
+  player's row. "Other" now holds only the small moments.

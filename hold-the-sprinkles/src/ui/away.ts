@@ -14,7 +14,7 @@ import { focusFirst } from './focusnav.ts';
 export type AwayEvent = Extract<SimEvent, { t: 'away' }>;
 
 /** The crew rows, in the order the event lists them. */
-const CREW_KEYS: readonly StrKey[] = ['away.ants', 'away.bots', 'away.posts'];
+const CREW_KEYS: readonly StrKey[] = ['away.ants', 'away.bots', 'away.posts', 'away.flies'];
 
 /** An absence shorter than this gets no receipt (it is still credited). */
 export const RECEIPT_MIN_TICKS = 60 * 60;

@@ -74,6 +74,90 @@ export const SCRAPER = svg(
   'icon-tool',
 );
 
+/** The Crumb Vac: a cherry motor with a carry loop, a smoked canister, a rubber nozzle. */
+export const VAC = svg(
+  '0 0 40 40',
+  `<path d="M3 32 L16 23 L19 28 L6 36 Z" fill="#3A3F47" ${O}/>
+   <rect x="15" y="17" width="11" height="14" rx="3" fill="#BCCDD8" ${O}/>
+   <rect x="25" y="14" width="11" height="19" rx="4" fill="#D7263D" ${O}/>
+   <path d="M27.5 14 C27.5 6 35 6 35 14" fill="none" stroke="#3B2218" stroke-width="3" stroke-linecap="round"/>`,
+  'icon-tool',
+);
+
+/** The Glazier: a teal ride-on with a seat, a wheel to steer and a wide deck in front. */
+export const RIDE = svg(
+  '0 0 40 40',
+  `<rect x="2" y="27" width="15" height="5" rx="1.5" fill="#C9CED6" ${O}/>
+   <path d="M13 16 L34 16 L36 29 L13 29 Z" fill="#1F7A78" ${O}/>
+   <path d="M25 16 L25 8 L32 8 L32 16" fill="#3A3F47" ${O}/>
+   <path d="M17 16 L14 8 M10 8 L18 8" stroke="#3B2218" stroke-width="2.8" stroke-linecap="round"/>
+   <circle cx="19" cy="32" r="4" fill="#3A3F47" ${O}/><circle cx="31" cy="32" r="4" fill="#3A3F47" ${O}/>`,
+  'icon-tool',
+);
+
+/** The Fan Remote: cherry body, dark window, one pink button, and what it sends. */
+export const REMOTE = svg(
+  '0 0 40 40',
+  `<rect x="8" y="5" width="16" height="31" rx="5" fill="#D7263D" ${O}/>
+   <rect x="11" y="8.5" width="10" height="5" rx="1.5" fill="#3B2218"/>
+   <circle cx="16" cy="21" r="4.3" fill="#FF4FA3" ${O}/>
+   <circle cx="12.5" cy="30" r="1.5" fill="#FAFAF7"/><circle cx="16" cy="30" r="1.5" fill="#FAFAF7"/><circle cx="19.5" cy="30" r="1.5" fill="#FAFAF7"/>
+   <path d="M28 9 C31 11 31 15 28 17 M32 6 C37 10 37 16 32 20" fill="none" stroke="#FF4FA3" stroke-width="2.6" stroke-linecap="round"/>`,
+  'icon-tool',
+);
+
+/** A ceiling fan seen from below: four wooden blades on a hub. */
+export const FAN = svg(
+  '0 0 40 40',
+  `<path d="M20 20 C14 15 10 6 15 4 C19 3 21 12 20 20 Z M20 20 C25 14 34 10 36 15 C37 19 28 21 20 20 Z M20 20 C26 25 30 34 25 36 C21 37 19 28 20 20 Z M20 20 C15 26 6 30 4 25 C3 21 12 19 20 20 Z" fill="#A9876A" ${O}/>
+   <circle cx="20" cy="20" r="4.5" fill="#FAFAF7" ${O}/>`,
+);
+
+/** A housefly from above, red-eyed, with glassy wings. */
+export const FLY = svg(
+  '0 0 40 40',
+  `<ellipse cx="20" cy="24" rx="5.5" ry="9" fill="#3B2218"/>
+   <circle cx="20" cy="13" r="4.2" fill="#3B2218"/>
+   <circle cx="17.8" cy="12" r="1.7" fill="#D7263D"/><circle cx="22.2" cy="12" r="1.7" fill="#D7263D"/>
+   <ellipse cx="12" cy="19" rx="8.5" ry="5" transform="rotate(-25 12 19)" fill="#E3F1F7" fill-opacity="0.9" ${O}/>
+   <ellipse cx="28" cy="19" rx="8.5" ry="5" transform="rotate(25 28 19)" fill="#E3F1F7" fill-opacity="0.9" ${O}/>`,
+);
+
+/** A busbot: a low white dome with a lamp, on a dark skirt. */
+export const BOT = svg(
+  '0 0 40 40',
+  `<path d="M6 28 C6 14 34 14 34 28 Z" fill="#FAFAF7" ${O}/>
+   <rect x="4" y="27" width="32" height="6" rx="3" fill="#3A3F47" ${O}/>
+   <circle cx="20" cy="21" r="3.2" fill="#3FE0D0" ${O}/>`,
+);
+
+/** A suction post: a teal cup on a steel pole, on a heavy foot. */
+export const POST = svg(
+  '0 0 40 40',
+  `<path d="M20 14 L20 33" stroke="#3B2218" stroke-width="6.5" stroke-linecap="round"/>
+   <path d="M20 14 L20 33" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
+   <ellipse cx="20" cy="35" rx="9" ry="2.8" fill="#1F7A78" ${O}/>
+   <path d="M10 5 L30 5 L24 15 L16 15 Z" fill="#7ED8CF" ${O}/>`,
+);
+
+/** The dowsing fork: a steel dinner fork, tines up. */
+export const FORK = svg(
+  '0 0 40 40',
+  `<path d="M20 36 L20 19" stroke="#3B2218" stroke-width="6.5" stroke-linecap="round"/>
+   <path d="M20 36 L20 19" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
+   <path d="M12 4 L12 12 C12 19 28 19 28 12 L28 4 M17.3 4 L17.3 14 M22.7 4 L22.7 14" fill="none" stroke="#3B2218" stroke-width="2.6" stroke-linecap="round"/>`,
+);
+
+/** The hookup: a coiled aqua hose. */
+export const HOSE = svg(
+  '0 0 40 40',
+  `<circle cx="18" cy="19" r="11" fill="none" stroke="#3B2218" stroke-width="7"/>
+   <circle cx="18" cy="19" r="11" fill="none" stroke="#3FE0D0" stroke-width="3.4"/>
+   <circle cx="18" cy="19" r="4.5" fill="none" stroke="#3B2218" stroke-width="2.6"/>
+   <path d="M28 23 L35 33" stroke="#3B2218" stroke-width="7" stroke-linecap="round"/>
+   <path d="M28 23 L35 33" stroke="#3FE0D0" stroke-width="3.4" stroke-linecap="round"/>`,
+);
+
 export const APRON = svg(
   '0 0 40 40',
   `<path d="M12 6 L28 6 L28 13 L34 15 L31 35 L9 35 L6 15 L12 13 Z" fill="#FAFAF7" ${O}/>
@@ -192,6 +276,8 @@ const PIC_BY_ITEM: Record<string, string> = {
   'paper.tileBonus': TILE,
   'paper.zoneBonus': ROSETTE,
   'paper.premium': TWEEZERS,
+  'fan.unlock': REMOTE,
+  'carry.rideHopper': HOPPER,
 };
 const PIC_BY_GROUP: Record<string, string> = {
   tweezers: TWEEZERS,
@@ -204,11 +290,19 @@ const PIC_BY_GROUP: Record<string, string> = {
   ants: ANT,
   certs: CERT,
   pay: COIN,
+  vac: VAC,
+  ride: RIDE,
+  fan: FAN,
+  fork: FORK,
+  hookup: HOSE,
+  bots: BOT,
+  posts: POST,
+  flies: FLY,
 };
 
 export function itemPicture(id: string, group: string): string {
   return PIC_BY_ITEM[id] ?? PIC_BY_GROUP[group] ?? COIN;
 }
 
-/** The HUD's tool chip picture, by tool index (tools not built yet fall back to the tweezers). */
-export const TOOL_ICONS = [TWEEZERS, BRUSH, SCRAPER];
+/** The HUD's tool chip picture, by tool index (TOOLS order). */
+export const TOOL_ICONS = [TWEEZERS, BRUSH, SCRAPER, VAC, RIDE, REMOTE];

@@ -23,6 +23,7 @@
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
+import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
@@ -37,7 +38,7 @@ import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { TAU } from './dmath.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
-import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type GameState, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
+import { ACT_COUNT, FIND_BURIED, FIND_OUT, FIND_TAKEN, H_W, HIST_LEN, MARK_LAST_CALL, MARK_PINNED, MARK_NONE, SRC_COUNT, STATE_SCHEMA, TICKET_DONE, TICKET_GONE, TICKET_OPEN, freshDerived, isPlayerSource, type BotState, type Chain, type Colony, type Flag, type GameState, type Gust, type Inlet, type PlayerState, type Pop, type RailTicket } from './state.ts';
 import { coverClearIn } from './uncover.ts';
 import { WORLD_GEN_VERSION, isCandyCell, type World } from './worldgen.ts';
 
@@ -132,6 +133,18 @@ export interface SaveHeader {
   /** A drip on its way: the tiles it will take, and ticks until it lands ([] and 0 between drips). */
   dripTiles: number[];
   dripLeft: number;
+  /** The fan: seconds of cooldown left, the gust on its way (or null), gusts called. */
+  fanCd: number;
+  gust: Gust | null;
+  gusts: number;
+  /** The swarm: the following share's fraction carried over, and the flag it is parked on (or null). */
+  swarmAcc: number;
+  flag: Flag | null;
+  /** The end: the ticks Last Call began, the protected sprinkle was left alone and the bell was rung (-1: not yet), and the review card (0 before the ending). */
+  lastCall: number;
+  lastOne: number;
+  endTick: number;
+  review: number;
 }
 
 export function regionOfTile(tile: number): number {
@@ -266,6 +279,15 @@ export function makeHeader(s: GameState): SaveHeader {
     rush: s.rush,
     dripTiles: s.dripTiles.slice(),
     dripLeft: s.dripLeft,
+    fanCd: s.fanCd,
+    gust: s.gust === null ? null : { ...s.gust },
+    gusts: s.gusts,
+    swarmAcc: s.swarmAcc,
+    flag: s.flag === null ? null : { ...s.flag },
+    lastCall: s.lastCall,
+    lastOne: s.lastOne,
+    endTick: s.endTick,
+    review: s.review,
   };
 }
 
@@ -276,7 +298,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -357,6 +379,30 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 4 to 5: the fan, the flies and the end of the shift arrived. Nobody
+ * had the fan or the flies yet: the fan is cool, no gust is on its way and
+ * none has been called; the swarm carries nothing and no flag stands. Last
+ * Call, the last sprinkle and the bell have not happened: a save already past
+ * one of them catches up on the first tick (endgame.ts), as a game would have
+ * at that tick.
+ */
+function schema4to5(h: Record<string, unknown>): Record<string, unknown> {
+  return {
+    ...h,
+    schema: 5,
+    fanCd: 0,
+    gust: null,
+    gusts: 0,
+    swarmAcc: 0,
+    flag: null,
+    lastCall: -1,
+    lastOne: -1,
+    endTick: -1,
+    review: 0,
+  };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -388,6 +434,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   const fromSchema = h.schema as number;
   if (h.schema === 2) h = schema2to3(h);
   if (h.schema === 3) h = schema3to4(h);
+  if (h.schema === 4) h = schema4to5(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -741,6 +788,35 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   if (hopperN === 0 && hopperMc !== 0) throw new SaveError('field', 'hopperMc');
   const money = count(h.money, 'money');
 
+  // The fan: cooling for no longer than its slowest cooldown; a gust on its way only with the remote,
+  // on the frosting, no longer and no wider than the remote can call, moving forward.
+  const fanCd = frac(h.fanCd, 'fanCd');
+  if (fanCd > STAT_DEFAULTS.fanCooldown + 1e-6 || (fanCd > 0 && derived.fanUnlocked < 1)) throw new SaveError('field', 'fanCd');
+  const gust = h.gust === null ? null : readGust(h.gust, derived);
+  const gusts = count(h.gusts, 'gusts');
+  if (gust !== null && gusts === 0) throw new SaveError('field', 'gusts');
+  // The swarm: a fraction carried, and a flag only with flag training, on the frosting.
+  const swarmAcc = frac(h.swarmAcc, 'swarmAcc');
+  if (swarmAcc >= 1) throw new SaveError('field', 'swarmAcc');
+  let flag: Flag | null = null;
+  if (h.flag !== null) {
+    const f = h.flag as unknown as Record<string, unknown>;
+    if (!f || typeof f !== 'object') throw new SaveError('field', 'flag');
+    flag = { u: num(f.u, 'flag.u'), v: num(f.v, 'flag.v'), acc: frac(f.acc, 'flag.acc') };
+    if (derived.fliesUnlocked < 1 || derived.flyFlag < 1 || !(flag.u >= 0 && flag.u < TAU) || Math.abs(flag.v) > V_MAX || flag.acc >= 1) throw new SaveError('field', 'flag');
+  }
+  // The end, in order: Last Call, the last sprinkle left alone (with nothing carried), the bell on a
+  // clean donut and the review it gave. A save from before them catches up on its first tick.
+  const lastCall = num(h.lastCall, 'lastCall');
+  const lastOne = num(h.lastOne, 'lastOne');
+  const endTick = num(h.endTick, 'endTick');
+  const review = count(h.review, 'review');
+  const tickOk = (t: number): boolean => Number.isInteger(t) && t >= -1 && t <= tick;
+  if (!tickOk(lastCall)) throw new SaveError('field', 'lastCall');
+  if (!tickOk(lastOne) || (lastOne >= 0 && (remaining > 1 || hopperN !== 0 || count(h.pouchN, 'pouchN') !== 0 || gust !== null))) throw new SaveError('field', 'lastOne');
+  if (!tickOk(endTick) || (endTick >= 0 && (remaining !== 0 || lastOne < 0 || endTick < lastOne))) throw new SaveError('field', 'endTick');
+  if (endTick < 0 ? review !== 0 : review !== (finds[HAIR_INDEX] === FIND_TAKEN ? 5 : 4)) throw new SaveError('field', 'review');
+
   return {
     schema: STATE_SCHEMA,
     seed: world.seed,
@@ -810,5 +886,46 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     rush,
     dripTiles,
     dripLeft,
+    fanCd,
+    gust,
+    gusts,
+    swarmAcc,
+    flag,
+    lastCall,
+    lastOne,
+    endTick,
+    review,
   };
+}
+
+/** A gust on its way, read back: on the frosting, heading somewhere, no longer or wider than the remote can call. */
+function readGust(raw: unknown, d: Derived): Gust {
+  if (!raw || typeof raw !== 'object') throw new SaveError('field', 'gust');
+  const g = raw as Record<string, unknown>;
+  const gust: Gust = {
+    u: num(g.u, 'gust.u'),
+    v: num(g.v, 'gust.v'),
+    yaw: num(g.yaw, 'gust.yaw'),
+    left: frac(g.left, 'gust.left'),
+    wid: frac(g.wid, 'gust.wid'),
+    step: frac(g.step, 'gust.step'),
+    bounced: count(g.bounced, 'gust.bounced'),
+    n: count(g.n, 'gust.n'),
+    mc: count(g.mc, 'gust.mc'),
+  };
+  if (
+    d.fanUnlocked < 1 ||
+    !(gust.u >= 0 && gust.u < TAU) ||
+    Math.abs(gust.v) > V_MAX ||
+    Math.abs(gust.yaw) > 4 * TAU ||
+    gust.left <= 0 ||
+    gust.left > d.gustLength + 1e-6 ||
+    gust.wid <= 0 ||
+    gust.wid > d.gustWidth + 1e-6 ||
+    gust.step <= 0 ||
+    gust.step > gust.left + d.gustLength ||
+    gust.bounced > 1
+  )
+    throw new SaveError('field', 'gust');
+  return gust;
 }

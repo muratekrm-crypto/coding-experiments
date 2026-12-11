@@ -118,8 +118,8 @@ describe('time away', () => {
     expect(s.tick - tick0).toBe(30 * MIN);
     expect(s.awayTicks).toBe(30 * MIN);
     // the receipt is exact: every sprinkle and every coin the crew made meanwhile
-    expect(rem0 - s.remaining).toBe(r.removed[0] + r.removed[1] + r.removed[2]);
-    expect(r.removed.slice(1)).toEqual([0, 0]);
+    expect(rem0 - s.remaining).toBe(r.removed[0] + r.removed[1] + r.removed[2] + r.removed[3]);
+    expect(r.removed.slice(1)).toEqual([0, 0, 0]);
     expect(s.earned - earned0).toBe(r.mc[0]);
     expect(s.money - money0).toBe(r.mc[0]);
     // the colony kept its rate (Clean Sweep stragglers come on top)
@@ -165,7 +165,7 @@ describe('time away', () => {
     run(sim, 30);
     const h = hashState(sim.s);
     expect(applyCommand(sim, { t: 'away', ticks: 10 * MIN })).toBe(false);
-    expect(eventsOf(sim, 'away')).toEqual([{ t: 'away', asked: 10 * MIN, ticks: 0, end: 'idle', removed: [0, 0, 0], mc: [0, 0, 0], repaid: 0, tiles: 0, zones: [], credit: [] }]);
+    expect(eventsOf(sim, 'away')).toEqual([{ t: 'away', asked: 10 * MIN, ticks: 0, end: 'idle', removed: [0, 0, 0, 0], mc: [0, 0, 0, 0], repaid: 0, tiles: 0, zones: [], credit: [] }]);
     expect(hashState(sim.s)).toBe(h);
   });
 

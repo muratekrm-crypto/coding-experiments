@@ -35,7 +35,7 @@ export const H = 800;
 /** Mouse sensitivity (the settings range is 5 to 200; 50 is the default). */
 export const SENS = 200;
 const RAD_PER_PX = 0.0016 * (SENS / 50);
-/** Pitches the view is turned to stay inside the controls' limits (-1.45 to 1.2). */
+/** Pitches the view is turned to stay inside (the controls allow -1.45 to 1.45; the hands never need to look higher than this). */
 const PITCH_LO = -1.44;
 const PITCH_HI = 1.19;
 /** A sprinkle nearer the feet than this cannot be aimed at: the view does not look down that far. */

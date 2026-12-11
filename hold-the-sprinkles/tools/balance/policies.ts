@@ -169,10 +169,14 @@ const REFERENCE_TASTE = [
   'nightShift',
   'ticketRadar',
   'stragglerGlow',
+  // the late perks: offered only once the fan, the flies' flag or the last stretch is near
+  'fanBounce',
+  'swarmSplit',
+  'earlyLastCall',
 ] as const;
 export const PERK_TASTE: Readonly<Record<'reference' | 'expert' | 'manager' | 'completionist', readonly string[]>> = {
   reference: REFERENCE_TASTE,
-  expert: ['earlySweep', 'colonyMove', 'botFollow', 'rideOnPour', 'sweepSpread', 'chainSweep', 'candyJump', 'postCandy', 'wideChute', 'glazeSkate', 'luckyMug', 'thirdHand', 'swapAnytime', 'glintRange', 'crewReports', 'forkCandy', 'colourChain', 'handChains', 'nightShift', 'ticketRadar', 'stragglerGlow'],
+  expert: ['earlySweep', 'colonyMove', 'botFollow', 'rideOnPour', 'sweepSpread', 'chainSweep', 'candyJump', 'postCandy', 'wideChute', 'glazeSkate', 'luckyMug', 'thirdHand', 'swapAnytime', 'glintRange', 'crewReports', 'forkCandy', 'colourChain', 'handChains', 'nightShift', 'ticketRadar', 'stragglerGlow', 'fanBounce', 'swarmSplit', 'earlyLastCall'],
   manager: ['colonyMove', 'botFollow', 'postCandy', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['colonyMove', 'botFollow', 'postCandy', 'crewReports'].includes(id))],
   completionist: ['thirdHand', 'swapAnytime', 'glintRange', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['thirdHand', 'swapAnytime', 'glintRange', 'crewReports'].includes(id))],
 };

@@ -1,0 +1,402 @@
+// The end of the shift: Last Call below half a percent, the last sprinkle
+// left alone until everything else stops, the free ride home, the pluck by
+// hand, the bell and the review; and saves made on the way there.
+
+import { describe, expect, it } from 'vitest';
+import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
+import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
+import { FORK_TUNING, TOOL_BRUSH } from '../../src/content/tools.ts';
+import { passProp } from '../../src/content/pass.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, aimAngles, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
+import {
+  BTN_GUST,
+  BTN_USE,
+  FIND_OUT,
+  FIND_TAKEN,
+  MARK_LAST_CALL,
+  MARK_NONE,
+  REGIONS,
+  SRC_ANTS,
+  SRC_TWEEZERS,
+  STATE_SCHEMA,
+  SaveError,
+  TICK_HZ,
+  applyCommand,
+  atBell,
+  atPass,
+  attachSim,
+  colonyIdle,
+  crewHasWork,
+  encodeRegion,
+  findU,
+  findV,
+  hashState,
+  lastCallAt,
+  makeHeader,
+  neutralInput,
+  refreshDerived,
+  removeBits,
+  restoreState,
+  step,
+  sweepTile,
+  tilesInRange,
+  travelling,
+  unreadable,
+  type InputFrame,
+  type SaveHeader,
+  type Sim,
+} from '../../src/sim/index.ts';
+import { assertConservation, assertHealthy, eventsOf, goodSpot, newSim, worldFor, own } from './helpers.ts';
+
+const MIN = 60 * TICK_HZ;
+
+/** Every zone certified (every certificate owned), and whatever else is asked. */
+function certified(extra: Record<string, number> = {}): Sim {
+  const sim = newSim();
+  own(sim, { [CERT_ITEM]: CATALOG[catalogIndex(CERT_ITEM)].zones!.length, ...extra });
+  for (let z = 1; z < sim.s.zoneCert.length; z++) expect(sim.s.zoneCert[z]).toBe(1);
+  return sim;
+}
+
+/** Sweep tiles in order until fewer than `left` sprinkles remain (or every tile is swept). Returns the next tile not swept. */
+function sweepDownTo(sim: Sim, left: number, from = 0): number {
+  let t = from;
+  for (; t < TILES && sim.s.remaining >= left; t++) if (sim.s.tileDone[t] === 0) sweepTile(sim, t, SRC_ANTS);
+  return t;
+}
+
+function idle(sim: Sim): InputFrame {
+  return { ...neutralInput(sim.s.p.yaw), aimYaw: sim.s.p.aimYaw, aimPitch: sim.s.p.aimPitch };
+}
+
+function tick(sim: Sim, n = 1, inp?: Partial<InputFrame>): void {
+  for (let i = 0; i < n; i++) step(sim, { ...idle(sim), ...inp });
+}
+
+/** Where the protected sprinkle lies. */
+function lastAt(sim: Sim): { u: number; v: number } {
+  const w = sim.world;
+  const h = slotHash(w.lastCell, w.lastSlot);
+  return { u: slotU(w.lastCell, w.lastSlot, h), v: slotV(w.lastCell, w.lastSlot, h) };
+}
+
+/** A metre short of the protected sprinkle, aiming the tweezers at it. */
+function aimAtLast(sim: Sim): InputFrame {
+  const p = sim.s.p;
+  const l = lastAt(sim);
+  p.u = l.u - 1 / ringAt(l.v);
+  p.v = l.v;
+  const out = [0, 0];
+  aimAngles(p.u, p.v, EYE_HEIGHT, l.u, l.v, out);
+  return { mf: 0, ms: 0, yaw: p.yaw, aimYaw: out[0], aimPitch: out[1], buttons: BTN_USE };
+}
+
+/** Stand at the service bell. */
+function toBell(sim: Sim): void {
+  const b = passProp('bell');
+  sim.s.p.u = b.x / R_MAJOR;
+  sim.s.p.v = b.y / R_TUBE;
+}
+
+/** Everything swept but the protected sprinkle, and one tick run so that the end has begun. */
+function lastOneLeft(extra: Record<string, number> = {}): Sim {
+  const sim = certified(extra);
+  sweepDownTo(sim, 2);
+  expect(sim.s.remaining).toBe(1);
+  tick(sim);
+  expect(sim.s.lastOne).toBeGreaterThanOrEqual(0);
+  return sim;
+}
+
+describe('Last Call', () => {
+  it('begins once fewer than half a percent are left: every find still out there but the Hair is marked', () => {
+    const sim = certified();
+    const at = lastCallAt(sim);
+    expect(at).toBe(Math.floor(0.005 * 31_415_926));
+    // sweep until the next tile would cross the line
+    let t = 0;
+    for (; t < TILES; t++) {
+      if (sim.s.tileDone[t] !== 0) continue;
+      if (sim.s.remaining - sim.s.tileRem[t] < at) break;
+      sweepTile(sim, t, SRC_ANTS);
+    }
+    tick(sim);
+    expect(sim.s.lastCall).toBe(-1);
+    expect(eventsOf(sim, 'lastCall')).toHaveLength(0);
+    sweepTile(sim, t, SRC_ANTS);
+    sim.ev.length = 0;
+    tick(sim);
+    expect(sim.s.lastCall).toBe(sim.s.tick - 1);
+    expect(eventsOf(sim, 'lastCall')).toEqual([{ t: 'lastCall', left: sim.s.remaining }]);
+    const marked = eventsOf(sim, 'findMarked').filter((e) => e.why === 'lastCall').map((e) => e.find);
+    expect(marked.length).toBeGreaterThan(0);
+    for (let k = 0; k < FINDS.length; k++) {
+      if (k === HAIR_INDEX) {
+        expect(marked).not.toContain(k);
+        continue;
+      }
+      if (sim.s.finds[k] !== FIND_TAKEN) expect(sim.s.findMark[k]).not.toBe(MARK_NONE);
+    }
+    expect(marked.every((k) => sim.s.findMark[k] === MARK_LAST_CALL)).toBe(true);
+    // once
+    sim.ev.length = 0;
+    tick(sim, 10);
+    expect(eventsOf(sim, 'lastCall')).toHaveLength(0);
+  });
+
+  it('comes at two percent with the earlyLastCall perk', () => {
+    const sim = certified();
+    sim.s.perks[sim.s.perks.length > 0 ? perkSlot('earlyLastCall') : 0] = 1;
+    refreshDerived(sim);
+    expect(lastCallAt(sim)).toBe(Math.floor(0.02 * 31_415_926));
+    sweepDownTo(sim, lastCallAt(sim));
+    tick(sim);
+    expect(sim.s.lastCall).toBeGreaterThanOrEqual(0);
+  });
+
+  it('sends a colony with nothing left in reach to open ground, perk or no perk', () => {
+    const sim = certified({ 'crew.ants': 1 });
+    expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony', 6) })).toBe(true);
+    const c = sim.s.colonies[0];
+    for (const t of tilesInRange(c.u, c.v, sim.d.antRange)) if (sim.s.tileRem[t] > 0) sweepTile(sim, t, SRC_ANTS);
+    expect(colonyIdle(sim, 0)).toBe(true);
+    const u0 = c.u;
+    tick(sim, 12 * TICK_HZ);
+    expect(sim.s.colonies[0].u).toBe(u0);
+    sim.s.lastCall = sim.s.tick;
+    sim.ev.length = 0;
+    tick(sim, 12 * TICK_HZ);
+    expect(eventsOf(sim, 'colonyMoved')).toEqual([{ t: 'colonyMoved', index: 0 }]);
+    expect(colonyIdle(sim, 0)).toBe(false);
+  });
+});
+
+function perkSlot(id: string): number {
+  // the perks table order (src/content/perks.ts)
+  const sim = newSim();
+  const before = sim.d.lastCallShare;
+  for (let i = 0; i < sim.s.perks.length; i++) {
+    sim.s.perks.fill(0);
+    sim.s.perks[i] = 1;
+    refreshDerived(sim);
+    if (sim.d.lastCallShare !== before) return i;
+  }
+  throw new Error('no perk for ' + id);
+}
+
+describe('the last sprinkle', () => {
+  it('when it is the only one left everything stops: the pouch and the hopper are paid, a gust dies, the crew rest', () => {
+    const sim = certified({ 'fan.unlock': 1, 'crew.ants': 1 });
+    expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony', 6) })).toBe(true);
+    sweepDownTo(sim, 2);
+    expect(sim.s.remaining).toBe(1);
+    // something in hand, and a gust on its way
+    sim.s.pouchN = 12;
+    sim.s.pouchMc = 34_567;
+    sim.s.hopperN = 5;
+    sim.s.hopperMc = 8_901;
+    sim.s.gust = { u: sim.s.p.u, v: sim.s.p.v, yaw: 0, left: 10, wid: 6, step: 0.2, bounced: 0, n: 7, mc: 70 };
+    sim.s.gusts = 1;
+    sim.s.fanCd = 3;
+    const earned0 = sim.s.earned;
+    const poured0 = sim.s.poured;
+    sim.ev.length = 0;
+    tick(sim);
+    expect(sim.s.lastOne).toBe(sim.s.tick - 1);
+    expect(eventsOf(sim, 'lastOne')).toEqual([{ t: 'lastOne', mc: 34_567 + 8_901 }]);
+    expect(sim.s.pouchN + sim.s.pouchMc + sim.s.hopperN + sim.s.hopperMc).toBe(0);
+    expect(sim.s.poured - poured0).toBe(17);
+    expect(sim.s.earned - earned0).toBeGreaterThanOrEqual(34_567 + 8_901);
+    expect(sim.s.gust).toBeNull();
+    expect(eventsOf(sim, 'gustEnd')).toEqual([{ t: 'gustEnd', n: 7, mc: 70, why: 'done' }]);
+    expect(sim.s.fanCd).toBe(0);
+    expect(crewHasWork(sim)).toBe(false);
+    // no gust, no ticket, no small moment comes after; nothing takes it but a hand
+    sim.ev.length = 0;
+    tick(sim, 1, { buttons: BTN_GUST });
+    tick(sim, 20 * MIN);
+    const kinds = new Set(sim.ev.map((e) => e.t));
+    for (const t of ['gust', 'ticketPrinted', 'mugLifted', 'flyLanded', 'lunchRush'] as const) expect(kinds.has(t), t).toBe(false);
+    expect(sim.s.remaining).toBe(1);
+    expect(removeBits(sim, sim.world.lastCell, 1 << sim.world.lastSlot, SRC_ANTS)).toBe(0);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('the ride home: refused before, then a free tube ride to the Pass from wherever the player stands', () => {
+    const sim = certified();
+    sim.s.p.u = 60 / R_MAJOR;
+    expect(applyCommand(sim, { t: 'home' })).toBe(false);
+    expect(eventsOf(sim, 'refused').map((e) => e.why)).toEqual(['notYet']);
+    sweepDownTo(sim, 2);
+    tick(sim);
+    const money = sim.s.money;
+    expect(applyCommand(sim, { t: 'home' })).toBe(true);
+    expect(travelling(sim)).toBe(true);
+    expect(sim.s.money).toBe(money);
+    let n = 0;
+    while (travelling(sim) && n < 10 * MIN) {
+      tick(sim);
+      n++;
+    }
+    expect(atPass(sim)).toBe(true);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'home' })).toBe(false);
+    expect(eventsOf(sim, 'refused').map((e) => e.why)).toEqual(['notYet']);
+  });
+
+  it('goes only by hand, with the tweezers; the brush passes over it', () => {
+    const sim = lastOneLeft({ 'brush.unlock': 1 });
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_BRUSH })).toBe(true);
+    tick(sim, 1);
+    const inp = aimAtLast(sim);
+    for (let i = 0; i < 60; i++) step(sim, inp);
+    expect(sim.s.remaining).toBe(1);
+    expect(applyCommand(sim, { t: 'tool', tool: 0 })).toBe(true);
+    tick(sim, 1);
+    const before = sim.s.removedBy[SRC_TWEEZERS];
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    expect(sim.s.remaining).toBe(0);
+    expect(sim.s.lastAlive).toBe(0);
+    expect(sim.s.removedBy[SRC_TWEEZERS] - before).toBe(1);
+    expect(sim.s.rem[sim.world.lastCell]).toBe(0);
+    expect(sim.s.tileRem[tileOfCell(sim.world.lastCell)]).toBe(0);
+    assertConservation(sim);
+  });
+});
+
+describe('the bell', () => {
+  it('rings anywhere near it; on a clean donut the first ring ends the shift with four stars, five with the Hair', () => {
+    const sim = lastOneLeft();
+    sim.s.p.u = 30 / R_MAJOR;
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(false);
+    expect(eventsOf(sim, 'refused').map((e) => e.why)).toEqual(['notAtBell']);
+    toBell(sim);
+    expect(atBell(sim)).toBe(true);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.ev).toEqual([{ t: 'bell' }]);
+    expect(sim.s.endTick).toBe(-1);
+    // pluck it, ring again
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    expect(sim.s.remaining).toBe(0);
+    toBell(sim);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 4 }]);
+    expect(sim.s.endTick).toBe(sim.s.tick);
+    expect(sim.s.review).toBe(4);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.ev).toEqual([{ t: 'bell' }]);
+    // the Hair, found afterwards, amends the review
+    sim.d.forkNeedle = 1;
+    sim.d.forkReadout = 1;
+    sim.d.forkRange = FORK_TUNING.hairRange;
+    expect(sim.s.finds[HAIR_INDEX]).toBe(FIND_OUT);
+    sim.s.p.u = findU(sim, HAIR_INDEX);
+    sim.s.p.v = findV(sim, HAIR_INDEX);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'takeFind', find: HAIR_INDEX })).toBe(true);
+    expect(sim.s.review).toBe(5);
+    expect(eventsOf(sim, 'reviewAmended')).toHaveLength(1);
+    // and the game goes on, on the clean donut
+    tick(sim, MIN);
+    expect(sim.s.remaining).toBe(0);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('gives five stars at once when the Hair was found first', () => {
+    const sim = lastOneLeft();
+    sim.s.finds[HAIR_INDEX] = FIND_TAKEN;
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    toBell(sim);
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.ev).toEqual([{ t: 'ending', review: 5 }]);
+  });
+});
+
+describe('saves at the end of the shift (schema 5)', () => {
+  const w = worldFor();
+  const snap = (sim: Sim): { json: string; regions: Uint8Array[]; tileDone: Uint8Array } => {
+    const regions: Uint8Array[] = [];
+    for (let r = 0; r < REGIONS; r++) regions.push(encodeRegion(sim.world, sim.s, r));
+    return { json: JSON.stringify(makeHeader(sim.s)), regions, tileDone: sim.s.tileDone.slice() };
+  };
+  const load = (x: { json: string; regions: Uint8Array[]; tileDone: Uint8Array }, patch: Record<string, unknown> = {}): Sim => {
+    const sim = attachSim(w, restoreState(w, { ...(JSON.parse(x.json) as SaveHeader), ...patch } as SaveHeader, x.regions, x.tileDone));
+    refreshDerived(sim);
+    return sim;
+  };
+  const refused = (fn: () => unknown, reason: string): void => {
+    let err: unknown = null;
+    try {
+      fn();
+    } catch (e) {
+      err = e;
+    }
+    expect(err, reason).toBeInstanceOf(SaveError);
+    expect((err as SaveError).reason).toBe(reason);
+  };
+
+  it('round-trips Last Call, the last sprinkle, the ending and the review', () => {
+    const sim = lastOneLeft();
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    toBell(sim);
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    const x = snap(sim);
+    const back = load(x);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    expect(back.s.lastCall).toBe(sim.s.lastCall);
+    expect(back.s.lastOne).toBe(sim.s.lastOne);
+    expect(back.s.endTick).toBe(sim.s.endTick);
+    expect(back.s.review).toBe(4);
+    // what cannot be true is refused
+    refused(() => load(x, { review: 5 }), 'field');
+    refused(() => load(x, { endTick: -1, review: 4 }), 'field');
+    refused(() => load(x, { lastOne: -1 }), 'field');
+  });
+
+  it('round-trips a gust on its way, the cooldown and the flag', () => {
+    const sim = certified({ 'fan.unlock': 1, 'crew.postCount': 3, 'crew.flies': 1, 'crew.swarm': 2, 'crew.flag': 1 });
+    expect(applyCommand(sim, { t: 'place', kind: 'flag', ...goodSpot(sim, 'flag', 20) })).toBe(true);
+    sim.s.p.u = 40 / R_MAJOR;
+    tick(sim, 1, { buttons: BTN_GUST });
+    tick(sim, 20);
+    expect(sim.s.gust).not.toBeNull();
+    const x = snap(sim);
+    const back = load(x);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    // and both play on alike
+    tick(sim, 3 * TICK_HZ);
+    tick(back, 3 * TICK_HZ);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    refused(() => load(x, { fanCd: 99 }), 'field');
+    refused(() => load(x, { gusts: 0 }), 'field');
+    refused(() => load(x, { swarmAcc: 1.5 }), 'field');
+    refused(() => load(x, { gust: { ...(JSON.parse(x.json) as SaveHeader).gust, wid: 99 } }), 'field');
+  });
+
+  it('migrates a schema 4 save: no gust, no flag, the end not begun (Last Call, if due, begins on the first tick)', () => {
+    const sim = certified();
+    sweepDownTo(sim, lastCallAt(sim));
+    const x = snap(sim);
+    const old = JSON.parse(x.json) as Record<string, unknown>;
+    old.schema = 4;
+    for (const k of ['fanCd', 'gust', 'gusts', 'swarmAcc', 'flag', 'lastCall', 'lastOne', 'endTick', 'review']) delete old[k];
+    expect(unreadable(old)).toBeNull();
+    const s = restoreState(w, old as unknown as SaveHeader, x.regions, x.tileDone);
+    expect(s.schema).toBe(STATE_SCHEMA);
+    expect(s.gust).toBeNull();
+    expect(s.flag).toBeNull();
+    expect([s.lastCall, s.lastOne, s.endTick, s.review]).toEqual([-1, -1, -1, 0]);
+    const back = attachSim(w, s);
+    refreshDerived(back);
+    step(back, neutralInput(back.s.p.yaw));
+    expect(back.s.lastCall).toBeGreaterThanOrEqual(0);
+    expect(eventsOf(back, 'lastCall')).toHaveLength(1);
+  });
+});

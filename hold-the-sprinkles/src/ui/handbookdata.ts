@@ -107,6 +107,7 @@ export function pageParams(sim: Sim, keys: PageKeys): Params {
     use: k('use'),
     interact: k('interact'),
     fork: k('fork'),
+    gust: k('gust'),
     catalog: k('catalog'),
     map: k('map'),
     tickets: k('tickets'),

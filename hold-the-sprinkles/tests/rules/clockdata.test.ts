@@ -191,7 +191,27 @@ describe('the Time Clock numbers', () => {
       .flat()
       .sort((a, b) => a - b);
     expect(groups).toEqual(Array.from({ length: G_COUNT }, (_, g) => g));
-    expect(WHO_GROUPS.other).toEqual(expect.arrayContaining([G_FLIES, G_OTHER]));
+    expect(WHO_GROUPS.flies).toEqual([G_FLIES]);
+    expect(WHO_GROUPS.other).toEqual([G_OTHER]);
+  });
+
+  it('gives the swarm parked on a flag a row of its own once flag training is bought; the swarm that follows is yours', () => {
+    const sim = session(30);
+    own(sim, { 'crew.flies': 1 });
+    for (let z = 1; z < sim.s.zoneCert.length; z++) sim.s.zoneCert[z] = 1;
+    // following, the swarm is the player's own work: no row of its own
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you']);
+    own(sim, { 'crew.swarm': 2, 'crew.flag': 1 });
+    expect(rateRows(sim).map((r) => r.who)).toEqual(['you', 'flies']);
+    expect(applyCommand(sim, { t: 'place', kind: 'flag', ...goodSpot(sim, 'flag', 26) })).toBe(true);
+    run(sim, 20 * 60);
+    const rows = rateRows(sim);
+    const flies = rows.find((r) => r.who === 'flies')!;
+    const w = recent(sim, 60);
+    expect(flies.perSec).toBeGreaterThan(0);
+    expect(flies.perSec).toBeCloseTo(w.c[H_REM + G_FLIES] / w.secs, 9);
+    expect(rows.map((r) => r.who)).not.toContain('other');
+    expect(rows.reduce((a, x) => a + x.mcPerMin, 0)).toBeCloseTo(earnRate(sim).mcPerMin, 6);
   });
 
   it('lists what no row of its own covers as Other, only while it earns, so the rows still add up', () => {

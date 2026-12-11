@@ -10,13 +10,13 @@ import type { Settings } from '../platform/settings.ts';
 import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
-import { BTN_USE, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { linearRgb } from './build.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
-import { Effects, POST_FLIGHT, POUR_PIECES_PER_FRAME, SUCK_SLOTS, VAC_FLIGHT } from './fx.ts';
+import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand } from './hand.ts';
 import { LaneGuide } from './lanes.ts';
@@ -27,6 +27,7 @@ import { MomentsView, type DripView, type FlyPose } from './moments.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { GlazierView } from './vehicles.ts';
+import { SwarmView } from './swarm.ts';
 import { WorldTextures } from './worldtex.ts';
 
 export type PresetId = 'low' | 'medium' | 'high' | 'test';
@@ -168,6 +169,32 @@ const VAC_PIECES_PER_FRAME = 8;
 const POST_PIECES_PER_FRAME = 3;
 /** Posts farther than this from the player draw no pulled pieces, metres. */
 const POST_FX_RANGE = 45;
+/** Pieces drawn flying up into each cloud of the swarm per display frame at most. */
+const SWARM_PIECES_PER_FRAME = 4;
+/**
+ * A gust: wind streaks a second along its front, and pieces blown off per
+ * display frame at most (the rest are not drawn); nothing is drawn for a gust
+ * farther than this from the eye, metres. The spread of the blown pieces about
+ * its heading, radians either way.
+ */
+const WIND_RATE = 640;
+/** Wind streaks started in one display frame at most. */
+const WIND_PER_FRAME = 24;
+/** Pieces a second a gust throws up in front of the camera, and the most in one display frame. */
+const GUST_PIECES_RATE = 1100;
+const GUST_PIECES_PER_FRAME = 48;
+const GUST_FX_RANGE = 70;
+const GUST_SPREAD = 0.35;
+/**
+ * The ceiling fan: its lazy turn and the most a gust adds (radians a second),
+ * how fast that dies away (per second), and the speeds between which its blades
+ * blur into a disc (lower with reduced flashing: never three passes a second sharp).
+ */
+const FAN_IDLE = 0.5;
+const FAN_GUST = 14;
+const FAN_DECAY = 0.45;
+const FAN_BLUR = [2.2, 4.4];
+const FAN_BLUR_CALM = [1.0, 2.2];
 /** Sparks are this bright with reduced flashing (1 without), and a little narrower; there are no bursts. */
 const CALM_SPARKS = 0.35;
 /**
@@ -206,6 +233,8 @@ export class GameRenderer {
   private readonly keyBase: Vector3;
   readonly glazier: GlazierView;
   readonly crew: CrewView;
+  /** The trained flies. */
+  readonly swarm: SwarmView;
   readonly lanes = new LaneGuide();
   readonly atlas = new SignAtlas();
   /** What the checks hanging on the Pass rail show; redrawn when the rules' rail changes. */
@@ -264,6 +293,18 @@ export class GameRenderer {
   private readonly postSlot: number[] = [];
   /** Placing something: the tool in the hand rests out of view. */
   private placing = false;
+  /** The ceiling fan: how much of a gust's spin is left (0..1), and the heading of the last gust (for pieces it took as it ended). */
+  private fanBoost = 0;
+  private gustYaw = 0;
+  /** Wind streaks owed to the next frame (they are emitted at a rate, not per frame). */
+  private windOwed = 0;
+  /** Blown pieces owed to the display (they are thrown by display time, up to a frame's cap). */
+  private piecesOwed = 0;
+  /** The renderer's own random source (as the effects have theirs): it never touches the game's. */
+  private seed = 0x9e3779b9;
+  /** For tests: the ceiling fan's speed (radians a second) and whether its blades are blurred this frame. */
+  fanSpin = FAN_IDLE;
+  fanBlurred = 0;
 
   constructor(canvas: HTMLCanvasElement, opts: { antialias: boolean }) {
     this.canvas = canvas;
@@ -290,6 +331,7 @@ export class GameRenderer {
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
+    this.swarm = new SwarmView(this.shared, this.fx.uCamRight, this.fx.uCamUp, false);
     this.backdrop = makeBackdrop(this.shared, false);
 
     // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
@@ -297,7 +339,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group, this.swarm.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -430,6 +472,7 @@ export class GameRenderer {
     setToppingColours(this.assets, s.colourBlind);
     setCandyFizz(this.assets, s.reduceFlashing);
     this.fx.uSparkGain.value = s.reduceFlashing ? CALM_SPARKS : 1;
+    this.fx.uWindA.value = s.reduceFlashing ? WIND_ALPHA_CALM : WIND_ALPHA;
     this.resize(this.width, this.height);
   }
 
@@ -479,6 +522,13 @@ export class GameRenderer {
       this.popsNew.push(ev.cell);
     } else if (ev.t === 'colonyMoved') {
       this.placed.colonyMoved(sim, ev.index);
+    } else if (ev.t === 'gust') {
+      // the remote clicks, and the diner's ceiling fan spins up
+      this.hand.click();
+      this.fanBoost = 1;
+      this.gustYaw = ev.yaw;
+    } else if (ev.t === 'gustBounce') {
+      this.gustYaw = ev.yaw;
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -630,7 +680,7 @@ export class GameRenderer {
     let posts = 0;
     for (let i = 0; i < inl.length; i++) {
       this.postSlot[i] = -1;
-      if (inl[i].kind !== 2 || posts >= SUCK_SLOTS - 1) continue;
+      if (inl[i].kind !== 2 || posts >= POST_MOUTHS) continue;
       if (surfDist(view.u, view.v, inl[i].u, inl[i].v) > POST_FX_RANGE) continue;
       posts++;
       this.postSlot[i] = posts;
@@ -638,6 +688,25 @@ export class GameRenderer {
       to[posts].set(_p[0], _p[1], _p[2]);
     }
     const f = sim.fx;
+    // the swarm: every piece it took tells its cloud where it is working; a few a frame fly up into it
+    to[SWARM_MOUTH].copy(this.swarm.centre[0]);
+    to[FLAG_MOUTH].copy(this.swarm.centre[1]);
+    let flies = 0;
+    let parked = 0;
+    const parkedNear = sim.s.flag !== null && surfDist(view.u, view.v, sim.s.flag.u, sim.s.flag.v) < POST_FX_RANGE;
+    for (let i = 0; i < f.n; i++) {
+      const src = f.src[i];
+      if (src !== SRC_FLIES && src !== SRC_FLIES_PARKED) continue;
+      const cell = f.cells[i];
+      const mine = src === SRC_FLIES;
+      this.swarm.took(mine ? 0 : 1, cell);
+      if (this.blastOf[i] !== 0 || (mine ? flies >= SWARM_PIECES_PER_FRAME : !parkedNear || parked >= SWARM_PIECES_PER_FRAME)) continue;
+      const m = f.masks[i];
+      const slot = 31 - Math.clz32(m & -m);
+      this.fx.pull(pieceAsset(sim.world, cell, slot), (cell << 4) | slot, mine ? SWARM_MOUTH : FLAG_MOUTH, SWARM_FLIGHT, (mine ? flies : parked) / SWARM_PIECES_PER_FRAME / 60);
+      if (mine) flies++;
+      else parked++;
+    }
     let vac = 0;
     let post = 0;
     for (let i = 0; i < f.n && (vac < VAC_PIECES_PER_FRAME || post < POST_PIECES_PER_FRAME); i++) {
@@ -663,6 +732,91 @@ export class GameRenderer {
         }
       }
     }
+  }
+
+  /**
+   * A gust on its way: pale streaks of air race along its front, and the
+   * pieces it took since the last frame are blown off along its heading, a few
+   * a frame. Nothing is drawn for a gust far from the eye.
+   */
+  private gustFx(sim: Sim, view: View, dt: number): void {
+    const g = sim.s.gust;
+    if (g !== null) {
+      this.gustYaw = g.yaw;
+      if (surfDist(view.u, view.v, g.u, g.v) < GUST_FX_RANGE) {
+        this.windOwed += dt * WIND_RATE;
+        const n = Math.min(WIND_PER_FRAME, Math.floor(this.windOwed));
+        this.windOwed -= n;
+        const c = Math.cos(g.yaw);
+        const sn = Math.sin(g.yaw);
+        const ring = ringAt(g.v);
+        // the front moves this fast, metres a second
+        const speed = g.step * 60;
+        for (let k = 0; k < n; k++) {
+          // most at the front, some trailing over the strip it has just bared
+          const r = this.rnd();
+          const back = -2.5 * this.rnd() - 4 * r * r * r;
+          const side = (this.rnd() - 0.5) * g.wid;
+          const u = g.u + (back * c - side * sn) / ring;
+          const v = g.v + (back * sn + side * c) / R_TUBE;
+          if (Math.abs(v) >= V_MAX) continue;
+          this.fx.wind(u, v, g.yaw + (this.rnd() - 0.5) * 0.08, speed * (0.9 + 0.45 * this.rnd()), 1.6 + 2.2 * this.rnd());
+        }
+      }
+    } else {
+      this.windOwed = 0;
+    }
+    const f = sim.fx;
+    // by display time, so a slow frame throws as many a second as a fast one (up to the frame's cap)
+    this.piecesOwed = Math.min(GUST_PIECES_PER_FRAME, this.piecesOwed + dt * GUST_PIECES_RATE);
+    const most = Math.floor(this.piecesOwed);
+    // the cells the gust cleared this tick, in the order it swept them (one edge of the strip first):
+    // take every k-th, so the spray comes off the whole width
+    let cells = 0;
+    for (let i = 0; i < f.n; i++) if (f.src[i] === SRC_FAN && this.blastOf[i] === 0) cells++;
+    const every = Math.max(1, Math.floor(cells / Math.max(1, most)));
+    const perCell = Math.max(1, Math.ceil(most / Math.max(1, cells)));
+    let blown = 0;
+    let seen = 0;
+    for (let i = 0; i < f.n && blown < most; i++) {
+      if (f.src[i] !== SRC_FAN || this.blastOf[i] !== 0) continue;
+      if (seen++ % every !== 0) continue;
+      const cell = f.cells[i];
+      const cu = ((cell & GU_MASK) + 0.5) * DU;
+      const cv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
+      if (surfDist(view.u, view.v, cu, cv) > GUST_FX_RANGE * 0.6) continue;
+      let m = f.masks[i];
+      let fromCell = 0;
+      while (m !== 0 && blown < most && fromCell++ < perCell) {
+        const bit = m & -m;
+        m ^= bit;
+        const slot = 31 - Math.clz32(bit);
+        this.fx.gusted(pieceAsset(sim.world, cell, slot), (cell << 4) | slot, this.gustYaw + (this.rnd() * 2 - 1) * GUST_SPREAD, (blown / Math.max(1, most)) * dt);
+        blown++;
+      }
+    }
+    this.piecesOwed -= blown;
+    // nothing left to throw: owe nothing (a later gust starts from its own frame)
+    if (blown < most) this.piecesOwed = 0;
+  }
+
+  private rnd(): number {
+    this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+    return this.seed / 4294967296;
+  }
+
+  /** The ceiling fan turns lazily; a gust spins it up and it slows back over a few seconds. */
+  private turnFan(dt: number): void {
+    this.fanBoost *= Math.exp(-dt * FAN_DECAY);
+    if (this.fanBoost < 1e-3) this.fanBoost = 0;
+    const spin = FAN_IDLE + FAN_GUST * this.fanBoost;
+    const [b0, b1] = this.reduceFlashing ? FAN_BLUR_CALM : FAN_BLUR;
+    const blur = Math.min(1, Math.max(0, (spin - b0) / (b1 - b0)));
+    this.fanSpin = spin;
+    this.fanBlurred = blur;
+    const a = this.backdrop.uFanAngle;
+    a.value = (a.value + spin * dt) % (2 * Math.PI);
+    this.backdrop.uFanBlur.value = blur * blur * (3 - 2 * blur);
   }
 
   /** The mouth slot of the post that pulled from this cell: the one working its tile, else the nearest in range; -1 for none. */
@@ -982,7 +1136,10 @@ export class GameRenderer {
       this.pourSeen = sim.s.pourRunN;
     }
     this.candyPops(sim, view, dt);
+    this.swarm.update(sim, view.u, view.v, view.aimYaw, dt, this.reducedMotion);
     this.pulls(sim, view);
+    this.gustFx(sim, view, dt);
+    this.turnFan(dt);
     (this.fx.uCamRight.value as Vector3).copy(this.right);
     (this.fx.uCamUp.value as Vector3).copy(this.up);
     this.fx.update(dt);
@@ -1049,6 +1206,7 @@ export class GameRenderer {
     this.moments.dispose();
     this.glazier.dispose();
     this.crew.dispose();
+    this.swarm.dispose();
     this.tex.dispose();
     this.gl.dispose();
   }

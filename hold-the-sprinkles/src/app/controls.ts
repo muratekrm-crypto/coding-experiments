@@ -5,12 +5,13 @@
 
 import { TOOL_RIDE } from '../content/tools.ts';
 import type { Command } from '../sim/step.ts';
-import { BTN_FORK, BTN_HOP, BTN_POUR, BTN_SPRINT, BTN_USE, type InputFrame } from '../sim/state.ts';
+import { BTN_FORK, BTN_GUST, BTN_HOP, BTN_POUR, BTN_SPRINT, BTN_USE, type InputFrame } from '../sim/state.ts';
 import type { Action, Input, InputContext } from '../platform/input.ts';
 import type { Settings } from '../platform/settings.ts';
 
 const PITCH_MIN = -1.45;
-const PITCH_MAX = 1.2;
+// as far up as down: the diner's ceiling fan hangs straight overhead
+const PITCH_MAX = 1.45;
 /** Radians per pixel of mouse movement at sensitivity 50. */
 const MOUSE_RAD_PER_PX = 0.0016;
 /** Radians per second at full stick deflection and sensitivity 50. */
@@ -279,6 +280,7 @@ export class Controls {
       if (sprinting) b |= BTN_SPRINT;
       if (inp.down('hop') || this.hopPressed) b |= BTN_HOP;
       if (inp.down('fork')) b |= BTN_FORK;
+      if (inp.down('gust')) b |= BTN_GUST;
       if (s.autoPour || inp.down('interact')) b |= BTN_POUR;
     } else if (s.autoPour) {
       b |= BTN_POUR;

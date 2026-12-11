@@ -2,7 +2,7 @@
 // only when something it shows has changed. It never changes the game.
 
 import { CATALOG, findItem } from '../content/catalog.ts';
-import { TOOLS, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
@@ -37,6 +37,8 @@ export interface HudFrame {
   interactGlyph: string;
   /** Label of the fork's binding ("F", "D-pad up"). */
   forkGlyph: string;
+  /** Label of the gust's binding, or '' on a gamepad (there the use button calls a gust, the remote in hand). */
+  gustGlyph: string;
   /** Steady Hands reticle offset from the centre of the screen, in CSS pixels. */
   reticleX: number;
   reticleY: number;
@@ -101,14 +103,15 @@ const PLACE_WHY: Partial<Record<RefuseReason | 'far', StrKey>> = {
   spot: 'hud.place.bad.far',
 };
 
-const PLACE_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.inlet', colony: 'hud.place.colony', post: 'hud.place.post' };
-const READY_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.ready.inlet', colony: 'hud.place.ready.colony', post: 'hud.place.ready.post' };
-const PICKUP_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.pickup.inlet', colony: 'hud.pickup.colony', post: 'hud.pickup.post' };
+const PLACE_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.inlet', colony: 'hud.place.colony', post: 'hud.place.post', flag: 'hud.place.flag' };
+const READY_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.place.ready.inlet', colony: 'hud.place.ready.colony', post: 'hud.place.ready.post', flag: 'hud.place.ready.flag' };
+const PICKUP_PROMPT: Record<PlaceKind, StrKey> = { inlet: 'hud.pickup.inlet', colony: 'hud.pickup.colony', post: 'hud.pickup.post', flag: 'hud.pickup.flag' };
 const PANEL_KEYS: Record<Who, StrKey> = {
   you: 'hud.panel.you',
   ants: 'hud.panel.ants',
   bots: 'hud.panel.bots',
   posts: 'hud.panel.posts',
+  flies: 'hud.panel.flies',
   other: 'hud.panel.other',
 };
 
@@ -172,6 +175,9 @@ export class Hud {
   private readonly toolName: HTMLElement;
   private readonly toolFoot: HTMLElement;
   private readonly toolSlots: HTMLElement;
+  /** The fan's key among the tool slots, while shown, and the charge it last showed (in 2% steps). */
+  private fanSlot: HTMLElement | null = null;
+  private fanCharge = -1;
   private readonly statFlash: HTMLElement;
   private statTimer = 0;
   private readonly panel: HTMLElement;
@@ -231,6 +237,7 @@ export class Hud {
   private readonly hintQueue: QueuedHint[] = [];
   /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
   private forkHintDue = false;
+  private fanHintDue = false;
   /** The first housefly's hint has been shown (once a session). */
   private flyHinted = false;
   /** The first colony to move itself this sitting has been explained. */
@@ -407,6 +414,7 @@ export class Hud {
   newShift(): void {
     this.hintQueue.length = 0;
     this.forkHintDue = false;
+    this.fanHintDue = false;
     this.hintTimer = 0;
     this.hint.classList.remove('show');
   }
@@ -482,9 +490,12 @@ export class Hud {
         break;
       case 'blocked':
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
+        else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2);
+        else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3);
         break;
       case 'buy': {
         if (ev.item === 'fork.unlock') this.forkHintDue = true;
+        if (ev.item === 'fan.unlock') this.fanHintDue = true;
         const idx = findItem(ev.item);
         if (!sim || idx < 0 || CATALOG[idx].zones) break;
         const v = itemValues(sim, idx);
@@ -499,7 +510,7 @@ export class Hud {
         this.showText(ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) }), 5);
         break;
       case 'place':
-        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : 'hud.placed.colony', 3);
+        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : ev.kind === 'flag' ? 'hud.placed.flag' : 'hud.placed.colony', 3);
         break;
       case 'unloadEnd':
         this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
@@ -685,6 +696,7 @@ export class Hud {
     else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
     else if (tool === TOOL_VAC) foot = t('hud.foot.vac', { r: fmtNum(d.vacRange, 2), a: fmtInt(Math.round(d.vacCone * 2)), n: fmtInt(Math.round(d.vacSuction)) });
     else if (tool === TOOL_RIDE) foot = t('hud.foot.ride', { w: fmtNum(d.deckWidth, 2), s: fmtNum(d.rideSpeed, 2) });
+    else if (tool === TOOL_FAN) foot = t('hud.foot.fan', { l: fmtNum(d.gustLength, 1), w: fmtNum(d.gustWidth, 1), c: fmtNum(d.fanCooldown, 1) });
     else foot = t('hud.foot.tweezers', { n: fmtInt(Math.max(1, Math.round(d.multiPluck))), r: fmtNum(d.snapRadius * 100, 1) });
     if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
     if (foot !== sh.foot) {
@@ -701,11 +713,27 @@ export class Hud {
       sh.slots = slots;
       this.toolSlots.textContent = '';
       const owned = slots.split(',').filter(Boolean);
+      this.fanSlot = null;
+      this.fanCharge = -1;
       if (owned.length > 1) {
         for (const o of owned) {
+          const i = Number.parseInt(o, 10);
           const k = el('span', o.endsWith('*') ? 'slot current' : 'slot', this.toolSlots);
-          k.textContent = String(Number.parseInt(o, 10) + 1);
+          k.textContent = String(i + 1);
+          if (i === TOOL_FAN) {
+            k.classList.add('fan');
+            this.fanSlot = k;
+          }
         }
+      }
+    }
+    // the fan's key fills as the fan comes round (in 2% steps, so the style is not rewritten every frame)
+    if (this.fanSlot) {
+      const charge = s.fanCd > 0 ? Math.min(49, Math.floor((1 - s.fanCd / Math.max(1e-6, d.fanCooldown)) * 50)) : 50;
+      if (charge !== this.fanCharge) {
+        this.fanCharge = charge;
+        this.fanSlot.style.setProperty('--charge', `${charge * 2}%`);
+        this.fanSlot.classList.toggle('ready', charge === 50);
       }
     }
 
@@ -775,6 +803,12 @@ export class Hud {
     if (this.forkHintDue) {
       this.forkHintDue = false;
       this.queueHint('hint.fork', 8, { key: f.forkGlyph });
+    }
+    // the remote bought: how to call a gust
+    if (this.fanHintDue) {
+      this.fanHintDue = false;
+      if (f.gustGlyph) this.queueHint('hint.fan', 8, { key: f.gustGlyph });
+      else this.queueHint('hint.fanPad', 8, { use: f.useGlyph });
     }
     // a hint that waits for its turn shows once the one on screen has gone (a notice with
     // nothing left to say by then is passed over)

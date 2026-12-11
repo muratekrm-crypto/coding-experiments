@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, catalogIndex, levelCount } from '../../src/content/catalog.ts';
+import { STAT_LOWER_BETTER } from '../../src/content/stats.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG } from '../../src/sim/dmath.ts';
 import { DENSITY } from '../../src/sim/geom.ts';
@@ -18,7 +19,7 @@ const SKELETON: Record<string, number> = {
   'scraper.unlock': 1, 'scraper.width': 6, 'scraper.push': 4,
   'vac.unlock': 1, 'vac.range': 5, 'vac.cone': 4, 'vac.suction': 6,
   'ride.unlock': 1, 'ride.deck': 5, 'ride.speed': 4, // re-counted round a faster start (D109)
-  'fan.unlock': 1, 'fan.length': 4, 'fan.width': 4, 'fan.cooldown': 5,
+  'fan.unlock': 1, 'fan.length': 3, 'fan.width': 3, 'fan.cooldown': 4, // re-counted to fit 3,000 to 8,000 a second at 10% a level (D150)
   'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1,
   // Carry
   'carry.apron': 5, 'carry.tub': 5, 'carry.hopper': 5, 'carry.funnel': 5, 'carry.instant': 1,
@@ -84,7 +85,9 @@ describe('the catalog table', () => {
       deriveStats(levels, after);
       const a = before[item.stat];
       const b = after[item.stat];
-      const change = a === 0 ? (b > 0 ? Infinity : 0) : (b - a) / Math.abs(a);
+      // a cooldown is better lower: its number has to fall by a tenth
+      const gain = STAT_LOWER_BETTER[item.stat] === true ? a - b : b - a;
+      const change = a === 0 ? (b > 0 ? Infinity : 0) : gain / Math.abs(a);
       if (!(change >= 0.1 - 1e-9)) weak.push(`${o.id} ${o.level}: ${a} -> ${b}`);
     }
     expect(weak).toEqual([]);

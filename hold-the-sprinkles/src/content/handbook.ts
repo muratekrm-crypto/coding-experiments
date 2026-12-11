@@ -71,6 +71,8 @@ export const HANDBOOK: readonly HandbookPage[] = [
   { id: 'zipline', opens: [{ stat: 'zipline' }], lines: 2, rule: true },
   { id: 'posts', opens: [{ stat: 'postsUnlocked' }], lines: 3, rule: true },
   { id: 'glazier', opens: [{ stat: 'rideUnlocked' }], lines: 4, rule: true },
+  { id: 'flies', opens: [{ stat: 'fliesUnlocked' }], lines: 4, rule: true },
+  { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 4, rule: true },
 ];
 
 /** A page's place in HANDBOOK by id (-1 if there is none). */
@@ -108,6 +110,7 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   { id: 'tools', actions: ['tool1', 'tool2', 'tool3', 'tool4', 'tool5', 'tool6'], show: 'set' },
   { id: 'toolCycle', actions: ['toolNext', 'toolPrev'], show: 'each' },
   { id: 'fork', actions: ['fork'], show: 'each', stat: 'forkUnlocked' },
+  { id: 'gust', actions: ['gust'], show: 'each', stat: 'fanUnlocked' },
   { id: 'laneLock', actions: ['laneLock'], show: 'each' },
   { id: 'autoWalk', actions: ['autoWalk'], show: 'each' },
   { id: 'catalog', actions: ['catalog'], show: 'each' },

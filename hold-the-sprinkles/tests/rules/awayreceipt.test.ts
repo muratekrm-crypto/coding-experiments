@@ -12,7 +12,7 @@ const MIN = 3600;
 const DAY_MS = 24 * 3600 * 1000;
 
 function absence(over: Partial<AwayEvent>): AwayEvent {
-  return { t: 'away', asked: 10 * MIN, ticks: 10 * MIN, end: 'back', removed: [0, 0, 0], mc: [0, 0, 0], repaid: 0, tiles: 0, zones: [], credit: [], ...over };
+  return { t: 'away', asked: 10 * MIN, ticks: 10 * MIN, end: 'back', removed: [0, 0, 0, 0], mc: [0, 0, 0, 0], repaid: 0, tiles: 0, zones: [], credit: [], ...over };
 }
 
 afterEach(() => setLocale('en'));
@@ -36,22 +36,22 @@ describe('time away on the page', () => {
 
 describe('the away receipt', () => {
   it('adds a second absence to the one on the receipt: times and counts add up, the zone lists join', () => {
-    const a = absence({ asked: 40 * MIN, ticks: 30 * MIN, end: 'cap', removed: [100, 20, 3], mc: [1000, 200, 30], repaid: 50, tiles: 2, zones: [3], credit: [] });
-    const b = absence({ asked: 5 * MIN, ticks: 4 * MIN, end: 'idle', removed: [7, 0, 1], mc: [70, 0, 10], repaid: 5, tiles: 1, zones: [4], credit: [5] });
+    const a = absence({ asked: 40 * MIN, ticks: 30 * MIN, end: 'cap', removed: [100, 20, 3, 9], mc: [1000, 200, 30, 90], repaid: 50, tiles: 2, zones: [3], credit: [] });
+    const b = absence({ asked: 5 * MIN, ticks: 4 * MIN, end: 'idle', removed: [7, 0, 1, 2], mc: [70, 0, 10, 20], repaid: 5, tiles: 1, zones: [4], credit: [5] });
     expect(mergeAway(a, b)).toEqual({
       t: 'away',
       asked: 45 * MIN,
       ticks: 34 * MIN,
       end: 'cap',
-      removed: [107, 20, 4],
-      mc: [1070, 200, 40],
+      removed: [107, 20, 4, 11],
+      mc: [1070, 200, 40, 110],
       repaid: 55,
       tiles: 3,
       zones: [3, 4],
       credit: [5],
     });
     // neither absence is changed by being added up
-    expect(a.removed).toEqual([100, 20, 3]);
+    expect(a.removed).toEqual([100, 20, 3, 9]);
     expect(b.zones).toEqual([4]);
   });
 

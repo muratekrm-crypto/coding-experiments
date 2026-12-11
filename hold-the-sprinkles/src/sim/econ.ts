@@ -12,11 +12,12 @@
 // work or of the part they help (the vac's reach helps the vac's).
 
 import { CATALOG, priceMc } from '../content/catalog.ts';
-import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import type { Derived, StatKey } from '../content/stats.ts';
-import { BOT_TUNING } from '../content/crew.ts';
+import { BOT_TUNING, FLY_TUNING } from '../content/crew.ts';
 import { botCap, colonyCap, deriveStats, postCap, topCertified } from './catalog.ts';
-import { blockCenterU, blockCenterV, colonyIdle, nearestInletDist } from './crew.ts';
+import { blockCenterU, blockCenterV, colonyIdle, flagIdle, nearestInletDist } from './crew.ts';
+import { flagShare, followShare } from './swarm.ts';
 import { DENSITY } from './geom.ts';
 import { playWindow, recent, type Window } from './history.ts';
 import { pourSpeed } from './inlets.ts';
@@ -54,6 +55,9 @@ export function rawRate(tool: number, d: Derived): number {
     case TOOL_RIDE:
       // the deck clears what it drives over: width x speed x density
       return d.rideUnlocked >= 1 ? d.deckWidth * d.rideSpeed * DENSITY : 0;
+    case TOOL_FAN:
+      // a gust clears its swath, length x width x density, once a cooldown
+      return d.fanUnlocked >= 1 ? (d.gustLength * d.gustWidth * DENSITY) / d.fanCooldown : 0;
     default:
       return 0;
   }
@@ -345,6 +349,24 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       const per = nPosts > 0 ? vPosts / nPosts : frontierValue;
       const util = nPosts > 0 ? Math.min(1, nPosts / (placed * d.postPull * T)) : 1;
       return placed * (n.postPull - d.postPull) * per * util;
+    }
+    case 'fanUnlocked':
+    case 'gustLength':
+    case 'gustWidth':
+    case 'fanCooldown':
+      // a second source beside the tool in hand: a gust each cooldown while at play, the stated share
+      // of each swath on fresh frosting, at the frontier's value
+      return playShare(sim) * TOOL_TUNING.gustFresh * (rawRate(TOOL_FAN, n) - rawRate(TOOL_FAN, d)) * frontierValue;
+    case 'fliesUnlocked':
+    case 'flySwarm': {
+      // following: the swarm takes its size more of what the tools take by their own action (the
+      // window's take of the hands and tools, the swarm's own share taken out); parked: its rate on
+      // the flag, while the flag has work in reach
+      const m0 = d.fliesUnlocked >= 1 ? d.flySwarm * followShare(sim) : 0;
+      const m1 = n.flySwarm * (d.fliesUnlocked >= 1 ? followShare(sim) : 1);
+      const follow = (youRate(vYou) / (1 + m0)) * (m1 - m0);
+      const parked = d.fliesUnlocked >= 1 && !flagIdle(sim) ? FLY_TUNING.parkRate * (n.flySwarm - d.flySwarm) * flagShare(sim) * frontierValue : 0;
+      return follow + parked;
     }
     default:
       if (item.kind === 'convenience') return (item.worth ?? 0) * (youRate(vYou) + vCrew / T);

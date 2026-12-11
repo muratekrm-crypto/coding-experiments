@@ -2,7 +2,11 @@
 // the far plane after everything solid; the fragment shader works out what the
 // view ray sees. The plate and the counter are found by intersecting planes; the
 // room beyond is painted by direction alone, soft and low in contrast, because
-// at this scale the walls are kilometres away.
+// at this scale the walls are kilometres away. The ceiling fan hangs straight
+// above the plate: it turns lazily, and a gust called with the Fan Remote spins
+// it up. Its blades blur into a faint disc as it speeds up, so it never
+// flickers (the brief's flash threshold), and with reduced flashing they blur
+// sooner and fainter.
 
 import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { R_MAJOR, R_TUBE } from '../sim/geom.ts';
@@ -38,6 +42,8 @@ ${HASH}
 in vec3 vDir;
 out vec4 fragColor;
 uniform float uNeonLevel;
+uniform float uFanAngle;   // the ceiling fan's turn, radians
+uniform float uFanBlur;    // 0 blades seen sharp .. 1 a faint even disc
 
 const float PLATE_Y = ${PLATE_Y.toFixed(3)};
 const float COUNTER_Y = ${COUNTER_Y.toFixed(3)};
@@ -55,6 +61,7 @@ const vec3 C_WINDOW = ${c('#D6E9FF')};
 const vec3 C_LAMP = ${c('#FFE3AE')};
 const vec3 C_AQUA = ${c('#3FE0D0')};
 const vec3 C_PINK = ${c('#FF4FA3')};
+const vec3 C_FAN = ${c('#A9876A')};
 
 float wrapAngle(float a) { return a - 6.283185307 * floor(a / 6.283185307 + 0.5); }
 
@@ -99,6 +106,23 @@ vec3 room(vec3 d) {
   float lamps = smoothstep(0.9965, 0.9982, a1) + smoothstep(0.997, 0.9984, a2) * 0.9 + smoothstep(0.9975, 0.9986, a3) * 0.85;
   float glow = pow(max(a1, 0.0), 160.0) + pow(max(a2, 0.0), 190.0) * 0.8 + pow(max(a3, 0.0), 220.0) * 0.7;
   col += C_LAMP * (lamps * 3.2 + glow * 0.5);
+
+  // the ceiling fan, straight above the plate: a hub and four blades; spun up by a gust, the blades
+  // smear round into a disc (still plainly a fan, never a flicker)
+  if (up > 0.9) {
+    vec2 fp = d.xz / up;
+    float fr = length(fp);
+    float fa = atan(fp.y, fp.x) - uFanAngle;
+    float q = fract(fa / 1.5707963 + 0.5) - 0.5;
+    float across = abs(q) * 1.5707963 * fr;
+    float span = smoothstep(0.016, 0.024, fr) * (1.0 - smoothstep(0.12, 0.128, fr));
+    float bw = mix(0.013, 0.06, uFanBlur);
+    float blade = (1.0 - smoothstep(bw - 0.002, bw + 0.002, across)) * span * mix(1.0, 0.5, uFanBlur);
+    float disc = span * 0.4 * uFanBlur;
+    float hub = 1.0 - smoothstep(0.016, 0.02, fr);
+    float cover = max(max(blade, disc) * 0.85, hub);
+    col = mix(col, C_FAN * (0.8 + 0.2 * up), cover);
+  }
   return col;
 }
 
@@ -156,6 +180,8 @@ export interface Backdrop {
   uCamFwd: IUniform<Vector3>;
   uTan: IUniform<Vector2>;
   uNeonLevel: IUniform<number>;
+  uFanAngle: IUniform<number>;
+  uFanBlur: IUniform<number>;
 }
 
 export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Backdrop {
@@ -166,11 +192,13 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   const uCamFwd = { value: new Vector3(0, 0, -1) };
   const uTan = { value: new Vector2(1, 1) };
   const uNeonLevel = { value: 1 };
+  const uFanAngle = { value: 0 };
+  const uFanBlur = { value: 0 };
   const material = new RawShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel },
+    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     depthWrite: false,
   });
@@ -178,5 +206,5 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 9;
-  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel };
+  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur };
 }

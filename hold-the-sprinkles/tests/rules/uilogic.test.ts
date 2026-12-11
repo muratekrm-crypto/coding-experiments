@@ -11,7 +11,7 @@ import { R_TUBE, ringAt } from '../../src/sim/geom.ts';
 import { buy, requirementsMet } from '../../src/sim/index.ts';
 import { NEAR_SHARE, branchOpen, rowState, visibleItems } from '../../src/ui/catalog.ts';
 import { enqueue } from '../../src/ui/hintqueue.ts';
-import { newSim } from './helpers.ts';
+import { newSim, withPlanned } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
 
@@ -31,9 +31,7 @@ describe('the Supply Locker rows', () => {
     // a requirement not met, or a row for a system not built yet: locked, whatever the wallet says
     sim.s.money = 1e12;
     expect(rowState(sim, idx('tweezers.multi'))).toBe('locked');
-    const planned = CATALOG.findIndex((c) => c.planned);
-    expect(planned).toBeGreaterThanOrEqual(0);
-    expect(rowState(sim, planned)).toBe('locked');
+    withPlanned(CATALOG[i].id, () => expect(rowState(sim, i)).toBe('locked'));
     sim.s.levels[i] = levelCount(CATALOG[i]);
     expect(rowState(sim, i)).toBe('maxed');
   });

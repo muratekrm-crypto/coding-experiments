@@ -27,6 +27,7 @@ export const ACTIONS = [
   'toolNext',
   'toolPrev',
   'fork',
+  'gust',
   'laneLock',
   'autoWalk',
   'catalog',
@@ -67,6 +68,8 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   toolNext: ['wheel:down', 'pad:b5'],
   toolPrev: ['wheel:up', 'pad:b4'],
   fork: ['key:KeyF', 'pad:b12'],
+  // on the pad a gust is called with the use trigger, the remote in hand or from the Glazier's seat
+  gust: ['key:KeyG'],
   laneLock: ['key:KeyC', 'pad:b2'],
   autoWalk: ['key:KeyZ', 'pad:b13'],
   catalog: ['key:Tab', 'pad:b3'],

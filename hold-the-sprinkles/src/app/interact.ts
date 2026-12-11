@@ -19,6 +19,7 @@ import { findInReach } from '../sim/finds.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { boardingInlet, travelling, zipAnchorInReach } from '../sim/travel.ts';
+import { FLY_TUNING } from '../content/crew.ts';
 import { freeToPlace, spotRefusal, type PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
@@ -40,12 +41,13 @@ export type Target =
   | null;
 
 /** What can be put down, in the order Interact offers a free one. */
-const PLACE_ORDER: readonly PlaceKind[] = ['inlet', 'post', 'colony'];
+const PLACE_ORDER: readonly PlaceKind[] = ['inlet', 'post', 'colony', 'flag'];
 
 /** The radius a thing being placed covers: an inlet's pour range, a post's circle, a colony's ant range. */
 export function placeRadius(sim: Sim, kind: PlaceKind): number {
   if (kind === 'inlet') return PLACE_TUNING.inletRange;
   if (kind === 'post') return sim.d.postRadius;
+  if (kind === 'flag') return FLY_TUNING.flagRange;
   return sim.d.antRange;
 }
 
@@ -176,6 +178,7 @@ export class Interact {
           best = { t: 'pickup', kind: 'colony', index: i };
         }
       });
+      if (s.flag !== null && surfDist(this.aim.u, this.aim.v, s.flag.u, s.flag.v) < bestD) best = { t: 'pickup', kind: 'flag', index: 0 };
       if (best) return best;
     }
     if (from >= 0) return { t: 'tube', from };

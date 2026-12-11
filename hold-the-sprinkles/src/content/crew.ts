@@ -37,8 +37,32 @@ export const CREW: readonly CrewDef[] = [
   { id: 'ants', unlock: 'crew.ants', countItem: 'crew.colonies', countStat: 'antColonies', cap: 8, control: 'placed', arrives: [18, 30] },
   { id: 'bots', unlock: 'crew.bots', countItem: 'crew.fleet', countStat: 'botFleet', cap: 8, control: 'assigned', arrives: [70, 90] },
   { id: 'posts', unlock: 'crew.posts', countItem: 'crew.postCount', countStat: 'postCount', cap: 8, control: 'placed', arrives: [100, 120] },
-  { id: 'flies', unlock: 'crew.flies', cap: 1, control: 'follows', arrives: [170, 190], planned: true },
+  { id: 'flies', unlock: 'crew.flies', cap: 1, control: 'follows', arrives: [170, 190] },
 ];
+
+/**
+ * Trained flies (sim/swarm.ts). Following the player, the swarm takes flySwarm
+ * times what the tool in hand takes, from the open tiles whose middles lie
+ * within `reach` of the player, keeping out of the path the tool sweeps next
+ * (straight ahead from pathBack metres behind the player, as wide as the
+ * tool's swath plus pathMargin on either side). Parked on a flag, it takes
+ * parkRate sprinkles a second per unit of swarm size from the open tiles
+ * within flagRange of the flag: a swarm of 1 parked takes 1,800 a second, a
+ * little over half of what it adds to a Glazier at 3,000 a second, so the
+ * swarm earns most with the player and parking is for working somewhere else.
+ */
+export const FLY_TUNING = {
+  /** How far from the player the following swarm works, metres. */
+  reach: 8,
+  /** The path ahead the swarm keeps out of is the tool's swath plus this much on either side, metres. */
+  pathMargin: 0.5,
+  /** ...and starts this far behind the player, metres. */
+  pathBack: 1,
+  /** Sprinkles a second the parked swarm takes per unit of swarm size. */
+  parkRate: 1800,
+  /** Radius the parked swarm works around its flag, metres. */
+  flagRange: 30,
+} as const;
 
 /** Tube inlets are not crew, but they share the cap rule: at most this many placed (legs.permits). */
 export const INLET_CAP = 8;

@@ -69,6 +69,8 @@ export const TOOL_TUNING = {
   /** Fan: seconds for a gust to travel its length. The swath starts this far ahead. */
   gustTravel: 1.4,
   gustStart: 3,
+  /** Share of a gust's swath that lands on sprinkled frosting in the late game, for judging the fan's levels (econ.ts; measured in docs/BALANCE.md). */
+  gustFresh: 0.7,
   /** Walking: acceleration and hop. */
   walkAccel: 60,
   hopSpeed: 3.2,

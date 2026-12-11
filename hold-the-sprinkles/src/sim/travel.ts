@@ -76,7 +76,7 @@ function refuse(sim: Sim, why: RefuseReason): false {
   return false;
 }
 
-function depart(sim: Sim, kind: 'tube' | 'zip', ticks: number, to: { u: number; v: number }): void {
+export function depart(sim: Sim, kind: 'tube' | 'zip', ticks: number, to: { u: number; v: number }): void {
   const p = sim.s.p;
   endPour(sim);
   endUnload(sim);

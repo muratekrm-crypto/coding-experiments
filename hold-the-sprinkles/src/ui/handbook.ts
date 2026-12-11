@@ -234,7 +234,7 @@ export class HandbookScreen {
   private keysKey(): string {
     const h = this.host;
     let k = `${h.device()}|${h.autoPour()}`;
-    for (const a of ['use', 'interact', 'fork', 'catalog', 'map', 'tickets', 'laneLock', 'pause'] as const) k += '|' + h.glyph(a);
+    for (const a of ['use', 'interact', 'fork', 'gust', 'catalog', 'map', 'tickets', 'laneLock', 'pause'] as const) k += '|' + h.glyph(a);
     if (this.current === 0) k += '|' + JSON.stringify(h.bindings());
     return k;
   }

@@ -46,6 +46,8 @@ export const DRIP_FALL_TICKS = Math.round(MOMENTS[MOMENT_MUG].params.landSecs * 
 /** One tick of play: a drip on its way falls, the clocks run, a moment that is due happens, a fly waiting is watched. */
 export function updateMoments(sim: Sim): void {
   const s = sim.s;
+  // with one sprinkle left, everything else stops (endgame.ts)
+  if (s.lastOne >= 0) return;
   if (s.dripLeft > 0 && --s.dripLeft === 0) landDrip(sim);
   const removed = TOTAL_SPRINKLES - s.remaining;
   for (let k = 0; k < MOMENTS.length; k++) {

@@ -8,7 +8,9 @@
 // (a small shake) and its lamp is lit. The dowsing fork, while it is held,
 // replaces them all: a dinner fork held out low with its tines ahead, trembling
 // harder the warmer it is and dipping on each tick (none of that with reduced
-// motion); with the needle it leans toward what it feels.
+// motion); with the needle it leans toward what it feels. The Fan Remote is a
+// chunky cherry remote held out low and to the right, pointing ahead; a gust
+// called clicks it forward and lights its window for a moment.
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { MeshBuilder } from './build.ts';
@@ -23,6 +25,8 @@ const CHERRY_DARK = '#A51D2F';
 const RUBBER = '#3A3F47';
 const SMOKE = '#BCCDD8';
 const LAMP = '#6FF0DD';
+const PINK = '#FF4FA3';
+const IR = '#FF6A5C';
 
 /** What the hand shows while the fork is held (the tools are 0 to 5). */
 const SHOWN_FORK = 9;
@@ -169,6 +173,35 @@ function vacModel(): MeshBuilder {
   return b;
 }
 
+/** The remote's length from the grip end to its window, metres. */
+const REMOTE_LEN = 0.17;
+
+/**
+ * The Fan Remote along +x from the grip end, buttons up (+y): a chunky cherry
+ * bar with a dark window at the front, one big pink button and a few small ones.
+ */
+function remoteModel(): MeshBuilder {
+  const b = new MeshBuilder();
+  const L = REMOTE_LEN;
+  b.color(CHERRY, 0.45).box(L / 2, 0.002, 0, L, 0.022, 0.05);
+  b.color(CHERRY_DARK, 0.35).box(L / 2, -0.012, 0, L - 0.006, 0.008, 0.046);
+  // the window at the front
+  b.color('#1A1C20', 0.9).box(L - 0.001, 0.003, 0, 0.004, 0.012, 0.032);
+  // the big button, and two rows of small ones nearer the grip
+  b.color(PINK, 0.55).sphere(L * 0.66, 0.013, 0, 0.012, 12, 6);
+  b.color(RUBBER, 0.2);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) b.box(L * (0.3 + r * 0.12), 0.0135, (c - 1) * 0.013, 0.008, 0.003, 0.008);
+  b.color(CHROME, 0.9).box(L * 0.12, 0.0135, 0, 0.03, 0.002, 0.02);
+  return b;
+}
+
+/** The remote's window: lit for a moment when a gust is called, or not. */
+function remoteWindow(lit: boolean): MeshBuilder {
+  const b = new MeshBuilder();
+  b.color(lit ? IR : '#3A1A1C', lit ? 2.8 : 0.4).box(REMOTE_LEN + 0.0015, 0.003, 0, 0.002, 0.01, 0.028);
+  return b;
+}
+
 /** The vac's lamp on top of the body: lit (glowing) or not. */
 function vacLamp(lit: boolean): MeshBuilder {
   const b = new MeshBuilder();
@@ -239,6 +272,11 @@ export class Hand {
   private lean = 0;
   private readonly lampOn: Mesh;
   private readonly lampOff: Mesh;
+  private readonly remote = new Group();
+  private readonly irOn: Mesh;
+  private readonly irOff: Mesh;
+  /** 0..1 through the click of a gust called (1 when still). */
+  private clickT = 1;
   /** The vac's mouth in the hand camera's space (x right, y up, -z ahead), for pulled pieces to fly into. */
   readonly mouth = new Vector3(0.03, -0.16, -0.64);
   /** 0..1: how hard the vac is pulling, eased. */
@@ -299,6 +337,15 @@ export class Hand {
     this.vac.matrixAutoUpdate = false;
     this.vac.visible = false;
     this.scene.add(this.vac);
+    this.irOn = new Mesh(remoteWindow(true).geometry(), mat);
+    this.irOff = new Mesh(remoteWindow(false).geometry(), mat);
+    for (const m of [new Mesh(remoteModel().geometry(), mat), this.irOn, this.irOff]) {
+      m.frustumCulled = false;
+      this.remote.add(m);
+    }
+    this.remote.matrixAutoUpdate = false;
+    this.remote.visible = false;
+    this.scene.add(this.remote);
     this.fork = new Mesh(forkModel().geometry(), mat);
     this.fork.frustumCulled = false;
     this.fork.matrixAutoUpdate = false;
@@ -319,6 +366,12 @@ export class Hand {
   stroke(ratePerSec: number): void {
     this.dab = 0;
     this.dabDur = Math.min(0.24, Math.max(0.09, 0.7 / Math.max(0.1, ratePerSec)));
+    this.jabs++;
+  }
+
+  /** A gust was called: the remote clicks forward and its window lights for a moment. */
+  click(): void {
+    this.clickT = 0;
     this.jabs++;
   }
 
@@ -371,7 +424,9 @@ export class Hand {
     this.blade.visible = this.shown === 2;
     this.pole.visible = this.shown === 2;
     this.vac.visible = this.shown === 3;
+    this.remote.visible = this.shown === 5;
     this.fork.visible = this.shown === SHOWN_FORK;
+    if (this.clickT < 1) this.clickT = Math.min(1, this.clickT + dt / 0.28);
     if (this.shown === SHOWN_FORK) {
       this.twitch = motion.forkTick && live > 0 ? 1 : Math.max(0, this.twitch - dt / 0.09);
       this.lean += (motion.forkLean - this.lean) * Math.min(1, dt * 6);
@@ -381,6 +436,11 @@ export class Hand {
     }
     if (this.shown === 2) {
       this.poseScraper(worldFromCamera, motion, bobX, bobY - drop, live);
+      this.followCamera(worldFromCamera);
+      return;
+    }
+    if (this.shown === 5) {
+      this.poseRemote(worldFromCamera, bobX + this.swayX * 0.012 * live, bobY - this.swayY * 0.01 * live - drop, live);
       this.followCamera(worldFromCamera);
       return;
     }
@@ -453,6 +513,31 @@ export class Hand {
     this.mouth.copy(g).addScaledVector(ax, VAC_LEN);
     this.lampOn.visible = h > 0.5;
     this.lampOff.visible = h <= 0.5;
+  }
+
+  /**
+   * The remote held out low and to the right, pointing ahead and a little up,
+   * its window toward the middle of the view. A click pushes it forward and
+   * tips it up, quickly, and eases it back (only the window lights with reduced
+   * motion).
+   */
+  private poseRemote(worldFromCamera: Matrix4, bobX: number, bobY: number, live: number): void {
+    const c = this.clickT;
+    const out = c >= 1 ? 0 : c < 0.25 ? c / 0.25 : 1 - (c - 0.25) / 0.75;
+    const push = out * out * (3 - 2 * out) * live;
+    this.hinge.set(0.16 + bobX, -0.16 + bobY, -0.29);
+    this.tips.set(0.07 + bobX * 0.5, -0.115 + bobY + push * 0.02, -0.45 - push * 0.03);
+    const ax = this.ax.subVectors(this.tips, this.hinge).normalize();
+    const ay = this.ay.set(0, 1, 0);
+    ay.addScaledVector(ax, -ay.dot(ax)).normalize();
+    const az = this.az.crossVectors(ax, ay);
+    const g = this.hinge;
+    this.local.set(ax.x, ay.x, az.x, g.x, ax.y, ay.y, az.y, g.y, ax.z, ay.z, az.z, g.z, 0, 0, 0, 1);
+    this.remote.matrix.multiplyMatrices(worldFromCamera, this.local);
+    this.remote.matrixWorldNeedsUpdate = true;
+    const lit = c < 0.6;
+    this.irOn.visible = lit;
+    this.irOff.visible = !lit;
   }
 
   /**

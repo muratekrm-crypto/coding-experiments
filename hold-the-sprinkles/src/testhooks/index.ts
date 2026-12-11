@@ -188,9 +188,9 @@ export interface TestHooks {
   placed(): { trails: number; metres: number; ghost: boolean; lane: number; carried: number; carryLift: number };
   /** The busbots as the rules have them, where each is drawn, and how many are out on a trip to an inlet. */
   crew(): { bots: { block: number; k: number; fill: number; trip: number; tripLen: number; at: { u: number; v: number } | null }[]; drawn: number; onTrip: number };
-  /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
+  /** Point the camera (and the aim) at a heading and pitch, or at a surface point (`lift` radians above it). */
   look(yaw: number, pitch: number): void;
-  lookAt(u: number, v: number): void;
+  lookAt(u: number, v: number, lift?: number): void;
   /** Move the player (staging only). */
   teleport(u: number, v: number): void;
   newGame(seed: number): void;
@@ -423,6 +423,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         findMarks: Array.from(s.findMark),
         // what the dowsing fork feels this tick
         fork: { ...gm.sim.fork },
+        // the Fan Remote: seconds until the fan comes round, gusts called, one on its way; the flies' flag
+        fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null },
+        flag: s.flag ? { u: s.flag.u, v: s.flag.v } : null,
       };
     },
     describe() {
@@ -805,12 +808,12 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     look(yaw, pitch) {
       need().parts.controls.setView(yaw, pitch);
     },
-    lookAt(u, v) {
+    lookAt(u, v, lift = 0) {
       const gm = need();
       const p = gm.sim.s.p;
       const out = [0, 0];
       aimAngles(p.u, p.v, EYE_HEIGHT + p.hop, u, v, out);
-      gm.parts.controls.setView(out[0], out[1]);
+      gm.parts.controls.setView(out[0], out[1] + lift);
     },
     teleport(u, v) {
       const gm = need();
@@ -855,6 +858,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         shines: r.fx.fired.shine,
         pours: r.fx.fired.pour,
         pulls: r.fx.fired.pull,
+        // the fan: pieces blown and wind streaks drawn so far, the blades' turn now (turns a second)
+        gusted: r.fx.fired.gusted,
+        winds: r.fx.fired.wind,
+        fanSpin: r.fanSpin,
+        // flies drawn in the cloud that follows and in the cloud at the flag
+        swarm: [r.swarm.drawn[0], r.swarm.drawn[1]],
+        // where each cloud is: u, v and metres over the glaze (null while it is not drawn)
+        swarmAt: [r.swarm.at(0), r.swarm.at(1)],
         jabs: r.hand.jabs,
         sounds: Object.fromEntries(gm.parts.audio.played),
         audioRunning: gm.parts.audio.running,

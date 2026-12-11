@@ -48,13 +48,14 @@ export const PERKS: readonly PerkDef[] = [
   { id: 'handChains', price: 6, needs: CANDY, sets: { handChains: 1 }, note: 'A chain set off with the tweezers is paid as hand-plucked.' },
   { id: 'glintRange', price: 5, sets: { glintRange: 30 }, note: 'Uncovered finds glint from 30 m instead of a few metres.' },
   { id: 'rideOnPour', price: 5, needs: ['ride.unlock', 1], sets: { rideOnPour: 1 }, note: 'The Glazier empties its whole hopper at any inlet it drives past, without slowing down.' },
-  { id: 'fanBounce', price: 8, needs: ['fan.unlock', 1], note: 'A gust that reaches the frosting edge comes back once.', planned: true },
-  { id: 'swarmSplit', price: 8, needs: ['crew.flag', 1], note: 'The swarm can split: half on the flag, half with you.', planned: true },
+  { id: 'fanBounce', price: 8, needs: ['fan.unlock', 1], sets: { fanBounce: 1 }, note: 'A gust that reaches the frosting edge comes back once.' },
+  { id: 'swarmSplit', price: 8, needs: ['crew.flag', 1], sets: { swarmSplit: 1 }, note: 'The swarm can split: half on the flag, half with you.' },
   { id: 'botFollow', price: 8, needs: ['crew.bots', 1], sets: { botFollow: 1 }, note: 'Your first busbot, whenever it runs out of work, comes over to the block you are in.' },
   { id: 'colonyMove', price: 5, needs: ['crew.ants', 1], sets: { colonyMove: 1 }, note: 'A colony whose area is done moves itself to the nearest unfinished tiles.' },
   { id: 'postCandy', price: 5, needs: ['crew.posts', 1], sets: { postCandy: 1 }, note: 'Suction posts set off the popping candy inside their circle.' },
   { id: 'luckyMug', price: 4, sets: { dripRate: 2 }, note: 'The mug drips twice as often.' },
-  { id: 'earlyLastCall', price: 8, note: 'Last Call starts with 2% left instead of 0.5%.', planned: true },
+  // offered once the last zone is certified: before that the end is hours away and the perk would do nothing
+  { id: 'earlyLastCall', price: 8, needs: ['paper.cert', 9], sets: { lastCallShare: 0.02 }, note: 'Last Call starts with 2% left instead of 0.5%.' },
 ];
 
 /** Stars paid for finishing a zone (each of the ten). */

@@ -7,6 +7,7 @@
 // standing at an inlet with the tube pass. Nothing here decides: what it offers
 // is checked with the rules' own functions, and commands go through the queue.
 
+import { FLY_TUNING } from '../content/crew.ts';
 import { placeRadius } from '../app/interact.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
@@ -92,7 +93,7 @@ export interface MapHost {
 }
 
 type Mode = { m: 'look' } | { m: 'move'; kind: PlaceKind; index: number } | { m: 'assign'; bot: number };
-export type PoiKind = 'pass' | 'inlet' | 'post' | 'colony' | 'bot' | 'anchor' | 'find' | 'waypoint' | 'you';
+export type PoiKind = 'pass' | 'inlet' | 'post' | 'colony' | 'flag' | 'bot' | 'anchor' | 'find' | 'waypoint' | 'you';
 interface Poi {
   kind: PoiKind;
   index: number;
@@ -120,13 +121,14 @@ const AT_KEYS: Record<PoiKind, StrKey> = {
   inlet: 'map.at.inlet',
   post: 'map.at.post',
   colony: 'map.at.colony',
+  flag: 'map.at.flag',
   bot: 'map.at.bot',
   anchor: 'map.at.anchor',
   find: 'map.at.find',
   waypoint: 'map.at.waypoint',
   you: 'map.at.you',
 };
-const THING_KEYS: Record<PlaceKind, StrKey> = { inlet: 'map.thing.inlet', post: 'map.thing.post', colony: 'map.thing.colony' };
+const THING_KEYS: Record<PlaceKind, StrKey> = { inlet: 'map.thing.inlet', post: 'map.thing.post', colony: 'map.thing.colony', flag: 'map.thing.flag' };
 const WHY_KEYS: Partial<Record<RefuseReason, StrKey>> = {
   pad: 'hud.place.bad.pad',
   edge: 'hud.place.bad.edge',
@@ -138,6 +140,7 @@ const LEGEND: readonly { kind: PoiKind | 'clean' | 'sprinkled' | 'locked' | 'ran
   { kind: 'inlet', key: 'map.at.inlet' },
   { kind: 'post', key: 'map.at.post' },
   { kind: 'colony', key: 'map.at.colony' },
+  { kind: 'flag', key: 'map.legend.flag' },
   { kind: 'bot', key: 'map.legend.bot' },
   { kind: 'find', key: 'map.legend.find' },
   { kind: 'waypoint', key: 'map.at.waypoint' },
@@ -226,6 +229,21 @@ export function drawMarker(ctx: CanvasRenderingContext2D, kind: PoiKind, x: numb
       ctx.beginPath();
       ctx.arc(0, 0.5, 1.6, 0, Math.PI * 2);
       ctx.fill();
+      break;
+    case 'flag':
+      // a pennant on a toothpick, as planted on the glaze
+      ctx.beginPath();
+      ctx.moveTo(-4, 8);
+      ctx.lineTo(-4, -8);
+      ctx.stroke();
+      ctx.fillStyle = COL.cherry;
+      ctx.beginPath();
+      ctx.moveTo(-4, -8);
+      ctx.lineTo(8, -4);
+      ctx.lineTo(-4, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
       break;
     case 'bot':
       ctx.fillStyle = COL.butter;
@@ -727,7 +745,7 @@ export class MapScreen {
     const mode = this.mode;
     if (alt) {
       if (mode.m !== 'look') return { a: 'cancel' };
-      if (h && (h.kind === 'inlet' || h.kind === 'post' || h.kind === 'colony')) return { a: 'pick', kind: h.kind, index: h.index };
+      if (h && (h.kind === 'inlet' || h.kind === 'post' || h.kind === 'colony' || h.kind === 'flag')) return { a: 'pick', kind: h.kind, index: h.index };
       if (this.host.waypoint()) return { a: 'clear' };
       return { a: 'none' };
     }
@@ -752,7 +770,8 @@ export class MapScreen {
           if (h.kind === 'pass') return this.waypointAt(sim, h.u, h.v);
           return { a: 'pick', kind: h.kind, index: h.index };
         case 'colony':
-          return { a: 'pick', kind: 'colony', index: h.index };
+        case 'flag':
+          return { a: 'pick', kind: h.kind, index: h.index };
         case 'bot':
           return { a: 'select', bot: h.index };
         case 'waypoint':
@@ -842,7 +861,7 @@ export class MapScreen {
     const m = this.mode;
     const s = sim.s;
     if (m.m === 'move') {
-      const ok = m.kind === 'colony' ? m.index < s.colonies.length : s.inlets[m.index]?.kind === (m.kind === 'inlet' ? 1 : 2);
+      const ok = m.kind === 'colony' ? m.index < s.colonies.length : m.kind === 'flag' ? s.flag !== null : s.inlets[m.index]?.kind === (m.kind === 'inlet' ? 1 : 2);
       if (!ok) this.mode = { m: 'look' };
     } else if (m.m === 'assign' && m.bot >= s.bots.length) this.mode = { m: 'look' };
   }
@@ -882,6 +901,7 @@ export class MapScreen {
     for (let i = 0; i < s.inlets.length; i++) if (s.inlets[i].kind === 1) this.poi('inlet', i, s.inlets[i].u, s.inlets[i].v);
     for (let i = 0; i < s.inlets.length; i++) if (s.inlets[i].kind === 2) this.poi('post', i, s.inlets[i].u, s.inlets[i].v);
     for (let i = 0; i < s.colonies.length; i++) this.poi('colony', i, s.colonies[i].u, s.colonies[i].v);
+    if (s.flag !== null) this.poi('flag', 0, s.flag.u, s.flag.v);
     let parked = 0;
     for (let i = 0; i < s.bots.length; i++) {
       const b = s.bots[i];
@@ -1331,6 +1351,11 @@ export class MapScreen {
     for (let i = 0; i < s.inlets.length; i++) {
       if (s.inlets[i].kind !== 2 || (m.m === 'move' && m.kind === 'post' && m.index === i)) continue;
       this.circlePath(ctx, s.inlets[i].u, s.inlets[i].v, sim.d.postRadius);
+      ctx.stroke();
+    }
+    if (s.flag !== null && !(m.m === 'move' && m.kind === 'flag')) {
+      ctx.strokeStyle = COL.cherry;
+      this.circlePath(ctx, s.flag.u, s.flag.v, FLY_TUNING.flagRange);
       ctx.stroke();
     }
     ctx.restore();

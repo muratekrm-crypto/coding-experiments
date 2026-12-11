@@ -339,6 +339,7 @@ export class Game {
       autoPour: st.autoPour,
       interactGlyph: input.glyph('interact'),
       forkGlyph: input.glyph('fork'),
+      gustGlyph: input.device === 'pad' ? '' : input.glyph('gust'),
       reticleX: (Math.tan(controls.reticleX) / tanH) * (w / 2),
       reticleY: (-Math.tan(controls.reticleY) / tanV) * (h / 2),
       reducedMotion: st.reducedMotion,

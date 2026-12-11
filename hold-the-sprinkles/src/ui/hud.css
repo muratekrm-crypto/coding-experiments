@@ -803,6 +803,20 @@ body {
   opacity: 1;
 }
 
+/* The fan's key fills with pink as the fan comes round; full means a gust is ready. */
+.slot.fan {
+  --charge: 100%;
+  background: linear-gradient(to top, var(--glaze) var(--charge), var(--receipt) var(--charge));
+}
+
+.slot.fan.current {
+  background: linear-gradient(to top, var(--pink) var(--charge), var(--butter) var(--charge));
+}
+
+.slot.fan.ready {
+  border-color: var(--cherry);
+}
+
 /* A purchase: the stat it changed, with its new value, for two seconds. */
 .stat-flash {
   position: absolute;

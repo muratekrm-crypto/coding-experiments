@@ -130,3 +130,19 @@ export function goodSpot(sim: Sim, kind: PlaceKind, from = 5, allow: readonly Re
   }
   throw new Error('no spot found');
 }
+
+/**
+ * Run `fn` with catalog row `id` marked planned, as a row for a system not
+ * built yet would be (every row is built now), and unmark it afterwards.
+ */
+export function withPlanned(id: string, fn: () => void): void {
+  const row = CATALOG[catalogIndex(id)] as { planned?: boolean };
+  const was = row.planned;
+  row.planned = true;
+  try {
+    fn();
+  } finally {
+    if (was === undefined) delete row.planned;
+    else row.planned = was;
+  }
+}

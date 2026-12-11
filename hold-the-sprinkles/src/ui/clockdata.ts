@@ -32,20 +32,23 @@ import {
 } from '../sim/state.ts';
 
 /** Who the Time Clock splits the work into: the player, then each crew type built so far, then anything else that earned. */
-export type Who = 'you' | 'ants' | 'bots' | 'posts' | 'other';
+export type Who = 'you' | 'ants' | 'bots' | 'posts' | 'flies' | 'other';
 /**
  * Every history group belongs to exactly one row, so the rows add up to the
- * whole shift. "Other" holds what has no row of its own: the swarm parked on a
- * flag (crew, which gets a row of its own when the flies are built) and the
- * small moments, which count for nobody. It is listed only when it removed or
- * earned something in the window (D122).
+ * whole shift. The swarm that follows the player is the player's own work (the
+ * "you" row); the swarm parked on a flag is crew, with a row of its own once
+ * flag training is bought. "Other" holds the small moments, which count for
+ * nobody, and what the swarm took on a flag before any row of its own was
+ * listed (there is none to take before flag training); it is listed only when
+ * it removed or earned something in the window (D122).
  */
 export const WHO_GROUPS: Record<Who, readonly number[]> = {
   you: [G_HAND, G_TOOLS],
   ants: [G_ANTS],
   bots: [G_BOTS],
   posts: [G_POSTS],
-  other: [G_FLIES, G_OTHER],
+  flies: [G_FLIES],
+  other: [G_OTHER],
 };
 /** Every crew's work together, for the graph's second line (the swarm parked on a flag is crew too). */
 export const CREW_GROUPS: readonly number[] = [G_ANTS, G_BOTS, G_POSTS, G_FLIES];
@@ -56,6 +59,7 @@ export function whoRows(sim: Sim): Who[] {
   if (sim.d.antsUnlocked >= 1) out.push('ants');
   if (sim.d.botsUnlocked >= 1) out.push('bots');
   if (sim.d.postsUnlocked >= 1) out.push('posts');
+  if (sim.d.fliesUnlocked >= 1 && sim.d.flyFlag >= 1) out.push('flies');
   return out;
 }
 

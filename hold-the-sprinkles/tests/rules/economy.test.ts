@@ -32,7 +32,7 @@ import {
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aroundPass, assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, run } from './helpers.ts';
+import { aroundPass, assertConservation, assertHealthy, eventsOf, goodSpot, newSim, own, run, withPlanned } from './helpers.ts';
 
 const CERT = catalogIndex(CERT_ITEM);
 const idx = (id: string): number => catalogIndex(id);
@@ -82,8 +82,8 @@ describe('buying from the catalog', () => {
     };
     check('carry.apron', 'money');
     check('brush.radius', 'locked'); // needs the brush
-    const crewBots = CATALOG.find((c) => c.planned)!;
-    check(crewBots.id, 'planned');
+    // every row is built now: one is marked planned for the check, as a row for a later system would be
+    withPlanned('fan.unlock', () => check('fan.unlock', 'planned'));
     own(sim, { 'carry.apron': levelCount(CATALOG[idx('carry.apron')]) });
     sim.s.money = dollars(1_000_000);
     check('carry.apron', 'maxed');

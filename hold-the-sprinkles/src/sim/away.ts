@@ -13,7 +13,7 @@
 import { checkCredit } from './catalog.ts';
 import { crewHasWork, crewWork } from './crew.ts';
 import { passTicks } from './history.ts';
-import { DT, SRC_ANTS, SRC_BOTS, SRC_POSTS, type AwayEnd, type Sim, type SimEvent } from './state.ts';
+import { DT, SRC_ANTS, SRC_BOTS, SRC_FLIES_PARKED, SRC_POSTS, type AwayEnd, type Sim, type SimEvent } from './state.ts';
 
 /** Ticks of crew time in one step of an absence (a second). */
 export const AWAY_STEP = 60;
@@ -23,8 +23,8 @@ export function awayCapTicks(sim: Sim): number {
   return Math.max(0, Math.round(sim.d.awayMinutes * 3600));
 }
 
-/** Crew sources, in the order the receipt lists them. */
-const CREW_SRC = [SRC_ANTS, SRC_BOTS, SRC_POSTS] as const;
+/** Crew sources, in the order the receipt lists them: the swarm parked on its flag is crew and works on too. */
+const CREW_SRC = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as const;
 
 /**
  * Credit an absence of `ticks` (measured by the app, 60 to the second): the

@@ -5,7 +5,7 @@
 
 import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
-import { BTN_USE, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import { BTN_USE, SRC_BRUSH, SRC_FLIES, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
 import { CANDY_POPS, PENTATONIC, type SoundName } from './synth.ts';
@@ -71,6 +71,16 @@ export function zipLevel(progress: number): { gain: number; rate: number } {
   const x = Math.min(1, Math.max(0, progress));
   const pace = Math.sin(Math.PI * x);
   return { gain: 0.3 + 0.35 * pace, rate: 0.75 + 0.55 * pace };
+}
+
+/**
+ * The swarm's buzz for this many sprinkles a second taken by the flies (0 gain
+ * = silent). Kept low: with the flies trained it can run for hours.
+ */
+export function swarmLevel(perSec: number): { gain: number; rate: number } {
+  if (perSec < 1) return { gain: 0, rate: 1 };
+  const l = Math.log10(1 + perSec);
+  return { gain: Math.min(0.32, 0.1 + 0.06 * l), rate: 0.94 + Math.min(0.12, 0.03 * l) };
 }
 
 /** A sound that runs while something is going on, fading out when it stops. */
@@ -155,6 +165,11 @@ export class Sfx {
   private readonly buzz: Hum = { name: 'buzz', loop: null, quiet: 0 };
   /** The buzz's level this frame (for the tests). */
   buzzLevel = 0;
+  /** The trained swarm's buzz while it takes: the flies' count at the last frame, their rate smoothed, the level (for the tests). */
+  private readonly swarm: Hum = { name: 'swarm', loop: null, quiet: 0 };
+  private swarmLast = -1;
+  private swarmRate = 0;
+  swarmLevel = 0;
   private dripU = 0;
   private dripV = 0;
 
@@ -183,6 +198,13 @@ export class Sfx {
         break;
       case 'blocked':
         a.play('dull', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
+        break;
+      case 'gust':
+        a.play('gust', { rate: 1 + (this.rnd() - 0.5) * 0.05 });
+        break;
+      case 'gustBounce':
+        // the wall sends it back: a shorter rush, lower
+        a.play('whoosh', { rate: 0.8, gain: 0.55 });
         break;
       case 'pourStart':
       case 'unloadStart': {
@@ -428,6 +450,15 @@ export class Sfx {
         }
       }
     }
+    // The swarm that follows you: its buzz while it takes, a little louder the more it takes.
+    const took = s.removedBy[SRC_FLIES];
+    const st = this.swarmLast < 0 ? 0 : took - this.swarmLast;
+    this.swarmLast = took;
+    const sInst = st < 0 || st > 1e5 ? 0 : st / Math.max(dt, 1e-3);
+    this.swarmRate += (sInst - this.swarmRate) * Math.min(1, dt * 4);
+    const sw = swarmLevel(this.swarmRate);
+    this.swarmLevel = live ? sw.gain : 0;
+    this.hum(this.swarm, this.swarmLevel > 0, this.swarmLevel, sw.rate, dt);
     const p = s.p;
     const still = p.travelT === 0;
     this.hum(this.motor, live && still && p.tool === TOOL_VAC && (p.prevButtons & BTN_USE) !== 0, 0.5, 1, dt);

@@ -505,6 +505,72 @@ export function whoosh(): Float32Array {
   return finish(buf, 0.3, 30, 2);
 }
 
+/**
+ * A gust from the ceiling fan: the blades bite the air (two soft low beats),
+ * then a broad rush that falls in pitch as the wind runs away down the strip.
+ * About as long as a gust takes to travel.
+ */
+export function gustRush(): Float32Array {
+  const dur = 1.6;
+  const air = new Float32Array(len(dur));
+  const n = new Noise(6262);
+  let low = 0;
+  let band = 0;
+  for (let i = 0; i < air.length; i++) {
+    const t = i / SAMPLE_RATE;
+    // the band falls from 1.6 kHz to 350 Hz over the gust
+    const fc = 1600 * (350 / 1600) ** (t / dur);
+    const f = 2 * Math.sin((Math.PI * fc) / SAMPLE_RATE);
+    const high = n.next() - low - 0.7 * band;
+    band += f * high;
+    low += f * band;
+    // quick in, long out
+    const env = Math.min(1, t / 0.08) * Math.exp(-Math.max(0, t - 0.08) / 0.5);
+    air[i] = (band + 0.4 * low) * env;
+  }
+  level(air, 0.8);
+  for (let i = 0; i < air.length; i++) {
+    const t = i / SAMPLE_RATE;
+    if (t >= 0.32) break;
+    // the blades: two beats at 55 Hz, the second a little softer
+    const beats = Math.exp(-t / 0.05) + (t > 0.13 ? 0.7 * Math.exp(-(t - 0.13) / 0.05) : 0);
+    air[i] += 0.45 * Math.sin(2 * Math.PI * 55 * t) * beats;
+  }
+  return finish(air, 0.34, 40, 2);
+}
+
+/**
+ * The trained swarm at work: a few dozen flies, heard as six reedy voices a
+ * little apart in pitch, each wavering on its own. One second, loopable
+ * without a seam: every tone and every wobble fits whole cycles in it.
+ */
+export function swarmLoop(): Float32Array {
+  const buf = new Float32Array(len(1.0));
+  // pitch (Hz), wobble (Hz), phase
+  const voices = [
+    [173, 2, 0.3],
+    [181, 3, 1.7],
+    [196, 5, 2.9],
+    [207, 4, 0.8],
+    [219, 3, 4.1],
+    [232, 2, 5.3],
+  ];
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    let sum = 0;
+    for (const [f, w, p] of voices) {
+      const ph = 2 * Math.PI * f * t + 0.8 * Math.sin(2 * Math.PI * w * t + p);
+      let saw = 0;
+      for (let k = 1; k <= 6; k++) saw += Math.sin(k * ph) / k;
+      sum += saw * (0.7 + 0.3 * Math.sin(2 * Math.PI * (w + 6) * t + 1.3 * p));
+    }
+    buf[i] = sum;
+  }
+  loopFilter(buf, 'bp', 650, 0.6);
+  loopFilter(buf, 'lp', 3400, 0.7);
+  return level(buf, 0.24);
+}
+
 /** The zipline's pulley: a buzzing roll along the cable with a hiss. Rate follows the ride (see sfx.ts). */
 export function zipLoop(): Float32Array {
   const hiss = loopNoise(5151, 'bp', 3200, 0.9);
@@ -887,6 +953,8 @@ export type SoundName =
   | 'mug'
   | 'dripFall'
   | 'splash'
+  | 'gust'
+  | 'swarm'
   | `pop${number}`
   | `tick${number}`;
 
@@ -934,5 +1002,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('mug', mugLift());
   m.set('dripFall', dripFall());
   m.set('splash', splash());
+  m.set('gust', gustRush());
+  m.set('swarm', swarmLoop());
   return m;
 }

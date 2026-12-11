@@ -1,8 +1,10 @@
 // Placing, moving and picking up what the player puts on the donut: tube
-// inlets (one per permit), ant colonies (one per colony level) and suction
-// posts (one per post level; a post is also a tube inlet). Moving is free, and
-// so is picking something up: its permit can be used again at once. Placement
-// is checked here, so the map, the world and the bots all follow the same rules.
+// inlets (one per permit), ant colonies (one per colony level), suction posts
+// (one per post level; a post is also a tube inlet) and the swarm's flag (one,
+// with flag training: the swarm parks on it until it is picked up). Moving is
+// free, and so is picking something up: its permit can be used again at once.
+// Placement is checked here, so the map, the world and the bots all follow the
+// same rules.
 
 import { PLACE_TUNING } from '../content/place.ts';
 import { colonyCap, postCap } from './catalog.ts';
@@ -11,10 +13,10 @@ import { R_TUBE, V_MAX, surfDist } from './geom.ts';
 import { endPour, endUnload } from './inlets.ts';
 import type { RefuseReason, Sim } from './state.ts';
 
-export type PlaceKind = 'inlet' | 'colony' | 'post';
+export type PlaceKind = 'inlet' | 'colony' | 'post' | 'flag';
 
-/** The inlet kind a placed thing is stored as (colonies are not inlets). */
-const INLET_KIND: Record<PlaceKind, number> = { inlet: 1, colony: -1, post: 2 };
+/** The inlet kind a placed thing is stored as (colonies and the flag are not inlets). */
+const INLET_KIND: Record<PlaceKind, number> = { inlet: 1, colony: -1, post: 2, flag: -1 };
 
 /** Placed things of an inlet kind (the Pass chute is not one of them). */
 function countKind(sim: Sim, kind: number): number {
@@ -37,6 +39,7 @@ export function placedPosts(sim: Sim): number {
 export function freeToPlace(sim: Sim, kind: PlaceKind): number {
   if (kind === 'inlet') return Math.round(sim.d.inletPermits) - placedInlets(sim);
   if (kind === 'post') return postCap(sim.d) - placedPosts(sim);
+  if (kind === 'flag') return sim.d.fliesUnlocked >= 1 && sim.d.flyFlag >= 1 && sim.s.flag === null ? 1 : 0;
   return colonyCap(sim.d) - sim.s.colonies.length;
 }
 
@@ -51,6 +54,7 @@ export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number, sel
   if (Math.abs(v) > V_MAX - PLACE_TUNING.edgeClear / R_TUBE) return 'edge';
   if (surfDist(u, v, 0, 0) < PLACE_TUNING.padClear) return 'pad';
   const s = sim.s;
+  if (kind === 'flag') return null; // the only one of its kind
   if (kind === 'colony') {
     for (let k = 0; k < s.colonies.length; k++) {
       if (k !== self && surfDist(u, v, s.colonies[k].u, s.colonies[k].v) < PLACE_TUNING.colonySpacing) return 'crowded';
@@ -65,7 +69,7 @@ export function spotRefusal(sim: Sim, kind: PlaceKind, u: number, v: number, sel
 
 /** True for the kinds there are: a command read from a log or a file may say anything. */
 function placeable(kind: unknown): kind is PlaceKind {
-  return kind === 'inlet' || kind === 'colony' || kind === 'post';
+  return kind === 'inlet' || kind === 'colony' || kind === 'post' || kind === 'flag';
 }
 
 export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean {
@@ -80,7 +84,13 @@ export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean 
   }
   const s = sim.s;
   const uu = wrapTau(u);
-  if (kind === 'colony') {
+  if (kind === 'flag') {
+    // the swarm parks on it: what it carried while following is let go
+    s.flag = { u: uu, v, acc: 0 };
+    s.swarmAcc = 0;
+    sim.flagTarget = -1;
+    sim.ev.push({ t: 'place', kind, index: 0 });
+  } else if (kind === 'colony') {
     s.colonies.push({ u: uu, v, acc: 0 });
     sim.ev.push({ t: 'place', kind, index: s.colonies.length - 1 });
   } else {
@@ -93,19 +103,25 @@ export function place(sim: Sim, kind: PlaceKind, u: number, v: number): boolean 
 /** True when `index` names a placed thing of this kind. */
 function isKind(sim: Sim, kind: PlaceKind, index: number): boolean {
   if (!placeable(kind) || !Number.isInteger(index)) return false;
+  if (kind === 'flag') return index === 0 && sim.s.flag !== null;
   if (kind === 'colony') return sim.s.colonies[index] !== undefined;
   const inl = sim.s.inlets[index];
   return inl !== undefined && inl.kind === INLET_KIND[kind];
 }
 
-/** Pick up a placed inlet, colony or post, for free; its permit can be used again at once. */
+/** Pick up a placed inlet, colony, post or the flag, for free; its permit can be used again at once. */
 export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
   const s = sim.s;
   if (!isKind(sim, kind, index)) {
     sim.ev.push({ t: 'refused', why: 'unknown' });
     return false;
   }
-  if (kind === 'colony') {
+  if (kind === 'flag') {
+    // the swarm comes back to the player
+    s.flag = null;
+    sim.flagReach = undefined;
+    sim.flagTarget = -1;
+  } else if (kind === 'colony') {
     s.colonies.splice(index, 1);
     sim.colonyReach.splice(index, 1);
     // what each colony is working moves down with it, and the last place is empty now
@@ -145,7 +161,13 @@ export function move(sim: Sim, kind: PlaceKind, index: number, u: number, v: num
     return false;
   }
   const uu = wrapTau(u);
-  if (kind === 'colony') {
+  if (kind === 'flag') {
+    const f = s.flag!;
+    f.u = uu;
+    f.v = v;
+    f.acc = 0;
+    sim.flagTarget = -1;
+  } else if (kind === 'colony') {
     const c = s.colonies[index];
     c.u = uu;
     c.v = v;

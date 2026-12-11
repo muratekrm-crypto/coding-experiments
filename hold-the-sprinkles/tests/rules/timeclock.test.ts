@@ -34,7 +34,7 @@ import {
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, newSim, run } from './helpers.ts';
+import { aimAtNearest, newSim, run, withPlanned } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
 
@@ -120,7 +120,7 @@ describe('the payback estimate', () => {
     expect(estimateGain(sim, raise)).not.toBeNull();
     expect(estimateGain(sim, idx(CERT_ITEM))).toBeNull();
     expect(paybackSeconds(sim, idx(CERT_ITEM))).toBeNull();
-    expect(estimateGain(sim, CATALOG.findIndex((c) => c.planned))).toBeNull();
+    withPlanned('paper.raise', () => expect(estimateGain(sim, raise)).toBeNull());
     sim.s.levels[raise] = levelCount(CATALOG[raise]);
     expect(estimateGain(sim, raise)).toBeNull();
   });

@@ -7,6 +7,7 @@
 // Hair is never marked, and only a fully upgraded dowsing fork (fork.ts) finds
 // it: without one it cannot be picked up even by a player standing on it.
 
+import { amendReview } from './endgame.ts';
 import { FINDS, FIND_TUNING } from '../content/finds.ts';
 import { FORK_TUNING } from '../content/tools.ts';
 import { refreshDerived } from './catalog.ts';
@@ -118,5 +119,6 @@ export function takeFind(sim: Sim, k: number): boolean {
     }
   }
   sim.ev.push({ t: 'find', find: k, stars: def.stars, mc });
+  amendReview(sim, k);
   return true;
 }

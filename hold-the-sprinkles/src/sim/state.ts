@@ -21,10 +21,12 @@ export const DT = 1 / TICK_HZ;
 /**
  * Version of the GameState shape. 2: the economy (M2). 3: logistics and crew
  * (M3): the Glazier's heading, speed and hopper; travel; suction posts' work
- * (an inlet's unused 'load' became 'acc'); busbots. serialize.ts migrates older
- * shapes.
+ * (an inlet's unused 'load' became 'acc'); busbots. 4: the systems (M4): stars,
+ * perks, popping candy, finds, tickets, the small moments. 5: the full arc
+ * (M5): the fan and its gust, the swarm and its flag, Last Call, the last
+ * sprinkle and the ending. serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 4;
+export const STATE_SCHEMA = 5;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -33,6 +35,8 @@ export const BTN_HOP = 4;
 export const BTN_FORK = 8;
 /** Pouring is allowed this tick (auto-pour setting, or the interact key held). */
 export const BTN_POUR = 16;
+/** Call a gust from the ceiling fan (the Fan Remote), whatever is in hand. */
+export const BTN_GUST = 32;
 
 /** What the player's hands and feet are doing this tick. */
 export interface InputFrame {
@@ -182,6 +186,31 @@ export interface BotState {
   tripLen: number;
 }
 
+/**
+ * A gust from the ceiling fan on its way (fan.ts): where its front is (the
+ * middle of the front's line) and its heading in the tangent plane, the metres
+ * it still has to run, its width and the metres it runs a tick; whether it has
+ * come back from the frosting's edge; and what it has taken and paid so far.
+ */
+export interface Gust {
+  u: number;
+  v: number;
+  yaw: number;
+  left: number;
+  wid: number;
+  step: number;
+  bounced: number;
+  n: number;
+  mc: number;
+}
+
+/** The flag the swarm is parked on (swarm.ts), and the swarm's work carried there. */
+export interface Flag {
+  u: number;
+  v: number;
+  acc: number;
+}
+
 export interface GameState {
   schema: number;
   seed: number;
@@ -323,6 +352,30 @@ export interface GameState {
    */
   dripTiles: number[];
   dripLeft: number;
+
+  // --- the Fan Remote ---
+  /** Seconds until the fan can be called again (0: ready). */
+  fanCd: number;
+  /** The gust on its way, or null. */
+  gust: Gust | null;
+  /** Gusts called so far. */
+  gusts: number;
+
+  // --- trained flies ---
+  /** Fractional sprinkles of the following swarm's share carried between ticks. */
+  swarmAcc: number;
+  /** The flag the swarm is parked on, or null while it follows the player. */
+  flag: Flag | null;
+
+  // --- the end ---
+  /** The tick Last Call began (fewer than lastCallShare of the sprinkles left), or -1. */
+  lastCall: number;
+  /** The tick the protected sprinkle became the only one left, or -1. */
+  lastOne: number;
+  /** The tick the service bell was rung (the ending), or -1. */
+  endTick: number;
+  /** The customer's review card: 0 before the ending, then 5 stars with the Hair in hand, 4 without (5 once it is found after). */
+  review: number;
 }
 
 /**
@@ -396,7 +449,7 @@ export interface AimState {
 export type SimEvent =
   | { t: 'pluck'; cell: number; slot: number; u: number; v: number; zone: number; variant: number; index: number; toPouch: boolean }
   | { t: 'pouchFull' }
-  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' }
+  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' }
   | { t: 'pourStart'; inlet: number }
   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
   | { t: 'hopperFull' }
@@ -408,9 +461,27 @@ export type SimEvent =
   | { t: 'cert'; zone: number; credit: boolean; mc: number }
   | { t: 'tileDone'; tile: number; src: number; n: number; bonus: number }
   | { t: 'zoneDone'; zone: number; bonus: number }
-  | { t: 'place'; kind: 'inlet' | 'colony' | 'post'; index: number }
-  | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' }
-  | { t: 'move'; kind: 'inlet' | 'colony' | 'post'; index: number }
+  | { t: 'place'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
+  | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' | 'flag' }
+  | { t: 'move'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
+  /** A gust was called: its swath starts at (u, v) and runs `len` metres along `yaw`, `wid` wide. */
+  | { t: 'gust'; u: number; v: number; yaw: number; len: number; wid: number }
+  /** The gust reached the frosting's edge and came back (the fanBounce perk), from (u, v) along `yaw`. */
+  | { t: 'gustBounce'; u: number; v: number; yaw: number }
+  /** The gust died away: it ran its length, reached the edge, or met an uncertified zone. */
+  | { t: 'gustEnd'; n: number; mc: number; why: 'done' | 'edge' | 'border' }
+  /** The parked swarm's area is done and, at Last Call, its flag moved itself to open ground. */
+  | { t: 'flagMoved' }
+  /** Last Call: few enough are left that every unfinished tile gets a beacon and the crew retarget themselves. */
+  | { t: 'lastCall'; left: number }
+  /** The protected sprinkle is the only one left: everything else stops, and the pouch and the hopper were paid (mc). */
+  | { t: 'lastOne'; mc: number }
+  /** The service bell was rung: the ending, with the customer's review card. */
+  | { t: 'ending'; review: number }
+  /** The Hair, found after the ending: the review card is amended to five stars. */
+  | { t: 'reviewAmended' }
+  /** The service bell rang without ending anything. */
+  | { t: 'bell' }
   /** Colony `index` had nothing left in reach and moved itself (the colonyMove perk). */
   | { t: 'colonyMoved'; index: number }
   /** Bot `bot` was given `block`: by the player, or (planner) it took it itself, with the route planner or following the player. */
@@ -515,7 +586,9 @@ export type RefuseReason =
   | 'taken'
   | 'tooFar'
   | 'tooSoon'
-  | 'noOther';
+  | 'noOther'
+  | 'notAtBell'
+  | 'notYet';
 
 /** Cells changed by area removal since the last drain: hints for particles. */
 export interface FxBuffer {
@@ -594,6 +667,10 @@ export interface Sim {
    * of fuses quadratic.
    */
   popCells: { pops: Pop[] | null; cells: Set<number> };
+  /** The parked swarm's tiles within reach, nearest first (a cache, as for colonies). */
+  flagReach: ReachCache | undefined;
+  /** The tile the parked swarm is working (-1 when idle or not parked), for decoration. */
+  flagTarget: number;
 }
 
 /**
@@ -694,6 +771,8 @@ export function attachSim(world: World, s: GameState): Sim {
     candyGone: 0,
     chainLook: { cert: -1, reach: 0, upper: Infinity, lower: 0, lowerAt: -1 },
     popCells: { pops: null, cells: new Set<number>() },
+    flagReach: undefined,
+    flagTarget: -1,
   };
   return sim;
 }
@@ -802,6 +881,15 @@ export function newGameState(world: World, mode: number): GameState {
     rush: 0,
     dripTiles: [],
     dripLeft: 0,
+    fanCd: 0,
+    gust: null,
+    gusts: 0,
+    swarmAcc: 0,
+    flag: null,
+    lastCall: -1,
+    lastOne: -1,
+    endTick: -1,
+    review: 0,
   };
 }
 

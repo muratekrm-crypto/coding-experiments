@@ -14,7 +14,7 @@
 // grows into it as the screens are built.
 
 import { mkdirSync } from 'node:fs';
-import { BLOCKS_U, BTN_FORK, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
+import { BLOCKS_U, BTN_FORK, BTN_GUST, BTN_POUR, BTN_USE, geom } from '../../src/sim/index.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { DRIP_SHOW, MOMENTS } from '../../src/content/moments.ts';
 import { DRIP_FALL_TICKS } from '../../src/sim/moments.ts';
@@ -937,6 +937,71 @@ const FIXTURES: Fixture[] = [
       if (!h.command({ t: 'tube', to })) throw new Error('tube refused');
       h.overlay('none');
       for (let i = 0; i < 3; i++) h.play(20, {}, 0.33);`,
+  },
+  {
+    // A gust part way down its strip: wind streaks at its front, the glaze it has passed bare, pieces
+    // blown on ahead of it; the remote in hand, its window lit.
+    name: 'gust',
+    stage: `${own([['fan.unlock', 1], ALL_CERTS])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+      h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.2 }, 0);
+      if (!h.command({ t: 'tool', tool: 5 })) throw new Error('remote refused');
+      h.look(0, -0.2);
+      h.overlay('none');
+      const look = { yaw: 0, aimYaw: 0, aimPitch: -0.2 };
+      h.play(1, { ...look, buttons: ${BTN_GUST} }, 0.05);
+      // a little under half a second on, at about twenty frames a second
+      for (let i = 0; i < 9; i++) h.play(3, look, 0.05);
+      const f = h.feedback();
+      if (f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`,
+  },
+  {
+    // Looking up from the top of the donut: the diner's ceiling fan turning lazily overhead.
+    name: 'ceiling-fan',
+    stage: `${own([['fan.unlock', 1], ALL_CERTS])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, 0);
+      h.overlay('none');
+      h.look(0, 1.42);
+      for (let i = 0; i < 3; i++) h.play(6, { yaw: 0, aimYaw: 0, aimPitch: 0 }, 0.1);`,
+  },
+  {
+    // The trained swarm at work: the scraper pushes ahead, the flies take their share from the glaze
+    // beside it, and what they take flies up into their cloud.
+    name: 'swarm',
+    stage: `${own([['scraper.unlock', 1], ['crew.swarm', 3], ALL_CERTS])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+      h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.5 }, 0);
+      if (!h.command({ t: 'tool', tool: 2 })) throw new Error('scraper refused');
+      h.look(0.45, -0.3);
+      h.overlay('none');
+      const push = { yaw: 0, aimYaw: 0, aimPitch: -0.5, mf: 0.6, buttons: ${BTN_USE} };
+      for (let i = 0; i < 4; i++) h.play(15, push, 0.25);
+      // turn to the cloud at work beside the blade (it holds over the ground it takes from)
+      const at = h.feedback().swarmAt[0];
+      if (!at) throw new Error('the swarm is not drawn');
+      h.lookAt(at[0], at[1], 0.3);
+      h.play(2, push, 0.06);
+      const f = h.feedback();
+      if (f.swarm[0] < 10) throw new Error('no swarm drawn: ' + JSON.stringify(f));`,
+  },
+  {
+    // The flies' flag planted on open glaze, and the swarm working the glaze around it.
+    name: 'flag',
+    stage: `${own([['crew.flag', 1], ALL_CERTS])}
+      const s0 = h.state();
+      const u0 = s0.player.u + 10 / ${R_MAJOR};
+      const v0 = s0.player.v + 4 / ${R_TUBE};
+      h.teleport(u0, v0);
+      if (!h.command({ t: 'place', kind: 'flag', u: u0 + 6 / ${R_MAJOR}, v: v0 })) throw new Error('flag refused');
+      // the pennant at the middle of the view, clear of the milestone cards the swarm's work brings
+      h.lookAt(u0 + 6 / ${R_MAJOR}, v0, 0.2);
+      h.overlay('none');
+      for (let i = 0; i < 6; i++) h.play(30, {}, 0.25);
+      const f = h.feedback();
+      if (f.swarm[1] < 10) throw new Error('no swarm at the flag: ' + JSON.stringify(f));`,
   },
 ];
 

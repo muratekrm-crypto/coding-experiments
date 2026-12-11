@@ -101,8 +101,8 @@ export const STAT_DEFAULTS = {
   postPull: 40,
   // --- Crew: trained flies ---
   fliesUnlocked: 0,
-  /** Extra share of the player's tool removal the swarm adds (0.25 = +25%). */
-  flySwarm: 0,
+  /** Swarm size: the swarm takes this share more of what the tool in hand takes (0.3 = +30%; sim/swarm.ts). */
+  flySwarm: 0.3,
   flyFlag: 0,
   // --- Paperwork ---
   /** Multiplier on the value of every sprinkle. */
@@ -158,6 +158,12 @@ export const STAT_DEFAULTS = {
   ticketRadar: 0,
   /** How fast the mug's clock runs (small moments): 2 drips twice as often. */
   dripRate: 1,
+  /** A gust that reaches the frosting's edge comes back once. */
+  fanBounce: 0,
+  /** Half the swarm stays with the player while the other half works the flag. */
+  swarmSplit: 0,
+  /** Last Call begins when this share of the sprinkles, or less, is left. */
+  lastCallShare: 0.005,
 } as const satisfies Record<string, number>;
 
 export type StatKey = keyof typeof STAT_DEFAULTS;
@@ -245,6 +251,9 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   ticketSwapFree: 'flag',
   ticketRadar: 'flag',
   dripRate: 'mult',
+  fanBounce: 'flag',
+  swarmSplit: 'flag',
+  lastCallShare: 'pct',
 };
 
 /**
@@ -264,6 +273,14 @@ export const STAT_SHOW_ADD: Partial<Record<StatKey, number>> = {
   antColonies: 1,
   botFleet: 1,
   postCount: 1,
+};
+
+/**
+ * Stats where less is better (the fan's cooldown): a catalog level lowers them,
+ * by at least a tenth of the number shown, and its gain is the rate it raises.
+ */
+export const STAT_LOWER_BETTER: Partial<Record<StatKey, true>> = {
+  fanCooldown: true,
 };
 
 export const STAT_KEYS = Object.keys(STAT_DEFAULTS) as StatKey[];

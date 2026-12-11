@@ -18,11 +18,12 @@ import {
   engineLevel,
   nextStep,
   popGain,
+  swarmLevel,
   textureLevel,
   zipLevel,
 } from '../../src/audio/sfx.ts';
 import { TOOL_RIDE, TOOL_VAC } from '../../src/content/tools.ts';
-import { BTN_USE } from '../../src/sim/state.ts';
+import { BTN_USE, SRC_FLIES } from '../../src/sim/state.ts';
 import { newSim } from '../rules/helpers.ts';
 import { CANDY_POPS, PEAK_LIMIT, PENTATONIC, SAMPLE_RATE, buildAll, type SoundName } from '../../src/audio/synth.ts';
 import { GU_SHIFT } from '../../src/sim/geom.ts';
@@ -70,10 +71,12 @@ const LENGTH: Record<string, [number, number]> = {
   mug: [1.2, 2],
   dripFall: [0.8, 1.3],
   splash: [1, 2],
+  gust: [1.2, 2],
+  swarm: [1, 1],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */
-const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle', 'buzz']);
+const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle', 'buzz', 'swarm']);
 
 /** The kind of a sound: the numbered ones (the pluck ticks, the candy pops) share one. */
 const kindOf = (name: string): string => (name.startsWith('tick') ? 'tick' : /^pop\d+$/.test(name) ? 'pop' : name);
@@ -405,5 +408,52 @@ describe('the sound bank', () => {
     expect(crackle()!.gain).toBe(0);
     for (let f = 0; f < 30; f++) sfx.frame(sim, 0.1, true);
     expect(crackle()).toBeUndefined();
+  });
+
+  it('rushes for a gust and for its bounce, and buzzes the swarm only while it takes, quietly', () => {
+    const played: string[] = [];
+    const loops = new Map<string, { stopped: boolean; gain: number }>();
+    const fake = {
+      play: (name: string) => void played.push(name),
+      loop: (name: string): LoopHandle => {
+        const l = { stopped: false, gain: 0 };
+        loops.set(name, l);
+        return { setGain: (g) => void (l.gain = g), setRate: () => undefined, stop: () => void (l.stopped = true) };
+      },
+    } as unknown as AudioEngine;
+    const sfx = new Sfx(fake);
+    const sim = newSim();
+    const s = sim.s;
+    sfx.event({ t: 'gust', u: 0, v: 0, yaw: 0, len: 30, wid: 6 }, sim);
+    sfx.event({ t: 'gustBounce', u: 0, v: 0, yaw: Math.PI }, sim);
+    sfx.event({ t: 'gustEnd', n: 10, mc: 100, why: 'edge' }, sim);
+    expect(played).toEqual(['gust', 'whoosh']);
+
+    const swarm = (): { stopped: boolean; gain: number } | undefined => (loops.get('swarm')?.stopped ? undefined : loops.get('swarm'));
+    sfx.frame(sim, 0.1, true);
+    expect(swarm()).toBeUndefined();
+    // the flies take 300 a second for two seconds: the buzz comes up, below the textures' ceiling
+    for (let f = 0; f < 20; f++) {
+      s.removedBy[SRC_FLIES] += 30;
+      sfx.frame(sim, 0.1, true);
+    }
+    expect(swarm()).toBeDefined();
+    expect(swarm()!.gain).toBeGreaterThan(0.1);
+    expect(swarm()!.gain).toBeLessThanOrEqual(0.32);
+    expect(sfx.swarmLevel).toBe(swarm()!.gain);
+    // silent while the world stands still, gone soon after the flies stop
+    sfx.frame(sim, 0.1, false);
+    expect(swarm()!.gain).toBe(0);
+    for (let f = 0; f < 30; f++) sfx.frame(sim, 0.1, true);
+    expect(swarm()).toBeUndefined();
+    // its level rises with the rate, to a low ceiling (it can run for hours)
+    expect(swarmLevel(0.5).gain).toBe(0);
+    let prev = swarmLevel(1);
+    for (const r of [10, 100, 1000, 1e4, 1e6]) {
+      const l = swarmLevel(r);
+      expect(l.gain).toBeGreaterThanOrEqual(prev.gain);
+      expect(l.gain).toBeLessThanOrEqual(0.32);
+      prev = l;
+    }
   });
 });
