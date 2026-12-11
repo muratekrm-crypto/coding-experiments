@@ -345,6 +345,12 @@ body {
   visibility: visible;
   animation: banner-drop 4.5s var(--ease-out) forwards;
 }
+/* Last Call's banner says where to look, so it hangs a little longer, edged in butter; so does the call home */
+.hud-banner.show[data-kind='lastCall'],
+.hud-banner.show[data-kind='lastOne'] {
+  animation-duration: 7s;
+  box-shadow: 0 0 0 0.18rem var(--butter, #ffd25a);
+}
 
 @keyframes banner-drop {
   0% {

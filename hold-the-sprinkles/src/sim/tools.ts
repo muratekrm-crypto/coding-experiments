@@ -203,6 +203,7 @@ function useTweezers(sim: Sim, held: boolean, pressed: boolean): number {
       s.valueBy[SRC_TWEEZERS] += mc;
       pay(sim, mc);
       sim.ev.push({ t: 'pluck', cell, slot, u: slotU(cell, slot, h), v: slotV(cell, slot, h), zone: 1, variant: 0, index: 0, toPouch: false });
+      sim.ev.push({ t: 'cleared' });
       p.cd += 1 / d.pluckRate;
     }
     return 0;

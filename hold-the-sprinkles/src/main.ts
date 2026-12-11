@@ -11,6 +11,7 @@ import { BRANCHES, type Branch } from './content/catalog.ts';
 import { HOUSE_SEED } from './content/zones.ts';
 import { detectLocale, onLocaleChange, setLocale, t, toolNameKey, type Locale } from './i18n/index.ts';
 import { atCatalog } from './sim/catalog.ts';
+import { lastSprinkleAt } from './sim/endgame.ts';
 import { hashState } from './sim/digest.ts';
 import { surfDist } from './sim/geom.ts';
 import { generateWorld, type World } from './sim/worldgen.ts';
@@ -272,6 +273,13 @@ async function boot(): Promise<void> {
       shift?.log.event(ev, s);
       // one thing put down per trip: placing ends when it lands
       if (ev.t === 'place') it.cancel();
+      // the call home: a waypoint on the last one for those who would rather walk (unless they are there
+      // already); once it is plucked, none
+      if (ev.t === 'lastOne') {
+        const at = lastSprinkleAt(s.world);
+        if (surfDist(s.s.p.u, s.s.p.v, at.u, at.v) > WAYPOINT_REACHED) game.waypoint = at;
+      }
+      if (ev.t === 'cleared') game.waypoint = null;
       // back from time away: the receipt, when the crew did something worth one; an absence
       // while it is still up is added to it rather than printed over it (D125)
       if (ev.t === 'away' && mode === 'play') {
@@ -507,6 +515,13 @@ async function boot(): Promise<void> {
       case 'tube':
         it.cancel();
         screens.open(map);
+        return true;
+      case 'home':
+        controls.queue({ t: 'home' });
+        return true;
+      case 'bell':
+        // the silence after the last pluck is kept: a press meanwhile does nothing (D168)
+        if (game.finale.hush <= 0) controls.queue({ t: 'bell' });
         return true;
       case 'pickup':
         controls.queue({ t: 'pickup', kind: target.kind, index: target.index });

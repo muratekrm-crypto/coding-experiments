@@ -42,6 +42,8 @@ ${HASH}
 in vec3 vDir;
 out vec4 fragColor;
 uniform float uNeonLevel;
+uniform vec3 uWindowCol;   // the street through the window (time of day)
+uniform vec3 uRoomTint;    // the light on the room's walls and booths (time of day)
 uniform float uFanAngle;   // the ceiling fan's turn, radians
 uniform float uFanBlur;    // 0 blades seen sharp .. 1 a faint even disc
 
@@ -57,7 +59,6 @@ const vec3 C_WALL = ${c('#EAD4B6')};
 const vec3 C_BOOTH = ${c('#7FB3AC')};
 const vec3 C_COUNTER = ${c('#BFE3D0')};
 const vec3 C_PLATE = ${c('#FAFAF7')};
-const vec3 C_WINDOW = ${c('#D6E9FF')};
 const vec3 C_LAMP = ${c('#FFE3AE')};
 const vec3 C_AQUA = ${c('#3FE0D0')};
 const vec3 C_PINK = ${c('#FF4FA3')};
@@ -74,6 +75,7 @@ vec3 room(vec3 d) {
   col *= 0.9 + 0.1 * smoothstep(-0.2, 0.9, up);
   // a chrome trim line where the booths meet the wall, barely there
   col += vec3(0.05) * (1.0 - smoothstep(0.0, 0.012, abs(up - 0.02)));
+  col *= uRoomTint;
 
   // the window, on the side the cool fill light comes from: three tall panes
   float wAz = atan(uFillDir.z, uFillDir.x);
@@ -82,7 +84,7 @@ vec3 room(vec3 d) {
   float inPane = (1.0 - smoothstep(0.44, 0.5, abs(fract(pane + 0.5) - 0.5))) * (1.0 - smoothstep(1.42, 1.5, abs(pane)));
   float tall = smoothstep(0.035, 0.06, up) * (1.0 - smoothstep(0.3, 0.34, up));
   float win = inPane * tall;
-  vec3 sky = C_WINDOW * (1.15 + 0.5 * smoothstep(0.05, 0.3, up));
+  vec3 sky = uWindowCol * (1.15 + 0.5 * smoothstep(0.05, 0.3, up));
   col = mix(col, sky, win * 0.92);
   // window glow spilling onto the wall
   col += uFillCol * 0.1 * exp(-da * da * 2.2) * smoothstep(-0.1, 0.1, up) * (1.0 - smoothstep(0.3, 0.6, up));
@@ -143,7 +145,7 @@ void main() {
     // a soft sheen from the lamps
     counter += uKeyCol * 0.05 * pow(max(dot(reflect(d, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
     float keep = exp(-tc * 0.00035);
-    col = mix(mix(C_BOOTH * 0.8, C_WALL, 0.35), counter, keep);
+    col = mix(mix(C_BOOTH * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
 
     // the plate
     float tp = (PLATE_Y - o.y) / d.y;
@@ -169,6 +171,8 @@ void main() {
       col = applyFog(col, tc * 0.5);
     }
   }
+  // under the spotlight on the last sprinkle the room goes down (render/spotlight.ts)
+  col *= spotRoom();
   fragColor = finalize(col);
 }
 `;
@@ -180,6 +184,8 @@ export interface Backdrop {
   uCamFwd: IUniform<Vector3>;
   uTan: IUniform<Vector2>;
   uNeonLevel: IUniform<number>;
+  uWindowCol: IUniform<Vector3>;
+  uRoomTint: IUniform<Vector3>;
   uFanAngle: IUniform<number>;
   uFanBlur: IUniform<number>;
 }
@@ -192,13 +198,15 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   const uCamFwd = { value: new Vector3(0, 0, -1) };
   const uTan = { value: new Vector2(1, 1) };
   const uNeonLevel = { value: 1 };
+  const uWindowCol = { value: new Vector3(...linearRgb('#D6E9FF')) };
+  const uRoomTint = { value: new Vector3(1, 1, 1) };
   const uFanAngle = { value: 0 };
   const uFanBlur = { value: 0 };
   const material = new RawShaderMaterial({
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur },
+    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     depthWrite: false,
   });
@@ -206,5 +214,5 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 9;
-  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur };
+  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur };
 }

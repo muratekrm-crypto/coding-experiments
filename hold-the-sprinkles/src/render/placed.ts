@@ -338,7 +338,7 @@ void main() {
   // the surface normal: from the centre line of the tube through this point
   vec2 rxz = normalize(vWorld.xz);
   vec3 N = normalize(vWorld - vec3(rxz.x, 0.0, rxz.y) * R_MAJOR);
-  vec3 lit = col * diffuseLight(N);
+  vec3 lit = col * diffuseLight(N) * spotAt(vWorld);
   vec4 o = finalize(applyFog(lit, length(uCamPos - vWorld)));
   o.a = a;
   fragColor = o;

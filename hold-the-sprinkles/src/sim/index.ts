@@ -26,7 +26,7 @@ export { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, ru
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots, colonySpot, playerBlock, botFollows, COLONY_MOVE_EVERY, flagIdle, retargeting } from './crew.ts';
 export { callGust, fanReady, gustAsked, updateFan } from './fan.ts';
 export { flagRate, flagShare, followShare, hasSwarm, swarmFollow, swarmParked } from './swarm.ts';
-export { amendReview, atBell, endgameStopped, ended, lastCallAt, lastCallOn, ringBell, rideHome, updateEndgame } from './endgame.ts';
+export { amendReview, atBell, endgameStopped, ended, lastCallAt, lastCallOn, lastSprinkleAt, ringBell, rideHome, updateEndgame } from './endgame.ts';
 export { playWindow, recent, fillCounters, type Window } from './history.ts';
 export { estimateGain, paybackSeconds, playShare, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
 export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, encodeRegionCells, regionCells, makeHeader, migrateHeader, restoreState, regionOfTile, unreadable, type SaveHeader } from './serialize.ts';

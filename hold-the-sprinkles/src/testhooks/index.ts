@@ -15,6 +15,7 @@ import { FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DON
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
+import { lastSprinkleAt } from '../sim/endgame.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
 import { printFromDeck, swapWait } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
@@ -25,6 +26,7 @@ import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
 import { MOMENTS } from '../content/moments.ts';
 import type { HandbookPeek } from '../ui/handbook.ts';
+import { leftList, type LeftList } from '../ui/lastcalldata.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
@@ -196,11 +198,13 @@ export interface TestHooks {
   newGame(seed: number): void;
   /**
    * Load a fixture: the reference player's shift on the house seed (or `seed`) at 5 minutes, 30 minutes,
-   * 2 hours, 4 hours, or with one sprinkle left, built by playing its policy from a fresh game every time
+   * 2, 3 or 4 hours, just short of Last Call, or with one sprinkle left, built by playing its policy from a fresh game every time
    * (tools/balance/fixtures.ts). With `ticket`, the reference player plays on until an order ticket is on
    * the rail. The view looks where the player was looking. Returns where it stopped.
    */
   fixture(name: FixtureName, seed?: number, opts?: { ticket?: boolean }): { tick: number; remaining: number; hash: string };
+  /** In Last Call: the unfinished tiles nearest the player first, as the map lists them (empty before and after it). */
+  left(max?: number): LeftList;
   settings(patch: Partial<Settings>): void;
   preset(id: PresetId): void;
   locale(loc: Locale): void;
@@ -426,6 +430,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // the Fan Remote: seconds until the fan comes round, gusts called, one on its way; the flies' flag
         fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null },
         flag: s.flag ? { u: s.flag.u, v: s.flag.v } : null,
+        // the end: the tick Last Call began, the tick the protected sprinkle was left alone, the tick the bell rang (-1: not yet)
+        lastCall: s.lastCall,
+        lastOne: s.lastOne,
+        endTick: s.endTick,
+        // where the protected sprinkle lies (u, v), and the silence after it and the bell due (app/finale.ts)
+        lastAt: [lastSprinkleAt(gm.sim.world).u, lastSprinkleAt(gm.sim.world).v],
+        hush: gm.finale.hush,
+        bellDue: gm.finale.bellDue,
       };
     },
     describe() {
@@ -836,6 +848,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       gm.setSim(sim, input.aimYaw, input.aimPitch);
       return { tick: sim.s.tick, remaining: sim.s.remaining, hash: hashState(sim.s) };
     },
+    left(max = 8) {
+      const gm = need();
+      return leftList(gm.sim, gm.sim.s.p.u, gm.sim.s.p.v, max);
+    },
     settings(patch) {
       const st = need().parts.settings;
       for (const [k, v] of Object.entries(patch)) st.set(k as keyof Settings, v as never);
@@ -848,7 +864,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles() };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share };
     },
     feedback() {
       const gm = need();

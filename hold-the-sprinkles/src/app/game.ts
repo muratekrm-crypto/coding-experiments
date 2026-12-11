@@ -21,6 +21,7 @@ import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
 import { ForkTicks } from './forkticks.ts';
 import { Interact } from './interact.ts';
+import { FinaleClock } from './finale.ts';
 import { DripClock, FlyClock } from './moments.ts';
 import type { UiMemory } from './save.ts';
 
@@ -126,6 +127,8 @@ export class Game {
   };
   /** The fork's ticks: one clock for the sound and the hand. */
   readonly forkTicks = new ForkTicks();
+  /** The silence after the last pluck and the bell that follows: one clock for the sound, the heads-up display and Interact. */
+  readonly finale = new FinaleClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
 
   constructor(sim: Sim, parts: GameParts) {
@@ -149,6 +152,7 @@ export class Game {
     this.ceremonies.reset();
     this.drip.reset();
     this.fly.reset();
+    this.finale.reset(sim);
     this.syncPrev();
   }
 
@@ -220,6 +224,7 @@ export class Game {
     for (const ev of sim.ev) {
       renderer.onEvent(sim, ev);
       this.fly.event(ev, sim);
+      this.finale.event(ev);
       sfx.event(ev, sim);
       hud.event(ev, sim);
       for (const fn of extra) fn(ev, sim);
@@ -299,6 +304,9 @@ export class Game {
     v.sub = a;
     if (this.drip.update(this.sim, a) && this.running && !held) sfx.dripFalls(this.drip.u, this.drip.v, p.u, p.v);
     this.fly.update(worldDt, this.sim);
+    // after the last pluck: silence, then the bell rings by itself (while the world runs: a break holds it)
+    if (this.running && !held && this.finale.update(worldDt)) sfx.bellCall();
+    sfx.hush(this.finale.hush > 0);
     const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
@@ -359,6 +367,8 @@ export class Game {
       tripT: v.tripT,
       yaw: controls.yaw,
       waypoint: this.waypoint,
+      hush: this.finale.hush > 0,
+      bellDue: this.finale.bellDue,
     });
     sfx.frame(this.sim, dt, this.running && !this.quiet);
     sfx.fly(this.fly.pose, p.u, p.v, dt, this.running && !this.quiet && !held);

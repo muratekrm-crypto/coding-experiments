@@ -8,13 +8,19 @@
 // free one to put down. While placing, the tool rests; Use sets the thing down
 // where the ghost stands, Interact puts it away. From the Glazier's seat
 // nothing is picked up or put down (the hand tools are put away); the map
-// still moves things. This reads the simulation and returns commands; the
-// rules decide.
+// still moves things. Once the protected sprinkle is the only one left,
+// Interact rides the tube home from wherever the player stands, and at the
+// Pass it rings the service bell (on a clean donut that ends the shift; the
+// bell is not offered before the end, where it would only take the reach of
+// the ticket rail beside it, D168). From then until the bell no free one is
+// offered to put down: nothing is left for it to work on. This reads the
+// simulation and returns commands; the rules decide.
 
 import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
 import { TOOL_RIDE } from '../content/tools.ts';
 import { atCatalog, atPass } from '../sim/catalog.ts';
+import { atBell } from '../sim/endgame.ts';
 import { findInReach } from '../sim/finds.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, castAim, surfDist } from '../sim/geom.ts';
 import { inletInReach } from '../sim/inlets.ts';
@@ -36,6 +42,8 @@ export type Target =
   | { t: 'zip' }
   | { t: 'find'; find: number }
   | { t: 'tube'; from: number }
+  | { t: 'bell' }
+  | { t: 'home' }
   | { t: 'pickup'; kind: PlaceKind; index: number }
   | { t: 'place'; kind: PlaceKind; free: number }
   | null;
@@ -150,11 +158,15 @@ export class Interact {
         prop = target;
       }
     }
+    // the service bell from the end on, within the rules' own reach of it
+    if (s.lastOne >= 0 && atBell(sim) && propDist(sim, 'bell') < near) prop = { t: 'bell' };
     if (prop) return prop;
     if (sim.d.zipline >= 1 && zipAnchorInReach(sim) >= 0) return { t: 'zip' };
     // an uncovered find within reach, the nearest: picked up by hand, or reached down for from the seat
     const find = findInReach(sim);
     if (find >= 0) return { t: 'find', find };
+    // the protected sprinkle is the only one left: the free ride home comes before anything else
+    if (s.lastOne >= 0 && s.endTick < 0 && !atPass(sim)) return { t: 'home' };
     // at an inlet with the tube pass, Interact opens the map to choose where to go
     const from = sim.d.tubePass >= 1 && s.inlets.length > 1 ? boardingInlet(sim) : -1;
     // the hand tools are put away on the Glazier: nothing is picked up or put down from the seat
@@ -182,6 +194,9 @@ export class Interact {
       if (best) return best;
     }
     if (from >= 0) return { t: 'tube', from };
+    // from the last one until the bell nothing is left for anything put down to work on: Interact
+    // offers no free one then (the pluck and the bell lead), and offers them again on the clean donut
+    if (s.lastOne >= 0 && s.endTick < 0) return null;
     for (const kind of PLACE_ORDER) {
       const free = freeToPlace(sim, kind);
       if (free > 0) return { t: 'place', kind, free };

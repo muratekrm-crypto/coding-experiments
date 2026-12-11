@@ -70,6 +70,16 @@
   (`npm run check`): the bell at 4:27, 26.7% at 3:00 and 72.2% at 4:00, every gated band met; open:
   novelty.max (15:55) and removal.rising.
 
+- M5c so far (D168-D171): time of day follows progress (four stages by share removed, eased over 6 s,
+  never below nine tenths of the morning's light); Last Call on screen (soft beacons on every unfinished
+  tile, the stragglers glowing, the map's list of what is left nearest first, a ranked banner and three
+  bells); the last sprinkle staged (the banner and the ride home or a waypoint, the flies leaving, no
+  placing until the bell, the spotlight narrowing to it, "Pluck the last one", 1.2 s of silence after
+  the pluck and then the bell's call, the bell offered at the Pass from the end on). Tests:
+  `tests/rules/daylight.test.ts`, `lastcalldata.test.ts`, `finale.test.ts`; screens `day-morning`,
+  `day-lunch`, `day-golden`, `day-closing`, `last-call`, `last-call-map` (and Turkish), `last-one`,
+  `last-spot`, `last-plucked` looked at.
+
 ### Next in M5
 - M5a, the whole-game bands across seeds (task 92d; D160 keeps five open until the M5 exit). On twelve
   seeds after D166-D167 (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell): the
@@ -81,7 +91,10 @@
   (D143's random first buy). Vac suction 3 to 6 come at about 1:49 to 1:55 against a plan of 1:33 to
   1:52. The expert and casual players have not been measured over a whole game since D163. Then task
   82c: the finishing bands in `docs/BALANCE.md`.
-- M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
+- M5c, the ending (task 84d): the bell rung, the giant hand takes the plate, the TABLE 7 ticket prints,
+  and the credits roll over a receipt of the run (time, sprinkles by type and by source, money, distance
+  walked, a graph of progress over time, the review card); then play goes on, on the clean donut. Then
+  84e: tests, screens, decisions, ledger, commit.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
 

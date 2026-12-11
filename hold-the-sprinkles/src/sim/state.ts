@@ -476,6 +476,8 @@ export type SimEvent =
   | { t: 'lastCall'; left: number }
   /** The protected sprinkle is the only one left: everything else stops, and the pouch and the hopper were paid (mc). */
   | { t: 'lastOne'; mc: number }
+  /** The protected sprinkle was plucked: not one is left (the bell at the Pass ends the shift). */
+  | { t: 'cleared' }
   /** The service bell was rung: the ending, with the customer's review card. */
   | { t: 'ending'; review: number }
   /** The Hair, found after the ending: the review card is amended to five stars. */

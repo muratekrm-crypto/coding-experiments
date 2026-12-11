@@ -9,8 +9,8 @@ import { FIXTURES, buildFixture } from '../../tools/balance/fixtures.ts';
 import { runModel } from '../../tools/balance/sim-run.ts';
 
 describe('fixtures', () => {
-  it('stop at the five points the brief names', () => {
-    expect(FIXTURES).toEqual({ '5min': 300, '30min': 1800, '2h': 7200, '4h': 14_400, last: 'last' });
+  it('stop at the five points the brief names, at three hours (golden hour) and just short of Last Call (for the screens)', () => {
+    expect(FIXTURES).toEqual({ '5min': 300, '30min': 1800, '2h': 7200, '3h': 10_800, '4h': 14_400, lastCall: 'lastCall', last: 'last' });
   });
 
   it('are the reference run on the house seed at 5 and 30 minutes, hash for hash', () => {

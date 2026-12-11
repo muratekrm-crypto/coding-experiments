@@ -21,6 +21,7 @@ import { FIND_TAKEN, MARK_NONE, type RefuseReason, type Sim, type SimEvent } fro
 import type { Command } from '../sim/step.ts';
 import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
 import { el, fillRich, keyMark, setText } from './dom.ts';
+import { leftList, type LeftList } from './lastcalldata.ts';
 import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap, zoomKey } from './mapgeom.ts';
 
 /** Side of the drawn map in its own pixels (the screen scales it to fit). */
@@ -54,6 +55,9 @@ const BADGE_R = 8.5;
 const PASS_REACH = 10;
 /** Base pixels kept clear round the Pass when a zone's number is placed: the Pass sits over its zone's middle. */
 const PASS_CLEAR = 6;
+/** At Last Call: rows in the list of what is left, and leftover tiles marked on the map at most (the nearest). */
+const LEFT_ROWS = 6;
+const LEFT_MARKS = 512;
 
 type RGB = readonly [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -360,6 +364,12 @@ export class MapScreen {
   private readonly cancelBtn: HTMLButtonElement;
   private readonly legendIcons: { canvas: HTMLCanvasElement; kind: (typeof LEGEND)[number]['kind'] }[] = [];
   private botRows: { name: HTMLElement; state: HTMLElement; btn: HTMLButtonElement }[] = [];
+  /** Last Call: what is left, nearest first (a list beside the map, a ring on the map for each tile). */
+  private readonly leftBox: HTMLElement;
+  private readonly leftListEl: HTMLElement;
+  private readonly leftNote: HTMLElement;
+  private leftRows: { btn: HTMLButtonElement; zone: HTMLElement; info: HTMLElement }[] = [];
+  private left: LeftList = { rows: [], tiles: 0, left: 0 };
 
   private isOpen = false;
   private mode: Mode = { m: 'look' };
@@ -413,6 +423,10 @@ export class MapScreen {
 
     const side = el('div', 'map-side', body);
     this.status = el('p', 'map-status', side);
+    this.leftBox = el('section', 'map-card map-left hidden', side);
+    el('h3', 'group-title', this.leftBox).dataset.key = 'map.left';
+    this.leftListEl = el('div', 'map-left-list', this.leftBox);
+    this.leftNote = el('p', 'map-note', this.leftBox);
     const read = el('section', 'map-card map-read', side);
     this.readTitle = el('h3', 'group-title', read);
     this.readInfo = el('p', 'map-info', read);
@@ -629,6 +643,7 @@ export class MapScreen {
       this.refreshIn = REFRESH;
       this.paint(sim);
       this.drawBots(sim);
+      this.drawLeft(sim);
     }
     this.validateMode(sim);
     this.collect(sim);
@@ -1228,6 +1243,7 @@ export class MapScreen {
     this.drawBlocks(ctx, sim, s1);
     this.drawRanges(ctx, sim, s1);
     this.drawZip(ctx, sim, s1);
+    this.drawLeftMarks(ctx, s1);
     const s = sim.s;
     const m = this.mode;
     for (let i = 0; i < this.nPois; i++) {
@@ -1612,6 +1628,65 @@ export class MapScreen {
     if (b.trip > 0) return t('map.bot.trip');
     if (b.k >= BLOCK_CELLS || !blockWorkable(sim, b.block)) return t('map.bot.done');
     return t('map.bot.sweeping', { pct: fmtShare(b.k / BLOCK_CELLS) });
+  }
+
+  /**
+   * Last Call: the nearest tiles with something left, each a button that sets a
+   * waypoint there (and brings it into view); how many more, and how much in all.
+   */
+  private drawLeft(sim: Sim): void {
+    const p = sim.s.p;
+    this.left = leftList(sim, p.u, p.v, LEFT_MARKS);
+    const L = this.left;
+    this.leftBox.classList.toggle('hidden', L.tiles === 0);
+    if (L.tiles === 0) return;
+    const shown = Math.min(LEFT_ROWS, L.rows.length);
+    while (this.leftRows.length < shown) {
+      const i = this.leftRows.length;
+      const btn = el('button', 'menu-link map-left-row', this.leftListEl);
+      btn.type = 'button';
+      const zone = el('span', 'map-left-zone', btn);
+      const info = el('span', 'map-left-info', btn);
+      btn.addEventListener('click', () => {
+        const row = this.left.rows[i];
+        if (!row) return;
+        this.host.setWaypoint({ u: row.u, v: row.v });
+        this.say(t('map.done.waypoint'));
+        toMap(this.proj, row.u, row.v, this.q);
+        this.cx = this.q[0];
+        this.cy = this.q[1];
+        this.follow();
+      });
+      this.leftRows.push({ btn, zone, info });
+    }
+    for (let i = 0; i < this.leftRows.length; i++) {
+      const r = this.leftRows[i];
+      const row = i < shown ? L.rows[i] : null;
+      r.btn.classList.toggle('hidden', row === null);
+      if (!row) continue;
+      setText(r.zone, t(zoneNameKey(row.zone)));
+      setText(r.info, t('map.left.row', { n: fmtInt(row.left), m: fmtInt(Math.round(row.dist)) }));
+    }
+    setText(this.leftNote, L.tiles > shown ? t('map.left.more', { n: fmtInt(L.tiles - shown), total: fmtInt(L.left) }) : t('map.left.all', { total: fmtInt(L.left) }));
+  }
+
+  /** Last Call: a ring round every tile with something left (the nearest LEFT_MARKS). */
+  private drawLeftMarks(ctx: CanvasRenderingContext2D, s1: number): void {
+    const rows = this.left.rows;
+    if (rows.length === 0) return;
+    const pulse = 0.5 + 0.5 * Math.sin(this.clock * 3);
+    ctx.lineWidth = 2 * s1;
+    for (const r of rows) {
+      toMap(this.proj, r.u, r.v, this.q);
+      ctx.beginPath();
+      ctx.arc(this.q[0], this.q[1], (4.5 + pulse * 1.5) * s1, 0, Math.PI * 2);
+      ctx.strokeStyle = COL.ink;
+      ctx.lineWidth = 3.5 * s1;
+      ctx.stroke();
+      ctx.strokeStyle = COL.butter;
+      ctx.lineWidth = 2 * s1;
+      ctx.stroke();
+    }
   }
 
   /** The busbot list beside the map: what each is doing, and a button to give it a block. */

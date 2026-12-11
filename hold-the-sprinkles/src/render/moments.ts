@@ -367,7 +367,7 @@ in vec3 vWorld;
 uniform float uAlpha;
 out vec4 fragColor;
 void main() {
-  vec3 col = applyFog(vec3(0.62, 0.64, 0.68) * diffuseLight(vec3(0.0, 1.0, 0.0)), length(uCamPos - vWorld));
+  vec3 col = applyFog(vec3(0.62, 0.64, 0.68) * diffuseLight(vec3(0.0, 1.0, 0.0)) * spotAt(vWorld), length(uCamPos - vWorld));
   fragColor = vec4(finalize(col).rgb, uAlpha);
 }
 `;

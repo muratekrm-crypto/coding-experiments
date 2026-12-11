@@ -311,6 +311,24 @@ export class Sfx {
         a.play('splash', { gain: dripGain(surfDist(p.u, p.v, this.dripU, this.dripV)), rate: 1 + (this.rnd() - 0.5) * 0.04 });
         break;
       }
+      case 'bell':
+        // the service bell rung by hand, ending nothing
+        a.play('bell', { gain: 0.9 });
+        break;
+      case 'ending':
+        // the service bell rung on a clean donut: order up
+        a.play('bell', { gain: 1 });
+        break;
+      case 'lastOne':
+        // everything else has stopped: what the pouch and the hopper held is paid, with the register's ring
+        if (ev.mc > 0) a.play('register', { gain: 0.8 });
+        break;
+      case 'lastCall':
+        // last call: the bell at the Pass rung three times, slow and low
+        a.play('bell', { rate: 0.84, gain: 0.85 });
+        a.play('bell', { rate: 0.84, gain: 0.75, delay: 0.42 });
+        a.play('bell', { rate: 0.84, gain: 0.7, delay: 0.84 });
+        break;
       case 'lunchRush':
         // the bell at the Pass rung twice: the rush is on
         a.play('bell', { rate: 1.19, gain: 0.75 });
@@ -384,6 +402,16 @@ export class Sfx {
   private popsPerSec(): number {
     while (this.pops.length > 0 && this.now - this.pops[0] > 1) this.pops.shift();
     return this.pops.length;
+  }
+
+  /** The silence after the last pluck (app/finale.ts): everything falls quiet, then comes back. */
+  hush(on: boolean): void {
+    this.audio.setHush(on);
+  }
+
+  /** The silence is over: the bell at the Pass rings once by itself, a little softer than a hand on it. */
+  bellCall(): void {
+    this.audio.play('bell', { gain: 0.7 });
   }
 
   /**

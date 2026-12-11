@@ -24,15 +24,22 @@ import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { passProp, SPAWN } from '../content/pass.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { wrapPi, wrapTau } from './dmath.ts';
-import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from './geom.ts';
+import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, slotHash, slotU, slotV } from './geom.ts';
 import { atPass } from './catalog.ts';
 import { pay } from './removal.ts';
 import { FIND_TAKEN, MARK_LAST_CALL, MARK_NONE, type RefuseReason, type Sim } from './state.ts';
 import { depart, travelling } from './travel.ts';
+import type { World } from './worldgen.ts';
 
 /** Has Last Call begun? */
 export function lastCallOn(sim: Sim): boolean {
   return sim.s.lastCall >= 0;
+}
+
+/** Where the protected sprinkle lies (u, v), plucked or not: for the waypoint home, the spotlight and its sign. */
+export function lastSprinkleAt(world: World): { u: number; v: number } {
+  const h = slotHash(world.lastCell, world.lastSlot);
+  return { u: slotU(world.lastCell, world.lastSlot, h), v: slotV(world.lastCell, world.lastSlot, h) };
 }
 
 /** Is the protected sprinkle the only one left (or gone), so that everything else has stopped? */

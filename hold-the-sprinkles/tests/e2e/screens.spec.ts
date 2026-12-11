@@ -142,6 +142,100 @@ const PROMPT = `
     if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows under the prompt');`;
 
 /**
+ * The reference player's shift just short of Last Call, played on in the page (the crew carry on) until it
+ * begins, so that the banner, the bells, the beacons and the glow come on through the game's own path.
+ */
+const LAST_CALL = `
+  h.fixture('lastCall');
+  h.overlay('none');
+  for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10);
+  if (h.state().lastCall < 0) throw new Error('Last Call did not begin in 30 seconds of play');`;
+
+/** ... standing where the player stood, looking at the nearest patch left that is more than 14 m off. */
+const LAST_CALL_VIEW = `${LAST_CALL}
+  h.command({ t: 'tool', tool: 0 });
+  const left = h.left(40);
+  if (left.rows.length === 0) throw new Error('nothing listed in Last Call');
+  const far = left.rows.find((r) => r.dist > 14) ?? left.rows[left.rows.length - 1];
+  h.lookAt(far.u, far.v, 0.1);
+  h.advance(1.2, 12);
+  if (h.render().beacons < 1) throw new Error('no beacon drawn in Last Call');
+  const banner = document.querySelector('.hud-banner');
+  if (!banner.classList.contains('show') || banner.dataset.kind !== 'lastCall') throw new Error('no Last Call banner');
+  // the bell at the Pass, three times
+  const bells = h.feedback().sounds.bell ?? 0;
+  if (bells < 3) throw new Error('the bell rang ' + bells + ' times for Last Call');`;
+
+/** ... and the map open on the whole placemat: the list of what is left, and a ring round each patch. */
+const LAST_CALL_MAP = `${LAST_CALL}
+  h.screen('map');
+  h.mapZoom(1);
+  h.advance(0.6, 6);
+  const card = document.querySelector('.map-left');
+  if (!card || !card.checkVisibility()) throw new Error('no list of what is left on the map');
+  const rows = [...card.querySelectorAll('.map-left-row')].filter((e) => e.checkVisibility()).length;
+  const want = Math.min(6, h.left(6).rows.length);
+  if (rows !== want) throw new Error('the map lists ' + rows + ' patches, not ' + want);`;
+
+/**
+ * Everything gone but the protected sprinkle: Last Call played into in the page, then the crew take the
+ * rest through the rules' own removal, and the end begins in the game's own path (the banner, the
+ * register, the waypoint home).
+ */
+const LAST_ONE = `${LAST_CALL}
+  h.crewRemove(h.state().remaining - 1);
+  h.advance(0.5, 10);
+  const s1 = h.state();
+  if (s1.remaining !== 1 || s1.lastOne < 0) throw new Error('the end did not begin with one left: ' + s1.remaining);`;
+
+/** ... the call home, out where the player was: the banner, the prompt to ride home, the waypoint on the compass. */
+const CALL_HOME = `${LAST_ONE}
+  h.command({ t: 'tool', tool: 0 });
+  h.advance(1.0, 10);
+  const banner = document.querySelector('.hud-banner');
+  if (!banner.classList.contains('show') || banner.dataset.kind !== 'lastOne') throw new Error('no call home');
+  const prompt = document.querySelector('.hud-prompt').textContent;
+  if (!prompt.includes(${JSON.stringify(t('hud.home', { key: '' }).trim())})) throw new Error('the prompt says ' + prompt);
+  if (!h.mapPeek().waypoint) throw new Error('no waypoint home');`;
+
+/** One left (the reference shift), the ride home taken, standing at the Pass with the light narrowed on it. */
+const SPOTLIT = `
+  h.fixture('last');
+  h.overlay('none');
+  h.command({ t: 'tool', tool: 0 });
+  if (h.state().chuteDistance > 6) {
+    if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
+    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
+  }
+  const at = h.state().lastAt;
+  h.lookAt(at[0], at[1], 0.12);
+  h.advance(2.2, 22);
+  if (h.render().spot < 0.999) throw new Error('the light has not narrowed: ' + h.render().spot);
+  const shown = h.feedback().counterText.replace(/[^0-9]/g, '');
+  if (Number(shown) !== 1) throw new Error('the counter reads ' + h.feedback().counterText);
+  // everything else has stopped: the flies have left
+  const flies = h.feedback().swarm;
+  if (flies[0] + flies[1] !== 0) throw new Error('flies still drawn: ' + flies);`;
+
+/** ... the last one plucked: 1.2 s of silence, then the bell, and the call to ring it. */
+const PLUCKED = `${SPOTLIT}
+  const tg = h.nearestTarget();
+  if (!tg) throw new Error('the last one is not within reach of the tweezers');
+  h.look(tg.yaw, tg.pitch);
+  h.advance(0.2, 10);
+  const say = document.querySelector('.hud-prompt').textContent;
+  if (!say.includes(${JSON.stringify(t('hud.pluckLast', { key: '' }).trim())})) throw new Error('the prompt says ' + say);
+  const bells0 = h.feedback().sounds.bell ?? 0;
+  h.play(30, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
+  if (h.state().remaining !== 0) throw new Error('the last one is still there');
+  h.advance(0.6, 12);
+  if ((h.feedback().sounds.bell ?? 0) !== bells0) throw new Error('the bell rang in the silence');
+  if (h.state().hush <= 0) throw new Error('no silence after the pluck');
+  h.advance(0.9, 18);
+  if ((h.feedback().sounds.bell ?? 0) !== bells0 + 1) throw new Error('the bell did not ring after the silence');
+  if (!h.state().bellDue) throw new Error('the bell is not due');`;
+
+/**
  * Two hours into the reference shift, played on until the next ticket prints:
  * the reference player fills each within minutes, so the rail is as often
  * empty as not.
@@ -302,6 +396,14 @@ const BY_FIND_A = (d: number): string => `
   h.lookAt(fu, fv);
   h.advance(0.3, 10);`;
 
+/** On foot near the Pass, facing the diner's window and its neon sign: what the time of day changes. Runs in the page. */
+const DAY_VIEW = `
+  h.overlay('none');
+  h.command({ t: 'tool', tool: 0 });
+  h.teleport(0.25, 0.02);
+  h.look(${(3 * Math.PI) / 2}, 0.1);
+  h.draw();`;
+
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
@@ -341,6 +443,19 @@ const FIXTURES: Fixture[] = [
       h.look(0.0, -0.06);
       h.draw();`,
   },
+  // time of day follows progress: the same view at the Pass in each stage (the reference player's shift)
+  { name: 'day-morning', stage: DAY_VIEW, settle: true },
+  { name: 'day-lunch', stage: `h.fixture('2h'); ${DAY_VIEW}`, settle: true },
+  { name: 'day-golden', stage: `h.fixture('3h'); ${DAY_VIEW}`, settle: true },
+  { name: 'day-closing', stage: `h.fixture('4h'); ${DAY_VIEW}`, settle: true },
+  // Last Call: a beacon over every patch left, every patch glowing, the banner; the map lists them, nearest first
+  { name: 'last-call', stage: LAST_CALL_VIEW, settle: true },
+  { name: 'last-call-map', stage: LAST_CALL_MAP, settle: true },
+  { name: 'last-call-map-tr', locale: 'tr', stage: LAST_CALL_MAP, settle: true },
+  // the last sprinkle: called home; the light narrowed to a spotlight and the counter at 1; plucked, the silence, the bell
+  { name: 'last-one', stage: CALL_HOME, settle: true },
+  { name: 'last-spot', stage: SPOTLIT, settle: true },
+  { name: 'last-plucked', stage: PLUCKED, settle: true },
   {
     name: 'edge',
     stage: `h.overlay('none');

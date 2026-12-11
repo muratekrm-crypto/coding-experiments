@@ -119,11 +119,27 @@ uniform float uBrightness;
 uniform vec3 uNeon;
 uniform vec4 uShade;    // a soft round shadow from something falling onto the glaze: world centre, radius in metres
 uniform float uShadeK;  // how dark at its middle (0: none)
+uniform vec4 uSpot;     // the light narrowed to a spotlight on the last sprinkle: world centre, radius in metres
+uniform float uSpotK;   // how far it has narrowed (0: not at all)
+uniform vec3 uSpotLevels; // at full narrowing: light outside the circle, on the room beyond the donut, inside the circle
 
-// The falling drip's shadow (render/moments.ts): 1 away from it, darker toward its middle.
+// The spotlight on the last sprinkle (render/spotlight.ts): a little more light inside its circle, less outside.
+float spotAt(vec3 p) {
+  if (uSpotK <= 0.0) return 1.0;
+  float inside = 1.0 - smoothstep(uSpot.w * 0.78, uSpot.w, length(p - uSpot.xyz));
+  return mix(1.0, mix(uSpotLevels.x, uSpotLevels.z, inside), uSpotK);
+}
+
+// ... and the room beyond the donut, under it.
+float spotRoom() {
+  return mix(1.0, uSpotLevels.y, uSpotK);
+}
+
+// The falling drip's shadow (render/moments.ts): 1 away from it, darker toward its middle; and the spotlight.
 float shadeAt(vec3 p) {
-  if (uShadeK <= 0.0) return 1.0;
-  return 1.0 - uShadeK * (1.0 - smoothstep(uShade.w * 0.3, uShade.w, length(p - uShade.xyz)));
+  float k = spotAt(p);
+  if (uShadeK <= 0.0) return k;
+  return k * (1.0 - uShadeK * (1.0 - smoothstep(uShade.w * 0.3, uShade.w, length(p - uShade.xyz))));
 }
 
 vec3 srgbToLinear(vec3 c) { return pow(c, vec3(2.2)); }

@@ -7,13 +7,16 @@ import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
-import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
+import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
+import { DaylightClock } from './daylight.ts';
+import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM } from './fx.ts';
@@ -121,7 +124,7 @@ function lightRig(): Record<string, IUniform> {
     const [r, g, b] = linearRgb(hex);
     return new Vector3(r * k, g * k, b * k);
   };
-  // the morning light; time of day follows progress once the full arc is built (content/daylight.ts)
+  // the morning light to begin with; the renderer follows progress from there (render/daylight.ts)
   const day = DAYLIGHT[0];
   return {
     uCamPos: { value: v3(0, 0, 0) },
@@ -139,6 +142,9 @@ function lightRig(): Record<string, IUniform> {
     uNeon: { value: col('#FF4FA3', day.neon) },
     uShade: { value: new Vector4(0, 0, 0, 1) },
     uShadeK: { value: 0 },
+    uSpot: { value: new Vector4(0, 0, 0, SPOT.wide) },
+    uSpotK: { value: 0 },
+    uSpotLevels: { value: v3(SPOT.dim, SPOT.room, SPOT.lift) },
   };
 }
 
@@ -157,6 +163,15 @@ function cellX(u: number): number {
 function cellY(v: number): number {
   return (v + V_MAX) / DV;
 }
+
+/** Share of the donut removed, 0 to 1: what the time of day follows. */
+function removedShare(sim: Sim): number {
+  return 1 - sim.s.remaining / TOTAL_SPRINKLES;
+}
+
+/** The neon's colour in the rig (linear), and the window sign's level in the morning (1 at closing time). */
+const NEON_PINK = linearRgb('#FF4FA3');
+const NEON_SIGN_MIN = 0.6;
 
 const _v3 = new Vector3();
 
@@ -231,6 +246,13 @@ export class GameRenderer {
   readonly moments: MomentsView;
   /** The key light's colour before the mug dims it. */
   private readonly keyBase: Vector3;
+  /** Last Call: a column of light over every unfinished tile. */
+  readonly beacons: Beacons;
+  /** Time of day: the light follows the share of the donut removed (content/daylight.ts). */
+  readonly daylight = new DaylightClock();
+  private readonly clearCol = new Color();
+  /** The light narrowed to a spotlight on the last sprinkle (render/spotlight.ts). */
+  readonly spot = new SpotlightClock();
   readonly glazier: GlazierView;
   readonly crew: CrewView;
   /** The trained flies. */
@@ -333,13 +355,14 @@ export class GameRenderer {
     this.crew = new CrewView(this.shared, false);
     this.swarm = new SwarmView(this.shared, this.fx.uCamRight, this.fx.uCamUp, false);
     this.backdrop = makeBackdrop(this.shared, false);
+    this.beacons = new Beacons(this.shared, linearRgb(STRAGGLER_GLOW), false);
 
     // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
     donut.mesh.renderOrder = 3;
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group, this.swarm.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -357,6 +380,12 @@ export class GameRenderer {
   /** Load a world: textures, the near field, and the Pass with its signs. */
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
+    // a shift loaded or begun starts in its own time of day at once
+    this.daylight.snap(removedShare(sim));
+    this.spot.snap(sim, sim.s.p.u, sim.s.p.v);
+    this.applySpot();
+    this.applyDaylight();
+    this.beacons.reset();
     this.field.reset();
     this.moments.reset();
     this.finds.reset();
@@ -386,6 +415,32 @@ export class GameRenderer {
     this.donut.uBlobCount.value = this.passBlobs;
     this.lanes.reset();
     this.atlas.redraw();
+  }
+
+  /** Copy the time of day's light into the shaders' uniforms (the key light is dimmed per frame by the mug). */
+  private applyDaylight(): void {
+    const l = this.daylight.now;
+    this.keyBase.set(...l.key);
+    (this.shared.uFillCol.value as Vector3).set(...l.fill);
+    (this.shared.uSkyCol.value as Vector3).set(...l.sky);
+    // under the spotlight the fog and the sky beyond go down with the room
+    const room = 1 + (SPOT.room - 1) * this.spot.share;
+    (this.shared.uFogCol.value as Vector3).set(...l.fog).multiplyScalar(room);
+    this.shared.uExposure.value = l.exposure;
+    const [r, g, b] = NEON_PINK;
+    (this.shared.uNeon.value as Vector3).set(r * l.neon, g * l.neon, b * l.neon);
+    // the sign in the window burns brighter toward closing time; it is never off
+    this.backdrop.uNeonLevel.value = NEON_SIGN_MIN + (1 - NEON_SIGN_MIN) * l.neon;
+    this.backdrop.uWindowCol.value.set(...l.window);
+    this.backdrop.uRoomTint.value.set(...l.room);
+    this.gl.setClearColor(this.clearCol.setRGB(l.clear[0] * room, l.clear[1] * room, l.clear[2] * room), 1);
+  }
+
+  /** The spotlight's circle and how far the light has narrowed (render/spotlight.ts). */
+  private applySpot(): void {
+    surfacePoint(this.spot.at.u, this.spot.at.v, 0, _p);
+    (this.shared.uSpot.value as Vector4).set(_p[0], _p[1], _p[2], this.spot.radius);
+    this.shared.uSpotK.value = this.spot.share;
   }
 
   /** The context came back: every GPU object is recreated from what the simulation holds. */
@@ -1112,6 +1167,10 @@ export class GameRenderer {
     this.moments.update(view.drip, view.fly, dt, { playerU: view.u, playerV: view.v, time: this.time });
     const flyShadow = this.moments.flyShadow(view.fly);
     if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
+    const spotMoved = this.spot.update(sim, view.u, view.v, dt);
+    if (spotMoved) this.applySpot();
+    if (this.daylight.update(removedShare(sim), dt) || spotMoved) this.applyDaylight();
+    this.beacons.update(sim, view.u, view.v, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
     const blobs = this.donut.uBlob.value as Vector4[];

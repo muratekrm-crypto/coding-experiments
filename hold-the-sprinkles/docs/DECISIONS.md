@@ -2399,3 +2399,76 @@ Numbered, newest last. One or two sentences of reasoning each.
     are known to mislead, and only for the levels whose worth comes from a tool used in long stints.
   - *Test.* `tests/rules/timeclock.test.ts`, "judges the Glazier and the swarm on the last ten minutes
     when two hold less of the Glazier (D167)": it fails without the rule.
+- **D168. Time of day on screen (M5, task M5c).**
+  - *Rule* (`src/content/daylight.ts`, `src/render/daylight.ts`). The stage is read from the share of the
+    donut removed, as the brief has it: morning to 1%, lunch to 10%, golden hour to 50%, closing time
+    after. When a step is crossed the light eases into the new stage over 6 display seconds. A shift
+    that is loaded or begun starts in its own stage at once. Each stage sets the key and fill lights,
+    the sky and fog, the street through the window, the tint of the room's walls and booths, the neon
+    and the exposure.
+  - *No darkness to manage.* Toward closing time the window goes to the street at night and the neon
+    comes up, but the key light grows stronger (1.35 to 1.75) and the exposure rises (0.82 to 0.92).
+    The glaze and the sprinkles are never lit below nine tenths of the morning on the way from one stage
+    to the next; the change is in the colour of the light and in the room, not in how well a sprinkle
+    can be seen.
+  - *Test.* `tests/rules/daylight.test.ts` (the stage by share, the start and the ease, the floor of
+    nine tenths); screens `day-morning`, `day-lunch`, `day-golden` and `day-closing` looked at.
+- **D169. Last Call on screen (M5, task M5c).**
+  - *Beacons* (`src/render/beacons.ts`). From Last Call until only the protected sprinkle is left, every
+    unfinished tile with anything left gets a soft column of light standing up from its middle: at most
+    512 of them, the nearest, looked at again every quarter second. Each column is drawn additively and
+    never into depth, so the donut's body hides those beyond it. Its foot is 0.2 m wide, and past 36 m
+    it widens so that it stays a few pixels across. Between 10 m and 4 m from the camera it fades out,
+    because there the patch itself is in plain view. With reduced flashing it does not pulse.
+    The first version was brighter and wider; seen end on, a row of them read as a glaring wall (screen
+    `last-call`, looked at). The fainter columns, with the steeper fade upward and the near fade, read
+    as a row of columns.
+  - *Stragglers glow.* From Last Call every unfinished tile's stragglers glow: the glow's share is 1,
+    whatever the stragglerGlow perk gives before then (`glowShareOf`).
+  - *The map lists what is left, nearest first* (`src/ui/lastcalldata.ts`). The map has a card with the
+    six nearest unfinished tiles (zone, count, distance) and rings on the placemat for them. Under the
+    rows a note reads "{n} more after these. {total} in all, plus the one Management is keeping." The
+    rules leave the protected sprinkle out of its tile's count, so the card's total is one less than the
+    counter, and the note says which one that is.
+  - *The banner and the sound.* The Last Call banner stays for 7 s (a milestone's stays 4.5 s), and a
+    bell rings three times. Banners are ranked: milestone, then Last Call, then "One left". A banner
+    still showing is not replaced by a lower-ranked one: a countdown milestone can fall on the same tick
+    as Last Call or as the last one, and it must not hide them.
+  - *Fixture.* The `lastCall` fixture stops 2,000 sprinkles short of Last Call (`LAST_CALL_SHORT` in
+    `tools/balance/fixtures.ts`), so that a screen sees it begin, with its banner and its bells.
+- **D170. The bell from the end on, the silence after the pluck, and the call (M5, task M5c).**
+  - *Offered from the end on.* The service bell stands 0.78 m from the ticket rail, and Interact takes
+    the nearest prop within reach. If the bell were offered all game, it would take Interact from the
+    rail wherever their reaches overlap. So Interact offers the bell only once the protected sprinkle is
+    the only one left (`src/app/interact.ts`). The rules still take a ring at any time; before the end
+    it is just a ring (D152).
+  - *The silence and the call* (`src/app/finale.ts`, the feedback table's row "After the pluck, 1.2 s of
+    silence, then the bell"). The pluck of the last sprinkle sends `cleared`. Once the pluck's own sound
+    has played (0.14 s), every sound and the music fade out and stay out until 1.2 s have passed. Then
+    the bell rings once by itself: the call. The
+    player's own ring at the Pass ends the shift ("The player rings the service bell"). A press at the
+    bell during the silence is not sent, so the silence is kept whole. After it, the prompt reads "Ring
+    the bell: order up", and a hint says to ring it if the player is not at the bell. A shift saved
+    after the pluck and before the bell has the call due at once when it is loaded, with no silence.
+  - *Test.* `tests/rules/finale.test.ts` (the `cleared` event, the bell from the end on and within
+    reach, the silence and the call once, the call due at once on a loaded shift); screen
+    `last-plucked` (no bell for 0.6 s after the pluck, the bell by 1.5 s).
+- **D171. The last sprinkle staged (M5, task M5c).**
+  - *The call home.* When the protected sprinkle becomes the only one left, a banner reads "One left /
+    Everything else has stopped". Interact offers the free ride home anywhere but the Pass. If the player
+    is more than 3 m from the last one, a waypoint is set on it, for those who would rather walk; the
+    waypoint is cleared by the pluck. Under the reticle the prompt reads "Pluck the last one".
+  - *Everything else stops, on screen too.* The flies leave: the swarm thins to nothing over 2.5 s. The
+    rail promises no rush. The Supply Locker's reminder is off. From then until the bell, Interact
+    offers no free inlet, post, colony or flag to put down, because nothing is left for them to work on.
+    After the bell it offers them again, so the clean donut keeps every mechanic.
+  - *The spotlight* (`src/render/spotlight.ts`; a term in the shared lighting chunk, so the glaze,
+    sprinkles, props, crew and moments all share it). Within 9 m of the last one the light narrows over
+    1.6 s from a wide circle to one of 1.1 m around it. Outside the circle the scene is lit at 26% and
+    the room at 22%; inside, at 115%. It opens again over 2.4 s once the player is more than 15 m away,
+    and after the bell. Between 9 and 15 m it holds where it is, so walking at the edge does not pump it.
+    The tool in the hand is drawn in its own scene and keeps its light.
+  - *The counter reads 1.* The counter shows every sprinkle left, the protected one included; the map's
+    card names the one it leaves out (D169).
+  - *Test.* `tests/rules/finale.test.ts` (the ride home, no placing until the bell, the spotlight's
+    narrowing, holding and opening); screens `last-one`, `last-spot` and `last-plucked` looked at.

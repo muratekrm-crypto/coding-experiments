@@ -54,6 +54,11 @@ export function tileGlows(sim: Sim, t: number, share: number): boolean {
   return share > 0 && rem > 0 && sim.s.tileDone[t] === 0 && rem <= Math.floor(share * sim.world.tileStart[t]);
 }
 
+/** The share of a tile's sprinkles at or under which its stragglers glow: the perk's, or every tile from Last Call on. */
+export function glowShareOf(sim: Sim): number {
+  return sim.s.lastCall >= 0 ? 1 : sim.d.stragglerGlow;
+}
+
 /** A tile's flags byte: what the rules say of it now, with the renderer's instanced bit kept. */
 function tileFlags(sim: Sim, t: number, old: number, share: number): number {
   return (old & TILE_FLAG_INSTANCED) | (sim.s.tileDone[t] ? TILE_FLAG_DONE : 0) | (tileGlows(sim, t, share) ? TILE_FLAG_GLOW : 0);
@@ -260,7 +265,7 @@ export class WorldTextures {
   setWorld(sim: Sim): void {
     const w = sim.world;
     const s = sim.s;
-    this.glowShare = sim.d.stragglerGlow;
+    this.glowShare = glowShareOf(sim);
     const lin = this.linBytes;
     const data = this.dataBytes;
     const cols = ZONES.map((z) => hexBytes(z.frosting));
@@ -395,8 +400,9 @@ export class WorldTextures {
    */
   sync(sim: Sim): void {
     // a perk taken or put back (or Last Call) changes which tiles glow: look at every one again
-    if (sim.d.stragglerGlow !== this.glowShare) {
-      this.glowShare = sim.d.stragglerGlow;
+    const glow = glowShareOf(sim);
+    if (glow !== this.glowShare) {
+      this.glowShare = glow;
       const data = this.dataBytes;
       for (let t = 0; t < TILES; t++) data[t * 4 + 1] = tileFlags(sim, t, data[t * 4 + 1], this.glowShare);
       this.dataDirty = true;

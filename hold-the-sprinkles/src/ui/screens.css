@@ -1054,8 +1054,36 @@
 }
 
 .map-bots.hidden,
+.map-left.hidden,
 .map .menu-link.hidden {
   display: none;
+}
+
+/* Last Call: what is left, nearest first; each row sets a waypoint */
+.map-left {
+  border-color: var(--butter-dark, #b8860b);
+}
+.map-left-list {
+  display: grid;
+  gap: 0.1rem;
+}
+.map .map-left-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  text-align: left;
+  font-size: 0.88rem;
+}
+.map-left-zone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-left-info {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 @media (max-width: 1000px) {

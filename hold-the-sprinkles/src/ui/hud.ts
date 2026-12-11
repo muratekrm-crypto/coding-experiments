@@ -64,6 +64,10 @@ export interface HudFrame {
   yaw: number;
   /** The waypoint set on the map, or null. */
   waypoint: { u: number; v: number } | null;
+  /** The silence after the last pluck is running (app/finale.ts): nothing is offered meanwhile. */
+  hush: boolean;
+  /** The donut is clean and the bell has not been rung yet. */
+  bellDue: boolean;
 }
 
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
@@ -76,6 +80,14 @@ const ICON_GAP = 2;
 const TARGET_EVERY = 0.5;
 /** How long a milestone's ticket banner hangs under the counter, seconds. */
 const BANNER_SECONDS = 4.5;
+/** Last Call's banner stays longer: it says where to look (and so does the call home when one is left). */
+const LAST_CALL_SECONDS = 7;
+type BannerKind = 'milestone' | 'lastCall' | 'lastOne';
+/** Which banner gives way to which while it is up: a higher rank is not replaced by a lower one. */
+const BANNER_RANK: Record<BannerKind, number> = { milestone: 0, lastCall: 1, lastOne: 2 };
+
+/** How long the call to ring the bell stays up when the player is not at it, seconds. */
+const RING_HINT_SECONDS = 8;
 
 /** A thing on the compass strip; `label` names it (with its distance, and `n` if it has one) or is null for a plain mark. */
 interface CompassMark {
@@ -244,6 +256,8 @@ export class Hud {
   private colonyHinted = false;
   readonly forkGauge: ForkGauge;
   private edgeTimer = 0;
+  /** The call to ring the bell has been made for this clean donut. */
+  private bellCalled = false;
   private first = true;
   private readonly counterValue: HTMLSpanElement;
 
@@ -413,6 +427,7 @@ export class Hud {
    */
   newShift(): void {
     this.hintQueue.length = 0;
+    this.bellCalled = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
     this.hintTimer = 0;
@@ -447,15 +462,28 @@ export class Hud {
     this.counter.flourish(reducedMotion);
     if (kind !== 'full') return;
     const tx = milestoneText(index);
-    this.bannerHead.textContent = tx.head;
-    this.bannerStars.innerHTML = `${STAR}<b>+${fmtInt(tx.stars)}</b>`;
-    this.bannerTitle.textContent = tx.title;
-    this.bannerLine.textContent = tx.line;
+    this.showBanner(tx.head, tx.stars, tx.title, tx.line, 'milestone');
+  }
+
+  /**
+   * The ticket banner under the counter: a milestone's, or Last Call's or the call home's (no stars).
+   * While the end's banners are up a milestone's does not replace them: a countdown milestone can land
+   * in the same tick as the call home, and the call says where to go (its stars are paid all the same).
+   */
+  private showBanner(head: string, stars: number | null, title: string, line: string, kind: BannerKind): void {
+    const up = this.banner.dataset.kind as BannerKind | undefined;
+    if (this.bannerTimer > 0 && up && BANNER_RANK[up] > BANNER_RANK[kind]) return;
+    this.bannerHead.textContent = head;
+    if (stars === null) this.bannerStars.textContent = '';
+    else this.bannerStars.innerHTML = `${STAR}<b>+${fmtInt(stars)}</b>`;
+    this.bannerTitle.textContent = title;
+    this.bannerLine.textContent = line;
+    this.banner.dataset.kind = kind;
     this.banner.classList.remove('show');
     void this.banner.offsetWidth;
     this.banner.classList.add('show');
     this.root.classList.add('banner-up');
-    this.bannerTimer = BANNER_SECONDS;
+    this.bannerTimer = kind === 'milestone' ? BANNER_SECONDS : LAST_CALL_SECONDS;
   }
 
   event(ev: SimEvent, sim?: Sim): void {
@@ -465,6 +493,18 @@ export class Hud {
         this.starsPop.textContent = '+' + fmtInt(this.starsPopN);
         this.starsPop.classList.add('show');
         this.starsPopTimer = 2;
+        break;
+      case 'lastCall':
+        this.showBanner(t('lastCall.head'), null, t('lastCall.title'), t('lastCall.line'), 'lastCall');
+        break;
+      case 'lastOne':
+        // everything else has stopped: the call home, and what the pouch and the hopper held, paid
+        this.showBanner(t('lastOne.head'), null, t('lastOne.title'), t('lastOne.line'), 'lastOne');
+        if (ev.mc > 0) {
+          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
+          this.moneyPop.classList.add('show');
+          this.popTimer = 2;
+        }
         break;
       case 'pluck':
         if (ev.index === 0) {
@@ -744,7 +784,12 @@ export class Hud {
     const tp = tutorialPrompt(f.sim, f.autoPour);
     const tutorial = tp ? t(tp.key, { key: keyMark(tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph) }) : '';
     if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
-    if (f.trip > 0) prompt = '';
+    // the bell is due: said once, where the player stands away from it (at it, its prompt says it)
+    if (f.bellDue && !this.bellCalled) {
+      this.bellCalled = true;
+      if (f.target?.t !== 'bell') this.showHint('hud.ringBell', RING_HINT_SECONDS);
+    } else if (!f.bellDue) this.bellCalled = false;
+    if (f.trip > 0 || f.hush) prompt = '';
     else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
       prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: keyMark(f.useGlyph), back: key });
@@ -754,6 +799,8 @@ export class Hud {
     else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
     else if (riding && s.hopperN >= d.hopperCap) prompt = t('hud.hopperFull');
     else if (!riding && s.pouchN >= cap) prompt = t('hud.pouchFull');
+    else if (f.target?.t === 'home') prompt = t('hud.home', { key });
+    else if (f.target?.t === 'bell') prompt = t(f.bellDue ? 'hud.bellEnd' : 'hud.bell', { key });
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
     else if (f.target?.t === 'clock') prompt = t('hud.openClock', { key });
     else if (f.target?.t === 'zip') prompt = t('hud.zip', { key });
@@ -763,8 +810,10 @@ export class Hud {
     else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
     else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
     else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
+    else if (s.remaining === 1 && s.lastOne >= 0 && f.sim.aim.ok && f.sim.aim.n > 0) prompt = t('hud.pluckLast', { key: keyMark(f.useGlyph) });
     else if (tp?.lead) prompt = tutorial;
-    else if (f.atCatalog) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
+    // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
+    else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
     else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
     else prompt = tutorial;
     if (prompt !== sh.prompt) {

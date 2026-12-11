@@ -88,7 +88,8 @@ export class TicketRail {
       this.sim = sim;
     }
     const rail = sim.s.rail;
-    const rush = sim.s.rush !== 0;
+    // the lunch rush waits for the next ticket; from the end on no ticket comes, so it is not promised
+    const rush = sim.s.rush !== 0 && sim.s.lastOne < 0;
     if (rush && this.rushLang !== this.lang) {
       setText(this.rushTag, t('rail.rush'));
       this.rushLang = this.lang;

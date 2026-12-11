@@ -478,8 +478,6 @@ describe('time of day', () => {
       ['golden', 0.5],
       ['closing', 1],
     ]);
-    // the morning is the light drawn today; the other stages come with the full arc
-    expect(DAYLIGHT.map((d) => !!d.planned)).toEqual([false, true, true, true]);
   });
 
   it('keeps every stage at least nine tenths as bright as the morning: there is no darkness to manage', () => {
@@ -490,8 +488,10 @@ describe('time of day', () => {
     };
     const light = (d: (typeof DAYLIGHT)[number]): number => (lum(d.key) + lum(d.fill) + lum(d.sky)) * d.exposure;
     for (const d of DAYLIGHT) {
-      for (const [hex] of [d.key, d.fill, d.sky, d.fog]) expect(hex, d.id).toMatch(/^#[0-9A-F]{6}$/);
+      for (const hex of [d.key[0], d.fill[0], d.sky[0], d.fog[0], d.window, d.room]) expect(hex, d.id).toMatch(/^#[0-9A-F]{6}$/);
       expect(light(d) / light(DAYLIGHT[0]), d.id).toBeGreaterThanOrEqual(0.9);
+      // the room may take the evening's tint, never its gloom
+      expect(lum([d.room, 1]), `${d.id} room`).toBeGreaterThanOrEqual(0.6);
     }
     // the neon comes up toward closing time
     for (let i = 1; i < DAYLIGHT.length; i++) expect(DAYLIGHT[i].neon).toBeGreaterThanOrEqual(DAYLIGHT[i - 1].neon);

@@ -16,6 +16,8 @@ export interface Volumes {
 }
 
 const MAX_VOICES = 24;
+/** A hush lets the sound that set it off ring this long before everything fades out, seconds. */
+const HUSH_AFTER = 0.14;
 
 export interface LoopHandle {
   setGain(g: number): void;
@@ -90,12 +92,25 @@ export class AudioEngine {
     this.applyVolumes();
   }
 
+  /** Everything silent (the pause after the last pluck), or back: the sound just started is let ring a moment first. */
+  private hushed = false;
+  setHush(on: boolean): void {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    if (!this.ctx || !this.master) return;
+    const t = this.ctx.currentTime;
+    const g = this.master.gain;
+    g.cancelScheduledValues(t);
+    if (on) g.setTargetAtTime(0, t + HUSH_AFTER, 0.05);
+    else this.applyVolumes();
+  }
+
   private applyVolumes(): void {
     if (!this.ctx || !this.master) return;
     const t = this.ctx.currentTime;
     // A perceptual curve: the sliders feel even.
     const curve = (x: number): number => x * x;
-    this.master.gain.setTargetAtTime(curve(this.vol.master), t, 0.02);
+    this.master.gain.setTargetAtTime(this.hushed ? 0 : curve(this.vol.master), t, 0.02);
     for (const [b, g] of this.buses) g.gain.setTargetAtTime(curve(this.vol[b]), t, 0.02);
   }
 

@@ -32,6 +32,8 @@ const glslRgb = (hex: string): string => `vec3(${linearRgb(hex).map((x) => x.toF
 const WORK_HOLD = 1.6;
 /** Rate at which a cloud's centre closes on where it is going, per second. */
 const FOLLOW_RATE = 2.6;
+/** Once everything else has stopped (the protected sprinkle the only one left), the flies leave over this long, seconds. */
+const REST_FADE = 2.5;
 /** Farther than this from where it should be (a trip, a new game), a cloud is simply put there, metres. */
 const SNAP = 25;
 
@@ -118,7 +120,7 @@ void main() {
   vec3 bodyCol = mix(${glslRgb('#3D3C40')}, ${glslRgb('#8C7B5A')}, bands * 0.4);
   bodyCol = mix(bodyCol, ${glslRgb('#8A1D12')}, eyes);
   vec3 col = mix(${glslRgb('#D8D3C6')}, bodyCol, body);
-  col = applyFog(col * diffuseLight(vec3(0.0, 1.0, 0.0)), length(uCamPos - vWorld));
+  col = applyFog(col * diffuseLight(vec3(0.0, 1.0, 0.0)) * spotAt(vWorld), length(uCamPos - vWorld));
   fragColor = vec4(finalize(col).rgb, a);
 }
 `;
@@ -156,6 +158,8 @@ export class SwarmView {
   private readonly uTime: IUniform<number> = { value: 0 };
   private readonly uCalm: IUniform<number> = { value: 0 };
   private seenSim: Sim | null = null;
+  /** How far the flies have gone off to rest at the end, 0..1. */
+  private rest = 0;
 
   constructor(shared: Record<string, IUniform>, camRight: IUniform, camUp: IUniform, hdr: boolean) {
     const quad = new BufferGeometry();
@@ -229,7 +233,10 @@ export class SwarmView {
         c.placed = false;
         c.hold = 0;
       }
+      this.rest = sim.s.lastOne >= 0 ? 1 : 0;
     }
+    // everything else stops at the end: the flies have nothing left to take and leave the last one alone
+    this.rest = sim.s.lastOne >= 0 ? Math.min(1, this.rest + dt / REST_FADE) : 0;
     if (!hasSwarm(sim)) {
       this.mesh.visible = false;
       this.drawn[0] = 0;
@@ -240,8 +247,9 @@ export class SwarmView {
     const total = Math.round(SWARM_CAP * Math.min(1, 0.25 + (0.75 * sim.d.flySwarm) / 1.1));
     const fs = followShare(sim);
     const ps = flagShare(sim);
-    const n0 = Math.round(total * fs);
-    const n1 = ps > 0 ? Math.min(SWARM_CAP - n0, Math.round(total * ps)) : 0;
+    const keep = 1 - this.rest;
+    const n0 = Math.round(total * fs * keep);
+    const n1 = ps > 0 ? Math.min(SWARM_CAP - n0, Math.round(total * ps * keep)) : 0;
     this.drawn[0] = n0;
     this.drawn[1] = n1;
     const counts = this.uCount.value;
