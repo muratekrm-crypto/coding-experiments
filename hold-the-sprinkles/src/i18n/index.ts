@@ -3,6 +3,7 @@
 
 import { CATALOG, BRANCHES, type Branch, type CatalogItem } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
+import { CONTROL_ROWS, HANDBOOK } from '../content/handbook.ts';
 import { MILESTONES } from '../content/milestones.ts';
 import { PERKS } from '../content/perks.ts';
 import type { StatKey, StatUnit } from '../content/stats.ts';
@@ -164,6 +165,14 @@ export const findKey = (find: number, part: FindPart): StrKey => k(`find.${FINDS
 /** A stat that a find's small bonus raises, in plain words ("Pluck rate"). */
 export const statNameKey = (stat: StatKey): StrKey => k(`stat.${stat}`);
 
+/**
+ * Employee Handbook pages: the title and each line (hb.<id>.title, hb.<id>.l1 and on), and the
+ * name of each row of the controls page (hb.ctl.<row>).
+ */
+export const hbTitleKey = (page: number): StrKey => k(`hb.${HANDBOOK[page].id}.title`);
+export const hbLineKey = (page: number, line: number): StrKey => k(`hb.${HANDBOOK[page].id}.l${line}`);
+export const hbControlKey = (row: number): StrKey => k(`hb.ctl.${CONTROL_ROWS[row].id}`);
+
 /** The string that prints a value in each unit; null where the bare number is enough. */
 export const UNIT_KEYS: Record<StatUnit, StrKey | null> = {
   flag: null,
@@ -192,6 +201,11 @@ export function tableKeys(): StrKey[] {
   for (let i = 0; i < PERKS.length; i++) if (!PERKS[i].planned) out.push(perkKey(i, 'name'), perkKey(i, 'rule'), perkKey(i, 'flavour'));
   for (let i = 0; i < MILESTONES.length; i++) if (!MILESTONES[i].planned) out.push(milestoneLineKey(i));
   for (let i = 0; i < FINDS.length; i++) out.push(findKey(i, 'name'), findKey(i, 'line'), statNameKey(FINDS[i].bonus.stat));
+  for (let i = 0; i < HANDBOOK.length; i++) {
+    out.push(hbTitleKey(i));
+    for (let l = 1; l <= HANDBOOK[i].lines; l++) out.push(hbLineKey(i, l));
+  }
+  for (let i = 0; i < CONTROL_ROWS.length; i++) out.push(hbControlKey(i));
   for (let i = 0; i < TOOLS.length; i++) out.push(toolNameKey(i));
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {
@@ -206,6 +220,7 @@ export function tableKeys(): StrKey[] {
 export const fmtInt = (n: number): string => F.fmtInt(n, locale);
 export const fmtFixed = (x: number, decimals: number): string => F.fmtFixed(x, decimals, locale);
 export const fmtMoney = (mc: number): string => F.fmtMoney(mc, locale);
+export const fmtMoneyExact = (mc: number): string => F.fmtMoneyExact(mc, locale);
 export const fmtPrice = (mc: number): string => F.fmtPrice(mc, locale);
 export const fmtCount = (n: number): string => F.fmtCount(n, locale);
 export const fmtRate = (x: number): string => F.fmtRate(x, locale);

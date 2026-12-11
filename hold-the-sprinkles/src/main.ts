@@ -33,6 +33,8 @@ import { TimeClockScreen } from './ui/timeclock.ts';
 import { TicketsScreen } from './ui/tickets.ts';
 import { PerksScreen } from './ui/perks.ts';
 import { LostFoundScreen } from './ui/lostfound.ts';
+import { HandbookScreen } from './ui/handbook.ts';
+import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
 import { applyScale } from './ui/scale.ts';
 import { moveFocus } from './ui/focusnav.ts';
@@ -41,7 +43,7 @@ import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
 import { ShiftManager } from './app/shift.ts';
 import { Slots } from './app/slots.ts';
-import { pristineParts } from './app/save.ts';
+import { pristineParts, type UiMemory } from './app/save.ts';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -211,6 +213,15 @@ async function boot(): Promise<void> {
     device: () => input.device,
     glyph: (a) => input.glyph(a),
   });
+  const handbook = new HandbookScreen(ui, {
+    sim: () => game.sim,
+    close: () => screens.close(),
+    device: () => input.device,
+    glyph: (a) => input.glyph(a),
+    bindings: () => input.getBindings(),
+    codeLabel: (code) => input.codeLabel(code),
+    autoPour: () => settings.s.autoPour,
+  });
   const map = new MapScreen(ui, {
     sim: () => game.sim,
     send: (cmd) => controls.queue(cmd),
@@ -232,8 +243,9 @@ async function boot(): Promise<void> {
   const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
   /** When the shift was left (the page hidden), to credit the crew's time on return. */
   const awayWatch = new AwayWatch();
-  // Settings and Credits open over the title or the break card and go back there.
-  const openOver = (screen: SettingsScreen | CreditsScreen, base: 'title' | 'pause'): void => {
+  // Settings and Credits open over the title or the break card and go back there; the
+  // Employee Handbook opens over the break card too.
+  const openOver = (screen: SettingsScreen | CreditsScreen | HandbookScreen, base: 'title' | 'pause'): void => {
     if (base === 'title') title.root.inert = true;
     screens.open(screen, base);
   };
@@ -275,7 +287,9 @@ async function boot(): Promise<void> {
   game.parts.screenOpen = () => screens.current !== null;
   game.parts.uiMemory = () => {
     const w = game.waypoint;
-    return w ? { seenLocker: catalog.seenLocker, visited: [...catalog.visited], waypoint: [w.u, w.v] } : { seenLocker: catalog.seenLocker, visited: [...catalog.visited] };
+    const m: UiMemory = { seenLocker: catalog.seenLocker, visited: [...catalog.visited], read: [...handbook.read] };
+    if (w) m.waypoint = [w.u, w.v];
+    return m;
   };
   game.parts.lockerSeen = () => catalog.seenLocker;
   game.parts.onFrame = (dt) => {
@@ -285,8 +299,23 @@ async function boot(): Promise<void> {
     tickets.frame(dt);
     perks.frame(dt);
     lostFound.frame(dt);
+    handbook.frame(dt);
     if (mode === 'play') {
       shift?.log.frame(game.sim);
+      // A page issued in the Employee Handbook: a dot on the break card's Handbook button until
+      // it has been opened, and a notice naming it. The notice waits behind any hint about what
+      // just happened, and names every page issued while it waited that is still unread. The
+      // pad has no button free for the handbook, so its notice points to the break card.
+      if (handbook.newlyIssued(game.sim).length > 0) {
+        hud.queueNotice('handbook', 6, () => {
+          const pages = handbook.takeNews();
+          if (pages.length === 0) return null;
+          const pad = input.device === 'pad';
+          const h = issuedHint(pages, pad);
+          return { key: h.key, params: { title: h.title, n: h.n, key: input.glyph(pad ? 'pause' : 'handbook') } };
+        });
+      }
+      hud.setPauseNew('handbook', handbook.unreadCount(game.sim) > 0);
       // a waypoint walked to has done its job
       const w = game.waypoint;
       const p = game.sim.s.p;
@@ -333,6 +362,7 @@ async function boot(): Promise<void> {
         for (const b of memory.visited) if ((BRANCHES as readonly string[]).includes(b)) catalog.visited.add(b as Branch);
         if (memory.waypoint) game.waypoint = { u: memory.waypoint[0], v: memory.waypoint[1] };
       }
+      handbook.begin(memory?.read ?? []);
       if (screens.current) screens.close();
       title.hide();
       hud.root.classList.remove('title-open');
@@ -399,6 +429,18 @@ async function boot(): Promise<void> {
     }
     it.cancel();
     screens.open(tickets);
+  };
+
+  // The Employee Handbook: its key opens and closes it, at work or on the break card, where
+  // it opens over the card and closing it goes back there. The break card also has a button.
+  const toggleHandbook = (): void => {
+    if (screens.current === handbook) {
+      screens.close();
+      return;
+    }
+    it.cancel();
+    if (onBreak && !screens.current) openOver(handbook, 'pause');
+    else screens.open(handbook);
   };
 
   const toggleCatalog = (): void => {
@@ -490,6 +532,7 @@ async function boot(): Promise<void> {
   hud.onPause = (a) => {
     if (mode !== 'play') return;
     if (a === 'settings') openOver(settingsScreen, 'pause');
+    else if (a === 'handbook') openOver(handbook, 'pause');
     else if (a === 'export') void shift?.exportCurrent();
     else void shift?.leave();
   };
@@ -547,9 +590,11 @@ async function boot(): Promise<void> {
     hud.setOverlay('prompt');
     syncRunning();
   };
-  // The gamepad on the title and on the break card (screens take their own navigation).
+  // The gamepad on the title and on the break card (screens take their own navigation, and
+  // what a screen took is not used again here: B closing a screen opened from the break card
+  // goes back to the card, not on to work).
   input.onUiNav((n) => {
-    if (screens.current) return;
+    if (screens.current || screens.navTaken) return;
     if (mode === 'title') {
       title.nav(n);
       return;
@@ -581,7 +626,8 @@ async function boot(): Promise<void> {
       else if (a === 'moveR') title.nav('right');
       return;
     }
-    // the break card is a menu of its own: the catalog, the map, the tickets and the lane lock wait for work
+    // the break card is a menu of its own: the catalog, the map, the tickets and the lane lock
+    // wait for work (the handbook does not)
     if (onBreak && (a === 'catalog' || a === 'map' || a === 'tickets' || a === 'laneLock')) return;
     switch (a) {
       case 'pause':
@@ -596,6 +642,9 @@ async function boot(): Promise<void> {
         break;
       case 'tickets':
         toggleTickets();
+        break;
+      case 'handbook':
+        toggleHandbook();
         break;
       case 'laneLock':
         // toggled only in play; in a menu the same key or button is the menu's own (the map's X)
@@ -627,6 +676,7 @@ async function boot(): Promise<void> {
     tickets.relabel();
     perks.relabel();
     lostFound.relabel();
+    handbook.relabel();
     settingsScreen.relabel();
     creditsScreen.relabel();
     awayReceipt.relabel();
@@ -699,11 +749,12 @@ async function boot(): Promise<void> {
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
-    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
+    const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt } as const;
     m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
         if (name === 'settings' || name === 'credits') openOver(named[name], mode === 'title' ? 'title' : 'pause');
+        else if (name === 'handbook' && onBreak && !screens.current) openOver(handbook, 'pause');
         else screens.open(named[name]);
       },
       close: () => screens.close(),
@@ -718,6 +769,8 @@ async function boot(): Promise<void> {
       mapClient: (x, y) => map.client(x, y),
       mapPoke: (alt) => map.poke(alt),
       mapZoom: (z) => map.zoomTo(z),
+      handbookPeek: () => handbook.peek(),
+      handbookTurn: (id) => handbook.turnToId(id),
     }, {
       mode: () => mode,
       card: (m) => {

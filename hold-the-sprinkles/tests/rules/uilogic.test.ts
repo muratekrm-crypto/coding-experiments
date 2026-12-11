@@ -10,6 +10,7 @@ import { antMarch } from '../../src/render/placed.ts';
 import { R_TUBE, ringAt } from '../../src/sim/geom.ts';
 import { buy, requirementsMet } from '../../src/sim/index.ts';
 import { NEAR_SHARE, branchOpen, rowState, visibleItems } from '../../src/ui/catalog.ts';
+import { enqueue } from '../../src/ui/hintqueue.ts';
 import { newSim } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
@@ -165,5 +166,32 @@ describe('the interface memory in a save', () => {
     expect(readUi({ visited: [], waypoint: ['1', 0] })).toEqual({ seenLocker: false, visited: [] });
     expect(readUi({ visited: [], waypoint: [1, 0, 2] })).toEqual({ seenLocker: false, visited: [] });
     expect(readUi({ visited: Array.from({ length: 40 }, (_, k) => `p${k}`) })!.visited).toHaveLength(16);
+    // the Employee Handbook pages opened: strings only, and a save from before the handbook has none
+    expect(readUi({ visited: [], read: ['brush', 4, 'ants', null] })).toEqual({ seenLocker: false, visited: [], read: ['brush', 'ants'] });
+    expect(readUi({ visited: [], read: 'brush' })).toEqual({ seenLocker: false, visited: [] });
+    expect(readUi({ visited: [], read: ['x'.repeat(33), 'fork'] })!.read).toEqual(['fork']);
+    expect(readUi({ visited: [], read: Array.from({ length: 90 }, (_, k) => `p${k}`) })!.read).toHaveLength(64);
+  });
+});
+
+describe('the hints waiting under the counter', () => {
+  const ids = (q: { id: string }[]): string[] => q.map((w) => w.id);
+
+  it('show in the order they came, a notice that can wait behind every hint queued before or after it, nothing twice', () => {
+    const q: { id: string; low: boolean }[] = [];
+    expect(enqueue(q, { id: 'hint.firstStar', low: false })).toBe(true);
+    expect(enqueue(q, { id: 'handbook', low: true })).toBe(true);
+    // the first find's hint, queued after the notice, still goes before it
+    expect(enqueue(q, { id: 'hint.firstFind', low: false })).toBe(true);
+    expect(enqueue(q, { id: 'hint.fork', low: false })).toBe(true);
+    expect(ids(q)).toEqual(['hint.firstStar', 'hint.firstFind', 'hint.fork', 'handbook']);
+    // one already waiting is not queued again: the notice waiting covers the pages issued meanwhile
+    expect(enqueue(q, { id: 'handbook', low: true })).toBe(false);
+    expect(enqueue(q, { id: 'hint.fork', low: false })).toBe(false);
+    expect(ids(q)).toEqual(['hint.firstStar', 'hint.firstFind', 'hint.fork', 'handbook']);
+    // two notices keep their own order, behind the hints
+    expect(enqueue(q, { id: 'other', low: true })).toBe(true);
+    expect(enqueue(q, { id: 'hint.colonyMoved', low: false })).toBe(true);
+    expect(ids(q)).toEqual(['hint.firstStar', 'hint.firstFind', 'hint.fork', 'hint.colonyMoved', 'handbook', 'other']);
   });
 });

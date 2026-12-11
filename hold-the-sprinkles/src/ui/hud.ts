@@ -16,6 +16,7 @@ import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
+import { enqueue, type Waiting } from './hintqueue.ts';
 import { POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { ForkGauge } from './forkgauge.ts';
@@ -118,9 +119,16 @@ const PANEL_KEYS: Record<Who, StrKey> = {
  * the world keeps running). The card itself does not stop anything: main.ts does.
  */
 export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
+
+/** A hint waiting its turn under the counter. */
+interface QueuedHint extends Waiting {
+  secs: number;
+  /** Its words, made when it shows; null when there is nothing left to say. */
+  make: () => { key: StrKey; params?: Params } | null;
+}
 /** What the break card offers besides getting back to work. */
-export type PauseAction = 'settings' | 'export' | 'leave';
-const PAUSE_KEYS: Record<PauseAction, StrKey> = { settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
+export type PauseAction = 'handbook' | 'settings' | 'export' | 'leave';
+const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
 
 /** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
 function owedText(mc: number): string {
@@ -219,8 +227,8 @@ export class Hud {
   private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '' };
   private popTimer = 0;
   private hintTimer = 0;
-  /** Hints waiting for the one on screen to go, oldest first (queueHint). */
-  private readonly hintQueue: { key: StrKey; secs: number; params?: Params }[] = [];
+  /** Hints waiting for the one on screen to go, in the order they show (queueHint, queueNotice). */
+  private readonly hintQueue: QueuedHint[] = [];
   /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
   private forkHintDue = false;
   /** The first housefly's hint has been shown (once a session). */
@@ -315,7 +323,7 @@ export class Hud {
     this.overlayBtn.type = 'button';
     // The break card: a click anywhere else gets back to work; these do not.
     const row = el('div', 'overlay-actions', card);
-    for (const a of ['settings', 'export', 'leave'] as const) {
+    for (const a of ['handbook', 'settings', 'export', 'leave'] as const) {
       const b = el('button', 'overlay-action', row);
       b.type = 'button';
       b.dataset.pause = a;
@@ -360,6 +368,11 @@ export class Hud {
     return this.overlayMode;
   }
 
+  /** A dot on a break card button: the handbook has a page not yet opened. */
+  setPauseNew(a: PauseAction, on: boolean): void {
+    this.pauseBtns.get(a)?.classList.toggle('has-new', on);
+  }
+
   /** A short hint under the counter, gone after a few seconds. */
   showHint(key: StrKey, seconds = 5): void {
     this.showText(t(key), seconds);
@@ -369,12 +382,22 @@ export class Hud {
    * A hint that waits its turn: shown at the end of this frame if nothing else
    * is on screen by then, or once what is there has gone (the first find's
    * hint must not be lost under the first star's, which comes with it). Queued
-   * hints show one after another in the order they came; one already waiting is
-   * not queued twice.
+   * hints show one after another in the order they came, ahead of any notice
+   * still waiting (queueNotice); one already waiting is not queued twice.
    */
   queueHint(key: StrKey, seconds = 5, params?: Params): void {
-    if (this.hintQueue.some((q) => q.key === key)) return;
-    this.hintQueue.push({ key, secs: seconds, params });
+    enqueue(this.hintQueue, { id: key, secs: seconds, make: () => ({ key, params }), low: false });
+  }
+
+  /**
+   * A notice that can wait (a new page in the Employee Handbook): queued like a
+   * hint, but a hint queued after it while it waits still goes first, as that
+   * one belongs to what just happened. Its words are made when it shows
+   * (`make`; null when there is nothing left to say), so the one notice waiting
+   * under `id` covers whatever happened meanwhile: it is not queued twice.
+   */
+  queueNotice(id: string, seconds: number, make: () => { key: StrKey; params?: Params } | null): void {
+    enqueue(this.hintQueue, { id, secs: seconds, make, low: true });
   }
 
   /** As showHint, with text that is already filled in. */
@@ -739,9 +762,13 @@ export class Hud {
       this.forkHintDue = false;
       this.queueHint('hint.fork', 8, { key: f.forkGlyph });
     }
-    // a hint that waits for its turn shows once the one on screen has gone
-    const next = this.hintTimer <= 0 ? this.hintQueue.shift() : undefined;
-    if (next) this.showText(t(next.key, next.params), next.secs);
+    // a hint that waits for its turn shows once the one on screen has gone (a notice with
+    // nothing left to say by then is passed over)
+    while (this.hintTimer <= 0 && this.hintQueue.length > 0) {
+      const next = this.hintQueue.shift()!;
+      const said = next.make();
+      if (said) this.showText(t(said.key, said.params), next.secs);
+    }
   }
 
   /** The stars tag: free stars, shown from the first star on; the first star earned in a game says where to spend it. */

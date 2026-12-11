@@ -21,8 +21,7 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The Employee Handbook screen (task 54d): a controls page, then a page for each system as it appears;
-  then the 15-minute real-input test following the tutorial tickets (D115).
+- The 15-minute real-input test following the tutorial tickets (D115).
 - The balance refit D121 left to this pass and D143 diagnosed, after 54c's perks: unlocks and
   certificates to their planned times, rate and value rows to the payback target from the minute they
   open, judged on seeds 101 to 120 as well as the matrix's five (`tools/balance/fit.ts`).
@@ -193,8 +192,34 @@
   measures as changes. Tests: tests/e2e/perkview.spec.ts (four), the radar's places in
   tests/rules/ticketdata.test.ts, the shots 'straggler-glow', 'ticket-radar', 'colony-move' and
   'fork-candy' (docs/screenshots/m4/, opened).
+- The Employee Handbook (D145): H opens it (the pad opens it from the break card's new Handbook
+  button); 29 pages in the order a shift meets the systems, the first nine from the start (the
+  employment contract among them, management's third voice beside the tickets and the rules), the rest
+  issued as each system appears (a stat, the first star, the first find, each moment, the first candy
+  zone's certificate), the rest of the binder folded into one line of the index. The controls page
+  shows every control as bound now, keyboard and mouse beside the gamepad. Each page explains its
+  system in a few plain lines, with the shift's own numbers (perks included) and keys, and most end on
+  management's numbered rule, typed apart as a memo. A new page has one hint and a still dot in the
+  index and on the break card until it is opened; pages read are kept with the save. The hint is a
+  notice that waits behind any hint about what just happened and names every page issued while it
+  waited (`Hud.queueNotice`, ui/hintqueue.ts). Up and down read
+  on (a long page scrolls first), left and right turn. Fixed on the way: B that closed a screen opened
+  from the break card also ended the break (`Screens.navTaken`). Tests: tests/content/handbook.test.ts,
+  tests/rules/handbookdata.test.ts, the save field in tests/rules/uilogic.test.ts,
+  tests/e2e/handbook.spec.ts (three, by real keys, clicks and gamepad buttons), the shots 'handbook',
+  'handbook-tr', 'handbook-contract', 'handbook-page', 'handbook-page-tr' and the break card's
+  'pause' and 'pause-tr' (docs/screenshots/m4/, opened). A content test now fails if a planned unlock
+  or moment is built without a page.
+- The whole browser suite, run after the handbook (D146). Three time-away tests had drifted with the
+  two-hour fixture: the player rides the Glazier at 2:00 and it coasted after loading, and the one
+  suction post had just cleared its circle. Their stage now moves the idle post on the map to work and
+  lets the Glazier stop first, with every check kept. The moments tests and the colony test now wait
+  for the hint line to clear after their purchases (`hintsDone` in tests/e2e/stage.ts). Then all 112
+  browser tests passed (27.5 minutes), and `npm run check` (10 of 10 steps, 181 s).
 
 ### Open in M4
+- The mouse's key labels (LMB, RMB, MMB, Wheel) are English in Turkish too, wherever a key is named
+  (prompts, hints, the handbook's controls page); M6's Turkish pass decides on them.
 - The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the
   interface pass in M6 may show the fork there instead.
 - The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D

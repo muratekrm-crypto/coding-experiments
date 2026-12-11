@@ -7,7 +7,9 @@
 // went backwards) is tested in tests/rules/away.test.ts.
 
 import type { Page } from '@playwright/test';
+import { applyCommand, geom, hashState, postIdle, spotRefusal, tilesInRange } from '../../src/sim/index.ts';
 import { SRC_ANTS, SRC_BOTS, SRC_POSTS, isPlayerSource } from '../../src/sim/state.ts';
+import { buildFixture } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
 
 interface State {
@@ -39,17 +41,77 @@ async function show(page: Page, at: number, ms: number): Promise<void> {
   });
 }
 
+interface Staging {
+  /** The fixture's state hash: the page must have built the same shift. */
+  hash: string;
+  /** Map moves for the posts that have cleared their circles, each to where its circle holds the most work. */
+  moves: { index: number; u: number; v: number }[];
+}
+
+let staging: Staging | null = null;
+
+/**
+ * Two hours into the reference shift the ants and busbots are at work, but its
+ * suction post has just cleared its circle (the reference player moves it on
+ * the map a minute later). So the shift is left the way a player who wants
+ * every crew at work would leave it: the post moved on the map first, to the
+ * spot where its circle holds the most work. The spot is found here in Node
+ * on the same fixture, which the page builds to the same hash.
+ */
+function stage(): Staging {
+  if (staging) return staging;
+  const { sim } = buildFixture('2h');
+  const s = sim.s;
+  const hash = hashState(s);
+  const work = (u: number, v: number): number => {
+    let n = 0;
+    for (const t of tilesInRange(u, v, sim.d.postRadius)) if (s.tileDone[t] === 0 && s.zoneCert[sim.world.tileZone[t]] === 1) n += s.tileRem[t];
+    return n;
+  };
+  const moves: Staging['moves'] = [];
+  for (let i = 0; i < s.inlets.length; i++) {
+    if (s.inlets[i].kind !== 2 || !postIdle(sim, i)) continue;
+    let best = { u: 0, v: 0, n: 0 };
+    for (let t = 0; t < s.tileRem.length; t++) {
+      const u = geom.tileCenterU(t);
+      const v = geom.tileCenterV(t);
+      if (spotRefusal(sim, 'post', u, v, i) !== null) continue;
+      const n = work(u, v);
+      if (n > best.n) best = { u, v, n };
+    }
+    if (!applyCommand(sim, { t: 'move', kind: 'post', index: i, u: best.u, v: best.v })) throw new Error(`post ${i}: no spot to move it to`);
+    moves.push({ index: i, u: best.u, v: best.v });
+  }
+  staging = { hash, moves };
+  return staging;
+}
+
+/**
+ * The fixture in the page, its idle posts moved, and its state once the
+ * Glazier the reference player was riding has rolled to a stop (it coasts a
+ * moment with no one at the controls: the player's own work, not the crew's).
+ */
+const leaveReady = (page: Page, st: Staging): Promise<State> =>
+  page.evaluate((st) => {
+    const h = window.__hts!;
+    if (h.fixture('2h').hash !== st.hash) throw new Error('the page built another shift than Node did');
+    for (const m of st.moves) {
+      if (!h.command({ t: 'move', kind: 'post', index: m.index, u: m.u, v: m.v })) throw new Error(`post ${m.index} was not moved`);
+    }
+    h.overlay('none');
+    const rideV = (): number => (h.state().player as { rideV: number }).rideV;
+    for (let i = 0; i < 20 && rideV() !== 0; i++) h.advance(0.5);
+    if (rideV() !== 0) throw new Error('the Glazier did not stop');
+    return h.state();
+  }, st) as unknown as Promise<State>;
+
 /** A fresh shift two hours in (ants, busbots and posts at work), on screen, and its state. */
 async function twoHoursIn(page: Page): Promise<State> {
+  const st = stage();
   await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
-  return (await page.evaluate(() => {
-    const h = window.__hts!;
-    h.fixture('2h');
-    h.overlay('none');
-    return h.state();
-  })) as unknown as State;
+  return leaveReady(page, st);
 }
 
 /** What the player's own tools removed, and what the crew did. */
@@ -89,14 +151,10 @@ async function checkAway(page: Page, before: State, minutes: number): Promise<vo
 }
 
 test('a shift continued twenty minutes after its last save: the crew worked meanwhile, and the receipt says what they did', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
-  await page.goto('./?test=1&fresh&preset=test');
-  await page.waitForFunction(() => window.__hts?.ready === true);
   // two hours into the reference shift: ants, busbots and posts at work; saved
+  await twoHoursIn(page);
   const saved = await page.evaluate(async () => {
     const h = window.__hts!;
-    h.fixture('2h');
-    h.overlay('none');
     if (!(await h.save())) throw new Error('the save failed');
     return { at: Date.now(), s: h.state() as unknown };
   });

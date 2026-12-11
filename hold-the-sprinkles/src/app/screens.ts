@@ -30,16 +30,27 @@ export class Screens {
   private readonly hud: Hud;
   /** Called after a screen closes, with what it returned to. */
   onClose: ((base: ScreenBase) => void) | null = null;
+  private navToScreen = false;
 
   constructor(input: Input, controls: Controls, hud: Hud) {
     this.input = input;
     this.controls = controls;
     this.hud = hud;
     input.onUiNav((n) => {
+      this.navToScreen = this.current !== null;
       if (!this.current) return;
       if (n === 'back') this.close();
       else this.current.nav(n);
     });
+  }
+
+  /**
+   * The gamepad navigation being handed out went to a screen, which may have
+   * closed on it. Listeners after this one leave it alone: B that closes a
+   * screen opened from the break card must not also end the break.
+   */
+  get navTaken(): boolean {
+    return this.navToScreen;
   }
 
   open(screen: Screen, base: ScreenBase = 'play'): void {

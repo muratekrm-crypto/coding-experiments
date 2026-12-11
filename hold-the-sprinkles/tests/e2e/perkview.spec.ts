@@ -26,7 +26,7 @@ import { BTN_FORK } from '../../src/sim/index.ts';
 import { CARRY_LIFT, CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
 import { decodePng, type Image } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
-import { ALL_CERTS, COMPASS_CLEAR, own } from './stage.ts';
+import { ALL_CERTS, COMPASS_CLEAR, hintsDone, own } from './stage.ts';
 
 interface State {
   context: string;
@@ -265,11 +265,16 @@ test('colonies on the move: taken at the Pass, a colony with nothing left in rea
   const cu = 30 / R_MAJOR;
   const cv = 0.05;
   const reach = [...tilesInRange(cu, cv, STAT_DEFAULTS.antRange)];
+  // the first stars, and the hints they bring (the stars', the handbook's notice of new pages), have had their turn
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.crewRemove(60_000);
+    h.advance(6, 4);
+  });
+  await hintsDone(page);
   await page.evaluate(
     ([cu, cv, rt, ring, reach]) => {
       const h = window.__hts!;
-      h.crewRemove(60_000);
-      h.advance(6, 4);
       h.teleport(0, 0.6 / rt);
       if (!h.command({ t: 'perk', id: 'colonyMove', on: true })) throw new Error('could not take the rule');
       if (!h.command({ t: 'place', kind: 'colony', u: cu, v: cv })) throw new Error('colony refused');

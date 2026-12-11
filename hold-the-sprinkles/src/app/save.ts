@@ -20,6 +20,8 @@ export interface UiMemory {
   visited: string[];
   /** The waypoint set on the map, [u, v] in radians, if one is set. */
   waypoint?: [number, number];
+  /** Employee Handbook pages opened (ids): a page read stays read, and its dot does not come back. */
+  read?: string[];
 }
 
 /** Presentation state saved with the game: where the camera looked, what the interface remembers. */
@@ -144,13 +146,14 @@ export async function restore(rec: SaveRecord, worldFor: (seed: number) => World
 /** Interface memory from a save, or nothing if it is missing or malformed. */
 export function readUi(raw: unknown): UiMemory | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const r = raw as { seenLocker?: unknown; visited?: unknown; waypoint?: unknown };
+  const r = raw as { seenLocker?: unknown; visited?: unknown; waypoint?: unknown; read?: unknown };
   const visited = Array.isArray(r.visited) ? r.visited.filter((x): x is string => typeof x === 'string').slice(0, 16) : [];
   const out: UiMemory = { seenLocker: r.seenLocker === true, visited };
   const w = r.waypoint;
   if (Array.isArray(w) && w.length === 2 && typeof w[0] === 'number' && typeof w[1] === 'number' && Number.isFinite(w[0]) && Math.abs(w[1]) <= V_MAX) {
     out.waypoint = [w[0], w[1]];
   }
+  if (Array.isArray(r.read)) out.read = r.read.filter((x): x is string => typeof x === 'string' && x.length <= 32).slice(0, 64);
   return out;
 }
 

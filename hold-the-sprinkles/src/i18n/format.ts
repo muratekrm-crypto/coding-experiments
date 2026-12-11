@@ -81,6 +81,13 @@ export function fmtMoney(mc: number, locale: Locale): string {
   return '$' + fmtCompact(Math.floor(cents / 100), locale);
 }
 
+/** Dollars and cents however large, never compact ("$314,159.26"): for a sum written out in full. */
+export function fmtMoneyExact(mc: number, locale: Locale): string {
+  const cents = Math.floor(mc / 1000);
+  if (cents < 0) return '-' + fmtMoneyExact(-mc, locale);
+  return '$' + fmtInt(Math.floor(cents / 100), locale) + SEP[locale].dec + String(cents % 100).padStart(2, '0');
+}
+
 /** Whole dollars when the cents are zero ("$5"), otherwise as fmtMoney. Used for prices. */
 export function fmtPrice(mc: number, locale: Locale): string {
   const cents = Math.floor(mc / 1000);

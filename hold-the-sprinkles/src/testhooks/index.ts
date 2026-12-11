@@ -24,6 +24,7 @@ import { PERKS } from '../content/perks.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
 import { MOMENTS } from '../content/moments.ts';
+import type { HandbookPeek } from '../ui/handbook.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
@@ -143,6 +144,10 @@ export interface TestHooks {
   mapPoke(alt: boolean): void;
   /** Zoom the map to a level (1, 2, 4, 8) about its cursor. */
   mapZoom(z: number): void;
+  /** The Employee Handbook: the page shown, the pages issued and not yet opened, and the index as printed. */
+  handbook(): HandbookPeek;
+  /** Turn the Employee Handbook to a page by id (as a click on its tab); false if it is not issued. */
+  handbookTurn(id: string): boolean;
   /** Start placing a free inlet or colony (the ghost follows the aim). */
   startPlacing(kind: 'inlet' | 'colony' | 'post'): void;
   /** What the renderer shows of placed things: trails drawn and their length. */
@@ -207,7 +212,7 @@ export interface TestHooks {
   refresh(): Promise<void>;
 }
 
-export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'settings' | 'credits' | 'away';
+export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'handbook' | 'settings' | 'credits' | 'away';
 
 export interface CardView {
   slot: number;
@@ -267,6 +272,8 @@ export interface ScreenHooks {
   mapClient(x: number, y: number): [number, number];
   mapPoke(alt: boolean): void;
   mapZoom(z: number): void;
+  handbookPeek(): HandbookPeek;
+  handbookTurn(id: string): boolean;
 }
 
 /** The title and the shift manager, owned by the entry point. */
@@ -639,6 +646,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     mapZoom(z) {
       if (!screens) throw new Error('no screens');
       screens.mapZoom(z);
+    },
+    handbook() {
+      if (!screens) throw new Error('no screens');
+      return screens.handbookPeek();
+    },
+    handbookTurn(id) {
+      if (!screens) throw new Error('no screens');
+      return screens.handbookTurn(id);
     },
     startPlacing(kind) {
       need().interact.start(kind);

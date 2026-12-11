@@ -2,7 +2,7 @@
 // shows more sprinkles cleared or more money than the player has.
 
 import { describe, expect, it } from 'vitest';
-import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtPercentNumber, fmtPrice, fmtShareNumber, upper } from '../../src/i18n/format.ts';
+import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtMoneyExact, fmtPercentNumber, fmtPrice, fmtShareNumber, upper } from '../../src/i18n/format.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 
 const CENT = 1_000; // mc
@@ -36,6 +36,11 @@ describe('number formatting', () => {
     expect(fmtMoney(125_000_000 * CENT, 'en')).toBe('$1.25M');
     expect(fmtPrice(500 * CENT, 'en')).toBe('$5');
     expect(fmtPrice(550 * CENT, 'tr')).toBe('$5,50');
+    // a sum written out in full (the contract's arithmetic) is never compact
+    expect(fmtMoneyExact(31_415_926 * CENT, 'en')).toBe('$314,159.26');
+    expect(fmtMoneyExact(31_415_926 * CENT + 999, 'tr')).toBe('$314.159,26');
+    expect(fmtMoneyExact(5 * CENT, 'en')).toBe('$0.05');
+    expect(fmtMoneyExact(-5 * CENT, 'en')).toBe('-$0.05');
   });
 
   it('compacts large counts to three significant digits, rounding down', () => {

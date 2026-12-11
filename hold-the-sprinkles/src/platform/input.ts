@@ -32,6 +32,7 @@ export const ACTIONS = [
   'catalog',
   'map',
   'tickets',
+  'handbook',
   'pause',
   'fullscreen',
   'perf',
@@ -71,6 +72,9 @@ export const DEFAULT_BINDINGS: Record<Action, string[]> = {
   catalog: ['key:Tab', 'pad:b3'],
   map: ['key:KeyM', 'pad:b8'],
   tickets: ['key:KeyT', 'pad:b11'],
+  // the pad's only free buttons (d-pad left and right) move through menus, the handbook's own
+  // included: the pad opens the handbook from the break card instead
+  handbook: ['key:KeyH'],
   pause: ['key:Escape', 'pad:b9'],
   fullscreen: ['key:KeyV'],
   perf: ['key:Backquote'],

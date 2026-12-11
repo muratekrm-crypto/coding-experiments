@@ -1654,3 +1654,106 @@ Numbered, newest last. One or two sentences of reasoning each.
     - tests/e2e/screens.spec.ts: the straggler-glow, ticket-radar, colony-move and fork-candy shots in
       docs/screenshots/m4.
     - tests/rules/ticketdata.test.ts: the radar's place for each kind of ticket.
+
+- **D145. The Employee Handbook.** What a maintainer would otherwise have to guess (M4, task 54d;
+  ONB-004, ONB-005, UI-017, FIC-005).
+  - *The pages* are a table (src/content/handbook.ts), 29 of them, numbered in the order a shift
+    meets the systems. Each page has a title, one to five lines and, on most pages, management's rule as
+    its last line ("Rule 4. Anything on the frosting is a sprinkle..."). The rules are numbered across
+    the whole binder, so a later page can say "Rule 5 applies."
+    - Issued from the start: Controls, The job, Your contract, The Supply Locker, Order tickets, Tiles,
+      Zones, The map, The Time Clock.
+    - Issued as the system appears: a stat reaching 1 (the brush, permits, the ants and time away,
+      the scraper, the pager, the fork, the tube pass, the hookup, the vac, busbots, the zipline,
+      posts, the Glazier); the first Gold Star; the first find uncovered (or the fork bought); the
+      first fly, mug drip and lunch rush; the certificate of the first zone with popping candy.
+    - Issuing is read from the rules' state each frame (src/ui/handbookdata.ts) and is never stored, so
+      an old save shows the right pages at once.
+    - *The contract.* The brief has management speak through tickets, an employment contract and the
+      handbook (FIC-003), and nothing else held a contract. It is stapled into the binder as page 3,
+      issued from the start, so it is never a screen of its own before work. Its pay clause does its
+      arithmetic from the first zone's rate and the total ("$0.01 per sprinkle removed ... $314,159.26,
+      before deductions", written out in full by a new `fmtMoneyExact`), and says the specialist
+      rates farther out are left out of it. It closes on Rules 1 and 2, which no other page uses.
+  - *Words and numbers.* Every line is a string in both languages. Numbers that depend on the shift
+    come from the tables, with the perks in force: the Clean Sweep share, the time-away cap, a fly's
+    tip and the ticket swap wait. So "3%" becomes "6%" with Paperwork's perk. Keys are the keys bound
+    now. The pour line follows the Pour by itself setting: pouring starts at the chute by itself, or
+    the player holds Interact. Every claim was checked against the rules (the tile bonus only with
+    Paperwork; crew never take the last sprinkle and never pick up finds; purchases are never
+    refunded, perks are).
+  - *The controls page* lists every action in a table: what it does, the keyboard and mouse, then the
+    gamepad. A set of movement or look keys is read as a stick, the mouse or keys "W A S D / ↑ ← ↓ →".
+    An action with nothing bound shows "–". The fork's row appears once the fork is owned. The `perf`
+    action (a key with no effect yet) is left off; the content test lists it as the one action that may
+    be.
+  - *Opening it.*
+    - Its key is H on the keyboard. The gamepad has no free button (d-pad left and right move through
+      menus, the handbook's own included), so on the pad it opens from the break card.
+    - The break card has a fourth button, Handbook, before Settings. The handbook opens over the card
+      and closing it goes back there; the world stays stopped. Opened at work, it does not stop the
+      world, like the other screens.
+    - Escape or the pad's B closes it in one press. The key that opened it closes it.
+  - *Turning pages.* Up and down read on: a page taller than the sheet scrolls first, then turns. Left
+    and right (and the bumpers) turn the page. A click on a page in the index turns to it. Pages not yet
+    issued are folded into one line of the index ("Pages 10 to 29: not yet issued").
+  - *New pages.*
+    - A page issued during the shift has one hint naming it ("New page in the Employee Handbook: The
+      brush. Press H to read it."). On a gamepad the hint says it is on the break card. Pages issued
+      together (the ant colonies bring Time away) share one hint in the plural ("New pages ...:
+      Ant colonies, Time away.").
+    - That hint is a notice that can wait (`Hud.queueNotice`; the order is ui/hintqueue.ts). A hint
+      about what just happened goes first even when it is queued later: the first find's after the
+      first star's, the drip's, the housefly's, a colony moving itself. In the first full browser run
+      after the handbook, those four tests saw the notice instead, which the player would have too. A
+      notice already on screen keeps its time rather than flicker out.
+    - Its words are made when it shows: one notice waiting names every page issued meanwhile, leaves
+      out pages opened meanwhile, and is not shown at all if none are left. Queued per page, the
+      second notice would have been dropped as a repeat while the first waited. It names up to three
+      pages; past that it counts them ("4 new pages in the Employee Handbook. ..."), so it stays one
+      short line.
+    - Until it is opened, a new page has a still cherry dot in the index and on the break card's
+      Handbook button. The brief allows only two interface hints to loop, so the dot does not blink.
+      The handbook opens on the first new page, otherwise on the page last shown.
+    - Loading a shift announces nothing. A new simulation (a load, a fixture) is taken as a new shift,
+      whose pages are not news.
+  - *The save.* The pages opened are kept with the save (UiMemory `read`: page ids, strings only,
+    at most 64), so a page read stays read. A save from before the handbook has none: its pages issued
+    during the shift show as new.
+  - *Gamepad navigation, fixed.* A screen opened from the break card that B closed also ended the
+    break: the break card's own listener heard the same B after the screen had gone. The screens now say
+    when they took a navigation (`Screens.navTaken`) and the break card leaves it alone. This affected
+    Settings from the break card before the handbook.
+  - *Tests.*
+    - tests/content/handbook.test.ts: the table.
+    - tests/rules/handbookdata.test.ts: issuing, the index, every page in both languages, the numbers
+      from the tables, the pour setting and rebinding, the controls rows.
+    - tests/rules/uilogic.test.ts: the save field, and the order hints and notices wait in.
+    - tests/e2e/handbook.spec.ts, by real keys, clicks and gamepad buttons: the key, rebinding, a new
+      page's hint and dot, the break card both ways, read pages kept across a reload, and the gamepad
+      route with B going back to the card.
+    - tests/e2e/screens.spec.ts: the handbook, handbook-tr, handbook-contract, handbook-page and
+      handbook-page-tr shots, and the break card's four actions (docs/screenshots/m4/, with the break
+      card retaken there).
+- **D146. Three time-away tests whose stage had drifted, fixed in the tests (M4, task 54d).** The first
+  full browser run after the handbook failed three tests in tests/e2e/away.spec.ts. `npm run check` does
+  not run them, and nothing in the handbook touches them.
+  - *What changed under them.* The two-hour fixture is played by the reference player every time, so it
+    follows every retune. At 2:00 the player is now riding the Glazier, and the one suction post has
+    just cleared its circle (the reference player moves it at 2:01). The tests' stage, "two hours in:
+    ants, busbots and posts at work", no longer held:
+    - The Glazier coasted for a moment after the fixture loaded, with no one at the controls. Its
+      sprinkles counted as the player's own (33 and 94 in two runs), which fails the check that the
+      player's own tools did not work meanwhile.
+    - The post did nothing while the player was away, which fails the check that every crew type
+      worked.
+  - *The fix: a stage a player could leave.* The idle post is moved with the command the map sends, to
+    the spot where its circle holds the most work. The spot is found in Node on the same fixture, and
+    the page must build the same hash. The world then plays on until the Glazier has stopped, and only
+    then is the state taken. Moved there, the post clears 25,219 sprinkles in the first ten minutes
+    away. Every check is unchanged, and nothing in the rules changed.
+  - *Hints, the same way.* The moments tests and the colony test buy what they need, and their
+    purchases now issue handbook pages too. Their stage plays on until the hint line is empty
+    (tests/e2e/stage.ts, `hintsDone`) before the moment they test, so the hint they look for has the
+    line. The order itself is in D145.
+  - *Result.* With these, all 112 browser tests pass (27.5 minutes).

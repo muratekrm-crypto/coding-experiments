@@ -123,7 +123,7 @@ const PAUSE = `
   const s = h.state();
   if (s.running || !s.onBreak) throw new Error('the world runs under the break card');
   const shown = [...document.querySelectorAll('.overlay-action')].filter((b) => b.checkVisibility()).length;
-  if (shown !== 3) throw new Error('the break card shows ' + shown + ' of its three actions');
+  if (shown !== 4) throw new Error('the break card shows ' + shown + ' of its four actions');
   for (const q of ['.reticle', '.hud-prompt'])
     if (document.querySelector(q).checkVisibility({ visibilityProperty: true })) throw new Error(q + ' shows on the break card');`;
 
@@ -155,6 +155,35 @@ const TICKETS_OPEN = `${TICKET_WAITING}
   const cards = document.querySelectorAll('.ticket-card').length;
   const filled = document.querySelectorAll('.spindle-row').length;
   if (cards !== st.rail.length || filled !== st.filled) throw new Error('the screen shows ' + cards + ' tickets on the rail and ' + filled + ' on the spindle, not ' + st.rail.length + ' and ' + st.filled);`;
+
+/** A new shift, the Employee Handbook open: its controls page, a row for every control. */
+const HANDBOOK_CONTROLS = `
+  h.overlay('none');
+  h.screen('handbook');
+  h.advance(0.3, 3);
+  const v = h.handbook();
+  if (v.page !== 'controls') throw new Error('the handbook opened on ' + v.page);
+  const rows = document.querySelectorAll('.hb-controls tbody tr').length;
+  if (rows < 17) throw new Error('the controls page has ' + rows + ' rows');`;
+
+/**
+ * Two hours in, the handbook turned to the busbots' page: every page issued so far has been read
+ * but the two issued last, which keep their dot in the index (scrolled to its end to show them).
+ */
+const HANDBOOK_PAGE = `
+  h.fixture('2h');
+  h.overlay('none');
+  h.screen('handbook');
+  h.advance(0.2, 2);
+  const issued = h.handbook().issued;
+  for (const id of issued.slice(0, -2)) if (!h.handbookTurn(id)) throw new Error('could not turn to ' + id);
+  if (!h.handbookTurn('bots')) throw new Error('the busbots page is not issued two hours in');
+  h.advance(0.3, 3);
+  document.querySelector('.hb-index').scrollTop = 1e6;
+  const v = h.handbook();
+  if (v.page !== 'bots' || v.unread.length !== 2) throw new Error('on ' + v.page + ', new: ' + v.unread.join(', '));
+  if (document.querySelectorAll('.hb-tab .hb-tab-new').length !== 2) throw new Error('the index does not mark the two new pages');
+  if (!document.querySelector('.hb-sheet .hb-rule')) throw new Error('no rule on the page');`;
 
 /** Two hours in, at the Pass, the house rules screen open: stars earned, rules in force and on offer. */
 const PERKS_OPEN = `${TICKET_WAITING}
@@ -619,6 +648,23 @@ const FIXTURES: Fixture[] = [
       const fv = h.findsView();
       if (fv.shelved < 5) throw new Error('only ' + fv.shelved + ' finds on the shelf two hours in');`,
   },
+  // A new shift, the Employee Handbook open on its first page: every control as it is bound now.
+  { name: 'handbook', stage: HANDBOOK_CONTROLS },
+  { name: 'handbook-tr', locale: 'tr', stage: HANDBOOK_CONTROLS },
+  // Page 3 of a new shift's handbook: the employment contract, its arithmetic from the tables.
+  {
+    name: 'handbook-contract',
+    stage: `h.overlay('none');
+      h.screen('handbook');
+      h.advance(0.2, 2);
+      if (!h.handbookTurn('contract')) throw new Error('no contract page');
+      h.advance(0.3, 3);
+      if (!document.querySelector('.hb-sheet').textContent.includes('$314,159.26')) throw new Error('the contract does not do its arithmetic');`,
+  },
+  // Two hours in: a page issued during the shift (the busbots), management's rule set apart below it,
+  // and the two pages issued last still marked new in the index.
+  { name: 'handbook-page', stage: HANDBOOK_PAGE },
+  { name: 'handbook-page-tr', locale: 'tr', stage: HANDBOOK_PAGE },
   // The dowsing fork, fully upgraded but for its reach, held out nine metres from a find with the find
   // off to the right: the gauge warm, the needle pointing, the distance; the fork in the hand.
   {

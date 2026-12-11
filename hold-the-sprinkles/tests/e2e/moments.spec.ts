@@ -18,7 +18,7 @@ import { R_MAJOR, TOTAL_SPRINKLES, surfDist } from '../../src/sim/geom.ts';
 import { DRIP_FALL_TICKS } from '../../src/sim/moments.ts';
 import { TICK_HZ } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
-import { ALL_CERTS, own } from './stage.ts';
+import { ALL_CERTS, hintsDone, own } from './stage.ts';
 
 interface State {
   context: string;
@@ -62,7 +62,8 @@ const played = (a: Record<string, number>, b: Record<string, number>, name: stri
 /**
  * A fresh shift with every zone certified and `removed` sprinkles gone (so the
  * moment's clock has started), at work with the world frozen, after the hints
- * the first stars bring have gone.
+ * the stage brings (the first stars', the handbook's notice of the pages it
+ * issued) have gone.
  */
 async function begin(page: Page, removed: number): Promise<void> {
   await page.goto('./?test=1&fresh&preset=test');
@@ -79,6 +80,7 @@ async function begin(page: Page, removed: number): Promise<void> {
   await page.click('.overlay');
   await expect.poll(async () => (await state(page)).context).toBe('play');
   await tick(page, 9, 4);
+  await hintsDone(page);
 }
 
 const LAND = DRIP_FALL_TICKS / TICK_HZ;

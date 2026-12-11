@@ -610,6 +610,19 @@
   font-size: 0.95rem;
 }
 
+/* The handbook has a page not yet opened: a still dot, not a blink (only two things may blink). */
+.overlay-action.has-new::after {
+  content: '';
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-left: 0.45rem;
+  vertical-align: 0.05em;
+  border-radius: 50%;
+  background: var(--cherry);
+  border: 2px solid var(--choc);
+}
+
 .menu-link {
   appearance: none;
   cursor: pointer;

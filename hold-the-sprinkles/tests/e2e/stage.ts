@@ -2,6 +2,7 @@
 // through the rules, worked out from the catalog table so that the specs follow
 // every retune.
 
+import type { Page } from '@playwright/test';
 import { CATALOG as ROWS, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 
 /** Buy through the rules, failing the stage if a purchase is refused. Runs in the page. */
@@ -70,3 +71,22 @@ export const COMPASS_CLEAR = `
     return '';
   };
 `;
+
+/**
+ * Play on, half a second at a time (in frames of a quarter second), until the
+ * hint line under the counter is empty: the hints a stage brought (the first
+ * stars', the Employee Handbook's notice of the pages its purchases issued)
+ * have had their turn and none is waiting, since one waiting shows as soon as
+ * the line is free. For a test that then looks for a hint of its own.
+ */
+export async function hintsDone(page: Page, maxSecs = 40): Promise<void> {
+  const done = await page.evaluate((max) => {
+    const h = window.__hts!;
+    for (let t = 0; t < max; t += 0.5) {
+      h.advance(0.5, 4);
+      if (!document.querySelector('.hint.show')) return true;
+    }
+    return false;
+  }, maxSecs);
+  if (!done) throw new Error(`the hint line was still busy after ${maxSecs} s`);
+}
