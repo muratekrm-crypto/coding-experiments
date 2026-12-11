@@ -59,17 +59,28 @@
   30.7% at 3:00 and 79.5% at 4:00, the catalog bought out at 83.7%, every gated band met; the open
   bands are payback.rise and removal.rising.
 
+- M5a since (D166-D167): the late catalog reshaped round the fan (the fan and its six levels at $50M),
+  the swarm in even steps at the flies' $10M, seniority in nine levels, a sixth Glazier hopper level,
+  busbot speed and post pull in four (232 levels), prices from a seventh fitting round (D166); the
+  Glazier's levels and the swarm's follow gain judged on the last ten minutes while a zone's last
+  pockets are finished on foot (D167). Twelve seeds (reference to the bell): the bell at 4:17 to 4:27,
+  72.2% to 81.1% at 4:00, the last purchase at 83.3% to 86.4% of the donut, the median purchase gap
+  after 3:00 84 to 112 s, the Glazier at 1:59 to 2:11, the flies at 2:57 to 3:08, the fan at 3:31 to
+  3:44, no payback outliers on any seed; every gated band met on the five matrix seeds. House seed
+  (`npm run check`): the bell at 4:27, 26.7% at 3:00 and 72.2% at 4:00, every gated band met; open:
+  novelty.max (15:55) and removal.rising.
+
 ### Next in M5
 - M5a, the whole-game bands across seeds (task 92d; D160 keeps five open until the M5 exit). On twelve
-  seeds (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell) the misses before the
-  tip jar change were: the purchase gap over 4 minutes on 9 of 12 seeds (4:05 to 5:45, the waits before the
-  zone 8 and zone 9 certificates and the fan); gaps between new things of 16 to 19 minutes on 4; the
-  half-hour payback medians not rising smoothly on all (a trough at 3:00 to 3:30, a peak at 2:00 to
-  2:30); single levels at 4 to 8 times their half hour's median on most of the extra seeds (ride deck
-  3, ride speed 2, the tip jar, swarm levels; this band is gated); the early payback median at 2:28 to
-  2:51 on seeds 2, 4 and 6 (D143's random first buy); the removal rate dipping in 2 to 5 ten-minute
-  windows (on-foot finishing, the Glazier's late take). Levels planned from 1:20 to 1:35 come 15 to 20
-  minutes late (the 40% ramp of D163): refit those too.
+  seeds after D166-D167 (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell): the
+  longest purchase gap over 4 minutes on 9 of 12 (4:01 to 4:43); the longest gap between new things
+  over 15 minutes on 8 of 12 (15:04 to 18:13; on the house seed from zone 7 at 1:55 to the Glazier at
+  2:11); the half-hour payback medians not rising smoothly on 4 (a peak of 36 to 40 minutes at 2:30 to
+  3:00); the removal rate dipping in some ten-minute windows; stars at 75% on seed 4. Gated misses off
+  the matrix: seed 2 at 81.1% at 4:00, and the start payback at 2:28 to 2:51 on seeds 2, 4 and 6
+  (D143's random first buy). Vac suction 3 to 6 come at about 1:49 to 1:55 against a plan of 1:33 to
+  1:52. The expert and casual players have not been measured over a whole game since D163. Then task
+  82c: the finishing bands in `docs/BALANCE.md`.
 - M5c: time of day, Last Call, the last sprinkle, the bell, the ending, the credits and the receipt.
 - M5d: the continued save, Second Helping, the Staff Party Fund, achievements.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.

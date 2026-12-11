@@ -19,20 +19,20 @@ const SKELETON: Record<string, number> = {
   'scraper.unlock': 1, 'scraper.width': 6, 'scraper.push': 4,
   'vac.unlock': 1, 'vac.range': 5, 'vac.cone': 4, 'vac.suction': 6,
   'ride.unlock': 1, 'ride.deck': 3, 'ride.speed': 3, // re-counted round a faster start (D109), then into bigger steps (D159)
-  'fan.unlock': 1, 'fan.length': 3, 'fan.width': 3, 'fan.cooldown': 3, // re-counted to fit 3,000 to 8,000 a second (D150), then for the last half hour (D161)
+  'fan.unlock': 1, 'fan.length': 2, 'fan.width': 2, 'fan.cooldown': 2, // re-counted to fit 3,000 to 8,000 a second (D150, D161), then into steps of about a sixth (D166)
   'fork.unlock': 1, 'fork.range': 3, 'fork.needle': 1, 'fork.readout': 1,
   // Carry
   'carry.apron': 5, 'carry.tub': 5, 'carry.hopper': 5, 'carry.funnel': 5, 'carry.instant': 1,
-  'carry.hookup': 1, 'carry.hookupRange': 5, 'carry.rideHopper': 5, 'carry.intake': 4,
+  'carry.hookup': 1, 'carry.hookupRange': 5, 'carry.rideHopper': 6, 'carry.intake': 4,
   // Legs
   'legs.walk': 5, 'legs.skates': 4, 'legs.permits': 8, 'legs.tubePass': 1, 'legs.pager': 1, 'legs.zipline': 1,
   // Crew
   'crew.ants': 1, 'crew.colonies': 7, 'crew.antRate': 6, 'crew.antRange': 5,
-  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 3, 'crew.planner': 1, // fewer, bigger levels (D159, D161)
-  'crew.posts': 1, 'crew.postCount': 4, 'crew.postRadius': 5, 'crew.postPull': 3, // posts two at a time (D161)
-  'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1, // the brief's six (D163)
+  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 4, 'crew.planner': 1, // fewer, bigger levels (D159, D161); speed in four (D166)
+  'crew.posts': 1, 'crew.postCount': 4, 'crew.postRadius': 5, 'crew.postPull': 4, // posts two at a time (D161), pull in four (D166)
+  'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1, // the brief's six, all bought before the fan (D166)
   // Paperwork
-  'paper.cert': 9, 'paper.raise': 13 /* five late raises, D159, D163 */, 'paper.seniority': 6 /* the late pay, D161, D163 */, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
+  'paper.cert': 9, 'paper.raise': 13 /* five late raises, D159, D163 */, 'paper.seniority': 9 /* the late pay, D161, D163, D166 */, 'paper.tileBonus': 5, 'paper.zoneBonus': 3, 'paper.tips': 4, 'paper.premium': 5,
 };
 
 describe('the catalog table', () => {

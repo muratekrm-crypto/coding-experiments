@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src/content/catalog.ts';
-import { TOOL_BRUSH, TOOL_TWEEZERS } from '../../src/content/tools.ts';
+import { TOOL_BRUSH, TOOL_RIDE, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import {
   ACT_COUNT,
@@ -22,19 +22,22 @@ import {
   HIST_TICKS,
   PAYBACK_MIN_SECS,
   PAYBACK_WINDOW,
+  SRC_RIDE,
+  SRC_VAC,
   clearDirty,
   estimateGain,
   neutralInput,
   paybackSeconds,
   playShare,
   playWindow,
+  rawRate,
   recent,
   step,
   type Sim,
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, newSim, run, withPlanned } from './helpers.ts';
+import { aimAtNearest, newSim, own, run, withPlanned } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
 
@@ -234,5 +237,67 @@ describe('the payback estimate', () => {
     // the tweezers keep their own time: their level is worth less the less they are used
     const tweezers = shares.map((b) => estimateGain(sim, idx('tweezers.speed'), split(b))!);
     for (let k = 1; k < shares.length; k++) expect(tweezers[k]).toBeLessThan(tweezers[k - 1]);
+  });
+
+  it('judges the Glazier and the swarm on the last ten minutes when two hold less of the Glazier (D167)', () => {
+    const owned = { 'vac.unlock': 1, 'ride.unlock': 1, 'crew.flies': 1 };
+    const sim = newSim();
+    own(sim, owned);
+    const deck = idx('ride.deck');
+    const swarm = idx('crew.swarm');
+    const ringSecs = ((HIST_LEN - 1) * HIST_TICKS) / 60;
+    /** A minute of the record as if worked with `tool`, earning `mc` from `src`, written into the totals the clock reads. */
+    const minute = (tool: number, src: number, mc: number): void => {
+      for (let b = 0; b < 3600 / HIST_TICKS; b++) {
+        run(sim, HIST_TICKS - 1);
+        sim.s.act[ACT_IDLE] -= HIST_TICKS - 1;
+        sim.s.act[ACT_WORK] += HIST_TICKS - 1;
+        sim.s.toolWork[tool] += HIST_TICKS - 1;
+        sim.s.valueBy[src] += (mc * HIST_TICKS) / 3600;
+        run(sim, 1); // the snapshot
+      }
+    };
+    // what the next deck level cuts from the Glazier's time, and the swarm's next size
+    const after = newSim();
+    own(after, { ...owned, 'ride.deck': 1, 'crew.swarm': 1 });
+    const cut = 1 - rawRate(TOOL_RIDE, sim.d) / rawRate(TOOL_RIDE, after.d);
+    const m0 = sim.d.flySwarm;
+    const m1 = after.d.flySwarm;
+    /** The readings from the last ten minutes: their income, with the Glazier's time in them cut by the level. */
+    const fromRing = (): { deck: number; swarm: number } => {
+      const r = recent(sim, ringSecs);
+      const v = r.c[H_VAL + G_HAND] + r.c[H_VAL + G_TOOLS];
+      const saved = (r.c[H_TOOL + TOOL_RIDE] / 60) * cut;
+      return { deck: v / (r.secs - saved) - v / r.secs, swarm: (v / r.secs / (1 + m0)) * (m1 - m0) };
+    };
+    // four minutes with the vac, then six on a new Glazier at ten times the income: the Glazier is
+    // the main tool over the ten minutes, but the window holds more of it, and is read as it is
+    // (the ten minutes would read the old tool's income into the new one's levels)
+    for (let m = 0; m < 4; m++) minute(TOOL_VAC, SRC_VAC, 1e5);
+    for (let m = 0; m < 6; m++) minute(TOOL_RIDE, SRC_RIDE, 1e6);
+    expect(estimateGain(sim, deck)!).toBeGreaterThan(1.2 * fromRing().deck);
+    expect(estimateGain(sim, swarm)!).toBeGreaterThan(1.2 * fromRing().swarm);
+    for (let m = 0; m < 4; m++) minute(TOOL_RIDE, SRC_RIDE, 1e6);
+    const driving = estimateGain(sim, deck)!;
+    const swarmDriving = estimateGain(sim, swarm)!;
+    expect(driving).toBeGreaterThan(0);
+    expect(swarmDriving).toBeGreaterThan(0);
+    // then three finishing a zone's pockets with the vac at a tenth of the income: the last two
+    // minutes of play were all on foot, the last ten mostly on the Glazier, and they decide
+    for (let m = 0; m < 3; m++) minute(TOOL_VAC, SRC_VAC, 1e5);
+    expect(playWindow(sim, PAYBACK_WINDOW).c[H_TOOL + TOOL_RIDE]).toBe(0);
+    const r = recent(sim, ringSecs);
+    expect(r.c[H_TOOL + TOOL_RIDE]).toBeGreaterThan(2 * r.c[H_TOOL + TOOL_VAC]);
+    expect(estimateGain(sim, deck)!).toBeCloseTo(fromRing().deck, 6);
+    expect(estimateGain(sim, swarm)!).toBeCloseTo(fromRing().swarm, 6);
+    // about half the reading while driving for the deck, three quarters for the swarm
+    expect(estimateGain(sim, deck)! / driving).toBeGreaterThan(0.4);
+    expect(estimateGain(sim, swarm)! / swarmDriving).toBeGreaterThan(0.6);
+    // a player ten minutes off the Glazier is judged on the window again: a tenth of the readings
+    // while driving, which is what the window alone gave during the pockets before (levels at three
+    // to nine times their half hour's median in the whole-game runs)
+    for (let m = 0; m < 8; m++) minute(TOOL_VAC, SRC_VAC, 1e5);
+    expect(estimateGain(sim, deck)! / driving).toBeLessThan(0.2);
+    expect(estimateGain(sim, swarm)! / swarmDriving).toBeLessThan(0.2);
   });
 });

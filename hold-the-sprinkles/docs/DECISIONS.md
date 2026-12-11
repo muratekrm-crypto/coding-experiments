@@ -2340,3 +2340,62 @@ Numbered, newest last. One or two sentences of reasoning each.
   the best tool on foot two minutes or less (`FINISH_SECS`), the reference finishes it on foot first. On
   the house seed zones 6, 7 and 8 were finished at 2:30, 2:58 and 3:34 (were 3:08, 3:12 and 4:04), and
   the bell came 6 minutes later (4:25), since the on-foot finish is slower than the Glazier's lanes.
+- **D166. The late catalog reshaped round the fan, the swarm and an even last hour (M5, task M5a).**
+  - *Why.* With D163's plan and a seventh fitting round the runs rang the bell at 4:20 to 4:27 with every
+    share in band, but two gated bands still failed on most seeds: the Glazier's second and third levels
+    paid back at 3 to 9 times their half hour's median (D167 is the reading behind that), and after 3:00
+    the median gap between purchases was 123 to 137 seconds on three of eight seeds (the band is 120).
+    The last hour was thin where the brief puts its biggest arrivals: the fan's nine levels were priced
+    at or near the fan itself, so they bunched after it, and the reference saved for the fan as a gate
+    for minutes on end while nothing else was worth buying.
+  - *Prices.* Levels planned from 1:35 on come from a seventh round of `tools/balance/fit.ts` in payback
+    mode on eight seeds (each level to its planned minute, and the crew's rate levels to their half
+    hour's payback median, `HTS_FIT_PAY`), then the hand changes below. The path rule lifts any price
+    below its floor.
+  - *The fan in three pairs at $50M.* Gust length 35.5 and 41 m, width 7.05 and 8.1 m, cooldown 6.8 and
+    5.6 s (three levels each before; the brief's skeleton has 4, 4 and 5, re-counted as D150 allows).
+    By the path rule every fan level costs at least the fan, so the fan's price sets its levels' prices
+    too: at $25M to $40M the fan came at 3:26 to 3:35, earlier than the brief's "about 3 h 40", and
+    small levels bunched after it; at $60M the save before it passed four minutes. At $50M, with two
+    steps of about a sixth on each number (width 2 at $60M), the reference buys the fan at 3:31 to 3:44
+    on twelve seeds and its six levels from about 3:54 to 4:03, as planned.
+  - *The swarm in even steps.* 0.5, 0.65, 0.8, 0.95, 1.1, 1.3 (the brief's six) at $10M, $10M, $10M,
+    $12M, $12M and $15M: the flies' $10M is its floor. All six are bought from about 3:23 to 3:38,
+    before the fan, so the swarm's arrival and growth fill the half hour between the flies and the fan.
+  - *More, smaller late levels.* Seniority in nine levels to 3.5 (six to 2.3 before; the last three at
+    $60M, $80M and $100M, planned at 3:56, 4:05 and 4:08); a sixth Glazier hopper level (96,000 at
+    $20M); busbot speed in four (0.8, 1.0, 1.3, 1.6) and post pull in four (62, 85, 115, 160), every
+    step still 10% or more; post radius 4 and 5 at $6M and $50M. Vac suction in even steps (740 to
+    1,500); the scraper's last push level 2.1. 232 levels in all (the brief: "about 240").
+  - *Tried and put back.* Posts and busbots one at a time (seven post levels at a price per post, seven
+    fleet levels at a price per bot): their late levels paid back at 3 to 5 times the median, the bell
+    came at 4:13 to 4:20 and the share at 4:00 reached 83.6%. The fan at $40M and at $60M (above). The
+    last seniority level at $150M and the sixth hopper level at $40M: they stretched the run to the
+    last purchase and the gaps after 3:00.
+  - *Result* (twelve seeds, the five matrix seeds and 1 to 7, reference player). The bell at 4:17 to
+    4:27; the share at 4:00 72.2% to 81.1%; the last purchase at 4:02 to 4:14, at 83.3% to 86.4% of the
+    donut; the median gap after 3:00 84 to 112 seconds; the Glazier at 1:59 to 2:11, the flies at 2:57
+    to 3:08, the fan at 3:31 to 3:44; no payback outliers (0 of 114 on every seed). Every gated band is
+    met on the five matrix seeds. Off them, seed 2's share at 4:00 is 81.1% (band 55% to 80%) and the
+    start payback on seeds 2, 4 and 6 is 2:28 to 2:51 (band one to two minutes; D143). Still open
+    (D160): the longest gap between purchases (3:18 to 4:43), the longest gap between new things
+    (13:34 to 18:13), the payback rise on four seeds, removal rising, and the stars on seed 4.
+- **D167. The Glazier and the swarm are judged on ten minutes while a zone's last pockets are finished on
+  foot (M5, task M5a).**
+  - *Why.* Since D165 the reference leaves the Glazier for a few minutes at a time to finish a zone's
+    last pockets on foot, and drives back and forth to the hookup. Read from the last two minutes, the
+    Glazier's levels and the swarm's follow gain jumped with each trip: one level's estimate went from
+    46 to 155 minutes in three minutes, and the reference bought the deck and speed levels at whatever
+    moment the window happened to favour them, at 3 to 9 times their half hour's median payback.
+  - *Rule* (`src/sim/econ.ts`, `rideRing`). The deck width and top speed levels, and the swarm's follow
+    gain, are judged on the last ten minutes (the Time Clock's ring) when the Glazier is the most used
+    tool over those ten minutes and the last two minutes hold a smaller share of Glazier time than the
+    ten. The estimate is then the player's income over the ten minutes against the same income with the
+    Glazier's time in them shortened by the level. Otherwise they are read from the last two minutes as
+    before: a player who has just started driving, or who drives more now than before, sees what the
+    last two minutes show.
+  - *Departure.* The brief's card reads "from the player's own last two minutes of play". Like D137,
+    which reaches back past time spent standing still, this widens the window only where two minutes
+    are known to mislead, and only for the levels whose worth comes from a tool used in long stints.
+  - *Test.* `tests/rules/timeclock.test.ts`, "judges the Glazier and the swarm on the last ten minutes
+    when two hold less of the Glazier (D167)": it fails without the rule.

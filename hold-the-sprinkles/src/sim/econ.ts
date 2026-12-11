@@ -12,7 +12,7 @@
 // work or of the part they help (the vac's reach helps the vac's).
 
 import { CATALOG, priceMc } from '../content/catalog.ts';
-import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
+import { TOOL_BRUSH, TOOL_COUNT, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import type { Derived, StatKey } from '../content/stats.ts';
 import { BOT_TUNING, FLY_TUNING } from '../content/crew.ts';
 import { botCap, colonyCap, deriveStats, postCap, topCertified } from './catalog.ts';
@@ -93,6 +93,36 @@ export function playShare(sim: Sim): number {
   return Math.max(0, 1 - w.c[H_ACT + ACT_IDLE] / 60 / w.secs);
 }
 const _next = {} as Derived;
+
+/** The tool with the most working time in a window's counters, and one tool's share of that time. */
+function mostUsed(c: Float64Array): number {
+  let m = TOOL_TWEEZERS;
+  for (let j = 0; j < TOOL_COUNT; j++) if (c[H_TOOL + j] > c[H_TOOL + m]) m = j;
+  return m;
+}
+function toolShare(c: Float64Array, k: number): number {
+  let all = 0;
+  for (let j = 0; j < TOOL_COUNT; j++) all += c[H_TOOL + j];
+  return all > 0 ? c[H_TOOL + k] / all : 0;
+}
+
+const _rideRing: Window = { secs: 0, c: new Float64Array(64) };
+/**
+ * The last ten minutes, when the Glazier was the most used tool over them and the
+ * window `c` holds a smaller share of it; else null. The Glazier's work comes in
+ * lanes, trips to an inlet and a zone's last pockets finished on foot (D52,
+ * D165), and two minutes hold one or the other: a window of pockets and a trip
+ * read its levels, and the swarm's (which multiplies the player's own take), as
+ * paying back in hours to a player about to drive on, three times over in as
+ * many minutes. They are judged on the ten minutes then (D167). A window with
+ * more of the Glazier in it than the ten minutes (it has just taken over from the
+ * tools on foot) is read as it is.
+ */
+function rideRing(sim: Sim, c: Float64Array): Window | null {
+  const r = recent(sim, SHARE_SECS, _rideRing);
+  if (r.secs <= 0 || mostUsed(r.c) !== TOOL_RIDE) return null;
+  return toolShare(c, TOOL_RIDE) < toolShare(r.c, TOOL_RIDE) ? r : null;
+}
 
 /** The tool each unlock opens. */
 const UNLOCK_TOOL: Partial<Record<StatKey, number>> = {
@@ -231,8 +261,16 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
     case 'vacSuction':
       return timeGain(toolTime(TOOL_VAC) * (1 - rawRate(TOOL_VAC, d) / rawRate(TOOL_VAC, n)));
     case 'deckWidth':
-    case 'rideSpeed':
-      return timeGain(toolTime(TOOL_RIDE) * (1 - rawRate(TOOL_RIDE, d) / rawRate(TOOL_RIDE, n)));
+    case 'rideSpeed': {
+      const cut = 1 - rawRate(TOOL_RIDE, d) / rawRate(TOOL_RIDE, n);
+      const r = rideRing(sim, c);
+      if (r === null) return timeGain(toolTime(TOOL_RIDE) * cut);
+      // judged on the ten minutes: the player's income over them, and the Glazier's time in them
+      const vR = r.c[H_VAL + G_HAND] + r.c[H_VAL + G_TOOLS];
+      const saved = (r.c[H_TOOL + TOOL_RIDE] / 60) * cut;
+      if (saved <= 0 || vR <= 0) return 0;
+      return vR / Math.max(r.secs * 0.1, r.secs - saved) - vR / r.secs;
+    }
     case 'vacRange':
     case 'vacCone':
       // reach, not rate: edges and stragglers taken without a step; a stated share of what the vac earns
@@ -364,9 +402,12 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       // following: the swarm takes its size more of what the tools take by their own action (the
       // window's take of the hands and tools, the swarm's own share taken out); parked: its rate on
       // the flag, while the flag has work in reach
+      // (on the last ten minutes' take while a zone's last pockets are being finished on foot, D167)
       const m0 = d.fliesUnlocked >= 1 ? d.flySwarm * followShare(sim) : 0;
       const m1 = n.flySwarm * (d.fliesUnlocked >= 1 ? followShare(sim) : 1);
-      const follow = (youRate(vYou) / (1 + m0)) * (m1 - m0);
+      const r = rideRing(sim, c);
+      const take = r === null ? youRate(vYou) : (r.c[H_VAL + G_HAND] + r.c[H_VAL + G_TOOLS]) / r.secs;
+      const follow = (take / (1 + m0)) * (m1 - m0);
       const parked = d.fliesUnlocked >= 1 && !flagIdle(sim) ? FLY_TUNING.parkRate * (n.flySwarm - d.flySwarm) * flagShare(sim) * frontierValue : 0;
       return follow + parked;
     }
