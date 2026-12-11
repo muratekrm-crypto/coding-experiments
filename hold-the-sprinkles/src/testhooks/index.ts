@@ -6,7 +6,7 @@
 
 import { candySlot, generateWorld, isCandyCell } from '../sim/worldgen.ts';
 import { pieceInPlace } from '../sim/fuse.ts';
-import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileOfCell } from '../sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../sim/geom.ts';
 import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
@@ -16,6 +16,7 @@ import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
 import { applyCommand, step, type Command } from '../sim/step.ts';
+import { printFromDeck } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
 import { TICKETS } from '../content/tickets.ts';
@@ -68,6 +69,15 @@ export interface TestHooks {
    * removal, whole cells at a time from the far tiles of the certified zones (the Pass keeps its own).
    */
   crewRemove(n: number): void;
+  /** Staging only: print order ticket `id` out of the deck at rail `slot` (sim/tickets.ts printFromDeck); throws if it cannot. */
+  dealTicket(id: string, slot: number): void;
+  /**
+   * Staging only: take sprinkles scattered over one tile, a sprinkle at a time through the rules' own
+   * removal (as the ants would), until `share` of its starting count or less is left, short of its Clean
+   * Sweep; with `share` 0, until its Clean Sweep takes the rest. With no `tile`, the open tile of a
+   * certified zone nearest the player. Returns the tile, and how many it has left of how many it started with.
+   */
+  thinTile(share: number, tile?: number): { tile: number; rem: number; start: number };
   /**
    * Staging: take every sprinkle over find `k` through the rules' removal, credited to the hand (tweezers)
    * or the crew (ants), which uncovers it as any removal would. Throws if it stays covered (an uncertified zone).
@@ -136,7 +146,7 @@ export interface TestHooks {
   /** Start placing a free inlet or colony (the ghost follows the aim). */
   startPlacing(kind: 'inlet' | 'colony' | 'post'): void;
   /** What the renderer shows of placed things: trails drawn and their length. */
-  placed(): { trails: number; metres: number; ghost: boolean; lane: number };
+  placed(): { trails: number; metres: number; ghost: boolean; lane: number; carried: number; carryLift: number };
   /** The busbots as the rules have them, where each is drawn, and how many are out on a trip to an inlet. */
   crew(): { bots: { block: number; k: number; fill: number; trip: number; tripLen: number; at: { u: number; v: number } | null }[]; drawn: number; onTrip: number };
   /** Point the camera (and the aim) at a surface point, or at a heading and pitch. */
@@ -305,6 +315,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         pouchCap: gm.sim.d.pouchCap,
         pouring: s.pourInlet >= 0,
         inlets: s.inlets.length,
+        colonies: s.colonies.map((c) => ({ u: c.u, v: c.v })),
         travel: { t: p.travelT, kind: p.travelKind },
         tool: p.tool,
         player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist, rideYaw: p.rideYaw, rideV: p.rideV },
@@ -437,6 +448,45 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
       }
       throw new Error('not that many sprinkles left in the certified zones');
+    },
+    dealTicket(id, slot) {
+      const k = TICKETS.findIndex((d) => d.id === id);
+      if (k < 0 || !printFromDeck(need().sim, k, slot)) throw new Error(`could not print ticket ${id} at slot ${slot}`);
+    },
+    thinTile(share, tile) {
+      const sim = need().sim;
+      const s = sim.s;
+      const w = sim.world;
+      let t = tile ?? -1;
+      if (t < 0) {
+        let best = Infinity;
+        for (let k = 0; k < TILES; k++) {
+          if (w.tileStart[k] === 0 || s.tileDone[k] !== 0 || s.zoneCert[w.tileZone[k]] !== 1) continue;
+          const d = surfDist(s.p.u, s.p.v, tileCenterU(k), tileCenterV(k));
+          if (d < best) {
+            best = d;
+            t = k;
+          }
+        }
+        if (t < 0) throw new Error('no open tile in a certified zone');
+      }
+      if (s.tileDone[t] !== 0) throw new Error(`tile ${t} is already swept`);
+      const goal = Math.floor(share * w.tileStart[t]);
+      if (share > 0 && goal <= sim.sweepAt[t]) throw new Error(`${share} of tile ${t} is at or under its Clean Sweep`);
+      const c0 = tileOriginCell(t);
+      const open = (): boolean => s.tileRem[t] > goal && s.tileDone[t] === 0;
+      // the cells in a scattered order (37 is odd, so this visits all 64), a different sprinkle of each per pass
+      for (let pass = 0; pass < 16 && open(); pass++) {
+        const bit = 1 << ((pass * 7) & 15);
+        for (let q = 0; q < 64 && open(); q++) {
+          const k = (q * 37) & 63;
+          const cell = c0 + ((k >> 3) << GU_SHIFT) + (k & 7);
+          if ((s.rem[cell] & bit) !== 0) removeBits(sim, cell, bit, SRC_ANTS);
+        }
+      }
+      if (s.tileRem[t] > goal) throw new Error(`tile ${t} kept ${s.tileRem[t]} of ${w.tileStart[t]}`);
+      if (share === 0 && s.tileDone[t] === 0) throw new Error(`tile ${t} was not swept`);
+      return { tile: t, rem: s.tileRem[t], start: w.tileStart[t] };
     },
     uncoverFind(k, by = 'hand') {
       const sim = need().sim;
@@ -597,7 +647,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const gm = need();
       const pl = gm.parts.renderer.placed;
       // lane: length in metres of the last scraper run the lane guide remembers (0: none)
-      return { trails: pl.trails, metres: pl.trailMetres, ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0 };
+      // carried: colony boxes on the move (the colonyMove house rule); carryLift: how high the first rides, metres
+      return { trails: pl.trails, metres: pl.trailMetres, ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0, carried: pl.carried, carryLift: pl.carryLift };
     },
     crew() {
       const gm = need();
@@ -651,7 +702,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     render() {
       const r = need().parts.renderer;
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles() };
     },
     feedback() {
       const gm = need();

@@ -1255,9 +1255,14 @@ body {
   background: var(--butter);
 }
 .compass-mark {
+  /* the icon sits on the bearing, its label to the right of it (or, flipped, to the left) */
+  --compass-icon: calc(0.55rem + 4px);
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  transform: translate(calc(var(--compass-icon) / -2), -50%);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.8rem;
@@ -1266,38 +1271,41 @@ body {
   white-space: nowrap;
   color: var(--receipt);
 }
+.compass-mark.flip {
+  flex-direction: row-reverse;
+  transform: translate(calc(-100% + var(--compass-icon) / 2), -50%);
+}
 .compass-mark.hidden {
   display: none;
 }
-.compass-mark::before {
-  content: '';
-  display: inline-block;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-right: 0.25rem;
-  vertical-align: -0.05rem;
+/* a label with room on neither side of its icon shows the icon alone */
+.compass-mark.bare .compass-label {
+  display: none;
+}
+.compass-icon {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--compass-icon);
+  height: var(--compass-icon);
   border: 2px solid var(--choc);
   border-radius: 50%;
 }
-.compass-mark:empty::before {
-  margin-right: 0;
-}
-.compass-mark.pass::before {
+.compass-mark.pass .compass-icon {
   background: var(--butter);
   border-radius: 2px;
 }
-.compass-mark.inlet::before {
+.compass-mark.inlet .compass-icon {
   background: var(--aqua);
 }
-.compass-mark.post::before {
+.compass-mark.post .compass-icon {
   background: var(--cherry);
 }
-.compass-mark.waypoint::before {
+.compass-mark.waypoint .compass-icon {
   background: var(--pink);
   border-radius: 0;
   transform: rotate(45deg);
 }
-.compass-mark.ticket::before {
+.compass-mark.ticket .compass-icon {
   background: var(--check);
   border-color: var(--cherry);
   border-radius: 1px;

@@ -6,9 +6,12 @@
 import { TICKETS } from '../content/tickets.ts';
 import { fmtDuration, fmtInt, fmtMoney, t, ticketNoteKey, ticketOrderKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { findDist, findU, findV } from '../sim/finds.ts';
-import { surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
+import { DU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
+import { wrapTau } from '../sim/dmath.ts';
 import { FIND_OUT, MARK_NONE, TICKET_DONE, type RailTicket, type Sim } from '../sim/state.ts';
-import { swapRefusal, swapWait, ticketProgress } from '../sim/tickets.ts';
+import { chainSite, swapRefusal, swapWait, ticketProgress } from '../sim/tickets.ts';
+import { passProp } from '../content/pass.ts';
+import { ZONES } from '../content/zones.ts';
 
 /** Everything printed on one ticket, in the current language. */
 export interface TicketText {
@@ -132,6 +135,96 @@ export function ticketTarget(sim: Sim, rt: RailTicket, out: { u: number; v: numb
     }
   }
   return best < Infinity;
+}
+
+/**
+ * Where ticket `rt` can be worked nearest the player, for the compass with the
+ * ticket radar (the ticketRadar perk): a colour or find ticket as ticketTarget;
+ * a chain ticket the nearest piece of popping candy whose vein would chain
+ * enough; a tiles ticket the nearest tile already started in a certified zone,
+ * or the nearest unfinished one; a pour ticket the nearest inlet or post; a
+ * purchase the Supply Locker (nowhere once the pager opens it anywhere). False
+ * for the kinds that can be done anywhere (plucks, by hand, with a tool) and
+ * when there is no such place.
+ */
+export function ticketPlace(sim: Sim, rt: RailTicket, out: { u: number; v: number }): boolean {
+  const def = TICKETS[rt.k];
+  const s = sim.s;
+  const p = s.p;
+  switch (def.kind) {
+    case 'colour':
+    case 'find':
+      return ticketTarget(sim, rt, out);
+    case 'chain': {
+      const cell = chainSite(sim, def.count, p.u, p.v);
+      if (cell < 0) return false;
+      out.u = ((cell & GU_MASK) + 0.5) * DU;
+      out.v = ROW_V[cell >>> GU_SHIFT];
+      return true;
+    }
+    case 'tiles':
+      return nearestOpenTile(sim, out);
+    case 'pour': {
+      let best = Infinity;
+      for (const inl of s.inlets) {
+        const d = surfDist(p.u, p.v, inl.u, inl.v);
+        if (d < best) {
+          best = d;
+          out.u = inl.u;
+          out.v = inl.v;
+        }
+      }
+      return best < Infinity;
+    }
+    case 'buy': {
+      if (sim.d.pager >= 1) return false;
+      const lk = passProp('locker');
+      out.u = wrapTau(lk.x / R_MAJOR);
+      out.v = lk.y / R_TUBE;
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+/** The nearest tile already started (some gone, not finished) in a certified zone, else the nearest unfinished one. */
+function nearestOpenTile(sim: Sim, out: { u: number; v: number }): boolean {
+  const s = sim.s;
+  const w = sim.world;
+  const p = s.p;
+  let started = Infinity;
+  let open = Infinity;
+  let su = 0;
+  let sv = 0;
+  for (let z = 1; z <= ZONES.length; z++) {
+    if (s.zoneCert[z] !== 1) continue;
+    const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
+    for (let i = w.zoneTileOffset[z]; i < end; i++) {
+      const tile = w.tilesByZone[i];
+      if (s.tileDone[tile] !== 0) continue;
+      const u = tileCenterU(tile);
+      const v = tileCenterV(tile);
+      const d = surfDist(p.u, p.v, u, v);
+      if (s.tileRem[tile] < w.tileStart[tile]) {
+        if (d < started) {
+          started = d;
+          su = u;
+          sv = v;
+        }
+      } else if (d < open && started === Infinity) {
+        open = d;
+        out.u = u;
+        out.v = v;
+      }
+    }
+  }
+  if (started < Infinity) {
+    out.u = su;
+    out.v = sv;
+    return true;
+  }
+  return open < Infinity;
 }
 
 /** What the swap button of the ticket at `slot` says, and whether it works now. */

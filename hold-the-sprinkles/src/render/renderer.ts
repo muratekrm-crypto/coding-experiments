@@ -170,6 +170,17 @@ const POST_PIECES_PER_FRAME = 3;
 const POST_FX_RANGE = 45;
 /** Sparks are this bright with reduced flashing (1 without), and a little narrower; there are no bursts. */
 const CALM_SPARKS = 0.35;
+/**
+ * The straggler glow (the stragglerGlow perk, and every tile at Last Call): its colour; how far the
+ * pieces go to lit, how strong the halo on the glaze about each piece, and the tint on the tile from far
+ * off; and a slow swell of this share every so many seconds, held steady with reduced flashing.
+ */
+const STRAGGLER_GLOW = '#FFC23D';
+const STRAGGLER_PIECE = 0.8;
+const STRAGGLER_HALO = 0.9;
+const STRAGGLER_FAR = 0.5;
+const STRAGGLER_SWELL = 0.25;
+const STRAGGLER_PERIOD = 2.8;
 const CALM_SPARK_WIDTH = 0.7;
 
 /** The locker's lamp: lit this long in every period (seconds); well under three flashes a second. */
@@ -262,6 +273,10 @@ export class GameRenderer {
     this.gl.setClearColor(new Color('#EAD4B6'), 1);
     this.shared = lightRig();
     this.tex = new WorldTextures(this.gl);
+    // the straggler glow: where (the tile flags), how strong on the pieces and on the glaze, and its colour
+    this.shared.uTileData = { value: this.tex.tileData };
+    this.shared.uStraggler = { value: new Vector3(0, 0, 0) };
+    this.shared.uStragglerCol = { value: new Vector3(...linearRgb(STRAGGLER_GLOW)) };
     this.assets = makeToppingAssets(this.shared, false);
     const donut = makeDonut(this.shared, this.tex, false);
     this.donut = donut.uniforms;
@@ -461,6 +476,8 @@ export class GameRenderer {
       this.moments.landed(ev.tiles);
     } else if (ev.t === 'pop') {
       this.popsNew.push(ev.cell);
+    } else if (ev.t === 'colonyMoved') {
+      this.placed.colonyMoved(sim, ev.index);
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -832,6 +849,9 @@ export class GameRenderer {
 
     this.field.update(sim, view.u, view.v);
     this.tex.sync(sim);
+    // stragglers glow where the tile flags say, swelling slowly
+    const swell = this.reduceFlashing ? 0 : STRAGGLER_SWELL * (0.5 + 0.5 * Math.cos((2 * Math.PI * this.time) / STRAGGLER_PERIOD));
+    (this.shared.uStraggler.value as Vector3).set(STRAGGLER_PIECE * (1 - swell), STRAGGLER_HALO * (1 - swell), STRAGGLER_FAR * (1 - swell));
     if (this.syncLive(sim)) this.atlas.redraw();
 
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.

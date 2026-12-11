@@ -148,7 +148,7 @@ export const STAT_DEFAULTS = {
   botFollow: 0,
   /** The dowsing fork also feels popping candy still in place. */
   forkCandy: 0,
-  /** Stragglers glow in every tile with 10% or less left, not only at Last Call (presentation reads it). */
+  /** Stragglers glow in every tile with this share or less of its sprinkles left (presentation reads it; Last Call lights them all). */
   stragglerGlow: 0,
   /** Tickets the rail holds beyond the slots progress opens. */
   ticketSlots: 0,
@@ -240,7 +240,7 @@ export const STAT_UNITS: Record<StatKey, StatUnit> = {
   colonyMove: 'flag',
   botFollow: 'flag',
   forkCandy: 'flag',
-  stragglerGlow: 'flag',
+  stragglerGlow: 'pct',
   ticketSlots: 'count',
   ticketSwapFree: 'flag',
   ticketRadar: 'flag',

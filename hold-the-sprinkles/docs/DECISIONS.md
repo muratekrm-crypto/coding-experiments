@@ -1532,3 +1532,125 @@ Numbered, newest last. One or two sentences of reasoning each.
     policies read `NEVER_SECS`), and its script block read `process.argv` as the module loaded: every
     page of the test build stopped with "process is not defined" (the boot smoke test caught it). The
     block now runs only where there is a `process`.
+- **D144. The ticket radar, the straggler glow, a colony on the move and the fork at popping candy on
+  screen, and a cheaper search for chains.** What a maintainer would otherwise have to guess (M4, task
+  54c). The rules of colonyMove and forkCandy are D135's; the radar and the glow were planned perks
+  waiting for their interface. Both are offered now, so every M4 perk is (21 of the 24; fanBounce,
+  swarmSplit and earlyLastCall come with their systems in M5).
+  - *The ticket radar* puts a mark on the compass for each ticket on the rail, at the nearest place it
+    can be worked, named by its table ("Table 3 32 m"). Without the radar, only the first ticket with a
+    target gets a mark ("Order"). The place for each kind of ticket is set in src/ui/ticketdata.ts
+    (ticketPlace):
+    - a colour or find ticket: where its single target is;
+    - a chain ticket: the nearest piece of popping candy in a vein that would chain enough (chainSite,
+      below);
+    - a tiles ticket: the nearest tile already started in a certified zone, however far, else the
+      nearest unfinished one (a started tile finishes sooner);
+    - a pour ticket: the nearest inlet or post;
+    - a purchase: the Supply Locker, until the pager opens the catalog anywhere;
+    - plucks, hand and tool tickets: no mark, since they can be done anywhere.
+    The places are worked out twice a second and whenever the rail changes.
+  - *Compass labels* are laid out in src/ui/hud.ts (layoutLabels).
+    - Each mark is an icon on its bearing. Its label sits to the right of the icon, or flipped to the
+      left, or is left off (the icon alone) when neither side has room.
+    - Every icon is placed first. Labels follow in order of claim: the waypoint first (the player's own
+      choice), then the nearest.
+    - Each label tries the side it had last time, so that labels do not swap sides as the view turns,
+      then the other side.
+    - A label stays on the strip and keeps 6 px from other labels and 2 px from any icon.
+    - The browser tests run `compassClash` (tests/e2e/stage.ts, COMPASS_CLEAR) on every frame they
+      stage. It checks that every label shown is on the strip and clear of every other label and icon.
+    - Why: when labels were kept clear of each other alone, a far mark's label could sit over a nearer
+      mark's icon ("Table 8 15 m" over the Pass).
+  - *The compass bearings stay on the unrolled frosting.* They use the map's metres (the ring at the
+    middle row, as surfDist does), not the true 3D direction. Against the 3D direction, the gap at the
+    worst heading is:
+    - 1.7° at 10 m;
+    - 3.4° at 20 m;
+    - about 7° at 40 m;
+    - 13 to 14° at 80 m.
+    A mark 80 m away is a direction to set off in, and the gap closes as the player walks. For now,
+    agreeing with the map wins. A blend toward the 3D direction is noted for M6's interface polish.
+  - *The straggler glow.* The stragglerGlow stat is now a share: 0.1 with the perk (Last Call will light
+    every tile).
+    - Which tiles: a tile glows when it is unfinished, has something left, and has no more than that
+      share of what it started with. The test is tileGlows in src/render/worldtex.ts, the same
+      whole-number test as the rules' sweeps. A glowing tile has bit 2 set in the tile flags.
+    - Near: each piece still there has a golden halo on the glaze. The colour is #FFC23D and the halo
+      reaches 15 cm. It is summed over the 3 x 3 cells around the pixel. A neighbouring tile's cells
+      count only when that tile glows too; otherwise pieces across a tile's edge leaked a band of light
+      into it. The pieces themselves are lit from within: not shaded, and a little warmer.
+    - Far: where a pixel is wider than about three quarters of a halo, the halos would only shimmer.
+      There the tile is tinted gold by how much it has left. The handover from halos to tint goes by
+      the pixel's footprint.
+    - Gold is mixed toward, not added, so it reads on light glazes as well as dark ones.
+    - The glow swells by a quarter every 2.8 s, and holds steady with reduced flashing.
+    - The first version tinted the whole tile, which washed it out instead of pointing at the pieces.
+    - The flyers (src/render/fx.ts) share the pieces' fragment shader, so their vertex shader now writes
+      `vGlow = 0`. WebGL refused to link without it.
+  - *A colony on the move* (colonyMove; the rules move an idle colony every ten seconds, D135).
+    - The box is carried from where it was drawn to its new spot. The carry takes 0.5 s a metre, between
+      2 and 6 s, eased in and out.
+    - The box is lifted 3.5 cm and bobs 6 mm at 2.6 steps a second, with a slight sway. It rises over the
+      first eighth of the carry and sets down over the last.
+    - A file of ants with crumbs trails it (up to 1.4 m) and files back in as it lands. Its trails are
+      hidden while it travels and rebuilt where it lands.
+    - A soft 'pickup' plays at the colony's new spot, a little lower in pitch. Its gain is
+      0.7 x (1 - d/20)², so it cannot be heard beyond 20 m.
+    - The first move in a sitting brings a one-line hint.
+  - *The fork at popping candy* (forkCandy, D135) needed nothing new on screen. The gauge reads "Popping
+    candy" and the needle leans toward the nearest piece; a browser test and a screenshot show it.
+  - *A cheaper search for chains.*
+    - The cost before: the radar asked chainSite twice a second, and chainSite walked every vein in the
+      certified zones. With every zone certified that took 4 to 7 ms a search, and 16 to 18 ms with the
+      jump perk (reach 4 looks at 80 cells around each piece). The frame budget is 8 ms.
+    - The new search uses the world's *lodes* (src/sim/tickets.ts). A lode is a group of candy cells as
+      they would chain with every piece in place and every zone certified, for one reach. Each cell's
+      candy neighbours are listed. The lodes are worked out once per world and reach: about 5 ms, or
+      11 ms for reach 4 (about 20 ms the first time in a session, while the code warms up).
+    - Why it is safe: pieces only go, so a vein in play lies within one lode and is no bigger than it.
+    - How it searches: it walks the lodes big enough for the chain, nearest first. Each lode's distance
+      is bounded from its box in u and v, using the inner equator's ring for distances round the donut.
+      The walk stops at the first lode that cannot hold anything nearer than the best piece found.
+    - chainPossible (the rules use it when dealing and replacing chain tickets) walks the same lodes,
+      largest first.
+    - Cost now: a search takes 0.05 to 0.25 ms at the median and under 0.7 ms at the 95th percentile,
+      at either reach.
+    - Checks:
+      - over 4,199 random spots, needs, reaches and removals, the answers equal the old walk's;
+      - the 55 runs of the matrix came out identical with the old and the new search;
+      - tests/rules/ticketdata.test.ts checks chainSite against an independent walk from seven spots
+        round the donut, the seam at u = 0 among them, at both reaches, before and after a third of
+        the pieces go.
+  - *Staging hooks* (test builds only):
+    - `thinTile(share, tile?)` thins a tile to a share of what it started with;
+    - `dealTicket(id, slot)` prints a ticket out of the deck at a slot (printFromDeck in the rules, for
+      staging only);
+    - `state().colonies`;
+    - `placed().carried` and `carryLift`;
+    - `render().glowing`: the tiles flagged to glow.
+  - *The policies and the two new perks.*
+    - A player that keeps a list of perks must list every built perk (tests/tools/policies.test.ts). The
+      radar and the glow go last on every list: a bot already knows where every ticket's place and every
+      straggler is, so for a bot they change nothing.
+    - The casual, cheapest-first and random players take whatever is cheap, so they now take the two
+      perks (4 and 5 stars) where they took others (handChains, postCandy, candyJump), and their shares
+      fall a little: the casual player's share at 2:00 falls from 2.19% to 1.98% of the
+      donut, and its pace at the reference's 1:00 share from 1.52x to 1.59x. That band (at most 1.53) is
+      reported until it is read over the whole game in M5, and some seeds already missed it (1.51x to
+      1.56x). The cheapest-first and random players' shares at 2:00 against the reference fall from
+      0.72x and 0.71x to 0.66x and 0.63x; their pace at 1:00 (1.07x and 1.08x) stays within their band,
+      which is at most 2.
+    - This is the price of comfort as a bot measures it. For a person, those perks save the walks that
+      the bot never makes.
+    - The reference and every gated band are unchanged. The matrix still misses twice, both on seed 33,
+      as in D143.
+  - *The balance report's list of changes* read each previous value from summary.csv as written, CSV
+    quotes and all. As a result, every unchanged text measure was listed as changed. It now reads the
+    values back unquoted.
+  - *Tests.*
+    - tests/e2e/perkview.spec.ts, four tests, one per perk: each takes its perk at the Pass and checks
+      what is then seen and heard.
+    - tests/e2e/screens.spec.ts: the straggler-glow, ticket-radar, colony-move and fork-candy shots in
+      docs/screenshots/m4.
+    - tests/rules/ticketdata.test.ts: the radar's place for each kind of ticket.

@@ -32,6 +32,12 @@ export function dripGain(metres: number): number {
   return Math.min(1, Math.max(0.4, 1.1 - metres / 50));
 }
 
+/** A colony packing up this far away (metres): full beside it, gone beyond about twenty (ants are quiet). */
+export function colonyGain(metres: number): number {
+  const x = Math.max(0, 1 - metres / 20);
+  return 0.7 * x * x;
+}
+
 /** The housefly's buzz this far away (metres): full beside it, gone beyond about twelve (it is a fly). */
 export function buzzGain(metres: number): number {
   const x = Math.max(0, 1 - metres / 12);
@@ -292,6 +298,13 @@ export class Sfx {
         // the tip it leaves
         a.play('register', { gain: 0.55, rate: 1.12 });
         break;
+      case 'colonyMoved': {
+        // the box picked up, lower and softer than the player's own pick-up; only heard near it
+        const c = sim.s.colonies[ev.index];
+        const g = c ? colonyGain(surfDist(sim.s.p.u, sim.s.p.v, c.u, c.v)) : 0;
+        if (g > 0.01) a.play('pickup', { gain: g, rate: 0.8 + (this.rnd() - 0.5) * 0.06 });
+        break;
+      }
       default:
         break;
     }

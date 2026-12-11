@@ -117,16 +117,21 @@ uniform float uVarPattern[6];
 uniform float uVarCount;
 uniform float uScale;
 uniform float uLift;
+uniform sampler2D uTileData;   // the tile flags (worldtex.ts): bit 2, its stragglers glow
 out vec3 vN;
 out vec3 vWorld;
 out vec3 vCol;
 out vec3 vLocal;
 out float vPattern;
+out float vGlow;
 #ifdef CANDY
 out float vSeed;
 #endif
 void main() {
   Placed pl = placeSlot(aSlot);
+  uint cell = aSlot >> 4u;
+  uint flags = uint(texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0).g * 255.0 + 0.5);
+  vGlow = (flags & 4u) != 0u ? 1.0 : 0.0;
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
   // A small random lean, so the pieces do not all lie perfectly flat.
   float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
@@ -186,8 +191,11 @@ in vec3 vWorld;
 in vec3 vCol;
 in vec3 vLocal;
 in float vPattern;
+in float vGlow;
 out vec4 fragColor;
 uniform float uGloss;
+uniform vec3 uStraggler;     // the straggler glow on the pieces (x; y and z are the glaze's, donut.ts)
+uniform vec3 uStragglerCol;
 uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat colour
 uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
@@ -227,6 +235,8 @@ void main() {
   col += candyFizz(n, gi);
 #endif
   col *= shadeAt(vWorld);
+  // a straggler lit from within: not shaded, as it gives light, and a little warmer
+  col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, vGlow * uStraggler.x);
   col = applyFog(col, length(uCamPos - vWorld));
   col = mix(col, uFlat.rgb, uFlat.a);
   fragColor = finalize(col);

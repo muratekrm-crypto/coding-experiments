@@ -82,7 +82,10 @@ function readSummary(file: string): Summary {
   if (!existsSync(file)) return out;
   for (const line of readFileSync(file, 'utf8').split('\n').slice(1)) {
     const i = line.indexOf(',');
-    if (i > 0) out[line.slice(0, i)] = line.slice(i + 1);
+    if (i <= 0) continue;
+    // a value with a comma or a quote in it was written quoted (csv below): read it back as it was
+    const raw = line.slice(i + 1);
+    out[line.slice(0, i)] = raw.length >= 2 && raw.startsWith('"') && raw.endsWith('"') ? raw.slice(1, -1).replace(/""/g, '"') : raw;
   }
   return out;
 }

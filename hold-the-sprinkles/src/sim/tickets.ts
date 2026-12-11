@@ -24,12 +24,13 @@ import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
 import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
-import { WORLD_GEN, ZONES } from '../content/zones.ts';
+import { ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
 import { forkFull, recentIncome } from './finds.ts';
 import { pieceInPlace } from './fuse.ts';
 import { rushMult, serveRush } from './moments.ts';
-import { CELLS, GU_MASK, GU_SHIFT, GV, TOTAL_SPRINKLES, tileOfCell } from './geom.ts';
+import { TAU } from './dmath.ts';
+import { DU, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, ROW_V, TOTAL_SPRINKLES, surfDist, tileOfCell } from './geom.ts';
 import { pay } from './removal.ts';
 import { addStars } from './stars.ts';
 import { FIND_TAKEN, TICKET_DONE, TICKET_GONE, TICKET_OPEN, isPlayerSource, type GameState, type RailTicket, type RefuseReason, type Sim } from './state.ts';
@@ -176,76 +177,254 @@ function stillNeeded(sim: Sim, t: RailTicket): number {
 
 // --- popping-candy chains that could still be set off --------------------------------
 
-const _cellsByZone = new WeakMap<World, Int32Array[]>();
+/**
+ * A world's lodes, for one reach: its candy cells grouped as they would chain
+ * with every piece in place and every zone certified. Pieces only go, so a vein
+ * in play (pieces in place, in certified zones, neighbours within reach, the
+ * walk fuse.ts makes) lies inside one lode and is no bigger than it. Worked out
+ * once per world and reach; then a question walks only the lodes it must, over
+ * lists of each cell's candy neighbours rather than the grid around it.
+ */
+interface Lodes {
+  /** Every candy cell, in cell order. */
+  cells: Int32Array;
+  /** The zone of each. */
+  zone: Uint8Array;
+  /** The candy cells within reach of cells[a], as places in `cells`: adj[off[a]] up to adj[off[a + 1]]. */
+  off: Int32Array;
+  adj: Int32Array;
+  /** Lode k is the places order[start[k]] up to order[start[k + 1]]. */
+  order: Int32Array;
+  start: Int32Array;
+  /** The lodes, largest first. */
+  bySize: Int32Array;
+  /**
+   * Lode k's cell centres lie within uSpan[k] after u0[k] going round the ring
+   * (uSpan -1: anywhere round it) and between v0[k] and v1[k].
+   */
+  u0: Float64Array;
+  uSpan: Float64Array;
+  v0: Float64Array;
+  v1: Float64Array;
+  /** Scratch for the walks: a mark per place, a stack, the places marked; per lode a bound and an order. */
+  mark: Uint8Array;
+  stack: Int32Array;
+  marked: Int32Array;
+  bound: Float64Array;
+  near: Int32Array;
+}
 
-/** The world's popping-candy cells, by zone (index 1..10), in cell order. */
-function candyCells(w: World): Int32Array[] {
-  let out = _cellsByZone.get(w);
-  if (out) return out;
-  const lists: number[][] = Array.from({ length: ZONES.length + 1 }, () => []);
+const _candy = new WeakMap<World, { cells: Int32Array; zone: Uint8Array; row: Int32Array }>();
+const _lodes = new WeakMap<World, Lodes[]>();
+
+/** The fuse's reach in cells: one, and the gaps the jump perk lets a chain cross. */
+function reachOf(sim: Sim): number {
+  return 1 + Math.max(0, Math.round(sim.d.candyGap));
+}
+
+/** The place of candy cell `c` in `cells` (sorted), looked for from lo up to hi; -1 if it is not there. */
+function placeOf(cells: Int32Array, c: number, lo: number, hi: number): number {
+  hi--;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    const x = cells[mid];
+    if (x < c) lo = mid + 1;
+    else if (x > c) hi = mid - 1;
+    else return mid;
+  }
+  return -1;
+}
+
+/** A world's candy cells in cell order, the zone of each, and where each row's begin (row[j] up to row[j + 1]). */
+function candyOf(w: World): { cells: Int32Array; zone: Uint8Array; row: Int32Array } {
+  let out = _candy.get(w);
+  if (out !== undefined) return out;
+  const list: number[] = [];
   for (let i = 0; i < w.candy.length; i++) {
     let b = w.candy[i];
     while (b !== 0) {
       const bit = 31 - Math.clz32(b & -b);
       b &= b - 1;
-      const cell = (i << 3) | bit;
-      lists[w.tileZone[tileOfCell(cell)]].push(cell);
+      list.push((i << 3) | bit);
     }
   }
-  out = lists.map((l) => Int32Array.from(l));
-  _cellsByZone.set(w, out);
+  const cells = Int32Array.from(list);
+  const zone = new Uint8Array(cells.length);
+  const row = new Int32Array(GV + 1);
+  for (let a = 0; a < cells.length; a++) {
+    zone[a] = w.tileZone[tileOfCell(cells[a])];
+    row[(cells[a] >>> GU_SHIFT) + 1] = a + 1;
+  }
+  for (let j = 1; j <= GV; j++) if (row[j] < row[j - 1]) row[j] = row[j - 1];
+  out = { cells, zone, row };
+  _candy.set(w, out);
   return out;
 }
 
-let _seen: Uint8Array | null = null;
-const _visited: number[] = [];
-const _stack: number[] = [];
-
-/**
- * The pieces a chain lit at `cell` (in place) would reach: the same walk as
- * fuse.ts (pieces in place, in certified zones, neighbours within `reach`),
- * marking what it visits.
- */
-function component(sim: Sim, cell: number, reach: number, seen: Uint8Array): number {
-  const s = sim.s;
-  const w = sim.world;
-  let n = 0;
-  seen[cell >> 3] |= 1 << (cell & 7);
-  _visited.push(cell);
-  _stack.length = 0;
-  _stack.push(cell);
-  while (_stack.length > 0) {
-    const c = _stack.pop()!;
-    n++;
-    const ci = c & GU_MASK;
-    const cj = c >>> GU_SHIFT;
+function lodesOf(w: World, reach: number): Lodes {
+  let byReach = _lodes.get(w);
+  if (byReach === undefined) {
+    byReach = [];
+    _lodes.set(w, byReach);
+  }
+  const have = byReach[reach];
+  if (have !== undefined) return have;
+  const { cells, zone, row } = candyOf(w);
+  const n = cells.length;
+  // each cell's candy neighbours, row by row: the cells of a row come in column
+  // order, so the window of columns a cell sees in each row near it only moves
+  // on; a window across u = 0 is looked up cell by cell
+  const off = new Int32Array(n + 1);
+  const nbs: number[] = [];
+  const ptr = new Int32Array(2 * reach + 1);
+  let rowNow = -1;
+  for (let a = 0; a < n; a++) {
+    const ci = cells[a] & GU_MASK;
+    const cj = cells[a] >>> GU_SHIFT;
+    if (cj !== rowNow) {
+      rowNow = cj;
+      for (let dj = -reach; dj <= reach; dj++) ptr[dj + reach] = cj + dj < 0 || cj + dj >= GV ? 0 : row[cj + dj];
+    }
+    const seam = ci < reach || ci >= GU - reach;
     for (let dj = -reach; dj <= reach; dj++) {
       const j = cj + dj;
       if (j < 0 || j >= GV) continue;
-      for (let di = -reach; di <= reach; di++) {
-        const nb = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
-        if ((seen[nb >> 3] & (1 << (nb & 7))) !== 0 || !isCandyCell(w, nb)) continue;
-        if (!pieceInPlace(sim, nb) || s.zoneCert[w.tileZone[tileOfCell(nb)]] !== 1) continue;
-        seen[nb >> 3] |= 1 << (nb & 7);
-        _visited.push(nb);
-        _stack.push(nb);
+      const end = row[j + 1];
+      if (seam) {
+        for (let di = -reach; di <= reach; di++) {
+          if (di === 0 && dj === 0) continue;
+          const nb = (j << GU_SHIFT) | ((ci + di) & GU_MASK);
+          if (isCandyCell(w, nb)) nbs.push(placeOf(cells, nb, row[j], end));
+        }
+        continue;
+      }
+      let q = ptr[dj + reach];
+      const lo = (j << GU_SHIFT) | (ci - reach);
+      while (q < end && cells[q] < lo) q++;
+      ptr[dj + reach] = q;
+      const hi = (j << GU_SHIFT) | (ci + reach);
+      for (; q < end && cells[q] <= hi; q++) if (q !== a) nbs.push(q);
+    }
+    off[a + 1] = nbs.length;
+  }
+  const adj = Int32Array.from(nbs);
+  // the lodes: a walk over the neighbour lists, with each cell's column counted
+  // on from its lode's first so that a lode across u = 0 stays in one piece
+  const order = new Int32Array(n);
+  const mark = new Uint8Array(n);
+  const stack = new Int32Array(n);
+  const col = new Int32Array(n);
+  const start: number[] = [0];
+  const u0: number[] = [];
+  const uSpan: number[] = [];
+  const v0: number[] = [];
+  const v1: number[] = [];
+  let at = 0;
+  for (let first = 0; first < n; first++) {
+    if (mark[first] !== 0) continue;
+    mark[first] = 1;
+    col[first] = cells[first] & GU_MASK;
+    let lo = col[first];
+    let hi = lo;
+    let vLo = Infinity;
+    let vHi = -Infinity;
+    let sp = 0;
+    stack[sp++] = first;
+    while (sp > 0) {
+      const a = stack[--sp];
+      order[at++] = a;
+      const va = ROW_V[cells[a] >>> GU_SHIFT];
+      if (va < vLo) vLo = va;
+      if (va > vHi) vHi = va;
+      if (col[a] < lo) lo = col[a];
+      if (col[a] > hi) hi = col[a];
+      for (let e = off[a]; e < off[a + 1]; e++) {
+        const b = adj[e];
+        if (mark[b] !== 0) continue;
+        mark[b] = 1;
+        let d = (cells[b] & GU_MASK) - (cells[a] & GU_MASK);
+        if (d > GU / 2) d -= GU;
+        else if (d < -GU / 2) d += GU;
+        col[b] = col[a] + d;
+        stack[sp++] = b;
       }
     }
+    start.push(at);
+    u0.push((lo + 0.5) * DU);
+    uSpan.push(hi - lo >= GU / 2 ? -1 : (hi - lo) * DU);
+    v0.push(vLo);
+    v1.push(vHi);
   }
-  return n;
+  mark.fill(0);
+  const count = u0.length;
+  const startA = Int32Array.from(start);
+  const bySize = Int32Array.from({ length: count }, (_, k) => k).sort((a, b) => startA[b + 1] - startA[b] - (startA[a + 1] - startA[a]) || a - b);
+  const lodes: Lodes = {
+    cells,
+    zone,
+    off,
+    adj,
+    order,
+    start: startA,
+    bySize,
+    u0: Float64Array.from(u0),
+    uSpan: Float64Array.from(uSpan),
+    v0: Float64Array.from(v0),
+    v1: Float64Array.from(v1),
+    mark,
+    stack,
+    marked: new Int32Array(n),
+    bound: new Float64Array(count),
+    near: new Int32Array(count),
+  };
+  byReach[reach] = lodes;
+  return lodes;
+}
+
+/** Is the piece at place `a` in play: in place, in a certified zone? */
+function inPlay(sim: Sim, L: Lodes, a: number): boolean {
+  return sim.s.zoneCert[L.zone[a]] === 1 && pieceInPlace(sim, L.cells[a]);
+}
+
+/**
+ * Walk the vein in play from place `first` (in play, unmarked): mark its
+ * places and list them in L.marked from `at`. Returns where the list ends.
+ */
+function veinFrom(sim: Sim, L: Lodes, first: number, at: number): number {
+  const { off, adj, mark, stack, marked } = L;
+  mark[first] = 1;
+  marked[at++] = first;
+  let sp = 0;
+  stack[sp++] = first;
+  while (sp > 0) {
+    const a = stack[--sp];
+    for (let e = off[a]; e < off[a + 1]; e++) {
+      const b = adj[e];
+      if (mark[b] !== 0 || !inPlay(sim, L, b)) continue;
+      mark[b] = 1;
+      marked[at++] = b;
+      stack[sp++] = b;
+    }
+  }
+  return at;
+}
+
+/** Clear the marks of the first `n` places listed. */
+function unmark(L: Lodes, n: number): void {
+  for (let i = 0; i < n; i++) L.mark[L.marked[i]] = 0;
 }
 
 /**
  * Could the player still set off a chain of `need` pieces in the certified
- * zones? A walk over the veins, newest zone first, that stops at the first
- * chain big enough. What it learns is kept until it could be wrong: removing
- * pieces only shrinks chains, so a "no" holds until a zone is certified or the
- * jump perk changes; a "yes" holds until a piece goes.
+ * zones? A walk over the veins in the lodes big enough, largest lode first,
+ * that stops at the first chain big enough. What it learns is kept until it
+ * could be wrong: removing pieces only shrinks chains, so a "no" holds until a
+ * zone is certified or the jump perk changes; a "yes" holds until a piece goes.
  */
 export function chainPossible(sim: Sim, need: number): boolean {
   const s = sim.s;
   const look = sim.chainLook;
-  const reach = 1 + Math.max(0, Math.round(sim.d.candyGap));
+  const reach = reachOf(sim);
   let cert = 0;
   for (let z = 1; z <= ZONES.length; z++) if (s.zoneCert[z] === 1) cert |= 1 << z;
   if (look.cert !== cert || look.reach !== reach) {
@@ -256,17 +435,23 @@ export function chainPossible(sim: Sim, need: number): boolean {
   }
   if (need > look.upper) return false;
   if (look.lowerAt === sim.candyGone && look.lower >= need) return true;
-  if (_seen === null) _seen = new Uint8Array(CELLS >> 3);
-  const seen = _seen;
-  const lists = candyCells(sim.world);
-  let best = 0;
+  const L = lodesOf(sim.world, reach);
+  let best = 0; // the biggest chain found
+  let cap = 0; // the biggest lode passed over as too small: no chain in it is bigger
+  let n = 0;
   try {
-    for (let z = ZONES.length; z >= WORLD_GEN.candyFirstZone; z--) {
-      if (s.zoneCert[z] !== 1) continue;
-      for (const cell of lists[z]) {
-        if ((seen[cell >> 3] & (1 << (cell & 7))) !== 0 || !pieceInPlace(sim, cell)) continue;
-        const n = component(sim, cell, reach, seen);
-        if (n > best) best = n;
+    for (const k of L.bySize) {
+      const size = L.start[k + 1] - L.start[k];
+      if (size < need) {
+        cap = size;
+        break;
+      }
+      for (let x = L.start[k]; x < L.start[k + 1]; x++) {
+        const a = L.order[x];
+        if (L.mark[a] !== 0 || !inPlay(sim, L, a)) continue;
+        const from = n;
+        n = veinFrom(sim, L, a, n);
+        if (n - from > best) best = n - from;
         if (best >= need) {
           look.lower = best;
           look.lowerAt = sim.candyGone;
@@ -274,13 +459,84 @@ export function chainPossible(sim: Sim, need: number): boolean {
         }
       }
     }
-    look.upper = best;
+    look.upper = Math.max(best, cap);
     look.lower = best;
     look.lowerAt = sim.candyGone;
     return false;
   } finally {
-    for (const c of _visited) seen[c >> 3] = 0;
-    _visited.length = 0;
+    unmark(L, n);
+  }
+}
+
+/** The inner equator's ring: no ring round the donut is smaller. */
+const RING_MIN = R_MAJOR - R_TUBE;
+
+/** No cell centre in lode k is nearer (u, v) by surfDist than this (a hair under it, for rounding). */
+function lodeBound(L: Lodes, k: number, u: number, v: number): number {
+  let du = 0;
+  const span = L.uSpan[k];
+  if (span >= 0) {
+    let t = (u - L.u0[k]) % TAU;
+    if (t < 0) t += TAU;
+    if (t > span) du = Math.min(t - span, TAU - t);
+  }
+  const dv = v < L.v0[k] ? L.v0[k] - v : v > L.v1[k] ? v - L.v1[k] : 0;
+  const dx = RING_MIN * du;
+  const dy = R_TUBE * dv;
+  return Math.sqrt(dx * dx + dy * dy) * (1 - 1e-9);
+}
+
+/**
+ * Where a chain of `need` pieces could be set off nearest (u, v): of the pieces
+ * in place in the veins of the certified zones that would chain at least `need`
+ * (the walk above), the one nearest the point by surfDist (the lower cell of
+ * two as near); its cell, or -1 when no vein is that big. For the ticket radar
+ * on the compass, which asks twice a second while a chain ticket is on the
+ * rail: the lodes big enough are walked nearest first, and the walk stops at
+ * the first lode that cannot hold anything nearer than the best piece found.
+ * It changes nothing but what chainPossible keeps.
+ */
+export function chainSite(sim: Sim, need: number, u: number, v: number): number {
+  if (!chainPossible(sim, need)) return -1;
+  const L = lodesOf(sim.world, reachOf(sim));
+  const { start, bound, near } = L;
+  let m = 0;
+  for (const k of L.bySize) {
+    if (start[k + 1] - start[k] < need) break;
+    bound[k] = lodeBound(L, k, u, v);
+    let q = m++;
+    while (q > 0 && bound[near[q - 1]] > bound[k]) {
+      near[q] = near[q - 1];
+      q--;
+    }
+    near[q] = k;
+  }
+  let best = -1;
+  let bestD = Infinity;
+  let n = 0;
+  try {
+    for (let q = 0; q < m; q++) {
+      const k = near[q];
+      if (bound[k] > bestD) break;
+      for (let x = start[k]; x < start[k + 1]; x++) {
+        const a = L.order[x];
+        if (L.mark[a] !== 0 || !inPlay(sim, L, a)) continue;
+        const from = n;
+        n = veinFrom(sim, L, a, n);
+        if (n - from < need) continue;
+        for (let i = from; i < n; i++) {
+          const c = L.cells[L.marked[i]];
+          const d = surfDist(u, v, ((c & GU_MASK) + 0.5) * DU, ROW_V[c >>> GU_SHIFT]);
+          if (d < bestD || (d === bestD && c < best)) {
+            bestD = d;
+            best = c;
+          }
+        }
+      }
+    }
+    return best;
+  } finally {
+    unmark(L, n);
   }
 }
 
@@ -323,6 +579,23 @@ function deal(sim: Sim, pos: number, slot: number): void {
   const k = sim.s.deck[pos];
   sim.s.deck.splice(pos, 1);
   print(sim, k, slot);
+}
+
+/**
+ * Print ticket `k` out of the deck at `slot`: in place of the ticket there,
+ * which goes back into the deck where `k` was (as a swap does, without its
+ * clock), or at the end of the rail. For staging only (the test hooks put a
+ * ticket in front of the player); the rules deal by progress. False if `k` is
+ * not in the deck, or the slot is past the end of the rail or of its slots.
+ */
+export function printFromDeck(sim: Sim, k: number, slot: number): boolean {
+  const s = sim.s;
+  const pos = s.deck.indexOf(k);
+  if (pos < 0 || !Number.isInteger(slot) || slot < 0 || slot > s.rail.length || slot >= ticketSlots(sim)) return false;
+  if (slot < s.rail.length) s.deck[pos] = s.rail[slot].k;
+  else s.deck.splice(pos, 1);
+  print(sim, k, slot);
+  return true;
 }
 
 /** The ticket at `slot` is done: spiked, its stars and tip paid. */

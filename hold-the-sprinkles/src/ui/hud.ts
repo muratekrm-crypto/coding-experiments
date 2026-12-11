@@ -22,7 +22,8 @@ import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
-import { ticketTarget, tutorialPrompt } from './ticketdata.ts';
+import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
+import { TICKETS } from '../content/tickets.ts';
 import { fmtNum, itemValues } from './values.ts';
 
 export interface HudFrame {
@@ -64,17 +65,30 @@ export interface HudFrame {
 
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
 const COMPASS_HALF = (75 * Math.PI) / 180;
-/** Seconds between two searches for the ticket's target (the nearest unfinished tile of a zone, a marked find). */
+/** Labels on the compass strip keep at least this far apart (CSS pixels); one that cannot shows its mark alone. */
+const LABEL_GAP = 6;
+/** ... and at least this far from another mark's icon (CSS pixels). */
+const ICON_GAP = 2;
+/** Seconds between two searches for where the tickets want the player (the nearest unfinished tile of a zone, a marked find, ...). */
 const TARGET_EVERY = 0.5;
 /** How long a milestone's ticket banner hangs under the counter, seconds. */
 const BANNER_SECONDS = 4.5;
 
-/** A thing on the compass strip; `label` names it (with its distance) or is null for a plain mark. */
+/** A thing on the compass strip; `label` names it (with its distance, and `n` if it has one) or is null for a plain mark. */
 interface CompassMark {
   kind: string;
   u: number;
   v: number;
   label: StrKey | null;
+  n: number;
+}
+
+/** Where one ticket on the rail wants the player, if anywhere, and the table that ordered it. */
+interface TicketPlace {
+  on: boolean;
+  u: number;
+  v: number;
+  table: number;
 }
 
 /** Placement refusals the prompt explains. */
@@ -161,13 +175,34 @@ export class Hud {
   private readonly compassMarks: HTMLElement[] = [];
   /** What each compass mark is this frame (reused, so the strip makes no garbage) and what each element shows. */
   private readonly marks: CompassMark[] = [];
-  private readonly marksShown: { kind: string; d: number }[] = [];
+  /**
+   * What each compass element shows: its kind, whole metres and number as written, whether it is on the
+   * strip this frame, where (percent of the strip), how far the thing is, its width with its label
+   * (CSS pixels, -1 until measured; measured again only when its text changes), and the side its label
+   * took last (0 none, 1 right of the icon, 2 left of it).
+   */
+  private readonly marksShown: { kind: string; d: number; n: number; on: boolean; x: number; dist: number; w: number; side: number }[] = [];
+  private readonly compassIcons: HTMLElement[] = [];
+  private readonly compassLabels: HTMLElement[] = [];
+  /** The strip's width and half an icon's (CSS pixels, -1 until measured) and the window and text size they were measured at. */
+  private stripW = -1;
+  private iconHalf = -1;
+  private stripKey = '';
+  /** Scratch for laying out the labels: marks by their claim to a label, the spans taken, whose each is, and whether it is an icon. */
+  private readonly labelOrder: number[] = [];
+  private readonly labelSpans: number[] = [];
+  private readonly spanOwner: number[] = [];
+  private readonly spanIcon: boolean[] = [];
   private readonly prompt: HTMLElement;
   private readonly hint: HTMLElement;
   /** The ticket rail, mirrored at the top left. */
   readonly rail: TicketRail;
-  /** Where the first ticket with a target wants the player (searched twice a second), and in which game. */
-  private readonly target = { on: false, u: 0, v: 0, in: 0, sim: null as Sim | null };
+  /**
+   * Where the tickets on the rail want the player (searched twice a second), in which game, with or
+   * without the ticket radar, for which tickets: without the radar only the first ticket with a target
+   * has its place on; with it, every ticket that has a place.
+   */
+  private readonly target = { in: 0, sim: null as Sim | null, radar: false, ks: [] as number[], places: [] as TicketPlace[] };
   readonly overlay: HTMLElement;
   private readonly overlayTitle: HTMLElement;
   private readonly overlaySub: HTMLElement;
@@ -190,6 +225,8 @@ export class Hud {
   private forkHintDue = false;
   /** The first housefly's hint has been shown (once a session). */
   private flyHinted = false;
+  /** The first colony to move itself this sitting has been explained. */
+  private colonyHinted = false;
   readonly forkGauge: ForkGauge;
   private edgeTimer = 0;
   private first = true;
@@ -475,6 +512,13 @@ export class Hud {
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
         break;
+      case 'colonyMoved':
+        // the house rule at work, said once a sitting: after that the boxes just go
+        if (!this.colonyHinted) {
+          this.colonyHinted = true;
+          this.queueHint('hint.colonyMoved', 6);
+        }
+        break;
       case 'flyLanded':
         // the first fly of the shift: what it is for
         if (sim && sim.s.momentN[MOMENT_FLY] === 0 && !this.flyHinted) {
@@ -741,20 +785,42 @@ export class Hud {
   }
 
   /** The next reused compass mark, filled in. */
-  private mark(n: number, kind: string, u: number, v: number, label: StrKey | null): number {
-    const m = this.marks[n] ?? (this.marks[n] = { kind, u, v, label });
+  private mark(n: number, kind: string, u: number, v: number, label: StrKey | null, num = 0): number {
+    const m = this.marks[n] ?? (this.marks[n] = { kind, u, v, label, n: num });
     m.kind = kind;
     m.u = u;
     m.v = v;
     m.label = label;
+    m.n = num;
     return n + 1;
   }
 
+  /** Look again for where the tickets on the rail want the player (see `target`). */
+  private findTargets(sim: Sim, radar: boolean): void {
+    const tg = this.target;
+    const rail = sim.s.rail;
+    tg.in = TARGET_EVERY;
+    tg.sim = sim;
+    tg.radar = radar;
+    tg.ks.length = 0;
+    for (let i = 0; i < rail.length; i++) {
+      tg.ks.push(rail[i].k);
+      const pl = tg.places[i] ?? (tg.places[i] = { on: false, u: 0, v: 0, table: 0 });
+      pl.on = false;
+      pl.table = TICKETS[rail[i].k].table;
+    }
+    if (radar) for (let i = 0; i < rail.length; i++) tg.places[i].on = ticketPlace(sim, rail[i], tg.places[i]);
+    else for (let i = 0; i < rail.length; i++) if ((tg.places[i].on = ticketTarget(sim, rail[i], tg.places[i]))) break;
+  }
+
   /**
-   * The compass strip: the Pass, every inlet and post, and the waypoint,
-   * placed by their bearing from where the camera looks. Bearings are taken on
-   * the frosting unrolled, as the map draws it. The Pass and the waypoint carry
-   * a name and a distance, written again only when the whole metres change.
+   * The compass strip: the Pass, every inlet and post, the waypoint, and where
+   * the tickets want the player (the first ticket with a target; with the
+   * ticket radar, every ticket that has a place, named by its table), placed
+   * by their bearing from where the camera looks. Bearings are taken on the
+   * frosting unrolled, as the map draws it. The Pass, the waypoint and the
+   * tickets carry a name and a distance, written again only when the whole
+   * metres change.
    */
   private updateCompass(f: HudFrame): void {
     const s = f.sim.s;
@@ -763,23 +829,38 @@ export class Hud {
     for (let i = 1; i < s.inlets.length; i++) n = this.mark(n, s.inlets[i].kind === 2 ? 'post' : 'inlet', s.inlets[i].u, s.inlets[i].v, null);
     if (f.waypoint) n = this.mark(n, 'waypoint', f.waypoint.u, f.waypoint.v, 'hud.compass.waypoint');
     const tg = this.target;
+    const radar = f.sim.d.ticketRadar >= 1;
     tg.in -= f.dt;
-    if (tg.in <= 0 || tg.sim !== f.sim) {
-      tg.in = TARGET_EVERY;
-      tg.sim = f.sim;
-      tg.on = false;
-      for (const rt of s.rail) if ((tg.on = ticketTarget(f.sim, rt, tg))) break;
+    let same = tg.ks.length === s.rail.length;
+    for (let i = 0; same && i < s.rail.length; i++) same = tg.ks[i] === s.rail[i].k;
+    if (tg.in <= 0 || tg.sim !== f.sim || tg.radar !== radar || !same) this.findTargets(f.sim, radar);
+    for (let i = 0; i < tg.ks.length; i++) {
+      const pl = tg.places[i];
+      if (!pl.on) continue;
+      if (!radar) n = this.mark(n, 'ticket', pl.u, pl.v, 'hud.compass.ticket');
+      else n = this.mark(n, 'ticket', pl.u, pl.v, pl.table === 0 ? 'hud.compass.mgmt' : 'hud.compass.table', pl.table);
     }
-    if (tg.on) n = this.mark(n, 'ticket', tg.u, tg.v, 'hud.compass.ticket');
     const hide = f.trip > 0;
     this.compass.classList.toggle('hidden', hide);
     if (hide) return;
     while (this.compassMarks.length < n) {
-      this.compassMarks.push(el('div', 'compass-mark', this.compass));
-      this.marksShown.push({ kind: '', d: -1 });
+      const m = el('div', 'compass-mark', this.compass);
+      this.compassMarks.push(m);
+      this.compassIcons.push(el('span', 'compass-icon', m));
+      this.compassLabels.push(el('span', 'compass-label', m));
+      this.marksShown.push({ kind: '', d: -1, n: -1, on: false, x: 0, dist: 0, w: -1, side: 0 });
+    }
+    // the strip's width and the labels' widths are measured again when the window or the text size changes
+    const key = `${window.innerWidth}x${window.innerHeight}@${document.documentElement.style.fontSize}`;
+    if (key !== this.stripKey) {
+      this.stripKey = key;
+      this.stripW = -1;
+      this.iconHalf = -1;
+      for (const sh of this.marksShown) sh.w = -1;
     }
     for (let i = 0; i < this.compassMarks.length; i++) {
       const m = this.compassMarks[i];
+      this.marksShown[i].on = false;
       if (i >= n) {
         m.classList.add('hidden');
         continue;
@@ -799,13 +880,109 @@ export class Hud {
       m.style.left = `${x.toFixed(2)}%`;
       const d = mk.label ? Math.round(dist) : -1;
       const shown = this.marksShown[i];
-      if (shown.kind !== mk.kind || shown.d !== d) {
+      shown.on = true;
+      shown.x = x;
+      shown.dist = dist;
+      if (shown.kind !== mk.kind || shown.d !== d || shown.n !== mk.n) {
         shown.kind = mk.kind;
         shown.d = d;
-        m.className = `compass-mark ${mk.kind}`;
-        m.textContent = mk.label ? t(mk.label, { d: t('unit.m', { v: fmtInt(d) }) }) : '';
+        shown.n = mk.n;
+        shown.w = -1;
+        m.className = `compass-mark ${mk.kind}${mk.label ? '' : ' plain'}`;
+        this.compassLabels[i].textContent = mk.label ? t(mk.label, { d: t('unit.m', { v: fmtInt(d) }), n: fmtInt(mk.n) }) : '';
       }
     }
+    this.layoutLabels(n);
+  }
+
+  /** A compass mark's claim to its label: lower goes first (the waypoint, then by distance). */
+  private claim(i: number): number {
+    return this.marks[i].kind === 'waypoint' ? -1 : this.marksShown[i].dist;
+  }
+
+  /**
+   * Keep the compass labels clear of each other and of every mark: each icon sits on its bearing, and its
+   * label reads to the right of it, or to the left when the right is taken. Every icon on the strip is
+   * placed first; then, in order of their claim (the waypoint's first, the player's own choice, then the
+   * nearest thing's), each label takes the side it had last (the right, at first) or else the other, and
+   * one that fits on neither side, or would run off the strip, shows its mark alone. Widths are read only
+   * for labels whose text changed, all after the writes, so a frame lays the page out at most once more.
+   */
+  private layoutLabels(n: number): void {
+    const order = this.labelOrder;
+    order.length = 0;
+    let first = -1;
+    for (let i = 0; i < n; i++) {
+      const sh = this.marksShown[i];
+      if (!sh.on) continue;
+      if (first < 0) first = i;
+      if (this.marks[i].label === null) continue;
+      if (sh.w < 0) this.compassMarks[i].classList.remove('bare');
+      order.push(i);
+    }
+    if (first < 0) return;
+    if (this.stripW < 0) this.stripW = this.compass.clientWidth;
+    if (this.iconHalf < 0) this.iconHalf = this.compassIcons[first].offsetWidth / 2;
+    for (const i of order) if (this.marksShown[i].w < 0) this.marksShown[i].w = this.compassMarks[i].offsetWidth;
+    // insertion sort: a handful of marks, and no garbage
+    for (let a = 1; a < order.length; a++) {
+      const i = order[a];
+      let b = a - 1;
+      while (b >= 0 && this.claim(order[b]) > this.claim(i)) {
+        order[b + 1] = order[b];
+        b--;
+      }
+      order[b + 1] = i;
+    }
+    const spans = this.labelSpans;
+    let taken = 0;
+    for (let i = 0; i < n; i++) {
+      const sh = this.marksShown[i];
+      if (!sh.on) continue;
+      // the waypoint's square is turned into a diamond, a little wider
+      const hw = this.marks[i].kind === 'waypoint' ? this.iconHalf * Math.SQRT2 : this.iconHalf;
+      const cx = (sh.x / 100) * this.stripW;
+      spans[2 * taken] = cx - hw;
+      spans[2 * taken + 1] = cx + hw;
+      this.spanOwner[taken] = i;
+      this.spanIcon[taken] = true;
+      taken++;
+    }
+    const h = this.iconHalf;
+    for (const i of order) {
+      const sh = this.marksShown[i];
+      const cx = (sh.x / 100) * this.stripW;
+      // the whole mark, icon and label: from the icon rightwards, or leftwards to it
+      const pref = sh.side === 2 ? 2 : 1;
+      let side = 0;
+      for (let k = 0; k < 2 && side === 0; k++) {
+        const tryS = k === 0 ? pref : 3 - pref;
+        const l = tryS === 1 ? cx - h : cx + h - sh.w;
+        if (this.fits(i, l, l + sh.w, taken)) side = tryS;
+      }
+      sh.side = side;
+      const m = this.compassMarks[i];
+      m.classList.toggle('bare', side === 0);
+      m.classList.toggle('flip', side === 2);
+      if (side === 0) continue;
+      spans[2 * taken] = side === 1 ? cx - h : cx + h - sh.w;
+      spans[2 * taken + 1] = spans[2 * taken] + sh.w;
+      this.spanOwner[taken] = i;
+      this.spanIcon[taken] = false;
+      taken++;
+    }
+  }
+
+  /** Whether mark `i`, laid over [l, r] of the strip, stays on it and clear of the first `taken` spans but its own. */
+  private fits(i: number, l: number, r: number, taken: number): boolean {
+    if (l < 0 || r > this.stripW) return false;
+    const spans = this.labelSpans;
+    for (let j = 0; j < taken; j++) {
+      if (this.spanOwner[j] === i) continue;
+      const gap = this.spanIcon[j] ? ICON_GAP : LABEL_GAP;
+      if (l - gap < spans[2 * j + 1] && r + gap > spans[2 * j]) return false;
+    }
+    return true;
   }
 
   /**

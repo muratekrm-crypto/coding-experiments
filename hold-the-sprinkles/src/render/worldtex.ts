@@ -9,7 +9,8 @@
 //   tileLin   512 x 128, sRGB + alpha, mip-mapped: the frosting colour of each
 //             tile's zone, and in alpha the share of its sprinkles still there.
 //   tileData  512 x 128, RGBA8, nearest: zone id, flags (bit 0: the tile is
-//             drawn as instanced geometry right now, bit 1: finished).
+//             drawn as instanced geometry right now, bit 1: finished, bit 2:
+//             its stragglers glow).
 //   tileMean  512 x 128, sRGB, mip-mapped: the mean colour of each tile's
 //             toppings, for the far field (filtered, so zone edges are soft).
 //   palette   8 x 16, sRGB: row = zone id, column = variant colour; column 7 is
@@ -40,6 +41,23 @@ import { linearRgb } from './build.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
 export const TILE_FLAG_DONE = 2;
+export const TILE_FLAG_GLOW = 4;
+
+/**
+ * Whether tile t's stragglers glow when every tile with `share` or less of its
+ * sprinkles left glows (the stragglerGlow stat; 0 for none): an unfinished tile
+ * with something left and no more than that share of what it started with, by
+ * the same whole-number test as the rules' sweeps.
+ */
+export function tileGlows(sim: Sim, t: number, share: number): boolean {
+  const rem = sim.s.tileRem[t];
+  return share > 0 && rem > 0 && sim.s.tileDone[t] === 0 && rem <= Math.floor(share * sim.world.tileStart[t]);
+}
+
+/** A tile's flags byte: what the rules say of it now, with the renderer's instanced bit kept. */
+function tileFlags(sim: Sim, t: number, old: number, share: number): number {
+  return (old & TILE_FLAG_INSTANCED) | (sim.s.tileDone[t] ? TILE_FLAG_DONE : 0) | (tileGlows(sim, t, share) ? TILE_FLAG_GLOW : 0);
+}
 
 /** Density byte for a cell's 16 slot bits: round(count * 255 / 16). */
 export const DENSITY_LUT = (() => {
@@ -77,6 +95,8 @@ export class WorldTextures {
   private readonly sortBuf = new Int32Array(TILES);
   private linDirty = false;
   private dataDirty = false;
+  /** The share of a tile's sprinkles at or under which its stragglers glow, as the flags were made for. */
+  private glowShare = 0;
   /** Count of partial uploads and texels sent since the last reset (performance overlay, tests). */
   uploads = 0;
   texels = 0;
@@ -240,6 +260,7 @@ export class WorldTextures {
   setWorld(sim: Sim): void {
     const w = sim.world;
     const s = sim.s;
+    this.glowShare = sim.d.stragglerGlow;
     const lin = this.linBytes;
     const data = this.dataBytes;
     const cols = ZONES.map((z) => hexBytes(z.frosting));
@@ -254,7 +275,7 @@ export class WorldTextures {
       const start = w.tileStart[t];
       lin[o + 3] = start > 0 ? Math.min(255, Math.ceil((s.tileRem[t] * 255) / start)) : 0;
       data[o] = z;
-      data[o + 1] = (data[o + 1] & TILE_FLAG_INSTANCED) | (s.tileDone[t] ? TILE_FLAG_DONE : 0);
+      data[o + 1] = tileFlags(sim, t, data[o + 1], this.glowShare);
       data[o + 2] = 0;
       data[o + 3] = 255;
     }
@@ -327,6 +348,13 @@ export class WorldTextures {
   }
 
   /** Density byte of one cell as the shaders see it (tests compare it with the grid). */
+  /** How many tiles glow now (tests). */
+  glowingTiles(): number {
+    let n = 0;
+    for (let t = 0; t < TILES; t++) if (this.dataBytes[t * 4 + 1] & TILE_FLAG_GLOW) n++;
+    return n;
+  }
+
   densityAt(cell: number): number {
     return this.densBytes[cell];
   }
@@ -366,6 +394,13 @@ export class WorldTextures {
    * the last call. Cost is proportional to what changed.
    */
   sync(sim: Sim): void {
+    // a perk taken or put back (or Last Call) changes which tiles glow: look at every one again
+    if (sim.d.stragglerGlow !== this.glowShare) {
+      this.glowShare = sim.d.stragglerGlow;
+      const data = this.dataBytes;
+      for (let t = 0; t < TILES; t++) data[t * 4 + 1] = tileFlags(sim, t, data[t * 4 + 1], this.glowShare);
+      this.dataDirty = true;
+    }
     const d = sim.dirty;
     if (d.n > 0) {
       const w = sim.world;
@@ -384,7 +419,7 @@ export class WorldTextures {
         const start = w.tileStart[t];
         lin[t * 4 + 3] = start > 0 ? Math.min(255, Math.ceil((s.tileRem[t] * 255) / start)) : 0;
         const o = t * 4 + 1;
-        data[o] = (data[o] & TILE_FLAG_INSTANCED) | (s.tileDone[t] ? TILE_FLAG_DONE : 0);
+        data[o] = tileFlags(sim, t, data[o], this.glowShare);
       }
       this.linDirty = true;
       this.dataDirty = true;

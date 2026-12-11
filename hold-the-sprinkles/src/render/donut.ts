@@ -124,6 +124,8 @@ uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, c
 uniform int uBlobCount;
 uniform vec4 uSpill[4];        // coffee from a drip, one rectangle per tile it fell for: centre cell x, cell y, half extents in metres (u, v)
 uniform vec4 uSpillK;          // how wet it still is (1..0), how dark the ring it dries to (1..0), how many rectangles, a seed for its edge
+uniform vec3 uStraggler;       // the straggler glow: on the pieces, in a halo on the glaze about each, as a tint from far off
+uniform vec3 uStragglerCol;    // its colour
 uniform float uDetail;         // 1 = full contact shadows, 0 = cheapest
 uniform float uAniso;          // samples along the long side of a pixel's footprint, 1..4
 
@@ -133,6 +135,37 @@ uint maskAt(int cxi, int cyi) {
 
 bool isCandy(int cxi, int cyi, uint slot) {
   return texelFetch(uCandy, ivec2(cxi & 4095, cyi), 0).r == slot + 1u;
+}
+
+// The straggler halo: light on the glaze about each piece still in the 3 x 3 cells around cc (cell
+// units; m is metres a cell), counting only tiles whose stragglers glow. It is gone 15 cm from a piece,
+// less than the narrowest cell, so a piece outside the cells searched would add nothing anyway and the
+// halo has no edge.
+const float HALO_R = 0.15;
+float stragglerHalo(vec2 cc, vec2 m) {
+  ivec2 c0 = ivec2(floor(cc));
+  ivec2 t0 = ivec2((c0.x & 4095) >> 3, c0.y >> 3);
+  float h = 0.0;
+  for (int j = -1; j <= 1; j++) {
+    int cyi = c0.y + j;
+    if (cyi < 0 || cyi >= 1024) continue;
+    for (int i = -1; i <= 1; i++) {
+      int cxi = c0.x + i;
+      ivec2 tc = ivec2((cxi & 4095) >> 3, cyi >> 3);
+      if (tc != t0 && (uint(texelFetch(uTileData, tc, 0).g * 255.0 + 0.5) & 4u) == 0u) continue;
+      uint bits = maskAt(cxi, cyi);
+      uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
+      for (uint slot = 0u; slot < 16u; slot++) {
+        if (bits == 0u) break;
+        if ((bits & 1u) != 0u) {
+          vec2 d = (cc - (vec2(float(cxi), float(cyi)) + slotPos(slot, slotHash(cell, slot)))) * m;
+          h += 1.0 - smoothstep(0.0, HALO_R, length(d));
+        }
+        bits >>= 1u;
+      }
+    }
+  }
+  return min(h, 1.0);
 }
 
 // Metres from b to a along the surface, the way the rules measure it (ring radius at the middle row).
@@ -212,6 +245,7 @@ void main() {
   uint zone = uint(td.r * 255.0 + 0.5);
   uint flags = uint(td.g * 255.0 + 0.5);
   bool instanced = (flags & 1u) != 0u;
+  bool glows = (flags & 4u) != 0u && onGrid;
   vec4 shp = uZoneShape[zone];
   float aLen = shp.x;
   float bRad = shp.y;
@@ -416,6 +450,19 @@ void main() {
     col = mix(col, coffee * diffuseLight(N) * 0.8, ring * uSpillK.y * 0.75);
   }
   col *= shadeAt(vWorld);
+
+  // Stragglers glow (a perk; every tile at Last Call): a golden halo on the glaze about each piece, and
+  // the pieces lit from within; from far off, where a pixel is wider than a halo and it would only
+  // shimmer, the tile goes golden by how many it has left. Gold reads on every glaze, light or dark.
+  if (glows) {
+    // (sampled once a pixel, so it is the whole footprint that counts, not the share of it a sample takes)
+    float wH = 1.0 - smoothstep(0.25 * HALO_R, 0.75 * HALO_R, pxMaj);
+    float halo = wH > 0.0 ? stragglerHalo(cc, m) : 0.0;
+    vec3 gold = uStragglerCol * 1.25;
+    col = mix(col, gold, halo * wH * (1.0 - cover) * uStraggler.y);
+    col = mix(col, gold, sqrt(clamp(fill * 10.0, 0.0, 1.0)) * (1.0 - wH) * uStraggler.z);
+    col = mix(col, sprAlbedo * 1.1 + uStragglerCol * 0.3, cover * uStraggler.x);
+  }
 
   // Aim ring on the surface.
   if (uRing.w > 0.0) {

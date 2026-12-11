@@ -170,30 +170,30 @@ expert 33 share.1:00,2.276%
 expert 44 share.0:30,0.292%
 expert 44 share.1:00,2.254%
 casual house share.0:30,0.032%
-casual house share.1:00,0.265%
+casual house share.1:00,0.254%
 casual 11 share.0:30,0.037%
-casual 11 share.1:00,0.272%
+casual 11 share.1:00,0.260%
 casual 22 share.0:30,0.032%
-casual 22 share.1:00,0.257%
+casual 22 share.1:00,0.249%
 casual 33 share.0:30,0.038%
-casual 33 share.1:00,0.264%
+casual 33 share.1:00,0.246%
 casual 44 share.0:30,0.033%
-casual 44 share.1:00,0.262%
+casual 44 share.1:00,0.259%
 best house share.2:00 vs reference,1.02x
 best 11 share.2:00 vs reference,0.97x
 best 22 share.2:00 vs reference,0.98x
 best 33 share.2:00 vs reference,0.90x
 best 44 share.2:00 vs reference,0.84x
-cheapest house share.2:00 vs reference,0.73x
-cheapest 11 share.2:00 vs reference,0.75x
-cheapest 22 share.2:00 vs reference,0.72x
-cheapest 33 share.2:00 vs reference,0.72x
-cheapest 44 share.2:00 vs reference,0.71x
-random house share.2:00 vs reference,0.75x
-random 11 share.2:00 vs reference,0.66x
-random 22 share.2:00 vs reference,0.71x
-random 33 share.2:00 vs reference,0.77x
-random 44 share.2:00 vs reference,0.68x
+cheapest house share.2:00 vs reference,0.69x
+cheapest 11 share.2:00 vs reference,0.66x
+cheapest 22 share.2:00 vs reference,0.62x
+cheapest 33 share.2:00 vs reference,0.67x
+cheapest 44 share.2:00 vs reference,0.64x
+random house share.2:00 vs reference,0.68x
+random 11 share.2:00 vs reference,0.56x
+random 22 share.2:00 vs reference,0.65x
+random 33 share.2:00 vs reference,0.63x
+random 44 share.2:00 vs reference,0.59x
 saver house share.2:00 vs reference,1.12x
 saver 11 share.2:00 vs reference,0.90x
 saver 22 share.2:00 vs reference,0.99x

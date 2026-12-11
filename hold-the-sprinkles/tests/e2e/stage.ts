@@ -45,3 +45,28 @@ export function own(targets: readonly (readonly [string, number])[]): string {
   h.grant(${p.mc + 10_000_000});
   for (const id of ${JSON.stringify(p.ids)}) buy(id);`;
 }
+
+/**
+ * Defines `compassClash()` in the page: '' when every label shown on the compass strip lies on the
+ * strip and clear of every other label and of every other mark's icon, else what runs into what.
+ */
+export const COMPASS_CLEAR = `
+  const compassClash = () => {
+    const strip = document.querySelector('.hud-compass').getBoundingClientRect();
+    const shown = [...document.querySelectorAll('.compass-mark:not(.hidden)')];
+    const labelled = shown.filter((m) => !m.classList.contains('bare') && !m.classList.contains('plain'));
+    const over = (a, b) => a.left < b.right && b.left < a.right;
+    for (const a of labelled) {
+      const ra = a.querySelector('.compass-label').getBoundingClientRect();
+      if (ra.left < strip.left - 0.5 || ra.right > strip.right + 0.5) return 'a label runs off the strip: ' + a.textContent;
+      for (const b of shown) {
+        if (b === a) continue;
+        if (labelled.includes(b) && over(ra, b.querySelector('.compass-label').getBoundingClientRect()))
+          return 'two labels overlap: ' + a.textContent + ' and ' + b.textContent;
+        if (over(ra, b.querySelector('.compass-icon').getBoundingClientRect()))
+          return 'a label runs over another mark: ' + a.textContent + ' over ' + (b.textContent || b.className);
+      }
+    }
+    return '';
+  };
+`;

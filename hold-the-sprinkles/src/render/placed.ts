@@ -7,11 +7,15 @@
 // over tiles, what the player sees follows those rates and the count of visible
 // things is capped). Ants on the trail come back at exactly the colony's rate,
 // one sprinkle each; past a spacing limit they march faster instead of closer.
+//
+// A colony that moves itself (the colonyMove house rule) is at its new spot in
+// the rules at once; here its box is carried over from where it was drawn, a
+// little off the glaze, with a file of ants behind it, over a few seconds.
 
-import { BufferAttribute, BufferGeometry, DoubleSide, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint } from '../sim/geom.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim } from '../sim/state.ts';
 import { MeshBuilder, linearRgb } from './build.ts';
@@ -40,6 +44,19 @@ export const ANT_MIN_GAP = 0.045;
 const TRAIL_BUDGET_M = 400;
 /** Soft shadows on the glaze for at most this many placed things, nearest first. */
 export const PLACED_BLOBS = 6;
+/** A colony on the move: seconds a metre carried, and the fewest and most seconds a carry takes. */
+const CARRY_PACE = 0.5;
+export const CARRY_MIN = 2;
+export const CARRY_MAX = 6;
+/** How high the box rides while carried and how much it bobs with the steps (metres), steps a second. */
+export const CARRY_LIFT = 0.035;
+const CARRY_BOB = 0.006;
+const CARRY_STEPS = 2.6;
+/** The file of ants behind a carried box: at most this long (metres), this far apart, this many files drawn at once. */
+const CARRY_TAIL = 1.4;
+const CARRY_GAP = 0.05;
+const CARRY_DRAWN = 8;
+const CARRY_SEGS = 4;
 
 /** Spacing and speed of ants on a trail whose colony carries `rate` sprinkles a second: speed / gap = rate. */
 export function antMarch(rate: number): { gap: number; speed: number } {
@@ -300,9 +317,9 @@ const _p = new Float64Array(3);
 const _f = new Float64Array(9);
 const _m = new Matrix4();
 
-/** World matrix for a model standing at (u, v), its x axis turned `facing` from +u toward +v. */
-export function standAt(u: number, v: number, facing: number, out: Matrix4): Matrix4 {
-  surfacePoint(u, v, 0, _p);
+/** World matrix for a model standing at (u, v) (or `lift` metres off the glaze), its x axis turned `facing` from +u toward +v. */
+export function standAt(u: number, v: number, facing: number, out: Matrix4, lift = 0): Matrix4 {
+  surfacePoint(u, v, lift, _p);
   surfaceFrame(u, v, _f);
   const c = Math.cos(facing);
   const s = Math.sin(facing);
@@ -346,6 +363,20 @@ export class Placed {
   private readonly keys: TrailKey[] = [];
   private rebuildIn = 0;
   private readonly best: number[] = [];
+  /** Where each colony's box was drawn last (u, v), the game they belong to, and how many there were. */
+  private readonly drawnU: number[] = [];
+  private readonly drawnV: number[] = [];
+  private seenSim: Sim | null = null;
+  private seenColonies = 0;
+  /** Per colony, a carry under way: from where, seconds into it (-1 when the box stands still), and how long it takes. */
+  private readonly carries: { fromU: number; fromV: number; t: number; dur: number }[] = [];
+  /** The files of ants behind carried boxes: one mesh, its buffers made once. */
+  private readonly carryMesh: Mesh;
+  private readonly carryPos: Float32Array;
+  private readonly carryTrail: Float32Array;
+  /** For tests: boxes being carried, and how high the first of them rides (metres). */
+  carried = 0;
+  carryLift = 0;
 
   constructor(shared: Record<string, IUniform>, hdr: boolean) {
     this.solid = makeSolidMaterial(shared, hdr);
@@ -388,7 +419,25 @@ export class Placed {
     this.trailMesh = this.fixed(new Mesh(new BufferGeometry(), this.trailMat));
     this.trailMesh.renderOrder = 5;
     this.trailMesh.visible = false;
-    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.trailMesh);
+    const verts = CARRY_DRAWN * (CARRY_SEGS + 1) * 2;
+    this.carryPos = new Float32Array(verts * 3);
+    this.carryTrail = new Float32Array(verts * 4);
+    const carryIdx = new Uint16Array(CARRY_DRAWN * CARRY_SEGS * 6);
+    for (let c = 0, o = 0; c < CARRY_DRAWN; c++) {
+      for (let k = 0; k < CARRY_SEGS; k++) {
+        const a = (c * (CARRY_SEGS + 1) + k) * 2;
+        carryIdx.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], o);
+        o += 6;
+      }
+    }
+    const cg = new BufferGeometry();
+    cg.setAttribute('position', new BufferAttribute(this.carryPos, 3).setUsage(DynamicDrawUsage));
+    cg.setAttribute('aTrail', new BufferAttribute(this.carryTrail, 4).setUsage(DynamicDrawUsage));
+    cg.setIndex(new BufferAttribute(carryIdx, 1));
+    this.carryMesh = this.fixed(new Mesh(cg, this.trailMat));
+    this.carryMesh.renderOrder = 5;
+    this.carryMesh.visible = false;
+    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.trailMesh, this.carryMesh);
     this.group.matrixAutoUpdate = false;
   }
 
@@ -428,14 +477,114 @@ export class Placed {
       m.matrixWorld.copy(m.matrix);
     }
     this.pool(this.colonies, this.colonyGeo, s.colonies.length);
+    // another game, or a colony taken away (the others' places in the list may have shifted): every box stands where it is
+    if (sim !== this.seenSim || s.colonies.length < this.seenColonies) for (const k of this.carries) k.t = -1;
+    this.seenSim = sim;
+    this.seenColonies = s.colonies.length;
+    this.carried = 0;
+    let files = 0;
     for (let i = 0; i < s.colonies.length; i++) {
       const c = s.colonies[i];
       const m = this.colonies[i];
-      standAt(c.u, c.v, 0, m.matrix);
+      let u = c.u;
+      let v = c.v;
+      let lift = 0;
+      let facing = 0;
+      const k = this.carries[i];
+      if (k && k.t >= 0) {
+        k.t += dt;
+        const f = k.t / k.dur;
+        if (f >= 1) {
+          // set down: its trail again from the next rebuild, which is now
+          k.t = -1;
+          this.rebuildIn = 0;
+        } else {
+          const e = f * f * (3 - 2 * f);
+          const du = wrapPi(c.u - k.fromU);
+          const dv = c.v - k.fromV;
+          u = k.fromU + du * e;
+          v = k.fromV + dv * e;
+          // up off the glaze at the start, down at the end, bobbing with the steps and swaying a little between
+          const up = smooth01(f / 0.12) * (1 - smooth01((f - 0.88) / 0.12));
+          lift = up * (CARRY_LIFT + CARRY_BOB * Math.abs(Math.sin(Math.PI * CARRY_STEPS * k.t)));
+          facing = up * 0.08 * Math.sin(2 * Math.PI * 0.7 * k.t);
+          if (this.carried === 0) this.carryLift = lift;
+          this.carried++;
+          if (files < CARRY_DRAWN) this.carryFile(files++, k, du, dv, e, f);
+        }
+      }
+      standAt(u, v, facing, m.matrix, lift);
       m.matrixWorld.copy(m.matrix);
+      this.drawnU[i] = u;
+      this.drawnV[i] = v;
+    }
+    this.carryMesh.visible = files > 0;
+    if (files > 0) {
+      const g = this.carryMesh.geometry;
+      g.setDrawRange(0, files * CARRY_SEGS * 6);
+      g.getAttribute('position').needsUpdate = true;
+      g.getAttribute('aTrail').needsUpdate = true;
     }
     this.rebuildIn -= dt;
     if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim);
+  }
+
+  /**
+   * A colony moved itself (the colonyMove house rule): its box is carried over from where it was drawn
+   * to where the rules put it. A box not drawn yet simply stands at its new place.
+   */
+  colonyMoved(sim: Sim, i: number): void {
+    const c = sim.s.colonies[i];
+    if (sim !== this.seenSim || !c || i >= this.drawnU.length) return;
+    const d = surfDist(this.drawnU[i], this.drawnV[i], c.u, c.v);
+    if (d < 0.05) return;
+    const k = this.carries[i] ?? (this.carries[i] = { fromU: 0, fromV: 0, t: -1, dur: 0 });
+    k.fromU = this.drawnU[i];
+    k.fromV = this.drawnV[i];
+    k.t = 0;
+    k.dur = Math.min(CARRY_MAX, Math.max(CARRY_MIN, d * CARRY_PACE));
+  }
+
+  /**
+   * File `n` of ants behind a carried box: a ribbon one lane wide along the way it came, as long as the
+   * way so far (at most CARRY_TAIL), the ants filing back into the box as it sets down. They walk with
+   * the box (still on the ribbon), each with a crumb: they take their work with them.
+   */
+  private carryFile(n: number, k: { fromU: number; fromV: number; dur: number }, du: number, dv: number, e: number, f: number): void {
+    const ring = ringAt(k.fromV + dv * e);
+    const total = Math.hypot(du * ring, dv * R_TUBE) || 1;
+    const len = Math.min(CARRY_TAIL, total * e) * (1 - smooth01((f - 0.82) / 0.18));
+    const pos = this.carryPos;
+    const tr = this.carryTrail;
+    for (let j = 0; j <= CARRY_SEGS; j++) {
+      const d = TRAIL_START + (len * j) / CARRY_SEGS;
+      const back = Math.max(0, e - d / total);
+      const u = k.fromU + du * back;
+      const v = k.fromV + dv * back;
+      surfacePoint(u, v, TRAIL_LIFT, _p);
+      surfaceFrame(u, v, _f);
+      const ax = du * ringAt(v);
+      const ay = dv * R_TUBE;
+      const al = Math.hypot(ax, ay) || 1;
+      const tx = (ax / al) * _f[0] + (ay / al) * _f[3];
+      const ty = (ax / al) * _f[1] + (ay / al) * _f[4];
+      const tz = (ax / al) * _f[2] + (ay / al) * _f[5];
+      const cx = _f[7] * tz - _f[8] * ty;
+      const cy = _f[8] * tx - _f[6] * tz;
+      const cz = _f[6] * ty - _f[7] * tx;
+      for (let side = 0; side < 2; side++) {
+        const vi = (n * (CARRY_SEGS + 1) + j) * 2 + side;
+        const o = (side - 0.5) * TRAIL_HALF;
+        pos[vi * 3] = _p[0] + cx * o;
+        pos[vi * 3 + 1] = _p[1] + cy * o;
+        pos[vi * 3 + 2] = _p[2] + cz * o;
+        // one lane, the one that comes home with a crumb (across 0..1), standing still on the ribbon
+        tr[vi * 4] = d;
+        tr[vi * 4 + 1] = side;
+        tr[vi * 4 + 2] = CARRY_GAP;
+        tr[vi * 4 + 3] = 0;
+      }
+    }
   }
 
   private trailsChanged(sim: Sim): boolean {
@@ -465,7 +614,8 @@ export class Placed {
       const c = cols[i];
       const cell = colonyWorkCell(sim, i);
       this.keys.push({ u: c.u, v: c.v, cell, gap: march.gap, speed: march.speed });
-      if (cell < 0 || march.speed <= 0 || budget <= 0) continue;
+      // a box on the move has its ants with it: its trail starts again where it is set down
+      if (cell < 0 || march.speed <= 0 || budget <= 0 || (this.carries[i]?.t ?? -1) >= 0) continue;
       // the middle of the cell the ants are taking sprinkles from
       const tu = ((cell & GU_MASK) + 0.5) * DU;
       const tv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
@@ -561,7 +711,8 @@ export class Placed {
       if (inl.kind === 1) consider(inl.u, inl.v, 0.28);
       else if (inl.kind === 2) consider(inl.u, inl.v, 0.5);
     }
-    for (const c of s.colonies) consider(c.u, c.v, 0.42);
+    // a box being carried casts its shadow where it is drawn
+    for (let i = 0; i < s.colonies.length; i++) consider(this.drawnU[i] ?? s.colonies[i].u, this.drawnV[i] ?? s.colonies[i].v, 0.42);
     for (let i = 0; i < this.extraBlobs.length; i += 3) consider(this.extraBlobs[i], this.extraBlobs[i + 1], this.extraBlobs[i + 2]);
     out.length = 0;
     const n = best.length / 4;
@@ -574,5 +725,12 @@ export class Placed {
     this.postGeo.dispose();
     this.colonyGeo.dispose();
     this.trailMesh.geometry.dispose();
+    this.carryMesh.geometry.dispose();
   }
+}
+
+/** 0 below 0, 1 above 1, smooth between. */
+function smooth01(x: number): number {
+  const c = x < 0 ? 0 : x > 1 ? 1 : x;
+  return c * c * (3 - 2 * c);
 }

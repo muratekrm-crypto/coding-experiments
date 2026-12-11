@@ -21,8 +21,12 @@ import { DRIP_FALL_TICKS } from '../../src/sim/moments.ts';
 import { TICK_HZ } from '../../src/sim/state.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
+import { STAT_DEFAULTS } from '../../src/content/stats.ts';
+import { t } from '../../src/i18n/index.ts';
+import { tilesInRange } from '../../src/sim/crew.ts';
+import { CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { ALL_CERTS, BUY, own } from './stage.ts';
+import { ALL_CERTS, BUY, COMPASS_CLEAR, own } from './stage.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
@@ -189,6 +193,28 @@ const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
  * where they were turned `turn` radians about the spot, looking at it. The mug keeps the bearing it came
  * in on from where the player was when the drip began. Runs in the page.
  */
+/**
+ * The straggler glow staged: the player 45 m round from the Pass looking back at it, at the edge of a
+ * block of tiles cleared ahead (7 tiles deep, 5 across), four of them left with a tenth or less of
+ * their sprinkles (share left; 0 is swept clean).
+ */
+const GLOW_AT = [45 / geom.ringAt(0.05), 0.05] as const;
+/** The find the ticket radar's shot points a find ticket at: the tiny screw, 39 m out in zone 4. */
+const FIND_SCREW = FINDS.findIndex((f) => f.id === 'tinyScrew');
+const GLOW_LEFT: Readonly<Record<string, number>> = { '1,0': 0.06, '3,1': 0.09, '4,-1': 0.05, '6,0': 0.08 };
+const GLOW_TILES = Array.from({ length: 7 * 5 }, (_, k) => {
+  const [ahead, side] = [Math.floor(k / 5), (k % 5) - 2];
+  // tiles are 8 cells each way: step a tile along u (ahead) and across v
+  const u = GLOW_AT[0] - (ahead * 8 + 4) * DU;
+  const v = GLOW_AT[1] + side * 8 * DV;
+  return [geom.tileAt(u, v), GLOW_LEFT[`${ahead},${side}`] ?? 0] as const;
+});
+const GLOW_NEAREST = GLOW_TILES.find(([, share]) => share > 0)![0];
+const GLOW_COUNT = GLOW_TILES.filter(([, share]) => share > 0).length;
+/** A colony on the move staged: placed 30 m round from the Pass; every tile in its first reach is swept clean. */
+const COLONY_AT = [30 / geom.ringAt(0.05), 0.05] as const;
+const COLONY_REACH = [...tilesInRange(COLONY_AT[0], COLONY_AT[1], STAT_DEFAULTS.antRange)];
+
 const momentStage = (id: string, settle: number, metres: number, prep = '', turn = 0): string => `${own([ALL_CERTS])}
   h.overlay('none');
   ${prep}
@@ -673,6 +699,143 @@ const FIXTURES: Fixture[] = [
       const m = h.momentsView();
       if (!m.drawn || m.flying) throw new Error('no fly sitting on screen');
       if (h.state().fly !== 1) throw new Error('the fly left');`,
+  },
+  // Straggler glow taken at the Pass (stars from the milestones to 50,000 removed): in a block of tiles
+  // cleared ahead, four left with a tenth or less, their last sprinkles haloed in gold up close, the tiles
+  // golden further off; the clean tiles and the full ones beyond plain.
+  {
+    name: 'straggler-glow',
+    stage: `${own([ALL_CERTS])}
+      h.overlay('none');
+      h.crewRemove(60000);
+      h.advance(6, 4);
+      h.teleport(0, ${0.6 / R_TUBE});
+      if (!h.command({ t: 'perk', id: 'stragglerGlow', on: true })) throw new Error('could not take the rule');
+      for (const [t, share] of ${JSON.stringify(GLOW_TILES)}) h.thinTile(share, t);
+      h.teleport(${GLOW_AT[0]}, ${GLOW_AT[1]});
+      h.lookAt(${geom.tileCenterU(GLOW_NEAREST)}, ${geom.tileCenterV(GLOW_NEAREST)});
+      const c = h.state().camera;
+      h.look(c.yaw, c.pitch + 0.16);
+      h.advance(0.5, 4);
+      const g = h.render().glowing;
+      if (g !== ${GLOW_COUNT}) throw new Error(g + ' tiles glow, not ${GLOW_COUNT}');`,
+  },
+  // Ticket radar taken at the Pass (stars from the milestones to 200,000 removed, which open a second slot
+  // on the rail): a colour ticket for zone 1 and a find ticket on the rail, a find (the tiny screw, 39 m
+  // out) uncovered and marked. The player stands 10 m to the side of the find and 4 m beyond it from the
+  // Pass, looking half way between the find and the Pass: the find's mark (Table 8) and, around the Pass,
+  // zone 1's (Table 3) and the Pass's own, each named, none running into another.
+  {
+    name: 'ticket-radar',
+    stage: `${own([ALL_CERTS])}${COMPASS_CLEAR}
+      h.overlay('none');
+      h.crewRemove(210000);
+      h.advance(6, 4);
+      h.uncoverFind(${FIND_SCREW}, 'crew');
+      h.markFind(${FIND_SCREW});
+      h.dealTicket('red200', 0);
+      h.dealTicket('find1', 1);
+      h.teleport(0, ${0.6 / R_TUBE});
+      if (!h.command({ t: 'perk', id: 'ticketRadar', on: true })) throw new Error('could not take the rule');
+      // on the frosting unrolled about the Pass, as the compass takes bearings
+      const ring = (v) => ${R_MAJOR} + ${R_TUBE} * Math.sin(v);
+      const [fu, fv] = h.findsView(${FIND_SCREW}).lies;
+      const fx = (fu - 2 * Math.PI * Math.round(fu / (2 * Math.PI))) * ring(fv), fy = fv * ${R_TUBE};
+      const fd = Math.hypot(fx, fy);
+      const ex = -fx / fd, ey = -fy / fd;
+      const px = fx - 4 * ex - 10 * ey, py = fy - 4 * ey + 10 * ex;
+      h.teleport(px / ring(py / ${R_TUBE}), py / ${R_TUBE});
+      const ax = fx - px, ay = fy - py, bx = -px, by = -py;
+      const al = Math.hypot(ax, ay), bl = Math.hypot(bx, by);
+      const qx = px + 10 * (ax / al + bx / bl), qy = py + 10 * (ay / al + by / bl);
+      h.lookAt(qx / ring(qy / ${R_TUBE}), qy / ${R_TUBE});
+      const c = h.state().camera;
+      h.look(c.yaw, -0.15);
+      h.advance(0.6, 10);
+      const marks = [...document.querySelectorAll('.compass-mark.ticket:not(.hidden), .compass-mark.pass:not(.hidden)')];
+      if (marks.length !== 3) throw new Error('the compass shows ' + marks.length + ' of the two ticket marks and the Pass');
+      const bare = marks.filter((m) => m.classList.contains('bare'));
+      if (bare.length) throw new Error('unnamed on the compass: ' + bare.map((m) => m.textContent).join(', '));
+      const clash = compassClash();
+      if (clash) throw new Error(clash);`,
+  },
+  // Colonies on the move: every tile within a colony's reach of a spot 30 m round from the Pass swept
+  // clean, then a minute and more with nothing happening (so the rates panel's minute holds none of the
+  // staging); a colony placed there, with nothing in reach; the rule taken at the Pass. At the rules'
+  // next look for new ground the colony moved itself to the nearest open tile, and its box is on its way
+  // there, 45% of the carry gone: seen from two metres beside the way, a little ahead, looking at the
+  // box and the file of ants behind it.
+  {
+    name: 'colony-move',
+    stage: `${own([ALL_CERTS, ['crew.ants', 1]])}
+      h.overlay('none');
+      h.crewRemove(60000);
+      h.advance(6, 4);
+      for (const t of ${JSON.stringify(COLONY_REACH)}) h.thinTile(0, t);
+      h.stepTicks(${62 * 60}, {});
+      if (!h.command({ t: 'place', kind: 'colony', u: ${COLONY_AT[0]}, v: ${COLONY_AT[1]} })) throw new Error('colony refused');
+      h.advance(4, 4);
+      h.teleport(0, ${0.6 / R_TUBE});
+      if (!h.command({ t: 'perk', id: 'colonyMove', on: true })) throw new Error('could not take the rule');
+      const st = h.state();
+      const from = st.colonies[0];
+      const left = 600 - (st.tick % 600);
+      if (left > 3) h.stepTicks(left - 3, {});
+      let to = null;
+      for (let i = 0; i < 8 && !to; i++) {
+        h.advance(1 / 60, 60);
+        const c = h.state().colonies[0];
+        if (c.u !== from.u || c.v !== from.v) to = c;
+      }
+      if (!to) throw new Error('the colony did not move');
+      const rc = (v) => ${R_MAJOR} + ${R_TUBE} * Math.sin(v);
+      const du = to.u - from.u - 2 * Math.PI * Math.round((to.u - from.u) / (2 * Math.PI));
+      const dx = du * rc(from.v), dy = (to.v - from.v) * ${R_TUBE};
+      const d = Math.hypot(dx, dy);
+      const dur = Math.min(${CARRY_MAX}, Math.max(${CARRY_MIN}, d * 0.5));
+      // on to 45% of the carry, at 20 frames a second
+      h.advance(Math.round(0.45 * dur * 20 - 1) / 20, 20);
+      const f = h.placed();
+      if (f.carried !== 1) throw new Error('no box on the move');
+      const e = 0.45 * 0.45 * (3 - 2 * 0.45);
+      const bu = from.u + du * e, bv = from.v + (to.v - from.v) * e;
+      const ax = dx / d, ay = dy / d;
+      h.teleport(bu + (-2.2 * ay + 0.6 * ax) / rc(bv), bv + (2.2 * ax + 0.6 * ay) / ${R_TUBE});
+      h.lookAt(bu - (0.35 * ax) / rc(bv), bv - (0.35 * ay) / ${R_TUBE});`,
+  },
+  // The fork at popping candy taken at the Pass, with the needle and the readout, every find already
+  // marked (the fork feels only unmarked ones): three metres from popping candy 40 m round from the
+  // Pass, the fork held out, looking half a radian to the left of the piece it points at; the gauge
+  // reads "Popping candy" and its needle leans right, toward the piece.
+  {
+    name: 'fork-candy',
+    stage: `${own([ALL_CERTS, ['fork.range', 1], ['fork.needle', 1], ['fork.readout', 1]])}
+      h.overlay('none');
+      h.crewRemove(60000);
+      h.advance(6, 4);
+      h.teleport(0, ${0.6 / R_TUBE});
+      if (!h.command({ t: 'perk', id: 'forkCandy', on: true })) throw new Error('could not take the rule');
+      h.advance(3, 4);
+      const n = h.state().finds.length;
+      for (let k = 0; k < n; k++) h.markFind(k);
+      const p = h.candyPiece(${40 / R_MAJOR}, 0.05);
+      if (!p) throw new Error('no popping candy');
+      h.teleport(p.u - 3 / (${R_MAJOR} + ${R_TUBE} * Math.sin(p.v)), p.v);
+      h.lookAt(p.u, p.v);
+      h.advance(0.3, 10);
+      for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);
+      const f0 = h.state().fork;
+      if (!f0.out || f0.candy < 0) throw new Error('the fork feels no candy');
+      h.lookAt(f0.u, f0.v);
+      const c = h.state().camera;
+      h.look(c.yaw + 0.5, -0.5);
+      // ordinary frames, so the player turns with the view (the scripted ticks keep the player's heading)
+      h.advance(0.3, 10);
+      for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);
+      const st = h.state();
+      if (!st.fork.out || st.fork.candy < 0) throw new Error('the fork feels no candy');
+      if (Math.abs(st.fork.bearing - 0.5) > 0.06) throw new Error('the needle leans ' + st.fork.bearing);
+      if (document.querySelector('.hud-fork .fork-word').textContent !== ${JSON.stringify(t('fork.candy'))}) throw new Error('the gauge does not say candy');`,
   },
   {
     // Half way down a tube between two placed inlets.

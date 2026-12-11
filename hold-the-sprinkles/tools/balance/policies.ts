@@ -142,7 +142,10 @@ const _w: Window = { secs: 0, c: new Float64Array(64) };
  * then the rest; the expert puts the crew and the Glazier first; the crew
  * manager its crew; the completionist what helps with tickets and finds. The
  * fork that feels candy comes late (its needle then points at candy as well as
- * finds), and a perk for being away last: none of them leaves.
+ * finds), then a perk for being away: none of them leaves. Last come the two
+ * that show a person where to go, the ticket radar and the straggler glow: a
+ * bot already knows where every ticket's place and every straggler is, so for
+ * it they change nothing (D144).
  */
 const REFERENCE_TASTE = [
   'earlySweep',
@@ -164,10 +167,12 @@ const REFERENCE_TASTE = [
   'handChains',
   'forkCandy',
   'nightShift',
+  'ticketRadar',
+  'stragglerGlow',
 ] as const;
 export const PERK_TASTE: Readonly<Record<'reference' | 'expert' | 'manager' | 'completionist', readonly string[]>> = {
   reference: REFERENCE_TASTE,
-  expert: ['earlySweep', 'colonyMove', 'botFollow', 'rideOnPour', 'sweepSpread', 'chainSweep', 'candyJump', 'postCandy', 'wideChute', 'glazeSkate', 'luckyMug', 'thirdHand', 'swapAnytime', 'glintRange', 'crewReports', 'forkCandy', 'colourChain', 'handChains', 'nightShift'],
+  expert: ['earlySweep', 'colonyMove', 'botFollow', 'rideOnPour', 'sweepSpread', 'chainSweep', 'candyJump', 'postCandy', 'wideChute', 'glazeSkate', 'luckyMug', 'thirdHand', 'swapAnytime', 'glintRange', 'crewReports', 'forkCandy', 'colourChain', 'handChains', 'nightShift', 'ticketRadar', 'stragglerGlow'],
   manager: ['colonyMove', 'botFollow', 'postCandy', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['colonyMove', 'botFollow', 'postCandy', 'crewReports'].includes(id))],
   completionist: ['thirdHand', 'swapAnytime', 'glintRange', 'crewReports', ...REFERENCE_TASTE.filter((id) => !['thirdHand', 'swapAnytime', 'glintRange', 'crewReports'].includes(id))],
 };

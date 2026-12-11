@@ -21,10 +21,8 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- The interface for the rest of the M4 systems (task 54): the ticket radar on the compass and the
-  straggler glow (their perks, whose stats are in, are sold from then on), a colony on the move, the
-  fork pointing at candy ("Popping candy" on the gauge is in) and the handbook; the 15-minute
-  real-input test following the tutorial tickets (D115).
+- The Employee Handbook screen (task 54d): a controls page, then a page for each system as it appears;
+  then the 15-minute real-input test following the tutorial tickets (D115).
 - The balance refit D121 left to this pass and D143 diagnosed, after 54c's perks: unlocks and
   certificates to their planned times, rate and value rows to the payback target from the minute they
   open, judged on seeds 101 to 120 as well as the matrix's five (`tools/balance/fit.ts`).
@@ -179,10 +177,31 @@
   matrix misses on seed 33 only (the posts-to-Glazier gap, 18:48, and tile bonus 2 at 3.1 times; at
   eb07dd01 it missed on 33 and 44); 11 of 20 more seeds meet every band (9 before). The five causes
   of what is left are in D143 and are the refit's job.
+- The ticket radar, the straggler glow, a colony on the move and the fork at popping candy on screen
+  (D144). The radar marks on the compass the nearest place each ticket on the rail can be worked,
+  named by its table. Compass labels sit beside icons on their bearings, keep their side, and are left
+  off where there is no room; the tests check that no label touches another label or icon. Stragglers
+  in a tile with a tenth or less left light up: a gold halo on the glaze about each piece near, a gold
+  tint by what is left far off, steady with reduced flashing. A colony that moves itself is carried
+  there, a little off the glaze, with a file of ants behind it, a soft sound and a first hint. The
+  fork at candy needed only a test and a shot. Both perks are sold now, so every M4 perk is offered.
+  The search for the nearest chain big enough, which walked every vein twice a second (4 to 18 ms),
+  now walks lodes worked out once per world (0.05 to 0.25 ms; identical answers on 4,199 random cases
+  and identical balance runs). The policies list the two perks last (a bot needs no help finding
+  things); casual, cheapest-first and random take them as they come, and fall a little behind (casual's
+  reported pace band 1.52x to 1.59x, limit 1.53). The balance report no longer lists unchanged text
+  measures as changes. Tests: tests/e2e/perkview.spec.ts (four), the radar's places in
+  tests/rules/ticketdata.test.ts, the shots 'straggler-glow', 'ticket-radar', 'colony-move' and
+  'fork-candy' (docs/screenshots/m4/, opened).
 
 ### Open in M4
 - The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the
   interface pass in M6 may show the fork there instead.
+- The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D
+  direction they are off by up to 3.4 degrees at 20 m and 13 to 14 at 80 m (D144). M6's interface pass
+  may blend toward the 3D direction.
+- The casual player's pace at the reference's 1:00 share is 1.56x to 1.60x against a limit of 1.53
+  (reported until M5; 1.51x to 1.56x before it took the radar and the glow, D144).
 - A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the

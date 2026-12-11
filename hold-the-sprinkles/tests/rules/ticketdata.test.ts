@@ -1,14 +1,20 @@
 // What the interface prints about order tickets (ui/ticketdata.ts), checked
 // against the rules: the text of every ticket in both languages, the
 // tutorial's one-line prompts and when they go, where the compass points for
-// a ticket, and the words on the swap button.
+// a ticket (and for each ticket with the ticket radar), and the words on the
+// swap button.
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { fmtDuration, fmtInt, fmtMoney, setLocale, t, ticketNoteKey, ticketOrderKey, zoneNameKey } from '../../src/i18n/index.ts';
-import { GU_SHIFT, TOTAL_SPRINKLES, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
+import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
+import { passProp } from '../../src/content/pass.ts';
+import { DU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, ROW_V, TOTAL_SPRINKLES, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+import { pieceInPlace } from '../../src/sim/fuse.ts';
+import { chainSite } from '../../src/sim/tickets.ts';
+import { candySlot, isCandyCell } from '../../src/sim/worldgen.ts';
 import { tileOriginCell } from '../../src/sim/removal.ts';
 import {
   BTN_POUR,
@@ -26,8 +32,8 @@ import {
   type Sim,
 } from '../../src/sim/index.ts';
 import { findDist, findU, findV } from '../../src/sim/finds.ts';
-import { filledTickets, progressText, swapState, ticketTarget, ticketText, tutorialPrompt } from '../../src/ui/ticketdata.ts';
-import { aimAtNearest, newSim, run } from './helpers.ts';
+import { filledTickets, progressText, swapState, ticketPlace, ticketTarget, ticketText, tutorialPrompt } from '../../src/ui/ticketdata.ts';
+import { aimAtNearest, newSim, own, run } from './helpers.ts';
 
 afterEach(() => setLocale('en'));
 
@@ -247,6 +253,171 @@ describe('ticket targets on the compass', () => {
     expect(out).toEqual({ u: findU(sim, k2), v: findV(sim, k2) });
     s.findMark[k2] = MARK_NONE;
     expect(ticketTarget(sim, rt, out)).toBe(false);
+  });
+});
+
+describe('the ticket radar: where each ticket can be worked', () => {
+  /** Every zone certified. */
+  const allCerts = (sim: Sim): void => own(sim, { [CERT_ITEM]: CATALOG[catalogIndex(CERT_ITEM)].price.length });
+
+  it('marks a colour or find ticket as the single target does, the nearest inlet for a pour, the Supply Locker for a purchase until the pager, and nothing for what can be done anywhere', () => {
+    const sim = newSim();
+    const s = sim.s;
+    const out = { u: 0, v: 0 };
+    const one = { u: 0, v: 0 };
+    const red = fresh(sim, T('red200'));
+    expect(ticketPlace(sim, red, out)).toBe(true);
+    expect(ticketTarget(sim, red, one)).toBe(true);
+    expect(out).toEqual(one);
+    // no find marked yet: nowhere, as for the single target
+    expect(ticketPlace(sim, fresh(sim, T('find1')), out)).toBe(false);
+    for (const id of ['tut.pluck', 'hand50', 'scraper20k']) expect(ticketPlace(sim, fresh(sim, T(id)), out), id).toBe(false);
+    // a fresh shift has the chute and nothing else to pour into
+    expect(s.inlets.length).toBe(1);
+    expect(ticketPlace(sim, fresh(sim, T('tut.pour')), out)).toBe(true);
+    expect(out).toEqual({ u: s.inlets[0].u, v: s.inlets[0].v });
+    const lk = passProp('locker');
+    expect(ticketPlace(sim, fresh(sim, T('tut.buy')), out)).toBe(true);
+    expect(out.u).toBeCloseTo(lk.x / R_MAJOR, 12);
+    expect(out.v).toBeCloseTo(lk.y / R_TUBE, 12);
+    own(sim, { 'legs.pager': 1 });
+    expect(sim.d.pager).toBe(1);
+    expect(ticketPlace(sim, fresh(sim, T('tut.buy')), out)).toBe(false);
+  });
+
+  it('marks a tiles ticket at the nearest tile already started, farther or not, and the nearest unfinished one while none is', () => {
+    const sim = newSim();
+    const s = sim.s;
+    const w = sim.world;
+    const out = { u: 0, v: 0 };
+    const rt = fresh(sim, T('tiles4'));
+    const nearest = (started: boolean): number => {
+      let best = -1;
+      let bestD = Infinity;
+      for (let z = 1; z < s.zoneCert.length; z++) {
+        if (s.zoneCert[z] !== 1) continue;
+        for (let i = 0; i < w.zoneTileCount[z]; i++) {
+          const tile = w.tilesByZone[w.zoneTileOffset[z] + i];
+          if (s.tileDone[tile] !== 0 || (started && s.tileRem[tile] === w.tileStart[tile])) continue;
+          const d = surfDist(s.p.u, s.p.v, tileCenterU(tile), tileCenterV(tile));
+          if (d < bestD) {
+            bestD = d;
+            best = tile;
+          }
+        }
+      }
+      return best;
+    };
+    expect(nearest(true)).toBe(-1);
+    const first = nearest(false);
+    expect(ticketPlace(sim, rt, out)).toBe(true);
+    expect(out).toEqual({ u: tileCenterU(first), v: tileCenterV(first) });
+    // a tile far off with one sprinkle gone wins over every untouched tile nearer
+    const z1 = Array.from({ length: w.zoneTileCount[1] }, (_, i) => w.tilesByZone[w.zoneTileOffset[1] + i]);
+    const far = z1.reduce((a, b) => (surfDist(s.p.u, s.p.v, tileCenterU(b), tileCenterV(b)) > surfDist(s.p.u, s.p.v, tileCenterU(a), tileCenterV(a)) ? b : a));
+    const c0 = tileOriginCell(far);
+    let cell = -1;
+    for (let q = 0; q < 64 && cell < 0; q++) if (s.rem[c0 + ((q >> 3) << GU_SHIFT) + (q & 7)] !== 0) cell = c0 + ((q >> 3) << GU_SHIFT) + (q & 7);
+    removeBits(sim, cell, s.rem[cell] & -s.rem[cell], SRC_ANTS);
+    expect(nearest(true)).toBe(far);
+    const dist = (t: number): number => surfDist(s.p.u, s.p.v, tileCenterU(t), tileCenterV(t));
+    expect(dist(far)).toBeGreaterThan(dist(first) + 5);
+    expect(ticketPlace(sim, rt, out)).toBe(true);
+    expect(out).toEqual({ u: tileCenterU(far), v: tileCenterV(far) });
+    // finished, it is no longer a place to work: back to the nearest unfinished tile
+    s.tileDone[far] = 1;
+    expect(ticketPlace(sim, rt, out)).toBe(true);
+    expect(out).toEqual({ u: tileCenterU(first), v: tileCenterV(first) });
+  });
+
+  it('marks a chain ticket at the nearest piece of a vein that would chain enough, as a walk over every vein finds it from anywhere on the donut, with the jump perk or without, and nowhere when none would', () => {
+    const sim = newSim();
+    const s = sim.s;
+    const w = sim.world;
+    allCerts(sim);
+    // the veins as the rules chain them, worked out again here: pieces in place, in certified zones, within reach
+    let reach = 1 + Math.max(0, Math.round(sim.d.candyGap));
+    const veins = (): number[][] => {
+      const seen = new Set<number>();
+      const out: number[][] = [];
+      for (let i = 0; i < w.candy.length; i++) {
+        for (let k = 0; k < 8; k++) {
+          const c = (i << 3) | k;
+          if (!isCandyCell(w, c) || seen.has(c) || !pieceInPlace(sim, c) || s.zoneCert[w.tileZone[tileOfCell(c)]] !== 1) continue;
+          const vein = [c];
+          seen.add(c);
+          for (let at = 0; at < vein.length; at++) {
+            const ci = vein[at] & GU_MASK;
+            const cj = vein[at] >>> GU_SHIFT;
+            for (let dj = -reach; dj <= reach; dj++) {
+              if (cj + dj < 0 || cj + dj >= GV) continue;
+              for (let di = -reach; di <= reach; di++) {
+                const nb = ((cj + dj) << GU_SHIFT) | ((ci + di) & GU_MASK);
+                if (seen.has(nb) || !isCandyCell(w, nb) || !pieceInPlace(sim, nb) || s.zoneCert[w.tileZone[tileOfCell(nb)]] !== 1) continue;
+                seen.add(nb);
+                vein.push(nb);
+              }
+            }
+          }
+          out.push(vein);
+        }
+      }
+      return out;
+    };
+    const at = (c: number): { u: number; v: number } => ({ u: ((c & GU_MASK) + 0.5) * DU, v: ROW_V[c >>> GU_SHIFT] });
+    const nearestIn = (vs: number[][], need: number, u = s.p.u, v = s.p.v): number => {
+      let best = -1;
+      let bestD = Infinity;
+      for (const vein of vs) {
+        if (vein.length < need) continue;
+        for (const c of vein) {
+          const p = at(c);
+          const d = surfDist(u, v, p.u, p.v);
+          if (d < bestD || (d === bestD && c < best)) {
+            bestD = d;
+            best = c;
+          }
+        }
+      }
+      return best;
+    };
+    let vs = veins();
+    const longest = Math.max(...vs.map((v) => v.length));
+    expect(vs.length).toBeGreaterThan(10);
+    const out = { u: 0, v: 0 };
+    const rt = fresh(sim, T('chain30'));
+    for (const need of [1, 30, longest]) {
+      const cell = nearestIn(vs, need);
+      expect(cell, `need ${need}`).toBeGreaterThanOrEqual(0);
+      expect(chainSite(sim, need, s.p.u, s.p.v), `need ${need}`).toBe(cell);
+    }
+    expect(chainSite(sim, longest + 1, s.p.u, s.p.v)).toBe(-1);
+    // the ticket's own count: its mark is that piece's cell centre; take the piece and the mark moves
+    const c30 = nearestIn(vs, 30);
+    expect(ticketPlace(sim, rt, out)).toBe(true);
+    expect(out).toEqual(at(c30));
+    removeBits(sim, c30, 1 << candySlot(w, c30), SRC_ANTS);
+    vs = veins();
+    const next = nearestIn(vs, 30);
+    expect(next).not.toBe(c30);
+    expect(ticketPlace(sim, rt, out)).toBe(true);
+    expect(out).toEqual(at(next));
+    // the same from spots all round the donut, the seam at u = 0 among them, with
+    // the jump perk's reach and with a third of the pieces gone, veins broken up
+    const spots: [number, number][] = [[0.001, 0.2], [6.282, -0.3], [1.1, 1.4], [2.6, -2.2], [4.2, 0.9], [5.3, -0.7], [3.14, 3.0]];
+    for (const gap of [0, 3]) {
+      sim.d.candyGap = gap;
+      reach = 1 + gap;
+      vs = veins();
+      const most = Math.max(...vs.map((v) => v.length));
+      for (const [u, v] of spots) {
+        for (const need of [1, 30, most]) expect(chainSite(sim, need, u, v), `reach ${reach}, need ${need} at ${u}, ${v}`).toBe(nearestIn(vs, need, u, v));
+        expect(chainSite(sim, most + 1, u, v)).toBe(-1);
+      }
+      for (const vein of vs) for (let i = gap; i < vein.length; i += 3) removeBits(sim, vein[i], 1 << candySlot(w, vein[i]), SRC_ANTS);
+      vs = veins();
+      for (const [u, v] of spots) for (const need of [1, 8, 30]) expect(chainSite(sim, need, u, v), `reach ${reach} with pieces gone, need ${need} at ${u}, ${v}`).toBe(nearestIn(vs, need, u, v));
+    }
   });
 });
 
