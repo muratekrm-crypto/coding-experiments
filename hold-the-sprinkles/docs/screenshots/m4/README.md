@@ -91,3 +91,16 @@ hook, except the two issued last.
 | `handbook-page-tr-1280x800-tr.jpg` | The same in Turkish | SAYFA 26 ROBOT KOMİLER, the lines and "Kural 24. ..." fit; 28 Vakum direkleri and 29 Cilacı with their dots |
 | `pause-1280x800.jpg` | Two hours in, on a break | The break card with four actions: Handbook (with a still cherry dot after the word: pages issued that have not been read), Settings, Export this shift, Save and clock out; the world standing still behind it |
 | `pause-tr-1280x800-tr.jpg` | The same in Turkish | El Kitabı (with its dot), Ayarlar, Bu vardiyayı dışa aktar, Kaydet ve mesaiyi bitir, all on one row |
+
+## The Hair
+
+Two more, made the same way for the M4 exit, opened and looked at on 2026-12-11: a fresh shift with every
+zone certified and the fork fully upgraded (reach 50 m, the needle, the readout), the nine tiles nearest
+the Hair swept clean by the crew (as ants would, through the rules' own removal, which uncovers it and does
+not report it), the milestone ceremonies of that sweep let pass, then the player stood off the Hair on the
+line along the ring, looking at it. The house donut puts it in zone 8, Coconut Flats. Every other find stays covered.
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `hair-1280x800.jpg` | The Hair on swept glaze from 2.5 m, the tweezers in hand | A thin dark wavy line about 0.8 m long on the pale green glaze at the reticle, the only thing on the swept square; no glint, no ring, no marker; the edges of the unswept sprinkles far off at the top; at the edge of reach, so the prompt "E Pick it up"; the fork's hint ("Hold F to feel for finds") under the counter |
+| `hair-far-1280x800.jpg` | The same from 6 m, the fork held out (every other find marked) | The Hair all but gone into the glaze: a faint hairline at the reticle that the eye would pass over; the fork in the hand from the bottom right; the gauge: the arrow straight up, HOT, all five segments lit, "6 m"; no marker anywhere and no prompt to pick it up at this distance |

@@ -213,6 +213,8 @@ const LOSTFOUND_OPEN = `${TICKET_WAITING}
 
 /** A find of zone 3, away from the Pass. */
 const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
+/** The Hair: the last finds row, somewhere in zones 6 to 9. */
+const HAIR = FINDS.findIndex((f) => f.hair === true);
 
 /**
  * Every zone certified (bought at the Pass), `prep` run, enough sprinkles gone for the small moments'
@@ -263,6 +265,33 @@ const momentStage = (id: string, settle: number, metres: number, prep = '', turn
   const tx = dx * Math.cos(${turn}) - dy * Math.sin(${turn}), ty = dx * Math.sin(${turn}) + dy * Math.cos(${turn});
   h.teleport(mu + (tx / d) * ${metres} / rc, mvv + (ty / d) * ${metres} / ${R_TUBE});
   h.lookAt(mu, mvv);`;
+/**
+ * Every zone certified and the fork fully upgraded; the nine tiles nearest the Hair swept clean by the
+ * crew (which uncovers it, unreported), the milestone ceremonies of the sweep let pass; the player `d`
+ * metres off it, looking at it, the fork held out if `fork` (every other find marked, so it feels the Hair).
+ */
+const hairStage = (d: number, fork: boolean): string => `${own([ALL_CERTS, ['fork.range', 3], ['fork.needle', 1], ['fork.readout', 1]])}
+  h.overlay('none');
+  const [fu, fv] = h.findsView(${HAIR}).lies;
+  h.teleport(fu, fv);
+  for (let i = 0; i < 9; i++) h.thinTile(0);
+  let st = h.state();
+  if (st.finds[${HAIR}] !== 1) throw new Error('the sweep left the Hair covered');
+  if (st.findMarks[${HAIR}] !== 0) throw new Error('the crew marked the Hair');
+  h.advance(12, 2);
+  ${fork ? `for (let k = 0; k < st.finds.length; k++) if (k !== ${HAIR}) h.markFind(k);` : ''}
+  h.teleport(fu + ${d} / (${R_MAJOR} + ${R_TUBE} * Math.sin(fv)), fv);
+  h.lookAt(fu, fv);
+  h.advance(0.3, 10);
+  ${fork ? `for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);` : ''}
+  const view = h.findsView(${HAIR});
+  if (!view.at) throw new Error('the Hair is not drawn');
+  st = h.state();
+  if (st.findMarks[${HAIR}] !== 0) throw new Error('the Hair got a marker');
+  const others = st.finds.filter((f, k) => f === 1 && k !== ${HAIR}).length;
+  if (view.glints !== 0 && others === 0) throw new Error(view.glints + ' glints with only the Hair out');
+  ${fork ? `if (!st.fork.out || st.fork.target !== ${HAIR}) throw new Error('the fork does not feel the Hair');
+  if (!document.querySelector('.hud-fork.show')) throw new Error('no gauge');` : ''}`;
 /** Uncover find A and stand `d` metres from it, looking at it, the world drawn on. */
 const BY_FIND_A = (d: number): string => `
   h.uncoverFind(${FIND_A});
@@ -684,6 +713,12 @@ const FIXTURES: Fixture[] = [
       if (!st.fork.out || st.fork.target !== ${FIND_A}) throw new Error('the fork feels nothing');
       if (!document.querySelector('.hud-fork.show')) throw new Error('no gauge');`,
   },
+  // The Hair as play leaves it: the nine tiles nearest it swept clean by the crew (who never report it),
+  // seen from two and a half metres. It is drawn as thin as a hair, with no glint and no marker.
+  { name: 'hair', stage: hairStage(2.5, false) },
+  // The same from six metres with the fully upgraded fork held out, the only way to feel it: the Hair all
+  // but gone into the glaze, the gauge pointing at it and giving the distance.
+  { name: 'hair-far', stage: hairStage(6, true) },
   // The map with a find marked on it, as the fork's pin, a sighting or the crew leave it.
   {
     name: 'map-find',

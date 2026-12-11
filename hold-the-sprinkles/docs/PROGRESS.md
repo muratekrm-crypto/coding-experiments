@@ -21,8 +21,7 @@
 (M3 is done; its notes follow M2's below.)
 
 ### Next in M4
-- At the exit, a screenshot of the Hair on the glaze (FIND-009: nearly invisible, no glint).
-- Exit: `npm run verify`, an independent review, screenshots, the ledger.
+- Exit: the two independent reviews (running), their fixes, `npm run verify`, the ledger.
 
 ### Done in M4 so far
 - Gold Stars, milestones and perks in the rules (D128): stars by source, the milestone cursor, perks set
@@ -264,6 +263,13 @@
     All three are fixed in the hands.
   - Wall time: 2.9 minutes for the fifteen, 1.4 for the five. The stub-gamepad opening (VER-033) comes
     with M6's gamepad pass.
+- The Hair on screen (FIND-009 done): `screens.spec.ts` 'hair' and 'hair-far' sweep the nine tiles round
+  it with the crew (which uncovers it and reports nothing), then look at it from 2.5 m (a thin dark line
+  on the swept glaze, no glint, no marker) and from 6 m with the full fork held out (a faint hairline;
+  the gauge reads HOT, 6 m). The house donut hides it in zone 8, Coconut Flats.
+- The ledger's pace rows were read again from `docs/BALANCE.md` after D147; PACE-025 (share at 2:00,
+  gated over the 122-minute horizon) is done. MS-013 and MS-014, missed at the M3 exit, carry its
+  evidence.
 
 ### Open in M4
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
