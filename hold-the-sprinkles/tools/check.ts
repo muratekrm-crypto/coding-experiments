@@ -1,7 +1,8 @@
 // npm run check: the quick subset for every commit. The static layer, the
 // rules, the content checks, one seed of the reference policy, the sound bank,
-// and the browser tests tagged @check (the first minutes through real input,
-// Node/browser determinism, and the honest-picture check).
+// half an hour of random actions, and the browser tests tagged @check (the
+// first minutes through real input, Node/browser determinism, and the
+// honest-picture check).
 
 import { runPipeline, type Step } from './pipeline.ts';
 
@@ -15,6 +16,7 @@ const steps: Step[] = [
   { layer: '4 balance', name: 'model players, policies and band limits match the brief', cmd: 'npx vitest run tests/tools' },
   { layer: '4 balance', name: 'reference policy, one seed', cmd: 'node tools/balance/run.ts --quick' },
   { layer: '10 sound', name: 'sound bank renders offline (not silent, no clipping, no offset)', cmd: 'npx vitest run tests/sound' },
+  { layer: '6 whole game', name: 'random actions: half an hour of one shift, never stuck', cmd: 'npx vitest run tests/game', env: { HTS_RANDOM_HOURS: '0.5' } },
   { layer: '5 real input', name: 'browser tests tagged @check (real input, determinism, honesty)', cmd: 'npx playwright test --grep @check' },
 ];
 

@@ -132,6 +132,24 @@
   rate to Last Call and the cadence to the end gated in `docs/BALANCE.md`. The late game's bands are
   still open (D190): matrix, 15 gated results missed (`npm run balance`); `npm run check` green.
 
+- M5e, the whole-game, random-action and monkey tests (D191-D193). The whole game
+  (`tests/e2e/wholegame.spec.ts`, VER-034, about 4 minutes, in `npm run verify`): the reference player's
+  hands drive the live game's own loop (`window.__hts.drive`, `Game.autopilot`, frames mostly undrawn with
+  `Game.skipDraw`) from tick 0 to the bell, which rings on the same tick (934,195) with the same state
+  hash as the shift played headless in Node; then the last sprinkle, the bell, the ending, the credits,
+  the continued save (the page loaded again, the finished card opened as saved) and a Second Helping
+  start. The reference player now waits for the bell's call before ringing it, as the interface makes
+  the player do (D170, D191). The random-action test (`tests/game/random.test.ts`, VER-035): the
+  reference player broken every 40 s by random commands and random hands, checked for being stuck after
+  every tick; three shifts to the bell in `npm run verify` (5:34 to 6:29 simulated), half an hour in
+  `npm run check` (D193). The interface monkey (`tests/e2e/monkey.spec.ts` in the headless shell: three
+  stretches of 75 s, from a new shift's first minute, with every system out and from the bell on, and 20 s
+  of a new shift tagged @check; `monkey.lock.spec.ts`: 75 s two hours in, in full Chromium with the
+  pointer lock real; VER-036): random keys, clicks, drags, the wheel, typing and resizes, the game's clock
+  run between the actions (D192 also says why). One run of all five: 937 actions, no uncaught error, and
+  in 70 checks Escape once, and again only if a menu was still open (52 times), always left no menu open
+  ("two presses" read as at most two, D192). `advance` takes a `drawEvery` for the monkey.
+
 ### Next in M5
 - The late game's bands (D190) are open on the matrix: the removal rate falls 12 times in all; the
   payback medians peak at 2:30 to 3:00 on three seeds; the best-payback policy has a 4:03 gap on seed 44;
@@ -141,12 +159,10 @@
   the late hand order first (it prints at 73.8% and its window falls on three seeds of five), then the fan
   (a gust sent to a point), then the pace (the bell at about 4:25). M5 is not called finished while they
   fail.
-- M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
-  The whole-game test must check the continued save and a Second Helping start (VER-034).
+- M5e: the exit: `docs/screenshots/m5/` with its README, `npm run verify` (which fails on the D190
+  bands only), and the second independent review, then its findings fixed.
 - UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
   the interface polish.
-- At the M5 exit, copy the M5 screens to `docs/screenshots/m5/` with a README of what each was checked
-  for (as for M4).
 - M6, the comfort set: the optional on-screen shift clock (`settings.shiftClock` exists; nothing shows
   it and the settings screen has no switch for it yet). Best times already use the shift clock (D181).
 

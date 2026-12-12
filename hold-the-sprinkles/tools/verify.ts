@@ -14,6 +14,7 @@ const steps: Step[] = [
   { layer: '4 balance', name: 'model players, policies and band limits match the brief', cmd: 'npx vitest run tests/tools' },
   { layer: '4 balance', name: 'policy matrix', cmd: 'node tools/balance/run.ts --matrix' },
   { layer: '10 sound', name: 'sound bank renders offline (not silent, no clipping, no offset)', cmd: 'npx vitest run tests/sound' },
+  { layer: '6 whole game', name: 'random actions: three shifts played to the bell, never stuck', cmd: 'npx vitest run tests/game' },
   { layer: '8 budgets', name: 'budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time', cmd: 'npx vitest run tests/budgets --no-file-parallelism' },
   { layer: '5-11 browser', name: 'all browser tests but the timed ones', cmd: 'npx playwright test --grep-invert @budget' },
   { layer: '8 budgets', name: 'budgets timed in the browser, alone on one worker', cmd: 'npx playwright test --grep @budget --workers=1' },

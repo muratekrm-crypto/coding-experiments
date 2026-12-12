@@ -2906,3 +2906,102 @@ Numbered, newest last. One or two sentences of reasoning each.
     - the pace: the bell back to about 4:25 and the share at 4:00 to about 72%, with the prices of 2:30
       to 3:00 brought down so that the payback medians rise without a peak, and the stars checked again
       at that pace.
+- **D191. The whole game is played on the live game by the reference player's hands (M5, task 86a;
+  VER-034).** The brief's whole-game test "drives a full run to the ending through the command interface
+  with time advanced". In the page, `window.__hts.drive(seconds, { fps, drawEvery, until })` (test builds
+  only) sets `Game.autopilot`: each tick's input comes from the reference player (tools/balance/bot.ts),
+  whose commands go through the rules' command interface as in the balance runs, instead of from the
+  controls. Everything else is the game's own: the frame loop and the ticks owed each frame, the hold for
+  a milestone and the slow-down for a find, every event sent to the renderer, the sound, the heads-up
+  display, the finale, the ending and the saves.
+  - *Frames without the picture.* `Game.skipDraw` runs a frame without drawing it; the tiles changed
+    meanwhile stay marked for the next frame that is drawn. A drive draws one frame in `drawEvery`, and
+    its last. The reason is cost: this container draws WebGL in software, and a late shift's frame costs
+    0.5 to 0.8 s of GPU time, so a whole shift drawn at 4 frames a second would take more than a day.
+    Skipping is safe for memory: the dirty marks are bounded per tile, and the effects are capped or kept
+    in ring buffers. The whole game is drawn once a game minute until one sprinkle is left, and every
+    frame from there (the last sprinkle, the bell, the ending, the credits).
+  - *From tick 0.* The world runs behind the card that waits for the first click (CMF-037), so a few
+    ticks (19 in one run) pass before a test can freeze the clock. The test therefore freezes it and calls
+    `newGame(HOUSE_SEED)`, then clocks in with a real click.
+  - *The reference player waits for the bell's call.* Until now the reference player rang the bell 20
+    ticks after the last pluck (house seed: plucked at tick 934099, rang at 934119), inside the 1.2 s of
+    silence, where the interface does not send the press at all (D170). The game's player could never do
+    that. The reference player now rings it no sooner than `SILENCE_SECONDS + 0.4` s after the pluck
+    (`BELL_AFTER_PLUCK_TICKS`; house seed: 934195). This moves every policy's finish by at most 1.6 s.
+    docs/BALANCE.md was not regenerated for that alone; its times are rounded to the minute.
+  - *The comparison.* The same shift played headless in Node, as the balance runs play it, rings the bell
+    on the same tick with the same `hashState` (house seed: tick 934195, hash 2ee8532fe89b5b8f). Over a
+    whole shift, nothing in the game's own loop changes the rules' state.
+  - *What is checked after the drive* (tests/e2e/wholegame.spec.ts):
+    - the last sprinkle: the counter reads 1 and the call home goes up; every sprinkle is removed and
+      counted once, the last by hand;
+    - the silence, then the bell's own call, then the bell (its plaque, and the best time stored);
+    - the ending: the hand, the plate lifted and set down, the TABLE 7 ticket, and the receipt;
+    - the credits over the receipt, rolling after their wait; Escape puts the receipt away, and the
+      player walks on after the bell;
+    - the continued save: saved, the page loaded again, the finished time card opened exactly as saved
+      (tick and hash), and nothing of the ending staged again;
+    - a Second Helping from the reprinted receipt: the next slot, a new donut, the plaques and the house
+      rules kept, and two game minutes of play on it.
+
+    It takes about five minutes in the headless shell and runs in `npm run verify`, not in `npm run check`.
+- **D192. "Two presses of Escape" means at most two (M5, task 86c; VER-036, UI-018).** The brief asks
+  that "two presses from anywhere close every menu", and that the monkey test confirm "two presses of
+  Escape ... always leave no menu open". It also makes Escape the pause key in play, requires every screen
+  to close with one press, and says to treat the browser's Escape under pointer lock as the pause key. So
+  from a screen opened over play, the first press closes it and play resumes, and a second press, made in
+  play, opens the break card. Read as "exactly two presses, then no menu", the rule would contradict the
+  rest of the brief whenever one screen is open. Read as "at most two presses close every menu", it is
+  the bound the Screens section sets: no menu is more than two presses deep. That reading is the one
+  used here.
+  - *Rejected alternatives.*
+    - A second Escape soon after one that closed a screen does nothing: the pause key would sometimes
+      not pause, depending on timing.
+    - Closing a screen with Escape leaves a click-to-resume prompt on which Escape does nothing: an extra
+      click after every screen, and a dead pause key on the prompt.
+  - *The monkey's check.* The monkey presses Escape as a real key, then again only if a menu is still
+    open; after that, no menu may be open. A menu is a dialog, a screen or the break card. The title is
+    where the game is when no shift is open, not a menu over one; a screen or a dialog over it is a menu.
+  - *Depth.* Menus are at most two deep in the game as built:
+    - a screen opened from the break card (settings, the handbook) returns to it;
+    - a screen opened over another takes its place, and closes to what the first was opened over;
+    - a dialog is asked over the title, or over the receipt opened from the Time Clock (the Second
+      Helping); it is never asked over a screen opened from the break card.
+
+    The exact sequences are in pause.spec.ts and pause.lock.spec.ts. The monkey (monkey.spec.ts in the
+    headless shell, monkey.lock.spec.ts in full Chromium) checks the rule from wherever its random play
+    has left the game.
+- **D193. The random-action test plays the rules with the reference player as the backbone (M5, task
+  86b; VER-035).** The brief: "A random-action test runs for several simulated hours and confirms the
+  game is never stuck: at every moment there is a removable sprinkle the player is allowed to work and a
+  way to be paid for it, or a certificate on offer that opens one." Being stuck is a property of the
+  rules, so the test plays the rules in Node (tests/game/random.test.ts).
+  - *The player.* The reference player plays, so that every part of the game is reached and the shift
+    ends. Every 40 s on average a burst breaks into its play: one to four random commands, of every kind
+    the game takes, with random arguments (most of them refused), and then one to eight seconds of
+    random hands (walking, turning, aiming, and any buttons).
+  - *Stuck.* Checked after every tick. The game is not stuck when any of these holds:
+    - the shift is over, or the donut is clear and the bell is one press away;
+    - a certified zone still holds a sprinkle that can be removed (the protected one is left out of
+      the zones' counts);
+    - only the protected sprinkle is left, and the end has begun;
+    - the next certificate is on offer, unlocked, and covered by what the player holds: wages, the
+      pouch and the Glazier's hopper (the credit rule issues it within a tick when they do not cover it,
+      so this checks that the credit comes in time).
+
+    The chute at the Pass must always be there to be paid at. The sprinkles are audited (conservation and
+    the state's health) every ten game minutes and at the end.
+  - *Run lengths.* `npm run check` plays half an hour of one shift. `npm run verify` plays three shifts
+    (house seed, 11, 33) to the bell, with a cap of eight simulated hours. Each must ring the bell inside
+    the cap, and then has ten minutes of random play on the cleared donut, which must change none of the
+    counts. At the time of writing the bells rang at 5:34, 6:29 and 6:19 (time away included), after 736
+    to 909 random commands, of which 122 to 171 were taken.
+  - *What slows random play.* Measured one kind at a time on the house seed, against the reference
+    player's 4:19:
+    - time away: the clock runs and the player does not work;
+    - picking up the crew the reference player placed (5:05): that player does not put it back;
+    - random hands (4:44);
+    - everything else: within eight minutes either way (riding the tubes at random was the fastest, 4:12).
+
+    None of these is a trap: in every case the shift rang the bell.

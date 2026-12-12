@@ -142,6 +142,7 @@ import {
   type Sim,
   type SimEvent,
 } from '../../src/sim/index.ts';
+import { SILENCE_SECONDS } from '../../src/app/finale.ts';
 import { IDLE_PERIOD, type ModelPlayer } from './models.ts';
 import { NAV_RADIUS, clearSpot, freeSpot, nextWaypoint } from './nav.ts';
 import { Policy, type Choice, type Why } from './policies.ts';
@@ -247,6 +248,13 @@ const GUST_AHEAD = 0.1;
 const GUST_STEP = 1.5;
 /** ... and looked at no more often than this, ticks. */
 const GUST_LOOK = 30;
+
+/**
+ * The reference player rings the bell this long after the last pluck at the soonest (ticks): the silence
+ * after the pluck (app/finale.ts, D170), when a press at the bell is not sent, and 0.4 s to hear the
+ * bell's call and ring it.
+ */
+const BELL_AFTER_PLUCK_TICKS = Math.round((SILENCE_SECONDS + 0.4) * 60);
 
 export interface Purchase {
   tick: number;
@@ -516,6 +524,8 @@ export class Bot {
   private nextGustLook = 0;
   /** The free ride home has been asked for. */
   private rodeHome = false;
+  /** The tick the last sprinkle was plucked (the `cleared` event), or -1. */
+  private clearedAt = -1;
 
   constructor(sim: Sim, model: ModelPlayer, seed: number) {
     this.sim = sim;
@@ -712,6 +722,9 @@ export class Bot {
       this.walk(wrapTau(bell.x / R_MAJOR), bell.y / R_TUBE, false);
       return;
     }
+    // a press at the bell is not sent during the silence after the pluck (D170): a person hears the
+    // bell's call, then rings it
+    if (this.clearedAt >= 0 && s.tick < this.clearedAt + BELL_AFTER_PLUCK_TICKS) return;
     this.send({ t: 'bell' });
   }
 
@@ -740,6 +753,8 @@ export class Bot {
     for (const e of ev) {
       if (e.t === 'pluck') {
         if (e.index === 0 && e.toPouch) this.done++;
+      } else if (e.t === 'cleared') {
+        this.clearedAt = s.tick;
       } else if (e.t === 'stroke') {
         // a stroke the pouch cut short is made again after pouring
         const full = this.sim.s.pouchN >= this.sim.d.pouchCap;

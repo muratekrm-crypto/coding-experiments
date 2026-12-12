@@ -96,6 +96,19 @@ export class Game {
   private raf = 0;
   /** Set by tests that drive the clock themselves. */
   manualClock = false;
+  /**
+   * Set by the whole-game test (test builds only): the hands that give each
+   * tick its input in place of the controls. They send their commands through
+   * the rules' own command interface; everything else is the game's. Null: the
+   * controls.
+   */
+  autopilot: ((out: InputFrame) => void) | null = null;
+  /**
+   * Set by the whole-game test (test builds only): frames run without drawing
+   * the picture (all the rest of the frame runs). The tiles changed meanwhile
+   * are kept for the next frame that is drawn, which brings the picture up to date.
+   */
+  skipDraw = false;
   /** Nothing is being played (the title is up): draw a few frames a second, not sixty. */
   quiet = false;
   private quietFor = 0;
@@ -230,6 +243,7 @@ export class Game {
       if (ok && cmd.t === 'buy') this.saveIn = Math.min(this.saveIn, SAVE_AFTER_BUY);
     }
     if (scripted) Object.assign(this.inp, scripted);
+    else if (this.autopilot) this.autopilot(this.inp);
     else controls.frame(this.inp);
     this.syncPrev();
     step(sim, this.inp);
@@ -347,8 +361,10 @@ export class Game {
       v.trip = 0;
       v.tripT = 0;
     }
-    renderer.frame(this.sim, v, worldDt);
-    clearDirty(this.sim);
+    if (!this.skipDraw) {
+      renderer.frame(this.sim, v, worldDt);
+      clearDirty(this.sim);
+    }
     clearFx(this.sim);
 
     const it = this.interact;

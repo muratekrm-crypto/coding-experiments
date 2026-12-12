@@ -5,7 +5,7 @@
 // plucked, everything falls silent for SILENCE_SECONDS; then the bell at the
 // Pass rings once by itself, and from then until the player rings it (which
 // ends the shift, docs/SPEC.md "The ending") the bell is due. During the
-// silence a press at the bell waits, so that nothing breaks it (D168). The
+// silence a press at the bell is not sent, so that nothing breaks it (D170). The
 // clock runs on world time: a break stops it with everything else.
 
 import type { Sim, SimEvent } from '../sim/state.ts';

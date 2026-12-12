@@ -11,7 +11,7 @@ import { findPluckTargets } from '../sim/tools.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket } from '../sim/state.ts';
+import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type SimEvent } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
@@ -40,6 +40,7 @@ import type { SaveRecord } from '../app/save.ts';
 import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
 import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
+import { Bot } from '../../tools/balance/bot.ts';
 import { Policy } from '../../tools/balance/policies.ts';
 import { discCount, modelDowses, railTool, swapCandidates, ticketInArea, workZoneOf } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
@@ -55,8 +56,13 @@ export interface TestHooks {
   hash(): string;
   /** Step the simulation directly with a given input (scripted tests only; real-input tests use the keyboard and mouse). */
   stepTicks(n: number, input?: Partial<InputFrame>): void;
-  /** Run the whole game for this many seconds of game time, frame by frame, without waiting for the display. */
-  advance(seconds: number, fps?: number): void;
+  /**
+   * Run the whole game for this many seconds of game time, frame by frame, without waiting for the display.
+   * `drawEvery` draws the picture on one frame in that many, and on the last (all the rest of each frame
+   * runs; the tiles changed meanwhile wait for the next frame drawn): a software-drawn frame of a late
+   * shift costs most of a second here.
+   */
+  advance(seconds: number, fps?: number, opts?: { drawEvery?: number }): void;
   /** The same in milliseconds of game time. */
   advanceMs(ms: number, fps?: number): void;
   /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
@@ -67,6 +73,21 @@ export interface TestHooks {
    * frame of `frameDt` seconds (effects need display time to move).
    */
   play(ticks: number, input: Partial<InputFrame>, frameDt?: number): void;
+  /**
+   * The whole game (docs/SPEC.md, verification layer 6): play on for up to `seconds` of display time,
+   * frame by frame through the game's own loop as advance() does, with the reference player's hands
+   * (tools/balance/bot.ts, the steady model, seeded like the world) giving every tick its input. Its
+   * commands go through the rules' command interface as it plays. Everything else is the game's own: the
+   * ticks owed each frame, the hold for a milestone and the slow-down for a find, every event to the
+   * renderer, the sound, the heads-up display, the ending and the saves. Frames are `fps` a second (4 by
+   * default: a quarter second, 15 ticks); only one in `drawEvery` is drawn (the last one always is): a
+   * software-drawn frame of a late shift costs most of a second here, so the picture is brought up to date
+   * now and then rather than every frame. Stops at the end of the frame in which `until` happened: the
+   * protected sprinkle left the only one ('lastOne'), the last one plucked ('cleared') or the bell rung
+   * ('bell', the default). The same hands carry on from call to call on the same shift. Returns where it
+   * stopped, and the state's hash just after the bell was rung (null before).
+   */
+  drive(seconds: number, opts?: { fps?: number; drawEvery?: number; until?: 'lastOne' | 'cleared' | 'bell' }): DriveResult;
   /** The aim angles from the player's eyes to the nearest pluckable sprinkle within reach, or null. */
   nearestTarget(): { yaw: number; pitch: number } | null;
   /** The equipment stats the rules read now (the derived record), as plain numbers. */
@@ -263,6 +284,16 @@ export interface CardView {
   hasDamaged: boolean;
 }
 
+export interface DriveResult {
+  tick: number;
+  remaining: number;
+  lastOne: number;
+  endTick: number;
+  bellHash: string | null;
+  frames: number;
+  ms: number;
+}
+
 export interface SavingView {
   saves: number;
   /** The longest stretch of main-thread work in the last save, and over every save of this shift since it was opened. */
@@ -350,6 +381,19 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     }
     return pol;
   };
+  // The whole-game test's hands, per shift: the reference player, the events of the tick it has not read yet,
+  // and the state's hash just after it rang the bell. Its events are kept by a listener (the game clears them
+  // after each tick) and read at the start of the next tick, before it decides: as the balance runs read them.
+  interface Hands {
+    bot: Bot;
+    unread: SimEvent[];
+    bellHash: string | null;
+  }
+  const hands = new WeakMap<object, Hands>();
+  g?.parts.listeners?.push((ev, sim) => {
+    if (!g.autopilot) return;
+    hands.get(sim)?.unread.push(ev);
+  });
   // The brush's strokes as the rules report them, per shift: the real-input player tells a stroke that took
   // nothing (it moves on, as the reference does) from no stroke at all. A listener only counts.
   const strokes = new WeakMap<object, { n: number; dry: number }>();
@@ -479,10 +523,18 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         gm.sim.ev.length = 0;
       }
     },
-    advance(seconds, fps = 60) {
+    advance(seconds, fps = 60, opts = {}) {
       const gm = need();
       const frames = Math.round(seconds * fps);
-      for (let i = 0; i < frames; i++) gm.frame(1 / fps);
+      const every = Math.max(1, Math.floor(opts.drawEvery ?? 1));
+      try {
+        for (let i = 0; i < frames; i++) {
+          gm.skipDraw = (i + 1) % every !== 0 && i < frames - 1;
+          gm.frame(1 / fps);
+        }
+      } finally {
+        gm.skipDraw = false;
+      }
     },
     advanceMs(ms, fps = 60) {
       hooks.advance(ms / 1000, fps);
@@ -502,6 +554,48 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       } finally {
         gm.running = was;
       }
+    },
+    drive(seconds, opts = {}) {
+      const { fps = 4, drawEvery = 1, until = 'bell' } = opts;
+      const gm = need();
+      const sim = gm.sim;
+      let hd = hands.get(sim);
+      if (!hd) {
+        hd = { bot: new Bot(sim, MODELS.steady, sim.s.seed), unread: [], bellHash: null };
+        hands.set(sim, hd);
+      }
+      const h = hd;
+      const t0 = performance.now();
+      let frames = 0;
+      gm.autopilot = (out) => {
+        if (gm.sim !== sim) throw new Error('the shift changed under the reference player');
+        h.bot.observe(h.unread);
+        h.unread.length = 0;
+        const inp = h.bot.tick();
+        if (h.bellHash === null && sim.s.endTick >= 0) h.bellHash = hashState(sim.s);
+        Object.assign(out, inp);
+        // the picture looks where the hands aim
+        gm.parts.controls.setView(inp.aimYaw, inp.aimPitch);
+      };
+      const s = sim.s;
+      const done = (): boolean => (until === 'lastOne' ? s.lastOne >= 0 : until === 'cleared' ? s.remaining === 0 : s.endTick >= 0);
+      try {
+        const n = Math.round(seconds * fps);
+        while (frames < n && !done()) {
+          frames++;
+          gm.skipDraw = frames % drawEvery !== 0 && frames < n;
+          gm.frame(1 / fps);
+        }
+        // the last frame is drawn: the picture is up to date when the drive stops
+        if (gm.skipDraw) {
+          gm.skipDraw = false;
+          gm.frame(0);
+        }
+      } finally {
+        gm.autopilot = null;
+        gm.skipDraw = false;
+      }
+      return { tick: s.tick, remaining: s.remaining, lastOne: s.lastOne, endTick: s.endTick, bellHash: h.bellHash, frames, ms: performance.now() - t0 };
     },
     nearestTarget() {
       const gm = need();
