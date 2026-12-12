@@ -412,7 +412,8 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       return follow + parked;
     }
     default:
-      if (item.kind === 'convenience') return (item.worth ?? 0) * (youRate(vYou) + vCrew / T);
+      // a convenience, or an unlock whose benefit is not income (the flag: D185), at its stated worth
+      if (item.kind === 'convenience' || item.worth !== undefined) return (item.worth ?? 0) * (youRate(vYou) + vCrew / T);
       return 0;
   }
 }

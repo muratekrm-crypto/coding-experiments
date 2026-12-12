@@ -8,7 +8,7 @@ import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, finishBand, fmtClock, fmtHms, steadyBands } from '../../tools/balance/bands.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, steadyBands } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
@@ -264,7 +264,7 @@ describe('the band limits are the brief\'s', () => {
     expect(gate({ ...base, purchases: buys(24, 29) }, 'buys.30')).toBe(false);
   });
 
-  it('purchase cadence: median gap 60 s to 0:30, 90 s after, never over 4 minutes', () => {
+  it('purchase cadence: median gap 60 s to 0:30, 90 s after, never over 4 minutes for the best-payback policy', () => {
     // purchases every `early` seconds to 0:30, then every `late` seconds, with one gap of `long` seconds near 0:40
     const buys = (early: number, late: number, long: number): RunResult['purchases'] => {
       const ts: number[] = [];
@@ -277,8 +277,14 @@ describe('the band limits are the brief\'s', () => {
     expect(gate({ ...base, purchases: buys(61, 90, 240) }, 'cadence.0-30')).toBe(false);
     expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.30-180')).toBe(true);
     expect(gate({ ...base, purchases: buys(60, 92, 240) }, 'cadence.30-180')).toBe(false);
-    expect(gate({ ...base, purchases: buys(60, 90, 240) }, 'cadence.max')).toBe(true);
-    expect(gate({ ...base, purchases: buys(60, 90, 241) }, 'cadence.max')).toBe(false);
+    // the 4-minute ceiling is held by the policy that buys the best affordable item (D186)
+    const best = (r: RunResult): boolean => {
+      const b = bestGapBand(r);
+      expect(b.gate).toBe(true);
+      return b.pass;
+    };
+    expect(best({ ...base, purchases: buys(60, 90, 240) })).toBe(true);
+    expect(best({ ...base, purchases: buys(60, 90, 241) })).toBe(false);
   });
 
   it('something new: a median gap of 8 minutes or less, and none longer than 15', () => {

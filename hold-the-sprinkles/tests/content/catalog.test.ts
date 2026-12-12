@@ -142,14 +142,15 @@ describe('the catalog table', () => {
     expect(swept(v1)).toBeGreaterThan(v1.vacSuction);
     // the Glazier: width x speed x density. The brief starts it at a deck about 2.5 m wide at
     // 4.5 m/s, 1,500 to 4,000; that is no faster than a full vac (1,500), so it starts at 3.3 m
-    // and 5.6 m/s, about 2,500, and ends about four times a full vac, the power budget's jump (D109)
+    // and 5.6 m/s, about 2,500 (D109), and ends near the brief's 4,000, about three times a full
+    // vac: its levels are a tenth each, and the fan beside it makes the rest of the jump (D187)
     const r0 = owned(['ride.unlock'], false);
     const r1 = owned(['ride.unlock', 'ride.deck', 'ride.speed'], true);
     expect(r0.deckWidth).toBe(3.3);
     expect(r0.rideSpeed).toBe(5.6);
     expect(rawRate(TOOL_RIDE, r0)).toBeCloseTo(r0.deckWidth * r0.rideSpeed * DENSITY, 9);
     expect(within(rawRate(TOOL_RIDE, r0), 2500, 2500), `ride new ${rawRate(TOOL_RIDE, r0)}`).toBe(true);
-    expect(within(rawRate(TOOL_RIDE, r1), 6000, 6000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
+    expect(within(rawRate(TOOL_RIDE, r1), 4000, 4000), `ride full ${rawRate(TOOL_RIDE, r1)}`).toBe(true);
     // the fan: a gust's swath, length x width x density, once a cooldown; the brief's 3,000 to 8,000
     // averaged over the cooldown, and fully upgraded no more than "about" 8,000 (D150, D163)
     const f0 = owned(['fan.unlock'], false);
@@ -158,7 +159,7 @@ describe('the catalog table', () => {
     expect(within(rawRate(TOOL_FAN, f0), 3000, 3000), `fan new ${rawRate(TOOL_FAN, f0)}`).toBe(true);
     expect(within(rawRate(TOOL_FAN, f1), 8000, 8000), `fan full ${rawRate(TOOL_FAN, f1)}`).toBe(true);
     expect(rawRate(TOOL_FAN, f1), 'fan full').toBeLessThanOrEqual(8000 * 1.05);
-    expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeGreaterThan(3.2);
+    expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeGreaterThan(2.8);
     expect(rawRate(TOOL_RIDE, r1) / rawRate(TOOL_VAC, v1)).toBeLessThan(4.8);
   });
 

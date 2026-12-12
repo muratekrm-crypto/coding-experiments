@@ -119,29 +119,32 @@
   `plaque-card`, `plaques` (and Turkish), `pass-plaques`, `ending-party`, `ending-receipt-party` (and
   Turkish) looked at.
 
+- M5a, task 92d (D184-D190): the Glazier passes lanes already cleared and leaves a zone's leftovers to
+  the crew (D184); the flag has a stated worth and the parked swarm takes 1,000 a second per unit of
+  swarm, so the best-payback policy buys the flag (3:29 to 3:37) and every level before 95% (D185); the
+  four-minute ceiling on purchase gaps is the best-payback policy's, as the brief words it (D186); a slower
+  last hour: the Glazier's levels a tenth each, the swarm from 0.45 to 1.15, zones 8 to 10 at $1.10,
+  $2.20 and $4.40, an even last hour in the plan and late prices refitted (D187); crew put on the fullest
+  spot that would do (D188); the zone 6 certificate at $70,000, on its planned 1:39 (D189). The task's
+  report items (task 82c) were already in place: every run goes to the bell, capped by policy, with the
+  shares at 3:00 and 4:00, the finish, the expert's and casual player's limits, the matrix within twice
+  the reference, the manager at least twice, the last purchase, every level before 95%, every perk, the
+  rate to Last Call and the cadence to the end gated in `docs/BALANCE.md`. The late game's bands are
+  still open (D190): matrix, 15 gated results missed (`npm run balance`); `npm run check` green.
+
 ### Next in M5
-- M5a, the whole-game bands across seeds (task 92d; D160 keeps them open until the M5 exit: four now, as
-  the stars' share left the list in M5d, met on every seed of the matrix at 71% to 75%). On twelve
-  seeds after D166-D167 (the house seed, 11, 22, 33, 44 and 1 to 7; the reference to the bell): the
-  longest purchase gap over 4 minutes on 9 of 12 (4:01 to 4:43); the longest gap between new things
-  over 15 minutes on 8 of 12 (15:04 to 18:13; on the house seed from zone 7 at 1:55 to the Glazier at
-  2:11); the half-hour payback medians not rising smoothly on 4 (a peak of 36 to 40 minutes at 2:30 to
-  3:00); the removal rate dipping in some ten-minute windows; stars at 75% on seed 4. Gated misses off
-  the matrix: seed 2 at 81.1% at 4:00, and the start payback at 2:28 to 2:51 on seeds 2, 4 and 6
-  (D143's random first buy). Vac suction 3 to 6 come at about 1:49 to 1:55 against a plan of 1:33 to
-  1:52. The expert and casual players have not been measured over a whole game since D163. Then task
-  82c: the finishing bands in `docs/BALANCE.md`.
-  The first full matrix to the bell (`npm run balance`, during M5d) misses 14 gated results. Thirteen are
-  the open bands above: the purchase gap on seeds 11, 22, 33 and 44 (4:01 to 4:40), the novelty gap on
-  the house seed, 11 and 22 (15:31 to 15:55), the removal rate dipping on all five seeds, and the payback
-  medians on seed 22. One was not listed before: the best-payback policy never buys the flag
-  (`crew.flag`) on any seed. That one is older than M5d: at the last commit before it, the best-payback
-  policy does not buy the flag on the house seed or on seed 11 either, and both runs finish on the same
-  tick as now.
-- UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
-  the interface polish.
+- The late game's bands (D190) are open on the matrix: the removal rate falls 12 times in all; the
+  payback medians peak at 2:30 to 3:00 on three seeds; the best-payback policy has a 4:03 gap on seed 44;
+  and, met at M5d and missed now, the share at 4:00 on seeds 11, 33 and 44, the bell on 11 and 44 (4:12
+  and 4:13) and the stars on 22 and 44. `npm run check` is green (the house seed);
+  `npm run balance` and `npm run verify` fail on these. They are taken up again before M7's final review:
+  the late hand order first (it prints at 73.8% and its window falls on three seeds of five), then the fan
+  (a gust sent to a point), then the pace (the bell at about 4:25). M5 is not called finished while they
+  fail.
 - M5e: the whole-game, random-action and monkey tests; the exit with the second independent review.
   The whole-game test must check the continued save and a Second Helping start (VER-034).
+- UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
+  the interface polish.
 - At the M5 exit, copy the M5 screens to `docs/screenshots/m5/` with a README of what each was checked
   for (as for M4).
 - M6, the comfort set: the optional on-screen shift clock (`settings.shiftClock` exists; nothing shows
@@ -697,8 +700,9 @@
 - The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D
   direction they are off by up to 3.4 degrees at 20 m and 13 to 14 at 80 m (D144). M6's interface pass
   may blend toward the 3D direction.
-- The casual player's pace at the reference's 1:00 share is 1.54x (1.51x to 1.58x over the five seeds)
-  against a limit of 1.53 (reported until M5, which measures the casual finish itself; D149).
+- The late game's bands (D190): the removal rate's falls between ten-minute windows, the payback medians'
+  peak at 2:30 to 3:00, the share at 4:00 and the bell on the fastest seeds, and the stars on two seeds.
+  Taken up again before M7's final review, in the order D190 gives.
 - A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
@@ -713,15 +717,10 @@
   under the 60-90 one, and 1:30 to 2:00 holds only zone 6, the posts, the Glazier and sometimes zone 7.
 - Tips are about a third of the house seed's income late in the second hour (a lunch-rush find order, a
   find that pays dollars and the housefly in ten minutes): M5 weighs the tip jar's last two levels.
-- Reported until M5 (read over the whole run): a find every 10:10-12:12 (band 10 to 12 minutes), stars
-  42-45% of a complete run by 2:00 (band two thirds to three quarters over the run), and every built
-  perk taken by some player (by 2:00 all but Colour Chain, the dearest at 10 stars; docs/BALANCE.md).
-- The casual model reaches 0.26-0.29% by 1:00 and the reference's 1:00 share at a pace of 1.52-1.59
-  (the policy matrix in docs/BALANCE.md); its 6:30 limit allows 1.3 to 1.53, depending on where in
-  4:15-5:00 the reference finishes. Its pace closes up over the run because crew work does not depend
-  on the hands, so the early reading is the harsher one; judged when the game is whole (M5). The
-  expert's pace at 2:00 is 0.72-0.76 (its limit is 0.75, not met on some seeds, reported): with tickets,
-  finds and perks the expert pulls further ahead; judged with the whole game (M5).
+- Read over the whole run since M5 (D158), the bands that were reported to 2:00 are gated: a find every
+  10:06 to 11:01 on the five seeds; every built perk taken by some player; the casual player rings the
+  bell at 6:09 to 6:17 (limit 6:30) and the expert at 3:17 to 3:27, 0.76 to 0.82 of the reference
+  (limits 3:15 and 0.75). The reference's stars are in D190's list.
 - A new tool's delivered lead (reported, D109, D121): the vac opens 1.25-1.64 times ahead of the full
   scraper and the Glazier 0.69-1.84 times ahead of the full vac (runs to 2:02), against 1.35-1.5 and
   1.66 by work rate. The five minutes after the unlock hold shopping, map visits to bring an inlet
@@ -729,11 +728,10 @@
   quarter to a third of each of those minutes. A model player that moved the inlet to the middle of the
   stretch it is about to drive would need fewer visits; judged with the whole arc (M5).
 - Friction levels are partly bought by the reference player's random fifth purchase, where the brief
-  wants them bought "at a sensible moment and not by accident"; their stated worths are judged with the
-  whole matrix in M5 (every level bought by the best-payback policy before 95%).
-- The best-payback policy (which never saves for a certificate) falls to 0.77-0.87 of the reference's
-  share by 2:00: well within the matrix's limit of twice the reference time, but the plainest policy is not
-  the strongest one; look at it with the certificates of the late game.
+  wants them bought "at a sensible moment and not by accident". Over the whole matrix the best-payback
+  policy buys every level before 95% of the donut on every seed (D185), so their stated worths hold.
+- The best-payback policy (which never saves for a certificate) is at 0.88 to 1.06 of the reference's
+  share at 2:00 and rings the bell at 0.96 to 1.03 of the reference's time.
 - The scraper arrives at 37-39 minutes on four seeds and at 29:21 on seed 44 (the tool table says
   40-50): tips, finds and the first perks bring the money forward; M5 tunes the gates.
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,

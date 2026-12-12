@@ -47,9 +47,10 @@ export const CREW: readonly CrewDef[] = [
  * (straight ahead from pathBack metres behind the player, as wide as the
  * tool's swath plus pathMargin on either side). Parked on a flag, it takes
  * parkRate sprinkles a second per unit of swarm size from the open tiles
- * within flagRange of the flag: a swarm of 1 parked takes 1,800 a second, a
- * little over half of what it adds to a Glazier at 3,000 a second, so the
- * swarm earns most with the player and parking is for working somewhere else.
+ * within flagRange of the flag: a swarm of 1 parked takes 1,000 a second, a
+ * little over half of what it adds to the reference player's Glazier (about
+ * 1,750 a second while it drives, D185), so the swarm earns most with the
+ * player and parking is for working somewhere else.
  */
 export const FLY_TUNING = {
   /** How far from the player the following swarm works, metres. */
@@ -59,7 +60,7 @@ export const FLY_TUNING = {
   /** ...and starts this far behind the player, metres. */
   pathBack: 1,
   /** Sprinkles a second the parked swarm takes per unit of swarm size. */
-  parkRate: 1800,
+  parkRate: 1000,
   /** Radius the parked swarm works around its flag, metres. */
   flagRange: 30,
 } as const;

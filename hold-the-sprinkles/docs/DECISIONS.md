@@ -2707,3 +2707,202 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Test.* `tools/balance/run.ts` (the gate above, in `npm run verify`); `tests/rules/achieve.test.ts`
     ("the Second Helping": a new donut, the catalog, money and finds reset, the perks kept with their
     stars, the achievements kept; it follows only a finished shift).
+- **D184. The Glazier passes lanes already cleared, and a zone's leftovers go to the crew (M5, task 92d).**
+  - *Why.* The brief: "Averaged over ten-minute windows, the removal rate keeps rising until Last Call
+    begins." On the five matrix seeds the reference's rate fell from one window to the next 19 times between
+    2:00 and Last Call (house 5, 11 3, 22 4, 33 4, 44 3). Three habits of the reference model did most of
+    it:
+    - The Glazier drove every lane of a plan, though the swarm beside the deck, a gust or the crew had
+      cleared some of them since the plan was made: minutes of driving over bare glaze.
+    - Its lanes were spaced by the deck alone, while the swarm that follows takes beside the deck
+      (flySwarm for every sprinkle the deck takes, D151).
+    - When the oldest zone's leftovers were two minutes' work, the player left the Glazier to finish them
+      on foot (D165). In those windows the player's own rate fell by 10% to 30%.
+  - *The model now* (`tools/balance/bot.ts`):
+    - A lane whose strip holds less than 35% glaze is passed by (`LANE_FILL`, the fan's `GUST_FILL` share;
+      the strip is sampled every 1.5 m along, at its middle and a third of the deck either side). A
+      player steers past a strip that is already clear.
+    - Lanes are spaced by the strip the deck and the following swarm clear together: the deck width
+      times one plus the swarm's follow share of flySwarm, less the overlap.
+    - A plan is a band of up to 16 rows (8 before), its lanes reach 24 tiles either side (12 before), and
+      the drive to the plan counts in its rate, so a small stretch far away is not worth the drive.
+    - A zone's leftovers (the tiles the Glazier no longer drives for) go to the crew. With the Glazier
+      in use, a colony or a post goes first to the oldest zone's leftovers: anywhere when it is moved on
+      the map, within 45 m when a new one is carried out by hand, as before.
+    - A player with no colony or post still finishes the leftovers on foot (D165 holds for that player
+      only).
+  - *Zones still finish in order* (D52): the player drives the oldest zone's fresh glaze and the crew
+    clean up behind.
+  - *Result* (before D187's values and prices): 5 falls on the five seeds (house 0, 11 0, 22 1, 33 3,
+    44 1), against 19. The run got much faster too: the bell at 4:03 to 4:07 and the share at 4:00 93% to
+    97% (the band is 55% to 80%), which D187 then had to slow down.
+  - *Tried and put back* (falls on the five seeds):
+    - turning the gust to the side of the Glazier's heading: 7;
+    - keeping on-foot finishing with crew, at 30 s (6) or 120 s (11) of work;
+    - sending the crew to the leftovers far from the player: 11;
+    - leftover pockets near the player instead of in the oldest zone: 6 to 13, and zones then lingered to
+      the bell (zone 7 finished at 3:08 to 3:44);
+    - a larger minimum fresh share for a Glazier plan (0.45): 7.
+- **D185. The flag's stated worth, and the parked swarm at 1,000 a second (M5, task 92d).**
+  - *Why.* The brief wants every catalog level bought by the best-payback policy before 95% progress, and
+    says to "give the policies a stated worth for purchases whose benefit is not income". The flag is an
+    unlock that earns nothing by itself: the swarm earns, parked or not. Its gain read 0, its payback had
+    no end, and the best-payback policy never bought it on any seed.
+  - *The worth* (`worth: 0.05` on `crew.flag`; `estimateGain` in `src/sim/econ.ts` now values a stated
+    worth on any kind of item, not only conveniences). The flag lets the swarm work while the player
+    does not: late in the game the reference spends about 30% of its time pouring, shopping, on the map
+    and at finds; the swarm's share of removal is about 30% then; and parked it keeps a little over half
+    of what it takes following. 0.3 x 0.3 x 0.55 is about 5% of income. With it the flag pays back in
+    about 69 minutes at 3:10 and 17 minutes at 3:30.
+  - *The parked rate* (`FLY_TUNING.parkRate`, 1,800 to 1,000 a second per unit of swarm; D151 left it
+    as a starting figure to refit). Following, a swarm of 1 adds about 1,750 a second to the reference's
+    Glazier while it drives. At 1,800 a parked swarm took more than a following one, and parking would
+    have been the better use of the swarm while the player works, against D151's "following stays worth
+    more to a player at work". At 1,000 it takes a little over half.
+  - *The model* plants the flag only when half the swarm stays behind anyway (the swarmSplit perk) or when
+    the player's hands are off the work (pouring, the catalog, the map, a find), and calls it back when
+    they return.
+- **D186. The four-minute ceiling on the gap between purchases is the best-payback policy's (M5, task 92d).**
+  - *The brief:* "Purchases, until the catalog is bought out: a median gap of 60 s or less in the first 30
+    minutes, 90 s or less from there to hour 3, and 120 s or less after that, with no gap longer than 4
+    minutes for a policy that buys the best affordable item."
+  - *Before:* the 4-minute ceiling was measured on the reference. The reference is not "a policy that buys
+    the best affordable item": it buys the best payback four times in five, and it saves for an unlock or a
+    certificate under 90 s away, so a gap can be its saving for a gate. On the five seeds its longest gap
+    was 4:01 to 4:40, each time a stretch of saving for the next certificate or the fan.
+  - *Now:* `cadence.best` holds the matrix's best-payback policy (which buys the best payback among what it
+    can afford, certificates included, and never saves) to the ceiling on every seed, and `npm run check`
+    holds it on the house seed. The reference's longest gap is still in its table (`cadence.max`, shown, not
+    gated); its three median bands stay gated on the reference. `tests/tools/yardstick.test.ts` ("purchase
+    cadence ... never over 4 minutes for the best-payback policy") pins the ceiling at 240 s. With D187 to D189 the
+    best-payback policy misses it on one seed of five (seed 44, 4:03; D190).
+- **D187. A slower last hour: smaller Glazier and swarm levels, cheaper late zones, an even plan, refitted
+  prices (M5, task 92d). Amends D109.**
+  - *Why.* After D184 the reference rang the bell at 4:03 to 4:07, with 93% to 97% gone at 4:00 (the
+    bands: the finish 4:15 to 5:00, the share at 4:00 55% to 80%). Raising the late prices alone pushed
+    the paybacks of the items bought from 2:30 to 3:00 to 37 to 50 minutes, past the payback median's
+    smooth rise to about 40 minutes. So the late game was slowed through what it earns and how fast the
+    tools grow first, and the prices were refitted after that.
+  - *The Glazier's levels a tenth each.* Deck 3.7, 4.1 and 4.52 m (was 3.96, 4.75 and 5.7), top speed 6.2,
+    6.85 and 7.55 m/s (was 6.44, 7.41 and 8.52); it still starts at 3.3 m and 5.6 m/s (D109). Fully
+    upgraded it sweeps about 4,590 a second raw, near the brief's own figure ("1,500 to 4,000"), against
+    about 6,530 before: about three times a full vac where D109 aimed at four. The fan beside it, which
+    D109 did not have, makes the rest of the power budget's jump. With the old steps the second and
+    third Glazier levels paid back at 3 to 9 times their half hour's median (D166, D167).
+    `tests/content/catalog.test.ts` now holds the full Glazier near 4,000 (within the test's 20%) and
+    above 2.8 times a full vac.
+  - *The swarm* 0.45, 0.55, 0.7, 0.85, 1.0 and 1.15 (was 0.5 to 1.3). Every step is still 15% or more.
+  - *The late zones pay 12% less.* Zones 8, 9 and 10 pay $1.10, $2.20 and $4.40 a sprinkle, where the
+    brief's starting values are $1.25, $2.50 and $5.00 (it calls them starting values; zones still pay
+    more the farther out they are, and the whole donut is worth about $75 million before multipliers
+    instead of about $81 million).
+  - *An even last hour in the plan* (`tools/balance/design.ts`). The plan had put most of the last
+    hour's rate items between 3:20 and 3:40 and left 3:06 to 3:20 empty, so the reference's growth came
+    in steps. The swarm is now planned at 3:04, 3:15, 3:22, 3:30, 3:38 and 3:46; the third bot width at
+    3:07; the fifth busbot at 3:19; the third and fourth post counts at 3:11 and 3:51; the fourth bot
+    speed at 3:27; the fourth post pull at 3:34; and the fan's six levels at 3:43, 3:48, 3:53, 3:56,
+    3:59 and 4:01. The beats (the Glazier, the flies, the fan, the flag, the planner) keep their times.
+  - *Prices.* Levels planned from 2:00 on come from five rounds of a time fit on the five matrix seeds
+    (the D34 procedure, with a pace term that keeps the share at 4:00 near 76% and the bell after
+    4:18), then the path rule. 22 rows changed; nothing planned before 2:00 did. The fit ran with the
+    third deck level at 4.5 m; the table has 4.52 m, since 4.1 to 4.5 is short of the 10% every level must
+    show (`tests/content/catalog.test.ts`). The runs are chaotic enough that this alone moves single
+    results: the fit's last round had the bell at 4:13:30 to 4:19:00 and 77.6% to 83.8% at 4:00; the
+    matrix on the table, before D189, had 4:12:28 to 4:20:03 and 76.4% to 84.5%.
+  - *Result.* See D190 and `docs/BALANCE.md`.
+- **D188. A colony, a post or the flag goes to the fullest spot that would do (M5, task 92d).** The model
+  put new crew on the first spot that met the placing rules, nearest the anchor. Late in the game that
+  spot often held a few scraps, so a post emptied its circle in a minute or two and was moved again: 20
+  to 23 post moves in ten minutes, and 93 to 134 s of the reference's ten minutes on the map. A player
+  looking at the map puts a post where its circle is full. Now the model weighs the first 16 spots that
+  would do (`CREW_CHOICES`) by the glaze left on the tiles inside the crew's range of each and takes the
+  fullest. Measured with the same prices on the five matrix seeds: 8 falls of the removal rate between
+  ten-minute windows against 9, and less map time late in the game (seed 44, 3:00 to 4:10: about 91 s in
+  ten minutes against about 100).
+- **D189. The zone 6 certificate at $70,000 (was $80,000; M5, task 92d).**
+  - *Why.* The plan has zone 6 at 1:39 (`tools/balance/design.ts`, `src/content/beats.ts`). On the five
+    matrix seeds the reference certified it at 1:42:54 to 1:45:18 at M5d and at 1:39:00 to 1:48:48 after
+    D188 (the mean 1:44 both times): it saves for a certificate only once it is 90 s of income away, and
+    until then it keeps buying the $15,000 to $34,000 levels of the vac and the crew. The house seed
+    after D188 drew the late end: zone 5 ran out of work before the reference had saved, it bought the
+    certificate as stuck at 1:48:49, and the gap after the zipline (1:31:24) was 17:25. The longest gap
+    between new things is gated on the first two hours in `npm run check` (D160), so the commit gate failed.
+  - *The price.* At $70,000 the reference certifies zone 6 at 1:39:42 on average (1:30:54 to 1:48:12) and
+    the longest gap between new things in the first two hours is 11:52 to 14:18 on the five seeds. At
+    $65,000 the mean is 1:34:42; at $60,000 the posts slip on the house seed and the gap is 15:40. The
+    path rule holds: zone 5 at $19,000, zone 7 at $150,000, the posts at $100,000.
+- **D190. The late game's bands stay open past M5's other work (M5, task 92d).**
+  - *Where the matrix stands* (`npm run balance` with D184 to D189; 15 gated results missed, against 14
+    at the M5d commit). The bands D160 holds open until the M5 exit:
+    - the removal rate falls 12 times from one ten-minute window to the next (house 0, 11 4, 22 3, 33 2,
+      44 3), 11 of them after 2:00, where there were 19 before D184. The count is a noisy measure on this
+      content: the matrix just before D189, which differs only from 1:39 on, had 7 (house 1, 11 1, 22 1,
+      33 2, 44 2);
+    - the half-hour payback medians peak at 40 to 49 minutes from 2:30 to 3:00 on the house seed, 22 and
+      44 and then drop by more than a fifth; on seed 44 the peak is also past the band's 44 minutes. Met on
+      seeds 11 and 33. (At M5d the medians from 2:30 to 3:00 were 26 to 36 minutes, and the band was
+      missed on seed 22 only);
+    - the best-payback policy's longest gap between purchases is 4:03 on seed 44 (3:32 to 3:42 on the
+      others; D186);
+    - met now: the longest gap between new things, 12:47 to 14:18 on every seed (at M5d over 15 minutes on
+      three seeds).
+  - *Missed now and met at M5d:*
+    - the run is a little fast: 85.8% gone at 4:00 on seed 11, 80.5% on 33 and 84.8% on 44 (the band is
+      55% to 80%), and the bell at 4:12:33 on seed 11 and 4:13:30 on 44 (4:15 to 5:00); the other seeds
+      ring at 4:15:51 to 4:21:56 (at M5d: 72.2% to 76.4%, the bell at 4:22 to 4:27);
+    - the reference's stars: 76% on seed 22 and 66% (150 of 226) on seed 44, against about two thirds to
+      three quarters.
+    The payback outliers and the Second Helping, missed in the matrix before D189, are met (the Second
+    Helping 0.6% to 4.9% faster than the first shift).
+  - *What the evidence says about the falls.* For the bell near 4:20 the late rate has to grow about
+    19.5% a window. The window-to-window spread of that growth is about 16 points, so a fall somewhere is
+    expected; no falls on five seeds needs the spread under about 8 points. The spread has five sources
+    in the reference's last hour, measured window by window on seeds 11 and 44 and minute by minute in
+    `docs/balance/samples.csv`:
+    - the late hand order. The thousand-by-hand ticket (`hand1k`) prints at 73.8% removed, which the
+      reference reaches between 3:49 and 3:57. It takes it at once, as the brief's reference takes the
+      tickets in the area being worked, and puts the Glazier down for about two minutes: the player's own
+      rate is 200 to 2,700 a second in those two minutes, against about 3,100 on average from 3:30 to
+      4:00. The window that holds it fell on three seeds of five in both matrices (house, 11 and 33
+      before D189; 22, 33 and 44 after);
+    - the Glazier's driving time: 133 to 290 s of each ten minutes;
+    - time on the map (19 to 161 s) and at the catalog (0 to 88 s);
+    - zone tails: the windows in which zone 8 or zone 9 is finished;
+    - the fan. A gust runs ahead of the Glazier down its own lane, so the deck and the swarm (which
+      multiplies only what the deck takes) find that ground bare. With the gusts off, the reference's
+      late windows were 77% to 96% of what they were with them, while the fan's own count was 13% to
+      42% of the total: the fan adds about a fifth of what it shows, and that share swings from window
+      to window.
+  - *Tried and put back* (the same prices, seeds 11 and 44 unless said):
+    - the Glazier leaving a stretch of an older zone that takes less than half (or 35%) of what fresh
+      glaze takes while a newer zone is still three-quarters full: 11 and 10 falls on five seeds against
+      9, and with D188 7 against 8, and a faster last hour;
+    - gusts only onto tiles the Glazier will not drive (already worked): the fan almost never fires (0 to
+      30 a second), since a gust starts at the player;
+    - gusts only outside the Glazier's band of lanes: falls of 28% (seed 44, 3:50) and 15% (seed 11,
+      3:40);
+    - posts on fresh glaze in the newest zone, where a circle lasts: zones 8 to 10 then finish together
+      at the bell, with falls of 14% and 26% in the last windows;
+    - five more rounds of the price fit: 7 to 15 falls on five seeds from round to round, and seed 11
+      above 80% at 4:00 in every round.
+  - *Why D184 stays although M5d met more of these bands.* D184 corrects the model rather than the game:
+    the brief's reference achieves 75% of a tool's raw rate, and driving lanes that are already bare is
+    not part of that. With the corrected model the run is faster, and M5d's pace bands were met by a
+    model that wasted part of the Glazier's time. Putting D184 back to recover those results would bend
+    the yardstick (the brief: "bending the yardstick until a band passes proves nothing about the
+    game").
+  - *Decision.* The bands stay as written and gated where they were: `npm run check` shows the open ones
+    as open on the house seed (D160's `OPEN_UNTIL_M5_EXIT`) and is green, and `npm run balance` (inside
+    `npm run verify`) fails on every miss above. Since they cannot be made to pass now by tuning, the
+    brief's rule for that case applies: the problem and its evidence are recorded here, and the plan
+    changes as little as it can. The rest of M5 goes on (M5e: the whole-game, random-action and monkey
+    tests and the second independent review), and M5 is not called finished while these bands fail. The
+    late game is taken up again before M7's final review, in this order:
+    - the late hand order: where in the deck it prints, how much it asks, and whether the reference
+      takes it at once or at its next stop off the seat. The brief's reference model decides the last;
+    - the fan: the brief's "point and call a gust" allows a gust sent to a point away from the player,
+      and a gust that clears ground the deck is not about to drive would add what it shows instead of a
+      fifth of it;
+    - the pace: the bell back to about 4:25 and the share at 4:00 to about 72%, with the prices of 2:30
+      to 3:00 brought down so that the payback medians rise without a peak, and the stars checked again
+      at that pace.

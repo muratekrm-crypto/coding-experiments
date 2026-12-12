@@ -23,7 +23,7 @@ import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
-import { CATALOG_LEVELS, beatGaps, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
+import { CATALOG_LEVELS, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { runAll, type Job } from './pool.ts';
 import { runModel, type RunResult } from './sim-run.ts';
@@ -50,12 +50,13 @@ export function capMin(model: PolicyId): number {
  * one is open. An id leaves this list once its band is met on every seed; the
  * list is empty at the M5 exit.
  */
-// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%)
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise', 'removal.rising']);
+// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%). cadence.max left it when the
+// four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'novelty.max', 'payback.rise', 'removal.rising']);
 /** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
 const TWO_HOURS_MIN = 122;
 /** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
-const GATED_TO_TWO_HOURS = new Set<string>(['cadence.max', 'novelty.max', 'payback.rise']);
+const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max', 'payback.rise']);
 
 /** The seeds of the matrix; the house seed is the one every first shift uses. */
 export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
@@ -117,11 +118,22 @@ function quick(): void {
     if (!b.pass) failed++;
     console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}, to ${TWO_HOURS_MIN} min: ${b.value}`);
   }
+  // the brief's four-minute ceiling on the gap between purchases is for a policy that buys the best affordable
+  // item: the best-payback policy, on the house seed to the bell (D186)
+  const best = runModel(HOUSE_SEED, 'best', capMin('best') * 60);
+  const gap = bestGapBand(best);
+  if (!gap.pass && OPEN_UNTIL_M5_EXIT.has(gap.id)) {
+    open++;
+    console.log(`open  ${gap.text}: ${gap.value} (to meet by the M5 exit, D160)`);
+  } else {
+    if (!gap.pass) failed++;
+    console.log(`${gap.pass ? 'pass' : 'FAIL'}  ${gap.text}: ${gap.value}`);
+  }
   const pl = plaquesOf(r);
   console.log(`note  plaques by the bell: ${pl.n} of ${PLAQUE_ROWS.length}${pl.missing.length ? ` (not: ${pl.missing.join(', ')})` : ''}; the matrix gates them`);
   const ending = r.finish === null ? `no bell by ${fmtHms(r.secs)}` : `the bell at ${fmtHms(r.finish)}`;
   const opened = open ? `; ${open} band(s) open until the M5 exit` : '';
-  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
+  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms + best.ms) / 1000).toFixed(1)} s (with the best-payback policy's run); ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
   process.exit(failed ? 1 : 0);
 }
 
@@ -247,6 +259,10 @@ async function matrix(): Promise<void> {
     if (late.length) bestLate.push(`${seedName(r.seed)}: ${late.slice(0, 5).join(', ')}${late.length > 5 ? ` and ${late.length - 5} more` : ''}`);
   }
   if (bestLate.length) failed++;
+  // the brief's four-minute ceiling on the gap between purchases, for the policy that buys the best affordable item (D186)
+  const bestGaps = all.filter((x) => x.model === 'best').map((x) => ({ seed: x.seed, band: bestGapBand(x) }));
+  const bestGapMissed = bestGaps.filter((x) => !x.band.pass);
+  if (bestGapMissed.length) failed++;
   // every built perk taken by at least one player of the matrix
   const takers = new Map<string, Set<string>>();
   for (const perk of PERKS) if (!perk.planned) takers.set(perk.id, new Set());
@@ -395,6 +411,10 @@ async function matrix(): Promise<void> {
   }
   L.push('');
   L.push(`Every catalog level is bought by the best-payback policy before 95% of the donut: ${bestLate.length === 0 ? '**met on every seed**' : `**MISSED**: ${bestLate.join('; ')}`}.`, '');
+  L.push(
+    `No gap between purchases longer than 4 minutes until the catalog is bought out, for the best-payback policy (the brief: "for a policy that buys the best affordable item"; the reference's own longest gap is in its table above, D186): ${bestGapMissed.length === 0 ? '**met on every seed**' : '**MISSED**'} (${bestGaps.map((x) => `${seedName(x.seed)} ${x.band.value}`).join(', ')}).`,
+    '',
+  );
 
   // ---- perks: each built perk taken by at least one player (PACE-053), over the whole game (gated from M5)
   L.push('## Perks', '');
@@ -485,6 +505,7 @@ async function matrix(): Promise<void> {
     for (const b of bandsBySeed[i]) if (b.gate && !b.pass) console.log(`MISSED  ${seedName(steady[i].seed)}: ${b.text}: ${b.value}`);
   for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}`);
   if (bestLate.length) console.log(`MISSED  best: every level before 95% of the donut: ${bestLate.join('; ')}`);
+  for (const x of bestGapMissed) console.log(`MISSED  ${seedName(x.seed)}: best-payback policy: ${x.band.text}: ${x.band.value}`);
   if (untaken.length) console.log(`MISSED  perks nobody takes: ${untaken.join(', ')}`);
   if (unearned.length) console.log(`MISSED  plaques nobody earns: ${unearned.join(', ')}`);
   for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${fmtMin(x.again)} against the first shift's ${fmtMin(x.first)}; No Crew ${fmtMin(x.solo)}`);

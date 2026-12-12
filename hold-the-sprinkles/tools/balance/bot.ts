@@ -109,6 +109,7 @@ import {
   chainPossible,
   fanReady,
   flagIdle,
+  followShare,
   travelling,
   boardingInlet,
   zipAnchor,
@@ -161,21 +162,37 @@ const PAGER_EVERY = 30;
 const MAP_EVERY = 60;
 /** Busbots get blocks whose centre is at least this far from the player's own work, metres. */
 const BOT_CLEAR = 18;
-/** The Glazier works tiles with at least this share of their sprinkles left; leftovers are cleaned up on foot. */
+/**
+ * The Glazier works tiles with at least this share of their sprinkles left; the leftovers go to the
+ * crew, or are cleaned up on foot by a player with no colony or post to leave them to (D184).
+ */
 const RIDE_FRESH = 0.6;
 /**
- * The oldest zone with work left is finished on foot before the Glazier drives on when what is
- * left there would take the best tool on foot no longer than this, seconds (D52, D165).
+ * A player with no colony or post finishes the oldest zone with work left on foot before the
+ * Glazier drives on, when what is left there would take the best tool on foot no longer than
+ * this, seconds (D52, D165, D184).
  */
 const FINISH_SECS = 120;
 /** Scraper runs reach at most this many tiles either side of the tile they start from. */
 const RUN_REACH = 4;
-/** Vac and Glazier lanes reach this far either side: long lanes keep the walk back and the turns rare. */
-const LANE_REACH: Record<number, number> = { [TOOL_VAC]: 8, [TOOL_RIDE]: 12 };
+/** Vac and Glazier lanes reach this far either side: long lanes keep the walk back and the turns rare (D184). */
+const LANE_REACH: Record<number, number> = { [TOOL_VAC]: 8, [TOOL_RIDE]: 24 };
+/** A Glazier plan is a band of at most this many tile rows (D184). */
+const RIDE_ROWS = 16;
 /** Seconds the Glazier takes to get from one lane plan to the start of the next (a short drive and a turn on the spot). */
 const RIDE_APPROACH = 4;
+/**
+ * A Glazier lane is driven only while at least this share of its strip holds glaze: the swarm, the
+ * fan and the crew work beside the deck, and a player steers past a strip that is already clear
+ * (the fan's GUST_FILL is the same share; D184).
+ */
+const LANE_FILL = 0.35;
+/** ... its strip is sampled every this many metres along, three across. */
+const LANE_STEP = 1.5;
 /** A waiting bot is given the fullest of this many blocks near the work. */
 const BLOCK_CHOICES = 12;
+/** A colony, a post or the flag goes to the fullest of this many spots that would do (D188). */
+const CREW_CHOICES = 16;
 /** Fresh tiles tried as the start of a Glazier plan per look for work (a pocket costs one try). */
 const RIDE_TRIES = 40;
 /** The Glazier looks for its next stretch this many tile columns and rows around it first (about 40 m by 35 m). */
@@ -931,9 +948,10 @@ export class Bot {
     // working towards a colour order: its zone first
     const ordered = this.orderZone();
     if (ordered > 0) oldest = ordered;
-    // the leftovers of the zone being finished (the pockets the Glazier left behind) are worked on
-    // foot before the Glazier drives on, when they are a couple of minutes' work (D165)
-    const leftovers = oldest > 0 && s.zoneRem[oldest] <= FINISH_SECS * rawRate(this.bestTool(), this.sim.d);
+    // the leftovers of the zone being finished (the pockets the Glazier left behind) go to the crew
+    // (crewSpot); a player with no colony or post works them on foot before the Glazier drives on,
+    // when they are a couple of minutes' work (D165, D184)
+    const leftovers = oldest > 0 && !this.hasFixedCrew() && s.zoneRem[oldest] <= FINISH_SECS * rawRate(this.bestTool(), this.sim.d);
     // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
     // (the next stretch near where the last one ended, when there is one)
     if (oldest > 0 && !leftovers && this.rideBest() && this.ticketTool() < 0) {
@@ -1515,12 +1533,15 @@ export class Bot {
    * Lanes over a band of rows around tile t. The vac walks one lane down the
    * middle of a strip as wide as its cone reaches across (less the model's
    * overlap), a whole number of rows. The Glazier drives lanes no further apart
-   * than its deck is wide less the overlap; it tries every band height up to
-   * eight rows and keeps the one that clears the most a second (the glaze left
-   * in the band over the time its lanes, turns and the approach take). Null
-   * when even that is no better than the best tool on foot: a pocket of fresh
-   * glaze among finished tiles is cleaned up on foot. The first lane starts at
-   * the end of the run nearer the player (and the nearer edge of the band).
+   * than the strip it clears is wide less the overlap (its deck, and beside it
+   * the swarm's share of the take when the swarm follows); it tries every band
+   * height up to RIDE_ROWS rows and keeps the one that clears the most a second
+   * (the glaze left in the band over the time its lanes, turns, the approach
+   * and the drive there take). Null when even that is no better than the best
+   * tool on foot: a pocket of fresh glaze among finished tiles, or one too far
+   * to be worth the drive, is left to the crew or cleaned up on foot (D184).
+   * The first lane starts at the end of the run nearer the player (and the
+   * nearer edge of the band).
    */
   private buildLanes(t: number, tool: number): LanePlan | null {
     const sim = this.sim;
@@ -1536,14 +1557,18 @@ export class Bot {
       lanes.push(-V_MAX + band.tj0 * 8 * DV + H / 2 / R_TUBE);
       half = H / 2;
     } else {
-      const w = d.deckWidth;
+      // the swarm that follows takes flySwarm for every sprinkle the deck takes, beside the deck (D151):
+      // the strip a lane clears is that much wider than the deck
+      const w = d.deckWidth * (1 + followShare(sim) * d.flySwarm);
       const S = w * (1 - this.m.overlap);
       const speed = d.rideSpeed;
       const ends = 2 * (TOOL_TUNING.deckAhead + TOOL_TUNING.deckDepth / 2);
+      // the drive to the plan counts in its rate: a small stretch far away is not worth it
+      const drive = surfDist(p.u, p.v, tileCenterU(t), tileCenterV(t)) / speed;
       let best: Band | null = null;
       let bestRate = 0;
       let bestN = 1;
-      for (let k = 1; k <= 8; k++) {
+      for (let k = 1; k <= RIDE_ROWS; k++) {
         const b = this.band(t, k, tool);
         const H = b.rows * ROW_H;
         const n = H <= w ? 1 : Math.ceil((H - w) / S - 1e-9) + 1;
@@ -1552,7 +1577,7 @@ export class Bot {
         const vt = Math.min(speed, r * TOOL_TUNING.rideTurnRate);
         // half a circle, and the braking before it and the pull away after it
         const turn = (Math.PI * r) / vt + (speed - vt) / TOOL_TUNING.rideAccel;
-        const secs = (n * (len + ends)) / speed + (n - 1) * turn + RIDE_APPROACH;
+        const secs = (n * (len + ends)) / speed + (n - 1) * turn + RIDE_APPROACH + drive;
         const rate = b.take / secs;
         if (rate > bestRate) {
           bestRate = rate;
@@ -1801,8 +1826,13 @@ export class Bot {
     this.inp.ms = clamp(-wrapPi(want - p.rideYaw) * 3, -1, 1);
     const toGo = (xEnd - x) * plan.dir;
     if (toGo <= 0) {
-      if (plan.lane + 1 < plan.lanes.length) plan.phase = 'turn';
-      else {
+      // a lane the swarm, a gust or the crew has cleared since the plan was made is passed by
+      let next = plan.lane + 1;
+      while (next < plan.lanes.length && this.laneFill(plan, next) < LANE_FILL) next++;
+      if (next < plan.lanes.length) {
+        plan.lanes.splice(plan.lane + 1, next - plan.lane - 1);
+        plan.phase = 'turn';
+      } else {
         this.lanes = null;
         this.tile = -1;
       }
@@ -1817,6 +1847,28 @@ export class Bot {
       if (toGo < brake) mf = vt / d.rideSpeed;
     }
     this.inp.mf = mf;
+  }
+
+  /** Share of Glazier lane k's strip that still holds glaze: sampled along the run, at its middle and a third of the deck either side. */
+  private laneFill(plan: LanePlan, k: number): number {
+    const s = this.sim.s;
+    const v = plan.lanes[k];
+    const ring = ringAt(v);
+    const len = plan.n * 8 * DU * ring;
+    const side = this.sim.d.deckWidth / 3 / R_TUBE;
+    const steps = Math.max(1, Math.floor(len / LANE_STEP));
+    let full = 0;
+    let all = 0;
+    for (let i = 0; i <= steps; i++) {
+      const u = wrapTau(plan.ti0 * 8 * DU + (i * len) / steps / ring);
+      for (let j = -1; j <= 1; j++) {
+        const vv = v + j * side;
+        if (vv <= -V_MAX || vv >= V_MAX) continue;
+        all++;
+        if (s.rem[cellAt(u, vv)] !== 0) full++;
+      }
+    }
+    return all > 0 ? full / all : 0;
   }
 
   // --------------------------------------------------------------------------
@@ -2239,11 +2291,16 @@ export class Bot {
   }
 
   /**
-   * Where to put a colony, a post or the flag: the nearest workable tile (from
-   * the anchor) that is clear of the player's work by more than its range and
-   * of the others of its kind by one and a half ranges, by the placing rules.
-   * `moving` is the one being moved (a colony index, a post's inlet index, 0
-   * for the flag).
+   * Where to put a colony, a post or the flag: of the first CREW_CHOICES
+   * workable tiles (nearest the anchor first) that are clear of the player's
+   * work by more than its range and of the others of its kind by one and a half
+   * ranges, by the placing rules, within 45 m of the player, the one whose
+   * circle holds the most glaze (D188). With the Glazier, a colony or a post goes first
+   * to the leftovers of the oldest zone with work left (the tiles the deck no
+   * longer drives for), anywhere when it is moved on the map: the crew finish
+   * the zone while the player drives on (D184). `moving` is the one being
+   * moved (a colony index, a post's inlet index, 0 for the flag; -1 for a new
+   * one, carried out by hand).
    */
   private crewSpot(kind: 'colony' | 'post' | 'flag', moving: number): [number, number] | null {
     const sim = this.sim;
@@ -2254,30 +2311,83 @@ export class Bot {
     const wu = sp[0];
     const wv = sp[1];
     const order = this.order;
-    let tried = 0;
-    for (let k = this.ptr; k < order.length && tried < 4000; k++) {
-      const t = order[k];
-      if (!this.workable(t)) continue;
-      tried++;
-      const u = tileCenterU(t);
-      const v = tileCenterV(t);
-      if (surfDist(u, v, wu, wv) < range + 2) continue;
-      if (surfDist(u, v, s.p.u, s.p.v) > 45) continue;
-      let ok = true;
-      if (kind === 'colony') {
-        for (let i = 0; i < s.colonies.length && ok; i++) {
-          if (i !== moving && surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < 1.5 * range) ok = false;
+    const zoneOf = sim.world.tileZone;
+    const oldest = kind !== 'flag' && this.rideBest() ? this.oldestWork() : 0;
+    for (let pass = oldest > 0 ? 0 : 1; pass < 2; pass++) {
+      const leftovers = pass === 0;
+      let tried = 0;
+      let found = 0;
+      let best: [number, number] | null = null;
+      let bestGlaze = -1;
+      for (let k = this.ptr; k < order.length && tried < 4000 && found < CREW_CHOICES; k++) {
+        const t = order[k];
+        if (!this.workable(t)) continue;
+        if (leftovers && (zoneOf[t] !== oldest || (this.fresh(t) && !this.onFoot.has(t)))) continue;
+        tried++;
+        const u = tileCenterU(t);
+        const v = tileCenterV(t);
+        if (surfDist(u, v, wu, wv) < range + 2) continue;
+        if ((!leftovers || moving < 0) && surfDist(u, v, s.p.u, s.p.v) > 45) continue;
+        let ok = true;
+        if (kind === 'colony') {
+          for (let i = 0; i < s.colonies.length && ok; i++) {
+            if (i !== moving && surfDist(u, v, s.colonies[i].u, s.colonies[i].v) < 1.5 * range) ok = false;
+          }
+        } else if (kind === 'post') {
+          for (let i = 1; i < s.inlets.length && ok; i++) {
+            if (i !== moving && s.inlets[i].kind === 2 && surfDist(u, v, s.inlets[i].u, s.inlets[i].v) < 1.5 * range) ok = false;
+          }
         }
-      } else if (kind === 'post') {
-        for (let i = 1; i < s.inlets.length && ok; i++) {
-          if (i !== moving && s.inlets[i].kind === 2 && surfDist(u, v, s.inlets[i].u, s.inlets[i].v) < 1.5 * range) ok = false;
+        if (!ok) continue;
+        if (spotRefusal(sim, kind, u, v, moving) !== null) continue;
+        // the fullest of the first CREW_CHOICES spots that would do: where its circle holds the most glaze (D188)
+        found++;
+        const g = this.glazeNear(u, v, range);
+        if (g > bestGlaze) {
+          bestGlaze = g;
+          best = [u, v];
         }
       }
-      if (!ok) continue;
-      if (spotRefusal(sim, kind, u, v, moving) !== null) continue;
-      return [u, v];
+      if (best) return best;
     }
     return null;
+  }
+
+  /** Sprinkles left on the workable tiles whose centres lie within r metres of (u, v). */
+  private glazeNear(u: number, v: number, r: number): number {
+    const s = this.sim.s;
+    const w = this.sim.world;
+    const ci = Math.floor(wrapTau(u) / (8 * DU));
+    const cj = Math.floor((v + V_MAX) / (8 * DV));
+    const rows = Math.ceil(r / ROW_H) + 1;
+    const cols = Math.ceil(r / (8 * DU * (R_MAJOR - R_TUBE))) + 1;
+    let sum = 0;
+    for (let dj = -rows; dj <= rows; dj++) {
+      const j = cj + dj;
+      if (j < 0 || j >= TV) continue;
+      for (let di = -cols; di <= cols; di++) {
+        const t = (j << TU_SHIFT) | ((ci + di) & (TU - 1));
+        if (s.tileDone[t] !== 0 || s.tileRem[t] === 0 || s.zoneCert[w.tileZone[t]] !== 1) continue;
+        if (surfDist(u, v, tileCenterU(t), tileCenterV(t)) > r) continue;
+        sum += s.tileRem[t];
+      }
+    }
+    return sum;
+  }
+
+  /** The oldest certified zone with work left, or 0. */
+  private oldestWork(): number {
+    const s = this.sim.s;
+    for (let z = 1; z < s.zoneCert.length; z++) if (s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
+    return 0;
+  }
+
+  /** A colony or a suction post is placed: crew to leave a zone's leftovers to (D184). */
+  private hasFixedCrew(): boolean {
+    const s = this.sim.s;
+    if (s.colonies.length > 0) return true;
+    for (let i = 1; i < s.inlets.length; i++) if (s.inlets[i].kind === 2) return true;
+    return false;
   }
 
   /**

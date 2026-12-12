@@ -156,6 +156,26 @@ export function purchaseGaps(r: RunResult, from: number, to: number): number[] {
   return out;
 }
 
+/**
+ * The longest gap between purchases until the catalog is bought out, in seconds (0 with fewer than two).
+ * The brief's four-minute ceiling is for "a policy that buys the best affordable item": the matrix holds
+ * the best-payback policy to it, and the reference's own longest gap, which can include saving for a gate,
+ * is shown beside it (D186).
+ */
+export function longestPurchaseGap(r: RunResult): number {
+  const gaps = purchaseGaps(r, 0, r.secs);
+  return gaps.length ? Math.max(...gaps) : 0;
+}
+
+/** The brief's ceiling on the gap between purchases for a policy that buys the best affordable item, in seconds. */
+export const BEST_GAP_MAX = 4 * MIN;
+
+/** The best-payback policy's band: no gap between purchases longer than 4 minutes until the catalog is bought out (D186). */
+export function bestGapBand(r: RunResult): BandResult {
+  const g = longestPurchaseGap(r);
+  return { id: 'cadence.best', text: 'best-payback policy: no gap between purchases longer than 4 minutes until the catalog is bought out', value: fmtSecs(g), pass: g <= BEST_GAP_MAX, gate: true };
+}
+
 /** Gaps between beats (something new), from the start of the shift. */
 export function beatGaps(r: RunResult): number[] {
   const ts = [0, ...r.beats.map((b) => b.t)].sort((a, b) => a - b);
@@ -372,8 +392,10 @@ export function steadyBands(r: RunResult): BandResult[] {
   const g3 = purchaseGaps(r, 180 * MIN, r.secs);
   const m3 = median(g3);
   out.push({ id: 'cadence.180+', text: 'median gap between purchases 120 s or less from 3:00 until the catalog is bought out', value: g3.length ? `${m3.toFixed(0)} s` : 'no purchases after 3:00', pass: g3.length === 0 || m3 <= 120, gate: true });
-  const gmax = Math.max(...purchaseGaps(r, 0, r.secs));
-  out.push({ id: 'cadence.max', text: 'no gap between purchases longer than 4 minutes until the catalog is bought out', value: fmtSecs(gmax), pass: gmax <= 240, gate: true });
+  // the four-minute ceiling is the best-payback policy's, held in the matrix (the brief: "for a policy that buys
+  // the best affordable item"); the reference, which saves for a gate under 90 s away, shows its own (D186)
+  const gmax = longestPurchaseGap(r);
+  out.push({ id: 'cadence.max', text: 'longest gap between purchases until the catalog is bought out (shown; the 4-minute ceiling is held by the best-payback policy)', value: fmtSecs(gmax), pass: gmax <= BEST_GAP_MAX, gate: false });
   // the catalog bought out by the reference, the last purchase late: between 75% and 92% of the donut
   const bought = new Set(r.purchases.map((p) => `${p.item}#${p.level}`));
   const missing = CATALOG_LEVELS.filter((k) => !bought.has(k));

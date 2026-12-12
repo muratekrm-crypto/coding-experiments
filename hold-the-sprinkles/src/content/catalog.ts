@@ -35,7 +35,8 @@ export const BRANCHES: readonly Branch[] = ['hands', 'carry', 'legs', 'crew', 'p
  *    for levels that change a rate or a value (D107);
  *  - unlock: a new tool or crew type;
  *  - cert: a zone certificate, a gate (no payback);
- *  - convenience: no direct effect on income; `worth` states the share of time it saves.
+ *  - convenience: no direct effect on income; `worth` states the share of time it saves
+ *    (an unlock with no income of its own may state one as well: the flag, D185).
  */
 export type ItemKind = 'rate' | 'value' | 'friction' | 'unlock' | 'cert' | 'convenience';
 
@@ -54,7 +55,10 @@ export interface CatalogItem {
   price: readonly number[];
   /** [item id, level] pairs that must be owned before the first level is offered. */
   requires?: readonly (readonly [string, number])[];
-  /** Convenience items: share of the player's time a level is taken to save. */
+  /**
+   * Convenience items: share of the player's time a level is taken to save. An unlock whose
+   * benefit is not income (the flag) states one too, as a share of the player's income (D185).
+   */
   worth?: number;
   /** The system behind the row is not built yet. */
   planned?: boolean;
@@ -63,7 +67,7 @@ export interface CatalogItem {
 export const CATALOG: readonly CatalogItem[] = [
   { id: 'tweezers.speed', branch: 'hands', group: 'tweezers', stat: 'pluckRate', kind: 'rate', values: [3.85, 5.0, 5.5, 6.05, 6.7, 7.4], price: [0.2, 0.2, 200, 2300, 8000, 500_000] },
   { id: 'tweezers.snap', branch: 'hands', group: 'tweezers', stat: 'snapRadius', kind: 'convenience', values: [0.065, 0.08, 0.1, 0.13], price: [0.25, 0.3, 520, 11_000], worth: 0.04 },
-  { id: 'tweezers.multi', branch: 'hands', group: 'tweezers', stat: 'multiPluck', kind: 'rate', values: [2, 3, 4], price: [3600, 15_000, 500_000], requires: [['tweezers.speed', 4], ['tweezers.snap', 3]] },
+  { id: 'tweezers.multi', branch: 'hands', group: 'tweezers', stat: 'multiPluck', kind: 'rate', values: [2, 3, 4], price: [3600, 15_000, 400_000], requires: [['tweezers.speed', 4], ['tweezers.snap', 3]] },
   { id: 'brush.unlock', branch: 'hands', group: 'brush', stat: 'brushUnlocked', kind: 'unlock', values: [1], price: [3], requires: [['tweezers.speed', 1], ['carry.apron', 1]] },
   { id: 'brush.radius', branch: 'hands', group: 'brush', stat: 'brushRadius', kind: 'rate', values: [0.22, 0.245, 0.27, 0.3, 0.33, 0.365], price: [3, 3, 4, 5, 10, 15], requires: [['brush.unlock', 1]] },
   { id: 'brush.rate', branch: 'hands', group: 'brush', stat: 'brushRate', kind: 'rate', values: [1.15, 1.3, 1.5, 1.7, 1.9], price: [3, 3, 4, 5, 10], requires: [['brush.unlock', 1]] },
@@ -75,16 +79,16 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'vac.cone', branch: 'hands', group: 'vac', stat: 'vacCone', kind: 'convenience', values: [19, 22, 26, 30], price: [15_000, 20_000, 30_000, 40_000], requires: [['vac.unlock', 1]], worth: 0.04 },
   { id: 'vac.suction', branch: 'hands', group: 'vac', stat: 'vacSuction', kind: 'rate', values: [740, 850, 980, 1130, 1300, 1500], price: [15_000, 26_000, 34_000, 40_000, 40_000, 40_000], requires: [['vac.unlock', 1]] },
   { id: 'ride.unlock', branch: 'hands', group: 'ride', stat: 'rideUnlocked', kind: 'unlock', values: [1], price: [400_000], requires: [['vac.suction', 6], ['paper.cert', 6]] },
-  { id: 'ride.deck', branch: 'hands', group: 'ride', stat: 'deckWidth', kind: 'rate', values: [3.96, 4.75, 5.7], price: [400_000, 600_000, 1_500_000], requires: [['ride.unlock', 1]] },
-  { id: 'ride.speed', branch: 'hands', group: 'ride', stat: 'rideSpeed', kind: 'rate', values: [6.44, 7.41, 8.52], price: [400_000, 600_000, 2_500_000], requires: [['ride.unlock', 1]] },
+  { id: 'ride.deck', branch: 'hands', group: 'ride', stat: 'deckWidth', kind: 'rate', values: [3.7, 4.1, 4.52], price: [400_000, 500_000, 1_500_000], requires: [['ride.unlock', 1]] },
+  { id: 'ride.speed', branch: 'hands', group: 'ride', stat: 'rideSpeed', kind: 'rate', values: [6.2, 6.85, 7.55], price: [400_000, 500_000, 2_500_000], requires: [['ride.unlock', 1]] },
   { id: 'fan.unlock', branch: 'hands', group: 'fan', stat: 'fanUnlocked', kind: 'unlock', values: [1], price: [50_000_000], requires: [['ride.deck', 3], ['paper.cert', 9]] },
   { id: 'fan.length', branch: 'hands', group: 'fan', stat: 'gustLength', kind: 'rate', values: [35.5, 41], price: [50_000_000, 50_000_000], requires: [['fan.unlock', 1]] },
-  { id: 'fan.width', branch: 'hands', group: 'fan', stat: 'gustWidth', kind: 'rate', values: [7.05, 8.1], price: [50_000_000, 60_000_000], requires: [['fan.unlock', 1]] },
+  { id: 'fan.width', branch: 'hands', group: 'fan', stat: 'gustWidth', kind: 'rate', values: [7.05, 8.1], price: [50_000_000, 50_000_000], requires: [['fan.unlock', 1]] },
   { id: 'fan.cooldown', branch: 'hands', group: 'fan', stat: 'fanCooldown', kind: 'rate', values: [6.8, 5.6], price: [50_000_000, 50_000_000], requires: [['fan.unlock', 1]] },
   { id: 'fork.unlock', branch: 'hands', group: 'fork', stat: 'forkUnlocked', kind: 'convenience', values: [1], price: [400], requires: [['paper.cert', 2]], worth: 0.03 },
-  { id: 'fork.range', branch: 'hands', group: 'fork', stat: 'forkRange', kind: 'convenience', values: [32, 40, 50], price: [430, 25_000, 10_000_000], requires: [['fork.unlock', 1]], worth: 0.01 },
+  { id: 'fork.range', branch: 'hands', group: 'fork', stat: 'forkRange', kind: 'convenience', values: [32, 40, 50], price: [430, 25_000, 8_000_000], requires: [['fork.unlock', 1]], worth: 0.01 },
   { id: 'fork.needle', branch: 'hands', group: 'fork', stat: 'forkNeedle', kind: 'convenience', values: [1], price: [2500], requires: [['fork.range', 1]], worth: 0.02 },
-  { id: 'fork.readout', branch: 'hands', group: 'fork', stat: 'forkReadout', kind: 'convenience', values: [1], price: [120_000], requires: [['fork.needle', 1]], worth: 0.02 },
+  { id: 'fork.readout', branch: 'hands', group: 'fork', stat: 'forkReadout', kind: 'convenience', values: [1], price: [150_000], requires: [['fork.needle', 1]], worth: 0.02 },
   { id: 'carry.apron', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [20, 50, 90, 150, 240], price: [0.3, 0.4, 0.5, 2.5, 4] },
   { id: 'carry.tub', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [240, 540, 940, 1440, 2140], price: [10, 12, 50, 200, 250], requires: [['carry.apron', 5]] },
   { id: 'carry.hopper', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [1100, 2600, 4600, 7600, 11_600], price: [250, 530, 2300, 7300, 13_000], requires: [['carry.tub', 5]] },
@@ -92,8 +96,8 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'carry.instant', branch: 'carry', group: 'funnel', stat: 'instantDeposit', kind: 'friction', values: [1], price: [150], requires: [['carry.funnel', 5]] },
   { id: 'carry.intake', branch: 'carry', group: 'funnel', stat: 'inletIntake', kind: 'friction', values: [1.25, 1.5, 1.8, 2.2], price: [2, 4, 10, 40], requires: [['carry.funnel', 2]] },
   { id: 'carry.hookup', branch: 'carry', group: 'hookup', stat: 'hookupUnlocked', kind: 'unlock', values: [1], price: [7000], requires: [['carry.instant', 1]] },
-  { id: 'carry.hookupRange', branch: 'carry', group: 'hookup', stat: 'hookupRange', kind: 'convenience', values: [15, 19, 24, 30, 38], price: [7200, 13_000, 30_000, 100_000, 10_000_000], requires: [['carry.hookup', 1]], worth: 0.02 },
-  { id: 'carry.rideHopper', branch: 'carry', group: 'hookup', stat: 'hopperCap', kind: 'friction', values: [26_000, 34_000, 44_000, 57_000, 74_000, 96_000], price: [400_000, 500_000, 2_000_000, 8_000_000, 12_000_000, 20_000_000], requires: [['ride.unlock', 1]] },
+  { id: 'carry.hookupRange', branch: 'carry', group: 'hookup', stat: 'hookupRange', kind: 'convenience', values: [15, 19, 24, 30, 38], price: [7200, 13_000, 30_000, 120_000, 10_000_000], requires: [['carry.hookup', 1]], worth: 0.02 },
+  { id: 'carry.rideHopper', branch: 'carry', group: 'hookup', stat: 'hopperCap', kind: 'friction', values: [26_000, 34_000, 44_000, 57_000, 74_000, 96_000], price: [400_000, 400_000, 2_000_000, 8_000_000, 10_000_000, 15_000_000], requires: [['ride.unlock', 1]] },
   { id: 'legs.walk', branch: 'legs', group: 'legs', stat: 'walkSpeed', kind: 'friction', values: [5.5, 6.1, 6.75, 7.45, 8.2], price: [0.5, 8, 150, 300, 6000], requires: [['carry.apron', 2]] },
   { id: 'legs.skates', branch: 'legs', group: 'legs', stat: 'sprintMult', kind: 'friction', values: [1.45, 1.6, 1.8, 2.0], price: [40, 200, 1300, 13_000], requires: [['legs.walk', 2]] },
   { id: 'legs.permits', branch: 'legs', group: 'tubes', stat: 'inletPermits', kind: 'convenience', values: [1, 2, 3, 4, 5, 6, 7, 8], price: [6, 50, 200, 520, 4700, 20_000, 80_000, 8_000_000], requires: [['carry.apron', 4]], worth: 0.5 },
@@ -105,24 +109,24 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'crew.antRate', branch: 'crew', group: 'ants', stat: 'antRate', kind: 'rate', values: [6, 7.5, 9.5, 12, 15, 19], price: [50, 150, 250, 630, 2900, 10_000], requires: [['crew.colonies', 1]] },
   { id: 'crew.antRange', branch: 'crew', group: 'ants', stat: 'antRange', kind: 'convenience', values: [10, 12.5, 15, 18, 22], price: [150, 860, 9900, 25_000, 300_000], requires: [['crew.antRate', 1]], worth: 0.05 },
   { id: 'crew.bots', branch: 'crew', group: 'bots', stat: 'botsUnlocked', kind: 'unlock', values: [1], price: [19_000], requires: [['crew.colonies', 4]] },
-  { id: 'crew.fleet', branch: 'crew', group: 'bots', stat: 'botFleet', kind: 'rate', values: [1, 2, 3, 5, 7], price: [26_000, 30_000, 80_000, 600_000, 10_000_000], requires: [['crew.bots', 1]] },
-  { id: 'crew.botWidth', branch: 'crew', group: 'bots', stat: 'botWidth', kind: 'rate', values: [0.78, 1.1, 1.6], price: [40_000, 300_000, 2_500_000], requires: [['crew.fleet', 2]] },
-  { id: 'crew.botSpeed', branch: 'crew', group: 'bots', stat: 'botSpeed', kind: 'rate', values: [0.8, 1.0, 1.3, 1.6], price: [40_000, 700_000, 3_500_000, 12_000_000], requires: [['crew.fleet', 2]] },
-  { id: 'crew.planner', branch: 'crew', group: 'bots', stat: 'botPlanner', kind: 'convenience', values: [1], price: [500_000], requires: [['crew.fleet', 3]], worth: 0.05 },
+  { id: 'crew.fleet', branch: 'crew', group: 'bots', stat: 'botFleet', kind: 'rate', values: [1, 2, 3, 5, 7], price: [26_000, 30_000, 80_000, 500_000, 8_000_000], requires: [['crew.bots', 1]] },
+  { id: 'crew.botWidth', branch: 'crew', group: 'bots', stat: 'botWidth', kind: 'rate', values: [0.78, 1.1, 1.6], price: [40_000, 400_000, 8_000_000], requires: [['crew.fleet', 2]] },
+  { id: 'crew.botSpeed', branch: 'crew', group: 'bots', stat: 'botSpeed', kind: 'rate', values: [0.8, 1.0, 1.3, 1.6], price: [40_000, 600_000, 3_000_000, 8_000_000], requires: [['crew.fleet', 2]] },
+  { id: 'crew.planner', branch: 'crew', group: 'bots', stat: 'botPlanner', kind: 'convenience', values: [1], price: [400_000], requires: [['crew.fleet', 3]], worth: 0.05 },
   { id: 'crew.posts', branch: 'crew', group: 'posts', stat: 'postsUnlocked', kind: 'unlock', values: [1], price: [100_000], requires: [['crew.bots', 1]] },
-  { id: 'crew.postCount', branch: 'crew', group: 'posts', stat: 'postCount', kind: 'rate', values: [1, 3, 5, 7], price: [100_000, 200_000, 1_500_000, 20_000_000], requires: [['crew.posts', 1]] },
-  { id: 'crew.postRadius', branch: 'crew', group: 'posts', stat: 'postRadius', kind: 'convenience', values: [12, 14.5, 17, 20, 24], price: [100_000, 500_000, 1_200_000, 6_000_000, 50_000_000], requires: [['crew.posts', 1]], worth: 0.05 },
-  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 115, 160], price: [800_000, 2_000_000, 5_000_000, 15_000_000], requires: [['crew.postCount', 2]] },
-  { id: 'crew.flies', branch: 'crew', group: 'flies', stat: 'fliesUnlocked', kind: 'unlock', values: [1], price: [10_000_000], requires: [['crew.postCount', 2], ['paper.cert', 8]] },
-  { id: 'crew.swarm', branch: 'crew', group: 'flies', stat: 'flySwarm', kind: 'rate', values: [0.5, 0.65, 0.8, 0.95, 1.1, 1.3], price: [10_000_000, 10_000_000, 10_000_000, 12_000_000, 12_000_000, 15_000_000], requires: [['crew.flies', 1]] },
-  { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'unlock', values: [1], price: [15_000_000], requires: [['crew.flies', 1]] },
-  { id: 'paper.cert', branch: 'paperwork', group: 'certs', kind: 'cert', zones: [2, 3, 4, 5, 6, 7, 8, 9, 10], price: [50, 400, 3300, 19_000, 80_000, 150_000, 1_500_000, 4_000_000, 12_000_000] },
-  { id: 'paper.raise', branch: 'paperwork', group: 'pay', stat: 'raiseMult', kind: 'value', values: [1.2, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75, 3.05, 3.4, 3.75, 4.15, 4.6], price: [3, 15, 60, 150, 840, 3600, 30_000, 150_000, 600_000, 4_000_000, 10_000_000, 50_000_000, 80_000_000], requires: [['brush.unlock', 1]] },
-  { id: 'paper.seniority', branch: 'paperwork', group: 'pay', stat: 'seniorityMult', kind: 'value', values: [1.15, 1.32, 1.52, 1.75, 2.0, 2.3, 2.65, 3.05, 3.5], price: [400_000, 500_000, 2_000_000, 8_000_000, 10_000_000, 20_000_000, 60_000_000, 80_000_000, 100_000_000], requires: [['paper.cert', 6]] },
+  { id: 'crew.postCount', branch: 'crew', group: 'posts', stat: 'postCount', kind: 'rate', values: [1, 3, 5, 7], price: [100_000, 400_000, 8_000_000, 40_000_000], requires: [['crew.posts', 1]] },
+  { id: 'crew.postRadius', branch: 'crew', group: 'posts', stat: 'postRadius', kind: 'convenience', values: [12, 14.5, 17, 20, 24], price: [100_000, 500_000, 1_200_000, 8_000_000, 50_000_000], requires: [['crew.posts', 1]], worth: 0.05 },
+  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 115, 160], price: [600_000, 2_000_000, 4_000_000, 12_000_000], requires: [['crew.postCount', 2]] },
+  { id: 'crew.flies', branch: 'crew', group: 'flies', stat: 'fliesUnlocked', kind: 'unlock', values: [1], price: [8_000_000], requires: [['crew.postCount', 2], ['paper.cert', 8]] },
+  { id: 'crew.swarm', branch: 'crew', group: 'flies', stat: 'flySwarm', kind: 'rate', values: [0.45, 0.55, 0.7, 0.85, 1.0, 1.15], price: [8_000_000, 8_000_000, 10_000_000, 10_000_000, 12_000_000, 30_000_000], requires: [['crew.flies', 1]] },
+  { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'unlock', values: [1], price: [15_000_000], requires: [['crew.flies', 1]], worth: 0.05 },
+  { id: 'paper.cert', branch: 'paperwork', group: 'certs', kind: 'cert', zones: [2, 3, 4, 5, 6, 7, 8, 9, 10], price: [50, 400, 3300, 19_000, 70_000, 150_000, 1_200_000, 4_000_000, 12_000_000] },
+  { id: 'paper.raise', branch: 'paperwork', group: 'pay', stat: 'raiseMult', kind: 'value', values: [1.2, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75, 3.05, 3.4, 3.75, 4.15, 4.6], price: [3, 15, 60, 150, 840, 3600, 30_000, 150_000, 600_000, 5_000_000, 8_000_000, 40_000_000, 60_000_000], requires: [['brush.unlock', 1]] },
+  { id: 'paper.seniority', branch: 'paperwork', group: 'pay', stat: 'seniorityMult', kind: 'value', values: [1.15, 1.32, 1.52, 1.75, 2.0, 2.3, 2.65, 3.05, 3.5], price: [400_000, 500_000, 2_000_000, 8_000_000, 8_000_000, 20_000_000, 50_000_000, 80_000_000, 100_000_000], requires: [['paper.cert', 6]] },
   { id: 'paper.tileBonus', branch: 'paperwork', group: 'pay', stat: 'tileBonus', kind: 'value', values: [0.1, 0.15, 0.2, 0.25, 0.3], price: [3, 9, 200, 1100, 10_000], requires: [['brush.radius', 1]] },
   { id: 'paper.zoneBonus', branch: 'paperwork', group: 'pay', stat: 'zoneBonus', kind: 'value', values: [0.2, 0.3, 0.4], price: [50, 650, 30_000], requires: [['paper.cert', 1]] },
-  { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.5, 2.0, 2.5, 3.0], price: [3900, 30_000, 600_000, 50_000_000], requires: [['paper.cert', 3]] },
-  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 1_000_000], requires: [['tweezers.speed', 3]] },
+  { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.5, 2.0, 2.5, 3.0], price: [3900, 30_000, 400_000, 40_000_000], requires: [['paper.cert', 3]] },
+  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 600_000], requires: [['tweezers.speed', 3]] },
 ];
 
 export const CATALOG_INDEX: ReadonlyMap<string, number> = new Map(CATALOG.map((c, i) => [c.id, i]));

@@ -19,6 +19,8 @@ export interface ZoneDef {
   glazeTint: string;
 }
 
+// Values are the brief's starting values, except zones 8 to 10, which pay 12% less ($1.10, $2.20 and $4.40):
+// the last hour was too rich for the pace bands once the crew finished the zones' leftovers (D187).
 export const ZONES: ZoneDef[] = [
   { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3' },
   { id: 2, key: 'chocolate', share: 0.003, topping: 1, valueMc: 2_000, frosting: '#F2B880', glazeTint: '#FFE2C2' },
@@ -27,9 +29,9 @@ export const ZONES: ZoneDef[] = [
   { id: 5, key: 'stars', share: 0.025, topping: 4, valueMc: 15_000, frosting: '#8FC4F7', glazeTint: '#CFE7FF' },
   { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 30_000, frosting: '#7A4A34', glazeTint: '#B98463' },
   { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 60_000, frosting: '#FBE9C2', glazeTint: '#FFF7E3' },
-  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 125_000, frosting: '#B9DF86', glazeTint: '#E0F5C0' },
-  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 250_000, frosting: '#5A56B8', glazeTint: '#9C99E6' },
-  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 500_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E' },
+  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 110_000, frosting: '#B9DF86', glazeTint: '#E0F5C0' },
+  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 220_000, frosting: '#5A56B8', glazeTint: '#9C99E6' },
+  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 440_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E' },
 ];
 
 export const ZONE_COUNT = ZONES.length;
