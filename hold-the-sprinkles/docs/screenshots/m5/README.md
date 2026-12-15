@@ -1,0 +1,74 @@
+# M5 screenshots
+
+Made by `npx playwright test tests/e2e/screens.spec.ts` (test build, house donut, `high` preset,
+1280 x 800, software rendering), copied from `artifacts/screens/`. Each one was opened and looked at on
+2026-12-12; what was checked is noted. Every one of them also passed the layout check (no text clipped,
+overlapping or off-screen; D61). The late moments start from the reference player's own shift: the
+fixtures '2h', '3h' and '4h' are its game at those times, 'lastCall' just short of Last Call, and 'last'
+with one sprinkle left; the stage for each picture is in the spec under its name.
+
+## Time of day
+
+The light follows progress, not the clock (D168): the same view at the Pass's window and its neon sign
+at four points of the reference shift.
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `day-morning-1280x800.jpg` | The first seconds of a new shift | Morning: a pale blue window behind the Pass, the neon sign (a ring and a bar) only faintly lit, a warm cream room; the counter at 31,415,926 and 0% cleared; the tutorial's first ticket |
+| `day-lunch-1280x800.jpg` | Two hours in (7.04% cleared) | Lunch: the same window brighter and whiter, the sign still faint; the HUD panel with four crew rows (you, ants, busbots, posts) |
+| `day-golden-1280x800.jpg` | Three hours in (29.0% cleared) | Golden hour: the room and the window washed amber, the sign's bar lit; a long shadowless warm light on the glaze |
+| `day-closing-1280x800.jpg` | Four hours in (76.9% cleared) | Closing time: the window deep blue, the neon ring and bar fully lit, the glaze lavender in the dusk; three late tickets on the rail (the fan's million, Rock Candy Ridge, The Gilded End); the flies' row on the panel; the prompt to plant the flies' flag |
+
+## Last Call and the last sprinkle
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `last-call-1280x800.jpg` | Last Call, a second after it begins (99.5% cleared) | The banner under the counter, "LAST CALL / Last call for sprinkles / Every patch left has a beacon. The map lists them, nearest first."; a beacon of light standing on every patch left, out to the horizon; the commendation plaque for Last Call at the right; the Staff Party Fund in the wages box (the catalog bought out); the bell heard three times (checked by the stage) |
+| `last-call-map-1280x800.jpg` | The map in Last Call | "LAST CALL: WHAT IS LEFT", six patches nearest first with their zone, the count left and the distance, then "346 more after these. 149,178 in all, plus the one Management is keeping." (the same number as the counter); the patches ringed on the placemat |
+| `last-call-map-tr-1280x800-tr.jpg` | The same in Turkish | "SON ÇAĞRI: KALANLAR", "Yaldızlı Uç 544 kaldı · 8 m", "Bunlardan sonra 346 parça daha. Toplam 149.178, bir de yönetimin ayırdığı tane.", the counter with Turkish separators, "PARTİ KUMBARASI"; nothing clipped |
+| `last-sign-1280x800.jpg` | The first minute of a new shift, looking at the protected sprinkle | The red sprinkle by the Pass with its little flag, "DO NOT REMOVE YET. - Mgmt.", sitting in the grid among the others; the counter at 31,415,926 (it is one of them) |
+| `last-one-1280x800.jpg` | One left: the call home, out where the player was | The counter at 1 and "99.9% cleared" (rounded down, never 100% while one is left); the banner "ONE LEFT / Everything else has stopped / The last one waits by the Pass. Ride the tube home, or walk to the waypoint."; the last zone's bonus; the prompt "E Ride the tube home to the Pass" |
+| `last-spot-1280x800.jpg` | Home at the Pass, the light narrowed | A spotlight on the last red sprinkle and its sign, the room dark round it; the counter at 1; no flies drawn (checked by the stage) |
+| `last-plucked-1280x800.jpg` | The last one plucked, after the silence | The counter at 0 and 100% cleared; "Not one left. Ring the bell at the Pass."; the sign standing alone in the spotlight; the bell heard once, after 1.2 s of silence (checked by the stage) |
+
+## The ending
+
+The bell rung from in front of it in the reference shift's last minute (`fixture('last')`, the ride home,
+the pluck, the silence, the bell), then played on in the page to the second named (D174).
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `ending-reach-1280x800.jpg` | 1.6 s after the bell | The giant hand coming down behind the Pass, its knuckles over the WELL DONE banner; the fund's decorations up (the banner, balloons tied to the bell, bunting, string lights, the mirror ball, confetti in the air); the commendation "ORDER UP / Table 7 has been waiting."; the counter at 0; the HUD and the prompts still there (nothing taken away) |
+| `ending-held-1280x800.jpg` | 4.0 s: the plate held | The hand down at the Pass behind the banner and the balloons (from where the bell is rung, the decorations hide the plate: noted for M6's staging pass); the old TABLE 7 ticket on the rail with its SPRINKLES NOT HELD stamp |
+| `ending-lift-1280x800.jpg` | 5.5 s: the plate lifted | The view turned a little to the right, the hand going up above the banner; the board of commendations at the left with its plates |
+| `ending-letgo-1280x800.jpg` | 9.0 s: let go | The hand going back up; the new TABLE 7 ticket on the HUD rail, "Actually... could I get sprinkles on that?" |
+| `ending-near-1280x800.jpg` | 2.0 s, facing the hole, the hand close | The hand and its cuff seen from under it as it reaches over the rim; the compass marks the Pass 3 m away |
+| `ending-ticket-1280x800.jpg` | 9.4 s: the last ticket at the rail | The new TABLE 7 ticket printed and hanging on the rail, "Actually... could I get sprinkles on that?", typewritten, with its torn edge; the bell under it with the balloons tied to it; confetti on the glaze |
+| `ending-ticket-tr-1280x800-tr.jpg` | The same in Turkish | MASA 7, "Aslında... şekerli olsun.", TAKDİRNAMELER on the board, PARTİ KUMBARASI and the panel's rows in Turkish (SEN, KARINCALAR, ROBOT KOMİLER, DİREKLER, SİNEKLER), "Malzeme Dolabı" |
+| `ending-receipt-1280x800.jpg` | 11 s: the receipt, come up by itself | THE TALL ORDER, RECEIPT, the order (TABLE 7, 1 DONUT, GLAZED, HOLD THE SPRINKLES) stamped SPRINKLES HELD; the shift clock 4:19:32 with its note on time away, the best on this device; on the donut at clock-in 31,415,926, removed 31,415,926, added back 0, left 0; by type from the rarest; the two buttons, BACK TO THE DONUT and SECOND HELPING... |
+| `ending-receipt-tr-1280x800-tr.jpg` | The same in Turkish | DEV SİPARİŞ, FİŞ, MASA 7, SADE OLSUN, SADE OLDU, "Vardiya saati", the counts with Turkish separators, DONUTA DÖN and BİR TABAK DAHA... |
+| `ending-graph-1280x800.jpg` | The receipt scrolled to its graph | The dotted line of sprinkles left from 31,415,926 at clock-in down to 0 at "Order up 4:19:32", falling faster as the shift goes on; the customer review, four stars of five and "Exactly as ordered. Not one sprinkle. One hair." (the Hair was not found); "Plaques at the Pass 30 of 33" |
+| `ending-credits-1280x800.jpg` | The receipt scrolled to the credits | MADE BY "[The maker's name goes here]" (no studio or person invented); built with three.js, TypeScript and Vite, the three typefaces and the test tools, each with its licence; "Every picture and sound in the game is made by its own code when it starts."; "Every sprinkle accounted for." and "Thank you. Come again." |
+| `ending-party-1280x800.jpg` | 1.5 s after the bell with every decoration the fund pays for | From the open side of the Pass: the WELL DONE banner and the mirror ball on their gantry, balloons on the bell, bunting and string lights along the rail, confetti thrown; the fund at $1.25B |
+| `ending-receipt-party-1280x800.jpg` | That shift's receipt, scrolled to the fund | The decorations listed (bunting, balloons, string lights, a banner, a cake, new records, confetti, a mirror ball), then the graph and the review |
+| `ending-receipt-party-tr-1280x800-tr.jpg` | The same in Turkish | Flama, Balonlar, Işık zinciri, Pankart, Pasta, Yeni plaklar, Konfeti, Disko topu; VARDİYA BOYUNCA KALAN ŞEKER with "Mesai başı" and "Sipariş hazır 4:19:32"; MÜŞTERİ YORUMU, "Tam söylediğim gibi. Tek bir şeker yok. Bir saç teli var."; "Tezgâhtaki plaketler 30 / 33"; nothing clipped |
+
+## Commendations
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `plaque-card-1280x800.jpg` | The first sprinkle plucked | The counter at 31,415,925 and "0.000003% cleared"; the plaque card on its brass plate, "COMMENDATION / ONE DOWN / The rest are watching."; the tutorial ticket at 1 / 10 |
+| `plaques-1280x800.jpg` | The board of commendations two hours in | COMMENDATIONS, "21 of 33 on the board", the line that every one comes in the course of an ordinary shift and none asks you to hurry; brass plates with the name, the flavour line, what earns it and "Earned 0:01 into the shift"; WEATHER CONTROL still dull, "Get the Fan Remote. / Not yet"; the keys in the footer |
+| `plaques-tr-1280x800-tr.jpg` | The same in Turkish | TAKDİRNAMELER, "33 plaketten 21 tanesi panoda", BİR TANE GİTTİ, "Vardiyanın 0:01 anında kazanıldı", HAVA KONTROLÜ "Henüz değil"; the longer lines wrap inside their plates |
+| `pass-plaques-1280x800.jpg` | The board at the Pass two hours in, just out of its reach | A brass plate on the board for each plaque up and a dull place for each still to come (the plates drawn match the plaques earned, checked by the stage), the two round places for the Second Helping badges at the bottom right; TABLE 7's old ticket and TABLE 12's order at the rail |
+
+## The fan and the flies
+
+A fresh shift with every zone certified and the item bought (D150, D151, D154).
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `gust-1280x800.jpg` | A gust a little under half a second after it was called | The swath straight ahead stripped to bare glaze, wind streaks and blown pieces at its front far down the strip; the remote in hand with its window lit; the tool card "FAN REMOTE 30 m gust · 6 m wide · every 8 s"; the gust's take already counted (1,000 removed, its milestone banner) |
+| `ceiling-fan-1280x800.jpg` | Looking straight up from the top of the donut | The diner's ceiling fan turning overhead (its blades blurred), the ceiling lights beside it |
+| `swarm-1280x800.jpg` | The swarm following the player while the scraper pushes | Flies working the glaze beside the blade and rising with what they take; no flies row on the panel (a swarm that follows counts as the player's own work, D155) |
+| `flag-1280x800.jpg` | The flag planted on open glaze, a few seconds on | The teal pennant on its post, the swarm a cloud of specks over the glaze round it and the bare patch they leave; "Flag planted. The swarm works the glaze around it."; the panel's FLIES row at 259/s (a parked swarm is crew, D155) |

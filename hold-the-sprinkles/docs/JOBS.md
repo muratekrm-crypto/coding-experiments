@@ -1,0 +1,146 @@
+# Jobs left, by difficulty
+
+Every job still to do before the game is finished, from the user's request of 2026-12-15. Each job has
+a tier from 1 (very easy) to 5 (very hard), and each tier runs on its own subagent setting, chosen by the
+user:
+
+| Tier | Meaning | Subagent setting |
+|---|---|---|
+| 1 | very easy | the smaller, faster model, default effort |
+| 2 | easy | the main model, default effort |
+| 3 | medium | the main model, high effort |
+| 4 | hard | the main model, extra-high effort |
+| 5 | very hard | the main model, max effort |
+
+After every big update (each milestone exit, and every tier 4 or 5 job) the user gets a demo of the
+game and is asked for an opinion; what they ask for is done before the game goes on (D194).
+
+IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), `M6` presentation,
+`M7` hardening, `S` stretch goals (only after everything else verifies).
+
+## Tier 1: very easy
+
+- **M5-1** Last Call starts one sprinkle late, and so does the 2% perk: "fewer than 0.5%" as an exact
+  integer test (review A, finding 9).
+- **M5-2** The player-share band counts the small moments in "sprinkles removed" (review A, finding 9).
+- **M5-3** Ledger catch-up: rows built or met but still `todo`, and evidence that has gone stale
+  (review A, finding 8).
+- **M6-1** The page's title and its own icon.
+
+## Tier 2: easy
+
+- **M5-4** The heads-up display's rates after the last sprinkle: crew that have stopped still show
+  rising rates for a minute; the window starts at the last sprinkle.
+- **M5-5** The ending's staging: from the bell spot the party decorations hide the hand and the plate.
+- **M5-6** Payback "rises smoothly": the one-fifth tolerance recorded as a decision, and the payback
+  bands and their exclusions pinned in the yardstick tests (review A, finding 3).
+- **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
+  commit and push; then the demo.
+- **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
+  true 3D bearing.
+- **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and
+  tabular numerals, no system fallback.
+- **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset.
+- **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
+  tests green; commit; then the demo.
+- **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
+- **M7-2** Away progress against a clock that jumped a year either way.
+- **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
+  everything made here.
+- **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE,
+  STORE_PAGE_DRAFT, and the final BALANCE.
+- **M7-5** The gallery of about a dozen of the game's best moments.
+- **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
+- Recurring: a demo for the user after each big update.
+
+## Tier 3: medium
+
+- **M5-8** Which levels the payback band judges (friction levels, the late tweezers, the hand
+  premium: 52 levels left out today): decide, and make the catalog card and the band agree
+  (review A, finding 1). Any repricing it needs belongs to LG-4.
+- **M5-9** A milestone every 5 to 15 minutes on real runs: a band on the matrix, thresholds chosen
+  again (seed 33 has a 16:10 gap; review A, finding 4).
+- **M5-10** "Something new" without counting every finished zone: decide the reading (seed 44 has a
+  15:34 gap without them; review A, finding 2).
+- **M5-11** Second Helping clearly faster (0.6% on seed 11), "a faster and different run"
+  (review A, finding 5).
+- **M5-12** The Staff Party Fund takes spare dollars (today it only watches the money in hand;
+  review A, finding 7).
+- **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
+  and when the reference player takes it.
+- **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette,
+  colour and sound; the tweezers' size on screen.
+- **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending.
+- **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
+  balance checked again).
+- **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass.
+- **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
+  minimum text sizes.
+- **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio,
+  variation in pitch and timing, the podcast preset.
+- **M6-11** The other two jukebox moods.
+- **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
+  limits.
+- **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle
+  name the colour; nothing carried by colour or sound alone.
+- **M6-14** A settings test for every comfort option.
+- **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
+  overflow, overlap, off-screen and text-size checks, and the images looked at.
+- **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered
+  offline and checked.
+- **M7-7** The performance overlay and the run-log export.
+- **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
+- **M7-9** Save migrations from every earlier schema.
+- **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and
+  browser hashes on the final build.
+- **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
+- **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
+- **S-2** (stretch) A desktop wrapper smoke test.
+- **S-3** (stretch) A photo mode.
+
+## Tier 4: hard
+
+- **M5-7** The interface-and-glue review of M5 (the second reviewer stopped at the usage limit after
+  looking at the images): a fresh reviewer, then its findings fixed.
+- **LG-2** The fan's gust sent to a point ("point and call a gust"): rules, the footprint shown before
+  the gust, the picture, the heads-up display, the model player, tests, both languages.
+- **LG-3** New tools open about 1.5 times ahead of the tool before (the Glazier 1.21 times on the house
+  seed, the scraper 1.28 on seed 44), gated (review A, finding 6).
+- **M6-17** Art direction everywhere: the glaze's material, lighting, tone mapping, fog, the palette,
+  clean glaze that looks better than sprinkled, readable in every zone and at every time of day.
+- **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the
+  customer at Table 7.
+- **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that
+  looks clean from afar.
+- **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
+  receipts (a pour's sales slip too), the motion timings.
+- **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake
+  tiers, no full-screen flashes.
+- **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with
+  Off.
+- **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with
+  physical keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness,
+  fullscreen, the pointer-lock fallback, the shift clock switch.
+- **M6-24** Complete gamepad play (every menu, the catalog, the map, placement), glyphs that follow the
+  last device, and the stub-pad test.
+- **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,
+  draw calls, script time per frame, the memory soak, save size, bundle size, time to play.
+- **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
+  combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct
+  calls.
+- **S-4** (stretch) The second order: "one everything bagel, hold everything".
+
+## Tier 5: very hard
+
+- **LG-4** The late game's balance: every band for every policy across five seeds. The rate rises in
+  every ten-minute window; payback medians and outliers over the levels M5-8 decides; the bell near
+  4:25 and the share at 4:00; the stars; the four-minute purchase gap (D190; uses LG-1 to LG-3).
+- **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
+
+## Order of work
+
+1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4; then M5-13 (verify, commit, demo).
+3. M6: M6-1 to M6-24, then M6-25 (demo).
+4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
+5. Stretch goals S-1 to S-4, only after every check passes.

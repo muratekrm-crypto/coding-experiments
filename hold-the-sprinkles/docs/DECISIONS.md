@@ -3005,3 +3005,14 @@ Numbered, newest last. One or two sentences of reasoning each.
     - everything else: within eight minutes either way (riding the tubes at random was the fastest, 4:12).
 
     None of these is a trap: in every case the shift rang the bell.
+- **D194. How the work goes on from here (the user, 2026-12-15).** The user stopped the work and set
+  three standing rules, which take the place of the brief's "keep going without waiting for anyone"
+  (WORK-012, WORK-016, WORK-017, WORK-031):
+  - the work goes on only after the user has typed "continue" (`docs/PROGRESS.md` says at its top
+    whether it is stopped);
+  - every job left is listed in `docs/JOBS.md` with a tier from 1 (very easy) to 5 (very hard), and runs
+    as a subagent on its tier's setting: tier 1 on the smaller, faster model at default effort; tiers 2
+    to 5 on the main model at default, high, extra-high and max effort;
+  - after every big update (each milestone exit, and every tier 4 or 5 job) the user is shown a demo of
+    the game and asked for an opinion; what they say is reviewed and what they ask for is done before the
+    game goes on.

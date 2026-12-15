@@ -16,6 +16,12 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
+**Status: stopped on 2026-12-15 at the user's request, waiting for the user to type "continue" (D194).**
+Every job left is in `docs/JOBS.md`, by tier. Next when the user says continue: the M5 exit jobs
+(M5-1 to M5-12: review A's findings, and a fresh interface-and-glue review, since the second reviewer
+stopped at the usage limit after looking at the images), then the late game (LG-1 to LG-4).
+Uncommitted before this note: nothing (`docs/screenshots/m5/` with its README is in the same commit).
+
 ## Current milestone: M5 The full arc (in progress)
 
 (M4 is done; its notes follow M3's below.)
