@@ -35,13 +35,15 @@
 // the 'area' and 'pays' habits it swaps a ticket that does not lie in the area
 // it works whenever a swap is free; with 'all' it never swaps and works towards
 // its tickets (the zone of a colour order, the tool a tool order names, the
-// tweezers for hand-plucking). Everyone walks over to a find it has seen (or
-// that the map shows lying out within reach of a short detour) and to a housefly
-// that lands nearby. With the fork and its needle, the 'fork' and 'all' habits
-// take it out now and then, follow the needle to a find (within about 60 m for
-// 'fork'), uncover it if it is buried, and pick it up. Perks are taken at the
-// Pass, in the policy's order of taste, on the way past or on a trip made for
-// them when stars are waiting.
+// tweezers for hand-plucking). A hand order is taken at once: on the Glazier,
+// at the end of the stretch being driven, and plucked on the nearest full
+// glaze rather than in the Glazier's wake (D211). Everyone walks over to a
+// find it has seen (or that the map shows lying out within reach of a short
+// detour) and to a housefly that lands nearby. With the fork and its needle,
+// the 'fork' and 'all' habits take it out now and then, follow the needle to a
+// find (within about 60 m for 'fork'), uncover it if it is buried, and pick it
+// up. Perks are taken at the Pass, in the policy's order of taste, on the way
+// past or on a trip made for them when stars are waiting.
 //
 // The Fan Remote: it calls the model's share of the gusts the cooldown allows
 // (the brief's share of a tool's raw rate), with the gust key, along the way
@@ -980,6 +982,12 @@ export class Bot {
     // (crewSpot); a player with no colony or post works them on foot before the Glazier drives on,
     // when they are a couple of minutes' work (D165, D184)
     const leftovers = oldest > 0 && !this.hasFixedCrew() && s.zoneRem[oldest] <= FINISH_SECS * rawRate(this.bestTool(), this.sim.d);
+    // a hand order where the Glazier is the tool: off the seat at the end of the stretch being driven,
+    // and plucked on the thickest glaze near the player rather than in the Glazier's wake (D211)
+    if (oldest > 0 && this.ticketTool() === TOOL_TWEEZERS && this.rideBest()) {
+      const thick = this.thickNear();
+      if (thick >= 0) return thick;
+    }
     // with the Glazier: fresh glaze, in the oldest zone that still has a stretch worth driving
     // (the next stretch near where the last one ended, when there is one)
     if (oldest > 0 && !leftovers && this.rideBest() && this.ticketTool() < 0) {
@@ -2565,6 +2573,41 @@ export class Bot {
   /** The tool an order on the rail asks for, to be worked with now, or -1 (railTool; the expert: only orders that pay). */
   private ticketTool(): number {
     return railTool(this.sim, this.inAreaFn);
+  }
+
+  /**
+   * Where a hand order is plucked once the Glazier is the tool (D211): the
+   * nearest workable tile around the player (the Glazier's near search) that
+   * still holds at least RIDE_FRESH of its sprinkles, or -1. The tweezers'
+   * raw rate, of which the model achieves its share, is a pluck's catch on
+   * full glaze; the pockets and lane edges the Glazier leaves (a fifth to
+   * two fifths of their sprinkles left) give a pluck less, and a thousand by
+   * hand took 55 to 181 s there against 42 to 59 s on full glaze (the brief's
+   * 75% of 30.5 a second: 44 s). A person plucking a thousand picks a full
+   * patch, and there is one beside the stretch just driven.
+   */
+  private thickNear(): number {
+    const sim = this.sim;
+    const s = sim.s;
+    const p = s.p;
+    const ci = Math.floor(wrapTau(p.u) / (8 * DU));
+    const cj = Math.floor((p.v + V_MAX) / (8 * DV));
+    let best = -1;
+    let bestD = Infinity;
+    for (let dj = -NEAR_ROWS; dj <= NEAR_ROWS; dj++) {
+      const j = cj + dj;
+      if (j < 0 || j >= TV) continue;
+      for (let di = -NEAR_COLS; di <= NEAR_COLS; di++) {
+        const t = (j << TU_SHIFT) | ((ci + di) & (TU - 1));
+        if (!this.workable(t) || s.tileRem[t] < RIDE_FRESH * sim.world.tileStart[t]) continue;
+        const dist = surfDist(p.u, p.v, tileCenterU(t), tileCenterV(t));
+        if (dist < bestD) {
+          bestD = dist;
+          best = t;
+        }
+      }
+    }
+    return best;
   }
 
   /** With the 'all' habit: the certified zone a colour order on the rail is for, when it has work left; else 0. */

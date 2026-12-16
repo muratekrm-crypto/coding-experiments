@@ -4,7 +4,7 @@
 // never expires; swapped once a minute (to the bottom of the deck); replaced at
 // no cost when what it asks for has run out (back into the deck, next in
 // line); dealt again, once what its row asks is gone for good, for something
-// of its kind that there is, as a plain order (DXXX), so that every ticket can
+// of its kind that there is, as a plain order (D202), so that every ticket can
 // be filled; counts the player's own work only. The first four are the
 // tutorial: pluck ten, pour them, buy something, finish a tile.
 

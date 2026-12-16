@@ -3538,3 +3538,56 @@ Numbered, newest last. One or two sentences of reasoning each.
     the stage checks that all eight decorations are up and drawn, the confetti shown and the hand drawn.
   - *Left.* The mirror ball is now 3.10 m from the middle of the Pass, inside `seconds.spec.ts`'s bounds
     of 3 to 4.5 m but near the bottom.
+- **D211. The late hand order: printed where it was, asking what it asked, taken at once and plucked on full
+  glaze (M5, job LG-1; D190's first named source of falls).** `hand1k` (a thousand by hand) prints at 73.8%
+  removed, which the reference reaches at 3:50 to 3:59 on the five seeds. The reference finished the stretch
+  it was driving, got off the Glazier and plucked the next tile in its usual order: in the Glazier's wake,
+  on tiles holding 22% to 44% of their sprinkles, where a multi-pluck catches less. A thousand took 55 to
+  181 s with the tweezers, and the player's own rate fell to 15 to 470 a second for a minute or two.
+  - *When it is taken: at once.* The brief's reference takes "tickets that lie in the area being worked",
+    and a hand order needs only the tweezers, so it lies wherever the player stands; nothing in the
+    reference model holds back a ticket it means to do (it saves only for an unlock or a certificate under
+    90 s away, and only the fast expert weighs whether a ticket pays for its time). In the bot "at once"
+    keeps its meaning: the lane plan being driven is not broken off. *Rejected, measured: at the next stop
+    off the seat.* Late in the run those stops are pockets of 2 to 12 s every few minutes and the zone
+    tails where the glaze is thinnest; plucking only then left `hand1k` unfinished on four seeds of five,
+    lost at Last Call when the donut could no longer give a thousand: a star the reference should earn.
+  - *Where it is plucked: on full glaze.* The reference achieves 75% of a tool's raw rate, and the
+    tweezers' raw rate is a pluck's catch on full glaze; picking over the Glazier's wake is no more part of
+    that 75% than driving bare lanes was (D184). Once the Glazier is the best tool, the reference plucks a
+    hand order on the nearest tile with at least 60% of its sprinkles left (`thickNear` in
+    `tools/balance/bot.ts`, the Glazier's own near search). A thousand now takes 42 to 59 s on the five
+    seeds (the brief's 75% of the tweezers' 30.5 a second gives 44 s). `hand300` and `hand500`, which also
+    come after the Glazier, take 14 to 30 s (11 to 46 s before). Only the ticket-taking part of the bot
+    changed; the real-input player's shared helpers are as they were.
+  - *How much it asks: 1,000, unchanged.* A hand order asks for no more time with the tweezers than its
+    tip pays for: about `tipSecs` at the reference's share of the tweezers' raw rate when it prints
+    (`hand1k`: 40 s x 0.75 x 30.5 = 915, so 1,000 is "about"; the earlier hand orders ask for 13 to 51 s at
+    that rate). The rule is now written in the table's comment (`src/content/tickets.ts`).
+  - *Where it prints: 73.8%, unchanged.* It prints 8 planned minutes after `fan1m`, which keeps a new
+    ticket every 5 to 8 minutes (measured: one every 6:26 to 6:41, 40 of 40 done on every seed). The
+    content test allows no planned gap over 10 minutes, so it could print at most at 76.9%, 2 to 3 run
+    minutes later, for nothing. *Rejected:* moving it toward Last Call (a planned gap of 28 minutes), and
+    moving it before `fan1m` (the deck would still end at 67% to 74%). The table's comment no longer says
+    the last ticket prints "just before Last Call": it prints at 4:08 on the planned curve, about 20 planned
+    minutes before it.
+  - *Measured* (the steady reference to the bell, one run a seed, before and after): bell, house 4:15:12
+    and 4:18:20, seed 11 4:15:08 and 4:14:42, 22 4:23:37 and 4:21:34, 33 4:16:25 and 4:13:35, 44 4:13:08
+    and 4:14:36; share at 4:00 81.7% and 78.3%, 82.0% and 82.6%, 75.1% and 74.2%, 80.0% and 81.8%, 84.8%
+    and 81.5%; stars 163 and 167, 167 and 169, 163 and 168, 159 and 157, 164 and 165. Falls of the
+    ten-minute removal rate over the run: 3, 2, 1, 3, 2 before and 3, 2, 1, 3, 3 after (the runs part ways
+    from 2:11, when `hand300` prints). `node tools/balance/run.ts --quick`: every gated band met, the open
+    ones as D160 lists them; `removal.rising`, which counts only windows that end before Last Call, falls
+    at 2:30 and 3:10 on the house seed.
+  - *What it does not do.* With the reference never taking the order at all (an upper bound), the window
+    that held it still fell on four seeds of five. The order now costs about a minute of one window
+    instead of up to three, and the fall has another cause.
+  - *The deck runs out there (for LG-4).* `hand1k` is the last ticket, so once it prints, the party orders
+    swapped away earlier come round again (D162), dealt for what there is (D202) at one star each. The
+    reference finishes all of them within 3 to 8 minutes, and the burst of stars brings two or three trips
+    to the perk board. On the house seed and seed 33 that window holds 263 to 279 s of work on the glaze,
+    against 361 to 451 s in the four before (the catalog 88 to 104 s for 8 to 10 buys and 3 perks, the map
+    111 to 119 s, the walks back 52 to 63 s), and the Glazier's own rate in it is 515 to 682 a second
+    against 1,100 to 2,050 before. That is a source of D190's falls in its own right. When swapped tickets
+    come round, or a deck that runs longer, is a rule or content choice for LG-4.
+  - LG-4's price fit starts from this decision: every run differs from about 2:11 on.

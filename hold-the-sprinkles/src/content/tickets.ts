@@ -7,7 +7,7 @@
 // gates anything. The first four are the tutorial and are dealt one after
 // another. A row is what a ticket asks for when it is dealt; once that is gone
 // for good (a colour order's zone finished, too little left on the donut), the
-// ticket is printed for something of the same kind that there is (DXXX).
+// ticket is printed for something of the same kind that there is (D202).
 //
 // The reward is printed on the ticket: `stars` and a tip worth `tipSecs`
 // seconds of the player's income, averaged over the ten minutes before it
@@ -31,8 +31,13 @@
 // PLAN_SHARE) to three significant figures: a party order's five minutes
 // before its zone's planned certificate, and the others spaced between them
 // so that one is dealt every 6 to 10 planned minutes from minute 6, the last
-// just before Last Call. Counts are about two minutes of the player's planned removal rate
-// at that time, and a chain asks for no more than three quarters of the
+// at 4:08 on the planned curve (about 20 planned minutes before Last Call: the
+// deck runs out there, and the tickets swapped away come round again). Counts
+// are about two minutes of the player's planned removal rate at that time,
+// except a hand order's, which asks for no more time with the tweezers than its
+// tip pays for: at most about `tipSecs` at the reference's share of the
+// tweezers' raw rate when it prints (hand1k: 1,000, against 40 s at 75% of the
+// 30.5 a second the tweezers have then, 915; D211). A chain asks for no more than three quarters of the
 // shortest vein in the newest certified zone. A find ticket waits for the
 // fork's needle, and the first chain ticket comes after more has been removed
 // than the zones before the candy hold, so that both lie where a player works
@@ -86,7 +91,7 @@ export const PARTY_STARS = 9;
 
 /**
  * Stars printed on every other order, and on any order printed for something
- * other than what its row asks, once that is gone for good (DXXX): a party
+ * other than what its row asks, once that is gone for good (D202): a party
  * order's extra stars are for its zone while it is the newest.
  */
 export const PLAIN_STARS = 1;
@@ -140,7 +145,7 @@ export const TICKETS: readonly TicketDef[] = [
   row({ id: 'tiles60', kind: 'tiles', count: 60, at: 18_800_000, table: 4, tipSecs: 50, note: 'Table 4 would like sixty tiles. They have stopped asking how.' }),
   row({ id: 'fan1m', kind: 'tool', count: 1_000_000, tool: 'fan', at: 21_000_000, needs: ['fan.unlock', 1], table: 2, tipSecs: 40, note: 'Table 2 wants the fan on full. The mocha has gone upmarket.' }),
   row({ id: 'hand1k', kind: 'hand', count: 1_000, at: 23_200_000, table: 11, tipSecs: 40, note: 'Table 11: a thousand by hand, to say thank you. Somehow.' }),
-  // the last of the deck: just before Last Call, so a swapped ticket comes round again only then (D162)
+  // the last of the deck: a ticket swapped away comes round again only once this one has printed (D162)
 ];
 
 /** Slots on the rail: one early, up to three later (by sprinkles removed). */

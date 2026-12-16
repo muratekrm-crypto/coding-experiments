@@ -440,7 +440,7 @@ export const ACH_KEPT = -1;
  *
  * What it asks for is printed on it: its row's count, zone and colour, or,
  * when that was gone for good as it was dealt, something else of its kind that
- * there was (tickets.ts, DXXX).
+ * there was (tickets.ts, D202).
  */
 export interface RailTicket {
   /** The ticket (TICKETS index). */

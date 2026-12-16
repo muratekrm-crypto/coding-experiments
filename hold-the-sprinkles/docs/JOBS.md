@@ -151,7 +151,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 
 - **LG-4** The late game's balance: every band for every policy across five seeds. The rate rises in
   every ten-minute window; payback medians and outliers over the levels M5-8 decides; the bell near
-  4:25 and the share at 4:00; the stars; the four-minute purchase gap (D190; uses LG-1 to LG-3).
+  4:25 and the share at 4:00; the stars; the four-minute purchase gap (D190; uses LG-1 to LG-3). Also
+  the deck running out at 3:50 (D211): once the last ticket prints, the swapped party orders come round
+  together and the reference's window fills with shopping and perk trips; decide when they come round,
+  or a longer deck.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work

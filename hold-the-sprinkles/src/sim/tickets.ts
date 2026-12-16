@@ -12,7 +12,7 @@
 // tutorial: dealt one at a time, in order, and never swapped. Tickets gate
 // nothing.
 //
-// What a ticket asks for is printed on it as it is dealt (DXXX): what its row
+// What a ticket asks for is printed on it as it is dealt (D202): what its row
 // asks, while that is there in a certified zone; a ticket waits while it could
 // still come (a zone not yet certified). Once it is gone for good (the colour
 // short in its zone, too little of anything left on the whole donut), the
@@ -783,7 +783,7 @@ function dealable(sim: Sim, k: number, removed: number): boolean {
  * the deck; one whose point has come but that waits for something else (a
  * tool, a certified zone, its target while that could still come) is passed
  * over. A ticket whose own target is gone for good is not passed over: it is
- * dealt for something of its kind that there is (aimOf, DXXX).
+ * dealt for something of its kind that there is (aimOf, D202).
  */
 export function nextInDeck(sim: Sim): number {
   const removed = TOTAL_SPRINKLES - sim.s.remaining;

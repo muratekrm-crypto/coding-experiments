@@ -61,8 +61,15 @@ and at each milestone exit.
   in the session's cost units. Conservatively 1% is about $12 of those units (the $85 spent between the
   user's "under 25 percent" and "7%"), so 50% is at least about $520 away. Ask for the figure at each
   demo, and pause to ask if the window's spend passes about $580 first.
-- Running (from b71f0e6f, started about 21:10 UTC): LG-1 (tier 3), LG-2 (tier 4), LG-3 (tier 4) and M5-14
-  (tier 2), each in its own worktree. Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
+- Merged: LG-1 (tier 3, D211): the late hand order prints where it did and asks a thousand, and the
+  reference still takes it at once, but now plucks it on full glaze next to the Glazier's stretch instead
+  of in its wake: 42 to 59 s with the tweezers on five seeds (55 to 181 s before). The window that held it
+  still falls (it does with the order never taken too): the deck runs out there and the swapped party
+  orders come round together, a cause now named in LG-4's entry. The house bell moved to 4:18:21
+  (`npm run check`: PASS, 11/11 steps, 266 s). The same merge fixes six `DXXX` placeholders M5-7b left
+  in the code (now D202).
+- Running (from b71f0e6f, started about 21:10 UTC): LG-2 (tier 4), LG-3 (tier 4) and M5-14 (tier 2),
+  each in its own worktree. Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
   Demos: after LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
